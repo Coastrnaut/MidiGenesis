@@ -6,12 +6,24 @@ Extends specs/674-mg-674-brief-constraint-re-check-gate/contracts/recheck-and-de
 
 ```text
 enum class KeyRecheckRule { EstimateV1, ScaleShareV2 };   // names estimate_v1, scale_share_v2
-Result<RecheckResult> recheckBriefConstraints(brief, before, after, KeyRecheckRule rule = ScaleShareV2);
-Status recheckGate(brief, before, after, KeyRecheckRule rule = ScaleShareV2);
-IterationOptions.keyRecheck = ScaleShareV2;   LoopOptions.keyRecheck = ScaleShareV2;
+std::optional<KeyRecheckRule> keyRecheckRuleFromFlag(flag);   // "estimate-v1" | "scale-share-v2", else nullopt
+Result<RecheckResult> recheckBriefConstraints(brief, before, after, KeyRecheckRule rule = EstimateV1);
+Status recheckGate(brief, before, after, KeyRecheckRule rule = EstimateV1);
+IterationOptions.keyRecheck = EstimateV1;   LoopOptions.keyRecheck = EstimateV1;
+ArmOptions.keyRecheck = EstimateV1;         composer::AlbumRunOptions.keyRecheck = EstimateV1;
+RecheckResult.hint, LoopStep.hint, ArmRound.hint, AlbumRun.keyHints   // never serialised (FR-012)
 ```
 
-- Under `EstimateV1` the result, `message()` and `toJson()` are byte-identical to the MG-674 / MG-1054 behaviour.
+- Every default is `EstimateV1` (research and lead, 2026-12-22), so a caller that names no rule, and every recorded
+  experiment script, gets today's result and record. The studio window (album loop panel) and every new factory or song
+  plan that uses this re-check name `ScaleShareV2`.
+- A record names the rule only when the new one is used (`key_check.rule`); **a record without `key_check` means
+  `estimate_v1`**.
+
+- Under `EstimateV1` the result, `message()` and `toJson()` are byte-identical to the MG-674 / MG-1054 behaviour. When the
+  key field is the only broken field and `ScaleShareV2` would have kept it, `hint` (not serialised) holds: `the edit was
+  refused only because the key estimate left <asked>, while the declared key held and the share of note time in the asked
+  scale did not fall; --key-recheck scale-share-v2 keeps such an edit with a warning`.
 - Under `ScaleShareV2` only the key field can differ, and only when the estimate met the asked key before and not after
   (status table in data-model.md). Then `key_check` is set; `warnings` holds one line when the outcome is `warning`.
 - Warning text: `the key estimate moved from <before> to <after>, but the declared key <declared> is unchanged and the share
@@ -20,13 +32,19 @@ IterationOptions.keyRecheck = ScaleShareV2;   LoopOptions.keyRecheck = ScaleShar
 
 ## Command line
 
-`studio auto run ... [--key-recheck estimate-v1|scale-share-v2]`
+`studio auto run|album|revise ... [--key-recheck estimate-v1|scale-share-v2]`
 
-- Absent: `scale-share-v2`. Any other value: exit 2, `studio.usage.key_recheck`, nothing written.
+- Absent: `estimate-v1`; a run without the option is byte-identical to one with `--key-recheck estimate-v1`. Any other
+  value: exit 2, `studio.usage.key_recheck`, nothing written. `auto album` passes the rule to every track loop, `auto
+  revise` to the re-check of every round (the round's `recheck` object gains `key_check`/`warnings` as above).
+- Under `estimate-v1`, every hint of the run is one line of the command's warnings (standard error `warning: ...` and the
+  envelope's `warnings`), prefixed `iteration N: ` (run), `round N: ` (revise) or `<track id>: ` (album). It is never
+  written into the run's log, steps, arm record or album record.
 - The run's re-check steps (read with `studio auto log`) carry `warning` and `key_check` as in data-model.md; their `reason`
   stays `kept` when nothing broke, and `code` stays `orch.recheck.broken` with the broken ids otherwise.
 
 ## Not changed
 
 The key estimate, `scoreVsTargets`, the loop's check step values (`brief.key` in the evaluation still follows the estimate),
-selection, the MGL schema and any recorded result.
+selection, the MGL schema and any recorded result. Known limit: the loop's selection still compares its own `brief.key`
+check, which follows the estimate, so an edit kept by the re-check can still lose the selection.

@@ -60,6 +60,14 @@ scale_share_before/after, declared_before/after, outcome, reason.
 - [ ] T018 [round 2] Configure (new test files), build mg_core_tests and midigenesis_ws, run `ctest -N` then the regex of quickstart.md and the related tests listed there
 - [ ] T019 [round 2] tests/test-audit.tsv census rows for the two new tests (`-DBLESS=ON` of governance.test_audit_complete) if CI asks for them
 
+## Phase 8: Lead and research changes (2026-12-22)
+
+- [X] T020 Give `studio auto album` and `studio auto revise` the `--key-recheck` option (one parameter helper in src/cli/studio/studio_auto.cpp, flag mapping in src/cli/studio/studio_core.cpp, catalog entries); `AlbumRunOptions.keyRecheck` to every track loop in src/composer/autonomous_album.cpp; `ArmOptions.keyRecheck` to every round's re-check in src/orchestration/revision_arms.cpp; the rule enum in include/midigenesis/orchestration/key_recheck_rule.h
+- [X] T021 Make `estimate_v1` the default everywhere (core options and parameters, the three commands' absent value); the studio window's album loop panel (src/gui/album_loop_panel.cpp) names `ScaleShareV2`
+- [X] T022 FR-012: `RecheckResult.hint` (never serialised) when the key field alone broke under estimate_v1 and scale_share_v2 would keep it; carried by `LoopStep.hint`, `ArmRound.hint` and `AlbumRun.keyHints`; the three commands put each hint into the command's warnings
+- [X] T023 Tests: core test names scale_share_v2 for the kept cases, checks the default equals estimate_v1 byte for byte (flip and story 4), the hint and its absence, and the revise arm's rule and default; CLI test runs scale-share-v2 by name, estimate-v1 with the hint in the warnings (planted envelope without warnings), no option = estimate-v1 on two fresh copies, and the option on album and revise
+- [X] T024 Spec, contract, research, plan, data model and quickstart follow the new default, FR-007/FR-009/FR-012 and the known limit of the loop's own `brief.key` check
+
 ## Dependencies
 
 T002-T003 before every story; T004-T005 (test) before T006; US2 and US3 extend the same files after US1; T012-T015 need T003;

@@ -29,10 +29,12 @@
 - Findings: `recheckBriefConstraints` is called by the critique iteration (`iterateCritique`; `studio lab critique-loop`
   sets no brief, so E56's A4 re-derivation has no re-check), by the autonomous loop (`studio auto run`, used by E29;
   `studio auto album`, used by E31/E32) and by the revision arms (`studio auto revise`, file owned by another agent).
-- Decision: the default is `scale_share_v2`; `estimate_v1` stays selectable on `studio auto run` and in the core options.
-  Recorded results are files and stay unchanged. E29's script is hash-pinned in tests/fixtures/r7/auto_trace/oracle.json,
-  so it is not edited here: a rerun that must reproduce the old rule passes `--key-recheck estimate-v1` (research's step).
-  The album command and the revision arms take the default; their options are reported to the lead as follow-ups.
+- Decision (research's answer, agreed by the lead on 2026-12-22, replacing the first draft's `scale_share_v2` default):
+  the default is `estimate_v1` everywhere; `studio auto run`, `auto album` and `auto revise` take `--key-recheck`; the
+  studio window and new factory or song plans name `scale_share_v2`. So E29 (hash-pinned in
+  tests/fixtures/r7/auto_trace/oracle.json, not edited), E31 and E32 give the same results on old and new builds,
+  unedited. Recorded results are files and stay unchanged. When the old rule refuses an edit only for the flip, the
+  person's message names the option (not a recorded field).
 
 ## R5. Record shape
 

@@ -4,8 +4,10 @@
 
 | Value | Name in records and on the command line | Meaning |
 |-------|------------------------------------------|---------|
-| EstimateV1 | `estimate_v1` / `estimate-v1` | today's rule: the key field breaks when the estimate leaves the asked key |
-| ScaleShareV2 | `scale_share_v2` / `scale-share-v2` | default; FR-002 keeps the field when declared key and scale share hold |
+| EstimateV1 | `estimate_v1` / `estimate-v1` | default; today's rule: the key field breaks when the estimate leaves the asked key |
+| ScaleShareV2 | `scale_share_v2` / `scale-share-v2` | named by the studio window and new callers; FR-002 keeps the field when declared key and scale share hold |
+
+A record without `key_check` means `estimate_v1`. The hint of FR-012 is never serialised.
 
 ## BriefFieldStatus.status (key field)
 

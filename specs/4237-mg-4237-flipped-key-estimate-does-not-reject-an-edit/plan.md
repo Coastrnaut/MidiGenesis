@@ -7,11 +7,11 @@
 ## Summary
 
 The brief re-check (`recheckBriefConstraints`) gets a key rule version. `estimate_v1` is today's rule, unchanged. The new
-default `scale_share_v2` keeps the key field, with a warning, when the notes-only estimate leaves the asked key but the song
+rule `scale_share_v2` (named by the studio window and new callers; every default stays `estimate_v1`) keeps the key field, with a warning, when the notes-only estimate leaves the asked key but the song
 still declares the same key (or the asked key) and the share of note time inside the asked scale did not fall. In that case,
 and whenever the estimate leaves the asked key, the result carries a key detail (both estimates, margins, shares, declared
-keys, rule, outcome). The critique iteration and the autonomous loop pass the configured rule; `studio auto run` takes
-`--key-recheck estimate-v1|scale-share-v2`. The estimate, the instrument and the loop's own checks are not touched.
+keys, rule, outcome). The critique iteration and the autonomous loop pass the configured rule; `studio auto run`, `auto album` and `auto revise` take
+`--key-recheck estimate-v1|scale-share-v2` (absent: `estimate-v1`). The estimate, the instrument and the loop's own checks are not touched.
 
 ## Technical Context
 

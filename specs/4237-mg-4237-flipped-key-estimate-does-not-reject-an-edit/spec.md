@@ -39,8 +39,19 @@ Autonomous run: each question was answered with the recommended option and recor
   new rule only narrows rejections that `estimate_v1` makes; it never adds one (Assumptions).
 - Q: How is "not lower" compared for the scale share? → A: Both shares are rounded to 6 decimals, as recorded, and the after
   value must be greater than or equal to the before value (FR-002).
-- Q: Does `studio auto album` get the `--key-recheck` option in this id? → A: No. Its loop takes the default rule; the option
-  for the album command is reported to the lead as a follow-up for research's E31/E32 reruns.
+- Q: Does `studio auto album` get the `--key-recheck` option in this id? → A: Yes (lead, 2026-12-22, replacing the first
+  answer): `studio auto album` and `studio auto revise` take the same option as `studio auto run` (FR-007).
+
+### Session 2026-12-22 (research's answer, agreed by the lead)
+
+- Q: Which rule applies when no rule is named? → A: `estimate_v1`, everywhere (the three commands and every core default),
+  so the recorded scripts of E29, E31 and E32 give the same results on old and new builds, unedited. The studio window and
+  every new factory or song plan that uses this re-check name `scale_share_v2` (FR-001, FR-007).
+- Q: How does a record say which rule was used? → A: It names the rule only when the new one is used (`key_check.rule`); a
+  record without `key_check` means `estimate_v1` (FR-009, contract).
+- Q: How does the person learn about the option when the old rule refuses an edit only because the estimate flipped? → A:
+  The message to the person names `--key-recheck scale-share-v2` (the command's warnings); it is never written into a
+  recorded field that existing results compare (FR-012).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -49,21 +60,24 @@ Autonomous run: each question was answered with the recommended option and recor
 A person runs the autonomous loop (`studio auto run`) or the critique iteration with a brief that asks for C major. A repair
 changes a few bars. The song still declares C major, and as much of its note time lies in the C major scale as before, but
 the notes-only estimate now names another key (for example A minor). Today the repair is rejected as "breaks brief.key". With
-this feature the repair is not rejected for that reason: the re-check keeps the key field and records a warning that names
-both estimates.
+this feature, with the new rule named (`--key-recheck scale-share-v2`, or the studio window, which names it), the repair is
+not rejected for that reason: the re-check keeps the key field and records a warning that names both estimates. Without the
+option the old rule still applies, and the person is told the option that would keep such a repair.
 
 **Why this priority**: this is the case that loses work and money today.
 
-**Independent Test**: a mock-script run of `studio auto run` whose repair keeps `KEY C_MAJOR` and every note inside C major
+**Independent Test**: a mock-script run of `studio auto run --key-recheck scale-share-v2` whose repair keeps `KEY C_MAJOR` and every note inside C major
 while the estimate leaves C major; `studio auto log` shows the re-check step kept with a warning, not `orch.recheck.broken`.
 
 **Acceptance Scenarios**:
 
-1. **Given** a brief asking for C major, a song that declares C major and that the estimate reads as C major, **When** an edit
+1. **Given** a brief asking for C major, a song that declares C major and that the estimate reads as C major, and the rule
+   `scale_share_v2` named, **When** an edit
    keeps the declared key, does not lower the share of note time inside the C major scale and makes the estimate read another
    key, **Then** the key field is not broken, the edit is not rejected for the key, and a warning names both estimates.
-2. **Given** the same edit, **When** the re-check runs under the old rule (estimate_v1), **Then** the key field is broken as
-   today (the planted fault: today's rule must fail the acceptance of scenario 1).
+2. **Given** the same edit, **When** the re-check runs under the old rule (estimate_v1, named or because no rule is named),
+   **Then** the key field is broken as today (the planted fault: today's rule must fail the acceptance of scenario 1), the
+   record is today's, and the message to the person names `--key-recheck scale-share-v2`.
 
 ---
 
@@ -140,7 +154,9 @@ record text.
 ### Functional Requirements
 
 - **FR-001**: The brief re-check MUST have two named rule versions for the key field: `estimate_v1` (today's rule, unchanged)
-  and `scale_share_v2` (this feature). `scale_share_v2` MUST be the default for the product.
+  and `scale_share_v2` (this feature). `estimate_v1` MUST be the rule wherever none is named (every command and core
+  default). The studio window (the album loop panel) and every new factory or song plan that uses this re-check MUST name
+  `scale_share_v2`.
 - **FR-002**: Under `scale_share_v2`, when the key field would break under `estimate_v1` (the estimate named the asked key
   before the edit and not after), the field MUST NOT break when all of these hold: the song declares its key before and after
   the edit; the declared key after the edit equals the declared key before it, or equals the asked key; and the share of note
@@ -156,15 +172,23 @@ record text.
 - **FR-006**: The autonomous loop's re-check step MUST use the configured rule, record the key detail of FR-005 as
   `key_check` and the warning as `warning` in the step, keep the step's reason `kept` when nothing broke, and continue to
   selection.
-- **FR-007**: `studio auto run` MUST accept `--key-recheck estimate-v1|scale-share-v2` (absent: `scale-share-v2`); any other
-  value MUST be refused with exit 2 and the code `studio.usage.key_recheck` before anything is written.
-- **FR-008**: The critique iteration MUST use the configured rule (default `scale_share_v2`) and record the key detail and the
+- **FR-007**: `studio auto run`, `studio auto album` and `studio auto revise` MUST accept
+  `--key-recheck estimate-v1|scale-share-v2` (absent: `estimate-v1`); any other value MUST be refused with exit 2 and the
+  code `studio.usage.key_recheck` before anything is written. The album passes the rule to every track loop; revise to the
+  re-check of every round.
+- **FR-008**: The critique iteration MUST use the configured rule (default `estimate_v1`) and record the key detail and the
   warning in the round's re-check record.
-- **FR-009**: Under `estimate_v1`, and under `scale_share_v2` for every edit in which the estimate does not leave the asked
-  key, the re-check result and its record MUST be byte-identical to today's.
+- **FR-009**: Under `estimate_v1` (named or by default), and under `scale_share_v2` for every edit in which the estimate does
+  not leave the asked key, the re-check result and its record MUST be byte-identical to today's. A run without the option
+  MUST be byte-identical to the same run with `--key-recheck estimate-v1`. A record names the rule only when the new one is
+  used; a missing `key_check` means `estimate_v1`.
 - **FR-010**: The key estimate, the adherence instrument's values, the loop's own check values and any recorded experiment
   result MUST NOT change.
 - **FR-011**: A song that does not declare its key (before or after the edit) MUST be judged by `estimate_v1`.
+- **FR-012**: When `estimate_v1` refuses an edit only because of the key field (no other brief field or loop check broke)
+  and `scale_share_v2` would have kept it, the message to the person MUST name `--key-recheck scale-share-v2`. It goes into
+  the command's warnings (standard error and the envelope's `warnings`), never into a recorded field (the re-check record,
+  the loop step, the arm record or the album record).
 
 ### Key Entities
 
@@ -183,11 +207,13 @@ record text.
   rejected naming key.
 - **SC-003**: Every record of stories 1 and 2 holds the 8 named values of FR-005 (rule, two estimates, two margins, two
   shares, outcome) and the two declared keys.
-- **SC-004**: For the cases of story 4, 0 differences between the result and record under the new default and under
-  `estimate_v1`.
-- **SC-005**: Through `studio auto run` and `studio auto log`, the mock-script run of story 1 shows a re-check step with reason
-  `kept`, no `orch.recheck.broken` and a warning; with `--key-recheck estimate-v1` the same run shows `orch.recheck.broken`
-  naming brief.key; a bad value is refused with exit 2.
+- **SC-004**: For the cases of story 4, 0 differences between the result and record under `scale_share_v2`, under
+  `estimate_v1` and with no rule named; for the flip edit, 0 differences between `estimate_v1` named and no rule named.
+- **SC-005**: Through `studio auto run` and `studio auto log`, the mock-script run of story 1 with
+  `--key-recheck scale-share-v2` shows a re-check step with reason `kept`, no `orch.recheck.broken` and a warning; with
+  `--key-recheck estimate-v1` the same run shows `orch.recheck.broken` naming brief.key and its warnings name the option;
+  on two fresh copies the steps of a run without the option equal those with `estimate-v1`, byte for byte; a bad value is
+  refused with exit 2 by all three commands.
 
 ## Assumptions
 
@@ -198,11 +224,12 @@ record text.
   re-check (for example rejecting a lowered share when the estimate did not move) is out of scope.
 - Note time is the notes' duration in ticks; the bass is not weighted twice (the estimate's own bass weight stays inside the
   estimate). Drums and percussion tracks are left out.
-- The loop's selection still compares the loop's own checks, whose key check is the estimate (frozen by FR-010). A kept edit
-  can therefore still lose the selection; that is reported as an open point, not changed here.
+- **Known limit** (lead, 2026-12-22): the loop's selection still compares the loop's own checks, whose `brief.key` check is
+  the estimate (frozen by FR-010). An edit the re-check keeps under `scale_share_v2` can therefore still lose the selection
+  to the song before it. This id does not change that.
 - Research paths: `studio lab critique-loop` gives the critique iteration no brief, so it has no re-check (E56's A4
-  re-derivation is not affected). E29 runs `studio auto run`; E31/E32 run `studio auto album`, whose loop takes the default rule. Their
-  recorded results are files and do not change. A rerun that must reproduce the old behaviour names `estimate_v1`; giving the
-  album command the same option is left to a later id and reported.
-- The revision arms (`studio auto revise`) call the same re-check and take the default rule; their file belongs to another
-  agent and is not edited here.
+  re-derivation is not affected). E29 runs `studio auto run`; E31/E32 run `studio auto album`. Without the option both use
+  `estimate_v1`, so their scripts (E29's is hash-pinned and not edited) give today's results; their recorded results are
+  files and do not change.
+- The revision arms (`studio auto revise`) call the same re-check and take the rule from the option (lead, 2026-12-22:
+  revision_arms.cpp has no running owner now).
