@@ -146,6 +146,18 @@ bool MergeDialog::prepare() {
         for (const auto& l : staged_->leftOut) parts << tr("%1 (%2)").arg(q(l.part), q(l.reason));
         status_->setText(status_->text() + tr(" Left out: %1.").arg(parts.join(QStringLiteral(", "))));
     }
+    // MG-4263: before Merge is clicked, the window says what stays in the draft and what an earlier limited merge left.
+    if (staged_->partial())
+        status_->setText(status_->text() + tr(" %1 change(s) stay in %2 and can be merged later.").arg(staged_->rest.size()).arg(source_->currentText()));
+    const auto itemsOf = [&](const std::vector<ws::StagedMerge::EarlierItem>& list) {
+        QStringList items;
+        for (const auto& e : list) items << q(e.item);
+        return items.join(QStringLiteral(", "));
+    };
+    if (!staged_->earlierPartial.empty())
+        status_->setText(status_->text() + tr(" Left behind by an earlier merge and taken now: %1.").arg(itemsOf(staged_->earlierPartial)));
+    if (!staged_->unclear.empty())
+        status_->setText(status_->text() + tr(" Unclear from an earlier merge, please choose: %1.").arg(itemsOf(staged_->unclear)));
     if (const auto stale = ws::staleParts(*staged_); !stale.empty())  // MG-3050: a warning; the merge stays possible
         status_->setText(status_->text() + tr(" Look at these parts again: %1.").arg(q(ws::describeStaleParts(stale))));
     return true;

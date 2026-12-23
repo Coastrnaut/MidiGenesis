@@ -51,6 +51,7 @@ private slots:
     void noAncestorRefused();
     void wholeSongBringsAndNames();
     void keepCurrentIsADecision();
+    void limitedThenWhole();
 };
 
 void TestStudioMerge::prepareResolveAndMerge() {
@@ -276,6 +277,50 @@ void TestStudioMerge::keepCurrentIsADecision() {
     QVERIFY(none.prepare());
     QCOMPARE(none.table()->rowCount(), 0);
     QVERIFY2(!none.mergeButton()->isEnabled() && none.statusText().contains("Nothing will be taken from alt2."), qPrintable(none.statusText()));
+}
+
+// MG-4263 (US1, US2): "Active track only" names what stays in the draft before Merge is clicked, keeps it mergeable, and the
+// whole song then brings it. [planted: today's parent rule; the second window is refused "already part of branch main"]
+void TestStudioMerge::limitedThenWhole() {
+    QTemporaryDir dir;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.filePath("ws")).ok());
+    doc.setComposition(seed(), "seed");
+    auto* svc = doc.workspaceService();
+    QVERIFY(svc->createBranch("alt", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+    StableId leadNote = 0;
+    {
+        auto alt = ws::DocumentBridge::attach(*svc, "alt").take();
+        Composition a = alt.score();
+        a.tracks[0].notes[1].pitch = 30;  // Bass: taken by the first merge
+        a.tracks[1].notes[2].pitch = 99;  // Lead: stays in the draft
+        leadNote = a.tracks[1].notes[2].id;
+        QVERIFY(alt.edit(a, "alt").ok());
+    }
+    const StableId bass = doc.comp().tracks[0].id;
+    const QString restItem = QStringLiteral("note:%1 (outside_scope)").arg(leadNote);
+    {
+        MergeDialog dlg(&doc, bass);
+        dlg.sourceBox()->setCurrentText("alt");
+        dlg.scopeBox()->setCurrentIndex(1);
+        QVERIFY(dlg.prepare());
+        QVERIFY(dlg.staged()->partial());
+        QVERIFY2(dlg.statusText().contains(restItem), qPrintable(dlg.statusText()));  // named before Merge is clicked
+        QVERIFY2(dlg.statusText().contains(QStringLiteral("stay in alt and can be merged later")), qPrintable(dlg.statusText()));
+        QVERIFY2(dlg.mergeNow(), qPrintable(dlg.statusText()));
+    }
+    QCOMPARE(doc.comp().tracks[0].notes[1].pitch, 30);
+    QCOMPARE(doc.comp().tracks[1].notes[2].pitch, 60 + 2);
+    QCOMPARE(svc->revisionMetadata(doc.bridge()->head().revision.id.str()).take().mergeParents.size(), std::size_t(0));
+    {
+        MergeDialog dlg(&doc, 0);
+        dlg.sourceBox()->setCurrentText("alt");
+        QVERIFY2(dlg.prepare(), qPrintable(dlg.statusText()));
+        QVERIFY(!dlg.staged()->partial());
+        QVERIFY2(dlg.mergeNow(), qPrintable(dlg.statusText()));
+    }
+    QCOMPARE(doc.comp().tracks[1].notes[2].pitch, 99);
+    QCOMPARE(doc.comp().tracks[0].notes[1].pitch, 30);
 }
 
 MG_QTEST_MAIN(test_studio_merge, TestStudioMerge)
