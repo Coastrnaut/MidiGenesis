@@ -1060,7 +1060,6 @@ private slots:
         QCOMPARE(r.starts().size(), 1);
     }
 
-private:  // moc reads only slot declarations in a slots section
     // MG-3929 amendment 001: studio sends through the planted stand-in with a named share folder. The rig's clock is
     // set by hand: the first read at kStudioT0, the first send at +10 s, the next look at +30 s. `event` goes into the
     // reply's stream after its first line ("" = no rate-limit event).
@@ -1093,7 +1092,6 @@ private:  // helpers, not test slots (moc)
         return std::string("{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"allowed\",\"rateLimitType\":\"seven_day\"") +
                extra + ",\"unifiedWindows\":{\"seven_day\":{\"utilization\":0.20,\"status\":\"allowed\"}}},\"written_at\":\"2026-12-22T16:51:20Z\"}\n";
     }
-private slots:
 
 private slots:
 
