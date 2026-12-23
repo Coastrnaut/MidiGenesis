@@ -75,10 +75,10 @@ MG-4227 is recorded only when both layers are gated.
 
 - T012: `mg_studio_tests` built at 9144364660 with the slot's planted switches compiled in (env-gated, uncommitted).
 - T013: `MG_PLANT_4227_BEFORE_FIX=1`: offlineEndsRun (wording), offlineEndsHandedInRun, otherChangeEndsHandedInRun and
-  factoryRouteSendRefusedOffline fail (evidence/before-fix.txt).
-- T014: no switch set: the 4 programs pass, test_offline_switch_stops_sending included (evidence/green.txt).
+  factoryRouteSendRefusedOffline fail (C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4227/before-fix.txt).
+- T014: no switch set: the 4 programs pass, test_offline_switch_stops_sending included (C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4227/green.txt).
 - T015: `MG_PLANT_4227_OVERRIDE_OPEN=1`: offlineEndsHandedInRun and otherChangeEndsHandedInRun fail
-  (evidence/planted-override-open.txt); SC-006 1 of 1.
+  (C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4227/planted-override-open.txt); SC-006 1 of 1.
 
 ## Phase 7: Convergence
 
@@ -88,7 +88,7 @@ MG-4227 is recorded only when both layers are gated.
 
 Run notes T019 (slot-2b, 23:55 EST, build of 08a6d3bcf4): no switch: factoryRunPageSendRefusedOffline and
 factoryRouteSendRefusedOffline pass; `MG_PLANT_4227_BEFORE_FIX=1`: both fail at `!out.response.ok`
-(evidence/t019-before-fix.txt). Logs are .txt because the repository ignores *.log.
+(C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4227/t019-before-fix.txt). Logs are .txt because the repository ignores *.log.
 
 ## Phase 8: Layer 2 on fix/mg-4227-layer2 (from batch Q 2545c2dbc6 with layer 1 a38c25e91e)
 
@@ -105,7 +105,7 @@ with -x); not the whole branch. From fix/mg-4227-live-network: eb160a33f6 (the s
 - [ ] T025 Planted fault: MidiGenesis-tmp/spec-handover/planted-4227-layer2.patch (`MG_PLANT_4227_RUNNING_OPEN`, both
   watches off); applied only in the slot for the planted run, never committed (SC-008)
 - [X] T026 Build mg_studio_tests and mg_qt_tests (targets only) after the gate on Q is through; green run, red run with the
-  planted patch, logs into evidence/ (also closes T016 and T018)
+  planted patch, logs into C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4227/ (also closes T016 and T018)
 - [ ] T027 Open: the AI settings page's loopback detection (src/qt/local_detect.cpp) and the Models panel's local check
   (src/gui/ai_connection_wiring.cpp localCheck) set LocalOnly on purpose and get no live source; the Claude batch route and the
   key check (claude_connect_service.cpp) get one only when their config carries it. Decide whether Offline must stop these too
@@ -156,9 +156,9 @@ of T045, which needs no build. Planted faults are switches that exist only in Mi
   src/cli/studio/studio_core.cpp and docs/cli/README.md; tests case 7 of critique_local_ws_check.cpp and case 10 of
   critique_s5a_ws_check.cpp in tests/cli/studio/critique per FR-011 (planted: MG_PLANT_4227_CRITIQUE_OPEN)
 - [X] T043 Build mg_studio_tests, mg_qt_tests, mg_core_tests, midigenesis_ws and the stand-in program; run the tests of quickstart.md
-  green; logs into evidence/ (closes T026)
+  green; logs into C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4227/ (closes T026)
 - [X] T044 Apply planted-4227-layer2-reader.patch in the slot, build once, set one switch at a time and see its test fail (SC-006,
-  SC-008, SC-009); logs into evidence/; restore the sources (replaces the patches of T025 and T032)
+  SC-008, SC-009); logs into C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4227/; restore the sources (replaces the patches of T025 and T032)
 - [X] T045 governance.connection_sites reads the value of every request and chain: tests/governance/connection_sites.cmake and
   connection-sites.txt per FR-009. Run by hand 03:29 EST: 6 requests and 11 chains pass; with planted-4227-sites.patch (an empty
   source, a source in a comment only, an unlisted request) all three are named and it fails. Open: the run through CTest
@@ -184,4 +184,4 @@ are written too (offlineEndsResumedRun; completeAnswerKeptOverHttp).
   include/midigenesis/qt/llm.h and src/qt/llm.cpp; test runningListingStoppedByOffline per FR-008
 - [X] T050 Case 8 of tests/cli/studio/critique/critique_local_ws_check.cpp: Offline ends a critique that is running per FR-011
   (planted: MG_PLANT_4227_CRITIQUE_OPEN)
-- [X] T051 Build and green run of RESUME.md, then the red runs with planted-4227-and-4279.patch; logs into evidence/ (closes T043, T044)
+- [X] T051 Build and green run of C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4227/RESUME.md, then the red runs with planted-4227-and-4279.patch; logs into C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4227/ (closes T043, T044)

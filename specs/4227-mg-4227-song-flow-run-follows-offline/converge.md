@@ -1,10 +1,10 @@
 # Converge: MG-4227 (layer 1 at 15a57fc820; layer 2 with the points of both readers on fix/mg-4279-local-only-claude-code)
 
-Read against the code. Layer 1 was built and run in slot-2b on 22 December 2026 (evidence/). Update, 23 December 2026 (joint branch
+Read against the code. Layer 1 was built and run in slot-2b on 22 December 2026 (C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4227/). Update, 23 December 2026 (joint branch
 trial/offline-cost): layer 2 is built and run. The 183 joint tests, which hold every test named below, passed on cef5a4eaf1
-(evidence/joint-23dec-green.txt); each MG_PLANT_4227_* switch of planted-4227-and-4279-joint.patch, set alone, turned its tests red,
-and planted-4227-sites.patch turned governance.connection_sites red (evidence/joint-23dec-planted-switched.txt,
-joint-23dec-planted-rounds.txt). The rows that said "not run" are proven by those logs.
+(C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4227/joint-23dec-green.txt); each MG_PLANT_4227_* switch of planted-4227-and-4279-joint.patch, set alone, turned its tests red,
+and planted-4227-sites.patch turned governance.connection_sites red (C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4227/joint-23dec-planted-switched.txt,
+C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4227/joint-23dec-planted-rounds.txt). The rows that said "not run" are proven by those logs.
 Tests in tests/gui unless a path is given. Planted switches are in MidiGenesis-tmp/spec-handover (planted-4227-and-4279.patch).
 
 | Item | Where it is met | Test | Gap |
@@ -21,7 +21,7 @@ Tests in tests/gui unless a path is given. Planted switches are in MidiGenesis-t
 | FR-004 | composer_session.cpp:486; src/gui/mainwindow.cpp:572 | offlineEndsRun, offlineEndsHandedInRun | none |
 | FR-005 | liveNetwork at every studio chain (connection-sites.txt); after the name lookup src/qt/llm.cpp:357 | test_studio_chain_live_network: heldChainRefusedAfterOffline, offlineDuringTheNameLookup | none (proven in the joint run) |
 | FR-006 | src/qt/factory_cli_route.cpp:26, :46, :119; src/ai/factory/factory_run.cpp:792-798, :816, :870, :1278; src/gui/factory_ask_view.cpp:239 | factoryRouteSendRefusedOffline and factoryRunPageSendRefusedOffline (run, layer 1); factoryOfflineJustBeforeStart, factoryUnreadableSettingsRefused; test_factory_ask offlinePausesResumeGoesOn; core.factory_run | none (the pause, the last look and unreadable settings: green, and red with _BATCH_GOES_ON, _LAST_LOOK_OFF, _UNREADABLE_OPEN) |
-| FR-007 | mocks and the stand-in only; planted switches in patches only | evidence/planted-override-open.txt | none |
+| FR-007 | mocks and the stand-in only; planted switches in patches only | C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4227/planted-override-open.txt | none |
 | FR-008 | HTTP: src/qt/llm.cpp:202-231, :263, :425, words :483-493; Offline chosen in the same window :208-218, src/ai/api_verb_route.cpp:297, src/gui/ai_song_flow.cpp:232-234, composer_session.cpp:119, src/orchestration/roles/role.cpp:129. Claude Code: include/midigenesis/qt/offline_watch.h; factory_cli_route.cpp:73-77; src/qt/cli_studio_route.cpp:469, :633-641 (send), :1193, :1276-1288, :1318, :1408 (usage); words src/gui/cli_send_preview.cpp:274; uncertain factory_run.cpp:236 | runningCallStoppedFromThisWindow (this window and another one; no answer and a part of one), test_offline_switch_stops_sending: runningRequestCancelled (the window's own way), core.api_verb_route retire case; red with MG_PLANT_4227_SAME_WINDOW; runningCallStoppedByOffline, runningListingStoppedByOffline, runningListingStoppedWhenSettingsUnreadable; test_offline_stops_claude_code: factoryRunningProgramEndedByOffline, runPageStoppedSongAsksBeforeRerun, runningProgramEnded, runningProgramEndedByOtherWindow, runningUsageReadingEndedByOtherWindow; tests/qt/test_claude_cli_usage_reader.cpp: offlineStopsRunningReading, offlineEndsTheWaitForATurn | none (proven in the joint run) |
 | FR-009 | tests/governance/connection_sites.cmake, connection-sites.txt | run by hand: 6 requests, 11 chains OK; planted-4227-sites.patch: three faults named | none (green through CTest in the joint run; red with planted-4227-sites.patch) |
 | FR-010 | src/qt/claude_cli_provider.cpp:41, :111; factory_cli_route.cpp:76; cli_studio_route.cpp:641; HTTP llm.cpp:215, :263, :425 | factoryCompleteAnswerKeptOnOffline, factoryAnswerEndedWhileOfflineRead, runningCompleteAnswerKept; completeAnswerKeptOverHttp (both windows, chat and listing), red with MG_PLANT_4227_ANSWER_LOST | none (proven in the joint run) |
