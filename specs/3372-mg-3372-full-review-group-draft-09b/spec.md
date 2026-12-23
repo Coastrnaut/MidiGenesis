@@ -63,7 +63,7 @@ notice and the head revision and its MIDI are unchanged; the same command with `
 1. **Given** a saved take with plan hash P, seed 1 and MIDI M1, **When** a regenerate at seed 1 makes MIDI M2 ≠ M1,
    **Then** the run commits nothing, prints "re-render differs" with `drift` naming the compared take, the first
    differing track, event index, tick and both events' text, and the build change when the build differs, and exits
-   with `studio.song.drift` (exit 3).
+   with `studio.song.drift` (exit 7, refused).
 2. **Given** that state, **When** the person runs the same command with `--accept-drift`, **Then** take 2 is saved as
    `re_render` with `drift_accepted: true` and the same `drift` record.
 3. **Given** a regenerate refused for drift, **When** status is read, **Then** the takes, the head revision and the
@@ -101,7 +101,7 @@ no `drift` key and no notice.
   same plan hash and seed; when they differ it MUST commit nothing and report `drift`.
 - **FR-002**: `drift` MUST hold `compared_take`, `first_difference` {track, track_name, event, recorded {tick, event},
   replayed {tick, event}}, and `build_from`/`build_to` when the builds differ.
-- **FR-003**: A refused drift MUST write nothing and exit 3 with code `studio.song.drift` (the `drift` record in the
+- **FR-003**: A refused drift MUST write nothing and exit 7 (refused) with code `studio.song.drift` (the `drift` record in the
   error details for JSON and MCP), and the text output MUST say "re-render
   differs", the first differing event and "saved notes kept; pass --accept-drift to save the new notes".
 - **FR-004**: `--accept-drift` MUST save the take as `re_render` with `drift_accepted: true` and the `drift` record,
