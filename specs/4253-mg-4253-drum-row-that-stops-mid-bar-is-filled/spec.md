@@ -11,6 +11,22 @@ song when one drum row is longer than a bar but doesn't fill whole bars. Researc
 100 older industrial songs. In 13 of them only rests were missing. In one, a row of 33 steps, the writer had probably miscounted.
 Filled with rests, all 14 were exported.
 
+## Clarifications
+
+### Session 2026-12-22
+
+No person was asked. Each answer is the careful and reversible default, or the lead's ruling where named.
+
+- Q: Is a row that is one step short of whole bars pointed out as a possible miscount too? → A: No. A missing dot at the end is the
+  common harmless case; only one step too many moves the hits after it (FR-004).
+- Q: Does a filled row hold the song in the factory? → A: No. Research's 14 songs were all right after filling. A person decides with the
+  warning in view (FR-008).
+- Q: May joining several replies accept such a row? → A: No, the lead's ruling: joins are as strict as before (FR-012).
+- Q: Which rule applies when an archived song is proved again? → A: The one its record names, the lead's ruling. The record of a chart with
+  a filled row names the new version of the check's rules; every other record keeps the version it always had (FR-006, FR-013).
+- Q: Are songs that were held before this feature released by themselves? → A: No. A person posts the stored reply again; nothing is
+  sent (FR-013, FR-015).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One short drum row doesn't cost the whole song (Priority: P1)
