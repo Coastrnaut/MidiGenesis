@@ -1,6 +1,6 @@
 # How much of a brief is met as the number of demands grows (RP-363)
 
-Plan written on 2026-12-23, 07:23 EST, before any value split by number of demands was computed or seen. Exploratory: no test of
+Plan written on 2026-12-23, 07:21 EST, before any value split by number of demands was computed or seen. Exploratory: no test of
 significance and no causal wording. Script: `adherence-by-demands/count.py` (Python standard library, reads only).
 
 ## Plan
@@ -45,7 +45,7 @@ with the recorded one. A made-up brief with one demand changed so that the song 
 and plan both judged). RP-031: medians per arm (manuscript Section 6, Slot G). The number of demands per brief. One E65 record
 (main-01, no preset) was opened to learn its form; its sections were not met.
 
-## Result (ran on 2026-12-23, 07:40 EST)
+## Result (ran on 2026-12-23, about 07:25 EST)
 
 **In short.** The table can now be made, but no recorded set answers the question. Where the share falls with more demands (set 1),
 the fall comes from the kind of demand that is added, not from the count. In set 2 the share does not fall. In set 3 the groups are
@@ -87,7 +87,7 @@ rough and probably too narrow.
 
 - **Set 1: the fifth demand is the section plan, and it was met in 0 of 8 songs.** Judged on all five targets, also where the prose does
   not state them, the sections were met in 0 of 24 songs with the default preset, at every level. This look was added after the first
-  run. The run's own records say why: the genre's section plan was kept, with a warning. Tempo, metre and length were met in every song that
+  run. The run's own records say why: in 24 of 24 of these songs the genre's section plan was kept, with a warning. Tempo, metre and length were met in every song that
   asked for them. The key was met in 8, 7 and 6 of 8.
 - **Set 2: the added demands were always met**, so the share rises a little because the key counts for less. Two of 8 briefs
   miss the key at every level. The songs were written to fit these briefs, so this says little about a program that must read one.
@@ -107,7 +107,7 @@ rough and probably too narrow.
 
 - **Planted brief** (`--planted`, output in `planted.txt`). The tempo asked for was raised by 7 BPM in all 24 briefs, which the
   recorded songs cannot meet. In sets 1 and 2 the tempo fell from 1.000 to 0.000 at every level, all other demands kept their values,
-  and 1,489 verdicts changed, one per song. In set 3 the metre (or the tonic where no metre is stated) was made impossible: that
+  and 1,489 verdicts changed, one per song (1,368 cells, 120 songs of set 2 and the extra song of main-01). In set 3 the metre (or the tonic where no metre is stated) was made impossible: that
   demand fell to 0.000 in every arm and the others kept their values.
 - **Verdicts judged again.** Where the recorded verdict is about the brief, ours agrees in 5,531 of 5,531 (sets 1 and 2) and 645 of 645
   (set 3). For 424 more the plan had already left the brief, so no recorded verdict exists; those rest on our rule alone.
