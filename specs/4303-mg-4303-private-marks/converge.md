@@ -1,6 +1,6 @@
 # Converge: MG-4303 private marks
 
-Read at 61dfbbc215, stage 1. **Nothing is built and no test has run**: the files pass the compiler's syntax check, one by one. So no row says "passed";
+Read at af83ffc220, stage 1. **Nothing is built and no test has run**: the files pass the compiler's syntax check, one by one. So no row says "passed";
 a row says where the code and the test that will show it are, or names the gap. The patches of the planted faults are
 `C:/GIT/MidiGenesis-tmp/spec-handover/planted-4303-*.patch` (MG-4303, contracts/route-tests.md).
 
@@ -23,7 +23,7 @@ a row says where the code and the test that will show it are, or names the gap. 
 | FR-020, FR-021, FR-035, AC-5, AC-11, AC-12, SC-001, SC-002 | src/ai/consent/private_gate.cpp:47, src/ai/provider/provider.cpp:245; the routes: MG-4338, MG-4339 | every `private.route.*` | in the code; not run |
 | FR-022, FR-024, AC-13, AC-14 | src/qt/provider_factory.cpp:376, src/qt/provider_factory.cpp:439 | `private.gate.saved`, `private.gate.retry`, `private.gate.running` | in the code; not run. "Write it again": the person starts the feature again; there is no button for it |
 | FR-023 | src/ai/provider/provider.cpp:285, src/ai/provider/structured.cpp:497 | `private.gate.no_fallback` | in the code; not run |
-| FR-025, AC-4 | src/gui/private_line.cpp, src/ai/consent/private_gate.cpp:42 | `private.window.line` | in the code; not run. **Gap G1** |
+| FR-025, AC-4 | src/gui/private_line.cpp, src/ai/consent/private_gate.cpp:42, src/cli/studio/studio_provider.cpp:365 | `private.window.line`, `private.route.r8_critique`, `private.route.r9_plan_file` | in the code; not run |
 | FR-026, AC-21 | a marked song sends no words of the person either | every `private.route.*` | stage 2 |
 | FR-027, AC-6 | src/workspace/service.cpp:387 | `private.answer` | in the code; not run |
 | FR-028, AC-22 | no later request of a marked song goes out | `private.route.r8_critique`, `private.route.r7_roles_text` | met by refusing; matching the marks is stage 2 |
@@ -36,7 +36,6 @@ a row says where the code and the test that will show it are, or names the gap. 
 
 ## Gaps
 
-- **G1, FR-025**: for a song without marks the command line prints no line before a send, because its output stays as it was. `studio private list` gives it. The request of a song with marks ends with the refusal.
 - FR-005 to FR-009, FR-026, FR-028 (matching), FR-029, SC-008 and the second half of SC-007 belong to stage 2 (MG-4343 to MG-4345 and the tasks T058 on). In stage 1 their promise holds because nothing is sent.
 - SC-009 and every other number is open until the build.
 - Two limits that stay: a request that has started can't be called back (Claude Code may continue by itself inside it), and an assistant with its own access to the files can read them. Both are in the public pages.

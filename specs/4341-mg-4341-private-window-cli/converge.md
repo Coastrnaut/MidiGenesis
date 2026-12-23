@@ -1,6 +1,6 @@
 # Converge: MG-4341 private parts in the window and on the command line
 
-Read at 61dfbbc215, stage 1. **Nothing is built and no test has run**: the files pass the compiler's syntax check, one by one. So no row says "passed";
+Read at af83ffc220, stage 1. **Nothing is built and no test has run**: the files pass the compiler's syntax check, one by one. So no row says "passed";
 a row says where the code and the test that will show it are, or names the gap. The patches of the planted faults are
 `C:/GIT/MidiGenesis-tmp/spec-handover/planted-4303-*.patch` (MG-4303, contracts/route-tests.md).
 
