@@ -80,6 +80,15 @@ def test_reversals():
     assert len(integrate.reversal_problems([second])) == 1  # planted: a link to a row that is not there
 
 
+def test_screening_contradictions():
+    links = [{"reason": "C99-R1", "work_key": "arxiv:1"}]
+    row = {"work_key": "arxiv:1", "reason": "R1", "stance": "supports"}
+    assert integrate.screening_contradictions([("C99", [row, {**row, "reason": "R2", "stance": "irrelevant"}])], links) == []
+    planted = [row, {**row, "stance": "irrelevant"}, {**row, "reason": "C99-R1", "stance": "irrelevant"}]
+    found = integrate.screening_contradictions([("C99", planted)], links)
+    assert [p.split(":")[0][-1] for p in found] == ["3", "4"]  # the two planted rows, by their row in the file
+
+
 def test_lost_counts():
     before = [{"reason": "C99-R1", "work_key": "a", "counted": True}, {"reason": "C99-R1", "work_key": "b", "counted": False}]
     assert integrate.no_longer_counted(before, before) == []
@@ -187,6 +196,7 @@ def main():
     test_why_not_counted()
     test_contrary_lists()
     test_reversals()
+    test_screening_contradictions()
     test_lost_counts()
     test_paper_status()
     test_register_tables()

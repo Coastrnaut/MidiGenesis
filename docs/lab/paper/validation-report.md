@@ -280,6 +280,9 @@
 ## Screening decisions changed without a right "supersedes" entry (0)
 
 
+## Evidence works that a screening table calls irrelevant to the same reason (0)
+
+
 ## Counted works of one reason that share an author (35 pairs in 26 reasons)
 
 Exact names only: a spelling variant is missed, and two people may have the same name. Report only.

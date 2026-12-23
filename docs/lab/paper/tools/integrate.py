@@ -408,6 +408,20 @@ def reversal_problems(rows):
     return problems
 
 
+def screening_contradictions(tables, links):
+    """Rows of the opposing case's screening tables that call a work irrelevant to a reason that has it as evidence. The
+    tables are (claim, rows); a row may name its reason as "R1" or "C01-R1" (RP-649)."""
+    evidence = {(l["reason"], same_work(l["work_key"])) for l in links}
+    problems = []
+    for claim, rows in tables:
+        for number, r in enumerate(rows, 2):
+            for reason in re.findall(r"(?:C\d\d-)?R\d", r["reason"]):
+                full = reason if reason.startswith("C") else f"{claim}-{reason}"
+                if r["stance"] == "irrelevant" and (full, same_work(r["work_key"])) in evidence:
+                    problems.append(f"screening-redteam-{claim}.csv row {number}: {r['work_key']} is evidence for {full}")
+    return problems
+
+
 def no_longer_counted(old_links, links):
     """Links that counted in the last build and do not count now, as (reason, work)."""
     def counted(some):
@@ -587,6 +601,9 @@ def main():
             w.writerow(header)
         w.writerows(rows)
     reversals = reversal_problems([dict(zip(header, r)) for r in rows])
+    opposing = [(os.path.basename(p)[18:21], list(csv.DictReader(io.open(p, encoding="utf-8", newline=""))))
+                for p in sorted(glob.glob("evidence/literature/screening-redteam-C??.csv"))]
+    contradictions = screening_contradictions(opposing, links)
 
     # Counterargument register
     lines = ["# Counterargument register (integrated from workers and independent reviews)", ""]
@@ -669,7 +686,8 @@ def main():
     for title, found in (("Links whose review supports the reason, but that do not count", uncounted),
                          ("Links whose record and review disagree, or without a source address", disagreements),
                          ("Faults in the lists of contrary works", contrary_faults),
-                         ("Screening decisions changed without a right \"supersedes\" entry", reversals)):
+                         ("Screening decisions changed without a right \"supersedes\" entry", reversals),
+                         ("Evidence works that a screening table calls irrelevant to the same reason", contradictions)):
         v += ["", f"## {title} ({len(found)})", ""] + [f"- {p}" for p in found]
     pairs = shared_authors(counted, works)
     v += ["", f"## Counted works of one reason that share an author ({len(pairs)} pairs in "
