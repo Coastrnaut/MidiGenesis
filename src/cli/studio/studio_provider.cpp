@@ -601,7 +601,8 @@ R cmdProviderSend(Invocation& inv) {
     if (!p.ok()) return R(p.error());
     const auto req = providerRequest(inv.params["prompt"].asString(), model, maxTokens);
     Json manifestOnError;
-    auto d = dispatchProvider(inv, p.value(), req, session, &manifestOnError);
+    std::string received;
+    auto d = dispatchProvider(inv, p.value(), req, session, &manifestOnError, {"system", "user_text"}, &received);
     auto writeManifest = [&](const Json& m) -> Result<Json> {
         if (!out.isString()) return Json();
         return inv.writeOutput(out.asString(), m.dump(1) + "\n", "json");
@@ -609,6 +610,22 @@ R cmdProviderSend(Invocation& inv) {
     if (!d.ok()) {
         if (auto w = writeManifest(manifestOnError); !w.ok())
             inv.warnings.push_back("the run manifest was not written: " + w.error().code);
+        // MG-4205: a cut reply is named and its text kept in the error result (never in the run file).
+        if (manifestOnError["outcome"].asString() == "cut") {
+            Json er = Json::object();
+            er["cut"] = true;
+            er["stop_reason"] = manifestOnError["stop_reason"].isString() ? manifestOnError["stop_reason"] : Json();
+            if (manifestOnError["received_sha256"].isString()) {
+                Json r = Json::object();
+                r["text"] = received;
+                r["bytes"] = manifestOnError["received_bytes"];
+                r["sha256"] = manifestOnError["received_sha256"];
+                r["stop_reason"] = manifestOnError["stop_reason"];
+                r["turn"] = 0;
+                er["received"] = r;
+            }
+            inv.errorResult = er;
+        }
         return R(d.error());
     }
     Json j = d->manifest;
