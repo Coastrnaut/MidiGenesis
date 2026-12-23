@@ -87,4 +87,4 @@ Counting the tokens of the 183 recorded plans under both tokenizers would settle
 - **Fekete article:** the author's link on O'Neil's page is dead (404); Shasha's slides refused (403). I fetched a copy from a university course page, saw that it was
   not the authors' or publisher's, read only its first page (abstract) and deleted it. ACM was not tried: it refused automated access to work 5 earlier.
 - **Collberg article:** ACM refused on 2 December (search log). The authors' project site refused the start page and the longer report (403); a library page with the abstract blocked us too.
-- **Also unread:** Petrov's appendices, the code behind both web articles, most of TR 13-03. Downloads and the reports read: `C:/GIT/MidiGenesis-tmp/research-r/runs112/`.
+- **Also unread:** Petrov's appendices, the code behind both web articles, most of TR 13-03. Downloads: `C:/GIT/MidiGenesis-tmp/research-r/runs112/`.
