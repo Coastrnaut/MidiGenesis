@@ -4,12 +4,13 @@
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/what-a-save-changes.md, quickstart.md
 
-**Tests**: required (spec FR-010). They come first, in one commit without a fix. A task that needs a run stays open until a log shows the
-result.
+**Tests**: required (spec FR-010). They come first, in one commit without a fix.
+
+**Boxes**: a box is ticked only from a build or test log. Nothing is built before the lead's go.
 
 ## Phase 1: Setup
 
-- [ ] T001 Add tests/gui/test_mg4318_settings_keep_newer.cpp with the studio window of tests/support/studio_accounts.h, a helper that writes the settings file as a second program does, and a helper that names every stored key that differs after a save
+- [ ] T001 Add tests/gui/test_mg4318_settings_keep_newer.cpp with the studio window of tests/support/studio_accounts.h, a helper that writes the settings file as a second program does, a helper that names every stored key that differs after a save, and a check at the end of every test that no request was sent and no invented key is in the settings file (FR-009)
 - [ ] T002 Register the 13 named tests backlog.mg_4318.* in tests/qt/CMakeLists.txt with RESOURCE_LOCK qt-offscreen
 
 ## Phase 2: Foundational

@@ -140,7 +140,8 @@ the title". The lower cost limit stays.
   elsewhere. A limit of the Models panel MUST NOT become a parameter. Reset to automatic MUST set all parameters and limits.
 - **FR-005**: In the Provider studio it MUST hold for every control. The price row (model, prices, currency) is one setting.
 - **FR-006**: When two places change the same setting, the last press MUST win, for that setting only.
-- **FR-007**: After a save the page MUST show the settings that are stored now. Text the person has not saved yet MUST stay.
+- **FR-007**: After a save the page MUST show its settings as they are stored now (the provider parameters show the parameters, not the
+  Models panel's limits). Text the person has not saved yet in AI settings MUST stay.
 - **FR-008**: After Apply or Reset in Settings > provider parameters, the Models panel MUST show and use the new limits.
 - **FR-009**: No key MUST appear in a message, log or test output, and no request MUST be sent by any of these saves.
 - **FR-010**: The acceptance tests MUST go the person's way through the window and MUST fail when a page stores an old copy again
