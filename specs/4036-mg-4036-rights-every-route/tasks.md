@@ -1,0 +1,42 @@
+# Tasks: Imported material asks for its send rights on every provider route (MG-4036)
+
+**Input**: spec.md, plan.md, data-model.md, contracts/send-rights-routes.md
+**Tests**: requested (AC-1..AC-5; one planted fault per way). This agent writes code and tests but builds and runs
+nothing; the lead's combined build runs them.
+**Regex**: `^(core\.send_rights|test_send_rights_routes|cli\.studio_critique\.local_qwen|cli\.ws_mcp_send_rights|governance\.send_rights_routes|governance\.send_rights_routes_selftest|backlog\.mg2356\.ac0[12]|test_send_rights)$`
+
+## Phase 1: Foundational
+
+- [ ] T001 Rule in include/midigenesis/ai/send_rights.h, src/ai/consent/send_rights.cpp: `Material.songKey`; any non-empty `source` is imported; `RightsBook` (process-wide, thread-safe); `checkRequest`; song record line (`schema, origin, score_hash, song_key, statement, route, at`); `MaterialTaggingProvider`.
+- [ ] T002 `std::optional<sendrights::Material> material` as the last member of `ai::StructuredRequest` (include/midigenesis/ai/provider.h), never serialised or hashed.
+- [ ] T003 Chain check first in `ProviderChain::send` (src/qt/provider_factory.cpp): `send.rights_unconfirmed` before any layer.
+- [ ] T004 Consent gate (src/qt/consent.cpp): imported and not covered gives `consent.rights_required`, whatever grant.
+
+## Phase 2: Every way (US1, US2)
+
+- [ ] T005 [US1] W2 material on `ContextProviderCall` (contextual_actions.h/.cpp, `create`).
+- [ ] T006 [US1] W2 question in `ContextActionDialog::createCandidates` (src/gui/context_action_dialog.cpp), hook `setRightsRunner`; record in `<studio data folder>/send-rights.jsonl`.
+- [ ] T007 [US1] W2 `StudioAiConnection::contextReply` (src/gui/ai_connection.cpp) copies material onto each request; marker.
+- [ ] T008 [US1] W3 `ComposerSessionService::chooseProvider` (src/gui/composer_session.cpp, .h `setRightsPrompter`): ask, record, wrap in `MaterialTaggingProvider`.
+- [ ] T009 [US1] W4 `studio critique run --provider local:qwen --send-rights-confirmed` (src/cli/studio/studio_critique.cpp); `studio.consent.send_rights_unconfirmed` exit 8 otherwise.
+- [ ] T010 [US1] W5 same for `studio critique s5a --song` (src/cli/studio/studio_critique_s5a.cpp).
+- [ ] T011 [US1] Host check in src/cli_ws/studio_host.cpp before its chain; marker.
+- [ ] T012 [US1] W6 src/cli_ws/mcp_main.cpp: every branch head at start; `--send-rights-confirmed`; exit 2 otherwise.
+- [ ] T013 [US1] Markers in src/qt/cli_studio_route.cpp, src/qt/factory_cli_route.cpp, src/gui/panels.cpp, src/gui/provider_studio.cpp, src/gui/mainwindow.cpp.
+- [ ] T014 [US1] Source check tools/repo_check/checks/send_rights_routes.cpp + tests/repo_check/batches/send-rights-routes.cmake (`governance.send_rights_routes`, `_selftest`). Planted: no marker; `material` without `sendrights::`; `checked-by` a missing file.
+
+## Phase 3: Tests per way
+
+- [ ] T015 [P] [US2] `core.send_rights` MG-4036 cases (tests/ai/send_rights_check.cpp). Planted: `covers` ignoring songKey fails "grant for A covers B".
+- [ ] T016 [P] [US1] tests/gui/test_send_rights_routes.cpp (`test_send_rights_routes`): chain refuses (adapter 0 calls), covered passes once, own text unchanged (US4); gate with persistent grant gives `consent.rights_required` (US3); W2 and W3 No/Yes. Planted: chain check removed; W2 material not copied; W3 tag removed.
+- [ ] T017 [P] [US1] `cli.studio_critique.local_qwen` case 7 (critique_local_ws_check.cpp): imported without flag exit 8, zero connections; with flag one request. Planted: flag check removed.
+- [ ] T018 [P] [US1] `cli.ws_mcp_send_rights` (tests/cli/ws_mcp_send_rights.cmake): imported song exits 2 without the flag; starts with it. Planted: own song needs no flag.
+- [ ] T019 [P] Privacy line widened (include/midigenesis/ai/privacy_summary.h); `backlog.mg2356.ac01/ac02`.
+
+## Phase 4: Polish
+
+- [ ] T020 Overlap note and code sha to the lead.
+
+## Dependencies
+
+T001-T004 first; T005-T014 after T001-T002; tests after their code.
