@@ -15,6 +15,12 @@
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/workspace/approval_author.h"
 #include "midigenesis/workspace/chart_project.h"
+#include "midigenesis/workspace_qt/project_lock.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
+
+#ifndef MIDIGENESIS_VERSION
+#define MIDIGENESIS_VERSION "0.0.0"
+#endif
 
 namespace mg::gui {
 
@@ -102,16 +108,16 @@ void AiNewSongWindow::store() {
         notStored(QString::fromStdString(stored.error().message));
         return;
     }
-    const QString dir = stored.value();
-    saved_ = dir;
-    emit songStored(dir);
+    saved_ = stored->folder;
+    if (stored->notOpened.isEmpty()) emit songStored(saved_);
+    else emit songKept(saved_, stored->notOpened);
     accept();
 }
 
-Result<QString> AiNewSongWindow::storeChartSong(StudioDocument* doc, const QString& songsFolder, const QString& title,
-                                                const std::string& chartText, chart::Dialect dialect, const std::string& writer,
-                                                const std::optional<ws::ProviderRef>& model) {
-    using R = Result<QString>;
+Result<AiNewSongWindow::StoredSong> AiNewSongWindow::storeChartSong(StudioDocument* doc, const QString& songsFolder, const QString& title,
+                                                                    const std::string& chartText, chart::Dialect dialect,
+                                                                    const std::string& writer, const std::optional<ws::ProviderRef>& model) {
+    using R = Result<StoredSong>;
     if (!doc || doc->workspaceService())
         return R::fail("ai.new_song.open", tr("A song is already open in this window; the new song was not saved.").toStdString());
     // The quick start's folder rule; " 2", " 3", ... until the place is free.
@@ -126,14 +132,30 @@ Result<QString> AiNewSongWindow::storeChartSong(StudioDocument* doc, const QStri
     }
     if (dir.isEmpty() || !QDir().mkpath(dir))
         return R::fail("ai.new_song.folder", tr("The song folder cannot be created in %1 (permissions or disk). Nothing was saved.").arg(songsFolder).toStdString());
-    if (auto st = doc->attachWorkspace(dir, title.isEmpty() ? QString::fromLatin1(composer::kUntitledFolder) : title); !st.ok())
-        return R::fail("ai.new_song.workspace", tr("The song workspace could not be created (%1).").arg(QString::fromStdString(st.error().message)).toStdString());
-    ws::Actor person = ws::Actor::user();
-    person.fileImport = !model;  // MG-4146: an AI's chart is the person's approval naming the model, not a file import
-    auto imported = cp::importChart(*doc->workspaceService(), "main", chartText, dialect, writer, person, {}, model);
-    if (!imported.ok())
-        return R::fail("ai.new_song.import", tr("The chart could not be stored in the new song (%1).").arg(QString::fromStdString(imported.error().message)).toStdString());
-    return R(dir);
+    const QString name = title.isEmpty() ? QString::fromLatin1(composer::kUntitledFolder) : title;
+    {   // MG-4349: stored and closed here, before the document (and its question about an unsaved song) comes into play
+        const auto noWorkspace = [](const std::string& why) {
+            return R::fail("ai.new_song.workspace", tr("The song workspace could not be created (%1).").arg(QString::fromStdString(why)).toStdString());
+        };
+        auto opened = ws::openWorkspaceDirectory(QDir(dir).absolutePath().toStdString(), MIDIGENESIS_VERSION);
+        if (!opened.ok()) return noWorkspace(opened.error().message);
+        if (opened->readOnly) return noWorkspace(opened->diagnosis.message);
+        auto service = ws::WorkspaceService::create(*opened->store, name.toStdString());
+        if (!service.ok()) return noWorkspace(service.error().message);
+        ws::Actor person = ws::Actor::user();
+        person.fileImport = !model;  // MG-4146: an AI's chart is the person's approval naming the model, not a file import
+        auto imported = cp::importChart(service.value(), "main", chartText, dialect, writer, person, {}, model);
+        if (!imported.ok())
+            return R::fail("ai.new_song.import", tr("The chart could not be stored in the new song (%1).").arg(QString::fromStdString(imported.error().message)).toStdString());
+    }
+    StoredSong stored{dir, {}};
+    if (auto st = doc->attachWorkspace(dir, name); !st.ok()) {
+        QString why = QString::fromStdString(st.error().message);
+        if (!why.endsWith(QLatin1Char('.'))) why += QLatin1Char('.');
+        stored.notOpened = tr("The new song is saved in %1, but not opened. %2 You find it in the recent songs (File > Start screen...).")
+                               .arg(QDir::toNativeSeparators(dir), why);
+    }
+    return stored;
 }
 
 }  // namespace mg::gui

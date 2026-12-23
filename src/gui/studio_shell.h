@@ -284,6 +284,8 @@ private:
     QPointer<StartScreenDialog> start_;                 // MG-586
     QPointer<GuidedTourDialog> tour_;                   // MG-603
     void recordRecentSong();                            // MG-586: on projectOpened
+    void addRecentSong(const QString& location);
+    void tellSongKept(const QString& folder, const QString& text);  // MG-4349: a new song that is stored but not opened
     QSplitter* central_ = nullptr;
     QWidget* header_ = nullptr;
     QTabBar* tabs_ = nullptr;

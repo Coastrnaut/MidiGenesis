@@ -628,18 +628,20 @@ Status StudioDocument::save(const QString& path) {
     return okStatus();
 }
 
+Result<bool> StudioDocument::askForOtherSong() {
+    if (ws_ || !dirty_ || !otherSongQuestion_) return false;
+    if (auto st = otherSongQuestion_(); !st.ok()) return st.error();
+    return dirty_;  // Save has stored the changes; after Discard they are still there until the other song is shown
+}
+
 Status StudioDocument::load(const QString& path) {
     auto c = loadProject(path.toStdString());
     if (!c) return c.error();  // invalid/corrupt project: document untouched
+    if (ws_)  // one new version by the person, after the edits that wait; history is never replaced
+        return loadSong(c.value(), tr("Open project %1").arg(QFileInfo(path).fileName()));
+    const auto givenUp = askForOtherSong();
+    if (!givenUp.ok()) return givenUp.error();
     const QScopedValueRollback<bool> loading(loadingSong_, true);
-    if (ws_) {  // import as one new version by the person; history is never replaced
-        QString why;
-        if (!commitEdit(c.value(), tr("Open project %1").arg(QFileInfo(path).fileName()), &why) || !flushPending(&why))
-            return Status::fail(lastErrorCode_.toStdString(), why.toStdString());
-        startSong();
-        emit songLoaded();
-        return okStatus();
-    }
     comp_ = c.value();
     history_ = UndoHistory(200);
     history_.setByteCap(budget_.undoHistoryBytes);  // MG-548
@@ -650,6 +652,7 @@ Status StudioDocument::load(const QString& path) {
     emit changed();
     startSong();
     emit projectOpened();  // MG-404
+    if (givenUp.value()) clearJournal();  // MG-4349: the next start does not offer what the person discarded
     return okStatus();
 }
 
@@ -897,7 +900,11 @@ void StudioDocument::onCheckpointTimer() {
 }
 
 Status StudioDocument::attachWorkspace(const QString& dir, const QString& title, ws::OpenObserver observer) {
-    return attachImpl(dir, title, false, observer);
+    const auto givenUp = askForOtherSong();  // MG-4349: before the folder is touched, so Cancel leaves no trace in it
+    if (!givenUp.ok()) return givenUp.error();
+    auto st = attachImpl(dir, title, false, observer);
+    if (st.ok() && givenUp.value()) clearJournal();  // as in load()
+    return st;
 }
 
 std::optional<ws::StagedMerge> StudioDocument::stageMerge(const QString& source, const ws::MergeScope& scope, QString* error) {

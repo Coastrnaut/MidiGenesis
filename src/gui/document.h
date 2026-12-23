@@ -82,6 +82,11 @@ public:
     // doc.lock_warning.cancelled and nothing changes. Unset (the default, agents and tests): never asked.
     using LockWarningConfirm = std::function<bool(const QString& warning)>;
     void setLockWarningConfirm(LockWarningConfirm confirm) { lockWarningConfirm_ = std::move(confirm); }
+    // MG-4349: load() and attachWorkspace() end the Undo history, so both ask here before they change anything, when the song
+    // has unsaved changes and is in no song folder. Not ok: nothing is changed and the caller gets that error. The window
+    // sets the question (Save, Discard, Cancel). Unset (a document without a window): not asked.
+    using OtherSongQuestion = std::function<Status()>;
+    void setOtherSongQuestion(OtherSongQuestion question) { otherSongQuestion_ = std::move(question); }
     // Replaces the whole song as one step, checked against the locks like apply(); false when refused.
     bool setComposition(const Composition& c, const QString& label);
     // For the private copies of the comparison panel only (legacy mode): shows `c` whatever is locked in the copy shown
@@ -385,6 +390,7 @@ signals:
 
 private:
     LockWarningConfirm lockWarningConfirm_;  // MG-2213
+    OtherSongQuestion otherSongQuestion_;    // MG-4349
     std::optional<bool> padBassGuard_;  // MG-1544
     bool guardNewSongs_ = true;
     std::vector<gen::PadBassRepair> padBassRepairs_;
@@ -395,6 +401,7 @@ private:
     bool locksAllow(const Composition& next, QString* error);  // MG-3931
     void takeClassic(Composition c, const QString& label);     // legacy mode: `c` is the song now, one undo step
     Status attachImpl(const QString& dir, const QString& title, bool forceReadOnly, const ws::OpenObserver& observer);  // MG-346, MG-550
+    Result<bool> askForOtherSong();  // MG-4349: true = the person gave the unsaved changes up
     bool flushPending(QString* error);  // MG-342: stores pending edits before an action that needs the head
     void tellTakenBack(const ws::FlushResult& refused);  // MG-3934
     Status storeSong(const Composition& c, const QString& label);  // MG-3935: loadSong in a song folder

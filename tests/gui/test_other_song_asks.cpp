@@ -657,10 +657,12 @@ private slots:
             QVERIFY(q.exec(QStringLiteral("BEGIN IMMEDIATE")));  // another program holds the song file
             QVERIFY(!f.w->openProject(f.other).ok());
             const bool shownIsMine = f.shown() == mine, waits = f.doc()->hasPendingEdits();
+            const QString told = f.w->statusText();
             QVERIFY(q.exec(QStringLiteral("ROLLBACK")));
             other.close();
             QVERIFY2(shownIsMine, "the project is shown although it was not opened");
             QVERIFY2(waits, "the edit no longer waits");
+            QVERIFY2(told.startsWith("Could not open project: ") && told.size() > 30, qPrintable(told));  // refused with the reason
         }
         QSqlDatabase::removeDatabase(QStringLiteral("mg4349_lock"));
         QString why;
