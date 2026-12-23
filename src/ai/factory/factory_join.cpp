@@ -432,7 +432,8 @@ Join joinContinued(const std::vector<StreamReply>& replies, std::string_view dia
             j.seams.push_back({"line_end", "joined at a line end"});
         } else {
             const std::string shown = "the replies meet inside line " + std::to_string(line) + ": " + seamShown(out, r.text);
-            if (dialect != "funk" && dialect != "industrial" && dialect != "mixed") return hold(shown);  // nothing to read against
+            if (dialect != "funk" && dialect != "industrial" && dialect != "mixed")
+                return hold(shown + "; no dialect was given to read the cut against (funk, industrial or mixed)");  // MG-4210
             // research's ruling of 2026-12-22: digits directly on both sides of the cut hold the cell (a number may be cut in two)
             if (std::isdigit(static_cast<unsigned char>(out.back())) && std::isdigit(static_cast<unsigned char>(r.text.front())))
                 return hold(shown + "; digits stand on both sides of the cut, so a number may be cut in two");

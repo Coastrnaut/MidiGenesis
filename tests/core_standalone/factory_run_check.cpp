@@ -1565,8 +1565,13 @@ END OF SONG
                       c.replies[0].text.compare(c.replies[0].text.size() - s->before.size(), s->before.size(), s->before) == 0,
                   "taken " + std::string(c.reading) + ": " + tag);
         }
-        check(!joinContinued(pieces(base, "C2 4 E2 8", 1, false)).resolved && !joinContinued(pieces(base, "C2 4 E2 8", 1, false), "unknown").resolved,
-              "with no dialect nothing is read: held as today");
+        for (const char* none : {"", "unknown"})  // MG-4210 FR-006, planted: the note without the reason (a silent hold)
+            for (const auto& cut : {pieces(base, "C2 4 E2 8", 1, false), pieces(base, "@90 A1", 2, false)}) {
+                const Join j = joinContinued(cut, none);
+                check(!j.resolved && j.unresolvedNote.rfind("the replies meet inside line ", 0) == 0 &&
+                          j.unresolvedNote.find("; no dialect was given to read the cut against (funk, industrial or mixed)") != std::string::npos,
+                      "with no dialect the cut is held and the note says so: " + j.unresolvedNote);
+            }
         {  // three pieces: a lost break, then a cut inside the next line; each seam alone, the others fixed
             const std::size_t a = base.find("BAR 1\nM @90") + 5, b = base.find("C2 4 E2 8") + 1;
             std::vector<StreamReply> v(3);
@@ -1660,6 +1665,80 @@ END OF SONG
         run.planted.sends = 0;
         (void)run.go(carm, pool(1), o);
         check(run.planted.sends == 0, "and it is not sent again");
+
+        // --- MG-4210: the dialect of the plan
+        const std::string plain = readFile(run.run / "run.json");
+        check(!readJson(run.run / "run.json").contains("dialect"), "a dialect that is not given with --dialect (a pool's) is not written into the plan");
+        auto files = [](const fs::path& d) {  // every file with its text
+            std::map<std::string, std::string> all;
+            for (const auto& e : fs::recursive_directory_iterator(d))
+                if (e.is_regular_file()) all[fs::relative(e.path(), d).generic_string()] = readFile(e.path());
+            return all;
+        };
+        auto cutRunner = [&](const char* name) {
+            auto r = std::make_unique<Runner>();
+            r->run = root / name;
+            r->planted.answer = run.planted.answer;
+            return r;
+        };
+        RunOptions plan;
+        plan.jobs = 1;
+        plan.dryRun = plan.replanCaps = true;
+        plan.planDialect = "funk";
+        RunOptions bare;
+        bare.jobs = 1;
+        auto kept = cutRunner("dialect-kept");
+        const auto planned = kept->go(carm, pool(1), plan);
+        check(planned.ok() && readJson(kept->run / "run.json")["dialect"].asString() == "funk", "factory plan writes the dialect into the plan");
+        RunOptions wrong = bare;
+        wrong.planDialect = "industrial";
+        RunOptions wrongPlan = plan;
+        wrongPlan.planDialect = "industrial";
+        RunOptions wrongAgain = wrong;
+        wrongAgain.rerunCell = 1;
+        const auto before = files(kept->run);
+        for (const RunOptions* w : {&wrong, &wrongPlan, &wrongAgain}) {
+            const auto r = kept->go(carm, pool(1), *w);
+            check(!r.ok() && r.error().code == "factory.dialect_changed" && r.error().message.find("approved with the dialect funk, not industrial") != std::string::npos &&
+                      kept->planted.sends == 0 && files(kept->run) == before,
+                  "another dialect than the approved one is refused; nothing is sent or changed");
+        }
+        const auto used = kept->go(carm, pool(1), bare);
+        const Json keptRec = readJson(kept->run / "cells" / "001" / "attempt-1" / "record.json");
+        check(used.ok() && used.value().planSha256 == planned.value().planSha256 && keptRec["state"].asString() == "replied" &&
+                  readFile(kept->run / "cells" / "001" / "attempt-1" / "joined.txt") == readFile(dir / "joined.txt"),
+              "a run without a dialect uses the planned one: the same joined text as with it: " + keptRec["joined"].dump());
+        const auto label = envelope::readEnvelope(kept->run / "envelope.json");
+        check(label.ok() && label.value()["label"]["dialect"].asString() == "funk", "the summary file of the run names the planned dialect");
+        RunOptions same = bare;
+        same.planDialect = "funk";
+        same.rerunCell = 1;
+        const auto again = kept->go(carm, pool(1), same);
+        RunOptions bareAgain = bare;
+        bareAgain.rerunCell = 1;
+        const auto third = kept->go(carm, pool(1), bareAgain);
+        check(again.ok() && third.ok() && readJson(kept->run / "cells" / "001" / "attempt-3" / "record.json")["state"].asString() == "replied",
+              "the same dialect runs, and a rerun without one uses the planned one");
+
+        auto old = cutRunner("dialect-none");
+        RunOptions planOld = plan;
+        planOld.planDialect.clear();
+        const auto oldPlan = old->go(carm, pool(1), planOld);
+        check(oldPlan.ok() && readFile(old->run / "run.json") == plain, "a plan without a dialect is byte for byte as before");
+        const auto extended = old->go(carm, pool(1), plan);
+        check(!extended.ok() && extended.error().code == "factory.dialect_changed" && extended.error().message.find("give --dialect at factory run") != std::string::npos &&
+                  readFile(old->run / "run.json") == plain,
+              "factory plan does not add a dialect to an older plan");
+        const auto silent = old->go(carm, pool(1), bare);
+        const Json heldRec = readJson(old->run / "cells" / "001" / "attempt-1" / "record.json");
+        check(silent.ok() && silent.value().planSha256 == oldPlan.value().planSha256 && heldRec["state"].asString() == "held" &&
+                  heldRec["code"].asString() == "factory.seam_unresolved" && heldRec["joined"]["note"].asString().find("no dialect was given") != std::string::npos,
+              "an old plan runs as today and the held cut names the missing dialect: " + heldRec["joined"].dump());
+        RunOptions named = same;
+        const auto late = old->go(carm, pool(1), named);
+        check(late.ok() && late.value().planSha256 == oldPlan.value().planSha256 &&
+                  readJson(old->run / "cells" / "001" / "attempt-2" / "record.json")["state"].asString() == "replied" && readFile(old->run / "run.json") == plain,
+              "a dialect given at the run is used with an old plan, and the plan stays as it is");
     }
 
     // --- join_turns

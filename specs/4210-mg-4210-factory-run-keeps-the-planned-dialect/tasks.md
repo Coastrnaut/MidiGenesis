@@ -19,7 +19,7 @@
 **Independent test**: plan with funk, run without; a song cut inside a line is joined.
 
 - [ ] T003 [US1] Test in tests/core_standalone/factory_run_check.cpp: a plan with funk holds `"dialect": "funk"`; the run without a dialect joins
-  the cut song byte for byte like a run with funk given; run.envelope.json names funk; a rerun does the same (FR-001, FR-002, SC-001)
+  the cut song byte for byte like a run with funk given; envelope.json names funk; a rerun does the same (FR-001, FR-002, SC-001)
 - [ ] T004 [US1] Test in tests/cli/factory/test_factory_cli_route.cpp: `factory plan --dialect funk` prints `dialect funk`; `factory run` without the
   option delivers the song that is cut inside a line (FR-001, FR-002)
 - [ ] T005 [US1] Write the dialect of a new folder into the plan and take it from there in the runner in src/ai/factory/factory_run.cpp

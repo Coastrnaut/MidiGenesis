@@ -292,6 +292,7 @@ struct RunOptions {
     // MG-3679 envelope label and builds: the dialect (funk | industrial | mixed | unknown, from an MG-3653 pool's
     // profiles or --dialect) and the sha256 of the running program file ("unknown" when it cannot be read).
     std::string dialect = "unknown";
+    std::string planDialect;  // MG-4210: --dialect as it was given; "" = not given. A new plan keeps it; the plan's dialect wins over `dialect`
     std::string programSha256 = "unknown";
     // MG-3690: send only this cell, and only when it has no attempt yet (an interleave drives one position at a time).
     std::optional<int> onlyCell;
@@ -340,12 +341,14 @@ struct RunResult {
 // Plans (when new) or checks the pin of a run folder. Errors: factory.mixed, study.unpinned (MG-3679), io.*.
 // MG-3690 amendment 001: purposeGiven (the caller named --purpose) on an interleaved folder with another planned purpose
 // is refused with factory.purpose_changed.
+// MG-4210: dialect (funk | industrial | mixed; "" = not given) is written into a new plan. Another one than the plan's is refused with
+// factory.dialect_changed, and so is one that factory plan (replanCaps) gives for an older plan without a dialect.
 // pilot: the first N cells are the pilot (0 = none); the rest wait for factory release (FR-017).
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256,
                      const std::filesystem::path& runDir, int pilot = 0, const std::string& purpose = "dev",
                      const std::string& poolSchema = kCellsSchema, const std::string& protocolSha256 = "",
                      const std::string& pinLockSha256 = "", const Json& interleave = Json(), const Json& caps = Json(),
-                     bool replanCaps = false, bool purposeGiven = false);
+                     bool replanCaps = false, bool purposeGiven = false, const std::string& dialect = "");
 // MG-3656 amendment 002: the caps object for --cap-usd-eq X --cell-worst-usd-eq W, or factory.cap_usd (both needed; finite,
 // > 0, <= 100000, W <= X).
 Result<Json> usdCaps(const std::string& capUsdEq, const std::string& cellWorstUsdEq);

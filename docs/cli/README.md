@@ -2919,6 +2919,11 @@ midigenesis envelope pool A.json B.json ... [--out POOL.json]
 - `factory plan|run --purpose study` needs `--protocol-sha256` and `--pin-lock-sha256` (pinned in `run.json`);
   without them nothing is planned or sent (`study.unpinned`). The hashes on another purpose are refused
   (`study.purpose`). The dialect comes from an MG-3653 pool's profiles or from `--dialect` for a cell list.
+- The dialect of a cell list (MG-4210): give `--dialect` once, at `factory plan`. It is written into `run.json`, printed as `dialect D` and
+  approved with the plan. `factory run`, `factory rerun`, `--detach` and the studio then use it. Another dialect is refused with
+  `factory.dialect_changed` and nothing is sent. `factory plan --dialect` on an older plan without a dialect is refused too: give `--dialect` at
+  `factory run`, or plan a new folder. Without any dialect a run works as before, but a song cut inside a line is held, and its note says that
+  no dialect was given to read the cut against.
 - An experiment arm may declare `controls` (`{kind: unchanged|same_seed, item, repeats}`; `unchanged` exports the
   parent again, `same_seed` runs the item's plan again in `controls/`). They are never item attempts.
 - Amendment 001 (all fields optional):
