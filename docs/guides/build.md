@@ -460,6 +460,15 @@ resume it later. Each run reports the wall time and CPU time it measured.
 - `id`: 1-64 characters from `[A-Za-z0-9._-]`, unique within the campaign. It is also the job's directory name.
 - A job can give the shorthand fields `preset`, `seed`, `form`, `title` and `tempo`, or a full `request`
   object in the format of `generation_settings.json`.
+- `evolutionSeed` (default 1) sets a job's songs: the evolution gives every candidate its own seed from it. A job's `seed`
+  (the shorthand field or `request.seed`) has no effect in a campaign (MG-4138). In a version 1 file, as in the example,
+  it is accepted as before and the run says so: one line per job on standard error,
+  `campaign note: job 'trance-1': seed 2026 has no effect; evolutionSeed 1 sets this job's songs (campaign version 1)`,
+  and the same sentence in the report's `notes`. Resuming a version 1 campaign names every job, because its copy
+  `campaign.json` always holds the request seed.
+- `"version": 2` is the same file without job seeds: a `seed` (shorthand or `request.seed`) is refused before anything
+  is written (`campaign.seed_ignored`, exit 5, with a message that names evolutionSeed), and the copy `campaign.json` and
+  each `result.json` hold no request seed. Any other version is refused (`campaign.bad_version`, exit 4).
 - `weightProfile` (optional): the analysis weight profile used for scoring. The default is the job's preset.
 - `timeBudgetSeconds`: the time limit for one session. When it is used up, no new job is started. A job
   that is already running is never cut short, and the first job of each session always runs.
@@ -481,7 +490,8 @@ midigenesis campaign --resume out\camp                         # finish the rema
 
 You can also interrupt a campaign by killing the process. Any job that was still running is discarded,
 and on resume it is re-run from its seed. Exit codes: 0 ok (finished or cleanly interrupted), 2 usage,
-3 I/O or missing campaign, 4 parse error or corrupt checkpoint, 5 validation error or config mismatch,
+3 I/O or missing campaign, 4 parse error, unsupported version or corrupt checkpoint, 5 validation error (including
+`campaign.seed_ignored`) or config mismatch,
 6 generation failure.
 
 Output directory:
@@ -492,7 +502,7 @@ Output directory:
 | `checkpoint.json` | Schema `midigenesis.campaign-checkpoint` v1: `configSha256`, the completed jobs (best MIDI SHA-256, score, generations), per-session measurements, `integritySha256` |
 | `jobs/<id>/best.mid` | The job's best candidate |
 | `jobs/<id>/result.json` | Request, seeds, weight profile, score per generation, lineage of the best candidate |
-| `campaign_report.json` | Schema `midigenesis.campaign-report`: status, stop reason, this session, all sessions, totals, jobs, best job |
+| `campaign_report.json` | Schema `midigenesis.campaign-report`: status, stop reason, this session, all sessions, totals, jobs, best job, and `notes` when a version 1 job gives a seed |
 
 All files are written atomically (a temp file, then a rename). Resume refuses to continue in these cases:
 - `campaign.json` no longer matches the checkpoint's config hash (`campaign.config_mismatch`). The same
