@@ -25,7 +25,7 @@ approvals.
 
 Research (RP-221, RP-729, 2026-12-22) planted twelve faulty MIDI files; four passed without a word on 37b6567bed. Re-read on fb5dd0b012 (the base of this branch), none is cured:
 
-1. src/core/validate.cpp:99 makes a new same-pitch memory (`LastEnds`) for every track, so two tracks on one channel that hold the same key at once are never reported. In a MIDI file the first note-off on that channel and key ends both.
+1. src/core/validate.cpp:99 starts the memory of when each key was last released anew for every track, so two tracks on one channel that hold the same key at once are never reported. In a MIDI file the first note-off on that channel and key ends both.
 2. src/analysis/findings.cpp:380-385 gives form.extra_bars only for a note that starts at or after the requested end; a note that starts in time and rings for bars after it is not named.
 3. src/midi/smf.cpp:956-972 makes one part per channel of a file track; when one track of a format 1 file uses two channels, two parts appear ("name ch1", "name ch2") with no line that says so.
 4. src/midi/smf.cpp:712-726 keeps every tempo change at its tick; a change inside a bar is kept but not mentioned.
@@ -86,6 +86,7 @@ A person opens a format 1 MIDI file whose one track plays on two channels, or wh
 - Overlaps on the percussion channel (channel 10) are not reported across tracks: General MIDI drum sounds ignore note-off.
 - Muted tracks do not sound and are left out of the overlap memory.
 - An overlap inside one track keeps today's check (score.overlap) and is not reported twice.
+- Two MIDI ports: the same channel number on two ports is two instruments, and the first note-off ends only the note on its own port. A part is on the port it came from while it keeps the channel it came from (the route the export replays, MG-3582); every other part is on the first port. Overlaps are looked for per channel of one port; on a port other than the first, the warning names it ("on channel 1 of port 2").
 - A tempo change at a bar line gives no note; a tempo change at tick 0 gives none.
 - A file track with notes on one channel and only controllers on another is split today too; the line names every part made.
 
@@ -93,7 +94,7 @@ A person opens a format 1 MIDI file whose one track plays on two channels, or wh
 
 ### Functional Requirements
 
-- **FR-001**: The song check MUST remember, per MIDI channel (other than channel 10), the notes of every sounding track, and MUST give one warning `score.overlap_across_tracks` for each note that starts while a note of the same key from another track on that channel still sounds, naming the key, the channel, the note's own track and the first other track in song order whose note still sounds.
+- **FR-001**: The song check MUST remember, per MIDI channel of one port (other than channel 10; ports as in Edge Cases), the notes of every sounding track, and MUST give one warning `score.overlap_across_tracks` for each note that starts while a note of the same key from another track on that channel still sounds, naming the key, the channel (and the port when it is not the first), the note's own track and the first other track in song order whose note still sounds.
 - **FR-002**: That warning MUST be a warning whatever the overlap policy, so that no song that passes today fails.
 - **FR-003**: The brief check MUST give form.extra_bars for a note that ends more than one bar (the length of the bar after the requested end) after the requested end, located at the note that ends last (on a tie: the lower track in song order, then the lower note id), with the severity of today's form.extra_bars (hard); when a note starts at or after the requested end, the finding is today's. The adherence command's exit code does not change (violations are reported in its JSON).
 - **FR-004**: Opening a format 1 or 2 file MUST add one note line `import.track_split_by_channel` for each file track whose events became more than one part, naming the file track and the parts.
