@@ -51,3 +51,9 @@ T003/T008 (core file), T004/T009/T010 (GUI file) and T005 (chart patch file) are
 ## Implementation strategy
 
 MVP: US1 (the paid answer is kept and usable); US2 and US3 in the same build.
+
+## Phase 7: Convergence
+
+- [ ] T017 Set resultContent in CandidateStore::store (src/generators/candidate_record.cpp:174) whenever the result differs from its base in anything besides notes, the chart's stored text included, independent of the kinds' wording; core case: two candidates with equal notes and different chart text get distinct ids, a notes-only one without chart text keeps today's text, per FR-002 (contradicts)
+- [ ] T018 Check in tests/gui/test_ai_verbs_gui.cpp (sectionEditInThreeActions) that a kept note edit names "notes" in the kept line, per Edge case "notes and controllers" (partial)
+- [ ] T019 Justify the "Changes: <kinds>" line of the Kept candidates Apply preview (src/gui/candidate_flow_panel.cpp:154) against AC-1 "shown as such" in research.md, or remove it, per AC-1 (unrequested)
