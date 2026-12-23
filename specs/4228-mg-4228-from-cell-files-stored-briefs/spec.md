@@ -15,6 +15,22 @@ earlier; a plan can use one for each song instead of the program's own text. The
 text and the hash of the whole request. The plan keeps the hash of that list. A *cell* is one song of a run. *Filing* a song means making its
 song folder with the record that proves where the song came from.
 
+## Clarifications
+
+### Session 2026-12-22
+
+No person was asked. Each answer is the careful and reversible default.
+
+- Q: Which brief hash stands in the record's header, the stored brief's or the pool's? → A: The stored brief's, because the header proves what
+  was sent. The pool's hash stands beside it, in the part that says where the record came from (FR-003).
+- Q: Where is the list of stored briefs found? → A: In the file that the person names with `--sent-briefs`, else in `sent-briefs.json` beside the
+  run folder. The plan keeps only its hash, so any copy with that hash is right (FR-004).
+- Q: Is the pool's brief used when the list cannot be found? → A: No, never. The cell is refused, because the record would name a brief that was
+  not sent (FR-006).
+- Q: Does a changed brief of another cell stop the filing? → A: No. Each record stands for one song (FR-007).
+- Q: Does the record of a song with a pool brief say so in words? → A: No. Its files stay byte for byte as they are; a record without the new
+  words has a pool brief (FR-010).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A song with a stored brief gets its record (Priority: P1)
@@ -90,12 +106,12 @@ Hundreds of songs are filed from pool briefs. Their records must not change beca
 - **FR-002**: The song folder MUST hold the stored brief's bytes in a file of its own, and the send event of the record MUST list that file with its hash.
 - **FR-003**: The brief hash in the record's header MUST be the hash of the stored brief. The header MUST also say that the brief came from
   the plan, and name the hash of the plan's list, the hash of the pool's brief and the twist number when the list gives one other than 0.
-- **FR-004**: The list of stored briefs MUST be read from a file that the person can name; without a name it is looked for beside the run
-  folder, where the pool is looked for too. Its hash MUST equal the one that the plan keeps.
+- **FR-004**: The list of stored briefs MUST be read from the file that the person names with `--sent-briefs`; without it
+  from `sent-briefs.json` beside the run folder, where the pool is looked for too. Its hash MUST equal the one that the plan keeps.
 - **FR-005**: A stored brief whose hash differs from the one in the list, and a list whose hash differs from the plan's, MUST be refused. The message MUST name the cell and
   both hashes.
 - **FR-006**: A missing list, a list without an entry for the cell and a list named for a plan without stored briefs MUST be refused, each with a
-  message that says what to do.
+  message that says what to do. The pool's brief MUST NOT be used in place of a stored brief.
 - **FR-007**: Only the stored brief of the filed cell is read and checked. Changes in other cells' briefs MUST NOT stop it.
 - **FR-008**: The request that is built again MUST have the hash that the plan keeps for the cell and the one that the list keeps, else the cell is refused.
 - **FR-009**: After every refusal the song folder MUST NOT exist, and no file of the run changes.
