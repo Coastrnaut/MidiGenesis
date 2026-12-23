@@ -83,6 +83,10 @@ struct ScreenOptions {
     // screen.unknown_track, screen.no_pitched_track, screen.features (duplicate), screen.features_mode.
     std::vector<std::string> tracks;
     std::vector<SimRepr> features;
+    // MG-2417: add `reference_set` {count, sources [{label, provenance, version}] sorted by label, digest
+    // "sha256:<hex>" over the lines "label TAB provenance TAB version LF" in that order, threshold, threshold_status};
+    // the version is the stated one, else the sha256 of the screened notes. Off: the report is unchanged.
+    bool recordReferenceSet = false;
 };
 inline constexpr std::size_t kMaxScreenTracks = 32;  // MG-2304
 

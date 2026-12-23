@@ -4,6 +4,7 @@
 #include "midigenesis/analysis/originality_screen.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <map>
@@ -615,6 +616,28 @@ static Result<Json> screenReport(const Composition& candidate, const std::vector
     }
     r["error_rates"] = errorRatesJson(options.mode, threshold);
     if (combined || options.baseline) r["baseline"] = pianoRollBaseline(candidate, spanRefs);
+    if (options.recordReferenceSet) {  // MG-2417: the reference set behind this report, with one digest over it
+        std::vector<std::array<std::string, 3>> rows;
+        for (const auto& s : sources) rows.push_back({s.label, s.provenance, s.version.empty() ? contentVersion(s) : s.version});
+        std::sort(rows.begin(), rows.end());
+        std::string text;
+        Json list = Json::array();
+        for (const auto& [label, provenance, version] : rows) {
+            text += label + "\t" + provenance + "\t" + version + "\n";
+            Json e = Json::object();
+            e["label"] = label;
+            e["provenance"] = provenance;
+            e["version"] = version;
+            list.push(std::move(e));
+        }
+        Json set = Json::object();
+        set["count"] = static_cast<std::int64_t>(rows.size());
+        set["sources"] = std::move(list);
+        set["digest"] = "sha256:" + sha256Hex(text);
+        set["threshold"] = threshold;
+        set["threshold_status"] = callerThreshold ? "caller_set" : "uncalibrated";
+        r["reference_set"] = std::move(set);
+    }
     r["outcome"] = sources.empty() ? "not_screened" : (hit ? "hit" : "clear");
     return r;
 }

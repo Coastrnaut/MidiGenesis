@@ -336,6 +336,9 @@ ToolOutcome metrics(const Json& a, ToolContext& ctx) {
     const std::string style = a["style"].asString("");
     if (!style.empty() && !knownStyle(style))
         return fail("mcp.evaluate.unknown_style", "unknown style '" + style + "'; see metrics.styles for valid names", "/style");
+    const bool detail = a["calibration_detail"].asBool(false);  // MG-2417
+    if (detail && style.empty())
+        return fail("mcp.evaluate.calibration_needs_style", "calibration_detail needs a style: the distribution is the style's", "/calibration_detail");
     const Composition& c = t.value().shown();
     if (auto e = invalidScore(c)) return *e;
     Composition scoped;
@@ -399,6 +402,26 @@ ToolOutcome metrics(const Json& a, ToolContext& ctx) {
             } else {
                 e["fit"] = Json(analysis::targetFitName(analysis::interpretMetric(v, style)));
                 e["fit_source"] = Json("advisory");
+            }
+            if (detail) {  // MG-2417: the style's calibration distribution of this metric, copied from the profile
+                Json d = Json::object();
+                d["sufficient"] = Json(td && td->sufficient);
+                d["known"] = Json(static_cast<std::int64_t>(td ? td->known : 0));
+                d["total"] = Json(static_cast<std::int64_t>(td ? td->total : 0));
+                if (td && td->sufficient) {
+                    d["min"] = Json(td->min);
+                    d["q10"] = Json(td->q10);
+                    d["q25"] = Json(td->q25);
+                    d["q50"] = Json(td->q50);
+                    d["q75"] = Json(td->q75);
+                    d["q90"] = Json(td->q90);
+                    d["max"] = Json(td->max);
+                    d["band_low"] = Json(td->low);
+                    d["band_high"] = Json(td->high);
+                    d["band_degenerate"] = Json(degenerateBand(*td));
+                    d["held_out_coverage"] = td->heldOutCoverage ? Json(*td->heldOutCoverage) : Json();
+                }
+                e["calibration_distribution"] = std::move(d);
             }
         }
         items.push_back(std::move(e));
@@ -803,6 +826,7 @@ void registerEvaluationTools(ToolRegistry& r) {
     mschema["properties"]["from_bar"] = intSchema(1, 100000, "first bar of the measured region (1-based score bars as in score.notes)");
     mschema["properties"]["to_bar"] = intSchema(1, 100000, "last bar of the measured region (1-based, inclusive)");
     mschema["properties"]["compact"] = parse(R"J({"type":"boolean","description":"short items: id, value, confidence, unknown and the style fit only (default false)"})J");
+    mschema["properties"]["calibration_detail"] = parse(R"J({"type":"boolean","description":"MG-2417, with a style: each item's calibration distribution (synthetic set, see calibration_set)"})J");
     addTool(r, "evaluate.metrics", "Measure the metric vector",
             std::string("Returns the symbolic registered metrics of an opened project or candidate in registry order (paged; filter by "
                         "family or ids): value (omitted when unknown, never zero), raw value, units, confidence, explanation, what a higher "
@@ -811,14 +835,17 @@ void registerEvaluationTools(ToolRegistry& r) {
                         "calibration_set names the synthetic set the calibrated bands come from (never human-referenced). "
                         "Optional scope: track (name, or id:<n> for a repeated name) and section or from_bar/to_bar measure only those notes (scope in the result). "
                         "compact keeps id, value, confidence, unknown and the fit (descriptors, prose and, with a style, the advisory range "
-                        "are omitted).") + measuring,
+                        "are omitted). calibration_detail (with a style) adds each item's calibration_distribution: sufficient, known and "
+                        "total, and when sufficient min, q10..q90, max, the band, band_degenerate and held_out_coverage.") + measuring,
             std::move(mschema),
             pageOutputSchema(parse(R"({"type":"object","required":["id","confidence","unknown"],"properties":{
               "band_degenerate":{"type":"boolean"},
               "id":{"type":"string"},"family":{"type":"string"},"kind":{"type":"string"},"version":{"type":"integer"},"value":{"type":"number"},"raw":{"type":"number"},
               "units":{"type":"string"},"confidence":{"type":"number"},"unknown":{"type":"boolean"},"explanation":{"type":"string"},"direction":{"type":"string"},
               "advisory_low":{"type":"number"},"advisory_high":{"type":"number"},"fit":{"type":"string","enum":["unknown","below","within","above"]},
-              "fit_source":{"type":"string","enum":["calibrated","advisory"]},"band_low":{"type":"number"},"band_high":{"type":"number"}}})"),
+              "fit_source":{"type":"string","enum":["calibrated","advisory"]},"band_low":{"type":"number"},"band_high":{"type":"number"},
+              "calibration_distribution":{"type":"object","required":["sufficient","known","total"],"properties":{"sufficient":{"type":"boolean"},
+                "known":{"type":"integer","minimum":0},"total":{"type":"integer","minimum":0},"band_degenerate":{"type":"boolean"}}}}})"),
                              {{"revision", parse(R"({"type":"string"})")},
                               {"summary", parse(R"({"type":"object","required":["known","unknown","mean_confidence"],"properties":{"known":{"type":"integer"},"unknown":{"type":"integer"},"mean_confidence":{"type":"number"}}})")},
                               {"scope", parse(R"({"type":"object","required":["whole_song","track","track_index","section","from_bar","to_bar","notes"],"properties":{

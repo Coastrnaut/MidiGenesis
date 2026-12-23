@@ -142,6 +142,7 @@ Result<Json> cmdScreen(Invocation& inv) {
         if (!mode) return Result<Json>::fail("studio.usage.mode", "--mode must be top, all_voice or combined");
         options.mode = *mode;
     }
+    options.recordReferenceSet = inv.params["record_reference_set"].asBool(false);  // MG-2417
     if (inv.params["tracks"].isString()) options.tracks = commaList(inv.params["tracks"].asString());  // MG-2304
     if (inv.params["features"].isString())
         for (const auto& name : commaList(inv.params["features"].asString())) {
@@ -187,7 +188,8 @@ CatalogInfo screenCatalog() {
         "mode": {"type": "string", "minLength": 1, "maxLength": 16,
                  "description": "top (default: the top-line screen), all_voice (also interval and contour over every voice line) or combined (all tracks read together; a hit needs a passage of the stated minimum span)"},
         "tracks": {"type": "string", "maxLength": 4224, "description": "MG-2304: screen only these song tracks, comma-separated (exact names, 1..32, unique); the references stay whole"},
-        "features": {"type": "string", "maxLength": 64, "description": "MG-2304, all_voice only: the representations to compare, comma-separated: interval, contour, onset (unique)"}}})js");
+        "features": {"type": "string", "maxLength": 64, "description": "MG-2304, all_voice only: the representations to compare, comma-separated: interval, contour, onset (unique)"},
+        "record_reference_set": {"type": "boolean", "description": "MG-2417: add reference_set: the sources sorted by label with provenance and version, one sha256 digest over them, the threshold and its status"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "kind", "statement", "disclaimer", "detector", "threshold",
         "outcome", "max_overlap", "song_lines", "sources", "matches", "inputs", "mode", "weighting", "run_rule"], "properties": {
         "alerts": {"type": "object", "description": "with --alerts (MG-3348): schema mg.screen.alerts/1, stage, reference_set {count, sources [{label, provenance}]}, threshold {value, status}, statement, count, alerts [{source, song_passage, reference_passage, passage_reason, features, reference_set, threshold, stage, text}]"},
@@ -213,7 +215,8 @@ CatalogInfo screenCatalog() {
         "sources": {"type": "array", "items": {"type": "object", "description": "label, provenance, version, version_source (stated or content), approval (own_work or approved), approved_by, file, sha256, lines"}},
         "matches": {"type": "array", "items": {"type": "object", "description": "source, provenance, reference_track, track, overlap, hit, weighted_overlap (with a background)"}},
         "inputs": {"type": "object", "description": "references: {file, sha256}"},
-        "restricted_to": {"type": "object", "description": "MG-2304, only with --tracks or --features: tracks [names as given], features [names as given]"}}})js");
+        "restricted_to": {"type": "object", "description": "MG-2304, only with --tracks or --features: tracks [names as given], features [names as given]"},
+        "reference_set": {"type": "object", "description": "MG-2417, only with --record-reference-set: count, sources [{label, provenance, version}] sorted by label, digest sha256:<hex>, threshold, threshold_status"}}})js");
     c.outcomes = {"hit", "clear"};
     c.sideEffect = "read";  // reads the song and the reference files; writes nothing
     c.examples = {{{"studio", "screen", "--references", "{song}", "--score", "{song}", "--json"}, 4,

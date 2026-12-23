@@ -209,6 +209,7 @@ struct BundleOptions { bool renderAudio = true; bool includeVariations = true; b
                        // set, originality_screen.json carries the same restricted_to block as studio screen.
                        std::vector<std::string> screenTracks;
                        std::vector<analysis::SimRepr> screenFeatures;
+                       bool screenRecordReferenceSet = false;  // MG-2417: reference_set in originality_screen.json
                        // MG-1225: opt-in AI provenance mark (default none: bytes unchanged). When set, every MIDI file and
                        // the score carry the mark and export_report.json lists its text as "aiProvenance".
                        std::optional<AiProvenanceMark> aiProvenance;
