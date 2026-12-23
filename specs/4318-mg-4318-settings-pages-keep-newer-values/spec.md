@@ -18,7 +18,7 @@ Nobody could be asked in this run. The first answer is the lead's; the others ar
 
 - Q: What happens when two places changed the same setting? → A: The last one the person pressed wins, and only for that setting.
 - Q: A page has several fields and one button (Save local connection, Apply); which of its settings count as changed? → A: Those whose
-  field differs from what the page last showed as stored. The others keep the stored value.
+  field differs from what the page last showed as stored, or was typed again. The others keep the stored value.
 - Q: A detected model brings an output limit; what if the person changed the output limit elsewhere since AI settings was opened? → A:
   The person's limit stays, as long as it fits the model's context; otherwise the model's limit is taken. All other limits always stay.
 - Q: Provider parameters and the Models panel both hold a request limit, an output limit and a timeout; does a limit set in the Models
@@ -33,6 +33,9 @@ Nobody could be asked in this run. The first answer is the lead's; the others ar
   the page says so until Apply prices is pressed (lead).
 - Q: May a change of another Provider studio setting store the transcript retention? → A: No, only a change of the retention itself,
   with the question of MG-4173 (lead).
+- Q: The page shows Offline, another program chose Claude meanwhile, and the person chooses Offline again; is that a change? → A: Yes. What
+  the person chooses or types is stored, also when the page shows it already (lead, after the second independent reading). Only leaving
+  a field without typing stores nothing.
 - Q: Where does the page say what happened to a typed model when Replace key is pressed next? → A: In a line of its own under the
   model, so that the message about the key does not replace it (lead).
 
@@ -85,6 +88,10 @@ the stored settings are changed as a second program does it, then a control of t
    local network in the Models panel, **Then** the mode stays Offline and the panel shows it.
 4. **Given** the local server is in use, **When** the person saves another local connection, uses a detected model or removes the local
    connection in AI settings, **Then** "Test connection" and local planning use the new address and model, or none after the removal.
+5. **Given** the Models panel or the Provider studio shows the provider Offline and another program chose Claude, **When** the person chooses
+   Offline there again, **Then** Offline is stored.
+6. **Given** a page shows a limit and another program raised it, **When** the person types the limit that is shown once more, **Then** the
+   limit the person typed is stored.
 
 ---
 
@@ -134,6 +141,10 @@ the title". The lower cost limit stays.
 - Two places changed the same setting: the last one the person pressed wins, for that setting only.
 - The person picks in the Models panel the network mode that the panel shows already, while another program stored a different one:
   the picked mode is stored, because the person pressed it.
+- The same holds for the provider in the Models panel and in the Provider studio, for every limit, for the days transcripts are kept, and
+  for a model id, an address and a workspace id that are typed again.
+- The person goes through the fields with the Tab key and types nothing: nothing is stored.
+- The person empties a limit field and leaves it: the field shows its value again, and nothing is stored.
 - A field in AI settings holds text that is not saved yet, and another step on that page is saved: the text stays in the field.
 - The stored key file or the chosen account was changed elsewhere: a change in the Models panel keeps it, and the panel uses it from
   then on.
@@ -184,12 +195,17 @@ the title". The lower cost limit stays.
   when the stored ones change and when the local server becomes the provider; and at the next change of any setting there, when the
   local server is the provider and the panel holds none.
 - **FR-013**: The message about the pinned model MUST stay readable when another step of AI settings shows its own message.
+- **FR-014**: A value that the person chooses or types MUST be stored also when the page shows this value already. This MUST hold for the
+  provider in the Models panel and in the Provider studio, the network mode, the 3 limits of each of these two pages, the transcript retention
+  (with the question of MG-4173), and the model id, address and workspace id of the Models panel. It MUST hold for the pinned model of AI settings;
+  for the address, model and context length of the local connection when it is saved; and for the numbers and the effort of the provider
+  parameters when they are applied. Leaving a field without typing MUST store nothing.
 
 ### Key Entities
 
 - **Stored settings**: what the studio finds at its next start; shared by all pages and by a second studio program of the person.
 - **Old copy**: the settings as a page read them earlier.
-- **Changed setting**: a setting whose control the person pressed or whose field differs from what the page showed as stored.
+- **Changed setting**: a setting whose control the person pressed, or whose field was typed in or differs from what the page showed as stored.
 
 ## Success Criteria *(mandatory)*
 
@@ -198,7 +214,8 @@ the title". The lower cost limit stays.
 - **SC-001**: In 100 % of the saves of FR-002 to FR-005 (except Reset to automatic, and a press on that limit itself) a request limit lowered
   elsewhere meanwhile is still the lower one afterwards.
 - **SC-002**: After each of these saves the stored settings differ from those before it only in the settings of that step.
-- **SC-003**: With the same setting changed in 2 places, the stored value is that of the last press.
+- **SC-003**: With the same setting changed in 2 places, the stored value is that of the last press, also when the page showed this value before
+  the press.
 - **SC-004**: The existing tests of these pages pass unchanged.
 
 ## Assumptions
@@ -208,6 +225,10 @@ the title". The lower cost limit stays.
 - When the studio starts with the local server as the stored provider, the Models panel's own local address is empty until the first
   change, as today: nothing is contacted from it before.
 - Two saves of two programs in the same instant are not covered; the person presses one button at a time.
+- A page that is open does not notice by itself what a second program stores. When that program stores Offline, "Test connection" and local
+  planning stay switched on here until the next press; the connection test itself reads the stored network mode before it sends.
+- A switch with two states needs no rule of its own: a press always changes what it shows. The key file has the buttons Load key file and
+  Stop using key file, which always store; typing the same path again does not.
 - Settings in a place of their own stay as they are: the Claude Code route, the stored keys, the choice "AI or offline" of the start
   screen and the list of known provider profiles. The Claude Code route keeps an old copy too, for two programs; the plan names it for
   an id of its own.
