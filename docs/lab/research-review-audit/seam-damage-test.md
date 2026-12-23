@@ -78,13 +78,62 @@ Enter the new date: (mm-dd-yy) EST, before any result was read
 - **Choice of the set:** as planned, but also priced on the real joins: the share of real songs in two pieces to which the set objects.
 - Made-up tests: 81, 0 wrong. checks.py ed8df822f6f4146e; join3.py cc7a9bbb191dc70e; second.py 4fc6bed206b3f532; redo.py e93e19ea66e3aa41; realport.py 2c0d47d0a8e14260; toytest.py a84e929246e4aacb
 
-## Interim results, 20:25 EST (run once; the repeat is not finished, so nothing here is confirmed)
+## Results 1: whole lines and bars (64 songs, 3,124 cuts, run twice)
 
-- **Whole lines and bars, 64 songs, 3,124 cuts:** held 48% [46, 50], right 7% [6, 8], **accepted with another MIDI 45% [43, 47]**. One line lost: 67% [65, 69]; two lines lost 58% [53, 62]; five lines lost 27% [23, 30];
-  one line again 51% [48, 54]; one bar lost 66% [59, 72]; one bar again 55% [48, 61]. So the rule does not protect against the loss of a whole line or bar.
-- **Repeats** are nearly all found by one check: the last 8 characters come again. **Losses** are harder. The set of checks is **open**: my first count gave the check "the program warns" no price, but about half
-  of the undamaged songs have warnings. It is being counted again.
-- **The bar-number rule of the branch** objects at about 5% of undamaged cuts (4.6% inside a line). It does not count a first bar written without a BAR line, or bars written as M lines. (My Python copy of the rule, not the C++.)
-- **Real songs in two pieces, 137, one cut each:** 125 cuts inside a line: 114 taken as sent, 10 with a break, 1 held (the reply was begun again). No sign of lost text found. In 5 songs the part at the cut is never
-  played; in the 4 of them read closely enough to tell, a new version follows, or the text says so. In one, a BAR line stands twice.
-- **Not done:** the table by characters and kind of line, the repeat of every run, the check of the coordinator's quick test.
+All 3,124 verdicts of the four-line rule are the same in both runs, with two versions of the program. "Final rule" is my copy of the code at 8d64fa1dc1. Each entry is the share **accepted with another MIDI**, 95% interval by song.
+
+| damage | n | four-line rule | final rule | final rule + proposed set | break kept: final rule -> with the set |
+|---|---|---|---|---|---|
+| 1 line lost | 256 | 60% [55, 66] | 52% [46, 58] | 35% [29, 41] | 57% -> 37% |
+| 2 lines lost | 256 | 58% [51, 64] | 49% [43, 56] | 37% [30, 43] | 51% -> 38% |
+| 3 lines lost | 256 | 48% [43, 54] | 40% [34, 46] | 21% [16, 27] | 44% -> 23% |
+| 4 lines lost | 256 | 36% [30, 42] | 32% [26, 38] | 17% [13, 22] | 33% -> 17% |
+| 5 lines lost | 256 | 27% [22, 32] | 22% [17, 27] | 7% [4, 11] | 25% -> 7% |
+| one bar lost | 282 | 66% [58, 72] | 65% [58, 72] | 15% [10, 19] | - |
+| 1 line again | 256 | 48% [41, 54] | 7% [4, 10] | 0 of 256 | 8% -> 0 of 256 |
+| 2 lines again | 256 | 46% [39, 52] | 1% [0, 2] | 0 of 256 | 1% -> 1% |
+| 3, 4, 5 lines again | 768 | 41%, 30%, 22% | 0 of 768 | 0 of 768 | 0 of 768 |
+| one bar again | 282 | 55% [47, 62] | 54% [47, 62] | 11% [7, 15] | - |
+| **all lost** | 1562 | | **44% [41, 47]** | **22% [19, 24]** | |
+| **all again** | 1562 | | **11% [9, 13]** | **2% [1, 3]** | |
+
+(The interim text of 20:25 gave 67% for one line lost and so on. That was weighted by the kind of line; the plan says every cut counts once, as here.)
+
+**So the final rule stops repeated lines well, but not lost lines, and not a bar lost or repeated inside a line.** Losing more lines is noticed more often, because a part or a section line then breaks. A lost PAT line was
+held every time in the first run (76 of 76). In most accepted cases notes are missing. The program itself says nothing useful: about half of the good songs have warnings, and the other coded warnings catch 4% (its line "pattern x is never used" has no code and is counted by U2 and U3 instead).
+
+## Results 2: the smallest useful set
+
+1. **Part length:** the part at the cut is not 1, 2, 4, 8, 12, 16, 24 or 32 bars long **and** its length fits none of its places (X and P together).
+2. **A part that is written and never placed**, other than the part at the cut (U3).
+3. **Drum rows of one part differ in length** (Y).
+4. **A BAR line with nothing under it** (Z), unless the same BAR line follows.
+5. **The same note line, drum row or BAR line twice** (T); M and G lines are left out, because two equal bars are normal.
+
+**Instead of today's bar rule: B5.** Look only at BAR lines at the cut, count the bars of M, G, S, N and drum lines before them, and let an empty BAR line stand twice.
+
+| | the five checks | B5 |
+|---|---|---|
+| accepted wrong songs caught, 64 songs | 484 of 857, 56% [53, 60]; of the lost ones 50% [46, 55] | keeps 53 of the 61 damaged cuts that only the bar rule holds; the five checks take 6 of the other 8 |
+| the same on 24 fresh songs | 187 of 339, 55% [50, 60]; of the lost ones 47% [42, 53] | keeps 18 of 20; the five checks take 1 |
+| objections to undamaged cuts, 64 songs | 0 of 3,200 | 5 of 3,200 (0.2%) |
+| the same on 132 fresh songs, with B5 | 26 of 6,600 (0.4%), in 9 songs | included |
+| objections to real joined songs | 1 of 158 (w962-002) | 0 of 158 |
+
+- **The choice was not planned as it stands.** The planned procedure gave X, U2, Y, Z and T: 58% caught, 7 of 158 real songs held. Reading those 7 showed two needless objections: a part of 6 or 9 bars placed on just 6 or 9 bars, and
+  a draft at the cut that the writer replaced. X with P and U3 leave these alone. Because I made them after seeing the results, I tested the set again on songs that were not used before; the fresh columns above are that test.
+- **Real songs held today and free with B5:** w391-001 and w740-001 (M lines were not counted as bars) and w2063-001 (an empty BAR line twice). All three are good. So the final rule holds 3 of 158 real songs, all needlessly.
+- w962-002 is a false hold: the text itself says that two older parts are replaced.
+- **One more check, if wanted:** the last 8 characters come again, not inside a grid (Q8). It catches 3 points more, mostly a bar repeated inside an M line (11% left without it), and objects to 0.5% of undamaged cuts and 2 more real songs. I would leave it out.
+- **What stays open:** a lost M or G line in a part that is then still 1, 2 or 4 bars long, a whole drum row lost, a placement line lost whose parts also play elsewhere. The text alone does not show these. Only a
+  comparison with something outside the text (the bar counts in the writer's plan, or the reply's token count) could. Not tested.
+
+## Results 3: the real joined songs
+
+- 166 songs the coordinator sent through the real program; every one came in two pieces. 8 began the reply again and are taken alone. The other 158: 137 taken as sent, 10 with a break, 8 at a line end, 3 held. Run twice, equal.
+- **No sign of a lost or repeated line of music.** X, P, S, T, U2, W2, Y, Z or R8 objected to 16 songs. I read the cut in 15; one is from the closed pair and was not read (its only objection is a remark of the program about a SWELL). Each of the 15 has a harmless reason: an uneven place, a
+  draft that was replaced, a bell-like repeated chord, a SWELL that runs past its part.
+- Two small signs that Claude begins a line again after a cut: the doubled BAR 3 in w2063-001, and a heading in a comment that starts again (w979-001). Both change no note.
+- In five songs the part at the cut is never placed; four of them say so in the text (a new version follows). So a cut sometimes makes the writer start that part again under a new name. In 197 songs in one piece there is no unplaced part.
+- **No real cut stands between two digits (0 of 150 inside a line); at random places 4.2% do (533 of 12,800).** Real cuts seem to fall between whole words of the model, so my random cuts are harder than real ones, and the digit rule costs nothing in practice.
+- How sure is "none"? The final rule and the five checks together let through 22% (fresh songs 25%) of lost lines and bars. With 0 true cases in 158 songs, at most about 2.5% of joined songs can have such a loss (95%), if real losses look like mine.
