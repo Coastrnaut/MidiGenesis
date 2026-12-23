@@ -16,7 +16,7 @@
 
 **Independent test**: closesTheStudio
 
-- [ ] T003 [US1] Write closesTheStudio (a run in progress, a cancelled run, two presses; an edit right before; reopen) in tests/gui/test_save_and_close_closes.cpp
+- [ ] T003 [US1] Write closesTheStudio (a run in progress, a run cancelled in Run controls, one not started, two presses; an edit right before; reopen) in tests/gui/test_save_and_close_closes.cpp
 - [ ] T004 [US1] Close the window on the bar's request in src/gui/studio_shell.cpp and word it in src/gui/session_controls_bar.cpp
 
 ## Phase 4: User Story 2 - The window stays open: no false record (P1)

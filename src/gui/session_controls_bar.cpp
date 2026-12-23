@@ -201,7 +201,9 @@ bool SessionControlsBar::saveAndClose() {
 
 void SessionControlsBar::closeRefused() {
     refresh();
-    setStatus(tr("Saved, but the studio stayed open. The run is paused; Resume goes on."));
+    QString text = tr("Saved, but the studio stayed open.");
+    if (state_ && state_->status == mg::ws::SessionStatus::Paused) text += QLatin1Char(' ') + tr("The run is paused; Resume goes on.");
+    setStatus(text);
 }
 
 bool SessionControlsBar::reopen() {

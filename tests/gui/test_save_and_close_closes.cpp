@@ -68,11 +68,12 @@ private:
 // Presses the button that starts with `press` in every question of the studio and remembers the titles.
 struct Presser {
     QStringList titles;
+    QString press;
     QMessageBox* last = nullptr;
     QTimer timer;
-    explicit Presser(const QString& press) {
+    explicit Presser(const QString& button) : press(button) {
         timer.setInterval(20);
-        QObject::connect(&timer, &QTimer::timeout, [this, press] {
+        QObject::connect(&timer, &QTimer::timeout, [this] {
             auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
             if (!box || box == last) return;
             last = box;
@@ -94,11 +95,13 @@ private slots:
     void cleanup();
     void closesTheStudio_data();
     void closesTheStudio();
+    void staysOpen_data();
     void staysOpen();
     void notSaved();
 
 private:
-    void songWithRun(bool cancelled);
+    void songWithRun(bool started = true);
+    void cancelRun(SessionControlsBar* bar);  // Cancel run, and Yes
     void openSong();          // start screen > the song in the recent list > Open
     SessionControlsBar* runControls();  // the Run controls tab of the composer panel
     QString newestRecord();   // the reason of the newest checkpoint on main, read by a second connection
@@ -117,7 +120,7 @@ void TestSaveAndCloseCloses::init() {
 
 void TestSaveAndCloseCloses::cleanup() { w_.reset(); }
 
-void TestSaveAndCloseCloses::songWithRun(bool cancelled) {
+void TestSaveAndCloseCloses::songWithRun(bool started) {
     StudioDocument doc;
     QVERIFY(doc.attachWorkspace(song_).ok());
     QVERIFY(doc.setComposition(mgtest::modeSong(), "seed"));
@@ -130,8 +133,7 @@ void TestSaveAndCloseCloses::songWithRun(bool cancelled) {
     QVERIFY(guided.decidePlan(session_, orch::DecisionChoice::Approve, orch::TaskActor::user(), "ok").ok());
     ws::RequestJournal journal(song.store());
     orch::SessionControls controls(song, sessions, journal);
-    QVERIFY(controls.start(session_, orch::TaskActor::user()).ok());
-    if (cancelled) QVERIFY(controls.cancel(session_, orch::TaskActor::user()).ok());
+    if (started) QVERIFY(controls.start(session_, orch::TaskActor::user()).ok());
     QVERIFY(doc.shutdown({}, nullptr, true).ok());  // a normal close, so the next start has nothing to ask
 }
 
@@ -185,23 +187,39 @@ QString TestSaveAndCloseCloses::newestRecord() {
 }
 
 void TestSaveAndCloseCloses::closesTheStudio_data() {
+    QTest::addColumn<bool>("started");
     QTest::addColumn<bool>("cancelled");
     QTest::addColumn<int>("presses");
-    QTest::newRow("run in progress") << false << 1;
-    QTest::newRow("cancelled run") << true << 1;
-    QTest::newRow("pressed twice") << false << 2;
+    QTest::newRow("run in progress") << true << false << 1;
+    QTest::newRow("cancelled run") << true << true << 1;
+    QTest::newRow("run not started") << false << false << 1;
+    QTest::newRow("pressed twice") << true << false << 2;
+}
+
+void TestSaveAndCloseCloses::cancelRun(SessionControlsBar* bar) {
+    Presser yes(QStringLiteral("Yes"));
+    bar->findChild<QPushButton*>(QStringLiteral("sessionCancel"))->click();
+    QCOMPARE(yes.titles, QStringList(QStringLiteral("Cancel run")));
+    QVERIFY(bar->lastState()->status == ws::SessionStatus::Cancelled);
 }
 
 void TestSaveAndCloseCloses::closesTheStudio() {
+    QFETCH(bool, started);
     QFETCH(bool, cancelled);
     QFETCH(int, presses);
-    songWithRun(cancelled);
+    songWithRun(started);
     if (QTest::currentTestFailed()) return;
     Presser questions(QStringLiteral("Open read-only"));
     openSong();
     if (QTest::currentTestFailed()) return;
     SessionControlsBar* bar = runControls();
-    QVERIFY(bar);
+    QVERIFY(bar && bar->lastState());
+    if (cancelled) {
+        questions.timer.stop();
+        cancelRun(bar);
+        if (QTest::currentTestFailed()) return;
+        questions.timer.start();
+    }
     QVERIFY(w_->document()->apply("edit", [](Composition& c) {
         c.title = "Edited right before";
         return okStatus();
@@ -215,20 +233,29 @@ void TestSaveAndCloseCloses::closesTheStudio() {
     if (QTest::currentTestFailed()) return;
     QCOMPARE(questions.titles, QStringList());  // neither at the closing nor at the next start
     QCOMPARE(QString::fromStdString(w_->document()->comp().title), QStringLiteral("Edited right before"));
-    if (cancelled) return;
+    if (cancelled || !started) return;
     bar = runControls();
     QVERIFY(bar && bar->lastState());
     QVERIFY(bar->findChild<QPushButton*>(QStringLiteral("sessionResume"))->isEnabled());
     QVERIFY(bar->lastState()->status == ws::SessionStatus::Paused);
 }
 
+void TestSaveAndCloseCloses::staysOpen_data() {
+    QTest::addColumn<bool>("cancelled");
+    QTest::newRow("run in progress") << false;
+    QTest::newRow("cancelled run") << true;
+}
+
 void TestSaveAndCloseCloses::staysOpen() {
-    songWithRun(false);
+    QFETCH(bool, cancelled);
+    songWithRun();
     if (QTest::currentTestFailed()) return;
     openSong();
     if (QTest::currentTestFailed()) return;
     SessionControlsBar* bar = runControls();
-    QVERIFY(bar);
+    QVERIFY(bar && bar->lastState());
+    if (cancelled) cancelRun(bar);
+    if (QTest::currentTestFailed()) return;
     QPlainTextEdit* text = w_->mglEditor()->textEdit();
     text->selectAll();
     QTest::keyClicks(text, QStringLiteral("MGL 1 typed before the press"));
@@ -242,9 +269,10 @@ void TestSaveAndCloseCloses::staysOpen() {
         press(bar);
         QTRY_VERIFY_WITH_TIMEOUT(!goBack.titles.isEmpty(), 10000);
         QCOMPARE(goBack.titles, QStringList(QStringLiteral("Changes not saved")));
-        QTRY_VERIFY2(bar->statusText().contains(QStringLiteral("the studio stayed open. The run is paused")), qPrintable(bar->statusText()));
+        QTRY_VERIFY2(bar->statusText().contains(QStringLiteral("the studio stayed open.")), qPrintable(bar->statusText()));
         QVERIFY(w_->isVisible());
-        QVERIFY(bar->lastState()->status == ws::SessionStatus::Paused);
+        QVERIFY(bar->lastState()->status == (cancelled ? ws::SessionStatus::Cancelled : ws::SessionStatus::Paused));
+        QCOMPARE(bar->statusText().contains(QStringLiteral("The run is paused")), !cancelled);  // said only when it is true
         QVERIFY(newestRecord() != QStringLiteral("close"));
         QVERIFY(fault.run(QStringLiteral("DROP TRIGGER full")));
     }
@@ -258,7 +286,7 @@ void TestSaveAndCloseCloses::staysOpen() {
 }
 
 void TestSaveAndCloseCloses::notSaved() {
-    songWithRun(false);
+    songWithRun();
     if (QTest::currentTestFailed()) return;
     openSong();
     if (QTest::currentTestFailed()) return;

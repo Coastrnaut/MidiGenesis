@@ -23,7 +23,8 @@ No one was there to ask; each answer is a recorded default that can be changed.
 - Q: Should the button close the studio, or only stop writing the false record? → A: Close it. That is what the button says, and what the
   guide's table says.
 - Q: Does the button ask a question of its own first? → A: No. The window's close asks what it always asks.
-- Q: Does the run go on when the window stays open? → A: No. It stays paused, and Run controls say so. The person presses Resume.
+- Q: Does the run go on when the window stays open? → A: No. It stays paused, and Run controls say so. The person presses Resume. For a
+  run that isn't paused (it was cancelled, or never started) they say only that the window stayed open.
 - Q: Does the command line change? → A: No. It has no such command (see Assumptions).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -66,8 +67,10 @@ song again.
 
 ### Edge Cases
 
-- No run was ever started: the button closes the window too.
-- The run was cancelled: the button stays available, as today, and closes the window.
+- The session that Run controls show was never started: the button closes the window too.
+- The run that Run controls show was cancelled: the button stays available, as today, and closes the window.
+- Run controls show no session (the song has none, or its last run was cancelled or finished before the song was opened): all their
+  buttons are off, as today. The window's own close is the way.
 - Tasks still run when the window closes: they are shown as interrupted or uncertain at the next start, as today.
 - Pausing or saving the run's state fails: nothing is closed and Run controls say why ("Not closed: ..."), as today.
 - The run works on a draft branch and the window shows main: the closing is recorded for the branch that the window shows, as with every
@@ -81,7 +84,7 @@ song again.
 - **FR-002**: The record of a normal close MUST be written only by the closing of the window. Run controls MUST NOT write it.
 - **FR-003**: Run controls MUST still pause an active run first and record what was still open (running tasks, open decisions, counts).
 - **FR-004**: What Run controls write MUST NOT hide typed text that an earlier automatic record of the same version keeps.
-- **FR-005**: When the window stays open, Run controls MUST say so and that the run is paused.
+- **FR-005**: When the window stays open, Run controls MUST say so. They MUST say that the run is paused when it is, and only then.
 - **FR-006**: When pausing or recording fails, the window MUST stay open and the reason MUST be shown.
 - **FR-007**: The button MUST send nothing to a model.
 - **FR-008**: The user guide MUST say that the button closes the studio, and what happens when it can't.
@@ -94,7 +97,8 @@ song again.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: 1 press closes the window in 100% of the cases where the window's own close would close it.
+- **SC-001**: While Run controls show a session, 1 press closes the window in 100% of the cases where the window's own close would
+  close it.
 - **SC-002**: After a press that leaves the window open, 0 records of a normal close are newer than the start of the studio.
 - **SC-003**: Typed text of 1 editor is offered back after a stop without closing that follows such a press.
 - **SC-004**: Each planted fault listed in quickstart.md makes the acceptance test named there fail.
