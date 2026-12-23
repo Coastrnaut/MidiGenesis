@@ -92,8 +92,9 @@ and the requests (both zero) and read the reason.
    says why the song can't be stored, Send is off, and no provider is started and no request is made.
 2. **Given** a song that is open read-only, **When** the person presses Write, **Then** the same: reason shown, Send off,
    zero starts and zero requests.
-3. **Given** a preview that could be stored, **When** the song changes before Send so that it can't any more (a lock is added),
-   **Then** Send sends nothing, says why, and asks for a new preview.
+3. **Given** a preview that could be stored, **When** the song can't take it any more before Send (it is now open read-only),
+   **Then** Send sends nothing, says why, and asks for a new preview. (A lock added to the main line after the run started
+   doesn't reach the run's draft line, which was already made; the song is stored there, and Apply meets the lock as today.)
 
 ---
 
