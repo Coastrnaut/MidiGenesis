@@ -46,6 +46,7 @@
 #include "midigenesis/workspace/health.h"
 #include "midigenesis/workspace/legacy_import.h"
 #include "midigenesis/workspace/song_folder_check.h"
+#include "midigenesis/composer/quickstart.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/library_index.h"
@@ -298,6 +299,8 @@ int cmdInfo(Ctx& c, const Args& a) {
         trace = std::move(t).take();
     }
     const WorkspaceRecord& w = svc->info();
+    // MG-4128: the provider the song was made with (this command does not read the studio's provider settings).
+    const composer::SongProviderNotice provider = composer::songProviderNotice(svc.value(), "main", nullptr);
     if (c.json) {
         Json j = Json::object();
         j["ok"] = true;
@@ -329,6 +332,7 @@ int cmdInfo(Ctx& c, const Args& a) {
         Json drafts = Json::array();
         for (const auto& d : early->drafts) drafts.push(Json(d));
         j["incomplete_branches"] = drafts;
+        j["recorded_provider"] = composer::songProviderNoticeJson(provider);
         if (trace) j["trace"] = orch::runTraceJson(*trace);
         c.out << j.dump(1) << "\n";
         return kExitOk;
@@ -352,6 +356,7 @@ int cmdInfo(Ctx& c, const Args& a) {
         c.out << "stopped   " << early->reason << "\n";
         for (const auto& d : early->drafts) c.out << "  unfinished draft " << d << "\n";
     }
+    if (!provider.message.empty()) c.out << "provider  " << provider.message << "\n";
     if (trace) c.out << orch::runTraceText(*trace);
     return kExitOk;
 }
@@ -767,6 +772,7 @@ int cmdRestore(Ctx& c, const Args& a) {
     // MG-2535: what the opened song lost (music) apart from what it cannot show here (transcripts). Read-only; a failure
     // here never undoes the restore and never changes the exit code.
     Result<ArchiveOpenReport> opened = Error{"ws.store.open", "not opened"};
+    composer::SongProviderNotice provider;  // MG-4128
     {
         auto store = sqliteStoreOpener()(dbPathOf(into), true);
         if (!store.ok()) {
@@ -776,6 +782,9 @@ int cmdRestore(Ctx& c, const Args& a) {
         } else {
             opened = buildArchiveOpenReport(*rd.value(), archiveTranscriptPolicy(report.manifest));
         }
+        if (store.ok())
+            if (auto opened2 = WorkspaceService::open(*store.value()); opened2.ok())
+                provider = composer::songProviderNotice(opened2.value(), "main", nullptr);
     }
     if (c.json) {
         Json j = Json::object();
@@ -785,6 +794,7 @@ int cmdRestore(Ctx& c, const Args& a) {
         j["versionsChecked"] = Json(static_cast<std::uint64_t>(report.versionsChecked));
         if (opened.ok()) j["archive_open_report"] = archiveOpenReportJson(opened.value());
         else j["archive_open_report"] = Json(std::string("not available (") + opened.error().code + ")");
+        j["recorded_provider"] = composer::songProviderNoticeJson(provider);
         c.out << j.dump(1) << "\n";
     } else {
         c.out << "restored as a new song folder: " << into << " (" << report.versionsChecked << " versions checked)\n"
@@ -793,6 +803,7 @@ int cmdRestore(Ctx& c, const Args& a) {
             for (const auto& line : archiveOpenReportLines(opened.value())) c.out << line << "\n";
         else
             c.out << "archive-open report: not available (" << opened.error().code << ")\n";
+        if (!provider.message.empty()) c.out << "provider  " << provider.message << "\n";
     }
     return kExitOk;
 }
