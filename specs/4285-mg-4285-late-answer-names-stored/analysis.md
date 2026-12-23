@@ -1,24 +1,31 @@
 # Analysis and convergence: MG-4285 (2026-12-23)
 
-**Analyze**: 5 of 5 FR and 3 of 3 SC have a task; no conflict with the constitution; no finding.
+**Analyze**: 10 of 10 FR and 5 of 5 SC have a task; no conflict with the constitution. One finding, repaired: the first plan let only the merge
+tool name a version that cannot be read back. Now one rule covers every storing tool (FR-008).
 
-**Converge**: the state of the code, read. Nothing was compiled or run. The fault itself was also only read, not tried.
+**Converge**: the state of the code, read. Nothing was compiled or run. The faults themselves were also only read, not tried.
 
-| Item | Where | Test (`mcp.mg4285.late_answers` unless named) |
+| Item | Where | Test |
 |------|-------|------|
-| FR-001 | `src/mcp/tool_registry.cpp:276`, :287 | search; late result; late refusal |
-| FR-002 | `src/mcp/tool_registry.cpp:277` | no time left, two tools |
-| FR-003 | `src/mcp/tool_registry.cpp:287` | slow reading tool, slow export; `test_mcp_fuzz` (old) |
-| FR-004 | `src/mcp/tools/evolution_tools.cpp:515` | the short limits on the way to the search that stops in time |
-| FR-005 | no schema, description or limit changed | `mcp.stdio_modern`, `mcp.stdio_legacy` (old, hash of each tool) |
-| SC-001 | as FR-001 | search: the named ids and `candidate.list` are the same set |
-| SC-002 | as FR-002, FR-004 | after each refusal `candidate.list` is unchanged |
-| SC-003 | `planted-4285-late-answer-dropped.patch` applies | open: not built |
-| Story 1, 1 and 2 | as FR-001, FR-004 | search |
-| Story 2, 1 to 3 | as FR-001, FR-002 | late result; late refusal; no time left |
-| Story 3, 1 | as FR-003 | slow reading tool, slow export |
+| FR-001 | `src/mcp/tool_registry.cpp:357`, :374 | `mcp.mg4285.late_answers`: search; late result; late refusal |
+| FR-002 | `src/mcp/tool_registry.cpp:358` | `late_answers`: no time left, two tools |
+| FR-003 | `src/mcp/tool_registry.cpp:374` | `late_answers`: slow reading tool, slow export; `test_mcp_fuzz` (old) |
+| FR-004 | `src/mcp/tools/evolution_tools.cpp:516` | `late_answers`: the short limits on the way to the search that stops in time |
+| FR-005 | no field and no limit changed | `mcp.stdio_modern`, `mcp.stdio_legacy` (old, hash of each tool; the hashes of the changed descriptions come at the merge) |
+| FR-006 | `src/mcp/tool_registry.cpp:369`, :371, :377, :392 | `mcp.mg4285.stored_merge`, `mcp.mg4285.lost_answers`: size, form, error |
+| FR-007 | `src/mcp/tool_registry.cpp:118`, :363 | `stored_merge`: a lost preview, a store that cannot be read; `lost_answers`: a patch that stores nothing |
+| FR-008 | `src/mcp/tool_registry.cpp:381` | `stored_merge`: a save reported as failed; `lost_answers`: a tool that refuses after storing |
+| FR-009 | `src/mcp/tool_registry.cpp:382` | `stored_merge`: the song moved |
+| FR-010 | `src/mcp/tool_registry.cpp:70` to :143 | `stored_merge`, `lost_answers`: branch, song, candidate, session |
+| SC-001, SC-002 | as FR-001, FR-002, FR-004 | `late_answers`: the ids against `candidate.list` |
+| SC-003 | `planted-4285-late-answer-dropped.patch` and `planted-4285-stored-not-named.patch` apply | open: not built |
+| SC-004 | as FR-001, FR-006 | `stored_merge`: 4 of 4 |
+| SC-005 | as FR-006 | every check of a named item in both tests |
+| Story 1, 1 and 2 | as FR-001, FR-004 | as there |
+| Story 2, 1 to 3 | as FR-001, FR-002 | as there |
+| Story 3, 1 | as FR-003 | as there |
+| Story 4, 1 to 3 and 5 | as FR-001, FR-006, FR-007, FR-009 | as there |
+| Story 4, 4 | as FR-008 | `lost_answers`: a copy of `song.propose` that refuses after storing; the draft of a whole song itself is only read |
 
-**Gap**: no build and no run yet. T001 to T009 stay open until a log shows them.
-
-**Outside this feature, for the lead**: an answer over 256 KiB (`mcp.inspect.too_large`), an answer that does not fit its schema
-(`mcp.tool.bad_output`) and an unexpected error inside a tool (`mcp.tool.internal_error`) can hide a stored candidate in the same way.
+**Gap**: no build and no run yet. T001 to T015 stay open until a log shows them. Not tested by an own case: `song.promote` (it shares the code of
+`song.merge`), open projects and proposals as named items.
