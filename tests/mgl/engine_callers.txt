@@ -80,7 +80,7 @@ src/orchestration/song_tools.cpp | 1 | tells | the check of a model's draft with
 src/orchestration/specialists/specialist_util.cpp | 3 | tells | the trial of a draft
 src/orchestration/state.cpp | 3 | tells | a staged change
 src/orchestration/workbench.cpp | 4 | tells | loading and comparing in the workbench
-src/qt/library.cpp | 2 | tells | the set of songs from the window; the other call is its own start
+src/qt/library.cpp | 2 | tells | a set of songs; only tests call it so far; the second count is its own definition
 src/workspace/legacy_import.cpp | 2 | tells | list and warnings of a plan that is read as a song
 src/workspace/midi_reimport.cpp | 1 | other function | reads a MIDI or MusicXML file, no plan
 src/workspace/plan_bridge.cpp | 2 | tells | a plan stored as a version
