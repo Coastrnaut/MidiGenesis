@@ -7,7 +7,9 @@
 // Cases: (1) no consent: exit 8, zero connections; (2) a non-loopback endpoint: exit 7, zero connections; (3) dry run:
 // zero connections; (4) consent recorded: one request, exit 0, one staged critique naming the local provider; (5) no
 // server on the port, with cloud key variables set: exit 7 studio.provider.unavailable, nothing recorded, the stand-in
-// gets nothing; (6) a server error after sending: never retried, nothing recorded.
+// gets nothing; (6) a server error after sending: never retried, nothing recorded; (7) MG-4036: an imported song
+// without --send-rights-confirmed: exit 8 studio.consent.send_rights_unconfirmed, zero requests; with it one request and
+// the confirmation named in the result (planted: the flag check removed would send the first run).
 // Prints "studio_critique_local_ws_check: OK" on success.
 #include "mg_test_main.h"
 
@@ -233,6 +235,37 @@ MG_TEST_MAIN_ARGS(studio_critique_local_ws_check, int argc, char** argv) {
         const auto r = runWs(exe, args(origin), store);
         EXPECT(r.code == 10 && errCode(r).rfind("studio.provider.", 0) == 0, "server error: a provider error " + describe(r));
         EXPECT(static_cast<int>(server.requests.size()) == before + 1 && critiques() == 1, "server error: one request, nothing recorded");
+    }
+
+    // (7) MG-4036: an imported song asks for the person's rights first.
+    {
+        server.status = 200;
+        server.reason = "OK";
+        mg::Composition imported = seedSong();
+        imported.metadata["source"] = "smf-import";
+        const fs::path importedFile = scratch / "imported.mgproj";
+        const fs::path project2 = scratch / "imported-song";
+        EXPECT(mg::saveProject(mg::pathToUtf8(importedFile), imported).ok(), "write the imported song");
+        const auto imp2 = runWs(exe, {"import", QString::fromStdString(mg::pathToUtf8(importedFile)), "--into",
+                                      QString::fromStdString(mg::pathToUtf8(project2)), "--format", "mgproj", "--title", "imported"},
+                                store);
+        EXPECT(imp2.code == 0, "import the imported song " + describe(imp2));
+        const QString pj2 = QString::fromStdString(mg::pathToUtf8(project2));
+        auto args2 = [&](QStringList extra = {}) {
+            QStringList a{"studio", "critique", "run", "--provider", "local:qwen", "--endpoint", QString::fromStdString(origin), "--model", kModel,
+                          "--project", pj2, "--json"};
+            return a + extra;
+        };
+        const int before = static_cast<int>(server.requests.size());
+        const auto refused = runWs(exe, args2(), store);
+        EXPECT(refused.code == 8 && errCode(refused) == "studio.consent.send_rights_unconfirmed", "imported, no flag: exit 8 " + describe(refused));
+        EXPECT(static_cast<int>(server.requests.size()) == before, "imported, no flag: zero requests");
+        const auto sent = runWs(exe, args2({"--send-rights-confirmed"}), store);
+        EXPECT(sent.code == 0, "imported, with the flag: sent " + describe(sent));
+        EXPECT(static_cast<int>(server.requests.size()) == before + 1, "imported, with the flag: one request");
+        EXPECT(sent.env["result"]["provenance"]["send_rights"]["origin"].asString() == "smf-import", "the result names the confirmation");
+        std::printf("planted fault (the flag check removed): %s\n",
+                    refused.code == 8 && static_cast<int>(server.requests.size()) == before + 1 ? "caught" : "MISSED");
     }
 
     if (g_failures) {
