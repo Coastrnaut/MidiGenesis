@@ -1,113 +1,88 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: A song exported by MidiGenesis is read back with its own track roles
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `fix/mg-4177-import-roles` | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/4177-mg-4177-import-role-from-own-names/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The MIDI import gets a role reading version. `program_v1` is today's reading and stays the default of every reader.
+`names_v2` reads, for a track with notes and no song mark, the role its file track name says (a role name in any case,
+optionally followed by one space, `_` or `-` and 1 to 3 digits), and on channel 10 only drums or percussion. The import
+report lists the tracks whose role came from their name. `openSong` passes the reading through and, under `names_v2`,
+its bass-by-register step leaves those tracks alone. Only the studio window's import command (File > Import MIDI and the
+Develop idea panel, both through `importMidiFileCommand`) asks for `names_v2`, as it asks for the release velocity
+(MG-3556); its message adds one sentence naming those tracks. Export, the empty-lane reading, MGL and every other reader
+are untouched.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC on Windows of record; GCC/Clang on Linux and macOS)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core (`midi`), the studio window (`mg_gui`); no new library
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none; nothing new is stored (FR-012)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: one core test in `mg_core_tests` (`core.mg4177_import_roles`, registered in `tests/core/CMakeLists.txt`)
+and one offscreen studio window test `test_mg4177_import_roles` (picked up by the `tests/gui/test_*.cpp` glob in
+`tests/qt/CMakeLists.txt`)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux x64, macOS arm64
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: desktop application with a Qt-free core and CLI
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: one string comparison per imported track
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free core; `program_v1` output byte for byte unchanged (song and report); no MGL change; no change to
+`theory::instrumentForTrack`, export bytes or the MG-3581 empty-lane reading
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 5 source files, 2 new tests, 1 registration
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I. Native toolchains: plain C++ and CMake; no new tool. Pass.
+- II. Local-first, offline, deterministic core: the reading is a pure function of the file; mg_core gains no Qt. Pass.
+- III. Modular engines: the old reading stays the default and callable by name. Pass.
+- IV. Verified MIDI correctness: the GUI test exports a song and imports it through File > Import MIDI as a person would.
+  Pass.
+- V. Proportionate verification: one core test (every role, channel 10, foreign names, marks, planted program-only
+  reading, planted default) and one user-path test. Pass.
+- VI. Honest, no unsupported claims: the message says which roles came from names; nothing claims a role is right. Pass.
+- VII. Provenance and privacy: track names stay on the machine. Pass.
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, all pass.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/4177-mg-4177-import-role-from-own-names/
+├── spec.md
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/role-reading.md     (the reading, the message, and the list of readers with their reading)
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/midi/smf.h           RoleReading, roleReadingName, roleNamedByTrackName; ImportOptions.roleReading; ImportReport.namedRoles
+src/midi/smf.cpp                          note-track role (:969) under names_v2; the name rule; the channel 10 rule
+include/midigenesis/midi/song_open.h      OpenOptions.roleReading
+src/midi/song_open.cpp                    passes the reading; assignBassByRegister skips named-role tracks
+src/gui/mainwindow.cpp                    importMidiFileCommand asks for names_v2; the message sentence
+tests/core_standalone/mg4177_import_roles_check.cpp   core test (new)
+tests/core/CMakeLists.txt                 registration
+tests/gui/test_mg4177_import_roles.cpp    offscreen studio window test (new)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the reading lives where the role is read (`midi`); the studio window only chooses it.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violation.
