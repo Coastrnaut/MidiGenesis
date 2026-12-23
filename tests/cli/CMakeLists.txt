@@ -1932,6 +1932,13 @@ add_test(NAME cli.r6_campaign_guard_flag COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGE
          "-DCAMPAIGN=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/r6_campaign_guard.json"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_campaign_guard_flag" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/r6_campaign_guard_flag.cmake")
 set_tests_properties(cli.r6_campaign_guard_flag PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_campaign_guard_flag: OK" TIMEOUT 600)
+# MG-4180: one rejected job does not end a whole campaign (run, a write fault, resume); tests/cli/mg4180_rejected_job.cmake.
+foreach(_mode run fault resume)
+    add_test(NAME cli.mg4180.${_mode} COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+             "-DCAMPAIGN=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/campaign_rejected_job.json" "-DMODE=${_mode}"
+             "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4180_${_mode}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mg4180_rejected_job.cmake")
+    set_tests_properties(cli.mg4180.${_mode} PROPERTIES PASS_REGULAR_EXPRESSION "mg4180 ${_mode}: OK" TIMEOUT 600)
+endforeach()
 
 # MG-694 (R6-206) studio action audit: governance.r6_studio_action_audit regenerates
 # tests/resources/generated/reference/cli/studio-action-audit.json and .md from the IA catalogue, the programs' help output, the MCP tool
