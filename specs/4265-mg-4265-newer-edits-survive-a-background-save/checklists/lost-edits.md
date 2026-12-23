@@ -48,7 +48,7 @@
 
 ## Public pages
 
-- [ ] CHK021 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-001..FR-004] (wrong, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md: professional.md:160-161 "stays and is saved next" is untrue when another version was stored meanwhile (FR-003), and :173; correction in HH)
+- [ ] CHK021 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-001..FR-004] (wrong, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md: professional.md:160-161 "stays and is saved next" is untrue when another version was stored meanwhile (FR-003), and :173; correction in HH) -> repaired as reader HH wrote: professional.md:161 and the automatic-save line; open for a second look
 
 ## Notes
 

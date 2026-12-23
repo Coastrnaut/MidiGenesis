@@ -158,7 +158,7 @@ In a song workspace every change is a version, and nothing is ever deleted from 
   removes exactly those. Versions are not removed.
 
 Manual edits are saved on their own, half a second after the last edit. An edit you make while a save is running stays and
-is saved next. If a save fails (disk full, permission), the song is not marked saved, paid work pauses, and
+is saved next. If another version was stored meanwhile, it stays in the window unsaved, and the save status says why. If a save fails (disk full, permission), the song is not marked saved, paid work pauses, and
 **Edit > Retry save** tries again. Your edits stay in the window meanwhile.
 
 A save can also be refused, for example because another window, an AI session or a command has stored a version of the song under
@@ -170,7 +170,8 @@ your edit. The other version is never overwritten. What happens to your edit dep
   they are refused for as long as the reason lasts.
 - **Edit > Undo** as the first click after several quick edits: when another version was stored, only your last edit is taken back.
   The others stay in the window, and the next Undo takes them out.
-- **The automatic save**, when no earlier edit was kept: the edit is taken back and a message names it, so you can make it again.
+- **The automatic save**, when no earlier edit was kept: the edit it saved is taken back and a message names it, so you can make
+  it again; an edit you made while it was running stays in the window.
 
 If edits are still unsaved when you close the window, the studio asks first: try again, save a recovery copy, close anyway or
 stay. It cannot ask when Windows logs off or shuts down: the edits are tried once more, and those that are refused again are lost.
