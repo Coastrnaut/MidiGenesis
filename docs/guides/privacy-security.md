@@ -196,6 +196,42 @@ one request in both files. It only adds lines, sends nothing, and is never run f
 
 Do not add, remove or change keys in the app or with `studio keys` while a paid run is going.
 
+## Check a run folder before you share it
+
+`mg_evidence record-scan` is a developer command that looks through one file or a whole folder before you give it to somebody
+else. It only reads, and it sends nothing.
+
+```text
+mg_evidence record-scan <file or folder> --personal <your own list>
+```
+
+It looks for four kinds of text: keys and passwords (`key`), request ids of a provider (`request_id`), paths of your computer
+(`absolute_path`), and your account name, your computer's name, e-mail addresses and the entries of your own list
+(`personal`). The list is a text file with one entry per line. The report names the file and the line, never the text itself.
+
+| Exit code | Meaning | What to do |
+|---|---|---|
+| 0 | Everything was read and nothing was found | You can share the folder |
+| 5 | Something was found | Open each named line and remove what should stay private |
+| 7 | A part could not be read, or the folder could not be checked | Unpack or convert that part, or leave it out, and run it again |
+
+**Paths that count:** `C:\...` and `C:/...` with any drive letter, `\\computer\share`, `/home/...`, `/Users/...`, `/root/...`,
+`/mnt/c/...`, `/c/...` and `file://` addresses. Other beginnings, such as `/tmp/...`, `/var/...` or `/Volumes/...`, are not
+reported. If they matter to you, put the beginning on your list without a slash at its end, for example `/Volumes`.
+
+**What it can miss:**
+
+- A name with accents is found only as you wrote it: `É` and `é` are different. Put every spelling on your list. On Windows do
+  not type such a name after `--account` or `--computer`: it is not found that way.
+- Some logs, often those copied from a web page, contain leftovers of colour codes such as `[36m`. A path directly behind one is
+  not found. Check the original log, or put a space behind each code.
+- A path at the very start of a comment on one file inside a zip can be missed. Unpack the zip and check the files.
+- What is said or played in a recording is not checked.
+
+**False hits:** some lines will be harmless. A WAV file with real sound is nearly always reported, because its data looks like a
+path by chance. You cannot mark a hit as harmless. Make a copy of the folder, change the text or leave the file out there, and
+check the copy again. For a WAV file, leave it out and read its title and comment yourself.
+
 ## Limitations
 
 - MidiGenesis cannot see what a local server forwards or what a provider keeps.
