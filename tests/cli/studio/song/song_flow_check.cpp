@@ -655,10 +655,13 @@ void cutMode() {
                            "mock:" + mockScript("cut-plain-empty", {""}, "", {"max_tokens"})});
         EXPECT(e.code == 10 && e.out.find("----- cut-off reply without any text (stop reason max_tokens, 0 bytes") == 0, "send cut without text: said so: " + e.out);
 
-        // Every other error still prints nothing on standard output.
+        // A reply that is not a JSON object is shown too, marked not usable (MG-4363 FR-008; MG-4205 amendment 001 replaces
+        // "every other error prints nothing on standard output" for it).
         auto m = runPlain({"provider", "send", "--project", "cut-plain", "--prompt", "hi", "--provider",
                            "mock:" + mockScript("cut-plain-prose", {"no object"}, "", {"end_turn"})});
-        EXPECT(m.code == 10 && m.out.empty(), "a refused whole reply without --json: as before: " + m.out);
+        EXPECT(m.code == 10 && m.out == "----- start of the provider's reply: not a JSON object, not usable (stop reason end_turn, 9 bytes, SHA-256 " +
+                                            mg::sha256Hex("no object") + ") -----\nno object\n----- end of the provider's reply: it is not stored in the song -----\n",
+               "a prose reply without --json: shown, marked not usable (MG-4363): " + m.out);
 
         // With --fallback offline the command succeeds: the whole result is printed, the cut text in it, and a warning names it.
         project("cut-plain-fb");

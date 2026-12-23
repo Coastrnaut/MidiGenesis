@@ -389,7 +389,9 @@ void sweepOne(const std::string& tag, const std::function<std::vector<std::strin
                 if (isCreate) {
                     // A rerun sends nothing: refused as uncertain (exit 7, the way on named) or resumed from the kept plan.
                     // [planted: a stored plan the flow did not take up is asked again -> two attempts]
-                    auto again = run(argsFor(name, mockScript(name + "-again", {reply})));
+                    auto rerun = argsFor(name, mockScript(name + "-again", {reply}));
+                    rerun.push_back("--resume");
+                    auto again = run(rerun);
                     EXPECT(attempts(name).size() == 1, name + ": a rerun sends nothing: " + describe(again));
                     if (again.code != 0)
                         EXPECT(again.code == 7 && again.env["error"]["message"].asString().find("--abandon-uncertain") != std::string::npos,

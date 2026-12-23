@@ -329,6 +329,7 @@ Json planJson(const orch::PlanAttemptView& v, const std::string& source) {
 
 // ---------------- song create ----------------
 R cmdSongCreate(Invocation& inv) {
+    if (inv.arrived) inv.arrived->on = true;  // MG-4363
     const Json& prm = inv.params;
     const std::string until = prm["until"].isString() ? prm["until"].asString() : std::string("approve");
     const int untilIdx = stepIndex(until);
@@ -528,6 +529,19 @@ R cmdSongCreate(Invocation& inv) {
                                                              "--abandon-uncertain to record it as abandoned and ask again");
                 }
                 rec["abandoned"].push(prev.value()->attempt);
+            } else if (prev.value() && prev.value()->status == orch::LlmPlanStatus::Proposed) {
+                // MG-4363 FR-010: a plan the provider delivered and the planner stored, but this flow never took up (the
+                // command ended before the plan step): never asked again by itself.
+                if (!abandonUncertain) {
+                    Json er = Json::object();
+                    er["draft"] = draft;
+                    er["attempt"] = prev.value()->attempt;
+                    inv.errorResult = er;
+                    return fail("studio.song.uncertain", "plan request " + prev.value()->attempt +
+                                                             " has a stored answer that this song flow did not take up; nothing was resent. Add "
+                                                             "--abandon-uncertain to record it as abandoned and ask again");
+                }
+                rec["abandoned"].push(prev.value()->attempt);
             }
         }
         std::optional<orch::LlmPlanOutcome> outcome;
@@ -563,8 +577,9 @@ R cmdSongCreate(Invocation& inv) {
                     if (manifestOnError["stop_reason"].isString()) replies.push(replyTurnJson(manifestOnError, turn));
                     if (failureOutcome == "cut") {  // MG-4205, MG-4131 FR-014: the raw reply is never stored in the song
                         received = receivedReply(manifestOnError, receivedText, turn);
-                        if (received.isObject()) inv.cutReply = received;  // returned whatever fails from here on
-                        failure = Error{failure.code, failure.message + cutReplyNote(received)};
+                        failure = Error{failure.code, failure.message + cutReplyNote(received)};  // the runner returns the text (MG-4363)
+                    } else if (failure.code == "studio.provider.malformed_reply" && inv.arrived && !inv.arrived->replies.empty()) {
+                        failure = Error{failure.code, failure.message + cutReplyNote(Json::object())};  // MG-4363: prose is returned too
                     }
                     uncertain = manifestOnError["delivery"].isString() && manifestOnError["delivery"].asString() == "uncertain";
                     if (!uncertain) {  // the attempt is closed as failed; an uncertain one stays open (outcome unknown)
@@ -626,7 +641,13 @@ R cmdSongCreate(Invocation& inv) {
                     return R(failure);
                 }
                 fallbackReason = "the plan request failed (" + failure.code + ")";
-                if (received.isObject()) {  // MG-4205: the cut reply stays named
+                if (inv.arrived && !inv.arrived->unaccounted().empty()) {  // MG-4205, MG-4363: the reply stays named
+                    const bool wasCut = inv.arrived->unaccounted().back()->kind == "cut";
+                    inv.arrived->fill(out);
+                    inv.arrived->markInResult();
+                    inv.warnings.push_back(wasCut ? "the plan reply was cut off and not used; its text is in this result as received.text and is not kept in the song"
+                                                  : "the plan reply was not used; its text is in this result as received.text and is not kept in the song");
+                } else if (received.isObject()) {  // MG-4205: called without a runner
                     out["received"] = received;
                     inv.warnings.push_back("the plan reply was cut off and not used; its text is in this result as received.text and is not kept in the song");
                 }
@@ -669,6 +690,8 @@ R cmdSongCreate(Invocation& inv) {
         rec["source"] = outcome->provenance.source;
         rec["fallback"] = out["fallback"];
         if (auto s = saveRec("plan"); !s.ok()) return R(s.error());
+        // MG-4363: from here the song keeps the plan made from the replies; a later error names the draft instead.
+        if (inv.arrived && outcome->provenance.source == orch::kPlanSourceModel) inv.arrived->keep(draft);
     } else {
         out["fallback"] = rec["fallback"].isObject() ? rec["fallback"] : out["fallback"];
     }

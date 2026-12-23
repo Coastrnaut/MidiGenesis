@@ -35,7 +35,9 @@ studio song status shows it`.
   reads `the plan made from the provider's reply is kept in the song on draft branch D`.
 - `--out` place where no file can be made (the probe fails): `studio.io.output`, exit 3, before any reservation.
 - `--out` write failed after the send: `error: studio.io.output: the run file <path> was not written (<reason>); the
-  reply is shown above and nothing was resent`, exit 3.
+  reply is returned with this error and nothing was resent`, exit 3.
+- An error after a reply that is neither in the result nor kept, whose message does not already say so: the message
+  gains `; the provider's reply is returned with this error and is not stored in the song`.
 - `--out` place refused before the send: today's codes, with ". Nothing was sent" added; exit 3 (missing folder) or 7.
 - Failed standard output, any studio command: `error: studio.io.stdout: standard output could not be written`, plus,
   when a reply was neither seen nor kept, `; the provider's reply (N bytes, SHA-256 H) could not be shown anywhere and
