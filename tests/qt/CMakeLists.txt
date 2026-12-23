@@ -1226,6 +1226,7 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(test_ai_change_announcement PRIVATE Qt6::GuiPrivate)  # MG-2430
     target_link_libraries(test_layered_roll_accessibility PRIVATE Qt6::GuiPrivate)
     target_link_libraries(test_composer_accessibility_ext PRIVATE Qt6::GuiPrivate)  # MG-2522
+    target_link_libraries(test_mg4443_actions_reach_the_model PRIVATE Qt6::GuiPrivate)  # MG-4443: a click as the desktop sends it
     # Studio-window tests run side by side (gate speed-up, 2026-12-20). MG-1197 had put them under one RESOURCE_LOCK,
     # qt-offscreen, so they ran one at a time: the offscreen platform is per process, but the programs shared one
     # settings store (QSettings() without a settings file: the registry under HKCU on Windows) and one set of
