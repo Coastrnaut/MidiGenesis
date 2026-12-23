@@ -1,15 +1,14 @@
 # Feature Specification: Real private marks (MG-4303)
 
-> **Do not implement yet.** The owner hasn't decided between (a) building real private marks and (b) removing the
-> unused code that only looks like them. The lead advises (a). This specification describes (a). Specify to analyze may be
-> finished now; no product code is written before the owner says yes. If the owner chooses (b), this folder is kept as
-> the record of what was not built, and the work is a small removal instead (see Assumptions).
+> **The owner said yes on 2026-12-23** (question O1): build private marks for real, so that parts marked private are never sent to an
+> AI; at first a song with such a mark can't use AI at all (question O3). **Stage 1** is built now: the marks, and every AI route refuses a
+> song with any mark. **Stage 2** (leaving the marked parts out and sending the rest) is not built now.
 
-**Feature Branch**: `spec/mg-4303-private-marks`
+**Feature Branch**: `spec/mg-4303-private-marks` (specification and build)
 
 **Created**: 2026-12-23
 
-**Status**: Draft, waiting for the owner's yes
+**Status**: Approved by the owner; repaired on 2026-12-23 after a critical reading against the joint branch of that day
 
 **Input**: The public guide promised that tracks and bars which a person marks as private are never sent to an AI. No
 window, command or tool can set such a mark, and no AI feature looks at one. Research listed every way song content
@@ -39,15 +38,22 @@ the list below.
 - Q: The chord line belongs to the song, not to a track. What happens to it when only a track is marked? → A: Chord symbols are left out wherever a marked track sounds, guessed or entered, because they can describe exactly that part.
 - Q: What does an assistant or role learn when it tries to change a marked place? → A: One fixed sentence without name or place, the same each time. The person sees the attempt and the place in the local record.
 - Q: From when does a mark count? → A: From the moment it is set. In a song workspace it is stored at once, and another program with the same song open uses it from its next send on. In a plain song file it counts at once in the open program and is in the file after the next save; the program says so, because it never writes the person's file without a save.
+- Q: What does the owner's yes of 2026-12-23 cover? → A: O1 (build it) and O3 (first every AI feature refuses a song with a mark). O2 and O4 to O8 had no answer of their own; the recommended answers count until the owner says otherwise. In stage 1 only O2, O5 and O8 have an effect.
+- Q: From where does the check before a send know the present marks? → A: From the request. Each request names the song it was made from, and the marks of exactly that song are read at the send. If only the connection knew the song, a request written from song A could go out after the person opened song B.
+- Q: A draft that an AI role or assistant made waits for the person's decision. Does setting a mark change that draft? → A: No. A new version would make the draft look like the person's own and break its approval. The mark holds for it all the same, because the marks of all branches count together, and it is written into the draft at the moment the draft is taken over, promoted or saved elsewhere.
+- Q: An older version without the mark becomes a new branch, or is written to a file of its own. Is it protected there? → A: Yes. The present marks are written into the new branch and into the file.
+- Q: An assistant runs the command line for the person. May it remove a mark? → A: No. Where the program can tell that an assistant's session runs the command, removing is refused, also with the confirming word. Setting a mark is allowed, because it only protects more.
+- Q: Does a refusal come before the question for consent and before the cost record? → A: Yes. Each route asks for the marks first; the common check at the send is the second line and also catches a mark set in between.
+- Q: Does the rule hold for stand-in and recorded models on the command line, which send nothing? → A: Yes, for commands that would hand them song content. One rule is easier to trust and to test.
 - Q: May a refusal because of a mark lead to another way, for example the offline composer, another provider or a retry? → A: No. It is a final answer for this request. The person chooses what to do; nothing else starts by itself.
 
 ### Questions only the owner can answer
 
 | No. | Question | Recommended answer |
 |---|---|---|
-| O1 | Build real marks, or remove the unused code? | **Build.** The promise was public, and unfinished songs are what people most want to protect. |
+| O1 | Build real marks, or remove the unused code? | **Answered 2026-12-23: yes, build.** The promise was public, and unfinished songs are what people most want to protect. |
 | O2 | Does a mark also hold for a model on this computer? | **Yes.** One meaning is easy to trust. A weaker second mark can come later if people ask for it. |
-| O3 | May the first version refuse every AI feature for a song with any mark, and learn to leave parts out route by route afterwards? | **Yes.** It is smaller, easy to prove, and safe from the first day. The table below is the goal; a route refuses until its "leave out" is built and tested. |
+| O3 | May the first version refuse every AI feature for a song with any mark, and learn to leave parts out route by route afterwards? | **Answered 2026-12-23: yes** ("at first a song with such a mark can't use AI at all"). It is smaller, easy to prove, and safe from the first day. The table below is the goal; a route refuses until its "leave out" is built and tested. |
 | O4 | Section edit and Global change stay refused for a chart song with a marked part. Acceptable? | **Yes.** The model must return the whole chart. A chart with a part taken out needs an id of its own. |
 | O5 | Older program versions can't open a song with a mark. Acceptable? | **Yes.** An older version would send the part without a word. Songs without marks aren't affected. |
 | O6 | May the AI be told that something is private, without what or where? | **Yes.** Otherwise it takes the gap as silence and writes over it. |
@@ -208,11 +214,20 @@ A person with hundreds of songs updates the program. Nothing changes until they 
   the cleaned copy when it goes to an AI. The person may see the full message.
 - Two programs have the same song open and one sets a mark: the other one uses the new mark at its next send.
 - The person sets a mark and presses undo: the mark stays. The program says that a mark is taken away only with "remove".
+- A request is written from song A, the person opens song B and then sends: the marks of song A count.
+- A song is opened, marked and closed while a run for it still waits: the run is refused, because the marks of a closed song are read from the
+  song itself, and a song that can't be found any more counts as private.
+- Marked notes are copied and pasted into another song: the new place is marked there, or the other song is.
+- A new song is made from this one, or a copy is saved under another name: the marks go along.
+- A question to an AI holds a critique, a brief or an example that was made from a song with marks: refused in stage 1.
 - An answer arrives for a request that was sent before the mark was set: it can be read, but nothing of it can change the
   marked part.
 - Marks on overlapping parts: the marked part is all of them together. Removing one leaves the others.
 
 ## What each route does
+
+**In stage 1 (built now) every row that uses a song of the person refuses, for every kind of mark.** Rows without a song (R3, R4, R5, R10, R11)
+go on as before, because they send nothing of the song. The table shows the goal of stage 2.
 
 "Part" is a mark on a track, section or bars. A mark on the whole song, and a mark that can't be read, make every route
 that uses the song refuse. The table is the goal. A route whose "leave out" isn't built and tested yet refuses for every song with
@@ -234,6 +249,22 @@ a mark (owner question O3).
 | R12 MCP servers | Whatever the assistant asks for | **Leave out** in answers with notes, names or numbers. **Refuse** whole score, chart text, plan text, exports, and changes to marked places. |
 | Any route not in this list | - | **Refuse** until it says what song content it sends. |
 
+Not routes, checked in the code of the joint branch: looking for a model on this computer, connecting a key, the model list and the version and help
+questions to Claude Code hold no song. The hand-over preview, stored prompts and the exported draft package stay on this computer. Drafts
+joined from several AI answers, AI answers kept in a file and the roles of the Composer send through the routes above and have no way of their own.
+
+## What stage 1 builds
+
+| Stage 1, now | Stage 2, later (MG-4343 to MG-4345) |
+|---|---|
+| Marks: set, see, remove, keep (FR-001 to FR-004, FR-010 to FR-019) | The cleaned copy (FR-005 to FR-009 as far as they say what is left out) |
+| Every route with song content refuses a song with any mark (FR-020 to FR-024, FR-029, FR-031 to FR-033) | Route after route leaves marked parts out |
+| The line before the send says that nothing is marked, or why nothing is sent (FR-025) | The line names what was left out; the question about a marked name in the person's words (FR-026) |
+| An answer of an AI that was asked for before the mark can't change a marked part (FR-027); texts from before the mark aren't used (FR-028) | Answers beside marked parts |
+| Earlier sends are named (FR-030); public texts (FR-034, FR-036, FR-037); tests (FR-035) | Changed texts and tests |
+
+In stage 1 a sentence of the person can't leak a marked name, because a song with a mark sends no sentence either. FR-026 and AC-21 therefore belong to stage 2.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
@@ -248,7 +279,8 @@ a mark (owner question O3).
 - **FR-003**: Only a person's own act MUST set, change or remove a mark. An AI answer, a role, an assistant, an autonomous
   run or a merge can never remove or shrink one. In the window, removing asks once and names what AI features can see
   afterwards. On the command line, removing needs its own confirming word, and the record says who ran it. Setting and
-  removing act on every branch and draft of the song in one step.
+  removing act on the whole song in one step: every branch of the person gets the change, and drafts that wait for a decision follow it without
+  a new version. A command run by an assistant's session can't remove a mark.
 - **FR-004**: The place where a mark is set MUST say in one sentence what a mark does and does not do: it stops AI features;
   it doesn't encrypt the file, hide the part from people who get the file, or call back what was sent before.
 
@@ -280,7 +312,8 @@ a mark (owner question O3).
   and the program says so; the person's file is never written without a save.
 - **FR-011**: Undo, redo and restore MUST never remove a mark. A mark that exists now and also in the version returned to takes
   that version's place in the music; a mark that exists only now stays; a mark that exists only in that version comes back.
-- **FR-012**: Branches start with all marks. A merge or promotion MUST keep the marks of both sides. If the same mark has two
+- **FR-012**: Branches start with all present marks, also when they start from an older version that has none. The same holds for a version, draft
+  or candidate that is saved as a file or song of its own. A merge or promotion MUST keep the marks of both sides. If the same mark has two
   places, both are kept. The merge report names marks that came from the other side.
 - **FR-013**: A mark MUST hold for the whole history: when an AI or assistant reads any version or branch, the marks of that
   version and the present marks of every branch apply together.
@@ -306,8 +339,8 @@ a mark (owner question O3).
 
 - **FR-020**: Every route MUST behave as in the table "What each route does". Until its "leave out" is built and tested, it
   refuses every song with a mark.
-- **FR-021**: One common check MUST run directly before each send, on every route, for models on the internet and on this
-  computer alike. It refuses a request that doesn't say which song content it holds, or whose marks differ from the
+- **FR-021**: Each route MUST ask for the marks before it asks for consent, books cost or uses the network, and one common check MUST run directly before each send, on every route, for models on the internet and on this
+  computer alike. It refuses a request that doesn't say which song content it holds and from which song, whose song can't be found, or whose marks differ from the
   present marks of the song. A new route that forgets to say it is refused.
 - **FR-022**: The same check MUST run for saved requests, waiting role tasks, resumed runs, retries, repeats of an uncertain
   request and batches, at the moment of the send. A saved request made before a mark was set is refused, stays saved and
@@ -391,14 +424,14 @@ a mark (owner question O3).
 ## Assumptions
 
 - "AI" includes models on this computer (owner question O2).
+- Stage 1 needs neither MG-4323 (shown text is the sent text) nor MG-4314 nor MG-4315: a song with a mark sends no text at all. They are needed for stage 2.
+- One thing can't be stopped: Claude Code continues an answer by itself inside one started request. A mark set meanwhile stops the next request, not this one.
 - MidiGenesis protects what it sends itself. It can't protect a file that a person gives away or that another program reads.
 - The faults in MG-4314 (nothing cut silently), MG-4315 (names and title follow their settings), MG-4322 (whole score over
-  MCP), MG-4323 (shown text is the sent text) and MG-4324 (settings text) have ids of their own. This feature needs MG-4323 and
-  MG-4315 before it is complete and doesn't repeat them.
+  MCP), MG-4323 (shown text is the sent text) and MG-4324 (settings text) have ids of their own. Stage 2 needs MG-4323 and
+  MG-4315; this feature doesn't repeat them.
 - The existing unused functions for a limited context and its list of excluded bars aren't used. They look only at where a note
   starts, and they send chords and section names of marked bars. They go when the public texts change.
-- If the owner chooses removal instead: the unused functions and their tests go, and the rows on the public page that name
-  them go too. That is a small change without this specification.
 - Single notes can't be marked; a range of bars on one track is the smallest part.
 - Offline composing, analysis, playing and rendering on this computer use the full song, as today.
 - Marks don't follow a song into programs of others, for example a DAW.
