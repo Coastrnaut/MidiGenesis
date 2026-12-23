@@ -1087,7 +1087,7 @@ docs/lab/paper/tools/number_lineage.py	82	re.fullmatch	replaced	live tool; plain
 docs/lab/paper/tools/number_lineage.py	83	re.sub (two)	replaced	live tool; plain text handling since 23 December, and no row of its table holds a pattern
 docs/lab/paper/tools/number_lineage.py	86	re.finditer	replaced	live tool; plain text handling since 23 December, and no row of its table holds a pattern
 docs/lab/research-review-audit/adherence-by-demands/count.py	88	re.fullmatch	keep	one-time script of a dated page, not run again
-docs/lab/research-review-audit/argument-map-against-papers/try_pairs.py	14	re.findall	keep	one-time script of a dated page, not run again; on the list of leftover files
+docs/lab/research-review-audit/argument-map-against-papers/try_pairs.py	14	re.findall	keep	one-time script of a dated page, not run again; deleted 2026-12-23, in Git at f35737a32e
 docs/lab/research-review-audit/checks-that-cannot-fail-2/hooks.py	50	re.search	keep	one-time script of a dated page, not run again
 docs/lab/research-review-audit/checks-that-cannot-fail-2/linux.py	18	re.search	keep	one-time script of a dated page, not run again
 docs/lab/research-review-audit/checks-that-cannot-fail-2/linux.py	24	re.findall	keep	one-time script of a dated page, not run again
@@ -1117,7 +1117,7 @@ docs/lab/research-review-audit/engine-swap/scan64.py	43	re.search	keep	one-time 
 docs/lab/research-review-audit/engine-swap/scan64.py	44	re.search	keep	one-time script of a dated page, not run again
 docs/lab/research-review-audit/engine-swap/scan64.py	44	re.search	keep	one-time script of a dated page, not run again
 docs/lab/research-review-audit/format-texts/run60.py	30	re.sub	keep	one-time script of a dated page, not run again
-docs/lab/research-review-audit/fresh-read-1223/check_pairs.py	10	re.findall	keep	one-time script of a dated page, not run again; on the list of leftover files
+docs/lab/research-review-audit/fresh-read-1223/check_pairs.py	10	re.findall	keep	one-time script of a dated page, not run again; deleted 2026-12-23, in Git at f35737a32e
 docs/lab/research-review-audit/fresh-read-1223/numbers.py	38	re.findall	keep	one-time script of a dated page, not run again
 docs/lab/research-review-audit/fresh-read-1223/numbers.py	40	re.split	keep	one-time script of a dated page, not run again
 docs/lab/research-review-audit/fresh-read-1223/numbers.py	54	re.match	keep	one-time script of a dated page, not run again

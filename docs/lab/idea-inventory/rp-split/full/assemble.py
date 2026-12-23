@@ -1,3 +1,4 @@
+# Cannot run again: its input files were deleted on 2026-12-23 (owner: "cleanup the 390 leftover files"). They are in Git at f35737a32e; the outputs are committed.
 # Mechanical assembly of the full rp-split: resolves row references, merges the one P-REJ item, writes split.json and
 # the map, and runs the checks (every row once; dropped set = frozen c-none minus rejected/measured; no actionable row
 # dropped; measured results keep a locator and a denominator). Grouping and claims are hand-written in work/auth-*.json.

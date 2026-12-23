@@ -1,4 +1,5 @@
 #!/bin/bash
+# Cannot run again: its input files were deleted on 2026-12-23 (owner: "cleanup the 390 leftover files"). They are in Git at f35737a32e; the outputs are committed.
 # Merge every part: merged/ideas.tsv (uniform 11 columns), merged/coverage.tsv, four counts.
 set -e
 cd /c/GIT/MidiGenesis/.claude/worktrees/research-paper/docs/lab/idea-inventory

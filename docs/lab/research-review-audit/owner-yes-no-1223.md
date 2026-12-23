@@ -2,6 +2,15 @@
 
 From the research lead, for the PM to put to the owner. Every question can be answered alone. "As recommended" answers all of them.
 
+## Answered
+
+**The owner, 2026-12-23 about 13:19 EST, in the research session: "yes to all as recommended".** This answers all seven questions with yes, and
+the question about the 390 leftover files. About a minute later: "cleanup the 390 leftover files". They were deleted from this branch the same
+day; every one is still in Git at f35737a32e.
+
+The conditions written in the questions stay: for X3 and X4 the start time, the four plan hashes and the two caps; for question 7 the owner
+sees the full list before anything is published.
+
 ## Needed first
 
 **1. Should engineering build real private marks for tracks and bars?**
