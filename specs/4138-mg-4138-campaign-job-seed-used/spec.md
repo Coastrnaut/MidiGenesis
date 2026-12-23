@@ -14,6 +14,19 @@ without saying so. Lead ruling (2026-12-22): version 1 files run as today, byte 
 version 2 refuses `seed` beside `evolutionSeed`. Today a campaign file of any version other than 1 is refused
 (campaign.cpp:250: `campaign.bad_version`, exit 4), so version 2 is new.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Does version 2 refuse a job's seed only when evolutionSeed is also given? → A: No, always: without evolutionSeed the job
+  uses evolutionSeed 1 and the seed would again be silent. The message names evolutionSeed in both cases.
+- Q: Where does the version 1 note appear in the run's output? → A: On standard error, one line per job, starting
+  "campaign note: "; the standard output line `campaign status=...` stays as it is.
+- Q: Which code and exit code does the version 2 refusal use? → A: `campaign.seed_ignored`, exit 5 (validation, as the other
+  refused fields of a campaign file).
+- Q: Do the checkpoint and the report change their version for a version 2 file? → A: No; both keep version 1, and the copy
+  campaign.json carries the file's version.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A version 1 file says that `seed` has no effect (Priority: P1)
@@ -80,10 +93,12 @@ campaign (version 1 says so in the run; version 2 refuses it), and describes ver
 
 ### Functional Requirements
 
-- **FR-001** (AC-1): For a version 1 file, each job that gives `seed` MUST get the note "job 'ID': seed S has no effect;
+- **FR-001** (AC-1): For a version 1 file, each job that gives `seed` MUST get the note (on standard error as a line starting
+  "campaign note: ") "job 'ID': seed S has no effect;
   evolutionSeed E sets this job's songs (campaign version 1)", on standard error and in `notes` of campaign_report.json.
 - **FR-002** (AC-1): For a version 1 file, every output other than `notes` in the report MUST be the same bytes as today.
-- **FR-003** (AC-1): A version 2 file MUST refuse a job's `seed` (shorthand or `request.seed`) with `campaign.seed_ignored`
+- **FR-003** (AC-1): A version 2 file MUST refuse a job's `seed` (shorthand or `request.seed`, with or without
+  `evolutionSeed`) with `campaign.seed_ignored`
   (exit 5), before any file is written, with a message that names `evolutionSeed`.
 - **FR-004**: A version 2 file MUST be written to the copy campaign.json and each job's result.json without a request seed,
   so that its resume reads it back.
