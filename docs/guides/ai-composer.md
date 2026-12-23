@@ -36,8 +36,8 @@ the keyboard alone.
   **Reset to automatic**.
 - **AI settings** (next to the connection status) shows whether a key is stored (never the key), lets you replace,
   test or remove it, set up or remove the local model, and lists what is sent and to whom.
-- **Budgets.** The **Create** page and the composer session limit requests by count, tokens and cost. *Generate >
-  Compose...* has fewer limits. Enter your own prices; see [Cost](#cost).
+- **Budgets.** The **Create** page, the composer session and *Generate > Compose...* limit requests by count, tokens and cost.
+  Enter your own prices; see [Cost](#cost).
 
 The status bar always shows the connection in words (for example **AI: offline** or **AI: connected, <provider>,
 <model>**). When a provider fails, the studio says why, continues offline and offers **Retry**, which checks the same
@@ -126,7 +126,8 @@ session, or per role in the Roles panel. Changes that touch a locked track, chor
 - **Revoking** cancels the request in flight and queued ones. Granting again does not restart refused work.
 - **Never on your behalf:** reopening a project, resuming a task, switching provider or choosing "retry" never grants
   consent.
-- **Seeing the text:** the tab **AI verbs** always shows it before you press **Send**. **Show the payload before sending** in the
+- **Seeing the text:** the tab **AI verbs** shows it before you press **Send**. With the Claude API, the text can still change
+  after that: private parts are replaced and a long text is cut. **Show the payload before sending** in the
   provider studio covers only **Check status** and the test batch of the same window. What each action sends is in
   [the privacy guide](privacy-security.md#what-is-sent-and-what-is-not).
 
@@ -140,14 +141,14 @@ session, or per role in the Roles panel. Changes that touch a locked track, chor
 - **Reserve before sending.** In a workspace project the **Create** page and the composer session first reserve the
   estimate of every attempt in one save. If a limit could be crossed, or the reservation cannot be saved, nothing is
   sent. After the answer, the reported usage replaces the reservation.
-- ***Generate > Compose...* has fewer limits.** With Claude it checks only that the model has a price and the number of
-  requests per session. With a local server it checks no limit. It does not use the token and cost limits of the
-  provider studio, reserves nothing, and its requests are not in the cost and token view. Use the **Create** page when
-  you want a spending limit.
+- ***Generate > Compose...* uses the same limits.** It counts all its requests since you opened the studio, separately for
+  Claude and for a local model. When a limit is reached, nothing more is sent, the song is made offline and a message says why.
+  With an open song workspace, each request is entered in the song's cost record before it is sent.
 - **The tab AI verbs counts for ever.** With the Claude API its limit is **Max cost** in the provider studio. There it is not a
   limit for one session: everything this tab ever sent counts, and with 0 it sends nothing
   ([details](privacy-security.md#the-tab-ai-verbs-with-the-claude-api)).
-- **Cost and token view** lists every attempt and the remaining caps per session, role and provider. Restarting or
+- **Cost and token view** lists every attempt, except those of the tab **AI verbs**, of Claude Code and of the
+  test batch, and the remaining caps per session, role and provider. Restarting or
   switching provider does not reset it; only an explicit renewal opens a new period.
 - **Estimates only.** Your provider's own console is the authoritative bill.
 
@@ -169,7 +170,7 @@ In a song session of a workspace project:
 
 The full text of the prompts and answers of the Claude API and of a local server is not stored in the project. (Encrypted
 transcripts, *Tools > Transcripts*, are planned but not connected yet.) Some text is kept: in the song the words of your briefs
-and the text of a refused plan, and in your application data folder every answer of Claude Code. The
+and the text of a refused plan, and in your application data folder every answer of Claude Code and of the tab **AI verbs**. The
 [privacy guide](privacy-security.md#text-that-is-kept-without-transcripts) lists where it is and how to remove it.
 Deleting transcripts never deletes musical work, versions, candidates or the audit record.
 
@@ -400,16 +401,19 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   the length of the text (about one token per two characters, not a count from the provider), the full output limit
   and, with a price, the cost of both. The provider can count more input tokens than the estimate (up to about 20 % more
   in the recorded MG-286 Claude run), so a limit can be passed by that much.
-- **Where the limits hold.** The Create page and the composer session use the limits of the provider studio and the
-  reservations below. *Generate > Compose...* does not: with Claude it checks only the price and the number of requests
-  per session, with a local server nothing, and its requests are not in the cost and token view.
+- **Where the limits hold.** The Create page, the composer session and *Generate > Compose...* use the limits of the provider
+  studio and the reservations below. The composer session and *Generate > Compose...* count all runs since you opened the
+  studio, separately for Claude and for a local model; a changed limit does not start the count again. The connection test of
+  the Models panel follows the limits too. The tab **AI verbs** has its own count, and Claude Code its own usage limits.
 - **Reserve before sending.** With a workspace project, every other attempt first reserves its preflight estimate (one
   request, the input estimate, the full output limit and, with a price, the estimated cost) in the project, in one save.
   If any session or role limit could be crossed, the attempt is not sent (`budget.persistent_refused`). If the
   reservation cannot be saved, nothing is sent either (`budget.persistent_unavailable`).
 - **Settle after the answer.** The recorded spend uses the usage the provider reports, priced with your prices; it
   replaces the reservation. Without reported usage, an attempt that was sent stays charged at its reservation.
-- **Cost and token view.** It lists every attempt of a budget period with where each number comes from (reported by the
+- **Cost and token view.** It also lists **Check status**, the connection test and *Generate > Compose...*. The test batch
+  of the provider studio is not in it; the provider studio counts that. The requests of the tab **AI verbs** and of Claude Code
+  are not in it either. It lists every attempt of a budget period with where each number comes from (reported by the
   provider, or the reservation as an estimate) and the remaining caps per session, role and provider. Totals that
   include an unknown cost are lower bounds. Restarting the app or switching provider does not reset it; only an
   explicit renewal opens a new period, and the old period stays listed.
@@ -436,7 +440,8 @@ This is the actual behaviour of a song session in a workspace project.
 
 The full text of the prompts and answers of the Claude API and of a local server is not stored in the project. Encrypted
 transcripts are not connected yet: *Tools > Transcripts* answers that no workspace project is open. The words of your
-briefs and the text of a refused plan are kept in the song, and every answer of Claude Code in your application data folder; see
+briefs and the text of a refused plan are kept in the song, and every answer of Claude Code and of the tab **AI verbs** in your
+application data folder; see
 [text that is kept without transcripts](privacy-security.md#text-that-is-kept-without-transcripts).
 Deleting transcripts never deletes musical work, versions, candidates or the audit record of each request.
 
@@ -592,7 +597,9 @@ hybrid-run tools use it too. Each request passes these layers, in this order:
    answer are reported as a malformed response.
 2. **Audit (MG-180).** A hash-only record of every exchange (provider, model, request/response hashes, usage,
    failure code). The redacted text is kept only when you enable transcripts.
-3. **Privacy (MG-179).** Paths, e-mail addresses, keys and personal terms are redacted, and each turn is capped.
+3. **Privacy (MG-179).** Paths, e-mail addresses, keys and personal terms are redacted, and each turn is cut at 20,000
+   bytes, except with Claude Code, in song batches and in `studio critique s5a`. You are not told at the send; see
+   [the privacy guide](privacy-security.md#what-is-sent-and-what-is-not).
    This now also applies to Compose and to the composer session.
 4. **Budget (MG-176).** Session limits where you set them. Where none are set, the layer only keeps the ledger:
    it never retries a rate-limited request automatically, so no feature sends more requests than before.
@@ -784,10 +791,9 @@ unfamiliar `sk-ant-` prefixes are accepted. In the Models panel choose **Load ke
 file. Problems are listed by line number (the key text is never shown); malformed blocks are skipped and
 the rest still loads. **Stop using key file** forgets the path.
 
-**Which key is used.** It depends on where you start. The **Create** page, and Vary, Regenerate and Revise with AI, use
-only the Credential Manager key; the key file and **Switch account** have no effect there. *Generate > Compose...*, the
-composer session and **Check status** use this order: explicit choice > first key-file account > Credential Manager key.
-After loading
+**Which key is used.** Every page uses the account chosen in the Models panel, in this order: explicit choice > first key-file
+account > Credential Manager key. If that account cannot be used, nothing is sent, a message says why, and no other key is
+used. The one exception is a key-file key that Anthropic rejects; see the failover policy below. A key that you paste in the connect dialog, or store with **Replace key**, becomes the chosen one. After loading
 (and at every start) the first account is used automatically. Pick another account (or "Credential
 Manager key") in the account list and choose **Switch account** to make an explicit choice; only its
 e-mail (or `credential-manager`) and the file path are stored in the settings, never a key. Keys appear
@@ -1101,7 +1107,7 @@ check, and the key-material scan result. Exit codes: 0 completed, 3 a section bl
 
 - How much of the song a request holds depends on the action, from a short summary up to the whole song with its title,
   track names and notes (tab **AI verbs**): see [the table in the privacy guide](privacy-security.md#what-is-sent-and-what-is-not).
-  Project metadata (author, comments, file locations) is not sent. The library also has a short musical summary without title
+  The author and comment fields of the project are not sent, but comments inside a chart text are (tab **AI verbs**). The library also has a short musical summary without title
   and track names (`minimalScoreContext`); the studio does not use it for requests yet.
 - File paths (`C:\...`, `\\server\share\...`, `/home/...`, `~/...`, `file://...`), e-mail
   addresses, key-like secrets (`sk-ant-...`, `Bearer ...`, `x-api-key: ...`) and your Windows user
@@ -1179,19 +1185,19 @@ up to 2 years; structured-output schemas (not prompts) are cached up to 24 hours
 depend on your own agreement: check the source. A local server keeps data on this computer under its
 own settings; for another approved server MidiGenesis cannot know its retention.
 
-**What MidiGenesis keeps.** By default no transcript of the Claude API or of a local server. The words of your briefs
-and refused plans are kept in the song all the same, and Claude Code's answers in your application data folder; see
+**What MidiGenesis keeps.** By default no full transcript of the Claude API or of a local server. The words of your briefs
+and refused plans are kept in the song all the same, and the answers of Claude Code and of the tab **AI verbs** in your
+application data folder; see
 [text that is kept without transcripts](privacy-security.md#text-that-is-kept-without-transcripts).
 If you enable transcripts (1 to 365 days), each
 session of the provider studio is stored as redacted JSON in your application data folder (`transcripts/`). Today only
-**Check status** writes such a file. These files are not removed by themselves when the days are over: use **Delete all
-transcripts** in the provider studio, or delete the files.
+**Check status** writes such a file. The studio deletes entries that are older than the days you chose; it asks first when a new
+setting would delete entries. **Delete all transcripts** in the provider studio removes all of them.
 
 **No telemetry.** MidiGenesis has no telemetry and no update or usage pings. The only network client
 code is the guarded provider transport; an automated test fails if network code appears anywhere else.
 In "local only" mode a request to the Claude API or to another remote server is refused before any connection (the
-preview shows why). Claude Code is an exception: it makes its own connection to Anthropic, and "local only" does not stop
-it. Only the network mode **Offline** does.
+preview shows why). In the studio, "local only" and **Offline** also refuse Claude Code, and stop it when it is running.
 
 ### Session audit and replay (MG-180)
 
@@ -1338,8 +1344,10 @@ The status is not saved: a reopened studio starts offline and contacts nobody un
   summary: tempo, meter, key, sections, per-track role, note count and range), what is not sent (title and track names
   unless you share them, file names and paths, author metadata, raw audio or MIDI), what is removed (paths, e-mail
   addresses, key-like text), the limits, how the key is used, and the provider's retention facts with their source and
-  check date. **This text on the page is not right for every action:** the tab **AI verbs** sends the whole song with title and track
-  names. The [privacy guide](privacy-security.md#what-is-sent-and-what-is-not) has the correct table.
+  check date. **This text on the page is not right for every action:** the tab **AI verbs** sends the whole song with title, track
+  names, notes and the comments in its chart text. **AI Regenerate**, **AI Vary** and **AI Revise** send real track names and
+  notes. Roles with tools can read notes and the title. No action sends the musical summary that the page describes.
+  The [privacy guide](privacy-security.md#what-is-sent-and-what-is-not) has the correct table.
 
 ### Resume after an interruption (MG-494)
 
@@ -1608,6 +1616,10 @@ Register `midigenesis_mcp` as shown in [registering the server](../mcp/README.md
 - Compile and measure: `mgl.compile_candidate`, `evaluate.gate`, `evaluate.metrics`, `evaluate.diagnose`.
 - Improve: `evolve.search`, `evolve.refine_keep`.
 - Keep the result: `song.export` after you approved the candidate in the studio.
+
+**What Claude Code gets.** Over MCP it can read titles, track names, all notes and the whole score, and it sends to Anthropic
+what it reads. MidiGenesis does not ask you first and does not show the text. With `song.read` and `include_score` the whole
+score goes out unchanged, also the author and comment fields. The network mode of the studio does not stop this.
 
 Without `--grant-propose` the workspace server is read-only. Compiling a candidate on the session server needs
 `midigenesis_mcp --grant candidate.write`. No tool approves proposals or changes locks. No tool merges or writes the main

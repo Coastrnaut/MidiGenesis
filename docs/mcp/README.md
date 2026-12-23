@@ -201,6 +201,13 @@ You add grants when you register the server:
   `*.apply` tools, `evolve.search`).
 - `--grant export.render` lets export tools return MIDI, MusicXML or audio previews as content.
 
+**What an assistant can read.** With the default grants, a connected assistant can read titles, real track names, all notes
+and the whole score of the songs you give it access to. MidiGenesis does not ask you first and does not show you the text. It
+replaces file paths and e-mail addresses only in names. On the workspace server, `song.read` with `include_score` gives the
+whole score unchanged, also the author and comment fields. What the assistant sends on, for example to the provider of its
+model, is decided by its own program. What the studio's own AI actions send is in the
+[privacy guide](../guides/privacy-security.md#what-is-sent-and-what-is-not).
+
 Nothing is ever written to disk by tools, no tool accepts a path, and `project.mutate` can never be granted from the
 command line (any other grant value exits 2). A call whose capabilities are not granted is refused with
 `mcp.permission.denied` and nothing runs. The read-only tool `permissions.status` shows what is granted and the latest
