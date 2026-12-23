@@ -33,7 +33,7 @@ Each line says whether I ran, read or inferred it.
    abstract only. The full text shows that 22.1% equals the mean of two hosted models, GPT-4 and Claude Sonnet 4.5
    (0.443, 0.230, 0.190, 0.020 in its Table 1). A third hosted model, DeepSeek Chat, repeated in 80% and 76% of pairs, and the paper's own row for its
    four hosted models gives 38.3% and 25.5%. The technical report also says "22.1% of 4,104 runs"; the 4,104 are all logged runs, the
-   local ones included. Claim C20 is corrected on this branch, the papers need pairs 1 to 4.
+   local ones included. Claim C20 is corrected on this branch, the papers need pairs 1 to 4 of section 6.
 2. **A prediction interval stood beside the wrong number (read).** In C04, the interval -0.515 to +0.125 of the multi-agent audit (PACE) stood
    behind the mean difference of -0.042. It belongs to the pooled log odds of -0.195. Corrected in the claim record; the manuscript gives only the
    -0.042 and needs no change.
@@ -50,7 +50,7 @@ Each line says whether I ran, read or inferred it.
 |---|---|---|
 | `tools/integrate.py` | Eight checks that were run by hand or not at all: record against review; missing source address; fixed words for directness and review state; why a supporting link does not count; faults in contrary lists; changed screening decisions; evidence called irrelevant; paper status words against the ledger. A link that stops counting stops the build before anything is written. | each has a planted fault in the self-test (ran: ok) |
 | Contrary entries | All 274 without a review code have one now: 266 reviewed, 8 unreviewed. The source of each verdict is in `review_note`. | 217 from recorded verdicts, 5 from review files, 43 compared today with the archived copy at the place named, 1 with the journal's web page |
-| `tools/build_sources.py` | A table for 83 kinds of venue, a table for seven hashes of compared systems, access taken from what the links record, contrary counts from the data instead of a fixed "540 (58 without a copy)". | planted faults (ran: ok); full build: see section 5 |
+| `tools/build_sources.py` | A table for 83 kinds of venue, a table for seven hashes of compared systems, access taken from what the links record, contrary counts from the data instead of a fixed "540 (58 without a copy)". | planted faults (ran: ok); full build in section 5 (ran) |
 | `tools/citation_health.py` | Incomplete citing data is flagged: no citing work returned, future year, no venue, no DOI. An address on an unrelated host is not flagged, because no rule tells it apart safely. | planted faults (ran: ok); on the archived file: 22 works with a future year, 27 without a venue, 29 without a DOI |
 | Screening tables | 44 `supersedes` entries, nine corrected rows, one licence note (CC BY 4.0 instead of "paywall"). | the checks now find 0 |
 
@@ -118,7 +118,23 @@ full hashes are in the access notes of C20-R1.
 
 ### 5. Checks of the whole
 
-To be filled after 09:45: full build of the source register, stop test of `integrate.py`, last run on the committed tree.
+All ran on 2026-12-23 at about 09:01 EST.
+
+| Check | Result |
+|---|---|
+| Full offline build of the source register against the read-only archive | 5 seconds, no request sent. Same 693 works and the same links. Changed fields: kind of venue (82 works), access (73), copy state of the seven compared systems. Nothing else, compared field by field. |
+| Access after the build | 619 works read in full text by the record of a link (688 before), 71 with a copy but no word on how much was read, 3 abstract only |
+| Share of preprints | 29.0% (33.5% before). No paper quotes either number. |
+| Release check of the register | 0 problems, 678 of 678 copies with the recorded hash |
+| Two keys for one work | 0 |
+| `integrate.py` and the full build, run again on the committed tree | `git status` empty after each |
+| A counted link broken on purpose, on a scratch copy | stopped with exit 1, named the link, wrote nothing |
+| Pairs of section 6 on scratch copies | each old line found once, line counts equal, `check_tables.py` 0 problems |
+
+The original `integrate.py` also changed no file on the unchanged tree. That was run first, before any edit.
+
+**Not run or not read:** no test of the engineering suite; the supplement of Rover et al. and the appendices of Khatchadourian and Franco; the 101 links
+without an address one by one; the 45 dismissed rows of RP-648. A few scripts of one or two seconds ran between 08:50 and 08:58, inside the quiet period.
 
 ### 6. Pairs for the papers
 
