@@ -627,6 +627,8 @@ void TestUnsavedAnswerKept::otherSongKeepsItsOwn() {
         Studio st{QString()};
         run(st);
         if (QTest::currentTestFailed()) return;
+        const int shown = waiting(st.session());
+        QVERIFY(shown >= 1);
         QVERIFY(st.session().unsavedAnswers() > 0);
         QVERIFY(st.doc().attachWorkspace(song).ok());
         QVERIFY(st.doc().apply("edit", [](Composition& c) {
@@ -635,12 +637,15 @@ void TestUnsavedAnswerKept::otherSongKeepsItsOwn() {
         }));
         QVERIFY(st.doc().storePendingEdits().isEmpty());
         QCoreApplication::processEvents();  // a save tries what waits again
+        QCOMPARE(waiting(st.session()), shown);  // still shown, still counted
         QVERIFY(st.session().unsavedAnswers() > 0);
-        Answers answers({QStringLiteral("Discard the answer")});
+        Answers answers({QStringLiteral("Go back"), QStringLiteral("Discard the answer")});
+        QVERIFY(!st.window->close());
+        QCOMPARE(waiting(st.session()), shown);
         QVERIFY(st.window->close());
-        QCOMPARE(answers.texts.size(), 1);
+        QCOMPARE(answers.texts.size(), 2);
     }
-    QCOMPARE(listedOnReopening(song), own);
+    QCOMPARE(listedOnReopening(song), own);  // the opened song's own answers, untouched
 }
 
 void TestUnsavedAnswerKept::startKeepsTheAnswer() {
