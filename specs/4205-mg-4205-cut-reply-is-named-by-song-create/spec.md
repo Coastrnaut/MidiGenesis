@@ -19,6 +19,28 @@ finished plan in `studio song create` (exit 0, source model) and as `sent` in `s
 refuses a correct plan wrapped in one code fence ("not a JSON object", exit 10). Today only the mock and replay
 providers run on this path, so no paid call was affected; a person pays for such a reply once a paid route uses it.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each question was answered with the recommended default (lead standing rule), recorded here.
+
+- Q: Where is the text of a cut reply kept? → A: In the command's result as `received` {`text`, `bytes`, `sha256`,
+  `stop_reason`, `turn`}; song create also stores the same object as `cut_reply` in the draft's flow record, so
+  `studio song status` can show it later. The run record (`--out`) stays content-free: stop reason, `cut: true`, bytes
+  and SHA-256 only.
+- Q: How does song create name the stop reason of every reply? → A: `plan.replies` lists one entry per reply turn:
+  {`turn`, `stop_reason`, `fence_removed`}; the error result after a cut has the same list.
+- Q: Which code fence counts as "one code fence"? → A: The trimmed reply starts with a line of three backticks,
+  optionally followed by one word (such as `json`), ends with a line of three backticks, has no other backtick line, and
+  the text between is a JSON object. Anything else is left as received.
+- Q: Does a cut also stop the other user of the same dispatch (the album bible)? → A: Yes: the cut is refused in the
+  shared dispatch, so every caller gets `studio.provider.reply_cut`; only song create and provider send add the
+  `received` object.
+- Q: What is the exit code when `--fallback offline` turns a cut into an offline plan? → A: As today for a provider
+  failure with the fallback: exit 0, the fallback announced with the reason `the plan request failed
+  (studio.provider.reply_cut)`, and the cut reply still named in `received`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A cut plan is not taken as finished (Priority: P1)
