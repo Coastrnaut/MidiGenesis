@@ -1,113 +1,89 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: An edit isn't rejected only because the key estimate flipped
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `fix/mg-4237-key-flip` | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/4237-mg-4237-flipped-key-estimate-does-not-reject-an-edit/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The brief re-check (`recheckBriefConstraints`) gets a key rule version. `estimate_v1` is today's rule, unchanged. The new
+default `scale_share_v2` keeps the key field, with a warning, when the notes-only estimate leaves the asked key but the song
+still declares the same key (or the asked key) and the share of note time inside the asked scale did not fall. In that case,
+and whenever the estimate leaves the asked key, the result carries a key detail (both estimates, margins, shares, declared
+keys, rule, outcome). The critique iteration and the autonomous loop pass the configured rule; `studio auto run` takes
+`--key-recheck estimate-v1|scale-share-v2`. The estimate, the instrument and the loop's own checks are not touched.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC on Windows of record; GCC/Clang on Linux and macOS)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core only (analysis, orchestration); the CLI change is in the studio command layer
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: the loop's decision log (`mg.auto.decision/1` records in the workspace); two optional step keys are added
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: one core test in `mg_core_tests` (`core.mg4237_key_flip_recheck`) and one CLI script test through
+`midigenesis_ws studio auto run` / `studio auto log` (`cli.mg4237_key_flip_auto_run`), both registered in
+`tests/task_runs.cmake`
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux x64, macOS arm64
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: desktop application with a Qt-free core and CLI
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: one extra pass over the notes of both songs, only when the estimate left the asked key
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free core; offline; byte-identical records for every case outside the flip; no MGL schema change; files
+owned by other agents untouched (`revision_arms.cpp`)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 6 source files, 2 new tests, 1 test registration file
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I. Native toolchains: plain C++ and CMake; no new tool. Pass.
+- II. Local-first, offline, deterministic core: the rule is a pure function of the two songs and the brief; mg_core gains no
+  Qt or network. Pass.
+- III. Modular engines: the rule is chosen by an option with a named default; the old rule stays callable by name. Pass.
+- IV. Verified MIDI correctness: the CLI test reads the run back through `studio auto log`, as a person would. Pass.
+- V. Proportionate verification: one core test (precise values, planted old rule) and one user-path test. Pass.
+- VI. Honest, no unsupported claims: the warning says that the estimate moved and that the edit is kept; it makes no claim
+  that the song is in key. Pass.
+- VII. Provenance and privacy: no new data leaves the machine; records hold only key names and numbers. Pass.
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, all pass.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/4237-mg-4237-flipped-key-estimate-does-not-reject-an-edit/
+├── spec.md
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/key-recheck.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/orchestration/critique_iteration.h   KeyRecheckRule, BriefFieldStatus status, RecheckResult key detail + warnings, IterationOptions.keyRecheck
+src/orchestration/critique_iteration.cpp                  the v2 rule in recheckBriefConstraints; recheckGate; iterateCritique passes the rule
+include/midigenesis/orchestration/autonomy_loop.h        LoopOptions.keyRecheck; LoopStep.warning, LoopStep.keyCheck
+src/orchestration/autonomy/autonomy_loop.cpp              recheck step uses the rule, records warning and key_check
+src/cli/studio/studio_auto.cpp                            --key-recheck parameter, catalog schema text
+src/cli/studio/studio_core.cpp                            flag -> parameter mapping
+tests/orchestration/recheck/key_flip_recheck_check.cpp    core test (new)
+tests/orchestration/recheck/key_flip_auto_run.cmake       CLI test (new)
+tests/orchestration/recheck/key_flip/*.json               mock scripts (new)
+tests/task_runs.cmake                                     registrations
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: single project; the rule lives next to the re-check it changes (orchestration), reading the frozen
+analysis functions only.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violation.
