@@ -25,7 +25,7 @@ open by the author.
 
 ## Requirement Consistency
 
-- [ ] CHK011 - Do the status table in data-model.md and FR-002/FR-004/FR-011 give the same outcome for every combination of conditions? [Consistency] (wrong in rechecks/round3-boxes-m.md: no pitched note was given as `broken` in data-model.md; the text is corrected 2026-12-23, a reader judges it again)
+- [ ] CHK011 - Do the status table in data-model.md and FR-002/FR-004/FR-011 give the same outcome for every combination of conditions? [Consistency] (wrong in rechecks/round3-boxes-m.md: no pitched note was given as `broken` in data-model.md; wrong again in its second reading: the sentence on a song without a declared key was too wide; corrected again 2026-12-23, another reader judges it)
 - [x] CHK012 - Is the byte-identity promise (FR-009) consistent with the optional record keys of data-model.md (written only on a flip under the new rule)? [Consistency, Spec §FR-009, research.md R5] (right, rechecks/round3-boxes-m.md: FR-009 only when the estimate leaves the key under the new rule; data-model.md "written only when set")
 - [x] CHK013 - Is the statement that the new rule never adds a rejection consistent with AC-2's "still rejected" wording? [Consistency, Spec §Assumptions, User Story 2] (right, rechecks/round3-boxes-m.md: Assumptions "stays kept", US2 always "and the estimate leaves")
 
@@ -37,7 +37,7 @@ open by the author.
 ## Scenario and Edge Case Coverage
 
 - [x] CHK016 - Are a tied or ambiguous estimate after the edit, an estimate that cannot be computed, an unknown asked mode and a song without pitched notes each given an outcome? [Coverage, Spec §Edge Cases] (right, rechecks/round3-boxes-m.md: Edge Cases, all four)
-- [ ] CHK017 - Is the case of a song without a declared key (before or after) given an outcome, and does it match AC-4? [Coverage, Spec §FR-011, User Story 4] (wrong in rechecks/round3-boxes-m.md: US4 and SC-004 said such records do not change, FR-005 adds the key detail; the text is corrected 2026-12-23, a reader judges it again)
+- [x] CHK017 - Is the case of a song without a declared key (before or after) given an outcome, and does it match AC-4? [Coverage, Spec §FR-011, User Story 4] (right in the second reading of rechecks/round3-boxes-m.md, 2026-12-23: US4, SC-004, FR-005 and FR-011 agree, broken as today with the key detail, reason `key_not_declared`; first reading wrong: US4 and SC-004 said such records do not change, FR-005 adds the key detail)
 - [x] CHK018 - Is the case "estimate did not name the asked key before the edit" stated to stay as today? [Coverage, Spec §Edge Cases] (right, rechecks/round3-boxes-m.md: Edge Cases, third bullet)
 
 ## Frozen Items and Research Paths
