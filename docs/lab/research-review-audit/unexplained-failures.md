@@ -119,3 +119,15 @@ Counted again with the scripts of this page, or read in the records:
 The likely cause is therefore the line ends. It is not proven: no record keeps the bytes that the Linux run read, and no run was repeated. The three values stay "not reproduced".
 
 The paragraph "Consequences fixed before the runs" is unchanged: C01-R2 stays narrowed "until the parser is fixed", although the parser was right. What has to change is our machine-readable grammar.
+
+## Added 2026-12-23, 05:42 EST: E51 compared only 5 of the 24 songs
+
+Found while answering a question on MG-4118. Script: `mg4118/e51_songs.py`; run on the recorded lists and on build 5a4c65af3e.
+
+- E51 has a second part: 24 songs with 3 seeds each, 72 versions. The program refused **57 of the 72**: 27 are in 3/4 or another metre than 4/4, and 30 have a voice with overlapping notes. 15 versions of 5 songs were read (main-03, 10, 16, 20, 22).
+- The refusals stand in the run's own coverage list, but no paper named them. All three papers' lines on E51 now do. The registered outcome (not estimable) stays.
+- **The same today.** The newest build refuses the same 57 lists, and 19 of 24 newly exported ones. So `theory export-notes` writes lists that `theory check --notes` of the same program does not read.
+- The message is wrong too: "invalid or missing field: meter". The metre is there and right; the check of note lists reads 4/4 only (`checkers_voice.cpp:621-625`).
+- Given the songs themselves (`--input`), the program reads 10 of 24. For the other 14 it says clearly that a voice is not a single line.
+
+**For engineering:** the refusal names the real reason (only 4/4, or which voice overlaps), and `export-notes` says at once when the list cannot be checked. Test with a song in 3/4 and a song with chords in one track.

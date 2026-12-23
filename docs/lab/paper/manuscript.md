@@ -1340,7 +1340,7 @@ them is counted as zero, as a pass or as "no effect".
 | E31 | not estimable | The registered link detector is not in the build | result `1de460ed` |
 | E35 | not estimable | Incomplete census: `song.propose_change` was not tested on the in-app path. For the other 96 of 97 tools (26,400 inputs on the two paths) no invalid input was accepted (described only) | result `c100dc4e` |
 | E46 | not estimable | Void by its own rule: stages of the timing benchmark failed, all on projects with 16 melodic tracks, one more than the product allows, so no slope was fitted | result `f565fd60` |
-| E51 | not estimable | The control that should fail fell inside the passing range on all 9 rules, so agreement with it says nothing. Cause found on 2026-12-22: the analysis counted none of the 240 passages per rule built to catch false alarms (Section 8.2) | result `11c76f3a` |
+| E51 | not estimable | The control that should fail fell inside the passing range on all 9 rules, so agreement with it says nothing. Cause found on 2026-12-22: the analysis counted none of the 240 passages per rule built to catch false alarms (Section 8.2). Of the 72 song versions for the comparison on whole songs, the program refused 57 (27 not in 4/4, 30 with overlapping notes in one voice), so that part rests on 5 of 24 songs | result `11c76f3a` |
 
 *Parts of entries with no result.* The recorded-corpus parts of E02 (strata S1 and S2), E04 (regenerated negative
 source), E07, E29 and E59 are not estimable, and E48's stored-critique part was not run (item 42). In E31, arms B
