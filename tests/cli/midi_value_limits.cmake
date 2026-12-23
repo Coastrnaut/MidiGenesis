@@ -60,6 +60,17 @@ expect("bad.mid" "${bad_err}" "export_drop: value_limited=4" 1)
 expect("bad.mid" "${bad_out}" "wrote bad.mid sha256=" 1)
 expect("bad.mid" "${bad_out}" "sha256=78bf601062214c9d0ab61f80580722304502055ff46e18e1ef88c1ed2d1bdf0d" 0)  # the base build's wrapped file
 
+# FR-003: the lane export prints the same lines. Its lanes renumber the tracks and may leave out sounds and fixed mix
+# controllers, so the check is on the bend (always written) and on the drop count matching the lines.
+execute_process(COMMAND "${MG}" lanes export bad.mgproj --layout general-14 --out lanes.mid WORKING_DIRECTORY "${WORK}"
+    RESULT_VARIABLE rc OUTPUT_VARIABLE lout ERROR_VARIABLE lerr TIMEOUT 300)
+if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "lanes export bad.mgproj ended with ${rc}\n${lout}${lerr}")
+endif()
+expect("lanes.mid" "${lerr}" "pitch bend 9000 at tick 480 (1.2.0) written as 8191" 1)
+count("${lerr}" "midi_value_limited: " lanesLimited)
+expect("lanes.mid" "${lerr}" "export_drop: value_limited=${lanesLimited}\n" 1)
+
 # US3: the valid twin keeps the bytes of the base build and gives no such line.
 export(good)
 expect("good.mid" "${good_out}" "wrote good.mid sha256=3500eff0a32be7d75180a66b724029e8bb81a60cee1aa3dbfcdf1267abe468c4" 1)
