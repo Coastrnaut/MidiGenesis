@@ -14,13 +14,13 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain. Note: none written; defaults recorded in Assumptions.
-- [ ] Requirements are testable and unambiguous. Reopened 2026-12-22 (reader a44, lead ruling 3): FR-002, FR-003 and FR-004 changed; FR-011..013 added.
-  - Wrong in rechecks/round3-boxes-l.md (FR-001 against FR-012; the time of the no). The text is corrected 2026-12-23; a reader judges it again.
+- [x] Requirements are testable and unambiguous. Reopened 2026-12-22 (reader a44, lead ruling 3): FR-002, FR-003 and FR-004 changed; FR-011..013 added.
+  - Right in the second reading of rechecks/round3-boxes-l.md, 2026-12-23: FR-001 "under a confirmed setting (FR-012)"; FR-012 gives the time of the no as the moment the entries were counted, and the code uses one time for the count, the stored no and the deletion (provider_studio.cpp). First reading wrong: FR-001 against FR-012; the time of the no.
 - [x] Success criteria are measurable. Reopened 2026-12-22 (reader a44, lead ruling 3): SC-005..007 added.
   - Right (rechecks/round3-boxes-l.md): SC-001 to SC-007 are counts or percentages.
 - [x] Success criteria are technology-agnostic (no implementation details). Note: no tool or framework named.
-- [ ] All acceptance scenarios are defined. Reopened 2026-12-22 (reader a44, lead ruling 3): US2-AC5 and AC6 changed or added; US4 and US5 added.
-  - Wrong in rechecks/round3-boxes-l.md (US1-AC2 to AC4 without "confirmed"; the note's text in US3-AC1). The text is corrected 2026-12-23; a reader judges it again.
+- [x] All acceptance scenarios are defined. Reopened 2026-12-22 (reader a44, lead ruling 3): US2-AC5 and AC6 changed or added; US4 and US5 added.
+  - Right in the second reading of rechecks/round3-boxes-l.md, 2026-12-23: US1-AC1 to AC4 and SC-001 say "confirmed"; US3-AC1 and two edge cases use the one shared note text (transcripts.cpp:111). Small: US3-AC2 and AC3 quote the note with other punctuation or number than lines 112-113. First reading wrong: US1-AC2 to AC4 without "confirmed"; the note's text in US3-AC1.
 - [x] Edge cases are identified. Reopened 2026-12-22 (reader a44, lead rulings 3 and 4): new edge cases on 0, an open question of either kind, a damaged answer, entries not named in a no, and an unreadable time of the no.
   - Right (rechecks/round3-boxes-l.md): all listed. Not mentioned: a computer clock that is years ahead; the result follows from FR-001.
 - [x] Scope is clearly bounded. Note: non-goals and the MG-180 vault exclusion are stated.
