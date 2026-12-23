@@ -11,6 +11,13 @@ version's tempo, key and motifs and names what it leaves out (MG-3563), but it n
 that the title was lost. A new song also keeps its 4/4 metre when the accepted draft is a 6/8 jig, although an empty song
 has no bar lines to protect. Predecessors MG-1399 (titles from briefs), MG-3563 (song-wide parts of a merge).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: When the other version changed the title back to the default "Untitled", is that taken like any other title? → A: Yes. The title follows the key's rule exactly (taken when only the other version changed it, whatever the new value); a special case for the default would be a rule the person cannot see. The edge case is worded accordingly.
+- Q: Is "a song without notes" judged on the current song before the merge or on the merged result? → A: On the current song before the merge (the version being merged into); the merged result always has the draft's notes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The accepted draft brings its title (Priority: P1)
@@ -100,8 +107,9 @@ among the parts taken. The same draft merged into a main song with notes: the me
 
 ### Edge Cases
 
-- The draft has the default title ("Untitled") and the song has another: nothing new comes from the draft (the song's
-  title is not replaced by the default).
+- The draft has the default title ("Untitled") and the song has another: when the song changed it (the common version was
+  "Untitled"), nothing comes from the draft; when the draft changed it back to "Untitled", that is taken like any other
+  title (Clarifications).
 - The draft's title differs from the song's only because the song renamed itself after the draft parted: the song's title
   stays and nothing is named (the draft did not change it).
 - A song with locked music: taking the title changes no note, so a lock never stops it.
@@ -147,7 +155,8 @@ among the parts taken. The same draft merged into a main song with notes: the me
 - "Changed" is judged against the common version of the two, as for tempo and key (MG-3563).
 - The title of a new song is the default "Untitled" (the workspace's own title from `create --title` is the project's name,
   not the song's); so a composed draft's title is a change made only by the draft.
-- A song "without notes" is one whose tracks hold no note at all; chords, sections and empty tracks do not count.
+- A song "without notes" is the current song, before the merge, whose tracks hold no note at all; chords, sections and
+  empty tracks do not count.
 - The metre rule for songs with notes stays as MG-3563 decided (bar lines of existing music).
 - No MGL schema or grammar change; `theory::instrumentForTrack`, frozen hashes and paper deviations are untouched. The
   merge file is also changed by MG-4159 (another agent) in the same block; the title and metre lines sit beside its lines.
