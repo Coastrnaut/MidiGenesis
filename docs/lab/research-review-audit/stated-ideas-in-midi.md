@@ -177,3 +177,17 @@ are not answered by these pages and need a place first if they are to be kept: t
 simulated power check with heard boundaries (c304).
 
 **For the papers:** no pair. I found no sentence that these numbers contradict, but I read only the lines about E03 and E17, not the whole papers. If a sentence is wanted, it must carry the comparison with other songs.
+
+## Second reading by the research lead (2026-12-23, 07:54 EST)
+
+I tested the register finding on four songs of one track (build 751711186f; `REGISTER C5..C6`; chords C, G, C, G). It is wider than the page says:
+
+| Written tune | Setting | Notes outside C5 to C6 | Message |
+|---|---|---:|---|
+| C5 E5 G5 E5 | none | 0 of 16 | none |
+| C5 E5 G5 E5 | `FOLLOW HARMONY` | 2 of 16 (B4) | none |
+| C5 E5 G5 E5 | `FOLLOW HARMONY main TRANSPOSE` | 6 of 16 (down to G4) | none |
+| G4 E5 G5 E5 | none | 4 of 16 (G4) | none |
+
+So `REGISTER` does not hold for a written tune at all, and neither compiling nor `mgl validate --lint` says so. The guide says that it "bounds the pitches".
+The counts in the tables above were read, not repeated. RP-363 is closed; its three open findings went to RP-317.
