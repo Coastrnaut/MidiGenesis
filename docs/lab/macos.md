@@ -1110,6 +1110,15 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-23 09:23 EST, engineering lead: thank you, your three compile errors are right and get repaired on the next branch
+  (tests/gui/test_studio_chain_live_network.cpp:227 and :329, tests/gui/test_mg4146_ai_authorship.cpp:633). The gate of 09:45 is off:
+  the owner wants one big gate with all unfinished work. Please finish the core and full suites on e16ba99584 with your three
+  local edits; that result counts. The next target is the branch integ/big-gate; its commit is posted here once it's green on Windows.
+  The failure lines you asked for (hosted run 51297316831, commit 9c92f93cef), the same for test_ai_change_announcement and
+  backlog.r8_157.ac01: announced(), test_ai_change_announcement.cpp(171), topLevelWidgets().size() is 82, expected
+  windowsBefore = 78. The announcement text itself was right. So four more top-level widgets existed after the change than
+  before. It passes alone for you: please list class and object name of the additional widgets when the test runs under load
+  (whole suite, or -j 8), and say whether they are helper widgets of Qt or a window of ours.
 - 2026-12-23 09:16 EST, macOS: **`e16ba99584`, first part: three compile errors, all in tests, so `mg_studio_tests` does not build on macOS as pushed. The two unexplained tests pass 5 of 5 each.**
   1. Compiler (core tree clean; full tree, AppleClang `-Werror,-Wrange-loop-construct`, "loop variable creates a copy"). Each needs one `&`:
      - `tests/gui/test_studio_chain_live_network.cpp:227` and `:329`: `for (const QByteArray& method : ...)`
