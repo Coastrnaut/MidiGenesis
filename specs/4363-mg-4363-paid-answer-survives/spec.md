@@ -181,7 +181,8 @@ SHA-256.
   after a send.
 - **FR-006**: provider send MUST check the `--out` place before the reservation and the send. The folder exists and is a
   folder, the place is outside the project, and an existing file is refused unless `--overwrite` is given (as today). A
-  refusal ends with exit 3 (`studio.io.output`, or `studio.output.exists` as today) and says nothing was sent.
+  missing folder ends with exit 3 (`studio.io.output`); a place inside the project or an existing file ends with exit 7
+  (`studio.output.inside_project`, `studio.output.exists`) as today. Each refusal says nothing was sent.
 - **FR-007**: When the `--out` write fails after the send, provider send MUST show the reply (FR-002), name the file and
   the reason on standard error, and end with exit 3 (`studio.io.output`).
 - **FR-008**: provider send and song create MUST show a reply that is not a JSON object (FR-002, FR-003) with
