@@ -6,7 +6,7 @@ A task is ticked only when a test result shows it.
 
 ## Phase 1: Setup
 
-- [ ] T001 The lead binds MG-4228 to specs/4228-mg-4228-from-cell-files-stored-briefs in .autonomy/ledger.json after the id is allocated
+- [X] T001 Bind MG-4228 to specs/4228-mg-4228-from-cell-files-cells-with-stored-briefs (its row is on main since 8cc7df6f5f), started.json
 
 ## Phase 2: Foundation
 
