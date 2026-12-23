@@ -687,6 +687,29 @@ StateKind classifyState(const QString& path, const std::string& key, std::string
         QThread::msleep(50);
     }
 }
+// MG-4198 (reader's check of 2026-12-22): the login's file as it is now, where "none" means the file is really missing. A
+// file that exists but cannot be read as this login's record (locked, damaged, half written) after the 2 s of retries is
+// unknown: the caller starts nothing and writes nothing, so a failure count or a folder stop in it is never lost.
+struct SharedRead {
+    std::optional<mg::ai::SharedUsage> state;
+    bool unknown = false;
+    std::string why;
+};
+SharedRead readSharedKnown(const QString& path, const std::string& key, std::int64_t at, int holdSeconds) {
+    SharedRead r;
+    r.state = readShared(path, key, at, holdSeconds);
+    if (r.state || !QFileInfo::exists(path)) return r;
+    switch (classifyState(path, key, &r.why)) {
+        case StateKind::Missing: return r;
+        case StateKind::Own:
+            if ((r.state = readShared(path, key, at, holdSeconds))) return r;
+            r.why = "it changed while it was being read";
+            break;
+        default: break;
+    }
+    r.unknown = true;
+    return r;
+}
 std::string unreadableStateText(const QString& path, const std::string& why) {
     return "the usage state file " + path.toStdString() + " cannot be read as this login's usage state (" + why +
            "), so no usage read was started and nothing is sent. A person can check the file and then repair or remove "
@@ -1023,7 +1046,15 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                         }
                     }
                     at = now();
-                    shared = sharing ? readShared(sharePath, key, at, holdSeconds_) : std::nullopt;
+                    shared.reset();
+                    if (sharing) {
+                        SharedRead now_ = readSharedKnown(sharePath, key, at, holdSeconds_);
+                        if (now_.unknown) {
+                            stopNow = Error{ai::kUsageStateUnreadableCode, unreadableStateText(sharePath, now_.why)};
+                            return Next::Pause;
+                        }
+                        shared = now_.state;
+                    }
                     if (shared && !shared->clamped.empty()) writeBackClamped();
                     if (chargedFailures_ < 0) chargedFailures_ = shared ? shared->failedReads : 0;  // this run's start
                     // Every failed read since this run's start (or its last reading, or the login's last good read) costs
@@ -1083,10 +1114,14 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 QLockFile write(writeLockPath);
                 write.setStaleLockTime(0);
                 (void)write.tryLock(10 * 1000);
-                ai::SharedUsage m = readShared(sharePath, key, now(), holdSeconds_).value_or(ai::SharedUsage{});
+                SharedRead now_ = readSharedKnown(sharePath, key, now(), holdSeconds_);
+                ai::SharedUsage m = now_.state.value_or(ai::SharedUsage{});
                 m.startSeq += 1;
                 m.openStart = ai::SharedUsage::Start{m.startSeq, now(), laneId_, static_cast<std::int64_t>(QCoreApplication::applicationPid())};
-                if (const std::string e = writeShared(sharePath, ai::sharedUsageText(m, key), false, key); !e.empty()) {
+                if (now_.unknown) {
+                    stopNow = Error{ai::kUsageStateUnreadableCode, unreadableStateText(sharePath, now_.why)};
+                    next = Next::Pause;
+                } else if (const std::string e = writeShared(sharePath, ai::sharedUsageText(m, key), false, key); !e.empty()) {
                     stopNow = Error{ai::kUsageStartUnwritableCode,
                                     "the start record of a usage read could not be written into " + sharePath.toStdString() + " (" + e +
                                         "), so no usage read was started (" + ai::usageFailuresText(m) +
@@ -1189,11 +1224,18 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             if (sharing) (void)write.tryLock(10 * 1000);
             // MG-4108: the read's end closes its start record (if the write is lost, the open record later counts as a
             // failure, and no lane uses a reading older than it).
+            // MG-4108 (research check of 9cf024f13f): the file as it is now (now(), never the time the read began: a read
+            // may take minutes, and a note written meanwhile must not look "in the future" and be dropped).
+            const SharedRead end = sharing ? readSharedKnown(sharePath, key, now(), holdSeconds_) : SharedRead{};
             if (!sharing) {
+            } else if (end.unknown) {
+                // MG-4198: the state cannot be read now, so this read is neither used nor counted, and the file is left
+                // as it is (its failure count and folder stop may be in it).
+                logShareWriteFailure("the usage state file could not be read at the end of a usage read (" + end.why + ")", at);
+                r = Error{ai::kUsageStateUnreadableCode,
+                          unreadableStateText(sharePath, end.why) + "; the usage read that had started was not used or counted"};
             } else if (r.ok()) {
-                // MG-4108 (research check of 9cf024f13f): the file as it is now (now(), never the time the read began: a
-                // read may take minutes, and a note written meanwhile must not look "in the future" and be dropped).
-                const std::optional<ai::SharedUsage> cur = readShared(sharePath, key, now(), holdSeconds_);
+                const std::optional<ai::SharedUsage> cur = end.state;
                 ai::SharedUsage m = ai::mergeSharedReading(cur, r.value(), std::string());
                 m.failedAt = 0;
                 m.failureReason.clear();
@@ -1221,7 +1263,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 // reply) holds the login; it is this run's own try, so it is not returned to this run a second time.
                 // MG-4108: from the eighth in a row no read starts for 30 minutes; a suspected model reply stops the
                 // whole folder until a person clears it. A read that never started only closes its record.
-                ai::SharedUsage m = readShared(sharePath, key, now(), holdSeconds_).value_or(ai::SharedUsage{});
+                ai::SharedUsage m = end.state.value_or(ai::SharedUsage{});
                 m.openStart.reset();
                 if (started) {
                     ai::recordFailedUsageRead(m, now(), r.error().message);

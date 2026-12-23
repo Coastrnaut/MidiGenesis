@@ -21,6 +21,12 @@
 #include <cstring>
 #include <thread>
 #include <vector>
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#include <share.h>
+#include <sys/stat.h>
+#endif
 
 #include "claude_cli_test_util.h"
 #include "midigenesis/ai/cli_send_guard.h"
@@ -378,6 +384,58 @@ private slots:
         QCOMPARE(countLines(share.filePath("starts.txt")), 10);
         auto after = sharedNow(share, clock);
         QVERIFY(after && usageFailuresInRow(*after) == 0 && after->nextReadDue == 0 && !after->openStart && after->startSeq == 10);
+    }
+
+    // MG-4198 (reader's check of 2026-12-22), the person's way: another program holds the login's usage state file open
+    // while a usage read runs. The read's end must not take the file for "no state": nothing is used or counted, the file
+    // keeps its failure count and folder stop, and the message says the file could not be read.
+    void lockedStateFileDuringReadIsNeverReplaced() {
+#ifndef _WIN32
+        QSKIP("a file that exists but cannot be opened is planted with a Windows share lock");
+#else
+        for (const char* exitCode : {"0", "1"}) {  // a good read and a failed one
+            QTemporaryDir share;
+            std::int64_t clock = 1'800'000'000;
+            const QString path = share.filePath(kOwnState);
+            SharedUsage s;
+            s.failedReads = 5;
+            s.failedReadsAtSuccess = 2;
+            plant(path, s);
+            auto l = lane(share, clock, exitCode);
+            auto p = l->program("usage_ok.txt", exitCode);
+            p.extraEnv["FAKE_CLAUDE_COUNT"] = share.filePath("starts.txt").toStdString();
+            p.extraEnv["FAKE_CLAUDE_USAGE_DELAY_MS"] = "1500";
+            l->route->setProgram(p);
+            QFile in(path);
+            QVERIFY(in.open(QIODevice::ReadOnly));
+            const QByteArray before = in.readAll();
+            in.close();
+            std::atomic<bool> done{false}, locked{false};
+            std::thread holder([&] {
+                for (int i = 0; i < 400 && countLines(share.filePath("starts.txt")) == 0; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                int fd = -1;
+                if (_wsopen_s(&fd, reinterpret_cast<const wchar_t*>(path.utf16()), _O_RDONLY | _O_BINARY, _SH_DENYRW, _S_IREAD) == 0) {
+                    locked = true;
+                    while (!done) std::this_thread::sleep_for(std::chrono::milliseconds(20));
+                    _close(fd);
+                }
+            });
+            auto r = l->route->readUsage();
+            done = true;
+            holder.join();
+            QVERIFY2(locked, exitCode);
+            QVERIFY2(!r.ok(), exitCode);
+            QCOMPARE(QString::fromStdString(r.error().code), QString(kUsageStateUnreadableCode));
+            const QString m = QString::fromStdString(r.error().message);
+            QVERIFY2(m.contains(kOwnState) && m.contains("cannot be opened") && m.contains("not used or counted"), qPrintable(m));
+            QCOMPARE(countLines(share.filePath("starts.txt")), 1);
+            QFile after(path);
+            QVERIFY(after.open(QIODevice::ReadOnly));
+            const auto back = parseSharedUsage(after.readAll().toStdString(), usageLoginKey(std::string()), clock, 60);
+            // the read's own start record is the only change the run made before the file was locked
+            QVERIFY2(back && back->failedReads == 5 && back->failedReadsAtSuccess == 2 && !back->reading, before.constData());
+        }
+#endif
     }
 
     // MG-4108 US3/SC-003: a shared file that cannot be written: no start record, so no read starts, for any lane.
