@@ -465,7 +465,7 @@ private slots:
             panel.setTransport(mock(sectionReply(s, name, kit(s), sentence)));
             panel.setVerb(v::Verb::SectionEdit);
             panel.setSelection(kit(s));
-            panel.setSentence(sentence);
+            panel.setSentence(QString::fromStdString(sentence));
             QVERIFY(panel.prepare());
             QVERIFY(panel.confirmSend());
             QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
