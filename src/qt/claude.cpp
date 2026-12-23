@@ -371,6 +371,15 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
         auto r = failedResponse(*this, *f);
         r.requestId = headerRequestId;
         r.refusedText = accumulator.arrivedText();  // MG-4260 FR-033: a stream that broke, stalled or was stopped
+        // MG-4260 FR-007 (lead, 2026-12-23): without streaming, the body as far as it came (a broken connection, a
+        // timeout, a cancel, a body over the size limit) is handed over to be shown, marked as not complete; it is never
+        // used or stored by itself. An error status is not an answer.
+        if (!cfg_.stream && !res.body.isEmpty() && (res.status == 0 || (res.status >= 200 && res.status < 300))) {
+            r.refusedText = std::string(res.body.constData(), static_cast<std::size_t>(res.body.size()));
+            r.failure.message += res.tooLarge ? "; the answer is shown as far as it was read (" + std::to_string(res.body.size()) +
+                                                    " bytes); the rest was not read, and it is not complete"
+                                              : "; the answer is shown as far as it came, and it is not complete";
+        }
         return scrub(std::move(r));
     }
     auto header = [&](const char* n) { auto it = res.headers.find(n); return it == res.headers.end() ? QByteArray() : it->second; };
@@ -382,6 +391,12 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
     }
     // MG-175 stream (incomplete -> failure) or MG-177 normalization: context-window stop / empty truncation -> typed failure.
     auto out = mg::ai::normalizeResponse(cfg_.stream ? accumulator.result() : parseMessagesResponse(res.body));
+    // MG-4260 FR-007 (lead, 2026-12-23): a body that can't be read as a message is handed over as it came, to be shown
+    // and marked as not complete, never used.
+    if (!cfg_.stream && !out.ok && out.text.empty() && out.refusedText.empty() && out.failure.code == "response.malformed" && !res.body.isEmpty()) {
+        out.refusedText = std::string(res.body.constData(), static_cast<std::size_t>(res.body.size()));
+        out.failure.message += "; the answer is shown as it came, and it could not be read";
+    }
     if (cfg_.stream && !accumulator.complete()) out.usage.reported = false;  // MG-176: partial stream usage is not final
     if (!headerRequestId.empty()) out.requestId = headerRequestId;
     out.providerName = name();
