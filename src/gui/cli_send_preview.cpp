@@ -173,6 +173,13 @@ void CliSendPreviewDialog::refreshReading() {
 
 QString CliSendPreviewDialog::pressSend() {
     if (job_) return QStringLiteral("cli.busy");
+    // MG-4104: Offline chosen after this preview: refused first, before the consent question and the usage read (which
+    // starts Claude Code); nothing is started or sent.
+    if (auto off = qt::offlineRefusal(route_.offlineCheck())) {
+        refusedCode_ = QString::fromStdString(off->code);
+        status_->setText(QString::fromStdString(off->code + ": " + off->message));
+        return refusedCode_;
+    }
     // Consent: once per project, for this CLI version and model.
     if (!route_.hasConsent(preview_.projectId)) {
         const QString wording =

@@ -277,6 +277,7 @@ bool CliStudioRoute::probeHelp(CliProgram& prog) {
 
 bool CliStudioRoute::ensureProgram() {
     if (!state_.chosen) return false;
+    if (!program_ && offlineChosen()) return false;  // MG-4104: looking for the program starts it (--version, --help)
     if (!program_) setProgram(findProgram(state_.programPath));
     return program_.has_value();
 }
@@ -661,7 +662,9 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
     std::optional<int> exitCode;  // MG-3908: logged on the read's line
     lastUsageRawFile_.clear();
     Result<UsageReading> r = Error{"cli.usage.reader_failed", "Claude Code was not found"};
-    if (program_) {
+    if (auto off = offlineRefusal(offline_)) {
+        r = *off;  // MG-4104: reading the usage starts Claude Code (`-p /usage`); while Offline nothing is started
+    } else if (program_) {
         const EnvMap parent = program_->environmentSource ? program_->environmentSource() : processEnvironmentMap();
         names = apiKeyVariables(parent, program_->extraEnv);
         if (!names.empty()) {
