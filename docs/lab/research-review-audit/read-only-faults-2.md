@@ -1,6 +1,6 @@
 # Faults known only from reading the code, second half: do they happen? (group R40)
 
-Protocol written 2026-12-22, 20:12 EST, before any of the commands below was run on a test case. Until then only help
+Protocol written 2026-12-22, 20:04 EST, before any of the commands below was run on a test case. Until then only help
 texts, the ledgers and the source at `c1605ffea8` had been read. Exploratory. No provider, no network, no paid call, no audio.
 
 ## Protocol
