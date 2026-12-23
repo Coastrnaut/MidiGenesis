@@ -1791,7 +1791,7 @@ the driver `tests/repo_check/r6-273/song_album_driver.cmake`
 | MCP tool (midigenesis_mcp) | `mgl.validate` | Loads MGL text or canonical JSON and runs the same checks as `midigenesis mgl validate`: semantic validation (names, references, engines, keys, chords, range... |
 | MCP tool (midigenesis_mcp) | `score.notes` | Lists the notes of one track that start inside an optional 1-based inclusive bar range, ordered by start then pitch, with id, ticks, 1-based bar, tick in bar... |
 | MCP tool (midigenesis_mcp) | `score.sections` | Lists the sections of an opened project or candidate in score order (label, type, 1-based start bar, bars, energy, tension, lock flag, active_tracks: tracks... |
-| MCP tool (midigenesis_mcp) | `score.summary` | Summarizes an opened project (or one of its candidates): revision, title, key, tempo, meter, PPQ, bars, counts and per track name, role, channel, program, en... |
+| MCP tool (midigenesis_mcp) | `score.summary` | Summarizes an opened project (or one of its candidates): revision, title, key, tempo, meter, PPQ, bars, counts and per track name, role, channel, program, as... |
 | MCP tool (midigenesis_ws_mcp) | `song.compose_draft` | Composes a full song offline with the built-in engines in durable stages (plan, foundation, rhythm, orchestration) and runs the critique/revision rounds (0..... |
 | MCP tool (midigenesis_ws_mcp) | `song.export` | Returns a candidate the person approved in the studio as canonical MGL text (when its plan is attached) and a Standard MIDI File (base64, at most 180000 byte... |
 | MCP tool (midigenesis_ws_mcp) | `song.read` | The head version of a branch: revision id, the revision token a change must be prepared against, plan state, a track summary and optionally the full canonica... |

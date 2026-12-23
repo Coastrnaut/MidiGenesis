@@ -164,6 +164,7 @@ midigenesis mgl effects PLAN [--seed N] [--sound-rules 1|2|3] [--json]
 midigenesis mgl spec SPEC.json [--plan PLAN] [--prompt plan] [--prompt-version 1|2] [--json]
 midigenesis mgl spec --prompt spec --brief TEXT [--json]
     checks a song spec (form, harmony, parts, engine limits) and a plan against it, or prints the prompt texts; sends nothing
+    --prompt-version 2: the prompt and the check allow FOLLOW HARMONY, VARIATION, DEVELOPMENT and ENERGY a TO b (default 1)
 midigenesis mgl fill PLAN PROJECT.mgproj --track T --before SECTION --seed N [--bars 1..4] [--strategy S]
     (--dry-run | --out-plan FILE --out-project FILE.mgproj)
     the fill goes into the project only; the plan file stays the plan without it

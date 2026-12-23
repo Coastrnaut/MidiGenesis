@@ -1616,6 +1616,7 @@
         "control:dockProviderStudio/studioMaxRequests",
         "control:dockProviderStudio/studioMaxTokens",
         "control:dockProviderStudio/studioMaxCost",
+        "control:dockProviderStudio/studioConfirmLimits",
         "control:dockProviderStudio/studioAllowUnpriced",
         "control:dockProviderStudio/studioBatchOptIn",
         "control:dockProviderStudio/studioBatchOffer",
@@ -2237,7 +2238,7 @@
       "title": "Export song",
       "modal": true,
       "entries": [
-        "function:MainWindow::MainWindow"
+        "function:MainWindow::installRecoveryQuestion"
       ],
       "files": [
         "src/gui/mainwindow.cpp"
@@ -2389,6 +2390,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QFileDialog:Save the AI's answer",
+      "kind": "source-scan",
+      "class": "QFileDialog",
+      "title": "Save the AI's answer",
+      "modal": true,
+      "entries": [
+        "function:AiAnswerBox::save"
+      ],
+      "files": [
+        "src/gui/ai_answer_box.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QFileDialog:SoundFont",
       "kind": "source-scan",
       "class": "QFileDialog",
@@ -2536,16 +2551,22 @@
       "modal": true,
       "entries": [
         "dock:dockComposerSession",
-        "function:AiVerbPanel::ask",
+        "function:AiAnswerBox::ask",
+        "function:AiAnswerBox::remove",
         "function:AiVerbPanel::confirmSend",
+        "function:AiVerbPanel::mayStopRequest",
         "function:CliSendPreviewDialog::pressSend",
+        "function:ComposerSessionService::confirmSendRights",
+        "function:ContextActionDialog::confirmRights",
         "function:ExportAssistantDialog::askReplace",
-        "function:MainWindow::MainWindow",
         "function:MainWindow::askBeforeOtherSong",
         "function:MainWindow::askCloseAfterFailedSave",
         "function:MainWindow::build",
         "function:MainWindow::exportBundleTo",
         "function:MainWindow::importMidiFile",
+        "function:MainWindow::installRecoveryQuestion",
+        "function:MainWindow::mayLoseSessionAnswer",
+        "function:MainWindow::mayStopSessionRequest",
         "function:MainWindow::newSongCommand",
         "function:ProofEPanel::confirmSend",
         "function:ProofEPanel::reviewPersonal",
@@ -2553,10 +2574,12 @@
         "function:confirmJournalDiscard"
       ],
       "files": [
+        "src/gui/ai_answer_box.cpp",
         "src/gui/ai_verb_panel.cpp",
         "src/gui/brief_editor.cpp",
         "src/gui/cli_send_preview.cpp",
         "src/gui/composer_session.cpp",
+        "src/gui/context_action_dialog.cpp",
         "src/gui/export_assistant_dialog.cpp",
         "src/gui/mainwindow.cpp",
         "src/gui/recovery_prompt.cpp",
@@ -2835,6 +2858,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QMessageBox:Settings file damaged",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Settings file damaged",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::launch"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QMessageBox:Start a new composer session",
       "kind": "source-scan",
       "class": "QMessageBox",
@@ -2880,6 +2917,20 @@
         "control:RegisterPlannerDialog/registerPlannerApply",
         "control:RegisterPlannerDialog/registerPlannerClose"
       ]
+    },
+    {
+      "id": "dialog:ResumeChoiceDialog",
+      "kind": "source-scan",
+      "class": "ResumeChoiceDialog",
+      "title": "",
+      "modal": true,
+      "entries": [
+        "function:SessionControlsBar::resume"
+      ],
+      "files": [
+        "src/gui/session_controls_bar.cpp"
+      ],
+      "controls": []
     },
     {
       "id": "dialog:StorageDialog",
@@ -4919,6 +4970,21 @@
       "has_accessible_name": true,
       "enabled": true,
       "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockProviderStudio/studioConfirmLimits",
+      "owner": "dock:dockProviderStudio",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Use these limits",
+      "tool_tip": "",
+      "accessible_name": "Use the limits shown here",
+      "spoken_name": "Use the limits shown here",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
       "focusable": true
     },
     {
@@ -7314,6 +7380,7 @@
       "dialog:QFileDialog:New song workspace folder",
       "dialog:QFileDialog:Run folder",
       "dialog:QFileDialog:Save alternative as new song",
+      "dialog:QFileDialog:Save the AI's answer",
       "dialog:QFileDialog:SoundFont",
       "dialog:QInputDialog:Add a drum row",
       "dialog:QInputDialog:Generate with extension",
@@ -7339,8 +7406,10 @@
       "dialog:QMessageBox:Restore backup",
       "dialog:QMessageBox:Restore version",
       "dialog:QMessageBox:Send again",
+      "dialog:QMessageBox:Settings file damaged",
       "dialog:QMessageBox:Start a new composer session",
       "dialog:QMessageBox:Unsaved changes",
+      "dialog:ResumeChoiceDialog",
       "dialog:StorageDialog",
       "dialog:TranscriptControlsDialog"
     ]
@@ -7349,7 +7418,7 @@
     "menus": 10,
     "actions": 91,
     "docks": 16,
-    "controls": 264,
-    "dialogs": 70
+    "controls": 265,
+    "dialogs": 73
   }
 }

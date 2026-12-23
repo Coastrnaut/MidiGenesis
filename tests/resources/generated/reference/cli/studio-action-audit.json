@@ -2054,6 +2054,18 @@
       "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
     },
     {
+      "command": "candidate edit",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
+      "command": "candidate export",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
       "command": "candidates",
       "coverage": "legacy",
       "program": "midigenesis_ws",
@@ -2812,7 +2824,7 @@
         "studio": 50
       },
       "legacy": {
-        "legacy": 103,
+        "legacy": 105,
         "planned": 5,
         "studio": 21
       },
@@ -2824,7 +2836,7 @@
     },
     "experiments": 18,
     "ia": 157,
-    "legacy": 129,
+    "legacy": 131,
     "mcp": 103,
     "unmapped": 0,
     "violations": 0

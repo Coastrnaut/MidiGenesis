@@ -868,8 +868,17 @@ class api:
         return client.call("analyze form-score", *words, **given(locals()))
 
     @staticmethod
+    def analyze_leaps(client, *words, branch: str = None, **host) -> Result:
+        return client.call("analyze leaps", *words, **given(locals()))
+
+    @staticmethod
     def analyze_seeds(client, *words, branch: str = None, n: str = None, spec: str = None, **host) -> Result:
         return client.call("analyze seeds", *words, **given(locals()))
+
+    @staticmethod
+    def analyze_seeds_compare(client, *words, against: str = None, branch: str = None, n: str = None, spec: str = None,
+                              **host) -> Result:
+        return client.call("analyze seeds-compare", *words, **given(locals()))
 
     @staticmethod
     def audibility_check(client, *words, cells: str = None, keys: str = None, overwrite: bool = None,
@@ -1099,8 +1108,8 @@ class api:
 
     @staticmethod
     def critique_run(client, *words, branch: str = None, critic: str = None, endpoint: str = None, model: str = None,
-                     provider: str = None, revision: str = None, role: str = None, timeout_s: int = None,
-                     **host) -> Result:
+                     provider: str = None, revision: str = None, role: str = None, send_rights_confirmed: bool = None,
+                     timeout_s: int = None, **host) -> Result:
         return client.call("critique run", *words, **given(locals()))
 
     @staticmethod
@@ -1347,6 +1356,12 @@ class api:
     @staticmethod
     def mgl_validate(client, *words, fixes: bool = None, mgl: str = None, **host) -> Result:
         return client.call("mgl validate", *words, **given(locals()))
+
+    @staticmethod
+    def motif_answer(client, *words, allow_octave: bool = None, at_bar: str = None, end_bar: str = None,
+                     semitones: str = None, start_bar: str = None, steps: str = None, track: str = None,
+                     **host) -> Result:
+        return client.call("motif answer", *words, **given(locals()))
 
     @staticmethod
     def part_add(client, *words, engine: str = None, name: str = None, role: str = None, section: list = None,
