@@ -196,6 +196,63 @@ int caseRefusals() {
     return 0;
 }
 
+// MG-4204: the tempo line of a compound brief names the TEMPO number; a brief from before the field keeps the old line.
+int caseTempoText() {
+    FactoryBrief b = fixedBrief("funk");
+    const std::string plain = briefBlock(b);
+    b.metre = "4/4";
+    b.tempo = 88;
+    CHECK(briefBlock(b).find("Tempo: 88 bpm (felt)\nMetre: 4/4\n") != std::string::npos);
+    for (const char* metre : {"6/8", "9/8", "12/8"}) {
+        CHECK(isCompoundMetre(metre));
+        b.metre = metre;
+        b.tempoText = 1;  // planted: today's request
+        const std::string old = briefBlock(b);
+        CHECK(old.find(std::string("Tempo: 88 bpm (felt)\nMetre: ") + metre + "\n") != std::string::npos);
+        CHECK(old.find("Write TEMPO") == std::string::npos);
+        b.tempoText = 2;
+        const std::string line = "Tempo: 88 bpm (felt). Write TEMPO 132 (each beat is a dotted quarter: the felt 88 times 1.5)\n";
+        std::string now = briefBlock(b);
+        const auto at = now.find(line);
+        CHECK(at != std::string::npos);
+        CHECK(metreText(b).find("Write TEMPO 132 ") != std::string::npos);  // the counted metre gives the same number
+        now.replace(at, line.size(), "Tempo: 88 bpm (felt)\n");
+        CHECK(now == old);  // no other line changed
+        for (int text : {1, 2}) {
+            b.tempoText = text;
+            const auto asked = askedTempoOf("BEGIN\n" + briefBlock(b) + "END\n");
+            CHECK(asked && asked->felt == 88 && asked->metre == metre && asked->requestSha256.size() == 64);
+        }
+    }
+    b.tempo = 101;
+    CHECK(briefBlock(b).find("Write TEMPO 152 ") != std::string::npos);
+    for (const char* metre : {"3/8", "4/4", "3/4", "6/4", "7/8", "6/8+4/4", "/8", "x/8", ""}) CHECK(!isCompoundMetre(metre));
+    CHECK(!askedTempoOf("Tempo: 88 bpm (felt)\nSwing: 50\nMetre: 12/8\n"));                                          // not one pair
+    CHECK(!askedTempoOf("Tempo: 88 bpm (felt)\nMetre: 12/8\nTempo: 90 bpm (felt)\nMetre: 12/8\n"));                // two askings
+    CHECK(askedTempoOf("Tempo: 88 bpm (felt)\r\nMetre: 12/8\r\nTempo: 88 bpm (felt)\nMetre: 12/8")->metre == "12/8");  // the same twice
+    CHECK(!askedTempoOf("Tempo: fast\nMetre: 12/8\n") && !askedTempoOf("Tempo: 88 bpm\nMetre: 12/8\n") && !askedTempoOf(""));
+
+    // SC-001: a pool of 200 funk briefs: every compound request names its number, no other request does by its brief.
+    const auto pool = makePool("funk", 200, 4204);
+    CHECK(pool);
+    int compounds = 0;
+    for (const auto& x : pool.value().briefs) {
+        const bool compound = isCompoundMetre(x.metre);
+        compounds += compound;
+        const std::string number = ". Write TEMPO " + std::to_string(writtenTempo(x.tempo)) + " (each beat is a dotted quarter";
+        FactoryBrief metal = x;  // the same brief for the other harness sheet
+        metal.profile = "industrial_metal@1";
+        const auto funk = assemblePrompt(findSheet("funk-harness-used-001-200@1").value(), x);
+        const auto industrial = assemblePrompt(findSheet("industrial-harness-1212@1").value(), metal);
+        CHECK(funk && industrial);
+        for (const std::string& text : {funk.value().user, industrial.value().user, briefBlock(x)})
+            CHECK((text.find(number) != std::string::npos) == compound);
+    }
+    CHECK(compounds > 0 && compounds < 200);
+    CHECK(briefBlock(fixedBrief("funk")) == plain);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(factory_prompt_check, int argc, char** argv) {
@@ -206,6 +263,7 @@ MG_TEST_MAIN_ARGS(factory_prompt_check, int argc, char** argv) {
     if (int rc = caseGenerated()) return rc;
     if (int rc = caseExamplesRead()) return rc;
     if (int rc = caseRefusals()) return rc;
+    if (int rc = caseTempoText()) return rc;
     std::printf("factory_prompt_check: OK\n");
     return 0;
 }
