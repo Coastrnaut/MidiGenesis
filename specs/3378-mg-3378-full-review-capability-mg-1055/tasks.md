@@ -1,0 +1,42 @@
+# Tasks: MG-3378 Separate note, pedal-sustained and arrangement durations
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/durations.md
+
+**Feature test regex**: `^(backlog\.mg_3378\.ac01_(playing|hanging|planted)|analysis\.playing_(report|articulation)|core\.inspector_findings|backlog\.cap_0541\.ac01_import_map_names_source_track)$`
+
+**Planted faults** (research.md R5), case `planted` in tests/analysis/playing_report_check.cpp:
+- D1 pedal time counted inside note time -> note_beats 6 instead of 4 fails.
+- D2 arrangement taken from the last note end -> arrangement_beats 16 instead of 32 fails.
+- D3 a summed field (`duration_beats` or any per-track field equal to note+pedal) present -> fails.
+- D4 hanging note imported_beats reported as arrangement_beats -> the inspector `durations` case fails.
+
+Offline, read-only, 0 USD; no metric registry rows.
+
+## Phase 1: Foundational
+
+- [ ] T001 Add `double noteBeats = 0, noteSeconds = 0, pedalSustainedBeats = 0, pedalSustainedSeconds = 0;` to `PlayingTrack` and `double arrangementBeats = 0, arrangementSeconds = 0;` to `PlayingReport` in include/midigenesis/analysis/playing_report.h (all ">= 0")
+
+## Phase 2: User Story 1 - Playing report (P1)
+
+- [ ] T002 [US1] In `measure` (src/analysis/playing_report.cpp:99) collect the pedal-held spans (from `addRest` and the shortened branch) and the sounding spans; sum `beatsAt` and `timeMap.tickToSeconds(to) - tickToSeconds(from)` per span into the new fields; keep every existing share unchanged
+- [ ] T003 [US1] In `playingReport` (playing_report.cpp:158) set the arrangement values from `range` (end = `song.endTick()` or the scope end)
+- [ ] T004 [US1] In `playingReportToJson` (playing_report.cpp:172) add `note_beats`, `note_seconds`, `pedal_sustained_beats`, `pedal_sustained_seconds` per track and `arrangement_beats`, `arrangement_seconds` at the top; extend `about` to say they are reported apart
+- [ ] T005 [US1] In `playingReportText` (playing_report.cpp:220) append per track "notes sound N beats, the pedal holds M more; the arrangement is K beats." after the existing sentence, keeping its prefix (tests/analysis/playing_report_check.cpp:102 and 156 must still pass)
+- [ ] T006 [P] [US1] Add case `durations` to tests/analysis/playing_report_check.cpp: 8 bars 4/4, piano note 4 beats, pedal 2 more beats, last section ending at beat 32 after the last note; expect note 4, pedal 2, arrangement 32 beats, seconds at 120 bpm, plus a tempo-change fixture for seconds; and case `planted` (D1-D3)
+
+## Phase 3: User Story 2 - Hanging note (P1)
+
+- [ ] T007 [US2] In src/shell/inspector.cpp:421 (located case) add `f.extra["durations"]` with `imported_beats`, `repaired_beats`, `pedal_sustained_beats` (from the proposed end until the pedal lifts, at most the song end; 0 when up) and `arrangement_beats`; in the not-located cases (358, 401) add only `arrangement_beats`
+- [ ] T008 [US2] Add case `durations` to tests/core_standalone/inspector_findings_check.cpp (D4 and the not-located case: note values absent, not zero); regenerate tests/fixtures/inspector_findings/hanging_note.findings.json once with only the added fields and name the change in the commit message
+
+## Phase 4: Registration
+
+- [ ] T009 Register `backlog.mg_3378.ac01_playing` (`playing_report_check durations`) and `backlog.mg_3378.ac01_planted` (`playing_report_check planted`) in tests/analysis/CMakeLists.txt after line 10, with `PASS_REGULAR_EXPRESSION "playing_report_check <case>: OK"` TIMEOUT 300; register `backlog.mg_3378.ac01_hanging` (`inspector_findings_check durations`) in tests/inspector_findings.cmake with `PASS_REGULAR_EXPRESSION "inspector_findings_check: OK"`
+
+## Dependencies
+
+T001 -> T002 -> T003 -> T004 -> T005 -> T006; T001 -> T007 -> T008; T006, T008 -> T009. US1 and US2 can proceed in parallel after T001.
+
+## Implementation Strategy
+
+One slot, about 2-3 hours; no split.

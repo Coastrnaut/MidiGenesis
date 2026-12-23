@@ -8,6 +8,12 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_qtsupport)
     add_test(NAME cli.r6_consent_single_store COMMAND mg_qt_tests r6_consent_single_store all
              "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/fixtures" "${CMAKE_CURRENT_BINARY_DIR}/r6_consent_single_store")
     set_tests_properties(cli.r6_consent_single_store PROPERTIES PASS_REGULAR_EXPRESSION "r6_consent_single_store: OK all")
+    # MG-4201: 8 programs at once record consent in ONE store file, 2 rounds here. The proof run of the spec takes 12:
+    #   mg_qt_tests r6_consent_single_store many <fixtures> <scratch> 12
+    add_test(NAME backlog.mg4201.ac01_programs_share_one_store COMMAND mg_qt_tests r6_consent_single_store many
+             "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/fixtures" "${CMAKE_CURRENT_BINARY_DIR}/mg4201_shared_store")
+    set_tests_properties(backlog.mg4201.ac01_programs_share_one_store PROPERTIES PASS_REGULAR_EXPRESSION "r6_consent_single_store: OK many"
+                         RUN_SERIAL TRUE TIMEOUT 300)
 endif()
 
 # MG-4218: a copied, restored, unpacked or moved song carries no consent; the released midigenesis_ws over real song
