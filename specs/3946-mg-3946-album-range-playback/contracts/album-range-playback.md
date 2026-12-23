@@ -5,7 +5,8 @@
 - `setTransport(qt::TransportService*)`; `setAudioDeviceCheck(std::function<bool()>)` (true = an output exists).
 - `bool playBoundary(int k)`: refuses (false, status = the refusal words, nothing loaded) without an output; else
   claims the transport for the candidate audition "album-boundary" with the excerpt, plays from 0 and returns true.
-  Selecting row k-1 of the list or Enter on it calls it.
+  Selecting row k-1 of the list or Enter on it calls it. The focus alone selects no row in `albumTrackList` or
+  `albumBoundaryList`, so it lists nothing and plays nothing.
 - `std::optional<analysis::BoundaryPlayRange> playedRange() const`, `double rangeLength() const`,
   `QStringList boundaryRows() const`, `bool checkRangeEnd()` (stops when the position reaches the length; true when it
   stopped).

@@ -34,6 +34,7 @@
 
 - [x] T010 [P] Test slot `alertOncePerState` in tests/gui/test_ai_settings_notice_refresh.cpp: 10 checks on the same out-of-date state post one alert; a new changed line posts again; after Refresh notice the next out-of-date state posts again; the timer is running only while the page is shown (SC-004, FR-001)
 - [ ] T011 Combined build of MG-3940..3946 (targets test_ai_settings_notice_refresh, test_ai_settings_page) and offscreen run through the test token; both pass (SC-005, quickstart.md)
+- [ ] T012 Test slot `offlineHasNothingToMark` in tests/gui/test_ai_settings_notice_refresh.cpp: with the offline default a changed sharing choice gives no mark and no alert; a server chosen elsewhere marks the notice; planted: the same changes with a server are marked, 3 of 3 (written; one-file checks only, not run)
 
 ## Dependencies
 

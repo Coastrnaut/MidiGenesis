@@ -9,6 +9,7 @@
 #include "accessible_naming.h"
 #include "midigenesis/qt/transport.h"
 
+#include <QFocusEvent>
 #include <QFormLayout>
 #include <QKeyEvent>
 #include <QMediaDevices>
@@ -46,18 +47,42 @@ public:
 private:
     std::function<void()> run_;
 };
+
+// MG-3946: a list where only the person chooses a row. Qt makes the first row the current one when a list without one gets
+// the focus (QAbstractItemView::focusInEvent asks moveCursor for it); here a row chooses a track or plays a range, so the
+// focus alone must not do that. The keys, a click and setCurrentRow work as in every list; End goes to the last row, also when
+// no row was chosen yet.
+class ChosenRowList : public QListWidget {
+public:
+    using QListWidget::QListWidget;
+
+protected:
+    void focusInEvent(QFocusEvent* e) override {
+        focusArrives_ = true;
+        QListWidget::focusInEvent(e);
+        focusArrives_ = false;
+    }
+    QModelIndex moveCursor(CursorAction action, Qt::KeyboardModifiers modifiers) override {
+        if (focusArrives_) return {};
+        if (action == MoveEnd && !currentIndex().isValid()) return model()->index(count() - 1, 0);
+        return QListWidget::moveCursor(action, modifiers);
+    }
+
+private:
+    bool focusArrives_ = false;
+};
 }  // namespace
 
 AlbumPanel::AlbumPanel(StudioDocument* doc, QString projectDir, QWidget* parent) : QWidget(parent), doc_(doc), dir_(std::move(projectDir)) {
     setObjectName("albumPanel");
     setAccessibleName(tr("Album"));
     auto* root = new QVBoxLayout(this);
-    tracks_ = new QListWidget(this);
+    tracks_ = new ChosenRowList(this);
     tracks_->setObjectName("albumTrackList");
     tracks_->setAccessibleName(tr("Album tracks in order"));
     root->addWidget(tracks_, 1);
     // MG-3946: the boundaries of the selected track; selecting one plays its range.
-    boundaries_ = new QListWidget(this);
+    boundaries_ = new ChosenRowList(this);
     boundaries_->setObjectName("albumBoundaryList");
     boundaries_->setAccessibleName(tr("Section boundaries of the selected track"));
     root->addWidget(boundaries_, 1);

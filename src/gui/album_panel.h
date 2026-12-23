@@ -7,7 +7,7 @@
 // MG-3946: "Section boundaries of the selected track" lists the core MG-1422 boundary report of the album track chosen
 // in the track list; selecting a row (click, keyboard, Enter to replay) plays the core excerpt of that boundary's play
 // range (two bars around) through the studio's one transport as the candidate audition "album-boundary" and stops at the
-// range's length. Without an audio output (or a transport) the play is refused in words before anything is loaded.
+// range's length. The focus alone chooses no row in either list. Without an audio output (or a transport) the play is refused in words before anything is loaded.
 // Contract: specs/3946-mg-3946-album-range-playback/contracts/album-range-playback.md.
 #include <functional>
 #include <optional>
