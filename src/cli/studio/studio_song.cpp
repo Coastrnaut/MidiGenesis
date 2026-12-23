@@ -174,6 +174,7 @@ orch::PlanDraft baseDraft(const BriefInput& in) {
     if (in.sections) {
         base.sections = *in.sections;
         base.defaults.sections = false;
+        base.defaults.statedBars = 0;  // MG-4136: the given sections win over a length in bars in the text
     }
     if (!in.planGenre.empty()) base.brief.genre = in.planGenre;
     return base;

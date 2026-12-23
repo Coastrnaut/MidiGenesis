@@ -139,12 +139,27 @@ std::vector<TempoPhrase> tempoPhrasesNotUsed(std::string_view text);
 // MG-3952: with the reading NoteValues (3) or later, the rule of ai::statedMeterInPrompt instead, the same rule the
 // prompt compiler uses ("1/16 hats" is no metre; "waltz" is 3/4 when no fraction states one).
 std::optional<Meter> meterFromText(std::string_view text, ai::RequestReading reading = ai::RequestReading::Earlier);
+// MG-4136: the first length of a song written in the text, with the reading NoteValues (3) or later (empty before): seconds
+// or minutes as the prompt compiler reads them (1..3600 seconds), or "N bars", "N bar", "N-bar" (1..2048) unless the next
+// word is "of", "each", "per" or a part of a song (intro, verse, chorus, bridge, outro, solo, fill, break, loop, phrase,
+// section, part). `text` is the phrase as written.
+struct StatedLength {
+    std::optional<int> seconds;
+    std::optional<int> bars;
+    std::string text;
+    bool any() const { return seconds || bars; }
+    bool operator==(const StatedLength&) const = default;
+};
+StatedLength lengthFromText(std::string_view text, ai::RequestReading reading = ai::RequestReading::Earlier);
 // MG-466 follow-up: field-by-field pre-fill of the MG-452 plan brief - prompt, genre, mood, tempo (rounded to whole
-// BPM), metre, duration (rounded to whole seconds), instruments and constraints. Fields the brief leaves unset keep the
+// BPM), metre, duration (rounded to whole seconds; MG-4136: else a length in seconds or minutes of lengthFromText), instruments
+// and constraints. Fields the brief leaves unset keep the
 // value of `base` (the brief has no key field). The brief itself stays the saved source; nothing is stored here and
 // out-of-range values are carried over so the plan editor reports them as field diagnostics.
 orch::PlanBrief toPlanBrief(const SongBrief& b, orch::PlanBrief base = {});
-// `base` (default orch::defaultPlanDraft()) with its brief pre-filled by toPlanBrief; sections and kinds are kept.
+// `base` (default orch::defaultPlanDraft()) with its brief pre-filled by toPlanBrief; sections and kinds are kept. MG-4136: a
+// length in bars of lengthFromText (no duration field, no target) scales the sections to it in their proportions (the last
+// takes the rest) and is kept in defaults.statedBars; the sections stay the program's own (defaults.sections).
 orch::PlanDraft planDraftFromBrief(const SongBrief& b, orch::PlanDraft base = orch::defaultPlanDraft());
 
 // ---------------- save before dispatch ----------------

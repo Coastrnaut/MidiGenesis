@@ -72,6 +72,8 @@ struct PlanDefaults {
     // MG-3948: the ai::RequestReading of the brief's text while a draft is made from it (planDraftFromBrief); the offline
     // plan reads the text with it. Not stored and not compared, as the marks above.
     int reading = 1;
+    // MG-4136: the bars of a song length the brief's text states (planDraftFromBrief), 0 when none; the plan report names it.
+    int statedBars = 0;
     bool operator==(const PlanDefaults&) const { return true; }
 };
 
