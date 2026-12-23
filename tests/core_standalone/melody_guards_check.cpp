@@ -82,6 +82,9 @@ void stripNew(Json& j) {
         for (const char* k : {"guards", "gate_passed", "eligible", "guard_findings", "guard_alarms", "best_guard_findings", "best_gate_passed",
                               // MG-4139: the range check version beside each gate verdict (additive, descriptive)
                               "gate_range_check_version", "best_gate_range_check_version",
+                              // MG-4274 FR-010/FR-014: the number of engine swaps, also when it is 0. The list "engine_swaps"
+                              // is absent without a swap, so it stays: a swap in these searches would still show here.
+                              "engine_swap_count",
                               // MG-627 score labels and the named failing gene (additive, descriptive)
                               "score", "metric_value", "rejected_gene", "compact", "individuals_omitted"}) o.erase(k);
         if (o.count("strategy") && o.count("seed"))  // MG-627: a search genome entry names its gene's region

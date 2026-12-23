@@ -50,7 +50,8 @@ string(JSON receiptSource GET "${out}" receipt source_sha256)
 string(JSON receiptMidi GET "${out}" receipt midi_sha256)
 string(JSON receiptProtection GET "${out}" receipt protection_sha256)
 set(reply "${out}")
-run(0 midi-export "${DIR}/protected.mgchart" --dialect funk --out "${DIR}/protected.mid")
+# The writer's MIDI has the dialect's own credit line; midi-export writes "MG Chart" unless it is told another one.
+run(0 midi-export "${DIR}/protected.mgchart" --dialect funk --credit "Composed by Claude, 2026-12-13" --out "${DIR}/protected.mid")
 file(SHA256 "${DIR}/protected.mid" midiSha)
 if(NOT receiptSource STREQUAL parent OR NOT receiptMidi STREQUAL midiSha OR NOT receiptProtection STREQUAL bodySha)
     message(FATAL_ERROR "the receipt names bytes that were not written: source ${receiptSource} (file ${parent}), "

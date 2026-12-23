@@ -101,7 +101,7 @@ MG_TEST_MAIN_ARGS(chart_writer_check, int argc, char** argv) {
                 }
                 if (!answer || answer->isError) std::cerr << "editor " << id << " failed\n";
                 CHECK_WRITE(answer && !answer->isError && answer->structured["midi_tracks"].asInt() == 28);
-                auto againMorph = morphChart(transform);
+                auto againMorph = morphChartEdit(transform);  // MG-4141 FR-001, FR-004: the edit path, as the tool
                 CHECK_WRITE(againMorph && answer->structured.dump() == againMorph.value().dump());
             }
             CHECK_WRITE(compatible >= 122);
