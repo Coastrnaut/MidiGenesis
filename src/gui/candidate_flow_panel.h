@@ -10,6 +10,7 @@
 
 #include <optional>
 
+#include "candidate_edit_window.h"  // MG-4145
 #include "midigenesis/orchestration/candidate_flow.h"
 
 class QLabel;
@@ -17,8 +18,6 @@ class QPushButton;
 class QTableWidget;
 
 namespace mg::gui {
-
-class CandidateEditWindow;
 
 class CandidateFlowPanel : public QWidget {
     Q_OBJECT
