@@ -159,6 +159,7 @@ private slots:
         ClaudeCodeCliConfig c;
         c.model = "claude-test-model";
         c.fake = true;
+        c.support.helpNotAsked = true;  // MG-4116: no help is asked in this test
         c.consent = [] { return true; };
         ProviderChainOptions o;
         o.claudeCli = c;
