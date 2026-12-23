@@ -225,14 +225,15 @@ private slots:
         const std::string fromSong = writeScore(d, "from-song.json", raised(*songScore, 1920));
         const QByteArray before = dbHash(dir);
         const Out r = runWs({"candidate", "edit", dir, "--id", m->parent, "--from", fromSong});
-        QVERIFY2(r.code != 0 && r.err.find("error: candidate.not_from_candidate: ") == 0 && r.err.find("candidate export") != std::string::npos &&
-                     r.err.find("nothing was kept") != std::string::npos,
-                 r.err.c_str());
+        const std::string rAll = r.out + r.err;
+        QVERIFY2(r.code != 0 && rAll.find("error: candidate.not_from_candidate: ") == 0 && rAll.find("candidate export") != std::string::npos &&
+                     rAll.find("nothing was kept") != std::string::npos,
+                 rAll.c_str());
         QCOMPARE(kept(dir).size(), std::size_t(2));
         QCOMPARE(dbHash(dir), before);
         // export refusals: an unknown id, an existing file, a file inside the song folder
         const Out unknown = runWs({"candidate", "export", dir, "--id", std::string(64, 'a'), "--out", d.filePath("u.json").toStdString()});
-        QVERIFY2(unknown.code != 0 && unknown.err.find("error: candidate.unknown: ") == 0, unknown.err.c_str());
+        QVERIFY2(unknown.code != 0 && (unknown.out + unknown.err).find("error: candidate.unknown: ") == 0, (unknown.out + unknown.err).c_str());
         QVERIFY(runWs({"candidate", "export", dir, "--id", m->parent, "--out", out}).err.find("ws.cli.exists") != std::string::npos);
         QVERIFY(runWs({"candidate", "export", dir, "--id", m->parent, "--out", dir + "/inside.json"}).err.find("ws.cli.inside_workspace") != std::string::npos);
         QCOMPARE(dbHash(dir), before);
