@@ -618,7 +618,7 @@ int checkLockedRest() {
 // its memory is plain song metadata that a program without MG-4263 keeps unread. The store files did not change (T029's note).
 int checkPlainRecord() {
     Taken f;
-    static_assert(kSchemaVersion == 11, "MG-4263 adds no migration; a later one updates this line");
+    static_assert(kSchemaVersion == 12, "MG-4263 adds no migration; a later one updates this line");  // 12: MG-2529
     CHECK(f.built && std::string(kEnvelopeSchema) == "mg.revision.envelope/1");
     const auto head = f.svc->snapshot("main");
     CHECK(head.ok() && head->revision.parents.size() == 1 && head->revision.scope.rfind("partial-merge ", 0) == 0);
