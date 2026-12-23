@@ -861,6 +861,9 @@ void TestVerbApiRouteFollowsLimits::briefPartNamesTheSettingThatStopped() {
     Studio st;
     QVERIFY(st.open(false));
     AiNewSongWindow window(st.w->document(), st.d.filePath("songs"));
+    window.panel()->answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
+    window.prepareCreate(QStringLiteral("a funk song at 100 BPM"));  // connects the window to the studio's AI
+    QVERIFY2(!window.panel()->outboundText().isEmpty(), qPrintable(window.panel()->statusText()));
     ProofEPanel* brief = window.panel()->proofE();
     brief->setSentence(QStringLiteral("a funk song at 100 BPM"));
     QVERIFY2(brief->prepareAiBrief(), qPrintable(brief->statusText()));

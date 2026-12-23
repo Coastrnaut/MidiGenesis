@@ -91,9 +91,11 @@ struct Song {
     ws::MemoryWorkspaceStore store;
     std::optional<ws::WorkspaceService> svc;
     bool ok = false;
-    Song() {
+    // imported: the industrial chart with its AI-written notes; without it the song is empty, so that a Write of the brief part
+    // may replace it (MG-3573 protects the notes an AI wrote from a change the person didn't accept).
+    explicit Song(bool imported = true) {
         svc.emplace(ws::WorkspaceService::create(store, "reply-kept").take());
-        ok = importSong(*svc);
+        ok = !imported || importSong(*svc);
     }
     bool lockSnare() {
         auto head = svc->snapshot("main").value();
@@ -1392,7 +1394,7 @@ void TestVerbReplyKept::briefAnswerWhoseSongIsGone_data() {
 
 void TestVerbReplyKept::briefAnswerWhoseSongIsGone() {
     QFETCH(QString, way);
-    Song s;
+    Song s(false);  // the brief part writes a new song
     const std::string reply = proofFile("write_funk_clean.txt");
     auto stub = std::make_shared<PaidStub>(reply);
     AiVerbPanel panel(*s.svc, "main");
@@ -1444,7 +1446,7 @@ void TestVerbReplyKept::briefAnswerWhoseSongIsGone() {
 // MG-4260 FR-009, US3 4 (reader HH 2): an Apply refused for the disk, then one that works: the song is stored, so closing
 // asks nothing. One send. [planted: a working Apply after a refused one leaves the answers unsaved (src/gui/brief_editor.cpp)]
 void TestVerbReplyKept::secondApplyStoresTheAnswer() {
-    Song s;
+    Song s(false);  // the brief part writes a new song
     auto stub = std::make_shared<PaidStub>(proofFile("write_funk_clean.txt"));
     AiVerbPanel panel(*s.svc, "main");
     Person person;
@@ -1600,7 +1602,7 @@ bool lockAnotherTrack(ws::WorkspaceService& svc) {
 // earlier song keeps its Apply (its answer counts as applied, so closing asks nothing).
 // [planted: the question after ensureRun() in ProofEPanel::write (src/gui/brief_editor.cpp)]
 void TestVerbReplyKept::personalQuestionCancelKeepsTheSong() {
-    Song s;
+    Song s(false);  // the brief part writes a new song
     QVERIFY(s.ok);
     auto stub = std::make_shared<PaidStub>(proofFile("write_funk_clean.txt"));
     AiVerbPanel panel(*s.svc, "main");
