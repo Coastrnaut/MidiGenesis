@@ -130,8 +130,10 @@ foreach(i 0 1)
     string(JSON CELL${i} GET "${PLAN}" attempts ${i} attempt_id)
 endforeach()
 
+# CMake's string(JSON SET) writes indented JSON over several lines, so journal lines are edited as text.
 # a run killed at the pause point `at` (the run waits there and the timeout ends it); the pause file names the point
 function(killed_run dir at)
+    file(REMOVE "${dir}-pause.txt")
     execute_process(COMMAND "${EXE}" kit run --plan "${WORK}/plan.json" --run-dir "${dir}" ${ARGN}
                             --test-pause-file "${dir}-pause.txt" --test-pause-at ${at} --json
                     TIMEOUT 20 RESULT_VARIABLE krc OUTPUT_QUIET ERROR_QUIET)
@@ -247,7 +249,7 @@ elseif(MODE STREQUAL "caps")
         string(JSON a GET "${l}" attempt_id)
         string(JSON s GET "${l}" status)
         if(a STREQUAL CELL0 AND s STREQUAL "ok")
-            string(JSON l SET "${l}" spy mock_calls 2)
+            string(REPLACE "\"mock_calls\":1" "\"mock_calls\":2" l "${l}")  # kept compact, one line
         endif()
         string(APPEND nj "${l}\n")
     endforeach()
@@ -319,7 +321,7 @@ elseif(MODE STREQUAL "restart")
             file(SIZE "${WORK}/full/artifacts/${rname}" sz)
             file(SHA256 "${WORK}/full/artifacts/${rname}" sh)
             file(APPEND "${WORK}/full/index.csv" "artifacts/${rname},${sz},${sh}\n")
-            string(JSON l2 SET "${l}" artifact name "\"${rname}\"")
+            string(REPLACE "\"name\":\"${name}\"" "\"name\":\"${rname}\"" l2 "${l}")  # kept compact, one line
             file(APPEND "${WORK}/full/attempts.jsonl" "{\"attempt_id\":\"${a}\",\"status\":\"started\"}\n${l2}\n")
             list(APPEND all_ids "${a}")
             if(a STREQUAL CELL0)
