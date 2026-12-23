@@ -7,6 +7,23 @@
 transcripts "are kept for N days", but nothing in the product ever deletes them, and switching transcripts off leaves
 the files that exist. They stay past the stated time.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented, reversible defaults (lead decision under the standing rule), not owner approvals.
+
+- Q: When does "the studio starts" happen? → A: When the provider studio is created (the main window creates it at
+  application start) and whenever its transcript folder is set to another folder.
+- Q: How does the person agree to a lower retention set with the number box, which changes one step at a time? → A:
+  The question is asked only when the new value would delete something; the number box applies a typed value only when
+  editing ends (Enter or leaving the box), not on every key press. Declining puts the box back to the old value.
+- Q: Does the expiry at start or after a write also ask first? → A: No. The person already chose the retention; only a
+  change of the setting asks first (FR-004). Start-up and running expiry report what they removed in the note.
+- Q: What is a file in the folder that cannot be read as JSON, or whose format or session does not match? → A: Not a
+  studio transcript: it is left in place byte-identical and named in the note (FR-007, FR-005).
+- Q: How often does the running check repeat? → A: Every 60 minutes while the studio exists, plus after every write.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Old transcripts go without the person asking (Priority: P1)
@@ -29,7 +46,7 @@ retention 7. Open the studio on that folder: the old entry is gone, the new one 
    **Then** the file keeps only the recent entry.
 3. **Given** retention 7 and an open studio, **When** a new transcript entry is written, **Then** expired entries in
    the folder are deleted in the same step.
-4. **Given** retention 7 and an open studio, **When** the hourly check runs, **Then** expired entries are deleted
+4. **Given** retention 7 and an open studio, **When** the 60-minute check runs, **Then** expired entries are deleted
    without the person doing anything.
 
 ---
@@ -93,6 +110,8 @@ and the undated transcript are named; every other planted file is byte-identical
   date cannot be read (the person turned transcripts off; nothing written by the program may stay).
 - An entry dated in the future stays (its end date has not passed).
 - An entry exactly at the cut-off (now minus N days) stays; only entries older than the cut-off go.
+- A `.json` file that cannot be read as JSON, or whose format or session does not match its name, is not a studio
+  transcript: it stays and is named.
 - A transcript file whose entries can be read but which cannot be rewritten after removing some entries is named as
   "could not be shortened", and its entries stay.
 - The studio's write fails: the request result stands (MG-179 rule) and expiry still runs on the next write or check.
@@ -101,15 +120,16 @@ and the undated transcript are named; every other planted file is byte-identical
 
 ### Functional Requirements
 
-- **FR-001**: When the studio opens, it MUST delete every transcript entry older than the retention (now minus N days)
+- **FR-001**: When the studio is created, and when its transcript folder is set to another folder, it MUST delete every transcript entry older than the retention (now minus N days)
   in its transcript folder; a file left without entries MUST be deleted.
-- **FR-002**: While the studio is open it MUST run the same expiry after each transcript it writes and at least once
-  an hour, with no action by the person.
+- **FR-002**: While the studio is open it MUST run the same expiry after each transcript it writes and every 60
+  minutes, with no action by the person. Expiry at start, after a write and on the timer MUST NOT ask first.
 - **FR-003**: Retention 0 (off) MUST delete every transcript file the program wrote, at start and when the setting
   changes.
 - **FR-004**: Before a lower retention or 0 deletes anything, the studio MUST tell the person how many transcript files
   and entries it will delete and MUST delete them only after the person agrees; declining MUST keep the old retention
-  and delete nothing. When the change deletes nothing, it MUST NOT ask.
+  and delete nothing, and the number box MUST show the old value again. When the change deletes nothing, it MUST NOT
+  ask. A typed value MUST be applied only when editing ends, not on every key press.
 - **FR-005**: After every expiry that removed, kept or failed on anything, the transcript note MUST say how many
   entries and files were removed and MUST name every file that could not be deleted or shortened, every file kept
   because an entry date cannot be read, and every file left in place because it is not a studio transcript.
@@ -145,7 +165,7 @@ and the undated transcript are named; every other planted file is byte-identical
 
 - "End date" of an entry is its write time plus the retention; an entry without a readable write time has no readable
   end date.
-- The hourly check is enough for "while it runs": retention is counted in whole days.
+- A 60-minute check is enough for "while it runs": retention is counted in whole days.
 - Retention 0 means the person turned transcripts off; then entries without a readable date go too (FR-003), because
   nothing written by the program may stay.
 - The song workspace's transcript vault (MG-180, `TranscriptVault`) already purges its own records and is out of scope.
