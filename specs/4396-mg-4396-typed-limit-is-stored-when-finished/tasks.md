@@ -9,7 +9,7 @@ a saved log for a run, an independent reader for a text.
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the cases as `backlog.mg_4396.*` in tests/qt/CMakeLists.txt
+- [x] T001 Register the cases as `backlog.mg_4396.*` in tests/qt/CMakeLists.txt **Result**: 57 of 57 pass on b43a7c5763 (7 cases of MG-4396), current programs; log mg4379-work/logs/green-own.log
 
 ## Phase 2: Foundational
 

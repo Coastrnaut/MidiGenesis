@@ -12,7 +12,7 @@ open until its proof exists: a saved log for a run, an independent reader for a 
 ## Phase 1: Setup
 
 - [ ] T001 Two stores for tests in tests/support/mg4379_stores.h: a file in a folder of its own; on Windows a registry key of its own under `Software\MidiGenesisTests`, removed again
-- [ ] T002 Register every case as `backlog.mg_4379.*` in tests/qt/CMakeLists.txt, and give the window test the stand-in claude program
+- [x] T002 Register every case as `backlog.mg_4379.*` in tests/qt/CMakeLists.txt, and give the window test the stand-in claude program **Result**: 57 of 57 pass on b43a7c5763 (47 cases of MG-4379), current programs; log mg4379-work/logs/green-own.log
 
 ## Phase 2: Foundational
 
@@ -122,7 +122,7 @@ Tests first (T034 to T040), then the code, then the plants. The code before the 
 - [ ] T036 [P] [US4] Cases toldAtNextStart and lastResortIsStrict in tests/gui/test_mg4379_damaged_settings_file.cpp; toldWhileRunning also wants the warning; smokeStartAddsNoRecord; closeAddsTheMark also wants the record
 - [ ] T037 [P] [US4] Cases noBackupDeleted in tests/gui/test_mg4379_damaged_settings_file.cpp and the policy that deletes nothing in tests/core_standalone/workspace_backup_schedule_check.cpp
 - [ ] T038 [P] [US4] Case retentionPutRight in tests/gui/test_mg4379_damaged_settings_file.cpp: the shown number typed again confirms it
-- [ ] T039 Register the new cases in tests/qt/CMakeLists.txt
+- [x] T039 Register the new cases in tests/qt/CMakeLists.txt **Result**: all cases ran, see T002
 - [ ] T040 Red run of the new cases that build on 3da20bf84c; log
 - [ ] T041 [US1] The text check and the record in include/midigenesis/qt/usersettings.h, src/qt/usersettings.cpp; read and written in src/qt/netpolicy.cpp and src/qt/studioprefs.cpp; put back in src/qt/claude_connect_service.cpp; written at a normal close in src/gui/mainwindow.cpp
 - [ ] T042 [US4] Damage not yet shown, and the last resort, in src/qt/usersettings.cpp and src/gui/mainwindow.cpp
@@ -147,4 +147,4 @@ Tests first (T034 to T040), then the code, then the plants. The code before the 
   | backup-deleted | the mark for backups is not asked | no_backup_deleted |
   | smoke-adds-record | the start test adds the record | smoke_start_adds_no_record |
 
-- [ ] T048 converge.md: one table with each FR, SC and AC, the line of code and the test
+- [x] T048 converge.md: one table with each FR, SC and AC, the line of code and the test **Result**: FR, SC and AC, no gap; the test results stand beside T026 to T028, T040 and T047
