@@ -124,3 +124,7 @@ counted in the limit-6 row.)
 - Causing step: named for every codable cell. Code book gap: when the only check is on the last allowed request
   (limit 2), there is no later request, so the check's own request is named (noted in the file).
 - Replay from the causing step is not run here (that needs a product binary; a lead or engineering task).
+
+**Note, 2026-12-22.** "The limit decides the failure" is too strong for limit 2: in 130 of the 150 limit-2 cells with a check, no draft
+was acceptable either (`docs/lab/research-review-audit/rp342-replay-from-cause.md`). For the open case (the only check on the last
+allowed request) the causing step is that request. The recorded agreement stays 16 of 22.

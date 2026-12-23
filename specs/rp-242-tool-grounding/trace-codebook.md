@@ -35,3 +35,7 @@ below is a consistency check of the code book only. It does not meet RP-342's tw
 
 **Check against causes.** Each code family must agree with the recorded error code: C5 with `response.tool_input` or
 `tool.too_many_calls`, C6 with `response.truncated`, C1-C4 with `tool.loop_limit`. Disagreements are listed.
+
+## Addition, 2026-12-22 (after all labels; no label changed)
+
+If the only check was made on the last allowed request, the causing step is that request.

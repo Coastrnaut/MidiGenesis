@@ -76,7 +76,8 @@ written before any count was seen; `classes.py` `bb26be20...`, written afterward
 
 **Answer.** Every recorded failure can be repeated offline. But the step named by the code book is mostly not a step whose
 correction cures the task. For the 222 cells that checked a draft and then ran into the limit, it cured 14 (6.3%, 3.5% to
-10.4%). The usual reason is that no draft was acceptable yet at that step.
+10.4%), or 28 (12.6%, 8.5% to 17.7%) when the draft that the model sent at that same step may also be the answer (see "Two
+counts"). The usual reason is that no draft was acceptable yet at that step.
 
 2,346 replays, run twice, no difference. No request went to a provider, and none went to the stand-in in a counted run.
 
@@ -92,6 +93,12 @@ correction cures the task. For the 222 cells that checked a draft and then ran i
 
 R: 304 of 304 (98.8% to 100%). W: 282 of 282; for limit stops this had to be so (see the plan).
 A donor plan cures at the other steps just as often (84 of 86), so these cells say nothing about which step is the cause.
+
+**Two counts at the named step (added by the lead at 21:15, from the same `done.jsonl` files).** The plan has two corrections. The
+table uses A (the last draft checked *before* the step) for C2 and B (the draft sent *at* the step) for check-once cells,
+which have no earlier draft. With A or B allowed in every cell, 28 of 222 are cured: C2 at limit 2, 8 of 14; C2 at limit 6, 8 of
+72 (2 by A, 6 by B); C4, 12 of 136. The 17 December build gives 26. "Mostly not cured" holds under both counts, but C2
+at limit 2 does not: there the draft sent at the named step was good in 8 of 14 cells.
 
 **What stopped the 222 cells (not planned, read from corrections A and B).**
 
@@ -145,8 +152,8 @@ classes above, using the checker's verdict on each draft. The step is then: the 
 
 - `docs/lab/paper/technical-report.md:186-188`, "334 failed tool-loop cells were coded, and a second coder agreed on the cause in
   22 of 22 codable sample cells and on the causing step in 16 of 22". True. Proposed addition: "All 304 cells with saved
-  answers failed again when repeated offline. Correcting the coded step cured only 14 of the 222 cells that checked a
-  draft and then hit the limit; in 148 the checker had accepted no draft."
+  answers failed again when repeated offline. Of the 222 cells that checked a draft and then hit the limit, answering at the coded
+  step with an earlier or the current draft cured 28 (14 under the narrower planned correction); in 148 the checker accepted no draft." (applied)
 - `docs/lab/paper/rules/RP-723-rules.md`, rule 16 of RP-242: "No failed task was replayed from its causing step." No longer
   true. Proposed: "All 304 cells with saved answers were replayed (rp342-replay-from-cause.md)."
 - `specs/rp-242-tool-grounding/research.md`, D6, "The limit decides the failure" (limit 2): too strong. In 130 of the 150
