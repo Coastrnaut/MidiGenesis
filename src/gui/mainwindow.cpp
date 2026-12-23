@@ -270,9 +270,14 @@ void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string
     o.budget = qt::studioChainLimits(prefs, derived);
     o.prices = qt::priceTableFor(prefs);
     o.unpricedApproved = prefs.allowUnpricedBillable;  // RP-179 C12-R1: the recorded approval (Provider studio), never automatic
+    enterInSongRecord(o, role);
+}
+
+void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::string& role) const {
     if (auto open = doc_->workerStoreFactory()) {
+        std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
         ws::BudgetLimitValues recordOnly;  // the person's limits are enforced by the chain's budget layer
-        recordOnly.currency = prefs.currency.toStdString();
+        recordOnly.currency = qt::loadStudioProviderPrefs(*s).currency.toStdString();
         auto port = std::make_shared<ws::OpenOnUseBudgetPort>(
             [open]() -> Result<std::shared_ptr<ws::WorkspaceStore>> {
                 auto st = open();  // the calling (worker) thread's own connection
@@ -462,6 +467,7 @@ void MainWindow::build() {
     jobs_ = new JobManager(this);
     models_ = new ModelManager(opt_.settingsFile, this, opt_.credentialStore, opt_.credentialTarget);
     models_->setProviderFactory(providerFactory_);  // MG-482
+    models_->setSongRecord([this](qt::ProviderChainOptions& o, const std::string& role) { enterInSongRecord(o, role); });  // MG-4287
     {
         // MG-484: the persisted role routing table (role, task and profile ids only; invalid data loads the offline default).
         std::unique_ptr<QSettings> st(opt_.settingsFile.isEmpty() ? new QSettings() : new QSettings(opt_.settingsFile, QSettings::IniFormat));
@@ -553,12 +559,24 @@ void MainWindow::build() {
             o.consentRequest = a.request;
         }
         applySpendSafety(o, "composer_session");  // MG-833: Provider Studio limits and prices; spend recorded in the song
+        // MG-4287: the limits count every run since the window opened. The session lets go of a run's provider before it asks for
+        // the next one, and what the run used is stored back at that moment.
+        const auto spend = o.claude ? sessionClaudeSpend_ : sessionLocalSpend_;
+        o.budgetSession = spend;
+        std::unique_lock<std::timed_mutex> turn(spend->turn);
         auto chain = providerFactory_->build(std::move(o));
+        turn.unlock();
         if (!chain) {
             a.unavailable = QString::fromStdString(chain.error().message);
             return a;
         }
-        a.provider = std::shared_ptr<ai::ModelProvider>(std::move(chain).take());
+        a.provider = std::shared_ptr<qt::ProviderChain>(std::move(chain).take().release(), [spend](qt::ProviderChain* used) {
+            {
+                std::lock_guard<std::timed_mutex> lock(spend->turn);
+                spend->used = used->budgetLedger();
+            }
+            delete used;
+        });
         return a;
     });
     // MG-4105: a run going on a provider built with other network settings ends when the Models panel changes them.
@@ -569,6 +587,7 @@ void MainWindow::build() {
     // MG-292: provider studio (offline by default; shares this window's consent store; never contacts anything by itself).
     providerStudio_ = new ProviderStudio(models_, consent_.get(), opt_.settingsFile, this);
     providerStudio_->setProviderFactory(providerFactory_);  // MG-482
+    providerStudio_->setSongRecord([this](qt::ProviderChainOptions& o, const std::string& role) { enterInSongRecord(o, role); });  // MG-4287
     tabifyDockWidget(m, dock(providerStudio_, tr("Provider studio"), "dockProviderStudio", Qt::RightDockWidgetArea));
     if (auto* lib = findChild<QDockWidget*>("dockLibrary")) lib->raise();  // keep the pre-MG-162 visible tab
     else m->raise();

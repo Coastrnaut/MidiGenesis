@@ -194,6 +194,10 @@ public:
     // MG-482: the shared provider factory (the main window passes its own; a standalone panel owns a default one).
     void setProviderFactory(std::shared_ptr<qt::ProviderFactory> f) { if (f) factory_ = std::move(f); }
 
+    // MG-4287: adds the open song's cost record to a request (the main window's; a standalone panel has none).
+    using SongRecord = std::function<void(qt::ProviderChainOptions&, const std::string& role)>;
+    void setSongRecord(SongRecord r) { songRecord_ = std::move(r); }
+
     // MG-172 provider settings (persisted in providers/*, offline by default, no built-in model id).
     const qt::ProviderSettings& providerSettings() const { return prov_; }
     // Round 4 integration: re-reads the provider and network settings another writer stored (one-step Claude connect,
@@ -296,6 +300,8 @@ private:
     // Key-file amendment
     std::shared_ptr<mg::ai::AccountPool> pool_ = std::make_shared<mg::ai::AccountPool>();
     std::shared_ptr<qt::ProviderFactory> factory_ = std::make_shared<qt::ProviderFactory>();  // MG-482
+    SongRecord songRecord_;
+    std::shared_ptr<mg::ai::BudgetSession> testSpend_ = std::make_shared<mg::ai::BudgetSession>();  // MG-4287: all connection tests
     mg::ai::KeySource keySource_ = mg::ai::KeySource::None;
     enum class ClaudeKeyChoice { CredentialManager, KeyFile, Unusable };
     // MG-4281: shared with the key sources, which read it on the requests' threads.

@@ -1022,6 +1022,7 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
         approval = std::make_shared<qt::PayloadApproval>();
         o.payloadApproval = approval;
     }
+    if (songRecord_) songRecord_(o, "status_check");  // MG-4287: entered before it is sent
     auto built = factory_->build(std::move(o));
     if (!built) {
         setLastCheck(tr("Not sent: %1.").arg(QString::fromStdString(built.error().message)));
@@ -1059,7 +1060,9 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     if (!r.ok) {
         const bool budget = r.failure.kind == mg::ai::FailureKind::LimitExceeded;
         const QString msg = QString::fromStdString(r.failure.message);
-        setLastCheck(budget ? tr("Not sent (budget): %1").arg(msg) : tr("Failed: %1 (%2).").arg(msg, name));
+        if (r.failure.code.rfind("budget.persistent", 0) == 0)  // MG-4287
+            setLastCheck(tr("Not sent: the request could not be entered in the song's cost record; nothing was sent."));
+        else setLastCheck(budget ? tr("Not sent (budget): %1").arg(msg) : tr("Failed: %1 (%2).").arg(msg, name));
         return Outcome::Failed;
     }
     const QString reply = QString::fromStdString(r.text).left(40);

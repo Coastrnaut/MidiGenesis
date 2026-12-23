@@ -951,8 +951,14 @@ QString ModelManager::testConnection() {
         const qt::StudioProviderPrefs sp = qt::loadStudioProviderPrefs(*st);
         o.prices = qt::priceTableFor(sp);
         o.unpricedApproved = sp.allowUnpricedBillable;
+        o.budget = qt::studioChainLimits(sp, std::nullopt);  // MG-4287: the person's limits, counted over all tests
     }
+    o.budgetSession = testSpend_;
+    if (songRecord_) songRecord_(o, "connection_test");
+    std::unique_lock<std::timed_mutex> turn(testSpend_->turn);
     auto built = factory_->build(std::move(o));
+    const std::size_t before = testSpend_->used.attempts().size();
+    turn.unlock();
     if (!built) {
         testResult_->setText(tr("Not contacted: %1.").arg(QString::fromStdString(built.error().message)));
         return testResult_->text();
@@ -964,7 +970,16 @@ QString ModelManager::testConnection() {
         [&p] { return p.complete("You are a connectivity check for a local music tool.", "Reply with the single word OK."); });
     if (r.ok) testResult_->setText(tr("Connected to %1 (model '%2', %3 ms). Reply is shown only as a connectivity check.")
                                        .arg(QString::fromStdString(p.name()), QString::fromStdString(r.model)).arg(p.adapterElapsedMs()));
-    else testResult_->setText(tr("Connection failed: %1").arg(QString::fromStdString(r.error)));
+    else {
+        const auto& all = p.budgetLedger().attempts();
+        const std::string code = all.size() > before ? all.back().failureCode : std::string();
+        if (code.rfind("budget.persistent", 0) == 0)
+            testResult_->setText(tr("Not contacted: the request could not be entered in the song's cost record; nothing was sent."));
+        else if (code.rfind("budget.", 0) == 0) testResult_->setText(tr("Not contacted: %1").arg(QString::fromStdString(r.error)));
+        else testResult_->setText(tr("Connection failed: %1").arg(QString::fromStdString(r.error)));
+    }
+    turn.lock();
+    testSpend_->used = p.budgetLedger();
     return testResult_->text();
 }
 

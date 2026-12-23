@@ -67,6 +67,8 @@ public:
     void setOverCapApprover(mg::ai::OverCapApprover a) { approver_ = std::move(a); }
     // MG-482: the shared provider factory (the main window passes its own; otherwise a default one is used).
     void setProviderFactory(std::shared_ptr<qt::ProviderFactory> f) { if (f) factory_ = std::move(f); }
+    // MG-4287: adds the open song's cost record to a request (the main window's; a standalone panel has none).
+    void setSongRecord(std::function<void(qt::ProviderChainOptions&, const std::string& role)> r) { songRecord_ = std::move(r); }
     void setTranscriptDirectory(const QString& dir);
     QString transcriptDirectory() const { return transcriptDir_; }
 
@@ -134,6 +136,7 @@ private:
     PayloadInspector inspector_;  // MG-487
     mg::ai::OverCapApprover approver_;
     std::shared_ptr<qt::ProviderFactory> factory_ = std::make_shared<qt::ProviderFactory>();  // MG-482
+    std::function<void(qt::ProviderChainOptions&, const std::string& role)> songRecord_;  // MG-4287
     int prompts_ = 0;
     QString lastCheck_;
     QString transcriptError_;  // last transcript write failure (reported, never fatal)
