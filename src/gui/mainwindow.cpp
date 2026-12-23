@@ -1653,9 +1653,10 @@ void MainWindow::afterSongAttached() {
         statusBar()->showMessage(doc_->recoverySummary());  // MG-346: what was recovered, next task, proposals
     // MG-389: a warning only; nothing is ever removed automatically
     if (const QString warning = storageWarningText(doc_); !warning.isEmpty()) statusBar()->showMessage(warning);
-    // MG-4350: a song opens on the branch last worked on; a branch other than main is named, after what the status says.
+    // MG-4350: a song opens on the branch this window last showed; a branch other than main is named, with the way back.
     if (const QString branch = doc_->activeBranch(); !branch.isEmpty() && branch != QStringLiteral("main")) {
-        const QString note = tr("Opened on branch %1, where you last worked.").arg(branch);
+        const QString note = tr("Opened on branch %1, the branch shown when the song was last closed; Edit > Switch branch... "
+                                "(Ctrl+Alt+B) goes back to main.").arg(branch);
         const QString now = statusBar()->currentMessage();
         statusBar()->showMessage(now.isEmpty() ? note : now + QLatin1Char(' ') + note);
     }

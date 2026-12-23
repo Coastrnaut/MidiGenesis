@@ -1556,7 +1556,8 @@ if(MIDIGENESIS_BUILD_QT)
                   "backlog.mg4350.ac02_recent_song_asked;startScreenRecent"
                   "backlog.mg4350.ac03_second_song_asked;secondSongInWindow"
                   "backlog.mg4350.ac04_new_song_after_open_steps;newSongWay"
-                  "backlog.mg4350.ac05_draft_branch_close_normal;draftBranchClose")
+                  "backlog.mg4350.ac05_draft_branch_close_normal;draftBranchClose"
+                  "backlog.mg4350.ac06_outside_checkpoint_stays_main;outsideCheckpointStaysMain")
         list(GET _door 0 _door_name)
         list(GET _door 1 _door_slot)
         add_test(NAME ${_door_name} COMMAND mg_studio_tests test_mg4350_recovery_every_door ${_door_slot})

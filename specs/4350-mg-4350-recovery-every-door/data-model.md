@@ -3,9 +3,9 @@
 No stored format changes. Read only:
 
 - **Branch** (`ws::BranchRecord`): id, name, kind, archived. Archived branches are skipped.
-- **Checkpoint** (`ws::CheckpointRecord` via `WorkspaceService::latestCheckpoint(branch)`): branch, reason (Stage,
-  Periodic, Close, ...), createdAt. The branch with the newest `createdAt` is the branch last worked on; main on a tie or
-  when no branch has one.
+- **Shown branch** (view preference, scope `studio.window`, key `shownBranch`, value: a branch id, at most 4096 bytes):
+  written by `StudioDocument::switchBranch` only, never for a read-only song. At open: the branch with that id when it
+  exists and is not archived, else main. Checkpoints are not read for this (they have writers outside the window).
 - **Recovery scan** (`ws::RecoveryScan`, MG-346): read on the branch opened; `needsAttention()` decides whether the
   question is asked.
 

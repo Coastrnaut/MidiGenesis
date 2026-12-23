@@ -39,7 +39,9 @@
 #include "mainwindow.h"
 #include "mgl_editor.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -121,6 +123,7 @@ private slots:
     void secondSongInWindow();
     void newSongWay();
     void draftBranchClose();
+    void outsideCheckpointStaysMain();
 };
 
 void TestMg4350RecoveryEveryDoor::startupWorkspace() {
@@ -211,7 +214,34 @@ void TestMg4350RecoveryEveryDoor::draftBranchClose() {
     QVERIFY2(w.mglEditor() && w.mglEditor()->planText().contains(QStringLiteral("on the draft")),
              "the plan text kept on the draft branch was not offered");
     QVERIFY2(w.statusBar()->currentMessage().contains(QStringLiteral("Draft")), "the status does not name the branch opened");
+    QVERIFY2(w.statusBar()->currentMessage().contains(QStringLiteral("back to main")), "the status does not say how to get back to main");
     qInfo("mg4350 door draft branch: asked %d after a normal close; plan text offered", a.asked);
+}
+
+// A checkpoint written from outside the window (as the workspace command checkpoint.create does for the CLI and MCP) on a
+// branch the person never looked at, newer than the window's close, never chooses the branch the song opens on.
+void TestMg4350RecoveryEveryDoor::outsideCheckpointStaysMain() {
+    QTemporaryDir d;
+    const QString song = d.filePath("song.mgworkspace");
+    {
+        MainWindow w(opts(d, song));
+        QVERIFY(w.document()->attached());
+        w.document()->setComposition(seed(60), "seed");
+        w.close();  // a normal close on main
+    }
+    {
+        auto store = ws::SqliteWorkspaceStore::open(QDir(song).filePath(QString::fromLatin1(ws::kDatabaseFileName)).toStdString());
+        QVERIFY(store.ok());
+        auto svc = ws::WorkspaceService::open(*store.value());
+        QVERIFY(svc.ok());
+        QVERIFY(svc.value().createBranch("AI draft", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+        QVERIFY(svc.value().checkpoint("AI draft", ws::CheckpointReason::Close, std::nullopt, ws::Actor::user()).ok());
+    }
+    Answerer a;
+    MainWindow w(opts(d, song));
+    QCOMPARE(a.asked, 0);
+    QCOMPARE(w.document()->activeBranch(), QStringLiteral("main"));
+    qInfo("mg4350 outside checkpoint: opened on main, asked %d", a.asked);
 }
 
 MG_QTEST_MAIN(test_mg4350_recovery_every_door, TestMg4350RecoveryEveryDoor)

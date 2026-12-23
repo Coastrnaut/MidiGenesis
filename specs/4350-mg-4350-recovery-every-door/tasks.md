@@ -56,3 +56,10 @@ US1 and US3's document part (T009-T010) touch different files and can be written
 ## Strategy
 
 MVP: US1 (the question from the start screen). Then US2 and US3, one commit each.
+
+## Phase 7: The lead's review (2026-12-23)
+
+- [X] T017 [US3] Replace the newest-checkpoint rule with the branch the window last showed: file-local `shownBranch()` and `rememberShownBranch()` in src/gui/document.cpp (view preference scope `studio.window`, key `shownBranch`, the branch id; "main" when it is missing, archived or unreadable); `switchBranch` remembers the branch; `attachImpl` opens `shownBranch()`; per FR-005 (contradicts: other writers make checkpoints, src/workspace/commands.cpp:173)
+- [X] T018 [US3] The status names the branch and the way back to main (Edit > Switch branch..., Ctrl+Alt+B) in `afterSongAttached()` in src/gui/mainwindow.cpp; per FR-006
+- [X] T019 [US3] Test outsideCheckpointStaysMain (backlog.mg4350.ac06) in tests/gui/test_mg4350_recovery_every_door.cpp, registered in tests/qt/CMakeLists.txt: a newer outside checkpoint on another branch leaves the song on main; draftBranchClose also checks "back to main"; per SC-004
+- [ ] T020 Planted fault `MG_PLANT_MG4350_NEWEST` (the rejected newest-checkpoint rule) in C:/GIT/MidiGenesis-tmp/spec-handover/slot7-plant-4350.patch: outsideCheckpointStaysMain fails; restore (run with T013-T015)

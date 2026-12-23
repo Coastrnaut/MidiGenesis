@@ -18,9 +18,13 @@ Autonomous run: each answer is the recommended default, recorded as a reversible
 stop to ask).
 
 - Q: After a normal close on a draft branch, should the next open record that close for the branch it opens, or open the
-  song on the branch that was last active? → A: Open the song on the branch the person last worked on (the branch with
-  the newest checkpoint of the song): its close record and its plan text are then read where they were left. A damaged
-  song still opens on the newest intact version of main (MG-4049), unchanged.
+  song on the branch that was last active? → A: Open the song on the branch the studio window last showed: its close
+  record and its plan text are then read where they were left. Amended on the lead's review (2026-12-23): checkpoints
+  cannot decide this, because the studio window is not their only writer (the workspace command `checkpoint.create`,
+  src/workspace/commands.cpp:173-178, used by the CLI and MCP; src/workspace/plan_bridge.cpp:213;
+  src/composer/quickstart.cpp:312), so a song could open on an AI's draft the person never looked at. Only the branch
+  the window itself last showed counts, else main. A damaged song still opens on the newest intact version of main
+  (MG-4049), unchanged.
 - Q: Is a song opened into a window that already shows a song a door of this feature? → A: Yes: it goes through the same
   place (after MG-4349's question about the song in the window) and is asked the same way.
 - Q: Is the question asked in a window made without the question on (the smoke test, tests that do not turn it on)? →
@@ -89,7 +93,10 @@ song again.
 1. **Given** a normal close while a draft branch was active, **When** the song is opened again, **Then** no recovery
    question is asked.
 2. **Given** plan text left unsaved on that draft branch, **When** the song is opened again, **Then** the song opens on
-   that branch (the one last worked on) and the plan text is in the plan editor; the status names the branch.
+   that branch (the one the window last showed) and the plan text is in the plan editor; the status names the branch
+   and how to get back to main.
+3. **Given** a song closed normally on main, **When** a checkpoint is written on another branch from outside the window
+   (a command, the MCP server, an autonomous run), even a newer one, **Then** the song opens on main without a question.
 
 ### Edge Cases
 
@@ -120,11 +127,13 @@ song again.
 - **FR-004**: The window's after-open steps (the unsaved plan text, the saved composer session with its open proposals,
   the autosave pause, the recovery summary, the storage warning, backups, the save badge) MUST run once after every
   successful attach, whichever door it came from.
-- **FR-005**: A song MUST open on the branch the person last worked on (the branch with the song's newest checkpoint),
-  so that a normal close is read as a normal close whichever branch was active at the close; a damaged song keeps
-  MG-4049's rule (the newest intact version of main).
-- **FR-006**: Plan text left unsaved on the branch last worked on MUST be in the plan editor at the next open, after a
-  normal close and after Recover alike, and the status MUST name that branch when it is not main.
+- **FR-005**: A song MUST open on the branch the studio window last showed (when it still exists and is not archived),
+  else on main, so that a normal close is read as a normal close whichever branch was active at the close. Checkpoints
+  written from outside the window never choose the branch. A damaged song keeps MG-4049's rule (the newest intact
+  version of main).
+- **FR-006**: Plan text left unsaved on the branch the window last showed MUST be in the plan editor at the next open,
+  after a normal close and after Recover alike, and the status MUST name that branch, and how to get back to main, when
+  it is not main.
 - **FR-007**: The order with MG-4349 MUST be: first its question about the unsaved song in the window, then the open with
   the recovery question; a Cancel in either opens nothing and writes nothing.
 - **FR-008**: The acceptance tests MUST go the person's way: the studio window offscreen with the question on, song folders
@@ -135,6 +144,7 @@ song again.
 - **Door**: a way a song folder enters the window (start with the song, recent song, second song, quick start, new AI song).
 - **Recovery question**: the MG-346 choice for a song whose last session did not close normally.
 - **Close record**: what a normal close leaves so the next open knows the session ended normally.
+- **Shown branch**: the branch the studio window last showed, remembered in the song by the window only.
 
 ## Success Criteria *(mandatory)*
 
@@ -144,7 +154,8 @@ song again.
   is asked again at the next open.
 - **SC-003**: 2 of 2 New Song ways leave the new song with backups scheduled and the after-open steps taken.
 - **SC-004**: After a normal close on a draft branch, 0 recovery questions at the next open, and the plan text left there
-  is offered in 1 of 1 tries.
+  is offered in 1 of 1 tries; a newer checkpoint written from outside the window on another branch leaves the song on
+  main in 1 of 1 tries.
 - **SC-005**: Each planted fault (the question not installed for every door, the after-open steps skipped for a New Song
   way, the close recorded only on the active branch) makes at least one acceptance test fail.
 

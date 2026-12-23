@@ -37,8 +37,13 @@
 - Finding: `switchBranch` (document.cpp:1047-1077) recreates the checkpoint scheduler on the new branch, so the close
   (MG-345) is recorded there; the next open attaches main (`DocumentBridge::attach` default "main"), and
   `scanRecovery(main)` finds no close after the stage checkpoint of the earlier session (startup_recovery.cpp:120-145).
-- Decision: open on the branch with the song's newest checkpoint (`latestCheckpoint` per non-archived branch).
+- Decision (amended on the lead's review): open on the branch the studio window last showed, remembered as a view
+  preference of the song (`studio.window` / `shownBranch`), else main.
 - Rationale: that is where the person was; the close record and the plan text are both there; no change to the scan.
+- Rejected after review: the branch with the song's newest checkpoint. Checkpoints have other writers: the workspace
+  command `checkpoint.create` (src/workspace/commands.cpp:173-178, CLI and MCP), plan_bridge.cpp:213 and
+  composer/quickstart.cpp:312; a song could open on an AI's draft nobody looked at. View preferences are written only by
+  the studio (studio_shell.cpp:2451, consent_store.cpp:364 with its own scope; no command or MCP tool writes them).
 - Alternatives: recording the close on main too (two close records, and the plan text still on the draft); changing the
   scan to look across branches (core change, and the scan's reasons would mix branches).
 

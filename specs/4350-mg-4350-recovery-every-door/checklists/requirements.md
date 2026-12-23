@@ -31,8 +31,4 @@
 
 ## Notes
 
-- Boxes stay open for the lead's or a reader's review (the lead, 2026-12-23). The author's own validation (slot 7):
-  every item met. Product-facing names (`--workspace`, `doc.open.busy`, the question's buttons) are named on purpose
-  (CLAUDE.md: product-facing names are not implementation details). No [NEEDS CLARIFICATION] markers. Out of scope named
-  in Edge Cases: File > Open, dropping a folder, a double click, a second window in one program (not doors for song
-  folders today). Dependencies: MG-346, MG-3816, MG-4049 (busy guard, open path), MG-4349 (its question first), MG-325.
+- Boxes stay open for the reader's review (the lead, 2026-12-23).

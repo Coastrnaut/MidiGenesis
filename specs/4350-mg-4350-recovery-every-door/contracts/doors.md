@@ -6,7 +6,8 @@
 | 2 | start screen's recent song (`MainWindow::openSongWorkspace`) | asked the same way | once | startScreenRecent |
 | 3 | second song in the same window | asked the same way, after MG-4349's question | once | startScreenRecent (same call) |
 | 4 | quick start, new AI song (`StudioDocument::attachWorkspace` on a new folder) | not asked (clean scan) | once, through `workspaceAttached()` | newSongWay |
-| 5 | reopen after a normal close on a draft branch | not asked | once; plan text of that branch in the editor; status names the branch | draftBranchClose |
+| 5 | reopen after a normal close on a draft branch | not asked | once; plan text of that branch in the editor; status names the branch and the way back to main | draftBranchClose |
+| 6 | reopen after an outside writer (command, MCP, autonomous run) checkpointed another branch | not asked | opens on main | outsideCheckpointStaysMain |
 
 Answers: Recover -> writable, recovery marks written. Open read-only, Escape, closing the box -> read-only, nothing
 written, asked again next time. Export -> a new `.mgproj` (never over an existing file), then read-only.

@@ -17,10 +17,13 @@ Three small moves, each in a function of its own.
    moved out of `openSongWorkspace` (plan text, composer session restore, autosave options and checkpoint interval,
    recovery summary, storage warning, save badge, backups). `openSongWorkspace` keeps its progress dialog and its
    messages; the damage notice (`announceSongDamage`) moves with the steps.
-3. **Open on the branch last worked on.** `attachImpl` attaches the branch whose newest checkpoint is the newest of the
-   song (a new private `lastWorkedBranch()` reading `WorkspaceService::branches()` and `latestCheckpoint()`; main when
-   none or on a tie, main for a damaged song as MG-4049 decided). The close record, the recovery scan and the plan text are
-   then read on the branch where they were left. The window names a non-main branch in the status.
+3. **Open on the branch the window last showed.** `StudioDocument::switchBranch` remembers the branch it shows as a view
+   preference of the song (scope `studio.window`, key `shownBranch`, the branch id; written only by the studio, never for
+   a read-only song). `attachImpl` attaches that branch when it exists and is not archived, else main (file-local
+   `shownBranch()`; main for a damaged song as MG-4049 decided). Checkpoints are not used: other writers make them
+   (src/workspace/commands.cpp:173, plan_bridge.cpp:213, composer/quickstart.cpp:312). The close record, the recovery scan
+   and the plan text are then read on the branch where they were left. The window names a non-main branch in the status,
+   with the way back to main (Edit > Switch branch...).
 
 ## Technical Context
 
@@ -47,8 +50,9 @@ Post-design re-check: PASS (the design adds one signal, three private functions 
 
 - src/gui/mainwindow.h/.cpp: `installRecoveryQuestion()` (the inline decider moved), `afterSongAttached()` (steps moved
   from `openSongWorkspace`), one `connect` in the constructor, the branch named in the status.
-- src/gui/document.h/.cpp: signal `workspaceAttached()`, one emit at the end of `attachWorkspace`; private
-  `lastWorkedBranch()`, one changed line in `attachImpl` (the branch passed to `DocumentBridge::attach`).
+- src/gui/document.h/.cpp: signal `workspaceAttached()`, one emit at the end of `attachWorkspace`; file-local
+  `shownBranch()` and `rememberShownBranch()`, one changed line in `attachImpl` (the branch passed to
+  `DocumentBridge::attach`), one line in `switchBranch`.
 - tests/gui/test_mg4350_recovery_every_door.cpp, tests/qt/CMakeLists.txt (one registration).
 
 ## Project Structure

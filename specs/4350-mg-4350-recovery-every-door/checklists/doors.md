@@ -49,6 +49,3 @@ for the lead's or a reader's review (the lead, 2026-12-23).
 ## Notes
 
 - `/speckit-implement` reads these boxes but does not change them.
-- Author's own reading (slot 7, 2026-12-23), for the reviewer: CHK001-CHK020 read as met in spec.md,
-  plan.md and contracts/doors.md. CHK016 was partly met (the normal-close case only); FR-006 now says
-  "after a normal close and after Recover alike", so it reads as met.
