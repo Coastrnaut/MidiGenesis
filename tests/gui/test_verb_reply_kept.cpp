@@ -726,7 +726,7 @@ const QString kBand = QStringLiteral("a funk song at 104 BPM with a slap bass an
 const std::string kProse = "Sure! Here is a brief for your song: a tight groove at 104 BPM.\n";
 QString lastWords(const QString& file) { return QStringLiteral(" The reply is saved in %1.").arg(shown(file)); }
 // MG-3939: the Claude API route stores no brief reply; the brief part shows it and says so.
-const QString kBriefOnlyHere = QStringLiteral(" The reply is only in this window, below. If the window closes, the program stops or the power fails, it is lost.");
+const QString kBriefOnlyHere = QStringLiteral(" The reply is only in this window, above. If the window closes, the program stops or the power fails, it is lost.");
 }  // namespace
 
 void TestVerbReplyKept::briefReplyIsNamed_data() {
@@ -812,7 +812,7 @@ void TestVerbReplyKept::unsavedBriefReply() {
     ProofEPanel panel(*s.svc);
     QStringList asked;
     bool yes = false;
-    panel.setMayLoseReply([&] {
+    panel.setMayLoseReply([&](const QString&) {
         asked << QStringLiteral("lose");
         return yes;
     });
@@ -848,7 +848,7 @@ void TestVerbReplyKept::briefReplyAskedBeforeWriteOrDiscard() {
     ProofEPanel panel(*s.svc);
     int asked = 0;
     bool yes = false;
-    panel.setMayLoseReply([&] {
+    panel.setMayLoseReply([&](const QString&) {
         ++asked;
         return yes;
     });
@@ -864,16 +864,24 @@ void TestVerbReplyKept::briefReplyAskedBeforeWriteOrDiscard() {
     panel.setTransport(nullptr);  // no AI: Write is the announced offline one
     QVERIFY(!panel.write());
     QCOMPARE(asked, 1);
-    QCOMPARE(panel.statusText(), QStringLiteral("Nothing was written. The earlier reply is kept below."));
+    QCOMPARE(panel.statusText(), QStringLiteral("Nothing was written. The earlier reply is kept above."));
     QCOMPARE(panel.resultText(), shownReply);
     QVERIFY(!panel.offlineResult());
     panel.cancelResult();  // Discard: asked too
     QCOMPARE(asked, 2);
-    QCOMPARE(panel.statusText(), QStringLiteral("Nothing was discarded. The earlier reply is kept below."));
+    QCOMPARE(panel.statusText(), QStringLiteral("Nothing was discarded. The earlier reply is kept above."));
     QCOMPARE(panel.resultText(), shownReply);
+    // Yes, but the Write is refused (an unresolved brief): the reply is still the one shown, so the next action asks again.
     yes = true;
-    QVERIFY2(panel.write(), qPrintable(panel.statusText()));
+    panel.editor()->setBrief(ai::brief::Brief{});
+    QVERIFY(!panel.write());
     QCOMPARE(asked, 3);
+    QVERIFY2(panel.statusText().startsWith("Write refused (brief.unresolved)"), qPrintable(panel.statusText()));
+    QVERIFY(panel.holdsUnsavedReply());
+    QCOMPARE(panel.resultText(), shownReply);
+    QVERIFY2(panel.localBrief(), qPrintable(panel.statusText()));
+    QVERIFY2(panel.write(), qPrintable(panel.statusText()));
+    QCOMPARE(asked, 4);
     QVERIFY(panel.offlineResult() && !panel.holdsUnsavedReply());
     QVERIFY(panel.resultText().startsWith("OFFLINE:"));
     QCOMPARE(api.provider->calls(), 1);

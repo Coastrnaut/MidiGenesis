@@ -215,7 +215,7 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     proofE_ = new ProofEPanel(song, this);
     root->addWidget(proofE_);
     connect(proofE_, &ProofEPanel::songChanged, this, &AiVerbPanel::songChanged);
-    proofE_->setMayLoseReply([this] { return ask(tr("Reply not saved"), tr("This answer was paid for and is only in this window. If you go on, it is lost.")); });
+    proofE_->setMayLoseReply([this](const QString& draftLine) { return askLoseBriefReply(draftLine); });
 
     watcher_ = new QFutureWatcher<VerbSendResult>(this);
     connect(watcher_, &QFutureWatcher<VerbSendResult>::finished, this, [this] {
@@ -429,8 +429,15 @@ bool AiVerbPanel::ask(const QString& title, const QString& question) {
 
 // The window closes: the reply of this panel and, MG-3939, an unused brief reply that only the brief part holds.
 bool AiVerbPanel::mayLoseReply() {
-    if (proofE_->holdsUnsavedReply() && !ask(tr("Reply not saved"), tr("This answer was paid for and is only in this window. If you go on, it is lost."))) return false;
+    if (proofE_->holdsUnsavedReply() && !askLoseBriefReply(proofE_->unusedReplyDraftLine())) return false;
     return mayLoseVerbReply();
+}
+
+// MG-3939, in MG-4260's words: the brief part's unused reply; with its song on a draft line only the full text is lost.
+bool AiVerbPanel::askLoseBriefReply(const QString& draftLine) {
+    return ask(tr("Reply not saved"),
+               draftLine.isEmpty() ? tr("This answer was paid for and is only in this window. If you go on, it is lost.")
+                                   : tr("The full text of this answer was paid for and is only in this window. If you go on, it is lost. Its song stays on the draft line %1.").arg(draftLine));
 }
 
 bool AiVerbPanel::mayLoseVerbReply() {
