@@ -168,6 +168,11 @@ Status acceptRetry(const std::filesystem::path& runDir, int cell, const std::str
 // factory.safety_retried, or an older code (cli.model_swap, cli.error_result, factory.cli_continued) whose stream.jsonl
 // shows a safety stop or Claude Code's retry line and replies of one model only (contract rule 4). Reads only.
 std::string safetyStopOf(const std::filesystem::path& runDir, int cell);
+// "" when the attempt (as withAcceptedJoin gives it) is a finished answer that may be filed as a song: class ok and replied, or
+// class safety_retried that a person accepted. Every other class, also one that is not known yet, is named with its reason.
+std::string unfinishedAnswer(const Json& attempt);
+// The mark of an answer that came after a safety stop, for the song's record: {stops, retries, category, accepted_by}; null without one.
+Json safetyMark(const Json& attempt);
 inline constexpr const char* kSafetyStopNext =
     "Claude's safety check stopped this request; it was not sent again. Write the brief differently in a new plan, or leave this song out.";
 
@@ -274,6 +279,9 @@ struct RunOptions {
     // MG-3929: a finished reply's own rate-limit event as the after-send reading (also written to the login's shared
     // reading), so no usage read follows each send; nullopt (no usable event) falls back to `usage`.
     std::function<std::optional<UsageReading>(const std::string& rawStream)> usageFromReply;
+    // MG-3929 amendment 001: with typed-in figures (no `usage`), a refusal here holds the run before the send (the
+    // login's stored extra-usage hold, or a state file that cannot be read). The command line never sets it.
+    std::function<std::optional<Error>()> usageHold;
     // MG-3669: heartbeat interval in seconds (test seam) and the liveness used for the lock.
     int heartbeatSeconds = static_cast<int>(kHeartbeatSeconds);
     Liveness liveness;
@@ -369,8 +377,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
 
 // The person's typed-in reading (usage.json) and consent (consent.json).
 // MG-3770: fiveHourReported false (a weekly-only reading, MG-3769 FR-013) writes five_hour_percent null and
-// five_hour_reported false; true writes exactly the fields written before.
-Status writeUsage(const std::filesystem::path& runDir, double fiveHour, double weekly, std::int64_t now, bool fiveHourReported = true);
+// five_hour_reported false; true writes exactly the fields written before. MG-3910: weeklyReported the same for the weekly figure.
+Status writeUsage(const std::filesystem::path& runDir, double fiveHour, double weekly, std::int64_t now, bool fiveHourReported = true,
+                  bool weeklyReported = true);
 // Owner decision 201 ("Approve the plan once"): consent names the sha256 of the recorded plan (run.json: the arm, every
 // cell's brief and request hash, N and the pilot). Errors: factory.run, consent.mismatch.
 std::string planSha256(const Json& pin);

@@ -1,0 +1,39 @@
+# Specification Quality Checklist: A proposal can still be merged after an earlier tempo change (MG-4156)
+
+**Purpose**: Validate specification completeness and quality before proceeding to planning
+**Created**: 2026-12-22
+**Feature**: [spec.md](../spec.md)
+
+## Content Quality
+
+- [x] No implementation details (languages, frameworks, APIs)
+- [x] Focused on user value and business needs
+- [x] Written for non-technical stakeholders
+- [x] All mandatory sections completed
+
+## Requirement Completeness
+
+- [x] No [NEEDS CLARIFICATION] markers remain
+- [x] Requirements are testable and unambiguous
+- [x] Success criteria are measurable
+- [x] Success criteria are technology-agnostic (no implementation details)
+- [x] All acceptance scenarios are defined
+- [x] Edge cases are identified
+- [x] Scope is clearly bounded
+- [x] Dependencies and assumptions identified
+
+## Feature Readiness
+
+- [x] All functional requirements have clear acceptance criteria
+- [x] User scenarios cover primary flows
+- [x] Feature meets measurable outcomes defined in Success Criteria
+- [x] No implementation details leak into specification
+
+## Notes
+
+- Product-facing names (`studio proposals accept`, `--merge-stale`, `studio proposals check`, `stale_check`, the codes
+  `ws.merge.conflicts` and `ws.proposal.context_stale`) are the command's contract, not implementation details.
+- Each FR has a story scenario: FR-001/002 Story 1, FR-003 Story 2, FR-004 Story 3, FR-005 Story 1 scenario 2, FR-006
+  Story 4. The four ACs map to Stories 1-4 in order.
+- Scope: whole-song proposals accepted from the command line; the scoped-proposal rule (MG-1238) and the merge action
+  are left as they are (Assumptions).

@@ -14,8 +14,10 @@
 
 ## Phase 3: Polish
 
-- [ ] T004 Build mg_repo_check through the build token; run `^governance\.r6_no_python_tooling`, `^governance\.r6_tooling_portable` and `^(governance|docs)\.` through the test token (SC-001, SC-002)
+- [X] T004 Build mg_repo_check through the build token; run `^governance\.r6_no_python_tooling`, `^governance\.r6_tooling_portable` and `^(governance|docs)\.` through the test token (SC-001, SC-002)
   (Note 2026-12-12: run deferred to the final test run; compiled only)
+  (met: built and run by the gate on 2545c2dbc6, not by a token run: governance.r6_no_python_tooling, governance.r6_tooling_portable, their
+  _selftest runs and all 322 governance and docs tests of that gate passed, judged by the independent reader 2026-12-23)
 
 ## Dependencies
 

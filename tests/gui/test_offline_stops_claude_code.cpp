@@ -218,7 +218,10 @@ private slots:
             done = true;
         });
         QTRY_VERIFY_WITH_TIMEOUT(route->programStarts() == 1, 20000);
-        QTest::qWait(200);
+        // The stand-in writes its record before its stream and hangs after it: wait for the record, then give the stream
+        // time to arrive (200 ms after the start was too short under load: the stream was sometimes not out yet).
+        QTRY_VERIFY_WITH_TIMEOUT(QFileInfo::exists(d.filePath("rec.json")), 20000);
+        QTest::qWait(1000);
         w.models()->setNetworkMode(NetworkMode::Offline);
         bool ended = false;
         for (int i = 0; i < 500 && !(ended = done.load()); ++i) QTest::qWait(20);
