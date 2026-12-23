@@ -12,6 +12,18 @@ closes the window. The lead ruled on the storage of answers on 2026-12-22.
 
 **Id**: MG-4260 is reserved. It enters the ledger after the running gate; `mg_ledger bind` for this folder comes then.
 
+## Clarifications
+
+### Session 2026-12-23
+
+Answered by the author from the lead's rulings and the present code; each can be changed later.
+
+- Q: Two places can hold transcripts. Which one is used? → A: The song's own encrypted store (Tools > Transcripts). The other one, in the AI settings, isn't encrypted and stays as it is.
+- Q: Does the program ask when an edit was already kept as a candidate in the song? → A: Not on closing, because the candidate stays in the song. Cancel and the next Prepare discard the candidate, so they ask.
+- Q: What happens with a part of an answer, when the call failed on the way? → A: It is a refused answer: shown with the reason, and it can be saved. It is never applied.
+- Q: Does the program ask while a request is still running? → A: No. Closing cancels the request, as before.
+- Q: Is a remark shown that belongs to the whole song and has no line? → A: Yes, without a line number, as `midi-export` prints it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A new song with only remarks can be used (Priority: P1)
@@ -116,7 +128,9 @@ change can be applied, and the remark is shown first.
 - A question about the song ("Ask") and a plain refusal by the AI ("The AI declined") are shown in full as before. They can be saved, but
   closing doesn't ask, because they hold no music.
 - An answer from a practice stand-in ("mock") costs nothing, so closing doesn't ask.
-- The request was cancelled or failed: there is no answer, so nothing is shown, saved or asked.
+- The request was cancelled or failed and no text came back: nothing is shown, saved or asked. If a part of the text came back, it is
+  treated as a refused answer. If the Claude Code route kept a file, the panel names it.
+- A request is still running when the window closes: it is cancelled, as before, without this question.
 - The person changes the kind of request or the selection while an answer is shown: the answer stays readable until the next Prepare, which
   asks first.
 - Transcripts are on, but the encryption fails or this computer has none: nothing is stored, and the panel says that the answer is only in
@@ -132,7 +146,7 @@ change can be applied, and the remark is shown first.
 - **FR-001**: A new song from the AI MUST be refused only for an error, for a missing end of the song, or because it can't be built. Other
   remarks MUST NOT refuse it.
 - **FR-002**: The preview MUST list every remark of the answer that isn't an error before the person can apply it, one line each, with the
-  chart line and the same text that `midi-export` prints. For a filled drum row this text MUST give the steps found, the steps of a bar and
+  chart line (if it has one) and the same text that `midi-export` prints. For a filled drum row this text MUST give the steps found, the steps of a bar and
   the rests added.
 - **FR-003**: An applied new song MUST have the same notes as the file of `midi-export` for the same text.
 - **FR-004**: An answer that has a song's first line but no end line MUST be refused as cut off, with that reason, and MUST NOT be reported
@@ -140,12 +154,12 @@ change can be applied, and the remark is shown first.
 - **FR-005**: An edit of selected bars or of the whole song MUST be refused for new errors, not for new remarks. New remarks MUST be shown
   as in FR-002. A remark that the song had before MUST NOT be shown as new.
 - **FR-006**: The checks of locks, selection, permitted fields and echoed bars MUST give the same refusals as before.
-- **FR-007**: Whenever an answer with a song or an edit isn't applied, for whatever reason, the panel MUST show the whole answer exactly as
+- **FR-007**: Whenever an answer with a song or an edit isn't applied, for whatever reason, and also when only a part of it came back, the panel MUST show the whole answer exactly as
   it came, beside the reasons.
 - **FR-008**: The panel MUST offer "Save the answer as a file" for every received answer. The file MUST hold the answer byte for byte. A
   failed save MUST be named and MUST leave the answer shown and unsaved. An existing file MUST NOT be replaced without the person's consent.
 - **FR-009**: Before a paid answer with a song or an edit is dropped, the program MUST ask, unless the answer was applied, was saved, or is
-  stored in a readable file. This covers Cancel, the next Prepare, closing the new-song window by any means, closing the studio, and leaving
+  stored in a readable file, or its edit stays in the song as a kept candidate. This covers Cancel, the next Prepare, closing the new-song window by any means, closing the studio, and leaving
   the song. The choices MUST be save, discard and go back; "go back" MUST be the default and the meaning of Escape.
 - **FR-010**: The text of an answer over the Claude API MUST NOT be stored by itself. The panel MUST say that the answer is only in this
   window.
