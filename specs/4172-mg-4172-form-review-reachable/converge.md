@@ -20,7 +20,7 @@ FR = src/cli/studio/studio_analyze_form_review.cpp, IT = src/mcp/tools/inspectio
 | FR-010 names | IT:265 (`shown()`); command reads the song's own names | CK mcpNamesArePlain (437) | owed run |
 | SC-001 three reviews equal | as AC-3 | CK mcpEqualsLibraryAndCommand | owed run |
 | SC-002 A, B, A: 3 sections, roles, scheme | fixture CK:63-112 (proven MG-214 unit fixture) | CK commandEqualsLibrary | owed run |
-| SC-003 0 requests, 0 bytes changed | as FR-005, FR-006 | CK; CL SHA-256 of one `--input` file | owed run; the whole song folder with `--project`: T022 |
+| SC-003 0 requests, no version, no existing file changed (the two SQLite helper files may appear; MG-4427) | as FR-005, FR-006 | CK; CL SHA-256 of one `--input` file | owed run; the whole song folder with `--project`: T022 |
 | SC-004 dropped field caught on each route | CK withoutField | CK compareIsNotVacuous, both routes; CL scheme removal | none |
 | Edge: locked song reviewed | FR reads only | CK commandReviewsLockedSong (T021, convergence) | owed run |
 | Edge: empty and unknown sections | library form_specialist.cpp:326-345 | covered by MG-214's tests/unit/test_orch_form.cpp, not repeated | none |
