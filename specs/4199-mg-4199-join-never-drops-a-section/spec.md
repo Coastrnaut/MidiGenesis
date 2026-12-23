@@ -122,9 +122,9 @@ The earlier rule was in use. The person who keeps the songs wants to know which 
 - **FR-004**: Repeated lines without a `SECTION` line MUST be joined or held exactly as MG-3912 FR-028 says.
 - **FR-005**: When an earlier reply holds a `SONG` line, and the last reply begins with the first line with text of the whole answer, holds a
   `SONG` line and ends with `END OF SONG`, the last reply MUST be taken alone under the rule name `restart`. The record MUST name the earlier
-  replies as set aside. This MUST be decided before repeated lines are looked for.
+  replies as set aside, in runs with and without `allow_continuation`. This MUST be decided before repeated lines are looked for.
 - **FR-006**: When the last reply begins as in FR-005 but is not a whole song, the cell MUST be held.
-- **FR-007**: A last reply that starts the song again from its header MUST be recognised also when a `CHART` line stands above `SONG`. It is no
+- **FR-007**: In a run with `allow_continuation`, a last reply that starts the song again from its header MUST be recognised also when a `CHART` line stands above `SONG`. It is no
   restart when no earlier reply holds a `SONG` line.
 - **FR-008**: The replies MUST stay stored as they came, so that a held song can be judged later. Nothing is sent again.
 - **FR-009**: Songs made before MUST NOT be changed. Those whose removed lines hold a section line MUST be listed by run and cell, without titles
