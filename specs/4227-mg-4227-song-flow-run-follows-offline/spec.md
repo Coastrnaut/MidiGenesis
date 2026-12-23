@@ -87,7 +87,8 @@ is refused net.offline and the stand-in is never started.
 
 ## Requirements *(mandatory)*
 
-- **FR-001**: A composer session run started with a handed-in provider (the AI song flow's generation and a resumed run) MUST note
+- **FR-001**: A composer session run started with a handed-in provider (one the caller passes in instead of the window's own: the AI
+  song flow's generation and a resumed run) MUST note
   the stored network settings at its start, as a run with the window's own provider does (MG-4105).
 - **FR-002**: When the stored network settings change from those noted while such a run is going, the run MUST end as MG-4105 ends a
   run: the request in flight is cancelled, no further role or tool-loop request is made, what arrived stays, nothing is resent.
@@ -95,8 +96,8 @@ is refused net.offline and the stand-in is never started.
 - **FR-004**: When the new mode is Offline, the status MUST say "Offline stopped the run; the results that arrived are kept."
   followed by the cancel status; for any other network change it MUST say "The network settings changed while the run was going."
   (MG-4105's wording) followed by the cancel status.
-- **FR-005**: Every provider chain the studio window builds (the AI connection's chains, the composer session's provider, the
-  window's other chains and the Provider Studio's check) MUST hand over the person's current network settings so that each request
+- **FR-005**: Every AI provider the studio window makes (for the AI connection, the composer session, the window's other AI
+  features and the Provider Studio's check) MUST hand over the person's current network settings so that each request
   is judged against them right before it is sent (MG-2335's live source).
 - **FR-006**: A factory route made by the studio (the Factory tab's Ask view and Run page) MUST check the studio's stored network
   mode before every send and refuse net.offline, starting no program, while Offline is stored; a factory route made without the
