@@ -167,6 +167,20 @@ moved to NAMED for that. In three NAMED trials it matched the wrong line, but th
 - A `.musicxml` whose part list names Bass but has no such part: `export`, `validate` and `score-check` (`not_read=0`) do not mention it.
   Such a file breaks the format's own rules, so it is rare. Source: `src/export/musicxml_import.cpp:327`. Covered: no. Low.
 
+## Second check by the research lead (2026-12-23, 00:43 EST)
+
+Faults 1 to 4 were repeated with other songs and another script (`MidiGenesis-tmp/research-r/u51`, `m3.py g`), same program. All four hold.
+Three corrections:
+
+- **Fault 1 needs a song without a plan**, such as an imported MIDI file. A song made from a plan stops at the question about the plan
+  (`plan_not_merged`, exit 7), and nothing is written.
+- The commands above show `HEAD` for short. The program wants the real revision id and refuses the word `HEAD`.
+- In my trial of fault 2, `studio auto run` ended with `max_iterations`, not `satisfied`. BASS had 0 notes and `warnings` was empty.
+
+Batch Q (read at 8aff65a9b8, not run) already refuses a merge that takes nothing (`ws.merge.nothing_taken`), so `--track 99` is caught. Its text then
+says "none (it has no change for this target)", which is not true here. The rest of fault 1 stays: notes and tracks outside the scope are
+skipped without a name, and the draft is still stored as a full parent (`src/workspace/selective_merge.cpp:1093`). Faults 2 to 4 are unchanged there.
+
 ## How sure
 
 - Every result was seen in runs A and B. Faults 1 (track 99, then the full merge) and 2 (`studio album add-track`) were also repeated by hand,
