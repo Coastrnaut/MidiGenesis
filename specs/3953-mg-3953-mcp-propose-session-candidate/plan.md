@@ -37,6 +37,7 @@ src/mcp/tools/song_workspace_tools.cpp                            song.propose w
 src/cli_ws/mcp_main.cpp                                           sessions for the song server
 src/mcp/studio/studio_toolsafety_audit.cpp                        the audit reads the entry that the server offers
 tests/core_standalone/mcp_propose_candidate_check.cpp             mcp.propose_candidate
+tests/mcp/ws_stdio_flow_test.cpp                                  the chain over the pipe of the built server
 docs/mcp/README.md, docs/cli/README.md                            the chain in words
 ```
 
