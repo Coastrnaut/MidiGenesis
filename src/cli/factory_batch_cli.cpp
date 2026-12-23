@@ -11,6 +11,7 @@
 #include <thread>
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/ai/cli_send_guard.h"
