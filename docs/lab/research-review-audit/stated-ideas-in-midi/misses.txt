@@ -1,0 +1,122 @@
+4 F 02_long_watch A1 to B1 | mean velocity 58 to 59 (as stated), notes 592 to 266
+4 F 02_long_watch B1 to A2 | mean velocity 59 to 59 (NOT as stated), notes 266 to 592
+4 F 02_long_watch A2 to B2 | mean velocity 59 to 60 (as stated), notes 592 to 533
+5 F 02_long_watch high point in B2 | 
+4 F 04_first_light CHORUS1 to VERSE2 | mean velocity 62 to 63 (NOT as stated), notes 293 to 396
+4 F 04_first_light VERSE2 to CHORUS2 | mean velocity 63 to 65 (as stated), notes 396 to 586
+5 F 04_first_light high point in CHORUS2 | 
+3 F main-02 OUTRO energy 0.5 to 0.25 | mean velocity 76 to 74 (as stated), notes 43 to 45
+4 F main-04 INTRO to VERSE_1 | mean velocity 83 to 87 (as stated), notes 145 to 231
+4 F main-05 RIFF_2 to VERSE_2 | mean velocity 86 to 89 (as stated), notes 112 to 214
+10 F main-05 chords of RIFF_1 | ['Am']: root yes, chord tones 0.75; ['G']: root yes, chord tones 0.33; ['F']: root NO, chord tones 0.62; ['E']: root yes, chord tones 0.33
+10 F main-05 chords of RIFF_2 | ['Am']: root yes, chord tones 0.85; ['G']: root yes, chord tones 0.66; ['F']: root yes, chord tones 0.78; ['E']: root yes, chord tones 0.66
+10 F main-05 chords of OUTRO | ['Am']: root yes, chord tones 0.85; ['G']: root yes, chord tones 0.66; ['F']: root yes, chord tones 0.78; ['E']: root yes, chord tones 0.66
+4 F main-06 CHORUS_2 to SOLO | mean velocity 98 to 90 (as stated), notes 209 to 235
+4 F main-06 SOLO to CHORUS_3 | mean velocity 90 to 98 (as stated), notes 235 to 212
+5 F main-06 high point in CHORUS_1, CHORUS_2, CHORUS_3 | 
+7 F main-08 LEAD register | register 65..76, notes 65..77, inside 0.88, written tune
+1 F main-13 BELL plays BELL_LINE again | tune of 3 notes; SWELL [(0.0, 67), (4.0, 70), (6.0, 68)]; FADE [(0.0, 67), (4.0, 70), (6.0, 68)]
+1 F main-14 HIGH plays HIGH_LINE again | tune of 3 notes; SWELL [(0.0, 76), (3.0, 73), (6.0, 71)]; FADE [(0.0, 76), (3.0, 73), (6.0, 71)]
+11 F main-14 SWELL | 
+10 F main-16 chords of INTRO | no pitched note; no pitched note; no pitched note; no pitched note
+10 F main-18 chords of INTRO | no pitched note; no pitched note; no pitched note; no pitched note
+3 F main-19 OUTRO energy 0.5 to 0.25 | mean velocity 78 to 75 (as stated), notes 44 to 46
+7 F main-20 PIANO register | register 55..67, notes 55..68, inside 0.93, written tune
+7 F main-21 LEAD register | register 69..76, notes 69..77, inside 0.92, written tune
+7 F main-22 VIOLIN register | register 70..77, notes 69..77, inside 0.90, written tune
+7 F main-22 VIOLA register | register 63..70, notes 62..70, inside 0.80, written tune
+7 F main-23 LEAD register | register 69..77, notes 69..79, inside 0.90, written tune
+7 F main-24 VIOLIN register | register 64..71, notes 63..71, inside 0.92, written tune
+7 F main-24 VIOLA register | register 71..78, notes 69..78, inside 0.92, written tune
+1 F main-24 VIOLIN plays MOTIF_A again | tune of 3 notes; EXPOSITION [(0.0, 64), (1.0, 67), (2.0, 71)]; RETURN [(0.0, 64), (1.0, 67), (2.0, 71)]; CODA [(0.0, 64), (1.0, 67), (2.0, 71)]
+2 F main-24 REPLY from MOTIF_A TRANSPOSE 7 | [(0.0, 71), (1.0, 74), (2.0, 78)] against [(0.0, 64), (1.0, 67), (2.0, 71)]
+3 D P001 INTRO energy 0.15 to 0.3 | mean velocity 59 to 62 (as stated), notes 43 to 38
+3 D P001 REVERIE energy 0.3 to 0.45 | mean velocity 71 to 74 (as stated), notes 131 to 126
+9 D P002 AUTHENTIC at the end of OUTRO | key G MAJOR, chords stated [['IV', 'V'], ['I']], roots read ['C', 'G', 'G', 'G']
+10 D P003 chords of STOP1 | ['C']: root yes, chord tones 0.53; ['B7']: root yes, chord tones 0.68
+10 D P003 chords of CHASE_B | ['Em']: root yes, chord tones 0.81; ['G']: root yes, chord tones 0.81; ['C']: root yes, chord tones 0.88; ['B7']: root yes, chord tones 0.77
+10 D P003 chords of STOP2 | ['C']: root yes, chord tones 0.53; ['B7']: root yes, chord tones 0.65
+10 D P003 chords of CLIMAX | ['Em']: root yes, chord tones 0.50; ['G']: root yes, chord tones 0.55; ['C']: root yes, chord tones 0.42; ['B7']: root yes, chord tones 0.87
+9 D P003 AUTHENTIC at the end of END | key E MINOR, chords stated [['Em'], ['Em']], roots read ['E', 'E', 'E', 'E']
+9 D P004 AUTHENTIC at the end of OUTRO | key F MAJOR, chords stated [['Fmaj7'], ['Fmaj7']], roots read ['F', 'F', 'F', 'F']
+3 D P005 BREAK energy 0.35 to 0.7 | mean velocity 78 to 84 (as stated), notes 63 to 57
+9 D P006 AUTHENTIC at the end of OUTRO | key C MAJOR, chords stated [['C'], ['C']], roots read ['C', 'C', 'C', 'C']
+3 D P007 BRIDGE energy 0.8 to 0.95 | mean velocity 103 to 108 (as stated), notes 161 to 142
+5 D P007 high point in CHORUS2 | 
+9 D P007 AUTHENTIC at the end of OUTRO | key E MAJOR, chords stated [['E'], ['E']], roots read ['E', 'E', 'E', 'E']
+9 D P008 HALF at the end of BRIDGE | key A# MINOR, chords stated [['Gbmaj7'], ['F7']], roots read ['F', 'A#', 'F', 'G#']
+3 D P009 TURN_B energy 0.65 to 0.75 | mean velocity 93 to 95 (as stated), notes 224 to 218
+3 D P009 TURN_B2 energy 0.75 to 0.85 | mean velocity 98 to 100 (as stated), notes 232 to 221
+3 D P010 PHRASE3 energy 0.55 to 0.65 | mean velocity 79 to 80 (as stated), notes 51 to 50
+5 D P011 high point in PHASE_C | 
+10 D P011 chords of INTRO | ['C']: root yes, chord tones 0.75; ['C']: root yes, chord tones 0.75; ['F']: root NO, chord tones 0.19; ['F']: root NO, chord tones 0.19
+7 D P012 LEAD register | register 66..76, notes 66..81, inside 0.88, written tune
+3 D P015 OUTRO energy 0.4 to 0.15 | mean velocity 70 to 65 (as stated), notes 29 to 33
+9 D P015 AUTHENTIC at the end of OUTRO | key A MINOR, chords stated [['Am'], ['Am']], roots read ['A', 'A', 'A', 'A']
+1 D P016 LEAD plays TUNE again | tune of 12 notes; VERSE1 [(0.0, 72), (0.5, 76), (1.0, 79), (1.5, 76), (2.0, 84), (3.0, 79)]; VERSE2 [(0.0, 72), (0.5, 76), (1.0, 79), (1.5, 76), (2.0, 84), (3.0, 79)]; OUTRO [(0.0, 72), (0.5, 76), (1.0, 79), (1.5, 76), (2.0, 84), (3.0, 79)]
+10 D P016 chords of BRIDGE | ['Dm']: root yes, chord tones 0.84; ['G']: root yes, chord tones 0.81; ['Em']: root yes, chord tones 0.64; ['Am']: root yes, chord tones 0.82
+9 D P016 AUTHENTIC at the end of OUTRO | key C MAJOR, chords stated [['C'], ['C']], roots read ['C', 'C', 'C', 'C']
+9 D P017 AUTHENTIC at the end of TAG | key G# MAJOR, chords stated [['Ab6'], ['Ab6']], roots read ['G#', 'F', 'G#', 'F']
+1 D P018 SKANK_VERSE plays SKANK_V again | tune of 2 notes; INTRO [(1.0, 71), (3.0, 71)]; VERSE1 [(1.0, 71), (3.0, 71)]; VERSE2 [(1.0, 71), (3.0, 71)]
+1 D P018 SKANK_CHORUS plays SKANK_C again | tune of 2 notes; CHORUS1 [(1.0, 64), (3.0, 64)]; CHORUS2 [(1.0, 64), (3.0, 64)]
+3 D P018 OUTRO energy 0.5 to 0.25 | mean velocity 67 to 72 (NOT as stated), notes 25 to 29
+3 D P021 INTRO energy 0.3 to 0.5 | mean velocity 74 to 80 (as stated), notes 49 to 45
+3 D P021 OUTRO energy 0.7 to 0.4 | mean velocity 85 to 82 (as stated), notes 67 to 73
+4 D P021 B1 to BREAK | mean velocity 97 to 90 (as stated), notes 297 to 335
+4 D P021 BREAK to A2 | mean velocity 90 to 97 (as stated), notes 335 to 304
+11 D P021 BREAK | 
+1 D P022 HARMONICS plays BELL again | tune of 3 notes; BLOOM [(0.0, 71), (8.0, 69), (16.0, 76)]; FADE [(0.0, 71), (8.0, 68), (16.0, 76)]
+3 D P022 SHIMMER energy 0.45 to 0.55 | mean velocity 76 to 78 (as stated), notes 87 to 83
+7 D P023 VIOLIN register | register 57..81, notes 69..86, inside 0.93, written tune
+3 D P023 INTRO energy 0.5 to 0.7 | mean velocity 96 to 102 (as stated), notes 40 to 24
+3 D P023 B energy 0.7 to 0.85 | mean velocity 100 to 104 (as stated), notes 260 to 231
+3 D P023 A2 energy 0.75 to 0.9 | mean velocity 100 to 103 (as stated), notes 252 to 226
+3 D P023 CODA energy 0.9 to 1.0 | mean velocity 108 to 110 (as stated), notes 108 to 94
+4 D P023 A2 to CODA | mean velocity 101 to 109 (as stated), notes 478 to 202
+5 D P023 high point in CODA | 
+9 D P023 AUTHENTIC at the end of CODA | key D MINOR, chords stated [['Dm'], ['Dm']], roots read ['D', 'D', 'D', '-']
+9 D P024 AUTHENTIC at the end of OUTRO | key F MAJOR, chords stated [['Fmaj7'], ['Fmaj7']], roots read ['F', 'F', 'F', 'F']
+3 D P026 OUTRO energy 0.4 to 0.2 | mean velocity 65 to 63 (as stated), notes 24 to 26
+4 D P026 CHORUS to BRIDGE | mean velocity 85 to 80 (as stated), notes 180 to 192
+5 D P026 high point in CHORUS | 
+1 D P027 BASS plays TUMBAO again | tune of 2 notes; VERSE [(1.5, 38), (3.0, 43)]; MONTUNO [(1.5, 38), (3.0, 43)]; MAMBO [(1.5, 38), (3.0, 43)]
+3 D P027 MONTUNO energy 0.75 to 0.85 | mean velocity 98 to 100 (as stated), notes 149 to 146
+10 D P027 chords of INTRO | ['Gm']: root yes, chord tones 1.00; ['Cm']: root yes, chord tones 0.50; ['D7']: root yes, chord tones 0.60; ['Gm']: root yes, chord tones 0.83
+10 D P027 chords of VERSE | ['Gm']: root yes, chord tones 1.00; ['Cm']: root yes, chord tones 0.50; ['D7']: root yes, chord tones 0.57; ['Gm']: root yes, chord tones 0.88
+10 D P027 chords of MAMBO | ['Gm']: root yes, chord tones 0.50; ['Eb']: root yes, chord tones 0.84; ['D7']: root yes, chord tones 0.61; ['Gm']: root yes, chord tones 0.90
+9 D P027 AUTHENTIC at the end of OUTRO | key G MINOR, chords stated [['Gm'], ['Gm']], roots read ['G', 'G', 'G', 'G']
+4 D P028 BRIDGE to RIFF_B | mean velocity 98 to 106 (as stated), notes 530 to 622
+4 D P028 RIFF_B to OUTRO | mean velocity 106 to 90 (as stated), notes 622 to 192
+5 D P028 high point in RIFF_B | 
+10 D P028 chords of RIFF_B | ['Em']: root yes, chord tones 0.63; ['Em']: root yes, chord tones 0.71; ['C']: root yes, chord tones 0.74; ['D']: root yes, chord tones 0.71
+3 D P029 OUTRO energy 0.6 to 0.3 | mean velocity 77 to 73 (as stated), notes 41 to 44
+2 D P030 TUNE_B from TUNE TRANSPOSE -2 | [(0.0, 68), (1.5, 65), (2.0, 63), (3.0, 61), (4.5, 65), (5.0, 68)] against [(0.0, 70), (1.5, 67), (2.0, 67), (3.0, 63), (4.5, 67), (5.0, 70)]
+3 D P030 OUTRO energy 0.35 to 0.15 | mean velocity 71 to 71 (as stated), notes 48 to 51
+5 D P030 high point in VERSE2 | 
+8 C P014 STRINGS thinner in CHORUS | 
+
+energy statements | stated | found by strength | found by mean velocity | by velocity only
+3 D | 96 | 76 | 94 | 19
+3 F | 30 | 28 | 30 | 2
+4 C | 75 | 75 | 75 | 0
+4 D | 119 | 113 | 119 | 6
+4 F | 115 | 106 | 110 | 7
+
+later look | stated | found | share in other songs
+energy inside a section, by mean velocity | 126 | 124 | 0.77
+energy step, by mean velocity | 309 | 304 | 0.77
+cadence in the last four bars | 32 | 28 | 0.25
+written tunes inside their REGISTER, with FOLLOW: 34, with a note outside: 11
+written tunes inside their REGISTER, without FOLLOW: 37, with a note outside: 0
+   F main-02 LEAD 6 of 126 notes, at most 1 semitones outside
+   F main-03 LEAD 4 of 112 notes, at most 1 semitones outside
+   F main-08 LEAD 8 of 64 notes, at most 1 semitones outside
+   F main-12 VOICE 6 of 132 notes, at most 1 semitones outside
+   F main-16 LEAD 8 of 160 notes, at most 1 semitones outside
+   F main-20 PIANO 13 of 182 notes, at most 1 semitones outside
+   F main-21 LEAD 4 of 48 notes, at most 1 semitones outside
+   F main-22 VIOLIN 14 of 140 notes, at most 1 semitones outside
+   F main-23 LEAD 7 of 70 notes, at most 2 semitones outside
+   F main-24 VIOLIN 5 of 60 notes, at most 1 semitones outside
+   D P007 LEAD 2 of 48 notes, at most 1 semitones outside
+set F at seed 7301: 4 of 680 results differ from seed 1: [(4, 'main-05', 'RIFF_2 to VERSE_2', False, True), (11, 'main-14', 'SWELL', False, True), (11, 'main-16', 'BUILD', True, False), (3, 'main-19', 'OUTRO energy 0.5 to 0.25', False, True)]

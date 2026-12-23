@@ -1,0 +1,1990 @@
+set,song,kind,statement,found,other_songs,share_in_other_songs
+F,01_ignition,6,DRUMS silent in INTRO,1,1,0.000
+F,01_ignition,7,BASS register,1,1,1.000
+F,01_ignition,7,PAD register,1,1,1.000
+F,01_ignition,6,CHORDS silent in INTRO,1,1,1.000
+F,01_ignition,6,CHORDS silent in VERSE1,1,1,0.000
+F,01_ignition,6,CHORDS silent in VERSE2,1,1,0.000
+F,01_ignition,6,CHORDS silent in BRIDGE,1,1,0.000
+F,01_ignition,6,CHORDS silent in OUTRO,1,1,1.000
+F,01_ignition,7,CHORDS register,1,1,1.000
+F,01_ignition,6,ARP silent in BRIDGE,1,1,0.000
+F,01_ignition,7,ARP register,1,1,1.000
+F,01_ignition,6,LEAD_V silent in INTRO,1,1,1.000
+F,01_ignition,6,LEAD_V silent in CHORUS1,1,1,0.000
+F,01_ignition,6,LEAD_V silent in CHORUS2,1,1,0.000
+F,01_ignition,6,LEAD_V silent in BRIDGE,1,1,1.000
+F,01_ignition,6,LEAD_V silent in CHORUS3,1,1,1.000
+F,01_ignition,6,LEAD_V silent in OUTRO,1,1,1.000
+F,01_ignition,6,LEAD_C silent in INTRO,1,1,1.000
+F,01_ignition,6,LEAD_C silent in VERSE1,1,1,1.000
+F,01_ignition,6,LEAD_C silent in VERSE2,1,1,1.000
+F,01_ignition,6,LEAD_C silent in BRIDGE,1,1,0.000
+F,01_ignition,6,LEAD_C silent in OUTRO,1,1,1.000
+F,01_ignition,6,LEAD_B silent in INTRO,1,1,1.000
+F,01_ignition,6,LEAD_B silent in VERSE1,1,1,1.000
+F,01_ignition,6,LEAD_B silent in CHORUS1,1,1,0.000
+F,01_ignition,6,LEAD_B silent in VERSE2,1,1,0.000
+F,01_ignition,6,LEAD_B silent in CHORUS2,1,1,1.000
+F,01_ignition,6,LEAD_B silent in CHORUS3,1,1,0.000
+F,01_ignition,6,LEAD_B silent in OUTRO,1,1,1.000
+F,01_ignition,6,LEAD_O silent in INTRO,1,1,1.000
+F,01_ignition,6,LEAD_O silent in VERSE1,1,1,1.000
+F,01_ignition,6,LEAD_O silent in CHORUS1,1,1,1.000
+F,01_ignition,6,LEAD_O silent in VERSE2,1,1,1.000
+F,01_ignition,6,LEAD_O silent in CHORUS2,1,1,1.000
+F,01_ignition,6,LEAD_O silent in BRIDGE,1,1,1.000
+F,01_ignition,6,LEAD_O silent in CHORUS3,1,1,0.000
+F,01_ignition,1,LEAD_V plays VERSE_LINE again,1,1,0.000
+F,01_ignition,1,LEAD_C plays HOOK again,1,1,0.000
+F,01_ignition,4,INTRO to VERSE1,1,1,1.000
+F,01_ignition,4,VERSE1 to CHORUS1,1,1,1.000
+F,01_ignition,4,CHORUS1 to VERSE2,1,1,0.000
+F,01_ignition,4,VERSE2 to CHORUS2,1,1,0.000
+F,01_ignition,4,CHORUS2 to BRIDGE,1,1,0.000
+F,01_ignition,4,BRIDGE to CHORUS3,1,1,0.000
+F,01_ignition,4,CHORUS3 to OUTRO,1,1,1.000
+F,01_ignition,5,high point in CHORUS3,1,1,0.000
+F,01_ignition,10,chords of INTRO,1,1,0.000
+F,01_ignition,10,chords of VERSE1,1,1,0.000
+F,01_ignition,10,chords of CHORUS1,1,1,0.000
+F,01_ignition,10,chords of VERSE2,1,1,0.000
+F,01_ignition,10,chords of CHORUS2,1,1,0.000
+F,01_ignition,10,chords of BRIDGE,1,1,0.000
+F,01_ignition,10,chords of CHORUS3,1,1,0.000
+F,01_ignition,10,chords of OUTRO,1,1,1.000
+F,02_long_watch,6,DRUMS silent in INTRO,1,6,0.000
+F,02_long_watch,7,BASS register,1,7,0.143
+F,02_long_watch,6,KEYS silent in B1,1,3,0.000
+F,02_long_watch,6,KEYS silent in B2,1,3,0.000
+F,02_long_watch,6,KEYS silent in OUTRO,1,0,
+F,02_long_watch,7,KEYS register,1,3,0.333
+F,02_long_watch,6,PAD silent in INTRO,1,5,0.600
+F,02_long_watch,6,PAD silent in A1,1,5,0.200
+F,02_long_watch,6,PAD silent in A2,1,5,0.000
+F,02_long_watch,7,PAD register,1,5,0.000
+F,02_long_watch,6,LEAD_A silent in INTRO,1,7,0.857
+F,02_long_watch,6,LEAD_A silent in B1,1,7,0.000
+F,02_long_watch,6,LEAD_A silent in B2,1,7,0.000
+F,02_long_watch,6,LEAD_A silent in OUTRO,1,1,0.000
+F,02_long_watch,6,LEAD_B silent in INTRO,1,7,1.000
+F,02_long_watch,6,LEAD_B silent in A1,1,7,0.571
+F,02_long_watch,6,LEAD_B silent in A2,1,7,0.429
+F,02_long_watch,6,LEAD_B silent in OUTRO,1,1,0.000
+F,02_long_watch,6,LEAD_O silent in INTRO,1,7,1.000
+F,02_long_watch,6,LEAD_O silent in A1,1,7,0.571
+F,02_long_watch,6,LEAD_O silent in B1,1,7,0.143
+F,02_long_watch,6,LEAD_O silent in A2,1,7,0.429
+F,02_long_watch,6,LEAD_O silent in B2,1,7,0.000
+F,02_long_watch,1,LEAD_A plays WATCH again,1,7,0.143
+F,02_long_watch,1,LEAD_B plays HOOK2 again,1,7,0.143
+F,02_long_watch,4,INTRO to A1,1,7,1.000
+F,02_long_watch,4,A1 to B1,0,7,1.000
+F,02_long_watch,4,B1 to A2,0,7,0.571
+F,02_long_watch,4,A2 to B2,0,7,0.857
+F,02_long_watch,4,B2 to OUTRO,1,1,1.000
+F,02_long_watch,5,high point in B2,0,1,1.000
+F,02_long_watch,10,chords of INTRO,1,7,0.000
+F,02_long_watch,10,chords of A1,1,7,0.000
+F,02_long_watch,10,chords of B1,1,7,0.000
+F,02_long_watch,10,chords of A2,1,7,0.000
+F,02_long_watch,10,chords of B2,1,7,0.000
+F,02_long_watch,10,chords of OUTRO,1,1,0.000
+F,03_squall_line,7,BASS register,1,1,0.000
+F,03_squall_line,6,ARP silent in INTRO,1,1,0.000
+F,03_squall_line,6,ARP silent in VERSE1,1,1,0.000
+F,03_squall_line,6,ARP silent in VERSE2,1,1,0.000
+F,03_squall_line,6,ARP silent in OUTRO,1,1,0.000
+F,03_squall_line,7,ARP register,1,1,1.000
+F,03_squall_line,6,PAD silent in VERSE1,1,1,0.000
+F,03_squall_line,6,PAD silent in VERSE2,1,1,0.000
+F,03_squall_line,7,PAD register,1,1,1.000
+F,03_squall_line,6,CHORDS silent in INTRO,1,1,1.000
+F,03_squall_line,6,CHORDS silent in BUILD1,1,1,0.000
+F,03_squall_line,6,CHORDS silent in BUILD2,1,1,0.000
+F,03_squall_line,6,CHORDS silent in OUTRO,1,1,0.000
+F,03_squall_line,7,CHORDS register,1,1,1.000
+F,03_squall_line,6,LEAD_V silent in INTRO,1,1,0.000
+F,03_squall_line,6,LEAD_V silent in BUILD1,1,1,1.000
+F,03_squall_line,6,LEAD_V silent in CHORUS1,1,1,0.000
+F,03_squall_line,6,LEAD_V silent in BUILD2,1,1,1.000
+F,03_squall_line,6,LEAD_V silent in CHORUS2,1,1,1.000
+F,03_squall_line,6,LEAD_V silent in OUTRO,1,1,1.000
+F,03_squall_line,6,LEAD_BU silent in INTRO,1,1,1.000
+F,03_squall_line,6,LEAD_BU silent in VERSE1,1,1,0.000
+F,03_squall_line,6,LEAD_BU silent in CHORUS1,1,1,0.000
+F,03_squall_line,6,LEAD_BU silent in VERSE2,1,1,0.000
+F,03_squall_line,6,LEAD_BU silent in CHORUS2,1,1,0.000
+F,03_squall_line,6,LEAD_BU silent in OUTRO,1,1,0.000
+F,03_squall_line,6,LEAD_C silent in INTRO,1,1,1.000
+F,03_squall_line,6,LEAD_C silent in VERSE1,1,1,1.000
+F,03_squall_line,6,LEAD_C silent in BUILD1,1,1,1.000
+F,03_squall_line,6,LEAD_C silent in VERSE2,1,1,1.000
+F,03_squall_line,6,LEAD_C silent in BUILD2,1,1,0.000
+F,03_squall_line,6,LEAD_C silent in OUTRO,1,1,1.000
+F,03_squall_line,6,LEAD_O silent in INTRO,1,1,1.000
+F,03_squall_line,6,LEAD_O silent in VERSE1,1,1,1.000
+F,03_squall_line,6,LEAD_O silent in BUILD1,1,1,1.000
+F,03_squall_line,6,LEAD_O silent in CHORUS1,1,1,1.000
+F,03_squall_line,6,LEAD_O silent in VERSE2,1,1,1.000
+F,03_squall_line,6,LEAD_O silent in BUILD2,1,1,1.000
+F,03_squall_line,6,LEAD_O silent in CHORUS2,1,1,1.000
+F,03_squall_line,1,LEAD_V plays DRIVE again,1,1,1.000
+F,03_squall_line,1,LEAD_BU plays RISE again,1,1,1.000
+F,03_squall_line,1,LEAD_C plays HOOK3 again,1,1,0.000
+F,03_squall_line,4,INTRO to VERSE1,1,1,1.000
+F,03_squall_line,4,VERSE1 to BUILD1,1,1,1.000
+F,03_squall_line,4,BUILD1 to CHORUS1,1,1,0.000
+F,03_squall_line,4,CHORUS1 to VERSE2,1,1,0.000
+F,03_squall_line,4,VERSE2 to BUILD2,1,1,0.000
+F,03_squall_line,4,BUILD2 to CHORUS2,1,1,1.000
+F,03_squall_line,4,CHORUS2 to OUTRO,1,1,1.000
+F,03_squall_line,5,high point in CHORUS2,1,1,0.000
+F,03_squall_line,10,chords of INTRO,1,1,0.000
+F,03_squall_line,10,chords of VERSE1,1,1,0.000
+F,03_squall_line,10,chords of BUILD1,1,1,0.000
+F,03_squall_line,11,BUILD1,1,1,0.000
+F,03_squall_line,10,chords of CHORUS1,1,1,0.000
+F,03_squall_line,10,chords of VERSE2,1,1,0.000
+F,03_squall_line,10,chords of BUILD2,1,1,0.000
+F,03_squall_line,11,BUILD2,1,1,0.000
+F,03_squall_line,10,chords of CHORUS2,1,1,0.000
+F,03_squall_line,10,chords of OUTRO,1,1,0.000
+F,04_first_light,6,DRUMS silent in INTRO,1,10,0.200
+F,04_first_light,6,DRUMS silent in VERSE1,1,10,0.000
+F,04_first_light,6,DRUMS silent in OUTRO,1,5,0.000
+F,04_first_light,7,BASS register,1,12,0.250
+F,04_first_light,6,KEYS silent in CHORUS1,1,9,0.000
+F,04_first_light,6,KEYS silent in CHORUS2,1,9,0.111
+F,04_first_light,6,KEYS silent in OUTRO,1,4,0.000
+F,04_first_light,7,KEYS register,1,9,0.111
+F,04_first_light,6,STRINGS silent in INTRO,1,8,0.625
+F,04_first_light,6,STRINGS silent in VERSE1,1,8,0.250
+F,04_first_light,6,STRINGS silent in VERSE2,1,8,0.125
+F,04_first_light,7,STRINGS register,1,8,0.000
+F,04_first_light,6,LEAD_V silent in INTRO,1,12,0.917
+F,04_first_light,6,LEAD_V silent in CHORUS1,1,12,0.167
+F,04_first_light,6,LEAD_V silent in CHORUS2,1,12,0.167
+F,04_first_light,6,LEAD_V silent in OUTRO,1,7,0.286
+F,04_first_light,6,LEAD_C silent in INTRO,1,12,1.000
+F,04_first_light,6,LEAD_C silent in VERSE1,1,12,0.583
+F,04_first_light,6,LEAD_C silent in VERSE2,1,12,0.333
+F,04_first_light,6,LEAD_C silent in OUTRO,1,7,0.000
+F,04_first_light,6,LEAD_O silent in INTRO,1,12,1.000
+F,04_first_light,6,LEAD_O silent in VERSE1,1,12,0.583
+F,04_first_light,6,LEAD_O silent in CHORUS1,1,12,0.250
+F,04_first_light,6,LEAD_O silent in VERSE2,1,12,0.333
+F,04_first_light,6,LEAD_O silent in CHORUS2,1,12,0.250
+F,04_first_light,1,LEAD_V plays DAWN again,1,12,0.167
+F,04_first_light,1,LEAD_C plays ANTHEM again,1,12,0.000
+F,04_first_light,4,INTRO to VERSE1,1,12,1.000
+F,04_first_light,4,VERSE1 to CHORUS1,1,12,0.833
+F,04_first_light,4,CHORUS1 to VERSE2,0,12,0.500
+F,04_first_light,4,VERSE2 to CHORUS2,0,12,0.667
+F,04_first_light,4,CHORUS2 to OUTRO,1,7,0.286
+F,04_first_light,5,high point in CHORUS2,0,7,0.000
+F,04_first_light,10,chords of INTRO,1,12,0.083
+F,04_first_light,10,chords of VERSE1,1,12,0.000
+F,04_first_light,10,chords of CHORUS1,1,12,0.083
+F,04_first_light,10,chords of VERSE2,1,12,0.000
+F,04_first_light,10,chords of CHORUS2,1,12,0.000
+F,04_first_light,10,chords of OUTRO,1,7,0.000
+F,main-01,6,DRUMS silent in INTRO,1,8,0.750
+F,main-01,7,BASS register,1,10,0.100
+F,main-01,7,KEYS register,1,7,0.286
+F,main-01,6,LEAD silent in INTRO,1,11,0.727
+F,main-01,6,LEAD silent in OUTRO,1,11,0.636
+F,main-01,7,LEAD register,1,11,0.818
+F,main-01,1,LEAD plays VERSE_TUNE again,1,11,0.636
+F,main-01,1,LEAD plays HOOK again,1,11,0.636
+F,main-01,3,INTRO energy 0.3 to 0.5,1,11,0.818
+F,main-01,3,OUTRO energy 0.5 to 0.25,1,11,0.182
+F,main-01,4,INTRO to VERSE_1,1,11,0.818
+F,main-01,4,VERSE_1 to CHORUS_1,1,11,1.000
+F,main-01,4,CHORUS_1 to VERSE_2,1,11,0.636
+F,main-01,4,VERSE_2 to CHORUS_2,1,11,0.545
+F,main-01,4,CHORUS_2 to OUTRO,1,11,0.818
+F,main-01,5,"high point in CHORUS_1, CHORUS_2",1,11,0.636
+F,main-01,10,chords of INTRO,1,11,0.000
+F,main-01,10,chords of VERSE_1,1,11,0.000
+F,main-01,10,chords of CHORUS_1,1,11,0.000
+F,main-01,10,chords of VERSE_2,1,11,0.000
+F,main-01,10,chords of CHORUS_2,1,11,0.000
+F,main-01,10,chords of OUTRO,1,11,0.000
+F,main-02,6,DRUMS silent in INTRO,1,8,0.750
+F,main-02,6,DRUMS silent in VERSE_1,1,8,0.125
+F,main-02,6,BASS silent in INTRO,1,10,0.300
+F,main-02,7,BASS register,1,10,0.300
+F,main-02,6,ARP silent in INTRO,1,5,0.400
+F,main-02,6,ARP silent in VERSE_1,1,5,0.400
+F,main-02,6,ARP silent in VERSE_2,1,5,0.200
+F,main-02,6,ARP silent in OUTRO,1,5,0.200
+F,main-02,6,LEAD silent in INTRO,1,11,0.727
+F,main-02,7,LEAD register,1,11,0.636
+F,main-02,1,LEAD plays TUNE again,1,11,0.182
+F,main-02,1,LEAD plays RISE again,1,11,0.091
+F,main-02,3,INTRO energy 0.3 to 0.5,1,11,0.818
+F,main-02,3,OUTRO energy 0.5 to 0.25,0,11,0.273
+F,main-02,4,INTRO to VERSE_1,1,11,0.818
+F,main-02,4,VERSE_1 to CHORUS_1,1,11,1.000
+F,main-02,4,CHORUS_1 to VERSE_2,1,11,0.636
+F,main-02,4,VERSE_2 to CHORUS_2,1,11,0.545
+F,main-02,4,CHORUS_2 to OUTRO,1,11,0.818
+F,main-02,5,"high point in CHORUS_1, CHORUS_2",1,11,0.636
+F,main-02,10,chords of INTRO,1,11,0.364
+F,main-02,10,chords of VERSE_1,1,11,0.273
+F,main-02,10,chords of CHORUS_1,1,11,0.091
+F,main-02,10,chords of VERSE_2,1,11,0.182
+F,main-02,10,chords of CHORUS_2,1,11,0.091
+F,main-02,10,chords of OUTRO,1,11,0.273
+F,main-03,7,KEYS register,1,7,0.571
+F,main-03,6,DRUMS silent in INTRO,1,8,0.750
+F,main-03,6,DRUMS silent in OUTRO,1,8,0.125
+F,main-03,6,BASS silent in INTRO,1,10,0.300
+F,main-03,7,BASS register,1,10,0.100
+F,main-03,6,LEAD silent in INTRO,1,11,0.727
+F,main-03,6,LEAD silent in OUTRO,1,11,0.636
+F,main-03,7,LEAD register,1,11,0.818
+F,main-03,1,LEAD plays VERSE_LINE again,1,11,0.636
+F,main-03,1,LEAD plays CHORUS_HOOK again,1,11,0.636
+F,main-03,3,INTRO energy 0.3 to 0.5,1,11,0.818
+F,main-03,3,OUTRO energy 0.5 to 0.25,1,11,0.182
+F,main-03,4,INTRO to VERSE_1,1,11,0.818
+F,main-03,4,VERSE_1 to CHORUS_1,1,11,1.000
+F,main-03,4,CHORUS_1 to VERSE_2,1,11,0.636
+F,main-03,4,VERSE_2 to CHORUS_2,1,11,0.545
+F,main-03,4,CHORUS_2 to OUTRO,1,11,0.818
+F,main-03,5,"high point in CHORUS_1, CHORUS_2",1,11,0.636
+F,main-03,10,chords of INTRO,1,11,0.364
+F,main-03,10,chords of VERSE_1,1,11,0.273
+F,main-03,10,chords of CHORUS_1,1,11,0.091
+F,main-03,10,chords of VERSE_2,1,11,0.182
+F,main-03,10,chords of CHORUS_2,1,11,0.091
+F,main-03,10,chords of OUTRO,1,11,0.273
+F,main-04,7,BASS register,1,5,0.200
+F,main-04,7,GUITAR register,1,5,0.000
+F,main-04,6,RIFF_GTR silent in VERSE_1,1,5,0.400
+F,main-04,6,RIFF_GTR silent in VERSE_2,1,5,0.800
+F,main-04,6,RIFF_GTR silent in SOLO,1,5,0.400
+F,main-04,7,RIFF_GTR register,1,5,0.000
+F,main-04,6,SOLO_GTR silent in INTRO,1,5,1.000
+F,main-04,6,SOLO_GTR silent in VERSE_1,1,5,1.000
+F,main-04,6,SOLO_GTR silent in CHORUS_1,1,5,1.000
+F,main-04,6,SOLO_GTR silent in VERSE_2,1,5,0.200
+F,main-04,6,SOLO_GTR silent in CHORUS_2,1,5,0.400
+F,main-04,6,SOLO_GTR silent in CHORUS_3,1,5,0.800
+F,main-04,7,SOLO_GTR register,1,5,0.200
+F,main-04,1,RIFF_GTR plays RIFF again,1,5,0.000
+F,main-04,3,INTRO energy 0.3 to 0.5,1,5,1.000
+F,main-04,4,INTRO to VERSE_1,0,5,1.000
+F,main-04,4,VERSE_1 to CHORUS_1,1,5,1.000
+F,main-04,4,CHORUS_1 to VERSE_2,1,5,0.200
+F,main-04,4,VERSE_2 to CHORUS_2,1,5,0.200
+F,main-04,4,CHORUS_2 to SOLO,1,5,0.600
+F,main-04,4,SOLO to CHORUS_3,1,5,0.400
+F,main-04,5,"high point in CHORUS_1, CHORUS_2, CHORUS_3",1,5,0.000
+F,main-04,10,chords of INTRO,1,5,0.000
+F,main-04,10,chords of VERSE_1,1,5,0.000
+F,main-04,10,chords of CHORUS_1,1,5,0.000
+F,main-04,10,chords of VERSE_2,1,5,0.000
+F,main-04,10,chords of CHORUS_2,1,5,0.000
+F,main-04,10,chords of SOLO,1,5,0.000
+F,main-04,10,chords of CHORUS_3,1,5,0.000
+F,main-05,6,RIFF_GTR silent in VERSE_1,1,23,0.174
+F,main-05,6,RIFF_GTR silent in CHORUS_1,1,23,0.130
+F,main-05,6,RIFF_GTR silent in VERSE_2,1,23,0.130
+F,main-05,6,RIFF_GTR silent in CHORUS_2,1,23,0.087
+F,main-05,7,RIFF_GTR register,1,23,0.000
+F,main-05,6,DRUMS silent in RIFF_1,1,17,0.471
+F,main-05,6,BASS silent in RIFF_1,1,22,0.409
+F,main-05,7,BASS register,1,22,0.136
+F,main-05,6,GUITAR silent in RIFF_1,1,14,0.214
+F,main-05,6,GUITAR silent in RIFF_2,1,14,0.000
+F,main-05,6,GUITAR silent in OUTRO,1,6,0.000
+F,main-05,7,GUITAR register,1,14,0.429
+F,main-05,6,LEAD silent in RIFF_1,1,23,0.870
+F,main-05,6,LEAD silent in VERSE_1,1,23,0.348
+F,main-05,6,LEAD silent in RIFF_2,1,23,0.130
+F,main-05,6,LEAD silent in VERSE_2,1,23,0.087
+F,main-05,6,LEAD silent in OUTRO,1,11,0.273
+F,main-05,7,LEAD register,1,23,0.130
+F,main-05,1,RIFF_GTR plays RIFF again,1,11,0.000
+F,main-05,3,RIFF_1 energy 0.3 to 0.5,1,23,0.739
+F,main-05,3,RIFF_2 energy 0.3 to 0.5,1,23,0.565
+F,main-05,3,OUTRO energy 0.5 to 0.25,1,11,0.364
+F,main-05,4,RIFF_1 to VERSE_1,1,23,0.913
+F,main-05,4,VERSE_1 to CHORUS_1,1,23,0.957
+F,main-05,4,CHORUS_1 to RIFF_2,1,23,0.478
+F,main-05,4,RIFF_2 to VERSE_2,0,23,0.565
+F,main-05,4,VERSE_2 to CHORUS_2,1,23,0.522
+F,main-05,4,CHORUS_2 to OUTRO,1,11,0.455
+F,main-05,5,"high point in CHORUS_1, CHORUS_2",1,11,0.273
+F,main-05,10,chords of RIFF_1,0,23,0.043
+F,main-05,10,chords of VERSE_1,1,23,0.043
+F,main-05,10,chords of CHORUS_1,1,23,0.043
+F,main-05,10,chords of RIFF_2,0,23,0.043
+F,main-05,10,chords of VERSE_2,1,23,0.043
+F,main-05,10,chords of CHORUS_2,1,23,0.043
+F,main-05,10,chords of OUTRO,0,11,0.091
+F,main-06,7,BASS register,1,5,0.000
+F,main-06,6,GUITAR silent in INTRO,1,5,0.000
+F,main-06,7,GUITAR register,1,5,0.400
+F,main-06,6,LEAD silent in INTRO,1,5,0.800
+F,main-06,6,LEAD silent in VERSE_1,1,5,0.400
+F,main-06,6,LEAD silent in VERSE_2,1,5,0.800
+F,main-06,6,LEAD silent in SOLO,1,5,0.400
+F,main-06,7,LEAD register,1,5,0.000
+F,main-06,6,SOLO_GTR silent in INTRO,1,5,1.000
+F,main-06,6,SOLO_GTR silent in VERSE_1,1,5,1.000
+F,main-06,6,SOLO_GTR silent in CHORUS_1,1,5,1.000
+F,main-06,6,SOLO_GTR silent in VERSE_2,1,5,0.200
+F,main-06,6,SOLO_GTR silent in CHORUS_2,1,5,0.400
+F,main-06,6,SOLO_GTR silent in CHORUS_3,1,5,0.800
+F,main-06,7,SOLO_GTR register,1,5,0.000
+F,main-06,1,LEAD plays HOOK again,1,5,0.200
+F,main-06,3,INTRO energy 0.3 to 0.5,1,5,1.000
+F,main-06,4,INTRO to VERSE_1,1,5,0.800
+F,main-06,4,VERSE_1 to CHORUS_1,1,5,1.000
+F,main-06,4,CHORUS_1 to VERSE_2,1,5,0.200
+F,main-06,4,VERSE_2 to CHORUS_2,1,5,0.200
+F,main-06,4,CHORUS_2 to SOLO,0,5,0.800
+F,main-06,4,SOLO to CHORUS_3,0,5,0.600
+F,main-06,5,"high point in CHORUS_1, CHORUS_2, CHORUS_3",0,5,0.200
+F,main-06,10,chords of INTRO,1,5,0.000
+F,main-06,10,chords of VERSE_1,1,5,0.000
+F,main-06,10,chords of CHORUS_1,1,5,0.000
+F,main-06,10,chords of VERSE_2,1,5,0.000
+F,main-06,10,chords of CHORUS_2,1,5,0.000
+F,main-06,10,chords of SOLO,1,5,0.000
+F,main-06,10,chords of CHORUS_3,1,5,0.000
+F,main-07,7,BASS register,1,5,0.200
+F,main-07,7,PIANO register,1,5,0.800
+F,main-07,6,HORN silent in INTRO,1,5,0.800
+F,main-07,6,HORN silent in SOLO,1,5,0.400
+F,main-07,7,HORN register,1,5,0.000
+F,main-07,6,SOLO silent in INTRO,1,5,1.000
+F,main-07,6,SOLO silent in HEAD_1,1,5,1.000
+F,main-07,6,SOLO silent in HEAD_2,1,5,0.400
+F,main-07,7,SOLO register,1,5,0.200
+F,main-07,1,HORN plays HEAD again,1,5,0.800
+F,main-07,3,INTRO energy 0.3 to 0.5,1,5,1.000
+F,main-07,4,INTRO to HEAD_1,1,5,1.000
+F,main-07,4,HEAD_1 to SOLO,1,5,0.800
+F,main-07,4,SOLO to HEAD_2,1,5,0.400
+F,main-07,5,high point in SOLO,1,5,0.400
+F,main-07,10,chords of INTRO,1,5,0.400
+F,main-07,10,chords of HEAD_1,1,5,0.400
+F,main-07,10,chords of SOLO,1,5,0.400
+F,main-07,10,chords of HEAD_2,1,5,0.400
+F,main-08,7,BASS register,1,5,0.200
+F,main-08,7,PIANO register,1,5,0.800
+F,main-08,6,LEAD silent in INTRO,1,5,0.800
+F,main-08,6,LEAD silent in SOLO,1,5,0.400
+F,main-08,7,LEAD register,0,5,0.200
+F,main-08,6,SOLO silent in INTRO,1,5,1.000
+F,main-08,6,SOLO silent in HEAD_1,1,5,1.000
+F,main-08,6,SOLO silent in HEAD_2,1,5,0.400
+F,main-08,7,SOLO register,1,5,0.200
+F,main-08,1,LEAD plays HEAD again,1,5,0.800
+F,main-08,3,INTRO energy 0.3 to 0.5,1,5,1.000
+F,main-08,4,INTRO to HEAD_1,1,5,1.000
+F,main-08,4,HEAD_1 to SOLO,1,5,0.800
+F,main-08,4,SOLO to HEAD_2,1,5,0.400
+F,main-08,5,high point in SOLO,1,5,0.400
+F,main-08,10,chords of INTRO,1,5,0.400
+F,main-08,10,chords of HEAD_1,1,5,0.400
+F,main-08,10,chords of SOLO,1,5,0.400
+F,main-08,10,chords of HEAD_2,1,5,0.400
+F,main-09,7,PIANO register,1,5,0.800
+F,main-09,6,BASS silent in INTRO,1,5,0.000
+F,main-09,7,BASS register,1,5,0.200
+F,main-09,6,DRUMS silent in INTRO,1,5,0.200
+F,main-09,6,LEAD silent in INTRO,1,5,0.800
+F,main-09,6,LEAD silent in SOLO,1,5,0.400
+F,main-09,7,LEAD register,1,5,0.200
+F,main-09,6,SOLO silent in INTRO,1,5,1.000
+F,main-09,6,SOLO silent in HEAD_1,1,5,1.000
+F,main-09,6,SOLO silent in HEAD_2,1,5,0.400
+F,main-09,7,SOLO register,1,5,0.000
+F,main-09,1,LEAD plays HEAD again,1,5,0.800
+F,main-09,3,INTRO energy 0.3 to 0.5,1,5,1.000
+F,main-09,4,INTRO to HEAD_1,1,5,1.000
+F,main-09,4,HEAD_1 to SOLO,1,5,0.800
+F,main-09,4,SOLO to HEAD_2,1,5,0.400
+F,main-09,5,high point in SOLO,1,5,0.400
+F,main-09,10,chords of INTRO,1,5,0.400
+F,main-09,10,chords of HEAD_1,1,5,0.400
+F,main-09,10,chords of SOLO,1,5,0.400
+F,main-09,10,chords of HEAD_2,1,5,0.400
+F,main-10,7,GUITAR register,1,2,1.000
+F,main-10,6,BASS silent in INTRO,1,5,0.000
+F,main-10,7,BASS register,1,5,0.000
+F,main-10,6,FIDDLE silent in INTRO,1,5,1.000
+F,main-10,6,FIDDLE silent in OUTRO,1,5,0.400
+F,main-10,7,FIDDLE register,1,5,0.000
+F,main-10,1,FIDDLE plays TUNE again,1,5,0.400
+F,main-10,1,FIDDLE plays REFRAIN_TUNE again,1,5,1.000
+F,main-10,3,INTRO energy 0.3 to 0.5,1,5,1.000
+F,main-10,3,OUTRO energy 0.5 to 0.25,1,5,0.200
+F,main-10,4,INTRO to VERSE_1,1,5,1.000
+F,main-10,4,VERSE_1 to REFRAIN_1,1,5,1.000
+F,main-10,4,REFRAIN_1 to VERSE_2,1,5,1.000
+F,main-10,4,VERSE_2 to REFRAIN_2,1,5,0.800
+F,main-10,4,REFRAIN_2 to OUTRO,1,5,0.400
+F,main-10,5,"high point in REFRAIN_1, REFRAIN_2",1,5,0.400
+F,main-10,10,chords of INTRO,1,5,0.000
+F,main-10,10,chords of VERSE_1,1,5,0.000
+F,main-10,10,chords of REFRAIN_1,1,5,0.000
+F,main-10,10,chords of VERSE_2,1,5,0.000
+F,main-10,10,chords of REFRAIN_2,1,5,0.000
+F,main-10,10,chords of OUTRO,1,5,0.000
+F,main-11,7,DRONE register,1,10,0.000
+F,main-11,7,GUITAR register,1,7,0.000
+F,main-11,7,PIPE register,1,11,0.091
+F,main-11,1,PIPE plays TUNE again,1,11,0.000
+F,main-11,4,VERSE_2 to REFRAIN_1,1,11,0.727
+F,main-11,4,REFRAIN_1 to VERSE_3,1,11,0.364
+F,main-11,4,VERSE_3 to REFRAIN_2,1,11,0.273
+F,main-11,5,"high point in REFRAIN_1, REFRAIN_2",1,11,0.455
+F,main-11,10,chords of VERSE_1,1,11,0.000
+F,main-11,10,chords of VERSE_2,1,11,0.000
+F,main-11,10,chords of REFRAIN_1,1,11,0.000
+F,main-11,10,chords of VERSE_3,1,11,0.000
+F,main-11,10,chords of REFRAIN_2,1,11,0.000
+F,main-12,7,GUITAR register,1,7,0.429
+F,main-12,7,BASS register,1,10,0.300
+F,main-12,7,VOICE register,1,11,0.455
+F,main-12,1,VOICE plays VERSE_TUNE again,1,11,0.091
+F,main-12,1,VOICE plays REFRAIN_TUNE again,1,11,0.636
+F,main-12,4,VERSE_2 to REFRAIN_1,1,11,0.727
+F,main-12,4,REFRAIN_1 to VERSE_3,1,11,0.364
+F,main-12,4,VERSE_3 to REFRAIN_2,1,11,0.273
+F,main-12,5,"high point in REFRAIN_1, REFRAIN_2",1,11,0.455
+F,main-12,10,chords of VERSE_1,1,11,0.091
+F,main-12,10,chords of VERSE_2,1,11,0.091
+F,main-12,10,chords of REFRAIN_1,1,11,0.091
+F,main-12,10,chords of VERSE_3,1,11,0.091
+F,main-12,10,chords of REFRAIN_2,1,11,0.091
+F,main-13,7,LOW register,1,5,0.000
+F,main-13,6,PULSE silent in OPENING,1,2,0.000
+F,main-13,6,PULSE silent in FADE,1,2,0.000
+F,main-13,6,BELL silent in OPENING,1,5,0.200
+F,main-13,7,BELL register,1,5,0.000
+F,main-13,1,BELL plays BELL_LINE again,0,5,0.000
+F,main-13,3,OPENING energy 0.3 to 0.5,1,5,0.800
+F,main-13,3,FADE energy 0.5 to 0.25,1,5,1.000
+F,main-13,4,OPENING to SWELL,1,5,1.000
+F,main-13,4,SWELL to FADE,1,5,0.800
+F,main-13,5,high point in SWELL,1,5,0.800
+F,main-13,10,chords of OPENING,1,5,0.200
+F,main-13,10,chords of SWELL,1,5,0.000
+F,main-13,11,SWELL,1,5,0.800
+F,main-13,10,chords of FADE,1,5,0.000
+F,main-13,11,FADE,1,5,1.000
+F,main-14,7,PULSE register,1,5,0.200
+F,main-14,6,HIGH silent in OPENING,1,5,0.200
+F,main-14,7,HIGH register,1,5,0.000
+F,main-14,1,HIGH plays HIGH_LINE again,0,5,0.000
+F,main-14,3,OPENING energy 0.3 to 0.5,1,5,0.800
+F,main-14,3,FADE energy 0.5 to 0.25,1,5,1.000
+F,main-14,4,OPENING to SWELL,1,5,1.000
+F,main-14,4,SWELL to FADE,1,5,0.800
+F,main-14,5,high point in SWELL,1,5,0.800
+F,main-14,10,chords of OPENING,1,5,0.200
+F,main-14,10,chords of SWELL,1,5,0.000
+F,main-14,11,SWELL,0,5,1.000
+F,main-14,10,chords of FADE,1,5,0.000
+F,main-14,11,FADE,1,5,1.000
+F,main-15,6,ARP silent in DRIFT_1,1,5,0.000
+F,main-15,6,ARP silent in DRIFT_2,1,5,0.000
+F,main-15,6,MELODY silent in DRIFT_1,1,11,0.000
+F,main-15,6,MELODY silent in DRIFT_2,1,11,0.000
+F,main-15,7,MELODY register,1,11,0.000
+F,main-15,4,DRIFT_1 to BLOOM,1,11,1.000
+F,main-15,4,BLOOM to DRIFT_2,1,11,0.545
+F,main-15,5,high point in BLOOM,1,11,0.545
+F,main-15,10,chords of DRIFT_1,1,11,0.091
+F,main-15,10,chords of BLOOM,1,11,0.091
+F,main-15,10,chords of DRIFT_2,1,11,0.000
+F,main-16,6,DRUMS silent in BREAK,1,4,0.000
+F,main-16,6,BASS silent in INTRO,1,5,0.200
+F,main-16,7,BASS register,1,5,0.000
+F,main-16,6,STABS silent in INTRO,1,2,0.500
+F,main-16,7,STABS register,1,2,0.000
+F,main-16,6,LEAD silent in INTRO,1,5,0.800
+F,main-16,6,LEAD silent in BUILD,1,5,0.800
+F,main-16,6,LEAD silent in BREAK,1,5,0.600
+F,main-16,6,LEAD silent in OUTRO,1,5,0.200
+F,main-16,7,LEAD register,1,5,0.000
+F,main-16,1,LEAD plays HOOK again,1,5,0.400
+F,main-16,3,INTRO energy 0.3 to 0.5,1,5,1.000
+F,main-16,3,OUTRO energy 0.5 to 0.25,1,5,1.000
+F,main-16,4,INTRO to BUILD,1,5,1.000
+F,main-16,4,BUILD to DROP_1,1,5,1.000
+F,main-16,4,DROP_1 to BREAK,1,5,0.600
+F,main-16,4,BREAK to DROP_2,1,5,0.600
+F,main-16,4,DROP_2 to OUTRO,1,5,1.000
+F,main-16,5,"high point in DROP_1, DROP_2",1,5,0.800
+F,main-16,10,chords of INTRO,0,5,0.000
+F,main-16,10,chords of BUILD,1,5,0.000
+F,main-16,11,BUILD,1,5,0.400
+F,main-16,10,chords of DROP_1,1,5,0.000
+F,main-16,11,DROP_1,1,5,1.000
+F,main-16,10,chords of BREAK,1,5,0.000
+F,main-16,11,BREAK,1,5,0.600
+F,main-16,10,chords of DROP_2,1,5,0.000
+F,main-16,11,DROP_2,1,5,0.600
+F,main-16,10,chords of OUTRO,1,5,0.000
+F,main-17,6,BASS silent in INTRO,1,10,0.300
+F,main-17,7,BASS register,1,10,0.300
+F,main-17,7,CHORDS register,1,7,0.143
+F,main-17,6,LEAD silent in INTRO,1,10,0.500
+F,main-17,6,LEAD silent in GROOVE_1,1,10,0.100
+F,main-17,6,LEAD silent in BREAK,1,10,0.200
+F,main-17,7,LEAD register,1,10,0.000
+F,main-17,3,INTRO energy 0.3 to 0.5,1,10,0.900
+F,main-17,4,INTRO to GROOVE_1,1,10,1.000
+F,main-17,4,GROOVE_1 to BREAK,1,10,0.200
+F,main-17,4,BREAK to GROOVE_2,1,10,0.500
+F,main-17,5,"high point in GROOVE_1, GROOVE_2",1,10,0.500
+F,main-17,10,chords of INTRO,1,10,0.000
+F,main-17,10,chords of GROOVE_1,1,10,0.000
+F,main-17,10,chords of BREAK,1,10,0.000
+F,main-17,11,BREAK,1,10,0.200
+F,main-17,10,chords of GROOVE_2,1,10,0.000
+F,main-18,6,DRUMS silent in BREAK,1,7,0.000
+F,main-18,6,BASS silent in INTRO,1,10,0.300
+F,main-18,7,BASS register,1,10,0.300
+F,main-18,6,CHORDS silent in INTRO,1,5,0.000
+F,main-18,7,CHORDS register,1,5,0.200
+F,main-18,6,LEAD silent in INTRO,1,10,0.500
+F,main-18,6,LEAD silent in GROOVE_1,1,10,0.100
+F,main-18,6,LEAD silent in BREAK,1,10,0.200
+F,main-18,7,LEAD register,1,10,0.200
+F,main-18,3,INTRO energy 0.3 to 0.5,1,10,0.900
+F,main-18,4,INTRO to GROOVE_1,1,10,1.000
+F,main-18,4,GROOVE_1 to BREAK,1,10,0.200
+F,main-18,4,BREAK to GROOVE_2,1,10,0.500
+F,main-18,5,"high point in GROOVE_1, GROOVE_2",1,10,0.500
+F,main-18,10,chords of INTRO,0,10,0.100
+F,main-18,10,chords of GROOVE_1,1,10,0.100
+F,main-18,10,chords of BREAK,1,10,0.000
+F,main-18,11,BREAK,1,10,0.200
+F,main-18,10,chords of GROOVE_2,1,10,0.000
+F,main-19,7,BASS register,1,5,0.000
+F,main-19,7,KEYS register,1,2,0.000
+F,main-19,6,LEAD silent in VERSE_1,1,5,0.200
+F,main-19,6,LEAD silent in VERSE_2,1,5,0.200
+F,main-19,6,LEAD silent in OUTRO,1,5,0.200
+F,main-19,7,LEAD register,1,5,0.000
+F,main-19,1,LEAD plays MOTIF_A again,1,5,1.000
+F,main-19,3,OUTRO energy 0.5 to 0.25,0,5,0.800
+F,main-19,4,VERSE_1 to HOOK_1,1,5,1.000
+F,main-19,4,HOOK_1 to VERSE_2,1,5,0.400
+F,main-19,4,VERSE_2 to HOOK_2,1,5,1.000
+F,main-19,4,HOOK_2 to OUTRO,1,5,0.400
+F,main-19,5,"high point in HOOK_1, HOOK_2",1,5,0.400
+F,main-19,10,chords of VERSE_1,1,5,0.400
+F,main-19,10,chords of HOOK_1,1,5,0.400
+F,main-19,10,chords of VERSE_2,1,5,0.400
+F,main-19,10,chords of HOOK_2,1,5,0.400
+F,main-19,10,chords of OUTRO,1,5,0.200
+F,main-20,6,DRUMS silent in INTRO,1,5,0.200
+F,main-20,7,SUB register,1,5,0.200
+F,main-20,7,PIANO register,0,5,0.000
+F,main-20,6,LEAD silent in INTRO,1,5,0.800
+F,main-20,6,LEAD silent in VERSE_1,1,5,0.000
+F,main-20,6,LEAD silent in VERSE_2,1,5,0.000
+F,main-20,7,LEAD register,1,5,0.000
+F,main-20,1,PIANO plays FIGURE again,1,5,0.400
+F,main-20,3,INTRO energy 0.3 to 0.5,1,5,1.000
+F,main-20,4,INTRO to VERSE_1,1,5,1.000
+F,main-20,4,VERSE_1 to HOOK_1,1,5,0.600
+F,main-20,4,HOOK_1 to VERSE_2,1,5,0.600
+F,main-20,4,VERSE_2 to HOOK_2,1,5,0.200
+F,main-20,5,"high point in HOOK_1, HOOK_2",1,5,0.800
+F,main-20,10,chords of INTRO,1,5,0.000
+F,main-20,10,chords of VERSE_1,1,5,0.000
+F,main-20,10,chords of HOOK_1,1,5,0.000
+F,main-20,10,chords of VERSE_2,1,5,0.000
+F,main-20,10,chords of HOOK_2,1,5,0.000
+F,main-21,6,DRUMS silent in OUTRO,1,4,0.000
+F,main-21,8,DRUMS busier in VERSE_2,1,4,0.750
+F,main-21,6,BASS silent in OUTRO,1,5,0.000
+F,main-21,7,BASS register,1,5,0.000
+F,main-21,7,KEYS register,1,2,0.000
+F,main-21,6,LEAD silent in VERSE_1,1,5,0.200
+F,main-21,6,LEAD silent in VERSE_2,1,5,0.200
+F,main-21,6,LEAD silent in OUTRO,1,5,0.200
+F,main-21,7,LEAD register,0,5,0.000
+F,main-21,1,LEAD plays HOOK_LINE again,1,5,1.000
+F,main-21,3,OUTRO energy 0.5 to 0.25,1,5,0.600
+F,main-21,4,VERSE_1 to HOOK_1,1,5,1.000
+F,main-21,4,HOOK_1 to VERSE_2,1,5,0.400
+F,main-21,4,VERSE_2 to HOOK_2,1,5,1.000
+F,main-21,4,HOOK_2 to OUTRO,1,5,0.400
+F,main-21,5,"high point in HOOK_1, HOOK_2",1,5,0.400
+F,main-21,10,chords of VERSE_1,1,5,0.400
+F,main-21,10,chords of HOOK_1,1,5,0.400
+F,main-21,10,chords of VERSE_2,1,5,0.400
+F,main-21,10,chords of HOOK_2,1,5,0.400
+F,main-21,10,chords of OUTRO,1,5,0.200
+F,main-22,7,VIOLIN register,0,8,0.000
+F,main-22,6,VIOLA silent in EXPOSITION,1,8,0.125
+F,main-22,6,VIOLA silent in CODA,1,8,0.125
+F,main-22,7,VIOLA register,0,8,0.000
+F,main-22,7,CELLO register,1,8,0.125
+F,main-22,7,PIANO register,1,4,0.250
+F,main-22,1,VIOLIN plays MOTIF_A again,1,8,0.125
+F,main-22,1,VIOLA plays ANSWER again,1,8,0.250
+F,main-22,2,ANSWER from MOTIF_A TRANSPOSE -7,1,8,0.000
+F,main-22,3,CODA energy 0.5 to 0.25,1,8,0.750
+F,main-22,4,EXPOSITION to EPISODE,1,8,1.000
+F,main-22,4,EPISODE to RETURN,1,8,0.250
+F,main-22,4,RETURN to CODA,1,8,0.250
+F,main-22,5,high point in EPISODE,1,8,0.250
+F,main-22,10,chords of EXPOSITION,1,8,0.250
+F,main-22,10,chords of EPISODE,1,8,0.000
+F,main-22,10,chords of RETURN,1,8,0.125
+F,main-22,10,chords of CODA,1,8,0.125
+F,main-23,7,CELLO register,1,8,0.125
+F,main-23,7,PIANO register,1,4,0.250
+F,main-23,7,LEAD register,0,8,0.125
+F,main-23,1,LEAD plays MINUET again,1,8,0.125
+F,main-23,3,CODA energy 0.5 to 0.25,1,8,0.750
+F,main-23,4,EXPOSITION to EPISODE,1,8,1.000
+F,main-23,4,EPISODE to RETURN,1,8,0.250
+F,main-23,4,RETURN to CODA,1,8,0.250
+F,main-23,5,high point in EPISODE,1,8,0.250
+F,main-23,10,chords of EXPOSITION,1,8,0.125
+F,main-23,10,chords of EPISODE,1,8,0.000
+F,main-23,10,chords of RETURN,1,8,0.000
+F,main-23,10,chords of CODA,1,8,0.000
+F,main-24,6,VIOLIN silent in EPISODE,1,8,0.000
+F,main-24,7,VIOLIN register,0,8,0.000
+F,main-24,6,VIOLA silent in EXPOSITION,1,8,0.125
+F,main-24,6,VIOLA silent in RETURN,1,8,0.000
+F,main-24,6,VIOLA silent in CODA,1,8,0.125
+F,main-24,7,VIOLA register,0,8,0.000
+F,main-24,7,CELLO register,1,8,0.000
+F,main-24,7,PIANO register,1,4,0.000
+F,main-24,1,VIOLIN plays MOTIF_A again,0,8,0.000
+F,main-24,2,REPLY from MOTIF_A TRANSPOSE 7,0,8,0.000
+F,main-24,3,CODA energy 0.5 to 0.25,1,8,0.750
+F,main-24,4,EXPOSITION to EPISODE,1,8,1.000
+F,main-24,4,EPISODE to RETURN,1,8,0.250
+F,main-24,4,RETURN to CODA,1,8,0.250
+F,main-24,5,high point in EPISODE,1,8,0.250
+F,main-24,10,chords of EXPOSITION,1,8,0.125
+F,main-24,10,chords of EPISODE,1,8,0.000
+F,main-24,10,chords of RETURN,1,8,0.250
+F,main-24,10,chords of CODA,1,8,0.250
+D,P001,6,MELODY silent in INTRO,1,10,0.500
+D,P001,7,MELODY register,1,10,0.900
+D,P001,7,ARPEGGIO register,1,4,0.250
+D,P001,8,ARPEGGIO thinner in INTRO,1,3,1.000
+D,P001,8,ARPEGGIO busier in RISE,1,4,0.750
+D,P001,8,ARPEGGIO busier in CLIMAX,1,4,1.000
+D,P001,8,ARPEGGIO thinner in FADE,1,4,0.500
+D,P001,7,LEFT_HAND register,1,10,1.000
+D,P001,8,LEFT_HAND busier in CLIMAX,1,10,0.900
+D,P001,8,LEFT_HAND thinner in FADE,1,10,0.400
+D,P001,7,PAD register,1,7,0.143
+D,P001,6,STRINGS silent in INTRO,1,10,0.700
+D,P001,6,STRINGS silent in REVERIE,1,10,0.200
+D,P001,6,STRINGS silent in FADE,1,10,0.200
+D,P001,7,STRINGS register,1,10,0.800
+D,P001,1,MELODY plays MAIN again,1,10,0.300
+D,P001,2,HOPE from MAIN TRANSPOSE 12,1,10,0.000
+D,P001,2,ECHO from MAIN RETROGRADE,1,10,0.100
+D,P001,3,INTRO energy 0.15 to 0.3,0,10,1.000
+D,P001,3,REVERIE energy 0.3 to 0.45,0,10,1.000
+D,P001,3,RISE energy 0.45 to 0.75,1,10,0.400
+D,P001,3,CLIMAX energy 0.8 to 0.9,1,10,0.800
+D,P001,3,FADE energy 0.4 to 0.08,1,10,0.700
+D,P001,4,INTRO to REVERIE,1,10,1.000
+D,P001,4,REVERIE to RISE,1,10,0.700
+D,P001,4,RISE to CLIMAX,1,10,0.700
+D,P001,4,CLIMAX to FADE,1,10,0.700
+D,P001,5,high point in CLIMAX,1,10,0.500
+D,P001,10,chords of INTRO,1,10,0.000
+D,P001,10,chords of REVERIE,1,10,0.100
+D,P001,10,chords of RISE,1,10,0.000
+D,P001,11,RISE,1,10,0.400
+D,P001,10,chords of CLIMAX,1,10,0.000
+D,P001,11,CLIMAX,1,10,0.500
+D,P001,10,chords of FADE,1,10,0.100
+D,P001,9,PLAGAL at the end of FADE,1,10,0.300
+D,P001,11,FADE,1,10,0.700
+D,P002,6,LEAD silent in INTRO,1,10,0.900
+D,P002,6,LEAD silent in OUTRO,1,10,0.300
+D,P002,7,LEAD register,1,10,0.300
+D,P002,7,KEYS register,1,5,0.000
+D,P002,7,BASS register,1,10,0.100
+D,P002,8,DRUMS thinner in INTRO,1,7,0.714
+D,P002,6,ARP silent in VERSE1,1,4,0.250
+D,P002,6,ARP silent in VERSE2,1,4,0.000
+D,P002,7,ARP register,1,4,0.250
+D,P002,1,LEAD plays HOOK again,1,10,0.400
+D,P002,3,INTRO energy 0.4 to 0.6,1,10,0.600
+D,P002,3,PRE1 energy 0.6 to 0.8,1,10,0.500
+D,P002,3,PRE2 energy 0.65 to 0.85,1,10,0.300
+D,P002,3,OUTRO energy 0.7 to 0.4,1,10,0.700
+D,P002,4,VERSE1 to PRE1,1,10,0.800
+D,P002,4,PRE1 to CHORUS1,1,10,0.600
+D,P002,4,CHORUS1 to VERSE2,1,10,0.200
+D,P002,4,VERSE2 to PRE2,1,10,0.600
+D,P002,4,PRE2 to CHORUS2,1,10,0.600
+D,P002,4,CHORUS2 to OUTRO,1,10,0.700
+D,P002,5,high point in CHORUS2,1,10,0.200
+D,P002,10,chords of INTRO,1,10,0.100
+D,P002,10,chords of VERSE1,1,10,0.000
+D,P002,10,chords of PRE1,1,10,0.000
+D,P002,10,chords of CHORUS1,1,10,0.000
+D,P002,10,chords of VERSE2,1,10,0.000
+D,P002,10,chords of PRE2,1,10,0.100
+D,P002,10,chords of CHORUS2,1,10,0.000
+D,P002,10,chords of OUTRO,1,10,0.000
+D,P002,9,AUTHENTIC at the end of OUTRO,0,10,0.300
+D,P003,6,STRINGS silent in STOP1,1,1,0.000
+D,P003,6,STRINGS silent in STOP2,1,1,0.000
+D,P003,7,STRINGS register,1,1,1.000
+D,P003,8,STRINGS thinner in INTRO,1,1,1.000
+D,P003,8,STRINGS busier in CLIMAX,1,1,1.000
+D,P003,7,LOW_STRINGS register,1,5,1.000
+D,P003,8,DRUMS thinner in INTRO,1,4,0.750
+D,P003,8,DRUMS thinner in END,1,4,0.250
+D,P003,6,BRASS silent in INTRO,1,5,0.800
+D,P003,6,BRASS silent in CHASE_A,1,5,0.000
+D,P003,6,BRASS silent in STOP1,1,5,0.000
+D,P003,6,BRASS silent in STOP2,1,5,0.600
+D,P003,7,BRASS register,1,5,0.400
+D,P003,6,PAD silent in CHASE_A,1,3,0.333
+D,P003,3,INTRO energy 0.3 to 0.6,1,5,1.000
+D,P003,3,CHASE_A energy 0.6 to 0.75,1,5,0.800
+D,P003,3,CHASE_B energy 0.75 to 0.9,1,5,0.400
+D,P003,3,CLIMAX energy 0.9 to 1.0,1,5,0.600
+D,P003,3,END energy 0.8 to 0.4,1,5,0.600
+D,P003,4,INTRO to CHASE_A,1,5,1.000
+D,P003,4,CHASE_A to STOP1,1,5,0.000
+D,P003,4,STOP1 to CHASE_B,1,5,0.200
+D,P003,4,CHASE_B to STOP2,1,5,0.400
+D,P003,4,STOP2 to CLIMAX,1,5,0.800
+D,P003,4,CLIMAX to END,1,5,1.000
+D,P003,5,high point in CLIMAX,1,5,0.200
+D,P003,10,chords of INTRO,1,5,0.000
+D,P003,10,chords of CHASE_A,1,5,0.000
+D,P003,10,chords of STOP1,0,5,0.000
+D,P003,11,STOP1,1,5,0.000
+D,P003,10,chords of CHASE_B,0,5,0.000
+D,P003,10,chords of STOP2,0,5,0.000
+D,P003,11,STOP2,1,5,0.400
+D,P003,10,chords of CLIMAX,0,5,0.000
+D,P003,11,CLIMAX,1,5,0.200
+D,P003,10,chords of END,1,5,0.200
+D,P003,9,AUTHENTIC at the end of END,0,5,0.200
+D,P004,7,BASS register,1,4,1.000
+D,P004,8,DRUMS thinner in INTRO,1,4,1.000
+D,P004,8,DRUMS busier in SOLO,1,4,0.250
+D,P004,8,DRUMS thinner in OUTRO,1,4,0.750
+D,P004,7,COMP register,1,4,0.250
+D,P004,8,COMP thinner in SOLO,1,4,0.750
+D,P004,6,MELODY silent in INTRO,1,4,1.000
+D,P004,6,MELODY silent in OUTRO,1,4,0.750
+D,P004,7,MELODY register,1,4,0.500
+D,P004,1,BASS plays WALK again,1,4,0.250
+D,P004,1,MELODY plays TUNE again,1,4,0.000
+D,P004,3,INTRO energy 0.2 to 0.35,1,4,0.750
+D,P004,3,SOLO energy 0.5 to 0.65,1,4,0.750
+D,P004,3,HEAD_OUT energy 0.45 to 0.35,1,4,0.250
+D,P004,3,OUTRO energy 0.3 to 0.15,1,4,1.000
+D,P004,4,INTRO to HEAD,1,4,1.000
+D,P004,4,HEAD to SOLO,1,4,0.750
+D,P004,4,SOLO to HEAD_OUT,1,4,0.000
+D,P004,4,HEAD_OUT to OUTRO,1,4,1.000
+D,P004,5,high point in SOLO,1,4,0.000
+D,P004,10,chords of INTRO,1,4,0.250
+D,P004,10,chords of HEAD,1,4,0.000
+D,P004,10,chords of SOLO,1,4,0.000
+D,P004,10,chords of HEAD_OUT,1,4,0.000
+D,P004,10,chords of OUTRO,1,4,0.500
+D,P004,9,AUTHENTIC at the end of OUTRO,0,4,0.000
+D,P005,8,DRUMS thinner in BREAK,1,4,0.000
+D,P005,8,DRUMS thinner in OUTRO,1,4,0.500
+D,P005,6,BASS silent in INTRO,1,4,0.000
+D,P005,6,BASS silent in BREAK,1,4,0.000
+D,P005,7,BASS register,1,4,0.000
+D,P005,7,STAB register,1,4,0.250
+D,P005,6,PAD silent in GROOVE,1,3,0.000
+D,P005,6,LEAD silent in INTRO,1,4,0.750
+D,P005,6,LEAD silent in GROOVE,1,4,0.000
+D,P005,6,LEAD silent in BREAK,1,4,0.000
+D,P005,6,LEAD silent in OUTRO,1,4,0.000
+D,P005,7,LEAD register,1,4,0.000
+D,P005,3,INTRO energy 0.3 to 0.55,1,4,1.000
+D,P005,3,BREAK energy 0.35 to 0.7,0,4,0.750
+D,P005,3,OUTRO energy 0.6 to 0.2,1,4,1.000
+D,P005,4,INTRO to GROOVE,1,4,1.000
+D,P005,4,GROOVE to BREAK,1,4,0.000
+D,P005,4,BREAK to DROP,1,4,0.500
+D,P005,4,DROP to OUTRO,1,4,0.750
+D,P005,5,high point in DROP,1,4,0.500
+D,P005,10,chords of INTRO,1,4,0.000
+D,P005,10,chords of GROOVE,1,4,0.000
+D,P005,10,chords of BREAK,1,4,0.000
+D,P005,11,BREAK,1,4,0.000
+D,P005,10,chords of DROP,1,4,0.000
+D,P005,11,DROP,1,4,0.500
+D,P005,10,chords of OUTRO,1,4,0.000
+D,P006,6,MUSICBOX silent in INTRO,1,5,0.800
+D,P006,6,MUSICBOX silent in OUTRO,1,5,0.400
+D,P006,7,MUSICBOX register,1,5,0.800
+D,P006,6,TWINKLE silent in A,1,0,
+D,P006,6,TWINKLE silent in A2,1,0,
+D,P006,7,TWINKLE register,1,0,
+D,P006,8,TWINKLE thinner in B,1,0,
+D,P006,7,PAD register,1,3,0.000
+D,P006,6,BASS silent in INTRO,1,5,0.000
+D,P006,7,BASS register,1,5,0.400
+D,P006,1,MUSICBOX plays LULL again,1,5,0.200
+D,P006,3,INTRO energy 0.2 to 0.3,1,5,0.600
+D,P006,3,OUTRO energy 0.25 to 0.1,1,5,0.600
+D,P006,4,INTRO to A,1,5,0.800
+D,P006,4,B to A2,1,5,0.400
+D,P006,4,A2 to OUTRO,1,5,1.000
+D,P006,5,high point in B,1,5,0.400
+D,P006,10,chords of INTRO,1,5,0.200
+D,P006,10,chords of A,1,5,0.200
+D,P006,10,chords of B,1,5,0.000
+D,P006,10,chords of A2,1,5,0.200
+D,P006,10,chords of OUTRO,1,5,0.000
+D,P006,9,AUTHENTIC at the end of OUTRO,0,5,0.200
+D,P007,8,DRUMS thinner in INTRO,1,4,0.750
+D,P007,6,BASS silent in INTRO,1,5,0.400
+D,P007,7,BASS register,1,5,0.000
+D,P007,7,GUITAR register,1,2,0.000
+D,P007,6,LEAD silent in INTRO,1,5,0.800
+D,P007,6,LEAD silent in VERSE1,1,5,0.600
+D,P007,6,LEAD silent in VERSE2,1,5,0.400
+D,P007,6,LEAD silent in BRIDGE,1,5,0.000
+D,P007,6,LEAD silent in OUTRO,1,5,0.600
+D,P007,7,LEAD register,1,5,0.400
+D,P007,6,SOLO silent in INTRO,1,5,1.000
+D,P007,6,SOLO silent in VERSE1,1,5,0.600
+D,P007,6,SOLO silent in CHORUS1,1,5,0.000
+D,P007,6,SOLO silent in VERSE2,1,5,0.400
+D,P007,6,SOLO silent in CHORUS2,1,5,0.400
+D,P007,6,SOLO silent in OUTRO,1,5,0.600
+D,P007,7,SOLO register,1,5,0.800
+D,P007,1,LEAD plays HOOK again,1,5,0.400
+D,P007,3,INTRO energy 0.5 to 0.7,1,5,0.800
+D,P007,3,VERSE2 energy 0.75 to 0.85,1,5,0.400
+D,P007,3,BRIDGE energy 0.8 to 0.95,0,5,0.400
+D,P007,3,OUTRO energy 0.9 to 0.6,1,5,0.600
+D,P007,4,INTRO to VERSE1,1,5,1.000
+D,P007,4,VERSE1 to CHORUS1,1,5,1.000
+D,P007,4,VERSE2 to CHORUS2,1,5,0.600
+D,P007,4,BRIDGE to OUTRO,1,5,1.000
+D,P007,5,high point in CHORUS2,0,5,0.200
+D,P007,10,chords of INTRO,1,5,0.000
+D,P007,10,chords of VERSE1,1,5,0.000
+D,P007,10,chords of CHORUS1,1,5,0.000
+D,P007,10,chords of VERSE2,1,5,0.000
+D,P007,10,chords of CHORUS2,1,5,0.000
+D,P007,10,chords of BRIDGE,1,5,0.200
+D,P007,10,chords of OUTRO,1,5,0.200
+D,P007,9,AUTHENTIC at the end of OUTRO,0,5,0.200
+D,P008,8,DRUMS thinner in INTRO,1,4,0.750
+D,P008,8,DRUMS thinner in OUTRO,1,4,0.250
+D,P008,7,BASS register,1,5,0.000
+D,P008,7,CLAV register,1,0,
+D,P008,6,KEYS silent in INTRO,1,2,0.500
+D,P008,6,KEYS silent in VERSE,1,2,0.000
+D,P008,6,KEYS silent in VERSE2,1,2,0.000
+D,P008,6,KEYS silent in OUTRO,1,2,0.000
+D,P008,6,LEAD silent in INTRO,1,5,0.800
+D,P008,6,LEAD silent in VERSE,1,5,0.600
+D,P008,6,LEAD silent in BRIDGE,1,5,0.400
+D,P008,6,LEAD silent in VERSE2,1,5,0.200
+D,P008,6,LEAD silent in OUTRO,1,5,0.600
+D,P008,7,LEAD register,1,5,0.000
+D,P008,6,PAD silent in INTRO,1,3,0.667
+D,P008,6,PAD silent in VERSE,1,3,0.000
+D,P008,6,PAD silent in CHORUS,1,3,0.000
+D,P008,6,PAD silent in VERSE2,1,3,0.000
+D,P008,6,PAD silent in CHORUS2,1,3,0.000
+D,P008,1,CLAV plays RIFF again,1,0,
+D,P008,1,LEAD plays HOOK again,1,5,0.600
+D,P008,3,INTRO energy 0.4 to 0.6,1,5,0.800
+D,P008,3,BRIDGE energy 0.6 to 0.85,1,5,0.800
+D,P008,3,OUTRO energy 0.7 to 0.3,1,5,0.600
+D,P008,4,INTRO to VERSE,1,5,1.000
+D,P008,4,VERSE to CHORUS,1,5,1.000
+D,P008,4,VERSE2 to CHORUS2,1,5,0.800
+D,P008,4,CHORUS2 to OUTRO,1,5,1.000
+D,P008,5,high point in CHORUS2,1,5,0.600
+D,P008,10,chords of INTRO,1,5,0.000
+D,P008,10,chords of VERSE,1,5,0.000
+D,P008,10,chords of CHORUS,1,5,0.000
+D,P008,10,chords of BRIDGE,1,5,0.000
+D,P008,9,HALF at the end of BRIDGE,0,5,0.000
+D,P008,10,chords of VERSE2,1,5,0.000
+D,P008,10,chords of CHORUS2,1,5,0.000
+D,P008,10,chords of OUTRO,1,5,0.000
+D,P009,6,FIDDLE silent in INTRO,1,1,1.000
+D,P009,7,FIDDLE register,1,1,0.000
+D,P009,7,GUITAR register,1,1,0.000
+D,P009,6,PIZZ silent in INTRO,1,0,
+D,P009,7,PIZZ register,1,0,
+D,P009,7,BASS register,1,1,0.000
+D,P009,6,SECOND_FIDDLE silent in INTRO,1,1,1.000
+D,P009,6,SECOND_FIDDLE silent in VERSE_A,1,1,0.000
+D,P009,6,SECOND_FIDDLE silent in VERSE_A2,1,1,0.000
+D,P009,6,SECOND_FIDDLE silent in OUTRO,1,0,
+D,P009,7,SECOND_FIDDLE register,1,1,0.000
+D,P009,1,FIDDLE plays TUNE_A again,1,0,
+D,P009,1,FIDDLE plays TUNE_B again,1,1,0.000
+D,P009,3,INTRO energy 0.3 to 0.45,1,1,1.000
+D,P009,3,TURN_B energy 0.65 to 0.75,0,1,1.000
+D,P009,3,TURN_B2 energy 0.75 to 0.85,0,1,0.000
+D,P009,3,OUTRO energy 0.6 to 0.3,1,0,
+D,P009,4,INTRO to VERSE_A,1,1,1.000
+D,P009,4,VERSE_A to TURN_B,1,1,1.000
+D,P009,4,TURN_B to VERSE_A2,1,1,0.000
+D,P009,4,VERSE_A2 to TURN_B2,1,1,0.000
+D,P009,4,TURN_B2 to OUTRO,1,0,
+D,P009,5,high point in TURN_B2,1,0,
+D,P009,10,chords of INTRO,1,1,0.000
+D,P009,10,chords of VERSE_A,1,1,0.000
+D,P009,9,AUTHENTIC at the end of VERSE_A,1,1,0.000
+D,P009,10,chords of TURN_B,1,1,0.000
+D,P009,9,AUTHENTIC at the end of TURN_B,1,1,0.000
+D,P009,10,chords of VERSE_A2,1,1,0.000
+D,P009,9,AUTHENTIC at the end of VERSE_A2,1,1,0.000
+D,P009,10,chords of TURN_B2,1,1,0.000
+D,P009,9,AUTHENTIC at the end of TURN_B2,1,1,0.000
+D,P009,10,chords of OUTRO,1,0,
+D,P009,9,AUTHENTIC at the end of OUTRO,1,0,
+D,P010,7,SOPRANO register,1,5,0.200
+D,P010,7,ALTO register,1,3,0.000
+D,P010,7,TENOR register,1,3,0.000
+D,P010,7,BASS register,1,5,0.200
+D,P010,3,PHRASE3 energy 0.55 to 0.65,0,5,0.600
+D,P010,3,PHRASE4 energy 0.6 to 0.4,1,5,1.000
+D,P010,4,PHRASE2 to PHRASE3,1,5,0.800
+D,P010,4,PHRASE3 to PHRASE4,1,5,1.000
+D,P010,5,high point in PHRASE3,1,5,0.800
+D,P010,10,chords of PHRASE1,1,5,0.000
+D,P010,9,HALF at the end of PHRASE1,1,5,0.400
+D,P010,10,chords of PHRASE2,1,5,0.000
+D,P010,9,AUTHENTIC at the end of PHRASE2,1,5,0.200
+D,P010,10,chords of PHRASE3,1,5,0.000
+D,P010,9,HALF at the end of PHRASE3,1,5,0.400
+D,P010,10,chords of PHRASE4,1,5,0.000
+D,P010,9,AUTHENTIC at the end of PHRASE4,1,5,0.000
+D,P011,7,MARIMBA_ONE register,1,5,0.400
+D,P011,6,MARIMBA_TWO silent in INTRO,1,5,1.000
+D,P011,7,MARIMBA_TWO register,1,5,0.400
+D,P011,6,PULSE silent in INTRO,1,1,0.000
+D,P011,6,PULSE silent in PHASE_A,1,1,0.000
+D,P011,7,PULSE register,1,1,0.000
+D,P011,8,PULSE thinner in OUTRO,1,1,0.000
+D,P011,6,PAD silent in INTRO,1,3,0.333
+D,P011,7,PAD register,1,3,0.000
+D,P011,6,BASS silent in INTRO,1,5,0.200
+D,P011,7,BASS register,1,5,0.000
+D,P011,1,MARIMBA_ONE plays CELL again,1,5,0.000
+D,P011,3,INTRO energy 0.3 to 0.45,1,5,1.000
+D,P011,3,PHASE_B energy 0.6 to 0.7,1,5,0.200
+D,P011,3,OUTRO energy 0.5 to 0.25,1,5,1.000
+D,P011,4,INTRO to PHASE_A,1,5,1.000
+D,P011,4,PHASE_A to PHASE_B,1,5,0.600
+D,P011,4,PHASE_C to OUTRO,1,5,1.000
+D,P011,5,high point in PHASE_C,0,5,0.800
+D,P011,10,chords of INTRO,0,5,0.000
+D,P011,10,chords of PHASE_A,1,5,0.000
+D,P011,10,chords of PHASE_B,1,5,0.000
+D,P011,10,chords of PHASE_C,1,5,0.000
+D,P011,10,chords of OUTRO,1,5,0.000
+D,P012,7,DRONE register,1,7,0.000
+D,P012,6,SUB silent in INTRO,1,10,0.300
+D,P012,7,SUB register,1,10,0.000
+D,P012,6,METAL silent in INTRO,1,7,0.000
+D,P012,8,METAL busier in CORE,1,7,0.286
+D,P012,8,METAL thinner in FADE,1,7,0.286
+D,P012,6,GLINT silent in INTRO,1,4,0.250
+D,P012,6,GLINT silent in FADE,1,4,0.000
+D,P012,7,GLINT register,1,4,0.000
+D,P012,8,GLINT busier in CORE,1,4,0.750
+D,P012,6,LEAD silent in INTRO,1,10,0.500
+D,P012,6,LEAD silent in FADE,1,10,0.000
+D,P012,7,LEAD register,0,10,0.200
+D,P012,3,INTRO energy 0.15 to 0.3,1,10,0.900
+D,P012,3,DESCENT energy 0.35 to 0.5,1,10,0.900
+D,P012,3,CORE energy 0.6 to 0.75,1,10,0.700
+D,P012,3,FADE energy 0.4 to 0.1,1,10,0.700
+D,P012,4,INTRO to DESCENT,1,10,1.000
+D,P012,4,DESCENT to CORE,1,10,0.800
+D,P012,4,CORE to FADE,1,10,0.700
+D,P012,5,high point in CORE,1,10,0.700
+D,P012,10,chords of INTRO,1,10,0.100
+D,P012,10,chords of DESCENT,1,10,0.000
+D,P012,10,chords of CORE,1,10,0.000
+D,P012,10,chords of FADE,1,10,0.000
+D,P012,11,FADE,1,10,0.700
+D,P013,6,FLUTE silent in INTRO,1,10,0.900
+D,P013,6,FLUTE silent in OUTRO,1,10,0.300
+D,P013,7,FLUTE register,1,10,0.400
+D,P013,7,GUITAR register,1,5,0.800
+D,P013,7,BASS register,1,10,1.000
+D,P013,6,PAD silent in INTRO,1,7,0.143
+D,P013,8,PAD busier in BRIDGE,1,7,0.714
+D,P013,1,FLUTE plays MAIN again,1,10,0.200
+D,P013,2,BRIDGEMEL from MAIN TRANSPOSE 5,1,10,0.000
+D,P013,3,INTRO energy 0.25 to 0.4,1,10,0.600
+D,P013,3,OUTRO energy 0.4 to 0.2,1,10,0.700
+D,P013,4,INTRO to A1,1,10,1.000
+D,P013,4,A1 to BRIDGE,1,10,0.800
+D,P013,4,A2 to OUTRO,1,10,0.700
+D,P013,5,high point in BRIDGE,1,10,0.100
+D,P013,10,chords of INTRO,1,10,0.000
+D,P013,10,chords of A1,1,10,0.000
+D,P013,10,chords of BRIDGE,1,10,0.000
+D,P013,10,chords of A2,1,10,0.000
+D,P013,10,chords of OUTRO,1,10,0.200
+D,P013,9,AUTHENTIC at the end of OUTRO,1,10,0.200
+D,P014,7,TRUMPETS register,1,11,0.182
+D,P014,7,HORNS register,1,5,0.000
+D,P014,7,LOW_BRASS register,1,10,0.100
+D,P014,6,STRINGS silent in INTRO,1,5,0.400
+D,P014,8,STRINGS thinner in STATEMENT,1,5,0.800
+D,P014,8,STRINGS busier in FINALE,1,5,0.600
+D,P014,6,TROMBONES silent in INTRO,1,7,0.000
+D,P014,7,TROMBONES register,1,7,0.000
+D,P014,8,TROMBONES thinner in ANSWER,1,7,0.000
+D,P014,8,PERCUSSION thinner in INTRO,1,8,1.000
+D,P014,8,PERCUSSION busier in BRIDGE,1,8,0.375
+D,P014,8,PERCUSSION busier in FINALE,1,8,0.750
+D,P014,2,FANFARE_UP from FANFARE TRANSPOSE 2,1,11,0.000
+D,P014,3,INTRO energy 0.5 to 0.7,1,11,0.818
+D,P014,3,ANSWER energy 0.65 to 0.75,1,11,0.636
+D,P014,3,BRIDGE energy 0.6 to 0.9,1,11,0.818
+D,P014,3,CODA energy 1.0 to 0.85,1,11,0.182
+D,P014,4,INTRO to STATEMENT,1,11,0.818
+D,P014,4,BRIDGE to FINALE,1,11,0.545
+D,P014,5,high point in FINALE,1,11,0.364
+D,P014,10,chords of INTRO,1,11,0.000
+D,P014,10,chords of STATEMENT,1,11,0.000
+D,P014,10,chords of ANSWER,1,11,0.000
+D,P014,10,chords of BRIDGE,1,11,0.000
+D,P014,10,chords of FINALE,1,11,0.000
+D,P014,10,chords of CODA,1,11,0.000
+D,P015,7,GUITAR register,1,5,0.600
+D,P015,8,GUITAR thinner in OUTRO,1,5,0.800
+D,P015,6,CELLO silent in INTRO,1,11,0.727
+D,P015,6,CELLO silent in OUTRO,1,11,0.636
+D,P015,7,CELLO register,1,11,0.000
+D,P015,6,BASS silent in INTRO,1,10,0.300
+D,P015,7,BASS register,1,10,0.100
+D,P015,6,PAD silent in INTRO,1,5,0.000
+D,P015,6,PAD silent in VERSE1,1,5,0.000
+D,P015,6,DRUMS silent in INTRO,1,8,0.750
+D,P015,6,DRUMS silent in VERSE1,1,8,0.125
+D,P015,6,DRUMS silent in OUTRO,1,8,0.125
+D,P015,8,DRUMS busier in CHORUS2,1,8,0.875
+D,P015,1,CELLO plays CELLO_A again,1,11,0.636
+D,P015,1,CELLO plays CELLO_B again,1,11,0.636
+D,P015,3,INTRO energy 0.2 to 0.3,1,11,0.818
+D,P015,3,VERSE1 energy 0.35 to 0.45,1,11,0.636
+D,P015,3,CHORUS1 energy 0.55 to 0.65,1,11,0.636
+D,P015,3,VERSE2 energy 0.4 to 0.5,1,11,0.818
+D,P015,3,CHORUS2 energy 0.65 to 0.75,1,11,0.818
+D,P015,3,OUTRO energy 0.4 to 0.15,0,11,0.273
+D,P015,4,INTRO to VERSE1,1,11,0.818
+D,P015,4,VERSE1 to CHORUS1,1,11,1.000
+D,P015,4,CHORUS1 to VERSE2,1,11,0.636
+D,P015,4,VERSE2 to CHORUS2,1,11,0.545
+D,P015,4,CHORUS2 to OUTRO,1,11,0.818
+D,P015,5,high point in CHORUS2,1,11,0.364
+D,P015,10,chords of INTRO,1,11,0.000
+D,P015,10,chords of VERSE1,1,11,0.000
+D,P015,10,chords of CHORUS1,1,11,0.000
+D,P015,10,chords of VERSE2,1,11,0.000
+D,P015,10,chords of CHORUS2,1,11,0.000
+D,P015,10,chords of OUTRO,1,11,0.091
+D,P015,9,AUTHENTIC at the end of OUTRO,0,11,0.273
+D,P016,6,LEAD silent in INTRO,1,10,0.900
+D,P016,7,LEAD register,1,10,0.000
+D,P016,7,ARP register,1,4,0.500
+D,P016,7,BASS register,1,10,0.100
+D,P016,6,CHORDS silent in INTRO,1,5,0.200
+D,P016,7,CHORDS register,1,5,0.200
+D,P016,8,DRUMS thinner in INTRO,1,7,0.714
+D,P016,1,LEAD plays TUNE again,0,10,0.000
+D,P016,1,LEAD plays HOOK again,1,10,0.400
+D,P016,3,INTRO energy 0.4 to 0.6,1,10,0.600
+D,P016,3,BRIDGE energy 0.7 to 0.9,1,10,0.800
+D,P016,3,OUTRO energy 0.8 to 0.5,1,10,0.700
+D,P016,4,INTRO to VERSE1,1,10,1.000
+D,P016,4,VERSE1 to CHORUS1,1,10,0.900
+D,P016,4,CHORUS1 to VERSE2,1,10,0.200
+D,P016,4,VERSE2 to BRIDGE,1,10,0.500
+D,P016,4,BRIDGE to CHORUS2,1,10,0.700
+D,P016,4,CHORUS2 to OUTRO,1,10,0.700
+D,P016,5,high point in CHORUS2,1,10,0.300
+D,P016,10,chords of INTRO,1,10,0.000
+D,P016,10,chords of VERSE1,1,10,0.100
+D,P016,10,chords of CHORUS1,1,10,0.000
+D,P016,10,chords of VERSE2,1,10,0.000
+D,P016,10,chords of BRIDGE,0,10,0.000
+D,P016,10,chords of CHORUS2,1,10,0.000
+D,P016,10,chords of OUTRO,1,10,0.100
+D,P016,9,AUTHENTIC at the end of OUTRO,0,10,0.300
+D,P017,8,DRUMS thinner in INTRO,1,4,0.750
+D,P017,7,BASS register,1,4,0.000
+D,P017,8,PIANO busier in SHOUT,1,4,1.000
+D,P017,6,TROMBONES silent in INTRO,1,3,0.333
+D,P017,7,TROMBONES register,1,3,0.000
+D,P017,8,TROMBONES thinner in HEAD,1,3,1.000
+D,P017,6,TRUMPETS silent in INTRO,1,4,1.000
+D,P017,6,TRUMPETS silent in HEAD,1,4,0.500
+D,P017,7,TRUMPETS register,1,4,0.250
+D,P017,6,SAXES silent in INTRO,1,4,1.000
+D,P017,6,SAXES silent in TAG,1,4,1.000
+D,P017,7,SAXES register,1,4,1.000
+D,P017,1,TRUMPETS plays CALL again,1,4,0.000
+D,P017,1,TRUMPETS plays HOOK again,1,4,0.000
+D,P017,1,SAXES plays HOOK again,1,4,0.250
+D,P017,1,SAXES plays RESP again,1,4,0.000
+D,P017,3,INTRO energy 0.4 to 0.6,1,4,0.750
+D,P017,3,SHOUT energy 0.85 to 1.0,1,4,0.500
+D,P017,3,TAG energy 0.9 to 0.7,1,4,1.000
+D,P017,4,HEAD to CALLS1,1,4,0.500
+D,P017,4,CALLS1 to CALLS2,1,4,0.750
+D,P017,4,CALLS2 to SHOUT,1,4,0.750
+D,P017,4,SHOUT to TAG,1,4,1.000
+D,P017,5,high point in SHOUT,1,4,0.500
+D,P017,10,chords of INTRO,1,4,0.000
+D,P017,10,chords of HEAD,1,4,0.000
+D,P017,10,chords of CALLS1,1,4,0.250
+D,P017,10,chords of CALLS2,1,4,0.000
+D,P017,10,chords of SHOUT,1,4,0.250
+D,P017,10,chords of TAG,1,4,0.500
+D,P017,9,AUTHENTIC at the end of TAG,0,4,0.000
+D,P018,8,DRUMS thinner in INTRO,1,4,0.750
+D,P018,8,DRUMS thinner in DUB,1,4,0.500
+D,P018,7,BASS register,1,5,0.000
+D,P018,8,BASS busier in DUB,1,5,1.000
+D,P018,6,SKANK_VERSE silent in CHORUS1,1,0,
+D,P018,6,SKANK_VERSE silent in DUB,1,0,
+D,P018,6,SKANK_VERSE silent in CHORUS2,1,0,
+D,P018,6,SKANK_VERSE silent in OUTRO,1,0,
+D,P018,6,SKANK_CHORUS silent in INTRO,1,0,
+D,P018,6,SKANK_CHORUS silent in VERSE1,1,0,
+D,P018,6,SKANK_CHORUS silent in DUB,1,0,
+D,P018,6,SKANK_CHORUS silent in VERSE2,1,0,
+D,P018,6,SKANK_CHORUS silent in OUTRO,1,0,
+D,P018,6,ORGAN silent in INTRO,1,3,0.667
+D,P018,6,LEAD silent in INTRO,1,5,0.800
+D,P018,6,LEAD silent in VERSE1,1,5,0.600
+D,P018,6,LEAD silent in DUB,1,5,0.400
+D,P018,6,LEAD silent in VERSE2,1,5,0.200
+D,P018,6,LEAD silent in OUTRO,1,5,0.600
+D,P018,7,LEAD register,1,5,0.400
+D,P018,1,SKANK_VERSE plays SKANK_V again,0,0,
+D,P018,1,SKANK_CHORUS plays SKANK_C again,0,0,
+D,P018,1,LEAD plays HOOK again,1,5,0.600
+D,P018,3,INTRO energy 0.3 to 0.5,1,5,0.800
+D,P018,3,OUTRO energy 0.5 to 0.25,0,5,0.800
+D,P018,4,INTRO to VERSE1,1,5,1.000
+D,P018,4,VERSE1 to CHORUS1,1,5,1.000
+D,P018,4,CHORUS1 to DUB,1,5,0.600
+D,P018,4,DUB to VERSE2,1,5,0.400
+D,P018,4,VERSE2 to CHORUS2,1,5,0.800
+D,P018,4,CHORUS2 to OUTRO,1,5,1.000
+D,P018,5,high point in CHORUS2,1,5,0.600
+D,P018,10,chords of INTRO,1,5,0.000
+D,P018,10,chords of VERSE1,1,5,0.000
+D,P018,10,chords of CHORUS1,1,5,0.000
+D,P018,10,chords of DUB,1,5,0.200
+D,P018,10,chords of VERSE2,1,5,0.000
+D,P018,10,chords of CHORUS2,1,5,0.000
+D,P018,10,chords of OUTRO,1,5,0.000
+D,P018,9,AUTHENTIC at the end of OUTRO,1,5,0.000
+D,P020,6,DRUMS silent in INTRO,1,4,0.250
+D,P020,8,DRUMS thinner in OUTRO,1,4,0.750
+D,P020,6,BASS silent in INTRO,1,4,0.500
+D,P020,7,BASS register,1,4,1.000
+D,P020,7,KEYS register,1,4,0.250
+D,P020,6,PAD silent in INTRO,1,3,0.333
+D,P020,6,PAD silent in VERSE1,1,3,0.000
+D,P020,6,PAD silent in VERSE2,1,3,0.000
+D,P020,6,LEAD silent in INTRO,1,4,1.000
+D,P020,6,LEAD silent in VERSE1,1,4,0.500
+D,P020,6,LEAD silent in VERSE2,1,4,0.000
+D,P020,6,LEAD silent in OUTRO,1,4,0.750
+D,P020,7,LEAD register,1,4,0.500
+D,P020,1,LEAD plays HOOKLINE again,1,4,0.000
+D,P020,3,INTRO energy 0.3 to 0.45,1,4,0.750
+D,P020,3,OUTRO energy 0.45 to 0.2,1,4,1.000
+D,P020,4,INTRO to VERSE1,1,4,1.000
+D,P020,4,VERSE1 to HOOK1,1,4,0.500
+D,P020,4,HOOK1 to VERSE2,1,4,0.250
+D,P020,4,VERSE2 to HOOK2,1,4,0.500
+D,P020,4,HOOK2 to OUTRO,1,4,1.000
+D,P020,5,high point in HOOK2,1,4,0.500
+D,P020,10,chords of INTRO,1,4,0.000
+D,P020,10,chords of VERSE1,1,4,0.000
+D,P020,10,chords of HOOK1,1,4,0.000
+D,P020,10,chords of VERSE2,1,4,0.250
+D,P020,10,chords of HOOK2,1,4,0.000
+D,P020,10,chords of OUTRO,1,4,0.000
+D,P021,6,WHISTLE silent in INTRO,1,10,0.900
+D,P021,6,WHISTLE silent in BREAK,1,10,0.200
+D,P021,7,WHISTLE register,1,10,0.900
+D,P021,6,FIDDLE silent in INTRO,1,10,1.000
+D,P021,6,FIDDLE silent in A1,1,10,0.500
+D,P021,6,FIDDLE silent in B1,1,10,0.500
+D,P021,6,FIDDLE silent in A2,1,10,0.000
+D,P021,6,FIDDLE silent in OUTRO,1,10,0.700
+D,P021,7,FIDDLE register,1,10,0.600
+D,P021,8,FIDDLE thinner in B2,1,10,0.400
+D,P021,7,GUITAR register,1,5,0.200
+D,P021,8,GUITAR thinner in INTRO,1,5,0.800
+D,P021,7,BASS register,1,10,0.300
+D,P021,8,BODHRAN thinner in INTRO,1,7,0.714
+D,P021,8,BODHRAN busier in B2,1,7,0.714
+D,P021,6,DRONE silent in A1,1,7,0.286
+D,P021,6,DRONE silent in B1,1,7,0.286
+D,P021,1,WHISTLE plays JIGA again,1,10,0.000
+D,P021,1,WHISTLE plays JIGB again,1,10,0.400
+D,P021,3,INTRO energy 0.3 to 0.5,0,10,0.700
+D,P021,3,BREAK energy 0.5 to 0.7,1,10,0.600
+D,P021,3,OUTRO energy 0.7 to 0.4,0,10,0.800
+D,P021,4,INTRO to A1,1,10,1.000
+D,P021,4,A1 to B1,1,10,0.900
+D,P021,4,B1 to BREAK,0,10,0.300
+D,P021,4,BREAK to A2,0,10,0.600
+D,P021,4,A2 to B2,1,10,0.700
+D,P021,4,B2 to OUTRO,1,10,0.700
+D,P021,5,high point in B2,1,10,0.300
+D,P021,10,chords of INTRO,1,10,0.000
+D,P021,10,chords of A1,1,10,0.000
+D,P021,10,chords of B1,1,10,0.000
+D,P021,10,chords of BREAK,1,10,0.000
+D,P021,11,BREAK,0,10,0.300
+D,P021,10,chords of A2,1,10,0.000
+D,P021,10,chords of B2,1,10,0.000
+D,P021,10,chords of OUTRO,1,10,0.100
+D,P022,7,SWELL register,1,7,0.000
+D,P022,6,HARMONICS silent in INTRO,1,10,0.500
+D,P022,6,HARMONICS silent in SHIMMER,1,10,0.000
+D,P022,7,HARMONICS register,1,10,0.900
+D,P022,6,DRIFT silent in INTRO,1,10,0.700
+D,P022,6,DRIFT silent in FADE,1,10,0.200
+D,P022,7,DRIFT register,1,10,0.300
+D,P022,8,DRIFT busier in SHIMMER,1,10,0.800
+D,P022,6,RIPPLE silent in INTRO,1,4,0.250
+D,P022,6,RIPPLE silent in BLOOM,1,4,0.000
+D,P022,7,RIPPLE register,1,4,0.250
+D,P022,8,RIPPLE thinner in FADE,1,4,0.750
+D,P022,6,LOW silent in INTRO,1,10,0.300
+D,P022,7,LOW register,1,10,0.000
+D,P022,1,HARMONICS plays BELL again,0,10,0.000
+D,P022,3,INTRO energy 0.15 to 0.3,1,10,0.900
+D,P022,3,BLOOM energy 0.3 to 0.45,1,10,0.900
+D,P022,3,SHIMMER energy 0.45 to 0.55,0,10,0.800
+D,P022,3,FADE energy 0.35 to 0.1,1,10,0.700
+D,P022,4,INTRO to BLOOM,1,10,1.000
+D,P022,4,BLOOM to SHIMMER,1,10,0.800
+D,P022,4,SHIMMER to FADE,1,10,0.700
+D,P022,5,high point in SHIMMER,1,10,0.700
+D,P022,10,chords of INTRO,1,10,0.000
+D,P022,10,chords of BLOOM,1,10,0.000
+D,P022,10,chords of SHIMMER,1,10,0.000
+D,P022,10,chords of FADE,1,10,0.000
+D,P022,9,AUTHENTIC at the end of FADE,1,10,0.200
+D,P022,11,FADE,1,10,0.700
+D,P023,7,BANDONEON register,1,9,0.222
+D,P023,7,BASS register,1,12,0.917
+D,P023,6,PIANO silent in INTRO,1,2,0.500
+D,P023,7,PIANO register,1,2,0.500
+D,P023,8,PIANO thinner in A,1,2,1.000
+D,P023,6,VIOLIN silent in INTRO,1,12,0.917
+D,P023,6,VIOLIN silent in CODA,1,7,0.286
+D,P023,7,VIOLIN register,0,12,0.917
+D,P023,6,CELLO silent in INTRO,1,12,1.000
+D,P023,6,CELLO silent in A,1,12,0.583
+D,P023,7,CELLO register,1,12,0.000
+D,P023,1,VIOLIN plays MAIN again,1,12,0.167
+D,P023,2,CONTRA from MAIN TRANSPOSE 5,1,12,0.000
+D,P023,3,INTRO energy 0.5 to 0.7,0,12,0.750
+D,P023,3,B energy 0.7 to 0.85,0,12,0.583
+D,P023,3,A2 energy 0.75 to 0.9,0,12,0.667
+D,P023,3,CODA energy 0.9 to 1.0,0,7,0.286
+D,P023,4,A to B,1,12,0.917
+D,P023,4,A2 to CODA,0,7,0.714
+D,P023,5,high point in CODA,0,7,0.714
+D,P023,10,chords of INTRO,1,12,0.083
+D,P023,10,chords of A,1,12,0.000
+D,P023,10,chords of B,1,12,0.000
+D,P023,10,chords of A2,1,12,0.000
+D,P023,10,chords of CODA,1,7,0.000
+D,P023,9,AUTHENTIC at the end of CODA,0,7,0.000
+D,P024,7,PIANO register,1,4,1.000
+D,P024,7,ORGAN register,1,3,0.000
+D,P024,8,ORGAN thinner in INTRO,1,3,0.667
+D,P024,6,BASS silent in INTRO,1,4,0.500
+D,P024,7,BASS register,1,4,0.000
+D,P024,6,DRUMS silent in INTRO,1,4,0.250
+D,P024,8,DRUMS thinner in VERSE1,1,4,0.500
+D,P024,8,DRUMS busier in CHORUS3,1,4,0.250
+D,P024,8,DRUMS thinner in OUTRO,1,4,0.750
+D,P024,6,LEAD silent in INTRO,1,4,1.000
+D,P024,6,LEAD silent in VERSE1,1,4,0.750
+D,P024,6,LEAD silent in VERSE2,1,4,0.250
+D,P024,6,LEAD silent in OUTRO,1,4,0.750
+D,P024,7,LEAD register,1,4,0.500
+D,P024,3,INTRO energy 0.25 to 0.4,1,4,0.750
+D,P024,3,BRIDGE energy 0.6 to 0.9,1,4,0.500
+D,P024,3,OUTRO energy 0.6 to 0.3,1,4,1.000
+D,P024,4,INTRO to VERSE1,1,4,1.000
+D,P024,4,VERSE1 to CHORUS1,1,4,0.750
+D,P024,4,CHORUS1 to VERSE2,1,4,0.250
+D,P024,4,VERSE2 to CHORUS2,1,4,0.750
+D,P024,4,BRIDGE to CHORUS3,1,4,0.500
+D,P024,4,CHORUS3 to OUTRO,1,4,1.000
+D,P024,5,high point in CHORUS3,1,4,0.500
+D,P024,10,chords of INTRO,1,4,0.250
+D,P024,10,chords of VERSE1,1,4,0.000
+D,P024,10,chords of CHORUS1,1,4,0.000
+D,P024,10,chords of VERSE2,1,4,0.000
+D,P024,10,chords of CHORUS2,1,4,0.000
+D,P024,10,chords of BRIDGE,1,4,0.000
+D,P024,10,chords of CHORUS3,1,4,0.000
+D,P024,10,chords of OUTRO,1,4,0.500
+D,P024,9,AUTHENTIC at the end of OUTRO,0,4,0.000
+D,P025,8,DRUMS thinner in INTRO,1,1,1.000
+D,P025,8,DRUMS thinner in BRIDGE,1,1,0.000
+D,P025,8,DRUMS thinner in OUTRO,1,0,
+D,P025,7,BASS register,1,2,1.000
+D,P025,8,BASS thinner in INTRO,1,1,1.000
+D,P025,6,ARP silent in INTRO,1,1,0.000
+D,P025,7,ARP register,1,1,0.000
+D,P025,8,ARP thinner in VERSE,1,1,1.000
+D,P025,8,ARP thinner in OUTRO,1,1,1.000
+D,P025,6,LEAD silent in INTRO,1,2,0.000
+D,P025,6,LEAD silent in OUTRO,1,1,0.000
+D,P025,7,LEAD register,1,2,0.500
+D,P025,1,LEAD plays HOOK again,1,2,0.000
+D,P025,3,INTRO energy 0.25 to 0.5,1,2,1.000
+D,P025,3,BRIDGE energy 0.5 to 0.75,1,2,0.500
+D,P025,3,OUTRO energy 0.6 to 0.2,1,1,1.000
+D,P025,4,INTRO to VERSE,1,2,1.000
+D,P025,4,VERSE to CHORUS,1,2,1.000
+D,P025,4,CHORUS to BRIDGE,1,2,1.000
+D,P025,4,BRIDGE to CHORUS2,1,2,0.500
+D,P025,4,CHORUS2 to OUTRO,1,1,1.000
+D,P025,5,high point in CHORUS2,1,1,1.000
+D,P025,10,chords of INTRO,1,2,0.000
+D,P025,10,chords of VERSE,1,2,0.000
+D,P025,10,chords of CHORUS,1,2,0.000
+D,P025,10,chords of BRIDGE,1,2,0.000
+D,P025,10,chords of CHORUS2,1,2,0.000
+D,P025,10,chords of OUTRO,1,1,0.000
+D,P026,6,OBOE silent in INTRO,1,11,0.727
+D,P026,6,OBOE silent in BRIDGE,1,11,0.000
+D,P026,6,OBOE silent in OUTRO,1,11,0.636
+D,P026,7,OBOE register,1,11,0.364
+D,P026,7,STRINGS register,1,5,0.200
+D,P026,7,CELLO register,1,10,0.000
+D,P026,7,HARP register,1,5,0.600
+D,P026,8,HARP busier in CHORUS,1,5,1.000
+D,P026,8,HARP thinner in OUTRO,1,5,0.800
+D,P026,6,FLUTE silent in INTRO,1,11,0.727
+D,P026,6,FLUTE silent in VERSE,1,11,0.091
+D,P026,6,FLUTE silent in CHORUS,1,11,0.000
+D,P026,6,FLUTE silent in VERSE2,1,11,0.000
+D,P026,6,FLUTE silent in OUTRO,1,11,0.636
+D,P026,7,FLUTE register,1,11,0.000
+D,P026,1,OBOE plays MAIN again,1,11,0.364
+D,P026,3,INTRO energy 0.2 to 0.35,1,11,0.818
+D,P026,3,CHORUS energy 0.55 to 0.65,1,11,0.636
+D,P026,3,OUTRO energy 0.4 to 0.2,0,11,0.273
+D,P026,4,INTRO to VERSE,1,11,0.818
+D,P026,4,VERSE to CHORUS,1,11,1.000
+D,P026,4,CHORUS to BRIDGE,0,11,0.727
+D,P026,4,VERSE2 to OUTRO,1,11,0.818
+D,P026,5,high point in CHORUS,0,11,0.273
+D,P026,10,chords of INTRO,1,11,0.364
+D,P026,10,chords of VERSE,1,11,0.000
+D,P026,10,chords of CHORUS,1,11,0.000
+D,P026,10,chords of BRIDGE,1,11,0.000
+D,P026,10,chords of VERSE2,1,11,0.000
+D,P026,10,chords of OUTRO,1,11,0.091
+D,P026,9,AUTHENTIC at the end of OUTRO,1,11,0.182
+D,P027,7,PIANO register,1,5,0.600
+D,P027,6,BASS silent in INTRO,1,10,0.400
+D,P027,7,BASS register,1,10,1.000
+D,P027,6,HORNS silent in INTRO,1,7,0.143
+D,P027,6,HORNS silent in VERSE,1,7,0.286
+D,P027,8,HORNS busier in MAMBO,1,7,0.286
+D,P027,6,TRUMPET silent in INTRO,1,10,0.900
+D,P027,6,TRUMPET silent in VERSE,1,10,0.200
+D,P027,6,TRUMPET silent in OUTRO,1,10,0.300
+D,P027,7,TRUMPET register,1,10,0.300
+D,P027,1,PIANO plays MONTUNO_FIG again,1,5,0.000
+D,P027,1,CLAVES plays CLAVE again,1,7,0.000
+D,P027,1,BASS plays TUMBAO again,0,10,0.000
+D,P027,3,INTRO energy 0.35 to 0.5,1,10,0.600
+D,P027,3,MONTUNO energy 0.75 to 0.85,0,10,0.600
+D,P027,3,OUTRO energy 0.7 to 0.4,1,10,0.700
+D,P027,4,INTRO to VERSE,1,10,1.000
+D,P027,4,VERSE to MONTUNO,1,10,0.900
+D,P027,4,MONTUNO to MAMBO,1,10,0.500
+D,P027,4,MAMBO to OUTRO,1,10,0.700
+D,P027,5,high point in MAMBO,1,10,0.300
+D,P027,10,chords of INTRO,0,10,0.000
+D,P027,10,chords of VERSE,0,10,0.000
+D,P027,10,chords of MONTUNO,1,10,0.000
+D,P027,10,chords of MAMBO,0,10,0.000
+D,P027,10,chords of OUTRO,1,10,0.200
+D,P027,9,AUTHENTIC at the end of OUTRO,0,10,0.300
+D,P028,7,GUITAR register,1,10,0.000
+D,P028,7,BASS register,1,10,0.500
+D,P028,8,DRUMS thinner in INTRO,1,7,0.714
+D,P028,6,SOLO silent in INTRO,1,10,1.000
+D,P028,6,SOLO silent in RIFF_A,1,10,0.500
+D,P028,6,SOLO silent in OUTRO,1,10,0.700
+D,P028,7,SOLO register,1,10,0.900
+D,P028,6,PAD silent in RIFF_A,1,7,0.286
+D,P028,6,PAD silent in RIFF_B,1,7,0.000
+D,P028,1,GUITAR plays RIFF again,1,10,0.000
+D,P028,1,BASS plays BASSRIFF again,1,10,0.000
+D,P028,2,BASSRIFF from RIFF TRANSPOSE -12,1,10,0.000
+D,P028,3,INTRO energy 0.4 to 0.7,1,10,0.600
+D,P028,3,BRIDGE energy 0.6 to 0.85,1,10,0.600
+D,P028,3,OUTRO energy 0.9 to 0.5,1,10,0.700
+D,P028,4,INTRO to RIFF_A,1,10,1.000
+D,P028,4,BRIDGE to RIFF_B,0,10,0.900
+D,P028,4,RIFF_B to OUTRO,0,10,0.800
+D,P028,5,high point in RIFF_B,0,10,0.700
+D,P028,10,chords of INTRO,1,10,0.100
+D,P028,10,chords of RIFF_A,1,10,0.000
+D,P028,10,chords of BRIDGE,1,10,0.000
+D,P028,10,chords of RIFF_B,0,10,0.100
+D,P028,10,chords of OUTRO,1,10,0.000
+D,P028,9,AUTHENTIC at the end of OUTRO,1,10,0.200
+D,P029,6,MELODY silent in INTRO,1,11,0.727
+D,P029,6,MELODY silent in OUTRO,1,11,0.636
+D,P029,7,MELODY register,1,11,0.364
+D,P029,7,BASS register,1,10,0.300
+D,P029,6,BELLS silent in VERSE1,1,5,0.400
+D,P029,6,BELLS silent in VERSE2,1,5,0.200
+D,P029,7,BELLS register,1,5,0.000
+D,P029,6,DRUMS silent in INTRO,1,8,0.750
+D,P029,8,DRUMS busier in CHORUS1,1,8,0.750
+D,P029,8,DRUMS busier in CHORUS2,1,8,0.875
+D,P029,8,DRUMS thinner in OUTRO,1,8,0.375
+D,P029,1,MELODY plays VERSE again,1,11,0.636
+D,P029,1,MELODY plays HOOK again,1,11,0.636
+D,P029,3,INTRO energy 0.3 to 0.5,1,11,0.818
+D,P029,3,CHORUS2 energy 0.8 to 0.9,1,11,0.818
+D,P029,3,OUTRO energy 0.6 to 0.3,0,11,0.273
+D,P029,4,INTRO to VERSE1,1,11,0.818
+D,P029,4,VERSE1 to CHORUS1,1,11,1.000
+D,P029,4,CHORUS1 to VERSE2,1,11,0.636
+D,P029,4,VERSE2 to CHORUS2,1,11,0.545
+D,P029,4,CHORUS2 to OUTRO,1,11,0.818
+D,P029,5,high point in CHORUS2,1,11,0.364
+D,P029,10,chords of INTRO,1,11,0.182
+D,P029,10,chords of VERSE1,1,11,0.091
+D,P029,9,AUTHENTIC at the end of VERSE1,1,11,0.091
+D,P029,10,chords of CHORUS1,1,11,0.182
+D,P029,9,AUTHENTIC at the end of CHORUS1,1,11,0.273
+D,P029,10,chords of VERSE2,1,11,0.091
+D,P029,9,AUTHENTIC at the end of VERSE2,1,11,0.000
+D,P029,10,chords of CHORUS2,1,11,0.182
+D,P029,9,AUTHENTIC at the end of CHORUS2,1,11,0.364
+D,P029,10,chords of OUTRO,1,11,0.091
+D,P029,9,AUTHENTIC at the end of OUTRO,1,11,0.182
+D,P030,6,HAT silent in INTRO,1,8,0.750
+D,P030,6,DRUMS silent in INTRO,1,8,0.750
+D,P030,8,DRUMS thinner in OUTRO,1,8,0.625
+D,P030,6,BASS silent in INTRO,1,10,0.300
+D,P030,7,BASS register,1,10,0.000
+D,P030,7,KEYS register,1,7,0.286
+D,P030,6,LEAD silent in INTRO,1,11,0.727
+D,P030,6,LEAD silent in OUTRO,1,11,0.636
+D,P030,7,LEAD register,1,11,0.182
+D,P030,1,HAT plays HATS again,1,8,0.125
+D,P030,1,LEAD plays TUNE again,1,11,0.636
+D,P030,1,LEAD plays TUNE_B again,1,11,0.636
+D,P030,2,TUNE_B from TUNE TRANSPOSE -2,0,11,0.000
+D,P030,3,INTRO energy 0.2 to 0.35,1,11,0.818
+D,P030,3,OUTRO energy 0.35 to 0.15,0,11,0.273
+D,P030,4,INTRO to VERSE,1,11,0.818
+D,P030,4,BRIDGE2 to OUTRO,1,11,0.818
+D,P030,5,high point in VERSE2,0,11,0.182
+D,P030,10,chords of INTRO,1,11,0.545
+D,P030,10,chords of VERSE,1,11,0.273
+D,P030,10,chords of BRIDGE,1,11,0.091
+D,P030,10,chords of VERSE2,1,11,0.182
+D,P030,10,chords of BRIDGE2,1,11,0.000
+D,P030,10,chords of OUTRO,1,11,0.273
+C,P002,6,DRUMS silent in INTRO,1,5,1.000
+C,P002,8,DRUMS thinner in VERSE1,1,5,1.000
+C,P002,7,BASS register,1,8,0.875
+C,P002,8,BASS thinner in INTRO,1,8,0.625
+C,P002,8,BASS thinner in VERSE1,1,8,0.500
+C,P002,7,KEYS register,1,4,0.250
+C,P002,8,KEYS thinner in INTRO,1,4,0.000
+C,P002,8,KEYS thinner in VERSE1,1,4,0.250
+C,P002,6,LEAD silent in INTRO,1,8,0.625
+C,P002,7,LEAD register,1,8,0.625
+C,P002,1,LEAD plays HOOK again,1,8,0.875
+C,P002,4,INTRO to VERSE1,1,8,1.000
+C,P002,4,VERSE1 to CHORUS1,1,8,0.750
+C,P002,5,high point in CHORUS2,1,8,0.625
+C,P002,10,chords of INTRO,1,8,0.250
+C,P002,10,chords of VERSE1,1,8,0.125
+C,P002,10,chords of CHORUS1,1,8,0.125
+C,P002,10,chords of CHORUS2,1,8,0.125
+C,P003,6,DRUMS silent in INTRO,1,4,0.500
+C,P003,8,DRUMS thinner in VERSE1,1,4,0.500
+C,P003,8,DRUMS thinner in VERSE2,1,4,0.500
+C,P003,7,BASS register,1,5,1.000
+C,P003,8,BASS thinner in INTRO,1,5,0.400
+C,P003,7,STRINGS register,1,0,
+C,P003,8,STRINGS thinner in INTRO,1,0,
+C,P003,8,STRINGS thinner in VERSE1,1,0,
+C,P003,6,LEAD silent in INTRO,1,5,0.800
+C,P003,7,LEAD register,1,5,0.800
+C,P003,1,LEAD plays VERSE_T again,1,5,1.000
+C,P003,1,LEAD plays CHORUS_T again,1,5,1.000
+C,P003,4,INTRO to VERSE1,1,5,1.000
+C,P003,4,VERSE1 to CHORUS1,1,5,0.800
+C,P003,4,CHORUS1 to VERSE2,1,5,0.600
+C,P003,4,VERSE2 to CHORUS2,1,5,0.400
+C,P003,5,high point in CHORUS2,1,5,0.400
+C,P003,10,chords of INTRO,1,5,0.200
+C,P003,10,chords of VERSE1,1,5,0.400
+C,P003,10,chords of CHORUS1,1,5,0.400
+C,P003,10,chords of VERSE2,1,5,0.400
+C,P003,10,chords of CHORUS2,1,5,0.400
+C,P004,6,DRUMS silent in INTRO,1,12,1.000
+C,P004,7,BASS register,1,13,0.615
+C,P004,7,KEYS register,1,3,0.333
+C,P004,6,LEAD silent in INTRO,1,13,1.000
+C,P004,7,LEAD register,1,13,0.692
+C,P004,4,INTRO to VERSE,1,13,1.000
+C,P004,4,VERSE to CHORUS,1,13,1.000
+C,P004,5,high point in CHORUS,1,13,1.000
+C,P004,10,chords of INTRO,1,13,0.077
+C,P004,10,chords of VERSE,1,13,0.538
+C,P004,10,chords of CHORUS,1,13,0.077
+C,P005,6,DRUMS silent in INTRO,1,2,1.000
+C,P005,7,BASS register,1,5,0.800
+C,P005,7,STAB register,1,1,1.000
+C,P005,6,LEAD silent in INTRO,1,5,0.800
+C,P005,6,LEAD silent in OUTRO,1,5,0.400
+C,P005,7,LEAD register,1,5,0.600
+C,P005,1,LEAD plays HOOK again,1,5,0.600
+C,P005,4,INTRO to VERSE1,1,5,0.800
+C,P005,4,VERSE1 to CHORUS1,1,5,1.000
+C,P005,4,CHORUS1 to CHORUS2,1,5,0.400
+C,P005,4,CHORUS2 to OUTRO,1,5,1.000
+C,P005,5,high point in CHORUS2,1,5,0.400
+C,P005,10,chords of INTRO,1,5,0.200
+C,P005,10,chords of VERSE1,1,5,0.200
+C,P005,10,chords of CHORUS1,1,5,0.000
+C,P005,10,chords of CHORUS2,1,5,0.000
+C,P005,10,chords of OUTRO,1,5,0.000
+C,P006,7,BASS register,1,13,0.615
+C,P006,8,BASS thinner in INTRO,1,13,1.000
+C,P006,8,BASS busier in CHORUS,1,13,0.692
+C,P006,7,PAD register,1,4,0.750
+C,P006,6,MUSICBOX silent in INTRO,1,13,1.000
+C,P006,7,MUSICBOX register,1,13,0.077
+C,P006,6,DRUMS silent in INTRO,1,12,1.000
+C,P006,4,INTRO to VERSE,1,13,1.000
+C,P006,4,VERSE to CHORUS,1,13,1.000
+C,P006,5,high point in CHORUS,1,13,1.000
+C,P006,10,chords of INTRO,1,13,0.231
+C,P006,10,chords of VERSE,1,13,0.538
+C,P006,10,chords of CHORUS,1,13,0.077
+C,P007,6,DRUMS silent in INTRO,1,2,1.000
+C,P007,8,DRUMS thinner in VERSE1,1,2,1.000
+C,P007,7,BASS register,1,5,0.800
+C,P007,8,BASS thinner in INTRO,1,5,0.600
+C,P007,8,BASS thinner in VERSE1,1,5,0.400
+C,P007,7,GUITAR register,1,1,0.000
+C,P007,8,GUITAR thinner in INTRO,1,1,1.000
+C,P007,8,GUITAR thinner in VERSE1,1,1,1.000
+C,P007,6,LEAD silent in INTRO,1,5,0.800
+C,P007,6,LEAD silent in OUTRO,1,5,0.400
+C,P007,7,LEAD register,1,5,1.000
+C,P007,1,LEAD plays HOOK again,1,5,0.600
+C,P007,4,INTRO to VERSE1,1,5,0.800
+C,P007,4,VERSE1 to CHORUS1,1,5,1.000
+C,P007,4,CHORUS1 to CHORUS2,1,5,0.400
+C,P007,4,CHORUS2 to OUTRO,1,5,1.000
+C,P007,5,high point in CHORUS2,1,5,0.400
+C,P007,10,chords of INTRO,1,5,0.000
+C,P007,10,chords of VERSE1,1,5,0.000
+C,P007,10,chords of CHORUS1,1,5,0.000
+C,P007,10,chords of CHORUS2,1,5,0.000
+C,P007,10,chords of OUTRO,1,5,0.000
+C,P008,6,DRUMS silent in INTRO,1,12,1.000
+C,P008,7,BASS register,1,13,0.692
+C,P008,7,CLAV register,1,2,0.500
+C,P008,6,LEAD silent in INTRO,1,13,1.000
+C,P008,7,LEAD register,1,13,0.538
+C,P008,4,INTRO to VERSE,1,13,1.000
+C,P008,4,VERSE to CHORUS,1,13,1.000
+C,P008,5,high point in CHORUS,1,13,1.000
+C,P008,10,chords of INTRO,1,13,0.154
+C,P008,10,chords of VERSE,1,13,0.000
+C,P008,10,chords of CHORUS,1,13,0.000
+C,P009,6,DRUMS silent in INTRO,1,1,1.000
+C,P009,7,BASS register,1,1,1.000
+C,P009,8,BASS thinner in INTRO,1,1,1.000
+C,P009,8,BASS thinner in CHORUS,1,1,1.000
+C,P009,7,GUITAR register,1,0,
+C,P009,6,FIDDLE silent in INTRO,1,1,1.000
+C,P009,6,FIDDLE silent in OUTRO,1,1,1.000
+C,P009,7,FIDDLE register,1,1,1.000
+C,P009,4,INTRO to VERSE,1,1,1.000
+C,P009,4,VERSE to CHORUS,1,1,1.000
+C,P009,4,CHORUS to OUTRO,1,1,1.000
+C,P009,5,high point in CHORUS,1,1,1.000
+C,P009,10,chords of INTRO,1,1,1.000
+C,P009,10,chords of VERSE,1,1,0.000
+C,P009,10,chords of CHORUS,1,1,0.000
+C,P009,10,chords of OUTRO,1,1,1.000
+C,P010,7,BASS register,1,13,0.615
+C,P010,8,BASS thinner in INTRO,1,13,1.000
+C,P010,7,INNER register,1,4,0.750
+C,P010,8,INNER thinner in CHORUS,1,4,0.250
+C,P010,6,SOPRANO silent in INTRO,1,13,1.000
+C,P010,7,SOPRANO register,1,13,0.462
+C,P010,4,INTRO to VERSE,1,13,1.000
+C,P010,4,VERSE to CHORUS,1,13,1.000
+C,P010,5,high point in CHORUS,1,13,1.000
+C,P010,10,chords of INTRO,1,13,0.154
+C,P010,10,chords of VERSE,1,13,0.538
+C,P010,10,chords of CHORUS,1,13,0.077
+C,P011,6,DRUMS silent in INTRO,1,5,1.000
+C,P011,8,DRUMS thinner in VERSE1,1,5,1.000
+C,P011,8,DRUMS busier in CHORUS2,1,5,1.000
+C,P011,7,BASS register,1,8,0.000
+C,P011,8,BASS thinner in INTRO,1,8,0.625
+C,P011,7,PAD register,1,0,
+C,P011,8,PAD thinner in INTRO,1,0,
+C,P011,7,ARP register,1,0,
+C,P011,6,LEAD silent in INTRO,1,8,0.625
+C,P011,7,LEAD register,1,8,0.250
+C,P011,1,LEAD plays CHORUS_T again,1,8,0.875
+C,P011,4,INTRO to VERSE1,1,8,1.000
+C,P011,4,VERSE1 to CHORUS1,1,8,0.750
+C,P011,4,CHORUS1 to CHORUS2,1,8,0.625
+C,P011,5,high point in CHORUS2,1,8,0.625
+C,P011,10,chords of INTRO,1,8,0.125
+C,P011,10,chords of VERSE1,1,8,0.250
+C,P011,10,chords of CHORUS1,1,8,0.250
+C,P011,10,chords of CHORUS2,1,8,0.125
+C,P012,6,DRUMS silent in INTRO,1,12,1.000
+C,P012,7,BASS register,1,13,0.538
+C,P012,8,BASS thinner in INTRO,1,13,1.000
+C,P012,7,PAD register,1,4,0.000
+C,P012,8,PAD thinner in CHORUS,1,4,0.250
+C,P012,6,LEAD silent in INTRO,1,13,1.000
+C,P012,7,LEAD register,1,13,0.077
+C,P012,4,INTRO to VERSE,1,13,1.000
+C,P012,4,VERSE to CHORUS,1,13,1.000
+C,P012,5,high point in CHORUS,1,13,1.000
+C,P012,10,chords of INTRO,1,13,0.077
+C,P012,10,chords of VERSE,1,13,0.000
+C,P012,10,chords of CHORUS,1,13,0.154
+C,P013,6,DRUMS silent in INTRO,1,5,1.000
+C,P013,8,DRUMS busier in CHORUS1,1,5,1.000
+C,P013,8,DRUMS busier in CHORUS2,1,5,1.000
+C,P013,7,BASS register,1,8,0.875
+C,P013,8,BASS thinner in INTRO,1,8,0.625
+C,P013,7,GUITAR register,1,1,1.000
+C,P013,8,GUITAR thinner in INTRO,1,1,1.000
+C,P013,8,GUITAR busier in CHORUS1,1,1,1.000
+C,P013,8,GUITAR busier in CHORUS2,1,1,1.000
+C,P013,6,FLUTE silent in INTRO,1,8,0.625
+C,P013,7,FLUTE register,1,8,0.375
+C,P013,1,FLUTE plays HOOK again,1,8,0.875
+C,P013,4,INTRO to VERSE1,1,8,1.000
+C,P013,4,VERSE1 to CHORUS1,1,8,0.750
+C,P013,5,high point in CHORUS2,1,8,0.625
+C,P013,10,chords of INTRO,1,8,0.250
+C,P013,10,chords of VERSE1,1,8,0.250
+C,P013,10,chords of CHORUS1,1,8,0.000
+C,P013,10,chords of CHORUS2,1,8,0.000
+C,P014,6,DRUMS silent in INTRO,1,5,1.000
+C,P014,7,BASS register,1,8,0.875
+C,P014,8,BASS thinner in INTRO,1,8,0.625
+C,P014,8,BASS thinner in VERSE,1,8,0.500
+C,P014,8,BASS thinner in CHORUS,1,8,0.125
+C,P014,7,STRINGS register,1,0,
+C,P014,8,STRINGS thinner in VERSE,1,0,
+C,P014,8,STRINGS thinner in CHORUS,0,0,
+C,P014,6,TRUMPET silent in INTRO,1,8,0.625
+C,P014,7,TRUMPET register,1,8,0.875
+C,P014,2,HOOK_UP from HOOK TRANSPOSE 2,1,8,0.000
+C,P014,4,INTRO to VERSE,1,8,1.000
+C,P014,4,VERSE to CHORUS,1,8,0.750
+C,P014,4,CHORUS to FINALE,1,8,0.625
+C,P014,5,high point in FINALE,1,8,0.625
+C,P014,10,chords of INTRO,1,8,0.125
+C,P014,10,chords of VERSE,1,8,0.250
+C,P014,10,chords of CHORUS,1,8,0.250
+C,P014,10,chords of FINALE,1,8,0.000
+C,P015,6,DRUMS silent in INTRO,1,12,1.000
+C,P015,8,DRUMS busier in CHORUS1,1,12,1.000
+C,P015,7,CELLO register,1,13,0.154
+C,P015,8,CELLO thinner in INTRO,1,13,1.000
+C,P015,7,GUITAR register,1,1,1.000
+C,P015,8,GUITAR thinner in VERSE1,1,1,1.000
+C,P015,6,LEAD silent in INTRO,1,13,1.000
+C,P015,7,LEAD register,1,13,0.615
+C,P015,4,INTRO to VERSE1,1,13,1.000
+C,P015,4,VERSE1 to CHORUS1,1,13,1.000
+C,P015,5,high point in CHORUS1,1,13,1.000
+C,P015,10,chords of INTRO,1,13,0.231
+C,P015,10,chords of VERSE1,1,13,0.000
+C,P015,10,chords of CHORUS1,1,13,0.154
+C,P016,6,DRUMS silent in INTRO,1,4,0.500
+C,P016,7,BASS register,1,5,1.000
+C,P016,7,ARP register,1,0,
+C,P016,6,LEAD silent in INTRO,1,5,0.800
+C,P016,7,LEAD register,1,5,0.400
+C,P016,1,LEAD plays VERSE_TUNE again,1,5,1.000
+C,P016,1,LEAD plays CHORUS_TUNE again,1,5,1.000
+C,P016,4,INTRO to VERSE1,1,5,1.000
+C,P016,4,VERSE1 to CHORUS1,1,5,0.800
+C,P016,4,CHORUS1 to VERSE2,1,5,0.600
+C,P016,4,VERSE2 to CHORUS2,1,5,0.400
+C,P016,5,high point in CHORUS2,1,5,0.400
+C,P016,10,chords of INTRO,1,5,0.200
+C,P016,10,chords of VERSE1,1,5,0.000
+C,P016,10,chords of CHORUS1,1,5,0.000
+C,P016,10,chords of VERSE2,1,5,0.000
+C,P016,10,chords of CHORUS2,1,5,0.000
+C,P017,6,DRUMS silent in INTRO,1,8,0.750
+C,P017,8,DRUMS thinner in VERSE1,1,8,0.750
+C,P017,8,DRUMS thinner in VERSE2,1,8,0.625
+C,P017,7,BASS register,1,10,0.800
+C,P017,8,BASS thinner in INTRO,1,10,0.600
+C,P017,7,PIANO register,1,7,0.429
+C,P017,8,PIANO thinner in INTRO,1,7,0.429
+C,P017,8,PIANO thinner in VERSE1,1,7,0.286
+C,P017,8,PIANO thinner in VERSE2,1,7,0.286
+C,P017,6,LEAD silent in INTRO,1,11,0.727
+C,P017,6,LEAD silent in OUTRO,1,11,0.636
+C,P017,7,LEAD register,1,11,0.091
+C,P017,1,LEAD plays CALL again,1,11,0.636
+C,P017,1,LEAD plays SHOUT again,1,11,0.636
+C,P017,4,INTRO to VERSE1,1,11,0.818
+C,P017,4,VERSE1 to CHORUS1,1,11,1.000
+C,P017,4,CHORUS1 to VERSE2,1,11,0.636
+C,P017,4,VERSE2 to CHORUS2,1,11,0.545
+C,P017,4,CHORUS2 to OUTRO,1,11,0.818
+C,P017,5,high point in CHORUS2,1,11,0.364
+C,P017,10,chords of INTRO,1,11,0.455
+C,P017,10,chords of VERSE1,1,11,0.182
+C,P017,10,chords of CHORUS1,1,11,0.000
+C,P017,10,chords of VERSE2,1,11,0.182
+C,P017,10,chords of CHORUS2,1,11,0.000
+C,P017,10,chords of OUTRO,1,11,0.000
+C,P018,6,DRUMS silent in INTRO,1,12,1.000
+C,P018,7,BASS register,1,13,0.538
+C,P018,8,BASS thinner in INTRO,1,13,1.000
+C,P018,7,SKANK register,1,2,1.000
+C,P018,6,LEAD silent in INTRO,1,13,1.000
+C,P018,7,LEAD register,1,13,0.692
+C,P018,4,INTRO to VERSE,1,13,1.000
+C,P018,4,VERSE to CHORUS,1,13,1.000
+C,P018,5,high point in CHORUS,1,13,1.000
+C,P018,10,chords of INTRO,1,13,0.231
+C,P018,10,chords of VERSE,1,13,0.538
+C,P018,10,chords of CHORUS,1,13,0.154
+C,P019,6,DRUMS silent in INTRO,1,12,1.000
+C,P019,8,DRUMS busier in CHORUS,1,12,1.000
+C,P019,7,BASS register,1,13,0.615
+C,P019,8,BASS thinner in INTRO,1,13,1.000
+C,P019,8,BASS thinner in CHORUS,1,13,0.000
+C,P019,7,ARP register,1,1,0.000
+C,P019,6,LEAD silent in INTRO,1,13,1.000
+C,P019,7,LEAD register,1,13,0.846
+C,P019,4,INTRO to VERSE,1,13,1.000
+C,P019,4,VERSE to CHORUS,1,13,1.000
+C,P019,5,high point in CHORUS,1,13,1.000
+C,P019,10,chords of INTRO,1,13,0.154
+C,P019,10,chords of VERSE,1,13,0.000
+C,P019,10,chords of CHORUS,1,13,0.077
+C,P020,6,DRUMS silent in INTRO,1,12,1.000
+C,P020,8,DRUMS busier in CHORUS1,1,12,1.000
+C,P020,7,BASS register,1,13,0.615
+C,P020,8,BASS thinner in INTRO,1,13,1.000
+C,P020,8,BASS busier in CHORUS1,1,13,0.692
+C,P020,7,KEYS register,1,3,0.333
+C,P020,8,KEYS thinner in INTRO,1,3,0.333
+C,P020,8,KEYS busier in CHORUS1,1,3,1.000
+C,P020,6,LEAD silent in INTRO,1,13,1.000
+C,P020,7,LEAD register,1,13,0.615
+C,P020,4,INTRO to VERSE1,1,13,1.000
+C,P020,4,VERSE1 to CHORUS1,1,13,1.000
+C,P020,5,high point in CHORUS1,1,13,1.000
+C,P020,10,chords of INTRO,1,13,0.154
+C,P020,10,chords of VERSE1,1,13,0.154
+C,P020,10,chords of CHORUS1,1,13,0.077
+C,P021,6,DRUMS silent in INTRO,1,12,1.000
+C,P021,7,BASS register,1,13,0.615
+C,P021,7,CHORDS register,1,2,0.000
+C,P021,6,WHISTLE silent in INTRO,1,13,1.000
+C,P021,7,WHISTLE register,1,13,0.538
+C,P021,4,INTRO to VERSE1,1,13,1.000
+C,P021,4,VERSE1 to CHORUS1,1,13,1.000
+C,P021,5,high point in CHORUS1,1,13,1.000
+C,P021,10,chords of INTRO,1,13,0.000
+C,P021,10,chords of VERSE1,1,13,0.000
+C,P021,10,chords of CHORUS1,1,13,0.077
+C,P022,6,DRUMS silent in INTRO,1,12,1.000
+C,P022,7,BASS register,1,13,0.615
+C,P022,8,BASS thinner in INTRO,1,13,1.000
+C,P022,8,BASS busier in CHORUS1,1,13,0.692
+C,P022,7,PAD register,1,4,0.500
+C,P022,8,PAD thinner in INTRO,1,4,0.500
+C,P022,8,PAD thinner in CHORUS1,1,4,0.500
+C,P022,6,LEAD silent in INTRO,1,13,1.000
+C,P022,7,LEAD register,1,13,0.846
+C,P022,4,INTRO to VERSE1,1,13,1.000
+C,P022,4,VERSE1 to CHORUS1,1,13,1.000
+C,P022,5,high point in CHORUS1,1,13,1.000
+C,P022,10,chords of INTRO,1,13,0.231
+C,P022,10,chords of VERSE1,1,13,0.538
+C,P022,10,chords of CHORUS1,1,13,0.077
+C,P023,6,DRUMS silent in INTRO,1,5,1.000
+C,P023,8,DRUMS busier in CHORUS1,1,5,1.000
+C,P023,8,DRUMS busier in CHORUS2,1,5,1.000
+C,P023,7,BASS register,1,8,0.875
+C,P023,8,BASS busier in CHORUS1,1,8,0.625
+C,P023,8,BASS busier in CHORUS2,1,8,0.625
+C,P023,7,BANDONEON register,1,1,0.000
+C,P023,8,BANDONEON thinner in INTRO,1,1,1.000
+C,P023,8,BANDONEON busier in CHORUS1,1,1,1.000
+C,P023,8,BANDONEON busier in CHORUS2,1,1,1.000
+C,P023,6,VIOLIN silent in INTRO,1,8,0.625
+C,P023,7,VIOLIN register,1,8,1.000
+C,P023,1,VIOLIN plays HOOK again,1,8,0.875
+C,P023,4,INTRO to VERSE1,1,8,1.000
+C,P023,4,VERSE1 to CHORUS1,1,8,0.750
+C,P023,4,CHORUS1 to CHORUS2,1,8,0.625
+C,P023,5,high point in CHORUS2,1,8,0.625
+C,P023,10,chords of INTRO,1,8,0.375
+C,P023,10,chords of VERSE1,1,8,0.125
+C,P023,10,chords of CHORUS1,1,8,0.125
+C,P023,10,chords of CHORUS2,1,8,0.250
+C,P024,6,DRUMS silent in INTRO,1,12,1.000
+C,P024,8,DRUMS busier in CHORUS,1,12,1.000
+C,P024,7,BASS register,1,13,0.615
+C,P024,8,BASS busier in CHORUS,1,13,1.000
+C,P024,7,ORGAN register,1,4,0.750
+C,P024,8,ORGAN thinner in INTRO,1,4,0.500
+C,P024,7,PIANO register,1,3,0.000
+C,P024,8,PIANO thinner in VERSE,1,3,0.333
+C,P024,8,PIANO busier in CHORUS,1,3,1.000
+C,P024,6,LEAD silent in INTRO,1,13,1.000
+C,P024,7,LEAD register,1,13,0.000
+C,P024,4,INTRO to VERSE,1,13,1.000
+C,P024,4,VERSE to CHORUS,1,13,1.000
+C,P024,5,high point in CHORUS,1,13,1.000
+C,P024,10,chords of INTRO,1,13,0.231
+C,P024,10,chords of VERSE,1,13,0.538
+C,P024,10,chords of CHORUS,1,13,0.231
+C,P026,6,DRUMS silent in INTRO,1,12,1.000
+C,P026,7,BASS register,1,13,0.615
+C,P026,7,STRINGS register,1,0,
+C,P026,6,OBOE silent in INTRO,1,13,1.000
+C,P026,7,OBOE register,1,13,0.615
+C,P026,4,INTRO to VERSE,1,13,1.000
+C,P026,4,VERSE to CHORUS,1,13,1.000
+C,P026,5,high point in CHORUS,1,13,1.000
+C,P026,10,chords of INTRO,1,13,0.154
+C,P026,10,chords of VERSE,1,13,0.538
+C,P026,10,chords of CHORUS,1,13,0.077
+C,P027,6,DRUMS silent in INTRO,1,1,1.000
+C,P027,8,DRUMS busier in CHORUS,1,1,1.000
+C,P027,8,DRUMS thinner in OUTRO,1,1,1.000
+C,P027,7,BASS register,1,1,1.000
+C,P027,8,BASS thinner in INTRO,1,1,1.000
+C,P027,8,BASS thinner in CHORUS,1,1,1.000
+C,P027,7,MONTUNO register,1,0,
+C,P027,8,MONTUNO busier in CHORUS,1,0,
+C,P027,6,LEAD silent in INTRO,1,1,1.000
+C,P027,6,LEAD silent in OUTRO,1,1,1.000
+C,P027,7,LEAD register,1,1,1.000
+C,P027,4,INTRO to VERSE,1,1,1.000
+C,P027,4,VERSE to CHORUS,1,1,1.000
+C,P027,4,CHORUS to OUTRO,1,1,1.000
+C,P027,5,high point in CHORUS,1,1,1.000
+C,P027,10,chords of INTRO,1,1,1.000
+C,P027,10,chords of VERSE,1,1,0.000
+C,P027,10,chords of CHORUS,1,1,0.000
+C,P027,10,chords of OUTRO,1,1,1.000
+C,P028,6,DRUMS silent in INTRO,1,4,0.500
+C,P028,7,BASS register,1,5,1.000
+C,P028,7,CHORDS register,1,0,
+C,P028,8,CHORDS thinner in VERSE1,1,0,
+C,P028,8,CHORDS thinner in CHORUS1,1,0,
+C,P028,8,CHORDS thinner in VERSE2,1,0,
+C,P028,8,CHORDS thinner in CHORUS2,1,0,
+C,P028,6,LEAD silent in INTRO,1,5,0.800
+C,P028,7,LEAD register,1,5,1.000
+C,P028,1,LEAD plays VRS again,1,5,1.000
+C,P028,1,LEAD plays HOOK again,1,5,1.000
+C,P028,4,INTRO to VERSE1,1,5,1.000
+C,P028,4,VERSE1 to CHORUS1,1,5,0.800
+C,P028,4,CHORUS1 to VERSE2,1,5,0.600
+C,P028,4,VERSE2 to CHORUS2,1,5,0.400
+C,P028,5,high point in CHORUS2,1,5,0.400
+C,P028,10,chords of INTRO,1,5,0.000
+C,P028,10,chords of VERSE1,1,5,0.200
+C,P028,10,chords of CHORUS1,1,5,0.400
+C,P028,10,chords of VERSE2,1,5,0.200
+C,P028,10,chords of CHORUS2,1,5,0.400
+C,P029,6,DRUMS silent in INTRO,1,5,1.000
+C,P029,8,DRUMS thinner in VERSE1,1,5,1.000
+C,P029,8,DRUMS busier in CHORUS2,1,5,1.000
+C,P029,7,BASS register,1,8,0.875
+C,P029,8,BASS thinner in INTRO,1,8,0.625
+C,P029,7,KEYS register,1,4,0.500
+C,P029,8,KEYS thinner in VERSE1,1,4,0.250
+C,P029,8,KEYS thinner in CHORUS2,1,4,0.000
+C,P029,6,LEAD silent in INTRO,1,8,0.625
+C,P029,7,LEAD register,1,8,0.125
+C,P029,1,LEAD plays HOOK again,1,8,0.875
+C,P029,4,INTRO to VERSE1,1,8,1.000
+C,P029,4,VERSE1 to CHORUS1,1,8,0.750
+C,P029,4,CHORUS1 to CHORUS2,1,8,0.625
+C,P029,5,high point in CHORUS2,1,8,0.625
+C,P029,10,chords of INTRO,1,8,0.250
+C,P029,10,chords of VERSE1,1,8,0.000
+C,P029,10,chords of CHORUS1,1,8,0.000
+C,P029,10,chords of CHORUS2,1,8,0.000
+C,P030,6,DRUMS silent in INTRO,1,12,1.000
+C,P030,7,BASS register,1,13,0.154
+C,P030,7,KEYS register,1,3,0.667
+C,P030,6,LEAD silent in INTRO,1,13,1.000
+C,P030,7,LEAD register,1,13,0.385
+C,P030,4,INTRO to VERSE,1,13,1.000
+C,P030,4,VERSE to CHORUS,1,13,1.000
+C,P030,5,high point in CHORUS,1,13,1.000
+C,P030,10,chords of INTRO,1,13,0.000
+C,P030,10,chords of VERSE,1,13,0.538
+C,P030,10,chords of CHORUS,1,13,0.231
