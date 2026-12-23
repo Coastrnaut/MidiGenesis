@@ -1883,7 +1883,8 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     set_target_properties(mg4145_candidate_edit_cli PROPERTIES AUTOMOC ON)
     mg_apply_flags(mg4145_candidate_edit_cli)
     foreach(_ce "ac01_command_line_child;commandLineChild" "ac02_command_line_locks_scope;commandLineLocksScope"
-            "fr006_fr008_lock_surface_branch;commandLineLockSurfaceBranch" "us2_ac3_damaged_id_and_guard;commandLineDamagedAndGuard")
+            "fr006_fr008_lock_surface_branch;commandLineLockSurfaceBranch" "us2_ac3_damaged_id_and_guard;commandLineDamagedAndGuard"
+            "fr003_export_then_edit;exportThenEditAndSongFileRefused")
         list(GET _ce 0 _ce_name)
         list(GET _ce 1 _ce_slot)
         add_test(NAME backlog.mg_4145.${_ce_name} COMMAND mg_qt_tests mg4145_candidate_edit_cli ${_ce_slot})

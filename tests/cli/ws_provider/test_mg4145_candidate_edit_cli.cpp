@@ -187,6 +187,57 @@ private slots:
         QVERIFY2(g.code == 0 && g.out.find("as a child of " + child) != std::string::npos, (g.out + g.err).c_str());
     }
 
+    // Reader W fault 2: the person gets a kept candidate's notes with `candidate export`, edits that file and keeps it as
+    // a child. A file written from the song (`export --format json`, the README's earlier way) holds the song's notes
+    // where the candidate changed them; it is refused by name, nothing is kept and the database is unchanged.
+    void exportThenEditAndSongFileRefused() {
+        QTemporaryDir d;
+        const std::string dir = d.filePath("song").toStdString();
+        const auto m = makeSong(dir);
+        QVERIFY(m);
+        auto readScore = [](const std::string& path) -> std::optional<Composition> {
+            QFile f(QString::fromStdString(path));
+            if (!f.open(QIODevice::ReadOnly)) return std::nullopt;
+            auto j = Json::parse(f.readAll().toStdString());
+            if (!j.ok()) return std::nullopt;
+            auto c = compositionFromJson(j.value());
+            if (!c.ok()) return std::nullopt;
+            return c.value();
+        };
+        const std::string out = d.filePath("candidate.json").toStdString();
+        const Out ex = runWs({"candidate", "export", dir, "--id", m->parent, "--out", out});
+        QVERIFY2(ex.code == 0 && ex.out.find("candidate edit " + dir + " --id " + m->parent) != std::string::npos, (ex.out + ex.err).c_str());
+        const auto exported = readScore(out);
+        QVERIFY(exported);
+        QCOMPARE(QString::fromStdString(toJson(*exported).dump()), QString::fromStdString(toJson(m->parentResult).dump()));
+        const Out exj = runWs({"candidate", "export", dir, "--id", m->parent, "--out", out, "--overwrite", "--json"});
+        QVERIFY2(exj.code == 0 && exj.json()["candidate"].asString() == m->parent && exj.json()["number"].asInt() == 1, exj.out.c_str());
+        // the exported file, one note in bar 2 changed, is kept as a child
+        const std::string edited = writeScore(d, "edited.json", raised(*exported, 1920));
+        const Out e = runWs({"candidate", "edit", dir, "--id", m->parent, "--from", edited, "--json"});
+        QVERIFY2(e.code == 0 && e.json()["parent"].asString() == m->parent, (e.out + e.err).c_str());
+        QCOMPARE(kept(dir).size(), std::size_t(2));
+        // the song's notes with the same change: refused by name
+        const std::string song = d.filePath("song-export.json").toStdString();
+        QCOMPARE(runWs({"export", dir, "--format", "json", "--out", song}).code, 0);
+        const auto songScore = readScore(song);
+        QVERIFY(songScore);
+        const std::string fromSong = writeScore(d, "from-song.json", raised(*songScore, 1920));
+        const QByteArray before = dbHash(dir);
+        const Out r = runWs({"candidate", "edit", dir, "--id", m->parent, "--from", fromSong});
+        QVERIFY2(r.code != 0 && r.err.find("error: candidate.not_from_candidate: ") == 0 && r.err.find("candidate export") != std::string::npos &&
+                     r.err.find("nothing was kept") != std::string::npos,
+                 r.err.c_str());
+        QCOMPARE(kept(dir).size(), std::size_t(2));
+        QCOMPARE(dbHash(dir), before);
+        // export refusals: an unknown id, an existing file, a file inside the song folder
+        const Out unknown = runWs({"candidate", "export", dir, "--id", std::string(64, 'a'), "--out", d.filePath("u.json").toStdString()});
+        QVERIFY2(unknown.code != 0 && unknown.err.find("error: candidate.unknown: ") == 0, unknown.err.c_str());
+        QVERIFY(runWs({"candidate", "export", dir, "--id", m->parent, "--out", out}).err.find("ws.cli.exists") != std::string::npos);
+        QVERIFY(runWs({"candidate", "export", dir, "--id", m->parent, "--out", dir + "/inside.json"}).err.find("ws.cli.inside_workspace") != std::string::npos);
+        QCOMPARE(dbHash(dir), before);
+    }
+
     // AC-2: locks and scope hold for the child; refusals keep nothing.
     void commandLineLocksScope() {
         QTemporaryDir d;

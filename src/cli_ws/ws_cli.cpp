@@ -17,6 +17,7 @@
 #include <set>
 #include <sstream>
 #include <string_view>
+#include <tuple>
 
 #include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/workspace/damage_context.h"
@@ -102,7 +103,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"info", {{}, {"trace", "json"}}},
         {"history", {{"branch", "limit"}, {"json"}}},
         {"candidates", {{"branch"}, {"json"}}},  // MG-4186
-        {"candidate", {{"id", "from", "branch", "note"}, {"json"}}},  // MG-4145
+        {"candidate", {{"id", "from", "branch", "note", "out"}, {"overwrite", "json"}}},  // MG-4145
         {"validate", {{}, {"json"}}},
         {"export", {{"out", "branch", "revision", "format"}, {"overwrite", "json", "compact"}}},
         {"create", {{"title"}, {"json"}}},
@@ -214,6 +215,8 @@ int usage(std::ostream& o) {
          "  midigenesis_ws info DIR [--trace] [--json]\n"
          "  midigenesis_ws history DIR [--branch NAME|ID] [--limit N] [--json]\n"
          "  midigenesis_ws candidates DIR [--branch NAME|ID] [--json]\n"
+         "  midigenesis_ws candidate export DIR --id ID --out SCORE.json [--branch NAME|ID] [--overwrite] [--json]   (writes a\n"
+         "      kept candidate's notes as a score file, to edit and keep as its child)\n"
          "  midigenesis_ws candidate edit DIR --id ID --from SCORE.json [--branch NAME|ID] [--note TEXT] [--json]   (keeps the\n"
          "      score as a child of a kept candidate; scope and locks are checked against it; the song is not changed)\n"
          "  midigenesis_ws validate DIR [--json]\n"
@@ -1260,11 +1263,78 @@ int cmdImport(Ctx& c, const Args& a) {
     return kExitOk;
 }
 
-// ---------------- candidate edit (MG-4145) ----------------
-// Keeps a score file as a child of a kept candidate through the candidate flow (scope and locks checked against the
-// parent by the candidate store); the parent and the song are not changed. The reimport write path: lock, guard, recheck.
+// ---------------- candidate export and edit (MG-4145) ----------------
+// Whether a score file was written from the song where a kept candidate changed it, not from the candidate: it keeps none
+// of the notes the candidate added and still holds a note the candidate replaced (or, for a candidate that only adds
+// notes, none of them). A child kept from such a file would silently drop the candidate's changes, so it is refused.
+bool songNotesWhereCandidateChanged(const Composition& base, const Composition& result, const Composition& file) {
+    using Key = std::tuple<StableId, Tick, Tick, int, int>;
+    auto keys = [](const Composition& comp) {
+        std::multiset<Key> k;
+        for (const auto& t : comp.tracks)
+            for (const auto& n : t.notes) k.insert({t.id, n.start, n.duration, n.pitch, n.velocity});
+        return k;
+    };
+    const auto b = keys(base), r = keys(result), f = keys(file);
+    std::vector<Key> added, replaced;
+    std::set_difference(r.begin(), r.end(), b.begin(), b.end(), std::back_inserter(added));
+    std::set_difference(b.begin(), b.end(), r.begin(), r.end(), std::back_inserter(replaced));
+    if (added.empty()) return false;  // the candidate only removes notes: nothing to tell apart
+    for (const auto& k : added)
+        if (f.count(k)) return false;
+    if (replaced.empty()) return true;
+    for (const auto& k : replaced)
+        if (f.count(k)) return true;
+    return false;
+}
+
+// `candidate export`: writes a kept candidate's notes as a score file (the bytes `export --format json` writes for a
+// version), read-only. `candidate edit`: keeps a score file as a child of a kept candidate through the candidate flow
+// (scope and locks checked against the parent by the candidate store); the parent and the song are not changed. The
+// reimport write path: lock, guard, recheck.
+int cmdCandidateExport(Ctx& c, const Args& a) {
+    if (a.positional.size() != 2 || !a.has("id") || !a.has("out") || a.has("from") || a.has("note")) return usage(c.err);
+    const std::string dir = a.positional[1];
+    c.dir = dir;  // MG-4114: damage messages name the version
+    const std::string id = a.get("id"), branch = a.get("branch", "main");
+    const fs::path target = pathFromUtf8(a.get("out"));
+    std::error_code ec;
+    if (insideDir(target, pathFromUtf8(dir)))
+        return refuse(c, {"ws.cli.inside_workspace", "exports are copies and are never written inside the workspace directory; choose a path outside it"});
+    if (fs::exists(target, ec) && !a.has("overwrite"))
+        return refuse(c, {"ws.cli.exists", "the target file already exists and was not changed; pass --overwrite to replace it"});
+    auto store = openReadOnly(dir);
+    if (!store.ok()) return refuse(c, store.error());
+    auto svc = WorkspaceService::open(*store.value());
+    if (!svc.ok()) return refuse(c, svc.error());
+    auto flow = orch::CandidateFlow::open(svc.value(), branch);
+    if (!flow.ok()) return refuse(c, flow.error());
+    for (const auto& d : flow->damaged())
+        if (d.id == id)
+            return refuse(c, {"candidate.unknown", "kept candidate " + std::to_string(d.number) + " cannot be read (" + d.code + "): " + d.reason +
+                                                     "; nothing was written"});
+    const Composition* notes = flow->resultOf(id);
+    if (!notes) return refuse(c, {"candidate.unknown", "no kept candidate " + id + " on " + branch + "; nothing was written"});
+    if (auto s = writeTextAtomic(pathToUtf8(target), toJson(*notes).dump(), false); !s.ok()) return refuse(c, s.error());
+    if (c.json) {
+        Json j = Json::object();
+        j["ok"] = true;
+        j["candidate"] = id;
+        j["number"] = Json(static_cast<std::int64_t>(flow->keptNumber(id)));
+        j["branch"] = branch;
+        j["out"] = pathToUtf8(target);
+        c.out << j.dump(1) << "\n";
+    } else {
+        c.out << "wrote the notes of kept candidate " << flow->keptNumber(id) << " (" << id << ") on " << branch << " to " << pathToUtf8(target)
+              << "; edit them and keep them as its child with: midigenesis_ws candidate edit " << dir << " --id " << id << " --from "
+              << pathToUtf8(target) << "\n";
+    }
+    return kExitOk;
+}
+
 int cmdCandidate(Ctx& c, const Args& a) {
-    if (a.positional.size() != 2 || a.positional[0] != "edit" || !a.has("id") || !a.has("from")) return usage(c.err);
+    if (!a.positional.empty() && a.positional[0] == "export") return cmdCandidateExport(c, a);
+    if (a.positional.size() != 2 || a.positional[0] != "edit" || !a.has("id") || !a.has("from") || a.has("out")) return usage(c.err);
     const std::string dir = a.positional[1];
     c.dir = dir;  // MG-4114: damage messages name the version
     const std::string parent = a.get("id"), branch = a.get("branch", "main");
@@ -1288,6 +1358,11 @@ int cmdCandidate(Ctx& c, const Args& a) {
         if (d.id == parent)
             return refuse(c, {"candidate.unknown", "kept candidate " + std::to_string(d.number) + " cannot be read (" + d.code + "): " + d.reason +
                                                        "; nothing was kept"});
+    if (const Composition *pb = flow->baseOf(parent), *pr = flow->resultOf(parent); pb && pr && songNotesWhereCandidateChanged(*pb, *pr, score.value()))
+        return refuse(c, {"candidate.not_from_candidate",
+                          "the score file holds the song's notes where kept candidate " + std::to_string(flow->keptNumber(parent)) +
+                              " changed them, not the candidate's, so its changes would be lost; write the candidate's notes with "
+                              "midigenesis_ws candidate export " + dir + " --id " + parent + " --out FILE, edit that file and keep it; nothing was kept"});
     edit::CandidateDetails details;
     details.tool = "person.edit";
     details.toolVersion = 1;

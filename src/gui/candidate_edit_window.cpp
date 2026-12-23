@@ -14,6 +14,10 @@ namespace mg::gui {
 
 namespace {
 QString q(const std::string& s) { return QString::fromStdString(s); }
+// The keys of the roll that matter here: it edits one track, the active one (reader W, 2026-12-23).
+QString trackKeys() {
+    return QObject::tr("The roll edits the active track: Alt+Up and Alt+Down switch it, Ctrl+Alt+Z undoes its latest change.");
+}
 }  // namespace
 
 CandidateEditWindow::CandidateEditWindow(orch::CandidateFlow& flow, std::string parentId, int number, QWidget* parent)
@@ -28,7 +32,16 @@ CandidateEditWindow::CandidateEditWindow(orch::CandidateFlow& flow, std::string 
     // A copy of the candidate's notes in a document of its own: the roll's edits never reach the song.
     if (const Composition* result = flow_->resultOf(parent_)) doc_->loadSong(*result, tr("Kept candidate %1").arg(number));
     editor_ = std::make_unique<LayeredRollEditor>(doc_.get(), roll_);
-    if (!doc_->comp().tracks.empty()) (void)editor_->setActiveTrack(doc_->comp().tracks.front().id);
+    // The first track of the candidate's scope is the active one, so an edit lands where the candidate may change notes
+    // (reader W fault 3: the song's first track was active, and a bass candidate's edit was refused as out of scope).
+    const Track* active = nullptr;
+    if (const orch::FlowCandidate* fc = flow_->find(parent_))
+        for (StableId t : fc->record.scope.tracks)
+            if (!active)
+                for (const Track& track : doc_->comp().tracks)
+                    if (track.id == t) active = &track;
+    if (!active && !doc_->comp().tracks.empty()) active = &doc_->comp().tracks.front();
+    if (active) (void)editor_->setActiveTrack(active->id);
     roll_->setTrackPalette(roll::TrackPalette::builtin(), roll::Theme::Light, &editor_->layers());
     auto* row = new QHBoxLayout();
     keep_ = new QPushButton(tr("&Keep as child"), this);
@@ -42,7 +55,9 @@ CandidateEditWindow::CandidateEditWindow(orch::CandidateFlow& flow, std::string 
     status_->setObjectName(QStringLiteral("candidateEditStatus"));
     status_->setAccessibleDescription(tr("Child keep status"));
     status_->setWordWrap(true);
-    status_->setText(tr("Change the notes, then keep them as a child of kept candidate %1. The song is not changed.").arg(number));
+    status_->setText(tr("Change the notes of track %1, then keep them as a child of kept candidate %2. The song is not changed.")
+                         .arg(active ? q(active->name) : QString(), QString::number(number)) +
+                     QLatin1Char(' ') + trackKeys());
     col->addWidget(status_);
     setTabOrder(roll_, keep_);
     setTabOrder(keep_, close_);
@@ -64,7 +79,7 @@ QString CandidateEditWindow::keepAsChild() {
     details.seed = 0;
     auto kept = flow_->keepEdit(parent_, doc_->comp(), std::move(details), orch::CandidateSource::Tool);
     if (!kept.ok()) {
-        status_->setText(tr("Not kept (%1): %2").arg(q(kept.error().code), q(kept.error().message)));
+        status_->setText(tr("Not kept (%1): %2.").arg(q(kept.error().code), q(kept.error().message)) + QLatin1Char(' ') + trackKeys());
         return {};
     }
     const QString child = q(kept.value());
