@@ -6,28 +6,28 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs)
-- [ ] Focused on user value and business needs
-- [ ] Written for non-technical stakeholders
-- [ ] All mandatory sections completed
+- [ ] No implementation details (languages, frameworks, APIs) (wrong in rechecks/round3-boxes-m.md: names of internal functions in Edge Cases; the text is corrected 2026-12-23, a reader judges it again)
+- [x] Focused on user value and business needs (right, rechecks/round3-boxes-m.md: "a loud part becomes a quiet one without a word")
+- [x] Written for non-technical stakeholders (right, rechecks/round3-boxes-m.md: the stories are plain; the list of code places in Edge Cases is not, it is shorter now)
+- [x] All mandatory sections completed (right, rechecks/round3-boxes-m.md: all filled)
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
-- [ ] Success criteria are measurable
-- [ ] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined
-- [ ] Edge cases are identified
-- [ ] Scope is clearly bounded
-- [ ] Dependencies and assumptions identified
+- [x] No [NEEDS CLARIFICATION] markers remain (right, rechecks/round3-boxes-m.md: none)
+- [x] Requirements are testable and unambiguous (right, rechecks/round3-boxes-m.md: every FR gives value, line or list to compare)
+- [x] Success criteria are measurable (right, rechecks/round3-boxes-m.md: SC-001 to SC-005 have counts, SHA-256 or planted faults)
+- [x] Success criteria are technology-agnostic (no implementation details) (right, rechecks/round3-boxes-m.md: commands and outputs only)
+- [x] All acceptance scenarios are defined (right, rechecks/round3-boxes-m.md: US1-US3; the later commands in SC-004, the list in SC-005)
+- [x] Edge cases are identified (right, rechecks/round3-boxes-m.md: nine points, among them what was not read)
+- [x] Scope is clearly bounded (right, rechecks/round3-boxes-m.md: FR-008, the open places are named in the list and not changed here)
+- [x] Dependencies and assumptions identified (right, rechecks/round3-boxes-m.md: Assumptions, MG-4195, MG-4123)
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
-- [ ] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
-- [ ] No implementation details leak into specification
+- [x] All functional requirements have clear acceptance criteria (right, rechecks/round3-boxes-m.md: FR-007 to SC-004, FR-008 to SC-005, the rest to US1-US3)
+- [x] User scenarios cover primary flows (right, rechecks/round3-boxes-m.md: export of a bad value, of a velocity, of a valid song)
+- [x] Feature meets measurable outcomes defined in Success Criteria (right as a text, no test run judged, rechecks/round3-boxes-m.md: FR-001/002/006 to SC-001, FR-004 to SC-002, FR-007 to SC-004, FR-008 to SC-005; FR-005 has its number itself)
+- [ ] No implementation details leak into specification (wrong in rechecks/round3-boxes-m.md: as the first box; the text is corrected 2026-12-23, a reader judges it again)
 
 ## Notes
 
