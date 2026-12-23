@@ -13,7 +13,8 @@ No function is added or changed in its signature.
 2. Error `ws.bridge.noop`: `NoChange`. `newer` stays pending with a deadline; the badge is pending.
 3. A refusal (`isRefusal`), keep mode off: `Refused` with the error.
    - `newer` empty: as before.
-   - `ws.service.stale`: `newer` stays pending, no deadline, the badge is failed, the bridge keeps its version.
+   - `ws.service.stale`: `newer` stays pending, no deadline, the badge is failed, the bridge keeps its version, and
+     `keptAfterRefusal()` is true (MG-4132: later refusals keep it too, until `releaseKept()`).
    - any other refusal: `newer` stays pending with a deadline, the badge is pending.
    - `shownReplaced` is false when `newer` isn't empty.
 4. Keep mode on, and storage failures: as before.

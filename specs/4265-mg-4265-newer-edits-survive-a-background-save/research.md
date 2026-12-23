@@ -25,7 +25,8 @@ Whether each is real is shown by the red run (R7).
 
 - Decision: timer on after a refusal by the edit itself (lock, text, and so on) and after "nothing to save"; timer off after
   "changed elsewhere".
-- Rationale: after "changed elsewhere" the next try is refused for certain, and the existing rule would take the edit back.
+- Rationale: after "changed elsewhere" the next try is refused for certain. Held edits count as kept (MG-4132), so a later
+  save, for example by the timer after one more edit, doesn't take them back.
   The base version of the window isn't read again, so no later save can write the old song over the new one.
 - Alternatives: reading the new version and saving on top of it overwrites the other change (forbidden by AC-4).
 
