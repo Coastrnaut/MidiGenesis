@@ -126,8 +126,12 @@ recent songs and compare it with the reply.
 - A Compose job ends while the question is open and puts its song in the window: the answer was about another song, so the
   question is asked again for the song shown now, and nothing is saved or discarded before that.
 - The song in the window has a file and unsaved changes: the same question; Save writes that file.
-- An empty new song (after File > New) counts as unsaved and is asked about, as Import MIDI does today: its Undo history may
-  hold the song before it.
+- The empty song of File > New after a saved song is not asked about; after Discard in File > New it is, because only Undo still
+  holds the discarded song (FR-007).
+- The file to open is the file the song is saved to by the answer Save: the song just saved is shown, not the version read before
+  the question.
+- The file to open can no longer be read after the question was answered: nothing is opened, the song in the window stays as it is
+  (after Discard still unsaved, with its Undo history and journal), and the reason is shown.
 - The song in the window is in a song folder: no question. Opening a project file adds it as a new version. Edits that still
   wait are stored first; if they cannot be stored, the project is not opened and the waiting edits still wait.
 - The song in the window is in a song folder and the person chooses a recent song, New song... or a new AI song: refused as
@@ -149,7 +153,8 @@ recent songs and compare it with the reply.
 - **FR-003**: Cancel, Escape and closing the question MUST leave the song shown, its Undo and Redo steps, the star, its file
   path and the recovery journal as they were, and the window MUST say that nothing was opened.
 - **FR-004**: Save MUST write the song shown before the other song is shown. When the song was not saved, the other song MUST
-  NOT be shown, the state MUST be as for Cancel, and the window MUST say why it was not saved.
+  NOT be shown, the state MUST be as for Cancel, and the window MUST say why it was not saved. Saving deletes this window's
+  recovery journal, as every Save does.
 - **FR-005**: The question MUST say whether Undo brings the song back after Discard, and this MUST be true for the way taken.
 - **FR-006**: Save MUST be the default button and Escape MUST answer Cancel.
 - **FR-007**: The studio MUST NOT ask when the song has no unsaved changes, when it is in a song folder, or when the project file or
@@ -185,6 +190,7 @@ recent songs and compare it with the reply.
 - **SC-003**: On 8 of 8 ways, what the question says about Undo agrees with what Undo does after Discard.
 - **SC-004**: After Cancel, a new AI song can be opened from the recent songs with every note of the reply.
 - **SC-005**: With a song without unsaved changes, the number of questions on all ways is 0.
+- **SC-006**: Every way of FR-002 asks once with an unsaved song, and the pages of FR-014 name the question.
 
 ## Assumptions
 
