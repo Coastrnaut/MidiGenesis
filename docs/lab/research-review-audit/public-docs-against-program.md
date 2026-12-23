@@ -545,3 +545,12 @@ Two findings of rank A, one of rank B, 22 of rank C (C55 to C76), eight missing 
 - The code behind the MCP tools that call other parts (`chart_import.cpp`, the export and measuring code) was read only for the sentence in question; the recipe tools and `score.screen` were found by name and not read.
 - In the passages of the command-line page: whether the thresholds of the guitar check match a real fingering, and the formula behind the 6 dB flag. The scripts under `scripts/experiments/review` were read at the places that the page describes.
 - `docs/lab/engineering`, the generated pages under `tests/resources/generated`, and all steering files were not opened.
+
+## Second reading of group R74 by the research lead (2026-12-23, 04:34 EST)
+
+- **A13 is right, and the fault is larger.** Read on main: the tab AI verbs puts the whole song into the request (`src/ai/verbs.cpp:612-629`, `709-719`). Beyond that, **nobody can mark a track or a region private**: `privateTracks` and
+  `privateRegions` occur only in `src/ai/bar_diff_request.cpp`, `src/ai/consent/` and tests, and by name no window, command line or MCP route calls `buildScopedContext` or `buildBarDiffRequest`. The sentence must therefore go as a whole,
+  not get an exception. What each route really sends is for engineering to list.
+- **A14 is right.** Both callers pass an empty folder, and `CliRouteVerbTransport::projectDir` then uses the data folder. My A4 was wrong.
+
+Not read again: M15 to M22, B3 and the C items.
