@@ -31,8 +31,10 @@ No person was asked; each answer is the careful choice that can be taken back la
 
 ### User Story 1 - The studio window says which engine played (Priority: P1)
 
-A musician writes a plan in the studio, asks for a walking bass in a range of seven semitones, and applies it. The window says that the plan
-was applied. The musician hears a fixed pattern and does not know why.
+A musician loads a plan in the composer workbench that asks for a walking bass in a range of seven semitones. The window says that the plan was
+loaded. The musician hears a fixed pattern and does not know why. In the plan editor the same plan is refused before it is applied, and the
+refusal names the engine. But this check tries only one fixed seed. A plan whose engine works with that seed and fails with the one the
+musician chose is applied, and the window says nothing.
 
 **Why this priority**: most people use the program through this window, and here they decide what to keep.
 
@@ -40,10 +42,12 @@ was applied. The musician hears a fixed pattern and does not know why.
 
 **Acceptance Scenarios**:
 
-1. **Given** a plan with a part whose asked engine cannot write it, **When** it is applied in the plan editor, with or without a song workspace,
-   **Then** the message after applying names the part, the section, the asked engine and the engine that played.
-2. **Given** the same plan, **When** it is loaded in the composer workbench, **Then** the message after loading names the same.
-3. **Given** the same plan, **When** a composer session is started or resumed with it, **Then** the session panel names the swaps of the song
+1. **Given** a plan that passes the check and has a part whose asked engine cannot write it with the chosen seed, **When** it is applied in the plan
+   editor, with or without a song workspace, **Then** the message after applying names the part, the section, the asked engine and the engine
+   that played.
+2. **Given** a plan with a part whose asked engine cannot write it, **When** it is loaded in the composer workbench, **Then** the message after
+   loading names the same.
+3. **Given** the plan of scenario 2, **When** a composer session is started or resumed with it, **Then** the session panel names the swaps of the song
    that the session starts from.
 4. **Given** a running session, **When** a role proposes a change whose new notes come from another engine than the one it asks for, **Then** the
    line of that proposal says so before the person decides.
@@ -128,6 +132,8 @@ Somebody looks up later which engine is behind a part of a saved song. The song 
 
 - A plan with many swaps: the window shows the first three in the message and the number of the others; the diagnostics or notices hold them
   all. Commands list all.
+- The plan editor, the plan commands, the song command and the preview of a fix check a plan first and refuse it when an engine fails with seed 1.
+  Such a refusal names the engine and stays as it is. A swap reaches these places only when the engine fails with another seed.
 - The same plan is previewed and then applied: both list the same swaps.
 - A plan is applied and refused, for example because of a lock: nothing was written, so no swap and no number is told.
 - A song is composed several times to find the best attempt: each attempt keeps its own list, the kept one is told as the song's.

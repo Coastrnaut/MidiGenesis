@@ -63,6 +63,20 @@ The ruling of the research session (2026-12-23) keeps both fields. These places 
 | `studio_part.cpp` | an engine that the command runs itself | it did play |
 | `hook_checks.cpp`, `listening.cpp` | slot of an experiment, file of a blind session | no wording |
 
+## Finding: a check with one seed stands before four of the places
+
+`mgl::checkPlan` compiles a plan once with seed 1 and without another engine as help. The plan editor, `studio plan diff` and `apply`, `studio song create` and
+`mgl fix-preview` call it first, so a plan with `bass_walking` in seven semitones is refused there, with the engine named. A swap reaches them
+only when the engine works with seed 1 and fails with the chosen seed.
+
+This happens. All 299 engines were tried with the program of 9ad061f557: 589 plans, 266 refused by the check, 322 never swapped with the seeds
+2, 3, 5, 8 and 13, and one did: `expect_phrase_arch` in C4..D5. With two sections of four bars it fails with the seeds 2 and 3 in section B and
+with seed 4 in section A, and `contour_arch` plays. `studio plan apply --seed 3` of that program answers with success and an empty list of
+warnings. The tests of these places use this plan.
+
+The workbench, the session, `studio analyze --seeds` (after an import), the receipts of edits, batch, reproduce, compose, contrast, effects and the
+commands of the lab have no such check; there the plan with seven semitones is used.
+
 ## Places with nobody to tell
 
 - **Adherence check** (`adherence_instrument.cpp`): plays a plan to know its bars and chords; the notes are thrown away and no engine is named.
