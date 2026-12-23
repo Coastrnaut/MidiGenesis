@@ -539,6 +539,7 @@ struct Analysed {
     ws::Snapshot snap;
     Json source;
     std::optional<analysis::SeedVariance> seeds;
+    Json engineSwaps = Json::array();  // MG-4278: with --seeds, for each listed seed
 };
 
 // The addressed revision, its source identity and (with --seeds) the seed variance of its attached plan.
@@ -546,7 +547,7 @@ Result<Analysed> analysed(Invocation& inv) {
     using R = Result<Analysed>;
     auto snap = addressed(inv);
     if (!snap.ok()) return R(snap.error());
-    Analysed a{std::move(snap).take(), Json::object(), std::nullopt};
+    Analysed a{std::move(snap).take(), Json::object(), std::nullopt, Json::array()};
     a.source["revision"] = revisionJson(a.snap);
     const std::string mglPath = str(inv.params, "mgl");
     if (!mglPath.empty()) {
@@ -582,6 +583,10 @@ Result<Analysed> analysed(Invocation& inv) {
                     if (d.severity == mgl::Severity::Error && m.empty()) m = d.code + ": " + d.message;
                 return Result<analysis::SeedRealisation>::fail("studio.validation.compile", "seed " + std::to_string(o.seed) + ": " + m);
             }
+            Json swaps = Json::object();
+            swaps["seed"] = Json(o.seed);
+            gen::addEngineSwaps(swaps, mgl::engineSwaps(compiled));
+            a.engineSwaps.push(swaps);
             const Composition& c = *compiled.composition;
             return analysis::SeedRealisation{c, ws::contentHash(ws::BlobKind::Score, toJson(c).dump())};
         };
@@ -649,6 +654,7 @@ Result<Json> cmdAnalyze(Invocation& inv) {
     j["report"] = analysis::registryReportToJson(report);
     j["unknown_count"] = Json(static_cast<std::uint64_t>(unknown));
     if (a->seeds) j["seeds"] = analysis::seedVarianceToJson(*a->seeds);
+    if (a->seeds) j["engine_swaps_by_seed"] = a->engineSwaps;
     if (all) j["seams"] = analyzeSeamsBlock(score);  // MG-891: the legacy seam report of the analysed song
     if (all) {
         j["lead_repetition"] = analysis::leadRepetitionJson(analysis::leadRepetition(score));  // MG-1264
@@ -755,6 +761,7 @@ Result<Json> cmdMetrics(Invocation& inv) {
         Json s = analysis::seedVarianceToJson(*a->seeds);
         j["seeds"] = s["seeds"];
         j["realisations"] = s["realisations"];
+        j["engine_swaps_by_seed"] = a->engineSwaps;
     }
     if (roundtrip) {
         auto block = smfRoundtripBlock(a->snap.envelope.score);
@@ -982,6 +989,7 @@ Result<Json> cmdAlbumAddTrack(Invocation& inv) {
     j["branch"] = added->branch.name;
     j["branch_id"] = added->branch.id.str();
     j["song_revision"] = added->song.revision.str();
+    gen::addEngineSwaps(j, read->engineSwaps);  // MG-4278: the notes of a plan are made here
     return j;
 }
 
@@ -1428,6 +1436,7 @@ CatalogInfo analyzeCatalog() {
             "description": "mg.registry_report.v1; value and raw are null for unknown metrics (never 0)"},
         "unknown_count": {"type": "integer", "minimum": 0},
         "seeds": {"type": "object", "description": "mg.analyze_seeds.v1 over the listed seeds"},
+        "engine_swaps_by_seed": {"type": "array", "items": {"type": "object"}, "description": "--seeds only: for each seed the number of parts that another engine than the asked one played (engine_swap_count, also 0) and the list (engine_swaps)"},
         "seams": {"type": "object", "description": "--all only: the per-boundary seam report (mg.seam_report/2) of the analysed song, as midigenesis analyze --all prints it"},
         "lead_repetition": {"type": "object", "description": "--all only: mg.lead_repetition/1, exact bar repetition per lead with the advisory finding melody.looping"},
         "theme_check": {"type": "object", "description": "--all only: mg.theme_check/1, whether the notes tagged with a theme play its intervals, per section"},

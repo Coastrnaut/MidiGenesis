@@ -1043,8 +1043,10 @@ ReproCheck reproduce(const Json& m, const std::string& expected) {
     if (!r.missingAssets.empty()) { r.reason = "missing assets: cannot reproduce"; return r; }
     if (!m.contains("request")) { r.reason = "no compose request recorded"; return r; }
     r.deterministic = true;
-    auto c = gen::composeSong(requestFromImpl(m["request"]));
+    gen::ComposeReport report;
+    auto c = gen::composeSong(requestFromImpl(m["request"]), &report);
     if (!c) { r.reason = "re-composition failed: " + c.error().message; return r; }
+    r.engineSwaps = gen::engineSwaps(report);
     // Manifests written before the version field hold the version 1 (historical) MIDI hash.
     const int ver = m.contains("midiExportVersion") ? static_cast<int>(m["midiExportVersion"].asInt(1)) : 1;
     std::string got = sha256Hex(midi::writeSmf(midi::compositionToSmf(c.value(), midi::smfExportVersionFromInt(ver))));

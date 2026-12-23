@@ -16,6 +16,12 @@ std::string engineSwapText(const EngineSwap& s) {
     return text + (s.played.empty() ? "it is silent" : s.played + " played");
 }
 
+std::string engineSwapLines(const std::vector<EngineSwap>& swaps, const std::string& before) {
+    std::string out;
+    for (const EngineSwap& s : swaps) out += before + engineSwapText(s) + "\n";
+    return out;
+}
+
 std::string engineSwapNotice(const std::vector<EngineSwap>& swaps, std::size_t most) {
     const std::size_t given = most > 0 ? std::min(most, swaps.size()) : swaps.size();
     std::string text;

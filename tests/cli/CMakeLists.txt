@@ -2170,6 +2170,14 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.auto_engine_swaps PROPERTIES PASS_REGULAR_EXPRESSION "auto_engine_swaps: OK" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-4278: every command that makes notes names the engine that played; without a swap it says 0 or nothing.
+if(TARGET midigenesis_ws AND TARGET midigenesis)
+    add_test(NAME cli.engine_swaps_commands
+        COMMAND ${CMAKE_COMMAND} "-DMID=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/engine_swaps_commands" -P "${PROJECT_SOURCE_DIR}/tests/cli/engine_swaps_commands.cmake")
+    set_tests_properties(cli.engine_swaps_commands PROPERTIES PASS_REGULAR_EXPRESSION "engine_swaps_commands: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-768: `studio auto album` (clean album satisfied twice, scripted seam repair, exit codes, main unchanged).
 if(TARGET midigenesis_ws)
     add_test(NAME cli.r6_auto_album

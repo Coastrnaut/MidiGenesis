@@ -317,6 +317,12 @@ Json planJson(const orch::PlanAttemptView& v, const std::string& source) {
 }
 
 // ---------------- song create ----------------
+// MG-4278: what the record of the flow says about engine swaps; nothing when it was made before that was recorded.
+void copySwaps(const Json& record, Json& answer) {
+    for (const char* key : {"engine_swap_count", "engine_swaps"})
+        if (record.contains(key)) answer[key] = record[key];
+}
+
 R cmdSongCreate(Invocation& inv) {
     const Json& prm = inv.params;
     const std::string until = prm["until"].isString() ? prm["until"].asString() : std::string("approve");
@@ -726,6 +732,7 @@ R cmdSongCreate(Invocation& inv) {
             Attempt a;
             a.seed = generateSeed + static_cast<std::uint64_t>(i);
             auto loaded = orch::wb::loadPlan(genText.value(), a.seed, &current, guard);
+            a.engineSwaps = loaded.engineSwaps;
             std::size_t notes = 0;
             if (loaded.composition)
                 for (const auto& t : loaded.composition->tracks) notes += t.notes.size();
@@ -800,12 +807,16 @@ R cmdSongCreate(Invocation& inv) {
         std::vector<gen::PadBassRepair> repairs;
         req.guardPadBass = guard;
         req.padBassRepairs = &repairs;
+        std::vector<gen::EngineSwap> swaps;
+        req.engineSwaps = &swaps;
         auto committed = ws::compilePlan(bridge.value(), req);
         if (!committed.ok()) return mapped(committed.error(), "studio.song.plan");
         rec["revision"] = committed->revision.str();
+        gen::addEngineSwaps(rec, swaps);  // MG-4278: kept with the flow, so later calls say the same
         if (!repairs.empty() || prm["guard_pad_bass"].asBool(false)) out["pad_bass_repairs"] = gen::padBassRepairsJson(repairs);
         if (auto s = saveRec("generate"); !s.ok()) return R(s.error());
     }
+    copySwaps(rec, out);
     auto head = svc.snapshot(draft);
     if (!head.ok()) return R(head.error());
     out["revision"] = Json::object();
@@ -879,6 +890,7 @@ R cmdSongStatus(Invocation& inv) {
     out["brief_saved"] = snap->briefSaved;
     out["approved"] = r["approved"].isBool() && r["approved"].asBool();
     if (r["attempts"].isObject()) out["attempts"] = r["attempts"];  // MG-1406
+    copySwaps(r, out);
     if (r["refused_plan"].isObject()) out["refused_plan"] = r["refused_plan"];  // MG-2870
     if (r["attempt"].isString()) {
         orch::SongSessionPlanner planner(svc);
@@ -946,7 +958,9 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "flags": {"type": "array", "items": {"type": "object"}, "description": "from generate on, when the finished song has no notes, a silent section or the like; counts_apart true: not a success; no flag is no proof of a good song"},
     "shared_channels": {"type": "string", "description": "once the song is made, when tracks with different instruments share a MIDI channel: a sentence that names the first two"},
     "specialists": {"type": "array", "items": {"type": "object"}, "description": "once the song is made: role, run and reason of the harmony, percussion, counterpoint and expression specialists"},
-    "attempts": {"type": "object", "description": "with --attempts N above 1: requested, kept_seed, profile, profile_note, list (seed, outcome kept | scored | failed, score, coverage, reason)"},
+    "attempts": {"type": "object", "description": "with --attempts N above 1: requested, kept_seed, profile, profile_note, list (seed, outcome kept | scored | failed, score, coverage, engine_swap_count, engine_swaps, reason)"},
+    "engine_swap_count": {"type": "integer", "minimum": 0, "description": "once the song is made: in how many parts of a section another engine than the asked one played, or none; absent in a flow made before this was recorded"},
+    "engine_swaps": {"type": "array", "items": {"type": "object"}, "description": "when there are any: track, section, bars, asked and played engine, reason"},
     "pad_bass_repairs": {"type": "array", "items": {"type": "object"}, "description": "with --guard-pad-bass, once the song is made: track, section, engine, start_bar, bars, reasons and what is left"},
     "plan_prompt": {"type": "integer", "description": "with --plan-prompt: the prompt version of the plan request"},
     "lane": {"type": "object", "description": "with --lane offline: name, stages_run, stages_skipped (stage, reason), outbound_connections 0"},
@@ -963,6 +977,7 @@ const char* kStatusParams = R"js({"type": "object", "additionalProperties": fals
 const char* kStatusOutput = R"js({"type": "object", "required": ["draft", "step", "flow_step", "brief_saved", "note"], "properties": {
     "draft": {"type": "string", "description": "empty when the song has no flow"}, "step": {"type": "string", "description": "the last step reached, empty when none"}, "flow_step": {"type": "string"}, "brief_saved": {"type": "boolean"},
     "approved": {"type": "boolean"}, "plan": {"type": "object"}, "revision": {"type": "object"}, "note": {"type": "string"},
+    "engine_swap_count": {"type": "integer", "minimum": 0, "description": "of the made song, as song create says it"}, "engine_swaps": {"type": "array", "items": {"type": "object"}},
     "refused_plan": {"type": "object", "description": "when the flow's plan was refused after its repair turn: attempt, text_sha256, lines, located (code, where, message), reasons, repair_turns_used, repair_limit"},
     "specialists": {"type": "array", "items": {"type": "object"}, "description": "once the song is made: role, run and reason of the harmony, percussion, counterpoint and expression specialists"}}})js";
 

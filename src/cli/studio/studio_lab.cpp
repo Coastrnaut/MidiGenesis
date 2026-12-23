@@ -95,7 +95,8 @@ Result<Json> readJsonFile(const std::string& path, const char* what) {
 }
 
 // A song file read by extension (.mgl/.json MGL compiled with the compile seed, .mid/.midi, .mgproj).
-Result<Composition> readSong(const std::string& path, std::uint64_t compileSeed, const char* what = "song") {
+// `swaps` (MG-4278) receives the parts of a plan that another engine than the asked one played.
+Result<Composition> readSong(const std::string& path, std::uint64_t compileSeed, const char* what = "song", std::vector<gen::EngineSwap>* swaps = nullptr) {
     std::error_code ec;
     if (path.empty()) return Result<Composition>::fail(std::string("studio.usage.") + what, std::string("give --") + what + " FILE");
     const auto fmt = ws::legacyFormatForPath(path);
@@ -104,6 +105,7 @@ Result<Composition> readSong(const std::string& path, std::uint64_t compileSeed,
     if (!fs::is_regular_file(pathFromUtf8(path), ec)) return Result<Composition>::fail(std::string("studio.io.") + what, std::string("the ") + what + " file cannot be read");
     auto r = ws::readLegacy(path, *fmt, compileSeed);
     if (!r) return Error{"studio.validation." + r.error().code, r.error().message};
+    if (swaps) *swaps = r.value().engineSwaps;
     return r.value().envelope.score;
 }
 
@@ -193,7 +195,8 @@ R cmdPlant(Invocation& inv) {
         else if (f == ws::LegacyFormat::Midi) fmt = "midi";
         else return R::fail("studio.usage.out_format", "--out must end in .mgproj (lossless, the input of lab detect) or .mid");
     }
-    auto song = readSong(str(inv, "song"), static_cast<std::uint64_t>(cs.value()));
+    std::vector<gen::EngineSwap> swaps;
+    auto song = readSong(str(inv, "song"), static_cast<std::uint64_t>(cs.value()), "song", &swaps);
     if (!song) return song.error();
     std::string songId = str(inv, "song_id");
     if (songId.empty()) songId = pathToUtf8(pathFromUtf8(str(inv, "song")).stem());
@@ -201,6 +204,7 @@ R cmdPlant(Invocation& inv) {
     if (!r) return mapError(r.error());
     Json j = r.value().result;
     j["compile_seed"] = static_cast<std::int64_t>(cs.value());
+    gen::addEngineSwapList(j, swaps);  // MG-4278: an experiment's answer gets the list only, nothing without a swap
     if (!out.empty()) {
         std::string bytes;
         if (fmt == "mgproj") {
@@ -245,11 +249,13 @@ R cmdDetect(Invocation& inv) {
     }
     auto cs = compileSeedOf(inv);
     if (!cs) return cs.error();
-    auto song = readSong(str(inv, "song"), static_cast<std::uint64_t>(cs.value()));
+    std::vector<gen::EngineSwap> swaps;
+    auto song = readSong(str(inv, "song"), static_cast<std::uint64_t>(cs.value()), "song", &swaps);
     if (!song) return song.error();
     auto r = labcmd::detect(song.value(), detector, src);
     if (!r) return mapError(r.error());
     Json j = r.value();
+    gen::addEngineSwapList(j, swaps);
     j["song"] = fileName(str(inv, "song"));
     return j;
 }
@@ -459,7 +465,8 @@ R cmdRank(Invocation& inv) {
     std::map<std::string, std::string> fileSha;
     for (const auto& m : members) {
         const std::string path = pathToUtf8(m.file);
-        auto s = readSong(path, static_cast<std::uint64_t>(m.seed ? *m.seed : cs.value()), "pool");
+        std::vector<gen::EngineSwap> swaps;
+        auto s = readSong(path, static_cast<std::uint64_t>(m.seed ? *m.seed : cs.value()), "pool", &swaps);
         Json row = Json::object();
         row["id"] = m.id;
         row["file"] = pathToUtf8(m.file.filename());
@@ -477,6 +484,7 @@ R cmdRank(Invocation& inv) {
             fileSha[path] = sha256Hex(bytes.value());
         }
         row["sha256"] = fileSha[path];
+        gen::addEngineSwapList(row, swaps);
         kept.push(row);
         cands.emplace_back(m.id, s.value());
     }
@@ -525,11 +533,13 @@ R cmdCriticAblation(Invocation& inv) {
     if (!seeds) return seeds.error();
     auto cs = compileSeedOf(inv);
     if (!cs) return cs.error();
-    auto song = readSong(str(inv, "song"), static_cast<std::uint64_t>(cs.value()));
+    std::vector<gen::EngineSwap> swaps;
+    auto song = readSong(str(inv, "song"), static_cast<std::uint64_t>(cs.value()), "song", &swaps);
     if (!song) return song.error();
     auto r = labcmd::criticAblation(song.value(), seed.value(), static_cast<int>(budget.value()), static_cast<int>(seeds.value()));
     if (!r) return mapError(r.error());
     Json j = r.value();
+    gen::addEngineSwapList(j, swaps);
     j["song"] = fileName(str(inv, "song"));
     return j;
 }
@@ -563,6 +573,7 @@ R cmdCritiqueLoop(Invocation& inv) {
     if (!r) return mapError(r.error());
     Json j = r.value();
     j["song"] = fileName(path);
+    gen::addEngineSwapList(j, mgl::engineSwaps(compiled));  // the song before the loop
     return j;
 }
 
@@ -591,11 +602,13 @@ R cmdQd(Invocation& inv) {
         if (!loaded) return loaded.error();
         refs = std::move(loaded).take();
     }
-    auto song = readSong(str(inv, "song"), static_cast<std::uint64_t>(cs.value()));
+    std::vector<gen::EngineSwap> swaps;
+    auto song = readSong(str(inv, "song"), static_cast<std::uint64_t>(cs.value()), "song", &swaps);
     if (!song) return song.error();
     auto r = labcmd::qd(song.value(), method, static_cast<int>(evals.value()), seed.value(), refs, policy);
     if (!r) return mapError(r.error());
     Json j = r.value();
+    gen::addEngineSwapList(j, swaps);
     j["song"] = fileName(str(inv, "song"));
     if (hasRefs) j["references"] = fileName(str(inv, "references"));
     return j;

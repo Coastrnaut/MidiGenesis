@@ -57,12 +57,19 @@ R cmdCritiqueConsistency(Invocation& inv) {
     auto parsed = mgl::parseAny(text.value());
     if (!parsed.ok()) return R::fail("studio.parse.mgl", "the song does not parse as MGL");
     std::vector<Composition> scores;
+    Json swapsBySeed = Json::array();  // MG-4278: only the seeds with a swap, so the answers of E48 stay as they are
     for (auto s : seeds) {
         mgl::CompileOptions o;
         o.seed = s;
         auto c = mgl::compile(*parsed.document, o);
         if (!c.ok()) return R::fail("studio.validation.mgl", "the song does not compile at seed " + std::to_string(s));
         scores.push_back(*c.composition);
+        if (const auto swaps = mgl::engineSwaps(c); !swaps.empty()) {
+            Json entry = Json::object();
+            entry["seed"] = Json(s);
+            gen::addEngineSwapList(entry, swaps);
+            swapsBySeed.push(entry);
+        }
     }
 
     Json pairs = Json::array();
@@ -90,6 +97,7 @@ R cmdCritiqueConsistency(Invocation& inv) {
     out["metrics"] = mj;
     out["repeat_identity"] = orch::repeatIdentityJson(orch::repeatIdentity(scores.front()));
     out["pairs"] = pairs;
+    if (swapsBySeed.size() > 0) out["engine_swaps_by_seed"] = swapsBySeed;
     Json totals = Json::object();
     totals["unchanged"] = unchanged;
     totals["flips"] = flips;

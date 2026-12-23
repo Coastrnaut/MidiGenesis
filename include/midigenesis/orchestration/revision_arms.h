@@ -20,6 +20,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/transaction.h"
 
@@ -65,6 +66,7 @@ struct ArmRound {
     std::string refusal;        // "" | tx:<code> | compile:<code> | span_leak | part_leak | locked | recheck_broken
     Json recheck;               // RecheckResult::toJson() or null without a brief
     std::string hashBefore, hashAfter;  // located repair only
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4278: in the part this round wrote; in json() only when there are any
 };
 
 struct ArmRecord {

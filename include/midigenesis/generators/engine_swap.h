@@ -28,6 +28,8 @@ std::string engineSwapText(const EngineSwap& s);
 // empty without a swap.
 inline constexpr std::size_t kNoticeSwaps = 3;
 std::string engineSwapNotice(const std::vector<EngineSwap>& swaps, std::size_t most = kNoticeSwaps);
+// MG-4278, for an answer in lines of text: `before` and that sentence, one line for each swap.
+std::string engineSwapLines(const std::vector<EngineSwap>& swaps, const std::string& before = "engine: ");
 // MG-4278, for one line about a track: every engine that wrote it, once each in the order of the sections, then "silent" when nobody could
 // write one of them ("af_ground_bass,bass_root_fifth"); empty when the asked engine wrote all of it.
 std::string enginesPlayed(const ComposeReport& report, const std::string& track);

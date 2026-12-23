@@ -259,6 +259,7 @@ Json changeReport(const ws::RevisionEnvelope& from, const ws::RevisionEnvelope& 
 // ---------------- the compile preview over a head ----------------
 struct Preview {
     ws::RevisionEnvelope proposed;
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4278
 };
 
 // MG-1544: --guard-pad-bass true or false; without it a song that has no note yet gets the guard, any other song keeps its setting.
@@ -288,7 +289,7 @@ Result<Preview> preview(Invocation& inv, const PlanChecked& plan, const ws::Snap
     if (!st.project) return Result<Preview>::fail("ws.plan.compile", "the compiled plan could not be read back; nothing was written");
     auto env = ws::compiledEnvelope(head.envelope, st.project->plan, *loaded.composition);
     if (!env.ok()) return Result<Preview>(env.error());
-    return Preview{std::move(env).take()};
+    return Preview{std::move(env).take(), std::move(loaded.engineSwaps)};
 }
 
 std::uint64_t seedOf(const Invocation& inv) { return inv.seed.value_or(1); }
@@ -344,6 +345,7 @@ Result<Json> cmdPlanDiff(Invocation& inv) {
     out["to_hash"] = enc->contentHash();
     out["music_hash"] = musicHash(p->proposed.score);
     out["change"] = changeReport(head->envelope, p->proposed);
+    gen::addEngineSwaps(out, p->engineSwaps);  // MG-4278
     Json warnings = Json::array();
     for (const auto& w : c->warnings) warnings.push(w);
     out["warnings"] = warnings;
@@ -378,6 +380,8 @@ Result<Json> cmdPlanApply(Invocation& inv) {
     ws::CompileRequest req;
     req.guardPadBass = guard;
     req.padBassRepairs = &repairs;
+    std::vector<gen::EngineSwap> swaps;
+    req.engineSwaps = &swaps;
     req.source = c->file.text;
     req.seed = seed;
     req.baseToken = bridge->token();
@@ -407,6 +411,7 @@ Result<Json> cmdPlanApply(Invocation& inv) {
     out["change"] = changeReport(head.envelope, snap->envelope);
     if (req.planAuditId) out["plan_audit_id"] = Json(*req.planAuditId);  // MG-1236
     if (gen::padBassGuardOf(snap->envelope.score).on) out["pad_bass_repairs"] = gen::padBassRepairsJson(repairs);  // MG-1544
+    gen::addEngineSwaps(out, swaps);  // MG-4278
     Json warnings = Json::array();
     for (const auto& w : c->warnings) warnings.push(w);
     out["warnings"] = warnings;
@@ -414,6 +419,7 @@ Result<Json> cmdPlanApply(Invocation& inv) {
 }
 
 // ---------------- catalog ----------------
+const char* kSwapProps = R"js(, "engine_swap_count": {"type": "integer", "minimum": 0, "description": "in how many parts of a section another engine than the asked one played, or none"}, "engine_swaps": {"type": "array", "items": {"type": "object"}, "description": "when there are any: track, section, bars, asked and played engine, reason"})js";
 const char* kMglProp = R"js("mgl": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the MGL plan file (MGL text or MGL JSON, at most 1 MiB)"})js";
 const char* kBranchProp = R"js("branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch name or id, default main"})js";
 
@@ -494,7 +500,7 @@ void addPlanCommands(Registry& r) {
     const std::string diffOutput = std::string(R"js({"type": "object", "required": ["file", "sha256", "seed", "from_hash", "to_hash",
         "music_hash", "change", "warnings"], "properties": {"file": {"type": "string"}, "sha256": {"type": "string"}, "seed": {"type": "integer"},
         "from_hash": {"type": "string"}, "to_hash": {"type": "string"}, "music_hash": {"type": "string"}, "change": )js") +
-                                   changeSchema() + R"js(, "warnings": {"type": "array", "items": {"type": "string"}}}})js";
+                                   changeSchema() + kSwapProps + R"js(, "warnings": {"type": "array", "items": {"type": "string"}}}})js";
     add(r, "plan diff", "how the song would change if --mgl FILE were applied with --seed (by track and by section); writes nothing", false,
         cmdPlanDiff,
         info(closed(branch + ", " + mgl, "\"mgl\""), diffOutput, "read",
@@ -507,7 +513,7 @@ void addPlanCommands(Registry& r) {
         "file": {"type": "string"}, "sha256": {"type": "string"}, "seed": {"type": "integer"}, "revision": {"type": "string"},
         "token": {"type": "string"}, "sequence": {"type": "integer"}, "content_hash": {"type": "string"}, "score_hash": {"type": "string"},
         "music_hash": {"type": "string"}, "plan_state": {"type": "string"}, "versions": {"type": "integer"}, "plan_audit_id": {"type": "integer"}, "change": )js") +
-                                    changeSchema() + R"js(, "warnings": {"type": "array", "items": {"type": "string"}}}})js";
+                                    changeSchema() + kSwapProps + R"js(, "warnings": {"type": "array", "items": {"type": "string"}}}})js";
     add(r, "plan apply",
         "check, compile (--seed) and commit --mgl FILE as the next version (needs --base-revision unless --dry-run; --replace to replace music not "
         "from the current plan)",

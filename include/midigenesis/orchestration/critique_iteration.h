@@ -76,6 +76,7 @@ struct IterationRound {
     double deviationBefore = 0, deviationAfter = 0;
     std::map<std::string, double> objectiveBefore, objectiveAfter;
     int notesAdded = 0, notesRemoved = 0, notesModified = 0;
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4278: in this round's new notes; written to JSON only when there are any
     mgl::Transaction transaction;
     bool accepted = false;
     std::string reason;

@@ -46,11 +46,18 @@ Result<Json> cmdAnalyzeSeeds(Invocation& inv) {
 
     std::string sourceSha;
     std::string fileName;
+    Json swapsBySeed = Json::array();  // MG-4278: only the seeds with a swap, so the pinned answers stay as they are
     auto realise = [&](std::uint64_t seed) -> Result<analysis::SeedRealisation> {
         auto read = ws::readLegacy(spec, ws::LegacyFormat::Mgl, seed);
         if (!read.ok()) return Result<analysis::SeedRealisation>(read.error());
         sourceSha = read->sourceSha256;
         fileName = read->fileName;
+        if (!read->engineSwaps.empty()) {
+            Json entry = Json::object();
+            entry["seed"] = Json(seed);
+            gen::addEngineSwapList(entry, read->engineSwaps);
+            swapsBySeed.push(entry);
+        }
         return analysis::SeedRealisation{read->envelope.score, read->scoreHash};
     };
     auto v = analysis::seedVariance(realise, n.value());
@@ -60,6 +67,7 @@ Result<Json> cmdAnalyzeSeeds(Invocation& inv) {
     s["file"] = fileName;  // last path component only, never a directory
     s["sha256"] = sourceSha;
     j["spec"] = s;
+    if (swapsBySeed.size() > 0) j["engine_swaps_by_seed"] = swapsBySeed;
     return j;
 }
 

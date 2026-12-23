@@ -1204,7 +1204,7 @@ Result<std::vector<RouteDecision>> routeEngines(const std::vector<EngineChoice>&
 }
 
 Result<Composition> composeRouted(const gen::ComposeRequest& base, const std::vector<EngineChoice>& choices, const EngineAvailability& avail,
-                                  std::vector<RouteDecision>* decisions) {
+                                  std::vector<RouteDecision>* decisions, std::vector<gen::EngineSwap>* engineSwaps) {
     auto routes = routeEngines(choices, avail);
     if (!routes) return routes.error();
     gen::ComposeRequest r = base;
@@ -1213,8 +1213,10 @@ Result<Composition> composeRouted(const gen::ComposeRequest& base, const std::ve
             return Result<Composition>::fail("router.unsupported", "neural/LLM engines run through the optional worker host, not the core composer");
         r.strategyOverride[d.role] = d.actual;
     }
-    auto c = gen::composeSong(r);
+    gen::ComposeReport report;
+    auto c = gen::composeSong(r, &report);
     if (!c) return c;
+    if (engineSwaps) *engineSwaps = gen::engineSwaps(report);
     for (const auto& d : routes.value())
         c.value().metadata["route." + roleName(d.role)] = d.requested + " -> " + d.actual + (d.fellBack ? " (fallback: " + d.reason + ")" : "");
     if (decisions) *decisions = routes.value();

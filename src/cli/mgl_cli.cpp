@@ -806,6 +806,7 @@ int cmdPatch(const Args& a) {
     for (const auto& s : r.diff.planPaths) paths.push(Json(s));
     receipt["planPaths"] = paths;
     if (gen::padBassGuardOf(p->score).on) receipt["padBassRepairs"] = gen::padBassRepairsJson(r.padBassRepairs);  // MG-1544
+    gen::addEngineSwaps(receipt, r.engineSwaps);  // MG-4278
     std::cout << receipt.dump(2) << "\n";
     return 0;
 }
@@ -1010,6 +1011,7 @@ int cmdFill(const Args& a) {
     receipt["notesAdded"] = static_cast<std::int64_t>(r.diff.notesAdded.size());
     receipt["notesRemoved"] = static_cast<std::int64_t>(r.diff.notesRemoved.size());
     receipt["notesModified"] = static_cast<std::int64_t>(r.diff.notesModified.size());
+    gen::addEngineSwaps(receipt, r.engineSwaps);  // MG-4278
     std::cout << receipt.dump(2) << "\n";
     return 0;
 }
