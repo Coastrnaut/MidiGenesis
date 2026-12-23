@@ -58,3 +58,11 @@ More than the 60 to 90 asked for, because one trial takes about a second. At mos
 - Trial `fill-plan` was added after a good input showed that the plan file of `mgl fill` holds no fill. It is not a blind trial.
 
 Everything is run twice (A and B) in new folders; exit code, class and note counts must be equal.
+
+## Second set, planned at 00:33 EST after runs A and B and before its first run
+
+Runs A and B were equal in all 150 trials. They pointed at three things that neighbour commands may share, so 31 broken inputs are
+added: a part that falls silent because no engine can write it (`mgl compile` warns) in eight commands that take a song text; a merge
+limited to a track or bars that do not exist, and the full merge after it; empty or doubled parts in each export format; and inputs
+that the first set had listed but not reached (a backup with a file missing, a campaign whose guard refuses everything, three parts for one
+lane, lane and articulation files, `chart-replace`, `chart-morph`). The rule is the same.
