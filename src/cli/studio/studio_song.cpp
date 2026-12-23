@@ -117,7 +117,20 @@ Result<BriefInput> readBriefFile(const Json& params) {
         in.brief = b.value();
         in.source = "brief";
     } else if (d["schema"].isString() && d["schema"].asString() == kSidecarSchema) {
-        auto targets = analysis::adherenceTargetsFromJson(d);
+        // MG-3986: the key is read as the plan will read it, before anything is asked or saved. The reader of the targets knows
+        // fewer ways to write a key ("F#m" is none), so it gets the plain form then; the brief keeps the person's text.
+        Json plain = d;
+        if (d["key"]["value"].isString()) {
+            const std::string keyText = d["key"]["value"].asString();
+            auto k = composer::planKeyFromText(keyText);
+            if (!k.ok()) return RB::fail("studio.validation.brief", "key.value: " + k.error().message + "; nothing was saved");
+            if (!analysis::adherenceTargetsFromJson(d).ok()) {
+                Json key = d["key"];
+                key["value"] = Json(k.value().tonic + " " + k.value().mode);
+                plain["key"] = key;
+            }
+        }
+        auto targets = analysis::adherenceTargetsFromJson(plain);
         if (!targets.ok()) return RB::fail("studio.parse.brief", "[" + targets.error().code + "] " + targets.error().message + "; nothing was saved");
         const auto& tg = targets.value();
         in.source = "brief_targets";
@@ -722,8 +735,8 @@ R cmdSongCreate(Invocation& inv) {
     auto genText = composer::generationPlanText(view->mgl, reviewed);
     Json notRestored = Json::array();
     if (!genText.ok() && std::find(restored.begin(), restored.end(), "sections") != restored.end()) {
-        // The plan's tracks name its own sections, so the brief's section list cannot replace them in this plan (the
-        // studio's plan editor shows the same refusal); the plan's sections are kept and the result says so.
+        // The brief's section list cannot be used in this plan (its tracks name another section, or two rows have the same
+        // name; the studio's plan editor shows the same refusal): the plan's sections are kept and the result says why.
         const std::string why = genText.error().message;
         reviewed.sections = view->draft->sections;
         restored.erase(std::find(restored.begin(), restored.end(), "sections"));
@@ -733,7 +746,7 @@ R cmdSongCreate(Invocation& inv) {
             nr["field"] = "sections";
             nr["reason"] = why;
             notRestored.push(nr);
-            inv.warnings.push_back("the brief's sections were not applied to the plan (its tracks name the plan's own sections); the plan's sections were kept");
+            inv.warnings.push_back("the brief's sections were not applied to the plan (" + why + "); the plan's sections were kept");
         }
     }
     if (!genText.ok()) {

@@ -1620,6 +1620,12 @@ target_link_libraries(studio_song_offline_lane_check PRIVATE mg_studio_cli mg_co
 mg_apply_flags(studio_song_offline_lane_check)
 add_test(NAME backlog.cap_0259.ac03_offline_lane_song COMMAND mg_core_tests studio_song_offline_lane_check "${CMAKE_CURRENT_BINARY_DIR}/studio_song_offline_lane")
 set_tests_properties(backlog.cap_0259.ac03_offline_lane_song PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_offline_lane_check: OK" TIMEOUT 600)
+# MG-3986: the key of a brief file is used in full or refused by name before anything is asked or saved. In-memory songs; Qt-free.
+mg_test_program(mg_core_tests studio_song_brief_key_check cli/studio/song/brief_key_check.cpp)
+target_link_libraries(studio_song_brief_key_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(studio_song_brief_key_check)
+add_test(NAME ai.brief_key_text COMMAND mg_core_tests studio_song_brief_key_check "${CMAKE_CURRENT_BINARY_DIR}/studio_song_brief_key")
+set_tests_properties(ai.brief_key_text PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_brief_key_check: OK" TIMEOUT 600)
 # MG-697: studio run / replay on in-memory workspaces: atomic all-or-nothing, planted failing lines, per-line
 # baseline, stale target, pre-checks, transcript records, replay identity, and $ref resolution (Qt-free; every preset).
 mg_test_program(mg_core_tests r6_studio_script_check cli/studio/script/studio_script_core_check.cpp)

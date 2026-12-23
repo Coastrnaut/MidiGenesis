@@ -15,6 +15,7 @@
 #include <set>
 
 #include "accessible_naming.h"
+#include "midigenesis/mgl/ast.h"
 #include "midigenesis/orchestration/plan_editing.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/service.h"
@@ -66,6 +67,44 @@ private slots:
         QCOMPARE(song.snapshot("main").take().token.str(), head);
         QCOMPARE(sessionCount(store), std::size_t(0));
         QVERIFY(panel.statusText().contains("not saved"));
+    }
+
+    // MG-3986: a row knows which section of the plan it came from, through a rename, a move, saving and opening.
+    void renamedSectionKeepsItsOrigin() {
+        ws::MemoryWorkspaceStore store;
+        auto song = ws::WorkspaceService::create(store, "panel").take();
+        orch::SessionService sessions(store);
+        PlanEditorPanel panel(song, &sessions);
+        const orch::PlanDraft plan = orch::defaultPlanDraft();  // intro, verse, chorus
+        panel.setDraft(plan);
+        QVERIFY(panel.draft() == plan);  // no edit, no note
+        auto* rows = panel.findChild<QTableWidget*>("planEditorSections");
+        const auto press = [&panel](const char* button) { panel.findChild<QPushButton*>(button)->click(); };
+
+        rows->item(1, 0)->setText("story");
+        rows->setCurrentCell(1, 0);
+        press("planEditorSectionDown");
+        QVERIFY(panel.draft().sections == (std::vector<orch::PlanSection>{{"intro", 4}, {"chorus", 8}, {"story", 8, "verse"}}));
+
+        // A new row gets a name that a plan can have. With the old name of the renamed section it stays a new section, also after opening.
+        press("planEditorAddSection");
+        const std::string added = panel.draft().sections[3].label;
+        QVERIFY2(mgl::isIdentifier(added), added.c_str());
+        QVERIFY(panel.draft().sections[3].from.empty());
+        press("planEditorAddSection");
+        QVERIFY(panel.draft().sections[3].label != panel.draft().sections[4].label);
+        press("planEditorRemoveSection");
+        rows->item(3, 0)->setText("verse");
+        const orch::PlanDraft edited = panel.draft();
+        QVERIFY(panel.save());
+        PlanEditorPanel again(song, &sessions);
+        again.setDraft(orch::PlanEditor(song).load(panel.currentPlanId().toStdString()).take().draft);
+        QVERIFY(again.draft().sections == edited.sections);
+        auto* rowsAgain = again.findChild<QTableWidget*>("planEditorSections");
+        rowsAgain->item(3, 0)->setText("bridge");
+        QVERIFY(again.draft().sections[3].from.empty());
+        rowsAgain->item(2, 0)->setText("verse");  // renamed back: no rename any more
+        QVERIFY(again.draft().sections[2].from.empty());
     }
 
     void previewSaveRejectAlternativeStart() {

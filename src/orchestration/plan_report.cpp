@@ -84,6 +84,18 @@ PlanPart compared(std::string part, std::string brief, std::string plan) {
     return {std::move(part), std::move(brief), std::move(plan), result};
 }
 
+// MG-3986: the keys are compared as they are read, so "F#m" and F# minor are the same key. A text that is no key is compared as text.
+PlanPart comparedKey(const std::string& brief, const mgl::Document& plan) {
+    PlanPart row = compared("key", brief, plan.key ? plan.key->tonic + " " + plan.key->mode : std::string());
+    if (!plan.key) return row;
+    const auto wanted = planKeyFromText(brief);
+    if (!wanted.ok()) return row;
+    const auto a = theory::pitchClassFromName(wanted.value().tonic), b = theory::pitchClassFromName(plan.key->tonic);
+    const bool same = a.ok() && b.ok() && a.value() == b.value() && plainWords(wanted.value().mode) == plainWords(plan.key->mode);
+    row.result = same ? kPartKept : kPartChanged;
+    return row;
+}
+
 // ---- statements of a plan text ----
 
 struct Statement {
@@ -187,7 +199,7 @@ std::vector<Statement> statementsOf(std::string_view text) {
 std::vector<PlanPart> planTranslation(const PlanDraft& draft, const mgl::Document& plan) {
     const PlanBrief& brief = draft.brief;
     std::vector<PlanPart> out;
-    if (!brief.key.empty()) out.push_back(compared("key", brief.key, plan.key ? plan.key->tonic + " " + plan.key->mode : std::string()));
+    if (!brief.key.empty()) out.push_back(comparedKey(brief.key, plan));
     const auto unlessDefault = [](PlanPart row, bool isDefault) {
         if (isDefault) row.result = kPartDefault;
         return row;

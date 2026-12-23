@@ -19,6 +19,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/mgl/ast.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/orchestration/task_dag.h"
 #include "midigenesis/orchestration/task_lifecycle.h"
@@ -58,6 +59,9 @@ struct PlanBrief {
 struct PlanSection {
     std::string label;
     int bars = 4;
+    // MG-3986: the name this section has in the AI's plan, set only when the person renamed it (stored only then), so the section
+    // keeps its type, energy, harmony and tracks. "" = matched by its label.
+    std::string from = {};
     bool operator==(const PlanSection&) const = default;
 };
 
@@ -116,6 +120,10 @@ struct PlanPreview {
     std::string text;               // plain-language description
 };
 PlanPreview previewPlan(const PlanDraft& draft);
+// MG-3986: the whole text read as one key: a note with any mode of theory::builtinScales ("D minor", "D:minor", "E minor
+// pentatonic") or any form ai::statedKeysInPrompt reads ("F#m", "B-flat"); a note alone is major. Error composer.flow.key; its
+// message repeats the text and gives examples, the caller puts the name of its field before it.
+Result<mgl::KeySpec> planKeyFromText(std::string_view text);
 // The graph a start would create. Error orch.plan.invalid (first error in the message).
 Result<TaskGraph> planGraphFor(const PlanDraft& draft);
 // Estimated seconds = bars x numerator x 4 / denominator x 60 / tempo.
