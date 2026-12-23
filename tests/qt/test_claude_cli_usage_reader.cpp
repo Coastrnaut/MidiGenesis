@@ -861,6 +861,85 @@ private slots:
         QVERIFY(!v3.readAll().contains(kUsageSharedSchemaV2));  // an older program would never take it for its own
     }
 
+    // MG-4108 FR-014/SC-009: a good, a failed and a suspected read, each with a report that names an account, a key and a
+    // folder. The start record (looked at while the read runs) holds four numbers and nothing else; in the start log only the
+    // schema, the login's 16 hex digits and the reason are text, and no reason holds anything of the report or a folder.
+    void startRecordAndLogHoldNothingOfTheReport() {
+        QTemporaryDir share;
+        std::int64_t clock = 1'800'000'000;
+        const QString account = QStringLiteral("anna.planted@example.invalid");
+        const QString key = QStringLiteral("sk-planted-value-never-logged");
+        const QString config = share.filePath(account);  // the login's settings folder carries the account name too
+        QVERIFY(QDir().mkpath(config));
+        const QString count = share.filePath("starts.txt");
+        const QByteArray named = (account + "\n" + key + "\n" + QDir::toNativeSeparators(config) + "\n").toUtf8();
+        struct Case {
+            const char* fixtureName;
+            const char* exitCode;
+            const char* code;  // "" = a reading
+        };
+        const Case cases[] = {{"usage_ok.txt", "0", ""},
+                              {"usage_ok.txt", "3", "cli.usage.reader_failed"},
+                              {"usage_model_reply.txt", "0", kUsageModelReplySuspectedCode}};
+        int reads = 0;
+        for (const Case& c : cases) {
+            clock += 400;  // the reading before is too old to share
+            const QString report = share.filePath(QStringLiteral("report%1.txt").arg(reads));
+            {
+                QFile f(report);
+                QVERIFY(f.open(QIODevice::WriteOnly));
+                f.write(named + bytesOf(fixture(c.fixtureName)));
+            }
+            auto l = loginLane(share, clock, config, count, c.fixtureName, c.exitCode);
+            auto p = l->program(c.fixtureName, c.exitCode);
+            p.extraEnv["FAKE_CLAUDE_COUNT"] = count.toStdString();
+            p.extraEnv["CLAUDE_CONFIG_DIR"] = QDir::toNativeSeparators(config).toStdString();
+            p.extraEnv["FAKE_CLAUDE_FIXTURE"] = report.toStdString();
+            p.extraEnv["FAKE_CLAUDE_USAGE_DELAY_MS"] = "1500";
+            l->route->setProgram(p);
+            const QString state = share.filePath(stateFileOf(config));
+            std::atomic<bool> done{false};
+            QByteArray during;
+            std::thread watch([&] {
+                while (!done && during.isEmpty()) {
+                    const QByteArray b = bytesOf(state);
+                    if (b.contains("\"open_start\"")) during = b;
+                    else std::this_thread::sleep_for(std::chrono::milliseconds(20));
+                }
+            });
+            const auto r = l->route->readUsage();
+            done = true;
+            watch.join();
+            QCOMPARE(r.ok() ? QString() : QString::fromStdString(r.error().code), QString(c.code));
+            QCOMPARE(countLines(count), ++reads);
+            const QJsonObject start = QJsonDocument::fromJson(during).object().value("open_start").toObject();
+            QCOMPARE(start.keys(), QStringList({"at", "lane", "n", "pid"}));
+            for (const auto& v : start) QVERIFY2(v.isDouble(), during.constData());
+            if (*c.code && QString(c.code) == kUsageModelReplySuspectedCode) QVERIFY(l->route->clearSuspectedStop().ok());  // logged too
+        }
+        const QStringList never = {account, key, "Current session", "Current week", "Resets 3pm", "I can help",
+                                   share.path(), QDir::toNativeSeparators(share.path())};
+        QFile log(share.filePath("midigenesis-claude-usage-starts.jsonl"));
+        QVERIFY(log.open(QIODevice::ReadOnly));
+        const auto lines = log.readAll().split('\n');
+        int seen = 0;
+        for (const auto& line : lines) {
+            if (line.trimmed().isEmpty()) continue;
+            ++seen;
+            const QJsonObject o = QJsonDocument::fromJson(line).object();
+            QVERIFY2(!o.isEmpty(), line.constData());
+            for (auto it = o.begin(); it != o.end(); ++it) {
+                if (it.key() == "schema" || it.key() == "login" || it.key() == "reason") {
+                    for (const auto& n : never) QVERIFY2(!it.value().toString().contains(n, Qt::CaseInsensitive), line.constData());
+                } else {
+                    QVERIFY2(it.value().isDouble(), line.constData());
+                }
+            }
+            QCOMPARE(o.value("login").toString().size(), 16);
+        }
+        QVERIFY2(seen >= reads + 1, startLog(share).constData());  // every read and the clearing
+    }
+
     // MG-4108 US3/SC-005: a lane that died in a read left its start record; once the read limit (+30 s) has passed, the
     // next lane counts it as one failure (once), and the usual rules decide: it costs that run one try, then it reads.
     void deadLaneCountsAsAFailure() {
