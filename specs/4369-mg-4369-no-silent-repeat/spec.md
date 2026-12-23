@@ -176,9 +176,9 @@ of the model's text and after usage figures only; one with the same words but wi
   program makes an earlier consent stale (consent.stale "binary"). This MUST hold on every factory entry point: the command
   line, the Run page and the Ask view each write the program's sum into the consent and pass it to the run; an empty or
   unreadable sum, on either side, is never a match (stale "binary", the person is asked again).
+- **FR-014**: Only 0 is allowed; another number is an exception to the owner's rule and is not offered.
 - **FR-015**: The studio's consent wording MUST stay unchanged; the guide MUST NOT claim that the consent text promises no
   repeats by Claude Code.
-- **FR-014**: Only 0 is allowed; another number is an exception to the owner's rule and is not offered.
 
 ### Key Entities
 
