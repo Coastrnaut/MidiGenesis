@@ -13,6 +13,16 @@ below (its test: 240 of 240 known cuts right; 96 songs of the day: 81 only as se
 The rule chooses between two readings; it does not show that nothing is missing. Lead, 2026-12-22: the bar rule counts the
 bars a drum grid covers.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: What does the held message say when the readings cannot decide? → A: Both outcomes (exports or not; same or different MIDI) and the seam's line with the seam marked; the cell stays `factory.seam_unresolved` and `factory accept-join` still works (FR-003).
+- Q: Does a taken song's state change? → A: No; it is replied like any joined song, and only `factory status` lists it in the group "joined inside a line" (FR-006).
+- Q: What if the seam lies outside the chart part (prose before SONG or after the fence)? → A: Both readings give the same MIDI, so it is taken as sent (FR-003).
+- Q: Must the whole joined text still pass the chart read of MG-3912 FR-030 after a reading is taken? → A: Yes; the runner's later checks are unchanged (FR-002).
+- Q: What counts as trailing spaces for the reading with a break? → A: Spaces and tabs at the end of the left text (FR-001).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A continued song with one possible reading is finished by itself (Priority: P1)
