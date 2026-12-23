@@ -551,52 +551,8 @@
 - C20-R4 doi:10.1038/s41597-022-01710-x: review_status is None
 - C20-R4 doi:10.3233/ds-210053: review_status is None
 
-## Screening decisions changed without a right "supersedes" entry (44)
+## Screening decisions changed without a right "supersedes" entry (0)
 
-- C02-R1 arxiv:2210.10349 full_text include: supersedes is "", expected "arxiv:2210.10349 abstract exclude"
-- C02-R3 arxiv:1811.08380 full_text exclude: supersedes is "", expected "arxiv:1811.08380 full_text include"
-- C02-R1 doi:10.1038/s41598-026-46750-0 full_text include: supersedes is "", expected "doi:10.1038/s41598-026-46750-0 title exclude"
-- C03-R3 doi:10.1007/s10994-023-06309-w full_text exclude: supersedes is "", expected "doi:10.1007/s10994-023-06309-w full_text include"
-- C03-R3 doi:10.1007/s10994-023-06309-w full_text include: supersedes is "", expected "doi:10.1007/s10994-023-06309-w full_text exclude"
-- C04-R2 arxiv:2402.17785 full_text exclude: supersedes is "", expected "arxiv:2402.17785 full_text include"
-- C04-R4 arxiv:2505.00212 full_text exclude: supersedes is "", expected "arxiv:2505.00212 full_text include"
-- C04-R4 doi:10.1145/3842650.3843171 full_text include: supersedes is "", expected "doi:10.1145/3842650.3843171 title exclude"
-- C04-R4 arxiv:2510.18893 full_text include: supersedes is "", expected "arxiv:2510.18893 title exclude"
-- C04-R4 doi:10.1109/icse.2013.6606619 full_text exclude: supersedes is "", expected "doi:10.1109/icse.2013.6606619 full_text include"
-- C04-R4 doi:10.1371/journal.pone.0193562 full_text exclude: supersedes is "", expected "doi:10.1371/journal.pone.0193562 full_text include"
-- C05-R2 arxiv:2402.01030 full_text exclude: supersedes is "", expected "arxiv:2402.01030 full_text include"
-- C05-R2 arxiv:2501.10868 full_text exclude: supersedes is "", expected "arxiv:2501.10868 full_text include"
-- C05-R3 arxiv:2609.23665 full_text include: supersedes is "", expected "arxiv:2609.23665 abstract exclude"
-- C06-R2 arxiv:2405.15793 full_text exclude: supersedes is "", expected "arxiv:2405.15793 full_text include"
-- C06-R3 arxiv:2306.09896 full_text exclude: supersedes is "", expected "arxiv:2306.09896 full_text include"
-- C08-R4 doi:10.48550/arxiv.2610.38545 full_text contrary: supersedes is "", expected "doi:10.48550/arxiv.2610.38545 title exclude"
-- C08-R4 doi:10.48550/arxiv.2506.10488 full_text contrary: supersedes is "", expected "arxiv:2506.10488 abstract exclude"
-- C08-R4 doi:10.1007/s10032-024-00485-8 full_text contrary: supersedes is "", expected "doi:10.1007/s10032-024-00485-8 abstract exclude"
-- C09-R3 doi:10.1145/3359591.3359737 full_text exclude: supersedes is "", expected "doi:10.1145/3359591.3359737 full_text include"
-- C09-R4 doi:10.29173/iq969 full_text include: supersedes is "", expected "doi:10.29173/iq969 full_text exclude"
-- C10-R4 arxiv:2012.07805 full_text exclude: supersedes is "", expected "arxiv:2012.07805 full_text include"
-- C10-R2 doi:10.1145/3706598.3713701 full_text include: supersedes is "", expected "doi:10.1145/3706598.3713701 title exclude"
-- C10-R4 doi:10.1177/1948550612455931 full_text include: supersedes is "", expected "doi:10.1177/1948550612455931 title_abstract exclude"
-- C11-R2 doi:10.18653/v1/2026.findings-acl.1456 full_text exclude: supersedes is "", expected "doi:10.18653/v1/2026.findings-acl.1456 full_text include"
-- C12-R3 doi:10.1145/3676151.3719372 full_text include: supersedes is "", expected "doi:10.1145/3676151.3719372 full_text exclude"
-- C13-R2 doi:10.1145/3394171.3413671 full_text exclude: supersedes is "", expected "doi:10.1145/3394171.3413671 full_text include"
-- C13-R3 doi:10.52202/068431-0687 full_text exclude: supersedes is "", expected "doi:10.52202/068431-0687 full_text include"
-- C13-R4 doi:10.1007/s10844-013-0249-4 full_text include: supersedes is "", expected "doi:10.1007/s10844-013-0249-4 title exclude"
-- C15-R1 doi:10.1609/aaai.v32i1.11312 full_text exclude: supersedes is "", expected "doi:10.1609/aaai.v32i1.11312 full_text include"
-- C15-R4 arxiv:2011.03028 full_text exclude: supersedes is "", expected "arxiv:2011.03028 full_text include"
-- C15-R1 arxiv:1907.05208 full_text exclude: supersedes is "", expected "arxiv:1907.05208 full_text include"
-- C15-R3 arxiv:1809.04281 full_text include: supersedes is "", expected "arxiv:1809.04281 abstract exclude"
-- C16-R1 bridges:2005-73 full_text exclude: supersedes is "", expected "bridges:2005-73 full_text include"
-- C16-R2 doi:10.1609/aaai.v32i1.11312 full_text exclude: supersedes is "", expected "doi:10.1609/aaai.v32i1.11312 full_text include"
-- C16-R2 doi:10.1007/978-3-031-03789-4_12 full_text include: supersedes is "", expected "doi:10.1007/978-3-031-03789-4_12 full_text exclude"
-- C17-R2 ismir:2013-000101 full_text exclude: supersedes is "", expected "ismir:2013-000101 full_text include"
-- C17-R3 arxiv:2008.01291 full_text exclude: supersedes is "", expected "arxiv:2008.01291 full_text include"
-- C18-R4 doi:10.1007/s00521-018-3849-7 full_text exclude: supersedes is "", expected "doi:10.1007/s00521-018-3849-7 full_text include"
-- C19-R3 doi:10.1145/3600211.3604686 full_text exclude: supersedes is "", expected "doi:10.1145/3600211.3604686 full_text include"
-- C19-R4 aaai:SS-08-03-003 full_text exclude: supersedes is "", expected "aaai:SS-08-03-003 full_text include"
-- C19-R2 doi:10.48550/arxiv.2407.14364 full_text include: supersedes is "", expected "arxiv:2407.14364 abstract exclude"
-- C20-R1 doi:10.1007/s10664-021-09961-9 full_text include: supersedes is "", expected "doi:10.1007/s10664-021-09961-9 title exclude"
-- C20-R1 doi:10.1038/s41597-022-01143-6 full_text exclude: supersedes is "", expected "doi:10.1038/s41597-022-01143-6 full_text include"
 
 ## Counted works of one reason that share an author (35 pairs in 26 reasons)
 

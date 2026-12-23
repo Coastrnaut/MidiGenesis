@@ -76,7 +76,9 @@ Tests for every link:
 2. `docs/lab/paper/evidence/literature/search-log-C##.jsonl`: one line per query, with
    `{"date","source","query","filters","returned","examined","notes"}`.
 3. `docs/lab/paper/evidence/literature/screening-C##.csv` with columns
-   `work_key,title,year,stage(title|abstract|full_text),decision(include|exclude),reason,claim_reason`.
+   `work_key,title,year,stage(title|abstract|full_text),decision(include|exclude|contrary),reason,claim_reason,supersedes`.
+   A row that changes an earlier decision on the same work and reason names that row in `supersedes` as
+   `<work_key> <stage> <decision>`; other rows leave it empty. `tools/integrate.py` lists every row that breaks this.
 
 ## Report back
 Report in at most 200 words: counts per reason (full-text links, abstract-only links), blocked reasons, revised claims,
