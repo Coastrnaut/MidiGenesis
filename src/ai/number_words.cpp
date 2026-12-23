@@ -89,9 +89,9 @@ std::optional<std::pair<double, std::size_t>> readSpokenTempoWords(std::string_v
     for (int h = 1; h <= 9; ++h) {
         const auto e = wordAt(t, i, kOnes[h]);
         if (!e || *e >= t.size() || (t[*e] != ' ' && t[*e] != '-')) continue;
-        const std::size_t j = t[*e] == '-' ? *e + 1 : skipSpace(t, *e, false);
-        if (wordAt(t, j, "hundred")) break;  // "one hundred forty": the earlier form
-        if (const auto rest = readNumberWords(t, j); rest && rest->first >= 10 && rest->first <= 99)
+        const std::size_t after = t[*e] == '-' ? *e + 1 : skipSpace(t, *e, false);
+        if (wordAt(t, after, "hundred")) break;  // "one hundred forty": the earlier form
+        if (const auto rest = readNumberWords(t, after); rest && rest->first >= 10 && rest->first <= 99)
             return std::make_pair(static_cast<double>(h * 100) + rest->first, rest->second);
         break;
     }
