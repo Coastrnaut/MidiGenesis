@@ -53,8 +53,8 @@ Unattended run: each question was answered with the careful default (lead's stan
 - Q: What about a plan that `song create` already bought in such a song? → A: It stays in the song, and the person can write it to a file and use it in
   another song without paying again.
 - Q: Does Approve change? → A: No. Approving is the person's acceptance that the rule asks for, and it works today.
-- Q: Which answers does the store still refuse? → A: All that it refuses for another reason (locks, a song open read-only, a full disk). The answer is then
-  kept as the other refused answers are (MG-4131), and it is said in words.
+- Q: Which answers does the song still refuse? → A: All that it refuses for another reason, and those of a step that no person started. The answer is then kept as
+  the other refused answers are (MG-4131), and it is said in words. A full disk is no refusal: that stays with MG-4400.
 - Q: Does a dry run of `song create` say it too? → A: Yes. A dry run answers whether the call would work, so it ends with the same refusal.
 - Q: What does `song create` do in such a song when it asks no provider and stops before generate? → A: It works as today: it is free and shows a plan.
 - Q: What happens to an alternative of Vary that was left "interrupted" by this fault before the repair? → A: It stays as it is. Continue asks the person first that
@@ -98,7 +98,7 @@ The person marks bars of an AI song and asks a model for other notes there. The 
 2. **Given** the same bars, **When** the person asks Vary for three alternatives, **Then** three requests are made, three alternatives wait, and none is shown
    as interrupted.
 3. **Given** the offline engine in place of a model, **When** each action runs, **Then** its result waits in Approvals too.
-4. **Given** an answer that the song still refuses (for example, it changes a track that was locked meanwhile), **When** it arrives, **Then** the window
+4. **Given** an answer that the song still refuses (for example, a program and not the person started the action), **When** it arrives, **Then** the action
    says why, the answer is kept as other refused answers are, it counts as answered, and nothing offers to ask for it again by itself.
 
 ---
@@ -142,7 +142,7 @@ version, through the MCP server, and as a command.
 ### Edge Cases
 
 - A role only adds a track and leaves the AI notes as they are: it was never refused, and nothing changes.
-- The song changes while an AI step runs: the proposal is stored for the version it was made for, and Approve treats it as outdated, as today.
+- The song changes, or a lock is added, while an AI step runs: the proposal is stored for the version it was made for, and Approve treats it as outdated, as today.
 - An empty draft line that an older program left behind has the name of the new proposal: it has no mark, so a new line is made and the old one stays.
 - A dry run of song create in a song that holds AI notes: the same refusal; nothing is asked or booked anyway.
 - song create with `--until plan` and no provider: works as today and changes no note.
@@ -190,7 +190,7 @@ Each planted fault is one change in the program that must turn exactly the named
 | FR-002 | a line made by an agent or a command that claims a step is refused | the mark is taken from the name of the line |
 | FR-003 | an agent's change on the main line, through MCP and by a command is refused | the rule is off for agents |
 | FR-004 | the main line is the same byte for byte before Approve | the proposal is stored on the main line |
-| FR-006 | a store refusal in Vary leaves no "interrupted" alternative; its answer is listed with the reason | today's early return |
+| FR-006 | a refusal by the song in Vary leaves no "interrupted" alternative; its answer is listed with the reason | today's early return |
 | FR-007 | song create: 0 requests, 0 attempts, no branch | the check comes after the plan |
 | FR-009 | `--until review --plan-out` writes the file | today's return before the file is written |
 | FR-010 | requests counted in every check above | a second request after a refusal |

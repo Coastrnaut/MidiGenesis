@@ -39,10 +39,10 @@
 
 ## Phase 5: User Story 2 - Regenerate, Vary and Revise work on AI notes (P1)
 
-**Goal**: one request each, the answer waits in Approvals. **Independent test**: slots actions and refusedByTheSong of tests/gui/test_ai_answer_in_ai_song.cpp.
+**Goal**: one request each, the answer waits in Approvals. **Independent test**: slot actions of tests/gui/test_ai_answer_in_ai_song.cpp, and the refused cases of the core check.
 
-- [ ] T010 [US2] Tests in tests/gui/test_ai_answer_in_ai_song.cpp: actions (three actions, stand-in model and offline engine; Vary with three alternatives: three requests, no row "interrupted"), refusedByTheSong (a lock comes in
-  while the answer is under way: reason in words, answer in "Refused AI answers", row not interrupted, requests unchanged after Continue)
+- [ ] T010 [US2] Tests in tests/gui/test_ai_answer_in_ai_song.cpp: actions (three actions, stand-in model and offline engine; Vary with three alternatives: three requests, no row "interrupted"). In
+  tests/core_standalone/mg4378_proposal_in_ai_song_check.cpp: an action and a Vary job that no person started (no step given): reason in words, answer among the refused answers, row not interrupted, requests unchanged after Continue
 - [ ] T011 [US2] The person's step from the window to the store: include/midigenesis/orchestration/contextual_actions.h, include/midigenesis/orchestration/variant_jobs.h, src/orchestration/contextual_actions.cpp, src/orchestration/variants/variant_jobs.cpp, src/gui/context_action_dialog.cpp,
   src/gui/context_ai_actions.cpp, src/gui/variant_generation_panel.cpp (FR-005)
 - [ ] T012 [US2] A refusal by the song is kept as a refused answer in src/orchestration/contextual_actions.cpp and as a result row plus a kept answer in src/orchestration/variants/variant_jobs.cpp; codes `ws.store.*`, `ws.blob.*`, `ws.id.*` stop as today (FR-006)
