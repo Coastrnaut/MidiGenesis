@@ -436,6 +436,7 @@ ArrangementResult compileArrangement(const Document& doc, const MusicalTimeline&
             // MG-617: an override THEME replaces the track's engine in that section; an override ENGINE still wins.
             cell.engine = (o && o->engine) ? *o->engine : (o && o->theme) ? std::string() : t.engine.value_or("");
             cell.theme = (o && o->theme) ? *o->theme : t.theme.value_or("");
+            if (o && o->theme) cell.themeTransforms = o->themeTransforms;  // MG-2370
             if (o && !o->anchors.empty()) {  // MG-3812: like an override THEME, the anchored melody replaces the track's material
                 cell.engine.clear();
                 cell.theme.clear();

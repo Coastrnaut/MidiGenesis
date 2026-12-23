@@ -210,6 +210,8 @@ std::map<std::string, Case> cases() {
     m["override.engine"] = {P(S2 + "TRACK T { ENGINE bass_octave; ROLE BASS; IN S { ENGINE bass_walking } }\n"), P(S2 + kEngineTrack)};
     m["override.theme"] = {P(S2 + "THEME H { MOTIF C5 E5; RHYTHM 1/2 1/2 }\nTRACK T { ENGINE bass_octave; ROLE BASS; IN S { THEME H } }\n"),
                            P(S2 + "THEME H { MOTIF C5 E5; RHYTHM 1/2 1/2 }\n" + kEngineTrack)};  // MG-617
+    m["override.theme_transforms"] = {P(S2 + "THEME H { MOTIF C5 E5; RHYTHM 1/2 1/2 }\nTRACK T { ENGINE bass_octave; ROLE BASS; IN S { THEME H TRANSPOSE 5 } }\n"),
+                                      P(S2 + "THEME H { MOTIF C5 E5; RHYTHM 1/2 1/2 }\nTRACK T { ENGINE bass_octave; ROLE BASS; IN S { THEME H } }\n")};  // MG-2370
     m["override.density"] = {P(S2 + "TRACK T { ENGINE bass_octave; ROLE BASS; IN S { DENSITY 0.5 } }\n"), P(S2 + kEngineTrack)};
     m["override.param"] = {P(S2 + "TRACK T { ENGINE contour_arch; ROLE LEAD; IN S { PARAM rest = 0.4 } }\n"), P(S2 + "TRACK T { ENGINE contour_arch; ROLE LEAD }\n")};
     m["override.variation"] = {P(S1 + "TRACK T { ENGINE bass_octave; ROLE BASS; IN S { VARIATION 1 } }\n"), P(S1 + kEngineTrack)};  // MG-637 realized

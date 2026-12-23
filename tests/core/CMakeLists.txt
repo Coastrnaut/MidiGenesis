@@ -82,6 +82,12 @@ target_link_libraries(mgl_theme_follow_check PRIVATE mg_core)
 mg_apply_flags(mgl_theme_follow_check)
 add_test(NAME core.mgl_theme_follow COMMAND mg_core_tests mgl_theme_follow_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.mgl_theme_follow PROPERTIES PASS_REGULAR_EXPRESSION "mgl_theme_follow_check: OK")
+# MG-2370 AC-1: IN CHORUS { THEME MAIN TRANSPOSE 5 } varies the theme in that section only; text and JSON round trips.
+mg_test_program(mg_core_tests mg2370_override_transform_check core_standalone/mg2370_override_transform_check.cpp)
+target_link_libraries(mg2370_override_transform_check PRIVATE mg_core)
+mg_apply_flags(mg2370_override_transform_check)
+add_test(NAME backlog.r8_097.ac01 COMMAND mg_core_tests mg2370_override_transform_check)
+set_tests_properties(backlog.r8_097.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2370_override_transform_check: OK")
 # MG-2592: chord-beat fit and section-key scale rows (ac01, ac03), FOLLOW HARMONY ... RELATIVE (ac02, ac04).
 mg_test_program(mg_core_tests mg2592_harmony_relative_check core_standalone/mg2592_harmony_relative_check.cpp)
 target_link_libraries(mg2592_harmony_relative_check PRIVATE mg_core)

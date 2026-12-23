@@ -226,6 +226,7 @@ struct SectionOverride {
     std::optional<double> variation;    // 0..1
     bool mute = false;
     std::optional<std::string> theme;   // MG-617: THEME or PHRASE played in this section (replaces the track's material)
+    std::vector<MotifTransform> themeTransforms;  // MG-2370: phrase-item transforms of that THEME in this section; only with theme
     std::vector<ControllerCurve> controllers;  // MG-1465: each controller at most once
     std::vector<AnchorStmt> anchors;    // MG-3812: 1..64 notes that a melody made around them keeps (replaces the track's material)
 };

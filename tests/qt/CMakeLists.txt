@@ -816,6 +816,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.mg_3076.ac01_outside_and_distance COMMAND mg_qt_tests test_orch_revision outsideAndDistance)
     set_tests_properties(backlog.mg_3076.ac01_planted_rejections backlog.mg_3076.ac01_outside_and_distance PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2370 AC-2: every melody candidate kind states its score basis; stored parts and score recomputed independently.
+    add_test(NAME backlog.r8_097.ac02 COMMAND mg_qt_tests test_orch_melody scoreBasisAndComponents)
+    set_tests_properties(backlog.r8_097.ac02 PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1544 AC-1: a preview that was given up is never shown; closing the panel during a preview (offscreen).
     foreach(_mg1544 IN ITEMS ac01_cancelled_preview_result_dropped:cancelledPreviewResultDropped ac01_close_during_preview:closeDuringPreview
             ac02_guard_shows_and_never_acts:guardShowsAndNeverActs)

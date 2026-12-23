@@ -1386,7 +1386,19 @@ private:
                         bump();
                         return true;
                     }
-                    if (ok2.text == "THEME") { auto v = name("a theme or phrase name"); if (!v) return false; if (!d2) so.theme = *v; return true; }  // MG-617
+                    if (ok2.text == "THEME") {  // MG-617; MG-2370: phrase-item transforms may follow the name
+                        auto v = name("a theme or phrase name");
+                        if (!v) return false;
+                        if (!d2) so.theme = *v;
+                        std::vector<MotifTransform> transforms;
+                        while (isTransformWord()) {
+                            auto t = transform(ovp + "/theme_transforms/" + std::to_string(transforms.size()));
+                            if (!t) return false;
+                            transforms.push_back(*t);
+                        }
+                        if (!d2) so.themeTransforms = std::move(transforms);
+                        return true;
+                    }
                     if (ok2.text == "DENSITY") { auto v = number("a density 0..1"); if (!v) return false; if (!d2) so.density = *v; return true; }
                     if (ok2.text == "VARIATION") { auto v = number("a variation amount"); if (!v) return false; if (!d2) so.variation = *v; return true; }
                     if (ok2.text == "MUTE") { so.mute = true; return true; }

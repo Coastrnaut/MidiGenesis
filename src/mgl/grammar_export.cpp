@@ -233,12 +233,12 @@ std::vector<GrammarProduction> buildProductions() {
          {"mgl.sem.unknown_param", "mgl.sem.param_range", "mgl.sem.param_integer", "mgl.sem.param_truncated", "mgl.sem.params_without_engine"},
          {}, "MGL 1\nTRACK T { ENGINE bass_octave; PARAM %s }\n", {"octave_jump = 0.5", "length = 4"}, "An engine parameter."});
     add({"override_item", "item",
-         R"("ENGINE" , Identifier | "THEME" , name | "DENSITY" , number | "VARIATION" , number | "PARAM" , param | "MUTE" | override_controller | override_anchor)",
+         R"("ENGINE" , Identifier | "THEME" , name , { transform } | "DENSITY" , number | "VARIATION" , number | "PARAM" , param | "MUTE" | override_controller | override_anchor)",
          "SectionOverride", {"mgl.parse.duplicate_item", "mgl.parse.expected"}, {"mgl.sem.unknown_engine", "mgl.sem.unknown_reference"},
          {{"ENGINE", kOnce}, {"THEME", kOnce}, {"DENSITY", kOnce}, {"VARIATION", kOnce}, {"PARAM", kRepeatable}, {"MUTE", kOnce}},
          "MGL 1\nSECTION A 4 BARS\nTRACK T { IN A { %s } }\n",
          {"ENGINE arp_up", "THEME HOOK", "DENSITY 0.4", "VARIATION 0.2", "PARAM rate = 2", "CC 74 = 20 TO 110", "ANCHOR G4 AT BAR 1 LENGTH 1/4", "MUTE"},
-         "MUTE silences the track in that section."});
+         "MUTE silences the track in that section. Transform words may follow the THEME name, as in a phrase item (MG-2370)."});
     add({"override_controller", "item", R"("CC" , Integer , "=" , Integer , [ "TO" , Integer ])", "ControllerCurve", {"mgl.parse.expected"},
          {"mgl.sem.range", "mgl.arr.duplicate_override"}, {{"CC", kRepeatable}}, "MGL 1\nSECTION A 4 BARS\nTRACK T { IN A { %s } }\n",
          {"CC 74 = 20 TO 110", "CC 1 = 64"}, "Moves a controller (0..119) from a value to another over the section; each controller once."});

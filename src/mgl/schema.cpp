@@ -100,6 +100,7 @@ Json buildSchema() {
     defs["params"] = obj({{"type", "object"}, {"propertyNames", refObj("identifier")}, {"additionalProperties", number}});
     defs["override"] = closed({{"section", refObj("identifier")}, {"engine", refObj("identifier")}, {"density", number},
                                {"params", refObj("params")}, {"variation", number}, {"mute", obj({{"const", true}})}, {"theme", refObj("identifier")},
+                               {"theme_transforms", arrayOf(refObj("transform"), true)},  // MG-2370: only with theme (reader)
                                {"controllers", arrayOf(closed({{"controller", refObj("int32")}, {"from", refObj("int32")}, {"to", refObj("int32")}},
                                                               {"controller", "from"}), true)},
                                {"anchors", arrayOf(closed({{"pitch", refObj("pitch")}, {"at", refObj("position")}, {"length", refObj("duration")}, {"velocity", refObj("int32")}},

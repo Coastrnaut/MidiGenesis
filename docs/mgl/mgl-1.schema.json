@@ -336,6 +336,13 @@
         "theme": {
           "$ref": "#/$defs/identifier"
         },
+        "theme_transforms": {
+          "items": {
+            "$ref": "#/$defs/transform"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
         "variation": {
           "type": "number"
         }

@@ -298,7 +298,12 @@ private:
             const std::string op = p + "/overrides/" + std::to_string(k);
             std::vector<std::string> ov;
             if (o.engine) ov.push_back("ENGINE " + nameOnly(*o.engine, op + "/engine"));
-            if (o.theme) ov.push_back("THEME " + *o.theme);  // MG-617; MG-880: a keyword is a valid theme name (parser name rule)
+            if (o.theme) {  // MG-617; MG-880: a keyword is a valid theme name (parser name rule)
+                std::string s = "THEME " + *o.theme;
+                for (std::size_t q = 0; q < o.themeTransforms.size(); ++q)  // MG-2370: phrase-item form
+                    s += " " + transform(o.themeTransforms[q], op + "/theme_transforms/" + std::to_string(q));
+                ov.push_back(s);
+            }
             for (const AnchorStmt& n : o.anchors)  // MG-3812
                 ov.push_back("ANCHOR " + n.pitch + " AT " + position(n.at) + " LENGTH " + n.length.toString() +
                              (n.velocity ? " VELOCITY " + std::to_string(*n.velocity) : ""));

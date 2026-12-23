@@ -225,13 +225,13 @@ public:
         return std::nullopt;
     }
 
-    // MG-153 transforms array (non-empty when present).
-    std::vector<MotifTransform> transforms(const Json& obj, const std::string& p) {
+    // MG-153 transforms array (non-empty when present). MG-2370: `key` theme_transforms for a section override.
+    std::vector<MotifTransform> transforms(const Json& obj, const std::string& p, const char* key = "transforms") {
         std::vector<MotifTransform> out;
-        const JsonArray* a = array(obj, "transforms", p, true);
+        const JsonArray* a = array(obj, key, p, true);
         if (!a) return out;
         for (std::size_t k = 0; k < a->size(); ++k) {
-            const std::string tp = at(at(p, "transforms"), k);
+            const std::string tp = at(at(p, key), k);
             const Json& e = (*a)[k];
             if (!object(e, tp, "transform", {"axis", "factor", "from", "op", "semitones", "steps", "to"}, {"op"})) continue;
             MotifTransform t;
@@ -577,11 +577,15 @@ public:
             for (std::size_t k = 0; k < ov->size(); ++k) {
                 const std::string op = at(at(p, "overrides"), k);
                 const Json& o = (*ov)[k];
-                if (!object(o, op, "override", {"anchors", "controllers", "density", "engine", "mute", "params", "section", "theme", "variation"}, {"section"})) continue;
+                if (!object(o, op, "override", {"anchors", "controllers", "density", "engine", "mute", "params", "section", "theme", "theme_transforms", "variation"}, {"section"})) continue;
                 SectionOverride so;
                 if (auto v = identifier(o, "section", op)) so.section = *v;
                 so.engine = identifier(o, "engine", op);
                 so.theme = identifier(o, "theme", op);  // MG-617
+                if (o.contains("theme_transforms")) {  // MG-2370: only with a theme
+                    if (!o.contains("theme")) typeError(at(op, "theme_transforms"), "theme_transforms needs a theme", o["theme_transforms"]);
+                    else so.themeTransforms = transforms(o, op, "theme_transforms");
+                }
                 so.density = number(o, "density", op);
                 so.variation = number(o, "variation", op);
                 if (const Json* m = field(o, "mute", op)) {
@@ -1022,6 +1026,7 @@ Json toJson(const Document& d) {
                     oo["section"] = Json(so.section);
                     if (so.engine) oo["engine"] = Json(*so.engine);
                     if (so.theme) oo["theme"] = Json(*so.theme);  // MG-617
+                    if (!so.themeTransforms.empty()) oo["theme_transforms"] = transformsJson(so.themeTransforms);  // MG-2370
                     if (so.density) oo["density"] = Json(*so.density);
                     if (!so.params.empty()) {
                         JsonObject ps;
