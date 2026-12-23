@@ -12,7 +12,7 @@ bounds fixed before a new run, seven metrics without a fix, and four sentences t
 (8a4e9bad...). Metrics are read with `midigenesis_ws studio analyze --input FILE --all --json`, field `raw`.
 
 **Pieces (24).** 20 funk songs, drawn with a fixed seed from the 300 that arrived in one piece and are not in the blind group:
-207, 212, 225, 240, 245, 248, 273, 279, 301, 306, 573, 594, 1278, 1565, 1812, 1865, 2046, 2047, 2048, 2154. No song was joined
+208, 213, 226, 241, 246, 249, 274, 280, 302, 307, 573, 594, 1278, 1565, 1812, 1865, 2046, 2047, 2048, 2154. No song was joined
 from pieces. 4 engine songs: `generate --preset` jazz seed 11, classical 12, house 13, folk_waltz 14. A funk song is exported
 to MIDI and read back as a project. It then has no chord map, so the metrics that need chords rest on the 4 engine songs.
 
@@ -119,7 +119,7 @@ that moved by more than 0.2 times the spread between songs: `rhythm.density_cons
 | `rhythm.metric_accent_alignment`, `expressive.accent_consistency` | inside the bound; no piece over it. Rounding does no harm here |
 | `expression.dynamic_arc_fit` | inside the bound, but the 20 funk songs all read the stand-in value 0.5 (MG-3962), so this rests on 4 songs: **not shown** |
 | `groove.accent_agreement` | not estimable. 1 of 24 pieces moves by more than the product's own 0.02 (0.044) |
-| `expressive.velocity_contour_correlation` | not estimable. 4 of 24 pieces move by more than 0.02; largest 0.434 to 0.596 (song 212) |
+| `expressive.velocity_contour_correlation` | not estimable. 4 of 24 pieces move by more than 0.02; largest 0.434 to 0.596 (song 213) |
 | `melody.phrase_development`, `seam.density_step` | still broken, see above |
 
 So the product's fixed 0.02 is not true for two metrics. `expression.velocity_arc` (the sixth with that promise) is inside its bound.
@@ -150,7 +150,7 @@ So the product's fixed 0.02 is not true for two metrics. `expression.velocity_ar
 
 Repeat: `midigenesis_ws studio mgl fuzz --mode uniform --cases 5000 --seed 20261264 --json`
 
-**Proposed paper text (not applied).** The recorded outcome of E49 stays.
+**Paper text (applied 2026-12-22 by the research lead).** The recorded outcome of E49 stays. The third row was **not** applied: that sentence states a consequence fixed before the runs.
 
 | Place | Old | New |
 |---|---|---|
@@ -166,6 +166,14 @@ Repeat: `midigenesis_ws studio mgl fuzz --mode uniform --cases 5000 --seed 20261
 2. `metric_relations_data.cpp`: correct the promises for the two bar-shift metrics, for `audio.transient_density` (tempo, bar
    shift) and the fixed 0.02 for the two velocity metrics.
 3. `studio mgl fuzz`: print the code, the name and the text of each finding. Then fix the four sentences.
+
+### Repeated by the research lead
+
+At 21:57 EST, with another method: the MIDI files of song 1278 and of three engine songs (jazz 11, house 13, folk_waltz 14) were
+changed directly and read again. A file that was only rewritten gave all 153 values exactly. One bar later moved
+`melody.phrase_development`, `_v2` and `seam.density_step` in all four; silence moved `tension.resolution_lag` in two and
+`rhythm.groove_consistency` in three. The four E49 seeds gave the same four rejections. Song numbers of lanes f200 and f300 were
+one too low in the first version and are corrected (200 or 300 + cell).
 
 ### Not checked
 
