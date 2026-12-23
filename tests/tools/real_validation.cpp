@@ -6240,7 +6240,8 @@ public:
         out.isMock = true;
         out.model = r.model;
         out.requestId = "mock-" + std::to_string(s_->calls.load());
-        if (s_->script.rfind("window_", 0) == 0 || s_->script.rfind("fsd_", 0) == 0) return windowAnswer(r, std::move(out));  // MG-1127, MG-1144
+        if (s_->script.rfind("window_", 0) == 0 || s_->script.rfind("fsd_", 0) == 0 || s_->script == "accept_on_check")
+            return windowAnswer(r, std::move(out));  // MG-1127, MG-1144, MG-1342
         if (s_->script == "local_fail" && kind_ != ai::ProviderKind::Claude) {  // MG-1078 T030: the local provider fails
             out.failure = ai::makeFailure(ai::FailureKind::ServerError, "http.500", "scripted local failure (mock)", 500);
             return out;

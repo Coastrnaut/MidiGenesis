@@ -39,6 +39,7 @@ StructuredRequest toolRequest() {
     a.name = "score_notes";
     a.description = "describes " + kSecretText;
     b.name = "song_propose";
+    a.inputSchema = b.inputSchema = Json::object();
     r.tools = {a, b};
     return r;
 }
