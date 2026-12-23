@@ -86,6 +86,8 @@ With the option on, the run keeps the repair; with it off, it keeps the first so
 - A run that stops on `plan_faults_only`, a stop rule, a refused request or a closed session before any selection: the
   song it kept is listed the same way, when there is one.
 - A run that ends before any song was staged (a refused or malformed plan): no row; the list stays empty.
+- A kept song that the archive's recurrence guard rejects (a ceiling is set and the song is over it): no row, as in a
+  built archive, where such a song is listed among the rejected, not the kept.
 - A run that made selections: rows as today (the last archive).
 - Arms other than `loop`: as today (MG-1256 lists rows only for the archive selector).
 - The same run twice gives the same rows.
