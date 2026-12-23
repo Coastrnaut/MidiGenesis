@@ -154,10 +154,14 @@ void TestEngineSwapsWindow::sessionProposal() {
             const auto& proposals = svc.coordinator()->proposals();
             const auto rows = svc.proposalRows();
             QCOMPARE(rows.size(), proposals.size());
+            const Json record = svc.coordinator()->toJson()["proposals"];  // the record of the session: the list, and nothing without a swap
+            QCOMPARE(record.size(), proposals.size());
             for (std::size_t i = 0; i < rows.size(); ++i) {
                 const auto& swaps = proposals[i].engineSwaps;
                 (swaps.empty() ? clean : swapped) += 1;
                 QCOMPARE(rows[i].summary.contains(kCouldNot), !swaps.empty());
+                QVERIFY(gen::engineSwapsFromJson(record.asArray()[i]["engine_swaps"]) == swaps);
+                QCOMPARE(record.asArray()[i].contains("engine_swaps"), !swaps.empty());
                 QVERIFY(!QString::fromStdString(proposals[i].summary).contains(kCouldNot));  // the summary goes into the history: unchanged
                 for (const auto& s : swaps) {
                     QCOMPARE(QString::fromStdString(s.track), QStringLiteral("BASS"));
