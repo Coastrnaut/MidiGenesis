@@ -25,7 +25,7 @@
 **Independent Test**: stand-in answers with a 20-step and a 36-step row; same notes as `midi-export`.
 
 - [ ] T005 [US1] Test in `tests/core/test_ai_verbs.cpp`: 20 and 36 steps can be applied, remark text, notes equal to the compiled chart; a cut-off song without markers is refused and not a decline
-- [ ] T006 [US1] Test `shortRowSongIsAppliedWithItsRemark` in `tests/gui/test_ai_verbs_gui.cpp`: Apply on, row and rests in the preview, notes after Apply
+- [ ] T006 [US1] Test `shortRowSongIsAppliedWithItsRemark` in `tests/gui/test_ai_verbs_gui.cpp`: Apply on, row and rests in the preview, notes after Apply; without remarks the preview has none of the new lines (FR-014)
 - [ ] T007 [US1] Split errors and remarks of a new song in `src/ai/verb_reply.cpp`
 - [ ] T008 [US1] List the remarks in `src/gui/ai_verb_preview.cpp`; unchanged text without remarks
 
@@ -35,7 +35,7 @@
 
 **Independent Test**: stand-in song with an error; shown text and file equal the answer; one request.
 
-- [ ] T009 [US2] Test `refusedSongShowsWholeAnswer` in `tests/gui/test_ai_verbs_gui.cpp`: text, reasons, file byte for byte, a failed save, one request, one outcome
+- [ ] T009 [US2] Test `refusedSongShowsWholeAnswer` in `tests/gui/test_ai_verbs_gui.cpp`: text, reasons, file byte for byte, a failed save, one request, one outcome; the new controls have names and take the keyboard focus (FR-015)
 - [ ] T010 [US2] Test `refusedByRuleOrStaleKeepsAnswer` in `tests/gui/test_ai_verbs_gui.cpp`: a change outside the selection and a stale Apply keep the answer
 - [ ] T011 [US2] Add `showRefused` in `src/gui/ai_verb_preview.h` and `src/gui/ai_verb_preview.cpp`
 - [ ] T012 [US2] Give every answer to the box and open it after every refusal in `src/gui/ai_verb_panel.h` and `src/gui/ai_verb_panel.cpp`
@@ -48,9 +48,9 @@
 **Independent Test**: stand-ins for both routes; close the window.
 
 - [ ] T014 [US3] Test `droppingAsksBeforePaidAnswerIsLost` in `tests/gui/test_ai_verbs_gui.cpp`: Cancel and Prepare ask; go back, save, failed save, discard; no question for a stand-in, a saved, an applied and a filed answer
-- [ ] T015 [US3] Test `closingAsksBeforePaidAnswerIsLost` in `tests/gui/test_simple_mode.cpp`: the new-song window by Close, Escape and X, and the studio window
+- [ ] T015 [US3] Test `closingAsksBeforePaidAnswerIsLost` in `tests/gui/test_simple_mode.cpp`: the new-song window by Close, Escape and X, and the studio window; an applied song whose folder can't be made counts as unsaved again
 - [ ] T016 [US3] Test `routeFileIsNamed` in `tests/gui/test_ai_verbs_gui.cpp` and the route's own file in `tests/gui/test_proof_d_cases.cpp`
-- [ ] T017 [US3] Test `apiAnswerIsNotStoredByItself` and `transcriptsOnKeepEncryptedCopy` in `tests/gui/test_api_verb_route.cpp`
+- [ ] T017 [US3] Test `apiAnswerIsNotStoredByItself` and `transcriptsOnKeepEncryptedCopy` in `tests/gui/test_api_verb_route.cpp`; also `partOfAnAnswerIsShown` for a call that failed on the way
 - [ ] T018 [US3] Add `ws::keepExchange` in `include/midigenesis/workspace/transcripts.h` and `src/workspace/transcripts.cpp`
 - [ ] T019 [US3] Fill `exchange` in `src/gui/api_verb_transport.cpp` and `answerFile` in `src/gui/cli_verb_transport.cpp`
 - [ ] T020 [US3] Ask in Prepare and Cancel, keep the encrypted copy and say so in `src/gui/ai_verb_panel.cpp`
