@@ -1351,6 +1351,31 @@
         }
       ]
     },
+    "storage cleanup": {
+      "kind": "seam",
+      "seam": "ws::cleanupCandidates + ws::previewCleanup (src/workspace/storage_budget.cpp), WorkspaceService::cleanupCandidates",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_storage.cpp",
+          "calls": [
+            "ws::cleanupCandidates(",
+            "ws::previewCleanup(",
+            "inv.service.cleanupCandidates("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/storage_dialog.cpp",
+          "calls": [
+            "ws::cleanupCandidates(",
+            "ws::previewCleanup(",
+            "svc->cleanupCandidates("
+          ]
+        }
+      ],
+      "golden": true
+    },
     "history search": {
       "kind": "seam",
       "seam": "ws::HistoryIndex::build + query (src/workspace/history_search.cpp)",
@@ -2862,8 +2887,8 @@
       "class": "playback"
     },
     "action:actionStorageCleanup": {
-      "kind": "exempt",
-      "class": "storage"
+      "kind": "seam",
+      "command": "storage cleanup"
     },
     "action:actionSwitchBranch": {
       "kind": "seam",
@@ -3344,8 +3369,8 @@
       "class": "settings"
     },
     "dialog:StorageDialog": {
-      "kind": "exempt",
-      "class": "storage"
+      "kind": "seam",
+      "command": "storage cleanup"
     },
     "dialog:TakeReviewDialog": {
       "kind": "exempt",

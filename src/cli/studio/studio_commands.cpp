@@ -235,6 +235,7 @@ void addBuiltinCommands(Registry& r) {
     addRangeCommands(r);        // MG-3706
     addScreenCommand(r);  // MG-669
     addBranchCommands(r);    // MG-690
+    addStorageCommands(r);   // MG-4263
     addPlanCommands(r);      // MG-686
     addEditCommands(r);      // MG-689
     addPartCommands(r);      // MG-3521, MG-1663

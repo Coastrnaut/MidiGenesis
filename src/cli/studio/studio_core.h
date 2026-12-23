@@ -250,6 +250,7 @@ Result<std::vector<analysis::ScreenSource>> loadScreenReferences(const std::stri
 // MG-690 (R6-068): branch list|create|switch|promote|merge|diff, revision restore|show, history list|search
 // (src/cli/studio/studio_branch.cpp).
 void addBranchCommands(Registry& r);
+void addStorageCommands(Registry& r);  // MG-4263: storage cleanup (src/cli/studio/studio_storage.cpp)
 // MG-686 (R6-066): plan show|lint|diff|apply (src/cli/studio/studio_plan.cpp).
 void addPlanCommands(Registry& r);
 void addPartCommands(Registry& r);  // MG-3521, MG-1663: part add, part alternatives (studio_part.cpp)
