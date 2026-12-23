@@ -63,14 +63,17 @@ logs in MidiGenesis-tmp/slot-4/mg4147/planted/ (summary.txt, one log per switch;
 | FR-004 / AC-2 / SC-002 | src/cli/studio/studio_branch.cpp:380 (history list) | ac02 commandsShowDraft | 4147C (as above) |
 | FR-005 / AC-3 / SC-003 | the fields are read from the stored records only (studio_branch.cpp:310) | ac03 reopenShowsSame | 4147A, 4147C |
 | FR-006 / SC-004 | old records unchanged; every AC above has its planted fault | all slots | 10 of 10 switches noticed (with MG-4146) |
-| FR-007 / AC-1 | src/gui/composer_session.cpp:56 (sameDraft), :558 (the draft only when it is the music shown) | ac01 composerApproveNamesDraft, resumedOtherNotesNamesNoDraft | 4147D (draft never taken): composerApproveNamesDraft; 4147F (no comparison): resumedOtherNotesNamesNoDraft ("the version names the old draft") |
+| FR-007 / AC-1 | struck (reader round 2): this row named the test resumedOtherNotesNamesNoDraft, which no longer exists, and 4147F as noticed; FR-007 is proven by the round 2 tables below | see Record, round 2 | see Record, round 2 |
 | FR-008 / AC-2 | src/gui/composer_session.cpp:50 (draftRole), :808 (saveCandidate with the role) | ac01 composerApproveNamesDraft | 4147E: composerApproveNamesDraft |
 | Not covered | change walk approval (change_walk.cpp:199) has no window or command yet (spec, Not covered) | none | none |
 
 
 ## Phase 6: Convergence
 
-- [ ] T010 Remove the draft parameter that no caller passes since the composer fix, or record why it stays: `StudioDocument::approve(..., draftRevision)` (src/gui/document.h:143) and `DocumentBridge::approve(..., draftSource)` (include/midigenesis/workspace/document_bridge.h:63) per plan: steps 1-2 (unrequested)
+- [X] T010 Remove the draft parameter that no caller passes since the composer fix, or record why it stays: `StudioDocument::approve(..., draftRevision)` (src/gui/document.h:143) and `DocumentBridge::approve(..., draftSource)` (include/midigenesis/workspace/document_bridge.h:63) per plan: steps 1-2 (unrequested)
+  Done (reader round 2, 7b fault 1): the parameter stays and is used. approveRow passes the stored draft to
+  `StudioDocument::approve` on the other path (efa0d16997), so after a lock set since, the approval still names its
+  draft, read back as edited when the music differs. Red test lockThenUnlockNamesDraft (dfa261ba86).
 
 ## Record, round 2 (branch fix/mg-4146-4147-locks-merge: merge 8b73d2eeb7 with feat/locks-follow-up, fix 056eeacc6c)
 
@@ -133,3 +136,12 @@ service refuses the lock change), but the person would see a different message a
 lockAfterDraftTakesOtherPath, no switch: ran track, note, chord, section and region, each on a part the draft changes,
 5 refused with the other path's code and message and nothing stored; not run (the session's change is the whole planned
 song and leaves no part alone): the five untouched cases.
+
+### T010 run
+
+Build: mg_studio_tests, mg_core_tests, mg_qt_tests, midigenesis, midigenesis_ws and mg_evidence (Release, slot 4), at
+1db4af9e55 with planted switch MG_PLANT_T010 (the other path passes no draft) in the working tree (build12-t010.log).
+backlog.mg_4147.ac01 with the switch: fails at lockThenUnlockNamesDraft, "after a lock and its removal the approval
+names no draft" (t010-red.log). Without it: passes, lockThenUnlockNamesDraft edited no (t010-green.log). The 118 tests
+of the round 2 run: 118 of 118 passed (t119.log). Then src/gui/composer_session.cpp was reverted with `git checkout`
+(no second build) and `git grep MG_PLANT_ -- src include` finds nothing. Logs in MidiGenesis-tmp/slot-4/mg4147/.

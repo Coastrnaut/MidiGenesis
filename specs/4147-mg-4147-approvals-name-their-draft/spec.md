@@ -62,6 +62,8 @@ records it with edited = yes.
 5. **Given** an approval in the window and then the studio closed and reopened, **When** the person approves another open
    change from the saved session, **Then** it is not refused as stale; **and when** the song was changed by hand after
    reopening, **Then** the saved change is refused as stale.
+6. **Given** a stored draft and then a lock set on the song and taken away again, **When** the person approves the change,
+   **Then** the music shown is committed and the approval names the stored draft (reader round 2, T010).
 
 ---
 
@@ -113,8 +115,9 @@ commands print the same fields byte for byte.
   holds those drafts: its open changes are approved from the saved session without being refused as stale, and the notes
   committed are the ones the session showed. A change that really conflicts with the song (the song changed by hand after
   reopening, or a change withdrawn for overlapping an approved one) is still refused, and a lock's refusal still wins. At
-  Approve the draft is checked again: if it is not the music shown (only the locks changed since it was stored), the
-  music shown is committed with the song's checks and no draft is named.
+  Approve the draft is checked again: if it was not made on the current version or is not the music shown (a lock was
+  set or taken away since it was stored, each its own version), the music shown is committed with the song's checks and
+  the approval still names the stored draft, read back as edited when the music differs from it.
 - **FR-008** (AC-2, reader finding): A composer session draft is stored with the role of the proposal that wrote it
   (an agent role of 1..24 letters a-z, digits, `_` or `-`); other role text falls back to `composer`.
 

@@ -831,7 +831,8 @@ private slots:
                                                        (expect.ok() ? QStringLiteral("approved") : QString::fromStdString(expect.error().code))));
                 if (ok) {
                     const auto m = s.meta(s.head().revision.id.str());
-                    QVERIFY2(!m.draftSource.has_value(), qPrintable(name + ": a draft stored before the lock was taken"));
+                    QVERIFY2(m.draftSource && m.draftSource->revision.str() == stored->candidateRevision->str(),
+                             qPrintable(name + ": the approval does not name the draft stored before the lock"));
                     const auto after = orch::lockSummaryOf(s.head().envelope.score);
                     QVERIFY2(after.tracks == locksBefore.tracks && after.notes == locksBefore.notes && after.chords == locksBefore.chords &&
                                  after.sections == locksBefore.sections && after.regions == locksBefore.regions,
@@ -852,6 +853,37 @@ private slots:
         for (const char* kind : {"track", "note", "chord", "section", "region"})
             QVERIFY2(ran.contains(QStringLiteral("%1/touched").arg(QString::fromUtf8(kind))), qPrintable(ran.join(", ")));
         QVERIFY2(refused >= 1, "no case was refused: no lock was in the way of a draft");
+    }
+
+    // T010 (reader round 2, 7b fault 1): after the person sets a lock and takes it away again, the song is the version
+    // the draft was made on in music and locks, but its token moved on, so Approve commits the music shown, not the
+    // draft exactly. It still names the stored draft (AC-1: every Approve names its draft), with edited as it is.
+    void lockThenUnlockNamesDraft() {
+        Song s;
+        QVERIFY(s.ok);
+        ComposerSessionService svc(s.doc.get());
+        svc.setPlanSupplier([] { return QString::fromUtf8(kSessionPlan); });
+        ComposerSessionPanel view(&svc);
+        QVERIFY(view.startFromPlan());
+        waitIdle(svc);
+        const int row = firstApprovable(svc);
+        QVERIFY2(row >= 0, "the session staged no change");
+        const auto stored = storedDraft(*s.doc, svc.proposalRows()[static_cast<std::size_t>(row)].id);
+        QVERIFY(stored.has_value());
+        const std::string drafted = s.head().token.str();
+        QCOMPARE(stored->baseToken, drafted);
+        for (const bool on : {true, false})
+            QVERIFY(s.doc->apply(on ? QStringLiteral("lock") : QStringLiteral("unlock"), [&](Composition& c) {
+                c.tracks.front().locked = on;
+                return okStatus();
+            }));
+        QCOMPARE(s.meta(s.head().revision.id.str()).operation, std::string("lock_change"));
+        QVERIFY2(s.head().token.str() != drafted, "taking the lock away again made no new version");
+        QVERIFY2(view.approveRow(row), qPrintable(svc.statusText()));
+        const auto m = s.meta(s.head().revision.id.str());
+        QVERIFY2(m.draftSource.has_value(), "after a lock and its removal the approval names no draft");
+        QCOMPARE(m.draftSource->revision.str(), stored->candidateRevision->str());
+        qInfo("lockThenUnlockNamesDraft: edited %s", m.editedBeforeApproval ? "yes" : "no");
     }
 
     void commandsShowDraft() {
