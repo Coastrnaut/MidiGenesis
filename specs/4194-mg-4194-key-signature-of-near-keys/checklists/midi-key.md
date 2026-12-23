@@ -30,11 +30,11 @@ open for the reviewer.
 
 - [x] CHK011 Can SC-002 (276 keys) be checked against a rule taken from the scale's notes rather than a copied table? [Measurability, Spec §SC-002, quickstart.md] (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
 - [x] CHK012 Is "the present choice" planted fault described so that it must fail on exactly the changed scales? [Acceptance Criteria, Spec §US2 scenario 2, quickstart.md PF-1] (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
-- [ ] CHK013 Does each acceptance criterion (AC-1, AC-2, AC-3) have a test on the user's way, through a command a person runs, or is it said why it can't have one? [Coverage, quickstart.md]
+- [x] CHK013 Does each acceptance criterion (AC-1, AC-2, AC-3) have a test on the user's way, through a command a person runs, or is it said why it can't have one? [Coverage, quickstart.md] -> right, reader QQ at 0d91772b89 (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-qq-verdicts.md): quickstart.md:7-12, AC-1 and AC-2 through `midigenesis midi-export`, why AC-3 has no command; tests/cmake/mg4194_key_signature_cli.cmake does both, each with a planted fault
 
 ## Dependencies & Assumptions
 
 - [x] CHK014 Is the list of files that change (AC-3) based on a recorded search, with the searched places and revision named? [Assumption, research.md R3, Spec §FR-008] (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
 - [x] CHK015 Is the assumption that recorded runs reproduce with their own binaries stated, so that golden files of recorded runs stay untouched? [Assumption, Spec Assumptions, §SC-005] (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
 - [x] CHK016 Is it stated that MGL, its grammar and its schema do not change? [Dependency, Spec Assumptions] (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
-- [ ] CHK017 Which public page names this behaviour, and does it change with this feature? [Completeness, docs/guides/professional.md, SMF export version 3]
+- [x] CHK017 Which public page names this behaviour, and does it change with this feature? [Completeness, docs/guides/professional.md, SMF export version 3] -> right, reader QQ (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-qq-verdicts.md): docs/guides/professional.md:349-353 ("SMF export version 3"), changed by T008/T015; README:2643-2646 stays true
