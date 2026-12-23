@@ -16,6 +16,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <functional>
+#include <memory>
 #include <optional>
 
 #include "midigenesis/ai/cli_send_guard.h"
@@ -28,6 +29,10 @@
 class QLabel;
 class QListWidget;
 class QPushButton;
+
+namespace mg::qt {
+class CliStudioRoute;
+}
 
 namespace mg::gui {
 
@@ -86,6 +91,9 @@ public:
     // studio). Tests replace it (fake Claude Code or the scripted mock).
     static void setEnvSource(std::function<std::optional<Env>(QWidget* window)> source);
     static std::optional<Env> envFor(QWidget* window);
+    // The Claude Code part of envFor: arm, routes and usage (a reading before every send, each reply shared) from the
+    // studio's route (MG-3929 amendment 001: the tests use this real wiring).
+    static Env cliEnv(std::shared_ptr<qt::CliStudioRoute> route);
 
     // MG-3661 (T009): the factory panel opens the same view for a run it plans; one path, one runner.
     static void setPanelHook(std::function<FactoryAskView*(QWidget* parent)> hook);

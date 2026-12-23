@@ -261,17 +261,20 @@ void TestFactoryAsk::extraUsageInReplyStopsTheBatch() {
     {
         std::string reply = readAll(QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/factory_one_reply.jsonl"));
         const std::size_t first = reply.find('\n') + 1;
-        const std::string at = QDateTime::currentDateTimeUtc().toString(Qt::ISODate).toStdString();
+        // 20 s ahead of the clock: newer than the reading before song 1, within the 60 s a reading may be ahead
+        const std::string at = QDateTime::currentDateTimeUtc().addSecs(20).toString(Qt::ISODate).toStdString();
         reply.insert(first, "{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"allowed\",\"rateLimitType\":\"seven_day\","
                             "\"isUsingOverage\":true,\"unifiedWindows\":{\"seven_day\":{\"utilization\":0.20,\"status\":\"allowed\"}}},"
                             "\"written_at\":\"" + at + "\"}\n");
         std::ofstream(stream.toStdString(), std::ios::binary) << reply;
     }
+    // The studio's own route on the planted stand-in: song replies from the stream, /usage from the planted report.
     auto route = std::make_shared<qt::CliStudioRoute>(d.filePath("settings/cli-route.json"), d.filePath("data"));
-    auto tick = std::make_shared<std::atomic<std::int64_t>>(nowS());
-    route->setClock([tick] { return tick->fetch_add(1); });
     QVERIFY(route->load().ok());
     QVERIFY(route->choose(true).ok());
+    auto s = route->state().settings;
+    s.model = "claude-opus-5-5";
+    QVERIFY(route->setSettings(s).ok());
     qt::CliProgram p;
     p.program = QStringLiteral(MG_FAKE_CLAUDE);
     p.prefixArgs = {QStringLiteral(MG_FAKE_CLAUDE_PROGRAM)};
@@ -285,18 +288,15 @@ void TestFactoryAsk::extraUsageInReplyStopsTheBatch() {
                 env[k.toStdString()] = sys.value(k).toStdString();
         return env;
     };
-    p.extraEnv = {{"FAKE_CLAUDE_MODE", "usage"}, {"FAKE_CLAUDE_FIXTURE", MG_CLAUDE_CLI_FIXTURES "/usage_ok.txt"}};
+    p.extraEnv = {{"FAKE_CLAUDE_MODE", "replay"},
+                  {"FAKE_CLAUDE_FIXTURE", stream.toStdString()},
+                  {"FAKE_CLAUDE_USAGE_FIXTURE", MG_CLAUDE_CLI_FIXTURES "/usage_ok.txt"}};
     route->setProgram(p);
     route->setUsageShareFolder(d.filePath("share"));
-    FactoryAskView::Env env = fakeEnv(d.filePath("runs"), 10.0, true, stream.toStdString());
-    env.clock = [tick] { return tick->fetch_add(1); };
-    // As the studio wires its own route (factory_ask_view.cpp): a reading before every send, and each reply shared.
-    env.usage = [route]() -> std::optional<mg::ai::UsageReading> {
-        auto r = route->readUsage();
-        if (!r.ok()) return std::nullopt;
-        return r.value();
-    };
-    env.usageFromReply = [route](const std::string& raw) { return route->shareReplyReading(raw); };
+    // The real wiring of the studio's batch, as envFor builds it for Claude Code.
+    FactoryAskView::Env env = FactoryAskView::cliEnv(route);
+    env.runsFolder = d.filePath("runs");
+    env.author = QStringLiteral("tester");
     FactoryAskView v(env);
     QVERIFY(v.plan(ask("make 3 funk songs")));
     QVERIFY(v.approve());

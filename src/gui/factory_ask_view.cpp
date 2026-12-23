@@ -371,9 +371,10 @@ std::optional<FactoryAskView::Env> FactoryAskView::envFor(QWidget* window) {
     const std::string chosen = chosenVerbRoute();
     std::shared_ptr<qt::CliStudioRoute> route = wiring->cliRoute();
     if (!route) return std::nullopt;
+    if (chosen == "cli") return cliEnv(route);
     Env env;
     env.runsFolder = QDir::cleanPath(QDir(QFileInfo(route->settingsFile()).absolutePath()).filePath(QStringLiteral("../factory-runs")));
-    if (chosen != "cli") {
+    {
         env.arm = []() -> Result<fac::Arm> {
             return Result<fac::Arm>::fail("factory.route_unavailable",
                                           "a batch runs on Claude Code (subscription) in the studio for now; the Claude API "
@@ -381,6 +382,11 @@ std::optional<FactoryAskView::Env> FactoryAskView::envFor(QWidget* window) {
         };
         return env;
     }
+}
+
+FactoryAskView::Env FactoryAskView::cliEnv(std::shared_ptr<qt::CliStudioRoute> route) {
+    Env env;
+    env.runsFolder = QDir::cleanPath(QDir(QFileInfo(route->settingsFile()).absolutePath()).filePath(QStringLiteral("../factory-runs")));
     env.arm = [route]() -> Result<fac::Arm> {
         if (auto off = qt::offlineRefusal(route->offlineCheck())) return Result<fac::Arm>::fail(off->code, off->message);  // MG-4104
         if (!route->connected() || !route->program())
