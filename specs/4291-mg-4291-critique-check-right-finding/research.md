@@ -68,3 +68,19 @@
 
 - Decision (the lead): the number stands in every answer with labels. `mg.critique.check/1`, `mg.critique.rates/1` and `mg.critique.consistency/1` keep their names; a member is added.
 - The output description of the MCP tool names the member, so its line in `tools.catalog.txt` changes again; the input is not touched by this.
+
+## R11: The spellings of a range of bars
+
+- Decision: the hyphen, the long dash, the minus sign and the two other hyphens of Unicode are read alike, with or without spaces; also "to", "through", and "and" when the
+  second bar follows the first. The longest dash (U+2014) counts only directly between two digits, because with spaces it separates two parts of a sentence.
+- Rationale: since the bars must be equal (FR-002), a range read as its first bar rejects a true sentence. Language models often write the long dash.
+- The splitter cut "in bars 5 and 6" into two sentences, because the 6 looked like a value. The cut now leaves the bars together.
+- A second number with decimals or a percent sign is a value: "in bar 2 - 0.30 is measured". The old pattern read it as bar 0.
+- Check before the change: the old and the new pattern, copied into Python, read the same bars in all 600 frozen statements (they use the hyphen, and "to" once).
+- Alternatives considered: "bars 5 and 9" as two places. A sentence would then need two answers; it stays a known limit, like "between bars 5 and 8" and "bar 5 to bar 8".
+
+## R12: A comment that repeats the deviation
+
+- Finding: the model is sent the measure, the bars, the track and the deviation of a finding, not its value (src/orchestration/independent_critic.cpp). A comment that repeats the
+  deviation is therefore marked `contradicted: number`, although it is faithful.
+- Decision (the lead): a known limit here. Sending the value changes what leaves the computer, so the repair gets an id of its own.

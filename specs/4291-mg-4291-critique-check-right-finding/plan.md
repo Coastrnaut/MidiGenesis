@@ -8,7 +8,8 @@
 
 A finding becomes a fact with its first bar, last bar and track. The matcher chooses the fact by its place first and compares the value afterwards. The step that put one
 fact in front of the others before the matcher ran is removed, because the matcher now chooses itself. Every caller goes through the same function, so no caller changes its
-labels. A sentence with a track and no place is compared with nothing. Every answer with labels names the version of the checker.
+labels. A sentence with a track and no place is compared with nothing. Every answer with labels names the version of the checker. The bars of a sentence are read by one
+function for the place, the value and the cut between two sentences, in every usual spelling of a range (FR-017).
 
 ## Technical Context
 
@@ -58,6 +59,7 @@ specs/4291-mg-4291-critique-check-right-finding/
 include/midigenesis/orchestration/critique_check_match.h    first bar, last bar and track of a fact
 src/orchestration/critique_check_match.cpp                  choice by place, then value; reading bars and track from JSON
 include/midigenesis/orchestration/critique_check_guard.h    the description of the choice
+src/orchestration/critique_check.cpp                        the spellings of a range of bars
 src/orchestration/critique_check_guard.cpp                  findings keep bars and track; printed facts carry them; the reordering is removed
 src/orchestration/critique_evidence.cpp                     the source names the finding's own bars; the error rates name the version
 src/orchestration/independent_critic.cpp                    a report with checked text names the version
@@ -69,9 +71,10 @@ tests/cli/studio/critique/critique_check.cpp, critique.cmake   the marks on a lo
 tests/r6/critique/check/critique_sources.cmake              facts with bars and the version through the executable
 tests/r6/critique/check/golden-check.json, tests/r6/critique/consistency/r6_critique_consistency.cmake   the version
 tests/fixtures/mcp/interop/tools.catalog.txt, tests/cli/studio/toolsafety/census.golden.json, tests/ai/boundary/free-text-fields.tsv
+tests/resources/generated/reference/cli/command-catalog.md  written by the program: the new member of three answers
 ```
 
-**Structure Decision**: the rule lives in the matcher alone. A caller that hands over facts cannot forget it.
+**Structure Decision**: the rule lives in the matcher alone. A caller that hands over facts cannot forget it. What a sentence says is read in the splitter alone.
 
 ## Complexity Tracking
 
