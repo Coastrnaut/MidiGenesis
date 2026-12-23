@@ -149,8 +149,13 @@ void ConsentStore::revokeAll() {
     for (const auto& k : keys) notify(k);
 }
 
-bool ConsentStore::songGrant(mg::ws::WorkspaceService& song, const QString& scope) {
-    auto g = mg::ws::findSongConsent(*shared_, song, scope.toStdString(), !song.readOnly(), mg::ws::utcNow());
+bool ConsentStore::songGrant(mg::ws::WorkspaceService& song, const QString& scope, const QString& songFolder) {
+    auto place = mg::ws::songPlaceOf(songFolder.toUtf8().toStdString());  // MG-4218
+    if (!place.ok()) {
+        lastError_ = QString::fromStdString(place.error().code);
+        return false;
+    }
+    auto g = mg::ws::findSongConsent(*shared_, song, scope.toStdString(), !song.readOnly(), mg::ws::utcNow(), place.value());
     if (!g.ok()) {
         lastError_ = QString::fromStdString(g.error().code);
         return false;
