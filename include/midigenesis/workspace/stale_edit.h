@@ -43,9 +43,12 @@ Result<Reapplication> prepareReapplication(const edit::ScopedProposal& stale, co
                                            const std::string& headToken);
 
 // `candidate` was made on `base`; `merged` is its three-way merge into the newer `head` (mergeEnvelopes, without conflicts).
-// ws.proposal.context_stale: in the bars of the candidate's changed notes the chords, key, meter, tempo, sections or notes of
+// ws.proposal.context_stale: in the bars of the candidate's changed notes the chords, key, meter, sections or notes of
 // its own tracks changed, or the head gained a track of the role of a track the candidate adds. A candidate that changes
 // anything but notes and added tracks has the whole song as its bars and every track as its own.
+// MG-4156 (contract specs/4156-mg-4156-stale-merge-after-tempo-change/contracts/stale-tempo.md): a tempo change of the head is
+// never such a change (the meter is still compared). ws.merge.conflicts: the candidate and the head both changed the tempo, to
+// different values; the message names both ("the song 100 bpm, the proposal 90 bpm").
 // ws.proposal.semantic: `merged` has a clash that neither the head nor the candidate had.
 Status checkStaleCandidate(const Composition& base, const Composition& candidate, const Composition& head, const Composition& merged);
 

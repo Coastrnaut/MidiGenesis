@@ -8,6 +8,7 @@
 // Prints "r6_studio_roles_check: OK <mode>" on success.
 #include "mg_test_main.h"
 
+#include <cmath>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -202,10 +203,12 @@ struct Song {
         if (!svc.commit(req, ws::Actor::user()).ok()) std::printf("FAIL lock commit\n");
     }
     // Stages one proposal through `role run` (bass_specialist) that raises note `i` by one semitone; returns its id.
-    std::string stage(const fs::path& dir, std::size_t i, const std::string& name, int up = 1) {
+    std::string stage(const fs::path& dir, std::size_t i, const std::string& name, int up = 1,
+                      const std::function<void(mg::Composition&)>& also = {}) {  // MG-4156: `also` changes more (the tempo)
         const auto h = head();
         mg::Composition c = h.envelope.score;
         c.tracks[0].notes[i].pitch += up;
+        if (also) also(c);
         const auto script = mockScript(dir / (name + ".mock.json"), {toolReply({proposeCall("call_1", h.token.str(), c)}), endReply("staged")});
         const RunOut r = runStudio({"studio", "role", "run", "bass_specialist", "--task", "raise note " + std::to_string(i), "--provider",
                                     "mock:" + script.generic_string(), "--project", "p"},
@@ -552,9 +555,15 @@ int modeMergeStale(const fs::path& dir) {
         c.chords.push_back(e);
     });
     refused(fourth, beforeChord, "ws.proposal.context_stale", "chords bars 1");
-    // A person who reviewed the newest version accepts it as before this feature.
-    r = accept(fourth, song.head().revision.id.str(), {});
-    EXPECT(r.code == 0 && r.result()["applied"].asBool() && !r.result()["stale_check"].isObject(), "accept against the newest version " + describe(r));
+    // A person who reviewed the newest version accepts it as before this feature. MG-4156: the answer says that the check of changes
+    // around the proposal and of clashes did not run.
+    const std::string newest = song.head().revision.id.str();
+    r = accept(fourth, newest, {});
+    EXPECT(r.code == 0 && r.result()["applied"].asBool() && r.result()["stale_check"]["status"].asString() == "skipped",
+           "accept against the newest version says the check was skipped " + describe(r));
+    EXPECT(r.result()["stale_check"]["proposal_base"].asString() == beforeChord && r.result()["stale_check"]["head"].asString() == newest &&
+               r.result()["stale_check"]["note"].asString().find("--merge-stale --base " + beforeChord) != std::string::npos,
+           "the skipped check names both versions and how to run it " + describe(r));
 
     // A newer track lies just above the bass; only together with the raised note do the two cross.
     const std::string fifth = song.stage(dir, 2, "fifth", 12);
@@ -573,6 +582,32 @@ int modeMergeStale(const fs::path& dir) {
         c.tracks.push_back(low);
     });
     refused(fifth, beforeTrack, "ws.proposal.semantic", "Low");
+
+    // MG-4156: the person changes the tempo after a proposal was made: it is still merged, and the song keeps the new tempo.
+    const std::string sixth = song.stage(dir, 0, "sixth");
+    const std::string beforeTempo = song.head().revision.id.str();
+    edit([](mg::Composition& c) { c.timeMap.setTempo(0, 100); });
+    const int before0 = pitch(0);
+    r = accept(sixth, beforeTempo, {"--merge-stale"});
+    EXPECT(r.code == 0 && r.result()["applied"].asBool() && r.result()["stale_check"]["status"].asString() == "passed",
+           "a tempo change does not make the proposal stale " + describe(r));
+    EXPECT(pitch(0) == before0 + 1 && std::lround(song.head().envelope.score.timeMap.bpmAt(0)) == 100, "the proposal's note and the new tempo");
+    // A proposal that set its own tempo, while the person set another: the person chooses.
+    const std::string seventh = song.stage(dir, 0, "seventh", 1, [](mg::Composition& c) { c.timeMap.setTempo(0, 90); });
+    const std::string beforeClash = song.head().revision.id.str();
+    edit([](mg::Composition& c) { c.timeMap.setTempo(0, 110); });
+    refused(seventh, beforeClash, "ws.merge.conflicts", "both changed the tempo (the song 110 bpm, the proposal 90 bpm)");
+    // The first way the message names: accepted on the newest version, the proposal's note comes and the song keeps its tempo.
+    const int beforeSeventh = pitch(0);
+    r = accept(seventh, song.head().revision.id.str(), {});
+    EXPECT(r.code == 0 && r.result()["applied"].asBool() && pitch(0) == beforeSeventh + 1 &&
+               std::lround(song.head().envelope.score.timeMap.bpmAt(0)) == 110,
+           "accepted on the newest version: the note comes and the song keeps 110 bpm " + describe(r));
+    // MG-4156 SC-005: an accept against a head that has not moved since the proposal was made reports no check.
+    const std::string eighth = song.stage(dir, 0, "eighth");
+    r = accept(eighth, song.head().revision.id.str(), {});
+    EXPECT(r.code == 0 && r.result()["applied"].asBool() && !r.result()["stale_check"].isObject(),
+           "accept on an unmoved head reports no check " + describe(r));
     if (g_failures) return 1;
     std::printf("r6_studio_roles_check: OK merge_stale\n");
     return 0;
