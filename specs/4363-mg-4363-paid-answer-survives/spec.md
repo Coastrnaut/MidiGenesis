@@ -167,7 +167,8 @@ SHA-256.
   `received_earlier` (a list of such objects) when there were several, and never as loose text beside the envelope.
   Without `--json` it goes on standard output between two marker lines. MG-4205's object and lines for a cut reply stay
   as they are, with `usable: false` added. `usable` is true only for a whole JSON object reply; `received_earlier` is
-  absent when only one reply is shown.
+  absent when only one reply is shown. A song create that succeeds after an announced offline fallback also returns
+  such a reply as `received` in its result (as MG-4205 does for a cut reply), so no success path loses one either.
 - **FR-003**: The marker lines of a whole reply that was not used are "----- start of the provider's reply: received, not
   used (stop reason S, N bytes, SHA-256 H) -----" and "----- end of the provider's reply: it is not stored in the song
   -----". For a reply that is not a JSON object they are "----- start of the provider's reply: not a JSON object, not

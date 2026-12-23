@@ -102,8 +102,10 @@ tests/core/CMakeLists.txt  # the five core.mg4363.* tests
    reason, bytes, SHA-256, turn, usable, kind cut/prose/whole, inResult) and `keptDraft`. `received()` gives the last
    unaccounted reply as MG-4205's object plus `usable`, `earlier()` gives the ones before it, and `blocks()` gives the
    marker lines.
-2. **Record**: `dispatchProvider` records into `inv.arrived` (when set) as soon as `p.provider->send(req)` returns with
-   text, before the settle, so nothing after the send can lose it. The turn is the number of replies already recorded.
+2. **Record**: `dispatchProvider` records into `inv.arrived` as soon as `p.provider->send(req)` returns with text,
+   before the settle, so nothing after the send can lose it. It records only when the handler has switched recording
+   on (`ArrivedReplies::on`, set by song create and provider send), so the album bible and other dispatch users are
+   unchanged (spec Clarifications). The turn is the number of replies already recorded.
 3. **Mark**: provider send marks its reply inResult when it returns it as `reply`. song create marks every reply kept,
    with the draft, once `saveRec("plan")` has succeeded with a model plan. It marks the cut reply inResult when it puts
    `received` into a fallback result (MG-4205).
