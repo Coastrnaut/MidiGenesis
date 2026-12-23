@@ -808,3 +808,15 @@ add_test(NAME backlog.cap_0038.ac01_scan_record_before_leaving_private_r
                  "-DSRC=${CMAKE_CURRENT_LIST_DIR}/record_scan" -P "${CMAKE_CURRENT_LIST_DIR}/record_scan/record_scan.cmake")
 set_tests_properties(backlog.cap_0038.ac01_scan_record_before_leaving_private_r PROPERTIES LABELS evidence TIMEOUT 300
                      PASS_REGULAR_EXPRESSION "record scan: OK")
+# MG-1354 (CAP-0068): bench-present marks endpoint model names as unverified claims and leaves replayed cells out of
+# the total, on planted bench folders.
+foreach(_mg_bp IN ITEMS "ac01;ac01_mark_compatible_endpoint_model_unver" "ac02;ac02_mark_replayed_cell_bench_record")
+    list(GET _mg_bp 0 _mg_case)
+    list(GET _mg_bp 1 _mg_name)
+    add_test(NAME backlog.cap_0068.${_mg_name}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/bench_present"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0068_${_mg_case}" "-DCASE=${_mg_case}"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/bench_present/bench_present.cmake")
+    set_tests_properties(backlog.cap_0068.${_mg_name} PROPERTIES LABELS evidence TIMEOUT 300
+                         PASS_REGULAR_EXPRESSION "bench present ${_mg_case}: OK")
+endforeach()
