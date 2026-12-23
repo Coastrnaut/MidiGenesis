@@ -2302,6 +2302,8 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
         leftovers += tr("; %n mistake(s) in the notation of the score, first: ", nullptr, mistakes) + QString::fromStdString(r.value().notation.front().text());
     // MG-1533 (CAP-0178 AC-6): the register check's one line beside the success message (it never blocks the export).
     leftovers += QStringLiteral("; ") + QString::fromStdString(exporter::registerCheck(doc_->comp()).line);
+    // MG-4292: each muted part, in the message itself (in the files unless the person left muted parts out).
+    for (const auto& line : exporter::mutedPartLines(doc_->comp(), opt.excludeMuted, false)) leftovers += QStringLiteral("; ") + QString::fromStdString(line);
     statusBar()->showMessage(tr("Exported to %1%2%3%4").arg(dir, req ? tr(" (compose request recorded for reproduction)") : tr(" (no compose request: not reproducible)"), fidelity, drops) +
                              leftovers);
     // MG-1533 (CAP-0178 AC-5): the export report view, one row per item of export_report.json in the same order; the
@@ -2575,7 +2577,9 @@ Status MainWindow::exportProductionMidiTo(const QString& parentDir, const QStrin
     auto r = exporter::exportProductionMidi(doc_->comp(), parentDir.toStdString(), opt);
     if (!r) { showExportFailure(r.error(), parentDir, name); return r.error(); }
     statusBar()->setToolTip(QString());
-    statusBar()->showMessage(tr("Exported production MIDI to %1 (%2 stems)").arg(QDir::cleanPath(QDir::fromNativeSeparators(QString::fromStdString(r.value().directory)))).arg(r.value().stems));
+    QString done = tr("Exported production MIDI to %1 (%2 stems)").arg(QDir::cleanPath(QDir::fromNativeSeparators(QString::fromStdString(r.value().directory)))).arg(r.value().stems);
+    for (const auto& line : exporter::mutedPartLines(doc_->comp(), opt.excludeMuted, false)) done += QStringLiteral("; ") + QString::fromStdString(line);  // MG-4292
+    statusBar()->showMessage(done);
     return okStatus();
 }
 
@@ -2596,12 +2600,13 @@ Status MainWindow::exportPlannedMidiTo(const QString& path, bool split, std::opt
     }
     for (const auto& line : exporter::plannedExportReportLines(planned.value())) lastExportPlanReport_ << QString::fromStdString(line);
     const auto& plan = planned.value().plan;
-    const QString text = tr("Exported %n MIDI file(s)", nullptr, static_cast<int>(planned.value().files.size())) +
+    QString text = tr("Exported %n MIDI file(s)", nullptr, static_cast<int>(planned.value().files.size())) +
                          tr("; %1 lane(s) on %2 port(s), %3 shared channel(s); source routes %4")
                              .arg(plan.routes.size())
                              .arg(plan.ports)
                              .arg(plan.shares.size())
                              .arg(planned.value().sourceRoutesKept ? tr("kept") : tr("not used"));
+    for (const auto& line : exporter::mutedPartLines(doc_->comp(), false, false)) text += QStringLiteral("; ") + QString::fromStdString(line);  // MG-4292
     statusBar()->showMessage(text);
     statusBar()->setToolTip(lastExportPlanReport_.join(QLatin1Char('\n')));
     return okStatus();

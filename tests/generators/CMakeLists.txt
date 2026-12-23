@@ -128,6 +128,20 @@ add_test(NAME cli.midi_export.exclude_muted_song_file COMMAND ${CMAKE_COMMAND} "
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_exclude_muted.cmake")
 set_tests_properties(cli.midi_export.exclude_muted_song_file PROPERTIES TIMEOUT 120
     PASS_REGULAR_EXPRESSION "midi_export_exclude_muted: OK")
+# MG-4194: A minor_pentatonic and A blues are written with A minor's key signature and named; the file reads back.
+add_test(NAME cli.mg4194.key_signature COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4194_key_signature_cli" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mg4194_key_signature_cli.cmake")
+set_tests_properties(cli.mg4194.key_signature PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "mg4194_key_signature_cli: OK")
+# MG-4195: export and midi-export name each muted part and whether it is in the MIDI files; the files do not change.
+add_test(NAME cli.mg4195.muted_part COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4195_muted_part_cli" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mg4195_muted_part_cli.cmake")
+set_tests_properties(cli.mg4195.muted_part PROPERTIES TIMEOUT 180 PASS_REGULAR_EXPRESSION "mg4195_muted_part_cli: OK")
+# MG-4292: midigenesis_ws export and mgl compile --out name each muted part they write; the files do not change.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.mg4292.muted_part COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+             "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4292_muted_part_cli" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mg4292_muted_part_cli.cmake")
+    set_tests_properties(cli.mg4292.muted_part PROPERTIES TIMEOUT 180 PASS_REGULAR_EXPRESSION "mg4292_muted_part_cli: OK")
+endif()
 # MG-1520: missing folders of --dir are made; a refused export leaves none behind.
 add_test(NAME cli.midi_export.creates_folders COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/midi_export_creates_folders"

@@ -279,6 +279,14 @@ std::string keptBundleCopies(const std::string& parentDir, const std::string& na
 std::vector<ScoreFinding> scoreNotation(const std::string& xml);
 // The song without its muted tracks. Code bundle.all_muted when it has music and all of it is muted.
 Result<Composition> withoutMutedTracks(const Composition& song);
+// MG-4195: one line per track whose mute flag is set, in song order, for the output of export and midi-export:
+// "track <n> '<name>' is muted in the song but is in the MIDI files with its <count>, so it plays there (--exclude-muted
+// leaves it out)" when leftOut is false, "track <n> '<name>' is muted in the song and is left out of the MIDI files
+// (<count>)" when it is true. <n> is the 1-based place in `song`, <name> the track name or its role name, <count>
+// "1 note", "N notes" or "no notes"; a part with no notes is not said to play. Empty when no track is muted.
+// optionHint false leaves out " (--exclude-muted leaves it out)", for `export SONG --out`, which refuses that option.
+// MG-4292: `where` replaces "the MIDI files" ("the score" for an output that is a score alone).
+std::vector<std::string> mutedPartLines(const Composition& song, bool leftOut, bool optionHint = true, const std::string& where = "the MIDI files");
 // For the report of files that were written from withoutMutedTracks(song): gives its items the track numbers of `song` and
 // adds one item (muted_track) for `target` per left-out track with music.
 void reportMutedTracks(ExportDropReport& report, const Composition& song, const std::string& target);

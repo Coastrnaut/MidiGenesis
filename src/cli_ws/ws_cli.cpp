@@ -715,6 +715,8 @@ int cmdExport(Ctx& c, const Args& a) {
     if (auto s = writeTextAtomic(pathToUtf8(target), bytes, false); !s.ok())
         return refuse(c, {"ws.cli.io", s.error().message + "; the workspace was not changed"}, kExitIo);
     exporter::printMidiExportReport(c.err, pathToUtf8(target.filename()), midiReport);  // MG-830 (nothing when empty)
+    // MG-4292: each muted part written into the .mid file (this command has no --exclude-muted).
+    const std::vector<std::string> muted = format == "mid" ? exporter::mutedPartLines(score, false, false) : std::vector<std::string>{};
     if (c.json) {
         Json j = Json::object();
         j["ok"] = true;
@@ -723,8 +725,14 @@ int cmdExport(Ctx& c, const Args& a) {
         j["format"] = format;
         j["bytes"] = Json(static_cast<std::uint64_t>(bytes.size()));
         if (format == "mid") j["export_report"] = exporter::midiExportReportJson(midiReport);  // MG-830
+        if (!muted.empty()) {
+            Json m = Json::array();
+            for (const auto& line : muted) m.push(line);
+            j["muted_parts"] = m;
+        }
         c.out << j.dump(1) << "\n";
     } else {
+        for (const auto& line : muted) c.out << "muted_part: " << line << "\n";
         c.out << "exported version #" << snap->revision.sequence << " " << snap->revision.id.str() << " as " << format << " ("
               << bytes.size() << " bytes)\n";
     }

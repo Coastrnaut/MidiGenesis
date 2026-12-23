@@ -2927,6 +2927,27 @@ target_link_libraries(mg4123_lyric_fit_check PRIVATE mg_core)
 mg_apply_flags(mg4123_lyric_fit_check)
 add_test(NAME core.mg4123.fit COMMAND mg_core_tests mg4123_lyric_fit_check)
 set_tests_properties(core.mg4123.fit PROPERTIES PASS_REGULAR_EXPRESSION "mg4123_lyric_fit_check: OK" TIMEOUT 300)
+# MG-4194 core.mg4194.key_signature: version 3 writes a key without an exact signature with its root's minor or major
+# signature by its third (276 keys; PF-1 the present choice, PF-2 a moved note, PF-3 an old file without its text).
+mg_test_program(mg_core_tests mg4194_key_signature_check core_standalone/mg4194_key_signature_check.cpp)
+target_link_libraries(mg4194_key_signature_check PRIVATE mg_core)
+mg_apply_flags(mg4194_key_signature_check)
+add_test(NAME core.mg4194.key_signature COMMAND mg_core_tests mg4194_key_signature_check)
+set_tests_properties(core.mg4194.key_signature PROPERTIES PASS_REGULAR_EXPRESSION "mg4194_key_signature_check: OK" TIMEOUT 300)
+# MG-4195 core.mg4195.muted_part: export and midi-export name each muted part and whether it is in the MIDI files
+# (specs/4195-mg-4195-muted-part-named-on-export).
+mg_test_program(mg_core_tests mg4195_muted_part_check core_standalone/mg4195_muted_part_check.cpp)
+target_link_libraries(mg4195_muted_part_check PRIVATE mg_core)
+mg_apply_flags(mg4195_muted_part_check)
+add_test(NAME core.mg4195.muted_part COMMAND mg_core_tests mg4195_muted_part_check)
+set_tests_properties(core.mg4195.muted_part PROPERTIES PASS_REGULAR_EXPRESSION "mg4195_muted_part_check: OK" TIMEOUT 120)
+# MG-4292 core.mg4292.muted_part_studio: studio export, snapshot --out and album export name each muted part in
+# `muted_parts`; the files do not change (mg_studio_cli in process, Qt-free, scratch folder).
+mg_test_program(mg_core_tests mg4292_muted_part_studio_check cli/studio/mg4292/mg4292_muted_part_studio_check.cpp)
+target_link_libraries(mg4292_muted_part_studio_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(mg4292_muted_part_studio_check)
+add_test(NAME core.mg4292.muted_part_studio COMMAND mg_core_tests mg4292_muted_part_studio_check "${CMAKE_CURRENT_BINARY_DIR}/mg4292_muted_part_studio")
+set_tests_properties(core.mg4292.muted_part_studio PROPERTIES PASS_REGULAR_EXPRESSION "mg4292_muted_part_studio_check: OK" TIMEOUT 600)
 # MG-2722 backlog.r8_449.ac03..ac06 (extends MG-830): import.key_untrusted and import.duplicate_note on import, with proofs of
 # the key approximation report, the provenance mark and plan fields. ac01..ac02 are in the proposed split.
 mg_test_program(mg_core_tests mg2722_import_trust_check core_standalone/mg2722_import_trust_check.cpp)

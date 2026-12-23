@@ -33,6 +33,7 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_marks.h"
 #include "midigenesis/theory/low_tuning.h"
+#include "midigenesis/theory/theory.h"
 
 #include "bundle_recovery.h"
 
@@ -236,7 +237,12 @@ std::string typeFor(Tick dur, int div, bool& dotted) {
 }
 int fifthsFor(const KeySignature& k) {
     static const int sf[12] = {0, -5, 2, -3, 4, -1, 6, 1, -4, 3, -2, 5};
-    bool minor = k.scale == "minor" || k.scale == "aeolian" || k.scale == "harmonic_minor" || k.scale == "melodic_minor";
+    // MG-4194: a scale without an exact signature follows the rule of the third shared with the MIDI file and score.abc
+    // (theory::minorThirdOnly: A minor_pentatonic and A blues are A minor). The church modes keep the score's earlier
+    // signature (the root's major key); they are not part of MG-4194.
+    const bool church = k.scale == "dorian" || k.scale == "phrygian" || k.scale == "lydian" || k.scale == "mixolydian" || k.scale == "locrian";
+    const bool minor = k.scale == "minor" || k.scale == "aeolian" || k.scale == "harmonic_minor" || k.scale == "melodic_minor" ||
+                       (!church && theory::minorThirdOnly(k.scale));
     return sf[pc(minor ? k.tonic + 3 : k.tonic)];
 }
 std::string keyXml(const KeySignature& k) {
@@ -1383,6 +1389,22 @@ Result<Composition> withoutMutedTracks(const Composition& song) {
     if (std::any_of(song.tracks.begin(), song.tracks.end(), hasMusic) && std::none_of(heard.tracks.begin(), heard.tracks.end(), hasMusic))
         return Result<Composition>::fail("bundle.all_muted", "every track with music is muted, so nothing would be left to export");
     return heard;
+}
+
+// MG-4195: the muted parts named for the output; the written files do not change.
+std::vector<std::string> mutedPartLines(const Composition& song, bool leftOut, bool optionHint, const std::string& where) {
+    std::vector<std::string> out;
+    for (std::size_t i = 0; i < song.tracks.size(); ++i) {
+        const Track& t = song.tracks[i];
+        if (!t.muted) continue;
+        const std::size_t n = t.notes.size();
+        const std::string count = n == 0 ? "no notes" : n == 1 ? "1 note" : std::to_string(n) + " notes";
+        std::string line = "track " + std::to_string(i + 1) + " '" + (t.name.empty() ? roleName(t.role) : t.name) + "' is muted in the song ";
+        if (leftOut) line += "and is left out of " + where + " (" + count + ")";
+        else line += "but is in " + where + " with " + (n == 0 ? count : "its " + count + ", so it plays there") + (optionHint ? " (--exclude-muted leaves it out)" : "");
+        out.push_back(std::move(line));
+    }
+    return out;
 }
 
 // ---------------- MG-103 ----------------

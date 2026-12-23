@@ -205,6 +205,11 @@ ToolOutcome exportSong(const Json& a, ToolContext& ctx) {
     out["midi_bytes"] = Json(static_cast<std::int64_t>(bytes.size()));
     out["midi_sha256"] = Json(sha256Hex(bytes));
     out["export_report"] = exporter::midiExportReportJson(midiReport);
+    {  // MG-4292: each muted part written into the returned file (no option hint: the tool has no exclude_muted)
+        JsonArray m;
+        for (const auto& line : exporter::mutedPartLines(snap->envelope.score, false, false)) m.emplace_back(line);
+        if (!m.empty()) out["muted_parts"] = Json(std::move(m));
+    }
     out["written_to_disk"] = Json(false);
     return ok(std::move(out));
 }

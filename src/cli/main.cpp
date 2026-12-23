@@ -1256,6 +1256,8 @@ int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::s
     std::cout << "bundle " << b.value().directory << " files=" << b.value().files.size() << "\n";
     // MG-1533 (CAP-0178 AC-6): the register check beside the success line; it never blocks the export.
     std::cout << "register_check: " << exporter::registerCheck(c).line.substr(std::string("register check: ").size()) << "\n";
+    // MG-4195: each muted part, and whether it is in the MIDI files; the files do not change.
+    for (const auto& l : exporter::mutedPartLines(c, bo.excludeMuted)) std::cout << "muted_part: " << l << "\n";
     // MG-1041 amendment 001: an earlier interrupted export (old bundle put back, older copy kept); nothing otherwise.
     for (const auto& n : b.value().notes) std::cout << "bundle_note: " << n << "\n";
     // MusicXML fidelity report (research mismatch item 10): what score.musicxml does not carry, also in quality_report.json.
@@ -1395,6 +1397,8 @@ int cmdExportPlanned(const Args& a) {
     }
     for (const auto& line : routingLines) std::cout << line << "\n";
     for (const auto& line : exporter::plannedExportReportLines(planned.value())) std::cout << line << "\n";
+    // MG-4195: each muted part is in the MIDI file; named without the hint to --exclude-muted, which --out refuses.
+    for (const auto& l : exporter::mutedPartLines(song, false, false)) std::cout << "muted_part: " << l << "\n";
     for (const auto& f : planned.value().files) std::cout << "wrote " << f.name << " sha256=" << f.sha256 << "\n";
     return 0;
 }
@@ -3255,6 +3259,8 @@ int cmdMidiExport(const Args& a) {
     for (const auto& line : v.bendsCentred) std::cout << "midi_bend_centred: " << line << "\n";  // MG-2112
     for (const auto& w : v.dawWarnings) std::cout << "daw_warning: " << w << "\n";  // MG-2318
     for (const auto& n : exporter::exportNotices()) std::cout << "notice: " << n.code << ": " << n.text << "\n";  // MG-2120
+    // MG-4195: each muted part, and whether it is in the MIDI files (a .mid input has no mute flag, so no line).
+    for (const auto& l : exporter::mutedPartLines(c.value(), o.excludeMuted)) std::cout << "muted_part: " << l << "\n";
     std::cout << "midi-export " << v.directory << " stems=" << v.stems << " excluded=" << v.excluded << " keyswitches=" << v.keyswitches
               << " lane_events=" << v.laneEvents << " song_sha256=" << v.songSha256;
     if (!o.clips.empty()) std::cout << " clips=" << v.clips.size();
