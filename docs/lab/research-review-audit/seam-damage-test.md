@@ -68,9 +68,9 @@ Enter the new date: (mm-dd-yy) EST, before any result was read
 ### Amendment 2, 21:05 EST, after the first run of whole lines and bars was read
 
 - **A fault of mine in the first count:** the check "the program warns" (W) had no price. About half of the undamaged songs have warnings. The set picked then (R8, W, X) is void. W2 counts only warnings other than
-  \`chart.mark.short_ignored\` and \`chart.velocity.not_carried\`, and both W and W2 now have their price from the whole songs.
+  `chart.mark.short_ignored` and `chart.velocity.not_carried`, and both W and W2 now have their price from the whole songs.
 - **The second run tests the final join code** (source 8d64fa1dc1, program sha256 f0e8f64ac7bd71d8...), at the coordinator's wish. It has more rules than the four lines above: repeated lines are taken out or held, digits on both
-  sides hold, bar numbers are read. \`join3.py\` is my copy of it in Python. On the 151 real songs in two pieces that the coordinator sent through the real program (\`u4182/jx0\`, \`jx1\`; 8 more ended there with another error of the
+  sides hold, bar numbers are read. `join3.py` is my copy of it in Python. On the 158 real songs in two pieces that the coordinator sent through the real program (`u4182/jx0`, `jx1`; 8 more ended there with another error of the
   stand-in) the copy decided the same every time, with the same joined text in all 148 joins. The same places are cut as in the first run; the old rule is counted beside it, so both runs can be compared.
 - **Break lost or kept:** the new rule is asked twice for whole lines: the line break at the cut is lost, or it arrived.
 - **New checks:** B3 is B2 for the part at the cut only. B5 is B3, and an empty BAR line written twice is no objection. They answer two finds of the coordinator: the program holds two good songs because bars written as M lines do not
