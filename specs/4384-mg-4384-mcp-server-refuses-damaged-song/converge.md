@@ -12,7 +12,7 @@ reading; none is proven until T018's red, green and planted runs are logged. Lin
 | FR-005 song.info and start-up line name it | song_workspace_tools.cpp:95, 348; mcp_main.cpp:255 | ac02 (with and without a grant); ac01 tests check the line for both grants | not run |
 | FR-006 database bytes unchanged | guard refuses store writes (mcp_main.cpp:217) | ac01 tests and ac02: SHA-256 of workspace.sqlite | not run |
 | FR-007 intact song unchanged | server.cpp:362 only on a failed check | fr007_undamaged_unchanged | not run |
-| FR-008 fixed words, no record bytes or note content | write_check.cpp:42-49 | equality with midigenesis_ws (ac01) | partial: since MG-4050/4114 the words carry the first problem line with the version's name, date and part (F2) |
+| FR-008 midigenesis_ws's words, no raw bytes or note content | write_check.cpp:42-49 | equality with midigenesis_ws (ac01, fr001_history) | not run; FR-008 reworded (T022) |
 | SC-001 no stored change through MCP | as FR-002, FR-006 | ac01 tests | not run |
 | SC-002 same code and words, 2 of 2 grants | as FR-002 | ac01_propose_refused, ac01_merge_refused vs `midigenesis_ws merge --apply` | not run; wording "midigenesis_ws command" means a writing command (F5) |
 | SC-003 reading tools answer, info names damage | as FR-004, FR-005 | ac02_reading_names_damage | not run |
@@ -25,7 +25,7 @@ reading; none is proven until T018's red, green and planted runs are logged. Lin
 | US2/AC1 song.info names it | song_workspace_tools.cpp:95 | ac02 (tests/mcp/mcp_damaged_song_test.cpp:280) | not run |
 | US2/AC2 read, history, export answer | server.cpp:360 | ac02 (tests/mcp/mcp_damaged_song_test.cpp:302-307) | not run; export is checked through its own refusal (no approved candidate in the fixture) |
 | US2/AC3 intact song as before | server.cpp:362 | fr007 (tests/mcp/mcp_damaged_song_test.cpp:336) | not run |
-| Edge: history damage through MCP (after T019) | write_check.cpp:34 | none | missing test (F6) |
+| Edge: history damage through MCP (after T019) | write_check.cpp:34 | fr001_history_damage_refused (T021; plant spec-handover/planted-4050-guard-joint.patch) | not run |
 | Edge: unknown integrity, low space | HealthGuardedStore::recheck | none through MCP | C1, left to the reader (F4) |
 
 Findings: F1 not run (all rows, HIGH); F6 no MCP test with history damage (MEDIUM); F2 FR-008 wording against the
