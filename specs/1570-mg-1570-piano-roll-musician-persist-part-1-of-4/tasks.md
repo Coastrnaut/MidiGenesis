@@ -24,7 +24,7 @@
 ## Phase 4: User Story 3 - Fold the roll to the scale (P2)
 
 - [ ] T008 [P] [US3] Write tests/core_standalone/pianoroll_scale_rows_check.cpp: C major with one F# note gives the 75 C major pitches of 0-127 plus that F#, highest first; a key change to G major adds F#; no key gives empty; plant: a function that ignores used pitches (test-local) fails the F# check
-- [ ] T009 [P] [US3] Write tests/gui/test_mg1570_scale_fold.cpp: View > Fold to scale shows exactly the rows of T008; drawing on the F# row with Snap to scale on lands on F or G as `theory::snapToScale` chooses, and moving a C note up one row with snap on lands on D; the stored song is byte-identical after turning fold and snap on and off; fold off shows 128 rows; a song without a key shows "The song has no key"; plant: the test hides the F# row and the used-row check fails
+- [ ] T009 [P] [US3] Write tests/gui/test_mg1570_scale_fold.cpp: View > Fold to scale shows exactly the rows of T008; drawing on the F# row with Snap to scale on lands on F or G as `theory::snapToScale` chooses, and, with fold off and snap on, a C note moved up one row lands where `theory::snapToScale` puts C# (not on C#); the stored song is byte-identical after turning fold and snap on and off; fold off shows 128 rows; a song without a key shows "The song has no key"; plant: the test hides the F# row and the used-row check fails
 - [ ] T010 [US3] Add `scaleRows` to include/midigenesis/pianoroll/guides.h and src/pianoroll/guides.cpp
 - [ ] T011 [US3] In src/gui/pianoroll_raster.cpp add the "Fold to scale" and "Snap to scale" view actions, `refreshScaleRows` beside `refreshDrumRows` (524-545; drum view takes precedence), and scale snap in draw and move
 
