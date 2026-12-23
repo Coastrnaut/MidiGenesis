@@ -81,8 +81,11 @@ User Story 1 alone stops the loss and can ship first. Stories 2 and 3 follow in 
 
 ## Phase 7: Convergence
 
-- [ ] T023 Say "the answer changes no note" in `message` of a variant that is refused with `ingest.no_change` in src/orchestration/variants/variant_jobs.cpp; test in `words`, seen to fail first per FR-006 (partial)
-- [ ] T024 Say in words that the model sent no answer for `ctx.empty_reply` in src/orchestration/contextual_actions.cpp; test in `words`, seen to fail first per FR-006 (partial)
-- [ ] T025 Check every tuning, not only drop C, in `standard` of tests/core_standalone/tuned_answer_check.cpp per SC-004 (partial)
-- [ ] T026 Test that 21 refused answers list the newest 20 and count one older in `old_song` of tests/core_standalone/refused_answer_check.cpp per Edge Cases (partial)
-- [ ] T027 Name `refusedWithNotes` and `keptNotes` in data-model.md per plan: data model (partial)
+- [X] T023 Say "the answer changes no note" in `message` of a variant that is refused with `ingest.no_change` in src/orchestration/variants/variant_jobs.cpp; test in `words`, seen to fail first per FR-006 (partial)
+- [X] T024 Say in words that the model sent no answer for `ctx.empty_reply` in src/orchestration/contextual_actions.cpp; test in `words`, seen to fail first per FR-006 (partial)
+- [X] T025 Check every tuning, not only drop C, in `standard` of tests/core_standalone/tuned_answer_check.cpp per SC-004 (partial)
+- [X] T026 Test that 21 refused answers list the newest 20 and count one older in `old_song` of tests/core_standalone/refused_answer_check.cpp per Edge Cases (partial)
+- [X] T027 Name `refusedWithNotes` and `keptNotes` in data-model.md per plan: data model (partial)
+
+T023 and T024: `ac05_reason_in_words` failed first ("without words: variant without a change; no answer"), then passed. T025 and T026
+passed at once: the code was right, only the check was missing. After the change 89 of 89 tests pass (same list as T022).
