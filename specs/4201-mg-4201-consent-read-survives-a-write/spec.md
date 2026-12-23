@@ -8,6 +8,13 @@
 alone). The cause was proven on 2026-12-22 at 22:45 EST. A run with many writers at once refused one song for every failed
 run with that code (C:/GIT/MidiGenesis-tmp/mg4201-proof/).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Should the fix move the consent check's early read under the store's lock, or should every read of the store try again? → A: Every read tries again. The early read stays outside the lock (it refuses a damaged store before a song is touched), and provider lookups, which read the same way, get the same protection (FR-001).
+- Q: Which failures does a read try again? → A: Only a store file that exists but cannot be opened. A failure to check whether the file exists, and a file that opens but is damaged, are refused at once as today (FR-001, FR-003).
+
 ## Background: what was found
 
 - **The run**: 12 rounds of 8 programs at once, each recording consent for two songs in one shared store (96 runs, from the
@@ -87,8 +94,9 @@ that failed wrote nothing, so the refused song had no consent recorded. A consen
 
 ### Functional Requirements
 
-- **FR-001**: Reading the consent store MUST try opening the file again, for up to the store's lock wait and at its lock
-  step, when the file exists but cannot be opened.
+- **FR-001**: Every read of the consent store (the consent check's early read, the read inside a write and provider
+  lookups) MUST try opening the file again, for up to the store's lock wait and at its lock step, when the file exists but
+  cannot be opened. No other failure is tried again.
 - **FR-002**: A store that still cannot be opened after the wait MUST end with today's refusal, `ws.consent.store_io` "the
   consent store cannot be opened". An unreadable store MUST never count as consent.
 - **FR-003**: A damaged store (it opens but does not hold a valid consent store) MUST be refused at once with
