@@ -338,13 +338,11 @@ void title(const fs::path& work) {
         Run o = presentFilter(p);
         if (o.exit == 0 && o.result["outcome"].asString() == "verified") ++caught;
         else check(false, c.name + ": control: today's rule would say verified");
-        std::cout << c.name << ": failed as expected
-";
+        std::cout << c.name << ": failed as expected\n";
         c.undo();
     }
     check(caught == static_cast<int>(cases.size()), "the present filter says verified in every case");
-    if (caught == static_cast<int>(cases.size())) std::cout << "planted fault (the present filter): caught
-";
+    if (caught == static_cast<int>(cases.size())) std::cout << "planted fault (the present filter): caught\n";
     check(verify(p, "001").exit == 0, "the restored store verifies again");
 
     // FR-008: unsafe titles are usage errors for verify and prov
