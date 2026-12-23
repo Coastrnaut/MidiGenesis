@@ -139,9 +139,10 @@ MG_TEST_MAIN_ARGS(album_stage_check, int argc, char** argv) {
     // Planted bad records.
     for (std::size_t n = 0; n < text.size(); n += 97) ST_CHECK(reasonOf(text.substr(0, n)) == "album_stage.truncated");
     ST_CHECK(reasonOf(text.substr(0, text.size() - 1)) == "album_stage.truncated");
-    const std::string next = resigned(text, [](Json& r) { r["schema"] = "mg.album.stage/3"; });
+    // MG-4117: version 3 exists now, so the planted unknown version is 4.
+    const std::string next = resigned(text, [](Json& r) { r["schema"] = "mg.album.stage/4"; });
     ST_CHECK(reasonOf(next) == "album_stage.unknown_version");
-    ST_CHECK(readStageRecord(next).error().message.find("mg.album.stage/3") != std::string::npos);
+    ST_CHECK(readStageRecord(next).error().message.find("mg.album.stage/4") != std::string::npos);
     ST_CHECK(reasonOf(resigned(text, [](Json& r) { r.mutObject().erase("songs"); })) == "album_stage.truncated");
     Json changed = j;
     changed.mutObject()["album_revision"] = "rev_other";

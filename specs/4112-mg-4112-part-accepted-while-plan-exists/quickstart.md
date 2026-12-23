@@ -14,6 +14,15 @@ Expected:
 - `backlog.mg4112.ac02_plan_conflict_core`: a different plan on the incoming side (and on both sides) is still a plan
   conflict with keep_current only.
 
+- `backlog.mg4112.locked_bars_merge_core`: two drafts, the lock made never, before or after them, a promotion, two different
+  plans and a draft that changes a locked bar; once with a stored plan, once with the plan as text.
+- `backlog.mg4112.locked_bars_merge_<mgl|mgproj>_<never|before|after>`: the same two merges with the real program.
+- `backlog.mg4112.plan_apply_locked_bars`: a changed plan applied beside locked bars; one that changes them is refused.
+- `research.r6_e06_dry_run` (preset with the label tier_extended): 7 of 7; this is where the fault showed.
+
+Planted faults of the last three (`C:/GIT/MidiGenesis-tmp/spec-handover/mg4112-locked-bars-plants.patch`, env
+`MG4112_PLANT`): `state_counts`, `carried_plan_ignored`, `lock_takes_plan_off`, `bars_no_lock`.
+
 Planted fault (scratch `slot7-plant-4112.patch`, env `MG_PLANT_MG4112`): today's comparison; the ac01 tests fail.
 
 Neighbours: `core.workspace_selective_merge`, `core.r6_studio_branch_stock_`, `^test_studio_promotion$`,

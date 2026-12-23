@@ -249,6 +249,7 @@ int exitCodeFor(std::string_view codeView) {
     if (code == "ws.album.parse") return kExitParse;
     if (code.rfind("ws.album.export", 0) == 0) return kExitExport;
     if (code.rfind("ws.album.", 0) == 0) return kExitValidation;
+    if (code.rfind("album_stage.", 0) == 0) return kExitValidation;  // MG-4117: a refused album-stage record (album stage --check)
     if (usageCodes.count(code)) return kExitUsage;
     if (code == "ws.merge.no_ancestor" || code == "ws.merge.track") return kExitValidation;
     // MG-690 (R6-068): exact mappings for the branch, revision and history commands (no new exit code).
@@ -400,11 +401,15 @@ Result<Json> Invocation::writeOutput(const std::string& path, const std::string&
     bool written = false;
     if (!dryRun) {
         const platform::SaveStep failAt = save ? save->failAt : platform::SaveStep::None;
-        Status s = failAt == platform::SaveStep::None || failAt == platform::SaveStep::FolderFlush
-                       ? writeTextAtomic(pathToUtf8(target), bytes, false)
-                       : Status::fail("io.write", "write failed; original preserved");
-        if (s.ok() && failAt == platform::SaveStep::FolderFlush)
-            s = Status::fail("io.folder_flush", "replaced, but the folder could not be flushed");
+        // MG-3922: a test fault runs through the real atomic writer and fails at that step (its temporary file is made
+        // and removed as in a real failure), instead of skipping the write. No product host sets the switch.
+        Status s = failAt == platform::SaveStep::None ? writeTextAtomic(pathToUtf8(target), bytes, false) : [&] {
+            platform::SaveOptions options;
+            options.failAt = failAt;
+            Status f = platform::saveAtomic(target, bytes, options);
+            if (!f.ok() && f.error().code == "io.write") return Status::fail("io.write", "write failed; original preserved");
+            return f;
+        }();
         if (!s.ok() && s.error().code == "io.folder_flush") {  // the file is in place
             warnFolderNotFlushed(s.error().message);
         } else if (!s.ok()) {
@@ -445,7 +450,8 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                        "no-regenerate", "self-test",  // MG-926: theory fixtures check
                                        "trace",                 // MG-922: auto log --trace
                                        "findings",              // MG-1055: adherence --findings
-                                       "context"};              // MG-3852: part alternatives --context
+                                       "context",               // MG-3852: part alternatives --context
+                                       "send-rights-confirmed"};  // MG-4036: critique run / s5a on an imported song
 
 struct Parsed {
     std::vector<std::string> words;
@@ -767,7 +773,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("all")) params["all"] = true;  // MG-730: metrics card --all
             for (const char* k : {"results", "markdown"})  // MG-733: metrics card --results, --markdown
                 if (p.has(k)) params[k] = p.get(k);
-            for (const char* k : {"spec", "n"})  // MG-667: analyze seeds
+            for (const char* k : {"spec", "n", "against"})  // MG-667: analyze seeds; MG-2630: analyze seeds-compare --against
                 if (p.has(k)) params[k] = p.get(k);
             for (const char* k : {"references", "threshold"})  // MG-669: screen
                 if (p.has(k)) params[k] = p.get(k);
@@ -862,6 +868,11 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             // MG-702/703/746/765: album analysis commands.
             if (p.has("order-profile")) params["order_profile"] = p.get("order-profile");
             if (p.has("album")) params["album"] = p.get("album");
+            if (row->name == "album stage" && p.has("check")) {  // MG-4117: reads a written record and opens no project
+                if (p.has("project") || p.has("album") || p.has("out") || p.has("input"))
+                    return fail("studio.usage.album_stage_check", "--check FILE reads a written record; give it without --project, --album, --out and --input");
+                params["check"] = p.get("check");
+            }
             if (p.has("approval")) params["approval"] = p.get("approval");  // MG-3825: album bible, album opinion
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
             for (const char* k : {"explain", "info"})  // MG-751: mgl diagnostics --explain, mgl repair --info
@@ -901,6 +912,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             }
             if (p.has("census-runs")) params["census_runs"] = p.get("census-runs");
             if (p.has("events")) params["events"] = true;
+            if (p.has("send-rights-confirmed")) params["send_rights_confirmed"] = true;  // MG-4036
             if (p.has("critic")) params["critic"] = p.get("critic");  // MG-731: critique run|list
             for (const char* k : {"critique", "facts"})  // MG-747: critique check
                 if (p.has(k)) params[k] = p.get(k);

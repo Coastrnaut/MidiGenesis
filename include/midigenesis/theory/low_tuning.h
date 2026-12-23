@@ -65,4 +65,9 @@ struct NoteRange {
 };
 std::optional<NoteRange> noteRangeInSong(const Composition& song, TrackRole role, int program);
 
+// MG-4139: the instrument the hard gate's range check (version 2) judges a track by. As instrumentInSong, except that a
+// program catalogued only under another role is judged by that instrument (a cello in the bass role is a cello), with
+// source Program. Only the range check uses it: the lookup that makes or moves notes is instrumentInSong, unchanged.
+ResolvedInstrument instrumentForRangeCheck(const Composition& song, TrackRole role, int program);
+
 }  // namespace mg::theory

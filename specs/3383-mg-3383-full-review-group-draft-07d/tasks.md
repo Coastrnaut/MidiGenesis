@@ -1,0 +1,40 @@
+# Tasks: Common patterns are labelled common, apart from near-copies (MG-3383)
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [data-model.md](data-model.md), [contracts/classification.md](contracts/classification.md)
+**Tests**: requested by the spec (SC-001..SC-004).
+
+CTest regex: `^(core\.screen_common_label|core\.screen_weighted|core\.screen_.*|core\.r6_screen|cli\.r6_studio_screen|backlog\.r8_360\..*)$`
+Planted fault: "common when any shared sequence is common" labels the distinctive motif `common_pattern`; the US2
+assertion (`near_copy`) fails on it.
+
+## Phase 1: Setup
+
+- [ ] T001 Read the background block (document frequencies) and the match-row loop of src/analysis/originality_screen.cpp on main, and the MG-1242 `weighted` case of tests/core_standalone/screen_modes_check.cpp.
+
+## Phase 2: Foundational
+
+- [ ] T002 In src/analysis/originality_screen.cpp keep, beside `docFreq`, each background piece's label and distinct sequence set (a piece holds a sequence when any of its screened lines contains it, each piece once); when `weighted`, each Row keeps its distinct shared sequences (song line and reference line, the ones the overlap counts). No output change yet.
+
+## Phase 3: User Story 1 - a common pattern is labelled common with its source (P1)
+
+**Independent test**: the blues fixture gives `common_pattern`, share 1, sources the three pieces (SC-001).
+
+- [ ] T003 [US1] In src/analysis/originality_screen.cpp, after the final hit flags (after the MG-3806 minimum-span rule), write `m["classification"]` only when `weighted`: `label` "`common_pattern` | `near_copy` | `no_hit`" (`no_hit` when neither `hit` nor `run_hit`; otherwise `common_pattern` when `common_share` >= 0.8, else `near_copy`); `common_share` (shared sequences held by at least 2 pieces / distinct shared sequences, 0 when none); `sources` (hit rows only: pieces holding at least one shared sequence, {label, sequences}, at most 8 by sequences descending then label; empty on `no_hit`); `sources_dropped`; `rule` = the FR-006 text word for word. Add a one-line MG-3383 note to the background comment in include/midigenesis/analysis/originality_screen.h.
+- [ ] T004 [US1] Add case `common_label` to tests/core_standalone/screen_modes_check.cpp with the US1 blues fixture (12-bar walking bass, chords I I I I IV IV I I V IV I V, song and reference in C, three background pieces in other keys, two unrelated pieces): label, share 1, the three sources with their counts; hit, run_hit, max_overlap, outcome and row order equal to the same screen without a background (SC-003).
+- [ ] T005 [US1] Register `core.screen_common_label` in tests/screen_modes_core.cmake (PASS_REGULAR_EXPRESSION "screen_modes_check common_label: OK", TIMEOUT 300).
+
+## Phase 4: User Story 2 - a near-copy is never hidden as common (P1)
+
+**Independent test**: the distinctive motif gives `near_copy` with its two sources; the planted fault fails (SC-002).
+
+- [ ] T006 [US2] In the `common_label` case: the distinctive 16-note motif whose first 6-note sequence only is held by two pieces gives `near_copy` and those two sources; computing the label with "any common sequence" instead gives `common_pattern`, and the case prints "planted fault (any common sequence): caught" only when the real label differs from it.
+- [ ] T007 [US2] In the same case: an unrelated row is `no_hit` with empty sources and `sources_dropped` 0; a hit row with 5 distinct shared sequences, 4 of them common, has share 0.8 and `common_pattern`; a background piece equal to the reference counts as one piece.
+
+## Phase 5: Polish
+
+- [ ] T008 Byte identity (FR-005, SC-004): the case asserts no `classification` key without a background; `cli.r6_studio_screen` keeps tests/fixtures/r6_screen/golden_screen.json byte-identical (never run with UPDATE); a rerun of the case's reports is byte-identical (FR-007).
+- [ ] T009 Run `ctest -N -R` with the regex above (not empty), then the regex through the test token; record the planted-fault line.
+
+## Dependencies
+
+T001 → T002 → T003 → T004/T005 → T006/T007 → T008 → T009.

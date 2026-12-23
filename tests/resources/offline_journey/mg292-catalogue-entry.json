@@ -1,0 +1,7 @@
+{
+  "note": "MG-2422 planted revert: the provider studio's way in as the IA catalogue gave it when MG-292 passed (a pointer path).",
+  "items": [
+    {"id": "tab:dockProviders/providerStudio", "keys": "Header connection status, then Provider studio"},
+    {"id": "dock:dockProviders", "keys": "Click the connection status in the header"}
+  ]
+}

@@ -170,6 +170,7 @@ struct CadenceEvidence {
     int bar = 1;     // score bar of the arrival chord, from 1
     Tick startTick = 0, endTick = 0;
     std::string key;  // "G major": the key in force at the bar
+    std::optional<KeySpec> planKey;  // MG-4137: the key in force as the plan names it; empty when the plan has no key
     std::optional<CadenceChordEvidence> approach;
     CadenceChordEvidence arrival;
     std::vector<int> targets;

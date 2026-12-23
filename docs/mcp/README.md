@@ -15,6 +15,10 @@ musical tools; MidiGenesis itself contacts no model through them.
 `midigenesis_mcp` is a local stdio server (newline-delimited JSON-RPC on stdin and stdout, logs on stderr). It opens no
 socket, has no shell, file-system or network tools, and reads only the workspace roots named with `--root` and, for
 `memory.check`, the memory folder named with `--memory-root` (else the folder in `MG_ROOT`).
+It opens only song plans (`.mgl`). A plan made from an imported file with `mgl decompile` no longer carries the note that
+it was imported, so this server cannot ask you to confirm that you may send it (MG-4320 will add that note). A song workspace
+served by `midigenesis_ws_mcp` does ask: an imported song is served only with `--send-rights-confirmed`. It takes a song made
+from such a plan, or from a chart that `midigenesis chart-import` made, as your own and does not ask.
 
 ```console mg-verify
 $ midigenesis_mcp --version
@@ -273,6 +277,16 @@ the tool list, but every call is refused. `chart.from_score`, `chart.format_prev
 finds no project.
 
 A whole score over 256 KiB cannot be read with `song.read`: the call is refused, and this tool has no pages. See also the [workspace command line](../cli/README.md#midigenesis_ws-commands).
+
+An assistant can refine the song without sending it back as text:
+
+1. `workspace.open_session`, then `workspace.list_projects`: the entry with `root_id` `song` is your song as it is now.
+2. `workspace.open_project` with that entry, then for example `evolve.refine_keep`, which keeps a `candidate_id`.
+3. `song.propose` with `base_revision` (from `song.read`), `session_id` and `candidate_id` instead of `score`.
+
+The proposal is refused, and nothing is stored, when the song changed after it was opened or when locked material would
+change (`ws.service.stale`, `ws.service.locked`), and when the id is unknown, discarded, from another session or made from
+other music. The session is only in memory: a candidate that is not proposed is gone when the server stops.
 
 ## Supported revisions
 
@@ -872,7 +886,8 @@ Contract: `specs/192-mg-192-evaluation-tools/contracts/evaluation-tools.md`. All
 or candidate; nothing in the session changes.
 
 - `evaluate.gate`: hard gate (structural validity, optional `required_roles`, `exact_bars`, `enforce_ranges`; a candidate is checked
-  against its project's locked material, `lock_reference: project`); `passed`, counts and at most 200 diagnostics. It never
+  against its project's locked material, `lock_reference: project`); `passed`, `range_check_version`
+  (the hard gate's range check that gave the verdict, 2 since MG-4139), counts and at most 200 diagnostics. It never
   refuses a song because of its content, only an unknown or unclear target (`mcp.evaluate.target`). On the song-workspace
   server give `branch` instead of `session_id` and `project_id` to check a branch of the song.
 - Measuring tools — `evaluate.metrics` (symbolic registered metrics, paged, `family`/`ids` filters, optional `style` interpreted
@@ -916,6 +931,10 @@ Contract: `specs/193-mg-193-evolution-tools/contracts/evolution-tools.md`.
   its candidate with `candidate.create`. All-rejected searches store nothing (`mcp.evolve.no_candidate`).
   A search that reaches its time limit stores its best candidates, but you get the error `mcp.tool.timeout` instead of the
   answer with the stop reason `deadline`. Look with `candidate.list`: they count towards the 32.
+  Wherever an evolve tool
+  gives a gate verdict it names the range check version beside it: `gate_range_check_version` beside `gate_passed`
+  (`evolve.search` `stored[]`, `evolve.rank` `ranked[]`) and `best_gate_range_check_version` beside `best_gate_passed`
+  (`evolve.refine`).
 - Read-only: `evolve.operators` (`catalog.read`; MG-277 mutation catalog, MG-278 crossover kinds, MG-280 methods), `evolve.rank`
   (project and ≤ 16 candidates, MG-274 fronts, crowding, preference, archive; on the stated objectives and, unless you send
   `guards: false`, on the melody guards), and previews on copies
@@ -960,7 +979,9 @@ destination argument exists).
   MIDI File as base64 (RFC 4648) with `bytes` and `sha256`; `export.musicxml` returns the uncompressed MusicXML 4.0 partwise
   text (percussion parts listed in `unsupported`; validated against the vendored MusicXML 4.0 XSD by `mcp.export_musicxml_xsd`);
   content is at most 180000 bytes before encoding (`mcp.export.too_large`). `export.midi` holds the file twice, so there a file
-  over about 98,000 bytes is refused (`mcp.inspect.too_large`); export it from the studio. Every result carries `provenance`
+  over about 98,000 bytes is refused (`mcp.inspect.too_large`); export it from the studio. When the song has muted parts, both name each one in
+  `muted_parts` ("track 2 'Pad' is muted in the song but is in the MIDI files with its 1 note, so it plays there"; MusicXML says
+  "the score"); the field is absent otherwise and the content does not change (MG-4292). Every result carries `provenance`
   {`revision`, `source` project|candidate, `written_to_disk`: false}. Saving the content is a user action.
 - `export.lanes`: the Standard MIDI File with one named track for each lane of a DAW layout (`layout`: `industrial-26`, `general-14` or
   the text of a layout file), and a report of where every part went.
@@ -1109,7 +1130,8 @@ approves it, leave the session. Contract: `specs/626-mg-626-mcp-authoring-and-ke
   (a test keeps the text equal to the operations the loader accepts).
 - `song.export` (song-workspace servers, score.read) returns an approved candidate as canonical MGL text and a Standard MIDI
   File (base64, SHA-256 of each) in the result. It is refused (`mcp.song.not_approved`, nothing returned) until the person's
-  `approval` version with the candidate's content exists; only the person approves, in the studio. The tool writes no file.
+  `approval` version with the candidate's content exists; only the person approves, in the studio. Muted parts of the candidate
+  are named in `muted_parts`, as for `export.midi` (MG-4292). The tool writes no file.
 
 Journey (CTest `core.mcp_authoring_standalone`): `song.read` -> `mgl.compile_candidate` -> `song.export` (refused, not approved)
 -> the person approves in the studio (simulated through the service API in the test, and labelled so) -> `song.export` (blob):

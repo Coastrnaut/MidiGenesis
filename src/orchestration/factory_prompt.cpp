@@ -134,8 +134,6 @@ std::string dialectOfProfile(std::string_view profile) {
     return {};
 }
 
-bool compoundMetre(int num, int den) { return den == 8 && num % 3 == 0 && num >= 6; }
-
 // One bar of a count line: beat numbers at the group starts, dots elsewhere, groups split by spaces.
 std::string countLine(const std::vector<int>& groups) {
     std::string out;
@@ -438,7 +436,11 @@ Result<PromptSheet> sheetFromJson(const Json& j) {
 std::string briefBlock(const FactoryBrief& b) {
     std::string t = "Every field below is binding.\n";
     t += "Title: " + b.title + "\n";
-    t += "Tempo: " + std::to_string(b.tempo) + " bpm (felt)\n";
+    t += "Tempo: " + std::to_string(b.tempo) + " bpm (felt)";
+    if (b.tempoText == 2)  // MG-4204: the number for the TEMPO line, in every request and not only beside a <<METRE>> slot
+        t += ". Write TEMPO " + std::to_string(writtenTempo(b.tempo)) + " (each beat is a dotted quarter: the felt " +
+             std::to_string(b.tempo) + " times 1.5)";
+    t += "\n";
     t += "Metre: " + b.metre + "\n";
     t += "Swing: " + std::to_string(b.swing) + (b.swing == 50 ? " (straight)\n" : "\n");
     t += "Scale: " + b.tonic + " " + b.mode + "\n";
@@ -464,6 +466,33 @@ std::string briefBlock(const FactoryBrief& b) {
     t += "Surprise: " + b.surprise + "\n";
     t += "Ending: " + b.ending + "\n";
     return t;
+}
+
+std::optional<AskedTempo> askedTempoOf(std::string_view request) {
+    static constexpr std::string_view kTempo = "Tempo: ", kFelt = " bpm (felt)", kMetre = "Metre: ";
+    std::optional<AskedTempo> found;
+    int felt = 0;  // of the line before, when that was a tempo line
+    for (std::size_t at = 0; at < request.size();) {
+        const auto end = std::min(request.find('\n', at), request.size());
+        std::string_view line = request.substr(at, end - at);
+        at = end + 1;
+        if (!line.empty() && line.back() == '\r') line.remove_suffix(1);
+        if (felt > 0 && line.substr(0, kMetre.size()) == kMetre) {
+            const std::string metre(line.substr(kMetre.size()));
+            if (found && (found->felt != felt || found->metre != metre)) return std::nullopt;
+            found = AskedTempo{felt, metre, {}};
+        }
+        felt = 0;
+        if (line.substr(0, kTempo.size()) != kTempo) continue;
+        line.remove_prefix(kTempo.size());
+        const auto digits = std::min(line.find_first_not_of("0123456789"), line.size());
+        const std::string_view rest = line.substr(digits);
+        if (digits == 0 || digits > 3 || rest.substr(0, kFelt.size()) != kFelt) continue;
+        if (rest.size() > kFelt.size() && rest[kFelt.size()] != '.') continue;
+        for (const char c : line.substr(0, digits)) felt = felt * 10 + (c - '0');
+    }
+    if (found) found->requestSha256 = sha256Hex(std::string(request));
+    return found;
 }
 
 std::string laneText(std::string_view dialect) {
@@ -508,7 +537,7 @@ std::string metreText(const FactoryBrief& b) {
         if (steps <= 0 || num <= 0 || den <= 0) return "Metre " + b.metre + ": cannot be counted\n";
         total += steps;
         if (parts.size() > 1) t += "Part " + p + ": " + std::to_string(steps) + " steps.\n";
-        if (compoundMetre(num, den)) {
+        if (isCompoundMetre(p)) {
             for (int k = 0; k < num / 3; ++k) groups.push_back(6);
         } else if (p == "5/4") {
             groups.insert(groups.end(), {12, 8});
@@ -529,13 +558,9 @@ std::string metreText(const FactoryBrief& b) {
         at += groups[g];
     }
     t += ".\n";
-    const bool compound = parts.size() == 1 && [&] {
-        const auto nd = split(b.metre, '/');
-        return nd.size() == 2 && compoundMetre(std::atoi(nd[0].c_str()), std::atoi(nd[1].c_str()));
-    }();
-    if (compound)
+    if (isCompoundMetre(b.metre))
         t += "Compound metre: each beat is a dotted quarter of 6 steps. Write TEMPO " +
-             std::to_string(static_cast<int>(std::lround(b.tempo * 1.5))) + " (the felt " + std::to_string(b.tempo) +
+             std::to_string(writtenTempo(b.tempo)) + " (the felt " + std::to_string(b.tempo) +
              " bpm times 1.5).\n";
     else if (b.metre == "5/4")
         t += "Grouping: 3+2 beats.\n";

@@ -8,6 +8,7 @@
 #include <set>
 #include <optional>
 
+#include "midigenesis/ai/model_support.h"
 #include "midigenesis/ai/record_text.h"
 #include "midigenesis/ai/redaction_surfaces.h"
 #include "midigenesis/core/project.h"
@@ -187,6 +188,7 @@ Json auditToJson(const SessionAudit& a) {
     }
     return Json(JsonObject{{"version", Json(a.version)},
                            {"capability_fingerprints", capabilityFingerprintsJson({&a})},  // MG-1155 (FR-003)
+                           {"model_support", modelSupportJson(a)},                          // MG-2322
                            {"format", Json("midigenesis.session-audit")},
                            {"session", Json(a.sessionId)},
                            {"app_version", Json(a.appVersion)},
@@ -201,6 +203,31 @@ Json auditToJson(const SessionAudit& a) {
                            {"overflow", Json(a.overflow)},
                            {"accepted_score_hash", Json(a.acceptedScoreHash)},
                            {"model_selection", selectionRecordToJson(a.modelSelection)}});
+}
+
+Json modelSupportJson(const SessionAudit& a) {
+    // One record per provider and model (std::map: sorted by provider, then model). The adapter values are the audit's
+    // declared capabilities with the record's provider kind; streaming is that kind's adapter default. The hints are the
+    // run's model metadata (not serialised, so an audit read back from JSON says "not recorded").
+    const CapabilityHints& h = a.capabilityHints;
+    const bool hintsRecorded = h.contextTokens || h.maxOutputTokens || h.toolUse || h.structuredOutput || h.reasoning || h.effortLevels;
+    std::map<std::pair<std::string, std::string>, std::vector<const AuditRecord*>> byModel;
+    for (const auto& r : a.records) byModel[{r.provider, r.requestedModel.empty() ? r.model : r.requestedModel}].push_back(&r);
+    Json out = Json::array();
+    for (const auto& [key, recs] : byModel) {
+        const ProviderKind kind = providerKindFromName(recs.front()->providerKind).value_or(ProviderKind::Offline);
+        ProviderCapabilities caps = adapterCapabilitiesFor(kind, false);
+        if (kind != ProviderKind::Offline) {
+            caps.toolUse = a.toolUse;
+            caps.structuredOutput = a.structuredOutput;
+            caps.systemPrompt = a.systemPrompt;
+            caps.maxOutputTokens = a.maxOutputTokens;
+        }
+        std::vector<SupportObservation> obs;
+        for (const AuditRecord* r : recs) obs.push_back(observationOf(*r));
+        out.push(modelSupportToJson(modelSupportRecord(key.first, kind, key.second, caps, h, hintsRecorded, obs)));
+    }
+    return out;
 }
 
 Json capabilityFingerprintsJson(const std::vector<const SessionAudit*>& audits) {

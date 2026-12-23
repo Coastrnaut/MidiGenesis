@@ -10,6 +10,7 @@
 #include <filesystem>
 #include <fstream>
 #include <sstream>
+#include <string_view>
 
 namespace mg {
 
@@ -289,38 +290,36 @@ Result<Composition> RecoveryJournal::recoverLatest() const {
     auto text = readText(path_);
     if (!text) return text.error();
     const std::string& s = text.value();
-    // MG-3913: a record that does not verify (wrong hash, wrong length, torn header or body) no longer ends the scan:
-    // the scan resumes at the next "MGJ1 " text after its header start (it may share a line with a torn body), and the
-    // newest record whose length and sha256 verify wins. A false header inside damaged bytes is tried like any other and
-    // is accepted only if it verifies. A hash is computed only when the body ends at a line break or the end of the file.
+    // MG-3913: a damaged or torn record does not end the search. MG-4202: length and sha256 alone decide whether a record
+    // counts, whatever follows its body, and after it the search goes on right behind the body, because the next header may
+    // start there when only the line break was lost. The last record that counts wins.
+    // What bounds the work: a header must have its line break before the next "MGJ1 " text, and a body, which append()
+    // writes as one line, must end within its line. So each line is hashed for one header at most.
     static constexpr std::string_view kMagic = "MGJ1 ";
-    std::size_t pos = 0;
-    std::string lastGood;
-    while (pos < s.size()) {
-        bool ok = false;
-        std::size_t next = 0;
-        const auto nl = s.find('\n', pos);
-        if (nl != std::string::npos && s.compare(pos, kMagic.size(), kMagic) == 0) {
-            std::istringstream hdr(s.substr(pos, nl - pos));
-            std::string magic, hash;
-            std::size_t len = 0;
-            if ((hdr >> magic >> len >> hash) && len <= s.size() - (nl + 1)) {
-                const std::size_t end = nl + 1 + len;
-                if ((end == s.size() || s[end] == '\n') && sha256Hex(s.substr(nl + 1, len)) == hash) {
-                    lastGood.assign(s, nl + 1, len);
-                    ok = true;
-                    next = end + 1;
+    const std::string_view all(s);
+    std::string_view lastGood;
+    std::size_t pos = all.find(kMagic);
+    while (pos != std::string_view::npos) {
+        std::size_t next = all.find(kMagic, pos + kMagic.size());
+        const std::string_view piece = all.substr(pos, next == std::string_view::npos ? next : next - pos);
+        if (const auto headerEnd = piece.find('\n'); headerEnd != std::string_view::npos) {
+            std::istringstream header{std::string(piece.substr(kMagic.size(), headerEnd - kMagic.size()))};
+            std::size_t length = 0;
+            std::string hash;
+            if ((header >> length >> hash) && length > 0) {
+                const std::string_view rest = all.substr(pos + headerEnd + 1);
+                const std::string_view line = rest.substr(0, rest.find('\n'));
+                if (length <= line.size() && sha256Hex(std::string(line.substr(0, length))) == hash) {
+                    lastGood = line.substr(0, length);
+                    const std::size_t behind = pos + headerEnd + 1 + length;
+                    if (next < behind) next = all.find(kMagic, behind);  // that header text was part of the body
                 }
             }
-        }
-        if (!ok) {
-            next = s.find(kMagic, pos + 1);
-            if (next == std::string::npos) break;
         }
         pos = next;
     }
     if (lastGood.empty()) return Result<Composition>::fail("journal.empty", "no complete snapshot in recovery journal");
-    auto j = Json::parse(lastGood);
+    auto j = Json::parse(std::string(lastGood));
     if (!j) return j.error();
     return compositionFromJson(j.value());
 }

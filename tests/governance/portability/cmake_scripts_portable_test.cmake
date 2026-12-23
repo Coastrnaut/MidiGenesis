@@ -132,6 +132,17 @@ if(NOT rc EQUAL 0 AND NOT rc EQUAL 2)
     set(ok ON)
 endif()
 _result(ok "build_token posix: failing command keeps a non-zero exit code")
+# An argument with a semicolon arrives whole through both wrappers, one inside the other, as agents call them. Split, it
+# would be printed as "-DTARGETS=a b".
+execute_process(COMMAND "${CMAKE_COMMAND}" -DMG_SIMULATE_HOST=posix -P "${ROOT}/cmake/msvc_env.cmake" --
+                        "${CMAKE_COMMAND}" -DMG_SIMULATE_HOST=posix "-DTOKEN_DIR=${WORK}/tokens" -DMODE=try
+                        -P "${ROOT}/cmake/build_token.cmake" -- "${CMAKE_COMMAND}" -E echo "-DTARGETS=a;b" end
+                WORKING_DIRECTORY "${ROOT}" RESULT_VARIABLE rc OUTPUT_VARIABLE txt ERROR_VARIABLE _err)
+set(ok OFF)
+if(rc EQUAL 0 AND txt MATCHES "-DTARGETS=a;b end")
+    set(ok ON)
+endif()
+_result(ok "msvc_env and build_token: an argument with a semicolon arrives whole")
 
 # 12-15: chore C38, the gate's Ninja family. -DGATE_PRESET_FAMILY=windows-msvc-ninja resolves the default steps (four
 # since the fail-fast test-governance step of 2026-12-20, three since owner decision 96, six before) to

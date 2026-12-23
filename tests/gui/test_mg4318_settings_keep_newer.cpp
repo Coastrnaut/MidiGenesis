@@ -323,7 +323,7 @@ const std::vector<Again>& againPresses() {
     static const std::vector<Again> all = {
         {"requests per session", [](StudioWindow& s) { elsewhere(s, [](P& p) { p.limits.maxRequestsPerSession = 90; }); },
          [](StudioWindow& s) { typeNumber(models(s), "providerMaxRequests", "5"); }, "providers/limits/maxRequestsPerSession"},
-        {"output limit", [](StudioWindow& s) { elsewhere(s, [](P& p) { p.limits.maxOutputTokens = 9000; }); },
+        {"output limit", [](StudioWindow& s) { elsewhere(s, [](P& p) { p.limits.maxOutputTokens = 5000; }); },
          [](StudioWindow& s) { typeNumber(models(s), "providerMaxTokens", "6"); }, "providers/limits/maxOutputTokens"},
         {"timeout", [](StudioWindow& s) { elsewhere(s, [](P& p) { p.limits.timeoutSeconds = 500; }); },
          [](StudioWindow& s) { typeNumber(models(s), "providerTimeout", "7"); }, "providers/limits/timeoutSeconds"},

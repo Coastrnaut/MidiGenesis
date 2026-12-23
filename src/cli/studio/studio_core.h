@@ -228,6 +228,9 @@ private:
 void addBuiltinCommands(Registry& r);
 // MG-667 (R6-005): analyze seeds (src/cli/studio/studio_analyze_seeds.cpp).
 void addAnalyzeSeedsCommand(Registry& r);
+// MG-2630: analyze seeds-compare (studio_analyze_seeds.cpp) and analyze leaps (studio_analyze_leaps.cpp).
+void addAnalyzeSeedsCompareCommand(Registry& r);
+void addAnalyzeLeapsCommand(Registry& r);
 void addAuditCommands(Registry& r);  // MG-677 (R6-043): audit export (src/cli/studio/studio_audit.cpp)
 void addProviderCommands(Registry& r);  // MG-685 (R6-063): provider, consent, budget (src/cli/studio/studio_provider.cpp)
 void addAdherenceCommand(Registry& r);  // MG-668 (R6-007): adherence (src/cli/studio/studio_adherence.cpp)
@@ -254,6 +257,7 @@ void addStorageCommands(Registry& r);  // MG-4263: storage cleanup (src/cli/stud
 // MG-686 (R6-066): plan show|lint|diff|apply (src/cli/studio/studio_plan.cpp).
 void addPlanCommands(Registry& r);
 void addPartCommands(Registry& r);  // MG-3521, MG-1663: part add, part alternatives (studio_part.cpp)
+void addMotifCommands(Registry& r);  // MG-4151: motif answer (studio_motif.cpp)
 void addEditCommands(Registry& r);  // MG-689: edit apply, lock add/remove/list (studio_edit.cpp)
 void addLyricCommands(Registry& r);  // MG-4123: lyric fit (studio_lyric.cpp)
 void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.cpp)

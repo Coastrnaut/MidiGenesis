@@ -154,6 +154,15 @@ const EnvMap& cliIsolationVariables();
 // variables, CLAUDE_CODE_MAX_OUTPUT_TOKENS when maxOutputTokens > 0, and `extra` entries that are neither credential
 // variables nor isolation names. Values of the parent are never logged by the callers (names only).
 EnvMap buildCliEnvironment(const EnvMap& parent, const EnvMap& extra, int maxOutputTokens);
+// MG-4369: Claude Code repeats a failed request by itself (up to 10 times by its default). Every child asks for no repeat:
+// CLAUDE_CODE_MAX_RETRIES=0. It is no isolation variable (research's ruling: the isolation list keeps its four names) but a
+// reserved name, set after `extra`, so no caller or parent value reaches Claude Code. Only 0 (owner's rule); what 0 does is
+// asked for, not confirmed (limit_confirmed false) until an approved real start has shown it.
+inline constexpr const char* kCliMaxRetriesVariable = "CLAUDE_CODE_MAX_RETRIES";
+const EnvMap& cliRepeatVariables();
+// The names (never values) of the reserved repeat variables that `parent` or `extra` held and that were not passed on,
+// whatever their value (0 included). Names compared without case.
+std::vector<std::string> cliRepeatVariablesNotPassed(const EnvMap& parent, const EnvMap& extra);
 
 // ---------------- MG-1207: stream-json parser ----------------
 
@@ -193,6 +202,19 @@ bool cliOverloaded(std::string_view errorText);
 std::string cliErrorKey(std::string_view errorText);
 Json cliLimitJson(const CliLimit& limit);  // {kind, source, words, model, reset_text, resets_at (null when unknown)}
 
+// MG-4369: one `system/api_retry` line of Claude Code (its own repeat of a failed request).
+struct CliRepeatLine {
+    std::int64_t attempt = 0;
+    std::string error;                 // Claude Code's error word, e.g. "unknown", "rate_limit"
+    std::optional<std::int64_t> status;  // the HTTP status, none when the line gave none
+};
+// MG-4369: a send ended by a break of the connection (spec FR-009: by structure only). shape "error_mark": Claude Code's own
+// error mark without an HTTP status; "no_result": the stream began, no result line, the program ended non-zero by itself.
+struct CliNetworkFault {
+    std::string cameBack;  // "nothing" | "text" (model text came) | "usage" (only usage figures of the model came)
+    std::string shape;     // "error_mark" | "no_result"
+};
+
 struct CliStreamRecord {
     StructuredResponse response;  // provider "claude-code-cli", kind Claude
     std::string sessionId, cliVersion, initModel, authSource;
@@ -214,6 +236,13 @@ struct CliStreamRecord {
     bool safetyStop = false;
     std::string safetyCategory, safetyStopReason, safetyTerminalReason;  // category: api_refusal_category, else "unknown"
     std::optional<std::int64_t> safetyStops;                               // the result's safety_stops, when given
+    // MG-4369: Claude Code's own repeats (`system/api_retry` lines; no longer unknown events) and a network fault.
+    std::vector<CliRepeatLine> repeatLines;
+    std::optional<CliNetworkFault> network;
+    bool modelTextSeen = false, modelUsageSeen = false;  // what had come back from the model (not Claude Code's own lines)
+    // MG-4369 (research ruling 262): an error class on Claude Code's own message that is not known here; such an ending is
+    // uncertain, never a network fault by a guess
+    std::string otherErrorClass;
 };
 
 // Parses one run's standard output (spec 1207). Never throws, reads nothing, prints nothing; malformed-line text,
@@ -234,6 +263,21 @@ inline constexpr const char* kCliSafetyStopWords =
 Json streamRecordJson(const CliStreamRecord& rec);
 // MG-4119: the safety_stop block (stopped, category, stop_reason, terminal_reason, safety_stops, retries).
 Json cliSafetyStopJson(const CliStreamRecord& rec);
+// MG-4369: the `repeats` block of a record: limit_requested 0, limit_confirmed false, count, lines (attempt, error, status)
+// and not_passed (names). Absent from a record = not measured. cliRepeatsPlanJson is the plan's part (the two limit fields).
+Json cliRepeatsJson(const std::vector<CliRepeatLine>& lines, const std::vector<std::string>& notPassed);
+Json cliRepeatsPlanJson();
+// The repeat lines of a `repeats` block written by cliRepeatsJson (an absent or malformed block gives none).
+std::vector<CliRepeatLine> cliRepeatLinesFromJson(const Json& repeats);
+// The plain words for the person when Claude Code repeated the request in spite of the 0 ("" when it did not).
+std::string cliRepeatsSentence(const std::vector<CliRepeatLine>& lines);
+// MG-4369 FR-009 (B): the stream began (init seen), has no result line, and the program ended by itself with a non-zero exit
+// (the caller knows: not its wall limit, not a cancellation, not Offline). Turns cli.uncertain into cli.network
+// (shape no_result); any other record is left as it is. Returns true when it changed the record.
+bool cliMarkNoResultBreak(CliStreamRecord& rec, int exitCode, bool endedByItself);
+// The plain words of a network fault (shared by the reader, the factory and the studio).
+std::string cliNetworkWords(const CliNetworkFault& n);
+Json cliNetworkJson(const CliNetworkFault& n);
 
 // ---------------- MG-1209: auth preflight ----------------
 

@@ -338,9 +338,26 @@ int checkTextAfterTune() {
     // (d2) an empty line inside the header (before K:) is read as today.
     const auto header = mgl::importSong("X:1\nT:T\n\nM:4/4\nL:1/4\nK:C\nC D E F | G4 |]\n", ImportFormat::Abc);
     CHECK(noteCount(header) == 5);
-    // (e) an empty line straight after K: ends the tune before any music.
+    // (e) an empty line straight after K: ends the tune before any music; the refusal names that line, not the last one.
     const auto early = mgl::importSong("X:1\nT:T\nM:4/4\nL:1/4\nK:C\n\nC D E F | G4 |]\n", ImportFormat::Abc);
-    CHECK(!early.ok() && reports(early, "mgl.import.abc", "the tune has no notes"));
+    if (!reports(early, "mgl.import.abc", "line 6, column 1: the tune has no notes")) print(early);
+    CHECK(!early.ok() && reports(early, "mgl.import.abc", "line 6, column 1: the tune has no notes"));
+    // (e2) a line of only spaces and tabs after the tune is an empty line: it ends the tune too.
+    const auto blank = mgl::importSong(std::string(kEnd) + " \t \nLearned at the old band\n", ImportFormat::Abc);
+    if (!blank.ok()) print(blank);
+    CHECK(endsTune(noteCount(blank), reports(blank, "mgl.import.left_out", named)));
+    CHECK(planOf(blank) == planOf(plain));
+    // (e3) only empty lines after the tune: the same plan and no note about text.
+    const auto nothing = mgl::importSong(std::string(kEnd) + "\n \t\n\n", ImportFormat::Abc);
+    CHECK(noteCount(nothing) == 5 && planOf(nothing) == planOf(plain));
+    CHECK(!reports(nothing, "mgl.import.left_out", "after the tune"));
+    // (e4) a % comment line after the end is not text: alone it gives no note, before a line of text it is not counted.
+    const auto comment = mgl::importSong(std::string(kEnd) + "\n% a remark\n", ImportFormat::Abc);
+    CHECK(noteCount(comment) == 5);
+    CHECK(!reports(comment, "mgl.import.left_out", "after the tune"));
+    const auto commentText = mgl::importSong(std::string(kEnd) + "\n% a remark\nsome text\n", ImportFormat::Abc);
+    CHECK(noteCount(commentText) == 5);
+    CHECK(reports(commentText, "mgl.import.left_out", "1 line(s) of text after the tune left out, first in line 9"));
     // A second tune after the end is refused at its X: line, with or without text before it.
     const auto second = mgl::importSong(std::string(kEnd) + "\nX:2\nK:C\nC4 |]\n", ImportFormat::Abc);
     CHECK(!second.ok() && reports(second, "mgl.import.abc", "line 8") && reports(second, "mgl.import.abc", "a second tune starts here"));
@@ -377,7 +394,7 @@ int checkOctaveClefAndHeaderPlace() {
     // (b) plain clefs import with the plan of the same voice without a clef word.
     const auto bare = mgl::importSong(head + "V:1\n" + music, ImportFormat::Abc);
     CHECK(bare.ok());
-    for (const char* word : {"treble", "clef=bass"}) {
+    for (const char* word : {"treble", "clef=bass", "bass", "alto", "tenor", "perc", "none", "middle=c", "stafflines=5", "stem=up"}) {
         const auto r = mgl::importSong(head + "V:1 " + word + "\n" + music, ImportFormat::Abc);
         if (!r.ok()) print(r);
         CHECK(r.ok() && planOf(r) == planOf(bare));
@@ -392,6 +409,18 @@ int checkOctaveClefAndHeaderPlace() {
     const auto abcTempo = mgl::importSong("X:1\nT:T\nM:4/4\nQ:1/4=2\nL:1/4\nK:C\nC D E F |]\n", ImportFormat::Abc);
     if (!namesPlace(abcTempo, "mgl.time.tempo_range", "line 4,")) print(abcTempo);
     CHECK(namesPlace(abcTempo, "mgl.time.tempo_range", "line 4,"));
+    // (d3) ABC K: on line 5. The reader refuses every key it cannot read, so no K: value reaches the plan's own check; its
+    // refusal names line 5 and nothing is imported. An octave word in K: is refused too, a plain clef is not.
+    for (const char* key : {"H", "Cwrong", "G#lyd", "C treble-8"}) {
+        const auto r = mgl::importSong("X:1\nT:T\nM:4/4\nL:1/4\nK:" + std::string(key) + "\n" + music, ImportFormat::Abc);
+        if (!namesPlace(r, "mgl.import.abc", "line 5,") || r.song) {
+            std::fprintf(stderr, "K:%s was not refused at line 5\n", key);
+            print(r);
+            return 1;
+        }
+    }
+    CHECK(planOf(mgl::importSong("X:1\nT:T\nM:4/4\nL:1/4\nK:C clef=bass\n" + music, ImportFormat::Abc)) ==
+          planOf(mgl::importSong(head + music, ImportFormat::Abc)));
     // (e) a note list with "meter":[4,3]: the refusal names /meter.
     const std::string note = R"({"tick":0,"dur":480,"pitch":67})";
     auto list = [&](const std::string& extra) {
@@ -404,6 +433,22 @@ int checkOctaveClefAndHeaderPlace() {
     const auto listTempo = mgl::importSong(list(R"([4,4],"tempo":0)"), ImportFormat::NoteList);
     if (!namesPlace(listTempo, "mgl.time.tempo_range", "/tempo: ")) print(listTempo);
     CHECK(namesPlace(listTempo, "mgl.time.tempo_range", "/tempo: "));
+    // (e3) "ppq" outside 24..9600: /ppq. A key mode that is no plan word: /key; a well-formed mode that names no scale is
+    // refused at the path /key/mode.
+    auto withHead = [&](const std::string& ppq, const std::string& key) {
+        return R"({"schema":"mg.theory.notes/1","ppq":)" + ppq + R"(,"meter":[4,4])" + key + R"(,"voices":[{"name":"soprano","notes":[)" + note + "]}]}";
+    };
+    const auto listPpq = mgl::importSong(withHead("12", ""), ImportFormat::NoteList);
+    if (!namesPlace(listPpq, "mgl.time.ppq", "/ppq: ")) print(listPpq);
+    CHECK(namesPlace(listPpq, "mgl.time.ppq", "/ppq: "));
+    const auto listKey = mgl::importSong(withHead("480", R"(,"key":{"tonic_pc":2,"mode":"Not a mode"})"), ImportFormat::NoteList);
+    if (!namesPlace(listKey, "mgl.schema.enum", "/key: ")) print(listKey);
+    CHECK(namesPlace(listKey, "mgl.schema.enum", "/key: "));
+    const auto listScale = mgl::importSong(withHead("480", R"(,"key":{"tonic_pc":2,"mode":"no_such_scale"})"), ImportFormat::NoteList);
+    const bool atMode = std::any_of(listScale.diagnostics.begin(), listScale.diagnostics.end(), [](const mgl::Diagnostic& d) { return d.path == "/key/mode"; });
+    if (listScale.ok() || !atMode) print(listScale);
+    CHECK(!listScale.ok() && atMode);
+    CHECK(mgl::importSong(withHead("480", R"(,"key":{"tonic_pc":2,"mode":"dorian"})"), ImportFormat::NoteList).ok());
     // (f) planted header-without-place: the old refusal, the message with no place, fails the verdict.
     mgl::ImportResult old;
     mgl::Diagnostic d;

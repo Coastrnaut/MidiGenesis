@@ -1,0 +1,23 @@
+# MG-4137: notes of the committed plans with a CADENCE goal before the change: 'midigenesis mgl compile <plan> --seed 3' with the gated
+# programs of fb5dd0b012 (MidiGenesis-tmp/studio-fb5dd0b012), 2026-12-22. Columns: plan, exit code, sha256 of the MIDI file (none: refused).
+tests/fixtures/mgl/corpus/exercises/ex03_cadences.mgl	0	54ead18ec80d16b2b9f2797ed04f9752bd20169828dd1932129e90c6312eac2d
+tests/fixtures/mgl/corpus/songs/folk_hill_country.mgl	0	9ccbdda64487021ef2fe7545e2b343f4f8fe34343a1c564d2126811b5bc87e6b
+tests/fixtures/mgl/corpus/songs/pop_bright_window.mgl	0	070d3fd8ddb5e01f4a7578a0a78ff004f934b06205841911940f424a3b976698
+tests/fixtures/mgl/directives/no_effect.mgl	0	681c91182edf7c6daacefbf208ba4769b070ca94b2be9d046eff0dbc3505bbd2
+tests/fixtures/mgl/format/extended.canonical.mgl	5	none
+tests/fixtures/mgl/format/extended.loose.mgl	5	none
+tests/fixtures/mgl/harmony/common_time.mgl	0	785c89f69a766c70f7381b5dc42d8993d5c53ca830b09a1aa2caddab457c2568
+tests/fixtures/mgl/harmony/mixed_meter.mgl	0	1bcc2924083b3b8d2aa935346b22eeff9a8c211e032e998429b3265e77e4b23c
+tests/fixtures/mgl/harmony/pickup_compound.mgl	0	aba2f5d09052eaf11108da78f1a339a320df30e1c1d0c641b13f40a10b80c03a
+tests/fixtures/mgl/mg1723/grammar_2.mgl	0	9a6e5b4aefe3472dae633b2954c4783af4a5fdd5e9be84001d1823c791e600c1
+tests/fixtures/mgl/mg3812/anchors.mgl	0	d5f17c8e11cffe14976d24ccaa11ac6f1f1e2595cc0f49c7b8198ad7c0dfa36d
+tests/fixtures/orchestration/theorist_project.mgl	0	20995d595ee8044a27cfd1460cc2f4e14dac5760334c40f9f14ffd3bddbe2760
+tests/fixtures/round5/mg620/pop_bright_window_follow.mgl	0	40f28c50818bbfab4733dd001013e57e07a13db88873de38e07b24ffd3493e28
+tests/fixtures/round5/mg620/pop_bright_window_transpose.mgl	0	1300524802986f4bdc9abae50b9a7232f4dcc1273dc1abcd8c33a69dc285f129
+tests/fixtures/round5/pre-repair/pop_bright_window.mgl	0	dbd7f94ac8fa60e81351c385dcd4134e88be045a5c3e521bcc6d5c2bf0ab4f3d
+tests/r6/boundary_melody/songs/cadence_end.mgl	0	2a19074c60df630fb5342d8efe9636ffd97ac4e156473e1dbe3958a762ba2c86
+tests/r6/boundary_melody/songs/two_sections.mgl	0	3a1e106daeb3949f06e5b91bdf7df58a70236d0ce4fd008ef0bc51015f948d0b
+tests/r6/boundary_transitions/songs/cadence_end.mgl	0	16b8af9c80172dd9b44b86e1ef19206c1b8942725db578d1ab5cdfc3656094dd
+tests/r6/mgl/versions/docs/r1-folk-hill-country.mgl	0	41d664035dc8991c7af90f9007aab521d2eea1ea4d9c6ce444a82f796da16f97
+tests/r6/mgl/versions/docs/r1-pop-bright-window.mgl	0	dbd7f94ac8fa60e81351c385dcd4134e88be045a5c3e521bcc6d5c2bf0ab4f3d
+tests/r6/mgl/versions/docs/r2-morning-canon.mgl	0	0e587392ea103c2cc239f4136fead65fc466d104f7a24ef69dd6047a5704993f

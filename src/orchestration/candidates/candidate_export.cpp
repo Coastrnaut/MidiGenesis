@@ -179,6 +179,8 @@ Result<CandidateExportResult> exportCandidate(ws::WorkspaceService& service, con
     CandidateExportResult out;
     out.revision = snap->revision.id;
     out.contentHash = snap->revision.envelopeHash;
+    if (has(req.formats, ExportFormat::Midi) || has(req.formats, ExportFormat::Bundle))
+        out.mutedParts = exporter::mutedPartLines(score, false, false);  // MG-4292: not part of the manifest
     Json files = Json::array();
     std::vector<std::tuple<std::string, std::string, const std::string*>> toWrite;
     if (has(req.formats, ExportFormat::Midi)) toWrite.emplace_back(stem + ".mid", "midi", &midiBytes);

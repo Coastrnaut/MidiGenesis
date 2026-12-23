@@ -615,7 +615,8 @@ There are two command layers, one for songs and one for the studio's actions.
   `song.info`, `song.read`, `song.history`, `song.export`, `song.propose` and `song.compose_draft`. There is no tool that approves, restores or changes
   locks; the person approves in the studio. `song.merge` and `song.promote` (MG-654) exist only when the person starts
   `midigenesis_ws_mcp --grant-merge BRANCH`: they merge only into that branch, as the person, with the studio's stale,
-  lock and conflict checks. The start flag is the only consent: nobody is asked before each merge.
+  lock and conflict checks. The start flag is the only consent: nobody is asked before each merge. The option is given once; a
+  missing, archived or path-like branch, or a second `--grant-merge`, stops the launch with exit 2 before it serves.
 - **Provider adapters.** Only the provider factory constructs the Claude, OpenAI-compatible and Claude Code adapters
   (`provider-adapter-factory-only`), only the guarded transport creates network objects
   (`network-objects-transport-only`), and consent is granted only at the user-facing sites

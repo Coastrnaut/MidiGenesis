@@ -668,7 +668,8 @@ Json suggest(const std::string& path, const Options& o) {
     check(selected && !selected->notes.empty() && selected->role!=TrackRole::Drums &&
         selected->role!=TrackRole::Percussion,"Missing pitched reference lead");
     const auto gate=analysis::hardGate(imported,{});
-    if (!gate.passed) throw std::runtime_error("Reference hard gate failed: "+analysis::gateReasonsJson(imported,gate).dump());
+    if (!gate.passed) throw std::runtime_error("Reference hard gate failed (range check "+std::to_string(gate.rangeCheckVersion)+"): "+  // MG-4139
+        analysis::gateReasonsJson(imported,gate).dump());
     cli::classSoundLanes(imported,weights);  // MG-3636: analysis only, after the gate judged the MIDI as written
     Composition isolated=imported;
     isolated.tracks={*selected};
@@ -689,7 +690,9 @@ Json suggest(const std::string& path, const Options& o) {
     Json out=JsonObject{{"schema","mg.chart.suggest/1"},{"verified",true},{"source_sha256",chartHash},
         {"midi_sha256",midiHash},{"credit",options.credit},{"tracks",static_cast<std::int64_t>(smf->tracks.size())},{"lead",lead},{"track",name},
         {"weights",weights},{"dialect",dialect},{"protections",plan},{"require_above",goal},{"chart",chartBounds},
-        {"midi",midiBounds},{"hard_gate",true},{"assumptions","Fixed known terms, coverage, lead and profile. Conditional ceilings are not predictions."}};
+        {"midi",midiBounds},{"hard_gate",true},
+        {"hard_gate_range_check_version",static_cast<std::int64_t>(analysis::kRangeCheckVersion)},  // MG-4139
+        {"assumptions","Fixed known terms, coverage, lead and profile. Conditional ceilings are not predictions."}};
     out["reader"]=reviewReader(built->doc);
     if (o.contains("prior")) out["prior"]=summarize(o.at("prior"),out);
     Json tempos=Json::array(),meters=Json::array();

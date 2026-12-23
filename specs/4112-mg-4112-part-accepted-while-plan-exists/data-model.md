@@ -2,8 +2,12 @@
 
 No new entity or field.
 
-- **Plan key of a side** (used only for the conflict decision): "none" when the version has no plan; otherwise the content
-  hash of its plan component. The attached or detached state is not part of it.
+- **Plan key of a side** (used only for the conflict decision): the content hash of its stored plan. Without a stored plan,
+  when the song carries a plan as text (`mgl.plan`, a song opened from a project file): the content hash of the plan read
+  from that text, or "unread-" and the text's SHA-256 when it cannot be read as a plan. Otherwise "none". Neither the
+  attached or detached state nor any lock is part of it.
+- **Plan and locks of the merged version**: the target's. A lock that only the incoming side has is a `left_out` row
+  `region_lock:<id>` with the reason `lock_not_merged` (or `both_changed`).
 - **Plan conflict**: reported when the incoming key differs from both the base's and the current side's key. Its row keeps
   the values "<state>:<hash>" for display, the reason plan_not_merged, the sentence "Plans are never merged; the target
   keeps its plan." and the single answer keep_current.

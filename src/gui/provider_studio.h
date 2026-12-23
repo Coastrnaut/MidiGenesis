@@ -137,6 +137,8 @@ public:
     QString credentialText() const;
     QString costText() const;
     QString lastCheckText() const { return lastCheck_; }
+    // MG-3943: the reasoning-setting verdict line of the last call made from this panel (its own audit record).
+    QString reasoningVerdictText() const;
     void refresh();
 
 protected:
@@ -185,6 +187,7 @@ private:
     QComboBox* mode_ = nullptr;
     QLabel* status_ = nullptr;
     QLabel* lastCheckLabel_ = nullptr;
+    QLabel* reasoningVerdict_ = nullptr;  // MG-3943
     QLabel* sendReport_ = nullptr;  // MG-3799
     QPushButton* check_ = nullptr;
     QLabel* consentLabel_ = nullptr;

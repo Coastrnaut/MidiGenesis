@@ -418,6 +418,9 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.r8_246.ac02_run COMMAND mg_qt_tests test_mg2519_finish_offline)
     set_tests_properties(backlog.r8_246.ac02_run PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1354: bench rows record the saved answers the checkpoint served (replayed_requests), mock adapter only.
+    target_link_libraries(test_real_validation_bench_replay PRIVATE mg_real_validation)
+    set_tests_properties(test_real_validation_bench_replay PROPERTIES TIMEOUT 300)
     # MG-1078: authorization record, dry runs and option refusal of the same tool, mocks and dry runs only.
     target_link_libraries(test_real_validation_authz PRIVATE mg_real_validation)
     set_tests_properties(test_real_validation_authz PROPERTIES TIMEOUT 300)
@@ -1059,6 +1062,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME gui.import_preview_lead COMMAND mg_studio_tests test_import_preview)
     set_tests_properties(gui.import_preview_lead PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3460: a refused MIDI file names the reader's own code and text; a file that is not MIDI still says so (offscreen).
+    add_test(NAME backlog.mg_3460.import_message_gives_real_reason COMMAND mg_studio_tests test_import_damaged refusalGivesTheReadersReason)
+    set_tests_properties(backlog.mg_3460.import_message_gives_real_reason PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1602: sections and chords are estimated only when the box in "Develop an idea" is ticked (offscreen).
     add_test(NAME backlog.mg_1602.studio_estimates_on_request COMMAND mg_studio_tests test_import_estimate estimatesOnlyWhenTicked)
     set_tests_properties(backlog.mg_1602.studio_estimates_on_request PROPERTIES TIMEOUT 300 ENVIRONMENT
@@ -1615,6 +1622,9 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_kr_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4151: the Develop idea panel answers a motif as a pending proposal with its relation report, and refuses empty
+    # source bars and locked answer bars with the reason (tests/gui/test_mg4151_motif_answer_window.cpp, offscreen).
+    set_tests_properties(test_mg4151_motif_answer_window PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
     # MG-4048: Vary with AI keeps the answers already paid for (tests/gui/test_mg4048_vary_keeps_paid.cpp, offscreen,
     # MOCK models list and MOCK Claude adapter behind the real chain; no network).
     add_test(NAME backlog.mg4048.ac01_vary_keeps_paid_studio COMMAND mg_studio_tests test_mg4048_vary_keeps_paid)
@@ -1860,6 +1870,10 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-1414: the album panel's export writes the same bundle as `studio album export` (offscreen, scratch project).
     add_test(NAME gui.album_panel.export_matches_cli COMMAND mg_studio_tests test_album_panel exportMatchesCli)
     set_tests_properties(gui.album_panel.export_matches_cli PROPERTIES TIMEOUT 600 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4154 (reading b): the panel and `midigenesis_ws album show` give a song's own values and name a difference from the plan.
+    add_test(NAME gui.album_panel.song_values COMMAND mg_studio_tests test_album_panel songValues)
+    set_tests_properties(gui.album_panel.song_values PROPERTIES TIMEOUT 600 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1420: the boundary cadence panel (select and jump) and the punch join view (both joins, empty scope undefined).
     foreach(_bc "gui.boundary_cadence.select_jumps;selectJumps" "gui.punch_join.boundary_leap;boundaryLeap")

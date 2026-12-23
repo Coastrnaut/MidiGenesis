@@ -51,6 +51,12 @@ target_link_libraries(mg4112_plan_conflict_check PRIVATE mg_core)
 mg_apply_flags(mg4112_plan_conflict_check)
 add_test(NAME backlog.mg4112.ac02_plan_conflict_core COMMAND mg_core_tests mg4112_plan_conflict_check)
 set_tests_properties(backlog.mg4112.ac02_plan_conflict_core PROPERTIES PASS_REGULAR_EXPRESSION "mg4112_plan_conflict ac02: OK" TIMEOUT 300)
+# MG-4112: merges on a song with a plan and locked bars, for a compiled plan and for one a project file brought along.
+mg_test_program(mg_core_tests mg4112_locked_bars_merge_check core_standalone/mg4112_locked_bars_merge_check.cpp)
+target_link_libraries(mg4112_locked_bars_merge_check PRIVATE mg_core)
+mg_apply_flags(mg4112_locked_bars_merge_check)
+add_test(NAME backlog.mg4112.locked_bars_merge_core COMMAND mg_core_tests mg4112_locked_bars_merge_check)
+set_tests_properties(backlog.mg4112.locked_bars_merge_core PROPERTIES PASS_REGULAR_EXPRESSION "mg4112_locked_bars_merge: OK" TIMEOUT 300)
 
 # MG-321: Qt-free content-addressed blob layer check (dedupe, verified reads, corruption, no hash authorization), every preset.
 mg_test_program(mg_core_tests workspace_blob_core_check core_standalone/workspace_blob_check.cpp)

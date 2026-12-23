@@ -581,6 +581,7 @@ std::vector<std::string> RequestedForm::missing() const {
     std::vector<std::string> out;
     for (const auto& f : fields)
         if (f.status == "missing") out.push_back(f.field);
+    if (sectionOrder.status == "missing") out.push_back(sectionOrder.field);
     return out;
 }
 
@@ -592,6 +593,17 @@ Json RequestedForm::toJson() const {
     for (const auto& f : fields)
         fs.push(Json(JsonObject{{"field", Json(f.field)}, {"status", Json(f.status)}, {"requested", Json(f.requested)}, {"delivered", Json(f.delivered)}}));
     o["fields"] = std::move(fs);
+    // MG-2648: the section-order finding and the fixed scope statement.
+    o["section_order"] = Json(JsonObject{{"field", Json(sectionOrder.field)},
+                                         {"status", Json(sectionOrder.status)},
+                                         {"requested", Json(sectionOrder.requested)},
+                                         {"delivered", Json(sectionOrder.delivered)},
+                                         {"first_difference", Json(static_cast<std::int64_t>(firstDifference))}});
+    Json checks = Json::array();
+    for (const char* c : {"sections", "section_order", "length", "tempo"}) checks.push(Json(c));
+    Json notEstablished = Json::array();
+    for (const char* c : {"human_referenced_soft_bands", "genre_soft_ranges", "musical_quality"}) notEstablished.push(Json(c));
+    o["scope"] = Json(JsonObject{{"checks", std::move(checks)}, {"not_established", std::move(notEstablished)}});
     return o;
 }
 
@@ -622,6 +634,35 @@ Result<RequestedForm> checkRequestedForm(const AdherenceTargets& brief, const Co
             if (ff.status == "missing") incomplete = true;
         }
         out.fields.push_back(std::move(ff));
+    }
+    // MG-2648: section order over the positions present on both sides (the count is the sections field's finding).
+    // Labels compare folded (letter case, '_' as space) and without surrounding spaces.
+    auto orderLabel = [](const std::string& label) {
+        std::string s = foldLabel(label);
+        const auto b = s.find_first_not_of(" \t");
+        if (b == std::string::npos) return std::string();
+        return s.substr(b, s.find_last_not_of(" \t") - b + 1);
+    };
+    bool labelled = false;
+    if (brief.sections)
+        for (const auto& s : *brief.sections)
+            if (!orderLabel(s.label).empty()) labelled = true;
+    if (labelled) {
+        const auto& want = *brief.sections;
+        const auto& got = delivered.sections;
+        std::string req, act;
+        for (const auto& s : want) req += (req.empty() ? "" : ",") + orderLabel(s.label);
+        for (const auto& s : got) act += (act.empty() ? "" : ",") + orderLabel(s.label);
+        out.sectionOrder.requested = req;
+        out.sectionOrder.delivered = act;
+        out.sectionOrder.status = "delivered";
+        for (std::size_t i = 0; i < std::min(want.size(), got.size()); ++i)
+            if (orderLabel(want[i].label) != orderLabel(got[i].label)) {
+                out.sectionOrder.status = "missing";
+                out.firstDifference = static_cast<int>(i) + 1;
+                incomplete = true;
+                break;
+            }
     }
     out.status = incomplete ? "incomplete" : "complete";
     return out;

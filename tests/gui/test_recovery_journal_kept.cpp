@@ -16,6 +16,7 @@
 #include <QtTest>
 
 #include "mainwindow.h"
+#include "midigenesis/core/project.h"
 #include "recovery_prompt.h"
 
 using namespace mg;
@@ -129,6 +130,25 @@ private slots:
         QVERIFY(w.checkRecovery());
         QCOMPARE(w.document()->comp().tracks.size(), std::size_t(1));
         QVERIFY(w.statusText().startsWith("Restored"));
+    }
+
+    // MG-4202: the newest autosave lost only its line break and the one behind it is torn. Yes restores the newest whole one.
+    void restoreOffersARecordWithoutItsLineBreak() {
+        QTemporaryDir d;
+        crash(d);  // the older autosave: the lowest note is 60
+        const QString journal = d.filePath("recovery.mgj");
+        QVERIFY(RecoveryJournal(journal.toStdString()).append(song(5)).ok());
+        QFile f(journal);
+        QVERIFY(f.resize(f.size() - 1));
+        QVERIFY(f.open(QIODevice::Append));
+        QVERIFY(f.write("MGJ1 99999 deadbeef\n{\"tracks\":[") > 0);
+        f.close();
+        MainWindow w(opts(d));
+        Answerer a({"enter"});  // Enter = Yes (restore)
+        QVERIFY(w.checkRecovery());
+        QCOMPARE(a.answered(), 1);
+        QCOMPARE(w.document()->comp().tracks.size(), std::size_t(1));
+        QCOMPARE(w.document()->comp().tracks[0].notes[0].pitch, 65);
     }
 
     void codeDeciderKeepsItsMeaning() {  // FR-009: false from code discards without a second question

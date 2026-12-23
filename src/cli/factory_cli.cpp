@@ -286,7 +286,9 @@ int cmdPrompt(const cli::ParsedOptions& o) {
             if (!readSmall(o.values.at("sent-brief"), x1.text, rc)) return rc;
             x1.sent = true;
         } else {
-            x1.text = factory::briefBlock(b.value());
+            auto old = b.value();
+            old.tempoText = 1;  // MG-4204: the harness sent the felt tempo only
+            x1.text = factory::briefBlock(old);
             if (!x1.text.empty() && x1.text.back() == '\n') x1.text.pop_back();
         }
         a = factory::assembleContinuity(sheet, b.value(), x1);
