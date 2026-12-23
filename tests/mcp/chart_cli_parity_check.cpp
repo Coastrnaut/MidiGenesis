@@ -139,6 +139,24 @@ int run(const fs::path& root, const fs::path& work, const fs::path& fixture) {
         expect(!checked.isError && checked.structured["accepted"].asBool() && checked.structured["counts"]["warning"].asInt() == 1 &&
                    checked.structured["rules"].asString() == "mgchart-check/9",
                std::string("chart.check accepts it with a warning, ") + dialect);
+        // The tools that read or write such a chart name the row in their result, and say nothing about a chart without one.
+        const auto one = [](const Json& where) {
+            return where["warnings"].size() == 1 && where["warnings"].asArray()[0].asString().rfind("chart.count.bar_steps: line ", 0) == 0;
+        };
+        for (const bool filled : {true, false}) {
+            const std::string text = song(filled ? "" : "............");
+            const auto part = call("chart.extract", JsonObject{{"dialect", dialect}, {"source", text}, {"section", 1}, {"lane", "BASS"}, {"boundary_policy", "preserve"}});
+            expect(!part.isError && (filled ? one(part.structured) : !part.structured.contains("warnings")), std::string("chart.extract, ") + dialect);
+            if (part.isError) continue;
+            Json req = part.structured["request"];
+            req["source"] = text;
+            req["transpose"] = 12;
+            const auto next = call("chart.write", req);
+            expect(!next.isError && (filled ? one(next.structured) : !next.structured.contains("warnings")), std::string("chart.write, ") + dialect);
+        }
+        const Json anchors = JsonObject{{"schema", "mg.chart.identity-anchors/1"}, {"dialect", dialect}, {"phrases", JsonArray{}}};
+        const auto same = call("chart.identity_check", JsonObject{{"dialect", dialect}, {"parent", song("............")}, {"candidate", song("")}, {"anchors", anchors}});
+        expect(!same.isError && one(same.structured["candidate"]) && !same.structured["parent"].contains("warnings"), std::string("chart.identity_check, ") + dialect + ": " + same.text);
     }
 
     // 2. chart-extract and chart.extract.

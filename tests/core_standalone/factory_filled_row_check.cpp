@@ -106,11 +106,13 @@ MG_TEST_MAIN(factory_filled_row_check) {
               "a joined song with a cut row is held with the words from before: " + problem);
         const auto atSeam = ai::factory::joinContinued(twoReplies(cut, "snare .... x...", 0, false), "funk");
         const std::string there = atSeam.resolved ? ai::factory::joinedChartProblem(atSeam, "funk") : atSeam.unresolvedNote;
-        check(!there.empty(), "and held when the row ends at the join");
+        check(there == "the joined text cannot be read as a funk chart; line 10: " + old + " (at a seam: the join made this line)",
+              "a row that ends exactly at the join is held with the words from before: " + there);
         // The line break after the cut row is lost: with a break the text would read, but for the cut row.
         const auto oneReading = ai::factory::joinContinued(twoReplies(cut, "| ..x.\nsnare", 6, true), "funk");
-        check(!oneReading.resolved || !ai::factory::joinedChartProblem(oneReading, "funk").empty(),
-              "two readings, one with a cut row: held as before: " + oneReading.unresolvedNote);
+        const std::string neither = "; neither reading reads as a song (as sent: it does not export to MIDI; with a break: it does not export to MIDI)";
+        check(!oneReading.resolved && oneReading.unresolvedNote.rfind("the replies meet inside line 10: ", 0) == 0 && oneReading.unresolvedNote.ends_with(neither),
+              "two readings, one with a cut row: held with the words from before: " + oneReading.unresolvedNote);
         check(!ai::factory::chartMidi(cut, "funk") && !ai::factory::chartMidi(cut, "industrial") && ai::factory::chartMidi(whole, "funk"),
               "the reader that compares two readings refuses the row");
     }

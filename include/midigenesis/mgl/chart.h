@@ -293,6 +293,9 @@ struct ReadOptions {
 // Reads MG Chart text (any bytes; invalid UTF-8 replaced as Python's errors="replace"). Never fails: problems are in
 // ChartDocument::problems with the builder's wording.
 ChartDocument readChart(std::string_view text, Dialect dialect, const ReadOptions& options = {});
+// MG-4253: "chart.count.bar_steps: line N: TEXT" for each drum row that was filled with rests, in line order. For every place
+// that writes or shows a song of the chart and doesn't list all its findings; empty when no row was filled.
+std::vector<std::string> filledRowWarnings(const ChartDocument& doc);
 // The column span of the statement on line `line` (from 1): the code part of the line, comment cut and stripped.
 // Every statement keeps its line, so this gives occurrences, sections, controls, layers and events their spans.
 Span statementSpan(const ChartDocument& doc, int line);

@@ -528,6 +528,11 @@ StageOutcome stageText(ws::WorkspaceService& service, CandidateFlow& flow, const
     Json fixedJ = Json::array();
     for (const auto& k : fixed) fixedJ.push(Json(k));
     check["fixed"] = fixedJ;
+    if (const auto rows = chart::filledRowWarnings(chart::readChart(newText, *dialect)); !rows.empty()) {
+        Json list = Json::array();  // MG-4253: no error, but the person must know which drum rows were filled with rests
+        for (const auto& row : rows) list.push(Json(row));
+        check["warnings"] = std::move(list);
+    }
     o.result.check = check;
     Json block = Json::array();
     for (std::size_t k = 0; k < replaced.size(); ++k) {

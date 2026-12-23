@@ -607,12 +607,13 @@ Result<IdentityAnchors> identityAnchorsFromJson(const Json& j) {
     return a;
 }
 
-Result<std::vector<std::uint8_t>> identityMidiOfChart(std::string_view text, Dialect dialect) {
+Result<std::vector<std::uint8_t>> identityMidiOfChart(std::string_view text, Dialect dialect, std::vector<std::string>* warnings) {
     using R = Result<std::vector<std::uint8_t>>;
     auto built = compileChart(text, dialect);
     if (!built.ok()) return R::fail("chart.identity.chart", built.error().message);
     for (const auto& problem : built.value().doc.problems)
         if (problem.severity == Severity::Error) return R::fail("chart.identity.chart", problem.text());
+    if (warnings) *warnings = filledRowWarnings(built.value().doc);
     return std::move(built).take().smf;
 }
 
@@ -679,8 +680,13 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
     report["rules"] = kIdentityRules;
     report["timing"] = kTimingRules;
     auto inputJson = [](const IdentityInput& in, const Song& s) {
-        return Json(JsonObject{{"kind", in.kind}, {"source_sha256", in.sourceSha256}, {"midi_sha256", sha256Hex(in.smf)},
-                               {"readable", s.ok}});
+        Json j = JsonObject{{"kind", in.kind}, {"source_sha256", in.sourceSha256}, {"midi_sha256", sha256Hex(in.smf)}, {"readable", s.ok}};
+        if (!in.warnings.empty()) {
+            Json list = Json::array();
+            for (const auto& w : in.warnings) list.push(Json(w));
+            j["warnings"] = std::move(list);
+        }
+        return j;
     };
     report["parent"] = inputJson(parentIn, P);
     report["candidate"] = inputJson(candidateIn, C);

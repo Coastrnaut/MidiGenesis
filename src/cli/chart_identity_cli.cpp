@@ -55,6 +55,7 @@ int chartLint(const std::vector<std::string>& positional, const std::map<std::st
     if (!built.value().doc.fatal.empty()) return failWith(4, "the chart cannot be read: " + built.value().doc.fatal);
     for (const auto& p : built.value().doc.problems)
         if (p.severity == chart::Severity::Error) return failWith(4, p.text());
+    for (const auto& row : chart::filledRowWarnings(built.value().doc)) std::cerr << "warning " << row << "\n";  // MG-4253
     const auto found = chart::unplayedControls(chart::readerDiagnostics(built.value().doc));
     if (opts.count("json")) {
         Json list = Json::array();
@@ -119,8 +120,10 @@ int runChartCommand(const std::vector<std::string>& positional, const std::map<s
         }
         if (!dialect) return failWith(2, paths[i] + " is chart text: give --dialect or a dialect in the anchors file");
         inputs[i].kind = "chart";
-        auto smf = chart::identityMidiOfChart(bytes.value(), *dialect);
+        auto smf = chart::identityMidiOfChart(bytes.value(), *dialect, &inputs[i].warnings);
         if (!smf.ok()) return failWith(4, paths[i] + ": [" + smf.error().code + "] " + smf.error().message);
+        for (const auto& row : inputs[i].warnings)  // MG-4253: which of the two charts, then the row
+            std::cerr << "warning " << (i == 0 ? "parent: " : "candidate: ") << row << "\n";
         inputs[i].smf = std::move(smf).take();
     }
     const Json report = chart::checkIdentity(inputs[0], inputs[1], anchors.value(), dialect);

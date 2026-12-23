@@ -13,6 +13,27 @@ Numbers are in steps of the pattern. "1 rest" in the singular; "filled with rest
 - standard output: the summary counts it in `warnings=`
 - exit 0; with `--strict-warnings` exit 5 and no file
 
+## Other commands that read a chart
+
+- standard error, one line for each row: `warning chart.count.bar_steps: line L: TEXT   [the line]`
+- `kick-lock`, `chart lint`, `chart-extract`, `chart-write`, `chart-morph`, `chart-replace`: exactly so
+- `chart check --identity`: `warning parent: chart.count...` or `warning candidate: chart.count...`
+- `target`: `warning FILE: chart.count...`; `suggest`: the first 12 digits of the chart's SHA-256 follow in brackets, once for each chart of a run
+- exit codes don't depend on it
+
+## Results in JSON
+
+- a list `warnings` of texts `chart.count.bar_steps: line L: TEXT   [the line]`, only when there is such a row
+- `chart-extract`, `chart-write`, `chart-morph`, `chart-replace` and the same tools for AI clients: at the top; the lines are those of the
+  chart in `source`, for an extraction those of the chart that was read
+- `chart check --identity`, `chart.identity_check`: in `parent` or `candidate`
+- `studio chart patch`, `chart.patch`: in `check`; the lines are those of the patched chart
+
+## Song from one sentence
+
+- the chart check of the run lists the row as a warning; no repair request
+- window: `Warning: chart.count.bar_steps: line L: TEXT   [the line]` below the counts
+
 ## `factory post`
 
 - prints `remark chart.count.bar_steps: line L: TEXT` for each row, after the state line; not with `--json`, where the record holds them

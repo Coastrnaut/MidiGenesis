@@ -435,7 +435,7 @@ set_tests_properties(cli.chart_control_warnings PROPERTIES PASS_REGULAR_EXPRESSI
 # MG-4253: a drum row that stops inside a bar: export, --strict-warnings, song record, index note, stored answer, re-proof.
 add_test(NAME cli.chart_filled_row
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
-            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_filled_row"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_filled_row" "-DROOT=${PROJECT_SOURCE_DIR}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_filled_row.cmake")
 set_tests_properties(cli.chart_filled_row PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_filled_row: OK" TIMEOUT 300)
 # MG-3747: chart exports write the chart's SOUND programs; --no-program-changes opts out (specs/3747-*).
