@@ -4,7 +4,7 @@ Each row was judged by reading the code and the assertion. Whether the tests pas
 
 | Requirement | Code | Assertion read | Verdict |
 |---|---|---|---|
-| FR-001 | `src/gui/ai_song_flow.cpp:187` (standInPlanText(base)), `src/gui/composer_session.cpp:249` (QString ComposerSessionService::lockInTheWayOf): the session's own compile | `tests/gui/test_ai_song_flow.cpp:494` (lockedSongIsNotAsked); the other way round, a lock that the plan keeps: `tests/gui/test_ai_song_flow.cpp:546` (lockThatThePlanKeepsIsAsked) | met |
+| FR-001 | `src/gui/ai_song_flow.cpp:187` (standInPlanText(base)), `src/gui/composer_session.cpp:264` (QString ComposerSessionService::lockInTheWayOf): the session's own compile | `tests/gui/test_ai_song_flow.cpp:494` (lockedSongIsNotAsked); the other way round, a lock that the plan keeps: `tests/gui/test_ai_song_flow.cpp:546` (lockThatThePlanKeepsIsAsked) | met |
 | FR-002 | the check stands before the connection is asked for | `lockedSongIsNotAsked`: calls, connections and stored requests unchanged; the lock and "Unlock it" in the text. The budget is reserved behind the connection, which was not asked for | met |
 | FR-003 | the fallback is cleared, the earlier plan is not touched | `lockedSongIsNotAsked`: no fallback, no offline button; the new brief is stored; the earlier plan is still in review | met |
 | FR-004 | `src/gui/ai_song_flow.cpp:431` (Not approved: the plan cannot keep) | `tests/gui/test_ai_song_flow.cpp:564` (lockSetDuringTheRequest): the number of stored events is the same, no adopted plan | met |

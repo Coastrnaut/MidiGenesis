@@ -20,7 +20,7 @@ Each row was judged by reading the code and the assertion. Whether the tests pas
 | SC-003 | none, it is about the tests | planted faults 3931a to 3931d in results.md | met |
 | SC-004 | as FR-011 | `withoutLocksNothingChanges` | met |
 | AC-1 | as FR-001 | the ledger names an autosave delay of 0 and one test over every path: `everyWayAgainstEveryLock` runs the folder without a delay | met |
-| AC-2 | as FR-004 | `tests/gui/test_composer_session.cpp:293` (refusedPlanStaysWaiting): a session from a brief, the Lead locked while its plan waits, approval refused naming LEAD, song the same. Since MG-3947 such a session does not start over a lock that is set earlier: `tests/gui/test_composer_session.cpp:472` (lockedSongRefusesTheStart) | met |
+| AC-2 | as FR-004 | `tests/gui/test_composer_session.cpp:296` (refusedPlanStaysWaiting): a session from a brief, the Lead locked while its plan waits, approval refused naming LEAD, song the same. Since MG-3947 such a session does not start over a lock that is set earlier: `tests/gui/test_composer_session.cpp:475` (lockedSongRefusesTheStart) | met |
 | AC-3 | as FR-005 | `undoInPassage`, region row | met |
 | AC-4 | as FR-002 | `lockStepsAlone`: five kinds, both forms | met |
 | AC-5 | as FR-006, FR-007 | `loadingOverALockedSong`, `comparingSongsWithDifferentLocks`. New and Compose both go through `loadSong`; the commands themselves are tested with a locked classic song in MG-3935 | met |
