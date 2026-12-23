@@ -178,7 +178,7 @@ MG_TEST_MAIN_ARGS(studio_critique_s5a_ws_check, int argc, char** argv) {
     // (9) A grant given under the earlier consent text does not cover the plan: refused before any connection.
     {
         ws::ConsentStoreFile cs(store);
-        EXPECT(cs.recordProvider("openai-compatible@127.0.0.1:" + std::to_string(port), origin, kModel, "studio", ws::utcNow()).ok(),
+        EXPECT(cs.recordProvider("openai-compatible@127.0.0.1:" + std::to_string(port), origin, kModel, "studio", ws::utcNow(), "recorded", {}, 2).ok(),
                "grant under the earlier text");
         const fs::path out = scratch / "old-consent";
         fs::create_directories(out);

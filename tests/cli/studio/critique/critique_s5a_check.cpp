@@ -207,7 +207,8 @@ int modeS5a(const fs::path& dir, const fs::path& scratch) {
     // Record the studio window's grant for the loopback server and model (what its consent dialog stores).
     ws::ConsentStoreFile cs(store);
     // A grant given under the earlier text (a short summary of the song) does not cover the whole plan: asked for again.
-    EXPECT(cs.recordProvider("openai-compatible@127.0.0.1:1234", "http://127.0.0.1:1234", model, "studio", ws::utcNow()).ok(), "record old grant");
+    EXPECT(cs.recordProvider("openai-compatible@127.0.0.1:1234", "http://127.0.0.1:1234", model, "studio", ws::utcNow(), "recorded", {}, 2).ok(),
+           "record old grant");
     {
         const std::string o = outDir();
         auto r = runStudio({"studio", "critique", "s5a", "--song", song, "--out", o}, host);

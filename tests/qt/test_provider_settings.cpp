@@ -386,7 +386,7 @@ void TestProviderSettings::adapterConfigurations() {
 }
 
 // MG-1196: the consent text of a server on this computer names the whole plan that `studio critique s5a` sends. A grant
-// given under the earlier text is not used for it: the window asks again. Claude and approved remote servers keep their text.
+// given under the earlier text is not used for it: the window asks again. Claude and approved remote servers have their own text.
 void TestProviderSettings::localConsentNamesThePlanAndIsAskedAgain() {
     ProviderSettings p;
     p.provider = ProviderChoice::LocalCompatible;
@@ -399,7 +399,7 @@ void TestProviderSettings::localConsentNamesThePlanAndIsAskedAgain() {
     QTemporaryDir d;
     const QString settings = d.filePath("s.ini");
     ConsentRequest earlier = local;
-    earlier.textVersion = mg::ws::kConsentTextVersion;
+    earlier.textVersion = 2;  // the text before MG-2528
     ConsentStore(settings).grant(earlier, ConsentScope::Persistent);
     QCOMPARE(ConsentStore(settings).grantFor(earlier), ConsentScope::Persistent);
     QCOMPARE(ConsentStore(settings).grantFor(local), ConsentScope::None);

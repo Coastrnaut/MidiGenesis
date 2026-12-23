@@ -148,6 +148,9 @@ failure code stays `routing.profile_unavailable`, and the hint text matches the 
 - **FR-002**: The consent dialog MUST name the parts and the tools a request can hold, and the parts of the job at hand
   when that job is known; declining MUST result in zero sends and a "declined before send"
   call-log entry: the `routing.profile_unavailable` record whose next step has the class `consent_declined`.
+- **FR-014**: Because the dialog text is longer than before, a stored "always allow" for the earlier text MUST NOT count for it: the
+  person is asked once more. The text number of each changed text is above every number used before (test_consent_dialog,
+  `providerTextsKeepTheirNumbers`, `anEarlierYesIsAskedAgainAndCountsForOneKindOnly`).
 - **FR-003**: The summary MUST contain no prompt text, response text, key, credential or file path.
 - **FR-004**: A remote-profile suggestion MUST appear in the provider call log only after a failed (not cancelled, not refused by the person) local dispatch of
   the same role, at most once per role per session, and only when a remote profile is configured.

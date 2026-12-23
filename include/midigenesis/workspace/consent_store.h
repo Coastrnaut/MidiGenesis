@@ -34,14 +34,15 @@ inline constexpr const char* kConsentStoreFileName = "consent-store.json";
 // The song's view preference scope that holds the consent anchor (and, written by older builds, version 1 rows).
 inline constexpr const char* kSongConsentScope = "studio.consent";
 inline constexpr const char* kSongConsentAnchorKey = "anchor";
-// MG-1196: the version of the consent text a provider grant was given under. Local servers on this computer: version 2
-// names the whole plan that `studio critique s5a` sends; a grant without a version (1) was given under the earlier text,
-// does not cover that content and is asked for again. Every other destination stays at version 1.
-// MG-4437: raise the number whenever the text changes; test_consent_dialog holds each text beside its number.
-inline constexpr int kConsentTextVersion = 1;
-inline constexpr int kLocalConsentTextVersion = 2;
+// MG-1196: the number of the consent text a provider grant was given under. A grant with a lower number is asked for again.
+// MG-4437: raise the number whenever the text changes, to a number that no text has had; test_consent_dialog holds each text
+// beside its number. A grant of one kind of recipient never counts for another: the provider and the address differ.
+//   Claude API and other approved servers: 1 first text, 4 names the parts of a request and the tools (MG-2528).
+//   A server on this computer: 1 first text, 2 names the whole plan that `studio critique s5a` sends (MG-1196), 5 as 4.
+inline constexpr int kConsentTextVersion = 4;
+inline constexpr int kLocalConsentTextVersion = 5;
 // MG-2334: a model server on another computer of the local network: the text names that computer and, over http, that
-// the request travels unencrypted; grants given under version 1 or 2 are asked for again.
+// the request travels unencrypted; grants given under 1 or 2 are asked for again. The text had the parts and tools from its start.
 inline constexpr int kLanConsentTextVersion = 3;
 // MG-4437: a stored grant without a number was given under the first text. This stays 1, whatever the numbers above become.
 inline constexpr int kFirstConsentTextVersion = 1;

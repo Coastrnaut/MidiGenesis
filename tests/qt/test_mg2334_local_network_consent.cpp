@@ -113,7 +113,7 @@ private slots:
 
     void lanTextVersionAsksAgain() {
         ConsentRequest older = consentRequestFor(localSettings(kLan5));
-        older.textVersion = mg::ws::kConsentTextVersion;
+        older.textVersion = 2;  // a number from before this text
         {
             ConsentStore store(settingsFile());
             store.grant(older, ConsentScope::Persistent);

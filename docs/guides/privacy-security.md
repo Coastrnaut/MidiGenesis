@@ -695,6 +695,7 @@ information, not legal advice. Research and audit trail: [provider privacy revie
   chose); there is no question before each request. No setting lets you see and approve every request. The tab **AI verbs**
   and **New song with AI** are different: they show the text and send only when you press **Send**. With the Claude API, the
   text can still change after that. A batch with Claude Code asks once.
+- If the question itself changes with a new version, you are asked once more, also after "Always allow".
 - Each provider is a separate recipient with its own terms. MidiGenesis makes no privacy promise on behalf of any
   provider and does not know how long a provider keeps a given request.
 - Your song, history and decisions are saved by MidiGenesis on your computer; deleting provider data does not

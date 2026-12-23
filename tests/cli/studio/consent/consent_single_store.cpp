@@ -156,15 +156,16 @@ int modeStore(const fs::path&, const fs::path& scratch) {
     for (const auto& g : file["grants"].asArray())
         for (const auto& [k, v] : g.asObject())
             CHECK_MSG(k == "kind" || k == "provider" || k == "destination" || k == "model" || k == "project" || k == "anchor" ||
-                          k == "scope" || k == "actor" || k == "recorded_at" || k == "source",
+                          k == "scope" || k == "actor" || k == "recorded_at" || k == "source" || k == "text_version",
                       k);
-    // MG-1196: a grant without a text version was given under version 1; a later text is not covered until it is given again.
+    // MG-1196: a grant under an earlier text does not cover a later one until it is given again.
     CHECK(store.findProvider("p", "https://h:443", "m1").value().has_value());
-    CHECK(!store.findProvider("p", "https://h:443", "m1", ws::kLocalConsentTextVersion).value().has_value());
+    CHECK(!store.findProvider("p", "https://h:443", "m1", ws::kConsentTextVersion + 1).value().has_value());
     {
         ws::ConsentStoreFile v(d / "version-store.json");
         CHECK(v.recordProvider("p", "http://127.0.0.1:1", "m", "studio", at("2026-12-06T10:00:00.000Z"), "recorded", {}, 2).ok());
-        CHECK(v.findProvider("p", "http://127.0.0.1:1", "m", 2).value().has_value() && v.findProvider("p", "http://127.0.0.1:1", "m").value().has_value());
+        CHECK(v.findProvider("p", "http://127.0.0.1:1", "m", 2).value().has_value() && v.findProvider("p", "http://127.0.0.1:1", "m", 1).value().has_value());
+        CHECK(!v.findProvider("p", "http://127.0.0.1:1", "m", ws::kLocalConsentTextVersion).value().has_value());  // MG-2528: the longer text
         CHECK(Json::parse(readFile(v.path())).value()["grants"].asArray()[0]["text_version"].asInt() == 2);
         CHECK(v.revokeProvider("p", "http://127.0.0.1:1", "m").ok() && v.providerGrants().value().empty());
     }

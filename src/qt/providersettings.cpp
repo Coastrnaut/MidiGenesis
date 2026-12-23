@@ -357,7 +357,7 @@ ConsentRequest consentRequestFor(const ProviderSettings& p) {
     r.providerName = (claude ? QStringLiteral("claude@") : QStringLiteral("openai-compatible@")) + hostAndPort(base);
     r.destination = origin(base);
     // MG-1196: a server on this computer may also get the whole plan from `studio critique s5a`; its text says so and a
-    // grant given under the earlier text is asked for again. Claude and approved remote servers keep their text.
+    // grant given under the earlier text is asked for again.
     const bool onThisComputer = !claude && hostIsLoopback(base);
     r.dataCategories = onThisComputer ? localServerDataCategories() : defaultDataCategories();
     if (onThisComputer) r.textVersion = mg::ws::kLocalConsentTextVersion;
