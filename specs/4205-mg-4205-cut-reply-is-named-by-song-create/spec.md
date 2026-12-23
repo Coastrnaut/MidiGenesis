@@ -26,9 +26,12 @@ providers run on this path, so no paid call was affected; a person pays for such
 Autonomous run: each question was answered with the recommended default (lead standing rule), recorded here.
 
 - Q: Where is the text of a cut reply kept? → A: In the command's result as `received` {`text`, `bytes`, `sha256`,
-  `stop_reason`, `turn`}; song create also stores the same object as `cut_reply` in the draft's flow record, so
-  `studio song status` can show it later. The run record (`--out`) stays content-free: stop reason, `cut: true`, bytes
-  and SHA-256 only.
+  `stop_reason`, `turn`}, returned once so the person can keep it. Lead correction 2026-12-22 (standing rule MG-4131
+  FR-014: the raw text of an AI reply is never stored unless the person switched on transcripts): song create stores
+  only the facts as `cut_reply` {`cut`, `stop_reason`, `bytes`, `sha256`, `turn`} in the draft's flow record, never the
+  text, and `studio song status` shows those facts. The studio command line has no transcript store (transcripts live in
+  the Qt studio), so with this path the text is never stored in the song: a known limit. The run record (`--out`) stays
+  content-free about the reply: stop reason, `cut: true`, bytes and SHA-256 only.
 - Q: How does song create name the stop reason of every reply? → A: `plan.replies` lists one entry per reply turn:
   {`turn`, `stop_reason`, `fence_removed`}, where turn 0 is the first reply and turn 1 the repair reply (also the `turn` of
   `received`; provider send has turn 0 only); the error result after a cut has the same list.
@@ -59,9 +62,10 @@ the text it received and names where it is.
 1. **Given** a scripted reply that is a whole JSON plan with stop reason `max_tokens`, **When** song create runs,
    **Then** it ends with the provider exit (10) and code `studio.provider.reply_cut`, the message says the reply was cut
    at the output limit and was not used, no plan is accepted, and the result names the stop reason, the size and the
-   SHA-256 of the received text and where it is kept.
+   SHA-256 of the received text, returns the text once, and says that the text is not kept in the song and how to keep
+   it (save the result).
 2. **Given** the same reply and `--fallback offline`, **When** song create runs, **Then** the offline plan is used and
-   announced with the reason naming the cut, and the cut reply is still kept and named.
+   announced with the reason naming the cut, and the cut reply is still returned and named.
 3. **Given** a whole plan with stop reason `end_turn`, **When** song create runs, **Then** it ends as today and the result
    names `end_turn` for that reply.
 
@@ -114,8 +118,10 @@ the text it received and names where it is.
 - **FR-002**: A reply with stop reason `max_tokens`, and a provider failure with code `response.truncated`, MUST be refused
   as cut (`studio.provider.reply_cut`, exit 10) before any other check of its text, in song create and in provider send;
   it never counts as a finished plan or a sent reply.
-- **FR-003**: The text of a cut reply MUST be kept and named: in the command's result (text, byte count, SHA-256, stop
-  reason) and, for song create, in the draft's flow record; the run record keeps only the content-free fields.
+- **FR-003**: The text of a cut reply MUST be returned once and named in the command's result (text, byte count,
+  SHA-256, stop reason); song create's flow record keeps only the facts (cut, stop reason, byte count, SHA-256, turn) and
+  never the text; the run record keeps only the content-free fields. With transcripts off, no part of the text is found
+  in the song.
 - **FR-004**: After the stop-reason check and before the JSON-object check, a reply that is exactly one code fence around
   a JSON object (the opening line may carry one word of letters, digits, `-` or `_`) MUST be read as that object, and the
   result and run record MUST say `fence_removed: true`; any other wrapping is refused as today.

@@ -27,13 +27,24 @@ output (studio_song.cpp:1005) name the new fields. Docs: docs/cli/README.md (son
 
 ## Gaps
 
-- The failure `response.truncated` is refused as cut in the code (studio_provider.cpp:481), but no test covers it: the
-  mock provider has no fault that gives that code, and adding one changes mg_core's fault schedule, which is outside this
-  id. It is named as task T021.
-- Nothing has been compiled or run (T020). Planted faults are run then: each mutation named in brackets above must turn
-  `core.mg4205.cut_reply` red.
+- Nothing has been compiled or run (T020). Planted faults are run then: each mutation named in brackets in cutMode
+  must turn `core.mg4205.cut_reply` red.
 - The album bible gets the same cut refusal through the shared dispatch; it has no new test. Its tests are in the
   regression regex.
+- Transcripts: the studio command line has no transcript store (transcripts live in the Qt studio, src/qt/transcripts),
+  so on this path the cut text is never stored in the song, whatever the transcript setting: a known limit.
+- "Nowhere in the song" is checked on every branch's stored drafts (where the flow record lives) and on song status;
+  the provider audit and attempt records hold hashes only by type.
+
+## Lead correction 2026-12-22 (MG-4131 FR-014)
+
+- The flow record's `cut_reply` keeps only {cut, stop_reason, bytes, sha256, turn}; the text is returned once in
+  `received` (studio_song.cpp, the `facts` block after the turn loop). The message says the text is not kept in the song
+  and to save the result to keep it. Test: cutMode's first block [planted: the first version, which stored the text].
+- T021 done: `replyIsCut` (studio_provider.h/.cpp) is the shared check; cutMode tests it directly for
+  `response.truncated`, max_tokens, end_turn and a timeout [planted: the response.truncated branch removed].
+- docs/cli/README.md: the run file holds the prompt only for mock and replay (`payload_categories`, MG-1281), and that
+  text never left the computer.
 
 ## Regex for the second shared round
 

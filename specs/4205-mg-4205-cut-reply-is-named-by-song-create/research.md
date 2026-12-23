@@ -51,7 +51,7 @@ All questions were settled by reading main at 837576e347 and the spec's clarific
 
 - Decision: `plan.replies` = [{`turn`, `stop_reason`, `fence_removed`}], one entry per delivered reply of the plan
   request (the first turn and the repair turn); the error result after a cut carries the same list and `received`
-  {`text`, `bytes`, `sha256`, `stop_reason`, `turn`}. The flow record stores `cut_reply` (the same object) and
+  {`text`, `bytes`, `sha256`, `stop_reason`, `turn`}. The flow record stores `cut_reply` (its facts only, never the text, by the lead's correction) and
   `replies`, so a later `song status` can show them.
 - Rationale: clarifications 1 and 2; AC-1 and AC-3.
 

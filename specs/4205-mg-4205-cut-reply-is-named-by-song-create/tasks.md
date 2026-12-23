@@ -78,4 +78,10 @@ share one test mode and one product gate.
 ## Phase 7: Convergence
 
 - [ ] T020 Build the branch in the second shared round, run the regex of converge.md, then run each planted fault named in tests/cli/studio/song/song_flow_check.cpp cutMode and see core.mg4205.cut_reply fail per SC-001..SC-004 (missing)
-- [ ] T021 Cover the provider failure `response.truncated` (refused as cut at src/cli/studio/studio_provider.cpp:481) with a test, or record in the spec why a mock cannot give it, per spec Edge Cases (partial)
+- [X] T021 Cover the provider failure `response.truncated` (refused as cut at src/cli/studio/studio_provider.cpp:481) with a test, or record in the spec why a mock cannot give it, per spec Edge Cases (partial)
+
+## Phase 8: Convergence (lead correction 2026-12-22)
+
+- [X] T022 Keep only the facts of a cut reply in the flow record (cut, stop_reason, bytes, sha256, turn), never its text, and say in the message that the text is not kept in the song and how to keep it, in src/cli/studio/studio_song.cpp, per MG-4131 FR-014 and FR-003 (contradicts)
+- [X] T023 Test that the cut text is found in no stored draft of any branch and not in song status, in tests/cli/studio/song/song_flow_check.cpp, planted fault the first version that stored the text, per FR-003 (missing)
+- [X] T024 Correct the run-file sentence of docs/cli/README.md: mock and replay record the sent text on purpose (MG-1281), and it never left the computer (partial)

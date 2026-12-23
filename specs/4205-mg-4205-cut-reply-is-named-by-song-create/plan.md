@@ -13,7 +13,7 @@ run record (`stop_reason`, `stop_reason_raw`), a `max_tokens` reply (or a provid
 refused as `studio.provider.reply_cut` (outcome `cut`) before any check of its text, and the received text goes back to
 the caller through a new optional out-parameter, never into the run record. Exactly one code fence around a JSON object
 is taken off and named (`fence_removed`). `studio song create` names each reply turn in `plan.replies`, keeps a cut reply
-as `received` in its result and as `cut_reply` in the flow record, and lets `--fallback offline` follow a cut as it
+as `received` in its result (returned once; the flow record keeps only its facts as `cut_reply`, never the text), and lets `--fallback offline` follow a cut as it
 follows a provider failure. `studio provider send` names the stop reason in its result and run file and returns
 `received` with the cut error.
 
@@ -57,7 +57,8 @@ the provider send catalog output, the CLI guide
 - **V. Proportionate, honest verification**: each AC gets a test on the user's way (the `studio` command line through
   `st::run`) with a planted fault named in the test. Pass.
 - **VI. Honest quality claims**: a cut plan is no longer counted as a finished model plan. Pass.
-- **VII. Provenance, privacy**: the received text is kept in the person's own workspace and in the command result only;
+- **VII. Provenance, privacy**: the received text is returned once in the command result and never stored in the song
+  (MG-4131 FR-014);
   the run record and logs keep only the stop reason, size and SHA-256. Pass.
 
 Post-design re-check (after Phase 1): unchanged, all pass.

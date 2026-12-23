@@ -14,7 +14,9 @@
 
 No text is ever stored in the run record.
 
-## Received reply (`received`, in a command's result; `cut_reply` in the flow record)
+## Received reply (`received`, in a command's result only)
+
+The flow record keeps `cut_reply` = {`cut` true, `stop_reason`, `bytes`, `sha256`, `turn`}, never `text` (MG-4131 FR-014).
 
 | Field | Type | Meaning |
 |---|---|---|

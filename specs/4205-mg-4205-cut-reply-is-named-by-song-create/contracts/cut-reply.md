@@ -5,7 +5,8 @@
 - Reply with stop reason `max_tokens` (any text): exit 10, error code `studio.provider.reply_cut`, message
   "the reply was cut at the output limit (stop reason max_tokens, N bytes received) and was not used; ...".
   Error result: `received` {text, bytes, sha256, stop_reason, turn}, `replies` [...], `calls` 1, `fallback.used` false.
-  No plan is accepted; the flow record keeps `cut_reply` and `replies`.
+  No plan is accepted; the message says the text is not kept in the song and to save the result to keep it; the flow
+  record keeps `replies` and `cut_reply` {cut, stop_reason, bytes, sha256, turn} without the text.
 - Same with `--fallback offline`: exit 0, `fallback.used` true, `fallback.reason`
   `the plan request failed (studio.provider.reply_cut)`, a warning, `plan.source` `offline_fallback`, `received` kept in
   the result.
