@@ -403,8 +403,8 @@ QString CliStudioRoute::consentWording(const QString& cliVersion, const QString&
                "computer. Before every send you see that text, your five-hour and weekly usage and the calls left. The usage "
                "guard pauses at your five-hour limit (95% unless you set it lower) and stops at 100% of the week. Nothing is "
                "sent without your Send, nothing is resent, and no other AI is used in its place. MidiGenesis never reads "
-               "Claude Code's sign-in. %3")
-        .arg(cliVersion, model, QString::fromUtf8(kAnswersKeptText));
+               "Claude Code's sign-in.")
+        .arg(cliVersion, model);
 }
 
 namespace {

@@ -163,8 +163,7 @@ before you decide, type it in from Claude Code. Claude Code sends the text to
 Anthropic over its own connection. MidiGenesis never reads the sign-in of Claude Code. Its own tools are switched off for
 these calls, and it is told not to save the session. What Anthropic keeps follows from your agreement with Anthropic.
 
-**Your consent.** Before the first send for a song you are asked once. The question also says where the answers are stored
-(**What is kept** below). Your consent holds for this song, this version of
+**Your consent.** Before the first send for a song you are asked once. Your consent holds for this song, this version of
 Claude Code and this model, also after a restart. When an update of the studio changes the text of the question, you are asked
 again. **Withdraw consent** in AI settings withdraws it for all songs.
 
@@ -204,9 +203,9 @@ sending to Anthropic. To stop it, run `factory stop` with its run folder.
 | `refusals.jsonl` | One line per send that was refused before it started |
 | `outcomes.jsonl` | One line per result: used, refused or failed; no text |
 
-They stay when you delete the song, with **Delete** in the library or by deleting its folder. No setting turns them off, and
-they have no expiry date. Delete the files yourself when you do not need them; the song does not change. An archive
-(`.mgarchive`), a backup and a copy of the song folder do not hold them.
+They stay when you delete the song. No setting turns them off, and they have no expiry date. Delete the files yourself when
+you do not need them; the song does not change. An archive (`.mgarchive`), a backup and a copy of the song folder do not hold
+them.
 
 **Imported songs.** When the song came from a MIDI file or a song text, the tab **AI verbs** asks before each send whether you have
 the right to send it. The answer is **No** unless you choose **Yes**. A yes is written to `send-rights.jsonl` with the time and
