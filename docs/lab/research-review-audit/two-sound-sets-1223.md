@@ -2,39 +2,76 @@
 
 Group R110, 2026-12-23, times in EST. Offline, 0 USD, exploratory. Nobody listened to anything.
 
-## Plan of the measurement (written and committed before the first render)
+**Answer.** Yes for what is measured from sound: with the same MIDI and patch numbers on two General MIDI sets, the crest verdict changes in 9 of 16 songs and the loudest
+pitched track in 6 of 16. The verdicts on level, peak, clipping, silence and spectral centroid change in none, because all songs lie inside wide target ranges; the values still move.
+The album checks (palette, timbre) read program numbers and no sound, so no sound set can change them, and they cannot warn that a render will differ.
 
-**Question.** Does a value or a verdict that is measured from sound change when the same MIDI, with the same patch numbers, is played with
-another sound set?
+## Method (full plan committed before the first render: a3a20f76fc, 881d69d428)
 
-**Sound sets on this machine.** F: `FluidR3_GM.sf2` (approved, sha256 `74594e8f…`). G: `gm.dls`, the General MIDI set that comes with Windows
-(`C:/Windows/System32/drivers/gm.dls`, sha256 `3229b09b…`). It is a DLS file, not an SF2 file; FluidSynth 2.6.3 loads it, and both sets have all 128
-programs and a standard drum kit. P: the program's own built-in instruments (`midigenesis-osc-v1`), the only sounds the product measures itself.
-Nothing was downloaded or installed.
+- **Sets on this machine.** F: `FluidR3_GM.sf2`, the owner's approved font (sha256 `74594e8f…`). G: `gm.dls`, the General MIDI set that comes with Windows (`3229b09b…`), a DLS
+  file that FluidSynth 2.6.3 loads. Both have all 128 programs and drums. It is the only second set I found in the places looked at (the product's own font folder, `C:/GIT`
+  by name, the Windows driver folder). P: the program's built-in instruments, the only sounds the product itself measures.
+- **Songs.** 16 of 32 plans (`main-01` to `main-24` and the eight `docs/lab/songs` plans), drawn with seed 1224, compiled at seed 1 with drop 751711186f; 66 tracks.
+- **Player.** 22050 Hz, no reverb or chorus, one gain per set (F 0.7778, G 1.0965) that puts its median RMS at P's median. A first pass at gain 0.2 is the cross-check.
+- **Measured with the product's own code** (`metric_tool audio-describe`); the verdict is below, within or above the catalogue's target range. Lead and loudest track: RMS of each track alone.
+- **"Depends", fixed before:** a verdict changes in 2 or more songs; or the same song moves by at least half the typical distance between two songs; or fewer than 90% of the 120
+  song pairs keep their order; or the loudest pitched track changes in 2 or more songs. One changed verdict is "unclear".
+- **Controls, all passed.** 4 of 4 repeated renders equal byte for byte; twice the gain reads 6.02 dB more.
 
-**Songs.** 16 plans, drawn with `random.Random(1224).sample` from 32 sorted by name: `tests/fixtures/r6/main/songs/main-01` to `main-24` and the eight
-`docs/lab/songs/*_E.mgl` and `*_H.mgl`. Compiled at seed 1 with drop 751711186f. 66 sounding tracks, each also written to its own file.
+## Result, F against G
 
-**Player.** `fluidsynth -R 0 -C 0 -r 22050 -O s16`, the rate of the product's preview. One gain per set, never per song: first pass at 0.2 for both; then each
-set gets the gain that puts its median RMS over the 16 songs at the median of P. All verdicts come from the second pass. P comes from
-`midigenesis analyze FILE.mid --all`, which plays its own preview at 22050 Hz.
+| Measured from sound | Verdict changes, of 16 (exact 95%) | Same song F to G / two songs on F, medians | Song pairs in the same order, of 120 | Depends on the set? |
+|---|---|---|---|---|
+| RMS level (one gain per set) | 0 (0 to 0.21) | 0.85 / 1.69 dB | 92 | value and order, not verdict |
+| Peak | 0 | 0.50 / 2.57 dB | 100 (5 ties) | order only |
+| Clipping | 0 | none above the limit | - | not tested: almost no clipping |
+| **Crest (peak over average)** | **9 (0.30 to 0.80)** | 1.10 / 2.29 dB | 84 | **verdict and order** |
+| Silence | 0 | 0.012 / 0.011 | 74 | value and order |
+| Attacks per second | 1 (0.00 to 0.30) | 0.68 / 0.92 | 107 | value; verdict unclear |
+| Spectral centroid | 0 | 185 / 460 Hz | 91 | order only |
+| **Loudest pitched track** | **6 (0.15 to 0.65)** | 10 of 66 track pairs swap | - | **yes** |
+| Lead louder than all other pitched tracks | 5 (0.11 to 0.59) | lead's margin moves 1.9 dB, at most 7.0 | - | yes |
 
-**Measured, with the product's own code** (`mg_core_tests metric_tool audio-describe`): the seven `audio.*` values, and the verdict below, within or above
-the catalogue's target range (the rule of `interpretMetric`, `src/analysis/metric_style.cpp:117`). From the single tracks: RMS and spectral centroid,
-for "which pitched track is the loudest" and "is the lead louder than all other pitched tracks". The lead is the first of LEAD, MELODY, HORN, FIDDLE, FIDDLE_A
-or VIOLIN that the song has.
+- **Why crest changes.** Its upper limit is 18 dB, and both sets lie around it (medians 17.9 and 17.8). On P all 16 songs are inside. At gain 0.2 it is 8 of 16.
+- **Where balance moves.** From F to G drums gain 4.3 dB (median of 12), the saw lead (program 81) 3.7 and piano 1.7; synth bass loses 1.7 and distorted guitar 6.3 (one track).
+  In main-01, 03 and 16 the bass is loudest on F and the lead on G.
+- **The product's own preview differs more.** P against F and P against G: crest verdict 7 and 6 of 16, attacks 8 and 9, loudest pitched track 8 and 11. So a value from the
+  preview says little about the same song on a sampled set. The product says so itself ("describes the preview audio, not the composition").
 
-**What counts as "depends on the sound set", F against G, per measure:**
-- a verdict: at least 2 of 16 songs change it;
-- a value: the median difference between the sets for the same song is at least half the median difference between two songs on set F
-  (for levels after the one gain per set);
-- an order: fewer than 90% of the 120 song pairs keep their order;
-- balance: the loudest pitched track changes in at least 2 of 16 songs.
+## Limits
 
-**What counts against it:** none of these. One change of 16 is reported as unclear. P against F and P against G are shown beside it, as the product measures only P.
+- Two sets, one player. G was played by FluidSynth, not by Windows' own synthesizer; part of the difference may come from how FluidSynth reads a DLS file.
+- 16 songs of one house style, one seed, 18 programs and drums. The songs share programs, so the intervals are only rough. The limits 2, half and 90% are my choice.
+- The catalogue's value for crest stops at 20 dB. My first table used it; with the raw values one ratio went from 0.54 to 0.48. No count of changed verdicts changed.
 
-**Controls.** Two songs are rendered twice per set and must be equal byte for byte. F against F must give no change. F at twice the gain must read 6.0 dB more RMS. If
-a control fails, the result is void.
+## What the papers say about reproducing, and what was compared
 
-**Known before the run.** The album palette check reads program numbers and never a sound (`rp581-rp642-rp539-album-errors.md`), so a sound set cannot change it.
-Gain moves every level, so an absolute level says little; that is why each set gets one gain. I expect the centroid to depend on the set.
+I read the reproduction passages of the three papers. Main claim: same machine, same build (X1 72 and 60 pairs, X8 183 plans); one earlier build on the same PC; the Linux step on the
+same PC; no independent group. **Those match the record.** Four places do not; two say too much or are out of date, two say less than is now known.
+
+**New for RP-541: a second machine did match.** The 132 outputs of X1's inputs are pinned by `regression.x1_census`. I ran it on this PC with drop 751711186f: 132 of 132, and its planted
+check passed. The Mac (arm64, AppleClang) ran its full suite on c10e875075 on 2026-12-22: 3,785 of 3,788, the three failures named, none of them this test
+(`docs/lab/macos.md` on `platform/macos-arm64`). The test is registered on every system at that commit, is not in the Mac's skip lists, and has the same table (`030401db…`). So this is read from totals; the
+test's own log line is not in the repository. It is a later build with portable maths, not the papers' pinned build.
+
+1. `manuscript.md:1639`. OLD: "byte identity on another machine is untested, and with another runtime library it was tested only on the same PC"
+   NEW: "byte identity of the pinned build on another machine is untested; a later build with portable mathematics gave the same 132 X1 outputs on a Mac (arm64) as on the study PC, read from the Mac's test totals; with another runtime library the frozen RC1 build was tested only on the same PC"
+2. `technical-report.md:2050`. OLD: "Repeat X1 across machines and compilers." NEW: "Repeat X1 with the pinned build across machines and compilers (a later build matched on a Mac, manuscript Section 7.2)."
+3. `manuscript.md:2283` (and :2050, short form). OLD: "a rebuild of the same commit gave different bytes for 7 of 8 tool binaries" NEW: "one rebuild of the same commit, on the same PC in
+   another folder, gave different bytes for 7 of 8 tool binaries; whether the folder is the cause was not tested". Record: MG-1012 spec, Background.
+4. `mgchart-manuscript.md:198`. OLD: "One step is still owed: the same run on a gated build. Research's own" NEW: "Research's own". The same passage reports that run as done on 2026-12-23. Limitation 5 there ("until parity on the gated build") needs the same look.
+
+Also `manuscript.md:1936`: OLD "The renderer is an untested confound for symbolic music." NEW "The renderer matters for what is measured: on a second General MIDI set the loudest pitched track changed in 6 of 16
+songs (exploratory, `two-sound-sets-1223.md`); its effect on listeners is untested."
+
+## Outcome lines for the ledger
+
+- **RP-642:** answered, with limits: copies, reprise, decoys and order were tested on 2026-12-22; the album checks read no sound, so two fonts cannot change them; measured from sound, crest changes its verdict in 9 of 16 songs and the loudest pitched track in 6 of 16.
+- **RP-438:** needs-run: labels are done and match the record; no equal pair of builds is recorded. The tool is ready (MG-1012); it needs one manual `windows-ci` run with `repro` ticked, 2 to 4 hours.
+- **RP-541:** partly answered: 132 of 132 outputs match on this PC, and on the Mac by its test totals. Open: the Mac's log line, recorded model plans on a second machine, an archive with a permanent id, an outside rerun.
+
+## Not checked
+
+- Any third sound set, other seeds, songs with more tracks, the owner's songs, REAPER or Ableton sounds. Whether any difference can be heard.
+- The CI pages on GitHub (no network), so whether hosted runs or a `repro` run exist. The papers outside their reproduction passages.
+- Scripts, value tables (`pass1.json`, `pass2.json`, `tracks.json`) and MIDI: `C:/GIT/MidiGenesis-tmp/research-r/runs110/`. All audio is deleted.
