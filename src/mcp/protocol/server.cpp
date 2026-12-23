@@ -6,8 +6,11 @@
 #include <utility>
 
 #include "midigenesis/mcp/resources.h"
+#include "midigenesis/ai/private_gate.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mcp/workspace.h"
+#include "midigenesis/workspace/private_present.h"
+#include "midigenesis/workspace/service.h"
 
 namespace mg::mcp {
 
@@ -224,6 +227,18 @@ Json McpServer::dispatch(const Message& m, const std::string& revision, bool mod
         cacheHints(result, modern, false);
     } else if (m.method == "resources/read") {
         const Json& params = m.params;
+        // MG-4339: a page of a session with a private plan file; the fixed pages about MidiGenesis hold no song.
+        constexpr std::string_view kSession = "midigenesis://session/";
+        if (params["uri"].isString() && std::string_view(params["uri"].asString()).substr(0, kSession.size()) == kSession) {
+            const std::string rest = params["uri"].asString().substr(kSession.size());
+            if (const auto why = refusedAsPrivate(Json(rest.substr(0, rest.find('/'))))) {
+                log(LogLevel::Info, "refused resources/read (" + *why + ")");
+                Json data = Json::object();
+                data["reason"] = Json(ai::kPrivateRefusedCode);
+                error = ProtocolError{code::InvalidParams, ai::kPrivateRefusedText, std::move(data)};
+                return Json();
+            }
+        }
         ResourceError re;
         auto read = readResource(params["uri"], options_.workspace, options_.permissions, re);
         if (!read) {
@@ -274,6 +289,31 @@ Json McpServer::initializeResult(const std::string& revision) const {
     return r;
 }
 
+bool toolHoldsNoSong(std::string_view tool) {
+    static const std::set<std::string, std::less<>> kTools{"arrangement.templates", "engines.search", "evolve.operators", "generator.describe",
+                                                            "metrics.catalog", "workspace.close_session", "workspace.list_projects", "workspace.open_session"};
+    return kTools.count(tool) != 0;
+}
+
+std::optional<std::string> McpServer::refusedAsPrivate(const Json& sessionId) const {
+    if (options_.songWorkspace)
+        if (auto no = ai::privateRefusal(options_.songWorkspace->presentPrivateMarks().marks)) return no->code;
+    if (options_.workspace && sessionId.isString() && options_.workspace->holdsPrivateFile(sessionId.asString())) return "private.whole_song";
+    return std::nullopt;
+}
+
+namespace {
+Json privateAnswer() {
+    Json text = Json::object();
+    text["type"] = Json("text");
+    text["text"] = Json(std::string(ai::kPrivateRefusedCode) + ": " + ai::kPrivateRefusedText);
+    Json result = Json::object();
+    result["content"] = Json(JsonArray{std::move(text)});
+    result["isError"] = Json(true);
+    return result;
+}
+}  // namespace
+
 Json McpServer::toolsCall(const Json& params, std::optional<ProtocolError>& error) {
     if (!params.isObject() || !params["name"].isString()) {
         error = err(code::InvalidParams, "Invalid params: tools/call requires a string name");
@@ -299,6 +339,17 @@ Json McpServer::toolsCall(const Json& params, std::optional<ProtocolError>& erro
     }
     audit.sideEffect = sideEffectName(spec->sideEffect);
     audit.capabilities = spec->capabilities;
+    // MG-4339: first of all checks, so that no other answer names anything of a song with private marks.
+    const Json& named = args;
+    const bool holdsNoSong = toolHoldsNoSong(spec->name);
+    if (!holdsNoSong)
+        if (const auto why = refusedAsPrivate(named["session_id"])) {
+            audit.decision = "private";
+            audit.outcome = "not_run";
+            audit_.record(std::move(audit));
+            log(LogLevel::Info, "refused " + spec->name + " (" + *why + ")");
+            return privateAnswer();
+        }
     const std::set<std::string, std::less<>>* restriction = nullptr;
     const Json& cargs = args;  // const access: never inserts keys into the arguments
     if (options_.workspace && cargs["session_id"].isString())
@@ -372,6 +423,15 @@ Json McpServer::toolsCall(const Json& params, std::optional<ProtocolError>& erro
         return Json();
     }
     const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count();
+    if (!holdsNoSong)  // MG-4339: a mark set while the tool ran holds its answer back
+        if (const auto why = refusedAsPrivate(named["session_id"])) {
+            audit.decision = "private";
+            audit.outcome = outcome->isError ? "error" : "ok";
+            audit.durationMs = static_cast<std::int64_t>(ms);
+            audit_.record(std::move(audit));
+            log(LogLevel::Info, "answer of " + spec->name + " held back (" + *why + ")");
+            return privateAnswer();
+        }
     audit.outcome = outcome->isError ? "error" : "ok";
     audit.durationMs = static_cast<std::int64_t>(ms);
     audit_.record(std::move(audit));

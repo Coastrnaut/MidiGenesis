@@ -50,3 +50,17 @@ if(MIDIGENESIS_BUILD_QT)
         mg_private_qtest(private.route.${_slot} mg_studio_tests test_private_routes ${_slot})
     endforeach()
 endif()
+
+# MG-4339: a connected assistant gets nothing of a marked song. The real servers over stdio.
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET midigenesis_mcp)
+    mg_test_program(mg_qt_tests private_marks_mcp mcp/private_marks_mcp_check.cpp)
+    target_link_libraries(private_marks_mcp PRIVATE mg_core mg_workspace_qt Qt6::Test Qt6::Core)
+    target_compile_definitions(private_marks_mcp PRIVATE MG_WS_MCP_EXE="$<TARGET_FILE:midigenesis_ws_mcp>"
+        MG_MCP_EXE="$<TARGET_FILE:midigenesis_mcp>" MG_PRIVATE_PLAN="${PROJECT_SOURCE_DIR}/examples/morning_canon.mgl")
+    set_target_properties(private_marks_mcp PROPERTIES AUTOMOC ON)
+    mg_apply_flags(private_marks_mcp)
+    add_dependencies(private_marks_mcp midigenesis_ws_mcp midigenesis_mcp)
+    foreach(_slot r12_song r12_song_states r12_files)
+        mg_private_qtest(private.route.${_slot} mg_qt_tests private_marks_mcp ${_slot})
+    endforeach()
+endif()

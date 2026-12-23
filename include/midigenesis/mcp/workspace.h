@@ -139,6 +139,8 @@ public:
 
     // Lists *.mgl files under the roots (no symlink or junction escapes) and assigns per-session ids.
     Result<std::vector<const ProjectEntry*>> listProjects(const std::string& sessionId);
+    // MG-4339: true when a plan file that is open in the session came from a song with private parts, read from the file as it is now.
+    bool holdsPrivateFile(const std::string& sessionId);
     // Reads (<= maxProjectBytes), parses and compiles a listed project into session memory.
     Result<const OpenProject*> openProject(const std::string& sessionId, const std::string& projectId);
     // Applies an MGL transaction to a copy of an open project (or of a candidate) and stores the result as a new candidate.

@@ -10,6 +10,8 @@
 #include <sstream>
 #include <system_error>
 
+#include "midigenesis/ai/private_gate.h"
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
@@ -136,6 +138,29 @@ Session* WorkspaceSessions::session(const std::string& sessionId) {
     return it == sessions_.end() ? nullptr : &it->second;
 }
 
+namespace {
+// MG-4339: the file was made from a song with private parts. A file that can't be read counts as one.
+bool privateFile(const fs::path& file) {
+    std::ifstream in(file, std::ios::binary);
+    if (!in) return true;
+    std::ostringstream text;
+    text << in.rdbuf();
+    return in.bad() || isPrivateText(text.str());
+}
+}  // namespace
+
+bool WorkspaceSessions::holdsPrivateFile(const std::string& sessionId) {
+    const Session* s = session(sessionId);
+    if (!s) return false;
+    for (const auto& [id, project] : s->open) {
+        auto entry = s->projects.find(id);
+        std::error_code ec;
+        // A file that has gone can't have become private; what the session holds came from it before.
+        if (entry != s->projects.end() && fs::exists(entry->second.file, ec) && privateFile(entry->second.file)) return true;
+    }
+    return false;
+}
+
 Result<std::vector<const ProjectEntry*>> WorkspaceSessions::listProjects(const std::string& sessionId) {
     Session* s = session(sessionId);
     if (!s) return Error{"mcp.workspace.unknown_session", "unknown or closed session"};
@@ -157,6 +182,7 @@ Result<std::vector<const ProjectEntry*>> WorkspaceSessions::listProjects(const s
             if (!fs::is_regular_file(st) || it->path().extension() != ".mgl") continue;
             fs::path c = fs::canonical(it->path(), e2);
             if (e2 || !within(root, c)) continue;  // junction or other escape
+            if (privateFile(c)) continue;          // MG-4339: its name already says something about the song
             auto known = byFile.find(c);
             std::string id;
             if (known != byFile.end()) {
@@ -189,6 +215,8 @@ Result<const OpenProject*> WorkspaceSessions::openProject(const std::string& ses
     auto pe = s->projects.find(projectId);
     if (pe == s->projects.end()) return Error{"mcp.workspace.unknown_project", "unknown project id in this session; list projects first"};
     if (auto o = s->open.find(projectId); o != s->open.end()) return &o->second;
+    if (std::error_code gone; fs::exists(pe->second.file, gone) && privateFile(pe->second.file))
+        return Error{ai::kPrivateRefusedCode, ai::kPrivateRefusedText};  // MG-4339
     if (s->open.size() + s->songs.size() >= limits_.maxOpenProjects) return Error{"mcp.workspace.too_many_projects", "too many open projects in this session"};
     // Re-check containment at open time (the file may have been replaced by a link since it was listed).
     std::error_code ec;
