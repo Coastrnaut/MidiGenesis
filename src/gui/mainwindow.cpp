@@ -372,6 +372,16 @@ int MainWindow::expireWorkspaceTranscripts() {
 }
 
 void MainWindow::linkAcceptedScore() {
+    // MG-4207 FR-010: the accepted score is linked only to the exchange the approved change came from. An offline or
+    // person's change links nothing (its version already names the offline engine, MG-834); a change whose exchange is
+    // not known (restored from a saved session, or no song record when it was made) links nothing and says so.
+    if (!session_) return;
+    const auto& author = session_->service()->approvedAuthor();
+    if (author && author->kind != orch::ProposalAuthorKind::Provider) return;
+    if (!author || !author->exchange) {
+        noteSessionRecord(tr("The accepted score is not linked: the AI exchange this change came from is not known."));
+        return;
+    }
     auto* svc = doc_->workspaceService();
     auto open = doc_->workerStoreFactory();
     if (!svc || !open) return;
@@ -386,7 +396,7 @@ void MainWindow::linkAcceptedScore() {
         return;
     }
     const ws::ResultLink link{snap->revision.scoreHash, std::nullopt, snap->revision.id};
-    auto linked = ws::linkLatestOpenExchange(*st.value(), spendPeriod_.toStdString(), link);
+    auto linked = ws::ProviderAuditLog(*st.value()).link(*author->exchange, link);
     if (!linked.ok())
         noteSessionRecord(tr("Not kept with the song: the accepted score (%1)").arg(QString::fromStdString(linked.error().code)));
 }

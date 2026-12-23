@@ -96,6 +96,7 @@ public:
             lastStopRaw_ = stopRawOf(resp);
         }
         if (resp.ok && ms > maxMillis_) lateMillis_ = std::max(lateMillis_, ms);  // MG-832: kept, marked late
+        lastExchange_ = resp.recordedExchange;  // MG-4207: the loop's answer is its last call's
         return resp;
     }
     int sent() const { return sent_; }
@@ -105,8 +106,10 @@ public:
     int truncated() const { return truncated_; }
     ai::StopReason lastStop() const { return lastStop_; }
     const std::string& lastStopRaw() const { return lastStopRaw_; }
+    std::optional<std::int64_t> lastExchange() const { return lastExchange_; }
 
 private:
+    std::optional<std::int64_t> lastExchange_;
     ai::ModelProvider& inner_;
     int maxCalls_;
     std::int64_t maxTokens_, maxMillis_;
@@ -477,6 +480,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
                 prov.usage.cacheReadInputTokens += u.cacheReadInputTokens;
             }
             prov.toolCalls += r.toolCallsExecuted;
+            prov.exchange = guard.lastExchange();  // MG-4207
             tools->addToolCalls(r.toolCallsExecuted);
             if (guard.lateMillis() > 0) prov.lateMillis = guard.lateMillis();  // MG-832
             prov.truncatedResponses += guard.truncated();  // MG-1141
@@ -512,6 +516,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
     const ai::StructuredResponse resp = provider.send(req);
     const std::int64_t elapsed = clockMs(budget) - t0;
     ++prov.calls;
+    prov.exchange = resp.recordedExchange;  // MG-4207
     // MG-1141: count an answer stopped at the output limit (with or without text) and keep the last raw stop reason.
     if (!(resp.failure.kind != ai::FailureKind::None && ai::failedBeforeSending(resp.failure))) {
         if (resp.stopReason == ai::StopReason::MaxTokens) ++prov.truncatedResponses;

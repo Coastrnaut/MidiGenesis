@@ -137,9 +137,6 @@ private:
     StoreOpener open_;
 };
 
-// MG-4207: links the newest row of `sessionLabel` that has no result yet (the highest seq; earlier rows stay unlinked).
-// ok(nullopt) when no such row is left. Errors as ProviderAuditLog::link and forSession.
-Result<std::optional<std::int64_t>> linkLatestOpenExchange(WorkspaceStore& store, std::string_view sessionLabel, const ResultLink& link);
 
 // ModelProvider decorator: forwards, then appends one audit entry. An append failure never alters the response; it is
 // counted (auditFailures) and kept (lastAuditError). `attemptSource` names the MG-485 attempt of the exchange.
@@ -158,7 +155,8 @@ public:
     std::optional<Error> lastAuditError() const;
     std::optional<std::int64_t> lastSeq() const { return lastSeq_; }
     // MG-4207: called once after each appended row with its seq and the exchange (as this layer saw it); never after a
-    // failed append, and it cannot alter the response.
+    // failed append, and it cannot alter the answer. After a stored row the response also carries its seq
+    // (StructuredResponse::recordedExchange), so a result can say which exchange it came from.
     using RecordedHook = std::function<void(std::int64_t seq, const mg::ai::StructuredRequest&, const mg::ai::StructuredResponse&)>;
     void setRecordedHook(RecordedHook hook) { hook_ = std::move(hook); }
 
