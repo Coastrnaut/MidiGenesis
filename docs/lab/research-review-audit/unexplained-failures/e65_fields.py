@@ -26,3 +26,14 @@ print("cells", total, "pass", sum(passing.values()), "presets with a pass", {k: 
 print("fields that fail:", dict(fields)); print("sets of failing fields:", dict(single))
 print("section count:", dict(wrong_count)); print("review step:", dict(review)); print("review step against outcome:", dict(by_review))
 print("not restored, reasons:"); [print("  ", v, k) for k, v in counts.most_common(12)]
+# Is a section name that a track uses missing from the brief's own list, exactly when the sections were not put back?
+import re
+word = lambda n: re.sub(r"\W+", "_", n.strip()).upper(); match = Counter()
+for c in cells:
+    made, judged = load(c["create_call"]), load(c["adherence_call"])
+    text = open(f"{base}cells/{c['brief']}-{c['preset']}.mgl", encoding="utf8").read()
+    tr = " ".join(l for l in text.splitlines() if l.startswith("TRACK"))
+    uses = set(re.findall(r"\bIN (\w+) \{", tr)) | {n.strip() for m in re.findall(r"SECTIONS ([\w, ]+)", tr) for n in m.split(",")}
+    asked = {word(d["requested_label"]) for d in judged["plan_vs_brief"]["sections"]["detail"] if d.get("requested_label")}
+    match[("a track names a section that the brief does not have" if uses - asked else "every name is in the brief", "put back" if "sections" in made["review"]["restored"] else "not put back")] += 1
+print("names used by tracks:", dict(match))
