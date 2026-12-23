@@ -45,7 +45,7 @@
 - [x] T024 [US5] `<synthetic>` is no model in src/ai/provider/claude_cli_stream.cpp; the class `limit_reached`; `factory post` refuses unfinished texts; planted faults in tests/qt/test_claude_cli_stream.cpp (FR-019, FR-025, FR-026)
 - [x] T025 [US5] Claude Code's own error message is no reply and no turn, its words are the reason in src/ai/factory/factory_join.cpp and factory_run.cpp; tests in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp (FR-019)
 - [x] T026 [US4] The warning for effort `max` without the setting in src/ai/factory/factory_spec.cpp and src/cli/factory_batch_cli.cpp; tests of the words, of the unchanged `run.json`, request and plan hash in the same two test files; docs/cli/README.md (FR-027)
-- [ ] T027 [US4] The same words in the studio's plan views: src/gui/factory_run_page.cpp and src/gui/factory_ask_view.cpp; test in tests/gui/test_factory_panel.cpp (FR-027)
+- [x] T027 [US4] The same words in the studio's plan views: src/gui/factory_run_page.cpp and src/gui/factory_ask_view.cpp; test in tests/gui/test_factory_panel.cpp (FR-027)
 - [x] T028 [US5] The warning for a join at a line end in src/ai/factory/factory_cells.cpp, and for a post of the imported text in src/orchestration/factory_post.cpp; tests of a line-end join, a join inside a line and a one-reply song in tests/core_standalone/factory_run_check.cpp and tests/cli/factory_from_cell.cmake (FR-021)
 - [x] T029 [US5] The words that tell who accepted a join (nobody yet, the BAR rule, a person), the mark `joined.bar_rule`, and `accept-join` for a join at a line end, in src/ai/factory/factory_join.cpp, factory_run.cpp and factory_cells.cpp; tests in tests/core_standalone/factory_run_check.cpp, tests/cli/factory_from_cell.cmake and tests/cli/factory/test_factory_cli_route.cpp (FR-021, FR-023)
 - [x] T017 [US5] Tests: import and post of a planted two-part song, three refusals, unchanged plain import in tests/cli/factory_from_cell.cmake; limit error with its own code and failed save in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp; run them once against a planted build that reads reply.txt (SC-006)
@@ -54,7 +54,7 @@
 ## Phase 7: The BAR rule and a person's acceptance
 
 - [x] T019 [US4] The BAR rule, exact joins, seam lines and the message with the marked seam in src/ai/factory/factory_join.cpp (FR-013, FR-022)
-- [ ] T020 [US5] `offerJoin`, `acceptJoin` and `withAcceptedJoin` in src/ai/factory/factory_cells.cpp; `factory accept-join` in src/cli/factory_batch_cli.cpp; used by the import, the post, the provenance record and src/gui/factory_ask_view.cpp (FR-023)
+- [x] T020 [US5] `offerJoin`, `acceptJoin` and `withAcceptedJoin` in src/ai/factory/factory_cells.cpp; `factory accept-join` in src/cli/factory_batch_cli.cpp; used by the import, the post, the provenance record and src/gui/factory_ask_view.cpp (FR-023)
 - [x] T021 [US5] The marks in src/ai/factory/factory_run.cpp, src/orchestration/factory_from_cell.cpp, factory_post.cpp and factory_songs.cpp (FR-024)
 - [x] T030 [US4] Repeated lines at a seam: which are joined once and which hold the cell, the lines taken out in the record and the warning, in src/ai/factory/factory_join.cpp, factory_run.cpp and factory_cells.cpp; tests in tests/core_standalone/factory_run_check.cpp; run once against the rule of before, which must fail (FR-028)
 - [x] T022 Tests with synthetic charts in tests/core_standalone/factory_run_check.cpp and the acceptance in tests/cli/factory_from_cell.cmake; run once against a planted build without the BAR rule
@@ -77,12 +77,18 @@ T026), then the BAR rule, a person's acceptance and the studio's warning (T019 t
 
 ## Phase 9: A whole drum line at the seam, and the joined text read as a chart (lead 2026-12-22)
 
-- [ ] T034 Test first with invented funk charts in tests/core_standalone/factory_run_check.cpp: a whole drum line, then a new lane (a line break added, named in the warning); the same pair cut inside a grid (joined inside the line); a join the rule makes that the reader cannot read (held, at the seam); a model's own fault away from the seam (held, not at the seam) per FR-029 and FR-030
-- [ ] T035 Add the line break after a whole drum line in joinTurns, in src/ai/factory/factory_join.cpp per FR-029
-- [ ] T036 Read every joined text as a chart of the run's dialect and hold it with the reader's line and reason, in src/ai/factory/factory_join.cpp and src/ai/factory/factory_run.cpp per FR-030
-- [ ] T037 Run every existing join case (core.factory_run, core.factory_interleave, cli.factory_cli_route, cli.factory_post) and show that no other result changes; planted fault: without the break rule, the whole-drum-line case fails
+- [x] T034 Test first with invented funk charts in tests/core_standalone/factory_run_check.cpp: a whole drum line, then a new lane (a line break added, named in the warning); the same pair cut inside a grid (joined inside the line); a join the rule makes that the reader cannot read (held, at the seam); a model's own fault away from the seam (held, not at the seam) per FR-029 and FR-030
+- [x] T035 Add the line break after a whole drum line in joinTurns, in src/ai/factory/factory_join.cpp per FR-029
+- [x] T036 Read every joined text as a chart of the run's dialect and hold it with the reader's line and reason, in src/ai/factory/factory_join.cpp and src/ai/factory/factory_run.cpp per FR-030
+- [x] T037 Run every existing join case (core.factory_run, core.factory_interleave, cli.factory_cli_route, cli.factory_post) and show that no other result changes; planted fault: without the break rule, the whole-drum-line case fails
 
 ## Accept what the runner joined (independent reader, lead 2026-12-22)
 
-- [ ] T038 [US4] `factory accept-join` takes a join inside a line (seam `inside_line`), one with a repeat taken out and one with an added line break: src/ai/factory/factory_cells.cpp; tests in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp (line end and inside a line, by the real command); docs/cli/README.md (FR-023)
-- [ ] T039 Planted fault: only the older seam kinds `cut_line` and `line_end` are taken; the test of the join inside a line fails; revert after
+- [x] T038 [US4] `factory accept-join` takes a join inside a line (seam `inside_line`), one with a repeat taken out and one with an added line break: src/ai/factory/factory_cells.cpp; tests in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp (line end and inside a line, by the real command); docs/cli/README.md (FR-023)
+- [x] T039 Planted fault: only the older seam kinds `cut_line` and `line_end` are taken; the test of the join inside a line fails; revert after
+
+## Results
+
+Ticked on 2026-12-22 after these results: the 44 tests of 79b9c75c26 (among them core.factory_run, core.factory_interleave, core.factory_reset_wait, cli.factory_reset_wait, test_claude_cli_stream, test_claude_cli_usage_reader, test_factory_panel, test_ai_verbs_gui, cli.factory_post, cli.factory_from_cell) and cli.factory_cli_route on 7b7ccd80e2 (538.48 s). The planted faults were built together on 7b7ccd80e2: with only the older seam kinds taken, core.factory_run and cli.factory_cli_route failed as they should (T039).
+
+Planted fault of T037, 2026-12-23, on main's code 5a4c65af3e, whose gate had passed without the patch (.autonomy/evidence/MG-1807/20261223T064613Z). Four independent faults were in this one build (3910, 3911, 3912, 4119); log C:/GIT/MidiGenesis-tmp/mg4119-logs/planted-main-ctest.log, patch C:/GIT/MidiGenesis-tmp/spec-handover/planted-3912-T037.patch: without the break rule, core.factory_run failed with "a whole drum line, then the next lane: the break is added and named", and with the two checks that read the same joined song. core.factory_run, core.factory_interleave, cli.factory_cli_route and cli.factory_post passed in the gate named above, so no other join result changed.
