@@ -127,7 +127,7 @@ refusal(dry good bad "^track t2 \"Second\" " --dry-run)
 # ---- warned and quiet ----
 # The warning of the compiler and the entry of the list; `none` for the good song.
 set(_warning_silent "mgl[.]compile[.]engine_fallback: .*BASS.* silent")
-set(_warning_swapped "mgl[.]compile[.]engine_fallback: .*BASS.* played")
+set(_warning_swapped "mgl[.]compile[.]engine_fallback: .*BASS.* written by fallback engine")
 function(expect_warning what name silent_flag)
     if("${name}" STREQUAL "good")
         expect_no_text(out "engine_swaps|track_warnings|missing_tracks|engine_fallback" "${what}")
