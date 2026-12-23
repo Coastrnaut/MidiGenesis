@@ -45,6 +45,13 @@
       "reason": "MG-2778 macOS deployment target in CMakePresets.json (backlog.r8_505.ac01/ac02). A planted copy that is accepted, or a refusal of the real file, prints a FAIL line and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every planted copy was refused and the real file passed, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "ws-title-chain-mg4120",
+      "programs": [
+        "ws_mg4120_title_chain.cmake"
+      ],
+      "reason": "MG-4120 create, compose with a stated title, export, promote and export again through midigenesis_ws. Every unexpected exit code, missing JSON field, part not taken, missing branch or MIDI file without the expected title or metre bytes ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every step passed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "ws-export-compact-mg3851",
       "programs": [
         "ws_export_compact.cmake"
