@@ -1055,6 +1055,8 @@ Result<LlmPlanCheck> builtInPlan(const PlanDraft& base) {
     LeadResult lead = planComposition(withNames);
     if (!lead.ok()) lead = planComposition(full);  // a genre or mood the lead composer does not know
     if (!lead.ok()) return fail("orch.llmplan.offline", "the built-in planner could not plan this brief: " + lead.error.message);
+    // MG-3986: the planner chose its own key; the brief's is put in here, as it is for the song, so the two are not said to differ.
+    if (const auto key = planKeyFromText(base.brief.key); key.ok()) lead.plan->plan.key = key.value();
     auto text = mgl::formatText(lead.plan->plan);
     if (!text.ok()) return fail("orch.llmplan.offline", "the built-in plan could not be written as MGL");
     auto check = checkLlmPlanReply(*text.text, base);

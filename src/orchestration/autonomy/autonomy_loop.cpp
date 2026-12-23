@@ -163,6 +163,12 @@ Json seamValues(const Composition& c) {
 
 std::optional<PlanTextError> checkPlanText(const std::string& text, std::uint64_t seed, bool guardPadBass) {
     Realised r = realise(text, seed, {guardPadBass, {}});
+    if (r.project && r.project->score.tracks.empty()) {
+        PlanTextError none;
+        none.code = "orch.auto.loop.no_part";
+        none.message = "the text names no part (TRACK), so it gives no song";
+        return none;
+    }
     if (r.project) return std::nullopt;
     return r.error;
 }

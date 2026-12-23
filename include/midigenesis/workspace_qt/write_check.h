@@ -20,11 +20,7 @@ struct WriteCheckFacts {
     std::vector<std::string> problems;
 };
 
-// MG-4114: a report line naming a damaged stored object ("ws.blob.corrupt <hash>", ...) gets the newest version using the
-// object, its date, names and the part. One index per call, built only when a line names damage.
-void nameDamageLines(WorkspaceStore& store, std::vector<std::string>& lines);
-
-// The full facts: integrity problems, then the history problems (MG-4050), lines named. Unknown when the integrity check
+// The full facts: integrity problems, then the history problems (MG-4050), damaged versions named (nameDamageLines, damage_context.h). Unknown when the integrity check
 // itself fails.
 WriteCheckFacts writeCheckFacts(SqliteWorkspaceStore& store);
 

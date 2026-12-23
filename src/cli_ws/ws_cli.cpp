@@ -175,8 +175,6 @@ std::string namedDamage(const Ctx& c, const Error& e) {
     return withDamageContext(*store.value(), e.code, e.message);
 }
 
-// MG-4114: the same words on report lines are ws::nameDamageLines (write_check.h, MG-4384), shared with midigenesis_ws_mcp.
-
 int refuse(Ctx& c, const Error& e, int code = -1) {
     const int exit = code >= 0 ? code : exitCodeFor(e.code);
     const std::string message = namedDamage(c, e);

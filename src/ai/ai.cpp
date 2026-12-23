@@ -1194,10 +1194,10 @@ std::string promptReading(const ConstraintSet& c) {
 std::vector<std::string> unsupportedPromptWords(const std::string& prompt, RequestReading reading) {
     const std::vector<PromptWord> words = promptWords(prompt);
     if (words.empty() || words.size() > kUnsupportedWordLimit) return {};
-    const auto compile = [&](const std::string& t) { return compilePrompt(t, PromptKeyGrammar::Current, PromptTempoGrammar::Current, reading); };
-    const ConstraintSet whole = compile(prompt);
+    const auto read = [&](const std::string& t) { return compilePrompt(t, PromptKeyGrammar::Current, PromptTempoGrammar::Current, reading); };
+    const ConstraintSet whole = read(prompt);
     const std::string asWritten = promptReading(whole);
-    const std::string nothing = promptReading(compile(""));
+    const std::string nothing = promptReading(read(""));
     std::set<std::string> done;  // common, genre-phrase or already listed words (lower case)
     for (const auto& w : promptWords(whole.presetResolution.matchedPhrase)) done.insert(lower(whole.presetResolution.matchedPhrase.substr(w.at, w.size)));
     std::vector<std::string> out;
@@ -1207,8 +1207,8 @@ std::vector<std::string> unsupportedPromptWords(const std::string& prompt, Reque
         if (commonPromptWord(key) || done.count(key)) continue;
         std::string blanked = prompt;
         blanked.replace(w.at, w.size, w.size, 'x');
-        if (promptReading(compile(blanked)) != asWritten) continue;  // the word has an effect here
-        if (promptReading(compile(word)) != nothing) continue;        // the word is read on its own (also elsewhere)
+        if (promptReading(read(blanked)) != asWritten) continue;  // the word has an effect here
+        if (promptReading(read(word)) != nothing) continue;        // the word is read on its own (also elsewhere)
         done.insert(key);
         out.push_back(word);
     }
@@ -1259,9 +1259,9 @@ std::vector<std::string> requestNoteLines(const ConstraintSet& c) {
 std::vector<std::string> earlierReadingDifferences(const std::string& prompt) {
     std::vector<std::string> out;
     if (!requestReadingsDiffer(prompt, RequestReading::Earlier, kNewestRequestReading)) return out;
-    const auto compile = [&](RequestReading r) { return compilePrompt(prompt, PromptKeyGrammar::Current, PromptTempoGrammar::Current, r); };
-    const ConstraintSet earlier = compile(RequestReading::Earlier), newest = compile(kNewestRequestReading);
-    if (promptReading(compile(RequestReading::WholeWords)) != promptReading(earlier))
+    const auto read = [&](RequestReading r) { return compilePrompt(prompt, PromptKeyGrammar::Current, PromptTempoGrammar::Current, r); };
+    const ConstraintSet earlier = read(RequestReading::Earlier), newest = read(kNewestRequestReading);
+    if (promptReading(read(RequestReading::WholeWords)) != promptReading(earlier))
         for (const auto& w : wordsReadInside(prompt)) out.push_back("\"" + w.word + "\" counts inside \"" + w.inside + "\"");
     if (earlier.meter && earlier.meterSource == "explicit" && earlier.meterText != newest.meterText)
         out.push_back("\"" + earlier.meterText + "\" is the metre");

@@ -422,7 +422,22 @@ void TestAiSongFlow::editedKeyAndNameAreUsedOrRefused() {
 
         orch::PlanDraft unreadable = approved.draft;  // as an older version could store it
         unreadable.brief.key = "H sharp-ish";
-        QVERIFY(plans.save(*view->adoptedPlan, unreadable, approved.record.headHash, orch::TaskActor::user()).ok());
+        const auto refused = plans.save(*view->adoptedPlan, unreadable, approved.record.headHash, orch::TaskActor::user());
+        QVERIFY(!refused.ok());
+        QCOMPARE(QString::fromStdString(refused.error().code), QString("orch.plan.started"));  // so it is written into the store itself
+        const std::string subject = svc->info().id.str(), bytes = orch::planDraftToJson(unreadable).dump();
+        auto tx = svc->store().write().take();
+        QVERIFY(tx->writeBlobs().put(ws::BlobKind::Brief, bytes).ok());
+        Json revision = Json::object();
+        revision["schema"] = Json(orch::kPlanEventSchema);
+        revision["plan"] = Json(*view->adoptedPlan);
+        revision["hash"] = Json(orch::planDraftHash(unreadable));
+        revision["parent"] = Json(approved.record.headHash);
+        revision["name"] = Json(unreadable.name);
+        revision["actor"] = Json("user");
+        ws::IdGenerator ids;
+        QVERIFY(tx->appendEvent(ws::EventRecord{ids.next<ws::IdKind::Event>().take(), orch::kPlanRevisionEvent, subject, revision.dump(), ws::utcNow()}).ok());
+        QVERIFY(tx->commit().ok());
     }
     MainWindow w(opts(d, "edits.mgworkspace"));
     w.show();

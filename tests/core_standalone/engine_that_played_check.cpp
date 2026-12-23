@@ -158,7 +158,7 @@ int list() {
 // af_ground_bass needs five bars: section A (8 bars) is its own, section B (2 bars) is not.
 gen::ComposeRequest groundBass(const std::string& form) {
     gen::ComposeRequest r;
-    r.preset = "nocturne";
+    r.preset = "rock";
     r.form = form;
     r.strategyOverride[TrackRole::Bass] = "af_ground_bass";
     r.seed = 3;
