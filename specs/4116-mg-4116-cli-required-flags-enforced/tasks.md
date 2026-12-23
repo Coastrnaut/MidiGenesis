@@ -67,6 +67,7 @@
 - [ ] T032 [P] [US1] The list test everyPlaceThatStartsClaudeCodeIsKnown in tests/qt/test_claude_cli_flags.cpp (FR-012)
 - [ ] T033 [P] [US1] Tests in tests/qt/test_claude_cli_studio_route.cpp: a stored help of another file, a help that prints nothing or never ends, a launcher script whose version changes
 - [ ] T034 Planted faults as patches outside the repository (planted-4116-*.patch): the Run page without the check, the Ask view without the check, an old report kept after a file change, the check before every song left out, `--max-turns` always passed, a table row removed; save the failing test lines of each
+  Plant table correction (joint run, 23 December): planted-4116-run-goes-on-after-refusal.patch (the run goes on after a refused check) is proven by cli.factory_cli_route only, which tests the person's way (song 2 refused with `cli.flags_missing`, no further song tried); core.factory_run has no case for a refused check, so it stays green under that plant and is not one of its tests.
 
 ## Phase 7: Polish
 
