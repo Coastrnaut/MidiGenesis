@@ -91,3 +91,12 @@ No test or document expects exit 7 for a track or bars that neither song has.
 | tests/cli/studio/branch/studio_branch_core_check.cpp:653-664 | --track, --bars 2-2 | applied, pitches | one parent when a rest stays; no assertion reads parents |
 
 No existing test expects two parents after a limited merge; none is changed. Checked again by the build run (RESUME).
+
+The build run (2026-12-23) found two existing cases that expected the consequence of today's rule rather than the parent
+count: after a merge limited to the bass track, the draft's organ was "missing here and changed there", one whole-track
+question. Under the new rule the organ is the draft's rest and arrives without a question. Changed only there:
+
+| Test | Old value | New value |
+|---|---|---|
+| tests/core_standalone/workspace_selective_merge_check.cpp, the "again" case with `leftOut` | 1 conflict, whole track, answered take_incoming | clean; the organ equals the draft's; the strings stay |
+| tests/core_standalone/workspace_selective_merge_check.cpp, checkLeftOutTrackThenThirdVersion | 1 conflict, answered take_incoming | clean; the organ equals the draft's; the flute stays |
