@@ -15,7 +15,7 @@
 ## Phase 2: Registration and evidence
 
 - [X] T004 Register `docs.bench_field_name` in `tests/repo_check/CMakeLists.txt` and add its row in `tests/test-audit.tsv` (the disposition table holds governance tests only).
-- [ ] T005 Run the test `docs.bench_field_name` (quickstart.md). Run deferred to the final test run.
+- [X] T005 Run the test `docs.bench_field_name` (quickstart.md). Run deferred to the final test run. (met: it passed in the gate on 2545c2dbc6, judged by the independent reader 2026-12-23)
 
 ## Dependencies
 

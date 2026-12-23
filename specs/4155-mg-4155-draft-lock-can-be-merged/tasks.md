@@ -68,8 +68,10 @@
 - [X] T009 Register in `tests/merge_faults_r7.cmake`:
   - `ws.mg4155_draft_lock_merge`: mg_core, PASS "mg4155_draft_lock_merge_check: OK";
   - `ws.mg4155_draft_lock_mcp`: mg_mcp, PASS "mg4155_draft_lock_mcp_check: OK".
-- [ ] T010 After the gate: build only the targets (`mg_core_tests`, `midigenesis_ws`) through the token, `-j 5`. Run the
-  regex through the test pool.
+- [X] T010 After the gate: build only the targets (`mg_core_tests`, `midigenesis_ws`) through the token, `-j 5`. Run the
+  regex through the test pool. (met: built and run by the gate on 2545c2dbc6, not by a token run: ws.mg4155_draft_lock_merge,
+  ws.mg4155_draft_lock_mcp, ws.merge_song_parts, core.workspace_selective_merge_standalone,
+  core.workspace_merge_conflicts_standalone, mcp.r6_promote_merge passed, judged by the independent reader 2026-12-23)
 
 ## Dependencies
 

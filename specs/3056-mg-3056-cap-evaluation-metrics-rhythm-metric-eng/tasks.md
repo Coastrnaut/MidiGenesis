@@ -5,7 +5,7 @@
 - [x] T003 [US1] Show it in `src/cli/main.cpp` and the Quality panel `src/gui/panels.cpp` (FR-004)
 - [x] T004 [US2] Show it in `src/mcp/tools/evaluation_tools.cpp` and `src/orchestration/song_tools.cpp` (FR-004)
 - [x] T005 Register the test and its audit row; compile
-- [ ] T006 Run the test. Run deferred to the final test run.
+- [X] T006 Run the test. Run deferred to the final test run. (met: analysis.playing_report passed in the gate on 2545c2dbc6, judged by the independent reader 2026-12-23)
 
 T002 before T003 and T004.
 
