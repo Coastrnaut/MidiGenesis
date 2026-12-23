@@ -1,6 +1,6 @@
 # MG-4046: requirement by requirement
 
-Each row was judged by reading the code and the assertion. Whether the tests pass is in results.md.
+Each row was judged by reading the code and the assertion. Whether the tests pass is in C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4046-results.md.
 
 | Requirement | Code | Assertion read | Verdict |
 |---|---|---|---|
@@ -17,6 +17,6 @@ Each row was judged by reading the code and the assertion. Whether the tests pas
 | SC-001 | as FR-001, FR-003 | `briefReplyIsNamed`: both ways, one key | met |
 | SC-002 | as FR-004, FR-006 | `unsavedBriefReply`, `savedReplyThatIsGone`, `sendWithoutText` | met |
 | SC-003 | as FR-003 | `briefReplyIsNamed`: sends, song, record | met |
-| SC-004 | none, it is about the tests | planted fault 4046a in results.md | met |
+| SC-004 | none, it is about the tests | planted fault 4046a in C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4046-results.md | met |
 | AC-1 | as FR-001, FR-003 | `briefReplyIsNamed` | met |
 | AC-2 | as FR-004 | `unsavedBriefReply`, `savedReplyThatIsGone` | met |
