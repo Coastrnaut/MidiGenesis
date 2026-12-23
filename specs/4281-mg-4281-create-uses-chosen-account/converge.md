@@ -1,18 +1,4 @@
-# Analysis: MG-4281
-
-Read across spec.md, plan.md and tasks.md on 2026-12-23, before the code was written.
-
-| ID | Kind | Severity | Where | Finding | Done |
-|---|---|---|---|---|---|
-| E1 | Coverage | HIGH | FR-001, T003 | Vary, Regenerate and Revise with AI had no test of their own | test `region_action_uses_chosen_account` added to T003 |
-| E2 | Coverage | MEDIUM | US2 scenario 2, T006 | an unreadable file was covered only by an empty one | test `unreadable_key_file_refused` added to T006 |
-| E3 | Coverage | MEDIUM | FR-007 | no task checked that a message holds no key and no full path | check added to T006 |
-
-Coverage: FR-001 T003-T005; FR-002 T006-T008; FR-003 T006, T007; FR-004 T004, T006; FR-005 T003, T004; FR-006 T009-T011;
-FR-007 T006; FR-008 T003, T006, T009, T012; SC-001 T003; SC-002 T006; SC-003 T009; SC-004 T013. No requirement without a task, no
-task without a requirement, no conflict with the constitution (principles II, III, V, VII).
-
-## Converge (2026-12-23, read from the code; nothing is built or run yet)
+# Converge: MG-4281 (2026-12-23, read from the code; nothing is built or run yet)
 
 Lines are those of commit acc286fa98. Tests are slots of `tests/gui/test_mg4281_create_account.cpp`. Shown: C = `src/gui/ai_connection.cpp`, P = `src/gui/panels.cpp`.
 
@@ -37,3 +23,5 @@ Lines are those of commit acc286fa98. Tests are slots of `tests/gui/test_mg4281_
 
 One gap found: two edge cases had no test (T014, now written). Open: red on the old code, green on the fix and the two planted
 faults, all three only after the lead's build go.
+
+The analysis (findings and coverage) that held this table moved out of the repository to C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4281/analysis.md.
