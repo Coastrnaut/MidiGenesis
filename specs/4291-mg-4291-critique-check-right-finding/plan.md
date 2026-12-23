@@ -7,7 +7,8 @@
 ## Summary
 
 A finding becomes a fact with its first bar, last bar and track. The matcher chooses the fact by its place first and compares the value afterwards. The step that put one
-fact in front of the others before the matcher ran is removed, because the matcher now chooses itself. Every caller goes through the same function, so no caller changes.
+fact in front of the others before the matcher ran is removed, because the matcher now chooses itself. Every caller goes through the same function, so no caller changes its
+labels. A sentence with a track and no place is compared with nothing. Every answer with labels names the version of the checker.
 
 ## Technical Context
 
@@ -27,7 +28,7 @@ fact in front of the others before the matcher ran is removed, because the match
 
 **Constraints**: frozen set of 600 statements with unchanged labels; Qt-free core; output members are only added
 
-**Scale/Scope**: 4 source files, 2 headers, 1 MCP schema, 4 test files, 3 lists that follow the MCP schema, 1 page
+**Scale/Scope**: 7 source files, 2 headers, 1 MCP tool, 5 test files, 1 golden answer, 3 lists that follow the MCP schema, 1 page
 
 ## Constitution Check
 
@@ -58,12 +59,15 @@ include/midigenesis/orchestration/critique_check_match.h    first bar, last bar 
 src/orchestration/critique_check_match.cpp                  choice by place, then value; reading bars and track from JSON
 include/midigenesis/orchestration/critique_check_guard.h    the description of the choice
 src/orchestration/critique_check_guard.cpp                  findings keep bars and track; printed facts carry them; the reordering is removed
-src/orchestration/critique_evidence.cpp                     the source names the finding's own bars
-src/mcp/tools/critique_check_tools.cpp                      the input accepts bars and track of a fact
+src/orchestration/critique_evidence.cpp                     the source names the finding's own bars; the error rates name the version
+src/orchestration/independent_critic.cpp                    a report with checked text names the version
+src/cli/studio/studio_critique_check.cpp, studio_critique_consistency.cpp   the version in the answers and their descriptions
+src/mcp/tools/critique_check_tools.cpp                      the input accepts bars and track of a fact; the output names the version
 docs/cli/README.md                                          "Evidence behind a critique": how a place is compared
 tests/r6/critique/check/right_finding_check.cpp             new: facts, song, MCP tool, studio command
 tests/cli/studio/critique/critique_check.cpp, critique.cmake   the marks on a local model's comment; registration
-tests/r6/critique/check/critique_sources.cmake              facts with bars through the executable
+tests/r6/critique/check/critique_sources.cmake              facts with bars and the version through the executable
+tests/r6/critique/check/golden-check.json, tests/r6/critique/consistency/r6_critique_consistency.cmake   the version
 tests/fixtures/mcp/interop/tools.catalog.txt, tests/cli/studio/toolsafety/census.golden.json, tests/ai/boundary/free-text-fields.tsv
 ```
 

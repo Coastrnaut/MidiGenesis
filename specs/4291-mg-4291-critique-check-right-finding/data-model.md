@@ -9,6 +9,10 @@
 | `track` | the track, for a finding about one track | the track is not judged |
 | `section` | the section the finding starts in; for display and for facts without bars | no section |
 
+## A sentence without a place
+
+With the word "track" and a value, or above or below the median: `not_checkable`, `track_without_place`. Without the word "track": compared with the value of the whole song, as before.
+
 ## Choice for one sentence with a place
 
 1. Take the located facts of the sentence's measure. None: `unsupported`, `no_fact`.

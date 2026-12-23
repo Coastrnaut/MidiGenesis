@@ -154,3 +154,18 @@ in critique_evidence.cpp after line 79 moved. **Nothing was compiled and no test
 | SC-003 the 50 wrong-bar statements | | core.r6_critique_match, core.critique_rates | by calculation all 50 stay; not run in the changed program |
 
 - [ ] T035 Build once and run the tests of phases 1 to 9 together; tick from that log only, per FR-015 and SC-003 (partial), tests/cli/studio/critique/critique.cmake
+
+## Phase 11: After the independent reading (2026-12-23)
+
+**Goal**: FR-014 for every answer with labels, FR-016. The tests come first, in one commit without the code.
+
+- [ ] T036 [US3] Test: the command, the MCP tool, the error rates and the consistency check name version 2; a report whose comment could not be checked names none, tests/r6/critique/check/right_finding_check.cpp, tests/r6/critique/check/critique_sources.cmake, tests/r6/critique/check/golden-check.json and tests/r6/critique/consistency/r6_critique_consistency.cmake
+- [ ] T037 [US4] Test: a sentence with a track and no place is not checkable, with the value of the whole song, with that of a finding and with any other value; above the median too; its source says why; with bars or a section nothing changes; without the word "track" the whole song counts, tests/r6/critique/check/right_finding_check.cpp
+- [ ] T038 [US3] The version in every answer with labels and in its description (FR-014), src/orchestration/critique_check_guard.cpp, src/orchestration/critique_evidence.cpp, src/orchestration/independent_critic.cpp, src/cli/studio/studio_critique_check.cpp, src/cli/studio/studio_critique_consistency.cpp and src/mcp/tools/critique_check_tools.cpp
+- [ ] T039 [US4] The rule in the matcher and the sentence of the source (FR-016), src/orchestration/critique_check_match.cpp and src/orchestration/critique_evidence.cpp
+- [ ] T040 The line of the tool in tests/fixtures/mcp/interop/tools.catalog.txt follows the output description
+- [ ] T041 Both rules on the public page, docs/cli/README.md
+- [ ] T042 Planted faults as patches in C:/GIT/MidiGenesis-tmp/spec-handover, each with the test that must fail; every patch must apply to the branch: planted-4291-check-no-version.patch, planted-4291-rates-no-version.patch, planted-4291-consistency-no-version.patch, planted-4291-unchecked-version.patch and planted-4291-track-whole-song.patch; from before and in no task yet: planted-4291-no-version.patch, planted-4291-one-bar-late.patch, planted-4291-section-touch.patch, planted-4291-source-of-section.patch and planted-4291-bars-inside.patch
+- [ ] T043 Run T035 with these tests, and every planted fault (log)
+
+T036 and T037 come before T038 and T039. T040 follows T038. T042 and T043 need all code.

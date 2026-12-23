@@ -56,3 +56,15 @@
 - Check on the frozen set before the change: the 600 statements were split and matched with the existing build, and the new rule was applied to its answers. All 50 wrong-bar statements
   stay contradicted, `locator`: 30 state a value that belongs to a finding of the song, 20 state no value. No other statement changes.
 - A section the song does not have is tested before the value: "in the chorus" with the value of CHORUS_1 would otherwise be called a wrong place.
+
+## R9: A track without bars or a section
+
+- Decision (the lead): not checkable. Before, such a sentence was compared with the value of the whole song, and nobody was told.
+- The word "track" itself decides, not the word after it: "the BASS track's density" and "on track BASS" mean the same. "This track" can mean the song; that is not clear either.
+- Check before the change: none of the 600 frozen statements holds the word "track" (4 hold "across tracks", which is part of a measure's name), so no label changes.
+- Alternatives considered: compare with the findings of that track. A track can have several, over other bars, and the sentence does not say which.
+
+## R10: The version in every answer
+
+- Decision (the lead): the number stands in every answer with labels. `mg.critique.check/1`, `mg.critique.rates/1` and `mg.critique.consistency/1` keep their names; a member is added.
+- The output description of the MCP tool names the member, so its line in `tools.catalog.txt` changes again; the input is not touched by this.

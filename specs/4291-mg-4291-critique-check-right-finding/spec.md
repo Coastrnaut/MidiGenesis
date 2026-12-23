@@ -26,10 +26,14 @@ No person was asked. Each answer is the careful and reversible default.
 - Q: Which mark does a sentence get when no finding of its measure is at its place? → A (the lead, asked by research; it replaces the first answer, "contradicted" in every case): it
   depends on the value. If the value belongs to a finding of this measure elsewhere: "contradicted: locator", the typical wrong bar. If it belongs to no finding of this measure:
   "unsupported: no_finding_at_place", because the check knows nothing about that place. A sentence without a value stays "contradicted: locator" (FR-004, FR-015).
-- Q: What if the sentence names a section that the song does not have, for example "in the chorus" when the sections are called CHORUS_1 and CHORUS_2? → A (the lead): "unsupported",
+- Q: What if the sentence gives a value and names a section that the song does not have, for example "in the chorus" when the sections are called CHORUS_1 and CHORUS_2? → A (the lead): "unsupported",
   with the same reason. The check cannot know which section is meant (FR-015).
 - Q: How can marks made before this change be told from marks made after it? (added by the lead the same day) → A: A new report with marks names the version of the checker, 2.
   A report without a version was made by version 1. Stored reports are not changed (FR-014).
+- Q: Do the other answers with labels name the version too: the command, the MCP tool, the error rates and the consistency check? (after the independent reading) → A (the lead): Yes, every one.
+  A comment that could not be checked has no labels and names no version (FR-014).
+- Q: What is a sentence compared with that names a track, but no bars and no section? → A (the lead, after research's rule): with nothing. It is not clear whether it means the whole song or
+  one finding of that track, so it is "not checkable: track_without_place", and never compared with the value of the whole song without saying so (FR-016).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -99,6 +103,8 @@ A comment says "in the chorus" and gives no bars. Several findings can lie in th
 
 1. **Given** two findings of one measure in one section, **When** a sentence names the section and the value of either, **Then** it is supported.
 2. **Given** the same song, **When** the value fits none of the findings in that section, **Then** the sentence is contradicted with the reason "number".
+3. **Given** a sentence with a value that names a track, but no bars and no section, **When** it is checked, **Then** it is not checkable with the reason "track_without_place", whatever the
+   value is, and it carries no mark.
 
 ### Edge Cases
 
@@ -106,9 +112,10 @@ A comment says "in the chorus" and gives no bars. Several findings can lie in th
 - A song without sections: findings still have bars, so sentences about bars can be checked.
 - Two sections with the same name: a finding inside either of them counts for that name.
 - A sentence names a section and bars: both must fit the finding.
-- A sentence names a track that no finding carries: the track is not judged, as today.
+- A sentence with bars or a section names a track that no finding carries: the track is not judged, as today.
+- A sentence names a track without bars or a section ("on track BASS", "the BASS track's", "this track"): not checkable, also when no finding carries the name.
 - The measured facts that one check prints are given to the next check as its facts: the labels are the same.
-- "In the chorus" for a section called CHORUS_1: a known limit. The sentence is unsupported, not contradicted.
+- "In the chorus" with a value, for a section called CHORUS_1: a known limit. The sentence is unsupported, not contradicted. Without a value it stays contradicted (FR-004).
 - A finding across two sections and a sentence that names only one of them: not supported, because the value was measured over both.
 
 ## Requirements *(mandatory)*
@@ -121,7 +128,7 @@ A comment says "in the chorus" and gives no bars. Several findings can lie in th
 - **FR-004**: When a finding fits the place but not the value, the sentence MUST be contradicted with the reason `number`. When no finding fits the place, but the value belongs to a finding
   of this measure elsewhere, or the sentence has no value, it MUST be contradicted with the reason `locator`.
 - **FR-005**: A sentence that names only a section MUST be compared with every finding whose bars all lie in a section of that name. A sentence that names a section and bars must fit both.
-- **FR-006**: When a sentence names a track that a finding carries, a finding of another track MUST NOT count as its place.
+- **FR-006**: When a sentence with bars or a section names a track that a finding carries, a finding of another track MUST NOT count as its place.
 - **FR-007**: A fact without bars MUST be judged as before: by its section, or by bars inside that section.
 - **FR-008**: The printed facts of a check MUST carry bars and track of each finding, and the check MUST accept them again as given facts, on the command line and through the MCP tool.
 - **FR-009**: The source shown for a sentence MUST name the bars of the finding itself, not those of the section.
@@ -129,9 +136,12 @@ A comment says "in the chorus" and gives no bars. Several findings can lie in th
 - **FR-011**: Recorded results MUST NOT be rewritten. A stored critique keeps the labels it was stored with and stays readable.
 - **FR-012**: The labels and counts on the frozen set of 600 labelled statements MUST stay as recorded.
 - **FR-013**: The command reference (`docs/cli/README.md`, "Evidence behind a critique") MUST say how the place of a sentence is compared.
-- **FR-014**: A new critic report that holds marks or checked claims MUST name the version of the checker (`checker_version`, now 2). A report without it counts as made by version 1.
+- **FR-014**: Every new answer that holds labels MUST name the version of the checker (`checker_version`, now 2): the command, the MCP tool, the error rates, the consistency check, and a critic
+  report with a checked comment or checked claims. A report whose comment could not be checked, and which has no checked claims, MUST NOT name one. An answer without it counts as made by version 1.
 - **FR-015**: When no finding fits the place and the value belongs to no finding of this measure, the sentence MUST be unsupported with the reason `no_finding_at_place`. The same holds for a
   sentence with a value that names a section the song does not have. The command and the MCP tool show the reason.
+- **FR-016**: A sentence that names a track, but no bars and no section, MUST NOT be compared with a value of the whole song. When it gives a value, or says above or below the median, it MUST be
+  not checkable with the reason `track_without_place`, and the source MUST say why.
 
 ### Key Entities
 
@@ -152,5 +162,7 @@ A comment says "in the chorus" and gives no bars. Several findings can lie in th
 - "True" means equal to what the critic measured. Whether the critic measures well is not part of this feature.
 - The facts of a song hold only findings, not every bar. A right value for a bar without a finding can therefore not be confirmed; it is
   unsupported, not wrong. By chance such a value can equal a finding elsewhere; then it is still called a wrong place.
+- Only the first word of a track's name is compared; tracks with the same first word count as one. A finding without a track fits every track.
+- A sentence that names a track without the word "track" is read as before: a name in capital letters counts as the name of a section.
 - The check had no version number until now. The rules before this change count as version 1. The output forms keep their names, because members are only added.
 - The parent features are MG-741 (matcher), MG-747 (check and marks), MG-749 (consistency) and MG-2705 (sources and rates). All are passed, so this change has its own id.
