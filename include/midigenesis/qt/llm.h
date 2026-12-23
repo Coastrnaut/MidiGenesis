@@ -16,6 +16,7 @@
 #include <map>
 #include <optional>
 #include <optional>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -87,6 +88,9 @@ struct GuardedHttpResult {
     bool timedOut = false, cancelled = false, tooLarge = false, networkError = false;
     bool idleTimedOut = false;  // MG-175: no bytes for idleTimeoutMs while streaming
     bool stoppedByReader = false;  // MG-175: onChunk returned false (the reader had what it needed or failed)
+    // MG-4227: the person's current network settings (liveNetwork) refused the call while it was running, Offline for
+    // example: the call was stopped as a cancel is (what it sent stays sent and is never resent), with this refusal.
+    std::optional<PolicyDecision> liveRefusal;
     qint64 streamedBytes = 0;
     // RP-179 (C12-R3): the whole request body was handed to the connection (uploadProgress reached the body size).
     // A transport error after that has an uncertain outcome (net.uncertain_delivery): the request may have been

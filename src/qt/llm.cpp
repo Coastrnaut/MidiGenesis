@@ -197,6 +197,25 @@ PlainHttpResponse parsePlainHttpResponse(const QByteArray& raw, bool atEof) {
 // connection ends the request at its first socket error: never retried, never resent, no proxy, no other address
 // than the one the policy admitted. HTTPS stays on QNetworkAccessManager (certificate checks, MG-170); the networking
 // policy, resolved-address checks, timeout, cancellation and size bound are the same as for every other request.
+// MG-4227: while a call runs, the person's current settings are read again about every 250 ms (not more often: each
+// read opens the settings afresh). A refusal ends the call that is already running, the local ones included.
+class LiveNetworkWatch {
+public:
+    explicit LiveNetworkWatch(const GuardedHttpRequest& r) : r_(r) { since_.start(); }
+    bool refused(GuardedHttpResult& out) {
+        if (!r_.liveNetwork || since_.elapsed() < 250) return false;
+        since_.restart();
+        const PolicyDecision d = evaluateAtSendTime(r_.url, r_.network, r_.liveNetwork);
+        if (d.allowed) return false;
+        out.liveRefusal = d;
+        return true;
+    }
+
+private:
+    const GuardedHttpRequest& r_;
+    QElapsedTimer since_;
+};
+
 void plainHttpGet(const GuardedHttpRequest& r, const std::atomic<bool>& cancel, GuardedHttpResult& out) {
     const QUrl& url = out.decision.url;
     QByteArray target = url.path(QUrl::FullyEncoded).toUtf8();
@@ -224,8 +243,10 @@ void plainHttpGet(const GuardedHttpRequest& r, const std::atomic<bool>& cancel, 
     idle.setSingleShot(true);
     QObject::connect(&deadline, &QTimer::timeout, &loop, [&] { out.timedOut = true; stop(); });
     QObject::connect(&idle, &QTimer::timeout, &loop, [&] { out.timedOut = out.idleTimedOut = true; stop(); });
+    LiveNetworkWatch live(r);  // MG-4227
     QObject::connect(&poll, &QTimer::timeout, &loop, [&] {
         if (cancel.load() || (r.shouldCancel && r.shouldCancel())) { out.cancelled = true; stop(); }
+        else if (live.refused(out)) stop();
     });
     QObject::connect(&socket, &QTcpSocket::connected, &loop, [&] { socket.write(request); });
     QObject::connect(&socket, &QTcpSocket::readyRead, &loop, [&] {
@@ -378,8 +399,10 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     QTimer poll;
     QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
     QObject::connect(&deadline, &QTimer::timeout, &loop, [&] { out.timedOut = true; reply->abort(); });
+    LiveNetworkWatch live(r);  // MG-4227
     QObject::connect(&poll, &QTimer::timeout, &loop, [&] {
         if (cancel.load() || (r.shouldCancel && r.shouldCancel())) { out.cancelled = true; reply->abort(); }
+        else if (live.refused(out)) reply->abort();
     });
     // MG-175: streaming reader with an idle bound; 2xx bytes go to onChunk, error bodies are collected (bounded).
     QTimer idle;
@@ -435,6 +458,9 @@ std::optional<mg::ai::ProviderFailure> transportFailure(const GuardedHttpResult&
     if (!r.decision.allowed)
         return makeFailure(r.decision.code == "net.offline" ? FailureKind::Offline : FailureKind::PolicyRefused, r.decision.code.toStdString(),
                            r.decision.reason.toStdString());
+    if (r.liveRefusal)  // MG-4227: stopped while running; never resent
+        return makeFailure(r.liveRefusal->code == "net.offline" ? FailureKind::Offline : FailureKind::PolicyRefused, r.liveRefusal->code.toStdString(),
+                           r.liveRefusal->reason.toStdString() + "; the call that was running was stopped and is not resent");
     if (r.cancelled) return makeFailure(FailureKind::Cancelled, "provider.cancelled", "cancelled");
     if (r.idleTimedOut) return makeFailure(FailureKind::Timeout, "provider.stream_idle", "no data received from the stream in time; partial output discarded");
     if (r.timedOut) return makeFailure(FailureKind::Timeout, "provider.timeout", "timeout after " + std::to_string(r.timeoutMs) + " ms");
