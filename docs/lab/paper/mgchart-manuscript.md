@@ -530,7 +530,7 @@ borrowed from another lane counts as new. The project therefore uses two differe
 **Secondary set and deviations.** On 56 titles whose best witness is not O, C1 still rose on 17.9-33.9% per seed and C3
 on only 1.8-3.6%, because those witnesses already have a wide velocity span. The plan did not say how to combine seeds,
 so verdicts are per seed; the any-seed and majority readings agree for C1 and C3 and are descriptive. CHART v2 was not
-run. The report lists six deviations.
+run. The report lists six numbered deviations and interpretations.
 <!-- CT-B6; src: research-r/r7/report.md §5-6 -->
 
 **Afterwards.** A later chart-write fix lets the 5 refused no-op rows and 23 of 29 rows refused for overlapping takes
@@ -575,7 +575,7 @@ at most 1.8 because the two are coupled, so the other terms contribute at most 9
 role(O) plus velocity(O) above 1.9, which no title has. The bound holds under five assumptions: no `CHORDS` block; the
 energy and theme terms unknown; O caps on role and velocity; the metre-syncopation coupling; and ruling 134, under which
 a step whose set of known terms differs from O's is inconclusive. We say "exceed", never "reach", because a strict pass
-needs a value above 0.90.
+needs a value above 90.
 <!-- CT-A5 (conditional derivation, defensible); src: reframe-mgchart-study2.md §47 reachability;
 research-r8-assessment.md Part C §5; research-r7-d-v2.md §1.1 B1 -->
 

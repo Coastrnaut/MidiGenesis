@@ -4,6 +4,9 @@
 0.90 where the scale of the score needs 90. For 21 numbers no open file holds the source; they are listed below. The known
 difference "17 of 50" (seven places) has an explanation: our check leaves out one id that the paper counts (below).
 
+**Applied by the lead, 23 December, 18:00 EST:** lines 578 and 533 corrected as proposed, and the seven rows for "17 of 50" now count the empty
+take too, as section 5.5 of the paper says (sixteen without any definition, one defined only in an engineering specification).
+
 ## By section
 
 R120 left 602 numbers without a row (321 in digits, 281 as words). R123 went through them section by section.
