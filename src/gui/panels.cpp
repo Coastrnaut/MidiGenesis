@@ -1035,6 +1035,11 @@ void ModelManager::showStored(const qt::ProviderSettings& before) {
     // MG-4281: another writer changed the key file or the chosen account (Connect AI with a pasted key).
     if (prov_.keyFilePath != before.keyFilePath) reloadKeyFile();
     else if (prov_.selectedAccount != before.selectedAccount) applyKeySelection();
+    // MG-4318: "Test connection" and local planning use the stored address and model, also after a removal in AI settings.
+    const bool local = prov_.provider == qt::ProviderChoice::LocalCompatible;
+    const bool nowLocal = local && before.provider != qt::ProviderChoice::LocalCompatible;
+    if (prov_.localEndpoint != before.localEndpoint || nowLocal || (local && endpoint_->text().isEmpty())) setEndpoint(prov_.localEndpoint);
+    if (prov_.localModel != before.localModel || nowLocal || (local && model_->text().isEmpty())) model_->setText(prov_.localModel);
     refreshModeNote();
     if (mode_) {
         QSignalBlocker b(mode_);
@@ -1341,21 +1346,25 @@ bool ModelManager::loadKeyFile(const QString& path) {
         if (keyFileStatus_) keyFileStatus_->setText(tr("Rejected key file path."));
         return false;
     }
-    readStored();
+    auto before = readStored();
     prov_.keyFilePath = p;
     persistProvider();
     const bool loaded = reloadKeyFile();  // also when the same file is chosen again
-    showStored(prov_);
+    before.keyFilePath = prov_.keyFilePath;  // read just now, with the account
+    before.selectedAccount = prov_.selectedAccount;
+    showStored(before);
     return loaded;
 }
 
 void ModelManager::stopUsingKeyFile() {
-    readStored();
+    auto before = readStored();
     prov_.keyFilePath.clear();
     if (prov_.selectedAccount != QLatin1String(mg::ai::kCredentialManagerAccount)) prov_.selectedAccount.clear();
     persistProvider();
     reloadKeyFile();
-    showStored(prov_);
+    before.keyFilePath = prov_.keyFilePath;  // read just now, with the account
+    before.selectedAccount = prov_.selectedAccount;
+    showStored(before);
 }
 
 bool ModelManager::switchAccount(const QString& selection) {
