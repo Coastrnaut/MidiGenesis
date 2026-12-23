@@ -264,6 +264,105 @@ int checkTakenStaysTaken() {
     return 0;
 }
 
+// An older program's merge of `branch` into main under `scope`: the new program's proposal, stored with two parents.
+bool oldMerge(WorkspaceService& svc, const MergeScope& scope, const std::string& label, std::string* id = nullptr) {
+    auto staged = stageMerge(svc, "main", "idea", scope);
+    if (!staged.ok()) return false;
+    auto main = DocumentBridge::attach(svc).take();
+    auto m = main.merge(staged->proposed, staged->currentToken, {staged->incomingRevision}, label, staged->target.id);
+    if (m.ok() && id) *id = m->revision.str();
+    return m.ok();
+}
+MergeScope firstBar() {
+    MergeScope bar1;
+    bar1.begin = 0;
+    bar1.end = 960;
+    return bar1;
+}
+
+// MG-4263 fault 2 (reader C): old program, `bar 1` of N1 (the rest is the note in bar 7), the draft goes on to N2 (bar 1
+// again), old program whole merge of N2 (which used N1 as its common version and so did not see the rest). The new program
+// still brings N1's rest and names the first merge.
+// [planted: only the newest earlier merge is read: "already part of the branch", the rest is lost]
+int checkOldChain() {
+    MemoryWorkspaceStore store;
+    auto s = WorkspaceService::create(store, "chain");
+    CHECK(s.ok());
+    WorkspaceService svc = std::move(s).take();
+    auto main = DocumentBridge::attach(svc).take();
+    CHECK(main.edit(song(), "seed").ok());
+    CHECK(svc.createBranch("idea", BranchKind::Alternative, "main", Actor::user()).ok());
+    auto idea = DocumentBridge::attach(svc, "idea").take();
+    mg::Composition d = idea.score();
+    d.tracks[0].notes[0].pitch = 65;
+    d.tracks[0].notes[6].pitch = 80;
+    const std::string restKey = "note:" + std::to_string(d.tracks[0].notes[6].id);
+    CHECK(idea.edit(d, "N1").ok());
+    std::string first;
+    CHECK(oldMerge(svc, firstBar(), "old program: bar 1", &first));
+    d = DocumentBridge::attach(svc, "idea").take().score();
+    d.tracks[0].notes[0].pitch = 66;
+    CHECK(DocumentBridge::attach(svc, "idea").take().edit(d, "N2").ok());
+    {  // the old program's whole merge of N2: N2's change only (it compared with N1)
+        auto staged = stageMerge(svc, "main", "idea", firstBar());
+        CHECK(staged.ok());
+        auto m = DocumentBridge::attach(svc).take().merge(staged->proposed, staged->currentToken, {staged->incomingRevision},
+                                                          "old program: whole song", staged->target.id);
+        CHECK(m.ok());
+    }
+    auto whole = stageMerge(svc, "main", "idea", MergeScope{});  // planted: ws.merge.nothing
+    CHECK(whole.ok() && whole->clean());
+    CHECK(has(whole->applied, restKey));
+    CHECK(std::any_of(whole->earlierPartial.begin(), whole->earlierPartial.end(),
+                      [&](const auto& e) { return e.item == restKey && e.merge == first; }));
+    CHECK(!has(whole->applied, "note:" + std::to_string(d.tracks[0].notes[0].id)));
+    return 0;
+}
+
+// MG-4263 fault 3 (reader C): after the split both sides add notes and so use the same numbers. The old program merges bar
+// 1 of the draft (its new note there); the draft's new note in bar 5 is left out. The whole merge brings it.
+// [planted: the comparisons without the remembered numbers: the rest is empty, "already part of the branch"]
+int checkOldNewNotes() {
+    MemoryWorkspaceStore store;
+    auto s = WorkspaceService::create(store, "numbers");
+    CHECK(s.ok());
+    WorkspaceService svc = std::move(s).take();
+    auto main = DocumentBridge::attach(svc).take();
+    CHECK(main.edit(song(), "seed").ok());
+    CHECK(svc.createBranch("idea", BranchKind::Alternative, "main", Actor::user()).ok());
+    const auto add = [](mg::Composition& c, mg::Tick start, int pitch) {
+        mg::Note n = c.tracks[0].notes[0];
+        n.id = c.allocateId();
+        n.start = start;
+        n.pitch = pitch;
+        c.tracks[0].notes.push_back(n);
+        return n.id;
+    };
+    mg::Composition m = main.score();
+    add(m, 2400, 70);  // main's own new notes
+    add(m, 6240, 71);
+    CHECK(main.edit(m, "main adds").ok());
+    auto idea = DocumentBridge::attach(svc, "idea").take();
+    mg::Composition d = idea.score();
+    add(d, 480, 52);           // bar 1: taken by the old merge
+    add(d, 4 * 960 + 480, 77); // bar 5: the rest
+    CHECK(idea.edit(d, "draft adds").ok());
+    CHECK(oldMerge(svc, firstBar(), "old program: bar 1"));
+    const auto pitches = [](const mg::Composition& c) {
+        std::vector<int> p;
+        for (const auto& n : c.tracks[0].notes) p.push_back(n.pitch);
+        return p;
+    };
+    const auto count = [](const std::vector<int>& v, int x) { return std::count(v.begin(), v.end(), x); };
+    CHECK(count(pitches(svc.snapshot("main")->envelope.score), 52) == 1 && count(pitches(svc.snapshot("main")->envelope.score), 77) == 0);
+    auto whole = stageMerge(svc, "main", "idea", MergeScope{});  // planted: ws.merge.nothing
+    CHECK(whole.ok() && whole->clean());
+    const auto after = pitches(whole->proposed.score);
+    CHECK(count(after, 77) == 1 && count(after, 52) == 1 && count(after, 70) == 1 && count(after, 71) == 1);
+    CHECK(!whole->earlierPartial.empty());
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(mg4263_merge_rest_core_check) {
@@ -273,6 +372,8 @@ MG_TEST_MAIN(mg4263_merge_rest_core_check) {
     fails += checkUnclearIsAsked();
     fails += checkDecidedStays();
     fails += checkTakenStaysTaken();
+    fails += checkOldChain();
+    fails += checkOldNewNotes();
     if (fails) {
         std::fprintf(stderr, "merge_rest_check: %d group(s) failed\n", fails);
         return 1;
