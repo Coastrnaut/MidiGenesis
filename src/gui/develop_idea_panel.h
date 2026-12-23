@@ -17,6 +17,7 @@ class QCheckBox;
 class QLabel;
 class QListWidget;
 class QPushButton;
+class QSpinBox;
 
 namespace mg::gui {
 
@@ -52,6 +53,10 @@ public slots:
     void undoAccepted();  // the window's Undo command
     bool repropose();     // a new proposal on the current version (new seed)
     bool reapply();       // MG-1633: the same notes as a new proposal on the current version; nothing committed
+    // MG-4151: the answer of the chosen bars of the selected track at a later bar, a number of semitones away, as a
+    // pending proposal with its relation report (gen::motif::answerProposal); nothing committed.
+    bool answerMotif();
+    QLabel* answerReportLabel() const { return answerReport_; }
 
 private:
     MainWindow* w_;
@@ -67,6 +72,13 @@ private:
     QPushButton* repropose_;
     QPushButton* reapply_;
     QLabel* status_;
+    QSpinBox* answerFrom_;      // MG-4151, bars 1-based
+    QSpinBox* answerTo_;
+    QSpinBox* answerAt_;
+    QSpinBox* answerInterval_;
+    QPushButton* answer_;
+    QLabel* answerReport_;
+    QString proposalLabel_;     // the history label of the current proposal; empty: Add bass and drums
     edit::ProposalSet set_;
     std::optional<edit::ProposalId> current_;
     bool outOfDate_ = false;
