@@ -1403,6 +1403,17 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_dmg_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4053: a detached plan stays detached after a kept candidate is applied (tests/gui/test_mg4053_apply_detaches_plan.cpp,
+    # offscreen; the song workspace lives in a temporary folder; no provider).
+    foreach(_pd "backlog.mg4053.ac01_apply_detaches_plan;applyDetachesPlan"
+                "backlog.mg4053.ac01_same_music_stays_attached;sameMusicStaysAttached"
+                "backlog.mg4053.ac02_undo_brings_plan_back;undoBringsPlanBack")
+        list(GET _pd 0 _pd_name)
+        list(GET _pd 1 _pd_slot)
+        add_test(NAME ${_pd_name} COMMAND mg_studio_tests test_mg4053_apply_detaches_plan ${_pd_slot})
+        set_tests_properties(${_pd_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-2582: steering of a regeneration, and one session for contextual edits.
     foreach(_ctx "backlog.r8_309.ac01;steering" "backlog.r8_309.ac02;oneSelectionEditsSession")
         list(GET _ctx 0 _ctx_name)
