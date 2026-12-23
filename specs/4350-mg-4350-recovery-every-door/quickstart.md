@@ -26,6 +26,6 @@ Planted faults of the repair (planted-4350-*.patch in the same folder; logs in C
 | export-silent | the window doesn't say that nothing was exported | exportNotWritten |
 | no-old-close | a song without a remembered branch always opens on main | updatedSongDraftClose |
 | any-close | every newest close names the branch, also one without the window's drafts | updatedSongRealStop |
-| recover-read-only | Recover answers like Open read-only | recoverThroughRecent, planTextAfterRecover may stay green |
+| recover-read-only | Recover answers like Open read-only | recoverThroughRecent, crashOnDraft |
 | plan-text-lost | the plan text isn't put into the editor after the open | recoverThroughRecent, planTextAfterRecover, draftBranchClose, updatedSongDraftClose |
 | outside-version-silent | a version newer than the close doesn't count | outsideVersionSameBranch |
