@@ -19,8 +19,12 @@ text (provider_profile.cpp:220).
 Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
 
 - Q: Which branch's choice is read when a song opens? → A: The active branch's latest drafts (the branch the studio shows); on the command line, the main branch, which is the branch the wizard writes.
-- Q: Where does the studio show the notice? → A: As a warning in the studio's notifications (banner and list, key `song.provider`), and once in the status line. It is resolved when another song is opened or the provider is now set up.
+- Q: Where does the studio show the notice? → A: As a warning in the studio's notifications (banner and list, key `song.provider`), and once in the status line. It stays with the window's song (see Session 2026-12-23).
 - Q: Does a damaged choice show its stored text? → A: No. Only the error code (for example composer.provider.json) and the action; never the stored text.
+
+### Session 2026-12-23
+
+- Q: What happens to the notice when another song is opened in the same window? → A: That cannot happen (the lead's decision, 2026-12-23): a window belongs to one song folder; the notice names that song's choice and stays with it; opening a second folder in the same window is refused and leaves the notice as it was (FR-009, proved by the slot oneSongPerWindow, backlog.mg_4128.fr009_one_song_per_window). The line in MainWindow::announceSongProvider that resolves the notice when the opened song needs none (`hub->center().resolve("song.provider")`, src/gui/mainwindow.cpp) is a safety net without a test; for this reason planted-4128-keep, which removes that line, is not caught and is not counted among the caught plants (11 of 12). If MG-4349 or a later id lets a window change songs, the case comes back and must be tested there.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -87,7 +91,9 @@ kind, id or address of a recorded provider.
 - The command line cannot read this computer's provider settings: it names the recorded provider and says that the
   studio checks whether it is set up.
 - A legacy project file (no song folder): nothing is said.
-- Opening another song afterwards removes the notice of the earlier song.
+- Opening a second song folder in the same window is refused (a window belongs to one song folder); the notice of the
+  window's song stays as it was. A later id that lets a window change songs (for example MG-4349) brings back the case
+  of removing the earlier song's notice, with its own test.
 
 ## Requirements *(mandatory)*
 
@@ -103,7 +109,10 @@ kind, id or address of a recorded provider.
   machine-readable output, and say that the studio checks whether it is set up.
 - **FR-007**: A damaged recorded choice MUST be named as unreadable, with its error code and the action, in all the
   places above, never with its stored text.
-- **FR-009**: The studio notice MUST be removed when another song is opened whose choice needs no notice.
+- **FR-009**: A window belongs to one song folder; the notice names that song's choice and stays with it; opening a second
+  folder in the same window is refused and leaves the notice as it was. (Reworded 2026-12-23, lead decision: the earlier
+  wording, removing the notice when another song is opened, cannot happen in one window; the resolve line that would do it
+  is a safety net without a test, see Clarifications.)
 - **FR-008**: No refusal of the provider-choice readers may repeat text from a recorded kind, id or origin; notices name
   only fields of a valid reference.
 
