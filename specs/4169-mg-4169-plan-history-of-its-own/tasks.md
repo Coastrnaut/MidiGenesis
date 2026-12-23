@@ -24,7 +24,7 @@ description: "Task list for MG-4169: a long workspace keeps every plan readable"
 
 - [ ] T003 [US1] In src/orchestration/plan_editing.cpp `foldPlans`, replace `rd.events(kMaxPlanEventsScanned)` and the reverse walk by `rd.eventsFor(subject)` walked from the front, keeping the subject and kind filter
 - [ ] T004 [US1] Remove `kMaxPlanEventsScanned` from include/midigenesis/orchestration/plan_editing.h and name `orch.plan.history_unreadable` in the PlanEditor error comment
-- [ ] T005 [P] [US1] Add slot `longWorkspaceKeepsPlans` in tests/gui/test_mg4169_long_plan_history.cpp: plan A saved and rejected, plan B saved through the panel; 100,001 unrelated events appended in one transaction (half with the workspace subject and a non-plan kind, half without subject); a new panel lists A (rejected) and B; A opened, edited and saved gives revision 2 (planted fault: the old capped read lists nothing)
+- [ ] T005 [P] [US1] Add slot `longWorkspaceKeepsPlans` in tests/gui/test_mg4169_long_plan_history.cpp: plan A saved and rejected, plan B saved through the panel; 100,001 unrelated events appended in one transaction (half with the workspace subject and a non-plan kind, half without subject); a new panel lists A (rejected) and B; A opened, edited and saved gives revision 2; an alternative of B is created and started (one session) (planted fault: the old capped read lists nothing)
 - [ ] T006 [P] [US1] Add a core step in tests/core_standalone/plan_editing_check.cpp: the same 100,001-event case through PlanEditor (list, load, save, the rejection decision older than the window)
 
 ## Phase 4: User Story 2 - An unreadable history is named, never shortened (P1)
