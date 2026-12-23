@@ -2091,20 +2091,6 @@
       "controls": []
     },
     {
-      "id": "dialog:QEventLoop",
-      "kind": "source-scan",
-      "class": "QEventLoop",
-      "title": "",
-      "modal": true,
-      "entries": [
-        "function:CliRouteSettingsPanel::findProgram"
-      ],
-      "files": [
-        "src/gui/cli_route_settings_panel.cpp"
-      ],
-      "controls": []
-    },
-    {
       "id": "dialog:QFileDialog:Add reference file",
       "kind": "source-scan",
       "class": "QFileDialog",
@@ -7316,7 +7302,6 @@
       "dialog:MergeDialog",
       "dialog:PayloadInspectorDialog",
       "dialog:QDialog",
-      "dialog:QEventLoop",
       "dialog:QFileDialog:Add reference file",
       "dialog:QFileDialog:Export evaluation",
       "dialog:QFileDialog:Export into",
@@ -7365,6 +7350,6 @@
     "actions": 91,
     "docks": 16,
     "controls": 264,
-    "dialogs": 71
+    "dialogs": 70
   }
 }

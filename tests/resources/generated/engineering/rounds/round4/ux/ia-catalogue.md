@@ -41,7 +41,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Panels > Create and AI composer | 3 |
 | Panels > Edit | 1 |
 | Retire | 2 |
-| Settings > AI | 11 |
+| Settings > AI | 10 |
 | Settings > Advanced | 5 |
 | Settings > Appearance | 6 |
 | Settings > Audio and MIDI | 5 |
@@ -268,7 +268,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Connect AI (`action:actionConnectAi`) | Connect Claude with an API key or use a model running on this computer. | new_user, composer | rare | ai_setup | no | File > Connect AI... | In Header: connection | - | Alt+F, E | MG-586 | Connect Claude with your API key, or use a model on this computer. Nothing is sent until you agree. |
 | Settings (`action:actionSettings`) | Opens the one Settings window: AI, audio and MIDI, appearance, keyboard and advanced. | new_user, composer, producer, reviewer, developer | sometimes | settings | no | Tools > Settings... (MG-601) | In Header: menu bar | - | Ctrl+, | MG-601 | Opens all settings in one window. Search with Ctrl+F to find any setting by name. |
 
-## Dialogs (78)
+## Dialogs (77)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -295,7 +295,6 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Export into (`dialog:QFileDialog:Export into`) | Folder for the guided export. | new_user, composer, producer | sometimes | song | no | Guided export > Folder | In Header: song menu | - | Alt+F, G, then Folder | MG-596 | Choose the folder for the exported files. |
 | Export MIDI file (file) (`dialog:QFileDialog:Export MIDI file`) | Where to save the MIDI file. | producer | rare | song | no | File > Export MIDI file... > Save as | In Header: song menu | - | Alt+F, F | MG-598 | Choose the file name for the MIDI export. |
 | Export MIDI file (choices) (`dialog:QDialog`) | Choose whether to split across files per port and whether to keep source routes. | producer | rare | song | no | File > Export MIDI file... > Choices | In Header: song menu | - | Alt+F, F, then the choices | MG-598 | Split across files when the lanes need more than 16 channels, or keep the port and channel each imported track came from. |
-| Find Claude Code (the wait) (`dialog:QEventLoop`) | Wait while Settings looks for the installed Claude Code; it opens no window and the rest of the studio keeps working. | composer, developer | rare | ai_setup | no | Settings > AI > Claude Code > Find Claude Code | Settings > AI | - | Find Claude Code in Settings > AI > Claude Code | MG-596 | Looks for the installed Claude Code; the panel is off while it looks and a second search is refused. |
 | Export portable archive (file) (`dialog:QFileDialog:Export portable archive`) | Where to save the archive. | composer, producer | rare | song | no | File > Export Portable Archive | In Header: song menu | - | Alt+F, A | MG-596 | Choose where to save the archive. |
 | Export preview as MIDI (`dialog:QFileDialog:Export preview as MIDI`) | Save a generator preview as a MIDI file. | composer, producer | rare | create | no | Generators > Export preview | Panels > Create and AI composer | - | Ctrl+Tab, Generators, Export | MG-597 | Save the generator preview as a MIDI file. |
 | Export production MIDI into (`dialog:QFileDialog:Export production MIDI into`) | Folder for production MIDI. | producer | rare | song | no | File > Export production MIDI | Command palette only | - | Alt+F, P | MG-598 | Choose the folder for the production MIDI files. |

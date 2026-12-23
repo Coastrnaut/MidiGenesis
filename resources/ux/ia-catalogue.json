@@ -6280,35 +6280,6 @@
    "reachable_today": true
   },
   {
-   "id": "dialog:QEventLoop",
-   "kind": "dialog",
-   "shells": [
-    "studio2",
-    "classic"
-   ],
-   "name": "Find Claude Code (the wait)",
-   "purpose": "Wait while Settings looks for the installed Claude Code; it opens no window and the rest of the studio keeps working.",
-   "users": [
-    "composer",
-    "developer"
-   ],
-   "frequency": "rare",
-   "task": "ai_setup",
-   "primary": false,
-   "current": "Settings > AI > Claude Code > Find Claude Code",
-   "home": {
-    "type": "settings",
-    "target": "ai"
-   },
-   "panels_group": null,
-   "routes": [],
-   "keys": "Find Claude Code in Settings > AI > Claude Code",
-   "help": "Looks for the installed Claude Code; the panel is off while it looks and a second search is refused.",
-   "moved_by": "MG-596",
-   "covers": [],
-   "reachable_today": true
-  },
-  {
    "id": "dialog:QFileDialog:Export portable archive",
    "kind": "dialog",
    "shells": [
