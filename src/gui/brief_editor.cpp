@@ -4,6 +4,9 @@
 #include <QComboBox>
 #include <QDoubleSpinBox>
 #include <QCoreApplication>
+#include <QDesktopServices>
+#include <QDir>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QFuture>
 #include <QGroupBox>
@@ -15,6 +18,7 @@
 #include <QPointer>
 #include <QPushButton>
 #include <QThread>
+#include <QUrl>
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
 
@@ -22,6 +26,7 @@
 #include <cmath>
 #include <set>
 
+#include "ai_answer_box.h"
 #include "midigenesis/shell/fallback_notice.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/workspace/envelope.h"
@@ -396,6 +401,14 @@ ProofEPanel::ProofEPanel(ws::WorkspaceService& song, QWidget* parent) : QWidget(
     arow->addWidget(apply_);
     arow->addWidget(cancel_);
     root->addLayout(arow);
+    openReplyFolder_ = new QPushButton(tr("Open the folder of the saved reply"), this);  // MG-4046
+    openReplyFolder_->setObjectName("proofEReplyFolder");
+    openReplyFolder_->setAccessibleName(openReplyFolder_->text());
+    openReplyFolder_->hide();
+    root->addWidget(openReplyFolder_);
+    answers_ = new QVBoxLayout();  // MG-4260
+    root->addLayout(answers_);
+    connect(openReplyFolder_, &QPushButton::clicked, this, [this] { openReplyFolder(); });
     status_ = markLabel(this);
     root->addWidget(status_);
 
@@ -426,9 +439,16 @@ std::shared_ptr<VerbTransport> ProofEPanel::backend() const { return pinned_ ? t
 void ProofEPanel::setSentence(const QString& sentence) { sentence_->setPlainText(sentence); }
 QString ProofEPanel::outboundText() const { return outbound_->toPlainText(); }
 QString ProofEPanel::resultText() const { return result_->toPlainText(); }
-QString ProofEPanel::statusText() const { return status_->text(); }
+namespace {
+const QChar kMayWrapHere(0x200B);  // no width; a label breaks a line only at a blank or here
+}
+QString ProofEPanel::statusText() const { return status_->text().remove(kMayWrapHere); }
 QString ProofEPanel::routeText() const { return route_->text(); }
-void ProofEPanel::setStatus(const QString& s) { status_->setText(s); }
+void ProofEPanel::setStatus(const QString& s) {
+    QString shown = s;  // MG-4046: a path without a blank would make the panel as wide as the path
+    for (const QChar c : {QChar('\\'), QChar('/')}) shown.replace(c, QString(c) + kMayWrapHere);
+    status_->setText(shown);
+}
 
 void ProofEPanel::updateButtons() {
     const auto t = backend();
@@ -660,6 +680,8 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
             QThread::msleep(10);
         }
         const VerbSendResult r = future.result();
+        const bool arrived = !r.reply.empty() || !r.replyFile.empty() || r.unusedReply;
+        if (self && arrived) self->replies_.push_back({q(r.replyFile), r.replyFileComplete, r.reply, r.callRecordId});  // MG-4046
         if (r.cancelled || cancelled) return {cp::DispatchStatus::Cancelled, {}};
         if (!r.ok) return {cp::DispatchStatus::Failed, r.failureText};
         return {cp::DispatchStatus::Ok, r.reply};
@@ -668,6 +690,11 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
 
 bool ProofEPanel::confirmSend() {
     if (!pending_ || !run_ || sending_) return false;
+    for (AiAnswerBox* box : answerBoxes_)  // MG-4260: a paid reply that only this window holds
+        if (!box->mayDrop(AiAnswerBox::Leave::Cancel)) {
+            setStatus(tr("Nothing was sent. The earlier reply is kept below."));
+            return false;
+        }
     // M2: the send holds its own references (run, song, transport); `this` is checked after every wait.
     QPointer<ProofEPanel> self(this);
     const std::shared_ptr<se::Run> run = run_;
@@ -677,6 +704,11 @@ bool ProofEPanel::confirmSend() {
     const std::string sentence = pendingSentence_;
     const se::Transport dispatch = dispatcher(sentence);
     clearPreview();
+    replies_.clear();
+    for (AiAnswerBox* box : answerBoxes_) delete box;
+    answerBoxes_.clear();
+    replyFolder_.clear();
+    openReplyFolder_->hide();
     sending_ = true;
     updateButtons();
     setStatus(tr("Sending once to %1...").arg(q(run->backend)));
@@ -689,7 +721,8 @@ bool ProofEPanel::confirmSend() {
             setStatus(tr("AI brief received and checked against the profile. Edit any field, then Write."));
             ok = true;
         } else {
-            setStatus(tr("The AI brief did not arrive (%1): %2. It is not resent.").arg(q(b.error().code), q(b.error().message)));
+            const QString what = replies_.empty() ? tr("The AI brief did not arrive (%1): %2. It is not resent.") : tr("The AI brief was not used (%1): %2. It is not resent.");
+            noteUnusedReplies(what.arg(q(b.error().code), q(b.error().message)));
         }
     } else if (approved) {
         auto flow = orch::CandidateFlow::open(*song, run->branch);
@@ -720,7 +753,7 @@ bool ProofEPanel::confirmSend() {
             showResult();
             ok = run->outcome == "kept";
         } else {
-            setStatus(tr("Write did not complete (%1): %2. Nothing is kept or resent.").arg(q(rec.error().code), q(rec.error().message)));
+            noteUnusedReplies(tr("Write did not complete (%1): %2. The song is unchanged; nothing is resent.").arg(q(rec.error().code), q(rec.error().message)));
         }
     }
     sending_ = false;
@@ -778,9 +811,45 @@ void ProofEPanel::showResult() {
         setStatus(tr("The song is ready. Apply keeps it on the main line; Discard leaves the main line unchanged."));
     } else {
         lines << tr("Nothing was kept (%1); Apply stays off while chart check has errors.").arg(q(r.code));
-        setStatus(tr("Nothing was kept (%1). It is not resent; Write again for a new run.").arg(q(r.code)));
+        noteUnusedReplies(tr("Nothing was kept (%1). It is not resent; Write again for a new run.").arg(q(r.code)), lines);
+        return;
     }
     result_->setPlainText(lines.join('\n'));
+}
+
+// MG-4046: the reason, and where the last reply of the send is. The result text gets `lines` and, for a send that brought more
+// than one reply, one line for each. A path is shown only while its file is there.
+void ProofEPanel::noteUnusedReplies(const QString& reason, QStringList lines) {
+    QString last;
+    for (std::size_t i = 0; i < replies_.size(); ++i) {
+        const QFileInfo file(replies_[i].file);
+        const bool there = !replies_[i].file.isEmpty() && file.isFile();
+        if (there) replyFolder_ = file.absolutePath();
+        const QString path = QDir::toNativeSeparators(replies_[i].file);
+        if (!there && !replies_[i].text.empty()) {  // MG-4260: nothing stored it by itself, so the person can
+            auto* box = new AiAnswerBox(this);
+            box->setObjectName(QStringLiteral("proofEAnswerBox%1").arg(i + 1));
+            answers_->addWidget(box);
+            box->setAnswer({replies_[i].text, replies_[i].callId, true, runTransport_ && !runTransport_->isMock(), QString()});
+            box->setUnused();
+            connect(box, &AiAnswerBox::said, this, [this](const QString& t) { setStatus(t); });
+            answerBoxes_.push_back(box);
+        }
+        last = !there                 ? replies_[i].text.empty() ? tr("The reply could not be saved.") : answerBoxes_.back()->whereText()
+               : replies_[i].complete ? tr("The reply is saved in %1.").arg(path)
+                                      : tr("The reply is saved in %1, with private parts removed.").arg(path);
+        if (replies_.size() > 1) lines << tr("Reply %1: %2").arg(i + 1).arg(last);
+    }
+    if (!lines.isEmpty()) result_->setPlainText(lines.join('\n'));
+    openReplyFolder_->setVisible(!replyFolder_.isEmpty());
+    setStatus(last.isEmpty() ? reason : reason + QLatin1Char(' ') + last);
+}
+
+void ProofEPanel::openReplyFolder() {
+    if (replyFolder_.isEmpty()) return;
+    const bool opened = QDir(replyFolder_).exists() &&
+                        (openFolder_ ? openFolder_(replyFolder_) : QDesktopServices::openUrl(QUrl::fromLocalFile(replyFolder_)));
+    if (!opened) setStatus(tr("The folder %1 could not be opened.").arg(QDir::toNativeSeparators(replyFolder_)));
 }
 
 bool ProofEPanel::apply() {

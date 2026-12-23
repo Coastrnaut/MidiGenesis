@@ -15,6 +15,7 @@
 
 #include "composer_session.h"
 #include "document.h"
+#include "midigenesis/mgl/editor.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/specialist_stage.h"
@@ -180,7 +181,18 @@ bool AiSongFlow::askForPlan() {
         setStatus(tr("The brief was not saved, so nothing was asked: %1").arg(qs(ticket.error().message)));
         return false;
     }
-    base_ = composer::planDraftFromBrief(b);
+    orch::PlanDraft base = composer::planDraftFromBrief(b);
+    // MG-4043: a lock that the session would refuse is told before anything is asked or paid. A plan that is in review stays.
+    if (composer_ && mgl::compositionHasLocks(doc_->comp()))
+        if (const QString lock = composer_->lockInTheWayOf(qs(composer::standInPlanText(base))); !lock.isEmpty()) {
+            fallbackReason_.clear();  // the built-in plan is no way round the lock
+            fallbackShown_ = false;
+            setStatus(tr("Not asked: a plan from this brief cannot keep what is locked in this song: %1. Nothing was sent. Unlock it and "
+                         "ask again, or make the new song in a song folder of its own.")
+                          .arg(lock));
+            return false;
+        }
+    base_ = std::move(base);
     briefHash_ = ticket.value().hash;
     refused_ = false;
     fallbackReason_.clear();
@@ -412,6 +424,13 @@ bool AiSongFlow::approvePlan() {
     auto mgl = composer::generationPlanText(proposal_->mgl, draft);
     if (!mgl.ok()) {
         setStatus(tr("Not approved: %1").arg(qs(mgl.error().message)));
+        return false;
+    }
+    // MG-4043: asked again for this plan and the locks as they are now, before the approval is stored.
+    if (const QString lock = composer_->lockInTheWayOf(qs(mgl.value())); !lock.isEmpty()) {
+        setStatus(tr("Not approved: the plan cannot keep what is locked in this song: %1. Nothing was started or sent, and the plan is "
+                     "kept: unlock it and approve again.")
+                      .arg(lock));
         return false;
     }
     orch::DurableSessionConfig cfg;

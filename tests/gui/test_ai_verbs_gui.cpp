@@ -122,7 +122,8 @@ public:
         result.ok = true;
         result.reply = std::move(reply);
         result.callRecordId = "paid-1";
-        result.answerFile = std::move(file);
+        result.replyFile = file.toStdString();
+        result.replyFileComplete = !file.isEmpty();
     }
     QString label() const override { return QStringLiteral("Paid stand-in"); }
     bool isMock() const override { return false; }
@@ -680,7 +681,7 @@ private slots:
         QVERIFY(box->textOpen());
         QCOMPARE(box->shownText(), QString::fromStdString(reply));
         QVERIFY2(box->whereText().contains("only in this window"), qPrintable(box->whereText()));
-        QPlainTextEdit* text = box->findChild<QPlainTextEdit*>("aiAnswerText");
+        QPlainTextEdit* text = box->findChild<QPlainTextEdit*>("aiVerbReplyText");
         QPushButton* save = box->findChild<QPushButton*>("aiAnswerSave");
         QVERIFY(text && save && text->isReadOnly());
         for (QWidget* w : std::initializer_list<QWidget*>{text, save}) QVERIFY(!w->accessibleName().isEmpty() && (w->focusPolicy() & Qt::TabFocus));
@@ -747,7 +748,7 @@ private slots:
         panel.setSentence("make the drums half-time here");
         QVERIFY(panel.prepare() && panel.confirmSend());
         QTRY_VERIFY_WITH_TIMEOUT(!panel.busy() && panel.preview()->applyEnabled(), 10000);
-        QVERIFY(panel.mayClose());  // its edit is a kept candidate of the song: closing loses nothing
+        QVERIFY(panel.mayLoseReply());  // its edit is a kept candidate of the song: closing loses nothing
         QCOMPARE(asked, 0);
         auto head = s.svc->snapshot("main").value();
         Composition moved = head.envelope.score;
@@ -759,7 +760,7 @@ private slots:
         QVERIFY2(panel.preview()->text().contains("Apply refused"), qPrintable(panel.preview()->text()));
         QVERIFY(panel.answerBox()->textOpen());
         QCOMPARE(panel.answerBox()->shownText(), QString::fromStdString(reply));
-        QVERIFY(!panel.mayClose());
+        QVERIFY(!panel.mayLoseReply());
         QCOMPARE(asked, 1);
         QCOMPARE(t->sends.load(), 1);
         QCOMPARE(panel.outcomes().size(), std::size_t{1});
@@ -792,7 +793,7 @@ private slots:
             QTest::keyClick(m, Qt::Key_Escape);
         });
         look.start(50);
-        QVERIFY(!panel.mayClose());
+        QVERIFY(!panel.mayLoseReply());
         look.stop();
         QVERIFY2(question.startsWith("aiAnswerDropBox|This answer was paid for"), qPrintable(question));
         QCOMPARE(byDefault.remove('&'), QString("Go back"));
@@ -801,32 +802,35 @@ private slots:
             ++asked;
             return choice;
         });
-        // go back: Cancel, Prepare and closing all leave the answer
+        // Prepare loses nothing; go back: Cancel, Send and closing all leave the answer
         panel.preview()->cancelButton()->click();
         QCOMPARE(asked, 1);
         QVERIFY(box->textOpen());
-        QVERIFY(!panel.prepare());
+        QVERIFY(panel.prepare());
+        QCOMPARE(asked, 1);
+        QVERIFY(box->textOpen());
+        QVERIFY(!panel.confirmSend());
         QCOMPARE(asked, 2);
-        QVERIFY(!panel.mayClose());
+        QVERIFY(!panel.mayLoseReply());
         QCOMPARE(asked, 3);
         QCOMPARE(box->shownText(), QString::fromStdString(reply));
         // another kind of request does not take it away either
         panel.setVerb(v::Verb::Ask);
         QVERIFY(box->textOpen());
-        QVERIFY(!panel.prepare());
         panel.setVerb(v::Verb::Create);
+        QVERIFY(panel.prepare());
         // save: no place, a failed write, then a file
         choice = Choice::Save;
         box->setSavePathRunner([](const QString&) { return QString(); });
-        QVERIFY(!panel.prepare() && box->hasAnswer());
+        QVERIFY(!panel.confirmSend() && box->hasAnswer());
         box->setSavePathRunner([&](const QString&) { return dir.filePath("missing/a.txt"); });
-        QVERIFY(!panel.prepare() && box->hasAnswer());
+        QVERIFY(!panel.confirmSend() && box->hasAnswer());
         box->setSavePathRunner([&](const QString&) { return dir.filePath("a.txt"); });
         asked = 0;
-        QVERIFY(panel.mayClose());
+        QVERIFY(panel.mayLoseReply());
         QCOMPARE(asked, 1);
         QCOMPARE(bytesOf(dir.filePath("a.txt")), reply);
-        QVERIFY(panel.mayClose());  // saved: no second question
+        QVERIFY(panel.mayLoseReply());  // saved: no second question
         QCOMPARE(asked, 1);
         panel.cancelResult();
         QCOMPARE(asked, 1);
@@ -838,28 +842,41 @@ private slots:
         panel.cancelResult();
         QCOMPARE(asked, 2);
         QVERIFY(!box->hasAnswer());
-        // no question for a stand-in, a decline, and an answer that is stored in a file
+        // a new Prepare drops a song that could be applied, so it asks
         choice = Choice::GoBack;
-        QVERIFY(createWith(panel, mock(reply)));
-        QVERIFY(panel.mayClose());
+        QVERIFY(createWith(panel, std::make_shared<PaidStandIn>(shortSong())));
+        QVERIFY(!box->unused());
+        QVERIFY(!panel.prepare());
+        QCOMPARE(asked, 3);
+        QVERIFY(panel.preview()->applyEnabled() && box->hasAnswer());
+        choice = Choice::Discard;
+        QVERIFY(createWith(panel, mock(shortSong())));
+        QCOMPARE(asked, 4);
+        // no question for a stand-in's usable answer, a decline, and an answer that is stored in a file
+        choice = Choice::GoBack;
+        QVERIFY(panel.mayLoseReply());
         QVERIFY(createWith(panel, std::make_shared<PaidStandIn>(fixture("replies/decline.txt"))));
-        QVERIFY(panel.mayClose());
+        QVERIFY(panel.mayLoseReply());
         QVERIFY(createWith(panel, std::make_shared<PaidStandIn>(reply, dir.filePath("a.txt"))));
-        QVERIFY(panel.mayClose());
+        QVERIFY(panel.mayLoseReply());
         // nor after Apply
         QVERIFY(createWith(panel, std::make_shared<PaidStandIn>(shortSong())));
         QVERIFY(panel.applyResult());
-        QVERIFY(panel.mayClose());
-        QCOMPARE(asked, 2);
+        QVERIFY(panel.mayLoseReply());
+        QCOMPARE(asked, 4);
     }
 
     // MG-4260 US3 7. Planted fault: the file is not named.
     void routeFileIsNamed() {
         QTemporaryDir dir;
+        for (const char* name : {"call-7.txt", "call-8.txt", "call-9.txt"}) {  // a file counts only while it is there (MG-3939)
+            QFile f(dir.filePath(name));
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write("x") == 1);
+        }
         Song s(false);
         AiVerbPanel panel(*s.svc, "main");
         QVERIFY(createWith(panel, std::make_shared<PaidStandIn>(wrongSong(), dir.filePath("call-7.txt"))));
-        QVERIFY2(panel.answerBox()->whereText().contains("The answer is stored in") && panel.answerBox()->whereText().contains("call-7.txt"),
+        QVERIFY2(panel.answerBox()->whereText().contains("The full reply is saved in") && panel.answerBox()->whereText().contains("call-7.txt"),
                  qPrintable(panel.answerBox()->whereText()));
         QVERIFY(!panel.answerBox()->whereText().contains("only in this window"));
         // a failed call whose text the route kept

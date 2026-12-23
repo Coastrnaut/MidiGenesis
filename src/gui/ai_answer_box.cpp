@@ -1,8 +1,12 @@
 // MG-4260: the AI's answer as it came. See ai_answer_box.h.
 #include "ai_answer_box.h"
 
+#include <QClipboard>
 #include <QDir>
+#include <QFile>
 #include <QFileDialog>
+#include <QGuiApplication>
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPlainTextEdit>
@@ -28,23 +32,45 @@ AiAnswerBox::AiAnswerBox(QWidget* parent) : QWidget(parent) {
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(0, 0, 0, 0);
     where_ = new QLabel(this);
-    where_->setObjectName("aiAnswerWhere");
+    where_->setObjectName("aiVerbReplyPlace");
     where_->setAccessibleDescription(tr("Where the AI's answer is stored"));
     where_->setTextFormat(Qt::PlainText);
     where_->setWordWrap(true);
     where_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
     root->addWidget(where_);
+    show_ = new QPushButton(this);
+    show_->setObjectName("aiVerbReplyShow");
+    show_->setAccessibleName(tr("Show or hide the full reply that was not used"));
+    copy_ = new QPushButton(tr("Cop&y the reply"), this);
+    copy_->setObjectName("aiVerbReplyCopy");
+    copy_->setAccessibleName(tr("Copy the full reply that was not used"));
+    delete_ = new QPushButton(tr("Delete the &reply..."), this);
+    delete_->setObjectName("aiVerbReplyDelete");
+    delete_->setAccessibleName(tr("Delete the reply that was not used, and its file"));
+    auto* row = new QHBoxLayout();
+    for (auto* b : {show_, copy_, delete_}) row->addWidget(b);
+    root->addLayout(row);
     text_ = new QPlainTextEdit(this);
-    text_->setObjectName("aiAnswerText");
+    text_->setObjectName("aiVerbReplyText");
     text_->setAccessibleName(tr("The whole answer of the AI"));
     text_->setReadOnly(true);
     text_->setTabChangesFocus(true);
     root->addWidget(text_);
-    save_ = new QPushButton(tr("Save the ans&wer as a file..."), this);
+    save_ = new QPushButton(tr("Sav&e the answer as a file..."), this);
     save_->setObjectName("aiAnswerSave");
     save_->setAccessibleName(tr("Save the AI's answer as a file"));
     root->addWidget(save_);
     connect(save_, &QPushButton::clicked, this, [this] { (void)save(); });
+    connect(show_, &QPushButton::clicked, this, [this] {
+        text_->setVisible(text_->isHidden());
+        updateControls();
+    });
+    connect(copy_, &QPushButton::clicked, this, [this] {
+        if (!answer_) return;
+        QGuiApplication::clipboard()->setText(QString::fromUtf8(answer_->text.data(), static_cast<qsizetype>(answer_->text.size())));
+        emit said(tr("The full reply was copied."));
+    });
+    connect(delete_, &QPushButton::clicked, this, [this] { remove(); });
     clear();
 }
 
@@ -53,18 +79,20 @@ void AiAnswerBox::setAnswer(Answer answer) {
     answer_ = std::move(answer);
     text_->setPlainText(QString::fromUtf8(answer_->text.data(), static_cast<qsizetype>(answer_->text.size())));
     updateWhere();
+    updateControls();
     setVisible(true);
 }
 
 void AiAnswerBox::clear() {
     answer_.reset();
-    applied_ = keptInSong_ = false;
+    applied_ = keptInSong_ = unused_ = false;
     savedFile_.clear();
     saveError_.clear();
     copyNote_.clear();
     where_->clear();
     text_->clear();
     text_->setVisible(false);
+    updateControls();
     setVisible(false);
 }
 
@@ -73,7 +101,25 @@ const std::string& AiAnswerBox::bytes() const {
     return answer_ ? answer_->text : none;
 }
 
-void AiAnswerBox::openText() { text_->setVisible(answer_.has_value()); }
+void AiAnswerBox::setUnused() {
+    if (!answer_ || unused_) return;
+    unused_ = true;
+    text_->setVisible(true);
+    updateWhere();
+    updateControls();
+}
+
+void AiAnswerBox::resultGone() {
+    if (!answer_) return;
+    if (unused_ || (answer_->music && answer_->paid)) setUnused();
+    else clear();
+}
+
+void AiAnswerBox::updateControls() {
+    for (auto* b : {show_, copy_, delete_}) b->setVisible(unused());
+    show_->setText(text_->isHidden() ? tr("Sho&w the reply") : tr("&Hide the reply"));
+}
+
 bool AiAnswerBox::textOpen() const { return answer_ && !text_->isHidden(); }
 QString AiAnswerBox::shownText() const { return textOpen() ? text_->toPlainText() : QString(); }
 QString AiAnswerBox::whereText() const { return where_->text(); }
@@ -90,7 +136,10 @@ void AiAnswerBox::setCopyNote(const QString& note) {
 void AiAnswerBox::updateWhere() {
     if (!answer_) return;
     QStringList t;
-    if (!answer_->routeFile.isEmpty()) t << tr("The answer is stored in %1.").arg(QDir::toNativeSeparators(answer_->routeFile));
+    if (!answer_->routeFile.isEmpty()) {
+        const QString file = QDir::toNativeSeparators(answer_->routeFile);
+        t << (unused_ ? tr("The full reply is saved in %1. You can show or copy it below.") : tr("The full reply is saved in %1.")).arg(file);
+    }
     if (!savedFile_.isEmpty()) t << tr("You saved the answer in %1.").arg(QDir::toNativeSeparators(savedFile_));
     if (t.isEmpty()) t << tr("This answer is only in this window. Save it as a file to keep it.");
     if (!copyNote_.isEmpty()) t << copyNote_;
@@ -115,8 +164,9 @@ bool AiAnswerBox::save() {
 
 AiAnswerBox::Choice AiAnswerBox::ask() {
     if (dropRunner_) return dropRunner_();
-    QMessageBox box(QMessageBox::Warning, tr("The AI's answer isn't saved"),
-                    tr("This answer was paid for and is only in this window. If you go on, it is lost."), QMessageBox::NoButton, this);
+    const QString question = tr("This answer was paid for and is only in this window. If you go on, it is lost.");
+    if (questionRunner_) return questionRunner_(question) ? Choice::Discard : Choice::GoBack;
+    QMessageBox box(QMessageBox::Warning, tr("The AI's answer isn't saved"), question, QMessageBox::NoButton, this);
     box.setObjectName("aiAnswerDropBox");
     QPushButton* save = box.addButton(tr("Save as a file..."), QMessageBox::AcceptRole);
     QPushButton* discard = box.addButton(tr("Discard the answer"), QMessageBox::DestructiveRole);
@@ -128,10 +178,43 @@ AiAnswerBox::Choice AiAnswerBox::ask() {
     return box.clickedButton() == discard ? Choice::Discard : Choice::GoBack;
 }
 
-bool AiAnswerBox::mayDrop(bool candidateStays) {
-    if (!answer_ || !answer_->music || !answer_->paid) return true;
-    if (applied_ || !savedFile_.isEmpty() || !answer_->routeFile.isEmpty()) return true;
-    if (candidateStays && keptInSong_) return true;
+bool AiAnswerBox::onDisk() const {
+    return (!savedFile_.isEmpty() && QFile::exists(savedFile_)) || (answer_ && !answer_->routeFile.isEmpty() && QFile::exists(answer_->routeFile));
+}
+
+void AiAnswerBox::remove() {
+    if (!answer_) return;
+    const QString file = answer_->routeFile;
+    if (file.isEmpty() || !QFile::exists(file)) {
+        if (!mayDrop(Leave::Send)) return;
+    } else {
+        const QString question = tr("Delete the text of this reply and its file? The song and the record of the call stay.");
+        bool yes = false;
+        if (questionRunner_) {
+            yes = questionRunner_(question);
+        } else {
+            QMessageBox box(QMessageBox::Warning, tr("Delete the reply"), question, QMessageBox::Yes | QMessageBox::No, this);
+            box.setAccessibleName(tr("Delete the reply"));
+            box.setDefaultButton(QMessageBox::No);
+            box.setEscapeButton(QMessageBox::No);
+            yes = box.exec() == QMessageBox::Yes;
+        }
+        if (!yes) return;
+        if (!QFile::remove(file)) {
+            emit said(tr("The reply was not deleted: %1 cannot be removed.").arg(QDir::toNativeSeparators(file)));
+            return;
+        }
+    }
+    clear();
+    emit said(tr("The reply was deleted. The song is unchanged."));
+}
+
+bool AiAnswerBox::mayDrop(Leave how) {
+    if (!answer_ || applied_ || onDisk()) return true;
+    if (how == Leave::Close && keptInSong_) return true;
+    // MG-3939 asks for every reply that was not used; a stand-in's is no loss when the person cancels it.
+    const bool paidMusic = answer_->music && answer_->paid;
+    if (!paidMusic && (how == Leave::Cancel || !unused_)) return true;
     switch (ask()) {
     case Choice::Save: return save();
     case Choice::Discard: return true;

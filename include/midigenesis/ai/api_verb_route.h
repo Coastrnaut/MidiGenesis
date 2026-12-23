@@ -60,7 +60,10 @@ struct Preview {
 struct SendOutcome {
     bool ok = false;
     bool cancelled = false;
-    std::string reply;
+    std::string reply;  // also set when the call failed but text arrived
+    // MG-3939, MG-4260 FR-010: this route stores no text, so both stay empty; the window keeps the reply and the person saves it.
+    std::string replyFile;
+    bool replyFileComplete = false;
     std::string outcome;      // ok | failed | cancelled | spend_refused | refused (nothing sent)
     std::string failureCode;  // the route's refusal code or the provider's failure code
     std::string failureText;

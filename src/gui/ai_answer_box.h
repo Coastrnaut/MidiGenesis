@@ -1,6 +1,7 @@
 #pragma once
 // MG-4260: the AI's answer as it came. The AI verbs panel gives every received answer to this box. It says where the
-// answer is stored, saves it as a file when the person asks, and asks before a paid answer with music is lost. It never
+// answer is stored, saves it as a file when the person asks, and asks before an answer that nobody could use or a paid answer
+// with music is lost. An answer that was not used (MG-3939) is shown, and can be hidden, copied and deleted. The box never
 // stores anything by itself. Rules: specs/4260-mg-4260-ai-new-song-kept-with-remarks/data-model.md.
 #include <QString>
 #include <QWidget>
@@ -23,9 +24,11 @@ public:
         std::string callId;   // for the suggested file name
         bool music = false;   // it is for a song or an edit
         bool paid = false;    // from a real AI (a subscription's too), not from a stand-in
-        QString routeFile;    // the file in which the route stored it ("" when it stored none)
+        QString routeFile;    // the file that holds all of it, written by the route ("" when there is none)
     };
     enum class Choice { Save, Discard, GoBack };
+    enum class Leave { Cancel, Send, Close };  // what would drop the answer
+    using QuestionRunner = std::function<bool(const QString& question)>;    // MG-3939: true = go on; empty: a message box
     using DropRunner = std::function<Choice()>;                             // the question; empty: a message box
     using SavePathRunner = std::function<QString(const QString& suggested)>;  // where to save; empty: a file dialog
 
@@ -35,10 +38,13 @@ public:
     void clear();
     bool hasAnswer() const { return answer_.has_value(); }
     const std::string& bytes() const;  // "" without an answer
-    void openText();                   // shows the whole answer (after any refusal)
+    void setUnused();                  // refused, or not storable, or not applied after all: shown, and offered to the person
+    bool unused() const { return answer_ && unused_; }
+    void resultGone();                 // the preview was closed another way: a paid answer stays, as unused
     bool textOpen() const;
     QString shownText() const;
     QString whereText() const;
+    QString routeFile() const { return answer_ ? answer_->routeFile : QString(); }
 
     void setMusic(bool on);
     void setApplied(bool on) { applied_ = on; }
@@ -47,25 +53,32 @@ public:
     void setCopyNote(const QString& note);             // what the song's encrypted transcripts did with it
 
     bool save();  // asks for a place and writes the bytes; false when nothing was written
-    // Whether the answer may be dropped now; asks the person when it would be lost. candidateStays: the action leaves a
-    // kept candidate in the song (closing does; Cancel and the next Prepare discard it).
-    bool mayDrop(bool candidateStays);
+    // Whether the answer may be dropped now; asks the person when it would be lost. Closing leaves a kept candidate in the song.
+    bool mayDrop(Leave how);
 
+    void setQuestionRunner(QuestionRunner runner) { questionRunner_ = std::move(runner); }
     void setDropRunner(DropRunner runner) { dropRunner_ = std::move(runner); }
     void setSavePathRunner(SavePathRunner runner) { savePathRunner_ = std::move(runner); }
 
+signals:
+    void said(const QString& status);  // what Copy and Delete did
+
 private:
     void updateWhere();
+    void updateControls();
+    bool onDisk() const;  // a file still holds all of it
+    void remove();        // the person's Delete: the text here and the route's file
     Choice ask();
 
     std::optional<Answer> answer_;
-    bool applied_ = false, keptInSong_ = false;
+    bool applied_ = false, keptInSong_ = false, unused_ = false;
     QString savedFile_, saveError_, copyNote_;
     DropRunner dropRunner_;
+    QuestionRunner questionRunner_;
     SavePathRunner savePathRunner_;
     QLabel* where_ = nullptr;
     QPlainTextEdit* text_ = nullptr;
-    QPushButton* save_ = nullptr;
+    QPushButton *save_ = nullptr, *show_ = nullptr, *copy_ = nullptr, *delete_ = nullptr;
 };
 
 }  // namespace mg::gui

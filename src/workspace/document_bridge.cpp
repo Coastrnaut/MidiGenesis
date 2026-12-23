@@ -4,24 +4,13 @@
 
 #include "midigenesis/workspace/branch_switch.h"
 
-#include <set>
-
 #include "midigenesis/orchestration/workbench.h"
+#include "midigenesis/workspace/lock_rule.h"
 #include "midigenesis/workspace/plan_bridge.h"
 
 namespace mg::ws {
 
 namespace {
-
-std::set<std::string> lockKeys(const orch::LockSummary& l) {
-    std::set<std::string> out;
-    for (const auto& t : l.tracks) out.insert("track:" + t);
-    for (auto n : l.notes) out.insert("note:" + std::to_string(n));
-    for (auto c : l.chords) out.insert("chord:" + std::to_string(c));
-    for (const auto& s : l.sections) out.insert("section:" + s);
-    for (const auto& r : l.regions) out.insert("region:" + r);  // MG-443
-    return out;
-}
 
 std::string bounded(std::string s, std::size_t max) {
     if (s.size() <= max) return s;
@@ -43,12 +32,7 @@ Result<UndoState> readUndo(WorkspaceService& service, const std::string& branch)
 }  // namespace
 
 ChangeKind gestureKind(const RevisionEnvelope& base, const Composition& edited) {
-    // MG-829: per-track identity keys too, so locking one of two same-named tracks is a lock change.
-    auto before = lockKeys(base.locks), after = lockKeys(orch::lockSummaryOf(edited));
-    before.merge(orch::lockedTrackKeys(base.score));
-    after.merge(orch::lockedTrackKeys(edited));
-    const auto sections = orch::sectionLockChanges(base.score, edited);  // MG-3561: also one of two sections of one name
-    return before == after && sections.cleared.empty() && sections.set.empty() ? ChangeKind::ManualEdit : ChangeKind::LockChange;
+    return lockDelta(base.score, edited).changed() ? ChangeKind::LockChange : ChangeKind::ManualEdit;
 }
 
 Result<RevisionEnvelope> envelopeWithScore(const RevisionEnvelope& base, Composition score, std::string reason) {
@@ -130,7 +114,13 @@ Result<CommitResult> DocumentBridge::edit(Composition edited, std::string label)
     const ChangeKind kind = gestureKind(head_.envelope, edited);
     auto env = envelopeWithScore(head_.envelope, std::move(edited), "manual edit: " + label);
     if (!env.ok()) return refuse<CommitResult>(env.error());
-    return submit(std::move(env).take(), kind, token(), std::move(label));
+    ChangeRequest req;
+    req.baseToken = token();
+    req.proposed = std::move(env).take();
+    req.kind = kind;
+    req.reason = std::move(label);
+    req.listeningAids = listeningAids_;
+    return submitRequest(std::move(req));
 }
 
 Result<std::vector<CommitResult>> DocumentBridge::editSequence(const std::vector<GestureStep>& steps) {
@@ -149,6 +139,7 @@ Result<std::vector<CommitResult>> DocumentBridge::editSequence(const std::vector
         req.baseToken = reqs.empty() ? token() : std::string();  // later steps: the version written before them
         req.branch = branch_;
         req.reason = bounded(s.label, kMaxReasonBytes);
+        req.listeningAids = listeningAids_;
         reqs.push_back(std::move(req));
         prev = &reqs.back().proposed;
     }
@@ -253,19 +244,20 @@ Result<CommitResult> DocumentBridge::restoreTo(const Snapshot& target, std::stri
     req.restoreTarget = target.revision.id;
     req.scope = "restore " + target.revision.id.str();
     req.reason = label;
+    req.listeningAids = listeningAids_;
     req.decision = DecisionInput{DecisionKind::Restore, std::nullopt, bounded(std::move(label), kMaxReasonBytes)};
     return submitRequest(std::move(req));
 }
 
 Result<CommitResult> DocumentBridge::undo() {
     if (!undoState_.undoTarget) return refuse<CommitResult>(Error{"ws.bridge.empty", "nothing to undo"});
-    auto r = service_->restore(branch_, token(), undoState_.undoTarget->str(), ChangeKind::Undo, "undo", Actor::user());
+    auto r = service_->restore(branch_, token(), undoState_.undoTarget->str(), ChangeKind::Undo, "undo", Actor::user(), listeningAids_);
     return finish(std::move(r));
 }
 
 Result<CommitResult> DocumentBridge::redo() {
     if (!undoState_.redoTarget) return refuse<CommitResult>(Error{"ws.bridge.empty", "nothing to redo"});
-    auto r = service_->restore(branch_, token(), undoState_.redoTarget->str(), ChangeKind::Redo, "redo", Actor::user());
+    auto r = service_->restore(branch_, token(), undoState_.redoTarget->str(), ChangeKind::Redo, "redo", Actor::user(), listeningAids_);
     return finish(std::move(r));
 }
 

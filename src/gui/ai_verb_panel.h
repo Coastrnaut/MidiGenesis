@@ -6,6 +6,8 @@
 // resent; Cancel stops the running call and writes nothing. A reply is checked; Ask shows the answer with bar links;
 // a decline is shown as such; an edit result is kept as an MG-3590 candidate before the preview and reaches the song
 // only by the person's Apply. Every verb ends with one recorded outcome carrying the call record id (FR-014).
+// MG-3939: a reply was paid for. When it is refused, cannot be stored or cannot be applied, its full text stays in the panel
+// with the reason and its file, to show, copy or delete; while no file holds all of it, nothing drops it without a question.
 #include <QString>
 #include <QStringList>
 #include <QWidget>
@@ -46,6 +48,16 @@ public:
     // GUI thread when Send is pressed for an imported song. Empty: the default modal box (No is the default and Escape).
     using RightsRunner = std::function<bool(const QString& question)>;
     void setRightsRunner(RightsRunner runner) { rightsRunner_ = std::move(runner); }
+    // MG-3939: asks before the only copy of a reply is lost, and before a kept reply is deleted; true = Yes. Empty: a modal
+    // box, No is the default and Escape.
+    using ReplyQuestionRunner = std::function<bool(const QString& question)>;
+    void setReplyQuestionRunner(ReplyQuestionRunner runner);
+    // True when nothing would be lost, or the person agrees to lose it. Asked before the next send and before the window closes.
+    bool mayLoseReply();
+    bool hasKeptReply() const;  // an answer that was not used is offered below the preview
+    QString keptReplyText() const;
+    QString keptReplyFile() const;
+    QString keptReplyPlace() const;  // the sentence that names the file, or says that the text is only in this window
     void setVerb(ai::verbs::Verb verb);
     ai::verbs::Verb verb() const;
     void setSentence(const QString& sentence);
@@ -72,9 +84,10 @@ public:
     AiVerbPreview* preview() const { return preview_; }
     // MG-4260: the answer as it came, where it is stored, and the question before a paid one is lost.
     AiAnswerBox* answerBox() const { return answerBox_; }
-    bool mayClose();                              // the window around the panel closes: false = the person goes back
-    bool releaseAnswer(bool candidateStays);      // may the shown answer be dropped? true: the box is empty now
-    void answerNotStored(const QString& reason);  // the host could not store an applied new song: the answer is unsaved again
+    // MG-4260: the next Prepare drops a result that could be applied. Asks when its answer is paid and unsaved; false = go back.
+    bool releaseResult();
+    // The host could not store an applied new song: the answer is unsaved again. Returns the sentence that says where it is.
+    QString answerNotStored(const QString& reason);
     using CipherFactory = std::function<std::unique_ptr<ws::TranscriptCipher>()>;
     void setCipherFactory(CipherFactory f) { cipherFactory_ = std::move(f); }  // empty: the platform's transcript cipher
     bool applyResult();               // the person's Apply
@@ -100,7 +113,9 @@ private:
     void resetRun();
     void updateHeader();
     void showDifference();
-    void refused(const QString& reason);         // MG-4260: the reason in the preview, the whole answer below it
+    // MG-3939, MG-4260: the call's answer was not used: the box offers it, and the status is `reason` and where it is.
+    // inPreview: the reason also takes the place of the preview.
+    void notUsed(const QString& reason, bool inPreview = true);
     void keepEncryptedCopy(const VerbSendResult& r);
 
     ws::WorkspaceService* song_;
@@ -151,6 +166,7 @@ private:
     AiAnswerBox* answerBox_ = nullptr;
     CipherFactory cipherFactory_;
     QString notStored_;  // answerNotStored's reason while applyResult() runs
+    bool gotText_ = false;  // the last call brought text; the box holds it
     ProofEPanel* proofE_ = nullptr;
     QFutureWatcher<VerbSendResult>* watcher_ = nullptr;
     bool awaitingReply_ = false;  // from Send until reply() has handled the result

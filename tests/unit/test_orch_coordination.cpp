@@ -7,18 +7,24 @@
 #include <QtTest>
 
 #include <algorithm>
+#include <functional>
 #include <map>
+#include <mutex>
 #include <set>
 #include <string>
 #include <tuple>
 #include <vector>
 
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/coordinator.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/role.h"
+#include "midigenesis/orchestration/session_locks.h"
 #include "midigenesis/orchestration/state.h"
 
 using namespace mg;
@@ -126,6 +132,85 @@ public:
         return r;
     }
 };
+// Keeps what each request says (MG-3947). Analysis roles may ask at the same time.
+class RecordingProvider : public CountingProvider {
+public:
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        std::lock_guard<std::mutex> guard(mutex_);
+        sent.push_back(req);
+        return CountingProvider::send(req);
+    }
+    std::vector<ai::StructuredRequest> sent;
+
+private:
+    std::mutex mutex_;
+};
+// MG-4044: the person changes the open song while the n-th request (from 1) is under way.
+class PersonAtWork : public RecordingProvider {
+public:
+    std::function<void(std::size_t)> during;
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        auto r = RecordingProvider::send(req);
+        if (during) during(sent.size());
+        return r;
+    }
+};
+std::string said(const ai::StructuredRequest& r) {
+    std::string text = r.system;
+    for (const auto& t : r.turns) text += "\n" + t.text;
+    return text;
+}
+std::vector<std::string> lockLines(const orch::Coordinator& c) {
+    std::vector<std::string> out;
+    for (const auto& e : c.log().entries())
+        if (e.event == "locks") out.push_back(e.message);
+    return out;
+}
+struct LockKind {
+    const char* what;
+    std::function<void(Composition&)> set;
+};
+const std::vector<LockKind>& lockKinds() {
+    static const std::vector<LockKind> kinds{
+        {"track", [](Composition& c) { c.tracks[0].locked = true; }},
+        {"section", [](Composition& c) { c.sections[1].locked = true; }},
+        {"chord", [](Composition& c) { c.chords[2].locked = true; }},
+        {"note", [](Composition& c) { c.tracks[1].notes[0].locked = true; }},
+        {"region", [](Composition& c) {
+             RegionLock l;
+             l.id = "rl1";
+             l.start = 4 * kBar;
+             l.end = 8 * kBar;
+             l.tracks = {c.tracks[0].id};
+             l.kinds = kRegionNotes;
+             l.reason = "private words of the person";
+             if (!setRegionLocks(c, {l}).ok()) qFatal("region");
+         }}};
+    return kinds;
+}
+std::shared_ptr<const Composition> fixtureSong(const std::function<void(Composition&)>& change = {}) {
+    auto song = std::make_shared<Composition>(projectFrom(kFixture).score);
+    if (change) change(*song);
+    return song;
+}
+orch::SessionConfig oneRequestPerRole(ai::ModelProvider& provider) {
+    orch::SessionConfig cfg;
+    cfg.provider = &provider;
+    cfg.budget.providerCallsPerSession = 32;
+    return cfg;
+}
+// A session over the fixture, after `change` to its score; returns the requests of its roles.
+std::vector<ai::StructuredRequest> requestsOver(const std::function<void(Composition&)>& change, bool withhold = false) {
+    mgl::Project p = projectFrom(kFixture);
+    change(p.score);
+    RecordingProvider provider;
+    ai::PrivacyFilteredProvider filtered(provider, {});
+    auto st = makeState(std::move(p));
+    orch::SessionConfig cfg;
+    cfg.provider = withhold ? static_cast<ai::ModelProvider*>(&filtered) : &provider;
+    orch::Coordinator(*st, cfg).run();
+    return provider.sent;
+}
 Json logWithout(const orch::RunLog& log, const std::string& event) {
     Json a = Json::array();
     for (const auto& e : log.entries()) {
@@ -161,7 +246,239 @@ private slots:
     void emptyScore();
     void pendingLimit();
     void cancelWhileAwaitingPlan();
+    void rolesAreToldWhatIsLocked();
+    void songWithoutLocksSendsTheSameBytes();
+    void followsTheLocksOfTheOpenSong();
+    void sameLocksChangeNothing();
+    void parallelRolesGetTheLocksTogether();
+    void lockDuringTheWorkRefusesItsChange();
+    void unreadableLocksRefuseEveryChange();
 };
+
+// MG-3947: every role that asks a model says what is locked; the privacy step withholds the track name in it too.
+void TestOrchCoordination::rolesAreToldWhatIsLocked() {
+    // A name of the person's own: a name that only says the role, such as LEAD, is never withheld (MG-611).
+    const auto lockLead = [](Composition& c) {
+        c.tracks[0].name = "Evening Solo";
+        c.tracks[0].locked = true;
+    };
+    const auto open = requestsOver(lockLead);
+    QVERIFY(!open.empty());
+    for (const auto& r : open) QVERIFY2(r.system.find("Locked music") != std::string::npos && r.system.find("track 'Evening Solo'") != std::string::npos, r.system.c_str());
+    const auto withheld = requestsOver(lockLead, true);
+    QCOMPARE(withheld.size(), open.size());
+    for (const auto& r : withheld) QVERIFY2(r.system.find("Locked music") != std::string::npos && r.system.find("Evening Solo") == std::string::npos, r.system.c_str());
+}
+
+void TestOrchCoordination::songWithoutLocksSendsTheSameBytes() {
+    // One locked note changes no request but for the added text: without that text both runs say the same to the model.
+    std::string note;
+    auto texts = [](const std::vector<ai::StructuredRequest>& requests) {
+        std::vector<std::string> out;
+        for (const auto& r : requests) out.push_back(r.system);
+        std::sort(out.begin(), out.end());
+        return out;
+    };
+    const auto free = texts(requestsOver([](Composition&) {}));
+    auto locked = texts(requestsOver([&](Composition& c) {
+        c.tracks[0].notes[0].locked = true;
+        note = orch::lockNote(c);
+    }));
+    QVERIFY(!free.empty() && !note.empty());
+    for (auto& text : locked) {
+        const auto at = text.rfind(note);
+        QVERIFY(at != std::string::npos && at + note.size() == text.size());
+        text.resize(at);
+    }
+    std::sort(locked.begin(), locked.end());
+    QCOMPARE(free, locked);
+}
+
+// MG-4044 AC-1: each role gets the locks as they are when it starts, set ones and removed ones, and the log names them.
+void TestOrchCoordination::followsTheLocksOfTheOpenSong() {
+    PersonAtWork alone;
+    auto base = makeState();
+    orch::Coordinator before(*base, oneRequestPerRole(alone));
+    before.run();
+    QVERIFY2(alone.sent.size() >= 3, "the session has too few roles that ask a model");
+    const std::string song = toJson(base->current()->project.score).dump();
+
+    for (const auto& kind : lockKinds()) {
+        const auto free = fixtureSong(), locked = fixtureSong(kind.set);
+        const std::string note = orch::lockNote(*locked), named = "locked from here on: " + orch::lockedMusicText(*locked, 240);
+        QVERIFY(!note.empty());
+        for (const bool lockedAtTheStart : {false, true}) {
+            const std::string what = std::string(kind.what) + (lockedAtTheStart ? ", removed" : ", set and removed");
+            auto open = lockedAtTheStart ? locked : free;
+            PersonAtWork person;
+            // Set while the first role works and removed while the second does; or there from the start and removed in the first.
+            person.during = [&](std::size_t n) { open = n == 1 && !lockedAtTheStart ? locked : free; };
+            mgl::Project p = projectFrom(kFixture);
+            if (lockedAtTheStart) kind.set(p.score);
+            auto st = makeState(std::move(p));
+            auto cfg = oneRequestPerRole(person);
+            cfg.openSong = [&open] { return open; };
+            orch::Coordinator c(*st, cfg);
+            QCOMPARE(c.run(), orch::SessionStatus::Completed);
+
+            QCOMPARE(person.sent.size(), alone.sent.size());
+            const std::size_t told = lockedAtTheStart ? 0 : 1;
+            for (std::size_t i = 0; i < person.sent.size(); ++i)
+                QVERIFY2(person.sent[i].system == alone.sent[i].system + (i == told ? note : std::string()), (what + ", request " + std::to_string(i + 1)).c_str());
+            QCOMPARE(lockLines(c), (std::vector<std::string>{named, "nothing is locked any more"}));
+            QVERIFY2(c.log().toJson().dump().find("private words") == std::string::npos, what.c_str());
+
+            // The score of the session had the lock meanwhile, and nothing else ever changed in it.
+            const auto then = st->snapshotAt(lockedAtTheStart ? 1 : 2);
+            QVERIFY2(then && toJson(then->project.score).dump() == toJson(*locked).dump(), what.c_str());
+            QCOMPARE(toJson(st->current()->project.score).dump(), song);
+            const auto history = st->history();
+            QCOMPARE(history.size(), std::size_t(lockedAtTheStart ? 2 : 3));
+            QCOMPARE(history.back().kind, std::string("lock_update"));
+            QCOMPARE(history.back().author, std::string("user"));
+            // Taking over locks is no step and no call (FR-010), and costs no proposal.
+            QCOMPARE(c.usage().steps, before.usage().steps);
+            QCOMPARE(c.usage().providerCalls, before.usage().providerCalls);
+        }
+    }
+}
+
+void TestOrchCoordination::sameLocksChangeNothing() {
+    for (const bool withLock : {false, true}) {
+        const auto lock = withLock ? lockKinds()[0].set : [](Composition&) {};
+        auto run = [&](bool follow) {
+            RecordingProvider provider;
+            mgl::Project p = projectFrom(kFixture);
+            lock(p.score);
+            auto st = makeState(std::move(p));
+            auto cfg = oneRequestPerRole(provider);
+            if (follow) cfg.openSong = [song = fixtureSong(lock)] { return song; };
+            orch::Coordinator c(*st, cfg);
+            c.run();
+            std::vector<std::string> out;
+            for (const auto& r : provider.sent) out.push_back(said(r));
+            out.push_back(c.log().toJson().dump());
+            out.push_back(std::to_string(st->history().size()));
+            return std::pair(out, lockLines(c).size());
+        };
+        const auto alone = run(false), beside = run(true);
+        QCOMPARE(beside.first, alone.first);
+        QCOMPARE(beside.second, std::size_t(withLock ? 1 : 0));
+    }
+}
+
+void TestOrchCoordination::parallelRolesGetTheLocksTogether() {
+    auto st = makeState();
+    orch::SessionConfig cfg;
+    cfg.parallelWorkers = 2;
+    int asked = 0;
+    cfg.openSong = [&asked, song = fixtureSong(lockKinds()[0].set)] {
+        ++asked;
+        return song;
+    };
+    orch::Coordinator c(*st, cfg);
+    QCOMPARE(c.run(), orch::SessionStatus::Completed);
+    const auto& log = c.log().entries();
+    const auto at = [&](const std::string& event) { return std::find_if(log.begin(), log.end(), [&](const auto& e) { return e.event == event; }) - log.begin(); };
+    QVERIFY(at("locks") < at("parallel") && at("parallel") < at("start"));
+    QCOMPARE(lockLines(c).size(), std::size_t(1));
+    const auto analysis = std::count_if(c.roleOrder().begin(), c.roleOrder().end(), [](const auto& r) { return orch::coordinatorStage(r) == orch::SessionStage::Analysis; });
+    QCOMPARE(asked, static_cast<int>(c.roleOrder().size()) - static_cast<int>(analysis) + 1);  // once for all of them; the review is the last
+}
+
+// MG-4044 AC-2: the song is looked at again before each role and before the review, so a lock that appears at the look after a
+// role's start was set while that role worked.
+void TestOrchCoordination::lockDuringTheWorkRefusesItsChange() {
+    // The roles of a session: lock what the change of one of them alters, as late as its own work.
+    auto base = makeState();
+    orch::Coordinator before(*base, {});
+    before.run();
+    const auto start = base->current()->project.score;
+    int tried = 0;
+    for (const auto& p : before.proposals()) {
+        if (p.status != orch::ProposalStatus::Staged) continue;
+        const auto result = base->pendingResult(p.pendingId);
+        QVERIFY(result);
+        const auto locked = std::make_shared<Composition>(start);
+        std::string name;
+        for (std::size_t i = 0; i < start.tracks.size() && name.empty(); ++i)
+            if (!(start.tracks[i] == result->project.score.tracks[i])) {
+                locked->tracks[i].locked = true;
+                name = start.tracks[i].name;
+            }
+        if (name.empty()) continue;  // changes chords only
+        ++tried;
+        const auto role = std::find(before.roleOrder().begin(), before.roleOrder().end(), p.role) - before.roleOrder().begin();
+        for (const bool takenBack : {false, true}) {
+            auto st = makeState();
+            orch::SessionConfig cfg;
+            int look = 0;
+            const auto free = fixtureSong();
+            cfg.openSong = [&]() -> std::shared_ptr<const Composition> { return ++look > role + 1 && !takenBack ? locked : free; };
+            orch::Coordinator c(*st, cfg);
+            QCOMPARE(c.run(), orch::SessionStatus::Completed);
+            const auto* same = byId(c.proposals(), p.id);
+            QVERIFY(same && same->role == p.role);
+            if (takenBack) {
+                QCOMPARE(same->status, orch::ProposalStatus::Staged);
+                continue;
+            }
+            QVERIFY2(same->status == orch::ProposalStatus::NotStaged && same->pendingId.empty(), (p.role + " " + p.id).c_str());
+            QVERIFY2(same->reason.find("lock") != std::string::npos && same->reason.find(name) != std::string::npos, same->reason.c_str());
+            for (const auto& info : st->pending()) {
+                const auto offered = st->pendingResult(info.id);
+                QVERIFY(offered && orch::brokenLocks(*locked, offered->project.score).empty());
+            }
+        }
+    }
+    QVERIFY2(tried > 0, "no role changed a track");
+
+    // Two known changes. A lock on the track, the section or the region of the first refuses it; a chord or a note elsewhere does
+    // not. The second stays in each case, moves to the version with the lock, and can be approved there.
+    for (const auto& kind : lockKinds()) {
+        const std::string what = kind.what;
+        const bool protects = what == "track" || what == "section" || what == "region";
+        auto st = makeState();
+        const auto s = st->current();
+        orch::SessionConfig cfg;
+        cfg.roles = {"harmonic_analyst", "reviewer"};
+        int look = 0;
+        const auto locked = fixtureSong(kind.set), free = fixtureSong();
+        cfg.openSong = [&] { return ++look >= 2 ? locked : free; };
+        orch::Coordinator c(*st, cfg);
+        const auto first = c.submit("transition_specialist", regen(*s, "transition_specialist", "LEAD", 5, 6, 61));
+        const auto second = c.submit("transition_specialist", what == "track" ? adjust(*s, "transition_specialist", "BASS", -2)
+                                                                              : regen(*s, "transition_specialist", "LEAD", 1, 1, 61));
+        QCOMPARE(c.run(), orch::SessionStatus::Completed);
+        QCOMPARE(look, 2);
+        const auto *lead = byId(c.proposals(), first), *other = byId(c.proposals(), second);
+        QVERIFY(lead && other);
+        QVERIFY2((lead->status == orch::ProposalStatus::NotStaged) == protects, (what + ": " + lead->reason).c_str());
+        if (protects) QVERIFY2(lead->reason.find("lock") != std::string::npos, lead->reason.c_str());
+        QVERIFY2(other->status == orch::ProposalStatus::Staged, (what + ": " + other->reason).c_str());
+        const auto info = pendingInfo(*st, other->pendingId);
+        QVERIFY(info && info->baseSequence == 2);
+        QVERIFY(st->approve({info->id, info->baseRevision, "user"}).ok());
+        QVERIFY(orch::brokenLocks(*locked, st->current()->project.score).empty());
+        QCOMPARE(orch::lockedMusicText(st->current()->project.score, 1000), orch::lockedMusicText(*locked, 1000));
+    }
+}
+
+void TestOrchCoordination::unreadableLocksRefuseEveryChange() {
+    auto st = makeState();
+    const auto s = st->current();
+    orch::SessionConfig cfg;
+    cfg.roles = {"reviewer"};
+    cfg.openSong = [song = fixtureSong([](Composition& c) { c.metadata[kRegionLocksKey] = "{"; })] { return song; };
+    orch::Coordinator c(*st, cfg);
+    c.submit("transition_specialist", regen(*s, "transition_specialist", "LEAD", 1, 1, 61));
+    c.submit("transition_specialist", regen(*s, "transition_specialist", "LEAD", 3, 3, 62));
+    QCOMPARE(c.run(), orch::SessionStatus::Completed);
+    QCOMPARE(c.proposals().size(), std::size_t(2));
+    for (const auto& p : c.proposals()) QVERIFY2(p.status == orch::ProposalStatus::NotStaged, p.reason.c_str());
+    QCOMPARE(lockLines(c).size(), std::size_t(1));
+    QVERIFY2(lockLines(c).front().find("the whole song") != std::string::npos, lockLines(c).front().c_str());
+}
 
 void TestOrchCoordination::cancelWhileAwaitingPlan() {
     auto st = makeState();

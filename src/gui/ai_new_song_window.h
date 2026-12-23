@@ -2,7 +2,8 @@
 // MG-3660: Create from the main text box with no song open. The AI verbs panel works on a temporary in-memory song; no
 // folder or file is written until the person applies a valid Create reply. Then a new song folder is made (in the songs
 // folder, named from the description with the quick start's rule), the document is attached there and the chart is
-// stored as its first version; the window closes. Close or an invalid reply writes nothing. One window at a time.
+// stored as its first version; the window closes. Close or an invalid reply writes no song. One window at a time.
+// MG-3939: when the song cannot be stored, the reply stays in the panel, and closing asks while no file holds it in full.
 #include <QDialog>
 #include <QString>
 

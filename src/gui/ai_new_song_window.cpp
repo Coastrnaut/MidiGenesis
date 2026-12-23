@@ -61,17 +61,16 @@ AiNewSongWindow::~AiNewSongWindow() = default;
 QString AiNewSongWindow::statusText() const { return status_->text(); }
 
 void AiNewSongWindow::reject() {
-    if (panel_->mayClose()) QDialog::reject();
+    if (panel_->mayLoseReply()) QDialog::reject();  // MG-3939
 }
 
 // MG-4260: the panel applied the AI's song, but it has no folder: the answer counts as unsaved again.
 void AiNewSongWindow::notStored(const QString& reason) {
-    status_->setText(reason);
-    panel_->answerNotStored(reason);
+    status_->setText(QStringLiteral("%1 %2").arg(reason, panel_->answerNotStored(reason)).trimmed());
 }
 
 void AiNewSongWindow::prepareCreate(const QString& sentence) {
-    if (!panel_->busy() && !panel_->releaseAnswer(true)) {  // MG-4260: the person goes back to the unsaved answer
+    if (!panel_->releaseResult()) {  // MG-4260: the person goes back to the unsaved song
         show();
         raise();
         activateWindow();
@@ -115,7 +114,7 @@ Result<QString> AiNewSongWindow::storeChartSong(StudioDocument* doc, const QStri
                                                 const std::string& chartText, chart::Dialect dialect, const std::string& writer) {
     using R = Result<QString>;
     if (!doc || doc->workspaceService())
-        return R::fail("ai.new_song.open", tr("A song is already open in this window; the new song was not saved. Your reply is kept here.").toStdString());
+        return R::fail("ai.new_song.open", tr("A song is already open in this window; the new song was not saved.").toStdString());
     // The quick start's folder rule; " 2", " 3", ... until the place is free.
     const std::string base = composer::proposeFolderName(title.toStdString());
     QString dir;
@@ -127,9 +126,9 @@ Result<QString> AiNewSongWindow::storeChartSong(StudioDocument* doc, const QStri
         if (!occupied(path)) dir = path;
     }
     if (dir.isEmpty() || !QDir().mkpath(dir))
-        return R::fail("ai.new_song.folder", tr("The song folder cannot be created in %1 (permissions or disk). Nothing was saved; your reply is kept here.").arg(songsFolder).toStdString());
+        return R::fail("ai.new_song.folder", tr("The song folder cannot be created in %1 (permissions or disk). Nothing was saved.").arg(songsFolder).toStdString());
     if (auto st = doc->attachWorkspace(dir, title.isEmpty() ? QString::fromLatin1(composer::kUntitledFolder) : title); !st.ok())
-        return R::fail("ai.new_song.workspace", tr("The song workspace could not be created (%1). Your reply is kept here.").arg(QString::fromStdString(st.error().message)).toStdString());
+        return R::fail("ai.new_song.workspace", tr("The song workspace could not be created (%1).").arg(QString::fromStdString(st.error().message)).toStdString());
     ws::Actor person = ws::Actor::user();
     person.fileImport = true;
     auto imported = cp::importChart(*doc->workspaceService(), "main", chartText, dialect, writer, person);

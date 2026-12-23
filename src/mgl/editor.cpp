@@ -8,6 +8,7 @@
 
 #include "midigenesis/core/text.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/fixits.h"
@@ -409,7 +410,7 @@ bool compositionHasLocks(const Composition& c) {
         if (t.locked) return true;
         for (const auto& n : t.notes) if (n.locked) return true;
     }
-    return false;
+    return !regionLockSummaryKeys(c).empty();  // MG-3933: also a record that cannot be read
 }
 
 }  // namespace mg::mgl

@@ -42,6 +42,7 @@
 
 namespace mg::gui {
 class RunProviderGate;  // MG-832, composer_session.cpp
+class OpenSong;         // MG-4044, composer_session.cpp
 }
 
 class QCheckBox;
@@ -101,6 +102,8 @@ public:
     void setProviderSupplier(ProviderSupplier f) { providerSupplier_ = std::move(f); }
     // MG-4105: the current network settings as a key (the window's Models panel); read when a run takes its provider.
     void setNetworkKeySource(std::function<QString()> f) { networkKey_ = std::move(f); }
+    // MG-4227: whether the stored network mode is Offline (the status then says Offline stopped the run).
+    void setOfflineSource(std::function<bool()> f) { offline_ = std::move(f); }
     // MG-4105: the network settings may have changed. A run whose provider was granted with other network settings is
     // cancelled (what arrived stays; nothing is resent); equal settings, no run or the AI song flow's own provider: nothing.
     void networkSettingsChanged();
@@ -155,11 +158,18 @@ public:
     bool hasReplacePrompter() const { return static_cast<bool>(replacePrompter_); }
 
     bool startFromBrief(const StartParams& p);
+    // MG-4045: after a brief that a lock refused, the title of the open song's plan that can be started instead ("" = none).
+    // Showing it starts, asks and sends nothing.
+    QString offeredPlan() const { return offer_ ? offer_->title : QString(); }
+    bool startOfferedPlan(const StartParams& p);  // the same way as startFromPlan
     bool startFromPlan(const StartParams& p);
     // MG-592: starts from the given MGL plan text (the AI song flow's approved plan) instead of the MGL plan panel. With
     // p.useProvider and a non-null `provider` (already consented by the caller's connection), that provider is used for
     // this session instead of asking the provider supplier; otherwise the usual choice applies.
     bool startFromPlanText(const QString& planText, const StartParams& p, std::shared_ptr<ai::ModelProvider> provider = nullptr);
+    // MG-4043: why a session from this plan would not start over what is locked in the open song; empty when no lock is in the
+    // way (a plan with an error of its own included). Changes and sends nothing.
+    QString lockInTheWayOf(const QString& planText) const;
     // MG-592: the provider the session would use, with the consent decision of chooseProvider (asks the consent prompter
     // when no grant exists). `provider` null = unavailable or refused, `notice` says why ("Offline: ...").
     struct ProviderGrant {
@@ -209,6 +219,7 @@ private:
     std::function<QString()> planSupplier_;
     ProviderSupplier providerSupplier_;
     std::function<QString()> networkKey_;  // MG-4105
+    std::function<bool()> offline_;        // MG-4227
     QString runNetworkKey_;                // MG-4105: the key when the running run took its provider; empty = not judged
     qt::ConsentStore* consentStore_ = nullptr;
     ConsentPrompter consentPrompter_;
@@ -235,6 +246,11 @@ private:
     QString note_;     // outcome of the last approve/reject, prefixed to the status after the refresh
     QString docBase_;  // MG-327: document revision token the session's approvals are prepared against
     Composition docBaseScore_;  // MG-1623: the song at docBase_ (running session only), read for the harmony warning
+    // MG-4044: the open song as the run sees it, renewed while a run is under way. Nothing while another
+    // branch is shown, and nothing more once another song was.
+    std::shared_ptr<OpenSong> openSong_;
+    bool followsSong_ = false;
+    void showSongToRun();
     // MG-1623: " The harmony under this part changed ..." for a change refused as stale, "" when its harmony is the same.
     QString harmonyNote(const std::string& pendingId) const;           // a change of the running session
     QString harmonyNoteRestored(const ws::RevisionId& candidate, const std::string& baseToken) const;  // a saved change
@@ -269,6 +285,13 @@ private:
     void saveResumeRecord();
     void settleResumeRecord();  // after a run: done, or interrupted while loops are open
 
+    struct PlanOffer {
+        QString title, text;
+        std::string song;     // the content of the song that the plan was checked against
+        QString message;      // the refusal that names it
+    };
+    std::optional<PlanOffer> offer_;
+    std::optional<PlanOffer> planOfTheSong() const;
     bool start(mgl::Project project, std::optional<orch::CompositionBrief> brief);
     void chooseProvider(orch::SessionConfig& cfg);
     void runAsync();
@@ -296,12 +319,15 @@ public:
     ComposerSessionService* service() const { return svc_; }
     void setPlanSupplier(std::function<QString()> f) { svc_->setPlanSupplier(std::move(f)); }
     void setProviderSupplier(ProviderSupplier f) { svc_->setProviderSupplier(std::move(f)); }
+    void setOfflineSource(std::function<bool()> f) { svc_->setOfflineSource(std::move(f)); }                       // MG-4227
     void setNetworkKeySource(std::function<QString()> f) { svc_->setNetworkKeySource(std::move(f)); }  // MG-4105
     void networkSettingsChanged() { svc_->networkSettingsChanged(); }                                 // MG-4105
     void setConsent(qt::ConsentStore* store, ConsentPrompter prompter) { svc_->setConsent(store, std::move(prompter)); }
 
     // Actions (the buttons call these). Return false when refused (reason in statusText()).
     bool startFromBrief();
+    bool startOfferedPlan();  // MG-4045
+    QPushButton* offeredPlanButton() const { return startOffered_; }
     bool startFromPlan();
     void cancel() { svc_->cancel(); }
     bool resumeRun() { return svc_->resumeRun(); }  // MG-611 follow-up
@@ -348,6 +374,7 @@ private:
     QCheckBox* useTools_;  // MG-611
     QSpinBox* toolTurns_ = nullptr;  // MG-1593
     QPushButton *startBrief_, *startPlan_, *cancel_, *approve_, *reject_;
+    QPushButton* startOffered_ = nullptr;  // MG-4045: shown only while a plan is offered
     QPushButton* resume_ = nullptr;  // MG-611 follow-up: Resume interrupted run
     QTableWidget *proposals_, *findings_;
     QPlainTextEdit* log_;

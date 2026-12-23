@@ -119,7 +119,7 @@ std::string lockedTracksOf(const Composition& c, const roll::NoteEdit& e) {
 
 // Piano-roll refusals: a lock is a refusal of the change (7, the lock named), the rest are invalid ops (5).
 Error mapRollError(std::size_t i, const Error& e, const std::string& lockedTracks = {}) {
-    if (e.code == "pianoroll.track_locked" || e.code == "pianoroll.note_locked")
+    if (e.code == "pianoroll.track_locked" || e.code == "pianoroll.note_locked" || e.code == "pianoroll.region_locked")
         return Error{"ws.service.locked", opText(i) + ": " + e.message + (lockedTracks.empty() ? "" : " (locked: " + lockedTracks + ")") + " (" +
                                               e.code + "); nothing was written"};
     return opError(i, e.message + " (" + e.code + ")");

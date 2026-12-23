@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <limits>
 #include <map>
 #include <optional>
 #include <set>
@@ -410,9 +411,62 @@ Status refusal(const std::string& whatToDo, const std::vector<std::string>& part
     return Status::fail("locks.refused", text + ".");
 }
 
+// "bars 5-8 of track 'Bass' (notes)" of one region lock, without the reason that the person wrote.
+std::string regionPlace(const Composition& c, const RegionLock& l) {
+    std::string out = barsOf(c.timeMap, l.start, l.end);
+    if (l.tracks.empty()) out += " of all tracks";
+    else {
+        std::string names;
+        for (std::size_t i = 0; i < c.tracks.size(); ++i)
+            if (c.tracks[i].id != 0 && regionLockCovers(l, c.tracks[i].id)) names += (names.empty() ? "" : ", ") + laneLabel(c, i);
+        out += names.empty() ? std::string(" of a track that is gone") : " of " + names;
+    }
+    const std::string aspect = regionAspectText(l);
+    return out + " (" + regionKindsText(l.kinds) + (aspect.empty() ? "" : ", " + aspect) + ")";
+}
+
+// What is locked, one entry each: tracks, sections, regions, chords, then the single notes of each unlocked track.
+std::vector<std::string> lockedMusic(const Composition& c) {
+    std::vector<std::string> out;
+    for (std::size_t i = 0; i < c.tracks.size(); ++i)
+        if (c.tracks[i].locked) out.push_back("track " + laneLabel(c, i));
+    for (const auto& s : lockedSectionRegions(c)) out.push_back("section '" + s.reason + "' (" + barsOf(c.timeMap, s.start, s.end) + ")");
+    const auto regions = regionLocksOf(c);
+    if (!regions.ok()) out.push_back("the whole song (its region locks cannot be read)");
+    else
+        for (const auto& l : regions.value()) out.push_back("region " + l.id + ", " + regionPlace(c, l));
+    for (const auto& ch : c.chords)
+        if (ch.locked) out.push_back("chord " + ch.symbol + " in " + barsOf(c.timeMap, ch.start, ch.start + std::max<Tick>(ch.duration, 1)));
+    for (std::size_t i = 0; i < c.tracks.size(); ++i) {
+        if (c.tracks[i].locked) continue;
+        std::size_t count = 0;
+        BarRanges bars;
+        for (const auto& n : c.tracks[i].notes)
+            if (n.locked) {
+                ++count;
+                addBars(bars, c.timeMap, n.start, soundEnd(n));
+            }
+        if (count > 0) out.push_back(std::to_string(count) + (count == 1 ? " single note" : " single notes") + " of track " + laneLabel(c, i) + " in " + barsText(bars));
+    }
+    return out;
+}
+
 }  // namespace
 
-Status checkLocksBeforeSaving(const Composition& before, const Composition& after, ControllerSource controllers) {
+std::string lockedMusicText(const Composition& song, std::size_t maxChars) {
+    const auto parts = lockedMusic(song);
+    std::string out;
+    for (std::size_t i = 0; i < parts.size(); ++i) {
+        const std::string next = (i == 0 ? "" : "; ") + parts[i];
+        const std::string left = " and " + std::to_string(parts.size() - i) + " more";
+        const std::size_t room = i + 1 == parts.size() ? 0 : left.size();  // for the ending, should the next one not fit
+        if (out.size() + next.size() + room > maxChars) return i == 0 ? std::to_string(parts.size()) + " locked parts" : out + left;
+        out += next;
+    }
+    return out;
+}
+
+std::vector<std::string> brokenLocks(const Composition& before, const Composition& after) {
     std::vector<std::string> parts;
     std::set<std::string> seen;
     for (const auto& key : lockViolations(before, after))
@@ -422,6 +476,11 @@ Status checkLocksBeforeSaving(const Composition& before, const Composition& afte
     for (const auto& [key, lock] : lockedBars(before))
         if (!seen.count(key) && heardOtherwise(before, after, lock) && seen.insert(key).second) parts.push_back(partOf(before, after, key));
     for (auto& lost : lostRegionLocks(before, after)) parts.push_back(std::move(lost));
+    return parts;
+}
+
+Status checkLocksBeforeSaving(const Composition& before, const Composition& after, ControllerSource controllers) {
+    const auto parts = brokenLocks(before, after);
     if (parts.empty()) return okStatus();
     return refusal(advice(before, after, controllers), parts);
 }
@@ -525,7 +584,8 @@ LockWarning tempoKeyLockWarning(const Composition& before, const Composition& af
         add("section", s->label, "", before.timeMap.barToTick(s->startBar), before.timeMap.barToTick(s->startBar + s->bars));
     auto locks = regionLocksOf(before);
     if (!locks.ok()) {
-        w.malformed = true;
+        // MG-4077: their place is unknown, so they are named when the timing or the key differs anywhere, and not otherwise.
+        w.malformed = rangeTiming(before, after, 0, std::numeric_limits<Tick>::max()).any();
     } else {
         for (const auto& l : locks.value()) add("region", l.id, l.reason, l.start, l.end);
     }

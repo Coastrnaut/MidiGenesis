@@ -34,6 +34,7 @@ struct Rig {
     std::int64_t t = kT0;
     std::unique_ptr<CliStudioRoute> route;
     QString project() const { return tmp.filePath("project"); }
+    QString replayedMark() const { return tmp.filePath("fake-replayed"); }
     void open(const char* fixtureName, const char* mode, int idleMs) {
         route = std::make_unique<CliStudioRoute>(tmp.filePath("settings/cli-route.json"), tmp.filePath("data"));
         route->setClock([this] { return t; });
@@ -52,7 +53,8 @@ struct Rig {
         p.environmentSource = cleanEnvironment;
         p.extraEnv = {{"FAKE_CLAUDE_RECORD", tmp.filePath("fake-record.json").toStdString()},
                       {"FAKE_CLAUDE_FIXTURE", fixture(fixtureName).toStdString()},
-                      {"FAKE_CLAUDE_MODE", mode}};
+                      {"FAKE_CLAUDE_MODE", mode},
+                      {"FAKE_CLAUDE_REPLAYED", replayedMark().toStdString()}};
         p.timeoutMs = 20000;
         p.idleTimeoutMs = idleMs;
         route->setProgram(p);
@@ -64,11 +66,13 @@ struct Rig {
         return p.ok() ? p.value() : CliSendPreview{};
     }
     UsageReading reading() { return UsageReading{40, 30, t, "entered"}; }
-    CliSendOutcome sendWithCancelAfterStart(int afterMs) {
+    // Cancels once the fake has written and flushed its whole fixture (its FAKE_CLAUDE_REPLAYED file), not after a fixed
+    // time: under load a fixed wait could cancel before the result line was written. The run drains what was written
+    // when it stops, so every replayed line reaches the route. Bounded at 20 s.
+    CliSendOutcome sendWithCancelAfterReplay() {
         const auto p = prepare();
         std::thread canceller([&] {
-            for (int i = 0; i < 400 && route->programStarts() == 0; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(25));
-            std::this_thread::sleep_for(std::chrono::milliseconds(afterMs));
+            for (int i = 0; i < 800 && !QFileInfo::exists(replayedMark()); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(25));
             route->cancel();
         });
         auto out = route->send(p, reading());
@@ -115,22 +119,35 @@ private slots:
         Rig r;
         r.open("success.jsonl", "hang", 10000);
         const std::string expected = fixtureResultText("success.jsonl");
-        const auto out = r.sendWithCancelAfterStart(300);
+        const auto out = r.sendWithCancelAfterReplay();
         QVERIFY(out.started);
         QVERIFY(!out.response.ok);  // the person asked to stop: the reply is not used
         QCOMPARE(QString::fromStdString(out.callRecord["run_end"].asString()), QString("cancelled"));
         QCOMPARE(QString::fromStdString(out.callRecord["reply_kept"].asString()), QString("unused_after_cancel"));
         QVERIFY(!out.replyPath.isEmpty());
         QCOMPARE(fileText(out.replyPath), QString::fromStdString(expected));
+        QVERIFY(out.stoppedWithReply);
         QCOMPARE(r.route->programStarts(), 1);
+        // MG-4046: the reply cannot be saved (a file stands where its folder goes); the outcome still says that it arrived.
+        Rig b;
+        b.open("success.jsonl", "hang", 10000);
+        const QString folder = CliStudioRoute::providerFolder(b.project());
+        QVERIFY(QDir().mkpath(folder));
+        QFile block(folder + "/replies");
+        QVERIFY(block.open(QIODevice::WriteOnly) && block.write("x") == 1);
+        block.close();
+        const auto unsaved = b.sendWithCancelAfterReplay();
+        QVERIFY(unsaved.started && !unsaved.response.ok);
+        QVERIFY(unsaved.replyPath.isEmpty());
+        QVERIFY(unsaved.stoppedWithReply);
         // Cancel with a stream cut off before its result line: a plain cancel, no reply file.
         Rig c;
         c.open("truncated.jsonl", "hang", 10000);
-        const auto plain = c.sendWithCancelAfterStart(300);
+        const auto plain = c.sendWithCancelAfterReplay();
         QVERIFY(plain.started && !plain.response.ok);
         QCOMPARE(QString::fromStdString(plain.callRecord["run_end"].asString()), QString("cancelled"));
         QVERIFY(!plain.callRecord.contains("reply_kept"));
-        QVERIFY(plain.replyPath.isEmpty());
+        QVERIFY(plain.replyPath.isEmpty() && !plain.stoppedWithReply);
         QCOMPARE(c.route->programStarts(), 1);
         qInfo("mg4067 ac02: cancel after the result keeps the reply unused; cancel before it is a plain cancel");
     }

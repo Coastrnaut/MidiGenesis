@@ -11,6 +11,8 @@
 #include <set>
 #include <string>
 
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/format.h"
@@ -66,6 +68,9 @@ private slots:
     void invalidPlanRefused();
     void fingerprintIsRevision();
     void lockDigestTracksLocks();
+    void lockDigestTracksLockedBars();      // MG-3933
+    void lockedBarsRefuseProposals();       // MG-3933
+    void songsWithoutBarLocksAreAsBefore();  // MG-3933
     void proposalsOfflineDeterministicAndLockFree();
     void previewDoesNotMutateAndMatchesOracle();
     void reviseRules();
@@ -136,6 +141,168 @@ void TestComposerWorkbenchCore::lockDigestTracksLocks() {
     ch.chords[1].symbol = "Em";
     QVERIFY(wb::lockDigest(ch) != d0);
     QVERIFY(wb::lockSnapshot(c).find("\"PAD\"") != std::string::npos);
+}
+
+namespace {
+constexpr Tick kBar = 384;  // the fixture has 96 ticks in a quarter note
+// A region lock on bars 3 and 4 of `name`, which are section B of the fixture.
+Composition withRegion(Composition c, const std::string& name, const std::string& aspect = "all") {
+    RegionLock l;
+    l.id = "rl1";
+    l.start = 2 * kBar;
+    l.end = 4 * kBar;
+    l.tracks = {track(c, name)->id};
+    l.aspect = aspect;
+    if (aspect != "all") l.kinds = kRegionNotes;
+    l.reason = "approved riff";
+    if (!setRegionLocks(c, {l}).ok()) qFatal("region lock refused");
+    return c;
+}
+Composition withSectionB(Composition c) {
+    c.sections[1].locked = true;
+    return c;
+}
+Note& noteAt(Composition& c, const std::string& name, Tick from) {
+    auto& notes = track(c, name)->notes;
+    const auto it = std::find_if(notes.begin(), notes.end(), [&](const Note& n) { return n.start >= from; });
+    if (it == notes.end()) qFatal("no note there");
+    return *it;
+}
+}  // namespace
+
+// AC-3: the record changes with the protected music in locked bars and with the region locks themselves, not with others.
+void TestComposerWorkbenchCore::lockDigestTracksLockedBars() {
+    const Composition plain = loaded();
+    for (const Composition& locked : {withRegion(plain, "BASS"), withSectionB(plain)}) {
+        const std::string was = wb::lockDigest(locked);
+        QVERIFY(was != wb::lockDigest(plain));
+        Composition inside = locked;
+        noteAt(inside, "BASS", 2 * kBar).velocity -= 1;
+        QVERIFY(wb::lockDigest(inside) != was);
+        Composition outside = locked;
+        noteAt(outside, "BASS", 0).velocity -= 1;
+        QCOMPARE(wb::lockDigest(outside), was);
+        Composition controller = locked;
+        track(controller, "BASS")->controls.push_back({2 * kBar + 10, ControlType::ControlChange, 64, 127});
+        QVERIFY(wb::lockDigest(controller) != was);
+    }
+    Composition other = withRegion(plain, "BASS");  // another track in the same bars
+    noteAt(other, "PAD", 2 * kBar).velocity -= 1;
+    QCOMPARE(wb::lockDigest(other), wb::lockDigest(withRegion(plain, "BASS")));
+
+    Composition changed = withRegion(plain, "BASS");
+    auto locks = regionLocksOf(changed).value();
+    locks[0].reason = "another reason";
+    QVERIFY(setRegionLocks(changed, locks).ok());
+    QVERIFY(wb::lockDigest(changed) != wb::lockDigest(withRegion(plain, "BASS")));
+    QVERIFY(setRegionLocks(changed, {}).ok());
+    QCOMPARE(wb::lockDigest(changed), wb::lockDigest(plain));
+    changed.metadata[kRegionLocksKey] = "not a list";
+    QVERIFY(wb::lockDigest(changed) != wb::lockDigest(plain));
+
+    // a lock on the timing lets the loudness change, a lock on the content lets a note move
+    for (const std::string aspect : {"time", "edit"}) {
+        const Composition locked = withRegion(plain, "BASS", aspect);
+        Composition louder = locked, moved = locked;
+        noteAt(louder, "BASS", 2 * kBar).velocity -= 1;
+        noteAt(moved, "BASS", 2 * kBar).duration -= 1;
+        QCOMPARE(wb::lockDigest(louder) == wb::lockDigest(locked), aspect == "time");
+        QCOMPARE(wb::lockDigest(moved) == wb::lockDigest(locked), aspect == "edit");
+    }
+}
+
+// AC-2: loudness, transpose and a phrase made anew, against a region lock and against a locked section.
+void TestComposerWorkbenchCore::lockedBarsRefuseProposals() {
+    const auto adjust = [](const std::string& name) {
+        mgl::TxOp op;
+        op.kind = mgl::TxOpKind::AdjustTrack;
+        op.track = name;
+        return op;
+    };
+    const auto phrase = [](const std::string& section) {
+        mgl::TxOp op;
+        op.kind = mgl::TxOpKind::RegeneratePhrase;
+        op.track = "BASS";
+        op.section = section;
+        op.seed = 77;
+        return op;
+    };
+    mgl::TxOp softer = adjust("BASS"), higher = adjust("BASS");
+    softer.velocityOffset = -8;
+    higher.transpose = 1;
+
+    const Composition region = withRegion(loaded(), "BASS"), section = withSectionB(loaded());
+    for (const Composition* song : {&region, &section}) {
+        const std::string before = dump(*song);
+        const std::string lockName = song == &region ? "region lock rl1" : "section 'B'";
+        wb::Proposal p;
+        p.id = "p1";
+        p.transaction.baseRevision = wb::fingerprint(*song);
+        for (const mgl::TxOp& op : {softer, higher, phrase("B")}) {
+            p.transaction.ops = {op};
+            const auto pv = wb::preview(*song, p, false);
+            QVERIFY(!pv.ok && !pv.candidate);
+            QCOMPARE(pv.diagnostics.size(), std::size_t{1});
+            QVERIFY2(pv.diagnostics[0].message.find(lockName) != std::string::npos, pv.diagnostics[0].message.c_str());
+            QCOMPARE(wb::approvedComposition(*song, p, pv).error().code, std::string("workbench.refused_preview"));
+        }
+        // a candidate that says it was compared is asked again
+        wb::Preview forged;
+        forged.proposalId = p.id;
+        forged.ok = true;
+        forged.beforeRevision = wb::fingerprint(*song);
+        forged.txDigest = wb::transactionDigest(p.transaction);
+        forged.candidate = *song;
+        noteAt(*forged.candidate, "BASS", 2 * kBar).velocity -= 1;
+        const auto refused = wb::approvedComposition(*song, p, forged);
+        QCOMPARE(refused.error().code, std::string("workbench.lock_changed"));
+        QVERIFY2(refused.error().message.find(lockName) != std::string::npos, refused.error().message.c_str());
+
+        p.transaction.ops = {phrase("A")};  // outside the locked bars
+        const auto pv = wb::preview(*song, p, false);
+        QVERIFY2(pv.ok, pv.diagnostics.empty() ? "" : pv.diagnostics[0].message.c_str());
+        const auto approved = wb::approvedComposition(*song, p, pv);
+        QVERIFY(approved.ok());
+        QCOMPARE(dump(approved.value()), dump(*pv.candidate));
+        QCOMPARE(dump(*song), before);
+
+        const auto offered = wb::offlineProposals(*song, 7);  // FR-008
+        QVERIFY(!offered.proposals.empty());
+        for (const auto& o : offered.proposals) QVERIFY2(wb::preview(*song, o, false).ok, o.title.c_str());
+    }
+}
+
+// AC-4: nothing changes for songs without locked bars.
+void TestComposerWorkbenchCore::songsWithoutBarLocksAreAsBefore() {
+    const std::string text = readFixture();
+    const auto compiled = [&](const Composition* base) {
+        mgl::CompileOptions o;
+        o.seed = 9;
+        o.base = base;
+        auto r = mgl::compile(*mgl::parseText(text).document, o);
+        if (!r.ok()) qFatal("compile failed");
+        return dump(*r.composition);
+    };
+    const auto byWorkbench = [&](const Composition& song) {
+        auto r = wb::loadPlan(text, 9, &song);
+        if (!r.ok()) qFatal("load failed");
+        r.composition->metadata.erase(wb::kPlanMetadataKey);
+        return dump(*r.composition);
+    };
+    Composition plain = loaded();
+    for (auto& ch : plain.chords) ch.locked = false;  // the plan locks bar 2
+    QCOMPARE(byWorkbench(plain), compiled(nullptr));
+    Composition trackLock = plain, noteLock = plain, chordLock = plain;
+    track(trackLock, "PAD")->locked = true;
+    track(noteLock, "BASS")->notes[0].locked = true;
+    chordLock.chords[1].locked = true;
+    for (const Composition* song : {&trackLock, &noteLock, &chordLock}) {
+        QCOMPARE(byWorkbench(*song), compiled(song));
+        const auto record = Json::parse(wb::lockSnapshot(*song));
+        QVERIFY(record.ok());
+        QCOMPARE(record.value().asObject().size(), std::size_t{5});
+        for (const char* key : {"tracks", "notes", "chords", "sections", "planLocks"}) QVERIFY(record.value().contains(key));
+    }
 }
 
 void TestComposerWorkbenchCore::proposalsOfflineDeterministicAndLockFree() {

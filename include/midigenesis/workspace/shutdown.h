@@ -5,7 +5,9 @@
 // gracefulShutdown() runs, in this order, on the thread that owns the store:
 //   1. stopDispatch (the host's hook: cancels queued provider work; requests already sent are not waited for and are
 //      classified on reopen by MG-341 - nothing is resent);
-//   2. the pending manual edit is stored (MG-342 flush); a workspace refusal is reported but does not block the close;
+//   2. the pending manual edit is stored (MG-342 flush); a workspace refusal is reported but does not block the close,
+//      unless the host asks to stop there (MG-3934: the studio's window stays open once, so that the person reads which
+//      edits were taken back; nothing after step 2 has then run, and the next close finds no waiting edit);
 //   3. for every orchestration session, the MG-357 restart rule recorded by the MG-359 session service: running tasks
 //      become interrupted, or uncertain when a dispatch intent was recorded; active/paused sessions with moved tasks
 //      become interrupted; queued tasks, finished tasks and received results are untouched;
@@ -33,6 +35,7 @@ struct ShutdownInputs {
     EditAutosave* autosave = nullptr;            // optional (no manual edits pending)
     CheckpointScheduler* checkpoints = nullptr;  // optional: without it there is no close checkpoint (never clean)
     std::function<void()> stopDispatch;          // optional; called first
+    bool stopWhenTakenBack = false;              // MG-3934: a refused edit ends the sequence after step 2 (not clean)
 };
 
 struct ShutdownReport {

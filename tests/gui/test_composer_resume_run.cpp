@@ -16,6 +16,8 @@
 #include "composer_session.h"
 #include "document.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/orchestration/durable_role_loops.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
@@ -180,10 +182,21 @@ void waitIdle(ComposerSessionService& svc) {
 class TestComposerResumeRun : public QObject {
     Q_OBJECT
 private slots:
+    void interruptedRunResumesAtTheNextTurn_data();
     void interruptedRunResumesAtTheNextTurn();
 };
 
+void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn_data() {
+    QTest::addColumn<bool>("locked");  // MG-3947: a run over a song with a locked track is resumed over that lock too
+    QTest::addColumn<bool>("lockedAfterwards");
+    QTest::newRow("empty song") << false << false;
+    QTest::newRow("locked track") << true << false;
+    QTest::newRow("lock set after the interruption") << true << true;
+}
+
 void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn() {
+    QFETCH(bool, locked);
+    QFETCH(bool, lockedAfterwards);
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     DurableTask dt;
@@ -192,6 +205,12 @@ void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn() {
     {
         StudioDocument doc;
         QVERIFY(doc.attachWorkspace(dir.path()).ok());
+        if (locked) {
+            Composition song = *mgl::compile(*mgl::parseText(kPlan).document).composition;
+            song.tracks[0].locked = true;
+            QVERIFY(doc.setComposition(song, "locked lead"));
+            QVERIFY(!doc.revisionToken().isEmpty());  // stored before the run is made
+        }
         auto made = makeDurableTask(*doc.workspaceService());
         QVERIFY(made.has_value());
         dt = *made;
@@ -244,11 +263,29 @@ void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn() {
         QVERIFY(view.resumeButton()->isEnabled());
     }
 
+    if (lockedAfterwards) {  // MG-3947: another version of the song: not resumed, nothing sent, the run stays recorded
+        QVERIFY(doc2.apply("lock", [](Composition& c) { c.tracks[1].locked = true; return okStatus(); }));
+        const std::string song = toJson(doc2.comp()).dump();
+        QVERIFY(!svc2.resumeRun(second));
+        QVERIFY2(svc2.statusText().contains("the song changed since the run started"), qPrintable(svc2.statusText()));
+        QCOMPARE(second->calls(), 0);
+        QVERIFY(!svc2.coordinator());
+        QCOMPARE(svc2.resumeInfo().runId, run);
+        QCOMPARE(svc2.resumeInfo().state, QStringLiteral("interrupted"));
+        QCOMPARE(toJson(doc2.comp()).dump(), song);
+        return;
+    }
+
     // The person resumes the run.
     QVERIFY2(svc2.resumeRun(second), qPrintable(svc2.statusText()));
     QCOMPARE(svc2.runId(), run);
     QVERIFY(svc2.coordinator() && svc2.coordinator()->roleOrder().size() == orch::aiSongSessionRoles().size());  // MG-614: same roles
     waitIdle(svc2);
+    if (locked) {
+        const Composition& score = svc2.state()->current()->project.score;
+        QVERIFY(score.tracks[0].locked);
+        QVERIFY(score.tracks[0] == doc2.comp().tracks[0]);
+    }
     const auto loops = runLoops(*doc2.workspaceService(), dt.task, run);
     QVERIFY(!loops.empty());
     int recorded = 0;

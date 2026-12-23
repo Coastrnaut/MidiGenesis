@@ -327,7 +327,7 @@ private slots:
         const QString replies = CliStudioRoute::providerFolder(transport->projectDir()) + "/replies";
         const QStringList files = QDir(replies).entryList({"call-*.txt"}, QDir::Files);
         QCOMPARE(files.size(), 1);
-        QVERIFY2(panel.answerBox()->whereText().contains("The answer is stored in") && panel.answerBox()->whereText().contains(files.front()),
+        QVERIFY2(panel.answerBox()->whereText().contains("The full reply is saved in") && panel.answerBox()->whereText().contains(files.front()),
                  qPrintable(panel.answerBox()->whereText()));
         QCOMPARE(readAll(replies + "/" + files.front()).toStdString(), panel.answerBox()->bytes());
         QVERIFY(panel.outcomes().empty());  // shown, not decided yet

@@ -24,13 +24,15 @@ namespace mg::gui {
 struct VerbSendResult {
     bool ok = false;           // a reply arrived
     bool cancelled = false;    // the person cancelled (nothing applied, nothing resent)
-    std::string reply;         // the reply text (ok)
+    std::string reply;         // the reply text (ok); also the text that arrived with a failed call
+    std::string replyFile;     // MG-3939: the file (UTF-8 path) to which the backend saved the reply, "" when there is none
+    bool replyFileComplete = false;  // that file equals `reply` byte for byte
+    bool unusedReply = false;  // MG-4046: cancelled, but the reply had arrived whole; replyFile is "" when it could not be saved
     std::string failureCode;   // !ok: the backend's refusal or failure code
     std::string failureText;
     std::string callRecordId;  // the backend's call record id (MG-3588 route: the call record), "" when none started
     std::string cliVersion;    // recorded in the candidate details when known
     // MG-4260: `reply` may also hold what came with a failure or before a cancel (shown, never applied).
-    QString answerFile;        // the file in which the route stored the answer ("" when it stored none)
     // A route that stores no text itself: the call without its text, for the song's encrypted transcript.
     std::optional<ws::ProviderAuditRecord> exchange;
 };

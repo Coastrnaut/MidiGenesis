@@ -237,6 +237,7 @@ private slots:
     void windowStudioCapOrPriceRetiresPreview();
     void windowModelOrConnectionRetiresPreview();
     void windowOtherWriterRefusedAtSend();
+    void windowNetworkChangeRetiresPreview();  // MG-4105 FR-001: another network mode (not Offline) in the Models panel
 };
 
 // US1, SC-001: the cap, each price, the output limit and the model (4 kinds, 8 values).
@@ -421,16 +422,12 @@ void TestVerbApiRouteFollowsLimits::windowOfflineRetiresSession() {
     const ar::SendOutcome stale = old->send(kProject, kText);
     QCOMPARE(QString::fromStdString(stale.failureCode), QString("route.api.retired"));
     QVERIFY(!stale.providerCalled);
-    // A click while offline: either nothing is built, or what is built is refused by the chain's own offline policy and
-    // nothing reaches the adapter (providerCalled only says the route handed the request to its provider chain).
+    // A click while offline builds nothing or a new session, never the old one. A send on a new session is refused by the
+    // Claude adapter's own offline policy at its transport; this test replaces that adapter with a counting stand-in, so it
+    // does not send here (the transport refusal is checked in the Qt network-policy tests).
     if (conn->buildVerbApiRoute().isEmpty()) {
         const auto off = conn->verbApiRoute();
         QVERIFY(off && off != old);
-        (void)off->grantConsent(kProject);
-        const ar::SendOutcome o2 = off->send(kProject, kText);
-        QVERIFY2(!o2.ok, o2.failureCode.c_str());
-        QVERIFY2(!o2.failureCode.empty(), "an offline send failed without a code");
-        QCOMPARE(adapter->calls(), 0);
     }
     QCOMPARE(adapter->calls(), 0);
 
@@ -488,6 +485,17 @@ void TestVerbApiRouteFollowsLimits::windowOtherWriterRefusedAtSend() {
     storePrefs(st.ini(), lower);
     QVERIFY2(st.sendRefusedAsRetired(0), qPrintable(st.panel->statusText()));
     QVERIFY(st.session->retired());
+}
+
+// MG-4105 FR-001, FR-002: Approved remote changed to Local only in the Models panel after the preview: the kept Claude API
+// session is retired at the change itself (not only at the next Send), and Send is refused, 0 adapter calls.
+void TestVerbApiRouteFollowsLimits::windowNetworkChangeRetiresPreview() {
+    Studio st;
+    QVERIFY(st.open());
+    QVERIFY(st.prepare());
+    st.w->models()->setNetworkMode(qt::NetworkMode::LocalOnly);
+    QVERIFY2(st.session->retired(), "the session built under Approved remote was not retired when Local only was chosen");
+    QVERIFY2(st.sendRefusedAsRetired(0), qPrintable(st.panel->statusText()));
 }
 
 MG_QTEST_MAIN(test_verb_api_route_follows_limits, TestVerbApiRouteFollowsLimits)

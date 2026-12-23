@@ -7,6 +7,7 @@
 #include <optional>
 #include <string>
 
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/plan_bridge.h"
 
@@ -99,6 +100,76 @@ int checkLockOnlyKeepsAttached() {
         CHECK(b.score().tracks.front().notes == lead.notes);
     } else {
         CHECK(again.error().code == "ws.plan.invalid" || again.error().code == "ws.service.locked");
+    }
+    return 0;
+}
+
+// The first note of the first track that starts inside bar 2 (or after it), one semitone higher.
+mg::Composition raiseNote(mg::Composition c, bool insideBar2) {
+    const mg::Tick from = c.timeMap.barToTick(1), to = c.timeMap.barToTick(2);
+    for (auto& n : c.tracks.front().notes)
+        if (insideBar2 ? n.start >= from && n.start < to : n.start >= to) {
+            n.pitch += 1;
+            break;
+        }
+    return c;
+}
+
+// MG-3933: the same for locked bars (a region lock): the plan stays attached, so the workbench still has its proposals.
+// A change of notes still detaches it, outside the locked bars and, where the lock allows the change, inside them.
+int checkLockedBarsKeepAttached() {
+    for (const bool timingOnly : {false, true}) {
+        Fixture f;
+        auto& b = *f.bridge;
+        CHECK(compilePlan(b, {kPlan, 3, b.token(), "compile"}).ok());
+        const mg::Composition compiled = b.score();
+        mg::Composition locked = compiled;
+        mg::RegionLock bar;
+        bar.id = "rl1";
+        bar.start = locked.timeMap.barToTick(1);
+        bar.end = locked.timeMap.barToTick(2);
+        bar.tracks = {locked.tracks.front().id};
+        bar.reason = "approved riff";
+        if (timingOnly) {
+            bar.kinds = mg::kRegionNotes;
+            bar.aspect = "time";
+        }
+        CHECK(mg::setRegionLocks(locked, {bar}).ok());
+        CHECK(sameMusic(locked, compiled));
+        CHECK(b.edit(locked, "lock bar 2").ok());
+        CHECK(b.head().envelope.planState == PlanState::Attached);
+        CHECK(b.score().metadata.count(kPlanMirrorKey) == 1);
+        CHECK(!mg::orch::wb::offlineProposals(b.score(), 1).proposals.empty());
+        const std::string kept = canonical(b.score());
+
+        // A note inside the locked bar: refused when the lock covers its pitch (nothing changes), else the plan detaches.
+        const mg::Composition inside = raiseNote(b.score(), true);
+        CHECK(!sameMusic(inside, b.score()));
+        if (timingOnly) {
+            CHECK(b.edit(inside, "raise inside").ok());
+            CHECK(b.head().envelope.planState == PlanState::Detached);
+            CHECK(b.head().envelope.detachReason == "manual edit: raise inside");
+            CHECK(b.undo().ok());
+        } else {
+            CHECK(CODE(b.edit(inside, "raise inside"), "ws.service.locked"));
+        }
+        CHECK(canonical(b.score()) == kept && b.head().envelope.planState == PlanState::Attached);
+
+        // A note outside: detached as before, and the lock is still stored.
+        const mg::Composition outside = raiseNote(b.score(), false);
+        CHECK(!sameMusic(outside, b.score()));
+        CHECK(b.edit(outside, "raise outside").ok());
+        CHECK(b.head().envelope.planState == PlanState::Detached);
+        CHECK(b.head().envelope.detachReason == "manual edit: raise outside");
+        CHECK(b.score().metadata.count(kPlanMirrorKey) == 0 && b.score().metadata.count(mg::kRegionLocksKey) == 1);
+        CHECK(b.undo().ok());
+
+        // Unlocking changes no music either.
+        mg::Composition unlocked = b.score();
+        CHECK(mg::setRegionLocks(unlocked, {}).ok());
+        CHECK(b.edit(unlocked, "unlock bar 2").ok());
+        CHECK(b.head().envelope.planState == PlanState::Attached);
+        CHECK(canonical(b.score()) == canonical(compiled));
     }
     return 0;
 }
@@ -208,6 +279,7 @@ MG_TEST_MAIN(workspace_plan_bridge_core_check) {
     int fails = 0;
     fails += checkCompileAttachesAndEditDetaches();
     fails += checkLockOnlyKeepsAttached();
+    fails += checkLockedBarsKeepAttached();
     fails += checkCompileRefusalsAndUndo();
     fails += checkCompileWithPlanLock();
     fails += checkDrafts();

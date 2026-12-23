@@ -187,7 +187,7 @@ private slots:
         QVERIFY(!textInFiles(dir.path(), "SECTION"));
         QVERIFY(ws::TranscriptVault(s.store).list().value().empty());
         QVERIFY(ws::ProviderAuditLog(s.store).entries(10).value().empty());
-        QVERIFY(!panel.mayClose());
+        QVERIFY(!panel.mayLoseReply());
         QCOMPARE(asked, 1);
         QCOMPARE(p->calls(), 1);
     }
@@ -224,7 +224,7 @@ private slots:
                 QVERIFY(kept.empty());
             }
             QVERIFY(!textInFiles(dir.path(), "SECTION"));
-            QVERIFY(!panel.mayClose());  // the studio cannot show a transcript's text, so the question still comes
+            QVERIFY(!panel.mayLoseReply());  // the studio cannot show a transcript's text, so the question still comes
             QCOMPARE(asked, 1);
         }
     }
@@ -243,7 +243,7 @@ private slots:
         QVERIFY(!panel.preview()->applyEnabled());
         QVERIFY2(panel.preview()->text().contains("test.connection_lost"), qPrintable(panel.preview()->text()));
         QCOMPARE(panel.answerBox()->shownText(), QString::fromStdString(r.text));
-        QVERIFY(!panel.mayClose());
+        QVERIFY(!panel.mayLoseReply());
         QCOMPARE(panel.outcomes().size(), std::size_t{1});
         QCOMPARE(panel.outcomes()[0].code, std::string("test.connection_lost"));
     }

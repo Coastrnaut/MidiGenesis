@@ -514,9 +514,89 @@ int checkAsyncStore() {
     return 0;
 }
 
+// MG-3934: a refusal names every edit that it takes back, oldest first; no other outcome does.
+int checkTakenBack() {
+    Fixture f;
+    CHECK(f.init());
+    auto a = EditAutosave::create(*f.bridge, f.tracker);
+    const auto otherWriter = [&](int by) {
+        auto o = DocumentBridge::attach(*f.svc);
+        return o.ok() && o->edit(moved(o->score(), by, 3), "other writer").ok();
+    };
+
+    // Stored by the delay: two edits wait, another writer comes first.
+    a->completed(moved(a->working(), 1), "Move note", 0);
+    a->completed(moved(a->working(), 1, 1), "Change chord", 100);
+    CHECK(otherWriter(1));
+    const std::size_t versions = f.versions();
+    auto r = a->flush();
+    CHECK(r.outcome == FlushOutcome::Refused && r.takenBack == (std::vector<std::string>{"Move note", "Change chord"}));
+    CHECK(takenBackText(r) == "Taken back: Move note; Change chord. Reason: the song was changed elsewhere.");
+    CHECK(f.versions() == versions && canonical(a->shown()) == f.headScore());
+
+    // Stored by the writer thread: one edit is in progress, two are made meanwhile.
+    a->setAsyncStore(true);
+    a->completed(moved(a->working(), 1), "first", 1000);
+    auto job = a->takeDue(0, true);
+    a->completed(moved(a->working(), 1, 1), "second", 1100);
+    a->completed(moved(a->working(), 1, 2), "third", 1200);
+    CHECK(job && otherWriter(1));
+    auto refused = a->finishAsync(job->ticket, storeEdit(*f.svc, *job));
+    CHECK(refused.outcome == FlushOutcome::Refused && refused.takenBack == (std::vector<std::string>{"first", "second", "third"}));
+
+    // A failed save takes nothing back.
+    a->completed(moved(a->working(), 1), "kept", 2000);
+    f.store.failNextCommitForTest();
+    auto failed = a->flush();
+    CHECK(failed.outcome == FlushOutcome::Failed && failed.takenBack.empty() && takenBackText(failed).empty() && a->hasPending());
+    auto stored = a->retry();
+    CHECK(stored.outcome == FlushOutcome::Committed && stored.takenBack.empty());
+
+    // The other reasons, and the greatest length of the names.
+    FlushResult text;
+    text.takenBack = {"Add note"};
+    CHECK(takenBackText(text).empty());  // no refusal
+    text.error = mg::Error{"ws.service.read_only", "x"};
+    CHECK(takenBackText(text) == "Taken back: Add note. Reason: the song folder is open for reading only.");
+    text.error = mg::Error{"ws.service.locked", "track \"Bass\" is locked."};
+    CHECK(takenBackText(text) == "Taken back: Add note. Reason: track \"Bass\" is locked.");
+    text.takenBack.clear();
+    for (int i = 0; i < 100; ++i) text.takenBack.push_back("Edit number " + std::to_string(100 + i));
+    const std::string many = takenBackText(text);
+    const std::size_t names = many.find(". Reason") - std::string("Taken back: ").size();
+    CHECK(names <= kMaxTakenBackNames && many.find("Edit number 100; Edit number 101") != std::string::npos);
+    CHECK(many.find(" more). Reason") != std::string::npos && many.find("Edit number 199") == std::string::npos);
+    return 0;
+}
+
+// MG-3934: a store that turns out to change nothing leaves the edits made meanwhile waiting, and they are stored in turn.
+int checkEditBesideNoChange() {
+    Fixture f;
+    CHECK(f.init());
+    auto a = EditAutosave::create(*f.bridge, f.tracker);
+    a->setAsyncStore(true);
+    const std::size_t versions = f.versions();
+    a->completed(a->working(), "dropped where it was", 0);
+    auto same = a->takeDue(500);
+    CHECK(same);
+    const mg::Composition real = moved(a->working(), 4, 2);
+    a->completed(real, "real edit", 510);
+    auto nothing = a->finishAsync(same->ticket, storeEdit(*f.svc, *same));
+    CHECK(nothing.outcome == FlushOutcome::NoChange && !nothing.shownReplaced && nothing.takenBack.empty());
+    CHECK(a->hasPending() && canonical(a->shown()) == canonical(real) && a->deadline() && f.versions() == versions);
+    CHECK(saveBadge(f.tracker.view()).state == BadgeState::Pending);
+    auto job = a->takeDue(1010);
+    CHECK(job && job->steps.size() == 1 && job->steps[0].label == "real edit");
+    CHECK(a->finishAsync(job->ticket, storeEdit(*f.svc, *job)).outcome == FlushOutcome::Committed);
+    CHECK(f.versions() == versions + 1 && f.headScore() == canonical(real) && !a->hasPending());
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(workspace_autosave_core_check) {
+    if (checkTakenBack()) return 1;
+    if (checkEditBesideNoChange()) return 1;
     if (checkAsyncStore()) return 1;
     if (checkOptions()) return 1;
     if (checkSingleEditDebounce()) return 1;

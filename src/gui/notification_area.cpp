@@ -73,6 +73,8 @@ void NotificationHub::runAction(const QString& id, std::uint64_t notice) {
         if (QAction* a = w_->retrySaveAction()) a->trigger();
     } else if (id == QLatin1String("openJobs")) {
         w_->showPanel(QStringLiteral("dockJobs"));
+    } else if (id == QLatin1String("useComposedSong")) {  // MG-3935
+        (void)w_->useComposedSong();
     } else if (id == QLatin1String("details")) {
         w_->showPanel(QStringLiteral("dockNotifications"));
         emit detailsRequested(notice);
