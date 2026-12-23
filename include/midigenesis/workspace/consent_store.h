@@ -131,6 +131,9 @@ struct SongPlace {
 // MG-4218 test hook: replaces the file identity songPlaceOf reads (null = the platform's). Tests only.
 using SongFileIdentityForTest = std::function<std::optional<std::string>(const std::filesystem::path& db, bool* complete)>;
 void setSongFileIdentityForTest(SongFileIdentityForTest fn);
+// The same for the look at whether the database file is there (null = the file system's own answer). Tests only.
+using SongFileStatusForTest = std::function<std::filesystem::file_status(const std::filesystem::path& db, std::error_code& ec)>;
+void setSongFileStatusForTest(SongFileStatusForTest fn);
 inline constexpr const char* kSongDatabaseFileName = "workspace.sqlite";  // the same name as ws::kDatabaseFileName (Qt side)
 // An empty folder text, or a folder without the database file: an empty place. A database file whose identity cannot
 // be read: ws.consent.place (callers treat it as no consent).

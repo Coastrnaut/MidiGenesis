@@ -357,9 +357,14 @@ SongFileIdentityForTest& fileIdentityHook() {
     static SongFileIdentityForTest hook;
     return hook;
 }
+SongFileStatusForTest& fileStatusHook() {
+    static SongFileStatusForTest hook;
+    return hook;
+}
 }  // namespace
 
 void setSongFileIdentityForTest(SongFileIdentityForTest fn) { fileIdentityHook() = std::move(fn); }
+void setSongFileStatusForTest(SongFileStatusForTest fn) { fileStatusHook() = std::move(fn); }
 
 bool oldSongConsentMayCover(std::string_view scope) { return scope == "mock" || scope == "replay"; }
 
@@ -367,7 +372,8 @@ Result<SongPlace> songPlaceOf(const std::string& folderUtf8, const std::string& 
     if (folderUtf8.empty()) return SongPlace{};
     const std::filesystem::path db = pathFromUtf8(folderUtf8) / pathFromUtf8(databaseFileName);
     std::error_code ec;
-    if (!std::filesystem::is_regular_file(db, ec)) return SongPlace{};  // no song database here: a song held in memory
+    const auto status = fileStatusHook() ? fileStatusHook()(db, ec) : std::filesystem::status(db, ec);
+    if (!std::filesystem::is_regular_file(status)) return SongPlace{};  // no song database here: a song held in memory
     bool complete = false;
     const auto id = fileIdentityHook() ? fileIdentityHook()(db, &complete) : platform::fileIdentity(db, &complete);
     if (!id) return err("ws.consent.place", "the song's database file cannot be identified, so no consent can be shown for it");

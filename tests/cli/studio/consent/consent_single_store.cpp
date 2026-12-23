@@ -272,6 +272,10 @@ int modeCross(const fs::path&, const fs::path& scratch) {
     CHECK(!window.songGrantInMemory(song, "replay"));
     // MG-4218: the folder form needs the folder; without it there is no grant (planted: an optional folder matched as before).
     CHECK(!window.songGrant(song, "mock", QString()) && window.lastError() == QStringLiteral("ws.consent.place_required"));
+    // A folder that holds no song database has no place either: no grant, although this song has one without a place.
+    fs::create_directories(d / "no-database");
+    CHECK(!window.songGrant(song, "mock", QString::fromStdWString((d / "no-database").wstring())) &&
+          window.lastError() == QStringLiteral("ws.consent.place_required"));
     // The song holds the anchor only, never a consent row.
     CHECK(song.viewPreference(ws::kSongConsentScope, ws::kSongConsentAnchorKey).value().has_value());
     CHECK(!song.viewPreference(ws::kSongConsentScope, "mock").value().has_value());
@@ -465,6 +469,37 @@ int modePlace(const fs::path& fx, const fs::path& scratch) {
     CHECK_MSG(sent.code == 0, describe(sent));
     ws::setSongFileIdentityForTest(nullptr);
     std::printf("place: no creation time is flagged file unknown and not refused\n");
+
+    // The file system fails while the database file is looked up (reader round 3): that is an unreadable place, never
+    // "a song held in memory", which would match the consent of any copy. Two forms: no type at all, and a type that the
+    // file system would not tell. A file that is not there stays a song without a place.
+    for (const auto type : {fs::file_type::none, fs::file_type::unknown}) {
+        ws::setSongFileStatusForTest([type](const fs::path&, std::error_code& ec) {
+            ec = type == fs::file_type::none ? std::make_error_code(std::errc::io_error) : std::error_code();
+            return fs::file_status(type);
+        });
+        const auto place = ws::songPlaceOf(dir);
+        CHECK(!place.ok() && place.error().code == "ws.consent.place");
+        auto blindShow = runStudio({"studio", "consent", "show", "--project", dir}, host);
+        CHECK_MSG(blindShow.code != 0 && blindShow.errCode() == "studio.consent.place", describe(blindShow));
+        auto blindSend = runStudio({"studio", "provider", "send", "--project", dir, "--prompt", "hello", "--provider", mock}, host);
+        CHECK_MSG(blindSend.code != 0 && blindSend.errCode() == "studio.consent.place" && blindSend.out.find("\"reply\"") == std::string::npos,
+                  describe(blindSend));
+        const std::string held = readFile(d / "consent-store.json");
+        auto blindRecord = runStudio({"studio", "consent", "record", "--project", dir, "--scope", "replay", "--i-agree"}, host);
+        CHECK_MSG(blindRecord.code != 0 && blindRecord.errCode() == "studio.consent.place" && readFile(d / "consent-store.json") == held,
+                  describe(blindRecord));
+    }
+    ws::setSongFileStatusForTest([](const fs::path&, std::error_code& ec) {
+        ec = std::make_error_code(std::errc::no_such_file_or_directory);  // some libraries set the code for a missing file too
+        return fs::file_status(fs::file_type::not_found);
+    });
+    const auto missing = ws::songPlaceOf(dir);
+    CHECK(missing.ok() && !missing.value().known());
+    ws::setSongFileStatusForTest(nullptr);
+    const auto back = ws::songPlaceOf(dir);
+    CHECK(back.ok() && back.value().known());
+    std::printf("place: a file system error is an unreadable place (studio.consent.place), a missing file is not\n");
 
     // The rule for old consents.
     CHECK(ws::oldSongConsentMayCover("mock") && ws::oldSongConsentMayCover("replay"));
