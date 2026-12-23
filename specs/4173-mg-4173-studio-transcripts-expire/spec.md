@@ -113,7 +113,9 @@ and the undated transcript are named; every other planted file is byte-identical
 - A `.json` file that cannot be read as JSON, or whose format or session does not match its name, is not a studio
   transcript: it stays and is named.
 - A transcript file whose entries can be read but which cannot be rewritten after removing some entries is named as
-  "could not be shortened", and its entries stay.
+  "could not be shortened"; its entries stay and are not counted as removed.
+- A studio transcript with no entries left (or none at all) is deleted.
+- A file that cannot be opened for reading is named as "could not be read" and left in place.
 - The studio's write fails: the request result stands (MG-179 rule) and expiry still runs on the next write or check.
 
 ## Requirements *(mandatory)*
@@ -127,20 +129,24 @@ and the undated transcript are named; every other planted file is byte-identical
 - **FR-003**: Retention 0 (off) MUST delete every transcript file the program wrote, at start and when the setting
   changes.
 - **FR-004**: Before a lower retention or 0 deletes anything, the studio MUST tell the person how many transcript files
-  and entries it will delete and MUST delete them only after the person agrees; declining MUST keep the old retention
+  it will delete whole, how many it will shorten, and how many entries go, and MUST delete them only after the person
+  agrees; declining MUST keep the old retention
   and delete nothing, and the number box MUST show the old value again. When the change deletes nothing, it MUST NOT
   ask. A typed value MUST be applied only when editing ends, not on every key press.
 - **FR-005**: After every expiry that removed, kept or failed on anything, the transcript note MUST say how many
-  entries and files were removed and MUST name every file that could not be deleted or shortened, every file kept
-  because an entry date cannot be read, and every file left in place because it is not a studio transcript.
+  entries and files were removed and MUST name every file that could not be read, deleted or shortened, every file
+  kept because an entry date cannot be read, and every file left in place because it is not a studio transcript. The
+  note MUST hold file names and counts only, never transcript content.
 - **FR-006**: A transcript entry whose date cannot be read MUST stay while retention is above 0.
 - **FR-007**: Expiry and "Delete all transcripts" MUST touch only regular `.json` files directly in the transcript
   folder whose content is a studio transcript written by the program (format version 1, the session named in the file
-  equal to the file name). Every other file, sub-folder and link, and everything outside the folder, MUST stay
+  equal to the file name, and a list of entries). Every other file, sub-folder and link, and everything outside the folder, MUST stay
   unchanged.
 - **FR-008**: Expiry MUST NOT touch musical work: songs, projects, candidates or the song's own transcript vault
   (MG-180 workspace transcripts).
 - **FR-009**: Expiry MUST make no network connection and MUST NOT contact any provider.
+- **FR-010**: Writing a transcript MUST NOT replace a file of the same name that is not a studio transcript; the
+  write is refused and reported as "Transcript not written", and the file stays byte-identical.
 
 ### Key Entities
 
