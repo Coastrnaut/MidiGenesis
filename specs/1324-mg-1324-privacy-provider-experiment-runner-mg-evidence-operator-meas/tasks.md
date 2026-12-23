@@ -76,3 +76,8 @@ From the independent reader's second reading of 23 December 2026. Red on the old
 - [x] T026 Search the comment of a zip and of each of its entries without the bytes beside it (`Scan::zip`); `evidence.record_scan_length_bytes` per FR-001, FR-010 (partial)
 - [x] T027 Let `_` separate words in contents as in names (`wholeWord`); `evidence.record_scan_secrets`, `evidence.record_scan_names` per FR-005 (partial)
 - [x] T028 Show that the planted faults colour, midi-length, wav-field, zip-comment, zip-record and underscore turn these tests red, on a scratch copy only per SC-006 (missing)
+
+Logs of T001 to T028 (one line per file in C:/GIT/MidiGenesis-tmp/spec6-logs/g011/INDEX.txt): T009 and T012 first-version-1324-test.log;
+T013 to T021 test-70f1795ae4.log and test-5c415df0ad.log; T022 and T028 plants/plant-1324-<name>.test.log; T023 sc005-times.log
+and sc005-fresh-files.log; T024 to T027 red-second-reading-on-70f1795ae4.log, red-entry-comment-on-2e0ce0fe5d.log,
+test-5c415df0ad.log and test-2cf87f1b84-1324-only.log. The other tasks are texts and code without a run of their own.

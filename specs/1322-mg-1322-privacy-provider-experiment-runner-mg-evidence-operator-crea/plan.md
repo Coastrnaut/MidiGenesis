@@ -133,6 +133,9 @@ A scratch worktree, 23 December 2026, Release build of mg_evidence and the helpe
 - `backlog.cap_0036.ac01` to `ac03`, `evidence.campaign_seeds`, `evidence.campaign_rerun_prepare` and every `evidence.r8_kit_*` test pass.
   Of the 76 tests run for this feature and MG-1324, 74 pass. `governance.interface_index` and `governance.r6_test_honesty` fail
   because the programs they start or look for were not built here; they run in the batch gate.
+- Logs: C:/GIT/MidiGenesis-tmp/spec6-logs/g011, listed in INDEX.txt there: test-5c415df0ad.log, plants/plant-1322-<name>.test.log, and
+  first-version-1322-test.log for the first version. The full build log of 70f1795ae4 is gone (written over), and no log
+  of the first version's run of the 56 `evidence.r8_kit*` tests was found; the runs above include those tests.
 - Planted faults, one at a time, each against the 5 tests of this feature (patches: C:/GIT/MidiGenesis-tmp/spec-handover):
 
 | Planted fault | Red tests |

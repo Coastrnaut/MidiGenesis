@@ -117,6 +117,10 @@ A scratch worktree, 23 December 2026, Release build of mg_evidence and the helpe
   8.2 s, so the time goes to the first opening, not to the scan. A quiet machine was not available.
 - The planted fault zip-comment first passed all 11 tests, because the short comment is also found another way. The long
   comment was added for it; the row below is the run with that case.
+- Logs: C:/GIT/MidiGenesis-tmp/spec6-logs/g011, listed in INDEX.txt there. Red on the old program: red-second-reading-on-70f1795ae4.log and
+  red-entry-comment-on-2e0ce0fe5d.log; green: test-5c415df0ad.log and test-2cf87f1b84-1324-only.log; planted faults:
+  plants/plant-1324-<name>.test.log; SC-005: sc005-times.log and sc005-fresh-files.log; known limits:
+  limits-check-b6d3d8342a.log. The full build log of 70f1795ae4 and the build log of 2e0ce0fe5d are gone (written over).
 - Planted faults, one at a time, each against the 11 tests of this feature (patches: C:/GIT/MidiGenesis-tmp/spec-handover):
 
 | Planted fault | Red tests |
@@ -139,6 +143,8 @@ A scratch worktree, 23 December 2026, Release build of mg_evidence and the helpe
 | zip-record | `evidence.record_scan_length_bytes` |
 
 ### First version
+
+Log of its test: C:/GIT/MidiGenesis-tmp/spec6-logs/g011/first-version-1324-test.log. No log of the 368 ms timing was found.
 
 Slot 2 (feat/r7-g011-privacy), 23 December 2026, Release build of mg_evidence only.
 

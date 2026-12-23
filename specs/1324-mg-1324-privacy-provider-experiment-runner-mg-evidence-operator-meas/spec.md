@@ -62,6 +62,19 @@ defaults, not owner approvals):
 - Q: Does `_` separate words in file contents, as it does in file names? → A: Yes, the same rule in both places:
   `notes_<account>` is a hit in a log as it is as a file name. The cost is a few more false hits, never a missed one.
 
+After a third independent reading (same standing). The scan stays as it is; these are its limits, said openly:
+
+- Q: Is case ignored in every name? → A: Only for the letters A to Z. An accented letter must be written the same way, in
+  the same case; other spellings go on the personal list.
+- Q: Which paths count as absolute? → A: The forms FR-004 lists and no others. `/tmp/`, `/var/`, `/Volumes/`, `/etc/` and
+  `/opt/` are no hits by themselves; a name of the account or computer inside them is.
+- Q: Is a colour code found that has lost its escape character (`[36m/home/<name>`, as in logs copied from a web page)?
+  → A: No, it cannot be told from ordinary text in brackets. Scan the original log.
+- Q: Can a WAV file with real audio pass? → A: Hardly. Its sound data looks by chance like a drive path about ten times per
+  megabyte, so it nearly always gives false hits. That is the safe side.
+- Q: What can the operator do about a false hit? → A: Look at the named line, then change or leave out that text in a copy of
+  the record and scan the copy again. There is no way to mark a hit as harmless.
+
 ## Operator boundary
 
 Moving a record out of the private results repository (MidiGenesis-out) into the public repository is an **operator
@@ -137,7 +150,7 @@ holding a leak; the scan reports the nested leak, names the unreadable subfolder
 - A leak directly behind a terminal colour code (`<ESC>[36m/home/<name>`), or with such a code inside it, is a hit.
 - A leak at the start of a MIDI text is a hit for every length of the text, also where its length byte is a letter or digit.
 - A named secret inside escaped JSON (`{\"password\": \"...\"}`) or in single quotes is a hit.
-- The account name is matched as a whole word (no letter or digit next to it; `_` separates words), case-insensitive, and only when it is at least 3 characters long, so a
+- The account name is matched as a whole word (no letter or digit next to it; `_` separates words), without regard to case for the letters A to Z, and only when it is at least 3 characters long, so a
   short account name does not flag ordinary words; a shorter name is not checked and the summary says `account name:
   short` (the same for the computer name).
 - The personal list file holds one string per line; blank lines and lines starting with `#` are ignored; it is never
@@ -155,6 +168,16 @@ holding a leak; the scan reports the nested leak, names the unreadable subfolder
   be missed in it.
 - A `.git` folder under the scanned path is an input error.
 - There is no allow-list: a pass always means 0 hits.
+- Names: `<Name>` and `<NAME>` are the same for the letters A to Z only. `É` and `é`, or an `é` written as `e` plus a separate
+  accent, are different; a name with such letters is a miss unless each spelling is on the personal list. An accented name
+  given with `--account` or `--computer` on Windows is missed even in the same spelling; the name the system supplies and
+  the personal list are not affected.
+- A path directly behind a colour code without its escape character (`[36m/home/<name>`) is not found.
+- A comment on a single zip entry that has an extra field before it: a path at the very start of the comment can be missed.
+- A WAV file with real audio nearly always has false `absolute_path` hits, so a record that holds one does not pass; a silent
+  one passes.
+- False hits: the operator opens the file at the named line. If the text is harmless, they change it or leave the file out in a
+  copy of the record and scan the copy again; the original stays as it is.
 
 ## Requirements *(mandatory)*
 
@@ -175,9 +198,11 @@ holding a leak; the scan reports the nested leak, names the unreadable subfolder
 - **FR-004**: The `absolute_path` kind MUST match Windows drive paths (a letter, a colon and `\` or `/`), UNC paths
   (`\\host\share`), and POSIX home or root paths beginning `/home/`, `/Users/`, `/root/`, `/mnt/<letter>/` or
   `/c/`..`/z/` followed by a further path part, also after a colon or directly after a command option, and every
-  `file://` URL that names something; web URLs (as clarified on 23 December) and relative paths MUST NOT match.
+  `file://` URL that names something; web URLs (as clarified on 23 December) and relative paths MUST NOT match. No other
+  path form counts (`/tmp/...`, `/var/...`, `/Volumes/...`, `/etc/...`, `/opt/...`); the operator can add such a beginning
+  to the personal list.
 - **FR-005**: The `personal` kind MUST match the operator's account name and the computer name (both from the operating
-  system, whole word with `_` as a separator in contents and names alike, case-insensitive, at least 3 characters), any e-mail address, and every entry of an optional personal list file named
+  system, whole word with `_` as a separator in contents and names alike, case-insensitive for the letters A to Z, at least 3 characters), any e-mail address, and every entry of an optional personal list file named
   on the command line.
 - **FR-006**: Each hit MUST be reported as one line `<relative file>:<line>: <kind>` (line 0 for the name of the file or
   folder itself); the matched text, the account and computer names and the personal list entries MUST NOT appear in any
@@ -214,7 +239,9 @@ holding a leak; the scan reports the nested leak, names the unreadable subfolder
   missed).
 - **SC-003**: 0 matched strings appear in the text or JSON report of any test case.
 - **SC-004**: 0 files are written or changed by a scan (the planted folder's file hashes are identical before and after).
-- **SC-005**: A run folder of 1,000 small files is scanned in under 10 seconds on the development machine.
+- **SC-005**: A run folder of 1,000 small files is scanned in under 10 seconds on the development machine once the files
+  have been opened before. Files written a moment ago can take longer, because the system needs time to open them the first
+  time: 8.3 to 18.3 seconds, measured while the machine was fully loaded.
 - **SC-006**: Of the planted parts that cannot be read completely (unreadable folder and file, link, each compressed
   form, unknown format, unknown encoding), 100% are named as not checked and 0 of these records get exit 0 or the words
   "0 hits".

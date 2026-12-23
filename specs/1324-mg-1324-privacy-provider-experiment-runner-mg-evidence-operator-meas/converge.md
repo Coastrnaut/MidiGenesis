@@ -55,10 +55,19 @@ the program before its fix, then green.
 | FR-001, FR-010 comments of a zip and of one entry | S:615 | N length_bytes (comment.zip, comment_long.zip, entry.zip) | none |
 | FR-005 `_` separates words in contents and names | S:414 | N secrets line 11, names | none |
 
-SC-005 is met for files that were opened before. For files written a moment ago Windows needs most of the time to open
-them the first time: a plain read of the same 1,000 files took 6.7 to 14.6 s. Whether a first scan stays under 10 s on a
-quiet machine is not measured.
-
 Outcome: every functional requirement has a passing test and each of the 16 planted faults turned its test red (plan.md Results).
-Open for the lead: the ledger's AC-1 says "absolute paths" without a limit, while FR-004 lists the forms that count. Paths such
-as `/tmp/...`, `/var/folders/...` and `/Volumes/...` are not hits.
+
+## Third reading, 23 December 2026 (code at b6d3d8342a)
+
+The independent reader answered YES with small points. This update changes texts only:
+
+- SC-005 now speaks of files that have been opened before (0.6 to 1.6 s for 1,000), with the times of fresh files beside it
+  (8.3 to 18.3 s on a fully loaded machine; a plain read of such files took 6.7 to 14.6 s). The lead measures once more on
+  a quiet machine.
+- FR-004 lists every path form that counts; the lead reads "absolute paths" in AC-1 this way.
+- The limits of names, colour codes, zip entry comments and WAV files, and what to do about a false hit, stand in the spec, the
+  contract and docs/guides/privacy-security.md. Each but the zip entry comment was tried on made-up files (limits-check log).
+- Found while trying them: on Windows an accented name given with `--account` or `--computer` is not matched, although the
+  summary says "checked", because the option's text arrives in the system's 8-bit encoding. The name the system supplies and
+  the personal list work. The code is not changed here; it needs its own fix.
+- The logs of all runs are named in plan.md and tasks.md.

@@ -14,4 +14,6 @@ fault) misses three kinds.
 
 Operator part (never an agent): before copying a record out of MidiGenesis-out, run
 `mg_evidence record-scan <run folder> --personal <own list>`; copy only on exit 0. On
-exit 7 the report names what was not checked: unpack, convert to UTF-8 or remove it, then scan again. See contracts/record-scan.md.
+exit 7 the report names what was not checked: unpack, convert to UTF-8 or remove it, then scan again. On
+exit 5 look at each named line; a false hit is changed or left out in a copy of the record. The page for the operator is
+"Check a run folder before you share it" in docs/guides/privacy-security.md; all limits are in contracts/record-scan.md.

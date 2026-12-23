@@ -75,8 +75,8 @@ with a code (exit 7) are the usual error envelope.
 |------|---------|---------------|
 | key | secret-like rule (secret.h) on text; `...key/token/password/secret` field or `name=`/`name:`, name and value in double, single or no quotes, with a string value of 8+ characters | 40/64 lower-case hex digests; booleans, numbers, null, empty or short values |
 | request_id | `req_`/`msg_` + 16 or more letters/digits; value of `request-id`, `x-request-id`, `request_id` | cell ids, run ids |
-| absolute_path | `X:\`, `X:/`, `\\host\`, `/home/`, `/Users/`, `/root/`, `/mnt/x/`, `/x/` + path part, also after `:` or directly after an option (`-I/home/...`); `file://` + anything; the path of an editor or remote-shell URL | the path of a web URL (http, https, ws, wss) unless it holds a drive or follows `=` or `:`; relative paths |
-| personal | account name, computer name (whole word, `_` separates words, case-insensitive, >= 3 chars), e-mail, personal-list entries | substrings inside longer words |
+| absolute_path | `X:\`, `X:/`, `\\host\`, `/home/`, `/Users/`, `/root/`, `/mnt/x/`, `/x/` + path part, also after `:` or directly after an option (`-I/home/...`); `file://` + anything; the path of an editor or remote-shell URL | the path of a web URL (http, https, ws, wss) unless it holds a drive or follows `=` or `:`; relative paths; any other beginning (`/tmp/`, `/var/`, `/Volumes/`, `/etc/`, `/opt/`) |
+| personal | account name, computer name (whole word, `_` separates words, case ignored for A to Z only, >= 3 chars), e-mail, personal-list entries | substrings inside longer words |
 
 Every line is tested as it stands and again with backslash escapes (`\"`, `\\`, `\/`, `\n`, `\uXXXX`, `\xXX`), `%XX` and
 the HTML entities for quotes, `&`, `<`, `>` and character numbers undone, until nothing changes. A line that still
@@ -86,3 +86,17 @@ At every one of these steps a line with terminal codes is tested two more times:
 each code left out. Codes are `ESC [` with its parameters and letter (also as the single character U+009B, as `^[[`, and as
 the escapes `\u001b[`, `\x1b[`, `\033[`, `\e[`) and the shorter `ESC` sequences. A backspace takes back the character before it.
 The text of a window title or terminal link stays and is searched.
+
+## Known limits, and what the operator can do
+
+| Limit | What to do |
+|-------|------------|
+| An accented letter matches only in the same spelling and case (`É` is not `é`; `e` with a separate accent is not `é`) | put every spelling on the personal list |
+| On Windows an accented name given with `--account` or `--computer` is not matched, although the summary says "checked" | leave the option out, or put the name on the personal list |
+| Paths that begin with `/tmp`, `/var`, `/Volumes`, `/etc`, `/opt` are no hits | put the beginning on the personal list without a slash at its end: `/Volumes`; it is then reported as `personal` |
+| A colour code without its escape character hides a path directly behind it (`[36m/home/x`) | scan the original log, or put a space behind each code in the copy |
+| A path at the very start of a zip entry's comment, when the entry also has an extra field | unpack the zip and pack it again without comments |
+| WAV with real audio: about ten false `absolute_path` hits per megabyte of random data | leave the WAV out of the copy; read its title and comment by eye |
+| Any other false hit | open the file at the named line; change the text or leave the file out in a copy of the record, and scan the copy again |
+
+There is no option that accepts a hit: exit 0 always means that nothing was found.

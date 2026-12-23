@@ -65,3 +65,8 @@ ticked only after the build and the named test have passed. Two tests are new, s
 - [x] T016 Test rule C7 on a plan with a budget and a right plan_sha256 (tests/evidence/campaign/campaign.cmake MODE caps); `backlog.cap_0036.ac02_campaign_caps` per SC-003 (missing)
 - [x] T017 Call a cell replayed when it is started after any finish line but the interrupted record (tools/evidence/kit/run/campaign.cpp); `backlog.cap_0036.ac02_campaign_caps` per FR-001 (partial)
 - [x] T018 Show that each planted fault of C:/GIT/MidiGenesis-tmp/spec-handover/planted-1322-*.patch turns its test red, on a scratch copy only per SC-003 (missing)
+
+Logs of T001 to T018 (one line per file in C:/GIT/MidiGenesis-tmp/spec6-logs/g011/INDEX.txt): T005, T006, T009, T010 and T013
+first-version-1322-test.log; T014 to T017 test-70f1795ae4.log and test-5c415df0ad.log; T018 plants/plant-1322-<name>.test.log.
+The other tasks are texts and code without a run of their own. The 6 cells and the one arm in T002, T005 and T009 are the
+first plan; since T015 the campaign has 12 cells (two arms, three briefs, two seeds).

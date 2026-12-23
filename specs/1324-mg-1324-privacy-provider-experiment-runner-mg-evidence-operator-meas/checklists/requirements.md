@@ -18,7 +18,7 @@
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
-- [ ] Edge cases are identified
+- [x] Edge cases are identified (reader O, 23 December 2026: RIGHT)
 - [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
 
