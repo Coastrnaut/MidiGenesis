@@ -22,7 +22,7 @@ No later feature makes the session audit reachable for the person:
 
 **Split (proposed, reversible lead decision under the standing rule)**: this part A carries AC-1 (this section), AC-3 and
 AC-4. Part B carries AC-2 and the accepted score hash, because it needs a ruling on which store the person's audit lives
-in: the MG-490 workspace rows (one durable store for the song, Round 3 rule) or the MG-180 audit files. Part B is not
+in, given by the lead: the MG-490 workspace rows (one durable store for the song, Round 3 rule) or the MG-180 audit files. Part B is not
 built here.
 
 ## Clarifications
@@ -101,7 +101,8 @@ values leaves no planted value anywhere in the serialised audit; no audit file a
 
 - A tool call input that is not an object (an array, a string, a number or null) is redacted value by value in the same
   way; numbers, booleans and null stay unchanged.
-- Object keys are kept as sent; only string values are redacted.
+- Object keys are kept as sent; only string values are redacted. Residual risk: a model could put private text in an
+  invented key. Keys normally come from the tool's declared input fields, so this is accepted and named here.
 - A tool result marked as an error is kept with its error mark, redacted.
 - The request and response hashes are computed from what was sent and received, not from the redacted copy, so they do
   not change.
@@ -111,14 +112,16 @@ values leaves no planted value anywhere in the serialised audit; no audit file a
 
 ### Functional Requirements
 
-- **FR-001**: When the audit transcript is on, every string value inside each kept tool call input MUST be redacted
+- **FR-001**: When the audit transcript is on, every string value inside each kept tool call input, at any depth, MUST be redacted
   with the same text redaction as the answer's text; tool names, tool call ids, object keys and non-string values MUST
   stay unchanged.
 - **FR-002**: When the audit transcript is on, the kept request text MUST also list each tool call and each tool result
   sent in the request turns, redacted the same way, in the line form of the Clarifications (a tool result keeps
   its error mark).
-- **FR-003**: The kept transcript's redaction flag MUST be true when redaction changed the answer's text, any kept tool
-  call input, or any part of the kept request text, and false otherwise.
+- **FR-003**: The kept transcript's redaction flag MUST be true when redaction changed any kept part it applies to: the
+  answer's text, any kept tool call input, or the kept request text; and false otherwise. "Changed" means the kept part
+  differs from the same part built in the same form without redaction (for the request text: the same lines with the
+  values as sent).
 - **FR-004**: With the audit transcript off, no request text, answer text, tool call input or tool result MUST be kept
   in the audit (unchanged MG-180 rule).
 - **FR-005**: Request, response and schema hashes MUST stay computed from the exchange as sent and received.
@@ -140,7 +143,8 @@ values leaves no planted value anywhere in the serialised audit; no audit file a
 - **SC-002**: The flag is correct in 4 of 4 planted cases (answer only, tool call only, request only, none).
 - **SC-003**: With the transcript off, 0 planted values appear in the serialised audit.
 - **SC-004**: Every existing audit and replay assertion keeps its expected value (hashes, field list, replay output for
-  exchanges without redaction).
+  exchanges without redaction): the cases of `test_audit`, `test_audit_replay` and the replay case of the studio provider
+  CLI check.
 
 ## Assumptions
 
