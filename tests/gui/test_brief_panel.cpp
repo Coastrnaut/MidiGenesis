@@ -202,6 +202,30 @@ private slots:
         QVERIFY(panel.brief().reading == 2);  // a marked brief keeps its mark
     }
 
+    // MG-4136, the reader's finding of 22 December: a brief saved with the length field set is marked when its text states a
+    // length; reopened and with the field cleared, the plan takes the text's length instead of ignoring it without a word.
+    void lengthFieldMark() {
+        StudioDocument doc;
+        composer::SongBrief saved;
+        {
+            BriefPanel panel(&doc);
+            QTest::keyClicks(child<QPlainTextEdit>(panel, "briefPrompt"), "a calm piano piece, 32 bars");
+            child<QDoubleSpinBox>(panel, "briefSeconds")->setValue(60);
+            saved = panel.brief();
+        }
+        QVERIFY(saved.reading == 3);
+        QVERIFY(saved.durationSeconds && *saved.durationSeconds == 60);
+        BriefPanel reopened(&doc);
+        reopened.setBrief(saved);
+        child<QDoubleSpinBox>(reopened, "briefSeconds")->setValue(0);
+        const composer::SongBrief cleared = reopened.brief();
+        QVERIFY(cleared.reading == 3);
+        QVERIFY(!cleared.durationSeconds);
+        int bars = 0;
+        for (const auto& s : composer::planDraftFromBrief(cleared).sections) bars += s.bars;
+        QCOMPARE(bars, 32);
+    }
+
     // MG-4135 US1/US3: the brief's genre list is "Not set" and then every style of the program's list, in its order; a
     // chosen style that was refused before ("rock") is the brief's genre and has no issue. The planted list (today's ten
     // presets) does not match.

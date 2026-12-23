@@ -3,7 +3,8 @@
 //   plan_length_check stated            US1: 90 seconds, 3 minutes and 32 bars give a plan of that length that names it; the
 //                                       bar phrases of a part of a song are no song length; 20 typed texts (the reader's
 //                                       three of 22 December among them) and the note that keeps the default length
-//   plan_length_check default           US2: no length, a field that wins, lengths out of range: today's draft, rows "default"
+//   plan_length_check default           US2: no length, a field that wins, lengths out of range: today's draft, rows "default";
+//                                       a brief saved with the field set is marked, so the cleared field gives the text's length
 //   plan_length_check replay FILE.json  US3: unmarked and 2-marked briefs (and the stored fixture FILE) keep today's draft
 //   plan_length_check planted FILE.json the planted faults (today's fixed 20 bars, a stored brief read the new way) are caught
 #include "mg_test_main.h"
@@ -199,6 +200,27 @@ void defaults() {
     b.durationSeconds = 60;
     const auto d = composer::planDraftFromBrief(b);
     check(d.brief.targetSeconds == 60 && d.sections == usual.sections && d.defaults.statedBars == 0, "the duration field wins over the text");
+    fieldMark([](composer::SongBrief& x) { composer::markNewBrief(x); });
+}
+
+// The reader's finding of 22 December: a brief saved with its length field set is marked when its text states a length, so
+// once the field is cleared the text's length is the plan's length, not ignored without a word.
+void fieldMark(const std::function<void(composer::SongBrief&)>& mark) {
+    composer::SongBrief f;
+    f.prompt = "a calm piano piece, 32 bars";
+    f.durationSeconds = 60;
+    mark(f);
+    check(f.reading == static_cast<int>(ai::kNewestRequestReading), "a brief with its length field set is marked when its text states a length");
+    check(composer::planDraftFromBrief(f).brief.targetSeconds == 60, "while the field is set it wins");
+    f.durationSeconds.reset();
+    const auto d = composer::planDraftFromBrief(f);
+    check(sectionBars(d.sections) == 32 && d.defaults.statedBars == 32, "the field cleared: the text's 32 bars are the plan's length, got " +
+                                                                          std::to_string(sectionBars(d.sections)));
+    composer::SongBrief none;  // the field set and no length in the text: nothing to mark
+    none.prompt = "a calm piano piece";
+    none.durationSeconds = 60;
+    mark(none);
+    check(!none.reading, "a brief whose text states no length is not marked for the field");
 }
 
 // US3 (SC-004): stored briefs keep today's draft; the one without a field gets the note.
@@ -237,6 +259,11 @@ void runPlanted(const std::string& fixture) {
     };
     int plantedKept = 3;
     const std::vector<Plant> plants = {
+        {"a brief with its length field set is not marked (the reader's finding)", [&] {
+             fieldMark([](composer::SongBrief& x) {
+                 if (!x.durationSeconds) composer::markNewBrief(x);  // the earlier rule: the length counts only without the field
+             });
+         }},
         {"the first N bars is the song's length (the reader's finding)", [&] {
              lengthTable([](const std::string& t) {
                  composer::StatedLength len;
