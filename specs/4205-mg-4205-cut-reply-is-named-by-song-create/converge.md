@@ -33,8 +33,11 @@ output (studio_song.cpp:1005) name the new fields. Docs: docs/cli/README.md (son
   regression regex.
 - Transcripts: the studio command line has no transcript store (transcripts live in the Qt studio, src/qt/transcripts),
   so on this path the cut text is never stored in the song, whatever the transcript setting: a known limit.
-- "Nowhere in the song" is checked on every branch's stored drafts (where the flow record lives) and on song status;
-  the provider audit and attempt records hold hashes only by type.
+- "Nowhere in the song" is proven by bytes: cli.mg4205.cut_privacy (tests/cli/studio/song/song_launch_check.cpp,
+  cutPrivacy) makes an on-disk song, cuts a plan reply and a provider-send reply (run file written inside the song
+  folder), and searches every file of the folder (database, -wal, exports, audit, attempts, run file) for a marker that
+  stands only in the reply; a planted copy proves the scan finds it. The in-memory check of core.mg4205.cut_reply
+  (stored drafts, song status) stays as a quicker guard.
 
 ## Lead correction 2026-12-22 (MG-4131 FR-014)
 
@@ -48,8 +51,8 @@ output (studio_song.cpp:1005) name the new fields. Docs: docs/cli/README.md (son
 
 ## Regex for the second shared round
 
-`^core\.mg4205\.cut_reply$|^core\.r6_studio_song_|^core\.r6_studio_(provider_select|consent_flag|no_fallback)$|^core\.studio_mock_categories$|^cli\.r6_studio_provider|^core\.studio_provider_exit_table_|^core\.studio_budget_refused_proposals$|^backlog\.r8_326\.ac02$|^core\.r6_studio_catalog_|^cli\.studio_song_launch$`
+`^core\.mg4205\.cut_reply$|^core\.r6_studio_song_|^core\.r6_studio_(provider_select|consent_flag|no_fallback)$|^core\.studio_mock_categories$|^cli\.r6_studio_provider|^core\.studio_provider_exit_table_|^core\.studio_budget_refused_proposals$|^backlog\.r8_326\.ac02$|^core\.r6_studio_catalog_|^cli\.studio_song_launch$|^cli\.mg4205\.cut_privacy$`
 
-A new configure is needed: tests/core/CMakeLists.txt adds a test.
+A new configure is needed: tests/core/CMakeLists.txt and tests/cli/CMakeLists.txt add a test each.
 Records to regenerate (lead): the CLI reference and the command catalog (output schemas of provider send, song create
 and song status).
