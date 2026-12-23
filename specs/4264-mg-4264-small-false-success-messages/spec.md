@@ -10,6 +10,20 @@
 file that were not read, a part that a section should have and does not, words of a request that had no effect, a plan file without the new fill,
 and a part of a score without music.
 
+## Clarifications
+
+### Session 2026-12-23
+
+No person was asked. Each answer is the careful and reversible default.
+
+- Q: Does one of these commands now fail? → A: No. The message is added, the exit code and the result stay (FR-008).
+- Q: How is a left-out track named that has no name of its own? → A: By its number in the file, counted from 1 (FR-001).
+- Q: Is a part that is silent because its section does not carry the source named too? → A: Yes. The person listed it, and the section is silent
+  without a word today (FR-003).
+- Q: Does the program write the fill into the plan file from now on? → A: No. The plan language has no place for single notes of an engine part;
+  one sentence says it (FR-005).
+- Q: Are unused words listed when a model made the plan? → A: No. The rule only knows what the built-in planner reads (FR-004).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every track that was left out is named (Priority: P1)
