@@ -11,7 +11,7 @@ By the lead's rule for new batch Q specs, the author leaves every box open.
 
 - [x] CHK001 - Does the spec name every read of the store that gets the retry (the early check, the read inside a write, provider lookups)? [Completeness, Spec §FR-001] (right, rechecks/round3-boxes-l.md: FR-001 names all three reads)
 - [x] CHK002 - Does the spec state the result for each store state: missing, existence check failing, unopenable for a while, unopenable for the whole wait, damaged? [Completeness, Spec §FR-001..FR-003] (right, rechecks/round3-boxes-l.md: missing and damaged FR-003; existence check Clarifications 2; for a while FR-001; whole wait FR-002)
-- [ ] CHK003 - Does the spec answer whether a recorded consent could ever have been lost, with the reason? [Completeness, Spec §AC-4 section] (wrong in rechecks/round3-boxes-l.md: two older cases were denied; the text is corrected 2026-12-23, a reader judges it again)
+- [x] CHK003 - Does the spec answer whether a recorded consent could ever have been lost, with the reason? [Completeness, Spec §AC-4 section] (right in the second reading of rechecks/round3-boxes-l.md, 2026-12-23: the AC-4 section names both older cases and the withdrawal, with the reason, and FR-004 points to it; first reading wrong: two older cases were denied)
 
 ## Requirement Clarity
 

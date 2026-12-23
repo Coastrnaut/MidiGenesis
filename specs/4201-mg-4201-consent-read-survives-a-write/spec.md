@@ -68,7 +68,8 @@ counts as consent.
 
 ### User Story 3 - No recorded consent is ever lost (Priority: P2)
 
-A consent that was recorded stays recorded, however many programs write at the same time.
+A consent that was recorded stays recorded, however many programs write at the same time (limits: the two older cases in
+the AC-4 section).
 
 **Independent Test**: after the many-writers run, every song that passed has its consent in the store.
 
@@ -91,6 +92,7 @@ are not changed here. A program that stands still for more than 60 seconds insid
 lock and can then write over another program's change. A record that this build cannot read, for example from a newer
 build, is dropped at its next write. A consent lost in one of these cases is asked for again. If the change that was
 written over was a withdrawal, the older consent stands again until the person withdraws it once more.
+Nobody is told, and until then a request may be sent without asking again. MG-4365 owns this.
 
 The ordinary case: every write takes the store's lock, then reads the store, changes it and puts a complete
 new copy in place of the old one. So no reader ever sees half a file, and while
