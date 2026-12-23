@@ -37,3 +37,19 @@ For RP-434, RP-470, RP-593 and RP-681 the claim is about the studio window. Ther
 command line shares with the window; the rest is marked "code only".
 
 **Changes to this table after a first look** are listed under "Results", with the reason.
+
+**Scripts and inputs** (written after trial runs t1 to t4, before the counted runs a and b). `run40.py` c76bbbb6740b96cb… in
+`C:/GIT/MidiGenesis-tmp/research-r/runs-40/`; every command line is in `commands.jsonl` there. Inputs, first 16 digits:
+*brief01.json d311408302b75e0a, *funk.mgchart a855f5084e582d59, *main-01.mgl e3a35045d87c76d5, *main-07.mgl 959dc91b6e9d148a, *max-pitch.json fa65b70af6a2743d, *planted.mgl 6c684ddeca818f26.
+Small public files of the repository at `c1605ffea8`, except `planted.mgl`, which is the planted plan of
+`rp522-rp629-rp357-runs.md`.
+
+**Changes made during the trials, with the reason**
+
+1. RP-742 and part proposals: a song that still has its plan refuses every proposal (`plan_not_merged`, known, MG-4112).
+   These cases use the same song imported as MIDI, so without a plan.
+2. RP-742 b: `auto run --arm single` stores no agent version, so `auto revise` was added. Both are reported.
+3. RP-470 uses `role run`; RP-593 uses `provider send`. No command prints the studio window's own last message.
+4. RP-553: the research comparison's reader has no shipped command. The same three wrappings were sent to `song create`.
+5. RP-717: the control (a malformed time is refused) already failed in the trial; the case is kept as it is.
+6. RP-524: the workspace program cannot read MusicXML, so the classic program was added.
