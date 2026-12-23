@@ -27,7 +27,7 @@ same cause."
 - Q: Which plan and which locks does the merged version carry when bars, tracks, chords or sections are locked? → A: Always
   those of the target (the current side). The plan question compares plans by their content only; whether a plan is attached
   or detached, and which locks a side has, does not count. A lock that only the incoming side has is not taken over; the
-  merge report names it (`region_lock:<id>`, `lock_not_merged`).
+  merge report names it (`region_lock:<id>` for bars, `lock:<kind>:<id>` for a track, section, chord or note; `lock_not_merged`).
 - Q: What is the plan of a song opened from a project file, where the plan is only text inside the song? → A: That text. It
   counts as the same plan as the stored one it becomes with the first change of the music, so such a song is asked a plan
   question only when the plans really differ. Text that cannot be read as a plan is compared as text.
@@ -105,7 +105,7 @@ that leaves the locked bars alone can be applied.
 new plan into the song.
 
 **Independent Test**: on the command line, once for a song imported from a plan and once for a song opened from a project
-file: lock bars, make two edits in two drafts from the same version, merge both; then apply a changed plan.
+file: lock bars, make two edits in two drafts from the same version, merge both; then, for the song imported from a plan, apply a changed plan.
 
 **Acceptance Scenarios**:
 
@@ -171,7 +171,7 @@ file: lock bars, make two edits in two drafts from the same version, merge both;
 - **FR-009**: For a song that has its plan only as text (opened from a project file), that text MUST count as its plan in the
   plan question.
 - **FR-010**: Locking bars MUST leave the plan attached. Applying a changed plan that leaves the locked bars as they are MUST
-  succeed without `--replace`; one that would change them MUST be refused with the lock named and nothing written.
+  succeed without `--replace` when the song's plan is attached and no note was edited by hand; one that would change them MUST be refused with the lock named and nothing written.
 
 ### Key Entities
 

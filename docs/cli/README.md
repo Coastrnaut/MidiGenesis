@@ -5091,7 +5091,7 @@ project lock (exit 7 while the studio holds it). Refusals write nothing. The sto
 or candidate version as second parent, a merge or promote decision) is the one the studio would store.
 Plans are never merged: the result keeps the target's plan. `plan_not_merged` is reported only when the source has a different
 plan, not when only its notes were edited; this also holds for a song opened from a project file. The result keeps the
-target's locks; a lock that only the source has stands in `left_out` as `region_lock:ID` with `lock_not_merged`.
+target's locks; a lock that only the source has stands in `left_out` as `region_lock:ID` (bars; a track, section, chord or note lock as `lock:KIND:ID`) with `lock_not_merged`.
 
 A change that only a lock of the target keeps out of a merge stays in the draft: it is named in `left_out` (`locked`), the reply says
 `partial: true`, and after unlocking the next merge brings it.
