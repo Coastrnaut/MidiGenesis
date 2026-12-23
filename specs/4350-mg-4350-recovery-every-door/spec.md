@@ -84,8 +84,8 @@ for it: no backups are scheduled, no storage warning is shown, the save badge an
 
 **Why this priority**: backups and the storage warning protect the work made from then on.
 
-**Independent Test**: make a new song the way the New Song ways do, in a window started without a song, and read the
-backup status and the status line.
+**Independent Test**: make a new song with the quick start's own buttons and with the AI song's own buttons, in a window
+started without a song, and read the backup status and the save badge.
 
 **Acceptance Scenarios**:
 
@@ -207,7 +207,7 @@ song again.
   song) ask the recovery question exactly once.
 - **SC-002**: After Open read-only (and after Escape), the song file is byte-identical in 2 of 2 tries, and the question
   is asked again at the next open.
-- **SC-003**: 2 of 2 New Song ways leave the new song with backups scheduled and the after-open steps taken.
+- **SC-003**: 2 of 2 New Song ways (the quick start, the AI song), each gone with its own buttons, leave the new song with backups scheduled and the after-open steps taken.
 - **SC-004**: After a normal close on a draft branch, 0 recovery questions at the next open, and the plan text left there
   is offered in 1 of 1 tries; a newer checkpoint written from outside the window on another branch leaves the song on
   main in 1 of 1 tries.

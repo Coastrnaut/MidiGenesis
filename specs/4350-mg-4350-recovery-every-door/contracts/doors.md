@@ -5,7 +5,7 @@
 | 1 | start with the song (`--workspace`) | asked when the scan needs attention | once | startupWorkspace |
 | 2 | start screen's recent song (`MainWindow::openSongWorkspace`) | asked the same way | once | startScreenRecent |
 | 3 | second song in a window that shows one | not a door today: refused `doc.ws.attached` before any scan, nothing written (MG-4349's path) | - | - |
-| 4 | quick start, new AI song (`StudioDocument::attachWorkspace` on a new folder) | not asked (clean scan) | once, through `workspaceAttached()` | newSongWay |
+| 4 | quick start, new AI song (`StudioDocument::attachWorkspace` on a new folder) | not asked (clean scan) | once, through `workspaceAttached()` | newSongWay (a row for each) |
 | 5 | reopen after a normal close on a draft branch | not asked | once; plan text of that branch in the editor; status names the branch and the way back to main | draftBranchClose |
 | 6 | reopen after an outside writer (command, MCP, autonomous run) checkpointed another branch | not asked | opens on main | outsideCheckpointStaysMain |
 | 7 | reopen after a stop on a draft branch (only notes stored there, or closed normally earlier) | asked once | that branch, its notes and its plan text | crashOnDraft, planTextAfterRecover |

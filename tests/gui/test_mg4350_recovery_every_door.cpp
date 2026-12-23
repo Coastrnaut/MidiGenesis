@@ -13,9 +13,9 @@
 //                      the recovery marks are written (red: not asked, the song file changed); "not now" (Open
 //                      read-only, then Escape) asks again at the next open
 //   secondSongInWindow a crashed song opened into a window that already shows a song: not asked today either (red)
-//   newSongWay         quick start and the AI new song window attach a new folder through the document
-//                      (quick_start_wizard.cpp:306, ai_new_song_window.cpp:115): today the window's after-open steps do
-//                      not run, so no backups are scheduled (red: no backup status)
+//   newSongWay         File > New song... (the quick start's own buttons) and a new AI song (the compose page's Create, the AI
+//                      window's Send and Apply; a mock reply): before the feature the window's after-open steps did not
+//                      run, so no backups were scheduled (red: no backup status)
 //   draftBranchClose   a clean close while a draft branch is active (switchBranch moves the checkpoints to it,
 //                      document.cpp:1066) is read at the next open of main as "did not record a normal close", and the
 //                      plan text kept on the draft is not offered (red: asked although the close was normal); after the
@@ -36,6 +36,7 @@
 #include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QCryptographicHash>
 #include <QFile>
@@ -54,15 +55,26 @@
 #include <QTimer>
 #include <QtTest>
 
+#include <fstream>
+#include <sstream>
+
+#include "ai_new_song_window.h"
+#include "ai_verb_panel.h"
+#include "ai_verb_preview.h"
+#include "ai_verb_transport.h"
+#include "brief_panel.h"
 #include "document.h"
 #include "mainwindow.h"
 #include "mgl_editor.h"
+#include "midigenesis/composer/brief.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/shell/start_screen.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
+#include "quick_start_wizard.h"
+#include "simple_compose_page.h"
 #include "start_screen.h"
 #include "studio_shell.h"
 
@@ -244,6 +256,64 @@ void forgetShownBranch(const QString& song) {
     QVERIFY(svc.ok());
     QVERIFY(svc.value().setViewPreference("studio.window", "shownBranch", "").ok());
 }
+
+// File > New song...: the pages of the quick start and its Create song. "" when it was gone to the end.
+QString newQuickStartSong(MainWindow& w, const QString& parent) {
+    w.findChild<QAction*>("actionNewSong")->trigger();
+    auto* wizard = w.findChild<QuickStartWizard*>();
+    if (!wizard) return QStringLiteral("no quick start");
+    wizard->findChild<QLineEdit*>("quickStartTitle")->setText("Morning song");
+    composer::SongBrief brief;
+    brief.prompt = "A bright acoustic morning song";
+    wizard->briefPanel()->setBrief(brief);
+    wizard->findChild<QLineEdit*>("quickStartParent")->setText(parent);
+    wizard->findChild<QCheckBox*>("quickStartPlanNow")->setChecked(false);
+    auto* next = wizard->findChild<QPushButton*>("quickStartNext");
+    auto* create = wizard->findChild<QPushButton*>("quickStartCreate");
+    for (int page = 0; page < 3 && next->isEnabled(); ++page) next->click();
+    if (!create->isEnabled()) return QStringLiteral("Create song is off: ") + wizard->statusText();
+    const QPointer<QuickStartWizard> open(wizard);
+    create->click();
+    return w.document()->attached() ? QString() : QStringLiteral("no song was made: ") + (open ? open->statusText() : QString());
+}
+
+// A mock model's reply with a complete song; nothing is sent.
+class MockSong : public VerbTransport {
+public:
+    QString label() const override { return QStringLiteral("Mock model"); }
+    bool isMock() const override { return true; }
+    VerbSendResult send(const ai::verbs::VerbRequest&) override {
+        std::ifstream f(std::string(MG_FIXTURE_DIR) + "/ai_verbs/replies/create_valid.txt", std::ios::binary);
+        std::ostringstream text;
+        text << f.rdbuf();
+        VerbSendResult r;
+        r.ok = true;
+        r.reply = text.str();
+        return r;
+    }
+    void cancel() override {}
+    void recordOutcome(const ai::verbs::VerbOutcome&) override {}
+};
+
+// The compose page's Create, then Send and Apply in the AI's window. "" when it was gone to the end.
+QString newAiSong(MainWindow& w) {
+    VerbRoute route;
+    route.chosen = [] { return true; };
+    route.transport = [] { return std::static_pointer_cast<VerbTransport>(std::make_shared<MockSong>()); };
+    setVerbRoute("api", route);
+    const auto away = qScopeGuard([] { clearVerbRoute("api"); });
+    SimpleComposePage* page = w.studioShell()->composePage();
+    page->promptEdit()->setPlainText("an industrial metal song at 140 BPM");
+    page->findChild<QPushButton*>("simpleCreate")->click();
+    AiNewSongWindow* window = w.studioShell()->newSongWindow();
+    if (!window) return QStringLiteral("no window for the AI song");
+    AiVerbPanel* panel = window->panel();
+    panel->findChild<QPushButton*>("aiVerbSend")->click();
+    if (!QTest::qWaitFor([&] { return !panel->busy() && panel->preview()->applyEnabled(); }, 10000)) return QStringLiteral("no reply to apply");
+    const QPointer<AiNewSongWindow> open(window);
+    panel->findChild<QPushButton*>("aiVerbApply")->click();
+    return w.document()->attached() ? QString() : QStringLiteral("no song was made: ") + (open ? open->statusText() : QString());
+}
 }  // namespace
 
 class TestMg4350RecoveryEveryDoor : public QObject {
@@ -252,6 +322,7 @@ private slots:
     void startupWorkspace();
     void startScreenRecent();
     void secondSongInWindow();
+    void newSongWay_data();
     void newSongWay();
     void draftBranchClose();
     void outsideCheckpointStaysMain();
@@ -328,11 +399,22 @@ void TestMg4350RecoveryEveryDoor::secondSongInWindow() {
     qInfo("mg4350 second song in a window that shows one: refused %s, asked %d, song file unchanged", st.error().code.c_str(), a.asked);
 }
 
+void TestMg4350RecoveryEveryDoor::newSongWay_data() {
+    QTest::addColumn<bool>("byAi");
+    QTest::newRow("quick start") << false;
+    QTest::newRow("AI song") << true;
+}
 void TestMg4350RecoveryEveryDoor::newSongWay() {
-    QTemporaryDir d;
-    MainWindow w(opts(d, QString()));
-    // The call both New Song ways make (quick_start_wizard.cpp:306, ai_new_song_window.cpp:115).
-    QVERIFY(w.document()->attachWorkspace(d.filePath("new-song"), QStringLiteral("New")).ok());
+    QFETCH(bool, byAi);
+    QTemporaryDir d, songs;
+    auto o = opts(d, QString());
+    o.shell = QStringLiteral("studio2");
+    MainWindow w(o);
+    w.studioShell()->setNewSongFolder(songs.path());
+    w.show();
+    QCOMPARE(byAi ? newAiSong(w) : newQuickStartSong(w, songs.path()), QString());
+    QVERIFY(w.document()->attached());
+    QVERIFY2(QDir(w.document()->workspaceFolder()).absolutePath().startsWith(QDir(songs.path()).absolutePath()), qPrintable(w.document()->workspaceFolder()));
     // An opened song gets its first scheduled backup at open (MG-348, MainWindow::startBackups); a new one must too.
     QTRY_VERIFY2_WITH_TIMEOUT(w.document()->backupStatus() && w.document()->backupStatus()->lastSuccessAt.has_value(),
                               "no backup was made for a song made by a New Song way (backups were never started)", 10000);
