@@ -336,6 +336,8 @@ private slots:
     void approvalStoresPendingEditFirst() {
         QTemporaryDir d;
         MainWindow w(opts(d, true, 2000));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
         QVERIFY(storeSong(w));
         auto& song = *w.document()->workspaceService();
         auto g = guidedWithCandidates(song);
@@ -362,6 +364,8 @@ private slots:
     void promoteStoresPendingEditFirst() {
         QTemporaryDir d;
         MainWindow w(opts(d, true, 2000));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
         QVERIFY(storeSong(w));
         auto& song = *w.document()->workspaceService();
         QVERIFY(song.createBranch("draft-auto", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
