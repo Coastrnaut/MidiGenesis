@@ -66,7 +66,7 @@ struct Studio {
 
     bool open() {
         MainWindow::Options o;
-        o.autosaveDebounceMs = 5000;
+        o.autosaveDebounceMs = 2000;  // the longest the window takes
         o.settingsFile = dir.filePath("settings.ini");
         o.journalPath = dir.filePath("recovery.mgj");
         o.libraryPath = dir.filePath("library.sqlite");

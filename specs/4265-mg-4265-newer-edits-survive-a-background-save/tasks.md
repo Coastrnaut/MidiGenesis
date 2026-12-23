@@ -2,7 +2,7 @@
 
 **Input**: specs/4265-mg-4265-newer-edits-survive-a-background-save/ (spec, plan, research, data-model, contracts)
 **Tests**: requested: one per case, first red on today's code; planted faults as patches outside the repository
-(C:/GIT/MidiGenesis-tmp/spec-handover/planted-4132-4265.patch, one patch for MG-4132 and MG-4265; the environment variable
+(C:/GIT/MidiGenesis-tmp/spec-handover/planted-4132-4265-2.patch, one patch for MG-4132 and MG-4265; the environment variable
 MG_PLANT, which exists only in the patch, chooses the fault), never as a switch in the product.
 
 ## Phase 1: Setup
@@ -53,7 +53,7 @@ No shared groundwork: the feature changes existing functions.
 
 - [ ] T019 [US3] Case arrivedRestStaysKept in tests/core_standalone/mg4265_newer_edits_check.cpp: a save arrives and is reported as failed, a newer edit was made meanwhile; the first counts as stored and the newer one is still kept; another writer stores a version; the timer's save is refused and the newer edit is still pending, shown and named (Edge Cases, FR-006, SC-001)
 - [ ] T020 [US3] src/workspace/autosave.cpp `confirmArrived`: edits that are left keep the mark that they were kept (FR-006)
-- [ ] T021 Planted fault P26 (the mark is lost) in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4132-4265-2.patch, which replaces the patch named at the top; the run of T015 uses it; it makes arrivedRestStaysKept fail; recorded in research.md R7
+- [ ] T021 Planted fault P26 (the mark is lost) in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4132-4265-2.patch; the run of T015 uses it, too; it makes arrivedRestStaysKept fail; recorded in research.md R7
 - [ ] T022 docs/guides/professional.md, "Versions and branches": an edit made while a save runs stays (one text with MG-4132 T040)
 
 ## Dependencies
