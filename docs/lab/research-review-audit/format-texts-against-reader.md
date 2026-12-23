@@ -205,3 +205,15 @@ Eleven differences were run on 1996e5c352, whose chart files equal those of 86b0
 | D20 | `C2*4 4` on an M line is one note |
 
 Not tried: D2, D5, D8, D9, D13, D14, D15, D18, D19, and E1 to E10.
+
+## The other nineteen, tried with charts (group R69)
+
+Plan written 2026-12-23, 03:43 EST, before the first run.
+
+- **What.** D2, D5, D8, D9, D13, D14, D15, D18, D19 and E1 to E10, each with small made-up charts and a control chart in which the thing works. Script: `format-texts/run69.py`.
+- **How.** Each chart goes through `midigenesis.exe midi-export` twice; the two runs must be equal in bytes and message. Then the MIDI is read. The program is the build of 1996e5c352, whose chart files
+  equal those of 86b04d6225. The same is done with the build of 5a4c65af3e.
+- **Fixed before the run.** The script holds, for each item, one test for "the reader does what this page says" and one for "the program does what the text says".
+- **Verdicts.** *As read*: the first test holds, the second does not, and the control works. *Not as read*: the first test fails while the control works. *Cannot be tried*: with the reason.
+- **Message.** The whole output of the export is kept (standard output and standard error). The question is whether it names the loss.
+- **Planted check.** P1 (true): "`!` on an `X` of a guitar lane adds 10 to its velocity". P2 (false): "`mute` also removes the bends of the muted lane". The trial must say yes to P1 and no to P2.
