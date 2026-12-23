@@ -70,7 +70,7 @@ open until its proof exists: a saved log for a run, an independent reader for a 
 - [ ] T025 Guides: docs/guides/ai-composer.md, docs/guides/privacy-security.md, docs/cli/README.md
 - [ ] T026 Run this branch's tests/ folder, without tests/gui/test_mg4379_damaged_settings_file.cpp, on the code of d5dab3c8ee (quickstart.md, step 1) and save the log: every case marked "(red before)" fails; a green one is taken out of spec.md and named to the lead
 - [ ] T027 Build the branch; run `backlog.mg_4379.*`, `critique[._]local`, `core.workspace_backup_schedule_standalone` and the neighbours named in quickstart.md; save the logs
-- [ ] T028 Run the planted faults (patch `planted-4379-switches.patch` in the scratch folder `spec-handover`, one environment variable `MG_PLANT_4379_<name>` each) and save the log:
+- [x] T028 Run the planted faults (patch `planted-4379-switches.patch` in the scratch folder `spec-handover`, one environment variable `MG_PLANT_4379_<name>` each) and save the log: **Result**: 16 of 16 caught on 54aa93d834, current programs, 2026-12-23; every named case fails; log plants.log in mg4379-work/logs
 
   | Plant | What it does | Case that must fail |
   |---|---|---|
@@ -130,11 +130,16 @@ Tests first (T034 to T040), then the code, then the plants. The code before the 
 - [ ] T044 [US2] The AI verbs refuse with the text of the other paid ways in src/gui/ai_connection.cpp
 - [ ] T045 [US4] The mark `backup` and `BackupPolicy::deleteNothing` in src/workspace/backup_schedule.cpp and src/gui/mainwindow.cpp
 - [ ] T046 Guide: damage while the studio runs or closes, a cut file, the record, in docs/guides/privacy-security.md
-- [ ] T047 Run the new planted faults (the same patch and kind of variable as in T028; `only-equals` is `MG_PLANT_4379_ONLY_EQUALS`) and save the log:
+- [x] T047 Run the new planted faults (the same patch and kind of variable as in T028; `only-equals` is `MG_PLANT_4379_ONLY_EQUALS`) and save the log: **Result**: 17 of 17 caught on 54aa93d834, current programs, 2026-12-23; every named case fails; logs plants.log, plant-zero.log, plants-6.log in mg4379-work/logs
 
   | Plant | What it does | Case that must fail |
   |---|---|---|
-  | only-equals | only "]" and "=" are checked, as before | cut_at_every_byte, zero_bytes_from_every_byte |
+  | only-equals | only "]" and "=" are checked, as before (this rule alone already finds zero bytes) | cut_at_every_byte |
+  | zero-is-new | a file with zero bytes counts as a new installation | zero_bytes_from_every_byte |
+  | never-is-lost | a mode that was never chosen counts as lost | never_chosen_stays |
+  | nonsense-online | a mode that makes no sense is online | nonsense_mode_is_offline |
+  | old-is-lost | settings older than the payload choice have lost it | old_settings_as_before |
+  | zero-is-lost | a stored 0 counts as lost | zero_stays_no_limit |
   | no-record | the record is never read | whole_section_gone, whole_file_gone, cut_at_every_byte |
   | record-has-values | the record also holds the mode | record_holds_names_only |
   | undo-keeps-record | the undo of a connection leaves the record | undone_connection_leaves_no_record |

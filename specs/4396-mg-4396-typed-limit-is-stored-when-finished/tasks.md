@@ -42,7 +42,7 @@ a saved log for a run, an independent reader for a text.
 - [ ] T010 One sentence in docs/guides/ai-composer.md
 - [ ] T011 Red run on the code before the repair; log
 - [ ] T012 Green run and the neighbours of quickstart.md; logs
-- [ ] T013 Planted faults (patch `planted-4396-switches.patch` in the scratch folder `spec-handover`; `tracking-on` is the variable `MG_PLANT_4396_TRACKING_ON`); log
+- [x] T013 Planted faults (patch `planted-4396-switches.patch` in the scratch folder `spec-handover`; `tracking-on` is the variable `MG_PLANT_4396_TRACKING_ON`); log **Result**: 6 of 6 caught on 54aa93d834, current programs, 2026-12-23; every named case fails; logs plants.log, plants-6.log in mg4379-work/logs
 
   | Plant | What it does | Case that must fail |
   |---|---|---|
@@ -50,6 +50,8 @@ a saved log for a run, an independent reader for a text.
   | models-tracking-on | the requests for each session of the Models page report every key | every_field_waits |
   | window-ends-typing | another window ends the typing | other_window_does_not_end_cost |
   | button-uses-stored | the buttons do not take the typed number | button_takes_typed_limit |
+  | empty-is-zero | an emptied field becomes 0 | empty_field_keeps_limit |
+  | step-waits | a step is stored only when the field is left | step_is_stored_at_once |
 
 - [ ] T014 Independent reader: the boxes of checklists/requirements.md and checklists/limits.md
 
