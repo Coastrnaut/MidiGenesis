@@ -88,7 +88,7 @@ the same before and after.
 ### Functional Requirements
 
 - **FR-001**: `mgl compile` MUST add one note `mgl.compile.setting_silences` for each track in a section (a cell) where the engine
-  wrote notes and the cell's DENSITY or the ARRANGE ENERGY thinning left none, naming track, section, setting with its value,
+  wrote notes (counted after they are cut to the section, before DENSITY and ENERGY thin them) and the cell's DENSITY or the ARRANGE ENERGY thinning left none, naming track, section, setting with its value,
   and the track's line.
 - **FR-002**: `mgl validate` (and every caller of the same check) MUST add the same note, with the same text, for each engine
   cell whose DENSITY is 0, the one case known without running an engine. Compile reports such a cell once.
@@ -105,7 +105,8 @@ the same before and after.
 
 - **SC-001**: For the test plans, 100% of the silenced cells are named in compile and validate (DENSITY) or compile (ENERGY), and
   the planted check that names nothing fails.
-- **SC-002**: 0 changed MIDI bytes and exit codes for the test plans and for the shipped example plans.
+- **SC-002**: 0 changed MIDI bytes and exit codes for the test plans (against the sha that the build without this change
+  writes) and for the shipped example plans.
 - **SC-003**: 0 named cells among the rest cases of US3.
 - **SC-004**: validate and the MCP check give identical text for the US1 plan.
 
