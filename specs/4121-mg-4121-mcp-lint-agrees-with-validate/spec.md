@@ -20,6 +20,23 @@ as --grant-merge exits 2 before serving, and the option given twice exits 2".
 - **G2.** `midigenesis_ws_mcp --grant-merge BRANCH` refuses an archived branch (src/cli_ws/mcp_main.cpp:183-194), but no
   test covers it; given twice, the last name silently wins and the first is dropped (src/cli_ws/mcp_main.cpp:120-133).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (lead rule: documented, reversible defaults; recorded here and in the commit).
+
+- Q: Which validation does lint have to agree with? → A: The whole plan check that the MCP tool `mgl.validate` runs
+  (loading, the generator-free stages and the engine stage). Lint takes its errors from that one check. It replaces
+  lint's own separate engine run, so a call still does at most one strict compile.
+- Q: What happens when lint already reports the same problem? → A: A validate error with the same code, line and column as an
+  existing finding is reported once. The existing finding is kept.
+- Q: Are validate's warnings and notes added too? → A: No, only its errors. Lint's own warnings and the warning count
+  stay as they are.
+- Q: Does the findings list keep its size limit? → A: Yes. The list keeps today's bound; the error count still counts every error.
+- Q: Is the same branch name given twice also refused? → A: Yes. Any second `--grant-merge`, the same name or another,
+  exits 2 with "--grant-merge given more than once".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Lint does not pass a plan that validate refuses (Priority: P1)
@@ -83,20 +100,24 @@ target, and naming the option twice is an error, not a silent choice.
 - A plan that does not parse keeps today's answer (parse findings, `ok: false`).
 - A plan over the size limit keeps today's refusal.
 - Validation warnings do not make lint fail; only errors do.
+- A plan with more errors than the findings list holds: the list keeps its bound, `errors` counts them all, `ok` is false.
+- A plan that fails only in the engine stage (for example a bass register under an octave) answers as today: the same
+  errors, now taken from the one plan check.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: `mgl.lint` MUST report every error that `mgl.validate` reports for the same plan as an error finding with
-  validate's code, line, column, message and hint.
+  validate's code (as the rule), line, column, path, message and hint, once (an existing finding with the same code,
+  line and column counts). Validate's warnings and notes are not added.
 - **FR-002**: `mgl.lint` MUST answer `ok: false` when `mgl.validate` answers `ok: false` for the same plan, and count
   those errors in `errors`.
 - **FR-003**: For a plan `mgl.validate` accepts, the `mgl.lint` answer MUST stay as it was.
 - **FR-004**: `midigenesis_ws_mcp` MUST exit 2 before serving when `--grant-merge` names an archived branch, with the
   message it gives for a missing branch.
-- **FR-005**: `midigenesis_ws_mcp` MUST exit 2 before serving when `--grant-merge` is given more than once, naming the
-  option.
+- **FR-005**: `midigenesis_ws_mcp` MUST exit 2 before serving when `--grant-merge` is given more than once (the same
+  name or another), with the message "--grant-merge given more than once".
 - **FR-006**: The lint output schema and all other fields stay as they are (only new findings appear in the list).
 
 ### Key Entities
