@@ -11,6 +11,23 @@ ask for", with research R30 (docs/lab/research-review-audit/sheet-marks-audit.md
 faults"): seven places where a written MG Chart instruction changes nothing in the MIDI while the chart check says the chart is
 accepted with no finding. Wanted: a remark for each, with no note changed.
 
+## Clarifications
+
+### Session 2026-12-23
+
+Nobody was asked (autonomous run); each answer is the recommended default and can be changed later.
+
+- Q: How severe are the KIT-over and LAYER remarks? → A: Notes. They describe where a pattern is placed, which a writer may
+  intend, and only name today's behaviour; the five marks that do nothing are warnings, as `chart.mark.short_ignored` is.
+- Q: Do the new warnings count as "unplayed authored controls" (the export summary's count and `chart lint`, MG-3742)? → A: Yes,
+  the five no-effect warnings join that list (each is an authored mark that never reaches the MIDI); the two notes do not.
+- Q: Which rules versions change? → A: All three, as each dialect version gets new codes: version 1 `mgchart-check/7`, version 2
+  `mgchart-check/8`, CHART 3 `mgchart-check/9`.
+- Q: Is the KIT-over remark one per KIT use or one per removed pattern? → A: One per KIT use with `over`, listing each removed
+  pattern with its lane and the number of its notes removed.
+- Q: Which dialect does the taught-mark comparison use? → A: Funk, the dialect of the song sheet R30 read; a mark that also exists
+  in industrial charts is not compared there.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The people here are the songwriter (a person or a model) who writes an MG Chart text from the song sheet, and the person who
@@ -128,8 +145,8 @@ the test fails.
 ### Functional Requirements
 
 - **FR-001**: The chart check MUST name every KIT use with `over` that removes notes of a pattern on a lane of its own (CONGA, PERC
-  or another single drum lane) placed above it in the section: the use's line, each removed pattern with its lane, and the number of
-  notes removed. Severity: note.
+  or another single drum lane) placed above it in the section, in one note per KIT use: the use's line, each removed pattern with
+  its lane, and the number of its notes removed.
 - **FR-002**: The chart check MUST warn on each N line that carries `!` or `'` on a note: both do nothing there.
 - **FR-003**: The chart check MUST warn on a PAT with `len=` whose lines are only M lines, only drum rows, or both: `len=` reaches
   only G hits and S lines.
@@ -140,12 +157,15 @@ the test fails.
   of the pattern differs from 100 by 10 or more (as for lines without `@`).
 - **FR-007**: The chart check MUST note each section where a LAYER is left out because a pattern plays on its target lane,
   naming the LAYER line, the section and that pattern.
+- **FR-012**: The warnings of FR-002 to FR-006 MUST count as unplayed authored controls (export summary, `chart lint`); the notes
+  of FR-001 and FR-007 MUST NOT.
 - **FR-008**: No remark of this feature MAY change a note, a controller, the MIDI bytes or the chart's acceptance: an accepted chart
   stays accepted (no remark is an error), and `--strict-warnings` behaves for the new warnings as for the existing reader warnings.
 - **FR-009**: Each remark MUST have a stable code, start with "line N: ", and say what to write instead where the format has a
-  way (as the existing reader diagnostics do); the check's rules version MUST change, since codes are added.
-- **FR-010**: A test MUST compare each mark and option the song sheet teaches with and without it, and fail when neither the MIDI
-  nor the check's findings differ (ledger AC-1).
+  way (as the existing reader diagnostics do); the check's rules versions MUST change, since codes are added: version 1
+  `mgchart-check/7`, version 2 `mgchart-check/8`, CHART 3 `mgchart-check/9`.
+- **FR-010**: A test MUST compare each mark and option the song sheet teaches with and without it, in funk charts, and fail when
+  neither the MIDI nor the check's findings differ (ledger AC-1).
 - **FR-011**: Approved plans, filed songs and their records MUST stay as they are (ledger AC-3): the remarks appear in checks run
   from now on, and nothing already stored is rewritten.
 
