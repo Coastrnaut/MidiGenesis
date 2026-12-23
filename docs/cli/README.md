@@ -2874,6 +2874,15 @@ as `"D minor"`, `meter` such as `"3/4"`, `duration_seconds`, `genre`, `instrumen
 as `"warm low strings"`) or an MGL plan file (its KEY, TEMPO, METER, SECTIONs and
 track ROLEs). `--prompt TEXT` checks a prompt alone; the prompt is compiled offline and nothing contacts a model.
 
+The prompt is read as a song brief's prompt is (MG-4254). `--prompt TEXT` and the studio's adherence card take a text
+typed now and read it with the newest reading, as a new brief is planned: whole words only, so "jazz in C sharp minor"
+asks for no arpeggio part. A brief file or MCP brief object is read with its `reading` field, a whole number from 2 to 3
+(other values are refused with `adherence.brief.value`); without it the brief is read with reading 1, as when it was
+stored, so its recorded result stays. The `prompt` member names the reading (`"reading": 1`, `2` or `3`), and an
+unmarked brief that the newest reading reads differently gets a `reading_note` naming each difference (for example
+`"arp" counts inside "sharp"`) and saying to add `"reading": 3`. `studio adherence` names the reading of a prompt brief
+as `brief_reading`.
+
 The `asks` member (MG-1445) lists every ask of the brief once, with the status `met`, `not_met` or `unmeasured` and
 the totals of each. An ask that nothing measures is listed as `unmeasured` with the reason, and never counted as met:
 a mood word of the prompt (such as "dreamy"), a plan's mood and themes, each free-text ask, `role_ranges` and
