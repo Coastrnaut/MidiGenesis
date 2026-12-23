@@ -3,7 +3,7 @@
 **Feature Branch**: `spec/mg-3349-difference-apart` (spec ahead; built later)
 **Created**: 2026-12-23
 **Status**: Draft
-**Input**: Ledger MG-3349 (wrong-target asks near MG-1073, kept by the full review). AC-1: timing, contour and accompaniment changes shown apart [pending_amend CX012-0242]. The source unit's own text is not in the repository; the reading below is a reversible lead default for the lead to confirm.
+**Input**: Ledger MG-3349 (wrong-target asks near MG-1073, kept by the full review). AC-1: timing, contour and accompaniment changes shown apart [pending_amend CX012-0242]. The source unit CX012-0242 is not in the repository; the reading below is ours (a reversible default), confirmed by the lead on 2026-12-23.
 
 ## What is there at 5a4c65af3e
 
@@ -16,7 +16,7 @@
 
 ### Session 2026-12-23
 
-- Q: What are melody and accompaniment? → A: Reversible lead default, for the lead to confirm: the melody is every track whose role is Lead; the accompaniment is every other track (drums included).
+- Q: What are melody and accompaniment? → A: Our reading (reversible default, confirmed by the lead 2026-12-23; CX012-0242 is not in the repository): the melody is every track whose role is Lead; the accompaniment is every other track (drums included).
 - Q: What are timing and contour changes? → A: Among changed melody notes, a timing change is one whose start or length changed, a contour change one whose pitch changed. A note with both counts in both, and the text says "a note can count in both". A velocity-only change of a melody note is in neither and stays only in the changed total (on an accompaniment track it counts in the accompaniment number, like any changed note).
 - Q: What does the accompaniment count hold? → A: Every added, removed or changed note on an accompaniment track, as one number.
 - Q: What does a song without a Lead track show? → A: "no melody track" in place of the timing and contour numbers; the accompaniment number covers every track.
@@ -68,5 +68,5 @@ A musician compares stored variants and sees, per row, whether the melody's timi
 
 ## Assumptions
 
-- The reading of melody and accompaniment is a reversible lead default; if the lead rules otherwise (for example melody = the tracks the task varies), only FR-001's definitions and the test's expectations change.
+- The reading of melody and accompaniment is ours, not the source's (CX012-0242 is not in the repository); it is a reversible default confirmed by the lead on 2026-12-23; if the lead rules otherwise (for example melody = the tracks the task varies), only FR-001's definitions and the test's expectations change.
 - No provider, no network, no holdout path, no Music folder. Size: about 2 h.
