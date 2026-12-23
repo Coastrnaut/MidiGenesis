@@ -8,7 +8,7 @@ table; fails AC-2), `MG_PLANT_4191_VOCAB` (the cadence vocabulary includes the f
 
 ## Phase 1: Setup
 
-- [ ] T001 Before any change, on a clean build, run and save the output of the plan table's readers: `ctest -R "^(core\.r6_theory_chord_labeller|core\.r6_theory_cadence.*|core\.r6_seam_metrics|core\.r6_theory_v2.*|core\.r6_metamorphic_analyzers|cli\.r6_theory_check.*)$"` (run `ctest -N` first; an empty match is not a pass); keep the log beside the agent's logs for the T012 comparison
+- [ ] T001 Before any change, on a clean build, run and save the output of the plan table's readers: `ctest -R "^(core\.r6_theory_(chord_labeller|cadence.*|v2_checkers)|core\.r6_cadence_realised|core\.r6_seam_metrics|core\.r6_mt_analyzers|cli\.r6_theory_.*|cli\.r6_seam_metrics_in_analyze)$"` (run `ctest -N` first; an empty match is not a pass); keep the log beside the agent's logs for the T012 comparison
 
 ## Phase 2: Foundational (the wide naming table)
 
@@ -18,13 +18,13 @@ table; fails AC-2), `MG_PLANT_4191_VOCAB` (the cadence vocabulary includes the f
 
 - [ ] T003 [US1] src/theory/checkers_harmony.cpp labelSpan: the label's roman and status from romanForWide (`#ifdef MG_PLANT_4191_TABLE`: from romanFor, as today); declaredRoman names chord-symbol spans with romanForWide (same switch)
 - [ ] T004 [US1] src/theory/checkers_harmony.cpp chord-map cadence (~848) and realised cadence (~1013): an `unknown_chord` entry gets as detail the name of the penultimate span when romanForWide names it and it is outside the cadence vocabulary, else the final span's under the same condition, else empty (contracts/cadence-not-applicable.md); the realised path looks at both spans before writing the entry
-- [ ] T005 [P] [US1] tests/r6/theory/cadence/mg4191_seventh_names_check.cpp (mg_core_tests, MG_TEST_MAIN_ARGS, argument ac01|ac02|ac03): ac01: each of the four as played notes (four voices, one bar, root in the bass) in every key it belongs to (48 cases): labelSpan gives status labelled, the name, root and quality; a chord-map span with root and pitch classes only gives the name through the cadence check's not-applicable detail; register backlog.mg_4191.ac01_named (pass regex "mg4191_seventh_names_check: OK ac01")
+- [ ] T005 [P] [US1] tests/r6/theory/cadence/mg4191_seventh_names_check.cpp (mg_core_tests, MG_TEST_MAIN_ARGS, argument ac01|ac02|ac03): ac01: each of the four as played notes (four voices, one bar, root in the bass) in every key it belongs to (48 cases): labelSpan gives status labelled, the name, root and quality; a chord-map span with root and pitch classes only gives the name through the cadence check's not-applicable detail, and so does a span whose written roman is "vi7"; a bVII span gives no detail; register backlog.mg_4191.ac01_named (pass regex "mg4191_seventh_names_check: OK ac01")
 - [ ] T006 [US1] tests/cli/ws_provider/test_mg4191_cadence_names_cli.cpp (mg_qt_tests, in process through wscli::run, QTemporaryDir): a C major song saved as .mgproj with a chord map G7 then Am7 at its last phrase end (Am7 written as a chord symbol only); `studio theory check --input SONG --rules cad.type --json`: the cadence family has a not_applicable entry at that tick with reason "unknown_chord" and detail "vi7"; the same song with C instead of Am7 at the end has no detail key; register backlog.mg_4191.ac01_theory_check in tests/cli/CMakeLists.txt
 
 ## Phase 4: User Story 2 - names and results given today stay the same (P1)
 
 - [ ] T007 [US2] same core check, ac02: every entry of the present table (major and minor, every quality of the labeller) in all 12 keys gives the same name as romanFor; for C and E alone in C major (and transposed to all 12 keys) labelSpan gives the same root, quality and pitch classes as with the present table (the expected chord written in the test from the present rule: C major); register backlog.mg_4191.ac02_names_kept (MG_PLANT_4191_TIE fails it)
-- [ ] T008 [US2] same core check, ac03: G7 to Am7 (vi7), G7 to Cmaj7 (I7) and Fmaj7 to C at a phrase end in C major, both readings: not_applicable unknown_chord, never a cad.type finding; a V7 to I phrase end keeps its PAC finding and evidence; register backlog.mg_4191.ac03_cadences_kept (MG_PLANT_4191_VOCAB fails it)
+- [ ] T008 [US2] same core check, ac03: G7 to Am7 (vi7), G7 to Cmaj7 (I7) and Fmaj7 to C at a phrase end in C major, both readings (chord map and played notes): not_applicable unknown_chord with detail "vi7", "I7" and "IV7" (the penultimate first), never a cad.type finding; a V7 to I phrase end keeps its PAC finding and evidence; register backlog.mg_4191.ac03_cadences_kept (MG_PLANT_4191_VOCAB fails it)
 - [ ] T009 [US2] tests/core/CMakeLists.txt: register mg4191_seventh_names_check and the three tests (foreach of "name;arg" pairs, TIMEOUT 120)
 
 ## Phase 5: Polish
