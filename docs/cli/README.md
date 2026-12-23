@@ -4622,7 +4622,8 @@ The mock script file looks like this:
 `truncated_stream`, `timeout`, `rate_limited`, `server_error`, `uncertain_delivery`, `latency` and `usage`.
 
 A replay file is a session audit with a transcript: raw JSON or an `MGAUDIT1 plain` file. An encrypted audit exits
-3. A request that differs from the recorded one exits 10 with `studio.provider.replay_diverged`.
+3. A request that differs from the recorded one exits 10 with `studio.provider.replay_diverged`. If an earlier answer was
+redacted when the session was recorded, the replay can stop this way on an unchanged song, and the message says so.
 
 - `studio provider list` lists the classes. `studio provider show <class>` describes one of them.
 - `studio provider select --provider SPEC` checks a selection and describes it: class, labels, file SHA-256, whether

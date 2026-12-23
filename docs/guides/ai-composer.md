@@ -1181,8 +1181,10 @@ any network and checks that each request matches the recorded one: a different r
 replay (`replay.diverged`), and so do more requests than recorded (`replay.exhausted`), an audit
 without transcript (`replay.no_transcript`) or a truncated audit (more than 1 000 exchanges). A replay
 is always labeled `replay:...` and treated as a mock, never as a real model result. If redaction had to
-change a recorded answer (because it contained, say, a file path), the record says so and the replay
-reports that the score may differ.
+change a recorded answer (because it contained, say, a file path, or a tool call with a password field), the
+record says so and the replay reports that the score may differ. When a later request of that session was built
+from the changed answer, the replay stops there, also on an unchanged song, and the message says that the
+answer was redacted when the session was recorded.
 
 **Files.** Audits are saved per session as `<session>.mgaudit` in your application data folder
 (`audits/`), either plain (with a SHA-256 integrity line) or with the content encrypted for your
