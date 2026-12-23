@@ -247,6 +247,102 @@ int declaredCapabilityStep() {
     CHECK(g && g->message.find("does not declare structured output") != std::string::npos);
     return 0;
 }
+int fingerprintVersionStep() {
+    // MG-4170: the session audit fingerprints tool calls and tool results (version 2); version 1 stays for its other
+    // users, old records read as version 1, requests without tools have the same value in both versions, and a
+    // diverged replay names its cause.
+    auto tool = request();
+    ChatTurn call;
+    call.role = "assistant";
+    call.toolCalls = {{"t1", "song_read", Json::parse(R"({"include_score":false})").value()}};
+    ChatTurn answer;
+    answer.role = "user";
+    answer.toolResults = {{"t1", R"({"revision":1})", false}};
+    tool.turns.push_back(call);
+    tool.turns.push_back(answer);
+    // AC-3 / FR-002 / SC-005: no tools, no change.
+    CHECK(requestHash(request(), 2) == requestHash(request(), 1) && requestHash(request(), 1) == requestHash(request()));
+    // FR-006: the one-argument fingerprint is version 1, also for a request with tools.
+    CHECK(requestHash(tool) == requestHash(tool, 1) && requestHash(tool, 1) != requestHash(tool, 2));
+    // FR-001: each part of a tool result and of a tool call changes the version-2 value, never the version-1 value.
+    const std::string base = requestHash(tool, 2);
+    auto content = tool;
+    content.turns[2].toolResults[0].content = R"({"revision":2})";
+    auto error = tool;
+    error.turns[2].toolResults[0].isError = true;
+    auto answers = tool;
+    answers.turns[2].toolResults[0].toolUseId = "t2";
+    auto callId = tool;
+    callId.turns[1].toolCalls[0].id = "t9";
+    auto input = tool;
+    input.turns[1].toolCalls[0].input = Json::parse(R"({"include_score":true})").value();
+    for (const StructuredRequest* v : {&content, &error, &answers, &callId, &input}) {
+        CHECK(requestHash(*v, 2) != base);
+        CHECK(requestHash(*v, 1) == requestHash(tool, 1));  // what version 1 could not see
+    }
+    // AC-1 / FR-003 / FR-005 / FR-008: a new record carries version 2 and the version-1 value; a replay with another
+    // tool result is refused and says that only a tool result differs; another text names the prompt or text.
+    ScriptedModelProvider inner("scripted", localCompatibleCapabilities(false), {ok()});
+    SessionAudit audit;
+    audit.sessionId = "mg4170";
+    RecordingProvider rec(inner, audit, true, PrivacyPolicy{});
+    CHECK(rec.send(tool).ok && audit.records.size() == 1);
+    CHECK(audit.records[0].requestHashVersion == 2 && audit.records[0].requestHash == base);
+    CHECK(audit.records[0].requestHashV1 == requestHash(tool, 1));
+    const Json j = auditToJson(audit);
+    CHECK(j["records"].asArray()[0]["request_hash_version"].asInt() == 2);
+    CHECK(j["records"].asArray()[0]["request_hash_v1"].asString() == requestHash(tool, 1));
+    const auto back = auditFromJson(j);
+    CHECK(back.ok() && back.value().records[0].requestHashVersion == 2 && back.value().records[0].requestHashV1 == requestHash(tool, 1));
+    {
+        ReplayProvider replay(back.value());
+        const auto refused = replay.send(content);
+        CHECK(!refused.ok && refused.failure.code == "replay.diverged" && refused.text.empty() && replay.served() == 0);
+        CHECK(refused.failure.message.find("request hash mismatch, fingerprint version 2") != std::string::npos);
+        CHECK(refused.failure.message.find("only in a tool call or tool result") != std::string::npos);
+        CHECK(refused.failure.message.find("new id or revision") != std::string::npos);
+        auto text = tool;
+        text.turns[0].text = "different";
+        const auto other = replay.send(text);
+        CHECK(other.failure.code == "replay.diverged" && other.failure.message.find("prompt, text, model or offered tools") != std::string::npos);
+        CHECK(replay.send(tool).ok && replay.served() == 1);
+    }
+    // AC-2 / FR-004 / SC-003: a record written before the fields (no request_hash_version or request_hash_v1, a
+    // version-1 value) reads as version 1 and replays the same tool request; a different tool result is not noticed
+    // there (the documented limit of version 1).
+    JsonObject root = j.asObject();
+    JsonArray records = root["records"].asArray();
+    JsonObject old = records[0].asObject();
+    old.erase("request_hash_version");
+    old.erase("request_hash_v1");
+    old["request_hash"] = Json(requestHash(tool, 1));
+    records[0] = Json(old);
+    root["records"] = Json(records);
+    const auto legacy = auditFromJson(Json(root));
+    CHECK(legacy.ok() && legacy.value().records[0].requestHashVersion == 1 && legacy.value().records[0].requestHashV1.empty());
+    CHECK(ReplayProvider(legacy.value()).send(tool).ok);     // planted fault "absent read as 2" fails here
+    CHECK(ReplayProvider(legacy.value()).send(content).ok);  // version 1 cannot see the tool result
+    {
+        auto text = tool;
+        text.turns[0].text = "different";
+        const auto other = ReplayProvider(legacy.value()).send(text);
+        CHECK(other.failure.code == "replay.diverged" && other.failure.message.find("fingerprint version 1") != std::string::npos);
+        CHECK(other.failure.message.find("prompt, text, model or offered tools") != std::string::npos);
+    }
+    // FR-004: an unknown version refuses the audit.
+    for (const Json& bad : {Json(3), Json("2"), Json(0)}) {
+        JsonObject r = records[0].asObject();
+        r["request_hash_version"] = bad;
+        JsonObject root2 = root;
+        JsonArray recs2 = records;
+        recs2[0] = Json(r);
+        root2["records"] = Json(recs2);
+        const auto refused = auditFromJson(Json(root2));
+        CHECK(!refused.ok() && refused.error().code == "audit.format");
+        CHECK(refused.error().message.find("request_hash_version") != std::string::npos);
+    }
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN(provider_ops_check) {
@@ -256,6 +352,7 @@ MG_TEST_MAIN(provider_ops_check) {
     if (int rc = privacyStep()) return rc;
     if (int rc = auditStep()) return rc;
     if (int rc = auditLatencyStep()) return rc;
+    if (int rc = fingerprintVersionStep()) return rc;
     std::printf("provider_ops_check: OK\n");
     return 0;
 }
