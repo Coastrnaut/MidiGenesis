@@ -224147,13 +224147,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T00:42:47+00:00",
+      "updated_utc": "2026-12-23T01:26:54+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "random re-check of MG-180, 2026-12-22"
+        "random re-check of MG-180, 2026-12-22",
+        "Narrowed by the lead 2026-12-22: this id covers AC-1, AC-3 and AC-4 (kept session text is redacted at every depth, and the flag says when a replay serves changed text). AC-2 and the accepted score hash are carried by MG-4207."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -224985,13 +224986,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T01:21:26+00:00",
+      "updated_utc": "2026-12-23T01:26:54+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "independent checklist read, 2026-12-22"
+        "independent checklist read, 2026-12-22",
+        "Found in the code of MG-3913, which is recorded as pass; its AC list is unchanged and this id carries the correction."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -225023,9 +225025,139 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4204",
+      "name": "A song asked for in 6/8, 9/8 or 12/8 plays at the asked speed",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4204-compound-metre-tempo-in-every-request",
+      "spec_path": "specs/4204-mg-4204-compound-metre-tempo-in-every-request",
+      "scope": "The funk request says 'Tempo: 88 bpm (felt)' and the sheet explains TEMPO as quarter notes per minute, but the sentence that gives the number to write (src/orchestration/factory_prompt.cpp:536-539, felt tempo times 1.5) is in none of 456 funk requests research checked. 21 of 43 compound-metre songs of f200 play at two thirds of the asked speed. By research, 2026-12-22",
+      "acceptance": "AC-1: a funk request in 6/8, 9/8 or 12/8 contains the number to write [planted: today's request] | AC-2: 4/4 requests keep their bytes | AC-3: factory post gives a remark when the first TEMPO equals the felt number in these metres; no note changes and nothing is refused | AC-4: the new text has its own version; plans already approved keep their old text, and a new text is sent only under a newly approved plan",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T01:26:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4205",
+      "name": "A plan cut off at the output limit is reported as cut by song create and provider send",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4205-cut-reply-is-named-by-song-create",
+      "spec_path": "specs/4205-mg-4205-cut-reply-is-named-by-song-create",
+      "scope": "studio song create ends with 0 and says nothing when the reply is whole JSON but its stop reason is max_tokens: dispatchProvider (src/cli/studio/studio_provider.cpp:441-474) never looks at the stop reason. provider send has the same fault. Only the mock and the replay use this path today, so no paid call is affected. The same command refuses a correct plan inside a code fence (the fault of MG-3966, which can't be reached in the comparison tool)",
+      "acceptance": "AC-1: the result names the stop reason of every reply | AC-2: a reply with stop reason max_tokens is reported as cut and does not count as finished, in song create and in provider send [planted: the stop reason ignored] | AC-3: the received text is kept and named | AC-4: a correct plan inside one code fence is read, and the result says that a fence was taken off",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T01:26:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, read-only-faults-2.md 320e237150"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4206",
+      "name": "The attempt ledger refuses a time that can't be read or lies in the future",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4206-attempt-ledger-refuses-a-false-time",
+      "spec_path": "specs/4206-mg-4206-attempt-ledger-refuses-a-false-time",
+      "scope": "mg_evidence attempt-ledger append ... --now yesterday ends with 0 and stores utc: yesterday; a date in 2031 is accepted too. MG-2110 only asks for the time zone",
+      "acceptance": "AC-1: a time that can't be read is refused with its text and nothing is written [planted: today's unread text] | AC-2: a time later than the computer's clock by more than a stated small margin is refused | AC-3: existing ledgers stay readable, and an entry with such a time is named when the ledger is checked",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T01:26:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, read-only-faults-2.md 320e237150"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4207",
+      "name": "The kept record of an AI session is stored with the song and can be opened under Tools > Transcripts",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4207-session-audit-is-stored-and-listed",
+      "spec_path": "specs/4207-mg-4207-session-audit-is-stored-and-listed",
+      "scope": "Second half of MG-4171 (its AC-2), found by reading 2026-12-22: the persistent audit layer of MG-490 is added only when the options carry one (src/qt/provider_factory.cpp:422) and no product code sets it; auditTranscript is never set; MG-491's vault has no writer, so Tools > Transcripts always shows an empty list. Lead ruling: the store is MG-490's workspace rows, the one durable store; the .mgaudit files of MG-180 get no new writer",
+      "acceptance": "AC-1: with transcripts switched on, a session run with the fake provider is stored with the song and listed under Tools > Transcripts [planted: today's missing layer] | AC-2: with transcripts off, nothing is stored and the list says why it is empty | AC-3: stored text is redacted and encrypted as MG-491 requires, expires with the retention of MG-4173 and stays out of the portable archive by default | AC-4: deleting a record changes no music | AC-5: the hash of the accepted score is stored with its session",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T01:26:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split of MG-4171, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4208",
+      "name": "A bar line that comes twice at a cut, with nothing under the first, counts once",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4208-empty-repeated-bar-at-a-cut-counts-once",
+      "spec_path": "specs/4208-mg-4208-empty-repeated-bar-at-a-cut-counts-once",
+      "scope": "Joining a reply from several pieces holds the song when a BAR line comes again at the cut. In w2063:001 the first piece ends with BAR and the second begins with 3 and then writes BAR 3 again; the first BAR 3 is empty. Research exported the song with and without the doubled line: the same MIDI, byte for byte",
+      "acceptance": "AC-1: a BAR line with no note line under it, followed directly by the same BAR line, counts once and the song is taken, with the join marked | AC-2: a repeated BAR with note lines under both stays held [planted: every repeated BAR taken] | AC-3: the damage test's counts of wrong songs don't rise",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T01:26:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-23T01:22:44+00:00",
+  "updated_utc": "2026-12-23T01:27:10+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -225301,7 +225433,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2917,
+    "count": 2922,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
