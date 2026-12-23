@@ -13,6 +13,18 @@ person then gets a success message with the name of an engine that never played,
 Words used here: the **asked** engine is the one named by the plan, the request or the edit. The engine that **played** is the one that wrote
 the notes. A **swap** is one part in one section where the two differ, or where nobody could write it and it is silent.
 
+## Clarifications
+
+### Session 2026-12-23
+
+No person was asked. Each answer is the careful and reversible default.
+
+- Q: Is the name of the asked engine replaced by the one that played? → A: No. Both are given. The asked engine is needed to repeat a version (FR-006).
+- Q: Should a swapped version lose places in a comparison? → A: No. The order depends on the notes as before; only the names are made right (FR-011).
+- Q: Does an answer without a swap carry an empty list? → A: No. The field is absent, so that old answers stay byte for byte the same (FR-010).
+- Q: Which swaps does an edit report? → A: Those in the bars and parts it wrote. Older swaps were told by the call that made them (FR-004).
+- Q: Does a saved song say from now on which engine played? → A: Not in this feature, because the hash of such songs would change (FR-012).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A tool call says which engine played (Priority: P1)
