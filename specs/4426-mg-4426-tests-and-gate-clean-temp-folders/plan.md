@@ -9,7 +9,7 @@
 All C++ test programs start in one `main()` (tests/support/mg_test_runner_main.cpp). Before the program runs, it makes
 one run folder inside the temporary folder, points `TEMP`, `TMP` and `TMPDIR` at it and holds an owner note in it. It
 removes the folder when the process ends, and at the next start removes left-overs of the same program whose note nobody
-holds. The gate does the same with one folder for all its steps. Four Python tests get their one-line fix.
+holds. The gate does the same with one folder for its test steps. Four Python tests get their one-line fix.
 
 ## Technical Context
 
@@ -67,8 +67,8 @@ and kills skip it; the next start does the work.
 **Gate.** After `_gate_prepare`, the gate makes `mgg-<time>` in its temporary folder and holds `gate-run` with
 `file(LOCK ... GUARD PROCESS)`; each workflow step holds it again and touches it. Only the test steps get it, innermost in
 their command (`cmake -E env TEMP=...`): the job runner and the build steps start the compiler cache server, which lives on
-and keeps the temporary folder it was started with, and `cmake/msvc_env.cmake` sets the variables further out. Earlier `mgg-*` folders go when the lock is free
-and the note is an hour old. After the manifest of a pass is written, the folder goes.
+and keeps the temporary folder it was started with, and `cmake/msvc_env.cmake` sets the variables further out. Earlier
+`mgg-*` folders go when the lock is free and the note is an hour old. After the manifest of a pass is written, the folder goes.
 The removal of old `mg*` entries skips the gate folders, entries with a `.git`, and names with a protected name.
 
 ## Project Structure

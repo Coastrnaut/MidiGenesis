@@ -39,9 +39,9 @@ test in its own work folder; a protected name is put together at run time. A box
 
 **Independent Test**: tests/r6/gate_workflow/temp_test.cmake with planted gates in a made-up repository.
 
-- [ ] T008 [US3] Cases in tests/r6/gate_workflow/temp_test.cmake: passing gate (its step sees the run folder, afterwards gone); failing gate (kept); earlier gate folder free and 2 hours old (gone); free and new (stays); 2 hours old and held (stays); without a note (stays); 25 hours old `mg` entry (gone), the same with a `.git` or a protected name (stays); `MG_GATE_PRUNE_TEMP=0` and `MG_KEEP_TEMP=1`
-- [ ] T009 [US3] cmake/gate.cmake: make, hold, use and remove the run folder; remove those of earlier gates; the two exceptions of the 24 hour rule (FR-010 to FR-014)
-- [ ] T010 [US3] The other tests of the gate still pass with the changed script (tests/r6/gate_workflow/, tests/governance/gate_*_test.cmake)
+- [x] T008 [US3] Cases in tests/r6/gate_workflow/temp_test.cmake: passing gate (its step sees the run folder, afterwards gone); failing gate (kept); earlier gate folder free and 2 hours old (gone); free and new (stays); 2 hours old and held (stays); without a note (stays); 25 hours old `mg` entry (gone), the same with a `.git` or a protected name (stays); `MG_GATE_PRUNE_TEMP=0` and `MG_KEEP_TEMP=1` — 30 checks passed 2026-12-23
+- [x] T009 [US3] cmake/gate.cmake: make, hold, use and remove the run folder; remove those of earlier gates; the two exceptions of the 24 hour rule (FR-010 to FR-014) — the run of T008
+- [x] T010 [US3] The other tests of the gate still pass with the changed script (tests/r6/gate_workflow/, tests/governance/gate_*_test.cmake) — 2026-12-23: known_flaky, manifest_equal, quiet, resume, unknown_option, redact_home, build_manifest, pinned_script, preset_family_manifest, family_parity, waiver and tier_gate passed
 
 ## Phase 6: User Story 4 - The comparison tests stop leaving one folder per run (Priority: P2)
 
@@ -56,7 +56,7 @@ fails when one leaves something there.
 ## Phase 7: Polish
 
 - [ ] T013 Register the tests in tests/governance/CMakeLists.txt and the runner's program list, tests/gate_scope.cmake and tests/governance/dispositions.json where the neighbours are; tests/test-audit.tsv is regenerated from a configured tree (integration builder)
-- [ ] T014 [P] docs/guides/build.md, "Tests under load": run folders, what goes when, how to keep one (FR-016)
+- [x] T014 [P] docs/guides/build.md, "Tests under load": run folders, what goes when, how to keep one (FR-016) — docs/guides/build.md, "Tests under load"
 - [ ] T015 Plants: each keeping rule taken out of a copy in turn; the test must fail in exactly the case of that rule; list in converge.md
 - [ ] T016 Full product suite once with the new runners, because every test program changes its temporary folder (integration builder)
 
