@@ -1823,6 +1823,13 @@ END OF SONG
                 const Join j = joinContinued(pieces(song, "BASS", 4, false), "funk");
                 check(j.resolved && j.barRule && j.text == song, "cut right after the PAT line, BAR 1 follows: " + j.unresolvedNote);
             }
+            // A part that begins with the next text may start at any bar: a line lost at the cut would stand before its PAT line.
+            const std::string later = "PAT leadA BASS\nBAR 1\n" + added + "\nPAT bassA BASS\nBAR 2\n" + added;
+            for (const std::size_t off : {std::size_t{0}, std::size_t{1}}) {  // the first text ends without its last line break, or with it
+                const std::string song = bassSong("4/4", later, 2);
+                const Join j = joinContinued(pieces(song, "\nPAT bassA", off, false), "funk");
+                check(j.resolved && j.text == song, "a part that begins right after the cut may start at BAR 2: " + j.unresolvedNote);
+            }
             // The same BAR line twice at the seam: joined only when nothing is on it or between the two and the part has all its bars.
             const std::string one = "BAR 1\nM @90 A1 16\n", two = "BAR 2\nM @88 C2 16\n", pair = "BAR 3\nBAR 3\n", more = "M @92 D2 16\n";
             for (const auto& [what, pat, places] : {std::tuple{"BARS 3 and three bars", "BARS 3\n" + one + two + pair + more, 3}, std::tuple{"three bars placed on six", one + two + pair + more, 6},
