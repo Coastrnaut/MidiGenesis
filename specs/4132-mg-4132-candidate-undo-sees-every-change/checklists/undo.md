@@ -43,6 +43,10 @@
 - [x] CHK017 - Is the boundary with the Apply step owned by MG-4146 stated? [Dependency, Spec Assumptions] (met: Assumptions: Apply is MG-4146's; only the check it calls changes)
 - [x] CHK018 - Is the assumption that full base and result songs are already kept stated? [Assumption, Spec Assumptions] (met: Assumptions: full base and result already kept)
 
+## Public pages
+
+- [ ] CHK019 - Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-007]
+
 ## Notes
 
 - Reviewer: the lead's rule is that each item is judged against spec, plan and contracts before analyze.

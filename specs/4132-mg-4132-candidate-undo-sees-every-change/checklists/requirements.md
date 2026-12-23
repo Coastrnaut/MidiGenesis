@@ -28,6 +28,7 @@
 - [x] User scenarios cover primary flows (met: undo refused, undo as today, apply rule, old records)
 - [x] Feature meets measurable outcomes defined in Success Criteria (met: SC-001..007 cover FR-001..007)
 - [x] No implementation details leak into specification (met: product names only: the tab, the codes, the change kinds)
+- [ ] Which public page names this behaviour, and does it change with this feature?
 
 ## Notes
 

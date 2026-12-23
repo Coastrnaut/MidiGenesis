@@ -46,6 +46,10 @@
 - [ ] CHK019 Are the features this one builds on named, with what each contributes? [Dependency, Spec §Assumptions]
 - [ ] CHK020 Is the remaining loss (an edit refused in its own turn) named openly, with the feature that ends it? [Assumption, Spec §Edge Cases, Assumptions]
 
+## Public pages
+
+- [ ] CHK021 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-001..FR-004]
+
 ## Notes
 
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied

@@ -28,6 +28,7 @@
 - [ ] User scenarios cover primary flows
 - [ ] Feature meets measurable outcomes defined in Success Criteria
 - [ ] No implementation details leak into specification
+- [ ] Which public page names this behaviour, and does it change with this feature?
 
 ## Notes
 
