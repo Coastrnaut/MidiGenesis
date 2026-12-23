@@ -165,11 +165,11 @@ private slots:
         namespace batch = mg::test::batch;
         batch::MockRoute route;
         BudgetLedger ledger;
-        BatchSender sender(route, [] { return batch::ready(); }, batch::prices(), PrivacyPolicy{}, [](const BatchRecord&) { return okStatus(); }, ledger);
+        BatchSender sender(route, [](const std::string&) { return batch::ready(); }, batch::prices(), PrivacyPolicy{}, [](const BatchRecord&) { return okStatus(); }, ledger);
         Song song;
         std::vector<BatchItem> items{batch::item("a", "first"), batch::item("b", "second")};
         auto open = sender.offer(items);
-        QVERIFY2(open.ok, open.message.c_str());
+        QVERIFY2(open.allowed, open.message.c_str());
         QVERIFY(sender.accept(open.id));
         QVERIFY(sender.send(open.id, items).ok);
         QCOMPARE(route.submissions, 1);
@@ -177,7 +177,7 @@ private slots:
         QCOMPARE(QString::fromStdString(sender.offer(items).code), QString("private.no_statement"));
         items[1].request.content = song.content();
         auto later = sender.offer(items);
-        QVERIFY2(later.ok, later.message.c_str());
+        QVERIFY2(later.allowed, later.message.c_str());
         QVERIFY(sender.accept(later.id));
         QVERIFY(song.mark());
         const auto sent = sender.send(later.id, items);
