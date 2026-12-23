@@ -148,7 +148,10 @@ Result<AlbumFindings> albumFindings(const Album& a, const std::vector<const Comp
                 f.part = mine->track;
             }
             if (theirs) f.otherSpan = spanText(*theirs);
-            f.statement = std::string("near-duplicate of ") + other + " (" + fl.kind + ", " + f.representation + " " +
+            // MG-4196: a pair resembling only in contour is a hint; kind and count stay as before.
+            f.statement = (p.level.empty() ? std::string("near-duplicate of ") + other
+                                           : std::string("worth a look: contour resembles ") + other) +
+                          " (" + fl.kind + ", " + f.representation + " " +
                           std::to_string(fl.value) + " >= " + std::to_string(fl.threshold) + ")" +
                           (f.span ? " at " + *f.span : std::string()) + (f.otherSpan ? " and " + *f.otherSpan : std::string()) +
                           " (" + seamText(f.seam) + ")";

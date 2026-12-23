@@ -8,6 +8,10 @@
 // sequence-matching code of its own: every set and every comparison comes from the shared detector library. A
 // similarity measurement, never a judgement of originality, copyright or merit. Qt-free, offline, deterministic.
 // Contract: specs/746-mg-746-album-near-duplicate-guard-with-intended-reuse-e/contracts/album-duplicates.md.
+// MG-4196: the stored verdict keeps its meaning; a pair whose flags are all contour flags gets the level worth_a_look,
+// and a prime-form bible-motif use that FOLLOW HARMONY bent (fragmented, all notes in the motif's rhythm, at least half
+// at the transposition, the rest within 2 semitones) is masked as "bent". The new keys are written only when they apply,
+// so every other report keeps its bytes. Contract: specs/4196-mg-4196-album-duplicates-fewer-false-alarms/contracts/.
 #include <array>
 #include <optional>
 #include <string>
@@ -23,6 +27,8 @@ namespace mg::analysis {
 
 inline constexpr const char* kAlbumDupSchema = "mg.album.duplicates/1";
 inline constexpr const char* kAlbumDupVersion = "mg-746/1";
+inline constexpr const char* kAlbumDupHintsVersion = "mg-4196/1";  // detector.hints_version, only with a level or a bent use
+inline constexpr int kDupBentSemitones = 2;  // FOLLOW HARMONY moves a note to the nearest chord tone, at most 2 semitones
 inline constexpr std::size_t kDupMinSpanSet = 8;  // both span sets need at least this many distinct elements
 inline constexpr int kDupSpanBars = 8;            // span length when a song declares no sections
 
@@ -43,6 +49,7 @@ struct MaskedSpan {
     std::string voice;
     int bar = 1, barLast = 1;  // 1-based
     std::size_t notes = 0;     // notes removed
+    std::string kind = "whole";  // MG-4196: whole | bent (JSON "kind" only for bent)
 };
 
 struct DupSpanRef {
@@ -76,6 +83,7 @@ struct DupPair {
     std::vector<DupFlag> flags;
     DupScreenSide screenAB, screenBA;  // reference: a screened against b, b against a
     std::string verdict;               // flagged | clear
+    std::string level;                 // MG-4196: worth_a_look (every flag is a contour flag) or empty
 };
 
 struct DupMotifStatus {
@@ -86,6 +94,7 @@ struct DupMotifStatus {
 
 struct AlbumDupReport {
     std::string verdict;  // flagged | clear | too_few_songs
+    std::string level;    // MG-4196: worth_a_look (flagged, and every flagged pair is worth a look) or empty
     std::vector<DupMotifStatus> motifs;
     std::vector<MaskedSpan> masked;
     std::vector<std::string> notMeasured;
