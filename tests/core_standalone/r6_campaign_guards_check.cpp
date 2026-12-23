@@ -42,6 +42,9 @@ gen::ComposeRequest request(const char* preset = "synthwave") {
     r.preset = preset;
     r.form = "intro:4,verse:4,outro:4";
     r.seed = 3;
+    // MG-3844: every section of this short form is below the Lead entry energy, so the new theme rule leaves no theme
+    // statement and no recurrence range; the guard check keeps the earlier theme route it was written for.
+    r.themeBelowEntryEnergy = true;
     return r;
 }
 

@@ -4,6 +4,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <optional>
 #include <set>
@@ -1325,6 +1327,52 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
         t.id = c.allocateId();
         for (auto& n : t.notes) n.id = c.allocateId();
         t.sortEvents();
+    }
+    // MG-3844: the theme track holds no note in a theme section whose energy is below the track's minimum energy (the
+    // genre profile's entry rule). Done last, after every note step and the note ids, so every other note, track and id
+    // stays as it was; the theme statements at or above the threshold are untouched. A lyric's verse is left as placed.
+    if (!req.themeBelowEntryEnergy && themeTrack >= 0 && static_cast<std::size_t>(themeTrack) < c.tracks.size() &&
+        roles[static_cast<std::size_t>(themeTrack)].minEnergy > 0.0) {
+        const double threshold = roles[static_cast<std::size_t>(themeTrack)].minEnergy;
+        Track& tt = c.tracks[static_cast<std::size_t>(themeTrack)];
+        const Tick early = c.timeMap.ticksPerBeat(0) / 8;  // a note up to 1/8 beat early belongs to the next section
+        const auto sectionAt = [&](Tick start) -> int {
+            const Tick t = start + early;
+            for (std::size_t i = 0; i < c.sections.size(); ++i)
+                if (t >= c.timeMap.barToTick(c.sections[i].startBar) && t < c.timeMap.barToTick(c.sections[i].startBar + c.sections[i].bars)) return static_cast<int>(i);
+            return c.sections.empty() ? -1 : static_cast<int>(c.sections.size()) - 1;
+        };
+        int lyricSection = -1;
+        if (!req.lyrics.empty())
+            for (std::size_t i = 0; i < c.sections.size(); ++i)
+                if (c.sections[i].type == "verse") { lyricSection = static_cast<int>(i); break; }
+        std::vector<bool> quiet(c.sections.size(), false);
+        for (std::size_t i = 0; i < c.sections.size(); ++i)
+            quiet[i] = c.sections[i].energy < threshold && static_cast<int>(i) != lyricSection &&
+                       std::find(themeSections.begin(), themeSections.end(), c.sections[i].label) != themeSections.end();
+        std::map<int, int> dropped;  // section index -> notes left out
+        tt.notes.erase(std::remove_if(tt.notes.begin(), tt.notes.end(),
+                                      [&](const Note& n) {
+                                          const int si = sectionAt(n.start);
+                                          if (si < 0 || !quiet[static_cast<std::size_t>(si)]) return false;
+                                          ++dropped[si];
+                                          return true;
+                                      }),
+                       tt.notes.end());
+        if (!dropped.empty()) {
+            const std::string prefix = "theme " + theme.id + " recurs in ";
+            for (auto& line : rep.notes)
+                if (line.rfind(prefix, 0) == 0) {
+                    const int n = std::atoi(line.c_str() + prefix.size());
+                    line = prefix + std::to_string(std::max(0, n - static_cast<int>(dropped.size()))) + " sections";
+                }
+            for (const auto& [si, count] : dropped) {
+                char buf[160];
+                std::snprintf(buf, sizeof buf, "theme not stated in %s: energy %.2f below the %s entry energy %.2f (%d notes)",
+                              c.sections[static_cast<std::size_t>(si)].label.c_str(), c.sections[static_cast<std::size_t>(si)].energy, tt.name.c_str(), threshold, count);
+                rep.notes.push_back(buf);
+            }
+        }
     }
     c.metadata["generator"] = std::string("midigenesis ") + MIDIGENESIS_VERSION;
     c.metadata["preset"] = preset.id;

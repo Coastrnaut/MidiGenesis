@@ -92,3 +92,10 @@ target_link_libraries(plan_duration_fit_check PRIVATE mg_core)
 mg_apply_flags(plan_duration_fit_check)
 add_test(NAME mgl.plan_duration_fit COMMAND mg_core_tests plan_duration_fit_check "${MG_FIXTURE_DIR}/mgl/mg1978")
 set_tests_properties(mgl.plan_duration_fit PROPERTIES PASS_REGULAR_EXPRESSION "plan_duration_fit_check: OK" TIMEOUT 300)
+
+# MG-3843: the generation specialists' provider requests carry their role label (mock providers only).
+mg_test_program(mg_core_tests specialist_role_label_check core_standalone/specialist_role_label_check.cpp)
+target_link_libraries(specialist_role_label_check PRIVATE mg_core)
+mg_apply_flags(specialist_role_label_check)
+add_test(NAME core.mg3843_specialist_role_label COMMAND mg_core_tests specialist_role_label_check)
+set_tests_properties(core.mg3843_specialist_role_label PROPERTIES PASS_REGULAR_EXPRESSION "mg3843_specialist_role_label_check: OK" TIMEOUT 300)

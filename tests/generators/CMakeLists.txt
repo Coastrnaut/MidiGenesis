@@ -624,6 +624,12 @@ target_link_libraries(theme_search_distractors_check PRIVATE mg_core)
 mg_apply_flags(theme_search_distractors_check)
 add_test(NAME core.theme_search.returns_and_distractors COMMAND mg_core_tests theme_search_distractors_check)
 set_tests_properties(core.theme_search.returns_and_distractors PROPERTIES PASS_REGULAR_EXPRESSION "theme_search_distractors_check: OK" TIMEOUT 300)
+# MG-3845: theme search report version 2 needs longer fragments; version 1 unchanged.
+mg_test_program(mg_core_tests theme_fragment_minimum_check core_standalone/theme_fragment_minimum_check.cpp)
+target_link_libraries(theme_fragment_minimum_check PRIVATE mg_core)
+mg_apply_flags(theme_fragment_minimum_check)
+add_test(NAME core.mg3845_theme_fragment_minimum COMMAND mg_core_tests theme_fragment_minimum_check)
+set_tests_properties(core.mg3845_theme_fragment_minimum PROPERTIES PASS_REGULAR_EXPRESSION "mg3845_theme_fragment_minimum_check: OK" TIMEOUT 300)
 # MG-1498: phase step length of the phasing process (step_bars): the upper voice moves one slot per step; the setting
 # survives save and reopen.
 mg_test_program(mg_core_tests phase_step_check core_standalone/phase_step_check.cpp)

@@ -935,6 +935,8 @@ Json requestJsonImpl(const gen::ComposeRequest& r) {
     if (!r.lyrics.empty()) j["lyrics"] = r.lyrics;        // MG-1613: written only when set
     if (r.coordinatedKickBass) j["kickBass"] = true;      // MG-3496: written only when on
     if (r.kickBassBudget > 0) j["kickBassBudget"] = static_cast<std::int64_t>(r.kickBassBudget);
+    // MG-3844 (new songs only): the new theme rule is recorded; a stored request without the key replays the earlier route.
+    if (!r.themeBelowEntryEnergy) j["themeEntryEnergy"] = true;
     // MG-1550/MG-1493: drum rules 2 (generate --drum-rules 2), written only when asked for.
     if (auto d = r.roleParams.find(TrackRole::Drums); d != r.roleParams.end())
         if (auto x = d->second.find("rules"); x != d->second.end() && x->second == 2.0) j["drumRules"] = 2;
@@ -973,6 +975,7 @@ gen::ComposeRequest requestFromImpl(const Json& j) {
     r.lyrics = j["lyrics"].asString();                       // MG-1613 (absent: no lyric)
     r.coordinatedKickBass = j["kickBass"].asBool(false);      // MG-3496
     r.kickBassBudget = static_cast<int>(std::clamp<std::int64_t>(j["kickBassBudget"].asInt(0), 0, 4096));
+    r.themeBelowEntryEnergy = !j["themeEntryEnergy"].asBool(false);  // MG-3844: missing = written before MG-3844
     if (j["drumRules"].asInt(1) == 2) r.roleParams[TrackRole::Drums]["rules"] = 2.0;  // MG-1550/MG-1493
     for (const auto& ro : j["oneNoteRiff"].asArray()) { auto x = roleFromName(ro.asString()); if (x) r.oneNoteRiff.push_back(x.value()); }
     return r;
@@ -1159,12 +1162,14 @@ ReproCheck reproduce(const Json& m, const std::string& expected) {
     if (!m.contains("request")) { r.reason = "no compose request recorded"; return r; }
     r.deterministic = true;
     gen::ComposeReport report;
-    auto c = gen::composeSong(requestFromImpl(m["request"]), &report);
+    const gen::ComposeRequest req = requestFromImpl(m["request"]);
+    auto c = gen::composeSong(req, &report);
     if (!c) { r.reason = "re-composition failed: " + c.error().message; return r; }
     r.engineSwaps = gen::engineSwaps(report);
     // Manifests written before the version field hold the version 1 (historical) MIDI hash.
     const int ver = m.contains("midiExportVersion") ? static_cast<int>(m["midiExportVersion"].asInt(1)) : 1;
-    std::string got = sha256Hex(midi::writeSmf(midi::compositionToSmf(c.value(), midi::smfExportVersionFromInt(ver))));
+    const auto hashOf = [&](const Composition& song) { return sha256Hex(midi::writeSmf(midi::compositionToSmf(song, midi::smfExportVersionFromInt(ver)))); };
+    std::string got = hashOf(c.value());
     r.identical = got == expected;
     r.reason = r.identical ? "identical canonical MIDI" : "MIDI differs (expected " + expected.substr(0, 12) + ", got " + got.substr(0, 12) + ")";
     return r;

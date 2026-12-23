@@ -53,7 +53,11 @@ set(_pin_base_v2 "555570e8933e01fb6575f737eefea31850b69b723bb46f6a78013abb88669c
 set(_pin_base_v3 "3747269a162073bc895abbceb742d708e6166069ff2d572173a2a45a56769528")
 # Version 4: MG-1687 adds groove.kick_bass_alignment_v2 (registry 152 -> 153), so registry_size reads 153; the 39 reported
 # metrics and their values are unchanged (checked: replacing 153 by 152 gives version 3 exactly).
-set(_pin_base "85fec29cd7da1e0fcf907cf29991d20ab3ac4562b1dc2f97181e97fef0f321c2")
+set(_pin_base_v4 "85fec29cd7da1e0fcf907cf29991d20ab3ac4562b1dc2f97181e97fef0f321c2")
+# Version 5: MG-3844 changes fixture a (techno seed 7): the theme track leaves out its notes in theme sections below its
+# entry energy, so the analysed song and the report values change. The value is the MG-3844 report (152 metrics) with
+# registry_size 153, computed from the --all golden below; the same step gives version 4 exactly from the version 7 golden.
+set(_pin_base "57b097b25a07c443b3681c8681e5f4b513c69d76d360e192591c4fe40e41dcb5")
 # --all version 1 (before MG-895, on the parent commit) is kept; version 2 is the same report after merging main, where
 # MG-885 (seam deviation 2) makes the seam metrics use the V2 quantisation guard and record it (src/analysis/metric_seam.cpp).
 set(_pin_all_v1 "1081e0af65ab37fe3a2941d5c567dbb59ac3afa815170808654b5bde49e2ea9a")
@@ -74,14 +78,21 @@ set(_pin_all_v6 "e202d697bc61c1bb9ee8feedc3fe2cbd45fb604363e8e281f175ea1a3e501fa
 # Version 7: MG-1687 appends groove.kick_bass_alignment_v2 after the 152 earlier entries (count and registry_size 153);
 # the 152 earlier entries, their order and values are unchanged (checked against the version 6 golden with the new row
 # and the counts taken out). The Linux and macOS runtime pin sets still need recording on those runtimes.
-set(_pin_all "ef8983b51a25ff13915bb94833c6d60a080e3b82805d3eb90a4428fdf94529e4")
+set(_pin_all_v7 "ef8983b51a25ff13915bb94833c6d60a080e3b82805d3eb90a4428fdf94529e4")
+# Version 8: MG-3844 changes fixture a (the theme track's quiet-section notes are left out). The value is the MG-3844 report
+# plus the MG-1687 row, whose kicks and bass onsets that rule does not touch. The Linux and macOS runtime pin sets are to be
+# recorded on those runtimes.
+set(_pin_all "096a9c0e91b6588e191f69cfea3a47c80b093eff52737658267e0f4b9e645402")
 # sha256 of the whole legacy `midigenesis analyze a.mgproj [--weights jazz]` output before MG-895.
 set(_pin_legacy_v1 "376f3659aeda87fa02772766a17c8ba190a806aa66f0ce73f7907d2a3f4ff591")
 set(_pin_legacy_jazz_v1 "c3c6fe46b7158aacfb77c5410ea7081be1194f8e76efaadffdf8492bc28028c8")
 # Version 2: MG-3056 FR-004 adds the "playing" report to `midigenesis analyze`; everything else is unchanged (checked:
 # removing that key gives version 1 exactly, with and without --weights jazz).
-set(_pin_legacy "0875593e7561f22de9a37036d4aa2baa547f754d5217e0e70e09ba6df6c9a4f3")
-set(_pin_legacy_jazz "0ad0c59ec3cf1be09b242f793b1cc29fe5a0e62189e88315aa7a769987df579e")
+set(_pin_legacy_v2 "0875593e7561f22de9a37036d4aa2baa547f754d5217e0e70e09ba6df6c9a4f3")
+set(_pin_legacy_jazz_v2 "0ad0c59ec3cf1be09b242f793b1cc29fe5a0e62189e88315aa7a769987df579e")
+# Version 3: MG-3844 changes fixture a (see the --all version 8 note).
+set(_pin_legacy "883935806df7fef1eff7e8caab465894ffc7114974d0ff8e59bf681bbeed27bb")
+set(_pin_legacy_jazz "dfd536d563392255cd54a052499153ff22f3cda089edcb0d797bf6be762fdea8")
 
 # ---- fixtures ----
 run("${LEGACY}" o rc generate --preset techno --seed 7 --project "${WORK}/a.mgproj" --out "${WORK}/a.mid")

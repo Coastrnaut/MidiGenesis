@@ -326,6 +326,8 @@ Result<CampaignConfig> campaignFromJson(const Json& j) {
             job.request.form = o["form"].asString();
             job.request.title = o["title"].asString(job.id);
             if (o.contains("tempo")) job.request.tempo = o["tempo"].asDouble();
+            // MG-3844 new songs only: a stored campaign job without the key was written before the theme entry rule.
+            job.request.themeBelowEntryEnergy = !o["themeEntryEnergy"].asBool(false);
         }
         // MG-4138: the evolution reseeds every candidate from evolutionSeed, so a job's seed has no effect.
         // A seed counts wherever it stands: the job's own `seed` (also beside a `request` object) and `request.seed`.
