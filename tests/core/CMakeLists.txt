@@ -2025,6 +2025,17 @@ set_tests_properties(core.r6_album_dup_mask PROPERTIES PASS_REGULAR_EXPRESSION "
 add_test(NAME core.album_dup_controls COMMAND mg_core_tests album_dup_controls_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.album_dup_controls PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_controls_check: OK" TIMEOUT 900)
 
+# MG-4196: the guard's hints (contour-only pairs keep verdict flagged and get level worth_a_look; bent prime-form motif
+# reprises are masked; other reports keep their bytes; `studio album duplicates` in process). Planted faults per case.
+mg_test_program(mg_core_tests album_dup_hints_check "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_duplicates/album_dup_hints_check.cpp")
+target_link_libraries(album_dup_hints_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(album_dup_hints_check)
+foreach(_hints_mode contour mode bent same studio)
+    add_test(NAME core.album_dup_hints_${_hints_mode} COMMAND mg_core_tests album_dup_hints_check ${_hints_mode} "${MG_FIXTURE_DIR}"
+             "${CMAKE_CURRENT_BINARY_DIR}/core_album_dup_hints_${_hints_mode}")
+    set_tests_properties(core.album_dup_hints_${_hints_mode} PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_hints_check: OK ${_hints_mode}" TIMEOUT 300)
+endforeach()
+
 # MG-917 (the platform plan G3): the studio smf event model against values pinned from the Python it replaces (synthetic and
 # planted inputs only).
 mg_test_program(mg_core_tests r7_smf_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/smf/smf_check.cpp)
