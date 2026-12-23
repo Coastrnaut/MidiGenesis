@@ -8,6 +8,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLockFile>
 #include <QSet>
 #include <QProcess>
 #include <QTemporaryDir>
@@ -606,6 +607,93 @@ private slots:
         QVERIFY(s && s->extraUsageAt == 1797958269);
         QCOMPARE(a.starts().size(), 0);
 #endif
+    }
+
+    // MG-4198 (reader's check of 2026-12-23, small point 3): a note about extra usage that cannot be read counts for as long
+    // as it stands. The pause names the file, nothing of it goes into the state file, and once a person has removed it the
+    // login goes on.
+    void extraUsageNoteThatCannotBeReadIsNamed() {
+        for (const bool byReply : {false, true}) {  // met by the usage read, or by the reading of this lane's own reply
+            Rig r;
+            r.open("usage_ok.txt");
+            r.route->setUsageShareFolder(r.tmp.path());
+            r.t = 1797958266 + 10;
+            const QString path = r.tmp.filePath(kOwnState), mark = path + ".extra-usage";
+            plant(path, SharedUsage{});
+            {
+                QFile m(mark);
+                QVERIFY(m.open(QIODevice::WriteOnly));
+                m.write("not a time\n");
+            }
+            std::optional<UsageReading> got;
+            if (byReply) {
+                got = r.route->shareReplyReading(
+                    "{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"allowed\",\"rateLimitType\":\"seven_day\",\"unifiedWindows\":"
+                    "{\"seven_day\":{\"utilization\":0.30,\"status\":\"allowed\"}}},\"written_at\":\"2026-12-22T16:51:12Z\"}\n");
+            } else if (auto u = r.route->readUsage(); u.ok()) {
+                got = u.value();
+            }
+            QVERIFY(got && got->usingOverage);
+            QCOMPARE(r.starts().size(), 0);
+            const auto d = r.route->check(r.prepare(), *got);
+            QCOMPARE(QString::fromStdString(d.code), QString("cli.usage.extra_usage"));
+            const QString m = QString::fromStdString(d.message);
+            QVERIFY2(m.contains(kOwnState + ".extra-usage") && m.contains("cannot be read") && m.contains("remove"), qPrintable(m));
+            const auto s = sharedNow(r.tmp, r.t);
+            QVERIFY(s && s->extraUsageAt == 0);
+            // A person removes the file: the next run of the login is not held.
+            QVERIFY(QFile::remove(mark));
+            Rig next;
+            next.open("usage_ok.txt");
+            next.route->setUsageShareFolder(r.tmp.path());
+            next.t = r.t + 5;
+            const auto u = next.route->readUsage();
+            QVERIFY2(u.ok() && !u.value().usingOverage, u.ok() ? "still held" : u.error().message.c_str());
+        }
+    }
+
+    // MG-4198 FR-007 (reader's check of 2026-12-23, small point 4): the state file becomes unreadable after the clearing
+    // command's first look (it then waits for the write lock, held here). A stop may still be in it, so the command says
+    // that nothing was cleared, and it leaves the stop beside the file where it is.
+    void clearingWhenTheStateTurnsUnreadableClearsNothing() {
+        QTemporaryDir share;
+        const std::int64_t clock = 1'800'000'000;
+        const QString path = share.filePath(kOwnState), beside = path + ".stop";
+        SharedUsage s;
+        s.failedReads = 1;
+        s.modelReplyStop = SharedUsage::Stop{clock - 60, 3};
+        plant(path, s);
+        const QByteArray whole = bytesOf(path);
+        const auto put = [](const QString& file, const QByteArray& bytes) {
+            QFile f(file);
+            return f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write(bytes) == bytes.size();
+        };
+        QVERIFY(put(beside, "1799999940 3\n"));
+        auto l = lane(share, clock, "0");
+        QLockFile held(share.filePath("midigenesis-claude-usage-shared.lock"));
+        held.setStaleLockTime(0);
+        QVERIFY(held.tryLock(5000));
+        std::atomic<bool> damaged{false};
+        std::thread other([&] {
+            std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+            damaged = put(path, whole.left(whole.size() / 2));
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            held.unlock();
+        });
+        const auto cleared = l->route->clearSuspectedStop();
+        other.join();
+        QVERIFY(damaged.load());
+        QVERIFY2(!cleared.ok(), "it said that the stop was cleared");
+        QCOMPARE(QString::fromStdString(cleared.error().code), QString(kUsageStateUnreadableCode));
+        QVERIFY2(QString::fromStdString(cleared.error().message).contains(kOwnState), cleared.error().message.c_str());
+        QVERIFY(QFileInfo::exists(beside));
+        QCOMPARE(bytesOf(path), whole.left(whole.size() / 2));
+        // The file repaired: now both stops are cleared.
+        QVERIFY(put(path, whole));
+        const auto again = l->route->clearSuspectedStop();
+        QVERIFY2(again.ok() && again.value(), again.ok() ? "no stop" : again.error().message.c_str());
+        const auto now = sharedNow(share, clock);
+        QVERIFY(now && !now->modelReplyStop && now->failedReads == 1 && !QFileInfo::exists(beside));
     }
 
     // MG-4198 (reader's check of 2026-12-22, a30): an extra-usage mark 25 hours old is replaced by the new one, so the
