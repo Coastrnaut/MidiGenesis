@@ -17,3 +17,15 @@ stays open until they pass. Test regex: `cli\.studio\.album_planned_`.
 | SC-002 | as FR-004 | tests/cli/studio/album_planned/album_planned_check.cpp:222, :234 |
 
 Findings: none beyond the open T015 (build, regenerated catalog pages, ctest). tasks.md unchanged.
+
+## Run on the shared build q-try-9ad061f557 (2026-12-22)
+
+Log: C:/GIT/MidiGenesis/scratchpad/spec-ahead-1/q-try-9ad061f557-tests.log. `cli\.studio\.album_planned_`: 4 of 4 passed (cases, old_album, help, together); the four planted faults
+(:182, :245, :274, :324) are steps of these runs and were rejected.
+
+| Item | Result |
+|------|--------|
+| FR-001..FR-005, FR-007, FR-008, SC-001..SC-003 | met: the four tests pass |
+| FR-006 / AC-4 | partial: the output schema of `album stage` declared `plan` as an array without `items`, so core.r6_studio_catalog_schema failed ("arrays must declare items"). Fixed in d6d2b6a826 (src/cli/studio/studio_album_stage.cpp:119), compiled in the second round: T016 |
+
+Open: T015 (catalog pages from a build that holds this branch) and T016.

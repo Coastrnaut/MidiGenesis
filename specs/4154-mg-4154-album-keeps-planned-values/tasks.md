@@ -56,3 +56,7 @@ US1/US2 (help text only). Parallel: T010 with T007; T009 with T008 (different fi
 ## Implementation strategy
 
 MVP = US1 (the overwrite fault). US2 guards stored albums, US3-US4 are the shown text.
+
+## Phase 8: Convergence
+
+- [ ] T016 Rerun `core.r6_studio_catalog_schema` on the second shared build: the album stage output field `plan` had no `items` (failed on q-try-9ad061f557, fixed in d6d2b6a826, not yet compiled) per FR-006 (partial)

@@ -20,3 +20,17 @@ Code read at the branch tip 93225af582. The build and the test run are with the 
 | SC-004 | as FR-005 | tests/cli/studio/album_versions/album_versions_check.cpp:383 |
 
 Findings: none beyond the open T015 and T017. tasks.md unchanged.
+
+## Run on the shared build q-try-9ad061f557 (2026-12-22)
+
+Log: C:/GIT/MidiGenesis/scratchpad/spec-ahead-1/q-try-9ad061f557-tests.log. `cli\.studio\.album_versions_|album_stage`: 6 of 6 passed (bible, versions, check, old, and
+backlog.mg_3823.ac01_album_stage_command, backlog.mg_3824.ac01_album_stage_planted_cases); the planted faults of FR-007 are
+steps of these runs and were rejected.
+
+| Item | Result |
+|------|--------|
+| FR-001..FR-004, FR-006..FR-008, SC-001..SC-005 | met: the six tests pass |
+| FR-005 / AC-4 | partial: album.stage_contract (MG-1161, not in the regex) planted /3 as unknown and failed (Windows list rechecks/mac-list-on-windows.md); now /4, bcf578fcd2: T018 |
+| FR-006 interface index | governance.interface_index missed the row mg.album.stage/3; written in 37a68e2cab (mg_repo_check interface-index --write on this tree, 0 defects) |
+
+Open: T015 (catalog pages from a build that holds this branch), T017 (the second-round ctest), T018.

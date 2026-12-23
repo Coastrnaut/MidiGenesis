@@ -58,3 +58,7 @@ only on the reader (T004). Parallel: T012 with T007 (different files).
 ## Implementation strategy
 
 MVP = US1+US2 (the record's two false facts); US3-US4 make records checkable and keep old ones readable.
+
+## Phase 8: Convergence
+
+- [ ] T018 Rerun `album.stage_contract` on the second shared build: it planted mg.album.stage/3 as the unknown version and failed once version 3 was read (q-try-9ad061f557); the planted version is 4 since bcf578fcd2 (tests/core_standalone/album_stage_check.cpp:142-145) per FR-005 (partial)

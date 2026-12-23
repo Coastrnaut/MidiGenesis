@@ -19,3 +19,17 @@ for the unchanged main path).
 
 Findings: none beyond the open T014. Noted, not a gap: an answer of a run the tool loop stopped is written by the same field
 (analysis C1) and is not run in this test. tasks.md unchanged.
+
+## Run on the shared build q-try-9ad061f557 (2026-12-22)
+
+Log: C:/GIT/MidiGenesis/scratchpad/spec-ahead-1/q-try-9ad061f557-tests.log. `cli\.studio\.role_draft_|r6_studio_role|propose_only`: 8 of 9 passed in ctest (role_draft draft, read,
+unknown, note; core.r6_studio_role_run; cli.r6_studio_roles; core.r6_propose_only_probe; core.r6_propose_only_drop_propose).
+cli.r6_toolsafety_propose_only failed only because it writes its work folder inside the read-only build ("Access is denied");
+the same command with a writable folder printed `r6_propose_only_probe: OK cli`. The four planted faults (:251, :278, :305,
+:332) are steps of the role_draft runs and were rejected.
+
+| Item | Result |
+|------|--------|
+| every FR, SC and AC of the table above | met: the tests named in the table pass |
+
+Converged; tasks.md unchanged. Open: T014 (catalog pages and the studio.py block from a build that holds this branch).
