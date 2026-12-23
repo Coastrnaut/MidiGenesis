@@ -304,6 +304,17 @@ private slots:
                 !wording.contains("79%") &&
                 wording.contains("95%") && wording.contains("leaves this computer"));
     }
+    // MG-4398: the whole text, letter by letter; the last sentence is the one the owner approved on 2026-12-23, the rest is unchanged.
+    void consentWordingIsTheApprovedText() {
+        QCOMPARE(CliStudioRoute::consentWording("1.2.3", "claude-opus-5-5"),
+                 QString("Use Claude Code (subscription), version 1.2.3, model claude-opus-5-5, for this project. Each send runs Claude Code "
+                         "on your Claude subscription: the text shown in the send preview (the instructions and your song text) leaves this "
+                         "computer. Before every send you see that text, your five-hour and weekly usage and the calls left. The usage guard "
+                         "pauses at your five-hour limit (95% unless you set it lower) and stops at 100% of the week. Nothing is sent without "
+                         "your Send, nothing is resent, and no other AI is used in its place. MidiGenesis never reads Claude Code's sign-in. "
+                         "MidiGenesis stores each answer as readable text in its own data folder on this computer, not in the song's folder; "
+                         "it stays there when you delete the song."));
+    }
     // MG-4374 US3: no way around the question. The entry of a second song, given to today's text, stays valid.
     void sendRefusesAConsentToAnotherText() {
         for (const bool missing : {false, true}) {

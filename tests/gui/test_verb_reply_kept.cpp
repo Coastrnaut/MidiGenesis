@@ -4,19 +4,25 @@
 // lock was set meanwhile) on both routes: the text equals the reply, the message names the reason and the file, one request, the
 // song and its locks unchanged; a failed call that brought text; an unreadable reply; a reply that no file holds in full is
 // asked about before the next send and before the window for a new song and the main window close; delete; the portable archive.
+// MG-4398: in the studio's own window the question for Claude Code says where answers are stored, and the sentence is true: the file
+// is in the data folder, not in the song's folder, and stays when the song is deleted.
 #include "mg_test_main.h"
 #include <QApplication>
 #include <QClipboard>
+#include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QDoubleSpinBox>
 #include <QLabel>
 #include <QMap>
+#include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QtTest>
 
 #include <fstream>
@@ -25,6 +31,7 @@
 #include <sstream>
 
 #include "accessible_naming.h"
+#include "ai_connection_wiring.h"
 #include "ai_new_song_window.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_preview.h"
@@ -37,11 +44,13 @@
 #include "mainwindow.h"
 #include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/qt/credentials.h"
 #include "midigenesis/workspace/archive_container.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 #include "midigenesis/workspace/transcripts.h"
+#include "panels.h"
 #include "simple_compose_page.h"
 #include "studio_shell.h"
 
@@ -287,6 +296,132 @@ QStringList filesHolding(const QString& dir, const std::string& text) {
     }
     return found;
 }
+
+// MG-4398: the sentence as the owner approved it. The test has its own copy, so that a change of the text is seen.
+const QString kWhereAnswersAre = QStringLiteral("MidiGenesis stores each answer as readable text in its own data folder on this computer, not in "
+                                                "the song's folder; it stays there when you delete the song.");
+const std::string kMarker = "MARKER OF AN ANSWER 4398";
+
+class NoCredentials : public qt::CredentialStore {
+public:
+    std::optional<QString> read(const QString&) const override { return std::nullopt; }
+    Result<bool> write(const QString&, const QString&) override { return true; }
+    Result<bool> remove(const QString&) override { return false; }
+    QString backendName() const override { return "none (test)"; }
+};
+
+// The studio's main window with Claude Code chosen; the stand-in replays one answer. The data folder and the song's folder are
+// different folders under `dir`. The person works in the studio's own windows: the send window and its question box.
+struct StudioWindow {
+    QTemporaryDir dir, tools;
+    std::unique_ptr<MainWindow> w;
+    std::shared_ptr<qt::CliStudioRoute> route;
+    std::string reply;
+    QTimer person;
+    bool allow = false;
+    QStringList asked;
+
+    ~StudioWindow() {
+        person.stop();
+        clearVerbRoute("cli");
+    }
+    QString data() const { return dir.filePath("app/claude-cli"); }
+    QString songs() const { return dir.filePath("songs"); }
+    int starts() const { return static_cast<int>(cli::readAll(tools.filePath("starts.txt")).count('\n')); }
+
+    bool open(bool withSong) {
+        std::string quoted;
+        reply = replaceAll(verbFile("replies/create_valid.txt"), "Here is the song.", "Here is the song. " + kMarker);
+        quoted = Json(reply).dump();
+        quoted = quoted.substr(1, quoted.size() - 2);
+        const QString lines = tools.filePath("reply.jsonl");
+        QFile f(lines);
+        if (reply.find(kMarker) == std::string::npos || !f.open(QIODevice::WriteOnly)) return false;
+        f.write(QByteArray::fromStdString(replaceAll(cli::readAll(cli::fixture("success.jsonl")).toStdString(), "Fake plan text for tests.", quoted)));
+        f.close();
+        if (!QDir().mkpath(dir.filePath("app")) || !QDir().mkpath(songs()) || !QDir().mkpath(tools.filePath("share"))) return false;
+        MainWindow::Options o;
+        o.settingsFile = dir.filePath("app/settings.ini");
+        o.journalPath = dir.filePath("app/recovery.mgj");
+        o.libraryPath = dir.filePath("app/library.sqlite");
+        o.extensionDir = dir.filePath("app/extensions");
+        o.autosaveMs = 0;
+        o.audioDevice = false;
+        o.shell = QStringLiteral("studio2");
+        o.credentialStore = std::make_shared<NoCredentials>();
+        if (withSong) o.workspaceDir = songs() + "/song.mgworkspace";
+        w = std::make_unique<MainWindow>(o);
+        w->show();
+        w->studioShell()->setNewSongFolder(songs());
+        auto* wiring = w->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly);
+        route = wiring ? wiring->cliRoute() : nullptr;
+        if (!route || !route->choose(true).ok()) return false;
+        auto m = route->state().settings;
+        m.model = "claude-opus-5-5";
+        if (!route->setSettings(m).ok()) return false;
+        route->setUsageShareFolder(tools.filePath("share"));
+        qt::CliProgram p;
+        p.program = cli::fakeProgram();
+        p.prefixArgs = {cli::fakeName()};
+        p.cliVersion = "0.0.0-fake (Claude Code fake)";
+        p.fake = true;
+        p.environmentSource = cli::cleanEnvironment;
+        p.extraEnv = {{"FAKE_CLAUDE_FIXTURE", lines.toStdString()},
+                      {"FAKE_CLAUDE_USAGE_FIXTURE", cli::fixture("usage_ok.txt").toStdString()},
+                      {"FAKE_CLAUDE_COUNT", tools.filePath("starts.txt").toStdString()}};
+        p.timeoutMs = 20000;
+        p.idleTimeoutMs = 10000;
+        route->setProgram(p);
+        person.setInterval(20);
+        QObject::connect(&person, &QTimer::timeout, &person, [this] { act(); });
+        return true;
+    }
+    // What the person does with the window that is in front. A click that opens another window goes through the event loop, so that
+    // this timer goes on.
+    void act() {
+        QWidget* front = QApplication::activeModalWidget();
+        if (auto* box = qobject_cast<QMessageBox*>(front)) {
+            asked << box->text();
+            for (QAbstractButton* b : box->buttons())
+                if (b->text() == (allow ? QStringLiteral("Allow") : QStringLiteral("Do not allow"))) b->click();
+        } else if (auto* dlg = qobject_cast<CliSendPreviewDialog*>(front)) {
+            if (dlg->property("mgSendPressed").toBool()) {
+                if (!dlg->refusedCode().isEmpty()) dlg->findChild<QPushButton*>("cliPreviewCancel")->click();
+                return;
+            }
+            dlg->setProperty("mgSendPressed", true);
+            dlg->findChild<QDoubleSpinBox*>("cliPreviewFiveHour")->setValue(10);
+            dlg->findChild<QDoubleSpinBox*>("cliPreviewWeekly")->setValue(10);
+            dlg->findChild<QPushButton*>("cliPreviewUseReadings")->click();
+            QTimer::singleShot(0, dlg->findChild<QPushButton*>("cliPreviewSend"), &QPushButton::click);
+        }
+    }
+    // Create on the start page; the panel it opens has the request prepared.
+    AiVerbPanel* create() {
+        auto* page = w->studioShell()->composePage();
+        page->promptEdit()->setPlainText(QStringLiteral("an industrial metal song at 140 BPM"));
+        return page->create() ? w->findChild<AiVerbPanel*>() : nullptr;
+    }
+    bool send(AiVerbPanel& panel) {
+        person.start();
+        const bool ok = sendAndWait(panel);
+        person.stop();
+        return ok;
+    }
+    // Every text of an answer that lies anywhere under `dir`.
+    QStringList answers() const { return filesHolding(dir.path(), kMarker); }
+};
+
+// A consent given to `text`, as an earlier studio stored it.
+bool storeConsentTo(const QString& file, const QString& text) {
+    auto j = Json::parse(cli::readAll(file).toStdString());
+    if (!j.ok() || !j.value()["consents"].isObject() || j.value()["consents"].asObject().size() != 1) return false;
+    const std::string song = j.value()["consents"].asObject().begin()->first;
+    j.value()["consents"][song]["wording_sha256"] = QCryptographicHash::hash(text.toUtf8(), QCryptographicHash::Sha256).toHex().toStdString();
+    QFile f(file);
+    const std::string out = j.value().dump();
+    return f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write(out.data(), qint64(out.size())) == qint64(out.size());
+}
 }  // namespace
 
 class TestVerbReplyKept : public QObject {
@@ -312,6 +447,9 @@ private slots:
     void closeAsksAboutBriefReply();
     void draftLineKeepsTheFirstSong();
     void stoppedCodeSendKeepsThePlace();
+    void questionSaysWhereAnswersAre();
+    void answersAreWhereTheQuestionSays_data();
+    void answersAreWhereTheQuestionSays();
 };
 
 void TestVerbReplyKept::refusedReply_data() {
@@ -586,6 +724,88 @@ void TestVerbReplyKept::mainWindowAsksBeforeClosing() {
     QCOMPARE(person.asked.size(), 2);
     QCOMPARE(stub->sends, 1);
     clearVerbRoute("api");
+}
+
+// MG-4398: the question box names the place, once, at the end. "Do not allow" starts nothing and stores no answer. A consent to the
+// text without the sentence asks again; the same text does not.
+void TestVerbReplyKept::questionSaysWhereAnswersAre() {
+    StudioWindow s;
+    QVERIFY(s.open(true));
+    AiVerbPanel* panel = s.create();
+    QVERIFY(panel);
+    QVERIFY(s.send(*panel));
+    QCOMPARE(s.asked.size(), 1);
+    QVERIFY2(s.asked[0].endsWith(QStringLiteral(" ") + kWhereAnswersAre), qPrintable(s.asked[0]));
+    QCOMPARE(s.asked[0].count(kWhereAnswersAre), 1);
+    QCOMPARE(s.starts(), 0);
+    QCOMPARE(s.answers(), QStringList{});
+
+    s.allow = true;
+    QVERIFY(panel->prepare());
+    QVERIFY(s.send(*panel));
+    QCOMPARE(s.asked.size(), 2);
+    QCOMPARE(s.answers().size(), 1);
+    QVERIFY(panel->prepare());
+    QVERIFY(s.send(*panel));
+    QCOMPARE(s.asked.size(), 2);  // the same text
+
+    QString old = s.asked[0];
+    old.remove(QStringLiteral(" ") + kWhereAnswersAre);
+    QVERIFY(storeConsentTo(s.route->settingsFile(), old));
+    QVERIFY(s.route->load().ok());
+    QVERIFY(panel->prepare());
+    QVERIFY(s.send(*panel));
+    QCOMPARE(s.asked.size(), 3);
+    QVERIFY(s.w->close());
+}
+
+void TestVerbReplyKept::answersAreWhereTheQuestionSays_data() {
+    QTest::addColumn<bool>("withSong");
+    QTest::newRow("AI verbs tab of an open song") << true;
+    QTest::newRow("new song") << false;
+}
+
+// MG-4398: both halves of the sentence, on both ways to send. One readable file holds the whole answer; it is in the data folder; no
+// other file has the text, so none in the song's folder; it is unchanged after the song was deleted from the library and after its
+// folder was deleted.
+void TestVerbReplyKept::answersAreWhereTheQuestionSays() {
+    QFETCH(bool, withSong);
+    StudioWindow s;
+    QVERIFY(s.open(withSong));
+    s.allow = true;
+    AiVerbPanel* panel = s.create();
+    QVERIFY(panel);
+    QVERIFY(s.send(*panel));
+    QCOMPARE(s.asked.size(), 1);
+    QCOMPARE(s.answers().size(), 1);
+    const QString file = s.answers()[0];
+    QVERIFY2(file.startsWith(s.data() + "/projects/") && file.endsWith(".txt"), qPrintable(file));
+    QCOMPARE(cli::readAll(file).toStdString(), s.reply);
+
+    // The person takes the song. Its notes are in the song's folder; the answer's text still is not.
+    QVERIFY2(panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
+    QVERIFY2(panel->applyResult(), qPrintable(panel->statusText()));
+    QVERIFY(s.w->document()->attached());
+    QVERIFY(s.w->document()->flushAutosave());
+    QVERIFY(!QDir(s.songs()).isEmpty());
+    QCOMPARE(s.answers(), QStringList{file});
+
+    // Deleted from the library.
+    QVERIFY(s.w->saveProjectAs(s.songs() + "/song.mgproj").ok());
+    QCOMPARE(s.w->library()->rows(), 1);
+    s.w->library()->setConfirm([](const QString&) { return true; });
+    QVERIFY(s.w->library()->deleteSelected(0));
+    QCOMPARE(s.w->library()->rows(), 0);
+    QCOMPARE(s.answers(), QStringList{file});
+
+    // The folder deleted by the person, after the window has closed.
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    QVERIFY(s.w->close());
+    s.w.reset();
+    QVERIFY(QDir(s.songs()).removeRecursively());
+    QVERIFY(!QFileInfo::exists(s.songs()));
+    QCOMPARE(s.answers(), QStringList{file});
+    QCOMPARE(cli::readAll(file).toStdString(), s.reply);
 }
 
 void TestVerbReplyKept::deleteTheReply() {

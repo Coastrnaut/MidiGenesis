@@ -171,6 +171,7 @@ private slots:
     void songsNotesDecisionsPicks();
     void keyboardAndNames();
     void runPlanApproveStartRerun();
+    void approvalNamesRestartAndCoversReruns();
     void runRouteUnavailableAndFlags();
     void runPageTypedFiguresHonourTheStoredHold();
 };
@@ -388,6 +389,57 @@ void TestFactoryPanel::keyboardAndNames() {
     QTest::keyClick(build, Qt::Key_Space);
     QVERIFY2(panel.poolChecked(), qPrintable(panel.lastStatus()));
     QCOMPARE(panel.tabs()->count(), 4);
+}
+
+// MG-4397: the plan on the Run page says what starting again, a rerun and a new plan send and cost, and the page does it: a second
+// start sends nothing that was tried, a rerun runs under the same approval, a new plan in another folder needs its own.
+void TestFactoryPanel::approvalNamesRestartAndCoversReruns() {
+    QTemporaryDir tmp;
+    const fs::path root(tmp.path().toStdString());
+    runFixtures(root);
+    FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+    auto* page = new FactoryRunPage(&switchable, &panel);
+    page->setSynchronous(true);
+    panel.setRunPage(page);
+    panel.show();
+    const fs::path run = root / "run";
+    panel.setRunDir(QString::fromStdString(run.string()));
+    child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "arm.json").string()));
+    child<QLineEdit>(page, "factoryPoolFile")->setText(QString::fromStdString((root / "cells.json").string()));
+    QVERIFY2(page->plan(), qPrintable(page->runStateText()));
+    const QString again = QStringLiteral(
+        "If you start this batch again, only songs that were not tried yet are sent; a finished, held, refused, "
+        "failed or uncertain song is not sent again by itself. If you rerun a song, or make the batch again as a "
+        "new plan, songs are sent again and cost again; an uncertain song may already have cost once. This "
+        "approval covers reruns as long as it holds; a new plan needs its own.");
+    const QString shown = child<QLabel>(page, "factoryPlanSha")->text();
+    QVERIFY2(shown.split(QLatin1Char('\n')).count(again) == 1, qPrintable(shown));
+    QVERIFY(!fs::exists(run / "consent.json"));
+
+    QVERIFY2(page->approve(), qPrintable(page->runStateText()));
+    QVERIFY2(page->start(), qPrintable(page->runStateText()));
+    const QByteArray approval = readAll(QString::fromStdString((run / "consent.json").string()));
+    QVERIFY(!approval.isEmpty());
+    QVERIFY2(page->start(), qPrintable(page->runStateText()));
+    for (int cell = 1; cell <= 3; ++cell) QVERIFY(!fs::exists(fac::attemptFolder(run, cell, 2)));
+
+    gGuarded = true;  // from here on the approval is checked, as for Claude Code
+    QVERIFY(fac::writeUsage(run, 10, 10, static_cast<std::int64_t>(std::time(nullptr))).ok());
+    page->refresh();
+    page->cells()->selectRow(1);
+    const bool rerun = page->rerunSelected();
+    const QString said = page->runStateText();
+    panel.setRunDir(QString::fromStdString((root / "run-b").string()));
+    const bool planned = page->plan(), started = page->start();
+    const QString code = page->lastCode();
+    gGuarded = false;
+    QVERIFY2(rerun, qPrintable(said));
+    QVERIFY(fs::exists(fac::attemptFolder(run, 2, 2) / "record.json"));
+    QVERIFY(!fs::exists(fac::attemptFolder(run, 1, 2)) && !fs::exists(fac::attemptFolder(run, 3, 2)));
+    QCOMPARE(readAll(QString::fromStdString((run / "consent.json").string())), approval);
+    QVERIFY(planned && !started);
+    QCOMPARE(code, QStringLiteral("consent.required"));
+    QVERIFY(!fs::exists(fac::attemptFolder(root / "run-b", 1, 1)));
 }
 
 void TestFactoryPanel::runPlanApproveStartRerun() {
