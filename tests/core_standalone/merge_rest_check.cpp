@@ -10,10 +10,12 @@
 #include <optional>
 #include <string>
 
+#include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/merge_conflicts.h"
 #include "midigenesis/workspace/merge_numbers.h"
 #include "midigenesis/workspace/selective_merge.h"
+#include "midigenesis/workspace/workbench_bridge.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -345,6 +347,38 @@ int checkDecidedOnlyLeft() {
     return 0;
 }
 
+// MG-4263 fault 6 (reader C): a promotion limited to bar 1 with "keep current" for a conflict remembers the answer, as a
+// limited merge does, so the next promotion of the candidate does not ask again.
+// [planted: commitPromotion writes no merge.decided: asked again]
+int checkPromotionRemembers() {
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "promo").take();
+    auto main = DocumentBridge::attach(svc).take();
+    CHECK(main.edit(song(), "seed").ok());
+    const auto base = svc.snapshot("main").value();
+    mg::Composition cand = base.envelope.score;
+    const std::string key = "note:" + std::to_string(cand.tracks[0].notes[0].id);
+    cand.tracks[0].notes[0].pitch = 70;
+    cand.tracks[0].notes[6].pitch = 80;
+    auto saved = saveCandidate(svc, base, "candidate/bass", envelopeFromScore(cand).value(), "bass", "test", "notes 1 and 7");
+    CHECK(saved.ok());
+    mg::Composition m = main.score();
+    m.tracks[0].notes[0].pitch = 71;
+    CHECK(main.edit(m, "main").ok());
+    auto staged = stagePromotion(svc, "main", saved->revision.str(), saved->hash, firstBar());
+    CHECK(staged.ok() && !staged->merge.clean() && staged->merge.partial());
+    auto kept = resolveConflicts(staged->merge, {ConflictResolution{key, ConflictChoice::KeepCurrent, std::nullopt}});
+    CHECK(kept.ok());
+    StagedPromotion accepted = staged.value();
+    accepted.merge = kept.value();
+    CHECK(commitPromotion(main, accepted, "bar 1, keep mine").ok());
+    const auto& meta = main.score().metadata;
+    CHECK(meta.count(kMergeDecidedKey) == 1 && meta.at(kMergeDecidedKey).find(saved->revision.str()) != std::string::npos);
+    auto again = stagePromotion(svc, "main", saved->revision.str(), saved->hash);
+    CHECK(again.ok() && again->merge.clean() && named(again->merge.decidedEarlier, key));
+    return 0;
+}
+
 // An older program's merge of `branch` into main under `scope`: the new program's proposal, stored with two parents.
 bool oldMerge(WorkspaceService& svc, const MergeScope& scope, const std::string& label, std::string* id = nullptr) {
     auto staged = stageMerge(svc, "main", "idea", scope);
@@ -451,6 +485,7 @@ MG_TEST_MAIN(mg4263_merge_rest_core_check) {
     fails += checkOldNewNotes();
     fails += checkRemovedKept();
     fails += checkDecidedOnlyLeft();
+    fails += checkPromotionRemembers();
     if (fails) {
         std::fprintf(stderr, "merge_rest_check: %d group(s) failed\n", fails);
         return 1;
