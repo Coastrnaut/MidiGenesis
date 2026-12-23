@@ -43,8 +43,10 @@ the flag's name; the stand-in's call counter shows no start other than `--versio
    and preview, and starts no call (AC-1).
 2. **Given** the same stand-in, **When** a factory batch starts on a CLI arm, **Then** it refuses with `cli.flags_missing`
    naming the flag before consent and before the first send (AC-1).
-3. **Given** a stand-in whose help cannot be read (exits non-zero, times out or prints nothing), **When** either path
-   starts, **Then** it refuses with `cli.flags_missing` saying that the help could not be read, and starts no call (AC-2).
+3. **Given** a stand-in whose help cannot be read (exits non-zero, times out or prints nothing) twice, and no earlier help
+   of the same program file is stored, **When** a send starts, **Then** it refuses with `cli.flags_missing` naming each needed
+   flag that could not be confirmed, and starts no call; **Given** the same with a stored help of that program file that lists
+   every needed flag, **Then** the call goes on (lead ruling 2026-12-23).
 4. **Given** the planted fault "the flag check's result is ignored", **When** the tests run, **Then** at least one fails.
 
 ### User Story 2 - Tool flags are demanded only where tools are used (Priority: P2)
@@ -98,8 +100,11 @@ it is a table row, and every required row is on it (AC-5).
   and says that nothing was sent.
 - **FR-002**: The refusal of FR-001 comes when the send is prepared, before the consent question, before the preview and
   before any call other than `--version` and `--help`, and again at Send.
-- **FR-003**: When the help cannot be read (no normal exit, exit code not 0, time-out, empty output), the same paths refuse
-  with `cli.flags_missing` and say that the help could not be read.
+- **FR-003** (lead ruling 2026-12-23): When the help cannot be read (no normal exit, exit code not 0, time-out, empty
+  output), it is read once more. If it still cannot be read, the last help read in full from the same program file (same
+  SHA-256 and version), stored when it was read, confirms the flags. A call is refused with `cli.flags_missing` only when a
+  flag it needs cannot be confirmed, and the message names that flag. An unreadable help alone stops nothing; nothing is
+  ever sent without a needed isolation flag.
 - **FR-004**: `--mcp-config` and `--allowedTools` count as required only for a call that gives Claude Code tools; for a call
   without tools their absence is not a refusal.
 - **FR-005**: `mg_real_run` without `--cli-help` passes no optional flag and records the flag source as "no help read";
@@ -120,7 +125,8 @@ it is a table row, and every required row is on it (AC-5).
 
 - **SC-001**: With a stand-in lacking any one required flag, 0 calls start in the studio and the factory, and the message
   names that flag (one test per path).
-- **SC-002**: With an unreadable help, 0 calls start, and the message says the help could not be read.
+- **SC-002**: With a help unreadable twice and no stored help, 0 calls start and the message names the unconfirmed flags;
+  with a stored help of the same program file, the call goes on.
 - **SC-003**: Both planted faults (result ignored; a table row removed) make at least one test fail.
 - **SC-004**: Without `--cli-help`, `mg_real_run`'s planned command line holds no optional flag.
 

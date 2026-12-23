@@ -47,6 +47,11 @@
 
 - [ ] T017 [P] [US4] Test in tests/qt/test_claude_cli_flags.cpp: build the fullest line (MCP config, allowed tools, max turns, effort, all supported) and check every flag on it is a table row and every required and optional table row is on it; a planted copy of the table with one row removed must fail the same comparison
 
+## Phase 6b: Lead ruling 2026-12-23 (unreadable help)
+
+- [ ] T022 [US1] Read the help once more when it cannot be read; store each help read in full under the program file's SHA-256 and version (a folder the route names, test seam) and use the stored one when both reads fail, in src/qt/cli_studio_route.cpp probeHelp
+- [ ] T023 [P] [US1] Tests in tests/qt/test_claude_cli_studio_route.cpp: help failing twice with no stored help refuses naming the needed flags; failing once then answering goes on; failing twice with a stored help of the same file goes on; a stored help of another file or version is not used
+
 ## Phase 7: Polish
 
 - [ ] T018 Add one sentence on `cli.flags_missing` to docs/cli/README.md beside the existing flag-check text
