@@ -1,6 +1,6 @@
 # MG-4045: requirement by requirement
 
-Each row was judged by reading the code and the assertion. Whether the tests pass is in results.md.
+Each row was judged by reading the code and the assertion. Whether the tests pass is in C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4045-results.md.
 
 | Requirement | Code | Assertion read | Verdict |
 |---|---|---|---|
@@ -14,6 +14,6 @@ Each row was judged by reading the code and the assertion. Whether the tests pas
 | SC-001 | as FR-003 | `refusedBriefOffersTheOpenPlan`: one key, then a session; the locked track is that of the song | met |
 | SC-002 | as FR-002 | same test | met |
 | SC-003 | as FR-004 | `noOfferWithoutThePlanOfTheSong`: the 4 cases and 2 more | met |
-| SC-004 | none, it is about the tests | planted fault 4045a in results.md | met |
+| SC-004 | none, it is about the tests | planted fault 4045a in C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4045-results.md | met |
 | AC-1 | as FR-001, FR-002 | `refusedBriefOffersTheOpenPlan` | met |
 | AC-2 | as FR-004 | `noOfferWithoutThePlanOfTheSong` | met |
