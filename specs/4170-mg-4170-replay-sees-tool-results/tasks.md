@@ -27,7 +27,7 @@ description: "Task list for MG-4170: a replay notices a different tool result"
 - [ ] T005 [US1] In src/ai/consent/audit.cpp ReplayProvider::send compare `requestHash(req, rec.requestHashVersion)`; message "the request differs from record <seq> (request hash mismatch, fingerprint version <v>); replay stopped"
 - [ ] T006 [US1] Create tests/cli/studio/roles/replay_tool_results_check.cpp: record a bass_specialist tool loop (song_read, then "done") through RecordingProvider with the role run's request; `studio role run bass_specialist --provider replay:<audit>` on the unchanged song exits 0 (0 proposals); after a note change it exits 10 with studio.provider.replay_diverged naming fingerprint version 2 and main unchanged (planted fault: version 2 as role and text only)
 - [ ] T007 [US1] Register `core.mg4170_replay_tool_results` in tests/cli/studio/roles/roles.cmake (mg_test_program in mg_core_tests, links mg_studio_cli mg_core, PASS_REGULAR_EXPRESSION "replay_tool_results_check: OK")
-- [ ] T008 [P] [US1] Add a core step to tests/core_standalone/provider_ops_check.cpp: version-2 fingerprints differ for a tool result's content, error flag and call id and a tool call's id and input; a replay with a changed tool result is refused with replay.diverged
+- [ ] T008 [P] [US1] Add a core step to tests/core_standalone/provider_ops_check.cpp: version-2 fingerprints differ for a tool result's content, error flag and call id and a tool call's id and input; a replay with a changed tool result is refused with replay.diverged; for a tool request requestHash(r) == requestHash(r, 1) != requestHash(r, 2) (FR-006)
 
 ## Phase 4: User Story 2 - Recordings say which fingerprint they carry (P1)
 
