@@ -183,8 +183,10 @@ CatalogInfo analyzeSeedsCompareCatalog() {
         "against": {"type": "object", "required": ["file", "sha256"], "properties": {"file": {"type": "string"}, "sha256": {"type": "string"}}},
         "seeds": {"type": "array", "items": {"type": "integer", "minimum": 1}},
         "realisations": {"type": "object", "required": ["spec", "against"], "properties": {
-            "spec": {"type": "array", "items": {"type": "object", "required": ["seed", "score_hash"]}},
-            "against": {"type": "array", "items": {"type": "object", "required": ["seed", "score_hash"]}}}},
+            "spec": {"type": "array", "items": {"type": "object", "required": ["seed", "score_hash"], "properties": {
+                "seed": {"type": "integer", "minimum": 1}, "score_hash": {"type": "string"}}}},
+            "against": {"type": "array", "items": {"type": "object", "required": ["seed", "score_hash"], "properties": {
+                "seed": {"type": "integer", "minimum": 1}, "score_hash": {"type": "string"}}}}}},
         "bootstrap": {"type": "object", "required": ["seed", "resamples", "level", "quantile", "statistic"], "properties": {
             "seed": {"type": "integer"}, "resamples": {"type": "integer", "minimum": 1}, "level": {"type": "number"},
             "quantile": {"type": "string"}, "statistic": {"type": "string"}}},
@@ -200,7 +202,10 @@ CatalogInfo analyzeSeedsCompareCatalog() {
             "properties": {
             "id": {"type": "string"}, "family": {"type": "string"}, "kind": {"type": "string"},
             "evidence_status": {"type": "string", "enum": ["checked", "literature-only", "unchecked"]},
-            "spec": {"type": "object", "required": ["known", "unknown"]}, "against": {"type": "object", "required": ["known", "unknown"]},
+            "spec": {"type": "object", "required": ["known", "unknown"], "description": "also mean, sd, ci_low, ci_high: a number, or null when absent", "properties": {
+                "known": {"type": "integer", "minimum": 0}, "unknown": {"type": "integer", "minimum": 0}}},
+            "against": {"type": "object", "required": ["known", "unknown"], "description": "also mean, sd, ci_low, ci_high: a number, or null when absent", "properties": {
+                "known": {"type": "integer", "minimum": 0}, "unknown": {"type": "integer", "minimum": 0}}},
             "unknown_any": {"type": "boolean"}}}}}})js");
     c.sideEffect = "read";  // reads the two plan files only; writes nothing
     c.examples = {{{"studio", "analyze", "seeds-compare", "--spec", "{song}", "--against", "{song}", "--n", "2", "--json"}, 0,

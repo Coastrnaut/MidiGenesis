@@ -39,10 +39,12 @@ CatalogInfo analyzeLeapsCatalog() {
         "leaps": {"type": "array", "items": {"type": "object", "required": ["index", "position", "interval", "direction", "recovery", "gap_fill"], "properties": {
             "index": {"type": "integer", "minimum": 0}, "position": {"type": "string"}, "interval": {"type": "integer"},
             "direction": {"type": "string", "enum": ["up", "down"]},
-            "recovery": {"type": "object", "required": ["qualified", "answered", "step"]},
-            "gap_fill": {"type": "object", "required": ["qualified", "answered", "step"]}}}},
-        "rules": {"type": "array", "items": {"type": "object", "required": ["metric", "leaps", "qualified", "coverage", "answered", "answered_at_once",
-            "answered_late", "share", "unknown"], "properties": {
+            "recovery": {"type": "object", "required": ["qualified", "answered"], "description": "also step: a whole number, or null when absent", "properties": {
+                "qualified": {"type": "boolean"}, "answered": {"type": "boolean"}}},
+            "gap_fill": {"type": "object", "required": ["qualified", "answered"], "description": "also step: a whole number, or null when absent", "properties": {
+                "qualified": {"type": "boolean"}, "answered": {"type": "boolean"}}}}}},
+        "rules": {"type": "array", "items": {"type": "object", "required": ["metric", "leaps", "qualified", "answered", "answered_at_once",
+            "answered_late", "unknown"], "description": "also coverage and share: a number, or null (not 0) when absent", "properties": {
             "metric": {"type": "string", "enum": ["melody.leap_recovery", "interval.gap_fill"]},
             "leaps": {"type": "integer", "minimum": 0}, "qualified": {"type": "integer", "minimum": 0},
             "answered": {"type": "integer", "minimum": 0}, "answered_at_once": {"type": "integer", "minimum": 0},
