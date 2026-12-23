@@ -270,7 +270,8 @@ private slots:
         const Json r2 = s.call("song.promote", promote);
         QCOMPARE(Server::text(r2), refusal + ". Nothing was run.");
         QCOMPARE(headToken(s), m->headToken);
-        s.stop();
+        const QByteArray err = s.stop();  // US1 scenario 3 with the merge grant
+        QVERIFY2(err.contains(QByteArray::fromStdString("read-only (saving stopped: " + refusal + ")")), err.constData());
         QCOMPARE(fileHash(dbPath(dir)), before);
         qInfo("mcp_damaged_song: OK merge (song.merge and song.promote refused as midigenesis_ws, bytes kept)");
     }
