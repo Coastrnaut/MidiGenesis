@@ -7,7 +7,7 @@ contracts/context-route.md, quickstart.md)
 
 ## Phase 1: Setup
 
-- [ ] T001 Write the probe slot `probeLocalBinding` in tests/gui/test_mg4165_local_context_actions.cpp: connect the
+- [X] T001 Write the probe slot `probeLocalBinding` in tests/gui/test_mg4165_local_context_actions.cpp: connect the
   loopback stand-in from the start screen as test_mg4048 `everyAction(true)` does, then qInfo the action window's route
   label and status text and `ContextAiActions::providerAvailable()`; build it, run it, record the reason in research.md R2
 
@@ -26,7 +26,7 @@ contracts/context-route.md, quickstart.md)
 - [X] T004 [US1] Slot `localRouteOffered`: after connecting, Regenerate, Vary and Revise each open with route 1
   "Connected model: test/mock-local-27b", create one candidate each; the stand-in received the requests; each stored
   candidate's provider profile passes the profile-id check and equals the local profile in the settings
-- [ ] T005 [US1] Fix the cause named in R2 in src/gui/ai_connection.cpp (binding or its timing), limited to what the
+- [X] T005 [US1] Fix the cause named in R2 in src/gui/ai_connection.cpp (binding or its timing), limited to what the
   context actions need; Claude's path unchanged
 
 ## Phase 4: User Story 2 - no paid route in its place (P1)
@@ -80,3 +80,7 @@ MVP is US1 (T001, T002, T004, T005). US2 proves the existing rule. US3/US4 compl
 - Written, not yet built or run: the window test with the probe slot (`backlog.mg4165.probe_local_binding`) and AC-1..AC-4,
   the registration, the reason passed to the action window (AC-3), MG-4048's local case, the plant patch in scratch.
 - Open: T001 (run the probe; research.md R2 gets the cause), T005 (the fix it names), T011 (build, run, plant).
+
+## Phase 8: Convergence
+
+- [X] T013 Record the probe's result in research.md R2: none of (a)-(c) holds; the product builds the local route (providerAvailable=1, route item "Connected model: test/mock-local-27b (mock)"); the refusal came from the MG-4048 window test's stand-in, which reported cloud capabilities for a loopback model (fixed in that test, c88d9f068a); so T005 needs no product change; then tick T001 and T005 per T001, T005, plan: probe before the change (partial)

@@ -28,6 +28,12 @@ each with its fix:
   are installed after the connection, as the Claude case does.
 Decision rule: fix only the named cause; the reason is shown in every case (R3).
 
+Result (slot 7 runs of 2026-12-22/23): none of (a)-(c) holds. The probe prints `providerAvailable=1` and the route item
+"Connected model: test/mock-local-27b (mock)": the product builds the local route for the context actions. The refusal
+came from the MG-4048 window test's stand-in, which reported Claude's (cloud) capabilities for a loopback model; that
+stand-in now reports a local model's capabilities (tests/gui/test_mg4048_vary_keeps_paid.cpp, c88d9f068a). So T005 needs
+no product change; the reason is carried and shown as R3 says (T002).
+
 ## R3 Showing the reason
 
 Decision: carry the route's `unavailable` text in `ContextProviderInfo`; the route item reads "Connected model (none:
