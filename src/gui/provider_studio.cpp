@@ -478,7 +478,9 @@ ProviderStudio::Batch& ProviderStudio::batch() {
 
 std::optional<qt::ClaudeConfig> ProviderStudio::batchConfig() const {
     if (mode() != Mode::Claude) return std::nullopt;
-    return models_->claudeConfig(qt::consentCheckFor(*consent_, *currentConsentRequest()));
+    auto c = models_->claudeConfig(qt::consentCheckFor(*consent_, *currentConsentRequest()));
+    if (c) c->liveNetwork = qt::perUserNetworkSettingsSource(settingsFile_);  // MG-4227: the batch leaves this computer
+    return c;
 }
 
 QString ProviderStudio::batchStateText() const {

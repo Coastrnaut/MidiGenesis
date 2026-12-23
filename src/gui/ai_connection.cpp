@@ -40,6 +40,12 @@
 namespace mg::gui {
 
 namespace {
+// MG-4227: the Claude key check leaves this computer, so Offline stored in this window's settings stops it, also while it runs.
+std::shared_ptr<qt::HttpClaudeModelsPort> keyCheckPort(const QString& settingsFile) {
+    qt::ClaudeModelsHttpConfig c;
+    c.liveNetwork = qt::offlineStopsSource(settingsFile, qt::connectCheckNetwork(c.baseUrl));
+    return std::make_shared<qt::HttpClaudeModelsPort>(c);
+}
 
 std::unique_ptr<QSettings> openSettings(const QString& file) {
     return std::unique_ptr<QSettings>(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
@@ -171,7 +177,7 @@ MainWindow* StudioAiConnection::window() const { return window_.data(); }
 
 std::shared_ptr<mg::ai::ClaudeModelsPort> StudioAiConnection::modelsPort() const {
     if (modelsFactory_) return modelsFactory_();
-    return std::make_shared<qt::HttpClaudeModelsPort>();  // the official model list through the guarded transport
+    return keyCheckPort(settingsFile_);  // the official model list through the guarded transport
 }
 
 qt::ProviderSettings StudioAiConnection::providerSettings() const {
@@ -514,7 +520,7 @@ AiConnectionWiring::Checker StudioAiConnection::claudeChecker() const {
         }
         auto s = openSettings(file);
         const qt::ProviderSettings ps = qt::loadProviderSettings(*s);
-        auto port = factory ? factory() : std::make_shared<qt::HttpClaudeModelsPort>();
+        auto port = factory ? factory() : keyCheckPort(file);
         const auto v = checkKey(port, key.value().toStdString());
         if (!v.ok && v.error.kind != mg::ai::ConnectErrorKind::NoOpus) {
             r.failure = failureFromConnect(v.error);
@@ -533,9 +539,9 @@ AiConnectionWiring::Checker StudioAiConnection::claudeChecker() const {
 
 qt::KeyTester StudioAiConnection::keyTester() const {
     auto factory = modelsFactory_;
-    return [factory](const QString& key) -> qt::KeyTestResult {
+    return [factory, file = settingsFile_](const QString& key) -> qt::KeyTestResult {
         qt::KeyTestResult r;
-        auto port = factory ? factory() : std::make_shared<qt::HttpClaudeModelsPort>();
+        auto port = factory ? factory() : keyCheckPort(file);
         const std::string k = key.toStdString();
         const auto v = checkKey(port, k);
         using K = mg::ai::ConnectErrorKind;

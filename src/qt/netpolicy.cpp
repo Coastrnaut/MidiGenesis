@@ -260,6 +260,15 @@ NetworkSettingsSource perUserNetworkSettingsSource(QString settingsFile) {
     };
 }
 
+NetworkSettingsSource offlineStopsSource(QString settingsFile, NetworkSettings setup) {
+    return [settingsFile, setup]() -> std::optional<NetworkSettings> {
+        std::unique_ptr<QSettings> st(settingsFile.isEmpty() ? new QSettings() : new QSettings(settingsFile, QSettings::IniFormat));
+        if (st->status() != QSettings::NoError) return std::nullopt;
+        if (networkModeStored(*st) && loadNetworkSettings(*st).mode == NetworkMode::Offline) return NetworkSettings{};
+        return setup;
+    };
+}
+
 PolicyDecision evaluateAtSendTime(const QString& url, const NetworkSettings& setup, const NetworkSettingsSource& live) {
     PolicyDecision s = evaluateEndpoint(url, setup);
     if (!s.allowed || !live) return s;

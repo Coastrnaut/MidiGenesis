@@ -101,6 +101,10 @@ NetworkSettingsSource perUserNetworkSettingsSource(QString settingsFile = {});
 // settings are read once and a live refusal is returned with its own code, the reason suffix
 // " (network settings changed after the work started)" and toolTime = true; when both allow, the set-up decision.
 // No lookup and no I/O apart from calling `live` once.
+// MG-4227: for requests whose own setting does not come from the person's settings (the Claude key check of MG-587, which
+// admits only the official origin before any mode is chosen): an explicitly stored Offline (or settings that cannot be read)
+// stops them, before or while they run; any other stored mode, or none stored, leaves `setup` as it is.
+NetworkSettingsSource offlineStopsSource(QString settingsFile, NetworkSettings setup);
 PolicyDecision evaluateAtSendTime(const QString& url, const NetworkSettings& setup, const NetworkSettingsSource& live);
 
 }  // namespace mg::qt
