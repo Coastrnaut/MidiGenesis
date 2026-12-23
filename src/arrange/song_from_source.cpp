@@ -10,6 +10,7 @@
 
 #include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/generators/generators.h"
 #include "midigenesis/generators/pipeline.h"
@@ -155,6 +156,7 @@ Composition skeleton(const Composition& source, const std::vector<SourceSection>
     c.keyDeclared = source.keyDeclared;
     c.tempoDeclared = source.tempoDeclared;
     if (const auto beats = source.metadata.find(gen::kBeatsMetadata); beats != source.metadata.end()) c.metadata.insert(*beats);  // MG-1645
+    keepImportOrigin(c, source);  // MG-4036
     c.sections = toSections(sections);
     if (const auto* tuning = theory::tuningOfSong(source)) c.metadata[theory::kLowTunedMetadata] = tuning->id;  // MG-3549
     for (const auto& s : c.sections) {

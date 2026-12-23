@@ -1181,6 +1181,27 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.archive_deep_path PROPERTIES PASS_REGULAR_EXPRESSION "archive_deep_path: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
+# MG-4036: the workspace MCP host serves a song imported from a MIDI file only with --send-rights-confirmed; the
+# person's own song starts as before (cmake -P, offline).
+if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp)
+    add_test(NAME cli.ws_mcp_send_rights
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DMCP=$<TARGET_FILE:midigenesis_ws_mcp>"
+                "-DMID=${MG_FIXTURE_DIR}/r7/form_score/synthetic-1.mid" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/wmsr"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/ws_mcp_send_rights.cmake")
+    set_tests_properties(cli.ws_mcp_send_rights PROPERTIES PASS_REGULAR_EXPRESSION "ws_mcp_send_rights: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-4036 (reader gap 2): the MCP host checks the heads before every request; an import committed while it runs refuses
+# the next request (the test holds the song open for writing, as the window does).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_workspace_qt AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp)
+    mg_test_program(mg_qt_tests ws_mcp_send_rights_live "${CMAKE_CURRENT_SOURCE_DIR}/cli/ws_mcp_send_rights_live.cpp")
+    target_link_libraries(ws_mcp_send_rights_live PRIVATE mg_workspace_qt mg_core Qt6::Core Qt6::Sql)
+    mg_apply_flags(ws_mcp_send_rights_live)
+    add_test(NAME cli.ws_mcp_send_rights_live COMMAND mg_qt_tests ws_mcp_send_rights_live "$<TARGET_FILE:midigenesis_ws>"
+             "$<TARGET_FILE:midigenesis_ws_mcp>" "${MG_FIXTURE_DIR}/r7/form_score/synthetic-1.mid" "${CMAKE_CURRENT_BINARY_DIR}/wmsrl")
+    set_tests_properties(cli.ws_mcp_send_rights_live PROPERTIES PASS_REGULAR_EXPRESSION "ws_mcp_send_rights_live: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-3851: `midigenesis_ws export --compact` writes DEFLATE entries that an independent reader (CMake's) extracts with
 # the manifest's SHA-256; the archive restores; --compact with another format is a usage error.
 if(TARGET midigenesis_ws)

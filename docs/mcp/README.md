@@ -15,6 +15,10 @@ musical tools; MidiGenesis itself contacts no model through them.
 `midigenesis_mcp` is a local stdio server (newline-delimited JSON-RPC on stdin and stdout, logs on stderr). It opens no
 socket, has no shell, file-system or network tools, and reads only the workspace roots named with `--root` and, for
 `memory.check`, the memory folder named with `--memory-root` (else the folder in `MG_ROOT`).
+It opens only song plans (`.mgl`). A plan made from an imported file with `mgl decompile` no longer carries the note that
+it was imported, so this server cannot ask you to confirm that you may send it (MG-4320 will add that note). A song workspace
+served by `midigenesis_ws_mcp` does ask: an imported song is served only with `--send-rights-confirmed`. It takes a song made
+from such a plan, or from a chart that `midigenesis chart-import` made, as your own and does not ask.
 
 ```console mg-verify
 $ midigenesis_mcp --version

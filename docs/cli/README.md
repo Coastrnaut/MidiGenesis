@@ -3533,6 +3533,11 @@ that part is replaced before sending. `prompt.json` keeps the plan's own text, s
 `sent` (whether the request left the program), `redacted` (true: the text sent differs from `prompt.json`) and the sha256
 of the request body that was sent (`request_sha256`; in `hashes.json` it is `request_body`).
 
+A plan made from an imported file with `mgl decompile` no longer carries the note that
+it was imported, so this command cannot ask you to confirm that you may send it, and no window shows this gap yet: send such
+a plan only when you have the right to. The same holds for a song made from such a plan, or from a chart that
+`midigenesis chart-import` made: MidiGenesis takes it as your own.
+
 `midigenesis_studio_core` has no network code and refuses with `studio.host.no_local_model` (exit 7) after the consent and loopback checks, before anything is written.
 
 `studio critique run --provider local:qwen` (MG-1459) is the role critic on the same local model: the findings are the
@@ -3544,6 +3549,10 @@ host's network code (`studio.host.no_local_model`, exit 7). When no local model 
 run is refused with `studio.provider.unavailable` (exit 7); an error after sending exits 10. Neither is retried, resent
 or sent to another provider, and nothing is recorded. A successful run records one staged critique whose provenance names
 provider class `local`, `remote` false, 0 USD, the endpoint, the model and `sent`.
+A song imported from a file (MIDI, MusicXML or a song text) may hold material someone else made: for it the run needs
+`--send-rights-confirmed`, your confirmation that you may send it to the local model, given for that one command
+(MG-4036). Without it the run is refused with `studio.consent.send_rights_unconfirmed` (exit 8) before any
+connection; with it the confirmation line goes to standard error and into the critique's provenance (`send_rights`).
 
 **New segment.** Any run on a build containing MG-1196 is a new segment. It is never pooled with runs of record made on
 the frozen binaries; `hashes.json` names the build so the two can always be told apart.
@@ -4795,7 +4804,14 @@ The `studio` command family (`midigenesis_ws studio ...`, MG-662) uses the same 
 
 ### Assistant access (`midigenesis_ws_mcp`)
 
-`midigenesis_ws_mcp --workspace DIR [--grant-propose]` is a local stdio MCP server bound to one workspace. It offers
+`midigenesis_ws_mcp --workspace DIR [--grant-propose] [--send-rights-confirmed]` is a local stdio MCP server bound to
+one workspace. When the head of any branch holds a song imported from a file, or cannot be read, the host starts only
+with `--send-rights-confirmed` (your confirmation that you may send that song to the connected client; exit 2 and
+`send.rights_unconfirmed` otherwise) and writes one confirmation line per imported head to its log. It checks the heads
+again before every request: a version that it did not write itself (an import or a change by another program, such as
+the studio) and that holds imported material the confirmation does not cover, or a branch that can no longer be read,
+refuses that request with an error naming `send.rights_unconfirmed`; restart the host to confirm again. Versions the
+host writes itself (`song.propose`, an applied merge or promotion) stay covered (MG-4036). It offers
 the song tools from MG-331 (`song.info`, `song.read`, `song.history`, and `song.propose` only with
 `--grant-propose`) and `song.export`. With `--grant-propose` it also offers `song.compose_draft`, the assistant's form
 of `compose`: the same offline workflow and revision rounds, stored as draft candidates by the assistant, returning

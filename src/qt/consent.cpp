@@ -7,6 +7,7 @@
 #include <QSettings>
 
 #include "midigenesis/ai/privacy_summary.h"
+#include "midigenesis/ai/send_rights.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/utc_time.h"
 
@@ -210,6 +211,11 @@ mg::ai::StructuredResponse ConsentGatedProvider::send(const mg::ai::StructuredRe
     using namespace mg::ai;
     if (alwaysRequire_ || inner_.capabilities().requiresConsent) {
         if (revoked_) return failedResponse(inner_, makeFailure(FailureKind::ConsentRequired, "consent.revoked", "consent was revoked; nothing was sent"));
+        // MG-4036: a network grant is never a rights confirmation; imported material needs its song's confirmation.
+        if (!sendrights::checkRequest(req.material).ok())
+            return failedResponse(inner_, makeFailure(FailureKind::ConsentRequired, "consent.rights_required",
+                                                      "you have not confirmed you may send this imported song to " +
+                                                          request_.destination.toStdString() + "; nothing was sent"));
         if (store_.grantFor(request_) == ConsentScope::None) {
             // MG-2530: a grant exists but does not record the person's rights confirmation for this imported material.
             ConsentRequest own = request_;

@@ -1206,6 +1206,7 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     // MG-482: one shared pipeline (validation -> audit -> privacy -> budget -> [Claude: account failover] -> adapter).
     // Consent stays the embedded check for this exact destination and model (asked for above, stricter than the
     // adapter minimum).
+    // MG-4036 send-rights: no-opened-song: the provider check sends a fixed short text, never a song.
     qt::ProviderChainOptions o;
     o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile_);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
     o.entry = qt::ProviderEntryPoint::ProviderStudioCheck;

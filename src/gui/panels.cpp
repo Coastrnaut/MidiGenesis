@@ -991,6 +991,7 @@ QString ModelManager::testConnection() {
     if (!cfg) { testResult_->setText(tr("Not contacted: %1.").arg(llmGateReason())); return testResult_->text(); }
     cfg->timeoutMs = 10000;
     cfg->maxTokens = 8;
+    // MG-4036 send-rights: no-opened-song: the connection test sends a fixed short text, never a song.
     qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: a status check; refused without a consent source when required)
     o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile_);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
     o.entry = qt::ProviderEntryPoint::ModelsConnectionTest;

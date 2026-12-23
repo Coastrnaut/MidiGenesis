@@ -726,6 +726,7 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     cfg.fake = prog.fake;
     cfg.cliVersion = prog.cliVersion;
 
+    // MG-4036 send-rights: checked-by src/gui/cli_verb_transport.cpp: the verb transport asks per send (MG-3449) before this route.
     ProviderChainOptions o;
     o.entry = ProviderEntryPoint::StudioClaudeCli;
     o.claudeCli = cfg;

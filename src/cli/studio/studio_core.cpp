@@ -442,7 +442,8 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                        "no-regenerate", "self-test",  // MG-926: theory fixtures check
                                        "trace",                 // MG-922: auto log --trace
                                        "findings",              // MG-1055: adherence --findings
-                                       "context"};              // MG-3852: part alternatives --context
+                                       "context",               // MG-3852: part alternatives --context
+                                       "send-rights-confirmed"};  // MG-4036: critique run / s5a on an imported song
 
 struct Parsed {
     std::vector<std::string> words;
@@ -898,6 +899,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             }
             if (p.has("census-runs")) params["census_runs"] = p.get("census-runs");
             if (p.has("events")) params["events"] = true;
+            if (p.has("send-rights-confirmed")) params["send_rights_confirmed"] = true;  // MG-4036
             if (p.has("critic")) params["critic"] = p.get("critic");  // MG-731: critique run|list
             for (const char* k : {"critique", "facts"})  // MG-747: critique check
                 if (p.has(k)) params[k] = p.get(k);

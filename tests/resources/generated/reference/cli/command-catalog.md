@@ -3494,6 +3494,10 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "send_rights_confirmed": {
+      "description": "local:qwen only: you confirm you may send this imported song (MG-4036)",
+      "type": "boolean"
+    },
     "timeout_s": {
       "description": "local:qwen only: default 300",
       "maximum": 900,

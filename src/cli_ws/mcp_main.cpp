@@ -7,6 +7,7 @@
 // merge only into that branch, as the person, with the studio's stale, lock and conflict checks. Same stdio framing as midigenesis_mcp: one
 // JSON-RPC message per line, protocol on stdout, logs on stderr, exit at end of input. No sockets, no child processes.
 #include <cstdio>
+#include <ctime>
 #include <filesystem>
 #include <memory>
 #include <optional>
@@ -22,8 +23,10 @@
 
 #include <QCoreApplication>
 
+#include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/generators/edit.h"
 #include "midigenesis/mcp/protocol.h"
 #include "midigenesis/mcp/server.h"
 #include "midigenesis/mcp/song_workspace.h"
@@ -42,13 +45,16 @@ void logLine(mg::mcp::LogLevel level, const std::string& text) {
 
 void usage() {
     std::fprintf(stderr,
-                 "usage: midigenesis_ws_mcp --workspace DIR [--grant-propose] [--grant-merge BRANCH] [--verbose|--quiet]\n"
+                 "usage: midigenesis_ws_mcp --workspace DIR [--grant-propose] [--grant-merge BRANCH] [--send-rights-confirmed]\n"
+                 "                          [--verbose|--quiet]\n"
                  "       midigenesis_ws_mcp --version [--json]\n"
                  "Local stdio MCP server bound to one song workspace. Song tools: song.info, song.read, song.history and song.export (approved\n"
                  "versions only); song.propose and song.compose_draft with --grant-propose; song.merge and song.promote only with\n"
                  "--grant-merge BRANCH: the assistant then changes BRANCH without asking you again, also with proposals that you have\n"
                  "not seen, and the history names you as the author. Do not give it for main. Without --grant-merge, approval stays in\n"
                  "the studio. The general music tools are offered too.\n"
+                 "A song imported from a file is served only with --send-rights-confirmed (you confirm you may send it to the\n"
+                 "connected client).\n"
                  "Exit 2 usage, 3 cannot open, 7 workspace in use.\n");
 }
 
@@ -93,6 +99,7 @@ int main(int argc, char** cargv) {
     std::string dir;
     bool propose = false;
     std::optional<std::string> mergeTarget;  // MG-654
+    bool rightsConfirmed = false;             // MG-4036
     for (int i = 1; i < argc; ++i) {
         const std::string& a = argv[static_cast<std::size_t>(i)];
         if (a == "--version") {  // MG-645: --version --json prints the shared build provenance object
@@ -120,6 +127,8 @@ int main(int argc, char** cargv) {
             dir = argv[static_cast<std::size_t>(++i)];
         } else if (a == "--grant-propose") {
             propose = true;
+        } else if (a == "--send-rights-confirmed") {  // MG-4036
+            rightsConfirmed = true;
         } else if (a == "--grant-merge") {
             const std::string& b = argv[static_cast<std::size_t>(++i)];
             const bool valid = !b.empty() && b.size() <= 128 &&
@@ -195,6 +204,85 @@ int main(int argc, char** cargv) {
             return 2;
         }
     }
+    // MG-4036: the song's notes go to the connected client. The head of every branch (archived ones included) is checked
+    // at start: one imported (or unreadable) head means the host serves only with --send-rights-confirmed, and a
+    // confirmation line per imported head goes to the log (the song may be open read-only). The heads are checked again
+    // before every request, since the studio or another program may commit to the song while the host runs: a version
+    // that this host did not write (an import, or a change by another program) is not covered by the confirmation given at
+    // start, and that request is answered with an error instead of being served. A version this host writes itself
+    // (song.propose, an applied merge or promotion) from a confirmed song is covered by the same confirmation, recorded
+    // where the write succeeds (options.songWritten), never by comparing notes.
+    struct HeadCheck {
+        std::vector<mg::ai::sendrights::Material> imported;
+        bool unreadable = false;
+    };
+    auto checkHeads = [&]() {
+        HeadCheck h;
+        auto branches = service.value().branches();
+        if (!branches.ok()) {
+            h.unreadable = true;
+            return h;
+        }
+        for (const auto& br : branches.value()) {
+            if (!br.head) continue;
+            auto snap = service.value().snapshot(br.id.str());
+            if (!snap.ok()) {
+                h.unreadable = true;
+                continue;
+            }
+            const auto& score = snap.value().envelope.score;
+            auto m = mg::ai::sendrights::materialOf(&score, mg::edit::canonicalEventHash(score), service.value().info().id.str());
+            if (m.imported()) h.imported.push_back(std::move(m));
+        }
+        return h;
+    };
+    bool unreadableAtStart = false;
+    {
+        const HeadCheck h = checkHeads();
+        unreadableAtStart = h.unreadable;
+        if (!h.imported.empty() || h.unreadable) {
+            if (!rightsConfirmed) {
+                std::fprintf(stderr,
+                             "midigenesis_ws_mcp: %s: this song was imported from a file (or a branch cannot be read); start with "
+                             "--send-rights-confirmed to confirm you may send it to the connected client; nothing was served\n",
+                             mg::ai::sendrights::kUnconfirmedCode);
+                return 2;
+            }
+            std::vector<mg::ai::sendrights::Material> lines = h.imported;
+            if (h.unreadable) lines.push_back(mg::ai::sendrights::Material{"unreadable", {}, "song:" + service.value().info().id.str()});
+            const auto at = static_cast<std::int64_t>(std::time(nullptr));
+            for (const auto& m : lines) {
+                const auto line = mg::ai::sendrights::songRecordLine(m, "mcp", at);
+                if (std::fprintf(stderr, "midigenesis_ws_mcp send-rights: %s\n", line.dump().c_str()) < 0 || std::fflush(stderr) != 0) {
+                    std::fprintf(stderr, "midigenesis_ws_mcp: %s\n", mg::ai::sendrights::kRecordFailedCode);
+                    return 2;
+                }
+            }
+            for (const auto& m : h.imported) mg::ai::sendrights::rightsBook().grant(m, "mcp", at);
+        }
+    }
+    // Before each request: an imported head that the start's confirmation does not cover, or a head that cannot be read
+    // when no unreadable head was confirmed at start, refuses the request (nothing of the song is served).
+    auto refusalNow = [&]() -> std::optional<std::string> {
+        const HeadCheck h = checkHeads();
+        if (h.unreadable && !(rightsConfirmed && unreadableAtStart))
+            return std::string("a branch of the song can no longer be read, so its material cannot be checked");
+        for (const auto& m : h.imported)
+            if (!mg::ai::sendrights::rightsBook().covers(m))
+                return std::string("a version of the song that this host did not write (an import, or a change by another program) holds "
+                                   "imported material (") +
+                       m.origin + ") that the confirmation given at start does not cover";
+        return std::nullopt;
+    };
+    // This host's own writes from the confirmed song are covered by the same confirmation.
+    options.songWritten = [&](const std::string& revision) {
+        if (!rightsConfirmed) return;  // nothing was confirmed: an imported version the client writes stays unconfirmed
+        auto snap = service.value().snapshotAt(revision);
+        if (!snap.ok()) return;  // unreadable: the next request's check refuses
+        const auto& score = snap.value().envelope.score;
+        const auto m = mg::ai::sendrights::materialOf(&score, mg::edit::canonicalEventHash(score), service.value().info().id.str());
+        if (m.imported()) mg::ai::sendrights::rightsBook().grant(m, "mcp-own-write", static_cast<std::int64_t>(std::time(nullptr)));
+    };
     if (propose && !options.permissions.grantFromLaunch("candidate.write").ok()) return 2;
     if (mergeTarget) {
         if (!options.permissions.grant("project.mutate").ok()) return 2;  // embedding-host grant (MG-196) from the person's flag
@@ -214,10 +302,26 @@ int main(int argc, char** cargv) {
     auto say = [&](mcp::LogLevel level, const std::string& text) {
         if (static_cast<int>(level) <= static_cast<int>(options.logLevel)) logLine(level, text);
     };
+    // MG-4036 send-rights: material: an imported song is refused unless --send-rights-confirmed is given.
+    // The host checks every head of the song before each request (checkHeads).
     mcp::McpServer server(std::move(registry), options);
     say(mcp::LogLevel::Info, std::string("ready (stdio; song workspace ") + (writer ? (propose ? "writer, proposals granted" : "writer") : "read-only") +
                                        (mergeTarget ? ", merges into " + *mergeTarget + " granted" : std::string()) + ")");
 
+    // MG-4036: a request is served only while every imported head is covered (see refusalNow).
+    auto handle = [&](const std::string& text) -> std::optional<std::string> {
+        const auto why = refusalNow();
+        if (!why) return server.handleLine(text);
+        std::fprintf(stderr, "midigenesis_ws_mcp: %s: %s; nothing was served\n", mg::ai::sendrights::kUnconfirmedCode, why->c_str());
+        const auto msg = mg::Json::parse(text);
+        if (!msg.ok() || !msg.value().isObject() || !msg.value().contains("id") || msg.value()["id"].isNull()) return std::nullopt;
+        return mcp::errorResponse(msg.value()["id"],
+                                  mcp::ProtocolError{mcp::code::InvalidRequest,
+                                                     std::string(mg::ai::sendrights::kUnconfirmedCode) + ": " + *why +
+                                                         "; restart the host with --send-rights-confirmed to confirm you may send it",
+                                                     mg::Json()})
+            .dump();
+    };
     std::string line;
     bool overflow = false;
     char buf[65536];
@@ -246,7 +350,7 @@ int main(int argc, char** cargv) {
             if (overflow) {
                 reply = mcp::errorResponse(mg::Json(), mcp::ProtocolError{mcp::code::ParseError, "Parse error: message exceeds 1 MiB", mg::Json()}).dump();
             } else if (!(line.empty() || line == "\r")) {
-                reply = server.handleLine(line);
+                reply = handle(line);
             }
             overflow = false;
             line.clear();
@@ -254,7 +358,7 @@ int main(int argc, char** cargv) {
         }
     }
     if (!line.empty() && line != "\r") {
-        auto reply = server.handleLine(line);
+        auto reply = handle(line);
         if (reply) (void)writeMessage(*reply);
     }
     say(mcp::LogLevel::Info, "end of input after " + std::to_string(server.requestsHandled()) + " requests; exiting");
