@@ -73,3 +73,8 @@ They are written (b1f0d337f2, 26785c58cc) and not yet built; a test task is tick
 
 MVP: Phase 2 + US1 (the holder and the catch blocks) closes the gap MG-4205's FR-007 names. US2-US4 follow in the same
 branch, and the build and tests come at the lead's wake-up.
+
+## Phase 8: Convergence
+
+- [ ] T020 Add a test that song create, after the flow reached the plan step with a model plan, fails at a later step without --fallback (an existing --plan-out with --until generate): with --json `draft` in the result, without it the sentence naming the draft branch on standard error; plant: drop that sentence (tests/cli/studio/song/paid_answer_check.cpp, throw or a new mode) per FR-013 (partial)
+- [ ] T021 Add a test with a refused turn 0 and a turn 1 that fails after delivering text (a cut repair reply): `received` is turn 1, `received_earlier` holds turn 0, and without --json both blocks stand in turn order; plant: fill() without received_earlier (tests/cli/studio/song/paid_answer_check.cpp) per FR-002 and Edge Cases (partial)
