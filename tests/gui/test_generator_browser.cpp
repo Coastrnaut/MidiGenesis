@@ -263,6 +263,19 @@ void TestGeneratorBrowser::lockedTargetRefusedAndExport() {
     QVERIFY(headless.ok());
     const auto expect = midi::writeSmf(midi::compositionToSmf(gen::previewComposition(headless.value(), doc.comp())));
     QCOMPARE(bytes, QByteArray(reinterpret_cast<const char*>(expect.data()), static_cast<qsizetype>(expect.size())));
+    QVERIFY2(!p.statusText().contains("export_report:"), qPrintable(p.statusText()));  // a key a MIDI file can name: nothing to report
+    {   // MG-4193: a key a MIDI file cannot name (D dorian) is named in the window's message, as the command line does.
+        // Planted: planted-4193-more-writers-silent.patch.
+        Composition modal = fixture();
+        modal.key = KeySignature{2, "dorian"};
+        StudioDocument modalDoc;
+        modalDoc.setComposition(modal, "fixture");
+        GeneratorBrowserPanel q(&modalDoc, d.filePath("settings2.ini"));
+        QVERIFY(q.selectStrategy("bass_root_fifth"));
+        QVERIFY(q.previewNow());
+        QVERIFY(q.exportPreview(d.filePath("modal.mid"), &err));
+        QVERIFY2(q.statusText().contains("export_report: modal.mid items=1") && q.statusText().contains("midi_key_approximated: "), qPrintable(q.statusText()));
+    }
     // A percussion preview cannot be applied to a pitched track: typed refusal, document unchanged.
     QVERIFY(p.selectStrategy("drums_rock"));
     p.setTargetTrack(doc.comp().tracks[0].id);

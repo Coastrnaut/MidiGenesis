@@ -9,6 +9,7 @@
 // writer: the person's Send is refused with route.api.retired and the adapter gets 0 calls; the kept session is retired at
 // once on the first three.
 #include "mg_test_main.h"
+#include <QPlainTextEdit>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -25,6 +26,8 @@
 #include "mainwindow.h"
 #include "panels.h"
 #include "provider_studio.h"
+#include "simple_compose_page.h"
+#include "studio_shell.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 #include "midigenesis/qt/consent.h"
@@ -234,9 +237,11 @@ private slots:
     void priceShowsInNextPreview();
     void windowPriceAndCapFollow();
     void windowOfflineRetiresSession();  // MG-4071 FR-005
+    void closingTheWindowAfterAPreview();
     void windowStudioCapOrPriceRetiresPreview();
     void windowModelOrConnectionRetiresPreview();
     void windowOtherWriterRefusedAtSend();
+    void windowNetworkChangeRetiresPreview();  // MG-4105 FR-001: another network mode (not Offline) in the Models panel
 };
 
 // US1, SC-001: the cap, each price, the output limit and the model (4 kinds, 8 values).
@@ -439,6 +444,34 @@ void TestVerbApiRouteFollowsLimits::windowOfflineRetiresSession() {
     QCOMPARE(adapter->calls(), 0);
 }
 
+// The studio is closed after an API request was prepared in the AI verbs panel. The panel and the connection hold the provider
+// chain, whose consent gate leaves the consent store when it is destroyed: the store must still be there. Planted fault: the
+// window frees the store before its panels (heap corruption when the program closes).
+void TestVerbApiRouteFollowsLimits::closingTheWindowAfterAPreview() {
+    Studio st;
+    QVERIFY(st.open());
+    QVERIFY(st.conn->buildVerbApiRoute().isEmpty());
+    auto* page = st.w->studioShell()->composePage();
+    page->promptEdit()->setPlainText(QStringLiteral("a funk song at 100 BPM"));
+    QVERIFY(page->create());  // opens the panel with the request prepared
+    auto* panel = st.w->findChild<AiVerbPanel*>();
+    QVERIFY(panel);
+    QVERIFY2(!panel->outboundText().isEmpty(), qPrintable(panel->statusText()));
+    auto token = std::make_shared<int>(0);  // lives as long as the store
+    const std::weak_ptr<int> store = token;
+    st.w->consentStore().addRevocationListener([token](const QString&) {});
+    token.reset();
+    bool forPanel = false, forConnection = false;
+    connect(panel, &QObject::destroyed, this, [&] { forPanel = !store.expired(); });
+    connect(st.conn, &QObject::destroyed, this, [&] { forConnection = !store.expired(); });
+    st.w->close();
+    st.w.reset();
+    QVERIFY2(forPanel, "the consent store was gone before the AI verbs panel");
+    QVERIFY2(forConnection, "the consent store was gone before the AI connection");
+    QVERIFY(store.expired());
+    QCOMPARE(st.adapter->calls(), 0);
+}
+
 // MG-4106 gap 1: the cap lowered (still above this request's worst case) and then the output price raised in the Provider
 // Studio after the panel's preview: the kept session is retired at once and Send is refused, 0 adapter calls.
 void TestVerbApiRouteFollowsLimits::windowStudioCapOrPriceRetiresPreview() {
@@ -484,6 +517,17 @@ void TestVerbApiRouteFollowsLimits::windowOtherWriterRefusedAtSend() {
     storePrefs(st.ini(), lower);
     QVERIFY2(st.sendRefusedAsRetired(0), qPrintable(st.panel->statusText()));
     QVERIFY(st.session->retired());
+}
+
+// MG-4105 FR-001, FR-002: Approved remote changed to Local only in the Models panel after the preview: the kept Claude API
+// session is retired at the change itself (not only at the next Send), and Send is refused, 0 adapter calls.
+void TestVerbApiRouteFollowsLimits::windowNetworkChangeRetiresPreview() {
+    Studio st;
+    QVERIFY(st.open());
+    QVERIFY(st.prepare());
+    st.w->models()->setNetworkMode(qt::NetworkMode::LocalOnly);
+    QVERIFY2(st.session->retired(), "the session built under Approved remote was not retired when Local only was chosen");
+    QVERIFY2(st.sendRefusedAsRetired(0), qPrintable(st.panel->statusText()));
 }
 
 MG_QTEST_MAIN(test_verb_api_route_follows_limits, TestVerbApiRouteFollowsLimits)

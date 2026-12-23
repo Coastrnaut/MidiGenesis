@@ -53,6 +53,9 @@ mg::ai::ModelsPageResponse HttpClaudeModelsPort::fetchPage(const std::string& ke
     hr.url = base + "/v1/models?" + QString::fromStdString(mg::ai::modelsPageQuery(afterId));
     hr.method = "GET";
     hr.network = connectCheckNetwork(cfg_.baseUrl);
+    hr.liveNetwork = cfg_.liveNetwork ? cfg_.liveNetwork
+                     : endpointIsLoopback(cfg_.baseUrl) ? NetworkSettingsSource{}
+                                                       : offlineStopsSource(QString(), hr.network);  // MG-4227
     hr.timeoutMs = cfg_.timeoutMs > 0 ? std::min(cfg_.timeoutMs, kConnectModelsTimeoutMs) : kConnectModelsTimeoutMs;
     hr.maxResponseBytes = kConnectModelsMaxBytes;
     hr.resolver = cfg_.resolver;

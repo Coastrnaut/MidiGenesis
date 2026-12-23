@@ -2,7 +2,8 @@
 // MG-3660: Create from the main text box with no song open. The AI verbs panel works on a temporary in-memory song; no
 // folder or file is written until the person applies a valid Create reply. Then a new song folder is made (in the songs
 // folder, named from the description with the quick start's rule), the document is attached there and the chart is
-// stored as its first version; the window closes. Close or an invalid reply writes nothing. One window at a time.
+// stored as its first version; the window closes. Close or an invalid reply writes no song. One window at a time.
+// MG-3939: when the song cannot be stored, the reply stays in the panel, and closing asks while no file holds it in full.
 #include <QDialog>
 #include <QString>
 
@@ -35,14 +36,20 @@ public:
     // MG-3665: the one new-song path (also Open in the "ask for N" view): a new folder in songsFolder named from title
     // with the quick start's rule (" 2", " 3", ... until free), the document attached there and the chart stored as its
     // first version. Returns the folder, or the reason (nothing attached when the folder cannot be made).
+    // MG-4146: `model` names the AI that wrote the chart: the first version is then the person's approval naming that
+    // model (shown and exported as AI work); without it the chart is stored as the person's file import.
     static Result<QString> storeChartSong(StudioDocument* doc, const QString& songsFolder, const QString& title,
-                                          const std::string& chartText, chart::Dialect dialect, const std::string& writer);
+                                          const std::string& chartText, chart::Dialect dialect, const std::string& writer,
+                                          const std::optional<ws::ProviderRef>& model = std::nullopt);
+
+    void reject() override;  // Close, Escape and the window's own button
 
 signals:
     void songStored(const QString& folder);  // the new song is attached and holds the chart
 
 private:
     void store();
+    void notStored(const QString& reason);
 
     StudioDocument* doc_;
     QString songsFolder_;

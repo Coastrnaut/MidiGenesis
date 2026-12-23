@@ -553,7 +553,13 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     mode_->setObjectName("networkMode");
     mode_->setAccessibleName(tr("Network mode"));
     mode_->addItem(tr("Offline (no network)"), int(qt::NetworkMode::Offline));
+    // MG-4227: what Offline means, also for work that is already running.
+    mode_->setItemData(0, tr("Nothing leaves this computer, and work that is already running is stopped. A model on this "
+                             "computer can still be found when you look for it."), Qt::ToolTipRole);
     mode_->addItem(tr("Local only (this machine)"), int(qt::NetworkMode::LocalOnly));
+    // MG-4279: Claude Code runs on this computer but sends to Anthropic, so it is stopped too.
+    mode_->setItemData(1, tr("Only a model on this computer or on an approved local server is used. Claude Code is refused, and stopped "
+                             "when it is running, because it sends to Anthropic."), Qt::ToolTipRole);
     mode_->addItem(tr("Approved remote providers (HTTPS allowlist)"), int(qt::NetworkMode::ApprovedRemote));
     mode_->setCurrentIndex(mode_->findData(int(net_.mode)));
     connect(mode_, &QComboBox::currentIndexChanged, this, [this](int i) { setNetworkMode(qt::NetworkMode(mode_->itemData(i).toInt())); });
@@ -971,6 +977,7 @@ QString ModelManager::testConnection() {
     cfg->timeoutMs = 10000;
     cfg->maxTokens = 8;
     qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: a status check; refused without a consent source when required)
+    o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile_);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
     o.entry = qt::ProviderEntryPoint::ModelsConnectionTest;
     o.local = *cfg;
     {  // RP-179 C12-R1: a non-loopback endpoint is billable; the studio prices and recorded unpriced approval apply

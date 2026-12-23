@@ -3,10 +3,16 @@
 //  - the panel runs an album brief on a worker thread and refreshes from the stored records while it runs and at the end;
 //  - its final view equals composer::albumLoopView read through a fresh store connection, and, when MG_WS names the
 //    midigenesis_ws binary (the registered backlog test), `studio auto album-status --album-run N` for the same run;
-//  - the curve has one point per album_check record; main's head is unchanged.
+//  - the curve has one point per album_check record; main's head is unchanged;
+//  - MG-4237: a run with the options this window gives keeps a repair that only flips the key estimate. The window runs
+//    offline, so the flipping repair comes from the mock script of tests/orchestration/recheck/key_flip, with every other
+//    option as the window set it. Control: the same run under estimate_v1 refuses that repair. Planted:
+//    planted-4237-window-old-rule.patch (the window's line removed) turns the test red.
 // The composer headers come before every Qt header (album.h has a member named `slots`).
 #include "midigenesis/composer/album_loop_view.h"
+#include "midigenesis/composer/autonomous_album.h"
 #include "mg_test_main.h"
+#include <QFile>
 #include <QListWidget>
 #include <QProcess>
 #include <QSignalSpy>
@@ -18,6 +24,7 @@
 #include "midigenesis/orchestration/autonomy_log.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/album_record.h"
+#include "midigenesis/workspace/store.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -30,6 +37,7 @@ class TestAlbumLoopPanel : public QObject {
 private slots:
     void panelMatchesStoredRunAndCli();
     void badBriefWritesNothing();
+    void keyFlipIsKeptAsInThisWindow();
 };
 
 namespace {
@@ -162,6 +170,53 @@ void TestAlbumLoopPanel::badBriefWritesNothing() {
     auto after = song->branches();
     QVERIFY(after.ok());
     QCOMPARE(after.value().size(), before.value().size());
+}
+
+void TestAlbumLoopPanel::keyFlipIsKeptAsInThisWindow() {
+    const QString flip = QStringLiteral(MG_SOURCE_DIR "/tests/orchestration/recheck/key_flip/");
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    composer::AlbumRunOptions window;
+    {
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(dir.path() + QStringLiteral("/p")).ok());
+        AlbumLoopPanel panel(doc.workspaceService(), doc.workerStoreFactory());
+        QVERIFY(panel.runOptions() == nullptr);
+        panel.setBriefPath(flip + QStringLiteral("album.json"));
+        QSignalSpy done(&panel, &AlbumLoopPanel::finished);
+        QVERIFY2(panel.start(), qPrintable(panel.statusText()));
+        QVERIFY(done.wait(600000) || done.count() == 1);
+        QVERIFY2(done.at(0).at(0).toBool(), qPrintable(panel.statusText()));
+        QVERIFY(panel.runOptions() != nullptr);
+        window = *panel.runOptions();
+    }
+    QFile f(flip + QStringLiteral("album.scripts.json"));
+    QVERIFY(f.open(QIODevice::ReadOnly));
+    auto j = Json::parse(f.readAll().toStdString());
+    QVERIFY(j.ok());
+    auto scripts = composer::albumScriptsFromJson(j.value());
+    QVERIFY(scripts.ok());
+    window.provider = "mock";
+    window.mockScripts = scripts.value();
+
+    // The number of repairs refused only because the key estimate flipped, and whether t2 was repaired at all.
+    const auto refusedForTheKey = [](const composer::AlbumRunOptions& o, bool& repaired) -> int {
+        ws::MemoryWorkspaceStore store;
+        if (!ws::WorkspaceService::create(store, "Key flip").ok()) return -1;
+        auto run = composer::runAlbumOnStore(store, o);
+        if (!run.ok()) return -1;
+        repaired = false;
+        for (const auto& r : run.value().repairs) repaired = repaired || r.track == "t2";
+        return static_cast<int>(run.value().keyHints.size());
+    };
+    bool repaired = false;
+    composer::AlbumRunOptions old = window;
+    old.keyRecheck = orch::KeyRecheckRule::EstimateV1;
+    const int underTheOldRule = refusedForTheKey(old, repaired);
+    QVERIFY2(repaired && underTheOldRule >= 1, qPrintable(QStringLiteral("the fixture must flip the estimate under the old rule: %1").arg(underTheOldRule)));
+    const int inThisWindow = refusedForTheKey(window, repaired);
+    QVERIFY(repaired);
+    QVERIFY2(inThisWindow == 0, qPrintable(QStringLiteral("repairs refused only for the flipped key estimate: %1").arg(inThisWindow)));
 }
 
 MG_QTEST_MAIN(test_album_loop_panel, TestAlbumLoopPanel)

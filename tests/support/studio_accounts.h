@@ -9,7 +9,9 @@
 #include <QDir>
 #include <QFile>
 #include <QNetworkProxy>
+#include <QPlainTextEdit>
 #include <QSettings>
+#include <QSpinBox>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>

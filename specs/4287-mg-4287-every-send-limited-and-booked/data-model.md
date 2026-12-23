@@ -8,7 +8,7 @@ No new table and no new field.
 |---|---|
 | Provider studio, Check status | `status_check` (new) |
 | Models panel, Test connection | `connection_test` (new) |
-| Composer session | `composer_session` (as before) |
+| Composer session | the role that asked (MG-833: the request carries its role); `composer_session` only for a request without one, as before |
 
 Life of an entry, as before: reserved at the highest possible cost, marked as sent, completed with the reported use. An entry left
 open by a crash is marked uncertain at the next start and stays charged.

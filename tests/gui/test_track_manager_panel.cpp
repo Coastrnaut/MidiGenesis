@@ -9,6 +9,7 @@
 #include <QListWidget>
 #include <QPushButton>
 #include <QSpinBox>
+#include <QTemporaryDir>
 #include <QtTest>
 
 #include "accessible_naming.h"
@@ -149,6 +150,37 @@ private slots:
         QCOMPARE(dump(doc.comp()), before);  // colour never touches the song
         panel.findChild<QPushButton*>("trackManagerResetColor")->click();
         QVERIFY(!layers.find(c.tracks[0].id)->color.has_value());
+    }
+
+    void groupOfALockedTrack_data() {
+        QTest::addColumn<bool>("folder");
+        QTest::newRow("classic song") << false;
+        QTest::newRow("song folder, stored after 500 ms") << true;
+    }
+
+    // MG-3938: the group of a locked track can be set in both kinds of song, and Undo takes it back.
+    void groupOfALockedTrack() {
+        QFETCH(bool, folder);
+        QTemporaryDir dir;
+        StudioDocument doc;
+        if (folder) QVERIFY(doc.attachWorkspace(dir.path(), "Group").ok());
+        Composition c = song();
+        c.tracks[0].locked = true;
+        QVERIFY(doc.loadSong(c, "load").ok());
+        if (folder) QVERIFY(doc.setAutosaveOptions({500, 2000}).ok());
+        const std::string before = dump(doc.comp());
+        auto layers = roll::TrackLayerModel::fromSong(doc.comp()).value();
+        TrackManagerPanel panel(&doc, &layers);
+        panel.findChild<QListWidget*>("trackManagerList")->setCurrentRow(0);
+        panel.findChild<QLineEdit*>("trackManagerGroup")->setText("Band");
+        panel.findChild<QPushButton*>("trackManagerSetGroup")->click();
+        QCOMPARE(QString::fromStdString(doc.comp().tracks[0].group), QString("Band"));
+        QTRY_VERIFY_WITH_TIMEOUT(!folder || !doc.dirty(), 10000);
+        QCOMPARE(QString::fromStdString(doc.comp().tracks[0].group), QString("Band"));
+        doc.undo();
+        QCOMPARE(dump(doc.comp()), before);
+        doc.redo();
+        QCOMPARE(QString::fromStdString(doc.comp().tracks[0].group), QString("Band"));
     }
 
     void addTrack() {

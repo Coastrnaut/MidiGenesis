@@ -91,6 +91,9 @@ public:
     // `current` (reason better; MG-1256 with the novelty guard: or equal with strictly higher known novelty, reason
     // better_novelty); else -1 with reason guard (every pool candidate rejected by the guard) or not_better.
     int select(const LoopCandidate& current, const std::vector<LoopCandidate>& pool, std::string& reason) override;
+    // MG-4124: when no selection ran, the last report becomes the archive of the kept song alone (one row, its novelty,
+    // not decided); after a selection the report stays that of the last selection. The held archive is not changed.
+    void finished(const LoopCandidate& kept) override;
     std::vector<std::string> fallbacks() const;  // archive revisions after the best
     const std::vector<LoopCandidate>& archive() const { return held_; }
     const ArchiveReport& lastReport() const { return last_; }
@@ -99,6 +102,7 @@ private:
     ArchiveSettings s_;
     std::vector<LoopCandidate> held_;
     ArchiveReport last_;
+    bool selected_ = false;  // MG-4124: select() ran at least once
     std::map<std::string, analysis::InvariantFingerprint> prints_;
     std::map<std::string, std::optional<double>> novelty_;  // MG-1256 cache by revision
 };

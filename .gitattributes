@@ -9,6 +9,7 @@ specs/*/evidence/**/*.json text=auto eol=lf
 tests/fixtures/musicxml/xsd-4.0/*.xsd -text
 # MG-102 MusicXML fixture project (research mismatch item 10): its header pins the SHA-256 of the exact LF body
 tests/fixtures/musicxml/*.mgproj -text
+tests/fixtures/midi_export/*.mgproj -text
 # MG-648 planted export fixture: its header pins the SHA-256 of the exact LF body; the golden report is compared exactly
 tests/fixtures/r6_export/* -text
 # MG-300 sample MGL plan: compiled as-is by the documented examples and the MGL tests

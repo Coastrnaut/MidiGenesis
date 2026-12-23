@@ -112,6 +112,7 @@ ClaudeBatchRoute::Answer ClaudeBatchRoute::call(const QByteArray& method, const 
     hr.url = url;
     hr.method = method;
     hr.network = cfg_.network;
+    hr.liveNetwork = cfg_.liveNetwork;  // MG-2335
     hr.timeoutMs = cfg_.timeoutMs;
     hr.maxResponseBytes = maxBytes;
     hr.body = body;

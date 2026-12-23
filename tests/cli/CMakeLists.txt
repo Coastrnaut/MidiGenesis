@@ -847,7 +847,8 @@ set_tests_properties(cli.compile_base_controllers_function cli.compile_base_cont
     TIMEOUT 600 PASS_REGULAR_EXPRESSION "compile_base_controllers_check: OK")
 
 # MG-3558: every command that writes a song checks all locks before saving: the shared check with each kind of lock, then the
-# commands (beat-feel keeps; pipeline, mgl patch and mgl compile --base refuse, no file). Written and compiled, not run.
+# commands (beat-feel keeps; pipeline, mgl patch and mgl compile --base refuse, no file). MG-3936 adds kick-lock and the
+# reviewed list of functions that write a song, MG-3937 shape, harmonize and restyle.
 mg_test_program(mg_core_tests locks_before_saving_check "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/locks_before_saving_check.cpp")
 target_link_libraries(locks_before_saving_check PRIVATE mg_core mg_test_harness)
 target_include_directories(locks_before_saving_check PRIVATE "${MG_TEST_HARNESS_DIR}")
@@ -855,7 +856,9 @@ mg_apply_flags(locks_before_saving_check)
 add_test(NAME cli.locks_before_saving_function COMMAND mg_core_tests locks_before_saving_check function)
 add_test(NAME cli.locks_before_saving_commands COMMAND mg_core_tests locks_before_saving_check commands
     $<TARGET_FILE:midigenesis> "${CMAKE_CURRENT_BINARY_DIR}/locks_before_saving")
-set_tests_properties(cli.locks_before_saving_function cli.locks_before_saving_commands PROPERTIES
+add_test(NAME cli.locks_before_saving_writers COMMAND mg_core_tests locks_before_saving_check writers
+    "${PROJECT_SOURCE_DIR}/src/cli" "${CMAKE_CURRENT_SOURCE_DIR}/cli/song_writers.tsv")
+set_tests_properties(cli.locks_before_saving_function cli.locks_before_saving_commands cli.locks_before_saving_writers PROPERTIES
     TIMEOUT 600 PASS_REGULAR_EXPRESSION "locks_before_saving_check: OK")
 # MG-1469: `midigenesis harmonize` (a chord track under a melody). Written and compiled, not run.
 add_test(NAME cli.harmonize COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
@@ -870,6 +873,14 @@ mg_apply_flags(mcp_melody_harmonize_check)
 add_test(NAME mcp.melody_harmonize COMMAND mg_core_tests mcp_melody_harmonize_check $<TARGET_FILE:midigenesis>
          "${CMAKE_CURRENT_BINARY_DIR}/mcp_melody_harmonize")
 set_tests_properties(mcp.melody_harmonize PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mcp_melody_harmonize_check: OK")
+# MG-4140: key pressure follows the note map, by the command and by export.lanes, read back; no-map bytes as the base build.
+mg_test_program(mg_core_tests mcp_lanes_pressure_check ${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/mcp_lanes_pressure_check.cpp)
+target_link_libraries(mcp_lanes_pressure_check PRIVATE mg_mcp mg_core)
+target_include_directories(mcp_lanes_pressure_check PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/support)
+mg_apply_flags(mcp_lanes_pressure_check)
+add_test(NAME mcp.lanes_pressure COMMAND mg_core_tests mcp_lanes_pressure_check $<TARGET_FILE:midigenesis>
+         "${CMAKE_CURRENT_BINARY_DIR}/mcp_lanes_pressure" "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/lanes")
+set_tests_properties(mcp.lanes_pressure PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mcp_lanes_pressure_check: OK")
 # MG-1473: `midigenesis restyle` (selected bars, motif relations kept). Written and compiled, not run.
 add_test(NAME cli.restyle COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
     "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
@@ -994,6 +1005,32 @@ if(TARGET midigenesis_ws AND TARGET midigenesis)
         set_tests_properties(backlog.r8_469.${_mg_case} PROPERTIES TIMEOUT 900
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     endforeach()
+endif()
+# MG-4163: the four MIDI checks on the user's way (validate and adherence --findings; files planted by midi_checks_seen_check).
+if(TARGET midigenesis)
+    add_test(NAME cli.midi_checks_seen
+        COMMAND ${CMAKE_COMMAND} "-DTOOL=$<TARGET_FILE:mg_core_tests>" "-DMG=$<TARGET_FILE:midigenesis>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4163_midi_checks" -P "${PROJECT_SOURCE_DIR}/tests/cli/midi_checks_seen.cmake")
+    set_tests_properties(cli.midi_checks_seen PROPERTIES TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
+# MG-4193: `midigenesis export` names every value it limits (four planted values) and keeps the bytes of a valid song.
+if(TARGET midigenesis)
+    add_test(NAME cli.midi_value_limits
+        COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DSRC=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4193_value_limits" -P "${PROJECT_SOURCE_DIR}/tests/cli/midi_value_limits.cmake")
+    set_tests_properties(cli.midi_value_limits PROPERTIES TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
+# MG-4193: every place that writes MIDI is listed with what it tells the person; a new one without the report is red (source text only).
+add_test(NAME cli.midi_writers_report COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/cli/midi_writers_report.cmake")
+# MG-4125: `midigenesis analyze` on the guide's MPE example lists the pressure and MPE counts; a plain song has none.
+if(TARGET midigenesis)
+    add_test(NAME cli.analyze_expression
+        COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DSRC=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4125_analyze_expression" -P "${PROJECT_SOURCE_DIR}/tests/cli/analyze_expression.cmake")
+    set_tests_properties(cli.analyze_expression PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "analyze_expression: OK"
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 # MG-729: the operator wrapper end to end (runner self-test E93 on the planted root through op plan and op run,
 # `studio info` through midigenesis_ws, the session verbs and tampered copies); cmake -P, offline.
@@ -1721,6 +1758,9 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     mg_apply_flags(studio_song_launch)
     add_test(NAME cli.studio_song_launch COMMAND mg_qt_tests studio_song_launch "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/studio_song_launch")
     set_tests_properties(cli.studio_song_launch PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_launch: OK" TIMEOUT 600 ENVIRONMENT "${_mg_script_env}")
+    # MG-4205 cli.mg4205.cut_privacy: after a cut plan reply, no file in the song folder holds a byte of the reply's text.
+    add_test(NAME cli.mg4205.cut_privacy COMMAND mg_qt_tests studio_song_launch "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/mg4205_cut_privacy" cut)
+    set_tests_properties(cli.mg4205.cut_privacy PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_launch: OK" TIMEOUT 600 ENVIRONMENT "${_mg_script_env}")
     mg_test_program(mg_qt_tests r6_studio_script_kill_census cli/studio/script/kill_census.cpp)
     target_link_libraries(r6_studio_script_kill_census PRIVATE mg_core mg_ws_cli Qt6::Core)
     mg_apply_flags(r6_studio_script_kill_census)
@@ -1784,6 +1824,10 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     # timing assertion.
     set_tests_properties(cli.r6_studio_edit PROPERTIES TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_R6_STUDIO_EDIT_TRANSCRIPT=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_edit_transcript.txt")
+    # MG-3928 FR-005: a region lock holds against `studio edit apply` (exit 7, ws.service.locked, the lock named).
+    add_test(NAME backlog.mg_3928.ac04_cli COMMAND mg_qt_tests r6_studio_edit regionLockRefusedByStudioEdit)
+    set_tests_properties(backlog.mg_3928.ac04_cli PROPERTIES TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
 # MG-747 (R6-159) mcp.r6_critique_check: the read-only MCP tool evaluate.critique_support through the real McpServer
@@ -2157,6 +2201,7 @@ if(TARGET midigenesis_ws)
     foreach(_mg_auto_check auto_novelty_guard auto_regressions_refused auto_loop_counts)  # MG-1958: auto_loop_counts
         add_test(NAME cli.${_mg_auto_check}
             COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DSCRIPTS=${_mg_auto_scripts}"
+                    "-DTIE=${MG_FIXTURE_DIR}/mg4124/novelty_tie_repair.json"  # MG-4124: read by auto_novelty_guard only
                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/${_mg_auto_check}" -P "${PROJECT_SOURCE_DIR}/tests/cli/${_mg_auto_check}.cmake")
         set_tests_properties(cli.${_mg_auto_check} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg_auto_check}: OK" TIMEOUT 900
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")

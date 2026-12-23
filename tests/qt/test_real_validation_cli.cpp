@@ -7,8 +7,12 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QProcess>
 #include <QTemporaryDir>
 #include <QtTest>
+#include <atomic>
+#include <chrono>
+#include <thread>
 
 #include "../tools/real_validation.h"
 #include "midigenesis/ai/key_ring.h"
@@ -53,6 +57,24 @@ QStringList fakeSingle() {
     return {"--cli-program", QStringLiteral(MG_FAKE_CLAUDE), "--cli-program-args", QStringLiteral(MG_FAKE_CLAUDE_PROGRAM), "--cli-version",
             "0.0.0-fake (test)"};
 }
+// MG-4116: the stand-in's own --help text, `add` appended and the lines naming `leaveOut` removed, saved as a --cli-help file.
+QStringList helpFile(const QString& path, const QByteArray& leaveOut = {}, const QByteArray& add = {}) {
+    QProcess p;
+    p.start(QStringLiteral(MG_FAKE_CLAUDE), {QStringLiteral(MG_FAKE_CLAUDE_PROGRAM), "--help"});
+    if (!p.waitForFinished(20000)) return {};
+    QByteArray text;
+    for (const QByteArray& line : p.readAllStandardOutput().split('\n'))
+        if (leaveOut.isEmpty() || !line.contains(leaveOut + ' ')) text += line + '\n';
+    QFile f(path);
+    if (!f.open(QIODevice::WriteOnly) || f.write(text + add) < 0) return {};
+    return {"--cli-help", path};
+}
+bool hasFlag(const Json& argv, const std::string& flag, const std::string& value = {}) {
+    const auto& a = argv.asArray();
+    for (std::size_t i = 0; i < a.size(); ++i)
+        if (a[i].asString() == flag && (value.empty() || (i + 1 < a.size() && a[i + 1].asString() == value))) return true;
+    return false;
+}
 // The tool-loop fake (group B) and its bridge.
 QStringList fakeLoop() {
     return {"--cli-loop-program", QStringLiteral(MG_QT_TESTS_EXE), "--cli-loop-program-args", "cli_bridge_fake_claude",
@@ -72,6 +94,9 @@ private slots:
     void toolUseRunsOnTheLoopFake();
     void aisongRunsOnBothFakes();
     void dryRunListsTheCliPlan();
+    void maxTurnsOnlyWhenTheHelpListsIt();
+    void updatedProgramStartsNothing();
+    void updatedProgramStartsNoToolLoop();
     void usageStopAndLedger();
     void resumeWithoutResending();
     void loopsNeedTheirLinesOnDisk();
@@ -208,10 +233,9 @@ void TestRealValidationCli::toolUseRunsOnTheLoopFake() {
         QCOMPARE(c["loop"]["turns_counted_by"].asString(), std::string("cli"));
         QVERIFY(c["loop"]["census"].isObject());
         QVERIFY(c["loop_budget_pair"]["comparable"].asBool());
-        bool maxTurns = false;
         const auto& argv = c["loop"]["argv"].asArray();
-        for (std::size_t i = 0; i + 1 < argv.size(); ++i) maxTurns = maxTurns || (argv[i].asString() == "--max-turns" && argv[i + 1].asString() == "5");
-        QVERIFY(maxTurns);
+        QVERIFY(!hasFlag(c["loop"]["argv"], "--max-turns"));  // MG-4116: no help was read, so nothing confirms the flag
+        QCOMPARE(c["loop"]["max_turns_control"].asString(), std::string("enforced_by_parent"));
         bool noSessionPersistence = false;
         for (const auto& x : argv) noSessionPersistence = noSessionPersistence || x.asString() == "--no-session-persistence";
         QVERIFY(noSessionPersistence);  // the isolation flags reach the loop's command line (Q8)
@@ -233,6 +257,137 @@ void TestRealValidationCli::aisongRunsOnBothFakes() {
     QCOMPARE(r["loop_turn_budget"].asInt(), std::int64_t(3));
     QCOMPARE(r["turns_counted_by"].asString(), std::string("cli"));
     QVERIFY(r["cli"]["cells"].asInt() >= 1);
+}
+
+// MG-4116 (FR-005): --max-turns is passed, to a single request and to a tool loop, only when the recorded help lists it.
+void TestRealValidationCli::maxTurnsOnlyWhenTheHelpListsIt() {
+    struct Row {
+        const char* name;
+        QStringList help;
+        const char* source;
+        bool passed;
+    };
+    const std::vector<Row> rows = {{"none", {}, "no help read", false},
+                                   {"full", helpFile(path("help-full.txt")), "help_file", true},
+                                   {"lacking", helpFile(path("help-lacking.txt"), "--max-turns"), "help_file", false}};
+    QCOMPARE(rows[1].help.size(), qsizetype(2));
+    for (const Row& row : rows) {
+        const QStringList common = QStringList{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--variant", "tool_use", "--windows",
+                                               "first-window-per-track", "--loop-turn-budget", "5"} + fakeSingle() + fakeLoop() + row.help;
+        const QString dry = path(QStringLiteral("mt-dry-") + row.name);
+        QCOMPARE(run("fullsong", common + QStringList{"--dry-run", "yes", "--out", dry}), 0);
+        const Json plan = readJson(QDir(dry).filePath("dry-run.json"))["cli_plan"];
+        QCOMPARE(plan["flag_support"]["source"].asString(), std::string(row.source));
+        QVERIFY(plan["single_turn"]["argv"].asArray().size() > 4);
+        QCOMPARE(hasFlag(plan["single_turn"]["argv"], "--max-turns", "1"), row.passed);
+        QCOMPARE(hasFlag(plan["single_turn"]["argv"], "--max-turns"), row.passed);
+        QCOMPARE(hasFlag(plan["loop"]["argv_template"], "--max-turns"), row.passed);
+        if (row.help.isEmpty()) QVERIFY(!hasFlag(plan["single_turn"]["argv"], "--effort"));
+        const QString out = path(QStringLiteral("mt-") + row.name);
+        const int code = run("fullsong", common + QStringList{"--repairs", "0", "--critique", "0", "--out", out, "--work", out + "-work"});
+        QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
+        int loops = 0;
+        for (const auto& c : readLines(QDir(out).filePath("cli-cells.jsonl"))) {
+            if (c["kind"].asString() != "loop") continue;
+            ++loops;
+            QCOMPARE(hasFlag(c["loop"]["argv"], "--max-turns", "5"), row.passed);
+            QCOMPARE(c["loop"]["max_turns_control"].asString(), std::string(row.passed ? "passed" : "enforced_by_parent"));
+        }
+        QVERIFY(loops > 0);
+    }
+}
+
+// MG-4116: the recorded help counts for one program file. Claude Code updates itself after the run's first request (its file is
+// renamed away and another one put in its place, as an updater does while the old one may still run): nothing starts from the
+// new file, and the run stops with the refusal.
+void TestRealValidationCli::updatedProgramStartsNothing() {
+    const QString copy = path("claude-copy.exe"), newer = path("claude-newer.exe"), out = path("updated");
+    for (const QString& p : {copy, newer}) {
+        QVERIFY(QFile::copy(QStringLiteral(MG_FAKE_CLAUDE), p));
+        (void)QFile(p).setPermissions(QFile(p).permissions() | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+    }
+    QFile f(newer);
+    QVERIFY(f.open(QIODevice::Append) && f.write("updated") == 7);
+    f.close();
+    const QStringList help = helpFile(path("help-updated.txt"));
+    QCOMPARE(help.size(), qsizetype(2));
+    std::atomic<bool> done{false}, updated{false};
+    std::thread updater([&] {
+        while (!done && !updated) {
+            if (readAll(QDir(out).filePath("cli-cells.jsonl")).contains('\n'))
+                updated = QFile::rename(copy, copy + ".old") && QFile::rename(newer, copy);
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+    });
+    const int code = run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--variant", "plan_only", "--windows",
+                                                 "first-window-per-track", "--repairs", "0", "--critique", "0", "--out", out, "--work", path("updated-work"),
+                                                 "--cli-program", copy, "--cli-program-args", QStringLiteral(MG_FAKE_CLAUDE_PROGRAM), "--cli-version",
+                                                 "0.0.0-fake (test)"} + help);
+    done = true;
+    updater.join();
+    QVERIFY(updated);
+    QVERIFY(code != 0);
+    const auto cells = readLines(QDir(out).filePath("cli-cells.jsonl"));
+    QVERIFY(cells.size() >= 2);
+    // The first request after the update is refused with the reason and stops the run. The windows after it are recorded as
+    // not started, with "real.halted".
+    std::size_t refusedAt = 0;
+    while (refusedAt < cells.size() && cells[refusedAt]["failure_code"].asString() != "cli.flags_missing") ++refusedAt;
+    QVERIFY2(refusedAt >= 1 && refusedAt < cells.size(), cells.back().dump().c_str());
+    for (std::size_t i = 0; i < refusedAt; ++i) QVERIFY2(cells[i]["started"].asBool(), cells[i].dump().c_str());
+    for (std::size_t i = refusedAt; i < cells.size(); ++i) {
+        QVERIFY2(!cells[i]["started"].asBool(true), cells[i].dump().c_str());
+        if (i > refusedAt) QCOMPARE(cells[i]["failure_code"].asString(), std::string("real.halted"));
+    }
+    QCOMPARE(readJson(QDir(out).filePath("result.json"))["stop_reason"].asString(), std::string("cli.flags_missing"));
+}
+
+// MG-4116 (T035): the same for tool loops. The tool-loop stand-in is the run's own --cli-program here, as Claude Code is in a
+// real run, and it is updated once the first loop's record is on disk: that loop ran, every loop after the update is refused.
+void TestRealValidationCli::updatedProgramStartsNoToolLoop() {
+    const QString copy = path("loop-copy.exe"), newer = path("loop-newer.exe"), out = path("updated-loop");
+    for (const QString& p : {copy, newer}) {
+        QVERIFY(QFile::copy(QStringLiteral(MG_QT_TESTS_EXE), p));
+        (void)QFile(p).setPermissions(QFile(p).permissions() | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+    }
+    QFile f(newer);
+    QVERIFY(f.open(QIODevice::Append) && f.write("updated") == 7);
+    f.close();
+    const QStringList help = helpFile(path("help-updated-loop.txt"));
+    QCOMPARE(help.size(), qsizetype(2));
+    std::atomic<bool> done{false}, updated{false};
+    std::thread updater([&] {
+        while (!done && !updated) {
+            if (readAll(QDir(out).filePath("cli-cells.jsonl")).contains('\n'))
+                updated = QFile::rename(copy, copy + ".old") && QFile::rename(newer, copy);
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+    });
+    const int code = run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--variant", "tool_use", "--windows",
+                                                 "first-window-per-track", "--repairs", "0", "--critique", "0", "--loop-turn-budget", "3", "--out", out,
+                                                 "--work", path("updated-loop-work"), "--cli-program", copy, "--cli-program-args",
+                                                 "cli_bridge_fake_claude", "--cli-version", "0.0.0-fake (test)", "--cli-bridge-program",
+                                                 QStringLiteral(MG_QT_TESTS_EXE), "--cli-bridge-args", "cli_bridge_server"} + help);
+    done = true;
+    updater.join();
+    QVERIFY(updated);
+    QCOMPARE(code, 3);
+    int started = 0, refused = 0;
+    for (const auto& c : readLines(QDir(out).filePath("cli-cells.jsonl"))) {
+        QCOMPARE(c["kind"].asString(), std::string("loop"));
+        if (c["failure_code"].asString() == "cli.flags_missing") {
+            ++refused;
+            QVERIFY(!c["started"].asBool(true) && !c["loop"].isObject());
+        } else {
+            ++started;
+            QVERIFY2(refused == 0 && c["loop"]["argv"].isArray(), c.dump().c_str());  // nothing starts once one loop was refused
+        }
+    }
+    QVERIFY(started >= 1);
+    QVERIFY(refused >= 1);
+    const Json r = readJson(QDir(out).filePath("result.json"));
+    QCOMPARE(r["cli"]["loops"].asInt(), static_cast<std::int64_t>(started));
+    QCOMPARE(r["stop_reason"].asString(), std::string("cli.flags_missing"));
 }
 
 // MG-1216 acceptance: the dry plan lists the command lines, the bridge, the tools and the bounds; nothing is started.

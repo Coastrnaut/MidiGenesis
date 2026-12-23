@@ -126,7 +126,20 @@ private slots:
         QCOMPARE(QString::fromStdString(out.callRecord["reply_kept"].asString()), QString("unused_after_cancel"));
         QVERIFY(!out.replyPath.isEmpty());
         QCOMPARE(fileText(out.replyPath), QString::fromStdString(expected));
+        QVERIFY(out.stoppedWithReply);
         QCOMPARE(r.route->programStarts(), 1);
+        // MG-4046: the reply cannot be saved (a file stands where its folder goes); the outcome still says that it arrived.
+        Rig b;
+        b.open("success.jsonl", "hang", 10000);
+        const QString folder = CliStudioRoute::providerFolder(b.project());
+        QVERIFY(QDir().mkpath(folder));
+        QFile block(folder + "/replies");
+        QVERIFY(block.open(QIODevice::WriteOnly) && block.write("x") == 1);
+        block.close();
+        const auto unsaved = b.sendWithCancelAfterReplay();
+        QVERIFY(unsaved.started && !unsaved.response.ok);
+        QVERIFY(unsaved.replyPath.isEmpty());
+        QVERIFY(unsaved.stoppedWithReply);
         // Cancel with a stream cut off before its result line: a plain cancel, no reply file.
         Rig c;
         c.open("truncated.jsonl", "hang", 10000);
@@ -134,7 +147,7 @@ private slots:
         QVERIFY(plain.started && !plain.response.ok);
         QCOMPARE(QString::fromStdString(plain.callRecord["run_end"].asString()), QString("cancelled"));
         QVERIFY(!plain.callRecord.contains("reply_kept"));
-        QVERIFY(plain.replyPath.isEmpty());
+        QVERIFY(plain.replyPath.isEmpty() && !plain.stoppedWithReply);
         QCOMPARE(c.route->programStarts(), 1);
         qInfo("mg4067 ac02: cancel after the result keeps the reply unused; cancel before it is a plain cancel");
     }

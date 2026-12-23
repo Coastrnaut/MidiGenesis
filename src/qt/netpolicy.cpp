@@ -13,6 +13,8 @@
 #include <algorithm>
 #include <optional>
 
+#include <memory>
+
 namespace mg::qt {
 
 namespace {
@@ -248,6 +250,39 @@ void saveNetworkSettings(QSettings& st, const NetworkSettings& n) {
     st.setValue("network/mode", networkModeName(n.mode));
     st.setValue("network/allowlist", QString::fromUtf8(QJsonDocument(arr).toJson(QJsonDocument::Compact)));
     st.setValue("network/localProfiles", QString::fromUtf8(QJsonDocument(profiles).toJson(QJsonDocument::Compact)));
+}
+
+NetworkSettingsSource perUserNetworkSettingsSource(QString settingsFile) {
+    return [settingsFile]() -> std::optional<NetworkSettings> {
+        std::unique_ptr<QSettings> st(settingsFile.isEmpty() ? new QSettings() : new QSettings(settingsFile, QSettings::IniFormat));
+        if (st->status() != QSettings::NoError) return std::nullopt;
+        return loadNetworkSettings(*st);
+    };
+}
+
+NetworkSettingsSource offlineStopsSource(QString settingsFile, NetworkSettings setup) {
+    return offlineStopsSource(
+        [settingsFile] { return settingsFile.isEmpty() ? std::make_unique<QSettings>() : std::make_unique<QSettings>(settingsFile, QSettings::IniFormat); },
+        std::move(setup));
+}
+NetworkSettingsSource offlineStopsSource(std::function<std::unique_ptr<QSettings>()> open, NetworkSettings setup) {
+    return [open = std::move(open), setup = std::move(setup)]() -> std::optional<NetworkSettings> {
+        const std::unique_ptr<QSettings> st = open();
+        if (st->status() != QSettings::NoError) return std::nullopt;
+        if (networkModeStored(*st) && loadNetworkSettings(*st).mode == NetworkMode::Offline) return NetworkSettings{};
+        return setup;
+    };
+}
+
+PolicyDecision evaluateAtSendTime(const QString& url, const NetworkSettings& setup, const NetworkSettingsSource& live) {
+    PolicyDecision s = evaluateEndpoint(url, setup);
+    if (!s.allowed || !live) return s;
+    const NetworkSettings now = live().value_or(NetworkSettings{});
+    PolicyDecision l = evaluateEndpoint(url, now);
+    if (l.allowed) return s;
+    l.reason += QStringLiteral(" (network settings changed after the work started)");
+    l.toolTime = true;
+    return l;
 }
 
 }  // namespace mg::qt

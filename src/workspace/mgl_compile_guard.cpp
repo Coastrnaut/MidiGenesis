@@ -20,12 +20,16 @@ CompileGuardDecision compileGuard(const CompileGuardInput& in) {
                 "Run a dry run of this plan against the current song first; nothing was compiled."};
     const bool replacesForeignMusic =
         in.planState == PlanState::Detached || (in.planState == PlanState::None && in.songHasNotes);
-    if (replacesForeignMusic && !in.confirmed) {
-        const std::string what = in.planState == PlanState::Detached
-                                     ? "Compiling replaces the notes you edited by hand since the plan was last compiled"
-                                     : "Compiling replaces the music in the song, which was not made by this plan";
+    const bool dropsWords = !in.fittedWords.empty();  // MG-4123
+    if ((replacesForeignMusic || dropsWords) && !in.confirmed) {
+        std::string what;
+        if (replacesForeignMusic)
+            what = in.planState == PlanState::Detached ? "Compiling replaces the notes you edited by hand since the plan was last compiled"
+                                                       : "Compiling replaces the music in the song, which was not made by this plan";
+        if (dropsWords) what += (what.empty() ? "Compiling drops" : ", and drops") + (" the words fitted to the melody (" + in.fittedWords + ")");
         return {CompileGuardOutcome::NeedsConfirmation, "mgl.panel.confirm_replace",
-                what + ". The current version stays in the history (Undo returns to it). Press Apply again to compile."};
+                what + ". The current version stays in the history" + (dropsWords ? " with these words" : "") +
+                    " (Undo returns to it). Press Apply again to compile."};
     }
     return {CompileGuardOutcome::Allowed, {}, {}};
 }

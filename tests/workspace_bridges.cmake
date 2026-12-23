@@ -90,6 +90,12 @@ mg_apply_flags(mcp_sent_names_check)
 mg_test_stamp_command(backlog.mg_3551.ac03_mcp_names_are_plain _mg_stamped_cmd mg_core_tests mcp_sent_names_check)
 add_test(NAME backlog.mg_3551.ac03_mcp_names_are_plain COMMAND ${_mg_stamped_cmd})
 set_tests_properties(backlog.mg_3551.ac03_mcp_names_are_plain PROPERTIES PASS_REGULAR_EXPRESSION "mcp_sent_names_check: OK")
+# MG-4172: the MG-214 form review from `studio analyze form-review` and MCP `score.form`, equal to the library's (Qt-free).
+mg_test_program(mg_core_tests mg4172_form_review_check core_standalone/mg4172_form_review_check.cpp)
+target_link_libraries(mg4172_form_review_check PRIVATE mg_studio_cli mg_mcp mg_core)
+mg_apply_flags(mg4172_form_review_check)
+add_test(NAME core.mg4172_form_review COMMAND mg_core_tests mg4172_form_review_check)
+set_tests_properties(core.mg4172_form_review PROPERTIES PASS_REGULAR_EXPRESSION "mg4172_form_review_check: OK" TIMEOUT 300)
 # MG-3757: over MCP a song is created, revised and committed by id; no path; a role-restricted session only proposes (Qt-free).
 mg_test_program(mg_core_tests mcp_session_song_check core_standalone/mcp_session_song_check.cpp)
 target_link_libraries(mcp_session_song_check PRIVATE mg_mcp)

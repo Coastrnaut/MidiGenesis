@@ -98,7 +98,7 @@ A key file is loaded. The person opens Connect AI, pastes a key and connects. Fr
 
 ### Functional Requirements
 
-- **FR-001**: Every Claude request of the Create page, Vary, Regenerate and Revise with AI MUST use the key of the account
+- **FR-001**: Every Claude API request of the Create page, the AI verb panel, Vary, Regenerate and Revise with AI MUST use the key of the account
   that is chosen in the Models panel, by the rule of the user guide: explicit choice, then the key file's first account,
   then the Credential Manager key.
 - **FR-002**: When an account of a key file is chosen by that rule and cannot be used (file missing, unreadable, without
@@ -132,6 +132,6 @@ A key file is loaded. The person opens Connect AI, pastes a key and connects. Fr
 
 - The e-mail address of the account may be shown to the person: the Models panel shows it already.
 - The Create page does not move on to another account by itself after a rejected key; only Compose does that, and says so.
-- Compose, the composer session and the provider status check also use the Credential Manager key when the chosen key file
-  is missing, with a note only in the Models panel. That is a separate finding for the lead and is not changed here.
+- Compose, the composer session, the Provider studio's status check and its batch follow the same rule through MG-4286; they are not
+  part of this feature.
 - The user guide already describes the rule; another branch is rewriting its sentences on today's behaviour.

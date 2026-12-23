@@ -34,6 +34,7 @@
 #include "midigenesis/timeline/range.h"
 #include "midigenesis/timeline/selection.h"
 #include "studio_shell.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/parser.h"
@@ -108,6 +109,8 @@ private slots:
     void rejectDropsTheProposal();             // MG-568 follow-up (KJ-F3/F4)
     void rejectKeepsTheSharedSelection();      // MG-3314 AC-5
     void outlineTellsSectionsOfOneNameApart();  // MG-3561
+    void loadPlanKeepsRegionLock();             // MG-3933
+    void comparisonNamesTheRegionLock();        // MG-3933
 };
 
 void TestComposerWorkbench::dockAndAccessibility() {
@@ -578,6 +581,93 @@ void TestComposerWorkbench::outlineTellsSectionsOfOneNameApart() {
         return okStatus();
     }));
     QCOMPARE(rows(), (QStringList{"A (2 bars)", "B, bar 3 (2 bars) locked"}));
+}
+
+namespace {
+// MG-3933: bar 3 of `name` as a region lock.
+bool lockBar3(StudioDocument& doc, const std::string& name) {
+    return doc.apply("Lock bar 3", [&](Composition& c) {
+        RegionLock l;
+        l.id = "rl1";
+        l.start = c.timeMap.barToTick(2);  // not from the PPQ of the plan: the song has its own
+        l.end = c.timeMap.barToTick(3);
+        l.reason = "approved riff";
+        for (const auto& t : c.tracks)
+            if (t.name == name) l.tracks = {t.id};
+        return setRegionLocks(c, {l});
+    });
+}
+}  // namespace
+
+// MG-3933: Load plan over a song whose only lock is a region lock, in a classic song and in a song folder.
+void TestComposerWorkbench::loadPlanKeepsRegionLock() {
+    const QString first = fixtureText().remove("; LOCK BAR 2");
+    const QString otherBass = QString(first).replace("C2..C3", "C3..C4"), otherLead = QString(first).replace("C5 E5 G5", "C5 D5 G5");
+    QVERIFY(otherBass != first && otherLead != first);
+    for (const bool inFolder : {false, true}) {
+        QTemporaryDir d, folder;
+        MainWindow w(opts(d));
+        StudioDocument* doc = w.document();
+        ComposerWorkbench& wbp = *w.composerWorkbench();
+        if (inFolder) QVERIFY(doc->attachWorkspace(folder.path(), "Region").ok());
+        QVERIFY2(wbp.loadPlanText(first, 5), qPrintable(wbp.statusText()));
+        QVERIFY(lockBar3(*doc, "BASS"));
+        const std::string locked = dump(doc->comp());
+        const QString version = doc->revisionToken();
+        const std::string record = wb::lockSnapshot(doc->comp());
+
+        QVERIFY(!wbp.loadPlanText(otherBass, 5));
+        QCOMPARE(wbp.lastError(), QStringLiteral("workbench.bad_plan"));
+        QVERIFY2(wbp.statusText().contains("region lock rl1"), qPrintable(wbp.statusText()));
+        QVERIFY(wbp.diagnosticsText().contains("locks.refused"));
+        QCOMPARE(dump(doc->comp()), locked);
+        QCOMPARE(doc->revisionToken(), version);
+
+        QVERIFY2(wbp.loadPlanText(otherLead, 5), qPrintable(wbp.statusText()));
+        QVERIFY(dump(doc->comp()) != locked);
+        QCOMPARE(wb::lockSnapshot(doc->comp()), record);
+    }
+}
+
+// MG-3933: a chord proposal moved to a locked bar is refused where the person compares, with the lock named.
+void TestComposerWorkbench::comparisonNamesTheRegionLock() {
+    // One section, so that bar 3 of the harmony is bar 3 of the song (each section starts the harmony again). The bass is
+    // locked, not the pad: the pad is voiced as a whole, so another chord in bar 4 moves its notes in bar 3 too.
+    const QString plan = fixtureText().replace("SECTION A 2 BARS", "SECTION A 4 BARS").remove("SECTION B 2 BARS { ENERGY 0.7 }\n");
+    QVERIFY(plan.contains("A 4 BARS") && !plan.contains("SECTION B"));
+    for (const bool inFolder : {false, true}) {
+        QTemporaryDir d, folder;
+        MainWindow w(opts(d));
+        StudioDocument* doc = w.document();
+        ComposerWorkbench& wbp = *w.composerWorkbench();
+        if (inFolder) QVERIFY(doc->attachWorkspace(folder.path(), "Region").ok());
+        QVERIFY(wbp.loadPlanText(plan, 5));
+        QVERIFY(lockBar3(*doc, "BASS"));
+        const std::string locked = dump(doc->comp());
+        const std::string record = wb::lockSnapshot(doc->comp());
+        QVERIFY2(wbp.generateProposals(), qPrintable(wbp.statusText()));
+        const int row = rowOfRole(wbp, "harmony_specialist");
+        QVERIFY(row >= 0);
+        wbp.selectProposal(row);
+        wb::OpRevision onLockedBar;
+        onLockedBar.bar = 3;
+        onLockedBar.chords = std::vector<std::string>{"Dm"};
+        QVERIFY(wbp.reviseSelected(onLockedBar));
+        QVERIFY(!wbp.compareSelected());
+        QVERIFY2(wbp.compareView()->toPlainText().contains("region lock rl1"), qPrintable(wbp.compareView()->toPlainText()));
+        QVERIFY(!wbp.approveButton()->isEnabled());
+        QVERIFY(!wbp.approveSelected());
+        QCOMPARE(dump(doc->comp()), locked);
+
+        wb::OpRevision onFreeBar;
+        onFreeBar.bar = 4;
+        QVERIFY(wbp.reviseSelected(onFreeBar));
+        QVERIFY2(wbp.compareSelected(), qPrintable(wbp.compareView()->toPlainText()));
+        QVERIFY(wbp.approveButton()->isEnabled());
+        QVERIFY2(wbp.approveSelected(), qPrintable(wbp.statusText()));
+        QVERIFY(dump(doc->comp()) != locked);
+        QCOMPARE(wb::lockSnapshot(doc->comp()), record);
+    }
 }
 
 MG_QTEST_MAIN(test_composer_workbench, TestComposerWorkbench)

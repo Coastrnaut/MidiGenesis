@@ -41,6 +41,12 @@
 namespace mg::gui {
 
 namespace {
+// MG-4227: the Claude key check leaves this computer, so Offline stored in this window's settings stops it, also while it runs.
+std::shared_ptr<qt::HttpClaudeModelsPort> keyCheckPort(const QString& settingsFile) {
+    qt::ClaudeModelsHttpConfig c;
+    c.liveNetwork = qt::offlineStopsSource(settingsFile, qt::connectCheckNetwork(c.baseUrl));
+    return std::make_shared<qt::HttpClaudeModelsPort>(c);
+}
 
 std::unique_ptr<QSettings> openSettings(const QString& file) {
     return std::unique_ptr<QSettings>(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
@@ -172,7 +178,7 @@ MainWindow* StudioAiConnection::window() const { return window_.data(); }
 
 std::shared_ptr<mg::ai::ClaudeModelsPort> StudioAiConnection::modelsPort() const {
     if (modelsFactory_) return modelsFactory_();
-    return std::make_shared<qt::HttpClaudeModelsPort>();  // the official model list through the guarded transport
+    return keyCheckPort(settingsFile_);  // the official model list through the guarded transport
 }
 
 qt::ProviderSettings StudioAiConnection::providerSettings() const {
@@ -200,14 +206,26 @@ qt::LocalDetectOptions StudioAiConnection::detectOptions(qt::ProbeTrigger trigge
     return o;  // deriver empty: the MG-588 derivation (deriveLocalParameters)
 }
 
-Result<qt::ProviderSettings> StudioAiConnection::useLocalOffer(const qt::LocalModelOffer& offer) {
+StudioAiConnection::LocalOfferMode StudioAiConnection::localOfferMode() const {
+    if (qt::loadNetworkSettings(*openSettings(settingsFile_)).mode != qt::NetworkMode::Offline) return LocalOfferMode::Unchanged;
+    MainWindow* w = window();
+    auto* wiring = w ? w->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr;
+    const auto claudeCode = wiring ? wiring->cliRoute() : nullptr;
+    if (claudeCode && claudeCode->state().chosen) return LocalOfferMode::AskWhich;
+    return qt::claudeCliRunsNow() > 0 ? LocalOfferMode::EndsClaudeCode : LocalOfferMode::SetsLocalOnly;
+}
+
+Result<qt::ProviderSettings> StudioAiConnection::useLocalOffer(const qt::LocalModelOffer& offer, std::optional<qt::NetworkMode> agreed) {
     {
         auto s = openSettings(settingsFile_);
+        qt::NetworkSettings net = qt::loadNetworkSettings(*s);
+        const bool needsMode = net.mode == qt::NetworkMode::Offline;  // stored, or no mode stored
+        if (needsMode && (!agreed || *agreed == qt::NetworkMode::Offline))
+            return Error{"connect.network_mode", "the network mode is Offline and no other mode was agreed to; nothing was changed"};
         const qt::ProviderSettings ps = qt::applyLocalOffer(qt::loadProviderSettings(*s), offer);
         qt::saveProviderSettings(*s, ps);
-        qt::NetworkSettings net = qt::loadNetworkSettings(*s);
-        if (net.mode == qt::NetworkMode::Offline) {
-            net.mode = qt::NetworkMode::LocalOnly;  // the person chose a model on this computer: loopback only
+        if (needsMode) {
+            net.mode = *agreed;  // MG-4279: the mode the person read in the question
             qt::saveNetworkSettings(*s, net);
         }
         s->sync();
@@ -282,6 +300,7 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
     const bool verb = entry == qt::ProviderEntryPoint::StudioVerbApi;  // MG-3655: its own cache beside the compose chain
     if (verb ? (verbChain_ && key == verbChainKey_) : (chain_ && key == chainKey_)) return verb ? verbChainRoute_ : chainRoute_;
     qt::ProviderChainOptions o;
+    o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile_);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
     o.entry = entry;
     if (r.kind == mg::ai::ProviderKind::Claude) {
         if (const auto k = qt::readClaudeKey(*store_, QString::fromLatin1(qt::kClaudeCredentialTarget));
@@ -538,7 +557,7 @@ AiConnectionWiring::Checker StudioAiConnection::claudeChecker() const {
         }
         auto s = openSettings(file);
         const qt::ProviderSettings ps = qt::loadProviderSettings(*s);
-        auto port = factory ? factory() : std::make_shared<qt::HttpClaudeModelsPort>();
+        auto port = factory ? factory() : keyCheckPort(file);
         const auto v = checkKey(port, key.value().toStdString());
         if (!v.ok && v.error.kind != mg::ai::ConnectErrorKind::NoOpus) {
             r.failure = failureFromConnect(v.error);
@@ -557,9 +576,9 @@ AiConnectionWiring::Checker StudioAiConnection::claudeChecker() const {
 
 qt::KeyTester StudioAiConnection::keyTester() const {
     auto factory = modelsFactory_;
-    return [factory](const QString& key) -> qt::KeyTestResult {
+    return [factory, file = settingsFile_](const QString& key) -> qt::KeyTestResult {
         qt::KeyTestResult r;
-        auto port = factory ? factory() : std::make_shared<qt::HttpClaudeModelsPort>();
+        auto port = factory ? factory() : keyCheckPort(file);
         const std::string k = key.toStdString();
         const auto v = checkKey(port, k);
         using K = mg::ai::ConnectErrorKind;
@@ -635,7 +654,8 @@ void StudioAiConnection::configurationChanged() {
 
 // ---------------------------------------------------------------------------------------------------------------------
 
-LocalModelOfferDialog::LocalModelOfferDialog(const qt::LocalModelOffer& offer, QWidget* parent) : QDialog(parent) {
+LocalModelOfferDialog::LocalModelOfferDialog(const qt::LocalModelOffer& offer, StudioAiConnection::LocalOfferMode mode, QWidget* parent)
+    : QDialog(parent) {
     setObjectName(QStringLiteral("localModelOfferDialog"));
     setWindowTitle(tr("Local model found"));
     setAccessibleName(tr("Local model found"));
@@ -650,10 +670,42 @@ LocalModelOfferDialog::LocalModelOfferDialog(const qt::LocalModelOffer& offer, Q
     text_->setObjectName(QStringLiteral("localModelOfferText"));
     text_->setWordWrap(true);
     lay->addWidget(text_);
+    using Mode = StudioAiConnection::LocalOfferMode;
+    const bool ask = mode == Mode::AskWhich;
+    if (mode != Mode::Unchanged) {  // MG-4279: never a surprise: what the answer does to the network mode, before it is given
+        auto* note = new QLabel(
+            ask ? tr("You have turned on Claude Code, which sends to Anthropic. Which one do you want?\n\n"
+                     "The local model only: this sets the network mode to \"Local only\", and Claude Code is not used until you allow it "
+                     "(choose Approved remote in Models > Network mode). A song or request that Claude Code is running then ends; it "
+                     "may be charged and is not sent again.\n\n"
+                     "The local model and Claude Code: this sets the network mode to \"Approved remote\". Claude Code and the online "
+                     "providers on your list may then be used.")
+                : tr("Using it sets the network mode to \"Local only\": only models on this computer or on an approved local server are "
+                     "used, and Claude Code is not used until you allow it (choose Approved remote in Models > Network mode).") +
+                      (mode == Mode::EndsClaudeCode
+                           ? QStringLiteral("\n\n") + tr("Claude Code is turned off, but a song or request that it was given is still running. It then "
+                                                         "ends; it may be charged and is not sent again.")
+                           : QString()),
+            this);
+        note->setObjectName(QStringLiteral("localModelOfferMode"));
+        note->setTextFormat(Qt::PlainText);
+        note->setWordWrap(true);
+        lay->addWidget(note);
+    }
     auto* row = new QHBoxLayout();
-    use_ = new QPushButton(offer.label, this);
+    use_ = new QPushButton(ask ? tr("%1 only").arg(offer.label) : offer.label, this);
     use_->setObjectName(QStringLiteral("localModelOfferUse"));
-    use_->setAccessibleName(offer.label);
+    use_->setAccessibleName(use_->text());
+    if (ask) {
+        both_ = new QPushButton(tr("%1 and Claude Code").arg(offer.label), this);
+        both_->setObjectName(QStringLiteral("localModelOfferBoth"));
+        both_->setAccessibleName(both_->text());
+        both_->setAutoDefault(false);
+        connect(both_, &QPushButton::clicked, this, [this] {
+            choice_ = Choice::UseLocalAndClaudeCode;
+            accept();
+        });
+    }
     claude_ = new QPushButton(tr("Connect &Claude instead"), this);
     claude_->setObjectName(QStringLiteral("localModelOfferClaude"));
     claude_->setAccessibleName(tr("Connect Claude instead"));
@@ -665,10 +717,24 @@ LocalModelOfferDialog::LocalModelOfferDialog(const qt::LocalModelOffer& offer, Q
     row->addStretch();
     row->addWidget(cancel_);
     row->addWidget(claude_);
-    row->addWidget(use_);
+    if (ask) {  // the two answers, one below the other, above Cancel; Enter gives neither
+        lay->addWidget(use_);
+        lay->addWidget(both_);
+        use_->setAutoDefault(false);
+        cancel_->setDefault(true);
+        setTabOrder(use_, both_);
+        setTabOrder(both_, claude_);
+    } else {
+        row->addWidget(use_);
+        if (mode == Mode::EndsClaudeCode) {  // the answer ends a song: never by Enter without reading
+            use_->setAutoDefault(false);
+            cancel_->setDefault(true);
+        } else {
+            use_->setDefault(true);  // contact with a loopback model was already accepted; using it sends nothing yet
+        }
+        setTabOrder(use_, claude_);
+    }
     lay->addLayout(row);
-    use_->setDefault(true);  // contact with a loopback model was already accepted; using it sends nothing yet
-    setTabOrder(use_, claude_);
     setTabOrder(claude_, cancel_);
     connect(use_, &QPushButton::clicked, this, [this] {
         choice_ = Choice::UseLocal;
@@ -680,7 +746,7 @@ LocalModelOfferDialog::LocalModelOfferDialog(const qt::LocalModelOffer& offer, Q
     });
     connect(cancel_, &QPushButton::clicked, this, &QDialog::reject);
     exposeLabelTextTree(this);
-    use_->setFocus(Qt::OtherFocusReason);
+    (ask || mode == Mode::EndsClaudeCode ? cancel_ : use_)->setFocus(Qt::OtherFocusReason);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -727,11 +793,13 @@ private:
     }
 
     void showOffer(const qt::LocalModelOffer& offer) {
-        auto* d = new LocalModelOfferDialog(offer, parent_);
+        const auto mode = c_->localOfferMode();
+        auto* d = new LocalModelOfferDialog(offer, mode, parent_);
         d->setAttribute(Qt::WA_DeleteOnClose);
-        connect(d, &QDialog::finished, this, [this, d, offer](int) {
+        connect(d, &QDialog::finished, this, [this, d, offer, mode](int) {
             switch (d->choice()) {
-                case LocalModelOfferDialog::Choice::UseLocal: useLocal(offer); break;
+                case LocalModelOfferDialog::Choice::UseLocal: useLocal(offer, mode, qt::NetworkMode::LocalOnly); break;
+                case LocalModelOfferDialog::Choice::UseLocalAndClaudeCode: useLocal(offer, mode, qt::NetworkMode::ApprovedRemote); break;
                 case LocalModelOfferDialog::Choice::Claude: openClaude(); break;
                 case LocalModelOfferDialog::Choice::None: cancelled(); break;
             }
@@ -739,8 +807,19 @@ private:
         d->open();
     }
 
-    void useLocal(const qt::LocalModelOffer& offer) {
-        auto stored = c_->useLocalOffer(offer);
+    // `asked`: what the question said about the network mode; `agreed`: the mode of the answer.
+    void useLocal(const qt::LocalModelOffer& offer, StudioAiConnection::LocalOfferMode asked, qt::NetworkMode agreed) {
+        if (!done_ || !c_) return;
+        // MG-4279: it changed while the question was open (Claude Code turned on, another window's mode, a next song of a
+        // batch started): the answer was given to other words, so the person is asked again. A song that has ended by itself
+        // meanwhile takes nothing from the answer.
+        using Mode = StudioAiConnection::LocalOfferMode;
+        const Mode now = c_->localOfferMode();
+        if (now != asked && !(asked == Mode::EndsClaudeCode && now == Mode::SetsLocalOnly)) {
+            showOffer(offer);
+            return;
+        }
+        auto stored = c_->useLocalOffer(offer, asked == StudioAiConnection::LocalOfferMode::Unchanged ? std::nullopt : std::optional(agreed));
         if (!stored.ok()) {
             failed(mg::ai::FallbackReason::ConnectionFailed);
             return;
@@ -911,11 +990,11 @@ StudioAiConnection* installStudioAiConnection(MainWindow* window, mg::ai::Online
         });
         wiring->setKeyTester(c->keyTester());
         wiring->setCredentialStore(c->credentialStore());
-        // MG-4104: Offline chosen in the Models panel ends a Claude Code program that is running; what arrived is kept by
-        // the send, which reports it cancelled, and nothing is resent.
+        // MG-4104, MG-4227, MG-4279: Offline or "Local only" chosen in the Models panel ends a Claude Code program that is running, at once. An answer
+        // that arrived whole is kept as the send's result; otherwise the send says that it may be charged. Nothing is resent.
         if (ModelManager* m = window->models())
             QObject::connect(m, &ModelManager::providerChanged, wiring, [wiring] {
-                if (auto route = wiring->cliRoute(); route && route->offlineChosen()) route->cancel();
+                if (auto route = wiring->cliRoute()) route->stopForOffline(route->networkHold());  // nothing held back: no stop
             });
         QObject::connect(wiring, &AiConnectionWiring::providerSettingsChanged, c, &StudioAiConnection::configurationChanged);
     }

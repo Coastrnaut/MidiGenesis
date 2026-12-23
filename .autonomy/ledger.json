@@ -217977,13 +217977,46 @@
       "spec_path": "specs/3910-mg-3910-factory-wait-for-reset",
       "scope": "Owner decision 344: factory run and factory interleave take an opt-in flag --wait-for-reset (with --auto-usage, midigenesis_ws only). When the weekly usage of the CLI account is at 100% or the five-hour pause limit is reached, the run stays paused under a named code (cli.usage.weekly_full or cli.usage.five_hour_pause) and keeps its runner instead of ending; it polls only MG-3908's usage reader (exactly -p /usage) at a minimum interval (default 10 minutes, at least 5), logs every poll, and never counts a poll as a cell, attempt or send; a failed or refused reading ends the polling with the run paused and is never retried by the wait; when both figures are below their limits the consent and the plan are checked again, the boundary is recorded and only cells without an attempt are sent, never an uncertain or refused one; a maximum wait, factory stop, factory pause and a takeover end the wait. Without the flag nothing changes",
       "acceptance": "AC-1: a planted run at weekly 100% with the flag shows state paused cli.usage.weekly_full with a live runner, never stopped, and after a planted drop sends exactly the unsent cells and records one boundary | AC-2: polls keep the minimum interval, each is logged, and cells, attempts and sends do not change while waiting | AC-3: a planted model-like reply during the wait gives one reader start, ends the polling and leaves the run paused with a message naming the reader's code | AC-4: a consent that went stale or a plan that changed during the wait keeps the run paused with nothing sent; an uncertain cell is not resent | AC-5: the maximum wait, STOP and PAUSE end the wait with nothing sent | AC-6: without the flag the weekly stop, the five-hour pause and every stored byte are as before",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "5a4c65af3e954d99858f479e159820eb8b6abd36",
       "started_utc": null,
-      "updated_utc": "2026-12-22T17:42:28+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-23T08:45:17+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261223T064613Z/configure.log",
+          "log_sha256": "f9f14846a2b06de3c1c1a0db6bf92119381084cc5af7c070b0b1c2c359a7bd36",
+          "kind": "native-windows",
+          "run_id": "20261223T064613Z",
+          "tests": "^(core\\.factory_reset_wait|cli\\.factory_reset_wait)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261223T064613Z/build-release.log",
+          "log_sha256": "6979168437dfb4333a7f833dbf467556157442fc879548a0e30e10ce46949d12",
+          "kind": "native-windows",
+          "run_id": "20261223T064613Z",
+          "tests": "^(core\\.factory_reset_wait|cli\\.factory_reset_wait)$"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261223T064613Z/test-release.log",
+          "log_sha256": "5505b581b7f6c02cfc2b464bf0b577c610034c4e5c5edba41aa0458cb7844024",
+          "kind": "native-windows",
+          "run_id": "20261223T064613Z",
+          "tests": "^(core\\.factory_reset_wait|cli\\.factory_reset_wait)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261223T064613Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -218008,13 +218041,46 @@
       "spec_path": "specs/3911-mg-3911-cli-config-dir",
       "scope": "A second factory can run on the owner's second login: buildCliEnvironment passes CLAUDE_CONFIG_DIR to Claude Code for the send path and the usage reader alike; factory consent records the folder a run uses (its path only) when the variable is set, each attempt record names it, and a run whose folder differs from its consent, including set against unset, is refused before anything is sent, so a run never switches accounts silently; a relative path is refused; nothing inside the folder is ever opened, listed, copied or logged; an API-key variable still refuses the run. Without the variable behaviour and stored bytes are unchanged",
       "acceptance": "AC-1: with the variable set the planted fake receives the same value for the send and for -p /usage; other CLAUDE_ variables are still dropped | AC-2: consent.json holds the path and a run under another folder, or set against unset either way, is refused with zero starts of the fake; a new consent under the new folder allows it | AC-3: a planted credentials canary in the folder is unread, unchanged and in no output or record | AC-4: an API-key variable still refuses with the folder set | AC-5: without the variable the child environment, consent.json, run.json and attempt records have the same fields and bytes as before",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "5a4c65af3e954d99858f479e159820eb8b6abd36",
       "started_utc": null,
-      "updated_utc": "2026-12-22T15:25:17+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-23T08:46:57+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261223T064613Z/configure.log",
+          "log_sha256": "f9f14846a2b06de3c1c1a0db6bf92119381084cc5af7c070b0b1c2c359a7bd36",
+          "kind": "native-windows",
+          "run_id": "20261223T064613Z",
+          "tests": "^(core\\.factory_config_dir|cli\\.factory_config_dir|test_claude_cli_usage_reader)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261223T064613Z/build-release.log",
+          "log_sha256": "6979168437dfb4333a7f833dbf467556157442fc879548a0e30e10ce46949d12",
+          "kind": "native-windows",
+          "run_id": "20261223T064613Z",
+          "tests": "^(core\\.factory_config_dir|cli\\.factory_config_dir|test_claude_cli_usage_reader)$"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261223T064613Z/test-release.log",
+          "log_sha256": "5505b581b7f6c02cfc2b464bf0b577c610034c4e5c5edba41aa0458cb7844024",
+          "kind": "native-windows",
+          "run_id": "20261223T064613Z",
+          "tests": "^(core\\.factory_config_dir|cli\\.factory_config_dir|test_claude_cli_usage_reader)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261223T064613Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -218037,13 +218103,46 @@
       "spec_path": "specs/3912-mg-3912-factory-reply-truncated",
       "scope": "classify() in the factory runner counts every reply with text as class ok, state replied, so a song cut off at the output cap (stop reason max_tokens, or the model context window) counts as finished. Such an attempt gets class truncated, state held and code factory.reply_truncated; the reply text and the stop reason stay stored; the next action names factory rerun --cell N; it is never rerun by itself, never delivered in the arm envelope and never imported as an ok result. The final stop reason decides: a reply Claude Code continued in a second turn that ends with end_turn stays as before, and records of end_turn cells stay byte-identical",
       "acceptance": "AC-1: a planted reply with text and stop reason max_tokens is held with factory.reply_truncated, reply.txt and reply_sha256 stored | AC-2: a planted cut-off reply without text is held with the same code and no reply file | AC-3: a planted first turn cut off and a second turn ending in end_turn is replied and joined as before | AC-4: the next factory run sends the held cell no further time, factory rerun does | AC-5: an end_turn attempt record has the same fields as before",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "5a4c65af3e954d99858f479e159820eb8b6abd36",
       "started_utc": null,
-      "updated_utc": "2026-12-22T15:35:49+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-23T08:47:35+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261223T064613Z/configure.log",
+          "log_sha256": "f9f14846a2b06de3c1c1a0db6bf92119381084cc5af7c070b0b1c2c359a7bd36",
+          "kind": "native-windows",
+          "run_id": "20261223T064613Z",
+          "tests": "^(core\\.factory_run|cli\\.factory_cli_route|cli\\.factory_from_cell|test_claude_cli_stream|test_factory_panel)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261223T064613Z/build-release.log",
+          "log_sha256": "6979168437dfb4333a7f833dbf467556157442fc879548a0e30e10ce46949d12",
+          "kind": "native-windows",
+          "run_id": "20261223T064613Z",
+          "tests": "^(core\\.factory_run|cli\\.factory_cli_route|cli\\.factory_from_cell|test_claude_cli_stream|test_factory_panel)$"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261223T064613Z/test-release.log",
+          "log_sha256": "5505b581b7f6c02cfc2b464bf0b577c610034c4e5c5edba41aa0458cb7844024",
+          "kind": "native-windows",
+          "run_id": "20261223T064613Z",
+          "tests": "^(core\\.factory_run|cli\\.factory_cli_route|cli\\.factory_from_cell|test_claude_cli_stream|test_factory_panel)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261223T064613Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -218685,13 +218784,46 @@
       "spec_path": "specs/3930-mg-3930-factory-unsaved-reply-held",
       "scope": "runFactory ignores a failed save of stream.jsonl, reply.txt and joined.txt (src/ai/factory/factory_run.cpp:733, 741, 753). record.json is a separate, later write, so when only the reply fails (disk almost full, file locked by a scanner, path refused) the attempt is stored as replied with reply_sha256, completion() counts it as delivered, the run envelope lists it as delivered, and the next paid sends go on. The song text exists nowhere but, on the CLI route, perhaps in stream.jsonl; the only way back is a second paid send. Two worse cases store a part of a song as the whole: without joined.txt the ask view opens reply.txt, the last turn only (src/gui/factory_ask_view.cpp:301), and when the CLI runner cannot write stream.jsonl (src/qt/claude_cli.cpp:324-332, failure not reported) the turns cannot be read, so a reply of several turns is never joined and its last turn counts as the song. A failed save of any of the three makes the attempt held with factory.reply_unsaved, keeps the text that could not be saved in record.json, and stops the run before the next send; turns are taken from the output in memory. If record.json cannot be written either, the attempt stays uncertain and the run stops, as today. Nothing is resent by itself",
       "acceptance": "AC-1: planted failure of reply.txt alone (a folder of that name in the attempt folder): the cell is held with factory.reply_unsaved, never replied; completion and the envelope do not count it; record.json holds the reply text and its hash matches reply_sha256; the run is stopped with the reason before the next send [fail: planted: the result of saveText ignored, the cell is replied and a second send starts] | AC-2: the same for joined.txt and for stream.jsonl; a planted reply of two turns whose stream file cannot be written is still joined from memory or held, never replied with the last turn alone | AC-3: two jobs at once: the other send in flight finishes and is saved, and no new one starts | AC-4: all writes fail after the send (disk full): the attempt is uncertain, the run stops with factory.io and exit 5, and the next factory run sends that cell no further time; only factory rerun does | AC-5: an older run folder whose record names a joined text and has no joined.txt, or whose reply.txt does not match reply_sha256: the ask view refuses to open it and says which file is missing or changed [fail: planted: it opens reply.txt] | AC-6: runs without a failed save store the same files and record fields as before; mock route and stand-in CLI only, no live call",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 2,
+      "source_revision": "5a4c65af3e954d99858f479e159820eb8b6abd36",
       "started_utc": null,
-      "updated_utc": "2026-12-22T17:50:59+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-23T08:59:04+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261223T064613Z/configure.log",
+          "log_sha256": "f9f14846a2b06de3c1c1a0db6bf92119381084cc5af7c070b0b1c2c359a7bd36",
+          "kind": "native-windows",
+          "run_id": "20261223T064613Z",
+          "tests": "^(core\\.factory_run|core\\.factory_interleave|cli\\.factory_cli_route)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261223T064613Z/build-release.log",
+          "log_sha256": "6979168437dfb4333a7f833dbf467556157442fc879548a0e30e10ce46949d12",
+          "kind": "native-windows",
+          "run_id": "20261223T064613Z",
+          "tests": "^(core\\.factory_run|core\\.factory_interleave|cli\\.factory_cli_route)$"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261223T064613Z/test-release.log",
+          "log_sha256": "5505b581b7f6c02cfc2b464bf0b577c610034c4e5c5edba41aa0458cb7844024",
+          "kind": "native-windows",
+          "run_id": "20261223T064613Z",
+          "tests": "^(core\\.factory_run|core\\.factory_interleave|cli\\.factory_cli_route)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261223T064613Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -224187,13 +224319,46 @@
       "spec_path": "specs/4119-mg-4119-cli-safety-stop-named",
       "scope": "A stream that ends with result is_error true and stop_reason refusal (system message model_refusal_no_fallback) was recorded as cli.model_swap up to a9fe87a1e0, because Claude Code's own message (<synthetic>) counted as another model; since MG-3912 it falls into the general branch cli.error_result (claude_cli_stream.cpp:380-415), whose next step is a rerun. The stop_reason is only read when the result is no error (claude_cli_stream.cpp:421)",
       "acceptance": "AC-1: a synthetic stream of this form gives code cli.safety_stop, state held, the category in the record, and the next step says: read the record; do not send this request again unchanged [planted: today's order] | AC-2: a stream with a really different model still gives cli.model_swap | AC-3: factory run and interleave do not take the cell again; a rerun needs a recorded brief edit and is refused without one | AC-4: it does not count toward the stop for repeated errors, and the run goes on | AC-5: old records are not rewritten; status names an old model_swap record whose stream shows no other model",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "5a4c65af3e954d99858f479e159820eb8b6abd36",
       "started_utc": null,
-      "updated_utc": "2026-12-22T22:55:18+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-23T08:48:23+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261223T064613Z/configure.log",
+          "log_sha256": "f9f14846a2b06de3c1c1a0db6bf92119381084cc5af7c070b0b1c2c359a7bd36",
+          "kind": "native-windows",
+          "run_id": "20261223T064613Z",
+          "tests": "^(test_claude_cli_stream|core\\.factory_run|core\\.factory_interleave|cli\\.factory_cli_route|cli\\.factory_from_cell|test_ai_verbs_gui)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261223T064613Z/build-release.log",
+          "log_sha256": "6979168437dfb4333a7f833dbf467556157442fc879548a0e30e10ce46949d12",
+          "kind": "native-windows",
+          "run_id": "20261223T064613Z",
+          "tests": "^(test_claude_cli_stream|core\\.factory_run|core\\.factory_interleave|cli\\.factory_cli_route|cli\\.factory_from_cell|test_ai_verbs_gui)$"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261223T064613Z/test-release.log",
+          "log_sha256": "5505b581b7f6c02cfc2b464bf0b577c610034c4e5c5edba41aa0458cb7844024",
+          "kind": "native-windows",
+          "run_id": "20261223T064613Z",
+          "tests": "^(test_claude_cli_stream|core\\.factory_run|core\\.factory_interleave|cli\\.factory_cli_route|cli\\.factory_from_cell|test_ai_verbs_gui)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261223T064613Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -226059,13 +226224,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T00:42:47+00:00",
+      "updated_utc": "2026-12-23T09:02:49+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research RP-221/399/543/729, 2026-12-22"
+        "research RP-221/399/543/729, 2026-12-22",
+        "Lead note 2026-12-23: AC-1 'export and import' holds for File > Import MIDI in the studio window, a person's own import. The ws and MCP imports keep program_v1 by the lead's decision. A track named for drums that isn't on channel 10 keeps its melodic role, because the song could not be stored otherwise; the import message names it."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -226192,17 +226358,51 @@
       "spec_path": "specs/4182-mg-4182-continued-song-one-reading",
       "scope": "77 of 87 continued songs of 2026-12-22 are held because a seam inside a line is never joined without a person (3912, FR-013). Both readings are built, without and with a line break. Research's ruling of 2026-12-22, about 19:10: yes, with the conditions in the acceptance (its test: 240 of 240 known cuts right; 96 songs of the day: 81 only as sent, 7 only with a break, 7 both, 1 neither). The rule chooses between readings; it does not show that nothing is missing",
       "acceptance": "AC-1: exactly one clean reading that passes the bar rule, FR-028 and FR-029 is taken; both clean with the same MIDI bytes: as sent; both clean with different MIDI, or none: held [planted: the first reading taken when both are clean and differ] | AC-2: damage test: whole made-up songs cut with 1 to 40 characters removed or repeated at the seam; the rate taken with a wrong MIDI is reported by kind, above about 10 per cent research is told before it goes live | AC-3: a number cut in two is taken only if the joined value is allowed, and is marked number at the seam | AC-4: the record names the reading, the reason, 60 characters on each side and joined inside a line; such songs form their own group | AC-5: with more than two pieces each seam is decided alone with the others fixed, else held | AC-6: the raw replies stay, nothing is sent again, songs already filed stay as they are",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "5a4c65af3e954d99858f479e159820eb8b6abd36",
       "started_utc": null,
-      "updated_utc": "2026-12-23T00:42:47+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-23T08:52:14+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261223T064613Z/configure.log",
+          "log_sha256": "f9f14846a2b06de3c1c1a0db6bf92119381084cc5af7c070b0b1c2c359a7bd36",
+          "kind": "native-windows",
+          "run_id": "20261223T064613Z",
+          "tests": "^core\\.(factory_run|factory_seam_damage)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261223T064613Z/build-release.log",
+          "log_sha256": "6979168437dfb4333a7f833dbf467556157442fc879548a0e30e10ce46949d12",
+          "kind": "native-windows",
+          "run_id": "20261223T064613Z",
+          "tests": "^core\\.(factory_run|factory_seam_damage)$"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261223T064613Z/test-release.log",
+          "log_sha256": "5505b581b7f6c02cfc2b464bf0b577c610034c4e5c5edba41aa0458cb7844024",
+          "kind": "native-windows",
+          "run_id": "20261223T064613Z",
+          "tests": "^core\\.(factory_run|factory_seam_damage)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261223T064613Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "replay of 2026-12-22, lead"
+        "replay of 2026-12-22, lead",
+        "Lead note 2026-12-23: AC-3 says that a number cut in two is taken when continuation is allowed and marked. By the ruling of research and FR-004 of the spec such a song is always held for a person. The code follows the ruling; a reader found no gap in it."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -226842,13 +227042,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T01:26:16+00:00",
+      "updated_utc": "2026-12-23T09:02:49+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research, read-only-faults-2.md 320e237150"
+        "research, read-only-faults-2.md 320e237150",
+        "Lead note 2026-12-23: AC-3 'kept and named' means returned once and named: the text of a cut-off reply stands in the command's output and is never stored in the song (MG-4131 FR-014)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -227699,13 +227900,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T03:16:41+00:00",
+      "updated_utc": "2026-12-23T09:02:49+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research, 2026-12-22"
+        "research, 2026-12-22",
+        "Lead note 2026-12-23: AC-1 holds in the studio window and on the command line with --key-recheck scale-share-v2. Without the option auto run, auto album and auto revise still refuse an edit whose key estimate flipped (estimate_v1 is the default because of recorded scripts) and name the option on standard error."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -228543,7 +228745,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T07:50:01+00:00",
+      "updated_utc": "2026-12-23T09:02:49+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -228551,7 +228753,8 @@
       "notes": [
         "research, 2026-12-23",
         "2026-12-23, ruling by research: the remarks are notes, never warnings or errors, and change no count, exit code or accepted value of existing charts.",
-        "2026-12-23, lead: the first case (the skipped LAYER, the only one found in real songs) is named by MG-4187; this feature keeps the other four, as notes in the same check, low priority."
+        "2026-12-23, lead: the first case (the skipped LAYER, the only one found in real songs) is named by MG-4187; this feature keeps the other four, as notes in the same check, low priority.",
+        "Lead note 2026-12-23: Three more cases: over leaves old bends and swells; a doubled lane doesn't get BEND or DIP; - / \\ ~ on a guitar chug do nothing."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -228639,9 +228842,437 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4272",
+      "name": "A command that replaces an existing file says so",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4272-output-names-a-replaced-file",
+      "spec_path": "specs/4272-mg-4272-output-names-a-replaced-file",
+      "scope": "generate --out, render --out, the chart commands with --out, envelope write and factory notes write replace an existing file without a word (exit 0); export and midi-export refuse. One line on standard error names the replaced file; exit code, standard output and the file's bytes stay, so scripts keep working. Not in scope: refusing",
+      "acceptance": "AC-1: an existing file gives one line, exit 0 and the same bytes as without it [planted: no line] | AC-2: no existing file, no line | AC-3: --json output unchanged | AC-4: the command reference says so",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T09:01:46+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-23 (docs/lab/research-review-audit on research/paper)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4273",
+      "name": "A contextual action shows the whole text of a paid reply that was refused",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4260"
+      ],
+      "slug": "mg-4273-contextual-actions-show-a-refused-reply",
+      "spec_path": "specs/4273-mg-4273-contextual-actions-show-a-refused-reply",
+      "scope": "A contextual action's refused reply is recorded by code and model; its text is not handed on to be shown (contextReply, src/gui/ai_connection.cpp). Same rule as the AI verbs of MG-4260. Read, not run",
+      "acceptance": "AC-1: the person sees the whole paid text of a refused reply [planted: today's hand-over] | AC-2: the record holds only code and model; no file holds the words | AC-3: nothing is sent again",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T09:01:46+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "agent ab0e, 2026-12-23"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4274",
+      "name": "A result names the engine that really played",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4274-results-name-the-engine-that-played",
+      "spec_path": "specs/4274-mg-4274-results-name-the-engine-that-played",
+      "scope": "With a range under an octave the compiler uses another engine and says so in a warning; many callers read only errors. One shared function lists the asked engine, the engine that played, part, section and reason; used by the MCP tools that compile or edit, best of n, the search and song generation",
+      "acceptance": "AC-1: every MCP tool that compiles or edits names each swap and each part that no engine can write [planted: today's reply] | AC-2: in best of n and in the search no candidate wins under the name of an engine that did not play [planted] | AC-3: the engines of a generated song are those that played | AC-4: results without a swap stay byte for byte the same; stored records are never rewritten",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T09:01:46+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-23 (docs/lab/research-review-audit on research/paper)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4275",
+      "name": "song.propose names the parts and notes it added, removed and changed",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4275-song-propose-names-what-changed",
+      "spec_path": "specs/4275-mg-4275-song-propose-names-what-changed",
+      "scope": "The reply of song.propose does not say that a part or notes are missing from the proposal (song_workspace_tools.cpp)",
+      "acceptance": "AC-1: the reply lists parts and notes added, removed and changed [planted: a dropped part] | AC-2: a proposal without a loss keeps its reply otherwise",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T09:01:46+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-23 (docs/lab/research-review-audit on research/paper)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4276",
+      "name": "generator.apply with context keeps the part register",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4276-generator-apply-keeps-the-register",
+      "spec_path": "specs/4276-mg-4276-generator-apply-keeps-the-register",
+      "scope": "With context: true generator.apply loses REGISTER (generators/edit.cpp)",
+      "acceptance": "AC-1: a part with REGISTER 38-45 keeps it [planted: today's 43-64] | AC-2: recorded songs stay unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T09:01:46+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-23 (docs/lab/research-review-audit on research/paper)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4277",
+      "name": "harmony.apply names the parts whose notes did not follow",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4277-harmony-apply-names-parts-that-did-not-follow",
+      "spec_path": "specs/4277-mg-4277-harmony-apply-names-parts-that-did-not-follow",
+      "scope": "A new chord moves no note; the reply does not say so",
+      "acceptance": "AC-1: the reply names the parts whose notes stay [planted: today's reply]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T09:01:46+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-23 (docs/lab/research-review-audit on research/paper)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4278",
+      "name": "Every song command passes on the compiler warnings",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4274"
+      ],
+      "slug": "mg-4278-every-song-command-names-the-engine-that-played",
+      "spec_path": "specs/4278-mg-4278-every-song-command-names-the-engine-that-played",
+      "scope": "The remaining callers that read only errors: song transactions, the plan bridge, the composer session, the AI song path, package export, album export, bench, lab, brief adherence, the autonomy loop, revision arms and specialists. Same shared function",
+      "acceptance": "AC-1: each caller names a swap on the person's way | AC-2: a test lists every caller of the compiler; a new one that reads only errors turns it red [planted] | AC-3: results without a swap stay the same",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T09:01:46+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-23 (docs/lab/research-review-audit on research/paper)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4279",
+      "name": "Local only stops Claude Code",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4227"
+      ],
+      "slug": "mg-4279-local-only-stops-claude-code",
+      "spec_path": "specs/4279-mg-4279-local-only-stops-claude-code",
+      "scope": "The docs promise that Local only refuses every remote provider, but the Claude Code route checks only Offline",
+      "acceptance": "AC-1: with Local only stored, the single send, the batch, the Run page, the usage reading and the search for the program are refused by name before anything starts [planted: today's check] | AC-2: running ones stop by the rules of MG-4227 | AC-3: with nothing stored it stays as before | AC-4: the offer of a model on this computer says what Local only means for Claude Code",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T09:01:46+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-23 (docs/lab/research-review-audit on research/paper)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4280",
+      "name": "Generate > Compose follows the limits and is booked",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4280-compose-keeps-limits-and-booking",
+      "spec_path": "specs/4280-mg-4280-compose-keeps-limits-and-booking",
+      "scope": "The Compose jobs for Claude and the local model get only prices: no token or cost limits and no entry in the song's cost record",
+      "acceptance": "AC-1: a request that could cross a limit is not sent, and the song is made offline with one notice that says why [planted: limit ignored] | AC-2: each request is booked before it is sent [planted: no booking] | AC-3: limits count over the window's session, not per press [planted]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T09:01:46+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-23 (docs/lab/research-review-audit on research/paper)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4281",
+      "name": "The Create page uses the account the person chose",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4281-create-uses-the-chosen-account",
+      "spec_path": "specs/4281-mg-4281-create-uses-the-chosen-account",
+      "scope": "The Create page, Vary, Regenerate, Revise and the verb panel always use the Credential Manager key, so another account can be billed",
+      "acceptance": "AC-1: the chosen account's key is used at every send [planted: other account] | AC-2: a missing or unreadable key file is refused by name; no other key is used [planted: silent fallback] | AC-3: no key text in any message or log",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T09:01:46+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-23 (docs/lab/research-review-audit on research/paper)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4282",
+      "name": "Extensions run in the sandbox",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4282-extensions-run-in-the-sandbox",
+      "spec_path": "specs/4282-mg-4282-extensions-run-in-the-sandbox",
+      "scope": "runSandboxed is called only by tests: an extension runs with the person's rights; on Windows it has network and reads the person's files. Later; the docs say it as it is",
+      "acceptance": "AC-1: an extension runs only through the sandbox [planted: today's direct run] | AC-2: on each platform a test shows that network and files outside its folder are refused, or the program says that they are not",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T09:01:46+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-23 (docs/lab/research-review-audit on research/paper)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4283",
+      "name": "Messages in the program say what it does",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4283-program-texts-tell-the-truth",
+      "spec_path": "specs/4283-mg-4283-program-texts-tell-the-truth",
+      "scope": "Wrong help and tool texts found against the program: exit codes, offline, the MCP usage list, waits and retries, exit tables, the approval sentence of edit.apply. Not in scope: the consent wording (owner) and request texts sent to an AI",
+      "acceptance": "AC-1: each listed text says what the program does, with a test where a text can go stale [planted: an old text] | AC-2: no request text changes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T09:01:46+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-23 (docs/lab/research-review-audit on research/paper)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4284",
+      "name": "The preview of a request shows the tempo that the file gets",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1405"
+      ],
+      "slug": "mg-4284-preview-tempo-equals-the-written-tempo",
+      "spec_path": "specs/4284-mg-4284-preview-tempo-equals-the-written-tempo",
+      "scope": "generate --read-back says 128 for slow trance, the file has 80: brief_readback.cpp calls applyTempoWords without the route that the generator passes",
+      "acceptance": "AC-1: for a slow, a fast, an upbeat and a moderate word the preview's tempo equals the tempo in the written file [planted: the route left out] | AC-2: the explanation names the same band | AC-3: every other caller is listed and right",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T09:01:46+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-23 (docs/lab/research-review-audit on research/paper)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4285",
+      "name": "A tool answer that comes too late names what was stored",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4285-a-late-tool-answer-names-what-was-stored",
+      "spec_path": "specs/4285-mg-4285-a-late-tool-answer-names-what-was-stored",
+      "scope": "An MCP tool that finishes after its time limit answers mcp.tool.timeout although it has stored candidates",
+      "acceptance": "AC-1: the answer names the stored candidates, or nothing is stored [planted: today's answer] | AC-2: a tool that stored nothing keeps its answer",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T09:01:46+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-23 (docs/lab/research-review-audit on research/paper)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4286",
+      "name": "Every page uses the chosen account or refuses by name",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4281"
+      ],
+      "slug": "mg-4286-every-page-uses-the-chosen-account",
+      "spec_path": "specs/4286-mg-4286-every-page-uses-the-chosen-account",
+      "scope": "With a missing key file Compose, the composer session, the provider status check and the batch still fall back to the Credential Manager key; the status Retry always checks that key; Replace key stores a key without making it the choice. Read, not run",
+      "acceptance": "AC-1: each of these uses the chosen account or refuses by name [planted: silent fallback] | AC-2: Replace key says which key is used from now on | AC-3: no key text in any message or log",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T09:01:46+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "agent af937, 2026-12-23"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4287",
+      "name": "Every paid send is limited and booked",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4280"
+      ],
+      "slug": "mg-4287-every-paid-send-is-booked",
+      "spec_path": "specs/4287-mg-4287-every-paid-send-is-booked",
+      "scope": "Test connection has no limits and no booking; the provider studio's status check and batch are not in the song's cost record; the composer session counts its limits anew at every run. Read, not run",
+      "acceptance": "AC-1: each paid send follows the limits and is booked before it is sent, or the cost view names it as not included [planted: no booking] | AC-2: the composer session's limits count over the window's session",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T09:01:46+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "agent af937, 2026-12-23"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-23T07:50:15+00:00",
+  "updated_utc": "2026-12-23T09:03:21+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -228917,7 +229548,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2985,
+    "count": 3001,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

@@ -1,0 +1,31 @@
+file	function	kind	reason
+main.cpp	cmdAdditiveCompare	new_song	writes a drum pattern made here for listening; no song is read
+main.cpp	cmdBeatFeel	checked	
+main.cpp	cmdGenerate	new_song	composes a new song
+main.cpp	cmdHarmonize	checked	
+main.cpp	cmdKickLock	checked	
+main.cpp	cmdPipeline	checked	
+main.cpp	cmdPreview	new_song	writes the notes of one strategy as an excerpt of their own; the song it may read for the context is not written
+main.cpp	cmdRestyle	checked	
+main.cpp	cmdShape	checked	
+main.cpp	cmdSongFromSource	new_song	builds a longer new song from a short source; the source file is not changed
+main.cpp	saveAny	helper	writes the file for the commands above, which are listed one by one
+mgl_cli.cpp	cmdCompile	checked	
+mgl_cli.cpp	cmdFill	checked	
+mgl_cli.cpp	cmdImport	new_song	compiles a new song from an ABC tune or a note list
+mgl_cli.cpp	cmdPatch	checked	
+recipes_cli.cpp	cmdCompose	new_song	composes a new song from a recipe
+seam_preview_cli.cpp	midiBytes	not_kept	takes of one section change for listening; the takes keep locked tracks, notes and sections by the rule of MG-3021, and its own check repeats it before writing
+studio/studio_album_boundaries.cpp	cmdAlbumBoundaries	not_kept	the bars around one boundary of a song for listening; the song is only read
+studio/studio_album_cues.cpp	cmdAlbumTransition	not_kept	the end of one song and the start of the next for listening; the songs are only read
+studio/studio_album_export.cpp	cmdExport	unchanged	exports the stored version as it is
+studio/studio_album_export.cpp	smfRoundtripBlock	not_kept	the MIDI bytes are read back for a report
+studio/studio_bench.cpp	applyEdit	not_kept	time measurement on a song made for it
+studio/studio_bench.cpp	cellJson	not_kept	time measurement on a song made for it
+studio/studio_bench.cpp	editLatencyJson	not_kept	time measurement on a song made for it
+studio/studio_bench.cpp	fixtureJson	not_kept	time measurement on a song made for it
+studio/studio_bench.cpp	runPipeline	not_kept	time measurement on a song made for it
+studio/studio_commands.cpp	cmdSnapshot	unchanged	writes the stored version as it is
+studio/studio_lab.cpp	cmdPlant	not_kept	a copy with a planted fault, made to test the detectors; the song itself is only read
+studio/studio_reproduce.cpp	cmdReproduce	unchanged	the bytes of the stored version, for a comparison
+studio/studio_song.cpp	cmdSongCreate	new_song	composes a new song in a draft of its own; the workspace checks the locks of every stored version

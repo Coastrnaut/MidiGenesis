@@ -2,9 +2,11 @@
 // group studio/, no secrets) and the process-wide transport counters that prove "no background network". No
 // network is used: the only transport call below is refused by the offline policy before any network object.
 #include "mg_test_main.h"
+#include <QDir>
 #include <QFile>
 #include <QSettings>
 #include <QTemporaryDir>
+#include <QTimeZone>
 #include <QtTest>
 #include <atomic>
 
@@ -131,6 +133,96 @@ private slots:
         const auto lim = qt::budgetLimitsFor(p);
         QCOMPARE(lim.maxRequests, 3);
         QCOMPARE(lim.maxCost, 0.25);
+    }
+    // MG-4173 (reader a44, fault 1): the old loader turned every unreadable case into 0 ("off"), and 0 deleted every
+    // transcript at start. The strict reader trusts a retention only when a valid value is really stored under a known
+    // version and the file was read without error; every other case names its reason.
+    void storedRetentionIsTrustedOnlyWhenReallyStored() {
+        using State = qt::RetentionState;
+        struct Case {
+            const char* name;
+            QByteArray ini;  // raw file content; empty = no file
+            State expected;
+        };
+        const Case cases[] = {
+            {"no file", {}, State::NotStored},
+            {"retention key missing", "[studio]\nversion=1\nshareTitle=true\n", State::NotStored},
+            {"version missing", "[studio]\ntranscriptRetentionDays=0\n", State::UnknownVersion},
+            {"future version", "[studio]\nversion=2\ntranscriptRetentionDays=0\n", State::UnknownVersion},
+            {"damaged version", "[studio]\nversion=one\ntranscriptRetentionDays=0\n", State::UnknownVersion},
+            {"damaged value", "[studio]\nversion=1\ntranscriptRetentionDays=abc\n", State::Damaged},
+            {"fractional value", "[studio]\nversion=1\ntranscriptRetentionDays=7.5\n", State::Damaged},
+            {"empty value", "[studio]\nversion=1\ntranscriptRetentionDays=\n", State::Damaged},
+            {"above range", "[studio]\nversion=1\ntranscriptRetentionDays=400\n", State::OutOfRange},
+            {"below range", "[studio]\nversion=1\ntranscriptRetentionDays=-1\n", State::OutOfRange},
+            {"unreadable file", "[studio\nversion=1\ntranscriptRetentionDays=0\n", State::Unreadable},
+        };
+        for (const auto& c : cases) {
+            QTemporaryDir d;
+            const QString path = d.filePath("s.ini");
+            if (!c.ini.isEmpty()) {
+                QFile f(path);
+                QVERIFY(f.open(QIODevice::WriteOnly));
+                f.write(c.ini);
+            }
+            QSettings s(path, QSettings::IniFormat);
+            if (c.expected == State::Unreadable)
+                QVERIFY2(s.status() != QSettings::NoError, "precondition: Qt reports the planted file as unreadable");
+            const auto r = qt::readStoredRetention(s);
+            QVERIFY2(r.state == c.expected, c.name);
+            QVERIFY2(!r.stored(), c.name);
+            QVERIFY2(!r.reason().isEmpty(), c.name);
+            QCOMPARE(qt::loadStudioProviderPrefs(s).transcriptRetentionDays, 0);  // the old reading, for contrast
+        }
+        {  // a folder where the file should be cannot be read either
+            QTemporaryDir d;
+            QVERIFY(QDir(d.path()).mkdir("s.ini"));
+            QSettings s(d.filePath("s.ini"), QSettings::IniFormat);
+            const auto r = qt::readStoredRetention(s);
+            QVERIFY2(!r.stored(), "a folder in place of the settings file");
+        }
+        for (const int days : {0, 7, 365}) {  // what the studio writes is trusted
+            QTemporaryDir d;
+            QSettings s(d.filePath("s.ini"), QSettings::IniFormat);
+            qt::StudioProviderPrefs p;
+            p.transcriptRetentionDays = days;
+            qt::saveStudioProviderPrefs(s, p);
+            const auto r = qt::readStoredRetention(s);
+            QVERIFY(r.stored());
+            QCOMPARE(r.days, days);
+            QVERIFY(r.reason().isEmpty());
+            QVERIFY(!r.confirmedDays && !r.declinedDays);  // as left by the build before MG-4173: nothing confirmed
+        }
+    }
+    // MG-4173 (ruling 3): the person's answer is kept per setting. A yes confirms it and clears an earlier no; a no is
+    // remembered for that setting only; saving the other preferences keeps both answers.
+    void retentionAnswerIsKeptPerSetting() {
+        QTemporaryDir d;
+        QSettings s(d.filePath("s.ini"), QSettings::IniFormat);
+        qt::StudioProviderPrefs p;
+        p.transcriptRetentionDays = 7;
+        qt::saveStudioProviderPrefs(s, p);
+        const QDateTime saidNo(QDate(2026, 12, 22), QTime(21, 30, 5, 250), QTimeZone::utc());
+        qt::saveRetentionAnswer(s, 7, false, saidNo);
+        auto r = qt::readStoredRetention(s);
+        QCOMPARE(r.declinedDays, std::optional<int>(7));
+        QCOMPARE(r.declinedAt, std::optional<QDateTime>(saidNo));  // lead ruling 4: the time of the no is kept
+        QVERIFY(!r.confirmedDays);
+        p.shareTitle = true;
+        qt::saveStudioProviderPrefs(s, p);  // another preference changes: the answer stays
+        r = qt::readStoredRetention(s);
+        QCOMPARE(r.declinedDays, std::optional<int>(7));
+        s.setValue("studio/transcriptRetentionDeclinedAt", "not a time");  // an unreadable time: no time, deletes nothing
+        r = qt::readStoredRetention(s);
+        QCOMPARE(r.declinedDays, std::optional<int>(7));
+        QVERIFY(!r.declinedAt);
+        qt::saveRetentionAnswer(s, 7, true);
+        r = qt::readStoredRetention(s);
+        QCOMPARE(r.confirmedDays, std::optional<int>(7));
+        QVERIFY(!r.declinedDays && !r.declinedAt);
+        s.setValue("studio/transcriptRetentionConfirmedDays", "seven");  // a damaged answer confirms nothing
+        r = qt::readStoredRetention(s);
+        QVERIFY(!r.confirmedDays);
     }
     void transportCountersCountOnlyTheTransport() {
         const auto before = qt::transportCounters();
