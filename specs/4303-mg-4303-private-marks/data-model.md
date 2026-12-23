@@ -38,14 +38,20 @@ candidates, saved requests and send records. It stays on this computer.
 | Field | Values |
 |---|---|
 | `content` | `no_song`, `full_song`, `cleaned_song`; no value means refuse |
-| `song`, `version` | which song and version, for the present marks |
+| `present` | the way to read the present marks of the song the text was made from; none means refuse |
 | `marks` | mark fingerprint under which the text was made |
-| `left_out` | number of tracks and ranges left out, for the local record |
+| `left_out` | stage 2: number of tracks and ranges left out, for the local record |
 
-Rules: `no_song` passes. `full_song` passes only if the present state is `none` and `marks` is `none`. `cleaned_song` passes only if the state is `none` or `some` and `marks` equals the
+Rules: `no_song` passes. `full_song` passes only if the present state is `none` and `marks` is `none`. `cleaned_song` (stage 2) passes only if the state is `none` or `some` and `marks` equals the
 present fingerprint. Everything else is refused.
 
-## Cleaned copy (memory only)
+## Removed marks (workspace only)
+
+The numbers of marks that the person has removed, kept as an event of the workspace. Used for one thing: a draft of a role or assistant that still holds
+such a mark doesn't count for it, and doesn't bring it back when it is taken over. A version of the person that holds the mark (after undo or restore)
+always counts.
+
+## Cleaned copy (stage 2, memory only)
 
 Song without marked parts (research D10), plus a local list for the person: track names and bars left out, number of chord symbols, sections and motifs left out, and the table that
 translates new track numbers and names back. The list is never part of a request or an MCP answer.

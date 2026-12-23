@@ -39,9 +39,12 @@ MCP tool gives" (branch `research/paper`, 2026-12-23).
   the place can't be found for certain, that version is refused.
 - **Rationale**: `song.read` can read any branch. A mark set today would otherwise be passed by reading yesterday's version.
 
-- **Also**: setting and removing a mark writes it to every branch and draft in one transaction. Otherwise a mark removed on one branch would stay in force
-  through the others, and an older program version could still open a branch without it. Drafts waiting for a decision get a new head this way; the
-  builder must keep them acceptable, because no music changed.
+- **Also**: setting and removing a mark writes it to every branch whose newest version is the person's, in one transaction. An older program version then can't open
+  these branches. A draft of a role or assistant (author `agent:`) keeps its version: about ten places find a waiting draft by its newest version and its author, so a
+  version of the person on top would hide it and break its approval. It is protected by the present marks of the other branches, and gets the marks when it is
+  taken over. Removal is recorded, so that such a draft doesn't hold a mark that is gone.
+- **Speed**: the stored score is read as text first. Without the key `privacy.marks` and with document version 1 there is no mark. Results are kept by content
+  fingerprint, because stored versions never change.
 
 ## D6. Where the gate stands
 
@@ -53,8 +56,8 @@ MCP tool gives" (branch `research/paper`, 2026-12-23).
 
 ## D7. How a request says what it holds
 
-- **Decision**: a field of the request that is never sent and never part of its fingerprint, like the existing list of song tracks: "no song", or song, version,
-  mark fingerprint and "full" or "cleaned". No value means refuse.
+- **Decision**: a field of the request that is never sent and never part of its fingerprint, like the existing list of song tracks: "no song", or "full" (stage 2: or "cleaned"), the
+  mark fingerprint, and the source of the present marks (D13). No value means refuse. The test entry point has no exception, because it is the default value of the entry field.
 - **Rationale**: request texts and stored fingerprints of songs without marks stay the same (FR-018). Research's rule 5 (saved requests compare fingerprints) holds.
 
 ## D8. Fingerprints and version tokens
@@ -88,9 +91,24 @@ MCP tool gives" (branch `research/paper`, 2026-12-23).
 - **Rationale**: `midigenesis_mcp` opens `.mgl` files, which hold no score and so no marks. Without the line, an export into its folder would open the part.
 - **Limit**: a person can delete the line. MIDI, sheet music and audio get no line; the export says so.
 
+## D13. Who knows the present marks
+
+- **Decision**: the request brings the source. The builder of the text has the song in hand; nobody else knows for certain which song it was.
+- **Rationale**: the chain of the AI connection is kept between requests, and the window can open another song meanwhile.
+- **Alternatives**: a function given when the chain is built (wrong song after a change of song); a list of all open songs in the program (hidden state, unclear end of life).
+
+## D14. Edits that move or copy marked music
+
+- **Decision**: one function compares the song before and after a step: moved notes keep their numbers, so the marked range follows them; new notes that repeat
+  marked music (same steps and rhythm, also at another pitch) get a mark. It runs where a step is stored, in the workspace and in a song file alike. Copies into another
+  song are marked by the two places that make them.
+- **Rationale**: about ten editors can move or copy notes, and the next one would forget it. A function at the one commit path can't be forgotten.
+- **Alternatives**: a call in every editor (kept only for copies into another song, where the function can't see the source).
+- **Limit**: a copy shorter than three notes of a longer marked part isn't recognised by its content.
+
 ## D12. Order with the open faults
 
-- **Decision**: after MG-4314 and MG-4323; stage 2 after MG-4315 and MG-4322.
+- **Decision**: stage 1 waits for none of them; stage 2 comes after MG-4314, MG-4323, MG-4315 and MG-4322.
 - **Rationale**: "what is shown is what is sent" must be true before the line about private parts can be trusted; leaving out names needs the names' way back.
 
 ## Open points for the builders

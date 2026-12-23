@@ -6,13 +6,20 @@ Order from outside to inside: validation, audit, **gate**, privacy, budget, cons
 
 1. Read the statement of content. None: `private.no_statement`.
 2. `no_song`: pass.
-3. Read the present marks of the song (all branch heads) through the function given when the chain was built. No function: refuse.
+3. Read the present marks of the song through the source that the request brings (all branch heads). No source, or the song can't be read: refuse (`private.unreadable`).
 4. Compare as in data-model.md.
-5. On refusal: no request, no cost, no call counted, no fallback, no retry, no other provider. The record holds route, code and time.
+5. On refusal: no request, no cost, no call counted, no fallback, no retry, no other provider. The failure is of the kind "refused by a rule", so every
+   place that asks "did anything leave?" gets "no".
 
-The batch sender applies steps 1 to 4 to each part before the offer and again at the send. The Claude Code route applies them at the preview and at the send. A changed mark between the two makes the preview void.
+Every route asks the same question a first time before consent, cost record and network (FR-021), so the person isn't asked for a consent that is of no use.
 
-A song that isn't in a workspace (an open song file) gives its marks from memory.
+The batch sender applies steps 1 to 4 to each part before the offer and again at the send. The Claude Code route applies them at the preview and at the send.
+
+A text sent through an entry that has only two strings (plan requests) takes the statement of the connection, which the caller sets for this use.
+
+A song that isn't in a workspace (an open song file) gives its marks from memory, through a copy that is safe to read from any thread. A song in a
+workspace is read through a connection of the reading thread. A song that was closed is still read from its workspace; a closed song file keeps the
+last marks it had in this window.
 
 ## Conversations with several requests
 
