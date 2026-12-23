@@ -107,6 +107,7 @@ Json flowCandidateToJson(const FlowCandidate& c, const Composition& base, const 
     j["baseToken"] = Json(r.baseToken);
     j["baseHash"] = Json(r.baseHash);
     j["resultHash"] = Json(r.resultHash);
+    if (!r.resultContent.empty()) j["resultContent"] = Json(r.resultContent);  // MG-4133: absent in older records
     Json scope = Json::object();
     scope["tracks"] = idsJson(r.scope.tracks);
     scope["begin"] = Json(static_cast<std::int64_t>(r.scope.begin));
@@ -149,6 +150,10 @@ Result<ParsedFlowCandidate> flowCandidateFromJson(const Json& j) {
     r.baseToken = j["baseToken"].asString();
     r.baseHash = j["baseHash"].asString();
     r.resultHash = j["resultHash"].asString();
+    if (j.contains("resultContent")) {  // MG-4133: optional; records without it read as before
+        if (!j["resultContent"].isString()) return bad("resultContent");
+        r.resultContent = j["resultContent"].asString();
+    }
     const Json& scope = j["scope"];
     auto tracks = idsFrom(scope["tracks"]);
     if (!tracks.ok()) return bad("scope");

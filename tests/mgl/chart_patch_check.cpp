@@ -364,9 +364,11 @@ int caseCore() {
         CK(wrong.verdict == "refused" && firstCode(wrong) == "chart.patch.out_of_scope");
         p.scope.placement = leadPlacement;
         const auto controlsOnly = stagePatch(*overlap.svc, candidates, p, orch::CandidateSource::Tool);
-        CK(firstCode(controlsOnly) == "candidate.unchanged");  // reached the store, not a scope refusal
-        // CandidateStore requires a note delta. Test the same controller alongside a
-        // permitted edit to the owner's note, without changing that store-wide rule.
+        // MG-4133: a change of controllers only is a change; the store keeps it (it was candidate.unchanged)
+        if (controlsOnly.verdict != "staged")
+            std::printf("controls only: %s %s\n", controlsOnly.verdict.c_str(), firstCode(controlsOnly).c_str());
+        CK(controlsOnly.verdict == "staged" && !controlsOnly.candidate.empty());
+        // The same controller alongside a permitted edit to the owner's note is staged as well.
         p.fields.push_back("pitch");
         p.newBlock.replace(p.newBlock.find("B4"), 2, "C5");
         const auto right = stagePatch(*overlap.svc, candidates, p, orch::CandidateSource::Tool);
@@ -1003,6 +1005,19 @@ int caseCli() {
     auto flow = orch::CandidateFlow::open(svc, "main").take();
     const auto* kept = flow.find(r.env["result"]["candidate"].asString());
     CK(openCandidates(flow) == 1 && kept && kept->source == orch::CandidateSource::Tool);
+    // MG-4133: on the command line a patch that changes only a controller is staged too (it was candidate.unchanged)
+    {
+        ChartPatch cc = p;
+        cc.newBlock = "PAT lead TPT\nCC 11 1 50 80 1\n" + kLead;
+        cc.fields = {"controls"};
+        RunOut c = runStudio({"studio", "chart", "patch", "--patch", write("controls.json", patchJson(cc).dump())}, store);
+        if (c.code != 0 || c.env["result"]["verdict"].asString() != "staged") std::printf("chart_patch_check: cli controls %s\n", c.out.substr(0, 600).c_str());
+        CK(c.code == 0 && c.env["result"]["verdict"].asString() == "staged");
+        auto again = orch::CandidateFlow::open(svc, "main").take();
+        const auto* ck = again.find(c.env["result"]["candidate"].asString());
+        CK(ck && !ck->record.resultContent.empty() && ck->record.added.empty() && ck->record.removed.empty());
+        CK(svc.snapshot("main").value().revision.id.str() == h.revision.id.str());  // never applies
+    }
     // usage, io and parse
     CK(runStudio({"studio", "chart", "patch"}, store).code == 2);
     CK(runStudio({"studio", "chart", "patch", "--patch", (dir / "none.json").generic_string()}, store).code == 3);

@@ -121,13 +121,14 @@ AiVerbPreview::AiVerbPreview(QWidget* parent) : QWidget(parent) {
     clear();
 }
 
-void AiVerbPreview::show(const ai::verbs::VerbCheck& check, const QString& note) {
+void AiVerbPreview::show(const ai::verbs::VerbCheck& check, const QString& note, bool keptOk) {
     QString t = verbPreviewText(check);
     if (!note.isEmpty()) t += "\n" + note;
     body_->setPlainText(t);
     hasResult_ = check.result.has_value();
     hasDiagnostics_ = !check.diagnostics.empty();
     hasConflicts_ = !check.conflicts.empty();
+    keptOk_ = keptOk;
     accept_->setChecked(false);
     accept_->setVisible(hasConflicts_);
     cancel_->setEnabled(true);
@@ -137,6 +138,7 @@ void AiVerbPreview::show(const ai::verbs::VerbCheck& check, const QString& note)
 void AiVerbPreview::clear() {
     body_->clear();
     hasResult_ = hasConflicts_ = hasDiagnostics_ = false;
+    keptOk_ = true;
     accept_->setVisible(false);
     cancel_->setEnabled(false);
     updateApply();
@@ -147,7 +149,7 @@ bool AiVerbPreview::applyEnabled() const { return apply_->isEnabled(); }
 void AiVerbPreview::acceptConflicts(bool on) { accept_->setChecked(on); }
 
 void AiVerbPreview::updateApply() {
-    apply_->setEnabled(hasResult_ && !hasDiagnostics_ && (!hasConflicts_ || accept_->isChecked()));
+    apply_->setEnabled(keptOk_ && hasResult_ && !hasDiagnostics_ && (!hasConflicts_ || accept_->isChecked()));
 }
 
 }  // namespace mg::gui
