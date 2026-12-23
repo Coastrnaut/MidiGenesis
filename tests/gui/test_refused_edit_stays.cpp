@@ -479,6 +479,32 @@ private slots:
         QVERIFY2(missingWords(why).isEmpty(), qPrintable(missingWords(why)));
     }
 
+    // The folder refuses the edit for its own sake (a pitch that MIDI doesn't have), and nobody else stored a version. The
+    // proposal that this edit stopped is still there, and can be accepted when Undo has taken the edit out.
+    void proposalIsAcceptedAfterwards() {
+        Studio s;
+        QVERIFY(s.open());
+        QVERIFY(s.propose());
+        s.theirs = s.stored();
+        QVERIFY(s.doc().apply(QStringLiteral("softer"), [](Composition& c) {
+            lastNote(c).velocity = 41;
+            lastNote(c).pitch += 100;
+            return okStatus();
+        }));
+        const auto stopped = s.w->acceptSelectionProposal();
+        QVERIFY(!stopped.ok());
+        QVERIFY2(s.whyNotKept().isEmpty(), qPrintable(s.whyNotKept()));
+        QVERIFY2(QString::fromStdString(stopped.error().message).contains("the proposal is still here"), stopped.error().message.c_str());
+        QVERIFY(s.w->hasSelectionProposal());
+        s.doc().undo();
+        QVERIFY(!s.doc().hasPendingEdits());
+        QCOMPARE(json(s.stored()), json(s.theirs));
+        const auto st = s.w->acceptSelectionProposal();
+        QVERIFY2(st.ok(), st.ok() ? "" : st.error().message.c_str());
+        QVERIFY(!s.w->hasSelectionProposal());
+        QVERIFY(json(s.stored()) != json(s.theirs));
+    }
+
     // Closing with a kept edit asks. Cancel: the window and the edit stay. Close anyway: the other writer's version stays.
     void closingAsks() {
         Studio s;
