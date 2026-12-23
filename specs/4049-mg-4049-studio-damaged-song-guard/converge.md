@@ -33,13 +33,13 @@ ac04, ac05 and ac06, MG_PLANT_MG4049_OLDDAMAGED ac06, MG_PLANT_MG4049_START ac07
 
 ## Round 3 (reader K, C:/GIT/MidiGenesis-tmp/rechecks/round3-read-k.md), at combo/slot7-r2
 
-Results are filled in from the round-3 run (logs in C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/round3/: targeted-clean.log, neighbours-clean.log, plant-<switch>.log, plants.txt). Until then each result reads "pending".
+Results are filled in from the round-3 run (logs in C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/round3/: targeted-clean.log, neighbours-clean.log, plant-<switch>.log, plants.txt). Run 2026-12-23 on combo/slot7-r2 b96424f2be: clean build rc=0, targeted 79 of 79, neighbours 66 of 66, five plants each red only where expected, restored build rc=0, `git grep MG_PLANT_` rc=1.
 
 | Point | Met by (code / test) | Evidence | Result |
 |---|---|---|---|
-| FR-007: input only while the dialog is shown | src/gui/mainwindow.cpp:1571 (songCheckWait) and :1610 (the phase observer): user input only while the progress dialog is visible, otherwise paint only | ac08, ac10 | pending |
-| FR-007: one open at a time, every way | src/gui/document.cpp:818 (attachWorkspace refuses doc.open.busy while an open runs; the window's own guard stays) | ac09 newSongWayBusy (tests/gui/test_mg4049_damaged_song_guard.cpp:506): the New Song call during a held check is refused, nothing created, the open goes on | pending |
-| Amendment 001: no Cancel after an upgrade began | document.cpp:1133 (set before the store open that upgrades), :1106 (proceed honours no Cancel then); mainwindow.cpp:1608 (no Cancel button) | ac10 upgradeNotCancelled (:563): no Cancel shown, Escape and closing the dialog do not end the open, never "cancelled" | pending |
+| FR-007: input only while the dialog is shown | src/gui/mainwindow.cpp:1571 (songCheckWait) and :1610 (the phase observer): user input only while the progress dialog is visible, otherwise paint only | ac08, ac10 | pass: ac08 and ac10 passed (targeted-clean.log, 79 of 79) |
+| FR-007: one open at a time, every way | src/gui/document.cpp:818 (attachWorkspace refuses doc.open.busy while an open runs; the window's own guard stays) | ac09 newSongWayBusy (tests/gui/test_mg4049_damaged_song_guard.cpp:506): the New Song call during a held check is refused, nothing created, the open goes on | pass: ac09 passed (targeted-clean.log) |
+| Amendment 001: no Cancel after an upgrade began | document.cpp:1133 (set before the store open that upgrades), :1106 (proceed honours no Cancel then); mainwindow.cpp:1608 (no Cancel button) | ac10 upgradeNotCancelled (:563): no Cancel shown, Escape and closing the dialog do not end the open, never "cancelled" | pass: ac10 passed (targeted-clean.log) |
 | FR-002 exception (old and damaged) | amendments/001.md states it; contracts/damaged-song-open.md has rows for older, empty, old and damaged, cancelled, after an upgrade, busy; row 3 names the version in the notice | text | done (T023) |
-| FR-008 plants | MG_PLANT_MG4049_BUSY (ac09 red expected), MG_PLANT_MG4049_UPCANCEL (ac10 red expected) | plant logs | pending |
-| T017 (neighbour run in t2) | test_document_workspace, core.workspace_open_progress, test_workspace_*, test_recovery_* in neighbours-clean.log | | pending |
+| FR-008 plants | MG_PLANT_MG4049_BUSY (ac09 red expected), MG_PLANT_MG4049_UPCANCEL (ac10 red expected) | plant logs | pass: MG_PLANT_MG4049_BUSY fails only ac09 ('!during.ok()'); MG_PLANT_MG4049_UPCANCEL fails only ac10 (doc.open.cancelled after the upgrade began) (plants.txt); restored, grep rc=1 |
+| T017 (neighbour run in t2) | test_document_workspace, core.workspace_open_progress, test_workspace_*, test_recovery_* in neighbours-clean.log | | pass: neighbours-clean.log 66 of 66 (test_document_workspace, core.workspace_open_progress, 25 test_workspace_*, 3 test_recovery_*) |
