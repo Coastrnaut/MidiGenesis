@@ -14,8 +14,8 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (met: none)
-- [x] Requirements are testable and unambiguous (met: each FR testable)
-- [x] Success criteria are measurable (met: SC counts)
+- [ ] Requirements are testable and unambiguous (reopened: FR-005, FR-006, SC-004 rewritten after reader a44)
+- [ ] Success criteria are measurable (reopened: FR-005, FR-006, SC-004 rewritten after reader a44)
 - [x] Success criteria are technology-agnostic (no implementation details) (met: SC by lines named)
 - [x] All acceptance scenarios are defined (met: US scenarios)
 - [x] Edge cases are identified (met: Edge Cases)
@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria (met: FR to scenarios)
 - [x] User scenarios cover primary flows (met: US1-US3)
-- [x] Feature meets measurable outcomes defined in Success Criteria (met: SC-001..004)
+- [ ] Feature meets measurable outcomes defined in Success Criteria (reopened: FR-005, FR-006, SC-004 rewritten after reader a44)
 - [x] No implementation details leak into specification (met: code paths only in Background)
 
 ## Notes

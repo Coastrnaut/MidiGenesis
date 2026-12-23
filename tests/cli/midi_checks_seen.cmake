@@ -69,8 +69,8 @@ expect("tempo.mid" "${o}" "warning [import.tempo_inside_bar]" 0)
 run(o validate "${WORK}/tempo_bar.mid")
 expect("tempo_bar.mid" "${o}" "import.tempo_inside_bar" 0)
 
-# Reader a44: a ritardando with three real losses. The losses stay warnings and come first; the 40 tempo notes are one
-# note line (PF-4: the output as before, one line per tempo change after the losses' place, is rejected by the counts).
+# Reader a44 (US3 scenario 4, SC-005): a ritardando with three real losses. The losses stay warnings and come first; the
+# 40 tempo notes are one note line. Each expected line has its PF-3 check; the old readers are planted in the core test.
 run(o validate "${WORK}/ritard.mid")
 expect("ritard.mid" "${o}" "warning [import.tracks_left_out] " 1)
 expect("ritard.mid" "${o}" "warning [import.bytes_left_out] " 1)
@@ -92,6 +92,7 @@ if(NOT rc EQUAL 0)
 endif()
 expect("analyze ritard.mid" "${aerr}" "lost: the file has 1 more track" 1)
 expect("analyze ritard.mid" "${aerr}" "lost: release velocity" 1)
+expect("analyze ritard.mid" "${aerr}" "lost: 2 bytes after the end mark" 1)
 expect("analyze ritard.mid" "${aerr}" "note: the file has" 0)
 expect("analyze ritard.mid" "${aerr}" "note: 40 tempo changes are inside a bar" 1)
 expect("analyze ritard.mid" "${aerr}" "tempo change to" 1)
