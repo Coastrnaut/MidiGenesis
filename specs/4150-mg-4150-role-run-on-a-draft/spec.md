@@ -70,7 +70,8 @@ replies are unused: no provider call, nothing staged).
 
 ### User Story 4 - Proposing is not possible on a draft, said beforehand (Priority: P2)
 
-A role that proposes changes (for example the bass specialist) cannot stage a proposal on a draft, because proposals are made
+A role that proposes changes (its profile says so: `proposes_changes` true in `studio role show`, for example the bass
+specialist) cannot stage a proposal on a draft, because proposals are made
 against main. The answer says so before anything is sent: also in a `--dry-run`, and as a warning of the real run.
 
 **Independent Test**: `--dry-run --branch alt-1` of a proposing role has `draft_note` with the sentence and no provider call; the
@@ -126,5 +127,6 @@ same on main has no `draft_note`.
 
 - The library binding (MG-1955) is correct and tested by mcp.role_tools_draft_snapshot; this feature only passes it on and prints it.
 - Song kinds covered: every song with branches in a project (`--project`); a song read with `--input` has only main.
-- Only mock and replay providers run roles on the command line (unchanged); no outbound connection, 0 USD.
+- Only mock and replay providers run roles on the command line (unchanged); no outbound connection, 0 USD; the tool loop runs
+  once and nothing is resent or sent to another provider (unchanged).
 - The MGL schema and grammar are not changed.
