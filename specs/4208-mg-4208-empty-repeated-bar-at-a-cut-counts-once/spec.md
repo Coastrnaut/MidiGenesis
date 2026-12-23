@@ -13,6 +13,18 @@ the first piece ends with `BAR` and the second begins with `3`, so the joined te
 the same MIDI, byte for byte. It was the only held song of the 87 continued songs of 2026-12-22 that had a reading
 (research's check of build-proto-1996e5c352). The sibling MG-4209 changes the same bar rule.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Against which bar is the second `BAR` line checked once the empty one counts once? → A: Against the bar before the
+  empty line, as if the empty line were not there: `BAR 2` ... `BAR 3` (empty) `BAR 3` is taken, while `BAR 1` ...
+  `BAR 3` (empty) `BAR 3` is still held because bar 2 may be missing (FR-001, Edge Cases).
+- Q: Does a song taken this way get a group of its own in `factory status`? → A: No; it stays in the group of its seam's
+  kind (for example "joined inside a line"); only the seam's reason names the empty `BAR` line (FR-002).
+- Q: Must the two `BAR` lines be in the same pattern? → A: Yes; a `PAT`, `SECTION` or `END` line between them ends the
+  pattern, and the existing checks apply (FR-001).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A bar line written twice with nothing under the first is not held (Priority: P1)
@@ -55,6 +67,8 @@ the new rule. Its counts of songs taken with a wrong MIDI stay the same or fall 
 - The first `BAR` line has only a comment line (`#`) under it: a comment is not a note line, so it counts as empty.
 - The first `BAR` line has an overlay line (for example `SWELL` or `CC`) under it but no note line: it is not empty; it
   stays held, because the overlay would be lost or doubled.
+- `BAR 1` ... then at the seam `BAR 3` (empty) and `BAR 3` with notes: bar 2 may be missing, so it stays held with
+  "a bar may be missing at the seam".
 - The second line is a different bar (`BAR 3` then `BAR 2`, or `BAR 3` then `BAR 5`): the existing checks apply unchanged.
 - Three `BAR 3` lines in a row, the first two empty: each empty one counts once, so they count as one bar and the song is taken.
 - An empty `BAR` line followed by `PAT`, `SECTION` or `END`: not a repeat; the existing "last bar may be missing" check applies.
@@ -65,9 +79,11 @@ the new rule. Its counts of songs taken with a wrong MIDI stay the same or fall 
 
 - **FR-001**: Where the bar rule judges a `BAR` line (at a seam, and the `BAR` line right after a `BAR` line on a seam), a
   `BAR` line with the same number as the `BAR` line before it in the same pattern is not a problem when that earlier line
-  had no line under it other than blank and comment lines.
+  had no line under it other than blank and comment lines, and no `PAT`, `SECTION` or `END` line stands between them. The
+  second line is then checked against the bar before the empty line, as if the empty line were not there.
 - **FR-002**: A song taken under FR-001 is taken as a join is taken today, and the seam's record gives the reason: the
-  line number of the empty `BAR` line and that it was counted once.
+  line number of the empty `BAR` line and that it was counted once. The song stays in the `factory status` group of its
+  seam's kind; no new group is added.
 - **FR-003**: A repeated `BAR` line where the earlier one has any other line under it (note, drum, overlay or setting line)
   is still held with "repeats a bar or goes back".
 - **FR-004**: The joined text is not edited: the empty `BAR` line stays in the text that is exported and filed.
