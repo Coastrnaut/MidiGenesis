@@ -1,0 +1,47 @@
+# Consent Store Read Checklist: A consent read survives another program's write (MG-4201)
+
+**Purpose**: requirement quality for the consent store's read retry
+**Created**: 2026-12-22
+**Feature**: [spec.md](../spec.md)
+
+**Ownership**: a reader owns these boxes. `[x]` means the reader judged the requirement well written, not that it is built.
+By the lead's rule for new batch Q specs, the author leaves every box open.
+
+## Requirement Completeness
+
+- [ ] CHK001 - Does the spec name every read of the store that gets the retry (the early check, the read inside a write, provider lookups)? [Completeness, Spec §FR-001]
+- [ ] CHK002 - Does the spec state the result for each store state: missing, existence check failing, unopenable for a while, unopenable for the whole wait, damaged? [Completeness, Spec §FR-001..FR-003]
+- [ ] CHK003 - Does the spec answer whether a recorded consent could ever have been lost, with the reason? [Completeness, Spec §AC-4 section]
+
+## Requirement Clarity
+
+- [ ] CHK004 - Is the wait bounded by a named value (the store's lock wait and lock step) rather than "a moment" or "a while"? [Clarity, Spec §FR-001, Key Entities]
+- [ ] CHK005 - Is "cannot be opened" told apart from "cannot be read" and "damaged" clearly enough that only one is retried? [Clarity, Spec §Clarifications, FR-003]
+
+## Requirement Consistency
+
+- [ ] CHK006 - Do FR-002 and SC-003 give the same code and text for a store that stays unopenable? [Consistency, Spec §FR-002, SC-003]
+- [ ] CHK007 - Does "no new command, option, message or stored field" (FR-005) agree with the unchanged refusal texts in FR-002 and FR-003? [Consistency]
+
+## Acceptance Criteria Quality
+
+- [ ] CHK008 - Is the many-writers run specified with its size (12 rounds of 8 programs) and the before/after counts? [Measurability, Spec §SC-001]
+- [ ] CHK009 - Is the planted fault (a single attempt) named, together with the check that must catch it? [Measurability, Spec §SC-002, Edge Cases]
+
+## Scenario and Edge Case Coverage
+
+- [ ] CHK010 - Does the spec say what happens on Linux and macOS, where the unopenable moment does not occur? [Coverage, Spec §Edge Cases]
+- [ ] CHK011 - Is the case covered where the retry would turn a real fault into consent, and is it forbidden? [Coverage, Spec §FR-002, User Story 2]
+- [ ] CHK012 - Is the behaviour of writes stated as unchanged (lock, read, change, replace)? [Coverage, Spec §FR-004]
+
+## Dependencies and Assumptions
+
+- [ ] CHK013 - Is the assumption that the lock wait outlasts a replace stated and justified? [Assumption, Spec §Assumptions]
+- [ ] CHK014 - Are the predecessor checks (r6_consent_single_store's concurrent mode, the first-refusal printout) named as dependencies? [Dependency, Spec §Dependencies]
+
+## Notes
+
+- Author's notes (not ticks):
+  - CHK001: covered by the Clarifications answer and FR-001.
+  - CHK010: a skip line is planned (plan, Structure Decision).
+  - CHK009: the planted fault can't be switched on from the test. It is planted by a one-attempt build (quickstart step 4).
