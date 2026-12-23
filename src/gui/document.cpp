@@ -17,7 +17,9 @@
 #include "midigenesis/orchestration/recovery_take.h"
 #include "midigenesis/timeline/selection_carry.h"
 #include "midigenesis/workspace/branch_switch.h"
+#include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/revision_restore.h"
+#include "midigenesis/workspace/utc_time.h"
 #include "midigenesis/workspace/migration_safety.h"
 #include "midigenesis/workspace/autosave.h"
 #include "midigenesis/workspace/checkpoint_scheduler.h"
@@ -949,9 +951,49 @@ bool StudioDocument::acceptPromotion(const ws::StagedPromotion& staged, const QS
         if (c.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) emit changed();
         return fail(qs(c.error().code), qs(c.error().message), error);
     }
+    if (auto rec = recordProposalAccepted(staged.candidate.str(), ws_->bridge->head().revision.id.str()); !rec.ok())
+        qWarning("the candidate was accepted but its accepted proposal record could not be written: %s", rec.error().code.c_str());
     ok();
     emit changed();
     return true;
+}
+
+// MG-4112: a candidate that `studio proposals` staged and the window promotes gets the accepted record the command line
+// writes (src/cli/studio/studio_proposals.cpp, cmdProposalsAccept): the staged record's fields with state accepted, the
+// time and accepted_revision, as event studio.proposal.accepted on the candidate. Only the first decision counts, so a
+// proposal already accepted or rejected gets nothing; a candidate no proposal staged gets nothing.
+Status StudioDocument::recordProposalAccepted(const std::string& candidate, const std::string& acceptedRevision) {
+    static constexpr const char* kSchema = "mg.studio.proposal/1";  // the names of src/cli/studio/studio_proposal_records.h
+    static constexpr const char* kStaged = "studio.proposal.staged";
+    static constexpr const char* kAccepted = "studio.proposal.accepted";
+    static constexpr const char* kRejected = "studio.proposal.rejected";
+    if (!ws_ || !ws_->service) return okStatus();
+    Json record;
+    {
+        auto rd = ws_->service->store().read();
+        if (!rd.ok()) return rd.error();
+        auto evs = rd.value()->eventsFor(candidate);  // oldest first
+        if (!evs.ok()) return evs.error();
+        for (const auto& e : evs.value()) {
+            if (e.kind != kStaged && e.kind != kAccepted && e.kind != kRejected) continue;
+            auto j = Json::parse(e.payload);
+            if (!j.ok() || !j.value().isObject() || j.value()["schema"].asString() != kSchema || j.value()["id"].asString() != candidate) continue;
+            if (e.kind != kStaged) return okStatus();  // already decided
+            if (record.isNull()) record = j.value();
+        }
+    }
+    if (record.isNull()) return okStatus();
+    const ws::UtcTime at = ws::utcNow();
+    record["state"] = "accepted";
+    record["at"] = ws::formatUtc(at);
+    record["accepted_revision"] = acceptedRevision;
+    ws::IdGenerator ids;
+    auto eid = ids.next<ws::IdKind::Event>();
+    if (!eid.ok()) return eid.error();
+    auto tx = ws_->service->store().write();
+    if (!tx.ok()) return tx.error();
+    if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kAccepted, candidate, record.dump(), at}); !s.ok()) return s;
+    return tx.value()->commit();
 }
 
 QStringList StudioDocument::versionNames() const {

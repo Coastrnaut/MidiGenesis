@@ -383,6 +383,7 @@ private:
     SongDamage checkSongFile(const std::string& dbPath, const ws::OpenObserver& observer) const;  // MG-4049
     Status recheckAfterUpgrade(WorkspaceLink& link, const ws::OpenObserver& observer);  // MG-4049
     static Status oldDamagedRefusal(const SongDamage& damage);                                    // MG-4049
+    Status recordProposalAccepted(const std::string& candidate, const std::string& acceptedRevision);  // MG-4112
     std::optional<Error> damageRefusal() const;                                                   // MG-4049
     Status attachImpl(const QString& dir, const QString& title, bool forceReadOnly, const ws::OpenObserver& observer);  // MG-346, MG-550
     bool flushPending(QString* error);  // MG-342: stores pending edits before an action that needs the head
