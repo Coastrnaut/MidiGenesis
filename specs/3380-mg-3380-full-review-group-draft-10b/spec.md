@@ -69,8 +69,8 @@ approached and left by leaps of a fourth or more, then E).
 ### User Story 2 - Walking-bass passing tones are classified (Priority: P1)
 
 **Independent Test**: two bass lines over the same harmony (four bars, C major, F major, G major, C major, one chord
-per bar, no planned tensions): a root-fifth bass (half notes on root and fifth) and a walking bass (quarter notes that
-step between chord tones on beats 2 and 4).
+per bar, no planned tensions, 4/4): a root-fifth bass in half notes (C G | F C | G D | C G) and a walking bass in
+quarter notes (C D E G | F G A C | G A B D | C D E C), whose beat-2 notes D, G, A, D are passing tones.
 
 **Acceptance Scenarios**:
 
