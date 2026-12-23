@@ -1804,9 +1804,16 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         t.energy = env.plan ? album::planEnergyOf(*env.plan).value_or(0.5) : 0.5;
         auto added = albums.addTrack(a.get("base"), t, env, "add track " + t.id + " from " + read->fileName, person);
         if (!added.ok()) return refuse(c, added.error());
+        const std::vector<std::string> warnings = songWarnings(read.value());  // MG-4262
         if (c.json) {
             Json j = Json::object();
             j["ok"] = true;
+            if (!warnings.empty()) {
+                Json list = Json::array();
+                for (const auto& w : warnings) list.push(Json(w));
+                j["warnings"] = list;
+            }
+            gen::addEngineSwaps(j, read->engineSwaps);
             j["revision"] = albumRevisionJson(added->album);
             j["branch"] = added->branch.name;
             j["branchId"] = added->branch.id.str();
@@ -1815,6 +1822,7 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         } else {
             c.out << "added track " << t.id << " as branch " << added->branch.name << " (version " << added->song.revision.str() << ")\n";
             printRevision(c.out, added->album);
+            for (const auto& w : warnings) c.out << "warning: " << w << "\n";
         }
         return kExitOk;
     }

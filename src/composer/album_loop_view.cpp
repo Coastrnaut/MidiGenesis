@@ -75,6 +75,7 @@ Json albumLoopView(const std::vector<orch::DecisionRecord>& records) {
 
 Result<AlbumRun> runAlbumOnStore(ws::WorkspaceStore& store, const AlbumRunOptions& options) {
     if (auto v = validateAlbumRunOptions(options); !v.ok()) return v.error();
+    if (auto v = checkTrackPlans(options); !v.ok()) return v.error();  // MG-4262
     auto song = ws::WorkspaceService::open(store);
     if (!song.ok()) return song.error();
     ws::WorkspaceService& s = song.value();

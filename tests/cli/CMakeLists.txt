@@ -2177,6 +2177,12 @@ if(TARGET midigenesis_ws)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_auto_album" -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album/auto_album_cli.cmake")
     set_tests_properties(cli.r6_auto_album PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_album: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4262: a song text that gives no song refuses the album run; warnings of the compiler reach the four replies.
+    add_test(NAME cli.album_names_real_songs
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/album_names_real_songs"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/auto_album/album_names_real_songs.cmake")
+    set_tests_properties(cli.album_names_real_songs PROPERTIES PASS_REGULAR_EXPRESSION "album_names_real_songs: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1111: `studio auto album` stores its album (revision 1, then 2 on the same project; album check, duplicates and
     # export read it; track sources are the run's track branch ids; the accepted repair branch for seam-1-2).
     add_test(NAME cli.auto_album_saves_album

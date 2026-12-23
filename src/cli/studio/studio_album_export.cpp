@@ -976,8 +976,10 @@ Result<Json> cmdAlbumAddTrack(Invocation& inv) {
     }
     auto added = albums.addTrack(baseToken(inv, head.value()), t, env, reasonOr(inv, "add track " + t.id + " from " + read->fileName), person());
     if (!added.ok()) return Result<Json>(added.error());
+    for (std::string& w : ws::songWarnings(read.value())) inv.warnings.push_back(std::move(w));  // MG-4262
     Json j = Json::object();
     j["outcome"] = "added";
+    gen::addEngineSwaps(j, read->engineSwaps);
     j["album"] = albumRevisionJson(added->album);
     j["branch"] = added->branch.name;
     j["branch_id"] = added->branch.id.str();
@@ -1559,7 +1561,9 @@ void addAlbumExportCommands(Registry& r) {
                   "album_base": {"type": "string", "minLength": 1, "maxLength": 128, "description": "album token the change is prepared against, default the head"},
                   "reason": {"type": "string", "minLength": 1, "maxLength": 2000}}})js",
                            R"js({"type": "object", "required": ["outcome", "album", "branch", "branch_id", "song_revision"], "properties": {
-                  "outcome": {"type": "string", "enum": ["added"]}, "album": @ALBUM@, "branch": {"type": "string"},
+                  "outcome": {"type": "string", "enum": ["added"]},
+                  "engine_swaps": {"type": "array", "items": {"type": "object"}, "description": "when another engine wrote a part of the song, or a part is silent: track, section, asked, played, silent, code, reason, message"},
+                  "album": @ALBUM@, "branch": {"type": "string"},
                   "branch_id": {"type": "string"}, "song_revision": {"type": "string"}}})js",
                            "write",
                            {{{"studio", "album", "add-track", "--project", "{project}", "--mgl", "{song}", "--id", "one", "--json"}, 7,
