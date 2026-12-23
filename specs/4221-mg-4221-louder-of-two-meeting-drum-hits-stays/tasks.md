@@ -57,7 +57,7 @@ Planted faults are patches in `C:/GIT/MidiGenesis-tmp/spec-handover/planted-4221
 
 - [ ] T024 Register the tests in tests/mgl/CMakeLists.txt and tests/cli/CMakeLists.txt; honesty reason for the CLI script in tests/r6/end_user_paths/honesty-reasons.json
 - [ ] T025 Planted faults as patches, each with the test that must fail: today's rule (`louder`), place without `late=` (`flam`), a TAKE that gives way (`take`), the pass without the line (`bytes`), the note as a warning (`counts`), loudness after the spread (`louder`), a note for every meeting (`note`), old versions proved with the new check (`core.chart_rules_versions_reprove`)
-- [ ] T026 First build and test run of all of the above; name the log
+- [ ] T026 First build and test run of all of the above, with `core.chart_lossless` (it reads the seven charts of tests/fixtures/chart_hits) and `core.unspecified_order`; name the log
 - [ ] T027 Prove that no song sheet, request text or frozen hash changed: `git diff` over resources/ and the frozen records is empty, and the guard tests that hold those hashes are green in the log
 
 ## Dependencies & Execution Order
