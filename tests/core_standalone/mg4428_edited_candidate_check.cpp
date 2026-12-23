@@ -248,6 +248,14 @@ int checkEdits() {
         });
         CHECK(!child.empty() && s.apply(child) && s.marks() == "PPAPAAAPP");
     }
+    {  // the person only removes a note of the model: the ones that remain are the model's
+        Song s;
+        CHECK(s.make());
+        const auto p = s.keepCandidate(orch::CandidateSource::AiVerb, true);
+        const auto child = s.keepEdit(p, [](Composition& c) { std::erase_if(c.tracks[0].notes, [](const Note& n) { return n.start == 240; }); });
+        CHECK(!child.empty() && s.recordOf(child).find("\"personNotes\":[]") != std::string::npos);
+        CHECK(s.apply(child) && s.marks() == "PPAAAAPP" && s.exportMark() == kModel);
+    }
     {  // no note of the model is left: the marks show the person, the version still names the model
         Song s;
         CHECK(s.make());
