@@ -76,6 +76,9 @@ struct PrivateMarkPlace {
 };
 // The mark of this place, without a number. Errors: private.bad_mark (no such track, section or bars), with a sentence for the person.
 Result<PrivateMark> privateMarkFor(const Composition& c, const PrivateMarkPlace& place);
+// The word for a track or a place in a list: "", "partly private" or "private". Marks that can't be read make everything private.
+std::string privateTrackWord(const PrivateMarks& m, StableId track);
+std::string privatePlaceWord(const PrivateMarks& m, const Composition& c, Tick start, Tick end);
 // What AI features could get again when this mark goes, for the question at removal.
 std::string privateRemovalText(const PrivateMark& m, const Composition& c);
 

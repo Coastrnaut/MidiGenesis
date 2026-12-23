@@ -28,6 +28,7 @@
 #include <set>
 
 #include "consentdialog.h"
+#include "private_line.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/song.h"
@@ -1503,6 +1504,7 @@ void ComposerSessionPanel::build() {
     connect(useTools_, &QCheckBox::toggled, toolTurns_, &QWidget::setEnabled);
     root->addWidget(budgetBox);
 
+    root->addWidget(new PrivateLine([doc = svc_->document()] { return doc->presentPrivateMarks(); }, this));  // MG-4341
     auto* buttons = new QHBoxLayout();
     auto button = [&](const QString& text, const QString& name, const QString& accessible) {
         auto* b = new QPushButton(text, this);

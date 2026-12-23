@@ -1,5 +1,6 @@
 // MG-594 contextual AI action dialog. See context_action_dialog.h.
 #include "context_action_dialog.h"
+#include "private_line.h"
 
 #include <QComboBox>
 #include <QDateTime>
@@ -114,6 +115,7 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     status_->setAccessibleName(tr("Status"));
     lay->addWidget(status_);
 
+    lay->addWidget(new PrivateLine(song_->privateMarksSource(), this));  // MG-4341
     auto* buttons = new QDialogButtonBox(this);
     refresh_ = buttons->addButton(tr("&Preview again"), QDialogButtonBox::ActionRole);
     refresh_->setObjectName(QStringLiteral("contextActionRefresh"));

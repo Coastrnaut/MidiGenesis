@@ -1,5 +1,6 @@
 // MG-3603 (proof E, the window): see brief_editor.h.
 #include "brief_editor.h"
+#include "private_line.h"
 
 #include <QComboBox>
 #include <QDoubleSpinBox>
@@ -370,6 +371,7 @@ ProofEPanel::ProofEPanel(ws::WorkspaceService& song, QWidget* parent) : QWidget(
     root->addWidget(outbound_);
     cost_ = markLabel(this);
     root->addWidget(cost_);
+    root->addWidget(new PrivateLine(song_->privateMarksSource(), this));  // MG-4341
     auto* srow = new QHBoxLayout();
     send_ = new QPushButton(tr("Send &once"), this);
     send_->setObjectName("proofESend");
@@ -832,7 +834,7 @@ void ProofEPanel::noteUnusedReplies(const QString& reason, QStringList lines) {
                : here                 ? tr("The reply is only in this window, above. If the window closes, the program stops or the power fails, it is lost.")
                : !there               ? tr("The reply could not be saved.")
                : replies_[i].complete ? tr("The reply is saved in %1.").arg(path)
-                                      : tr("The reply is saved in %1, with private parts removed.").arg(path);
+                                      : tr("The reply is saved in %1, with file paths, addresses and keys removed.").arg(path);
         if (replies_.size() > 1) lines << tr("Reply %1: %2").arg(i + 1).arg(last);
     }
     if (!lines.isEmpty()) {

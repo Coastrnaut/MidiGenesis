@@ -1517,6 +1517,98 @@
       ],
       "golden": true
     },
+    "private list": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_private.cpp",
+          "calls": [
+            "ai::privateSendLine("
+          ]
+        }
+      ]
+    },
+    "private add": {
+      "kind": "seam",
+      "seam": "WorkspaceService::changePrivateMarks with one PrivateMarksChange (add): the CLI in studio_private.cpp, Edit > Private parts through StudioDocument::changePrivateMarks (MG-4341)",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_private.cpp",
+          "calls": [
+            "inv.service.changePrivateMarks("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/private_marks_panel.cpp",
+          "calls": [
+            "doc_->changePrivateMarks("
+          ]
+        },
+        {
+          "file": "src/gui/document.cpp",
+          "calls": [
+            "ws_->service->changePrivateMarks("
+          ]
+        }
+      ],
+      "golden": true
+    },
+    "private remove": {
+      "kind": "seam",
+      "seam": "WorkspaceService::changePrivateMarks with one PrivateMarksChange (remove): the CLI in studio_private.cpp, Edit > Private parts through StudioDocument::changePrivateMarks (MG-4341)",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_private.cpp",
+          "calls": [
+            "inv.service.changePrivateMarks("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/private_marks_panel.cpp",
+          "calls": [
+            "doc_->changePrivateMarks("
+          ]
+        },
+        {
+          "file": "src/gui/document.cpp",
+          "calls": [
+            "ws_->service->changePrivateMarks("
+          ]
+        }
+      ],
+      "golden": true
+    },
+    "private settle": {
+      "kind": "seam",
+      "seam": "WorkspaceService::changePrivateMarks with one PrivateMarksChange (settle): the CLI in studio_private.cpp, Edit > Private parts through StudioDocument::changePrivateMarks (MG-4341)",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_private.cpp",
+          "calls": [
+            "inv.service.changePrivateMarks("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/private_marks_panel.cpp",
+          "calls": [
+            "doc_->changePrivateMarks("
+          ]
+        },
+        {
+          "file": "src/gui/document.cpp",
+          "calls": [
+            "ws_->service->changePrivateMarks("
+          ]
+        }
+      ],
+      "golden": true
+    },
     "part add": {
       "kind": "cli_only",
       "cli": [
@@ -2885,6 +2977,10 @@
       "kind": "seam",
       "command": "lyric fit"
     },
+    "action:actionPrivateParts": {
+      "kind": "seam",
+      "command": "private add"
+    },
     "action:actionPadBassGuard": {
       "kind": "exempt",
       "class": "settings"
@@ -3049,6 +3145,10 @@
       ],
       "reason": "the CLI sends one request through the workspace budget ledger (reserve, send, settle); the GUI sends through the planner and role dispatch paths; the only shared point is the provider interface",
       "audit_reason": "MG-1860: the audit counts `studio provider send`, which shows and sends the same outbound request headless; the studio's inspector window reaches its own send code, so the parity map keeps it divergent"
+    },
+    "dialog:PrivateMarksDialog": {
+      "kind": "seam",
+      "command": "private add"
     },
     "dialog:ProviderHandoffDialog": {
       "kind": "divergent",

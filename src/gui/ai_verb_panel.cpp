@@ -25,6 +25,7 @@
 #include "midigenesis/workspace/approval_author.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "network_mode_link.h"
+#include "private_line.h"
 
 namespace mg::gui {
 
@@ -145,6 +146,7 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     outbound_->setReadOnly(true);
     outbound_->setAccessibleName(tr("The exact text that will be sent"));
     root->addWidget(outbound_);
+    root->addWidget(new PrivateLine(song.privateMarksSource(), this));  // MG-4341
     auto* srow = new QHBoxLayout();
     send_ = new QPushButton(tr("Sen&d"), this);
     send_->setObjectName("aiVerbSend");
@@ -396,7 +398,7 @@ QString AiVerbPanel::keptReplyPlace() const {
     if (kept_->file.isEmpty())
         return tr("The reply could not be saved: it is only in this window and is lost when it closes. You can show or copy it below.");
     if (!kept_->complete)
-        return tr("The full reply is only in this window and is lost when it closes; %1 holds it with private parts removed.").arg(file);
+        return tr("The full reply is only in this window and is lost when it closes; %1 holds it with file paths, addresses and keys removed.").arg(file);
     return tr("The full reply is saved in %1. You can show or copy it below.").arg(file);
 }
 

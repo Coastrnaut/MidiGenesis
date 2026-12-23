@@ -287,6 +287,25 @@ Result<PrivateMark> privateMarkFor(const Composition& c, const PrivateMarkPlace&
     return m;
 }
 
+std::string privateTrackWord(const PrivateMarks& m, StableId track) {
+    if (m.state == PrivateState::Unreadable || m.state == PrivateState::Whole || m.state == PrivateState::Unsettled) return "private";
+    for (const auto& x : m.marks)
+        if (privateMarkCovers(x, track)) return "private";
+    return trackHasPrivatePart(m, track) ? "partly private" : "";
+}
+
+std::string privatePlaceWord(const PrivateMarks& m, const Composition& c, Tick start, Tick end) {
+    if (m.state == PrivateState::None) return "";
+    if (m.state == PrivateState::Unreadable) return "private";
+    bool some = false;
+    for (const auto& x : m.marks) {
+        const bool timed = x.kind == PrivateMarkKind::Section || x.kind == PrivateMarkKind::Bars;
+        if (x.kind == PrivateMarkKind::Song || (timed && x.tracks.empty() && x.start <= start && x.end >= end)) return "private";
+        some = some || !timed || (x.start < end && x.end > start);
+    }
+    return some && !c.tracks.empty() ? "partly private" : "";
+}
+
 std::string privateRemovalText(const PrivateMark& m, const Composition& c) {
     return "AI features and connected assistants of MidiGenesis can then get " + describePrivateMark(m, c) + " again, unless another mark covers it.";
 }

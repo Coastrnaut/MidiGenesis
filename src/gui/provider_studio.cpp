@@ -279,6 +279,9 @@ void ProviderStudio::build() {
     batchNote_->setWordWrap(true);
     batchForm->addRow(batchOptIn_);
     batchForm->addRow(batchOffer_);
+    auto* batchPrivate = named(new QLabel(tr("This batch holds no part of a song."), batchBox), "studioBatchPrivate", tr("Private parts"));  // MG-4341
+    batchPrivate->setWordWrap(true);
+    batchForm->addRow(batchPrivate);
     batchForm->addRow(batchSend_);
     batchForm->addRow(batchCollect_);
     batchForm->addRow(batchStop_);

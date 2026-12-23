@@ -98,6 +98,7 @@ public:
     };
 
     explicit ComposerSessionService(StudioDocument* doc, QObject* parent = nullptr);
+    StudioDocument* document() const { return doc_; }  // MG-4341
     ~ComposerSessionService() override;
 
     void setPlanSupplier(std::function<QString()> f) { planSupplier_ = std::move(f); }

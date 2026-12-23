@@ -20,6 +20,7 @@
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/providersettings.h"
 
+class QFormLayout;
 class QCheckBox;
 class QComboBox;
 class QDoubleSpinBox;
@@ -60,6 +61,8 @@ public:
     void setLocalLlmAvailable(bool available, const QString& note);
     QCheckBox* llmCheck() const { return llm_; }
     bool planWithLlm() const;
+    // MG-4341: the line about private parts of the open song, under the check box that lets an AI plan.
+    void showPrivateLine(std::function<PrivateMarks()> marks);
     // MG-3830: "Drums follow the other parts" (off each time the dialog opens). request() sets the rule from it; the
     // model-planned ways build their own request, so MainWindow::composeFromWizard passes it on.
     QCheckBox* drumsFollowPartsCheck() const { return drumsFollowParts_; }
@@ -75,6 +78,7 @@ private:
     QLabel* estimate_;
     QLabel* presetNote_ = nullptr;
     QStringList conflicts_;
+    QFormLayout* form_ = nullptr;
     void updateEstimate();
 };
 

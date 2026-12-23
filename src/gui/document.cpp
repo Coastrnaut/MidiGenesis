@@ -504,6 +504,11 @@ std::function<PrivateMarks()> StudioDocument::privateMarksSource() const {
     };
 }
 
+Result<std::vector<ws::EarlierSend>> StudioDocument::earlierSends() const {
+    if (!ws_) return std::vector<ws::EarlierSend>{};
+    return ws::earlierSends(ws_->service->store(), ws_->dir.toStdString());
+}
+
 bool StudioDocument::changePrivateMarks(ws::PrivateMarksChange change, QString* error) {
     if (ws_) {
         if (!flushKeeping(error)) return false;

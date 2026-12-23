@@ -109,6 +109,7 @@
 #include "archive_import_progress.h"
 #include "storage_dialog.h"
 #include "lyric_fit_dialog.h"
+#include "private_marks_panel.h"
 #include "merge_dialog.h"
 #include "studio_shell.h"
 #include "semantic_icons.h"
@@ -1000,6 +1001,13 @@ void MainWindow::buildMenus() {
         LyricFitDialog dlg(doc_, this);
         if (dlg.exec() == QDialog::Accepted) statusBar()->showMessage(dlg.statusText());
     })->setStatusTip(tr("Fit your words to the notes of one part and keep them with the song; no note changes"));
+    // MG-4341: which parts no AI may see. The track of the note view and the bars chosen in the timeline are preset.
+    act(edit, tr("Pr&ivate parts..."), "actionPrivateParts", QKeySequence(), [this] {
+        const TimeMap& time = doc_->comp().timeMap;
+        const Tick from = timeline_->selectionStart(), to = timeline_->selectionEnd();
+        PrivateMarksDialog dlg(doc_, roll_->track(), to > from ? time.tickToBar(from).bar : 0, to > from ? time.tickToBar(to - 1).bar + 1 : 0, this);
+        dlg.exec();
+    })->setStatusTip(tr("Mark tracks, bars, sections or the whole song as private: AI features and connected assistants then don't get this song"));
     auto* gen = menuBar()->addMenu(tr("&Generate"));
     act(gen, tr("&Compose..."), "actionCompose", QKeySequence(Qt::CTRL | Qt::Key_G), [this] {
         CompositionWizard w(this);
@@ -1906,6 +1914,7 @@ int MainWindow::composeAsync(const gen::ComposeRequest& asked) {
 }
 
 void MainWindow::configureWizard(CompositionWizard& w) const {
+    w.showPrivateLine([doc = doc_] { return doc->presentPrivateMarks(); });
     if (models_->providerSettings().provider == qt::ProviderChoice::Claude) {  // MG-172
         const QString why = models_->providerGateReason();
         w.setLocalLlmAvailable(why.isEmpty(), why.isEmpty() ? tr("Claude (asks for consent before sending)") : tr("Disabled: %1.").arg(why));

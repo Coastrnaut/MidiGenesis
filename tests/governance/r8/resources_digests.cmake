@@ -54,6 +54,9 @@
 # Re-pinned for MG-4123: Edit > Fit words to melody (action:actionFitLyric, Alt+E, W) and its dialog
 # (dialog:LyricFitDialog). Earlier value of resources/ux/ia-catalogue.json:
 #   d7db354aa6f18ca22bc7d7759dd9117ad12b4da75eaabb2ece4e69b82538087c
+# Re-pinned for MG-4341: Edit > Private parts (action:actionPrivateParts, Alt+E, I) and its dialog (dialog:PrivateMarksDialog).
+# Earlier value of resources/ux/ia-catalogue.json:
+#   477f4ea96668e1b062ac03aed3eb8a35acd8815d1d1359c28e2160a5c35025e9
 # Then the sources the product configure generated (GEN) must embed exactly the working-copy bytes of each file, with the icons in file-name
 # order. Reads files only.
 cmake_minimum_required(VERSION 3.25)
@@ -80,7 +83,7 @@ set(want
     "resources/design/icons/stop.svg=b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb"
     "resources/design/icons/task.svg=13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53"
     "resources/design/icons/uncertain.svg=2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e"
-    "resources/ux/ia-catalogue.json=477f4ea96668e1b062ac03aed3eb8a35acd8815d1d1359c28e2160a5c35025e9")
+    "resources/ux/ia-catalogue.json=e819deca04761a058e8fb2c824563e0aee158f1ac86487bf7748ac6df5a92ad8")
 set(bad "")
 set(equal 0)
 foreach(pair IN LISTS want)

@@ -60,6 +60,12 @@ mg_private_test(private.cli.assistant private_marks_cli_check assistant)
 set_tests_properties(private.cli.person PROPERTIES ENVIRONMENT "MIDIGENESIS_AGENT_SESSION=0;CLAUDECODE=0;CODEX_SANDBOX=0")
 set_tests_properties(private.cli.assistant PROPERTIES ENVIRONMENT "MIDIGENESIS_AGENT_SESSION=1")
 
+# MG-4342: the public pages and the program's own texts.
+mg_test_program(mg_core_tests private_docs_check core_standalone/private_docs_check.cpp)
+target_link_libraries(private_docs_check PRIVATE mg_core)
+mg_apply_flags(private_docs_check)
+mg_private_file_test(private.docs private_docs_check pages "${PROJECT_SOURCE_DIR}")
+
 # name: the test; runner and program: the Qt program; slot: its test function.
 function(mg_private_qtest name runner program slot)
     add_test(NAME ${name} COMMAND ${runner} ${program} ${slot})
@@ -77,6 +83,9 @@ if(MIDIGENESIS_BUILD_QT)
         mg_private_qtest(private.route.${_slot} mg_studio_tests test_private_routes ${_slot})
     endforeach()
     mg_private_qtest(private.export.window mg_studio_tests test_private_routes files_window)
+    mg_private_qtest(private.window.marks mg_studio_tests test_private_marks_panel marks)
+    mg_private_qtest(private.window.sent_before mg_studio_tests test_private_marks_panel sent_before)
+    mg_private_qtest(private.window.line mg_studio_tests test_private_line every_place)
 endif()
 
 # MG-4339: a connected assistant gets nothing of a marked song. The real servers over stdio.

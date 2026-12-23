@@ -27,7 +27,9 @@
 #include "midigenesis/generators/lyric_fit.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/arrange/region_locks.h"
 #include "midigenesis/export/package.h"
@@ -691,6 +693,54 @@ int modeGolden(const fs::path& root, const fs::path& scratch, const fs::path& tr
                                      if (auto s = b.service().snapshotAt(c->revision.str()); s.ok()) direct = s->revision.scoreHash;
                          }
                          return std::make_pair(r.result()["score_hash"].asString(), direct);
+                     }});
+    // MG-4341: Edit > Private parts and `studio private` give the same change to WorkspaceService::changePrivateMarks. The compared
+    // value is the list of marks in words; who set a mark and when is left out.
+    auto markWords = [](Fixture& f) {
+        const auto c = f.head().envelope.score;
+        const mg::PrivateMarks marks = mg::privateMarksOf(c);
+        std::string out = "state " + std::to_string(static_cast<int>(marks.state));
+        for (const auto& m : marks.marks) out += "; " + m.id + " " + mg::describePrivateMark(m, c);
+        return out;
+    };
+    auto markBars = [](Fixture& a, Fixture& b) {
+        const auto part = a.head().envelope.score.tracks.front().id;
+        RunOut r = studio({"studio", "private", "add", "--kind", "bars", "--tracks", std::to_string(part), "--start-bar", "0", "--end-bar", "2"}, a.store);
+        EXPECT(r.code == 0, "private add through the CLI " + describe(r));
+        mg::PrivateMarkPlace place;
+        place.kind = mg::PrivateMarkKind::Bars;
+        place.tracks = {part};
+        place.startBar = 0;
+        place.endBar = 2;
+        ws::PrivateMarksChange step;
+        step.branch = "main";
+        if (auto m = mg::privateMarkFor(b.head().envelope.score, place); m.ok()) step.add = std::move(m).take();
+        EXPECT(step.add && b.service().changePrivateMarks(step, ws::Actor::user()).ok(), "private add through the service");
+    };
+    cases.push_back({"private add", [markWords, markBars] {
+                         Fixture a, b;
+                         markBars(a, b);
+                         return std::make_pair(markWords(a), markWords(b));
+                     }});
+    cases.push_back({"private remove", [markWords, markBars] {
+                         Fixture a, b;
+                         markBars(a, b);
+                         RunOut r = studio({"studio", "private", "remove", "--mark", "pm1", "--confirm-visible-to-ai"}, a.store);
+                         EXPECT(r.code == 0, "private remove through the CLI " + describe(r));
+                         ws::PrivateMarksChange step;
+                         step.remove = {"pm1"};
+                         EXPECT(b.service().changePrivateMarks(step, ws::Actor::user()).ok(), "private remove through the service");
+                         return std::make_pair(markWords(a), markWords(b));
+                     }});
+    cases.push_back({"private settle", [markWords, markBars] {
+                         Fixture a, b;
+                         markBars(a, b);
+                         RunOut r = studio({"studio", "private", "settle"}, a.store);
+                         EXPECT(r.code == 0, "private settle through the CLI " + describe(r));
+                         ws::PrivateMarksChange step;
+                         step.settle = true;
+                         EXPECT(b.service().changePrivateMarks(step, ws::Actor::user()).ok(), "private settle through the service");
+                         return std::make_pair(markWords(a), markWords(b));
                      }});
     // MG-2107: the Region Lock panel adds each lock with arrange::addRegionLock (StudioDocument::apply, then the
     // autosave's DocumentBridge::edit) and removes it with arrange::removeRegionLock; `studio lock add|remove --kind region`
