@@ -3,7 +3,7 @@
 | Field | Meaning |
 |---|---|
 | hash | the damaged object's 64-hex content hash |
-| part | `the whole version record`, `the music`, `the plan`, `the intent constraints`, `the locks`, or empty when no version uses it |
+| part | `whole version record`, `music`, `plan`, `intent constraints`, `locks` (shown after "its "), or empty when no version uses it |
 | versions | number of versions using the object (0..n) |
 | newest | the newest using version: sequence number, id, commit date (UTC), names (in order given) |
 | listed | false when the versions could not be listed |
