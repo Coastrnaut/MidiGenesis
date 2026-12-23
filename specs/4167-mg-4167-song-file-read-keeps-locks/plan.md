@@ -79,3 +79,18 @@ tests/governance/gate_core_step/core-step-dropped-tests.tsv   only if the core f
 ## Complexity Tracking
 
 None.
+
+## Results
+
+- Windows (slot build of 53de31f0e0, `evidence/windows-targeted.log`): 8 of 8 targeted tests pass, among them
+  backlog.mg4167.ac01, ac01_save, ac02 and ac03, backlog.r8_511.ac01/ac02, workspace.mg2784_fallback_guard and
+  test_fault_disk_access. ac01 prints its skip line on Windows (no POSIX record locks). Qt-runner area, 498 tests
+  (`evidence/windows-qt-area.log`): 496 pass, 1 skipped as before; the two failures (backlog.mg4067.ac02_cancel_keeps_unused,
+  cli.r6_consent_single_store, both tier_gate) pass alone and are load faults outside this feature (fix/q-load-tests,
+  MG-4201).
+- Linux: linux-ci run 51207429860 on 53de31f0e0 passed, backlog.mg4167.ac01 (planted header-first order caught: lock
+  "free"), ac01_save (the planted order loses the other connection's save; today's order keeps both sidecars), ac02 and
+  ac03 among them. The WSL probe before the change (`evidence/wsl-getlk.log`): held, held after a read-only open, free
+  after a plain open and close.
+- macOS: Apple's SQLite keeps the lock in both orders (Mac probe 2026-12-22 19:23), so ac01 expects "held" for the planted
+  order there (a1c3c277a3, with the unused-function fix 846546e051). A macos-ci run of the branch is still to come (T013).
