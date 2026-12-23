@@ -25,7 +25,7 @@ existing `test_mcp_fuzz` for reading tools
 
 **Project Type**: MCP server library
 
-**Performance Goals**: for each storing call one look at the clock and one list of ids and branches more; the versions are read only when an
+**Performance Goals**: for each storing call one look at the clock and one list of ids, branches and kept candidates more; the versions are read only when an
 answer was lost
 
 **Constraints**: tool list, answer fields, the 10 seconds and the 256 KiB unchanged; Qt-free

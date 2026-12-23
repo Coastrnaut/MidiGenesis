@@ -11,7 +11,7 @@ the specification judges them.
 
 - [ ] CHK001 Is there a rule for each pair of tool kind (storing, reading) and moment (before the start, at the end)? [Completeness, contracts/late-answers.md]
 - [ ] CHK002 Are late results and late refusals both covered? [Completeness, Spec §Story 2]
-- [ ] CHK003 Which public page names this behaviour, and does it change with this feature? [Completeness, research.md §R5]
+- [ ] CHK003 Which public page names this behaviour, and does it change with this feature? [Completeness, docs/mcp/README.md, research.md §R5]
 
 ## Requirement Clarity
 
@@ -20,7 +20,7 @@ the specification judges them.
 
 ## Requirement Consistency
 
-- [ ] CHK006 Does "nothing was stored" appear only where it is certain? [Consistency, Spec §FR-002, §FR-004]
+- [ ] CHK006 Does "nothing was stored" appear only where it is certain, also after comparing what is stored? [Consistency, Spec §FR-002, §FR-004, §FR-007, §Assumptions]
 - [ ] CHK007 Does the older rule "a used-up limit answers `mcp.tool.timeout`" still hold? [Consistency, research.md §R3]
 
 ## Acceptance Criteria Quality
@@ -38,7 +38,7 @@ the specification judges them.
 
 - [ ] CHK013 Is every tool that stores in the table, with what it stores and what could hide it? [Completeness, Spec §Every tool that stores]
 - [ ] CHK014 Is each way to lose an answer after storing named with the exact text of its refusal? [Completeness, contracts/late-answers.md]
-- [ ] CHK015 Is it defined how each kind of stored thing is named, so that a client can find it again? [Clarity, Spec §FR-010, contracts/late-answers.md]
+- [ ] CHK015 Is it defined how each kind of stored thing is named, a patch kept by `chart.patch` included, so that a client can find it again? [Clarity, Spec §FR-010, contracts/late-answers.md]
 - [ ] CHK016 Is it stated when "retry" may be said, and does no text of the contract break this rule? [Consistency, Spec §FR-006, §SC-005]
 - [ ] CHK017 Are "nothing was stored" and "it is not known" told apart? [Clarity, Spec §FR-007]
 - [ ] CHK018 Are refusals after storing separated from refusals that stored nothing and stay unchanged? [Consistency, Spec §FR-008, §FR-009]

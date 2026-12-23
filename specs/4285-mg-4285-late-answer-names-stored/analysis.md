@@ -18,7 +18,7 @@ tool name a version that cannot be read back. Now one rule covers every storing 
 | FR-009 | `src/mcp/tool_registry.cpp:382` | `stored_merge`: the song moved |
 | FR-010 | `src/mcp/tool_registry.cpp:70` to :143 | `stored_merge`, `lost_answers`: branch, song, candidate, session |
 | SC-001, SC-002 | as FR-001, FR-002, FR-004 | `late_answers`: the ids against `candidate.list` |
-| SC-003 | `planted-4285-late-answer-dropped.patch` and `planted-4285-stored-not-named.patch` apply | open: not built |
+| SC-003 | `planted-4285-late-answer-dropped.patch` and `planted-4285-stored-not-named-r2.patch` apply | open: not built |
 | SC-004 | as FR-001, FR-006 | `stored_merge`: 4 of 4 |
 | SC-005 | as FR-006 | every check of a named item in both tests |
 | SC-006 | as FR-005 | `mcp.stdio_modern`, `mcp.stdio_legacy`, `cli.r6_toolsafety_audit` after both lists are made anew |

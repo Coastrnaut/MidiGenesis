@@ -1536,6 +1536,7 @@ mcp.mg4283.ai_texts	same test, same sources, runs in test-release	yes
 mcp.mg4283.approval_sentence	same test, same sources, runs in test-release	yes
 mcp.mg4283.full_storage	same test, same sources, runs in test-release	yes
 mcp.mg4283.role_texts	same test, same sources, runs in test-release	yes
+mcp.mg4285.kept_patch	same test, same sources, runs in test-release	yes
 mcp.mg4285.late_answers	same test, same sources, runs in test-release	yes
 mcp.mg4285.lost_answers	same test, same sources, runs in test-release	yes
 mcp.mg4285.stored_merge	same test, same sources, runs in test-release	yes

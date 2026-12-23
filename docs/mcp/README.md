@@ -696,10 +696,13 @@ Every tool is registered in `mg::mcp::ToolRegistry` (`include/midigenesis/mcp/to
 - **Calls**: arguments are validated before the handler runs (up to 20 located issues); handler output is validated against
   `outputSchema`; violations, handler exceptions and exceeded time budgets become tool results with `isError: true` whose
   text lists the issues (no `structuredContent` on errors). Unknown tools are protocol errors (`-32602`).
-  The time is checked when the tool has finished. A call that took longer ends with `mcp.tool.timeout` and the advice to retry,
-  even when it has already stored a candidate or merged into your branch. The same can happen when the answer is too large or has a
-  wrong form. Look before you repeat it: with `candidate.list` for candidates of a session, with `song.info` for new branches
-  and with `song.history` for merges.
+  A tool that only reads or exports and takes longer than the time limit ends with `mcp.tool.timeout` and the advice to retry.
+  A tool that can store something is not started when the time is already over (`mcp.tool.timeout`, nothing was stored). Once it
+  has run, you get its own answer, also when it is late. When that answer is lost because it is too large, has a wrong form or an
+  unexpected error came, the refusal names what was stored or removed during the call and says not to send the call again, or it
+  says that nothing was stored, or that this is not known. Then look with `candidate.list` for candidates of a session, with
+  `song.info` for new branches and with `song.history` for merges. A patch that `chart.patch` kept is named as `kept candidate ID`;
+  the person finds it among the song's candidates in the studio.
 - **Built-in tools**: `mgl.validate`, `mgl.format` (read-only, `mgl.read`; MGL source is passed as an argument, no file is
   read); workspace and candidate tools from MG-185.
 
@@ -933,8 +936,8 @@ Contract: `specs/193-mg-193-evolution-tools/contracts/evolution-tools.md`.
   `generation`, `genome`, objective values or `rejected`. Deterministic replay: all draws from `seed`; the same request reproduces
   lineage and candidate revisions, and each `stored[].transaction` re-creates
   its candidate with `candidate.create`. All-rejected searches store nothing (`mcp.evolve.no_candidate`).
-  A search that reaches its time limit stores its best candidates, but you get the error `mcp.tool.timeout` instead of the
-  answer with the stop reason `deadline`. Look with `candidate.list`: they count towards the 32.
+  A search that reaches its time limit stores its best candidates and answers with them (`report.stop_reason` is `deadline`); they
+  count towards the 32. If it had accepted none by then, the answer is `mcp.tool.timeout` and nothing was stored.
   Wherever an evolve tool
   gives a gate verdict it names the range check version beside it: `gate_range_check_version` beside `gate_passed`
   (`evolve.search` `stored[]`, `evolve.rank` `ranked[]`) and `best_gate_range_check_version` beside `best_gate_passed`
@@ -1056,7 +1059,8 @@ passed through by tools keep their module prefix, e.g. `gen.bad_template`). The 
 `mcp.tool.timeout` and `mcp.tool.bad_output`. Order of checks in `tools/call`: unknown tool (`-32602`) -> permission
 (`mcp.permission.denied`) -> argument size and quotas (`mcp.quota.*`) -> write class (MG-3579: a generate tool that would
 write the song or a file, `mcp.tool.generate_writes_song`; a host control called from an AI role's tool loop,
-`mcp.tool.host_control_closed`) -> argument validation -> handler -> time budget -> output contract. Refused calls run nothing; quota refusals are audited with
+`mcp.tool.host_control_closed`) -> argument validation -> time left (tools that can store) -> handler -> time budget (tools that
+read or export) -> output contract. Refused calls run nothing; quota refusals are audited with
 decision `throttled` and consume no quota; permission denials consume no quota either.
 
 | Bound | Value | Enforced by | Test |
@@ -1070,7 +1074,7 @@ decision `throttled` and consume no quota; permission denials consume no quota e
 | sessions / open projects / candidates | 8 sessions; 16 open projects and 32 candidates per session | `WorkspaceLimits` (MG-185) | `test_mcp_workspace::limitsAndClose`, `test_mcp_edit`, `test_mcp_evolution` |
 | events | project file 1 MiB; 200000 compiled notes per project; 3000 generated notes per generator call | `WorkspaceLimits`, `kMaxGeneratedNotes` | `test_mcp_workspace::edgeCasesAndListingCap`, `test_mcp_generators::boundedResults` |
 | concurrency | 1: the stdio loop answers one line before reading the next; `McpServer` is single-threaded | `main.cpp` | `mcp.stdio_interactive` (answers in order while stdin stays open) |
-| time | 10 s per tool call (`ServerOptions::toolBudget`), then `mcp.tool.timeout` | `ToolRegistry::call`, long-running tools check the deadline | `test_mcp_fuzz::timeoutFixture` |
+| time | 10 s per tool call (`ServerOptions::toolBudget`), then `mcp.tool.timeout`; a tool that can store sends its own answer, also when it is late | `ToolRegistry::call`, long-running tools check the deadline | `test_mcp_fuzz::timeoutFixture`, `mcp.mg4285.late_answers` |
 | outputs | result 256 KiB (refused, not truncated; most `workspace`, `candidate`, `mgl` and `chart` tools have no limit), free text 512 bytes, exports 180000 bytes | `support::ok`, `clip`, export tools | `test_mcp_inspection::boundedContext`, `test_mcp_export`, `test_mcp_fuzz::everyToolSurvivesFuzzing` |
 | audit | 256 entries, no arguments or results | `AuditLog` (MG-196) | `test_mcp_permissions::auditHasNoArguments` |
 

@@ -198,9 +198,10 @@ mg_apply_flags(mcp_late_answer_check)
 add_test(NAME mcp.mg4285.late_answers COMMAND mg_core_tests mcp_late_answer_check late)
 add_test(NAME mcp.mg4285.stored_merge COMMAND mg_core_tests mcp_late_answer_check merge)
 add_test(NAME mcp.mg4285.lost_answers COMMAND mg_core_tests mcp_late_answer_check lost)
+add_test(NAME mcp.mg4285.kept_patch COMMAND mg_core_tests mcp_late_answer_check patch)
 add_test(NAME mcp.mg4283.approval_sentence COMMAND mg_core_tests mcp_late_answer_check approval)
 add_test(NAME mcp.mg4283.full_storage COMMAND mg_core_tests mcp_late_answer_check storage)
-set_tests_properties(mcp.mg4285.late_answers mcp.mg4285.stored_merge mcp.mg4285.lost_answers mcp.mg4283.approval_sentence mcp.mg4283.full_storage PROPERTIES PASS_REGULAR_EXPRESSION "mcp_late_answer_check: OK" TIMEOUT 300)
+set_tests_properties(mcp.mg4285.late_answers mcp.mg4285.stored_merge mcp.mg4285.lost_answers mcp.mg4285.kept_patch mcp.mg4283.approval_sentence mcp.mg4283.full_storage PROPERTIES PASS_REGULAR_EXPRESSION "mcp_late_answer_check: OK" TIMEOUT 300)
 
 # MG-4283: the introduction of both servers, the tool descriptions and the refusal of song.merge tell an AI client the truth.
 mg_test_program(mg_core_tests mcp_texts_check core_standalone/mcp_texts_check.cpp)
