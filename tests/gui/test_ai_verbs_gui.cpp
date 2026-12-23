@@ -10,12 +10,15 @@
 // MG-4260: a new song with only remarks is applied with its remarks named; every refused answer is shown whole and saved on
 // request; a paid answer (a stand-in that reports isMock() false; nothing real is called) is dropped only after a question.
 #include "mg_test_main.h"
+#include <QApplication>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QFile>
 #include <QPlainTextEdit>
 #include <QSignalSpy>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QFutureWatcher>
 #include <QtTest>
 
@@ -777,6 +780,27 @@ private slots:
         });
         const std::string reply = wrongSong();
         QVERIFY(createWith(panel, std::make_shared<PaidStandIn>(reply)));
+        // the real question: "Go back" is the default and the meaning of Escape
+        box->setDropRunner({});
+        QString question, byDefault;
+        QTimer look;
+        connect(&look, &QTimer::timeout, &panel, [&] {
+            auto* m = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            if (!m) return;
+            question = m->objectName() + "|" + m->text();
+            if (m->defaultButton()) byDefault = m->defaultButton()->text();
+            QTest::keyClick(m, Qt::Key_Escape);
+        });
+        look.start(50);
+        QVERIFY(!panel.mayClose());
+        look.stop();
+        QVERIFY2(question.startsWith("aiAnswerDropBox|This answer was paid for"), qPrintable(question));
+        QCOMPARE(byDefault.remove('&'), QString("Go back"));
+        QVERIFY(box->textOpen());
+        box->setDropRunner([&] {
+            ++asked;
+            return choice;
+        });
         // go back: Cancel, Prepare and closing all leave the answer
         panel.preview()->cancelButton()->click();
         QCOMPARE(asked, 1);
@@ -844,6 +868,13 @@ private slots:
         failed->result.failureCode = "test.failed";
         QVERIFY(createWith(panel, failed));
         QVERIFY2(panel.statusText().contains("test.failed") && panel.statusText().contains("call-8.txt"), qPrintable(panel.statusText()));
+        // a cancelled call of which a part had arrived (FR-007): shown, never applied
+        auto stopped = std::make_shared<PaidStandIn>("BEGIN CHART\nSONG \"Half\"\n", dir.filePath("call-9.txt"));
+        stopped->result.ok = false;
+        stopped->result.cancelled = true;
+        QVERIFY(createWith(panel, stopped));
+        QVERIFY(!panel.preview()->applyEnabled() && panel.preview()->text().contains("cancelled"));
+        QCOMPARE(panel.answerBox()->shownText(), QString("BEGIN CHART\nSONG \"Half\"\n"));
     }
 };
 

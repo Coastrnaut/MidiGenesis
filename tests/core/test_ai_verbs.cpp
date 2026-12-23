@@ -95,6 +95,28 @@ bool holds(const std::vector<std::string>& lines, const std::string& part) {
     return std::any_of(lines.begin(), lines.end(), [&](const std::string& l) { return l.find(part) != std::string::npos; });
 }
 
+Tick barTick(const Composition& c, int bar1) { return c.timeMap.barToTick(bar1 - 1); }
+
+v::VerbInput editInput(const Composition& song, const std::string& token) {
+    v::VerbInput in;
+    in.verb = v::Verb::SectionEdit;
+    in.sentence = "make the drums half-time here";
+    in.baseRevision = "rev_test";
+    in.baseToken = token;
+    in.song = &song;
+    in.scope.occurrenceId = "s2";
+    in.scope.lanes = {"KICK", "SNARE", "HATS"};
+    in.scope.begin = barTick(song, 5);
+    in.scope.end = barTick(song, 9);
+    return in;
+}
+
+v::VerbRequest requestOf(const v::VerbInput& in) {
+    auto p = v::buildVerbRequest(in);
+    if (!p.ok()) std::printf("request refused: %s %s\n", p.error().code.c_str(), p.error().message.c_str());
+    return *p.value().request;
+}
+
 // MG-4260 AC-1: a new song with a drum row that stops inside a bar and no error can be applied, with the row and the added
 // rests named, and has the notes that midi-export writes. An error or a missing end line still refuses.
 // Planted fault: every finding goes into `diagnostics`.
@@ -209,28 +231,6 @@ int editsWithRemarks(const std::string& chartText) {
         CHECK(bad.ok() && !bad.value().canApply() && holds(bad.value().diagnostics, "WOBBLE"));
     }
     return 0;
-}
-
-Tick barTick(const Composition& c, int bar1) { return c.timeMap.barToTick(bar1 - 1); }
-
-v::VerbInput editInput(const Composition& song, const std::string& token) {
-    v::VerbInput in;
-    in.verb = v::Verb::SectionEdit;
-    in.sentence = "make the drums half-time here";
-    in.baseRevision = "rev_test";
-    in.baseToken = token;
-    in.song = &song;
-    in.scope.occurrenceId = "s2";
-    in.scope.lanes = {"KICK", "SNARE", "HATS"};
-    in.scope.begin = barTick(song, 5);
-    in.scope.end = barTick(song, 9);
-    return in;
-}
-
-v::VerbRequest requestOf(const v::VerbInput& in) {
-    auto p = v::buildVerbRequest(in);
-    if (!p.ok()) std::printf("request refused: %s %s\n", p.error().code.c_str(), p.error().message.c_str());
-    return *p.value().request;
 }
 
 int requests(const Composition& song, const std::string& chartText) {

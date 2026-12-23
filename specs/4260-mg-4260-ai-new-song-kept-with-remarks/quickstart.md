@@ -2,8 +2,8 @@
 
 No step contacts an AI. All answers come from stand-ins in the tests.
 
-1. Build the tests and run the four programs (from the build's folder, offscreen for Qt):
-   `ctest -C Release -R "ai_verbs|test_api_verb_route|test_simple_mode|transcript" --output-on-failure`
+1. Build the tests and run the programs (from the build's folder, offscreen for Qt):
+   `ctest -C Release -R "ai_verbs|test_api_verb_route|test_simple_mode|proof_d|transcript" --output-on-failure`
 2. Expected: all pass. First list the names with `-N`; an empty list isn't a pass.
 3. Planted faults, one at a time; the named test has to fail:
 
