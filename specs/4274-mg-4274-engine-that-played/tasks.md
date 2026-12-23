@@ -93,3 +93,8 @@ First the list and story 1; it already ends the false success in the tools. Then
 ## Phase 11: Convergence
 
 - [ ] T038 After a build, find a draft in which a kept review round changes a swap (new engine, or the swap gone) and show it through the tool; today the step is tested on the review itself and on the tool with a round in another section, per FR-004 (partial)
+
+## Phase 12: Convergence
+
+- [ ] T039 A locked track of the song below the plan is no swap: its rows leave the list, the number and the warnings in src/mgl/compiler.cpp; test: case `locked_track` in tests/core_standalone/engine_that_played_check.cpp, registered in tests/workspace_bridges.cmake. Written, not yet built or run; per FR-002, FR-016 (partial)
+- [ ] T040 The planted fault planted-4274-locked-track-named.patch makes the case `locked_track` fail, and the two faults made again for the merged studio_auto.cpp (winner-silent, zero-without-look) make `cli.auto_engine_swaps` fail, per FR-002, FR-005, FR-014 (partial)
