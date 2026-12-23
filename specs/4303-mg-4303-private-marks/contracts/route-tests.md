@@ -2,7 +2,7 @@
 
 **Canary song**: one track "Kanarienvogel 7319" with a figure that occurs nowhere else; bars 9 to 12 marked on two tracks and bars 17 to 20 on all tracks, with a section, a chord, a motif, a tempo change, a text event, a lock reason, a comment, a version reason and a stored critique that each hold their own canary word. A **twin song** differs from it only inside the marked parts.
 
-**Every test** checks: (1) no canary word, and no figure of the canary, in the bytes the stand-in gets (system text, turns, tools, tool results) or in the answer; (2) canary song and twin give the same bytes; (3) the line for the person is right; (4) on refusal: 0 requests, 0 cost, code as in the contract; (5) a song without marks gives the bytes of today. Tests go the person's way: window offscreen, command line or MCP over stdio.
+**Every test** checks: (1) no canary word, and no figure of the canary, in the bytes the stand-in gets (system text, turns, tools, tool results) or in the answer; (2) canary song and twin give the same bytes; (3) the line for the person is right; (4) on refusal: 0 requests, 0 cost, code as in the contract; (5) a song without marks gives the bytes of today; (6) the local record names the number of parts left out and the mark fingerprint, without content. Each test runs with four songs: parts marked, whole song marked, marks unreadable, no marks. The stored critique is loaded where a route can use one (R1, R2, R8). For R2 the stand-in program also shows that it was started without file tools and outside the song's folder. Tests go the person's way: window offscreen, command line or MCP over stdio.
 
 In stage 1 the expected result is a refusal in every row with a song; stage 2 changes the rows marked with a letter.
 
@@ -33,13 +33,23 @@ Both R12 tests and the role-tool test take their list of tools from the running 
 | `private.marks.damage` | at least 20 damaged forms count as private | an unknown kind is skipped |
 | `private.marks.old_songs` | files, fingerprints, request texts unchanged | document version 2 for all songs |
 | `private.marks.old_program` | version 2 is refused by the reader as it was before this feature | version 1 with marks |
-| `private.marks.history` | an older version or branch without the mark is protected | only the version's own marks are used |
+| `private.marks.history` | an older version or branch without the mark is protected; set and remove reach every branch | only the version's own marks are used |
 | `private.marks.edits` | copy, move, insert, vary | a duplicate track isn't marked |
+| `private.marks.rebuild` | compile, chart refresh and import that lose a marked track make the song private as a whole (AC-19) | a lost mark is dropped without a word |
 | `private.marks.actors` | role, assistant, merge, automatic run can't clear a mark | the commit path doesn't compare |
 | `private.gate.saved` | saved request, waiting task, resumed run, repeat of an uncertain request, batch | the check runs only when the request is written |
+| `private.gate.running` | a mark set during a role's conversation stops it before its next request (AC-14) | the run keeps the marks it read at its start |
+| `private.answer` | an answer, proposal or candidate of an AI can't change a marked part, also when it was sent before the mark was set (AC-6) | the acceptance compares locks only |
 | `private.gate.retry` | a mark set while waiting for a rate limit stops the retry | the second check is missing |
 | `private.gate.no_fallback` | a refusal starts nothing else and costs nothing | the refusal counts as a provider failure |
 | `private.window.line` | every place in send-gate.md, by mouse and keyboard | the line is missing in Regenerate |
+| `private.window.marks` | set, see and remove marks (AC-1, AC-3) | removal without the question |
+| `private.window.own_words` | a marked name in the person's sentence (AC-21) | the name of a marked section is missed |
+| `private.window.sent_before` | earlier sends are named (AC-15) | only sends of this program start are named |
+| `private.cli` | list, add, remove | remove without the confirming word |
+| `private.export` | fixed line, message, import question (AC-20) | the formatter drops the line |
+| `private.docs` | public pages fit the program | the old sentence on private tracks |
+| `private.clean` (stage 2) | the cleaned copy, item by item | a metadata key outside the allowed list stays |
 | `private.speed` | SC-009 on 10,000 notes, reported | - (measured, not a pass or fail on a loaded machine) |
 
 A planted fault is a small change made in a working copy, run, saved as a log and taken back. The log and its line are named in the task.

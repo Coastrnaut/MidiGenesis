@@ -116,20 +116,21 @@ copy belong to the consent part of the AI module. The core never links Qt.
 Letters stand for ids that the lead allocates; A is MG-4303 itself. Sizes are counted from the code read at `c5a5429958`; they are
 estimates.
 
-| Id | What | Files changed or new | Tests | Needs |
+| Id | What | Files changed or new | Tests (each with a planted fault) | Needs |
 |---|---|---|---|---|
-| **A** MG-4303 marks-in-the-song | Stored form, document version 2, states, one commit path, undo, redo, restore, branch, merge, promotion, archive, song file, old and damaged songs | about 14: `private_marks`, `score.cpp`, `project.cpp`, `service.cpp`, `revision_restore.cpp`, `selective_merge.cpp`, `merge_action.cpp`, `candidate_promotion.cpp`, `document.cpp`, `mgl/compiler.cpp`, `chart_refresh.cpp`, `midi_reimport.cpp`, `candidate_record.cpp` | 5 | owner's yes |
-| **B** gate-refuses-marked-songs | Statement of content, gate (outer place and at the adapter), all of R1 to R11 state their content and refuse; saved requests, waiting tasks, retries, running roles | about 18: `private_gate`, `provider.h`, `provider_factory.cpp`, `batch_send.cpp`, `verbs.cpp`, `api_verb_route.cpp`, `cli_studio_route.cpp`, `factory_cli_route.cpp`, `factory_run.cpp`, `ai_connection.cpp`, `ai_song_flow.cpp`, `mainwindow.cpp`, `coordinator.cpp`, `toolloop.cpp`, `revision_request.cpp`, `contextual_actions.cpp`, `studio_host.cpp`, `independent_critic.cpp` | 6 | A, MG-4323 |
-| **C** mcp-refuses-marked-songs | Both servers: tools, resources, lists, history, error texts; the fixed line in plan and chart text | about 9: `server.cpp`, `workspace.cpp`, `resources.cpp`, `song_workspace_tools.cpp`, `mgl_tools.cpp`, `evaluation_tools.cpp`, `critique_check_tools.cpp`, `authoring_tools.cpp`, `memory_tools.cpp` | 3 | A |
-| **D** edits-keep-marks | Insert, delete, move, copy, duplicate and vary music; exports say what they don't carry | about 10: section and time edits in `src/arrange`, piano roll clipboard and edit, offline variation, export assistant, `mgl/format.cpp`, chart text export | 4 | A |
-| **E** marks-in-window-and-command-line | Panel, signs, question at removal, line before each send, name in the person's words, list of earlier sends, `studio private` | about 15 | 6 | A to D |
-| **F** public-texts-on-marks | Pages, settings text, consent question, MCP guide, threat register; the unused functions go | about 10 | 2 | E |
+| **A** MG-4303 marks-in-the-song | Stored form, document version 2, states, one commit path, undo, redo, restore, branch, merge, promotion, archive, song file, old and damaged songs | about 14: `private_marks`, `score.cpp`, `project.cpp`, `service.cpp`, `revision_restore.cpp`, `selective_merge.cpp`, `merge_action.cpp`, `candidate_promotion.cpp`, `document.cpp`, `mgl/compiler.cpp`, `chart_refresh.cpp`, `midi_reimport.cpp`, `candidate_record.cpp` | 7 | owner's yes |
+| **B** gate-refuses-marked-songs | Statement of content, gate (outer place and at the adapter), all of R1 to R11 state their content and refuse; saved requests, waiting tasks, retries, running roles | about 18: `private_gate`, `provider.h`, `provider_factory.cpp`, `batch_send.cpp`, `verbs.cpp`, `api_verb_route.cpp`, `cli_studio_route.cpp`, `factory_cli_route.cpp`, `factory_run.cpp`, `ai_connection.cpp`, `ai_song_flow.cpp`, `mainwindow.cpp`, `coordinator.cpp`, `toolloop.cpp`, `revision_request.cpp`, `contextual_actions.cpp`, `studio_host.cpp`, `independent_critic.cpp`, `scoped_accept.cpp` | 19 | A, MG-4323 |
+| **C** mcp-refuses-marked-songs | Both servers: tools, resources, lists, history, error texts; the fixed line in plan and chart text | about 9: `server.cpp`, `workspace.cpp`, `resources.cpp`, `song_workspace_tools.cpp`, `mgl_tools.cpp`, `evaluation_tools.cpp`, `critique_check_tools.cpp`, `authoring_tools.cpp`, `memory_tools.cpp` | 2 | A |
+| **D** edits-keep-marks | Insert, delete, move, copy, duplicate and vary music; exports say what they don't carry | about 10: section and time edits in `src/arrange`, piano roll clipboard and edit, offline variation, export assistant, `mgl/format.cpp`, chart text export, song from source | 2 | A |
+| **E** marks-in-window-and-command-line | Panel, signs, question at removal, line before each send, name in the person's words, list of earlier sends, `studio private` | about 15 | 5 | A to D |
+| **F** public-texts-on-marks | Pages, settings text, consent question, MCP guide, threat register; the unused functions go | about 10 | 1 | E |
 | | **End of stage 1: people can set marks; every AI route refuses such a song** | | | |
-| **G** leave-out-in-verbs-and-regenerate | Cleaned copy; Ask (R1, R2); R4 to R6; stored critique | about 9 | 4 | F, MG-4315 |
-| **H** leave-out-in-roles-and-critique | R7 first text, tools and repairs; R8; plan-only tools not offered | about 10 | 4 | G |
-| **I** leave-out-in-mcp | R12 answers from the cleaned copy, neutral version handles, changes to marked places | about 12 | 4 | G, MG-4322 |
+| **G** leave-out-in-verbs-and-regenerate | Cleaned copy; Ask (R1, R2); R4 to R6; stored critique | about 9 | 1 new, 3 changed | F, MG-4315 |
+| **H** leave-out-in-roles-and-critique | R7 first text, tools and repairs; R8; plan-only tools not offered | about 10 | 3 changed | G |
+| **I** leave-out-in-mcp | R12 answers from the cleaned copy, neutral version handles, changes to marked places | about 12 | 1 changed | G, MG-4322 |
 
-Stage 1: 6 ids, about 60 file changes (some files are touched by several ids), 26 tests. Stage 2: 3 ids, about 30 file changes, 12 tests.
+Stage 1: 6 ids, about 75 file changes (some files are touched by several ids), 36 tests in about 20 test files. Stage 2: 3 ids, about 30 file
+changes, 2 new tests (one of them measures the speed), and 7 route tests that change from "refused" to "left out". Related ids are gated together in batches.
 MG-4314 (nothing cut silently) comes before all of them, as the lead has ordered.
 
 ## Risks

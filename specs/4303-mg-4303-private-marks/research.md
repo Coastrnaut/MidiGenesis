@@ -39,6 +39,10 @@ MCP tool gives" (branch `research/paper`, 2026-12-23).
   the place can't be found for certain, that version is refused.
 - **Rationale**: `song.read` can read any branch. A mark set today would otherwise be passed by reading yesterday's version.
 
+- **Also**: setting and removing a mark writes it to every branch and draft in one transaction. Otherwise a mark removed on one branch would stay in force
+  through the others, and an older program version could still open a branch without it. Drafts waiting for a decision get a new head this way; the
+  builder must keep them acceptable, because no music changed.
+
 ## D6. Where the gate stands
 
 - **Decision**: a layer outside the budget layer (a refusal costs nothing and counts no call), and a second small check directly around the adapter. Both ask

@@ -8,8 +8,9 @@
 | `kind` | `song`, `track`, `section`, `bars` | Another value makes the list unreadable. |
 | `tracks` | track numbers, ascending | `track`: one or more. `bars`: empty means all tracks. `song`, `section`: empty. |
 | `start`, `end` | ticks, start before end | `section`, `bars` only. A section is stored as its range at the time of marking and follows the music like any range. |
-| `by` | `person` | Only a person sets a mark. |
+| `by` | `person` or `program` | A person sets marks. The program sets one only to protect more (lost place, copies of marked music). |
 | `at` | UTC time | For the list shown to the person. |
+| `lost` | mark numbers | Only on a mark of kind `song` that the program set because places were lost (state `unsettled`). `by` is then `program`. |
 
 At most 256 marks. No name, no reason and no other free text: a mark must not hold private words itself.
 

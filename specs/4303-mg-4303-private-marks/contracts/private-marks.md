@@ -17,7 +17,9 @@ A song with this key has `"schemaVersion": 2`; without it `1`, and every byte is
 |---|---|
 | Save, open, autosave, recovery, backup, archive, song folder, song file | unchanged |
 | Undo, redo, restore | join by number (research D3) |
+| Set, remove | every branch and draft in one step |
 | New branch, draft, candidate | takes all marks of its base |
+| Copy into another song, new song made from this one | the new place gets a mark |
 | Merge, promotion, part taken from a candidate | join of both sides; the report names marks that came from the other side |
 | Insert or delete bars, move a section | range moves with the music; bars inserted inside are marked |
 | Copy, duplicate, move, offline variation | the new place gets a mark in the same step |

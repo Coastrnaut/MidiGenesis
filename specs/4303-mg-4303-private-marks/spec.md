@@ -38,7 +38,7 @@ the list below.
 - Q: Requests and MCP answers hold fingerprints and version tokens that are calculated from the full song. May they go out for a song with marks? → A: No. A fingerprint of the full song lets someone test a guess and shows when a private part changed. Fingerprints that go out are those of the cleaned copy; an assistant gets a neutral version handle that the program translates back.
 - Q: The chord line belongs to the song, not to a track. What happens to it when only a track is marked? → A: Chord symbols are left out wherever a marked track sounds, guessed or entered, because they can describe exactly that part.
 - Q: What does an assistant or role learn when it tries to change a marked place? → A: One fixed sentence without name or place, the same each time. The person sees the attempt and the place in the local record.
-- Q: From when does a mark count? → A: From the moment it is set. It is stored at once, not at the next save. Another program with the same song open uses it from its next send on.
+- Q: From when does a mark count? → A: From the moment it is set. In a song workspace it is stored at once, and another program with the same song open uses it from its next send on. In a plain song file it counts at once in the open program and is in the file after the next save; the program says so, because it never writes the person's file without a save.
 - Q: May a refusal because of a mark lead to another way, for example the offline composer, another provider or a retry? → A: No. It is a final answer for this request. The person chooses what to do; nothing else starts by itself.
 
 ### Questions only the owner can answer
@@ -207,6 +207,9 @@ A person with hundreds of songs updates the program. Nothing changes until they 
 - A model's repair request, a lock refusal or a checker's message is written from the full song: it must be written from
   the cleaned copy when it goes to an AI. The person may see the full message.
 - Two programs have the same song open and one sets a mark: the other one uses the new mark at its next send.
+- The person sets a mark and presses undo: the mark stays. The program says that a mark is taken away only with "remove".
+- An answer arrives for a request that was sent before the mark was set: it can be read, but nothing of it can change the
+  marked part.
 - Marks on overlapping parts: the marked part is all of them together. Removing one leaves the others.
 
 ## What each route does
@@ -244,17 +247,20 @@ a mark (owner question O3).
   sign and a text for screen readers, not by colour alone.
 - **FR-003**: Only a person's own act MUST set, change or remove a mark. An AI answer, a role, an assistant, an autonomous
   run or a merge can never remove or shrink one. In the window, removing asks once and names what AI features can see
-  afterwards. On the command line, removing needs its own confirming word, and the record says who ran it.
+  afterwards. On the command line, removing needs its own confirming word, and the record says who ran it. Setting and
+  removing act on every branch and draft of the song in one step.
 - **FR-004**: The place where a mark is set MUST say in one sentence what a mark does and does not do: it stops AI features;
   it doesn't encrypt the file, hide the part from people who get the file, or call back what was sent before.
 
 **What a mark covers**
 
-- **FR-005**: A mark covers all notes that sound in its place, also partly; controller and text events in it; the names and
-  settings of a marked track; the name, kind, energy and tension of a marked section; chord symbols,
-  tempo changes and text in bars marked on all tracks; chord symbols wherever a marked track sounds; and everything worked out from these: note counts, ranges, measured values, findings, motifs, guessed chords,
-  chart and plan text, engine records, locks and their reasons, version reasons and scopes, stored critiques and
-  summaries, comments and text events.
+- **FR-005**: A mark covers:
+  - all notes that sound in its place, also partly, and the controller and text events in it;
+  - the name and the settings of a marked track; the name, kind, energy and tension of a marked section;
+  - chord symbols, tempo changes and text in bars marked on all tracks, and chord symbols wherever a marked track sounds;
+  - everything worked out from these: note counts, ranges, measured values, findings, motifs, guessed chords, chart and
+    plan text, engine records, locks and their reasons, version reasons and scopes, stored critiques and summaries,
+    comments and text events.
 - **FR-006**: Anything that a route sends about a song MUST be worked out from the cleaned copy. It isn't enough to remove
   names or numbers from a text that was made from the full song. This includes fingerprints and version tokens: a
   fingerprint of the full song never goes out for a song with marks.
@@ -268,8 +274,10 @@ a mark (owner question O3).
 
 **Storage and life of a mark**
 
-- **FR-010**: Marks MUST be stored inside the song, at the moment they are set, so that saving, autosave, recovery, backup, archive, song folder and
-  song-file export and import carry them without a separate file.
+- **FR-010**: Marks MUST be stored inside the song, so that saving, autosave, recovery, backup, archive, song folder and
+  song-file export and import carry them without a separate file. A mark counts at once. In a song workspace it is stored
+  at the moment it is set. In a plain song file it goes into the recovery copy at once and into the file at the next save,
+  and the program says so; the person's file is never written without a save.
 - **FR-011**: Undo, redo and restore MUST never remove a mark. A mark that exists now and also in the version returned to takes
   that version's place in the music; a mark that exists only now stays; a mark that exists only in that version comes back.
 - **FR-012**: Branches start with all marks. A merge or promotion MUST keep the marks of both sides. If the same mark has two
@@ -277,7 +285,8 @@ a mark (owner question O3).
 - **FR-013**: A mark MUST hold for the whole history: when an AI or assistant reads any version or branch, the marks of that
   version and the present marks of every branch apply together.
 - **FR-014**: Inserting, deleting, moving and copying music MUST keep marked music marked. Copies, duplicates, moved notes and
-  offline variations of a marked part are marked in the same step, and the person is told.
+  offline variations of a marked part are marked in the same step, and the person is told. This holds for a copy into
+  another song and for a new song made from this one too.
 - **FR-015**: If a change that rebuilds the song (compile, chart refresh, file import, merge) can't find a marked place again,
   the whole song MUST count as private until the person has settled it. The deletion of a marked track by the person isn't such a case.
 - **FR-016**: Files that can't hold marks (MIDI, sheet music, audio, chart and plan text) are still exported in full, because
@@ -289,8 +298,8 @@ a mark (owner question O3).
 
 - **FR-017**: If marks can't be read, have an unknown kind, or are missing although the song says that it has some, the whole
   song MUST count as private. The person sees which song and why, and how to settle it. Work without AI isn't blocked.
-- **FR-018**: A song without marks MUST stay byte for byte the same in its file, its content fingerprint and every request text,
-  compared with the program before this feature. Songs from before this feature count as "no part marked".
+- **FR-018**: A song without marks MUST stay byte for byte the same in its file, its content fingerprint, every request text and
+  every MCP answer, compared with the program before this feature. Songs from before this feature count as "no part marked".
 - **FR-019**: A song with a mark MUST be stored so that program versions from before this feature refuse to open it.
 
 **At the send**
@@ -369,12 +378,12 @@ a mark (owner question O3).
   and in 100% of the role tools.
 - **SC-002**: Every one of these tests has a planted fault, and 100% of the planted faults are caught.
 - **SC-003**: After each of the 13 steps of AC-7, 100% of the marks are present and cover the same music.
-- **SC-004**: Songs without marks: 0 changed bytes in saved files, fingerprints and request texts on the whole set of stored
+- **SC-004**: Songs without marks: 0 changed bytes in saved files, fingerprints, request texts and MCP answers on the whole set of stored
   test songs.
 - **SC-005**: Damaged marks: in 100% of at least 20 kinds of damage, every route refuses, and playing and saving still work.
 - **SC-006**: A request without a statement of content is refused on 100% of the entry points that can send.
-- **SC-007**: A person can mark a track in at most 3 steps by mouse and by keyboard, and can tell from the window alone, before
-  the send, which parts are left out.
+- **SC-007**: A person can mark a track in at most 3 steps by mouse and by keyboard, and before each send the window
+  names 100% of the tracks and bars that are left out.
 - **SC-008**: Two songs that differ only inside their marked parts give the same request text and the same tool answers on every
   route (apart from times and neutral version handles).
 - **SC-009**: The check before a send adds at most 50 ms for a song of 10,000 notes.
@@ -386,8 +395,8 @@ a mark (owner question O3).
 - The faults in MG-4314 (nothing cut silently), MG-4315 (names and title follow their settings), MG-4322 (whole score over
   MCP), MG-4323 (shown text is the sent text) and MG-4324 (settings text) have ids of their own. This feature needs MG-4323 and
   MG-4315 before it is complete and doesn't repeat them.
-- The existing unused functions for a limited context and its list of excluded bars may be used as parts. They aren't enough:
-  they look only at where a note starts, and they send chords and section names of marked bars.
+- The existing unused functions for a limited context and its list of excluded bars aren't used. They look only at where a note
+  starts, and they send chords and section names of marked bars. They go when the public texts change.
 - If the owner chooses removal instead: the unused functions and their tests go, and the rows on the public page that name
   them go too. That is a small change without this specification.
 - Single notes can't be marked; a range of bars on one track is the smallest part.
