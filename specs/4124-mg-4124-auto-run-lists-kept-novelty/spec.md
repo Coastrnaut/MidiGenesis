@@ -34,6 +34,10 @@ Source: the re-check of MG-1256 (2026-12-22), gaps G1 and G2. Line numbers are t
 - Q: Does this change runs that made a selection? → A: No. Their rows stay those of the last archive, as today.
 - Q: Does it change anything without the option? → A: No. The result has no novelty keys without `--novelty-guard`,
   as today; with `--novelty-guard off` the row is listed with no novelty value, as the rows of a built archive are.
+- Q: Is the new row written anywhere else (the run's decision log, the session, the draft branch)? → A: No. It is part
+  of the command's result only; the decision log, the stored songs and the draft branch get the same bytes as today.
+- Q: Which values does the row carry? → A: Those an archive of that one song would give (the same calculation as the
+  rows of a built archive), so a row means the same in both cases.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -93,7 +97,7 @@ With the option on, the run keeps the repair; with it off, it keeps the first so
 - **FR-001**: When a run with `--novelty-guard` given ends after a song was kept and before any selection, the result
   MUST list that song as one row: its revision, checks met, checks in all, deviation, novelty (number, or none when
   unknown or when the option is off) and "novelty decided" false.
-- **FR-002**: Runs that made a selection, runs without the option and runs that kept no song MUST give the result they
+- **FR-002**: The decision log, the stored songs and the draft branch MUST be unchanged by the row. Runs that made a selection, runs without the option and runs that kept no song MUST give the result they
   give today.
 - **FR-003**: The novelty value MUST be the one MG-1256 uses (`development.novelty_ratio`); no other measure is added
   and no ranking changes.
