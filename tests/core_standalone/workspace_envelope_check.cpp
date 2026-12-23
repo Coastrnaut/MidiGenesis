@@ -11,6 +11,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/envelope.h"
+#include "midigenesis/workspace/plan_bridge.h"  // MG-4053: kPlanMirrorKey
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -194,7 +195,8 @@ int checkPlanStatesWithoutRecompilation() {
     auto decA = decodeEnvelope(encA.envelope.bytes, lookupIn(storeOf(encA)));
     CHECK(decA.ok() && decA->planState == PlanState::Attached && mg::mgl::sameAst(*decA->plan, project.plan));
 
-    // Manual edit: kept exactly, plan becomes detached with the reason, nothing recompiled.
+    // Manual edit: kept exactly apart from the score's plan text (MG-4053: removed on detach, as a studio edit does),
+    // plan becomes detached with the reason, nothing recompiled.
     mg::Composition edited = attached->score;
     auto& note = edited.tracks.front().notes.front();
     note.velocity = note.velocity == 127 ? 1 : note.velocity + 1;
@@ -202,12 +204,15 @@ int checkPlanStatesWithoutRecompilation() {
     auto det = applyManualEdit(attached.value(), edited, "hand-tuned first note");
     CHECK(det.ok());
     CHECK(det->planState == PlanState::Detached && det->detachReason == "hand-tuned first note");
-    CHECK(mg::toJson(det->score).dump() == mg::toJson(edited).dump());
+    CHECK(edited.metadata.count(kPlanMirrorKey) && !det->score.metadata.count(kPlanMirrorKey));
+    mg::Composition editedWithoutMirror = edited;
+    editedWithoutMirror.metadata.erase(kPlanMirrorKey);
+    CHECK(mg::toJson(det->score).dump() == mg::toJson(editedWithoutMirror).dump());  // everything else unchanged
     CHECK(det->plan && mg::mgl::sameAst(*det->plan, project.plan));  // kept for reference
     auto encD = encodeEnvelope(det.value()).value();
     CHECK(encD.plan && encD.plan->hash == encA.plan->hash && encD.score.hash != encA.score.hash);
     auto decD = decodeEnvelope(encD.envelope.bytes, lookupIn(storeOf(encD)));
-    CHECK(decD.ok() && mg::toJson(decD->score).dump() == mg::toJson(edited).dump());
+    CHECK(decD.ok() && mg::toJson(decD->score).dump() == mg::toJson(editedWithoutMirror).dump());
     // A second edit keeps it detached and keeps the original reason.
     auto det2 = applyManualEdit(det.value(), det->score, "ignored");
     CHECK(det2.ok() && det2->detachReason == "hand-tuned first note");

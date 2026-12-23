@@ -37,6 +37,7 @@ struct Studio {
     StudioDocument doc;
     std::unique_ptr<ComposerWorkbench> bench;
     std::unique_ptr<CandidateFlowPanel> kept;
+    std::string lastRefusal;  // why keepCandidate kept nothing
 
     bool open() {
         if (!dir.isValid() || !doc.attachWorkspace(dir.filePath("song")).ok()) return false;
@@ -67,11 +68,18 @@ struct Studio {
         s.begin = 0;
         s.end = end;
         auto p = edit::makeScopedProposal(base, h.token.str(), r, s);
-        if (!p.ok()) return {};
+        if (!p.ok()) {
+            lastRefusal = p.error().code;
+            return {};
+        }
         edit::CandidateDetails d;
         d.tool = "variant.use";
         auto id = kept->flow()->keep(p.value(), d, orch::CandidateSource::Variant);
-        if (!id.ok() || !kept->refresh()) return {};
+        if (!id.ok()) {
+            lastRefusal = id.error().code;
+            return {};
+        }
+        if (!kept->refresh()) return {};
         return QString::fromStdString(id.value());
     }
     // Apply from the kept candidates list: the preview first, then the person's confirmation.
@@ -140,7 +148,7 @@ private slots:
         Studio s;
         QVERIFY(s.open());
         const QString id = s.keepCandidate(0);
-        QVERIFY(!id.isEmpty());
+        QVERIFY2(!id.isEmpty(), s.lastRefusal.c_str());
         QVERIFY2(s.apply(id), qPrintable(s.kept->statusText()));
         QCOMPARE(s.doc.planStatus().state, QString("attached"));
         QVERIFY(hasMirror(s.head().envelope.score));

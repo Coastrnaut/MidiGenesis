@@ -108,6 +108,7 @@ private:
     std::optional<ws::WorkbenchPreview> wsPreview_;  // MG-329
     int selected_ = -1;
     QString lastError_;
+    bool detachedShown_ = false;  // MG-4053: the status says the plan is detached (cleared when the plan is back)
 
     void refreshPlan();
     void refreshButtons();

@@ -54,14 +54,28 @@ Composition moved(const Composition& c, int semitones) {
     return r;
 }
 
-Json commitScore(ws::WorkspaceService& svc, const std::string& base, const Composition& score, const std::string& reason) {
+Json commitScore(ws::WorkspaceService& svc, const std::string& base, const Composition& score, const std::string& reason,
+                 const std::string& kind = "manual_edit") {
     Json p = Json::object();
     p["branch"] = std::string("main");
     p["base"] = base;
-    p["kind"] = std::string("manual_edit");
+    p["kind"] = kind;
     p["reason"] = reason;
     p["score"] = toJson(score);
     return ws::executeCommand(svc, ws::makeCommand("change.commit", p), ws::hostActor(ws::Host::Cli));
+}
+
+// A workspace whose main branch holds the compiled plan (attached), as the command line and MCP find it.
+ws::WorkspaceService compiledService(ws::MemoryWorkspaceStore& store, const ws::RevisionEnvelope& attached) {
+    auto svc = ws::WorkspaceService::create(store, "apply rule").take();
+    ws::ChangeRequest req;
+    req.branch = "main";
+    req.baseToken = svc.snapshot("main").value().token.str();
+    req.proposed = attached;
+    req.kind = ws::ChangeKind::MglCompile;
+    req.reason = "compile";
+    (void)svc.commit(req, ws::Actor::user());
+    return svc;
 }
 }  // namespace
 
@@ -124,27 +138,30 @@ MG_TEST_MAIN(mg4053_apply_rule_check) {
     CHECK(ws::applyManualEdit(lockedEnv.value(), moved(lockedBase, 2), "x").error().code == "ws.envelope.locked");
 
     // 6. The command line and MCP (change.commit with a score) follow the same rule; a stale base is refused.
+    // The same music keeps the plan attached: a version that changes only a lock (an unchanged score stores no version
+    // at all: ws.service.noop).
     {
         ws::MemoryWorkspaceStore store;
-        auto svc = ws::WorkspaceService::create(store, "apply rule").take();
-        ws::ChangeRequest req;
-        req.branch = "main";
-        req.baseToken = svc.snapshot("main").value().token.str();
-        req.proposed = attached;
-        req.kind = ws::ChangeKind::MglCompile;
-        req.reason = "compile";
-        CHECK(svc.commit(req, ws::Actor::user()).ok());
+        auto svc = compiledService(store, attached);
         const auto compiled = svc.snapshot("main").take();
         CHECK(compiled.envelope.planState == ws::PlanState::Attached && hasMirror(compiled.envelope.score));
-
-        // The same music keeps the plan attached.
-        Json r = commitScore(svc, compiled.token.str(), compiled.envelope.score, "cli same");
+        Composition sameMusic = compiled.envelope.score;
+        sameMusic.tracks.back().notes.back().locked = true;
+        Json r = commitScore(svc, compiled.token.str(), sameMusic, "cli lock", "lock_change");
+        if (!r["ok"].asBool(false)) std::fprintf(stderr, "%s\n", r.dump().c_str());
         CHECK(r["ok"].asBool(false));
+        auto h1 = svc.snapshot("main").take();
+        CHECK(h1.token.str() != compiled.token.str());
+        CHECK(h1.envelope.planState == ws::PlanState::Attached && hasMirror(h1.envelope.score));
+    }
+    {
+        ws::MemoryWorkspaceStore store;
+        auto svc = compiledService(store, attached);
         auto h1 = svc.snapshot("main").take();
         CHECK(h1.envelope.planState == ws::PlanState::Attached && hasMirror(h1.envelope.score));
 
         // Changed music detaches it and removes the plan text, as the studio edit would.
-        r = commitScore(svc, h1.token.str(), changed, "cli edit");
+        Json r = commitScore(svc, h1.token.str(), changed, "cli edit");
         if (!r["ok"].asBool(false)) std::fprintf(stderr, "%s\n", r.dump().c_str());
         CHECK(r["ok"].asBool(false));
         auto h2 = svc.snapshot("main").take();
