@@ -973,7 +973,8 @@ std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string&
             logShareWriteFailure("the usage state file could not be read for a reply's reading (" + known.why + ")", at);
             return extraUsageBeside();
         }
-        const std::optional<ai::SharedUsage> old = known.state;
+        std::optional<ai::SharedUsage> old = known.state;
+        applyMarks(old, path, at);  // a note beside the file binds this lane too, whatever its own reply says
         if (got->reading) {
             merged = ai::mergeSharedReading(old, *got->reading, got->status);
         } else {
@@ -1068,16 +1069,19 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             std::optional<Error> stopNow;  // MG-4108: a pause decided on the way (folder stop, folder limit, unwritable record)
             // MG-4108 (reader's check of 2026-12-22): a folder stop that the state file cannot take is written beside it,
             // where every lane of the login reads it; only if that fails too does this run stop alone (and say so).
-            const auto stopElsewhere = [&](const std::string& e) -> std::string {
+            // `failures`: the number of failed reads in a row (AC-5).
+            const auto stopElsewhere = [&](const std::string& e, const std::string& failures) -> std::string {
                 const QString mark = stopMark(sharePath);
                 if (writeMark(mark, now(), laneId_))
                     return "the folder stop could not be written into " + sharePath.toStdString() + " (" + e + "), so it was written into " +
                            mark.toStdString() + ", which every run of this login reads: every usage read of this login is stopped "
-                           "until a person clears it. A person can check usage-log.jsonl for the possible send, then run "
+                           "until a person clears it (" + failures + "). A person can check usage-log.jsonl for the possible "
+                           "send, then run "
                            "`midigenesis_ws factory usage --clear-suspected`";
                 const std::string why = "this run has stopped its usage reads, but the stop could not be written into " +
                                         sharePath.toStdString() + " (" + e + ") or into " + mark.toStdString() +
-                                        ", so other runs of this login in the folder may go on reading until a person acts. "
+                                        ", so other runs of this login in the folder may go on reading until a person acts (" + failures +
+                                        "). "
                                         "A person can stop the other runs, make the file and its folder writable, check "
                                         "usage-log.jsonl for the possible send and start this run again";
                 selfStop_ = Error{ai::kUsageModelReplySuspectedCode,
@@ -1313,7 +1317,9 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             // failure, and no lane uses a reading older than it).
             // MG-4108 (research check of 9cf024f13f): the file as it is now (now(), never the time the read began: a read
             // may take minutes, and a note written meanwhile must not look "in the future" and be dropped).
-            const SharedRead end = sharing ? readSharedKnown(sharePath, key, now(), holdSeconds_) : SharedRead{};
+            SharedRead end = sharing ? readSharedKnown(sharePath, key, now(), holdSeconds_) : SharedRead{};
+            // A stop or extra usage written beside the file while this read ran binds this lane too (and goes into the file).
+            if (sharing && !end.unknown) applyMarks(end.state, sharePath, now());
             if (!sharing) {
             } else if (end.unknown) {
                 // MG-4198: the state cannot be read now, so this read is neither used nor counted, and the file is left
@@ -1323,7 +1329,9 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 r = Error{suspected ? ai::kUsageModelReplySuspectedCode : ai::kUsageStateUnreadableCode,
                           (suspected ? r.error().message + "; " : std::string()) + unreadableStateText(sharePath, end.why) +
                               "; the usage read that had started was not used or counted" +
-                              (suspected ? "; " + stopElsewhere("it could not be read") : std::string())};
+                              (suspected ? "; " + stopElsewhere("it could not be read", ai::usageFailuresText(shared.value_or(ai::SharedUsage{})) +
+                                                                                            ", before this read")
+                                         : std::string())};
             } else if (r.ok()) {
                 const std::optional<ai::SharedUsage> cur = end.state;
                 ai::SharedUsage m = ai::mergeSharedReading(cur, r.value(), std::string());
@@ -1364,7 +1372,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 const std::string e = writeShared(sharePath, ai::sharedUsageText(m, key), false, key);
                 if (!e.empty()) logShareWriteFailure(e, at);
                 if (started && m.modelReplyStop && !e.empty()) {
-                    r = Error{r.error().code, r.error().message + "; " + stopElsewhere(e)};
+                    r = Error{r.error().code, r.error().message + "; " + stopElsewhere(e, ai::usageFailuresText(m))};
                 } else if (started) {
                     if (m.modelReplyStop)
                         r = Error{r.error().code, r.error().message + "; " + ai::usageFolderStopText(m)};
