@@ -143,13 +143,29 @@ private slots:
         QVERIFY(s.bench->generateProposals());
     }
 
-    // Clarified rule: a candidate that leaves the music as it was keeps the plan attached, as a studio edit does.
+    // Clarified rule: the same music keeps the plan attached, as a studio edit does. A candidate that leaves every note
+    // as it was is never kept (candidate.unchanged: there is nothing to apply), so the same music reaches the song only
+    // through the person's own edit, here a lock: the plan stays attached with its text and proposals still work.
     void sameMusicStaysAttached() {
         Studio s;
         QVERIFY(s.open());
-        const QString id = s.keepCandidate(0);
-        QVERIFY2(!id.isEmpty(), s.lastRefusal.c_str());
-        QVERIFY2(s.apply(id), qPrintable(s.kept->statusText()));
+        QVERIFY(s.keepCandidate(0).isEmpty());
+        QCOMPARE(QString::fromStdString(s.lastRefusal), QString("candidate.unchanged"));
+        const std::string before = s.head().revision.envelopeHash;
+        QString why;
+        QVERIFY2(s.doc.apply(QStringLiteral("Lock the first note"),
+                             [](Composition& c) {
+                                 for (auto& t : c.tracks)
+                                     if (!t.notes.empty()) {
+                                         t.notes.front().locked = true;
+                                         return okStatus();
+                                     }
+                                 return okStatus();
+                             },
+                             &why),
+                 qPrintable(why));
+        QVERIFY(s.doc.flushAutosave(&why));
+        QVERIFY(s.head().revision.envelopeHash != before);  // a version was stored
         QCOMPARE(s.doc.planStatus().state, QString("attached"));
         QVERIFY(hasMirror(s.head().envelope.score));
         QVERIFY(s.bench->generateProposals());
