@@ -109,6 +109,10 @@ Result<std::string> sendOnce(ws::WorkspaceService& service, Run& run, const Prep
             return R::fail(run.code, "the " + send.step + " send has no known outcome; it is never resent, and the person closes it");
         case cp::DispatchStatus::Cancelled:
             run.outcome = "cancelled";
+            if (!d.reply.empty()) {  // MG-4260 FR-032: a setting stopped it (the words name it), not the person
+                run.code = "proof_e.send_stopped_by_settings";
+                return R::fail(run.code, "the " + send.step + " send was stopped: " + d.reply + "; it is never resent, and the person closes it");
+            }
             run.code = "proof_e.send_cancelled";
             return R::fail(run.code, "the " + send.step + " send was cancelled after it started; it is never resent, and the person closes it");
         case cp::DispatchStatus::Failed:

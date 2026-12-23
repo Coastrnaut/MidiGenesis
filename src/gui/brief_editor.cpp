@@ -708,7 +708,11 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
         const VerbSendResult r = future.result();
         const bool arrived = !r.reply.empty() || !r.replyFile.empty() || r.unusedReply;
         if (self && arrived) self->replies_.push_back({q(r.replyFile), r.replyFileComplete, r.reply, r.callRecordId, r.unusedReply && r.replyFile.empty()});  // MG-4046
-        if (r.cancelled || cancelled) return {cp::DispatchStatus::Cancelled, {}};
+        // MG-4260 FR-032 (reader HH 1): a setting that stopped the send (Offline, Local only, a removed host) is named
+        if (r.cancelled || cancelled) {
+            const bool bySetting = r.failureCode == "route.api.stopped_by_settings" || r.failureCode == "route.cli.stopped_by_settings";
+            return {cp::DispatchStatus::Cancelled, bySetting ? r.failureText : std::string()};
+        }
         if (!r.ok) return {cp::DispatchStatus::Failed, r.failureText};
         return {cp::DispatchStatus::Ok, r.reply};
     };
@@ -1027,6 +1031,9 @@ bool ProofEPanel::apply() {
         return false;
     }
     run_->outcome = "applied";
+    // MG-4260 FR-009 (reader HH 2): after a refused Apply (songGone), one that works stores the song of these answers again
+    for (std::size_t i = 0; i < answerBoxes_.size(); ++i)
+        if (answerBoxes_[i] && (i == 0 || i + 1 == answerBoxes_.size())) answerBoxes_[i]->setApplied(true);
     notStored_.clear();
     emit applied(q(run_->brief->sentence), false);
     if (notStored_.isEmpty()) {

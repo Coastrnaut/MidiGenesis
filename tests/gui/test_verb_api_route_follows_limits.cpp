@@ -9,6 +9,7 @@
 // writer: the person's Send is refused with route.api.retired and the adapter gets 0 calls; the kept session is retired at
 // once on the first three.
 #include "mg_test_main.h"
+#include <QTimer>
 #include <QDir>
 #include <QLabel>
 #include <QPlainTextEdit>
@@ -317,6 +318,7 @@ private slots:
     void openSongPanelSaysTheCopyBeforeSending();    // MG-4260 FR-021
     void changedSettingsLeaveTheRunningRequest_data();  // MG-4260 FR-032
     void changedSettingsLeaveTheRunningRequest();
+    void briefPartNamesTheSettingThatStopped();  // MG-4260 FR-032, reader HH 1
     void windowNetworkChangeRetiresPreview();  // MG-4105 FR-001: another network mode (not Offline) in the Models panel
 };
 
@@ -849,6 +851,34 @@ void TestVerbApiRouteFollowsLimits::changedSettingsLeaveTheRunningRequest() {
         QVERIFY(session->retired());
         QCOMPARE(QString::fromStdString(session->send(kProject, kText).failureCode), QString("route.api.retired"));
     }
+    QCOMPARE(st.adapter->calls(), 1);
+}
+
+// MG-4260 FR-032 (reader HH 1): the brief part of the panel names the setting that stopped its running request, as the AI
+// verbs do, never "cancelled after it started". One call, nothing sent again.
+// [planted: the brief part's dispatcher drops the words of a stop by a setting (src/gui/brief_editor.cpp)]
+void TestVerbApiRouteFollowsLimits::briefPartNamesTheSettingThatStopped() {
+    Studio st;
+    QVERIFY(st.open(false));
+    AiNewSongWindow window(st.w->document(), st.d.filePath("songs"));
+    ProofEPanel* brief = window.panel()->proofE();
+    brief->setSentence(QStringLiteral("a funk song at 100 BPM"));
+    QVERIFY2(brief->prepareAiBrief(), qPrintable(brief->statusText()));
+    st.adapter->hold = true;
+    QTimer offline;
+    offline.setInterval(10);
+    QObject::connect(&offline, &QTimer::timeout, [&] {
+        if (st.adapter->calls() < 1) return;
+        offline.stop();
+        st.w->models()->setNetworkMode(qt::NetworkMode::Offline);
+    });
+    offline.start();
+    (void)brief->confirmSend();
+    QTRY_VERIFY_WITH_TIMEOUT(!offline.isActive(), 10000);
+    QTRY_VERIFY_WITH_TIMEOUT(brief->statusText().contains(QStringLiteral("the AI connection was set to Offline")), 10000);
+    QVERIFY2(brief->statusText().contains(QStringLiteral("proof_e.send_stopped_by_settings")), qPrintable(brief->statusText()));
+    QVERIFY2(!brief->statusText().contains(QStringLiteral("cancelled after it started")), qPrintable(brief->statusText()));
+    QVERIFY(st.adapter->cancels > 0);
     QCOMPARE(st.adapter->calls(), 1);
 }
 

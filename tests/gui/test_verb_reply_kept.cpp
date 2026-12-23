@@ -390,6 +390,7 @@ private slots:
     void unusedBriefAnswerOutlivesOtherWrites();
     void briefAnswerWhoseSongIsGone_data();
     void briefAnswerWhoseSongIsGone();
+    void secondApplyStoresTheAnswer();  // MG-4260 FR-009, reader HH 2
     void briefPartStoresTheNewSong();
     void storedSongKeepsTheWindowForOtherAnswers();
     void stoppedWholeAnswerThatWasNotSaved();
@@ -1438,6 +1439,28 @@ void TestVerbReplyKept::briefAnswerWhoseSongIsGone() {
     QCOMPARE(box->shownText().toStdString(), reply);
     person.yes = true;
     QVERIFY(panel.mayLoseReply());
+}
+
+// MG-4260 FR-009, US3 4 (reader HH 2): an Apply refused for the disk, then one that works: the song is stored, so closing
+// asks nothing. One send. [planted: a working Apply after a refused one leaves the answers unsaved (src/gui/brief_editor.cpp)]
+void TestVerbReplyKept::secondApplyStoresTheAnswer() {
+    Song s;
+    auto stub = std::make_shared<PaidStub>(proofFile("write_funk_clean.txt"));
+    AiVerbPanel panel(*s.svc, "main");
+    Person person;
+    person.answers(panel);
+    panel.setTransport(stub);
+    ProofEPanel* brief = panel.proofE();
+    brief->setSentence(kBand);
+    QVERIFY(brief->localBrief() && brief->write());
+    QVERIFY2(brief->confirmSend(), qPrintable(brief->statusText()));
+    s.store.failNextCommitForTest();
+    QVERIFY(!brief->apply());
+    QVERIFY2(brief->statusText().contains("only in this window"), qPrintable(brief->statusText()));
+    QVERIFY2(brief->apply(), qPrintable(brief->statusText()));
+    QVERIFY(panel.mayLoseReply());  // closing
+    QVERIFY2(person.asked.isEmpty(), qPrintable(person.asked.join(QLatin1Char('\n'))));
+    QCOMPARE(stub->sends, 1);
 }
 
 // Planted faults: Apply in the brief part leaves the new song in memory; closing drops it without a question.
