@@ -13,6 +13,16 @@ record, or names another id; and :272, a record whose saved scores no longer mat
 Kept candidates tab shows nothing usable and every good candidate of the song is out of reach. No command lists kept
 candidates at all, so a person working on the command line cannot see them or the damage.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
+
+- Q: Where does the tab put a damaged record's row: in kept order among the readable ones, or after them? → A: After the readable (and old read-only) rows, in number order, so the readable rows keep their order and row numbers (FR-003, FR-006).
+- Q: Does `midigenesis_ws candidates` exit with a failure code when it finds a damaged record? → A: No: it exits 0 when the list was read and reports the damage in its output; a song that cannot be opened exits as the other read commands do (FR-007).
+- Q: Do `validate` and `health` also report damaged kept candidates in this feature? → A: No: their checks and codes stay as they are; history damage there is MG-4050 and the version words are MG-4114.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The good candidates stay usable beside a damaged one (Priority: P1)
@@ -81,7 +91,7 @@ number, reason code and plain words.
 - **FR-005**: A damaged candidate MUST NOT be applied or discarded: it is not among the usable candidates, so the
   existing refusal (`candidate.unknown`) holds, and the tab disables Apply and Discard for its row.
 - **FR-006**: The Kept candidates tab MUST show each damaged record as its own row (state "damaged", the number, the
-  code and the words) and its status line MUST say how many kept candidates cannot be read.
+  code and the words), after the readable rows in number order, and its status line MUST say how many kept candidates cannot be read.
 - **FR-007**: The command `midigenesis_ws candidates DIR [--branch B] [--json]` MUST list the branch's kept candidates
   (number, id, state, source, tool) and the damaged ones (number, id, code, reason), open the song read-only, exit 0 when
   the list was read and exit as the other read commands do when the song cannot be opened.
@@ -110,5 +120,6 @@ number, reason code and plain words.
 - The candidate store (CandidateStore, candidate_record.cpp) and the apply, undo and approval code of CandidateFlow
   belong to other agents and are not changed; only the reading loop of CandidateFlow::reload, a read accessor, the
   Kept candidates tab and the new command are changed (slot 6 agreed 2026-12-22).
+- `validate` and `health` are unchanged here (MG-4050, MG-4114).
 - MCP has no kept-candidate list today (candidate.list lists session candidates); adding one is out of scope.
 - The child-edit flow (MG-4145 AC-1/AC-2) is separate work.
