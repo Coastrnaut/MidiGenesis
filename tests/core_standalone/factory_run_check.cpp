@@ -1134,6 +1134,10 @@ MG_TEST_MAIN(factory_run_check) {
             check(!form.resolved && form.unresolvedNote.find("the same section played a second time") != std::string::npos, "sections that come again are held");
             check(!old.resolved && old.text.empty(), "sections that come again: held also without the setting");
         }
+        // MG-4199: the cut lies inside a section line after a whole one; and a section line under 12 characters is no repeat
+        check(!joined(song + "SECTION \"Ver", pair + "SECTION \"Verse\" bars=4\n1-4 p\nEND OF SONG\n").resolved, "sections come again after an unfinished section line: held");
+        const Join tiny = joined("SONG \"a\"\nPAT p KIT\nkick X...\nSECTION A\n", "SECTION A\n1-4 p\nEND OF SONG\n");
+        check(tiny.resolved && tiny.text == "SONG \"a\"\nPAT p KIT\nkick X...\nSECTION A\nSECTION A\n1-4 p\nEND OF SONG\n", "a very short section line stands there twice; nothing is taken out");
         const Join inside = joined(lead + "M [E4 G4 C5]", chord + "\n" + chord + "\n" + end);
         check(inside.resolved && inside.text == lead + chord + "\n" + chord + "\n" + end && inside.seams[0].removed == "M [E4 G4 C5]", "an M line cut in the middle and written again is there once");
         const Join drum = joined(head + "snare ....X...\n", "snare ....X...\nBAR 3\nBAR 4\n" + end);
@@ -1450,6 +1454,23 @@ MG_TEST_MAIN(factory_run_check) {
         bad.planted.sends = 0;
         (void)bad.go(mockArm(root / "seam-arm"), pool(1), o);
         check(bad.planted.sends == 0, "and not sent again");
+
+        // MG-4199 FR-005: a song that starts over, in a run without allow_continuation: the record names the reply that was set aside
+        const std::string opening = "Here is the chart.\n\nSONG \"Seam\"\nTEMPO 100\n\n", again =
+            opening + "PAT kitA KIT\nkick  X... .... ..x. ....\n\nSECTION \"A\" bars=1\n1 kitA\n\nEND OF SONG\n";
+        Runner over;
+        over.run = root / "restart";
+        over.planted.answer = [&](int) {
+            SendOutcome s = ok(again);
+            s.turns = {opening + "PAT kitA", again};
+            return s;
+        };
+        (void)over.go(mockArm(root / "seam-arm"), pool(1), o);
+        const fs::path attempt = over.run / "cells" / "001" / "attempt-1";
+        const Json taken = readJson(attempt / "record.json");
+        check(taken["state"].asString() == "replied" && taken["restart"]["set_aside"].dump() == "[1]" && !taken.contains("joined") && taken["reply_sha256"].asString() == sha256Hex(again) &&
+                  !fs::exists(attempt / "joined.txt"),
+              "a restart without the setting is recorded with the reply set aside: " + taken.dump().substr(0, 600));
     }
 
     // --- MG-4182: a seam inside a line of a continued song; the two readings decide (made-up funk charts only)
