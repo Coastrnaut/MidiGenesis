@@ -1013,7 +1013,7 @@ QString ModelManager::testConnection() {
         return testResult_->text();
     }
     qt::ProviderChain& p = *built.value();
-    p.setPlanContent(mg::ai::SongContent::noSong());  // two fixed sentences
+    p.stateContent(mg::ai::SongContent::noSong());  // two fixed sentences
     // MG-547: the request runs on a worker thread; this thread keeps painting until it returns.
     using Reply = decltype(p.complete(std::string(), std::string()));
     auto r = runOffUiThread<Reply>(

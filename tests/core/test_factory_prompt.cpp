@@ -56,6 +56,7 @@ FactoryBrief fixedBrief(const char* profile) {
 
 std::string createText() {
     ai::verbs::VerbInput in;
+    in.privateMarks = [] { return mg::PrivateMarks{}; };
     in.verb = ai::verbs::Verb::Create;
     in.sentence = "a short song with a steady groove";
     auto p = ai::verbs::buildVerbRequest(in);

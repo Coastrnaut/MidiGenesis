@@ -584,6 +584,7 @@ Result<RunOutput> runHybrid(const HybridConfig& cfg, const QString& outRoot) {
         // (c) structured plan via the app path: privacy filter -> local adapter, bounded repair, offline fallback.
         auto built = hybridFactory().build(chainOptions());
         if (!built) return built.error();
+        built.value()->stateContent(mg::ai::SongContent::noSong());  // the brief of the run
         RecordingProvider rec(*built.value(), llmCfg, policy);
         mg::ai::FallbackReport rep;
         QElapsedTimer t;

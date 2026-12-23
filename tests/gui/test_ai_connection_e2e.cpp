@@ -432,6 +432,7 @@ void TestAiConnectionE2e::claudeJourney() {
     QVERIFY(acts && acts->providerAvailable());
     const int before = adapter->calls();
     orch::ContextProviderCall call;
+    call.content = mg::ai::SongContent::noSong();
     call.action = "revise";
     call.role = "melody";
     call.payload = R"({"schema":"test"})";

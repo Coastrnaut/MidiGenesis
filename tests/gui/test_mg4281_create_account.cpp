@@ -226,6 +226,7 @@ struct Studio {
 };
 orch::ContextProviderCall regionCall() {
     orch::ContextProviderCall call;
+    call.content = mg::ai::SongContent::noSong();
     call.action = "revise";
     call.role = "melody";
     call.payload = R"({"schema":"test"})";

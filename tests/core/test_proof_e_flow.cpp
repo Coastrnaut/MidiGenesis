@@ -169,6 +169,7 @@ int caseBrief() {
     CHECK(blk.find("Sound: kit industrial-gm@1; tuning drop D") != std::string::npos && blk.find("JSON " + br::briefJson(rm.value())) != std::string::npos);
     // the route limit: never cut
     ai::verbs::VerbInput in;
+    in.privateMarks = [] { return mg::PrivateMarks{}; };
     in.verb = ai::verbs::Verb::Create;
     in.sentence = kMetal;
     in.brief = blk;

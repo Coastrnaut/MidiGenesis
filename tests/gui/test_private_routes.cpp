@@ -1,0 +1,489 @@
+// MG-4338: a song with a private mark never reaches an AI, the person's way through the studio window. An offscreen window over a
+// real song folder connects Claude through the start screen (scripted MOCK model list and MOCK adapter behind the real provider
+// chain; Claude Code is a stand-in program). For each route the test first shows that the unmarked song does reach the stand-in,
+// then marks the song in three ways (parts, whole, marks that can't be read): nothing reaches the stand-in, no question about
+// consent opens, no cost is booked, and the person reads why. No network, no spend, never a real model.
+#include "mg_test_main.h"
+#include <QApplication>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QDirIterator>
+#include <QFile>
+#include <QLineEdit>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QStatusBar>
+#include <QTemporaryDir>
+#include <QTimer>
+#include <QtTest>
+#include <map>
+#include <memory>
+#include <mutex>
+
+#include "../core_standalone/private_canary.h"
+#include "../qt/claude_cli_test_util.h"
+#include "../support/mock_http_server.h"
+#include "ai_connection.h"
+#include "ai_connection_wiring.h"
+#include "ai_song_flow.h"
+#include "ai_verb_panel.h"
+#include "ai_verb_transport.h"
+#include "cli_send_preview.h"
+#include "cli_verb_transport.h"
+#include "composer_session.h"
+#include "connect_claude_dialog.h"
+#include "context_action_dialog.h"
+#include "context_ai_actions.h"
+#include "document.h"
+#include "mainwindow.h"
+#include "midigenesis/ai/private_gate.h"
+#include "midigenesis/ai/verbs.h"
+#include "midigenesis/composer/brief.h"
+#include "midigenesis/qt/cli_studio_route.h"
+#include "midigenesis/qt/netpolicy.h"
+#include "midigenesis/qt/providersettings.h"
+#include "midigenesis/workspace/private_present.h"
+#include "midigenesis/workspace/provider_budget.h"
+#include "pianoroll_raster.h"
+#include "start_screen.h"
+#include "studio_shell.h"
+
+using namespace mg;
+using namespace mg::gui;
+using mgtest::MockHttpServer;
+namespace pc = private_canary;
+
+namespace {
+
+class MemoryStore : public qt::CredentialStore {
+public:
+    std::map<QString, QString> items;
+    std::optional<QString> read(const QString& t) const override {
+        auto it = items.find(t);
+        return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
+    }
+    Result<bool> write(const QString& t, const QString& s) override {
+        items[t] = s;
+        return true;
+    }
+    Result<bool> remove(const QString& t) override { return items.erase(t) > 0; }
+    QString backendName() const override { return "memory (test)"; }
+};
+
+struct MockModels : ai::ClaudeModelsPort {
+    ai::ModelsPageResponse fetchPage(const std::string&, const std::string&, const std::atomic<bool>&) override {
+        return {ai::ProviderFailure{},
+                R"({"data":[{"id":"claude-opus-mock-8","display_name":"Claude Opus Mock 8","created_at":"2026-11-20T00:00:00Z","line":"opus",)"
+                R"("lifecycle":"active","max_input_tokens":200000,"max_tokens":64000}],"has_more":false,"last_id":null})"};
+    }
+    bool isMock() const override { return true; }
+};
+
+// Keeps what it gets and refuses, as a provider does (HTTP 400): the request counts as sent.
+class Receiver : public ai::ModelProvider {
+public:
+    std::string name() const override { return "scripted-receiver-mock"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return ai::claudeCapabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+        std::lock_guard<std::mutex> l(m_);
+        ++calls_;
+        text_ += r.system;
+        for (const auto& t : r.turns) text_ += "\n" + t.text;
+        ai::StructuredResponse out;
+        out.providerName = name();
+        out.providerKind = ai::ProviderKind::Claude;
+        out.isMock = true;
+        out.model = r.model;
+        out.failure = ai::makeFailure(ai::FailureKind::InvalidRequest, "mock.refused", "no scripted reply (mock)", 400);
+        return out;
+    }
+    int calls() const {
+        std::lock_guard<std::mutex> l(m_);
+        return calls_;
+    }
+
+private:
+    mutable std::mutex m_;
+    int calls_ = 0;
+    std::string text_;
+};
+class Forwarder : public ai::ModelProvider {
+public:
+    explicit Forwarder(std::shared_ptr<ai::ModelProvider> p) : p_(std::move(p)) {}
+    std::string name() const override { return p_->name(); }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return p_->capabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& r) override { return p_->send(r); }
+
+private:
+    std::shared_ptr<ai::ModelProvider> p_;
+};
+
+template <class T>
+T* waitForChild(QObject* root) {
+    for (int i = 0; i < 300; ++i) {
+        for (auto* c : root->findChildren<T*>())
+            if (c->isVisible()) return c;
+        QTest::qWait(20);
+    }
+    return nullptr;
+}
+
+struct State {
+    const char* name;
+    Composition song;
+    const char* words;  // of the message the person reads
+};
+std::vector<State> states() {
+    return {{"parts", pc::withParts(), "parts of this song are marked private"},
+            {"whole", pc::whole(), "private as a whole"},
+            {"unreadable", pc::unreadable(), "can't be read"}};
+}
+
+struct Studio {
+    QTemporaryDir d;
+    MockHttpServer noLocal;  // MOCK loopback port without a model server
+    std::shared_ptr<Receiver> receiver = std::make_shared<Receiver>();
+    std::unique_ptr<MainWindow> w;
+    StudioAiConnection* conn = nullptr;
+    int questions = 0;  // modal windows that opened; each is closed without an answer
+    QTimer watch;
+
+    bool open() {
+        noLocal.status = 404;
+        noLocal.reason = "Not Found";
+        noLocal.body = "{}";
+        MainWindow::Options o;
+        o.settingsFile = d.filePath("settings.ini");
+        o.journalPath = d.filePath("recovery.mgj");
+        o.libraryPath = d.filePath("library.sqlite");
+        o.extensionDir = d.filePath("extensions");
+        o.autosaveMs = 0;
+        o.audioDevice = false;
+        o.shell = QStringLiteral("studio2");
+        o.workspaceDir = d.filePath("yard.mgworkspace");
+        o.credentialStore = std::make_shared<MemoryStore>();
+        w = std::make_unique<MainWindow>(o);
+        QObject::connect(&watch, &QTimer::timeout, w.get(), [this] {
+            if (auto* modal = QApplication::activeModalWidget()) {
+                ++questions;
+                modal->close();
+            }
+        });
+        watch.start(20);
+        return w->document()->workspaceService() != nullptr;
+    }
+    // Claude the person's way: start screen, key, Connect.
+    bool connectClaude() {
+        conn = findStudioAiConnection(w.get());
+        if (!conn) return false;
+        conn->setDetectPorts({static_cast<int>(noLocal.server.serverPort())});
+        conn->setModelsPortFactory([] { return std::make_shared<MockModels>(); });
+        auto r = receiver;
+        w->providerFactory().setAdapterBuilder(
+            [r](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> { return std::make_unique<Forwarder>(r); });
+        w->show();
+        if (!QTest::qWaitForWindowExposed(w.get())) return false;
+        watch.stop();  // the connect window is one the person asked for
+        StartScreenDialog* s = w->studioShell()->openStartScreen();
+        if (!s) return false;
+        s->composeAiButton()->click();
+        auto* dialog = waitForChild<ConnectClaudeDialog>(w.get());
+        if (!dialog) return false;
+        dialog->findChild<QLineEdit*>("connectClaudeKey")->setText(QStringLiteral("sk-ant-api03-fake-private-routes-key-00000000"));
+        dialog->startConnect();
+        const bool done = QTest::qWaitFor([s] { return !s->isVisible(); }, 10000);
+        watch.start(20);
+        return done;
+    }
+    ws::WorkspaceService& song() { return *w->document()->workspaceService(); }
+    bool set(const Composition& c) {
+        QString why;
+        w->document()->setComposition(c, QStringLiteral("test song"));
+        const bool stored = w->document()->flushAutosave(&why);
+        if (!stored) qWarning("%s", qPrintable(why));
+        return stored;
+    }
+    // Everything in the song that a booked or recorded request would leave behind.
+    std::size_t booked() {
+        auto rd = song().store().read();
+        auto events = rd.ok() ? rd.value()->events(100000) : Result<std::vector<ws::EventRecord>>(rd.error());
+        std::size_t n = 0;
+        if (events.ok())
+            for (const auto& e : events.value()) n += e.kind.find("provider") != std::string::npos || e.kind.find("plan_request") != std::string::npos;
+        return n;
+    }
+};
+
+// Runs `attempt` with the unmarked song (the stand-in is reached), then with each marked one (it isn't). `attempt` returns what the
+// person reads.
+#define ROUTE_HOLDS(studio, attempt)                                                                                                   \
+    do {                                                                                                                               \
+        QVERIFY((studio).set(pc::song()));                                                                                             \
+        const QString open_ = (attempt)();                                                                                             \
+        QVERIFY2((studio).receiver->calls() > 0, qPrintable("the unmarked song doesn't reach the stand-in: " + open_));                \
+        QVERIFY2(!open_.contains("private"), qPrintable(open_));                                                                       \
+        for (const auto& state_ : states()) {                                                                                          \
+            QVERIFY((studio).set(state_.song));                                                                                        \
+            const int calls_ = (studio).receiver->calls(), questions_ = (studio).questions;                                            \
+            const std::size_t booked_ = (studio).booked();                                                                             \
+            const QString said_ = (attempt)();                                                                                         \
+            QTest::qWait(100);                                                                                                         \
+            QVERIFY2((studio).receiver->calls() == calls_, state_.name);                                                               \
+            QVERIFY2(said_.contains(QString::fromUtf8(state_.words)), qPrintable(QString::fromUtf8(state_.name) + ": " + said_));       \
+            QVERIFY2((studio).questions == questions_, state_.name);                                                                   \
+            QVERIFY2((studio).booked() == booked_, state_.name);                                                                       \
+        }                                                                                                                              \
+    } while (0)
+
+int linesIn(const QString& path) {
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? static_cast<int>(f.readAll().count('\n')) : 0;
+}
+
+}  // namespace
+
+class TestPrivateRoutes : public QObject {
+    Q_OBJECT
+private slots:
+    void r1_ask() { overTheApi(ai::verbs::Verb::Ask, "How does the bass move in bar 3?"); }
+    void r1_edit() {
+        overTheApi(ai::verbs::Verb::SectionEdit, "make the bass busier");
+        overTheApi(ai::verbs::Verb::GlobalChange, "play everything a little softer");
+    }
+    void r3_create() { overTheApi(ai::verbs::Verb::Create, "a funk song at 100 BPM"); }
+    void r2_cli();
+    void r4_compose();
+    void r5_generate();
+    void r6_region();
+    void r7_window();
+
+private:
+    void overTheApi(ai::verbs::Verb verb, const QString& sentence);
+};
+
+// Ask, Section edit, Global change and Create over the Claude API, also when the mark comes after the preparation.
+void TestPrivateRoutes::overTheApi(ai::verbs::Verb verb, const QString& sentence) {
+    Studio s;
+    QVERIFY(s.open() && s.connectClaude());
+    s.conn->setVerbApiConsentRunner([&s](const ai::apiroute::Preview&, const QString&) {
+        ++s.questions;
+        return true;
+    });
+    const QString route = s.conn->buildVerbApiRoute();
+    QVERIFY2(route.isEmpty(), qPrintable(route));
+    auto transport = currentVerbTransport();
+    QVERIFY(transport && transport->label().startsWith(QStringLiteral("Claude API")));
+    std::unique_ptr<AiVerbPanel> panel;
+    const auto ready = [&] {
+        panel = std::make_unique<AiVerbPanel>(s.song(), "main");
+        panel->setTransport(transport);
+        panel->setVerb(verb);
+        if (verb == ai::verbs::Verb::SectionEdit) {
+            const auto& c = s.w->document()->comp();
+            ai::verbs::VerbScope scope;
+            scope.occurrenceId = "s1";
+            scope.lanes = {"BASS"};
+            scope.begin = 0;
+            scope.end = c.timeMap.barToTick(4);
+            panel->setSelection(scope);
+        } else if (verb == ai::verbs::Verb::GlobalChange) {
+            ai::verbs::VerbScope scope;
+            scope.permittedFields = {ai::verbs::Field::Velocity};
+            panel->setSelection(scope);
+        }
+        panel->setSentence(sentence);
+        return panel->prepare();
+    };
+    const auto attempt = [&]() -> QString {
+        if (!ready()) return panel->statusText() + panel->questionText();
+        panel->confirmSend();
+        (void)QTest::qWaitFor([&] { return !panel->busy(); }, 10000);
+        return panel->statusText();
+    };
+    ROUTE_HOLDS(s, attempt);
+    // The mark comes between the preparation and the press on Send.
+    QVERIFY(s.set(pc::song()));
+    QVERIFY2(ready(), qPrintable(panel->statusText() + panel->questionText()));
+    const int calls = s.receiver->calls(), questions = s.questions;
+    ws::PrivateMarksChange change;
+    change.add = pc::trackMark(pc::song(), 2);
+    change.add->tracks = {s.w->document()->comp().tracks[2].id};
+    QString why;
+    QVERIFY2(s.w->document()->changePrivateMarks(change, &why), qPrintable(why));
+    panel->confirmSend();
+    QVERIFY(QTest::qWaitFor([&] { return !panel->busy(); }, 10000));
+    QCOMPARE(s.receiver->calls(), calls);
+    QCOMPARE(s.questions, questions);
+    QVERIFY2(panel->statusText().contains("private"), qPrintable(panel->statusText()));
+}
+
+// Ask over Claude Code: the stand-in program counts its starts.
+void TestPrivateRoutes::r2_cli() {
+    using namespace mg::test::cli;
+    Studio s;
+    QVERIFY(s.open());
+    qt::NetworkMode approved = qt::NetworkMode::ApprovedRemote;
+    s.w->models()->setNetworkMode(approved);
+    auto* wiring = s.w->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly);
+    QVERIFY(wiring && wiring->cliRoute());
+    auto route = wiring->cliRoute();
+    QVERIFY(route->choose(true).ok());
+    auto settings = route->state().settings;
+    settings.model = "claude-opus-5-5";
+    QVERIFY(route->setSettings(settings).ok() && QDir().mkpath(s.d.filePath("share")));
+    route->setUsageShareFolder(s.d.filePath("share"));
+    qt::CliProgram p;
+    p.program = fakeProgram();
+    p.prefixArgs = {fakeName()};
+    p.cliVersion = "0.0.0-fake (Claude Code fake)";
+    p.fake = true;
+    p.environmentSource = cleanEnvironment;
+    const QString starts = s.d.filePath("starts.txt");
+    p.extraEnv = {{"FAKE_CLAUDE_MODE", "replay"},
+                  {"FAKE_CLAUDE_FIXTURE", fixture("success.jsonl").toStdString()},
+                  {"FAKE_CLAUDE_USAGE_FIXTURE", fixture("usage_ok.txt").toStdString()},
+                  {"FAKE_CLAUDE_COUNT", starts.toStdString()}};
+    p.timeoutMs = 60000;
+    p.idleTimeoutMs = 60000;
+    route->setProgram(p);
+    int previews = 0;
+    bool markWhileOpen = false;
+    CliRouteVerbTransport transport(route, s.d.filePath("data"), [&](CliSendPreviewDialog& dialog) -> std::optional<qt::CliSendOutcome> {
+        ++previews;
+        if (markWhileOpen) {
+            ws::PrivateMarksChange change;
+            change.add = pc::songMark();
+            QString why;
+            if (!s.w->document()->changePrivateMarks(change, &why)) qWarning("%s", qPrintable(why));
+        }
+        return route->send(dialog.preview(), ai::UsageReading{40, 30, QDateTime::currentSecsSinceEpoch(), "entered"});
+    });
+    transport.setProject("proj-1", s.d.filePath("project"));
+    const auto ask = [&]() -> VerbSendResult {
+        const auto snap = s.song().snapshot("main");
+        ai::verbs::VerbInput in;
+        in.verb = ai::verbs::Verb::Ask;
+        in.sentence = "How does the bass move in bar 3?";
+        in.baseRevision = snap.value().revision.id.str();
+        in.baseToken = snap.value().token.str();
+        in.song = &snap.value().envelope.score;
+        in.privateMarks = s.w->document()->privateMarksSource();
+        auto built = ai::verbs::buildVerbRequest(in);
+        VerbSendResult out;
+        if (!built.ok()) {
+            out.failureCode = built.error().code;
+            out.failureText = built.error().message;
+            return out;
+        }
+        return transport.send(*built.value().request);
+    };
+    QVERIFY(s.set(pc::song()));
+    const auto open = ask();
+    QVERIFY2(linesIn(starts) > 0, open.failureText.c_str());
+    for (const auto& state : states()) {
+        QVERIFY(s.set(state.song));
+        const int started = linesIn(starts), shown = previews;
+        const auto r = ask();
+        QVERIFY2(!r.ok && ai::isPrivateRefusal(r.failureCode), (r.failureCode + ": " + r.failureText).c_str());
+        QCOMPARE(linesIn(starts), started);
+        QCOMPARE(previews, shown);
+    }
+    // The mark comes while the preview is open: Send doesn't start the program.
+    QVERIFY(s.set(pc::song()));
+    markWhileOpen = true;
+    const int started = linesIn(starts), shown = previews;
+    const auto late = ask();
+    QCOMPARE(previews, shown + 1);
+    QVERIFY2(!late.ok && ai::isPrivateRefusal(late.failureCode), (late.failureCode + ": " + late.failureText).c_str());
+    QCOMPARE(linesIn(starts), started);
+}
+
+// Compose with AI: the plan asked for from the brief that is stored in the song.
+void TestPrivateRoutes::r4_compose() {
+    Studio s;
+    QVERIFY(s.open() && s.connectClaude());
+    AiSongFlow* flow = s.w->studioShell()->aiSongFlow();
+    QVERIFY(flow);
+    flow->setBriefSource([] {
+        composer::SongBrief b;
+        b.prompt = "A bright pop song with a clear chorus.";
+        b.tempo = 110;
+        return b;
+    });
+    const auto attempt = [&]() -> QString {
+        flow->askForPlan();
+        flow->waitForIdle();
+        for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
+        return flow->statusText();
+    };
+    ROUTE_HOLDS(s, attempt);
+}
+
+// Generate > Compose with a model.
+void TestPrivateRoutes::r5_generate() {
+    Studio s;
+    QVERIFY(s.open() && s.connectClaude());
+    const auto attempt = [&]() -> QString {
+        s.w->statusBar()->clearMessage();
+        const int calls = s.receiver->calls();
+        const int job = s.w->composeWithProvider(QStringLiteral("a calm song in D minor"), 7, QStringLiteral("Calm"));
+        const QString said = s.w->statusBar()->currentMessage();
+        if (job < 0) return said;
+        (void)QTest::qWaitFor([&] { return s.receiver->calls() > calls; }, 10000);
+        QTest::qWait(1500);  // the offline song of the unmarked case arrives
+        return QString();
+    };
+    ROUTE_HOLDS(s, attempt);
+}
+
+// Regenerate, Vary and Revise with AI on a selection that itself isn't marked.
+void TestPrivateRoutes::r6_region() {
+    Studio s;
+    QVERIFY(s.open() && s.connectClaude());
+    auto* actions = s.w->findChild<ContextAiActions*>("contextAiActions");
+    QVERIFY(actions && actions->providerAvailable());
+    for (const auto kind : {orch::ContextActionKind::Vary, orch::ContextActionKind::Regenerate, orch::ContextActionKind::Revise}) {
+        const auto attempt = [&]() -> QString {
+            const auto& c = s.w->document()->comp();
+            std::vector<StableId> bass;
+            for (const auto& n : c.tracks[1].notes)
+                if (n.start < c.timeMap.barToTick(2)) bass.push_back(n.id);
+            if (!s.w->studioShell()->selection().setNotes(bass)) return "no selection";
+            ContextActionDialog* dialog =
+                actions->openAction(s.w->studioShell()->layeredRoll(), kind, orch::ContextTargetKind::Selection);
+            if (!dialog) return "no dialog";
+            dialog->routeBox()->setCurrentIndex(1);
+            dialog->wordsBox()->setPlainText(QStringLiteral("a busier bass"));
+            const bool offered = dialog->createButton()->isEnabled();
+            if (offered) dialog->createCandidates();
+            const QString said = dialog->statusText() + dialog->previewText();
+            dialog->close();
+            return said;
+        };
+        ROUTE_HOLDS(s, attempt);
+    }
+}
+
+// The roles of the Composer session with "use the connected AI".
+void TestPrivateRoutes::r7_window() {
+    Studio s;
+    QVERIFY(s.open() && s.connectClaude());
+    ComposerSessionPanel* panel = s.w->composerSession();
+    QVERIFY(panel);
+    panel->providerCheck()->setChecked(true);
+    panel->durationBox()->setValue(30);
+    panel->service()->setReplacePrompter([](int) { return true; });
+    const auto attempt = [&]() -> QString {
+        const bool started = panel->startFromBrief();
+        const QString said = panel->statusText();
+        (void)QTest::qWaitFor([&] { return !panel->isRunning(); }, 60000);
+        return started ? QString() : said;
+    };
+    ROUTE_HOLDS(s, attempt);
+}
+
+MG_QTEST_MAIN(test_private_routes, TestPrivateRoutes)
+#include "test_private_routes.moc"

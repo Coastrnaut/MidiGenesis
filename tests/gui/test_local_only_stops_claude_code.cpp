@@ -157,7 +157,7 @@ struct Studio {
     void choose(NetworkMode m) { w->models()->setNetworkMode(m); }  // the person, in this window
     int starts() const { return linesIn(count); }
     Result<CliSendPreview> prepare() const {
-        return route->prepare("proj-1", d.filePath("project"), "ask", std::string(), "make the chorus brighter");
+        return route->prepare("proj-1", d.filePath("project"), "ask", std::string(), "make the chorus brighter", mg::ai::SongContent::noSong());
     }
     ai::factory::Arm arm() const {
         ai::factory::Arm a;
@@ -415,6 +415,7 @@ private slots:
             return std::nullopt;
         });
         ai::verbs::VerbRequest req;
+        req.content = ai::SongContent::noSong();
         req.verb = ai::verbs::Verb::Ask;
         req.text = "make the chorus brighter";
         QCOMPARE(QString::fromStdString(verbs.send(req).failureCode), QString(kCode));

@@ -67,6 +67,7 @@ void materialCase() {
 void requestCase() {
     const Composition smf = song("smf-import");
     v::VerbInput ask;
+    ask.privateMarks = [] { return mg::PrivateMarks{}; };
     ask.verb = v::Verb::Ask;
     ask.sentence = "what key is this in?";
     ask.song = &smf;
@@ -87,6 +88,7 @@ void requestCase() {
     auto o = v::buildVerbRequest(ask);
     EXPECT(o.ok() && o.value().request && !o.value().request->material.imported());
     v::VerbInput create;
+    create.privateMarks = [] { return mg::PrivateMarks{}; };
     create.verb = v::Verb::Create;
     create.sentence = "a short song in C major";
     auto c = v::buildVerbRequest(create);

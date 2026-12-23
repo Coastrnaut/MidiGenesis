@@ -63,7 +63,7 @@ private slots:
         route.setProgram(fakeProgramFor(tmp.filePath("rec.json")));
         const std::string system = "You edit songs.\nKeep the bar count.";
         const std::string user = "Section edit: chorus 2, bars 17-24.\r\nMake it brighter. \xC3\xA9";
-        auto p = route.prepare("proj-1", tmp.filePath("project"), "section_edit", system, user);
+        auto p = route.prepare("proj-1", tmp.filePath("project"), "section_edit", system, user, mg::ai::SongContent::noSong());
         QVERIFY(p.ok());
         int asked = 0;
         bool allow = false;
@@ -121,7 +121,7 @@ private slots:
         CliProgram bad = fakeProgramFor(tmp.filePath("rec.json"));
         bad.extraEnv["FAKE_CLAUDE_USAGE_FIXTURE"] = fixture("usage_malformed.txt").toStdString();
         route.setProgram(bad);
-        auto p = route.prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song");
+        auto p = route.prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
         QVERIFY(p.ok());
         CliSendPreviewDialog dlg(route, p.value(), nullptr, [](const QString&) { return true; });
         dlg.setSynchronous(true);
@@ -151,7 +151,7 @@ private slots:
         s.proofRun = ProofRun::D;
         s.personalCallCap = 2;
         QVERIFY(route.setSettings(s).ok());
-        auto p = route.prepare("proj-1", tmp.filePath("project"), "create", "", "a song");
+        auto p = route.prepare("proj-1", tmp.filePath("project"), "create", "", "a song", mg::ai::SongContent::noSong());
         QVERIFY(p.ok());
         CliSendPreviewDialog dlg(route, p.value(), nullptr, [](const QString&) { return true; });
         QVERIFY(dlg.callsLeftText().contains("Calls left under your cap: 2"));

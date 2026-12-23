@@ -150,7 +150,9 @@ mg::ai::StructuredResponse ProviderChain::send(const mg::ai::StructuredRequest& 
     // MG-3799: the transport runs on this thread, so the difference is what this send started (repeats included).
     const std::int64_t preparedBefore = privacy_->preparedCount();
     const std::uint64_t startedBefore = networkRequestsOfThisThread();
-    auto r = top_->send(withCaching(req));
+    auto outgoing = withCaching(req);
+    if (outgoing.content.kind() == mg::ai::SongContent::Kind::Unstated) outgoing.content = statedContent_;  // MG-4338
+    auto r = top_->send(outgoing);
     mg::ai::SendObservation seen;
     seen.route = cliCfg_ ? mg::ai::SendRoute::ClaudeCode : localCfg_ ? mg::ai::SendRoute::LocalServer : mg::ai::SendRoute::ClaudeApi;
     seen.model = req.model.empty() ? planModel_ : req.model;
@@ -178,7 +180,6 @@ mg::ai::StructuredResponse ProviderChain::send(const mg::ai::StructuredRequest& 
 mg::ai::ProviderResponse ProviderChain::complete(const std::string& system, const std::string& user) {
     mg::ai::StructuredRequest req;
     req.model = planModel_;
-    req.content = planContent_;
     req.system = system;
     req.turns = {{"user", user, {}, {}}};
     req.maxTokens = planMaxTokens_ > 0 ? planMaxTokens_ : 1;

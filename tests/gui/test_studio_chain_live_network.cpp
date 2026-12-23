@@ -78,6 +78,7 @@ void offlineOnceHeld(QObject* owner, MockHttpServer& lm, const QString& file, bo
 }
 ai::StructuredRequest request() {
     ai::StructuredRequest r;
+    r.content = mg::ai::SongContent::noSong();
     r.model = "test/mock-local";
     r.system = "system";
     r.turns = {{"user", "make the chorus brighter"}};

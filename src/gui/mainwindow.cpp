@@ -2114,7 +2114,7 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         qt::ProviderChain& provider = *built.value();
         ai::FallbackReport rep;
         const std::size_t before = provider.budgetLedger().attempts().size();
-        provider.setPlanContent(content);
+        provider.stateContent(content);
         auto plan = ai::planWithFallback(&provider, p, 2, seed, &rep);
         noteBudgetStop(rep, provider.budgetLedger(), before);
         pricing.budgetSession->used = provider.budgetLedger();

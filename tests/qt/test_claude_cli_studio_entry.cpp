@@ -48,6 +48,7 @@ private slots:
         QCOMPARE(QString::fromStdString(entryPointName(seen[0].entry)), QString("studio_claude_cli"));
         QVERIFY(seen[0].mockAdapter);
         StructuredRequest r;
+        r.content = mg::ai::SongContent::noSong();
         r.model = "claude-opus-5-5";
         r.turns = {ChatTurn{"user", "hello", {}, {}}};
         const auto resp = chain.value()->send(r);

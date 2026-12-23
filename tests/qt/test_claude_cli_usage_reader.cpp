@@ -94,7 +94,7 @@ struct Rig {
         return QString::fromUtf8(f.readAll()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
     }
     CliSendPreview prepare() {
-        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song");
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
         return p.ok() ? p.value() : CliSendPreview{};
     }
 };

@@ -3300,6 +3300,12 @@ struct ChainBuilder {
     }
 
     // remainingUsd: the in-memory budget layer's cost limit (second, independent enforcement of the cap).
+    // MG-4338: every request of this tool is about a song that the tool makes itself.
+    static Result<std::unique_ptr<qt::ProviderChain>> ofOwnSongs(Result<std::unique_ptr<qt::ProviderChain>> chain) {
+        if (chain.ok()) chain.value()->stateContent(ai::SongContent::noSong());
+        return chain;
+    }
+
     Result<std::unique_ptr<qt::ProviderChain>> build(double remainingUsd, ws::WorkspaceStore* store = nullptr, const std::string& budgetLabel = {},
                                                      const std::string& role = {}, bool useConsentStore = true) {
         ++g_spy.chainBuilds;
@@ -3318,7 +3324,7 @@ struct ChainBuilder {
             auto cw = wire;
             const int ts = timeoutSeconds;
             o.innerGuard = [cw, ts](ai::ModelProvider& adapter) { return makeCliGuard(adapter, cw, ts); };
-            return factory.build(std::move(o));
+            return ofOwnSongs(factory.build(std::move(o)));
         }
         o.audit = newRunAudit(o.entry);  // MG-1155 T015
         if (provider == "claude") {
@@ -3346,7 +3352,7 @@ struct ChainBuilder {
             o.persistentAudit = qt::ProviderChainOptions::PersistentAudit{std::make_shared<ws::DirectAuditPort>(*store), budgetLabel, role, profile};
             o.failoverPolicy = qt::ProviderChainOptions::FailoverPolicy{std::make_shared<ws::DirectPausePort>(*store)};
         }
-        return factory.build(std::move(o));
+        return ofOwnSongs(factory.build(std::move(o)));
     }
 };
 
@@ -7612,6 +7618,7 @@ int cmdAiSong(const Args& a) {
     cfg.budget.providerCallsPerSession = std::clamp(a.num("max-calls", 32), 0, 32);  // the AI song flow default (MG-607 follow-up)
     StageShaper roleProvider(p, "", maxTokensOpt);  // MG-1128: role requests keep --max-tokens
     cfg.provider = &roleProvider;
+    cfg.privateMarks = song.privateMarksSource();
     cfg.model = model;
     cfg.tools = policy;
     if (auto bad = orch::validateSessionConfig(cfg)) {

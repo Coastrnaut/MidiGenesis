@@ -93,6 +93,7 @@ QStringList faultsOf(const WriteRoute& route) {
 
 ai::StructuredRequest request() {
     ai::StructuredRequest r;
+    r.content = mg::ai::SongContent::noSong();
     r.model = "mock-model";
     r.system = "system";
     r.turns = {{"user", "hello", {}, {}}};

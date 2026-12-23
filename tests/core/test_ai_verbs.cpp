@@ -83,6 +83,7 @@ Tick barTick(const Composition& c, int bar1) { return c.timeMap.barToTick(bar1 -
 
 v::VerbInput editInput(const Composition& song, const std::string& token) {
     v::VerbInput in;
+    in.privateMarks = [] { return mg::PrivateMarks{}; };
     in.verb = v::Verb::SectionEdit;
     in.sentence = "make the drums half-time here";
     in.baseRevision = "rev_test";
@@ -106,6 +107,7 @@ int requests(const Composition& song, const std::string& chartText) {
     // determinism and the stored bytes
     {
         v::VerbInput ask;
+        ask.privateMarks = [] { return mg::PrivateMarks{}; };
         ask.verb = v::Verb::Ask;
         ask.sentence = "why does the second chorus feel weaker than the verse?";
         ask.baseRevision = "rev_test";
@@ -135,6 +137,7 @@ int requests(const Composition& song, const std::string& chartText) {
         CHECK(g.scope.permittedFields == std::vector<v::Field>{v::Field::Pitch});
         CHECK(expectedText("global_change.txt", requestOf(g).text));
         v::VerbInput c;
+        c.privateMarks = [] { return mg::PrivateMarks{}; };
         c.verb = v::Verb::Create;
         c.sentence = "an industrial metal song at 140 BPM with a half-time bridge";
         const auto cr = requestOf(c);
@@ -160,6 +163,7 @@ int requests(const Composition& song, const std::string& chartText) {
         plain.metadata.clear();
         CHECK(CODE(v::buildVerbRequest(editInput(plain, token)), "ai.verb.no_chart_source"));
         v::VerbInput ask;
+        ask.privateMarks = [] { return mg::PrivateMarks{}; };
         ask.verb = v::Verb::Ask;
         ask.sentence = "what key is this in?";
         ask.song = &plain;
@@ -185,6 +189,7 @@ int requests(const Composition& song, const std::string& chartText) {
         g.scope.permittedFields = {v::Field::Pitch};
         CHECK(CODE(v::buildVerbRequest(g), "ai.verb.chart_stale"));
         v::VerbInput ask;
+        ask.privateMarks = [] { return mg::PrivateMarks{}; };
         ask.verb = v::Verb::Ask;
         ask.sentence = "what changed?";
         ask.song = &edited;
@@ -320,6 +325,7 @@ int sectionEdits(const std::string& chartText) {
     // the crossing pad note (bar 16 into bar 17) is kept while the outro's pad is edited
     {
         v::VerbInput in;
+        in.privateMarks = [] { return mg::PrivateMarks{}; };
         in.verb = v::Verb::SectionEdit;
         in.sentence = "make the outro pad softer and higher";
         in.baseToken = token;
@@ -417,6 +423,7 @@ int globalCreateAsk(const std::string& chartText) {
     // create
     {
         v::VerbInput c;
+        c.privateMarks = [] { return mg::PrivateMarks{}; };
         c.verb = v::Verb::Create;
         c.sentence = "an industrial metal song at 140 BPM with a half-time bridge";
         const auto creq = requestOf(c);
@@ -435,6 +442,7 @@ int globalCreateAsk(const std::string& chartText) {
     // ask: read only, bar references
     {
         v::VerbInput a;
+        a.privateMarks = [] { return mg::PrivateMarks{}; };
         a.verb = v::Verb::Ask;
         a.sentence = "why is the chorus weak?";
         a.song = &base;
@@ -480,6 +488,7 @@ MG_TEST_MAIN_ARGS(ai_verbs_check, int argc, char** argv) {
         auto fenv = cp::chartEnvelope(funk, chart::Dialect::Funk, "claude-test");
         CHECK(fenv.ok());
         v::VerbInput a;
+        a.privateMarks = [] { return mg::PrivateMarks{}; };
         a.verb = v::Verb::Ask;
         a.sentence = "is the clav too busy?";
         a.song = &fenv.value().score;

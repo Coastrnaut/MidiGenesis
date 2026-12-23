@@ -145,7 +145,7 @@ void sendCase() {
     EXPECT(r->consentCovers(kProject));
     auto pv = r->preview(kText);
     EXPECT(pv.ok() && pv.value().worstMicros > 0 && pv.value().armLabel == "api/create-v1/claude-test-model");
-    const SendOutcome o = r->send(kProject, kText);
+    const SendOutcome o = r->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(o.ok && o.outcome == "ok" && o.reply == "CHART v1 ..." && o.callRecordId == "api-call-1");
     EXPECT(p->seen.size() == 1);
     EXPECT(p->seen[0].turns.size() == 1 && p->seen[0].turns[0].role == "user" && p->seen[0].turns[0].text == kText);
@@ -175,7 +175,7 @@ void consentCase() {
     auto p = std::make_shared<ScriptProvider>();
     p->script = {okReply("x")};
     auto r = make(p, options(d));
-    SendOutcome o = r->send(kProject, kText);
+    SendOutcome o = r->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(!o.ok && o.failureCode == "route.api.consent_required" && !o.providerCalled);
     EXPECT(r->grantConsent(kProject).ok());
     auto other = options(d);
@@ -187,10 +187,10 @@ void consentCase() {
     (void)other.prices.set(mp);
     auto r2 = make(p, other);
     EXPECT(!r2->consentCovers(kProject));
-    EXPECT(r2->send(kProject, kText).failureCode == "route.api.consent_required");
+    EXPECT(r2->send(kProject, kText, mg::ai::SongContent::noSong()).failureCode == "route.api.consent_required");
     auto r3 = make(p, options(d, 9'000'000));
     EXPECT(!r3->consentCovers(kProject));
-    EXPECT(r3->send(kProject, kText).failureCode == "route.api.consent_required");
+    EXPECT(r3->send(kProject, kText, mg::ai::SongContent::noSong()).failureCode == "route.api.consent_required");
     EXPECT(p->seen.empty());
 }
 
@@ -201,14 +201,14 @@ void refusalCases() {
     // Budget over the cap: the worst case (1000 output tokens at 50/MTok = 0.05 USD + input) is above a 0.01 USD cap.
     auto small = make(p, options(d, 10'000));
     EXPECT(small->grantConsent(kProject).ok());
-    SendOutcome o = small->send(kProject, kText);
+    SendOutcome o = small->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(!o.ok && o.failureCode.rfind("journal.over", 0) == 0 && !o.providerCalled);
     // Unpriced model.
     auto unpriced = options(d);
     unpriced.prices = PriceTable{};
     auto u = make(p, unpriced);
     EXPECT(u->grantConsent(kProject).ok());
-    EXPECT(u->send(kProject, kText).failureCode == "route.api.unpriced");
+    EXPECT(u->send(kProject, kText, mg::ai::SongContent::noSong()).failureCode == "route.api.unpriced");
     // Key ring and no cap are refused at creation.
     auto ring = options(d);
     ring.chainLayers = {"adapter", "key_ring", "budget"};
@@ -225,11 +225,11 @@ void spendCase() {
     p->script = {failReply(FailureKind::RateLimited, "http.429", 429), failReply(FailureKind::SpendLimit, "claude.billing", 400), okReply("never")};
     auto r = make(p, options(d));
     EXPECT(r->grantConsent(kProject).ok());
-    SendOutcome a = r->send(kProject, kText);
+    SendOutcome a = r->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(!a.ok && a.outcome == "failed" && a.failureCode == "http.429" && !r->stopped());
-    SendOutcome b = r->send(kProject, kText);
+    SendOutcome b = r->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(!b.ok && b.outcome == "spend_refused" && r->stopped());
-    SendOutcome c = r->send(kProject, kText);
+    SendOutcome c = r->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(!c.ok && c.failureCode == "route.api.stopped" && !c.providerCalled);
     EXPECT(p->seen.size() == 2);
     auto j = BudgetJournal::open(d / "budget-journal.jsonl");
@@ -246,15 +246,15 @@ void uncertainCases() {
     EXPECT(r->grantConsent(kProject).ok());
     // Cancel during the send: closes cancelled, held as uncertain, nothing resent.
     p->during = [&] { r->cancel(); };
-    SendOutcome a = r->send(kProject, kText);
+    SendOutcome a = r->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(a.cancelled && a.outcome == "cancelled" && p->seen.size() == 1);
     p->during = nullptr;
     // A provider failure closes failed with one call.
-    SendOutcome b = r->send(kProject, kText);
+    SendOutcome b = r->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(!b.ok && b.outcome == "failed" && b.failureCode == "http.500" && p->seen.size() == 2);
     // A failed close write stays open and is reported; the route never resends it.
     r->failNextCloseForTest();
-    SendOutcome c = r->send(kProject, kText);
+    SendOutcome c = r->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(c.ok && p->seen.size() == 3);
     auto open = openCalls(d);
     EXPECT(open.size() == 1 && open[0].id == c.callRecordId && open[0].keyLabel == "studio");
@@ -280,9 +280,9 @@ void busyCase() {
     p->during = [&] {
         if (fired) return;
         fired = true;
-        inner = r->send(kProject, kText);
+        inner = r->send(kProject, kText, mg::ai::SongContent::noSong());
     };
-    SendOutcome outer = r->send(kProject, kText);
+    SendOutcome outer = r->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(outer.ok && inner.failureCode == "route.api.busy" && !inner.providerCalled && p->seen.size() == 1);
 }
 
@@ -304,24 +304,24 @@ void replyFileCase() {
     p->script = {okReply("CHART v1\nEND"), okReply(privateText), broken, okReply(""), okReply("CHART v2")};
     auto r = make(p, options(d));
     const fs::path replies = d / "projects" / projectKey(kProject) / "replies";
-    EXPECT(!r->send(kProject, kText).ok && !fs::exists(replies));  // refused before the send (no consent)
+    EXPECT(!r->send(kProject, kText, mg::ai::SongContent::noSong()).ok && !fs::exists(replies));  // refused before the send (no consent)
     EXPECT(r->grantConsent(kProject).ok());
 
-    SendOutcome a = r->send(kProject, kText);
+    SendOutcome a = r->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(a.ok && a.reply == "CHART v1\nEND" && a.replyFile.empty() && !a.replyFileComplete);
     EXPECT(!anyFileHolds(d, "CHART v1\nEND"));
 
-    SendOutcome b = r->send(kProject, kText);  // whole in the answer, on disk neither whole nor redacted
+    SendOutcome b = r->send(kProject, kText, mg::ai::SongContent::noSong());  // whole in the answer, on disk neither whole nor redacted
     EXPECT(b.ok && b.reply == privateText && b.replyFile.empty() && !b.replyFileComplete);
     EXPECT(!anyFileHolds(d, "someone") && !anyFileHolds(d, "sk-ant") && !anyFileHolds(d, "[email]"));
 
-    SendOutcome c = r->send(kProject, kText);  // a failed call that brought text
+    SendOutcome c = r->send(kProject, kText, mg::ai::SongContent::noSong());  // a failed call that brought text
     EXPECT(!c.ok && c.failureCode == "http.500" && c.reply == "half a chart" && c.replyFile.empty() && !anyFileHolds(d, "half a chart"));
 
-    SendOutcome e = r->send(kProject, kText);  // no text
+    SendOutcome e = r->send(kProject, kText, mg::ai::SongContent::noSong());  // no text
     EXPECT(e.reply.empty() && e.replyFile.empty() && !e.replyFileComplete);
 
-    SendOutcome f = r->send(kProject, kText);
+    SendOutcome f = r->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(f.ok && f.outcome == "ok" && f.reply == "CHART v2" && f.replyFile.empty() && !f.replyFileComplete && f.costMicros.has_value());
     EXPECT(!anyFileHolds(d, "CHART v2") && !fs::exists(replies));
     EXPECT(p->seen.size() == 5 && openCalls(d).empty());
@@ -336,11 +336,11 @@ void retireCase() {
     auto r = make(p, options(d));
     EXPECT(r->grantConsent(kProject).ok());
     EXPECT(!r->retired());
-    EXPECT(r->send(kProject, kText).ok && p->seen.size() == 1);
+    EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok && p->seen.size() == 1);
     r->retire();
     EXPECT(r->retired());
     for (int i = 0; i < 2; ++i) {  // every later send, not only the next one (a cancel is cleared at each send)
-        const SendOutcome o = r->send(kProject, kText);
+        const SendOutcome o = r->send(kProject, kText, mg::ai::SongContent::noSong());
         EXPECT(!o.ok && o.outcome == "refused" && o.failureCode == "route.api.retired" && !o.providerCalled);
     }
     EXPECT(p->seen.size() == 1);
@@ -351,9 +351,9 @@ void retireCase() {
     auto r2 = make(p2, options(d2));
     EXPECT(r2->grantConsent(kProject).ok());
     p2->during = [&] { r2->retire(); };
-    const SendOutcome during = r2->send(kProject, kText);  // the answer was complete all the same: paid for, so kept
+    const SendOutcome during = r2->send(kProject, kText, mg::ai::SongContent::noSong());  // the answer was complete all the same: paid for, so kept
     EXPECT(during.ok && !during.cancelled && during.reply == "a" && during.outcome == "ok" && p2->seen.size() == 1);
-    const SendOutcome after = r2->send(kProject, kText);
+    const SendOutcome after = r2->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(after.failureCode == "route.api.retired" && !after.providerCalled && p2->seen.size() == 1);
 
     // MG-4227 FR-008: Offline ended the call after it had left: its own words reach the person. Any other end stays a cancel.
@@ -364,7 +364,7 @@ void retireCase() {
         auto r3 = make(p3, options(freshDir(byNetworkMode ? "retire_offline" : "retire_cancelled")));
         EXPECT(r3->grantConsent(kProject).ok());
         p3->during = [&] { r3->retire(); };
-        const SendOutcome o = r3->send(kProject, kText);
+        const SendOutcome o = r3->send(kProject, kText, mg::ai::SongContent::noSong());
         EXPECT(!o.ok && p3->seen.size() == 1);
         if (byNetworkMode) EXPECT(!o.cancelled && o.failureCode == "net.uncertain_delivery" && !o.failureText.empty());
         else EXPECT(o.cancelled && o.failureCode == "route.api.cancelled");

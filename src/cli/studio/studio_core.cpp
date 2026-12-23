@@ -187,6 +187,8 @@ int exitCodeFor(std::string_view codeView) {
         if (startsWith(code, "studio.provider.")) return kExitProvider;
         return kExitInternal;  // an undocumented studio code is a bug
     }
+    // MG-4338: a rule of the private marks refused (nothing sent, nothing changed).
+    if (startsWith(code, "private.")) return kExitRefused;
     // MG-4172: analyze form-review of a song with no sections keeps the library code (the validation class).
     if (code == "orch.form.no_sections") return kExitValidation;
     // MG-3852: region regeneration context refusals keep their library code (part alternatives --context-section).
