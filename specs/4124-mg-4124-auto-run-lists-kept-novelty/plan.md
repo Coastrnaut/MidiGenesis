@@ -48,8 +48,11 @@ src/orchestration/autonomy/autonomy_loop.cpp         finish(): tell the selector
 tests/core_standalone/auto_novelty_guard_check.cpp   library cases (PF: finished does nothing)
 tests/fixtures/mg4124/novelty_tie_repair.json        mock script: tie on the checks, repair more novel
 tests/cli/auto_novelty_guard.cmake                   offline satisfied run (AC-1) and the tie script on/off (AC-2)
-docs/cli/README.md (or the studio help text)         one sentence where --novelty-guard is described
+src/cli/studio/studio_auto.cpp                       the comment at the archive rows (:487); no other change
 ```
+
+No user document describes `--novelty-guard`, and its help text is unchanged (the generated command reference under
+tests/resources/generated stays as it is).
 
 The mock script does not go into tests/r6/autonomy/scripts: auto_loop_mock_scripts_check.cpp:41 expects exactly five
 scripts there.
