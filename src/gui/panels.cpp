@@ -560,8 +560,9 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     mode_->setAccessibleName(tr("Network mode"));
     mode_->addItem(tr("Offline (no network)"), int(qt::NetworkMode::Offline));
     // MG-4227: what Offline means, also for work that is already running.
-    mode_->setItemData(0, tr("Nothing leaves this computer, and work that is already running is stopped. A model on this "
-                             "computer can still be found when you look for it."), Qt::ToolTipRole);
+    mode_->setItemData(0, tr("The studio sends nothing from this computer, and work that is already running is stopped; a song "
+                             "batch started in a command line goes on. A model on this computer can still be found when you "
+                             "look for it."), Qt::ToolTipRole);
     mode_->addItem(tr("Local only (this machine)"), int(qt::NetworkMode::LocalOnly));
     // MG-4279: Claude Code runs on this computer but sends to Anthropic, so it is stopped too.
     mode_->setItemData(1, tr("Only a model on this computer or on an approved local server is used. Claude Code is refused, and stopped "

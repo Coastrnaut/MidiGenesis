@@ -35,8 +35,7 @@ of 15 cases: FOLLOW HARMONY moves some theme notes onto chord tones, the motif d
 ### User Story 1 - A contour-only match is a hint (Priority: P1)
 
 A person checks an album. Two unrelated songs resemble each other only in the up-and-down pattern of their notes. The
-pair is shown as "worth a look" with its contour evidence, not as flagged, and the album is not called flagged because of
-it.
+pair is shown with the level worth a look beside its verdict, with its contour evidence; the album gets the level too.
 
 **Why this priority**: today such pairs are 36 of 45 flags on unrelated songs, so a flag says little.
 
@@ -126,7 +125,7 @@ same pair is not `clear`.
   and count, and its statement reads "worth a look: contour resembles OTHER (...)" instead of "near-duplicate of OTHER";
   the documentation of `studio album duplicates` names the level.
 - **FR-004** (AC-2): A worth-a-look pair MUST list every flag with its values, as a flagged pair does.
-- **FR-005** (AC-3): A prime-form use of a declared bible motif MUST be masked as `bent` when, in one voice of one track, every motif
+- **FR-005** (AC-3): A prime-form use of a declared bible motif that the motif map reports as fragmented MUST be masked as `bent` when, in one voice of one track, every motif
   note is present with the motif's rhythm (onsets and lengths relative to the first note), at least half of the notes are
   at the motif's transposition, and every other note is within 2 semitones of it. The mask takes those notes, from the first
   motif note's onset to the end of the last one, as for a whole use.
@@ -136,9 +135,7 @@ same pair is not `clear`.
   level or a bent entry MUST name `"hints_version": "mg-4196/1"` in its detector block; schema `mg.album.duplicates/1` and
   guard version `mg-746/1` stay.
 - **FR-008**: The readers of `verdict` MUST keep working and count as today: album findings (FR-003), the guard controls and
-  their baseline, the autonomous album (embeds the output), its fault locator
-  (src/orchestration/autonomy/autonomy_faults.cpp:528), the E31 entry (tools/evidence/entries/e31.cpp:301,
-  `duplicate_flags`, not touched), the E32 analysis script, and old records without `level`.
+  their baseline, the autonomous album (embeds the output), the autonomous album's fault locator, the E31 entry (counts as today; the places are in research R-4), the E32 analysis script, and old records without `level`.
 - **FR-009**: Each acceptance test MUST reject its planted fault: AC-1 the present output of a contour-only pair (no
   level); AC-3 the present mask that leaves a bent reprise; AC-4 a report whose stored verdict was changed to the level.
 - **FR-010**: The tests run the `studio album duplicates` command (in-process studio) and the library on synthetic songs,
@@ -158,8 +155,8 @@ same pair is not `clear`.
   are not masked.
 - **SC-004**: The recorded guard report keeps its bytes and checksum.
 - **SC-005**: 3 of 3 planted faults are rejected.
-- **SC-006** (research, after the build): on research's 276 unrelated pairs the flagged count drops by the contour-only
-  pairs get the level (36 expected), and on its 15 declared reprises the flagged count drops below 6. Research measures it; it is not a
+- **SC-006** (research, after the build): on research's 276 unrelated pairs the number of pairs with verdict flagged stays,
+  and 36 of them are expected to have the level, and on its 15 declared reprises the flagged count drops below 6. Research measures it; it is not a
   test of this branch.
 
 ## Assumptions

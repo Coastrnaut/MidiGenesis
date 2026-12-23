@@ -33,7 +33,7 @@ planted-4262-NAME.patch, kept outside the repository.
 | US3/AC1 to US3/AC3 | met | as FR-008, FR-009 | script :156-200, cases `silent` and `swapped` |
 | US3/AC4 | **open** | as FR-010 | script, case `good`; T014 |
 | US3/AC5, US3/AC6 | met | as FR-008, the panel | panel test `enginesAreTold` |
-| Edge cases: no part, every text bad, dry run | met | as FR-001 | script :123, :124, :125; empty text: track check `checkOthers` |
+| Edge cases: no part, every text bad, dry run | met | as FR-001 | script :123, :124, :125; empty text: track check `checkApp` |
 | Edge cases: no track has a song; another stop reason; older song in the brief | met | autonomous_album.cpp:457-460, :486 | track check `checkOthers`, `checkMissing` |
 | Edge cases: a repair takes a warning away or brings one | met | as FR-008 after a repair | track check `checkRepairs`, `checkRenewed` |
 | Ledger AC-1 | met | FR-001 to FR-003 | [texts-not-checked] |

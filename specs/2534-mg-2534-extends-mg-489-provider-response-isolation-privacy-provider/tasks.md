@@ -6,7 +6,9 @@
 
 ## Phase 1: Setup
 
-- [X] T001 Write RESUME.md (stage, open tasks) in specs/2534-mg-2534-extends-mg-489-provider-response-isolation-privacy-provider/RESUME.md
+- [X] T001 Write RESUME.md (stage, open tasks) in specs/2534-mg-2534-extends-mg-489-provider-response-isolation-privacy-provider/RESUME.md (moved out of the repository to C:/GIT/MidiGenesis-tmp/spec6-logs/gate-1-clean/MG-2534/RESUME.md)
+
+Note from the hand-over note, word for word: "2026-12-22 20:10 EST: the written tasks were read against the tree and ticked; open: T006, T020 (build, catalogue regeneration and the targeted run; nothing built or run yet after the merge of main ddf6e82066)."
 
 ## Phase 2: Foundational
 
@@ -56,7 +58,7 @@
 
 - [X] T018 Register `backlog.r8_261.ac01`..`backlog.r8_261.ac06` in tests/privacy_provider.cmake (`mg_test_program(mg_core_tests response_containment_check core_standalone/response_containment_check.cpp)`, PASS_REGULAR_EXPRESSION "response_containment_check: OK", TIMEOUT 300); add rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv where the core filter drops them; add a honesty entry in tests/r6/end_user_paths/honesty-reasons.json for the new driver program
 - [X] T019 Document the new codes in docs/guides/privacy-security.md (response isolation section)
-- [ ] T020 Build the needed targets, run the test regex above, run `governance.interface_index` (no new CLI/MCP name expected), fill plan Results in specs/2534-mg-2534-extends-mg-489-provider-response-isolation-privacy-provider/plan.md, delete RESUME.md
+- [ ] T020 Build the needed targets, run the test regex above, run `governance.interface_index` (no new CLI/MCP name expected), fill plan Results in specs/2534-mg-2534-extends-mg-489-provider-response-isolation-privacy-provider/plan.md
 
 ## Dependencies
 

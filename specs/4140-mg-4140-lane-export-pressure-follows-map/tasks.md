@@ -36,7 +36,7 @@
 ## Phase 5: User Story 3 - Nothing else changes (P1)
 
 - [X] T010 [US3] After the gate ends: copy the batch P gate's `midigenesis.exe` (and its DLLs) out of the gate folder into the scratchpad, run `mgl compile tests/fixtures/lanes/pressure-kick.mgl` to a base.mgproj and `lanes export base.mgproj --layout industrial-26 --out base.mid`, and record its SHA-256 in T008's constant with a comment naming fb5dd0b012
-- [ ] T011 Build `mg_core_tests midigenesis` through the build token (`--target`, -j 5) and run the CTest regex through the test pool; existing lane tests unchanged
+- [X] T011 Build `mg_core_tests midigenesis` through the build token (`--target`, -j 5) and run the CTest regex through the test pool; existing lane tests unchanged (done: mg_core_tests and midigenesis built in the combined build of 04e0c32c4d; the 7 tests of the regex passed, C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-final.log)
 
 ## Dependencies
 

@@ -159,7 +159,7 @@ In a song workspace every change is a version, and nothing is ever deleted from 
   removes exactly those. Versions are not removed.
 
 Manual edits are saved on their own, half a second after the last edit. An edit you make while a save is running stays and
-is saved next. If a save fails (disk full, permission), the song is not marked saved, paid work pauses, and
+is saved next. If another version was stored meanwhile, it stays in the window unsaved, and the save status says why. If a save fails (disk full, permission), the song is not marked saved, paid work pauses, and
 **Edit > Retry save** tries again. Your edits stay in the window meanwhile.
 
 A save can also be refused, for example because another window, an AI session or a command has stored a version of the song under
@@ -171,7 +171,8 @@ your edit. The other version is never overwritten. What happens to your edit dep
   they are refused for as long as the reason lasts.
 - **Edit > Undo** as the first click after several quick edits: when another version was stored, only your last edit is taken back.
   The others stay in the window, and the next Undo takes them out.
-- **The automatic save**, when no earlier edit was kept: the edit is taken back and a message names it, so you can make it again.
+- **The automatic save**, when no earlier edit was kept and you made no edit while it ran: the edit it saved is taken back and
+  a message names it, so you can make it again. If you made another edit meanwhile, both stay in the window.
 
 If edits are still unsaved when you close the window, the studio asks first: try again, save a recovery copy, close anyway or
 stay. It cannot ask when Windows logs off or shuts down: the edits are tried once more, and those that are refused again are lost.
@@ -210,6 +211,11 @@ When the last session of a song did not close normally, the studio checks it bef
 The question comes whichever way you open the song, at the start or from the recent songs, and for the branch you were on when
 the studio stopped.
 Recovery is tested by stopping the process abruptly (killing it), not with a real power cut.
+
+If the song file is damaged, the song opens read-only and nothing is stored into it. The message names the damage and the
+ways on: look at it here, restore a backup as a new workspace, or save a recovery copy. A damaged song that an older
+version wrote is not opened and not changed; restore a backup as a new workspace. If the newest version is damaged,
+the newest readable one is shown and named.
 
 Classic `.mgproj` projects use a recovery journal instead: on start the studio asks *A recovery journal was found.
 Restore the last autosaved state?* **Yes** restores the newest valid snapshot; **No** keeps the journal and the studio asks
@@ -1048,6 +1054,9 @@ Tested by `backlog.mg_2609.ac01_history_replayed` and `backlog.mg_2609.ac01_firs
 **Edit > Promote candidate...** takes a stored candidate either as a named alternative (a new branch you name) or
 stages it into the active branch after a confirmation. The candidate itself is kept unchanged; a conflict points you
 to Merge from branch.
+
+A kept candidate that can't be read is listed at the end of the Kept candidates tab as 'damaged', with its number and the
+reason. It stays stored, but it can't be applied or discarded; the others work as usual.
 
 Tested by `test_studio_promotion` and `core.workspace_candidate_promotion_standalone`.
 

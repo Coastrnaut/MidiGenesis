@@ -101,6 +101,8 @@ where they are counted.
 
 ### Edge Cases
 
+- Claude Code is the chosen AI: its sends go by its own usage guard, as before, and are not entered; a request that a limit or
+  the record stopped is not sent again by itself.
 - No song is open: the limits hold, nothing is entered. There is no record to enter it in; this is so for every other request too.
 - A cost limit is set and the model has no price: nothing is sent, as for every other request.
 - The person changes from Claude to a local model between two runs of the Composer session: each way has its own count, as in

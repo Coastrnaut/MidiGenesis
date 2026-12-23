@@ -35,7 +35,7 @@ gains cases (e)-(m) in the same script and row; regression `cli.chart_replace`, 
 
 ```text
 specs/4142-mg-4142-chart-replace-names-wrong-field/  spec.md plan.md research.md data-model.md quickstart.md
-                                                      contracts/replace-entry-refusals.md tasks.md analysis.md
+                                                      contracts/replace-entry-refusals.md tasks.md converge.md
 src/mgl/chart_writer.cpp        # entryShape lambda; lanes and scopes loops call it before laneIndex
 tests/cli/replace_errors.cmake  # cases (e)-(m): five field mistakes, NOPE in both lists, the FR-005 refusals
 ```

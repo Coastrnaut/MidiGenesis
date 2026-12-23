@@ -50,7 +50,7 @@ named it, and what part is damaged (the music, the plan, the intent constraints,
 
 **Acceptance Scenarios**:
 
-1. **Given** a damaged object used by 3 versions, **When** any place reports it, **Then** it names the newest of them
+1. **Given** a damaged object used by 3 versions, **When** any of the three places of SC-001 reports it, **Then** it names the newest of them
    (number, id, date, name if any, part) and says "3 versions use it".
 2. **Given** a damaged object no version uses, **Then** the message says "no version uses it" beside the hash.
 
@@ -100,5 +100,5 @@ named it, and what part is damaged (the music, the plan, the intent constraints,
 - History-graph damage (MG-4050) is reported by its own lines; this feature adds words to stored-object damage only.
 - The studio's own write guard (MG-4049) is separate.
 - In the studio window this feature covers opening a song only (the lead's decision, 2026-12-23, after reader W). With a
-  damaged older version the window opens normally; restoring that version, comparing versions and switching the branch
-  still show only the hash. Those three places are MG-4386 (reserved).
+  damaged older version the window opens the song read-only and names the damage (MG-4049); comparing with that version
+  and switching to a branch that uses it still show only the hash. These, and restoring, are MG-4386 (reserved).

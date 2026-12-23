@@ -5,7 +5,7 @@
 Exit code 5, error code `orch.auto.loop.plan`. Message, one part for each such track in album order, joined by "; ":
 
 ```text
-track t2 "Second" (line 7): [mgl.syntax.chord] <the compiler's message>; ... Nothing was written.
+track t2 "Second" (line 7): [mgl.parse.bad_chord] <the compiler's message>; ... Nothing was written.
 ```
 
 The line is left out when the compiler gives none. The app shows the same code and message.

@@ -50,7 +50,7 @@ stays unchanged. The sibling mg_evidence specs (MG-1322..1354) touch tools/evide
 
 ```text
 specs/1355-mg-1355-privacy-provider-lab-tool-studio-lab-system-guard/
-├── spec.md  plan.md  research.md  data-model.md  quickstart.md  tasks.md  analysis.md
+├── spec.md  plan.md  research.md  data-model.md  quickstart.md  tasks.md
 ├── contracts/lab-propose-fuzz.md
 └── checklists/requirements.md, checklists/propose-fuzz.md
 ```

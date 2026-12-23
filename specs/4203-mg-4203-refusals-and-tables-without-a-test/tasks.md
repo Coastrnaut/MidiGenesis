@@ -37,13 +37,13 @@ None.
 - [x] T007 [P] [US2] Note and the rows `governance.r8_dispositions` and `governance.r8_dispositions_selftest` in `tests/governance/dispositions.json` by
   data-model.md; first comment of `tools/repo_check/checks/dispositions.cpp`
 - [x] T008 [P] [US2] Comparison of the table with the registered governance tests, by name, with the counts, in
-  `specs/4203-mg-4203-refusals-and-tables-without-a-test/evidence/dispositions-comparison.md`
+  `C:/GIT/MidiGenesis-tmp/spec6-logs/gate-1-clean/MG-4203/dispositions-comparison.md` (compared once, on 2026-12-22, at commit 9ad061f557: rows of the table 452, registered governance tests 283, in both 270, rows without a registered test 182, registered tests without a row 13)
 
 ## Phase 5: Polish
 
-- [x] T009 Run the test of quickstart.md; it passes
+- [x] T009 Run the test of quickstart.md; it passes (22 December 2026, Windows, Release: `ctest --preset agent-ninja-release -R "^backlog\.r8_225\.ac01$"`: 1 of 1 passed; C:/GIT/MidiGenesis-tmp/spec6-logs/gate-1-clean/MG-4203/results.md)
 - [x] T010 Plant the faults 4203a to 4203c of quickstart.md, note what fails, take each back; write
-  `specs/4203-mg-4203-refusals-and-tables-without-a-test/evidence/results.md`
+  `C:/GIT/MidiGenesis-tmp/spec6-logs/gate-1-clean/MG-4203/results.md` (22 December 2026, the test failed at: 4203a line 145, scenario 1; 4203b line 141, scenario 2, expected `review.walk.revalidate` (`ingest.lock`), got `ws.service.locked`; 4203c line 177, scenario 4, expected `ws.service.read_only`, got `ws.store.read_only`)
 
 ## Dependencies
 

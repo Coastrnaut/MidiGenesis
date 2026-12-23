@@ -28,6 +28,7 @@ pinned ones below. The list `engine_swaps` is there only when there is at least 
 | song.compose_draft | top of the answer; for the version named by `proposal_branch` | yes |
 | evolve.search | in each gene of a version whose edit was carried out (`individuals[].genome[]`) and in each kept version (`stored[]`) | yes |
 | `studio auto run --arm best-of-n` | in each entry of `candidates` that was made, in the same entry of the run log, and at the top of the result for the winner; `studio auto status` repeats the winner's | yes |
+| `studio auto run`, the other arms (MG-4262) | top of the result: the list only | no, E29 records it: absent list = none |
 | campaign | `jobs/<id>/result.json`; staged campaign: `jobs/<id>/evolve.json` | no, pinned: absent list = none |
 | offline benchmark | in the cell: the song as first composed, before the refinement of A3 | no, pinned: absent list = none |
 | `studio lab arm` | top of the result | no, read by E57 and E63: absent list = none |

@@ -10,7 +10,7 @@
 - Rationale: the split must add up to the existing combined figure (FR-003); one rule for charge and label.
 - Alternatives: reuse `chargedAtReservation` of cost_token_view.cpp:18 (it treats a cancelled-after-send attempt with
   reported usage as reported, while `attemptCharge` charges it at its reservation; using it would break FR-003, so it is
-  rejected; the mismatch in the view's token-source label is pre-existing and noted in analysis.md, not changed here).
+  rejected; the mismatch in the view's token-source label is pre-existing (the view labels a cancelled-after-dispatch attempt with reported usage as reported tokens, while `attemptCharge` charges its reservation), not changed here).
 
 ## R2 Where the split is computed
 - Decision: `spendSplit(const std::vector<ProviderAttemptRecord>&)` beside `sumUsage`, returning billed and booked

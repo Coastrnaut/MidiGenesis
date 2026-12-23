@@ -85,7 +85,7 @@ sent or paid for.
 
 1. **Given** a run whose second answer cannot be stored, **When** that happens, **Then** no third request is sent, the
    run ends as failed with the storage reason in the session's status, and the first answer stays stored (AC-3); the
-   second answer is listed for approval, the status says it is not saved yet, and the next save stores it.
+   second answer is listed for approval, the status says it is not saved yet, and the next save (with every later save of the song, and at the next Approve, Reject or Cancel; MG-4399) stores it.
 
 ### Edge Cases
 
@@ -96,7 +96,7 @@ sent or paid for.
 - Offline runs (no model) and runs with tools on that can be resumed: unchanged (see FR-007).
 - The same answer is never stored twice (once while the run is in progress and again when it ends).
 - An answer cannot be stored (another program holds the song file, for example): the run stops before the next request;
-  that answer is still listed for approval, the status says it is not saved yet, and the session's next save stores it.
+  that answer is still listed for approval, the status says it is not saved yet, and the session's next save (with every later save of the song, and at the next Approve, Reject or Cancel; MG-4399) stores it.
 - The person edits the song while a request is in flight: the answer is stored on the version the run started from, so
   approving it later is refused as stale (the stale revision rule).
 - The person switches the branch while a request is in flight: the run stops before the next request with a reason that
@@ -138,7 +138,7 @@ sent or paid for.
 - **SC-002**: After a crash after 2 answers: 2 proposals listed on reopening, the interrupted run named in the status, and
   0 requests sent by itself.
 - **SC-003**: With the second answer not storable: 2 requests sent in total; the first answer's proposals kept; the
-  second answer's proposals listed for approval and stored by the next save; the status names the reason and says what
+  second answer's proposals listed for approval and stored by the next save (with every later save of the song, and at the next Approve, Reject or Cancel; MG-4399); the status names the reason and says what
   is not saved yet.
 - **SC-004**: The planted fault (storing at the end only) makes at least one of the tests fail.
 

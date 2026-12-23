@@ -7,9 +7,8 @@
 
 ## Background (the fault, confirmed at fb5dd0b012)
 
-Reading the kept candidates of a song stops at the first kept record that cannot be read
-(src/orchestration/candidates/candidate_flow.cpp:229-234: the record cannot be fetched, is not JSON, is not a candidate
-record, or names another id; and :272, a record whose saved scores no longer match it). The whole list then fails: the
+Reading the kept candidates of a song stops at the first kept record that cannot be read (the record cannot be fetched,
+is not JSON, is not a candidate record, or names another id; or its saved scores no longer match it). The whole list then fails: the
 Kept candidates tab shows nothing usable and every good candidate of the song is out of reach. No command lists kept
 candidates at all, so a person working on the command line cannot see them or the damage.
 

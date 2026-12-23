@@ -16,8 +16,8 @@ keep today's behaviour and do not wait. Writes are unchanged.
 **Primary Dependencies**: none new. The change is in mg_core only, which stays Qt-free and network-free.
 **Storage**: the one consent store file (JSON) and its `.lock` file.
 **Testing**: a new Qt-free standalone check under the mg_core_tests launcher, with the CTest names `backlog.mg4201.*`,
-next to backlog.r8_257 in tests/privacy_provider.cmake. The many-writers run of r6_consent_single_store's concurrent mode
-is the AC-1 check.
+next to backlog.r8_257 in tests/privacy_provider.cmake. The AC-1 check is the shared-store run (T009: r6_consent_single_store's concurrent mode
+on ONE consent store path); the many-writers run with a store each is the earlier proof.
 **Target Platform**: Windows x64 (of record), plus Linux and macOS (no behaviour change there).
 **Performance Goals**: a read that opens at once costs the same as today. A read that cannot open waits at most lockWait
 (5 s by default).
@@ -58,6 +58,22 @@ tests/privacy_provider.cmake                         # registers backlog.mg4201.
 **Structure Decision**: the test is a standalone core check, like mg2530_consent_rights_check. It needs no Qt and runs on
 every platform. A file can be held unopenable only on Windows, where an exclusive share mode does it. On Linux and macOS
 those cases print a skip line and pass, because the unopenable moment does not happen there.
+
+## Results
+
+Recorded 2026-12-23 from runs of the combined build of integ/round3-small (.claude/worktrees/integ-q-merge,
+build/windows-msvc-ninja/Release).
+
+- Regex `^backlog\.mg4201\.|^backlog\.r8_257\.|consent` at 04e0c32c4d: the 14 tests it names in the full test list all
+  passed, the three new ones (backlog.mg4201.ac02_held_open_read, ac03_unreadable_refused, ac04_no_consent_lost) among them
+  (C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-final.log).
+- Many-writers proof (12 rounds of 8 processes of `r6_consent_single_store concurrent`, 96 runs; each run a store of its own
+  with two writing threads, not one store shared by the 8 programs: reader EE, 2026-12-23), the same script pointed at
+  the new build (C:/GIT/MidiGenesis-tmp/batch-p-logs/mg4201-proof-A/run.sh) at fd41692173: 96 of 96 rc=0, no refusal
+  (mg4201-proof-A/result-fd41692173.txt). Before, on the build of 8aff65a9b8 (C:/GIT/MidiGenesis-tmp/mg4201-proof/result.txt):
+  93 rc=0 and 3 rc=1, each "song 2 call 1: ws.consent.store_io the consent store cannot be opened" (AC-1, SC-001).
+- The planted fault of T007 (load() with one attempt) has not been run yet.
+- The run the spec describes (8 programs on one shared store, US1, US3, SC-001, SC-004) is T009, not run yet.
 
 ## Complexity Tracking
 

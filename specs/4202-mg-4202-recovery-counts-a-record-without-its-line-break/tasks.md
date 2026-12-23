@@ -36,9 +36,9 @@ None.
 
 ## Phase 5: Polish
 
-- [X] T008 Run the tests of quickstart.md; all pass
+- [X] T008 Run the tests of quickstart.md; all pass (22 December 2026, Windows, Release: "with the names below, no switch: 4 of 4 passed": `test_project`, `test_ws_cli`, `test_recovery_journal_kept`, `core.workspace_legacy_import_standalone`; C:/GIT/MidiGenesis-tmp/spec6-logs/gate-1-clean/MG-4202/results.md)
 - [X] T009 Plant the faults of quickstart.md one by one, note which test fails, take each back; write
-  `specs/4202-mg-4202-recovery-counts-a-record-without-its-line-break/evidence/results.md`
+  `C:/GIT/MidiGenesis-tmp/spec6-logs/gate-1-clean/MG-4202/results.md` (22 December 2026, tests that failed: 4202a `journalCountsARecordWithoutItsLineBreak`, `importJournalRecordWithoutItsLineBreak`, `restoreOffersARecordWithoutItsLineBreak`; 4202b `journalCountsARecordWithoutItsLineBreak`; 4202c `longDamagedJournalIsReadQuickly`, 105,894 ms; 4202d the same, 36,726 ms; 4202e `journalReadsPastDamagedRecords`, `journalCountsARecordWithoutItsLineBreak`)
 
 ## Dependencies
 

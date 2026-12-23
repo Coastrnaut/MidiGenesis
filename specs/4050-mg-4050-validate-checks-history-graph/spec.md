@@ -43,7 +43,7 @@ A person runs `midigenesis_ws validate DIR` and `health DIR` on a song whose his
 
 ### User Story 2 - the write guard stops saving on history damage and says how to get the music out (Priority: P1)
 
-A person runs a writing command (`command`, `import --into`, `merge --apply`, ...) on the damaged song. It is refused
+A person runs a writing command (`command`, `reimport`, `merge --apply`, ...) on the damaged song. It is refused
 before anything is written, with `ws.health.corrupt`, naming what is wrong and the ways out: the song still opens
 read-only, an intact version can be exported, and a backup can be restored into a new folder.
 
@@ -82,8 +82,8 @@ read-only, an intact version can be exported, and a backup can be restored into 
   refuse with `ws.health.corrupt` when it finds damage, before anything is written. This includes the `midigenesis_ws
   studio ...` commands, which open the song for writing through their own host. Each of them opens the song for one save, so
   they check the current version of every branch and its commit record, not the older versions: a save must not get slower
-  with the history (MG-4113, FR-002). (Joined with MG-4113 on 2026-12-23: a damaged older version is named by health, backups
-  and the studio window, and does not stop a studio command that does not use it.)
+  with the history (MG-4113, FR-002). (Joined with MG-4113 on 2026-12-23: a damaged older version is named by health and the studio
+  window; a backup names it only when a stored object is damaged (MG-4347); it does not stop a studio command that does not use it.)
 - **FR-004**: The refusal MUST name the first problem (database problems come first, then history; code, version or branch), the number of problems, and the
   ways to get the music out: the song opens read-only, an intact version can be exported, and a backup can be restored
   into a new folder (command line `restore`, studio File > Restore Backup as New Workspace).

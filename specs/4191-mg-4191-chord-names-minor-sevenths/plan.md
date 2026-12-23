@@ -31,7 +31,7 @@ Qt-free core; the frozen theory definitions document is not edited
 - II Local-first, deterministic core: deterministic; mg_core links nothing new. PASS.
 - III Modular engines: change stays in the theory checker; readers unchanged. PASS.
 - IV Verified MIDI correctness: not touched. PASS.
-- V Proportionate verification: tests on the person's way with three planted switches, plus the existing tests. PASS.
+- V Proportionate verification: tests on the person's way with three planted faults kept as patches, plus the existing tests. PASS.
 - VI Honest quality: "unknown" no longer hides a chord the checker read; what is not judged is said plainly. PASS.
 - VII Provenance: synthetic test songs only. PASS.
 

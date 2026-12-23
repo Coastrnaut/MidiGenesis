@@ -22,7 +22,7 @@ Boxes are left open for a reader (lead ruling).
 ## Offline and read-only
 
 - [x] CHK007 - Is "offline" stated measurably (requests sent, cost recorded) rather than as an adjective? [Measurability, Spec §FR-005, §SC-003] (right, rechecks/round3-boxes-l.md: SC-003 "0 requests", FR-005 "no cost is recorded")
-- [x] CHK008 - Is "read only" stated for everything a route could change (song, versions, candidates, settings) and measured? [Completeness, Spec §FR-006, §SC-003] (right, rechecks/round3-boxes-l.md: FR-006; SC-003 "0 bytes of the song folder")
+- [x] CHK008 - Is "read only" stated for everything a route could change (song, versions, candidates, settings) and measured? [Completeness, Spec §FR-006, §SC-003] (right, rechecks/round3-boxes-l.md: FR-006; SC-003 as narrowed: no existing file of the song folder changed, renamed or removed; reader GG A9 at 63b4f22ff5 judged the narrowed SC-003 right)
 - [x] CHK009 - Is the provider-only commentary field's offline value stated? [Clarity, Spec §Assumptions] (right, rechecks/round3-boxes-l.md: Assumptions 3)
 
 ## Names (MG-3551)

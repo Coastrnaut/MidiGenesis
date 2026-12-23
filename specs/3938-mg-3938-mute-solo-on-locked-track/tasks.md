@@ -52,7 +52,7 @@ None: MG-3931 (the shared rule) comes first.
 ## Phase 6: Polish
 
 - [x] T009 Build and run the tests of quickstart.md
-- [x] T010 Plant the faults of quickstart.md, note which tests fail, take them back; write `evidence/results.md`
+- [x] T010 Plant the faults of quickstart.md, note which tests fail, take them back; write `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3938-results.md` (result: 7 of 7 tests of quickstart.md passed, planted faults caught: 3938a by groupOfALockedTrack, lockedTrack, listeningAidsOfALockedTrack and more; 3938b by lock_rule_check.cpp, approval; the full record moved out of the repository to C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3938-results.md)
 
 ## Dependencies
 
