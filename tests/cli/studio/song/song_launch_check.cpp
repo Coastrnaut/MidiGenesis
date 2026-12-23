@@ -289,12 +289,16 @@ void cutPrivacy() {
     EXPECT(r.result()["received"]["text"].asString() == reply.dump(), "song create: the text is returned once in the result");
     auto st = ws({"song", "status", "--project", dir, "--brief", brief("01")});
     EXPECT(st.code == 0 && st.result()["cut_reply"]["cut"].asBool() && !st.result()["cut_reply"].contains("text"), "song status: the facts only: " + describe(st));
-    // provider send with its run file written inside the song folder: the run file holds the sent request (mock, on
-    // purpose, MG-1281) but never the reply.
-    const std::string runFile = (fs::path(dir) / "send.run.json").string();
+    // provider send with a run file: it holds the sent request (mock, on purpose, MG-1281) but never the reply. The file
+    // stands beside the song folder, because the studio writes no output file inside a song folder.
+    const fs::path runDir = g_work / "cut-privacy-run";
+    fs::create_directories(runDir, ec);
+    const std::string runFile = (runDir / "send.run.json").string();
     auto sendCut = ws({"provider", "send", "--project", dir, "--prompt", "hi", "--provider", "mock:" + cutScript("cut-privacy-send", reply.dump()), "--out", runFile});
     EXPECT(sendCut.code == 10 && sendCut.errCode() == "studio.provider.reply_cut", "provider send: the cut reply is refused: " + describe(sendCut));
-    EXPECT(fs::exists(runFile), "provider send: the run file was written in the song folder");
+    EXPECT(fs::exists(runFile), "provider send: the run file was written");
+    EXPECT(filesHolding(runDir, "\"stop_reason\"").size() == 1, "provider send: the run file names the stop reason");
+    for (const auto& f : filesHolding(runDir, marker)) EXPECT(false, "the cut reply's text is in the run file " + f);
     {  // without --json the text is printed, and still stored nowhere
         std::ostringstream o, e;
         std::istringstream in;
