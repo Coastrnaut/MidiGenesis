@@ -73,6 +73,16 @@ std::string metaValue(const Composition& c, const char* key) {
     return it == c.metadata.end() ? std::string() : it->second;
 }
 
+// MG-4133 FR-002: the chart's stored text and its hashes ("mgchart." keys); a difference there is a change besides notes.
+bool chartTextDiffers(const Composition& a, const Composition& b) {
+    auto chartText = [](const Composition& c) {
+        auto m = c.metadata;
+        std::erase_if(m, [](const auto& kv) { return kv.first.rfind("mgchart.", 0) != 0; });
+        return m;
+    };
+    return chartText(a) != chartText(b);
+}
+
 }  // namespace
 
 std::vector<std::string> songChanges(const Composition& from, const Composition& to) {
@@ -171,7 +181,10 @@ Result<std::string> CandidateStore::store(CandidateRecord record, const Composit
     // MG-4133: unchanged only when nothing but the id counter differs; a change besides notes carries a whole-result hash.
     const auto kinds = songChanges(base, result);
     if (kinds.empty()) return refusal("candidate.unchanged", "this candidate changes nothing in the song");
-    record.resultContent = kinds == std::vector<std::string>{"notes"} ? std::string() : songContentHash(result);
+    // The kinds' wording folds the chart text into the musical kinds; the hash does not (two chart edits with equal notes
+    // and different chart text are two candidates).
+    const bool notesOnly = kinds == std::vector<std::string>{"notes"} && !chartTextDiffers(base, result);
+    record.resultContent = notesOnly ? std::string() : songContentHash(result);
     changesOf(base, result, record.scope, record.added, record.removed);
     record.approval = CandidateApproval{};
     record.id = recordHash(record);

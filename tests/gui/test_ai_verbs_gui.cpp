@@ -183,6 +183,8 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(!panel.busy() && panel.preview()->applyEnabled(), 10000);
         QVERIFY2(panel.keptCandidate().has_value(), qPrintable(panel.statusText()));
         QVERIFY(panel.preview()->text().contains("02 Snare"));
+        // MG-4133: the kept line names what the candidate changes; a note edit names notes
+        QVERIFY2(panel.preview()->text().contains("(changes: notes"), qPrintable(panel.preview()->text()));
         QCOMPARE(s.hash(), before);  // kept as a candidate, not applied
         QVERIFY(panel.outcomes().empty());
         const auto defects = namingDefects(&panel);

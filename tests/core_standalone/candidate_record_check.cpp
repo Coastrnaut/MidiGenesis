@@ -435,6 +435,17 @@ int keepsEveryChange() {
     CHECK(notes.ok());
     auto n = store.keep(notes.value(), details("generator.apply", 2));
     CHECK(n.ok() && store.find(n.value())->resultContent.empty());
+    // MG-4133 T017: two chart edits with equal notes and different chart text are two candidates with whole-result hashes
+    {
+        Composition chartA = raised(base, 3), chartB = raised(base, 3);
+        chartA.metadata["mgchart.source"] = "PAT lead\nM A4 4";
+        chartB.metadata["mgchart.source"] = "PAT lead # the same notes\nM A4 4";
+        auto ka = store.keep(proposalOf(base, chartA), details("ai.verb.section_edit", 7));
+        auto kb = store.keep(proposalOf(base, chartB), details("ai.verb.section_edit", 7));
+        CHECK(ka.ok() && kb.ok() && ka.value() != kb.value());
+        CHECK(!store.find(ka.value())->resultContent.empty() && !store.find(kb.value())->resultContent.empty());
+        CHECK(edit::songChangeText(edit::songChanges(base, chartA)) == "notes");  // the wording stays musical
+    }
     // applied and undone like any candidate
     auto applied = approveNow(store, c.value(), base, "rev-1", "person", "Use");
     CHECK(applied.ok() && edit::songChanges(applied.value(), curve).empty());
