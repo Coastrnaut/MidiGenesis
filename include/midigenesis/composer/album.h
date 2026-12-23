@@ -189,6 +189,18 @@ struct PlanEntry {
 PlanEntry planEntry(const Track& t);
 Json planEntryToJson(const PlanEntry& e);  // {track, planned|"unknown", song?, song_version?, differs}
 std::string planEntryLine(const PlanEntry& e);  // "plan two: planned G major 110 0.60 | song G major 114 0.60 (rev_...) | differs: tempo"
+// MG-4154 (reading b): a song's own key, tempo and energy, read as `studio album add-track` reads them: the plan's KEY, its
+// first TEMPO (else 120) and its energy estimate (else 0.5); without a plan the score's declared key and its tempo at the
+// start (energy 0.5). Nothing when neither declares a key.
+std::optional<SongValues> songValuesOf(const Composition& score, const mgl::Document* plan, std::string revision);
+// The plan entry of a track stored before MG-4154 (a song, no stored song values) whose song was read now: the song's
+// values from `now`, the plan unknown (such an album may hold either); when its song cannot be read, the stored values
+// as planned and no song values. Other tracks: planEntry(t). For lists in the window and `midigenesis_ws album`.
+PlanEntry planEntryWith(const Track& t, const std::optional<SongValues>& now);
+// The values part of an album list line: "song G major, 114 BPM; planned G major, 110 BPM (tempo differs)", "song G major,
+// 110 BPM, as planned", "song G major, 114 BPM, plan unknown" or "planned G major, 110 BPM". A plan is never shown as the
+// song's value.
+std::string trackValuesText(const PlanEntry& e);
 Json readingsToJson(const TrackReadings& r);
 
 // ---------------- order profiles (MG-695) ----------------

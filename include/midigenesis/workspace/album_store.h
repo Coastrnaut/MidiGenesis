@@ -68,6 +68,9 @@ public:
                                      const Actor& caller);
     // Head snapshot of every track branch, album order.
     Result<std::vector<AlbumTrackSource>> trackSources(const album::Album& a);
+    // MG-4154 (reading b): the plan entry of each track for lists (album::planEntryWith): a track stored before MG-4154 gets
+    // its song's values read from its branch head; one whose song cannot be read is shown as planned. Parallel to a.tracks.
+    std::vector<album::PlanEntry> planEntries(const album::Album& a);
     // Measured readings for tracks with a branch, planned readings otherwise (album order).
     Result<std::vector<album::TrackReadings>> readings(const album::Album& a);
     // Export inputs (album order) for album::exportBundle.

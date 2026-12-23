@@ -264,6 +264,21 @@ Result<std::vector<AlbumTrackSource>> AlbumService::trackSources(const album::Al
     return out;
 }
 
+std::vector<album::PlanEntry> AlbumService::planEntries(const album::Album& a) {
+    std::vector<album::PlanEntry> out;
+    for (const auto& t : a.tracks) {
+        std::optional<album::SongValues> now;
+        if (t.branch && !t.song) {
+            if (auto snap = svc_->snapshot(*t.branch); snap.ok()) {
+                const auto& env = snap.value().envelope;
+                now = album::songValuesOf(env.score, env.plan ? &*env.plan : nullptr, snap.value().revision.id.str());
+            }
+        }
+        out.push_back(album::planEntryWith(t, now));
+    }
+    return out;
+}
+
 Result<std::vector<album::TrackReadings>> AlbumService::readings(const album::Album& a) {
     auto sources = trackSources(a);
     if (!sources.ok()) return sources.error();

@@ -404,6 +404,12 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
                 if (b.name == run.trackBranches[i]) id = b.id.str();
             if (!id) return Result<AlbumStored>::fail("orch.auto.album.branch", "track branch " + run.trackBranches[i] + " not found");
             next.tracks[i].branch = *id;
+            // MG-4154 (reading b): key, tempo and energy stay the plan; the song's own values and version are kept beside
+            // them, as `studio album add-track` keeps them.
+            auto snap = song_->snapshot(*id);
+            if (!snap.ok()) return Result<AlbumStored>(snap.error());
+            const auto& env = snap.value().envelope;
+            next.tracks[i].song = album::songValuesOf(env.score, env.plan ? &*env.plan : nullptr, snap.value().revision.id.str());
         }
         ws::AlbumService albums(*song_);
         auto head = albums.head();

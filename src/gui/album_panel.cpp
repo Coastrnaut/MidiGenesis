@@ -102,15 +102,18 @@ void AlbumPanel::refresh() {
         tracks_->addItem(tr("No album yet"));
         return;
     }
-    const auto& album = head.value()->album;
-    int n = 1;
-    for (const auto& t : album.tracks)
-        tracks_->addItem(tr("%1. %2 (%3): %4, %5 BPM, %6%7")
-                             .arg(n++)
-                             .arg(q(t.title), q(t.id), q(t.key))
-                             .arg(t.tempo)
-                             .arg(q(t.slot), t.branch ? QString() : tr(", no music yet")));
-    if (album.tracks.empty()) tracks_->addItem(tr("Album '%1' has no tracks yet").arg(q(album.title)));
+    const auto& al = head.value()->album;
+    // MG-4154 (reading b): the song's own values with the plan beside them when they differ; a plan is never shown as the
+    // song's value.
+    const auto entries = albums.planEntries(al);
+    for (std::size_t i = 0; i < al.tracks.size(); ++i) {
+        const auto& t = al.tracks[i];
+        tracks_->addItem(tr("%1. %2 (%3): %4, %5%6")
+                             .arg(static_cast<int>(i + 1))
+                             .arg(q(t.title), q(t.id), q(album::trackValuesText(entries[i])), q(t.slot),
+                                  t.branch ? QString() : tr(", no music yet")));
+    }
+    if (al.tracks.empty()) tracks_->addItem(tr("Album '%1' has no tracks yet").arg(q(al.title)));
 }
 
 QStringList AlbumPanel::trackIds() const {
@@ -162,7 +165,16 @@ bool AlbumPanel::addTrack(const QString& mglPath, const QString& id) {
     Json p = Json::object();
     p["mgl"] = s(mglPath);
     p["id"] = s(id);
-    return runCommand("album add-track", std::move(p), tr("Track %1 added").arg(id));
+    if (!runCommand("album add-track", std::move(p), tr("Track %1 added").arg(id))) return false;
+    // MG-4154 (reading b): say what the song holds beside the plan and what differs.
+    if (auto* service = doc_->workspaceService()) {
+        ws::AlbumService albums(*service);
+        auto head = albums.head();
+        if (head.ok() && head.value())
+            for (const auto& t : head.value()->album.tracks)
+                if (q(t.id) == id) status_->setPlainText(tr("Track %1 added: %2").arg(id, q(album::planEntryLine(album::planEntry(t)))));
+    }
+    return true;
 }
 
 bool AlbumPanel::order(bool apply) {

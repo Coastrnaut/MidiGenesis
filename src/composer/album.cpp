@@ -736,6 +736,50 @@ std::string planEntryLine(const PlanEntry& e) {
     return s;
 }
 
+std::optional<SongValues> songValuesOf(const Composition& score, const mgl::Document* plan, std::string revision) {
+    SongValues v;
+    v.revision = std::move(revision);
+    if (plan && plan->key) {
+        v.key = albumKeyName(*plan->key);
+        v.tempo = !plan->tempos.empty() ? static_cast<int>(std::lround(plan->tempos.front().bpm)) : 120;
+        v.energy = planEnergyOf(*plan).value_or(0.5);
+        return v;
+    }
+    if (!score.keyDeclared) return std::nullopt;
+    static const char* const kPc[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+    std::string mode = score.key.scale;
+    std::transform(mode.begin(), mode.end(), mode.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+    v.key = std::string(kPc[((score.key.tonic % 12) + 12) % 12]) + " " + mode;
+    if (!parseAlbumKey(v.key).ok()) return std::nullopt;
+    v.tempo = static_cast<int>(std::lround(score.timeMap.bpmAt(0)));
+    v.energy = 0.5;
+    return v;
+}
+
+PlanEntry planEntryWith(const Track& t, const std::optional<SongValues>& now) {
+    if (t.song || !t.branch) return planEntry(t);
+    PlanEntry e;
+    e.trackId = t.id;
+    if (now) {
+        e.song = PlannedValues{now->key, now->tempo, now->energy};
+        e.songVersion = now->revision;
+    } else {
+        e.planned = PlannedValues{t.key, t.tempo, t.energy};  // said to be planned, never shown as the song's
+    }
+    return e;
+}
+
+std::string trackValuesText(const PlanEntry& e) {
+    const auto values = [](const PlannedValues& v) { return v.key + ", " + std::to_string(v.tempo) + " BPM"; };
+    if (!e.song) return e.planned ? "planned " + values(*e.planned) : std::string("plan unknown, no song yet");
+    std::string s = "song " + values(*e.song);
+    if (!e.planned) return s + ", plan unknown";
+    if (e.differs.empty()) return s + ", as planned";
+    s += "; planned " + values(*e.planned) + " (";
+    for (std::size_t i = 0; i < e.differs.size(); ++i) s += (i ? " and " : "") + e.differs[i];
+    return s + " differs)";
+}
+
 Json readingsToJson(const TrackReadings& r) {
     Json j = Json::object();
     j["track"] = r.trackId;
