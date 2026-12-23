@@ -32,8 +32,7 @@ Huron 2001, Open Music Theory v1 and Hutchinson were read only through the proje
 
 ## 3. Cases checked before the run
 
-`verify.py` works out intervals and motion from the notes with its own code. No case had an arithmetic fault.
-Four cases had an expected answer that no source supports. They were changed before the first run:
+`verify.py` works out intervals and motion from the notes with its own code. No case had an arithmetic fault. Four cases had an expected answer that no source supports. They were changed before the first run:
 
 | Case | Change | Why |
 |---|---|---|
@@ -45,16 +44,14 @@ Four cases had an expected answer that no source supports. They were changed bef
 Changes of route or wording, not of the expected answer:
 
 - CP03 became two cases, because the search stops at the first fault. CP09 became CP09b, inside the search range.
-- CP08 also holds a direct octave at the last step. Only the melodic tritone is scored.
-- CP07 and CP11 lost their second answer: the held 2013 paper decides both. FN04 gained a source (Temperley 2011).
+- CP08 also holds a direct octave at the last step; only the melodic tritone is scored. CP07 and CP11 lost their second answer: the held 2013 paper decides both. FN04 gained a source (Temperley 2011).
 - CA09 and CA10 also go through `cad.type` as CA09x and CA10x, because no command calls the section cadence.
 - For the chord labeller, four bars of C major come first, so that the program finds the key.
 
 Still without a held source: CP16 to CP18, FN01 to FN03 and all instrument ranges (IN01 to IN06). They are run and
 counted apart. FN01 and FN02 are not blind: a trial of the tool on 22 December showed ii as predominant and iii as tonic.
 
-**New cases.** Exactly ten checks had no case, so all ten got two (N01 to N20) and no choice by use was needed. The key
-estimate got a third (N15b, minor).
+**New cases.** Exactly ten checks had no case, so all ten got two (N01 to N20). The key estimate got a third (N15b).
 
 ## 4. How each check is reached
 
@@ -105,9 +102,8 @@ Both planted wrong answers were caught. Every observed value is in `rp321-theory
 | Planted fail | 37 | 30 | 2 | 4 | 1 | 0.81 [0.65, 0.92] |
 | Planted pass | 28 | 19 | 1 | 7 | 1 | 0.68 [0.48, 0.84] |
 | Name | 25 | 17 | 4 | 3 | 1 | 0.68 [0.46, 0.85] |
-| No source decides | 2 | - | - | - | - | - |
 
-These are the counts of the frozen score. The cases were chosen, not drawn at random, and some use one input twice. So
+These are the counts of the frozen score. Two more rows (DP02, MV04) are not scored, because no source decides them. The cases were chosen, not drawn at random, and some use one input twice. So
 the intervals say how small the set is, not how often the product errs on songs.
 
 **Three "wrong" rows are faults of my cases, not of the product:**
@@ -123,19 +119,15 @@ the intervals say how small the set is, not how often the product errs on songs.
 
 | Check | Planted fail | Planted pass | Note |
 |---|---|---|---|
-| 1 `vl.parallel_fifths` | right | right | |
-| 2 `vl.parallel_octaves_unisons` | right | right | |
-| 3 `vl.hidden_outer` | right | right | |
-| 4 `vl.voice_crossing` | right | right | |
+| 1 to 4, 8 `vl.parallel_fifths`, `.parallel_octaves_unisons`, `.hidden_outer`, `.voice_crossing`, `.unresolved_seventh` | right, each | right, each | |
 | 5 `vl.spacing_upper` | right | right | Gap of exactly 12 passes |
 | 6 `vl.range` | right | right | After the correction of N11 |
 | 7 `vl.unresolved_leading_tone` | right | **version 2 wrong**, version 1 right | LT01 |
-| 8 `vl.unresolved_seventh` | right | right | |
 | 9 `vl.dim_to_perfect_fifth` | right | right, 3 of 3 | Also reports DP02, which no source decides |
 | 10 `cad.type` | - | - | Names: PAC and IAC right with the chord map. vii half-diminished to I is "none" (second answer) |
 | 11 Chord labeller | - | - | Names: 4 of 5. **vi7 is "unknown"** |
 | 12 `key.estimate` | - | - | Names: 3 of 3, both profiles. Equal notes give "undefined" |
-| 13 Section cadence | no command | no command | |
+| 13, 35, 36 Section cadence, `articulation`, `polyphony` | no command | no command | |
 | 14 `classifyCadence` | - | - | Names: 6 of 7. Minor v to i is "authentic" (second answer) |
 | 15 `functionOf` | - | - | Names: ii and iii right; bVII is "predominant" (second answer); bII and bad text: no command |
 | 16 `metric.voice.parallel_fifths` | right, 2 of 2 | **wrong** | MV02. Also reports fifths across a rest (MV04, undecided) |
@@ -151,13 +143,12 @@ the intervals say how small the set is, not how often the product errs on songs.
 | 28 `perfect-start` | right | right | |
 | 29 `perfect-end` | **wrong** | right | CP11: a fifth at the end is accepted |
 | 30 `out-of-scale` | right | right | Refuses the raised leading tone in `minor` (CP15, second answer) |
-| 31 `big-leap` | no case | no case | Same count as my own code on 180 lines |
-| 32 `repeated-note` | right | no case | The same |
+| 32 `repeated-note` | right | no case | Same count as my own code on 180 lines |
+| 31 `big-leap` | no case | no case | The same |
 | 33 `parallel-imperfect-run` | not reached | not reached | The same, but none of the 180 lines had such a run; see section 9 |
 | 34 `range` of `checkInstrument` | right, 3 of 3 | **2 of 3** | Trumpet, IN01. Table reached through `vl.range`, not through `checkInstrument` itself |
-| 35, 36 `articulation`, `polyphony` | no command | no command | |
 
-The planted pass for the hard rules 24, 26 and 28 to 30 includes the clean five-note line CP01.
+The planted pass for rules 24, 26 and 28 to 30 includes the clean line CP01.
 
 ## 8. Faults seen in the runs
 
