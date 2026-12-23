@@ -58,7 +58,7 @@ include/midigenesis/qt/factory_cli_route.h, src/qt/factory_cli_route.cpp   Facto
 src/gui/studio_shell.cpp, src/gui/factory_ask_view.cpp                     pass the studio route's offline check
 src/gui/ai_connection.cpp, src/gui/provider_studio.cpp, src/gui/panels.cpp liveNetwork (layer 2)
 tests/gui/test_running_work_follows_offline.cpp, tests/gui/test_offline_stops_claude_code.cpp,
-tests/gui/test_verb_api_route_follows_limits.cpp
+tests/gui/test_studio_chain_live_network.cpp (layer 2)
 ```
 
 ## Complexity Tracking
