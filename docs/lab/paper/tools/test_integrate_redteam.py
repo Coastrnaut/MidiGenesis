@@ -85,6 +85,23 @@ def test_lost_counts():
     assert integrate.no_longer_counted(before, [{**before[0], "counted": False}, before[1]]) == [("C99-R1", "a")]
 
 
+def test_register_tables():
+    keys = ["arxiv:1", "doi:10.1/a"]
+    kinds = {"arxiv:1": "journal"}
+    assert build_sources.table_problems("t", kinds, keys, build_sources.VENUE_TYPES) == []
+    planted = {"arxiv:9": "journal", "doi:10.1/a": "magazine"}  # a work outside the register, a kind that does not exist
+    assert len(build_sources.table_problems("t", planted, keys, build_sources.VENUE_TYPES)) == 2
+    work = {"work_key": "arxiv:1", "venue": "Scientific Reports 11"}
+    assert build_sources.venue_type(work, kinds) == "journal"
+    assert build_sources.venue_type(work, {}) == build_sources.venue_type(work) == "other"
+    assert build_sources.access_state(["abstract_only", "full_text (Europe PMC XML)"], False) == "full_text"
+    assert build_sources.access_state([None], True) == "copy_held"  # a file alone does not show that it was read
+    assert build_sources.access_state([], False) == "abstract_only"
+    root = build_sources.REPO
+    assert build_sources.folder_label(root + "/docs/lab/pdf") == build_sources.folder_label(root + "/../MG-doc/pdf") == "docs/lab/pdf"
+    assert build_sources.folder_label(root + "/other/pdf") == "other/pdf"
+
+
 def test_paper_status():
     states = {"MG-1": "pass", "MG-2": "pending", "RP-3": "done"}
     fine = ("The lock check (MG-1) was recorded pass. The tool is\npending (MG-2). Songs wait; RP-3 found none.\n> MG-1 is pending.\n"
@@ -161,6 +178,7 @@ def main():
     test_reversals()
     test_lost_counts()
     test_paper_status()
+    test_register_tables()
     test_search_text()
     d = {
         "claim_contrary": [{"work_key": "arxiv:1", "title": "T1", "stance": "mixed"}],
