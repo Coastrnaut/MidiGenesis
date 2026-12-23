@@ -69,11 +69,19 @@ std::shared_ptr<ar::ApiVerbRoute> route(std::shared_ptr<ai::ModelProvider> p, co
 class PaidScript : public ai::ScriptedModelProvider {
 public:
     using ai::ScriptedModelProvider::ScriptedModelProvider;
+    std::string arrived;  // the script drops the text of a failed call; a real connection may bring a part of it
     bool isMock() const override { return false; }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        auto r = ScriptedModelProvider::send(req);
+        if (!r.ok) r.text = arrived;
+        return r;
+    }
 };
 
 std::shared_ptr<PaidScript> paid(ai::StructuredResponse r) {
-    return std::make_shared<PaidScript>("api-stand-in", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>{std::move(r)});
+    auto p = std::make_shared<PaidScript>("api-stand-in", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>{r});
+    p->arrived = r.text;
+    return p;
 }
 
 ai::StructuredResponse answered(const std::string& text) {

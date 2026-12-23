@@ -558,8 +558,10 @@ void TestVerbReplyKept::savedReplyAsksNothing() {
     QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
     QVERIFY(code.setReply(second));
     const QString firstFile = panel.keptReplyFile();
+    QTest::qWait(1100);  // the send guard takes only a usage reading from a later second than the last send
     QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
     QVERIFY(person.asked.isEmpty());
+    QVERIFY2(panel.statusText().contains("ai.verb."), qPrintable(panel.statusText()));
     QCOMPARE(panel.keptReplyText().toStdString(), second);
     QVERIFY(panel.keptReplyFile() != firstFile);
     QCOMPARE(cli::readAll(firstFile).toStdString(), first);
@@ -947,32 +949,42 @@ void TestVerbReplyKept::unusedBriefReplyIsOffered() {
 
 // ---- MG-4260: the five faults the reader found on 2026-12-23. Every stand-in counts as paid; nothing real is called. ----
 
-// Planted fault: the answer to a question is dropped without a question, or with the next kind of request.
+// An answer to a question and a refusal by the AI ("declined"). Planted fault: it is dropped without a question, or with the
+// next kind of request, selection or Prepare.
 void TestVerbReplyKept::paidQuestionAnswerStays() {
-    Song s;
-    const std::string reply = verbFile("replies/ask_answer.txt");
-    auto stub = std::make_shared<PaidStub>(reply);
-    Person person;
-    AiVerbPanel panel(*s.svc, "main");
-    person.answers(panel);
-    panel.setTransport(stub);
-    panel.setVerb(v::Verb::Ask);
-    panel.setSentence("which parts play in the bridge?");
-    QVERIFY(panel.prepare() && sendAndWait(panel));
-    QVERIFY2(panel.answerBox()->hasAnswer(), qPrintable(panel.statusText()));
-    QVERIFY(!panel.mayLoseReply());  // closing
-    QCOMPARE(person.asked, QStringList{kLost});
-    panel.setVerb(v::Verb::SectionEdit);  // another kind of request
-    QCOMPARE(panel.answerBox()->shownText().toStdString(), reply);
-    QVERIFY(prepareSection(panel, *s.svc));
-    QCOMPARE(panel.answerBox()->shownText().toStdString(), reply);
-    QCOMPARE(person.asked.size(), 1);  // neither loses it
-    QVERIFY(!panel.confirmSend());     // the next Send would
-    QCOMPARE(person.asked.size(), 2);
-    QCOMPARE(stub->sends, 1);
-    QCOMPARE(panel.answerBox()->shownText().toStdString(), reply);
-    person.yes = true;
-    QVERIFY(panel.mayLoseReply());
+    for (const bool question : {true, false}) {
+        Song s;
+        const std::string reply = verbFile(question ? "replies/ask_answer.txt" : "replies/decline.txt");
+        auto stub = std::make_shared<PaidStub>(reply);
+        Person person;
+        AiVerbPanel panel(*s.svc, "main");
+        person.answers(panel);
+        panel.setTransport(stub);
+        if (question) {
+            panel.setVerb(v::Verb::Ask);
+            panel.setSentence("which parts play in the bridge?");
+            QVERIFY(panel.prepare() && sendAndWait(panel));
+        } else {
+            QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
+        }
+        QVERIFY2(panel.statusText().startsWith(question ? "Answered." : "The AI declined."), qPrintable(panel.statusText()));
+        QVERIFY(!panel.mayLoseReply());  // closing
+        QCOMPARE(person.asked, QStringList{kLost});
+        const auto still = [&] { return panel.answerBox()->shownText().toStdString() == reply; };
+        panel.setVerb(question ? v::Verb::SectionEdit : v::Verb::Ask);  // another kind of request
+        QVERIFY(still());
+        panel.setSelection(v::VerbScope{});  // another selection
+        QVERIFY(still());
+        QVERIFY(prepareSection(panel, *s.svc));
+        QVERIFY(still());
+        QCOMPARE(person.asked.size(), 1);  // none of them loses it
+        QVERIFY(!panel.confirmSend());     // the next Send would
+        QCOMPARE(person.asked.size(), 2);
+        QCOMPARE(stub->sends, 1);
+        QVERIFY(still());
+        person.yes = true;
+        QVERIFY(panel.mayLoseReply());
+    }
 }
 
 // Planted faults: closing stops the request without a question; "keep the window open" stops it.
@@ -1177,7 +1189,9 @@ void TestVerbReplyKept::briefPartStoresTheNewSong() {
         QVERIFY2(!win.isVisible() && doc.workspaceService(), qPrintable(win.statusText()));
         QCOMPARE(person.asked.size(), 2);  // stored: no more questions
         QCOMPARE(cp::chartSourceOf(scoreOf(*doc.workspaceService())).value(), chart);
-        const auto events = doc.workspaceService()->store().events(100);
+        const auto tx = doc.workspaceService()->store().read();
+        QVERIFY(tx.ok());
+        const auto events = tx.value()->events(100);
         QVERIFY(events.ok());
         QCOMPARE(std::count_if(events.value().begin(), events.value().end(), [](const auto& e) { return e.kind == orch::sentence::kBriefEvent; }), 1);
     }
