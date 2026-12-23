@@ -69,9 +69,10 @@ include/midigenesis/ai/budget.h, src/ai/keys/budget.cpp, src/ai/provider/batch_r
 src/qt/provider_factory.cpp                                         # clears the refusal for a destination that costs nothing
 src/gui/panels.cpp, provider_studio.*, mainwindow.*, ai_connection.cpp, ai_connection_wiring.cpp   # notes, button, notices
 src/gui/*.cpp, src/qt/consent.cpp, claude_connect_service.cpp, provider_parameters.cpp    # openers only
-tests/support/mg4379_stores.h
+src/gui/ai_song_flow.cpp, src/orchestration/roles/role.cpp                                 # the refusal in words on two more pages
+tests/support/mg4379_stores.h, studio_accounts.h
 tests/qt/test_mg4379_lost_network_mode.cpp, test_mg4379_lost_limits.cpp
-tests/gui/test_mg4379_lost_settings_window.cpp, test_mg4379_damaged_settings_file.cpp
+tests/gui/test_mg4379_lost_settings_window.cpp, test_mg4379_damaged_settings_file.cpp, test_mg4379_every_paid_way.cpp
 tests/cli/studio/critique/critique_local_ws_check.cpp
 docs/guides/ai-composer.md, privacy-security.md, docs/cli/README.md
 ```

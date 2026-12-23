@@ -142,8 +142,8 @@ the requests that reach the model.
 - **FR-003**: A request, token or cost limit that is missing beside other stored Provider studio settings, or that is not a number in its
   range, MUST count as lost and never as "no limit". A version that makes no sense or is newer MUST make all three count as lost.
 - **FR-004**: While a limit counts as lost, no request that can cost money MUST be sent, on any way that follows these limits (Compose, the
-  AI song flow, the Composer session, the AI verbs with the Claude API, "Test connection", "Check status" and the batch). Free requests to
-  this computer, and Claude Code (its subscription has its own guard), MUST go on.
+  plan on the Create page, the region actions, the Composer session, the AI verbs with the Claude API, "Check status" and the batch). Free
+  requests to this computer, "Test connection" of the Models panel among them (it accepts only addresses on this computer), and Claude Code (its subscription has its own guard), MUST go on.
 - **FR-005**: The person MUST be able to confirm the limits shown with one button, or set a single lost limit. Saving another setting MUST NOT
   confirm a limit and MUST NOT write a lost limit as if it were known.
 - **FR-006**: "Show the payload before sending" MUST be on when its value is neither yes nor no, or when its line is missing beside a line

@@ -32,14 +32,15 @@ open until its proof exists: a saved log for a run, an independent reader for a 
 
 ## Phase 4: User Story 2 - A lost limit is not "no limit" (P1)
 
-**Goal**: 0 paid requests while a limit is lost. **Independent test**: `ctest -R "mg_4379.*(limit|version|free_local)"`
+**Goal**: 0 paid requests while a limit is lost. **Independent test**: `ctest -R "mg_4379.*(limit|version|free_local|sends_nothing)"`
 
 - [ ] T011 [P] [US2] Cases for each limit, each kind of nonsense and the version, both stores, in tests/qt/test_mg4379_lost_limits.cpp
 - [ ] T012 [P] [US2] Compose, Check status and the free local model in tests/gui/test_mg4379_lost_settings_window.cpp; limitsPutRight in tests/gui/test_mg4379_damaged_settings_file.cpp
 - [ ] T013 [US2] Lost limits in src/qt/studioprefs.cpp: "number in range, 0 included" is known, all else is lost beside other lines of the group
 - [ ] T014 [US2] Refusal `budget.limits_unconfirmed` in src/ai/keys/budget.cpp and src/ai/provider/batch_route.cpp; cleared for free destinations in src/qt/provider_factory.cpp
 - [ ] T015 [US2] Note, button "Use these limits" and early refusal in src/gui/provider_studio.cpp; the Compose notice and the chain keys in src/gui/mainwindow.cpp and src/gui/ai_connection.cpp
-- [ ] T016 [US2] Cases for the ways without a case of their own yet, in tests/gui/test_mg4379_lost_settings_window.cpp: AI song flow, Composer session, AI verbs with the Claude API, "Test connection" to a server elsewhere, and the batch offer
+- [ ] T016 [US2] One case for each other paid way, with a control that sends, in tests/gui/test_mg4379_every_paid_way.cpp (window: tests/support/studio_accounts.h): the plan on the Create page, the region actions, the Composer session, the AI verbs with the Claude API, the batch
+- [ ] T031 [US2] The Create page (src/gui/ai_song_flow.cpp) and the Composer session (src/orchestration/roles/role.cpp) name the lost limit and the place to confirm it, not only the code; the text in src/ai/keys/budget.cpp fits the 300 bytes of a log line
 
 ## Phase 5: User Story 4 - A damaged file is kept and told (P1)
 
@@ -75,7 +76,8 @@ open until its proof exists: a saved log for a run, an independent reader for a 
   |---|---|---|
   | MODE_STATUS_ONLY | only Qt's status decides | lost_mode_counts_as_stored, lost_mode_starts_no_claude, damaged_text_stops_key_check |
   | HOST_CHOOSES | a host edit stores the mode | mode_put_right |
-  | LIMIT_ZERO | a lost limit is 0 | lost_limit_sends_nothing, lost_limit_sends_no_paid_plan, lost_limit_sends_no_paid_check |
+  | LIMIT_ZERO | a lost limit is 0 | lost_limit_sends_nothing, lost_limit_sends_no_paid_plan, lost_limit_sends_no_paid_check, and all of test_mg4379_every_paid_way |
+  | CODE_ONLY | the refusal is shown by its code only | plan_page_sends_nothing, session_sends_nothing |
   | VERSION_FREES | an unknown version gives no limits | unreadable_version_sends_nothing |
   | FREE_STOPPED | a local model is stopped too | free_local_model_goes_on |
   | SAVE_CONFIRMS | any save confirms | limits_put_right |
