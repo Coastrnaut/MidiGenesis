@@ -127,7 +127,8 @@ gives R1 and R2 the same (maximum run, places); the test asserts they differ, so
 - **FR-005**: The outcome rule of the combined mode MUST NOT change (a hit only when a passage reaches the minimum).
 - **FR-006**: The outputs of the modes `top` and `all_voice` (studio command and the tool `score.screen`) and the
   bundle's `originality_screen.json` MUST stay byte-identical. The combined-mode report gains only `local_summary`;
-  no stored golden holds a combined-mode report today, so none changes.
+  no stored golden holds a combined-mode report today, so none changes; the top-mode golden
+  tests/fixtures/r6_screen/golden_screen.json stays byte-identical.
 - **FR-007**: The screen stays read-only, offline and deterministic (a rerun is byte-identical) and keeps its statement
   that it makes no judgement of merit.
 

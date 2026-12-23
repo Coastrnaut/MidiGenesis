@@ -3,7 +3,7 @@
 **Input**: [spec.md](spec.md), [plan.md](plan.md), [data-model.md](data-model.md), [contracts/local-summary.md](contracts/local-summary.md)
 **Tests**: requested by the spec (SC-001..SC-005).
 
-CTest regex: `^(core\.screen_local_summary|core\.screen_.*|backlog\.r8_360\..*)$`
+CTest regex: `^(core\.screen_.*|core\.r6_screen|cli\.r6_studio_screen|backlog\.r8_360\..*)$`
 Planted fault: "total only" (a summary from `total_equal_notes` alone): R1 and R2 get the same (maximum run, places)
 and the US2 assertion fails.
 
@@ -32,7 +32,7 @@ and the US2 assertion fails.
 
 ## Phase 5: Polish
 
-- [ ] T008 Byte identity (SC-004, FR-006, FR-007): the case reruns the combined report and compares bytes; the existing `core.screen_*` and `backlog.r8_360.*` cases stay green, and the top and all_voice reports of a fixture are compared before and after the change in the same case (top-mode JSON equal with and without the feature's summary code path).
+- [ ] T008 Byte identity (SC-004, FR-006, FR-007): the `local_summary` case reruns the combined report and compares bytes, and asserts that the top and all_voice reports of its fixture hold no `local_summary` key; `cli.r6_studio_screen` keeps its top-mode golden tests/fixtures/r6_screen/golden_screen.json byte-identical (never rewritten with UPDATE); `core.r6_screen`, `core.screen_*` and `backlog.r8_360.*` stay green.
 - [ ] T009 Run `ctest -N -R` with the regex above (the list must not be empty), then the regex through the test token; record the planted-fault line.
 
 ## Dependencies
