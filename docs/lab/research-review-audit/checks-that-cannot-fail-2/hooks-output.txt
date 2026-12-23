@@ -1,0 +1,21 @@
+step | in the map | in place: exact, moved, lost | elsewhere in the lead: step, O | in other tracks: step, O | single hook notes unchanged | O against itself
+057-s005 | 11 | 0 0 11 | 0 11 | 0 0 | 3 of 55 | 11 0 0
+075-s003 | 8 | 0 0 8 | 0 8 | 1 0 | 4 of 24 | 8 0 0
+076-s008 | 15 | 0 0 15 | 0 15 | 0 0 | 13 of 75 | 15 0 0
+103-s006 | 18 | 0 0 18 | 0 18 | 0 0 | 9 of 72 | 18 0 0
+133-s018 | 9 | 0 0 9 | 0 9 | 0 2 | 5 of 45 | 9 0 0
+137-s025 | 23 | 0 0 23 | 0 23 | 0 0 | 11 of 92 | 23 0 0
+148-s006 | 12 | 0 0 12 | 0 12 | 2 2 | 13 of 60 | 12 0 0
+169-s004 | 1 | 0 0 1 | 0 1 | 0 0 | 2 of 9 | 1 0 0
+all eight: mapped 97; exact 0, moved 0, lost 97; elsewhere in the lead 0; other tracks 3 (O: 4)
+
+Can the rule say "kept"? All registered steps of the eight titles:
+{'all kept': 4, 'none kept': 71}
+
+Planted in 057-s005:
+one hook put back in its place | in place: exact, moved, lost 1 0 10 | anywhere in the lead 1
+the same hook one beat later | in place: exact, moved, lost 0 0 11 | anywhere in the lead 1
+the same hook given to 08 Electric bass, finger and slap | in place 0 0 11 | other tracks 1
+
+Every registered step with a chart score of 90 or more, at any time (the ledger as it is today):
+{'none kept': 102, 'some kept': 6, 'no hook in the map': 5} [('060-s001', 'combined', '2026-12-16T23:52:34Z', [2, 0, 10]), ('060-s002', 'combined', '2026-12-16T23:57:06Z', [2, 0, 10]), ('060-s003', 'combined', '2026-12-17T00:11:57Z', [2, 0, 10]), ('161-s012', 'lead-pitch', '2026-12-17T00:59:34Z', [2, 0, 10]), ('060-s004', 'duration', '2026-12-17T01:02:41Z', [2, 0, 10]), ('060-s005', 'combined', '2026-12-17T01:05:11Z', [2, 0, 10])]

@@ -1,0 +1,23 @@
+recorded states of the 400: {('funk', 'delivered'): 200, ('industrial', 'delivered'): 200}
+judged today: {('funk', 'ready'): 199, ('funk', 'held'): 1, ('industrial', 'ready'): 193, ('industrial', 'held'): 7}
+
+== funk
+verdicts: {'credit text only': 200}
+against the report: no difference
+conductor events that differ: {}
+timing in seconds: {} {}
+hard cases: {'songs with more than one tempo mark': 100, 'songs with a metre change': 6, 'songs with bends': 200, 'songs with controllers': 192}
+conductor text: [(('delivered', 'Composed by Claude, model claude-opus-N-N, N-N-N'), 200), (('rebuilt', 'MG Chart'), 200), (('delivered', 'mg:key D dorian'), 11), (('rebuilt', 'mg:key D dorian'), 11), (('delivered', 'mg:key A mixolydian'), 8), (('rebuilt', 'mg:key A mixolydian'), 8), (('delivered', 'mg:key Bb mixolydian'), 8), (('rebuilt', 'mg:key Bb mixolydian'), 8)]
+
+== industrial
+verdicts: {'conductor only': 182, 'credit text only': 17, 'not built': 1}
+against the report: no difference
+conductor events that differ: {'key': 182}
+timing in seconds: {'same start times': 182} {'max': 0}
+hard cases: {'songs with more than one tempo mark': 121, 'songs with a metre change': 26, 'songs with bends': 199, 'songs with controllers': 199}
+conductor text: [(('delivered', 'Composed by Claude, model claude-opus-N-N, N-N-N'), 199), (('rebuilt', 'MG Chart'), 199), (('rebuilt', 'mg:key D phrygian'), 10), (('rebuilt', 'mg:key D harmonic_minor'), 7), (('rebuilt', 'mg:key D dorian'), 6), (('rebuilt', 'mg:key C# phrygian'), 5), (('rebuilt', 'mg:key C locrian'), 4), (('rebuilt', 'mg:key G phrygian'), 4)]
+
+== planted faults, one song of each verdict
+('funk', 'credit text only') | one pitch: other | half tempo: conductor only | wrong credit: credit text only
+('industrial', 'conductor only') | one pitch: other | half tempo: conductor only | wrong credit: conductor only
+('industrial', 'credit text only') | one pitch: other | half tempo: conductor only | wrong credit: credit text only
