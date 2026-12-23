@@ -2139,6 +2139,16 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# MG-4292: `midigenesis_ws album export` names each muted part (in process through mg_ws_cli).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg4292_ws_album_export cli/ws_provider/test_mg4292_ws_album_export.cpp)
+    target_link_libraries(mg4292_ws_album_export PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    set_target_properties(mg4292_ws_album_export PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg4292_ws_album_export)
+    add_test(NAME backlog.mg_4292.ws_album_export COMMAND mg_qt_tests mg4292_ws_album_export)
+    set_tests_properties(backlog.mg_4292.ws_album_export PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-4114: damage messages name the version, its date, names and part (in process through mg_ws_cli).
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     mg_test_program(mg_qt_tests mg4114_damage_cli cli/ws_provider/test_mg4114_damage_cli.cpp)

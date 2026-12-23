@@ -2249,14 +2249,25 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
     if (!old.empty()) removeTree(old);
     // MG-830: one export report block per .mid file of the album (stderr; nothing for a file without changes).
     for (const auto& f : bundle.value()) exporter::printMidiExportReport(c.err, f.name, f.midiReport);
+    // MG-4292: each muted part of each track's song, in the words of `studio album export` (nothing in manifest.json).
+    std::vector<std::string> muted;
+    for (std::size_t i = 0; i < al.tracks.size() && i < inputs->size(); ++i)
+        if (inputs.value()[i].score)
+            for (const auto& line : exporter::mutedPartLines(*inputs.value()[i].score, false, false)) muted.push_back(al.tracks[i].id + ": " + line);
     if (c.json) {
         Json j = Json::object();
         j["ok"] = true;
         j["files"] = static_cast<std::uint64_t>(bundle->size());
         j["revision"] = current->token();
         j["pass"] = report.pass;
+        if (!muted.empty()) {
+            Json m = Json::array();
+            for (const auto& line : muted) m.push(line);
+            j["muted_parts"] = m;
+        }
         c.out << j.dump(1) << "\n";
     } else {
+        for (const auto& line : muted) c.out << "muted_part: " << line << "\n";
         c.out << "exported " << al.tracks.size() << " track(s) and manifest.json from album revision " << current->number << "\n";
     }
     return kExitOk;
