@@ -27,6 +27,7 @@
 #include "midigenesis/mgl/fixits.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/orchestration/fix_preview.h"
 #ifdef Q_OS_MACOS
 #include "mac_enter_activates.h"  // MAC-RUN-011
@@ -149,7 +150,7 @@ MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(p
     applyBtn_ = button(tr("Apply"), "mglApply", tr("Apply plan"));
     applyBtn_->setAccessibleDescription(
         tr("Compiles the plan into a new version after a current dry run. If the song has notes edited by hand since the last "
-           "compile, or music without an accepted plan, press Apply a second time to confirm; Undo returns to the previous version"));
+           "compile, music without an accepted plan, or words fitted to the melody, press Apply a second time to confirm; Undo returns to the previous version"));
     completeBtn_ = button(tr("Complete"), "mglComplete", tr("Complete word"));
     saveDraftBtn_ = button(tr("Save draft"), "mglSaveDraft", tr("Save plan draft"));  // MG-328: workspace draft, not the plan
     fixBtn_ = button(tr("Apply fix"), "mglApplyFix", tr("Apply fix"));  // MG-1397: the MG-750 fix of the selected problem
@@ -197,6 +198,7 @@ MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(p
     status_ = new QLabel(tr("No plan checked yet."), this);
     status_->setObjectName("mglStatus");
     status_->setAccessibleName(tr("MGL status"));
+    status_->setTextFormat(Qt::PlainText);  // MG-4123: it can quote the person's own words
     lay->addWidget(status_);
     planState_ = new QLabel(this);  // MG-328: accepted plan / detached / draft, as text (not colour)
     planState_->setObjectName("mglPlanState");
@@ -522,6 +524,7 @@ bool MglEditorPanel::applyPlan() {
         for (const auto& t : doc_->comp().tracks) gi.songHasNotes = gi.songHasNotes || !t.notes.empty();
         gi.planValid = true;      // checked above
         gi.dryRunCurrent = true;  // checked above
+        gi.fittedWords = midi::fittedWordsText(doc_->comp());  // MG-4123: the compile drops them, so it asks first
         const std::string key = ws::confirmationKey(previewRevision_, doc_->revisionToken().toStdString(), seed());
         gi.confirmed = !armedKey_.empty() && armedKey_ == key;
         const auto guard = ws::compileGuard(gi);
@@ -559,6 +562,7 @@ bool MglEditorPanel::applyPlan() {
         return false;
     }
     QString err;
+    const std::string droppedWords = midi::droppedWordsText(midi::fittedWordsText(doc_->comp()));  // MG-4123: no question here, so it is said after
     const Composition next = *res.composition;
     if (!doc_->apply(tr("Apply MGL plan"), [&next](Composition& x) { x = next; return okStatus(); }, &err)) {
         refuse("mgl.editor.compile_refused", err.toStdString());
@@ -566,7 +570,9 @@ bool MglEditorPanel::applyPlan() {
     }
     std::size_t notes = 0;
     for (const auto& t : next.tracks) notes += t.notes.size();
-    setStatus(tr("Applied (seed %1): %2 track(s), %3 note(s). Edit > Undo reverts.").arg(seed()).arg(next.tracks.size()).arg(notes) + sharedChannels(next) + repairedLines(res.padBassRepairs));
+    setStatus(tr("Applied (seed %1): %2 track(s), %3 note(s). Edit > Undo reverts.").arg(seed()).arg(next.tracks.size()).arg(notes) +
+              (droppedWords.empty() ? QString() : QLatin1Char(' ') + QString::fromStdString(droppedWords)) + sharedChannels(next) +
+              repairedLines(res.padBassRepairs));
     emit applied();
     return true;
 }

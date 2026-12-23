@@ -2409,6 +2409,18 @@ beats` (or `no stress marks were given`), and the syllables that found no note: 
 part without notes, words that cannot be read or a melody of more than 4,096 note starts exit 5 with
 `studio.validation.lyric`, and nothing is written. A fit changes no note, so a plan the song follows stays attached and its proposals stay available; a later note edit detaches it as usual.
 
+Compiling a plan writes a new song without the fitted words. The studio's plan editor says so before: the first Apply
+names the words, for example `Compiling drops the words fitted to the melody (Lead: "'ev-ery 'night"). The current
+version stays in the history with these words (Undo returns to it).`, and only a second Apply compiles. `plan apply`
+refuses with the same sentence (`ws.plan.replace`, exit 7) until you add `--replace`, and then names the dropped words in
+`warnings`. "Load MGL plan" in the composer workbench names them in its message after loading. The version before keeps
+the words in every case; to have them in the new version, fit them again.
+
+When a note moves after a fit, its syllable is left out of the exported file, never moved to another note. The export
+names it on standard error, for example `midi_lyric_left_out: track 1 'Lead': 2 fitted syllables left out, no note starts
+at their place any more: ery (bar 1), call (bar 2)`, with `export_drop: lyric_left_out=2`; fit the words again to place
+them on the new notes.
+
 ### Generator strategies
 
 ```text
@@ -3070,8 +3082,8 @@ person's explicit action (`branch promote --branch NAME --promote ...`); `branch
 `--base-revision` (the target head you read) unless `--dry-run`, and a merge with conflicts commits nothing and prints
 the conflict report as `result` beside the error (`ws.merge.conflicts`, exit 7). `plan apply --mgl FILE [--seed N]` checks the
 plan (parse 4, validation or lint error 5, located diagnostics in `result`), compiles it through the studio compile
-path and commits it against `--base-revision`; music that did not come from the current plan is replaced only with
-`--replace` (`ws.plan.replace`, exit 7); the pad and bass guard repairs a stuck pad or bass line, lists each repair
+path and commits it against `--base-revision`; music that did not come from the current plan is replaced, and words
+fitted to the melody are dropped, only with `--replace` (`ws.plan.replace`, exit 7); the pad and bass guard repairs a stuck pad or bass line, lists each repair
 in `pad_bass_repairs` and is stored with the song. It is on for a plan in an empty song and for the other commands that make a new
 song (`auto run`, `auto album`, `song create`); a song that has notes keeps its own setting, and `--guard-pad-bass true` or `false`
 decides otherwise; `--plan-audit-id N` names the provider audit row of the exchange that wrote
