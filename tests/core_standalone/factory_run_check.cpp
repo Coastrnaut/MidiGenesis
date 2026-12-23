@@ -1116,6 +1116,13 @@ MG_TEST_MAIN(factory_run_check) {
         }
         const Join brief = joined(lead + "G C4\nM D4\n", "G C4\nM D4\n" + end);
         check(!brief.resolved && brief.unresolvedNote.find("it can be a second bar") != std::string::npos, "two short whole lines that come again are held too");
+        // MG-4199: Verse, Chorus, Verse, Chorus, cut between the pairs: nothing is written twice, no section may go
+        const std::string pair = "SECTION \"Verse\" bars=4\n1-4 p\nSECTION \"Chorus\" bars=4\n1-4 p\n", song = "SONG \"a\"\nPAT p KIT\nkick X...\n" + pair;
+        for (const std::string& before : {song, song.substr(0, song.size() - 1)}) {
+            const Join form = joined(before, pair + "END OF SONG\n"), old = joinTurns({before, pair + "END OF SONG\n"});
+            check(!form.resolved && form.unresolvedNote.find("the same section played a second time") != std::string::npos, "sections that come again are held");
+            check(!old.resolved && old.text.empty(), "sections that come again: held also without the setting");
+        }
         const Join inside = joined(lead + "M [E4 G4 C5]", chord + "\n" + chord + "\n" + end);
         check(inside.resolved && inside.text == lead + chord + "\n" + chord + "\n" + end && inside.seams[0].removed == "M [E4 G4 C5]", "an M line cut in the middle and written again is there once");
         const Join drum = joined(head + "snare ....X...\n", "snare ....X...\nBAR 3\nBAR 4\n" + end);

@@ -933,10 +933,11 @@ no guess (`continuation.rule`):
 - `joined`: the next reply repeats the end of the one before, or the split is at a line end. `joined.txt` holds the song. In every
   `PAT` the `BAR` numbers must go up, and no bar may be missing at the seam; only a `PAT` copied from another one may leave
   bars out. The record names the line of each seam.
-  Repeated lines are joined once when the last line was cut off in the middle, when they are drum, `N` or section lines, or when the
+  Repeated lines are joined once when the last line was cut off in the middle, when they are drum or `N` lines, or when the
   last bar is written again with the same lines (or its first copy was cut off). The record (`removed`) and the import warning show
   the lines that were taken out. A whole `M`, `G`, `S` or `A` line that comes again can be a second bar, so it holds the cell; so do
-  a bar with another line in it and more than one bar again.
+  a bar with another line in it and more than one bar again. A `SECTION` line among them can be the same section played a second
+  time (Verse, Chorus, Verse, Chorus), so it holds the cell too (MG-4199).
 
 - `one_reading` (MG-4182): the replies meet inside a line, and only one way of joining them reads as a song. The factory builds
   both readings, as sent and with a line break, and turns each whole song into MIDI as `midi-export` does for the run's dialect
