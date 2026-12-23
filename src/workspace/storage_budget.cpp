@@ -385,16 +385,7 @@ std::string leftOverText(const LeftOver& leftOver) {
     if (!leftOver.rest.unknown.empty())
         return "it cannot be told whether it holds changes that are not in " + into + " (" + leftOver.rest.unknown + ")";
     std::string parts;
-    for (const RestPart& p : leftOver.rest.parts) {
-        parts += parts.empty() ? "" : "; ";
-        if (p.track) {
-            parts += "track " + std::to_string(p.track) + (p.trackName.empty() ? std::string() : " (" + p.trackName + ")");
-            parts += p.fromBar == p.toBar ? " bar " + std::to_string(p.fromBar) : " bars " + std::to_string(p.fromBar) + "-" + std::to_string(p.toBar);
-        } else {
-            parts += "tracks, chords, sections or settings";
-        }
-        parts += ", " + std::to_string(p.changes) + (p.changes == 1 ? " change" : " changes");
-    }
+    for (const RestPart& p : leftOver.rest.parts) parts += (parts.empty() ? "" : "; ") + restPartText(p);
     return "it still holds changes that are not in " + into + ": " + parts;
 }
 

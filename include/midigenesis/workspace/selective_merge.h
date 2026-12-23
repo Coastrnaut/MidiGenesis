@@ -154,6 +154,11 @@ struct RestPart {
 };
 // `items` ("<kind>:<identity>" of `staged`) grouped, by track id; the part without a track is last.
 std::vector<RestPart> restParts(const StagedMerge& staged, const std::vector<std::string>& items);
+// "track 10 (Lead) bars 3-4, 2 changes"; the part without a track: "tracks, chords, sections or settings, 1 change".
+std::string restPartText(const RestPart& part);
+// The same changes for a person: notes by track and bars, a track by its name, chords and sections by their bar, a lock by what it
+// locks. Any other part keeps its name ("tempo"). Separated by "; ".
+std::string changesText(const StagedMerge& staged, const std::vector<std::string>& items);
 
 // MG-4263 (FR-013): what version `version` still holds that version `into` does not have, measured by preparing a merge of
 // the whole song: everything that merge would take, ask or leave out, without what the person decided earlier. Nothing left

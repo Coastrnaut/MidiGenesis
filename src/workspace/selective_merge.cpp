@@ -1933,6 +1933,50 @@ std::vector<RestPart> restParts(const StagedMerge& staged, const std::vector<std
     return out;
 }
 
+std::string restPartText(const RestPart& p) {
+    std::string text;
+    if (p.track) {
+        text = "track " + std::to_string(p.track) + (p.trackName.empty() ? std::string() : " (" + p.trackName + ")");
+        text += p.fromBar == p.toBar ? " bar " + std::to_string(p.fromBar) : " bars " + std::to_string(p.fromBar) + "-" + std::to_string(p.toBar);
+    } else {
+        text = "tracks, chords, sections or settings";
+    }
+    return text + ", " + std::to_string(p.changes) + (p.changes == 1 ? " change" : " changes");
+}
+
+std::string changesText(const StagedMerge& staged, const std::vector<std::string>& items) {
+    std::vector<std::string> texts;
+    for (const RestPart& part : restParts(staged, items))
+        if (part.track) texts.push_back(restPartText(part));
+    const auto barOf = [&](Tick tick) { return std::to_string(staged.incoming.score.timeMap.tickToBar(tick).bar + 1); };
+    const auto nameOf = [&](StableId id) {
+        const Track* track = trackOf(staged.incoming.score, id);
+        if (!track) track = trackOf(staged.current.score, id);
+        return "track " + std::to_string(id) + (track && !track->name.empty() ? " (" + track->name + ")" : std::string());
+    };
+    for (const std::string& item : items) {
+        const bool lock = item.rfind("lock:", 0) == 0;
+        const std::string key = lock ? item.substr(5) : item, before = lock ? "the lock of " : "";
+        const auto colon = key.find(':');
+        const std::string kind = key.substr(0, colon), id = colon == std::string::npos ? std::string() : key.substr(colon + 1);
+        const bool number = !id.empty() && id.size() <= 18 && id.find_first_not_of("0123456789") == std::string::npos;
+        if (kind == "note" && number) {
+            if (lock)
+                for (const RestPart& part : restParts(staged, {key}))
+                    texts.push_back(part.track ? before + "a note, " + nameOf(part.track) + " bar " + std::to_string(part.fromBar) : before + "a note");
+            continue;  // the notes themselves are above
+        }
+        if (kind == "track" && number) texts.push_back(before + nameOf(std::stoull(id)));
+        else if (kind == "chord" && number) texts.push_back(before + "the chord in bar " + barOf(static_cast<Tick>(std::stoll(id))));
+        else if (kind == "section" && number) texts.push_back(before + "the section at bar " + std::to_string(std::stoll(id) + 1));
+        else if (kind == "version") texts.push_back("an earlier merge whose versions cannot be read");
+        else texts.push_back(item);
+    }
+    std::string out;
+    for (const std::string& text : texts) out += (out.empty() ? "" : "; ") + text;
+    return out;
+}
+
 DraftRest draftRest(StoreReader& reader, const RevisionGraph& graph, const RevisionId& into, const RevisionId& version) {
     DraftRest out;
     const VersionReader read = [&reader](const std::string& id) { return versionIn(reader, id); };

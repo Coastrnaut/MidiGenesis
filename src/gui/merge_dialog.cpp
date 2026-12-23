@@ -1,5 +1,8 @@
 #include "merge_dialog.h"
 #include <algorithm>
+#include <map>
+#include <string>
+#include <vector>
 
 #include <QComboBox>
 #include <QDialogButtonBox>
@@ -147,23 +150,30 @@ bool MergeDialog::prepare() {
                                    : tr("%1 change(s) will be taken; %2 conflict(s) need your choice (default: keep current).")
                                          .arg(taken)
                                          .arg(questions));
-    if (!staged_->leftOut.empty()) {  // MG-3563: the song-wide parts of the other version that the merge does not bring
+    // MG-4263 (FR-004): tracks and bars, not the numbers of the notes.
+    const auto places = [&](const std::vector<std::string>& items) { return q(ws::changesText(*staged_, items)); };
+    std::map<std::string, std::vector<std::string>> leftOut;  // MG-3563: by reason, also what stays in the draft
+    for (const auto& l : staged_->leftOut) leftOut[l.reason].push_back(l.part);
+    if (!leftOut.empty()) {
         QStringList parts;
-        for (const auto& l : staged_->leftOut) parts << tr("%1 (%2)").arg(q(l.part), q(l.reason));
+        for (const auto& [reason, items] : leftOut) parts << tr("%1 (%2)").arg(places(items), q(reason));
         status_->setText(status_->text() + tr(" Left out: %1.").arg(parts.join(QStringLiteral(", "))));
     }
     // MG-4263: before Merge is clicked, the window says what stays in the draft and what an earlier limited merge left.
     if (staged_->partial())
         status_->setText(status_->text() + tr(" %1 change(s) stay in %2 and can be merged later.").arg(staged_->rest.size()).arg(source_->currentText()));
-    const auto itemsOf = [&](const std::vector<ws::StagedMerge::EarlierItem>& list) {
-        QStringList items;
-        for (const auto& e : list) items << q(e.item);
-        return items.join(QStringLiteral(", "));
-    };
-    if (!staged_->earlierPartial.empty())
-        status_->setText(status_->text() + tr(" Left behind by an earlier merge and taken now, unless you choose Keep current: %1.").arg(itemsOf(staged_->earlierPartial)));
-    if (!staged_->unclear.empty())
-        status_->setText(status_->text() + tr(" Unclear from an earlier merge, please choose: %1.").arg(itemsOf(staged_->unclear)));
+    std::vector<std::string> earlier, unclearAsked, unclearOnly;
+    for (const auto& e : staged_->earlierPartial) earlier.push_back(e.item);
+    for (const auto& e : staged_->unclear) {
+        const bool asked = std::any_of(rows_.begin(), rows_.end(), [&](const ws::ConflictRow& row) { return row.key == e.item; });
+        (asked ? unclearAsked : unclearOnly).push_back(e.item);
+    }
+    if (!earlier.empty())
+        status_->setText(status_->text() + tr(" Left behind by an earlier merge and taken now, unless you choose Keep current: %1.").arg(places(earlier)));
+    if (!unclearAsked.empty())
+        status_->setText(status_->text() + tr(" Unclear from an earlier merge, please choose: %1.").arg(places(unclearAsked)));
+    if (!unclearOnly.empty())
+        status_->setText(status_->text() + tr(" Unclear from an earlier merge, not taken: %1.").arg(places(unclearOnly)));
     if (!stale.empty())  // MG-3050: a warning; the merge stays possible
         status_->setText(status_->text() + tr(" Look at these parts again: %1.").arg(q(ws::describeStaleParts(stale))));
     return true;

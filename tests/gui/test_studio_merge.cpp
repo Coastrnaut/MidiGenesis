@@ -291,24 +291,27 @@ void TestStudioMerge::limitedThenWhole() {
     doc.setComposition(seed(), "seed");
     auto* svc = doc.workspaceService();
     QVERIFY(svc->createBranch("alt", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
-    StableId leadNote = 0;
     {
         auto alt = ws::DocumentBridge::attach(*svc, "alt").take();
         Composition a = alt.score();
         a.tracks[0].notes[1].pitch = 30;  // Bass: taken by the first merge
         a.tracks[1].notes[2].pitch = 99;  // Lead: stays in the draft
-        leadNote = a.tracks[1].notes[2].id;
         QVERIFY(alt.edit(a, "alt").ok());
     }
     const StableId bass = doc.comp().tracks[0].id;
-    const QString restItem = QStringLiteral("note:%1 (outside_scope)").arg(leadNote);
+    const Composition before = doc.comp();
+    const QString restPlace = QStringLiteral("track %1 (Lead) bar %2, 1 change (outside_scope)")
+                                  .arg(before.tracks[1].id)
+                                  .arg(before.timeMap.tickToBar(before.tracks[1].notes[2].start).bar + 1);
     {
         MergeDialog dlg(&doc, bass);
         dlg.sourceBox()->setCurrentText("alt");
         dlg.scopeBox()->setCurrentIndex(1);
         QVERIFY(dlg.prepare());
         QVERIFY(dlg.staged()->partial());
-        QVERIFY2(dlg.statusText().contains(restItem), qPrintable(dlg.statusText()));  // named before Merge is clicked
+        // Named before Merge is clicked, by track and bars. [planted: the notes by their numbers]
+        QVERIFY2(dlg.statusText().contains(restPlace), qPrintable(dlg.statusText()));
+        QVERIFY2(!dlg.statusText().contains(QStringLiteral("note:")), qPrintable(dlg.statusText()));
         QVERIFY2(dlg.statusText().contains(QStringLiteral("stay in alt and can be merged later")), qPrintable(dlg.statusText()));
         QVERIFY2(dlg.mergeNow(), qPrintable(dlg.statusText()));
     }
