@@ -16,6 +16,21 @@ print nothing about it. With `--exclude-muted` the bundle lists the left-out par
 (`muted_track` items, src/export/package.cpp:1355) and midi-export only counts them (`excluded=N`) and marks them in
 stems.json; neither names them in its output.
 
+## Clarifications
+
+### Session 2026-12-23
+
+Autonomous run: each question was answered with the recommended default (lead standing rule), recorded here.
+
+- Q: Where are the parts named: printed output, a file in the export, or both? → A: Printed output only (standard
+  output, beside the other export remarks), so no written file changes (AC-2).
+- Q: Does a muted part without notes get a line? → A: Yes, every muted part is named, "with no notes" (FR-002).
+- Q: Does `midi-export --preview` name them? → A: No; it writes no file, so it has no file to describe (Edge Cases).
+- Q: Which number does a part get? → A: Its 1-based place in the song's track list, the number the person sees in the
+  studio, also when parts before it are left out (FR-001).
+- Q: Is a muted part's line also printed for the studio's export commands? → A: No; AC-1 names `export` and `midi-export`
+  only (Assumptions).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A muted part that is written is named (Priority: P1)
@@ -68,7 +83,8 @@ The written files are the same as before; only the printed output gains lines.
 - Every part with music muted and `--exclude-muted`: refused as today (bundle.all_muted, production.empty), nothing new.
 - A .mid input to midi-export has no muted flag, so no line.
 - `midi-export --preview` writes nothing and prints no `muted_part:` line.
-- `export` of several songs at once (the batch) prints the lines of each song after its bundle line.
+- `batch` exports each generated song through the same bundle step, so it prints the lines of a song with muted parts
+  after that song's bundle line (generated songs have none muted).
 
 ## Requirements *(mandatory)*
 
