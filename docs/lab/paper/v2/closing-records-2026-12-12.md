@@ -197,6 +197,8 @@ The remainder is 0.000000.
 
 Provider usage pages remain the reconciliation source (dv 64 addendum 5).
 
+**Research ledger above wire, 0.590420 USD (source found; added 2026-12-12 by the close-out record, research XC-08 discrepancy 1):** the research ledger was already 0.590420 above the research wire logs before RP-031 stage 1. stage1/00-spend-total.txt has research spent 59.320934, against wire 58.730514 (MG-375 accidental 1.451910 + X38 57.278604). Each later step matches the wire exactly (stage 1 +9.235848). The source is the X38 MG-642 regen run `x38/MG-642/regen-20261208T185454Z-real-song` (key 1, 2026-12-08). Its Claude wire log is named `wire-claude.jsonl` (sha256 e2b9d5dac6f604ea21e547192e5ac2612277da825357132983d6311bbae4cd65; 5 results, all usage_reported, billed 0.590420; summary.json known_cost_usd 0.59042), not `wire.jsonl`, so the s163 and XC-08 walks over `wire.jsonl` did not count it. The byte-identical copy under evidence/MG-642 is the same spend, counted once. So it is neither a stale reservation, a booked-not-billed amount nor a rounding gap: it is billed spend that the wire walk missed. With it, key 1 billed is 136.018152 and wire total 136.344002; all keys billed 934.212748 and wire total 939.321898; research share billed 367.544108 and wire 368.330323, equal to the research ledger's final value (room.log:726). The table above is left as written; research decides which figure the paper reports (§175 ruling 5).
+
 ## 4. Offline entries: 40 planned, plus E43 and E63
 
 Source: op.log (line numbers given), dv items 42, 46, 49, 52, 54 and 65, and rulings §38, §95, §98, §157, §171-§173 as cited in op.log and ROSTER.
@@ -276,6 +278,36 @@ Research §173 says the selfcheck_failed outcomes on records with check, census 
 9. **E15 reason wording.** op.log:133 records "runner timeout"; dv 65 corrects this to the zip64 bundle failure. The operator log itself is append-only and was not changed.
 10. **Out of scope of OUT.** The MG-375 dry2 folder is in the MidiGenesis repo's out/x38-tools/dry2, not in OUT. I did not check it for MANIFEST.sha256 or index.csv.
 11. **Holdout.** The E39-r2 sub-run folder list was read only up to E-29 in a truncated listing; I did not list it further, to stay clear of any sealed-entry names.
+
+## 6. Disclosure: index.csv missing for three MIDI-lane folders (research §175, gap 8)
+
+Added 2026-12-12 by the lead's close-out record (branch closeout/records), append-only; read-only checks, holdout pruned. Three MIDI-lane folders in OUT have no index.csv: `midi/M1c-3` (23 entries: start.json, end.json, before/after JSON, dry runs and the funk-1 s1-s3 song folders and logs; no songs/index.csv), `midi/M5a` (start.json, one before JSON and one dry run; nothing was sent after the dry-run refusal) and `midi-production/P2` (only P2-lead.log; P2's songs are under `midi/O-ext`, which has its index). The index is missing for these three folders and was not written afterwards: MidiGenesis-out is not changed by this record. The MIDI lane is exploratory and never evidence, so this does not affect any evidence entry or claim; any later use of these folders lists their files from the folder itself.
+
+
+**More missing or partial song indexes (offline entries; research XC-10, added 2026-12-12).** These are listed here only. They are not written now; writing them is MG-3456, later. Their manifests declare songs, but no song index.csv is kept in C:/GIT/MidiGenesis-out/rc1/offline:
+- E01-r2 (1350 songs)
+- E07-r2 (50)
+- E10-r2 (288)
+- E29-r2 (3864)
+- E59-r2 (240)
+- E64-r2 (288)
+- E65-r2 (1369)
+
+Correction, 2026-12-12: MG-3456 wrote the 12 indexes it can (MidiGenesis-out e7b6e01a7, 33,325 rows). It cannot write indexes for E01, E07 and E29, because their rc1/offline folders hold no .mid files. The complete run folders of these three entries are in rc1/exec2-folders.
+
+Addition, 2026-12-12 (lead): the original song indexes are no longer missing. For E01, E02, E04, E07, E10, E29, E59, E64 and E65, rc1/exec2-folders (MidiGenesis-out 437d346f4 and f90084f40) holds an index.csv whose sha256 equals songs.index_sha256 in the entry's manifest under rc1/offline. For E02 this is the full index of 600 songs; the partial copy of 345 rows named above is superseded.
+
+E02-r2's stored copy is partial. `exec2-experiments/E-02/20261210T163744Z/songs/index.csv` (sha256 4951a7bb…) has 345 rows and was copied mid-run. The manifest's songs.index_sha256 is 604857697d9b… for 600 songs. The song sets were written under the run root's `out/experiments/E-NN/<run>/songs`.
+
+## 7. End-of-lane custody of the frozen bin-root (research XC-10)
+
+The compare ran 2026-12-12 13:35:38-13:35:48 EST, after the last offline line (04:56:12 EST). It was read-only: the lead's record, with nothing written in the bin-root.
+- **Folder compared:** `C:/GIT/MidiGenesis/out/r6-evidence/3190b5597e03c27e7654af6060f7b9c455e4675c/release`.
+- **Manifest:** `docs/lab/engineering/rounds/round6/bin-root-release-manifest.txt`, commit cddd8b152, 46 files with sha256 and size.
+- **Result:** 46 of 46 match on sha256 and size. 0 differ and 0 are missing. The folder holds 46 files, none unlisted, and none is newer than `record.json`.
+- **Earlier compares:** the last ones were "re-hash 46/46" at RR-6B start (rc1-supp/room.log:723, 13:02:40 EST 12-11) and the 14 binaries at 00:36:51 EST 12-12 (op.log:115-129).
+- **Operator log:** the result is also in a lead line appended at 13:37:35 EST to `rc1/offline/operator.log`.
+- **Tool:** the only binary run in this close-out was a copy of the frozen `release/mg_evidence.exe` (sha256 07c1b190…), copied to C:/GIT/MidiGenesis-tmp/frozen-copy/. It was used for the results registry write.
 
 ## Dated notes
 

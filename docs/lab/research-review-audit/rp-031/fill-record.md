@@ -76,6 +76,7 @@ One row per filled number. Only files released at or after T6 count (spec FR-004
 | T1, all rows but R | 6 rows | `wire.jsonl` of every stage 1 and stage 2 line; repairs from `cells.jsonl` and `result.json` | 685c6d3fe9 | per line in xc07-provenance.tsv; cells files below | 10, 16 |
 | T2, T2b, T4b, T5, T6: recorded counts and zeros | as printed | `cells.jsonl` (`status`, `error`): `stage1/02-ab`, `stage1/03-d`, `stage2/b5-ab`, `stage2/b5-d`, `stage2/var-a`; `result.json` (`plan.status`, `plan.reasons`) of the C and C2 folders | 685c6d3fe9 | dcc5c49f...7af; f6172ae2...8e8; f4fc6891...937; 9ddca0b3...3b5; f83082e8...d6d; C and C2 in xc07-provenance.tsv | 5, 8 |
 | T3, T3b: arm A median 0.000, arm B row, range minimum 0.000; T4: n pairs, C vs B PP row | as printed | follows from the failed cells above and the registered rule that a failed cell is 0 | 685c6d3fe9 | as T2 | 9, 12 |
+| T7 adherence cells, and T3 to T6 which follow from them (added 2026-12-23) | as printed | `rc1/round-level/xc13/score-*/ARM/stdout/BRIEF_sPLAN-eSONG.txt` (arm R: `BRIEF.txt`) | 211edc707 | per file in `XC13-FILES.sha256` (66366852...4c12) | 9, 12 |
 | T7: zeros, truncated counts, notes | 30 rows | as T2; truncated counts from the role results in each C and C2 `wire.jsonl` | 685c6d3fe9 | as T1 and T2 | 5, 9 |
 
 Partial fill, 2026-12-12 EST (XC-13). Values computed by `docs/lab/research-review-audit/xc13_tables.py`; file paths are
@@ -97,9 +98,9 @@ lane, supplement block outside §5 or RC1 entry (FR-007); every paired interval 
 
 | Field | Value |
 |---|---|
-| Reviewer (agent or session id; wrote no part of the fill) | |
-| Time EST | |
+| Reviewer (agent or session id; wrote no part of the fill) | R115, wrote no part of the fill |
+| Time EST | 2026-12-23, 12:11 EST |
 | Items re-traced | all numbers in T3, T4 and §7; every third filled T7 cell from P001 |
-| Findings (slot, issue, citation) | |
-| Re-check of fixed items | |
-| Verdict (PASS / FAIL) | |
+| Findings (slot, issue, citation) | one sentence on P021 was wrong (report section on limits); no number was. All of T3 to T7 were counted again, not only the sample above |
+| Re-check of fixed items | the P021 sentence is corrected in the report and the manuscript; the research lead read the stored keys: G major in R-3 and R-4 low, D major in every RP-031 song |
+| Verdict (PASS / FAIL) | PASS (request-log figures of arms C and C2 not checked, see `p1-items-to-the-end-1223.md`) |

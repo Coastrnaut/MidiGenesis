@@ -3031,3 +3031,5 @@ docs/lab/research-review-audit/xc25-review.md	no	13068	2026-12-12	-	-	-	keep-res
 docs/lab/research-review-audit/xc27-check.md	no	15049	2026-12-12	-	-	-	keep-research-only	added after the table was built; readers not counted	none (not on main)
 docs/lab/research-review-audit/xc27-paths.tsv	no	579496	2026-12-12	-	-	-	keep-research-only	added after the table was built; readers not counted	none (not on main)
 docs/lab/research-review-audit/xc28-owner-disposition-packet.md	no	5677	2026-12-12	-	-	-	keep-research-only	added after the table was built; readers not counted	none (not on main)
+docs/lab/paper/rules/RP-723-rules.md	yes	80499	2026-12-16	-	-	-	keep-main	the one rules file, replaces the eleven old ones; folder read by the rules check (research_rules.cpp)	keep
+docs/lab/paper/v2/closing-records-2026-12-12.md	yes	32912	2026-12-12	-	-	-	keep-main	closing record of the experiments, append-only, cited by deviations.md and the deviation log	keep

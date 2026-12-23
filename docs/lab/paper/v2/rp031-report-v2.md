@@ -457,8 +457,8 @@ in every block, and the repeat samples C2 and var-A ran last. In R-2 and R-4 the
 cells. A change at the provider over those hours cannot be told apart from a difference between arms. Arm C's value comes from the
 plan its route kept, so the comparison measures arm C's planning step, not the route with several roles. Each brief has few
 scored attributes: one in 7 briefs, two in 21 and three in 2. In every scored song, tonic and mode got the same verdict, because both come from one key estimate.
-So in 28 of the 30 briefs the score is in effect one check, whether the song is in the named key. The estimate is only ever major or minor,
-so the one mixolydian brief (P021) could not score above 1/3. A failed cell counts 0, so a difference can come from how many
+So in 28 of the 30 briefs the score is in effect one check, whether the song is in the named key. The estimate is only ever major or minor.
+For the one mixolydian brief (P021, D mixolydian) the rule counts G major as right, because it has the same notes, and D major as wrong; every scored RP-031 song of that brief was read as D major and got 1/3. A failed cell counts 0, so a difference can come from how many
 plans were accepted as well as from how well the songs follow the brief. Adherence checks the key, mode and metre that the brief names against the song.
 It does not measure musical quality, and nobody listened to the songs for it.
 

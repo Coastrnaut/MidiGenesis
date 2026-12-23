@@ -118,3 +118,11 @@ written after 12 December. The other parts are met as `merge-map.md` records the
 3. RP-031: the same count for arms A, B, C, C2, D, R and var-A; tests written out here; one trace row for each adherence number.
 4. RP-189: count the living documents, look up the two files. 5. Method check: each comparison must find a planted wrong value.
 6. Closed and not opened: request logs, checkpoints, reply texts.
+
+## Second reading (research lead, 2026-12-23)
+
+- The P021 finding holds: I opened the stored scores. They name G major in all 5 songs of R-3 and of R-4 low (score 1.000), and D major in all songs of C, D, var-A, R and R-4 high. The sentence is corrected in both places.
+- The trace row, the review sheet, the note in the supplement report and the two table rows are in. The ten old rows of `paper/rules/` stay as they were on 12 December; the table is a dated count.
+- **Not taken:** changing the acceptance text of RP-189 from 19 to 22. An acceptance is not rewritten afterwards; the ledger outcome says what replaced it (rulings section 211).
+- On the refusal of 12 December: that reader's brief did not name the working folder, and the refusal was right. The copies read today are the published results folder, which this brief names.
+- The closing record on this branch was refreshed from main (32 lines that the lead had added there).

@@ -244,3 +244,5 @@ Result at writing: 0 pooled or inferential statements. Repeated on the filled te
 
 Read on 2026-12-12 by someone who did not fill this report: [slotk-rp193-second-read.md](../slotk-rp193-second-read.md). Not covered by that read: a recount
 of the adherence values from the raw score files.
+
+Second read done on 2026-12-23: all adherence values equal (`../p1-items-to-the-end-1223.md`).

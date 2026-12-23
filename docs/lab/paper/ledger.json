@@ -342,12 +342,8 @@
    "id": "RP-031", "triage": {"bucket":"wrap","date":"2026-12-16"},
    "title": "Provider experiments",
    "acceptance": "Only with separate owner cap and availability; otherwise analyze existing logs and mark blocked. | Added 2026-12-10 (rescope, stage 2 registered analysis and report; nothing above overwritten): rp031-report.md has no empty slot; every number traced to a released file + sha256; method-8 bytes hash unchanged; non-writer PASS",
-   "status": "in_progress",
-   "evidence": [
-    "docs/lab/paper/v2/rp031-report-v2.md @research/paper",
-    "docs/lab/research-review-audit/rp-paid-items.md @research/paper",
-    "research/paper"
-   ],
+   "status": "done",
+   "evidence": ["docs/lab/paper/v2/rp031-report-v2.md @research/paper", "docs/lab/research-review-audit/rp-paid-items.md @research/paper", "research/paper", "docs/lab/research-review-audit/p1-items-to-the-end-1223.md", "docs/lab/research-review-audit/rp-031/fill-record.md"],
    "progress": {
     "done": "step 0 no-send checks; stage 1 paid lines (A+B, D, C on P001-P006); stage 2 n and cap set; pre-analysis rulings; report skeleton",
     "open": "stage 2 paid lines to close (n = 30, cap 499.00, hard stop Sat 2026-12-12 23:59 EST); offline realisation and ranking at 0 USD; registered analysis; report filled; acceptance not yet met",
@@ -364,7 +360,7 @@
     "research/paper:docs/lab/paper/findings/RP-031-addenda.tsv"
    ],
    "findings_rows": 11,
-   "outcome": "main result and supplement written and refereed (rulings §200, §202); trace rows for the adherence cells and the second read are owed"
+   "outcome": "main result and supplement written and refereed (rulings §200, §202); trace rows for the adherence cells and the second read are owed 2026-12-23: 2026-12-23: done. Report v2 has no empty slot, trace row for the adherence cells added (270 cells, 700 score files), method-8 bytes unchanged, reader who wrote no part of it: PASS. One sentence on P021 corrected in report and manuscript, no number changed"
   },
   {
    "id": "RP-032",
@@ -3726,8 +3722,8 @@
    "kind": "research",
    "priority": "P1",
    "acceptance": "Inventory lists every file with its class and readers; map gives keep / merge target / retire-after-X06 per living doc; honest counts (pages, files, protected) reported (11.10 Q7); research target = 19, total < 40; 0 frozen or repath.cpp registration paths in any merge list; parked docs-system records (11.10, documentation-modernization.md, DV/DM lists) marked keep (the only records protected from \"delete, not archive\", owner 18:19); 0 spec files copied or mirrored; reviews.md open items 21-22 closed or carried. One file walk may also serve RP-233 (b146 D4)",
-   "status": "pending",
-   "evidence": ["docs/lab/research-review-audit/doc3-notes.md @research/paper", "research/paper", "docs/lab/research-review-audit/small-remainders-1223.md"],
+   "status": "done",
+   "evidence": ["docs/lab/research-review-audit/doc3-notes.md @research/paper", "research/paper", "docs/lab/research-review-audit/small-remainders-1223.md", "docs/lab/research-review-audit/p1-items-to-the-end-1223.md"],
    "blockers": [],
    "spec": "specs/rp-189-docs-lab-inventory-merge",
    "description": "Inventory every git-tracked docs/lab file outside docs/lab/engineering (687 .md today, holdout pruned): owner, readers, frozen/registered or living. Map each living doc to one of the 19 research targets; the plan moves and deletes nothing. Aligns with eng MG-1099, 1121, 1122, 1125, 1126 and the spec-file one-home rule (specs/NNN-… only, never copied). Origin/state: new (audit RP-189, subject changed: see §0). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
@@ -3736,7 +3732,7 @@
     "research/paper:docs/lab/paper/findings/RP-189-addenda.tsv"
    ],
    "findings_rows": 5,
-   "outcome": "One list wins: 22 living documents, records counted apart; the step from 19 to 22 is explained and the two older notes point to it; 93 missing rows added; reviews.md items 21 and 22 carried and closed. Left: The target is 22 living documents since 2026-12-12 (rulings section 211); the 20 hash-pinned reread files stay until X06 and an amendment; recount with real engineering numbers after its map 2026-12-23: finished for research except one correction (19 documents, not 22, are given as pinned) and two files without a disposition on main; the recount is MG-1126"
+   "outcome": "One list wins: 22 living documents, records counted apart; the step from 19 to 22 is explained and the two older notes point to it; 93 missing rows added; reviews.md items 21 and 22 carried and closed. Left: The target is 22 living documents since 2026-12-12 (rulings section 211); the 20 hash-pinned reread files stay until X06 and an amendment; recount with real engineering numbers after its map 2026-12-23: finished for research except one correction (19 documents, not 22, are given as pinned) and two files without a disposition on main; the recount is MG-1126 2026-12-23: 2026-12-23: done for research. The target is 22 living documents since rulings section 211 (the acceptance text still says 19, the count of 10 December); the two files without a disposition have one; the final recount and its test are MG-1126"
   },
   {
    "id": "RP-190",
@@ -3805,12 +3801,8 @@
    "kind": "research",
    "priority": "P1",
    "acceptance": "Each block's 15-21 checks reported with source; frozen protocol sha256 unchanged; 0 pooled or inferential statements; spend shown billed vs booked",
-   "status": "pending",
-   "evidence": [
-    "docs/lab/research-review-audit/rp-paid-items.md @research/paper",
-    "docs/lab/research-review-audit/agents-1210b/rp193-supplement-report.md @research/paper",
-    "research/paper"
-   ],
+   "status": "done",
+   "evidence": ["docs/lab/research-review-audit/rp-paid-items.md @research/paper", "docs/lab/research-review-audit/agents-1210b/rp193-supplement-report.md @research/paper", "research/paper", "docs/lab/research-review-audit/p1-items-to-the-end-1223.md"],
    "blockers": [
     "predecessors: T6; RP-031"
    ],
@@ -3820,7 +3812,7 @@
     "research/paper:docs/lab/paper/findings/RP-193-addenda.tsv"
    ],
    "findings_rows": 2,
-   "outcome": "105 checks and the adherence tables of R-1 to R-6 are written; the second read is running"
+   "outcome": "105 checks and the adherence tables of R-1 to R-6 are written; the second read is running 2026-12-23: 2026-12-23: done. 105 checks with source, frozen protocol unchanged, no pooled statement; second read finished: 859 values counted again together with RP-031, 0 differ. Not checked: 10 of 48 process checks, and figures that stand only in the closed request logs"
   },
   {
    "id": "RP-194",
