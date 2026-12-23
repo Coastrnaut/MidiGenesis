@@ -1,7 +1,8 @@
 // MG-4274 Qt-free check: when the asked engine cannot write a part, the answer names the engine that played (or says that the
 // part is silent), the part, the section, the bars and the reason. Every answer that looked says how many swaps there are, also 0.
 // Contract: specs/4274-mg-4274-engine-that-played/contracts/engine-swaps.md. One case per run:
-//   list, song_report, one_section, tools_song, tools_project, tools_silent, tools_plain, search_tool, evolution, benchmark
+//   list, song_report, one_section, tools_song, tools_project, tools_silent, tools_plain, compose_draft, draft_review, search_tool,
+//   evolution, benchmark
 #include "mg_test_main.h"
 
 #include <chrono>
@@ -11,6 +12,7 @@
 #include <initializer_list>
 #include <iterator>
 #include <map>
+#include <memory>
 #include <optional>
 #include <random>
 #include <string>
@@ -28,7 +30,11 @@
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mcp/song_workspace.h"
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/decompiler.h"
 #include "midigenesis/mgl/parser.h"
+#include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/durable_critique.h"
+#include "midigenesis/orchestration/full_song_workflow.h"
 #include "midigenesis/workspace/document_bridge.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -131,6 +137,14 @@ int list() {
     gen::writeOverEngineSwaps(swaps, "BASS", 2, 3, {});
     CHECK(swaps.size() == 3);
     CHECK(swaps[0].fromBar == 1 && swaps[0].toBar == 1 && swaps[1].fromBar == 4 && swaps[1].toBar == 4 && swaps[2] == silent);
+    // The same engine plays again for the same reason: the entry stays one. With another reason it is cut.
+    std::vector<gen::EngineSwap> again{bass};
+    gen::writeOverEngineSwaps(again, "BASS", 2, 3, {bass});
+    CHECK((again == std::vector<gen::EngineSwap>{bass}));
+    gen::EngineSwap otherReason = bass;
+    otherReason.reason = "another reason";
+    gen::writeOverEngineSwaps(again, "BASS", 2, 3, {otherReason});
+    CHECK(again.size() == 3 && again[0].toBar == 1 && again[1].fromBar == 4 && again[2].fromBar == 2 && again[2].toBar == 3);
     // Another part does not matter; the new entry is cut at the bars that were written.
     std::vector<gen::EngineSwap> other;
     gen::writeOverEngineSwaps(other, "BASS", 3, 8, {bass, {"LEAD", "A", 1, 4, "x", "y", "c", "r"}});
@@ -328,6 +342,116 @@ int toolsPlain() {
 }
 
 // ---------------- the search tool ----------------
+// song.compose_draft: a whole song from a preset. The piano's engine for a fugue needs four bars, so a section B of two bars is swapped.
+struct Draft {
+    ws::MemoryWorkspaceStore store;
+    ws::WorkspaceService service = ws::WorkspaceService::create(store, "song").take();
+    Json answer;
+    explicit Draft(const char* form, int rounds) {
+        mcp::ToolRegistry tools;
+        mcp::registerSongWorkspaceTools(tools);
+        mcp::ToolContext ctx;
+        ctx.songWorkspace = &service;
+        ctx.deadline = std::chrono::steady_clock::now() + std::chrono::minutes(10);  // a busy machine must not end the review
+        const auto o = tools.call("song.compose_draft",
+                                  args({{"preset", Json("baroque_fugue")}, {"form", Json(form)}, {"seed", Json(7)}, {"critique_rounds", Json(rounds)}}), ctx);
+        if (o && !o->isError) answer = o->structured;
+        else std::fprintf(stderr, "song.compose_draft: %s\n", o ? o->text.c_str() : "unknown tool");
+    }
+};
+bool isFugueSwap(const Json& s) {
+    return s["track"].asString() == "piano" && s["section"].asString() == "B" && s["from_bar"].asInt() == 9 && s["to_bar"].asInt() == 10 &&
+           s["asked"].asString() == "cnf_fugal_exposition" && s["played"].asString() == "comp_block" && s["code"].asString() == "canon.infeasible";
+}
+int composeDraft() {
+    // The hashes are those of the tool before this change (build of 9ad061f557): the songs are the same.
+    const Draft swapped("A:8,B:2", 0), plain("A:8,B:8", 0), reviewed("A:8,B:2", 3);
+    CHECK(swapped.answer["proposal_hash"].asString() == "055e52ead85f0376379763c2a4bf3dfd0daaff43db3130467fcf3d24a2bb8a9f");
+    CHECK(plain.answer["proposal_hash"].asString() == "5cfd3d4dee651ace0e98fbc65243199e199ea033629faa7478c61e7ccf215561");
+    CHECK(reviewed.answer["proposal_hash"].asString() == "839487193ebcf38f680df7663af3e02dee9837723eacefcce3a773559c6b8fbe");
+    const Json* e = only(swapped.answer);
+    CHECK(e && isFugueSwap(*e));
+    CHECK(saysNone(plain.answer));
+    // The review kept one round, which rewrote the piano in section A: the swap in section B is still told, once.
+    CHECK(reviewed.answer["proposal_branch"].asString() != reviewed.answer["composed_branch"].asString());
+    const Json& told = reviewed.answer["engine_swaps"];
+    CHECK(told.isArray() && static_cast<std::int64_t>(told.size()) == reviewed.answer["engine_swap_count"].asInt(-1));
+    int fugue = 0;
+    for (const Json& s : told.asArray()) {
+        if (isFugueSwap(s)) ++fugue;
+        else CHECK(s["track"].asString() == "piano" && s["section"].asString() == "A");  // only what the review itself wrote
+    }
+    CHECK(fugue == 1);
+    // A part that no engine wrote is not told: here the piano is asked from a provider that is not there, so it is not written.
+    ws::MemoryWorkspaceStore store;
+    auto service = ws::WorkspaceService::create(store, "song").take();
+    orch::FullSongOptions o;
+    o.request.emplace();
+    o.request->preset = "baroque_fugue";
+    o.request->form = "A:8,B:2";
+    o.request->seed = 7;
+    o.critiqueRounds = 0;
+    const auto native = orch::runFullSongWorkflow(service, o);
+    CHECK(native.ok() && native.value().engineSwaps.size() == 1);
+    o.variant = orch::WorkflowVariant::PlanOnly;
+    o.providers = [] { return std::unique_ptr<ai::ModelProvider>(); };
+    o.providerWindows = [](const orch::StudyWindow& w) { return w.track == "piano"; };
+    const auto missing = orch::runFullSongWorkflow(service, o);
+    CHECK(missing.ok() && missing.value().engineSwaps.empty());
+    return 0;
+}
+
+// A kept review round writes some bars again: what the list said about these bars goes, the rest stays.
+int draftReview() {
+    Draft d("A:8,B:2", 0);
+    const auto base = d.service.snapshot(d.answer["composed_branch"].asString());
+    CHECK(base.ok());
+    const Composition& song = base.value().envelope.score;
+    auto read = mgl::decompile(song);
+    CHECK(read.ok());
+    orch::CritiqueLoopConfig c;
+    c.loop = "study-review";
+    c.task = ws::processIdGenerator().next<ws::IdKind::Task>().take();
+    c.base = base.value();
+    c.plan = std::move(*read.document);  // as the workflow does: the plan of the song with the engines that were asked for
+    c.plan->patches.clear();
+    for (std::size_t i = 0; i < read.trackNames.size() && i < song.tracks.size(); ++i)
+        for (auto& t : c.plan->tracks)
+            if (t.name == read.trackNames[i]) t.engine = song.tracks[i].engine;
+    c.options.maxRounds = 3;
+    c.options.patience = 1;
+    c.options.margin = 0.0;
+    c.options.seed = 1;
+    std::vector<gen::EngineSwap> known;
+    for (const auto& t : song.tracks) known.push_back({t.name, "A", 1, 8, "asked before", "played before", "c", "r"});
+    c.engineSwaps = &known;
+    const auto done = orch::DurableCritiqueLoop(d.service).run(c);
+    CHECK(done.ok());
+    std::map<std::string, std::vector<bool>> rewritten;  // part -> bars 1..10
+    for (const auto& t : song.tracks) rewritten[t.name].assign(11, false);
+    int kept = 0;
+    for (const auto& r : done.value().rounds) {
+        if (!r.kept) continue;
+        ++kept;
+        auto reader = d.service.store().read();
+        CHECK(reader.ok());
+        const auto bytes = reader.value()->blobs().get(r.patchHash, ws::BlobKind::Patch);
+        CHECK(bytes.ok());
+        const auto patch = mgl::loadTransactionJson(bytes.value());
+        CHECK(patch.ok());
+        for (const auto& op : patch.transaction->ops)
+            for (int bar = *op.from; bar <= *op.to; ++bar) rewritten[op.track][static_cast<std::size_t>(bar)] = true;
+    }
+    CHECK(kept > 0);  // else this case proves nothing
+    for (const auto& t : song.tracks)
+        for (int bar = 1; bar <= 8; ++bar) {
+            int before = 0;
+            for (const auto& s : known) before += s.track == t.name && s.played == "played before" && s.fromBar <= bar && bar <= s.toBar;
+            CHECK(before == (rewritten[t.name][static_cast<std::size_t>(bar)] ? 0 : 1));
+        }
+    return 0;
+}
+
 int searchTool() {
     mgtest::McpWorkspaceFixture f({{"narrow.mgl", kNarrowOwn}});
     f.setToolBudget(std::chrono::minutes(10));
@@ -531,6 +655,7 @@ int benchmark() {
 MG_TEST_MAIN_ARGS(engine_that_played_check, int argc, char** argv) {
     const std::map<std::string, int (*)()> cases{{"list", list},           {"song_report", songReport},   {"one_section", oneSection}, {"tools_song", toolsSong},
                                                  {"tools_project", toolsProject}, {"tools_silent", toolsSilent}, {"tools_plain", toolsPlain},
+                                                 {"compose_draft", composeDraft}, {"draft_review", draftReview},
                                                  {"search_tool", searchTool},     {"evolution", evolution},      {"benchmark", benchmark}};
     const auto it = cases.find(argc > 1 ? argv[1] : "");
     CHECK(it != cases.end());

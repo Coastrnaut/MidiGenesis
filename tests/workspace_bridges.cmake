@@ -100,7 +100,7 @@ set_tests_properties(core.mcp_session_song_mg3757 PROPERTIES PASS_REGULAR_EXPRES
 mg_test_program(mg_core_tests engine_that_played_check core_standalone/engine_that_played_check.cpp)
 target_link_libraries(engine_that_played_check PRIVATE mg_mcp mg_core)
 mg_apply_flags(engine_that_played_check)
-foreach(_case IN ITEMS list song_report one_section tools_song tools_project tools_silent tools_plain search_tool evolution benchmark)
+foreach(_case IN ITEMS list song_report one_section tools_song tools_project tools_silent tools_plain compose_draft draft_review search_tool evolution benchmark)
     add_test(NAME core.engine_that_played.${_case} COMMAND mg_core_tests engine_that_played_check ${_case})
     set_tests_properties(core.engine_that_played.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "engine_that_played_check ${_case}: OK" TIMEOUT 600)
 endforeach()

@@ -48,6 +48,12 @@
 - [ ] CHK020 Does an acceptance scenario ask for one song with a swap in one section only, one song without, and unchanged hashes of both? [Acceptance Criteria, Spec §User Story 1]
 - [ ] CHK021 Which public page names this behaviour, and does it change with this feature? [Completeness, Gap, docs/guides/engines.md "Engine limits"]
 
+## The Whole-Song Draft (found by the independent reader, 2026-12-23)
+
+- [ ] CHK022 Is it said which version the list of a whole-song draft describes when review rounds changed it? [Clarity, Spec §FR-004]
+- [ ] CHK023 Are parts that no engine wrote (not written, or written by a language model) covered? [Edge Case, Spec §Edge Cases]
+- [ ] CHK024 Is it said which route to the same draft is left to another feature? [Scope, Spec §Assumptions]
+
 ## Notes
 
 - The boxes stay open for the independent reader.

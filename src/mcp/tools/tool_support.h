@@ -260,7 +260,7 @@ inline Json withHeard(Json answerSchema) {
     return answerSchema;
 }
 
-// MG-4274: which engine really played, in every answer of a tool that compiles or edits. Without a swap the answer has no such field.
+// MG-4274: which engine really played, in every answer of a tool that compiles or edits. Without a swap the number is 0 and there is no list.
 inline constexpr std::size_t kMostEngineSwaps = 200;
 inline void noteEngineSwaps(Json& answer, const std::vector<gen::EngineSwap>& swaps) { gen::addEngineSwaps(answer, swaps, kMostEngineSwaps); }
 inline Json withEngineSwaps(Json answerSchema) {
