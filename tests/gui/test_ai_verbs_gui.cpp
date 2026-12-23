@@ -570,7 +570,7 @@ private slots:
             payload["id"] = Json(std::string(64, 'a'));
             payload["record"] = Json(std::string(64, 'b'));  // no such blob
             QVERIFY(tx.value()->appendEvent(ws::EventRecord{ws::processIdGenerator().next<ws::IdKind::Event>().value(), orch::kCandidateKeptEvent,
-                                                            "main", payload.dump(), ws::UtcTime{1}}).ok());
+                                                            s.svc->snapshot("main").value().branch.id.str(), payload.dump(), ws::UtcTime{1}}).ok());
             QVERIFY(tx.value()->commit().ok());
         }
         QVERIFY(!orch::CandidateFlow::open(*s.svc, "main").ok());
