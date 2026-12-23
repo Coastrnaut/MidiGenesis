@@ -76,19 +76,30 @@ std::string handOverAgain() {
 }
 
 // The answers are listed, but the action's record can't be written: the next try writes only the record.
-std::string recordOnly() {
+std::string recordOnlyAfter(int writes, bool& listed) {
     World w;
     int sent = 0;
     std::optional<UnfinishedAction> unfinished;
     auto v = vary(w, counted(sent, goodAnswers(), [&](int n) {
-        if (n == 3) w.store.failCommitAfterForTest(2);  // the third answer and the listing succeed
+        if (n == 3) w.store.failCommitAfterForTest(writes);
     }), unfinished);
-    T_CHECK(!v.ok() && v.error().code == "ctx.kept_unlisted" && unfinished && unfinished->listed);
+    listed = unfinished && unfinished->listed;
+    if (!listed) return {};
+    T_CHECK(!v.ok() && v.error().code == "ctx.kept_unlisted");
     T_CHECK(has(v.error().message, "3 answers are stored and listed in Approvals") && unfinished->unstoredText.empty());
     T_CHECK(w.actions->finish(*unfinished).ok());
     T_CHECK(w.patchesWaiting() == 3);
     auto done = w.actions->load(unfinished->id);
     T_CHECK(done.ok() && done.value().candidates.size() == 3 && done.value().unstored == 0 && done.value().failure.empty());
+    return {};
+}
+
+// Storing and listing take some writes; the one that fails here is moved on until it is the record's.
+std::string recordOnly() {
+    bool listed = false;
+    for (int writes = 1; writes < 12 && !listed; ++writes)
+        if (const std::string err = recordOnlyAfter(writes, listed); !err.empty()) return err;
+    T_CHECK(listed);
     return {};
 }
 

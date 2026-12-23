@@ -1,6 +1,7 @@
 // MG-594 contextual AI actions in the editors. See context_ai_actions.h.
 #include "context_ai_actions.h"
 #include "approval_inbox_panel.h"
+#include "composer_tabs.h"
 
 #include "ai_connection.h"
 
@@ -19,6 +20,7 @@
 #include "editors.h"
 #include "mainwindow.h"
 #include "pianoroll_raster.h"
+#include "review_hub.h"
 #include "studio_shell.h"
 #include "timeline_view.h"
 
@@ -294,6 +296,13 @@ ContextAiActions* installContextAiActions(MainWindow* w) {
     };
     QObject::connect(acts, &ContextAiActions::actionCreated, w, refreshApprovals);
     QObject::connect(acts, &ContextAiActions::approvalsRequested, w, [w, refreshApprovals] {
+        // The Studio 2.0 shell keeps the approvals in its Review page (as the AI activity links do).
+        if (auto* sh = w->studioShell(); sh && sh->reviewHub() && sh->reviewHub()->view(QStringLiteral("approvals"))) {
+            (void)sh->openCataloguePanel(QStringLiteral("tab:dockComposer/approvals"));
+            if (auto* host = qobject_cast<WorkspacePanelHost*>(sh->reviewHub()->view(QStringLiteral("approvals")))) (void)host->ensurePanel();
+            refreshApprovals();
+            return;
+        }
         refreshApprovals();
         auto* tabs = w->findChild<QTabWidget*>(QStringLiteral("composerTabs"));
         if (tabs)

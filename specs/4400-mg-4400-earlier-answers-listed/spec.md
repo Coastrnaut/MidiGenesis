@@ -81,6 +81,8 @@ says that two answers are safe in the song and not listed yet. "Open approvals" 
 - The program stops before the hand-over: the answers are listed as recovered on reopening (today's behaviour).
 - The person asks again in the same window while answers are not listed yet: they are listed first. When that fails, nothing is sent.
 - The action's window is closed while answers are not listed yet: they stay stored in the song and are listed as recovered on reopening.
+- The studio keeps the approvals on its Review page: "Open approvals" opens them there. Before, it opened the composer panel, which has no
+  approvals in this window (found by the first run of the tests, 2026-12-23).
 - Offline alternatives: made by the studio's own engines; unchanged.
 
 ## Requirements *(mandatory)*

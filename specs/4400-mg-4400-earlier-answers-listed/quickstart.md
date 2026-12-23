@@ -9,6 +9,7 @@ Planted faults (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4400-*.patch):
 | returns-at-once | the action ends at the storing failure, as before | laterStoreFails, handOverFails, the core check |
 | silent-window | the window says "Not created" for kept answers | handOverFails |
 | button-only-opens | "Open approvals" doesn't try the hand-over | handOverFails |
+| approvals-not-shown | "Open approvals" opens the composer panel, where the new shell has no approvals, as before | all three window cases |
 | tab-not-updated | an open Approvals tab keeps its old list until Refresh | laterStoreFails |
 | lost-answer-unsaid | the message leaves out the answer that couldn't be stored | laterStoreFails |
 | locked-numbers-unsaid | with the song still locked, the message leaves out the answer that couldn't be stored, as before | handOverFails |
