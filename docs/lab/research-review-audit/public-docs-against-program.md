@@ -381,7 +381,7 @@ the archive in detail; behaviour after a crash. The rows of the portability tabl
 
 ### R67 as a whole
 
-The four pages and the four passages were read to the end; the group did not stop early. No program was run, so every result is from reading the code. New items: 1 of rank A (A12), 1 of rank B (B2), 31 of rank C (C24-C54) and 9 missing (M6-M14).
+The four pages and the four passages were read to the end; the group did not stop early. No MidiGenesis program was run: apart from the quoting test of B2, every result is from reading the code. New items: 1 of rank A (A12), 1 of rank B (B2), 31 of rank C (C24-C54) and 9 missing (M6-M14).
 
 What comes first: A12; then B2, because a reader on Windows copies those lines; M6 and M7; M11 and M12 together, because one sentence about the pad and bass guard serves both pages; C42 with the
 read-back fault, because the page and the program each give a different tempo; C38 and C31. The other items are old numbers, names and lists.
