@@ -51,6 +51,13 @@ really passes `--effort high`. Before the first send it needs all of these:
   32 took more than 3,600 s. "High" is another setting; this does not predict it.
 - If cells cost more than planned, a cap can bind. That arm then ends, and its other cells are "not run" (L334).
 
+## Reading the send records (added 2026-12-23)
+From the lead's message about batch Q. The cap's field was read on main by research.
+- **Safety stop or limit:** count one only when `safety_stop`, `limit_text`, `stream.error_key` or `stream.limit` holds a
+  value. In batch Q's records these keys are also there, as null, for every normal reply.
+- **Cost:** use `cost_usd_eq`, or `stream.cost_estimate_usd`. `bench.estimate_usd` is null even when a cost was reported.
+- The spending cap adds up `cost_usd_eq`, and takes the worst case per cell when it is missing (`src/ai/factory/factory_run.cpp:318-325`).
+
 ## Pin rows (proposed)
 Binaries: `C:/GIT/MidiGenesis-tmp/studio-fb5dd0b012`. Its SHA256SUMS were checked: all files match.
 
