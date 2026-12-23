@@ -32,6 +32,7 @@
 ## Phase 6: Polish
 
 - [X] T012 Register: backlog.mg_4128.ac01_studio_open_names_provider;opensAndNamesProvider, backlog.mg_4128.ac02_import_names_provider;importNamesProvider, backlog.mg_4128.ac04_damaged_choice_opens;damagedChoiceOpens in tests/qt/CMakeLists.txt; backlog.mg_4128.ac02_command_line_names_provider in tests/cli/CMakeLists.txt; backlog.mg_4128.ac05_no_key_like_text (core.song_provider_notice) in tests/privacy_provider.cmake. AC-3 is asserted inside ac01 and ac02.
+- [ ] T014 [US1] Recheck q-read-privacy 2026-12-22, FR-009 in one window: tests/gui/test_song_provider_notice.cpp slot `otherSongClearsNotice` (song with a made-up provider, then a song without a choice opened in the same window as the start screen's recent list does, then the first again); registered as backlog.mg_4128.fr009_other_song_clears_notice. Planted behind the switch MG_PLANT_4128_KEEP in src/gui/mainwindow.cpp (the notice is not resolved).
 - [ ] T013 After the gate: build `--target mg_core_tests mg_studio_tests mg_qt_tests midigenesis_ws`, run `^backlog\.mg_4128\.` and the quickstart regex; plant (a) skip the read in announceSongProvider, (b) the raw kind text, and record the failing tests.
 
 ## Dependencies

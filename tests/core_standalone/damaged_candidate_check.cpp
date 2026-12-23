@@ -130,11 +130,61 @@ int allDamaged() {
     return 0;
 }
 
+// The two other kinds of damage of FR-001, and a child of a damaged parent (recheck q-read-saving 2026-12-22):
+// 1 a parent whose saved blob was corrupted (cannot be fetched), 2 its child kept with keepEdit, 3 a record blob that
+// is not stored at all (cannot be fetched), 4 a record under its own id whose content no longer matches that id (the
+// restore refuses), 5 readable. Reading lists 2 and 5 (the child of a damaged parent is listed: restore does not check
+// parents), names 1, 3 and 4 by number and code, and writes nothing. Planted (MG_PLANT_4186_FETCH or
+// MG_PLANT_4186_RESTORE in candidate_flow.cpp): the reading stops at that kind of damage and this check fails.
+int fetchAndRestore() {
+    ws::MemoryWorkspaceStore store;
+    auto svc = seeded(store);
+    CHECK(svc);
+    auto fl = orch::CandidateFlow::open(*svc, "main").value();
+    auto parent = fl.keep(proposal(*svc, 2), details(1), orch::CandidateSource::Tool);
+    CHECK(parent.ok());
+    const std::string branchId = fl.find(parent.value())->branch;
+    Composition childScore = *fl.baseOf(parent.value());
+    for (auto& n : childScore.tracks[0].notes)
+        if (n.start >= 1920 && n.start < 3840) n.pitch += 7;
+    auto child = fl.keepEdit(parent.value(), childScore, details(2), orch::CandidateSource::Tool);
+    CHECK(child.ok());
+    CHECK(fl.find(child.value())->record.details.parentIds == std::vector<std::string>{parent.value()});
+    const std::string missing(64, 'a');
+    CHECK(test4186::plantKeptHash(*svc, branchId, "kept-missing-3", missing));
+    auto forged = Json::parse(test4186::recordBytes(*svc, fl.find(child.value())->blobHash));
+    CHECK(forged.ok());
+    Json fj = forged.value();
+    fj["id"] = Json("kept-forged-4");  // its own id, but the content is the child's
+    CHECK(test4186::plantKept(*svc, branchId, "kept-forged-4", fj.dump()));
+    auto last = fl.keep(proposal(*svc, 4), details(3), orch::CandidateSource::Tool);
+    CHECK(last.ok());
+    CHECK(store.corruptBlobForTest(fl.find(parent.value())->blobHash, "{\"schema\":\"overwritten\"}"));
+
+    const auto before = test4186::eventIds(*svc);
+    auto again = orch::CandidateFlow::open(*svc, "main");
+    CHECK(again.ok());  // planted: the reading failed here with ws.blob.corrupt or candidate.altered
+    const auto& f2 = again.value();
+    const auto l = f2.list();
+    CHECK(l.size() == 2 && l[0].record.id == child.value() && l[1].record.id == last.value());
+    CHECK(f2.keptNumber(child.value()) == 2 && f2.keptNumber(last.value()) == 5);
+    const auto& d = f2.damaged();
+    CHECK(d.size() == 3);
+    CHECK(d[0].number == 1 && d[0].id == parent.value() && d[0].code == "ws.blob.corrupt");
+    CHECK(d[1].number == 3 && d[1].id == "kept-missing-3" && d[1].code == "ws.blob.not_found");
+    CHECK(d[2].number == 4 && d[2].id == "kept-forged-4" && d[2].code == "candidate.altered");
+    CHECK(d[0].reason == std::string("the saved record cannot be fetched") && d[1].reason == d[0].reason);
+    CHECK(d[2].reason.find(missing) == std::string::npos && d[0].reason.find("overwritten") == std::string::npos);
+    CHECK(test4186::eventIds(*svc) == before);  // reading wrote nothing
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(damaged_candidate_check) {
     if (int r = listPastDamage()) return r;
     if (int r = allDamaged()) return r;
+    if (int r = fetchAndRestore()) return r;
     std::printf("damaged_candidate_check: OK\n");
     return 0;
 }

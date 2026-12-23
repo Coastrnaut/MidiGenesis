@@ -26,6 +26,7 @@
 ## Phase 5: Polish
 
 - [X] T009 Register backlog.mg_4186.ac01_tab_names_damaged;tabNamesDamaged and ac02_damaged_not_applied;damagedNotApplied in tests/qt/CMakeLists.txt
+- [ ] T011 [US1] Recheck q-read-saving 2026-12-22: tests/core_standalone/damaged_candidate_check.cpp `fetchAndRestore`: a parent whose blob is corrupted (ws.blob.corrupt) and a record blob never stored (ws.blob.not_found), both "cannot be fetched"; a record under its own id whose content does not match it (the restore refuses, candidate.altered); the child of the damaged parent (keepEdit) is listed; nothing written. Planted behind switches in candidate_flow.cpp: MG_PLANT_4186_FETCH and MG_PLANT_4186_RESTORE (the old stop).
 - [ ] T010 Build only the targets, run `^backlog\.mg_4186\.` and core.candidate_flow / gui candidate flow tests, plant each fault and record the failing test
 
 ## Dependencies

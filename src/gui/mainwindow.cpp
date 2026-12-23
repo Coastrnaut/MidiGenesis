@@ -2515,7 +2515,9 @@ void MainWindow::announceSongProvider() {
         notice = mg::composer::songProviderNotice(*svc, doc_->activeBranch().toStdString(), &profiles);
     }
     if (!notice.needsNotice()) {
+#ifndef MG_PLANT_4128_KEEP  // planted fault for the tests only (never defined in a build of record): the notice stays
         if (hub) (void)hub->center().resolve("song.provider");
+#endif
         return;
     }
     if (hub) {

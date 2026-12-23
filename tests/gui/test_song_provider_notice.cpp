@@ -172,6 +172,27 @@ private slots:
         QVERIFY(QString::fromStdString(n->happened).contains(QStringLiteral("composer.provider.json")));
         QVERIFY(!QString::fromStdString(n->happened).contains(QString::fromStdString(damaged)));
     }
+
+    // FR-009 in one window: opening another song the way the start screen's recent list does (attachWorkspace on the
+    // window's document) takes the earlier song's notice away; opening the first song again brings it back. Planted
+    // (MG_PLANT_4128_KEEP in mainwindow.cpp): the notice is not resolved and the earlier song's notice stays.
+    void otherSongClearsNotice() {
+        QTemporaryDir d;
+        const ai::ProfileReference ref = madeUp();
+        const QString first = d.filePath("first"), second = d.filePath("second");
+        QVERIFY(makeSong(first, composer::providerChoiceText(ref)));
+        QVERIFY(makeSong(second, std::nullopt));
+        MainWindow w(studio(d, first));
+        w.show();
+        QVERIFY2(songNotice(w), "the first song's provider is not named");
+        QVERIFY2(w.document()->attachWorkspace(second, QStringLiteral("second")).ok(), "the second song does not open");
+        QVERIFY(w.document()->workspaceService());
+        QVERIFY2(!songNotice(w), "the first song's notice stays after another song is opened");
+        QVERIFY(!w.statusText().contains(QString::fromStdString(ref.model)));
+        QVERIFY(w.document()->attachWorkspace(first, QStringLiteral("first")).ok());
+        const shell::Notice* again = songNotice(w);
+        QVERIFY2(again && namesProvider(QString::fromStdString(again->happened), ref), "opening the first song again names nothing");
+    }
 };
 
 MG_QTEST_MAIN(test_song_provider_notice, TestSongProviderNotice)
