@@ -43,7 +43,7 @@ A person runs `midigenesis_ws validate DIR` and `health DIR` on a song whose his
 
 ### User Story 2 - the write guard stops saving on history damage and says how to get the music out (Priority: P1)
 
-A person runs a writing command (`command`, `import --into`, `merge --apply`, ...) on the damaged song. It is refused
+A person runs a writing command (`command`, `reimport`, `merge --apply`, ...) on the damaged song. It is refused
 before anything is written, with `ws.health.corrupt`, naming what is wrong and the ways out: the song still opens
 read-only, an intact version can be exported, and a backup can be restored into a new folder.
 
