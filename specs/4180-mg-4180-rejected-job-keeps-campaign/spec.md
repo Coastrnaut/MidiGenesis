@@ -90,7 +90,7 @@ and the end of the run names it.
   block, no song), and go on with the next job.
 - **FR-002**: The campaign report MUST list every rejected job with its codes (`rejected`, `jobsRejected`; status
   `complete` when every job ran); the command MUST print one line per
-  rejected job and exit 6 when any job of the campaign is rejected.
+  rejected job naming its id and codes, and exit 6 when any job of the campaign is rejected.
 - **FR-003**: A write fault and a job without any candidate MUST still stop the campaign with their present codes.
 - **FR-004**: A resume MUST NOT run again a job recorded as done or rejected.
 - **FR-005**: A campaign with no rejected job MUST write the same checkpoint, result and report fields as before (the new
