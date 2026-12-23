@@ -90,7 +90,10 @@ the output names schema `mg.album.duplicates/2`.
 
 1. **Given** the guard's frozen test songs (tests/r6/autonomy/album_duplicates), **Then** every resemblance, containment,
    span maximum and flag is unchanged; only the schema, the verdict words and the masked kinds are new.
-2. **Given** the recorded result tests/evidence/entries/e31/real/album_duplicates.json, **Then** it is not changed.
+2. **Given** the recorded results of earlier runs (tests/evidence/entries/e31 and e32), **Then** they are not changed.
+3. **Given** the recorded report of the guard's own test album (tests/fixtures/album_duplicates/album-dup-report.txt and
+   its checksum), **Then** it is recorded again on purpose, and the new one differs from the old one only in the schema,
+   the guard version, the verdict words, the masked kinds and the rule text.
 
 ### Edge Cases
 
@@ -114,7 +117,8 @@ the output names schema `mg.album.duplicates/2`.
 - **FR-004** (AC-2): A worth-a-look pair MUST list every flag with its values, as a flagged pair does.
 - **FR-005** (AC-3): A prime-form use of a declared bible motif MUST be masked as `bent` when, in one voice of one track, every motif
   note is present with the motif's rhythm (onsets and lengths relative to the first note), at least half of the notes are
-  at the motif's transposition, and every other note is within 2 semitones of it.
+  at the motif's transposition, and every other note is within 2 semitones of it. The mask takes those notes, from the first
+  motif note's onset to the end of the last one, as for a whole use.
 - **FR-006** (AC-4): Every resemblance, containment, span maximum and flag value MUST stay as today for an album without a
   bent use; the thresholds do not change.
 - **FR-007** (AC-4): The output MUST name schema `mg.album.duplicates/2`; each masked entry names its kind (`whole` or
