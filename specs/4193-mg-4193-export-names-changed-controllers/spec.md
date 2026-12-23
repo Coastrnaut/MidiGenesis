@@ -34,6 +34,10 @@ defaults (reversible).
 - Q: How is that shown for `preview`, whose notes come from one engine and stay in range? → A: By the report's other kind: a
   key a MIDI file cannot name (D dorian) gives its line. The report is one text for all kinds, so a limited value would stand
   in it too (FR-007, SC-004).
+- Q: Which other places print the report, and how is a new silent one noticed? → A: (lead, 2026-12-23)
+  `additive-compare --out`, `recipes compose --out`, `seam-preview --out` and the studio's generator browser (in its message)
+  print it too, with the same shared function. A test holds a list of every place that writes MIDI and is red when a new one
+  comes without the report (FR-008, SC-005).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -121,7 +125,13 @@ the gated programs of fb5dd0b012 wrote for the same project.
 - **FR-006**: The test MUST reject the planted writer that cuts values to seven bits.
 - **FR-007**: `midigenesis pipeline --out` and `midigenesis preview --out` MUST print the same export report on the error
   output as `midigenesis export`: every limited value, rewritten overlap and approximated key; nothing when the file
-  changed nothing. Standard output, the exit code and the bytes of the file stay as they are.
+  changed nothing. Standard output, the exit code and the bytes of the file stay as they are. `additive-compare --out`,
+  `recipes compose --out` and `seam-preview --out` MUST do the same for every file they write, and the studio's generator
+  browser MUST show the same lines in its message after an export.
+- **FR-008**: Every source file that turns a song into MIDI bytes MUST stand in one list with what it tells the person. An
+  automatic test MUST fail when a place is not in the list, when a file has more places than its row says, when a place no
+  longer gives the report, and when the number of places without a report grows. The places without a report that were found
+  on 2026-12-23 are named in the list as open; they are not changed by this feature.
 
 ### Key Entities
 
@@ -138,6 +148,11 @@ the gated programs of fb5dd0b012 wrote for the same project.
 - **SC-003**: All existing export tests pass unchanged.
 - **SC-004**: `pipeline --project` on the planted project gives the four lines of SC-001 and the count 4, on its valid twin
   none; `preview` in D dorian gives one approximated-key line. With the two print lines taken out (planted) the test fails.
+  The same holds for a recipe in A dorian (one line), the eight files of `seam-preview` in D dorian (eight lines) and the
+  generator browser in D dorian (its message); `additive-compare` always writes C major and drum notes in range, so its
+  print is checked by the list of FR-008 only.
+- **SC-005**: The list names 100% of the source files that call the MIDI writer; a planted new file, a planted new call and a
+  planted missing report are each found.
 
 ## Assumptions
 

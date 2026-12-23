@@ -9,6 +9,7 @@
     midigenesis preview contour_arch --seed 3 --key D:dorian --out y.mid
       -> one midi_key_approximated line (FR-007)
 
-Planted: C:/GIT/MidiGenesis-tmp/spec-handover/planted-4193-pipeline-preview-silent.patch turns cli.midi_value_limits red.
+Planted (C:/GIT/MidiGenesis-tmp/spec-handover): planted-4193-pipeline-preview-silent.patch turns cli.midi_value_limits and
+cli.midi_writers_report red; planted-4193-more-writers-silent.patch turns these two and test_generator_browser red.
 
-Tests: `ctest -R "^(core\.midi_value_limits|cli\.midi_value_limits)$"`.
+Tests: `ctest -R "^(core\.midi_value_limits|cli\.midi_value_limits|cli\.midi_writers_report|test_generator_browser)$"`.
