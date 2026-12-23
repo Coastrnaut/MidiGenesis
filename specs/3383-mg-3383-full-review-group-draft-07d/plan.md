@@ -31,7 +31,7 @@ registered in tests/screen_modes_core.cmake beside MG-1242's `core.screen_weight
 |-------|------|--------|
 | Per-piece sequence sets | src/analysis/originality_screen.cpp | keep each background piece's gram set (label, set) next to `docFreq` |
 | Shared sequences per row | same | when `weighted`, each Row keeps the distinct grams shared by its song line and reference line (the ones the overlap counts) |
-| Classification | same | after the final hit flags (after the MG-3806 minimum-span rule), `m["classification"]` = {label, common_share (share of shared grams with df >= 2; 0 when none), sources (pieces holding >= 1 shared gram, label and count, at most 8 by count then label), sources_dropped, rule}; written only when `weighted` |
+| Classification | same | after the final hit flags (after the MG-3806 minimum-span rule), `m["classification"]` = {label, common_share (share of shared grams with df >= 2; 0 when none), sources (hit rows only: pieces holding >= 1 shared gram, label and count, at most 8 by count then label; empty on no_hit), sources_dropped, rule}; written only when `weighted` |
 | Header note | include/midigenesis/analysis/originality_screen.h | one comment line: MG-3383 classification beside weighted_overlap |
 | Test | tests/core_standalone/screen_modes_check.cpp, tests/screen_modes_core.cmake | case `common_label`: blues fixture (common_pattern, 3 sources), distinctive motif with one common 6-note opening (near_copy), a non-hit row (no_hit), hit flags and outcome equal with and without background; planted fault "common when any shared sequence is common" fails on the motif; no background gives no classification key |
 

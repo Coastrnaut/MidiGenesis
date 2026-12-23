@@ -18,8 +18,9 @@ Answered by the agent with the recommended option under the owner's standing rul
   hit is never called common without evidence).
 - Q: Does a background piece equal to the reference count? → A: Yes; the background is the person's declared corpus and
   is used as declared. The rule text says so.
-- Q: Where does the classification show? → A: In the report JSON of `studio screen` and the tool `score.screen` (they
-  return the same report); no new command or option.
+- Q: Where does the classification show? → A: In the report JSON of `studio screen`, whose references manifest may
+  declare the background (MG-1242); no new command or option. The tool `score.screen` takes no background on main, so
+  its report is unchanged; background support there is a proposed later split.
 
 ## Background: what exists on main
 
@@ -104,7 +105,7 @@ labels this row common, and the test rejects it.
 - **FR-004**: The classification MUST NOT change `hit`, `run_hit`, `max_overlap`, the outcome or the order of the rows. A row labelled
   `common_pattern` stays a hit.
 - **FR-005**: Without a background corpus, the report MUST be byte-identical to today's (the golden
-  tests/fixtures/r6_screen/golden_screen.json unchanged).
+  tests/fixtures/r6_screen/golden_screen.json unchanged), and the report of the tool `score.screen` stays unchanged.
 - **FR-006**: Every classification MUST carry this rule text: "common = held by at least 2 background pieces;
   common_pattern when at least 0.8 of the shared sequences are common; describes the declared background only, never a
   legal or merit judgement; hits are unchanged; the numbers 2 and 0.8 are not calibrated".
