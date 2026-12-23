@@ -172,7 +172,7 @@ the title". The lower cost limit stays.
 - **FR-006**: When two places change the same setting, the last press MUST win, for that setting only.
 - **FR-007**: After a save the page MUST show its settings as they are stored now (the provider parameters show the parameters, not the
   Models panel's limits). Text the person has not saved yet in AI settings MUST stay. In the Models panel a text is stored when the
-  field is left. Prices that are typed and not applied MUST stay as typed, MUST NOT be used, and the page MUST say that they are not
+  field is left; the address and model for "Test connection" and local planning are not stored there and follow FR-012. Prices that are typed and not applied MUST stay as typed, MUST NOT be used, and the page MUST say that they are not
   applied.
 - **FR-008**: After Apply or Reset in Settings > provider parameters, the Models panel MUST show and use the new limits.
 - **FR-009**: No key MUST appear in a message, log or test output, and no request MUST be sent by any of these saves.
