@@ -651,6 +651,7 @@ R cmdSongCreate(Invocation& inv) {
     // MG-4136: a length the plan does not follow is announced: the stored brief's note, or bar counts not read as a length.
     for (std::string note : {composer::readingNote(in.brief), composer::lengthNote(in.brief)})
         if (!note.empty()) inv.warnings.push_back(note.rfind("note: ", 0) == 0 ? note.substr(6) : note);
+    for (const std::string& note : composer::requestNotes(in.brief)) inv.warnings.push_back(note);  // MG-4134: refusals, corrections
     // MG-886: a tempo phrase of the prose that could not be used is announced, never defaulted silently.
     if (!in.brief.tempo)
         for (const composer::TempoPhrase& p : composer::tempoPhrasesNotUsed(in.brief.prompt))

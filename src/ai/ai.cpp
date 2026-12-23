@@ -1162,6 +1162,15 @@ std::vector<std::string> statedInstrumentWords(const std::string& prompt, Reques
     return out;
 }
 
+std::vector<std::string> requestNoteLines(const ConstraintSet& c) {
+    std::vector<std::string> out;
+    for (const auto& line : c.conflicts)
+        if (line.find("\" is not understood: the text cannot leave a part out") != std::string::npos ||
+            (line.rfind("tempo ", 0) == 0 && line.find(" corrected to ") != std::string::npos))
+            out.push_back(line);
+    return out;
+}
+
 std::vector<std::string> earlierReadingDifferences(const std::string& prompt) {
     std::vector<std::string> out;
     if (!requestReadingsDiffer(prompt, RequestReading::Earlier, kNewestRequestReading)) return out;

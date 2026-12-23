@@ -604,6 +604,15 @@ StatedLength lengthFromText(std::string_view t, ai::RequestReading reading) {
     return {};
 }
 
+std::vector<std::string> requestNotes(const SongBrief& b) {
+    if (briefReading(b) < ai::RequestReading::NoteValues) return {};
+    const auto c = ai::compilePrompt(b.prompt, ai::PromptKeyGrammar::Current, ai::PromptTempoGrammar::Current, briefReading(b));
+    std::vector<std::string> out;
+    for (auto& line : ai::requestNoteLines(c))
+        if (!(b.tempo && line.rfind("tempo ", 0) == 0)) out.push_back(std::move(line));
+    return out;
+}
+
 std::string lengthNote(const SongBrief& b) {
     // any reading: no earlier reading reads a length, and when the newest finds one an unmarked brief's reading note speaks
     if (b.durationSeconds || lengthFromText(b.prompt, ai::kNewestRequestReading).any()) return "";

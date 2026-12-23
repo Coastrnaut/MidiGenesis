@@ -266,6 +266,10 @@ std::vector<WordInside> wordsReadInside(const std::string& prompt);
 // MG-3948/MG-3952: what the earlier reading reads in this text that the newest does not, one phrase each, in the order
 // words, metre: "\"arp\" counts inside \"sharp\"", "\"1/16\" is the metre". Empty when both read it alike.
 std::vector<std::string> earlierReadingDifferences(const std::string& prompt);
+// MG-4134: the conflict lines of c that a person must see for a request: each refused part ("\"without drums\" is not
+// understood: ...") and each tempo correction ("tempo 120 corrected to 126"), in their order. The read-back, a studio brief
+// and compose show the same lines.
+std::vector<std::string> requestNoteLines(const ConstraintSet& c);
 // MG-3321/MG-3385: marks c as a new brief (newBrief) and takes a length in words when no digit length was stated. Only
 // the entry points that read a new brief call it; a replayed stored brief is planned as before.
 void readAsNewBrief(ConstraintSet& c);
