@@ -243,10 +243,10 @@ Join joinTurns(const std::vector<std::string>& all) {
 }
 
 namespace {
-// Does the text begin with the song header? Blank lines and "#" lines may stand before it.
+// Does the text begin with the song header? Blank lines, "#" lines and a CHART line may stand before SONG.
 bool startsSong(const std::string& text) {
     for (const auto& line : splitLines(text))
-        if (!blank(line) && line[0] != '#') return line.rfind("SONG ", 0) == 0;
+        if (!blank(line) && line[0] != '#' && line.rfind("CHART ", 0) != 0) return line.rfind("SONG ", 0) == 0;
     return false;
 }
 // Does the line begin like a line of a chart?

@@ -1085,6 +1085,9 @@ MG_TEST_MAIN(factory_run_check) {
         check(joined("SONG \"a\"\nTEMPO 100\n", "SECTION A\nEND OF SONG").resolved, "a split at a line end is joined");
         check(joined("SONG \"a\"\nTEMPO 100\nG A1 B1 C", "TEMPO 100\nG A1 B1 C2 D2\nEND OF SONG").text == "SONG \"a\"\nTEMPO 100\nG A1 B1 C2 D2\nEND OF SONG",
               "a repeated end is joined once");
+        const std::string sheet = "CHART 3\nSONG \"a\"\n";  // a song sheet may ask for the CHART line first
+        const Join restart = joined(sheet + "TEMPO 10", sheet + "TEMPO 100\nEND OF SONG\n");
+        check(restart.resolved && restart.rule == "last_alone" && restart.text == sheet + "TEMPO 100\nEND OF SONG\n", "a song that starts again with its CHART line is used alone");
         check(!joined("SONG \"a\"\nG A1 B1 C", "#4 D2\nEND OF SONG").resolved, "a split inside a line is a guess");
         check(!joined("SONG \"a\"\nTEMPO 100\n", "Here is the rest of it.\nSECTION A").resolved, "words outside the chart are not joined");
         // The BAR lines of a joined song (synthetic charts).
