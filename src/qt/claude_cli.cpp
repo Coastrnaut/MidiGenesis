@@ -138,6 +138,9 @@ CliRunResult refused(CliRunResult r, FailureKind kind, std::string code, std::st
 
 }  // namespace
 
+static std::atomic<int> runsNow{0};
+int claudeCliRunsNow() { return runsNow.load(); }
+
 CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, const std::string& stdinText,
                           const std::atomic<bool>* cancel) {
     CliRunResult r;
@@ -236,6 +239,10 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
         return r;
     }
     r.started = true;
+    struct Running {  // MG-4279: counted until this run returns
+        Running() { ++runsNow; }
+        ~Running() { --runsNow; }
+    } running;
 #ifdef _WIN32
     // MG-3668: the child joins a job object (kill on close); processes it starts later join it too. A process the child
     // starts before this assignment would not (the CLI starts its helpers much later than this).

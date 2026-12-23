@@ -11,6 +11,8 @@
 //   askStepPaused                an approved plan pauses with no song touched; Resume under Approved remote makes the songs
 //   laterSongRefused             a factory route made earlier (Ask view, Run page): its next send is refused, 0 starts
 //   localOnlyJustBeforeStart     stored between Send and the start of the program: nothing starts, nothing counts
+//   turnedOffSongNamed           Claude Code turned off while its song runs: the question about a model on this computer says that the
+//                                song ends and may be charged, before the person agrees; then it ends
 //   runningSendStopped, runningCompleteAnswerKept, runningSongStopped, runningUsageReadingStopped
 //                                stored by this window or by another one while Claude Code runs
 //   othersWorkAsBefore           nothing stored, and Approved remote: Claude Code works
@@ -20,6 +22,7 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
 #include <QSettings>
@@ -30,7 +33,9 @@
 #include <functional>
 #include <thread>
 
+#include "ai_connection.h"
 #include "ai_connection_wiring.h"
+#include "ai_song_flow.h"
 #include "ai_verb_panel.h"
 #include "claude_cli_test_util.h"
 #include "cli_route_settings_panel.h"
@@ -43,7 +48,9 @@
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/ai/factory_ask.h"
+#include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/verbs.h"
+#include "midigenesis/composer/brief.h"
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/local_detect.h"
 #include "midigenesis/qt/netpolicy.h"
@@ -51,6 +58,7 @@
 #include "midigenesis/workspace/store.h"
 #include "panels.h"
 #include "settings_window.h"
+#include "studio_shell.h"
 
 using namespace mg;
 using namespace mg::qt;
@@ -268,7 +276,7 @@ private:
 private slots:
     void refusalLeadsToSetting() {
         const auto named = [](QWidget* in, const char* name) { return in->findChild<QPushButton*>(QString::fromLatin1(name)); };
-        for (const char* const place : {"preview", "ask", "run", "verbs", "settings", "settings window"}) {
+        for (const char* const place : {"preview", "ask", "run", "verbs", "song", "settings", "settings window"}) {
             Studio s;
             QVERIFY(s.open(NetworkMode::ApprovedRemote, "replay", "factory_one_reply.jsonl"));
             s.w->show();
@@ -334,6 +342,30 @@ private slots:
                 QVERIFY(panel.confirmSend());
                 QTRY_VERIFY_WITH_TIMEOUT(!panel.busy() && !b->isHidden(), 20000);
                 QVERIFY2(panel.statusText().contains(QString(kCode)), qPrintable(panel.statusText()));
+                bad = leadsToSetting(s, b);
+            } else if (where == "song") {
+                // The AI song flow: its plan request is refused as the guard refuses any online provider in this mode.
+                s.choose(NetworkMode::LocalOnly);
+                AiSongFlow* flow = s.w->studioShell()->aiSongFlow();
+                auto* panel = s.w->findChild<AiSongFlowPanel*>();
+                QVERIFY(flow && panel);
+                ai::StructuredResponse refusedReply;
+                refusedReply.ok = false;
+                refusedReply.failure = ai::makeFailure(ai::FailureKind::PolicyRefused, kCode, "\"Local only\" is chosen; nothing was sent");
+                auto mock = std::make_shared<ai::ScriptedModelProvider>("scripted-refusal", ai::localCompatibleCapabilities(false),
+                                                                        std::vector<ai::StructuredResponse>{refusedReply});
+                flow->setProviderSource([mock] { return AiSongFlow::Connection{mock, {}, {}}; });
+                flow->setBriefSource([] {
+                    composer::SongBrief brief;
+                    brief.prompt = "a warm evening song";
+                    return brief;
+                });
+                auto* b = named(panel, "aiSongOpenNetworkMode");
+                QVERIFY2(b, "the AI song flow has no button that leads to the network mode");
+                QVERIFY(b->isHidden());
+                QVERIFY2(flow->askForPlan(), qPrintable(flow->statusText()));
+                flow->waitForIdle();
+                QVERIFY2(flow->statusText().contains(QString(kCode)), qPrintable(flow->statusText()));
                 bad = leadsToSetting(s, b);
             } else {
                 // "settings window": the Models panel was already moved into Settings > AI.
@@ -546,6 +578,89 @@ private slots:
         const QString bad = wrongStop(out.response.failure.code, out.response.failure.message);
         QVERIFY2(bad.isEmpty(), qPrintable(bad));
         QVERIFY(out.reachedModel.value_or(false));
+        QCOMPARE(s.starts(), 1);
+    }
+    void turnedOffSongNamed() {
+        Studio s;
+        QVERIFY(s.open(std::nullopt, "hang", "truncated.jsonl"));
+        StudioAiConnection* conn = findStudioAiConnection(s.w.get());
+        auto* page = s.w->findChild<FactoryRunPage*>();
+        QVERIFY(conn && page && page->routeResolver());
+        conn->setDetectRunner([](const LocalDetectOptions& o, const std::atomic<bool>&) {  // scripted: no socket
+            LocalModelOffer offer;
+            offer.model.id = offer.model.displayName = QStringLiteral("test-local");
+            offer.model.loaded = offer.model.loadedKnown = true;
+            offer.model.loadedContextTokens = 32768;
+            offer.model.baseUrl = QStringLiteral("http://127.0.0.1:1234/v1");
+            offer.model.source = ListSource::NativeV1;
+            offer.params = deriveLocalParameters(offer.model);
+            offer.label = QStringLiteral("Use local model test-local");
+            LocalDetectResult r;
+            r.trigger = o.trigger;
+            r.state = DetectState::Found;
+            r.offer = offer;
+            return r;
+        });
+        s.w->show();
+        QVERIFY(QTest::qWaitForWindowExposed(s.w.get()));
+        const auto question = [&]() -> LocalModelOfferDialog* {
+            if (!s.w->studioShell()->connectAi()) return nullptr;
+            for (int i = 0; i < 300; ++i) {
+                for (auto* dlg : s.w->findChildren<LocalModelOfferDialog*>())
+                    if (dlg->isVisible()) return dlg;
+                QTest::qWait(20);
+            }
+            return nullptr;
+        };
+        const auto textOf = [](LocalModelOfferDialog* dlg) {
+            QString all;
+            for (const auto* l : dlg->findChildren<QLabel*>()) all += l->text() + QLatin1Char('\n');
+            return all;
+        };
+        auto made = page->routeResolver()(s.arm(), s.folder("run"));
+        QVERIFY2(made.ok(), made.ok() ? "" : made.error().code.c_str());
+        auto sender = made.value()->makeSender();
+        const auto attempt = s.folder("attempt");
+        // Claude Code is off and nothing of it runs: the question does not speak of a song.
+        QVERIFY(s.route->choose(false).ok());
+        LocalModelOfferDialog* dlg = question();
+        QVERIFY(dlg);
+        QVERIFY2(!textOf(dlg).contains("may be charged"), qPrintable(textOf(dlg)));
+        dlg->cancelButton()->click();
+        QTest::qWait(50);
+        QVERIFY(s.route->choose(true).ok());
+
+        ai::factory::SendOutcome out;
+        std::atomic<bool> done{false};
+        std::thread song([&] {
+            out = sender->send(songRequest(), attempt);
+            done = true;
+        });
+        struct Join {  // also when a check below fails; the arm's limit of 20 s ends the stand-in then
+            std::thread& t;
+            ~Join() {
+                if (t.joinable()) t.join();
+            }
+        } join{song};
+        for (int i = 0; i < 2000 && !QFileInfo::exists(s.mark); ++i) QTest::qWait(10);
+        QVERIFY2(QFileInfo::exists(s.mark), "the stand-in did not write its stream in time");
+        QVERIFY(s.route->choose(false).ok());
+        dlg = question();
+        QVERIFY(dlg);
+        const QString text = textOf(dlg);
+        QVERIFY2(text.contains("sets the network mode to \"Local only\"") && text.contains("Claude Code is turned off") &&
+                     text.contains("song or request") && text.contains("may be charged") && text.contains("not sent again"),
+                 qPrintable(text));
+        QVERIFY(!dlg->useButton()->isDefault() && !dlg->useButton()->autoDefault());  // the song is not ended by Enter
+        QVERIFY(!done.load());  // asking stops nothing
+        QElapsedTimer clock;
+        clock.start();
+        dlg->useButton()->click();
+        for (int i = 0; i < 1000 && !done.load(); ++i) QTest::qWait(10);
+        QVERIFY2(clock.elapsed() < 8000, "the running song was not ended by the answer");
+        song.join();
+        const QString bad = wrongStop(out.response.failure.code, out.response.failure.message);
+        QVERIFY2(bad.isEmpty(), qPrintable(bad));
         QCOMPARE(s.starts(), 1);
     }
     void runningUsageReadingStopped() {

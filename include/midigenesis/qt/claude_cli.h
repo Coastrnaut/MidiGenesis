@@ -93,6 +93,8 @@ mg::ai::EnvMap processEnvironmentMap();
 // One bounded run. `cancel` may be null; it is polled every 50 ms. Never throws; the child is stopped before return.
 CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const mg::ai::CliInvocation& inv, const std::string& stdinText,
                           const std::atomic<bool>* cancel = nullptr);
+// MG-4279: how many such runs of this process have started Claude Code and not ended yet (a send, a factory song).
+int claudeCliRunsNow();
 
 // ---------------- MG-1208: the CLI model provider ----------------
 

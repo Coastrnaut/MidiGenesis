@@ -190,7 +190,8 @@ unreadable; program starts and connections are counted.
   A planted fault that leaves a running watch out is caught.
 - **FR-010**: An answer that is complete when Offline stops its call MUST be kept and used as the result, for a factory song, a single
   Claude Code send and an HTTP request. Offline MUST replace the outcome only of a call that was cancelled without a complete answer.
-  The person's own Stop keeps its present meaning (MG-4067).
+  The person's own Stop keeps its present meaning (MG-4067). This changes MG-4105's contract route-retired.md, which says that a send
+  running when its Claude API route is retired ends as "cancelled": that now holds only when no complete answer has arrived.
 - **FR-011**: The command line's critique with a model on this computer (`studio critique s5a` and `studio critique run --provider
   local:qwen`) MUST refuse with studio.provider.offline (exit 7), making no connection, when the studio's stored mode is Offline or the
   studio's settings cannot be read, and MUST stop a running request in that case. With any other stored mode, or none, it stays as it

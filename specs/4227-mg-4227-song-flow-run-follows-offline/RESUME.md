@@ -53,6 +53,7 @@ planted-4227-sites.patch (governance.connection_sites, needs no build).
 | MG_PLANT_4279_BATCH_GOES_ON | core.factory_run |
 | MG_PLANT_4279_MODE_NOT_ASKED | test_local_offer_asks_first |
 | MG_PLANT_4279_NO_BUTTON | test_local_only_stops_claude_code refusalLeadsToSetting |
+| planted-4279-turned-off-song-not-named.patch (own patch, no switch) | test_local_only_stops_claude_code turnedOffSongNamed |
 
 ## 4. After the runs
 
