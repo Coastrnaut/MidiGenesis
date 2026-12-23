@@ -58,7 +58,7 @@ scale_share_before/after, declared_before/after, outcome, reason.
 
 - [X] T017 Read-through: no file of another agent edited (revision_arms.cpp), mg_core still Qt-free, no MGL schema change, the estimate code untouched
 - [X] T018 [round 2] Configure (new test files), build mg_core_tests and midigenesis_ws, run `ctest -N` then the regex of quickstart.md and the related tests listed there
-- [X] T019 [round 2] tests/test-audit.tsv census rows for the two new tests (`-DBLESS=ON` of governance.test_audit_complete) if CI asks for them
+- [X] T019 (Closed: not asked for: governance.test_audit_complete isn't a registered test.) [round 2] tests/test-audit.tsv census rows for the two new tests (`-DBLESS=ON` of governance.test_audit_complete) if CI asks for them
 
 ## Phase 8: Lead and research changes (2026-12-22)
 
