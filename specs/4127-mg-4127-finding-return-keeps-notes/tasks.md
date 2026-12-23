@@ -41,3 +41,7 @@ T002-T003 before T005-T006; T009 is independent of T002-T006 (different files) [
 ## Strategy
 
 US1 first (the reported fault), US2 next; both in one build.
+
+## Phase 6: Convergence
+
+- [ ] T013 Add a check where the notes the person chose while the finding was shown can still be edited after Alt+Left (multi-track mode, or notes of a track in the restored scope) and stay selected, not replaced by the remembered ones, per US1/AC3 and FR-003 (partial: `returnLeavesOutDeleted` with Return::ChosenElse only shows the earlier notes are not forced back; the new choice falls outside the restored scope, so "kept where it can still be edited" is not exercised)
