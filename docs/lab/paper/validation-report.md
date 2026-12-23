@@ -126,6 +126,478 @@
 - C20-R4 url:jmlr.org/papers/v22/20-303.html: read in an arXiv copy, but the version does not say so
 - C20-R4 doi:10.1145/3351095.3372873: read in an arXiv copy, but the version does not say so
 
+## Links whose review supports the reason, but that do not count (6)
+
+- C01-R2 arxiv:2609.23742: finding not judged fully accurate
+- C01-R4 doi:10.5281/zenodo.14877367: place not checked in an archived copy
+- C01-R4 doi:10.1609/aaai.v39i2.32138: place not checked in an archived copy
+- C07-R4 arxiv:2611.29283: place not checked in an archived copy
+- C13-R1 arxiv:2610.36715: place not checked in an archived copy
+- C13-R1 arxiv:2512.14629: place not checked in an archived copy
+
+## Links whose record and review disagree, or without a source address (136)
+
+- C01-R2 doi:10.48550/arxiv.2305.13971: no source_url
+- C01-R2 arxiv:2609.23742: no source_url
+- C01-R3 doi:10.48550/arxiv.2305.12295: no source_url
+- C01-R4 doi:10.5281/zenodo.14877367: no source_url
+- C01-R4 doi:10.1609/aaai.v39i2.32138: no source_url
+- C02-R1 arxiv:2405.09901: no source_url
+- C02-R1 arxiv:2510.05881: no source_url
+- C02-R1 arxiv:1612.04742: no source_url
+- C02-R2 arxiv:2611.01047: proposed as "supports", the review says partial
+- C02-R3 doi:10.5281/zenodo.7316611: no source_url
+- C02-R3 doi:10.1080/09298215.2017.1367010: proposed as "include", the review says partial
+- C02-R4 doi:10.1162/tacl_a_00713: no source_url
+- C03-R2 doi:10.5281/zenodo.849860: no source_url
+- C03-R2 doi:10.3389/fpsyg.2023.1158172: no source_url
+- C04-R3 arxiv:2306.09896: no source_url
+- C04-R3 doi:10.1109/icra57147.2024.10610855: proposed as "supports", the review says partial
+- C04-R4 doi:10.1145/3842650.3843171: proposed as "supports", the review says partial
+- C04-R4 doi:10.1109/icra57147.2024.10610676: proposed as "supports", the review says partial
+- C05-R1 doi:10.1145/3805712.3809923: proposed as "include; the reason clause "not yet for note inspection" could be revised", the review says partial
+- C05-R1 doi:10.1145/3689728: no source_url
+- C05-R2 arxiv:2510.12487: proposed as "supports", the review says partial
+- C05-R3 doi:10.1145/3613904.3642495: proposed as "include as indirect", the review says partial
+- C05-R3 arxiv:2505.08203: no source_url
+- C05-R4 doi:10.1145/3706598.3713581: proposed as "include", the review says partial
+- C06-R1 arxiv:2305.11738: no source_url
+- C06-R1 arxiv:2304.05128: no source_url
+- C06-R2 arxiv:2607.24873: proposed as "optional; weak study quality", the review says partial
+- C06-R2 doi:10.1145/3313831.3376739: proposed as "optional", the review says partial
+- C06-R2 arxiv:2408.03314: proposed as "supports", the review says partial
+- C06-R3 arxiv:2305.11738: no source_url
+- C06-R3 doi:10.18653/v1/2024.emnlp-main.714: proposed as "supports", the review says partial
+- C06-R4 doi:10.1162/tacl_a_00713: no source_url
+- C06-R4 arxiv:2407.00215: proposed as "include as indirect", the review says partial
+- C06-R4 doi:10.1145/3613904.3642495: proposed as "optional", the review says partial
+- C07-R1 doi:10.1145/319566.319567: no source_url
+- C07-R1 url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf: no source_url
+- C07-R2 url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf: no source_url
+- C07-R2 doi:10.1145/289.291: no source_url
+- C07-R3 url:cs.purdue.edu/homes/bb/cs542-20spr/readings/cc/granularity-locks.pdf: no source_url
+- C07-R3 doi:10.1145/192844.193011: no source_url
+- C07-R3 doi:10.1145/67544.66963: no source_url
+- C07-R4 arxiv:2611.29283: no source_url
+- C07-R4 arxiv:2604.15597: no source_url
+- C07-R4 doi:10.5281/zenodo.14877367: no source_url
+- C08-R1 url:colinraffel.com/publications/ismir2016extracting.pdf: no source_url
+- C08-R1 arxiv:2008.01951: no source_url
+- C08-R1 doi:10.1017/s1355771806001543: proposed as "include", the review says partial
+- C08-R2 url:colinraffel.com/publications/ismir2016extracting.pdf: no source_url
+- C08-R2 doi:10.1145/3394171.3413671: no source_url
+- C08-R2 arxiv:2310.08497: no source_url
+- C08-R2 doi:10.5281/zenodo.3527749: proposed as "include", the review says partial
+- C08-R3 arxiv:2008.01951: no source_url
+- C08-R3 url:ismir2010.ismir.net/proceedings/ismir2010-108.pdf: no source_url
+- C08-R4 doi:10.1145/3358664.3358671: no source_url
+- C08-R4 url:ismir2018.ismir.net/doc/pdfs/148_paper.pdf: no source_url
+- C08-R4 url:colinraffel.com/publications/ismir2014mir_eval.pdf: no source_url
+- C08-R4 doi:10.5281/zenodo.1418160: no source_url
+- C08-R4 url:music-encoding.org/conference/abstracts/abstracts_mec2019/the%20effects%20of%20translation%20between%20the%20humdrum%20%20lilypond%20%20mei%20%20and%20musicxml.pdf: proposed as "include as supplementary (abstract-length)", the review says partial
+- C08-R4 doi:10.1038/s41597-025-04976-z: proposed as "include (weak, corroborating)", the review says partial
+- C09-R1 doi:10.1145/289.291: no source_url
+- C09-R1 url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf: no source_url
+- C09-R2 url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf: no source_url
+- C09-R2 doi:10.14778/2947618.2947619: no source_url
+- C09-R2 doi:10.1145/1084805.1084812: no source_url
+- C09-R3 doi:10.14778/2947618.2947619: no source_url
+- C09-R3 doi:10.14778/3115404.3115417: no source_url
+- C09-R4 doi:10.3233/ds-210053: no source_url
+- C09-R4 url:usenix.org/legacy/event/atc11/tech/final_files/guoengler.pdf: no source_url
+- C09-R4 doi:10.1038/s41597-025-04976-z: proposed as "include", the review says partial
+- C10-R1 doi:10.1145/3359591.3359737: no source_url
+- C10-R1 doi:10.1109/tse.2008.88: no source_url
+- C10-R2 doi:10.1145/3706598.3713701: proposed as "supports", the review says partial
+- C10-R3 doi:10.1109/proc.1975.9939: no source_url
+- C10-R4 doi:10.1145/3772318.3791054: proposed as "supports", the review says partial
+- C10-R4 arxiv:2610.41045: proposed as "supports", the review says partial
+- C11-R2 doi:10.1162/99608f92.5317da47: no source_url
+- C11-R4 doi:10.18653/v1/2024.findings-acl.664: no source_url
+- C11-R4 doi:10.1162/99608f92.5317da47: no source_url
+- C12-R2 openalex:w2111087562: no source_url
+- C12-R3 doi:10.1145/2080.357392: no source_url
+- C12-R3 doi:10.1145/568522.568525: no source_url
+- C12-R3 doi:10.1145/2429069.2429100: no source_url
+- C12-R4 doi:10.1609/aimag.v17i3.1232: no source_url
+- C12-R4 aaai:aaai88-009: no source_url
+- C13-R1 arxiv:2510.05881: no source_url
+- C13-R1 arxiv:2612.00553: no source_url
+- C13-R1 arxiv:2509.00051: no source_url
+- C13-R1 arxiv:2610.36715: no source_url
+- C13-R1 arxiv:2512.14629: no source_url
+- C14-R1 doi:10.5281/zenodo.849964: no source_url
+- C14-R1 arxiv:1611.02796: no source_url
+- C14-R1 doi:10.1007/s10710-017-9307-y: proposed as "supports", the review says partial
+- C14-R1 arxiv:2511.17879: proposed as "supports", the review says partial
+- C14-R1 arxiv:1811.02549: proposed as "supports", the review says partial
+- C14-R2 doi:10.5281/zenodo.849964: no source_url
+- C14-R2 doi:10.1145/3514233: proposed as "supports", the review says partial
+- C14-R3 doi:10.3389/frobt.2016.00040: no source_url
+- C14-R3 doi:10.1561/2200000044: proposed as "supports", the review says partial
+- C14-R3 doi:10.1145/3321707.3321796: proposed as "supports", the review says partial
+- C14-R4 doi:10.1136/bmj.b2393: no source_url
+- C14-R4 doi:10.1038/s43856-023-00356-z: proposed as "supports", the review says partial
+- C15-R1 doi:10.1080/09298215.2021.1873392: no source_url
+- C15-R1 doi:10.1109/access.2021.3065831: no source_url
+- C15-R1 arxiv:1907.05208: no source_url
+- C15-R2 ismir:2013-161: no source_url
+- C15-R2 doi:10.30535/mto.22.1.3: proposed as "include", the review says partial
+- C15-R2 arxiv:2609.32788: no source_url
+- C15-R3 doi:10.5281/zenodo.4245389: no source_url
+- C15-R3 doi:10.5281/zenodo.1415623: proposed as "include", the review says partial
+- C15-R3 arxiv:2610.02837: no source_url
+- C15-R4 arxiv:1612.01010: no source_url
+- C15-R4 doi:10.1525/mp.2021.38.5.473: no source_url
+- C15-R4 doi:10.30535/mto.28.3.6: no source_url
+- C15-R4 doi:10.1038/s41598-025-16404-8: proposed as "include", the review says partial
+- C17-R1 arxiv:2612.00553: no source_url
+- C17-R2 doi:10.5281/zenodo.1415037: no source_url
+- C18-R1 ismir:2013-210: no source_url
+- C18-R1 ismir:2007-341: no source_url
+- C18-R2 doi:10.5334/tismir.116: no source_url
+- C18-R2 ismir:2015-janssen: no source_url
+- C18-R3 ismir:2017-bittner: no source_url
+- C18-R3 doi:10.1371/journal.pone.0316963: no source_url
+- C18-R4 doi:10.1007/s42979-022-01220-y: no source_url
+- C19-R1 doi:10.1007/s10723-006-9055-3: no source_url
+- C19-R2 doi:10.1007/s42979-022-01220-y: no source_url
+- C19-R2 doi:10.1007/s10618-022-00835-2: no source_url
+- C19-R2 doi:10.1162/comj_a_00359: no source_url
+- C19-R4 doi:10.1007/s11023-007-9066-2: no source_url
+- C20-R1 doi:10.1038/s41597-022-01143-6: no source_url
+- C20-R1 doi:10.1007/s10664-021-09961-9: no source_url
+- C20-R1 doi:10.1093/gigascience/giad113: no source_url
+- C20-R1 doi:10.1109/ms.2021.3073045: proposed as "include", the review says partial
+- C20-R2 url:colinraffel.com/publications/ismir2014mir_eval.pdf: no source_url
+- C20-R2 arxiv:2008.01951: no source_url
+- C20-R4 doi:10.1145/1084805.1084812: no source_url
+- C20-R4 doi:10.1038/s41597-025-04976-z: proposed as "include", the review says partial
+
+## Faults in the lists of contrary works (274)
+
+- C01-R1 doi:10.1609/aaai.v39i22.34516: review_status is None
+- C01-R1 doi:10.24963/ijcai.2025/1134: review_status is None
+- C01-R1 arxiv:2609.23665: review_status is None
+- C01-R1 doi:10.48550/arxiv.2407.04331: review_status is None
+- C01-R1 doi:10.48550/arxiv.2211.10435: review_status is None
+- C01-R2 doi:10.18653/v1/2024.findings-acl.373: review_status is None
+- C01-R2 arxiv:2404.06393: review_status is None
+- C01-R2 doi:10.18653/v1/2024.emnlp-industry.91: review_status is None
+- C01-R2 doi:10.52202/079017-0774: review_status is None
+- C01-R2 arxiv:2607.11334: review_status is None
+- C01-R2 doi:10.48550/arxiv.2603.03305: review_status is None
+- C01-R2 doi:10.48550/arxiv.2606.08722: review_status is None
+- C01-R2 doi:10.1145/3729274: review_status is None
+- C01-R2 arxiv:2305.19234: review_status is None
+- C01-R2 arxiv:2501.10868: review_status is None
+- C01-R3 arxiv:2609.23665: review_status is None
+- C01-R3 arxiv:2607.11334: review_status is None
+- C01-R3 doi:10.52202/079017-0774: review_status is None
+- C01-R3 doi:10.48550/arxiv.2402.01817: review_status is None
+- C01-R4 doi:10.24963/ijcai.2025/1134: review_status is None
+- C01-R4 arxiv:2609.23665: review_status is None
+- C01 replaced reason doi:10.48550/arxiv.2109.08203: review_status is None
+- C01 replaced reason arxiv:2103.03098: review_status is None
+- C01 replaced reason arxiv:2609.34994: review_status is None
+- C01 replaced reason arxiv:2210.02829: review_status is None
+- C02-R1 doi:10.5281/zenodo.4245389: review_status is None
+- C02-R1 doi:10.60588/d7ck-vb39: review_status is None
+- C02-R1 doi:10.1007/s10994-023-06309-w: review_status is None
+- C02-R1 arxiv:2210.10349: review_status is None
+- C02-R1 doi:10.5281/zenodo.7316611: review_status is None
+- C02-R1 arxiv:2509.00051: review_status is None
+- C02-R1 doi:10.1007/978-3-031-56992-0_3: review_status is None
+- C02-R1 arxiv:2611.21809: review_status is None
+- C02-R2 doi:10.18653/v1/2024.findings-acl.373: review_status is None
+- C02-R2 doi:10.5281/zenodo.7316611: review_status is None
+- C02-R2 doi:10.1017/s0890060414000687: review_status is None
+- C02-R2 doi:10.1109/tmm.2022.3161851: review_status is None
+- C02-R2 arxiv:2407.21531: review_status is None
+- C02-R2 arxiv:2010.12325: review_status is None
+- C02-R2 doi:10.1007/978-3-031-56992-0_3: review_status is None
+- C02-R3 arxiv:2209.00182: review_status is None
+- C02-R4 arxiv:2303.17651: review_status is None
+- C02-R4 arxiv:2607.11334: review_status is None
+- C02-R4 arxiv:2610.33434: review_status is None
+- C02-R4 arxiv:2402.08115: review_status is None
+- C02-R4 arxiv:2612.02313: review_status is None
+- C02-R4 arxiv:2606.14574: review_status is None
+- C03 doi:10.18653/v1/2024.findings-acl.373: review_status is None
+- C03 doi:10.48550/arxiv.2511.03942: review_status is None
+- C03 doi:10.5281/zenodo.14877425: review_status is None
+- C03 doi:10.48550/arxiv.2407.21531: review_status is None
+- C03 arxiv:2605.13431: review_status is None
+- C03-R1 arxiv:1612.01010: review_status is None
+- C03-R1 doi:10.1613/jair.3908: review_status is None
+- C03-R1 doi:10.1080/09298215.2021.1873392: review_status is None
+- C03-R1 doi:10.1007/s00521-018-3868-4: review_status is None
+- C03-R1 doi:10.48550/arxiv.2402.14285: review_status is None
+- C03-R1 doi:10.48550/arxiv.1606.05572: review_status is None
+- C03-R1 doi:10.1609/aies.v9i3.43269: review_status is None
+- C03-R1 doi:10.5334/tismir.13: review_status is None
+- C03-R1 doi:10.5334/tismir.256: review_status is None
+- C03-R2 doi:10.3934/aci.2023003: review_status is None
+- C03-R2 doi:10.1145/3672554: review_status is None
+- C03-R2 arxiv:2010.06230: review_status is None
+- C03-R3 arxiv:2609.23665: review_status is None
+- C03-R3 arxiv:2604.18489: review_status is None
+- C03-R3 doi:10.5334/tismir.65: review_status is None
+- C03-R3 arxiv:2307.03544: review_status is None
+- C03-R3 arxiv:1810.10002: review_status is None
+- C03-R3 doi:10.30535/mto.23.3.4: review_status is None
+- C03-R3 arxiv:2409.03055: review_status is None
+- C03-R3 arxiv:2610.19525: review_status is None
+- C03-R3 arxiv:2609.35677: review_status is None
+- C03-R3 arxiv:2611.21538: review_status is None
+- C03-R4 arxiv:2103.03098: review_status is None
+- C03-R4 doi:10.52202/085713-5653: review_status is None
+- C03-R4 arxiv:2606.20536: review_status is None
+- C03-R4 arxiv:2408.04667: review_status is None
+- C03 replaced reason doi:10.1007/s10994-023-06309-w: review_status is None
+- C04-R1 arxiv:2509.00132: review_status is None
+- C04-R1 arxiv:2604.02460: review_status is None
+- C04-R1 arxiv:2512.08296: review_status is None
+- C04-R1 arxiv:2505.18286: review_status is None
+- C04-R1 doi:10.18653/v1/2024.findings-emnlp.888: review_status is None
+- C04-R1 arxiv:2601.13295: review_status is None
+- C04-R1 arxiv:2601.12307: review_status is None
+- C04-R1 arxiv:2611.23283: review_status is None
+- C04-R2 doi:10.52202/085713-4082: review_status is None
+- C04-R2 arxiv:2604.02460: review_status is None
+- C04-R2 arxiv:2603.04474: review_status is None
+- C04-R2 arxiv:2305.15771: review_status is None
+- C04-R2 arxiv:2502.05227: review_status is None
+- C04-R2 arxiv:2411.00081: review_status is None
+- C04-R2 arxiv:2601.13295: review_status is None
+- C04-R3 arxiv:2310.01798: review_status is None
+- C04-R3 arxiv:2311.17371: review_status is None
+- C04-R3 doi:10.18653/v1/2024.acl-long.331: review_status is None
+- C04-R3 arxiv:2502.08788: review_status is None
+- C04-R3 arxiv:2508.17536: review_status is None
+- C04-R3 arxiv:2404.03602: review_status is None
+- C04-R3 arxiv:2404.13076: review_status is None
+- C04-R3 doi:10.18653/v1/2024.acl-long.826: review_status is None
+- C04-R3 doi:10.52202/085713-4082: review_status is None
+- C04-R4 arxiv:2505.00212: review_status is None
+- C04-R4 doi:10.1109/icse.2013.6606619: review_status is None
+- C04-R4 arxiv:2610.07261: review_status is None
+- C04-R4 arxiv:2510.18893: review_status is None
+- C04-R4 doi:10.1109/esem.2019.8870173: review_status is None
+- C04-R4 doi:10.1145/3276535: review_status is None
+- C05-R2 arxiv:2402.01030: review_status is None
+- C05-R2 doi:10.18653/v1/2024.emnlp-industry.91: review_status is None
+- C05-R2 arxiv:2609.05779: review_status is None
+- C05-R2 doi:10.18653/v1/2026.findings-acl.1483: review_status is None
+- C05-R3 doi:10.1162/tacl_a_00713: review_status is None
+- C05-R4 arxiv:2505.00212: review_status is None
+- C06-R1 arxiv:2310.01798: review_status is None
+- C06-R1 doi:10.18653/v1/2024.findings-acl.826: review_status is None
+- C06-R1 arxiv:2402.08115: review_status is None
+- C06-R2 arxiv:2303.17651: review_status is None
+- C06-R3 arxiv:2305.14325: review_status is None
+- C06-R3 arxiv:2306.09896: review_status is None
+- C06-R3 arxiv:2303.11366: review_status is None
+- C06-R4 doi:10.1162/tacl_a_00713: review_status is None
+- C06-R4 arxiv:2304.05128: review_status is None
+- C07-R1 doi:10.1145/223784.223785: review_status is None
+- C07-R1 doi:10.1145/67544.66963: review_status is None
+- C07-R1 doi:10.1145/3359591.3359737: review_status is None
+- C07-R1 url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf: review_status is None
+- C07-R1 doi:10.1145/32204.32220: review_status is None
+- C07-R1 url:zenodo.org/records/924191: review_status is None
+- C07-R1 doi:10.14778/2735508.2735509: review_status is None
+- C07-R1 arxiv:2611.40161: review_status is None
+- C07-R1 arxiv:2606.15376: review_status is None
+- C07-R1 arxiv:2606.17182: review_status is None
+- C07-R1 doi:10.1145/3276535: review_status is None
+- C07-R2 doi:10.1145/289.291: review_status is None
+- C07-R2 url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf: review_status is None
+- C07-R3 doi:10.1145/67544.66963: review_status is None
+- C07-R4 arxiv:2611.40161: review_status is None
+- C07-R4 arxiv:2607.24873: review_status is None
+- C07 replaced reason url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf: review_status is None
+- C07 replaced reason doi:10.1016/j.softx.2026.103158: review_status is None
+- C07 replaced reason doi:10.1145/32204.32220: review_status is None
+- C08-R1 url:colinraffel.com/publications/ismir2016extracting.pdf: review_status is None
+- C08-R2 doi:10.1145/3394171.3413671: review_status is None
+- C08-R2 url:colinraffel.com/publications/ismir2016extracting.pdf: review_status is None
+- C08-R3 doi:10.1145/3358664.3358671: review_status is None
+- C08-R3 doi:10.1145/3273024.3273027: review_status is None
+- C08-R4 doi:10.1145/3358664.3358671: review_status is None
+- C08-R4 doi:10.5281/zenodo.1418160: review_status is None
+- C08-R4 doi:10.1145/1411204.1411257: review_status is None
+- C09-R1 url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai: review_status is None
+- C09-R1 url:usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai: review_status is None
+- C09-R2 url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf: review_status is None
+- C09-R2 url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai: review_status is None
+- C09-R3 doi:10.1145/3359591.3359737: review_status is None
+- C09-R4 doi:10.3233/ds-210053: review_status is None
+- C09-R4 url:hal.science/hal-01161037: review_status is None
+- C10-R1 doi:10.1145/3359591.3359737: review_status is None
+- C10-R1 doi:10.18653/v1/2025.naacl-long.173: review_status is None
+- C10-R2 arxiv:2310.07298: review_status is None
+- C10-R2 doi:10.1145/3613904.3642385: review_status is None
+- C10-R2 doi:10.18653/v1/2025.findings-acl.1343: review_status is None
+- C10-R2 doi:10.1007/s00146-025-02601-6: review_status is None
+- C10-R3 arxiv:2504.11703: review_status is None
+- C10-R4 doi:10.1145/3613904.3642385: review_status is None
+- C11-R1 arxiv:2310.11324: review_status is None
+- C11-R1 doi:10.18653/v1/2024.emnlp-industry.91: review_status is None
+- C11-R1 doi:10.1162/tacl_a_00681: review_status is None
+- C11-R1 doi:10.18653/v1/2025.findings-naacl.282: review_status is None
+- C11-R1 openalex:w7242029918: review_status is None
+- C11-R2 arxiv:2410.20247: review_status is None
+- C11-R2 doi:10.18653/v1/2024.emnlp-main.637: review_status is None
+- C11-R2 arxiv:2504.04715: review_status is None
+- C11-R2 arxiv:2510.25506: review_status is None
+- C11-R3 arxiv:2604.02460: review_status is None
+- C11-R3 arxiv:2211.09110: review_status is None
+- C11-R3 doi:10.52202/075280-1608: review_status is None
+- C11-R3 doi:10.18653/2026.findings-emnlp.363: review_status is None
+- C11-R4 arxiv:2408.04667: review_status is None
+- C11-R4 doi:10.52202/085713-4082: review_status is None
+- C12-R1 arxiv:2305.05176: review_status is None
+- C12-R1 arxiv:2511.17006: review_status is None
+- C12-R1 openalex:w7241633487: review_status is None
+- C12-R2 arxiv:2401.00588: review_status is None
+- C12-R3 doi:10.1145/2429069.2429100: review_status is None
+- C12-R3 arxiv:2611.23307: review_status is None
+- C12-R3 arxiv:2611.23353: review_status is None
+- C12-R3 doi:10.5281/zenodo.23377447: review_status is None
+- C12-R3 arxiv:2605.29931: review_status is None
+- C12-R4 doi:10.1609/aimag.v17i3.1232: review_status is None
+- C13-R1 arxiv:1611.02796: review_status is None
+- C13-R1 doi:10.5281/zenodo.4245389: review_status is None
+- C13-R1 acl:2026.nlp4musa-1.5: review_status is None
+- C13-R1 doi:10.1177/1948550617697177: review_status is None
+- C13-R1 doi:10.1007/s11023-007-9066-2: review_status is None
+- C13-R1 doi:10.3389/frai.2020.00014: review_status is None
+- C13-R1 arxiv:2611.14634: review_status is None
+- C13-R3 doi:10.52202/068431-0687: review_status is None
+- C13-R3 arxiv:2503.21878: review_status is None
+- C13-R3 doi:10.24963/ijcai.2025/1134: review_status is None
+- C13-R3 arxiv:2401.01879: review_status is None
+- C14-R1 arxiv:2405.01480: review_status is None
+- C14-R1 arxiv:2407.01502: review_status is None
+- C14-R1 arxiv:2410.06084: review_status is None
+- C14-R2 arxiv:2405.01480: review_status is None
+- C14-R2 doi:10.1016/j.cor.2022.105857: review_status is None
+- C14-R2 doi:10.52202/068431-0988: review_status is None
+- C14-R2 url:proceedings.mlr.press/v119/zhang20i.html: review_status is None
+- C14-R3 doi:10.3389/frobt.2016.00040: review_status is None
+- C14-R3 arxiv:2606.09780: review_status is None
+- C15-R1 doi:10.1080/09298215.2021.1873392: review_status is None
+- C15-R1 doi:10.1609/aaai.v32i1.11312: review_status is None
+- C15-R1 arxiv:1907.05208: review_status is None
+- C15-R1 doi:10.1609/aies.v9i3.43269: review_status is None
+- C15-R1 arxiv:1612.04742: review_status is None
+- C15-R2 ismir:2013-161: review_status is None
+- C15-R2 doi:10.1109/tmm.2022.3161851: review_status is None
+- C15-R3 doi:10.5281/zenodo.4245389: review_status is None
+- C15-R4 doi:10.5334/tismir.100: review_status is None
+- C16-R1 doi:10.1371/journal.pone.0074692: review_status is None
+- C16-R1 doi:10.1109/tmm.2022.3161851: review_status is None
+- C16-R2 doi:10.1007/s00521-018-3708-6: review_status is None
+- C16-R2 arxiv:2210.06007: review_status is None
+- C16-R3 doi:10.1038/s41598-019-55981-3: review_status is None
+- C16-R3 doi:10.3389/fpsyg.2016.01487: review_status is None
+- C16-R3 arxiv:2608.21678: review_status is None
+- C16-R4 doi:10.3389/fpsyg.2014.01036: review_status is None
+- C16-R4 ismir:2004-151: review_status is None
+- C17-R1 doi:10.1007/s10994-023-06309-w: review_status is None
+- C17-R1 arxiv:2510.05881: review_status is None
+- C17-R1 arxiv:2512.11348: review_status is None
+- C17-R1 arxiv:2604.05343: review_status is None
+- C17-R1 doi:10.5334/tismir.100: review_status is None
+- C17-R1 arxiv:2507.01022: review_status is None
+- C17-R2 doi:10.30535/mto.11.4.2: review_status is None
+- C17-R2 doi:10.5334/tismir.104: review_status is None
+- C17-R4 arxiv:2007.15474: review_status is None
+- C17-R4 arxiv:2306.00110: review_status is None
+- C17-R4 arxiv:2511.19342: review_status is None
+- C17-R4 doi:10.30535/mto.27.2.7: review_status is None
+- C18-R1 zenodo:1415721: review_status is None
+- C18-R2 doi:10.5334/tismir.116: review_status is None
+- C18-R2 doi:10.1007/978-3-031-34732-0_24: review_status is None
+- C18-R2 doi:10.5429/2079-3871(2016)v6i2.6en: review_status is None
+- C18-R3 doi:10.1371/journal.pone.0316963: review_status is None
+- C18-R3 ismir:2013-210: review_status is None
+- C18-R4 arxiv:2509.13658: review_status is None
+- C19-R1 doi:10.1145/3358664.3358671: review_status is None
+- C19-R1 arxiv:2404.12590: review_status is None
+- C19-R1 arxiv:2604.24890: review_status is None
+- C19-R1 arxiv:2609.40126: review_status is None
+- C19-R2 doi:10.1162/comj_a_00359: review_status is None
+- C19-R2 arxiv:2505.20979: review_status is None
+- C19-R2 arxiv:2610.09075: review_status is None
+- C19-R2 arxiv:2601.21260: review_status is None
+- C19-R3 doi:10.1038/s42256-024-00878-8: review_status is None
+- C19-R3 doi:10.1609/aies.v8i1.36528: review_status is None
+- C19-R3 arxiv:2603.26983: review_status is None
+- C19-R3 doi:10.1002/poi3.70041: review_status is None
+- C20-R1 arxiv:2103.03098: review_status is None
+- C20-R1 arxiv:2408.04667: review_status is None
+- C20-R1 doi:10.5281/zenodo.3527749: review_status is None
+- C20-R1 doi:10.1145/3510003.3510163: review_status is None
+- C20-R1 doi:10.3389/fninf.2015.00012: review_status is None
+- C20-R1 doi:10.1145/1353445.1353446: review_status is None
+- C20-R1 arxiv:2312.13463: review_status is None
+- C20-R2 url:colinraffel.com/publications/ismir2014mir_eval.pdf: review_status is None
+- C20-R3 doi:10.1126/sciadv.abd1705: review_status is None
+- C20-R3 doi:10.1177/17456916211072525: review_status is None
+- C20-R4 url:jmlr.org/papers/v22/20-303.html: review_status is None
+- C20-R4 arxiv:1909.06674: review_status is None
+- C20-R4 doi:10.1038/s41597-022-01710-x: review_status is None
+- C20-R4 doi:10.3233/ds-210053: review_status is None
+
+## Screening decisions changed without a right "supersedes" entry (44)
+
+- C02-R1 arxiv:2210.10349 full_text include: supersedes is "", expected "arxiv:2210.10349 abstract exclude"
+- C02-R3 arxiv:1811.08380 full_text exclude: supersedes is "", expected "arxiv:1811.08380 full_text include"
+- C02-R1 doi:10.1038/s41598-026-46750-0 full_text include: supersedes is "", expected "doi:10.1038/s41598-026-46750-0 title exclude"
+- C03-R3 doi:10.1007/s10994-023-06309-w full_text exclude: supersedes is "", expected "doi:10.1007/s10994-023-06309-w full_text include"
+- C03-R3 doi:10.1007/s10994-023-06309-w full_text include: supersedes is "", expected "doi:10.1007/s10994-023-06309-w full_text exclude"
+- C04-R2 arxiv:2402.17785 full_text exclude: supersedes is "", expected "arxiv:2402.17785 full_text include"
+- C04-R4 arxiv:2505.00212 full_text exclude: supersedes is "", expected "arxiv:2505.00212 full_text include"
+- C04-R4 doi:10.1145/3842650.3843171 full_text include: supersedes is "", expected "doi:10.1145/3842650.3843171 title exclude"
+- C04-R4 arxiv:2510.18893 full_text include: supersedes is "", expected "arxiv:2510.18893 title exclude"
+- C04-R4 doi:10.1109/icse.2013.6606619 full_text exclude: supersedes is "", expected "doi:10.1109/icse.2013.6606619 full_text include"
+- C04-R4 doi:10.1371/journal.pone.0193562 full_text exclude: supersedes is "", expected "doi:10.1371/journal.pone.0193562 full_text include"
+- C05-R2 arxiv:2402.01030 full_text exclude: supersedes is "", expected "arxiv:2402.01030 full_text include"
+- C05-R2 arxiv:2501.10868 full_text exclude: supersedes is "", expected "arxiv:2501.10868 full_text include"
+- C05-R3 arxiv:2609.23665 full_text include: supersedes is "", expected "arxiv:2609.23665 abstract exclude"
+- C06-R2 arxiv:2405.15793 full_text exclude: supersedes is "", expected "arxiv:2405.15793 full_text include"
+- C06-R3 arxiv:2306.09896 full_text exclude: supersedes is "", expected "arxiv:2306.09896 full_text include"
+- C08-R4 doi:10.48550/arxiv.2610.38545 full_text contrary: supersedes is "", expected "doi:10.48550/arxiv.2610.38545 title exclude"
+- C08-R4 doi:10.48550/arxiv.2506.10488 full_text contrary: supersedes is "", expected "arxiv:2506.10488 abstract exclude"
+- C08-R4 doi:10.1007/s10032-024-00485-8 full_text contrary: supersedes is "", expected "doi:10.1007/s10032-024-00485-8 abstract exclude"
+- C09-R3 doi:10.1145/3359591.3359737 full_text exclude: supersedes is "", expected "doi:10.1145/3359591.3359737 full_text include"
+- C09-R4 doi:10.29173/iq969 full_text include: supersedes is "", expected "doi:10.29173/iq969 full_text exclude"
+- C10-R4 arxiv:2012.07805 full_text exclude: supersedes is "", expected "arxiv:2012.07805 full_text include"
+- C10-R2 doi:10.1145/3706598.3713701 full_text include: supersedes is "", expected "doi:10.1145/3706598.3713701 title exclude"
+- C10-R4 doi:10.1177/1948550612455931 full_text include: supersedes is "", expected "doi:10.1177/1948550612455931 title_abstract exclude"
+- C11-R2 doi:10.18653/v1/2026.findings-acl.1456 full_text exclude: supersedes is "", expected "doi:10.18653/v1/2026.findings-acl.1456 full_text include"
+- C12-R3 doi:10.1145/3676151.3719372 full_text include: supersedes is "", expected "doi:10.1145/3676151.3719372 full_text exclude"
+- C13-R2 doi:10.1145/3394171.3413671 full_text exclude: supersedes is "", expected "doi:10.1145/3394171.3413671 full_text include"
+- C13-R3 doi:10.52202/068431-0687 full_text exclude: supersedes is "", expected "doi:10.52202/068431-0687 full_text include"
+- C13-R4 doi:10.1007/s10844-013-0249-4 full_text include: supersedes is "", expected "doi:10.1007/s10844-013-0249-4 title exclude"
+- C15-R1 doi:10.1609/aaai.v32i1.11312 full_text exclude: supersedes is "", expected "doi:10.1609/aaai.v32i1.11312 full_text include"
+- C15-R4 arxiv:2011.03028 full_text exclude: supersedes is "", expected "arxiv:2011.03028 full_text include"
+- C15-R1 arxiv:1907.05208 full_text exclude: supersedes is "", expected "arxiv:1907.05208 full_text include"
+- C15-R3 arxiv:1809.04281 full_text include: supersedes is "", expected "arxiv:1809.04281 abstract exclude"
+- C16-R1 bridges:2005-73 full_text exclude: supersedes is "", expected "bridges:2005-73 full_text include"
+- C16-R2 doi:10.1609/aaai.v32i1.11312 full_text exclude: supersedes is "", expected "doi:10.1609/aaai.v32i1.11312 full_text include"
+- C16-R2 doi:10.1007/978-3-031-03789-4_12 full_text include: supersedes is "", expected "doi:10.1007/978-3-031-03789-4_12 full_text exclude"
+- C17-R2 ismir:2013-000101 full_text exclude: supersedes is "", expected "ismir:2013-000101 full_text include"
+- C17-R3 arxiv:2008.01291 full_text exclude: supersedes is "", expected "arxiv:2008.01291 full_text include"
+- C18-R4 doi:10.1007/s00521-018-3849-7 full_text exclude: supersedes is "", expected "doi:10.1007/s00521-018-3849-7 full_text include"
+- C19-R3 doi:10.1145/3600211.3604686 full_text exclude: supersedes is "", expected "doi:10.1145/3600211.3604686 full_text include"
+- C19-R4 aaai:SS-08-03-003 full_text exclude: supersedes is "", expected "aaai:SS-08-03-003 full_text include"
+- C19-R2 doi:10.48550/arxiv.2407.14364 full_text include: supersedes is "", expected "arxiv:2407.14364 abstract exclude"
+- C20-R1 doi:10.1007/s10664-021-09961-9 full_text include: supersedes is "", expected "doi:10.1007/s10664-021-09961-9 title exclude"
+- C20-R1 doi:10.1038/s41597-022-01143-6 full_text exclude: supersedes is "", expected "doi:10.1038/s41597-022-01143-6 full_text include"
+
 ## Counted works of one reason that share an author (35 pairs in 26 reasons)
 
 Exact names only: a spelling variant is missed, and two people may have the same name. Report only.

@@ -1,4 +1,4 @@
-"""Self-check of the red-team side of integrate.py (RP-120 T050) on synthetic response shapes; no files written.
+"""Self-check of integrate.py and build_sources.py on made-up records, each with planted faults; no files written.
 usage: python -I docs/lab/paper/tools/test_integrate_redteam.py
 """
 import os
@@ -27,6 +27,73 @@ def test_link_fields():
     works = {"a": {"authors": "Ann Lee; Bo Li"}, "b": {"authors": "bo li; Cy Ma"}, "c": {"authors": "Di Wu"}}
     links = [{"reason": "C99-R1", "work_key": k} for k in "abc"] + [{"reason": "C99-R2", "work_key": "b"}]
     assert integrate.shared_authors(links, works) == [("C99-R1", "a", "b", ["bo li"])]
+
+
+def test_record_and_review():
+    """RP-627, RP-388: every planted fault gives exactly one problem."""
+    link = {"verdict_proposed": "include (music)", "source_url": "https://a.org/b.pdf", "directness": "direct"}
+    review = {"verdict": "supports", "directness": "direct"}
+    assert integrate.review_problems(link, review) == []
+    assert integrate.review_problems({**link, "verdict_proposed": None}, {**review, "verdict": "partial"}) == []
+    for bad_link, bad_review, text in (
+            ({"verdict_proposed": "supports"}, {"verdict": "partial"}, 'proposed as "supports", the review says partial'),
+            ({"verdict_proposed": "partial (indirect)"}, {}, 'proposed as "partial (indirect)", the review says supports'),
+            ({"source_url": ""}, {}, "no source_url"),
+            ({"directness": "mixed"}, {}, "directness is 'mixed'"),
+            ({}, {"directness": "indirect"}, "directness is direct, the review says indirect")):
+        assert integrate.review_problems({**link, **bad_link}, {**review, **bad_review}) == [text]
+
+
+def test_why_not_counted():
+    link = {"access": "full_text"}
+    review = {"identity": "ok", "locator_checked": "yes (p. 3)", "finding_accurate": "yes", "verdict": "supports"}
+    assert integrate.countable(review)
+    for field, bad, text in (("identity", "wrong", "identity not confirmed"),
+                             ("locator_checked", "html only", "place not checked in an archived copy"),
+                             ("finding_accurate", "partly", "finding not judged fully accurate")):
+        assert not integrate.countable({**review, field: bad})
+        assert integrate.why_not_counted(link, {**review, field: bad}) == text
+    assert integrate.why_not_counted({"access": "abstract_only"}, review) == "full text not read"
+    assert integrate.why_not_counted(link, review) == "listed twice, or no recorded source and file hash"
+
+
+def test_contrary_lists():
+    good = {"work_key": "arxiv:2401.00001", "review_status": "reviewed", "directness": "indirect"}
+    assert integrate.contrary_problems([good, {**good, "work_key": "doi:10.1/x", "directness": None}]) == []
+    assert integrate.contrary_problems([good, {**good, "work_key": "doi:10.48550/arXiv.2401.00001"}]) == [
+        "arxiv:2401.00001: listed 2 times"]
+    for field, bad, text in (("review_status", None, "arxiv:2401.00001: review_status is None"),
+                             ("review_status", "reviewed: fine", "arxiv:2401.00001: review_status is 'reviewed: fine'"),
+                             ("directness", "mixed", "arxiv:2401.00001: directness is 'mixed'"),
+                             ("work_key", "midigenesis:x7", "midigenesis:x7: an experiment of this project is not literature")):
+        assert integrate.contrary_problems([{**good, field: bad}]) == [text]
+
+
+def test_reversals():
+    first = {"work_key": "arxiv:1", "claim_reason": "C99-R1", "stage": "title", "decision": "exclude", "supersedes": ""}
+    second = {**first, "stage": "full_text", "decision": "include", "supersedes": "arxiv:1 title exclude"}
+    assert integrate.reversal_problems([first, second, {**second, "supersedes": ""}]) == []
+    assert integrate.reversal_problems([first, {**second, "claim_reason": "C99-R2", "supersedes": ""}]) == []
+    assert len(integrate.reversal_problems([first, {**second, "supersedes": ""}])) == 1  # planted: no link
+    assert len(integrate.reversal_problems([first, {**second, "supersedes": "arxiv:2 title exclude"}])) == 1  # planted: wrong row
+    assert len(integrate.reversal_problems([second])) == 1  # planted: a link to a row that is not there
+
+
+def test_lost_counts():
+    before = [{"reason": "C99-R1", "work_key": "a", "counted": True}, {"reason": "C99-R1", "work_key": "b", "counted": False}]
+    assert integrate.no_longer_counted(before, before) == []
+    assert integrate.no_longer_counted(before, [{**before[0], "counted": False}, before[1]]) == [("C99-R1", "a")]
+
+
+def test_paper_status():
+    states = {"MG-1": "pass", "MG-2": "pending", "RP-3": "done"}
+    fine = ("The lock check (MG-1) was recorded pass. The tool is\npending (MG-2). Songs wait; RP-3 found none.\n> MG-1 is pending.\n"
+            "\n## Merged from an old page\nMG-1 is pending.\n")
+    assert integrate.status_problems(fine, states) == []
+    for planted, item in (("This lock check (MG-1,\npending) is new.", "MG-1"), ("| MG-1 | merged, not yet gated |", "MG-1"),
+                          ("RP-3 is in progress.", "RP-3"), ("MG-2 was recorded as pass.", "MG-2")):
+        found = integrate.status_problems("Text.\n" + planted + "\n" + fine, states)
+        assert [f.split()[0] for f in found] == [item], planted
 
 
 def test_search_text():
@@ -88,6 +155,12 @@ def main():
     test_unrelated_locator()
     test_lost_references()
     test_link_fields()
+    test_record_and_review()
+    test_why_not_counted()
+    test_contrary_lists()
+    test_reversals()
+    test_lost_counts()
+    test_paper_status()
     test_search_text()
     d = {
         "claim_contrary": [{"work_key": "arxiv:1", "title": "T1", "stance": "mixed"}],
