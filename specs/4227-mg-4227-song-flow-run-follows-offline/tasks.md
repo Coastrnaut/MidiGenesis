@@ -34,11 +34,11 @@
 - [x] T008 [US3] Pass the studio route's `offlineCheck()` in both studio resolvers: src/gui/studio_shell.cpp (Run page) and
   src/gui/factory_ask_view.cpp (Ask view); src/cli_ws/factory_host.cpp unchanged
 
-## Phase 4: User Story 2 - Every studio provider asks the current settings (P1, branch `fix/mg-4227-live-network`)
+## Phase 4: User Story 2 - Every studio provider asks the current settings (P1, branch `fix/mg-4227-layer2`)
 
 **Independent test**: a chain built online, Offline written to the settings file with no signal, the next send refused, 0 calls.
 
-- [ ] T009 [US2] Cut `fix/mg-4227-live-network` from `feat/r7-g010-privacy` and bring in this spec folder
+- [ ] T009 [US2] Cut `fix/mg-4227-layer2` from batch Q (2545c2dbc6) with layer 1 and the three MG-2335 commits, this spec folder included
 - [ ] T010 [US2] Red test `heldChainRefusedAfterOffline` (and `heldChainSendsWhenUnchanged`) in the new file
   tests/gui/test_studio_chain_live_network.cpp (that branch has no test_verb_api_route_follows_limits.cpp)
 - [ ] T011 [US2] Set `ProviderChainOptions::liveNetwork` from the stored settings at every studio chain build: src/gui/ai_connection.cpp
@@ -82,7 +82,7 @@ MG-4227 is recorded only when both layers are gated.
 
 ## Phase 7: Convergence
 
-- [ ] T018 Build fix/mg-4227-live-network and run test_studio_chain_live_network red (liveNetwork removed) and green per FR-005, SC-004 (missing)
+- [ ] T018 Build fix/mg-4227-layer2 and run test_studio_chain_live_network red (liveNetwork removed) and green per FR-005, SC-004 (missing)
 - [x] T019 Add a Run page case to tests/gui/test_offline_stops_claude_code.cpp: a send of the studio_shell.cpp resolver's route after Offline is refused net.offline per FR-006 (partial)
 - [ ] T020 Add a resumed-run case (resumeRun with a handed-in provider, then Offline) to tests/gui/test_running_work_follows_offline.cpp per FR-001 (partial)
 
@@ -129,3 +129,36 @@ with -x); not the whole branch. From fix/mg-4227-live-network: eb160a33f6 (the s
   requires it: specs/589-mg-589-local-model-auto-detect/spec.md:24 ("an explicit settings visit is itself the person's
   request") and :71 (acceptance scenario 2: the AI settings page opened, detection probes the loopback ports, with no
   condition on the network mode). Left for the lead (a new MG id would change it)
+
+## Phase 9: The independent reader's points (branch fix/mg-4227-layer2-reader; lead decisions of 23 December)
+
+All tests were written and committed before their fix. Boxes stay open: nothing in this phase is built or run yet, except the check
+of T045, which needs no build. Planted faults are switches that exist only in MidiGenesis-tmp/spec-handover/planted-4227-layer2-reader.patch.
+
+- [ ] T035 [US4] Tests in tests/gui/test_offline_stops_claude_code.cpp for a factory song: factoryCompleteAnswerKeptOnOffline,
+  factoryAnswerEndedWhileOfflineRead, factoryOfflineJustBeforeStart, factoryRunningProgramEndedByOffline per FR-008, FR-010
+- [ ] T036 [US4] A complete answer is kept: `stopForOffline` in src/qt/claude_cli_provider.cpp, `OfflineWatch` in
+  include/midigenesis/qt/offline_watch.h, the send in src/qt/factory_cli_route.cpp per FR-010 (planted: MG_PLANT_4227_ANSWER_LOST)
+- [ ] T037 [US4] A stopped song is uncertain and Rerun asks: `classify` in src/ai/factory/factory_run.cpp; tests
+  runPageStoppedSongAsksBeforeRerun and tests/core_standalone/factory_run_check.cpp per FR-008 (planted: MG_PLANT_4227_NOT_UNCERTAIN)
+- [ ] T038 [US3] The batch pauses: `Route::sendHold` in include/midigenesis/ai/factory.h, the gate in src/ai/factory/factory_run.cpp,
+  the paused Ask step in src/gui/factory_ask_view.cpp; tests offlinePausesResumeGoesOn (tests/gui/test_factory_ask.cpp) and
+  factory_run_check per FR-006 (planted: MG_PLANT_4227_BATCH_GOES_ON)
+- [ ] T039 [US4] Single send: `CliStudioRoute::send` and `stopForOffline` in src/qt/cli_studio_route.cpp, src/gui/ai_connection.cpp,
+  the words in src/gui/cli_send_preview.cpp; tests runningProgramEnded, runningCompleteAnswerKept, runningProgramEndedByOtherWindow,
+  singleSendOfflineJustBeforeStart per FR-008, FR-010 (planted: MG_PLANT_4227_CLI_WATCH_OFF, _LAST_LOOK_OFF, _NOT_CHARGED)
+- [ ] T040 [US4] Usage reading: `CliStudioRoute::readUsage` in src/qt/cli_studio_route.cpp; tests runningUsageReadingEndedByOtherWindow
+  and, in tests/qt/test_claude_cli_usage_reader.cpp, offlineStopsRunningReading and offlineEndsTheWaitForATurn per FR-008
+  (planted: MG_PLANT_4227_USAGE_WATCH_OFF)
+- [ ] T041 [US2] One more look after the name lookup, and no stop of a finished answer: src/qt/llm.cpp; test
+  offlineDuringTheNameLookup in tests/gui/test_studio_chain_live_network.cpp per FR-005 (planted: MG_PLANT_4227_LOOKUP_OPEN)
+- [ ] T042 [US2] The critique commands: src/cli_ws/studio_host.cpp, `offlineStopsSource` in src/qt/netpolicy.cpp, the exit code in
+  src/cli/studio/studio_core.cpp and docs/cli/README.md; tests case 7 of critique_local_ws_check.cpp and case 10 of
+  critique_s5a_ws_check.cpp in tests/cli/studio/critique per FR-011 (planted: MG_PLANT_4227_CRITIQUE_OPEN)
+- [ ] T043 Build mg_studio_tests, mg_qt_tests, mg_core_tests, midigenesis_ws and the stand-in program; run the tests of quickstart.md
+  green; logs into evidence/ (closes T026)
+- [ ] T044 Apply planted-4227-layer2-reader.patch in the slot, build once, set one switch at a time and see its test fail (SC-006,
+  SC-008, SC-009); logs into evidence/; restore the sources (replaces the patches of T025 and T032)
+- [ ] T045 governance.connection_sites reads the value of every request and chain: tests/governance/connection_sites.cmake and
+  connection-sites.txt per FR-009. Run by hand 03:29 EST: 6 requests and 11 chains pass; with planted-4227-sites.patch (an empty
+  source, a source in a comment only, an unlisted request) all three are named and it fails. Open: the run through CTest
