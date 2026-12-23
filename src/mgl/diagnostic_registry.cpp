@@ -94,6 +94,7 @@ const Row kRows[] = {
     {"mgl.compile.no_sections", 'n', 'a', "", ""},
     {"mgl.compile.pickup_empty", 'w', 'a', "", ""},
     {"mgl.compile.request_lossy", 'n', 's', "{x} cannot be expressed in a compose request", "raised only by the compose-request projection, not by compile"},
+    {"mgl.compile.setting_silences", 'n', 'a', "", ""},  // MG-4183
     {"mgl.compile.sound_rules", 'n', 'a', "", ""},  // MG-3487
     {"mgl.compile.theme_loop", 'w', 'a', "", ""},
     {"mgl.compile.timeline_mismatch", 'e', 's', "the plan's PPQ, tempo or meter map differs from the base composition's time map", kBase},
