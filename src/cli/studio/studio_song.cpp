@@ -569,8 +569,9 @@ R cmdSongCreate(Invocation& inv) {
                         received["stop_reason"] = manifestOnError["stop_reason"];
                         received["turn"] = turn;
                     }
-                    if (failureOutcome == "cut")
-                        failure = Error{failure.code, failure.message + ". The received text is kept as received in this result and as cut_reply in the flow record of " + draft};
+                    if (failureOutcome == "cut")  // MG-4205, MG-4131 FR-014: the raw reply is never stored in the song
+                        failure = Error{failure.code, failure.message + ". The received text is in this result only (received.text) and is not kept in "
+                                                                       "the song; to keep it, save this result to a file of your choice"};
                     uncertain = manifestOnError["delivery"].isString() && manifestOnError["delivery"].asString() == "uncertain";
                     if (!uncertain) {  // the attempt is closed as failed; an uncertain one stays open (outcome unknown)
                         auto st = planner.receive(a, failedResponse(manifestOnError, failure));
@@ -600,7 +601,15 @@ R cmdSongCreate(Invocation& inv) {
             }
             rec["replies"] = replies;  // MG-4205
             if (received.isObject()) {
-                rec["cut_reply"] = received;
+                // MG-4131 FR-014: the song keeps only the facts of the cut reply, never its text (the studio CLI has no
+                // transcript store; the result returns the text once).
+                Json facts = Json::object();
+                facts["cut"] = true;
+                facts["stop_reason"] = received["stop_reason"];
+                facts["bytes"] = received["bytes"];
+                facts["sha256"] = received["sha256"];
+                facts["turn"] = received["turn"];
+                rec["cut_reply"] = facts;
                 if (auto s = saveFlow(svc, draft, rec); !s.ok()) return R(s.error());
             }
             if (!outcome) {
@@ -988,7 +997,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "lane": {"type": "object", "description": "with --lane offline: name, stages_run, stages_skipped (stage, reason), outbound_connections 0"},
     "prerequisites": {"type": "array", "items": {"type": "object"}, "description": "with --dry-run when a plan request would be sent (also in the error result of a consent or budget refusal): brief, provider, consent and budget, each name, status (ok, refused, not_checked) and detail"},
     "refused_plan": {"type": "object", "description": "after a plan refused after its one repair turn (error result; also with --fallback offline): attempt, text_sha256, lines, located (code, where, message), reasons, repair_turns_used, repair_limit"},
-    "received": {"type": "object", "description": "MG-4205: after a plan reply cut at the output limit (error result; also with --fallback offline): text, bytes, sha256, stop_reason, turn; also kept as cut_reply in the flow record"},
+    "received": {"type": "object", "description": "MG-4205: after a plan reply cut at the output limit (error result; also with --fallback offline): text, bytes, sha256, stop_reason, turn; the text is returned here once and is not kept in the song"},
     "replies": {"type": "array", "items": {"type": "object"}, "description": "MG-4205, error result of a failed plan request: turn, stop_reason, fence_removed of each delivered reply (also plan.replies)"},
     "output": {"type": "object"}, "plan_output": {"type": "object"}}})js";
 
@@ -1002,7 +1011,7 @@ const char* kStatusOutput = R"js({"type": "object", "required": ["draft", "step"
     "draft": {"type": "string", "description": "empty when the song has no flow"}, "step": {"type": "string", "description": "the last step reached, empty when none"}, "flow_step": {"type": "string"}, "brief_saved": {"type": "boolean"},
     "approved": {"type": "boolean"}, "plan": {"type": "object"}, "revision": {"type": "object"}, "note": {"type": "string"},
     "refused_plan": {"type": "object", "description": "when the flow's plan was refused after its repair turn: attempt, text_sha256, lines, located (code, where, message), reasons, repair_turns_used, repair_limit"},
-    "cut_reply": {"type": "object", "description": "MG-4205: when the flow's plan reply was cut at the output limit: text, bytes, sha256, stop_reason, turn"},
+    "cut_reply": {"type": "object", "description": "MG-4205: when the flow's plan reply was cut at the output limit: cut, stop_reason, bytes, sha256, turn (never the text)"},
     "specialists": {"type": "array", "items": {"type": "object"}, "description": "once the song is made: role, run and reason of the harmony, percussion, counterpoint and expression specialists"}}})js";
 
 }  // namespace

@@ -404,6 +404,10 @@ void categoryReport(Json& m) {
     m["absent_categories"] = absent;
 }
 
+bool replyIsCut(const ai::StructuredResponse& r) {
+    return r.ok ? r.stopReason == ai::StopReason::MaxTokens : r.failure.code == "response.truncated";
+}
+
 Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, const ai::StructuredRequest& req, const std::string& session,
                                         Json* manifestOnError, const std::vector<std::string>& declaredCategories, std::string* receivedOnError) {
     using RD = Result<DispatchResult>;
@@ -478,7 +482,7 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
     m["delivery"] = r.ok ? "delivered" : uncertain ? "uncertain" : replayRefused ? "not_sent" : "failed";
     if (r.ok) m["response_hash"] = ai::responseHash(r);
     // MG-4205: the stop reason of a delivered reply is named; a reply stopped at the output limit is cut.
-    const bool cut = r.ok ? r.stopReason == ai::StopReason::MaxTokens : r.failure.code == "response.truncated";
+    const bool cut = replyIsCut(r);
     if (r.ok) {
         m["stop_reason"] = ai::stopReasonName(r.stopReason);
         m["stop_reason_raw"] = r.stopReasonRaw;

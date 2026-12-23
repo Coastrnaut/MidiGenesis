@@ -551,10 +551,15 @@ void cutMode() {
     Json broken = Json::object();
     broken["mgl"] = kBrokenPlan;
 
-    // AC-2/AC-3 song create: a whole plan that stopped at the output limit is cut, not used, and kept.
+    // AC-2/AC-3 song create: a whole plan that stopped at the output limit is cut, not used, returned once and never
+    // stored in the song (MG-4131 FR-014; transcripts are off: the studio CLI has none).
     // [planted: the stop reason ignored -> exit 0, plan.source model]  [planted: received dropped -> no received object]
+    // [planted: the text stored as cut_reply in the flow record (the first MG-4205 version) -> marker found in the song]
     {
-        const std::string script = mockScript("cut-plan", {whole}, "", {"max_tokens"});
+        Json marked = reply;
+        marked["note"] = "MG4205-CUT-MARKER-q7x";
+        const std::string cutText = marked.dump();
+        const std::string script = mockScript("cut-plan", {cutText}, "", {"max_tokens"});
         project("cut");
         consentAndBudget("cut");
         const std::string before = mainHead("cut");
@@ -562,20 +567,54 @@ void cutMode() {
         EXPECT(r.code == 10 && r.errCode() == "studio.provider.reply_cut", "cut plan: exit 10 reply_cut: " + describe(r));
         const std::string msg = r.env["error"]["message"].asString();
         EXPECT(msg.find("cut at the output limit") != std::string::npos && msg.find("was not used") != std::string::npos &&
-                   msg.find("cut_reply in the flow record") != std::string::npos,
-               "cut plan: the message names the cut and where the text is kept: " + msg);
+                   msg.find("not kept in the song") != std::string::npos && msg.find("save this result") != std::string::npos,
+               "cut plan: the message names the cut, that the text is not kept in the song and how to keep it: " + msg);
         const Json& got = r.result()["received"];
-        EXPECT(got["text"].asString() == whole && got["bytes"].asInt() == static_cast<std::int64_t>(whole.size()) &&
-                   got["sha256"].asString() == mg::sha256Hex(whole) && got["stop_reason"].asString() == "max_tokens" && got["turn"].asInt() == 0,
-               "cut plan: the received text is kept and named: " + got.dump());
+        EXPECT(got["text"].asString() == cutText && got["bytes"].asInt() == static_cast<std::int64_t>(cutText.size()) &&
+                   got["sha256"].asString() == mg::sha256Hex(cutText) && got["stop_reason"].asString() == "max_tokens" && got["turn"].asInt() == 0,
+               "cut plan: the received text is returned once and named: " + got.dump());
         const Json& rs = r.result()["replies"];
         EXPECT(rs.isArray() && rs.asArray().size() == 1 && rs[0]["stop_reason"].asString() == "max_tokens" && rs[0]["turn"].asInt() == 0,
                "cut plan: the reply's stop reason is listed: " + rs.dump());
         EXPECT(r.result()["calls"].asInt() == 1 && !r.result()["fallback"]["used"].asBool(), "cut plan: one call, no fallback");
         EXPECT(mainHead("cut") == before, "cut plan: main unchanged");
         auto st = run({"song", "status", "--project", "cut", "--brief", brief("01")});
-        EXPECT(st.code == 0 && st.result()["cut_reply"]["sha256"].asString() == mg::sha256Hex(whole) && st.result()["cut_reply"]["text"].asString() == whole,
-               "cut plan: song status shows the kept reply: " + describe(st));
+        const Json& facts = st.result()["cut_reply"];
+        EXPECT(st.code == 0 && facts["cut"].asBool() && facts["sha256"].asString() == mg::sha256Hex(cutText) && facts["stop_reason"].asString() == "max_tokens" &&
+                   facts["bytes"].asInt() == static_cast<std::int64_t>(cutText.size()) && facts["turn"].asInt() == 0 && !facts.contains("text"),
+               "cut plan: song status shows the cut's facts, not its text: " + describe(st) + " " + facts.dump());
+        EXPECT(st.out.find("MG4205-CUT-MARKER") == std::string::npos, "cut plan: song status does not print the text");
+        // Nowhere in the song: every branch's stored drafts (the flow record lives there) hold no part of the reply
+        // text; the provider audit and attempt records hold hashes only by type.
+        auto svc = WorkspaceService::open(*g_stores["cut"]);
+        EXPECT(svc.ok(), "cut plan: the song opens");
+        if (svc.ok()) {
+            auto bs = svc->branches();
+            EXPECT(bs.ok() && !bs.value().empty(), "cut plan: branches");
+            if (bs.ok())
+                for (const auto& b : bs.value()) {
+                    auto drafts = mg::ws::latestDrafts(svc.value(), b.name);
+                    EXPECT(drafts.ok() && drafts->dump().find("MG4205-CUT-MARKER") == std::string::npos, "cut plan: no reply text in the drafts of " + b.name);
+                }
+        }
+    }
+    // T021: a provider failure response.truncated is a cut too (the Claude adapter's way of reporting one); the mock
+    // cannot give that code, so the shared check is tested directly. [planted: the response.truncated branch removed]
+    {
+        mg::ai::StructuredResponse truncated;
+        truncated.ok = false;
+        truncated.failure = mg::ai::makeFailure(mg::ai::FailureKind::LimitExceeded, "response.truncated", "cut at the output limit");
+        mg::ai::StructuredResponse maxTokens;
+        maxTokens.ok = true;
+        maxTokens.stopReason = mg::ai::StopReason::MaxTokens;
+        mg::ai::StructuredResponse endTurn;
+        endTurn.ok = true;
+        endTurn.stopReason = mg::ai::StopReason::EndTurn;
+        mg::ai::StructuredResponse timeout;
+        timeout.ok = false;
+        timeout.failure = mg::ai::makeFailure(mg::ai::FailureKind::Timeout, "transport.timeout", "timed out");
+        EXPECT(st::replyIsCut(truncated) && st::replyIsCut(maxTokens) && !st::replyIsCut(endTurn) && !st::replyIsCut(timeout),
+               "replyIsCut: response.truncated and max_tokens are cut, end_turn and a timeout are not");
     }
     // FR-006: --fallback offline follows a cut, announced, and the cut reply stays named. [planted: received dropped]
     {

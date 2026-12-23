@@ -3118,8 +3118,10 @@ A provider failure exits 10 with `result.fallback {used: false, reason}`; only `
 built-in planner, and the result, a warning and the plan's provenance say so. `plan.replies` names each reply of the
 plan request: `turn` (0 the first reply, 1 the repair reply), `stop_reason` and `fence_removed` (one code fence was
 taken off). A plan reply cut at the output limit (stop reason `max_tokens`) is never taken as a finished plan: the
-command exits 10 with `studio.provider.reply_cut`, and the text is kept as `received` (`text`, `bytes`, `sha256`,
-`stop_reason`, `turn`) in the result and as `cut_reply` in the flow record, which `song status` shows. With
+command exits 10 with `studio.provider.reply_cut`. The result returns the received text once as `received` (`text`,
+`bytes`, `sha256`, `stop_reason`, `turn`); save the result to keep it. The song keeps only the facts as `cut_reply`
+(`cut`, `stop_reason`, `bytes`, `sha256`, `turn`), which `song status` shows; the raw reply is never stored in the song
+(MG-4131 FR-014; the studio command line has no transcript store). With
 `--fallback offline` the built-in plan follows, announced with the reason `the plan request failed
 (studio.provider.reply_cut)` (MG-4205). A second `song create` of the same brief
 needs `--resume` (`studio.song.exists`, 7); a plan request whose delivery is uncertain is never resent: `--resume`
@@ -4493,7 +4495,9 @@ exits 10 with `studio.provider.<failure>`, for example `timeout`, `refusal`, `un
 `uncertain` or `not_sent`) and one provider call, with no other provider tried and nothing resent.
 
 `--out FILE` writes a run manifest (`mg.studio.provider_run` version 1), on success and on failure. It holds labels,
-hashes, codes and counts, and never the prompt or the reply. Its fields are `provider_class`, `provider`, `is_mock`,
+hashes, codes and counts, and never the reply. It holds the prompt only in one case: for the mock and replay providers,
+`payload_categories` records the text that was handed to the provider, on purpose (MG-1281), and that text never left
+the computer. Its fields are `provider_class`, `provider`, `is_mock`,
 `live`, `cost_usd`, `file_sha256`, `consent_scope`, `budget_session`, `attempt`, `delivery`, `provider_calls`,
 `resent`, `switched`, `fallback`, `request_hash`, `response_hash`, `redaction_altered`, `outcome`, `error_code`,
 `exit` and, for a delivered reply, `stop_reason`, `stop_reason_raw`, `cut`, `fence_removed`, `received_bytes` and

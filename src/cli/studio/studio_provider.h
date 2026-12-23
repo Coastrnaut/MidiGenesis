@@ -55,6 +55,10 @@ struct DispatchResult {
 // A mock or replay manifest carries payload_categories (from the request the provider received at send; [] when nothing
 // was sent), declared_categories, undeclared_categories, absent_categories, transport_attempts, network_objects and
 // transport_source; an offline manifest carries the last three.
+// MG-4205: a reply cut at the output limit: delivered with stop reason max_tokens, or failed with the code
+// response.truncated (how the Claude adapter reports a cut).
+bool replyIsCut(const ai::StructuredResponse& r);
+
 // MG-4205: the manifest names the stop reason of a delivered reply (stop_reason, stop_reason_raw, cut). A reply cut at
 // the output limit (stop reason max_tokens, or the failure response.truncated) is refused first, as
 // studio.provider.reply_cut with outcome "cut", received_bytes and received_sha256; a reply that is exactly one code
