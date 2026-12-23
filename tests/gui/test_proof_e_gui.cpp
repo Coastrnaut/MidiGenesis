@@ -430,6 +430,25 @@ private slots:
         }
     }
 
+    void longPathWraps() {
+        QTemporaryDir tmp;
+        QString deep = tmp.path();
+        for (int i = 0; i < 6; ++i) deep += QStringLiteral("/folder-number-%1").arg(i);
+        int width[2];
+        for (const bool saved : {false, true}) {
+            Song s;
+            ProofEPanel panel(*s.svc);
+            panel.setTransport(std::make_shared<SavingTransport>(deep, Answers{{"no brief", true, false, saved}}));
+            panel.setSentence(kFunk);
+            QVERIFY(panel.prepareAiBrief());
+            QVERIFY(!panel.confirmSend());
+            QCOMPARE(panel.statusText().contains("folder-number-5"), saved);
+            panel.replyFolderButton()->hide();  // the text is what is measured
+            width[saved] = panel.minimumSizeHint().width();
+        }
+        QVERIFY2(width[1] <= width[0], qPrintable(QStringLiteral("%1 > %2").arg(width[1]).arg(width[0])));
+    }
+
     void sendWithoutText() {
         for (const bool cancelled : {false, true}) {
             QTemporaryDir tmp;

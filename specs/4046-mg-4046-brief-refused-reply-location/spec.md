@@ -73,7 +73,7 @@ The disk is full. The reply arrives but cannot be saved. The message says that, 
 - Text in the file was changed by the removal of private parts: the message says so.
 - The window closes during the send: nothing is shown, and the file stays.
 - The repair is refused after the song's reply could not be saved: the result text says for each reply where it is, or that it could not be saved.
-- The path is long: the message wraps it.
+- The path is long and has no blank: the message wraps it between two folders, and the window does not get wider.
 
 ## Requirements *(mandatory)*
 
@@ -81,7 +81,7 @@ The disk is full. The reply arrives but cannot be saved. The message says that, 
 
 - **FR-001**: After a send whose replies were not used, the message MUST name the full path of the last reply after the reason.
 - **FR-002**: When one press brought more than one reply, the result text MUST list for each one its path, or that it could not be saved.
-- **FR-003**: A button MUST open the folder of the named file. It MUST NOT open the file, send anything, or change the song. The path MUST NOT be
+- **FR-003**: A button MUST open the folder of the last reply that has a file. It MUST NOT open the file, send anything, or change the song. The path MUST NOT be
   written into the song or the record of the run.
 - **FR-004**: A path MUST be shown only when the file is there at that moment. Otherwise the message MUST say that the reply could not be saved. There
   MUST be no button when no reply of the send has a file.
@@ -90,6 +90,7 @@ The disk is full. The reply arrives but cannot be saved. The message says that, 
 - **FR-007**: A reply of Claude Code that was complete when the person stopped the send, and that was saved, MUST be named as well.
 - **FR-008**: The button MUST work by keyboard and have a spoken name; when the folder cannot be opened, the message MUST say so.
 - **FR-009**: The rules MUST be the same in the window for a new song and beside an open song folder, and for the Claude API and Claude Code.
+- **FR-010**: A long path MUST wrap within the width that the brief part has without it.
 
 ### Key Entities
 

@@ -436,9 +436,16 @@ std::shared_ptr<VerbTransport> ProofEPanel::backend() const { return pinned_ ? t
 void ProofEPanel::setSentence(const QString& sentence) { sentence_->setPlainText(sentence); }
 QString ProofEPanel::outboundText() const { return outbound_->toPlainText(); }
 QString ProofEPanel::resultText() const { return result_->toPlainText(); }
-QString ProofEPanel::statusText() const { return status_->text(); }
+namespace {
+const QChar kMayWrapHere(0x200B);  // no width; a label breaks a line only at a blank or here
+}
+QString ProofEPanel::statusText() const { return status_->text().remove(kMayWrapHere); }
 QString ProofEPanel::routeText() const { return route_->text(); }
-void ProofEPanel::setStatus(const QString& s) { status_->setText(s); }
+void ProofEPanel::setStatus(const QString& s) {
+    QString shown = s;  // MG-4046: a path without a blank would make the panel as wide as the path
+    for (const QChar c : {QChar('\\'), QChar('/')}) shown.replace(c, QString(c) + kMayWrapHere);
+    status_->setText(shown);
+}
 
 void ProofEPanel::updateButtons() {
     const auto t = backend();

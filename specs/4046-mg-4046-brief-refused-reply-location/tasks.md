@@ -29,6 +29,7 @@
 
 - [X] T007 [US2] Test `unsavedBriefReply` in `tests/gui/test_verb_reply_kept.cpp`: the folder of the replies cannot be written (FR-004)
 - [X] T008 [US2] Tests `savedReplyThatIsGone` (file gone before the message; folder gone before the button; the system refuses) and `sendWithoutText` in `tests/gui/test_proof_e_gui.cpp` (FR-004, FR-006, FR-008)
+- [X] T012 [US1] Test `longPathWraps` in `tests/gui/test_proof_e_gui.cpp` and the places to wrap in `src/gui/brief_editor.cpp` (FR-010)
 - [X] T009 [US2] The look at the file and the message of the button in `src/gui/brief_editor.cpp`
 
 ## Phase 5: Polish
