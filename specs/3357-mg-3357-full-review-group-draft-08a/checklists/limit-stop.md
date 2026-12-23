@@ -47,3 +47,13 @@
 ## Notes
 
 - Boxes stay open for an independent reader; the author's review notes follow the review commit.
+
+## Author review (2026-12-22, boxes left open for the reader)
+
+- CHK001, CHK003: FR-002 now names every code and excludes the other failures.
+- CHK002: FR-001 (last attempt) and Edge Cases (kept after repair). CHK004: Clarifications Q1.
+- CHK005: Edge Cases (no window kept). CHK006: FR-003 and Clarifications Q2. CHK007: data-model.md.
+- CHK008: FR-004 and Clarifications Q4. CHK009: FR-005 now names the MCP report. CHK010: FR-008 added.
+- CHK011, CHK012: Edge Cases. CHK013: FR-007 and Assumptions.
+- CHK014: US1 Independent Test now names the window and the mock; US2 names three windows of one track.
+- CHK015: US1 scenario 3, US2 scenario 2. CHK016: US1 Independent Test (new service, history). CHK017: AC table, plan.

@@ -51,9 +51,11 @@ A musician runs a compose whose provider stops one part at the output limit. The
 at the output limit, names the last verified draft (branch, revision, hash) and lists the part that was left. After
 closing and reopening the project, the draft branch's history shows the same stop and reason.
 
-**Independent Test**: a mock provider whose answer for one window stops at the output limit. The report has a
-`limit_stop` with reason "output limit" for that window; the final draft opens and holds every other window; a fresh
-`midigenesis_ws history DIR --branch <final> --json` shows `limit_stop` on the final revision.
+**Independent Test**: the reference study composed with one worker and a mock provider that answers every window with
+an accepted draft except the first rhythm-stage window, whose reply stops at the output limit (stop reason max_tokens,
+no repair accepted). The report has a `limit_stop` with reason `output_limit` for that window; the final draft opens
+(a new workspace service on the same folder) and holds every other window's notes; `midigenesis_ws history DIR
+--branch <final> --json` shows `limit_stop` on the final revision.
 
 **Acceptance Scenarios**:
 
@@ -88,6 +90,8 @@ merged) and makes the third reach the tool-step limit. The final draft holds bot
 - A window that stopped at a limit on one attempt and passed on a later repair attempt: it was kept, so it is not
   listed.
 - Several windows stopped at limits: all are listed in plan order, each with its own reason.
+- No window was kept at all: `last_verified_draft` is the last stage draft there is (at least the plan skeleton) and
+  `kept_windows` is 0.
 - The review stage after a limit stop runs as before (a limit stop is not a time stop); `last_verified_draft` is the
   compose's final draft before the review (Clarifications), and the review proposals are unchanged.
 - The event cannot be stored: the compose returns the workspace error; the drafts stay saved.
@@ -100,16 +104,20 @@ merged) and makes the third reach the tool-step limit. The final draft holds bot
   report MUST carry `limit_stop` with: `message` (one plain line), `last_verified_draft` {branch, revision, hash} (the
   last merged compose draft), `kept_windows` (merged count), `unfinished` [{section, track, from_bar, to_bar, stage,
   key, reason}] in plan order.
-- **FR-002**: `reason` MUST be `output_limit` when the attempt stopped at the provider's output limit (including tool
-  arguments cut at the output limit) and `tool_step_limit` when its tool loop reached the provider-call limit (the
-  MG-3518 flag).
+- **FR-002**: `reason` MUST be `output_limit` when the last attempt failed with `provider.max_tokens` or
+  `tool.arguments_truncated` at the output limit, and `tool_step_limit` when its tool loop reached the provider-call
+  limit (the MG-3518 flag, `tool.loop_limit` or `cli.max_turns`). Other failures (refusal, context window, budget,
+  schema) are not listed here; they stay in the run records as today.
 - **FR-003**: The same record MUST be stored durably in the workspace as an event `compose.limit_stop` whose subject is
   the final compose revision, in the same run, before the report is returned.
 - **FR-004**: `midigenesis_ws history DIR --branch B` MUST show, for a revision with such an event, the record: in JSON
   a `limit_stop` field on that revision entry; in text one line "stopped: <reasons> (<n> unfinished parts); last
   verified draft <hash12>".
-- **FR-005**: Without a limit stop, the compose report, the workspace events and the history output MUST be
-  byte-identical to today's.
+- **FR-005**: Without a limit stop, the compose report (CLI and the MCP tool `song.compose_draft`), the workspace
+  events and the history output MUST be byte-identical to today's.
+- **FR-008**: `midigenesis_ws compose` MUST show a limit stop: in JSON `limit_stop: true` (the record is
+  `report.limit_stop`, as for `time_stop`); in text the record's message, then one line per unfinished part
+  ("section S, TRACK, bars A-B (STAGE): REASON"). Exit codes are unchanged.
 - **FR-006**: The kept windows' notes and the stage drafts MUST NOT change; the record only reports.
 - **FR-007**: No automatic resend or continuation follows a limit stop (MG-1128 stays as it is); the record says the
   unfinished parts can be composed again by the person.
