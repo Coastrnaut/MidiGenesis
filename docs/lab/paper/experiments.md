@@ -1209,30 +1209,30 @@ These are not X or RC1 runs. None is a matched comparison, and none is a test of
 
 ## 8. Count check
 
-- X experiments: 8 (X1-X8). Per-experiment inventory rows: 8. X8 numbers classed: 20 rows; X8 flow rows: 9.
+- X experiments: 8 (X1-X8). Rows in the inventory by experiment: 8. Rows of X8 numbers with a class: 20 rows; rows of the X8 flow: 9.
 - RC1 registered entries: 42 (17 contrast, 13 check, 5 census, 4 by_construction, 3 reanalysis). Rows in 5.1, 5.2 and
-  5.3: 42 each. This matches REG's index and REV-11's 42 sheets. The 42 entry sha256 in 5.1 equal REG's index (all 42
-  compared at this merge).
+  5.3: 42 each. This matches REG's index and REV-11's 42 sheets. The sha256 of the 42 entries in 5.1 is the same as in REG's index (all 42
+  were compared at this merge).
 - Entries to run: 40 (35 non-quiet, 5 quiet-window). Registered not_run: E43, E63 (whole entries); E32 part 2 (part).
 - Paid evidence lines: 2 registered (RP-031 stage 1, supplement stage 2) and 1 exploratory supplement (6 ranked
-  blocks). MIDI lane: not evidence, not counted.
+  blocks). The MIDI lane is not evidence and is not counted.
 
 ---
 
 ## 9. Changes at the 2026-12-09 merge
 
-Against the file of 2026-12-03 (X1-X7 only):
-1. **Framing.** The word the plan bans (plan section 2.1) is gone, negated uses included. The X1-X7 class is now
+Compared with the file of 2026-12-03 (X1-X7 only):
+1. **Framing.** The word that the plan bans (plan section 2.1) is gone, also from sentences that deny it. The X1-X7 class is now
    "exploratory and descriptive; fixed in an internal plan before the run" (discrepancy item 4).
 2. **Added:** denominator rules, verification classes (H, S, T for X1-X7; REV-04 classes for X8), registration
-   chronology, per-experiment inventory, X8 with its denominator flow and lost-record marks, the 42 RC1 entries with
-   empty outcome fields, and the paid lines.
-3. **Tonight's facts:** offline order and start condition (5.4), E43 and E63 registered not_run under OD-R8-1 (5.5),
-   the RC1 exploratory supplement (6.5, item 36) and the MIDI-lane reallocation, not evidence (6.6, item 37).
-4. **Fixes from the discrepancies file:** X4 velocity change follows the code (item 1); X2 "5 of 23" and X5 "22 of 24,
-   2,505 of 57,529" added (item 2); line-ending note on `exp/briefs.json` (item 3).
+   chronology, per-experiment inventory, X8 with its denominator flow and marks for lost records, the 42 RC1 entries with
+   outcome fields that were still empty, and the paid lines.
+3. **The facts of that night:** offline order and start condition (5.4), E43 and E63 registered not_run under OD-R8-1 (5.5),
+   the RC1 exploratory supplement (6.5, item 36) and the decision to use research money for the MIDI lane, which is not evidence (6.6, item 37).
+4. **Fixes from the discrepancies file:** the text on the X4 velocity change now follows the code (item 1); X2 "5 of 23" and X5 "22 of 24,
+   2,505 of 57,529" were added (item 2); so was a note on the line endings of `exp/briefs.json` (item 3).
 5. **Order.** X4 is back between X3 and X5.
-6. **Moved to pointers:** the provider observations and the prior-protocol rows (section 7). The "Blocked arms" row
+6. **Now only pointers:** the provider observations and the prior-protocol rows (section 7). The "Blocked arms" row
    is now a not-run list; the RQ18 text is updated.
 7. **Deviation items** now cited: 1-18 and 22-37. Items 32-37 were appended on main (6deba9dcf); a branch without
    that merge shows only items 1-31 in its copy of deviations.md.
@@ -1424,7 +1424,7 @@ Result: **pass**. Item 26 describes what the log and the report show.
 
 ## Short forms and terms
 
-This list was added on 2026-12-22 and extended on 2026-12-23. It explains words only. Sections 7 to 9, section 5.3.2, the quoted disclosure lines with their dated notes and the merged parts keep their wording.
+This list was added on 2026-12-22 and extended on 2026-12-23. It explains words only. Section 5.3.2, section 7, the quoted disclosure lines with their dated notes and the merged parts keep their wording.
 
 | Term | Meaning |
 |---|---|
