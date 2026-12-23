@@ -39,6 +39,7 @@
 #include "midigenesis/orchestration/parallel_roles.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/workspace/store.h"
+#include "midigenesis/workspace_qt/project_lock.h"
 #include "pianoroll_raster.h"  // LayeredRollWidget
 #include "start_screen.h"
 #include "studio_shell.h"
