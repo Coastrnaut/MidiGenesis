@@ -34,6 +34,9 @@ Exit code 0.
 A warning is `<code>: <sentence>`. All these fields are absent, and the `warnings` of the reply are as before, when there is nothing to say.
 For a run they are about the final song.
 
+The number `engine_swap_count` of MG-4274 is not in these replies, because AC-3 keeps their bytes. `studio auto run --arm best-of-n` has it, as MG-4274
+defines it: the number is of the final song, also 0.
+
 ## 4. What stays
 
 Replies, songs, albums and run records without a mistake, a missing song and a warning are byte for byte as before. No stored record is read
