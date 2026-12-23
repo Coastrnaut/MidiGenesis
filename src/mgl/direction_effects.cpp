@@ -47,6 +47,7 @@ std::vector<Direction> directionsOf(const Document& doc) {
         out.push_back({path, std::move(kind), std::move(text), tokenSpan(doc, path, loc), neutral, std::move(remove)});
     };
     if (doc.arrangeEnergy) add("/arrange", "arrange_energy", "ARRANGE ENERGY", doc.loc, [](Document& d) { d.arrangeEnergy = false; });
+    if (doc.cueSeconds) add("/cue_seconds", "cue", "CUE " + number(*doc.cueSeconds) + " SECONDS", doc.cueLoc, [](Document& d) { d.cueSeconds.reset(); });  // MG-2339
     for (std::size_t i = 0; i < doc.sections.size(); ++i) {
         const SectionStmt& s = doc.sections[i];
         const std::string p = "/sections/" + std::to_string(i), name = "section " + s.name + ": ";
@@ -125,6 +126,7 @@ bool actsAsMeant(const std::string& kind, const NoteChanges& c) {
     if (kind == "cadence") return c.pitches || c.lengths;
     if (kind == "development") return c.starts || c.pitches || c.lengths;
     if (kind == "arrange_energy") return c.starts;
+    if (kind == "cue") return c.tempo;  // MG-2339
     return c.any();  // param
 }
 
@@ -265,6 +267,7 @@ std::vector<std::string> NoteChanges::names() const {
     if (lengths) v.emplace_back("lengths");
     if (loudness) v.emplace_back("loudness");
     if (controllers) v.emplace_back("controllers");
+    if (tempo) v.emplace_back("tempo");  // MG-2339
     return v;
 }
 
@@ -278,6 +281,10 @@ NoteChanges compareNotes(const Composition& a, const Composition& b) {
     if (b.tracks.size() != a.tracks.size())
         for (const Track& t : b.tracks)
             if (std::none_of(a.tracks.begin(), a.tracks.end(), [&](const Track& x) { return x.name == t.name; })) compareTracks(none, t, out);
+    const auto& ta = a.timeMap.tempos();
+    const auto& tb = b.timeMap.tempos();
+    out.tempo = ta.size() != tb.size() ||
+                !std::equal(ta.begin(), ta.end(), tb.begin(), [](const TempoChange& x, const TempoChange& y) { return x.tick == y.tick && x.microsPerQuarter == y.microsPerQuarter; });
     return out;
 }
 

@@ -95,11 +95,12 @@ Json buildSchema() {
     defs["phraseItem"] = obj({{"oneOf", arr({closed({{"ref", refObj("identifier")}, {"transforms", arrayOf(refObj("transform"), true)}}, {"ref"}),
                                              closed({{"rest", refObj("duration")}}, {"rest"})})}});
     defs["phrase"] = closed({{"name", refObj("identifier")}, {"items", arrayOf(refObj("phraseItem"), true)}}, {"items", "name"});
-    defs["follow"] = closed({{"kind", enumOf({"harmony", "track"})}, {"mode", enumOf({"snap", "transpose"})}, {"target", refObj("identifier")}}, {"kind", "target"});
+    defs["follow"] = closed({{"kind", enumOf({"harmony", "track"})}, {"mode", enumOf({"snap", "transpose", "relative"})}, {"target", refObj("identifier")}}, {"kind", "target"});
     defs["register"] = closed({{"low", refObj("pitch")}, {"high", refObj("pitch")}}, {"high", "low"});
     defs["params"] = obj({{"type", "object"}, {"propertyNames", refObj("identifier")}, {"additionalProperties", number}});
     defs["override"] = closed({{"section", refObj("identifier")}, {"engine", refObj("identifier")}, {"density", number},
                                {"params", refObj("params")}, {"variation", number}, {"mute", obj({{"const", true}})}, {"theme", refObj("identifier")},
+                               {"theme_transforms", arrayOf(refObj("transform"), true)},  // MG-2370: only with theme (reader)
                                {"controllers", arrayOf(closed({{"controller", refObj("int32")}, {"from", refObj("int32")}, {"to", refObj("int32")}},
                                                               {"controller", "from"}), true)},
                                {"anchors", arrayOf(closed({{"pitch", refObj("pitch")}, {"at", refObj("position")}, {"length", refObj("duration")}, {"velocity", refObj("int32")}},
@@ -129,6 +130,7 @@ Json buildSchema() {
         {"style", refObj("enumWord")},  // MG-1959
         {"channels", enumOf({"repeat"})},
         {"arrange", enumOf({"energy"})},
+        {"cue_seconds", obj({{"type", "number"}, {"exclusiveMinimum", 0}, {"maximum", 3600}})},  // MG-2339
         {"ppq", refObj("int32")},
         {"pickup", refObj("duration")},
         {"key", refObj("key")},

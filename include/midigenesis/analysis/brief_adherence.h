@@ -63,7 +63,7 @@ struct AdherenceBrief {
 //   "D:minor" or "D"), meter ("3/4"), duration_seconds, genre (preset id), instruments (role names) - explicit fields
 //   override what the prompt says; plan (an MG-065 song plan object: its tempo, key, meter and genre become MG-084
 //   items unless given explicitly, its sections and track roles the MG-271 request); sections ([{label, bars, energy,
-//   required_roles, excluded_roles, motif_return, key}], replace the plan's), required_roles, excluded_roles,
+//   required_roles, excluded_roles, motif_return, theme_return (MG-2376), key}], replace the plan's), required_roles, excluded_roles,
 //   excluded_pitch_classes (0..11), energy_tolerance (>= 0); MG-1054: role_ranges ([{role, low, high}], MIDI 0..127,
 //   low <= high), chromaticism ("none" | "passing" | "free") and sections[].silent (boolean); MG-1445: asks (an array
 //   of 1..64 free-text asks, 1..200 characters each after trimming, listed as unmeasured: no metric measures them);

@@ -82,6 +82,20 @@ target_link_libraries(mgl_theme_follow_check PRIVATE mg_core)
 mg_apply_flags(mgl_theme_follow_check)
 add_test(NAME core.mgl_theme_follow COMMAND mg_core_tests mgl_theme_follow_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.mgl_theme_follow PROPERTIES PASS_REGULAR_EXPRESSION "mgl_theme_follow_check: OK")
+# MG-2370 AC-1: IN CHORUS { THEME MAIN TRANSPOSE 5 } varies the theme in that section only; text and JSON round trips.
+mg_test_program(mg_core_tests mg2370_override_transform_check core_standalone/mg2370_override_transform_check.cpp)
+target_link_libraries(mg2370_override_transform_check PRIVATE mg_core)
+mg_apply_flags(mg2370_override_transform_check)
+add_test(NAME backlog.r8_097.ac01 COMMAND mg_core_tests mg2370_override_transform_check)
+set_tests_properties(backlog.r8_097.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2370_override_transform_check: OK")
+# MG-2592: chord-beat fit and section-key scale rows (ac01, ac03), FOLLOW HARMONY ... RELATIVE (ac02, ac04).
+mg_test_program(mg_core_tests mg2592_harmony_relative_check core_standalone/mg2592_harmony_relative_check.cpp)
+target_link_libraries(mg2592_harmony_relative_check PRIVATE mg_core)
+mg_apply_flags(mg2592_harmony_relative_check)
+foreach(_mg2592 IN ITEMS ac01 ac02 ac03 ac04)
+    add_test(NAME backlog.r8_319.${_mg2592} COMMAND mg_core_tests mg2592_harmony_relative_check ${_mg2592} "${MG_FIXTURE_DIR}")
+    set_tests_properties(backlog.r8_319.${_mg2592} PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mg2592_harmony_relative_check: OK")
+endforeach()
 
 # MG-637: Qt-free plan directive realization (ENERGY TO, VARIATION, DEVELOPMENT realized; VOICING/CADENCE and no-effect
 # cases warn in compile, preview and lint; locks; byte identity); every preset including the core-only one.
@@ -531,6 +545,14 @@ foreach(_mg753 r6_theory_cadence_checker r6_theory_cadence_modes r6_theory_chord
              "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs" "${PROJECT_SOURCE_DIR}/tests/r6/theory/cadence")
     set_tests_properties(core.${_mg753} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg753}_check: OK" TIMEOUT 300)
 endforeach()
+# MG-2710: the two-mode cadence audition (ac02) and closure with the modulating key lookup (ac03); the program also
+# writes the performed copy of main-01 that the CLI test backlog.r8_437.ac01 reads.
+mg_test_program(mg_core_tests mg2710_audition_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/cadence/mg2710_audition_check.cpp)
+target_link_libraries(mg2710_audition_check PRIVATE mg_core)
+mg_apply_flags(mg2710_audition_check)
+add_test(NAME backlog.r8_437.ac02 COMMAND mg_core_tests mg2710_audition_check ac02)
+add_test(NAME backlog.r8_437.ac03 COMMAND mg_core_tests mg2710_audition_check ac03 "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs/main-01.mgl")
+set_tests_properties(backlog.r8_437.ac02 backlog.r8_437.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "mg2710_audition_check: OK" TIMEOUT 300)
 # MG-877: core.r6_theory_v2_checkers: the located voice-leading checkers and the cadence entry point on theory definitions
 # version 2 (V5-V8, V11, V13): the twelve acceptance fixtures, every version 2 dev passage against the MG-728 reference
 # `check --definitions 2` as a black box (required: without Python the test prints oracle=skipped and fails), performed

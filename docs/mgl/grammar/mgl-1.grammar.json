@@ -104,8 +104,8 @@
       "kind": "statement",
       "limits": {},
       "name": "statement",
-      "note": "Canonical order written by `mgl format`: COMPOSITION, GENRE, STYLE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TUNING, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.",
-      "rhs": "composition | genre | style | channels | arrange | ppq | pickup | tempo | key | scale | tuning | meter | section | harmony | theme | phrase | track | patch",
+      "note": "Canonical order written by `mgl format`: COMPOSITION, GENRE, STYLE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TUNING, TEMPO, CUE, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.",
+      "rhs": "composition | genre | style | channels | arrange | ppq | pickup | tempo | cue | key | scale | tuning | meter | section | harmony | theme | phrase | track | patch",
       "sentences": [
         "PPQ 480",
         "TEMPO 120"
@@ -280,6 +280,28 @@
       "sentences": [
         "TEMPO 96 BPM",
         "TEMPO 104 AT BAR 3 BEAT 3"
+      ]
+    },
+    {
+      "ast": "Document",
+      "codes": [
+        "mgl.parse.duplicate_statement",
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\n%s\n",
+      "follow": [
+        "mgl.sem.range",
+        "mgl.cue.unreachable"
+      ],
+      "kind": "statement",
+      "limits": {
+        "CUE": "once_per_document"
+      },
+      "name": "cue",
+      "note": "MG-2339: the cue length in seconds (0 < n <= 3600, at most 3 decimals), before the first SECTION; at most once. One tempo change at the first bar of the last section makes the song end on the cue (within 1 ms); it must stay within 15% of the tempo there (mgl.cue.unreachable names the tempo and a bar count that fits). Bar counts and earlier tempos stay.",
+      "rhs": "'CUE' , number , 'SECONDS'",
+      "sentences": [
+        "CUE 42.5 SECONDS"
       ]
     },
     {
@@ -1299,11 +1321,12 @@
       "kind": "value",
       "limits": {},
       "name": "follow_mode",
-      "note": "Only after an explicit harmony name.",
-      "rhs": "'SNAP' | 'TRANSPOSE'",
+      "note": "Only after an explicit harmony name. RELATIVE (MG-2592) keeps each theme note's role in the chord.",
+      "rhs": "'SNAP' | 'TRANSPOSE' | 'RELATIVE'",
       "sentences": [
         "SNAP",
-        "transpose"
+        "transpose",
+        "RELATIVE"
       ]
     },
     {
@@ -1521,13 +1544,13 @@
     "=",
     ".."
   ],
-  "revision": 8,
+  "revision": 9,
   "semantics": "docs/mgl/README.md",
   "start": [
     "document",
     "patch"
   ],
-  "table_sha256": "27f9326a407a82c408b54c0994bda4c3d1572e6330a108fa5b5da48461e13eb3",
+  "table_sha256": "c720106a027eb4c024120594731d9873f595285979cfcd9c96ff342bacdc1576",
   "terminals": [
     {
       "codes": [

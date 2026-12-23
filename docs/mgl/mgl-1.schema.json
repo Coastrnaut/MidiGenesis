@@ -56,7 +56,8 @@
         "mode": {
           "enum": [
             "snap",
-            "transpose"
+            "transpose",
+            "relative"
           ],
           "type": "string"
         },
@@ -334,6 +335,13 @@
         },
         "theme": {
           "$ref": "#/$defs/identifier"
+        },
+        "theme_transforms": {
+          "items": {
+            "$ref": "#/$defs/transform"
+          },
+          "minItems": 1,
+          "type": "array"
         },
         "variation": {
           "type": "number"
@@ -830,6 +838,11 @@
       ],
       "type": "string"
     },
+    "cue_seconds": {
+      "exclusiveMinimum": 0,
+      "maximum": 3600,
+      "type": "number"
+    },
     "genre": {
       "$ref": "#/$defs/enumWord"
     },
@@ -931,5 +944,5 @@
   ],
   "title": "MGL plan, version 1",
   "type": "object",
-  "x-mgl-schema-revision": 10
+  "x-mgl-schema-revision": 11
 }

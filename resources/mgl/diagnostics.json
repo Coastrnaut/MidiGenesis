@@ -569,6 +569,16 @@
       "template": "VOICING now shapes the chords; songs made before this version sound different"
     },
     {
+      "code": "mgl.cue.unreachable",
+      "example": "MGL 1\\x0aTEMPO 120\\x0aCUE 60 SECONDS\\x0aSECTION A 4 BARS",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "cue",
+      "severity": "error",
+      "stage": "value",
+      "template": "the cue needs 16.000 BPM from bar 1 (more than 15% from 120.000 BPM); 30 bars in 'A' would fit"
+    },
+    {
       "code": "mgl.decompile.chord",
       "hint": "sometimes",
       "rule": "decompile checks",
@@ -2108,7 +2118,7 @@
       "example": "MGL 1\\x0aTEMPO 10",
       "example_kind": "plan",
       "hint": "always",
-      "rule": "section",
+      "rule": "cue",
       "severity": "error",
       "stage": "semantic",
       "template": "tempo {x} BPM is out of range"
@@ -2588,6 +2598,6 @@
       "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
     }
   ],
-  "count": 270,
+  "count": 271,
   "schema": "midigenesis.mgl.diagnostics.v1"
 }

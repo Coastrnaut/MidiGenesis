@@ -2,6 +2,7 @@
 // Melody, rhythm and arrangement generators (MG-031..MG-050). Pure C++20, deterministic given a RandomStream.
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -147,6 +148,18 @@ struct MarkovModel {
 struct TrainingSequence { std::vector<int> pitches; std::string provenance; };  // provenance "original" or "approved:<id>"
 Result<MarkovModel> trainMarkov(const std::vector<TrainingSequence>& corpus, int order);
 std::vector<int> sampleMarkov(const MarkovModel& m, int startPitch, int length, int low, int high, RandomStream& rng);
+// MG-2288: the original exercises the markov_order1/2 strategies train on (the baseline corpus).
+const std::vector<TrainingSequence>& markovBaselineCorpus();
+// MG-2288: how likely an interval list is under an order-1 model. The first interval is scored by the model's unigram
+// (every counted next interval, as sampleMarkov's fallback), the others by the previous interval's context; add-one
+// smoothing over `vocabulary` (so no probability is 0). meanLog2 = mean log2 probability per interval; seenShare = share
+// of intervals whose context the model has counted (the first: the unigram has the interval). Empty list: 0, 0, 0.
+struct MarkovScore {
+    double meanLog2 = 0.0;
+    double seenShare = 0.0;
+    std::size_t intervals = 0;
+};
+MarkovScore markovIntervalScore(const MarkovModel& m, const std::vector<int>& intervals, const std::set<int>& vocabulary);
 // MG-2383 (contract specs/2383-mg-2383-extends-mg-222-constrained-melody-search/contracts/oracle-and-distinctness.md):
 // keeps a training corpus, the walks sampled from it and the expectation (evaluation) set apart. Sequences are compared by
 // their interval lists (transposed copies count); a sequence of fewer than 2 pitches is never matched. `copies` holds the

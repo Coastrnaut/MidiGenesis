@@ -806,6 +806,15 @@ mg_mgl_cli(spec_directions_refused 5 "mgl|spec|${MG_MGL_FX}/spec/directions.json
 mg_mgl_cli(spec_prompt_version_unknown 2 "mgl|spec|${MG_MGL_FX}/spec/good.json|--prompt|plan|--prompt-version|3" "-DREGEX=--prompt-version must be 1 or 2")
 mg_mgl_cli(spec_prompt_version_alone 2 "mgl|spec|${MG_MGL_FX}/spec/good.json|--prompt-version|2" "-DREGEX=--prompt-version goes with")
 mg_mgl_cli(spec_usage 2 "mgl|spec|--prompt|spec" "-DREGEX=needs --brief TEXT")
+
+# MG-2339 (extends MG-152): CUE n SECONDS. backlog.r8_066.ac01 checks the plan without CUE against pre-feature hashes
+# (format, JSON, song.mid, inspect) and runs the cue check (fit within 1 ms, refusals, inspect fields). Qt-free.
+mg_test_program(mg_core_tests mg2339_cue_check "${PROJECT_SOURCE_DIR}/tests/core_standalone/mg2339_cue_check.cpp")
+target_link_libraries(mg2339_cue_check PRIVATE mg_core)
+mg_apply_flags(mg2339_cue_check)
+add_test(NAME backlog.r8_066.ac01 COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DCHECK=$<TARGET_FILE:mg_core_tests>"
+         "-DFIXTURES=${MG_MGL_FX}/mg2339" "-DOUT=${MG_MGL_OUT}/mg2339" -P "${CMAKE_CURRENT_SOURCE_DIR}/mgl/mg2339_cue.cmake")
+set_tests_properties(backlog.r8_066.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2339_cue: OK" TIMEOUT 300)
 # MG-2695 (extends MG-735): diagnostic messages name the offending text; mgl.compile.no_effect is emitted (specs/2695-*).
 add_test(NAME backlog.r8_422.ac01 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${MG_MGL_OUT}/unknown_mode_mg2695"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_unknown_mode_mg2695.cmake")

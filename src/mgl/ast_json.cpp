@@ -225,13 +225,13 @@ public:
         return std::nullopt;
     }
 
-    // MG-153 transforms array (non-empty when present).
-    std::vector<MotifTransform> transforms(const Json& obj, const std::string& p) {
+    // MG-153 transforms array (non-empty when present). MG-2370: `key` theme_transforms for a section override.
+    std::vector<MotifTransform> transforms(const Json& obj, const std::string& p, const char* key = "transforms") {
         std::vector<MotifTransform> out;
-        const JsonArray* a = array(obj, "transforms", p, true);
+        const JsonArray* a = array(obj, key, p, true);
         if (!a) return out;
         for (std::size_t k = 0; k < a->size(); ++k) {
-            const std::string tp = at(at(p, "transforms"), k);
+            const std::string tp = at(at(p, key), k);
             const Json& e = (*a)[k];
             if (!object(e, tp, "transform", {"axis", "factor", "from", "op", "semitones", "steps", "to"}, {"op"})) continue;
             MotifTransform t;
@@ -389,7 +389,7 @@ public:
         Document d;
         const std::string root;
         object(j, root, "document",
-               {"arrange", "channels", "genre", "harmonies", "key", "meters", "mgl_version", "patches", "phrases", "pickup", "ppq", "scale", "sections", "style", "tempos", "themes", "title", "tracks", "tuning"},
+               {"arrange", "channels", "cue_seconds", "genre", "harmonies", "key", "meters", "mgl_version", "patches", "phrases", "pickup", "ppq", "scale", "sections", "style", "tempos", "themes", "title", "tracks", "tuning"},
                {"mgl_version"});
         if (auto t = string(j, "title", root)) {
             if (t->empty() || t->size() > kMaxTitleBytes) {
@@ -416,6 +416,7 @@ public:
         }
         d.repeatChannels = oneOf(j, "channels", root, {"repeat"}).has_value();  // MG-3546
         d.arrangeEnergy = oneOf(j, "arrange", root, {"energy"}).has_value();  // MG-3756
+        d.cueSeconds = number(j, "cue_seconds", root);  // MG-2339
         d.ppq = integer(j, "ppq", root);
         if (const Json* p = field(j, "pickup", root)) d.pickup = duration(*p, "/pickup");
         if (const Json* k = field(j, "key", root)) {
@@ -576,11 +577,15 @@ public:
             for (std::size_t k = 0; k < ov->size(); ++k) {
                 const std::string op = at(at(p, "overrides"), k);
                 const Json& o = (*ov)[k];
-                if (!object(o, op, "override", {"anchors", "controllers", "density", "engine", "mute", "params", "section", "theme", "variation"}, {"section"})) continue;
+                if (!object(o, op, "override", {"anchors", "controllers", "density", "engine", "mute", "params", "section", "theme", "theme_transforms", "variation"}, {"section"})) continue;
                 SectionOverride so;
                 if (auto v = identifier(o, "section", op)) so.section = *v;
                 so.engine = identifier(o, "engine", op);
                 so.theme = identifier(o, "theme", op);  // MG-617
+                if (o.contains("theme_transforms")) {  // MG-2370: only with a theme
+                    if (!o.contains("theme")) typeError(at(op, "theme_transforms"), "theme_transforms needs a theme", o["theme_transforms"]);
+                    else so.themeTransforms = transforms(o, op, "theme_transforms");
+                }
                 so.density = number(o, "density", op);
                 so.variation = number(o, "variation", op);
                 if (const Json* m = field(o, "mute", op)) {
@@ -635,8 +640,9 @@ public:
                         okMode = false;
                     } else if (*mode == "snap") fs.mode = FollowMode::Snap;
                     else if (*mode == "transpose") fs.mode = FollowMode::Transpose;
+                    else if (*mode == "relative") fs.mode = FollowMode::Relative;  // MG-2592
                     else {
-                        sink_.error("mgl.schema.enum", "unknown follow mode '" + *mode + "'", at(fp, "mode"), {}, "use snap or transpose");
+                        sink_.error("mgl.schema.enum", "unknown follow mode '" + *mode + "'", at(fp, "mode"), {}, "use snap, transpose or relative");
                         okMode = false;
                     }
                 }
@@ -799,6 +805,7 @@ Json toJson(const Document& d) {
     if (d.style) o["style"] = Json(*d.style);  // MG-1959
     if (d.repeatChannels) o["channels"] = Json("repeat");
     if (d.arrangeEnergy) o["arrange"] = Json("energy");
+    if (d.cueSeconds) o["cue_seconds"] = Json(*d.cueSeconds);  // MG-2339
     if (d.ppq) o["ppq"] = Json(*d.ppq);
     if (d.pickup) o["pickup"] = Json(d.pickup->toString());
     if (d.key) {
@@ -979,7 +986,8 @@ Json toJson(const Document& d) {
                 JsonObject f;
                 f["kind"] = Json(t.follow->kind == FollowKind::Harmony ? "harmony" : "track");
                 f["target"] = Json(t.follow->target);
-                if (t.follow->mode) f["mode"] = Json(*t.follow->mode == FollowMode::Transpose ? "transpose" : "snap");
+                if (t.follow->mode)
+                    f["mode"] = Json(*t.follow->mode == FollowMode::Transpose ? "transpose" : *t.follow->mode == FollowMode::Relative ? "relative" : "snap");
                 e["follow"] = Json(std::move(f));
             }
             if (t.registerLow && t.registerHigh) {
@@ -1018,6 +1026,7 @@ Json toJson(const Document& d) {
                     oo["section"] = Json(so.section);
                     if (so.engine) oo["engine"] = Json(*so.engine);
                     if (so.theme) oo["theme"] = Json(*so.theme);  // MG-617
+                    if (!so.themeTransforms.empty()) oo["theme_transforms"] = transformsJson(so.themeTransforms);  // MG-2370
                     if (so.density) oo["density"] = Json(*so.density);
                     if (!so.params.empty()) {
                         JsonObject ps;

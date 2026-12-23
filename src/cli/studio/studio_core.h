@@ -234,6 +234,7 @@ void addAnalyzeLeapsCommand(Registry& r);
 void addAuditCommands(Registry& r);  // MG-677 (R6-043): audit export (src/cli/studio/studio_audit.cpp)
 void addProviderCommands(Registry& r);  // MG-685 (R6-063): provider, consent, budget (src/cli/studio/studio_provider.cpp)
 void addAdherenceCommand(Registry& r);  // MG-668 (R6-007): adherence (src/cli/studio/studio_adherence.cpp)
+void addHarmonyCommand(Registry& r);  // MG-2303: harmony (src/cli/studio/studio_harmony.cpp)
 void addToolSafetyCommands(Registry& r);  // MG-692 (R6-113): toolsafety group (src/mcp/studio/studio_toolsafety*.cpp)
 void addToolSafetyLimitsCommand(Registry& r);  // MG-704 (R6-117): toolsafety limits (src/mcp/studio/studio_toolsafety_limits.cpp)
 void addToolSafetyProposeOnlyCommand(Registry& r);  // MG-699 (R6-115): toolsafety propose-only (src/mcp/studio/studio_toolsafety_propose.cpp)

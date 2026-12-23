@@ -390,6 +390,17 @@ void applyKeyMap(Composition& c, const HarmonyRealization& harm, const MusicalTi
     }
 }
 
+// MG-2370: a transform in its written MGL form ("TRANSPOSE 5", "FRAGMENT 1..4"), for the cell origin.
+std::string writtenTransform(const MotifTransform& t) {
+    if (t.op == "transpose") return "TRANSPOSE " + std::to_string(t.semitones.value_or(0));
+    if (t.op == "diatonic") return "DIATONIC " + std::to_string(t.steps.value_or(0));
+    if (t.op == "invert") return "INVERT " + t.axis.value_or("");
+    if (t.op == "augment" || t.op == "diminish")
+        return std::string(t.op == "augment" ? "AUGMENT " : "DIMINISH ") + (t.factor ? beatToString(*t.factor) : std::string());
+    if (t.op == "fragment") return "FRAGMENT " + std::to_string(t.from.value_or(0)) + ".." + std::to_string(t.to.value_or(0));
+    return "RETROGRADE";
+}
+
 // MG-617: AST path (below the track) of the THEME a section plays: "/overrides/k/theme" when the section's IN block sets
 // THEME, else "/theme".
 std::string overrideThemePath(const TrackStmt& t, const std::string& section) {
@@ -1076,6 +1087,24 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
                 out1.origin = "phrase:" + theme;
             }
             if (!material) continue;  // unresolvable themes and phrases are reported by resolveMotifs
+            // MG-2370: the section's THEME transforms vary a copy of the material; the motif keeps its base identity.
+            const std::vector<MotifNote>* base = material;
+            std::vector<MotifNote> varied;
+            if (!cell.themeTransforms.empty()) {
+                varied = *material;
+                for (std::size_t k = 0; k < cell.themeTransforms.size(); ++k) {
+                    auto r = applyTransform(varied, cell.themeTransforms[k], &c.key);
+                    if (!r.ok()) {
+                        error(ds, r.error().code, "THEME " + theme + " in section " + sec.name + ": " + r.error().message,
+                              themePath + "_transforms/" + std::to_string(k), ts.loc,
+                              "see the MGL motif contract: transforms and their arguments");
+                        return fail();
+                    }
+                    varied = std::move(r.value());
+                    out1.origin += " " + writtenTransform(cell.themeTransforms[k]);
+                }
+                material = &varied;
+            }
             std::vector<std::pair<std::optional<int>, Tick>> items;
             Tick cycle = 0;
             for (const auto& mn : *material) {
@@ -1091,7 +1120,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
             if (cycle <= 0) continue;
             // MG-615: the played theme or phrase is a project motif (once, first use) and its tiled notes carry its id.
             if (std::none_of(c.motifs.begin(), c.motifs.end(), [&](const MotifDef& md) { return md.id == theme; }))
-                c.motifs.push_back(themeMotif(theme, kind, *identity, *material, c.key, tl.ppq()));
+                c.motifs.push_back(themeMotif(theme, kind, *identity, *base, c.key, tl.ppq()));
             // MG-637: DEVELOPMENT develops every second statement (SEQUENTIAL: each statement a scale step further).
             const std::string* development = nullptr;
             std::size_t themeIndex = 0;

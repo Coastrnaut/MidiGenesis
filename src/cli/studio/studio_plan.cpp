@@ -16,6 +16,8 @@
 
 #include "studio_core.h"
 
+#include "midigenesis/analysis/calibration.h"
+#include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/editor.h"
@@ -329,6 +331,35 @@ Result<Json> cmdPlanLint(Invocation& inv) {
     return c->report;
 }
 
+// MG-2304: the melody-category registry metrics (normalized values, registry order) of the song now and of the plan's
+// preview; delta is after - before, null when either side is unknown.
+Json melodyMetricsJson(const Composition& before, const Composition& after, std::uint64_t seed) {
+    const auto a = analysis::computeSymbolicMetrics(before);
+    const auto b = analysis::computeSymbolicMetrics(after);
+    std::map<std::string, const analysis::MetricValue*> afterById;
+    for (const auto& v : b) afterById[v.id] = &v;
+    Json rows = Json::array();
+    for (const auto& v : a) {
+        const analysis::MetricSpec* spec = analysis::findMetricSpec(v.id);
+        if (!spec || spec->category != analysis::MetricCategory::Melody) continue;
+        const auto it = afterById.find(v.id);
+        const analysis::MetricValue* w = it == afterById.end() ? nullptr : it->second;
+        const bool unknownAfter = !w || w->unknown;
+        Json row = Json::object();
+        row["metric"] = v.id;
+        row["before"] = v.unknown ? Json() : Json(v.value);
+        row["after"] = unknownAfter ? Json() : Json(w->value);
+        row["delta"] = v.unknown || unknownAfter ? Json() : Json(w->value - v.value);
+        row["unknown_before"] = v.unknown;
+        row["unknown_after"] = unknownAfter;
+        rows.push(std::move(row));
+    }
+    Json out = Json::object();
+    out["seed"] = Json(seed);
+    out["rows"] = std::move(rows);
+    return out;
+}
+
 Result<Json> cmdPlanDiff(Invocation& inv) {
     auto c = checkedPlan(inv);
     if (!c.ok()) return Result<Json>(c.error());
@@ -348,6 +379,8 @@ Result<Json> cmdPlanDiff(Invocation& inv) {
     out["music_hash"] = musicHash(p->proposed.score);
     out["change"] = changeReport(head->envelope, p->proposed);
     gen::addEngineSwaps(out, p->engineSwaps);  // MG-4278
+    if (inv.params["melody_metrics"].asBool(false))  // MG-2304
+        out["melody_metrics"] = melodyMetricsJson(head->envelope.score, p->proposed.score, seed);
     Json warnings = Json::array();
     for (const auto& w : c->warnings) warnings.push(w);
     out["warnings"] = warnings;
@@ -505,10 +538,15 @@ void addPlanCommands(Registry& r) {
     const std::string diffOutput = std::string(R"js({"type": "object", "required": ["file", "sha256", "seed", "from_hash", "to_hash",
         "music_hash", "change", "warnings"], "properties": {"file": {"type": "string"}, "sha256": {"type": "string"}, "seed": {"type": "integer"},
         "from_hash": {"type": "string"}, "to_hash": {"type": "string"}, "music_hash": {"type": "string"}, "change": )js") +
-                                   changeSchema() + kSwapProps + R"js(, "warnings": {"type": "array", "items": {"type": "string"}}}})js";
+                                   changeSchema() + kSwapProps + R"js(, "warnings": {"type": "array", "items": {"type": "string"}},
+        "melody_metrics": {"type": "object", "required": ["seed", "rows"], "description": "MG-2304, only with --melody-metrics: the melody-category registry metrics before and after (normalized, registry order)",
+            "properties": {"seed": {"type": "integer"}, "rows": {"type": "array", "items": {"type": "object", "required": ["metric", "before", "after", "delta", "unknown_before", "unknown_after"],
+                "properties": {"metric": {"type": "string"}, "unknown_before": {"type": "boolean"}, "unknown_after": {"type": "boolean"}}}}}}}})js";
     add(r, "plan diff", "how the song would change if --mgl FILE were applied with --seed (by track and by section); writes nothing", false,
         cmdPlanDiff,
-        info(closed(branch + ", " + mgl, "\"mgl\""), diffOutput, "read",
+        info(closed(branch + ", " + mgl + R"js(, "melody_metrics": {"type": "boolean", "description": "MG-2304: add the melody-category registry metrics of the song and of the plan's preview, with their deltas (--melody-metrics)"})js",
+                    "\"mgl\""),
+             diffOutput, "read",
              {{{"studio", "plan", "diff", "--mgl", "{song}", "--input", "{song}", "--json"}, 5,
                "a plan with a lint error is refused before any compile (exit 5); a clean plan prints the change by track and section"}},
              "optional"));

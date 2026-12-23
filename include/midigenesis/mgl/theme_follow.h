@@ -34,7 +34,13 @@ bool followsHarmony(const TrackStmt& t);
 // Snap (default): a strong-beat note that is not a chord tone moves to the nearest chord tone (ties: nearer the
 // previous realized note, then lower). Transpose: every note moves by the diatonic steps from the key tonic to the
 // chord root (smallest move, ties down); chord roots outside the scale move chromatically (-6..+5). Notes over no
-// chord stay. Results are folded by octaves into 0..127. Starts, durations, velocities and motif ids are kept.
+// chord stay. Relative (MG-2592): the theme is read against the tonic triad of `key` plus its diatonic seventh; a note on
+// one of those pitch classes is that role (root, third, fifth, seventh) and lands on the same role of the sounding chord
+// (its root nearest the note's reference root, then the chord's own third, fifth or seventh; the seventh of a triad is the
+// root an octave up); any other note in the key's scale is k scale steps above the preceding role note and keeps those k
+// steps from that note's realisation; a note outside the scale keeps its semitones from the preceding role note (the first
+// notes before any role are measured from the reference root). Results are folded by octaves into 0..127. Starts,
+// durations, velocities and motif ids are kept.
 void followHarmony(std::vector<Note>& notes, const std::vector<ChordEvent>& chords, const MusicalTimeline& tl, const KeySignature& key,
                    FollowMode mode);
 

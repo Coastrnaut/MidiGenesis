@@ -56,6 +56,8 @@
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/independent_critic.h"
+#include "midigenesis/pianoroll/edit_latency.h"
+#include "midigenesis/pianoroll/stress.h"
 #include "midigenesis/shell/simple.h"
 
 #ifndef MG_BUILD_PRESET
@@ -286,7 +288,48 @@ std::string applyEdit(Composition& c, int i) {
     return "bench.edit.no_notes";
 }
 
-Json editLatencyJson(int warmup, int iterations) {
+// MG-2500: one-note edits of the notes1m song's lead track, each rebuilt into the scene taking over the untouched tracks,
+// against full rebuilds; fixed counts (3 + 20 active, 2 + 5 full). Timings are left out when `error` is set.
+Json activeTrackEditJson(bool comparable) {
+    Json a = Json::object();
+    a["case"] = "notes1m";
+    a["rule"] = "one note edit on the active track to a rebuilt scene; the scene takes over every untouched track";
+    a["comparable"] = comparable;
+    auto song = roll::makeStressCase("notes1m");
+    const Track* lead = nullptr;
+    if (song.ok())
+        for (const auto& t : song->tracks)
+            if (t.role == TrackRole::Lead) lead = &t;
+    const auto r = song.ok() && lead ? roll::activeTrackEditTiming(song.value(), lead->id, 3, 20, 2, 5) : roll::ActiveTrackEditTiming{};
+    const std::string error = !song.ok() ? song.error().code : !lead ? std::string("roll.edit_latency.no_track") : r.error;
+    a["notes"] = Json(static_cast<std::int64_t>(song.ok() ? r.notes : 0));
+    a["active_track"] = r.activeTrack;
+    a["warmups"] = Json(static_cast<std::int64_t>(3));
+    a["edits"] = Json(static_cast<std::int64_t>(20));
+    a["tracks"] = Json(static_cast<std::int64_t>(r.tracks));
+    a["error"] = error.empty() ? Json() : Json(error);
+    if (error.empty()) {
+        auto stats = [](const roll::EditTimingStats& s) {
+            Json x = Json::object();
+            x["median_ms"] = s.medianMs;
+            x["p95_ms"] = s.p95Ms;
+            x["max_ms"] = s.maxMs;
+            return x;
+        };
+        a["active"] = stats(r.active);
+        Json full = stats(r.full);
+        full["warmups"] = Json(static_cast<std::int64_t>(2));
+        full["edits"] = Json(static_cast<std::int64_t>(5));
+        a["full"] = std::move(full);
+        Json reused = Json::object();
+        reused["min"] = Json(static_cast<std::int64_t>(r.reusedMin));
+        reused["max"] = Json(static_cast<std::int64_t>(r.reusedMax));
+        a["reused"] = std::move(reused);
+    }
+    return a;
+}
+
+Json editLatencyJson(int warmup, int iterations, bool activeTrackEdit, bool comparable) {
     Json out = Json::object();
     const std::string text = syntheticMgl(kLargeBars, kLargeTracks);
     auto song = compileText(text);
@@ -350,6 +393,7 @@ Json editLatencyJson(int warmup, int iterations) {
     out["completion"] = std::move(completion);
     out["edit"] = std::move(edit);
     out["first_playable"] = std::move(first);
+    if (activeTrackEdit) out["active_track_edit"] = activeTrackEditJson(comparable);  // MG-2500
     out["rule"] = "completion, edit latency and time to first playable output are separate numbers; none is a sum or "
                   "combination of the others";
     out["budget_note"] = "budgets are stated, uncalibrated engineering targets; within_budget is a reading, not a pass "
@@ -788,9 +832,11 @@ Result<Json> cmdBenchRun(Invocation& inv) {
     r["large_only"] = largeOnly;
     r["part"] = largeOnly ? std::string("large") : part;
     if (wants("large")) {
-        r["edit_latency"] = editLatencyJson(warmup, iterations);
+        r["edit_latency"] = editLatencyJson(warmup, iterations, inv.params["active_track_edit"].asBool(true), comparable);
         for (const char* k : {"completion", "edit", "first_playable"})
             if (!r["edit_latency"][k]["ok"].asBool()) failed.push(std::string("edit_latency/") + k);
+        if (r["edit_latency"].contains("active_track_edit") && !r["edit_latency"]["active_track_edit"]["error"].isNull())
+            failed.push(std::string("edit_latency/active_track_edit"));  // MG-2500
     }
     if (wants("fixtures")) {
         r["fixture_latency"] = fixtureLatencyJson(grid, warmup, iterations);
@@ -842,6 +888,7 @@ CatalogInfo benchCatalog() {
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "write the report (JSON) to this file"},
         "overwrite": {"type": "boolean", "description": "replace an existing output file"},
         "large_only": {"type": "boolean", "description": "MG-1814: skip the grid cells and engines; time only the large project's edit_latency block"},
+        "active_track_edit": {"type": "boolean", "description": "MG-2500: time one-note edits of the notes1m song's active track against full scene rebuilds in edit_latency.active_track_edit (default true)"},
         "part": {"type": "string", "enum": ["all", "grid", "large", "fixtures", "render"], "description": "MG-3805: measure one part only: the grid cells and engines, the large project's edit_latency, fixture_latency or render_latency (default all)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "grid", "bars", "tracks", "warmup", "iterations", "seed", "build",
         "host", "comparable", "load", "cells", "engines", "peak_working_set_bytes", "invocation", "invocations", "outcome",
@@ -859,7 +906,7 @@ CatalogInfo benchCatalog() {
         "invocation": {"type": "integer", "minimum": 1}, "invocations": {"type": "integer", "minimum": 1},
         "summary": {"type": "object", "description": "invocation-level medians (with merge)"},
         "large_only": {"type": "boolean"},
-        "edit_latency": {"type": "object", "description": "MG-1814: project (128 bars x 8 tracks), completion, edit (p50/p90/p95/p99, edits) and first_playable, each with what, statistic, budget_ms and within_budget; rule; budget_note"},
+        "edit_latency": {"type": "object", "description": "MG-1814: project (128 bars x 8 tracks), completion, edit (p50/p90/p95/p99, edits) and first_playable, each with what, statistic, budget_ms and within_budget; rule; budget_note; MG-2500 active_track_edit (notes1m active-track rebuilds against full rebuilds) unless the params set active_track_edit false"},
         "part": {"type": "string", "enum": ["all", "grid", "large", "fixtures", "render"]},
         "fixture_latency": {"type": "object", "description": "MG-3805: fixtures, one row for each grid cell and the large project, each with its own edit and export timing; rule"},
         "render_latency": {"type": "object", "description": "MG-3805: tail (audible_ms after the last note's end, rendered_ms) and preemption (old_silent and new_audible, each p50/p95/max from the claim); rule; device"},

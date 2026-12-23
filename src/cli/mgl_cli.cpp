@@ -794,6 +794,24 @@ Json previewJson(const mgl::PreviewReport& r) {
         root["planPaths"] = p;
     }
     if (!r.revision.empty()) root["revision"] = r.revision;
+    if (r.cue) {  // MG-2339: plans with CUE only
+        auto r3 = [](double v) { return std::round(v * 1000.0) / 1000.0; };
+        Json secs = Json::array();
+        for (const auto& t : r.sectionTimes) {
+            Json o = Json::object();
+            o["name"] = t.name;
+            o["start_seconds"] = r3(t.startSeconds);
+            o["end_seconds"] = r3(t.endSeconds);
+            secs.push(o);
+        }
+        root["sections"] = secs;
+        Json c = Json::object();
+        c["seconds"] = r3(r.cue->seconds);
+        c["end_seconds"] = r3(r.cue->endSeconds);
+        c["tempo_bpm"] = r3(r.cue->tempoBpm);
+        c["bar"] = r.cue->bar;
+        root["cue"] = c;
+    }
     root["diagnostics"] = diagnosticsJson(r.diagnostics);
     return root;
 }

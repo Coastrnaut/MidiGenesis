@@ -234,6 +234,7 @@ void addBuiltinCommands(Registry& r) {
     addCritiqueConsistencyCommand(r);  // MG-749
     addCritiqueS5aCommands(r);  // MG-1196
     addAdherenceCommand(r);  // MG-668
+    addHarmonyCommand(r);  // MG-2303
     addToolSafetyCommands(r);  // MG-692
     addAlbumExportCommands(r);  // MG-691
     addAlbumRelationsCommand(r);  // MG-759

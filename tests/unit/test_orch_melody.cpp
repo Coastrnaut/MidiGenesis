@@ -8,11 +8,13 @@
 #include <QFile>
 
 #include <algorithm>
+#include <cmath>
 #include <set>
 #include <string>
 #include <vector>
 
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/generators/melodic_expectation.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/semantic.h"
@@ -126,6 +128,7 @@ private slots:
     void lockedNotesSurviveProposal();
     void lockedTrackRefusesProposal();
     void providerHooks();
+    void scoreBasisAndComponents();  // MG-2370 backlog.r8_097.ac02
 };
 
 void TestOrchMelody::hooksAreExactAndInKey() {
@@ -393,6 +396,61 @@ void TestOrchMelody::providerHooks() {
         QVERIFY(!res.provenance.fallbackReason.empty());
         for (const auto& m : res.candidates) QCOMPARE(m.source, std::string("offline"));
         QCOMPARE(res.candidates.front().identity, orch::generateHooks(gMajor()).candidates.front().identity);
+    }
+}
+
+// MG-2370 (PF-5, PF-6): every candidate kind states its score basis, and the stored parts and score match an independent
+// recomputation from the pitches (expectancy of notes 2..n, leap recovery, stable ending on G, B or D in G major;
+// score = round4(0.5e + 0.3lr + 0.2s)); the order is by recomputed score, then id.
+void TestOrchMelody::scoreBasisAndComponents() {
+    const auto r = gMajor();
+    orch::RevisionConstraints rc;
+    rc.preserveHead = 3;
+    const auto leapTheme = notes({67, 76, 79, 77, 76, 74, 72, 71});  // G4 E5 G5 ...: +9 then +3, an unrecovered leap
+    const std::vector<std::pair<const char*, orch::MelodyResult>> kinds = {
+        {"hook", orch::generateHooks(r)},
+        {"phrase_arc", orch::generatePhraseArcs(gMajor(2))},
+        {"contrast", orch::generateContrasts(notes({67, 69, 71, 72, 74, 76, 78, 79}), r)},
+        {"revision", orch::reviseTheme(leapTheme, rc, r)}};
+    for (const auto& [kind, res] : kinds) {
+        QVERIFY2(res.ok(), (std::string(kind) + ": " + res.error.message).c_str());
+        QVERIFY2(!res.candidates.empty(), kind);
+        std::vector<std::pair<double, std::string>> order;
+        for (const auto& m : res.candidates) {
+            QVERIFY2(m.scoreBasis == "model estimate, not listening", (std::string(kind) + " " + m.id).c_str());
+            std::vector<int> p;
+            for (const auto& n : m.notes) p.push_back(*n.pitch);
+            const auto e = gen::expect::lineExpectancy(p);
+            double ex = 1.0;
+            if (e.size() > 1) {
+                ex = 0.0;
+                for (std::size_t i = 1; i < e.size(); ++i) ex += e[i];
+                ex /= static_cast<double>(e.size() - 1);
+            }
+            int leaps = 0, recovered = 0;
+            for (std::size_t i = 1; i < p.size(); ++i) {
+                const int iv = p[i] - p[i - 1];
+                if (std::abs(iv) <= 4) continue;
+                ++leaps;
+                if (i + 1 < p.size()) {
+                    const int next = p[i + 1] - p[i];
+                    if (next != 0 && std::abs(next) <= 2 && (next > 0) != (iv > 0)) ++recovered;
+                }
+            }
+            const double lr = leaps == 0 ? 1.0 : static_cast<double>(recovered) / leaps;
+            const int lastPc = ((p.back() % 12) + 12) % 12;
+            const double stable = (lastPc == 7 || lastPc == 11 || lastPc == 2) ? 1.0 : 0.0;
+            const double score = std::round((0.5 * ex + 0.3 * lr + 0.2 * stable) * 10000.0) / 10000.0;
+            QVERIFY2(std::abs(m.expectancy - ex) < 1e-9, (std::string(kind) + " " + m.id + " expectancy").c_str());
+            QVERIFY2(std::abs(m.leapRecovery - lr) < 1e-9, (std::string(kind) + " " + m.id + " leap recovery").c_str());
+            QVERIFY2(std::abs(m.score - score) < 1e-9, (std::string(kind) + " " + m.id + " score").c_str());
+            if (std::string(kind) == "revision") QVERIFY2(m.leapRecovery < 1.0, m.id.c_str());
+            order.emplace_back(score, m.id);
+        }
+        auto sorted = order;
+        std::stable_sort(sorted.begin(), sorted.end(),
+                         [](const auto& a, const auto& b) { return a.first != b.first ? a.first > b.first : a.second < b.second; });
+        QVERIFY2(sorted == order, (std::string(kind) + ": the order is by score, then id").c_str());
     }
 }
 

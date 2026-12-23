@@ -129,6 +129,11 @@ add_test(NAME backlog.r8_049.ac02 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:
          -P "${PROJECT_SOURCE_DIR}/tests/cli/reproduce_answers.cmake")
 set_tests_properties(backlog.r8_049.ac02 PROPERTIES FIXTURES_REQUIRED cli_bundle PASS_REGULAR_EXPRESSION "reproduce_answers: OK" TIMEOUT 300)
 set_tests_properties(cli.analyze PROPERTIES PASS_REGULAR_EXPRESSION "\"harmony.scale_alignment\"")
+# MG-2288: analyze --markov-compare on a planted plan compiled to a project (targeted; the values are in backlog.r8_015.ac01).
+add_test(NAME cli.analyze_markov_compare COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+         "-DPLAN=${PROJECT_SOURCE_DIR}/tests/cli/fixtures/mg2288-motifs.mgl" "-DWORK=${MG_CLI_OUT}/markov_compare_mg2288"
+         -P "${PROJECT_SOURCE_DIR}/tests/cli/analyze_markov_compare_mg2288.cmake")
+set_tests_properties(cli.analyze_markov_compare PROPERTIES PASS_REGULAR_EXPRESSION "cli.analyze_markov_compare: OK" TIMEOUT 300)
 # MG-617: analyze reports which tracks formed the melody line.
 if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME core.experiment_contract
@@ -1453,6 +1458,14 @@ if(TARGET midigenesis_ws)
         set_tests_properties(${_mg757_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg757_pass}" TIMEOUT 900
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-2710: the cadence options of theory check (--cadence-definitions, --preprocessing, --voice-separation).
+    add_test(NAME backlog.r8_437.ac01
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DRUNNER=$<TARGET_FILE:mg_core_tests>"
+                "-DSONG=${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl" "-DGOLDENS=${PROJECT_SOURCE_DIR}/tests/r6/theory/cli/goldens"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2710"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/theory/cli/theory_mg2710_cli.cmake")
+    set_tests_properties(backlog.r8_437.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "theory_mg2710_cli: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2700: the details view, and one good and one refused call per theory command. MG-2696: the key of bars and sections.
     foreach(_mg2700 details commands key_phrase)
         add_test(NAME cli.studio_theory_${_mg2700}
@@ -1682,6 +1695,21 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenes
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_screen"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/screen/r6_studio_screen.cmake")
     set_tests_properties(cli.r6_studio_screen PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_screen: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
+# MG-2304 AC-1/AC-3: plan diff --melody-metrics and screen --tracks/--features through the real executable.
+if(TARGET midigenesis_ws)
+    add_test(NAME backlog.r8_031.ac01
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}/mg2304"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2304_plan_diff" -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/mg2304/mg2304_plan_diff.cmake")
+    add_test(NAME backlog.r8_031.ac03
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}/mg2304"
+                "-DGOLDEN=${MG_FIXTURE_DIR}/mg2304/golden_all_voice.json"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2304_screen" -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/mg2304/mg2304_screen.cmake")
+    set_tests_properties(backlog.r8_031.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2304_plan_diff: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    set_tests_properties(backlog.r8_031.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "mg2304_screen: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 

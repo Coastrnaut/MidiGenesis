@@ -52,6 +52,7 @@ public:
             if (t.at) s += " AT " + position(*t.at);
             line(s);
         }
+        if (d.cueSeconds) line("CUE " + number(*d.cueSeconds, "/cue_seconds") + " SECONDS");  // MG-2339
         for (std::size_t i = 0; i < d.meters.size(); ++i) {
             const MeterStmt& m = d.meters[i];
             std::string s = meterText(m.numerator, m.denominator, "/meters/" + std::to_string(i));
@@ -268,7 +269,7 @@ private:
         if (t.follow) {
             if (t.follow->kind == FollowKind::Harmony)
                 items.push_back("FOLLOW HARMONY " + nameOnly(t.follow->target, p + "/follow/target") +
-                                (t.follow->mode ? (*t.follow->mode == FollowMode::Transpose ? " TRANSPOSE" : " SNAP") : ""));
+                                (t.follow->mode ? (*t.follow->mode == FollowMode::Transpose ? " TRANSPOSE" : *t.follow->mode == FollowMode::Relative ? " RELATIVE" : " SNAP") : ""));
             else items.push_back("FOLLOW TRACK " + t.follow->target);
         }
         if (t.registerLow && t.registerHigh) items.push_back("REGISTER " + *t.registerLow + ".." + *t.registerHigh);
@@ -297,7 +298,12 @@ private:
             const std::string op = p + "/overrides/" + std::to_string(k);
             std::vector<std::string> ov;
             if (o.engine) ov.push_back("ENGINE " + nameOnly(*o.engine, op + "/engine"));
-            if (o.theme) ov.push_back("THEME " + *o.theme);  // MG-617; MG-880: a keyword is a valid theme name (parser name rule)
+            if (o.theme) {  // MG-617; MG-880: a keyword is a valid theme name (parser name rule)
+                std::string s = "THEME " + *o.theme;
+                for (std::size_t q = 0; q < o.themeTransforms.size(); ++q)  // MG-2370: phrase-item form
+                    s += " " + transform(o.themeTransforms[q], op + "/theme_transforms/" + std::to_string(q));
+                ov.push_back(s);
+            }
             for (const AnchorStmt& n : o.anchors)  // MG-3812
                 ov.push_back("ANCHOR " + n.pitch + " AT " + position(n.at) + " LENGTH " + n.length.toString() +
                              (n.velocity ? " VELOCITY " + std::to_string(*n.velocity) : ""));

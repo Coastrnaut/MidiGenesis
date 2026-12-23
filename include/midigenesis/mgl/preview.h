@@ -6,6 +6,7 @@
 // Inputs are const and never modified. Part of mg_core: no Qt, no I/O.
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -13,6 +14,7 @@
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/diagnostic.h"
+#include "midigenesis/mgl/timeline.h"
 #include "midigenesis/mgl/transaction.h"
 
 namespace mg::gen { class GeneratorRegistry; }
@@ -51,6 +53,12 @@ struct PlannedChange {
     bool operator==(const PlannedChange&) const = default;
 };
 
+// MG-2339: start and end of a plan section in seconds (plans with CUE only).
+struct SectionTime {
+    std::string name;
+    double startSeconds = 0, endSeconds = 0;
+};
+
 struct PreviewReport {
     bool ok = false;
     std::vector<Diagnostic> diagnostics;
@@ -58,6 +66,8 @@ struct PreviewReport {
     std::vector<PlannedChange> changes;
     std::vector<std::string> planPaths;  // dry run: plan JSON pointers the transaction would change
     std::string revision;                // dry run: the project revision that was checked
+    std::vector<SectionTime> sectionTimes;  // MG-2339: plans with CUE only, in plan order
+    std::optional<CueFit> cue;              // MG-2339: plans with CUE only
 };
 
 PreviewReport previewCompile(const Document& doc, const PreviewOptions& options = {});

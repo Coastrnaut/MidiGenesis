@@ -46,6 +46,10 @@ struct CritiqueCitation {
     int bar = 1;         // first bar, 1-based
     int bars = 1;
     double value = 0, typical = 0, deviation = 0;
+    // MG-2672: false when the round's target finding was not in the measured critique (or had no bar): the record says
+    // "located": false and carries no bar or bars, and the citation check refuses it. Contract:
+    // specs/2672-mg-2672-extends-mg-701-frozen-critique-statement-generator-for-check/contracts/critique-round-citation.md.
+    bool located = true;
     bool operator==(const CritiqueCitation&) const = default;
 };
 
@@ -184,6 +188,11 @@ struct CritiqueToolContext {
 // evaluate_metrics {family?}, evaluate_diagnose {metric, max_flagged?}, evaluate_compare {metric?}: strict, read-only,
 // JSON results with "aesthetic_judgement": false and the measurement basis.
 std::vector<ai::ClientTool> critiqueClientTools(const CritiqueToolContext& context);
+
+// MG-2672: the citation a round record stores for the target finding `findingId` of the measured critique `before`:
+// that finding's citation when it is there with a bar, otherwise an unlocated citation (located false; tool critic,
+// the round's metric and track).
+CritiqueCitation roundCitation(const CriticReport& before, const std::string& findingId, const std::string& metric, const std::string& track);
 
 Json critiqueRoundToJson(const CritiqueRoundRecord& r);
 Result<CritiqueRoundRecord> critiqueRoundFromJson(const Json& j);  // orch.critique.record

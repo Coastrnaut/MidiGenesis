@@ -133,7 +133,7 @@ CatalogInfo adherenceCatalog() {
         "realised_key": {"type": "object", "description": "evidence notes_only, key, confidence, rule"},
         "shipped": {"type": "object", "description": "evidence notes_and_final_chord, key, confidence, label shipped"},
         "declared_key": {"type": "string"},
-        "chord_fit": {"type": "object", "description": "threshold, threshold_status uncalibrated, in_outcome false, tracks"},
+        "chord_fit": {"type": "object", "description": "threshold, threshold_status uncalibrated, in_outcome false, tracks (MG-2592: each also chord_beat_chord_tones, chord_beat_changes, chord_beat_reason), sections (MG-2592: [{section, first_bar, last_bar, key, key_source, tracks [{track, in_scale_time}]}] in each section key), groups (MG-2303: melody and voicing {chord_tone_time, tracks, reason})"},
         "inputs": {"type": "object", "description": "plan and brief: {file, sha256}"},
         "findings": {"type": "object", "description": "with --findings: midigenesis.findings/1 {schema, counts, findings}"},
         "baseline": {"type": "object", "description": "with --baseline (MG-2632): defaults, fields [{part, field, requested, default, target_is_default, pass}], attainment {given, passed, given_beyond_default, passed_beyond_default}"},

@@ -8,10 +8,12 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/analysis/harmony_cadence_rows.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/theory/theory.h"
 #include "../music_context.h"
 #include "tool_support.h"
@@ -326,6 +328,36 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
         tx.ops.push_back(std::move(op));
         bars.emplace_back(bar);
     }
+    // MG-2362: the cadence rows (planned, ensemble, goal) of every section that uses the harmony, before and after.
+    auto cadence = [&](Json& r, const mgl::Project& before, const mgl::Project& after) {
+        const auto rows = analysis::harmonyCadenceRows(before, after, name);
+        r["cadence"] = analysis::harmonyCadenceRowsJson(rows);
+        r["truncated"] = Json(rows.truncated);
+        r["cadence_note"] = Json(analysis::kHarmonyCadenceNote);
+    };
+    if (a["preview"].asBool(false)) {
+        // Preview: the same transaction on a copy of the target, kept in memory only; no candidate is stored.
+        mgl::Project work = *target.value().project;
+        const mgl::Project before = work;
+        auto receipt = mgl::applyTransaction(work, tx);
+        if (!receipt.ok) {
+            std::string msg = "transaction refused";
+            for (const auto& d : receipt.diagnostics)
+                if (d.severity == mgl::Severity::Error) { msg = d.code + ": " + d.message; break; }
+            return fail("mcp.workspace.transaction_refused", msg);
+        }
+        if (const auto st = orch::checkLocksBeforeSaving(before.score, work.score); !st.ok())
+            return fail("mcp.workspace.transaction_refused", st.error().code + ": " + st.error().message);
+        Json r = Json::object();
+        r["preview"] = Json(true);
+        r["project_id"] = Json(a["project_id"].asString());
+        r["base_revision"] = Json(receipt.beforeRevision);
+        r["chords_changed"] = Json(static_cast<std::int64_t>(receipt.diff.chordsChanged.size()));
+        cadence(r, before, work);
+        r["provenance"] = provenance("harmony.apply", {{"harmony", Json(name)}, {"bars", Json(std::move(bars))}, {"preview", Json(true)},
+                                                       {"transaction", Json(clip(mgl::transactionToJson(tx).dump(), 8192))}});
+        return ok(std::move(r));
+    }
     auto c = ctx.workspace->createCandidate(a["session_id"].asString(), a["project_id"].asString(), tx, a["candidate_id"].asString(""));
     if (!c.ok()) return fail(c.error());
     const Candidate& cand = *c.value();
@@ -335,6 +367,7 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
     r["base_revision"] = Json(cand.baseRevision);
     r["revision"] = Json(cand.revision);
     r["chords_changed"] = Json(static_cast<std::int64_t>(cand.diff.chordsChanged.size()));
+    cadence(r, *target.value().project, cand.project);
     r["provenance"] = provenance("harmony.apply", {{"harmony", Json(name)}, {"bars", Json(std::move(bars))},
                                                    {"transaction", Json(clip(mgl::transactionToJson(tx).dump(), 8192))}});
     return ok(std::move(r));
@@ -450,11 +483,15 @@ void registerHarmonyTools(ToolRegistry& r) {
             "MGL transaction: all revisions or none, the base revision must match, bars locked in the plan and chords locked in the "
             "score are refused, and neither the project nor any file is changed.",
             objectSchema({{"session_id", parse(kSessionIdSchema)}, {"project_id", parse(kProjectIdSchema)}, {"candidate_id", parse(kCandidateIdSchema)},
-                          {"base_revision", parse(kRevisionSchema)}, {"harmony", stringSchema(1, 64, "harmony name in the plan")}, {"revisions", revs}},
+                          {"base_revision", parse(kRevisionSchema)}, {"harmony", stringSchema(1, 64, "harmony name in the plan")}, {"revisions", revs},
+                          {"preview", parse(R"j({"type":"boolean","description":"MG-2362: true returns the cadence rows without storing a candidate (default false)"})j")}},
                          {"session_id", "project_id", "base_revision", "harmony", "revisions"}),
-            parse(R"({"type":"object","required":["candidate_id","project_id","base_revision","revision","chords_changed","provenance"],"properties":{
-              "candidate_id":{"type":"string","pattern":"^c_[0-9a-f]{32}$"},"project_id":{"type":"string"},"base_revision":{"type":"string"},
-              "revision":{"type":"string"},"chords_changed":{"type":"integer","minimum":0},"provenance":{"type":"object"}}})"),
+            parse(R"j({"type":"object","required":["project_id","base_revision","chords_changed","provenance"],"properties":{
+              "candidate_id":{"type":"string","pattern":"^c_[0-9a-f]{32}$","description":"present unless preview"},"project_id":{"type":"string"},
+              "base_revision":{"type":"string"},"revision":{"type":"string","description":"present unless preview"},
+              "chords_changed":{"type":"integer","minimum":0},"preview":{"type":"boolean"},
+              "cadence":{"type":"array","maxItems":64,"description":"MG-2362: one row per section using the harmony (planned, ensemble, agrees, goal, goal_met; before and after)","items":{"type":"object"}},
+              "truncated":{"type":"boolean"},"cadence_note":{"type":"string"},"provenance":{"type":"object"}}})j"),
             {"candidate.write", "score.read"}, SideEffect::CandidateWrite, apply);
 }
 

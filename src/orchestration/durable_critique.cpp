@@ -38,8 +38,12 @@ Json citationToJson(const CritiqueCitation& c) {
     j["metric"] = c.metric;
     j["kind"] = c.kind;
     j["track"] = c.track;
-    j["bar"] = c.bar;
-    j["bars"] = c.bars;
+    if (c.located) {
+        j["bar"] = c.bar;
+        j["bars"] = c.bars;
+    } else {
+        j["located"] = false;  // MG-2672: no bar for a round whose target was not found
+    }
     j["value"] = c.value;
     j["typical"] = c.typical;
     j["deviation"] = c.deviation;
@@ -52,8 +56,11 @@ CritiqueCitation citationFromJson(const Json& j) {
     c.metric = j["metric"].asString();
     c.kind = j["kind"].asString();
     c.track = j["track"].asString();
-    c.bar = static_cast<int>(j["bar"].asInt(1));
-    c.bars = static_cast<int>(j["bars"].asInt(1));
+    c.located = j["located"].asBool(true);  // MG-2672: absent in older records = located
+    if (c.located) {
+        c.bar = static_cast<int>(j["bar"].asInt(1));
+        c.bars = static_cast<int>(j["bars"].asInt(1));
+    }
     c.value = j["value"].asDouble();
     c.typical = j["typical"].asDouble();
     c.deviation = j["deviation"].asDouble();
@@ -520,7 +527,7 @@ Result<CritiqueLoopState> DurableCritiqueLoop::run(const CritiqueLoopConfig& con
         rec.reason = ir.reason;
         rec.findingId = ir.findingId;
         const CriticReport before = measureNow(current);
-        if (const CriticFinding* f = findFinding(before, ir.findingId)) rec.citation = citationOf(*f);
+        rec.citation = roundCitation(before, ir.findingId, ir.metric, ir.track);
         rec.loadBefore = ir.before.load;
         rec.loadAfter = ir.after.load;
         rec.findingsBefore = ir.before.findings;
@@ -622,8 +629,20 @@ Result<CritiqueLoopState> DurableCritiqueLoop::run(const CritiqueLoopConfig& con
 
 // ---------------- citations ----------------
 
+CritiqueCitation roundCitation(const CriticReport& before, const std::string& findingId, const std::string& metric, const std::string& track) {
+    const CriticFinding* found = findFinding(before, findingId);
+    if (found && found->bar >= 1 && found->bars >= 1) return citationOf(*found);
+    // MG-2672: the target is not in the measured critique (or has no bar): the record carries no bar
+    CritiqueCitation c = found ? citationOf(*found) : CritiqueCitation{"critic", metric, "", track};
+    c.located = false;
+    c.bar = 1;
+    c.bars = 1;
+    return c;
+}
+
 Status verifyFindingCitation(const Composition& score, const CritiqueCitation& c, const std::vector<IntentConstraint>& constraints,
                              const CriticOptions& options) {
+    if (!c.located) return Status::fail("orch.critique.citation", "the citation is not located");  // MG-2672
     CriticInput in;
     in.score = score;
     in.constraints = constraints;
@@ -639,6 +658,7 @@ Status verifyFindingCitation(const Composition& score, const CritiqueCitation& c
 }
 
 Status verifyToolCitation(const Composition& score, const CritiqueCitation& c) {
+    if (!c.located) return Status::fail("orch.critique.citation", "the citation is not located");  // MG-2672
     auto loc = analysis::localizeMetric(score, c.metric);
     if (!loc.ok()) return Status::fail("orch.critique.citation", "metric " + c.metric + " cannot be localized");
     for (const auto& s : loc.value().slices) {

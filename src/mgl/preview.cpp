@@ -90,6 +90,16 @@ PreviewReport previewCompileImpl(const Document& doc, const PreviewOptions& opti
     for (const auto& s : doc.sections) e.bars += s.bars;
     e.ticks = a.endTick;
     e.seconds = a.endSeconds;
+    if (tl.cueFit()) {  // MG-2339
+        rep.cue = *tl.cueFit();
+        const TimeMap tm = tl.timeMap();
+        int bar = 1;
+        for (const auto& sec : doc.sections) {
+            auto s0 = tl.barStart(bar), s1 = tl.barStart(bar + std::max(sec.bars, 0));
+            if (s0.ok() && s1.ok()) rep.sectionTimes.push_back({sec.name, tm.tickToSeconds(s0.value()), tm.tickToSeconds(s1.value())});
+            bar += std::max(sec.bars, 0);
+        }
+    }
     e.tracks = doc.tracks.size();
     e.sections = doc.sections.size();
     e.chords = harm.spans.size();

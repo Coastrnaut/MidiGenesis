@@ -41,6 +41,9 @@ struct MelodyRequest {
 };
 inline constexpr double kMinHookStrongBeatChordTones = 0.9;  // lab prompt kit K5 guard
 
+// MG-2370: what a candidate's score is: a model estimate from the notes, never a listening result.
+inline constexpr const char* kMelodyScoreBasis = "model estimate, not listening";
+
 struct MelodyCandidate {
     std::string id;  // e.g. "hook-1"
     CandidateKind kind = CandidateKind::Hook;
@@ -55,6 +58,7 @@ struct MelodyCandidate {
     double score = 0;        // ranking score (higher first)
     std::string rationale;
     std::string source = "offline";  // offline | mock | model
+    std::string scoreBasis = kMelodyScoreBasis;  // MG-2370
 };
 
 struct MelodyError {

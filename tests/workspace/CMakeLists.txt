@@ -281,6 +281,12 @@ target_link_libraries(durable_critique_core_check PRIVATE mg_core)
 mg_apply_flags(durable_critique_core_check)
 add_test(NAME core.durable_critique_standalone COMMAND mg_core_tests durable_critique_core_check)
 set_tests_properties(core.durable_critique_standalone PROPERTIES PASS_REGULAR_EXPRESSION "durable_critique_check: OK")
+# MG-2672: a critique round whose target finding is not in the measured critique carries no bar (record, check, view).
+mg_test_program(mg_core_tests mg2672_unlocated_critique_check core_standalone/mg2672_unlocated_critique_check.cpp)
+target_link_libraries(mg2672_unlocated_critique_check PRIVATE mg_core)
+mg_apply_flags(mg2672_unlocated_critique_check)
+add_test(NAME backlog.r8_399.ac01 COMMAND mg_core_tests mg2672_unlocated_critique_check)
+set_tests_properties(backlog.r8_399.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2672_unlocated_critique_check: OK" TIMEOUT 300)
 
 # MG-2301: intentional exception bars kept by the critique loop (specs/2301-mg-2301-extends-mg-067-ai-critic).
 mg_test_program(mg_core_tests critique_exception_check core_standalone/critique_exception_check.cpp)

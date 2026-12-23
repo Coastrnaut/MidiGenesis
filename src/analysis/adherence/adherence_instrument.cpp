@@ -2,6 +2,7 @@
 // brief, the instrument plan from MGL, the plan-vs-brief and score-vs-targets report and the requested-form check.
 // See brief_adherence.h. Read-only, deterministic, offline, Qt-free.
 #include "midigenesis/analysis/brief_adherence.h"
+#include "midigenesis/analysis/chord_beat_fit.h"
 #include "midigenesis/analysis/chord_fit_span.h"
 
 #include <algorithm>
@@ -522,9 +523,27 @@ Result<Json> adherenceInstrumentJson(const AdherenceTargets* brief, const Instru
     JsonArray tracks;
     // MG-2039: the span reading beside the onset one (same tracks, same order), descriptive and without a pass line.
     const auto spans = spanChordFitByTrack(score, harmonicSettingsFrom(score));
+    // MG-2592: the chord-beat share per track and the section-key scale rows (same tracks, same order), descriptive.
+    const auto beats = chordBeatAndSectionScaleFit(score, harmonicSettingsFrom(score));
     std::size_t spanIndex = 0;
+    // MG-2303: melody (lead) and voicing (chords, pad, piano, strings, guitar) shares apart, weighted by the covered ticks.
+    struct GroupAcc { double weighted = 0, covered = 0; JsonArray names; };
+    GroupAcc melody, voicing;
     for (const auto& t : melodyChordFitByTrack(score, harmonicSettingsFrom(score))) {
+        {
+            const SpanChordFit* gs = spanIndex < spans.size() ? &spans[spanIndex] : nullptr;
+            const bool isMelody = t.role == "lead";
+            const bool isVoicing = t.role == "chords" || t.role == "pad" || t.role == "piano" || t.role == "strings" || t.role == "guitar";
+            if (isMelody || isVoicing) {
+                GroupAcc& g = isMelody ? melody : voicing;
+                g.names.emplace_back(t.track);
+                const double cov = gs ? double(gs->coveredTicks) : 0.0;
+                g.weighted += t.chordToneTime * cov;
+                g.covered += cov;
+            }
+        }
         const SpanChordFit* sp = spanIndex < spans.size() ? &spans[spanIndex] : nullptr;
+        const ChordBeatFit* cb = spanIndex < beats.tracks.size() ? &beats.tracks[spanIndex] : nullptr;
         ++spanIndex;
         Json o = Json::object();
         o["track"] = Json(t.track);
@@ -547,11 +566,25 @@ Result<Json> adherenceInstrumentJson(const AdherenceTargets* brief, const Instru
             o["uncovered_ticks"] = sp ? Json(static_cast<std::int64_t>(sp->uncoveredTicks)) : Json();
         }
         o["in_scale_time"] = Json(round6(t.inScaleTime));
+        o["chord_beat_chord_tones"] = cb && cb->chordTones ? Json(round6(*cb->chordTones)) : Json();
+        o["chord_beat_changes"] = Json(static_cast<std::int64_t>(cb ? cb->changes : 0));
+        o["chord_beat_reason"] = cb && !cb->reason.empty() ? Json(cb->reason) : Json();
         tracks.push_back(std::move(o));
     }
+    auto group = [&](GroupAcc& g, const char* none) {
+        Json o = Json::object();
+        const bool noChords = score.chords.empty();
+        o["chord_tone_time"] = !noChords && g.covered > 0 ? Json(round6(g.weighted / g.covered)) : Json();
+        o["tracks"] = Json(std::move(g.names));
+        o["reason"] = noChords ? Json("no chord map") : o["tracks"].asArray().empty() ? Json(none) : Json();
+        return o;
+    };
+    Json groups = Json::object();
+    groups["melody"] = group(melody, "no melody track");
+    groups["voicing"] = group(voicing, "no voicing track");
     out["chord_fit"] = Json(JsonObject{{"threshold", Json(kChordFitThreshold)}, {"threshold_status", Json("uncalibrated")},
                                        {"in_outcome", Json(false)}, {"tracks", Json(std::move(tracks))},
-                                       {"span_pass_line", Json()},
+                                       {"span_pass_line", Json()}, {"sections", sectionScaleJson(beats.sections)}, {"groups", std::move(groups)},
                                        {"span_note", Json("span_chord_tone_time follows each note through every chord sounding under it "
                                                           "(time-weighted); no pass line until research calibrates one. chord_tone_time "
                                                           "judges the whole note by the chord at its onset (the frozen E29 reading, 0.5 line)")}});
