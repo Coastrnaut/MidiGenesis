@@ -2762,7 +2762,9 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
         statusBar()->showMessage(tr("Not accepted (%1): %2").arg(doc_->lastErrorCode(), why));
         return false;
     }
-    statusBar()->showMessage(tr("Candidate accepted as a new version; the candidate itself is kept unchanged."));
+    QString done = tr("Candidate accepted as a new version; the candidate itself is kept unchanged.");
+    if (const QString note = doc_->lastPromotionNote(); !note.isEmpty()) done += " " + note;  // MG-4112 (reader K)
+    statusBar()->showMessage(done);
     return true;
 }
 

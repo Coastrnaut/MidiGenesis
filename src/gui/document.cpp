@@ -10,6 +10,7 @@
 #include <chrono>
 #include <future>
 #include <map>
+#include <atomic>
 #include <mutex>
 #include <thread>
 
@@ -951,6 +952,13 @@ std::optional<ws::StagedPromotion> StudioDocument::stagePromotion(const QString&
     return std::move(s).take();
 }
 
+namespace {
+std::atomic<bool>& acceptedRecordFails() {  // MG-4112 test seam (setAcceptedRecordFailsForTest)
+    static std::atomic<bool> fails{false};
+    return fails;
+}
+}  // namespace
+
 bool StudioDocument::acceptPromotion(const ws::StagedPromotion& staged, const QString& label, QString* error) {
     if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("Promoting needs a song workspace."), error);
     if (auto g = ws::requireOrigin(ws_->bridge->head().branch, staged.merge.target.id, staged.merge.target.name); !g.ok())
@@ -961,8 +969,16 @@ bool StudioDocument::acceptPromotion(const ws::StagedPromotion& staged, const QS
         if (c.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) emit changed();
         return fail(qs(c.error().code), qs(c.error().message), error);
     }
-    if (auto rec = recordProposalAccepted(staged.candidate.str(), ws_->bridge->head().revision.id.str()); !rec.ok())
+    promotionNote_.clear();
+    Status rec = acceptedRecordFails().load()
+                     ? Status::fail("doc.test.record_fails", "the accepted record was made to fail by the test seam")
+                     : recordProposalAccepted(staged.candidate.str(), ws_->bridge->head().revision.id.str());
+    if (!rec.ok()) {
+        // MG-4112 (reader K): the music is stored; the person is told the proposal is still listed as staged, and why.
         qWarning("the candidate was accepted but its accepted proposal record could not be written: %s", rec.error().code.c_str());
+        promotionNote_ = tr("Its proposal could not be marked accepted (%1: %2), so it is still listed as staged.")
+                             .arg(qs(rec.error().code), qs(rec.error().message));
+    }
     ok();
     emit changed();
     return true;
@@ -1286,6 +1302,8 @@ std::function<void()> songCheckHold() {
     return songCheckHoldSlot();
 }
 }  // namespace
+
+void StudioDocument::setAcceptedRecordFailsForTest(bool fails) { acceptedRecordFails().store(fails); }
 
 void StudioDocument::setSongCheckHoldForTest(std::function<void()> hold) {
     std::lock_guard<std::mutex> g(songCheckHoldMutex());

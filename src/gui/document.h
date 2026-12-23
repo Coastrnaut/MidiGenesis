@@ -243,6 +243,11 @@ public:
     // The person's acceptance of a clean staged promotion on the active branch (pending edit stored first).
     // Refusals: ws.merge.conflicts, ws.bridge.*, ws.service.{stale,locked,read_only}.
     bool acceptPromotion(const ws::StagedPromotion& staged, const QString& label, QString* error = nullptr);
+    // MG-4112 (reader K): after an accepted promotion, a sentence for the person when the proposal's accepted record could
+    // not be written (the music is stored; the proposal is still listed as staged); empty when it was written.
+    QString lastPromotionNote() const { return promotionNote_; }
+    // Test seam: the next accepted records fail to be written while set.
+    static void setAcceptedRecordFailsForTest(bool fails);
 
     // ---- MG-328 plan semantics ----
     struct PlanStatus {
@@ -389,6 +394,7 @@ private:
     OpenWait openWait_;  // MG-4049
     bool opening_ = false;         // MG-4049: an open runs (a second one is refused, doc.open.busy)
     bool upgradedInOpen_ = false;  // MG-4049: this open upgraded the song file; Cancel is no longer offered
+    QString promotionNote_;        // MG-4112: the last promotion's unwritten accepted record, said to the person
     struct WorkspaceLink;
     bool fail(const QString& code, const QString& message, QString* error);
     void ok();

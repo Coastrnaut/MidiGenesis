@@ -1565,7 +1565,8 @@ if(MIDIGENESIS_BUILD_QT)
     # the command line in process and the studio window offscreen; song folders in a temporary directory; no provider).
     foreach(_pa "backlog.mg4112.ac01_accept_on_command_line;acceptOnCommandLine"
                 "backlog.mg4112.ac01_branch_merge;branchMerge"
-                "backlog.mg4112.ac01_accept_in_studio;acceptInStudio")
+                "backlog.mg4112.ac01_accept_in_studio;acceptInStudio"
+                "backlog.mg4112.ac04_record_not_written_told;recordNotWrittenTold")
         list(GET _pa 0 _pa_name)
         list(GET _pa 1 _pa_slot)
         add_test(NAME ${_pa_name} COMMAND mg_studio_tests test_mg4112_part_accepted_with_plan ${_pa_slot})

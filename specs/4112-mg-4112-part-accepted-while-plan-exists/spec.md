@@ -91,6 +91,8 @@ After the acceptance of User Story 1, the list of proposals shows that proposal 
 - The current side compiled a different plan after the branch was made, and the incoming side only detached the plan it
   started from: no plan conflict; the target keeps its own plan.
 - A dry run of the acceptance reports the same result and writes nothing.
+- The window stores the accepted music but cannot write the proposal's accepted record: the person is told that the
+  proposal is still listed as staged, and why (round 3, reader K).
 
 ## Requirements *(mandatory)*
 
@@ -106,7 +108,8 @@ After the acceptance of User Story 1, the list of proposals shows that proposal 
 - **FR-004**: Plans MUST still never be merged: a real plan change on the incoming side (with or without a change on the
   current side) MUST stay a plan conflict with its question, whose only answer is that the target keeps its own plan
   (plan=keep_current); nothing is written until it is answered.
-- **FR-005**: The accepted proposal MUST be listed as accepted, not as staged.
+- **FR-005**: The accepted proposal MUST be listed as accepted, not as staged. When the studio window cannot write that
+  record after storing the music, it MUST say so with the reason (the proposal then stays listed as staged).
 - **FR-006**: Locked material and stale bases MUST still be refused as today.
 - **FR-007**: The acceptance test MUST go the person's way: the studio command line run in process and the studio window
   offscreen, with no provider and no network; a planted fault (today's comparison, which counts the attached or detached

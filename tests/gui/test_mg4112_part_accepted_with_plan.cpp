@@ -3,7 +3,8 @@
 // accepted), merged with `studio branch merge`, and promoted in the studio window (Promote candidate, stage), each on its
 // own song folder in a temporary directory. None of them asks the plan question, and the song shows its plan detached
 // afterwards. A stale reviewed head is still refused. The command line runs in process (mg::wscli::run); the window
-// runs offscreen; no provider, no network.
+// runs offscreen; no provider, no network. Reader K (round 3): when the accepted record cannot be written (a test seam), the
+// window says the proposal is still listed as staged and why (recordNotWrittenTold).
 #include "mg_test_main.h"
 #include <QStatusBar>
 #include <QTemporaryDir>
@@ -97,6 +98,7 @@ private slots:
     void acceptOnCommandLine();
     void branchMerge();
     void acceptInStudio();
+    void recordNotWrittenTold();
 };
 
 void TestMg4112PartAcceptedWithPlan::acceptOnCommandLine() {
@@ -186,6 +188,43 @@ void TestMg4112PartAcceptedWithPlan::acceptInStudio() {
     for (const char* k : {"role", "task", "base_revision", "candidate_branch", "candidate_hash", "tool"})
         QCOMPARE(QString::fromStdString(after[k].dump()), QString::fromStdString(before[k].dump()));
     qInfo("mg4112 ac03 studio: proposal %s listed accepted at %s", s.proposal.c_str(), newHead.c_str());
+}
+
+// Reader K (round 3): when the window promotes the candidate but the proposal's accepted record cannot be written, the
+// music is still stored as a new version and the person is told that the proposal is still listed as staged, and why.
+void TestMg4112PartAcceptedWithPlan::recordNotWrittenTold() {
+    QTemporaryDir tmp;
+    Song s;
+    QString why;
+    QVERIFY2(makeSong(u8(tmp.filePath("song")), s, &why), qPrintable(why));
+    auto listed = [&](const char* state) {
+        const Json list = runWs({"studio", "proposals", "list", "--project", s.dir, "--json"}).json()["result"]["proposals"];
+        for (const auto& p : list.asArray())
+            if (p["id"].asString() == s.proposal && p["state"].asString() == state) return true;
+        return false;
+    };
+    QVERIFY(listed("staged"));
+    struct Restore {
+        ~Restore() { StudioDocument::setAcceptedRecordFailsForTest(false); }
+    } restore;
+    StudioDocument::setAcceptedRecordFailsForTest(true);
+    QString message;
+    std::string newHead;
+    {
+        MainWindow w(opts(tmp, tmp.filePath("song")));
+        auto* doc = w.document();
+        QVERIFY(doc->attached());
+        QVERIFY(w.promoteCandidateInteractive(QString::fromStdString(s.proposal), "stage"));
+        message = w.statusBar()->currentMessage();
+        newHead = doc->bridge()->head().revision.id.str();
+        QVERIFY(QString::fromStdString(newHead) != QString::fromStdString(s.head));  // the music is stored
+    }
+    QVERIFY2(message.contains("Candidate accepted"), qPrintable(message));
+    QVERIFY2(message.contains("still listed as staged"), qPrintable(message));
+    QVERIFY2(message.contains("doc.test.record_fails"), qPrintable(message));
+    QVERIFY(listed("staged"));  // what the person was told is what the list shows
+    QVERIFY(!listed("accepted"));
+    qInfo("mg4112 ac04 studio: record not written; the person is told: %s", qPrintable(message));
 }
 
 MG_QTEST_MAIN(test_mg4112_part_accepted_with_plan, TestMg4112PartAcceptedWithPlan)
