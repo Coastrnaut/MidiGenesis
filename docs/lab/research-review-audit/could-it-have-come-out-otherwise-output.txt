@@ -1,0 +1,70 @@
+== E50 (control)
+codes: 83 | could change: 3 | changed: 3
+== E11 (control)
+pools: 48 | all four rankers have the same pass value: 48
+adherence calls per pool: {1} (one pass value, given to all four rankers: e11.cpp, censusPool)
+== E44
+song x seed cells: 120 | cells where two engine families gave the same notes: 5
+songs with fewer than 20 different versions: {'main-06': 15, 'main-10': 12, 'main-12': 12, 'main-14': 16, 'main-15': 16, 'main-22': 12, 'main-23': 12, 'main-24': 12}
+== E02
+arm x song cells where all five seeds give the same segments and score: 120 of 120
+flat songs with one segment only: 24
+full songs above 0: 14
+full songs with one segment only: 3
+register arm: songs with the same score as full: 24 | same segments too: 24
+theme arm: songs with the same score as full: 16
+  changed copy: only 14 songs above 0 -> p 0.00006 (its own family), 0.00079 (across 17 tests)
+  changed copy: only 8 songs above 0 -> p 0.00391 (its own family), 0.04297 (across 17 tests)
+  changed copy: only 7 songs above 0 -> p 0.00781 (its own family), 0.08594 (across 17 tests)
+  changed copy: only 5 songs above 0 -> p 0.03125 (its own family), 0.34375 (across 17 tests)
+  changed copy: only 4 songs above 0 -> p 0.06250 (its own family), 0.62500 (across 17 tests)
+== E04
+cases: 670 | with a score of exactly 1.0, by change: {'transpose': 96, 're_rhythm': 96, 'ornament': 94, 'inner_voice': 96, 'reharmonise': 96, 'augment': 96, 'fragment': 12}
+cases of the six changes other than fragment below 1.0: 0
+  changed copy: missed changes [] -> mean recall 1.000, p nan
+  changed copy: missed changes ['inner_voice'] -> mean recall 0.857, p 2.3747211909022687e-38
+  changed copy: missed changes ['inner_voice', 'augment'] -> mean recall 0.713, p 1.0
+  the second detector, which finds no inner-voice copy: found 574 of 670 | mean recall 0.857 | p by the same rule 2.3747211909022687e-38
+== E05
+invalid items: 600 | different texts: 471 | classes: 12
+different texts by class: {'bad_chord': 24, 'bad_key': 46, 'bad_meter': 41, 'bad_note': 46, 'bad_register': 41, 'duplicate_track': 43, 'rhythm_count': 26, 'tempo_range': 41, 'unbalanced_brace': 50, 'undefined_theme': 28, 'unknown_engine': 41, 'unknown_keyword': 44}
+most false passes that still meet p < 0.05: 20
+  changed copy: 33 false passes -> p 0.749
+  changed copy: 50 false passes -> p 1.000
+== E06
+edits beside a lock: 300 {'before_velocity': 76, 'after_velocity': 76, 'before_touch': 74, 'after_pitch': 74}
+different (song, lock, note, kind): 297
+most refusals that still meet p < 0.05: 21
+  changed copy: all 74 edits that end where the lock starts are refused -> p 1.000
+== E08
+killed: 595 | new version already there: 163 | old version: 432
+earliest kill with the new version there, ms: {'commit': 21.8, 'branch_commit': 23.9, 'merge': 28.0}
+old version, killed before that moment: 203 | later: 229
+kills before the earliest new version of any kind: 190
+  changed copy: one lost version -> loss_count 1, the rule asks for 0: fails
+== E47
+class: pairs, named, named before the fault too, newly named, no finding (0 against 0), random locator sure to hit (1 against 1), mean named minus random
+  bass_non_chord_tones: 48 47 26 21 1 11 0.174
+  density_spike: 48 23 22 1 12 4 0.03
+  flattened_velocity: 48 32 22 10 5 6 0.132
+  leap_insertion: 45 42 37 5 1 21 0.062
+  off_key_notes: 48 48 33 15 0 30 0.111
+  register_collision: 46 21 21 0 24 0 0.113
+  all: 283 213 161 52 43 72 0.104
+register collision: moved notes 534 | moved by whole octaves only: 534
+register collision: songs with the same number of findings at both sizes: 23 of 23
+  as recorded -> mean 0.107, p 0.000139
+  changed copy: the critic names only what it named before the fault -> mean -0.072, p 0.981675
+  songs where more, equal, fewer places are named after the fault than before: 18 6 0
+== E10
+guard on and off give the same composite and the same checks: 72 of 72
+song files of the two arms that are the same bytes: 72 of 72
+cells where a check differs between the arms: {'plan_vs_brief.key': 0, 'plan_vs_brief.length': 0, 'plan_vs_brief.metre': 0, 'plan_vs_brief.sections': 0, 'plan_vs_brief.tempo': 0, 'score_vs_plan.chords': 0, 'score_vs_plan.key': 4, 'score_vs_plan.length': 0, 'score_vs_plan.metre': 0, 'score_vs_plan.sections': 0, 'score_vs_plan.tempo': 0}
+== E03
+songs: 24 | different swing curves (measured value at each setting and seed): 2
+different curves at the first seed: [('(0.5, 0.516666667, 0.533333333, 0.55, 0.566666667, 0.583333333, 0.6, 0.616666667, 0.633333333, 0.65, 0.666666667)', 22), ('(0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5)', 2)]
+swing rho values: Counter({1.0: 22, 0.0: 2})
+== E59
+  chord: 72 controls, 46 different files
+  arpeggio: 72 controls, 46 different files
+  random: 72 controls, 69 different files
