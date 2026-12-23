@@ -1017,7 +1017,8 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "lane": {"type": "object", "description": "with --lane offline: name, stages_run, stages_skipped (stage, reason), outbound_connections 0"},
     "prerequisites": {"type": "array", "items": {"type": "object"}, "description": "with --dry-run when a plan request would be sent (also in the error result of a consent or budget refusal): brief, provider, consent and budget, each name, status (ok, refused, not_checked) and detail"},
     "refused_plan": {"type": "object", "description": "after a plan refused after its one repair turn (error result; also with --fallback offline): attempt, text_sha256, lines, located (code, where, message), reasons, repair_turns_used, repair_limit"},
-    "received": {"type": "object", "description": "MG-4205: after a plan reply cut at the output limit (error result; also with --fallback offline): text, bytes, sha256, stop_reason, turn; the text is returned here once and is not kept in the song"},
+    "received": {"type": "object", "description": "MG-4205, MG-4363: a plan reply that arrived and was neither used nor kept (cut, not a JSON object, or any error after it; error result, also with --fallback offline): text, bytes, sha256, stop_reason, turn, usable; the text is returned here once and is not kept in the song"},
+    "received_earlier": {"type": "array", "items": {"type": "object"}, "description": "MG-4363: the replies before `received`, in turn order, when two or more were neither used nor kept"},
     "replies": {"type": "array", "items": {"type": "object"}, "description": "MG-4205, error result of a failed plan request: turn, stop_reason, fence_removed of each delivered reply (also plan.replies)"},
     "output": {"type": "object"}, "plan_output": {"type": "object"}}})js";
 
