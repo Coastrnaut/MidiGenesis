@@ -62,3 +62,21 @@ MVP = 3030b (the two docks), then 3030a (the check). About 3.5 h; split as propo
 ## Phase 5: Convergence
 
 - [X] T012 Show "No sections yet: add sections in the Section inspector." in src/gui/boundary_cadence_panel.cpp when the song has notes but no section ends, and check it in tests/gui/test_studio_docks_mg3030.cpp per US1/AC4 (partial) Done 2026-12-22 (the report is empty without sections, src/analysis/section_cadence readAll skips no section); its run waits for the combined build.
+
+## Convergence table (read 2026-12-22, not yet run: the slot may not build or test now)
+
+| Item | Where it is met | Test | Gap |
+|------|-----------------|------|-----|
+| FR-001 Boundary cadences on Arrange, tabbed with the Harmony lane, professional, keyboard, Panels tab, palette | src/gui/studio_shell.cpp:1029, :1823; src/shell/layout.cpp:35, :75; resources/ux/ia-catalogue.json:1123 | test_studio_docks_mg3030 twoPanelsDocked (:125) | run pending |
+| FR-002 Punch joins on Edit beside the Section inspector, following the shared selection | src/gui/studio_shell.cpp:1006-1017; src/gui/punch_join_panel.cpp:41 | twoPanelsDocked (range set, cleared) | run pending |
+| FR-003 empty states, help rows, catalogue entries | src/gui/panel_help.cpp:272-273; src/gui/boundary_cadence_panel.cpp:49; src/shell/levels.cpp:77; ia-catalogue.md and panel-reference.md regenerated | twoPanelsDocked (no-sections sentence); governance.ia_catalogue, docs.panel_reference | run pending |
+| FR-004 no "Not docked yet" note | 36 src/gui headers rewritten | governance.panels_docked | run pending (prediction: 0 notes) |
+| FR-005 the check, no allow-list | tools/repo_check/checks/panels_docked.cpp; tests/repo_check/batches/mg-3030.cmake | governance.panels_docked | run pending (prediction: 72 panels, 0 unbuilt) |
+| FR-006 planted inputs fail | panels_docked.cpp self-test cases note, unbuilt, tests-only, not-a-build | governance.panels_docked_selftest | run pending |
+| FR-007 read only; old layouts keep them hidden | src/gui/studio_shell.cpp:187, :1592-1594 | twoPanelsDocked (song unchanged), oldLayoutKeepsThemHidden (:212) | run pending |
+| FR-008 menu letters, keyboard.md | studio_shell.cpp:1823-1826 (D, U); tools/repo_check/data/ux/keyboard.md | gui.menu_letters_free, test_keyboard_action_map | run pending |
+| SC-001 36 -> 0 notes | as FR-004 | governance.panels_docked | run pending |
+| SC-002 2 of 2 docks open by keyboard with content | as FR-001/FR-002 | twoPanelsDocked | run pending |
+| SC-003 3 of 3 outcomes | as FR-005/FR-006 | both governance tests | run pending |
+| SC-004 old layouts unchanged | studio_shell.cpp:1592 hides only the two new docks | oldLayoutKeepsThemHidden; test_studio_pages layoutPerPageAndLevel | run pending |
+| AC-1 (US1 1-4, US2 1-3), PF-4 | as above; PF-4 removes the dock from a built window | plantedMissingDock (:244) | run pending |
