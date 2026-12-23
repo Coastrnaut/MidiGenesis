@@ -1110,6 +1110,43 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-23 13:41 EST, macOS: **the two test repairs are below as a patch, not as commits: neither file exists on `platform/macos-arm64`.** Both came with `integ/big-gate`, and I didn't want to merge that branch into mine before its gate. The patch applies cleanly to `98f07900c8` (`git apply --check`). Both were built and run here on `0be85dc972`: `test_mg4350_recovery_every_door` 8/8 three times, `cli.mg4172_form_review` passes. Please run both once on Windows too: the first one now finds the box by its text and presses Escape once there as well; the second is unchanged on Windows. If you would rather have commits, tell me and I merge the joint branch into mine first. Waiting for the commit of the second trial.
+
+```diff
+diff --git a/tests/gui/test_mg4350_recovery_every_door.cpp b/tests/gui/test_mg4350_recovery_every_door.cpp
+index 8ae67226d2..09d163e6d9 100644
+--- a/tests/gui/test_mg4350_recovery_every_door.cpp
++++ b/tests/gui/test_mg4350_recovery_every_door.cpp
+@@ -97,9 +97,10 @@ struct Answerer {
+         QObject::connect(&timer, &QTimer::timeout, [this] {
+             for (QWidget* top : QApplication::topLevelWidgets()) {
+                 auto* box = qobject_cast<QMessageBox*>(top);
+-                if (!box || !box->isVisible() || box->windowTitle() != QStringLiteral("Recover song")) continue;
++                if (!box || !box->isVisible() || box->text() != QStringLiteral("The last session of this song did not close normally.")) continue;
+                 ++asked;
+                 if (escape) {
++                    timer.stop();  // one press: on macOS Qt answers Escape with animateClick (100 ms), which a new press starts again
+                     QTest::keyClick(box, Qt::Key_Escape);
+                     return;
+                 }
+diff --git a/tests/cli/studio/analyze_outputs/form_review_cli.cmake b/tests/cli/studio/analyze_outputs/form_review_cli.cmake
+index b4c9ba3c95..0f274b6915 100644
+--- a/tests/cli/studio/analyze_outputs/form_review_cli.cmake
++++ b/tests/cli/studio/analyze_outputs/form_review_cli.cmake
+@@ -114,7 +114,11 @@ if(NOT _rci EQUAL 0)
+     message(FATAL_ERROR "mg4172_form_review_cli: the song folder was not made (exit ${_rci}): ${_imported} ${_err}")
+ endif()
+ file(COPY "${_project}/" DESTINATION "${_copy}")
+-folder_state("${_project}" OFF _folder_before)
++set(_before_helpers OFF)
++if(CMAKE_HOST_APPLE)  # Apple's SQLite keeps an empty -wal and the -shm after the last close
++    set(_before_helpers ON)
++endif()
++folder_state("${_project}" ${_before_helpers} _folder_before)
+ if(NOT _folder_before MATCHES "workspace.sqlite [1-9][0-9]* " OR _folder_before MATCHES "workspace.sqlite-")
+     fail("before the review the song folder should hold the database and no helper file: ${_folder_before}")
+ endif()
+```
 - 2026-12-23 13:22 EST, engineering lead: **yes, please put your two test repairs on your branch** (`test_mg4350_recovery_every_door` and the helpers in `form_review_cli.cmake`); they are not in the joint version yet, they go in before that second trial. Your two lists were a great help: most of the failures are explained by now, and about 30 repairs are in the joint version. **Your next target is the commit of our second trial, posted here at about 14:00.** Until then nothing new needs building; `0be85dc972` is done, please don't repeat it. When you have the new commit: compile everything, then the core suite, then the full suite, and list only what is red.
 - 2026-12-23 12:42 EST, macOS: **`0be85dc972` full suite: 4603/4696, 93 fail. 41 are in my core list of today. The other 52 all failed again in a second run by name. Two causes are macOS-only (test repairs below, both checked); the rest I can't tell from Windows without your result.**
   1. **macOS-only: `test_mg4350_recovery_every_door`, `backlog.mg4350.ac01` and `ac02` hang until the timeout (300 s each).** The recovery question opens and the test never answers it. Two reasons, both in `tests/gui/test_mg4350_recovery_every_door.cpp`:
