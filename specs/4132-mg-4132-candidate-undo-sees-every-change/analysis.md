@@ -30,3 +30,24 @@ Coverage: 6/6 FR and 4/4 SC have tasks; 17 tasks; 0 critical issues.
 ## Next actions
 
 No critical issue: proceed to implement; fold U1 into T012.
+
+## After implement (2026-12-22): where each FR, SC and AC is met
+
+| Id | AC | Code (file:line) | Test (file:line, CTest name) |
+|----|----|------------------|------------------------------|
+| FR-001 | AC-1 | src/generators/candidate_record.cpp:292 (Undo refused when songChanges(result, current) is not empty), :88 songChanges | tests/gui/test_candidate_every_change_gui.cpp:101 (test_candidate_every_change_gui: tempo, controller, articulation, section, lock); tests/core_standalone/candidate_record_check.cpp:307 (core.candidate_records, 16 kinds); tests/core/test_candidate_flow.cpp:280 (core.candidate_flow: head and state unchanged) |
+| FR-002 | AC-1 | src/generators/candidate_record.cpp:88 (fixed order), :139 (chart text named only when nothing else differs) | candidate_record_check.cpp:273 wholeSong (each kind alone, two kinds, chart text) |
+| FR-003 | AC-2 | src/generators/candidate_record.cpp:292 (no later change: base returned as today) | test_candidate_every_change_gui.cpp:133; candidate_record_check.cpp:307 (id counter moved: still undone) |
+| FR-004 | AC-3 | src/generators/candidate_record.cpp:251 (check and reserve compare songChanges(base, current)) | test_candidate_every_change_gui.cpp:152 applyUsesTheSameRule; candidate_record_check.cpp:344 applySameRule |
+| FR-005 | AC-4 | src/generators/candidate_record.cpp:171 (result-content written only when set), :187 (set only beyond notes), :239 and :313 (altered checks); src/orchestration/candidates/candidate_flow.cpp:110, :153-155 (optional JSON field) | candidate_record_check.cpp:369 recordsKeptBefore (literal record text of today's format, id = its SHA-256, restores); test_candidate_flow.cpp:280 (notes-only JSON has no resultContent, same id after reopen) |
+| FR-006 | AC-5 | src/gui/candidate_flow_panel.cpp:194 ("Refused (<code>): <message>", unchanged display) | test_candidate_every_change_gui.cpp:101; command line: tests/mgl/chart_patch_check.cpp:1014 (cli.studio.chart_patch keeps under the shared rule) |
+| SC-001 | AC-1 | as FR-001 | test_candidate_every_change_gui.cpp:101 (5 of 5) |
+| SC-002 | AC-2 | as FR-003 | test_candidate_every_change_gui.cpp:133 |
+| SC-003 | AC-1, AC-3, AC-4 | planted P1, P2, P4 (research.md R5, R6) | P1: core.candidate_records:321, core.candidate_flow:301, GUI tempo case; P2: applyUsesTheSameRule; P4: candidate_record_check.cpp:386 |
+| SC-004 | AC-4 | as FR-005 | candidate_record_check.cpp:369 |
+
+Gaps and open points: AC-5's command-line part has no Apply or Undo command to test (no such command exists, MG-3590);
+the command line meets the shared rule where it keeps candidates (`studio chart patch`). The lead decides whether a
+command is wanted (a new id). AC-4 is tested in the store and through the saved project (CandidateFlow::open), not in
+the studio window. Final run 47 of 47 (MidiGenesis-tmp/slot6-4133-converge.log, same build).
+
