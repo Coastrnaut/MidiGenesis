@@ -76,7 +76,7 @@
 - Rationale: since the bars must be equal (FR-002), a range read as its first bar rejects a true sentence. Language models often write the long dash.
 - The splitter cut "in bars 5 and 6" into two sentences, because the 6 looked like a value. The cut now leaves the bars together.
 - A second number with decimals or a percent sign is a value: "in bar 2 - 0.30 is measured". The old pattern read it as bar 0.
-- Check before the change: the old and the new pattern, copied into Python, read the same bars in all 600 frozen statements (they use the hyphen, and "to" once).
+- Check before the change: the old and the new pattern, copied into Python, read the same bars in all 600 frozen statements (they use only the hyphen).
 - Alternatives considered: "bars 5 and 9" as two places. A sentence would then need two answers; it stays a known limit, like "between bars 5 and 8" and "bar 5 to bar 8".
 
 ## R12: A comment that repeats the deviation

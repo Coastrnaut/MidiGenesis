@@ -184,3 +184,20 @@ T036 and T037 come before T038 and T039. T040 follows T038. T042 and T043 need a
 - [ ] T049 Run T043 with these tests; the splitter's own tests and the 600 frozen statements are part of it (log), tests/r6/critique/splitter/splitter_check.cpp and tests/r6/critique/splitter/real_recall_check.cpp
 
 T044 comes before T045. T047 follows T045. T048 and T049 need a build.
+
+## Phase 13: Convergence
+
+Read again after FR-017, on 2026-12-23. These rows are new or replace the rows with the same item. **Nothing was compiled and no test was run**; what remains is T048 and T049, so no task is added.
+RF = tests/r6/critique/check/right_finding_check.cpp.
+
+| Item | Code | Test | State |
+|---|---|---|---|
+| FR-017 the spellings: the place | critique_check.cpp:151-187, 249 | RF rangeSpellingCases, songCases | written |
+| FR-017 the second number is not the value | critique_check.cpp:192 | RF rangeSpellingCases ("In bars ...", with the right and a wrong value) | written |
+| FR-017 "and" does not cut the sentence | critique_check.cpp:444-449 | RF rangeSpellingCases, " and " and the two joined sentences | written |
+| FR-002, FR-004 wrong bars are still marked | critique_check_match.cpp, unchanged | RF rangeSpellingCases, wrong bars in every spelling | written |
+| FR-012, SC-003 the 600 statements | critique_check.cpp:170 | core.r6_critique_splitter, core.r6_critique_match, core.critique_rates | by calculation all bars are read as before; not run |
+| FR-013 public page | docs/cli/README.md:3413-3414 | read by a person | written |
+| SC-004, US1 AC5 a comment and the command with a long dash | | RF commentCases, studioCases | written |
+| Known limits: single bars; the deviation; the track before the word | none | RF rangeSpellingCases ("bars 2 and 7") for the first | stated in the spec |
+| FR-014 in the generated command list | tests/resources/generated/reference/cli/command-catalog.md | governance.r6_studio_catalog_docs | open, T048 |
