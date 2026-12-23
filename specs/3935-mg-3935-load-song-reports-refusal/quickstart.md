@@ -12,4 +12,4 @@ replaced and names the track. Then compose; unlock; press "Use the composed song
 Planted fault, taken back afterwards: `loadSong` returns ok whatever the folder answers. `fiveCommandsOnALockedSong`,
 `failedStoreIsNotImported` and `composedSongIsKept` fail.
 
-The results go to `evidence/results.md`.
+The results go to `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3935-results.md`.

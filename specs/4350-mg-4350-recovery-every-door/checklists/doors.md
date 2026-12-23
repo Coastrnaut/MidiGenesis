@@ -45,6 +45,7 @@ for the lead's or a reader's review (the lead, 2026-12-23).
 - [ ] CHK018 - Is it stated that no door contacts a provider or sends anything, and that locks and stale revisions are refused as today? [Non-Functional, Spec §Assumptions]
 - [ ] CHK019 - Is MG-4355 (the kept legacy recovery journal) stated as outside this feature with a reason? [Scope, Spec §Assumptions]
 - [ ] CHK020 - Are the dependencies (MG-346, MG-3816, MG-4049, MG-4349, MG-325) named? [Dependency, checklists/requirements.md Notes]
+- [ ] CHK021 Which public page names this behaviour, and does it change with this feature? (open: added by the record builder, PM rule of 2026-12-23; a reader answers it)
 
 ## Notes
 

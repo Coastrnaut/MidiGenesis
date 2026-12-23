@@ -13,9 +13,9 @@ offline right next to it. Nothing is contacted until you accept, consent for a c
 the offline fallback is always announced with its reason. There is no automatic switch from one provider to another,
 and a request whose outcome is uncertain is never resent by itself.
 
-**Offline.** When you choose Offline in the Models panel, nothing leaves this computer, and work that is already running is
-stopped (a request that had already been sent is shown as possibly charged and is never resent). A model on this computer can
-still be found when you look for it.
+**Offline.** When you choose Offline in the Models panel, the studio sends nothing from this computer (a song batch that you
+start in a command line goes on), and work that is already running is stopped (a request that had already been sent is
+shown as possibly charged and is never resent). A model on this computer can still be found when you look for it.
 
 **Local only.** When you choose Local only in the Models panel, only a model on this computer, or on a local server you approved,
 is used. Claude Code runs on this computer but sends your request to Anthropic, so Local only refuses it like every other
@@ -74,7 +74,7 @@ answers are not reproducible: the same request can give a different answer, for 
 - **Composer session panel** (the classic dock, below). It works without a workspace project; then it runs in memory and
   staged changes live in the running studio until you approve them. In a song workspace, with tools off and an AI model,
   each answer's proposals are stored in the song as they arrive, so a failure or a crash later in the run does not lose
-  them; if one answer cannot be stored, it is still listed and the next save tries again. Each approval becomes one
+  them; if one answer cannot be stored, it is still listed, and the next Approve, Reject or Cancel tries to save it again, as long as you haven't changed the song. Each approval becomes one
   version of the song.
 - **Song session of a workspace project.** Modes, saving and interrupted work below apply here. The plan, tasks,
   requests, answers, candidates and decisions are stored in the project before you see them and survive a crash.
@@ -163,7 +163,7 @@ session, or per role in the Roles panel. Changes that touch a locked track, chor
 - **The tab AI verbs counts for ever.** With the Claude API its limit is **Max cost** in the provider studio. There it is not a
   limit for one session: everything this tab ever sent counts, and with 0 it sends nothing
   ([details](privacy-security.md#the-tab-ai-verbs-with-the-claude-api)).
-- **Cost and token view** lists every attempt, except those of the tab **AI verbs**, of Claude Code and of the
+- **Cost and token view** lists every attempt, except those of Claude Code and of the
   test batch, and the remaining caps per session, role and provider. Restarting or
   switching provider does not reset it; only an explicit renewal opens a new period.
 - **Estimates only.** Your provider's own console is the authoritative bill.
@@ -179,6 +179,9 @@ In a song session of a workspace project:
 - **A refused answer** of Vary, Regenerate or Revise with AI, or of a revision request, is kept: its notes and the
   reason in words (part, bar, beat, note and the range of the instrument in your song's tuning). You find it in
   **AI activity** under **Refused AI answers**. It is no candidate, so it cannot be approved. Nothing is sent again.
+- **An action that stops early** keeps the answers it already has: they wait in Approvals, and the window says how many
+  of how many were stored and why the rest stopped. If the song itself can't be written, the window says only that, and
+  the answers stored before are listed when you open the song again.
 - **Your decisions** (approve, reject, revise) are recorded. An approval is your commit against the candidate's base
   version, refused if the song changed meanwhile or a lock is touched.
 - **A checkpoint** is saved every 10 seconds while there are unsaved changes (adjustable 2 to 60 seconds).
@@ -428,7 +431,7 @@ which the harmony, percussion, counterpoint and expression specialists are not i
 - **Settle after the answer.** The recorded spend uses the usage the provider reports, priced with your prices; it
   replaces the reservation. Without reported usage, an attempt that was sent stays charged at its reservation.
 - **Cost and token view.** It also lists **Check status**, the connection test and *Generate > Compose...*. The test batch
-  of the provider studio is not in it; the provider studio counts that. The requests of the tab **AI verbs** and of Claude Code
+  of the provider studio is not in it; the provider studio counts that. The requests of Claude Code
   are not in it either. It lists every attempt of a budget period with where each number comes from (reported by the
   provider, or the reservation as an estimate) and the remaining caps per session, role and provider. Totals that
   include an unknown cost are lower bounds. Restarting the app or switching provider does not reset it; only an

@@ -15,4 +15,4 @@ Expected: all pass. See [contracts/answers.md](contracts/answers.md) for the mes
 3. `tempoKeyLockWarning` sets the mark for unreadable locks for every edit: `core.tempo_key_lock_warning` fails.
 4. The main window without the question: `changedKeyOverLocks` fails.
 
-The results go to `evidence/results.md`.
+The results go to `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4077-results.md`.

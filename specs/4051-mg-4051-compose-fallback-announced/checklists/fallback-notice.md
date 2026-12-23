@@ -41,6 +41,7 @@
 - [x] CHK016 Is the no-network / MOCK-labelled constraint stated? [Non-functional, plan Constraints]
 - [x] CHK017 Is the Qt-free core boundary respected by the planned change? [Constitution, plan Constitution Check]
 - [x] CHK018 Is the dependency on MG-2570 (no resend rule) recorded? [Dependency, Spec §Input]
+- [x] CHK019 Which public page names this behaviour, and does it change with this feature? (open: added by the record builder, PM rule of 2026-12-23; a reader answers it) -> right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 23 (reader EE at 4af90482cd): docs/guides/ai-composer.md:10-13, :58-59, :1338-1345 and :161; no change
 
 ## Notes
 

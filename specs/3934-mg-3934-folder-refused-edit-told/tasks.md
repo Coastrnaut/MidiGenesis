@@ -63,7 +63,7 @@
   in the window over a song folder, with good edits in the same wait (scenarios 5 and 6; re-check of MG-2213, G1 and G4)
 - [X] T012 Configure, build and run the tests of quickstart.md and the other tests of the document and the window that use a song
   folder
-- [X] T013 Plant the four faults of quickstart.md one by one, note which test fails, take each back; write `evidence/results.md`
+- [X] T013 Plant the four faults of quickstart.md one by one, note which test fails, take each back; write `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3934-results.md` (result: 5 of 5 tests of quickstart.md passed, planted faults caught: 3931a by refusedWithoutAQuestion, everyWayAgainstEveryLock, undoInPassage and more; 3934b by anotherWriterTakesEditsBack, readOnlyFolderSaysSo, closingWhileEditsAreRefused; 3934c by workspace_autosave_check.cpp, realEditBesideNoChange; 3934d by changedKeyOverLocks, anotherWriterBehindTheQuestion; 3934e by anotherWriterTakesEditsBack; 3934f by readOnlyFolderSaysSo; the full record moved out of the repository to C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3934-results.md)
 
 ## Dependencies
 

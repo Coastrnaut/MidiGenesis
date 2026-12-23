@@ -35,7 +35,7 @@
 ## Phase 5: Polish
 
 - [x] T010 Run the tests of quickstart.md; all pass
-- [x] T011 Plant the faults of quickstart.md one by one, note which test fails, take each back; write `specs/4046-mg-4046-brief-refused-reply-location/evidence/results.md`
+- [x] T011 Plant the faults of quickstart.md one by one, note which test fails, take each back; write `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4046-results.md` (result: 6 of 6 tests of quickstart.md passed, planted faults caught: 4046a by everyReplyOfASendIsListed, failedOrStoppedSendWithText, privatePartsRemoved and more; 4046b by savedReplyThatIsGone; 4046c by everyReplyOfASendIsListed, savedReplyThatIsGone, unsavedBriefReply and more; 4046d by stoppedCodeSendKeepsThePlace; 4046e by cancelKeepsUnused; the full record moved out of the repository to C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4046-results.md)
 
 ## Dependencies
 

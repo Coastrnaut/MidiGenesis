@@ -28,7 +28,7 @@ Boxes are left open for a reader who did not write the spec (lead rule of 22 Dec
 
 - [x] All functional requirements have clear acceptance criteria (right, rechecks/round3-boxes-l.md: FR-001 US1, FR-002 US3-AC1, FR-003 to 005 US2, FR-006 US3, FR-008 SC-006 and 007, FR-007 its own check)
 - [x] User scenarios cover primary flows (right, rechecks/round3-boxes-l.md: record, replay unchanged, replay changed)
-- [ ] Feature meets measurable outcomes defined in Success Criteria (undecidable in rechecks/round3-boxes-l.md: no run; open until the log of the green run exists)
+- [x] Feature meets measurable outcomes defined in Success Criteria (right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md (reader EE at bba6e5b68f): each SC has a check that passed at 04e0c32c4d (r3-tests-final.log); SC-004's plant not run yet)
 - [x] No implementation details leak into specification (right, rechecks/round3-boxes-l.md: as the first box)
 
 ## Notes

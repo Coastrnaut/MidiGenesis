@@ -56,7 +56,7 @@ None.
 
 - [x] T010 `tools/repo_check/data/ux/capability-map.md`: rows for the new controls
 - [x] T011 Build and run the tests of quickstart.md
-- [x] T012 Plant the faults of quickstart.md, note which tests fail, take them back; write `evidence/results.md`
+- [x] T012 Plant the faults of quickstart.md, note which tests fail, take them back; write `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3939-results.md` (result: 37 of 37 tests of quickstart.md passed, planted faults caught: 3939a by refusedReply, failedCallWithText, unreadableReply and more; 3939b by api_verb_route_check.cpp, refusedReply, failedCallWithText and more; 3939c by privatePartsAreOnlyInTheWindow, unsavedReplyIsAskedAboutBeforeTheNextSend, savedReplyAsksNothing and more; 3939d by unreadableReply; the full record moved out of the repository to C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3939-results.md)
 
 ## Dependencies
 

@@ -10,5 +10,5 @@ not edited).
 - An `X:` line after the end is refused: "a second tune starts here; import one tune per file", with its line. Nothing is
   written.
 - A comment-only line inside the tune does not end it.
-- A tune that ends before any note is refused: "the tune has no notes".
+- A tune that ends before any note is refused: "the tune has no notes", naming the empty line that ended the tune.
 - Imports with no text after the tune are unchanged.

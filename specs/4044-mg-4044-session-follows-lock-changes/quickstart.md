@@ -17,4 +17,4 @@ Planted faults, taken back afterwards:
 4. Another song does not end the following: `anotherSongIsNotFollowed` fails.
 5. Proposals from before a lock are not moved to the new version: `lockDuringTheWorkRefusesItsChange` fails, because the other change is lost.
 
-The results go to `evidence/results.md`.
+The results go to `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4044-results.md`.

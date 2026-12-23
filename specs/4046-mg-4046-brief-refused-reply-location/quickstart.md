@@ -14,4 +14,4 @@ Planted faults, taken back afterwards:
 2. The path is shown without a look at the file: `savedReplyThatIsGone` fails.
 3. A reply without a file is passed over in silence: `unsavedBriefReply` fails.
 
-The results go to `evidence/results.md`.
+The results go to `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4046-results.md`.

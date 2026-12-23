@@ -15,4 +15,4 @@ Planted faults, taken back afterwards:
 2. In `cmdHarmonize` and in `cmdRestyle`, before the check, another key, and then a pedal in bar 1: each run on a song with a region lock on later
    bars is refused; with the old comparison it is written.
 
-The results go to `evidence/results.md`.
+The results go to `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3937-results.md`.

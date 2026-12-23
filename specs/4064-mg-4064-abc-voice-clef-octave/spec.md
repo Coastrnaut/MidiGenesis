@@ -100,7 +100,9 @@ before its text is read.
   `stafflines=`, `stem=`) MUST import as today.
 - **FR-003**: A refusal that the plan's header checks give for an ABC header value (`M:`, `Q:`, `K:`) MUST name the line of
   that field; one given for a note list's `meter`, `tempo`, `key` or `ppq` MUST name its JSON place (`/meter`, `/tempo`,
-  `/key`, `/ppq`). (`L:` is checked by the reader itself, whose refusals already name the line.)
+  `/key`, `/ppq`). (`L:` is checked by the reader itself, whose refusals already name the line; so is every bad `K:` value,
+  which therefore never reaches the plan's check.) As built, a well-formed mode without a scale in a note list is refused
+  at the path `/key/mode`: its message does not begin with `/key:`, but the printed line shows the path.
 - **FR-004**: `mgl import` MUST refuse a file larger than the import limit (1 MiB, 1048576 bytes) from its size, before its
   text is read, with the import's size message ("the input is <n> bytes; limit is 1048576", mgl.schema.too_large) and the
   validation exit code (4); nothing is written.

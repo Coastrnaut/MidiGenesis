@@ -4,7 +4,7 @@
    candidate in the song folder.
 2. A storing failure ends the run as failed before the next request; the status names the reason. The answer that could
    not be stored is reviewed with the others and listed for approval; the status says it is not saved yet, and the
-   session's next save stores it.
+   session's next save (at the next Approve, Reject or Cancel, while the song is still at the version the run started from) stores it.
 3. When the run ends, each proposal is stored once: an answer stored during the run is reused.
 4. Proposals become approvable when the run has ended or failed.
 5. Reopening after a crash lists the stored candidates, says the run was interrupted, and sends nothing.

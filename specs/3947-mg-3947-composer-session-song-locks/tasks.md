@@ -71,7 +71,7 @@
 ## Phase 7: Polish
 
 - [x] T014 Configure, build and run the tests of quickstart.md and the other session tests (`ai_song_flow`, resume, workspace session)
-- [x] T015 Plant the four faults of quickstart.md one by one, note which test fails, take each back; write `evidence/results.md`
+- [x] T015 Plant the four faults of quickstart.md one by one, note which test fails, take each back; write `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3947-results.md` (result: 9 of 9 tests of quickstart.md passed, planted faults caught: 3947a by sessionKeepsTheLocksOfTheSong, lockedSongRefusesTheStart, refusedBriefOffersTheOpenPlan and more; 3947b by lockedSongRefusesTheStart, refusedBriefOffersTheOpenPlan, noOfferWithoutThePlanOfTheSong and more; 3947c by lockSetDuringTheSession, lockBeforeThePlanIsApproved, staleApprovalAndUndo; 3947d by namesWhatIsLocked, songWithoutLocksSendsTheSameBytes, followsTheLocksOfTheOpenSong and more; 3947e by refusedChangeStaysWaiting, lockSetDuringTheSession, offerEndsWithTheSong; the full record moved out of the repository to C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3947-results.md)
 
 ## Dependencies
 

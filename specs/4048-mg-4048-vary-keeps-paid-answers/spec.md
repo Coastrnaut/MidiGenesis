@@ -83,7 +83,8 @@ action reports the store failure.
 ### Edge Cases
 
 - Count 1: behaviour unchanged (one request; a failure stores nothing and says so).
-- The first request fails: nothing stored, the record says requests 1 (not 0) and names the failure.
+- The first request fails at the provider: nothing stored, the record says requests 1 (not 0) and names the failure. If it is
+  refused on this computer before sending, the record says requests 0.
 - An answer that arrives but is refused by the role-result checks (out of scope, locked notes) is not a candidate, as
   today; later requests still go out, since that answer was read and judged, not lost.
 - Two answers with the same patch: stored once, as today (the candidate store's own de-duplication).
@@ -91,6 +92,7 @@ action reports the store failure.
   judged after the reply).
 - Other places that send several paid requests for one action are listed with file and line (FR-007); each keeps its
   answers or gets its own id.
+- A later answer cannot be stored: the earlier ones stay in the song and are listed as recovered after reopening.
 
 ## Requirements *(mandatory)*
 
@@ -100,13 +102,16 @@ action reports the store failure.
   next request of that action is sent.
 - **FR-002**: When a later request fails (the provider's code), is cut off at the output limit (`ctx.reply_cut_off`) or is
   not one result object (`ctx.reply_malformed`), the answers already stored MUST stay stored and wait in Approvals; no
-  further request of that action is sent.
-- **FR-003**: The action's record MUST state the number of requests really sent (counting the failed one) and the failure
+  further request of that action is sent. A received answer that is cut off, malformed or refused by the safety checks
+  (`response.*`) is kept under Refused AI answers with its code and the model that served it, never its words (MG-4131).
+- **FR-003**: The action's record MUST state the number of requests that left this computer (a request
+  that failed at the provider counts; one refused on this computer by the budget, consent or policy check does not) and the failure
   code of the request that ended the action. When at least one candidate was stored, the outcome is "stored" and the
   failure code is kept in the record's new field `failure`; when none was stored, the outcome is "failed" with that code,
   as today.
 - **FR-004**: The studio's dialog status MUST say how many alternatives were stored out of how many were asked, and name
-  the failure, whenever an action ended early.
+  the failure, whenever an action ended early, except when storing fails (FR-005): then it names only the store's error,
+  and the answers stored before are listed after the song is reopened (MG-4400).
 - **FR-005**: When storing an answer fails, no further request of that action MUST be sent, and the action ends with the
   store's error.
 - **FR-006**: Nothing is sent again by itself: no retry of the failed request, and no request on reopening.
@@ -115,6 +120,9 @@ action reports the store failure.
 - **FR-008**: A test MUST go the person's way: the studio window offscreen, "Vary with AI" in the dialog with count 3, a
   MOCK provider behind the studio's real connection chain answering good, good, overloaded. It MUST fail when the
   answers are held until the end again (planted: return at the first failure without storing).
+- **FR-009**: On the AI-verb route (Claude API), a reply cut off at the output limit MUST NOT be used
+  (`route.api.reply_cut_off`). It, and a reply refused after it arrived, MUST be booked as charged when its cost is known,
+  and nothing is sent again.
 
 ### Key Entities
 
@@ -131,6 +139,8 @@ action reports the store failure.
 - **SC-003**: After a stop during a later request, 100% of the answers received before it are listed on reopening, and
   the provider receives 0 requests at reopening.
 - **SC-004**: With a store failure on the first answer, the provider receives exactly 1 request.
+- **SC-005**: For one cut-off and one refused reply on the AI-verb route: 1 request, song unchanged, booking charged with a
+  cost above 0.
 
 ## Assumptions
 

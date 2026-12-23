@@ -193,7 +193,7 @@ Code is not stopped, although the mode shown is **Offline**; the last window bef
 | File | Holds |
 |---|---|
 | `replies/call-N.txt` | The answer of call N, as plain text |
-| `replies/call-N.stream.jsonl` | The raw output of Claude Code, only after a failed call |
+| `replies/call-N.stream.jsonl` | The raw output of Claude Code, only after a failed or stopped call |
 | `calls.jsonl` | One line per call: time, model, version, options, usage and fingerprints; no text |
 | `refusals.jsonl` | One line per send that was refused before it started |
 | `outcomes.jsonl` | One line per result: used, refused or failed; no text |

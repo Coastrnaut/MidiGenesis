@@ -17,4 +17,4 @@ Planted faults, one at a time, each taken back afterwards:
 3. `finishAsync` clears the waiting list on `ws.bridge.noop`: `realEditBesideNoChange` and the core check fail.
 4. `MainWindow::build` without the question of MG-2213 (`setLockWarningConfirm`): `changedKeyOverLocks` fails.
 
-The results go to `evidence/results.md`.
+The results go to `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3934-results.md`.

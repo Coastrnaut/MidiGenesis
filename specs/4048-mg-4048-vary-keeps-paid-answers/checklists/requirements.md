@@ -6,28 +6,28 @@
 
 ## Content Quality
 
-- [x] No implementation details (languages, frameworks, APIs)
-- [x] Focused on user value and business needs
-- [x] Written for non-technical stakeholders
-- [x] All mandatory sections completed
+- [x] No implementation details (languages, frameworks, APIs) (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [x] Focused on user value and business needs (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [x] Written for non-technical stakeholders (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [x] All mandatory sections completed (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain
-- [x] Requirements are testable and unambiguous
-- [x] Success criteria are measurable
-- [x] Success criteria are technology-agnostic (no implementation details)
-- [x] All acceptance scenarios are defined
-- [x] Edge cases are identified
-- [x] Scope is clearly bounded
-- [x] Dependencies and assumptions identified
+- [x] No [NEEDS CLARIFICATION] markers remain (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [ ] Requirements are testable and unambiguous (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd): FR-003 against the code for a local refusal; FR-003 repaired as the reader wrote, open until a reader has seen the new text) -> wrong again, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 21: FR-004 promises "how many of how many" for every early end, but a store failure (FR-005, the new edge case) shows only the store error; repair needs a new id for the known gap - lead (FR-004 repaired as reader EE wrote ("except when storing fails (FR-005)", MG-4400 for the gap); open until a reader has seen it)
+- [x] Success criteria are measurable (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [x] Success criteria are technology-agnostic (no implementation details) (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [x] All acceptance scenarios are defined (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [x] Edge cases are identified (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [x] Scope is clearly bounded (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [x] Dependencies and assumptions identified (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
 
 ## Feature Readiness
 
-- [x] All functional requirements have clear acceptance criteria
-- [x] User scenarios cover primary flows
-- [x] Feature meets measurable outcomes defined in Success Criteria
-- [x] No implementation details leak into specification
+- [x] All functional requirements have clear acceptance criteria (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd): the verb route had no requirement; FR-009 and SC-005 added as the reader wrote, open until a reader has seen them) -> right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 21 (reader EE at 4af90482cd): FR-009 has SC-005; every other FR its story or SC
+- [x] User scenarios cover primary flows (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [x] Feature meets measurable outcomes defined in Success Criteria (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [x] No implementation details leak into specification (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
 
 ## Notes
 

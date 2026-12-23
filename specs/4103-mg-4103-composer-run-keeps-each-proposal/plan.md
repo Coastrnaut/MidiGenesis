@@ -31,8 +31,8 @@ Tools-on runs (durable loops), offline runs and approval rules are unchanged.
 **Language/Version**: C++20 (MSVC 2022)
 **Primary Dependencies**: mg_orchestration (Coordinator), mg_workspace (candidates, service), mg_gui (ComposerSessionService)
 **Storage**: the song workspace folder (existing candidate and draft records; no schema change)
-**Testing**: core check of the hook (tests/core_standalone, Qt-free) and a studio test (tests/gui, offscreen, MOCK
-provider behind the real chain)
+**Testing**: core check of the hook (tests/core_standalone, Qt-free) and a studio test (tests/gui, offscreen, scripted
+stand-in passed to the session)
 **Constraints**: mg_core stays Qt-free; no automatic resend; changes in composer_session.cpp kept in functions of their own
 **Scale/Scope**: one hook (about 20 lines), one store step (about 60 lines), two tests
 
@@ -49,8 +49,7 @@ provider behind the real chain)
 ```text
 include/midigenesis/orchestration/coordinator.h   # CoordinatorConfig: the answer hook
 src/orchestration/coordinator.cpp                  # call it after collect() for tools-off roles; error ends the run
-src/gui/composer_session.cpp/.h                    # the hook: store each proposal as a candidate on the run thread;
-                                                   # reuse at the end; the interrupted-run marker
+src/gui/composer_session.cpp/.h                    # the hook: store each proposal as a candidate on the window's thread while the run waits; reuse at the end
 tests/core_standalone/mg4103_answer_hook_check.cpp # hook order and stop-on-error
 tests/gui/test_mg4103_composer_keeps_each.cpp      # AC-1..AC-3 through the composer session
 ```
