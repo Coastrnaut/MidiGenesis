@@ -22,7 +22,7 @@ Recommended: **yes**.
 ## Quick to settle
 
 **4. May I close 58 research items that are finished in substance?**
-40 repeat another item; 18 were judged not worth the work. The list is below. Nothing is deleted; each keeps its reason. One of them (RP-266) first needs a sentence in the papers; I add it before closing.
+40 repeat another item; 18 were judged not worth the work. The list is below. Nothing is deleted; each keeps its reason.
 Recommended: **yes**.
 
 **5. May I close 11 research items that only new model runs could answer?**
