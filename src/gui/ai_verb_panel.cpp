@@ -215,6 +215,7 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     proofE_ = new ProofEPanel(song, this);
     root->addWidget(proofE_);
     connect(proofE_, &ProofEPanel::songChanged, this, &AiVerbPanel::songChanged);
+    proofE_->setMayLoseReply([this](const QString& draftLine) { return askLoseBriefReply(draftLine); });
 
     watcher_ = new QFutureWatcher<VerbSendResult>(this);
     connect(watcher_, &QFutureWatcher<VerbSendResult>::finished, this, [this] {
@@ -386,6 +387,8 @@ QString AiVerbPanel::keptReplyFile() const { return kept_ ? kept_->file : QStrin
 QString AiVerbPanel::keptReplyPlace() const {
     if (!kept_) return {};
     const QString file = QDir::toNativeSeparators(kept_->file);
+    if (kept_->file.isEmpty() && kept_->onlyHere)  // MG-3939: the Claude API route stores nothing by itself
+        return tr("This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. You can show or copy it below.");
     if (kept_->file.isEmpty())
         return tr("The reply could not be saved: it is only in this window and is lost when it closes. You can show or copy it below.");
     if (!kept_->complete)
@@ -424,13 +427,30 @@ bool AiVerbPanel::ask(const QString& title, const QString& question) {
     return box.exec() == QMessageBox::Yes;
 }
 
+// The window closes: the reply of this panel and, MG-3939, an unused brief reply that only the brief part holds.
 bool AiVerbPanel::mayLoseReply() {
+    if (proofE_->holdsUnsavedReply() && !askLoseBriefReply(proofE_->unusedReplyDraftLine())) return false;
+    return mayLoseVerbReply();
+}
+
+// MG-3939, in MG-4260's words: the brief part's unused reply; with its song on a draft line only the full text is lost.
+bool AiVerbPanel::askLoseBriefReply(const QString& draftLine) {
+    return ask(tr("Reply not saved"),
+               draftLine.isEmpty() ? tr("This answer was paid for and is only in this window. If you go on, it is lost.")
+                                   : tr("The full text of this answer was paid for and is only in this window. If you go on, it is lost. Its song stays on the draft line %1.").arg(draftLine));
+}
+
+bool AiVerbPanel::mayLoseVerbReply() {
     if (!kept_ || (kept_->complete && QFile::exists(kept_->file))) return true;
+    if (kept_->onlyHere) return ask(tr("Reply not saved"), tr("This answer was paid for and is only in this window. If you go on, it is lost."));
     return ask(tr("Reply not saved"), tr("An AI reply that was not used is not saved in full. If you go on, its text is lost. Go on?"));
 }
 
 void AiVerbPanel::deleteKeptReply() {
-    if (!kept_ || !ask(tr("Delete the reply"), tr("Delete the text of this reply and its file? The song and the record of the call stay."))) return;
+    if (!kept_) return;
+    const QString question = kept_->file.isEmpty() ? tr("Delete the text of this reply? The song and the record of the call stay.")
+                                                   : tr("Delete the text of this reply and its file? The song and the record of the call stay.");
+    if (!ask(tr("Delete the reply"), question)) return;
     if (!kept_->file.isEmpty() && QFile::exists(kept_->file) && !QFile::remove(kept_->file)) {
         setStatus(tr("The reply was not deleted: %1 cannot be removed.").arg(QDir::toNativeSeparators(kept_->file)));
         return;
@@ -539,7 +559,7 @@ bool AiVerbPanel::answerQuestion(int choice) {
 
 bool AiVerbPanel::confirmSend() {
     if (!request_ || !transport_ || busy() || check_) return false;
-    if (!mayLoseReply()) {
+    if (!mayLoseVerbReply()) {
         setStatus(tr("Nothing was sent. The earlier reply is kept below."));
         return false;
     }
@@ -596,7 +616,7 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
     callRecordId_ = r.callRecordId;
     cliVersion_ = r.cliVersion;
     if (!r.cancelled && !r.reply.empty()) {  // takes the place of an earlier one that was not used
-        last_ = Reply{q(r.reply), q(r.replyFile), r.replyFileComplete};
+        last_ = Reply{q(r.reply), q(r.replyFile), r.replyFileComplete, r.onlyHere};
         kept_.reset();
         updateReply();
     } else {
@@ -685,7 +705,7 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
             request_.reset();
             notKept_ = true;
             preview_->show(c, tr("Not kept (%1): %2").arg(q(kept.error().code), q(kept.error().message)), false);
-            setStatus(tr("The result could not be kept (%1): %2. The song is unchanged; nothing is sent again.")
+            notUsed(tr("The result could not be kept (%1): %2. The song is unchanged; nothing is sent again.")
                           .arg(q(kept.error().code), q(kept.error().message)));
             updateHeader();
             return;

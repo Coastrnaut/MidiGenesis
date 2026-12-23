@@ -901,7 +901,6 @@ void TestProviderStudio::hourlyCheckWaitsWhileTheRetentionBoxIsOpen() {
     ps->expireTranscripts();  // after the box: the hourly check runs as the setting says
     QCOMPARE(reader.sessions(), QStringList{"two"});
 }
-}
 
 void TestProviderStudio::budgetFailsClosedWithoutApproval() {
     QTemporaryDir d;

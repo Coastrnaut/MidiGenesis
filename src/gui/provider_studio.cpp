@@ -794,7 +794,7 @@ void ProviderStudio::refresh() {
     batchNote_->setText(batchStateText());
     QString note = !transcriptError_.isEmpty() ? transcriptError_
                    : prefs_.transcriptRetentionDays == 0
-                       ? tr("Transcripts are off: nothing is written.")
+                       ? tr("Transcripts are off: no transcript is written.")
                        : tr("Redacted transcripts are kept for %1 days in %2.").arg(prefs_.transcriptRetentionDays).arg(QDir::toNativeSeparators(transcriptDir_));
     if (!expiryNote_.isEmpty()) note += " " + expiryNote_;  // MG-4173: what the last expiry removed, kept or could not delete
     if (heldEntries_ > 0)  // MG-4173: only the entries the person was asked about and said no to

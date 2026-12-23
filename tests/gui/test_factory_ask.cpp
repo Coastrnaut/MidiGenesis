@@ -452,7 +452,7 @@ void TestFactoryAsk::acceptedJoinOpens() {
 
     auto env = fakeEnv(d.filePath("runs"), 10.0, true, file.toStdString());
     std::vector<std::string> opened;
-    env.openSong = [&](const QString&, const std::string& chart, chart::Dialect) {
+    env.openSong = [&](const QString&, const std::string& chart, chart::Dialect, const mg::ai::factory::Arm&) {
         opened.push_back(chart);
         return QString();
     };

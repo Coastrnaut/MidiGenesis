@@ -119,6 +119,14 @@ public:
     QPushButton* applyButton() const { return apply_; }
     QPushButton* sendButton() const { return send_; }
     QPushButton* replyFolderButton() const { return openReplyFolder_; }
+    // MG-3939: an unused reply that no route stored is shown in the result and held only by this window.
+    bool holdsUnsavedReply() const { return unusedHere_; }
+    // Asked before the next send, an offline Write or Discard would drop such a reply; false = nothing changes. Unset: nothing
+    // is asked. `draftLine`: the draft line that keeps the reply's song ("" when none), so only the full text would be lost.
+    void setMayLoseReply(std::function<bool(const QString& draftLine)> ask) { mayLoseReply_ = std::move(ask); }
+    QString unusedReplyDraftLine() const { return unusedDraftLine_; }
+    // The song lives only in memory (the window for a new song): a draft line of it is no safe place either.
+    void setSongInMemory(bool on) { songInMemory_ = on; }
     const orch::sentence::Run* run() const { return run_.get(); }
     bool offlineResult() const { return offline_.has_value(); }
 
@@ -138,10 +146,18 @@ private:
     struct SavedReply {
         QString file;
         bool complete = false;  // the file equals the reply; otherwise private parts were removed
+        QString text;           // MG-3939: the reply itself, shown when the route stores none (onlyHere)
+        bool onlyHere = false;  // the route stores no text by itself (Claude API): this window holds the only copy
     };
     void noteUnusedReplies(const QString& reason, QStringList lines = {});
     void openReplyFolder();
     std::vector<SavedReply> replies_;
+    std::function<bool(const QString&)> mayLoseReply_;
+    void setResult(const QString& text);  // replaces the result text, and with it a shown unused reply
+    QString unusedDraftLine_;
+    bool unusedHere_ = false;
+    bool songInMemory_ = false;
+    bool mayDropUnusedReply(const QString& nothingDone);  // MG-3939: asks before a shown, unused, unstored reply is replaced  // MG-3939: an unused reply is shown below and only this window holds it
     QString replyFolder_;
     std::function<bool(const QString&)> openFolder_;
 
