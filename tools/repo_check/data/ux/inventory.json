@@ -53,7 +53,8 @@
         "action:actionSearchHistory",
         "action:actionSongTuning",
         "action:actionMarkHook",
-        "action:actionRemoveHookMark"
+        "action:actionRemoveHookMark",
+        "action:actionFitLyric"
       ]
     },
     {
@@ -510,6 +511,18 @@
       "shortcut_native": "",
       "checkable": false,
       "status_tip": "Forget which bars are the hook of this song; no note changes",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionFitLyric",
+      "menu": "menu:Edit",
+      "text": "Fit words to melody...",
+      "objectName": "actionFitLyric",
+      "mnemonic": "W",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Fit your words to the notes of one part and keep them with the song; no note changes",
       "shows_dock": ""
     },
     {
@@ -1559,7 +1572,8 @@
         "control:dockComposerSession/sessionResumeRun",
         "control:dockComposerSession/sessionProposals",
         "control:dockComposerSession/sessionFindings",
-        "control:dockComposerSession/sessionLog"
+        "control:dockComposerSession/sessionLog",
+        "control:dockComposerSession/sessionStartOfferedPlan"
       ]
     },
     {
@@ -1612,7 +1626,8 @@
         "control:dockProviderStudio/studioShareTitle",
         "control:dockProviderStudio/studioShareTracks",
         "control:dockProviderStudio/providerStudioInspectPayload",
-        "control:dockProviderStudio/studioDeleteTranscripts"
+        "control:dockProviderStudio/studioDeleteTranscripts",
+        "control:dockProviderStudio/studioDeleteKeptTranscripts"
       ]
     },
     {
@@ -1993,6 +2008,26 @@
         "control:KeyboardShortcutsDialog/keymapClear",
         "control:KeyboardShortcutsDialog/keymapReset",
         "control:KeyboardShortcutsDialog/QPushButton:Close"
+      ]
+    },
+    {
+      "id": "dialog:LyricFitDialog",
+      "kind": "live",
+      "class": "mg::gui::LyricFitDialog",
+      "title": "Fit words to melody",
+      "modal": true,
+      "entries": [
+        "action:actionFitLyric"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": [
+        "control:LyricFitDialog/lyricFitPart",
+        "control:LyricFitDialog/lyricFitWords",
+        "control:LyricFitDialog/lyricFitButton",
+        "control:LyricFitDialog/lyricFitSave",
+        "control:LyricFitDialog/lyricFitClose"
       ]
     },
     {
@@ -2501,11 +2536,12 @@
       "modal": true,
       "entries": [
         "dock:dockComposerSession",
+        "function:AiVerbPanel::ask",
         "function:AiVerbPanel::confirmSend",
         "function:CliSendPreviewDialog::pressSend",
         "function:ExportAssistantDialog::askReplace",
         "function:MainWindow::MainWindow",
-        "function:MainWindow::askAboutUnsavedSong",
+        "function:MainWindow::askBeforeOtherSong",
         "function:MainWindow::askCloseAfterFailedSave",
         "function:MainWindow::build",
         "function:MainWindow::exportBundleTo",
@@ -2633,9 +2669,11 @@
       "title": "Delete transcripts",
       "modal": true,
       "entries": [
+        "dock:dockProviderStudio",
         "function:TranscriptControlsDialog::TranscriptControlsDialog"
       ],
       "files": [
+        "src/gui/provider_studio.cpp",
         "src/gui/transcript_controls.cpp"
       ],
       "controls": []
@@ -4584,6 +4622,21 @@
       "focusable": true
     },
     {
+      "id": "control:dockComposerSession/sessionStartOfferedPlan",
+      "owner": "dock:dockComposerSession",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "",
+      "tool_tip": "Starts a session over this plan with the settings of this page. Genre and duration of the brief are not used.",
+      "accessible_name": "Start from the plan of the open song",
+      "spoken_name": "Start from the plan of the open song",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
       "id": "control:dockProviderStudio/studioMode",
       "owner": "dock:dockProviderStudio",
       "type": "QComboBox",
@@ -5031,6 +5084,21 @@
       "has_accessible_name": true,
       "enabled": true,
       "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockProviderStudio/studioDeleteKeptTranscripts",
+      "owner": "dock:dockProviderStudio",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Delete the kept transcripts",
+      "tool_tip": "",
+      "accessible_name": "Delete the older transcripts kept because you said no",
+      "spoken_name": "Delete the older transcripts kept because you said no",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
       "focusable": true
     },
     {
@@ -6159,6 +6227,81 @@
       "focusable": true
     },
     {
+      "id": "control:LyricFitDialog/lyricFitPart",
+      "owner": "dialog:LyricFitDialog",
+      "type": "QComboBox",
+      "kind": "combo",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Part",
+      "spoken_name": "Part",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:LyricFitDialog/lyricFitWords",
+      "owner": "dialog:LyricFitDialog",
+      "type": "QPlainTextEdit",
+      "kind": "text",
+      "text": "'ev-ery 'night I 'call",
+      "tool_tip": "",
+      "accessible_name": "Words",
+      "spoken_name": "Words",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:LyricFitDialog/lyricFitButton",
+      "owner": "dialog:LyricFitDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Fit",
+      "tool_tip": "",
+      "accessible_name": "Fit",
+      "spoken_name": "Fit",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:LyricFitDialog/lyricFitSave",
+      "owner": "dialog:LyricFitDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Save",
+      "tool_tip": "",
+      "accessible_name": "Save",
+      "spoken_name": "Save",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:LyricFitDialog/lyricFitClose",
+      "owner": "dialog:LyricFitDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Close",
+      "tool_tip": "",
+      "accessible_name": "Close",
+      "spoken_name": "Close",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:CompositionWizard/wizardPrompt",
       "owner": "dialog:CompositionWizard",
       "type": "QPlainTextEdit",
@@ -7056,6 +7199,7 @@
       "action:actionSongTuning",
       "action:actionMarkHook",
       "action:actionRemoveHookMark",
+      "action:actionFitLyric",
       "action:actionMakeVariations",
       "action:actionPadBassGuard",
       "action:actionExtensions",
@@ -7203,9 +7347,9 @@
   },
   "counts": {
     "menus": 10,
-    "actions": 90,
+    "actions": 91,
     "docks": 16,
-    "controls": 257,
-    "dialogs": 69
+    "controls": 264,
+    "dialogs": 70
   }
 }

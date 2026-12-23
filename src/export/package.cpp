@@ -923,7 +923,7 @@ Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* re
     bool deterministic = request != nullptr;
     std::vector<std::string> missing;
     for (const auto& t : c.tracks) {
-        engines[t.name] = t.engine;
+        engines[t.name] = t.engine;  // the asked engine
         if (t.engine.rfind("neural:", 0) == 0 || t.engine.rfind("llm:", 0) == 0 || t.engine.find("mock") != std::string::npos) deterministic = false;
         else if (!reg.contains(t.engine) && t.engine != "import") missing.push_back(t.engine);
     }
@@ -1043,8 +1043,10 @@ ReproCheck reproduce(const Json& m, const std::string& expected) {
     if (!r.missingAssets.empty()) { r.reason = "missing assets: cannot reproduce"; return r; }
     if (!m.contains("request")) { r.reason = "no compose request recorded"; return r; }
     r.deterministic = true;
-    auto c = gen::composeSong(requestFromImpl(m["request"]));
+    gen::ComposeReport report;
+    auto c = gen::composeSong(requestFromImpl(m["request"]), &report);
     if (!c) { r.reason = "re-composition failed: " + c.error().message; return r; }
+    r.engineSwaps = gen::engineSwaps(report);
     // Manifests written before the version field hold the version 1 (historical) MIDI hash.
     const int ver = m.contains("midiExportVersion") ? static_cast<int>(m["midiExportVersion"].asInt(1)) : 1;
     std::string got = sha256Hex(midi::writeSmf(midi::compositionToSmf(c.value(), midi::smfExportVersionFromInt(ver))));
@@ -1214,7 +1216,7 @@ std::string keyApproxDetail(const midi::SmfKeyApprox& k) {
 
 // ---------------- MG-1533 (CAP-0178) ----------------
 std::string dropAudibility(const std::string& kind) {
-    return kind == "key_change" || kind == "chord_symbol" || kind == "muted_track" ? "cosmetic" : "audible";
+    return kind == "key_change" || kind == "chord_symbol" || kind == "muted_track" || kind == "lyric_left_out" ? "cosmetic" : "audible";
 }
 
 std::vector<std::string> exportDropClassLines(const ExportDropReport& report) {
@@ -1260,9 +1262,13 @@ std::vector<std::string> midiExportReportLines(const midi::SmfExportReport& r) {
     std::vector<std::string> out;
     for (const auto& l : r.describe()) out.push_back("midi_rewritten: " + l);
     for (const auto& k : r.keyApprox) out.push_back("midi_key_approximated: " + keyApproxDetail(k));
+    for (const auto& l : r.limitLines()) out.push_back("midi_value_limited: " + l);  // MG-4193
+    for (const auto& l : r.lyricLines()) out.push_back("midi_lyric_left_out: " + l);  // MG-4123
     // Counts in kind-name order, as the bundle's export_drop lines.
     if (!r.keyApprox.empty()) out.push_back("export_drop: key_change=" + std::to_string(r.keyApprox.size()));
+    if (!r.lyricsLeftOut.empty()) out.push_back("export_drop: lyric_left_out=" + std::to_string(r.lyricsLeftOut.size()));
     if (!r.rewrites.empty()) out.push_back("export_drop: same_pitch_overlap=" + std::to_string(r.rewrites.size()));
+    if (!r.limited.empty()) out.push_back("export_drop: value_limited=" + std::to_string(r.limited.size()));
     return out;
 }
 
@@ -1279,7 +1285,8 @@ Json midiExportReportJson(const midi::SmfExportReport& r) {
 std::vector<std::string> midiExportReportText(const std::string& target, const midi::SmfExportReport& r) {
     auto lines = midiExportReportLines(r);
     if (lines.empty()) return lines;
-    lines.insert(lines.begin(), "export_report: " + target + " items=" + std::to_string(r.rewrites.size() + r.keyApprox.size()));
+    lines.insert(lines.begin(), "export_report: " + target + " items=" +
+                                    std::to_string(r.rewrites.size() + r.keyApprox.size() + r.limited.size() + r.lyricsLeftOut.size()));
     return lines;
 }
 
@@ -1304,6 +1311,15 @@ ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::ve
         }
         for (const auto& k : m.keyApprox)
             r.items.push_back({target, "key_change", "changed", -1, "", k.tick, -1, keyApproxDetail(k)});
+        const auto limits = m.limitLines();  // MG-4193: the first 100 values carry their line, the rest the count line
+        for (std::size_t i = 0; i < m.limited.size(); ++i) {
+            const auto& l = m.limited[i];
+            r.items.push_back({target, "value_limited", "changed", l.track, l.trackName, l.tick, l.noteId != 0 ? l.number : -1,
+                               i < 100 ? limits[i] : limits.back()});
+        }
+        for (const auto& g : m.lyricsLeftOut)  // MG-4123
+            r.items.push_back({target, "lyric_left_out", "dropped", g.track, g.trackName, g.tick, -1,
+                               "fitted syllable '" + g.text + "' at bar " + std::to_string(g.bar) + " left out: no note starts at its place any more"});
     }
     if (score) {
         r.items.insert(r.items.end(), score->drops.begin(), score->drops.end());
@@ -1499,6 +1515,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         // The file holds one part: number it as the full file does, and leave the key out (the full file reports it).
         for (auto& w : tr.rewrites) w.track = heardIndex;
         for (auto& g : tr.tuningGaps) g.track = heardIndex;
+        for (auto& g : tr.lyricsLeftOut) g.track = heardIndex;  // MG-4123
         tr.keyApprox.clear();
         trackReports.emplace_back(rel, std::move(tr));
         MG_TRY(writeBytes(rel, trackBytes.back().second));

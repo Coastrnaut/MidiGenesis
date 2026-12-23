@@ -287,11 +287,15 @@ mg_finalize_test_runners()
 get_property(_mg_all_tests DIRECTORY PROPERTY TESTS)
 if(_mg_all_tests)
     set_property(TEST ${_mg_all_tests} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_TEST_SYSTEM_PREFS=neutral")
+    # MG-4149: no test uses the private name list of the person whose computer it runs on.
+    set_property(TEST ${_mg_all_tests} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_NAME_LIST=none")
     # MG-896: every test gets its own consent store file, so no test reads or writes the person's real store (and tests
     # do not see each other's grants). Song grants are bound to a random per-song anchor, so repeated runs are independent.
     foreach(_mg_t IN LISTS _mg_all_tests)
         string(MAKE_C_IDENTIFIER "${_mg_t}" _mg_t_file)
         set_property(TEST ${_mg_t} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_CONSENT_STORE=${CMAKE_CURRENT_BINARY_DIR}/test-consent/${_mg_t_file}.json")
+        # MG-4227: the command line follows the studio's stored Offline; no test reads the person's studio settings (this file does not exist).
+        set_property(TEST ${_mg_t} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_STUDIO_SETTINGS=${CMAKE_CURRENT_BINARY_DIR}/test-consent/${_mg_t_file}-studio-settings.ini")
     endforeach()
 endif()
 

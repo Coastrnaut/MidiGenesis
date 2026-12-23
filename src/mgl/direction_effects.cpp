@@ -342,6 +342,7 @@ DirectionReport directionEffects(const Document& doc, const CompileOptions& opti
     }
     r.ramps = rampEnds(doc, options, *song.composition);
     r.cadences = hearCadences(*song.composition, song.cadenceEvidence);
+    r.engineSwaps = engineSwaps(song);
     return r;
 }
 
@@ -373,7 +374,7 @@ std::string directionText(const DirectionReport& r) {
                (c.confirmed ? ": as planned" : ": planned " + planned + c.arrival.planned + (c.realised ? ": only the last chord is as planned" : ": not realised")) + "\n";
     }
     if (out.empty()) out = "the plan has no directions\n";
-    return out;
+    return out + gen::engineSwapLines(r.engineSwaps);
 }
 
 Json directionJson(const DirectionReport& r) {
@@ -451,6 +452,7 @@ Json directionJson(const DirectionReport& r) {
         diagnostics.push(j);
     }
     root["diagnostics"] = diagnostics;
+    gen::addEngineSwaps(root, r.engineSwaps);
     return root;
 }
 

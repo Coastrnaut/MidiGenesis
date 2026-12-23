@@ -1,0 +1,377 @@
+// MG-4286: every page uses the Claude account the person chose, or refuses by name.
+// The person's way through the studio window offscreen (tests/support/studio_accounts.h): Generate > Compose, the Composer
+// session, the Provider studio's status check and batch, the status bar's Retry and AI settings > Replace key. The chosen
+// account's key file is missing (or does not hold the account) while another account's key is stored. Invented keys, a MOCK
+// adapter, a scripted model list and a stand-in server on 127.0.0.1; nothing reaches a provider.
+#include "mg_test_main.h"
+#include <QLabel>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QToolButton>
+#include <QtTest>
+
+#include "../support/studio_accounts.h"
+#include "accessible_alerts.h"
+#include "ai_connection.h"
+#include "ai_connection_wiring.h"
+#include "ai_settings_page.h"
+#include "connection_status_indicator.h"
+#include "midigenesis/ai/claude_connect.h"
+#include "midigenesis/qt/local_detect.h"
+
+using namespace mg;
+using namespace mg::gui;
+using namespace mgtest;
+
+namespace {
+// Three ways a chosen account cannot be used. In each of them another account's key is at hand.
+void unusableChoices() {
+    QTest::addColumn<bool>("fileThere");
+    QTest::addColumn<QString>("chosen");
+    QTest::addColumn<QString>("who");
+    QTest::addColumn<QString>("why");
+    QTest::newRow("file missing, account picked") << false << kBob << kBob << "does not exist";
+    QTest::newRow("file missing, no account picked") << false << QString() << "first account" << "does not exist";
+    QTest::newRow("account not in the file") << true << "carol@example.com" << "carol@example.com" << "not in the key file";
+}
+struct Choice {
+    Start start;
+    QString who;
+    QByteArray why;
+};
+Choice fetchChoice() {
+    QFETCH(bool, fileThere);
+    QFETCH(QString, chosen);
+    QFETCH(QString, who);
+    QFETCH(QString, why);
+    Start s;
+    s.file = fileThere ? KeyFile::TwoAccounts : KeyFile::Missing;
+    s.chosen = chosen;
+    return {s, who, why.toLatin1()};
+}
+Start twoAccounts(const QString& chosen) {
+    Start s;
+    s.file = KeyFile::TwoAccounts;
+    s.chosen = chosen;
+    return s;
+}
+// Every request carried this owner's key, and there was at least one.
+bool onlyOwner(const QStringList& owners, const QString& owner) { return !owners.isEmpty() && owners.count(owner) == owners.size(); }
+
+QString press(StudioWindow& s, const char* button, const char* label) {
+    auto* studio = s.w->providerStudio();
+    studio->findChild<QPushButton*>(QLatin1String(button))->click();
+    return studio->findChild<QLabel*>(QLatin1String(label))->text();
+}
+// Whose key each request to the stand-in server carried.
+QStringList ownersAt(const MockHttpServer& server) {
+    QStringList out;
+    for (const QByteArray& r : server.requests) out << ownerIn(QString::fromLatin1(r));
+    return out;
+}
+
+struct ModelList : ai::ClaudeModelsPort {  // scripted MOCK of the model list; notes whose key asked
+    explicit ModelList(std::shared_ptr<MockRequests> r) : asked(std::move(r)) {}
+    ai::ModelsPageResponse fetchPage(const std::string& key, const std::string&, const std::atomic<bool>&) override {
+        {
+            std::lock_guard<std::mutex> l(asked->m);
+            asked->owners << ownerIn(QString::fromStdString(key));
+        }
+        return {ai::ProviderFailure{},
+                R"({"data":[{"id":"claude-test-model","display_name":"Claude Test Model","created_at":"2026-11-20T00:00:00Z","line":"opus",)"
+                R"("lifecycle":"active","max_input_tokens":200000,"max_tokens":64000}],"has_more":false,"last_id":null})"};
+    }
+    bool isMock() const override { return true; }
+    std::shared_ptr<MockRequests> asked;
+};
+// After a failed request: a press on Retry in the status bar. Returns whose keys asked for the model list; every
+// announcement of the check is appended to `said`.
+QStringList pressRetry(StudioWindow& s, QString* said) {
+    auto asked = std::make_shared<MockRequests>();
+    auto* conn = findStudioAiConnection(s.w.get());
+    auto* wiring = s.w->findChild<AiConnectionWiring*>("aiConnectionWiring");
+    if (!conn || !wiring) return {QStringLiteral("no window")};
+    conn->setModelsPortFactory([asked] { return std::make_shared<ModelList>(asked); });
+    conn->noteClaudeAccepted();
+    qt::ChainOutcome lost;
+    lost.kind = ai::ProviderKind::Claude;
+    lost.model = kStudioModel;
+    lost.finished = true;
+    lost.failure = ai::makeFailure(ai::FailureKind::Network, "net.unreachable", "scripted");
+    wiring->apply(lost);
+    const auto before = s.w->alertCenter()->history().size();
+    wiring->indicator()->retryButton()->click();
+    (void)QTest::qWaitFor([&] { return !wiring->indicator()->text().contains("connecting"); }, 20000);
+    const auto& all = s.w->alertCenter()->history();
+    for (std::size_t i = before; i < all.size(); ++i) *said += all[i].text + "\n";
+    return asked->list();
+}
+
+AiSettingsPage* aiSettings(StudioWindow& s) {
+    auto* wiring = s.w->findChild<AiConnectionWiring*>("aiConnectionWiring");
+    if (!wiring) return nullptr;
+    wiring->setDetectRunner([](const qt::LocalDetectOptions&, const std::atomic<bool>&) { return qt::LocalDetectResult{}; });  // looks for no server
+    return wiring->openAiSettings();
+}
+QString replaceKey(AiSettingsPage& page, const QString& key) {
+    page.findChild<QLineEdit*>("aiKeyInput")->setText(key);
+    page.findChild<QPushButton*>("aiKeyReplace")->click();
+    return page.findChild<QLabel*>("aiKeyStatus")->text();
+}
+}  // namespace
+
+class TestMg4286EveryPageAccount : public QObject {
+    Q_OBJECT
+private slots:
+    void composeRefused_data() { unusableChoices(); }
+    void composeRefused();
+    void sessionRefused_data() { unusableChoices(); }
+    void sessionRefused();
+    void statusCheckRefused_data() { unusableChoices(); }
+    void statusCheckRefused();
+    void batchRefused_data() { unusableChoices(); }
+    void batchRefused();
+    void batchResultsRefused();
+    void retryRefused_data() { unusableChoices(); }
+    void retryRefused();
+    void retryUsesChosenAccount();
+    void removedStoredKeyRefused();
+    void rejectedAccountsRefused();
+    void replacedKeyIsUsed();
+    void replaceKeepsOtherSettings();
+    void chosenAccountUsed();
+};
+
+// Generate > Compose: no request with another account's key, and the dialog says why no model can plan.
+void TestMg4286EveryPageAccount::composeRefused() {
+    const Choice c = fetchChoice();
+    StudioWindow s;
+    s.open(c.start);
+    if (QTest::currentTestFailed()) return;
+    const QString said = s.compose();
+    QVERIFY2(s.requests.list().isEmpty(), qPrintable("billed: " + s.requests.list().join(", ")));
+    s.saysRefusal(said, c.who, c.why.constData());
+}
+
+// Composer session: the run is offline, and the notice says why.
+void TestMg4286EveryPageAccount::sessionRefused() {
+    const Choice c = fetchChoice();
+    StudioWindow s;
+    s.open(c.start);
+    if (QTest::currentTestFailed()) return;
+    s.runSession();
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(s.requests.list().isEmpty(), qPrintable("billed: " + s.requests.list().join(", ")));
+    s.saysRefusal(s.w->composerSession()->service()->providerNotice(), c.who, c.why.constData());
+}
+
+// Provider studio > Check status.
+void TestMg4286EveryPageAccount::statusCheckRefused() {
+    const Choice c = fetchChoice();
+    StudioWindow s;
+    s.open(c.start);
+    if (QTest::currentTestFailed()) return;
+    const QString said = press(s, "studioCheck", "studioLastCheck");
+    QVERIFY2(s.requests.list().isEmpty(), qPrintable("billed: " + s.requests.list().join(", ")));
+    s.saysRefusal(said, c.who, c.why.constData());
+    // The panel does not name the stored key as the active one either.
+    const QString account = s.w->providerStudio()->credentialText();
+    QVERIFY2(!account.contains("Active key") && !account.contains("Active account"), qPrintable(account));
+    const QString models = s.w->models()->findChild<QLabel*>("activeAccount")->text();
+    QVERIFY2(models.contains("Active key: none") && models.contains("no other key"), qPrintable(models));
+}
+
+// Provider studio > batch: no offer and nothing sent.
+void TestMg4286EveryPageAccount::batchRefused() {
+    const Choice c = fetchChoice();
+    StudioWindow s;
+    s.server.body = R"({"id":"msgbatch_T1","type":"message_batch","processing_status":"in_progress","results_url":null})";
+    s.open(c.start);
+    if (QTest::currentTestFailed()) return;
+    s.w->providerStudio()->setBatchSave([](const ai::BatchRecord&) { return okStatus(); });
+    const QString said = press(s, "studioBatchOffer", "studioBatchNote");
+    if (s.w->providerStudio()->findChild<QPushButton*>("studioBatchSend")->isEnabled()) press(s, "studioBatchSend", "studioBatchNote");
+    QVERIFY2(s.server.requests.isEmpty(), qPrintable("billed: " + ownersAt(s.server).join(", ")));
+    s.saysRefusal(said, c.who, c.why.constData());
+}
+
+// A batch sent with the chosen account: once that account is gone, its results are not asked for with another key.
+void TestMg4286EveryPageAccount::batchResultsRefused() {
+    StudioWindow s;
+    s.server.body = R"({"id":"msgbatch_T1","type":"message_batch","processing_status":"in_progress","results_url":null})";
+    s.open(twoAccounts(kBob));
+    if (QTest::currentTestFailed()) return;
+    s.w->providerStudio()->setBatchSave([](const ai::BatchRecord&) { return okStatus(); });
+    press(s, "studioBatchOffer", "studioBatchNote");
+    const QString sent = press(s, "studioBatchSend", "studioBatchNote");
+    QVERIFY2(sent.contains("Sent once"), qPrintable(sent));
+    QCOMPARE(ownersAt(s.server), QStringList{kBob});
+    QFile file(s.keyFile());
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const QByteArray accounts = file.readAll();
+    file.close();
+    QVERIFY(file.remove());
+    press(s, "studioCheck", "studioLastCheck");  // the loaded accounts stay usable until the file is loaded again
+    QCOMPARE(s.requests.list(), QStringList{kBob});
+    (void)s.w->models()->reloadKeyFile();
+    for (const char* button : {"studioBatchCollect", "studioBatchStop"}) {
+        const QString said = press(s, button, "studioBatchNote");
+        QVERIFY2(s.server.requests.size() == 1, qPrintable("asked with the keys of: " + ownersAt(s.server).join(", ")));
+        QVERIFY2(said.contains("stays open"), qPrintable(said));
+        s.saysRefusal(said, kBob, "does not exist");
+        if (QTest::currentTestFailed()) return;
+    }
+    QVERIFY(file.open(QIODevice::WriteOnly) && file.write(accounts) == accounts.size());  // the file is back: so is the batch
+    file.close();
+    QVERIFY(s.w->models()->reloadKeyFile());
+    press(s, "studioBatchCollect", "studioBatchNote");
+    QVERIFY2(onlyOwner(ownersAt(s.server), kBob) && s.server.requests.size() == 2, qPrintable(ownersAt(s.server).join(", ")));
+}
+
+// Retry in the status bar checks the chosen account, or says why it cannot.
+void TestMg4286EveryPageAccount::retryRefused() {
+    const Choice c = fetchChoice();
+    StudioWindow s;
+    s.open(c.start);
+    if (QTest::currentTestFailed()) return;
+    QString said;
+    const QStringList asked = pressRetry(s, &said);
+    QVERIFY2(asked.isEmpty(), qPrintable("asked with the key of: " + asked.join(", ")));
+    s.saysRefusal(said, c.who, c.why.constData());
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(!said.contains("did not accept the key"), qPrintable(said));  // nobody asked Claude
+}
+void TestMg4286EveryPageAccount::retryUsesChosenAccount() {
+    StudioWindow s;
+    s.open(twoAccounts(kBob));
+    if (QTest::currentTestFailed()) return;
+    QString said;
+    QCOMPARE(pressRetry(s, &said), QStringList{kBob});
+    QVERIFY2(said.contains("AI connected"), qPrintable(said));
+    QVERIFY(s.w->models()->switchAccount(kCredentialManager));  // the next Retry follows the new choice
+    QCOMPARE(pressRetry(s, &said), QStringList{kStored});
+}
+
+// The Credential Manager key is the choice and is gone; the key file's accounts are not used instead.
+void TestMg4286EveryPageAccount::removedStoredKeyRefused() {
+    StudioWindow s;
+    Start start = twoAccounts(kCredentialManager);
+    start.storedKey = false;
+    s.open(start);
+    if (QTest::currentTestFailed()) return;
+    const QString compose = s.compose();
+    s.runSession();
+    if (QTest::currentTestFailed()) return;
+    const QString check = press(s, "studioCheck", "studioLastCheck");
+    QVERIFY2(s.requests.list().isEmpty(), qPrintable("billed: " + s.requests.list().join(", ")));
+    for (const QString& said : {compose, s.w->composerSession()->service()->providerNotice(), check})
+        QVERIFY2(said.contains("no API key stored") && said.contains("no other key was used"), qPrintable(said));
+    QString retry;
+    QVERIFY(pressRetry(s, &retry).isEmpty());
+    QVERIFY2(retry.contains("no Claude key is stored") && retry.contains("no other key was used"), qPrintable(retry));
+    QVERIFY2(!retry.contains("did not accept the key"), qPrintable(retry));
+}
+
+// Control: Claude rejected both accounts of the file. Compose tried the second one and said so; then nothing more is sent.
+void TestMg4286EveryPageAccount::rejectedAccountsRefused() {
+    StudioWindow s;
+    s.open(twoAccounts(kAna));
+    if (QTest::currentTestFailed()) return;
+    s.requests.rejectKeys = true;
+    s.compose();
+    QCOMPARE(s.requests.list(), (QStringList{kAna, kBob}));
+    QVERIFY(s.w->models()->accountNotices().join(" ").contains(kBob));  // announced
+    const QString said = s.compose();
+    s.runSession();
+    if (QTest::currentTestFailed()) return;
+    press(s, "studioCheck", "studioLastCheck");
+    QCOMPARE(s.requests.count(), 2);
+    QVERIFY2(said.contains("every key-file account was rejected"), qPrintable(said));
+}
+
+// AI settings > Replace key while a key file is loaded: the page says which key is used from now on, and it is that one.
+void TestMg4286EveryPageAccount::replacedKeyIsUsed() {
+    StudioWindow s;
+    s.server.body = R"({"id":"msgbatch_T1","type":"message_batch","processing_status":"in_progress","results_url":null})";
+    s.open(twoAccounts(kBob));
+    if (QTest::currentTestFailed()) return;
+    AiSettingsPage* page = aiSettings(s);
+    QVERIFY(page);
+    // A refused or failed save changes nothing.
+    QVERIFY(replaceKey(*page, "not a key").contains("not stored"));
+    s.keys->refuseWrites = true;
+    QVERIFY(replaceKey(*page, keyOf(kPasted)).contains("not stored"));
+    s.keys->refuseWrites = false;
+    QCOMPARE(s.stored().selectedAccount, kBob);
+    // The person chose the other account in the Models panel while this page was open: another save here keeps that choice.
+    QVERIFY(s.w->models()->switchAccount(kAna));
+    (void)page->setPinnedModel(QString());
+    QCOMPARE(s.stored().selectedAccount, kAna);
+    QCOMPARE(s.w->models()->activeAccountEmail(), kAna);
+
+    const QString said = replaceKey(*page, keyOf(kPasted));
+    QVERIFY2(said.contains("from now on") && said.contains("my-accounts.txt"), qPrintable(said));
+    QVERIFY(!said.contains("sk-ant") && !said.contains(s.d.path()));
+    QCOMPARE(s.stored().selectedAccount, kCredentialManager);
+    QCOMPARE(s.stored().keyFilePath, s.keyFile());  // the file stays loaded
+    s.compose();
+    s.runSession();
+    if (QTest::currentTestFailed()) return;
+    press(s, "studioCheck", "studioLastCheck");
+    QVERIFY2(onlyOwner(s.requests.list(), kPasted), qPrintable("billed: " + s.requests.list().join(", ")));
+    s.w->providerStudio()->setBatchSave([](const ai::BatchRecord&) { return okStatus(); });
+    press(s, "studioBatchOffer", "studioBatchNote");
+    press(s, "studioBatchSend", "studioBatchNote");
+    QCOMPARE(ownersAt(s.server), QStringList{kPasted});
+    QString retry;
+    QCOMPARE(pressRetry(s, &retry), QStringList{kPasted});
+}
+
+// AI settings > Replace key after a change in the Models panel: only the account changes, the lower limit and the model stay.
+void TestMg4286EveryPageAccount::replaceKeepsOtherSettings() {
+    StudioWindow s;
+    s.open(twoAccounts(kBob));
+    if (QTest::currentTestFailed()) return;
+    auto* limit = s.w->models()->findChild<QSpinBox*>("providerMaxRequests");
+    QVERIFY(limit);
+    limit->setValue(50);
+    AiSettingsPage* page = aiSettings(s);  // reads the settings now and lives as long as the window
+    QVERIFY(page);
+    QCOMPARE(page->settings().limits.maxRequestsPerSession, 50);
+    limit->setValue(3);
+    QVERIFY(s.w->models()->setProviderModel(QStringLiteral("claude-other-model")));
+    QCOMPARE(s.stored().limits.maxRequestsPerSession, 3);
+
+    QVERIFY(replaceKey(*page, keyOf(kPasted)).contains("from now on"));
+    QCOMPARE(s.stored().selectedAccount, kCredentialManager);
+    QCOMPARE(s.stored().limits.maxRequestsPerSession, 3);
+    QCOMPARE(s.stored().claudeModel, QStringLiteral("claude-other-model"));
+    // The Models panel and this page go on with the same values.
+    QCOMPARE(limit->value(), 3);
+    QCOMPARE(s.w->models()->providerSettings().limits.maxRequestsPerSession, 3);
+    QCOMPARE(page->settings().limits.maxRequestsPerSession, 3);
+}
+
+// Control: with a usable choice every page sends with that account's key, also after a switch.
+void TestMg4286EveryPageAccount::chosenAccountUsed() {
+    StudioWindow s;
+    s.open(twoAccounts(kBob));
+    if (QTest::currentTestFailed()) return;
+    for (const QString& who : {kBob, kAna, kStored}) {
+        if (who != kBob) QVERIFY(s.w->models()->switchAccount(who == kStored ? kCredentialManager : who));
+        s.requests.owners.clear();
+        s.compose();
+        const int composed = s.requests.count();
+        s.runSession();
+        if (QTest::currentTestFailed()) return;
+        const int ran = s.requests.count();
+        const QString check = press(s, "studioCheck", "studioLastCheck");
+        QVERIFY2(check.contains("Reachable"), qPrintable(check));
+        QVERIFY(composed > 0 && ran > composed && s.requests.count() > ran);  // each page sent
+        QVERIFY2(onlyOwner(s.requests.list(), who), qPrintable(who + " chosen, billed: " + s.requests.list().join(", ")));
+    }
+}
+
+MG_QTEST_MAIN(test_mg4286_every_page_account, TestMg4286EveryPageAccount)
+#include "test_mg4286_every_page_account.moc"

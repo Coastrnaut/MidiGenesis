@@ -73,6 +73,7 @@ struct DirectionReport {
     std::vector<DirectionEffect> directions;
     std::vector<RampEnds> ramps;
     std::vector<HeardCadence> cadences;
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4278: of the plan as written
     std::vector<Diagnostic> diagnostics;  // ok: one warning kNoEffectCode for each direction without effect; else those of the compile
 };
 DirectionReport directionEffects(const Document& doc, const CompileOptions& options = {});

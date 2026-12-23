@@ -859,6 +859,10 @@ class api:
         return client.call("analyze", *words, **given(locals()))
 
     @staticmethod
+    def analyze_form_review(client, *words, branch: str = None, **host) -> Result:
+        return client.call("analyze form-review", *words, **given(locals()))
+
+    @staticmethod
     def analyze_form_score(client, *words, branch: str = None, target: str = None, **host) -> Result:
         return client.call("analyze form-score", *words, **given(locals()))
 
@@ -892,8 +896,8 @@ class api:
 
     @staticmethod
     def auto_album(client, *words, album_brief: str = None, album_patience: int = None, budget: str = None,
-                   guard: str = None, guard_pad_bass: bool = None, passes: int = None, provider: str = None,
-                   scripts: str = None, stop: str = None, **host) -> Result:
+                   guard: str = None, guard_pad_bass: bool = None, key_recheck: str = None, passes: int = None,
+                   provider: str = None, scripts: str = None, stop: str = None, **host) -> Result:
         return client.call("auto album", *words, **given(locals()))
 
     @staticmethod
@@ -914,14 +918,14 @@ class api:
         return client.call("auto log", *words, **given(locals()))
 
     @staticmethod
-    def auto_revise(client, *words, arm: str = None, brief: str = None, constraint: str = None, plan: str = None,
-                    rounds: int = None, seed_base: int = None, **host) -> Result:
+    def auto_revise(client, *words, arm: str = None, brief: str = None, constraint: str = None, key_recheck: str = None,
+                    plan: str = None, rounds: int = None, seed_base: int = None, **host) -> Result:
         return client.call("auto revise", *words, **given(locals()))
 
     @staticmethod
     def auto_run(client, *words, arm: str = None, brief: str = None, budget: str = None, continue_run: int = None,
-                 guard_pad_bass: bool = None, mock_script: str = None, n: int = None, novelty_guard: str = None,
-                 plan: str = None, provider: str = None, stop: str = None, **host) -> Result:
+                 guard_pad_bass: bool = None, key_recheck: str = None, mock_script: str = None, n: int = None,
+                 novelty_guard: str = None, plan: str = None, provider: str = None, stop: str = None, **host) -> Result:
         return client.call("auto run", *words, **given(locals()))
 
     @staticmethod
@@ -1279,6 +1283,10 @@ class api:
                     lock: str = None, notes: str = None, reason: str = None, scope: str = None, section: str = None,
                     start_bar: str = None, track: str = None, tracks: str = None, **host) -> Result:
         return client.call("lock remove", *words, **given(locals()))
+
+    @staticmethod
+    def lyric_fit(client, *words, branch: str = None, lyrics: str = None, track: str = None, **host) -> Result:
+        return client.call("lyric fit", *words, **given(locals()))
 
     @staticmethod
     def melody_expectancy(client, *words, branch: str = None, track: str = None, **host) -> Result:

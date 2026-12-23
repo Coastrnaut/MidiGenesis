@@ -19,6 +19,13 @@ enum class ControllerSource { Song, PlanOnly };  // PlanOnly: compiling a plan, 
 // contract. Not compared: the settings of a track that is not locked itself, and tempo, metre and key outside locked bars,
 // also when a track or a single note is locked there.
 Status checkLocksBeforeSaving(const Composition& before, const Composition& after, ControllerSource controllers = ControllerSource::Song);
+// The locks that the same check finds broken, each in words ("track 'Lead' is locked (bars 1-4 would change)"), without advice.
+std::vector<std::string> brokenLocks(const Composition& before, const Composition& after);
+
+// MG-3947: what is locked in a song, as one list: "track 'Lead'; section 'B' (bars 5-8); region rl1, bars 5-8 of 'Bass' (notes);
+// chord Dm in bar 3; 2 single notes of track 'Pad' in bars 1, 4". Empty without locks. At most `maxChars` characters, then "and
+// N more". It never holds the reason that the person wrote for a region lock.
+std::string lockedMusicText(const Composition& song, std::size_t maxChars);
 
 // The second half of the rule alone, for the song workspace (MG-3561, contracts/workspace-lock-refusal.md): ok when the bars of
 // the locked sections and region locks of `before` are heard in `after` as before. Asked after orch::lockViolations, and

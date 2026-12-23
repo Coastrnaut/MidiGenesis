@@ -9,6 +9,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/role.h"
@@ -41,6 +42,7 @@ struct DryRun {
     mgl::Project project;            // result (valid when ok)
     std::vector<std::string> locks;  // lock invariant violations (MG-202); non-empty -> !ok
     std::string failure;             // reason when !ok
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4278: in the new notes
 };
 // Applies `tx` (base revision filled from `base`) to a copy of `base` and checks the MG-202 lock invariant.
 DryRun dryRun(const mgl::Project& base, mgl::Transaction tx);

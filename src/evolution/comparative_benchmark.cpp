@@ -251,6 +251,7 @@ Result<Composition> generateArmImpl(const std::string& arm, const Prompt& p, std
     if (cell) { *cell = Cell{}; cell->arm = arm; cell->promptId = p.id; cell->seed = seed; cell->status = "failed"; }
     const auto c = constraintsFor(p);
     Result<Composition> comp = R::fail("bench.generation_failed", "not generated");
+    gen::ComposeReport made;  // MG-4274; A1 and A2 refuse a swap, so only A0 and A3 can have one
     if (arm == "A3") {
         gen::ComposeRequest req;
         req.preset = c.genre.value_or("progressive_trance");
@@ -258,11 +259,11 @@ Result<Composition> generateArmImpl(const std::string& arm, const Prompt& p, std
         req.key = c.key;
         if (c.meter) { req.meterNumerator = c.meter->first; req.meterDenominator = c.meter->second; }
         req.seed = seed;
-        comp = gen::composeSong(req);
+        comp = gen::composeSong(req, &made);
     } else {
         auto plan = ai::planFromConstraints(c, seed);
         if (!plan) comp = R::fail("bench.generation_failed", "planner: " + plan.error().message);
-        else if (arm == "A0") comp = gen::composeSong(ai::requestFromPlan(plan.value(), seed));
+        else if (arm == "A0") comp = gen::composeSong(ai::requestFromPlan(plan.value(), seed), &made);
         else comp = viaMgl(plan.value(), seed);
     }
     if (!comp) {
@@ -282,6 +283,7 @@ Result<Composition> generateArmImpl(const std::string& arm, const Prompt& p, std
         }
         cell->midiSha256 = midiHash(out);
         cell->status = "ok";
+        cell->engineSwaps = gen::engineSwaps(made);
         cell->millis = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
     }
     return out;
@@ -864,6 +866,7 @@ Json reportToJson(const BenchReport& r) {
         x["fitness_start"] = num(c.fitnessStart);
         x["fitness_end"] = num(c.fitnessEnd);
         if (!c.note.empty()) x["note"] = c.note;
+        gen::addEngineSwapList(x, c.engineSwaps);
         if (c.real) {
             x["real"] = true;
             x["mock"] = c.mock;
@@ -1106,6 +1109,7 @@ Result<BenchReport> reportFromJson(const Json& j) {
         c.fitnessEnd = x["fitness_end"].asDouble();
         c.note = x["note"].asString();
         c.flags = mgl::songFlagsFromJson(x["flags"]);
+        c.engineSwaps = gen::engineSwapsFromJson(x["engine_swaps"]);
         if (x["real"].asBool()) {
             c.real = true;
             c.mock = x["mock"].asBool();

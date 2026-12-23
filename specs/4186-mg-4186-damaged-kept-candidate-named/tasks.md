@@ -26,9 +26,25 @@
 ## Phase 5: Polish
 
 - [X] T009 Register backlog.mg_4186.ac01_tab_names_damaged;tabNamesDamaged and ac02_damaged_not_applied;damagedNotApplied in tests/qt/CMakeLists.txt
-- [ ] T010 Build only the targets, run `^backlog\.mg_4186\.` and core.candidate_flow / gui candidate flow tests, plant each fault and record the failing test
+- [X] T011 [US1] Recheck q-read-saving 2026-12-22: tests/core_standalone/damaged_candidate_check.cpp `fetchAndRestore`: a parent whose blob is corrupted (ws.blob.corrupt) and a record blob never stored (ws.blob.not_found), both "cannot be fetched"; a record under its own id whose content does not match it (the restore refuses, candidate.altered); the child of the damaged parent (keepEdit) is listed; nothing written. Planted behind switches in candidate_flow.cpp: MG_PLANT_4186_FETCH and MG_PLANT_4186_RESTORE (the old stop).
+- [X] T010 Build only the targets, run `^backlog\.mg_4186\.` and core.candidate_flow / gui candidate flow tests, plant each fault and record the failing test (done 2026-12-23 on 64b271354a: C:/GIT/MidiGenesis-tmp/spec6-logs/studio-faults-2/sf2-clean.log 18/18; planted-4186-fetch and planted-4186-buttons-enabled fail ac03 (damaged_candidate_check) and ac02_damaged_not_applied/test_damaged_candidate (sf2-plant1.log), planted-4186-restore fails ac03 line 179 (sf2-plant2.log), planted-4186-old-stop fails ac03 line 139 and ac04 namesDamaged/branchScoped (sf2-plant3.log))
 
 ## Dependencies
 
 T001 → T002 → T003 → (T004, T005, T007); T005 → T006 → T009; T007 → T008; all → T010.
 MVP: T001-T006.
+
+## Phase 6: Convergence
+
+- [X] T012 Test `midigenesis_ws candidates DIR --branch B --json` on a song whose damaged record is on a second branch: only that branch's candidates and damaged entries are listed, exit 0, in tests/cli/ws_provider/test_mg4186_candidates_cli.cpp per FR-007 (partial: only the default branch is tested) (done 2026-12-23: slot branchScoped passes in C:/GIT/MidiGenesis-tmp/spec6-logs/studio-faults-2/sf2-verbose.log; the old-stop plant fails it, C:/GIT/MidiGenesis-tmp/spec6-logs/studio-faults-2/sf2-plant3.log)
+- [X] T013 Test that a failure to read the store as a whole (not one record) still fails CandidateFlow::open and `midigenesis_ws candidates` with its code and exit value, in tests/core_standalone/damaged_candidate_check.cpp and the command-line test, per FR-008 (missing: no test) (done 2026-12-23: core storeWideFailure (damaged_candidate_check: OK) and slot storeUnreadable pass in C:/GIT/MidiGenesis-tmp/spec6-logs/studio-faults-2/sf2-verbose.log)
+
+## Phase 7: Reader W (2026-12-23, rechecks/read-w-studio.md)
+
+- [ ] T014 planted-4186-old-stop.patch also stops at a record that is valid JSON but no candidate (flowCandidateFromJson fails), so ac01_tab_names_damaged can fail; run it once and name the log, per US1/AC1 and SC-005
+- [ ] T015 contract sample: the summary line says "(they stay stored and cannot be applied)" as the code does; Assumptions without internal names and with the wording note on "listened to, compared"; two requirements boxes reopened for the reader; CHK018 public page (open)
+
+## Phase 8: Convergence
+
+- [ ] T016 quickstart.md row "cannot be fetched ...": name the patch files spec-handover/planted-4186-fetch.patch and planted-4186-restore.patch instead of the define switches, per SC-005 and the rule that plants are patch files (partial)
+- [ ] T017 The lead records an mg_ledger wording note for AC-1 "listened to, compared and applied": the tab offers preview text, Apply, Confirm, Discard and Undo, all unchanged (FR-003), per US1/AC1 (partial)

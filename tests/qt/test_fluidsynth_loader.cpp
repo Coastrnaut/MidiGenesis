@@ -26,6 +26,7 @@
 
 #include <cmath>
 #include <initializer_list>
+#include <optional>
 #include <utility>
 
 #include "midigenesis/core/project.h"
@@ -163,6 +164,14 @@ private slots:
         QVERIFY(QString::fromStdString(inc.error().message).contains("fluid_synth_write_float"));
         QVERIFY(!moduleLoaded(MG_FAKE_FLUIDSYNTH_INCOMPLETE));  // released after the refusal
         QCOMPARE(QString::fromStdString(FluidSynthLibrary::load(MG_FAKE_FLUIDSYNTH_OLD).error().code), QString("fluidsynth.version_unsupported"));
+        // MG-4125 FR-003: a library without the pressure calls is refused, naming both (the planted optional table, PF-2,
+        // would have loaded it and played the song's pressure as silence).
+        auto noPressure = FluidSynthLibrary::load(MG_FAKE_FLUIDSYNTH_NO_PRESSURE);
+        QVERIFY(!noPressure.ok());
+        QCOMPARE(QString::fromStdString(noPressure.error().code), QString("fluidsynth.entry_points_missing"));
+        QVERIFY(QString::fromStdString(noPressure.error().message).contains("fluid_synth_channel_pressure"));
+        QVERIFY(QString::fromStdString(noPressure.error().message).contains("fluid_synth_key_pressure"));
+        QVERIFY(!moduleLoaded(MG_FAKE_FLUIDSYNTH_NO_PRESSURE));
     }
 
     void settingsPersist() {
@@ -211,6 +220,7 @@ private slots:
             {d.filePath("notalib" + kLib), good, "fluidsynth.load_failed"},
             {MG_FAKE_FLUIDSYNTH_INCOMPLETE, good, "fluidsynth.entry_points_missing"},
             {MG_FAKE_FLUIDSYNTH_OLD, good, "fluidsynth.version_unsupported"},
+            {MG_FAKE_FLUIDSYNTH_NO_PRESSURE, good, "fluidsynth.entry_points_missing"},  // MG-4125: announced, never silent
             {MG_FAKE_FLUIDSYNTH, d.filePath("absent.sf2"), "soundfont.missing"},
             {MG_FAKE_FLUIDSYNTH, d.filePath("bad.sf2"), "soundfont.invalid"},
             {MG_FAKE_FLUIDSYNTH, unapproved, "soundfont.unapproved"},
@@ -339,6 +349,68 @@ private slots:
         QVERIFY(p.load(piece(), {}, r.backend.get()).ok());
         QVERIFY(p.duration() > 1.0);
         QVERIFY(p.load(piece(), {}, nullptr).ok());  // oscillator
+    }
+
+    // MG-4125: pressure is heard. The Studio's loader opens the substitute library (it scales a channel's or a key's voices
+    // by (1 + value) / 128) with an approved SoundFont; one held C4 for two bars with pressure 0 at bar 2 plays bar 2 at
+    // least 6 dB below bar 1 and below the same song without pressure. PF-1, today's player, skipped pressure: it plays the
+    // song as if it had none, so bar 2 stays within 0.1 dB of bar 1 there, and the real render must differ from it.
+    void pressureIsHeard() {
+        QTemporaryDir d;
+        const QString manifest = d.filePath("soundfonts.json");
+        QString good = writeSf(d, "good.sf2");
+        QVERIFY(recordSoundFontApproval(manifest, exporter::inspectSoundFont(good.toStdString()).value(), "MIT", "owner").ok());
+        AudioBackendSettings s;
+        s.library = MG_FAKE_FLUIDSYNTH;
+        s.soundFont = good;
+        const auto r = resolveBackend(s, {manifest});
+        QVERIFY2(r.usingFluidSynth, qPrintable(r.reason));
+        auto held = [](std::optional<ControlEvent> pressure) {
+            Composition c;
+            Track t;
+            t.id = c.allocateId();
+            t.name = "PAD";
+            t.channel = 0;
+            Note n;
+            n.id = c.allocateId();
+            n.duration = 3840;  // two bars
+            n.pitch = 60;
+            n.velocity = 100;
+            t.notes.push_back(n);
+            if (pressure) t.controls.push_back(*pressure);
+            c.tracks.push_back(t);
+            return c;
+        };
+        audio::RenderOptions opt;
+        opt.limiter = false;
+        auto bars = [&](const Composition& c) {  // RMS in dB of bar 1 and bar 2, each after its first 10 ms (left channel)
+            const auto buf = r.backend->render(c, opt);
+            if (!buf.ok()) return std::pair<double, double>{0, 0};
+            const auto& x = buf.value().samples;
+            auto at = [&](Tick tick) { return static_cast<std::size_t>(std::llround(c.timeMap.tickToSeconds(tick) * opt.sampleRate)); };
+            auto rms = [&](std::size_t from, std::size_t to) {
+                double sum = 0;
+                std::size_t count = 0;
+                for (std::size_t i = from; i < to && i * 2 < x.size(); ++i, ++count) sum += double(x[i * 2]) * x[i * 2];
+                return count ? 10.0 * std::log10(sum / double(count) + 1e-30) : -300.0;
+            };
+            const std::size_t skip = static_cast<std::size_t>(opt.sampleRate / 100);
+            return std::pair<double, double>{rms(at(0) + skip, at(1920)), rms(at(1920) + skip, at(3840))};
+        };
+        const auto none = bars(held(std::nullopt));
+        const auto planted = none;  // PF-1: the pressure event skipped, as today
+        const auto channel = bars(held(ControlEvent{1920, ControlType::ChannelPressure, 0, 0}));
+        const auto key = bars(held(ControlEvent{1920, ControlType::PolyPressure, 60, 0}));
+        const auto otherKey = bars(held(ControlEvent{1920, ControlType::PolyPressure, 64, 0}));
+        QVERIFY2(none.first > -200, "the held note sounds");
+        for (const auto& [label, got] : {std::pair{"channel pressure", channel}, std::pair{"key pressure", key}}) {
+            QVERIFY2(got.second <= got.first - 6.0, qPrintable(QString("%1: bar 2 %2 dB, bar 1 %3 dB").arg(QString::fromLatin1(label)).arg(got.second).arg(got.first)));
+            QVERIFY2(got.second <= none.second - 6.0, qPrintable(QString("%1: bar 2 %2 dB, without pressure %3 dB").arg(QString::fromLatin1(label)).arg(got.second).arg(none.second)));
+            QVERIFY(std::abs(got.first - none.first) < 0.1);  // bar 1 is as before
+        }
+        QVERIFY(std::abs(planted.second - planted.first) < 0.1);  // the planted player: no change, which the checks above reject
+        QVERIFY(!(planted.second <= planted.first - 6.0));
+        QVERIFY(std::abs(otherKey.second - none.second) < 0.1);  // key pressure on a key that is not held changes nothing
     }
 
     // ---------------- MG-514 instrument source selector ----------------

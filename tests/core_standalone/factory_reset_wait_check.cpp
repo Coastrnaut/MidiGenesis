@@ -299,6 +299,19 @@ void resets(const fs::path& root) {
         check(ended(r.wait(), "stopped", "cli.usage.extra_usage", 5), "extra usage during the wait: stopped");
         check(r.sent == std::vector<int>{1} && r.readAt.size() == 4, "nothing more is sent or read");
     }
+    for (const int from : {1, 4}) {  // MG-4198: a note that cannot be read is named, before the first song and during the wait
+        Rig r(root, "overage_note" + std::to_string(from), 2);
+        r.figures = [&](int call) -> std::optional<UsageReading> {
+            UsageReading u = r.reading(call == 2 || call == 3 ? 100 : 3);
+            u.usingOverage = call >= from;
+            if (u.usingOverage) u.extraUsageNote = "the note X cannot be read";
+            return u;
+        };
+        const auto res = r.wait();
+        check(ended(res, "stopped", "cli.usage.extra_usage", 5), "an unreadable extra-usage note stops the run");
+        check(res.ok() && res.value().message.find("the note X cannot be read") != std::string::npos, "and the stop names it");
+        check(r.sent.size() == (from == 1 ? 0u : 1u), "nothing more is sent");
+    }
     {  // MG-4047: Claude Code names the session or the weekly limit: the wait begins as for the older wording
         for (const char* code : {"cli.session_limit", "cli.weekly_limit"}) {
             Rig r(root, std::string("named-") + code, 2);

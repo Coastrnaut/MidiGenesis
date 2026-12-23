@@ -312,10 +312,10 @@ void registerExportTools(ToolRegistry& r) {
     keepRoutes["type"] = Json("boolean");
     keepRoutes["description"] = Json("replay each imported lane's source port and channel (default: on when a lane has one)");
     addTool(r, "export.midi", "Export a Standard MIDI File",
-            "Returns the Standard MIDI File of an opened project or candidate as base64 content in the result (at most 180000 bytes) "
+            "Returns the Standard MIDI File of an opened project or candidate as base64 content in the result (at most about 98,000 bytes) "
             "with its SHA-256. Every lane gets a port and channel from the channel plan (channel_plan); with ports above 1 a song "
-            "that needs more than 16 channels is returned as one file per port (files). Nothing is written to disk; saving a file "
-            "stays a user action in the studio. Requires the export permission the user grants when starting the server.",
+            "that needs more than 16 channels is returned as one file per port (files). Nothing is written to disk; the file is "
+            "only in the answer. Requires the export permission the user grants when starting the server.",
             objectSchema({{"session_id", sid}, {"project_id", pid}, {"candidate_id", cid}, {"ports", ports}, {"keep_source_routes", keepRoutes}},
                          {"session_id", "project_id"}),
             std::move(midiOut), caps, SideEffect::Export, exportMidi);

@@ -92,25 +92,41 @@ FlushResult EditAutosave::tick(std::int64_t nowMs) {
 }
 
 namespace {
-std::string combinedLabel(const std::vector<std::string>& labels) {
+std::string combinedLabel(const std::vector<std::string>& labels, std::size_t maxBytes = kMaxAutosaveLabelBytes) {
     std::string out;
     std::size_t used = 0;
     for (const auto& l : labels) {
         const std::string piece = out.empty() ? l : "; " + l;
         // Keep room for the " (+N more)" suffix (at most 16 bytes).
-        if (out.size() + piece.size() > kMaxAutosaveLabelBytes - 16) break;
+        if (out.size() + piece.size() > maxBytes - 16) break;
         out += piece;
         ++used;
     }
     if (used == 0 && !labels.empty()) {
-        out = labels.front().substr(0, kMaxAutosaveLabelBytes - 16);
+        out = labels.front().substr(0, maxBytes - 16);
         used = 1;
     }
     if (used < labels.size()) out += " (+" + std::to_string(labels.size() - used) + " more)";
     if (out.empty()) out = "edit";
     return out;
 }
+void addLabels(std::vector<std::string>& to, const std::vector<GestureStep>& steps) {
+    for (const auto& s : steps) to.push_back(s.label);
+}
 }  // namespace
+
+std::string refusalReason(const Error& error) {
+    if (error.code == "ws.service.stale") return "the song was changed elsewhere";
+    if (error.code == "ws.service.read_only") return "the song folder is open for reading only";
+    std::string text = error.message.empty() ? error.code : error.message;
+    while (!text.empty() && text.back() == '.') text.pop_back();  // the sentence around it ends with one
+    return text;
+}
+
+std::string takenBackText(const FlushResult& result) {
+    if (result.takenBack.empty() || !result.error) return {};
+    return "Taken back: " + combinedLabel(result.takenBack, kMaxTakenBackNames) + ". Reason: " + refusalReason(*result.error) + ".";
+}
 
 std::string EditAutosave::pendingLabel() const {
     std::vector<std::string> labels;
@@ -122,6 +138,112 @@ std::string EditAutosave::pendingLabel() const {
 void EditAutosave::settle(std::shared_ptr<const Composition> stored) {
     settled_ = std::move(stored);
     settledToken_ = bridge_->head().token;
+}
+
+void EditAutosave::report(const Error& error) {
+    tracker_->failed(error);  // sticky; no timer retry until re-armed by a new edit or an explicit retry
+    reported_ = error;
+    kept_ = true;  // MG-4132: refused or failed, no later save throws these steps away
+    armed_ = false;
+}
+
+bool EditAutosave::keeps(const Error& refusal) const {
+    return keepOnRefusal_ || kept_ || (keepWhenStale_ && refusal.code == "ws.service.stale");
+}
+
+void EditAutosave::markStored() {
+    reported_.reset();
+    kept_ = false;
+}
+
+void EditAutosave::settleFailure() {
+    tracker_->discardPending();
+    // "Save failed" was about these steps; a failure that something else reported (a checkpoint) is not ours to clear.
+    if (const auto v = tracker_->view(); reported_ && v.error && v.error->code == reported_->code && v.error->message == reported_->message)
+        tracker_->clearFailure();
+    markStored();
+}
+
+void EditAutosave::drop() {
+    settleFailure();
+    pending_.clear();
+    armed_ = false;
+}
+
+FlushResult EditAutosave::takeBackLast() {
+    FlushResult out;
+    if (pending_.empty() || !inFlight_.empty() || !keptAfterRefusal()) return out;
+    out.outcome = FlushOutcome::Refused;
+    out.error = reported_;
+    out.takenBack.push_back(pending_.back().label);
+    pending_.pop_back();  // each step holds the whole song: the one before it is shown again
+    if (pending_.empty()) {
+        drop();
+        if (out.error->code == "ws.service.stale") (void)bridge_->refresh();
+    }
+    out.shownReplaced = true;
+    return out;
+}
+
+// MG-4265: how many of `steps` (oldest first, made on the bridge's version) are stored already, and the branch head read
+// for the answer. Reads only; a read error counts as "none stored".
+EditAutosave::Arrived EditAutosave::arrivedSteps(const std::vector<GestureStep>& steps) const {
+    Arrived out;
+    auto head = bridge_->service().snapshot(bridge_->branch());
+    if (!head.ok() || steps.empty() || !steps.back().score) return out;
+    out.head = std::move(head).take();
+    // MG-563: the head holds the music of the last step, whoever stored it.
+    if (toJson(out.head->envelope.score).dump() == toJson(*steps.back().score).dump()) {
+        out.steps = steps.size();
+        out.atHead = true;
+        return out;
+    }
+    // A save is accepted only on the version it was made on, so an own save that arrived directly follows that version:
+    // compare the versions after it with what editSequence() writes, step by step.
+    auto history = bridge_->service().history(bridge_->branch(), kMaxHistoryLimit);  // newest first
+    if (!history.ok()) return out;
+    const auto& versions = history.value();
+    const auto base = std::find_if(versions.begin(), versions.end(),
+                                   [&](const RevisionSummary& v) { return v.record.id == bridge_->head().revision.id; });
+    if (base == versions.end()) return out;
+    auto at = base;  // the newest version found to be one of the steps
+    RevisionEnvelope before = bridge_->head().envelope;
+    std::string beforeHash = base->record.envelopeHash;
+    for (std::size_t i = 0; i < steps.size() && steps[i].score; ++i) {
+        auto env = envelopeWithScore(before, *steps[i].score, "manual edit: " + steps[i].label);
+        if (!env.ok()) break;
+        std::string hash = envelopeHash(env.value());
+        if (hash != beforeHash) {  // a step equal to the one before it has no version of its own
+            if (at == versions.begin() || std::prev(at)->record.envelopeHash != hash) break;
+            --at;
+        }
+        before = std::move(env).take();
+        beforeHash = std::move(hash);
+        if (at != base) out.steps = i + 1;
+    }
+    out.atHead = out.steps > 0 && at->record.id == out.head->revision.id;
+    return out;
+}
+
+// MG-4265: after a stale refusal: takes the steps that are stored already out of `steps`. True when the save counts as
+// done: they are the branch head, which the bridge then shows (what is left can be stored on top of it), or nothing is
+// left. False otherwise; the bridge then keeps its version, so nothing left is ever written over a newer one.
+bool EditAutosave::confirmArrived(std::vector<GestureStep>& steps, bool newerWaiting) {
+    Arrived a = arrivedSteps(steps);
+    if (a.steps == 0) return false;
+    if (a.atHead) {  // exactly the version that was compared; a later one is found by the next store
+        auto undo = bridge_->service().undoState(bridge_->branch());
+        if (!bridge_->adoptHead(std::move(*a.head), undo.ok() ? undo.value() : UndoState{}).ok()) return false;
+    } else if (a.steps == steps.size() && !newerWaiting) {
+        if (!bridge_->refresh().ok()) return false;
+    }
+    steps.erase(steps.begin(), steps.begin() + static_cast<std::ptrdiff_t>(a.steps));
+    if (!a.atHead && (!steps.empty() || newerWaiting)) return false;
+    tracker_->committed(bridge_->head().token);
+    const bool restKept = kept_ && (!steps.empty() || newerWaiting);
+    markStored();
+    kept_ = restKept;  // what is left had been kept before: no later save throws it away either
+    return true;
 }
 
 FlushResult EditAutosave::flush() {
@@ -138,6 +260,7 @@ FlushResult EditAutosave::flush() {
     if (r.ok()) {
         out.commits = std::move(r).take();
         tracker_->committed(out.commits.back().token);  // strictly after the store committed: "saved" names this head
+        markStored();
         pending_.clear();
         armed_ = false;
         settled_.reset();
@@ -148,42 +271,40 @@ FlushResult EditAutosave::flush() {
     }
     const Error e = r.error();
     if (e.code == "ws.bridge.noop") {  // the shown song equals the stored head: nothing to store
-        tracker_->discardPending();
-        pending_.clear();
-        armed_ = false;
+        drop();
         out.shownReplaced = true;
         out.outcome = FlushOutcome::NoChange;
         return out;
     }
-    if (e.code == "ws.service.stale") {
-        // MG-563: an earlier save may have been reported as failed although its commit was stored (an error after the
-        // commit step: uncertain outcome). When the stored head holds exactly the pending music, that save is confirmed:
-        // "saved" names the stored head and nothing new is written. Different music keeps the stale refusal below.
-        auto refreshed = bridge_->refresh();
-        // The pending steps are written in one transaction, so a stored batch leaves the head at the last step.
-        if (refreshed.ok() && !pending_.empty() && pending_.back().score &&
-            toJson(bridge_->score()).dump() == toJson(*pending_.back().score).dump()) {
-            tracker_->committed(bridge_->head().token);
-            pending_.clear();
-            armed_ = false;
-            out.shownReplaced = true;
-            out.outcome = FlushOutcome::Committed;
-            out.confirmed = true;
-            return out;
+    // MG-563, MG-4265: an earlier save may have been reported as failed although it was stored (uncertain outcome). Such
+    // edits are saved: nothing is written for them again. Edits made after them are stored now, on top.
+    if (e.code == "ws.service.stale" && confirmArrived(pending_, false)) {
+        if (!pending_.empty()) {
+            tracker_->markPending();
+            return flush();
         }
+        armed_ = false;
+        out.shownReplaced = true;
+        out.outcome = FlushOutcome::Committed;
+        out.confirmed = true;
+        return out;
+    }
+    if (isRefusal(e) && keeps(e)) {  // MG-4132: the edit stays pending and shown
+        report(e);
+        out.outcome = FlushOutcome::Refused;
+        out.error = e;
+        return out;
     }
     if (isRefusal(e)) {  // the edit itself cannot be stored: discard it and show the stored head again
-        tracker_->discardPending();
-        pending_.clear();
-        armed_ = false;
+        addLabels(out.takenBack, pending_);
+        drop();
         if (e.code == "ws.service.stale") (void)bridge_->refresh();
         out.shownReplaced = true;
         out.outcome = FlushOutcome::Refused;
         out.error = e;
         return out;
     }
-    tracker_->failed(e);  // sticky; pending kept; no timer retry until re-armed by a new edit or an explicit retry
-    armed_ = false;
+    report(e);  // pending kept
     out.outcome = FlushOutcome::Failed;
     out.error = e;
     return out;
@@ -206,6 +327,7 @@ std::optional<AsyncStoreJob> EditAutosave::takeDue(std::int64_t nowMs, bool forc
     job.ticket = ++ticket_;
     job.branch = bridge_->branchId().str();
     job.baseToken = bridge_->token();
+    job.listeningAids = bridge_->listeningAids();
     job.steps = inFlight_;  // shares the immutable songs; every step becomes its own version
     return job;
 }
@@ -230,6 +352,7 @@ FlushResult EditAutosave::finishAsync(std::uint64_t ticket, Result<StoredEdit> r
             out.shownReplaced = pending_.empty();  // the stored head differs from what was shown (pending edits stay shown)
         }
         tracker_->committed(token);  // strictly after the writer committed
+        markStored();
         if (!pending_.empty()) {
             tracker_->markPending();  // newer edits are not stored yet: never "saved" for them
             armed_ = true;
@@ -240,11 +363,49 @@ FlushResult EditAutosave::finishAsync(std::uint64_t ticket, Result<StoredEdit> r
         return out;
     }
     const Error e = r.error();
+    if (e.code == "ws.service.stale" && confirmArrived(steps, !pending_.empty())) {  // MG-4265: this save had arrived
+        steps.insert(steps.end(), std::make_move_iterator(pending_.begin()), std::make_move_iterator(pending_.end()));
+        pending_ = std::move(steps);
+        armed_ = !pending_.empty();
+        if (armed_) tracker_->markPending();
+        out.shownReplaced = !armed_;
+        out.outcome = FlushOutcome::Committed;
+        out.confirmed = true;
+        return out;
+    }
+    if (e.code != "ws.bridge.noop" && isRefusal(e) && keeps(e)) {  // MG-4132: every step stays pending, in order
+        steps.insert(steps.end(), std::make_move_iterator(pending_.begin()), std::make_move_iterator(pending_.end()));
+        pending_ = std::move(steps);
+        report(e);
+        out.outcome = FlushOutcome::Refused;
+        out.error = e;
+        return out;
+    }
+    if (!pending_.empty() && (e.code == "ws.bridge.noop" || isRefusal(e))) {
+        // MG-4265: edits made meanwhile stay, each with the whole song. They are stored next; when the song was changed
+        // elsewhere they wait on the version they were made on (the head is not re-read), so they never go over it.
+        const bool held = e.code == "ws.service.stale";
+        if (e.code != "ws.bridge.noop" && !steps.empty()) {  // what is left of the refused edits is in the next one: its name says so
+            std::vector<std::string> names;
+            for (const auto& s : steps) names.push_back(s.label);
+            names.push_back(pending_.front().label);
+            pending_.front().label = combinedLabel(names);
+        }
+        if (held) {
+            report(e);  // MG-4132: kept until they are stored or the person takes them out
+        } else {
+            settleFailure();
+            tracker_->markPending();
+            armed_ = true;
+        }
+        out.outcome = e.code == "ws.bridge.noop" ? FlushOutcome::NoChange : FlushOutcome::Refused;
+        if (out.outcome == FlushOutcome::Refused) out.error = e;
+        return out;
+    }
     if (e.code == "ws.bridge.noop" || isRefusal(e)) {
-        // The copy (and every edit built on it) cannot be stored: show the stored head again.
-        tracker_->discardPending();
-        pending_.clear();
-        armed_ = false;
+        // The copy cannot be stored and nothing was made after it: show the stored head again.
+        if (e.code != "ws.bridge.noop") addLabels(out.takenBack, steps);
+        drop();
         settled_.reset();
         if (e.code == "ws.service.stale") (void)bridge_->refresh();
         out.shownReplaced = true;
@@ -255,8 +416,7 @@ FlushResult EditAutosave::finishAsync(std::uint64_t ticket, Result<StoredEdit> r
     // Storage failure: sticky; every in-flight step stays pending, in order before the newer ones, and is not re-armed.
     steps.insert(steps.end(), std::make_move_iterator(pending_.begin()), std::make_move_iterator(pending_.end()));
     pending_ = std::move(steps);
-    armed_ = false;
-    tracker_->failed(e);
+    report(e);
     out.outcome = FlushOutcome::Failed;
     out.error = e;
     return out;
@@ -268,6 +428,7 @@ Result<StoredEdit> storeEdit(WorkspaceService& service, const AsyncStoreJob& job
     if (!bridge.ok()) return bridge.error();
     if (bridge.value().token() != job.baseToken)
         return Error{"ws.service.stale", "the song changed since this edit was made; it was not stored"};
+    bridge.value().setListeningAids(job.listeningAids);
     auto r = bridge.value().editSequence(job.steps);  // one version per step, one transaction
     if (!r.ok()) return r.error();
     StoredEdit out;

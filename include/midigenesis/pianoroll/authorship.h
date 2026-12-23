@@ -13,6 +13,7 @@
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/workspace/approval_author.h"
 
 namespace mg::ws {
 class WorkspaceService;
@@ -65,7 +66,10 @@ public:
     static constexpr std::size_t kMaxVersions = 1000;
     // `shown`: the song on screen when it differs from the stored head (the person's edit not yet stored); it is folded
     // as one more person version on top (never cached).
-    Result<NoteAuthorship> update(ws::WorkspaceService& service, std::string_view branch, const Composition* shown = nullptr);
+    // MG-4146 (AC-5): `lookup` (optional) reads the person's approvals stored without a provider (a model's work applied
+    // before the model was named): Model, Person or Unknown from the kept candidate; asked once per version folded.
+    Result<NoteAuthorship> update(ws::WorkspaceService& service, std::string_view branch, const Composition* shown = nullptr,
+                                  const ws::ApprovalAuthorLookup& lookup = {});
     void reset();
 
 private:

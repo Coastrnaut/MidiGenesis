@@ -8,8 +8,10 @@
 
 Undo and the check before Apply compare the current song with the candidate's result (Undo) or base (check) in
 everything except the id counter, not in notes only. A new Qt-free function lists the kinds that differ (fixed order:
-notes, articulation, controllers, tempo or metre, key, sections, chords, tracks, locks, other) and the refusal
-`candidate.stale` names them. The stored note hashes (`baseHash`, `resultHash`) and the record text of every existing
+notes, articulation, controllers, tempo or metre, key, sections, chords, tracks, locks, other; for Undo then also plan and
+intent constraints, twelve words in all) and the refusal
+`candidate.stale` names them. Before a button outside the editor writes the song, the unsaved edits are saved through one
+step of the document, and edits that can't be saved stay (FR-007; research.md R8 to R10). The stored note hashes (`baseHash`, `resultHash`) and the record text of every existing
 record stay as they are; the record gains an optional `resultContent` hash only for candidates that change something
 besides notes (MG-4133 shares this design; see research.md R2). Apply itself (CandidateFlow::apply, MG-4146) is not
 touched: it calls the store's check, which changes here.
@@ -71,7 +73,12 @@ specs/4132-mg-4132-candidate-undo-sees-every-change/
 ```text
 include/midigenesis/generators/candidate_record.h   # songChanges, songChangeText, songContentHash; resultContent
 src/generators/candidate_record.cpp                 # store, check, undo, restore use the whole-song rule
-src/orchestration/candidates/candidate_flow.cpp     # resultContent written and read (optional); apply untouched
+src/orchestration/candidates/candidate_flow.cpp     # resultContent written and read (optional); apply untouched; undo
+                                                    # compares the plan and the intent constraints too
+include/midigenesis/workspace/autosave.h, src/workspace/autosave.cpp   # FR-007: edits kept after a refused or failed save
+src/gui/document.h, src/gui/document.cpp            # FR-007: flushKeeping, storePendingEdits, notSavedWords, undo
+src/gui/studio_shell.cpp, mainwindow.cpp, develop_idea_panel.cpp, panels.cpp   # FR-007: the buttons and their words
+tests/core_standalone/workspace_autosave_check.cpp, tests/gui/test_refused_edit_stays.cpp, tests/gui/test_composer_session.cpp   # FR-007
 tests/core_standalone/candidate_record_check.cpp    # core cases, AC-4 record text golden
 tests/core/test_candidate_flow.cpp                  # save and reopen with and without resultContent
 tests/gui/test_candidate_every_change_gui.cpp       # new: the Kept candidates tab, one case per kind (AC-1..3, AC-5)

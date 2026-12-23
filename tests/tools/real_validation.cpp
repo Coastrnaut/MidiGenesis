@@ -2287,6 +2287,7 @@ struct CliBackend {
     QStringList programArgs, loopProgramArgs, bridgeArgs;  // test seams (mock only)
     std::string cliVersion, binarySha256, authMode, preflightLine, supportSource = "default";
     ai::CliOptionalSupport support;
+    bool listsResume = false;  // MG-4116: the recorded help lists --resume (a tool loop's final turn needs it)
     QString outDir;
     int attempt = 1;
     std::atomic<int> cells{0}, loops{0};
@@ -2571,7 +2572,11 @@ int parseBackend(const Args& a, const std::string& cmd) {
     c->bridgeProgram = a.get("cli-bridge-program");
     c->bridgeArgs = split(a.get("cli-bridge-args"));
     c->cliVersion = version;
-    c->support.maxTurns = true;  // without a recorded help text: --max-turns is passed, effort is recorded not controlled
+    // MG-4116 FR-005: without a recorded help text no optional flag is passed (the parent enforces the turn cap and
+    // effort is recorded not controlled), and the flag source says no help was read.
+    c->support.maxTurns = false;
+    c->support.helpNotAsked = true;  // said openly: the flag source below names it in every record
+    c->supportSource = "no help read";
     if (a.v.count("cli-help")) {
         QFile hf(a.get("cli-help"));
         if (!hf.open(QIODevice::ReadOnly) || hf.size() > (1 << 20)) {
@@ -2588,8 +2593,10 @@ int parseBackend(const Args& a, const std::string& cmd) {
         }
         c->support = ai::cliOptionalSupport(report);
         c->supportSource = "help_file";
+        c->listsResume = ai::cliHelpListsFlag(std::string_view(help.constData(), static_cast<std::size_t>(help.size())), "--resume");
     }
     c->binarySha256 = qt::cliBinarySha256(c->program);
+    c->support.programSha256 = c->binarySha256;  // MG-4116: the recorded help counts for the program file of this run's start
     const ai::CliPreflight pf = ai::cliAuthPreflight(qt::processEnvironmentMap(), ai::EnvMap{}, version, c->binarySha256);
     if (!pf.ok) {
         std::string names;
@@ -2820,8 +2827,11 @@ Json cliDryPlan(const std::string& model, const QString& effort, bool loops, int
         t.push(Json(QFileInfo(prog).fileName().toStdString()));
         for (const char* x : {"-p", "--output-format", "stream-json", "--verbose", "--model"}) t.push(Json(x));
         t.push(Json(model));
-        t.push(Json("--max-turns"));
-        t.push(Json(std::to_string(loopBudget)));
+        if (c.support.maxTurns) {
+            t.push(Json("--max-turns"));
+            t.push(Json(std::to_string(loopBudget)));
+        }
+        lp["max_turns_control"] = c.support.maxTurns ? "passed" : "enforced_by_parent";  // MG-4116
         t.push(Json("--system-prompt"));
         t.push(Json(kPromptPlaceholder));
         t.push(Json("--mcp-config"));
@@ -2938,6 +2948,24 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
             return halted;
         }
     }
+    // MG-4116: the recorded help belongs to the program file of the run's start; an updated program starts nothing.
+    if (c.support.helpRead && c.loopProgram.isEmpty() && qt::cliBinarySha256(c.program) != c.support.programSha256) {
+        halted.ok = false;
+        halted.failure = ai::cliProgramChangedRefusal(true);
+        Json rec = Json::object();  // the refused loop is in the records, as a refused request is
+        rec["kind"] = "loop";
+        rec["key"] = key;
+        rec["ok"] = false;
+        rec["failure_code"] = halted.failure.code;
+        rec["started"] = false;
+        appendCliCell(rec);
+        std::lock_guard<std::mutex> lk(wire->m);
+        if (!wire->halted) {  // the run stops with this reason (exit 3); the parts before it are kept
+            wire->halted = true;
+            wire->haltReason = halted.failure.code;
+        }
+        return halted;
+    }
     std::optional<double> reading;
     if (auto stop = cliUsageGate(wire, reading)) {  // MG-1217: the weekly usage stop; nothing started
         halted.ok = false;
@@ -3016,6 +3044,8 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
     ro.mock = c.mock;
     ro.wallClockMs = std::max(1, c.timeCap.value_or(timeoutSeconds)) * 1000;  // MG-1217: the per-cell time cap
     ro.extraArgs = cliLoopExtraArgs();
+    ro.listsMaxTurns = c.support.maxTurns;  // MG-4116
+    ro.listsResume = c.listsResume;
     if (req.maxTokens > 0) ro.extraEnv["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] = std::to_string(req.maxTokens);  // MG-1217: the output cap
     for (const auto& [k, v] : ai::cliIsolationVariables()) ro.extraEnv[k] = v;
     for (const auto& [k, v] : cliMockEnv()) ro.extraEnv[k] = v;

@@ -74,3 +74,15 @@
 ## Implementation strategy
 
 MVP is US1 (the 30-minute limit, the reason `--auto-usage` stays off); US2 and US3 follow in the same branch and one build.
+
+## Phase 8: Convergence
+
+The code and the tests are written (reader's check of round 2); no build or run of them has a log yet.
+
+- [ ] T023 Run test_claude_cli_usage_reader with a saved log: unwritableFolderStopStillStopsEveryLane, lockedStateFileDuringReadIsNeverReplaced, clearingWhenTheStateTurnsUnreadableClearsNothing per FR-019, SC-008 (partial)
+- [ ] T024 Show that planted-usage-guard-stop-without-number and planted-usage-guard-clear-says-cleared turn those tests red, with a saved log per FR-019 (partial)
+
+## Phase 9: Convergence
+
+- [ ] T025 Add a test to tests/qt/test_claude_cli_usage_reader.cpp that searches the start record and the start log for the report's text, a planted key and the account name after a successful, a failed and a suspected read per FR-014, SC-009 (missing)
+- [ ] T026 Run olderProgramFileIsNeverTouched with a saved log per FR-016, SC-010 (partial)

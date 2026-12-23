@@ -2,6 +2,8 @@
 // byte-identical to what is sent; local-only mode refuses remote providers with zero connections; local transcript
 // retention is off by default, purges and deletes; and no component other than the guarded transport contains
 // network client code (no telemetry). Fake keys and synthetic strings only.
+// MG-4173: expiry keeps recent, cut-off, future and undated entries, previews without deleting, names what it cannot
+// delete, and never touches files that are not studio transcripts or anything outside the folder.
 #include "mg_test_main.h"
 #include <QDir>
 #include <QDirIterator>
@@ -10,6 +12,10 @@
 #include <QTemporaryDir>
 #include <QTimeZone>
 #include <QtTest>
+#include <map>
+#ifndef Q_OS_WIN
+#include <unistd.h>
+#endif
 
 #include "../support/mock_http_server.h"
 #include "midigenesis/ai/privacy.h"
@@ -96,6 +102,10 @@ private slots:
     void transcriptRetentionOffByDefault();
     void transcriptPurgeAndDelete();
     void transcriptRejectsUnsafeIdsAndUnwritableDirs();
+    void transcriptExpiryKeepsRecentAndPreviewsExactly();     // MG-4173 US1
+    void transcriptExpiryLeavesWhatIsNotATranscript();        // MG-4173 US3
+    void transcriptExpiryHoldsEveryEntryAfterANoUnderOff();   // MG-4173 a44: a No under "off"
+    void transcriptExpiryNamesAFileItCannotDelete();          // MG-4173 US3
     void noTelemetrySurface();
 };
 
@@ -270,6 +280,174 @@ void TestPrivacyPayload::transcriptRejectsUnsafeIdsAndUnwritableDirs() {
     QVERIFY(!io.ok());
     QCOMPARE(io.error().code, std::string("transcript.io"));
     QVERIFY(retentionDaysValid(365) && retentionDaysValid(0) && !retentionDaysValid(366) && !retentionDaysValid(-1));
+}
+
+namespace {
+const QDateTime kNow = QDateTime(QDate(2026, 11, 30), QTime(12, 0), QTimeZone::utc());
+QByteArray readBytes(const QString& path) {
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray("<missing>");
+}
+void writeRaw(const QString& path, const QByteArray& bytes) {
+    QFile f(path);
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write(bytes);
+}
+// A file in the studio's own shape (version 1, session, entries) with the given "at" texts.
+QByteArray transcriptBytes(const QString& session, const QStringList& ats) {
+    QByteArray entries;
+    for (const auto& at : ats)
+        entries += (entries.isEmpty() ? "" : ",") + QByteArray(R"({"at":")") + at.toUtf8() + R"(","provider":"p","model":"m","request":"q","response":"a"})";
+    return R"({"version":1,"session":")" + session.toUtf8() + R"(","entries":[)" + entries + "]}";
+}
+QString iso(const QDateTime& t) { return t.toUTC().toString(Qt::ISODate); }
+}  // namespace
+
+// a44: under "off" the question names every entry, so a No holds every entry: dated, undated and dated in the future
+// (the planted fault: the date comparison let the future entry go at the next check).
+void TestPrivacyPayload::transcriptExpiryHoldsEveryEntryAfterANoUnderOff() {
+    QTemporaryDir d;
+    writeRaw(d.filePath("dated.json"), transcriptBytes("dated", {iso(kNow.addDays(-3))}));
+    writeRaw(d.filePath("undated.json"), transcriptBytes("undated", {"not a date"}));
+    writeRaw(d.filePath("future.json"), transcriptBytes("future", {iso(kNow.addDays(2))}));
+    TranscriptStore store(d.path(), 0, testPolicy());
+    QCOMPARE(store.planExpiry(kNow).entriesRemoved, 3);  // the question under "off" names all three
+    const TranscriptExpiry held = store.expire(kNow.addDays(5), kNow);  // the next check, after a No at kNow
+    QCOMPARE(held.entriesHeld, 3);
+    QCOMPARE(held.entriesRemoved, 0);
+    QCOMPARE(held.filesDeleted, 0);
+    QCOMPARE(store.sessions(), (QStringList{"dated", "future", "undated"}));
+}
+
+void TestPrivacyPayload::transcriptExpiryKeepsRecentAndPreviewsExactly() {
+    QTemporaryDir d;
+    TranscriptStore store(d.path(), 7, testPolicy());
+    QVERIFY(store.append({"old", kNow.addDays(-8), "p", "m", "q", "a"}).value());
+    QVERIFY(store.append({"mixed", kNow.addDays(-8), "p", "m", "q", "a"}).value());
+    QVERIFY(store.append({"mixed", kNow.addDays(-1), "p", "m", "q", "a"}).value());
+    QVERIFY(store.append({"edge", kNow.addDays(-7), "p", "m", "q", "a"}).value());     // exactly at the cut-off: stays
+    QVERIFY(store.append({"future", kNow.addDays(2), "p", "m", "q", "a"}).value());   // end date not reached: stays
+    writeRaw(d.filePath("emptyfile.json"), transcriptBytes("emptyfile", {}));         // a studio transcript with no entries
+    QCOMPARE(store.sessions().size(), 5);
+
+    const TranscriptExpiry plan = store.planExpiry(kNow);  // the preview deletes nothing
+    QCOMPARE(plan.entriesRemoved, 2);
+    QCOMPARE(plan.filesDeleted, 2);
+    QCOMPARE(plan.filesShortened, 1);
+    QCOMPARE(plan.oldestRemoved, kNow.addDays(-8));  // MG-4173 ruling 3: the question names the oldest and newest date
+    QCOMPARE(plan.newestRemoved, kNow.addDays(-8));
+    // Lead ruling 4: entries dated at or before keepUpTo are held back and counted, newer expired ones still go.
+    const TranscriptExpiry held = store.planExpiry(kNow, kNow.addDays(-9));
+    QCOMPARE(held.entriesHeld, 0);
+    QCOMPARE(held.entriesRemoved, 2);
+    // a44: an entry exactly at keepUpTo was not named by the question (only entries before the cut-off are): not held.
+    QCOMPARE(store.planExpiry(kNow, kNow.addDays(-8)).entriesHeld, 0);
+    const TranscriptExpiry heldAll = store.planExpiry(kNow, kNow.addDays(-8).addSecs(1));
+    QCOMPARE(heldAll.entriesHeld, 2);
+    QCOMPARE(heldAll.entriesRemoved, 0);
+    QCOMPARE(heldAll.held, (QStringList{"mixed.json", "old.json"}));
+    QCOMPARE(store.sessions().size(), 5);
+    QCOMPARE(store.load("mixed").size(), size_t(2));
+
+    const TranscriptExpiry done = store.expire(kNow);
+    QCOMPARE(done.entriesRemoved, plan.entriesRemoved);
+    QCOMPARE(done.filesDeleted, plan.filesDeleted);
+    QCOMPARE(done.filesShortened, plan.filesShortened);
+    QVERIFY(done.failed.isEmpty() && done.undated.isEmpty() && done.foreign.isEmpty());
+    QCOMPARE(store.sessions(), (QStringList{"edge", "future", "mixed"}));
+    QCOMPARE(store.load("mixed").size(), size_t(1));
+    QCOMPARE(store.load("mixed").front().at, kNow.addDays(-1));
+    QVERIFY2(done.text().contains("2 expired transcript entries removed (2 files deleted, 1 shortened)"), qPrintable(done.text()));
+    QVERIFY(store.expire(kNow).changedNothing());
+    QVERIFY(store.expire(kNow).text().isEmpty());
+
+    TranscriptStore off(d.path(), 0, testPolicy());  // retention off: nothing the studio wrote may stay
+    QCOMPARE(off.planExpiry(kNow).filesDeleted, 3);
+    QCOMPARE(off.purgeExpired(kNow), 3);
+    QVERIFY(off.sessions().isEmpty());
+    QVERIFY(QDir(d.path()).entryList(QDir::Files).isEmpty());
+}
+
+void TestPrivacyPayload::transcriptExpiryLeavesWhatIsNotATranscript() {
+    QTemporaryDir d;
+    QVERIFY(QDir(d.path()).mkpath("t/folder.json"));
+    const QString t = d.filePath("t");
+    TranscriptStore store(t, 7, testPolicy());
+    QVERIFY(store.append({"old", kNow.addDays(-8), "p", "m", "q", "a"}).value());
+    writeRaw(QDir(t).filePath("undated.json"), transcriptBytes("undated", {"not a date", iso(kNow.addDays(-8))}));
+    // Not studio transcripts, inside the folder: another shape, broken JSON, a session that differs from the name, a
+    // name the studio never writes; plus another extension, a sub-folder's file and a file outside the folder.
+    const std::map<QString, QByteArray> keep = {
+        {QDir(t).filePath("notes.json"), R"({"title":"mine"})"},
+        {QDir(t).filePath("broken.json"), "{not json"},
+        {QDir(t).filePath("wrongsession.json"), transcriptBytes("other", {iso(kNow.addDays(-30))})},
+        {QDir(t).filePath("bad name.json"), transcriptBytes("bad name", {iso(kNow.addDays(-30))})},
+        {QDir(t).filePath("song.mid"), QByteArray("MThd\0\0\0\6", 8)},
+        {QDir(t).filePath("folder.json/inner.json"), transcriptBytes("inner", {iso(kNow.addDays(-30))})},
+        {d.filePath("outside.json"), transcriptBytes("outside", {iso(kNow.addDays(-30))})},
+    };
+    for (const auto& [path, bytes] : keep) writeRaw(path, bytes);
+    auto unchanged = [&] {
+        for (const auto& [path, bytes] : keep) QVERIFY2(readBytes(path) == bytes, qPrintable(path));
+    };
+
+    QCOMPARE(store.sessions(), (QStringList{"old", "undated"}));
+    const TranscriptExpiry r = store.expire(kNow);
+    unchanged();
+    QCOMPARE(r.entriesRemoved, 2);  // old's entry and undated's dated entry
+    QCOMPARE(r.filesDeleted, 1);
+    QCOMPARE(r.filesShortened, 1);
+    QCOMPARE(r.undated, QStringList{"undated.json"});
+    QStringList foreign = r.foreign;
+    foreign.sort();
+    QCOMPARE(foreign, (QStringList{"bad name.json", "broken.json", "notes.json", "wrongsession.json"}));
+    QVERIFY(r.failed.isEmpty());
+    QCOMPARE(store.load("undated").size(), size_t(1));
+    QVERIFY(!store.load("undated").front().at.isValid());
+    QVERIFY2(r.text().contains("Kept, date not readable: undated.json."), qPrintable(r.text()));
+    QVERIFY2(r.text().contains("Not studio transcripts, left in place: ") && r.text().contains("notes.json"), qPrintable(r.text()));
+    QVERIFY(!r.text().contains("mine"));  // names and counts only, never content
+
+    // A write never replaces a file of the same name that is not a studio transcript (FR-010).
+    const auto refused = store.append({"notes", kNow, "p", "m", "q", "a"});
+    QVERIFY(!refused.ok());
+    QCOMPARE(refused.error().code, std::string("transcript.io"));
+    QVERIFY(!store.deleteSession("notes"));
+    unchanged();
+
+    // Retention 0 removes the undated transcript too, and still nothing else.
+    TranscriptStore off(t, 0, testPolicy());
+    const TranscriptExpiry o = off.expire(kNow);
+    QCOMPARE(o.filesDeleted, 1);
+    QVERIFY(o.undated.isEmpty());
+    unchanged();
+    QVERIFY(store.append({"fresh", kNow, "p", "m", "q", "a"}).value());
+    QCOMPARE(store.deleteAll(), 1);  // only the studio transcript
+    QVERIFY(store.sessions().isEmpty());
+    unchanged();
+}
+
+void TestPrivacyPayload::transcriptExpiryNamesAFileItCannotDelete() {
+    QTemporaryDir d;
+    TranscriptStore store(d.path(), 7, testPolicy());
+    QVERIFY(store.append({"stuck", kNow.addDays(-8), "p", "m", "q", "a"}).value());
+    const QString path = d.filePath("stuck.json");
+#ifdef Q_OS_WIN
+    const QString locked = path;  // the read-only attribute stops DeleteFile
+#else
+    if (::geteuid() == 0) QSKIP("root may delete from a read-only folder");
+    const QString locked = d.path();  // a read-only folder stops unlink
+#endif
+    const auto before = QFile::permissions(locked);
+    QVERIFY(QFile::setPermissions(locked, QFileDevice::ReadOwner | QFileDevice::ReadUser | QFileDevice::ExeOwner | QFileDevice::ExeUser));
+    const TranscriptExpiry r = store.expire(kNow);
+    QVERIFY(QFile::setPermissions(locked, before));
+    QCOMPARE(r.failed, QStringList{"stuck.json"});
+    QCOMPARE(r.entriesRemoved, 0);  // not counted: it is still there
+    QCOMPARE(r.filesDeleted, 0);
+    QVERIFY(QFile::exists(path));
+    QVERIFY2(r.text().contains("Could not be read, deleted or shortened: stuck.json."), qPrintable(r.text()));
+    QCOMPARE(store.expire(kNow).filesDeleted, 1);  // once it can be deleted, it goes
 }
 
 void TestPrivacyPayload::noTelemetrySurface() {

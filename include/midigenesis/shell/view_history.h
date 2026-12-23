@@ -30,7 +30,9 @@ struct ViewPlace {
 
 class ViewHistory {
 public:
-    void visit(const ViewPlace& p);  // a new place after the current one; the same place only takes p's keptNotes, if any
+    // A new place after the current one. The same place takes p's keptNotes when there are any, and always when
+    // `notesChosen` (a finding opened from here: what is selected now, even nothing, replaces the earlier notes).
+    void visit(const ViewPlace& p, bool notesChosen = false);
     // The place to show next, or nullopt at the end. back() first returns to the current place when `shown` differs from
     // it (playback has scrolled the view away).
     std::optional<ViewPlace> back(const ViewPlace& shown);

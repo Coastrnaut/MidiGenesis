@@ -15,7 +15,9 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <map>
+#include <memory>
 #include <optional>
 #include <set>
 #include <string>
@@ -62,6 +64,14 @@ struct SessionBudget {
     int findingsPerSession = 256;              // 1..1024
 };
 
+struct SessionProposal;
+struct Snapshot;
+// MG-4103: called on the run's thread after a role without tools has added proposals and before the next role runs, with
+// the role, the snapshot the run works on and the proposals of that answer. A returned reason ends the run as failed
+// (orch.coord.keep) before any further request; nullopt = kept, the run continues.
+using KeepAnswerHook =
+    std::function<std::optional<std::string>(const std::string& role, const Snapshot& base, const std::vector<SessionProposal>& answer)>;
+
 struct SessionConfig {
     std::vector<std::string> roles;           // empty = defaultSessionRoles() (lead_composer first with a brief)
     std::optional<CompositionBrief> brief;    // requires lead_composer
@@ -78,6 +88,10 @@ struct SessionConfig {
     // MG-1593: one run-log note naming the run's tool arm (empty = no note), so tool-use and tools-off runs are labelled
     // apart and never pooled.
     std::string armNote;
+    // MG-4044: the open song beside the session (none = none to follow, or null for now). Asked on the run's thread before
+    // each role and before the review; the session's score then takes over its locks. Never asks a model.
+    std::function<std::shared_ptr<const Composition>()> openSong;
+    KeepAnswerHook keepAnswer;  // MG-4103 (empty = proposals are kept only by the caller at the end of the run)
 };
 // Empty when valid, else the reason (error code orch.coord.bad_config).
 std::optional<std::string> validateSessionConfig(const SessionConfig& config);
@@ -140,6 +154,7 @@ struct SessionProposal {
     std::string pendingId;  // MG-202 pending id when staged
     ProposalStatus status = ProposalStatus::NotStaged;
     ProposalAuthor author;  // MG-834
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4278: of the staged notes, set with pendingId; beside `summary`, not in it
 };
 // Deterministic merge (FR-004): stable order by (stage, order); invalid -> Invalid; overlapping an earlier Kept
 // footprint -> Conflict ("conflicts with <id> on <cells>; first wins"); else Kept. Proposals already decided
@@ -258,9 +273,13 @@ private:
     void collect(const std::string& role, SessionStage stage, StepOutput&& out);
     std::string queue(const std::string& role, SessionStage stage, ChangeRequest req, std::string summary, ProposalAuthor author);
     StepOutput runRole(const std::string& role, const SnapshotPtr& snap, const RoleContext& ctx) const;
+    // MG-4044: takes over the locks of the open song and names in the log what is locked when that changed. Proposals that wait
+    // for the review move to the new version, where the lock rule judges them. Returns the version to work on.
+    SnapshotPtr followLocks(SessionStage stage);
     void review(const SnapshotPtr& snap);
     void stageKept(SessionProposal& p);
     SessionStatus finish(SessionStatus s);
+    bool keepAnswer(const std::string& role, SessionStage stage, std::size_t queuedBefore, const Snapshot& base);  // MG-4103
 
     CompositionState& state_;
     SessionConfig config_;
@@ -280,6 +299,7 @@ private:
     SessionUsage usage_;
     std::vector<RoleOutcome> outcomes_;  // MG-1141
     std::size_t submitted_ = 0;
+    std::string lockedText_;  // MG-4044: what the log said last about locks
 };
 
 }  // namespace mg::orch

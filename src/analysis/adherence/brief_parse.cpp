@@ -140,19 +140,30 @@ Result<AdherenceBrief> adherenceBriefFromJson(const Json& j) {
     if (!j.isObject()) return bad("type", "the brief must be a JSON object");
     static const std::set<std::string, std::less<>> known = {"schema", "prompt", "tempo", "key", "meter", "duration_seconds", "genre", "instruments", "plan",
                                                              "sections", "required_roles", "excluded_roles", "excluded_pitch_classes", "energy_tolerance",
-                                                             "role_ranges", "chromaticism", "asks"};
+                                                             "role_ranges", "chromaticism", "asks", "reading"};
     for (const auto& [k, v] : j.asObject())
         if (!known.count(k)) return bad("field", "unknown brief field '" + k + "'");
     if (j.contains("schema") && j["schema"].asString() != kBriefSchema)
         return bad("schema", std::string("the brief schema must be ") + kBriefSchema);
     AdherenceBrief b;
     b.source = "json";
+    if (j.contains("reading")) {  // MG-4254: as the song brief's mark (MG-3948): 2..newest, absent = 1
+        const Json& n = j["reading"];
+        const int newest = static_cast<int>(ai::kNewestRequestReading);
+        if (!n.isInt() || n.asInt() < 2 || n.asInt() > newest)
+            return bad("value", "field 'reading' must be a whole number from 2 to " + std::to_string(newest) +
+                                    "; this version does not know how to read the brief otherwise");
+        b.reading = static_cast<ai::RequestReading>(n.asInt());
+        b.readingMarked = true;
+    }
     ai::ConstraintSet q;
     bool anyPrompt = false;
     if (j.contains("prompt")) {
         auto p = stringFrom(j["prompt"], "prompt", kMaxBriefPromptBytes);
         if (!p.ok()) return p.error();
-        q = ai::compilePrompt(p.value());  // deterministic and offline
+        b.promptText = p.value();
+        // deterministic and offline; MG-4254: with the brief's reading (absent: the earliest, as when it was stored)
+        q = ai::compilePrompt(p.value(), ai::PromptKeyGrammar::Current, ai::PromptTempoGrammar::Current, b.reading);
         anyPrompt = true;
         if (q.mood && !q.mood->empty()) b.unmeasured.push_back({"mood", "prompt", *q.mood, kNoMetric});  // MG-1445
     }
@@ -361,6 +372,23 @@ Result<AdherenceBrief> adherenceBriefFromText(std::string_view text) {
     return adherenceBriefFromMgl(text);
 }
 
+Json typedBriefJson(const std::string& text) {
+    Json j = Json::object();
+    j["prompt"] = Json(text);
+    j["reading"] = Json(static_cast<std::int64_t>(ai::kNewestRequestReading));
+    return j;
+}
+
+std::string briefReadingNote(const AdherenceBrief& brief) {
+    if (brief.readingMarked || !brief.prompt || brief.promptText.empty()) return "";
+    if (!ai::requestReadingsDiffer(brief.promptText, ai::RequestReading::Earlier, ai::kNewestRequestReading)) return "";
+    std::string what;
+    for (const auto& d : ai::earlierReadingDifferences(brief.promptText)) what += (what.empty() ? "" : ", ") + d;
+    if (what.empty()) return "";
+    return "note: this brief has no \"reading\" field, so it is read as when it was stored: " + what + "; add \"reading\": " +
+           std::to_string(static_cast<int>(ai::kNewestRequestReading)) + " to read it as a new request";
+}
+
 Result<Json> briefAdherenceJson(const AdherenceBrief& brief, const Composition& c) {
     if (brief.empty()) return Error{"adherence.brief.empty", "the brief states nothing to check"};
     Json out = Json::object();
@@ -376,6 +404,8 @@ Result<Json> briefAdherenceJson(const AdherenceBrief& brief, const Composition& 
             items.emplace_back(std::move(o));
         }
         out["prompt"] = Json(JsonObject{{"score", Json(rep.score)}, {"hard_violations", Json(rep.hardViolations)}, {"items", Json(std::move(items))}});
+        if (!brief.promptText.empty()) out["prompt"]["reading"] = Json(static_cast<std::int64_t>(brief.reading));  // MG-4254 (AC-3)
+        if (const std::string note = briefReadingNote(brief); !note.empty()) out["prompt"]["reading_note"] = Json(note);
     }
     if (brief.structure) {
         auto rep = evaluateStructureAdherence(*brief.structure, c);

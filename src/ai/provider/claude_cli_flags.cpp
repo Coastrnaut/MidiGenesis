@@ -41,6 +41,41 @@ const std::vector<CliFlag>& cliBackendFlags() {
     return flags;
 }
 
+namespace {
+// The needed flags, in table order, that `support` does not confirm (all of them when no help was read).
+std::string unconfirmedFlags(const CliOptionalSupport& support, bool usesTools) {
+    const auto& toolOnly = cliToolOnlyFlags();
+    std::string names;
+    for (const auto& f : cliBackendFlags()) {
+        if (f.cls != CliFlagClass::Required) continue;
+        if (!usesTools && std::find(toolOnly.begin(), toolOnly.end(), f.name) != toolOnly.end()) continue;
+        const auto& m = support.missingRequired;
+        if (support.helpRead && std::find(m.begin(), m.end(), f.name) == m.end()) continue;
+        names += (names.empty() ? "" : ", ") + f.name;
+    }
+    return names;
+}
+}  // namespace
+
+ProviderFailure cliProgramChangedRefusal(bool usesTools) {
+    return makeFailure(FailureKind::PolicyRefused, "cli.flags_missing",
+                       "Claude Code's program file is not the one whose --help was read (it was updated or replaced), so " +
+                           unconfirmedFlags(CliOptionalSupport{}, usesTools) +
+                           ", which this call needs, could not be confirmed; nothing was started. Try again: the new program is asked first");
+}
+
+std::optional<ProviderFailure> cliFlagsRefusal(const CliOptionalSupport& support, bool usesTools) {
+    const std::string names = unconfirmedFlags(support, usesTools);
+    if (names.empty()) return std::nullopt;
+    const std::string text =
+        support.helpRead
+            ? "Claude Code's --help does not list " + names + ", which this call needs; nothing was sent"
+            : "Claude Code's --help could not be read twice (" + (support.helpProblem.empty() ? std::string("no help read") : support.helpProblem) +
+                  ") and no earlier help of this program is stored, so " + names +
+                  ", which this call needs, could not be confirmed; nothing was sent";
+    return makeFailure(FailureKind::PolicyRefused, "cli.flags_missing", text);
+}
+
 bool CliFlagReport::mayPass(std::string_view flag) const {
     for (const auto& r : rows)
         if (r.flag == flag) return r.present && r.cls != CliFlagClass::Forbidden;

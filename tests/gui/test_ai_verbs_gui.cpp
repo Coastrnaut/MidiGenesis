@@ -10,7 +10,11 @@
 #include "mg_test_main.h"
 #include <QLabel>
 #include <QPushButton>
+#include <QDockWidget>
+#include <QScrollArea>
 #include <QSignalSpy>
+#include <QTabWidget>
+#include <QTemporaryDir>
 #include <QFutureWatcher>
 #include <QtTest>
 
@@ -30,8 +34,15 @@
 #include "ai_verb_preview.h"
 #include "midigenesis/ai/claude_cli.h"
 #include "candidate_flow_panel.h"
+#include "composer_tabs.h"
+#include "document.h"
+#include "mainwindow.h"
+#include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/generators/candidate_record.h"
 #include "midigenesis/generators/edit.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/orchestration/candidate_flow.h"
+#include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
@@ -106,14 +117,18 @@ public:
 
 struct Song {
     ws::MemoryWorkspaceStore store;
-    std::optional<ws::WorkspaceService> svc;
+    std::optional<ws::WorkspaceService> own;
+    ws::WorkspaceService* svc = nullptr;
     explicit Song(bool withChart = true) {
-        svc.emplace(ws::WorkspaceService::create(store, "verbs-gui").take());
-        if (withChart) {
-            ws::Actor person = ws::Actor::user();
-            person.fileImport = true;
-            (void)cp::importChart(*svc, "main", fixture("industrial-small.mgchart"), chart::Dialect::Industrial, "claude-test", person);
-        }
+        own.emplace(ws::WorkspaceService::create(store, "verbs-gui").take());
+        svc = &*own;
+        if (withChart) importChart();
+    }
+    explicit Song(ws::WorkspaceService& song) : svc(&song) { importChart(); }  // the studio window's song
+    void importChart() {
+        ws::Actor person = ws::Actor::user();
+        person.fileImport = true;
+        (void)cp::importChart(*svc, "main", fixture("industrial-small.mgchart"), chart::Dialect::Industrial, "claude-test", person);
     }
     Composition score() { return svc->snapshot("main").value().envelope.score; }
     std::string hash() { return edit::canonicalEventHash(score()); }
@@ -578,6 +593,143 @@ private slots:
         panel.cancelResult();
         QCOMPARE(panel.outcomes().size(), std::size_t{1});  // one outcome per call
         QCOMPARE(provider->calls(), 1);
+    }
+
+    // MG-4133 AC-3: when the kept candidates cannot be read (the song folder's list of events), the reply cannot be kept: it
+    // stays readable with the reason, Apply is off and says nothing silently, and nothing is sent again. One damaged record
+    // is no such case: it is set aside (MG-4186).
+    void storeThatCannotBeOpened() {
+        Song s;
+        const std::string before = s.hash();
+        std::shared_ptr<ai::ScriptedModelProvider> provider;
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(counted(sectionReply(s, "section_valid.txt"), provider));
+        panel.setVerb(v::Verb::SectionEdit);
+        panel.setSelection(drums(s));
+        panel.setSentence("make the drums half-time here");
+        QVERIFY(panel.prepare());
+        s.store.failSubjectReadsForTest();
+        QVERIFY(!orch::CandidateFlow::open(*s.svc, "main").ok());
+        QVERIFY(panel.confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+        QVERIFY(!panel.keptCandidate().has_value());
+        QVERIFY2(panel.preview()->text().contains("Not kept ("), qPrintable(panel.preview()->text()));
+        QVERIFY(panel.preview()->text().contains("02 Snare"));  // the reply is still readable
+        QVERIFY(!panel.preview()->applyEnabled());
+        QVERIFY2(panel.statusText().contains("could not be kept") && panel.statusText().contains("nothing is sent again"),
+                 qPrintable(panel.statusText()));
+        QVERIFY(!panel.applyResult());
+        QCOMPARE(s.hash(), before);
+        QCOMPARE(panel.outcomes().size(), std::size_t{1});
+        QCOMPARE(panel.outcomes()[0].kind, std::string("refused"));
+        QCOMPARE(provider->calls(), 1);
+    }
+
+    // MG-4132 FR-007 (the person's way): in the studio window, the AI's reply is ready, the person changes a note and
+    // presses Apply at once. The edit is stored first and stays; Apply is then refused because the song changed.
+    void applyStoresPendingEditsFirst_data() {
+        QTest::addColumn<bool>("refused");
+        QTest::newRow("stored") << false;
+        QTest::newRow("refused") << true;  // reader round 2-d: another writer stored a newer version under the edit
+    }
+    void applyStoresPendingEditsFirst() {
+        QFETCH(bool, refused);
+        QTemporaryDir d, dir;
+        MainWindow::Options o;
+        o.settingsFile = d.filePath("settings.ini");
+        o.journalPath = d.filePath("recovery.mgj");
+        o.libraryPath = d.filePath("library.sqlite");
+        o.extensionDir = d.filePath("extensions");
+        o.autosaveMs = 0;
+        o.autosaveDebounceMs = 2000;
+        o.audioDevice = false;
+        o.shell = QStringLiteral("studio2");
+        o.workspaceDir = dir.filePath("song");
+        MainWindow w(o);
+        auto* doc = w.document();
+        QVERIFY(doc->workspaceService());
+        Song s(*doc->workspaceService());
+        QVERIFY(doc->followCommittedHead());
+        QVERIFY(!s.score().tracks.empty());
+        auto* tabs = w.findChild<QDockWidget*>("dockComposer")->findChild<QTabWidget*>("composerTabs");
+        AiVerbPanel* panel = nullptr;
+        for (int i = 0; i < tabs->count() && !panel; ++i)
+            if (tabs->widget(i)->property("mgTab").toString() == QLatin1String("ai_verbs")) {
+                QWidget* t = tabs->widget(i);
+                auto* host = qobject_cast<WorkspacePanelHost*>(t);
+                if (!host) host = t->findChild<WorkspacePanelHost*>();
+                if (host) (void)host->ensurePanel();
+                panel = t->findChild<AiVerbPanel*>();
+            }
+        QVERIFY(panel);
+        panel->setTransport(mock(sectionReply(s, "section_valid.txt")));
+        panel->setVerb(v::Verb::SectionEdit);
+        panel->setSelection(drums(s));
+        panel->setSentence("make the drums half-time here");
+        QVERIFY2(panel->prepare(), qPrintable(panel->statusText()));
+        QVERIFY(panel->confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel->busy() && panel->preview()->applyEnabled(), 10000);
+        std::size_t t0 = 0;
+        while (t0 < doc->comp().tracks.size() && doc->comp().tracks[t0].notes.empty()) ++t0;
+        QVERIFY(t0 < doc->comp().tracks.size());
+        const int was = doc->comp().tracks[t0].notes[0].velocity;
+        const int softer = was > 20 ? was - 10 : was + 10;
+        QVERIFY(doc->apply(QStringLiteral("softer"), [t0, softer](Composition& c) {
+            c.tracks[t0].notes[0].velocity = softer;
+            return okStatus();
+        }));
+        QVERIFY(doc->hasPendingEdits());
+        QCOMPARE(s.score().tracks[t0].notes[0].velocity, was);  // not stored yet
+        if (refused) {
+            auto other = ws::DocumentBridge::attach(*doc->workspaceService());
+            QVERIFY(other.ok());
+            Composition c = other.value().score();
+            c.title += " (other writer)";
+            QVERIFY(other.value().edit(c, "other writer").ok());
+            const std::string theirs = toJson(s.score()).dump();
+            QVERIFY(!panel->applyResult());
+            QVERIFY2(panel->statusText().contains("were not saved") && panel->statusText().contains("still in the window") &&
+                         panel->statusText().contains("Nothing was changed"),
+                     qPrintable(panel->statusText()));
+            QCOMPARE(toJson(s.score()).dump(), theirs);  // nothing applied
+            QVERIFY(doc->hasPendingEdits());
+            QCOMPARE(doc->comp().tracks[t0].notes[0].velocity, softer);  // the edit is still in the window
+            QVERIFY(panel->preview()->applyEnabled());                   // the result stays for Apply
+            return;
+        }
+        QVERIFY(!panel->applyResult());
+        QVERIFY2(panel->statusText().contains("Apply refused (candidate.stale)"), qPrintable(panel->statusText()));
+        QCOMPARE(s.score().tracks[t0].notes[0].velocity, softer);  // stored before Apply was judged
+        QString why;
+        QVERIFY(doc->flushAutosave(&why));
+        QCOMPARE(s.score().tracks[t0].notes[0].velocity, softer);  // and never thrown away
+        QCOMPARE(doc->comp().tracks[t0].notes[0].velocity, softer);
+    }
+
+    // MG-4132 FR-007: when the pending edits cannot be stored, Apply does not run, says why, and keeps the result.
+    void applyNotRunWhenEditsCannotBeStored() {
+        Song s;
+        const std::string before = s.hash();
+        std::shared_ptr<ai::ScriptedModelProvider> provider;
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(counted(sectionReply(s, "section_valid.txt"), provider));
+        panel.setVerb(v::Verb::SectionEdit);
+        panel.setSelection(drums(s));
+        panel.setSentence("make the drums half-time here");
+        QVERIFY(panel.prepare());
+        QVERIFY(panel.confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy() && panel.preview()->applyEnabled(), 10000);
+        panel.setBeforeWrite([] { return QStringLiteral("Your latest edits could not be saved yet; save them first."); });
+        QVERIFY(!panel.applyResult());
+        QVERIFY2(panel.statusText().startsWith("Your latest edits could not be saved yet") && panel.statusText().contains("Nothing was changed"),
+                 qPrintable(panel.statusText()));
+        QCOMPARE(s.hash(), before);
+        QVERIFY(panel.preview()->applyEnabled());  // the result stays for Apply
+        QVERIFY(panel.outcomes().empty());
+        panel.setBeforeWrite({});
+        QVERIFY(panel.applyResult());
+        QVERIFY(s.hash() != before);
+        QCOMPARE(provider->calls(), 1);  // nothing sent again
     }
 };
 

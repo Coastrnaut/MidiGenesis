@@ -60,6 +60,24 @@ private slots:
             QCOMPARE(cancelled[i].originName, items[i].name);
         }
     }
+    // MG-4278: the result of each song says which part another engine wrote; without one it says nothing.
+    void engineSwapsOfEachSong() {
+        QTemporaryDir dir;
+        LibraryDb db;
+        QVERIFY(db.open(dir.filePath("lib.sqlite")).ok());
+        gen::ComposeRequest swapped, plain;
+        swapped.preset = plain.preset = "baroque_fugue";
+        swapped.form = "A:8,B:2";  // the piano's engine needs four bars
+        plain.form = "A:8,B:8";
+        swapped.seed = plain.seed = 7;
+        const auto out = runBatchExport({{"swapped", swapped}, {"plain", plain}}, dir.filePath("out"), db, 2, nullptr, quick());
+        QCOMPARE(out.size(), std::size_t(2));
+        QVERIFY(out[0].ok && out[1].ok);
+        QCOMPARE(out[0].engineSwaps.size(), std::size_t(1));
+        QCOMPARE(out[0].engineSwaps[0].asked, std::string("cnf_fugal_exposition"));
+        QCOMPARE(out[0].engineSwaps[0].played, std::string("comp_block"));
+        QVERIFY(out[1].engineSwaps.empty());
+    }
     void originIdenticalExport() {
         QTemporaryDir dir;
         LibraryDb db;

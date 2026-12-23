@@ -45,6 +45,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionSongTuning` | Edit > Tuning... (MG-3549) | window | none | Alt+E, G |
 | `actionMarkHook` | Edit > Mark selection as hook (MG-3831) | window | none | Alt+E, K |
 | `actionRemoveHookMark` | Edit > Remove hook mark (MG-3831) | window | none | Alt+E, E |
+| `actionFitLyric` | Edit > Fit words to melody... (MG-4123) | window | none | Alt+E, W |
 | `actionRetrySave` | Edit > Retry save | window | none | Alt+E, V |
 | `actionSaveRecoveryCopy` | Edit > Save Recovery Copy... | window | none | Alt+E, Y |
 | `actionSwitchBranch` | Edit > Switch branch... | window | Ctrl+Alt+B | Ctrl+Alt+B or Alt+E, B |

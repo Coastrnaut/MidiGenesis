@@ -86,6 +86,10 @@ std::string uncertainRequestsNote(std::size_t uncertainRequests);
 // MG-2451: connectionStatusText(s) followed by uncertainRequestsNote(n); with 0 exactly connectionStatusText(s).
 std::string connectionStatusText(const ConnectionStatus& s, std::size_t uncertainRequests);
 
+// MG-4286: a failure with this code means that the chosen account cannot be used, so nobody was asked. Its message is the
+// reason for the person (account, key file, no other key used) and is part of the announcement.
+inline constexpr const char* kAccountUnusableCode = "status.account_unusable";
+
 class ConnectionStatusMachine {
 public:
     const ConnectionStatus& status() const { return status_; }

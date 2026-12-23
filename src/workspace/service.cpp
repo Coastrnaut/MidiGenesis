@@ -11,7 +11,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/section_place.h"
-#include "midigenesis/orchestration/lock_check.h"
+#include "midigenesis/workspace/lock_rule.h"
 #include "midigenesis/workspace/revision_provenance.h"
 #include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/storage_budget.h"
@@ -92,52 +92,6 @@ std::string eventPayload(const std::string& actorLabel, std::initializer_list<st
 }
 
 std::string eventPayload(const Actor& a, std::initializer_list<std::pair<const char*, Json>> fields) { return eventPayload(a.label(), fields); }
-
-// RP-179 C07 #6: `after` with the lock marks of `before` on the material both hold (tracks by identity key, notes by id,
-// chords by index, sections by label, the stored region locks), so orch::lockViolations(before, result) names exactly the
-// material locked in `before` whose content, not only its lock, differs in `after`.
-Composition withLockMarksOf(Composition after, const Composition& before) {
-    std::map<std::string, bool> tracks;
-    std::map<StableId, bool> notes;
-    for (std::size_t i = 0; i < before.tracks.size(); ++i) {
-        tracks[orch::trackIdentityKey(before, i)] = before.tracks[i].locked;
-        for (const auto& n : before.tracks[i].notes) notes[n.id] = n.locked;
-    }
-    std::vector<std::string> keys;
-    for (std::size_t i = 0; i < after.tracks.size(); ++i) keys.push_back(orch::trackIdentityKey(after, i));
-    for (std::size_t i = 0; i < after.tracks.size(); ++i) {
-        Track& t = after.tracks[i];
-        if (auto it = tracks.find(keys[i]); it != tracks.end()) t.locked = it->second;
-        for (auto& n : t.notes)
-            if (auto it = notes.find(n.id); it != notes.end()) n.locked = it->second;
-    }
-    for (std::size_t i = 0; i < after.chords.size() && i < before.chords.size(); ++i) after.chords[i].locked = before.chords[i].locked;
-    for (auto& sec : after.sections) {
-        // The section at the same place, otherwise the only one of that name (MG-3561: two may be called "Chorus").
-        const Section* same = nullptr;
-        std::size_t named = 0;
-        for (const auto& b : before.sections) {
-            if (b.label != sec.label) continue;
-            ++named;
-            if (!same || (b.startBar == sec.startBar && b.bars == sec.bars)) same = &b;
-        }
-        if (same && (named == 1 || (same->startBar == sec.startBar && same->bars == sec.bars))) sec.locked = same->locked;
-    }
-    if (auto it = before.metadata.find(kRegionLocksKey); it != before.metadata.end()) after.metadata[kRegionLocksKey] = it->second;
-    else after.metadata.erase(kRegionLocksKey);
-    return after;
-}
-
-// Lock-item keys ("track:X", "note:N", "chord:I", "section:L") of a summary, in orch::lockViolations notation.
-std::set<std::string> lockKeys(const orch::LockSummary& l) {
-    std::set<std::string> out;
-    for (const auto& t : l.tracks) out.insert("track:" + t);
-    for (auto n : l.notes) out.insert("note:" + std::to_string(n));
-    for (auto c : l.chords) out.insert("chord:" + std::to_string(c));
-    for (const auto& s : l.sections) out.insert("section:" + s);
-    for (const auto& r : l.regions) out.insert("region:" + r);  // MG-443
-    return out;
-}
 
 Result<RevisionId> parseRevision(std::string_view text) { return RevisionId::parse(text); }
 
@@ -600,32 +554,26 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
 
     // Locks: only a person's explicit lock change (or undo/redo/restore of one) may change the lock summary; locked
     // material that stays locked must be unchanged.
-    // MG-829: plus the identity keys of the locked tracks, so a lock change on one of several same-named tracks is seen
-    // and the person's unlock exempts exactly that track.
-    auto before = lockKeys(base->locks);
-    auto after = lockKeys(req.proposed.locks);
-    before.merge(orch::lockedTrackKeys(base->score));
-    after.merge(orch::lockedTrackKeys(req.proposed.score));
-    // MG-3561: and the sections whose lock changed, each by its place, so one of two with the same name can be unlocked.
-    const auto sectionLocks = orch::sectionLockChanges(base->score, req.proposed.score);
-    before.insert(sectionLocks.cleared.begin(), sectionLocks.cleared.end());
-    after.insert(sectionLocks.set.begin(), sectionLocks.set.end());
-    std::vector<std::string> exempt;
+    // The rule itself is shared with classic songs (lock_rule.h, MG-3931).
+    const LockDelta locks = lockDelta(base->score, req.proposed.score);
+    const LockStep step = isRestoreKind(req.kind)                ? LockStep::GoingBack
+                          : req.kind == ChangeKind::LockChange ? LockStep::LockChange
+                          : req.kind == ChangeKind::MglCompile ? LockStep::PlanCompile
+                                                               : LockStep::Edit;
     bool lockOverrideUsed = false;
-    if (before != after) {
+    if (locks.changed()) {
         if (caller.kind != ActorKind::User)
             return R::fail("ws.service.not_permitted", "only the person can lock or unlock material");
-        if (req.kind != ChangeKind::LockChange && !isRestoreKind(req.kind))
-            return R::fail("ws.service.locked", "lock changes need kind lock_change");
         // RP-179 C07-R3: a non-interactive command line clears a lock only with the explicit override flag; its use is
         // recorded as the version's author (MG-1226: lockOverrideAuthor of the caller's real driver).
         std::vector<std::string> cleared;
-        for (const auto& k : before)
-            if (!after.count(k) && k.rfind("trackid:", 0) != 0 && k.rfind("trackname:", 0) != 0 && k.rfind("sectionat:", 0) != 0) cleared.push_back(k);
+        for (const auto& k : locks.before)
+            if (!locks.after.count(k) && k.rfind("trackid:", 0) != 0 && k.rfind("trackname:", 0) != 0 && k.rfind("sectionat:", 0) != 0) cleared.push_back(k);
         if (cleared.empty())
-            for (const auto& k : before)
-                if (!after.count(k)) cleared.push_back(k);
-        if (caller.nonInteractive && !cleared.empty()) {
+            for (const auto& k : locks.before)
+                if (!locks.after.count(k)) cleared.push_back(k);
+        const bool locksMayChange = step == LockStep::LockChange || step == LockStep::GoingBack;  // else refused below
+        if (caller.nonInteractive && !cleared.empty() && locksMayChange) {
             if (!caller.lockOverride) {
                 std::string list;
                 for (const auto& k : cleared) {
@@ -640,37 +588,12 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
             }
             lockOverrideUsed = true;
         }
-        // MG-829: a track's lock change is exempted by its identity key only; the name key "track:<name>" of the summary
-        // never exempts, so renaming a locked track (its name leaves the summary) stays a change of locked material.
-        for (const auto& k : before)
-            if (!after.count(k) && k.rfind("track:", 0) != 0) exempt.push_back(k);
     }
-    if (auto v = orch::lockViolations(base->score, req.proposed.score, exempt); !v.empty()) {
-        // MG-443: region locks are named with the person's reason. MG-655: a locked section also names the notes sounding
-        // in it that the change would add, remove, move or alter.
-        std::string msg = "change alters locked material: " + describeLockViolations(base->score, v);
-        for (const auto& [label, ids] : lockedSectionNoteChanges(base->score, req.proposed.score))
-            if (std::find(v.begin(), v.end(), "section:" + label) != v.end())
-                msg += "; section:" + label + " notes " + describeNoteIds(ids);
-        return R::fail("ws.service.locked", msg);
-    }
-    // RP-179 C07 #6: a lock_change changes lock metadata only. The material it unlocks (and any other material locked
-    // before it) keeps its content; an unlock and an edit of the unlocked material are two versions.
-    if (req.kind == ChangeKind::LockChange) {
-        if (auto v = orch::lockViolations(base->score, withLockMarksOf(req.proposed.score, base->score)); !v.empty())
-            return R::fail("ws.service.lock_change_content",
-                           "a lock_change may change only locks, but it also changes the content of " + describeLockViolations(base->score, v) +
-                               "; unlock first, then edit in a separate change; nothing was stored");
-    }
-    // MG-3561: locked bars are also heard as before. Not asked when going back (undo, redo, restore). A lock change may not let
-    // them be heard differently either, also not the bars that it unlocks.
-    if (!isRestoreKind(req.kind))
-        if (auto st = orch::checkHeardAsBefore(base->score, req.proposed.score,
-                                               req.kind == ChangeKind::MglCompile ? orch::ControllerSource::PlanOnly : orch::ControllerSource::Song); !st.ok()) {
-            if (req.kind == ChangeKind::LockChange)
-                return R::fail("ws.service.lock_change_content", "a lock_change may change only locks; unlock first, then edit in a separate change. " + st.error().message);
-            return R::fail("ws.service.locked", st.error().message);
-        }
+    // MG-3938: mute, solo and group of a locked track are the person's to change, when the studio says it is their own step.
+    const bool ownStep = caller.kind == ActorKind::User && !caller.nonInteractive &&
+                         (req.kind == ChangeKind::ManualEdit || req.kind == ChangeKind::LockChange || isRestoreKind(req.kind));
+    const ListeningAids aids = ownStep ? req.listeningAids : ListeningAids::Strict;
+    if (auto st = checkLockRule(base->score, req.proposed.score, locks, step, aids); !st.ok()) return st.error();
     // MG-655 (R6-029): declared commit scope, checked with the shared scope check (also used by the selective merge).
     if (req.declaredScope) {
         if (auto st = validateDeclaredScope(*req.declaredScope, base->score, req.proposed.score); !st.ok()) return st.error();
@@ -921,7 +844,7 @@ Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const Ch
 }
 
 Result<CommitResult> WorkspaceService::restore(std::string_view branch, std::string_view baseToken, std::string_view target, ChangeKind kind,
-                                               std::string reason, const Actor& caller) {
+                                               std::string reason, const Actor& caller, ListeningAids aids) {
     using R = Result<CommitResult>;
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
     if (!isRestoreKind(kind)) return R::fail("ws.service.kind", "restore needs kind restore, undo or redo");
@@ -935,6 +858,7 @@ Result<CommitResult> WorkspaceService::restore(std::string_view branch, std::str
     req.reason = std::move(reason);
     req.scope = "restore " + t->revision.id.str();
     req.restoreTarget = t->revision.id;
+    req.listeningAids = aids;
     return commit(req, caller);
 }
 
@@ -1454,6 +1378,8 @@ Status WorkspaceService::removeVersionName(std::string_view name, const Actor& c
     if (auto st = w.appendEvent(ev); !st.ok()) return st.error();
     return w.commit();
 }
+
+Result<std::vector<NamedVersion>> versionNamesOf(StoreReader& rd, const WorkspaceId& workspace) { return activeNames(rd, workspace); }
 
 Result<std::vector<NamedVersion>> WorkspaceService::namedVersions() {
     auto rd = store_->read();
