@@ -7,8 +7,10 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <iterator>
 #include <map>
 #include <set>
+#include <string_view>
 #include <tuple>
 #include <unordered_map>
 
@@ -202,6 +204,92 @@ VoiceLoc longestIntervalRun(const std::vector<Note>& song, const std::vector<Not
     }
     return best;
 }
+
+// ---------------- MG-3382: one statement per reference ----------------
+
+std::string plainNumber(double v) {
+    std::string s = Json(v).dump();
+    if (s.ends_with(".0")) s.resize(s.size() - 2);
+    return s;
+}
+
+std::string localStatement(const char* status, const ReferenceSpans& s) {
+    if (std::string_view(status) == "no_local_match") return "no local match";
+    if (s.places == 0) return "global overlap at or over the threshold, no passage reaches the minimum span";
+    const std::string equal = s.longest["notes_equal"].dump();
+    const std::int64_t changed = s.longest["notes_changed"].asInt();
+    std::string out = std::string_view(status) == "global_and_local" ? "global overlap at or over the threshold and a local match: longest "
+                                                                      : "local match under the global threshold: longest ";
+    out += changed == 0 ? equal + " notes" : equal + " equal notes with " + std::to_string(changed) + " changed between them";
+    out += " (" + plainNumber(s.longest["beats"].asDouble()) + " beats) in " + std::to_string(s.places) + (s.places == 1 ? " place, " : " places, ");
+    return out + std::to_string(s.equalNotes) + " notes in all";
+}
+
+// `global`: the largest overlap of the reference's match rows, none when it has no row.
+Json localSummaryEntry(const std::string& label, std::optional<double> global, const Json& threshold, const ReferenceSpans& s) {
+    const bool over = global.value_or(0.0) >= threshold["value"].asDouble();
+    const bool local = s.places > 0;
+    const char* status = over ? (local ? "global_and_local" : "global_only") : (local ? "local_under_global" : "no_local_match");
+    Json e = Json::object();
+    e["source"] = label;
+    Json g = Json::object();
+    g["value"] = global.value_or(0.0);
+    if (!global) g["note"] = "no top-line rows";
+    g["threshold"] = threshold["value"];
+    g["threshold_status"] = threshold["status"];
+    e["global"] = std::move(g);
+    e["status"] = status;
+    if (local) e["maximum_run"] = s.longest;
+    e["places"] = static_cast<std::int64_t>(s.places);
+    e["total_equal_notes"] = s.equalNotes;
+    e["places_listed"] = s.listed;
+    e["places_dropped"] = static_cast<std::int64_t>(s.places - s.listed.size());
+    e["statement"] = localStatement(status, s);
+    return e;
+}
+
+// ---------------- MG-3383: common pattern or near copy ----------------
+
+constexpr int kCommonPieces = 2;         // a sequence is common when this many background pieces hold it
+constexpr double kCommonShare = 0.8;     // of a row's shared sequences
+constexpr std::size_t kMaxCommonSources = 8;
+constexpr const char* kCommonRule =
+    "common = held by at least 2 background pieces; common_pattern when at least 0.8 of the shared sequences are common; "
+    "describes the declared background only, never a legal or merit judgement; hits are unchanged; the numbers 2 and 0.8 are "
+    "not calibrated";
+
+struct BackgroundPiece {
+    std::string label;
+    std::set<std::uint64_t> grams;
+};
+
+Json classificationJson(bool hit, const std::vector<std::uint64_t>& shared, const std::vector<BackgroundPiece>& background) {
+    std::vector<std::pair<std::string, std::int64_t>> holders;  // label, shared sequences held
+    for (const auto& b : background) {
+        const auto held = std::count_if(shared.begin(), shared.end(), [&](std::uint64_t g) { return b.grams.count(g) > 0; });
+        if (held > 0) holders.push_back({b.label, held});
+    }
+    std::sort(holders.begin(), holders.end(), [](const auto& a, const auto& b) { return std::tie(b.second, a.first) < std::tie(a.second, b.first); });
+    const auto common = std::count_if(shared.begin(), shared.end(), [&](std::uint64_t g) {
+        return std::count_if(background.begin(), background.end(), [&](const BackgroundPiece& b) { return b.grams.count(g) > 0; }) >= kCommonPieces;
+    });
+    const double share = shared.empty() ? 0.0 : static_cast<double>(common) / static_cast<double>(shared.size());
+    Json c = Json::object();
+    c["label"] = !hit ? "no_hit" : share >= kCommonShare ? "common_pattern" : "near_copy";
+    c["common_share"] = sixPlaces(share);
+    if (!hit) holders.clear();
+    Json sources = Json::array();
+    for (std::size_t i = 0; i < holders.size() && i < kMaxCommonSources; ++i) {
+        Json e = Json::object();
+        e["label"] = holders[i].first;
+        e["sequences"] = holders[i].second;
+        sources.push(std::move(e));
+    }
+    c["sources_dropped"] = static_cast<std::int64_t>(holders.size() - sources.size());
+    c["sources"] = std::move(sources);
+    c["rule"] = kCommonRule;
+    return c;
+}
 }  // namespace
 
 // MG-3807: a stated version or approver: one line of at most 128 bytes ("" = not stated).
@@ -273,6 +361,7 @@ static Result<Json> screenReport(const Composition& candidate, const std::vector
         return Result<Json>::fail("screen.background", "at most " + std::to_string(kMaxScreenSources) + " background pieces");
     std::set<std::string> bgLabels;
     std::map<std::uint64_t, int> docFreq;
+    std::vector<BackgroundPiece> backgroundPieces;  // MG-3383
     for (const auto& b : options.background) {
         if (b.label.empty() || b.label.size() > kMaxScreenLabelBytes)
             return Result<Json>::fail("screen.label", "a background label must have 1 to " + std::to_string(kMaxScreenLabelBytes) + " bytes");
@@ -284,6 +373,7 @@ static Result<Json> screenReport(const Composition& candidate, const std::vector
         for (const auto& l : b.lines)
             for (auto g : fingerprint(l.melody, kScreenNgram).grams) grams.insert(g);
         for (auto g : grams) ++docFreq[g];
+        backgroundPieces.push_back({b.label, std::move(grams)});
     }
     const bool weighted = !options.background.empty();
     const double pieces = static_cast<double>(options.background.size());
@@ -357,6 +447,7 @@ static Result<Json> screenReport(const Composition& candidate, const std::vector
         double weighted = 0.0;
         ExactRun run;  // MG-1243
         std::size_t sourceIndex = 0, refLine = 0;  // MG-1244: the matched source line, for its own span
+        std::vector<std::uint64_t> shared;  // MG-3383: with a background, the sequences the overlap counts
     };
     auto weightedOverlap = [&](const ScreenSource& s, std::size_t line, const std::string& track) {
         // MG-1242: summed weights of the shared n-grams over those of the reference line
@@ -372,6 +463,18 @@ static Result<Json> screenReport(const Composition& candidate, const std::vector
     };
     // MG-1243: the longest exact run of every (source line, song track) pair, over the song lines of that track.
     const auto candLines = screenLinesOf(candidate);
+    // MG-3383: the sequences behind an overlap. Several song tracks can have one name; the line with this overlap is meant.
+    auto sharedSequences = [&](const ScreenSource& s, std::size_t line, const std::string& track, double overlap) {
+        const auto refGrams = fingerprint(s.lines[line].melody, kScreenNgram).grams;
+        for (const auto& cl : candLines) {
+            if (cl.track != track) continue;
+            const auto songGrams = fingerprint(cl.melody, kScreenNgram).grams;
+            std::vector<std::uint64_t> shared;
+            std::set_intersection(songGrams.begin(), songGrams.end(), refGrams.begin(), refGrams.end(), std::back_inserter(shared));
+            if (!shared.empty() && sixPlaces(static_cast<double>(shared.size()) / static_cast<double>(refGrams.size())) == overlap) return shared;
+        }
+        return std::vector<std::uint64_t>{};
+    };
     const int songPpq = candidate.timeMap.ppq();
     std::map<std::tuple<std::size_t, std::size_t, std::string>, ExactRun> runs;
     for (std::size_t i = 0; i < sources.size(); ++i)
@@ -393,6 +496,7 @@ static Result<Json> screenReport(const Composition& candidate, const std::vector
         const double ov = sixPlaces(m.overlap);
         Row row{ov, s.label, s.lines[it->second.second].track, m.track, s.provenance};
         if (weighted) row.weighted = weightedOverlap(s, it->second.second, m.track);
+        if (weighted) row.shared = sharedSequences(s, it->second.second, m.track, ov);
         const auto key = std::make_tuple(it->second.first, it->second.second, m.track);
         if (auto r2 = runs.find(key); r2 != runs.end()) row.run = r2->second;
         row.sourceIndex = it->second.first;
@@ -463,6 +567,7 @@ static Result<Json> screenReport(const Composition& candidate, const std::vector
             m["run_hit"] = false;
             m["below_minimum_span"] = true;
         }
+        if (weighted) m["classification"] = classificationJson(m["hit"].asBool() || m["run_hit"].asBool(), row.shared, backgroundPieces);
         matches.push(std::move(m));
     }
     r["matches"] = std::move(matches);
@@ -610,6 +715,12 @@ static Result<Json> screenReport(const Composition& candidate, const std::vector
     }
     if (combined) {
         hit = spans.hit();
+        std::vector<std::optional<double>> global(sources.size());  // MG-3382
+        for (const auto& row : rows) global[row.sourceIndex] = std::max(global[row.sourceIndex].value_or(0.0), row.overlap);
+        Json summary = Json::array();
+        for (std::size_t i = 0; i < sources.size(); ++i)
+            summary.push(localSummaryEntry(sources[i].label, global[i], r["threshold"], spans.perReference[i]));
+        r["local_summary"] = std::move(summary);
         r["outcome_rule"] = "hit only when a passage of a reference reaches the minimum span (spans.minimum)";
         r["spans"] = std::move(spans.spans);
         r["within_song_reuse"] = std::move(spans.reuse);

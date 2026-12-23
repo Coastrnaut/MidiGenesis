@@ -3,8 +3,8 @@
 **Input**: [spec.md](spec.md), [plan.md](plan.md), [data-model.md](data-model.md), [contracts/classification.md](contracts/classification.md)
 **Tests**: requested by the spec (SC-001..SC-004).
 
-CTest regex: `^(core\.screen_common_label|core\.screen_weighted|core\.screen_.*|core\.r6_screen|cli\.r6_studio_screen|backlog\.r8_360\..*)$`
-Planted fault: "common when any shared sequence is common" labels the distinctive motif `common_pattern`; the US2
+CTest regex: `^(core\.screen_common_label|core\.screen_weighted|core\.screen_.*|core\.r6_screen|cli\.r6_studio_screen|backlog\.r8_360\..*|cli\.screen_common_label)$`
+Planted fault (a patch file outside the repository): "common when any shared sequence is common" labels the distinctive motif `common_pattern`; the US2
 assertion (`near_copy`) fails on it.
 
 ## Phase 1: Setup
@@ -27,14 +27,19 @@ assertion (`near_copy`) fails on it.
 
 **Independent test**: the distinctive motif gives `near_copy` with its two sources; the planted fault fails (SC-002).
 
-- [ ] T006 [US2] In the `common_label` case: the distinctive 16-note motif whose first 6-note sequence only is held by two pieces gives `near_copy` and those two sources; computing the label with "any common sequence" instead gives `common_pattern`, and the case prints "planted fault (any common sequence): caught" only when the real label differs from it.
+- [ ] T006 [US2] In the `common_label` case: the distinctive 16-note motif whose first 6-note sequence only is held by two pieces gives `near_copy` and those two sources.
 - [ ] T007 [US2] In the same case: an unrelated row is `no_hit` with empty sources and `sources_dropped` 0; a hit row with 5 distinct shared sequences, 4 of them common, has share 0.8 and `common_pattern`; a background piece equal to the reference counts as one piece.
 
-## Phase 5: Polish
+## Phase 5: The person's way and the page
+
+- [ ] T010 [US1] Case `common_label` of tests/core_standalone/screen_labels_cli_check.cpp, registered as `cli.screen_common_label` in tests/screen_modes_core.cmake: `studio screen` on a song file and a references manifest with a `background` list gives `common_pattern` with its sources, `near_copy` and `no_hit`; without the list no row has a classification (SC-005).
+- [ ] T011 [US1] Name `classification` in the output description in src/cli/studio/studio_screen.cpp and, with the background list and the sentence that 2 and 0.8 are not calibrated, in docs/cli/README.md (FR-008); regenerate the command catalog after the build.
+
+## Phase 6: Polish
 
 - [ ] T008 Byte identity (FR-005, SC-004): the case asserts no `classification` key without a background; `cli.r6_studio_screen` keeps tests/fixtures/r6_screen/golden_screen.json byte-identical (never run with UPDATE); a rerun of the case's reports is byte-identical (FR-007).
-- [ ] T009 Run `ctest -N -R` with the regex above (not empty), then the regex through the test token; record the planted-fault line.
+- [ ] T009 Run `ctest -N -R` with the regex above (not empty), then the regex through the test token; apply the planted-fault patch once and record that the case fails.
 
 ## Dependencies
 
-T001 → T002 → T003 → T004/T005 → T006/T007 → T008 → T009.
+T001 → T002 → T003 → T004/T005 → T006/T007 → T010/T011 → T008 → T009.

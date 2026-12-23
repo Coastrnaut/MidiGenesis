@@ -198,6 +198,7 @@ CatalogInfo screenCatalog() {
         "mode": {"type": "string", "enum": ["top", "all_voice", "combined"]},
         "outcome_rule": {"type": "string", "description": "combined: when the outcome is a hit"},
         "spans": {"type": "object", "description": "combined: version, lines, minimum {notes, beats, pitches}, tolerance, entries [{source, song and reference places: tracks, voice, start_tick, end_tick, bars [first, last]; notes_equal, notes_changed, transposition, beats}], dropped, short_matches, longest_short"},
+        "local_summary": {"type": "array", "items": {"type": "object", "description": "combined (MG-3382): one per reference: source, global {value, threshold, threshold_status, note without top-line rows}, status (local_under_global, global_and_local, global_only or no_local_match), maximum_run {notes_equal, notes_changed, beats, song_bars, reference_bars} when a passage was found, places, total_equal_notes, places_listed [{song_bars, reference_bars, notes_equal}], places_dropped, statement"}},
         "within_song_reuse": {"type": "object", "description": "combined: note, entries [{first, again: places; notes_equal, notes_changed, transposition, beats}], dropped; never a hit"},
         "baseline": {"type": "object", "description": "combined: piano-roll similarity for comparison: name, version, rule, status, entries [{source, similarity, transposition, offset_beats}]; never changes the outcome"},
         "representations": {"type": "array", "items": {"type": "object", "description": "all_voice: source, representation, rhythm, transposition, n, version, voices, known, reference_size, shared, containment, hit"}},
@@ -213,7 +214,7 @@ CatalogInfo screenCatalog() {
         "max_overlap": {"type": "number"},
         "song_lines": {"type": "array", "items": {"type": "object"}},
         "sources": {"type": "array", "items": {"type": "object", "description": "label, provenance, version, version_source (stated or content), approval (own_work or approved), approved_by, file, sha256, lines"}},
-        "matches": {"type": "array", "items": {"type": "object", "description": "source, provenance, reference_track, track, overlap, hit, weighted_overlap (with a background)"}},
+        "matches": {"type": "array", "items": {"type": "object", "description": "source, provenance, reference_track, track, overlap, hit, weighted_overlap (with a background), classification (with a background, MG-3383): {label common_pattern, near_copy or no_hit, common_share, sources [{label, sequences}], sources_dropped, rule}; it changes no hit"}},
         "inputs": {"type": "object", "description": "references: {file, sha256}"},
         "restricted_to": {"type": "object", "description": "MG-2304, only with --tracks or --features: tracks [names as given], features [names as given]"},
         "reference_set": {"type": "object", "description": "MG-2417, only with --record-reference-set: count, sources [{label, provenance, version}] sorted by label, digest sha256:<hex>, threshold, threshold_status"}}})js");

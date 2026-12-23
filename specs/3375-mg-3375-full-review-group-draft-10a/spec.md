@@ -29,6 +29,21 @@ Autonomous run; each answer is the recorded default (reversible lead-level choic
 - Q: What does `note` index mean? → A: the 0-based position of the note in its track's stored note order.
 - Q: What does the text output show with `--segments`? → A: one line per track: "segments N, chord tones by count X,
   by time Y"; the segments themselves only in JSON.
+
+### Session 2026-12-23 (after the independent reading)
+
+- Q: Is a chord that is written again (the same chord, a new event) a cut? → A: yes, as in MG-2039's walk; the note then
+  has two segments and counts twice.
+- Q: What else does the text output print with `--segments`? → A: first the verdict of the report ("outcome pass", or
+  "outcome fail: FIELD, FIELD"), then the track lines and nothing else; the whole report stays available with `--json`
+  (there the same lines stand in `text`). Without `--segments` nothing changes.
+- Q: Two tracks may have the same name; how is a segment's track told apart? → A: segments and, with `--segments`, the
+  track rows carry `track_index`, the track's 0-based place in the song (as `studio theory harmony-notes` gives it).
+- Q: What does MCP answer to `segments` without `plan`? → A: a refusal (`mcp.evaluate.brief`): without a plan there is no
+  `instrument` that could carry them, and an answer that leaves them out without a word would mislead.
+- Q: Which public page names this? → A: docs/cli/README.md (`studio adherence`) and docs/mcp/README.md
+  (`evaluate.adherence`).
+
 - Q: In what order are segments listed? → A: by track (score order), then note index, then segment start.
 
 ## Which source ask each criterion stands for
@@ -79,6 +94,8 @@ false, each one bar long.
 ### Edge Cases
 
 - A note of zero length: no segment (as MG-2039 skips it).
+- A chord written again (the same chord, a new event) also cuts the note, so it counts twice.
+- A track without any covered segment: `span_chord_tone_count` is null and its text line says "not judged".
 - Two chords sharing a tick range (overlapping chord events): the chord sounding is the one the onset reading picks
   (the last by stable start), as in MG-2039.
 - A song without a chord map: `segments` is an empty list and each track's `span_chord_tone_count` is null with the
@@ -93,16 +110,17 @@ false, each one bar long.
 
 - **FR-001**: `studio adherence` MUST accept `--segments`; with it, `chord_fit.segments` MUST list, per pitched track
   in score order and per note in track order, each part of the note between consecutive cut points (the note's ends and
-  every chord start or end inside it), with track, note index, pitch, start, end, ticks, chord {symbol, start} (null when
-  none) and chord_tone (null when no chord).
+  every chord start or end inside it), with track, track_index, note index, pitch, start, end, ticks, chord {symbol,
+  start} (null when none) and chord_tone (null when no chord).
 - **FR-002**: With `--segments`, each track MUST also carry `span_chord_tone_count` = chord-tone segments / covered
-  segments (null when nothing is covered), and the text output MUST give one line per track with the segment count
-  and both shares (Clarifications Q4).
+  segments (null when nothing is covered) and `track_index`, and the text output MUST give the outcome and one line per track with
+  the segment count and both shares (Clarifications Q4 and session 2026-12-23).
 - **FR-003**: The segments MUST add up to the existing totals: the ticks of covered chord-tone segments equal
   `chordToneTicks`, of covered segments `coveredTicks`, of uncovered segments `uncoveredTicks` (MG-2039).
 - **FR-004**: Without `--segments` the output of `studio adherence` and of MCP `evaluate.adherence` MUST be unchanged;
   the onset values, the 0.5 line and the frozen E29 reading MUST NOT change.
-- **FR-005**: MCP `evaluate.adherence` MUST accept `segments` (boolean) with the same effect.
+- **FR-005**: MCP `evaluate.adherence` MUST accept `segments` (boolean) with the same effect on `instrument`; `segments`
+  true without `plan` MUST be refused with `mcp.evaluate.brief`.
 - **FR-006**: No metric registry row is added (decision 325); this is adherence output only.
 
 ### Key Entities

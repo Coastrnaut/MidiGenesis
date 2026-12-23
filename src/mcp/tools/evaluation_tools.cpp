@@ -16,6 +16,7 @@
 
 #include "midigenesis/analysis/brief_adherence.h"
 #include "midigenesis/analysis/calibration.h"
+#include "midigenesis/analysis/chord_fit_span.h"
 #include "midigenesis/analysis/evaluation_view.h"
 #include "midigenesis/analysis/localization.h"
 #include "midigenesis/analysis/metric_registry.h"
@@ -751,6 +752,10 @@ ToolOutcome adherence(const Json& a, ToolContext& ctx) {
         return fail("mcp.evaluate.brief", "give at most one brief: `brief` (fields) or `mgl` (an MGL plan text)");
     if (!withPlan && !a.contains("brief") && !a.contains("mgl"))
         return fail("mcp.evaluate.brief", "give exactly one brief: `brief` (fields) or `mgl` (an MGL plan text), or a `plan`");
+    // MG-3375: the segments stand in `instrument`, which only a plan adds; leaving them out silently would mislead.
+    const bool withSegments = a["segments"].isBool() && a["segments"].asBool();
+    if (withSegments && !withPlan)
+        return fail("mcp.evaluate.brief", "`segments` lists the chord fit in `instrument`, which needs a `plan` (the song's MGL plan)");
     auto t = targetOf(a, ctx);
     if (!t.ok()) return fail(t.error());
     const Composition& c = t.value().shown();
@@ -774,6 +779,7 @@ ToolOutcome adherence(const Json& a, ToolContext& ctx) {
         r["instrument"] = std::move(inst).take();
         // MG-2632: baseline adds the omitted-target baseline to the instrument report; absent, nothing changes.
         if (a["baseline"].isBool() && a["baseline"].asBool()) r["instrument"]["baseline"] = analysis::adherenceBaselineJson(r["instrument"]);
+        if (withSegments) analysis::addChordFitSegments(r["instrument"], c);
     }
     r["assessment"] = assessment();
     return ok(std::move(r));
@@ -1007,6 +1013,7 @@ void registerEvaluationTools(ToolRegistry& r) {
                                              "MG-668: the song's MGL plan; adds `instrument`, the per-field report (plan vs brief, score vs plan, "
                                              "notes-only realised key, shipped estimate, chord fit per track)");
     ain["properties"]["baseline"] = parse(R"js({"type":"boolean","description":"MG-2632: with plan, add instrument.baseline, the omitted-target baseline (defaults 120 BPM, 4/4, C major counted apart)"})js");
+    ain["properties"]["segments"] = parse(R"js({"type":"boolean","description":"MG-3375: with plan, list in instrument.chord_fit.segments each part of each note under its own chord, and per track the share of chord tones by count beside the one by time; MG-3380: a part that is no chord tone gets a class (suspension, passing, neighbour, appoggiatura, unexplained) with the reason, and only unexplained ones are flagged"})js");
     addTool(r, "evaluate.adherence", "Check adherence to a brief",
             std::string("Compares an opened project or candidate with a brief, item by item: the MG-084 prompt items (tempo, key against "
                         "the key estimated from the notes with the declared key shown and not used, meter, duration, genre, instruments) and the MG-271 "

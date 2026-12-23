@@ -27,7 +27,7 @@ Answered by the agent with the recommended option under the owner's standing rul
 ## Background: what exists on main
 
 - `studio screen` (MG-669) gives a global number per reference line: the overlap, shared 6-note sequences divided by
-  the 6-note sequences of the reference line, against the threshold (0.35 uncalibrated by default, or the caller's).
+  the 6-note sequences of the reference line (a sequence is six steps from note to note, so it spans seven notes), against the threshold (0.35 uncalibrated by default, or the caller's).
   A match row is a hit when its overlap is at least the threshold.
 - The combined mode (MG-3806) finds passages the song shares with a reference over all pitched tracks, with changed
   notes allowed and rhythm not compared, and lists each with its place in both songs. A passage counts from 8 equal
@@ -36,6 +36,8 @@ Answered by the agent with the recommended option under the owner's standing rul
   threshold, but there is a local match", with the longest passage, how many places there are, how many notes they
   hold together and where they are. Without it, eight separate 8-note passages and one 64-note passage both read as
   "64 notes in common".
+- MG-1243/1244 already give each row its longest exact run and place, and MG-3348 an alert per hit; the summary adds the
+  statement per reference and changes neither.
 
 ## Which source ask each criterion stands for
 
@@ -72,9 +74,11 @@ reference: global value under 0.35, summary "local_under_global" with maximum ru
    screened, **Then** it is found as one passage with maximum run 8 notes and 8 beats.
 4. **Given** the song equal to a reference, **When** it is screened, **Then** that reference's status is
    `global_and_local`.
-5. **Given** a reference whose 6-note sequences appear in the song only in pieces of 6 or 7 notes (each below the
-   8-note minimum) and often enough that the overlap reaches the threshold, **When** it is screened, **Then** its
-   status is `global_only` and its maximum run is absent.
+5. **Given** a reference whose 6-note sequences appear in the song only in pieces of 7 notes (each below the 8-note
+   minimum), where the pieces overlap in the reference (notes 1-7, 3-9, 5-11 and so on), each set apart in the song by 3
+   or more unrelated notes, so that every second 6-note sequence of the reference occurs in some piece and the
+   overlap is about a half, **When** it is
+   screened, **Then** its status is `global_only` and its maximum run is absent.
 6. **Given** an unrelated reference, **When** it is screened, **Then** its status is `no_local_match`.
 
 ---
@@ -114,7 +118,9 @@ gives R1 and R2 the same (maximum run, places); the test asserts they differ, so
   status by this rule: global = value >= threshold; local = places > 0; local and not global `local_under_global`;
   local and global `global_and_local`; global and not local `global_only`; neither `no_local_match`.
 - **FR-003**: Each summary with passages MUST give the maximum run (equal notes, beats and the bars in both songs of
-  the passage with the most equal notes; beats counted in the reference, as in MG-3806), `places` (every passage of
+  the passage with the most equal notes; beats counted in the reference, as in MG-3806). A passage may hold changed notes
+  (MG-3806), so the maximum run also gives `notes_changed`; when it is not 0 the line says "longest N equal notes with C
+  changed between them" (FR-004). It MUST also give `places` (every passage of
   that reference after the MG-3806 one-per-place rule and before the 64-entry cap), `total_equal_notes` (over those
   passages), `places_listed` (song bars, reference bars, equal notes of that reference's passages kept in
   `spans.entries`, in that order; the cap of 64 is shared by all references, as in MG-3806) and `places_dropped`
@@ -123,12 +129,15 @@ gives R1 and R2 the same (maximum run, places); the test asserts they differ, so
   global threshold: longest N notes (B beats) in P places, T notes in all"; `global_and_local` "global overlap at or
   over the threshold and a local match: longest N notes (B beats) in P places, T notes in all"; `global_only` "global
   overlap at or over the threshold, no passage reaches the minimum span"; `no_local_match` "no local match". Places
-  read "1 place" in the singular.
+  read "1 place" in the singular. When the maximum run holds changed notes, "longest N notes" reads "longest N equal
+  notes with C changed between them".
 - **FR-005**: The outcome rule of the combined mode MUST NOT change (a hit only when a passage reaches the minimum).
 - **FR-006**: The outputs of the modes `top` and `all_voice` (studio command and the tool `score.screen`) and the
   bundle's `originality_screen.json` MUST stay byte-identical. The combined-mode report gains only `local_summary`;
   no stored golden holds a combined-mode report today, so none changes; the top-mode golden
   tests/fixtures/r6_screen/golden_screen.json stays byte-identical.
+- **FR-008**: The description of the command's output and its public page (docs/cli/README.md, `studio screen`) MUST name
+  `--mode combined` and the summary.
 - **FR-007**: The screen stays read-only, offline and deterministic (a rerun is byte-identical) and keeps its statement
   that it makes no judgement of merit.
 
@@ -143,6 +152,8 @@ gives R1 and R2 the same (maximum run, places); the test asserts they differ, so
 - **SC-002**: R1 and R2 give (8, 8, 64) and (64, 1, 64); the planted total-only summary is rejected.
 - **SC-003**: The tempo-changed copy (onsets and durations 0.8) is found (1 place, maximum run 8 notes, 8 beats).
 - **SC-005**: The fixtures of US1 scenarios 4-6 give `global_and_local`, `global_only` and `no_local_match`.
+- **SC-006**: `studio screen --mode combined` on files gives the summary on the person's way, and a passage with one
+  changed note says so in its line.
 - **SC-004**: Existing screen goldens of the modes `top` and `all_voice` are byte-identical.
 
 ## Assumptions

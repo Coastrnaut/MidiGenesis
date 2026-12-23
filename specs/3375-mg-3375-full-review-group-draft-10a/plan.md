@@ -31,11 +31,12 @@ run to the `cli.r6_studio_adherence` script
 
 | Piece | File | Change |
 |------|------|--------|
-| Segment walk | src/analysis/chord_fit_span.cpp | factor the per-note cut loop into one walker used by `spanChordFitByTrack` (unchanged results) and a new `spanChordFitSegments(c, s)` returning per track the segments {note, pitch, start, end, ticks, chord*, chordTone?} and `countShare` |
-| Declaration | include/midigenesis/analysis/chord_fit_span.h | `struct ChordFitSegment`, `struct TrackSegments`; `std::vector<TrackSegments> spanChordFitSegments(const Composition&, const HarmonicSettings&)`; `void addChordFitSegments(Json& report, const Composition& score)` (fills `chord_fit.segments` and each track's `span_chord_tone_count`; tracks matched by order, as the instrument does) |
-| CLI | src/cli/studio/studio_adherence.cpp | after the builder: `if (inv.params["segments"].asBool()) analysis::addChordFitSegments(j, score)`; schema `segments` (boolean); output schema `chord_fit.segments`, `span_chord_tone_count`; text line per track |
-| MCP | src/mcp/tools/evaluation_tools.cpp (~745) | same on `r["instrument"]` when `a["segments"]` is true; input schema `segments` |
-| Golden | tests/resources/generated/reference/cli/command-catalog.md | regenerated |
+| Segment walk | src/analysis/chord_fit_span.cpp | factor the per-note cut loop into one walker used by `spanChordFitByTrack` (unchanged results) and a new `spanChordFitSegments(c, s)` returning per track the segments {note, pitch, start, end, chord index, chordTone} and `countShare` |
+| Declaration | include/midigenesis/analysis/chord_fit_span.h | `struct ChordFitSegment`, `struct TrackSegments`; `std::vector<TrackSegments> spanChordFitSegments(const Composition&, const HarmonicSettings&)`; `void addChordFitSegments(Json& report, const Composition& score)` (fills `chord_fit.segments` and each track's `span_chord_tone_count`; tracks matched by order, as the instrument does); `std::string chordFitSegmentsText(const Json& report)` |
+| CLI | src/cli/studio/studio_adherence.cpp | after the builder: `if (inv.params["segments"].asBool()) analysis::addChordFitSegments(j, score)`; schema `segments` (boolean); output schema `chord_fit.segments`, `span_chord_tone_count`, `text`; `printsText` with `text` only when the flag is given |
+| MCP | src/mcp/tools/evaluation_tools.cpp (~745) | same on `r["instrument"]` when `a["segments"]` is true, refused without `plan`; input schema `segments` |
+| Pages | docs/cli/README.md (`studio adherence`), docs/mcp/README.md (`evaluate.adherence`) | what `--segments` shows |
+| Goldens | tests/resources/generated/reference/cli/command-catalog.md, tests/resources/generated/mcp/tool-catalog.md, tests/fixtures/mcp/interop (schema hash) | regenerated with cmake/goldens_update.cmake |
 
 Chord symbol: the chord event's `symbol` field (include/midigenesis/core/score.h `ChordEvent`), as stored; an empty
 symbol is printed as "" (no name is invented).
@@ -49,13 +50,16 @@ symbol is printed as "" (no name is invented).
 - `cli.r6_studio_adherence` (CMake script tests/cli/studio/adherence/r6_studio_adherence.cmake, goldens in
   tests/fixtures/r6_adherence): one more run with `--segments` checks the keys; its existing golden comparisons keep
   the default output byte-identical.
-- `mcp.r6_evaluate_adherence`: `segments: true` adds the keys; default unchanged.
+- `mcp.r6_evaluate_adherence`: `segments: true` adds the keys; default unchanged; refused without `plan`.
+- `evaluation.chord_fit_segments` (new, tests/core_standalone/chord_fit_segments_check.cpp, links mg_studio_cli and mg_mcp):
+  the person's way. The held-E and count songs are saved as .mgproj and read with `studio adherence --segments`, with and
+  without `--json`, and through MCP `evaluate.adherence`.
 
-CTest regex: `^(evaluation\.chord_fit_span|cli\.r6_studio_adherence|mcp\.r6_evaluate_adherence|core\.r6_adherence_planted|backlog\.r8_359\.ac02|governance\.r6_studio_catalog_docs|governance\.r6_cli_parity)$`
+CTest regex: `^(evaluation\.chord_fit_span|evaluation\.chord_fit_segments|cli\.r6_studio_adherence|mcp\.r6_evaluate_adherence|core\.r6_adherence_planted|backlog\.r8_359\.ac02|governance\.r6_studio_catalog_docs|governance\.r6_cli_parity)$`
 
-Planted faults: "onset only" (segments judged by the onset chord: the held-E G segment comes out true), "count equals
-time" (count share computed from ticks: 0.5 instead of 8/9), "default changed" (segments added without the flag: the
-fixture byte check fails).
+Planted faults (patch files in MidiGenesis-tmp/spec-handover, never a switch in the code): "onset only" (segments judged by
+the onset chord: the held-E G segment comes out true), "count equals time" (count share computed from ticks: 0.5 instead of
+8/9), "default changed" (segments added without the flag: the fixture byte check fails).
 
 ## Complexity Tracking
 

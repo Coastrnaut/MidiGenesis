@@ -18,6 +18,7 @@ MetricValue unknownValue(const MetricSpec& s, const std::string& why);
 
 bool isPitched(const Track& t);                       // not Drums / Percussion
 std::vector<Note> skylineLine(const Track& t);        // top note per onset, onset order
+bool onStrongBeat(const TimeMap& tm, Tick start);    // the bar start, and beat 3 of a bar of 4 (MG-3380 shares it)
 double entropyBits(const std::map<int, double>& h);   // -sum p log2 p over positive bins
 double conditionalEntropyBits(const std::vector<std::pair<int, int>>& pairs);  // H(next | prev)
 double jensenShannonBits(const std::map<int, double>& p, const std::map<int, double>& q);  // 0..1

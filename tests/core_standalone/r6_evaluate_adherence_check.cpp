@@ -74,6 +74,14 @@ int run(const fs::path& src) {
     CHECK(in["realised_key"]["evidence"].asString() == "notes_only" && in["shipped"]["label"].asString() == "shipped");
     CHECK(r.structured["revision"].asString() == o.revision && !r.structured["assessment"]["aesthetic_judgement"].asBool(true));
 
+    // MG-3375: segments true lists the parts of the notes in the instrument report and leaves the rest of it as it is.
+    CHECK(!in["chord_fit"].contains("segments"));
+    Json sa = a;
+    sa["segments"] = Json(true);
+    auto rs = f.call("evaluate.adherence", sa);
+    CHECK(!rs.isError && !rs.structured["instrument"]["chord_fit"]["segments"].asArray().empty());
+    CHECK(rs.structured["instrument"]["score_vs_plan"].dump() == in["score_vs_plan"].dump());
+
     // Planted plan tempo: score_vs_plan.tempo fails with the signed margin (song 124, plan 132).
     Json t = target;
     t["plan"] = Json(replaced(plan, "TEMPO 124", "TEMPO 132"));

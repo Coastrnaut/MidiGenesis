@@ -663,6 +663,11 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0173.ac01_export_dialog_keyboard_only COMMAND mg_studio_tests test_export_dialog_keyboard)
     set_tests_properties(backlog.cap_0173.ac01_export_dialog_keyboard_only PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2432 (R8-159): Solo at hand in the Tracks dock on a laptop screen; a held roll drag outlives another track's change (offscreen).
+    add_test(NAME backlog.r8_159.ac01 COMMAND mg_studio_tests test_track_solo_compact)
+    add_test(NAME backlog.r8_159.ac02 COMMAND mg_studio_tests test_layered_roll_drag_kept)
+    set_tests_properties(backlog.r8_159.ac01 backlog.r8_159.ac02 PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1528 (CAP-0173 AC-7): the ledger name of the guided export CLI test (tests/gui/test_cli_guided_export.cpp, offscreen).
     add_test(NAME backlog.cap_0173.ac07_cli_guided_export_matches_studio COMMAND mg_studio_tests test_cli_guided_export)
     set_tests_properties(backlog.cap_0173.ac07_cli_guided_export_matches_studio PROPERTIES TIMEOUT 300 ENVIRONMENT
@@ -1104,6 +1109,14 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-1558 (CAP-0192 AC-3): the layered roll draws in the system high-contrast colour pairs (offscreen, simulated system).
     add_test(NAME backlog.cap_0192.ac03_roll_uses_system_contrast_palette COMMAND mg_studio_tests test_theme_tokens systemContrastPairs)
     set_tests_properties(backlog.cap_0192.ac03_roll_uses_system_contrast_palette PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1564 (CAP-0197): in the studio window, a drag keeps its first direction, the note cursor reaches every note of a
+    # dense passage, and Enter on a voice-leading finding shows its bar and selects its notes (offscreen).
+    add_test(NAME backlog.cap_0197.ac03_drag_keeps_initial_axis COMMAND mg_studio_tests test_mg1564_axis_drag)
+    add_test(NAME backlog.cap_0197.ac04_keyboard_reaches_dense_notes COMMAND mg_studio_tests test_mg1564_dense_keyboard)
+    add_test(NAME backlog.cap_0197.ac05_open_finding_in_roll COMMAND mg_studio_tests test_mg1564_open_finding)
+    set_tests_properties(backlog.cap_0197.ac03_drag_keeps_initial_axis backlog.cap_0197.ac04_keyboard_reaches_dense_notes
+        backlog.cap_0197.ac05_open_finding_in_roll PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1565 (CAP-0198 AC-1/AC-2): Enter on a voice-leading finding selects its two notes; Shift+F10 opens the note menu
     # at the note and focus returns to it (offscreen).

@@ -29,9 +29,10 @@ the onset reading's strong-beat rule (metric_song.cpp, as documented in metric_r
 
 | Piece | File | Change |
 |------|------|--------|
-| Classifier | src/analysis/non_chord_class.cpp, include/midigenesis/analysis/non_chord_class.h | `NonChordClass classify(const TrackSegments&, const Track&, const std::vector<const ChordEvent*>& chords, const Composition&)` per non-chord segment, rules in spec FR-002 order; helpers `previousNote`, `nextNote` (Clarifications Q1), `isStep` (1-2 semitones), `isStrong` (the onset reading's rule, shared, not copied: move it to a small shared helper in src/analysis/metric_families.h if it is file-local today) |
+| Classifier | src/analysis/non_chord_class.cpp, include/midigenesis/analysis/non_chord_class.h | `std::vector<std::optional<NonChordPart>> classifyNonChordParts(const Composition&, const TrackSegments&, const HarmonicSettings&)`, one entry per segment, rules in spec FR-002 order; previous and next note (Clarifications Q1), a step is 1-2 semitones; the chord rules of MG-2039 (declared in src/analysis/chord_fit_rules.h) and the onset reading's strong-beat rule (`detail::onStrongBeat` in src/analysis/metric_families.h) are shared, not copied |
 | Output | `addChordFitSegments` (MG-3375) | for each segment with `chord_tone` false: `class`, `reason`, `resolves_to`, `flag`; per track `non_chord`, `flagged`; text line ", flagged F" |
-| CMake | src/analysis CMake source list | add the new file to mg_core |
+| CMake | none | src/CMakeLists.txt globs src/analysis; a new configure is needed |
+| Pages | docs/cli/README.md (`studio adherence`), docs/mcp/README.md (`evaluate.adherence`) | the classes and their limit in chord tracks |
 | Golden | tests/resources/generated/reference/cli/command-catalog.md | regenerated (output schema) |
 
 Reasons (fixed text): suspension "held from the previous chord, where it was a chord tone, and resolves by step down"
@@ -46,11 +47,13 @@ passing, neighbour, suspended or leaning note".
 `unexplained` (fixture B), `walking` and `root_fifth` (US2), `accented` (a passing tone on beat 3), `neighbour`
 (E F E over C), `appoggiatura` (C major: G, leap up to D on beat 3, step down to C), `unresolved` (fixture A with the B
 replaced by a leap to G: unexplained), `edges` (no next note; uncovered segments and chord tones have no `class`
-key). The `cli.r6_studio_adherence` goldens keep the default output.
+key; an overlapping next note does not resolve), `rewritten` (a passing tone held over the same chord written again is passing
+in both parts). `evaluation.chord_fit_segments` reads fixtures A and B and the walking bass the person's way, through
+`studio adherence --segments`. The `cli.r6_studio_adherence` goldens keep the default output.
 
-CTest regex: `^(evaluation\.non_chord_class|evaluation\.chord_fit_span|cli\.r6_studio_adherence|mcp\.r6_evaluate_adherence|core\.r6_adherence_planted|governance\.r6_studio_catalog_docs|governance\.r6_cli_parity)$`
+CTest regex: `^(evaluation\.non_chord_class|evaluation\.chord_fit_span|evaluation\.chord_fit_segments|cli\.r6_studio_adherence|mcp\.r6_evaluate_adherence|core\.r6_adherence_planted|governance\.r6_studio_catalog_docs|governance\.r6_cli_parity)$`
 
-Planted faults: "every non-chord tone flagged" (walking bass flagged 4), "onset only" (fixture A's G segment not found,
+Planted faults (patch files in MidiGenesis-tmp/spec-handover): "every non-chord tone flagged" (walking bass flagged 4), "onset only" (fixture A's G segment not found,
 so no suspension), "suspension without resolution" (the `unresolved` case comes out advisory).
 
 ## Complexity Tracking

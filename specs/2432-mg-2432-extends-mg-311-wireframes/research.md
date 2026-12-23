@@ -10,7 +10,7 @@
 - Alternatives: a screenshot comparison (brittle across styles and fonts).
 
 ## R3. When a drag survives
-- Decision: same scope token, same notes and lock state of every in-scope track, same time map.
+- Decision: same scope token, same notes and lock state of every in-scope track, same time map, same isolated bars.
 - Rationale: lead ruling; the time map is added because a tempo or metre change moves the drawn notes under the pointer (conservative, reversible).
 - Alternatives: keep the drag on every change and re-check at release (would land drags on notes that moved); compare whole songs (would end the drag on every unrelated change, the fault itself).
 

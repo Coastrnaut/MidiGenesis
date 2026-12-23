@@ -66,6 +66,10 @@ Drag a lasso (Shift adds, Ctrl toggles), Shift+click to add a note, Ctrl+click t
 <kbd>Ctrl+Shift+End</kbd> extend, <kbd>Ctrl+A</kbd> selects all and <kbd>Esc</kbd> clears. Where several notes
 overlap, the roll asks which one you mean: Up and Down choose, Enter selects, Escape cancels.
 
+The note cursor also stops on locked notes, so you can read every note of a passage. There the status line ends with
+"(locked, read only)" and nothing is selected, so no key changes the note. On a track that is locked as a whole the cursor
+does not walk.
+
 ### Create, move and resize
 
 <kbd>B</kbd> toggles the draw tool: click to add a note to the active track, drag to set its length.
@@ -801,6 +805,22 @@ does the opposite for one drag.
   sets the length by hand.
 - More, Hear notes while dragging them, plays a note with the sound of the active track each time it reaches another key.
   It is off at the start.
+- More, Keep the first drag direction, holds a dragged note on its line. The first 6 pixels decide: go sideways and only the
+  time changes, go up or down and only the pitch changes, until you let go. It is off at the start of the studio. Without it,
+  Shift does the same for one drag, but follows the longer way so far, so the direction can still change.
+- While you hold a note, a change on another track does not take it out of your hand, for example when you accept a new drum
+  part or the song is saved. Your note lands where you let go, as one step to undo. The drag ends and nothing moves when the
+  tracks you can edit change, or one of their notes or locks, the tempo, the metre, the isolated bars or the rows of the
+  folded drum view.
+
+#### Voice-leading findings
+
+- More, List voice-leading findings, checks the tracks shown for parallel fifths and octaves, crossed voices and the like,
+  and lists what it finds below the roll. It reads songs in 4/4 whose notes start and end on sixteenths or eighth triplets;
+  tracks with chords are left out. The status line says when there is nothing to list or the song cannot be checked.
+- Enter on a finding makes the track of its first note the active one, shows its bar and selects its notes. When the other
+  note is on a track you are not editing, the status line names that track.
+- The list belongs to the song as it was when you opened it. After edits, choose the entry off and on again.
 
 #### Going back
 
@@ -905,7 +925,8 @@ Drag a lasso (Shift adds, Ctrl toggles), Shift+click to add a note, Ctrl+click t
 <kbd>Ctrl+Right</kbd> and <kbd>Ctrl+Left</kbd> move the note cursor (and select it), <kbd>Ctrl+Up</kbd> and
 <kbd>Ctrl+Down</kbd> move within a chord, <kbd>Ctrl+Space</kbd> toggles, <kbd>Ctrl+Shift+Home</kbd> and
 <kbd>Ctrl+Shift+End</kbd> extend, <kbd>Ctrl+A</kbd> selects all
-that have a row in the view (the folded drum view hides some) and <kbd>Esc</kbd> clears. Where several notes
+that have a row in the view (the folded drum view hides some) and <kbd>Esc</kbd> clears. On a locked note the note
+cursor stops without selecting it. Where several notes
 overlap, the roll asks which one you mean: Up and Down choose, Enter selects, Escape cancels; picking never edits.
 
 Tested by `test_layered_roll_selection` and `test_layered_roll_overlap`.

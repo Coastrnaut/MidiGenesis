@@ -185,6 +185,17 @@ if(NOT frc2 EQUAL 0 OR NOT _kpos EQUAL -1)
     fail("--findings without --brief: exit ${frc2}, a brief-based finding was reported")
 endif()
 
+# ---- MG-3375: --segments lists the parts of the notes; without it they are absent (the goldens above hold the bytes) ----
+run_studio("${CORE}" s1 src1 --brief "${_brief}" --plan "${_plan}" --score "${_plan}" --segments ${_det})
+string(JSON _sn ERROR_VARIABLE _se LENGTH "${s1}" result chord_fit segments)
+string(JSON _sc ERROR_VARIABLE _se2 GET "${s1}" result chord_fit tracks 0 span_chord_tone_count)
+if(NOT src1 EQUAL 0 OR _se OR _se2 OR _sn LESS 1)
+    fail("--segments: exit ${src1} segments ${_sn} (${_se}) count share '${_sc}' (${_se2})")
+endif()
+if("${ws1}" MATCHES "\"segments\"" OR "${ws1}" MATCHES "span_chord_tone_count")
+    fail("segments present without --segments")
+endif()
+
 # ---- negative cases ----
 file(WRITE "${WORK}/bad_plan.mgl" "MGL 1\nTEMPO fast\n")
 set(_cases

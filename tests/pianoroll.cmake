@@ -122,6 +122,13 @@ mg_apply_flags(pianoroll_selection_check)
 add_test(NAME core.pianoroll_selection COMMAND mg_core_tests pianoroll_selection_check)
 set_tests_properties(core.pianoroll_selection PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_selection_check: OK" TIMEOUT 300)
 
+# MG-1564: the note cursor stops on locked notes without selecting them; a move drag keeps its first axis.
+mg_test_program(mg_core_tests pianoroll_mg1564_check core_standalone/pianoroll_mg1564_check.cpp)
+target_link_libraries(pianoroll_mg1564_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_mg1564_check)
+add_test(NAME core.pianoroll_mg1564 COMMAND mg_core_tests pianoroll_mg1564_check)
+set_tests_properties(core.pianoroll_mg1564 PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_mg1564_check: OK" TIMEOUT 300)
+
 # MG-420: note creation - Create edit validation/apply/undo, draw gesture defaults (snap, length, velocity), cancel,
 # randomized draw gestures with locks, visibility and lock races: one edit per completed gesture, never into locked tracks.
 mg_test_program(mg_core_tests pianoroll_create_check core_standalone/pianoroll_create_check.cpp)

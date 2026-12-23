@@ -33,6 +33,21 @@ Autonomous run; each answer is the recorded default (reversible lead-level choic
   of the chords sounding at their own onsets; an uncovered neighbour note does not count as a chord tone.
 - Q: What does the text output add? → A: on each track's `--segments` line, ", flagged F".
 
+### Session 2026-12-23 (after the independent reading)
+
+- Q: Against which chord is a resolution judged? → A: always the chord sounding at the onset of the note it resolves to, for
+  a suspension and for an appoggiatura.
+- Q: What if a chord is written again under a held non-chord tone (a new event, the same pitch classes)? → A: MG-3375 cuts
+  the note there, but the harmony did not change, so the later part takes the class, reason, resolution and flag of the part
+  directly before it.
+- Q: Can a suspension resolve to a note that starts before the suspended part does (overlapping notes of one track)? → A: no;
+  what sounded earlier does not resolve it.
+- Q: What do the counts say of a track that is not judged (no chord map, or no chord under it)? → A: `non_chord` and
+  `flagged` are null and the text line has no ", flagged F": 0 would read as "nothing wrong".
+- Q: Which public page names this, and what must it say? → A: docs/cli/README.md (`studio adherence`) and docs/mcp/README.md
+  (`evaluate.adherence`), with the limit: in a track that plays chords (pad, comp) "previous" and "next" are single notes of
+  a chord, so the classes mean little there.
+
 ## Which source ask each criterion stands for
 
 | AC | Source ask | What it adds | Covered by |
@@ -85,6 +100,9 @@ quarter notes (C D E G | F G A C | G A B D | C D E C), whose beat-2 notes D, G, 
   ruled out; with none left it is `unexplained`.
 - A note whose next note starts before it ends (overlap in one track): the next note is the next by start after this
   note's start; ties broken by lower pitch.
+- A chord written again (a new event with the same pitch classes) cuts the note too: a later part of a note whose chord has
+  the same pitch classes as the chord before it takes the class of the part directly before it, when that part has one.
+- A suspension whose next note starts before the suspended part: `unexplained`.
 - An uncovered segment (no chord): not classified (no `class` key), as it is not judged.
 - A chord tone: no `class` key at all.
 - A suspension whose next note is not a step down or up to a chord tone: `unexplained` (an unresolved suspension is a
@@ -109,11 +127,13 @@ quarter notes (C D E G | F G A C | G A B D | C D E C), whose beat-2 notes D, G, 
   3. `neighbour`: as passing, but the previous and next notes have the same pitch (the line returns); "accented" when
      strong.
   4. `appoggiatura`: the segment starts at the note's start on a strong position, the note is approached by a leap
-     (more than 2 semitones) and left by step in the opposite direction to a chord tone (`resolves_to`).
+     (more than 2 semitones) and left by step in the opposite direction to a tone of the chord sounding at that next note's
+     onset (`resolves_to`).
   5. `unexplained`: none of the above.
 - **FR-003**: `flag` MUST be "advisory" for classes 1-4 and "flagged" for `unexplained`.
 - **FR-004**: Each track MUST carry, with `--segments`, `non_chord` {suspension, passing, neighbour, appoggiatura,
-  unexplained} counts and `flagged` (the unexplained count); the text line of the track adds ", flagged F".
+  unexplained} counts and `flagged` (the unexplained count), both null when the track is not judged; the text line of a
+  judged track adds ", flagged F".
 - **FR-005**: The chord at a tick and the chord-tone rule MUST be MG-2039's; MG-3375's segments, shares and the default
   output MUST NOT change.
 - **FR-006**: MCP `evaluate.adherence` with `segments` MUST give the same keys.
