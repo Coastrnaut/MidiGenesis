@@ -913,13 +913,17 @@ std::optional<Error> CliStudioRoute::storedUsageHold() const {
     const QString own = usageStatePath();
     const std::string key = usageLoginKeyNow();
     std::string why;
+    std::optional<ai::SharedUsage> s;
     switch (classifyState(own, key, &why)) {
-        case StateKind::Missing: return std::nullopt;
-        case StateKind::Own: break;
+        case StateKind::Missing: break;
+        case StateKind::Own: s = readShared(own, key, now(), holdSeconds_); break;
         default: return Error{ai::kUsageStateUnreadableCode, unreadableStateText(own, why)};
     }
-    const auto s = readShared(own, key, now(), holdSeconds_);
+    applyMarks(s, own, now());  // MG-4198 FR-010: a note beside the state file holds these sends too
     if (!s || s->extraUsageAt <= 0) return std::nullopt;
+    if (!s->extraUsageNote.empty())
+        return Error{"cli.usage.extra_usage", "further sends could cost money: " + s->extraUsageNote +
+                                                  ". Figures typed in do not end the hold; nothing was started"};
     return Error{"cli.usage.extra_usage",
                  "Claude Code reported at " + ai::usageTimeText(s->extraUsageAt) +
                      " that this login is using extra usage, so further sends could cost money; Claude Code sends of this "
