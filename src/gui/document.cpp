@@ -612,13 +612,19 @@ bool StudioDocument::undoScoped(const roll::UndoScope& scope, QString* message) 
     return fail(QStringLiteral("pianoroll.undo_nothing_in_scope"), tr("No earlier change touched that track or passage."), message);
 }
 
-// Undo or redo in a song folder. Edits that wait are stored first. MG-4132: Undo takes edits out whose save was refused
-// before, and shows the newest stored version; nothing further is undone. Edits whose save failed (a full disk) can still be
-// saved, so Undo never costs them: they are saved first, or stay. Redo keeps the edits in both cases.
+// Undo or redo in a song folder. Edits that wait are stored first. MG-4132: when another writer stored a version under them
+// and nothing was kept before, Undo takes back only the last one and the others stay in the window. Undo takes edits out
+// whose save was refused before, and shows the newest stored version; nothing further is undone. Edits whose save failed (a
+// full disk) can still be saved, so Undo never costs them: they are saved first, or stay. Redo keeps the edits in every case.
 void StudioDocument::stepHistory(bool redo) {
+    const bool onlyLast = !redo && !ws_->autosave->kept();
     if (!redo && ws_->autosave->keptAfterRefusal()) ws_->autosave->releaseKept();
+    ws_->autosave->setKeepWhenStale(onlyLast);
     QString why;
-    if (!(redo ? flushKeeping(&why) : flushPending(&why))) {
+    const bool stored = redo ? flushKeeping(&why) : flushPending(&why);
+    ws_->autosave->setKeepWhenStale(false);
+    if (!stored) {
+        if (onlyLast && ws_->autosave->keptAfterRefusal()) return takeBackLastEdit(why);
         if (ws_->autosave->hasPending())
             emit undoRefused(redo ? tr("Nothing was redone. %1").arg(why) : tr("Nothing was undone. %1").arg(notSavedWords(why)));
         return;
@@ -638,6 +644,15 @@ void StudioDocument::stepHistory(bool redo) {
     fail(qs(r.error().code), qs(r.error().message), nullptr);
     const QString reason = qs(ws::refusalReason(r.error()));
     emit undoRefused(redo ? tr("Nothing was redone: %1.").arg(reason) : tr("Nothing was undone: %1.").arg(reason));
+}
+
+void StudioDocument::takeBackLastEdit(const QString& why) {
+    const ws::FlushResult last = ws_->autosave->takeBackLast();
+    emit saveStateChanged();
+    tellChanged();
+    if (!ws_->autosave->hasPending()) return tellTakenBack(last);  // it was the only one: the newest stored version is shown
+    if (last.takenBack.empty()) return;
+    emit editsTakenBack(tr("Taken back: %1. %2").arg(qs(last.takenBack.front()), notSavedWords(why)));
 }
 
 void StudioDocument::undo() {

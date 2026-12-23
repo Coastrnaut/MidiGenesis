@@ -662,6 +662,68 @@ int checkFailedThenRefused() {
     return 0;
 }
 
+// MG-4132 FR-007: Undo as the first click, another writer's version under three quick edits: only the last one goes, on this
+// thread and with the first one on its way to the store. The next steps go one by one here; the studio's next Undo takes
+// out all that is left. A refusal for another reason still takes everything back, and a save that goes through changes nothing.
+int checkUndoTakesOnlyTheLast() {
+    for (const bool background : {false, true}) {
+        Fixture f;
+        CHECK(f.init());
+        auto a = EditAutosave::create(*f.bridge, f.tracker);
+        a->setAsyncStore(background);
+        const std::string ownBase = f.bridge->token();
+        const mg::Composition one = moved(a->working(), 1, 0);
+        const mg::Composition two = moved(one, 1, 1);
+        const mg::Composition three = moved(two, 1, 2);
+        a->completed(one, "first", 0);
+        std::optional<AsyncStoreJob> job;
+        if (background) {
+            job = a->takeDue(0, true);
+            CHECK(job);
+        }
+        a->completed(two, "second", 100);
+        a->completed(three, "third", 200);
+        CHECK(a->takeBackLast().outcome == FlushOutcome::Nothing && a->pendingSteps() == 3);  // nothing was refused yet
+        auto other = DocumentBridge::attach(*f.svc);
+        CHECK(other.ok() && other->edit(moved(other->score(), 9, 3), "other writer").ok());
+        const std::string theirs = f.headScore();
+        const std::size_t versions = f.versions();
+        a->setKeepWhenStale(true);
+        const auto refused = background ? a->finishAsync(job->ticket, storeEdit(*f.svc, *job)) : a->flush();
+        a->setKeepWhenStale(false);
+        CHECK(refused.outcome == FlushOutcome::Refused && refused.takenBack.empty() && a->pendingSteps() == 3 && a->keptAfterRefusal());
+
+        const auto last = a->takeBackLast();
+        CHECK(last.outcome == FlushOutcome::Refused && last.error && last.error->code == "ws.service.stale" && last.shownReplaced);
+        CHECK(last.takenBack == (std::vector<std::string>{"third"}) && a->pendingLabel() == "first; second");
+        CHECK(canonical(a->shown()) == canonical(two) && a->keptAfterRefusal() && !a->deadline());
+        CHECK(saveBadge(f.tracker.view()).state == BadgeState::Failed && f.bridge->token() == ownBase);
+        CHECK(a->flush().outcome == FlushOutcome::Refused && a->pendingSteps() == 2);  // tried again: still never over the other version
+        CHECK(f.headScore() == theirs && f.versions() == versions);
+
+        CHECK(a->takeBackLast().takenBack == (std::vector<std::string>{"second"}) && canonical(a->shown()) == canonical(one));
+        CHECK(a->takeBackLast().takenBack == (std::vector<std::string>{"first"}) && !a->hasPending() && !a->kept());
+        CHECK(canonical(a->shown()) == theirs && saveBadge(f.tracker.view()).state != BadgeState::Failed);
+        CHECK(a->takeBackLast().outcome == FlushOutcome::Nothing && f.versions() == versions);
+    }
+    Fixture f;
+    CHECK(f.init());
+    mg::Composition locked = f.bridge->score();
+    locked.tracks.front().notes[1].locked = true;
+    CHECK(f.bridge->edit(locked, "lock").ok());
+    auto a = EditAutosave::create(*f.bridge, f.tracker);
+    const std::string stored = f.headScore();
+    a->setKeepWhenStale(true);
+    a->completed(moved(a->working(), 1, 1), "edit locked", 0);
+    a->completed(moved(a->working(), 1, 2), "next", 100);
+    const auto r = a->flush();
+    CHECK(r.outcome == FlushOutcome::Refused && r.takenBack.size() == 2 && !a->hasPending() && canonical(a->shown()) == stored);
+    const mg::Composition fine = moved(a->working(), 1, 0);
+    a->completed(fine, "fine", 200);
+    CHECK(a->flush().outcome == FlushOutcome::Committed && !a->kept() && f.headScore() == canonical(fine));
+    return 0;
+}
+
 // MG-3934: a refusal names every edit that it takes back, oldest first; no other outcome does.
 int checkTakenBack() {
     Fixture f;
@@ -761,6 +823,7 @@ MG_TEST_MAIN(workspace_autosave_core_check) {
     if (checkSeparateUndoSteps()) return 1;
     if (checkKeepOnRefusal()) return 1;
     if (checkFailedThenRefused()) return 1;
+    if (checkUndoTakesOnlyTheLast()) return 1;
     std::puts("workspace_autosave_check: OK");
     return 0;
 }

@@ -3,8 +3,9 @@
 // saves first is used once: Save, Retry save, the decisions that write no music (Reject, Restore, Keep as alternative,
 // Reject in the Approvals tab), Redo, another branch, an earlier version, a copy of the song, the compare dock and Undo of
 // a kept candidate. Each time the edit is still shown and the other writer's version is still the stored one, and the
-// words name the edit and the ways out. Undo takes the edit out, and "Save failed" goes away with it. An edit whose save
-// failed (a full disk) stays in the same way when the next save is refused. A waiting proposal isn't used up. No provider.
+// words name the edit and the ways out. Undo takes the edit out, and "Save failed" goes away with it. Undo as the first click
+// takes back only the last of several edits. An edit whose save failed (a full disk) stays in the same way when the next
+// save is refused. A waiting proposal isn't used up. No provider.
 #include "mg_test_main.h"
 #include <algorithm>
 #include <functional>
@@ -394,6 +395,44 @@ private slots:
         QVERIFY2(s.doc().flushAutosave(&why), qPrintable(why));
         QCOMPARE(s.stored().tracks[0].notes[0].velocity, 120);
         QCOMPARE(s.stored().title, s.theirs.title);
+    }
+
+    // Three quick edits, another writer's version, and Undo as the first click: only the last edit goes, the words name it and
+    // the two that stay. The next Undo takes those out, as the words say.
+    void firstUndoTakesOnlyTheLast() {
+        Studio s;
+        QVERIFY(s.open());
+        QVERIFY(s.soften());
+        QVERIFY(s.doc().apply(QStringLiteral("title"), [](Composition& c) {
+            c.title = "New title";
+            return okStatus();
+        }));
+        const std::string two = json(s.doc().comp());
+        QVERIFY(s.doc().apply(QStringLiteral("louder"), [](Composition& c) {
+            c.tracks[0].notes[0].velocity = 120;
+            return okStatus();
+        }));
+        QVERIFY(s.anotherWriter());
+        QVERIFY(s.doc().hasPendingEdits());
+
+        auto* undo = s.w->findChild<QAction*>("actionUndo");
+        QVERIFY(undo && undo->isEnabled());
+        undo->trigger();
+        const QString said = s.w->statusBar()->currentMessage();
+        QCoreApplication::processEvents();
+        QVERIFY2(s.whyNotKept().isEmpty(), qPrintable(s.whyNotKept()));
+        QCOMPARE(json(s.doc().comp()), two);
+        for (const char* part : {"Taken back: louder.", "(softer; title)", "were not saved", "still in the window", "Undo takes them out", "Save Recovery Copy"})
+            QVERIFY2(said.contains(QLatin1String(part)), qPrintable(said));
+        QCOMPARE(s.doc().saveBadge().state, ws::BadgeState::Failed);
+
+        QVERIFY(undo->isEnabled());
+        undo->trigger();
+        QCoreApplication::processEvents();
+        QVERIFY(!s.doc().hasPendingEdits());
+        QCOMPARE(json(s.doc().comp()), json(s.theirs));
+        QCOMPARE(json(s.stored()), json(s.theirs));
+        QVERIFY2(s.doc().saveBadge().state != ws::BadgeState::Failed, s.doc().saveBadge().text.c_str());
     }
 
     // A variant made while a refused edit is kept isn't written with that edit inside it, and a later edit made on top

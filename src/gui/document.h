@@ -385,6 +385,7 @@ signals:
     void backupStatusChanged();       // MG-348
     // MG-3934: the song folder refused edits that waited, and took them back. Once per refused store; `text` names every edit
     // and the reason. Not for an edit whose refusal goes back to its caller, nor for a failed save (the edits keep waiting).
+    // MG-4132: also when Undo took back only the last edit; `text` then names the edits that are still unsaved, too.
     void editsTakenBack(const QString& text);
     void undoRefused(const QString& text);  // the song folder refused the undo or redo itself
 
@@ -402,13 +403,14 @@ private:
     Status attachImpl(const QString& dir, const QString& title, bool forceReadOnly, const ws::OpenObserver& observer);  // MG-346, MG-550
     bool flushPending(QString* error);  // MG-342: stores pending edits before an action that needs the head
     // MG-4132 FR-007: flushPending for everything the person clicks: refused or failed edits stay pending and shown, and `error`
-    // names them and the ways out (notSavedWords). Only Undo uses flushPending itself, to take kept edits out, and load() for
-    // the song it just read.
+    // names them and the ways out (notSavedWords). Only Undo uses flushPending itself, to take edits out, and load() for the
+    // song it just read.
     bool flushKeeping(QString* error);
     QString notSavedWords(const QString& why) const;
     void tellTakenBack(const ws::FlushResult& refused);  // MG-3934
     Status storeSong(const Composition& c, const QString& label);  // MG-3935: loadSong in a song folder
     void stepHistory(bool redo);                         // undo or redo in a song folder
+    void takeBackLastEdit(const QString& why);           // MG-4132: Undo as the first click after a version of another writer
     void armSaveTimer();
     void onSaveTimer();
     void pumpStore();                              // MG-547: hands a due copy to the writer thread

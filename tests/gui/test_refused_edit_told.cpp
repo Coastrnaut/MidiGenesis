@@ -321,8 +321,9 @@ void TestRefusedEditTold::anotherWriterBehindTheQuestion() {
     QVERIFY(w.close());
 }
 
-// MG-4132 (specs/3934-mg-3934-folder-refused-edit-told/amendments/001.md): only the delay and Undo take edits back. After
-// Redo, an action or Retry save they stay in the window, the words name them, and Undo takes them out with the one notice.
+// MG-4132 (specs/3934-mg-3934-folder-refused-edit-told/amendments/001.md and 002.md): only the delay takes them all back. Undo
+// as the first click takes back the last one, and the next Undo the other. After Redo, an action or Retry save they stay in the
+// window, the words name them, and Undo takes them out with the one notice.
 void TestRefusedEditTold::anotherWriterTakesEditsBack_data() {
     QTest::addColumn<QString>("how");
     for (const char* how : {"delay", "undo", "redo", "action", "retry"}) QTest::newRow(how) << how;
@@ -360,7 +361,22 @@ void TestRefusedEditTold::anotherWriterTakesEditsBack() {
     const std::size_t versions = other.versions();
     const std::string theirs = dump(other.head());
 
-    if (how == "undo") doc->undo();
+    std::uint64_t notices = 1;
+    const char* text = "Taken back: Move note 0; Move note 1. Reason: the song was changed elsewhere.";
+    if (how == "undo") {
+        doc->undo();
+        const QString said = w.statusBar()->currentMessage();
+        QVERIFY2(said.startsWith("Taken back: Move note 1. ") && said.contains("(Move note 0)") && said.contains("Undo takes them out"), qPrintable(said));
+        QVERIFY(doc->hasPendingEdits());
+        QCOMPARE(doc->comp().tracks.front().notes[1].pitch, other.head().tracks.front().notes[1].pitch);
+        QVERIFY(doc->comp().tracks.front().notes[0].pitch != other.head().tracks.front().notes[0].pitch);
+        QCOMPARE(other.versions(), versions);
+        QCOMPARE(noticesWith(w, "Taken back"), std::uint64_t(1));
+        QCOMPARE(doc->saveBadge().state, ws::BadgeState::Failed);
+        doc->undo();
+        notices = 2;  // each edit that is taken back is named exactly once
+        text = "Taken back: Move note 0. Reason: the song was changed elsewhere.";
+    }
     if (how == "redo" || how == "action" || how == "retry") {
         const std::string edited = dump(doc->comp());
         QString said;
@@ -378,9 +394,8 @@ void TestRefusedEditTold::anotherWriterTakesEditsBack() {
     }
     QTRY_VERIFY_WITH_TIMEOUT(!doc->hasPendingEdits(), 10000);
 
-    const char* text = "Taken back: Move note 0; Move note 1. Reason: the song was changed elsewhere.";
     QTRY_COMPARE(noticesWith(w, text), std::uint64_t(1));
-    QCOMPARE(noticesWith(w, "Taken back"), std::uint64_t(1));
+    QCOMPARE(noticesWith(w, "Taken back"), notices);
     QCOMPARE(w.statusBar()->currentMessage(), QString(text));
     QCOMPARE(dump(doc->comp()), theirs);     // the other writer's song, and nothing undone in it
     QCOMPARE(other.versions(), versions);

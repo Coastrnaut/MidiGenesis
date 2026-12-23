@@ -147,6 +147,10 @@ void EditAutosave::report(const Error& error) {
     armed_ = false;
 }
 
+bool EditAutosave::keeps(const Error& refusal) const {
+    return keepOnRefusal_ || kept_ || (keepWhenStale_ && refusal.code == "ws.service.stale");
+}
+
 void EditAutosave::markStored() {
     reported_.reset();
     kept_ = false;
@@ -164,6 +168,21 @@ void EditAutosave::drop() {
     settleFailure();
     pending_.clear();
     armed_ = false;
+}
+
+FlushResult EditAutosave::takeBackLast() {
+    FlushResult out;
+    if (pending_.empty() || !inFlight_.empty() || !keptAfterRefusal()) return out;
+    out.outcome = FlushOutcome::Refused;
+    out.error = reported_;
+    out.takenBack.push_back(pending_.back().label);
+    pending_.pop_back();  // each step holds the whole song: the one before it is shown again
+    if (pending_.empty()) {
+        drop();
+        if (out.error->code == "ws.service.stale") (void)bridge_->refresh();
+    }
+    out.shownReplaced = true;
+    return out;
 }
 
 // MG-4265: how many of `steps` (oldest first, made on the bridge's version) are stored already, and the branch head read
@@ -270,7 +289,7 @@ FlushResult EditAutosave::flush() {
         out.confirmed = true;
         return out;
     }
-    if (isRefusal(e) && (keepOnRefusal_ || kept_)) {  // MG-4132: the edit stays pending and shown
+    if (isRefusal(e) && keeps(e)) {  // MG-4132: the edit stays pending and shown
         report(e);
         out.outcome = FlushOutcome::Refused;
         out.error = e;
@@ -354,7 +373,7 @@ FlushResult EditAutosave::finishAsync(std::uint64_t ticket, Result<StoredEdit> r
         out.confirmed = true;
         return out;
     }
-    if (e.code != "ws.bridge.noop" && isRefusal(e) && (keepOnRefusal_ || kept_)) {  // MG-4132: every step stays pending, in order
+    if (e.code != "ws.bridge.noop" && isRefusal(e) && keeps(e)) {  // MG-4132: every step stays pending, in order
         steps.insert(steps.end(), std::make_move_iterator(pending_.begin()), std::make_move_iterator(pending_.end()));
         pending_ = std::move(steps);
         report(e);
