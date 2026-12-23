@@ -45,3 +45,11 @@
 ## Notes
 
 - Boxes stay open for an independent reader; the author's review notes follow the review commit.
+
+## Author review (2026-12-22, boxes left open for the reader)
+
+- CHK001: FR-001. CHK002: FR-003 now gives both advice texts; codes in FR-001. CHK003, CHK004: Edge Cases.
+- CHK005: FR-001 now states the rule order (also data-model.md).
+- CHK006, CHK007: Clarifications Q5 corrected to name the watch and the studio page (it said nothing else changed).
+- CHK008: FR-002, Q1. CHK009: FR-004, Background. CHK010: FR-003. CHK011: FR-005. CHK012: FR-006.
+- CHK013: US1 and US2 Independent Tests. CHK014: plan Tests. CHK015: AC table, plan.

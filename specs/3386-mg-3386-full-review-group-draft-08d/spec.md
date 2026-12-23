@@ -32,8 +32,9 @@ Autonomous run; each answer is the recorded default (reversible lead-level choic
 - Q: Does a cell a live runner is sending now change? → A: no; it has no reply yet and stays `live` (MG-3772).
 - Q: Do the parity counts (`factory parity`) change? → A: no; they read the records, not the files, and keep their
   output. Showing incomplete cells there is a later item if wanted.
-- Q: Which readers show the new state? → A: `factory status` (run status) and the cells list that reads the same
-  cell states; nothing else changes.
+- Q: Which readers show the new state? → A: every reader of the shared cell states: `factory status`, the cells
+  list, the watch (which lists `incomplete` among the cells that need a person) and the studio's factory page (which
+  shows the state and code it reads, with no change of its own). Parity counts stay as they are (Q4).
 
 ## Which source ask each criterion stands for
 
@@ -89,10 +90,13 @@ the three cells keep their attempt numbers, and the run ends `incomplete` naming
 
 - **FR-001**: A cell whose last attempt is `replied` or `held` and whose record has `reply_sha256` MUST be shown
   `incomplete` when that attempt's `reply.txt` is absent (`factory.reply_missing`) or its sha256 differs
-  (`factory.reply_differs`).
+  (`factory.reply_differs`). The check comes after the existing rules (no attempt, sending or uncertain, live runner,
+  recovery file), so a cell gets exactly one state.
 - **FR-002**: An `incomplete` cell MUST count as open at the end of a run and in the status, so the run is not `done`
   (state `incomplete`, code `factory.uncertain`, exit 3, Clarifications Q1).
-- **FR-003**: The advice of an incomplete cell MUST name `factory rerun --cell N`; nothing is resent automatically.
+- **FR-003**: The advice of an incomplete cell MUST be "the reply file is missing; factory rerun --cell N makes a new
+  attempt" (or "the reply file was changed; factory rerun --cell N makes a new attempt"); nothing is resent
+  automatically.
 - **FR-004**: Starting the runner again on a folder MUST send nothing for a cell that already has an attempt
   (unchanged on main; now also tested with an incomplete cell).
 - **FR-005**: Reading the status MUST NOT write, move or delete any file.
