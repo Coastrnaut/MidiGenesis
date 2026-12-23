@@ -12,7 +12,7 @@
 - [x] CHK002 Are the four parts of the notice (kind, address, model, identifier) and the action named? [Completeness, Spec §FR-002] (met: FR-002 names kind, address, model, identifier and the action)
 - [x] CHK003 Are all three places named (studio open, studio import, command line info and restore)? [Completeness, Spec §FR-002, FR-005, FR-006] (met: FR-002, FR-005, FR-006)
 - [x] CHK004 Is the damaged choice required in every place, with its code and without its text? [Completeness, Spec §FR-007] (met: FR-007 (code, action, never the stored text) and Clarifications Q3)
-- [x] CHK005 Is the removal of a stale notice required? [Completeness, Spec §FR-009] (met: FR-009)
+- [ ] CHK005 Is it required that the notice stays with the window's song? [Completeness, Spec §FR-009] (reader W 2026-12-23: the old question asked for the removal FR-009 no longer requires; FR-009 now requires the notice to stay; for the reader)
 
 ## Requirement Clarity
 
@@ -40,3 +40,4 @@
 
 - [x] CHK016 Are no choice, offline, legacy project and another song opened covered? [Edge Case, Spec §Edge Cases] (met: Edge Cases list all four)
 - [x] CHK017 Is the song required to open in every case (missing, damaged)? [Coverage, Spec §FR-003, US3 scenario 1] (met: FR-003 and US3 scenario 1)
+- [ ] CHK018 - Which public page names this behaviour, and does it change with this feature? [Docs, Gap] (docs/cli/README.md: the info and restore rows of both tables now name the `provider` line and `recorded_provider`; no page describes the studio's notice)

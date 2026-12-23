@@ -43,3 +43,4 @@
 ## Dependencies & Assumptions
 
 - [x] CHK017 - Are the other agents' areas that must not change, and slot 6's agreement, recorded? [Assumption, Spec §Assumptions] (met: Met: Assumptions name candidate_record.cpp, apply/undo/approvals and slot 6's agreement of 2026-12-22.)
+- [ ] CHK018 - Which public page names this behaviour, and does it change with this feature? [Docs, Gap] (docs/cli/README.md:4118 describes the `candidates` command; the short table has no `candidates` row; no page describes the damaged row in the tab)
