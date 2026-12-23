@@ -14,7 +14,7 @@
 
 Settled with defaults under the owner's standing rule to work autonomously; each can be reversed.
 
-- Q: What is a "busy machine" in the proof runs? → A: 24 test places are in use for the whole run, as in the gate; the run's start and end time and what else ran are written down.
+- Q: What is a "busy machine" in the proof runs? → A: 24 test places are in use for the whole run, as in the gate, made by three runs of 8 side by side; the run's start and end time and what else ran are written down.
 - Q: Which tests are the neighbours? → A: every parallel test of the same areas (core experiment, evidence, workspace, storage and crash tests), and the changed tests themselves, in the same call.
 - Q: What counts as a failure? → A: any failure of a changed test, also one that ends at a time limit or passes on a rerun. Reruns are off in the proof runs.
 - Q: May a changed test become serial again later without a new feature? → A: yes; if it fails beside others in a gate, the lead puts it back with the failure as the reason.

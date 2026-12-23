@@ -19,7 +19,7 @@ in the gate of 2026-12-22 18:10 EST.
 
 **Storage**: N/A
 
-**Testing**: the changed tests themselves, five runs beside their neighbours at 24 places, reruns off
+**Testing**: the changed tests themselves, five runs beside their neighbours, reruns off, with two more test runs as load (3 x 8 places)
 
 **Target Platform**: Windows x64 gate; the same registration serves Linux and macOS CI
 

@@ -44,4 +44,4 @@
 
 ## Notes
 
-- Reviewed 2026-12-22 item by item. CHK013 to CHK015 and CHK017 were not met at first; the edge cases and the assumption on evidence/proof.md were added to the spec.
+- Reviewed 2026-12-22 item by item by the author. A second reader who did not write the spec is still to come (lead, 2026-12-22). CHK013 to CHK015 and CHK017 were not met at first; the edge cases and the assumption on evidence/proof.md were added to the spec.
