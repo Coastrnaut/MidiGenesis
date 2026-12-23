@@ -1047,6 +1047,15 @@ to Merge from branch.
 
 Tested by `test_studio_promotion` and `core.workspace_candidate_promotion_standalone`.
 
+#### Change an AI candidate before you apply it
+
+In the composer workbench, the Kept candidates tab offers **Edit as child** for a kept candidate. Change notes there, choose
+**Keep as child** and apply the child. The piano roll then shows the notes you wrote or changed as yours, and the notes of
+the AI that you left alone as the AI's. The version names the AI model, and an export with the AI mark on carries the mark,
+also when you changed every note of the AI. Songs in which you applied such a child earlier keep the marks they have.
+
+Tested by `backlog.mg_4428.ac01_window_two_authors` and `backlog.mg_4428.ac03_export_and_history_name_model`.
+
 #### Keep history storage in bounds
 
 **Tools > Storage and cleanup...** sets a storage budget and a warning level, previews which stored candidates would
