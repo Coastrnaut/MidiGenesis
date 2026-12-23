@@ -16,6 +16,19 @@ of a job is flagged by the campaign guard, the run returns `campaign.job_failed`
 src/evolution/campaign.cpp:164, so every later job is never run, and the rejected job is not in the checkpoint (a resume
 runs it again). The staged campaign already ends only that job (`guard_rejected`) and goes on; it is not changed.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: What status does the report give when every job ran but one was rejected? → A: `complete` (every job ran), with
+  `jobsRejected` and a `rejected` list (id and codes); `jobsCompleted` counts the jobs with a song only.
+- Q: Is a rejected job written as a song anyway? → A: No: no song, no repair and no fallback selection (MG-671's rule);
+  only `jobs/<id>/result.json` with status `rejected` and the guard block.
+- Q: Does the progress callback and the session count include a rejected job? → A: Yes: it ran in this session, so
+  `ran=` counts it and the progress line reports it with status `rejected`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The later jobs run after a rejected job (Priority: P1)
@@ -75,7 +88,8 @@ and the end of the run names it.
 - **FR-001**: When the guard rejects a job's selected candidate, the campaign MUST record the job as rejected (its id,
   the guard's codes, the flagged count) in the checkpoint and in `jobs/<id>/result.json` (status `rejected`, the guard
   block, no song), and go on with the next job.
-- **FR-002**: The campaign report MUST list every rejected job with its codes; the command MUST print one line per
+- **FR-002**: The campaign report MUST list every rejected job with its codes (`rejected`, `jobsRejected`; status
+  `complete` when every job ran); the command MUST print one line per
   rejected job and exit 6 when any job of the campaign is rejected.
 - **FR-003**: A write fault and a job without any candidate MUST still stop the campaign with their present codes.
 - **FR-004**: A resume MUST NOT run again a job recorded as done or rejected.
