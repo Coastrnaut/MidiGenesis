@@ -1260,9 +1260,11 @@ std::vector<std::string> midiExportReportLines(const midi::SmfExportReport& r) {
     std::vector<std::string> out;
     for (const auto& l : r.describe()) out.push_back("midi_rewritten: " + l);
     for (const auto& k : r.keyApprox) out.push_back("midi_key_approximated: " + keyApproxDetail(k));
+    for (const auto& l : r.limitLines()) out.push_back("midi_value_limited: " + l);  // MG-4193
     // Counts in kind-name order, as the bundle's export_drop lines.
     if (!r.keyApprox.empty()) out.push_back("export_drop: key_change=" + std::to_string(r.keyApprox.size()));
     if (!r.rewrites.empty()) out.push_back("export_drop: same_pitch_overlap=" + std::to_string(r.rewrites.size()));
+    if (!r.limited.empty()) out.push_back("export_drop: value_limited=" + std::to_string(r.limited.size()));
     return out;
 }
 
@@ -1279,7 +1281,7 @@ Json midiExportReportJson(const midi::SmfExportReport& r) {
 std::vector<std::string> midiExportReportText(const std::string& target, const midi::SmfExportReport& r) {
     auto lines = midiExportReportLines(r);
     if (lines.empty()) return lines;
-    lines.insert(lines.begin(), "export_report: " + target + " items=" + std::to_string(r.rewrites.size() + r.keyApprox.size()));
+    lines.insert(lines.begin(), "export_report: " + target + " items=" + std::to_string(r.rewrites.size() + r.keyApprox.size() + r.limited.size()));
     return lines;
 }
 
@@ -1304,6 +1306,12 @@ ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::ve
         }
         for (const auto& k : m.keyApprox)
             r.items.push_back({target, "key_change", "changed", -1, "", k.tick, -1, keyApproxDetail(k)});
+        const auto limits = m.limitLines();  // MG-4193: the first 100 values carry their line, the rest the count line
+        for (std::size_t i = 0; i < m.limited.size(); ++i) {
+            const auto& l = m.limited[i];
+            r.items.push_back({target, "value_limited", "changed", l.track, l.trackName, l.tick, l.noteId != 0 ? l.number : -1,
+                               i < 100 ? limits[i] : limits.back()});
+        }
     }
     if (score) {
         r.items.insert(r.items.end(), score->drops.begin(), score->drops.end());

@@ -26,7 +26,8 @@ const std::vector<std::string>& requiredFluidSymbols() {
         "new_fluid_settings", "delete_fluid_settings", "fluid_settings_setnum", "fluid_settings_setint",
         "new_fluid_synth", "delete_fluid_synth", "fluid_synth_sfload", "fluid_synth_program_change",
         "fluid_synth_bank_select", "fluid_synth_noteon", "fluid_synth_noteoff", "fluid_synth_cc",
-        "fluid_synth_pitch_bend", "fluid_synth_write_float", "fluid_version_str"};
+        "fluid_synth_pitch_bend", "fluid_synth_write_float", "fluid_version_str", "fluid_synth_channel_pressure",
+        "fluid_synth_key_pressure"};
     return names;
 }
 
@@ -54,6 +55,8 @@ void bindFluidApi(FluidApi& a, const std::function<void*(const char*)>& r) {
     bindOne(a.pitchBend, r, "fluid_synth_pitch_bend");
     bindOne(a.writeFloat, r, "fluid_synth_write_float");
     bindOne(a.versionStr, r, "fluid_version_str");
+    bindOne(a.channelPressure, r, "fluid_synth_channel_pressure");
+    bindOne(a.keyPressure, r, "fluid_synth_key_pressure");
     bindOne(a.setChannelType, r, "fluid_synth_set_channel_type");  // optional: see FluidApi
 }
 
@@ -61,7 +64,8 @@ std::vector<std::string> FluidApi::missing() const {
     const bool bound[] = {newSettings != nullptr, deleteSettings != nullptr, settingsSetnum != nullptr,
                           settingsSetint != nullptr, newSynth != nullptr, deleteSynth != nullptr, sfload != nullptr,
                           programChange != nullptr, bankSelect != nullptr, noteon != nullptr, noteoff != nullptr,
-                          cc != nullptr, pitchBend != nullptr, writeFloat != nullptr, versionStr != nullptr};
+                          cc != nullptr, pitchBend != nullptr, writeFloat != nullptr, versionStr != nullptr,
+                          channelPressure != nullptr, keyPressure != nullptr};
     std::vector<std::string> out;
     const auto& names = requiredFluidSymbols();
     for (std::size_t i = 0; i < names.size(); ++i)
@@ -170,6 +174,7 @@ std::vector<bool> heardTracks(const Composition& c, bool respectMute) {
 
 // What a track does to its channel: the values of its program and of each controller, with the time they are set.
 constexpr int kProgramValue = 128;  // the controllers are 0 to 127
+constexpr int kPressureValue = 129;  // MG-4125: channel pressure is heard on the whole channel, like a controller
 struct ChannelUse {
     std::map<int, std::vector<std::pair<Tick, int>>> values;
     bool bends = false;
@@ -182,6 +187,7 @@ ChannelUse channelUseOf(const Track& t) {
     for (const ControlEvent& e : t.controls) {
         if (e.type == ControlType::ProgramChange) use.values[kProgramValue].push_back({e.tick, e.a});
         if (e.type == ControlType::ControlChange) use.values[e.a].push_back({e.tick, e.b});
+        if (e.type == ControlType::ChannelPressure) use.values[kPressureValue].push_back({e.tick, e.b});
         if (e.type == ControlType::PitchBend) use.bends = true;
     }
     for (auto& [what, steps] : use.values) std::stable_sort(steps.begin(), steps.end(), [](const auto& x, const auto& y) { return x.first < y.first; });
@@ -359,7 +365,8 @@ Result<audio::Buffer> FluidSynthBackend::render(const Composition& c, const audi
         return R::fail("soundfont.load_failed", "FluidSynth could not load the SoundFont");
 
     std::map<StableId, int> channelOfNote;  // the notes of heard tracks
-    struct Ev { std::size_t sample; int kind; int a, b, ch; };  // kind: 0 control, 1 note off, 2 note on, 3 CC, 4 bend
+    // kind: 0 program, 1 note off, 2 note on, 3 CC, 4 bend, 5 channel pressure, 6 key pressure (MG-4125)
+    struct Ev { std::size_t sample; int kind; int a, b, ch; };
     std::vector<Ev> evs;
     auto toSample = [&](Tick t) { return static_cast<std::size_t>(std::llround(c.timeMap.tickToSeconds(t) * opt.sampleRate)); };
     for (std::size_t i = 0; i < c.tracks.size(); ++i) {
@@ -379,7 +386,8 @@ Result<audio::Buffer> FluidSynthBackend::render(const Composition& c, const audi
                 case ControlType::ProgramChange: evs.push_back({toSample(ce.tick), 0, std::clamp(ce.a, 0, 127), 0, ch}); break;
                 case ControlType::ControlChange: evs.push_back({toSample(ce.tick), 3, std::clamp(ce.a, 0, 127), std::clamp(ce.b, 0, 127), ch}); break;
                 case ControlType::PitchBend: evs.push_back({toSample(ce.tick), 4, std::clamp(ce.b + 8192, 0, 16383), 0, ch}); break;
-                default: break;  // pressure messages are not part of the bound table
+                case ControlType::ChannelPressure: evs.push_back({toSample(ce.tick), 5, std::clamp(ce.b, 0, 127), 0, ch}); break;
+                case ControlType::PolyPressure: evs.push_back({toSample(ce.tick), 6, std::clamp(ce.a, 0, 127), std::clamp(ce.b, 0, 127), ch}); break;
             }
         }
     }
@@ -419,6 +427,8 @@ Result<audio::Buffer> FluidSynthBackend::render(const Composition& c, const audi
             case 2: (void)api.noteon(s.synth, e.ch, e.a, e.b); break;
             case 3: (void)api.cc(s.synth, e.ch, e.a, e.b); break;
             case 4: (void)api.pitchBend(s.synth, e.ch, e.a); break;
+            case 5: (void)api.channelPressure(s.synth, e.ch, e.a); break;
+            case 6: (void)api.keyPressure(s.synth, e.ch, e.a, e.b); break;
             default: break;
         }
     }

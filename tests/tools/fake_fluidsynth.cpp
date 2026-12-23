@@ -1,8 +1,11 @@
 // MG-294 substitute library for tests: original code that exports the FluidSynth C entry points MidiGenesis uses,
 // so the real run-time loader (LoadLibraryExW + GetProcAddress) is exercised without FluidSynth installed.
 // It is NOT FluidSynth and never counts as a real render: its version string ends in "-mgfake".
-// Variants: MG_FAKE_INCOMPLETE omits fluid_synth_write_float; MG_FAKE_OLD reports version 1.1.11.
+// Variants: MG_FAKE_INCOMPLETE omits fluid_synth_write_float; MG_FAKE_OLD reports version 1.1.11; MG_FAKE_NO_PRESSURE
+// (MG-4125) omits fluid_synth_channel_pressure and fluid_synth_key_pressure.
 // sfload fails for files containing the marker "FAILLOAD" (exercises the soundfont.load_failed path).
+// MG-4125: channel pressure and key pressure scale the level of the channel's (or the key's) voices by (1 + value) / 128,
+// so 127 sounds as before and 0 about 42 dB softer; a new synth starts at 127 everywhere.
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -24,7 +27,14 @@ struct Synth {
     double gain = 0.2;
     int programs[16] = {};
     std::map<std::pair<int, int>, Voice> voices;
+    int channelPressure[16] = {127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127};
+    std::map<std::pair<int, int>, int> keyPressure;  // (channel, key) -> value; absent = 127
 };
+double pressureFactor(const Synth& s, int ch, int key) {
+    const auto it = s.keyPressure.find({ch, key});
+    const int k = it == s.keyPressure.end() ? 127 : it->second;
+    return (1.0 + s.channelPressure[ch]) / 128.0 * (1.0 + k) / 128.0;
+}
 }  // namespace
 
 MGFAKE_API void* new_fluid_settings(void) { return new Settings(); }
@@ -88,6 +98,18 @@ MGFAKE_API int fluid_synth_noteoff(void* s, int ch, int key) {
 }
 MGFAKE_API int fluid_synth_cc(void* s, int, int, int) { return s ? 0 : -1; }
 MGFAKE_API int fluid_synth_pitch_bend(void* s, int, int) { return s ? 0 : -1; }
+#ifndef MG_FAKE_NO_PRESSURE
+MGFAKE_API int fluid_synth_channel_pressure(void* s, int ch, int v) {
+    if (!s || ch < 0 || ch > 15 || v < 0 || v > 127) return -1;
+    static_cast<Synth*>(s)->channelPressure[ch] = v;
+    return 0;
+}
+MGFAKE_API int fluid_synth_key_pressure(void* s, int ch, int key, int v) {
+    if (!s || ch < 0 || ch > 15 || key < 0 || key > 127 || v < 0 || v > 127) return -1;
+    static_cast<Synth*>(s)->keyPressure[{ch, key}] = v;
+    return 0;
+}
+#endif
 #ifndef MG_FAKE_INCOMPLETE
 MGFAKE_API int fluid_synth_write_float(void* s, int len, void* l, int loff, int lincr, void* r, int roff, int rincr) {
     if (!s || len < 0) return -1;
@@ -100,7 +122,7 @@ MGFAKE_API int fluid_synth_write_float(void* s, int len, void* l, int loff, int 
         for (auto& [k, v] : sy->voices) {
             double w = std::sin(twoPi * v.phase);
             if (v.program % 2 == 1) w = w >= 0 ? 0.6 : -0.6;  // odd programs: a different timbre
-            x += v.amp * w;
+            x += v.amp * pressureFactor(*sy, k.first, k.second) * w;
             v.phase += v.step;
             if (v.phase >= 1.0) v.phase -= 1.0;
         }
