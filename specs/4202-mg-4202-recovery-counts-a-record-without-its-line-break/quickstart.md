@@ -3,7 +3,7 @@
 Build `mg_qt_tests` and `mg_studio_tests` (preset `agent-ninja-release`), then:
 
 ```text
-ctest --preset agent-ninja-release -R "^(test_project|test_ws_cli|test_recovery_journal_kept|core\.workspace_legacy_import)$"
+ctest --preset agent-ninja-release -R "^(test_project|test_ws_cli|test_recovery_journal_kept|core\.workspace_legacy_import_standalone)$"
 ```
 
 Planted faults, taken back afterwards:

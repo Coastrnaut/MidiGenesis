@@ -182,6 +182,7 @@ private slots:
             {"last in the file", record(older, "\n") + cutA, 5},
             {"several in a row", record(older, "") + cutA + record(b, "") + damagedB, 7},
             {"a header text in its title", record(titled, "") + tornB, 5},
+            {"a header text in its title, a whole record right behind it", record(titled, "") + record(b, "\n"), 7},
             {"its line break was changed", record(a, "#") + tornB, 5},
             {"a length that ends inside the next record", record(older, "\n") + header(b.size() + 20, sha256Hex(a)) + a + "\n" + damagedB, 2},
             {"length 0 behind it", cutA + header(0, sha256Hex(std::string())) + "\n", 5},
