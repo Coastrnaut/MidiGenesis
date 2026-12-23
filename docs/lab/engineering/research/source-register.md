@@ -316,11 +316,11 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Decision: Per-genre metric distributions (MG-3705) and one-sided human-range terms (MG-3706), on LMD-matched only, with near-duplicates and corrupt files removed and an artist-level split. Never a quality target without the MG-3707 gate and agreement with the owner's picks.
 - Informs: MG-3704, MG-3705, MG-3706, MG-3707
 
-**S1262** Thierry Bertin-Mahieux; Daniel P. W. Ellis; Brian Whitman; Paul Lamere (2011). *The Million Song Dataset*. Proc. 12th ISMIR 2011, pp. 591-596. <http://millionsongdataset.com/>. Accessed 2026-12-18; verification: citation as given on the Lakh project page (S1261). The MSD site itself refused connections on 2026-12-18 and was not read.
+**S1262** Thierry Bertin-Mahieux; Daniel P. W. Ellis; Brian Whitman; Paul Lamere (2011). *The Million Song Dataset*. Proc. 12th ISMIR 2011, pp. 591-596. <http://millionsongdataset.com/>. Accessed 2026-12-18; verification: citation as given on the Lakh project page (S1261). The MSD site itself refused connections on 2026-12-18; its FAQ page (<http://millionsongdataset.com/faq/>) was read over plain HTTP on 2026-12-23, for the licence only.
 
 - Claim (via S1261): The metadata and track identifiers that LMD-matched files are matched to; it supplies artist and track identity for the artist-level split and the join to genre labels.
-- Limitations / opposing findings: The MSD site was not reachable for verification. The Last.fm tag companion dataset was not verified and is not used until it is read.
-- Provenance / licence: Citation only. Identifiers and metadata are used for joins; no audio is used.
+- Limitations / opposing findings: The citation and the claim were not compared with the MSD site; only its FAQ page was read. The Last.fm tag companion dataset has its own entry (S1264, page read 2026-12-18).
+- Provenance / licence: As stated on the MSD FAQ page, read 2026-12-23 and not checked further: the Echo Nest data are under the terms of the Echo Nest API, and results of research may be published; companies are asked to write first; the MusicBrainz years are public domain and the MusicBrainz tags CC BY-NC-SA 2.0; the code is under the GPL. Identifiers and metadata are used for joins; no audio is used.
 - Decision: The join key for genre labels (S1263, S1264) and for the artist split. The track list (unique_tracks.txt: track id, song id, artist, title) was downloaded with the owner's approval and supplies the artist key.
 - Informs: MG-3705
 

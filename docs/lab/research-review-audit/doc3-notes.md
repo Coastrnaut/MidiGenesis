@@ -77,6 +77,9 @@ the note that says so, its key in the source register and its use in the paper.
 
 ## RP-374: licence cells
 
+**Since 2026-12-23 (RP-735)** [doc3-licences.tsv](doc3-licences.tsv) has one row for each licence statement, with the copy, the origin and the day, and no "unknown" rows:
+see "Applied (group R66)" in [rp392-method-sources.md](rp392-method-sources.md). The text below describes the table as it was before.
+
 `sources.csv` has 344 empty licence cells of 693 works. [doc3-licences.tsv](doc3-licences.tsv) has one row for each:
 
 - **13 filled from records on disk.** Each row names the record. Three of them hold for the arXiv or deposit copy that was read, not

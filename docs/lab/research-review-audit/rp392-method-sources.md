@@ -456,14 +456,58 @@ In the C++, CMake and tool files on main that were searched (closed names left o
 
 **Proposals for the register:**
 
-1. Fill the column from `rp735-licences-2026-12-23.tsv`: the table that the tool reads (`doc3-licences.tsv`, `build_sources.py:870`) takes the same key. Where both columns have a value, keep both, each with the name of the copy.
-2. Change the column title in `SOURCES.md` to "Licence (as stated by the index or page, not checked by us)" and add a field `license_from` ("OpenAlex", "arXiv", "Crossref", "page", "copy we hold") with `license_read_on`. This is what the item asks for as an origin record.
-3. S1262: add the statement of the row above. In the next run of the statistics, give the Million Song Dataset its licence and drop "licence unverified".
+1. **Done (R66).** Fill the column from `rp735-licences-2026-12-23.tsv`: the table that the tool reads (`doc3-licences.tsv`, `build_sources.py:870`) takes the same key. Where both columns have a value, keep both, each with the name of the copy.
+2. **Done (R66).** Change the column title in `SOURCES.md` to "Licence (as stated by the index or page, not checked by us)" and add a field `license_from` ("OpenAlex", "arXiv", "Crossref", "page", "copy we hold") with `license_read_on`. This is what the item asks for as an origin record.
+3. **First part done (R66).** S1262: add the statement of the row above. In the next run of the statistics, give the Million Song Dataset its licence and drop "licence unverified".
 4. The part of the item about labels on reference songs inside the product (R-IDEA-7782) is not touched here; it belongs to engineering.
+
+### Applied (group R66, 2026-12-23, 03:09 to 03:30 EST)
+
+Proposals 1 to 3 above are done, except the last part of 3 (the statistics file on main, which belongs to engineering). Nothing new was read on the web.
+
+- `doc3-licences.tsv` now has one row for each statement: work, copy, licence, `license_from`, address, `read_on`, note. 439 rows for 401 works. The two tables of 2026-12-23 are its source and stay as they are.
+- `sources.json` and `sources.csv` have `license_from` and `license_read_on`; `sources.json` also has `license_statements`, with address and note. `SOURCES.md` has the new column title, and origin and day in every cell.
+- The licence of the arXiv copy and that of another copy are never merged. An OpenAlex label now names the copy that OpenAlex means (from the address in its record) and the day of the lookup.
+- S1262 has the statement of the Million Song Dataset page.
+
+| Works in the register: 693 | Before | After |
+|---|---|---|
+| With a licence statement | 362 | 681 |
+| "unknown" or empty | 331 | 0 |
+| "none found" (the 12 works above) | - | 12 |
+| With an origin and a day beside the licence | 0 | 681 |
+| With more than one statement | 0 | 95 |
+
+Statements by origin: OpenAlex 349, arXiv 286, Crossref 73, page 42, DataCite 18, copy we hold 6, claim record 2.
+"With a statement" is not "open": the counts by kind are in the table above.
+
+**What the 58 labels describe.** The address in the OpenAlex record answers most of the question left open above:
+
+| Label of the 58 | Works |
+|---|---|
+| Describes another copy (publisher, OpenReview, conference site, repository), so it need not be wrong | 48: 41 that differ, 7 too vague |
+| Describes the arXiv copy itself and differs from what arXiv states | **6**: 2209.00182, 2209.00291, 2512.08296, 2610.33949, 2602.22450, 2505.12546 |
+| Describes the arXiv copy itself and is too vague | 3: 2506.19085, 2304.07590, 2003.12206 |
+| Not from OpenAlex | 1: 2010.05388. Its older label (CC BY 4.0) came from the venue field of a claim record (C04) and is kept as "copy not named", origin "claim record" |
+
+OpenAlex can have been right on the day of its lookup (2026-12-03 or 04); arXiv was asked on 2026-12-23. A person who wants to pass on one of the six should follow arXiv.
+
+**Checks.** Two builds gave the same bytes. The release check has 0 problems. A script compared old and new `sources.json`: only the licence fields, two summary counts and the date of the build differ; all rows of both tables
+are found again in the register, and all 58 works show both statements. The release check now also fails for a work without a licence row and for a row without a work; one planted fault of each kind was found.
+
+Found on the way:
+
+- The tool wrote the address of the PDF folder as seen from the worktree that ran it, so a build from another worktree changed every row. It now always writes `docs/lab/pdf` for that folder.
+- The SeraEdit deposit (Zenodo 23117392) has the label MIT. The claim record says that MIT is for the code and CC BY 4.0 for the article. The register keeps the label with this note.
+- The table had a row for our own experiment X7, which is no longer in the register. The row was removed.
+- For ten works the arXiv statement came from DataCite, not from arXiv: the nine without an arXiv number in the register and cs/0701157. They are marked so.
 
 ### Still open after this group
 
+- Of the 183 labelled works where arXiv agrees with the label, 175 have an OpenAlex label. What arXiv states for them was not saved, so the register shows the OpenAlex label alone. 34 of these labels describe another copy; there the arXiv statement should stand beside it.
+- The 121 labelled works without an arXiv number: labels still unchecked. Three claim-record values have no day of lookup; the day the record was read is given instead.
+- In `genre-statistics.json` on main, the Million Song Dataset has no licence and the Lakh block says "licence unverified" (engineering, next run of the statistics).
 - SeraEdit and M6(GPT)3: the full published texts. A person can probably open the first for free; the second is at IEEE.
 - Kerby (2014): a person can probably open it; it is no longer needed.
 - Twelve works without a licence statement, and whether the licence of a journal text differs from that of the arXiv copy where only one was found.
-- Everything proposed here waits for whoever edits the papers, the register and the tool.
+- The proposals for the papers wait for whoever edits them. Those for the register and the tool are applied (R66).
