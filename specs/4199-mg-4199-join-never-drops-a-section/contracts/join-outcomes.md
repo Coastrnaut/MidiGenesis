@@ -11,6 +11,8 @@ The questions are asked in this order. The first that fits decides.
 | 5 | a `SECTION` line is among the lines that come again | held; the note names the line |
 | 6 | other lines come again | MG-3912 FR-028 |
 
+Repeated text of fewer than 12 characters in all is no repeat and fits neither row 5 nor row 6.
+
 Rows 1 and 2 exist only for runs with `allow_continuation`. Rows 3 to 6 hold for every run.
 
 Text of a hold by row 5: `"<the section line, at most 60 characters>" comes again; it can be the same section played a second time`.

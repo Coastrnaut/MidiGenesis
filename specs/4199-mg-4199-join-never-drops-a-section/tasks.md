@@ -27,6 +27,7 @@ None. Both join functions already use one search for repeated lines.
 - [ ] T003 [US1] Hold the song when a `SECTION` line is among the lines that come again, src/ai/factory/factory_join.cpp
 - [ ] T004 [US1] Planted fault: without the `SECTION` question T002 fails; then put the lines back, src/ai/factory/factory_join.cpp
 - [ ] T005 [US1] Test: a cut inside a section line after a whole section line is held; `SECTION A` alone (under 12 characters) is no repeat and both lines stay, tests/core_standalone/factory_run_check.cpp
+- [ ] T017 [US1] Test through the runner: after the hold every reply is still stored as it came, one request was sent, and accepting the join gives the song with both pairs, tests/core_standalone/factory_run_check.cpp
 
 ## Phase 4: User Story 2 - Real repeats are still joined (P1)
 
