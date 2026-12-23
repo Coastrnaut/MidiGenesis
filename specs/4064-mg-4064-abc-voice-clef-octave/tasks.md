@@ -61,3 +61,8 @@ T009 (doc) beside T003/T005 (different files).
 ## Implementation Strategy
 
 MVP is US1 (T002, T003). US2 and US3 follow; one build and one test run at the end (T010).
+
+## Phase 7: Convergence
+
+- [ ] T011 Make the 2 MiB command-line case prove the file is refused before its text is read: today the same message and exit 4 also come from importSong's own size check after the 16 MiB readInput (src/cli/mgl_cli.cpp:65), so removing the check at src/cli/mgl_cli.cpp:1072-1084 leaves cli.mgl_import_abc_clef_octave green; give the early refusal a mark the test can see (for example a hint "checked from the file size") or another observable difference, and plant its removal once per SC-004 and FR-004 (partial)
+- [ ] T012 Add the missing cases: a `K:` value refused by the plan's checks names the line (or record in the contract that the reader refuses every such value first, so none reaches the plan), note-list `/key` and `/ppq` places, `V:1 middle=c` and the other FR-002 layout words, a JSON note list above 1 MiB refused by size, and a missing file still reported as today per US2/AC2, FR-002, FR-003 and spec Edge Cases (partial)
