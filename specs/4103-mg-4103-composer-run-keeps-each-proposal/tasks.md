@@ -70,7 +70,7 @@
 
 - [X] T012 Register the three slots in tests/qt/CMakeLists.txt (RESOURCE_LOCK qt-offscreen, TIMEOUT 300, offscreen env)
 - [X] T013 Plant patch `slot7-plant-4103.patch` (scratch, `MG_PLANT_MG4103`: the hook stores nothing)
-- [ ] T014 Build, run `^backlog\.mg4103\.` and the neighbours (test_composer_session, the MG-611 durable loop tests,
+- [X] T014 Build, run `^backlog\.mg4103\.` and the neighbours (test_composer_session, the MG-611 durable loop tests,
   core.orchestration coordinator tests); apply the plant, confirm ac01 and ac02 fail, revert
 
 ## Dependencies
@@ -92,4 +92,4 @@ MVP: US1 (T001, T003, T005-T007). Then US2 (reopen), US3 (storing failure).
 - [X] T017 When the song was edited during the run, store the answer's candidates on the version the run was made from (taken when the run starts); when the branch changed, end the run before the next request with a reason that says so; count the proposals really stored and log that count, naming those not stored (src/gui/composer_session.cpp, src/orchestration/coordinator.cpp) per FR-001, FR-006 (partial)
 - [X] T018 List each proposal id once in the record: a runKept_ proposal the coordinator already lists is not added again (a session from a brief, second part) (src/gui/composer_session.cpp) per FR-002 (partial)
 - [X] T019 Studio tests on the person's way that fail on 4c0a0b809f (tests/gui/test_mg4103_composer_keeps_each.cpp): decisionsKeepTheirStatus (reject one and approve another, then read the record: rejected and applied, tools off and offline), cancelKeepsStored (cancel at the third request: the stored proposals are listed, approvable, in the record and again after a later save, and one is approved), editDuringRun (an edit while the first request is in flight: the answer is stored on the run's version, its approval is refused as stale), branchChangeStops (a branch change while a request is in flight: the run stops before the next request with the reason), briefPlanOnce (a session from a brief: during its second part the plan is listed once); storingFails also checks the list on screen and after a later save; register them (tests/qt/CMakeLists.txt) per FR-008, SC-004 (partial)
-- [ ] T020 Build, run `^backlog\.mg4103\.` and the neighbours (test_composer_session, test_composer_session_ext, the coordinator tests); apply a plant for each of T015-T018, confirm the matching test fails, revert per SC-004 (partial)
+- [X] T020 Build, run `^backlog\.mg4103\.` and the neighbours (test_composer_session, test_composer_session_ext, the coordinator tests); apply a plant for each of T015-T018, confirm the matching test fails, revert per SC-004 (partial)
