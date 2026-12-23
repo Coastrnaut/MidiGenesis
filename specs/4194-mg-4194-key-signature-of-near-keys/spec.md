@@ -17,10 +17,15 @@ a scale as minor only when its name is minor, aeolian, harmonic_minor or melodic
 rule (F3-03). Every other scale gets the major signature of its root, so A minor_pentatonic and A blues are written as
 A major (three sharps) and the export remark says "written as a major key signature (A major, 3 sharps)".
 
-**AC-1 amendment pending (lead, 2026-12-23)**: AC-1 as allocated says "each scale the grammar allows". The lead amends
-it in the ledger once batch Q is through, to "scales without an exact signature ...; church modes keep the signature of
-their parent scale". Until that amendment is recorded, this spec reads AC-1 that way and waits for it. The amendment
-covers the five church modes: dorian, phrygian, lydian, mixolydian and locrian.
+**AC-1 amended (lead, 2026-12-23)**: the ledger's AC-1 now reads "each scale the grammar allows that has no exact
+signature gets the signature of the major or minor key with the same third and root, and the remark names it; the church
+modes keep the exact signature of their parent scale" (ledger note of 2026-12-23). It covers the five church modes:
+dorian, phrygian, lydian, mixolydian and locrian.
+
+**The score too (lead, 2026-12-23, after the independent reading)**: the bundle of `export` also writes score.musicxml,
+and its key had the same fault (three sharps for A minor_pentatonic) while the MIDI file and score.abc already said A
+minor. The score now uses the same rule of the third (FR-009). In the score the church modes keep the signature the score
+gave them before (the root's major key); aligning them is a separate change, listed in research.md R4.
 
 **What changes for a person**: songs exported in one of five scales (minor_pentatonic, blues, hungarian_minor, hirajoshi,
 octatonic_wh), as the song's key, a key change or an MG Chart's declared key, get a different key signature in the MIDI
@@ -87,6 +92,9 @@ gets the root's major signature.
 - Files written before this change (three sharps beside "mg:key A minor_pentatonic") still read back as A
   minor_pentatonic.
 - Export versions 1 and 2 (kept for reproducing earlier runs) write the same bytes as before.
+- Known limit (FR-006): a person who changes the key signature of such an exported file in a DAW (to A major, say) and
+  leaves the mg:key text gets A minor_pentatonic back on import, because the text is matched against the signature
+  written before this change too.
 
 ## Requirements *(mandatory)*
 
@@ -106,6 +114,9 @@ gets the root's major signature.
 - **FR-007**: Export versions 1 and 2 MUST write the same bytes as before.
 - **FR-008**: The files of the repository whose content changes MUST be listed in this feature's notes; golden files of
   recorded runs MUST NOT change.
+- **FR-009**: The score of the same export (score.musicxml) MUST write a key whose scale is not a church mode with the same
+  rule of the third as FR-001/FR-002, so that the MIDI file, score.musicxml and score.abc of one bundle name the same key.
+  Church modes in score.musicxml keep their earlier signature.
 
 ### Key Entities
 
@@ -123,6 +134,9 @@ gets the root's major signature.
 - **SC-004**: A file written before the change with "mg:key A minor_pentatonic" and three sharps reads back as A
   minor_pentatonic.
 - **SC-005**: Zero golden files of recorded runs change.
+- **SC-006**: For the same 276 keys, score.musicxml follows FR-009 (the 216 keys that are not church modes by the rule of
+  the third, the 60 church-mode keys as before), and an export of A minor_pentatonic gives A minor in full_composition.mid,
+  score.musicxml and score.abc.
 
 ## Assumptions
 
