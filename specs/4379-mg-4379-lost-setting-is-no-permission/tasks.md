@@ -107,3 +107,8 @@ T005, T011, T017 and T021 are different files and can be written at the same tim
 
 US1 alone already stops sends against the person's choice; US2 stops the cost; US4 keeps what was lost. They ship together, because a
 repair of the file without the marks would make a loss final.
+
+## Phase 9: Convergence
+
+- [ ] T032 Name the lost network mode in every refusal by the network rule and in both reasons of the Models panel, in src/qt/netpolicy.cpp and src/gui/panels.cpp, with the case refusalNamesLostMode in tests/qt/test_mg4379_lost_network_mode.cpp per FR-007 (partial)
+- [ ] T033 Justify or remove: a page that is open or shown again reads what was lost meanwhile (`readLostSettings`), in src/gui/provider_studio.cpp and src/gui/mainwindow.cpp, with the cases toldWhileRunning and lossSeenWhenPageIsShown per FR-005 and FR-007 (unrequested; kept: without it the message names a button that the open page does not show)
