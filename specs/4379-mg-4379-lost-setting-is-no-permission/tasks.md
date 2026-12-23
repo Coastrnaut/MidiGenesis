@@ -14,7 +14,7 @@ open until its proof exists: a saved log for a run, an independent reader for a 
 ## Phase 1: Setup
 
 - [ ] T001 Two stores for tests in tests/support/mg4379_stores.h: a file in a folder of its own; on Windows a registry key of its own under `Software\MidiGenesisTests`, removed again
-- [ ] T002 Register every case as `backlog.mg_4379.*` in tests/qt/CMakeLists.txt, and give the window test the stand-in claude program
+- [X] T002 Register every case as `backlog.mg_4379.*` in tests/qt/CMakeLists.txt, and give the window test the stand-in claude program -> done: all 47 backlog.mg_4379.* cases are registered and passed, the window cases with the stand-in claude program (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
 
 ## Phase 2: Foundational
 
@@ -124,7 +124,7 @@ Tests first (T034 to T040), then the code, then the plants. The code before the 
 - [X] T036 [P] [US4] Cases toldAtNextStart and lastResortIsStrict in tests/gui/test_mg4379_damaged_settings_file.cpp; toldWhileRunning also wants the warning; smokeStartAddsNoRecord; closeAddsTheMark also wants the record -> done: backlog.mg_4379.told_at_next_start, last_resort_is_strict, told_while_running, smoke_start_adds_no_record and close_adds_the_mark passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
 - [X] T037 [P] [US4] Cases noBackupDeleted in tests/gui/test_mg4379_damaged_settings_file.cpp and the policy that deletes nothing in tests/core_standalone/workspace_backup_schedule_check.cpp -> done: backlog.mg_4379.no_backup_deleted and core.workspace_backup_schedule_standalone passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
 - [X] T038 [P] [US4] Case retentionPutRight in tests/gui/test_mg4379_damaged_settings_file.cpp: the shown number typed again confirms it -> done: backlog.mg_4379.retention_put_right passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
-- [ ] T039 Register the new cases in tests/qt/CMakeLists.txt
+- [X] T039 Register the new cases in tests/qt/CMakeLists.txt -> done: the new cases are registered and passed (backlog.mg_4379.*, 47) (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
 - [X] T040 Red run of the new cases that build on 3da20bf84c; log -> done: replaced by the lead's decision of 2026-12-23: every one of the 54 cases was red with a plant (C:/GIT/MidiGenesis-tmp/mg4379-work/logs/plant-*.log), which replaces the red runs on old code (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
 - [ ] T041 [US1] The text check and the record in include/midigenesis/qt/usersettings.h, src/qt/usersettings.cpp; read and written in src/qt/netpolicy.cpp and src/qt/studioprefs.cpp; put back in src/qt/claude_connect_service.cpp; written at a normal close in src/gui/mainwindow.cpp
 - [ ] T042 [US4] Damage not yet shown, and the last resort, in src/qt/usersettings.cpp and src/gui/mainwindow.cpp
