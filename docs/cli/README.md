@@ -967,7 +967,7 @@ no guess (`continuation.rule`):
   as sent is taken; when both count and the MIDI differs, or neither counts, the cell is held as below. Digits directly on both
   sides of the cut hold the cell, since a number may be cut in two (research's ruling of 2026-12-22). With more than two replies each seam is decided with the earlier seams as decided and
   the later replies as sent, and the whole song must export at the end. The record names the seam as `inside_line` with its
-  `reading` (`as_sent` or `with_break`), the `reason` and 60 characters on each side (`before`, `after`); `factory status`
+  `reading` (`as_sent` or `with_break`), the `reason` and 60 characters on each side (`before`, `after`); `factory status --json`
   counts these songs as `joined_inside_line`, so a person can listen to them first. The rule chooses between two readings; it
   does not show that nothing is missing. In a drum pattern the bars that its grid lines cover count as present for the `BAR` rule.
 `BAR` lines are judged only at a seam (and the next `BAR` line after a `BAR` or `PAT` line on the seam), so a bar written twice across the
