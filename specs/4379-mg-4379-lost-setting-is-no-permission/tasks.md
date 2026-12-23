@@ -12,7 +12,7 @@ open until its proof exists: a saved log for a run, an independent reader for a 
 ## Phase 1: Setup
 
 - [ ] T001 Two stores for tests in tests/support/mg4379_stores.h: a file in a folder of its own; on Windows a registry key of its own under `Software\MidiGenesisTests`, removed again
-- [x] T002 Register every case as `backlog.mg_4379.*` in tests/qt/CMakeLists.txt, and give the window test the stand-in claude program **Result**: 57 of 57 pass on b43a7c5763 (47 cases of MG-4379), current programs; log mg4379-work/logs/green-own.log
+- [x] T002 Register every case as `backlog.mg_4379.*` in tests/qt/CMakeLists.txt, and give the window test the stand-in claude program **Result**: 57 of 57 pass on 207a5385e1 (47 cases of MG-4379), current programs; log mg4379-work/logs/green-own.log
 
 ## Phase 2: Foundational
 
