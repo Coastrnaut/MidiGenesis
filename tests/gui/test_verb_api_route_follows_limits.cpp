@@ -261,6 +261,7 @@ public:
         if (!rows.ok() || rows.value().empty()) return r;
         ws::ProviderAuditRecord again = rows.value().front();
         again.seq = 0;
+        again.attempt.reset();
         PlainCipher cipher;
         const auto seq = log.append(again);
         if (seq.ok()) (void)ws::keepExchangeTranscript(*store.value(), seq.value(), {request.text, r.reply}, cipher);
