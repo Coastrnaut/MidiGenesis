@@ -108,7 +108,7 @@ The first line that fits decides. "No" means: not accepted, stays in the denomin
 - **Check, for new and archived replies:** `$S/bin/midigenesis_ws.exe studio chart check FILE --dialect funk --json` (or industrial), field `accepted`. (Corrected 2026-12-23: `midigenesis.exe` has no `studio` command. The exports use `midigenesis.exe`, 210ecea6….) The 36 archived replies are in `f-programme/parity400b/parity-400.songs/<genre>/<song>/attempt-1/reply.txt`.
 
 **Missing:**
-1. Done: `x34_tables.py`, see `x34-tables-script.md`. Its hash goes into the addendum. Still missing: the small script that makes its check and export files.
+1. Done: `x34_checks.py` (d3c288b7…) and `x34_tables.py` (bb411b69…), see `x34-tables-script.md`. Both hashes go into the addendum.
 2. Settled in ruling 263: an "export error" in X4 (L732) is `factory.build.failed` or `factory.build.nothing_written` from `factory post`, or any export message with the severity "error". The judge's reasons don't count.
 3. `factory record from-cell` for X4 needs `--pool x4-pool.json` and copies of `x4-chart2.json` and `x4-chart3.json` in `runs/`. It can't read X3's stored ideas (MG-4228 is open); X3 needs only the check.
 

@@ -44,3 +44,9 @@ python -I x34_analysis.py x3 OUT3/main.tsv          # then the same for each rea
 
 ## Not checked
 No real record with effort "high" from this build exists. The made-up ones follow the code of 5a4c65af3e and one real record. Late replies, unsaved files and most safety endings did not occur in the older records read here. The rest of the drop is not hashed by the check script; step 1 of the start sheet does that.
+
+## Second reading (research lead, 2026-12-23)
+
+- I read both scripts. The status lines follow the start sheet, part 3, and ruling 264, in that order.
+- **Export error:** confirmed as written here (ruling 264, point 5). I read both commands at 5a4c65af3e: same build function, and `midi-export` is the stricter one.
+- I did not run the trials again. The hashes above are those of the files on disk.
