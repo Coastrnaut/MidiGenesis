@@ -1,0 +1,99 @@
+# Feature Specification: Attempted, accepted or never attempted, per window, with its response (MG-3020)
+
+**Feature Branch**: `feat/spec-ahead-2`
+
+**Created**: 2026-12-22
+
+**Status**: Draft
+
+**Input**: Ledger MG-3020: "New capability workspace-locks: window-status. Each window shown attempted, accepted or never attempted with source response; planted run where it does not hold (test must reject)." The ledger states this sentence five times (AC-1 to AC-5, source rows CX016-0237, CX016-0323, CX016-0334, CX017-0035 and CX017-0037); it is one capability here, and FR-001 to FR-006 cover all five.
+
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: Where is "never attempted" decided from? → A: From the window's own record: no attempt reached the transport (no attempts, or every attempt failed before sending, or the outcome is budget exhausted or cancelled with no sent attempt). It is not inferred from a missing answer (FR-002).
+- Q: How is the not-sent reason named? → A: One of `time_stop` (the window is in the run's time-stop remaining list), `budget`, `cancel`, `halt` (the failure code names a halt, cap, gate or deadline) or `before_sending` otherwise (FR-004).
+- Q: Which response does an accepted window name when it needed repairs? → A: The response whose answer passed the checks and was merged, which is its last attempt (FR-003).
+- Q: How is a window matched to its request records? → A: By the window key the request records already carry; the last record of that window in send order is the last response (FR-003).
+- Q: Does the summary need a new schema version? → A: No. The added counts are new properties of mg.fullsong_summary/1 rows; older readers ignore them and old rows have none (FR-005, FR-006).
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Know which windows were tried and what came back (Priority: P1)
+
+A song made by an assistant is composed in windows (one track over a few bars). After a run, the person reading its records
+sees for every window one of three states: accepted (its answer is in the song), attempted (a request went out and the answer
+was refused or failed) or never attempted (nothing was sent: the budget, the time limit, a cancel or a halt stopped it
+first). For every window that was attempted or accepted, the record names the response it came from: the request, a hash of
+the answer text, why the answer stopped, and the failure code if any.
+
+**Why this priority**: It is the whole acceptance (AC-1 to AC-5).
+
+**Independent Test**: A planted run with four windows: one accepted on its first answer, one attempted twice and refused, one
+whose request failed at the provider, and one never sent because the budget ran out. The records show accepted, attempted,
+attempted and never attempted, and the first three name their last response; a planted record that shows the unsent window
+as attempted, or an accepted window without its response, is rejected.
+
+**Acceptance Scenarios**:
+
+1. **Given** a window whose answer was merged, **When** the records are written, **Then** it is "accepted" with the response its notes came from.
+2. **Given** a window that sent at least one request and was not merged, **When** the records are written, **Then** it is "attempted" with its last response (request id, text hash, stop reason, failure code) and the number of attempts.
+3. **Given** a window for which nothing was sent (budget, time stop, cancel, halt, or a failure before sending), **When** the records are written, **Then** it is "never attempted", with the reason it was not sent and no response.
+4. **Given** a window composed by the offline engine, **When** the records are written, **Then** it is "accepted" with the source "offline engine" and no provider response.
+
+---
+
+### User Story 2 - Count them across a batch (Priority: P2)
+
+The batch summary of a run says how many windows of each cell were accepted, attempted and never attempted, so a reader can
+tell a song that was cut short from one whose answers were refused.
+
+**Why this priority**: The summary is where several runs are compared.
+
+**Independent Test**: A batch of two planted cells; the summary gives the three counts per cell and their sum equals the
+number of windows.
+
+**Acceptance Scenarios**:
+
+1. **Given** a batch of cells written with this feature, **When** the summary is made, **Then** each cell gives the three counts and they sum to its window count.
+2. **Given** a cell whose records were written before this feature, **When** the summary is made, **Then** the cell keeps its complete and missing counts as before and its three new counts are shown as not recorded.
+
+### Edge Cases
+
+- A window attempted, then stopped by the time limit before its repair was sent: "attempted" (one request went out); its response is the one that came back.
+- A request dispatched by an earlier process and left uncertain: "attempted" with failure code real.uncertain; never "never attempted".
+- A window with an answer but a lost response record: "attempted" with the response named "not recorded"; never invented.
+- A window in conflict with an earlier window: "attempted" (its answer arrived), class conflict as before.
+- Writing the records contacts no provider.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001** (AC-1..AC-5): Every window of a run's records MUST have exactly one attempt state: accepted, attempted or never_attempted.
+- **FR-002** (AC-1..AC-5): A window is never_attempted only when no request of it reached the transport; it is accepted only when its result was merged; otherwise attempted.
+- **FR-003** (AC-1..AC-5): An accepted or attempted provider window MUST name its source response: the request id, the SHA-256 of the answer text, the stop reason and the failure code (empty when none), taken from the run's own request records matched by window key; for an accepted window the response whose answer was merged, for an attempted one the last response. When the request record is missing, the response is "not recorded". A window composed by the offline engine names the source "offline engine" and no provider response; it is accepted when merged and attempted otherwise.
+- **FR-004**: A never_attempted window MUST give the reason it was not sent (`time_stop`, `budget`, `cancel`, `halt` or `before_sending`, the first that fits in that order) and no response.
+- **FR-005**: The batch summary MUST give per cell the count of each attempt state; for records without attempt states it MUST keep the old counts and show the new ones as not recorded.
+- **FR-006**: Every existing field of the window outcomes and the summary MUST keep its value; the records stay byte-identical apart from the added fields; writing them contacts no provider.
+
+### Key Entities
+
+- **Window attempt state**: the window key, the state, attempts, the reason (never attempted only).
+- **Source response**: request id, text hash, stop reason, failure code, or "offline engine", or "not recorded".
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: In the planted four-window run, 4 of 4 windows have the right state and the three provider windows name the right response (test `backlog.mg_3020.ac01_window_states_with_response`).
+- **SC-002**: A planted record showing the unsent window as attempted, or an accepted window without a response, is rejected by the oracle (test `backlog.mg_3020.ac02_planted_state_rejected`).
+- **SC-003**: The summary of a planted two-cell batch gives counts that sum to each cell's window count, and an old-format cell keeps its old counts (test `backlog.mg_3020.ac03_summary_counts`).
+
+## Assumptions
+
+- "Source response" means the provider response as the run's own request records saw it; answer text itself is not copied into the outcome, only its hash.
+- The state is decided from what the run recorded; no request is repeated or resent to find out.

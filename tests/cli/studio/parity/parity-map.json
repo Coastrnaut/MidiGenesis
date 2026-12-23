@@ -1631,6 +1631,17 @@
         }
       ]
     },
+    "motif answer": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_motif.cpp",
+          "calls": [
+            "gen::motif::answerProposal("
+          ]
+        }
+      ]
+    },
     "lock list": {
       "kind": "cli_only",
       "cli": [

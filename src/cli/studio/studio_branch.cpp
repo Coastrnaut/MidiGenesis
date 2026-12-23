@@ -197,6 +197,7 @@ Result<Json> cmdBranchDiff(Invocation& inv) {
     c["notes_removed"] = Json(static_cast<std::uint64_t>(v.count(DiffKind::Removed)));
     c["notes_modified"] = Json(static_cast<std::uint64_t>(v.count(DiffKind::Modified)));
     c["notes_moved"] = Json(static_cast<std::uint64_t>(v.count(DiffKind::Moved)));
+    c["notes_renumbered"] = Json(static_cast<std::uint64_t>(v.renumbered.size()));  // MG-4161
     c["tracks"] = Json(static_cast<std::uint64_t>(v.tracks.size()));
     c["chords"] = Json(static_cast<std::uint64_t>(v.chords.size()));
     c["sections"] = Json(static_cast<std::uint64_t>(v.sections.size()));

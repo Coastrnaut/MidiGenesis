@@ -1,0 +1,46 @@
+# Tasks: MG-2432 Extends MG-311 Wireframes
+
+**Input**: spec.md, plan.md, research.md, data-model.md, quickstart.md in this folder
+**Tests**: required (FR-002, FR-006: tests on the user's way with planted copies)
+**CTest regex**: `^backlog\.r8_159\.ac0[12]$` (2 tests; `ctest -N -R` must list both)
+**Not touched**: the MG-311 wireframe drawings and their check; MG-2161's refusal; mg_core
+
+## Phase 1: Setup
+
+- [ ] T001 Register backlog.r8_159.ac01 (`mg_studio_tests test_track_solo_compact`) and backlog.r8_159.ac02 (`mg_studio_tests test_layered_roll_drag_kept`) in tests/qt/CMakeLists.txt next to backlog.cap_0173.ac01_export_dialog_keyboard_only (lines 609-611: TIMEOUT 300 and the same PATH, QT_QPA_PLATFORM=offscreen and QT_PLUGIN_PATH environment); the two sources under tests/gui are picked up by the glob at line 565, which also registers them under their file names
+
+## Phase 2: Foundational
+
+None (the two stories touch disjoint files).
+
+## Phase 3: User Story 1 - Solo at hand on a laptop screen (P1)
+
+**Goal**: every Tracks dock row shows a usable Solo control at 1280x720 and 1920x1080.
+**Independent test**: backlog.r8_159.ac01.
+
+- [ ] T002 [US1] Write tests/gui/test_track_solo_compact.cpp: studio window offscreen, default layout, a 13-track song; at 1280x720 and at 1920x1080, Tracks dock horizontal scroll at 0, for each row the Solo cell widget (TrackPanel::Solo) lies wholly inside the scroll area's viewport and is enabled; a pointer toggle and a keyboard toggle (row focus, Tab to the check box, Space) each solo the track and raise the revision by one; a failure names the row and the size
+- [ ] T003 [US1] In the same file, the planted copy under `MG_TEST_PLANT=solo-cut`: move the Solo section to the last visual position and widen the Track column by the dock width, then expect the check to report a row (the test passes only if the plant is caught)
+- [ ] T004 [US1] Run the test on the current build (shared round). If it fails, change only TrackPanel in src/gui/editors.cpp: Track column Interactive with a width cap and eliding, Mute, Solo and Lock ResizeToContents, no column removed or reordered, full name kept in the tooltip and the spoken description (MG-529); if it passes, record "test addition only" in the converge table
+
+## Phase 4: User Story 2 - A drag is not lost to someone else's change (P1)
+
+**Goal**: a held drag survives a change outside its scope and ends on any other change.
+**Independent test**: backlog.r8_159.ac02.
+
+- [ ] T005 [US2] Write tests/gui/test_layered_roll_drag_kept.cpp: studio window offscreen; press and move a note of track A in focus mode, change a note of track B through StudioDocument::apply, check the drag is still pressed with its preview, release, check A's note moved and one undo restores it; from fresh presses, five ending cases (a note of A changed, A locked, another active track, multi-track mode, tempo map changed) each end the drag with the pre-press selection and an unchanged song; plus mute and rename of A keep the drag, a multi-track drag over A and C kept through a change of B and ended by a change of C, and an undo of B's change during the drag keeps it
+- [ ] T006 [US2] In the same file, the planted copy under `MG_TEST_PLANT=drag-always-ends`: the test calls the editor's test-only setter `setKeepDragForTest(false)`, so every change ends the drag, and the kept case must fail (the test passes only if the plant is caught)
+- [ ] T007 [US2] In src/gui/pianoroll_raster.h/.cpp give `setScene` and `setEditScope` a `keepGesture` flag (default false); with it, `setScene` skips `cancelGesture`, keeps snap, shown rows and the preview, and `setEditScope` with an equal `token()` leaves the gesture alone; every existing caller is unchanged
+- [ ] T008 [US2] In src/gui/pianoroll_edit.h/.cpp `LayeredRollEditor::refresh`: keep the in-scope tracks (id, notes, locked), the scope token and the time map of the song last shown; after `refuseGestureForTrackChange` (MG-2161, unchanged), compute keepDrag = view pressed && same token && same time map && every in-scope track's notes and locked equal; pass it to `setScene` and `setEditScope`; add the test-only setter `setKeepDragForTest(bool)` of T006 (true by default; false restores the MG-421 behaviour as passed)
+
+## Phase 5: Polish
+
+- [ ] T009 [P] Comments at the changed lines name MG-2432 and the rule (src/gui/pianoroll_raster.cpp at the old "MG-421: a song change ends a drag" line, src/gui/pianoroll_edit.cpp at refresh)
+- [ ] T010 After the shared build: run the CTest regex through the test token, read both outputs against US1 and US2 and the two plants, and write the converge table (FR/SC/AC to file:line and assertion)
+
+## Dependencies
+
+T001 → (T002 → T003 → T004) and (T005 → T006 → T007 → T008), the two chains independent → T009 → T010.
+
+## Implementation strategy
+
+Tests first in each chain. AC-1 may end as a test only (T004). AC-2 can be built and recorded apart from AC-1.

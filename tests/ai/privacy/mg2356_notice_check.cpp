@@ -187,12 +187,37 @@ void ac02() {
         in.importedMaterial = true;
         check(!line(describeWhatIsSent(in), "send_rights"), "no rights line when nothing is sent (" + providerKindName(k.provider) + ")");
     }
-    // The rights line promises only what is enforced: AI actions ask (MG-3449), other AI requests do not yet. The wording
-    // before the 2026-12-22 review promised a confirmation on every send and is the planted fault.
+    // The rights line promises only what is enforced. MG-4036: every AI request asks, once per song and run (the provider
+    // chain refuses otherwise). Planted faults: the wording before the 2026-12-22 review (a confirmation on every send) and
+    // the MG-3449 wording that only AI actions ask (no longer true, and it would understate the rule). Reader 2026-12-23
+    // (lead ruling C): the line names MusicXML imports and the gap of the plan ways (decompiled plans carry no import
+    // mark, MG-4320); planted: the line without that sentence. Reader round 3: a song made from such a plan or chart is taken as
+    // the person's own too, on every way; planted: the line that named only the two ways that read plans.
     auto honestRightsLine = [](const std::string& t) {
-        return t.find("AI action") != std::string::npos && t.find("do not ask") != std::string::npos &&
+        return t.find("any AI request") != std::string::npos && t.find("once per song") != std::string::npos &&
+               t.find("MusicXML") != std::string::npos && t.find("`mgl decompile`") != std::string::npos &&
+               t.find("studio critique s5a") != std::string::npos && t.find("midigenesis_mcp") != std::string::npos &&
+               t.find("`chart-import`") != std::string::npos && t.find("a song made from it, as your own and does not ask") != std::string::npos &&
+               t.find("do not ask") == std::string::npos &&
                t.find("is sent only after") == std::string::npos && t.find("each time") == std::string::npos;
     };
+    const bool gapCaught = !honestRightsLine(
+        "Before any AI request sends imported material (from a MIDI file, a MusicXML file or a song text), you confirm once per song and "
+        "run that you may send it; without your confirmation nothing is sent.");
+    check(gapCaught, "planted rights line without the decompiled-plan gap is rejected");
+    std::printf("planted fault (rights line hides the decompiled-plan gap): %s\n", gapCaught ? "caught" : "MISSED");
+    const bool songCaught = !honestRightsLine(
+        "Before any AI request sends imported material (from a MIDI file, a MusicXML file or a song text), you confirm once per song and "
+        "run that you may send it; without your confirmation such a song is not sent. Not covered yet: a song plan made from an imported "
+        "file with `mgl decompile` no longer carries the note that it was imported, so the ways that read song plans (`studio critique "
+        "s5a` and the midigenesis_mcp server) cannot ask for it.");
+    check(songCaught, "planted rights line without the songs made from such plans is rejected");
+    std::printf("planted fault (rights line hides the songs made from such plans): %s\n", songCaught ? "caught" : "MISSED");
+    const bool narrowCaught = !honestRightsLine(
+        "Before an AI action sends imported material (from a MIDI file or a song text), it asks you to confirm you may send it. "
+        "Other AI requests do not ask this yet.");
+    check(narrowCaught, "planted MG-3449 rights line (only AI actions ask) is rejected");
+    std::printf("planted fault (rights line says only AI actions ask): %s\n", narrowCaught ? "caught" : "MISSED");
     check(honestRightsLine(kSendRightsStatement), std::string("rights line states only what is enforced: ") + kSendRightsStatement);
     const bool overPromiseCaught = !honestRightsLine(
         "Imported material (from a MIDI file or a song text) is sent only after you confirm you may send it, each time.");

@@ -44,6 +44,7 @@
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/fs.h"
 #ifndef _WIN32
 #include <dlfcn.h>
@@ -662,6 +663,10 @@ studio::LocalModelOutcome callLocalModel(const studio::LocalModelCall& c) {
         out.reply = R::fail(code, message + (out.requestSent ? "; the request had been sent" : "; nothing was sent"));
         return out;
     };
+    // MG-4036 send-rights: material: the command's request carries the song's material (studio critique run and s5a set
+    // it); an imported song the person has not confirmed is refused here, before any network object exists.
+    if (auto rights = ai::sendrights::checkRequest(c.request.material); !rights.ok())
+        return fail("studio.consent.send_rights_unconfirmed", rights.error().message);
     qt::ProviderSettings ps;
     ps.provider = qt::ProviderChoice::LocalCompatible;
     ps.localModel = QString::fromStdString(c.request.model);

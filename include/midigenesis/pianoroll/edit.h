@@ -8,6 +8,7 @@
 // transaction path (StudioDocument today; the workspace service of MG-327 through the EditSink seam).
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -95,6 +96,7 @@ struct NoteEdit {
     Articulation articulation = Articulation::Normal;  // ArticulationSet
     bool isPrivate = false;   // MG-4340: the new notes come from private music; their range is marked
     std::string scopeToken;   // EditScope::token() the gesture was made in
+    std::optional<std::string> source;  // MG-4036: a paste of notes from an imported song; the song takes it when it has none
     std::size_t trackCount() const;  // distinct target tracks
     std::string label() const;       // undo label, e.g. "Move 3 notes in 2 tracks"
     bool operator==(const NoteEdit&) const = default;

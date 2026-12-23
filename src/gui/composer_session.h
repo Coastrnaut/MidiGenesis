@@ -114,6 +114,14 @@ public:
         consentStore_ = store;
         consentPrompter_ = std::move(prompter);
     }
+    // MG-4036: asked once per imported open song and run, before the session's first send (argument: the question;
+    // without a prompter a Yes/No box, No by default). The Yes is recorded in `dir` (default: the studio's per-user data
+    // folder) and the session's requests then carry the song's material.
+    using RightsPrompter = std::function<bool(const QString& question)>;
+    void setRightsPrompter(RightsPrompter prompter, QString dir = {}) {
+        rightsPrompter_ = std::move(prompter);
+        rightsDir_ = std::move(dir);
+    }
     // MG-330: asked before a new session replaces a restored session that still has open proposals (argument: their
     // count). Without a prompter the replacement is refused. Stored candidates are never deleted either way.
     using ReplacePrompter = std::function<bool(int openProposals)>;
@@ -228,6 +236,9 @@ private:
     QString runNetworkKey_;                // MG-4105: the key when the running run took its provider; empty = not judged
     qt::ConsentStore* consentStore_ = nullptr;
     ConsentPrompter consentPrompter_;
+    RightsPrompter rightsPrompter_;  // MG-4036
+    QString rightsDir_;
+    bool confirmSendRights(const ai::sendrights::Material& material, QString* why);  // MG-4036
     ReplacePrompter replacePrompter_;
 
     std::unique_ptr<orch::CompositionState> state_;

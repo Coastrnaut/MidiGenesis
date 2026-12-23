@@ -6,6 +6,7 @@
 #include <map>
 #include <set>
 
+#include "midigenesis/ai/model_support.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/revision_provenance.h"
@@ -161,6 +162,38 @@ PlanSaver planSavedBy(WorkspaceService& service, const RevisionRecord& at) {
     return saver;
 }
 
+namespace {
+// MG-2322 (research R4): the support record of the plan's recorded call from the workspace's own audit rows: the row
+// the plan origin names and the earlier rows of its session with the same provider and model. No model metadata is
+// stored per row, so the record says hints "not recorded". A missing row or a read error leaves it unset (old route).
+std::optional<Json> supportOf(WorkspaceService& service, std::int64_t auditId) {
+    auto rd = service.store().read();
+    if (!rd.ok()) return std::nullopt;
+    auto row = rd.value()->providerAudit(auditId);
+    if (!row.ok() || !row.value()) return std::nullopt;
+    const ProviderAuditRecord& origin = *row.value();
+    auto session = rd.value()->providerAuditForSession(origin.sessionLabel);
+    if (!session.ok()) return std::nullopt;
+    std::vector<ai::SupportObservation> obs;
+    for (const auto& r : session.value()) {
+        if (r.seq > auditId || r.providerName != origin.providerName || r.model != origin.model) continue;
+        ai::SupportObservation o;
+        o.mock = r.mock;
+        o.completed = r.outcome == AuditOutcome::Completed;
+        o.toolsOffered = !r.tools.empty();
+        o.endedWithToolCall = r.stopReason == "tool_use";
+        o.structureRequested = r.tools.empty() && !r.schemaHash.empty() && r.schemaHash != ai::noStructureSchemaHash();
+        o.modelReported = !r.model.empty();
+        o.servedModel = r.model;
+        o.requestedModel = r.model;
+        obs.push_back(std::move(o));
+    }
+    const ai::ProviderKind kind = ai::providerKindFromName(origin.providerKind).value_or(ai::ProviderKind::Offline);
+    return ai::modelSupportToJson(
+        ai::modelSupportRecord(origin.providerName, kind, origin.model, ai::adapterCapabilitiesFor(kind, false), {}, false, obs));
+}
+}  // namespace
+
 std::optional<exporter::RecordedPlan> recordedPlanOf(WorkspaceService& service, const Snapshot& version) {
     const PlanView plan = planViewOf(version.envelope);
     if (plan.state != PlanState::Attached || plan.planText.empty()) return std::nullopt;
@@ -170,6 +203,7 @@ std::optional<exporter::RecordedPlan> recordedPlanOf(WorkspaceService& service, 
     if (meta.ok() && meta->planOrigin) {
         out.model = meta->planOrigin->model;
         out.auditId = meta->planOrigin->auditId;
+        if (out.auditId) out.support = supportOf(service, *out.auditId);  // MG-2322
     } else if (meta.ok() && meta->provider) {
         out.model = meta->provider->model;
     }

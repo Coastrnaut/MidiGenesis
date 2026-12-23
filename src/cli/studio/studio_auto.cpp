@@ -947,6 +947,8 @@ R cmdAutoAlbum(Invocation& inv) {
     for (auto& note : run.value().notes()) inv.warnings.push_back(std::move(note));  // MG-4262
     Json j = run.value().toJson();
     j["provider"] = provider;
+    if (run.value().album)  // MG-4154: song values the album cannot hold were not stored; said once per track, never silently
+        for (const auto& n : run.value().album->notes) inv.warnings.push_back(n);
     const std::string mainAfter = inv.service.snapshot("main").ok() ? inv.service.snapshot("main").value().token.str() : std::string();
     j["main_unchanged"] = mainBefore == mainAfter;
     return j;
@@ -977,7 +979,8 @@ const char* kAlbumOutput = R"js({"type": "object", "required": ["schema", "outco
     "provider_requests": {"type": "integer", "minimum": 0}, "cost_micros": {"type": "integer", "minimum": 0, "maximum": 0},
     "provider": {"type": "string"}, "main_unchanged": {"type": "boolean"}, "guard": {"type": "string", "enum": ["off", "on"]},
     "album": {"type": "object", "required": ["revision", "number"], "description": "MG-1111: the album revision the run stored (the brief's album, each track naming its track branch); album commands read it as the head", "properties": {
-        "revision": {"type": "string"}, "number": {"type": "integer", "minimum": 1}}}}})js";
+        "revision": {"type": "string"}, "number": {"type": "integer", "minimum": 1},
+        "notes": {"type": "array", "items": {"type": "string"}, "description": "MG-4154: one line per track whose song values the album cannot hold (not stored; lists read them from the song); only when there is one"}}}}})js";
 
 // ---------------- catalog ----------------
 

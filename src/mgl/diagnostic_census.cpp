@@ -281,6 +281,7 @@ std::vector<DiagnosticSeed> buildSeeds() {
       "KEY C_MAJOR\nSECTION A 4 BARS\n<<HARMONY>> { C | Am | F | G; VOICING {v} }\nTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C2..C7 }",
       {"CLOSE", "OPEN", "DROP2"}, {}, "-");
     S("mgl.compile.sound_rules", "plan", "KEY A_MINOR\nSECTION A 2 BARS\nTRACK <<{v}>> { ENGINE arp_up; ROLE ARPEGGIO; REGISTER C4..C6 }", {"ARP", "A2", "RIFF"}, {}, "-");
+    S("mgl.compile.setting_silences", "plan", song + "TRACK <<{v}>> { ENGINE bass_octave; ROLE bass; REGISTER A1..A2; DENSITY 0 }", {"BASS", "LOW", "B2"}, {}, "-");  // MG-4183
     S("mgl.compile.theme_loop", "plan",
       "KEY C_MAJOR\nTEMPO 100\nMETER 4/4\nSECTION A 4 BARS { HARMONY h }\nHARMONY h { C | Am | F | G }\n"
       "THEME T { MOTIF C5 E5 G5; RHYTHM 1/1 1/1 1/1 }\nTRACK <<{v}>> { ROLE lead; THEME T; FOLLOW HARMONY h }",

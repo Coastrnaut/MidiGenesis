@@ -40,6 +40,8 @@ struct WorkspaceLimits {
 struct WorkspaceConfig {
     std::vector<std::filesystem::path> roots;  // absolute, existing directories chosen by the user at launch
     WorkspaceLimits limits;
+    // MG-3953: workspace.list_projects also offers the song of the bound song workspace (the song server midigenesis_ws_mcp).
+    bool offersSong = false;
 };
 
 struct ProjectEntry {
@@ -53,6 +55,7 @@ struct OpenProject {
     mgl::Project project;
     std::string revision;
     std::vector<gen::EngineSwap> engineSwaps;  // MG-4274: parts of the opened plan that another engine wrote, or that are silent
+    std::string songToken;  // MG-3953: revision token of the workspace's song when it was opened; empty for every other project
 };
 
 struct Candidate {
@@ -112,10 +115,14 @@ struct SongState {
     std::vector<gen::EngineSwap> engineSwaps;  // MG-4274: of the call that made this revision; empty from openSong
 };
 
+inline constexpr const char* kSongRootId = "song";      // MG-3953: root id of the workspace's song in a listing
+inline constexpr std::size_t kMaxDiscardedIds = 256;    // MG-3953: per session
 struct Session {
     std::string id;           // "s_" + 32 lowercase hex
     std::map<std::string, ProjectEntry> projects;   // by project id
     std::map<std::string, OpenProject> open;        // by project id
+    std::map<std::string, OpenProject> offered;     // MG-3953: the workspace's song, listed and not opened yet; by project id
+    std::vector<std::string> discarded;             // MG-3953: discarded and undone candidate ids, oldest first, at most kMaxDiscardedIds
     std::map<std::string, Candidate> candidates;    // by candidate id
     std::map<std::string, SessionSong> songs;       // MG-3757: by song id; count with `open` against maxOpenProjects
     // MG-196: capabilities this session is restricted to (set by the embedding application); empty optional = no restriction.
@@ -130,6 +137,7 @@ public:
 
     const std::vector<std::filesystem::path>& roots() const { return roots_; }
     const WorkspaceLimits& limits() const { return limits_; }
+    bool offersSong() const { return offersSong_; }
 
     Result<std::string> openSession();
     Status closeSession(const std::string& sessionId);
@@ -167,6 +175,14 @@ public:
     Result<const Candidate*> storeCandidate(const std::string& sessionId, const std::string& projectId, mgl::Project result,
                                             const std::string& fromCandidate, std::string origin, std::string replay);
 
+    // MG-3953: the song of the bound workspace at revision `token` as a project of this session (root id kSongRootId, name
+    // "song/<title>", printable ASCII only, at most 64 characters). The same token gives the same entry; an entry
+    // that was never opened follows the song under its id, an opened one stays as it is. Offering does not count against maxOpenProjects; opening does.
+    // Errors: mcp.workspace.unknown_session.
+    Result<const ProjectEntry*> offerSong(const std::string& sessionId, const std::string& token, const std::string& title, mgl::Project project);
+    // MG-3953: true when another open session holds this candidate.
+    bool heldByOtherSession(const std::string& sessionId, const std::string& candidateId) const;
+
     // MG-3757: songs written by id. createSong compiles `mgl` (session limits) into a new song and commits it to `writing`;
     // openSong reads the head of `writing`; reviseSong applies a transaction (locks enforced) to that head against
     // `baseRevision` and keeps the result as a proposal (counted with candidates against maxCandidates); commitSong commits
@@ -188,6 +204,7 @@ private:
     std::string newId(const char* prefix);
     std::vector<std::filesystem::path> roots_;
     WorkspaceLimits limits_;
+    bool offersSong_ = false;
     std::map<std::string, Session> sessions_;
 };
 

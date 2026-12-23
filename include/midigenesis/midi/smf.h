@@ -142,7 +142,9 @@ struct SmfKeyApprox {
 struct SmfTuningGap {
     int track = 0;
     std::string trackName;
-    int notes = 0;
+    int notes = 0;     // notes that found no free channel for their bend
+    int keyTuned = 0;  // MG-3916: of these, kept by a key tuning message (MIDI Tuning Standard single-note change)
+    int notKept = 0;   // MG-3916: of these, left on the channel's bend (same-key overlap or a bend change during the note)
 };
 // MG-4193: a value outside its MIDI range that the writer limited to the range (never cut to seven bits). Ranges:
 // program, controller number and value, channel and poly pressure 0..127; pitch bend -8192..8191; velocity 1..127;

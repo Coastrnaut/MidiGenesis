@@ -62,7 +62,10 @@ struct HeardCadence {
     std::optional<HeardChord> approach;
     HeardChord arrival;
     bool realised = false;   // the arrival chord of the plan is heard
-    bool confirmed = false;  // and the approach chord, when there is one
+    bool confirmed = false;  // and the approach chord, when there is one, and the goal is met (MG-4137)
+    // MG-4137: the goal compared with the planned chords, numerals or names read in the key in force.
+    std::string goal = "not_checked";  // "met" | "missed" | "not_checked"
+    std::string goalReason;            // why missed or not checked; empty when met
 };
 // Reads the chords of the cadence points from the notes of the song's pitched tracks.
 std::vector<HeardCadence> hearCadences(const Composition& song, const std::vector<CadenceEvidence>& points);

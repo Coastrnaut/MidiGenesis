@@ -23,6 +23,7 @@
 #include <vector>
 
 #include "midigenesis/ai/private_gate.h"
+#include "midigenesis/ai/send_material.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -163,6 +164,9 @@ struct ContextProviderCall {
     // it) over here before it sends the next one; the answer is then judged and stored at once. A non-ok Status (the
     // song could not be written) means: send nothing more for this action.
     std::function<Status(const Json& roleResult, const std::string& servedModel)> onAnswer;
+    // MG-4036: set by the service from the base version: the song's origin and identity. The seam puts it on every
+    // request it sends, so the provider chain refuses an imported song the person has not confirmed. Never sent.
+    ai::sendrights::Material material;
 };
 // MG-4131: the failures of an answer that was received, and so paid for, but cannot be read.
 inline constexpr const char* kContextReplyCutOff = "ctx.reply_cut_off";

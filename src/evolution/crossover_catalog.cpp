@@ -5,6 +5,7 @@
 #include <map>
 #include <set>
 
+#include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/evolution/mutation_catalog.h"
 #include "midigenesis/theory/low_tuning.h"
@@ -292,6 +293,7 @@ public:
         if (folded_) out_.repairs.push_back(std::to_string(folded_) + " inserted notes folded by octaves into the role range");
         if (overlaps) out_.repairs.push_back(std::to_string(overlaps) + " same-pitch overlaps shortened or dropped");
         if (snapped_) out_.repairs.push_back(std::to_string(snapped_) + " notes snapped (harmonic chord tones or motif scale)");
+        keepImportOrigin(c, b_);  // MG-4036: a child always has material of B (crossover.no_material otherwise)
         c.metadata["lineage"] = "crossover." + kindName + "(" + idA + "," + idB + ")";
         std::string spans;
         for (const auto& s : out_.spans)

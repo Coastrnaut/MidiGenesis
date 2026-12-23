@@ -31,6 +31,7 @@ struct VerbSendResult {
     std::string failureText;
     std::string callRecordId;  // the backend's call record id (MG-3588 route: the call record), "" when none started
     std::string cliVersion;    // recorded in the candidate details when known
+    std::string repeatsNote;   // MG-4369: plain words when Claude Code repeated the request in spite of the 0, else ""
 };
 
 class VerbTransport {

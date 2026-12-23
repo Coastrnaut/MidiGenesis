@@ -90,8 +90,8 @@ MG_TEST_MAIN(note_warnings_check) {
         for (Note& n : notes) n.pitch = 61;
     });
     CHECK_MSG(off == std::vector<std::string>{"CADENCE AUTHENTIC at score bar 4 is declared but not realised: track LEAD misses the cadence target"}, joined(off));
-    const auto two = changed(cases[6].first, [](std::vector<Note>& notes) { notes.front().pitch = 73; });
-    CHECK_MSG(two.size() == 1 && two[0].rfind("2 note(s) lie between two degrees of TUNING X", 0) == 0, joined(two));
+    const auto two = changed(cases[5].first, [](std::vector<Note>& notes) { notes.front().pitch = 73; });
+    CHECK_MSG(two.size() == 1 && two[0].rfind("2 note(s) lie between two degrees of TUNING x", 0) == 0, joined(two));
 
     std::printf("note_warnings_check: OK\n");
     return 0;

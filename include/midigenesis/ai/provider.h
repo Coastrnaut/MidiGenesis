@@ -11,6 +11,7 @@
 
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/ai/private_gate.h"
+#include "midigenesis/ai/send_material.h"
 #include "midigenesis/core/json.h"
 
 namespace mg::ai {
@@ -106,6 +107,10 @@ struct StructuredRequest {
     // Claude adapter marks the system block and the last tool as a cache breakpoint; the local adapter sends nothing for
     // it. Hashed only when true.
     bool cachePrefix = false;
+    // MG-4036: the opened song this request carries material of (origin and identity), set by the way that builds it
+    // from a song; absent = a way that sends no opened song (or one checked by its caller, MG-3449). Read only by the
+    // send-rights check of the provider chain and the consent gate: never serialised, shown to a model or hashed.
+    std::optional<sendrights::Material> material;
 };
 bool validReasoningSetting(std::string_view value);  // "", off, low, medium, high
 

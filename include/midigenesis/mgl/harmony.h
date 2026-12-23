@@ -3,6 +3,7 @@
 // mgl-ast-v1.md §9. Resolves roman numerals and absolute chords to exact chord spans on the MG-151 timeline,
 // applies voicings, modulations, cadence goals and locked segments, transposes harmony intent and writes chord
 // events into the score of record without ever changing a locked chord. Part of mg_core: no Qt, no I/O.
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -21,6 +22,17 @@ std::vector<std::vector<std::string>> expandHarmonyBars(const HarmonyStmt& h);
 // Static harmony rules (mgl.harm.*) for every harmony in the document; called by validateSemantics.
 // `harmonyIndex` paths are "/harmonies/<i>/...". Needs no timeline.
 std::vector<Diagnostic> checkHarmony(const Document& doc);
+
+// MG-4137: the cadence two chords make, read as numerals or as chord names in `key` (the key in force at the goal bar).
+// checked is false when a chord cannot be read: reason then names the chord and the key, or says there is no key.
+struct CadenceReading {
+    bool checked = false;
+    std::string type;    // cadenceName: "authentic", "half", "plagal", "deceptive" or "none", when checked
+    std::string reason;  // when not checked
+};
+CadenceReading readCadence(const std::string& prev, const std::string& last, const std::optional<KeySpec>& key);
+// "<prev> -> <last> is not a cadence" or "... is a <type> cadence": the reading as the plan check and mgl effects word it.
+std::string cadencePairText(const std::string& prev, const std::string& last, const std::string& type);
 
 struct ChordSpan {
     Tick start = 0;

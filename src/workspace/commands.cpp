@@ -7,6 +7,7 @@
 #include <functional>
 #include <map>
 
+#include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/workspace/document_bridge.h"  // MG-4053: envelopeWithScore
 #include "midigenesis/workspace/revision_provenance.h"
@@ -86,8 +87,10 @@ ChangeRequest changeFrom(WorkspaceService& svc, const Json& p) {
     if (p.contains("score") && !p["score"].isNull()) {
         auto score = compositionFromJson(p["score"]);
         if (!score.ok()) bad("parameter 'score' is not a valid composition: " + score.error().message);
+        Composition sent = std::move(score).take();
+        keepImportOrigin(sent, s.envelope.score);  // MG-4036: a sent score cannot make an imported song own
         // MG-4053: the studio edit's plan rule (envelopeWithScore), so the plan text never outlives an attached plan.
-        proposed = unwrap(envelopeWithScore(s.envelope, std::move(score).take(), r.reason));
+        proposed = unwrap(envelopeWithScore(s.envelope, std::move(sent), r.reason));
     }
     if (p.contains("constraints") && !p["constraints"].isNull()) {
         if (!p["constraints"].isArray()) bad("parameter 'constraints' must be an array");

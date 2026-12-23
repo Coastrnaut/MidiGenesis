@@ -2,15 +2,22 @@
 #include "context_action_dialog.h"
 #include "private_line.h"
 
+#include <filesystem>
+
 #include <QComboBox>
 #include <QDateTime>
 #include <QDialogButtonBox>
 #include <QFormLayout>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSpinBox>
+#include <QStandardPaths>
 #include <QVBoxLayout>
+
+#include "midigenesis/ai/send_rights.h"
+#include "midigenesis/generators/edit.h"
 
 namespace mg::gui {
 
@@ -230,8 +237,51 @@ QString ContextActionDialog::storedStatusText(const orch::ContextActionView& vie
         .arg(view.requests) + refused;
 }
 
+// MG-4036: before the first send of an imported song in this run, the person confirms they may send it (No by default).
+// The Yes is recorded with the song's identity and covers later sends of the same song only.
+bool ContextActionDialog::confirmRights(QString* why) {
+    if (preview_->request.route != ContextRoute::Provider) return true;  // the offline engine sends nothing
+    auto snap = song_->snapshotAt(preview_->base.str());
+    if (!snap.ok()) {
+        *why = QString::fromStdString(snap.error().message);
+        return false;  // material that cannot be read is never sent
+    }
+    const Composition& score = snap.value().envelope.score;
+    const auto material = ai::sendrights::materialOf(&score, edit::canonicalEventHash(score), song_->info().id.str());
+    if (!material.imported() || ai::sendrights::rightsBook().covers(material)) return true;
+    const std::string route = provider_.model.isEmpty() ? std::string("the AI") : provider_.model.toStdString();
+    const std::string name = song_->info().title.empty() ? song_->info().id.str() : song_->info().title;
+    const QString question = QString::fromStdString(ai::sendrights::questionText(material, route, name, ai::sendrights::YesCovers::ThisRun));
+    bool yes = false;
+    if (rightsRunner_) {
+        yes = rightsRunner_(question);
+    } else {
+        QMessageBox box(QMessageBox::Question, tr("Imported song"), question, QMessageBox::Yes | QMessageBox::No, this);
+        box.setAccessibleName(tr("Confirm you may send this imported song"));
+        box.setDefaultButton(QMessageBox::No);
+        box.setEscapeButton(QMessageBox::No);
+        yes = box.exec() == QMessageBox::Yes;
+    }
+    if (!yes) {
+        *why = tr("you did not confirm that you may send this imported song (%1)").arg(QString::fromUtf8(ai::sendrights::kDeclinedCode));
+        return false;
+    }
+    const QString dir = rightsDir_.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) : rightsDir_;
+    const std::int64_t at = QDateTime::currentSecsSinceEpoch();
+    if (auto s = ai::sendrights::appendSongRecord(std::filesystem::path(dir.toStdWString()), material, route, at); !s.ok()) {
+        *why = QString::fromStdString(s.error().code + ": " + s.error().message);
+        return false;
+    }
+    ai::sendrights::rightsBook().grant(material, route, at);
+    return true;
+}
+
 bool ContextActionDialog::createCandidates() {
     if (!preview_) return false;
+    if (QString why; !confirmRights(&why)) {
+        status_->setText(tr("Not created: %1. Nothing was sent.").arg(why));
+        return false;
+    }
     SessionService sessions(song_->store());
     ContextActionService svc(*song_, sessions);
     auto v = svc.create(branch_.toStdString(), preview_->request, preview_->digest, TaskActor::user(), provider_.seam);

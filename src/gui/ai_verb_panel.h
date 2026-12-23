@@ -137,6 +137,7 @@ private:
     bool notKept_ = false;  // MG-4133: the shown reply could not be kept; its one outcome ("refused") is already recorded
     std::optional<orch::CandidateFlow> flow_;
     std::string callRecordId_, cliVersion_;
+    QString repeatsNote_;  // MG-4369: Claude Code repeated the request in spite of the 0 (plain words), else empty
     std::string preparedToken_;  // MG-3592 FR-011: the song version the preview was made on ("" = no song yet)
     std::string headToken() const;
     std::vector<ai::verbs::VerbOutcome> outcomes_;

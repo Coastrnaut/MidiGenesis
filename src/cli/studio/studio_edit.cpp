@@ -13,6 +13,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "studio_core.h"
@@ -260,9 +261,12 @@ Status applyOpWithReport(Composition& c, std::size_t i, const Json& op, std::vec
     if (before.empty()) return okStatus();
     std::vector<gen::motif::MovedNote> moved;
     for (const auto& [id, place] : pitchedPlaces(c, op["notes"]))
-        if (const auto was = before.find(id); was != before.end() && was->second.second != place.second)
+        if (const auto was = before.find(id); was != before.end() && was->second != place)  // MG-4152: a new place counts too
             moved.push_back({was->second.first, was->second.second, place.first, place.second});
-    if (const std::string text = gen::motif::leftKeyWarning(c, moved); !text.empty()) warnings.push_back(opText(i) + ": " + text);
+    std::string text = gen::motif::leftKeyWarning(c, moved);
+    constexpr std::string_view kTransposing = "transposing moves";
+    if (op["op"].asString() == "move" && text.rfind(kTransposing, 0) == 0) text = "moving puts" + text.substr(kTransposing.size());
+    if (!text.empty()) warnings.push_back(opText(i) + ": " + text);
     return okStatus();
 }
 

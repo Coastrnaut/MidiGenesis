@@ -63,8 +63,8 @@ const PromptEntry* songwriterRoleExcerpt(std::string_view role);
 std::string roleCommentarySystem(std::string_view roleTitle, std::string_view guideRole = {});
 // The planner system prompt of a plan prompt version. 1 and 2: plan.system vN, a blank line, mgl::modelReference()
 // (unchanged since MG-625). 3: plan.system v3, songwriter.guide, mgl::modelReference() and
-// mgl.reference.songwriting. 4 (MG-3793): plan.system v2, mgl::modelReferenceLintClean() and planRangesText(). Any other value:
-// version 2.
+// mgl.reference.songwriting. 4 (MG-3793): plan.system v2, mgl::modelReferenceLintClean() and planRangesText(). 5 to 7: 2 to 4 with
+// the MG-3829 texts. 8 to 10: 5 to 7 with the MG-3950 texts. Any other value: version 2.
 std::string composedPlanSystemPrompt(int version);
 
 // Engines and constructs the plan prompt tells the model to avoid (lab K3/K4, engine cookbook, songs trials).

@@ -1015,11 +1015,11 @@
     {
       "kind": "cli",
       "name": "album add-track",
-      "owner": "MG-640",
+      "owner": "MG-4154",
       "owner_source": "spec",
       "program": "midigenesis_ws",
       "registry": "audit",
-      "spec_path": "specs/640-mg-640-song-and-album-guide",
+      "spec_path": "specs/4154-mg-4154-album-keeps-planned-values",
       "support": "supported"
     },
     {
@@ -1085,11 +1085,11 @@
     {
       "kind": "cli",
       "name": "album show",
-      "owner": "MG-640",
+      "owner": "MG-4154",
       "owner_source": "spec",
       "program": "midigenesis_ws",
       "registry": "audit",
-      "spec_path": "specs/640-mg-640-song-and-album-guide",
+      "spec_path": "specs/4154-mg-4154-album-keeps-planned-values",
       "support": "supported"
     },
     {
@@ -4095,6 +4095,15 @@
       "owner_source": "map",
       "registry": "source",
       "spec_path": "specs/3823-mg-3823-album-stage-command",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.album.stage/3",
+      "owner": "MG-4117",
+      "owner_source": "map",
+      "registry": "source",
+      "spec_path": "specs/4117-mg-4117-album-stage-names-versions",
       "support": "supported"
     },
     {

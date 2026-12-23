@@ -6,6 +6,8 @@
 #include <set>
 #include <tuple>
 
+#include "midigenesis/core/provenance_rights.h"
+
 namespace mg::roll {
 
 namespace {
@@ -60,6 +62,7 @@ Result<NoteClipboard> copyNotes(const Composition& song, const std::vector<NoteT
     c.inBarOffset = earliest - song.timeMap.barToTick(first.bar);
     c.lastBar = song.timeMap.tickToBar(std::max(earliest, latestEnd - 1)).bar;
     c.sourceTracks.assign(tracks.begin(), tracks.end());
+    if (const auto from = song.metadata.find(kSourceKey); from != song.metadata.end()) c.source = from->second;  // MG-4036
     return c;
 }
 
@@ -106,6 +109,7 @@ Result<NoteEdit> pasteEdit(const Composition& song, const NoteClipboard& clip, i
     e.kind = EditKind::Create;
     e.scopeToken = scope.token();
     e.isPrivate = clip.isPrivate;
+    e.source = clip.source;
     for (const ClipNote& n : clip.notes) {
         const std::optional<StableId> t = mapping.target(n.sourceTrack);
         if (!t) return err("pianoroll.paste_unmapped_track", "Notes from track " + id(n.sourceTrack) + " have no target track; choose a mapping.");

@@ -10,6 +10,7 @@
 #include <filesystem>
 
 #include "cli_send_preview.h"
+#include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/core/json.h"
 
 namespace mg::gui {
@@ -95,6 +96,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     }
     const auto& r = *o;
     if (r.started) out.callRecordId = "call-" + std::to_string(r.callNumber);
+    if (r.started) out.repeatsNote = ai::cliRepeatsSentence(ai::cliRepeatLinesFromJson(r.callRecord["repeats"]));  // MG-4369
     if (route_->program()) out.cliVersion = route_->program()->cliVersion;
     if (!r.started) {
         out.failureCode = r.decision.code.empty() ? std::string("cli.refused") : r.decision.code;

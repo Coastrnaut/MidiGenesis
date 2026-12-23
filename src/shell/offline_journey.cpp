@@ -1,0 +1,116 @@
+// MG-2422: offline journey table and check (see include/midigenesis/shell/offline_journey.h).
+#include "midigenesis/shell/offline_journey.h"
+
+#include <cctype>
+
+namespace mg::shell {
+namespace {
+
+std::string lower(std::string_view s) {
+    std::string out(s);
+    for (char& c : out) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return out;
+}
+
+std::vector<std::string> parts(std::string_view keys) {
+    std::vector<std::string> out;
+    std::size_t at = 0;
+    while (at <= keys.size()) {
+        const auto comma = keys.find(", ", at);
+        const std::string_view p = keys.substr(at, comma == std::string_view::npos ? std::string_view::npos : comma - at);
+        if (!p.empty()) out.emplace_back(p);
+        if (comma == std::string_view::npos) break;
+        at = comma + 2;
+    }
+    return out;
+}
+
+JourneyVerdict fail(std::string code, std::string step, int actions) {
+    JourneyVerdict v;
+    v.code = std::move(code);
+    v.step = std::move(step);
+    v.actions = actions;
+    return v;
+}
+
+}  // namespace
+
+const std::vector<JourneyStep>& offlineJourney() {
+    static const std::vector<JourneyStep> steps = [] {
+        const std::string offline = connectionStateText(mg::ai::OfferMode::Offline, "", false, "");
+        std::vector<JourneyStep> s;
+        s.push_back({"start_compose_offline", "start_screen", "startComposeOffline", "start:compose_offline", {}, false, 0, "Compose offline", offline});
+        s.push_back({"open_provider_studio", "provider_studio", "providerStudio", "tab:dockProviders/providerStudio", {}, false, 0, "Provider studio",
+                     "Provider studio opened"});
+        s.push_back({"provider_offline_status", "provider_studio", "studioStatus", "tab:dockProviders/providerStudio", {}, true, 0,
+                     "Provider status", "Offline. Nothing is contacted."});
+        s.push_back({"new_song", "main_window", "actionNewSong", "action:actionNewSong", {}, false, 0, "New song", "New song wizard opened"});
+        s.push_back({"generate_offline", "main_window", "wizardFinish", "", {"Enter"}, false, 0, "Finish", "Song generated offline"});
+        s.push_back({"play", "main_window", "actionPlay", "action:actionPlay", {}, false, 0, "Play", "Playing"});
+        s.push_back({"save", "main_window", "actionSave", "action:actionSave", {}, false, 0, "Save", "Saved"});
+        s.push_back({"export_midi", "main_window", "actionExportProductionMidi", "action:actionExportProductionMidi", {"file name", "Enter"}, false,
+                     0, "Export production MIDI", "MIDI exported"});
+        // The start item's own Alt access key comes from the start screen's table (Alt+O), not repeated here.
+        for (const auto& item : startItems())
+            if (item.id == "compose_offline") s[0].accessKey = item.mnemonic;
+        return s;
+    }();
+    return steps;
+}
+
+std::vector<JourneyStep> offlineJourneyWithoutStartScreen() {
+    std::vector<JourneyStep> s = offlineJourney();
+    s.erase(s.begin());
+    return s;
+}
+
+bool isKeyboardPath(std::string_view keys) {
+    const std::string k = lower(keys);
+    if (k.empty() || k.rfind("none", 0) == 0) return false;
+    for (const auto& p : parts(k))
+        for (const char* pointer : {"click", "drag", "hover", "mouse"})
+            if (p.find(pointer) != std::string::npos) return false;
+    return true;
+}
+
+JourneyVerdict checkJourney(const std::vector<JourneyStep>& steps, const IaCatalogue& catalogue, const std::vector<StartItem>& start,
+                            int maxActions) {
+    // Menu-bar access keys: menu items whose keys are a single Alt+<letter>.
+    std::string menuKeys;
+    for (const auto& it : catalogue.items)
+        if (it.kind == "menu" && it.keys.size() == 5 && it.keys.rfind("Alt+", 0) == 0)
+            menuKeys += static_cast<char>(std::toupper(static_cast<unsigned char>(it.keys[4])));
+    int actions = 0;
+    for (const auto& s : steps) {
+        std::string keys;
+        if (s.path.rfind("start:", 0) == 0) {
+            const std::string id = s.path.substr(6);
+            const StartItem* found = nullptr;
+            for (const auto& item : start)
+                if (item.id == id) found = &item;
+            if (!found) return fail("journey.unknown_path", s.id, actions);
+            keys = found->mnemonic ? std::string("Alt+") + found->mnemonic : std::string("none");
+        } else if (!s.path.empty()) {
+            const IaItem* item = catalogue.find(s.path);
+            if (!item) return fail("journey.unknown_path", s.id, actions);
+            keys = item->keys;
+        } else if (s.extra.empty()) {
+            return fail("journey.no_keyboard_path", s.id, actions);
+        }
+        if (!s.path.empty() && !isKeyboardPath(keys)) return fail("journey.no_keyboard_path", s.id, actions);
+        for (const auto& e : s.extra)
+            if (!isKeyboardPath(e)) return fail("journey.no_keyboard_path", s.id, actions);
+        if (s.spokenName.empty()) return fail("journey.unnamed", s.id, actions);
+        if (s.announcement.empty()) return fail("journey.silent", s.id, actions);
+        if (s.accessKey && menuKeys.find(static_cast<char>(std::toupper(static_cast<unsigned char>(s.accessKey)))) != std::string::npos)
+            return fail("journey.key_clash", s.id, actions);
+        if (!s.focusOnly) actions += static_cast<int>((s.path.empty() ? 0 : parts(keys).size()) + s.extra.size());
+        if (actions > maxActions) return fail("journey.too_long", s.id, actions);
+    }
+    JourneyVerdict v;
+    v.ok = true;
+    v.actions = actions;
+    return v;
+}
+
+}  // namespace mg::shell

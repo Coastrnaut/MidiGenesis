@@ -1,0 +1,223 @@
+// MG-3942: the AI settings page marks its privacy notice when it no longer matches the current choices (MG-2356
+// noticeStaleIds), names the changed lines, posts one alert per new state, and Refresh notice reads it again and clears
+// the mark. Offscreen; in-memory credential store, temporary settings file, counting detection runner and key tester:
+// no server, no LM Studio, no key, nothing sent.
+#include "mg_test_main.h"
+#include <QElapsedTimer>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QTemporaryDir>
+#include <QTimer>
+#include <QtTest>
+#include <algorithm>
+#include <atomic>
+#include <functional>
+#include <map>
+
+#include "ai_settings_page.h"
+#include "midigenesis/ai/privacy_summary.h"
+#include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/localserver.h"
+#include "midigenesis/qt/payload.h"
+
+using namespace mg;
+using namespace mg::qt;
+using mg::gui::AiSettingsDeps;
+using mg::gui::AiSettingsPage;
+
+namespace {
+
+class MemoryStore : public CredentialStore {
+public:
+    std::map<QString, QString> items;
+    std::optional<QString> read(const QString& t) const override {
+        auto it = items.find(t);
+        return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
+    }
+    Result<bool> write(const QString& t, const QString& s) override {
+        items[t] = s;
+        return true;
+    }
+    Result<bool> remove(const QString& t) override { return items.erase(t) > 0; }
+    QString backendName() const override { return "memory (test)"; }
+};
+
+QString expectedMark(const AiSettingsPage& page, const ai::PrivacySummary& shown, const ProviderSettings& s, const ai::PrivacyPolicy& p) {
+    const auto ids = ai::noticeStaleIds(shown, privacyInputFor(s, p));
+    if (ids.empty()) return {};
+    QStringList names;
+    for (const auto& id : ids) names << AiSettingsPage::noticeLineName(id);
+    (void)page;
+    if (ids.size() == 1)
+        return QString("Out of date: 1 line of this notice no longer matches the current settings (%1). Choose Refresh notice to read it again.")
+            .arg(names.join(", "));
+    return QString("Out of date: %1 lines of this notice no longer match the current settings (%2). Choose Refresh notice to read it again.")
+        .arg(ids.size())
+        .arg(names.join(", "));
+}
+
+}  // namespace
+
+class TestAiSettingsNoticeRefresh : public QObject {
+    Q_OBJECT
+private slots:
+    void init() {
+        dir_ = std::make_unique<QTemporaryDir>();
+        store_ = std::make_shared<MemoryStore>();
+        policy_ = defaultPrivacyPolicy();
+        posts_.clear();
+        detects_ = 0;
+        keyTests_ = 0;
+    }
+
+    // US1: a current notice has no mark; each planted change is marked with the core's lines; undone clears it.
+    void changesAreMarked() {
+        AiSettingsPage page(deps());
+        QVERIFY(page.checkNotice().isEmpty());
+        QVERIFY(page.noticeMark().isEmpty());
+        QVERIFY(!page.findChild<QLabel*>("aiPrivacyStale")->isVisibleTo(&page));
+        const QString text = page.privacyText();
+        const auto shown = ai::describeWhatIsSent(privacyInputFor(page.settings(), policy_));
+        const auto base = policy_;
+        std::vector<std::function<void(ai::PrivacyPolicy&)>> changes = {
+            [](ai::PrivacyPolicy& p) { p.shareTitle = !p.shareTitle; },
+            [](ai::PrivacyPolicy& p) { p.shareTrackNames = !p.shareTrackNames; },
+            [](ai::PrivacyPolicy& p) { p.maxContextChars = p.maxContextChars == 4000 ? 6000 : 4000; },
+        };
+        for (const auto& change : changes) {
+            policy_ = base;
+            change(policy_);
+            const QStringList ids = page.checkNotice();
+            QVERIFY2(!ids.isEmpty(), "a planted change must mark the notice");
+            QCOMPARE(page.noticeMark(), expectedMark(page, shown, page.settings(), policy_));
+            QCOMPARE(page.privacyText(), text);  // the notice text is not rewritten while marked
+            QVERIFY(page.findChild<QLabel*>("aiPrivacyStale")->isVisibleTo(&page));
+        }
+        // Two changes at once: the N-line wording.
+        policy_ = base;
+        policy_.shareTitle = !policy_.shareTitle;
+        policy_.shareTrackNames = !policy_.shareTrackNames;
+        QVERIFY(page.checkNotice().size() >= 2);
+        QVERIFY(page.noticeMark().contains(" lines of this notice no longer match "));
+        // Undone without a refresh: the next check clears the mark.
+        policy_ = base;
+        QVERIFY(page.checkNotice().isEmpty());
+        QVERIFY(page.noticeMark().isEmpty());
+        // The page's own change rebuilds at once: no mark.
+        (void)page.saveLocalConnection();
+        QVERIFY(page.checkNotice().isEmpty());
+        // Names and keyboard reach.
+        QCOMPARE(page.findChild<QLabel*>("aiPrivacyStale")->accessibleName(), QString("Notice status"));
+        QVERIFY(page.findChild<QPushButton*>("aiPrivacyRefresh")->focusPolicy() & Qt::TabFocus);
+        QCOMPARE(AiSettingsPage::noticeLineName("recipient_header"), QString("who receives it"));
+        QCOMPARE(AiSettingsPage::noticeLineName("retention_facts"), QString("retention facts"));
+        QCOMPARE(AiSettingsPage::noticeLineName("title"), QString("song title"));
+        QCOMPARE(AiSettingsPage::noticeLineName("track_names"), QString("track names"));
+        QCOMPARE(AiSettingsPage::noticeLineName("score_context"), QString("song summary"));
+        QCOMPARE(AiSettingsPage::noticeLineName("local_server_log"), QString("local server log"));
+    }
+
+    // US2: Refresh notice shows the core text for the current choices and clears the mark.
+    void refreshClearsTheMark() {
+        AiSettingsPage page(deps());
+        auto* refresh = page.findChild<QPushButton*>("aiPrivacyRefresh");
+        QVERIFY(refresh && refresh->isEnabled());
+        const auto base = policy_;
+        for (int k = 0; k < 3; ++k) {
+            policy_ = base;
+            if (k == 0) policy_.shareTitle = !policy_.shareTitle;
+            if (k == 1) policy_.shareTrackNames = !policy_.shareTrackNames;
+            if (k == 2) policy_.maxContextChars = 4000;
+            QVERIFY(!page.checkNotice().isEmpty());
+            refresh->click();
+            const auto now = ai::describeWhatIsSent(privacyInputFor(page.settings(), policy_));
+            QCOMPARE(page.privacyText(), QString::fromStdString(ai::privacySummaryText(now)));
+            QVERIFY(page.noticeMark().isEmpty());
+            QVERIFY(page.checkNotice().isEmpty());
+        }
+        const QString current = page.privacyText();
+        refresh->click();  // a current notice: nothing changes
+        QCOMPARE(page.privacyText(), current);
+        QVERIFY(page.noticeMark().isEmpty());
+    }
+
+    // US3: checking and refreshing contact nothing.
+    void nothingIsContacted() {
+        AiSettingsPage page(deps());
+        auto* refresh = page.findChild<QPushButton*>("aiPrivacyRefresh");
+        qint64 slowest = 0;
+        for (int k = 0; k < 50; ++k) {
+            policy_.shareTitle = (k % 2) == 0;
+            QElapsedTimer t;
+            t.start();
+            (void)page.checkNotice();
+            slowest = std::max(slowest, t.elapsed());
+            refresh->click();
+        }
+        QCOMPARE(detects_.load(), 0);
+        QCOMPARE(keyTests_.load(), 0);
+        QVERIFY2(slowest < 10, qPrintable(QString("slowest check %1 ms").arg(slowest)));
+    }
+
+    // FR-007 and FR-001: one alert per new state; the timer runs only while shown.
+    void alertOncePerState() {
+        AiSettingsPage page(deps());
+        const QString alert = "The privacy notice in AI settings is out of date; choose Refresh notice to read it again.";
+        auto count = [&] {
+            int n = 0;
+            for (const auto& p : posts_) n += (p.first == alert && !p.second) ? 1 : 0;
+            return n;
+        };
+        policy_.shareTitle = !policy_.shareTitle;
+        for (int k = 0; k < 10; ++k) (void)page.checkNotice();
+        QCOMPARE(count(), 1);
+        policy_.shareTrackNames = !policy_.shareTrackNames;  // a new changed line
+        (void)page.checkNotice();
+        QCOMPARE(count(), 2);
+        page.findChild<QPushButton*>("aiPrivacyRefresh")->click();
+        policy_.shareTitle = !policy_.shareTitle;  // out of date again after a refresh
+        (void)page.checkNotice();
+        QCOMPARE(count(), 3);
+        auto* timer = page.findChild<QTimer*>("aiPrivacyNoticeTimer");
+        QVERIFY(timer);
+        QVERIFY(!timer->isActive());
+        page.show();
+        QVERIFY(timer->isActive());
+        page.hide();
+        QVERIFY(!timer->isActive());
+        QCOMPARE(detects_.load(), 0);
+    }
+
+private:
+    AiSettingsDeps deps() {
+        AiSettingsDeps d;
+        d.store = store_;
+        d.settingsFile = dir_->filePath("settings.ini");
+        d.post = [this](const QString& t, bool a) { posts_.push_back({t, a}); };
+        d.detectRunner = [this](const LocalDetectOptions& o, const std::atomic<bool>&) {
+            ++detects_;
+            LocalDetectResult r;
+            r.trigger = o.trigger;
+            return r;
+        };
+        d.keyTester = [this](const QString&) {
+            ++keyTests_;
+            return KeyTestResult{false, "key.invalid", "not tested"};
+        };
+        d.privacyPolicy = [this] { return policy_; };
+        d.detectOnOpen = false;
+        return d;
+    }
+
+    std::unique_ptr<QTemporaryDir> dir_;
+    std::shared_ptr<MemoryStore> store_;
+    ai::PrivacyPolicy policy_;
+    std::vector<std::pair<QString, bool>> posts_;
+    std::atomic<int> detects_{0};
+    std::atomic<int> keyTests_{0};
+};
+
+MG_QTEST_MAIN(test_ai_settings_notice_refresh, TestAiSettingsNoticeRefresh)
+#include "test_ai_settings_notice_refresh.moc"

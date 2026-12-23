@@ -1,5 +1,7 @@
 // dispositions and run-honesty (CTest governance.r8_dispositions, governance.r8_run_honesty; MG-1004, F03-a,
 // master plan R8F03, acceptance R8F03-AC06 for run-honesty).
+// Neither is registered since 2026-12-15 (commit cf1b87619f retired them on purpose, nothing replaced them; MG-4203).
+// The two commands below still run by hand.
 //
 // dispositions: every registered CTest test named `governance.*` has exactly one row in
 // tests/governance/dispositions.json (schema mg.r8.dispositions/1): test, invariant, consumers, mutation_group,

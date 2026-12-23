@@ -20,6 +20,6 @@ function(mg_shared_cache_environment main out)
     if(port EQUAL 4226)
         message(FATAL_ERROR "shared compiler cache: port 4226 belongs to the normal sccache server; choose another one")
     endif()
-    set(${out} "SCCACHE_DIR=${main}/.sccache-shared" "SCCACHE_SERVER_PORT=${port}" SCCACHE_CACHE_SIZE=40G
+    set(${out} "SCCACHE_DIR=${main}/.sccache-shared" "SCCACHE_SERVER_PORT=${port}" SCCACHE_CACHE_SIZE=20G
                SCCACHE_DIRECT=false SCCACHE_IDLE_TIMEOUT=0 PARENT_SCOPE)
 endfunction()

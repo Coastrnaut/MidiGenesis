@@ -48,6 +48,9 @@ std::string damageWords(const DamageContext& c);
 // message + "; " + words when the code is a damage code and the message names a hash; otherwise the message unchanged.
 std::string withDamageContext(const DamageIndex& index, std::string_view code, std::string message);
 std::string withDamageContext(WorkspaceStore& store, std::string_view code, std::string message);
+// The same words on report lines ("ws.blob.corrupt <hash>", "version R: ws.blob.corrupt: blob <hash> ..."); one index per
+// report, built only when a line names damage.
+void nameDamageLines(WorkspaceStore& store, std::vector<std::string>& lines);
 
 class WorkspaceService;
 // MG-4050: findings of the full history check (the version graph, each version's content and commit record) as problem

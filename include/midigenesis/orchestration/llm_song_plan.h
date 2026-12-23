@@ -107,7 +107,14 @@ inline constexpr int kPlanPromptVersionRanges = 4;
 inline constexpr int kPlanPromptVersionKitVoicing = 5;
 inline constexpr int kPlanPromptVersionGuideVoicing = 6;
 inline constexpr int kPlanPromptVersionRangesVoicing = 7;
-inline constexpr int kPlanPromptVersionLast = kPlanPromptVersionRangesVoicing;
+// MG-3950: versions 5, 6 and 7 with the directions that change the notes (FOLLOW HARMONY on a THEME track, VARIATION, DEVELOPMENT,
+// ENERGY a TO b). Opt-in; the default stays 2.
+inline constexpr int kPlanPromptVersionKitDirections = 8;
+inline constexpr int kPlanPromptVersionGuideDirections = 9;
+inline constexpr int kPlanPromptVersionRangesDirections = 10;
+inline constexpr int kPlanPromptVersionLast = kPlanPromptVersionRangesDirections;
+// The version's texts say that these directions act, so the kit rules do not call them without effect.
+inline constexpr bool planPromptAllowsDirections(int v) { return v >= kPlanPromptVersionKitDirections && v <= kPlanPromptVersionLast; }
 inline constexpr bool isPlanPromptVersion(std::int64_t v) { return v >= kPlanPromptVersionMg593 && v <= kPlanPromptVersionLast; }
 inline constexpr std::size_t kMaxPlanLintFindingsInRepair = 20;
 inline constexpr std::size_t kMaxPlanLintTextBytes = 12288;
@@ -128,7 +135,7 @@ private:
     int before_;
 };
 struct PlanPromptOptions {
-    int version = defaultPlanPromptVersion();   // 1 = MG-593, 2 = kit, 3 = kit + songwriter guide (MG-628), 4 = kit + ranges (MG-3793), 5 to 7 = 2 to 4 with VOICING right (MG-3829)
+    int version = defaultPlanPromptVersion();   // 1 = MG-593, 2 = kit, 3 = kit + songwriter guide (MG-628), 4 = kit + ranges (MG-3793), 5 to 7 = 2 to 4 with VOICING right (MG-3829), 8 to 10 = 5 to 7 with the directions right (MG-3950)
     bool enforceKit = false;               // plan.kit.* findings send the reply back (default: advisories only)
     std::string reasoning = kDefaultPlanReasoning;  // ai::StructuredRequest::reasoning ("" = model default)
     bool lessons = false;  // MG-1975: add the advisory plan.lessons v1 block to the system text (not v1)
@@ -144,6 +151,8 @@ struct PlanCheckOptions {
     // MG-1977: the owner's private deny list of artist, band and song names (never stored). Imitation phrases are
     // always scanned; every hit is a refusal reason plan.artist_reference (see plan_artist_scan.h).
     std::vector<std::string> artistDenyList;
+    // MG-3950: the prompt version the reply answers. From version 8 on plan.kit.unrealised is not reported.
+    int promptVersion = kPlanPromptVersionKit;
 };
 // Kit rule codes (advisories unless enforced): plan.kit.no_harmony, plan.kit.no_bass, plan.kit.no_lead,
 // plan.kit.no_harmony_part, plan.kit.no_register, plan.kit.section_length, plan.kit.loop_length, plan.kit.avoid_engine,

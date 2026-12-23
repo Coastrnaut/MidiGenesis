@@ -3,13 +3,15 @@
 // denied without candidate.write; with it, a candidate lands on a new draft branch (main unchanged, author
 // agent:assistant); stale tokens, locked material, read-only workspaces, extra identity/path/database arguments and
 // oversized payloads are refused with nothing written; the person then approves the candidate through the document
-// bridge (hash equal) or is refused as stale; the built-in registry is unchanged.
+// bridge (hash equal) or is refused as stale; the built-in registry is unchanged. MG-4036: a proposal that leaves out the
+// origin of an imported song is stored with it; the own song's proposal gets none.
 #include "mg_test_main.h"
 #include <cstdio>
 #include <exception>
 #include <optional>
 #include <string>
 
+#include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/mcp/permissions.h"
 #include "midigenesis/mcp/protocol.h"
 #include "midigenesis/mcp/server.h"
@@ -194,6 +196,31 @@ int checkProposeAndRefusals() {
     return 0;
 }
 
+int checkProposalKeepsTheOrigin() {
+    for (const bool imported : {true, false}) {
+        Harness h(true);
+        Composition current = h.svc->snapshot("main")->envelope.score;
+        if (imported) {
+            current.metadata[kSourceKey] = "smf-import";
+            CHECK(h.person->edit(current, "import").ok());
+        }
+        Composition sent = current;
+        sent.metadata.erase(kSourceKey);  // what an assistant sends that writes the score anew
+        sent.tracks.front().notes[0].pitch += 2;
+        Json pa = Json::object();
+        pa["base_revision"] = Json(h.person->token());
+        pa["score"] = Json(toJson(sent).dump());
+        auto ok = h.call("song.propose", pa);
+        CHECK(!isError(ok));
+        auto cand = h.svc->snapshotAt(ok["result"]["structuredContent"]["candidate_revision"].asString());
+        CHECK(cand.ok());
+        const auto& meta = cand->envelope.score.metadata;
+        CHECK(meta.count(kSourceKey) == (imported ? 1u : 0u));
+        CHECK(!imported || meta.at(kSourceKey) == "smf-import");
+    }
+    return 0;
+}
+
 int checkUnbound() {
     mcp::ToolRegistry r;
     mcp::registerSongWorkspaceTools(r);
@@ -222,6 +249,7 @@ MG_TEST_MAIN(mcp_song_workspace_core_check) {
     try {
         fails += checkReadAndGrant();
         fails += checkProposeAndRefusals();
+        fails += checkProposalKeepsTheOrigin();
         fails += checkUnbound();
     } catch (const std::exception& e) {
         std::fprintf(stderr, "mcp_song_workspace_check: exception: %s\n", e.what());

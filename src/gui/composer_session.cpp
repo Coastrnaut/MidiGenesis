@@ -21,11 +21,16 @@
 #include <QtConcurrent/QtConcurrentRun>
 
 #include <QDateTime>
+#include <QStandardPaths>
 #include <atomic>
 #include <chrono>
 #include <future>
 #include <mutex>
+#include <filesystem>
 #include <set>
+
+#include "midigenesis/ai/send_rights.h"  // MG-4036
+#include "midigenesis/generators/edit.h"
 
 #include "consentdialog.h"
 #include "private_line.h"
@@ -457,12 +462,58 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
         providerModel_ = g.model;
         runNetworkKey_ = netKey;
     }
+    // MG-4036 send-rights: material: a session on an imported open song asks once per song and run before its first send,
+    // and every request then carries the song's material (the provider chain refuses it otherwise).
+    if (doc_) {
+        const Composition& song = doc_->comp();
+        ws::WorkspaceService* svc = doc_->workspaceService();
+        const auto material = ai::sendrights::materialOf(&song, edit::canonicalEventHash(song), svc ? svc->info().id.str() : std::string());
+        if (material.imported()) {
+            if (QString why; !ai::sendrights::rightsBook().covers(material) && !confirmSendRights(material, &why)) {
+                innerProvider_.reset();
+                providerProfile_ = QStringLiteral("offline");
+                providerModel_ = QStringLiteral("native-coordinator");
+                setStatus(providerNotice_ = tr("Offline: %1; nothing is sent.").arg(why));
+                return;
+            }
+            innerProvider_ = std::make_shared<ai::sendrights::MaterialTaggingProvider>(innerProvider_, material);
+        }
+    }
     runGate_ = std::make_shared<RunProviderGate>(innerProvider_);  // MG-832
     runSignal_ = std::make_unique<orch::CancellationSignal>();
     runBinding_ = runSignal_->bindProvider(*runGate_);
     provider_ = runGate_;
     cfg.provider = provider_.get();
     providerMode_ = q(provider_->name()) + (provider_->isMock() ? tr(" (mock provider, protocol test, not a real model)") : QString());
+}
+
+bool ComposerSessionService::confirmSendRights(const ai::sendrights::Material& material, QString* why) {
+    const std::string route = providerModel_.isEmpty() ? std::string("the AI") : providerModel_.toStdString();
+    ws::WorkspaceService* svc = doc_ ? doc_->workspaceService() : nullptr;
+    const std::string name = svc ? (svc->info().title.empty() ? svc->info().id.str() : svc->info().title) : std::string("the open song");
+    const QString question = q(ai::sendrights::questionText(material, route, name, ai::sendrights::YesCovers::ThisRun));
+    bool yes = false;
+    if (rightsPrompter_) {
+        yes = rightsPrompter_(question);
+    } else {
+        QMessageBox box(QMessageBox::Question, tr("Imported song"), question, QMessageBox::Yes | QMessageBox::No);
+        box.setAccessibleName(tr("Confirm you may send this imported song"));
+        box.setDefaultButton(QMessageBox::No);
+        box.setEscapeButton(QMessageBox::No);
+        yes = box.exec() == QMessageBox::Yes;
+    }
+    if (!yes) {
+        *why = tr("you did not confirm that you may send this imported song (%1)").arg(q(ai::sendrights::kDeclinedCode));
+        return false;
+    }
+    const QString dir = rightsDir_.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) : rightsDir_;
+    const std::int64_t at = QDateTime::currentSecsSinceEpoch();
+    if (auto s = ai::sendrights::appendSongRecord(std::filesystem::path(dir.toStdWString()), material, route, at); !s.ok()) {
+        *why = q(s.error().code + ": " + s.error().message);
+        return false;
+    }
+    ai::sendrights::rightsBook().grant(material, route, at);
+    return true;
 }
 
 QString ComposerSessionService::toolCostNote() {

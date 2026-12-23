@@ -448,9 +448,10 @@ ToolOutcome applyMotif(const Json& a, ToolContext& ctx) {
     op.kind = mgl::TxOpKind::ReplaceMotif;
     op.theme = a["theme"].asString();
     for (std::size_t i = 0; i < motifIn.size(); ++i) {
-        const std::string p = motifIn[i].asString();
+        std::string p = motifIn[i].asString();
+        if (p == "R") p = mgl::kRest;  // MG-4160: R (as plan text writes it) and r are both a rest
         if (p != mgl::kRest && !mgl::isPitchName(p))
-            return fail("mcp.melody.bad_pitch", "'" + p + "' is not a pitch name (e.g. D5) or r", "/motif/" + std::to_string(i));
+            return fail("mcp.melody.bad_pitch", "'" + p + "' is not a pitch name (e.g. D5) or a rest (r or R)", "/motif/" + std::to_string(i));
         op.motif.push_back(p);
         auto d = mgl::Duration::parse(rhythmIn[i].asString());
         if (!d.ok()) return fail("mcp.melody.bad_duration", "'" + rhythmIn[i].asString() + "' is not a duration (e.g. 1/8)", "/rhythm/" + std::to_string(i));

@@ -1403,7 +1403,7 @@
    "routes": [
     "View > Panels > Provider studio"
    ],
-   "keys": "Header connection status, then Provider studio",
+   "keys": "Ctrl+K, Provider studio, Enter",
    "help": "Review consent, budgets and what is sent before a request. Checking here never sends music by itself.",
    "moved_by": "MG-601",
    "covers": [

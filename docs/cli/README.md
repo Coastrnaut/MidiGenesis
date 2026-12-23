@@ -100,7 +100,11 @@ stays the same when the album is renamed or reordered. A song without an album s
 tempo, key and title per song, the key relation per join) beside what each stored song holds (tempo, keys, programs, album motifs found,
 fingerprints of its hooks). Per join it says whether the album's tempo band and the declared key relation hold. What the album does not
 declare is `undeclared`, a song without a version is `missing`; neither counts as kept. `studio album stage --help` explains every field.
-The command changes nothing, makes no quality claim and refuses paths inside the sealed holdout. The record is `mg.album.stage/2`.
+The command changes nothing, makes no quality claim and refuses paths inside the sealed holdout. The record is `mg.album.stage/3`
+(MG-4117): each song names the version that was measured (`song_version`, always the song's newest version, also with `--album` of an
+older revision, which the answer's `songs_note` says) and the bible of the album revision that stored that version (or `unknown`).
+`studio album stage --check FILE` reads a written record of version 1, 2 or 3 without opening a project: exit 0 when readable, exit 5
+with `album_stage.<reason>` when refused, exit 3 when the file cannot be read.
 
 ## What an album slot wants of its song (MG-3826)
 
@@ -550,6 +554,10 @@ midigenesis suggest song.mgchart --reference-midi song.mid --dialect funk --weig
 Use --source-sha256 and --midi-sha256 to require known inputs. The command
 reads the conductor credit and checks a byte-exact rebuild, ordered tracks,
 validation, the MIDI hard gate and the named lead. Mismatches stop analysis.
+When the reference fails the hard gate, the refusal names the range check
+version and every reason with its track and note, for example
+`Reference hard gate failed (range check 2): [...]`. Since range check 2 judges
+a track by its PROGRAM's instrument, a reference accepted before can be refused.
 The JSON includes the actual hashes. No candidate is created. Without --json
 the command prints a short summary.
 
@@ -731,7 +739,8 @@ as the Create sentence, MG-3654's brief block. `run.json` pins the file's sha256
 labels are not experiment arms: songs of two labels become two experiment arms (MG-3651) with their identity recorded.
 
 `plan` writes `run.json`, each cell's exact outbound bytes (`cells/NNN/request.txt`, frozen: every send checks their
-hash), prints cell 1's bytes and the plan sha256, and sends nothing. `consent` approves that exact plan once (owner
+hash), prints cell 1's bytes and the plan sha256, and sends nothing. A `note:` line counts the pool's compound briefs whose
+request has only the felt tempo (`tempo_text` absent, see `factory pool`). `consent` approves that exact plan once (owner
 decision 201); any change to the plan needs a new approval. A song that you rerun is sent again
 with the same text and uses your Claude usage again; the approval covers it as long as it holds. `--cap-cells N` counts the
 sends of this start only. `run` sends each cell that has no attempt yet, at most `--jobs`
@@ -764,6 +773,43 @@ no time zone, so the program does not work out a clock time from it. When Claude
 (`resets_at`), a session limit also holds later runs and reruns of the folder, and all runs of an interleave, until that
 time. "Server is temporarily limiting requests (not your usage limit)" and "Request rejected (429)" are no usage limits: the
 run pauses with `factory.rate_limited`.
+
+**Claude Code's own repeats (MG-4369).** Claude Code can repeat a failed request by itself, up to 10 times by its default,
+before it answers. Records made before MG-4369 do not show such repeats, so they were possible without being seen. Every
+start of Claude Code (a factory song, a studio send, an experiment lane, a tool loop, and the version, help and usage
+checks) now sets `CLAUDE_CODE_MAX_RETRIES=0`. This is **asked for, not confirmed**: what Claude Code does with 0 has not been
+seen yet. A start that goes along with a send that is already approved will show it; until then every record says
+`"limit_confirmed": false`. A value of your own for this variable is never passed on; its name (never its value) is listed in
+`repeats.not_passed`. Only 0 is used; another number would need the owner.
+
+Each record of a send holds `repeats` beside `isolation`. `isolation` still lists its four variables:
+
+```json
+"repeats": {"limit_requested": 0, "limit_confirmed": false, "count": 0, "lines": [], "not_passed": []}
+```
+
+`count` and `lines` (attempt, error and HTTP status of each `system/api_retry` line) show what Claude Code did. A record
+without `repeats` was not measured, which is not the same as 0. Stream records no longer count these lines as
+`unknown_events`. When Claude Code repeated the request even though no repeat was asked for, `factory status` (and the
+studio's result line) says so in plain words, and each repeat can use allowance. `factory status --json` shows `repeats` for
+every cell that was measured.
+
+**A broken connection (`cli.network`).** When the connection breaks during a send, the cell gets class `network`, state
+`uncertain`, and a `network` block with `came_back`: `nothing`, `text` (part of the reply) or `usage` (only usage
+figures). The request may have been processed, so it is never sent again by itself. The run pauses
+(`factory.network`, exit 4); a later `factory run` goes on with the songs that were not sent, and only
+`factory rerun --cell N` sends this one again. Sending it again can cost again.
+
+The fault is found by the shape of the stream, not by its words. There are two shapes:
+- Claude Code's own error mark without an HTTP status;
+- a stream that began but has no result, from a program that ended with an error by itself.
+
+Any other shape keeps the outcome it had before. 429 and 529 stay refusals of the server (`factory.rate_limited`,
+`factory.overload`).
+
+A factory approval names the program that made it; this applies to the command line, the Run page and the Ask view. A newer
+program, or one whose file cannot be read, asks you to approve again (`consent.stale`, binary). The studio's consent text is
+unchanged; it does not mention Claude Code's own repeats.
 
 Whether a refusal stops the run is decided by its kind and code, never by words in the program's own messages: a rate limit
 or an overload pauses (`factory.rate_limited`, exit 4) whatever its message says. Only another provider's invalid request or
@@ -2593,10 +2639,10 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 | `render FILE.mid\|FILE.mgproj --out FILE.wav` | Renders a WAV file |
 | `render A --ab B --out A.wav --out-b B.wav [--match-loudness]` | Renders two versions to compare. `--match-loudness` turns the louder one down until both measure within 0.5 LU (integrated loudness, ITU-R BS.1770-5) and shows each side's loudness and gain; without it both files equal a plain render. An output that is a folder or a link, or that names an input or the other output, is refused before rendering |
 | `render FILE --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]` | Renders bars A to B as a loop (2 passes by default). The bars before them (1 by default) play on the first pass only. `--transpose` shifts the loop's notes by -24 to 24 semitones for listening; drums and the file itself stay as they are |
-| `export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace] [--format-0] [--chord-symbols] [--exclude-muted] [--song-marks] [--text-notation]` | Writes an export bundle; an existing bundle is refused unless you add `--replace`; `--format-0` adds `full_composition_format0.mid`, the song in one track for players that read nothing else; `--chord-symbols` writes the chords above the score; `--exclude-muted` leaves muted tracks out of the MIDI files, the score and the audio; `--song-marks` writes the chords and the role of each part into the song file, so that a later import has them again; `--text-notation` also writes `score.abc` and `score.ly` (pitches and rhythm on a sixteenth grid, drums left out; a `text_notation:` line gives the counts). Mistakes in the notation are printed as `score_notation:` lines. More: [what survives an export](../guides/professional.md#what-survives-an-export-and-an-import) |
+| `export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace] [--format-0] [--chord-symbols] [--exclude-muted] [--song-marks] [--text-notation]` | Writes an export bundle; an existing bundle is refused unless you add `--replace`; `--format-0` adds `full_composition_format0.mid`, the song in one track for players that read nothing else; `--chord-symbols` writes the chords above the score; `--exclude-muted` leaves muted tracks out of the MIDI files, the score and the audio (each muted part is named in a `muted_part:` line that says whether it is in the MIDI files, with or without the option); `--song-marks` writes the chords and the role of each part into the song file, so that a later import has them again; `--text-notation` also writes `score.abc` and `score.ly` (pitches and rhythm on a sixteenth grid, drums left out; a `text_notation:` line gives the counts). Mistakes in the notation are printed as `score_notation:` lines. More: [what survives an export](../guides/professional.md#what-survives-an-export-and-an-import) |
 | `score-check FILE [--json]` | Lists what the score (MusicXML) of a song does not say, and mistakes in its notation. For a `.musicxml` file: the mistakes and what is not read |
 | `av FILE.mid\|FILE.mgproj --dir DIR [--name NAME] [--fps N]` | Audiovisual package and visual feed |
-| `export FILE --out OUT.mid [--ports N] [--no-source-routes]` | Writes the song as MIDI with every lane on a port and channel that keeps its sound: lanes share a channel only when that changes nothing, and a song that needs more than 16 channels is refused unless `--ports` allows more files (`OUT-port1.mid`, `OUT-port2.mid`, ...). An imported MIDI file goes back to the ports and channels it came from unless `--no-source-routes` is given. Prints the port and channel of every lane. A value outside its MIDI range (controller number and value, program, channel and poly pressure 0..127, pitch bend -8192..8191, velocity 1..127, release velocity 1..127) is written as the nearest value in range and named on standard error, for example `midi_value_limited: track 2 'GTR': controller 7 200 at tick 0 (1.1.0) written as 127`, with `export_drop: value_limited=N` (at most 100 lines, then `N more values limited`; MG-4193). Songs whose values are all in range are written as before. |
+| `export FILE --out OUT.mid [--ports N] [--no-source-routes]` | Writes the song as MIDI with every lane on a port and channel that keeps its sound: lanes share a channel only when that changes nothing, and a song that needs more than 16 channels is refused unless `--ports` allows more files (`OUT-port1.mid`, `OUT-port2.mid`, ...). An imported MIDI file goes back to the ports and channels it came from unless `--no-source-routes` is given. Prints the port and channel of every lane, and a `muted_part:` line for each muted part (it is in the file; MG-4195). A value outside its MIDI range (controller number and value, program, channel and poly pressure 0..127, pitch bend -8192..8191, velocity 1..127, release velocity 1..127) is written as the nearest value in range and named on standard error, for example `midi_value_limited: track 2 'GTR': controller 7 200 at tick 0 (1.1.0) written as 127`, with `export_drop: value_limited=N` (at most 100 lines, then `N more values limited`; MG-4193). Songs whose values are all in range are written as before. |
 | `export FILE --out OUT.mid --routing R.json` | Exports through a routing file that maps each track role to a DAW instrument name, a MIDI channel (1..16) and a program (1..128). When `R.json` does not exist it is written from the song and the MIDI file is the same as without it; an existing file is only read, so your edits are used for every track of each role. A file with a bad entry, a role the song has but the file lacks, or two roles on one channel that cannot share it is refused and nothing is written. Prints one `routing_change` line per track it changed. |
 | `midi-export ...` | Production MIDI folder for a DAW ([below](#production-midi-export)) |
 | `export-guided FILE --dir DIR` | The studio's guided export (File > Guided export) as questions in the terminal (MG-1528): the seven yes/no questions of the dialog in its order, each shown as `QUESTION? [Y/n]` or `[y/N]` with its default, then `Name [TITLE]:`. Answers are read from standard input only (`y`, `yes`, `n`, `no`, or empty for the default; three wrong answers exit 2). It lists the files (`will write` or `will replace`), asks `Replace N existing files? [y/N]` before replacing any, and writes `DIR/NAME/` with the same files and bytes as the studio for the same answers. DIR must exist. Audio previews use the built-in sounds. Exit 0 written, 1 cancelled or nothing selected, 2 usage, 3 or 4 the song cannot be read. |
@@ -2614,6 +2660,15 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 | `listen package\|rank ...` | Blind A/B listening loop; run `midigenesis listen` for its usage |
 | `adherence ...` | Checks a piece against a brief ([below](#adherence)) |
 | `tension-rank ...` | Ranks candidates toward a drawn per-bar tension curve ([below](#tension-rank)) |
+
+**Two levels of reproduction (`reproduce`).** At the song level, `reproduce generation_settings.json` re-composes a
+deterministic song from its saved settings and compares the canonical MIDI SHA-256: it prints `identical:` and exits 0,
+prints `not reproduced:` and exits 5 when the MIDI differs or the song used a model or mock engine (nondeterministic),
+exits 4 when a file of the bundle changed after the export (`[bundle.changed]`, nothing is re-composed) and exits 3
+when the file cannot be read. At the binary level, whether two clean Release builds give the same programs is checked
+by the manual two-clean-builds release job (MG-1012/MG-3064, `cmake/repro_manifest.cmake`); `reproduce`, CTest and the
+gate never run it, so an `identical` song says nothing about the binaries. The manifest's `modelRequest.support`, when
+present, lists what the model was declared, assumed and observed to support (`mg.model_support/1`).
 
 Every command accepts only the options in its usage line. An unknown or misspelled option, or an option that needs a
 value but has none, stops with exit 2 before anything is opened or written; the message names the option and, for a
@@ -2640,8 +2695,9 @@ Locked bars keep their notes, controllers, pitch bends, program changes and chor
 key that hold in them: compiling a plan with another `KEY` over the song is refused too. A pedal, controller, bend or
 program change before the locked bars that still holds when they begin is refused as well; set it back before them. `mgl compile --base` keeps only the controllers that a `PATCH` in the plan
 writes, so it refuses a song with a locked section that other controllers reach; unlock it or use `mgl patch`. They do not keep the settings of a
-track that is not locked itself (instrument, channel, mute); lock the track for that. Importing, converting and exporting an
-unchanged song is never refused for its locks.
+track that is not locked itself (instrument, channel, mute); lock the track for that. A locked muted track is written with its
+notes, so it plays in the file; `mgl compile --out` names it in a `muted_part:` line before its `wrote` line (MG-4292). Importing,
+converting and exporting an unchanged song is never refused for its locks.
 
 ### Words fitted to a melody (`studio lyric fit`, MG-4123)
 
@@ -2723,6 +2779,11 @@ midigenesis factory import POOL.tsv --profile ID --out POOL.json
 - the hook (lead lane, notes with lengths in sixteenths, top note);
 - the form (density and sections);
 - a surprise and an ending;
+- `tempo_text: 2` in a compound metre (6/8, 12/8), and only there. The tempo of a brief is the felt one, the dotted
+  quarter; a TEMPO line counts quarters. With this field the request says both: `Tempo: 88 bpm (felt). Write TEMPO 132
+  (each beat is a dotted quarter: the felt 88 times 1.5)`. A brief stored without the field keeps the older line
+  `Tempo: 88 bpm (felt)`, so a plan that was approved over an older pool keeps its bytes and still runs. Make the pool
+  again with the same seed, or import it again, into a new file to get the number; the new plan needs its own approval;
 - `derived`, which lists the fields the request did not give. Those fields are filled by a seeded rule that gives the same bytes on every platform;
 - `sha256`.
 
@@ -3074,7 +3135,7 @@ midigenesis midi-export FILE.mid|FILE.mgproj --preview [the same options without
 
 `--preview` lists the keyswitches and controller events the export would add, and writes nothing. Without it the command writes `DIR/NAME/` with `NAME.mid`, `stems/NN-<track>.mid`, `stems.json` and `daw_import_checklist.md`, ready to
 drag into a DAW. Missing folders of `DIR` are made, and removed again if the export fails. It never changes the project and never overwrites an existing `DIR/NAME` (exit 3). `--exclude-muted`
-leaves muted tracks out of the song file and the stems. `--no-program-changes` writes no program changes and no bank selects, for tracks
+leaves muted tracks out of the song file and the stems. Each muted part is named in a `muted_part:` line, which says whether it is in the MIDI files. `--no-program-changes` writes no program changes and no bank selects, for tracks
 whose sounds are chosen in the DAW. `--clips all` also writes every section as a clip, `clips/<section>/NN-<track>.mid`; a list names
 sections and bars instead (`--clips "chorus 2,hook=9-12"`, bars from 1). A track whose last pitch bend is not at centre gets a bend back to centre at its end, named on a `midi_bend_centred:` line. When the MIDI file could only be written by changing a note of a locked track or a locked note (two overlapping notes of one key), the export is refused with `production.locked_track` (exit 5) naming the track; nothing is written. A section name that comes twice gets a number from 2 on. An unknown name
 exits 5 and lists the names, an empty item exits 2; `--preview` lists the clips too. `studio export --format production` writes the same folder for a stored version of a song. Articulation maps and controller lanes: [production MIDI export](../guides/professional.md#production-midi-export-mg-295).
@@ -3082,6 +3143,9 @@ exits 5 and lists the names, an empty item exits 2; `--preview` lists the clips 
 `studio export --input SONG --format wav --out DIR` (MG-1725) plays a stored version with the built-in sounds and writes `DIR/song.wav`
 (16 bit, stereo) with its manifest. `--revision ID` names the version; without it the newest one is played. The manifest holds the
 version, the length, the peak level and the SHA-256 of the file. `--exclude-muted` is refused, because muted tracks are silent anyway.
+With `--format mid`, `musicxml`, `package` or `production`, the result lists each muted part in `muted_parts` and says whether it is
+in the files (MusicXML: "the score"); `studio snapshot --out FILE.mid` and `studio album export` do the same (the album prefixes the
+track id). The field is absent when nothing is muted, and the files do not change (MG-4292).
 
 Change note (MG-878, 2026-12-06): an input file that cannot be read (missing, not a file, no access) exits 3 (I/O), as
 for `analyze`; it exited 4 before. A file that is read but is not a song still exits 4.
@@ -3456,10 +3520,12 @@ reviewed plan at the seeds seed..seed+N-1 at generate, scores each with the comp
 reports, keeps the highest score (an exact tie goes to the lowest seed) and saves only that one; `attempts` lists every
 attempt (`kept`, `scored`, or `failed` with its reason), is stored with the flow and is reported again by `song status`
 and `--resume`. Every attempt failing exits with `studio.song.attempts_failed` and saves nothing; N above 1 before
-generate, or outside 1 to 8, exits 2 (`studio.usage.attempts`). `--plan-prompt N` (MG-3793, 1 to 7, default 2) picks the
+generate, or outside 1 to 8, exits 2 (`studio.usage.attempts`). `--plan-prompt N` (MG-3793, 1 to 10, default 2) picks the
 prompt version of the plan request: 1 the first plan prompt, 2 the kit rules, 3 the kit rules with the songwriter guide, 4
-the kit rules with every role's range, the engines' minimum lengths and registers and examples that pass the lint, and
-5, 6 and 7 the texts of 2, 3 and 4 that say `VOICING` shapes the chords (MG-3829). No version is shown to make better songs. Without `--provider`, outside 1 to 7, or when the flow already has a plan it exits 2
+the kit rules with every role's range, the engines' minimum lengths and registers and examples that pass the lint,
+5, 6 and 7 the texts of 2, 3 and 4 that say `VOICING` shapes the chords (MG-3829), and 8, 9 and 10 the texts of 5, 6 and 7
+that say `FOLLOW HARMONY` on a theme track, `VARIATION`, `DEVELOPMENT` and `ENERGY a TO b` change the notes or the loudness
+(MG-3950). No version is shown to make better songs. Without `--provider`, outside 1 to 10, or when the flow already has a plan it exits 2
 (`studio.usage.plan_prompt`). With `--provider` the plan request goes
 through consent (8) and budget (9) and is sent once; a mock or replay reply is the JSON object `{"mgl": "<MGL plan>"}`.
 With `--provider` the plan is also checked for the names of your private name list (MG-4149, see
@@ -3562,6 +3628,11 @@ that part is replaced before sending. `prompt.json` keeps the plan's own text, s
 `sent` (whether the request left the program), `redacted` (true: the text sent differs from `prompt.json`) and the sha256
 of the request body that was sent (`request_sha256`; in `hashes.json` it is `request_body`).
 
+A plan made from an imported file with `mgl decompile` no longer carries the note that
+it was imported, so this command cannot ask you to confirm that you may send it, and no window shows this gap yet: send such
+a plan only when you have the right to. The same holds for a song made from such a plan, or from a chart that
+`midigenesis chart-import` made: MidiGenesis takes it as your own.
+
 `midigenesis_studio_core` has no network code and refuses with `studio.host.no_local_model` (exit 7) after the consent and loopback checks, before anything is written.
 
 `studio critique run --provider local:qwen` (MG-1459) is the role critic on the same local model: the findings are the
@@ -3573,6 +3644,10 @@ host's network code (`studio.host.no_local_model`, exit 7). When no local model 
 run is refused with `studio.provider.unavailable` (exit 7); an error after sending exits 10. Neither is retried, resent
 or sent to another provider, and nothing is recorded. A successful run records one staged critique whose provenance names
 provider class `local`, `remote` false, 0 USD, the endpoint, the model and `sent`.
+A song imported from a file (MIDI, MusicXML or a song text) may hold material someone else made: for it the run needs
+`--send-rights-confirmed`, your confirmation that you may send it to the local model, given for that one command
+(MG-4036). Without it the run is refused with `studio.consent.send_rights_unconfirmed` (exit 8) before any
+connection; with it the confirmation line goes to standard error and into the critique's provenance (`send_rights`).
 
 **New segment.** Any run on a build containing MG-1196 is a new segment. It is never pooled with runs of record made on
 the frozen binaries; `hashes.json` names the build so the two can always be told apart.
@@ -3616,6 +3691,14 @@ major and the minor third, and the mode as major, minor, unresolved or undefined
 `--sections` does the same for each section and names its chords in the section's own key. The text calls the key an estimate and says that its accuracy
 is not measured; the declared key is a separate field. A wrong range is refused with `studio.usage.bars` (exit 2), which names the bars of the song.
 
+### A role task on a draft
+
+`studio role run ROLE --task TEXT --provider mock:FILE --project DIR --branch alt-1` lets the role's tools read the draft `alt-1`
+instead of main (default main). Every answer names `read`: the branch and the version the tools read, and with `--events` each tool
+line names the version its result came from (`read_from`). An unknown branch is refused with `studio.usage.role_branch` (exit 2)
+before anything is sent. Proposals are made against main, so a role that proposes changes says first, in `draft_note` and as a
+warning (also in a dry run), that it can stage nothing on a draft.
+
 ### Command index
 
 One row per studio command. The catalog entry has its parameters, output, exit codes and examples.
@@ -3626,6 +3709,8 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio snapshot` | head (or --revision) summary; --out FILE realises it as SMF, score JSON or project file | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-snapshot) |
 | `studio do` | run one mg.workspace.command/1 command as the person (--params: its params) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-do) |
 | `studio analyze seeds` | seed variance of every registered metric over seeds 1..N of an MGL plan (--spec FILE --n N) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-analyze-seeds) |
+| `studio analyze seeds-compare` | seed-aware comparison of every registered metric between two MGL plans over seeds 1..N (--spec A --against B --n N) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-analyze-seeds-compare) |
+| `studio analyze leaps` | per-leap response report of the melody line: both leap rules per leap, coverage and shares (--input SONG) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-analyze-leaps) |
 | `studio audit export` | the session audit as content-free JSON lines with a per-configuration summary (--out FILE; no song needed) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-audit-export) |
 | `studio provider list` | provider classes: offline (default), mock and replay (in-process); local and cloud are not available in the CLI | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-provider-list) |
 | `studio provider show` | one provider class with its labels, consent scope and rules (studio provider show <class>) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-provider-show) |
@@ -3650,6 +3735,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio proposals check` | whether each waiting proposal still fits the current song; nothing is decided or stored (MG-3050) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-proposals-check) |
 | `studio proposals accept` | commit one staged proposal into main; --base must be the main head you reviewed (stale or locked material: exit 7, nothing changed) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-proposals-accept) |
 | `studio proposals reject` | record the decision to reject a staged proposal (--reason TEXT); the song is unchanged | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-proposals-reject) |
+| `studio motif answer` | answer bars of one part at a later bar, as a proposal (--track ID --start-bar A --end-bar B --at-bar T --semitones N or --steps N [--allow-octave]); prints the relation report and warns about notes that leave the key (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-motif-answer) |
 | `studio part add` | write one new part that follows the chords, sections and tempo of the song, as a proposal (--role pad [--name TEXT] [--engine ID] [--section LABEL ...] [--seed N]); every other part stays as it is (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-part-add) |
 | `studio part alternatives` | write several versions of bars of one part, each as a proposal (--track ID --start-bar A --end-bar B [--n 3] [--engine ID] [--seed N]); everything outside the bars stays as it is (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-part-alternatives) |
 | `studio critique run` | the studio's critique of a revision (--revision, else the head of --branch): the independent critic, or --critic role on the mock or replay provider or, with --provider local:qwen, on a loopback LM Studio model (consent recorded first; unreachable is refused with exit 7 and never sent elsewhere) (a staged critique); diagnostic, not quality; never commits | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-run) |
@@ -3771,7 +3857,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio listen packet` | experimental research command: the blind listening packet of b5 Revision 3 (draw, excerpts, WAVs, sheet) with the key outside the folder | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-listen-packet) |
 | `studio listen unblind` | experimental research command: join a locked listening sheet with the key; counts only (no test statistic) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-listen-unblind) |
 | `studio lab attributes` | experimental research command: E56, E57 or E63 attribute verdicts of a realised song against a brief (--score --brief --mode) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lab-attributes) |
-| `studio theory check` | theory checker reports for the song (--rules all/<id>,...; voice, metric, cadence) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-theory-check) |
+| `studio theory check` | theory checker reports for the song (--rules all/<id>,...; voice, metric, cadence; the metric family lists `counted` places, crossed parts and repeated leading tones that the voice rates count but that are not findings, MG-4190; a not-applicable `unknown_chord` phrase end on vi7, I7, IV7 or i7 names the chord in its detail, MG-4191) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-theory-check) |
 | `studio theory key` | key estimate with a chosen mode, profile and bass weight (MG-736 key module) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-theory-key) |
 | `studio theory export-notes` | the song as the plain note list mg.theory.notes/1 (--passage-id, --out FILE) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-theory-export-notes) |
 | `studio theory harmony-notes` | the chord of every bar judged from the sounding notes only, beside the declared chord, and every pitched note outside it by track, bar and beat (MG-3320) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-theory-harmony-notes) |
@@ -3865,6 +3951,11 @@ midigenesis factory takes DIR [--json]
   `built_with_errors`). Checker warnings never hold under either set. The record names the rule set, the rule id of every
   guard, the judge constants hash and the song's facts (bars, seconds, lanes, own parts, doubles, track roles, industrial
   tuning) (MG-3670).
+- A song asked for in 6/8, 9/8 or 12/8 that starts at the felt number instead of 1.5 times that number plays at two thirds
+  of the asked speed. `post` then prints `remark factory.tempo.felt: ...`, and `post.json` has the list `remarks` {code,
+  message, felt, expected, metre, request_sha256} (MG-4204). A remark never holds a song and changes no note, state or
+  exit code. The asked tempo is read from the request: the file pinned as `--pin prompt=FILE`, else `request.txt` beside
+  the reply, else, for a reply in an `attempt-N` folder, `request.txt` one folder up. Without a request there is no remark.
 - `--keymap KIT.json` (the render setup's `mg.kit.keymap/1`, MG-3678) checks each note's own key state, as
   `studio sound check` does without a parent: `post.json` and the `scores` step event carry `sound` {status
   pass|fail|pending, keymap_sha256, silent, unknown, lanes}. A note the kit does not sound holds the song
@@ -4088,7 +4179,8 @@ process) and continue with `midigenesis campaign --resume DIR`; each job is dete
 the same results as an uninterrupted one. File format and outputs: [campaigns](../guides/build.md#reference-composition-campaigns-mg-129).
 Every candidate passes the campaign guard by default (MG-671): a candidate whose exact melodic recurrence is above the
 ceiling the campaign file declares, or that breaks a hard melody guard, is rejected and listed in the job's
-`result.json`. `--guard off` (stored in the campaign, so it cannot change on resume) selects without the guard and
+`result.json`. A job whose best candidate is still flagged is recorded as rejected and the campaign goes on (MG-4180);
+the campaign then ends with exit 6 and names each rejected job with its codes. `--guard off` (stored in the campaign, so it cannot change on resume) selects without the guard and
 still lists what would have been flagged.
 
 ## Exit codes
@@ -4433,6 +4525,8 @@ exit 0; a script tests the JSON field, not the exit code.
 | `adherence --plan PLAN [--brief BRIEF.json] --score FILE` | MG-668: per-field adherence of the plan to the brief (tempo, metre, key, length, sections) and of the song to the plan (tempo, metre, key, length, sections, chords), each `{given, requested, actual, pass, margin (actual - requested), unit, tolerance}`; the song's key is judged only by the notes-only realised estimate (`realised_key`), the shipped estimate is shown beside it labelled `shipped`; when no pitched note sounds (or the pitch classes are flat) both say `cannot be estimated (...)` with null confidence and the key field's `pass` and `margin` are null, the check did not run (MG-3519); chord fit per track (threshold 0.5, uncalibrated, not in the outcome). `result.outcome` pass or fail (exit 0) with `failed_fields`. `--brief` is a `midigenesis.r6.brief_targets.v1` sidecar or a `midigenesis.brief/1` object; `--score FILE` opens the song like `--input` (refused with `--project`/`--input`: `studio.usage.song`). MG-2632: `--baseline` adds `result.baseline`, the omitted-target baseline: the defaults a song has when its plan states no target (120 BPM, 4/4, C major), one entry per given tempo, metre and key field marking `target_is_default`, and `attainment` {given, passed, given_beyond_default, passed_beyond_default}; it changes no verdict, and without it the result is unchanged (MCP: `evaluate.adherence` with `baseline: true` adds `instrument.baseline`). Errors `studio.usage.params`, `studio.usage.song` (2), `studio.io.plan`, `studio.io.brief` (3), `studio.parse.brief` (4), `studio.validation.plan` (5). Contract: docs/lab/engineering/rounds/round6/contracts/adherence.md |
 | `screen --references REFS.json [--threshold X] --score FILE` | MG-669: the near-literal originality screen (shipped MG-085 detector `near_literal_ngram`, version `mg-085/1`, 6-grams of pitch intervals and duration ratios on the top line of each pitched track, so transposition-invariant) against the sources the manifest (`midigenesis.screen_references/1`, `sources: [{label, provenance, file}]`, files relative to the manifest, MGL realised with seed 1) lists. Reports the detector, the threshold (`--threshold`, default 0.35 `uncalibrated` until E04; a given value is `caller_set`), every source with its label and declared provenance (`original` or `approved:<note>`), every match with its overlap, and states that it is a near-literal screen, not a judgement of overlap risk or merit. `result.outcome` hit or clear (exit 0). Errors `studio.usage.params`, `studio.usage.threshold`, `studio.usage.references` (2), `studio.io.references`, `studio.io.reference` (3), `studio.parse.references`, `studio.parse.reference` (4), `studio.validation.source` (5). Contract: specs/669-mg-669-originality-screen-as-a-product-command/contracts/screen.md |
 | `analyze seeds --spec PLAN --n N` | MG-667: realises the MGL plan PLAN (`.mgl`/`.json`) with seeds 1..N (N 1..100) and reports, per registered metric in registry order, known/unknown counts, mean, sample SD and a 95% percentile bootstrap interval of the mean (seed 20261203, 10,000 resamples, quantile type 7); unknown values are `null`, never 0; `--spec` also opens the song when `--project`/`--input` are absent; errors `studio.usage.params` (missing `--spec` or `--n`), `studio.usage.n`, `studio.usage.spec_format` (2), `ws.import.read` (3), `ws.import.plan` (5). Contract: docs/lab/engineering/rounds/round6/contracts/analyze-seeds.md |
+| `analyze seeds-compare --spec A --against B --n N` | MG-2630: realises both MGL plans with seeds 1..N and compares every registered metric: per side the MG-667 statistics, the difference of means (against - spec) and its 95% percentile bootstrap interval (independent resampling of each side, quantile type 7) when both sides have two or more known values; absent numbers are `null`, never 0, and `unknown_any` marks a metric unknown for every seed on a side; `sample` states the seeds per side. The `analyze seeds` row is unchanged. Errors as `analyze seeds`, plus `studio.usage.params` for a missing `--against`. Single-sample comparisons (MCP `evaluate.compare`, the role tool `evaluate_compare`) carry `sample` {per_side [1, 1], seed_spread false, interval false, note}. Contract: specs/2630-mg-2630-extends-mg-667-registry-wide-metric-report-engine-and-seed-v/contracts/seed-compare-and-leaps.md |
+| `analyze leaps` | MG-2630: every leap (a move of a fourth or more) of the song's melody line with its note index, position, size and direction, and per rule (immediate recovery `melody.leap_recovery`, gap fill `interval.gap_fill`) whether it qualifies, whether it was answered and at which step (1 at once, 2 or 3 late); per rule the coverage, answered of qualified, the at-once and late counts and the share, which equals the registered metric's value; `null` with a reason when there are no leaps or the metric is unknown, never 0; at most 4,096 leaps listed, all counted. Diagnostic, not quality |
 | `audit export <audit file> --out FILE [--overwrite] [--params '{"prices":[...]}']` | needs no song (`--project`/`--input` optional; `revision` and `content_hash` are null without one). Writes the session audit (raw JSON or an `MGAUDIT1 plain` file; an encrypted audit exits 3 with `studio.io.audit_encrypted`) as content-free JSON lines: one line per call (`line: call`, provider, class, model, runtime, weight format, quantisation, stop reason, failure code, tokens, `usd`, `millis`) sorted by sequence, then one `line: summary` per configuration sorted by configuration. Counts, codes and identities only: no prompt or answer text, tool names or arguments, transcript, request id or hash. `usd` is 0 for mock and replay calls and null when no price is given (`params.prices`: `[{model, input_per_mtok, output_per_mtok, cache_write_per_mtok, cache_read_per_mtok}]`). Result: `{outcome: "exported", records, overflow, calls, summary, cost, output}`; the same audit gives byte-identical output. `cost` (MG-3080) gives the known total, each call's basis (`known`, `upper_bound`, `unbounded`), the session upper bound (null when any unknown call has no ceiling), approvals (1 when the audit records an accepted score) and the cost per approval (null with `no approvals` or `cost unknown`); the only ceiling an unknown cost may have is the person's budget reservation for that call (`params.reservations`: `[{seq, usd_ceiling}]`), never the preflight estimate; it reports no saving and sends nothing. Errors: `studio.usage.audit`, `studio.usage.params` (no `--out`, invalid prices), `studio.usage.prices`, `studio.usage.reservations` (unknown or repeated seq, bad ceiling) (2), `studio.io.audit`, `studio.io.audit_encrypted`, `studio.io.output` (3), `studio.parse.audit` (4), `studio.output.exists` (7) |
 | `provider list`, `provider show <class>`, `provider select --provider SPEC` | MG-685: provider classes (offline default; mock and replay in process; local and cloud refused with `studio.provider.unavailable_in_cli`, 7); `select` checks and describes a selection without storing it |
 | `provider send [--provider SPEC] --prompt TEXT [--session L] [--model M] [--max-tokens N] [--out FILE]` | MG-685: one request through the consent gate (8) and a budget reservation (9); at most one provider call, a failure exits 10 (`studio.provider.<failure>`) and is never retried, resent or sent elsewhere; results and the `--out` manifest carry `provider_class`, `is_mock`, `live` false and `cost_usd` 0. Persistent project only. See [provider state](#reference-provider-state-from-the-command-line) |
@@ -4541,7 +4635,7 @@ and the restore procedure are in the [workspace format guide](../architecture/RE
 | `midigenesis_ws candidate export DIR --id ID --out SCORE.json [--branch B] [--overwrite]` | Writes the notes of kept candidate ID as a score file (the same bytes `export --format json` writes for a version), to edit and keep as its child; unknown or damaged id `candidate.unknown` (MG-4145) | no (writes only the file) |
 | `midigenesis_ws candidate edit DIR --id ID --from SCORE.json [--branch B] [--note TEXT]` | Keeps a score file, written by `candidate export` and then edited, as a child of kept candidate ID; scope and locks are checked against the parent, the parent and the song are not changed; a file that holds the song's notes where the candidate changed them (for example `export --format json` of the song) is refused with `candidate.not_from_candidate`, as the candidate's changes would be lost; the note is stored with the child; refusals keep nothing (MG-4145) | yes (the candidate record) |
 | `midigenesis_ws validate DIR` | Database integrity, foreign keys, stored-object hashes, every version decodes, and the history graph with each version's commit record (`history:` problems, MG-4050). A damaged stored object's line names, after its hash, the newest version that uses it: `; version #N (rev_...) of YYYY-MM-DD HH:MM:SS UTC, named '...', its music` and how many versions use it (MG-4114); every command's refusal for a damaged object adds the same words, with code and exit unchanged, as do the answer of `midigenesis_ws command` and the errors of the `midigenesis_ws_mcp` song tools | no |
-| `midigenesis_ws export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version; a .mid copy prints its export report (rewrites, approximated keys) on stderr and in `--json` as `export_report` (MG-830) | no |
+| `midigenesis_ws export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version; a .mid copy prints its export report (rewrites, approximated keys) on stderr and in `--json` as `export_report` (MG-830), and each muted part, which is in the file, in a `muted_part:` line (in `--json` as `muted_parts`; MG-4292). With `--format` the file name must end with that format's extension (`.mid` or `.midi`, `.mgproj`, `.json`), else nothing is written and it exits 2 (MG-1787) | no |
 | `midigenesis_ws export DIR --out FILE.mgarchive [--format archive] [--compact] [--overwrite]` | Writes the whole song, every version, into one checked archive file (`--compact`: a smaller one, which a MidiGenesis version from before 21 December 2026 cannot import); stored AI transcripts and AI drafts that were refused or not accepted are left out | no |
 | `midigenesis_ws backup DIR [--label TEXT] [--into FOLDER]` | Makes a checked copy of the whole song in `DIR/backups`, or in FOLDER; stored AI transcripts are left out | no |
 | `midigenesis_ws restore BACKUP_FOLDER\|FILE.mgarchive --into NEWDIR` | Makes a new song folder from a backup or an archive; names the provider the song was made with (`provider` line, JSON `recorded_provider`, MG-4128) | creates a new one |
@@ -4828,7 +4922,14 @@ The `studio` command family (`midigenesis_ws studio ...`, MG-662) uses the same 
 
 ### Assistant access (`midigenesis_ws_mcp`)
 
-`midigenesis_ws_mcp --workspace DIR [--grant-propose]` is a local stdio MCP server bound to one workspace. It offers
+`midigenesis_ws_mcp --workspace DIR [--grant-propose] [--send-rights-confirmed]` is a local stdio MCP server bound to
+one workspace. When the head of any branch holds a song imported from a file, or cannot be read, the host starts only
+with `--send-rights-confirmed` (your confirmation that you may send that song to the connected client; exit 2 and
+`send.rights_unconfirmed` otherwise) and writes one confirmation line per imported head to its log. It checks the heads
+again before every request: a version that it did not write itself (an import or a change by another program, such as
+the studio) and that holds imported material the confirmation does not cover, or a branch that can no longer be read,
+refuses that request with an error naming `send.rights_unconfirmed`; restart the host to confirm again. Versions the
+host writes itself (`song.propose`, an applied merge or promotion) stay covered (MG-4036). It offers
 the song tools from MG-331 (`song.info`, `song.read`, `song.history`, and `song.propose` only with
 `--grant-propose`) and `song.export`. With `--grant-propose` it also offers `song.compose_draft`, the assistant's form
 of `compose`: the same offline workflow and revision rounds, stored as draft candidates by the assistant, returning
@@ -4841,6 +4942,10 @@ only into the branch you named (`mcp.song.merge_target` otherwise). You are not 
 stored with you as the author; only its label says "(MCP, launch grant)". The flag alone lets the assistant
 merge every branch and every stored proposal of the song into that branch, also those that you have not approved or seen. With
 `--grant-propose` as well, it can also write new proposals and merge them. Locked parts and conflicts are still refused. An error about a damaged stored object names, after its hash, the newest version that uses it, as the command line does (MG-4114). The legacy `midigenesis_mcp` server is unchanged.
+
+The song can also be opened in a session of this server (`workspace.list_projects` lists it with `root_id` `song`), refined there
+and handed to `song.propose` by its `session_id` and `candidate_id`, without sending the score as text. The steps are in the
+[MCP guide](../mcp/README.md#workspace-server).
 
 ## Reference: Provider state from the command line
 
@@ -4903,7 +5008,21 @@ Since MG-896 the studio CLI and the studio window share one consent store: a per
 explicit settings file uses `consent-store.json` beside it. A CLI grant holds the scope, the actor `cli` and the time,
 and is bound to the song: to its project id and to a random consent anchor that the first grant writes into the song.
 A grant for one song never covers another song, even one with the same project id minted again by a pinned run. The
-song keeps only the anchor, never the consent itself, so a copied or archived song carries no consent. `consent show`
+song keeps only the anchor, never the consent itself. Since MG-4218 the grant is also tied to the song's place: a
+fingerprint of its folder's full path and one of its database file, never the path itself. So a copied folder, a
+restored backup or an unpacked archive carries no consent, and neither does a moved song: each shows `recorded` false
+with a `note` (`copy` or `moved`) and the sentence `note_text`, and a provider call there is refused until you consent
+again in it. Consenting again in a copy leaves the original's consent alone. Saving, autosave, crash recovery and
+reopening keep the consent. Consents recorded before MG-4218 have no place. Such an old consent keeps covering its
+song and is tied to the song's place the first time one of these commands uses it without `--dry-run` on a song opened
+for writing: `studio consent show`, `studio provider show`, or a command that sends to the mock or replay provider
+(`studio provider send`, `studio song create`, `studio album bible`). Until then every copy of the song carries the old
+consent too, whenever the copy was made, and the first song to use it keeps it; the other then asks again. Recording
+consent again in a copy never removes the old consent. This applies only to mock and replay, which send nothing to
+anyone; a scope that reaches a real provider would never accept a consent without a place. A database file that cannot
+be identified gives no consent: `consent show`, the send and `consent record` are refused with `studio.consent.place`.
+Where the file system gives no creation time for the database file (some Linux file systems), the song is recognised by
+its folder and its file number only; `consent show` then adds `place_file` `unknown` and nothing is refused. `consent show`
 also lists the window's persistent provider grants (`provider_grants`); its session grants are never stored. Nothing
 in the store is a credential, a key or prompt text.
 

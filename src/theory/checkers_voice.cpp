@@ -1041,6 +1041,16 @@ Json reportToJson(const MetricReport& r) {
     JsonArray fs;
     for (const auto& f : r.findings) fs.push_back(metricFindingToJson(f));
     o["findings"] = Json(std::move(fs));
+    if (!r.counted.empty()) {  // MG-4190: only when there are some, so other readings stay byte-for-byte as before
+        JsonArray cs;
+        for (const auto& cp : r.counted) {
+            Json j = metricFindingToJson(cp.finding);
+            j["schema"] = "mg.theory.metric_counted/1";
+            j["mark"] = cp.mark;
+            cs.push_back(std::move(j));
+        }
+        o["counted"] = Json(std::move(cs));
+    }
     JsonObject obs;
     for (const auto& [k, v] : r.observations) obs[k] = Json(static_cast<std::uint64_t>(v));
     o["observations"] = Json(std::move(obs));

@@ -7,9 +7,13 @@
 // (studio.role.provider_required, 7), never silently. A provider failure exits 10 and is never resent or switched; a
 // model call the loop refuses (a tool outside the subset, an invalid input, the turn limit) exits 7
 // (studio.role.tool_refused). Every staged candidate becomes a proposal record (studio_proposal_records.h); only
-// `proposals accept` commits one. --events writes each tool-loop event as one JSON line on standard error. Lives in
+// `proposals accept` commits one. --events writes each tool-loop event as one JSON line on standard error. MG-4150:
+// --branch NAME binds the tools to that branch (MG-1955), every answer names `read` {branch, revision}, tool events carry
+// the `read_from` of their result, an unknown branch is refused before any provider call (studio.usage.role_branch, 2)
+// and a proposing role on a draft says first that it can stage nothing (draft_note). Lives in
 // src/mcp/studio because it includes tool-service headers (rule cli-core-only).
 #include <algorithm>
+#include <map>
 #include <ostream>
 #include <string>
 #include <vector>
@@ -192,9 +196,15 @@ R cmdRoleRun(Invocation& inv) {
         scope = *parsed;
     }
 
+    // MG-4150: --branch NAME binds the role's tools to that branch (MG-1955; default main, unchanged). An unknown branch is
+    // refused here, before any provider call: no tool is built and nothing is sent or staged.
+    const std::string branch = inv.branch();
     const auto registry = mcp::inAppRegistry();
     mcp::RoleToolRun run;
-    auto tools = mcp::buildRoleClientTools(registry, profile.id, inv.service, run, scope);
+    auto tools = mcp::buildRoleClientTools(registry, profile.id, inv.service, run, scope, mcp::RoleToolBinding{branch});
+    if (!tools.ok() && tools.error().code == "mcp.roletools.branch")
+        return R::fail("studio.usage.role_branch", "the song has no branch '" + branch.substr(0, 128) +
+                                                       "'; give a branch of the song with --branch (default main); nothing was sent or staged");
     if (!tools.ok()) return R::fail("studio.validation.role_tools", "the role's tool set does not validate: " + tools.error().message);
     if (tools.value().empty())
         return R::fail("studio.usage.role", "role '" + profile.id + "' never consults a provider and offers no tools; nothing was sent");
@@ -212,6 +222,18 @@ R cmdRoleRun(Invocation& inv) {
     out["max_turns"] = Json(static_cast<std::int64_t>(maxTurns));
     out["tools_offered"] = Json(static_cast<std::uint64_t>(tools.value().size()));
     out["content_scope"] = std::string(orch::contentScopeName(scope));  // MG-1227
+    // MG-4150: what the role's tools read: the bound branch and its head when the tools were built (main included).
+    Json read = Json::object();
+    read["branch"] = run.boundBranch;
+    read["revision"] = run.readRevision;
+    out["read"] = read;
+    // MG-4150: proposals are made against main's head, so a proposing role on a draft can stage none; said before sending.
+    if (profile.proposesChanges && run.boundBranch != "main") {
+        const std::string note = "proposing is not possible on a draft: proposals are made against main's head, so this run on '" +
+                                 run.boundBranch.substr(0, 128) + "' can stage none";
+        out["draft_note"] = note;
+        inv.warnings.push_back(note);
+    }
     if (inv.dryRun) {
         out["outcome"] = "would_run";
         out["provider_calls"] = Json(0);
@@ -260,6 +282,14 @@ R cmdRoleRun(Invocation& inv) {
         }
     }
 
+    // MG-4150: the version a tool result names (`read_from`, draft bindings), by tool-use id, for the --events lines.
+    std::map<std::string, Json> readFrom;
+    for (const auto& turn : loop.transcript)
+        for (const auto& tr : turn.toolResults) {
+            auto parsed = Json::parse(tr.content);
+            if (!tr.isError && parsed.ok() && parsed.value().isObject() && parsed.value().contains("read_from"))
+                readFrom[tr.toolUseId] = parsed.value()["read_from"];
+        }
     if (inv.params["events"].asBool(false) && inv.err)
         for (const auto& e : loop.log) {
             Json line = Json::object();
@@ -269,6 +299,7 @@ R cmdRoleRun(Invocation& inv) {
             line["executed"] = e.executed;
             line["is_error"] = e.isError;
             line["note"] = e.note.substr(0, 200);
+            if (auto it = readFrom.find(e.toolUseId); it != readFrom.end()) line["read_from"] = it->second;  // MG-4150
             *inv.err << line.dump() << "\n";
         }
     if (inv.params["events"].asBool(false) && inv.err && loop.limitReached) {
@@ -388,6 +419,7 @@ void addRoleCommands(Registry& r) {
                    "events": {"type": "boolean", "description": "print each tool-loop event as one JSON line on standard error"},
                    "max_turns": {"type": "integer", "minimum": 2, "maximum": 8, "description": "provider calls in the tool loop (default 4)"},
                    "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session to charge every provider call to (it must exist, else exit 9)"},
+                   "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "the branch the role's tools read (default main); an unknown branch is refused before any provider call (studio.usage.role_branch, 2); a proposing role on a draft can stage nothing and says so first (draft_note)"},
                    "content_scope": {"type": "string", "enum": ["literal-notes", "statistics-only"], "description": "what the role's tools may share: literal-notes (default) or statistics-only (song.notes, song.plan, song.motifs, song.propose and song.read's include_score are not offered, so no change is staged)"})J",
                "\"args\", \"task\""),
         R"J({"type": "object", "required": ["role", "task", "provider_class", "is_mock", "provider_calls", "tool_calls", "proposals", "main_head", "outcome"],
@@ -397,6 +429,8 @@ void addRoleCommands(Registry& r) {
             "proposals": {"type": "array", "items": {"type": "object"}}, "main_head": {"type": "string"}, "main_unchanged": {"type": "boolean"},
             "outcome": {"type": "string", "enum": ["staged", "no_proposal", "would_run", "failed"]}, "failure": {"type": "string"},
             "session": {"type": "string"}, "provider_attempts": {"type": "array", "items": {"type": "string"}},
+            "read": {"type": "object", "required": ["branch", "revision"], "properties": {"branch": {"type": "string"}, "revision": {"type": "string"}}},
+            "draft_note": {"type": "string"},
             "content_scope": {"type": "string", "enum": ["literal_notes", "statistics_only"]}}})J",
         "propose", {"staged", "no_proposal", "would_run"},
         {{{"studio", "role", "run", "bass_specialist", "--task", "tighten the bass", "--input", "{song}", "--json"}, 7,

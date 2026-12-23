@@ -42,6 +42,9 @@ namespace fac = mg::ai::factory;
 
 namespace {
 
+// MG-4369: a run and its consent name the same program sum; an empty or "unknown" sum never matches (consent.stale binary).
+const std::string kTestProgramSha256(64, 'e');
+
 const std::string kHash(64, 'a');
 const std::string kHash2(64, 'b');
 
@@ -453,13 +456,14 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
     QVERIFY(cells.ok() && arm.ok());
     fac::RunOptions ro;
     ro.runDir = cliRun;
+    ro.programSha256 = kTestProgramSha256;  // MG-4369
     ro.poolSchema = schema;
     ro.dialect = dialect;
     ro.dryRun = true;
     auto planned = fac::runFactory(arm.value(), cells.value(), sha, &mockOnly, ro);
     QVERIFY(planned.ok());
     QCOMPARE(QString::fromStdString(planned.value().planSha256), page->planSha());
-    QVERIFY(fac::writeConsent(cliRun, planned.value().planSha256, static_cast<std::int64_t>(std::time(nullptr))).ok());
+    QVERIFY(fac::writeConsent(cliRun, planned.value().planSha256, static_cast<std::int64_t>(std::time(nullptr)), kTestProgramSha256).ok());
     ro.dryRun = false;
     QVERIFY(fac::runFactory(arm.value(), cells.value(), sha, &mockOnly, ro).ok());
     QCOMPARE(filesUnder(cliRun), filesUnder(run));

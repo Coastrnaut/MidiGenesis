@@ -1992,7 +1992,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Rarely; task: ai_setup; for composer, reviewer, developer
 - **On the Studio tab:** Not on a Studio page: the Settings window, section AI
 - **In the Panels tab:** Group AI setup and cost
-- **Keys:** Header connection status, then Provider studio
+- **Keys:** Ctrl+K, Provider studio, Enter
 - **Help line:** Review consent, budgets and what is sent before a request. Checking here never sends music by itself.
 - **Today:** AI providers > Provider studio (classic: dock)
 - **Moved by:** MG-601

@@ -16,6 +16,9 @@
 #include <thread>
 
 #include "midigenesis/core/private_marks.h"
+#include "midigenesis/ai/send_rights.h"
+#include "midigenesis/core/provenance_rights.h"
+#include "midigenesis/generators/edit.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/recovery_take.h"
@@ -123,6 +126,7 @@ StudioDocument::StudioDocument(QObject* parent) : QObject(parent) {
     connect(this, &StudioDocument::changed, this, [this] {
         ++displaySeq_;
         if (!previewing()) songOf_.try_emplace(versionKey(comp()), song_);
+        followImportMark();  // MG-4036
     });
     songOf_[versionKey(comp_)] = song_;
     checkpointTimer_ = new QTimer(this);
@@ -180,6 +184,20 @@ void StudioDocument::ok() { lastErrorCode_.clear(); }
 // Attached mode: one committed version through the bridge. A stale request refreshes the observed head (another writer
 // committed) and is reported; nothing is merged.
 // MG-342: the completed gesture goes through the autosave scheduler; with debounce 0 it is stored at once (MG-327).
+namespace {
+// MG-4036: marks the changes made inside it as edits of the song shown (see StudioDocument::editing_).
+struct EditScope {
+    explicit EditScope(bool& flag) : flag_(flag), old_(flag) { flag_ = true; }
+    ~EditScope() { flag_ = old_; }
+    EditScope(const EditScope&) = delete;
+    EditScope& operator=(const EditScope&) = delete;
+
+private:
+    bool& flag_;
+    bool old_;
+};
+}  // namespace
+
 bool StudioDocument::commitEdit(const Composition& next, const QString& label, QString* error) {
     if (auto refusal = damageRefusal()) return fail(qs(refusal->code), qs(refusal->message), error);  // MG-4049
     auto r = ws_->autosave->completed(next, label.toStdString(), clock_.elapsed());
@@ -203,11 +221,14 @@ bool StudioDocument::commitEdit(const Composition& next, const QString& label, Q
             break;
     }
     const Error e = r.error ? *r.error : Error{"ws.autosave.flush", "the edit was not stored"};
+    const bool wasEditing = editing_;
+    editing_ = wasEditing && ws_->autosave->kept();  // MG-4036: unless the edit is kept (MG-4132), the version shown now is not this edit
     if (e.code == "ws.service.stale" && !ws_->autosave->hasPending()) ws_->bridge->refresh();
     tellChanged();
     // The caller tells its own edit; others waited beside it after a failed save. A folder open for reading only refuses at
     // once, where another folder does after the delay: MG-3934 tells both in the same way.
     if (r.takenBack.size() > 1 || e.code == "ws.service.read_only") tellTakenBack(r);
+    editing_ = wasEditing;
     return fail(qs(e.code), ws_->autosave->kept() ? notSavedWords(qs(e.message)) : qs(e.message), error);
 }
 
@@ -419,6 +440,7 @@ bool StudioDocument::criticalPersistenceAvailable() const { return !ws_ || ws_->
 
 void StudioDocument::beginPreview(const Composition& preview) {
     if (!ws_) return;
+    EditScope editing(editing_);  // MG-4036: a preview of a change to the song shown
     ws_->autosave->beginPreview(preview);
     emit changed();
 }
@@ -432,6 +454,7 @@ void StudioDocument::cancelPreview() {
 bool StudioDocument::previewing() const { return ws_ && ws_->autosave->previewing(); }
 
 bool StudioDocument::apply(const QString& label, const std::function<Status(Composition&)>& op, QString* error) {
+    EditScope editing(editing_);  // MG-4036
     Composition next = comp();
     auto st = op(next);
     if (!st) return fail(qs(st.error().code), qs(st.error().message), error);
@@ -534,6 +557,7 @@ void StudioDocument::takeClassic(Composition c, const QString& label) {
 }
 
 bool StudioDocument::setComposition(const Composition& c, const QString& label) {
+    EditScope editing(editing_);  // MG-4036
     const Composition next = keepingMarks(c);
     if (!locksAllow(next, nullptr)) return false;
     if (ws_) return commitEdit(next, label, nullptr);
@@ -545,7 +569,35 @@ void StudioDocument::loadForComparisonWithoutLockCheck(const Composition& c, Com
     if (!ws_) takeClassic(c, QStringLiteral("compare"));
 }
 
+// MG-4036 send-rights: an import gets a fresh mark before it is shown, so a Yes given for an earlier import never covers
+// it; the mark lives in this process only (ai::sendrights::importMarks), never in the song.
+void StudioDocument::markImport(const Composition& imported) {
+    if (!importOrigin(imported)) {
+        importMark_.clear();
+        return;
+    }
+    importMark_ = ai::sendrights::newImportMark();
+    ai::sendrights::importMarks().remember(edit::canonicalEventHash(imported), importMark_);
+}
+
+// After every change: an imported version seen before in this run keeps its mark. A new one takes the current import's
+// mark only when it comes from an edit of the song shown (editing_); reached any other way (opening, Undo, Redo, restore,
+// a branch switch, a merge, another program's version) it gets a fresh mark, so the person is asked once more and
+// another import's Yes never covers it.
+void StudioDocument::followImportMark() {
+    const Composition& c = comp();
+    if (!importOrigin(c)) return;
+    const std::string h = edit::canonicalEventHash(c);
+    if (const std::string known = ai::sendrights::importMarks().markOf(h); !known.empty()) {
+        importMark_ = known;
+        return;
+    }
+    if (!editing_ || importMark_.empty()) importMark_ = ai::sendrights::newImportMark();
+    ai::sendrights::importMarks().remember(h, importMark_);
+}
+
 Status StudioDocument::loadSong(const Composition& c, const QString& label, std::shared_ptr<const midi::ImportReport> report) {
+    markImport(c);  // MG-4036
     const QScopedValueRollback<bool> loading(loadingSong_, true);
     if (ws_) {
         if (auto st = storeSong(c, label); !st.ok()) return st;
@@ -658,6 +710,7 @@ bool StudioDocument::approve(const Composition& c, const QString& baseToken, con
     if (const auto st = ws::checkPersonApproval(comp_, c); !st.ok()) return fail(qs(st.error().code), qs(st.error().message), error);
     if (!changedPrivateParts(privateMarksOf(comp_), comp_, c).empty())  // MG-4303
         return fail(QStringLiteral("private.part"), tr("This result would change a part that you marked private. Nothing was changed."), error);
+    EditScope editing(editing_);  // MG-4036
     takeClassic(keepingMarks(c), label);
     return true;
 }
@@ -786,7 +839,12 @@ Status StudioDocument::load(const QString& path) {
         return loadSong(c.value(), tr("Open project %1").arg(QFileInfo(path).fileName()));
     const auto givenUp = askForOtherSong();
     if (!givenUp.ok()) return givenUp.error();
+    // MG-4349: read again, because the answer Save may have written this very file. A file that can't be read any more leaves the
+    // present song in the window.
+    c = loadProject(path.toStdString());
+    if (!c) return c.error();
     const QScopedValueRollback<bool> loading(loadingSong_, true);
+    markImport(c.value());  // MG-4036 send-rights: a project opened is a new import; marked only after the question (MG-4349)
     comp_ = c.value();
     history_ = UndoHistory(200);
     history_.setByteCap(budget_.undoHistoryBytes);  // MG-548
@@ -906,6 +964,7 @@ bool StudioDocument::acceptWorkbenchPreview(const ws::WorkbenchPreview& preview,
         return fail(qs(r.error().code), qs(r.error().message), error);
     }
     ok();
+    EditScope editing(editing_);  // MG-4036: the AI action's own result
     emit changed();
     return true;
 }
@@ -927,6 +986,7 @@ bool StudioDocument::acceptStoredCandidate(const QString& revision, const QStrin
         return fail(qs(r.error().code), qs(r.error().message), error);
     }
     ok();
+    EditScope editing(editing_);  // MG-4036: the AI action's own result, prepared on the song shown
     emit changed();
     return true;
 }
@@ -974,6 +1034,7 @@ bool StudioDocument::commitPlan(const QString& source, std::uint64_t seed, const
     auto r = ws::compilePlan(*ws_->bridge, req);
     if (!r.ok()) return fail(qs(r.error().code), qs(r.error().message), error);
     ok();
+    EditScope editing(editing_);  // MG-4036
     emit changed();
     return true;
 }
@@ -1641,6 +1702,7 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
         if (!r.beforeUpgrade)
             if (auto svc = ws::WorkspaceService::open(*store.value()); svc.ok())
                 for (auto& p : ws::historyProblems(svc.value())) r.problems.push_back(std::move(p));
+        if (!r.beforeUpgrade) ws::nameDamageLines(*store.value(), r.problems);  // MG-4114: the window names the version too
         r.ran = true;
         return r;
     });

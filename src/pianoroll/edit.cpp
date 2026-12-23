@@ -9,6 +9,8 @@
 #include <set>
 #include <vector>
 
+#include "midigenesis/core/provenance_rights.h"
+
 namespace mg::roll {
 
 namespace {
@@ -303,6 +305,7 @@ Status applyValidated(Composition& song, const NoteEdit& e, const EditScope&) {
 
 namespace {
 void addCreations(Composition& song, const NoteEdit& e) {
+    if (e.source) song.metadata.try_emplace(kSourceKey, *e.source);  // MG-4036: a song with imported notes is asked about
     for (const NewNote& nn : e.creations) {
         Note n;
         n.id = song.allocateId();

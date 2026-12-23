@@ -336,6 +336,16 @@ void checkContrast(const mgl::Document& d, Findings& out) {
     }
 }
 
+// MG-3950: what the second version of the prompt still forbids, because it changes no note.
+void checkFollowStatements(const mgl::Document& d, Findings& out) {
+    for (const auto& t : d.tracks) {
+        if (!t.follow) continue;
+        const bool engine = t.engine || std::any_of(t.overrides.begin(), t.overrides.end(), [](const mgl::SectionOverride& o) { return o.engine.has_value(); });
+        if (t.follow->kind == mgl::FollowKind::Track) out.push_back({"plan.spec.statement", "TRACK " + t.name, "FOLLOW TRACK", "FOLLOW HARMONY on a THEME track, or no FOLLOW"});
+        else if (engine) out.push_back({"plan.spec.statement", "TRACK " + t.name, "FOLLOW on an ENGINE part", "no FOLLOW; an ENGINE plays the harmony of its section"});
+    }
+}
+
 void checkStatements(const mgl::Document& d, Findings& out) {
     const auto used = [&](const std::string& where, const std::string& what) { out.push_back({"plan.spec.statement", where, what, "none of FOLLOW, VARIATION, DEVELOPMENT and ENERGY ... TO"}); };
     for (const auto& x : d.sections)
@@ -348,8 +358,8 @@ void checkStatements(const mgl::Document& d, Findings& out) {
     }
 }
 
-std::string render(const char* id, const std::map<std::string, std::string>& values) {
-    const auto r = renderPromptById(id, 1, values);
+std::string render(const char* id, const std::map<std::string, std::string>& values, int version = 1) {
+    const auto r = renderPromptById(id, version, values);
     return r.ok() ? r.value() : std::string();
 }
 
@@ -424,7 +434,7 @@ const std::vector<std::string>& planSpecRules() {
     return rules;
 }
 
-std::vector<SpecFinding> checkPlanAgainstSpec(const SongSpec& s, std::string_view plan) {
+std::vector<SpecFinding> checkPlanAgainstSpec(const SongSpec& s, std::string_view plan, int promptVersion) {
     Findings out;
     const mgl::PlanCheck c = mgl::checkPlan(plan);
     for (const auto& d : c.diagnostics)
@@ -437,7 +447,8 @@ std::vector<SpecFinding> checkPlanAgainstSpec(const SongSpec& s, std::string_vie
         for (const auto& f : mgl::lintPlan(d).findings)
             if (f.rule == "lint.theme.loop_length") out.push_back({"plan.spec.melody", "THEME " + f.theme, f.message, "a theme as long as its harmony loop, or a whole multiple"});
         checkContrast(d, out);
-        checkStatements(d, out);
+        if (promptVersion == 1) checkStatements(d, out);
+        else checkFollowStatements(d, out);
     }
     if (!plainPlan(plan)) out.push_back({"plan.spec.text", "", "a link, path or code", "plan statements only"});
     return out;
@@ -449,8 +460,8 @@ PromptTexts songSpecPrompt(std::string_view brief) {
     return {render("song.spec.system", {}), render("song.spec.user", {{"BRIEF", std::string(brief)}, {"ROLE_RANGES", planRoleRangesText()}, {"AVOID", avoid}})};
 }
 
-PromptTexts planFromSpecPrompt(const SongSpec& spec) {
-    return {render("plan.from_spec.system", {{"MODEL_REFERENCE", mgl::modelReferenceLintClean()}}),
+PromptTexts planFromSpecPrompt(const SongSpec& spec, int promptVersion) {
+    return {render("plan.from_spec.system", {{"MODEL_REFERENCE", mgl::modelReferenceLintClean()}}, promptVersion),
             render("plan.from_spec.user", {{"SPEC_JSON", spec.source.dump(2)}, {"ENGINE_LIMITS", specEngineLimits(spec)}})};
 }
 

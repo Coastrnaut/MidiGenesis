@@ -41,6 +41,20 @@ Error storageFull() {
                  "workspace.commit_song; a proposal cannot be discarded, it ends with the session"};
 }
 
+// MG-3953: song.propose names a discarded id as such for as long as the session remembers it.
+void rememberDiscarded(Session& s, const std::string& candidateId) {
+    if (s.discarded.size() >= kMaxDiscardedIds) s.discarded.erase(s.discarded.begin());
+    s.discarded.push_back(candidateId);
+}
+
+// The title as part of a project name: printable ASCII only, bounded.
+std::string plainTitle(const std::string& title) {
+    std::string t;
+    for (char ch : title)
+        if (ch >= 0x20 && ch < 0x7F && t.size() < 64) t += ch;
+    return t.empty() ? std::string("untitled") : t;
+}
+
 // Component-wise "child is inside (or equal to) parent", case-insensitive on Windows.
 bool within(const fs::path& parent, const fs::path& child) {
     auto p = parent.begin(), c = child.begin();
@@ -76,6 +90,7 @@ std::string displayName(const fs::path& root, const fs::path& file) {
 Result<std::unique_ptr<WorkspaceSessions>> WorkspaceSessions::create(const WorkspaceConfig& config) {
     std::unique_ptr<WorkspaceSessions> w(new WorkspaceSessions());
     w->limits_ = config.limits;
+    w->offersSong_ = config.offersSong;
     for (const auto& r : config.roots) {
         std::error_code ec;
         if (r.empty() || !r.is_absolute()) return Error{"mcp.workspace.bad_root", "workspace roots must be absolute paths"};
@@ -218,6 +233,7 @@ Result<const OpenProject*> WorkspaceSessions::openProject(const std::string& ses
     if (std::error_code gone; fs::exists(pe->second.file, gone) && privateFile(pe->second.file))
         return Error{ai::kPrivateRefusedCode, ai::kPrivateRefusedText};  // MG-4339
     if (s->open.size() + s->songs.size() >= limits_.maxOpenProjects) return Error{"mcp.workspace.too_many_projects", "too many open projects in this session"};
+    if (auto offer = s->offered.extract(projectId); !offer.empty()) return &s->open.insert(std::move(offer)).position->second;  // MG-3953
     // Re-check containment at open time (the file may have been replaced by a link since it was listed).
     std::error_code ec;
     const auto st = fs::symlink_status(pe->second.file, ec);
@@ -338,7 +354,10 @@ Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& s
 Status WorkspaceSessions::discardCandidate(const std::string& sessionId, const std::string& candidateId) {
     Session* s = session(sessionId);
     if (!s) return Status::fail("mcp.workspace.unknown_session", "unknown or closed session");
-    if (!s->candidates.erase(candidateId)) return Status::fail("mcp.workspace.unknown_candidate", "unknown candidate id in this session");
+    const auto it = s->candidates.find(candidateId);
+    if (it == s->candidates.end()) return Status::fail("mcp.workspace.unknown_candidate", "unknown candidate id in this session");
+    rememberDiscarded(*s, candidateId);
+    s->candidates.erase(it);
     return okStatus();
 }
 
@@ -371,6 +390,7 @@ Result<UndoReceipt> WorkspaceSessions::undoCandidate(const std::string& sessionI
     UndoReceipt r;
     r.parentCandidateId = it->second.parentCandidateId;
     r.restoredRevision = it->second.baseRevision;
+    rememberDiscarded(*s, candidateId);
     s->candidates.erase(it);
     return r;
 }
@@ -383,10 +403,7 @@ Result<const ProjectEntry*> WorkspaceSessions::createSessionProject(const std::s
     do pe.id = newId("p_");
     while (s->projects.count(pe.id));
     pe.rootId = "session";
-    std::string t;
-    for (char ch : title)  // printable ASCII only, bounded
-        if (ch >= 0x20 && ch < 0x7F && t.size() < 64) t += ch;
-    pe.name = "session/" + (t.empty() ? std::string("untitled") : t);
+    pe.name = "session/" + plainTitle(title);
     OpenProject op;
     op.revision = mgl::revisionOf(op.project);
     const std::string id = pe.id;
@@ -394,6 +411,35 @@ Result<const ProjectEntry*> WorkspaceSessions::createSessionProject(const std::s
     auto [it, ok] = s->projects.emplace(id, std::move(pe));
     (void)ok;
     return &it->second;
+}
+
+Result<const ProjectEntry*> WorkspaceSessions::offerSong(const std::string& sessionId, const std::string& token, const std::string& title,
+                                                         mgl::Project project) {
+    Session* s = session(sessionId);
+    if (!s) return Error{"mcp.workspace.unknown_session", "unknown or closed session"};
+    for (const auto* held : {&s->offered, &s->open})
+        for (const auto& [id, p] : *held)
+            if (p.songToken == token) return &s->projects.at(id);
+    ProjectEntry pe;
+    if (!s->offered.empty()) {  // the one entry not opened yet follows the song under its id
+        pe.id = s->offered.begin()->first;
+    } else {
+        do pe.id = newId("p_");
+        while (s->projects.count(pe.id));
+    }
+    pe.rootId = kSongRootId;
+    pe.name = "song/" + plainTitle(title);
+    OpenProject op;
+    op.project = std::move(project);
+    op.revision = mgl::revisionOf(op.project);
+    op.songToken = token;
+    s->offered.insert_or_assign(pe.id, std::move(op));
+    const std::string id = pe.id;
+    return &s->projects.insert_or_assign(id, std::move(pe)).first->second;
+}
+
+bool WorkspaceSessions::heldByOtherSession(const std::string& sessionId, const std::string& candidateId) const {
+    return std::any_of(sessions_.begin(), sessions_.end(), [&](const auto& s) { return s.first != sessionId && s.second.candidates.count(candidateId) != 0; });
 }
 
 Result<const Candidate*> WorkspaceSessions::storeCandidate(const std::string& sessionId, const std::string& projectId, mgl::Project result,

@@ -11,6 +11,7 @@
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/mgl/motif.h"
 #include "midigenesis/mgl/pickup.h"
+#include "midigenesis/mgl/silent_cells.h"
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/theme_follow.h"
 #include "midigenesis/mgl/timeline.h"
@@ -82,6 +83,7 @@ PreviewReport previewCompileImpl(const Document& doc, const PreviewOptions& opti
     append(ds, themeLoopDiagnostics(doc, a, motifs, tl));  // MG-620: same warning as compile
     append(ds, directiveNoEffectDiagnostics(doc, a, motifs, tl));  // MG-637: same no-effect warnings as compile
     append(ds, pickupDiagnostics(doc, a, motifs, tl));  // MG-831, MG-1478: a silent pickup or upbeat is warned in compile and validation alike
+    append(ds, silencedCellDiagnostics(doc, a));  // MG-4183: the same note for a DENSITY 0 engine cell as compile
 
     // ---- estimate ----
     ResourceEstimate& e = rep.estimate;

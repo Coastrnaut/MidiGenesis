@@ -104,8 +104,26 @@ int caseDerivedRules() {
     for (char c : b.value().riffGrid.substr(0, b.value().riffGrid.find('|')))
         if (c != ' ') bar += c;
     CHECK(bar.size() == 14);
+    CHECK(b.value().tempoText == 1 && !briefToJson(b.value()).contains("tempo_text"));
     q.metre = "12/8";
     CHECK(buildBrief(q).value().swing == 50);
+    // MG-4204: a new compound brief carries tempo text 2 in its stored form and hash; without the field it is text 1.
+    const FactoryBrief c = buildBrief(q).value();
+    Json j = briefToJson(c);
+    CHECK(c.tempoText == 2 && j["tempo_text"].asInt() == 2);
+    CHECK(briefFromJson(j).value().tempoText == 2 && briefHash(briefFromJson(j).value()) == c.sha256);
+    FactoryBrief old = c;
+    old.tempoText = 1;
+    CHECK(briefHash(old) != c.sha256 && rangeProblems(old).empty());
+    CHECK(briefFromJson(briefToJson(old)).value().tempoText == 1);
+    j["tempo_text"] = 1;  // planted: a stored value that is not 2
+    const auto bad = briefFromJson(j);
+    CHECK(!bad && bad.error().code == "factory.pool_range");
+    old.metre = "4/4";
+    old.tempoText = 2;  // planted: the new text on a metre that is not compound
+    bool named = false;
+    for (const auto& p : rangeProblems(old)) named = named || p.rfind("tempo_text: 2 is for a compound metre", 0) == 0;
+    CHECK(named);
     return 0;
 }
 

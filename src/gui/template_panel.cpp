@@ -19,12 +19,73 @@ namespace mg::gui {
 
 namespace {
 QString qs(const std::string& s) { return QString::fromStdString(s); }
-const composer::PromptTemplate* findTemplate(const QString& id) {
-    for (const auto& t : composer::builtinTemplates())
+std::string lowerAscii(std::string s) {
+    for (char& c : s)
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    return s;
+}
+// The notice text ends each line with '\n'; the area joins parts with its own line breaks.
+QString noticeOf(const std::vector<composer::ScreeningExplanation>& e) {
+    QString s = qs(composer::screeningNoticeText(e));
+    while (s.endsWith(QLatin1Char('\n'))) s.chop(1);
+    return s;
+}
+bool isScreeningRefusal(const std::string& code) {
+    return code == "composer.template.hidden" || code == "composer.template.override" || code == "composer.template.artist";
+}
+}  // namespace
+
+const composer::PromptTemplate* TemplatePanel::findTemplate(const QString& id) const {
+    const auto& all = testSource_ ? *testSource_ : composer::builtinTemplates();
+    for (const auto& t : all)
         if (qs(t.id) == id) return &t;
     return nullptr;
 }
-}  // namespace
+
+QString TemplatePanel::screeningRowSuffix(const composer::PromptTemplate& t) {
+    const std::size_t n = composer::explainTemplateScreening(t).size();
+    if (n == 0) return tr(" - screening: nothing found");
+    if (n == 1) return tr(" - screening: 1 finding");
+    return tr(" - screening: %1 findings").arg(n);
+}
+
+QString TemplatePanel::screeningAreaText(const composer::PromptTemplate& t) {
+    const auto e = composer::explainTemplateScreening(t);
+    if (e.empty()) return tr("Screening found nothing in this template.");
+    const QString head = e.size() == 1 ? tr("Screening found 1 finding in this template:")
+                                       : tr("Screening found %1 findings in this template:").arg(e.size());
+    return head + QLatin1Char('\n') + noticeOf(e);
+}
+
+QString TemplatePanel::screeningText() const { return screening_->text(); }
+
+QString TemplatePanel::rowText(int row) const { return row >= 0 && row < list_->count() ? list_->item(row)->text() : QString(); }
+
+QString TemplatePanel::rowToolTip(int row) const { return row >= 0 && row < list_->count() ? list_->item(row)->toolTip() : QString(); }
+
+void TemplatePanel::setTemplateSourceForTest(std::vector<composer::PromptTemplate> templates) {
+    testSource_ = std::move(templates);
+    refill();
+}
+
+void TemplatePanel::showScreening(const composer::PromptTemplate* t, const std::string& refusalCode) {
+    if (!t) {
+        screening_->clear();
+        return;
+    }
+    QString text = screeningAreaText(*t);
+    if (isScreeningRefusal(refusalCode)) {
+        const composer::TemplateValues v = values();
+        for (const auto& p : t->parameters) {
+            auto it = v.find(p.id);
+            if (it == v.end()) continue;
+            const auto e = composer::explainScreening(it->second, p.id);
+            if (e.empty()) continue;
+            text += QLatin1Char('\n') + tr("In the value typed for %1:").arg(qs(p.label)) + QLatin1Char('\n') + noticeOf(e);
+        }
+    }
+    screening_->setText(text);
+}
 
 TemplatePanel::TemplatePanel(BriefPanel* target, QWidget* parent) : QWidget(parent), target_(target) {
     setObjectName(QStringLiteral("promptTemplatePanel"));
@@ -51,6 +112,11 @@ TemplatePanel::TemplatePanel(BriefPanel* target, QWidget* parent) : QWidget(pare
     description_->setObjectName(QStringLiteral("promptTemplateDescription"));
     description_->setWordWrap(true);
     root->addWidget(description_);
+    screening_ = new QLabel(this);
+    screening_->setObjectName(QStringLiteral("promptTemplateScreening"));
+    screening_->setAccessibleName(tr("Template screening"));
+    screening_->setWordWrap(true);
+    root->addWidget(screening_);
     editorsHost_ = new QWidget(this);
     editors_ = new QFormLayout(editorsHost_);
     root->addWidget(editorsHost_);
@@ -90,11 +156,25 @@ void TemplatePanel::refill() {
     if (c == QLatin1String("arrangement")) cat = composer::TemplateCategory::Arrangement;
     list_->blockSignals(true);
     list_->clear();
-    for (const auto* t : composer::filterTemplates(filter_->text().toStdString(), cat)) {
+    std::vector<const composer::PromptTemplate*> shown;
+    if (testSource_) {
+        const std::string q = lowerAscii(filter_->text().toStdString());
+        for (const auto& t : *testSource_) {
+            if (cat && t.category != *cat) continue;
+            if (!q.empty() && lowerAscii(t.id).find(q) == std::string::npos && lowerAscii(t.name).find(q) == std::string::npos &&
+                lowerAscii(t.description).find(q) == std::string::npos)
+                continue;
+            shown.push_back(&t);
+        }
+    } else {
+        shown = composer::filterTemplates(filter_->text().toStdString(), cat);
+    }
+    for (const auto* t : shown) {
         auto* item = new QListWidgetItem(qs(t->name) + QStringLiteral(" (") + qs(std::string(composer::templateCategoryName(t->category))) +
-                                             QStringLiteral(")"),
+                                             QStringLiteral(")") + screeningRowSuffix(*t),
                                          list_);
         item->setData(Qt::UserRole, qs(t->id));
+        item->setToolTip(screeningAreaText(*t));  // MG-3944: reachable without selecting the row
         if (qs(t->id) == keep) list_->setCurrentItem(item);
     }
     if (!list_->currentItem() && list_->count() > 0) list_->setCurrentRow(0);
@@ -194,6 +274,7 @@ void TemplatePanel::updatePreview() {
     if (!t) {
         preview_->clear();
         apply_->setEnabled(false);
+        showScreening(nullptr, {});
         return;
     }
     auto r = composer::renderTemplate(*t, values());
@@ -201,9 +282,11 @@ void TemplatePanel::updatePreview() {
         preview_->clear();
         status_->setText(qs(r.error().message));
         apply_->setEnabled(false);
+        showScreening(t, r.error().code);
         return;
     }
     status_->clear();
+    showScreening(t, {});
     preview_->setPlainText(qs(r.value().preview));
     previewOk_ = true;
     apply_->setEnabled(target_ != nullptr);
@@ -219,6 +302,7 @@ bool TemplatePanel::applyTemplate() {
     auto r = composer::renderTemplate(*t, values());
     if (!r.ok()) {
         status_->setText(qs(r.error().message));
+        showScreening(t, r.error().code);
         return false;
     }
     if (!composer::briefIsEmpty(target_->brief()) && confirm_ && !confirm_()) {

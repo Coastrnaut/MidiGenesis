@@ -4,6 +4,7 @@
 // pairwise judge builders, and the melody hook request with chords per beat (scripted mock providers only: nothing is
 // sent over any network and no result describes a real model).
 #include "mg_test_main.h"
+#include <algorithm>
 #include <cstdio>
 #include <set>
 #include <string>
@@ -14,6 +15,7 @@
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/independent_critic.h"
+#include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/orchestration/melody_specialist.h"
 #include "midigenesis/orchestration/prompt_kit.h"
 #include "midigenesis/orchestration/specialist_stage.h"
@@ -83,6 +85,14 @@ const Pin kPins[] = {
     {"plan.system", 5, "9d4c3d4ac8d073120e21a807b9c27827a4be31863a49813f88ebad5e3f9cc40e"},
     {"songwriter.guide", 2, "9c0a21129326046efc85f800d08cea1f811cbcefdda9e8ee62759b6fbe68e790"},
     {"songwriter.role.form_specialist", 2, "f8b8a1e0831dc66a3e8c6f062bb175c829ee608b2b36c2a33af5415813dce0f9"},
+    // MG-3950: the directions that change the notes are no longer called without effect (new; no earlier pin changed).
+    {"mgl.reference.songwriting", 3, "2f14b8c730df71fa6c53f338e716b4890bdb6c88ad58101efbd31f8b8cf4b436"},
+    {"plan.from_spec.system", 2, "2a127a9698323f4f515dd1c7b98c5cf95339843a4652192cbed07e291dc3d7a2"},
+    {"plan.system", 6, "9dbda46f71907a3c292fb6dc8e2dc1f80b3e3d2328c83ef71d26e10f0658fa31"},
+    {"plan.system", 7, "f5013751180d86cc6a2860213de3fa1942eca2287ff948686835d750fcbf05a1"},
+    {"songwriter.guide", 3, "5487850b9a696db0e80633467f304ba56c06a5f2220f24f6eee3d31360dec1c3"},
+    {"songwriter.role.form_specialist", 3, "42d21b51645e902c157e0397623f130022f3a6fcd6ef8f85abb447e3fcaae259"},
+    {"songwriter.role.melody_specialist", 2, "77abde890f8245dfb019fae27736089f43ab42dc0cb5a2905d2b77b8de880e65"},
     // MG-3790: a song spec before the plan, and the plan from it (new; no earlier pin changed).
     {"plan.from_spec.repair", 1, "becc29b85a039fb37d3ecc140806dbc469ca3d3661c85e231a73bb6b7559bf5f"},
     {"plan.from_spec.system", 1, "5d86c59adaea2f048262e36cde942d3386f3110ae3470fb2ab25ffd22d8c6b3e"},
@@ -141,17 +151,28 @@ MG_TEST_MAIN(prompt_kit_check) {
                                   (e.id == "role.commentary.system" && e.version == 1);
             PK_CHECK(fragment || contains(e.text, "original") || contains(e.id, "repair") || contains(e.id, ".user") || contains(e.id, "judge"));
         }
-        bool pinsMatch = true;
-        for (const auto& p : kPins) {
-            const PromptEntry* e = findPrompt(p.id, p.version);
-            PK_CHECK(e != nullptr);
-            if (e->hash() != p.hash) {
-                std::printf("prompt_kit_check: pin %s v%d = %s\n", p.id, p.version, e->hash().c_str());
-                pinsMatch = false;
+        // The pins that a catalogue does not keep, by name.
+        const auto moved = [](const std::vector<PromptEntry>& entries) {
+            std::vector<std::string> names;
+            for (const auto& p : kPins) {
+                const auto e = std::find_if(entries.begin(), entries.end(), [&](const PromptEntry& x) { return x.id == p.id && x.version == p.version; });
+                if (e != entries.end() && e->hash() == p.hash) continue;
+                names.push_back(std::string(p.id) + " v" + std::to_string(p.version));
+                std::printf("prompt_kit_check: pin %s = %s\n", names.back().c_str(), e == entries.end() ? "missing" : e->hash().c_str());
             }
+            return names;
+        };
+        PK_CHECK(moved(cat).empty());
+        // MG-3950, planted: one word of plan.system version 2 changed; the check names that text.
+        {
+            auto edited = cat;
+            const auto e = std::find_if(edited.begin(), edited.end(), [](const PromptEntry& x) { return x.id == "plan.system" && x.version == 2; });
+            PK_CHECK(e != edited.end() && contains(e->text, "do not rely on"));
+            e->text.replace(e->text.find("do not rely on"), 14, "do rely on");
+            PK_CHECK(moved(edited) == std::vector<std::string>{"plan.system v2"});
         }
-        PK_CHECK(pinsMatch);
-        PK_CHECK(findPrompt("plan.system")->version == 5);  // newest (MG-3829; the planner default stays 2)
+        PK_CHECK(findPrompt("plan.system")->version == 7);  // newest (MG-3950; the planner default stays 2)
+        PK_CHECK(PlanPromptOptions{}.version == kPlanPromptVersionKit && kPlanPromptVersionKit == 2);
         PK_CHECK(findPrompt("plan.system", 1)->labSource == "MG-593");
         PK_CHECK(findPrompt("plan.system", 2)->labSource == "90c2e89a08d7945bcba692b70bf5f1eff6b5137e:docs/lab/prompt-kit/04-s1-mgl-plan.md");
         PK_CHECK(findPrompt("nope") == nullptr && findPrompt("plan.system", 9) == nullptr);

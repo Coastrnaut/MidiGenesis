@@ -37,6 +37,9 @@ struct RoleProfile {
 // MG-218: the 20 documented role contracts (MG-203..MG-217 roles, the analysts, the reviewer and the coordinator).
 const std::vector<RoleProfile>& builtinRoleProfiles();
 const RoleProfile* findRoleProfile(std::string_view id);
+// MG-2534: false only for a built-in role whose profile does not propose changes (the critic, the analysts, the
+// reviewers and the coordinator); any other id, built-in or not, returns true (unknown ids keep the old route).
+bool roleMayPropose(std::string_view id);
 
 // MG-832 (R6-256, RP-178 F5-03): the default role deadline is no shorter than the longest provider timeout in use
 // (Claude 120 s, LM Studio preset 300 s), so a provider's own timeout ends a slow request first.

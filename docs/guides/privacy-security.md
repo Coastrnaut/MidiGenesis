@@ -379,6 +379,41 @@ one request in both files. It only adds lines, sends nothing, and is never run f
 
 Do not add, remove or change keys in the app or with `studio keys` while a paid run is going.
 
+## Check a run folder before you share it
+
+`mg_evidence record-scan` is a developer command that looks through one file or a whole folder before you give it to somebody
+else. It only reads, and it sends nothing.
+
+```text
+mg_evidence record-scan <file or folder> --personal <your own list>
+```
+
+It looks for four kinds of text: keys and passwords (`key`), request ids of a provider (`request_id`), paths of your computer
+(`absolute_path`), and your account name, your computer's name, e-mail addresses and the entries of your own list
+(`personal`). The list is a text file with one entry per line. The report names the file and the line, never the text itself.
+
+| Exit code | Meaning | What to do |
+|---|---|---|
+| 0 | Everything was read and nothing was found | You can share the folder |
+| 5 | Something was found | Open each named line and remove what should stay private |
+| 7 | A part could not be read, or the folder could not be checked | Unpack or convert that part, or leave it out, and run it again |
+
+**Paths that count:** `C:\...` and `C:/...` with any drive letter, `\\computer\share`, `/home/...`, `/Users/...`, `/root/...`,
+`/mnt/c/...`, `/c/...` and `file://` addresses. Other beginnings, such as `/tmp/...`, `/var/...` or `/Volumes/...`, are not
+reported. If they matter to you, put the beginning on your list without a slash at its end, for example `/Volumes`.
+
+**What it can miss:**
+
+- A name with accents is found only as you wrote it: `É` and `é` are different. Put every spelling on your list.
+- Some logs, often those copied from a web page, contain leftovers of colour codes such as `[36m`. A path directly behind one is
+  not found. Check the original log, or put a space behind each code.
+- A path at the very start of a comment on one file inside a zip can be missed. Unpack the zip and check the files.
+- What is said or played in a recording is not checked.
+
+**False hits:** some lines will be harmless. A WAV file with real sound is nearly always reported, because its data looks like a
+path by chance. You cannot mark a hit as harmless. Make a copy of the folder, change the text or leave the file out there, and
+check the copy again. For a WAV file, leave it out and read its title and comment yourself.
+
 ## Limitations
 
 - MidiGenesis cannot see what a local server forwards or what a provider keeps.
@@ -608,6 +643,7 @@ Checked by `mg_repo_check guide-facts --guide privacy-security` (CTest `docs.gui
 | The factory builds one chain in a fixed layer order | `include/midigenesis/qt/provider_factory.h` | `validation -> audit` | `tests/qt/test_provider_factory.cpp::layerOrderClaudeFullChain` | - |
 | Offline mode refuses before any connection | `src/qt/llm.cpp` | `net.offline` | `tests/qt/test_netpolicy.cpp::offlineDefaultMakesZeroConnections` | `net.offline` |
 | Nothing is contacted before the AI offer is accepted (MG-585) | `src/ai/provider/online_offer.cpp` | `offer.not_accepted` | `tests/core_standalone/online_offer_check.cpp::defaults` | `offer.not_accepted` |
+| The whole offline journey works by keyboard, with spoken names and announcements in words (MG-2422) | `include/midigenesis/shell/offline_journey.h` | `checkJourney` | `backlog.r8_149.ac01` | `journey.no_keyboard_path`, `journey.unnamed`, `journey.silent`, `journey.key_clash`, `journey.too_long`, `journey.unknown_path` |
 | No automatic switch to another provider (MG-585) | `src/ai/provider/online_offer.cpp` | `offer.switch_refused` | `tests/core_standalone/online_offer_check.cpp::switches` | `offer.switch_refused` |
 | Hosts must be on the allowlist | `src/qt/netpolicy.cpp` | `net.not_allowlisted` | `tests/qt/test_netpolicy.cpp::endpointTable` | `net.not_allowlisted` |
 | Redaction wrapper before any adapter | `include/midigenesis/ai/privacy.h` | `class PrivacyFilteredProvider` | `tests/unit/test_privacy.cpp::filteredProviderSendsOnlyRedactedText` | - |
@@ -622,6 +658,10 @@ Checked by `mg_repo_check guide-facts --guide privacy-security` (CTest `docs.gui
 | Answers calling tools not offered are dropped | `src/ai/provider/response_isolation.cpp` | `response.unexpected_tool` | `tests/unit/test_response_isolation.cpp::unexpectedToolDenied` | `response.unexpected_tool` |
 | Instruction-override text is dropped | `src/ai/provider/response_isolation.cpp` | `response.injection` | `tests/unit/test_response_isolation.cpp::injectionDenied` | `response.injection` |
 | Response limits can be tightened but never disabled | `include/midigenesis/ai/response_isolation.h` | `struct IsolationLimits` | `tests/unit/test_response_isolation.cpp::limitsAreBoundedNeverDisabled` | - |
+| A refused answer leaves the song, its note identities and its locks unchanged (MG-2534) | `include/midigenesis/workspace/song_fingerprint.h` | `songFingerprint` | `backlog.r8_261.ac02` | - |
+| A role that only critiques cannot edit, whatever tools it was offered (MG-2534) | `src/orchestration/result_ingestion.cpp` | `ingest.role_action` | `backlog.r8_261.ac03` | `ingest.role_action`, `orch.songtool.not_permitted` |
+| Every provider route has two refusals of a tool that was not offered (MG-2534) | `include/midigenesis/ai/provider_routes.h` | `providerRouteTable` | `backlog.r8_261.ac01` | `response.unexpected_tool`, `tool.unknown`, `ingest.tool_call` |
+| After a refusal, only the person may ask again, and only on an unchanged song (MG-2534) | `include/midigenesis/orchestration/correction_offer.h` | `askAgainRequest` | `backlog.r8_261.ac05` | `orch.correction.not_permitted`, `orch.correction.decided`, `orch.correction.accepted`, `ws.service.stale` |
 | Workspace transcripts: retention 1 to 365 days | `include/midigenesis/workspace/transcripts.h` | `Status configure(bool enabled, int retentionDays);` | `core.transcript_vault_standalone` | `ws.transcript.retention` |
 | No cipher, nothing stored | `include/midigenesis/workspace/transcripts.h` | `class TranscriptVault` | `tests/qt/test_transcript_dpapi.cpp::failingCipherStoresNothing` | - |
 | The cipher is the Windows data protection API | `include/midigenesis/qt/transcript_cipher.h` | `class DpapiTranscriptCipher` | `tests/qt/test_transcript_dpapi.cpp::dpapiRoundTripAndForeignContexts` | - |
