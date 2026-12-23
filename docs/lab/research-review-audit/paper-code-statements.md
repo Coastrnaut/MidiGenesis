@@ -176,3 +176,63 @@ templates, 70 MCP tools, and the numbers of registered tests (78, 13, 5).
 I read the code for W9 to W15 and U5 again, at the commits the table names. All seven are wrong as stated, U5 is now precise, and all were corrected in the papers
 without adding or removing a line. In W9 the MCP server is called "stand-alone": the song tools of `src/mcp/song_workspace_tools.cpp` do act on a workspace when a program binds
 one to them, but the server program (`src/mcp/main.cpp`) binds none. Over all parts, 142 statements were checked: 122 right, 15 wrong and 5 unclear.
+
+## Fourth part (2026-12-23)
+
+This part covers Sections 9.1 to 9.4 of the technical report, Sections 8.3 and 10 of the manuscript, and the statements about behaviour in the manuscript's abstract,
+introduction and Section 3 that the first three parts did not check. The method is the same: code was read at the commit the paper names, and nothing was built or run.
+No planted check was made in this part. The papers were not changed; the texts below are proposals.
+
+**53 statements were checked: 41 right, 8 wrong, 4 unclear.** The list is `C:/GIT/MidiGenesis-tmp/research-r/runs-59/checked.tsv`. Without a commit name, a code reference is to
+the pin f30c9b8d; "RC1" is 3190b5597.
+
+### Wrong statements
+
+| No. | Where | What the paper says | What the code shows | Proposed text |
+|---|---|---|---|---|
+| W16 | M250-251, T343-344 | The MCP server is one stand-alone program that works on copies in memory (the text of today's correction for W9) | There are two MCP programs. `midigenesis_ws_mcp` opens one song workspace (`src/cli_ws/mcp_main.cpp:1-6`, `:97-133`). It reads the song and its history and, with `--grant-propose`, stores a proposal on a new draft branch. W9 and its second reading looked only at `src/mcp/main.cpp` | "The workspace command line, the workspace MCP server (`midigenesis_ws_mcp`), and the studio when a workspace is open, act on one durable song workspace …; the other MCP server (`midigenesis_mcp`) works on read-only copies in memory." In T342-343: "The MCP tool servers run as their own processes" |
+| W17 | M181, M716, T1990 | Persistent locks shared by every actor "are design only" | Locks are stored in the workspace and checked at every commit, for every caller (`src/workspace/service.cpp:508-524`). Tests in the repository refuse an agent's edit (`tests/core_standalone/region_locks_check.cpp:289-321`) and an MCP proposal (`mcp_song_workspace_check.cpp:137-144`). The manuscript's own Table 3 says "implemented, tested-repo, tested-X4" (M453) | "Persistent locks are implemented and checked for every actor, with repository tests for an agent and for MCP; X4 tested one command-line principal, so no experiment here shows that they hold against an agent" |
+| W18 | M437 | "At the pin the three-way merge is untested" | Repository tests at the pin run it, for example `tests/core_standalone/workspace_history_integration_check.cpp:200-218`, `workspace_selective_merge_check.cpp` and `workspace_merge_conflicts_check.cpp` | "At the pin only repository tests cover the three-way merge" |
+| W19 | M437 | "A proposal that is not accepted is not committed" | In a workspace a candidate is committed as a version on a new draft branch before anyone accepts it (`src/workspace/workbench_bridge.cpp:86-102`; MCP `song.propose`, `src/mcp/song_workspace_tools.cpp:156-160`). It cannot reach the main branch by itself (`service.cpp:489-490`) | "A proposal that is not accepted does not reach the main branch (it may stay as a version on a draft branch)" |
+| W20 | T2025 | "The model label is kept only on agent patches and approvals" | This is true for the version history. The workspace also stores the model with every provider attempt and every audit record (`include/midigenesis/workspace/store.h:241-272`; `src/workspace/schema/0003_provider_audit.sql`) | "In the version history the model label is kept only on agent patches and approvals; the call records hold it for each request" |
+| W21 | M1957-1958 | "The run checks only that the requested and served id strings equal the pin" | The RC1 run program connects to the pinned id (`tests/tools/real_validation.cpp:2570-2573`) and writes the served id to the wire log (`:500`). It does not compare them. Scripts did that afterwards (`trackA-scripts/ta_paid.py`, `provenance`) | "The run asks for the pinned id and records the served id; that the two are equal was checked afterwards from the logs, as strings only" |
+| W22 | M376-377, M437 | "promotion to a moved branch uses a three-way merge" | One of the two ways to promote does. When a draft of an autonomous or collaborative session is promoted, the pin takes the whole draft as the new main version (`src/orchestration/collaborative_mode.cpp:212-229`; the studio's button, `src/gui/studio_shell.cpp:986-1002`). Edits made on main after the draft began are then missing from the new main version; they stay in the history. The three-way merge came to this route with MG-834 (c457fa0e92, 2026-12-04) and is in RC1 | "accepting a single candidate on a moved branch uses a three-way merge; at the pin, promoting a whole session draft replaced the main version instead (merged since MG-834, also in RC1)" |
+| W23 | T1816-1817 | The bands "are self-calibrated. So they show consistency with the engine's output" | The bands come from 36 short pieces written by fixed rules in the calibration source, not from the song engines (`src/analysis/calibration.cpp:201-218`; `docs/metrics/calibration.md`) | "MidiGenesis's bands are calibrated on the project's own synthetic pieces. So they show consistency with the project's own assumptions about style, not with human practice" |
+
+W17 makes our own claim stronger. It should be read a second time before it is used, together with limitation 11 (M1763): on the evaluated builds any command-line call acts as the
+person and can remove a lock.
+
+### Unclear statements
+
+| No. | Where | What the paper says | What was seen | Proposed text |
+|---|---|---|---|---|
+| U6 | M1939-1940 | The packet tool (render, blinding, loudness) "does not exist on the frozen build" | No program offers one. The RC1 library does have a builder for blinded packages that renders, trims, matches RMS and keeps a separate key (`src/analysis/blind_listening.cpp`, MG-284). Its own note says that it measures no integrated loudness (`:272`) | "The frozen build has a library for blinded packages (MG-284), but no program that runs it and no integrated loudness" |
+| U7 | M1944-1945 | Turns per role loop, the role on each send and a budget-token counter "are not in the run records" | True for each loop and each send. The result file does hold the number of calls per role for a song (RC1 `real_validation.cpp:3122-3144`), and the wire log holds the number of turns in each request (`:464`) | Add: "(only the total of calls per role is recorded)" |
+| U8 | M1928-1929 | The product's validator, "which the tool arm also calls" | The draft check is offered only with `--rich-tools yes` (RC1 `real_validation.cpp:2021-2024`), as item 11 says | "which the tool arm can also call when the draft check is offered (item 11)" |
+| U9 | M1952-1953 | Arm B's "final-turn rule" | No rule of that name was found in the code or the pages searched. What exists is the bound on tool turns (`src/ai/toolloop.cpp:66-71`) | Name the document that defines the rule, or describe it in a few words |
+
+### Sentences that still say what was corrected on 2026-12-23
+
+| Where | What it still says | Proposed text |
+|---|---|---|
+| M313-314 (caption of Figure 1) | "The song workspace is the single authority for the score", without a condition | "When a song workspace is open, it is the single authority for the score" |
+| M1540 | One revisioned workspace stands between a language model and the notes, without a condition (a mild case) | Add "when a workspace is used" |
+| T2767, T2790 | The melody metrics read only the first lead track | Add "(the highest pitched track if there is no lead)" |
+| M2214 (CS-12) | Songs made with "the product's MCP tools" | "the product's in-process musical tools"; M1951 says that no MCP claim is made for them |
+
+No other sentence was found for "articulation is not measured", for the tuning table written into the file or for "every front end". `mgchart-manuscript.md`,
+`docs/lab/paper/README.md` and `docs/lab/paper/handoff.md` contain none of the five old statements. The search used key words, so a sentence in other words could be missed.
+
+### True at the date, not now
+
+M2144 and T2038 give 124 metrics in "the current registry on main, 2026-12-10". That was right on that date. The registry on main now has 153. "The registry of 2026-12-10" would
+stay true.
+
+### What was not read in this part
+
+- In Section 8.3, statements that rest on run records or rulings were not checked: orders, key switches, costs, the T2 blocks, exposures, the readiness gaps, and items 24 and 26.
+- Section 10.3 is a study plan and has no code to compare. The FluidSynth packet of item 8 in Section 8.3 was not looked for.
+- Not counted again: the 360 unlogged calls of X6 and X7, the 76 diagnostic codes without a seeded case, and the numbers of registered tests (78, 13, 5).
+- Not checked: whether a build gives the same bytes twice, and whether the HTTP library resends a request.
+
+With this part, 195 statements were checked over all parts: 163 right, 23 wrong and 9 unclear.
