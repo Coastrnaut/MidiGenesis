@@ -55,3 +55,8 @@
 
 Story 1 alone already ends the false success in practice. Then story 2, which guards the case that story 1 cannot see. Story 3 comes last, because it
 waits for the shared list.
+
+## Phase 7: Convergence
+
+- [ ] T019 Settle whether the four replies also give the number `engine_swap_count` of MG-4274 when it is 0: today only best of n does, because AC-3 keeps the bytes of the others (contracts/album-truth.md, part 3), per FR-009, FR-010 (partial)
+- [ ] T020 Record why a missing track is tested on the album run itself and not through the command: the first pass of the command uses only texts that were checked, so no input makes a track fail there (src/composer/autonomous_album.cpp, `trackLoop`), or find such an input, per US2/AC1 (partial)
