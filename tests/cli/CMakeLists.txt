@@ -909,6 +909,10 @@ set_tests_properties(cli.campaign_interrupted PROPERTIES FIXTURES_REQUIRED cli_c
     PASS_REGULAR_EXPRESSION "campaign status=interrupted stop=max_jobs completed=2/4 ran=2 ")
 set_tests_properties(cli.campaign_resume PROPERTIES FIXTURES_REQUIRED cli_campaign_partial
     PASS_REGULAR_EXPRESSION "campaign status=complete stop=complete completed=4/4 ran=2 resumed")
+# MG-4138: a job's seed has no effect; version 1 names it (note on stderr and in the report), version 2 refuses it.
+add_test(NAME cli.campaign_seed COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/campaign_seed" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/campaign_seed.cmake")
+set_tests_properties(cli.campaign_seed PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "campaign_seed: OK")
 
 # MG-662 (R6-061) cli.r6_studio_core, cli.r6_studio_deterministic, cli.r6_studio_core_host_parity: mg_repo_check
 # studio-cli, tests/repo_check/batches/mg-866-runs.cmake (MG-866).
