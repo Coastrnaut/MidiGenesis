@@ -121,11 +121,12 @@ counted places together still give each version-1 value.
 - **FR-003**: When the parts of a pair cannot be told apart (one part sounds both pitches, or a pitch is sounded by more
   than one part), the pair MUST be reported as today.
 - **FR-004**: A leading tone followed by the same pitch MUST NOT be reported as unresolved; it is a counted place marked
-  "repeated, then resolved" when the line goes on to resolve after the repeats, or "repeated" otherwise. The last note
-  of the repeated run is judged by the note after it, as today.
+  "repeated, then resolved" when the note after the last repeat is one semitone higher (the version-1 resolution), or
+  "repeated" otherwise. The last note of the repeated run is judged by the note after it, as today.
 - **FR-005**: True parallel fifths and octaves and leading tones that leave without resolving MUST still be reported
   exactly as today (rule ids, places, parts and witness).
-- **FR-006**: The reading MUST keep its counted places separate from its findings, so that every reader that reports
+- **FR-006**: The reading MUST keep its counted places separate from its findings (in the check's output, a list of
+  counted places beside the findings, each with its rule id, place, parts and mark), so that every reader that reports
   findings (the studio theory check, the merge's voice findings, the voice details' leading-tone use) reports only
   real ones without its own change, and the counted places remain visible for tracing the version-1 values.
 - **FR-007**: A reading without counted places MUST be written exactly as before (no new empty field), so stored
