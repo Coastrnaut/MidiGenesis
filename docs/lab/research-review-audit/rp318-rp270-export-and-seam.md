@@ -107,3 +107,93 @@ so an interval describes this set only.
   not know. The fixture was corrected and the trial repeated with seeds 101 and 102. No result of seeds 1 to 20 was seen.
 - Known before the run from reading the code: same-key overlaps are shortened and named; a drum part with sound 0 gets no
   sound event; controller values are cut to 7 bits; two parts may share a channel.
+
+## Results (2026-12-22, 19:15 EST)
+Both runs are equal: 48 songs on all their ways out and 280 gaps, same results and file hashes. Methods A and B agreed in
+every part of every file. **Planted failures:** all 16 kinds of damage were found and nothing else, in 28 of 28 plan songs and 18 of
+18 made-up songs (17 for tempo and key: one song declares none; the two tuned songs were left out). Report lines: 8 of 8. The
+damage script first stopped at the song without a tempo; one guard was added (now 07eaedce73a63c1e), no rule changed.
+
+### RP-318, the 28 plan songs (36,295 notes)
+All six ways gave the same bytes for each song, so there is one result.
+
+| What | Result |
+|---|---|
+| Notes | none lost, none added, no start, key, force or release changed. 32 notes end earlier (3 songs: 02_long_watch 16, main-15 11, main-13 5) because the same key starts again. **All 32 named, on every way, with the right values** |
+| Tempo, metre, title, part names, channels, markers, end | equal in 28 of 28 (0.877 to 1) |
+| Key | equal; the 2 modal keys (main-06, main-11) are kept as text and named |
+| Part sounds | equal, but on 21 songs the drum part has sound 0 and the file has no sound event for it. **Silent** |
+| Lines of the program about notes | 192 (32 on each way), all true |
+
+By the strict rule 7 of 28 songs pass (0.107 to 0.449); the drum sound is the only reason. Without it 28 of 28 pass. It matters only
+on a device that was set to another drum kit before. The files per part say the same as the whole file, but their title is the part's
+name. The one-track file (`--format-0`) loses the part names and prints nothing about it.
+
+### RP-318, the 20 made-up songs
+| Song | Difference between song and file | Named? |
+|---|---|---|
+| Same-key overlaps | 12 starts or ends moved; one more end moved by 2 ticks | 12 yes; the last no (the line gives the new start only) |
+| All scales | 20 keys kept as text. For 6 of the 24 keys (pentatonic minor, twice, blues, Hungarian minor, one octatonic, hirajoshi) the signature is the *major* one of the tonic, though the scale has a minor third | yes, in these words |
+| Controllers out of range | volume 200 becomes 72, controller 130 becomes 2, sound 200 becomes 72, pressure 300 becomes 44, bend 9000 becomes 8191 | **silent** |
+| Muted part | is in the file and plays | **silent** (the file cannot say "muted") |
+| 18 parts on 16 channels | played on one device, 64 of 576 notes get another part's sound; 128 key clashes | silent on export, production and both workspace ways; `export --out` refuses and says why |
+| Tuned, too many parts | 144 notes out of tune | yes, exactly 144 |
+| Tempo change after the last note; empty part name | the file lasts 84,639 ticks longer; the name becomes the role, "bass" | silent |
+| No key or tempo declared | not written; readers take the same values | silent, no loss |
+| Tempo, metre, 24 keys, controllers in range, note force and release, extremes, other scripts and long names, equal names, 96, 1000 and 32764 ticks, tuned, odd sections | none | - |
+
+A production export also adds a "bend to the middle" at the end of a part that ends bent. Leaving out that and the drum sound, 14 of
+20 songs had no silent difference (a muted part or a shared channel is none: the file says what the song says).
+
+*Two wrong marks by my own scripts.* A line was called false because it says a one-tick note "ends at 7681 instead of 7681"; it
+is true, only empty. The tuning check counted 355 notes: it took a bend at the very tick where a note ends as part of that note.
+Corrected (not planned), it gives 144 of 384, as the program says.
+
+**Fields with no place in MIDI.** Chords, role, engine, motif marks and section type, length, energy and tension were present in all
+28 plan songs. No way says that they are missing (the word search found only unrelated words, such as a part called CHORDS). For
+articulation the export report counts 20 of 20 marks as lost and the checklist says that none are written; the other three
+ways say nothing. Mute, solo, group and note lock: nothing on any way.
+
+### RP-270
+| Arm (n = 20 seeds each, none refused) | X and Y differ | Only the chord changed | Only the notes changed | Last note beside own root / other root, of 40 |
+|---|---|---|---|---|
+| A1 default | 0 (0 to 0.168) | - | - | 20 / 20 |
+| A2 context | 0 (0 to 0.168) | - | - | 0 / 0 |
+| A3 context, section 2 | 0 (0 to 0.168) | - | - | 0 / 0 |
+| A4 motif pickup | 20 (0.832 to 1) | 20 | 0 | 40 / 0 |
+| A4b pivot bridge | 18 (0.683 to 0.988) | 18 | 0 | 0 / 18 |
+
+Outside the gap nothing changed in 280 of 280; the file had the same gap notes as the song. The plants were found.
+- **A1, A2, A3: no dependence on the right side was found.** The gap was the same whatever came next. All 20 takes of A1 ended on B;
+  with context on C, a tone of the F chord *inside* the gap.
+- **A4: conditioned on the arrival chord**, for this arm and fixture; the notes after the gap have no influence.
+- **A4b:** by the rule fixed before the run, it depends on the right side but not in a way that fits the join. This engine does not aim
+  at a step beside the root. *Not planned:* its last note was a tone of its own arrival chord in 40 of 40 gaps, of the other in 7.
+- A5 did not run. Its missing command is pending as MG-3868.
+- **C17-R3 stays as worded.** A sentence that MidiGenesis writes seams from both sides would be wrong for the default and for
+  `--context`. This is one hand-made song, one key, one part, one gap length.
+
+### Not planned: more looks
+Scripts `x_ways.py` 82b612af14bd6f4f, `x_repeat.py` d83cf41064d6e322 (twice, equal), `x_tuning.py` 1d233639eba36d6a, `x_seam.py`
+7f9d0213c0590f2b (once).
+- The workspace had refused 6 made-up songs. In 5 the fault was mine (double numbers, an empty section); corrected, both workspace
+  ways gave the results above. The sixth has controllers out of range and was rightly refused.
+- A plan with 18 parts does not compile without the line `CHANNELS REPEAT`. With it, the compile warns that a single synthesizer
+  would mix the sounds. A later `export` or `midi-export` of the same song prints no such warning (350 key clashes).
+
+### Product findings
+| Finding | Where (build 37b6567bed) | Basis |
+|---|---|---|
+| `export` (both forms) and `midi-export` accept a song with controller values out of range and write other values, silently. The workspace refuses the same song (`score.invalid_control`) | `src/midi/smf.cpp:625-633` cuts to 7 bits; `src/cli/main.cpp:1353` loads without the check of `src/core/validate.cpp:120-132` | two runs, and code |
+| Minor pentatonic, blues, Hungarian minor and others get the major signature of the tonic; a plan in `KEY A_MINOR_PENTATONIC` or `KEY A_BLUES` gives three sharps | `src/midi/smf.cpp:383` | two runs, and code |
+| A muted part is exported and no way mentions it (with `--exclude-muted` it is left out and named) | `src/export/package.cpp:1502` | two runs, and code |
+| Shared channels: `export` and `midi-export` do not repeat the compile's warning | command: `export S.mgproj --dir D --no-audio` | two runs |
+| The context option collects the chord and the notes after the gap and does not use them | `src/generators/region_context.cpp:90-103`, `112-168` | 40 of 40 seeds in two arms, and code |
+
+**Not checked:** MusicXML and E07's own 905 report items (RP-318 stays open for both); variations, `--song-marks` (said to write
+chords and roles), articulation maps, controller lanes; the window; how a DAW reads the files; other seeds; other engines.
+
+### Sentences in the paper
+Nothing is contradicted (the papers describe older builds). `docs/lab/paper/manuscript.md:1099` (`technical-report.md:1507` in like
+words): "The first export was not compared with the composition itself." Proposed addition: "On a later build, an independent reader
+compared 28 other songs (36,295 notes) with their MIDI files: no note was lost and all 32 shortened notes were named (exploratory)."
