@@ -143,5 +143,5 @@ gets the root's major signature.
 - "The grammar allows" means the scale list the song language accepts after KEY (src/theory/scales_chords.cpp, 23
   scales); MGL, its grammar and its schema stay as they are.
 - The church modes stay as F3-03 decided, because AC-1's rule would remove notes of the mode from the signature; the lead
-  agreed (2026-12-23) and amends AC-1 in the ledger after batch Q (see the note above).
+  agreed (2026-12-23) and AC-1 in the ledger says so (see the note above).
 - Recorded runs reproduce with their own frozen binaries and versions; this changes the current writer (version 3) only.

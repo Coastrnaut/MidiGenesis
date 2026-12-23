@@ -30,3 +30,25 @@
   non-church default key outside major and minor is harmonic_minor). Expected changed files: none besides this
   feature's own sources, tests and docs. The run from the combined drop confirms it (T008).
 - Recorded runs reproduce with their frozen binaries; this id changes the current writer only.
+
+## R4 The score and the other writers (2026-12-23, after the independent reading)
+
+- Decision: the rule of the third is one function, `theory::minorThirdOnly` (include/midigenesis/theory/theory.h), used by
+  the MIDI writer (src/midi/smf.cpp v3KeySignature), the score (src/export/package.cpp fifthsFor, score.musicxml) and
+  the text scores (src/export/notation_text.cpp writtenKey, score.abc and score.ly; same behaviour as before for them).
+  The score changes on exactly the five scales, like the MIDI file.
+- Hashes: no committed fixture, golden or preset uses the five scales (search of R3, repeated at b65871ffe5 over tests/,
+  resources and the .mgproj, .mgl, .musicxml and .json files), so no frozen or protected hash changes.
+- Writers that still differ (listed for the lead, not changed here):
+  - score.musicxml writes a church mode with its root's major key (D dorian: 2 sharps, "major"), while the MIDI file
+    writes the parent signature (F3-03: no sharps, minor flag) and score.abc the mode itself (K:D dorian). MusicXML can
+    say `<mode>dorian</mode>` with 0 fifths; that is a change to every church-mode score, so it needs its own id.
+  - A scale name that is not built in: score.abc and score.ly write minor when the name contains "minor"; the MIDI file
+    and the score write the root's major key.
+  - Export versions 1 and 2 keep the rule before on purpose (reproduction); src/evolution/comparative_benchmark.cpp uses
+    version 1 only for an internal hash.
+  - src/midi/smf_doc.cpp writeControl writes a fixed C major signature into experiment control files (no song key).
+  - Reading a score back (src/export/musicxml_import.cpp) gives A minor for the new A minor_pentatonic score; the exact
+    scale is not in MusicXML, as for every other key the score cannot name.
+- Every other MIDI path found (bundle, midi-export, export --out, studio, workspace CLI, MCP, MGL compile, album, recipes,
+  candidates) goes through midi::compositionToSmf at version 3 or midi::appendKeySignature, so it has the rule.

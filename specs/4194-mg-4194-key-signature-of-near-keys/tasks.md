@@ -48,3 +48,9 @@ US1 is the reported fault and the MVP; US2 makes the rule general and carries th
 - The CLI driver has its own test-honesty reason (tests/r6/end_user_paths/honesty-reasons.json, id
   mg-4194-4195-export-drivers).
 - The guide sentence went into docs/guides/professional.md (SMF export version 3), which docs.jargon_check reads.
+
+## Phase 6: The score (lead, 2026-12-23, after the independent reading)
+
+- [ ] T011 Red test first: core.mg4194.key_signature score() checks score.musicxml for all 276 keys (PF-4: the choice before fails on exactly the five scales); cli.mg4194.key_signature exports the bundle (`export --dir --no-audio --text-notation`) and requires A minor in full_composition.mid, score.musicxml and score.abc, PF-4 the old score refused
+- [ ] T012 Move the rule of the third to theory::minorThirdOnly (include/midigenesis/theory/theory.h, src/theory/scales_chords.cpp) and use it in src/midi/smf.cpp, src/export/package.cpp fifthsFor (church modes unchanged) and src/export/notation_text.cpp
+- [ ] T013 From the drop: T011's tests green, and red with the patch C:/GIT/MidiGenesis-tmp/spec-handover/planted-4194-score-four-names.patch applied (it puts the score's choice before back)
