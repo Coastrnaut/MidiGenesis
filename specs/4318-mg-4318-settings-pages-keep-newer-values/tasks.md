@@ -1,0 +1,66 @@
+# Tasks: A settings page changes only what the person changed there
+
+**Input**: Design documents from `/specs/4318-mg-4318-settings-pages-keep-newer-values/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/what-a-save-changes.md, quickstart.md
+
+**Tests**: required (spec FR-010). They come first, in one commit without a fix. A task that needs a run stays open until a log shows the
+result.
+
+## Phase 1: Setup
+
+- [ ] T001 Add tests/gui/test_mg4318_settings_keep_newer.cpp with the studio window of tests/support/studio_accounts.h, a helper that writes the settings file as a second program does, and a helper that names every stored key that differs after a save
+- [ ] T002 Register the 13 named tests backlog.mg_4318.* in tests/qt/CMakeLists.txt with RESOURCE_LOCK qt-offscreen
+
+## Phase 2: Foundational
+
+No shared code comes before the stories: each page has its own copy.
+
+## Phase 3: User Story 1 - AI settings leaves newer limits alone (P1)
+
+**Goal**: FR-002. **Independent test**: `ai_settings_keep_newer`, `local_save_changed_field_only`
+
+- [ ] T003 [US1] Tests ai_settings_keep_newer (4 saves), local_save_changed_field_only and the control detected_limit_must_fit in tests/gui/test_mg4318_settings_keep_newer.cpp
+- [ ] T004 [US1] In src/gui/ai_settings_page.h and .cpp: one `save(now)` for all five actions that starts from the stored settings, shows them and keeps typed text; Save local connection passes only changed fields; Use detected model keeps an output limit changed elsewhere when it fits
+
+## Phase 4: User Story 2 - The Models panel leaves newer settings alone (P1)
+
+**Goal**: FR-003. **Independent test**: `models_panel_keeps_newer`, `host_lists_keep_newer`, `model_for_the_provider_shown`, `newer_account_used`
+
+- [ ] T005 [US2] Tests models_panel_keeps_newer (one row per control), host_lists_keep_newer, model_for_the_provider_shown, newer_account_used and the control local_values_survive_typing in tests/gui/test_mg4318_settings_keep_newer.cpp
+- [ ] T006 [US2] In src/gui/panels.h and .cpp: `editProvider` and `editNetwork` read the stored settings, change one setting, store and show; every setter uses them; limits one by one; list entries found by host and port; the local values survive a passing output limit (research D5)
+
+## Phase 5: User Story 3 - The provider parameters leave newer limits alone (P1)
+
+**Goal**: FR-004, FR-008. **Independent test**: `parameters_keep_newer`, `parameters_shown_in_models_panel`
+
+- [ ] T007 [US3] Tests parameters_keep_newer (2 rows), parameters_shown_in_models_panel and the control reset_sets_all_limits in tests/gui/test_mg4318_settings_keep_newer.cpp
+- [ ] T008 [US3] In include/midigenesis/qt/provider_parameters.h and src/qt/provider_parameters.cpp: `applyChanges` starts from the stored overrides and passes on only the limits of the changed parameters
+- [ ] T009 [US3] In src/gui/provider_parameters_panel.h and .cpp: Apply hands over only the editors the person changed
+- [ ] T010 [US3] In src/gui/settings_window.cpp and src/gui/ai_connection.cpp: the Models panel reads the settings again after Apply and Reset
+
+## Phase 6: User Story 4 - The Provider studio leaves newer limits alone (P2)
+
+**Goal**: FR-005. **Independent test**: `provider_studio_keeps_newer`
+
+- [ ] T011 [US4] Tests provider_studio_keeps_newer (one row per control) and the control last_press_wins (3 pages) in tests/gui/test_mg4318_settings_keep_newer.cpp
+- [ ] T012 [US4] In src/gui/provider_studio.h and .cpp: `edit` starts from the stored preferences; every setter uses it; limits and sharing one by one; a demo mode beside a real provider is cleared in the store
+
+## Phase 7: Polish and proof
+
+- [ ] T013 Run on the commit with the tests only: the 9 tests named in quickstart.md fail and the 4 controls pass (log)
+- [ ] T014 Run on the fix: all 13 tests pass (log)
+- [ ] T015 Write the 6 planted faults of quickstart.md as patches in C:/GIT/MidiGenesis-tmp/spec-handover and check that each applies
+- [ ] T016 Run each planted fault: the named tests fail (log)
+- [ ] T017 Run the neighbours of quickstart.md (log)
+- [ ] T018 Name the passages of docs/guides that could change in specs/4318-mg-4318-settings-pages-keep-newer-values/plan.md (Public pages)
+
+## Dependencies
+
+T001 before all other tests. T003, T005, T007 and T011 are one commit, before T004, T006, T008 to T010 and T012. The four stories do not
+depend on each other. T013 needs that commit, T014 to T017 need all fixes. No task is marked parallel: the tests share one file.
+
+## Implementation strategy
+
+One commit with the tests, then one commit per page in the order of the stories. Story 1 alone already repairs the four saves that were
+found first.
