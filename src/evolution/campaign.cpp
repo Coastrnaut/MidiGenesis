@@ -166,9 +166,32 @@ Result<CampaignReport> execute(const CampaignConfig& cfg, const std::string& dir
         }
         const CampaignGuardVerdict selected = campaignGuardVerdict(er.best.comp, analysis::computeMetrics(er.best.comp), ceiling);
         if (cfg.guard && selected.flagged) {  // reject and record: no repair, no fallback selection
-            (void)persist();
-            return R::fail("campaign.job_failed", "job '" + job.id + "': no candidate passed the guards (" + std::to_string(guard.flaggedTotal()) +
-                                                      " flagged; best: " + selected.codes.front() + ")");
+            // MG-4180: the job is recorded as rejected (codes, guard block, no song) and the campaign goes on; a resume
+            // skips it. Write faults below still stop the campaign.
+            JobResult res;
+            res.id = job.id;
+            res.generationsRun = er.generationsRun;
+            res.stopReason = er.stopReason;
+            res.wallSeconds = since(j0);
+            res.guard = "on";
+            res.flagged = static_cast<int>(guard.flaggedTotal());
+            res.status = "rejected";
+            res.codes = selected.codes;
+            Json rj = jobResultToJson(res);
+            rj["guard"] = guard.toJson(er.best.id, selected);
+            rj["schema"] = "midigenesis.campaign-job";
+            rj["request"] = exporter::requestToJson(job.request);
+            rj["evolutionSeed"] = job.evolutionSeed;
+            rj["weightProfile"] = profileName(job);
+            std::error_code dirErr;
+            fs::create_directories(pathFromUtf8(join(dir, "jobs", job.id)), dirErr);
+            if (auto st = writeTextAtomic(join(dir, "jobs", job.id) + "/result.json", rj.dump(1), false); !st) return st.error();
+            cp.completed.push_back(res);
+            done.insert(job.id);
+            ++session.jobsRun;
+            if (auto st = persist(); !st) return st.error();
+            if (opt.onJobDone) opt.onJobDone(res, static_cast<int>(cp.completed.size()), static_cast<int>(cfg.jobs.size()));
+            continue;
         }
         const auto bytes = midi::writeSmf(midi::compositionToSmf(er.best.comp));
         std::error_code fsErr;
@@ -208,7 +231,10 @@ Result<CampaignReport> execute(const CampaignConfig& cfg, const std::string& dir
     rep.stopReason = stop;
     rep.status = stop == "complete" ? "complete" : "interrupted";
     rep.jobsTotal = static_cast<int>(cfg.jobs.size());
-    rep.jobsCompleted = static_cast<int>(cp.completed.size());
+    for (const auto& r : cp.completed) {  // MG-4180: jobsCompleted counts jobs with a song; rejected ones are listed apart
+        if (r.status == "rejected") ++rep.jobsRejected;
+        else ++rep.jobsCompleted;
+    }
     rep.jobsRunThisSession = session.jobsRun;
     rep.resumed = resumed;
     rep.session = session;
@@ -216,7 +242,12 @@ Result<CampaignReport> execute(const CampaignConfig& cfg, const std::string& dir
     rep.configSha256 = cp.configSha256;
     std::map<std::string, JobResult> byId;
     for (const auto& r : cp.completed) byId[r.id] = r;
-    for (const auto& job : cfg.jobs) { auto it = byId.find(job.id); if (it != byId.end()) rep.jobs.push_back(it->second); }
+    for (const auto& job : cfg.jobs) {
+        auto it = byId.find(job.id);
+        if (it == byId.end()) continue;
+        rep.jobs.push_back(it->second);
+        if (it->second.status == "rejected") rep.rejected.push_back(it->second);  // MG-4180, in job order
+    }
     addTotals(rep);
     if (auto st = writeTextAtomic(join(dir, "campaign_report.json"), reportToJson(rep).dump(1), false); !st) return st.error();
     return rep;
@@ -372,6 +403,15 @@ Json reportToJson(const CampaignReport& r) {
     j["jobsTotal"] = r.jobsTotal;
     j["jobsCompleted"] = r.jobsCompleted;
     j["jobsRunThisSession"] = r.jobsRunThisSession;
+    if (r.jobsRejected > 0) {  // MG-4180: only then, so reports without a rejection keep their bytes
+        j["jobsRejected"] = r.jobsRejected;
+        Json rej = Json::array();
+        for (const auto& x : r.rejected) {
+            Json codes = Json::array(); for (const auto& c : x.codes) codes.push(c);
+            rej.push(Json(JsonObject{{"id", Json(x.id)}, {"codes", codes}}));
+        }
+        j["rejected"] = rej;
+    }
     j["resumed"] = r.resumed;
     j["configSha256"] = r.configSha256;
     j["session"] = sessionToJson(r.session);
@@ -381,7 +421,10 @@ Json reportToJson(const CampaignReport& r) {
     j["totals"] = tot;
     Json jobs = Json::array();
     double best = -1; std::string bestId;
-    for (const auto& x : r.jobs) { jobs.push(jobResultToJson(x)); if (x.bestScore > best) { best = x.bestScore; bestId = x.id; } }
+    for (const auto& x : r.jobs) {
+        jobs.push(jobResultToJson(x));
+        if (x.status != "rejected" && x.bestScore > best) { best = x.bestScore; bestId = x.id; }  // MG-4180: done jobs only
+    }
     j["jobs"] = jobs;
     if (!bestId.empty()) j["bestJob"] = Json(JsonObject{{"id", Json(bestId)}, {"score", Json(best)}});
     j["note"] = "Wall and CPU times are measured for this process on this machine (CPU = process user+kernel time). "
