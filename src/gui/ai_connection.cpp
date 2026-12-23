@@ -650,7 +650,8 @@ LocalModelOfferDialog::LocalModelOfferDialog(const qt::LocalModelOffer& offer, S
         auto* note = new QLabel(
             ask ? tr("You have turned on Claude Code, which sends to Anthropic. Which one do you want?\n\n"
                      "The local model only: this sets the network mode to \"Local only\", and Claude Code is not used until you allow it "
-                     "(choose Approved remote in Models > Network mode).\n\n"
+                     "(choose Approved remote in Models > Network mode). A song or request that Claude Code is running then ends; it "
+                     "may be charged and is not sent again.\n\n"
                      "The local model and Claude Code: this sets the network mode to \"Approved remote\". Claude Code and the online "
                      "providers on your list may then be used.")
                 : tr("Using it sets the network mode to \"Local only\": only models on this computer or on an approved local server are "

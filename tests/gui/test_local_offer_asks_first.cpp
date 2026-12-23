@@ -163,6 +163,8 @@ private slots:
             const QString text = textOf(dlg);
             QVERIFY2(text.contains("You have turned on Claude Code") && text.contains("Local only") && text.contains("Approved remote"),
                      qPrintable(text));
+            // Said before the person agrees: a song that Claude Code is making ends with the first answer.
+            QVERIFY2(text.contains("song or request that Claude Code is running then ends") && text.contains("may be charged"), qPrintable(text));
             // Neither answer may be given by pressing Enter without reading.
             QVERIFY(!dlg->useButton()->isDefault() && !dlg->useButton()->autoDefault());
             QVERIFY(!both(dlg)->isDefault() && !both(dlg)->autoDefault());
