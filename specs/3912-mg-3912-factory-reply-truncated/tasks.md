@@ -47,15 +47,15 @@
 - [x] T026 [US4] The warning for effort `max` without the setting in src/ai/factory/factory_spec.cpp and src/cli/factory_batch_cli.cpp; tests of the words, of the unchanged `run.json`, request and plan hash in the same two test files; docs/cli/README.md (FR-027)
 - [ ] T027 [US4] The same words in the studio's plan views: src/gui/factory_run_page.cpp and src/gui/factory_ask_view.cpp; test in tests/gui/test_factory_panel.cpp (FR-027)
 - [x] T028 [US5] The warning for a join at a line end in src/ai/factory/factory_cells.cpp, and for a post of the imported text in src/orchestration/factory_post.cpp; tests of a line-end join, a join inside a line and a one-reply song in tests/core_standalone/factory_run_check.cpp and tests/cli/factory_from_cell.cmake (FR-021)
-- [x] T029 [US5] The words that tell who accepted a join (nobody yet, the BAR rule, a person), the mark `joined.bar_rule`, and `accept-join` for a join at a line end, in src/ai/factory/factory_join.cpp, factory_run.cpp and factory_cells.cpp; tests in tests/core_standalone/factory_run_check.cpp, tests/cli/factory_from_cell.cmake and tests/cli/factory/test_factory_cli_route.cpp (FR-021, FR-023)
+- [ ] T029 [US5] The words that tell who accepted a join (nobody yet, the BAR rule, a person), the mark `joined.bar_rule`, and `accept-join` for a join at a line end, in src/ai/factory/factory_join.cpp, factory_run.cpp and factory_cells.cpp; tests in tests/core_standalone/factory_run_check.cpp, tests/cli/factory_from_cell.cmake and tests/cli/factory/test_factory_cli_route.cpp (FR-021, FR-023)
 - [x] T017 [US5] Tests: import and post of a planted two-part song, three refusals, unchanged plain import in tests/cli/factory_from_cell.cmake; limit error with its own code and failed save in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp; run them once against a planted build that reads reply.txt (SC-006)
 - [x] T018 [US5] docs/cli/README.md: what an import and a post read, and the new codes (FR-006)
 
 ## Phase 7: The BAR rule and a person's acceptance
 
 - [x] T019 [US4] The BAR rule, exact joins, seam lines and the message with the marked seam in src/ai/factory/factory_join.cpp (FR-013, FR-022)
-- [x] T020 [US5] `offerJoin`, `acceptJoin` and `withAcceptedJoin` in src/ai/factory/factory_cells.cpp; `factory accept-join` in src/cli/factory_batch_cli.cpp; used by the import, the post, the provenance record and src/gui/factory_ask_view.cpp (FR-023)
-- [x] T021 [US5] The marks in src/ai/factory/factory_run.cpp, src/orchestration/factory_from_cell.cpp, factory_post.cpp and factory_songs.cpp (FR-024)
+- [ ] T020 [US5] `offerJoin`, `acceptJoin` and `withAcceptedJoin` in src/ai/factory/factory_cells.cpp; `factory accept-join` in src/cli/factory_batch_cli.cpp; used by the import, the post, the provenance record and src/gui/factory_ask_view.cpp (FR-023)
+- [ ] T021 [US5] The marks in src/ai/factory/factory_run.cpp, src/orchestration/factory_from_cell.cpp, factory_post.cpp and factory_songs.cpp (FR-024)
 - [x] T030 [US4] Repeated lines at a seam: which are joined once and which hold the cell, the lines taken out in the record and the warning, in src/ai/factory/factory_join.cpp, factory_run.cpp and factory_cells.cpp; tests in tests/core_standalone/factory_run_check.cpp; run once against the rule of before, which must fail (FR-028)
 - [x] T022 Tests with synthetic charts in tests/core_standalone/factory_run_check.cpp and the acceptance in tests/cli/factory_from_cell.cmake; run once against a planted build without the BAR rule
 - [x] T023 docs/cli/README.md: the BAR rule and `factory accept-join` (FR-006)

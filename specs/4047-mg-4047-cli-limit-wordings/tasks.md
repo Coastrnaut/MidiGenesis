@@ -31,7 +31,7 @@ A task is ticked only after its tests have run.
 **Independent test**: one planted run per kind; an interleave of two models.
 
 - [x] T008 [US2] Run codes, messages and the record's `limit` in src/ai/factory/factory_run.cpp (FR-006)
-- [x] T009 [US2] `sessionLimitUntil` and the hold before a known reset time, at most six hours after the attempt, in src/ai/factory/factory_run.cpp and include/midigenesis/ai/factory.h (FR-007)
+- [ ] T009 [US2] `sessionLimitUntil` and the hold before a known reset time, at most six hours after the attempt, in src/ai/factory/factory_run.cpp and include/midigenesis/ai/factory.h (FR-007)
 - [x] T010 [US2] Arms of a limited model stop, the others go on; the hold for all runs of the plan, in src/ai/factory/factory_interleave.cpp (FR-007, FR-008)
 - [x] T011 [US2] Tests in tests/core_standalone/factory_run_check.cpp and tests/core_standalone/factory_interleave_check.cpp (SC-004, SC-005, SC-006)
 
