@@ -19,6 +19,7 @@
 #include <string_view>
 #include <tuple>
 
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/workspace/damage_context.h"
 #include "write_guard.h"
@@ -698,6 +699,8 @@ int cmdExport(Ctx& c, const Args& a) {
     if (!svc.ok()) return refuse(c, svc.error());
     auto snap = a.has("revision") ? svc->snapshotAt(a.get("revision")) : svc->snapshot(a.get("branch", "main"));
     if (!snap.ok()) return refuse(c, snap.error());
+    const PrivateMarks marks = svc->presentPrivateMarks().marks;  // MG-4340: an older version or a draft goes out with the present marks
+    snap->envelope.score = withPresentPrivateMarks(std::move(snap->envelope.score), marks);
     const Composition& score = snap->envelope.score;
 
     std::string bytes;
@@ -715,6 +718,8 @@ int cmdExport(Ctx& c, const Args& a) {
     if (auto s = writeTextAtomic(pathToUtf8(target), bytes, false); !s.ok())
         return refuse(c, {"ws.cli.io", s.error().message + "; the workspace was not changed"}, kExitIo);
     exporter::printMidiExportReport(c.err, pathToUtf8(target.filename()), midiReport);  // MG-830 (nothing when empty)
+    const std::string note = privateFileNote(marks);
+    if (!note.empty()) c.err << "private_parts: " << note << "\n";
     if (c.json) {
         Json j = Json::object();
         j["ok"] = true;
@@ -723,6 +728,7 @@ int cmdExport(Ctx& c, const Args& a) {
         j["format"] = format;
         j["bytes"] = Json(static_cast<std::uint64_t>(bytes.size()));
         if (format == "mid") j["export_report"] = exporter::midiExportReportJson(midiReport);  // MG-830
+        if (!note.empty()) j["private_parts"] = note;
         c.out << j.dump(1) << "\n";
     } else {
         c.out << "exported version #" << snap->revision.sequence << " " << snap->revision.id.str() << " as " << format << " ("
@@ -829,10 +835,14 @@ int exportWholeSong(Ctx& c, const std::string& dir, const fs::path& target, bool
     if (!report->folderNotFlushed.empty())
         c.err << "warning: the archive is complete, but its folder could not be saved to the disk yet (" << report->folderNotFlushed
               << "); after a power failure it may be missing\n";
+    std::string note;  // MG-4340
+    if (auto svc = WorkspaceService::open(*opened->store); svc.ok()) note = privateFileNote(svc->presentPrivateMarks().marks);
+    if (!note.empty()) c.err << "private_parts: " << note << "\n";
     if (c.json) {
         Json j = Json::object();
         j["ok"] = true;
         j["format"] = "archive";
+        if (!note.empty()) j["private_parts"] = note;
         if (compact) j["compact"] = true;
         j["leftOut"] = kLeftOutOfArchive;
         j["bytes"] = Json(report->bytes);

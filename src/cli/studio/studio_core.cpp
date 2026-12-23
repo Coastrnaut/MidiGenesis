@@ -17,6 +17,7 @@
 #include <set>
 #include <sstream>
 
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/analysis/corpus.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/paths.h"
@@ -1205,6 +1206,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         }
 
         auto result = row->handler(inv);
+        if (result.ok() && !songless && inv.params["out"].isString() && !inv.params["out"].asString().empty())  // MG-4340
+            if (const std::string note = privateFileNote(svc->presentPrivateMarks().marks); !note.empty()) inv.warnings.push_back("private_parts: " + note);
         for (auto& w : inv.warnings) o.warnings.push_back(std::move(w));
         if (!songless) fillHead(*svc, inv.branch(), o);
         if (!result.ok()) {

@@ -9,6 +9,7 @@
 
 #include "studio_core.h"
 
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
@@ -66,6 +67,7 @@ Result<Json> cmdSnapshot(Invocation& inv) {
         return Result<Json>::fail("studio.usage.snapshot", "give either --branch or --revision, not both");
     auto snap = rev.isString() ? svc.snapshotAt(rev.asString()) : svc.snapshot(inv.branch());
     if (!snap.ok()) return fromError(snap.error());
+    if (inv.params["out"].isString()) snap->envelope.score = ws::withPresentPrivateMarks(std::move(snap->envelope.score), svc.presentPrivateMarks().marks);  // MG-4340
     const Composition& score = snap->envelope.score;
     Json j = headJson(snap.value());
     j["score_hash"] = snap->revision.scoreHash;

@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 
 #include "import_preview_dialog.h"
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/analysis/import_preview.h"
 #include "dock_reach.h"  // MG-1660
 #include "focus_ring.h"  // MG-2557
@@ -2284,7 +2285,7 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     if (ws::WorkspaceService* svc = doc_->workspaceService()) {  // MG-3832: the plan and the request that wrote it, while the window still shows that plan
         const auto& md = doc_->comp().metadata;
         const auto shown = md.find(ws::kPlanMirrorKey);
-        if (auto head = svc->snapshot(doc_->activeBranch().toStdString()); head.ok() && shown != md.end() && ws::planViewOf(head->envelope).planText == shown->second)
+        if (auto head = svc->snapshot(doc_->activeBranch().toStdString()); head.ok() && shown != md.end() && withoutPrivateLine(ws::planViewOf(head->envelope).planText) == shown->second)
             opt.recordedPlan = ws::recordedPlanOf(*svc, head.value());
     }
     auto r = exporter::exportBundle(doc_->comp(), req ? &*req : nullptr, parentDir.toStdString(), name.toStdString(), opt);

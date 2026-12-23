@@ -129,6 +129,17 @@ PresentPrivateMarks presentPrivateMarks(StoreReader& reader, const WorkspaceId& 
     return out;
 }
 
+Composition withPresentPrivateMarks(Composition song, const PrivateMarks& present) {
+    const PrivateMarks own = privateMarksOf(song);
+    if (!present.any() || own.state == PrivateState::Unreadable) return song;
+    if (present.state == PrivateState::Unreadable) {
+        song.metadata[kPrivateMarksKey] = "unreadable";
+        return song;
+    }
+    if (!setPrivateMarks(song, joinPrivateMarks(own, present).marks).ok()) song.metadata[kPrivateMarksKey] = "unreadable";
+    return song;
+}
+
 PrivateMarks presentPrivateMarksFrom(const WorkspaceStore::ReadingOpener& open) {
     if (!open) return unreadable();
     auto store = open();

@@ -24,6 +24,10 @@ struct PresentPrivateMarks {
 // From one snapshot of the store. Never fails: a store that can't be read gives Unreadable.
 PresentPrivateMarks presentPrivateMarks(StoreReader& reader, const WorkspaceId& workspace);
 
+// The song as it goes into a file or a song of its own: with its own marks and the present ones, which an older version or a draft
+// may not have. Without marks nothing changes.
+Composition withPresentPrivateMarks(Composition song, const PrivateMarks& present);
+
 // The present marks through a store opened just for this question. Never fails: see above.
 PrivateMarks presentPrivateMarksFrom(const WorkspaceStore::ReadingOpener& open);
 

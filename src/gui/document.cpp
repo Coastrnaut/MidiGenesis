@@ -15,6 +15,7 @@
 #include <mutex>
 #include <thread>
 
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/recovery_take.h"
@@ -949,7 +950,7 @@ StudioDocument::PlanStatus StudioDocument::planStatus() const {
     }
     if (auto it = comp_.metadata.find(ws::kPlanMirrorKey); it != comp_.metadata.end()) {
         s.state = QStringLiteral("legacy");
-        s.planText = qs(it->second);
+        s.planText = qs(hasPrivateMarks(comp_) ? withPrivateLine(it->second) : it->second);  // MG-4340
     }
     return s;
 }
