@@ -154,7 +154,8 @@ counted places together still give each version-1 value.
 
 - **Finding**: a place the version-1 formula counts that is what its rule says (unchanged form).
 - **Counted place**: a place the version-1 formula counts that is not reported as a finding, with its rule id, the
-  place, the parts and a mark ("crossed parts", "repeated, then resolved", "repeated").
+  place, the parts and a mark ("crossed parts", "repeated, then resolved", "repeated"; written `crossed_parts`,
+  `repeated_then_resolved`, `repeated` in the check's machine-readable output).
 
 ## Success Criteria *(mandatory)*
 
