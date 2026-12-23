@@ -357,7 +357,7 @@ std::optional<StudioAiConnection::Route> StudioAiConnection::offeredCloudRoute(c
     qt::ProviderSettings cloud = local;
     cloud.provider = qt::ProviderChoice::Claude;
     if (qt::loadNetworkSettings(*openSettings(settingsFile_)).mode != qt::NetworkMode::ApprovedRemote || !qt::validateModelId(cloud.claudeModel).ok() ||
-        !store_->read(QString::fromLatin1(qt::kClaudeCredentialTarget)))
+        !qt::readClaudeKey(*store_, QString::fromLatin1(qt::kClaudeCredentialTarget)).ok())
         return std::nullopt;  // Claude is not set up, or the person keeps the studio on this computer
     if (policy_->mode() == mg::ai::OfferMode::Offline || policy_->mode() == mg::ai::OfferMode::Offered) return std::nullopt;
     (void)policy_->fallback(mg::ai::FallbackReason::ConnectionFailed);  // the status announced it when it happened
