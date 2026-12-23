@@ -383,6 +383,19 @@ void retireCase() {
            stopped.failureText == "the AI connection was set to Offline" && p4->seen.size() == 1);
     EXPECT(r4->send(kProject, kText).failureCode == "route.api.retired" && p4->seen.size() == 1);
 
+    // MG-4260 FR-032 with MG-4227's watch (converge T065): retired with its reason, and the call ends as a network failure of
+    // its own: the setting is named, the transport's words follow, nothing is sent again.
+    // [planted: the reason is asked only for a cancelled call -> net.uncertain_delivery]
+    auto p6 = std::make_shared<ScriptProvider>();
+    p6->script = {failReply(FailureKind::Network, "net.uncertain_delivery", 0)};
+    auto r6 = make(p6, options(freshDir("retire_why_network")));
+    EXPECT(r6->grantConsent(kProject).ok());
+    p6->during = [&] { r6->retire("the AI connection was set to Offline"); };
+    const SendOutcome named = r6->send(kProject, kText);
+    EXPECT(named.cancelled && named.failureCode == "route.api.stopped_by_settings" &&
+           named.failureText.rfind("the AI connection was set to Offline (net.uncertain_delivery", 0) == 0 && p6->seen.size() == 1);
+    EXPECT(r6->send(kProject, kText).failureCode == "route.api.retired" && p6->seen.size() == 1);
+
     // Merge of MG-4227 and MG-4260 ("Meaning" 1): a changed cap only refuses new sends; the person's Cancel after it, with an
     // answer that came whole, is still a Cancel.
     auto p5 = std::make_shared<ScriptProvider>();

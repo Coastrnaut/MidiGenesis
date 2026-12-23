@@ -351,7 +351,20 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
             settle = SettleOutcome::Charged;
             charge = *out.costMicros;
         }
-        if (settle == SettleOutcome::SpendRefused) {
+        // MG-4260 FR-032 (converge T065): a setting retired the route with its reason (Offline, Local only, a host taken off
+        // the list), and the call then ended as a failure of its own, for example MG-4227's watch aborting it
+        // (net.uncertain_delivery): the window names the setting, with the transport's words after it. Booked as before.
+        std::string why;
+        if (stoppedBySettings && settle != SettleOutcome::SpendRefused) {
+            std::lock_guard<std::mutex> l(m_);
+            why = retiredWhy_;
+        }
+        if (!why.empty()) {
+            out.cancelled = true;
+            out.outcome = "cancelled";
+            out.failureText = r.failure.message.empty() ? why : why + " (" + out.failureCode + ": " + r.failure.message + ")";
+            out.failureCode = "route.api.stopped_by_settings";
+        } else if (settle == SettleOutcome::SpendRefused) {
             out.outcome = "spend_refused";
             std::lock_guard<std::mutex> l(m_);
             stopped_ = true;
