@@ -406,24 +406,22 @@ private slots:
     }
 
     // The save is under way when an action waits for it: the words name the edit. A second connection holds the
-    // database's write lock, so the save is certainly still running.
+    // database's write lock, so the save is certainly still running; the note's own lock then refuses it.
     void namesAnEditOnItsWay() {
         QTemporaryDir dir;
         const QString folder = dir.filePath("song.mgworkspace");
         StudioDocument doc;
         QVERIFY(doc.attachWorkspace(folder).ok());
         doc.setComposition(mgtest::modeSong(), "seed");
+        QVERIFY(doc.apply("lock", [](Composition& c) {
+            lastNote(c).locked = true;
+            return okStatus();
+        }));
+        QVERIFY(doc.flushAutosave());
         QVERIFY(doc.setAutosaveOptions({100, 2000}).ok());
         QVERIFY(doc.storesOffUiThread());
         auto store = ws::SqliteWorkspaceStore::open((folder + "/" + ws::kDatabaseFileName).toStdString(), ws::SqliteOptions{});
         QVERIFY(store.ok());
-        auto svc = ws::WorkspaceService::open(*store.value());
-        QVERIFY(svc.ok());
-        auto other = ws::DocumentBridge::attach(svc.value());
-        QVERIFY(other.ok());
-        Composition theirs = other->score();
-        theirs.title += " (other writer)";
-        QVERIFY(other->edit(theirs, "other writer").ok());
         {
             auto writeLock = store.value()->write();
             QVERIFY(writeLock.ok());
