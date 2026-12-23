@@ -577,9 +577,10 @@ set_tests_properties(governance.r6_boundary_transition_heldout PROPERTIES TIMEOU
 # emptied by governance.r8_test_temp_reset, fixture mg_test_temp) and
 # through the stamp runner, which writes <build>/temp-leak/<name>.ran. governance.temp_leak runs after them (DEPENDS,
 # ordering only) and judges each subject that ran in this ctest invocation from its root; a subject without a current
-# stamp (a filtered run, or the check run alone) is re-run against a private folder as before. research.r6_e51 is
-# extended-tier (MG-1014/1087), so its check is governance.temp_leak_extended in that tier. The subject lists
-# MG_TEMP_LEAK_SUBJECTS and MG_TEMP_LEAK_EXTENDED_SUBJECTS are in tests/cmake/MidiGenesisParamTests.cmake. A subject
+# stamp (a filtered run, or the check run alone) is re-run against a private folder as before. research.r6_e51 and the
+# comparison tests of E04, E50, E56 and E58 (MG-4426) are extended-tier (MG-1014/1087), so their check is
+# governance.temp_leak_extended in that tier. The subject lists MG_TEMP_LEAK_SUBJECTS and
+# MG_TEMP_LEAK_EXTENDED_SUBJECTS are in tests/cmake/MidiGenesisParamTests.cmake. A subject
 # missing from a build is not judged (the core build has few).
 set(_mg_temp_leak_tests ${MG_TEMP_LEAK_SUBJECTS})
 list(JOIN _mg_temp_leak_tests "|" _mg_temp_leak_re)
@@ -587,9 +588,11 @@ string(REPLACE "." "\." _mg_temp_leak_re "${_mg_temp_leak_re}")
 add_test(NAME governance.temp_leak COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD=${CMAKE_BINARY_DIR}"
          "-DCONFIG=$<CONFIG>" "-DWORK=${CMAKE_BINARY_DIR}/temp_leak" "-DROOT=${CMAKE_SOURCE_DIR}" "-DTESTS=^(${_mg_temp_leak_re})$"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/temp_leak.cmake")
+list(JOIN MG_TEMP_LEAK_EXTENDED_SUBJECTS "|" _mg_temp_leak_ext_re)
+string(REPLACE "." "\." _mg_temp_leak_ext_re "${_mg_temp_leak_ext_re}")
 add_test(NAME governance.temp_leak_extended COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}"
          "-DBUILD=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>" "-DWORK=${CMAKE_BINARY_DIR}/temp_leak_extended"
-         "-DROOT=${CMAKE_SOURCE_DIR}" "-DTESTS=^research\.r6_e51$"
+         "-DROOT=${CMAKE_SOURCE_DIR}" "-DTESTS=^(${_mg_temp_leak_ext_re})$"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/temp_leak.cmake")
 # (tier entry: tests/tiers.cmake, extended)
 # MG-1199 US2: planted subjects (a leaked file, a leaked child process holding a file open, a clean one, a stale stamp)
@@ -671,6 +674,7 @@ foreach(_mg_tlc governance.temp_leak governance.temp_leak_extended)
     set_tests_properties(${_mg_tlc} PROPERTIES LABELS governance TIMEOUT 1800 PASS_REGULAR_EXPRESSION "temp_leak: OK"
                          FIXTURES_REQUIRED mg_test_temp)
 endforeach()
+set_tests_properties(governance.temp_leak_extended PROPERTIES TIMEOUT 7200)  # run alone, it runs all five subjects
 if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)
     # The subjects live in several directories, some processed after this one: once the top-level directory is done,
     # walk every directory and prepare each subject (set_property TEST ... DIRECTORY, CMake 3.28).

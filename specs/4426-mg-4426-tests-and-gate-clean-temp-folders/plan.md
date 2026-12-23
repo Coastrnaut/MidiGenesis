@@ -20,7 +20,7 @@ holds. The gate does the same with one folder for all its steps. Four Python tes
 **Storage**: run folder `<temp>/mgt-<program hash>-<process>` with the note `mg-run`; gate `<temp>/mgg-<time>` with `gate-run`
 
 **Testing**: CTest `core.test_temp_root` (script over a real runner with a planted probe program),
-`governance.r6_gate_temp` (planted gates in a made-up repository), `governance.r6_temp_old_side` (the four Python files)
+`governance.r6_gate_temp` (planted gates in a made-up repository), `governance.temp_leak_extended` (the four Python tests become its subjects)
 
 **Target Platform**: Windows x64, Linux, macOS
 

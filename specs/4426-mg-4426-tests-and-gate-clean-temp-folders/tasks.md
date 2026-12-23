@@ -47,10 +47,11 @@ test in its own work folder; a protected name is put together at run time. A box
 
 **Goal**: the old side's folder goes in every case.
 
-**Independent Test**: tests/governance/temp_old_side_test.cmake.
+**Independent Test**: governance.temp_leak_extended runs or judges the four tests in a temporary folder of their own and
+fails when one leaves something there.
 
-- [ ] T011 [P] [US4] tests/governance/temp_old_side_test.cmake: the `finally` part of `pair_run` in the four files removes the old side also with `keep`
-- [ ] T012 [P] [US4] tests/r6/e04/test_e04_entry.py, tests/r6/e50/test_e50_entry.py, tests/r6/e56/test_e56_entry.py, tests/r6/e58/test_e58_entry.py: remove it (FR-015)
+- [ ] T011 [P] [US4] tests/cmake/MidiGenesisParamTests.cmake, tests/evidence/entries/CMakeLists.txt, tests/governance/CMakeLists.txt: the four tests become subjects of the existing leak check governance.temp_leak_extended (needs a build)
+- [x] T012 [P] [US4] tests/r6/e04/test_e04_entry.py, tests/r6/e50/test_e50_entry.py, tests/r6/e56/test_e56_entry.py, tests/r6/e58/test_e58_entry.py: remove it (FR-015). Run with stand-ins 2026-12-23: before, all four leave `r7_e??_old_*`; after, none does and the new side is still there for the caller
 
 ## Phase 7: Polish
 
