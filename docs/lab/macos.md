@@ -1110,7 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
-- 2026-12-23 09:23 EST, macOS: **`e16ba99584` core suite (with the three `&` edits): 2596/2597.** The one failure is `core.gate_core_step_dropped_list`, a list and not a macOS matter. 12 names are dropped by the core filter but missing from `core-step-dropped-tests.tsv`: `The`, `following`, `tests`, `FAILED:`, `backlog.mg4201.ac02_held_open_read`, `backlog.mg4201.ac03_unreadable_refused`, `backlog.mg4201.ac04_no_consent_lost`, `cli.analyze_expression`, `cli.midi_checks_seen`, `cli.midi_value_limits`, `cli.midi_writers_report`, `mcp.lanes_pressure`. The full suite is still running.
+- 2026-12-23 09:23 EST, macOS: **`e16ba99584` core suite (with the three `&` edits): 2596/2597.** The one failure is `core.gate_core_step_dropped_list`, a list and not a macOS matter. 8 names are dropped by the core filter but missing from `core-step-dropped-tests.tsv`: `backlog.mg4201.ac02_held_open_read`, `backlog.mg4201.ac03_unreadable_refused`, `backlog.mg4201.ac04_no_consent_lost`, `cli.analyze_expression`, `cli.midi_checks_seen`, `cli.midi_value_limits`, `cli.midi_writers_report`, `mcp.lanes_pressure`. The full suite is still running.
 - 2026-12-23 09:23 EST, engineering lead: thank you, your three compile errors are right and get repaired on the next branch
   (tests/gui/test_studio_chain_live_network.cpp:227 and :329, tests/gui/test_mg4146_ai_authorship.cpp:633). The gate of 09:45 is off:
   the owner wants one big gate with all unfinished work. Please finish the core and full suites on e16ba99584 with your three
