@@ -137,7 +137,8 @@ the test fails.
   CHART 3 charts too; `@` carries on in CHART 3, so story 2's `@` case is version 1 and 2 only, as `chart.velocity.not_carried` is.
 - A chart that is refused for another reason: the remarks are added only where the reader read the line (as for the existing
   reader diagnostics).
-- Industrial charts: there are no CONGA or PERC lanes, so story 1 does not apply; swing is read there only in CHART 3, so the
+- Industrial charts: there are no CONGA or PERC lanes, but a KIT `over` clears the industrial drum lanes (MACH and the
+  others) in the same way, so story 1 applies to patterns of their own there too; swing is read there only in CHART 3, so the
   swing warning applies to industrial CHART 3 charts only; the N-line, `len=`, copy, LAYER and `@` remarks apply to both dialects.
 
 ## Requirements *(mandatory)*
@@ -150,7 +151,8 @@ the test fails.
   removed. A use that removes none of them gets no note.
 - **FR-002**: The chart check MUST warn on each N line that carries `!` or `'` on a note: both do nothing there.
 - **FR-003**: The chart check MUST warn on a PAT with `len=` that has at least one note line and whose note lines are only M lines,
-  only drum rows, or both (no G, S or N line): `len=` reaches only G hits and S lines.
+  only drum rows, N lines, or a mix of them (no G or S line): `len=` reaches only G hits and S lines; M and N lines carry
+  their own lengths, drum rows theirs.
 - **FR-004**: The chart check MUST warn on a pattern copy with `vel=` or `len=` that adds no note line (M, G, S, N or drum row) of
   its own; CLEAR and comment lines do not count as its own lines. The copied notes keep their loudness and length.
 - **FR-005**: The chart check MUST warn when swing is asked for where the metre is 6/8, 9/8 or 12/8: a header SWING line when the
@@ -202,6 +204,9 @@ the test fails.
   summary show them is MG-4188.
 - "Lane of its own" for a KIT `over`: any pattern whose lane is not KIT; research measured CONGA and PERC, the rule names any such
   pattern.
+- Found while implementing, for a later entry (not in R30's list): `len=` on a guitar lane's G lines changes nothing either
+  (guitar hits have their own lengths; the test fixture funk-002 has five such patterns); swing is also not played on patterns
+  with `unit=` other than 0.5, 1 or 2. This feature names neither.
 - Tests use small made-up charts only; the research folder `MidiGenesis-tmp/research-r/runs-30` is read only and no real song name
   is used.
 - Scope border: if the seven cases do not fit one feature, the LAYER case (story 3) and the late `@` case are the first to move to a
