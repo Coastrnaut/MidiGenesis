@@ -44,6 +44,7 @@
 #include "midigenesis/workspace/revision_restore.h"
 #include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/storage_budget.h"
 #include "midigenesis/workspace/store.h"
 #include "midigenesis/workspace/utc_time.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -738,6 +739,27 @@ int modeGolden(const fs::path& root, const fs::path& scratch, const fs::path& tr
     };
     cases.push_back({"lock add", [lockState] { return lockState(false); }});
     cases.push_back({"lock remove", [lockState] { return lockState(true); }});
+    // MG-4263: the preview and the removal of one assistant's draft: the code of the plan, then what is left.
+    cases.push_back({"storage cleanup", [] {
+                         Fixture a, b;
+                         RunOut shown = studio({"studio", "storage", "cleanup", "--drafts", a.candidate}, a.store);
+                         EXPECT(shown.code == 0, "storage cleanup preview through the CLI " + describe(shown));
+                         const std::string code = shown.result()["plan"]["code"].asString();
+                         RunOut gone = studio({"studio", "storage", "cleanup", "--drafts", a.candidate, "--confirm", code}, a.store);
+                         EXPECT(gone.code == 0 && gone.result()["removed"].asBool(), "storage cleanup through the CLI " + describe(gone));
+                         const std::string cli = code + (a.hashAt(a.candidate) == "?" ? " removed" : " kept");
+                         std::string direct;
+                         auto svc = b.service();
+                         {
+                             auto rd = b.store->read();
+                             if (rd.ok())
+                                 if (auto plan = ws::previewCleanup(*rd.value(), {ws::RevisionId::parse(b.candidate).value()}, true); plan.ok()) direct = plan->code;
+                         }
+                         const auto done = svc.cleanupCandidates({ws::RevisionId::parse(b.candidate).value()}, direct, ws::Actor::user());
+                         EXPECT(done.ok(), "the window's removal");
+                         direct += b.hashAt(b.candidate) == "?" ? " removed" : " kept";
+                         return std::make_pair(cli, direct);
+                     }});
     cases.push_back({"history search", [] {
                          Fixture a, b;
                          RunOut r = studio({"studio", "history", "search", "--author", "user"}, a.store);

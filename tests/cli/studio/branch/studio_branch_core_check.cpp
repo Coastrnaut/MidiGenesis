@@ -81,7 +81,7 @@ mg::Composition song(int bar1, int bar2, int bar5, bool lockChorus, bool lockTra
     return c;
 }
 
-enum class Fixture { Clean, Conflict, Locked, LockedSection, Candidate };
+enum class Fixture { Clean, Conflict, Locked, LockedSection, Candidate, CandidateTwoBars };
 
 struct Fx {
     std::shared_ptr<MemoryWorkspaceStore> store;
@@ -144,11 +144,12 @@ Fx build(Fixture f) {
                 !commitScore(svc.value(), "main", song(0, 0, 0, true), ChangeKind::LockChange))
                 return {};
             break;
-        case Fixture::Candidate: {
+        case Fixture::Candidate:
+        case Fixture::CandidateTwoBars: {  // MG-4263: bars 2 and 6 changed
             if (!commitScore(svc.value(), "idea", song(0, 2, 0, false))) return {};
             auto head = svc->snapshot("main");
             if (!head.ok()) return {};
-            auto saved = saveCandidate(svc.value(), head.value(), "assistant/c", envelopeFromScore(song(5, 0, 0, false)).value(), "assistant",
+            auto saved = saveCandidate(svc.value(), head.value(), "assistant/c", envelopeFromScore(song(5, 0, f == Fixture::CandidateTwoBars ? 4 : 0, false)).value(), "assistant",
                                        "assistant candidate: bar 2 up");
             if (!saved.ok()) return {};
             fx.candidate = saved->revision.str();
@@ -581,10 +582,12 @@ void history() {
 void exitCodesAndCatalog() {
     for (const char* c : {"ws.restore.unknown", "ws.switch.unknown", "ws.search.query", "ws.diff.unknown", "ws.version.unknown"})
         EXPECT(st::exitCodeFor(c) == st::kExitUsage, std::string("exit 2 for ") + c);
-    for (const char* c : {"ws.restore.nothing", "ws.switch.archived", "ws.merge.conflicts", "ws.service.stale"})
+    for (const char* c : {"ws.cleanup.empty", "ws.cleanup.too_many"}) EXPECT(st::exitCodeFor(c) == st::kExitUsage, std::string("exit 2 for ") + c);
+    for (const char* c : {"ws.restore.nothing", "ws.switch.archived", "ws.merge.conflicts", "ws.service.stale", "ws.cleanup.ineligible", "ws.cleanup.left_over",
+                          "ws.cleanup.changed"})
         EXPECT(st::exitCodeFor(c) == st::kExitRefused, std::string("exit 7 for ") + c);
     for (const char* name : {"branch list", "branch create", "branch switch", "branch diff", "branch merge", "branch promote", "revision restore",
-                             "revision show", "history list", "history search"}) {
+                             "revision show", "history list", "history search", "storage cleanup"}) {
         const st::CommandRow* row = st::builtinRegistry().find(name);
         EXPECT(row != nullptr, std::string("registered: ") + name);
     }
@@ -699,6 +702,61 @@ void windowQuestions() {
     EXPECT(pitchAt("q-rest", 1) == 68, "keep_current keeps main's note");
 }
 
+// MG-4263 (FR-013) `studio storage cleanup`: the list says why a draft is kept and what only it holds; the preview writes
+// nothing and gives the code; a draft that was merged only in part is removed only with the code and --lose-unmerged.
+// [planted: a code alone is enough: the draft and its bar 6 are gone]
+void storageCleanup() {
+    const auto kept = [](const std::string& p, const std::string& revision) {
+        auto svc = WorkspaceService::open(*g_stores[p]);
+        return svc.ok() && svc->snapshotAt(revision).ok();
+    };
+    // A draft nothing was taken from: preview, a dry run, the removal.
+    const Fx whole = project("s-whole", Fixture::Candidate);
+    const std::string before = stateOf("s-whole");
+    auto listed = studio({"storage", "cleanup"}, "s-whole");
+    EXPECT(listed.code == 0 && listed.env["result"]["drafts"].size() == 1 && listed.env["result"]["drafts"].asArray()[0]["removable"].asBool() &&
+               !listed.env["result"]["drafts"].asArray()[0].contains("left_over"),
+           "one removable draft listed" + why(listed));
+    auto shown = studio({"storage", "cleanup"}, "s-whole", {"--drafts", whole.candidate});
+    const std::string plan = shown.env["result"]["plan"]["code"].asString();
+    EXPECT(shown.code == 0 && plan.size() == 64 && !shown.env["result"]["removed"].asBool() && !shown.env["result"]["needs_lose_unmerged"].asBool(),
+           "preview" + why(shown));
+    auto dry = studio({"storage", "cleanup"}, "s-whole", {"--drafts", whole.candidate, "--confirm", plan, "--dry-run"});
+    EXPECT(dry.code == 0 && !dry.env["result"]["removed"].asBool(), "dry run" + why(dry));
+    EXPECT(stateOf("s-whole") == before && kept("s-whole", whole.candidate), "list, preview and dry run write nothing");
+    auto wrong = studio({"storage", "cleanup"}, "s-whole", {"--drafts", whole.candidate, "--confirm", std::string(64, '0')});
+    EXPECT(wrong.code == 7 && code(wrong) == "ws.cleanup.changed" && kept("s-whole", whole.candidate), "a wrong code removes nothing" + why(wrong));
+    auto unknown = studio({"storage", "cleanup"}, "s-whole", {"--drafts", "idea"});
+    EXPECT(unknown.code == 2 && code(unknown) == "studio.usage.cleanup", "a person's branch is no draft to remove" + why(unknown));
+    auto alone = studio({"storage", "cleanup"}, "s-whole", {"--lose-unmerged"});
+    EXPECT(alone.code == 2 && code(alone) == "studio.usage.cleanup", "--lose-unmerged without --drafts" + why(alone));
+    auto gone = studio({"storage", "cleanup"}, "s-whole", {"--drafts", whole.candidate, "--confirm", plan});
+    EXPECT(gone.code == 0 && gone.env["result"]["removed"].asBool() && !kept("s-whole", whole.candidate), "removed" + why(gone));
+
+    // Bar 2 of the draft was merged; bar 6 exists only in the draft.
+    const Fx part = project("s-part", Fixture::CandidateTwoBars);
+    auto merged = studio({"branch", "merge"}, "s-part",
+                         {"--branch", "main", "--from", part.candidateBranch, "--base-revision", head("s-part"), "--bars", "2-2"});
+    EXPECT(merged.code == 0 && merged.env["result"]["partial"].asBool(), "bar 2 merged" + why(merged));
+    const std::string partBefore = stateOf("s-part");
+    auto row = studio({"storage", "cleanup"}, "s-part");
+    const Json draft = row.env["result"]["drafts"].size() == 1 ? row.env["result"]["drafts"].asArray()[0] : Json();
+    EXPECT(row.code == 0 && !draft["removable"].asBool() && draft["reasons"].dump().find("rest_not_merged") != std::string::npos &&
+               draft["left_over"]["not_in"].asString() == "main" && draft["left_over"]["text"].asString().find("(Lead) bar 6, 1 change") != std::string::npos,
+           "the list names bar 6" + why(row));
+    auto partShown = studio({"storage", "cleanup"}, "s-part", {"--drafts", part.candidate});
+    const Json shownPlan = partShown.env["result"]["plan"];
+    EXPECT(partShown.code == 0 && partShown.env["result"]["needs_lose_unmerged"].asBool() && shownPlan["losses"].size() == 1,
+           "the preview names the loss" + why(partShown));
+    const std::string partCode = shownPlan["code"].asString();
+    auto one = studio({"storage", "cleanup"}, "s-part", {"--drafts", part.candidate, "--confirm", partCode});
+    EXPECT(one.code == 7 && code(one) == "ws.cleanup.left_over" && one.env["error"]["message"].asString().find("bar 6") != std::string::npos,
+           "the code alone is refused and names bar 6" + why(one));
+    EXPECT(stateOf("s-part") == partBefore && kept("s-part", part.candidate), "the refused removal and the preview write nothing");
+    auto both = studio({"storage", "cleanup"}, "s-part", {"--drafts", part.candidate, "--confirm", partCode, "--lose-unmerged"});
+    EXPECT(both.code == 0 && both.env["result"]["removed"].asBool() && !kept("s-part", part.candidate), "removed with its own yes" + why(both));
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_studio_branch_check, int, char**) {
@@ -709,6 +767,7 @@ MG_TEST_MAIN_ARGS(r6_studio_branch_check, int, char**) {
     branches();
     history();
     windowQuestions();  // MG-3564
+    storageCleanup();   // MG-4263
     if (g_failures) {
         std::printf("r6_studio_branch_check: FAIL %d check(s)\n", g_failures);
         return 1;

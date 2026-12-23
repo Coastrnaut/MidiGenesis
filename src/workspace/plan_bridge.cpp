@@ -15,11 +15,20 @@
 #include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/workbench.h"
+#include "midigenesis/workspace/merge_numbers.h"
 #include "midigenesis/workspace/provider_audit.h"
 
 namespace mg::ws {
 
 namespace {
+
+// MG-4263 (lead ruling 2026-12-23): what the song remembers about earlier merges (merge.numbers, merge.decided) changes no
+// note, so a merge that brings no music keeps an attached plan attached. merge.numbers stays in exported project files.
+Composition withoutMergeMemory(Composition c) {
+    c.metadata.erase(kMergeNumbersKey);
+    c.metadata.erase(kMergeDecidedKey);
+    return c;
+}
 
 Composition withoutLocks(Composition c) {
     for (auto& t : c.tracks) {
@@ -85,7 +94,9 @@ PlanView planViewOf(const RevisionEnvelope& e) {
     return v;
 }
 
-bool sameMusic(const Composition& a, const Composition& b) { return toJson(withoutLocks(a)).dump() == toJson(withoutLocks(b)).dump(); }
+bool sameMusic(const Composition& a, const Composition& b) {
+    return toJson(withoutLocks(withoutMergeMemory(a))).dump() == toJson(withoutLocks(withoutMergeMemory(b))).dump();
+}
 
 Result<RevisionEnvelope> compiledEnvelope(const RevisionEnvelope& base, const mgl::Document& plan, Composition compiled) {
     auto f = mgl::formatText(plan);

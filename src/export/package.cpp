@@ -1648,7 +1648,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     for (const auto& ch : c.chords) { Json e = Json::object(); e["start"] = static_cast<std::int64_t>(ch.start); e["duration"] = static_cast<std::int64_t>(ch.duration); e["symbol"] = ch.symbol; e["roman"] = ch.roman; chords.push(e); }
     Json chordDoc = Json::object(); chordDoc["key"] = theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale; chordDoc["ppq"] = c.timeMap.ppq(); chordDoc["chords"] = chords;
     MG_TRY(writeText("chord_progression.json", chordDoc.dump(1) + "\n"));
-    MG_TRY(writeText("composition.json", toJson(c).dump(1) + "\n"));
+    MG_TRY(writeText("composition.json", toJson(withoutStoredOnly(c)).dump(1) + "\n"));  // MG-4263
     std::vector<std::pair<std::size_t, std::vector<std::uint8_t>>> trackBytes;
     std::vector<std::pair<std::string, midi::SmfExportReport>> trackReports;  // MG-2614: the per-track files' rewrites too
     int heardIndex = -1;  // the part's place in the heard song, the numbering every report item uses before MG-1529 renumbers

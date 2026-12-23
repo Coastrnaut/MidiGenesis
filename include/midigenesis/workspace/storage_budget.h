@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 
@@ -95,6 +96,16 @@ std::string_view budgetLevelName(BudgetLevel l);  // ok | approaching | over
 // Over when total > limit; approaching when total * 100 >= limit * warnPercent; else ok. Pure.
 BudgetLevel budgetLevel(const StorageReport& report, const StorageBudget& budget);
 
+// MG-4263 (FR-013): a draft that was taken only in part (a merge or promotion limited to tracks or bars, also one that an
+// older program recorded as complete, or the acceptance of selected bars) and still holds changes. The cleanup never offers
+// it: reason rest_not_merged, or rest_unknown when it cannot be told whether something was left out.
+inline constexpr const char* kReasonRestNotMerged = "rest_not_merged";
+inline constexpr const char* kReasonRestUnknown = "rest_unknown";
+struct LeftOver {
+    std::string into;  // the branch that took part of the draft
+    DraftRest rest;
+    bool operator==(const LeftOver&) const = default;
+};
 struct CleanupCandidate {
     RevisionId revision;
     BranchId branch;
@@ -104,11 +115,25 @@ struct CleanupCandidate {
     bool rejected = false;              // a recorded rejection names it
     bool eligible = false;
     std::vector<std::string> reasons;   // why not eligible (sorted); empty when eligible
+    std::optional<LeftOver> leftOver;   // MG-4263: what would be lost with it
+    bool onlyLeftOver = false;          // MG-4263: that is the only reason to keep it
 };
 // Every assistant candidate with eligibility, newest first. Errors: ws.store.*.
 Result<std::vector<CleanupCandidate>> cleanupCandidates(StoreReader& reader);
 // MG-509: candidates whose newest reject-and-retain record is a rejection, newest rejection first. Errors: ws.store.*.
 Result<std::vector<RevisionId>> currentlyRejectedCandidates(StoreReader& reader);
+
+// MG-4263: what would be lost, for people: "it still holds changes that are not in main: track 3 (Bass) bars 4-6, 2 changes;
+// ...", or that it cannot be told. Pure.
+std::string leftOverText(const LeftOver& leftOver);
+
+// A draft in the plan that still holds changes no branch took (MG-4263).
+struct CleanupLoss {
+    RevisionId revision;
+    std::string branchName;
+    LeftOver leftOver;
+    bool operator==(const CleanupLoss&) const = default;
+};
 
 struct CleanupPlan {
     std::vector<RevisionId> revisions;  // sorted
@@ -116,11 +141,15 @@ struct CleanupPlan {
     std::vector<std::string> branchNames;
     std::vector<std::string> blobs;     // sorted unique hashes removed
     std::uint64_t freedBytes = 0;
+    std::vector<CleanupLoss> losses;    // MG-4263: only with loseLeftOver; changes that would exist nowhere any more
     std::string code;                   // SHA-256 hex of the canonical plan JSON
 };
 // Exact plan for removing the given candidates (at most 32). Errors: ws.cleanup.empty, ws.cleanup.too_many, ws.cleanup.ineligible (first reason in the
-// message), ws.service.revision, ws.store.*.
-Result<CleanupPlan> previewCleanup(StoreReader& reader, const std::vector<RevisionId>& revisions);
+// message), ws.cleanup.left_over (MG-4263), ws.service.revision, ws.store.*.
+// MG-4263 (FR-013): a draft whose only reason to stay is that it still holds changes is refused with ws.cleanup.left_over,
+// which names them, unless `loseLeftOver` says that the person knows and wants to lose them; the plan then lists them in
+// `losses`, and they are part of its code.
+Result<CleanupPlan> previewCleanup(StoreReader& reader, const std::vector<RevisionId>& revisions, bool loseLeftOver = false);
 // Canonical plan JSON (the code is its SHA-256).
 std::string cleanupPlanJson(const CleanupPlan& plan);
 

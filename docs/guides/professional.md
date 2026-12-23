@@ -1039,6 +1039,13 @@ range), then Prepare merge. Where both branches changed the same thing, a table 
 values and you choose Keep current, Take incoming, Take base or a manual value before Merge. The result is one version
 with both branches as parents; locks are respected.
 
+When the active track or the bar range leaves changes behind, the window names them, the result has only the current branch
+as its parent, and a later merge brings the rest. What you answered, with whatever choice, is not asked again until the other
+branch changes it. Undo on the current branch also takes back what the song remembers of that merge, so its changes are
+offered again; after the undo of a merge that left nothing of the branch behind they are not. Changes that an earlier merge left
+behind are listed with their own row, where you can leave them out again; a whole track has no row and is taken. What only a locked part
+of the current branch keeps out stays in the other branch: unlock it and merge again.
+
 Tested by `test_studio_merge`, `core.workspace_selective_merge_standalone` and
 `core.workspace_merge_conflicts_standalone`.
 
@@ -1090,6 +1097,9 @@ Tested by `backlog.mg_4428.ac01_window_two_authors` and `backlog.mg_4428.ac03_ex
 
 **Tools > Storage and cleanup...** sets a storage budget and a warning level, previews which stored candidates would
 be removed and removes exactly the previewed ones, nothing else. Versions are not removed.
+
+A draft that was merged only in part is kept. The list names the changes that only this draft holds, by track and bar, and
+removing it asks a second question first, because those changes are lost for good.
 
 Tested by `test_studio_storage` and `core.workspace_storage_budget_standalone`.
 

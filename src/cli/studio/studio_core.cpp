@@ -262,6 +262,9 @@ int exitCodeFor(std::string_view codeView) {
         code == "ws.version.unknown")
         return kExitUsage;
     if (code == "ws.restore.nothing" || code == "ws.switch.archived") return kExitRefused;
+    // MG-4263: storage cleanup (no new exit code).
+    if (code == "ws.cleanup.empty" || code == "ws.cleanup.too_many") return kExitUsage;
+    if (code.rfind("ws.cleanup.", 0) == 0) return kExitRefused;  // ineligible, left_over, changed
     // MG-686 (R6-066): plan apply/diff (no new exit code).
     if (code == "ws.plan.replace") return kExitRefused;
     if (code == "ws.plan.invalid" || code == "ws.plan.compile" || code == "ws.plan.print") return kExitValidation;

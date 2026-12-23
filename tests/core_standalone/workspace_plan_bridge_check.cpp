@@ -9,6 +9,7 @@
 
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/orchestration/workbench.h"
+#include "midigenesis/workspace/merge_numbers.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/generators/lyric_fit.h"
 #include "midigenesis/midi/lyric_marks.h"
@@ -275,6 +276,29 @@ int checkDrafts() {
     return 0;
 }
 
+// MG-4263: what the song remembers about earlier merges changes no note, so a version that only adds merge.numbers or
+// merge.decided keeps the plan attached; a note edit afterwards still detaches it, and another stored setting still
+// counts. [planted: the merge keys kept in the comparison -> detached after the merge memory is written]
+int checkMergeMemoryKeepsAttached() {
+    Fixture f;
+    auto& b = *f.bridge;
+    CHECK(compilePlan(b, {kPlan, 3, b.token(), "compile"}).ok());
+    mg::Composition remembered = b.score();
+    remembered.metadata[kMergeNumbersKey] = R"({"r-1":{"notes":{"7":"9"}}})";
+    remembered.metadata[kMergeDecidedKey] = R"({"r-1":{"note:7":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}})";
+    CHECK(sameMusic(remembered, b.score()));
+    CHECK(b.edit(remembered, "merge memory only").ok());
+    CHECK(b.head().envelope.planState == PlanState::Attached);
+    CHECK(b.score().metadata.count(kPlanMirrorKey) == 1);
+    CHECK(b.score().metadata.count(kMergeNumbersKey) == 1);
+    mg::Composition other = b.score();
+    other.metadata["merge.other"] = "x";
+    CHECK(!sameMusic(other, b.score()));
+    CHECK(b.edit(handEdit(b.score()), "nudge").ok());
+    CHECK(b.head().envelope.planState == PlanState::Detached);
+    return 0;
+}
+
 // MG-4123: words fitted to a part change no note, so the plan stays attached and the workbench keeps its proposals; a
 // note edit afterwards still detaches it, and any other stored setting still counts as a change (the hook mark is a
 // known limit). [planted: the lyric entries kept in the comparison -> detached after the fit]
@@ -311,6 +335,7 @@ MG_TEST_MAIN(workspace_plan_bridge_core_check) {
     fails += checkCompileRefusalsAndUndo();
     fails += checkCompileWithPlanLock();
     fails += checkDrafts();
+    fails += checkMergeMemoryKeepsAttached();
     fails += checkFittedWordsKeepAttached();
     if (fails) {
         std::fprintf(stderr, "workspace_plan_bridge_check: %d group(s) failed\n", fails);

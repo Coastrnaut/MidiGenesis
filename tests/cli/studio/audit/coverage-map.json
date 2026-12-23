@@ -96,7 +96,7 @@
     "action:actionPadBassGuard": "none:settings",
     "action:actionStartScreen": "none:view",
     "action:actionStop": "none:playback",
-    "action:actionStorageCleanup": "none:backup",
+    "action:actionStorageCleanup": "studio:storage cleanup",
     "action:actionSwitchBranch": "studio:branch switch",
     "action:actionThemeDark": "none:view",
     "action:actionThemeHighContrast": "none:view",
@@ -185,7 +185,7 @@
     "dialog:RegisterPlannerDialog": "none:registers",
     "dialog:ResumeChoiceDialog": "none:confirm",
     "dialog:SettingsWindow": "none:settings",
-    "dialog:StorageDialog": "none:backup",
+    "dialog:StorageDialog": "studio:storage cleanup",
     "dialog:TakeReviewDialog": "none:playback",
     "dialog:TranscriptControlsDialog": "none:transcripts"
   },

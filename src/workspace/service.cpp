@@ -1525,7 +1525,8 @@ Result<PromotionResult> WorkspaceService::promoteCandidate(const PromotionReques
 
 namespace mg::ws {
 // MG-389: explicit, previewed cleanup of unreferenced assistant candidates (one transaction).
-Result<CleanupPlan> WorkspaceService::cleanupCandidates(const std::vector<RevisionId>& revisions, std::string_view code, const Actor& caller) {
+Result<CleanupPlan> WorkspaceService::cleanupCandidates(const std::vector<RevisionId>& revisions, std::string_view code, const Actor& caller,
+                                                        bool loseLeftOver) {
     using R = Result<CleanupPlan>;
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
     if (auto s = checkActor(caller); !s.ok()) return s.error();
@@ -1540,7 +1541,7 @@ Result<CleanupPlan> WorkspaceService::cleanupCandidates(const std::vector<Revisi
     }
     auto& w = *tx.value();
     // The plan is recomputed inside the single write transaction: what is removed is exactly what was previewed.
-    auto plan = previewCleanup(w, revisions);
+    auto plan = previewCleanup(w, revisions, loseLeftOver);
     if (!plan.ok()) return plan.error();
     if (plan->code != code)
         return R::fail("ws.cleanup.changed", "the workspace changed since the preview; preview the cleanup again");
@@ -1584,6 +1585,7 @@ Result<CleanupPlan> WorkspaceService::cleanupCandidates(const std::vector<Revisi
     p["blobs"] = blobs;
     p["freed_bytes"] = Json(static_cast<std::int64_t>(plan->freedBytes));
     p["code"] = Json(plan->code);
+    if (!plan->losses.empty()) p["left_over_drafts"] = Json(static_cast<std::int64_t>(plan->losses.size()));  // MG-4263: said yes to
     p["note"] = Json("removed at the person's request; earlier backups may still contain these candidates");
     if (auto s = w.appendEvent(EventRecord{evtId.value(), kHistoryCleanupEvent, info_.id.str(), p.dump(), now()}); !s.ok()) return s.error();
     if (auto s = w.commit(); !s.ok()) return s.error();

@@ -3511,7 +3511,7 @@ JSON list, and a yes/no parameter needs no value. An option that the command doe
 message names the nearest one. Beside `--request FILE` only the program's own options are accepted.
 
 The command groups are `info`, `snapshot`, `do` (one workspace command), `analyze seeds`, `audit export`, `adherence`,
-`branch list|create|switch|diff|merge|promote`, `revision restore|show`, `history list|search`,
+`branch list|create|switch|diff|merge|promote`, `revision restore|show`, `history list|search`, `storage cleanup`,
 `plan show|lint|diff|apply`, `edit apply`, `lock add|remove|list`, `reproduce`, `run`, `replay`, `song create|status` and
 `bench run` (headless timings of engines, analysis, exports and the song pipeline; report format in
 [Benchmark reports](#benchmark-reports)), plus `export`
@@ -3942,6 +3942,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio revision show` | facts of one version (--revision ID, default the head of --branch): hashes, operation, author, parents | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-revision-show) |
 | `studio history list` | versions of --branch newest first along first parents (--limit 1..1000, default 50) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-history-list) |
 | `studio history search` | search every version by author kind, role, provider, model, time, instrument, section, decision or branch (newest first, paged) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-history-search) |
+| `studio storage cleanup` | assistants' drafts and why each is kept; --drafts previews their removal, --confirm CODE removes them for good (changes never merged only with --lose-unmerged) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-storage-cleanup) |
 | `studio plan show` | plan state (none / attached / detached), canonical plan text and detach reason of the head or --revision | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-plan-show) |
 | `studio plan lint` | parse, validation and lint findings of --mgl FILE with locations and fix hints (no song needed; errors exit 4 or 5) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-plan-lint) |
 | `studio plan diff` | how the song would change if --mgl FILE were applied with --seed (by track and by section); writes nothing | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-plan-diff) |
@@ -4792,6 +4793,9 @@ machine-readable document.
   (`export DIR --revision ID --out FILE`), or recover into a new folder: `restore BACKUP_FOLDER --into NEWDIR` (backups
   are in the workspace's `backups` folder) or `restore FILE.mgarchive --into NEWDIR`; in the studio File > Restore Backup
   as New Workspace or File > Import Portable Archive as New Workspace.
+- An archive and a backup hold every version as it is stored, also the note of which merge questions you have answered
+  (version numbers, item names and checksums, no notes). A project file (`.mgproj`) and an export folder leave that note
+  out.
 - `backup` and `export` to an archive need the song for themselves: while the studio has it open they are refused (exit 7).
   `restore` checks the source completely, never opens the original song and never writes into a folder that exists or
   lies inside the folder of a song. The new
@@ -5031,7 +5035,7 @@ reason: `both_changed`, `delete_modify`, `add_add`, `locked`, `plan_not_merged`,
 lists conflicts. `--apply` needs `--base TOKEN`, the target token from the preview: the merge is stored as you against
 that version, so if the target changed since you reviewed it the command is refused (`ws.service.stale`, exit 7). Any
 conflict refuses the apply (`ws.merge.conflicts`, exit 7); a change to a locked region refuses the merge
-(`ws.merge.locked`, exit 7); resolve conflicts in the studio, or answer them as its merge window does (MG-3564): `--answers KEY=CHOICE,...` with the keys of the preview (`note:42`) and `keep_current`, `take_incoming` or `take_base`, `*=CHOICE` for every conflict not named; `--track ID` or `--bars FROM-TO` merge only one track or some bars (with their chords and sections), as the window's scope. `studio branch merge` takes the same three options. MG-4159: a merge of the whole song also takes changed chords, sections and settings (stored song entries such as `pad_bass_guard`), or names them in `left_out` (`both_changed`, `locked`); `--track` and `--bars` name every chord, section, constraint and setting they leave behind as `outside_scope`; a merge that would take nothing (every question kept) is refused with `ws.merge.nothing_taken` (exit 7, nothing written) and its report says `nothing_taken`. A conflict left without an answer still refuses the apply; an unknown or repeated key is refused (`ws.merge.resolution`). `promote` checks that `--candidate` is an assistant's version
+(`ws.merge.locked`, exit 7); resolve conflicts in the studio, or answer them as its merge window does (MG-3564): `--answers KEY=CHOICE,...` with the keys of the preview (`note:42`) and `keep_current`, `take_incoming` or `take_base`, `*=CHOICE` for every conflict not named; `--track ID` or `--bars FROM-TO` merge only one track or some bars (with their chords and sections), as the window's scope. `studio branch merge` takes the same three options. MG-4263: a track or bars that neither song has are refused with `ws.merge.scope` (exit 2, nothing written; before, such a merge took nothing and ended with exit 7 `ws.merge.nothing_taken`); a `--track` or `--bars` merge that leaves part of the source behind names it in `left_out` (`outside_scope`, notes included), says `partial: true` and keeps the rest mergeable. `studio storage cleanup` never offers such a draft for removal: it names what only the draft holds (`left_over`), and removes it only when `--lose-unmerged` is given beside `--drafts` and the preview's `--confirm CODE` (else `ws.cleanup.left_over`, exit 7, nothing removed). MG-4159: a merge of the whole song also takes changed chords, sections and settings (stored song entries such as `pad_bass_guard`), or names them in `left_out` (`both_changed`, `locked`); `--track` and `--bars` name every chord, section, constraint and setting they leave behind as `outside_scope`; a merge that would take nothing (every question kept) is refused with `ws.merge.nothing_taken` (exit 7, nothing written) and its report says `nothing_taken`. A conflict left without an answer still refuses the apply; an unknown or repeated key is refused (`ws.merge.resolution`). `promote` checks that `--candidate` is an assistant's version
 whose content hash is `--hash` (`ws.promote.hash` / `ws.promote.candidate`, exit 7). Already merged sources exit 7
 (`ws.merge.nothing`), unknown sources exit 2 (`ws.merge.unknown`). Like other write commands `--apply` takes the
 project lock (exit 7 while the studio holds it). Refusals write nothing. The stored version (kind merge, the incoming
@@ -5039,6 +5043,18 @@ or candidate version as second parent, a merge or promote decision) is the one t
 Plans are never merged: the result keeps the target's plan. `plan_not_merged` is reported only when the source has a different
 plan, not when only its notes were edited; this also holds for a song opened from a project file. The result keeps the
 target's locks; a lock that only the source has stands in `left_out` as `region_lock:ID` with `lock_not_merged`.
+
+A change that only a lock of the target keeps out of a merge stays in the draft: it is named in `left_out` (`locked`), the reply says
+`partial: true`, and after unlocking the next merge brings it.
+
+After a merge limited to a track or bars (MG-4263) the song remembers what that merge took and how you answered. A later merge
+of the same draft brings the rest, asks nothing again that you answered (only a locked item is asked again) and leaves your later changes on the target alone; an
+item is offered again only when the draft changed it since. When nothing is left, the merge is refused with
+`ws.merge.nothing`. `undo` or `restore` on the target takes this memory back together with the notes, so what the undone
+limited merge took is offered again. Not covered: after the undo of a merge that left nothing of the draft behind, or of a limited merge that an
+older program made, its changes are not offered again. A limited merge that an older program made is worked out from its stored
+versions: what it left behind comes with the next merge and is named in `earlier_partial`; what cannot be told is asked and
+named in `unclear`. Older songs open as before, nothing in them is rewritten.
 
 ### Exit codes
 

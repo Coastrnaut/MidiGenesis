@@ -36,6 +36,7 @@ std::string reasonText(const std::string& r) {
     if (r == "locked") return "Locked on the target branch; unlock it there first to take the incoming change.";
     if (r == "plan_not_merged") return "Plans are never merged; the target keeps its plan.";
     if (r == "missing_track") return "Its track is not part of the merged result.";
+    if (r == "left_behind_earlier") return "An earlier merge left this behind; keep current leaves it out for good.";
     return r;
 }
 
@@ -299,6 +300,37 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
     out.proposed = std::move(finalEnv);
     out.conflicts.clear();
     for (const auto& r : resolutions) out.resolved.push_back(r.key + "=" + std::string(conflictChoiceName(r.choice)));
+    // MG-4263 (FR-006): every answered question is settled, whatever the answer. Not one that could only be answered with "keep current"
+    // (a locked item): that was no choice. It stays in the other version (FR-010) and is asked again. The answer about a whole track
+    // covers all its notes.
+    std::set<std::string> settled(out.settled.begin(), out.settled.end()), answered, rest(out.rest.begin(), out.rest.end());
+    const auto settle = [&](const std::string& item, ConflictChoice choice) {
+        settled.insert(item);
+        if (choice != ConflictChoice::TakeIncoming) answered.insert(item);
+    };
+    for (const MergeConflict& c : staged.conflicts) {
+        const ConflictChoice choice = byKey.at(conflictKey(c))->choice;
+        if (choice == ConflictChoice::TakeBase || choice == ConflictChoice::Manual) out.ownRecord = true;
+        if (c.kind == MergeItemKind::Plan) continue;
+        if (choice == ConflictChoice::KeepCurrent && (c.reason == "locked" || !c.incomingFits)) {
+            const std::string item = conflictKey(c);
+            rest.insert(item);
+            if (std::none_of(out.leftOut.begin(), out.leftOut.end(), [&](const MergeLeftOut& l) { return l.part == item; }))
+                out.leftOut.push_back({item, "locked"});
+            continue;
+        }
+        settle(conflictKey(c), choice);
+        if (!isWholeTrackConflict(c)) continue;
+        for (const Composition* song : {&staged.base.score, &staged.current.score, &staged.incoming.score})
+            for (const Track& t : song->tracks)
+                if (std::to_string(t.id) == c.identity)
+                    for (const Note& n : t.notes) settle("note:" + std::to_string(n.id), choice);
+    }
+    out.settled.assign(settled.begin(), settled.end());
+    out.answered.assign(answered.begin(), answered.end());
+    out.rest.assign(rest.begin(), rest.end());
+    std::sort(out.leftOut.begin(), out.leftOut.end(),
+              [](const MergeLeftOut& a, const MergeLeftOut& b) { return a.part != b.part ? a.part < b.part : a.reason < b.reason; });
     return out;
 }
 

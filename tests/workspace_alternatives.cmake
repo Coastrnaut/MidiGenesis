@@ -88,6 +88,18 @@ target_link_libraries(workspace_storage_budget_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_storage_budget_core_check)
 add_test(NAME core.workspace_storage_budget_standalone COMMAND mg_core_tests workspace_storage_budget_core_check)
 set_tests_properties(core.workspace_storage_budget_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_storage_budget_check: OK")
+# MG-4263: older workspaces get the rest of an earlier limited merge back (earlierPartial, conflicts, unclear).
+mg_test_program(mg_core_tests mg4263_merge_rest_core_check core_standalone/merge_rest_check.cpp)
+target_link_libraries(mg4263_merge_rest_core_check PRIVATE mg_core)
+mg_apply_flags(mg4263_merge_rest_core_check)
+add_test(NAME core.mg4263.merge_rest COMMAND mg_core_tests mg4263_merge_rest_core_check)
+set_tests_properties(core.mg4263.merge_rest PROPERTIES PASS_REGULAR_EXPRESSION "merge_rest_check: OK")
+# MG-4263 (SC-009): made-up songs, a random order of limited merges, undos, edits and merges both ways (fixed seeds): nothing is lost.
+mg_test_program(mg_core_tests mg4263_merge_property_core_check core_standalone/merge_rest_property_check.cpp)
+target_link_libraries(mg4263_merge_property_core_check PRIVATE mg_core)
+mg_apply_flags(mg4263_merge_property_core_check)
+add_test(NAME core.mg4263.merge_property COMMAND mg_core_tests mg4263_merge_property_core_check)
+set_tests_properties(core.mg4263.merge_property PROPERTIES PASS_REGULAR_EXPRESSION "merge_rest_property_check: OK" TIMEOUT 60)
 
 # MG-390: portable history - the history description lists every branch, version, name, removed sequence and referenced
 # object; deterministic, digest-guarded JSON, objects verified, carried in the backup summary, older manifests parse.

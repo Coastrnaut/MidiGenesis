@@ -4,12 +4,17 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdint>
+#include <map>
+#include <optional>
 #include <set>
+#include <string>
+#include <utility>
 
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/merge_conflicts.h"
 #include "midigenesis/workspace/stale_parts.h"
+#include "midigenesis/workspace/version_diff.h"
 
 namespace mg::ws {
 
@@ -53,6 +58,39 @@ Json mergeActionReport(const StagedMerge& s, const StagedPromotion* promotion, b
         left.push_back(std::move(o));
     }
     j["left_out"] = Json(std::move(left));
+    j["partial"] = Json(s.partial());  // MG-4263: part of the other version stays mergeable (one parent)
+    {
+        JsonArray rest;  // MG-4263 (contract): the rest grouped by track and bars; a change that is no note under track 0
+        for (const RestPart& part : restParts(s, s.rest)) {
+            Json o = Json::object();
+            o["track"] = Json(static_cast<std::int64_t>(part.track));
+            o["bars"] = Json(part.track ? std::to_string(part.fromBar) + "-" + std::to_string(part.toBar) : std::string());
+            o["changes"] = Json(static_cast<std::int64_t>(part.changes));
+            rest.push_back(std::move(o));
+        }
+        j["rest"] = Json(std::move(rest));
+    }
+    {
+        JsonArray kept;  // MG-4263 (FR-006): decided in an earlier partial merge of this draft, not asked again
+        for (const auto& k : s.decidedEarlier) {
+            Json e = Json::object();
+            e["item"] = Json(k.item);
+            e["version"] = Json(k.merge);
+            kept.push_back(std::move(e));
+        }
+        j["decided_earlier"] = Json(std::move(kept));
+    }
+    for (const auto* list : {&s.earlierPartial, &s.unclear}) {  // MG-4263 (D4): an older program's limited merge
+        JsonArray items;
+        for (const auto& e : *list) {
+            Json o = Json::object();
+            o["item"] = Json(e.item);
+            o["reason"] = Json(e.reason);
+            o["merge"] = Json(e.merge);
+            items.push_back(std::move(o));
+        }
+        j[list == &s.unclear ? "unclear" : "earlier_partial"] = Json(std::move(items));
+    }
     if (!promote) {  // MG-745
         JsonArray sem;
         for (const auto& f : semanticFindings(s)) sem.push_back(semanticFindingJson(f));
@@ -148,6 +186,30 @@ MergeActionOutcome runMergeAction(WorkspaceService& svc, const MergeActionReques
             scope.begin = map.barToTick(r.bars->first - 1);
             scope.end = map.barToTick(r.bars->second);
             scope.chords = scope.sections = true;
+        }
+        // MG-4263 (FR-005): a track or bars that neither song has are refused with that reason, before anything else.
+        if (r.track || r.bars) {
+            auto target = svc.snapshot(r.into);
+            auto other = resolveVersionRef(svc, r.from);
+            if (target.ok() && other.ok()) {
+                const Composition& a = target->envelope.score;
+                const Composition& b = other->envelope.score;
+                const auto hasTrack = [](const Composition& c, StableId id) {
+                    return std::any_of(c.tracks.begin(), c.tracks.end(), [&](const Track& t) { return t.id == id; });
+                };
+                if (r.track && !hasTrack(a, *r.track) && !hasTrack(b, *r.track)) {
+                    out.error = Error{"ws.merge.scope", "track " + std::to_string(*r.track) + " is in neither song; nothing was written"};
+                    return out;
+                }
+                if (r.bars) {
+                    const Tick end = std::max(a.endTick(), b.endTick());
+                    if (*scope.begin >= end) {
+                        out.error = Error{"ws.merge.scope", "bars " + std::to_string(r.bars->first) + "-" + std::to_string(r.bars->second) +
+                                                                " are past the end of both songs; nothing was written"};
+                        return out;
+                    }
+                }
+            }
         }
         auto s = stageMerge(svc, r.into, r.from, scope);
         if (!s.ok()) {

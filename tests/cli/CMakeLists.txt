@@ -2518,6 +2518,17 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# MG-4263 backlog.mg4263.ac01, ac02, ac04 to ac07: a merge limited to a track or bars keeps the rest of the draft mergeable and
+# names it; a missing track or bars and a merge that takes nothing give the real reason; planted faults inside.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    foreach(_mg4263_mode ac01 ac02 ac04 ac05 ac06 ac07)
+        add_test(NAME backlog.mg4263.${_mg4263_mode}
+            COMMAND ${CMAKE_COMMAND} "-DMODE=${_mg4263_mode}" "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4263_${_mg4263_mode}" -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/branch/merge_rest.cmake")
+        set_tests_properties(backlog.mg4263.${_mg4263_mode} PROPERTIES PASS_REGULAR_EXPRESSION "merge_rest_${_mg4263_mode}: OK" TIMEOUT 900
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
 # MG-4112: a song with a plan and locked bars takes two drafts; bars locked never, before or after the drafts were made.
 if(TARGET midigenesis_ws)
     foreach(_mg4112_song mgl mgproj)

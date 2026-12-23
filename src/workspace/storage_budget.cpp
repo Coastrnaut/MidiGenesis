@@ -7,7 +7,9 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/workspace/merge_numbers.h"
 #include "midigenesis/workspace/revision_graph.h"
+#include "midigenesis/workspace/selective_merge.h"
 
 namespace mg::ws {
 namespace {
@@ -62,6 +64,7 @@ struct Facts {
     std::set<RevisionId> named;
     std::set<RevisionId> modeRejected;
     std::set<BranchId> checkpointed;
+    std::optional<RevisionGraph> graph;  // set by facts()
 };
 
 Result<Facts> facts(StoreReader& rd) {
@@ -72,6 +75,7 @@ Result<Facts> facts(StoreReader& rd) {
     auto g = RevisionGraph::load(rd);
     if (!g.ok()) return g.error();
     f.revisions = g.value().records();
+    f.graph = std::move(g).take();
     auto d = rd.decisions(static_cast<std::size_t>(std::numeric_limits<std::int32_t>::max()));
     if (!d.ok()) return d.error();
     f.decisions = std::move(d).take();
@@ -119,7 +123,63 @@ Result<Facts> facts(StoreReader& rd) {
     return f;
 }
 
-std::vector<CleanupCandidate> evaluate(const Facts& f) {
+// MG-4263 (FR-013): the draft version that a merge, a promotion or an acceptance of one part names in its record: "" for
+// any other record. "partial-merge <version> ..." is a merge or promotion limited to tracks or bars, "partial <version> ..."
+// the acceptance of selected bars or tracks (MG-508). Both have one parent, so nothing else names the draft.
+std::string takenInPartBy(const RevisionRecord& record) {
+    for (const std::string& prefix : {std::string(kPartialMergeScope), std::string("partial ")})
+        if (record.scope.compare(0, prefix.size(), prefix) == 0) {
+            const std::string rest = record.scope.substr(prefix.size());
+            return rest.substr(0, rest.find(' '));
+        }
+    return {};
+}
+
+// What a draft that was taken only in part still holds (FR-013). Every record on another branch that took this draft, in part
+// or, by an older program that recorded every limited merge as complete, with the draft as a merge parent, is followed to
+// the newest version of its branch, and the draft is compared with that one. Nothing left over in one of them: nothing can
+// be lost. nullopt: never taken, or nothing left over.
+std::optional<LeftOver> leftOverOf(StoreReader& rd, const Facts& f, const RevisionRecord& draft) {
+    std::set<RevisionId> own;  // the draft's own versions, up to this one
+    std::map<RevisionId, const RevisionRecord*> byId;
+    for (const auto& r : f.revisions) {
+        byId[r.id] = &r;
+        if (r.branch == draft.branch && f.graph->isAncestor(r.id, draft.id)) own.insert(r.id);
+    }
+    std::map<RevisionId, std::string> into;  // version to compare with -> its branch name
+    for (const auto& r : f.revisions) {
+        if (r.branch == draft.branch) continue;
+        const auto part = RevisionId::parse(takenInPartBy(r));
+        bool took = part.ok() && own.count(part.value()) > 0;
+        for (std::size_t i = 1; i < r.parents.size(); ++i) {
+            if (!own.count(r.parents[i])) continue;
+            const auto merged = byId.find(r.parents[i]);
+            // The same notes and settings: that merge took everything (no need to compare).
+            took = took || merged == byId.end() || merged->second->scoreHash != r.scoreHash;
+        }
+        if (!took) continue;
+        RevisionId newest = r.id;
+        std::string name;
+        for (const auto& b : f.branches)
+            if (b.id == r.branch) {
+                name = b.name;
+                if (b.head && f.graph->isAncestor(r.id, *b.head)) newest = *b.head;
+            }
+        into[newest] = name;
+    }
+    std::optional<LeftOver> out;
+    for (const auto& [version, name] : into) {
+        DraftRest rest = draftRest(rd, *f.graph, version, draft.id);
+        if (rest.empty()) return std::nullopt;
+        const bool better = !out || (!out->rest.unknown.empty() && rest.unknown.empty()) ||
+                            (out->rest.unknown.empty() == rest.unknown.empty() && rest.items.size() < out->rest.items.size());
+        if (better) out = LeftOver{name, std::move(rest)};
+    }
+    return out;
+}
+
+// `compare`: also look for left-over changes, which reads and compares versions; without it no reason is given for them.
+std::vector<CleanupCandidate> evaluate(StoreReader& rd, const Facts& f, bool compare) {
     std::map<RevisionId, const RevisionRecord*> byId;
     for (const auto& r : f.revisions) byId[r.id] = &r;
     std::uint64_t newest = 0;
@@ -154,10 +214,13 @@ std::vector<CleanupCandidate> evaluate(const Facts& f) {
         if (f.modeRejected.count(v.id)) c.rejected = true;
         if (f.named.count(v.id)) reasons.insert("named");
         if (f.checkpointed.count(b.id)) reasons.insert("checkpoint");
+        if (compare) c.leftOver = leftOverOf(rd, f, v);
+        if (c.leftOver) reasons.insert(c.leftOver->rest.unknown.empty() ? kReasonRestNotMerged : kReasonRestUnknown);
         // The newest version keeps the workspace sequence counter (sequences are never reused).
         if (v.sequence == newest) reasons.insert("newest_version");
         c.reasons.assign(reasons.begin(), reasons.end());
         c.eligible = c.reasons.empty();
+        c.onlyLeftOver = c.leftOver && c.reasons.size() == 1;
         out.push_back(std::move(c));
     }
     std::sort(out.begin(), out.end(), [&](const CleanupCandidate& a, const CleanupCandidate& b) {
@@ -185,7 +248,7 @@ Result<StorageReport> measureStorage(StoreReader& rd) {
         auto it = infos.value().find(h);
         return it == infos.value().end() ? 0 : it->second.size;
     };
-    const auto candidates = evaluate(f.value());
+    const auto candidates = evaluate(rd, f.value(), false);
     std::set<RevisionId> candidateSet;
     for (const auto& c : candidates) candidateSet.insert(c.revision);
     std::set<std::string> seen;
@@ -314,7 +377,16 @@ Result<std::vector<RevisionId>> currentlyRejectedCandidates(StoreReader& rd) {
 Result<std::vector<CleanupCandidate>> cleanupCandidates(StoreReader& rd) {
     auto f = facts(rd);
     if (!f.ok()) return f.error();
-    return evaluate(f.value());
+    return evaluate(rd, f.value(), true);
+}
+
+std::string leftOverText(const LeftOver& leftOver) {
+    const std::string into = leftOver.into.empty() ? std::string("the song") : leftOver.into;
+    if (!leftOver.rest.unknown.empty())
+        return "it cannot be told whether it holds changes that are not in " + into + " (" + leftOver.rest.unknown + ")";
+    std::string parts;
+    for (const RestPart& p : leftOver.rest.parts) parts += (parts.empty() ? "" : "; ") + restPartText(p);
+    return "it still holds changes that are not in " + into + ": " + parts;
 }
 
 std::string cleanupPlanJson(const CleanupPlan& plan) {
@@ -326,12 +398,26 @@ std::string cleanupPlanJson(const CleanupPlan& plan) {
     j["blobs"] = blobs;
     j["branches"] = branches;
     j["freed_bytes"] = Json(static_cast<std::int64_t>(plan.freedBytes));
+    if (!plan.losses.empty()) {  // MG-4263; a plan without losses keeps its code
+        Json losses = Json::array();
+        for (const CleanupLoss& l : plan.losses) {
+            Json items = Json::array();
+            for (const std::string& item : l.leftOver.rest.items) items.push(Json(item));
+            Json o = Json::object();
+            o["into"] = Json(l.leftOver.into);
+            o["items"] = items;
+            o["revision"] = Json(l.revision.str());
+            o["unknown"] = Json(l.leftOver.rest.unknown);
+            losses.push(std::move(o));
+        }
+        j["losses"] = losses;
+    }
     j["revisions"] = revisions;
     j["schema"] = Json(kCleanupSchema);
     return j.dump();
 }
 
-Result<CleanupPlan> previewCleanup(StoreReader& rd, const std::vector<RevisionId>& revisions) {
+Result<CleanupPlan> previewCleanup(StoreReader& rd, const std::vector<RevisionId>& revisions, bool loseLeftOver) {
     using R = Result<CleanupPlan>;
     std::set<RevisionId> wanted(revisions.begin(), revisions.end());
     if (wanted.empty()) return R::fail("ws.cleanup.empty", "choose at least one candidate to remove");
@@ -339,12 +425,16 @@ Result<CleanupPlan> previewCleanup(StoreReader& rd, const std::vector<RevisionId
         return R::fail("ws.cleanup.too_many", "remove at most " + std::to_string(kMaxCleanupCandidates) + " candidates at a time");
     auto f = facts(rd);
     if (!f.ok()) return f.error();
-    const auto candidates = evaluate(f.value());
+    const auto candidates = evaluate(rd, f.value(), true);
     CleanupPlan plan;
     for (const auto& id : wanted) {
         auto it = std::find_if(candidates.begin(), candidates.end(), [&](const CleanupCandidate& c) { return c.revision == id; });
         if (it == candidates.end()) return R::fail("ws.cleanup.ineligible", id.str() + " is not an assistant candidate that can be removed");
-        if (!it->eligible) return R::fail("ws.cleanup.ineligible", id.str() + " is still used (" + it->reasons.front() + ")");
+        if (it->onlyLeftOver && !loseLeftOver)
+            return R::fail("ws.cleanup.left_over", id.str() + " on " + it->branchName + ": " + leftOverText(*it->leftOver) +
+                                                       "; removing it needs its own yes, what only it holds is lost for good; nothing was removed");
+        if (!it->eligible && !it->onlyLeftOver) return R::fail("ws.cleanup.ineligible", id.str() + " is still used (" + it->reasons.front() + ")");
+        if (it->onlyLeftOver) plan.losses.push_back({id, it->branchName, *it->leftOver});
         plan.revisions.push_back(id);
         plan.branches.push_back(it->branch);
         plan.branchNames.push_back(it->branchName);

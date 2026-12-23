@@ -25,10 +25,13 @@
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/workspace/merge_numbers.h"
+#include "midigenesis/workspace/merge_record.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/service.h"
 
 namespace mg::ws {
+
+class RevisionGraph;
 
 struct MergeScope {
     std::vector<StableId> tracks;   // incoming-side track ids to merge; empty = every track
@@ -97,8 +100,78 @@ struct StagedMerge {
     // "motif:<name>" in `applied`); metre and region locks never. Every part of the other version not taken is named here, sorted.
     // MG-4120: "title" as tempo and key; "metre" when the current song has no notes.
     std::vector<MergeLeftOut> leftOut;
+    // MG-4263: for a merge limited to tracks or bars, every "<kind>:<identity>" that a whole-song merge of the same versions
+    // takes or asks and this one does not (sorted). Not empty: the merge is recorded with one parent, so the rest of the
+    // other version stays mergeable; each of these is also named in leftOut (outside_scope). Also, for every merge, what only a
+    // lock of the current version kept out (locked): it can be merged after unlocking.
+    std::vector<std::string> rest;
+    bool partial() const { return !rest.empty(); }
+    // MG-4263 (D4): an earlier merge limited to tracks or bars that an older program recorded as complete. `earlierPartial`:
+    // items that merge left behind, taken now ("<kind>:<identity>" and the version of that merge, sorted); `unclear`: items
+    // whose merged value is neither side's, or whose versions cannot be read; each is also a conflict (asked, never guessed).
+    struct EarlierItem {
+        std::string item, reason, merge;
+        bool operator==(const EarlierItem&) const = default;
+    };
+    std::vector<EarlierItem> earlierPartial, unclear;
+    // MG-4263 (FR-006): what this merge settles beside `applied` ("<kind>:<identity>"): what is the same on both sides already, and the
+    // questions the person answered, whatever the answer (filled by resolveConflicts; not a lock and not the plan). `answered`: those
+    // answered with something else than the other version's value.
+    std::vector<std::string> settled, answered;
+    std::vector<EarlierItem> decidedEarlier;        // FR-006: {item, "decided_earlier", the version}: answered earlier, not asked again
+    ItemNumbers numbersThere;                       // the reverse of `numbers` as they were when the versions were compared
+    // The records of limited merges that the two songs hold, and whether the version they name is part of the history of either.
+    struct HeldRecord {
+        KnownRecord known;
+        bool fromOther = false, inCurrentHistory = false, inOtherHistory = false;
+    };
+    std::vector<HeldRecord> records;
+    // A complete merge needs a record of its own: read from its notes alone, it could look like an older program's limited merge.
+    bool ownRecord = false;
     bool clean() const { return conflicts.empty(); }
 };
+
+// MG-4263: the scope of a limited merge as written in its revision scope ("tracks 3 4; ticks 0-960; chords; sections"), the tracks with
+// their numbers in the song that took them, and the version and scope read back from a revision scope "partial-merge <version> <scope>"
+// (nullopt: not one, or unreadable). Whoever compares these tracks with the other version uses the remembered numbers (MG-3559).
+std::string partialScopeText(const MergeScope& scope);
+// MG-4263: writes into the song what this merge settled and which earlier limited merges it knows of; used by merges and promotions.
+void rememberMerge(Composition& song, const StagedMerge& staged);
+// MG-4263 (FR-008): makes each item of `earlierPartial` a question of its own (reason "left_behind_earlier"), so the person can
+// leave it out again: "take incoming" takes it as before, "keep current" counts as decided. Whole tracks stay taken. The
+// conflict keys that were added.
+std::vector<std::string> askLeftBehind(StagedMerge& staged);
+std::optional<std::pair<std::string, MergeScope>> parsePartialRecord(std::string_view recordScope);
+
+// MG-4263 (FR-004, FR-013): changes of the other version by track and bars (1-based, from its own notes, or the current
+// song's for a note it removed). `track` 0 without bars: changes that are no notes (chords, sections, settings, tracks).
+struct RestPart {
+    StableId track = 0;
+    std::string trackName;
+    int fromBar = 0, toBar = 0;
+    int changes = 0;
+    bool operator==(const RestPart&) const = default;
+};
+// `items` ("<kind>:<identity>" of `staged`) grouped, by track id; the part without a track is last.
+std::vector<RestPart> restParts(const StagedMerge& staged, const std::vector<std::string>& items);
+// "track 10 (Lead) bars 3-4, 2 changes"; the part without a track: "tracks, chords, sections or settings, 1 change".
+std::string restPartText(const RestPart& part);
+// The same changes for a person: notes by track and bars, a track by its name, chords and sections by their bar, a lock by what it
+// locks. Any other part keeps its name ("tempo"). Separated by "; ".
+std::string changesText(const StagedMerge& staged, const std::vector<std::string>& items);
+
+// MG-4263 (FR-013): what version `version` still holds that version `into` does not have, measured by preparing a merge of
+// the whole song: everything that merge would take, ask or leave out, without what the person decided earlier. Nothing left
+// over: no items and no `unknown`. `unknown` names why it cannot be told (a version that cannot be read, an older merge
+// whose versions are damaged); the caller then keeps the draft. Reads only, on the reader's snapshot.
+struct DraftRest {
+    std::vector<std::string> items;  // sorted
+    std::vector<RestPart> parts;
+    std::string unknown;             // an error code, or empty
+    bool empty() const { return items.empty() && unknown.empty(); }
+    bool operator==(const DraftRest&) const = default;
+};
+DraftRest draftRest(StoreReader& reader, const RevisionGraph& graph, const RevisionId& into, const RevisionId& version);
 
 // Writes `value` as the item `identity` of `kind` into `e` (absent value = remove the item). Plan items are never
 // applied. Shared with MG-385 resolution. Errors: ws.merge.track (a note's track is not in `e`).

@@ -6,6 +6,7 @@
 
 #include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/lock_rule.h"
+#include "midigenesis/workspace/merge_numbers.h"
 #include "midigenesis/workspace/plan_bridge.h"
 
 namespace mg::ws {
@@ -219,6 +220,22 @@ Result<CommitResult> DocumentBridge::merge(RevisionEnvelope merged, std::string_
     req.reason = label;
     req.scope = bounded(scope.empty() ? std::string("merge") : std::move(scope), kMaxScopeBytes);
     req.decision = DecisionInput{DecisionKind::Merge, std::nullopt, bounded(std::move(label), kMaxReasonBytes)};
+    return submitRequest(std::move(req));
+}
+
+Result<CommitResult> DocumentBridge::partialMerge(RevisionEnvelope merged, std::string_view baseToken, const RevisionId& incoming,
+                                                  const std::string& what, std::string label, const std::optional<BranchId>& origin) {
+    if (auto g = requireOrigin(head_.branch, origin); !g.ok()) return refuse<CommitResult>(g.error());  // MG-382
+    if (baseToken.empty() || !RevisionToken::parse(baseToken).ok())
+        return refuse<CommitResult>(Error{"ws.bridge.token", "the merge has no valid base revision token"});
+    ChangeRequest req;
+    req.baseToken = std::string(baseToken);
+    req.proposed = std::move(merged);
+    req.kind = ChangeKind::Approval;  // MG-4263: one parent; the other version is not merged as a whole (MG-508)
+    req.reason = label;
+    req.scope = bounded(std::string(kPartialMergeScope) + incoming.str() + " " + what, kMaxScopeBytes);
+    req.decision = DecisionInput{DecisionKind::Merge, std::nullopt,
+                                 bounded("partial merge of " + incoming.str() + " (" + what + "): " + label, kMaxReasonBytes)};
     return submitRequest(std::move(req));
 }
 
