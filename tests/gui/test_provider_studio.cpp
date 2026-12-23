@@ -148,6 +148,8 @@ private slots:
     void unreadableRetentionDeletesNothing();                       // MG-4173 reader a44, fault 1
     void secondWindowReadsTheStoredSetting();                       // MG-4173 reader a44, fault 2
     void firstStartWithOldFilesAsksFirst();                         // MG-4173 lead ruling 3
+    void unreadableTimeOfNoDeletesNothing();                        // MG-4173 lead ruling 4 (a44 gap)
+    void hourlyCheckWaitsWhileTheRetentionBoxIsOpen();              // MG-4173 lead ruling 4 (a44 gap)
     void budgetFailsClosedWithoutApproval();
     void mockModeIsLabelledAndOffline();
     void controlsHaveAccessibleNames();
@@ -772,18 +774,100 @@ void TestProviderStudio::firstStartWithOldFilesAsksFirst() {
             continue;
         }
         QCOMPARE(reader.sessions().size(), 3);  // no, or the box closed: everything stays
-        QVERIFY2(ps->transcriptNoteText().contains("not asked again until you change the setting"), qPrintable(ps->transcriptNoteText()));
+        QCOMPARE(ps->keptTranscriptEntries(), 2);
+        QVERIFY2(ps->transcriptNoteText().contains("2 older transcript entries are kept because you said no"), qPrintable(ps->transcriptNoteText()));
+        auto* deleteKept = ps->findChild<QPushButton*>("studioDeleteKeptTranscripts");
+        QVERIFY(deleteKept && !deleteKept->isHidden());
         ps->expireTranscripts();  // the hourly check asks nothing and deletes nothing
         QTest::qWait(50);
         QCOMPARE(asked.size(), 1);
         QCOMPARE(reader.sessions().size(), 3);
+        // Lead ruling 4: the no holds back only the two entries it named. "recent" passes its 7 days later, and so
+        // does an entry written after the no: both go without a question (fault: the no stopped expiry for good).
+        plantEntry(dir, "new", base.addDays(1));
+        ps->setTranscriptClock([base] { return base.addDays(9); });
+        ps->expireTranscripts();
+        QTest::qWait(50);
+        QCOMPARE(asked.size(), 1);
+        QCOMPARE(reader.sessions(), (QStringList{"ten", "twenty"}));
+        QCOMPARE(ps->keptTranscriptEntries(), 2);  // never "3": "recent" was not in the question
+        QVERIFY2(ps->transcriptNoteText().contains("2 older transcript entries are kept because you said no"), qPrintable(ps->transcriptNoteText()));
+        if (answer == BoxAnswer::No) {
+            // The person deletes the kept entries from the screen; then the setting counts as confirmed.
+            deleteKept->click();
+            QVERIFY(reader.sessions().isEmpty());
+            QCOMPARE(ps->keptTranscriptEntries(), 0);
+            QVERIFY(deleteKept->isHidden());
+            QCOMPARE(QSettings(d.filePath("settings.ini"), QSettings::IniFormat).value("studio/transcriptRetentionConfirmedDays").toInt(), 7);
+            continue;
+        }
         // The person changes the setting: the question comes again, for the new setting.
         QStringList askedAgain;
         ps->setTranscriptDeleteConfirmation([&](const QString& again) { askedAgain << again; return true; });
         QVERIFY(ps->setTranscriptRetention(8));
         QCOMPARE(askedAgain.size(), 1);
-        QCOMPARE(reader.sessions(), QStringList{"recent"});
+        QVERIFY(reader.sessions().isEmpty());
+        QCOMPARE(ps->keptTranscriptEntries(), 0);
     }
+}
+
+// Lead ruling 4: when the time of the person's no cannot be read, nothing is deleted and nothing is asked.
+void TestProviderStudio::unreadableTimeOfNoDeletesNothing() {
+    QTemporaryDir d;
+    const QDateTime base = wholeSecondNow();
+    const QString dir = d.filePath("transcripts");
+    plantRetention(d, 7, /*confirmed=*/false);
+    {
+        QSettings s(d.filePath("settings.ini"), QSettings::IniFormat);
+        s.setValue("studio/transcriptRetentionDeclinedDays", 7);
+        s.setValue("studio/transcriptRetentionDeclinedAt", "yesterday at noon");
+    }
+    plantEntry(dir, "twenty", base.addDays(-20));
+    plantEntry(dir, "recent", base.addDays(-1));
+    QStringList asked;
+    const auto boxes = answerBoxes(BoxAnswer::Yes, &asked);  // a question would be answered yes: none may come
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    auto* ps = w.providerStudio();
+    QTest::qWait(50);
+    qt::TranscriptStore reader(dir, 365, qt::defaultPrivacyPolicy());
+    QCOMPARE(reader.sessions(), (QStringList{"recent", "twenty"}));  // fault: an unreadable time held nothing back
+    ps->setTranscriptClock([base] { return base.addDays(9); });     // "recent" has passed its 7 days too
+    ps->expireTranscripts();
+    QTest::qWait(50);
+    QCOMPARE(reader.sessions(), (QStringList{"recent", "twenty"}));
+    QVERIFY(asked.isEmpty());
+    QVERIFY2(ps->transcriptNoteText().contains("the time of your earlier no cannot be read; nothing was deleted"), qPrintable(ps->transcriptNoteText()));
+}
+
+// Lead ruling 4: while the question of a retention change is open, the hourly check neither deletes nor asks.
+void TestProviderStudio::hourlyCheckWaitsWhileTheRetentionBoxIsOpen() {
+    QTemporaryDir d;
+    const QDateTime base = wholeSecondNow();
+    const QString dir = d.filePath("transcripts");
+    plantRetention(d, 7);
+    plantEntry(dir, "two", base.addDays(-2));
+    plantEntry(dir, "six", base.addDays(-6));
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    auto* ps = w.providerStudio();
+    QDateTime clock = base;
+    ps->setTranscriptClock([&clock] { return clock; });
+    qt::TranscriptStore reader(dir, 365, qt::defaultPrivacyPolicy());
+    QStringList asked;
+    QStringList seenDuringBox;
+    ps->setTranscriptDeleteConfirmation([&](const QString& q) {
+        asked << q;
+        clock = base.addDays(2);  // the box stays open long enough for "six" to pass 7 days
+        ps->expireTranscripts();  // the hourly check fires meanwhile
+        seenDuringBox = reader.sessions();
+        return false;
+    });
+    QVERIFY(!ps->setTranscriptRetention(3));  // "six" would go: the question opens
+    QCOMPARE(asked.size(), 1);                // fault: the hourly check opened a second box
+    QCOMPARE(seenDuringBox, (QStringList{"six", "two"}));  // fault: it deleted "six" behind the open box
+    QCOMPARE(ps->prefs().transcriptRetentionDays, 7);
+    ps->expireTranscripts();  // after the box: the hourly check runs as the setting says
+    QCOMPARE(reader.sessions(), QStringList{"two"});
+}
 }
 
 void TestProviderStudio::budgetFailsClosedWithoutApproval() {

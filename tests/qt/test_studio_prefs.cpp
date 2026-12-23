@@ -6,6 +6,7 @@
 #include <QFile>
 #include <QSettings>
 #include <QTemporaryDir>
+#include <QTimeZone>
 #include <QtTest>
 #include <atomic>
 
@@ -201,18 +202,24 @@ private slots:
         qt::StudioProviderPrefs p;
         p.transcriptRetentionDays = 7;
         qt::saveStudioProviderPrefs(s, p);
-        qt::saveRetentionAnswer(s, 7, false);
+        const QDateTime saidNo(QDate(2026, 12, 22), QTime(21, 30, 5, 250), QTimeZone::utc());
+        qt::saveRetentionAnswer(s, 7, false, saidNo);
         auto r = qt::readStoredRetention(s);
         QCOMPARE(r.declinedDays, std::optional<int>(7));
+        QCOMPARE(r.declinedAt, std::optional<QDateTime>(saidNo));  // lead ruling 4: the time of the no is kept
         QVERIFY(!r.confirmedDays);
         p.shareTitle = true;
         qt::saveStudioProviderPrefs(s, p);  // another preference changes: the answer stays
         r = qt::readStoredRetention(s);
         QCOMPARE(r.declinedDays, std::optional<int>(7));
+        s.setValue("studio/transcriptRetentionDeclinedAt", "not a time");  // an unreadable time: no time, deletes nothing
+        r = qt::readStoredRetention(s);
+        QCOMPARE(r.declinedDays, std::optional<int>(7));
+        QVERIFY(!r.declinedAt);
         qt::saveRetentionAnswer(s, 7, true);
         r = qt::readStoredRetention(s);
         QCOMPARE(r.confirmedDays, std::optional<int>(7));
-        QVERIFY(!r.declinedDays);
+        QVERIFY(!r.declinedDays && !r.declinedAt);
         s.setValue("studio/transcriptRetentionConfirmedDays", "seven");  // a damaged answer confirms nothing
         r = qt::readStoredRetention(s);
         QVERIFY(!r.confirmedDays);
