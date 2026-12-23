@@ -392,8 +392,9 @@ replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.synt
 - **Where**: header.
 - **Accepted**: industrial only, CHART 1 to 3.
 - **Units and ranges**: `program=` (or, without it, `open=`) picks the lane, and pan above 70 prefers the right-hand
-  guitar. `open=` on a guitar and `kit=` on drums are read as integers and then ignored. Any other option, for example
-  `vol=`, is not read at all, so even `vol=loud` passes.
+  guitar. `program=` and `pan=` must be whole numbers in every PART line, `kit=` in a drums line, and `open=` in a guitar
+  line or where `program=` is missing. Anywhere else `kit=` and `open=` are not read, and neither is any other option, so
+  even `vol=loud` passes.
 - **Effect**: gives a lane a second name (an alias). A later `PAT <x> <name>` uses that lane, and mutes accept the
   name. The lane is:
   - for a name that is an old two-letter code (`KT` KIT, `MT` ANVIL, `BA` BASS, `SB` SUB, `SQ` SEQ, `GL` GTL,
