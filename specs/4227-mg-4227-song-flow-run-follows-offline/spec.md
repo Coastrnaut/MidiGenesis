@@ -165,8 +165,9 @@ unreadable; program starts and connections are counted.
   settings are read once more after the name lookup and before the connection.
 - **FR-006**: A factory route made by the studio (the Factory tab's Ask view and Run page) MUST check the studio's stored network
   mode before every send, once more right before the program starts, and refuse net.offline (MG-4104's message), starting no program,
-  while Offline is stored or the settings cannot be read. A batch MUST pause at such a refusal: the refused song and the songs not
-  yet sent stay to be made, none is marked failed, and the batch goes on only when the person starts it again. A factory route made
+  while Offline is stored or the settings cannot be read. A batch MUST pause at such a refusal, before it takes the next
+  song; none is marked failed, and the batch goes on with the songs not yet sent only when the person starts it again. A song that was
+  already taken when Offline came is "refused" (nothing was sent) and is made with Rerun, as after any other refusal (MG-4047). A factory route made
   without the studio MUST keep today's behaviour.
 - **FR-007**: Checks use scripted mocks or the stand-in program only, no key except one invented at run time, no network; a planted
   fault that leaves the handed-in path out of FR-001 is caught.

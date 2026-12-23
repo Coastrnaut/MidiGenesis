@@ -162,3 +162,7 @@ of T045, which needs no build. Planted faults are switches that exist only in Mi
 - [ ] T045 governance.connection_sites reads the value of every request and chain: tests/governance/connection_sites.cmake and
   connection-sites.txt per FR-009. Run by hand 03:29 EST: 6 requests and 11 chains pass; with planted-4227-sites.patch (an empty
   source, a source in a comment only, an unlisted request) all three are named and it fails. Open: the run through CTest
+
+## Phase 10: Convergence
+
+- [ ] T046 Test in tests/gui/test_studio_chain_live_network.cpp that an HTTP answer that is complete when Offline is read stays the result per FR-010 (partial)
