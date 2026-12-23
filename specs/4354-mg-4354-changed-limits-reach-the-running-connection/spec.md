@@ -120,7 +120,7 @@ A person turns *Reuse the unchanged start of a request (cache)* off. The next re
 **Acceptance Scenarios**:
 
 1. **Given** the cache is on and one request was sent, **When** it is switched off, **Then** the next request has no cache mark.
-2. **Given** a new timeout or effort is applied, **When** the next request is sent, **Then** it has the new value.
+2. **Given** a new timeout or effort is applied, **When** the next song is started, **Then** its requests have the new value.
 
 ---
 
@@ -164,7 +164,7 @@ A person lowers the context length of the local model. They had set the output l
 - **FR-004**: Where two limits exist for the same thing, the stricter one MUST hold, as today.
 - **FR-005**: No layer of the connection may hold a request limit or a count of its own that differs from the person's stored limit and the window's count.
 - **FR-006**: The count of requests, tokens and cost MUST go on when any setting changes, apart for Claude and for the local model, apart for each page, until the window is closed. Unknown costs stay unknown.
-- **FR-007**: The cache switch, the timeout and the effort MUST hold for the next request. No text sent to an AI changes.
+- **FR-007**: The cache switch MUST hold for the next request; the timeout and the effort MUST hold from the next start of a piece of work. No text sent to an AI changes.
 - **FR-008**: "Applied." MUST appear only when the next request will follow the new values.
 - **FR-009**: For the present window's period the cost table MUST show the requests, tokens and cost limits that hold now, what was booked and what is left; with an unknown cost, "at most".
 - **FR-010**: The table MUST follow a change of a limit without being opened again, and MUST say in one sentence that each page counts for itself.
@@ -194,7 +194,7 @@ Every test drives the studio window without a screen and with a stand-in for the
 | FR-006 (2.3) | `claudeCountSurvivesTheLocalModel` | one count thrown away at the change of the way |
 | FR-008 | `appliedOnlyWhenStored`: the settings file cannot be written | the message shown before the save |
 | FR-007 (4.1, AC-2) | `cacheOffHoldsForTheNextRequest` | the switch read once |
-| FR-007 (4.2) | `timeoutAndEffortHoldForTheNextRequest` | both left out of the comparison |
+| FR-007 (4.2) | `timeoutAndEffortHoldForTheNextSong` | both left out of the comparison |
 | FR-009 (3.1, AC-3) | `tableShowsTheLimitAndWhatIsLeft` | today's reading of the record |
 | FR-009 (3.3) | `unknownCostReadsAtMost` | unknown taken as 0 |
 | FR-010 (3.2) | `openTableFollowsAChangedLimit` | the table is read only when it is opened |
