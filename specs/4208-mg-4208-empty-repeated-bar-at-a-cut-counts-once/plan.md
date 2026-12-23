@@ -8,7 +8,7 @@
 
 The bar rule of MG-4182 (`barProblem` in src/ai/factory/factory_join.cpp) remembers whether the last `BAR` line of the
 pattern was empty (only blank and `#` lines after it so far). A judged `BAR` line with the same number directly after an
-empty one is not a problem: it is checked against the bar before the empty line, and the empty line's number is reported
+empty one is not a problem when the part has all its bars (spec.md FR-001): it is checked against the bar before the empty line, and the empty line's number is reported
 back as a note. joinContinued adds the note to the reason of the seam it belongs to. The text is not edited.
 
 ## Technical Context
