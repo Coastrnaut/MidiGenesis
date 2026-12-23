@@ -4562,7 +4562,7 @@ project lock (exit 7 while the studio holds it). Refusals write nothing. The sto
 or candidate version as second parent, a merge or promote decision) is the one the studio would store.
 
 After a merge limited to a track or bars (MG-4263) the song remembers what that merge took and how you answered. A later merge
-of the same draft brings the rest, asks nothing again that you answered and leaves your later changes on the target alone; an
+of the same draft brings the rest, asks nothing again that you answered (only a locked item is asked again) and leaves your later changes on the target alone; an
 item is offered again only when the draft changed it since. When nothing is left, the merge is refused with
 `ws.merge.nothing`. `undo` or `restore` on the target takes this memory back together with the notes, so what the undone
 limited merge took is offered again. Not covered: after the undo of a merge of the whole draft, or of a limited merge that an
