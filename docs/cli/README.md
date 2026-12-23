@@ -264,8 +264,9 @@ earlier section (`notes_cross_section`), and markers on one bar line merge into 
 `midi-export FILE.mgchart --dialect ...` prints `midi-export: warnings=W unplayed_controls=U programs=N` on standard
 output (MG-3742): U counts the authored controls the export cannot play (`chart.control.outside`,
 `chart.control.ramp_past_end`, `chart.velocity.not_carried`, `chart.velocity.rest_only`, `chart.mark.short_ignored`).
-The notes of MG-4187 (`chart.mark.exact_ignored`, `chart.option.len_unused`, `chart.option.copy_unused`,
-`chart.swing.compound_metre`, `chart.velocity.late_at`) are printed but never counted, so no exit code changes.
+The notes of MG-4187 (`chart.note.over_kit`, `chart.note.layer_skipped`, `chart.mark.exact_ignored`,
+`chart.option.len_unused`, `chart.option.copy_unused`, `chart.swing.compound_metre`, `chart.velocity.late_at`) are printed
+but never counted, so no exit code changes.
 `--strict-warnings` makes any warning exit 5 before a file is written. A drum row longer than one bar that stops inside a
 bar is filled with rests and named on standard error with its line, its steps and the steps of a bar
 (`warning chart.count.bar_steps: line 10: ...`, MG-4253). `kick-lock`, `chart lint`, `chart check --identity`, `chart-extract`,
