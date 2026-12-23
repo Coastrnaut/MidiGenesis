@@ -18,7 +18,7 @@ Material materialOf(const Composition* song, const std::string& scoreHash, const
     if (source == song->metadata.end() || source->second.empty()) return m;
     m.origin = source->second;
     m.scoreHash = scoreHash;
-    if (const auto mark = song->metadata.find(kImportMarkKey); mark != song->metadata.end()) m.importMark = mark->second;
+    if (!scoreHash.empty()) m.importMark = importMarks().markOf(scoreHash);
     m.songKey = !songId.empty() ? "song:" + songId : scoreHash.empty() ? std::string() : "score:" + scoreHash;
     return m;
 }
@@ -34,11 +34,32 @@ std::string newImportMark() {
     return out;
 }
 
-Composition withNewImportMark(Composition song) {
-    const auto source = song.metadata.find(kSourceKey);
-    if (source == song.metadata.end() || source->second.empty()) return song;
-    song.metadata[kImportMarkKey] = newImportMark();
-    return song;
+void ImportMarks::remember(const std::string& scoreHash, const std::string& mark) {
+    if (scoreHash.empty() || mark.empty()) return;
+    std::lock_guard lock(m_);
+    for (auto& [h, m] : marks_)
+        if (h == scoreHash) {
+            m = mark;  // the newest import of these notes
+            return;
+        }
+    marks_.emplace_back(scoreHash, mark);
+}
+
+std::string ImportMarks::markOf(const std::string& scoreHash) const {
+    std::lock_guard lock(m_);
+    for (const auto& [h, m] : marks_)
+        if (h == scoreHash) return m;
+    return {};
+}
+
+void ImportMarks::clear() {
+    std::lock_guard lock(m_);
+    marks_.clear();
+}
+
+ImportMarks& importMarks() {
+    static ImportMarks marks;
+    return marks;
 }
 
 Status checkSend(const Material& material, const std::optional<Confirmation>& confirmation, std::string_view requestTextSha256) {

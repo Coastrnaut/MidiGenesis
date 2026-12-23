@@ -42,10 +42,22 @@ struct Confirmation {
 // null song: own material (Create sends no notes). MG-4036: any non-empty `source` is imported material (an unknown
 // origin never counts as the person's own); songId "" names the song by its score hash.
 Material materialOf(const Composition* song, const std::string& scoreHash = {}, const std::string& songId = {});
-// MG-4036: a fresh import mark (32 hex characters, random) and the song with it set when the song is imported material
-// (a song of the person's own is returned unchanged). Every import in the studio window goes through it.
+// MG-4036: a fresh import mark (32 hex characters, random).
 std::string newImportMark();
-Composition withNewImportMark(Composition song);
+// The process's import marks, by score hash (canonical event hash): the studio window remembers the mark of every
+// imported version it shows (a fresh mark for an import, the current one for an edit, the known one when Undo returns to
+// a version seen before). materialOf takes the mark from here; nothing of it is written into the song.
+class ImportMarks {
+public:
+    void remember(const std::string& scoreHash, const std::string& mark);
+    std::string markOf(const std::string& scoreHash) const;  // "" = unknown
+    void clear();                                             // tests only
+
+private:
+    mutable std::mutex m_;
+    std::vector<std::pair<std::string, std::string>> marks_;
+};
+ImportMarks& importMarks();
 
 // ok for own material; for imported material ok only when the confirmation names this request's text sha256 and the
 // current statement version; else send.rights_unconfirmed.

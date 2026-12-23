@@ -35,7 +35,7 @@ nothing; the lead's combined build runs them.
 
 ## Phase 3b: Reader findings (2026-12-22)
 
-- [ ] T021 [US2] Import mark (FR-014): `Material::importMark`, `kImportMarkKey`, `newImportMark`, `withNewImportMark` (include/midigenesis/ai/send_material.h, send_rights.h/.cpp); `RightsBook::covers` compares the mark, or the score when there is none; `StudioDocument::load` and `loadSong` mark every import (src/gui/document.cpp). Tests: `core.send_rights` (planted: a grant that ignores the mark) and `test_send_rights_routes` `windowImportsAskAnew` (A Yes, edit of A, import B asks and No sends 0, Undo to A, Open project asks).
+- [ ] T021 [US2] Import mark (FR-014): `Material::importMark`, `newImportMark`, `ImportMarks`/`importMarks()` (memory only, by score hash; include/midigenesis/ai/send_material.h, send_rights.h/.cpp); `RightsBook::covers` compares the mark, or the score when there is none; `StudioDocument::load` and `loadSong` mark every import and every change follows the mark (src/gui/document.cpp). Tests: `core.send_rights` (planted: a grant that ignores the mark) and `test_send_rights_routes` `windowImportsAskAnew` (A Yes, edit of A, import B asks and No sends 0, Undo to A, Open project asks; the mark in no stored version or saved file) and `olderProjectsSaveUnchanged` (own and imported projects open and save byte for byte).
 - [ ] T022 [US1] W6 checks the heads before every request (FR-008; src/cli_ws/mcp_main.cpp). Test: `cli.ws_mcp_send_rights_live` (tests/cli/ws_mcp_send_rights_live.cpp), an import committed while the host runs refuses the next request. Planted: a check only at start.
 - [ ] T023 W7a: the AI song flow keeps asking as W3 (no proof that nothing of the open song is sent); spec rows W6, W7, W7a.
 

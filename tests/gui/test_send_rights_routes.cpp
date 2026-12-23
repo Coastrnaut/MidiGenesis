@@ -30,6 +30,7 @@
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/generators/edit.h"
 #include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/orchestration/contextual_actions.h"
 #include "midigenesis/qt/consent.h"
@@ -103,8 +104,14 @@ Composition importedSong() {
 class TestSendRightsRoutes : public QObject {
     Q_OBJECT
 private slots:
-    void init() { sr::rightsBook().clear(); }
-    void cleanup() { sr::rightsBook().clear(); }
+    void init() {
+        sr::rightsBook().clear();
+        sr::importMarks().clear();
+    }
+    void cleanup() {
+        sr::rightsBook().clear();
+        sr::importMarks().clear();
+    }
 
     void chainRefusesUnconfirmedImportedSong() {
         qt::ProviderFactory f;
@@ -259,7 +266,10 @@ private slots:
         QVERIFY(doc.flushAutosave(nullptr));
         ws::WorkspaceService& svc = *doc.workspaceService();
         const Composition a = svc.snapshot("main").value().envelope.score;
-        QVERIFY(a.metadata.count(sr::kImportMarkKey) == 1);
+        const sr::Material ma = sr::materialOf(&a, edit::canonicalEventHash(a), svc.info().id.str());
+        QVERIFY(ma.imported() && ma.importMark.size() == 32);
+        // (a) The mark never leaves the computer: it is in no stored version, so in no request, export or file.
+        QVERIFY(toJson(a).dump().find(ma.importMark) == std::string::npos);
         EditorContext all;
         all.fromBar = 1;
         all.toBar = 4;
@@ -302,13 +312,14 @@ private slots:
         doc.loadSong(importedSong(), QStringLiteral("Import MIDI"));  // B: the same notes, another import
         QVERIFY(doc.flushAutosave(nullptr));
         const Composition b = svc.snapshot("main").value().envelope.score;
+        const sr::Material mb = sr::materialOf(&b, edit::canonicalEventHash(b), svc.info().id.str());
+        QVERIFY(toJson(b).dump().find(mb.importMark) == std::string::npos);
         answer = false;
         run();  // B: asked, No, nothing sent
         QCOMPARE(asked, 2);
         QCOMPARE(seamCalls, 2);
         // Planted: a confirmation keyed by song and origin only (the rule before the reader's finding) covers B.
-        const auto ma = sr::materialOf(&a, "x", svc.info().id.str()), mb = sr::materialOf(&b, "y", svc.info().id.str());
-        const bool caught = ma.songKey == mb.songKey && ma.origin == mb.origin && ma.importMark != mb.importMark;
+        const bool caught = ma.songKey == mb.songKey && ma.origin == mb.origin && ma.importMark != mb.importMark && !mb.importMark.empty();
         QVERIFY(caught);
         std::printf("planted fault (a confirmation that ignores the import mark): %s\n", caught ? "caught" : "MISSED");
         doc.undo();  // back to the edited A
@@ -322,7 +333,36 @@ private slots:
         run();
         QCOMPARE(asked, 3);
         QCOMPARE(seamCalls, 3);
+        const QString saved = rec.filePath(QStringLiteral("saved.mgproj"));
+        QVERIFY(doc.save(saved).ok());
+        QFile savedFile(saved);
+        QVERIFY(savedFile.open(QIODevice::ReadOnly));
+        const QByteArray savedBytes = savedFile.readAll();
+        QVERIFY(!savedBytes.contains(QByteArray::fromStdString(ma.importMark)) && !savedBytes.contains(QByteArray::fromStdString(mb.importMark)) &&
+                !savedBytes.contains("import_mark"));
         std::printf("window: an edit keeps the Yes, a second import and Open project ask again, Undo to A keeps A's Yes\n");
+    }
+
+    // (b) A project saved by an older version (no mark), own or imported, opens and saves byte for byte as before.
+    void olderProjectsSaveUnchanged() {
+        QTemporaryDir d;
+        for (const Composition& c : {mgtest::modeSong(), importedSong()}) {
+            const QString in = d.filePath(QStringLiteral("old.mgproj")), out = d.filePath(QStringLiteral("again.mgproj")),
+                          plain = d.filePath(QStringLiteral("plain.mgproj"));
+            QVERIFY(saveProject(in.toStdString(), c).ok());
+            // What the program did before the change: load the project and save it, nothing in between.
+            auto loaded = loadProject(in.toStdString());
+            QVERIFY(loaded.ok() && saveProject(plain.toStdString(), loaded.value()).ok());
+            StudioDocument doc;
+            QVERIFY(doc.load(in).ok());
+            QVERIFY(doc.save(out).ok());
+            QFile b(out), p(plain);
+            QVERIFY(b.open(QIODevice::ReadOnly) && p.open(QIODevice::ReadOnly));
+            const QByteArray bytes = b.readAll();
+            QCOMPARE(bytes, p.readAll());
+            QVERIFY(!bytes.contains("import_mark"));
+        }
+        std::printf("older projects (own and imported) save byte for byte unchanged\n");
     }
 
     void composerSessionAsksBeforeTheFirstSend() {

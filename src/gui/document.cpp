@@ -9,6 +9,8 @@
 #include <map>
 
 #include "midigenesis/ai/send_rights.h"
+#include "midigenesis/core/provenance_rights.h"
+#include "midigenesis/generators/edit.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/recovery_take.h"
@@ -105,6 +107,7 @@ StudioDocument::StudioDocument(QObject* parent) : QObject(parent) {
     connect(this, &StudioDocument::changed, this, [this] {
         ++displaySeq_;
         if (!previewing()) songOf_.try_emplace(versionKey(comp()), song_);
+        followImportMark();  // MG-4036
     });
     songOf_[versionKey(comp_)] = song_;
     checkpointTimer_ = new QTimer(this);
@@ -404,9 +407,39 @@ void StudioDocument::setComposition(const Composition& c, const QString& label) 
     emit changed();
 }
 
-void StudioDocument::loadSong(const Composition& loaded, const QString& label, std::shared_ptr<const midi::ImportReport> report) {
-    // MG-4036 send-rights: every import gets its own mark, so a Yes given for an earlier import never covers this one.
-    const Composition c = ai::sendrights::withNewImportMark(loaded);
+namespace {
+bool importedMaterial(const Composition& c) {
+    const auto source = c.metadata.find(kSourceKey);
+    return source != c.metadata.end() && !source->second.empty();
+}
+}  // namespace
+
+// MG-4036 send-rights: an import gets a fresh mark before it is shown, so a Yes given for an earlier import never covers
+// it; the mark lives in this process only (ai::sendrights::importMarks), never in the song.
+void StudioDocument::markImport(const Composition& imported) {
+    if (!importedMaterial(imported)) {
+        importMark_.clear();
+        return;
+    }
+    importMark_ = ai::sendrights::newImportMark();
+    ai::sendrights::importMarks().remember(edit::canonicalEventHash(imported), importMark_);
+}
+
+// After every change: an imported version seen before keeps its mark (Undo, Redo, a branch), a new one is an edit of the
+// current import and gets its mark.
+void StudioDocument::followImportMark() {
+    const Composition& c = comp();
+    if (!importedMaterial(c)) return;
+    const std::string h = edit::canonicalEventHash(c);
+    if (const std::string known = ai::sendrights::importMarks().markOf(h); !known.empty()) {
+        importMark_ = known;
+        return;
+    }
+    if (!importMark_.empty()) ai::sendrights::importMarks().remember(h, importMark_);
+}
+
+void StudioDocument::loadSong(const Composition& c, const QString& label, std::shared_ptr<const midi::ImportReport> report) {
+    markImport(c);  // MG-4036
     const std::uint64_t before = versionKey(comp());
     setComposition(c, label);
     if (versionKey(comp()) == before && versionKey(c) != before) return;  // refused: the song shown is still the same one
@@ -553,7 +586,7 @@ Status StudioDocument::save(const QString& path) {
 Status StudioDocument::load(const QString& path) {
     auto c = loadProject(path.toStdString());
     if (!c) return c.error();  // invalid/corrupt project: document untouched
-    c = ai::sendrights::withNewImportMark(std::move(c).take());  // MG-4036 send-rights: a project opened is a new import
+    markImport(c.value());  // MG-4036 send-rights: a project opened is a new import
     if (ws_) {  // import as one new version by the person; history is never replaced
         QString why;
         if (!commitEdit(c.value(), tr("Open project %1").arg(QFileInfo(path).fileName()), &why) || !flushPending(&why))

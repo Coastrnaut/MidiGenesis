@@ -190,10 +190,17 @@ void bookCase(const fs::path& work) {
     // Reader gap (AC-2): two imports into one workspace share the song key; the import mark keeps them apart, an edit of
     // an import keeps its mark, and an import that cannot be told apart (no mark) is covered only at the same score.
     {
-        const Composition marked1 = sr::withNewImportMark(smf), marked2 = sr::withNewImportMark(smf);
-        const sr::Material i1 = sr::materialOf(&marked1, "h1", "W"), i2 = sr::materialOf(&marked2, "h2", "W");
-        EXPECT(i1.importMark.size() == 32 && i2.importMark.size() == 32 && i1.importMark != i2.importMark && i1.songKey == i2.songKey);
-        EXPECT(sr::withNewImportMark(mine).metadata.count(sr::kImportMarkKey) == 0);
+        sr::importMarks().clear();
+        const std::string m1 = sr::newImportMark(), m2 = sr::newImportMark();
+        EXPECT(m1.size() == 32 && m2.size() == 32 && m1 != m2);
+        sr::importMarks().remember("h1", m1);
+        sr::importMarks().remember("h2", m2);
+        const sr::Material i1 = sr::materialOf(&smf, "h1", "W"), i2 = sr::materialOf(&smf, "h2", "W");
+        EXPECT(i1.importMark == m1 && i2.importMark == m2 && i1.songKey == i2.songKey);
+        EXPECT(sr::materialOf(&smf, "h-unknown", "W").importMark.empty());
+        sr::importMarks().remember("h1", m2);  // the newest import of the same notes
+        EXPECT(sr::importMarks().markOf("h1") == m2);
+        sr::importMarks().clear();
         sr::RightsBook marks;
         marks.grant(i1, "r", 1);
         sr::Material edited1 = i1;

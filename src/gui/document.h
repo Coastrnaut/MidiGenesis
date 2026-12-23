@@ -388,6 +388,9 @@ private:
     MemoryBudget budget_;           // MG-548
     bool journalWritten_ = false;  // MG-345: this window wrote or recovered the legacy recovery journal
     std::uint64_t legacySeq_ = 1;
+    std::string importMark_;  // MG-4036: the current import's mark (memory only)
+    void markImport(const Composition& imported);
+    void followImportMark();
     std::uint64_t displaySeq_ = 0;  // counts changed() emissions; distinguishes successive pending states
     QString lastErrorCode_;
     // MG-1562: which song each version seen in this session belongs to, by a number made from its tracks and notes.

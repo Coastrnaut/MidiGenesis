@@ -1,7 +1,7 @@
 // MG-4036 cli.ws_mcp_send_rights_live (reader gap 2): the workspace MCP host checks the song's heads before every
 // request, not only at its start. The test holds the song open for writing (as the studio window does), starts the host
-// read-only on the person's own song, then commits an imported version (an import mark and a source, as the window's
-// Import MIDI writes them): the next request is answered with send.rights_unconfirmed and nothing of the song. Offline,
+// read-only on the person's own song, then commits an imported version (a source, as the window's Import MIDI writes it;
+// the import mark lives only in the window's memory, so the host goes by the score): the next request is answered with send.rights_unconfirmed and nothing of the song. Offline,
 // stdio only, 0 USD. Planted: a host that checks only at its start would answer the second request normally.
 //   ws_mcp_send_rights_live <midigenesis_ws> <midigenesis_ws_mcp> <scratch dir>
 #include "mg_test_main.h"
@@ -13,7 +13,6 @@
 #include <filesystem>
 #include <string>
 
-#include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/workspace/document_bridge.h"
@@ -97,7 +96,6 @@ MG_TEST_MAIN_ARGS(ws_mcp_send_rights_live, int argc, char** argv) {
         if (bridge.ok()) {
             mg::Composition imported = bridge.value().score();
             imported.metadata[mg::kSourceKey] = "smf-import";
-            imported = mg::ai::sendrights::withNewImportMark(imported);
             expect(bridge.value().edit(imported, "Import MIDI").ok(), "commit the imported version");
         }
     }

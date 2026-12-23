@@ -217,10 +217,12 @@ nothing is sent later by itself.
 - **FR-013**: For the person's own songs, request text, call records and consent records MUST stay byte-identical, and
   stored projects MUST replay unchanged.
 - **FR-014**: A confirmation MUST cover one import only. Every import in the studio window (File > Import MIDI, Open
-  project, a song text, the library, a recovered journal) gives imported material a fresh import mark (the song's
-  `import_mark`, 32 random hex characters; the person's own songs get none and stay byte-identical). A confirmation
-  covers the same song key, origin and import mark; edits keep the mark. Material with no mark cannot be told apart and
-  is covered only at the exact score it was confirmed for. Every non-empty `source` counts as imported, including
+  project, a song text, the library, a recovered journal) gives imported material a fresh import mark (32 random hex
+  characters) kept in the window's memory only, by score hash: it is never written into the song, so it is in no
+  request, export, project file or MIDI file, and every song (own or imported) saves byte for byte as before. A
+  confirmation covers the same song key, origin and import mark; edits keep the mark, and Undo back to a version seen
+  before takes that version's mark. Material with no mark (another process, such as the MCP host or the command line)
+  cannot be told apart and is covered only at the exact score it was confirmed for. Every non-empty `source` counts as imported, including
   `musicxml-import` (musicxml_import.cpp) (reader finding 2026-12-22).
 
 ### Key Entities
