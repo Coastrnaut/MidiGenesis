@@ -323,7 +323,7 @@ struct ArrivedReply {
     std::string sha256;
     std::string stopReason;  // the named stop reason
     int turn = 0;            // 0 the first reply, 1 the repair reply (song create)
-    std::string kind;        // "cut", "prose" (not a JSON object) or "whole"
+    std::string kind;        // "cut", "prose" (not a JSON object), "refused" (a plan the planner refused) or "whole"
     bool inResult = false;   // the command's own result holds it (provider send's reply, song create's received)
     int line = 0;            // studio run and studio replay: the script line whose command received it (0: not a script)
     bool usable() const { return kind == "whole"; }

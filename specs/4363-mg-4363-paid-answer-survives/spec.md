@@ -56,8 +56,9 @@ under the lead's standing rule and are recorded here.
   that was shown (cut, prose, provider failure closed as failed) leaves a closed attempt; a rerun asks again as today,
   because the person chose to send again after seeing the reply.
 - Q: What does `usable` mean in `received`? → A: Whether the reply could have served as the command's answer: true for a
-  whole JSON object reply (shown only because the command failed after it), false for a cut reply and for one that is not
-  a JSON object.
+  whole JSON object reply (shown only because the command failed after it), false for a cut reply, for one that is not
+  a JSON object, and for a plan the planner refused after its repair turn (reader AA, 2026-12-23: such a plan could not
+  have served).
 - Q: Is `received_earlier` present when there was only one reply? → A: No: it appears only when two or more replies were
   neither seen nor kept, so a single reply's result is MG-4205's shape plus `usable`.
 
@@ -166,7 +167,8 @@ SHA-256.
   it goes in the error result's one field `received` {`text`, `bytes`, `sha256`, `stop_reason`, `turn`, `usable`}, plus
   `received_earlier` (a list of such objects) when there were several, and never as loose text beside the envelope.
   Without `--json` it goes on standard output between two marker lines. MG-4205's object and lines for a cut reply stay
-  as they are, with `usable: false` added. `usable` is true only for a whole JSON object reply; `received_earlier` is
+  as they are, with `usable: false` added. `usable` is true only for a whole JSON object reply that was not refused (a
+  plan the planner refused after its repair turn is `usable: false`, each of its replies); `received_earlier` is
   absent when only one reply is shown. A song create that succeeds after an announced offline fallback also returns
   such a reply as `received` in its result (as MG-4205 does for a cut reply), so no success path loses one either.
   `studio run` and `studio replay` hand each such reply of their lines on in their own result (`received`,
@@ -178,8 +180,8 @@ SHA-256.
 - **FR-003**: The marker lines of a whole reply that was not used are "----- start of the provider's reply: received, not
   used (stop reason S, N bytes, SHA-256 H) -----" and "----- end of the provider's reply: it is not stored in the song
   -----". For a reply that is not a JSON object they are "----- start of the provider's reply: not a JSON object, not
-  usable (stop reason S, N bytes, SHA-256 H) -----" and the same end line. The text stands between them exactly as
-  received.
+  usable (stop reason S, N bytes, SHA-256 H) -----" and the same end line; for a plan the planner refused, "refused, not
+  usable" stands in place of "not a JSON object, not usable". The text stands between them exactly as received.
 - **FR-004**: A reply MUST NOT be stored by itself (MG-4131 FR-014): no file (the `--out` run file included) and no song
   record gets its text. Records keep only stop reason, length and SHA-256, as with MG-4205. The text MUST NOT appear on
   standard error.
@@ -193,7 +195,9 @@ SHA-256.
   where no file can be made, ends with exit 3 (`studio.io.output`); a place inside the project or an existing file ends with exit 7
   (`studio.output.inside_project`, `studio.output.exists`) as today. Each refusal says nothing was sent.
 - **FR-007**: When the `--out` write fails after the send, provider send MUST show the reply (FR-002), name the file and
-  the reason on standard error, and end with exit 3 (`studio.io.output`).
+  the reason on standard error, and end with exit 3 (`studio.io.output`). This holds as well when the reply was cut or
+  not a JSON object: the run file's error wins (exit 3), and its message goes on with the provider's code and message
+  (`studio.provider.reply_cut` or `studio.provider.malformed_reply`), so both are named.
 - **FR-008**: provider send and song create MUST show a reply that is not a JSON object (FR-002, FR-003) with
   `usable: false`, end with exit 10 (`studio.provider.malformed_reply`) and book it once. song create sends no repair
   turn for it (as today). MG-4205 expects such a reply to print nothing; that expectation changes openly, through an

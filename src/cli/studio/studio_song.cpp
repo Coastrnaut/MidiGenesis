@@ -652,6 +652,10 @@ R cmdSongCreate(Invocation& inv) {
                     inv.warnings.push_back("the plan reply was cut off and not used; its text is in this result as received.text and is not kept in the song");
                 }
             } else if (outcome->status == orch::LlmPlanStatus::Refused) {
+                // MG-4363: a plan the planner refused could not have served as the answer, so its replies are not usable
+                if (inv.arrived)
+                    for (auto& r : inv.arrived->replies)
+                        if (r.kind == "whole") r.kind = "refused";
                 std::string codes;
                 for (const auto& r : outcome->reasons) codes += (codes.empty() ? "" : ", ") + r.code;
                 // MG-2870: the refused plan, re-opened by `studio song status` at its located error.

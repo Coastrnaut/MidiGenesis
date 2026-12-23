@@ -506,7 +506,7 @@ std::string ArrivedReplies::blocks() const {
                      "\n----- end of the cut-off reply: it is not stored in the song -----\n";
             continue;
         }
-        const char* what = r->kind == "prose" ? "not a JSON object, not usable" : "received, not used";
+        const char* what = r->kind == "prose" ? "not a JSON object, not usable" : r->kind == "refused" ? "refused, not usable" : "received, not used";
         o += std::string("----- start of the provider's reply: ") + what + " (" + facts + ") -----\n" + r->text +
              "\n----- end of the provider's reply: it is not stored in the song -----\n";
     }

@@ -518,6 +518,34 @@ void outMode() {
         EXPECT(!fs::exists(mg::pathFromUtf8(target)), name + ": no file was written");
         EXPECT(attempts(name).size() == 1, name + ": booked once");
     }
+    // The run file fails beside a prose reply (reader AA fault 7): the run file wins (FR-007): named on standard error,
+    // exit 3, and the prose is still shown. [planted: the warning only -> exit 10 and no file name]
+    for (const bool json : {true, false}) {
+        const std::string name = json ? "out-prose-json" : "out-prose";
+        project(name);
+        consentAndBudget(name);
+        const std::string prose = "MG4363-OUT-PROSE: a song in words";
+        const std::string target = mg::pathToUtf8(g_work / (name + ".run.json"));
+        st::Host h = testHost();
+        h.exportFaults.manifestSave = mg::platform::SaveStep::Write;
+        auto args = send(name, mockScript(name, {prose}));
+        args.insert(args.begin(), "studio");
+        args.push_back("--out");
+        args.push_back(target);
+        if (json) args.push_back("--json");
+        std::ostringstream out, err;
+        std::istringstream in;
+        const int code = st::run(args, h, out, err, in, st::builtinRegistry());
+        EXPECT(code == 3 && err.str().find(target) != std::string::npos && err.str().find("studio.provider.malformed_reply") != std::string::npos,
+               name + ": exit 3, the file and the provider's error named: " + err.str());
+        if (json) {
+            auto j = Json::parse(out.str());
+            EXPECT(j.ok() && j.value()["result"]["received"]["text"].asString() == prose, name + ": the prose in received: " + out.str());
+        } else {
+            EXPECT(out.str().find("\n" + prose + "\n-----") != std::string::npos, name + ": the prose between the marker lines: " + out.str());
+        }
+        EXPECT(!fs::exists(mg::pathFromUtf8(target)) && attempts(name).size() == 1, name + ": no file, booked once");
+    }
 }
 
 // ---------------- prose ----------------
@@ -554,6 +582,28 @@ void proseMode() {
             if (!create_) EXPECT(slurp(mg::pathFromUtf8(runFile)).find("MG4363-PROSE") == std::string::npos, name + ": nor in the run file");
             EXPECT(attempts(name).size() == 1, name + ": booked once, no repair send for prose");
         }
+    // A plan refused after its repair turn (reader AA fault 6): both replies are shown, each `usable: false`, and the marker
+    // lines say "refused, not usable". (MG-624 keeps the refused plan's MGL as before, so no storedNowhere check here.)
+    // [planted: the refused replies keep kind "whole" -> usable true]
+    for (const bool json : {true, false}) {
+        const std::string name = json ? "refused-create-json" : "refused-create";
+        project(name);
+        consentAndBudget(name);
+        const std::string bad = R"({"mgl":"MG4363-REFUSED this is not a plan"})";
+        auto r = run(create(name, mockScript(name, {bad, bad})), json);
+        EXPECT(r.code != 0 && r.err.find("refused") != std::string::npos, name + ": the plan is refused: " + r.err);
+        if (json) {
+            const Json& last = r.result()["received"];
+            const Json& earlier = r.result()["received_earlier"];
+            EXPECT(last["text"].asString() == bad && last["usable"].isBool() && !last["usable"].asBool(), name + ": the repair reply, not usable: " + last.dump());
+            EXPECT(earlier.isArray() && earlier.size() == 1 && earlier.asArray().at(0)["text"].asString() == bad && !earlier.asArray().at(0)["usable"].asBool(),
+                   name + ": the first reply, not usable: " + earlier.dump());
+        } else {
+            EXPECT(r.out.find("----- start of the provider's reply: refused, not usable (stop reason ") != std::string::npos,
+                   name + ": the marker lines say refused, not usable: " + r.out);
+        }
+        EXPECT(attempts(name).size() == 2, name + ": the plan request and its one repair turn, each booked once");
+    }
 }
 
 // ---------------- stdout ----------------
