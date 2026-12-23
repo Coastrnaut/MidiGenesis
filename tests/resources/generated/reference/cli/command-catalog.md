@@ -20883,6 +20883,10 @@ Parameter schema:
       "description": "MG-1544: repair a stuck pad or bass line of each track; stored with it (default true, --guard-pad-bass false turns it off)",
       "type": "boolean"
     },
+    "key_recheck": {
+      "description": "MG-4237: estimate-v1 or scale-share-v2 (default; else exit 2 studio.usage.key_recheck): the key rule of every track loop re-check, as studio auto run --key-recheck",
+      "type": "string"
+    },
     "passes": {
       "description": "album repair passes 1..10 (default 3)",
       "type": "integer"
@@ -21502,6 +21506,10 @@ Parameter schema:
     },
     "constraint": {
       "description": "located constraint JSON file: track, from_bar, to_bar, kind (max_pitch, min_pitch, note_count), bound or lo and hi",
+      "type": "string"
+    },
+    "key_recheck": {
+      "description": "MG-4237: estimate-v1 or scale-share-v2 (default; else exit 2 studio.usage.key_recheck): the key rule of the brief re-check of each round; scale-share-v2 adds key_check and warnings to a round whose estimate left the asked key",
       "type": "string"
     },
     "plan": {

@@ -26,6 +26,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/independent_critic.h"
+#include "midigenesis/orchestration/key_recheck_rule.h"  // MG-4237
 #include "midigenesis/orchestration/revision_specialist.h"
 #include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/state.h"
@@ -33,13 +34,6 @@
 namespace mg::orch {
 
 inline constexpr int kMaxIterationRounds = 8;
-
-// MG-4237 (specs/4237-mg-4237-flipped-key-estimate-does-not-reject-an-edit/contracts/key-recheck.md): the key rule of
-// the brief re-check. EstimateV1 is the MG-674/MG-1054 rule (the key field breaks when the notes-only estimate names the
-// asked key before an edit and not after); ScaleShareV2 keeps the field, with a warning, when the song declares the same
-// key (or the asked key) before and after and the share of note time inside the asked scale did not fall.
-enum class KeyRecheckRule { EstimateV1, ScaleShareV2 };
-std::string keyRecheckRuleName(KeyRecheckRule r);  // "estimate_v1" | "scale_share_v2"
 
 struct IterationOptions {
     int maxRounds = 3;                  // 1..8

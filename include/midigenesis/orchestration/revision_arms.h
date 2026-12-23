@@ -22,6 +22,7 @@
 #include "midigenesis/core/score.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/key_recheck_rule.h"  // MG-4237
 
 namespace mg::orch {
 
@@ -52,6 +53,7 @@ struct ArmOptions {
     std::uint64_t seedBase = 1000;     // round r uses seedBase + r (MG-4158: the start is the given song)
     bool stopOnSatisfied = false;      // comparisons keep it off so both arms spend the full budget
     std::optional<analysis::AdherenceTargets> brief;  // MG-674 re-check against the start
+    KeyRecheckRule keyRecheck = KeyRecheckRule::ScaleShareV2;  // MG-4237: the key rule of that re-check
     // Tests only: may alter a candidate after realisation and before the checks (plants a leak or a broken brief).
     std::function<void(Composition&)> candidateHook;
 };

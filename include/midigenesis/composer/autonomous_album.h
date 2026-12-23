@@ -35,6 +35,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/orchestration/autonomous_mode.h"
+#include "midigenesis/orchestration/key_recheck_rule.h"  // MG-4237
 #include "midigenesis/orchestration/autonomy_log.h"
 #include "midigenesis/orchestration/autonomy_loop.h"
 #include "midigenesis/orchestration/autonomy_stop.h"
@@ -73,6 +74,7 @@ struct AlbumRunOptions {
     // in the album_budget decision record.
     std::optional<bool> duplicateGuard;
     bool guardPadBass = false;  // MG-1544: orch::LoopOptions::guardPadBass of every track
+    orch::KeyRecheckRule keyRecheck = orch::KeyRecheckRule::ScaleShareV2;  // MG-4237: orch::LoopOptions::keyRecheck of every track
 };
 // orch.auto.album.options (passes, patience, plan count, unknown locked or scripted track), orch.auto.budget_cap.
 Status validateAlbumRunOptions(const AlbumRunOptions& o);

@@ -461,6 +461,7 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
         }
         lo.seed = seed;
         lo.guardPadBass = o.guardPadBass;
+        lo.keyRecheck = o.keyRecheck;  // MG-4237
         orch::StopRules sr = o.stop;
         sr.evaluationBudget = static_cast<int>(std::max<std::int64_t>(1, share.evaluations));
         orch::RuleStopPolicy policy(sr);

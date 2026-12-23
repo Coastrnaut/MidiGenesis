@@ -176,6 +176,12 @@ std::optional<std::string> validateIterationOptions(const IterationOptions& o) {
 
 std::string keyRecheckRuleName(KeyRecheckRule r) { return r == KeyRecheckRule::EstimateV1 ? "estimate_v1" : "scale_share_v2"; }
 
+std::optional<KeyRecheckRule> keyRecheckRuleFromFlag(std::string_view flag) {
+    if (flag == "estimate-v1") return KeyRecheckRule::EstimateV1;
+    if (flag == "scale-share-v2") return KeyRecheckRule::ScaleShareV2;
+    return std::nullopt;
+}
+
 std::string RecheckResult::message() const {
     std::string list;
     for (const auto& f : broken) list += (list.empty() ? "" : ", ") + f;
