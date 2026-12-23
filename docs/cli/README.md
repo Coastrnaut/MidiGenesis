@@ -3454,10 +3454,12 @@ reviewed plan at the seeds seed..seed+N-1 at generate, scores each with the comp
 reports, keeps the highest score (an exact tie goes to the lowest seed) and saves only that one; `attempts` lists every
 attempt (`kept`, `scored`, or `failed` with its reason), is stored with the flow and is reported again by `song status`
 and `--resume`. Every attempt failing exits with `studio.song.attempts_failed` and saves nothing; N above 1 before
-generate, or outside 1 to 8, exits 2 (`studio.usage.attempts`). `--plan-prompt N` (MG-3793, 1 to 7, default 2) picks the
+generate, or outside 1 to 8, exits 2 (`studio.usage.attempts`). `--plan-prompt N` (MG-3793, 1 to 10, default 2) picks the
 prompt version of the plan request: 1 the first plan prompt, 2 the kit rules, 3 the kit rules with the songwriter guide, 4
-the kit rules with every role's range, the engines' minimum lengths and registers and examples that pass the lint, and
-5, 6 and 7 the texts of 2, 3 and 4 that say `VOICING` shapes the chords (MG-3829). No version is shown to make better songs. Without `--provider`, outside 1 to 7, or when the flow already has a plan it exits 2
+the kit rules with every role's range, the engines' minimum lengths and registers and examples that pass the lint,
+5, 6 and 7 the texts of 2, 3 and 4 that say `VOICING` shapes the chords (MG-3829), and 8, 9 and 10 the texts of 5, 6 and 7
+that say `FOLLOW HARMONY` on a theme track, `VARIATION`, `DEVELOPMENT` and `ENERGY a TO b` change the notes or the loudness
+(MG-3950). No version is shown to make better songs. Without `--provider`, outside 1 to 10, or when the flow already has a plan it exits 2
 (`studio.usage.plan_prompt`). With `--provider` the plan request goes
 through consent (8) and budget (9) and is sent once; a mock or replay reply is the JSON object `{"mgl": "<MGL plan>"}`.
 With `--provider` the plan is also checked for the names of your private name list (MG-4149, see
@@ -4870,6 +4872,10 @@ only into the branch you named (`mcp.song.merge_target` otherwise). You are not 
 stored with you as the author; only its label says "(MCP, launch grant)". The flag alone lets the assistant
 merge every branch and every stored proposal of the song into that branch, also those that you have not approved or seen. With
 `--grant-propose` as well, it can also write new proposals and merge them. Locked parts and conflicts are still refused. An error about a damaged stored object names, after its hash, the newest version that uses it, as the command line does (MG-4114). The legacy `midigenesis_mcp` server is unchanged.
+
+The song can also be opened in a session of this server (`workspace.list_projects` lists it with `root_id` `song`), refined there
+and handed to `song.propose` by its `session_id` and `candidate_id`, without sending the score as text. The steps are in the
+[MCP guide](../mcp/README.md#workspace-server).
 
 ## Reference: Provider state from the command line
 

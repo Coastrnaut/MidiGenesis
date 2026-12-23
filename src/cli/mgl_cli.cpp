@@ -103,9 +103,10 @@ int usage(const std::string& why = {}) {
                  "      lists, for each pair of neighbouring sections, what each track plays; a report, never a score\n"
                  "  midigenesis mgl effects PLAN [--seed N] [--sound-rules 1|2|3] [--json]\n"
                  "      compiles PLAN without each ENERGY, TENSION, VOICING, CADENCE, PARAM and so on, and says what it changes in the notes\n"
-                 "  midigenesis mgl spec SPEC.json [--plan PLAN] [--prompt plan] [--json]\n"
+                 "  midigenesis mgl spec SPEC.json [--plan PLAN] [--prompt plan] [--prompt-version 1|2] [--json]\n"
                  "  midigenesis mgl spec --prompt spec --brief TEXT [--json]\n"
                  "      checks a song spec (form, harmony, parts, engine limits) and a plan against it, or prints the prompt texts; sends nothing\n"
+                 "      --prompt-version 2: the prompt and the check allow FOLLOW HARMONY, VARIATION, DEVELOPMENT and ENERGY a TO b (default 1)\n"
                  "  midigenesis mgl fill PLAN PROJECT.mgproj --track T --before SECTION --seed N [--bars 1..4] [--strategy S]\n"
                  "      (--dry-run | --out-plan FILE --out-project FILE.mgproj)\n"
                  "      the fill goes into the project only; the plan file stays the plan without it\n"
@@ -904,6 +905,14 @@ int cmdSpec(const Args& a) {
     };
     const std::string prompt = a.get("prompt");
     if (a.has("prompt") && prompt != "spec" && prompt != "plan") return usage("--prompt must be one of spec|plan");
+    // MG-3950: the version of the prompt for the plan; with --plan also the rules that its answer is checked by.
+    int promptVersion = 1;
+    if (a.has("prompt-version")) {
+        if (prompt != "plan" && !a.has("plan")) return usage("--prompt-version goes with --prompt plan or --plan PLAN");
+        const auto v = parseSeed(a.get("prompt-version"));
+        if (!v || *v < 1 || *v > orch::kPlanFromSpecVersionLast) return usage("--prompt-version must be 1 or 2");
+        promptVersion = static_cast<int>(*v);
+    }
     if (prompt == "spec") {
         if (!a.positional.empty() || a.get("brief").empty()) return usage("spec --prompt spec needs --brief TEXT and no SPEC");
         return show(orch::songSpecPrompt(a.get("brief")));
@@ -914,12 +923,12 @@ int cmdSpec(const Args& a) {
     if (!text) return ec;
     const orch::SongSpecReading read = orch::readSongSpec(*text);
     std::vector<orch::SpecFinding> findings = read.spec ? orch::checkSongSpec(*read.spec) : read.findings;
-    if (prompt == "plan" && findings.empty()) return show(orch::planFromSpecPrompt(*read.spec));
+    if (prompt == "plan" && findings.empty()) return show(orch::planFromSpecPrompt(*read.spec, promptVersion));
     if (a.has("plan") && read.spec) {
         const auto plan = readInput(a.get("plan"), ec);
         if (!plan) return ec;
         if (const int lexExit = refuseLexFailure(a.get("plan"), *plan)) return lexExit;
-        const auto more = orch::checkPlanAgainstSpec(*read.spec, *plan);
+        const auto more = orch::checkPlanAgainstSpec(*read.spec, *plan, promptVersion);
         findings.insert(findings.end(), more.begin(), more.end());
     }
     const std::string limits = read.spec ? orch::specEngineLimits(*read.spec) : "";
@@ -1285,7 +1294,7 @@ int runMglCommand(int argc, char** argv) {
         return cmdContrast(k);
     }
     if (sub == "spec") {  // MG-3790
-        Args s = parseArgs(argc, argv, 3, {"plan", "prompt", "brief"}, {"json"});
+        Args s = parseArgs(argc, argv, 3, {"plan", "prompt", "brief", "prompt-version"}, {"json"});
         if (!s.error.empty()) return usage(s.error);
         return cmdSpec(s);
     }

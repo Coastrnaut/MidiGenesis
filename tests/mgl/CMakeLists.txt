@@ -789,6 +789,14 @@ endforeach()
 mg_mgl_cli(spec_ok 0 "mgl|spec|${MG_MGL_FX}/spec/good.json|--plan|${MG_MGL_FX}/spec/good.mgl" "-DREGEX=spec findings=0")
 mg_mgl_cli(spec_other_plan 5 "mgl|spec|${MG_MGL_FX}/spec/good.json|--plan|${MG_MGL_FX}/arrange/energy.mgl" "-DREGEX=plan.spec.follow")
 mg_mgl_cli(spec_prompt 0 "mgl|spec|${MG_MGL_FX}/spec/good.json|--prompt|plan" "-DREGEX=bass_octave: at least 1 bar")
+# MG-3950: `--prompt-version 2` prints the text that allows the directions which change the notes and checks a plan by it; version 1 (the
+# default) refuses the same plan.
+mg_mgl_cli(spec_prompt_directions 0 "mgl|spec|${MG_MGL_FX}/spec/good.json|--prompt|plan|--prompt-version|2" "-DREGEX=6. You may use FOLLOW HARMONY on a THEME track")
+mg_mgl_cli(spec_prompt_default 0 "mgl|spec|${MG_MGL_FX}/spec/good.json|--prompt|plan" "-DREGEX=6. Do not use FOLLOW, VARIATION")
+mg_mgl_cli(spec_directions_allowed 0 "mgl|spec|${MG_MGL_FX}/spec/directions.json|--plan|${MG_MGL_FX}/spec/directions.mgl|--prompt-version|2" "-DREGEX=spec findings=0")
+mg_mgl_cli(spec_directions_refused 5 "mgl|spec|${MG_MGL_FX}/spec/directions.json|--plan|${MG_MGL_FX}/spec/directions.mgl" "-DREGEX=plan.spec.statement")
+mg_mgl_cli(spec_prompt_version_unknown 2 "mgl|spec|${MG_MGL_FX}/spec/good.json|--prompt|plan|--prompt-version|3" "-DREGEX=--prompt-version must be 1 or 2")
+mg_mgl_cli(spec_prompt_version_alone 2 "mgl|spec|${MG_MGL_FX}/spec/good.json|--prompt-version|2" "-DREGEX=--prompt-version goes with")
 mg_mgl_cli(spec_usage 2 "mgl|spec|--prompt|spec" "-DREGEX=needs --brief TEXT")
 # MG-2695 (extends MG-735): diagnostic messages name the offending text; mgl.compile.no_effect is emitted (specs/2695-*).
 add_test(NAME backlog.r8_422.ac01 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${MG_MGL_OUT}/unknown_mode_mg2695"

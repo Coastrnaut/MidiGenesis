@@ -473,7 +473,9 @@ built-in sketch sound plays the notes with the sound of each track and no contro
   harmony loops, parts, engines and registers ([contract](../../specs/3790-mg-3790-engine-register-plan-rules/contracts/song-spec.md)). Each
   finding names the rule, the place, what was found and what is required, with the measured limits of the engines. With `--plan` the
   plan is checked against the spec, one rule for each of the 7 plan rules. `--prompt spec --brief TEXT` and `--prompt plan` print the
-  texts that ask a model for a spec and for the plan of a checked spec; the command sends nothing itself.
+  texts that ask a model for a spec and for the plan of a checked spec; the command sends nothing itself. `--prompt-version 2`
+  (MG-3950, default 1) goes with `--prompt plan` or `--plan`: that text and its check allow the directions that change the notes
+  (`FOLLOW HARMONY` on a theme track, `VARIATION`, `DEVELOPMENT`, `ENERGY a TO b`); version 1 forbids them.
 - Themes, phrases and PATCH notes are never changed by either. [grammar.md](grammar.md#section) and
   [grammar.md](grammar.md#harmony) give the exact rules.
 
