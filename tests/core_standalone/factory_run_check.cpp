@@ -1480,6 +1480,13 @@ END OF SONG
         const auto songMidi = chartMidi(base, "funk");
         check(songMidi && !songMidi->empty() && !chartMidi(base, "unknown") && chartMidi("Here it is:\n" + base + "```\nmore words", "funk") == songMidi,
               "chartMidi exports the chart part of a reply, as midi-export does");
+        {  // a CHART line above SONG is part of the chart: without it a CHORDS line is an error (the damage check found it)
+            std::string chords = base;
+            chords.replace(chords.find("1-2 kitA, bassA"), 0, "CHORDS 1-4 A7\n");
+            check(!chartMidi(chords, "funk") && chartMidi("CHART 2\n" + chords, "funk") && chartMidi("Here it is:\nCHART 2\n\n# two\n" + chords, "funk") &&
+                      !chartMidi("CHART 2\nTEMPO 90\n" + chords, "funk"),
+                  "chartMidi starts at a CHART line above SONG, with only blank and comment lines between them");
+        }
         const std::string grid = "pedal .... x... .... x... | .... x... .... x... | ";
         const std::string four = swap(swap(base, "BARS 8\nkick", "BARS 4\nkick"), "bars=8\n1-8 kitB", "bars=4\n1-4 kitB");
         const std::string seven = swap(base, "BAR 4\nN 13", "BAR 7\nN 13");

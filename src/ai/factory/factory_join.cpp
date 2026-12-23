@@ -441,6 +441,19 @@ std::optional<std::string> chartMidi(std::string_view text, std::string_view dia
     std::size_t at = text.rfind("SONG ", 0) == 0 ? 0 : text.find("\nSONG ");
     if (at == std::string_view::npos) return std::nullopt;
     if (text[at] == '\n') ++at;
+    // A CHART line above SONG belongs to the chart (only blank and comment lines between them), as midi-export reads the file.
+    for (std::size_t lineStart = at; lineStart > 0;) {  // lineStart - 1 is the line break that ends the line above
+        const std::size_t breakBefore = lineStart >= 2 ? text.rfind('\n', lineStart - 2) : std::string_view::npos;
+        const std::size_t from = breakBefore == std::string_view::npos ? 0 : breakBefore + 1;
+        const std::string_view above = text.substr(from, lineStart - 1 - from);
+        if (above.rfind("CHART ", 0) == 0) {
+            at = from;
+            break;
+        }
+        const bool blankOrComment = above.find_first_not_of(" \t\r") == std::string_view::npos || above.front() == '#';
+        if (!blankOrComment) break;
+        lineStart = from;
+    }
     std::string_view part = text.substr(at);
     if (const auto fence = part.find("\n```"); fence != std::string_view::npos) part = part.substr(0, fence);
     chart::ExpandOptions options;
