@@ -11,6 +11,21 @@ MIDI file; with one line repeated, none. In 158 real joined songs no such loss w
 wrong songs (55% on songs that were not used to choose them), for one needless hold in 158 real songs.
 Source: docs/lab/research-review-audit/seam-damage-test.md on the branch research/paper.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered by the working agent without a person, each with the careful and reversible choice.
+
+- Q: AC-1 says that a song with a sign is held, AC-5 says that research repeats its test first. What happens until then? → A: Signs are always named, and hold a
+  song only when the plan says so. Without the setting nothing is held (FR-009, FR-015).
+- Q: May a plan ask for the setting when continued answers aren't allowed in it? → A: No, such a plan is refused with the reason, since no join could
+  ever be checked (FR-016).
+- Q: In which dialect are the parts read when the run is mixed or names none? → A: In the first dialect, funk before industrial, that reads the whole
+  joined text without an error. If none does, the song isn't checked and the record says so (FR-017).
+- Q: Does a sign stop the import or the building of a song that was taken? → A: No, it is a warning (FR-008).
+- Q: Do the signs go away when a person accepts a held song? → A: No. They stay in the record and in the warnings; the person's name is added (FR-011).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The record of a joined song names the signs of a loss (Priority: P1)
@@ -112,13 +127,17 @@ A person reads the guide or a record and learns what the checks can't see.
   person approves: plan and consent show it.
 - **FR-010**: A song that a check holds MUST keep every answer and the joined text, name the check and the place, and MUST NOT be sent again by itself.
 - **FR-011**: A person MUST be able to accept such a song with the same command as any other held join; the text that is filed is the text that was
-  shown.
+  shown. The signs stay in the record and in the warnings beside the person's name.
 - **FR-012**: Songs in one piece and songs whose last answer stands alone MUST NOT be checked.
 - **FR-013**: The guide MUST say that some losses can't be seen from the text alone, with examples. No text of the program may say or suggest that
   a joined song without a sign is complete.
 - **FR-014**: The checks MUST NOT change the joined text, the choice between the two readings of a cut, or the request text. Stored records stay as they
   are.
 - **FR-015**: The checks MUST NOT hold songs by default before research has repeated its test with the finished build and the lead has decided it.
+- **FR-016**: A plan with the setting MUST be refused when it doesn't allow continued answers, names an unknown check, names a check twice or in another
+  order than FR-001, or has an empty list, so that one meaning has one written form.
+- **FR-017**: The parts MUST be read in the dialect of the run; for a mixed run or none, in the first of funk and industrial that reads the whole text
+  without an error. When none does, no sign is looked for and the record says "not checked".
 
 ### Key Entities
 
