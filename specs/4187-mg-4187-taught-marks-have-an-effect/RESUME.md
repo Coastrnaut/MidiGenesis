@@ -11,7 +11,8 @@ the slot root, always through the tokens, and stop only your own processes.
    On a compile error, fix it in a scoped commit and build again. Read the earlier slot logs first:
    C:/GIT/MidiGenesis-tmp/agent-alias-scratch/build4187*.log.
 3. Test, with QT_QPA_PLATFORM=offscreen:
-   `cmake -P cmake/msvc_env.cmake -- cmake -DPOOL=test -DMAX_WAIT=3000 -P cmake/build_token.cmake -- ctest --preset agent-ninja-release -j 8 --timeout 900 -R "^(core\.chart_|core\.factory_filled_row|core\.factory_reprove|cli\.chart_|mcp\.chart_|governance\.gate_core_step_dropped_list)"`
+   `cmake -P cmake/msvc_env.cmake -- cmake -DPOOL=test -DMAX_WAIT=3000 -P cmake/build_token.cmake -- ctest --preset agent-ninja-release -j 8 --timeout 900 -R "^(core\.chart_lossless$|core\.chart_|core\.factory_filled_row|core\.factory_reprove|cli\.chart_|mcp\.chart_|governance\.(gate_core_step_dropped_list|r6_test_honesty))"`
+   `core.chart_lossless` is named by itself: it reads every chart under tests/fixtures, the 24 of chart_marks included.
    The plants run inside the tests and need no patch. Each *_planted test must pass, which means every planted fault was
    caught: core.chart_marks_planted, core.chart_rules_versions_planted, core.chart_rules_versions_corpus_planted,
    cli.chart_marks_planted and cli.chart_check_corpus_rules_planted.
