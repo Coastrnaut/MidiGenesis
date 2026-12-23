@@ -27,3 +27,14 @@ test function that failed; the first failing assertion is quoted.
 | 3932 | the same | AC-1, AC-2, SC-003 | `refusedChangeStaysWaiting` | Actual (stagedRows(p)): std::vector(); Expected (rows) : std::vector(0, 1) |
 | 3932 | the same | AC-1, AC-2, SC-003 | `failedSaveCanBeTriedAgain` | Actual (stagedRows(p)): std::vector(); Expected (rows) : std::vector(0, 1) |
 | 3932 | the same | AC-1, AC-2, SC-003 | `lockSetDuringTheSession` | Actual (stagedRows(p)): std::vector(); Expected (rows) : std::vector(0, 1) |
+
+## Logs
+
+The programs came from the local branch `wip/locks-all` (never pushed). The logs do not hold its commit; it was worked out on 23 December from the
+branch's reflog and the times of the builds and logs. Every row of the tables above was compared with these logs and stands in them. They were
+copied to `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/` with a SHA256SUMS file.
+
+| Log | What | Written | Commit of `wip/locks-all` |
+|---|---|---|---|
+| `normal.log` | the tests | 22 Dec 23:43 | `deab0bb371` |
+| `plant-3932.log` | planted fault 3932 | 22 Dec 23:46 | `deab0bb371` |

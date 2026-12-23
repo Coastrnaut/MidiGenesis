@@ -62,7 +62,8 @@ As a musician I approve another change after the refusal. It goes into the song 
 1. **Given** a change that the song refused, **When** I approve another one that the song takes, **Then** it is applied as
    one undo step and the song is exactly what that change was prepared to be, without anything of the refused one.
 2. **Given** the refusal of story 1, **When** I unlock the track and approve the refused change again, **Then** it is not
-   applied because the song changed since, the text says to review again, and the change stays in the list.
+   applied because the song changed since, the text says to review again, and the change stays in the list. (Replaced by
+   amendment 003: after an unlock the change can be approved; after an edit of the music it is out of date.)
 3. **Given** the refusal of story 1, **When** I reject the change, **Then** it is recorded as rejected, as before.
 
 ---
@@ -119,7 +120,8 @@ and the file is saved later by the person, so a full disk cannot refuse the appr
 ### Measurable Outcomes
 
 - **SC-001**: In the refused cases of stories 1 and 3, 100% of the refused changes are still in the list with their
-  content. While the song is unchanged they can be approved again or rejected; after the song changed they can be rejected.
+  content. While the music is unchanged they can be approved again or rejected; after the music changed they can be rejected.
+  (A lock that is set or taken away does not change the music: amendment 003.)
 - **SC-002**: After a refusal the next accepted change differs from the song by its own content only (compared as whole
   songs).
 - **SC-003**: With the old order planted (session first), the tests of stories 1, 2 and 3 fail.
@@ -132,7 +134,9 @@ and the file is saved later by the person, so a full disk cannot refuse the appr
 - The changes of a session keep the locks that the session's own plan has, not a lock set in the open song. A song with
   such a lock therefore refuses every change of the session, not only one; that another change is accepted after a refusal
   is seen with a refused save (story 3). Preparing sessions with the locks of the open song is not part of this feature.
+  (Replaced by amendment 002 and MG-3947: a session starts with the locks of the open song, or not at all.)
 - After an unlock the refused change is refused as out of date, because a session is tied to the version it was prepared
-  on. Preparing it anew for the changed song is not part of this feature.
+  on. Preparing it anew for the changed song is not part of this feature. (Replaced by amendment 003: after an unlock the
+  change can be approved; after an edit of the music it is out of date.)
 - Offline default, consent, no silent provider switch and no automatic resend are untouched: approving never sends
   anything by itself.
