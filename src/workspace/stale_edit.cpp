@@ -61,14 +61,15 @@ std::string withoutNotes(Composition c) {
 }
 
 // describeFindings() in the words of the studio: 'chords bars 3; sections bars 5; track "Lead" bars 2'.
-std::string describeForPerson(const std::vector<ContextFinding>& findings, const Composition& base) {
+// `tempoLeftOut`: the comparison did not count the tempo (MG-4156), so a meter finding is the metre alone.
+std::string describeForPerson(const std::vector<ContextFinding>& findings, const Composition& base, bool tempoLeftOut = false) {
     std::string out;
     for (const auto& f : findings) {
         if (!out.empty()) out += "; ";
         const Track* t = f.tracks.empty() ? nullptr : trackOf(base, f.tracks.front());
         if (t) out += "track \"" + t->name + "\"";
         else if (f.kind == ContextKind::Form) out += "sections";
-        else if (f.kind == ContextKind::Meter) out += "meter or tempo";  // one kind holds both
+        else if (f.kind == ContextKind::Meter) out += tempoLeftOut ? "meter" : "meter or tempo";  // one kind holds both
         else out += contextKindName(f.kind);
         out += " bars ";
         const auto ranges = barRanges(f.bars);
@@ -244,7 +245,7 @@ Status checkStaleCandidate(const Composition& base, const Composition& candidate
     std::sort(read.scopeTracks.begin(), read.scopeTracks.end());
     // MG-4156: a tempo change of the song moves no note, so the head is compared with the common version's tempo.
     if (const auto changed = contextFindings(base, withTempoOf(head, base), read); !changed.empty())
-        return Error{"ws.proposal.context_stale", "the proposal was made around material that changed: " + describeForPerson(changed, base)};
+        return Error{"ws.proposal.context_stale", "the proposal was made around material that changed: " + describeForPerson(changed, base, true)};
     for (const auto& added : candidate.tracks) {
         if (trackOf(base, added.id)) continue;
         for (const auto& t : head.tracks)
