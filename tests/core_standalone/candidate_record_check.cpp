@@ -289,6 +289,16 @@ int wholeSong() {
     CHECK(edit::songChangeText(edit::songChanges(base, two)) == "controllers, tempo or metre");
     CHECK(edit::songContentHash(base) == edit::songContentHash(ids));  // the id counter is left out
     CHECK(edit::songContentHash(base) != edit::songContentHash(two));
+    // MG-4133: the chart's stored text follows the musical change; alone it is still a change ("other")
+    {
+        Composition chartEdit = raised(base, 1);
+        chartEdit.metadata["mgchart.source"] = "PAT lead\nM C5 4";
+        chartEdit.metadata["mgchart.source_sha256"] = "00";
+        CHECK(edit::songChangeText(edit::songChanges(base, chartEdit)) == "notes");
+        Composition textOnly = base;
+        textOnly.metadata["mgchart.source"] = "# a comment";
+        CHECK(edit::songChangeText(edit::songChanges(base, textOnly)) == "other");
+    }
     return 0;
 }
 

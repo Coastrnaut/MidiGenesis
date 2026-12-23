@@ -121,9 +121,12 @@ std::vector<std::string> songChanges(const Composition& from, const Composition&
     if (lockFlagsDiffer(from.sections, to.sections) || lockFlagsDiffer(from.chords, to.chords) ||
         metaValue(from, kRegionLocksKey) != metaValue(to, kRegionLocksKey))
         k.insert("locks");
+    // The chart's stored text and its hashes ("mgchart." keys) follow every chart edit; they are named "other" only when
+    // nothing else differs (the fallback below), so a chart edit of controllers reads "controllers", not "controllers, other".
     auto restMeta = [](const Composition& c) {
         auto m = c.metadata;
         m.erase(kRegionLocksKey);
+        std::erase_if(m, [](const auto& kv) { return kv.first.rfind("mgchart.", 0) == 0; });
         return m;
     };
     if (restMeta(from) != restMeta(to) || from.motifs != to.motifs || from.title != to.title || from.seed != to.seed ||
