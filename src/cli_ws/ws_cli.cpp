@@ -1321,28 +1321,32 @@ int cmdImport(Ctx& c, const Args& a) {
 }
 
 // ---------------- candidate export and edit (MG-4145) ----------------
-// Whether a score file was written from the song where a kept candidate changed it, not from the candidate: it keeps none
-// of the notes the candidate added and still holds a note the candidate replaced (or, for a candidate that only adds
-// notes, none of them). A child kept from such a file would silently drop the candidate's changes, so it is refused.
+// Whether a score file was written from the song where a kept candidate changed it, not from the candidate: it has none
+// of the notes, controllers and bends the candidate added, and still has one it replaced. A candidate that only adds is
+// told by the first half alone, one that only removes by all of what it removed. A child kept from such a file would
+// silently drop the candidate's changes, so it is refused.
 bool songNotesWhereCandidateChanged(const Composition& base, const Composition& result, const Composition& file) {
-    using Key = std::tuple<StableId, Tick, Tick, int, int>;
+    using Key = std::tuple<StableId, int, Tick, Tick, int, int, int, int>;  // track, 0 note or 1 + control type, the event's values
     auto keys = [](const Composition& comp) {
         std::multiset<Key> k;
-        for (const auto& t : comp.tracks)
-            for (const auto& n : t.notes) k.insert({t.id, n.start, n.duration, n.pitch, n.velocity});
+        for (const auto& t : comp.tracks) {
+            for (const auto& n : t.notes)
+                k.insert({t.id, 0, n.start, n.duration, n.pitch, n.velocity, static_cast<int>(n.articulation), n.releaseVelocity});
+            for (const auto& e : t.controls) k.insert({t.id, 1 + static_cast<int>(e.type), e.tick, 0, e.a, e.b, 0, 0});
+        }
         return k;
     };
     const auto b = keys(base), r = keys(result), f = keys(file);
     std::vector<Key> added, replaced;
     std::set_difference(r.begin(), r.end(), b.begin(), b.end(), std::back_inserter(added));
     std::set_difference(b.begin(), b.end(), r.begin(), r.end(), std::back_inserter(replaced));
-    if (added.empty()) return false;  // the candidate only removes notes: nothing to tell apart
+    if (added.empty() && replaced.empty()) return false;
+    // Two equal events count twice: the file has an added one only beyond the song's own, a replaced one beyond the candidate's.
     for (const auto& k : added)
-        if (f.count(k)) return false;
+        if (f.count(k) > b.count(k)) return false;
     if (replaced.empty()) return true;
-    for (const auto& k : replaced)
-        if (f.count(k)) return true;
-    return false;
+    const auto has = [&](const Key& k) { return f.count(k) > r.count(k); };
+    return added.empty() ? std::all_of(replaced.begin(), replaced.end(), has) : std::any_of(replaced.begin(), replaced.end(), has);
 }
 
 // `candidate export`: writes a kept candidate's notes as a score file (the bytes `export --format json` writes for a
@@ -1398,7 +1402,7 @@ int cmdCandidate(Ctx& c, const Args& a) {
     auto text = readText(a.get("from"), 64u * 1024u * 1024u);
     if (!text.ok()) return refuse(c, {"ws.cli.usage", "the score file cannot be read: " + text.error().message + "; nothing was kept"}, kExitUsage);
     auto parsed = Json::parse(text.value());
-    if (!parsed.ok()) return refuse(c, {"ws.cli.usage", "the score file is not JSON (use midigenesis_ws export --format json); nothing was kept"}, kExitUsage);
+    if (!parsed.ok()) return refuse(c, {"ws.cli.usage", "the score file is not JSON (write one with midigenesis_ws candidate export " + dir + " --id " + parent + " --out FILE); nothing was kept"}, kExitUsage);
     auto score = compositionFromJson(parsed.value());
     if (!score.ok()) return refuse(c, {"ws.cli.usage", "the score file is not a score (" + score.error().message + "); nothing was kept"}, kExitUsage);
     auto opened = openExistingForWrite(dir);

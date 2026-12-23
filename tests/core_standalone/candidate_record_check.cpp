@@ -446,6 +446,20 @@ int keepsEveryChange() {
         CHECK(!store.find(ka.value())->resultContent.empty() && !store.find(kb.value())->resultContent.empty());
         CHECK(edit::songChangeText(edit::songChanges(base, chartA)) == "notes");  // the wording stays musical
     }
+    // MG-4145: a child of a candidate that changes controllers or its chart text keeps them; a child that changes them
+    // again, or drops them, is refused like any change besides the notes in the scope.
+    {
+        Composition withText = curve;
+        withText.metadata["mgchart.source"] = "PAT lead";
+        edit::CandidateStore family;
+        auto parent = family.keep(proposalOf(base, withText), details("ai.verb.section_edit", 1));
+        CHECK(parent.ok());
+        auto child = family.edit(parent.value(), raised(withText, 1), details("person.edit", 0));
+        if (!child.ok()) std::fprintf(stderr, "child: %s %s\n", child.error().code.c_str(), child.error().message.c_str());
+        CHECK(child.ok());
+        CHECK(family.resultOf(child.value())->tracks[0].controls == curve.tracks[0].controls);
+        CHECK(CODE(family.edit(parent.value(), raised(base, 1), details("person.edit", 0)), "regen.outside_scope"));
+    }
     // applied and undone like any candidate
     auto applied = approveNow(store, c.value(), base, "rev-1", "person", "Use");
     CHECK(applied.ok() && edit::songChanges(applied.value(), curve).empty());
