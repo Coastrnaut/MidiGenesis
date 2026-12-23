@@ -239,6 +239,12 @@ public:
     QString activeAccountEmail() const;
     QString keyFileIssues() const { return keyFileIssues_; }
     bool hasUsableKey() const;                       // an active key-file account, or the Credential Manager key
+    // MG-4281: the chosen Claude account for requests that never use another one. The problem names the account, the key file
+    // and the reason ("" = usable, or the Credential Manager key is the choice). The source follows the choice at every send:
+    // the active key-file account, `credentialManager` where that key is the choice, else no key.
+    bool credentialManagerChosen() const { return *claudeKeyChoice_ == ClaudeKeyChoice::CredentialManager; }
+    QString chosenAccountProblem() const;
+    qt::CredentialSource chosenAccountKey(qt::CredentialSource credentialManager) const;
     // Shows a failover or usage-limit notice (GUI thread); also kept in accountNotices().
     void showAccountNotice(const mg::ai::AccountNotice& n);
     const QStringList& accountNotices() const { return notices_; }
@@ -291,6 +297,9 @@ private:
     std::shared_ptr<mg::ai::AccountPool> pool_ = std::make_shared<mg::ai::AccountPool>();
     std::shared_ptr<qt::ProviderFactory> factory_ = std::make_shared<qt::ProviderFactory>();  // MG-482
     mg::ai::KeySource keySource_ = mg::ai::KeySource::None;
+    enum class ClaudeKeyChoice { CredentialManager, KeyFile, Unusable };
+    // MG-4281: shared with the key sources, which read it on the requests' threads.
+    std::shared_ptr<std::atomic<ClaudeKeyChoice>> claudeKeyChoice_ = std::make_shared<std::atomic<ClaudeKeyChoice>>(ClaudeKeyChoice::CredentialManager);
     int resolvedIndex_ = -1;
     QString keyFileIssues_;
     QString keySelectionNote_;

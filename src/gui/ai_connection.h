@@ -158,6 +158,7 @@ private:
     std::shared_ptr<mg::ai::ClaudeModelsPort> modelsPort() const;
     QString storedNetworkKey() const;  // MG-4071: networkSettingsKey() of the settings file
     Route build(const qt::ProviderSettings& ps, qt::ProviderEntryPoint entry);
+    QString accountProblem() const;  // MG-4281: why the Claude account chosen in the Models panel cannot be used ("" = it can)
     QPointer<MainWindow> window_;
     mg::ai::OnlineOfferPolicy* policy_;
     QString settingsFile_;
