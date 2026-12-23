@@ -43,8 +43,9 @@ No person was asked by this session. Each answer is the careful and reversible d
 - Q: And a batch whose account is not known (sent by an earlier version, or on another computer)? → A: The chosen account is used as today, and the message names it. If the provider does not know the
   batch there, the message says that it may belong to another account.
 - Q: What if a stop of unknown arrival did arrive? → A: The provider's description of a batch says when a stop was begun. When the person asks for the results, this decides between `cancelled` and `finished`.
-- Q: What is booked for requests that the provider cancelled? → A: As today, the worst case (MG-3847, FR-007), although the provider doesn't charge them. The booking stays careful; changing it is not part of this feature.
-- Q: Does the program count an earlier request anew when its price becomes known later? → A: Not in this feature. It names the reason and what helps. Counting anew would change what was booked; it is a question for the lead.
+- Q: What is booked for requests that the provider cancelled? → A: The worst case, as today (MG-3847, FR-007), until the provider's own answer says that it was not billed (lead's decision, 2026-12-23). Today no answer says so: a result of the kind
+  "canceled" names no usage and no cost. That such requests are free stands in the provider's documents only, and that is not enough. So nothing changes in the booking.
+- Q: Does the program count an earlier request anew when its price becomes known later? → A: Not in this feature. It names the reason and what helps. Decided by the lead, 2026-12-23: earlier requests are never priced anew.
 
 ## User Scenarios & Testing *(mandatory)*
 
