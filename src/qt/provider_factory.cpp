@@ -306,6 +306,11 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         if (o.claude) o.claude->payloadGate = payloadGateFor(o.payloadApproval);
         else if (o.local) o.local->payloadGate = payloadGateFor(o.payloadApproval);
     }
+    // MG-2335: the live network settings source reaches the adapter's transport.
+    if (o.liveNetwork) {
+        if (o.claude && !o.claude->liveNetwork) o.claude->liveNetwork = o.liveNetwork;
+        else if (o.local && !o.local->liveNetwork) o.local->liveNetwork = o.liveNetwork;
+    }
     AdapterSpec spec;
     spec.kind = o.local ? ProviderKind::LocalCompatible : ProviderKind::Claude;
     spec.claude = o.claude ? &*o.claude : nullptr;

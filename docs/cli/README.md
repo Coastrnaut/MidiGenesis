@@ -3381,6 +3381,12 @@ studio's guarded local-model client, local only: it checks every address the hos
 and refuses a redirect (`studio.provider.not_loopback`, exit 7; the request had gone out by then, so `sent` is true).
 Nothing goes through a proxy.
 
+Both local-model commands follow the studio's Offline choice: when Offline is stored in the studio's Models panel, or the
+studio's settings cannot be read, nothing is sent and the command is refused with `studio.provider.offline` (exit 7). When
+Offline is chosen while the request runs, the request is stopped. With "Local only", "Approved remote" or no stored choice
+the commands work as before, on a loopback server only. `MIDIGENESIS_STUDIO_SETTINGS` names a studio settings file to read
+instead of the default one.
+
 What is sent is the whole plan as written, with its title, comments and track names (up to 48000 characters), and up to
 12 facts. If the text contains this computer's user or host name, a file path, an e-mail address or a key-like secret,
 that part is replaced before sending. `prompt.json` keeps the plan's own text, so the result and `hashes.json` also say
@@ -3948,6 +3954,7 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.host.no_local_model | 7 |
 | studio.provider.not_loopback | 7 |
 | studio.provider.unavailable | 7 |
+| studio.provider.offline | 7 |
 | studio.provider.unavailable_in_cli | 7 |
 | studio.song.plan | 5 |
 | studio.song.uncertain | 7 |

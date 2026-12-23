@@ -43,6 +43,8 @@ public:
 
     // Tests: run Start and Rerun on the calling thread.
     void setSynchronous(bool on) { synchronous_ = on; }
+    // Tests (MG-4227): the host's resolver, to make a route the way a run does.
+    const ai::factory::RouteResolver& routeResolver() const { return routes_; }
     // Asked before the window closes during a run; true = stop the run and close. Default: a question box.
     void setCloseAsk(std::function<bool()> ask) { closeAsk_ = std::move(ask); }
     // MG-3914: asked before an uncertain cell (a send with no outcome) is rerun; true = rerun it. Default: a question

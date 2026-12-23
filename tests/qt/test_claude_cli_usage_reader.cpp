@@ -8,6 +8,8 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QElapsedTimer>
+#include <QLockFile>
 #include <QSet>
 #include <QProcess>
 #include <QTemporaryDir>
@@ -1400,6 +1402,64 @@ private slots:
         auto w = fourth.route->readUsage();
         QVERIFY(w.ok() && w.value().shared && w.value().weeklyPercent == 50.0);
         QCOMPARE(fourth.starts().size(), 0);
+    }
+
+    // MG-4227: Offline stops a usage reading that runs. It is no failed reading of the login (no hold for the other runs), its
+    // start record is closed, and its log line says that it may be charged (possible_send).
+    void offlineStopsRunningReading() {
+        Rig r;
+        r.open("usage_ok.txt", "0", "usage_hang");
+        r.route->setUsageShareFolder(r.tmp.path());
+        r.route->setUsageReadTimeoutMs(60000);
+        std::atomic<bool> off{false};
+        r.route->setOfflineCheck([&off] { return off.load(); });
+        std::thread choose([&] {
+            for (int i = 0; i < 800 && r.starts().isEmpty(); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(25));
+            off = true;
+        });
+        QElapsedTimer t;
+        t.start();
+        auto u = r.route->readUsage();
+        choose.join();
+        QVERIFY2(t.elapsed() < 45000, "the reading ran to its limit");
+        QVERIFY(!u.ok());
+        QCOMPARE(QString::fromStdString(u.error().code), QString("net.offline"));
+        QVERIFY(QString::fromStdString(u.error().message).contains("may be charged"));
+        QCOMPARE(r.starts().size(), 1);
+        const QJsonObject line = QJsonDocument::fromJson(r.logLines().last().toUtf8()).object();
+        QCOMPARE(line.value("code").toString(), QString("net.offline"));
+        QVERIFY(line.value("possible_send").toBool(false) && line.value("exit_code").isNull());
+        QFile f(r.tmp.filePath(kOwnState));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const auto s = parseSharedUsage(f.readAll().toStdString(), usageLoginKey(std::string()), r.t, 60);
+        QVERIFY(s && s->failedReads == 0 && !s->openStart);
+        // Online again, the next reading starts at once.
+        off = false;
+        r.route->setProgram(r.program("usage_ok.txt"));
+        auto next = r.route->readUsage();
+        QVERIFY2(next.ok(), next.ok() ? "" : next.error().message.c_str());
+        QCOMPARE(r.starts().size(), 2);
+    }
+
+    // MG-4227: Offline comes while the reading waits for another run's reading: it starts nothing.
+    void offlineEndsTheWaitForATurn() {
+        Rig r;
+        r.open();
+        r.route->setUsageShareFolder(r.tmp.path());
+        r.route->setUsageReadTimeoutMs(60000);
+        QLockFile other(r.tmp.filePath("midigenesis-claude-usage.lock"));  // another run is reading
+        QVERIFY(other.tryLock(1000));
+        std::atomic<int> looks{0};
+        r.route->setOfflineCheck([&looks] { return ++looks > 3; });
+        QElapsedTimer t;
+        t.start();
+        auto u = r.route->readUsage();
+        QVERIFY2(t.elapsed() < 45000, "the reading waited on although Offline was chosen");
+        QVERIFY(!u.ok());
+        QCOMPARE(QString::fromStdString(u.error().code), QString("net.offline"));
+        QVERIFY(!QString::fromStdString(u.error().message).contains("may be charged"));
+        QCOMPARE(r.starts().size(), 0);
+        QVERIFY(!QJsonDocument::fromJson(r.logLines().last().toUtf8()).object().contains("possible_send"));
     }
 
     // AC-5: an unknown reading is never 0%: a failure's log line carries no figure, and the result holds none.

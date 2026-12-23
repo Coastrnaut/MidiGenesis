@@ -237,6 +237,7 @@ private slots:
     void windowStudioCapOrPriceRetiresPreview();
     void windowModelOrConnectionRetiresPreview();
     void windowOtherWriterRefusedAtSend();
+    void windowNetworkChangeRetiresPreview();  // MG-4105 FR-001: another network mode (not Offline) in the Models panel
 };
 
 // US1, SC-001: the cap, each price, the output limit and the model (4 kinds, 8 values).
@@ -484,6 +485,17 @@ void TestVerbApiRouteFollowsLimits::windowOtherWriterRefusedAtSend() {
     storePrefs(st.ini(), lower);
     QVERIFY2(st.sendRefusedAsRetired(0), qPrintable(st.panel->statusText()));
     QVERIFY(st.session->retired());
+}
+
+// MG-4105 FR-001, FR-002: Approved remote changed to Local only in the Models panel after the preview: the kept Claude API
+// session is retired at the change itself (not only at the next Send), and Send is refused, 0 adapter calls.
+void TestVerbApiRouteFollowsLimits::windowNetworkChangeRetiresPreview() {
+    Studio st;
+    QVERIFY(st.open());
+    QVERIFY(st.prepare());
+    st.w->models()->setNetworkMode(qt::NetworkMode::LocalOnly);
+    QVERIFY2(st.session->retired(), "the session built under Approved remote was not retired when Local only was chosen");
+    QVERIFY2(st.sendRefusedAsRetired(0), qPrintable(st.panel->statusText()));
 }
 
 MG_QTEST_MAIN(test_verb_api_route_follows_limits, TestVerbApiRouteFollowsLimits)

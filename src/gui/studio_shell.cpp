@@ -1092,10 +1092,12 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
             return R::fail("factory.route_unavailable", "the " + arm.route + " route is not in the studio yet; nothing was sent");
         std::optional<qt::CliProgram> program;
         std::optional<Error> offline;
+        qt::NetworkCheck offlineCheck;  // MG-4227: asked again before every send of the run
         auto read = [&] {
             auto* wiring = win ? win->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr;
             auto route = wiring ? wiring->cliRoute() : nullptr;
             if (route) offline = qt::offlineRefusal(route->offlineCheck());  // MG-4104
+            if (route) offlineCheck = route->offlineCheck();
             if (route && route->connected() && route->program()) program = *route->program();
         };
         if (!win || QThread::currentThread() == win->thread()) read();
@@ -1112,6 +1114,7 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
         f.maxTokens = arm.maxTokens;
         f.allowContinuation = arm.allowContinuation;
         f.timeoutMs = arm.wallLimitS * 1000;
+        f.offline = offlineCheck;  // MG-4227: a later Offline refuses the run's next send
         return R(qt::makeFactoryCliRoute(std::move(f)));
     };
 }

@@ -40,6 +40,12 @@
 namespace mg::gui {
 
 namespace {
+// MG-4227: the Claude key check leaves this computer, so Offline stored in this window's settings stops it, also while it runs.
+std::shared_ptr<qt::HttpClaudeModelsPort> keyCheckPort(const QString& settingsFile) {
+    qt::ClaudeModelsHttpConfig c;
+    c.liveNetwork = qt::offlineStopsSource(settingsFile, qt::connectCheckNetwork(c.baseUrl));
+    return std::make_shared<qt::HttpClaudeModelsPort>(c);
+}
 
 std::unique_ptr<QSettings> openSettings(const QString& file) {
     return std::unique_ptr<QSettings>(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
@@ -171,7 +177,7 @@ MainWindow* StudioAiConnection::window() const { return window_.data(); }
 
 std::shared_ptr<mg::ai::ClaudeModelsPort> StudioAiConnection::modelsPort() const {
     if (modelsFactory_) return modelsFactory_();
-    return std::make_shared<qt::HttpClaudeModelsPort>();  // the official model list through the guarded transport
+    return keyCheckPort(settingsFile_);  // the official model list through the guarded transport
 }
 
 qt::ProviderSettings StudioAiConnection::providerSettings() const {
@@ -274,6 +280,7 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
     const bool verb = entry == qt::ProviderEntryPoint::StudioVerbApi;  // MG-3655: its own cache beside the compose chain
     if (verb ? (verbChain_ && key == verbChainKey_) : (chain_ && key == chainKey_)) return verb ? verbChainRoute_ : chainRoute_;
     qt::ProviderChainOptions o;
+    o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile_);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
     o.entry = entry;
     if (r.kind == mg::ai::ProviderKind::Claude) {
         if (const auto k = qt::readClaudeKey(*store_, QString::fromLatin1(qt::kClaudeCredentialTarget)); !k.ok()) {
@@ -513,7 +520,7 @@ AiConnectionWiring::Checker StudioAiConnection::claudeChecker() const {
         }
         auto s = openSettings(file);
         const qt::ProviderSettings ps = qt::loadProviderSettings(*s);
-        auto port = factory ? factory() : std::make_shared<qt::HttpClaudeModelsPort>();
+        auto port = factory ? factory() : keyCheckPort(file);
         const auto v = checkKey(port, key.value().toStdString());
         if (!v.ok && v.error.kind != mg::ai::ConnectErrorKind::NoOpus) {
             r.failure = failureFromConnect(v.error);
@@ -532,9 +539,9 @@ AiConnectionWiring::Checker StudioAiConnection::claudeChecker() const {
 
 qt::KeyTester StudioAiConnection::keyTester() const {
     auto factory = modelsFactory_;
-    return [factory](const QString& key) -> qt::KeyTestResult {
+    return [factory, file = settingsFile_](const QString& key) -> qt::KeyTestResult {
         qt::KeyTestResult r;
-        auto port = factory ? factory() : std::make_shared<qt::HttpClaudeModelsPort>();
+        auto port = factory ? factory() : keyCheckPort(file);
         const std::string k = key.toStdString();
         const auto v = checkKey(port, k);
         using K = mg::ai::ConnectErrorKind;
@@ -884,11 +891,11 @@ StudioAiConnection* installStudioAiConnection(MainWindow* window, mg::ai::Online
         wiring->setClaudeChecker(c->claudeChecker());
         wiring->setKeyTester(c->keyTester());
         wiring->setCredentialStore(c->credentialStore());
-        // MG-4104: Offline chosen in the Models panel ends a Claude Code program that is running; what arrived is kept by
-        // the send, which reports it cancelled, and nothing is resent.
+        // MG-4104, MG-4227, MG-4279: Offline or "Local only" chosen in the Models panel ends a Claude Code program that is running, at once. An answer
+        // that arrived whole is kept as the send's result; otherwise the send says that it may be charged. Nothing is resent.
         if (ModelManager* m = window->models())
             QObject::connect(m, &ModelManager::providerChanged, wiring, [wiring] {
-                if (auto route = wiring->cliRoute(); route && route->offlineChosen()) route->cancel();
+                if (auto route = wiring->cliRoute()) route->stopForOffline(route->networkHold());  // nothing held back: no stop
             });
         QObject::connect(wiring, &AiConnectionWiring::providerSettingsChanged, c, &StudioAiConnection::configurationChanged);
     }

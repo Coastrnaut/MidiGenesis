@@ -26,6 +26,7 @@
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/qt/offline_watch.h"
 
 namespace mg::qt {
 
@@ -121,11 +122,12 @@ public:
     bool ensureProgram();
     const std::optional<CliProgram>& program() const { return program_; }
     bool connected() const { return state_.chosen && program_.has_value(); }
-    // MG-4104: the studio's stored network mode. `offline` answers true while the person's stored mode is Offline; unset
-    // (the command line and tests without a studio) or a studio with no stored mode is not checked: the old route.
-    void setOfflineCheck(std::function<bool()> offline) { offline_ = std::move(offline); }
-    const std::function<bool()>& offlineCheck() const { return offline_; }
-    bool offlineChosen() const { return offline_ && offline_(); }
+    // MG-4104, MG-4279: the studio's stored network mode. The check says whether it is Offline or "Local only"; both keep
+    // Claude Code from running. Unset (the command line and tests without a studio): not checked; a studio with no stored mode
+    // holds nothing back: the old route.
+    void setOfflineCheck(NetworkCheck check) { offline_ = std::move(check); }
+    const NetworkCheck& offlineCheck() const { return offline_; }
+    NetworkHold networkHold() const { return offline_ ? offline_() : NetworkHold(); }
     // MG-4110: answers false while the studio has no stored network mode; unset counts as chosen (no note).
     void setModeChosenCheck(std::function<bool()> chosen) { modeChosen_ = std::move(chosen); }
     // "Claude Code (subscription) <version>" when chosen and connected; the not-connected text when chosen without a
@@ -149,6 +151,10 @@ public:
     // the GUI thread; cancel() may be called from another thread.
     CliSendOutcome send(const CliSendPreview& p, const std::optional<mg::ai::UsageReading>& reading);
     void cancel();
+    // MG-4227, MG-4279: Offline or "Local only" (`by`) ends the running send. A complete answer that arrived is kept as the
+    // result (cancel(), the person's own Stop, leaves it unused); otherwise the send reports net.offline or net.local_only and
+    // that it may be charged. send() calls it itself when the check says so while Claude Code runs; the Models panel at once.
+    void stopForOffline(NetworkHold by);
     bool sending() const { return sending_.load(); }
 
     // ---- MG-3662: automatic usage reader ----
@@ -242,15 +248,20 @@ private:
     std::int64_t nextUsageReadDue_ = 0;  // MG-3910
     std::function<mg::ai::EnvMap()> noProgramEnv_;  // test seam, see setNoProgramEnvironmentSource
     std::atomic<bool> sending_{false};
+    std::atomic<NetworkHold::Reason> stoppedBy_{NetworkHold::None};  // MG-4227: the mode that stopped the running send
     std::mutex m_;
     std::shared_ptr<mg::ai::ModelProvider> current_;
-    std::function<bool()> offline_;  // MG-4104
+    NetworkCheck offline_;  // MG-4104
     std::function<bool()> modeChosen_;  // MG-4110
 };
 
-// MG-4104: the refusal while networking is off: net.offline, nothing prepared and no program started; the message says how
-// to go online again. Empty when `offline` is unset or answers false.
-std::optional<Error> offlineRefusal(const std::function<bool()>& offline);
+// MG-4104, MG-4279: the refusal while the network mode keeps Claude Code from running: net.offline, or net.local_only as for
+// every other remote provider; nothing prepared and no program started; the message says which mode allows it. Empty when
+// `check` is unset or holds nothing back.
+std::optional<Error> offlineRefusal(const NetworkCheck& check);
+// MG-4227, MG-4279: the failure of a call that Offline or "Local only" (`by`) stopped before its whole answer came. `started`:
+// Claude Code had started, so the call may be charged (one text for the factory's calls and the single sends).
+mg::ai::ProviderFailure offlineStopped(bool started, NetworkHold by);
 
 // The call record of one started attempt (schema mg.studio_cli_call/1, data-model.md). Names and hashes only.
 Json studioCliCallRecord(const CliSendPreview& p, std::int64_t callNumber, const mg::ai::UsageReading& reading,

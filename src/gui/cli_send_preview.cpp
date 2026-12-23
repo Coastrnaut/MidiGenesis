@@ -17,6 +17,7 @@
 #include <thread>
 
 #include "midigenesis/ai/cli_usage_reader.h"
+#include "midigenesis/ai/factory.h"
 
 namespace mg::gui {
 
@@ -271,6 +272,10 @@ void CliSendPreviewDialog::finish(qt::CliSendOutcome out) {
         job_.reset();
     } else if (outcome_->response.ok) {
         status_->setText(tr("Call %1 finished. The reply is shown in the studio; nothing was applied yet.").arg(outcome_->callNumber));
+    } else if (ai::factory::networkHolds(outcome_->response.failure.code)) {  // MG-4227, MG-4279: stopped by the network mode; it may be charged
+        status_->setText(tr("Call %1 was stopped (%2): %3. It counted as a call.")
+                             .arg(outcome_->callNumber)
+                             .arg(QString::fromStdString(outcome_->response.failure.code), QString::fromStdString(outcome_->response.failure.message)));
     } else {
         status_->setText(tr("Call %1 failed (%2). It counted as a call; it is not resent and no other AI is used.")
                              .arg(outcome_->callNumber)

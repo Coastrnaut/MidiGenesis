@@ -6,6 +6,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/qt/claude_cli.h"
+#include "midigenesis/qt/offline_watch.h"
 #include "midigenesis/qt/payload.h"
 #include "midigenesis/qt/provider_factory.h"
 
@@ -22,6 +23,10 @@ public:
     explicit CliSender(const FactoryCliRouteFacts& f) : f_(f) {}
     fac::SendOutcome send(const StructuredRequest& req, const fs::path& attemptDir) override {
         fac::SendOutcome o;
+        if (auto off = offlineRefusal(f_.offline)) {  // MG-4227: Offline chosen in the studio while the run goes; nothing starts
+            o.response.failure = makeFailure(FailureKind::PolicyRefused, off->code, off->message);
+            return o;
+        }
         ClaudeCodeCliConfig cfg;
         cfg.run.program = f_.program.program;
         cfg.run.programPrefixArgs = f_.program.prefixArgs;
@@ -36,6 +41,11 @@ public:
         cfg.run.transcriptName = QStringLiteral("stream.jsonl");
         cfg.run.onContinuation = onContinuation;  // MG-3930
         cfg.run.checkTransmitted = makeFactoryTransmitCheck(req);  // MG-3719: system text, blank line, request
+        cfg.run.beforeStart = [offline = f_.offline](const std::vector<std::string>&, const std::string&) {
+            // MG-4227: Offline chosen after the check above; the last look before the program starts
+            auto off = offlineRefusal(offline);
+            return off ? makeFailure(FailureKind::PolicyRefused, off->code, off->message) : ProviderFailure{};
+        };
         cfg.model = QString::fromStdString(f_.model);
         cfg.maxTokens = f_.maxTokens;
         cfg.effort = QString::fromStdString(f_.effort);
@@ -56,9 +66,17 @@ public:
             o.response.failure = makeFailure(FailureKind::PolicyRefused, chain.error().code, chain.error().message);
             return o;
         }
+        // MG-4227 layer 2: while the program runs, the studio's Offline check is read about every 250 ms; Offline ends the
+        // program (own PID only; what arrived stays, nothing is resent). An answer that arrived whole, or that ended by
+        // itself at the same moment, is paid for and stays the result; only a call that Offline really stopped reports it.
+        auto* running = dynamic_cast<ClaudeCodeCliProvider*>(&chain.value()->adapter());
+        OfflineWatch watch(f_.offline, running ? std::function<void(NetworkHold)>([running](NetworkHold) { running->stopForOffline(); }) : nullptr);
         o.response = chain.value()->send(req);
+        const NetworkHold stoppedBy = watch.end();
+        if (stoppedBy && !o.response.ok && o.response.failure.code == "cli.cancelled")
+            o.response.failure = offlineStopped(running->lastStarted(), stoppedBy);
         Json cell;
-        if (auto* cli = dynamic_cast<ClaudeCodeCliProvider*>(&chain.value()->adapter())) {
+        if (auto* cli = running) {
             cell = cli->lastCellRecord();
             // MG-3719: the model was reached only when the program started; the served model is the one the stream
             // reported, never the pinned model the provider fills in on a failure.
@@ -98,6 +116,7 @@ public:
         return Json(JsonObject{{"route", Json("cli")}, {"mock", Json(f_.program.fake)}, {"cli_version", Json(f_.program.cliVersion)},
                                {"program_sha256", Json(cliBinarySha256(f_.program.program))}, {"model", Json(f_.model)}});
     }
+    std::optional<Error> sendHold() const override { return offlineRefusal(f_.offline); }  // MG-4227
     std::unique_ptr<fac::RouteSender> makeSender() override { return std::make_unique<CliSender>(f_); }
 
 private:

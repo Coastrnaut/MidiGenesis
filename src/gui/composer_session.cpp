@@ -304,6 +304,8 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
         innerProvider_ = overrideProvider_;
         providerProfile_ = q(ai::providerKindName(innerProvider_->capabilities().kind));
         providerModel_ = QStringLiteral("unreported");
+        // MG-4227: a handed-in provider was built with the stored network settings of now; a change ends the run too.
+        runNetworkKey_ = networkKey_ ? networkKey_() : QString();
     } else {
         const QString netKey = networkKey_ ? networkKey_() : QString();  // MG-4105: the settings the provider is built with
         auto g = grantProvider();
@@ -481,7 +483,9 @@ void ComposerSessionService::networkSettingsChanged() {
     if (networkKey_() == runNetworkKey_) return;
     runNetworkKey_.clear();  // cancelled once
     cancel();                // the request in flight is cancelled; what arrived stays, nothing is resent (MG-832)
-    setStatus(tr("The network settings changed while the run was going. ") + status_);
+    setStatus((offline_ && offline_() ? tr("Offline stopped the run; the results that arrived are kept. ")  // MG-4227
+                                      : tr("The network settings changed while the run was going. ")) +
+              status_);
     emit updated();
 }
 

@@ -478,7 +478,9 @@ ProviderStudio::Batch& ProviderStudio::batch() {
 
 std::optional<qt::ClaudeConfig> ProviderStudio::batchConfig() const {
     if (mode() != Mode::Claude) return std::nullopt;
-    return models_->claudeConfig(qt::consentCheckFor(*consent_, *currentConsentRequest()));
+    auto c = models_->claudeConfig(qt::consentCheckFor(*consent_, *currentConsentRequest()));
+    if (c) c->liveNetwork = qt::perUserNetworkSettingsSource(settingsFile_);  // MG-4227: the batch leaves this computer
+    return c;
 }
 
 QString ProviderStudio::batchStateText() const {
@@ -984,6 +986,7 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     // Consent stays the embedded check for this exact destination and model (asked for above, stricter than the
     // adapter minimum).
     qt::ProviderChainOptions o;
+    o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile_);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
     o.entry = qt::ProviderEntryPoint::ProviderStudioCheck;
     o.privacy = policy;
     o.budget = call;

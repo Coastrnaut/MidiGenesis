@@ -234,8 +234,9 @@ void FactoryAskView::runStep() {
 void FactoryAskView::finishStep() {
     const auto res = worker_.result();
     if (!res.ok()) {
-        state_ = QStringLiteral("refused");
         code_ = QString::fromStdString(res.error().code);
+        // MG-4227, MG-4279: Offline and "Local only" only pause the batch; Resume goes on with it once the mode allows it.
+        state_ = fac::networkHolds(res.error().code) ? QStringLiteral("paused") : QStringLiteral("refused");
         showError(code_, QString::fromStdString(res.error().message));
     } else {
         const auto& r = res.value();
@@ -410,6 +411,7 @@ FactoryAskView::Env FactoryAskView::cliEnv(std::shared_ptr<qt::CliStudioRoute> r
         f.maxTokens = arm.maxTokens;
         f.allowContinuation = arm.allowContinuation;
         f.timeoutMs = arm.wallLimitS * 1000;
+        f.offline = route->offlineCheck();  // MG-4227: a later Offline refuses the run's next send
         return R(qt::makeFactoryCliRoute(std::move(f)));
     };
     env.usage = [route]() -> std::optional<mg::ai::UsageReading> {
