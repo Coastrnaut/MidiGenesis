@@ -929,7 +929,7 @@ plan path: a default `Tempo: 120 BPM` line overrode the tempo stated in the pros
 truncates these to 1, 2, 2 and 3 without warning (deviation 13). The test therefore sampled three integer levels and
 never level 4. Levels 0.4 and 0.6 gave identical output in every strategy and seed. Over the sampled levels, all 6
 strategies had Spearman ρ ≥ 0.8 between level and notes per bar (ρ 0.88-0.89; Wilson 0.61-1.00). The means were about
-3.3, 6.3 and 9.35 notes per bar. The change from the lowest to the highest sampled level was 12 to 51 times the pooled
+3.3, 6.3 and 9.35 notes per bar. The change from the lowest to the highest sampled level was 12.5 to 51.5 times the pooled
 between-seed SD. The "step function" of our first draft is this truncation, not a property of the engine. The test
 does not establish whether `density` gives finer control than its four integer settings.
 
@@ -938,7 +938,7 @@ does not establish whether `density` gives finer control than its four integer s
 (ρ 0.97-0.98). Values 1.6 and 1; 2, 2.2, 2.8 and 2.99; and 3.4 and 3 give byte-identical output.
 
 **`energy`** (6 drum strategies, range 0-1; exploratory, deviation 2):
-- Notes per bar: ρ ≥ 0.8 in only 1 of 6 (ρ 0.26-0.89). The ρ endpoint ignores magnitude. The one "passing" strategy,
+- Notes per bar: ρ ≥ 0.8 in only 1 of 6 (ρ 0.26-0.89; two of the five that failed were close, at 0.79 and 0.76). The ρ endpoint ignores magnitude. The one "passing" strategy,
   `drums_ambient_pulse`, changed by 0.125 notes per bar (2%). `drums_four_on_floor` changed by 2.2 notes per bar
   (19%) and "failed". Across the six strategies, the change from the lowest to the highest level was 1-19% of the
   starting density. That is 0.5 to 9 times the pooled between-seed SD (`drums_ambient_pulse` has no seed variation).
@@ -947,7 +947,7 @@ does not establish whether `density` gives finer control than its four integer s
 - Post hoc, every value from 0 to 0.5 gave byte-identical output in all six strategies. The 11 values 0-1.0 gave only
   2 to 4 distinct outputs per strategy. `energy` acts as a few thresholds, mostly above 0.5.
 
-Measured in isolated 8-bar previews, `energy` is a weak, thresholded control of density. It does not control velocity.
+Measured in isolated 8-bar previews, `energy` is a weak, thresholded control of density. It showed no steady control of velocity (ρ of at least 0.8 in 0 of 6 strategies).
 Velocity and timing, with articulation, carry performance variation (Gillick et al. 2019; Cancino-Chacón et al. 2018;
 Oore et al. 2020). MidiGenesis does not measure articulation. So this dimension is left uncontrolled by `energy`. A
 monotone response, where it exists, is not evidence that the change is musically useful. In a deterministic engine,
@@ -1058,7 +1058,7 @@ least 70% of pieces are lower after the shuffle, with Wilcoxon p ≤ 0.05 (Holm 
 | melody.motif_recurrence | yes / yes / yes | 24/24 | -0.223 | -1.00 | < 0.001 | yes |
 | melody.interval_entropy | yes / yes / yes | 3/24 | **+0.078** | +0.83 | < 0.001 | misassigned (rises, as an entropy should) |
 | rhythm.accent_alignment | yes / **no (11 of 24 within 0.05)** / yes | 0/24 (24 unchanged) | 0 | - | 1 | misassigned (rhythm metric) |
-| interval.gap_fill | not measurable through the CLI (39 of 110 metrics reported; deviation 5) | - | - | - | - | missing |
+| interval.gap_fill | not measurable through the CLI (39 of 110 metrics reported; deviation 5); later build c1605ffea8: | 0/24 | +0.482 | +1.00 | < 0.001 | no (rises) |
 
 In summary: **5 of 5 testable pitch metrics passed** the known-groups test. Our analysis plan misassigned 2 metrics.
 One metric was not measurable. The Wilcoxon test drops zero differences. So phrase development's r = -1.00 is over 19 pieces;
@@ -1073,13 +1073,10 @@ Readings:
   tolerance (maximum change 0.046). This replication is a partial failure for velocity invariance.
 - **A low bar, and a confound.** A full within-track pitch shuffle is a blunt manipulation. Engines that place chord
   tones on strong beats make chord-tone ratio easy to lower. The base was analysed from the original file, and every
-  perturbation from a re-serialised file. So each invariance result and each known-groups change mixes the perturbation
-  with any effect of re-serialisation. There was no identity re-serialisation (null perturbation) to separate the two,
-  and no graded degradation. Accent alignment's velocity failure could therefore be partly a serialisation effect;
-  this is untested. The material is also narrow: 19 of the 24 pieces share one preset.
+  perturbation from a re-serialised file. The run had no identity re-serialisation (null perturbation) and no graded degradation. An identity control added later (build c1605ffea8) moved no metric in 24 of 24 pieces, and the formula gives accent alignment's velocity change within 0.001 in every piece, so that failure is not a serialisation effect. The material is also narrow: 19 of the 24 pieces share one preset.
 - **Agreement with MG-287:** leap recovery passes here but failed in MG-287 (19% lower). Phrase development passes
   here (79% lower) but narrowly failed there (69%). Material, n and generator differ. Of our 24 pieces, 19 share one
-  preset (`progressive_trance`), so genre diversity cannot explain the difference. For phrase development the gap is small: 25 of 36 pieces there (the 70% rule needed 26) against 19 of 24 here, and 11 and 5 pieces did not change at all. For leap recovery the earlier study offers a reading, not a tested cause: on its 36 constructed pieces, a random pitch order produced more recovered leaps than the original (`engineering/metrics-studies/validity-study.md` Section 3). Running both sets through one analyzer build would be needed to name the cause.
+  preset (`progressive_trance`), so genre diversity cannot explain the difference. For phrase development the gap is small: 25 of 36 pieces there (the 70% rule needed 26) against 19 of 24 here, and 11 and 5 pieces did not change at all. For leap recovery the earlier study offers a reading, not a tested cause: on its 36 constructed pieces, a random pitch order produced more recovered leaps than the original (`engineering/metrics-studies/validity-study.md` Section 3). Both sets were later run through one build: the pieces are the cause (`research-review-audit/rp673-mg287-x6.md`). The 11 unchanged pieces start at 0 and cannot fall, so the earlier set could not pass on phrase development.
 
 These are construct checks only. No metric here is a quality measure.
 
@@ -1113,8 +1110,8 @@ composites used the `progressive_trance` profile. Its weights were never varied.
   consistency -0.29 to -0.13; every other pair's interval lies within -0.36 to 0.30. Each within-brief coefficient
   rests on 10 candidates.
 
-Read with these references, the composite's top 3 kept non-dominated candidates no better and no worse than a random
-ranking would. The composite agreed only moderately with weighted sums of the five objectives. It agreed somewhat less
+Read with these references, the composite's top 3 could not be told apart from a random ranking in how many non-dominated candidates it kept.
+This does not show that the two are equal. The composite agreed only moderately with weighted sums of the five objectives. It agreed somewhat less
 than two random weightings agree with each other. The τ endpoint compares different objectives: the composite's
 metrics and weights against the five X7 objectives. It does not measure how much the composite depends on its own
 weights. With weakly correlated objectives and only 10 seeds, nearly every candidate is non-dominated. Nondominated
@@ -1349,7 +1346,7 @@ tested (Dacrema et al. 2019; Melis et al. 2018; Musgrave et al. 2020).
 
 **MG-286 offline benchmark (tuning set, 0 USD; the offline arms of the plan benchmark whose real-provider arms X8
 replays).** Arm A1 (MGL with algorithmic critique) was compared with arm A0 (the earlier procedural generator) on the
-primary objective O3 (`longform.energy_arc_fit`). The mean difference was -0.152 with r = -0.920, and the
+primary objective O3 (`longform.energy_arc_fit`). The mean difference was -0.152 with r = -0.920 (record of 2026-11-30; the record made again on 2026-12-06 gives -0.151 and -0.923), and the
 Holm-corrected test rejected the null. The direction was **opposite to the preregistered hypothesis H2**. Removing
 critique (A2 vs A1) gave an O3 difference not distinguishable from zero. Objectives O1 and O2 were unknown for the MGL
 arms because they had no chord map. The sealed holdout evaluation of that protocol was never run. The critique fitness
@@ -1363,7 +1360,7 @@ tests. This is the pinned build's behaviour. A later documentation-only change i
 **MG-287 metric validity study.** The material was 36 original synthetic pieces in three styles, plus the MG-286
 tuning report. No human data was used. The study recorded **11 failures**:
 - O3 `longform.energy_arc_fit` was unknown on all 36 pieces (counted as failures).
-- Known groups (pitch shuffle): phrase development failed (69% lower, 11 unchanged); gap fill failed in the wrong
+- Known groups (pitch shuffle): phrase development failed (25 of 36 lower, one short of the 70% rule; the 11 unchanged start at 0 and cannot fall); gap fill failed in the wrong
   direction (33% lower, mean +0.262, r +0.67); leap recovery failed (19% lower, r +0.29, p 0.15). Chord-tone ratio
   passed (100% lower, mean -0.456).
 - Gaming (single-metric random mutation, 40 proposals, 6 pieces): leap recovery (mean +0.232, maximum +1.000) and
@@ -1503,15 +1500,15 @@ hash column gives the first 16 digits.
 | Entry | Weight | Status | Result | Units | MDE | Items | Folder | result.json sha256 |
 |---|---|---|---|---|---|---|---|---|
 | E01 | check | result | 150 of 150 files identical between builds; repeats 150 of 150; fast floating point 66 of 150 | 150 cases | - | - | E01-r2 | `f8bf2dcb0255038e` |
-| E02 | contrast | result | median shift 0.5 [0.25, 0.5]; raw p 0.000061; the flat plan can only score 0, and 14 of 24 full plans score above it; `FOLLOW HARMONY` is in 22 of 24 plans and was not removed, so nothing is shown about it; fixture plans; strata S1 and S2 not estimable | 24 briefs (10 zero) | d 0.55 | 23, 42 | E02-r2 | `d4d0cc18dafe85f0` |
+| E02 | contrast | result | median shift 0.5 [0.25, 0.5]; raw p 0.000061; the flat plan can only score 0, and 14 of 24 full plans score above it; `FOLLOW HARMONY` is in 22 of 24 plans and was not removed, so nothing is shown about it; fixture plans; strata S1 and S2 not estimable | 24 briefs (10 zero) | d 0.55 if all 24 differ, about 0.72 for the 14 that do | 23, 42 | E02-r2 | `d4d0cc18dafe85f0` |
 | E03 | contrast | result | smallest median rank correlation 0.993 [0.990, 0.997]; raw p 0.00057; 60 dead zones in swing; the two songs with undefined swing count as 0 | 24 songs per parameter | d 0.73 | - | E03-r2 | `4f333cf11a0262d0` |
 | E04 | contrast | result | motif-finder recall 670 of 670, with refusals as misses 0.997 [0.990, 1.0]; false positives 102 of 166 unrelated songs, 0.61 [0.52, 0.71], and 146 of 168 engine-made songs, 0.87 [0.77, 0.95] (songs resampled whole); ROC AUC 0.81 [0.74, 0.87]; raw p written as 0.0 (limit value). Development detector: 0 of 96 inner-voice plantings. Originality screen: 670 of 670 by construction. Regenerated negative source not estimable | 24 songs, 670 of 672 plantings | none useful (no variance) | 23, 26, 28, 42 | E04-r2 | `18f0dcdb180cf17f` |
-| E05 | contrast | result | 0 of 600 invalid plans passed [0, 0.0064]; raw p 4.3e-14; 12 named single-edit classes, 471 distinct texts; 33 refusals were internal errors | 600 items | 0.021 | - | E05-r2 | `61441394992f6e9d` |
-| E06 | contrast | result | 0 of 300 allowed edits refused [0, 0.0126]; raw p 1.9e-14; one-note edits beside a region lock only | 300 edits | 0.040 | 26, 52 | E06-r2 | `75b535a55acf5d55` |
+| E05 | contrast | result | 0 of 600 invalid plans passed [0, 0.0064]; raw p 4.3e-14; 12 named single-edit classes, 471 distinct texts; 33 refusals were internal errors | 600 items | 0.029 (true rate) | - | E05-r2 | `61441394992f6e9d` |
+| E06 | contrast | result | 0 of 300 allowed edits refused [0, 0.0126]; raw p 1.9e-14; one-note edits beside a region lock only | 300 edits | 0.060 (true rate) | 26, 52 | E06-r2 | `75b535a55acf5d55` |
 | E07 | check | result | 68,580 of 68,580 notes exact after re-import and re-export; first export not compared with the composition; recorded-plan part not estimable | 50 items | - | 23, 26, 42 | E07-r2 | `aba1807f0df829a9` |
-| E08 | contrast | result | 0 of 1,000 histories lost a revision [0, 0.0038]; raw p 0.000043; 595 histories had a process killed, 0 of 595 lost [0, 0.0064], p 0.0025 on those (not registered) | 1,000 histories, 595 kills | 0.0069 | - | E08-r2 | `951d8eaa38735ab8` |
+| E08 | contrast | result | 0 of 1,000 histories lost a revision [0, 0.0038]; raw p 0.000043; 595 histories had a process killed, 0 of 595 lost [0, 0.0064], p 0.0025 on those (not registered) | 1,000 histories, 595 kills | 0.0031 (true rate) | - | E08-r2 | `951d8eaa38735ab8` |
 | E09 | check | result | ICC(1) 0.996 [0.989, 0.999]; fixed plans, only the generated parts vary | 24 briefs x 20 seeds | - | - | E09-r2 | `ab4f9dbbccdc314e` |
-| E10 | contrast | result | shift 0.0 [0.0, 0.0]; raw p 0.125, the smallest possible with 3 differing songs; guard not computed | 24 songs (3 non-zero) | d 1.56 | - | E10-r2 | `33671abc9de1500c` |
+| E10 | contrast | result | shift 0.0 [0.0, 0.0]; raw p 0.125, the smallest possible with 3 differing songs; guard not computed | 24 songs (3 non-zero) | none: 3 differing songs cannot reach 0.05 | - | E10-r2 | `33671abc9de1500c` |
 | E11 | census | result | pass rate 0.75 for each of 4 rankers; the pass value differs in 0 pools, by construction (one per pool); first picks differ in 24 | 48 pools | - | - | E11-r2 | `28c842d98b03c7a0` |
 | E13 | census | not estimable | 14 recorded source files missing | 0 | - | 23, 25, 26, 42 | E13-r2 | `c9aa16df770caf31` |
 | E14 | check | not estimable | 21 of 21 cells not observed: no such setting in the build | 0 of 21 cells | - | - | E14-r2 | `b31bd475f895c990` |
@@ -1533,7 +1530,7 @@ hash column gives the first 16 digits.
 | E47 | contrast | result | shift 0.102 [0.067, 0.144]; raw p 0.00014; planted place named in 213 of 283 pairs, and in 163 before the fault. Five of the 288 planned pairs were skipped because the song had no place where that fault could be planted | 24 songs (288 pairs planned, 283 scored) | 0.062 | 31 | E47-r2 | `d0b212c547337dee` |
 | E48 | check | result | 200 of 200 wrong statements caught, 0 of 200 correct ones flagged; template sentences only; 377 of 709 statements by the rule-based critic (24 items) called contradicted, cause not known; stored part not run | 600 statements | - | 23, 42 | E48-r2 | `cad3f5d3d5b46705` |
 | E49 | check | result | 0 crashes or timeouts; 4 grammar sentences rejected by the parser | 40,010 cases of 80,000 | - | 26 | E49-r2 | `2c84a74a8265192d` |
-| E50 | contrast | result; criterion and falsifier both met | difference 0.036 [0.0, 0.084], mean over 83 codes (the run's own interval, [0.0, 0.107], is for the mean over items, 0.047); raw p 0.0416, exact sign test 0.125; 3 of 83 codes changed, each from 0 to 1.0; fix over hint 0.013 [0.0, 0.038] (the run's own interval: [0.0, 0.063]), raw p 0.15, exact sign test 0.25 | 83 codes (10 unreachable), 1,308 items per arm | d 0.51 | 26 | E50-r2 | `80fcf3c559eaf3dc` |
+| E50 | contrast | result; criterion and falsifier both met | difference 0.036 [0.0, 0.084], mean over 83 codes (the run's own interval, [0.0, 0.107], is for the mean over items, 0.047); raw p 0.0416, exact sign test 0.125; 3 of 83 codes changed, each from 0 to 1.0; fix over hint 0.013 [0.0, 0.038] (the run's own interval: [0.0, 0.063]), raw p 0.15, exact sign test 0.25 | 83 codes (10 unreachable), 1,308 items per arm | d about 0.28 (registered 0.51 for n = 25) | 26 | E50-r2 | `80fcf3c559eaf3dc` |
 | E51 | check | not estimable | the weak control passed on all 9 rules | 4,335 observed | - | 26 | E51-r2 | `11c76f3a2759d7da` |
 | E52 | contrast | not run | `method_not_validated`: 10 clusters, minimum 12; enters Holm with p = 1 | 0 | - | 67 | E52-r2 | `94e056d3e4c43527` |
 | E56 | reanalysis | not estimable | 14 recorded source files missing | 0 | - | 22, 23, 25, 26, 42 | E56-r2 | `33b6fbf4a13e2ca7` |
@@ -1823,7 +1820,7 @@ First-revision text (X1-X7), except Section 9.2a, which was added after the RC1 
   - leap recovery falls when leaps are no longer answered by a contrary step;
   - phrase development falls when consecutive two-bar phrases stop being related.
 
-  Leap recovery and phrase development failed the same test in MG-287. None of these passes says that a higher value
+  Leap recovery and phrase development failed the same test in MG-287, and on its pieces stepwise ratio and motif recurrence fail too (later rerun). None of these passes says that a higher value
   marks better music.
 - **Brief adherence was scored on stated attributes only** (tempo, key, metre, duration). Sections, requested chords
   and structure were in scope but were not scored in X2. The key was the project's declared key, not a key realised in
@@ -1852,7 +1849,7 @@ First-revision text (X1-X7), except Section 9.2a, which was added after the RC1 
   checks, not independent samples from a fault distribution, so no refusal rate is estimated.
 - **Unlogged runs.** X6 and X7 values come from 360 unlogged `analyze` runs with unchecked return codes (deviation 9).
 - **X6 re-serialisation confound.** Perturbed pieces were re-serialised and the base was not, and no identity
-  re-serialisation was run, so perturbation and serialisation effects are not separated (manuscript Section 5.6).
+  re-serialisation was run, but one added later moved no metric (manuscript Section 5.6).
 - **Analyzer limits.** The analyzer reads only the first lead track, and on the pinned build theme recurrence is unknown (not measured) for MGL songs.
   Metrics on multi-lead pieces may miss material.
 
@@ -2044,7 +2041,7 @@ The notes below give the evidence behind some of these items. They are kept from
 5. Re-run X3 at the declared integer levels as a test fixed in a plan before the run, and report response magnitude, not only ρ.
 6. Complete X5 with the MIDI export and re-import roundtrip, tempo and metre map comparisons, and categorised
    decompiler messages.
-7. Add a null-perturbation control and graded degradations to X6, and environment perturbations (working directory,
+7. Add graded degradations to X6 (the null-perturbation control has been run since), and environment perturbations (working directory,
    environment, thread count, second machine) to X1.
 8. Run the deferred tests: traffic capture (RQ10), crash injection and archive roundtrip (RQ09), and reference-overlap screening error rates on real music (RQ19; made-up pairs were run on 2026-12-22).
 9. Repeat X1 across machines and compilers. The planned RC1 reproduction in Section 11 covers the RC1 runs, not X1.
@@ -2799,7 +2796,7 @@ Material: 36 original synthetic pieces (MG-273; three styles) + the MG-286 tunin
   under velocity scaling (within its 0.05 tolerance). **O3 `longform.energy_arc_fit` is unknown on all 36 pieces**
   (counted as failures).
 - **Known groups** (seeded pitch shuffle; pass needs >=70% lower, exact Wilcoxon p<=0.05, r<0):
-  O4 phrase development **fail** (69% lower, 11 unchanged; r -1.00, p 6.0e-8); O5 gap fill **fail, wrong direction**
+  O4 phrase development **fail** (25 of 36 lower, one short of the 70% rule; the 11 unchanged start at 0 and cannot fall; r -1.00, p 6.0e-8); O5 gap fill **fail, wrong direction**
   (rises; 33% lower, mean +0.262, r +0.67 [+0.37, +0.88], p 2.5e-4); leap recovery **fail** (19% lower, r +0.29
   [-0.11, +0.68], p 0.15); chord-tone ratio pass (100%, mean -0.456); O1, O2, accent alignment unchanged as expected;
   O3 inconclusive.
@@ -2808,7 +2805,8 @@ Material: 36 original synthetic pieces (MG-273; three styles) + the MG-286 tunin
   +0.150); O1-O3 "resistant" only because no operator reaches them. Both gameable metrics are in the MG-286 critique
   fitness.
 - **Rank stability** of MG-286 arm rankings: originally only O3 stable; after the MG-290 re-run (87-90 cases)
-  bootstrap agreement O1 0.55, O2 1.00, O3 0.51, O4 0.81, O5 0.49, so only O4 is a stable full ranking.
+  bootstrap agreement O1 0.55, O2 1.00, O3 0.51, O4 0.81, O5 0.49 (record of 2026-11-30; remade on
+  2026-12-06: O3 0.36, O4 0.875, O5 0.41), so only O4 is a stable full ranking.
 - **11 failures** recorded in total; conclusion: every studied metric remains diagnostic, none is a quality proxy.
 
 Related offline benchmark (MG-286 tuning set, `docs/benchmarks/round2-comparative-tuning.md`, 0 USD): A1 (MGL +

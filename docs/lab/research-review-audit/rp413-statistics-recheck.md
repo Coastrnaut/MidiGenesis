@@ -137,7 +137,7 @@ met. The papers already name the grouping for E04, E42, E59, RR-1 and P3.
    For E05, E06 and E08 it is given as the true rate that would still be found. For E02 it assumes that every brief differs."
    Then: E05 0.029, E06 0.060, E08 0.0031, E50 "d about 0.28", E10 "none: 3 differing songs cannot reach 0.05".
    The same in T:1506, 1509, 1510, 1512, 1514 and 1536.
-2. M:756. Old: "how many of the 24 pieces had such a gap was not recorded." New: "14 of the 24 pieces had such a gap (17.8 steps or more),
+2. M:756. Old: "how many of the 24 pieces had such a gap was not recorded." New: "14 of the 24 pieces had such a gap (above 17.78 steps),
    and 13 of them moved by more than 0.05; the other moved by 0.0499." The gap is in the stored analyzer output. The formula gives the
    observed change within 0.001 for all 24 pieces.
 3. T:1078-1079. Old: "Accent alignment's velocity failure could therefore be partly a serialisation effect; this is untested." New: "The formula
