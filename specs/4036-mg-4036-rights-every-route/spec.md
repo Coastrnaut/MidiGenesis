@@ -256,7 +256,7 @@ nothing is sent later by itself.
   from it, as the person's own and does not ask, on the ways that read song plans (W5, W11) as well (lead ruling C,
   2026-12-23; MG-4320 closes the gap). A test MUST fail when one of these parts is missing or when the line promises a
   question on every send. No window shows this line yet: showing it is MG-4336. Until then the command line page (section on
-  the local critic) and the MCP server page MUST name the gap.
+  the local critic) and the MCP server page MUST name the gap, and the guide docs/guides/privacy-security.md, Imported songs.
 - **FR-013**: For the person's own songs, request text, call records and consent records MUST stay byte-identical, and
   stored projects MUST replay unchanged.
 - **FR-014**: A confirmation MUST cover one import only. Every import in the studio window (File > Import MIDI, Open
