@@ -14,6 +14,7 @@
 #include "midigenesis/workspace/scope_check.h"
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/state.h"
+#include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/merge_conflicts.h"
@@ -927,11 +928,16 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
     }
     // 4. The plan is never merged. MG-4112: a side's plan is compared by the plan itself ("none" or its hash); attached or
     // detached does not count, so a version whose music changed (its plan detached, MG-328/MG-4053) asks no plan question.
-    // The values shown in the conflict keep the state.
+    // The values shown in the conflict keep the state. A song from a project file has its plan only as text in the song until its
+    // music changes; that text is the same plan as the stored one it becomes then (envelopeWithScore), so it is compared too.
     auto planOf = [](const RevisionEnvelope& e, std::string* key) {
         MergeValue v;
         auto enc = encodeEnvelope(e);
-        const std::string hash = enc.ok() && enc->plan ? enc->plan->hash : std::string();
+        std::string hash = enc.ok() && enc->plan ? enc->plan->hash : std::string();
+        if (const auto text = e.score.metadata.find(kPlanMirrorKey); e.planState == PlanState::None && text != e.score.metadata.end()) {
+            const auto read = orch::wb::planState(e.score);
+            hash = read.project ? contentHash(BlobKind::Plan, mgl::toJson(read.project->plan).dump()) : "unread-" + sha256Hex(text->second);
+        }
         v.planHash = std::string(planStateName(e.planState)) + ":" + hash;
         *key = hash.empty() ? std::string("none") : hash;
         return v;
