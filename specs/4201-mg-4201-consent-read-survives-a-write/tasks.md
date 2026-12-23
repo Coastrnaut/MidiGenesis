@@ -5,20 +5,20 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the new test program `mg4201_consent_read_check` in tests/privacy_provider.cmake (mg_core_tests launcher, linked to mg_core only), with the CTest entries `backlog.mg4201.ac02_held_open_read`, `backlog.mg4201.ac03_unreadable_refused` and `backlog.mg4201.ac04_no_consent_lost`. Each has PASS_REGULAR_EXPRESSION "mg4201_consent_read_check: OK <case>" and TIMEOUT 300
+- [X] T001 Register the new test program `mg4201_consent_read_check` in tests/privacy_provider.cmake (mg_core_tests launcher, linked to mg_core only), with the CTest entries `backlog.mg4201.ac02_held_open_read`, `backlog.mg4201.ac03_unreadable_refused` and `backlog.mg4201.ac04_no_consent_lost`. Each has PASS_REGULAR_EXPRESSION "mg4201_consent_read_check: OK <case>" and TIMEOUT 300 (done: the three CTest entries backlog.mg4201.ac02_held_open_read, ac03_unreadable_refused and ac04_no_consent_lost ran and passed in the combined build of 04e0c32c4d, C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-final.log)
 
 ## Phase 2: User Story 1 - Several songs record consent at once (P1)
 
 **Goal**: a read that meets another program's replace tries again and succeeds. **Independent test**: ac02, then the many-writers proof.
 
-- [ ] T002 [US1] Write the case `held` in tests/core_standalone/mg4201_consent_read_check.cpp. On Windows a thread holds the store open with share mode 0 for 300 ms, and the test calls findProvider (a read outside the lock) and recordProvider (a read inside a write) with lockWait 2000 ms. Both reach load(), both must succeed, and the grant must be found afterwards. (recordSongConsent's early read is the same load(); the many-writers run covers it.) On other platforms the case prints "skip (no unopenable moment on this platform)" and OK
-- [ ] T003 [US1] In src/workspace/consent_store.cpp, ConsentStoreFile::load(): once `fs::exists` says yes, try the open again every `options_.lockStep` until it opens or `options_.lockWait` has passed. After the wait, keep today's `ws.consent.store_io` "the consent store cannot be opened" (FR-001, FR-002)
+- [X] T002 [US1] Write the case `held` in tests/core_standalone/mg4201_consent_read_check.cpp. On Windows a thread holds the store open with share mode 0 for 300 ms, and the test calls findProvider (a read outside the lock) and recordProvider (a read inside a write) with lockWait 2000 ms. Both reach load(), both must succeed, and the grant must be found afterwards. (recordSongConsent's early read is the same load(); the many-writers run covers it.) On other platforms the case prints "skip (no unopenable moment on this platform)" and OK (done: backlog.mg4201.ac02_held_open_read passed in the combined build of 04e0c32c4d, C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-final.log)
+- [X] T003 [US1] In src/workspace/consent_store.cpp, ConsentStoreFile::load(): once `fs::exists` says yes, try the open again every `options_.lockStep` until it opens or `options_.lockWait` has passed. After the wait, keep today's `ws.consent.store_io` "the consent store cannot be opened" (FR-001, FR-002) (done: the retry of load() is what backlog.mg4201.ac02_held_open_read needs, and it passed in the combined build of 04e0c32c4d, C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-final.log)
 
 ## Phase 3: User Story 2 - A store that stays unreadable is still refused (P1)
 
 **Goal**: a refusal stays a refusal. **Independent test**: ac03.
 
-- [ ] T004 [US2] Write the case `unreadable` in tests/core_standalone/mg4201_consent_read_check.cpp, with three store states. None of them may count as consent:
+- [X] T004 [US2] Write the case `unreadable` in tests/core_standalone/mg4201_consent_read_check.cpp, with three store states. None of them may count as consent: (done: backlog.mg4201.ac03_unreadable_refused passed in the combined build of 04e0c32c4d, C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-final.log)
   - Held longer than lockWait (lockWait 200 ms, Windows only, otherwise skip): load(), findProvider and recordProvider each end with ws.consent.store_io "the consent store cannot be opened", after at least lockWait, and nothing is written.
   - Damaged: ws.consent.store_damaged, in less than lockWait.
   - Missing: no consent, in less than lockWait.
@@ -27,13 +27,13 @@
 
 **Goal**: writes from several threads at once lose nothing. **Independent test**: ac04.
 
-- [ ] T005 [US3] Write the case `no_loss` in tests/core_standalone/mg4201_consent_read_check.cpp: 4 threads each record 25 provider grants (distinct destinations) in one store at once, and afterwards providerGrants() holds all 100
+- [X] T005 [US3] Write the case `no_loss` in tests/core_standalone/mg4201_consent_read_check.cpp: 4 threads each record 25 provider grants (distinct destinations) in one store at once, and afterwards providerGrants() holds all 100 (done: backlog.mg4201.ac04_no_consent_lost passed in the combined build of 04e0c32c4d, C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-final.log)
 
 ## Phase 5: Polish & proof
 
-- [ ] T006 If governance.r6_test_honesty asks for them, add test-honesty entries for the new tests, each with a true reason, in the reasons file it reads under tests/
+- [X] T006 If governance.r6_test_honesty asks for them, add test-honesty entries for the new tests, each with a true reason, in the reasons file it reads under tests/ (done: governance.r6_test_honesty passed in the combined build of 04e0c32c4d, C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-final.log)
 - [ ] T007 Planted fault: build load() with a single attempt. `backlog.mg4201.ac02_held_open_read` must fail; record its failure line in plan.md. Then restore the retry
-- [ ] T008 Run `^backlog\.mg4201\.|^backlog\.r8_257\.|consent` through the test token. Then rerun the many-writers proof (C:/GIT/MidiGenesis-tmp/mg4201-proof/run.sh) against the new build. Record both results under "## Results" in plan.md, with the counts before and after (AC-1, SC-001)
+- [X] T008 Run `^backlog\.mg4201\.|^backlog\.r8_257\.|consent` through the test token. Then rerun the many-writers proof (C:/GIT/MidiGenesis-tmp/mg4201-proof/run.sh) against the new build. Record both results under "## Results" in plan.md, with the counts before and after (AC-1, SC-001) (done: plan.md "## Results": the regex at 04e0c32c4d, 14 of 14 passed, C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-final.log; the proof at fd41692173, 96 of 96 rc=0 against 93 and 3 before, batch-p-logs/mg4201-proof-A/result-fd41692173.txt)
 
 ## Dependencies
 
