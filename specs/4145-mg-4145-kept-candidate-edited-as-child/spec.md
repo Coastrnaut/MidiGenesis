@@ -79,8 +79,8 @@ parent; the parent and the song are unchanged.
   usual exit value for the code).
 - **FR-006**: The child MUST be recorded as a person's edit: tool `person.edit`, parameter `surface` = `studio` or
   `command line`, and no other content.
-- **FR-008**: The command MUST take the song's lock and pass the write guard like every writing command; `--branch` defaults to `main`.
 - **FR-007**: Edit as child MUST NOT be offered for damaged (MG-4186) or legacy candidates or on a read-only song.
+- **FR-008**: The command MUST take the song's lock and pass the write guard like every writing command; `--branch` defaults to `main`.
 
 ### Key Entities
 
