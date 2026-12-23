@@ -132,4 +132,5 @@ sent or paid for.
 - The stored form is the one candidates already use, so approval, locks and stale checks need no change.
 - The crash in the tests is simulated by ending the window during the run without its normal end, not by killing the
   test program.
-- No change to stored data formats beyond what the existing session and candidate records hold.
+- No change to existing stored formats. The only new stored item is a small note that a tools-off run is in progress
+  (written before its first request, removed at its normal end), so a reopened song can say the run was interrupted.
