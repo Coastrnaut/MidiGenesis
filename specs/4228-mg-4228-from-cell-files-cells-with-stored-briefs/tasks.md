@@ -47,7 +47,7 @@ A task is ticked only when a test result shows it.
 - [X] T011 [P] Describe the option, the new fields and the refusals in docs/cli/README.md (FR-012)
 - [X] T012 Planted fault: `recordFromCell` takes the pool's brief for a plan with stored briefs, in src/orchestration/factory_from_cell.cpp; cli.factory_from_cell must fail; revert after
 - [x] T017 The refusal of another pool in docs/cli/README.md (FR-012); docs.jargon passes
-- [ ] T013 The product guards (`ctest --preset agent-ninja-product`) on the final commit
+- [x] T013 The product guards (`ctest --preset agent-ninja-product`) on the final commit: passed in gate 1 (MG-1807/20261223T204027Z, commit 336579c95f, test-release.log: 4764 tests, none failed, 8 skipped)
 
 ## Dependencies
 

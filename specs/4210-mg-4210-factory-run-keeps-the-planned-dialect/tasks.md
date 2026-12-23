@@ -60,7 +60,7 @@
   rerun, a run without a word uses funk, the summary file counts for an older folder, a damaged file is refused (FR-010, SC-006)
 - [x] T019 [US3] Keep and compare the dialect in src/ai/factory/factory_run.cpp; the file's name in include/midigenesis/ai/factory.h (FR-010)
 - [x] T020 [US3] Planted faults, each alone: the kept dialect isn't compared; the plan's dialect isn't read; the tests of T017 and T018 fail; put back
-- [ ] T016 The product guards pass on the branch or on the batch that takes it
+- [x] T016 The product guards pass on the branch or on the batch that takes it: passed in gate 1 (MG-1807/20261223T204027Z, commit 336579c95f, test-release.log: 4764 tests, none failed, 8 skipped)
 
 ## Dependencies
 
