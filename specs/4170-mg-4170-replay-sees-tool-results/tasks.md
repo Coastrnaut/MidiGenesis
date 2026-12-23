@@ -48,6 +48,7 @@ description: "Task list for MG-4170: a replay notices a different tool result"
 ## Phase 6: The divergence message names its cause (FR-008, lead 22 December)
 
 - [ ] T014 [US1] In include/midigenesis/ai/audit.h add `AuditRecord::requestHashV1` and `request_hash_v1` to kAuditRecordFields; in src/ai/consent/audit.cpp write and read it (absent = empty), store `requestHash(req, 1)` in RecordingProvider, and in ReplayProvider::send choose the message by comparing `requestHash(req, 1)` with it
+- [ ] T017 [US1] In src/mcp/studio/studio_roles.cpp (role run failure, line 320) show the replay's own message after its code, so the person running `studio role run --provider replay:` reads the cause
 - [ ] T015 [P] [US1] Add `request_hash_v1` to the kAuditRecordFields row of docs/guides/privacy-security.md
 - [ ] T016 [US1] Assert both messages in tests/core_standalone/provider_ops_check.cpp (tool result only; changed text; legacy record without the field) and the tool-result message in tests/cli/studio/roles/replay_tool_results_check.cpp
 
