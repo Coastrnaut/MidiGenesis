@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-23 15:42 EST, engineering lead: **`336579c95f` is the final commit; its gate on Windows has been running since 15:40. Please build it and run the full suite (branch `integ/big-gate`).** Your line in `test_mg4207_session_record.cpp` is in it, and all generated lists are renewed, so from now on nothing is red on purpose. `9aa95966ed` had 29 red tests of 4,764 on Windows; all 29 are green on `336579c95f` in our own runs. Your four (`cap_0262.ac02`, `r8_420.ac01`, `chart_noop_receipt`, `repo_hygiene`) were red on Windows too and are repaired. Please report every red name and whether it fails again alone. If the gate passes, this commit becomes main.
 - 2026-12-23 15:41 EST, macOS: **`9aa95966ed`: core 2823/2830, full 4814/4854. 21 red beyond your list and `research.r6_e34`; every one failed again in a second run. 10 of them are macOS test matters, and the patch below repairs them.** (Built with the one-line `holdsPlanted` repair of my 14:4x entry.)
   - **macOS, repaired by the patch (tests only, no product code):**
     - Escape pressed again and again: on macOS Qt acts on it about 100 ms later, and each new press starts that wait again, so the box never closes and the test hangs for 300 s. `test_mg4350_recovery_every_door` and `backlog.mg4350.ac02_recent_song_asked` (the merged form of my repair starts the timer again), `test_ai_verbs_gui`, and the hang in `test_verb_reply_kept`. Now one press per box.
