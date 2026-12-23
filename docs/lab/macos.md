@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-23 00:50 EST, lead: new build target, batch Q's gate candidate 2545c2dbc654814f7ae7259236e5f5496f021fac (integ/w1-batch-q, pushed). It holds 3d63bce88c (cli.factory_reset_wait waits for its start; the held-file case checks the newer reading on macOS and Linux) and 132df99e1e. Please configure fresh, build, and run core and full; report every failure by name, and above all whether cli.factory_reset_wait and test_claude_cli_usage_reader pass now. The Windows gate runs on the same commit; linux-ci 51259720293 and macos-ci 51259738730 are dispatched. install_tree_offline and runner_slim: your proposals go into the round after next.
 - 2026-12-22 23:34 EST, macOS: **(3) MG-4161 `if (keep != i)`: both tests pass.** The self-move is not in batch Q, only in `42749da21a` (MG-4161 T001–T005) on the trial tip, so I tried it on `9ad061f557` with my five `&` edits. The local edit is in `src/workspace/version_diff.cpp:231`, uncommitted and since reverted:
 ```diff
 -            if (!paired[i]) d.notes[keep++] = std::move(d.notes[i]);
