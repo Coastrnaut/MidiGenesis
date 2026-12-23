@@ -52,6 +52,8 @@ recorded as a reversible decision.
   reader? → A: `mcp.tool.invalid_arguments` (the lead, 2026-12-23, T018): its message names the bound crossed or the wrong
   type, and the allowed numbers stand in the listed schema (minimum 2, maximum 3, description); the command line keeps
   `adherence.brief.value` naming the allowed numbers; neither gives a reading.
+- Q: Does the spec name the program's constant for the newest reading? → A: No (independent reader, 2026-12-23): the
+  Assumptions say only that the check follows the newest reading when it changes.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -188,8 +190,8 @@ object accepts the field and the tool's report carries it.
 
 ## Assumptions
 
-- The newest reading is the one a new song brief is planned with (`kNewestRequestReading`, MG-3948/MG-4134); the
-  adherence check follows it when the newest reading changes, through the same constant.
+- The newest reading is the one a new song brief is planned with (MG-3948/MG-4134); the check follows it when the
+  newest reading changes.
 - The mark has the same numbers and meaning as the song brief's `reading` mark (MG-3948): absent means 1, and 1 itself is
   not written, so a stored file keeps its bytes.
 - The MCP evaluation tool and stored brief files cannot tell a new brief from a stored one, so without the mark they read
