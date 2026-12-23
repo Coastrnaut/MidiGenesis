@@ -119,9 +119,9 @@ check fails when a new plain open of the live song appears outside the listed pl
   the song between its close and the removal; with a journal file present, or when the exclusive lock cannot be had,
   nothing is removed and the report says whether both helper files are gone (as in MG-2784).
 - **FR-007**: Every place that opens a song database with plain file functions MUST be listed (section Inventory) with the
-  reason the program cannot have that file open then; a source check over src/ MUST fail when a database file's first
-  bytes are read with a plain handle anywhere but the two listed places (Inventory #1, the guarded fallback check, and
-  #2, the backup copy check).
+  reason the program cannot have that file open then; a source check over src/ MUST fail when the SQLite header signature is
+  looked for anywhere but the guarded fallback check (Inventory #1); the header bytes read by #2 belong to a copy that
+  the program does not have open.
 - **FR-008**: The checks MUST use made-up songs in a temporary folder and real separate programs; the lock check is red
   with today's order on Linux and macOS (planted fault) and is skipped on Windows with the stated reason; the checks of the order
   and of the open-songs list run on every system.

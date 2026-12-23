@@ -22,7 +22,7 @@ the requirement text meets the item, not that code exists.
 - [x] CHK007 - Is the identity of "the same song" defined for relative, linked and differently cased paths? [Clarity, Spec §Edge Cases, Assumptions]
 - [x] CHK008 - Is the result of a refused fallback stated (which error the person gets)? [Clarity, Spec §FR-002, US2 scenario 2]
 - [x] CHK009 - Is the planted fault described exactly (which order it restores)? [Clarity, Spec §US1 scenario 3, SC-003]
-- [x] CHK010 - Does the source check name exactly which places may read a database file's first bytes, and over which folder? [Clarity, Spec §FR-007] (two places, src/, fixed in this review)
+- [x] CHK010 - Does the source check name exactly which places may read a database file's first bytes, and over which folder? [Clarity, Spec §FR-007] (the signature in one guarded place, the copy check named, src/; fixed in this review and once more while implementing, when the backup check turned out to read the header bytes without the signature)
 
 ## Requirement Consistency
 
