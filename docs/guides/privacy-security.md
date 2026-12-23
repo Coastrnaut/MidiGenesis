@@ -181,8 +181,12 @@ Claude Code and this model, also after a restart. **Withdraw consent** in AI set
 **How to stop.** **Stop** ends a running send. It still counts as a call and is not sent again. No other AI is used in its
 place. To stop using Claude Code, clear the checkbox in AI settings. The network mode **Offline** also stops it
 (`net.offline`), and so does **Local only** (`net.local_only`), because Claude Code sends to Anthropic. Both also stop a send that
-is running; it may still be charged. Choose **Approved remote** to use Claude Code. If you never chose a network mode, Claude
-Code is not stopped, although the mode shown is **Offline**; the last window before **Send** says so.
+is running; it may still be charged. Song batches that you start in the studio are stopped too. Choose **Approved remote** to use
+Claude Code. If you never chose a network mode, Claude Code is not stopped, although the mode shown is **Offline**; the last
+window before **Send** says so.
+
+**Offline** and **Local only** in the studio do not stop a song batch that was started from the command line; it goes on
+sending to Anthropic. To stop it, run `factory stop` with its run folder.
 
 **What is kept.** The answers are kept in your Windows user account, not in the song. SONG-ID is the internal id of the song:
 

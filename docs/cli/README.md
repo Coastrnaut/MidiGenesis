@@ -739,6 +739,9 @@ minutes and only until the next send starts, so each CLI send needs a new readin
 `factory.usage_stale`, `cli.usage.five_hour_pause`, `cli.usage.weekly_stop` at 100%, MG-3907). A spend, usage-limit or login
 refusal stops the run; a rate limit and the session limit (below) pause it; nothing is retried, resent or switched.
 
+**Offline** and **Local only** in the studio do not stop a song batch that was started from the command line; it goes on
+sending to Anthropic. To stop it, run `factory stop` with its run folder.
+
 When Claude Code itself ends a reply with a usage limit, no further cell starts (MG-4047). The run and the attempt's record
 (`limit`: `kind`, `source`, `words`, `model`, `reset_text`, `resets_at`) name the limit. `source` is `event` when the reply held
 a rejected rate-limit event, else `text`, the words of the error:

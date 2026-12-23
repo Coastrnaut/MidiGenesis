@@ -13,7 +13,7 @@ offline right next to it. Nothing is contacted until you accept, consent for a c
 the offline fallback is always announced with its reason. There is no automatic switch from one provider to another,
 and a request whose outcome is uncertain is never resent by itself.
 
-**Offline.** When you choose Offline in the Models panel, nothing leaves this computer, and work that is already running is
+**Offline.** When you choose Offline in the Models panel, the studio sends nothing, and work that is already running in it is
 stopped (a request that had already been sent is shown as possibly charged and is never resent). A model on this computer can
 still be found when you look for it.
 
@@ -25,6 +25,10 @@ The message that refuses Claude Code has a button, **Open the network mode setti
 Using a model on this computer while the mode is Offline or was never chosen sets the mode to Local only, and the question says so
 before you accept. If you have turned on Claude Code, the studio asks which one you want: the model on this computer only (a Claude
 Code song that is running then ends and may be charged), or that model and Claude Code (Approved remote).
+
+**Offline** and **Local only** in the studio do not stop a song batch that was started from the command line; it goes on
+sending to Anthropic. To stop it, run `factory stop` with its run folder. See
+[the command line page](../cli/README.md#song-factory-briefs-mg-3653).
 
 **Start screen.** With no song open, the studio offers **Compose with AI (recommended)**, **Compose offline** and
 **Open recent** (up to 8 songs), with the connection state in words. Compose offline is one key away (Alt+O).
