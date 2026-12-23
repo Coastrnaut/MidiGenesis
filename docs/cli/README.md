@@ -266,6 +266,8 @@ output (MG-3742): U counts the authored controls the export cannot play (`chart.
 `chart.control.ramp_past_end`, `chart.velocity.not_carried`, `chart.velocity.rest_only`, `chart.mark.short_ignored`).
 The notes of MG-4187 (`chart.mark.exact_ignored`, `chart.option.len_unused`, `chart.option.copy_unused`,
 `chart.swing.compound_metre`, `chart.velocity.late_at`) are printed but never counted, so no exit code changes.
+The chart check's note `chart.note.louder_hit_lost` (MG-4221: a softer drum hit replaces a louder one at the same place) is
+listed by `studio chart check` and not printed here.
 `--strict-warnings` makes any warning exit 5 before a file is written. A drum row longer than one bar that stops inside a
 bar is filled with rests and named on standard error with its line, its steps and the steps of a bar
 (`warning chart.count.bar_steps: line 10: ...`, MG-4253). `kick-lock`, `chart lint`, `chart check --identity`, `chart-extract`,
