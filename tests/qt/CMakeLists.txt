@@ -1523,7 +1523,9 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-4067: a complete Claude Code reply is kept when the program does not end by itself (the studio route with the fake
     # claude only, never the real program).
-    foreach(_kr "backlog.mg4067.ac01_complete_reply_kept;completeReplyKept" "backlog.mg4067.ac02_cancel_keeps_unused;cancelKeepsUnused"
+    foreach(_kr "backlog.mg4067.ac01_complete_reply_kept;completeReplyKept"
+                "backlog.mg4067.ac01_complete_reply_kept_at_wall_limit;completeReplyKeptAtWallLimit"
+                "backlog.mg4067.ac02_cancel_keeps_unused;cancelKeepsUnused"
                 "backlog.mg4067.ac03_cut_off_saves_stream;cutOffSavesStream")
         list(GET _kr 0 _kr_name)
         list(GET _kr 1 _kr_slot)
@@ -1559,6 +1561,9 @@ if(MIDIGENESIS_BUILD_QT)
     # offscreen, MOCK adapter behind the real chain; no network).
     foreach(_fb "backlog.mg4051.ac01_claude_failure_announced;claudeFailureAnnounced"
                 "backlog.mg4051.ac01_local_failure_announced;localFailureAnnounced"
+                "backlog.mg4051.ac01_claude_not_a_plan_announced;claudeNotAPlanAnnounced"
+                "backlog.mg4051.ac01_claude_refused_locally_not_counted;claudeRefusedLocallyNotCounted"
+                "backlog.mg4051.ac01_local_refused_locally_not_counted;localRefusedLocallyNotCounted"
                 "backlog.mg4051.ac02_no_notice_on_success;noNoticeOnSuccess")
         list(GET _fb 0 _fb_name)
         list(GET _fb 1 _fb_slot)

@@ -160,7 +160,8 @@ public:
             out.usage.outputTokens = 120;
             out.usage.reported = true;
         } else {
-            out.failure = ai::makeFailure(ai::FailureKind::InvalidRequest, "mock.unscripted", "no scripted reply (mock)");
+            // The provider's own refusal (HTTP 400): the request left this computer, so it counts (MG-4048).
+            out.failure = ai::makeFailure(ai::FailureKind::InvalidRequest, "mock.unscripted", "no scripted reply (mock)", 400);
         }
         return out;
     }

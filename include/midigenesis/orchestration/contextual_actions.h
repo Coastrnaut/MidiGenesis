@@ -167,7 +167,12 @@ inline constexpr const char* kContextReplyCutOff = "ctx.reply_cut_off";
 inline constexpr const char* kContextReplyMalformed = "ctx.reply_malformed";
 struct ContextProviderFailure {  // MG-4048: the request that ended the action early
     std::string code, message;
+    std::string servedModel;  // MG-4131: the model that served a received reply ("" = none or unknown)
 };
+// MG-4131 FR-007: a failure that is a paid reply the chain or the action refused after it was received (cut off, not one
+// result object, or any response.* refusal of the provider chain, and provider.malformed), so it is kept under "Refused
+// AI answers" with its own code. Failures before or without a reply (network, limits, refusals on this computer) are not.
+bool contextFailureIsRefusedReply(const std::string& code);
 struct ContextProviderReply {
     std::vector<Json> roleResults;  // answers not handed to onAnswer: one mg.role.result/1 per alternative, on the base version
     std::int64_t requests = 1;      // requests really sent, a failed one included
