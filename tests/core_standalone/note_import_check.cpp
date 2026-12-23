@@ -394,7 +394,7 @@ int checkOctaveClefAndHeaderPlace() {
     // (b) plain clefs import with the plan of the same voice without a clef word.
     const auto bare = mgl::importSong(head + "V:1\n" + music, ImportFormat::Abc);
     CHECK(bare.ok());
-    for (const char* word : {"treble", "clef=bass"}) {
+    for (const char* word : {"treble", "clef=bass", "bass", "alto", "tenor", "perc", "none", "middle=c", "stafflines=5", "stem=up"}) {
         const auto r = mgl::importSong(head + "V:1 " + word + "\n" + music, ImportFormat::Abc);
         if (!r.ok()) print(r);
         CHECK(r.ok() && planOf(r) == planOf(bare));
@@ -409,6 +409,18 @@ int checkOctaveClefAndHeaderPlace() {
     const auto abcTempo = mgl::importSong("X:1\nT:T\nM:4/4\nQ:1/4=2\nL:1/4\nK:C\nC D E F |]\n", ImportFormat::Abc);
     if (!namesPlace(abcTempo, "mgl.time.tempo_range", "line 4,")) print(abcTempo);
     CHECK(namesPlace(abcTempo, "mgl.time.tempo_range", "line 4,"));
+    // (d3) ABC K: on line 5. The reader refuses every key it cannot read, so no K: value reaches the plan's own check; its
+    // refusal names line 5 and nothing is imported. An octave word in K: is refused too, a plain clef is not.
+    for (const char* key : {"H", "Cwrong", "G#lyd", "C treble-8"}) {
+        const auto r = mgl::importSong("X:1\nT:T\nM:4/4\nL:1/4\nK:" + std::string(key) + "\n" + music, ImportFormat::Abc);
+        if (!namesPlace(r, "mgl.import.abc", "line 5,") || r.song) {
+            std::fprintf(stderr, "K:%s was not refused at line 5\n", key);
+            print(r);
+            return 1;
+        }
+    }
+    CHECK(planOf(mgl::importSong("X:1\nT:T\nM:4/4\nL:1/4\nK:C clef=bass\n" + music, ImportFormat::Abc)) ==
+          planOf(mgl::importSong(head + music, ImportFormat::Abc)));
     // (e) a note list with "meter":[4,3]: the refusal names /meter.
     const std::string note = R"({"tick":0,"dur":480,"pitch":67})";
     auto list = [&](const std::string& extra) {
@@ -421,6 +433,22 @@ int checkOctaveClefAndHeaderPlace() {
     const auto listTempo = mgl::importSong(list(R"([4,4],"tempo":0)"), ImportFormat::NoteList);
     if (!namesPlace(listTempo, "mgl.time.tempo_range", "/tempo: ")) print(listTempo);
     CHECK(namesPlace(listTempo, "mgl.time.tempo_range", "/tempo: "));
+    // (e3) "ppq" outside 24..9600: /ppq. A key mode that is no plan word: /key; a well-formed mode that names no scale is
+    // refused at the path /key/mode.
+    auto withHead = [&](const std::string& ppq, const std::string& key) {
+        return R"({"schema":"mg.theory.notes/1","ppq":)" + ppq + R"(,"meter":[4,4])" + key + R"(,"voices":[{"name":"soprano","notes":[)" + note + "]}]}";
+    };
+    const auto listPpq = mgl::importSong(withHead("12", ""), ImportFormat::NoteList);
+    if (!namesPlace(listPpq, "mgl.time.ppq", "/ppq: ")) print(listPpq);
+    CHECK(namesPlace(listPpq, "mgl.time.ppq", "/ppq: "));
+    const auto listKey = mgl::importSong(withHead("480", R"(,"key":{"tonic_pc":2,"mode":"Not a mode"})"), ImportFormat::NoteList);
+    if (!namesPlace(listKey, "mgl.schema.enum", "/key: ")) print(listKey);
+    CHECK(namesPlace(listKey, "mgl.schema.enum", "/key: "));
+    const auto listScale = mgl::importSong(withHead("480", R"(,"key":{"tonic_pc":2,"mode":"no_such_scale"})"), ImportFormat::NoteList);
+    const bool atMode = std::any_of(listScale.diagnostics.begin(), listScale.diagnostics.end(), [](const mgl::Diagnostic& d) { return d.path == "/key/mode"; });
+    if (listScale.ok() || !atMode) print(listScale);
+    CHECK(!listScale.ok() && atMode);
+    CHECK(mgl::importSong(withHead("480", R"(,"key":{"tonic_pc":2,"mode":"dorian"})"), ImportFormat::NoteList).ok());
     // (f) planted header-without-place: the old refusal, the message with no place, fails the verdict.
     mgl::ImportResult old;
     mgl::Diagnostic d;
