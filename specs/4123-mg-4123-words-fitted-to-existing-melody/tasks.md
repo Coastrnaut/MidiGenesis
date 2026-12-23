@@ -6,7 +6,7 @@ No own build: the tests run from the combined drop (lead).
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge the fix/midi-faults tip of a7bc84cd010df279e before touching src/midi/smf.cpp (agreed lines: lyric events after the track name at ~606; its controller writes at ~622-638 untouched)
+- [ ] T001 Merge the fix/midi-faults tip of a7bc84cd010df279e (ec1fcd3670, after cbc36a6659) before touching src/midi/smf.cpp (agreed lines: lyric events after the track name at ~606; its controller writes at ~622-638 untouched)
 
 ## Phase 2: Foundational
 
@@ -17,12 +17,12 @@ No own build: the tests run from the combined drop (lead).
 ## Phase 3: User Story 1 - command (P1)
 
 - [ ] T005 [US1] Add src/cli/studio/studio_lyric.cpp with `studio lyric fit` per contracts/lyric-fit.md (report lines, JSON result, `--base-revision` or `--dry-run`, exit 5 `studio.validation.lyric`), declare addLyricCommands in src/cli/studio/studio_core.h and register it in src/cli/studio/studio_commands.cpp
-- [ ] T006 [US1] Add tests/cli/studio/lyric/mg4123_lyric_fit_cli_check.cpp (memory workspace host as in studio_edit_core_check.cpp): US1 AC1-AC4 texts, every note unchanged by id, one version, dry run writes nothing, unknown part and bad words exit 5, part without notes refused, stale base refused; register core.mg4123.cli in tests/core/CMakeLists.txt
+- [ ] T006 [US1] Add tests/cli/studio/lyric/mg4123_lyric_fit_cli_check.cpp (memory workspace host as in studio_edit_core_check.cpp): US1 AC1-AC4 texts, every note unchanged by id, one version, dry run writes nothing, unknown part and bad words exit 5, part without notes refused, stale base refused, a locked part gets its words with every note still locked and unchanged (analyze C1), more than 4,096 note starts refused with exit 5 and nothing stored (analyze C3); register core.mg4123.cli in tests/core/CMakeLists.txt
 
 ## Phase 4: User Story 2 - window (P1)
 
 - [ ] T007 [US2] Add src/gui/lyric_fit_dialog.h/.cpp (part list with the first lead part chosen, words box, Fit, Save, Close; labels and Tab order part, words, Fit, Save, Close; "This part has no melody to fit.") and the Edit menu action `actionFitLyric` "Fit words to melody..." in src/gui/mainwindow.cpp; Save applies the fit through the document as one version
-- [ ] T008 [US2] Add tests/gui/test_mg4123_lyric_fit_dialog.cpp (offscreen): Fit shows the report and changes nothing, Save gives one version with the entry and all notes unchanged, empty part keeps Save disabled; register it in tests/gui/CMakeLists.txt
+- [ ] T008 [US2] Add tests/gui/test_mg4123_lyric_fit_dialog.cpp (offscreen): Fit shows the report and changes nothing, Save gives one version with the entry and all notes unchanged, empty part keeps Save disabled, every control has a visible label and Tab goes part, words, Fit, Save, Close (analyze C2); register it in tests/gui/CMakeLists.txt
 
 ## Phase 5: User Story 3 and 4 - kept, exported, metres (P1, P2)
 

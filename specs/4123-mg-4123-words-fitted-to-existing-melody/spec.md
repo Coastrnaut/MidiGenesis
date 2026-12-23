@@ -1,6 +1,6 @@
 # Feature Specification: A person can fit marked words to a melody that is already in the song
 
-**Feature Branch**: `fix/campaign-export-faults`
+**Feature Branch**: `fix/lyric-fit` (moved from fix/campaign-export-faults on 2026-12-22, lead)
 
 **Created**: 2026-12-22
 

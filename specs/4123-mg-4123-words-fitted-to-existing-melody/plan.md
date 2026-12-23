@@ -1,6 +1,6 @@
 # Implementation Plan: A person can fit marked words to a melody that is already in the song (MG-4123)
 
-**Branch**: `fix/campaign-export-faults` | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
+**Branch**: `fix/lyric-fit` | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
