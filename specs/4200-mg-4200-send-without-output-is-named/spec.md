@@ -87,6 +87,8 @@ Nobody knows whether the request of a silent send went out. Stopping and sending
 - The clock is set back while a send runs: no message, and none with a negative time.
 - The run's own notes (`events.log`) cannot be written or read: the status says nothing about silence, because it does not know. The run still
   prints its line.
+- Only the later note, that output has come, cannot be written: the status says nothing about silence as soon as the stored answer holds
+  anything, and the run tries to write the note again at every heartbeat (FR-013).
 - The stall alarm of `factory watch` (10 minutes without a start or an end) stays as it is. It also comes for a song that is being written.
 
 ## Requirements *(mandatory)*
@@ -109,6 +111,8 @@ Nobody knows whether the request of a silent send went out. Stopping and sending
 - **FR-009**: The message MUST hold no text of the prompt or of the song, and no path of a login folder.
 - **FR-010**: The request and the arguments of Claude Code MUST NOT change.
 - **FR-011**: The command reference MUST describe the message and what a person can do.
+- **FR-013**: The status MUST NOT say that no output has come about a song that is being written. It MUST show the message only when both the run's
+  notes and the stored answer say that nothing has come. A note about the first output that cannot be written MUST be tried again.
 - **FR-012**: The tests MUST use a stand-in program and a clock the test sets; no real program, no provider and no wait of minutes.
 
 ### Key Entities
@@ -126,6 +130,7 @@ Nobody knows whether the request of a silent send went out. Stopping and sending
 
 ## Assumptions
 
+- The studio's Song factory panel is left out: it shows a cell's state from the same run folder, and the state does not change.
 - 5 minutes is the ledger row's number. It is fixed; no option is added.
 - The cause of the silent start is unknown and is not looked for here. The message also helps to see how often it happens.
 - Claude Code writes its first line soon after its start, before any text of the model. Research's stand-in did so in all other starts; how

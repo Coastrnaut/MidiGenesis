@@ -630,7 +630,10 @@ Result<Json> runStatus(const fs::path& runDir, std::int64_t now, const Liveness&
             if (!silent) silent = silentSends(runDir);
             const auto rec = loadJson(attemptDir(runDir, s.number, s.attempt) / "record.json");
             const std::int64_t seconds = rec ? now - (*rec)["started_at"].asInt(now) : 0;
-            if (silent->count({s.number, s.attempt}) && seconds >= kNoOutputSeconds) {
+            // Both must say it: the entry, and the stored answer without a byte. When only the later entry could not be written, the song shows.
+            std::error_code none;
+            const auto stored = fs::file_size(attemptDir(runDir, s.number, s.attempt) / "stream.jsonl", none);
+            if (silent->count({s.number, s.attempt}) && seconds >= kNoOutputSeconds && (none || stored == 0)) {
                 line["no_output_seconds"] = Json(seconds);
                 line["note"] = Json("no output for " + std::to_string(seconds / 60) +
                                     " min since the start; the request may have gone out; nothing is sent again by itself");
@@ -744,12 +747,16 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     std::mutex beatMutex;
     std::condition_variable beatCv;
     bool beatStop = false;
+    std::mutex owedMutex;
+    std::vector<std::function<bool()>> owed;  // MG-4200: "first_output" entries that could not be written; tried again at every heartbeat
     std::thread beat([&] {
         std::unique_lock<std::mutex> lk(beatMutex);
         while (!beatCv.wait_for(lk, std::chrono::seconds(std::max(1, opt.heartbeatSeconds)), [&] { return beatStop; })) {
             if (superseded) break;
             if (!heartbeatRunnerLock(run, now(), owner).ok()) { superseded = true; break; }  // FR-002: never rewrite another's lock
             (void)writeStatusTsv(run, true);
+            std::lock_guard<std::mutex> lock(owedMutex);
+            owed.erase(std::remove_if(owed.begin(), owed.end(), [](const auto& write) { return write(); }), owed.end());
         }
     });
     struct StopBeat {
@@ -973,8 +980,15 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             sender->onNoOutput = [&, attempt, started, number = cell->number](bool outputCame) {  // MG-4200: it only tells
                 const std::int64_t t = now(), seconds = std::max<std::int64_t>(0, t - started);
                 const std::string minutes = std::to_string(seconds / 60), who = "cell " + std::to_string(number) + ": ";
-                if (outputCame) appendEvent(run, t, "first_output", number, attempt, "sending", std::to_string(seconds));
-                else appendEvent(run, t, "no_output", number, attempt, "sending", "factory.no_output");
+                if (outputCame) {
+                    const auto write = [&run, t, number, attempt, seconds] { return appendEvent(run, t, "first_output", number, attempt, "sending", std::to_string(seconds)); };
+                    if (!write()) {
+                        std::lock_guard<std::mutex> later(owedMutex);
+                        owed.push_back(write);
+                    }
+                } else {
+                    appendEvent(run, t, "no_output", number, attempt, "sending", "factory.no_output");
+                }
                 std::lock_guard<std::mutex> lock(m);
                 if (opt.print)
                     opt.print(outputCame ? who + "output has come, " + minutes + " min after the start."

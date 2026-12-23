@@ -487,7 +487,7 @@ std::vector<int> recoverSending(const std::filesystem::path& runDir, std::int64_
 // the runner is gone).
 Json resetWaiting(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {});
 // FR-004: one line UTC<TAB>kind<TAB>cell<TAB>attempt<TAB>state<TAB>code; thread safe.
-void appendEvent(const std::filesystem::path& runDir, std::int64_t now, const std::string& kind, int cell = 0,
+bool appendEvent(const std::filesystem::path& runDir, std::int64_t now, const std::string& kind, int cell = 0,
                  int attempt = 0, const std::string& state = "", const std::string& code = "");
 Status writeStatusTsv(const std::filesystem::path& runDir, bool runnerLive = false);  // MG-3772: true from the runner
 

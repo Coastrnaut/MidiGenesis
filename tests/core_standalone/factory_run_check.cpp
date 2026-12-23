@@ -459,6 +459,11 @@ MG_TEST_MAIN(factory_run_check) {
                 check(seen.ok() && seen.value().text.find("\tno_output\t1\t1\tsending\tfactory.no_output\n") != std::string::npos && !seen.value().ended &&
                           seen.value().exitCode == 0,
                       "factory watch shows the entry and goes on");
+                // the state after a refused "first_output" entry: the last entry still says "no_output", but the stored answer has bytes
+                writeFile(file.parent_path() / "stream.jsonl", "{}\n");
+                check(!says(cell(t0 + 595)), "a song that is being written is never called silent, also when the entry about it is missing");
+                writeFile(file.parent_path() / "stream.jsonl", "");
+                check(says(cell(t0 + 595)), "an empty stored answer and the entry together give the message");
                 s.clock = t0 + 590;
                 route.onNoOutput(true);
                 check(!says(cell(t0 + 595)), "after the first output the status says nothing any more");
@@ -476,6 +481,29 @@ MG_TEST_MAIN(factory_run_check) {
                       printed("cell 1: output has come, 9 min after the start.") == 1,
                   "the run prints both lines once, sends nothing again and delivers the song");
             check(!says(cell(s.clock + 1000)), "an ended send is not named");
+
+            Runner q;  // planted: the entry about the first output cannot be written; the runner writes it at a later heartbeat
+            q.run = root / "silent-refused";
+            q.planted.answer = s.planted.answer;
+            q.planted.during = [&](RouteSender& route) {
+                const fs::path log = q.run / "events.log", away = q.run / "events.away";
+                route.onNoOutput(false);
+                fs::rename(log, away);
+                fs::create_directory(log);
+                route.onNoOutput(true);
+                fs::remove(log);
+                fs::rename(away, log);
+                check(readFile(log).find("\tno_output\t1\t1\t") != std::string::npos && readFile(log).find("first_output") == std::string::npos,
+                      "the planted refusal of the entry worked");
+                for (int i = 0; i < 100 && readFile(log).find("first_output") == std::string::npos; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(100));
+                check(readFile(log).find("\tfirst_output\t1\t1\tsending\t") != std::string::npos, "the missing entry is written at a heartbeat");
+            };
+            RunOptions soon;
+            soon.jobs = 1;
+            soon.heartbeatSeconds = 1;
+            (void)q.go(arm, pool(1), soon);
+            const std::string all = readFile(q.run / "events.log");
+            check(all.find("first_output") == all.rfind("first_output"), "and only once");
         }
         const int before = r.planted.sends;
         RunOptions rerun;
