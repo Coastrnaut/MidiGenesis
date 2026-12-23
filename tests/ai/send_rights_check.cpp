@@ -6,6 +6,10 @@
 // MG-4036: any non-empty source is imported (an unknown origin too); the song key; the run's rights book covers only the
 // same song, origin and statement (planted: a book that ignores the song key lets a grant for A cover B); checkRequest;
 // the song record line; the tagging provider puts the material on every forwarded request.
+// MG-4036, reader round 3: a song built from an imported one keeps its origin on every way that keeps notes of it: a plan
+// compiled over a locked track, the workbench, a revised plan with another tempo, a merge and its answered conflicts, a
+// song from an 8-bar source, an accompaniment, clips, a crossover, a comp of takes, pasted notes and a score sent in by
+// another program. A song whose origin cannot be read counts as imported. An own song gets no origin on any of them.
 #include "mg_test_main.h"
 
 #include <algorithm>
@@ -16,10 +20,32 @@
 #include <optional>
 #include <sstream>
 #include <string>
+#include <vector>
 
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/ai/verbs.h"
+#include "midigenesis/arrange/clip_form.h"
+#include "midigenesis/arrange/song_from_source.h"
 #include "midigenesis/core/provenance_rights.h"
+#include "midigenesis/core/random.h"
+#include "midigenesis/core/score.h"
+#include "midigenesis/evolution/crossover_catalog.h"
+#include "midigenesis/evolution/evolution.h"
+#include "midigenesis/generators/harmonize.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/parser.h"
+#include "midigenesis/orchestration/state.h"
+#include "midigenesis/orchestration/workbench.h"
+#include "midigenesis/pianoroll/clipboard.h"
+#include "midigenesis/pianoroll/edit.h"
+#include "midigenesis/workspace/commands.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/envelope.h"
+#include "midigenesis/workspace/merge_conflicts.h"
+#include "midigenesis/workspace/selective_merge.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
+#include "midigenesis/workspace/take_comp.h"
 
 namespace fs = std::filesystem;
 using namespace mg;
@@ -260,6 +286,279 @@ void bookCase(const fs::path& work) {
     EXPECT(!req.material);
 }
 
+// ---- reader round 3: the origin of a song built from an imported one ----
+
+const char* kOriginPlan =
+    "MGL 1\nCOMPOSITION \"Origin\"\nPPQ 480\nTEMPO 120\nKEY C_MAJOR\nMETER 4/4\nSECTION A 8 BARS\n"
+    "HARMONY { C | Am | F | G | C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
+    "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\n";
+
+std::string originOf(const Composition& c) { return sr::materialOf(&c, "h", "W").origin; }
+
+// One way that builds a song: made from an imported song it must ask, made from the person's own song it must not.
+void expectWay(const char* way, const Composition& fromImport, const Composition& fromOwn) {
+    const bool kept = originOf(fromImport) == "smf-import";
+    const bool own = originOf(fromOwn).empty() && !fromOwn.metadata.count(kSourceKey);
+    std::printf("origin kept, %s: %s; own song stays own: %s\n", way, kept ? "yes" : "NO", own ? "yes" : "NO");
+    if (!kept || !own) ++g_fail;
+}
+
+std::optional<mgl::Project> compiled(const std::string& text, const Composition* base = nullptr, std::uint64_t seed = 3) {
+    auto parsed = mgl::parseText(text);
+    if (!parsed.ok()) return std::nullopt;
+    mgl::CompileOptions o;
+    o.seed = seed;
+    o.base = base;
+    auto r = mgl::compile(*parsed.document, o);
+    if (!r.ok()) return std::nullopt;
+    return mgl::Project{*parsed.document, *r.composition};
+}
+
+Composition asImport(Composition c) {
+    c.metadata[kSourceKey] = "smf-import";
+    return c;
+}
+
+// The song with the first note of its first track `by` steps louder or softer (away from the edge of the range).
+Composition changed(Composition c, int by) {
+    Note& n = c.tracks[0].notes[0];
+    n.velocity += n.velocity > 64 ? -by : by;
+    return c;
+}
+
+void unreadableOriginCase() {
+    // A source that is there but says nothing: an empty text, or no text at all (read as empty). It counts as imported.
+    Composition empty = song("");
+    empty.metadata[kSourceKey] = "";
+    const sr::Material none = sr::materialOf(&empty, "h", "W");
+    const sr::RightsBook book;
+    EXPECT(none.imported());
+    EXPECT(!sr::checkRequest(none, book).ok());
+    EXPECT(sr::questionText(none, "r", "s").find("imported from a file") != std::string::npos);
+    Json j = toJson(song("smf-import"));
+    Json meta = j["metadata"];
+    meta[kSourceKey] = Json(7);
+    j["metadata"] = meta;
+    const auto read = compositionFromJson(j);
+    EXPECT(read.ok());
+    if (read.ok()) EXPECT(sr::materialOf(&read.value(), "h", "W").imported());
+}
+
+void planWays(const mgl::Project& own) {
+    // A plan applied over a locked track: the compiler, and the workbench (the MGL tab, a workspace's compile).
+    Composition locked = own.score;
+    locked.tracks[1].locked = true;
+    const Composition lockedImport = asImport(locked);
+    const auto a = compiled(kOriginPlan, &lockedImport, 9);
+    const auto b = compiled(kOriginPlan, &locked, 9);
+    EXPECT(a && b);
+    if (a && b) expectWay("a plan compiled over a locked track", a->score, b->score);
+    const auto wa = orch::wb::loadPlan(kOriginPlan, 9, &lockedImport);
+    const auto wb = orch::wb::loadPlan(kOriginPlan, 9, &locked);
+    EXPECT(wa.ok() && wb.ok());
+    if (wa.ok() && wb.ok()) expectWay("the workbench over a locked track", *wa.composition, *wb.composition);
+    Composition marked = lockedImport;
+    marked.metadata[kSourceRightsKey] = kOwnedShareable;
+    const auto m = compiled(kOriginPlan, &marked, 9);
+    EXPECT(m && m->score.metadata.count(kSourceRightsKey) && m->score.metadata.at(kSourceRightsKey) == kOwnedShareable);
+    // With no lock the workbench compiles the plan alone: no note of the import is kept, so the song is the plan's.
+    const Composition plainImport = asImport(own.score);
+    const auto alone = orch::wb::loadPlan(kOriginPlan, 9, &plainImport);
+    EXPECT(alone.ok());
+    if (alone.ok()) EXPECT(originOf(*alone.composition).empty());
+
+    // A revised plan with another tempo is compiled without the base (its time map differs); it is still this song.
+    const auto revise = [](mgl::Project p) -> std::optional<Composition> {
+        auto made = orch::CompositionState::create(std::move(p));
+        if (!made.ok()) return std::nullopt;
+        std::string text = kOriginPlan;
+        text.replace(text.find("TEMPO 120"), 9, "TEMPO 100");
+        auto parsed = mgl::parseText(text);
+        if (!parsed.ok()) return std::nullopt;
+        auto r = orch::requestOn(*made.state->current(), "lead_composer", orch::ChangeKind::PlanRevision);
+        r.plan = *parsed.document;
+        const auto staged = made.state->stage(r);
+        if (!staged.ok()) return std::nullopt;
+        const auto result = made.state->pendingResult(staged.pending->id);
+        if (!result) return std::nullopt;
+        return result->project.score;
+    };
+    const auto ra = revise(mgl::Project{own.plan, asImport(own.score)});
+    const auto rb = revise(own);
+    EXPECT(ra && rb);
+    if (ra && rb) expectWay("a revised plan with another tempo", *ra, *rb);
+}
+
+void mergeWays(const Composition& own) {
+    const auto env = [](const Composition& c) { return ws::envelopeFromScore(c).value(); };
+    const Composition theirs = changed(own, 1), mine = changed(own, 2);
+    const ws::RevisionEnvelope base = env(own);
+    ws::MergeScope oneTrack;
+    oneTrack.tracks = {own.tracks[0].id};
+    const auto a = ws::mergeEnvelopes(&base, env(own), env(asImport(theirs)), oneTrack);
+    const auto b = ws::mergeEnvelopes(&base, env(own), env(theirs), oneTrack);
+    EXPECT(a.ok() && b.ok());
+    if (a.ok() && b.ok()) {
+        EXPECT(!a.value().applied.empty());
+        expectWay("a merge of one track", a.value().proposed.score, b.value().proposed.score);
+    }
+    // Nothing of the other version is taken: the song stays the person's own.
+    ws::MergeScope other;
+    other.tracks = {own.tracks[1].id};
+    const auto none = ws::mergeEnvelopes(&base, env(own), env(asImport(theirs)), other);
+    EXPECT(none.ok());
+    if (none.ok()) EXPECT(none.value().applied.empty() && originOf(none.value().proposed.score).empty());
+    // A conflict answered with the other version, and one answered with the current one.
+    const auto ca = ws::mergeEnvelopes(&base, env(mine), env(asImport(theirs)), oneTrack);
+    const auto cb = ws::mergeEnvelopes(&base, env(mine), env(theirs), oneTrack);
+    const bool asked = ca.ok() && cb.ok() && ca.value().conflicts.size() == 1 && cb.value().conflicts.size() == 1;
+    EXPECT(asked);
+    if (!asked) return;
+    const auto answer = [](const ws::StagedMerge& m, ws::ConflictChoice choice) {
+        return ws::resolveConflicts(m, {{ws::conflictRows(m).front().key, choice, std::nullopt}});
+    };
+    const auto ta = answer(ca.value(), ws::ConflictChoice::TakeIncoming);
+    const auto tb = answer(cb.value(), ws::ConflictChoice::TakeIncoming);
+    EXPECT(ta.ok() && tb.ok());
+    if (ta.ok() && tb.ok()) expectWay("a conflict answered with the other version", ta.value().proposed.score, tb.value().proposed.score);
+    const auto keep = answer(ca.value(), ws::ConflictChoice::KeepCurrent);
+    EXPECT(keep.ok());
+    if (keep.ok()) EXPECT(originOf(keep.value().proposed.score).empty());
+}
+
+void buildWays(const Composition& own) {
+    const Composition foreign = asImport(own);
+    // A song from an 8-bar source, and its repeated arm.
+    arrange::SourceSection part;
+    part.label = "Verse";
+    part.bars = 8;
+    part.roles = {TrackRole::Lead, TrackRole::Bass};
+    arrange::SongFromSourceRequest req;
+    req.sections = {part};
+    req.requestedBars = 8;
+    req.source = foreign;
+    const auto sa = arrange::songFromSource(req);
+    req.source = own;
+    const auto sb = arrange::songFromSource(req);
+    EXPECT(sa.ok() && sb.ok());
+    if (sa.ok() && sb.ok()) expectWay("a song from an 8-bar source", sa.value(), sb.value());
+    expectWay("an 8-bar source repeated", arrange::repeatOnly(foreign, {part}), arrange::repeatOnly(own, {part}));
+    // An accompaniment keeps the played part.
+    const auto pa = gen::accompanyPlayedPart(foreign, foreign.tracks[0].id);
+    const auto pb = gen::accompanyPlayedPart(own, own.tracks[0].id);
+    EXPECT(pa.ok() && pb.ok());
+    if (pa.ok() && pb.ok()) expectWay("an accompaniment for a played part", pa.value(), pb.value());
+    // Clips of another version in the person's own song.
+    const std::vector<arrange::FormSlot> form{arrange::FormSlot{"a", "verse", ""}};
+    const arrange::ClipSource fromImport{"a", foreign, 0, 4}, fromOwn{"a", own, 0, 4}, notUsed{"b", foreign, 0, 4};
+    const auto fa = arrange::arrangeClips(own, {fromImport}, form);
+    const auto fb = arrange::arrangeClips(own, {fromOwn}, form);
+    EXPECT(fa.ok() && fb.ok());
+    if (fa.ok() && fb.ok()) expectWay("clips of an imported version", fa.value().song, fb.value().song);
+    const auto unused = arrange::arrangeClips(own, {fromOwn, notUsed}, form);
+    EXPECT(unused.ok());
+    if (unused.ok()) EXPECT(originOf(unused.value().song).empty());
+    // A crossover: the child has the origin exactly when a section came from the imported parent.
+    int fromB = 0;
+    for (std::uint64_t seed = 1; seed <= 12; ++seed) {
+        RandomStream rng(seed);
+        const auto x = evo::crossover(own, foreign, rng);
+        EXPECT(x.ok());
+        if (!x.ok()) break;
+        const auto& log = x.value().log;
+        const bool took = std::any_of(log.begin(), log.end(), [](const std::string& l) { return l.find("from parent B") != std::string::npos; });
+        fromB += took ? 1 : 0;
+        EXPECT((originOf(x.value().child) == "smf-import") == took);
+    }
+    EXPECT(fromB > 0);
+    RandomStream ra(5), rb(5);
+    const auto ka = evo::crossoverWithProvenance(own, "a", asImport(changed(own, 1)), "b", evo::CrossoverKind::Phrase, ra);
+    const auto kb = evo::crossoverWithProvenance(own, "a", changed(own, 1), "b", evo::CrossoverKind::Phrase, rb);
+    EXPECT(ka.ok() && kb.ok());
+    if (ka.ok() && kb.ok()) expectWay("a crossover with an imported song", ka.value().child, kb.value().child);
+    // Notes copied in an imported song and pasted into the person's own.
+    const auto paste = [&own](const Composition& from) {
+        Composition to = own;
+        const StableId track = own.tracks[0].id;
+        roll::EditScope scope;
+        scope.tracks = {track};
+        const auto clip = roll::copyNotes(from, {roll::NoteTarget{from.tracks[0].notes[0].id, track}});
+        EXPECT(clip.ok());
+        if (!clip.ok()) return to;
+        const auto edit = roll::pasteEdit(to, clip.value(), 2, roll::TrackMapping{}, scope);
+        EXPECT(edit.ok());
+        if (edit.ok()) EXPECT(roll::applyEdit(to, edit.value(), scope).ok());
+        return to;
+    };
+    expectWay("notes pasted from an imported song", paste(foreign), paste(own));
+}
+
+void workspaceWays(const Composition& own) {
+    // A comp of takes: a part of an imported take goes into the person's own song.
+    const auto comp = [&own](bool imported) -> std::optional<Composition> {
+        ws::MemoryWorkspaceStore store;
+        auto svc = ws::WorkspaceService::create(store, "takes").take();
+        auto main = ws::DocumentBridge::attach(svc).take();
+        if (!main.edit(own, "start").ok()) return std::nullopt;
+        int by = 0;
+        for (const char* name : {"take 1", "take 2"}) {
+            if (!svc.createBranch(name, ws::BranchKind::Draft, "main", ws::Actor::user()).ok()) return std::nullopt;
+            auto b = ws::DocumentBridge::attach(svc, name).take();
+            const Composition c = changed(own, ++by);
+            if (!b.edit(imported ? asImport(c) : c, name).ok()) return std::nullopt;
+        }
+        auto t = ws::TakeComp::start(svc, "main", {"take 1", "take 2"});
+        if (!t.ok() || !originOf(t.value().comp()).empty()) return std::nullopt;
+        if (!t.value().pick(1, own.tracks[0].id, 0, 1).ok()) return std::nullopt;
+        return t.value().comp();
+    };
+    const auto a = comp(true);
+    const auto b = comp(false);
+    EXPECT(a && b);
+    if (a && b) expectWay("a comp with a part of an imported take", *a, *b);
+    // A whole score sent in for a song (`studio do change.commit`): leaving the origin out does not make the song own.
+    const auto sent = [&own](bool imported) -> std::optional<Composition> {
+        ws::MemoryWorkspaceStore store;
+        auto svc = ws::WorkspaceService::create(store, "sent").take();
+        auto main = ws::DocumentBridge::attach(svc).take();
+        if (!main.edit(imported ? asImport(own) : own, "start").ok()) return std::nullopt;
+        const Composition next = changed(own, 1);  // no origin
+        Json p = Json::object();
+        p["branch"] = Json("main");
+        p["base"] = Json(main.token());
+        p["kind"] = Json("manual_edit");
+        p["reason"] = Json("sent score");
+        p["score"] = toJson(next);
+        Json req = Json::object();
+        req["schema"] = Json(ws::kCommandSchema);
+        req["command"] = Json("change.commit");
+        req["params"] = p;
+        const Json done = ws::executeCommand(svc, req, ws::Actor::user());
+        const auto head = svc.snapshot("main");
+        if (!done["ok"].asBool() || !head.ok()) {
+            std::printf("change.commit: %s\n", done.dump().c_str());
+            return std::nullopt;
+        }
+        return head.value().envelope.score;
+    };
+    const auto sa = sent(true);
+    const auto sb = sent(false);
+    EXPECT(sa && sb);
+    if (sa && sb) expectWay("a score sent in without its origin", *sa, *sb);
+}
+
+void originCase() {
+    unreadableOriginCase();
+    const auto own = compiled(kOriginPlan);
+    const bool ready = own && own->score.tracks.size() == 2 && !own->score.tracks[0].notes.empty() && !own->score.tracks[1].notes.empty();
+    EXPECT(ready);
+    if (!ready) return;
+    planWays(*own);
+    mergeWays(own->score);
+    buildWays(own->score);
+    workspaceWays(own->score);
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(send_rights_check, int argc, char** argv) {
@@ -274,6 +573,7 @@ MG_TEST_MAIN_ARGS(send_rights_check, int argc, char** argv) {
     checkCase();
     recordCase(work);
     bookCase(work);
+    originCase();
     if (g_fail) return 1;
     std::printf("send_rights_check: OK (%s)\n", which.c_str());
     return 0;

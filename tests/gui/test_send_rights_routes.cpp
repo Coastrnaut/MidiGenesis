@@ -12,6 +12,9 @@
 //     an imported project asks again.
 //   - the import mark is kept in the window's memory only (T021): no stored version or saved file carries it, and older
 //     projects save unchanged;
+//   - reader round 3: an import with a locked track asks again after a plan is applied over it (MGL tab, with and without a
+//     song workspace), and an own song in the same place does not; the question's last sentence says what the Yes covers,
+//     on W2 and on W3 (W1 is in test_send_rights.cpp);
 //   - after a restart (T024) a version reached other than by an edit (Undo, restore, branch switch) asks again, while
 //     an edit or an applied AI result of a confirmed import does not.
 // Planted faults: a way that skips the chain check sends (the check is what stops it); the W2 material not copied
@@ -32,6 +35,7 @@
 #include "composer_session.h"
 #include "context_action_dialog.h"
 #include "document.h"
+#include "mgl_editor.h"
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/send_rights.h"
@@ -151,6 +155,30 @@ struct ActionRunner {
         (void)dlg.createCandidates();
     }
 };
+
+// What the Yes covers, as the question says it on the ways that ask once for a song (W2, W3).
+const QString kCoversTheRun = QStringLiteral("until you close MidiGenesis");
+const QString kEachSend = QStringLiteral("asked again for each send");
+
+// A plan with the time map, the sections' length and the track of modeSong(), so it can be applied over its locked track.
+const char* kOverModeSong =
+    "MGL 1\nCOMPOSITION \"Over the import\"\nPPQ 480\nTEMPO 120\nKEY C_MAJOR\nMETER 4/4\nSECTION A 20 BARS\n"
+    "HARMONY { C | Am | F | G | C | Am | F | G | C | Am | F | G | C | Am | F | G | C | Am | F | G }\n"
+    "TRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\nTRACK Bass { ENGINE bass_root_fifth; ROLE bass }\n";
+
+// Locks the first track and applies the plan with the MGL tab, as the person does (a song made by hand needs Apply twice).
+bool lockAndApplyPlan(StudioDocument& doc, QString* why) {
+    if (!doc.apply(QStringLiteral("lock"), [](Composition& c) {
+            c.tracks[0].locked = true;
+            return okStatus();
+        }, why))
+        return false;
+    MglEditorPanel ed(&doc);
+    ed.setPlanText(QString::fromUtf8(kOverModeSong));
+    const bool applied = ed.previewPlan() && (ed.applyPlan() || (ed.confirmationPending() && ed.applyPlan()));
+    *why = ed.statusText();
+    return applied && doc.comp().tracks.size() == 2;
+}
 
 // The mark the window gave the version shown (empty when the version is not imported).
 std::string markShown(StudioDocument& doc) {
@@ -280,6 +308,7 @@ private slots:
             QVERIFY(dlg.statusText().contains(QString::fromLatin1(sr::kDeclinedCode)));
             QCOMPARE(asked, 1);
             QVERIFY(shownQuestion.contains(QStringLiteral("MIDI file")));
+            QVERIFY2(shownQuestion.contains(kCoversTheRun) && !shownQuestion.contains(kEachSend), qPrintable(shownQuestion));  // W2
         }
         {  // The confirmation line cannot be written: refused, nothing sent.
             QFile blocker(d.filePath("blocker"));
@@ -406,6 +435,51 @@ private slots:
         QVERIFY(!savedBytes.contains(QByteArray::fromStdString(ma.importMark)) && !savedBytes.contains(QByteArray::fromStdString(mb.importMark)) &&
                 !savedBytes.contains("import_mark"));
         std::printf("window: an edit keeps the Yes, a second import and Open project ask again, Undo to A keeps A's Yes\n");
+    }
+
+    // Reader round 3: import, lock a track, apply a plan: the locked notes are the import's, so the send must ask. Before the
+    // repair the applied song had no origin and was sent as the person's own.
+    void lockedImportStillAsksAfterAPlan() {
+        for (const bool imported : {true, false}) {
+            QTemporaryDir dir, rec;
+            StudioDocument doc;
+            QVERIFY(doc.attachWorkspace(dir.path()).ok());
+            doc.loadSong(imported ? importedSong() : mgtest::modeSong(), QStringLiteral("song"));
+            QVERIFY(doc.flushAutosave(nullptr));
+            QString why;
+            QVERIFY2(lockAndApplyPlan(doc, &why), qPrintable(why));
+            QVERIFY(doc.flushAutosave(nullptr));
+            QCOMPARE(doc.comp().tracks[1].notes.size(), mgtest::modeSong().tracks[0].notes.size());  // the locked notes are still there
+            ActionRunner act;
+            act.recordDir = rec.path();
+            act.answer = false;
+            act.run(doc);
+            QCOMPARE(act.asked, imported ? 1 : 0);
+            QCOMPARE(act.sends, imported ? 0 : 1);
+            if (!imported) QVERIFY(!doc.comp().metadata.count(kSourceKey));
+        }
+        // The same without a song workspace, on the composer session.
+        StudioDocument doc;
+        doc.setComposition(importedSong(), QStringLiteral("seed"));
+        QString why;
+        QVERIFY2(lockAndApplyPlan(doc, &why), qPrintable(why));
+        ComposerSessionService svc(&doc);
+        QTemporaryDir d;
+        int asked = 0;
+        svc.setRightsPrompter([&](const QString&) {
+            ++asked;
+            return false;
+        }, d.path());
+        auto mock = std::make_shared<Counter>();
+        ComposerSessionService::StartParams p;
+        p.useProvider = true;
+        p.useTools = false;
+        p.providerCalls = 8;
+        (void)svc.startFromPlanText(QString::fromUtf8(kPlan), p, mock);
+        QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+        QCOMPARE(asked, 1);
+        QCOMPARE(mock->calls.load(), 0);
+        std::printf("an import with a locked track asks after a plan is applied (W2, W3); an own song does not\n");
     }
 
     // (b) A project saved by an older version (no mark), own or imported, opens and saves byte for byte as before.
@@ -554,8 +628,10 @@ private slots:
             ComposerSessionService svc(&doc);
             QTemporaryDir d;
             int asked = 0;
-            svc.setRightsPrompter([&](const QString&) {
+            QString shownQuestion;
+            svc.setRightsPrompter([&](const QString& question) {
                 ++asked;
+                shownQuestion = question;
                 return false;
             }, d.path());
             auto mock = std::make_shared<Counter>();
@@ -566,6 +642,7 @@ private slots:
             (void)svc.startFromPlanText(QString::fromUtf8(kPlan), p, mock);
             QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
             QCOMPARE(asked, 1);
+            QVERIFY2(shownQuestion.contains(kCoversTheRun) && !shownQuestion.contains(kEachSend), qPrintable(shownQuestion));  // W3
             QCOMPARE(mock->calls.load(), 0);
             QVERIFY(svc.statusText().contains(QString::fromLatin1(sr::kDeclinedCode)) || svc.providerNotice().contains(QString::fromLatin1(sr::kDeclinedCode)));
         }
