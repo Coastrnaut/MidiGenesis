@@ -134,13 +134,32 @@ struct SmfTuningGap {
     std::string trackName;
     int notes = 0;
 };
+// MG-4193: a value outside its MIDI range that the writer limited to the range (never cut to seven bits). Ranges:
+// program, controller number and value, channel and poly pressure 0..127; pitch bend -8192..8191; velocity 1..127;
+// release velocity 1..127 (0 = not set, written as 64 without a record; below 0 written as 64 with one).
+struct SmfValueLimit {
+    int track = 0;            // 0-based score track index
+    std::string trackName;    // the name, or the role name when empty
+    std::string kind;         // program, controller, controller number, pitch bend, channel pressure, poly pressure key,
+                              // poly pressure, velocity, release velocity
+    int number = -1;          // the controller number, the poly pressure key or the note key; -1 otherwise
+    StableId noteId = 0;      // velocity kinds only
+    Tick tick = 0;
+    std::string position;     // "bar.beat.tick", bar and beat from 1
+    int value = 0;            // as in the song
+    int written = 0;          // as in the file
+};
 struct SmfExportReport {
     std::vector<SmfOverlapRewrite> rewrites;  // in track order, then in note order
     std::vector<SmfKeyApprox> keyApprox;      // MG-648: in conductor-track order (song key first, then key changes)
     std::vector<SmfTuningGap> tuningGaps;     // MG-1424: in track order; describe() names them after the rewrites
+    std::vector<SmfValueLimit> limited;       // MG-4193: in track order, then controls before notes
     // One line per rewrite, 1-based track number: "track 1 'strings' key 60: note 1 at tick 0 ends at tick 239
     // instead of 480 before note 2 at tick 240" (", which restarts at tick T instead of S" for a moved unison double).
     std::vector<std::string> describe() const;
+    // MG-4193: one line per limited value, "track 2 'GTR': controller 7 200 at tick 0 (1.1.0) written as 127" (a velocity:
+    // "track 1 'Keys': note 7 key 60 velocity 200 at tick 0 (1.1.0) written as 127"); at most 100, then "N more values limited".
+    std::vector<std::string> limitLines() const;
 };
 // Shared by the score and MG Chart writers. V3 pairs the standard signature with exact mode text when needed.
 void appendKeySignature(RawTrack& track, Tick tick, const KeySignature& key, SmfExportVersion version = SmfExportVersion::V3,

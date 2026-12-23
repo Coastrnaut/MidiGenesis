@@ -949,8 +949,11 @@ int cmdValidate(const Args& a) {
     if (!opened) return fail(4, "[" + opened.error().code + "] " + opened.error().message);
     const Composition& song = opened->song;
     for (const auto& loss : opened->losses) std::cout << "loss [" << loss.code << "] " << loss.message << "\n";  // MG-1604
-    for (const auto& w : opened->report.warnings) {
+    // MG-4163: loss lines first; the tempo notes as one line when there are several; only the two MG-4163 notes print as
+    // notes (nothing was lost), every other line as a warning, as before.
+    for (const auto& w : midi::importLinesForPeople(opened->report)) {
         if (midi::isPlausibilityWarning(w.code)) std::cout << "warning " << midi::describeImportWarning(w) << "\n";  // MG-879
+        else if (midi::isNothingLostNote(w.code)) std::cout << "note [" << w.code << "] " << w.message << "\n";
         else std::cout << "warning [" << w.code << "] " << w.message << "\n";
     }
     auto diags = validateComposition(song);
@@ -3343,6 +3346,7 @@ int cmdAdditiveCompare(const Args& a) {
             auto st = midi::writeFileAtomic(pathToUtf8(file), midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport)));
             if (!st) return fail(3, st.error().message);
             std::cout << "wrote " << pathToUtf8(file) << "\n";
+            exporter::printMidiExportReport(std::cerr, pathToUtf8(file.filename()), midiReport);  // MG-4193
         }
     }
     for (const auto* roles : {&cmp.value().a, &cmp.value().b})
@@ -3485,9 +3489,11 @@ int cmdPreview(const Args& a) {
         if (!st) return fail(3, st.error().message);
     }
     if (a.has("out")) {
-        auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(gen::previewComposition(p.value(), base))));
+        midi::SmfExportReport midiReport;
+        auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(gen::previewComposition(p.value(), base), midi::SmfExportVersion::V3, &midiReport)));
         if (!st) return fail(3, st.error().message);
         std::cout << "wrote " << a.get("out") << "\n";
+        exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);  // MG-4193
     }
     // One line per given value, after the existing preview/wrote lines that scripts parse.
     for (const auto& e : record.entries)
@@ -3544,9 +3550,11 @@ int cmdPipeline(const Args& a) {
     for (const auto& r : rep.value().padBassRepairs) std::cout << gen::padBassRepairText(r) << "\n";
     if (a.has("out")) {
         if (int rc = refuseLocked(before, c); rc != 0) return rc;  // MG-3558
-        auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c)));
+        midi::SmfExportReport midiReport;
+        auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport)));
         if (!st) return fail(3, st.error().message);
         std::cout << "wrote " << a.get("out") << " tracks=" << c.tracks.size() << "\n";
+        exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);  // MG-4193
     }
     return 0;
 }

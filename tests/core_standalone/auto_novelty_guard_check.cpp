@@ -7,6 +7,8 @@
 //   guard off: the current song is kept (not_better) and the archive JSON has no novelty keys. This is the planted
 //              failure: the assertion "the novel candidate was staged with a novelty value" must be false here.
 //   checks first: a pool candidate with one more satisfied check but lower novelty wins with reason better.
+//   MG-4124 kept song: a selector told the kept song before any selection lists it as one row (planted: none); after a
+//              selection the selection's rows stay (planted: replaced by one row).
 //   mg_core_tests auto_novelty_guard_check ROOT
 // mg_core only (Qt-free), offline, 0 USD.
 #include "mg_test_main.h"
@@ -78,6 +80,29 @@ MG_TEST_MAIN_ARGS(auto_novelty_guard_check, int argc, char** argv) {
     const bool plantedDetected = !stagedWithNovelty(pickOff, reasonOff, roff) && !hasNoveltyKeys(roff);
     CHECK(plantedDetected);
     std::printf("planted failure detected: guard-off run has no novelty-decided selection\n");
+
+    // MG-4124: a run that ends before any selection tells the selector the song it kept; the archive of that one song is
+    // listed (PF-1: today nothing is listed). After a selection the selection's archive stays (PF-3).
+    {
+        ArchiveSelector fresh(on);
+        CHECK(fresh.lastReport().entries.empty());
+        fresh.finished(*novel);
+        const ArchiveReport& k = fresh.lastReport();
+        std::printf("kept, no selection: %s\n", k.toJson().dump().c_str());
+        CHECK(k.entries.size() == 1);  // PF-1: 0
+        CHECK(k.entries.front().revision == novel->evaluation.revision);
+        CHECK(k.entries.front().novelty.has_value() && *k.entries.front().novelty == *nn);
+        CHECK(!k.entries.front().noveltyDecided);
+        CHECK(fresh.archive().empty());
+        ArchiveSelector freshOff;
+        freshOff.finished(*novel);
+        CHECK(freshOff.lastReport().entries.size() == 1 && !freshOff.lastReport().entries.front().novelty);
+        CHECK(!hasNoveltyKeys(freshOff.lastReport()));
+        const std::string before = withGuard.lastReport().toJson().dump();
+        withGuard.finished(current);  // a selection ran: nothing changes (PF-3: one row of `current`)
+        CHECK(withGuard.lastReport().toJson().dump() == before);
+        CHECK(withGuard.lastReport().entries.size() >= 2 && withGuard.lastReport().entries.front().noveltyDecided);
+    }
 
     // checks first: one more satisfied check beats a higher novelty
     auto third = realise(songs[2], 1, 6, 6);

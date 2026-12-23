@@ -620,6 +620,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         if (best) {
             run.final = best->evaluation;
             run.finalRevision = best->evaluation.revision;
+            selector.finished(*best);  // MG-4124
         }
         if (auto st = record(iteration); !st.ok()) return st.error();
         auto sc = checkLoopState(*song_, branch, run);

@@ -2802,6 +2802,20 @@ set_tests_properties(backlog.cap_0173.ac04_drop_report_per_file PROPERTIES PASS_
 mg_test_program(mg_core_tests mg2742_import_warnings_check core_standalone/mg2742_import_warnings_check.cpp)
 target_link_libraries(mg2742_import_warnings_check PRIVATE mg_core)
 mg_apply_flags(mg2742_import_warnings_check)
+# MG-4163 core.midi_checks_seen: overlaps across tracks, a note ringing past the end, a track split by channel and a tempo
+# change inside a bar (PF-1 per-track memory, PF-2 start-only rule); also writes the planted files of cli.midi_checks_seen.
+mg_test_program(mg_core_tests midi_checks_seen_check core_standalone/midi_checks_seen_check.cpp)
+target_link_libraries(midi_checks_seen_check PRIVATE mg_core)
+mg_apply_flags(midi_checks_seen_check)
+add_test(NAME core.midi_checks_seen COMMAND mg_core_tests midi_checks_seen_check)
+set_tests_properties(core.midi_checks_seen PROPERTIES PASS_REGULAR_EXPRESSION "midi_checks_seen_check: OK" TIMEOUT 300)
+# MG-4193 core.midi_value_limits: the MIDI writer limits every value to its range and names it (PF-1 the seven-bit cut);
+# valid songs give the same events and no record.
+mg_test_program(mg_core_tests midi_value_limits_check core_standalone/midi_value_limits_check.cpp)
+target_link_libraries(midi_value_limits_check PRIVATE mg_core)
+mg_apply_flags(midi_value_limits_check)
+add_test(NAME core.midi_value_limits COMMAND mg_core_tests midi_value_limits_check)
+set_tests_properties(core.midi_value_limits PROPERTIES PASS_REGULAR_EXPRESSION "midi_value_limits_check: OK" TIMEOUT 300)
 # MG-2722 backlog.r8_449.ac03..ac06 (extends MG-830): import.key_untrusted and import.duplicate_note on import, with proofs of
 # the key approximation report, the provenance mark and plan fields. ac01..ac02 are in the proposed split.
 mg_test_program(mg_core_tests mg2722_import_trust_check core_standalone/mg2722_import_trust_check.cpp)

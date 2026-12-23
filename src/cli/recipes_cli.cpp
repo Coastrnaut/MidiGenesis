@@ -15,6 +15,8 @@
 
 #include "midigenesis/core/exit_codes.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/export/package.h"
 #include "midigenesis/generators/recipe_lifecycle.h"
 #include "midigenesis/generators/recipes.h"
 #include "midigenesis/midi/smf.h"
@@ -212,7 +214,8 @@ int cmdCompose(const cli::ParsedOptions& p) {
     const gen::Recipe& r = *l.recipe;
     std::cout << "recipe " << r.id << " v" << r.version << " seed=" << o.seed << " tempo=" << num(res.value().tempo) << " bars=" << c.totalBars()
               << " tracks=" << c.tracks.size() << "\n";
-    const auto bytes = midi::writeSmf(midi::compositionToSmf(c));
+    midi::SmfExportReport midiReport;
+    const auto bytes = midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport));
     const Json manifest = gen::recipeComposeManifest(r, l.migration, o, res.value(), bytes);
     for (const auto& x : manifest["roles"].asArray()) {
         std::cout << "role " << x["role"].asString() << " strategy=" << x["strategy"].asString() << " notes=" << x["notes"].asInt();
@@ -226,6 +229,7 @@ int cmdCompose(const cli::ParsedOptions& p) {
     if (p.values.count("out")) {
         if (auto st = midi::writeFileAtomic(p.values.at("out"), bytes); !st) return recipesFail(exitcode::kIo, st.error().message);
         std::cout << "wrote " << p.values.at("out") << "\n";
+        exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(p.values.at("out")).filename()), midiReport);  // MG-4193
         if (p.values.count("manifest")) {
             const std::string text = manifest.dump(2) + "\n";
             if (auto st = midi::writeFileAtomic(p.values.at("manifest"), std::vector<std::uint8_t>(text.begin(), text.end())); !st)

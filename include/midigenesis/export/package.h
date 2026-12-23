@@ -77,7 +77,7 @@ std::string safeFileName(const std::string& raw);  // no path separators, reserv
 struct ExportDrop {
     std::string target;       // "full_composition.mid", "variations/<name>.mid" or "score.musicxml"
     std::string kind;         // tempo_change, key_change, same_pitch_overlap, overlap_truncated, percussion_track,
-                              // microtiming, controllers, velocities, chord_symbol, muted_track (legato is written as text since
+                              // microtiming, controllers, velocities, chord_symbol, muted_track, value_limited (MG-4193) (legato is written as text since
                               // MG-2319; chord_duration and duplicate_pitch are no
                               // longer produced: MG-1267/MG-1268 write such notes in further voices)
     std::string disposition;  // dropped, changed, fixed

@@ -2259,10 +2259,14 @@ Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options
     for (const std::string& remark : theory::completeOpenedSong(song, report.tracksWithoutProgram)) remarks += QString::fromStdString(remark);
     doc_->loadSong(song, tr("Import MIDI"), std::make_shared<const midi::ImportReport>(report));  // MG-3794: for its findings
     doc_->detachPath();  // as for a song text
-    QString message = tr("Imported %1: %2 tracks, %3 notes, %4 import warnings.").arg(name).arg(tracks).arg(notes).arg(report.warnings.size());
-    for (const auto& w : report.warnings)  // MG-2234, MG-1602
-        if (midi::isOpenNote(w.code)) message += QStringLiteral(" ") + tr("Note: %1.").arg(QString::fromStdString(w.message));
+    // MG-4163: only warnings are counted; real losses come first (damage, then what was read past or not kept); the tempo
+    // notes are one line with their number and the first place. The full list stays in the report.
+    QString message = tr("Imported %1: %2 tracks, %3 notes, %4 import warnings.").arg(name).arg(tracks).arg(notes).arg(midi::importWarningCount(report));
     if (!opened->losses.empty()) message += QStringLiteral(" ") + tr("The file was damaged; losses and repairs: %1.").arg(opened->losses.size());
+    for (const auto& w : midi::importLinesForPeople(report)) {  // MG-2234, MG-1602
+        if (midi::isImportLoss(w.code)) message += QStringLiteral(" ") + tr("Lost: %1.").arg(QString::fromStdString(w.message));
+        else if (midi::isOpenNote(w.code)) message += QStringLiteral(" ") + tr("Note: %1.").arg(QString::fromStdString(w.message));
+    }
     if (!remarks.isEmpty()) message += tr(" Remark: %1.").arg(remarks.join(QStringLiteral("; ")));
     if (!report.namedRoles.empty()) {  // MG-4177: only then, so every other import message reads as before
         QStringList named;
