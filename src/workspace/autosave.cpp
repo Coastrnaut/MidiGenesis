@@ -221,7 +221,9 @@ bool EditAutosave::confirmArrived(std::vector<GestureStep>& steps, bool newerWai
     steps.erase(steps.begin(), steps.begin() + static_cast<std::ptrdiff_t>(a.steps));
     if (!a.atHead && (!steps.empty() || newerWaiting)) return false;
     tracker_->committed(bridge_->head().token);
+    const bool restKept = kept_ && (!steps.empty() || newerWaiting);
     markStored();
+    kept_ = restKept;  // what is left had been kept before: no later save throws it away either
     return true;
 }
 

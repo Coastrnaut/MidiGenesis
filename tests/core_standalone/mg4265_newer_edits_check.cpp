@@ -238,6 +238,33 @@ int arrivedWithNewer(bool here) {
     return 0;
 }
 
+// The newer edit was kept after the save that seemed to fail. It stays kept when that save turns out to have arrived, so a
+// version that someone stores before its own save doesn't cost it.
+int arrivedRestStaysKept() {
+    Fixture f;
+    CHECK(f.init());
+    auto& a = *f.autosave;
+    a.completed(moved(a.working(), 1, 0), "first", 0);
+    auto job = a.takeDue(0, true);
+    CHECK(job);
+    const mg::Composition newer = moved(a.working(), 1, 2);
+    a.completed(newer, "second", 100);
+    CHECK(f.answerLost(*job).outcome == FlushOutcome::Failed && a.kept() && a.pendingSteps() == 2);
+    CHECK(f.again(false).confirmed && a.pendingLabel() == "second" && a.kept() && !a.keptAfterRefusal());
+    CHECK(f.badge() == BadgeState::Pending && f.badgeHonest());
+    CHECK(f.otherWriter());
+    const std::string theirs = f.headScore();
+    const std::size_t before = f.versions();
+    CHECK(a.deadline());
+    auto next = a.takeDue(*a.deadline());  // the timer
+    CHECK(next);
+    const auto r = f.answer(*next);
+    CHECK(r.outcome == FlushOutcome::Refused && r.error && r.error->code == "ws.service.stale" && r.takenBack.empty());
+    CHECK(a.pendingLabel() == "second" && canonical(a.shown()) == canonical(newer) && a.keptAfterRefusal());
+    CHECK(f.headScore() == theirs && f.versions() == before && f.badge() == BadgeState::Failed);
+    return 0;
+}
+
 int arrivedThenOther(bool here) {
     Fixture f;
     CHECK(f.init());
@@ -365,6 +392,7 @@ MG_TEST_MAIN(mg4265_newer_edits_core_check) {
     run("arrivedPlanDetached", arrivedPlanDetached());
     run("arrivedWithNewer (background)", arrivedWithNewer(false));
     run("arrivedWithNewer (this thread)", arrivedWithNewer(true));
+    run("arrivedRestStaysKept", arrivedRestStaysKept());
     run("arrivedThenOther (background)", arrivedThenOther(false));
     run("arrivedThenOther (this thread)", arrivedThenOther(true));
     run("arrivedThenOtherWithNewer", arrivedThenOtherWithNewer());
