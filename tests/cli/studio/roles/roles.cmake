@@ -16,6 +16,13 @@ add_test(NAME backlog.cap_0534.ac02_stale_proposal_merged_when_asked
 set_tests_properties(backlog.cap_0534.ac02_stale_proposal_merged_when_asked PROPERTIES
     PASS_REGULAR_EXPRESSION "r6_studio_roles_check: OK merge_stale")
 
+# MG-4170: a replay of a recorded role session stops when a tool returned something else, and says why.
+mg_test_program(mg_core_tests mg4170_replay_tool_results_check "${_mg688_dir}/replay_tool_results_check.cpp")
+target_link_libraries(mg4170_replay_tool_results_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(mg4170_replay_tool_results_check)
+add_test(NAME core.mg4170_replay_tool_results COMMAND mg_core_tests mg4170_replay_tool_results_check "${CMAKE_CURRENT_BINARY_DIR}/mg4170_replay_tool_results")
+set_tests_properties(core.mg4170_replay_tool_results PROPERTIES PASS_REGULAR_EXPRESSION "mg4170_replay_tool_results_check: OK")
+
 # MG-2588: every propose command of the catalogue leaves the song unchanged; a role's tools are fixed first.
 mg_test_program(mg_core_tests propose_only_check "${_mg688_dir}/propose_only_check.cpp")
 target_link_libraries(propose_only_check PRIVATE mg_studio_cli mg_core)
