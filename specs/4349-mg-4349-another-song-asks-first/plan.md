@@ -47,17 +47,15 @@ After the design: no change, no violation.
 
 ### The door (`src/gui/document.h`, `document.cpp`)
 
-- `using OtherSongQuestion = std::function<Status(bool undoBringsItBack)>` and `setOtherSongQuestion(...)`. Ok means go on.
+- `using OtherSongQuestion = std::function<Status()>` and `setOtherSongQuestion(...)`. Ok means go on.
 - Private `Result<bool> askForOtherSong()`: false at once when a folder is attached, nothing is unsaved or no question is set;
-  otherwise asks with `undoBringsItBack = false`. The value says whether unsaved changes were given up.
+  otherwise asks. Both users end the Undo history, so the window answers with the words "without Undo". The value says whether unsaved changes were given up.
 - `load`: read the file first (an unreadable file asks nothing), then the attached branch, then the door, then today's code; at the
   end `clearJournal()` when changes were given up.
 - `load` in a song folder: `return loadSong(...)`. It stores the waiting edits first and never lets the new song wait
   (MG-3935). Today's `commitEdit` puts the project into the queue behind them.
 - `attachWorkspace`: the door, then `attachImpl` unchanged, then `clearJournal()` when it opened and changes were given up. With no
   question set (a document without a window) everything is as today, the journal included.
-- Static `writeSongFolder(dir, title, write)`: folder, lock, new workspace, `write(service)`, close. The document stays the only
-  place in the studio that opens workspace files.
 
 ### The question (`src/gui/mainwindow.h`, `mainwindow.cpp`)
 
@@ -73,7 +71,7 @@ After the design: no change, no violation.
   MG-4049's one-line change there merges.
 - `quick_start_wizard.cpp`: does not make the folder itself any more (`attachWorkspace` does, after the door); `ws.lock.dir` keeps
   today's words; a kept song says so and keeps the draft.
-- `ai_new_song_window.*`: `storeChartSong` writes with `writeSongFolder` and then opens with `attachWorkspace`. It returns
+- `ai_new_song_window.*`: `storeChartSong` writes the song with the existing `ws::openWorkspaceDirectory` (lock and store), closes it and then opens with `attachWorkspace`. It returns
   `StoredSong{folder, notOpened}`; `notOpened` is the reason when the song is stored but the window kept its own. New signal
   `songKept(folder, text)`; the window closes, because the reply is a complete song on disk.
 - `studio_shell.*`: for a kept song: recent songs, status bar and one notice; also for Open in the view for several songs.

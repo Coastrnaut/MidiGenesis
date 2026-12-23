@@ -15,8 +15,7 @@
 
 ## Phase 2: The door (all stories need it)
 
-- [ ] T002 Add the question hook, `askForOtherSong()` and its use in `load` and `attachWorkspace`, the journal rule and the static
-  `writeSongFolder` in src/gui/document.h and src/gui/document.cpp
+- [ ] T002 Add the question hook, `askForOtherSong()` and its use in `load` and `attachWorkspace`, and the journal rule in src/gui/document.h and src/gui/document.cpp
 - [ ] T003 Add `askBeforeOtherSong` (true words, asked again when the song changed, codes of the contract) and set the hook in
   src/gui/mainwindow.h and src/gui/mainwindow.cpp; `askAboutUnsavedSong` keeps code and words for Import MIDI and song texts
 
@@ -41,7 +40,7 @@
 
 **Goal**: the AI's song is on disk before the question. **Independent test**: slot keptAiSongCanBeOpened.
 
-- [ ] T009 [US4] `storeChartSong` writes with `writeSongFolder`, then opens; `StoredSong`, signal `songKept` in
+- [ ] T009 [US4] `storeChartSong` writes with `ws::openWorkspaceDirectory`, closes, then opens; `StoredSong`, signal `songKept` in
   src/gui/ai_new_song_window.h and src/gui/ai_new_song_window.cpp
 - [ ] T010 [US4] Recent songs, status bar and notice for a kept song, both AI ways, in src/gui/studio_shell.h and src/gui/studio_shell.cpp
 - [ ] T011 [US4] Tests in tests/gui/test_other_song_asks.cpp: after Cancel the folder holds every note of the reply and names the model, the
