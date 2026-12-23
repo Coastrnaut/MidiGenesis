@@ -1144,6 +1144,13 @@
         "mgl_lex_exit_mg1717.cmake"
       ],
       "reason": "MG-1717 the 14 PLAN-reading `midigenesis mgl` commands on a plan that fails to lex (exit 4 and the mgl.lex code required) and on the valid plan (no lex code), and the offline prompt reader's preset or fallback notice. Every wrong exit code or missing text is collected and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every check, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "mgl-part-edits-mg4160",
+      "programs": [
+        "mg4160_part_edits.cmake"
+      ],
+      "reason": "MG-4160 fill, rest and rename of a part through `midigenesis mgl` (modes fill, rest, rename, same). A wrong exit code, a missing or forbidden text, R and r giving different results or a wrong warning count ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end of the mode, so the pattern adds nothing to the exit code."
     }
   ]
 }
