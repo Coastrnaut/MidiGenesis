@@ -181,6 +181,19 @@ void sharedCases() {
     auto ok = parseSharedUsage(text, key, 1300);
     EXPECT(ok && ok->reading && ok->reading->weeklyPercent == 42 && ok->reading->readAt == 1000 && ok->reading->shared &&
            !ok->reading->fiveHourReported);
+    // MG-3910 FR-015: a five-hour rejection that came without a weekly figure is kept as unknown, in the file and in the log line.
+    SharedUsage alone;
+    alone.reading = reading(0, 1000, kUsageStreamSource);
+    alone.reading->weeklyReported = false;
+    EXPECT(!validateUsageReading(*alone.reading) && !parseSharedUsage(sharedUsageText(alone, key), key, 1100)->reading);  // nothing known: no reading
+    alone.reading->fiveHourRejected = true;
+    const std::string unknown = sharedUsageText(alone, key);
+    EXPECT(unknown.find("\"weekly_percent\":null") != std::string::npos && unknown.find("\"weekly_reported\":false") != std::string::npos);
+    auto back = parseSharedUsage(unknown, key, 1100);
+    EXPECT(back && back->reading && back->reading->fiveHourRejected && !back->reading->weeklyReported && validateUsageReading(*back->reading));
+    const Json line = usageLogEntry(*alone.reading, 9, std::nullopt);
+    EXPECT(line["weekly_percent"].isNull() && !line["weekly_reported"].asBool(true));
+    EXPECT(text.find("weekly_reported") == std::string::npos);  // with a figure the file is as before
     auto stale = parseSharedUsage(text, key, 1301);
     EXPECT(stale && !stale->reading);
     auto future = parseSharedUsage(text, key, 900);

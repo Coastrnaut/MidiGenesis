@@ -53,6 +53,8 @@ Status validateUsageReading(const UsageReading& r) {
     auto pct = [](double v) { return v >= 0.0 && v <= 100.0; };
     if (!pct(r.fiveHourPercent) || !pct(r.weeklyPercent))
         return Error{"cli.usage.invalid", "usage readings are percentages from 0 to 100"};
+    if (!r.weeklyReported && !r.weeklyRejected && !r.fiveHourRejected && !r.usingOverage)  // MG-3910: unknown never counts as 0%
+        return Error{"cli.usage.invalid", "the weekly usage is unknown"};
     if (r.source.empty()) return Error{"cli.usage.invalid", "a usage reading needs its source (entered or a reader's name)"};
     if (r.readAt <= 0) return Error{"cli.usage.invalid", "a usage reading needs the time it was taken"};
     return Unit{};

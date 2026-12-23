@@ -376,9 +376,11 @@ void FactoryRunPage::showReading() {
         return;
     }
     const std::int64_t age = now() - (*u)["read_at"].asInt();
-    reading_->setText(tr("Reading: five-hour %1 %, weekly %2 %; source %3; read %4 s ago.")
-                          .arg((*u)["five_hour_percent"].asDouble(), 0, 'f', 1)
-                          .arg((*u)["weekly_percent"].asDouble(), 0, 'f', 1)
+    const auto percent = [](const Json& v) {  // MG-3910: a figure that is not there is never shown as 0 %
+        return v.isNumber() ? QStringLiteral("%1 %").arg(v.asDouble(), 0, 'f', 1) : tr("unknown");
+    };
+    reading_->setText(tr("Reading: five-hour %1, weekly %2; source %3; read %4 s ago.")
+                          .arg(percent((*u)["five_hour_percent"]), percent((*u)["weekly_percent"]))
                           .arg(qs((*u)["source"].asString()))
                           .arg(age));
 }

@@ -48,6 +48,9 @@ struct UsageReading {
     // whose report shows only weekly figures; fiveHourPercent is then 0 and means nothing, and the five-hour pause does
     // not apply (the 100% weekly stop still does).
     bool fiveHourReported = true;
+    // MG-3910 FR-015: false when there is no weekly figure (a rejection or extra usage that came alone); weeklyPercent is then 0 and
+    // means nothing. Such a reading only holds or stops a run; without a rejection or extra usage it is not valid.
+    bool weeklyReported = true;
     // MG-3773: set only on a reader failure handed to the factory runner (the reading's time is 0, so it is never
     // valid): why there is no reading, naming the kept report file; the runner puts it in its pause message.
     std::string failureNote;
@@ -67,7 +70,8 @@ struct UsageReading {
     // MG-3910: set with failureNote when the reader knows when its next read can start (the folder limit of MG-4108; 0 unknown).
     std::int64_t askAgainAt = 0;
 };
-// cli.usage.invalid when a percentage is outside 0..100, the source is empty or the time is not set.
+// cli.usage.invalid when a percentage is outside 0..100, the weekly figure is unknown and nothing holds the run, the source is empty
+// or the time is not set.
 Status validateUsageReading(const UsageReading& r);
 
 struct CliConsentRecord {
