@@ -70,7 +70,7 @@ scripts.
 3. **Given** `generate` with an engine named for a part, **When** another engine played in some or all sections, **Then** the line of that track
    names the asked engine and the engine or engines that played.
 4. **Given** several songs or versions in one answer (batch, seeds, attempts, rounds), **When** some have a swap, **Then** each has its own list.
-5. **Given** a command of the bench, the lab or an experiment, **When** a swap happens, **Then** its answer lists it.
+5. **Given** a command of the lab or of an experiment that makes a song from a plan or a piece, **When** a swap happens, **Then** its answer lists it.
 6. **Given** any of these without a swap, **Then** the answer is byte for byte the one of before, apart from the number 0 where it is given.
 
 ---
@@ -142,16 +142,17 @@ Somebody looks up later which engine is behind a part of a saved song. The song 
 
 - **FR-001**: Every place that tells a swap MUST use the shared list of MG-4274; no second way of finding swaps is made.
 - **FR-002**: The studio window MUST tell the swaps after a plan is applied in the plan editor (with and without a song workspace), after a plan is
-  loaded in the composer workbench, and when a composer session starts from or resumes a plan.
+  loaded in the composer workbench, when a proposal of the workbench is compared, and when a composer session starts from or resumes a plan.
 - **FR-003**: A staged change MUST carry the swaps of the notes it would write, and the session panel MUST show them in the line of that proposal.
 - **FR-004**: The window's text MUST name the part, the section, the asked engine and the engine that played, or say that the part is silent.
   It MUST show at most three in one message, followed by the number of the others.
 - **FR-005**: These answers MUST give the list and the number: plan preview, plan apply, song create (for the song and for each attempt), analysis
-  over seeds (for each seed), the whole-song workflow, the staged register fix, the preview of a fix, and the receipt of a plan edit.
+  over seeds (for each seed), the command of the whole-song workflow (its tool is part of MG-4274), the staged register fix, the preview of a fix,
+  the receipts of a plan edit and of a fill, and the two commands that measure a plan by playing it (contrast between sections, effect of directions).
 - **FR-006**: These answers belong to experiments. They MUST give the list, and MUST NOT get the number: the critique loop of the lab, the consistency
-  check, the adherence check, the revision arms (for each round) and the album arm with a shared bible (for each song).
-- **FR-007**: Commands that answer in lines of text MUST print one line for each swap: batch (for each song), the fill before a section, and the check that makes a package's song again. The set
-  of songs made in one go from the window MUST give the same text beside each song.
+  check, the revision arms (for each round) and the album arm with a shared bible (for each song).
+- **FR-007**: Commands that answer in lines of text MUST print one line for each swap: batch (for each song) and the check that makes a package's
+  song again. The set of songs made in one go from the window MUST give the same text beside each song.
 - **FR-008**: `generate` MUST name both engines in the line of a track when another engine than the asked one played in at least one section: the
   asked engine first, then the engines that played in the order of the sections, with "silent" for a section that nobody could write.
 - **FR-009**: The check of a model's draft and the answer to its proposal MUST give the list and the number. Under the statistics-only scope they MUST be
@@ -192,6 +193,7 @@ Somebody looks up later which engine is behind a part of a saved song. The song 
 - The routes in the window that make a song from a prompt or a brief tell a swap already (MG-1696); they stay as they are.
 - The auto album and its loop are the work of MG-4262. The list of callers names them as such until that work is merged.
 - What a saved song stores about engines was decided by the research session on 2026-12-23: it stays the asked engine.
-- The answers of FR-006 are read by registered experiments (E02, E48, E56, E57, E58) or are arms of an experiment themselves.
+- The answers of FR-006 are read by registered experiments (E48, E56) or are arms of an experiment themselves.
+- The adherence check plays a plan only to know its bars and chords and throws the notes away. It has no engine to name, so nobody is told.
 - Programs used only by developers and by research to check evidence are in the list of callers too, so that nothing is overlooked.
 - The benchmark of running times uses fixed plans and gives no song; it has nobody to tell.
