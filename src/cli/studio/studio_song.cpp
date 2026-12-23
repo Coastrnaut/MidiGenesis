@@ -334,11 +334,27 @@ Json planJson(const orch::PlanAttemptView& v, const std::string& source) {
     Json div = Json::array();
     for (const auto& d : v.divergences) div.push(orch::divergenceText(d, v.translation));
     p["divergences"] = div;
+    if (v.lengthFit) p["length_fit"] = mgl::lengthFitText(*v.lengthFit);  // MG-1978: only when the plan does not fit
     if (!v.flags.empty()) p["flags"] = mgl::songFlagsJson(v.flags);  // MG-1982: these three only when there is something to say
     if (!v.translation.empty()) p["translation"] = orch::planTranslationJson(v.translation);
     if (const std::string used = orch::planValuesUsedText(v.translation); !used.empty()) p["from_plan"] = used;  // MG-1280 amendment 001
     if (const std::string added = orch::planAddedText(v.translation); !added.empty()) p["added"] = added;  // MG-3546 amendment 001
     if (!v.repair.empty()) p["repair"] = orch::planRepairJson(v.repair);
+    if (!v.rejectedTurns.empty()) {  // MG-1980: the rejected model turns; the text itself is never printed
+        Json turns = Json::array();
+        for (const auto& t : v.rejectedTurns) {
+            Json j = Json::object();
+            j["turn"] = t.turn;
+            Json codes = Json::array();
+            for (const auto& c : t.codes) codes.push(Json(c));
+            j["codes"] = codes;
+            if (t.droppedCodes > 0) j["codes_dropped"] = t.droppedCodes;
+            j["text_sha256"] = t.textHash.empty() ? Json() : Json(t.textHash);
+            j["text"] = t.availability;
+            turns.push(j);
+        }
+        p["rejected_turns"] = turns;
+    }
     return p;
 }
 
@@ -1009,7 +1025,7 @@ const char* kCreateParams = R"js({"type": "object", "additionalProperties": fals
     "approve": {"type": "boolean", "description": "--approve: the person's approval of step 5"},
     "resume": {"type": "boolean", "description": "--resume: continue the flow of this brief from its stored step"},
     "abandon_uncertain": {"type": "boolean", "description": "--abandon-uncertain: record an uncertain plan request as abandoned and ask again"},
-    "accept_plan_value": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "string", "minLength": 1, "maxLength": 32}, "description": "--accept-plan-value FIELD (repeatable): take the plan's value for that conflict field (tempo, meter); another name exits 2 (studio.usage.accept_plan_value)"},
+    "accept_plan_value": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"type": "string", "minLength": 1, "maxLength": 32}, "description": "--accept-plan-value FIELD (repeatable): take the plan's value for that conflict field (tempo, meter, key); another name exits 2 (studio.usage.accept_plan_value)"},
     "fallback": {"type": "string", "minLength": 1, "maxLength": 16, "description": "--fallback offline: the announced built-in plan after a provider failure (another value exits 2)"},
     "provider": {"type": "string", "minLength": 1, "maxLength": 4100, "description": "offline (default), mock:<mock script file> or replay:<session audit file>"},
     "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session label, default studio"},
@@ -1030,7 +1046,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "draft": {"type": "string"}, "brief_sha256": {"type": "string"}, "brief_file": {"type": "object"}, "seed": {"type": "integer"},
     "layers": {"type": "object", "description": "when a number was chosen: chosen, plan_max_tokens (the answer tokens the plan may take), cost"},
     "resumed": {"type": "boolean"}, "calls": {"type": "integer"},
-    "plan": {"type": "object", "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source), translation (what became of each part of the brief); from_plan (the tempo or metre that nobody chose and that the plan decided), flags (no notes, silent section, ...; no flag is no proof of a good song) and repair (failed checks, changed and dropped statements) when there are any"},
+    "plan": {"type": "object", "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source), translation (what became of each part of the brief); from_plan (the tempo or metre that nobody chose and that the plan decided), flags (no notes, silent section, ...; no flag is no proof of a good song) repair (failed checks, changed and dropped statements) length_fit (the plan's length against the brief's, only when it is outside the allowed range) and rejected_turns (each model reply the checks rejected: turn, codes, text_sha256 = the local draft content hash, text = present | not_in_copy | no_plan; never the text) when there are any"},
     "review": {"type": "object", "description": "restored: the brief fields restored on the reviewed plan"},
     "generation_plan_sha256": {"type": "string"},
     "revision": {"type": "object", "description": "branch, id, content_hash of the draft head"},

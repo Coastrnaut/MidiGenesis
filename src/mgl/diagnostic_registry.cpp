@@ -35,6 +35,10 @@ constexpr const char* kSchemaAuthor = "raised only for a malformed schema; the p
 constexpr const char* kFill = "raised by the fill-into-the-next-section call (MG-3758, `mgl fill`), not by plan input; mgl_arrange_group_check covers it";
 constexpr const char* kTuning = "mgl.tuning_table.refused covers it (MG-1424); the recorded quality census keeps its sample";
 constexpr const char* kBrief = "raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it";
+constexpr const char* kBriefValues = "raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it";
+constexpr const char* kBriefDuration = "plan length differs from the brief (MG-1978): raised by `mgl validate --brief` with a duration_seconds brief, not by plan input alone; cli.mgl_validate_brief_duration covers it";
+constexpr const char* kNames = "the census plans have no invisible title character and no reserved entry name (MG-1970); mgl.name_validation covers it";
+constexpr const char* kRegisterFit = "register cannot host engine (MG-1972): the census plans give every engine a register it plays; mgl.register_warning covers it";
 constexpr const char* kEngineCells = "raised only when the lint is asked for engine cells (MG-3793: `mgl validate --lint`, MCP `mgl.lint`); the census lints with the default options; mgl_lint_engine_preconditions_check covers it";
 constexpr const char* kScaffold = "raised by the template skeleton call (MG-3761, `mgl scaffold`), not by plan input; mgl_arrange_group_check covers it";
 
@@ -198,6 +202,8 @@ const Row kRows[] = {
     {"mgl.motif.too_deep", 'e', 'a', "", ""},
     {"mgl.motif.too_long", 'e', 's', "the plan's themes and phrases resolve to more than {n} items in total", kLimit},
     {"mgl.motif.upbeat", 'e', 'a', "", ""},
+    {"mgl.name.invisible_code_point", 'w', 'a', "title has {x} {x} at column {x}", kNames},
+    {"mgl.name.reserved", 'w', 'a', "{x} name {x} is a reserved MGL word", kNames},
     {"mgl.parse.bad_beat", 'e', 'a', "", ""},
     {"mgl.parse.bad_chord", 'e', 'a', "", ""},
     {"mgl.parse.bad_duration", 'e', 'a', "", ""},
@@ -256,9 +262,16 @@ const Row kRows[] = {
     {"mgl.schema.unsupported_version", 'e', 'a', "", ""},
     {"mgl.sem.bad_style", 'e', 'a', "invalid style '{v}'", "mgl.genre_style_field covers it (MG-1959, a word over 32 characters); the parser refuses other bad words first"},
     {"mgl.sem.bad_tuning_name", 'e', 's', "invalid tuning name '{x}'", kTuning},
+    {"mgl.sem.brief_duration_mismatch", 'w', 'a', "plan lasts {x}; the brief asks for {x} (allowed {x} to {x})", kBriefDuration},
     {"mgl.sem.brief_genre_mismatch", 'e', 'a', "GENRE {x} contradicts the brief genre '{x}'", kBrief},
+    {"mgl.sem.brief_key_mismatch", 'e', 'a', "KEY {x} contradicts the brief key {x}", kBriefValues},
+    {"mgl.sem.brief_metre_mismatch", 'e', 'a', "METER {x} contradicts the brief metre {x}", kBriefValues},
     {"mgl.sem.brief_no_genre", 'n', 'n', "the brief states no genre, so GENRE and STYLE were not compared", kBrief},
+    {"mgl.sem.brief_no_key", 'n', 'n', "the brief states no key, so KEY {x} is the plan's choice", kBriefValues},
+    {"mgl.sem.brief_no_metre", 'n', 'n', "the brief states no metre, so METER {x} is the plan's choice", kBriefValues},
+    {"mgl.sem.brief_no_tempo", 'n', 'n', "the brief states no tempo, so TEMPO {x} is the plan's choice", kBriefValues},
     {"mgl.sem.brief_style_mismatch", 'e', 'a', "STYLE {x} contradicts the brief genre '{x}'", kBrief},
+    {"mgl.sem.brief_tempo_mismatch", 'e', 'a', "TEMPO {x} contradicts the brief tempo {x} BPM (allowed 0.5 BPM)", kBriefValues},
     {"mgl.sem.brief_unstated", 'n', 'a', "the plan states neither GENRE nor STYLE, so nothing was compared with the brief genre '{x}'", kBrief},
     {"mgl.sem.contradiction", 'e', 'a', "", ""},
     {"mgl.sem.cycle", 'e', 'a', "", ""},
@@ -272,6 +285,7 @@ const Row kRows[] = {
     {"mgl.sem.param_truncated", 'w', 'a', "", ""},
     {"mgl.sem.params_without_engine", 'e', 'a', "", ""},
     {"mgl.sem.range", 'e', 'a', "", ""},
+    {"mgl.sem.register_engine_fit", 'w', 'a', "engine {x} cannot play track {x} in REGISTER {x} ({x} semitones); {x}", kRegisterFit},
     {"mgl.sem.role_mismatch", 'w', 'a', "", ""},
     {"mgl.sem.tuning_length", 'e', 's', "TUNING {x} has {n} values, but the scale {x} has {n} degrees", kTuning},
     {"mgl.sem.tuning_value", 'e', 's', "TUNING {x} value {n}, {n} cents, {why}", kTuning},

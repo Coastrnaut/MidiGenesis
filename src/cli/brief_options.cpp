@@ -144,4 +144,43 @@ Result<std::optional<std::string>> briefGenre(const std::string& path) {
     return std::optional<std::string>(genre);
 }
 
+// MG-1966: see brief_options.h.
+Result<mgl::BriefValues> briefValues(const std::string& path) {
+    using R = Result<mgl::BriefValues>;
+    auto genre = briefGenre(path);
+    if (!genre) return genre.error();
+    mgl::BriefValues out;
+    out.genre = genre.value();
+    auto bytes = midi::readFileBytes(path);
+    if (!bytes) return bytes.error();
+    const std::string text(bytes.value().begin(), bytes.value().end());
+    auto json = Json::parse(text);
+    if (!json || !json.value().isObject()) return R::fail("cli.brief", "the brief file is not a JSON object");
+    if (json.value()["hints"].isObject()) {
+        const Json& h = json.value()["hints"];
+        if (h["key"].isString()) out.key = mgl::keySpecFromText(h["key"].asString());
+        return out;
+    }
+    auto brief = composer::parseBrief(text);
+    if (!brief) return brief.error();
+    if (brief.value().tempo) out.tempo = *brief.value().tempo;
+    if (brief.value().meter) out.metre = std::pair<int, int>{brief.value().meter->numerator, brief.value().meter->denominator};
+    const auto keys = ai::statedKeysInPrompt(brief.value().prompt);
+    if (!keys.empty()) out.key = mgl::keySpecFromText(ai::describeKey(keys.front().key));
+    return out;
+}
+
+Result<std::optional<double>> briefDurationSeconds(const std::string& path) {
+    using R = Result<std::optional<double>>;
+    auto bytes = midi::readFileBytes(path);
+    if (!bytes) return bytes.error();
+    const std::string text(bytes.value().begin(), bytes.value().end());
+    auto json = Json::parse(text);
+    if (!json || !json.value().isObject()) return R::fail("cli.brief", "the brief file is not a JSON object");
+    if (json.value()["hints"].isObject()) return std::optional<double>{};
+    auto brief = composer::parseBrief(text);
+    if (!brief) return brief.error();
+    return brief.value().durationSeconds;
+}
+
 }  // namespace mg::cli

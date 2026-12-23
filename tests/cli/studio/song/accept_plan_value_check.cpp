@@ -240,11 +240,11 @@ MG_TEST_MAIN_ARGS(studio_song_accept_plan_value_check, int argc, char** argv) {
     EXPECT(a.env.dump().find("no tempo conflict") != std::string::npos, "no-conflict warning");
 
     // US3: an unknown field (and the British spelling) exits 2, names it, saves nothing and sends nothing.
-    for (const std::string bad : {"key", "metre"}) {
+    for (const std::string bad : {"keys", "metre"}) {  // MG-1966: key is a field now
         project("bad-" + bad);
         auto r = run(create("bad-" + bad, script, "generate", {"--accept-plan-value", bad}));
         EXPECT(r.code == 2 && r.errCode() == "studio.usage.accept_plan_value", "unknown field: " + r.describe());
-        EXPECT(r.errMessage().find("'" + bad + "'") != std::string::npos && r.errMessage().find("tempo, meter") != std::string::npos, "message names it");
+        EXPECT(r.errMessage().find("'" + bad + "'") != std::string::npos && r.errMessage().find("tempo, meter, key") != std::string::npos, "message names it");
         EXPECT(songBranches("bad-" + bad) == 0, "no draft branch for " + bad);
     }
 

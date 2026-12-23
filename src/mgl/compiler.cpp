@@ -47,6 +47,41 @@ namespace {
 
 std::string idx(const char* kind, std::size_t i) { return std::string("/") + kind + "/" + std::to_string(i); }
 
+// MG-1976: the cause of a refusing cell, from two runs of the refusing engine on copies of the cell's input with the
+// cell's own seed stream. Read-only: the notes of these runs are discarded and nothing else of the compile changes.
+void classifyRefusal(FamilyFallback& cell, const gen::GeneratorRegistry& reg, const std::string& engine, const gen::StrategyInput& in,
+                     const RandomStream& stream) {
+    bool longer = false;
+    if (in.bars < gen::kLimitProbeMaxBars) {
+        gen::StrategyInput l = in;
+        l.bars = gen::kLimitProbeMaxBars;
+        longer = reg.run(engine, l, stream).ok();
+    }
+    gen::StrategyInput c = in;
+    c.ctx.chords.clear();
+    static const char* const loop[] = {"I", "V", "vi", "IV"};  // the song situation's loop (gen::limitProbeInput, Song)
+    for (int b = 0; b < in.bars; ++b) {
+        const int bar = in.startBar + b;
+        auto chord = theory::romanToChord(loop[b % 4], in.ctx.key);
+        if (!chord.ok()) continue;
+        ChordEvent e;
+        e.start = c.ctx.timeMap.barToTick(bar);
+        e.duration = c.ctx.timeMap.ticksPerBar(bar);
+        e.roman = loop[b % 4];
+        e.symbol = chord.value().symbol(true);
+        e.root = chord.value().root;
+        e.pitchClasses = chord.value().pitchClasses();
+        c.ctx.chords.push_back(e);
+    }
+    cell.chordsFit = reg.run(engine, c, stream).ok();
+    if (longer) {
+        cell.cause = "section_length";
+        cell.neededBars = gen::kLimitProbeMaxBars;
+    } else {
+        cell.cause = cell.chordsFit ? "chords" : "other";
+    }
+}
+
 void note(std::vector<Diagnostic>& ds, const std::string& code, const std::string& message, const std::string& path, SourceLocation loc,
           const std::string& hint = {}) {
     Diagnostic d;
@@ -897,6 +932,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
                                                       familyPick.has_value() || options.engineFamily == gen::EngineFamily::Declared,
                                                       run.fallback->stage,  // MG-2605
                                                       run.fallback->message, sec.startBar, sec.startBar + sec.bars - 1});  // MG-4274
+                if (options.classifyRefusals) classifyRefusal(out.familyCounts.fallbacks.back(), reg, cellEngine, in, cellStream);  // MG-1976
             } else if (familyPick || options.engineFamily == gen::EngineFamily::Declared) {
                 ++out.familyCounts.ownEngine;
             }

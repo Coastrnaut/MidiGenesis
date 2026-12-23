@@ -20,6 +20,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/musicxml_import.h"
 #include "midigenesis/midi/song_open.h"
+#include "midigenesis/mgl/input_kind.h"
 #include "midigenesis/theory/opened_song.h"
 
 namespace mg::analysis {
@@ -64,6 +65,9 @@ BatchRow failedRow(BatchRow row, std::string status) {
 }  // namespace
 
 Result<Composition> openSongForAnalysis(const std::string& path, std::ostream& notes, std::ostream* warnings) {
+    // MG-2238: a plan given as the song is refused by its content; every other input keeps its branch.
+    if (const auto kind = mgl::classifyFile(path); kind == mgl::InputKind::MglText || kind == mgl::InputKind::MglJson)
+        return Result<Composition>::fail(mgl::kInputMglPlanCode, mgl::kInputMglPlanMessage);
     if (path.size() > 7 && path.substr(path.size() - 7) == ".mgproj") return loadProject(path);
     if (songtext::isSongTextPath(path)) return songtext::loadScore(path, notes);
     if (exporter::isScorePath(path)) return exporter::loadScoreFile(path, notes);  // MG-1603

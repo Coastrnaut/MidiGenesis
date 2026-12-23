@@ -16,6 +16,13 @@ mg_apply_flags(refused_plan_fix_check)
 add_test(NAME ai.refused_plan_fix_staged COMMAND mg_core_tests refused_plan_fix_check)
 set_tests_properties(ai.refused_plan_fix_staged PROPERTIES PASS_REGULAR_EXPRESSION "refused_plan_fix_check: OK" TIMEOUT 300)
 
+# MG-1980: a repair request records the rejected turn it answers; the attempt view lists every rejected turn.
+mg_test_program(mg_core_tests repair_turn_record_check core_standalone/repair_turn_record_check.cpp)
+target_link_libraries(repair_turn_record_check PRIVATE mg_core)
+mg_apply_flags(repair_turn_record_check)
+add_test(NAME ai.repair_turn_record COMMAND mg_core_tests repair_turn_record_check)
+set_tests_properties(ai.repair_turn_record PROPERTIES PASS_REGULAR_EXPRESSION "repair_turn_record_check: OK" TIMEOUT 300)
+
 if(MIDIGENESIS_BUILD_QT)
     # Portable archives leave local-only drafts out by default; local backups keep them.
     mg_add_qtest(mg_qt_tests test_refused_plan_archive workspace_qt/test_refused_plan_archive.cpp)

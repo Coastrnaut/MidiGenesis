@@ -39,6 +39,7 @@
 #include <vector>
 
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/song_flags.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
@@ -170,8 +171,10 @@ struct FallbackAnnouncement {
 // Research mismatch item 11b: a plan value that differs from the person's brief. The brief's value stays in the draft.
 inline constexpr const char* kDivergenceTempo = "tempo";
 inline constexpr const char* kDivergenceMeter = "meter";
+// MG-1966: the plan's KEY differs from a key the brief states (tonic pitch class and mode family, mgl::sameKey).
+inline constexpr const char* kDivergenceKey = "key";
 struct PlanDivergence {
-    std::string field;  // tempo | meter
+    std::string field;  // tempo | meter | key
     std::string brief;  // the brief's value as text ("120", "4/4"), kept in the draft
     std::string plan;   // the plan's value as text, adopted only by the person's choice
     bool operator==(const PlanDivergence&) const = default;
@@ -197,7 +200,7 @@ inline constexpr const char* kDecisionPlanAccepted = "plan_accepted";
 inline constexpr const char* kDecisionSourceDefault = "default";
 inline constexpr const char* kDecisionSourceAccept = "accept_plan_value";
 inline constexpr const char* kDecisionSourceInvalid = "invalid_plan_value";
-const std::vector<std::string>& acceptPlanValueFields();  // tempo, meter
+const std::vector<std::string>& acceptPlanValueFields();  // tempo, meter, key (MG-1966)
 struct PlanValueDecision {
     std::string field, brief, plan;
     std::string decision;  // brief_kept | plan_accepted
@@ -259,12 +262,15 @@ struct LlmPlanCheck {
     std::string mgl;  // extracted MGL text, with the lines that the program added (MG-3546)
     std::string sentMgl;  // the text as the AI or the person wrote it; a repair is compared with this one (MG-1982)
     std::vector<PlanReason> reasons;  // empty when ok; bounded
+    int droppedReasons = 0;           // MG-1980: reasons beyond kMaxLlmPlanReasons that were left out
     // MG-625: the MG-619 lint report of the loaded plan (absent when it did not load) and the kit rule findings.
     bool linted = false;
     std::string lintText;                 // planLintText of the report ("" when not linted)
     std::size_t lintErrors = 0, lintWarnings = 0;
     std::vector<PlanReason> advisories;   // plan.kit.* and lint warnings, not refusal reasons unless enforced
     std::vector<PlanDivergence> divergences;  // item 11b: plan tempo / metre that differ from the brief (brief kept)
+    // MG-1978: set only when the brief states a length and the plan does not fit
+    std::optional<mgl::PlanLengthFit> lengthFit;
     // MG-1982: the plan is accepted, and the song it gives is flagged (no notes, silent section, ...); one row per brief part.
     std::vector<mgl::SongFlag> flags;
     std::vector<PlanPart> translation;
@@ -329,10 +335,13 @@ struct LlmPlanOutcome {
     PlanDraft draft;  // proposed / offline_fallback
     std::string mgl;
     std::vector<PlanReason> reasons;
+    int droppedReasons = 0;  // MG-1980, refused: reason codes beyond kMaxLlmPlanReasons that were left out
     PlanProvenance provenance;
     std::string failureKind, failureCode;  // provider_failed
     std::string refusedMgl;  // MG-624, refused: the kept MGL text the reasons point into ("" when the reply had none)
     std::vector<PlanDivergence> divergences;  // item 11b, proposed: stored with the result before it is shown
+    // MG-1978: set only when the brief states a length and the plan does not fit
+    std::optional<mgl::PlanLengthFit> lengthFit;
     // MG-1982, plans only: stored with the result. A flagged plan stays proposed; mgl::countsApart tells whether it
     // counts with the successes.
     std::vector<mgl::SongFlag> flags;
@@ -356,6 +365,16 @@ struct StagedPlanFix {
     bool passes = false;    // the staged text passes the checks repairRefused applies
 };
 
+// MG-1980: one model reply of an attempt that the check rejected (a repaired turn, or the final turn of a refused attempt).
+// The text stays local (a Draft blob named by localOnlyDraft); a portable copy without it reads as not_in_copy.
+struct PlanRejectedTurn {
+    int turn = 0;
+    std::vector<std::string> codes;  // refusal reason codes in report order, at most kMaxLlmPlanReasons
+    int droppedCodes = 0;
+    std::string text, textHash;
+    std::string availability;  // present | not_in_copy | no_plan
+};
+
 struct PlanAttemptView {
     std::string attempt;
     LlmPlanStatus status = LlmPlanStatus::Uncertain;
@@ -374,11 +393,14 @@ struct PlanAttemptView {
     bool refusedMglMissing = false;  // recorded but not in this copy (e.g. a portable archive left it out)
     int repairs = 0;                 // person repairs stored for this attempt
     std::vector<PlanDivergence> divergences;  // item 11b: of the stored proposal
+    // MG-1978: set only when the brief states a length and the plan does not fit
+    std::optional<mgl::PlanLengthFit> lengthFit;
     std::vector<mgl::SongFlag> flags;      // MG-1982: of the stored proposal, like the two below
     std::vector<PlanPart> translation;
     PlanRepairReport repair;
     std::vector<std::string> adoptedDivergences;  // item 11b: fields whose plan value the person adopted
     std::vector<PlanValueDecision> planValueDecisions;  // MG-674: decisions recorded at adoption (empty when none)
+    std::vector<PlanRejectedTurn> rejectedTurns;  // MG-1980: in turn order
 };
 
 struct PlanAdoption {

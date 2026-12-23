@@ -142,6 +142,14 @@ add_test(NAME mgl.genre.kept_and_checked COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGE
 add_test(NAME mgl.genre_style_field COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFX=${MG_MGL_FX}/mg1959"
          "-DDIR=${MG_MGL_OUT}/genre_style" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_genre_style.cmake")
 set_tests_properties(mgl.genre_style_field PROPERTIES PASS_REGULAR_EXPRESSION "mgl_genre_style: OK" TIMEOUT 300)
+# MG-1978: `mgl validate --brief` warns when the plan length is outside the brief duration tolerance.
+add_test(NAME cli.mgl_validate_brief_duration COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFX=${MG_MGL_FX}/mg1978"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_validate_brief_duration.cmake")
+set_tests_properties(cli.mgl_validate_brief_duration PROPERTIES PASS_REGULAR_EXPRESSION "mgl_validate_brief_duration: OK" TIMEOUT 300)
+# MG-2238: the text output and the lint JSON quote the offending text; the plain JSON stays equal to MCP (MG-2369).
+add_test(NAME cli.mgl_validate_quote COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFX=${MG_MGL_FX}/mg2238"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_validate_quote.cmake")
+set_tests_properties(cli.mgl_validate_quote PROPERTIES PASS_REGULAR_EXPRESSION "mgl_validate_quote: OK" TIMEOUT 300)
 # MG-1424: TUNING names a tuning table; the exported MIDI plays it with pitch bends (Qt-free).
 mg_test_program(mg_core_tests tuning_table_check core_standalone/tuning_table_check.cpp)
 target_link_libraries(tuning_table_check PRIVATE mg_core)
@@ -871,3 +879,67 @@ target_link_libraries(chord_tone_fit_check PRIVATE mg_core)
 mg_apply_flags(chord_tone_fit_check)
 add_test(NAME mgl.chord_tone_fit_alarm COMMAND mg_core_tests chord_tone_fit_check)
 set_tests_properties(mgl.chord_tone_fit_alarm PROPERTIES PASS_REGULAR_EXPRESSION "chord_tone_fit_check: OK" TIMEOUT 300)
+# MG-1966: plan guards (specs/1966-mg-1966-mgl-plan-and-diagnostics-system-guard-part-1-of-2): the silent-span hint, lint
+# and compile agreeing on engine preconditions, the plan checked against the brief's values and the phrase-end report.
+mg_test_program(mg_core_tests guard_part1_check "${CMAKE_CURRENT_LIST_DIR}/guard_part1_check.cpp")
+target_link_libraries(guard_part1_check PRIVATE mg_core)
+mg_apply_flags(guard_part1_check)
+foreach(_mg1966 IN ITEMS "mgl.silent_span|silent_span" "mgl.precondition_parity|precondition_parity"
+                         "ai.plan_brief_precheck|plan_brief_precheck" "mgl.phrase_end_report|phrase_end_report")
+    string(REPLACE "|" ";" _mg1966 "${_mg1966}")
+    list(GET _mg1966 0 _mg1966_name)
+    list(GET _mg1966 1 _mg1966_case)
+    add_test(NAME ${_mg1966_name} COMMAND mg_core_tests guard_part1_check ${_mg1966_case} "${MG_MGL_FX}")
+    set_tests_properties(${_mg1966_name} PROPERTIES PASS_REGULAR_EXPRESSION "guard_part1_check ${_mg1966_case}: OK" TIMEOUT 300)
+endforeach()
+mg_mgl_cli(validate_brief_values 5 "mgl|validate|${MG_MGL_FX}/mg1966/c_major.mgl|--brief|${MG_MGL_FX}/mg1966/brief_d_minor.json" "-DREGEX=mgl.sem.brief_key_mismatch")
+mg_mgl_cli(phrase_ends 0 "mgl|phrase-ends|${MG_MGL_FX}/mg1966/two_phrases.mgl|--json" "-DREGEX=mg.phrase_ends/1")
+# MG-1970: mgl.name_validation (specs/1970-mg-1970-mgl-plan-and-diagnostics-system-guard-part-2-of--part-4): invisible title
+# code points and reserved entry names warn on read and are refused by the workspace plan commit (ws.plan.name).
+mg_test_program(mg_core_tests name_validation_check "${CMAKE_CURRENT_LIST_DIR}/name_validation_check.cpp")
+target_link_libraries(name_validation_check PRIVATE mg_core)
+mg_apply_flags(name_validation_check)
+add_test(NAME mgl.name_validation COMMAND mg_core_tests name_validation_check "${MG_MGL_FX}/mg1970")
+set_tests_properties(mgl.name_validation PROPERTIES PASS_REGULAR_EXPRESSION "name_validation_check: OK" TIMEOUT 300)
+# MG-1971 (specs/1971-mg-1971-mgl-plan-and-diagnostics-system-guard-part-2-of--part-5): a fraction for a whole-number
+# parameter is refused on every path; the audit finds parameters an engine rounds down without a catalogue mark.
+mg_test_program(mg_core_tests integer_param_fraction_check "${CMAKE_CURRENT_LIST_DIR}/integer_param_fraction_check.cpp")
+target_link_libraries(integer_param_fraction_check PRIVATE mg_core)
+mg_apply_flags(integer_param_fraction_check)
+add_test(NAME mgl.integer_param_fraction COMMAND mg_core_tests integer_param_fraction_check paths "${MG_MGL_FX}/mg1971")
+set_tests_properties(mgl.integer_param_fraction PROPERTIES PASS_REGULAR_EXPRESSION "integer_param_fraction_check paths: OK" TIMEOUT 300)
+add_test(NAME mgl.integer_param_fraction_audit COMMAND mg_core_tests integer_param_fraction_check audit "${CMAKE_CURRENT_LIST_DIR}/integer_param_fraction_allow.txt")
+set_tests_properties(mgl.integer_param_fraction_audit PROPERTIES PASS_REGULAR_EXPRESSION "integer_param_fraction_check audit: OK" TIMEOUT 300)
+# MG-1972 (specs/1972-mg-1972-mgl-plan-and-diagnostics-system-guard-part-2-of--part-6): a REGISTER the engine refuses is
+# named at validation with an engine that fits; the lint agrees; the compile never plays the refused engine silently.
+mg_test_program(mg_core_tests register_warning_check "${CMAKE_CURRENT_LIST_DIR}/register_warning_check.cpp")
+target_link_libraries(register_warning_check PRIVATE mg_core)
+mg_apply_flags(register_warning_check)
+add_test(NAME mgl.register_warning COMMAND mg_core_tests register_warning_check "${MG_MGL_FX}/mg1972")
+set_tests_properties(mgl.register_warning PROPERTIES PASS_REGULAR_EXPRESSION "register_warning_check: OK" TIMEOUT 300)
+# MG-1973 (specs/1973-mg-1973-mgl-plan-and-diagnostics-system-interact): which section changes carry a transition;
+# information only, read-only (--out naming an input is refused before anything is written).
+mg_test_program(mg_core_tests transition_report_check "${CMAKE_CURRENT_LIST_DIR}/transition_report_check.cpp")
+target_link_libraries(transition_report_check PRIVATE mg_core)
+mg_apply_flags(transition_report_check)
+add_test(NAME mgl.transition_report COMMAND mg_core_tests transition_report_check "${MG_MGL_FX}/mg1973")
+set_tests_properties(mgl.transition_report PROPERTIES PASS_REGULAR_EXPRESSION "transition_report_check: OK" TIMEOUT 300)
+mg_mgl_cli(transitions_set 0 "mgl|transitions|${MG_MGL_FX}/mg1973/set"
+           "-DREGEX=none_a.mgl: no transition at any of its 2 section changes .information..*none_b.mgl: no transition.*songs 3, with a transition 1, without 2, not checked 0")
+mg_mgl_cli(transitions_json 0 "mgl|transitions|${MG_MGL_FX}/mg1973/set|--json" "-DREGEX=mg.transition_report/1")
+mg_mgl_cli(transitions_out_refused 2 "mgl|transitions|${MG_MGL_FX}/mg1973/none_b.mgl|--out|${MG_MGL_FX}/mg1973/none_b.mgl" "-DREGEX=never writes over a plan it reads")
+# MG-1976 (specs/1976-mg-1976-mgl-plan-and-diagnostics-system-measure): lint.engine.precondition names why the engine
+# refused (section length below the measured minimum in a song, or the section's chords).
+mg_test_program(mg_core_tests lint_engine_limits_context_check "${CMAKE_CURRENT_LIST_DIR}/lint_engine_limits_context_check.cpp")
+target_link_libraries(lint_engine_limits_context_check PRIVATE mg_core)
+mg_apply_flags(lint_engine_limits_context_check)
+add_test(NAME mgl.lint_engine_limits_in_context COMMAND mg_core_tests lint_engine_limits_context_check "${MG_MGL_FX}/mg1976")
+set_tests_properties(mgl.lint_engine_limits_in_context PROPERTIES PASS_REGULAR_EXPRESSION "lint_engine_limits_context_check: OK" TIMEOUT 300)
+# MG-1979 (specs/1979-mg-1979-mgl-plan-and-diagnostics-system-persist-part-2): LF, CRLF, CR and mixed line endings give
+# the same song, canonical text, diagnostics and fixes (the fix helpers follow the lexer's line-break rule).
+mg_test_program(mg_core_tests mgl_crlf_compile_equal_check "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/mgl_crlf_compile_equal_check.cpp")
+target_link_libraries(mgl_crlf_compile_equal_check PRIVATE mg_core)
+mg_apply_flags(mgl_crlf_compile_equal_check)
+add_test(NAME mgl.crlf_compile_equal COMMAND mg_core_tests mgl_crlf_compile_equal_check "${MG_MGL_FX}/compile" "${MG_MGL_FX}/valid"
+         "${MG_MGL_FX}/mg1979" "${PROJECT_SOURCE_DIR}/tests/r6/mgl/versions/docs")
+set_tests_properties(mgl.crlf_compile_equal PROPERTIES PASS_REGULAR_EXPRESSION "mgl_crlf_compile_equal_check: OK" TIMEOUT 600)

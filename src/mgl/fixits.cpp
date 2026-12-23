@@ -44,17 +44,34 @@ bool isJsonText(std::string_view t) {
 }
 
 // Byte offset of the start of 1-based `line` (0 when unknown).
+// MG-1979: a line break is "\r\n", "\n" or a "\r" not followed by "\n" (the lexer's rule).
 std::size_t lineStart(std::string_view t, int line) {
     if (line <= 1) return 0;
     int l = 1;
-    for (std::size_t i = 0; i < t.size(); ++i)
-        if (t[i] == '\n' && ++l == line) return i + 1;
+    for (std::size_t i = 0; i < t.size(); ++i) {
+        if (t[i] == '\r' && i + 1 < t.size() && t[i + 1] == '\n') ++i;  // one break
+        else if (t[i] != '\n' && t[i] != '\r') continue;
+        if (++l == line) return i + 1;
+    }
     return t.size();
 }
 
+// The offset of the line break that ends the line holding `from` (its first byte, so a CRLF end excludes the "\r").
 std::size_t lineEnd(std::string_view t, std::size_t from) {
-    const auto e = t.find('\n', from);
+    const auto e = t.find_first_of("\r\n", from);
     return e == std::string_view::npos ? t.size() : e;
+}
+
+// The start of the next line after the break at `e` (lineEnd's result).
+std::size_t afterBreak(std::string_view t, std::size_t e) {
+    if (e < t.size() && t[e] == '\r' && e + 1 < t.size() && t[e + 1] == '\n') return e + 2;
+    return e + 1;
+}
+
+// MG-1979: the line ending a fix writes: "\r\n" when the text's first line break is "\r\n", else "\n".
+std::string lineEnding(std::string_view t) {
+    const auto e = t.find_first_of("\r\n");
+    return e != std::string_view::npos && t[e] == '\r' && e + 1 < t.size() && t[e + 1] == '\n' ? "\r\n" : "\n";
 }
 
 // First occurrence of `word` at or after `from` as a whole word (case-insensitive when asked). With `underscorePrefix`
@@ -290,24 +307,55 @@ std::optional<Fix> fixUnclosed(const Diagnostic& d, std::string_view text) {
     const std::string before = " is not closed before ";
     const auto b = d.message.find(before);
     if (b == std::string::npos) {
-        const bool nl = !text.empty() && text.back() == '\n';
+        const bool nl = !text.empty() && (text.back() == '\n' || text.back() == '\r');
+        const std::string eol = lineEnding(text);  // MG-1979
         return textFix("close the block opened at line " + std::to_string(d.location.line) + " with '}' at the end", text.size(), text.size(),
-                       nl ? "}\n" : "\n}");
+                       nl ? "}" + eol : eol + "}");
     }
     const std::string kw = d.message.substr(b + before.size());
-    for (std::size_t ls = lineEnd(text, lineStart(text, d.location.line)) + 1; ls < text.size(); ls = lineEnd(text, ls) + 1) {
+    for (std::size_t ls = afterBreak(text, lineEnd(text, lineStart(text, d.location.line))); ls < text.size(); ls = afterBreak(text, lineEnd(text, ls))) {
         std::size_t i = ls;
         while (i < text.size() && (text[i] == ' ' || text[i] == '\t')) ++i;
         if (text.compare(i, kw.size(), kw) == 0 && (i + kw.size() >= text.size() || !wordChar(text[i + kw.size()])))
-            return textFix("close the block opened at line " + std::to_string(d.location.line) + " before " + kw, ls, ls, "}\n");
+            return textFix("close the block opened at line " + std::to_string(d.location.line) + " before " + kw, ls, ls, "}" + lineEnding(text));
     }
     return std::nullopt;
+}
+
+// MG-1970: "title has U+200B ZERO WIDTH SPACE at column 6": deletes every copy of that code point on the title's line.
+std::optional<Fix> fixInvisibleTitle(const Diagnostic& d, std::string_view text) {
+    if (isJsonText(text) || d.location.line <= 0) return std::nullopt;
+    const auto u = d.message.find("U+");
+    if (u == std::string::npos) return std::nullopt;
+    const auto sp = d.message.find(' ', u);
+    char32_t c = 0;
+    try {
+        c = static_cast<char32_t>(std::stoul(d.message.substr(u + 2, sp - u - 2), nullptr, 16));
+    } catch (...) {
+        return std::nullopt;
+    }
+    std::string bytes;  // UTF-8 of c
+    if (c < 0x80) bytes += static_cast<char>(c);
+    else if (c < 0x800) bytes += {static_cast<char>(0xC0 | (c >> 6)), static_cast<char>(0x80 | (c & 0x3F))};
+    else if (c < 0x10000) bytes += {static_cast<char>(0xE0 | (c >> 12)), static_cast<char>(0x80 | ((c >> 6) & 0x3F)), static_cast<char>(0x80 | (c & 0x3F))};
+    else bytes += {static_cast<char>(0xF0 | (c >> 18)), static_cast<char>(0x80 | ((c >> 12) & 0x3F)), static_cast<char>(0x80 | ((c >> 6) & 0x3F)), static_cast<char>(0x80 | (c & 0x3F))};
+    const std::size_t from = lineStart(text, d.location.line), to = lineEnd(text, from);
+    Fix f;
+    f.rationale = "delete the invisible " + d.message.substr(u, sp - u) + " from the title";
+    for (std::size_t at = text.find(bytes, from); at != std::string_view::npos && at < to; at = text.find(bytes, at + bytes.size())) {
+        FixEdit e;
+        e.start = at;
+        e.end = at + bytes.size();
+        f.edits.push_back(std::move(e));
+    }
+    if (f.edits.empty()) return std::nullopt;
+    return f;
 }
 
 std::optional<Fix> fixMissingHeader(std::string_view text) {
     if (isJsonText(text)) return std::nullopt;
     const std::size_t at = text.rfind("\xEF\xBB\xBF", 0) == 0 ? 3 : 0;
-    return textFix("add the 'MGL 1' header line at the start", at, at, "MGL 1\n");
+    return textFix("add the 'MGL 1' header line at the start", at, at, "MGL 1" + lineEnding(text));  // MG-1979
 }
 
 std::optional<Fix> fixDuplicateStatement(const Diagnostic& d, std::string_view text) {
@@ -431,13 +479,15 @@ public:
         }
         std::size_t start = tokens_[first].loc.offset, end = endOf(last);
         std::size_t before = start, after = end;
-        while (before > 0 && blank(text_[before - 1])) --before;
-        while (after < text_.size() && blank(text_[after])) ++after;
-        const bool lineStarts = before == 0 || text_[before - 1] == '\n';
-        const bool lineEnds = after == text_.size() || text_[after] == '\n';
+        // MG-1979: spaces and tabs around the statement; a line break is "\r\n", "\n" or a lone "\r".
+        const auto spaceTab = [](char c) { return c == ' ' || c == '\t'; };
+        while (before > 0 && spaceTab(text_[before - 1])) --before;
+        while (after < text_.size() && spaceTab(text_[after])) ++after;
+        const bool lineStarts = before == 0 || text_[before - 1] == '\n' || text_[before - 1] == '\r';
+        const bool lineEnds = after == text_.size() || text_[after] == '\n' || text_[after] == '\r';
         if (lineStarts && lineEnds) {
             start = before;
-            end = after < text_.size() ? after + 1 : after;
+            end = after == text_.size() ? after : after + (text_[after] == '\r' && after + 1 < text_.size() && text_[after + 1] == '\n' ? 2 : 1);
         } else {
             end = after;
         }
@@ -448,7 +498,6 @@ private:
     std::string_view text_;
     std::vector<Token> tokens_;
 
-    static bool blank(char c) { return c == ' ' || c == '\t' || c == '\r'; }
     bool kind(std::size_t i, TokenKind k) const { return i < tokens_.size() && tokens_[i].kind == k; }
 
     // ';' is optional between items, so the next item's keyword ends an item too. After AT and KEY_CHANGE the same words
@@ -586,6 +635,7 @@ std::optional<Fix> computeFix(const Diagnostic& d, std::string_view text) {
     if (c == "mgl.harm.duplicate_modulation") return fixDuplicateModulation(d, text);
     if (c == "mgl.parse.unclosed_block") return fixUnclosed(d, text);
     if (c == "mgl.parse.missing_header") return fixMissingHeader(text);
+    if (c == "mgl.name.invisible_code_point") return fixInvisibleTitle(d, text);  // MG-1970
     if (c == "mgl.parse.duplicate_statement") return fixDuplicateStatement(d, text);
     if (c == "mgl.sem.param_range") return fixParamRange(d, text);
     if (c == "mgl.sem.range") return fixRange(d, text);

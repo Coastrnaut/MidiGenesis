@@ -24,7 +24,7 @@ file(MAKE_DIRECTORY "${DIR}")
 
 # US1: the brief comparison.
 run(0 mgl validate "${FX}/style_lofi.mgl" --brief "${FX}/brief_lofi.json")
-expect_not_in("mgl\\.sem\\.brief_")
+expect_not_in("mgl\\.sem\\.brief_(genre|style|unstated|no_genre)")  # MG-1966: value notes may follow
 run(5 mgl validate "${FX}/style_metal.mgl" --brief "${FX}/brief_lofi.json")
 expect_in("error mgl\\.sem\\.brief_style_mismatch: STYLE metal contradicts the brief genre 'lofi'")
 run(5 mgl validate "${FX}/genre_rock.mgl" --brief "${FX}/brief_lofi.json")
@@ -32,7 +32,7 @@ expect_in("error mgl\\.sem\\.brief_genre_mismatch: GENRE rock")
 run(5 mgl validate "${FX}/genre_rock.mgl" --brief "${FX}/brief_preset.json")
 expect_in("mgl\\.sem\\.brief_genre_mismatch.*use GENRE lofi_hiphop")
 run(0 mgl validate "${FX}/genre_lofi.mgl" --brief "${FX}/brief_preset.json")
-expect_not_in("mgl\\.sem\\.brief_")
+expect_not_in("mgl\\.sem\\.brief_(genre|style|unstated|no_genre)")  # MG-1966: value notes may follow
 run(0 mgl validate "${FX}/style_lofi.mgl" --brief "${FX}/brief_none.json")
 expect_in("note mgl\\.sem\\.brief_no_genre")
 run(0 mgl validate "${FX}/plain.mgl" --brief "${FX}/brief_lofi.json")

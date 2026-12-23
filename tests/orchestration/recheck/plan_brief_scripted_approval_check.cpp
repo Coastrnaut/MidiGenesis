@@ -27,7 +27,7 @@ MG_TEST_MAIN(r6_plan_brief_scripted_approval_check) {
     SessionService sessions(song.store(), ids, r6pb::StepClock{});
     DurableSessionConfig cfg;
     cfg.branch = "main";
-    auto refused = planner.adoptAndStart(out.value().attempt, out.value().draft, std::vector<std::string>{"key"}, cfg, sessions, TaskActor::user());
+    auto refused = planner.adoptAndStart(out.value().attempt, out.value().draft, std::vector<std::string>{"keys"} /* MG-1966: key is a field */, cfg, sessions, TaskActor::user());
     PS_CHECK(!refused.ok() && refused.error().code == kAcceptPlanValueFieldCode);
     PS_CHECK(!planner.attempt(out.value().attempt).take()->adoptedPlan);
 

@@ -3,11 +3,14 @@
 #include "midigenesis/workspace/plan_bridge.h"
 
 #include <algorithm>
+#include <optional>
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/format.h"
+#include "midigenesis/mgl/name_rules.h"
+#include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/orchestration/state.h"
@@ -124,6 +127,22 @@ Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& r
     }
     auto st = orch::wb::planState(*loaded.composition);
     if (!st.project) return R::fail("ws.plan.compile", "the compiled plan could not be read back");
+    // MG-1970: an invisible code point in the title or a reserved entry name is refused before anything is written,
+    // unless the song's plan already has it (an older song stays editable).
+    {
+        std::optional<mgl::Document> parent;
+        const std::string headPlan = planViewOf(bridge.head().envelope).planText;
+        if (!headPlan.empty()) {
+            auto p = mgl::parseAny(headPlan);
+            if (p.ok()) parent = std::move(p.document);
+        }
+        const auto found = mgl::nameFindings(st.project->plan, parent ? &*parent : nullptr);
+        if (!found.empty()) {
+            std::string msg = "the plan was not stored: " + found.front().message;
+            if (found.size() > 1) msg += " (and " + std::to_string(found.size() - 1) + " more)";
+            return R::fail("ws.plan.name", msg);
+        }
+    }
     auto env = compiledEnvelope(bridge.head().envelope, st.project->plan, *loaded.composition);
     if (!env.ok()) return env.error();
     // Follow-up F2 (MG-552..557 journeys): a plan that declares LOCK changes the song's locks. The service accepts lock

@@ -51,6 +51,11 @@ struct Diagnostic {
 std::string severityName(Severity s);
 // "<line>:<col>: error <code>: <message>" or "<path>: error <code>: <message>" (+ " (hint: ...)").
 std::string formatDiagnostic(const Diagnostic& d);
+// MG-2238: the offending text of a diagnostic in its source: the token at its location (an identifier or number run, a
+// quoted string through its closing quote, else one UTF-8 character), "end of file" at the end of the text, the value at
+// its JSON pointer (compact JSON) when the text is JSON and no line is known; "" when there is nothing to quote (a
+// song-level diagnostic). Terminal-safe and at most 40 bytes (sanitizeText). formatDiagnostic is unchanged.
+std::string diagnosticQuote(const Diagnostic& d, std::string_view text);
 bool hasErrors(const std::vector<Diagnostic>& ds);
 // MG-166: terminal-safe text. Escapes C0 controls and DEL (`\xNN`), invalid UTF-8 bytes (`\xNN`) and bidirectional controls
 // U+200E/F, U+202A..U+202E, U+2066..U+2069 (`\u{XXXX}`); clips to maxBytes with "...". Applied by DiagnosticSink::report (message,

@@ -1,0 +1,43 @@
+{
+  "harmonies": [
+    {
+      "bars": [
+        [
+          "C"
+        ],
+        [
+          "F"
+        ]
+      ],
+      "name": "main"
+    }
+  ],
+  "key": {
+    "mode": "major",
+    "tonic": "C"
+  },
+  "mgl_version": 1,
+  "sections": [
+    {
+      "bars": 2,
+      "name": "A"
+    }
+  ],
+  "tempos": [
+    {
+      "bpm": 100.0
+    }
+  ],
+  "title": "Clean",
+  "tracks": [
+    {
+      "engine": "pad_voice_led",
+      "name": "id:3",
+      "register": {
+        "high": "G4",
+        "low": "C3"
+      },
+      "role": "pad"
+    }
+  ]
+}

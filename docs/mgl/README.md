@@ -164,6 +164,10 @@ midigenesis mgl effects PLAN [--seed N] [--sound-rules 1|2|3] [--json]
 midigenesis mgl spec SPEC.json [--plan PLAN] [--prompt plan] [--json]
 midigenesis mgl spec --prompt spec --brief TEXT [--json]
     checks a song spec (form, harmony, parts, engine limits) and a plan against it, or prints the prompt texts; sends nothing
+midigenesis mgl phrase-ends PLAN [--json]
+    says for each planned phrase end whether a long note and a harmonic arrival meet it; a report, never a score
+midigenesis mgl transitions PLAN|FOLDER... [--json] [--out FILE]
+    says which section changes of each plan carry a transition; information only
 midigenesis mgl fill PLAN PROJECT.mgproj --track T --before SECTION --seed N [--bars 1..4] [--strategy S]
     (--dry-run | --out-plan FILE --out-project FILE.mgproj)
     the fill goes into the project only; the plan file stays the plan without it
@@ -185,6 +189,13 @@ before 21 December 2026 can give other notes now, with the same seed. These opti
 
 `mgl diff A B` (MG-2341) compares the canonical forms of two plans: it prints `same: A B` (exit 0) when only layout, spacing,
 comments or line endings differ, and otherwise the changed lines (`- ` only in A, `+ ` only in B) and `differ: N removed, M added` (exit 5).
+
+`mgl validate` and `mgl compile` (MG-2238) print the text that caused a problem beside its line and column, for example
+`7:15 "pianno": error mgl.arr.unknown_instrument: ...`. `validate --lint --json` gives the same text as `quote`; the plain
+`validate --json` result has no `quote`, because it equals the result of the MCP tool `mgl.validate`.
+
+`mgl validate --brief` also compares the key, tempo and metre (MG-1966) and the length (MG-1978) of the plan with what the
+brief states. A length outside the tolerance is a warning; the exit code stays the same.
 
 `mgl fix-preview` (MG-2708) shows what an offered fix would do and writes nothing: the changed lines, the metre, whether locked music
 stays, the notes before and after, and the problems that are left. `N` counts the problems as `mgl validate` lists them; without it

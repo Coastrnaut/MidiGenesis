@@ -1054,9 +1054,10 @@
       "id": "mg-1959-1723-mgl-cli",
       "programs": [
         "mgl_genre_style.cmake",
-        "mgl_lint_summary_mg1723.cmake"
+        "mgl_lint_summary_mg1723.cmake",
+        "mgl_validate_brief_duration.cmake"
       ],
-      "reason": "MG-1959 GENRE/STYLE and MG-1723 lint summary and decompile tempo drivers (mgl.genre_style_field, backlog.cap_0264.ac01/ac02): every exit code, expected or absent output, MIDI hash and project field check calls message(FATAL_ERROR). Every check calls message(FATAL_ERROR) on a failure (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (integ/w1-batch-a)."
+      "reason": "MG-1959 GENRE/STYLE, MG-1723 lint summary and decompile tempo and MG-1978 brief duration drivers (mgl.genre_style_field, backlog.cap_0264.ac01/ac02, cli.mgl_validate_brief_duration): every exit code, expected or absent output, MIDI hash and project field check calls message(FATAL_ERROR). Every check calls message(FATAL_ERROR) on a failure (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (integ/w1-batch-a)."
     },
     {
       "id": "cli-lab-present-mg1551",

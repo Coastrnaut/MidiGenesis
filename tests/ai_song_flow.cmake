@@ -84,3 +84,11 @@ set_tests_properties(backlog.cap_0214.ac02_all_20_roles_in_song_flow PROPERTIES 
 if(MIDIGENESIS_BUILD_QT AND TEST test_ai_song_flow_roles)
     set_tests_properties(test_ai_song_flow_roles PROPERTIES TIMEOUT 300)
 endif()
+
+# MG-1978 (specs/1978-mg-1978-mgl-plan-and-diagnostics-system-persist): the plan's length against the brief's, announced
+# and stored with the proposal; never a refusal reason (scripted mock providers only).
+mg_test_program(mg_core_tests plan_duration_fit_check core_standalone/plan_duration_fit_check.cpp)
+target_link_libraries(plan_duration_fit_check PRIVATE mg_core)
+mg_apply_flags(plan_duration_fit_check)
+add_test(NAME mgl.plan_duration_fit COMMAND mg_core_tests plan_duration_fit_check "${MG_FIXTURE_DIR}/mgl/mg1978")
+set_tests_properties(mgl.plan_duration_fit PROPERTIES PASS_REGULAR_EXPRESSION "plan_duration_fit_check: OK" TIMEOUT 300)

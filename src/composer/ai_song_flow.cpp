@@ -123,6 +123,7 @@ Result<AiFlowSnapshot> flowSnapshot(ws::WorkspaceService& song, std::string_view
             // Research mismatch item 11b: a plan tempo or metre that differs from the brief is announced, never adopted silently.
             if (!v.adoptedPlan) {
                 for (const auto& d : v.divergences) addSentence(snap.note, orch::divergenceText(d, v.translation));
+                if (v.lengthFit) addSentence(snap.note, mgl::lengthFitText(*v.lengthFit));  // MG-1978
                 addSentence(snap.note, planReviewNote(v.flags, v.translation, v.repair));  // MG-1982
             }
             break;

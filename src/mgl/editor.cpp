@@ -14,6 +14,7 @@
 #include "midigenesis/mgl/fixits.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/lexer.h"
+#include "midigenesis/mgl/name_rules.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/plan_values.h"
 #include "midigenesis/theory/theory.h"
@@ -394,6 +395,8 @@ PlanCheck checkPlan(std::string_view text, const Composition* base) {
                 out.preview->ok = false;
             }
         }
+        // MG-1970: invisible code points in the title and reserved names, as warnings (ok and exit codes unchanged).
+        for (auto& d : nameDiagnostics(nameFindings(*out.document))) out.preview->diagnostics.push_back(std::move(d));
         out.diagnostics.insert(out.diagnostics.end(), out.preview->diagnostics.begin(), out.preview->diagnostics.end());
     }
     boundDiagnostics(out.diagnostics);  // MG-166: bounded and sanitized like the CLI

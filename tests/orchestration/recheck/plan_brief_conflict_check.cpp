@@ -34,7 +34,7 @@ MG_TEST_MAIN(r6_plan_brief_conflict_check) {
     std::printf("no approval: %s\n", planValueDecisionsJson(d).dump().c_str());
 
     // Unknown approval name: refused, nothing adopted.
-    auto bad = planValueDecisions(check.divergences, {"key"});
+    auto bad = planValueDecisions(check.divergences, {"keys"})  /* MG-1966: key is a field */;
     PB_CHECK(!bad.ok() && bad.error().code == kAcceptPlanValueFieldCode);
     std::printf("unknown field refused: %s\n", bad.error().message.c_str());
 
