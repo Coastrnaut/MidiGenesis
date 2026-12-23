@@ -504,7 +504,8 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     if (options.variant != WorkflowVariant::Offline && !options.providers)
         return R::fail("orch.fullsong.provider", "the provider variants need a provider factory (scripted mocks unless an approved budget exists)");
     SharedBudget budget(options.budget, options.clock);  // MG-1631: the time limit counts from the start of the compose
-    auto ref = options.request ? gen::composeSong(*options.request) : offlineReference();
+    gen::ComposeReport made;
+    auto ref = gen::composeSong(options.request ? *options.request : referenceStudyRequest(), &made);
     if (!ref.ok()) return R::fail("orch.fullsong.reference", ref.error().message);
     const Composition reference = std::move(ref).take();
     const std::vector<StudyWindow> windows = studyWindows(reference);
@@ -761,6 +762,14 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
         }
     }
 
+    // MG-4274: what the generator said holds for the windows it filled; a provider's window and one not written have no engine.
+    report.engineSwaps = gen::engineSwaps(made);
+    for (const auto& w : windows) {
+        const WindowReport& r = records[w.key];
+        if (r.provider || (r.outcome != JobOutcome::Merged && r.outcome != JobOutcome::Analysis))
+            gen::writeOverEngineSwaps(report.engineSwaps, w.track, w.fromBar, w.toBar, {});
+    }
+
     // ---- final draft and review ----
     const ws::Snapshot finalDraft = base.value();
     report.finalBranch = finalDraft.branch.name;
@@ -784,6 +793,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
         cc.options.patience = 1;
         cc.options.margin = 0.0;
         cc.options.seed = 1;
+        cc.engineSwaps = &report.engineSwaps;
         auto cr = DurableCritiqueLoop(service).run(cc);
         if (!cr.ok()) return cr.error();
         report.critiqueStop = cr.value().stop ? cr.value().stop->stop : std::string("unfinished");

@@ -23,6 +23,14 @@ target_link_libraries(ai_song_flow_check PRIVATE mg_core)
 mg_apply_flags(ai_song_flow_check)
 add_test(NAME core.ai_song_flow COMMAND mg_core_tests ai_song_flow_check)
 set_tests_properties(core.ai_song_flow PROPERTIES PASS_REGULAR_EXPRESSION "ai_song_flow_check: OK" TIMEOUT 300)
+# MG-3986: an edited key or section name of a plan is used in full or refused; a renamed section keeps its details (Qt-free).
+mg_test_program(mg_core_tests plan_edit_check core_standalone/plan_edit_check.cpp)
+target_link_libraries(plan_edit_check PRIVATE mg_core)
+mg_apply_flags(plan_edit_check)
+foreach(_mg_edit key section)
+    add_test(NAME ai.plan_edit_${_mg_edit} COMMAND mg_core_tests plan_edit_check ${_mg_edit})
+    set_tests_properties(ai.plan_edit_${_mg_edit} PROPERTIES PASS_REGULAR_EXPRESSION "plan_edit_check: OK" TIMEOUT 300)
+endforeach()
 
 if(MIDIGENESIS_BUILD_QT AND TEST test_ai_song_flow)
     # The flow test opens on-disk song workspaces in temporary folders and runs the composer roles in a studio window.

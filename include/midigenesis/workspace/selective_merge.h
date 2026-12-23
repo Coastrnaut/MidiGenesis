@@ -196,7 +196,7 @@ std::vector<std::pair<StableId, StableId>> placeWholeTracks(RevisionEnvelope& me
                                                             const std::vector<WholeTrackAnswer>& answers);
 
 // Sets what stands beside the tracks in the metadata of the song: whether the sound of a track is only for listening (MG-3552), and
-// which engine wrote which bars (MG-2232). Both follow the version that each track or bar of `merged` really came from; a track that is
+// which engine was asked for which bars (MG-2232). Both follow the version that each track or bar of `merged` really came from; a track that is
 // gone takes both along, and locked bars keep theirs. `trackAnswers`: the side chosen for each track with a conflict. To be called when
 // the notes and tracks of `merged` are complete.
 void setTrackFacts(Composition& merged, const StagedMerge& staged, const std::map<StableId, MergeSide>& trackAnswers);

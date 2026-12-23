@@ -162,7 +162,7 @@ private slots:
         {
             QSettings s(d.filePath("settings.ini"), QSettings::IniFormat);
             NetworkSettings n;
-            n.mode = NetworkMode::LocalOnly;
+            n.mode = NetworkMode::ApprovedRemote;  // MG-4279: Local only refuses Claude Code
             saveNetworkSettings(s, n);
             s.sync();
         }

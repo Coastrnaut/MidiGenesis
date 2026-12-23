@@ -22,6 +22,7 @@
 #include "midigenesis/workspace/compile_recall.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/lock_rule.h"
 #include "midigenesis/workspace/revision_graph.h"
 #include "midigenesis/workspace/scope_check.h"
 #include "midigenesis/workspace/store.h"
@@ -139,6 +140,10 @@ struct ChangeRequest {
     // MG-2887: kind approval only: the draft version the approved content came from (ws.service.draft_source
     // otherwise, or when that version does not exist). Recorded with its content hash; absent: unchanged behaviour.
     std::optional<RevisionId> draftSource;
+    // MG-3938: Allowed says that this is the person's own step in the studio, which may mute, solo or group a locked track.
+    // It counts only for the person in an interactive program and for the kinds manual_edit, lock_change, undo, redo and
+    // restore; everywhere else the lock check stays strict. Never stored.
+    ListeningAids listeningAids = ListeningAids::Strict;
     // MG-3053: kind mgl_compile only: the exact compiled input and its source identity, recorded with the event digest
     // of the proposed score (ws.service.recall otherwise or when invalid). Absent: unchanged behaviour.
     std::optional<CompileRecall> recall;
@@ -229,6 +234,9 @@ struct NamedVersion {
 };
 // Trims ASCII spaces; 1..128 bytes of valid UTF-8 without control characters. Errors: ws.version.name.
 Result<std::string> normalizeVersionName(std::string_view name);
+// MG-4114: the active version names of one reader snapshot, in naming order (the fold namedVersions() uses), for readers
+// that cannot open a service on a damaged song.
+Result<std::vector<NamedVersion>> versionNamesOf(StoreReader& rd, const WorkspaceId& workspace);
 
 // MG-388 candidate promotion to a named alternative: the person keeps an assistant's saved candidate version (author
 // agent:<role>) as a new alternative branch whose head and fork point are that very version, optionally naming it, with
@@ -298,9 +306,9 @@ public:
     // Errors: those of commit(); ws.service.sequence (no request, or requests naming different branches);
     // ws.service.noop when no request changes anything.
     Result<std::vector<CommitResult>> commitSequence(std::vector<ChangeRequest> requests, const Actor& caller);
-    // Appends the content of `target` as a new version of `branch` (kind Restore, Undo or Redo).
+    // Appends the content of `target` as a new version of `branch` (kind Restore, Undo or Redo). `aids`: ChangeRequest.
     Result<CommitResult> restore(std::string_view branch, std::string_view baseToken, std::string_view target, ChangeKind kind,
-                                 std::string reason, const Actor& caller);
+                                 std::string reason, const Actor& caller, ListeningAids aids = ListeningAids::Strict);
 
     // New branch whose head is `from` (revision id or branch name/id). Kind Draft or Alternative.
     // Errors: ws.service.name (empty, too long, control characters, duplicate), ws.service.revision, ws.service.branch.

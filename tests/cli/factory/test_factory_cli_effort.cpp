@@ -208,8 +208,19 @@ MG_TEST_MAIN_ARGS(factory_cli_effort, int argc, char** argv) {
     // FR-008: the listing never changes the plan: the same high arm plans to the same hash under either listing
     check(shortList.planSha == highPlan && highPlan.size() == 64, "no_level/high: the plan hash equals the high arm's under the full listing");
     // The studio path keeps not_controlled_by_cli when the flag is missing: an arm without effort is not refused by any help
+    // MG-4116 (lead ruling 2026-12-23): an arm without effort whose help cannot be read twice, with no stored help of
+    // the program (the stand-in uses none), is refused naming the needed flags (before: it ran unchecked); a help that
+    // fails once and answers the second time runs; a help without a required flag is refused naming it.
     const Cell noneFail = oneCell(base, "planted-fail-none", QString(), "fail");
-    check(replied(noneFail) && !noneFail.args.contains("--effort"), "fail/no effort: runs without --effort");
+    check(noneFail.code != 0 && noneFail.err.contains("cli.flags_missing") && noneFail.err.contains("could not be confirmed") &&
+              noneFail.err.contains("--no-session-persistence") && !noneFail.sent,
+          "fail/no effort: refused with cli.flags_missing, zero sends");
+    const Cell noneOnce = oneCell(base, "planted-fail-once-none", QString(), "fail_once:" + base + "/help-failed-once");
+    check(replied(noneOnce) && !noneOnce.args.contains("--effort"), "fail_once/no effort: read again, runs without --effort");
+    const Cell lacking = oneCell(base, "planted-no-flag-none", QString(), "no_flag:--no-session-persistence");
+    check(lacking.code != 0 && lacking.err.contains("cli.flags_missing") && lacking.err.contains("does not list --no-session-persistence") &&
+              !lacking.sent,
+          "no_flag/no effort: refused naming --no-session-persistence, zero sends");
 
     // FR-003, US2/1 (MG-3915 re-check G3): rerun and interleave refuse too, and the refusal comes before consent.
     const QString ws = QStringLiteral(MG_WS_EXE), fake = QStringLiteral(MG_FAKE_CLAUDE);
@@ -230,6 +241,15 @@ MG_TEST_MAIN_ARGS(factory_cli_effort, int argc, char** argv) {
     armFile(g + "/high.json", "high");
     write(g + "/pool.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1},)"
                             R"({"number":2,"title":"Two","brief":"a second funk song","seed":2}]})");
+    {  // MG-4116 FR-007: a run that does not use Claude Code is not stopped by a program whose help cannot be read, and sends it nothing
+        write(g + "/mock.json", R"({"schema":"mg.factory.mock/1","default":{"text":"SONG \"m\"\nEND OF SONG\n"}})");
+        write(g + "/mockarm.json", R"({"schema":"mg.factory.arm/1","route":"mock","model":"m","mock":"mock.json"})");
+        const QString sent = g + "/mock-fake-record.json";
+        const Out r = run(ws, {"factory", "run", "--arm", g + "/mockarm.json", "--pool", g + "/pool.json", "--run", g + "/mockRun", "--fake-claude", fake},
+                          {"FAKE_CLAUDE_HELP=fail", "FAKE_CLAUDE_RECORD=" + sent});
+        check(r.code == 0 && !(r.err + r.out).contains("cli.flags_missing"), "a run without Claude Code goes on: " + (r.err + r.out).left(600).toStdString());
+        check(QDir(g + "/mockRun/cells/002/attempt-1").exists() && !QFile::exists(sent), "both songs are answered and none goes to Claude Code");
+    }
     {  // before consent: a planned run without consent is refused for its effort, not asked for consent
         const QString runDir = g + "/noConsent";
         check(run(ws, {"factory", "plan", "--arm", g + "/max.json", "--pool", g + "/pool.json", "--run", runDir}).code == 0, "before consent: plan");

@@ -276,6 +276,14 @@
       "value": "extensions run inside the studio host only"
     },
     {
+      "coverage": "studio",
+      "id": "action:actionFitLyric",
+      "kind": "action",
+      "name": "Fit words to melody",
+      "task": "song",
+      "value": "lyric fit"
+    },
+    {
       "coverage": "none",
       "id": "action:actionFocusEditor",
       "kind": "action",
@@ -874,6 +882,14 @@
       "name": "Keyboard shortcuts",
       "task": "settings",
       "value": "studio setting; headless commands take their options per call"
+    },
+    {
+      "coverage": "studio",
+      "id": "dialog:LyricFitDialog",
+      "kind": "dialog",
+      "name": "Fit words to melody",
+      "task": "song",
+      "value": "lyric fit"
     },
     {
       "coverage": "studio",
@@ -2690,6 +2706,12 @@
     {
       "coverage": "mcp",
       "matched": "score.*",
+      "tool": "score.form",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "score.*",
       "tool": "score.harmony",
       "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
     },
@@ -2787,7 +2809,7 @@
       },
       "ia": {
         "none": 107,
-        "studio": 48
+        "studio": 50
       },
       "legacy": {
         "legacy": 103,
@@ -2795,15 +2817,15 @@
         "studio": 21
       },
       "mcp": {
-        "mcp": 79,
+        "mcp": 80,
         "planned": 3,
         "studio": 20
       }
     },
     "experiments": 18,
-    "ia": 155,
+    "ia": 157,
     "legacy": 129,
-    "mcp": 102,
+    "mcp": 103,
     "unmapped": 0,
     "violations": 0
   }

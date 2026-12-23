@@ -96,7 +96,7 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     route_->addItem(tr("Offline engine (no model)"), int(ContextRoute::Offline));
     const QString providerLabel = provider_.seam ? tr("Connected model: %1%2").arg(provider_.model.isEmpty() ? provider_.profile : provider_.model,
                                                                                  provider_.mock ? tr(" (mock)") : QString())
-                                                 : tr("Connected model (none available)");
+                                                 : noProviderLabel();
     route_->addItem(providerLabel, int(ContextRoute::Provider));
     route_->setCurrentIndex(base_.route == ContextRoute::Provider ? 1 : 0);
     route_->setAccessibleName(tr("Route"));
@@ -185,7 +185,7 @@ bool ContextActionDialog::refreshPreview() {
     const ContextActionRequest req = request();
     if (req.route == ContextRoute::Provider && !provider_.seam) {
         previewBox_->setPlainText(tr("No preview: no provider is connected.\n\nNothing has been stored or sent."));
-        status_->setText(tr("No provider is available. Choose the offline engine to do this without a model."));
+        status_->setText(noProviderStatus());
         return false;
     }
     SessionService sessions(song_->store());
@@ -195,7 +195,7 @@ bool ContextActionDialog::refreshPreview() {
         const QString why = QString::fromStdString(p.error().message);
         previewBox_->setPlainText(tr("No preview: %1\n\nNothing has been stored or sent.").arg(why));
         if (p.error().code == "ctx.provider_unavailable")
-            status_->setText(tr("No provider is available. Choose the offline engine to do this without a model."));
+            status_->setText(noProviderStatus());
         else
             status_->setText(tr("Not available: %1").arg(why));
         target_->setText(tr("(not resolved)"));
@@ -252,5 +252,16 @@ bool ContextActionDialog::createCandidates() {
 
 QString ContextActionDialog::previewText() const { return previewBox_->toPlainText(); }
 QString ContextActionDialog::statusText() const { return status_->text(); }
+
+QString ContextActionDialog::noProviderLabel() const {
+    if (provider_.unavailable.isEmpty()) return tr("Connected model (none available)");
+    return tr("Connected model (none: %1)").arg(provider_.unavailable);
+}
+
+QString ContextActionDialog::noProviderStatus() const {
+    if (provider_.unavailable.isEmpty())
+        return tr("No provider is available. Choose the offline engine to do this without a model.");
+    return tr("No model can be used: %1. Choose the offline engine to do this without a model.").arg(provider_.unavailable);
+}
 
 }  // namespace mg::gui

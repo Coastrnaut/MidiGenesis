@@ -255,6 +255,7 @@ void addStorageCommands(Registry& r);  // MG-4263: storage cleanup (src/cli/stud
 void addPlanCommands(Registry& r);
 void addPartCommands(Registry& r);  // MG-3521, MG-1663: part add, part alternatives (studio_part.cpp)
 void addEditCommands(Registry& r);  // MG-689: edit apply, lock add/remove/list (studio_edit.cpp)
+void addLyricCommands(Registry& r);  // MG-4123: lyric fit (studio_lyric.cpp)
 void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.cpp)
 // MG-720 (R6-011): lab arm|plant|detect|rank|critic-ablation|critique-loop|qd|retry (src/cli/studio/studio_lab.cpp).
 void addLabCommand(Registry& r);
@@ -294,6 +295,7 @@ void addCritiqueS5aCommands(Registry& r);  // MG-1196: critique facts, critique 
 void addMglCommands(Registry& r);       // MG-751: mgl grammar|diagnostics|fuzz|roundtrip|validate|repair (studio_mgl.cpp)
 void addAutoCommands(Registry& r);      // MG-767: auto run|status|log|curve|faults|stop (studio_auto.cpp)
 void addAnalyzeFormScoreCommand(Registry& r);  // MG-920: analyze form-score (studio_analyze_form_score.cpp)
+void addAnalyzeFormReviewCommand(Registry& r);  // MG-4172: analyze form-review (studio_analyze_form_review.cpp)
 void addLabAttributesCommand(Registry& r);  // MG-923: lab attributes (studio_lab_attributes.cpp)
 void addLabSeamTableCommand(Registry& r);  // MG-921: lab seam-table (studio_lab_seam_table.cpp)
 void addLabLockCasesCommand(Registry& r);  // MG-922: lab lock-cases (studio_lab_lock_cases.cpp)
@@ -332,6 +334,10 @@ public:
     std::optional<std::string> baseRevision;
     // MG-690: a result object printed beside the error when the handler fails (the merge conflict report).
     std::optional<Json> errorResult;
+    // MG-4205: the text of a reply cut at the output limit (receivedReply(), studio_provider.h), set as soon as it is received.
+    // When the command fails for any reason, run() returns it: as result.received with --json, else between two marker lines
+    // on standard output. It is never stored in the song.
+    std::optional<Json> cutReply;
     // MG-686: the --seed that run() parsed (null when not given); plan commands compile with it (default 1).
     std::optional<std::uint64_t> seed;
     // MG-697: what the script commands record and need: the command table run() used, the --clock text as given, and

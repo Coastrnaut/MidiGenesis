@@ -602,6 +602,7 @@ Result<VerbCheck> checkVerbReply(const VerbRequest& req, const Composition* base
             chk.text = std::string(reply);
             return R(std::move(chk));
         }
+        chk.kind = ReplyKind::Fragment;  // also when it cannot be read: only Ask is answered with a text
         return checkSectionEdit(req, *base, b, std::move(chk));
     }
     if (!b.chart) {
@@ -609,6 +610,7 @@ Result<VerbCheck> checkVerbReply(const VerbRequest& req, const Composition* base
         chk.text = std::string(reply);
         return R(std::move(chk));
     }
+    chk.kind = ReplyKind::ChartFull;
     return checkGlobal(req, *base, *b.chart, std::move(chk));
 }
 

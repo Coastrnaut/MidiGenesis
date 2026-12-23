@@ -55,9 +55,24 @@ struct DispatchResult {
 // A mock or replay manifest carries payload_categories (from the request the provider received at send; [] when nothing
 // was sent), declared_categories, undeclared_categories, absent_categories, transport_attempts, network_objects and
 // transport_source; an offline manifest carries the last three.
+// MG-4205: a reply cut at the output limit: delivered with stop reason max_tokens, or failed with the code
+// response.truncated (how the Claude adapter reports a cut).
+bool replyIsCut(const ai::StructuredResponse& r);
+// MG-4205: the cut reply of a refused dispatch, {text, bytes, sha256, stop_reason, turn}, from its manifest and the text that
+// dispatchProvider gave through receivedOnError; null when the provider returned no reply (response.truncated).
+Json receivedReply(const Json& manifest, const std::string& text, int turn);
+// MG-4205: what the error message of a cut reply says about its text; true with and without --json.
+std::string cutReplyNote(const Json& received);
+
+// MG-4205: the manifest names the stop reason of a delivered reply (stop_reason, stop_reason_raw, cut). A reply cut at
+// the output limit (stop reason max_tokens, or the failure response.truncated) is refused first, as
+// studio.provider.reply_cut with outcome "cut", received_bytes and received_sha256; a reply that is exactly one code
+// fence around a JSON object is read as that object (fence_removed). When a delivered reply is refused (cut or not a
+// JSON object), `receivedOnError` gets its text; the manifest never holds text.
 Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& provider, const ai::StructuredRequest& req,
                                         const std::string& sessionLabel, Json* manifestOnError,
-                                        const std::vector<std::string>& declaredCategories = {"system", "user_text"});
+                                        const std::vector<std::string>& declaredCategories = {"system", "user_text"},
+                                        std::string* receivedOnError = nullptr);
 
 // MG-1281: the content categories of a request, in request order, as [{category, text}]: system, user_text,
 // tool_results, assistant_text, tool_calls, tool_definitions, output_schema. Empty texts add no entry.

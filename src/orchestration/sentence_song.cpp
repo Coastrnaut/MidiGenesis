@@ -277,6 +277,7 @@ Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& 
         endRun(service, run);
         return imp.error();
     }
+    run.songOnDraft = true;
     const auto check = chart::checkChart(text, run.dialect);
     run.check = chart::checkJson(check);
     std::string kept = text;

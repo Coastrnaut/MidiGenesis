@@ -81,6 +81,7 @@ DryRun dryRun(const mgl::Project& base, mgl::Transaction tx) {
         if (!rec.diagnostics.empty()) out.failure += ": [" + rec.diagnostics.front().code + "] " + rec.diagnostics.front().message;
         return out;
     }
+    out.engineSwaps = std::move(rec.engineSwaps);
     out.locks = lockViolations(base.score, out.project.score);
     if (!out.locks.empty()) {
         out.failure = "the dry run would alter locked material (" + out.locks.front() + ")";
@@ -117,6 +118,7 @@ DryRun planDryRun(const mgl::Project& base, const mgl::Document& plan, std::uint
             }
         return out;
     }
+    out.engineSwaps = mgl::engineSwaps(c);
     out.project.plan = plan;
     out.project.score = std::move(*c.composition);
     out.locks = lockViolations(base.score, out.project.score);

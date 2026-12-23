@@ -10,6 +10,8 @@
 #include <sstream>
 
 #include "midigenesis/ai/budget_journal.h"
+#include "midigenesis/ai/privacy.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 
@@ -284,6 +286,7 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
     out.callRecordId = id;
     out.providerCalled = true;
     const StructuredResponse r = provider_->send(requestFor(o_, text));  // exactly one call; never repeated here
+    out.reply = r.text;  // MG-3939: shown in the window, never stored by this route
     out.usage = r.usage;
     SettleOutcome settle = SettleOutcome::Uncertain;
     std::int64_t charge = 0;
@@ -291,15 +294,28 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
         const CostEstimate c = estimateCost(r.usage, o_.prices, o_.model);
         if (c.known && ceilMicros(c.amount) >= 0) out.costMicros = ceilMicros(c.amount);
     }
-    if (cancelled_) {
+    // MG-4227: the studio retires this route when the settings change (Offline, for example), and that cancels the call too. An
+    // answer that was complete all the same is paid for and kept, and a stop by the network mode keeps its own words. The person's
+    // own Cancel, and any other cancelled call, ends as cancelled.
+    const bool endsCancelled = cancelled_ && (!retired() || (!r.ok && r.failure.kind == FailureKind::Cancelled));
+    if (endsCancelled) {
         out.cancelled = true;
         out.outcome = "cancelled";
         out.failureCode = "route.api.cancelled";
         settle = SettleOutcome::Uncertain;  // it may have reached the provider: held, never resent
+    } else if (r.ok && r.stopReason == StopReason::MaxTokens) {
+        // MG-4048 x MG-4131: a reply cut at the output limit was received and paid for, but it is not used (the words of
+        // MG-4205); the call record keeps its code, usage and served model, and nothing is sent again.
+        out.outcome = "failed";
+        out.failureCode = "route.api.reply_cut_off";
+        out.failureText = "the AI reply was cut at the output limit and was not used; nothing was sent again";
+        if (out.costMicros) {
+            settle = SettleOutcome::Charged;
+            charge = *out.costMicros;
+        }
     } else if (r.ok) {
         out.ok = true;
         out.outcome = "ok";
-        out.reply = r.text;
         if (out.costMicros) {
             settle = SettleOutcome::Charged;
             charge = *out.costMicros;
@@ -308,6 +324,12 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
         out.failureCode = r.failure.code.empty() ? std::string("ai.provider.failed") : r.failure.code;
         out.failureText = r.failure.message;
         settle = settleFor(r.failure);
+        // MG-4131: a reply the chain refused after it arrived (response.*, provider.malformed) was paid for: booked as
+        // charged when its cost is known, not as uncertain.
+        if ((out.failureCode.rfind("response.", 0) == 0 || out.failureCode == "provider.malformed") && out.costMicros) {
+            settle = SettleOutcome::Charged;
+            charge = *out.costMicros;
+        }
         if (settle == SettleOutcome::SpendRefused) {
             out.outcome = "spend_refused";
             std::lock_guard<std::mutex> l(m_);

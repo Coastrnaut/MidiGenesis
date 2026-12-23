@@ -6,6 +6,7 @@
 
 #include <algorithm>
 
+#include "midigenesis/ai/budget.h"  // MG-4051: failedBeforeSending
 #include "midigenesis/qt/payload.h"
 #include "midigenesis/qt/transport_counters.h"
 
@@ -186,6 +187,7 @@ mg::ai::ProviderResponse ProviderChain::complete(const std::string& system, cons
     out.text = r.text;
     out.model = r.ok ? r.model : planModel_;
     out.error = r.ok ? std::string() : mg::ai::describeFailure(r.failure);
+    out.sent = r.ok || !mg::ai::failedBeforeSending(r.failure);  // MG-4051: a local refusal left nothing on the wire
     return out;
 }
 
@@ -306,6 +308,11 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         if (o.claude) o.claude->payloadGate = payloadGateFor(o.payloadApproval);
         else if (o.local) o.local->payloadGate = payloadGateFor(o.payloadApproval);
     }
+    // MG-2335: the live network settings source reaches the adapter's transport.
+    if (o.liveNetwork) {
+        if (o.claude && !o.claude->liveNetwork) o.claude->liveNetwork = o.liveNetwork;
+        else if (o.local && !o.local->liveNetwork) o.local->liveNetwork = o.liveNetwork;
+    }
     AdapterSpec spec;
     spec.kind = o.local ? ProviderKind::LocalCompatible : ProviderKind::Claude;
     spec.claude = o.claude ? &*o.claude : nullptr;
@@ -394,6 +401,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     {
         auto b = std::make_unique<BudgetedProvider>(*cur, limits, std::move(o.prices), std::move(o.approver));
         b->setDefaultModel(chain->planModel_);
+        if (o.budgetSession) b->continueFrom(o.budgetSession->used);  // MG-4280
         // RP-179 C12-R1: a real adapter at a non-loopback destination is billable; without a price it needs the
         // person's recorded approval (budget.price_missing otherwise, nothing sent).
         // MG-1208 (owner Q3): the CLI backend runs on the person's Claude Code subscription; not billable per token.

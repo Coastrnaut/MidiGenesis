@@ -75,17 +75,17 @@ AI generation and choose an explicitly allowlisted HTTPS provider such as the Cl
 
 #### What it does today
 
-- **Engines.** <!--count:strategies-->292 catalog strategies (melody, harmony, counterpoint and canon, rhythm and
+- **Engines.** <!--count:strategies-->299 catalog strategies (melody, harmony, counterpoint and canon, rhythm and
   groove, bass, accompaniment, arpeggio, mathematical, stochastic, automata, spectral, form, orchestration,
   expression, transitions) and <!--count:presets-->59 genre profiles. See the [engines guide](guides/engines.md).
 - **MGL.** A plan language with validator, formatter, compiler, decompiler, patches and previews
   ([MGL reference](mgl/README.md)); MGL 1 has <!--count:mgl-constructs-->159 constructs.
-- **Evaluation.** <!--count:metrics-->118 explained metrics with calibration, multiobjective ranking and an evaluation
+- **Evaluation.** <!--count:metrics-->153 explained metrics with calibration, multiobjective ranking and an evaluation
   view ([metrics](guides/engines.md#reference-metrics)); evolution, mutation and crossover catalogs and resumable campaigns.
 - **Language models (optional).** Claude over the official API, or a local OpenAI-compatible server such as
   LM Studio, plan pieces that MidiGenesis' own engines then compose; budgets, consent, privacy filtering, audit and
   replay apply ([API and MCP setup](mcp/README.md#api-and-mcp-setup)). A real local-model run is recorded (MG-128).
-- **MCP.** A stdio MCP server with <!--count:mcp-tools-->89 tools for inspection, generation, harmony, melody,
+- **MCP.** A stdio MCP server with <!--count:mcp-tools-->102 tools for inspection, generation, harmony, melody,
   rhythm, arrangement, evaluation, evolution, transactional edits and export, behind explicit grants.
 - **Studio.** Timeline, piano roll, chords, tracks with mute, solo and locks, transport, variations, library, MGL
   editor, evaluation dock, provider settings, instrument preview with a user-installed FluidSynth and an approved
@@ -104,15 +104,10 @@ AI generation and choose an explicitly allowlisted HTTPS provider such as the Cl
 #### Status
 
 **Research preview**, version 0.1.0, native Windows x64. **No release has been published: distribution is on hold**
-(owner decision OD-4); nothing is tagged or uploaded. The latest declared round in
-[`.autonomy/ledger.json`](../.autonomy/ledger.json) is <!--status:round-->Round 6 (the Paper v2 evidence pack, MG-644..MG-869,
-[Round 6 plan](lab/engineering/autocreator.md), entries in
-[round6-plan.md](lab/engineering/rounds/round6/round6-plan.md)); the ledger holds
-<!--status:records-->869 cumulative records: 136 Round 1, 165 Round 2, 280 Round 3 (Studio 2.0,
-[archived plan](lab/engineering/rounds/archive/autocreator-round3.md)), 30 Round 4 (the AI-first studio: 29 plan
-features and the owner amendment MG-611), 32 Round 5 ([Round 5 plan](lab/engineering/rounds/round5/round5-plan.md))
-and 226 Round 6 (184 planned plus 8 end-user fixes MG-828..MG-835 from the RP-178 audit and 34 C++/CMake tooling features MG-836..MG-869). Rounds 2 to 5 are implemented and gated and Round 6 is active; two Round 1 records
-are blocked (MG-010 withdrawn by the owner, MG-135 the release candidate on hold). Every feature with its tests and
+(owner decision OD-4); nothing is tagged or uploaded. The latest round and the number of records are in the
+[status part of the README](../README.md#status), and the state of each feature is in
+[`.autonomy/ledger.json`](../.autonomy/ledger.json). Two Round 1 records are blocked (MG-010 withdrawn by the owner,
+MG-135 the release candidate on hold). Every feature with its tests and
 evidence is listed in [feature evidence](lab/engineering/reports/feature-evidence.md), the owner's open decisions in the
 [owner review](lab/engineering/rounds/round2/owner-review.md), the per-area engineering verdict in the
 [release readiness report](../tests/resources/generated/engineering/release/release-readiness.md), and the package, Qt modules and legal holds in
@@ -123,7 +118,7 @@ its latest recorded verdict is in the release readiness report.
 
 | Area | State |
 |---|---|
-| Still in progress | Round 6 is active and most of its features are still pending ([Round 6 plan](lab/engineering/rounds/round6/round6-plan.md)); Rounds 4 and 5 are complete in the ledger; see the live feature evidence |
+| Still in progress | The ledger names every feature that is open, blocked or parked; much of the backlog is not started |
 | Real provider runs | Owner-approved smoke runs with Claude and local Qwen are recorded (MG-181, MG-298, MG-496), and the owner-approved plan-only versus tool-use full-song comparison with both (MG-375) is recorded as measurements only, with no quality claim; no listening was done |
 | Musical quality | Metrics are explained estimates, not judgements; no listening study was run and none is claimed |
 | DAW import | REAPER 7.86 import observed (MG-104, MG-295); other DAWs are not checked. See [DAW compatibility](guides/professional.md#reference-daw-compatibility-mg-104) |
@@ -206,9 +201,9 @@ repository, how a feature is made and where the documentation lives. The details
 
 #### 1. Build and test
 
-MidiGenesis targets native Windows x64 only: MSVC, CMake presets and Qt 6 (`msvc20xx_64` kit). WSL, MinGW and
-32-bit kits are refused at configure. Prerequisites and every build output are listed in
-[docs/guides/build.md](guides/build.md).
+MidiGenesis builds with CMake presets and Qt 6. Native Windows x64 with MSVC (`msvc20xx_64` kit) is the primary platform.
+Linux x64 (GCC or Clang) and macOS arm64 (AppleClang) are development platforms. MinGW and 32-bit kits are refused at
+configure. Prerequisites and every build output are listed in [docs/guides/build.md](guides/build.md).
 
 ```powershell
 cmake --preset windows-msvc
@@ -226,8 +221,8 @@ ctest --preset windows-msvc-release
 
 #### 2. Checks that guard the repository
 
-Most repository rules are Python checks registered in CTest. They need Python 3.10+ (standard library only, run
-with `python -I`) and no build:
+Most repository rules are C++ checks (`mg_repo_check`) registered in CTest, so they need a build. A few need
+Python 3.10+ (standard library only, run with `python -I`):
 
 ```powershell
 ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8

@@ -108,6 +108,9 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
     out.cancelled = o.cancelled;
     out.ok = o.ok;
     out.reply = o.reply;
+    out.replyFile = o.replyFile;
+    out.replyFileComplete = o.replyFileComplete;
+    out.onlyHere = true;  // MG-3939: on the API route nothing is stored by itself; everything is shown
     if (!o.ok && !o.cancelled) {
         out.failureCode = o.failureCode;
         out.failureText = o.failureText;

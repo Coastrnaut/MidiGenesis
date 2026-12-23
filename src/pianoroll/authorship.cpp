@@ -147,7 +147,8 @@ void AuthorshipTracker::reset() {
     result_ = {};
 }
 
-Result<NoteAuthorship> AuthorshipTracker::update(ws::WorkspaceService& service, std::string_view branch, const Composition* shown) {
+Result<NoteAuthorship> AuthorshipTracker::update(ws::WorkspaceService& service, std::string_view branch, const Composition* shown,
+                                                 const ws::ApprovalAuthorLookup& lookup) {
     // The person's edit not yet stored: unchanged notes keep their stored author, added or changed notes are the person's.
     auto withShown = [&](const NoteAuthorship& stored) -> NoteAuthorship {
         if (!shown || versions_.empty() || shown->tracks == versions_.back().song.tracks) return stored;
@@ -194,7 +195,13 @@ Result<NoteAuthorship> AuthorshipTracker::update(ws::WorkspaceService& service, 
         AuthoredVersion v;
         v.song = snap.value().envelope.score;
         if (m.authorType == ws::ActorKind::Agent || m.provider) v.author = NoteAuthor::Model;
-        else if (m.authorType == ws::ActorKind::User) v.author = NoteAuthor::Person;
+        else if (m.authorType == ws::ActorKind::User) {
+            v.author = NoteAuthor::Person;
+            if (const auto a = lookup ? lookup(m) : std::nullopt)  // MG-4146: an approval stored before the model was named
+                v.author = a->author == ws::StoredAuthor::Model     ? NoteAuthor::Model
+                           : a->author == ws::StoredAuthor::Unknown ? NoteAuthor::Unknown
+                                                                    : NoteAuthor::Person;
+        }
         else v.author = NoteAuthor::Unknown;
         if (m.target) {
             const std::string target = m.target->str();

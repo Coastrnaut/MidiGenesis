@@ -24,6 +24,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/generators/lyric_fit.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
@@ -669,6 +670,25 @@ int modeGolden(const fs::path& root, const fs::path& scratch, const fs::path& tr
                              mg::Composition next = bridge->head().envelope.score;
                              if (mg::analysis::markHook(next, part, 0, 4).ok())
                                  if (auto c = bridge->edit(std::move(next), "Mark hook"); c.ok())
+                                     if (auto s = b.service().snapshotAt(c->revision.str()); s.ok()) direct = s->revision.scoreHash;
+                         }
+                         return std::make_pair(r.result()["score_hash"].asString(), direct);
+                     }});
+    // MG-4123: Edit > Fit words to melody saves gen::fitLyricToTrack on the shown song as one gesture; the CLI commits the
+    // same envelope. The labels differ by design, so the score hash is compared.
+    cases.push_back({"lyric fit", [] {
+                         Fixture a, b;
+                         const auto part = a.head().envelope.score.tracks.front().id;
+                         RunOut r = studio({"studio", "lyric", "fit", "--track", std::to_string(part), "--lyrics", "'la-la 'la", "--base-revision",
+                                            a.head().revision.id.str()}, a.store);
+                         EXPECT(r.code == 0, "lyric fit through the CLI " + describe(r));
+                         auto svc = b.service();
+                         auto bridge = ws::DocumentBridge::attach(svc, "main");
+                         std::string direct = "?";
+                         if (bridge.ok()) {
+                             mg::Composition next = bridge->head().envelope.score;
+                             if (mg::gen::fitLyricToTrack(next, part, "'la-la 'la").ok())
+                                 if (auto c = bridge->edit(std::move(next), "Fit words to melody"); c.ok())
                                      if (auto s = b.service().snapshotAt(c->revision.str()); s.ok()) direct = s->revision.scoreHash;
                          }
                          return std::make_pair(r.result()["score_hash"].asString(), direct);

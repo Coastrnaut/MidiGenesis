@@ -42,6 +42,9 @@ public:
     ConnectionStatusIndicator* indicator() const { return indicator_; }
     // MG-587 seam: the Claude connection check (for example the models list with the stored key).
     void setClaudeChecker(Checker c) { claudeChecker_ = std::move(c); }
+    // MG-4286: used while no checker is set; asked on this thread for a new checker at every Retry, so that the check follows
+    // the account chosen by then.
+    void setClaudeCheckerSource(std::function<Checker()> s) { claudeCheckerSource_ = std::move(s); }
     // Test seam: replaces the local check (default: listCompatibleModels on the saved loopback endpoint).
     void setLocalChecker(Checker c) { localChecker_ = std::move(c); }
     // Applies one factory outcome (normally queued from the observer); public for tests.
@@ -80,6 +83,7 @@ private:
     QString settingsFile_;
     QPointer<ConnectionStatusIndicator> indicator_;
     Checker claudeChecker_;
+    std::function<Checker()> claudeCheckerSource_;
     Checker localChecker_;
     int checks_ = 0;
     qt::KeyTester keyTester_;

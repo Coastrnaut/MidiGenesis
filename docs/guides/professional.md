@@ -157,8 +157,24 @@ In a song workspace every change is a version, and nothing is ever deleted from 
 - **Tools > Storage and cleanup...** sets a storage budget, previews which stored candidates would be removed and
   removes exactly those. Versions are not removed.
 
-Manual edits are saved on their own, half a second after the last edit. If a save fails (disk full, permission), the
-song is not marked saved, paid work pauses, and **Edit > Retry save** tries again.
+Manual edits are saved on their own, half a second after the last edit. An edit you make while a save is running stays and
+is saved next. If a save fails (disk full, permission), the song is not marked saved, paid work pauses, and
+**Edit > Retry save** tries again. Your edits stay in the window meanwhile.
+
+A save can also be refused, for example because another window, an AI session or a command has stored a version of the song under
+your edit. The other version is never overwritten. What happens to your edit depends on what started the save:
+
+- **Something you clicked** (Save, Retry save, Apply, Approve, Redo, opening another song and so on): nothing else is done, your
+  edits stay in the window, and the message names them and the reason. **Edit > Save Recovery Copy...** keeps them in
+  a file. **Edit > Undo** takes them all out and shows the stored song. They are tried again with every later save, and
+  they are refused for as long as the reason lasts.
+- **Edit > Undo** as the first click after several quick edits: when another version was stored, only your last edit is taken back.
+  The others stay in the window, and the next Undo takes them out.
+- **The automatic save**, when no earlier edit was kept: the edit is taken back and a message names it, so you can make it again.
+
+If edits are still unsaved when you close the window, the studio asks first: try again, save a recovery copy, close anyway or
+stay. It cannot ask when Windows logs off or shuts down: the edits are tried once more, and those that are refused again are lost.
+After a crash, edits that were only in the window are lost too. Save a recovery copy first if you want to be safe.
 
 ### Backups and restore
 
@@ -192,8 +208,8 @@ When the last session of a song did not close normally, the studio checks it bef
 Recovery is tested by stopping the process abruptly (killing it), not with a real power cut.
 
 Classic `.mgproj` projects use a recovery journal instead: on start the studio asks *A recovery journal was found.
-Restore the last autosaved state?* **Yes** restores the newest valid snapshot; **No** discards the journal. More in
-[troubleshooting](troubleshooting.md).
+Restore the last autosaved state?* **Yes** restores the newest valid snapshot; **No** keeps the journal and the studio asks
+again at the next start; **Discard** deletes it after you confirm. More in [troubleshooting](troubleshooting.md).
 
 ## Alternatives
 
@@ -285,8 +301,11 @@ raw reports stay local. The 2026-12-01 REAPER run (SMF export version 2) is reco
     the written file, so REAPER and the file agree. The rewrite is reported, not silent: `SmfExportReport` lists each
     one and `midigenesis export` prints a `midi_rewritten:` line per rewrite (research mismatch item 10). Since MG-830
     every MIDI export path reports it the same way: `midigenesis generate --out`, `midi-export`, `mgl compile --out`,
+    `pipeline --out`, `preview --out`, `additive-compare --out`, `recipes compose --out` and `seam-preview --out` (these five
+    since MG-4193, as the message of the studio's generator browser),
     `midigenesis_ws export` and `album export` print an `export_report: <file> items=N` block on standard error
-    (`midi_rewritten:`, `midi_key_approximated:` and `export_drop:` lines; nothing when the file changed nothing), and
+    (`midi_rewritten:`, `midi_key_approximated:`, `midi_value_limited:` (MG-4193, a value outside its MIDI range written
+    as the nearest one), `midi_lyric_left_out:` (MG-4123, fitted syllables whose note has moved) and `export_drop:` lines; nothing when the file changed nothing), and
     the MCP tools `export.midi` and `song.export` return the same lines in the result field `export_report`.
 - SMF export version 3 (chore RP-178, 2026-12-04; current; files that differ from version 2 only, the REAPER runs above
   stay version 2 evidence):
@@ -463,7 +482,8 @@ midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME]
 
 Output: `DIR/NAME/` with `NAME.mid`, `stems/NN-<track>.mid`, `stems.json`, `daw_import_checklist.md`. An existing
 `DIR/NAME` is refused (exit 3), never overwritten; a failed export leaves nothing behind. Exit codes: 2 usage,
-3 I/O, 4 input not readable, 5 invalid map/lanes/composition. With default options the song file is byte-identical
+3 I/O (also an input that is missing or cannot be read), 4 an input that cannot be parsed, 5 invalid
+map/lanes/composition. With default options the song file is byte-identical
 to the regular MIDI export (`generate --out`), and repeated exports are byte-identical.
 
 #### Articulation maps
@@ -595,8 +615,11 @@ Windows error dialogs are suppressed during loading.
 
 ##### Limitations
 
-- Paths with non-ASCII characters may not be accepted by FluidSynth's SoundFont loader on Windows.
-- The CLI (`midigenesis`) is core-only and always uses the oscillator.
+- On Windows the studio tries several spellings of a SoundFont path with non-ASCII characters. If FluidSynth opens
+  none of them, the studio names the character that caused it (`soundfont.path_encoding`); move the file to a folder
+  whose path uses plain letters.
+- The CLI (`midigenesis`) is core-only and always uses the oscillator. `midigenesis_ws studio listen packet` can use
+  FluidSynth.
 - Audibility, sound quality and a check on your own speakers are for you to judge; MidiGenesis records only
   measured render facts.
 
@@ -831,10 +854,11 @@ step.
 
 Activate a track in the Tracks panel (arrow keys, then <kbd>Enter</kbd>), or press <kbd>Alt+Down</kbd> and
 <kbd>Alt+Up</kbd> in the roll to move to the next or previous visible, editable track. Other tracks are ghost context:
-visible, never editable or selectable. Hiding a layer is not muting it, and layer changes leave the song unchanged.
-Track colours are set in the Track manager panel and are a view preference, not part of the song. Choosing focus
-mode or the multi-track scope has no studio control yet; in the multi-track scope the studio asks you to confirm the
-tracks once with <kbd>Enter</kbd>, and every target track changes or none does.
+visible, but not editable or selectable, unless you use the **All tracks** button
+([all tracks for a moment](#all-tracks-for-a-moment)). Hiding a layer is not muting it, and layer changes leave the song
+unchanged. Track colours are set in the Track manager panel and are a view preference, not part of the song. When an edit
+covers several tracks the studio asks you to confirm the tracks once with <kbd>Enter</kbd>, and every target track changes
+or none does.
 
 Tested by `core.pianoroll_layers`, `core.pianoroll_ghosts`, `test_layered_roll_focus`, `test_layered_roll_multiedit`
 and `core.pianoroll_palette`.
@@ -872,15 +896,14 @@ Tested by `test_layered_roll_clipboard` and `core.pianoroll_clipboard`.
 
 #### Grid, snap, zoom and guides
 
-The status line shows the grid and snap. Holding Alt while dragging bypasses snapping for that one gesture; there is
-no separate snap switch yet. A quantize preview shows what would change and changes nothing. Zoom time with
+The status line shows the grid and snap. The **Snap** button switches snapping on or off; holding Alt while dragging does
+the opposite for that one gesture. A quantize preview shows what would change and changes nothing. Zoom time with
 <kbd>Ctrl+=</kbd> and <kbd>Ctrl+-</kbd>, rows with <kbd>Ctrl+Shift+=</kbd> and <kbd>Ctrl+Shift+-</kbd>; scroll an
 octave with <kbd>Page Up</kbd> and <kbd>Page Down</kbd>, a view width with <kbd>Ctrl+Page Up</kbd> or
 Down; <kbd>Z</kbd> fits the selection (or the song) and <kbd>X</kbd> fits the song. The mouse
 wheel scrolls, Shift+wheel scrolls in time, Ctrl+wheel zooms time at the pointer. The view changes; the song and the
 selection do not. Scale and chord guides (both off at first) and the drum-lane view of percussion tracks with General
-MIDI drum names are switched in the roll itself (keys K, J and Ctrl+Shift+D, which the keyboard map does not list yet);
-they only change the display.
+MIDI drum names are switched in the roll itself (keys K, J and Ctrl+Shift+D); they only change the display.
 
 Tested by `test_layered_roll_snap`, `test_layered_roll_navigation`, `test_layered_roll_guides` and
 `test_layered_roll_drums`.
@@ -1005,7 +1028,7 @@ Tested by `test_studio_history_search` and `core.workspace_history_search_standa
 
 #### Make every version again
 
-`midigenesis studio song replay --input SONG --json` makes every version of a branch again from the plan kept with it
+`midigenesis_ws studio song replay --input SONG --json` makes every version of a branch again from the plan kept with it
 and compares the notes. It names the first version that differs, with the part and the first event, and for each version
 its author, the model that answered and the build that saved it. A version without its own kept plan, for example a hand
 edit, is listed as not replayable. The command only reads. An exported song carries the same build data in

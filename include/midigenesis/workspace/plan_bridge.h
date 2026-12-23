@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/workspace/document_bridge.h"
 
@@ -49,8 +50,9 @@ struct PlanView {
 };
 PlanView planViewOf(const RevisionEnvelope& e);
 
-// True when two scores differ only in lock flags (notes, tracks, chords, sections), the plan mirror metadata and what the
-// song remembers about earlier merges (merge.numbers, merge.decided; MG-4263).
+// True when two scores differ only in locks (notes, tracks, chords, sections, bars; MG-3933), the plan mirror metadata, the
+// fitted words of parts (metadata lyric.track.*, MG-4123; they change no note) and what the song remembers about earlier
+// merges (merge.numbers, merge.decided; MG-4263).
 bool sameMusic(const Composition& a, const Composition& b);
 
 // The envelope of an explicit compile: `compiled` (the compiler's score over `base`) with the plan attached and the
@@ -71,6 +73,7 @@ struct CompileRequest {
     std::optional<std::string> sourceId;
     std::optional<bool> guardPadBass;  // MG-1544: orch::wb::loadPlan (unset = the setting stored with the song)
     std::vector<gen::PadBassRepair>* padBassRepairs = nullptr;  // MG-1544: receives what the guard repaired
+    std::vector<gen::EngineSwap>* engineSwaps = nullptr;  // MG-4278: receives where another engine played; empty after any refusal
 };
 // Parses, checks and compiles `source` with the existing compiler over the bridge head (locks kept or refused by the
 // compiler), then commits kind mgl_compile prepared against `baseToken`. Errors: ws.plan.too_large, ws.plan.invalid

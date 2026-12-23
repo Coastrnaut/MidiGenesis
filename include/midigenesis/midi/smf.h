@@ -1,6 +1,7 @@
 #pragma once
 // Standard MIDI File reader/writer (MG-014, MG-015, MG-016) and score conversion (MG-017).
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -24,6 +25,12 @@ struct RawTrack {
     std::vector<RawEvent> events;  // in file order; includes End Of Track
 };
 
+// MG-4264: a track after the last one that the header names.
+struct LeftOutTrack {
+    int number = 0;    // its place in the file, from 1
+    std::string name;  // readable, at most 128 bytes; empty when it has none or it cannot be read
+};
+
 struct SmfFile {
     int format = 1;
     int division = 480;  // PPQ (SMPTE division unsupported -> error)
@@ -35,6 +42,7 @@ struct SmfFile {
     // Set by readSmf: what it read past without using it (the tracks after the last one the header names, and the bytes after end
     // marks inside the tracks). Not written.
     std::size_t tracksLeftOut = 0;
+    std::vector<LeftOutTrack> leftOut;  // MG-4264: the first 256 of them
     std::size_t bytesLeftOut = 0;
     // MG-2742: set by readSmf with ReadLimits::acceptMissingEot: the 0-based tracks read to their chunk end without End Of
     // Track. The import reports each as import.missing_eot. Not written.
@@ -57,6 +65,9 @@ struct ReadLimits {
 };
 
 Result<SmfFile> readSmf(const std::vector<std::uint8_t>& bytes, const ReadLimits& limits = {});
+// MG-4264: names the tracks that were left out: `the file has 2 more tracks than its header names, not imported: "KEYS" (track 4), track 5`.
+// Empty when there are none.
+std::string leftOutTracksText(const SmfFile& file);
 // MG-1601: whether an error code of the reader means that the file is over one of its limits (the message then has both numbers).
 bool isOverLimit(const std::string& code);
 
@@ -133,13 +144,44 @@ struct SmfTuningGap {
     std::string trackName;
     int notes = 0;
 };
+// MG-4193: a value outside its MIDI range that the writer limited to the range (never cut to seven bits). Ranges:
+// program, controller number and value, channel and poly pressure 0..127; pitch bend -8192..8191; velocity 1..127;
+// release velocity 1..127 (0 = not set, written as 64 without a record; below 0 written as 64 with one).
+struct SmfValueLimit {
+    int track = 0;            // 0-based score track index
+    std::string trackName;    // the name, or the role name when empty
+    std::string kind;         // program, controller, controller number, pitch bend, channel pressure, poly pressure key,
+                              // poly pressure, velocity, release velocity
+    int number = -1;          // the controller number, the poly pressure key or the note key; -1 otherwise
+    StableId noteId = 0;      // velocity kinds only
+    Tick tick = 0;
+    std::string position;     // "bar.beat.tick", bar and beat from 1
+    int value = 0;            // as in the song
+    int written = 0;          // as in the file
+};
+// MG-4123 FR-008: a fitted syllable that is not in the file, because no note of its part starts at its place any more.
+struct SmfLyricGap {
+    int track = 0;            // 0-based score track index
+    std::string trackName;    // the name, or the role name when empty
+    Tick tick = 0;
+    int bar = 0;              // from 1
+    std::string text;         // the syllable
+};
 struct SmfExportReport {
     std::vector<SmfOverlapRewrite> rewrites;  // in track order, then in note order
     std::vector<SmfKeyApprox> keyApprox;      // MG-648: in conductor-track order (song key first, then key changes)
     std::vector<SmfTuningGap> tuningGaps;     // MG-1424: in track order; describe() names them after the rewrites
+    std::vector<SmfValueLimit> limited;       // MG-4193: in track order, then controls before notes
+    std::vector<SmfLyricGap> lyricsLeftOut;   // MG-4123: in track order, then in tick order
     // One line per rewrite, 1-based track number: "track 1 'strings' key 60: note 1 at tick 0 ends at tick 239
     // instead of 480 before note 2 at tick 240" (", which restarts at tick T instead of S" for a moved unison double).
     std::vector<std::string> describe() const;
+    // MG-4193: one line per limited value, "track 2 'GTR': controller 7 200 at tick 0 (1.1.0) written as 127" (a velocity:
+    // "track 1 'Keys': note 7 key 60 velocity 200 at tick 0 (1.1.0) written as 127"); at most 100, then "N more values limited".
+    std::vector<std::string> limitLines() const;
+    // MG-4123: one line per part with left-out syllables, "track 1 'Lead': 2 fitted syllables left out, no note starts at
+    // their place any more: ery (bar 1), call (bar 2)"; at most 50 syllables are named, then "and N more".
+    std::vector<std::string> lyricLines() const;
 };
 // Shared by the score and MG Chart writers. V3 pairs the standard signature with exact mode text when needed.
 void appendKeySignature(RawTrack& track, Tick tick, const KeySignature& key, SmfExportVersion version = SmfExportVersion::V3,
@@ -193,9 +235,26 @@ struct ImportReport {
     int releaseVelocities = 0;  // MG-1604: notes whose release velocity (neither 0 nor 64) a song cannot keep; openSong says it
     std::vector<StableId> tracksWithoutProgram;  // MG-3552: tracks for which the file names no program anywhere
     std::vector<ImportSourceTrack> sourceTracks;  // MG-2177: every created part and its SMF track, in creation order
+    // MG-4177: the parts whose role came from their file track name (RoleReading::NamesV2), in creation order; empty under
+    // ProgramV1. A part with a role mark is never here. MG-3974 reports the parts that are neither marked nor here as guessed.
+    std::vector<StableId> namedRoles;
+    // MG-4177 (FR-014): the parts whose name says drums or percussion but which play on another channel than 10 (NamesV2
+    // only; same order). A drum role is valid on channel 10 only (validateComposition), so such a part keeps the role of
+    // ProgramV1 and is told to the person; its notes and its channel stay.
+    std::vector<StableId> drumNamesOffChannel10;
     bool hasWarning(const std::string& code) const;
 };
 Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& report);
+// MG-4177 (specs/4177-mg-4177-import-role-from-own-names/contracts/role-reading.md): how a part with notes and no role mark
+// gets its role. ProgramV1 ("program_v1", today's reading and every reader's default): channel and program. NamesV2
+// ("names_v2", only the person's own import in the studio window): the role its file track name says, else as ProgramV1;
+// on channel 10 only a name that says drums or percussion counts, and such a name counts only there. The contract lists
+// every reader and its reading.
+enum class RoleReading { ProgramV1, NamesV2 };
+std::string roleReadingName(RoleReading r);
+// MG-4177: the role a file track name says: after trimming spaces and tabs at both ends and lower-casing the letters A to Z,
+// a role name (roleName), alone or followed by exactly one ' ', '_' or '-' and 1 to 3 digits. Anything else says nothing.
+std::optional<TrackRole> roleNamedByTrackName(const std::string& name);
 // MG-3581: import choices. keepEmptyLanes: a named track after the first (the conductor) of a format 1 file that gives no
 // score track becomes an empty lane at its place (instrument and channel of its program change, else of its role mark, else
 // channel 1 instrument 1; role from the role mark, else its name when that is a role name, else drums on channel 10, else
@@ -205,6 +264,8 @@ struct ImportOptions {
     // MG-3556: keep a note-off's release velocity (neither 0 nor 64) on its note. Off for every reader but the person's own
     // imports (the studio's MIDI import, midigenesis_ws import), so charts, analysis and checks read as before.
     bool keepReleaseVelocity = false;
+    // MG-4177: the role reading; ProgramV1 for every reader but the studio window's own import.
+    RoleReading roleReading = RoleReading::ProgramV1;
 };
 Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& report, const ImportOptions& options);
 

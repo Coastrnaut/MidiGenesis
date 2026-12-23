@@ -130,7 +130,7 @@ const std::vector<std::string>& armNames() {
 }
 
 Result<Composition> generateLikeCli(const std::string& prompt, std::uint64_t seed, std::optional<double> tempo, std::optional<std::string> preset,
-                                    ai::TempoWordRoute route) {
+                                    ai::TempoWordRoute route, gen::ComposeReport* made) {
     // The request `midigenesis generate --prompt T --seed S [--preset P] [--tempo B]` builds (src/cli/main.cpp
     // requestFrom), in the same order: plan from the prompt (no model), preset override, tempo override, seed.
     // MG-2603: requestFrom reads the prompt's tempo words before the plan, so this does too.
@@ -152,7 +152,7 @@ Result<Composition> generateLikeCli(const std::string& prompt, std::uint64_t see
     }
     if (tempo) r.tempo = *tempo;
     r.seed = seed;
-    return gen::composeSong(r);
+    return gen::composeSong(r, made);
 }
 
 namespace {
@@ -238,7 +238,9 @@ Result<ArmOutput> runArm(const ArmRequest& q) {
             tempoUsed = q.tempoHint;
             if (q.genreHint && gen::findPreset(*q.genreHint)) presetUsed = q.genreHint;
         }
-        comp = generateLikeCli(q.prompt, q.seed, tempoUsed, presetUsed, route);
+        gen::ComposeReport made;
+        comp = generateLikeCli(q.prompt, q.seed, tempoUsed, presetUsed, route, &made);
+        cell.engineSwaps = gen::engineSwaps(made);
     } else {
         bench::Prompt p{q.promptId, q.prompt, q.genreHint, q.tempoHint};
         cs = bench::constraintsForPrompt(p);
@@ -262,6 +264,7 @@ Result<ArmOutput> runArm(const ArmRequest& q) {
     j["bars"] = comp.value().totalBars();
     j["tracks"] = static_cast<std::uint64_t>(comp.value().tracks.size());
     j["notes"] = noteCount(comp.value());
+    gen::addEngineSwapList(j, cell.engineSwaps);  // MG-4274
     if (q.keyReport) j["key_report"] = keyReportJson(cs, comp.value());
     Json m = Json::object();
     m["arm"] = q.arm;

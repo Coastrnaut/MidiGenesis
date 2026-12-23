@@ -40,6 +40,7 @@ CliInvocation basicInvocation() {
     inv.model = "claude-opus-5-5";
     inv.systemPrompt = "You are a test system prompt.";
     inv.allowedTools = {"mcp__mgcell__score_summary", "mcp__mgcell__harmony_progression"};
+    inv.support.helpNotAsked = true;  // MG-4116: the command line alone is under test
     return inv;
 }
 
@@ -315,7 +316,7 @@ private slots:
         QVERIFY(!has(none.args->args, "--max-turns") && !has(none.args->args, "--effort"));
         QCOMPARE(QString::fromStdString(none.args->maxTurnsControl), QString("not_controlled_by_cli"));
         QCOMPARE(QString::fromStdString(none.args->effortControl), QString("not_controlled_by_cli"));
-        inv.support = {true, true};
+        inv.support.maxTurns = inv.support.effort = true;
         CliArgsResult both = buildCliArgs(inv);
         QVERIFY(has(both.args->args, "--max-turns") && has(both.args->args, "--effort"));
         const auto mt = std::find(both.args->args.begin(), both.args->args.end(), "--max-turns");

@@ -25,6 +25,7 @@ ShutdownReport gracefulShutdown(const ShutdownInputs& in, std::int64_t nowMs) {
             rep.failures.push_back(rep.edits->error.value_or(Error{"ws.autosave.flush", "the last edit was not stored"}));
         } else if (rep.edits->outcome == FlushOutcome::Refused && rep.edits->error) {
             rep.failures.push_back(*rep.edits->error);  // the workspace refused the edit itself: reported, not blocking
+            if (in.stopWhenTakenBack) return rep;
         }
     }
     // 3. running tasks of every session: the MG-357 restart rule, recorded by the session service (never dispatches).

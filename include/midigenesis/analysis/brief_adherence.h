@@ -50,6 +50,11 @@ struct AdherenceBrief {
     std::vector<RoleRange> roleRanges;             // MG-1054 brief field role_ranges (findings only)
     std::string chromaticism = "none";             // MG-1054 brief field chromaticism: none | passing | free
     std::vector<UnmeasuredAsk> unmeasured;         // MG-1445: asks no item measures, in report order
+    // MG-4254: the reading the prompt was read with (the brief's `reading` mark; absent = Earlier, as when it was stored)
+    // and whether the mark was there. A text typed now is a brief marked with ai::kNewestRequestReading.
+    ai::RequestReading reading = ai::RequestReading::Earlier;
+    bool readingMarked = false;
+    std::string promptText;  // the prompt as written (for the reading note)
     bool empty() const { return !prompt && !structure && roleRanges.empty() && chromaticism == "none" && unmeasured.empty(); }
 };
 
@@ -61,7 +66,10 @@ struct AdherenceBrief {
 //   required_roles, excluded_roles, motif_return, key}], replace the plan's), required_roles, excluded_roles,
 //   excluded_pitch_classes (0..11), energy_tolerance (>= 0); MG-1054: role_ranges ([{role, low, high}], MIDI 0..127,
 //   low <= high), chromaticism ("none" | "passing" | "free") and sections[].silent (boolean); MG-1445: asks (an array
-//   of 1..64 free-text asks, 1..200 characters each after trimming, listed as unmeasured: no metric measures them).
+//   of 1..64 free-text asks, 1..200 characters each after trimming, listed as unmeasured: no metric measures them);
+//   MG-4254: reading (a whole number from 2 to ai::kNewestRequestReading: how the prompt is read; absent = 1, the
+//   earliest reading, as a stored brief; other values adherence.brief.value). The report's prompt object names the
+//   reading and, for an unmarked brief that the newest reading reads differently, a reading_note.
 // Errors: adherence.brief.field (unknown field), adherence.brief.type, adherence.brief.value, adherence.brief.empty,
 // adherence.brief.plan (the plan object does not validate), adherence.brief.schema.
 Result<AdherenceBrief> adherenceBriefFromJson(const Json& j);
@@ -72,6 +80,12 @@ Result<AdherenceBrief> adherenceBriefFromMgl(std::string_view text);
 // Reads the brief from text: a JSON object (first non-space character '{') is a brief, unless it carries mgl_version
 // (an MGL JSON document); anything else is read as MGL text.
 Result<AdherenceBrief> adherenceBriefFromText(std::string_view text);
+// MG-4254: the brief object of a text typed now (`adherence --prompt`, the studio adherence card): {prompt, reading:
+// the newest reading}, read as a new song brief is planned.
+Json typedBriefJson(const std::string& text);
+// MG-4254: "" for a marked brief or one the readings read alike; else the note naming what the newest reading reads
+// differently (the words of ai::earlierReadingDifferences) and how to ask for it.
+std::string briefReadingNote(const AdherenceBrief& brief);
 
 // The adherence document: {schema, source, prompt: {score, hard_violations, items[...]}, structure: {score,
 // hard_violations, soft_violations, items[...]}, asks, note}; a part the brief does not state is left out.
@@ -108,6 +122,7 @@ struct AdherenceTargets {
     std::optional<double> lengthSeconds;  // brief/1 duration_seconds only
     std::optional<std::vector<SectionTarget>> sections;
     std::vector<std::pair<std::string, bool>> statedInText;  // sidecar only: field -> stated in the prose
+    std::optional<int> reading;  // MG-4254: the reading of a brief/1 prompt (absent: no prompt); the report's brief_reading
 };
 
 // A `midigenesis.r6.brief_targets.v1` sidecar (strict fields) or a `midigenesis.brief/1` object.

@@ -1,5 +1,6 @@
 #pragma once
-// MG-2232: which engine wrote which bars of a track, as a short text in the metadata of the song, under "engines.bars.<track id>":
+// MG-2232: which engine was asked for which bars of a track, as a short text in the metadata of the song, under
+// "engines.bars.<track id>" (another engine may have played: generators/engine_swap.h, MG-4278):
 //   "1-4=bass_root_fifth;5-8=bass_walking"   these bars, and nothing is known about the others
 //   "plan;5-8=bass_walking"                  as the plan of the song says, except these bars
 // Bars count from 1, both ends included, in order, without overlap. The plan language module reads it together with the plan
@@ -36,7 +37,7 @@ inline std::string engineRecordKey(StableId track) { return "engines.bars." + st
 // A song that was made from a plan has this metadata entry.
 inline constexpr const char* kPlanCompilerMetadata = "mgl.compiler";
 
-// Notes that `engine` wrote outside the plan tools, for bars from..to. A song without plan and record needs no record: its
+// Notes made by `engine` outside the plan tools, for bars from..to. A song without plan and record needs no record: its
 // track names its engine. A record that cannot be read is left alone.
 void noteEngineBars(Composition& song, StableId track, int from, int to, const std::string& engine);
 

@@ -359,7 +359,8 @@ struct ExpandOptions {
     bool writtenGrid = false;
     // MG-3747: write each lane's SOUND program (LANE program first, then the lane's own SOUND line, then SOUND KIT for the
     // dialect's drum lanes) as the tick-0 program change, and drop the CHART 3 "SOUND writes nothing" warning of each
-    // line applied. Off by default: only the chart exports (midi-export, chart.export_midi) switch it on.
+    // line applied (MG-4283: the warning of a line not used says that another line gives the program). Off by default: only
+    // the chart exports (midi-export, chart.export_midi) switch it on.
     bool soundPrograms = false;
 };
 

@@ -460,7 +460,7 @@ set_tests_properties(mcp.recipe_tools PROPERTIES PASS_REGULAR_EXPRESSION "recipe
 mg_test_program(mg_core_tests drum_feel_check "${CMAKE_CURRENT_LIST_DIR}/drum_feel/drum_feel_check.cpp")
 target_link_libraries(drum_feel_check PRIVATE mg_core)
 mg_apply_flags(drum_feel_check)
-add_test(NAME engines.drum_feel COMMAND mg_core_tests drum_feel_check)
+add_test(NAME engines.drum_feel COMMAND mg_core_tests drum_feel_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(engines.drum_feel PROPERTIES PASS_REGULAR_EXPRESSION "drum_feel_check: OK" TIMEOUT 300)
 # MG-1645: dotted beats in 6/8, 9/8 and 12/8. Written and compiled, not run.
 mg_test_program(mg_core_tests compound_metre_check core_standalone/compound_metre_check.cpp)
@@ -658,3 +658,9 @@ add_test(NAME backlog.r8_111.ac01 COMMAND mg_core_tests mg2384_motif_aliases ac0
 set_tests_properties(backlog.r8_111.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2384_motif_aliases ac01: OK" TIMEOUT 300)
 add_test(NAME backlog.r8_111.ac02 COMMAND mg_core_tests mg2384_motif_aliases ac02)
 set_tests_properties(backlog.r8_111.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2384_motif_aliases ac02: OK" TIMEOUT 300)
+# MG-4140: key pressure follows the lane's note map.
+mg_test_program(mg_core_tests lane_pressure_check core_standalone/lane_pressure_check.cpp)
+target_link_libraries(lane_pressure_check PRIVATE mg_core)
+mg_apply_flags(lane_pressure_check)
+add_test(NAME core.lane_pressure_follows_map COMMAND mg_core_tests lane_pressure_check)
+set_tests_properties(core.lane_pressure_follows_map PROPERTIES PASS_REGULAR_EXPRESSION "lane_pressure_check: OK")

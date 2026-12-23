@@ -617,6 +617,8 @@ public:
     // MG-563: the next commit() publishes the transaction and then reports ws.store.io (an uncertain outcome: the change
     // is stored although the caller sees a failure).
     void reportNextCommitFailedForTest();
+    // MG-4169: from now on every eventsFor() (readers and transactions) returns ws.store.io; other reads are unchanged.
+    void failSubjectReadsForTest();
     bool corruptBlobForTest(std::string_view hash, std::string bytes);
 
     struct State;

@@ -16,6 +16,7 @@
 #include <map>
 #include <optional>
 #include <optional>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -51,6 +52,7 @@ struct LlmEndpointConfig {
     // MG-1196: called once after the transport ran, with the exact body bytes and whether any of the request left this
     // program. Not called when the request was refused before the transport (nothing was sent). Never logged here.
     std::function<void(const QByteArray& body, bool requestSent)> onTransport;
+    NetworkSettingsSource liveNetwork;  // MG-2335: the person's current settings, judged before every request; empty = set-up only
 };
 
 // MG-168: the single guarded HTTP transport shared by every provider adapter. The MG-139 policy is evaluated
@@ -72,6 +74,7 @@ struct GuardedHttpRequest {
     int idleTimeoutMs = 0;
     std::function<bool()> shouldCancel;
     QByteArray method = "POST";  // MG-178: "POST" (JSON body) or "GET" (no body, e.g. GET /v1/models)
+    NetworkSettingsSource liveNetwork;  // MG-2335: empty = no live check (old route)
 };
 #if QT_CONFIG(ssl)
 // MG-170: peer verification on, TLS 1.2 or later; applied to every HTTPS provider request.
@@ -85,12 +88,16 @@ struct GuardedHttpResult {
     bool timedOut = false, cancelled = false, tooLarge = false, networkError = false;
     bool idleTimedOut = false;  // MG-175: no bytes for idleTimeoutMs while streaming
     bool stoppedByReader = false;  // MG-175: onChunk returned false (the reader had what it needed or failed)
+    // MG-4227: the person's current network settings (liveNetwork) refused the call while it was running, Offline for
+    // example: the call was stopped as a cancel is (what it sent stays sent and is never resent), with this refusal.
+    std::optional<PolicyDecision> liveRefusal;
     qint64 streamedBytes = 0;
     // RP-179 (C12-R3): the whole request body was handed to the connection (uploadProgress reached the body size).
     // A transport error after that has an uncertain outcome (net.uncertain_delivery): the request may have been
     // processed and charged, so it is recorded as sent and never resent.
     bool uploadComplete = false;
     bool uploadStarted = false;  // MG-1196: at least one byte of the request body was handed to the connection
+    bool getSent = false;        // MG-4227: a GET (no body) was handed to the connection
     // RP-179: Qt tried to resend the request after the connection dropped and the one-shot body refused the rewind
     // (QNetworkReply::ContentReSendError); also an uncertain outcome. A POST is never written twice.
     bool resendRefused = false;

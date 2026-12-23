@@ -8,9 +8,9 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 155 | none 107, studio 48 |
+| ia | 157 | none 107, studio 50 |
 | legacy | 129 | legacy 103, planned 5, studio 21 |
-| mcp | 102 | mcp 79, planned 3, studio 20 |
+| mcp | 103 | mcp 80, planned 3, studio 20 |
 | experiments | 18 | planned 1, studio 17 |
 
 Violations: 0. Unmapped: 0.
@@ -39,6 +39,7 @@ None.
 | action:actionExportPlannedMidi | action | Export MIDI file | studio | export |
 | action:actionExportProductionMidi | action | Export production MIDI | studio | export |
 | action:actionExtensions | action | Extensions | none | extensions run inside the studio host only |
+| action:actionFitLyric | action | Fit words to melody | studio | lyric fit |
 | action:actionFocusEditor | action | Focus on editor | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionFoldBottom | action | Fold bottom panels | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionFoldLeft | action | Fold left panels | none | visual, layout, theme or navigation action of the window; no musical state to script |
@@ -114,6 +115,7 @@ None.
 | dialog:ImportPreviewDialog | dialog | Import preview | none | studio commands open a song with --project DIR or --input FILE |
 | dialog:KeyboardReferenceDialog | dialog | Keyboard reference | none | help or about content; the same text is in docs/ |
 | dialog:KeyboardShortcutsDialog | dialog | Keyboard shortcuts | none | studio setting; headless commands take their options per call |
+| dialog:LyricFitDialog | dialog | Fit words to melody | studio | lyric fit |
 | dialog:MergeDialog | dialog | Merge from branch | studio | branch merge |
 | dialog:MidiDevicesDialog | dialog | MIDI devices | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | dialog:PayloadInspectorDialog | dialog | Payload inspector | studio | provider send |
@@ -404,6 +406,7 @@ None.
 | rhythm.fill | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | rhythm.groove | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | rhythm.polyrhythm | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
+| score.form | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | score.harmony | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | score.motifs | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | score.notes | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |

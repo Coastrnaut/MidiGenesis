@@ -20,7 +20,8 @@ visualiser host (`midigenesis_visualhost`). Composition is offline and determini
 same request and seed give byte-identical MIDI with the same build. Nothing is downloaded and, by default, no
 outbound connection is made: a plain launch contacts nothing, opening AI settings checks only this computer (a
 loopback probe for a local model server such as LM Studio), and remote providers are contacted only after you accept
-AI generation and choose an explicitly allowlisted HTTPS provider such as the Claude API. See
+AI generation and choose an explicitly allowlisted HTTPS provider such as the Claude API. If you turn on Claude Code with
+your own subscription, that separate program makes its own connection to Anthropic. See
 [security](docs/guides/privacy-security.md).
 
 ## What it does
@@ -33,17 +34,18 @@ AI generation and choose an explicitly allowlisted HTTPS provider such as the Cl
 - **Studio.** Song workspaces with versions, branches and crash recovery, a multi-track piano roll, and an AI composer
   with guided, collaborative and autonomous modes that asks before any change to the accepted song
   ([professional guide](docs/guides/professional.md), [AI composer](docs/guides/ai-composer.md)).
-- **Language models (optional).** Claude over the official API or a local server such as LM Studio plan pieces that
-  the built-in engines then compose, with consent, budgets and audit.
-- **MCP.** A stdio MCP server with <!--count:mcp-tools-->102 tools behind explicit grants ([MCP setup](docs/mcp/README.md)).
+- **Language models (optional).** Claude over the official API, Claude Code with your own subscription, or a local server
+  such as LM Studio. They plan pieces that the built-in engines then compose, and they can write or change parts.
+  Claude and Claude Code ask for your consent first. You can set cost limits for the Claude API and usage limits for Claude Code.
+- **MCP.** A stdio MCP server with <!--count:mcp-tools-->103 tools behind explicit grants ([MCP setup](docs/mcp/README.md)).
 - **Export.** MIDI, per-track MIDI, MusicXML, WAV preview and reproducible bundles.
 
 ## Status
 
 **Research preview**, version 0.1.0, native Windows x64. **No release has been published: distribution is on hold**;
 nothing is tagged or uploaded. Development is tracked in [`.autonomy/ledger.json`](.autonomy/ledger.json): the latest
-round is <!--status:round-->Round 8 and the ledger holds <!--status:records-->3597 records (136 Round 1, 165 Round 2,
-280 Round 3, 30 Round 4, 32 Round 5, 350 Round 6 with the Round 7 amendment, 287 Round 8 and 2317 backlog). Package and readiness records:
+round is <!--status:round-->Round 8 and the ledger holds <!--status:records-->3940 records on 2026-12-22 (136 Round 1,
+165 Round 2, 280 Round 3, 30 Round 4, 32 Round 5, 350 Round 6 with the Round 7 amendment, 287 Round 8 and 2660 backlog). Package and readiness records:
 [release and packaging](docs/lab/engineering/release/packaging.md),
 [release readiness](tests/resources/generated/engineering/release/release-readiness.md). Metrics are explained estimates, not
 judgements of quality; no listening study was run. What is not done or not verified is listed in the

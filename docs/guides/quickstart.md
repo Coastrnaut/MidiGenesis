@@ -12,8 +12,9 @@ or closing the studio while it is open, counts as skipped. Every panel starts wi
 help line saying what it is for.
 
 What the AI does: it drafts MIDI (plans, parts, changes) that you review and approve. It can be wrong, and nothing
-reaches your accepted music without your approval. Using Claude is billed to your own Anthropic key; a local model in
-LM Studio runs on this computer.
+reaches your accepted music without your approval. There are three ways to connect an AI. Claude with an API key is
+billed to your own Anthropic key. A local model in LM Studio runs on this computer. Claude Code uses your own Claude
+subscription, but only for some actions: see [Claude Code (subscription)](privacy-security.md#claude-code-subscription).
 
 ## The AI-first path
 
@@ -50,6 +51,9 @@ own.
 - **Local model**: if LM Studio is running on this computer with a model loaded, the studio finds it on the local
   loopback address only (it never scans the network) and offers it; the status says "Local model ready", "LM Studio
   running, no model loaded" or "LM Studio not found".
+
+- **Claude Code**: the third way is not in this dialog. You turn it on in **AI settings**. It is a separate program that makes
+  its own connection to Anthropic.
 
 **File > Connect AI...** opens the same connection later, and **Tools > Settings...** (<kbd>Ctrl+,</kbd>) has the AI
 section with the key, the local connection and the consent you gave. The connection state stays visible in the
@@ -141,6 +145,14 @@ section: the current song and a candidate side by side with A/B listening and me
 a version. To open it again, pick it from the recent songs on the start screen (**File > Start screen...**), or start
 the studio with `midigenesis_studio.exe --workspace <folder>`. **File > Open...** opens `.mgproj` project files only.
 
+**Opening another song while this one is unsaved.** A song with a star in the window title that is in no song folder
+has changes that are not in a file. Before another song takes its place (**File > Open...**, a library entry, a recent song,
+**File > New song...**, a new AI song), the studio asks **Save**, **Discard** or **Cancel**. Cancel opens nothing and
+changes nothing. If saving fails, nothing is opened either. The question says whether **Edit > Undo** can bring the
+song back after Discard: it can after an import or an exported song from the library, and it cannot after opening a
+project or a song folder. A new AI song is already saved in its own folder when the question comes, so Cancel does not
+lose it: the status bar names the folder and the recent songs list it.
+
 **Watch experiment runs.** `midigenesis_studio.exe --monitor <folder>` opens a monitor window for the experiment
 runs saved in that folder: their state, each version of a song, the changed lines, the score changes and the saved
 files. It can stop a run or go back to the previous chosen version, after asking you first.
@@ -219,11 +231,14 @@ the hard gate (with every reason when it fails); the metrics are explained estim
 $ midigenesis generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out ref.mid --project ref.mgproj
 wrote ref.mid ...
 $ midigenesis export ref.mgproj --dir . --name Composition_cli
-...
 bundle ...Composition_cli files=20
+...
 $ midigenesis reproduce Composition_cli/generation_settings.json
 identical: identical canonical MIDI
 ```
+
+If you repeat these lines, `export` stops with `bundle.exists` (exit 6), because the bundle is there already. Add `--replace`
+to replace it. `generate --out` and `render --out` replace an older file without asking.
 
 The bundle holds the full song MIDI, one MIDI file per track, variations, `score.musicxml`, `preview.wav` (skip it
 with `--no-audio`), JSON reports and `manifest.json` with the SHA-256 of every file. `export_report.json` lists each
@@ -239,7 +254,8 @@ bundle ...Synthwave sketch files=18
 batch done=3 failed=0
 ```
 
-See [examples/](../../examples/README.md) for the config format. `av` writes an audiovisual package with the visual
+Run this in the repository folder: an installed copy has no `examples` folder. See [examples/](../../examples/README.md) for the
+config format. `av` writes an audiovisual package with the visual
 feed for an external visualizer:
 
 ```console mg-verify host=windows,linux,macos
@@ -305,8 +321,9 @@ help line saying what it is for; the [panel reference](../../tests/resources/gen
 it lives.
 
 What the AI does: it drafts MIDI (plans, parts, changes) that you review and approve. It can be wrong, and nothing
-reaches your accepted music without your approval. Using Claude is billed to your own Anthropic key; a local model in
-LM Studio runs on this computer.
+reaches your accepted music without your approval. There are three ways to connect an AI. Claude with an API key is
+billed to your own Anthropic key. A local model in LM Studio runs on this computer. Claude Code uses your own Claude
+subscription, but only for some actions: see [Claude Code (subscription)](privacy-security.md#claude-code-subscription).
 
 ### The AI-first path
 
@@ -349,6 +366,9 @@ Tested by `core.online_offer`, `release.offline_pre_acceptance` and `test_ai_con
 - **Local model**: if LM Studio is running on this computer with a model loaded, the studio finds it on the local
   loopback address only (it never scans the network) and offers it; the status says "Local model ready", "LM Studio
   running, no model loaded" or "LM Studio not found".
+
+- **Claude Code**: the third way is not in this dialog. You turn it on in **AI settings**. It is a separate program that makes
+  its own connection to Anthropic.
 
 **File > Connect AI...** opens the same connection later, and **Tools > Settings...** (<kbd>Ctrl+,</kbd>) has the AI
 section with the key, the local connection and the consent you gave. The connection state stays visible in the
@@ -466,6 +486,14 @@ Tested by `test_export_assistant` and `core.export_assistant_standalone`.
 a version. To open it again, pick it from the recent songs on the start screen (**File > Start screen...**), or start
 the studio with `midigenesis_studio.exe --workspace <folder>`. **File > Open...** opens `.mgproj` project files only.
 
+**Opening another song while this one is unsaved.** A song with a star in the window title that is in no song folder
+has changes that are not in a file. Before another song takes its place (**File > Open...**, a library entry, a recent song,
+**File > New song...**, a new AI song), the studio asks **Save**, **Discard** or **Cancel**. Cancel opens nothing and
+changes nothing. If saving fails, nothing is opened either. The question says whether **Edit > Undo** can bring the
+song back after Discard: it can after an import or an exported song from the library, and it cannot after opening a
+project or a song folder. A new AI song is already saved in its own folder when the question comes, so Cancel does not
+lose it: the status bar names the folder and the recent songs list it.
+
 ### Offline: the same song without AI
 
 Choose **Compose offline** on the start screen, or decline the connection in step 3. The studio says that it composes
@@ -560,11 +588,12 @@ hard or soft, with requested and actual values and, for structure items, the exa
 (`schema` `midigenesis.brief/1`, all fields optional: `prompt`, `tempo`, `key` such as `"D minor"`, `meter` such as
 `"3/4"`, `duration_seconds`, `genre`, `instruments`, `plan` (a song plan object), `sections` (`label`, `bars`, `energy`,
 `required_roles`, `excluded_roles`, `motif_return`, `key`), `required_roles`, `excluded_roles`,
-`excluded_pitch_classes`, `energy_tolerance`) or an MGL plan file (its KEY, TEMPO, METER, SECTIONs and track ROLEs);
+`excluded_pitch_classes`, `energy_tolerance`, `reading` (how the prompt is read: 2 or 3; without it, as when the brief
+was stored)) or an MGL plan file (its KEY, TEMPO, METER, SECTIONs and track ROLEs);
 `--prompt TEXT` checks a prompt alone. A prompt is compiled offline; nothing contacts a model. Violations are reported
 in the JSON (exit 0); exit 2 usage, 3 unreadable file, 4 malformed brief, 5 an invalid brief value (for example an
-unknown field, `adherence.brief.field`). The key item compares the requested key with the declared key and shows the
-key estimated from the notes. Over MCP the same check is `evaluate.adherence`.
+unknown field, `adherence.brief.field`). The key item compares the requested key with the key estimated from the notes;
+the declared key is only shown. Over MCP the same check is `evaluate.adherence`.
 
 ```
 {"schema":"midigenesis.brief/1","tempo":128,"key":"D minor","meter":"4/4","required_roles":["drums","bass"],
@@ -577,15 +606,15 @@ key estimated from the notes. Over MCP the same check is `evaluate.adherence`.
 $ midigenesis generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out ref.mid --project ref.mgproj
 wrote ref.mid ...
 $ midigenesis export ref.mgproj --dir . --name Composition_cli
-...
 bundle ...Composition_cli files=20
+...
 $ midigenesis reproduce Composition_cli/generation_settings.json
 identical: identical canonical MIDI
 ```
 
-Add `--no-audio` to skip `preview.wav`. When notes of the same key overlap on a track, the MIDI writer (SMF export
+Add `--no-audio` to skip `preview.wav`. When notes of the same key overlap on a track, the MIDI writer (since SMF export
 version 2) ends the earlier note one tick before the restart in the written file; `export` prints every such rewrite in
-`full_composition.mid` as a `midi_rewritten:` line (track, key, note ids and the old and new ticks) before the
+`full_composition.mid` as a `midi_rewritten:` line (track, key, note ids and the old and new ticks) after the
 `bundle` line (about 280 lines for this song, shown as `...` above), so the difference from the stored score is never silent. Every export also writes `export_report.json`, which lists each
 detail a written file drops, changes or fixes (tempo and key changes the score cannot hold, notes of one chord notated with
 one length, duplicate pitches, same-key overlaps and more) as one item with file, kind, track, tick and pitch; `export`
@@ -606,7 +635,8 @@ bundle ...Synthwave sketch files=18
 batch done=3 failed=0
 ```
 
-See [examples/](../../examples/README.md) for the config format. Batch bundles skip `preview.wav`.
+Run this in the repository folder: an installed copy has no `examples` folder. See [examples/](../../examples/README.md) for the
+config format. Batch bundles skip `preview.wav`.
 
 `av` writes an audiovisual package (MIDI, preview audio, visual events) plus the frame-accurate visual feed used by
 the projectM bridge ([visual bridge](professional.md#reference-visual-bridge-and-audiovisual-export-mg-130-mg-131-mg-296)):

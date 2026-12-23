@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <filesystem>
+#include <ostream>
 #include <system_error>
 #include <utility>
 
@@ -68,9 +69,53 @@ std::string titleText(const std::string& raw) {
 
 bool isOpenNote(const std::string& code) {
     for (const char* note : {kBassFromRegister, kSectionsEstimated, kChordsEstimated, kNotEstimated, kTracksLeftOut, kBytesLeftOut, kReleaseVelocity,
-                             kDefaultsAssumed})
+                             kDefaultsAssumed, kTrackSplitByChannel, kTempoInsideBar})
         if (code == note) return true;
     return false;
+}
+
+bool isImportLoss(const std::string& code) { return code == kTracksLeftOut || code == kBytesLeftOut || code == kReleaseVelocity; }
+
+bool isNothingLostNote(const std::string& code) { return code == kTrackSplitByChannel || code == kTempoInsideBar; }
+
+int importWarningCount(const ImportReport& report) {
+    int n = 0;
+    for (const auto& w : report.warnings) n += !isOpenNote(w.code) || isImportLoss(w.code) ? 1 : 0;
+    return n;
+}
+
+std::vector<ImportWarning> importLinesForPeople(const ImportReport& report) {
+    std::vector<ImportWarning> out;
+    for (const auto& w : report.warnings)
+        if (isImportLoss(w.code)) out.push_back(w);
+    int tempos = 0;
+    for (const auto& w : report.warnings) tempos += w.code == kTempoInsideBar ? 1 : 0;
+    bool tempoShown = false;
+    for (const auto& w : report.warnings) {
+        if (isImportLoss(w.code)) continue;
+        if (w.code != kTempoInsideBar || tempos == 1) {
+            out.push_back(w);
+            continue;
+        }
+        if (tempoShown) continue;
+        tempoShown = true;
+        ImportWarning g = w;  // the first one's place
+        std::string first = w.message;
+        const std::string tail = " is inside a bar; it is kept at its tick";
+        if (first.size() > tail.size() && first.compare(first.size() - tail.size(), tail.size(), tail) == 0) first.resize(first.size() - tail.size());
+        g.message = std::to_string(tempos) + " tempo changes are inside a bar and kept at their ticks; the first: " + first;
+        out.push_back(std::move(g));
+    }
+    return out;
+}
+
+void writeImportLines(const ImportReport& report, std::ostream& notes, std::ostream* warnings) {
+    for (const auto& w : importLinesForPeople(report)) {  // MG-2234; MG-4163: losses first, tempo notes grouped
+        if (isImportLoss(w.code)) notes << "lost: " << w.message << "\n";  // a loss is never called a note
+        else if (isOpenNote(w.code)) notes << "note: " << w.message << "\n";
+        else if (warnings && isPlausibilityWarning(w.code)) *warnings << "warning " << describeImportWarning(w) << "\n";  // MG-2742
+        else if (warnings) *warnings << "warning [" << w.code << "] " << w.message << "\n";  // MG-2742: as midigenesis validate prints it
+    }
 }
 
 Result<std::vector<std::uint8_t>> readMidiFile(const std::string& path, std::size_t maxBytes) {
@@ -101,6 +146,10 @@ bool assignBassByRegister(Composition& song, const SmfFile& file, ImportReport& 
     for (Track& t : song.tracks) {
         if (t.role == TrackRole::Bass && !t.notes.empty()) return false;
         if (!couldBeBass(t) || !oneVoice(t.notes, overlap)) continue;
+        // MG-4177: a part whose role came from its name keeps it (always empty under program_v1)
+        if (std::find(report.namedRoles.begin(), report.namedRoles.end(), t.id) != report.namedRoles.end()) continue;
+        // and a part named for drums that plays off channel 10 is no bass either
+        if (std::find(report.drumNamesOffChannel10.begin(), report.drumNamesOffChannel10.end(), t.id) != report.drumNamesOffChannel10.end()) continue;
         const int middle = middlePitch(t.notes);
         if (middle >= lowestPitch) continue;
         lowest = &t;
@@ -130,6 +179,7 @@ Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::s
     opened.format = file->format;
     ImportOptions importOptions;
     importOptions.keepReleaseVelocity = options.keepReleaseVelocity;  // MG-3556
+    importOptions.roleReading = options.roleReading;                  // MG-4177
     auto song = smfToComposition(file.value(), opened.report, importOptions);
     if (!song) return song.error();
     opened.song = std::move(song).take();
@@ -143,9 +193,8 @@ Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::s
         s.label = text::readableText(s.label);
         s.type = text::readableText(s.type);
     }
-    if (const std::size_t n = file->tracksLeftOut; n > 0)
-        note(kTracksLeftOut, "the file has " + std::to_string(n) + (n == 1 ? " more track" : " more tracks") +
-                                 " than its header names, not imported; midigenesis_ws import --lenient reads all tracks");
+    if (file->tracksLeftOut > 0)
+        note(kTracksLeftOut, leftOutTracksText(file.value()) + "; midigenesis_ws import --lenient reads all tracks");
     if (const std::size_t n = file->bytesLeftOut; n > 0)
         note(kBytesLeftOut, std::to_string(n) + (n == 1 ? " byte" : " bytes") + " after the end mark of a track not read");
     if (const int n = opened.report.releaseVelocities; n > 0)

@@ -1,0 +1,57 @@
+# MG-4193, read by tests/cli/midi_writers_report.cmake: every file under src/ that turns a song into MIDI bytes.
+# Columns (tab): file, calls ("compositionToSmf(" and "writeSmf(" together), kind, needed text and how often, what it is.
+# No semicolon in a row: CMake would split it there.
+# report   the person is told what the file could not keep: the needed text stands in the file that many times
+# forward  the report is handed to the caller, which tells the person; the needed text as above
+# other    no MIDI file for a person (hash, comparison, measurement)
+# silent   writes a MIDI file without the report. Known on 2026-12-23 and open for the lead: do not add a row of this kind;
+#          print the report with exporter::printMidiExportReport (or midiExportReportText, midiExportReportJson) instead.
+src/analysis/edit_operators.cpp	1	other	-	writes an edited MIDI file from raw events. no song is converted, so nothing can be limited
+src/analysis/metamorphic_harness.cpp	2	other	-	test case files of the property checks
+src/analysis/metamorphic_relations.cpp	2	other	-	compares two songs, no file
+src/analysis/seam_table.cpp	2	other	-	hash in a research table, no file
+src/arrange/song_from_source.cpp	2	other	-	hash only
+src/cli/lanes_cli.cpp	1	report	printMidiExportReport( 2	lanes export and lanes album
+src/cli/main.cpp	16	report	printMidiExportReport( 9	export, generate, midi-export, pipeline, preview, additive-compare. kick-lock turns its MIDI into chart text, no MIDI file
+src/cli/mgl_cli.cpp	2	report	printMidiExportReport( 1	mgl compile
+src/cli/recipes_cli.cpp	2	report	printMidiExportReport( 1	recipes compose
+src/cli/seam_preview_cli.cpp	2	report	printMidiExportReport( 1	seam-preview, every take
+src/cli/studio/studio_album_boundaries.cpp	2	silent	-	studio album boundaries: excerpt of a stored song
+src/cli/studio/studio_album_cues.cpp	2	silent	-	studio album transition: preview of stored songs
+src/cli/studio/studio_album_export.cpp	4	report	makeExportDropReport( 2	studio export writes the drop report file. the second place reads its own MIDI back, no file
+src/cli/studio/studio_bench.cpp	12	other	-	time measurements, no file
+src/cli/studio/studio_commands.cpp	2	silent	-	studio snapshot --out: answers the number of shortened overlaps only
+src/cli/studio/studio_lab.cpp	2	silent	-	studio lab: output of an experiment tool
+src/cli/studio/studio_reproduce.cpp	2	other	-	compares a song with its recipe, no file
+src/cli/studio/studio_song.cpp	2	silent	-	studio song create --out: a stored song
+src/cli_ws/ws_cli.cpp	2	report	printMidiExportReport( 2	midigenesis_ws export and album export
+src/composer/album.cpp	2	forward	std::move(midiReport) 1	the album export command prints it
+src/composer/album_bible_arm.cpp	2	other	-	hash only
+src/evolution/campaign.cpp	2	silent	-	campaign: best.mid of each job
+src/evolution/comparative_benchmark.cpp	2	other	-	hash only
+src/evolution/lab_commands.cpp	2	silent	-	lab command: the song of one test cell, written by studio lab
+src/evolution/staged_campaign.cpp	2	silent	-	staged campaign: best.mid of each job
+src/export/audition_pair.cpp	4	silent	-	A.mid and B.mid of a blind pair. a line per file would have to be the same for both
+src/export/export_planned.cpp	2	forward	&f.midiReport 1	midigenesis export prints it
+src/export/lane_export.cpp	1	forward	f.midiReport = built.value().midiReport 1	lanes album prints it
+src/export/package.cpp	9	report	midiReports.emplace_back( 1	the bundle writes export_report.json. the hashes and the read-back write no file
+src/export/part_clip.cpp	2	silent	-	the clip of one part that the studio hands over by dragging
+src/export/production_midi.cpp	5	forward	res.midiReport = songFileReport( 1	midi-export and the export assistant print the song file's report. its stems and clips hold the same values
+src/export/roundtrip_report.cpp	2	other	-	reads its own MIDI back, no file
+src/export/visual.cpp	2	silent	-	visual package: composition.mid
+src/gui/generator_browser.cpp	2	report	midiExportReportText( 1	the studio's generator browser, in its message
+src/mcp/tools/export_tools.cpp	1	report	midiExportReportJson( 2	MCP exports, in the answer
+src/mcp/tools/song_workspace_tools.cpp	2	report	midiExportReportJson( 1	MCP song.export, in the answer
+src/mgl/chart_format.cpp	1	other	-	the own writer of charts. it does not go through the song writer, so its ranges are not judged here
+src/mgl/chart_smf.cpp	2	other	-	the own writer of charts. it does not go through the song writer, so its ranges are not judged here
+src/mgl/replay.cpp	2	other	-	hash and comparison
+src/mgl/roundtrip_check.cpp	2	other	-	hash only
+src/midi/smf_located.cpp	1	other	-	asks the writer what it would change, no file
+src/midi/tuning_table.cpp	1	other	-	counts channels, no file
+src/orchestration/candidates/candidate_export.cpp	2	silent	-	the studio's export of a candidate version
+src/orchestration/candidates/reimport_candidate.cpp	2	other	-	comparison, no file
+src/orchestration/fullsong_records.cpp	3	silent	-	song.mid of an experiment record. its sidecar names shortened overlaps only
+src/workspace/archive_check.cpp	2	other	-	comparison, no file
+src/workspace/archive_renders.cpp	2	silent	-	the MIDI file inside a portable archive: its notes file holds the number of shortened overlaps only
+src/workspace/history_replay.cpp	2	other	-	hash only
+src/workspace/midi_reimport.cpp	2	other	-	comparison, no file

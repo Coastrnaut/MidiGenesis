@@ -10,20 +10,21 @@ musical tools; MidiGenesis itself contacts no model through them.
 | Server | What the host can do |
 |---|---|
 | `midigenesis_mcp` | Read, analyse, generate and (with grants) build candidates in workspace projects under the roots you name |
-| `midigenesis_ws_mcp` | Read one song workspace and, with `--grant-propose`, propose changes to it |
+| `midigenesis_ws_mcp` | Read one song workspace; with `--grant-propose` store proposals in it; with `--grant-merge BRANCH` change that branch |
 
 `midigenesis_mcp` is a local stdio server (newline-delimited JSON-RPC on stdin and stdout, logs on stderr). It opens no
-socket, has no shell, file-system or network tools, and reads only the workspace roots named with `--root`.
+socket, has no shell, file-system or network tools, and reads only the workspace roots named with `--root` and, for
+`memory.check`, the memory folder named with `--memory-root` (else the folder in `MG_ROOT`).
 
 ```console mg-verify
 $ midigenesis_mcp --version
 midigenesis_mcp ...
 $ midigenesis_mcp --help
-usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.write] [--grant export.render]
+usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--memory-root DIR] [--grant candidate.write] [--grant export.render]
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->102 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->103 tools (counted from its own `tools/list` answer by the
 documentation checker). Every tool, with its capabilities and side-effect class, is in the [tool catalog](../../tests/resources/generated/mcp/tool-catalog.md).
 
 ## Set up
@@ -127,9 +128,31 @@ To hear a candidate, call `chart.export_midi` with `source` and `dialect`
 
 To start a chart from a MIDI song, call `chart.import_midi` with `midi_base64`
 (optional `dialect`). It returns `chart`, `chart_sha256` and the `mg.chart.import/1`
-`report`, the same as `midigenesis chart-import` (MG-3714). `midi_base64` holds at most
-1048576 characters (a 768 KiB file), and charts over 1 MiB
-are refused here with `chart.import.too_large`.
+`report`, the same as `midigenesis chart-import` (MG-3714). The MIDI file can be up to about
+384 KiB, because the arguments of one call can hold 524288 bytes. The tool's own description says
+768 KiB, but a larger file than 384 KiB is refused with `mcp.quota.arguments_too_large`. Use
+`midigenesis chart-import` for it.
+
+The returned chart can be up to 1 MiB; a larger one is refused with `chart.import.too_large`. The other
+chart tools take at most 262144 characters of chart text. Use the command line for a longer chart.
+
+These tools have no section of their own on this page. The [tool catalog](../../tests/resources/generated/mcp/tool-catalog.md)
+lists their arguments.
+
+| Tool | What it is for | Grant |
+|---|---|---|
+| `chart.identity_check` | Checks that an edited chart keeps the parts of the original that you name | `mgl.read` |
+| `chart.headroom` | Shows which measured values keep a chart from a higher CHART score, and where | `mgl.read` |
+| `chart.format_preview` | Shows how the chart text would look in its standard form; changes nothing | `mgl.read` |
+| `chart.from_score` | Gives the chart text of the song in the workspace, with your later edits | `mgl.read` |
+| `chart.patch` | Prepares a change of one pattern or section for you to apply; never applies it | `candidate.write`, `score.read` |
+| `mgl.lint` | Checks an MGL plan for musical problems before it is compiled | `mgl.read` |
+| `mgl.registers` | Suggests pitch ranges for the tracks of a plan so that they collide less | `mgl.read` |
+| `mgl.grammar` | Gives the MGL grammar, or explains one error code | `mgl.read` |
+| `plan.replay` | Compiles a recorded plan again and compares the MIDI fingerprint | `mgl.read` |
+| `recipe.list`, `recipe.describe`, `recipe.validate` | List, show and check the built-in recipes for a first sketch | `catalog.read` |
+| `score.screen` | Looks for passages that are nearly the same as melodies you give it | `score.read`, `workspace.session` |
+| `evaluate.critique_support` | Marks which statements of a critique the measured values support | `score.read` |
 
 Every chart tool takes its chart text, notes and reference MIDI inline and
 refuses any path field. The CLI reads and writes the files the person names.
@@ -167,32 +190,60 @@ for new source, timing, isolated export and MIDI readback.
 `memory.check` answers whether a question may run on a title under the
 rotation rule, with the same result as `midigenesis memory check`. It
 reads the server's own memory folder (`midigenesis_mcp --memory-root DIR`,
-else `MG_ROOT`); the client never names a folder. It changes nothing.
+else `MG_ROOT`); the client never names a folder. It changes nothing. When it finds an
+earlier question on the title, it gives back that question with your observation and reason in full.
 
 ## Grants and permissions
 
 Default grants are read only: reading, previews, inspection and opening or closing sessions work; nothing is written.
-You add grants when you register the server:
+You add grants when you register the server. These two are for `midigenesis_mcp`; the grants of `midigenesis_ws_mcp` are under
+[Workspace server](#workspace-server):
 
 - `--grant candidate.write` lets tools build temporary in-memory candidates (candidate writes, edits and their undo,
   `*.apply` tools, `evolve.search`).
 - `--grant export.render` lets export tools return MIDI, MusicXML or audio previews as content.
 
-Nothing is ever written to disk by tools, no tool accepts a path, and `project.mutate` can never be granted from the
-command line (any other grant value exits 2). A call whose capabilities are not granted is refused with
-`mcp.permission.denied` and nothing runs. The read-only tool `permissions.status` shows what is granted and the latest
+**What an assistant can read.** With the default grants, a connected assistant can read titles, real track names and all notes
+of the songs you give it access to. MidiGenesis does not ask you first and does not show you the text. What the assistant sends
+on, for example to the provider of its model, is decided by its own program. What the studio's own AI actions send is in the
+[privacy guide](../guides/privacy-security.md#what-is-sent-and-what-is-not).
+
+Many tools replace file paths and e-mail addresses in names. These give the text as it is:
+
+- `workspace.list_projects` gives the names of all `.mgl` projects below your roots, with the folders they are in, before you
+  choose a song (up to 500 projects, four folder levels). `workspace.open_session` gives the name of each root folder. If you name your home folder, that
+  is your user name.
+- `workspace.open_project` gives the title and the file name. `candidate.create`, `edit.preview`, `edit.apply` and
+  `edit.compare` give the names of changed tracks and sections. `score.motifs` gives the theme names.
+- On the workspace server, `song.info` gives the title and every branch name, and `song.history` the author, reason and scope of
+  each version.
+- On the workspace server, `chart.from_score` gives the stored chart text of the song, with its title and comments, and
+  `chart.format_preview` with `project_id` gives lines of it. `song.read` with `include_score` gives the whole score of any
+  branch, also the author and comment fields.
+- With `--grant export.render`, an exported file holds the title, the names and the texts of the song.
+- On the workspace server, `song.export` gives the plan text and the MIDI file of a proposal that you approved, with title and
+  names. It needs no `--grant export.render`.
+
+A song can come from someone else, and its texts can hold sentences that look like orders to the assistant. The answers of the
+tools do not mark such text.
+
+The tools of `midigenesis_mcp` write no file. `midigenesis_ws_mcp` stores proposals in the song workspace when you start it with
+`--grant-propose`, and changes one branch of your song when you start it with `--grant-merge BRANCH`. No tool takes a path.
+`midigenesis_mcp --grant` takes only the two values above; any other value, also `project.mutate`, exits 2. A call
+whose capabilities are not granted is refused with `mcp.permission.denied` and nothing runs. The read-only tool `permissions.status` shows what is granted and the latest
 calls in the server's audit, which records tool, decision and outcome but never arguments or results.
 
 ## Running and limits
 
 ```text
-midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.write] [--grant export.render]
+midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--memory-root DIR] [--grant candidate.write] [--grant export.render]
 ```
 
 The transport is stdio only: stdout carries only JSON-RPC responses, stderr carries log lines (`--verbose` adds one
 debug line per message), and the server exits 0 when stdin ends and 2 on an unknown argument. Tool calls have a 10 s
 budget; messages over 1 MiB are refused. Each tool error text starts with a stable dotted code. Calls are rate limited
-per server and per session, results over 256 KiB are refused (not truncated), and a session holds at most 16 open
+per server and per session. Most tools refuse an answer over 256 KiB instead of cutting it; most `workspace`, `candidate`, `mgl`
+and `chart` tools have no such limit. A session holds at most 16 open
 projects and 32 candidates; `workspace.quota` reports the current limits and usage. The full list of bounds is in the
 [protocol notes](#reference-midigenesis-mcp-protocol-pin-and-compatibility-matrix).
 
@@ -208,7 +259,20 @@ refusal says `locks.refused` (or the narrower code of the step that found it) wi
 `generate --drums-follow-parts` composes). Without the grant it opens the workspace read-only and
 takes no lock. No tool approves proposals or changes locks: you approve proposals in the studio. Only when you start
 it with `--grant-merge BRANCH` does it offer `song.merge` and `song.promote`, which merge only into the branch you
-named. See also the [workspace command line](../cli/README.md#midigenesis_ws-commands).
+named. Without that flag both tools are missing.
+
+**What `--grant-merge` allows.** MidiGenesis does not ask you again before each merge. With `--grant-merge main` alone, the
+assistant can already merge every branch and every stored proposal of this song into the main version, also those that you have
+not approved or seen. With `--grant-propose` as well, it can also write new proposals and merge them. Locked parts and conflicts
+are still refused. The history names you as the author; only the label of the version says "(MCP, launch grant)". The earlier versions
+stay in the history. Name a branch for trying things out, not `main`, unless you want exactly this.
+
+`mgl.compile_candidate` with `base_revision` and `chart.patch` also store proposals with `--grant-propose`. Without it they are in
+the tool list, but every call is refused. `chart.from_score`, `chart.format_preview`, `evaluate.gate` and
+`evaluate.critique_support` can read the song of this server too. The server takes no `--root`, so `workspace.list_projects`
+finds no project.
+
+A whole score over 256 KiB cannot be read with `song.read`: the call is refused, and this tool has no pages. See also the [workspace command line](../cli/README.md#midigenesis_ws-commands).
 
 ## Supported revisions
 
@@ -226,7 +290,7 @@ naming them is answered with `2025-11-25` and the client decides whether to cont
 | Allowed tools are still denied | use underscored names (`mcp__midigenesis__score_summary`), not dotted ones |
 | Rebuild fails with "cannot open file ... midigenesis_mcp.exe" | a host runs the build-tree executable; register an installed copy |
 | Desktop does not show the server | JSON syntax, absolute paths, full restart; read `mcp.log` |
-| `tools/call` result refused as too large | tools page their output and refuse results over 256 KiB; ask for a smaller page |
+| `tools/call` result refused as too large | most tools refuse results over 256 KiB; ask for a smaller page if the tool has `offset` and `limit`. `song.read` and the exports have none |
 
 More detail: [registering the server](#reference-registering-the-midigenesis-mcp-server-with-claude-code-and-claude-desktop) and the full
 [protocol notes](#reference-midigenesis-mcp-protocol-pin-and-compatibility-matrix).
@@ -333,8 +397,8 @@ Settings > Developer > Edit Config opens `%APPDATA%\Claude\claude_desktop_config
 ### Grants and safety
 
 Default grants are read only (MG-196). `--grant candidate.write` lets tools build in-memory candidates; `--grant export.render`
-lets export tools return MIDI/MusicXML/audio previews as content. Nothing is ever written to disk by tools, no tool accepts a
-path, and `project.mutate` can never be granted from the command line.
+lets export tools return MIDI/MusicXML/audio previews as content. The tools of this server write no file, no tool accepts a
+path, and `--grant` refuses `project.mutate`. The workspace server is different; see [Workspace server](#workspace-server).
 
 ### Troubleshooting
 
@@ -345,7 +409,7 @@ path, and `project.mutate` can never be granted from the command line.
 | Allowed tools are still denied | use underscored names (`mcp__midigenesis__score_summary`), not dotted ones |
 | Rebuild fails with "cannot open file ... midigenesis_mcp.exe" | a host runs the build-tree executable; register an installed copy |
 | Desktop does not show the server | JSON syntax, absolute paths, full restart; read `mcp.log` |
-| `tools/call` result refused as too large | tools page their output and refuse results over 256 KiB; ask for a smaller page |
+| `tools/call` result refused as too large | most tools refuse results over 256 KiB; ask for a smaller page if the tool has `offset` and `limit`. `song.read` and the exports have none |
 
 <!-- The parts below were pages of their own until 12 December 2026; their text is unchanged except for heading levels and links. -->
 
@@ -393,17 +457,18 @@ The command-line tool never contacts a model: `generate --prompt` uses the offli
 #### MCP server
 
 `midigenesis_mcp` is a local stdio server (newline-delimited JSON-RPC on stdin and stdout, logs on stderr). It opens no
-socket, has no shell, file-system or network tools, and reads only the workspace roots named with `--root`.
+socket, has no shell, file-system or network tools, and reads only the workspace roots named with `--root` and, for
+`memory.check`, the memory folder named with `--memory-root` (else the folder in `MG_ROOT`).
 
 ```console mg-verify
 $ midigenesis_mcp --version
 midigenesis_mcp ...
 $ midigenesis_mcp --help
-usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.write] [--grant export.render]
+usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--memory-root DIR] [--grant candidate.write] [--grant export.render]
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->102 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->103 tools (counted from its own `tools/list` answer by the
 documentation checker). Tools that change a project or write candidates need `--grant candidate.write`; rendering
 and export need `--grant export.render`. Every tool, its capabilities and its side-effect class are listed in
 [the protocol page](#tools-mg-183).
@@ -580,7 +645,7 @@ captured separately (`tests/cmake/mcp_stdio_test.cmake`, fixtures `tests/fixture
 
 ### Running the server (MG-184)
 
-`midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.write] [--grant export.render]` — stdio only. stdout carries only JSON-RPC responses (one per line,
+`midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--memory-root DIR] [--grant candidate.write] [--grant export.render]` — stdio only. stdout carries only JSON-RPC responses (one per line,
 flushed); stderr carries `midigenesis_mcp <level>: <text>` log lines (`--verbose` adds one debug line per message). The server
 exits 0 when stdin reaches end of file (or stdout is closed by the client — not covered by an automated test) and 2 on an
 unknown argument (usage on stderr, nothing on stdout). `--version` and `--help` print and exit without serving. Tool calls have
@@ -613,6 +678,10 @@ Every tool is registered in `mg::mcp::ToolRegistry` (`include/midigenesis/mcp/to
 - **Calls**: arguments are validated before the handler runs (up to 20 located issues); handler output is validated against
   `outputSchema`; violations, handler exceptions and exceeded time budgets become tool results with `isError: true` whose
   text lists the issues (no `structuredContent` on errors). Unknown tools are protocol errors (`-32602`).
+  The time is checked when the tool has finished. A call that took longer ends with `mcp.tool.timeout` and the advice to retry,
+  even when it has already stored a candidate or merged into your branch. The same can happen when the answer is too large or has a
+  wrong form. Look before you repeat it: with `candidate.list` for candidates of a session, with `song.info` for new branches
+  and with `song.history` for merges.
 - **Built-in tools**: `mgl.validate`, `mgl.format` (read-only, `mgl.read`; MGL source is passed as an argument, no file is
   read); workspace and candidate tools from MG-185.
 
@@ -623,7 +692,8 @@ absolute, existing, local directory that is not a whole drive or network share, 
 Tools never accept or return file-system paths:
 
 - `workspace.open_session` → opaque `session_id` (`s_` + 32 hex, 128-bit OS random), roots as `r1..rN` with only the folder's
-  final name, limits. `workspace.close_session` drops everything of that session.
+  final name, limits. `workspace.close_session` drops everything of that session, also songs written in it. They cannot be got
+  back. The answer counts only the candidates.
 - `workspace.list_projects` → `*.mgl` files up to 4 levels below each root, links and junctions neither listed nor followed,
   at most 500 (`truncated`), each as `project_id` (`p_` + 32 hex, minted per session) + `root_id` + root-relative `name`.
 - `workspace.open_project` → reads (≤ 1 MiB, containment re-checked), parses and compiles into session memory; returns the
@@ -644,9 +714,13 @@ Tools never accept or return file-system paths:
 An assistant writes a song over MCP without any path: the song lives in the session's memory as a real workspace whose
 own `main` branch is never changed; every commit is an `agent_patch` version on the song's draft branch `writing`.
 
-- `workspace.create_song` {`session_id`, `title` (1..200), `mgl`} compiles the plan (same limits as `workspace.open_project`)
+- `workspace.create_song` {`session_id`, `title` (1..200), `mgl`, `guard_pad_bass`} compiles the plan
   and commits it as the first revision → `song_id` (`g_` + 32 hex), `revision`, `summary` (title, tracks with note
-  counts, total notes). Capabilities `workspace.session`, `candidate.write`.
+  counts, total notes). Capabilities `workspace.session`, `candidate.write`. All arguments of one call together may hold
+  524288 bytes, so a plan can hold a little less than that (`mcp.quota.arguments_too_large`).
+  **The pad and bass guard is on.** A pad or bass line that an engine wrote and that stays on one pitch for more than four
+  bars is changed. Engines made for long held notes, such as `bass_pedal`, are left alone. The answer does not say so. Send
+  `guard_pad_bass: false` to keep the notes as the engine wrote them.
 - `workspace.open_song` {`session_id`, `song_id`} → `revision`, the plan text `mgl` and the summary (`score.read`).
 - `workspace.revise_song` {`session_id`, `song_id`, `base_revision`, `transaction`} applies an MGL patch (locks enforced)
   to the current revision and keeps the result as a proposal (`q_` + 32 hex) with its diff; nothing changes yet. The
@@ -655,7 +729,8 @@ own `main` branch is never changed; every commit is an `agent_patch` version on 
   still at `base_revision` (`ws.service.stale`, `ws.service.noop` otherwise) → new `revision` and summary. A session the
   embedding application restricted to a role may only propose: its commit is refused with `mcp.workspace.propose_only`.
 - Songs count with open projects (16 per session) and proposals with candidates (32 per session); they vanish with the
-  session. Refusals: `mcp.workspace.unknown_session`, `unknown_song`, `unknown_proposal`, `too_many_projects`,
+  session. A proposal that you do not commit keeps its place until the session closes; no tool discards it.
+  Refusals: `mcp.workspace.unknown_session`, `unknown_song`, `unknown_proposal`, `too_many_projects`,
   `too_many_candidates`, `invalid_plan`, `bad_title`, `transaction_refused`, `propose_only`.
 
 ### Inspection tools (MG-186)
@@ -667,13 +742,14 @@ Read-only views (side effect `read_only`; nothing in the session, project, candi
   and an optional `candidate_id` of that project (`mcp.inspect.candidate_mismatch` otherwise): `score.summary` (revision, key,
   tempo, meter, PPQ, bars, counts, per-track role/channel/program/engine/notes/range/locks), `score.sections`, `score.notes`
   (`track`, optional 1-based inclusive `from_bar`/`to_bar` by note start; id, ticks, bar, tick in bar, pitch, velocity, lock),
-  `score.harmony` (chord timeline, optional bar range) and `score.motifs` (score motifs plus plan themes). Capabilities
-  `score.read`, `workspace.session`.
+  `score.harmony` (chord timeline, optional bar range), `score.motifs` (score motifs plus plan themes) and `score.form`
+  (MG-4172: the MG-214 form review unchanged, offline, not paged: sections with 1-based first bar and bars, roles, scheme,
+  climax and findings; `orch.form.no_sections` for a song without sections). Capabilities `score.read`, `workspace.session`.
 - Catalog views (capability `catalog.read`, no session): `engines.search` (registered strategies by case-insensitive `query`,
   `category`, `role`) and `metrics.catalog` (by `family`, `kind`); both in registry order.
 - Paging contract for every list: arguments `offset` (default 0) and `limit` (notes 1..500, default 100; others 1..200, default
   50), enforced by the input schema; results `offset`, `limit`, `total`, `next_offset` (`-1` at the end) and `items`.
-- Bounded context: free-text fields are cut to 512 bytes (ending in `...`) and every result is at most 256 KiB of compact JSON;
+- Bounded context: free-text fields are cut to 512 bytes (ending in `...`) and every result of these tools is at most 256 KiB of compact JSON;
   a larger result is refused with `mcp.inspect.too_large` instead of being truncated silently.
 
 ### Generator tools (MG-187)
@@ -796,7 +872,9 @@ Contract: `specs/192-mg-192-evaluation-tools/contracts/evaluation-tools.md`. All
 or candidate; nothing in the session changes.
 
 - `evaluate.gate`: hard gate (structural validity, optional `required_roles`, `exact_bars`, `enforce_ranges`; a candidate is checked
-  against its project's locked material, `lock_reference: project`); `passed`, counts and at most 200 diagnostics. Never refuses.
+  against its project's locked material, `lock_reference: project`); `passed`, counts and at most 200 diagnostics. It never
+  refuses a song because of its content, only an unknown or unclear target (`mcp.evaluate.target`). On the song-workspace
+  server give `branch` instead of `session_id` and `project_id` to check a branch of the song.
 - Measuring tools — `evaluate.metrics` (symbolic registered metrics, paged, `family`/`ids` filters, optional `style` interpreted
   against the MG-273 calibrated band when available, else the MG-261 advisory range: `fit`, `fit_source`), `evaluate.diagnose`
   (MG-272 localization: flagged bar/part/phrase slices with note ids, confidence and advisory suggestions never applied),
@@ -808,8 +886,12 @@ or candidate; nothing in the session changes.
   classes), each hard or soft with requested and actual values and, for structure items, the region (section, bars, ticks,
   track, note ids). Exactly one of `brief` (closed object: `prompt` compiled offline by the deterministic prompt compiler,
   `tempo`, `key`, `meter`, `duration_seconds`, `genre`, `instruments`, `sections`, `required_roles`, `excluded_roles`,
-  `excluded_pitch_classes`, `energy_tolerance`) or `mgl` (an MGL plan: KEY, TEMPO, METER, SECTIONs, track ROLEs); otherwise
-  `mcp.evaluate.brief`. Result `adherence` is the `midigenesis.adherence/1` document the CLI verb `midigenesis adherence`
+  `excluded_pitch_classes`, `energy_tolerance`, `reading`: how the prompt is read, a whole number from 2 to 3, absent = 1
+  as a stored brief, MG-4254; another value is refused by the schema with `mcp.tool.invalid_arguments`) or `mgl` (an MGL plan: KEY, TEMPO, METER, SECTIONs, track ROLEs); otherwise
+  `mcp.evaluate.brief`. A third argument, `plan` (the song's MGL plan), can stand alone or beside the brief. It adds `instrument`:
+  the plan against the brief, the song against the plan, the key found from the notes, and how well each track fits the
+  chords. With `baseline: true` it also counts apart the targets that a song meets without being asked, because they are the
+  defaults (120 BPM, 4/4, C major). Result `adherence` is the `midigenesis.adherence/1` document the CLI verb `midigenesis adherence`
   prints; bad brief values are refused with `adherence.brief.*`.
 - Reject invalid score: measuring tools validate the score first and refuse a score with structural errors
   (`mcp.evaluate.invalid_score`, e.g. `score.invalid_pitch`); invalid objectives are refused (`mcp.evaluate.bad_objective`,
@@ -824,15 +906,19 @@ Contract: `specs/193-mg-193-evolution-tools/contracts/evolution-tools.md`.
 - `evolve.search` (candidate_write; `candidate.write`, `score.read`): bounded search over region regenerations. `genes` 1..4
   {`track`, `section` | `from_bar`+`to_bar`, `strategies` 1..8}; a genome picks a strategy and a seed per gene and is the MGL
   transaction `adjust_track {engine}` + `regenerate_phrase {seed, region}` per gene, evaluated on a copy of the target (locks and
-  base revision enforced; refusals are rejected evaluations). Selection by the MG-274 ranking on `objectives` (1..8), binary
+  base revision enforced; refusals are rejected evaluations). Selection by the MG-274 ranking on `objectives` (1..8) and, unless
+  you send `guards: false`, on the melody guards (the answer lists them under `guards`), binary
   tournament, uniform recombination (p = 0.5), one-gene mutation (seed p = 0.7, else strategy). Budget caps: `population` ≤ 16,
   `generations` ≤ 8, `max_evaluations` ≤ 64 (rejected evaluations count), `keep` ≤ 4; stop reasons `budget`, `generations`,
   `deadline`. Lineage: every evaluated individual (`i<n>`) with `parents`, `operation` initial|mutation|recombination,
   `generation`, `genome`, objective values or `rejected`. Deterministic replay: all draws from `seed`; the same request reproduces
-  lineage and candidate revisions (`replay.deterministic` false only after a deadline stop), and each `stored[].transaction` re-creates
+  lineage and candidate revisions, and each `stored[].transaction` re-creates
   its candidate with `candidate.create`. All-rejected searches store nothing (`mcp.evolve.no_candidate`).
+  A search that reaches its time limit stores its best candidates, but you get the error `mcp.tool.timeout` instead of the
+  answer with the stop reason `deadline`. Look with `candidate.list`: they count towards the 32.
 - Read-only: `evolve.operators` (`catalog.read`; MG-277 mutation catalog, MG-278 crossover kinds, MG-280 methods), `evolve.rank`
-  (project and ≤ 16 candidates, MG-274 fronts, crowding, preference, archive; on the stated objectives only), and previews on copies
+  (project and ≤ 16 candidates, MG-274 fronts, crowding, preference, archive; on the stated objectives and, unless you send
+  `guards: false`, on the melody guards), and previews on copies
   `evolve.mutate` (one catalog operator, seeded; note ids ≤ 256), `evolve.recombine` (crossover with provenance spans and origins)
   and `evolve.refine` (hill climb, beam, annealing or Pareto; `iterations` ≤ 100). Locked material is never changed.
 
@@ -850,8 +936,10 @@ Contract: `specs/194-mg-194-transactional-edit-tools/contracts/edit-tools.md`. A
   (`parent_candidate_id`, empty for the project) and the patch. Any refusal leaves the session identical: a failing operation or
   locked material (`mcp.edit.refused` with the engine code, e.g. `mgl.tx.locked_track`), a stale base revision
   (`mcp.edit.stale_revision`), a malformed patch (`mcp.edit.bad_patch`), full storage (`mcp.workspace.too_many_candidates`) or a
-  candidate of another project (`mcp.edit.project_mismatch`). Results state `project_changed: false`; applying a candidate to the
-  project is a user action in the studio.
+  candidate of another project (`mcp.edit.project_mismatch`). Results state `project_changed: false`.
+  **The candidate stays in this session and is gone when the session closes; the studio cannot see it.** To keep the music, start
+  the server with `--grant export.render`, call `export.midi` and save the file. To work on a song of the studio, use
+  `midigenesis_ws_mcp` ([Workspace server](#workspace-server)).
 - `edit.undo` (candidate_write; `candidate.write`): removes a candidate whose revision equals `expected_revision` and returns
   `restored` {`candidate_id` of the parent or empty, `revision`} (= the removed candidate's base revision). A stale expectation
   (`mcp.edit.stale_revision`) or a candidate with derived candidates (`mcp.edit.has_descendants`) is refused; nothing is removed.
@@ -866,13 +954,16 @@ Contract: `specs/195-mg-195-audio-and-export-tools/contracts/export-tools.md`. C
 destination argument exists).
 
 - Explicit confirmation: export is off by default. The user enables it when starting the server (`--grant export.render` in the
-  host's server configuration; the embedding studio sets `ServerOptions::grantExport`). Without it every export tool returns
-  `mcp.export.not_confirmed` before resolving the target or rendering anything. A model cannot enable export.
+  host's server configuration). Without it every export tool is refused with `mcp.permission.denied` before anything is read or
+  rendered. A model cannot enable export.
 - No arbitrary file write: exports come back as content in the result, never as files. `export.midi` returns the Standard
   MIDI File as base64 (RFC 4648) with `bytes` and `sha256`; `export.musicxml` returns the uncompressed MusicXML 4.0 partwise
   text (percussion parts listed in `unsupported`; validated against the vendored MusicXML 4.0 XSD by `mcp.export_musicxml_xsd`);
-  content is at most 180000 bytes before encoding (`mcp.export.too_large`). Every result carries `provenance`
+  content is at most 180000 bytes before encoding (`mcp.export.too_large`). `export.midi` holds the file twice, so there a file
+  over about 98,000 bytes is refused (`mcp.inspect.too_large`); export it from the studio. Every result carries `provenance`
   {`revision`, `source` project|candidate, `written_to_disk`: false}. Saving the content is a user action.
+- `export.lanes`: the Standard MIDI File with one named track for each lane of a DAW layout (`layout`: `industrial-26`, `general-14` or
+  the text of a layout file), and a report of where every part went.
 - `export.audio_preview`: the first `seconds` (1..30, default 8; notes starting before the window end, cut at it) rendered by
   the built-in original oscillator synthesizer (`midigenesis-osc-v1`; no samples, SoundFonts, players or devices) at 16 kHz,
   mixed to mono; returns frames, seconds, peak and RMS dBFS, clipped samples, onsets and notes rendered; `include_wav` adds the
@@ -888,9 +979,11 @@ read only, candidate write, project mutation, export. A `tools/call` runs only w
 - Defaults (no user action): `mgl.read`, `score.read`, `catalog.read`, `workspace.session`, `audit.read`. Reading,
   previews, inspection and opening/closing sessions work; nothing is written.
 - User grants at launch (in the host's server configuration): `--grant candidate.write` (temporary candidates: `candidate.*`
-  writes, `edit.apply`/`edit.undo`, `*.apply`, `evolve.search`) and `--grant export.render` (MG-195 export tools). Any
+  writes, `edit.apply`/`edit.undo`, `*.apply`, `evolve.search` and every other tool with the class `candidate_write` in the
+  [tool catalog](../../tests/resources/generated/mcp/tool-catalog.md)) and `--grant export.render` (MG-195 export tools). Any
   other value, including `project.mutate` and any shell, file, network or credential name, exits 2 (`mcp.stdio_bad_grant`,
-  `mcp.stdio_grant_project_mutate`). `project.mutate` can only be granted by an embedding application; no built-in tool uses it.
+  `mcp.stdio_grant_project_mutate`). `project.mutate` is granted only by
+  `midigenesis_ws_mcp --grant-merge BRANCH`. Only `song.merge` and `song.promote` use it.
 - Denial: checked before argument validation; the result is `isError: true` with `mcp.permission.denied: <tool> needs <caps>
   (class <class>) ...`; nothing runs; stderr gets an info line. Unknown tools stay `-32602`. `tools/list` is unchanged by grants
   (stable list); each tool's `_meta` names its capabilities.
@@ -928,8 +1021,7 @@ Contract: `specs/197-mg-197-mcp-resources-and-prompts/contracts/resources-prompt
   are `-32602` with `data.argument`.
 - Tools-only hosts: `guide.read` (read only, `catalog.read`) returns the same text as a static resource.
 - Tests: `test_mcp_resources`, `mcp.stdio_resources` (golden session), `core.mcp_standalone` (MG-197 step).
-- Open item: `server/discover` and `tools/list` do not yet carry the 2026-07-28 caching hints (P13); adding them changes
-  existing golden lines and is left for a separate change.
+- `server/discover` and `tools/list` carry the caching hints of 2026-07-28 for clients that speak that version (MG-1951).
 
 ### Bounds, quotas and fuzzing (MG-199)
 
@@ -954,7 +1046,7 @@ decision `throttled` and consume no quota; permission denials consume no quota e
 | events | project file 1 MiB; 200000 compiled notes per project; 3000 generated notes per generator call | `WorkspaceLimits`, `kMaxGeneratedNotes` | `test_mcp_workspace::edgeCasesAndListingCap`, `test_mcp_generators::boundedResults` |
 | concurrency | 1: the stdio loop answers one line before reading the next; `McpServer` is single-threaded | `main.cpp` | `mcp.stdio_interactive` (answers in order while stdin stays open) |
 | time | 10 s per tool call (`ServerOptions::toolBudget`), then `mcp.tool.timeout` | `ToolRegistry::call`, long-running tools check the deadline | `test_mcp_fuzz::timeoutFixture` |
-| outputs | result 256 KiB (refused, not truncated), free text 512 bytes, exports 180000 bytes | `support::ok`, `clip`, export tools | `test_mcp_inspection::boundedContext`, `test_mcp_export`, `test_mcp_fuzz::everyToolSurvivesFuzzing` |
+| outputs | result 256 KiB (refused, not truncated; most `workspace`, `candidate`, `mgl` and `chart` tools have no limit), free text 512 bytes, exports 180000 bytes | `support::ok`, `clip`, export tools | `test_mcp_inspection::boundedContext`, `test_mcp_export`, `test_mcp_fuzz::everyToolSurvivesFuzzing` |
 | audit | 256 entries, no arguments or results | `AuditLog` (MG-196) | `test_mcp_permissions::auditHasNoArguments` |
 
 Quotas are configured by the embedding application (`ServerOptions::quotas`, `QuotaPolicy`; `enabled = false` keeps only the
@@ -984,7 +1076,7 @@ report); review the report and the diff before committing, and add `Re-pin-cause
 
 [tool-catalog.md](../../tests/resources/generated/mcp/tool-catalog.md) is generated by `midigenesis_mcp --print-catalog` (`include/midigenesis/mcp/catalog.h`) and
 kept current by CTest `mcp.tool_catalog_current`. Counts are reported per kind and never summed: tool contracts (70 at MG-200),
-distinct operations (tool contracts minus the 5 role-scoped generator variants of `generator.run`), generator strategies (292),
+distinct operations (tool contracts minus the 5 role-scoped generator variants of `generator.run`), generator strategies,
 mutation operators, crossover kinds, arrangement templates, and metrics (reported only). The round-2 target of 100 callable
 operations or independently parameterized registered strategies is met by the generator strategies: each has its own id, version
 and parameter ranges, is listed by `engines.search` and `generator.describe`, and runs through `generator.run`
@@ -1005,7 +1097,8 @@ approves it, leave the session. Contract: `specs/626-mg-626-mcp-authoring-and-ke
   is a temporary session candidate; without a project a session-only project (opaque id, no file) is created. With
   `base_revision` (song-workspace server `midigenesis_ws_mcp --grant-propose`) the result is the assistant's candidate on a new
   draft branch, prepared against the token (stale tokens, locked material and lock changes refused). Exactly one target
-  (`mcp.compile.target`); refusals store nothing.
+  (`mcp.compile.target`); refusals store nothing. The text may hold 262144 characters. A new song gets the pad and bass guard,
+  which changes a pad or bass line that stays on one pitch for more than four bars; `guard_pad_bass: false` switches it off. An existing song keeps its own setting.
 - `evolve.refine_keep` (candidate.write) runs exactly the refinement of `evolve.refine` (same input, same deterministic report)
   and keeps the best state as a session candidate; `evolve.refine` stays a read-only preview.
   The request also gives `operators_version`, the set of mutation operators it is for (`evolve.operators` reports it as
@@ -1016,7 +1109,7 @@ approves it, leave the session. Contract: `specs/626-mg-626-mcp-authoring-and-ke
   (a test keeps the text equal to the operations the loader accepts).
 - `song.export` (song-workspace servers, score.read) returns an approved candidate as canonical MGL text and a Standard MIDI
   File (base64, SHA-256 of each) in the result. It is refused (`mcp.song.not_approved`, nothing returned) until the person's
-  `approval` version with the candidate's content exists; only the person approves, in the studio. No tool writes a file.
+  `approval` version with the candidate's content exists; only the person approves, in the studio. The tool writes no file.
 
 Journey (CTest `core.mcp_authoring_standalone`): `song.read` -> `mgl.compile_candidate` -> `song.export` (refused, not approved)
 -> the person approves in the studio (simulated through the service API in the test, and labelled so) -> `song.export` (blob):
@@ -1044,10 +1137,8 @@ meaning.
   chromatic roots, no inversions) and says so in `roman_source` (`score`, `derived`, `none`).
 - Degenerate calibrated bands: when a style's calibration values have no spread (10th = 90th percentile) the band collapses to
   width <= 0.04 (for example `harmony.cadence_strength` and `melody.leap_recovery` 0..0.02 for `pop_rock`). Such a band is
-  reported with `band_degenerate: true` and the fit is read from the advisory range (`fit_source: advisory`). Review result
-  on the synthetic calibration set: 35 of 94 `pop_rock`, 43 of 95 `common_practice` and 25 of 95 `electronic` bands are
-  degenerate (the ids are listed by `metrics.styles`). The calibration data is unchanged; a richer calibration set is a
-  follow-up for its owner.
+  reported with `band_degenerate: true` and the fit is read from the advisory range (`fit_source: advisory`). `metrics.styles`
+  lists the ids of these bands for each style.
 
 Journey (CTest `core.mcp_usability_standalone`, a scripted primed agent: a fixed call sequence, not a model):
 `workspace.open_session`, `workspace.list_projects`, `workspace.open_project` (corpus `rock_iron_road`), `score.summary`

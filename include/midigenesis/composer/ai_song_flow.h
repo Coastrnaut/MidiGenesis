@@ -8,6 +8,7 @@
 // - generationPlanText() turns the reviewed (possibly edited) plan back into the MGL plan the roles generate from: the
 //   proposed MGL with the person's title, key, tempo, metre and sections; it must validate (mgl::checkPlan), otherwise
 //   the reasons are returned and nothing is generated.
+// - MG-3986: an edited key or section name is used in full or refused; a renamed section keeps its details and its tracks.
 // Part of mg_core: no Qt, no network.
 #include <optional>
 #include <string>
@@ -15,6 +16,7 @@
 #include <vector>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/mgl/ast.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/orchestration/plan_editing.h"
 #include "midigenesis/workspace/service.h"
@@ -62,8 +64,18 @@ struct PlanSectionState {
 };
 std::vector<PlanSectionState> planSectionStates(const orch::PlanDraft& plan, const orch::SessionView* session, bool planApproved);
 
-// Errors: composer.flow.mgl (the proposed MGL no longer loads), composer.flow.plan (the edited plan does not validate;
-// message lists the first reason codes).
+using orch::planKeyFromText;  // MG-3986: a key text of the plan editor or of a brief file
+// MG-3986: a section name a plan can have, made from `wanted` ("my verse" -> my_verse), and none of `taken` (capitals ignored).
+std::string allowedSectionName(std::string_view wanted, const std::vector<std::string>& taken = {});
+
+// Which section of the proposed plan a row of `reviewed` stands for: the one named by PlanSection::from, else the one with its
+// label if no other row has it; other rows are new (name and bars only). Tracks follow a rename.
+// Errors: composer.flow.mgl (the proposed MGL no longer loads), composer.flow.key, composer.flow.section (equal, empty or
+// impossible names), composer.flow.plan (the edited plan does not validate; message lists the first reason codes).
 Result<std::string> generationPlanText(std::string_view proposedMgl, const orch::PlanDraft& reviewed);
+
+// MG-4043: the plan that the built-in planner makes from the brief, as the roles would generate from it. Only for looking ahead
+// before a plan is paid for; never stored or shown. "" when it cannot plan this brief.
+std::string standInPlanText(const orch::PlanDraft& base);
 
 }  // namespace mg::composer

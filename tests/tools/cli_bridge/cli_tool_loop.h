@@ -27,10 +27,13 @@ struct CliInvocation {
     std::map<std::string, std::string> env;  // the whole child environment (allow-listed)
     std::string stdinText;
     int wallClockMs = kCliWallClockMsDefault;
+    // MG-4116: asked after each output line; true ends the process there (our own child only) and drops what came after it.
+    std::function<bool(const std::string& line)> endAfterLine;
 };
 struct CliRun {
     bool started = false;
     bool timedOut = false;
+    bool endedByCaller = false;      // MG-4116: endAfterLine ended it
     int exitCode = -1;
     std::vector<std::string> lines;  // stdout, one stream-json event per line
     std::string refusal;             // MG-3774: provider.live_refused when the guard refused the start (nothing started)
@@ -55,6 +58,10 @@ struct CliRunnerOptions {
     std::string model = "claude-opus-5-5";
     bool mock = true;
     int wallClockMs = kCliWallClockMsDefault;
+    // MG-4116: the optional flags that the program's --help lists. A flag that is not confirmed is never passed: without
+    // --max-turns the runner itself ends the process after the budget's last turn; without --resume there is no final turn.
+    bool listsMaxTurns = false;
+    bool listsResume = false;
     std::vector<std::string> extraArgs;            // isolation flags (MG-1215, research v2), recorded
     std::map<std::string, std::string> extraEnv;   // test-only additions; key variables are never accepted
 };
