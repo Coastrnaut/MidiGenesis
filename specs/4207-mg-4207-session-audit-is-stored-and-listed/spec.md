@@ -204,8 +204,10 @@ session names the accepted score's fingerprint and version.
 - "Nothing is stored" in ledger AC-2 means no transcript text. The recorded exchange (fingerprints only) is stored with
   the song in both cases: it is the song's durable record of provider use (MG-490, with MG-485 spend) and is needed for
   AC-5. Reversible lead decision; the reader judging this id may rule otherwise.
-- "Expires with the retention of MG-4173" means the same behaviour as MG-4173: removal at opening and hourly while
-  running, with the person told what was removed. The retention value itself is the song's transcript retention set in
+- "Expires with the retention of MG-4173" means the same moments as MG-4173: removal at opening and hourly while
+  running, with the person told what was removed. MG-4173's question before deleting files kept under an unconfirmed
+  setting does not apply: no song transcript existed before this feature, and each one's expiry is fixed when it is
+  kept, under the setting the person chose (MG-491). The retention value itself is the song's transcript retention set in
   Tools > Transcripts (MG-491/MG-492), not the Provider Studio's transcript folder setting.
 - The fake provider of the tests is a scripted mock at the studio's chain-building seam; it is labelled a mock and is
   never a real model.

@@ -9,16 +9,16 @@ Paths: A = src/ai/consent/audit.cpp, AH = include/midigenesis/ai/audit.h, PA = s
 PAH = include/midigenesis/workspace/provider_audit.h, TV = src/workspace/transcripts.cpp,
 TVH = include/midigenesis/workspace/transcripts.h, PF = src/qt/provider_factory.cpp, PFH =
 include/midigenesis/qt/provider_factory.h, MW = src/gui/mainwindow.cpp, MWH = src/gui/mainwindow.h, TC =
-src/gui/transcript_controls.cpp, TCH = src/gui/transcript_controls.h, CS = tests/workspace/core_standalone/
+src/gui/transcript_controls.cpp, TCH = src/gui/transcript_controls.h, CS = tests/core_standalone/
 mg4207_session_record_check.cpp, ST = tests/gui/test_mg4207_session_record.cpp.
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the core check in tests/workspace/CMakeLists.txt: `mg_test_program(mg_core_tests mg4207_session_record_check core_standalone/mg4207_session_record_check.cpp)`, `add_test(NAME core.mg4207_session_record_standalone ...)` with `PASS_REGULAR_EXPRESSION "mg4207_session_record_check: OK"`; confirm ST is picked up by the gui/test_*.cpp glob in tests/qt/CMakeLists.txt (no change there); note in the T024 run line that a new configure is needed
+- [ ] T001 Register the core check in tests/workspace/CMakeLists.txt (paths there are relative to tests/): `mg_test_program(mg_core_tests mg4207_session_record_check core_standalone/mg4207_session_record_check.cpp)`, `target_link_libraries(mg4207_session_record_check PRIVATE mg_core)`, `mg_apply_flags(mg4207_session_record_check)`, `add_test(NAME core.mg4207_session_record_standalone ...)` with `PASS_REGULAR_EXPRESSION "mg4207_session_record_check: OK"`; confirm ST is picked up by the gui/test_*.cpp glob in tests/qt/CMakeLists.txt (no change there); note in the T024 run line that a new configure is needed
 
 ## Phase 2: Tests first (each names the fault it catches)
 
-- [ ] T002 [P] In CS, `keptTextIsRedactedAndAnswerHasToolLines`: `keptTranscript(req, resp, defaultPrivacyPolicy-like policy)` with a planted path, e-mail address and account name in the request, a tool call and a tool result; `keptAnswerText` gives the answer then `tool_call <name> <id>: <redacted input>`; none of the three planted values appears (fault: the builder is private to RecordingProvider, so the song would get an unredacted copy) (FR-002, SC-003)
+- [ ] T002 [P] In CS, `keptTextIsRedactedAndAnswerHasToolLines`: `keptTranscript(req, resp, policy)` with a core `mg::ai::PrivacyPolicy` that names the planted account name as a personal term (the check links mg_core only; the studio test T010 uses the real default policy), and a planted path, e-mail address and account name in the request, a tool call and a tool result; `keptAnswerText` gives the answer then `tool_call <name> <id>: <redacted input>`; none of the three planted values appears (fault: the builder is private to RecordingProvider, so the song would get an unredacted copy) (FR-002, SC-003)
 - [ ] T003 [P] In CS, `recordedHookRunsOncePerAppendedRow`: a `PersistentAuditProvider` over an in-memory store with `setRecordedHook`; one send gives one row and one hook call with that row's seq; a failed append calls no hook and leaves the response unchanged (fault: no hook, nothing reaches the vault) (FR-001, FR-011)
 - [ ] T004 [P] In CS, `keepExchangeTranscriptFollowsTheSwitch`: with the vault switched off `keepExchangeTranscript` returns false and writes no transcript row; switched on with a test cipher it writes exactly one, encrypted (stored bytes differ from the plain text), expiry = created + retention days; a second keep for the same seq is refused and the first stays (fault: off still writes text) (FR-002, FR-003, Edge Cases)
 - [ ] T005 [P] In CS, `linkLatestOpenExchangeLinksTheNewestUnlinked`: three rows of session S (seq 1 linked, 2 and 3 not) and one of session T; the link goes to seq 3 only; with no unlinked row of S nothing is linked and none is returned (fault: the oldest row or another session's row is linked) (FR-010, US5 AS2)
@@ -31,6 +31,8 @@ mg4207_session_record_check.cpp, ST = tests/gui/test_mg4207_session_record.cpp.
 - [ ] T012 [US3] In ST, `portableArchiveLeavesTranscriptsOut`: export the song with default options; the archive holds no transcript row and no transcript setting (asserts the unchanged MG-491 rule) (US3 AS4, FR-008)
 - [ ] T013 [US4] In ST, `deletingAKeptTranscriptChangesNoMusic`: delete the kept transcript in the dialog; the head version's score fingerprint, the version count and the row stay (US4 AS1, FR-009, SC-005)
 - [ ] T014 [US5] In ST, `approvalLinksTheAcceptedScore`: after one exchange, approve a staged AI change; exactly 1 row names the new head's score fingerprint and version id; a second approval with no unlinked row links nothing and the approval stands (fault: no link is ever written) (US5 AS1-2, FR-010, SC-006)
+
+- [ ] T026 [US1] In ST, `storeUnavailableIsNamedNotRetried`: the song database is held open for writing by the test during the exchange (or the store factory is made to fail); the answer is shown unchanged, the status line says "Not kept with the song: the exchange (<code>)" once, and no second send or write follows (fault: the failure is silent or retried) (Edge Cases, FR-011)
 
 ## Phase 3: Foundational (core; blocks the studio stories)
 
@@ -61,7 +63,7 @@ mg4207_session_record_check.cpp, ST = tests/gui/test_mg4207_session_record.cpp.
 ## Dependencies
 
 T001 before T002-T014 compile. Tests T002-T014 are written first; T015-T017 (core) make T002-T006 pass; T018-T020
-make T007 and T009 pass; T021 makes T008 pass; T022 makes T011 pass; T023 makes T014 pass; T010, T012 and T013 need
+make T007, T009 and T026 pass; T021 makes T008 pass; T022 makes T011 pass; T023 makes T014 pass; T010, T012 and T013 need
 T018-T020. US1 is the MVP; US2-US5 build on its binding (T019).
 
 ## Parallel examples

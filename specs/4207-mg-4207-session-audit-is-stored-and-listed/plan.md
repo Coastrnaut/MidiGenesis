@@ -49,7 +49,8 @@ composer-session AI change links the new head version's score to the session's l
 5. `src/gui/mainwindow.{h,cpp}`: `applySessionRecord(o, role)` called from `applySpendSafety`; Tools > Transcripts port
    on demand (writable or read-only); `expireWorkspaceTranscripts()` at song open (`projectOpened`, and after the start
    attach) and on the hourly `workspaceTranscriptExpiryTimer`; `linkAcceptedScore()` on `aiChangeDecided(true)`;
-   failures on the status line; `transcriptNote()` for tests.
+   failures on the status line; a read-only song binds nothing and says once that nothing is kept; `transcriptNote()`
+   for tests.
 6. `src/gui/transcript_controls.{h,cpp}`: `transcriptEmptyLabel` with the empty-list reason;
    `setEncryptionAvailable(bool)`; `emptyReasonText()`.
 
