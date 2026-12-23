@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 The ledger row MG-4210 is on main and names this folder (the lead registers it)
+- [X] T001 The ledger row MG-4210 is on main and names this folder (the lead registers it)
 
 ## Phase 2: Foundational
 
