@@ -90,7 +90,9 @@ for a fault in the song.
 - The run is started detached or from the studio's run page: the planned dialect is used, because it is read from the plan (FR-002).
 - A folder made by `factory interleave`: that command has no `--dialect`, so its plans name none and behave as in User Story 3.
 - The value is not one of the three: refused as today.
-- The two sides of the cut are digits, or the readings differ: held for that reason, as today. The new words appear only when no dialect is known.
+- A dialect is known, and digits stand on both sides of the cut or the two readings differ: held for that reason, as today.
+- No dialect is known: the missing dialect is always the reason shown for a cut inside a line, also when digits stand on both sides, because the
+  cut is not examined further.
 
 ## Requirements *(mandatory)*
 
