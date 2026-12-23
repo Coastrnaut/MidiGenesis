@@ -569,7 +569,8 @@ std::shared_ptr<const orch::RoleToolPolicy> ComposerSessionService::buildToolPol
 
 bool ComposerSessionService::mayReplaceSession() {
     // MG-4399: a paid answer that a song folder could keep but does not yet. Without a folder nothing of a session is ever kept.
-    if (const auto* svc = doc_->workspaceService(); svc && !svc->readOnly() && unsavedAnswers() > 0 && !saveUnsavedAnswers()) {
+    if (const auto* svc = doc_->workspaceService();
+        svc && !svc->readOnly() && !docBranch_.isEmpty() && unsavedAnswers() > 0 && !saveUnsavedAnswers()) {
         setStatus(tr("Not started: %n change(s) of the last AI answer are not saved in the song yet. Approve or reject them, or start again "
                      "when the song can be saved. Nothing was sent.", nullptr, unsavedAnswers()));
         emit updated();
@@ -1066,7 +1067,8 @@ Status ComposerSessionService::persist() {
     if (!bridge || !svc || svc->readOnly()) return okStatus();  // legacy or read-only: nothing durable to write
     // MG-382: the session belongs to the branch it was started (or restored) on; while another branch is active nothing
     // of it is written there (it is kept again when the person switches back).
-    if (!docBranch_.isEmpty() && docBranch_ != doc_->activeBranchId()) return okStatus();
+    // MG-4399: a session started without a song folder belongs to no folder; the one opened later keeps its own session.
+    if (docBranch_ != doc_->activeBranchId()) return okStatus();
     if (restored_ && !coordinator_) {
         auto st = doc_->saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(*restored_).dump()), true);  // MG-343: stage checkpoint
         noteSaveOutcome(st);  // MG-1590: a failed save of the restored record is said, never silent
@@ -1197,7 +1199,7 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
     if (!bridge || !svc || svc->readOnly()) return std::nullopt;  // legacy or read-only: nothing durable here, as before
     // Reader C 3: the session's record lives on its branch; with another branch active nothing of it can be written, so
     // the run stops before the next request instead of saying the answer was stored.
-    if (!persistsHere())
+    if (!docBranch_.isEmpty() && !persistsHere())
         return std::string("the song's branch changed during the run; the answer could not be stored on the session's branch, "
                            "so nothing more is sent");
     // The person edited the song meanwhile: the candidates are stored on the version the run was made from (approving
@@ -1348,7 +1350,7 @@ bool ComposerSessionService::noteSaveOutcome(const Status& st) {
 bool ComposerSessionService::persistsHere() const {
     auto* svc = doc_->workspaceService();
     if (!doc_->bridge() || !svc || svc->readOnly()) return false;
-    return docBranch_.isEmpty() || docBranch_ == doc_->activeBranchId();
+    return docBranch_ == doc_->activeBranchId();  // empty: started without a song folder, kept in none
 }
 
 bool ComposerSessionService::restoreFromWorkspace() {

@@ -112,6 +112,9 @@ refused with the reason. Rejecting the change is the way to drop it.
   when the person is back on the session's branch. Closing meanwhile asks.
 - A song without a song folder, or one opened read-only: nothing of a session can be saved there. Closing asks when an answer
   from an AI connection still waits for a decision. Starting a new session there isn't refused (today's behaviour).
+- An answer waits from a song without a song folder, and a song folder is opened: the answer belongs to no folder. Nothing of its
+  session is written there, so the answers that wait in the opened song stay as they are. Closing still asks about it, and a new
+  session can start (the neighbour run of 2026-12-23 found that it was refused).
 - Results of an offline session: made by the studio's own engines, they cost nothing and can be made again: no question.
 - A run is still under way at the close: answers that have arrived are stored already, or the question comes (scenarios 5 and 6). A
   paid request that is under way is asked about first (scenario 7). When the person closes anyway, its unfinished answer isn't kept.

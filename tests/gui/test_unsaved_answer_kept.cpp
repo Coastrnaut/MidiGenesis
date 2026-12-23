@@ -237,6 +237,7 @@ private slots:
     void stoppingKeepsWhatArrived();
     void decidedPlanIsNotUnsaved();
     void startKeepsTheAnswer();
+    void otherSongKeepsItsOwn();
 };
 
 void TestUnsavedAnswerKept::savedWithTheSong() {
@@ -601,6 +602,50 @@ void TestUnsavedAnswerKept::decidedPlanIsNotUnsaved() {
     Answers none({});
     QVERIFY(st.window->close());
     QCOMPARE(none.texts, QStringList());
+}
+
+// An answer that waits from a song without a song folder isn't written into the folder opened next, which has its own
+// answers waiting; closing still asks about it, and a new session can start there.
+void TestUnsavedAnswerKept::otherSongKeepsItsOwn() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace");
+    const auto run = [](Studio& st) {
+        auto model = std::make_shared<StandIn>();
+        model->release = true;
+        QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model), qPrintable(st.shown()));
+        waitIdle(st.session());
+    };
+    {
+        Studio st(song);
+        run(st);
+        if (QTest::currentTestFailed()) return;
+        QVERIFY(st.window->close());
+    }
+    const int own = listedOnReopening(song);
+    QVERIFY(own >= 1);
+    {
+        Studio st{QString()};
+        run(st);
+        if (QTest::currentTestFailed()) return;
+        const int shown = waiting(st.session());
+        QVERIFY(shown >= 1);
+        QVERIFY(st.session().unsavedAnswers() > 0);
+        QVERIFY(st.doc().attachWorkspace(song).ok());
+        QVERIFY(st.doc().apply("edit", [](Composition& c) {
+            c.title = "Edited";
+            return okStatus();
+        }));
+        QVERIFY(st.doc().storePendingEdits().isEmpty());
+        QCoreApplication::processEvents();  // a save tries what waits again
+        QCOMPARE(waiting(st.session()), shown);  // still shown, still counted
+        QVERIFY(st.session().unsavedAnswers() > 0);
+        Answers answers({QStringLiteral("Go back"), QStringLiteral("Discard the answer")});
+        QVERIFY(!st.window->close());
+        QCOMPARE(waiting(st.session()), shown);
+        QVERIFY(st.window->close());
+        QCOMPARE(answers.texts.size(), 2);
+    }
+    QCOMPARE(listedOnReopening(song), own);  // the opened song's own answers, untouched
 }
 
 void TestUnsavedAnswerKept::startKeepsTheAnswer() {
