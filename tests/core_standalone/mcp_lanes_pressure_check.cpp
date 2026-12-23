@@ -86,7 +86,7 @@ bool kickPressureFollows(const std::vector<TrackRead>& tracks) {
     }
     return found == 1;
 }
-std::string readText(const std::filesystem::path& p) {
+std::string fileText(const std::filesystem::path& p) {
     std::ifstream in(p, std::ios::binary);
     std::ostringstream s;
     s << in.rdbuf();
@@ -132,10 +132,10 @@ MG_TEST_MAIN_ARGS(mcp_lanes_pressure_check, int argc, char** argv) {
     CHECK(cli({"lanes", "export", path("k.mgproj"), "--layout", path("my.json"), "--out", path("cli.mid")}));
     const auto written = bytesOf("cli.mid");
     CHECK(!written.empty());
-    mgtest::McpWorkspaceFixture f({{"song.mgl", readText(song)}});
+    mgtest::McpWorkspaceFixture f({{"song.mgl", fileText(song)}});
     f.setExportAllowed(true);
     const auto o = f.open("song.mgl");
-    const auto tool = f.call("export.lanes", args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}, {"layout", Json(readText(work / "my.json"))}}));
+    const auto tool = f.call("export.lanes", args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}, {"layout", Json(fileText(work / "my.json"))}}));
     CHECK(!tool.isError);
     CHECK(fromBase64(tool.structured["base64"].asString()) == written);
 
