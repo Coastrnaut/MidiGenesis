@@ -1374,9 +1374,7 @@ std::optional<OlderPartial> olderPartial(const VersionReader& read, const Revisi
 }
 }  // namespace
 
-std::string partialScopeText(const StagedMerge& staged) {
-    MergeScope scope = staged.scope;
-    for (StableId& track : scope.tracks) track = numberIn(staged.numbersThere, track);  // the other version's numbers, as chosen
+std::string partialScopeText(const MergeScope& scope) {
     std::string what;
     if (!scope.tracks.empty()) {
         what = "tracks";
@@ -1477,10 +1475,11 @@ std::vector<const RevisionRecord*> versionsInForce(const RevisionGraph& graph, c
     return out;
 }
 
-// The records of a version. A limited merge by a program before these records only left its scope text ("partial-merge <version> tracks
-// ...", with the numbers of the song), the numbers of the other version and the questions answered with "keep current". Its record is
-// worked out again from the versions of that merge: what it took, what was the same already, and every question it asked, because a
-// merge is only written when all are answered.
+// The records of a version. A limited merge can be without one: a program before these records wrote it, or the song went through a
+// project file since, which leaves the records out. Then there is its scope text ("partial-merge <version> tracks ...", with the numbers
+// of the song), the numbers of the other version and perhaps the questions answered with "keep current". Its record is worked out again
+// from the versions of that merge: what it took, what was the same already, and every question it asked, because a merge is only
+// written when all are answered.
 SongRecords recordsIn(const VersionReader& read, const RevisionGraph& graph, const Snapshot& version) {
     SongRecords out;
     const Composition& song = version.envelope.score;
@@ -2098,7 +2097,7 @@ Result<CommitResult> commitMerge(DocumentBridge& person, const StagedMerge& stag
         // MG-4263: one parent, and the song remembers what this merge settled, so the rest is known when it is merged later.
         RevisionEnvelope proposed = staged.proposed;
         rememberMerge(proposed.score, staged);
-        std::string what = partialScopeText(staged);
+        std::string what = partialScopeText(staged.scope);
         if (scope != "merge") what += "; " + scope;
         return person.partialMerge(std::move(proposed), staged.currentToken, staged.incomingRevision, what, std::move(label), staged.target.id);
     }

@@ -395,6 +395,46 @@ int checkPartialMergeKeepsDraft() {
     return 0;
 }
 
+// MG-4263 way 1 (FR-013): two limited merges of one draft, the second undone, and the third change made on main by hand. The song does
+// not have the note of the undone merge, so the draft is the only copy of it and is never offered.
+// [planted: the undone merge still counts: nothing is left over and the draft is offered as safe to remove]
+int checkUndoneMergeKeepsDraft() {
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "Undone");
+    CHECK(svc.ok());
+    auto& s = svc.value();
+    CHECK(edit(s, "main", [](mg::Composition& c) { c = song(); }).ok());
+    auto head = s.snapshot("main");
+    CHECK(head.ok());
+    mg::Composition idea = head->envelope.score;
+    for (const std::size_t k : {std::size_t{0}, std::size_t{8}, std::size_t{15}}) idea.tracks[0].notes[k].pitch += 2;  // ticks 0, 1920 and 3600
+    const std::string undoneKey = "note:" + std::to_string(idea.tracks[0].notes[15].id);
+    auto draft = saveCandidate(s, head.value(), "candidate/undone", envelopeFromScore(idea).value(), "bass", "idea", "", ProviderRef{"local-qwen", "qwen3"});
+    CHECK(draft.ok());
+    for (const mg::Tick from : {mg::Tick(0), mg::Tick(3360)}) {
+        MergeScope part;
+        part.begin = from;
+        part.end = from + 480;
+        const auto staged = stageMerge(s, "main", draft->revision.str(), part);
+        CHECK(staged.ok() && staged->clean() && staged->partial());
+        auto person = DocumentBridge::attach(s, "main");
+        CHECK(person.ok() && commitMerge(person.value(), staged.value(), "a part").ok());
+    }
+    {
+        auto person = DocumentBridge::attach(s, "main");
+        CHECK(person.ok() && person->undo().ok());
+    }
+    CHECK(edit(s, "main", [](mg::Composition& c) { c.tracks[0].notes[8].pitch += 2; }).ok());
+    auto rd = store.read();
+    CHECK(rd.ok());
+    const auto list = cleanupCandidates(*rd.value());
+    CHECK(list.ok());
+    const auto* c = find(list.value(), draft->revision);
+    CHECK(c && !c->eligible && c->reasons == std::vector<std::string>{"rest_not_merged"});
+    CHECK(c->leftOver && c->leftOver->rest.items == std::vector<std::string>{undoneKey});
+    return 0;
+}
+
 // MG-4263 T038 (FR-013): drafts of an older workspace. The older program recorded a merge limited to bars as complete (the
 // draft as a merge parent), and the acceptance of selected bars (MG-508) with one parent and no trace the cleanup looked at.
 // Both drafts still hold a note that main does not have. [planted: without the comparison the older merge names only
@@ -530,6 +570,7 @@ int checkUnreadableKept() {
 MG_TEST_MAIN(workspace_storage_budget_core_check) {
     if (run() != 0) return 1;
     if (checkPartialMergeKeepsDraft() != 0) return 1;
+    if (checkUndoneMergeKeepsDraft() != 0) return 1;
     if (checkOlderDraftKept() != 0) return 1;
     if (checkRestCleared() != 0) return 1;
     if (checkRemovalNeedsItsOwnYes() != 0) return 1;

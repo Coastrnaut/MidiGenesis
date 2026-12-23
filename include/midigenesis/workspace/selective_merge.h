@@ -131,10 +131,10 @@ struct StagedMerge {
     bool clean() const { return conflicts.empty(); }
 };
 
-// MG-4263: the scope of a limited merge as written in its revision scope ("tracks 3 4; ticks 0-960; chords; sections", the tracks with
-// the other version's numbers), and the version and scope read back from a revision scope "partial-merge <version> <scope>" (nullopt:
-// not one, or unreadable). A merge written before the records (merge_record.h) has the song's track numbers there.
-std::string partialScopeText(const StagedMerge& staged);
+// MG-4263: the scope of a limited merge as written in its revision scope ("tracks 3 4; ticks 0-960; chords; sections"), the tracks with
+// their numbers in the song that took them, and the version and scope read back from a revision scope "partial-merge <version> <scope>"
+// (nullopt: not one, or unreadable). Whoever compares these tracks with the other version uses the remembered numbers (MG-3559).
+std::string partialScopeText(const MergeScope& scope);
 // MG-4263: writes into the song what this merge settled and which earlier limited merges it knows of; used by merges and promotions.
 void rememberMerge(Composition& song, const StagedMerge& staged);
 // MG-4263 (FR-008): makes each item of `earlierPartial` a question of its own (reason "left_behind_earlier"), so the person can

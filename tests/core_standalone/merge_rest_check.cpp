@@ -7,8 +7,11 @@
 #include <algorithm>
 #include <cstdio>
 #include <functional>
+#include <map>
 #include <optional>
+#include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/project.h"
@@ -19,6 +22,7 @@
 #include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/merge_conflicts.h"
 #include "midigenesis/workspace/merge_numbers.h"
+#include "midigenesis/workspace/merge_record.h"
 #include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
@@ -132,7 +136,7 @@ int checkUnclearIsAsked() {
 }
 
 // MG-4263 (US3, FR-006, SC-004): a conflict answered keep_current in a limited merge is not asked by the next merge of the
-// draft while the draft's value is unchanged (decidedEarlier); merge.decided holds only version, key and hash; once the
+// draft while the draft's value is unchanged (decidedEarlier); merge.decided holds only versions and item names; once the
 // draft changes that note again, it is asked. [planted: a stage that ignores merge.decided asks it again]
 int checkDecidedStays() {
     MemoryWorkspaceStore store;
@@ -156,7 +160,7 @@ int checkDecidedStays() {
     auto staged = stageMerge(svc, "main", "idea", bar1);
     CHECK(staged.ok() && !staged->clean() && staged->partial());
     auto kept = resolveConflicts(staged.value(), {ConflictResolution{key, ConflictChoice::KeepCurrent, std::nullopt}});
-    CHECK(kept.ok() && kept->keptHashes.count(key) == 1);
+    CHECK(kept.ok() && has(kept->answered, key) && has(kept->settled, key));
     CHECK(commitMerge(main, kept.value(), "bar 1, keep mine").ok());
     const auto& meta = main.score().metadata;
     CHECK(meta.count(kMergeDecidedKey) == 1 && meta.at(kMergeDecidedKey).find("pitch") == std::string::npos);  // no notes
@@ -293,8 +297,8 @@ int checkTakenStaysTaken() {
 }
 
 // MG-4263 fault 4 (reader C): the draft removed note A, main changed it; the bar-1 merge keeps main's A. The next merge does
-// not ask again (a removal has the fingerprint "absent") and names A as decided earlier.
-// [planted: the fingerprint of a missing item is empty: asked at every merge]
+// not ask again (a removal is settled as any other answer) and names A as decided earlier.
+// [planted: an item that the draft does not have is left out of the record: asked at every merge]
 int checkRemovedKept() {
     MemoryWorkspaceStore store;
     auto svc = WorkspaceService::create(store, "removed").take();
@@ -314,8 +318,10 @@ int checkRemovedKept() {
     auto staged = stageMerge(svc, "main", "idea", firstBar());
     CHECK(staged.ok() && !staged->clean());
     auto kept = resolveConflicts(staged.value(), {ConflictResolution{key, ConflictChoice::KeepCurrent, std::nullopt}});
-    CHECK(kept.ok() && kept->keptHashes.count(key) == 1 && kept->keptHashes.at(key) == "absent");
+    CHECK(kept.ok() && has(kept->answered, key));
     CHECK(commitMerge(main, kept.value(), "bar 1, keep mine").ok());
+    const auto records = mergeRecords(main.score());
+    CHECK(records.size() == 1 && records[0].gone == std::set<std::string>{key} && !records[0].complete);
     auto whole = stageMerge(svc, "main", "idea", MergeScope{});
     CHECK(whole.ok() && whole->clean() && has(whole->applied, restKey));
     CHECK(named(whole->decidedEarlier, key));
@@ -351,7 +357,8 @@ int checkDecidedOnlyLeft() {
     CHECK(second.ok() && second->clean() && !second->partial());
     CHECK(std::none_of(second->leftOut.begin(), second->leftOut.end(), [&](const MergeLeftOut& l) { return l.part == key; }));
     CHECK(commitMerge(main, second.value(), "bars 6-7").ok());
-    CHECK(main.score().metadata.count(kMergeDecidedKey) == 0);  // a complete merge drops the draft's answers
+    const auto records = mergeRecords(main.score());  // a complete merge drops the records of the draft's limited merges
+    CHECK(std::all_of(records.begin(), records.end(), [](const MergeRecord& r) { return r.complete && r.items.empty() && r.answered.empty(); }));
     auto whole = stageMerge(svc, "main", "idea", MergeScope{});
     CHECK(!whole.ok() && whole.error().code == "ws.merge.nothing");
     return 0;
@@ -597,7 +604,7 @@ int checkLockedRest() {
     CHECK(staged->conflicts[0].reason == "locked" && "note:" + staged->conflicts[0].identity == f.restKey);
     CHECK(!resolveConflicts(staged.value(), {ConflictResolution{f.restKey, ConflictChoice::TakeIncoming, std::nullopt}}).ok());
     auto kept = resolveConflicts(staged.value(), {ConflictResolution{f.restKey, ConflictChoice::KeepCurrent, std::nullopt}});
-    CHECK(kept.ok() && kept->keptHashes.empty() && commitMerge(main, kept.value(), "locked: kept").ok());
+    CHECK(kept.ok() && kept->openQuestion && kept->answered.empty() && commitMerge(main, kept.value(), "locked: kept").ok());
     c = main.score();
     CHECK(c.tracks[0].notes[6].pitch == 46);
     c.tracks[0].locked = false;
@@ -671,6 +678,313 @@ int checkMixedChain() {
     return 0;
 }
 
+// MG-4263: main and the draft "idea" from one song with the tracks Bass and Lead (a note every 960 ticks), for merges in any order.
+struct TwoTracks {
+    using Edit = std::function<void(mg::Composition&)>;
+    MemoryWorkspaceStore store;
+    std::optional<WorkspaceService> svc;
+    mg::StableId bass = 0, lead = 0;
+    bool built = false;
+    explicit TwoTracks(const Edit& draft, const Edit& mine = {}) {
+        auto s = WorkspaceService::create(store, "two");
+        if (!s.ok()) return;
+        svc.emplace(std::move(s).take());
+        mg::Composition c = song();
+        mg::Track second = c.tracks[0];
+        second.id = c.allocateId();
+        second.name = "Lead";
+        second.channel = 1;
+        for (auto& n : second.notes) {
+            n.id = c.allocateId();
+            n.pitch += 20;
+        }
+        c.tracks.push_back(second);
+        bass = c.tracks[0].id;
+        lead = c.tracks[1].id;
+        auto main = DocumentBridge::attach(*svc).take();
+        if (!main.edit(c, "seed").ok() || !svc->createBranch("idea", BranchKind::Alternative, "main", Actor::user()).ok()) return;
+        built = edit("idea", draft) && (!mine || edit("main", mine));
+    }
+    mg::Composition songOf(const std::string& branch) { return svc->snapshot(branch)->envelope.score; }
+    bool edit(const std::string& branch, const Edit& f) {
+        mg::Composition c = songOf(branch);
+        f(c);
+        return DocumentBridge::attach(*svc, branch).take().edit(c, "by hand").ok();
+    }
+    Result<StagedMerge> stage(const MergeScope& scope = {}, const std::string& target = "main", const std::string& source = "idea") {
+        return stageMerge(*svc, target, source, scope);
+    }
+    // Merges; every question gets `answer`.
+    bool merge(const MergeScope& scope, ConflictChoice answer = ConflictChoice::KeepCurrent, const std::optional<MergeValue>& typed = std::nullopt,
+               const std::string& target = "main", const std::string& source = "idea") {
+        auto staged = stage(scope, target, source);
+        if (!staged.ok()) return false;
+        if (!staged->clean()) {
+            std::vector<ConflictResolution> answers;
+            for (const ConflictRow& row : conflictRows(staged.value())) answers.push_back({row.key, answer, typed});
+            staged = resolveConflicts(staged.value(), answers);
+            if (!staged.ok()) return false;
+        }
+        auto person = DocumentBridge::attach(*svc, target).take();
+        return commitMerge(person, staged.value(), "merge", MergeCommitOptions{true}).ok();
+    }
+    // A limited merge as it was written before the records: the scope text and the numbers, no record.
+    bool mergeWithoutRecord(const MergeScope& scope) {
+        const auto staged = stage(scope);
+        if (!staged.ok() || !staged->clean() || !staged->partial()) return false;
+        RevisionEnvelope merged = staged->proposed;
+        RememberedNumbers numbers = rememberedNumbers(merged.score);
+        numbers.emplace(staged->incomingRevision.str(), ItemNumbers{});
+        rememberNumbers(merged.score, numbers);
+        auto person = DocumentBridge::attach(*svc).take();
+        return person.partialMerge(std::move(merged), staged->currentToken, staged->incomingRevision, partialScopeText(staged->scope), "before the records",
+                                   staged->target.id).ok();
+    }
+    bool undo() { return DocumentBridge::attach(*svc).take().undo().ok(); }
+    std::vector<std::string> leftInDraft() {
+        const auto reader = store.read();
+        const auto graph = svc->graph();
+        if (!reader.ok() || !graph.ok()) return {"unreadable"};
+        return draftRest(*reader.value(), graph.value(), svc->snapshot("main")->revision.id, svc->snapshot("idea")->revision.id).items;
+    }
+};
+MergeScope onlyTrack(mg::StableId track) {
+    MergeScope scope;
+    scope.tracks = {track};
+    return scope;
+}
+std::string noteKey(const mg::Composition& c, std::size_t track, std::size_t note) { return "note:" + std::to_string(c.tracks[track].notes[note].id); }
+
+// MG-4263 way 1: Bass, then Lead, then the second merge is undone. Each limited merge is remembered by itself, so the whole merge
+// brings the Lead note again, the first merge's note stays taken (main set it back since), and the cleanup knows that the draft still
+// holds the Lead note. The same for merges written before the records.
+// [planted: the records known by the draft's version only: the Lead note never arrives and nothing is said]
+int checkSecondMergeUndone(bool withoutRecord) {
+    TwoTracks f([](mg::Composition& c) {
+        c.tracks[0].notes[0].pitch = 30;
+        c.tracks[1].notes[0].pitch = 90;
+        c.metadata["mood"] = "dark";  // keeps both merges limited
+    });
+    CHECK(f.built);
+    const std::string bassKey = noteKey(f.songOf("idea"), 0, 0), leadKey = noteKey(f.songOf("idea"), 1, 0);
+    for (const mg::StableId track : {f.bass, f.lead}) CHECK(withoutRecord ? f.mergeWithoutRecord(onlyTrack(track)) : f.merge(onlyTrack(track)));
+    CHECK(f.songOf("main").tracks[1].notes[0].pitch == 90 && !has(f.leftInDraft(), leadKey));
+    CHECK(f.undo());
+    CHECK(f.songOf("main").tracks[1].notes[0].pitch == 60);
+    CHECK(has(f.leftInDraft(), leadKey) && !has(f.leftInDraft(), bassKey));
+    CHECK(f.edit("main", [](mg::Composition& c) { c.tracks[0].notes[0].pitch = 40; }));  // as it was before the first merge
+    const auto whole = f.stage();
+    CHECK(whole.ok() && whole->clean() && has(whole->applied, leadKey) && !has(whole->applied, bassKey));
+    CHECK(f.merge({}));
+    const mg::Composition end = f.songOf("main");
+    CHECK(end.tracks[1].notes[0].pitch == 90 && end.tracks[0].notes[0].pitch == 40 && end.metadata.at("mood") == "dark");
+    return 0;
+}
+
+// MG-4263 way 2: a taken note is set back on main and a taken new note deleted there; then main goes into the draft, then the whole
+// draft into main. Main's later change stands in both merges. When the draft changed the note too, it is a question.
+// [planted: the records of the other song not read: the draft's old values come back without a word]
+int checkSetBackThroughTheDraft() {
+    const auto draft = [](mg::Composition& c) {
+        c.tracks[0].notes[0].pitch = 65;
+        c.tracks[0].notes[6].pitch = 80;
+        mg::Note n = c.tracks[0].notes[0];
+        n.id = c.allocateId();
+        n.start = 480;
+        n.pitch = 52;
+        c.tracks[0].notes.push_back(n);
+    };
+    const auto back = [](mg::Composition& c) {
+        std::erase_if(c.tracks[0].notes, [](const mg::Note& n) { return n.start == 480; });
+        c.tracks[0].notes[0].pitch = 40;
+    };
+    const auto pitches = [](const mg::Composition& c) { return std::pair(c.tracks[0].notes[0].pitch, c.tracks[0].notes.size()); };
+    TwoTracks f(draft);
+    CHECK(f.built && f.merge(firstBar()));
+    CHECK(pitches(f.songOf("main")) == std::pair(65, std::size_t(9)));
+    CHECK(f.edit("main", back));
+    const auto into = f.stage({}, "idea", "main");
+    CHECK(into.ok() && into->clean());
+    CHECK(f.merge({}, ConflictChoice::KeepCurrent, std::nullopt, "idea", "main"));
+    CHECK(pitches(f.songOf("idea")) == std::pair(40, std::size_t(8)) && f.songOf("idea").tracks[0].notes[6].pitch == 80);
+    const auto whole = f.stage();
+    CHECK(whole.ok() && whole->clean() && whole->applied == std::vector<std::string>{noteKey(f.songOf("idea"), 0, 6)});
+    CHECK(f.merge({}) && pitches(f.songOf("main")) == std::pair(40, std::size_t(8)));
+
+    TwoTracks g(draft);
+    CHECK(g.built && g.merge(firstBar()) && g.edit("main", back));
+    CHECK(g.edit("idea", [](mg::Composition& c) { c.tracks[0].notes[0].pitch = 66; }));
+    const std::string key = noteKey(g.songOf("idea"), 0, 0);
+    const auto asked = g.stage({}, "idea", "main");
+    CHECK(asked.ok() && asked->conflicts.size() == 1 && "note:" + asked->conflicts[0].identity == key);
+    return 0;
+}
+
+// MG-4263 way 3: every answer of a limited merge is remembered, not only "keep current". Main's note is 71, the draft's 70, before 40.
+// [planted: only "keep current" makes an item settled: the draft's 70 is asked or taken again]
+int checkEveryAnswerStays() {
+    for (const ConflictChoice answer : {ConflictChoice::KeepCurrent, ConflictChoice::TakeBase, ConflictChoice::Manual, ConflictChoice::TakeIncoming}) {
+        TwoTracks f(
+            [](mg::Composition& c) {
+                c.tracks[0].notes[0].pitch = 70;
+                c.tracks[0].notes[6].pitch = 80;
+            },
+            [](mg::Composition& c) { c.tracks[0].notes[0].pitch = 71; });
+        CHECK(f.built);
+        const std::string key = noteKey(f.songOf("idea"), 0, 0), restKey = noteKey(f.songOf("idea"), 0, 6);
+        std::optional<MergeValue> typed;
+        if (answer == ConflictChoice::Manual) {
+            typed.emplace();
+            typed->note = f.songOf("main").tracks[0].notes[0];
+            typed->note->pitch = 73;
+            typed->noteTrack = f.bass;
+        }
+        CHECK(f.merge(firstBar(), answer, typed));
+        int stands = answer == ConflictChoice::KeepCurrent ? 71 : answer == ConflictChoice::TakeBase ? 40 : answer == ConflictChoice::Manual ? 73 : 70;
+        CHECK(f.songOf("main").tracks[0].notes[0].pitch == stands);
+        if (answer == ConflictChoice::TakeIncoming) {  // taken, then main goes back to its own value
+            stands = 71;
+            CHECK(f.edit("main", [](mg::Composition& c) { c.tracks[0].notes[0].pitch = 71; }));
+        }
+        const auto whole = f.stage();
+        CHECK(whole.ok() && whole->clean() && whole->applied == std::vector<std::string>{restKey});
+        CHECK(named(whole->decidedEarlier, key) == (answer != ConflictChoice::TakeIncoming));
+        CHECK(f.merge({}) && f.songOf("main").tracks[0].notes[0].pitch == stands);
+        const auto done = f.stage();
+        CHECK(!done.ok() && done.error().code == "ws.merge.nothing");
+        // The draft changes it once more: main has its own value, so it is asked.
+        CHECK(f.edit("idea", [](mg::Composition& c) { c.tracks[0].notes[0].pitch = 68; }));
+        const auto later = f.stage();
+        CHECK(later.ok() && later->conflicts.size() == 1 && "note:" + later->conflicts[0].identity == key);
+    }
+    return 0;
+}
+
+// MG-4263 way 4: main and the draft both made a new track, so the draft's Pad has another number on main. The limited merge took it;
+// main changed a note of it since. The record names it by the draft's number, so main's change stands and no track comes twice.
+// [planted: the numbers of main read as those of the draft: Pad's note is asked or taken again]
+int checkTrackWithTwoNumbers() {
+    const auto addTrack = [](const char* name, int channel, int pitch) {
+        return [name, channel, pitch](mg::Composition& c) {
+            mg::Track t;
+            t.id = c.allocateId();
+            t.name = name;
+            t.channel = channel;
+            for (int k = 0; k < 2; ++k) {
+                mg::Note n = c.tracks[0].notes[static_cast<std::size_t>(k)];
+                n.id = c.allocateId();
+                n.pitch = pitch + k;
+                t.notes.push_back(n);
+            }
+            c.tracks.push_back(t);
+        };
+    };
+    TwoTracks f(
+        [&](mg::Composition& c) {
+            addTrack("Pad", 3, 50)(c);
+            c.tracks[0].notes[6].pitch = 80;
+        },
+        addTrack("Own", 2, 30));
+    CHECK(f.built);
+    const mg::StableId pad = f.songOf("idea").tracks[2].id;
+    CHECK(pad == f.songOf("main").tracks[2].id);  // one number, two tracks
+    CHECK(f.merge(onlyTrack(pad)));
+    mg::Composition c = f.songOf("main");
+    CHECK(c.tracks.size() == 4 && c.tracks[2].name == "Own" && c.tracks[3].name == "Pad" && c.tracks[3].id != pad);
+    CHECK(f.edit("main", [](mg::Composition& m) {
+        m.tracks[3].notes[0].pitch = 55;
+        m.tracks[3].notes.pop_back();
+        m.tracks[3].name = "Warm pad";
+    }));
+    const auto whole = f.stage();
+    CHECK(whole.ok() && whole->clean() && whole->applied == std::vector<std::string>{noteKey(f.songOf("idea"), 0, 6)});
+    CHECK(f.merge({}));
+    c = f.songOf("main");
+    CHECK(c.tracks.size() == 4 && c.tracks[3].name == "Warm pad" && c.tracks[3].notes.size() == 1 && c.tracks[3].notes[0].pitch == 55);
+    CHECK(c.tracks[2].name == "Own" && c.tracks[2].notes[0].pitch == 30);
+
+    // The draft makes one more track, and it gets the number that Pad has on main. A second merge of Pad does not take it: it is named
+    // and comes with the whole draft.
+    TwoTracks g(addTrack("Pad", 3, 50), addTrack("Own", 2, 30));
+    CHECK(g.built && g.merge(onlyTrack(pad)) && g.songOf("main").tracks.size() == 4);
+    const mg::StableId padOnMain = g.songOf("main").tracks[3].id;
+    CHECK(g.edit("idea", [&](mg::Composition& m) {
+        m.tracks[2].notes[0].pitch = 57;
+        m.nextId = std::max(m.nextId, padOnMain);
+        addTrack("Strings", 4, 70)(m);
+        m.tracks[3].id = padOnMain;
+    }));
+    const auto part = g.stage(onlyTrack(pad));
+    CHECK(part.ok() && part->clean() && part->applied.size() == 1 && part->partial() && part->rest.size() == 3);  // the track and its two notes
+    CHECK(g.merge(onlyTrack(pad)) && g.songOf("main").tracks.size() == 4 && g.songOf("main").tracks[3].notes[0].pitch == 57);
+    CHECK(g.merge({}));
+    c = g.songOf("main");
+    CHECK(c.tracks.size() == 5 && c.tracks[4].name == "Strings" && c.tracks[4].notes.size() == 2 && c.tracks[3].name == "Pad");
+    return 0;
+}
+
+// MG-4263 way 7 (AC-3): a merge of the whole draft is finished, whatever the answer was and when the draft also set a lock.
+// [planted: a complete merge does not say that it is complete: the note is asked or taken again]
+int checkFinishedIsFinished() {
+    for (const bool lock : {false, true})
+        for (const ConflictChoice answer : {ConflictChoice::KeepCurrent, ConflictChoice::TakeIncoming, ConflictChoice::TakeBase, ConflictChoice::Manual}) {
+            TwoTracks f(
+                [&](mg::Composition& c) {
+                    c.tracks[0].notes[0].pitch = 70;
+                    c.tracks[0].notes[6].pitch = 80;
+                    c.tracks[0].notes[6].locked = lock;
+                    c.tracks[1].locked = lock;
+                },
+                [](mg::Composition& c) { c.tracks[0].notes[0].pitch = 71; });
+            CHECK(f.built);
+            std::optional<MergeValue> typed;
+            if (answer == ConflictChoice::Manual) {
+                typed.emplace();
+                typed->note = f.songOf("main").tracks[0].notes[0];
+                typed->note->pitch = 73;
+                typed->noteTrack = f.bass;
+            }
+            CHECK(f.merge({}, answer, typed));
+            CHECK(f.songOf("main").tracks[0].notes[6].pitch == 80);
+            const auto again = f.stage();
+            CHECK(!again.ok() && again.error().code == "ws.merge.nothing");
+            CHECK(f.leftInDraft().empty());
+        }
+    return 0;
+}
+
+// MG-4263: what an older song says. A limited merge written before the records has its scope and the numbers only, or also the old list
+// of kept items; the record is worked out from the versions of that merge. A song that went through a project file is in the same place.
+// [planted: a limited merge without a record is not worked out again: the note that main set back is taken]
+int checkMergeWithoutRecord() {
+    const auto draft = [](mg::Composition& c) {
+        c.tracks[0].notes[0].pitch = 70;
+        c.tracks[0].notes[6].pitch = 80;
+    };
+    {
+        TwoTracks f(draft);
+        CHECK(f.built && f.mergeWithoutRecord(firstBar()));
+        CHECK(f.songOf("main").metadata.count(kMergeDecidedKey) == 0 && f.songOf("main").tracks[0].notes[0].pitch == 70);
+        CHECK(f.edit("main", [](mg::Composition& c) { c.tracks[0].notes[0].pitch = 40; }));
+        const auto whole = f.stage();
+        CHECK(whole.ok() && whole->clean() && whole->applied == std::vector<std::string>{noteKey(f.songOf("idea"), 0, 6)});
+    }
+    for (const bool oldList : {false, true}) {
+        TwoTracks f(draft, [](mg::Composition& c) { c.tracks[0].notes[0].pitch = 71; });
+        CHECK(f.built && f.merge(firstBar(), ConflictChoice::KeepCurrent));
+        const std::string key = noteKey(f.songOf("idea"), 0, 0), version = f.svc->snapshot("idea")->revision.id.str();
+        CHECK(f.edit("main", [&](mg::Composition& c) {
+            c.metadata.erase(kMergeDecidedKey);
+            if (oldList) c.metadata[kMergeDecidedKey] = "{\"" + version + "\":{\"" + key + "\":\"" + std::string(64, 'a') + "\"}}";
+            c.title = "Through a file";
+        }));
+        const auto whole = f.stage();
+        CHECK(whole.ok() && whole->clean() && whole->applied == std::vector<std::string>{noteKey(f.songOf("idea"), 0, 6)});
+        CHECK(!oldList || named(whole->decidedEarlier, key));
+    }
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(mg4263_merge_rest_core_check) {
@@ -692,6 +1006,13 @@ MG_TEST_MAIN(mg4263_merge_rest_core_check) {
     fails += checkLockedRest();
     fails += checkPlainRecord();
     fails += checkMixedChain();
+    fails += checkSecondMergeUndone(false);
+    fails += checkSecondMergeUndone(true);
+    fails += checkSetBackThroughTheDraft();
+    fails += checkEveryAnswerStays();
+    fails += checkTrackWithTwoNumbers();
+    fails += checkFinishedIsFinished();
+    fails += checkMergeWithoutRecord();
     if (fails) {
         std::fprintf(stderr, "merge_rest_check: %d group(s) failed\n", fails);
         return 1;

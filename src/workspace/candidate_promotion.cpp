@@ -79,7 +79,7 @@ Result<CommitResult> commitPromotion(DocumentBridge& person, const StagedPromoti
         RevisionEnvelope proposed = staged.merge.proposed;
         rememberMerge(proposed.score, staged.merge);
         return person.partialMerge(std::move(proposed), staged.merge.currentToken, staged.candidate,
-                                   partialScopeText(staged.merge) + "; promotion of " + staged.candidateHash, std::move(label), staged.merge.target.id);
+                                   partialScopeText(staged.merge.scope) + "; promotion of " + staged.candidateHash, std::move(label), staged.merge.target.id);
     }
     RevisionEnvelope proposed = staged.merge.proposed;
     rememberMerge(proposed.score, staged.merge);

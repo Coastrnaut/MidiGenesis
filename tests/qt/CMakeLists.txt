@@ -1587,9 +1587,11 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.mg4263.ac01_window COMMAND mg_studio_tests test_studio_merge limitedThenWhole)
     # MG-4263: an item an older merge left behind can be left out again; a draft with a rest is removed only with its own yes.
     add_test(NAME backlog.mg4263.ac05_window COMMAND mg_studio_tests test_studio_merge leftBehindCanBeLeftAgain)
+    # MG-4263: two limited merges in the window, the second undone: the whole song brings its note again.
+    add_test(NAME backlog.mg4263.ac07_window COMMAND mg_studio_tests test_studio_merge undoneLimitedMergeComesBack)
     add_test(NAME backlog.mg4263.ac06_window COMMAND mg_studio_tests test_studio_storage leftOverChangesAskAgain)
     add_test(NAME gui.album.inspector_album_id COMMAND mg_studio_tests test_context_inspector albumIdShown)
-    set_tests_properties(gui.merge.stale_parts_shown backlog.mg4159.ac02_window backlog.mg4159.ac03_window backlog.mg4263.ac01_window backlog.mg4263.ac05_window backlog.mg4263.ac06_window gui.album.inspector_album_id PROPERTIES TIMEOUT 300 ENVIRONMENT
+    set_tests_properties(gui.merge.stale_parts_shown backlog.mg4159.ac02_window backlog.mg4159.ac03_window backlog.mg4263.ac01_window backlog.mg4263.ac05_window backlog.mg4263.ac06_window backlog.mg4263.ac07_window gui.album.inspector_album_id PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1385 section values in the Compare metrics panel: one ctest for the acceptance slot.
     add_test(NAME gui.compare_metrics.section_trajectory_unmeasured COMMAND mg_studio_tests test_compare_metrics_panel sectionTrajectoryUnmeasured)
