@@ -1,0 +1,11 @@
+SONG "t"
+TEMPO 100
+METRE 4/4
+SWING 50
+KEY C D E F G A B
+PAT m BASS len=0.5
+M C2 4 E2 4 G2 8
+G x.x.x.x. ........ : E1 E1 E1 E1
+SECTION "A" bars=2
+1-2 m
+END OF SONG

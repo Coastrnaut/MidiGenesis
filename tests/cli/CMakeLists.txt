@@ -432,6 +432,25 @@ add_test(NAME cli.chart_control_warnings
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_control_warnings"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_control_warnings.cmake")
 set_tests_properties(cli.chart_control_warnings PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_control_warnings: OK" TIMEOUT 300)
+# MG-4187: the remarks on the user's way (midi-export bytes and lines, chart lint, studio chart check) and the planted twins.
+set(_mg4187_ws "")
+if(TARGET midigenesis_ws)
+    set(_mg4187_ws "-DWS=$<TARGET_FILE:midigenesis_ws>")
+endif()
+foreach(_mg4187 0 1)
+    set(_mg4187_name cli.chart_marks)
+    set(_mg4187_pass "cli\\.chart_marks: .*OK")
+    if(_mg4187)
+        set(_mg4187_name cli.chart_marks_planted)
+        set(_mg4187_pass "cli\\.chart_marks planted: .*OK")
+    endif()
+    add_test(NAME ${_mg4187_name}
+        COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" ${_mg4187_ws} "-DPLANT=${_mg4187}"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/${_mg4187_name}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_marks.cmake")
+    set_tests_properties(${_mg4187_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg4187_pass}"
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 300)
+endforeach()
 # MG-3747: chart exports write the chart's SOUND programs; --no-program-changes opts out (specs/3747-*).
 add_test(NAME cli.chart_sound_programs
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
