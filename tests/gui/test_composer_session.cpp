@@ -20,6 +20,7 @@
 #include "composer_session.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/workspace/session_record.h"
 
 using namespace mg;
@@ -93,6 +94,7 @@ private slots:
     void staleApprovalAndUndo();
     void roleCells();
     void rolesLine();
+    void cutOffRole();
 };
 
 // MG-3013 (AC-1, backlog.cap_3013.ac01_role_cells): every staged change of a restored session names its role; a change
@@ -342,6 +344,15 @@ void TestComposerSession::rejectAndCancel() {
     WAIT_IDLE(p2);
     QCOMPARE(p2.coordinator()->status(), orch::SessionStatus::Cancelled);
     QVERIFY(p2.statusText().contains("Cancelled"));
+    // MG-3013 (US2/AC4, planted: a build that calls a cancelled session finished): never "All roles finished.", and
+    // every role the roles line names is "not started".
+    QVERIFY2(!p2.statusText().contains("All roles finished."), qPrintable(p2.statusText()));
+    for (const auto& c : orch::roleCompletions(p2.coordinator()->roleOrder(), p2.coordinator()->usage(),
+                                               p2.coordinator()->roleOutcomes(), p2.coordinator()->status()))
+        if (!c.finished) {
+            QCOMPARE(QString::fromStdString(c.reason), QString("not_started"));
+            QVERIFY2(p2.statusText().contains(QString::fromStdString(c.role + " (not started)")), qPrintable(p2.statusText()));
+        }
     QVERIFY(!p2.logView()->toPlainText().contains("harmonic_analyst"));
     // missing plan: refused with a reason
     ComposerSessionPanel p3(&doc2);
@@ -402,6 +413,40 @@ void TestComposerSession::mockRemoteConsentGranted() {
     QVERIFY(p2.startFromPlan());
     WAIT_IDLE(p2);
     QCOMPARE(p2.providerModeText(), QString("offline"));
+}
+
+// MG-3013 (US2/AC3, FR-008, backlog.cap_3013.ac01_cut_off): a role whose answer stopped at the output limit is not
+// finished. Planted: the mock answers every request with StopReason::MaxTokens (protocol test, no real model, no
+// spend); a build that counts the cut-off role as finished, or calls the session done, fails here.
+void TestComposerSession::cutOffRole() {
+    class CutOffMock : public MockRemote {
+    public:
+        ai::StructuredResponse send(const ai::StructuredRequest& q) override {
+            ai::StructuredResponse r = MockRemote::send(q);
+            r.stopReason = ai::StopReason::MaxTokens;
+            return r;
+        }
+    };
+    QTemporaryDir dir;
+    qt::ConsentStore store(dir.filePath("consent.ini"));
+    StudioDocument doc;
+    ComposerSessionPanel p(&doc);
+    auto mock = std::make_shared<CutOffMock>();
+    auto counter = mock->requests;
+    p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+    p.setProviderSupplier([mock] { return ComposerSessionPanel::ProviderAccess{mock, consentRequest(), {}}; });
+    p.setConsent(&store, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    p.providerCheck()->setChecked(true);
+    p.callsBox()->setValue(2);
+    QVERIFY(p.startFromPlan());
+    WAIT_IDLE(p);
+    QVERIFY(counter->load() >= 1);
+    std::string cut;
+    for (const auto& o : p.coordinator()->roleOutcomes())
+        if (o.truncatedResponses > 0) cut = o.role;
+    QVERIFY2(!cut.empty(), "the mock's cut-off answer was not recorded on any role");
+    QVERIFY2(p.statusText().contains(QString::fromStdString(cut + " (answer cut off)")), qPrintable(p.statusText()));
+    QVERIFY2(!p.statusText().contains("All roles finished."), qPrintable(p.statusText()));
 }
 
 void TestComposerSession::dockInStudio() {

@@ -1027,7 +1027,8 @@ if(MIDIGENESIS_BUILD_QT)
                              "backlog.cap_3013.ac01_inbox_role_cells|test_approval_inbox_panel|emptyRoleCell"
                              "backlog.cap_3013.ac01_detail_role|test_proposal_detail_panel|emptyRole"
                              "backlog.cap_3013.ac01_roles_line|test_composer_session|rolesLine"
-                             "backlog.cap_3013.ac01_flow_roles_line|test_ai_song_flow|journey")
+                             "backlog.cap_3013.ac01_flow_roles_line|test_ai_song_flow|journey"
+                             "backlog.cap_3013.ac01_cut_off|test_composer_session|cutOffRole")
         string(REPLACE "|" ";" _mg3013 "${_mg3013}")
         list(GET _mg3013 0 _n)
         list(GET _mg3013 1 _t)

@@ -69,5 +69,23 @@ MVP = Phase 2 + 3013b (the misleading "completed"), then 3013a. About 3 h; split
 
 ## Phase 6: Convergence
 
-- [ ] T015 Add a composer-session run with a mock provider that answers at the output limit (StopReason::MaxTokens) and check that the status names the cut-off role as "answer cut off" and never says "All roles finished." in tests/gui/test_composer_session.cpp per US2/AC3, FR-008 (partial)
-- [ ] T016 Check in tests/gui/test_composer_session.cpp rejectAndCancel that a cancelled session never says "All roles finished." and that every role named in its roles line is "not started" per US2/AC4, FR-008 (partial)
+- [X] T015 Add a composer-session run with a mock provider that answers at the output limit (StopReason::MaxTokens) and check that the status names the cut-off role as "answer cut off" and never says "All roles finished." in tests/gui/test_composer_session.cpp per US2/AC3, FR-008 (partial) Done 2026-12-22: cutOffRole (backlog.cap_3013.ac01_cut_off); the cut-off role is found from the recorded outcomes, so the test does not depend on which role made the call.
+- [X] T016 Check in tests/gui/test_composer_session.cpp rejectAndCancel that a cancelled session never says "All roles finished." and that every role named in its roles line is "not started" per US2/AC4, FR-008 (partial) Done 2026-12-22 in rejectAndCancel.
+
+## Convergence table (read 2026-12-22, not yet run: the slot may not build or test now)
+
+| Item | Where it is met | Test | Gap |
+|------|-----------------|------|-----|
+| FR-001 role in every row; "role not recorded" / "person" | coordinator.cpp roleCellText; composer_session.cpp proposalRows; approval_inbox_panel.cpp; proposal_detail_panel.cpp | roleCells, emptyRoleCell, emptyRole | run pending |
+| FR-002 role in accessible text | approval_inbox_panel.cpp spoken " Role: <cell>."; table cell names | roleCells (QAccessible), emptyRoleCell | run pending |
+| FR-003 unfinished rule (budget, not started, cut off) | coordinator.cpp roleCompletions (:585-605) | core.role_completion; rolesLine; cutOffRole; rejectAndCancel | run pending |
+| FR-004 song line, then roles line | composer_session.cpp finishRefresh | rolesLine, cutOffRole | run pending |
+| FR-005 stored state and reason | composer_session.cpp buildRecord; session_record.cpp "reason" | rolesLine (saved record); workspace_session_record_check checkTaskReasons | run pending |
+| FR-006 old record loads as before | session_record.cpp reads reason only when present | checkTaskReasons (old record); rolesLine (old record) | run pending |
+| FR-007 AI song flow keeps both lines | ai_song_flow.cpp composerUpdated | test_ai_song_flow journey (backlog.cap_3013.ac01_flow_roles_line) | run pending |
+| FR-008 planted runs | budget skip (rolesLine), cut off (cutOffRole), cancelled (rejectAndCancel), empty role (roleCells) | the six backlog.cap_3013.* tests + core.role_completion | run pending |
+| FR-009 no provider, no spend | offline coordinator or MockRemote (isMock) only | all of the above | none |
+| SC-001 0 blank role cells | as FR-001 | roleCells, emptyRoleCell, emptyRole | run pending |
+| SC-002 skipped role listed and stored | as FR-004/FR-005 | rolesLine | run pending |
+| SC-003 finished record unchanged | "reason" written only when non-empty; the task format of the base checked without a literal (no base program writes the record, tasks.md T003) | checkTaskReasons | run pending |
+| SC-004 each planted fault fails a named test | as FR-008 | as FR-008 | run pending |
