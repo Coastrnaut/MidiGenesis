@@ -114,7 +114,7 @@ The lead reads one list with each serial test of the gate, its reason and what w
 ## Assumptions
 
 - Gate times depend on what else runs, so two gates cannot be compared directly; SC-004 therefore uses the times within one gate.
-- The proof runs happen in a build slot the lead assigns; their results and those of the two gates are written in evidence/proof.md.
+- The proof runs happen in a build slot the lead assigns; their results are written in evidence/proof.md. The results of the gates come after the gated commit, so they go into amendments/001.md, named in the ledger notes.
 - Serial tests under 1 s without a written reason (about 9 s together) stay as they are: the gain is too small for the risk.
 - The responsive layout tests stay serial: one hung for 300 s beside others (2026-12-10) and the cause is not known.
 - No long test has a timing part that can be split off here: the two longest need the time limit for nearly all their work, and the task smoke has waits in most journeys.

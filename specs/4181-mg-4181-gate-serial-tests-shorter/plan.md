@@ -53,7 +53,7 @@ specs/4181-mg-4181-gate-serial-tests-shorter/
 ├── checklists/
 └── evidence/
     ├── serial-tests.tsv   # all 70 serial tests: time, reason, decision
-    └── proof.md           # results of the proof runs and the two gates
+    └── proof.md           # settings before and after, results of the proof runs
 ```
 
 No data-model.md or contracts/: the feature has no data and no outside interface.

@@ -21,4 +21,4 @@ builds do not re-run CMake. All runs go through the test pool.
 
 3. Record start, end, what else ran and the results in [evidence/proof.md](evidence/proof.md).
 
-4. After the next two gates: add the serial part and the changed tests' times (SC-004) and any rerun of a changed test (SC-005).
+4. After the next two gates, in amendments/001.md (this folder is not edited after its gate): write the serial part and the changed tests' times (SC-004) and any rerun of a changed test (SC-005).
