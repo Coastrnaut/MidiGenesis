@@ -671,10 +671,13 @@ void cutMode() {
         EXPECT(c.code == 10 && c.errCode() == "studio.provider.reply_cut", "send cut: exit 10 reply_cut: " + describe(c));
         EXPECT(c.result()["received"]["text"].asString() == answer && c.result()["stop_reason"].asString() == "max_tokens" && c.result()["cut"].asBool(),
                "send cut: stop reason named and text kept: " + c.result().dump());
-        auto m = Json::parse(slurp(mg::pathFromUtf8(runFile)));
+        // The run file carries the request's payload categories (MG-1281) but never the reply: neither its text nor a
+        // received or reply field.
+        const std::string runText = slurp(mg::pathFromUtf8(runFile));
+        auto m = Json::parse(runText);
         EXPECT(m.ok() && m.value()["outcome"].asString() == "cut" && m.value()["stop_reason"].asString() == "max_tokens" && m.value()["cut"].asBool() &&
-                   m.value()["received_sha256"].asString() == mg::sha256Hex(answer) && !hasKey(m.value(), "text") && !hasKey(m.value(), "reply") &&
-                   m.value()["provider_calls"].asInt() == 1,
+                   m.value()["received_sha256"].asString() == mg::sha256Hex(answer) && !hasKey(m.value(), "received") && !hasKey(m.value(), "reply") &&
+                   runText.find("answer") == std::string::npos && m.value()["provider_calls"].asInt() == 1,
                "send cut: the run file names the cut without the text");
         const std::string okFile = mg::pathToUtf8(g_work / "send-ok.run.json");
         auto o = run({"provider", "send", "--project", "send", "--prompt", "hi", "--provider", "mock:" + mockScript("send-ok", {answer}, "", {"end_turn"}),
