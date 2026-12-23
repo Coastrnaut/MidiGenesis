@@ -147,7 +147,8 @@ taken and listing the left-out items; main is unchanged.
   refused with the code `ws.merge.nothing_taken`, a message naming the left-out items, a report beside the error, and
   nothing written; the command line ends with the refused exit code. A merge whose conflicts were all answered "keep
   current" is the person's decision: it is written and the branch counts as merged, on the command line and in the
-  window alike (lead ruling 2026-12-22).
+  window alike (lead ruling 2026-12-22). A question whose only answer is "keep current" (the plan question, a locked
+  item) offers no choice, so answering it does not make a merge that takes nothing into a decision.
 - **FR-007**: Settings are the song's stored metadata entries other than those the merge keeps by its own rules (the
   engine record and preview sound of each track, the region locks, the merge's note-number memory, the plan copy and the
   project id).

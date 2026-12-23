@@ -157,9 +157,10 @@ MergeActionOutcome runMergeAction(WorkspaceService& svc, const MergeActionReques
         staged = std::move(s).take();
     }
     // MG-4159: a merge that takes nothing says so (not the same as ws.merge.nothing, the source already being part of the target, which
-    // stageMerge refuses before staging): nothing taken, nothing to answer and nothing answered. An answer, even "keep current" for
-    // every conflict, is the person's decision: that merge is written and the branch counts as merged, as in the window (lead
-    // ruling 2026-12-22). Promotions keep their own rules.
+    // stageMerge refuses before staging): nothing taken and no answered conflict that offered a choice. An answer, even "keep
+    // current" for every conflict, is the person's decision: that merge is written and the branch counts as merged, as in the
+    // window (lead ruling 2026-12-22). A question with keep current as its only answer (the plan, a locked item) is no choice.
+    // Promotions keep their own rules.
     bool answeredAny = false;
     // MG-3564: the answers to the conflicts, as the window gives them (every conflict once; plan and lock questions keep current).
     if (!r.promote && (!r.answers.empty() || r.answerRest)) {
@@ -181,7 +182,7 @@ MergeActionOutcome runMergeAction(WorkspaceService& svc, const MergeActionReques
             for (const auto& [key, c] : r.answers)
                 if (key == row.key) choice = c;
             if (!choice) continue;
-            answeredAny = true;
+            answeredAny = answeredAny || row.options.size() > 1;
             resolutions.push_back({row.key, *choice, std::nullopt});
             answered.emplace_back(row.key + "=" + std::string(conflictChoiceName(*choice)));
         }
