@@ -1036,7 +1036,7 @@ yourself; the run then records how the send ended, and only `factory rerun --cel
 have been counted, so `factory rerun` can cost the song a second time. The `STOP` file prevents new sends; it does not end a running one.
 Other Claude Code programs may be running on the same computer, for example your own sessions, and the run doesn't print the number of
 its own one. The right one is a child process of the run: its parent process number is the `pid` in `runner.lock`, and it began right after
-the `started_at_utc` of the attempt's `record.json` (that time is UTC, Windows shows local time). A tool that shows the parent of a
+the `started_at_utc` of the attempt's `record.json` (that time is Coordinated Universal Time (UTC), Windows shows local time). A tool that shows the parent of a
 process, such as Process Explorer, can find it. With more than one song at a time there are several; take the one with the start time of the
 silent song. If you are not sure, wait: the time limit ends it.
 
