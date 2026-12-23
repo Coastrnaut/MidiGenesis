@@ -96,6 +96,8 @@ A program that makes a song from a request reads the generator's report to see w
 - The benchmark arms that already turn the replacement off stay as they are; there an engine that cannot write its part is an error.
 - A search meets the same swap in many versions: each version lists its own.
 - A song has more than 200 swaps: a tool lists the first 200 and gives the full number. Commands and records list all.
+- A search lists many versions with many swapped sections, more than 200 swaps together: each version then names each engine that played
+  once, with the number of its swaps, so that the answer does not grow beyond its limit. A kept version still lists all of its own.
 - The same edit is previewed and then applied: both list the same swaps.
 
 ## Requirements *(mandatory)*

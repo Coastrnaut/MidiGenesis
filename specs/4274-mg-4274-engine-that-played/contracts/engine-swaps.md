@@ -14,6 +14,8 @@ The field is in an answer or record only when at least one part was written by a
 - When nobody could write the section: `"silent": true`, no field `played`, and the message ends with "so it is silent".
 - `from_bar` and `to_bar` are absent when they are not known.
 - Tools give at most 200 entries. When there are more, `engine_swaps_total` gives their number. Commands and records give all.
+- When the versions of one evolve.search have more than 200 entries together, each gene gives the first entry of each engine that played,
+  and `engine_swaps_total` for the gene. `stored[]` is not shortened in this way.
 
 | Place | Where the field is |
 | --- | --- |

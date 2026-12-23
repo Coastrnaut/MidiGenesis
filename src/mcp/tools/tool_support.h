@@ -270,7 +270,7 @@ inline Json withEngineSwaps(Json answerSchema) {
         "from_bar":{"type":"integer","minimum":1},"to_bar":{"type":"integer","minimum":1},"asked":{"type":"string"},
         "played":{"type":"string","description":"absent when silent"},"silent":{"type":"boolean"},"code":{"type":"string"},
         "reason":{"type":"string"},"message":{"type":"string"}}}})");
-    answerSchema["properties"]["engine_swaps_total"] = parse(R"({"type":"integer","minimum":1,"description":"only when more than 200 exist"})");
+    answerSchema["properties"]["engine_swaps_total"] = parse(R"({"type":"integer","minimum":1,"description":"how many there are, when not all are listed"})");
     return answerSchema;
 }
 

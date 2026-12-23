@@ -299,6 +299,29 @@ int searchTool() {
     }
     std::printf("search: %d walking, %d tresillo, %d kept with a swap\n", walking, own, kept);
     CHECK(walking > 0 && own > 0 && kept > 0);
+
+    // Forty versions of eight sections: each version names the engine that played once, with the number of its swaps, and the answer
+    // keeps its size limit.
+    std::string eight = kNarrowOwn;
+    for (const char* s : {"C", "D", "E", "F", "G", "H"}) eight.insert(eight.find("HARMONY"), "SECTION " + std::string(s) + " 4 BARS\n");
+    mgtest::McpWorkspaceFixture g({{"long.mgl", eight}});
+    g.setToolBudget(std::chrono::minutes(10));
+    const auto l = g.open("long.mgl");
+    a["session_id"] = Json(l.session);
+    a["project_id"] = Json(l.project);
+    a["base_revision"] = Json(l.revision);
+    a["population"] = Json(8);
+    a["generations"] = Json(8);
+    a["max_evaluations"] = Json(40);
+    a["genes"] = Json(JsonArray{args({{"track", Json("BASS")}, {"from_bar", Json(1)}, {"to_bar", Json(32)}, {"strategies", Json(JsonArray{Json("bass_walking")})}})});
+    const auto many = g.call("evolve.search", a);
+    if (many.isError) std::fprintf(stderr, "%s\n", many.text.c_str());
+    CHECK(!many.isError && many.structured["individuals"].size() == 40);
+    for (const Json& ind : many.structured["individuals"].asArray()) {
+        const Json& gene = ind["genome"].asArray().front();
+        CHECK(isBassSwap(only(gene), "A", 1, 4) && gene["engine_swaps_total"].asInt() == 8);
+    }
+    CHECK(many.structured["stored"].asArray().front()["engine_swaps"].size() == 8);  // a kept version has all of them
     return 0;
 }
 

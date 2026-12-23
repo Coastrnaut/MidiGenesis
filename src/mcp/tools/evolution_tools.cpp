@@ -259,6 +259,14 @@ std::vector<gen::EngineSwap> swapsOfGene(const Gene& g, const std::vector<gen::E
     return out;
 }
 
+// The first swap of each engine that played (or of the silence). A long lineage uses it, so that the answer keeps its size limit.
+std::vector<gen::EngineSwap> onePerPlayer(const std::vector<gen::EngineSwap>& swaps) {
+    std::vector<gen::EngineSwap> out;
+    for (const auto& s : swaps)
+        if (std::none_of(out.begin(), out.end(), [&](const gen::EngineSwap& o) { return o.played == s.played; })) out.push_back(s);
+    return out;
+}
+
 mgl::Transaction transactionOf(const std::vector<Gene>& genes, const Genome& g, const std::string& baseRevision) {
     mgl::Transaction tx;
     tx.baseRevision = baseRevision;
@@ -555,6 +563,9 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
     }
 
     const bool compact = a["compact"].asBool(false);  // MG-627: compact output omits the per-individual lineage
+    std::size_t lineageSwaps = 0;  // MG-4274
+    for (const auto& ind : all)
+        for (const auto& g : genes) lineageSwaps += swapsOfGene(g, ind.swaps).size();
     JsonArray inds;
     for (const auto& ind : all) {
         if (compact) break;
@@ -576,7 +587,10 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
                 x["from_bar"] = Json(genes[i].from);
                 x["to_bar"] = Json(genes[i].to);
             }
-            noteEngineSwaps(x, swapsOfGene(genes[i], ind.swaps));  // MG-4274: `strategy` was asked for, these engines played
+            const auto swaps = swapsOfGene(genes[i], ind.swaps);  // MG-4274: `strategy` was asked for, these engines played
+            const auto told = lineageSwaps > kMostEngineSwaps ? onePerPlayer(swaps) : swaps;
+            noteEngineSwaps(x, told);
+            if (told.size() < swaps.size()) x["engine_swaps_total"] = Json(static_cast<std::int64_t>(swaps.size()));
             gj.push_back(std::move(x));
         }
         e["genome"] = Json(std::move(gj));
