@@ -236,8 +236,50 @@ private slots:
         QVERIFY2(whole.result.ok, whole.result.failure.message.c_str());
         QVERIFY(!inv.runs[0].endedByCaller);
         sameLoopFields(viaApi(script("three_turn.json"), {}), whole.result);
-        QCOMPARE(runCliToolLoop(startRequest(), cellTools(), {}, runnerOptions("three_turn.json"), inv).record["max_turns_control"].asString(),
-                 std::string("passed"));
+        const auto passed = runCliToolLoop(startRequest(), cellTools(), {}, runnerOptions("three_turn.json"), inv);
+        QCOMPARE(passed.record["max_turns_control"].asString(), std::string("passed"));
+        QCOMPARE(passed.record["calls_held"].asInt(-1), std::int64_t{0});  // MG-4433: Claude Code keeps the limit, nothing is held
+    }
+    // MG-4433: the stand-in sends every tool call before the stream lines that come before it (MG_FAKE_CLAUDE_CALL_FIRST),
+    // every time. The runner holds each call until the stream has shown it, so no tool runs past the limit, in any order.
+    void turnLimitHoldsWhenTheCallComesFirst() {
+        const Json s = script("long.json");
+        for (const int budget : {1, 3}) {
+            ToolLoopOptions opts;
+            opts.maxIterations = budget;
+            CliRunnerOptions ro = runnerOptions("long.json");
+            ro.listsMaxTurns = false;
+            ro.extraEnv["MG_FAKE_CLAUDE_CALL_FIRST"] = "3000";
+            RecordingInvoker inv;
+            const auto out = runCliToolLoop(startRequest(), cellTools(), opts, ro, inv);
+            QVERIFY(inv.runs[0].endedByCaller);
+            sameLoopFields(viaApi(s, opts), out.result);
+            QCOMPARE(out.result.toolCallsExecuted, budget);
+            QCOMPARE(out.result.failure.code, std::string("tool.loop_limit"));
+            QCOMPARE(out.record["stop"].asString(), std::string("limit_reached"));
+            QCOMPARE(out.record["max_turns_control"].asString(), std::string("enforced_by_parent"));
+            QVERIFY(out.record["calls_held"].asInt(0) > 0);  // the bad order really happened
+        }
+        // Within its budget (turn 2 has two calls): every call runs once, in order, and the session ends normally.
+        CliRunnerOptions ro = runnerOptions("three_turn.json");
+        ro.listsMaxTurns = false;
+        ro.extraEnv["MG_FAKE_CLAUDE_CALL_FIRST"] = "3000";
+        RecordingInvoker inv;
+        const auto whole = runCliToolLoop(startRequest(), cellTools(), {}, ro, inv);
+        QVERIFY2(whole.result.ok, whole.result.failure.message.c_str());
+        QVERIFY(!inv.runs[0].endedByCaller);
+        sameLoopFields(viaApi(script("three_turn.json"), {}), whole.result);
+        QVERIFY(whole.record["calls_held"].asInt(0) > 0);
+        // A refused tool waits for its line too, and stops the loop like the API loop.
+        CliRunnerOptions ru = runnerOptions("unknown_tool.json");
+        ru.listsMaxTurns = false;
+        ru.extraEnv["MG_FAKE_CLAUDE_CALL_FIRST"] = "3000";
+        RecordingInvoker invU;
+        const auto refused = runCliToolLoop(startRequest(), cellTools(), {}, ru, invU);
+        QCOMPARE(refused.result.failure.code, std::string("tool.unknown"));
+        QCOMPARE(viaApi(script("unknown_tool.json"), {}).failure.code, std::string("tool.unknown"));
+        QCOMPARE(refused.result.toolCallsExecuted, 0);
+        QVERIFY(refused.record["calls_held"].asInt(0) > 0);
     }
     // MG-4116: the final turn needs --resume. Not confirmed: refused by name, nothing more starts. Confirmed: its line carries
     // the isolation flags, and --max-turns only when that is confirmed too.
