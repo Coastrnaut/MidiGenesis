@@ -142,6 +142,8 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
 
 ### Edge Cases
 
+- A `--track 1` merge of a draft that also changed a chord, a section energy and a setting: those are named once and a
+  later whole merge brings them (reader C, 2026-12-23).
 - Several limited merges in a row (track 1, then bars, then a newer version of the draft), with old and new records mixed:
   every change arrives once, none twice, none lost.
 - A rest item in a locked part of main is refused as in any other merge (locks stay strict).
@@ -156,7 +158,8 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
 ### Functional Requirements
 
 - **FR-001**: A merge limited to tracks or bars that leaves any change of the draft behind (compared with a merge of the
-  whole song from the same versions) MUST NOT record the draft as merged; the target's new version MUST remember which
+  whole song from the same versions; any change the merge knows: notes, tracks, chords, section energies and other section
+  changes, settings, tempo and key) MUST NOT record the draft as merged; the target's new version MUST remember which
   version of the draft it took from.
 - **FR-002**: A later merge of that draft, or of a newer version of it, MUST take every change the earlier limited merge
   left out (subject to conflicts and locks as in any merge), and MUST NOT take again or ask about what was already taken.
@@ -166,7 +169,10 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
   change outside the scope by track and bars) with the reason `outside_scope`; an empty left-out list while a change
   stays behind is a fault.
 - **FR-005**: A merge whose track or bars do not exist in the song MUST be refused with a reason naming them, before
-  anything is written.
+  anything is written. (`--track 99` is already refused since batch Q as taking nothing; only its reason is corrected.)
+- **FR-014**: The refusal of a merge that takes nothing (`ws.merge.nothing_taken`, MG-4159) MUST name the changes outside
+  the scope, notes included; it MUST NOT say "it has no change for this target" while the draft has changes outside the
+  scope.
 - **FR-006**: A conflict the person settled for the target in a limited merge MUST be remembered as decided: version,
   item and a fingerprint of the draft's value only. A later merge MUST keep the target's value for it without asking and
   name it as decided earlier, unless the draft's value changed since, in which case it is a conflict again.
@@ -192,7 +198,8 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
 ### Key Entities
 
 - **Limited merge**: a merge with a track or bar scope.
-- **Rest**: the changes of a draft that a limited merge did not take (outside the scope, or left out for another reason).
+- **Rest**: the changes of a draft that a limited merge did not take (outside the scope, or left out for another reason):
+  every kind the merge knows (notes, tracks, chords, sections, settings, tempo, key), not only notes and tracks.
 - **Decided item**: a conflict the person settled for the target: draft version, item key, fingerprint of the draft's
   value (a hash of the item's stored form including its position).
 - **Earlier partial merge**: a limited merge recorded as complete by an older program.
