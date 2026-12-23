@@ -21,10 +21,10 @@
   overload parses and delegates. Numeral results are therefore identical (FR-006).
 
 ## R4 Effects for a goal it cannot compare
-- Decision: compile refuses a wrong readable goal, so effects stops with the finding (clarification 1). For a compiled
+- Decision (lead ruling 2026-12-22): with names the mismatch is a warning, so the plan compiles and effects lists the
+  finding and names the goal missed; numerals stay an error (clarification 1). For a compiled
   plan, effects reads the goal from the cadence evidence (approach/arrival text as written and the evidence key
-  "C major", src/mgl/compiler.cpp:1526-1530) with the same reading. States: met, missed (only reachable if validate
-  were bypassed), not_checked with the reason (chord off the key, no key, no chord before it in its section).
+  "C major", src/mgl/compiler.cpp:1526-1530) with the same reading. States: met, missed (names; the reason is the mismatch text), not_checked with the reason (chord off the key, no key, no chord before it in its section).
   ": as planned" only when goal = met and both chords are heard as planned.
 - Note: a cadence with no approach chord in its section was "as planned" from the arrival alone; it is now named
   "goal not checked (no chord before it in its section)". Honest by FR-003; reported as a visible change.

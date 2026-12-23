@@ -24,9 +24,11 @@ says "as planned" from the heard chords alone. Most real plans use chord names.
 
 Autonomous run: recommended, reversible defaults.
 
-- Q: How does effects show the finding for a wrong goal, given that effects compiles the plan first? → A: Effects stops
-  on the plan check as it does today for any refused plan and lists the same cadence-mismatch finding; it prints no
-  cadence line.
+- Q: How does effects show the finding for a wrong goal, given that effects compiles the plan first? → A: (lead ruling
+  2026-12-22, replacing the first answer: "a wrong cadence in an existing plan becomes a named finding, never a plan
+  that can't be opened") With chord names the finding is a warning with the same code and message, so the plan still
+  opens and compiles; effects lists it and names the cadence `goal missed (<reason>)`. Numeral plans keep today's
+  error.
 - Q: Should validation warn about a goal it cannot check? → A: No; validation stays silent (no new code), and effects
   names the cadence as not checked with the reason.
 - Q: What if one chord is a numeral and the other a name? → A: Each is read by its own kind in the key at the goal bar;
@@ -36,9 +38,9 @@ Autonomous run: recommended, reversible defaults.
 
 ### User Story 1 - A wrong cadence goal is caught when the chords have names (Priority: P1)
 
-A person writes `KEY C_MAJOR` and `HARMONY { C | Am | Dm | F; CADENCE AUTHENTIC }`. `mgl validate` refuses it with the
-same finding it gives for `I | vi | ii | IV; CADENCE AUTHENTIC`: the goal is authentic but Dm -> F is not a cadence.
-`mgl effects` on the same plan reports the same finding instead of "as planned".
+A person writes `KEY C_MAJOR` and `HARMONY { C | Am | Dm | F; CADENCE AUTHENTIC }`. `mgl validate` reports the same
+finding (code and message) it gives for `I | vi | ii | IV; CADENCE AUTHENTIC`: the goal is authentic but Dm -> F is not a
+cadence. With names it is a warning, so the plan still opens; `mgl effects` reports it and never "as planned".
 
 **Why this priority**: the goal is the person's intent; accepting a plan that contradicts it hides a planning error.
 
@@ -46,12 +48,12 @@ same finding it gives for `I | vi | ii | IV; CADENCE AUTHENTIC`: the goal is aut
 
 **Acceptance Scenarios**:
 
-1. **Given** the named plan above, **When** it is validated, **Then** it is refused with the cadence-mismatch finding
-   naming the goal, the bar and "Dm -> F is not a cadence".
-2. **Given** the numeral plan, **When** it is validated, **Then** the finding has the same code and the same kind of
-   reading ("not a cadence"), with the chords as written.
-3. **Given** the named plan, **When** effects is asked, **Then** it stops on the plan check with the same finding and
-   prints no cadence line.
+1. **Given** the named plan above, **When** it is validated, **Then** it gets the cadence-mismatch warning naming the
+   goal, the bar and "Dm -> F is not a cadence", and the plan still compiles.
+2. **Given** the numeral plan, **When** it is validated, **Then** the finding has the same code and message form
+   ("not a cadence"), with the chords as written, and stays an error as today.
+3. **Given** the named plan, **When** effects is asked, **Then** it lists the same finding and names the cadence
+   `goal missed (Dm -> F is not a cadence)`, never "as planned".
 
 ### User Story 2 - A right cadence by name passes (Priority: P1)
 
@@ -109,7 +111,8 @@ mismatch.
 - **FR-001**: The cadence goal MUST be compared with the last two chords of the goal bar whether they are written as
   numerals or as chord names, reading names in the key in force at the goal bar.
 - **FR-002**: A goal that does not match MUST give the existing cadence-mismatch finding, with the same code, the chords
-  as written and the same wording for numerals and names.
+  as written and the same wording for numerals and names. With numerals it stays an error; when a chord of the pair is
+  a name it is a warning, so a plan that opens today still opens (lead ruling 2026-12-22).
 - **FR-003**: Effects MUST report a cadence as "as planned" only when the goal was compared and matched and the heard
   chords are the planned ones.
 - **FR-004**: When a chord of the goal cannot be read in the key (its root is not a degree of the key, or there is no
@@ -133,7 +136,8 @@ mismatch.
 
 ### Measurable Outcomes
 
-- **SC-001**: The named and the numeral wrong-goal plans give the same finding code in validate and effects (4 of 4).
+- **SC-001**: The named and the numeral wrong-goal plans give the same finding code and message in validate and effects
+  (4 of 4), and the named plan still compiles (1 of 1).
 - **SC-002**: 5 of 5 right named cadences (four in C major, one in D minor) pass, and 1 of 1 plan with a key change is
   read in the new key.
 - **SC-003**: 2 of 2 unreadable cases (borrowed chord, no key) are named as not checked; 0 say "as planned".
@@ -146,5 +150,7 @@ mismatch.
   degree 7, as numerals realise it. Anything else is unreadable.
 - The 28 committed plans named by research are in the owner's song folders, which this work does not open; the
   repository's committed plans with a cadence goal stand in for them.
-- No MGL grammar or schema change; no new diagnostic code; `instrumentForTrack` and other frozen items untouched.
+- No MGL grammar or schema change; no new diagnostic code; `instrumentForTrack` and other frozen items untouched. The
+  registry row of `mgl.harm.cadence_mismatch` keeps severity error (its census seed uses numerals); the warning form for
+  names is named in the hint and in this spec.
 - The finding wording for names uses the names as written ("Dm -> F is not a cadence").
