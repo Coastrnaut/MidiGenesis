@@ -75,13 +75,17 @@ MG-4227 is recorded only when both layers are gated.
 
 - T012: `mg_studio_tests` built at 9144364660 with the slot's planted switches compiled in (env-gated, uncommitted).
 - T013: `MG_PLANT_4227_BEFORE_FIX=1`: offlineEndsRun (wording), offlineEndsHandedInRun, otherChangeEndsHandedInRun and
-  factoryRouteSendRefusedOffline fail (evidence/before-fix.log).
-- T014: no switch set: the 4 programs pass, test_offline_switch_stops_sending included (evidence/green.log).
+  factoryRouteSendRefusedOffline fail (evidence/before-fix.txt).
+- T014: no switch set: the 4 programs pass, test_offline_switch_stops_sending included (evidence/green.txt).
 - T015: `MG_PLANT_4227_OVERRIDE_OPEN=1`: offlineEndsHandedInRun and otherChangeEndsHandedInRun fail
-  (evidence/planted-override-open.log); SC-006 1 of 1.
+  (evidence/planted-override-open.txt); SC-006 1 of 1.
 
 ## Phase 7: Convergence
 
 - [ ] T018 Build fix/mg-4227-live-network and run test_studio_chain_live_network red (liveNetwork removed) and green per FR-005, SC-004 (missing)
 - [x] T019 Add a Run page case to tests/gui/test_offline_stops_claude_code.cpp: a send of the studio_shell.cpp resolver's route after Offline is refused net.offline per FR-006 (partial)
 - [ ] T020 Add a resumed-run case (resumeRun with a handed-in provider, then Offline) to tests/gui/test_running_work_follows_offline.cpp per FR-001 (partial)
+
+Run notes T019 (slot-2b, 23:55 EST, build of 08a6d3bcf4): no switch: factoryRunPageSendRefusedOffline and
+factoryRouteSendRefusedOffline pass; `MG_PLANT_4227_BEFORE_FIX=1`: both fail at `!out.response.ok`
+(evidence/t019-before-fix.txt). Logs are .txt because the repository ignores *.log.
