@@ -12,6 +12,21 @@ Models panel follows no limit and enters nothing. The Provider studio's status c
 batch follows the limits and keeps its own record, but the view "Cost and tokens" does not say that batches are missing there. The
 Composer session enters its requests, but counts its limits anew at every run.
 
+## Clarifications
+
+### Session 2026-12-23 (documented defaults; nobody was asked)
+
+- Q: Are the batches entered in the song's cost record, or named as not included? → A: Named. They have their own record, written
+  before sending, and the Provider studio counts them; a second entry would count them twice (FR-006, Assumptions).
+- Q: The connection test only reaches a server on this computer. Does it still belong here? → A: Yes. A request to a local model in
+  Compose follows the limits and is entered too, so the test does the same (FR-003).
+- Q: From when does the count of the Composer session run? → A: From the opening of the window, as in Compose; it is not reset by a
+  new limit, another song or a cancelled run (FR-001, Edge Cases).
+- Q: Does the limit "requests per session" of the Models panel also hold for the Composer session now? → A: No. This feature is about
+  the limits of the Provider studio; that other limit is reported as an open point (Assumptions).
+- Q: What does the person read when the entry cannot be written? → A: One sentence of the same page that says it could not be entered in
+  the song's cost record and that nothing was sent (FR-004).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - My limit holds over all runs of the Composer session (Priority: P1)
@@ -104,7 +119,8 @@ where they are counted.
   the reported use.
 - **FR-003**: The Models panel's connection test MUST follow the limits of the Provider studio, counted over all tests since the
   window was opened, and MUST be entered in the open song's cost record before it is sent.
-- **FR-004**: When the entry cannot be written, the status check and the connection test MUST send nothing and MUST say so.
+- **FR-004**: When the entry cannot be written, the status check and the connection test MUST send nothing and MUST say that the
+  request could not be entered in the song's cost record and that nothing was sent.
 - **FR-005**: A connection test that a limit stopped MUST say that nothing was sent and MUST name the limit's reason; it MUST NOT say
   that the connection failed.
 - **FR-006**: The view "Cost and tokens" MUST say that batch requests from the Provider studio are not included and where they are
@@ -139,5 +155,7 @@ where they are counted.
   the Provider studio counts them against the limits. Entering them twice would count them twice.
 - Retry in the status bar and Test key ask for a list of models. That costs nothing and is no message to a model, so it is not entered.
 - Each page keeps its own count of the limits, as before; one count for the whole studio is not part of this feature.
+- The Models panel has a limit of its own, requests per session. The Composer session does not follow it today; that is not part of this
+  feature and is reported.
 - Public pages that name this behaviour: the AI composer guide (limits, "Reserve before sending", "Where the limits hold", and the
   budget chapter). Another branch is rewriting it, so this feature names the sentences that change and does not edit them.
