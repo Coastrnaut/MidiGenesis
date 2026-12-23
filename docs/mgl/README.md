@@ -123,6 +123,9 @@ for byte.
 
 ### Commands
 
+The file options of these commands (`--out`, `--project`, `--source-map`, `--out-plan`, `--out-project`) replace an existing
+file without asking.
+
 ```text
 midigenesis mgl validate PLAN [--lint] [--json] [--value-ranges] [--brief BRIEF.json]
     --value-ranges lists numbers of the plan that can be changed without changing a note
@@ -213,7 +216,8 @@ low, harmony in the middle, melody above, a high layer above the melody; one sus
 parts that play together), flags overlapping parts with their colliding notes, and measures
 `arrangement.register_collisions` by compiling the plan and each candidate layout over the seeds (default 1,2,3). A
 changed layout is suggested only when its mean collision rate is strictly lower; otherwise the plan is kept. `--out`
-writes the proposed plan to a new file (the input path is refused with `registers.same_path`); the plan itself is never
+writes the proposed plan to that file and replaces a file that is already there (only the input path is refused, with
+`registers.same_path`); the plan itself is never
 changed. The MCP tool `mgl.registers` returns the same report and proposed text, and the studio offers octave moves
 for the song on screen under Tools > Register planner. Contract:
 `specs/638-mg-638-whole-mix-register-planner/contracts/register-planner.md`.
