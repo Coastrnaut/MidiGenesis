@@ -1051,6 +1051,9 @@ Tested by `backlog.mg_2609.ac01_history_replayed` and `backlog.mg_2609.ac01_firs
 stages it into the active branch after a confirmation. The candidate itself is kept unchanged; a conflict points you
 to Merge from branch.
 
+A kept candidate that can't be read is listed at the end of the Kept candidates tab as 'damaged', with its number and the
+reason. It stays stored, but it can't be applied or discarded; the others work as usual.
+
 Tested by `test_studio_promotion` and `core.workspace_candidate_promotion_standalone`.
 
 #### Keep history storage in bounds

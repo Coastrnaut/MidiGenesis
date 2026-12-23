@@ -43,4 +43,4 @@
 ## Dependencies & Assumptions
 
 - [x] CHK017 - Are the other agents' areas that must not change, and slot 6's agreement, recorded? [Assumption, Spec §Assumptions] (met: Met: Assumptions name candidate_record.cpp, apply/undo/approvals and slot 6's agreement of 2026-12-22.)
-- [ ] CHK018 - Which public page names this behaviour, and does it change with this feature? [Docs, Gap] (docs/cli/README.md:4118 describes the `candidates` command; the short table has no `candidates` row; no page describes the damaged row in the tab)
+- [ ] CHK018 - Which public page names this behaviour, and does it change with this feature? [Docs, Gap] (docs/cli/README.md:4118 describes the `candidates` command; the short table has no `candidates` row; no page describes the damaged row in the tab) -> wrong, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md: the Kept candidates tab was on no page; HH's paragraph added to docs/guides/professional.md after "Promote a candidate"; open for a second look
