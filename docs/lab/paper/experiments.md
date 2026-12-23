@@ -451,19 +451,19 @@ Readings:
 
 ## 5. RC1: the 42 registered entries
 
-All 42 are offline (cost class `offline`). Every entry depends on MG-666, MG-662, MG-721 and MG-769. Build: the
-evidence build at freeze commit 3190b5597e03c27e7654af6060f7b9c455e4675c, release-folder manifest cddd8b152 (46 files),
-as pinned in `rp031-report-v2.md` section 2. Seeds: the 20261203 family in the manifest (E56-E58 also the recorded seeds
-of `cells.jsonl`). Raw output path pattern: `out/experiments/E-NN/<run-id>/` with `MANIFEST.sha256`, `attempts.jsonl`,
-journals and an `index.csv` per song set (MAT; names only, not opened).
+All 42 are offline (cost class `offline`): none of them sends a request to a provider. Every entry depends on MG-666, MG-662, MG-721 and MG-769. The build is the
+evidence build at the freeze commit 3190b5597e03c27e7654af6060f7b9c455e4675c, with the release-folder manifest cddd8b152 (46 files),
+as pinned in `rp031-report-v2.md` section 2. The seeds are the 20261203 family in the manifest (E56-E58 also use the recorded seeds
+of `cells.jsonl`). The raw outputs are in folders named `out/experiments/E-NN/<run-id>/`, with `MANIFEST.sha256`, `attempts.jsonl`,
+journals and one `index.csv` for each song set (from MAT; only the names are known here, the files were not opened).
 
-Weights: 17 contrast, 13 check, 5 census, 4 by_construction, 3 reanalysis. Only the 17 contrasts have a Holm family.
-Family C13-R1 has two members (E43, E59). Round-level m = 17.
+The weight of an entry says what kind of evidence it gives: 17 contrast, 13 check, 5 census, 4 by_construction, 3 reanalysis (explained in the list at the end). Only the 17 contrasts have a Holm family.
+Family C13-R1 has two members (E43, E59). Round-level m = 17: this many primary tests are corrected together over all entries.
 
 ### 5.1 Registered identity and disclosures
 
-Deviation items: DEV n = `paper/deviations.md` item n; V2:n = `v2/deviation-log.md` row at line n (as cited in
-REV-11). "Pre-run declaration" is a fact fixed before the run, not an outcome.
+How deviation items are cited: DEV n is item n of `paper/deviations.md`; V2:n is the row at line n of `v2/deviation-log.md` (as cited in
+REV-11). FZ and a number is a condition from MAT. A "Pre-run declaration" is a fact fixed before the run, not an outcome.
 
 | Entry | Run id | Weight | Family | Entry sha256 (REG index) | Deviation items | Pre-run declaration or run condition (MAT) |
 |---|---|---|---|---|---|---|
@@ -518,11 +518,11 @@ pooled with this record.
 
 ### 5.2 Registered denominators
 
-Exclusion codes: **T** = only pre-declared technical failures (crash with exit code, timeout), each listed in
-`attempts.jsonl`; **H** = plan files whose sha256 differs from their cell are excluded and listed, failed cells are
-never excluded (ITT scores them as failures); **H2** = as H, but failed cells are outside the entry (E57 scores them);
-**S** = a source entry with missing or mismatched raw data is `not_run` in E39 and listed; **K** = as T, and a sealed
-file with a differing hash makes that source not estimable. Configuration is `release` for every arm unless stated.
+The codes in the last column say what may be excluded. **T**: only technical failures declared before the run (crash with exit code, timeout), each listed in
+`attempts.jsonl`. **H**: plan files whose sha256 differs from the one recorded for their cell are excluded and listed; failed cells are
+never excluded (ITT scores them as failures). **H2**: as H, but failed cells are outside the entry (E57 scores them).
+**S**: a source entry with missing or mismatched raw data is `not_run` in E39 and listed. **K**: as T, and a sealed
+file with a differing hash makes that source not estimable. The configuration is `release` for every arm unless stated.
 
 | Entry | Registered units and n (REG) | Unit of analysis | Primary (short) | Stop rule | Excl. |
 |---|---|---|---|---|---|
@@ -575,10 +575,10 @@ rulings §184).
 
 ### 5.3 Outcome fields (filled 2026-12-12 from the run folders; XC-09)
 
-Fill only after the three checks of REV-11 section 1.3 pass (hash index, custody, provenance). Status is one of:
+The fields may be filled only after the three checks of REV-11 section 1.3 pass (hash index, custody, provenance). Status is one of:
 ran, not run (reason code), not estimable (reason), excluded by timeout guard. E43 and E63 are registered not_run
-(section 5.5). Their status cell carries that registration now; it is confirmed from the run list when the inventory
-is closed, and nothing else in their rows is filled. The column "Active agents" also takes the concurrent paid line
+(section 5.5). Their status cell says so now. It is confirmed from the run list when the inventory
+is closed, and nothing else in their rows is filled. The column "Active agents" also names the paid line that ran at the same time,
 for the 35 non-quiet entries (section 5.4).
 
 | Entry | Status | Attempts | Completed units | Valid | Failed | Technical excl. | Not run / not estimable parts | Effective n of registered n | Outcome category | Raw p (contrasts) | Holm-adj. p | Run path | MANIFEST sha256 | result.json sha256 | Run date (EST) | Active agents |
@@ -626,39 +626,39 @@ for the 35 non-quiet entries (section 5.4).
 | E64 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | 24 songs | contrary | - | - | rc1/offline/E64-r2 | 0d7e0efeccd1b04d4d704bb2d9370ea6617bed41b0257df605cb4faacf651da4 | 3d1f30a512d063523a2f5c6fdc6e9beab4a9306647d6e65ec4c2175473686fd9 | 2026-12-10 13:27:03 EST | 6 |
 | E65 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | 1344 cells | support | - | - | rc1/offline/E65-r2 | b1ed01061651ab210d0708437ec5b2837d3ea7d4eca56ca6ef6d395ae0f2651d | f189a448b9bf3513f503f8d47b8b8da0c57352f0be47fd75a372201d7f868714 | 2026-12-10 13:36:09 EST | 6 |
 
-A dash means the field does not apply (no inferential p by registration). It is not a result.
+A dash means that the field does not apply (for p: by registration the entry has no test). It is not a result.
 
-Totals row (XC-09, 2026-12-12): entries planned 42; attempted 39 (E26, E43, E63 never invoked); ran 25; not run 7 (of
-which pre-declared 2: E43, E63; the other 5: E15, E26, E32, E44, E52); not estimable 10 (E13, E14, E29, E31, E35, E46,
-E51, E56, E57, E58); excluded by timeout guard 0; parts not run: E32 whole entry (includes the pre-declared part 2),
-E31 primary not estimable. 25 + 7 + 10 = 42. Run lines in the operator log: 50 (equal to the 50 non-dry binary lines
-of `operator-binary.log`; its 51st line is the 21:08:37 `--dry-run` into the temp folder). "Attempts" counts every
-run line, including the 2026-12-09 21:09 first pass that refused itself as wrong_build with nothing executed (op.log:10).
+Totals (XC-09, 2026-12-12): entries planned 42; attempted 39 (E26, E43 and E63 were never started); ran 25; not run 7 (of
+which 2 were declared before the runs: E43, E63; the other 5: E15, E26, E32, E44, E52); not estimable 10 (E13, E14, E29, E31, E35, E46,
+E51, E56, E57, E58); excluded by the timeout guard 0. Parts not run: the whole of E32 (this includes part 2, declared before the runs).
+For E31 the primary is not estimable. 25 + 7 + 10 = 42. The operator log has 50 run lines (equal to the 50 lines of real runs
+in `operator-binary.log`; its 51st line is the 21:08:37 `--dry-run` into the temp folder). "Attempts" counts every
+run line. This includes the first pass of 2026-12-09 21:09, which refused itself as wrong_build and executed nothing (op.log:10).
 "XC-14" means that the three counts (completed, valid, failed) were not put into this table, so here they are unknown. What
 each result file gives on its units is in [../research-review-audit/rev11-fill-sheets.md](../research-review-audit/rev11-fill-sheets.md), one section per entry. The Holm-adjusted p column gives
-two values, within the entry's family and across all 17, from the frozen tool's unedited `family-table.json` (sha256
+two values: first within the entry's family, then across all 17. They come from the frozen tool's unedited `family-table.json` (sha256
 7b0847ad...; stored under `rc1/round-level/xc12/run-20261212T143352`). "n/r" means that the primary block of the result file gives no unit count. (Corrected
 2026-12-12: 15 entries had "n/r" although their primary block gives a count. It now stands in the column.) Checks:
 [../research-review-audit/xc08-10-checks.md](../research-review-audit/xc08-10-checks.md).
 
 #### 5.3.1 Why these entries have no result
 
-One sentence of fact per entry. E43 and E63 are in section 5.5.
+The facts for each entry, in short. E43 and E63 are in section 5.5.
 
-- **E15: not run.** The full run was made twice (E15-r3 and E15-r4) and each time all steps completed, but the run could
-  not write its bundle at the end ("would need zip64"), so there is no result.json and no result is reported (deviation
+- **E15: not run.** The full run was made twice (E15-r3 and E15-r4). Each time all steps completed, but the run could
+  not write its bundle at the end ("would need zip64", a larger archive format). So there is no result.json, and no result is reported (deviation
   items 65 and 69; rulings §172).
-- **E26: not run.** It was never started, because its frozen steps re-run every registered entry live and that set
-  includes sealed entries (deviation item 54; rulings §98); no reproducibility claim is made from it.
+- **E26: not run.** It was never started, because its frozen steps re-run every registered entry live. That set
+  includes sealed entries (deviation item 54; rulings §98). No reproducibility claim is made from it.
 - **E32: not run.** The frozen build's analysis step stopped with an error, because it tried to write a fitted threshold
-  that was infinite; the same step on a corrected build is reported separately, beside this status and never in its place
+  that was infinite. The same step on a corrected build is reported separately, beside this status and never in its place
   (deviation item 46).
 - **E44: not run.** Its recorded calls all finished, but the analysis step reached its 900 s limit twice, the second time
-  with no build load; the cause is not established (deviation item 49; rulings §79 and §180).
+  with no build load. The cause is not established (deviation item 49; rulings §79 and §180).
 - **E52: not run.** The registered method refused the data, because they hold 10 clusters and the method was validated for
-  at least 12; no estimate is reported (deviation item 67; rulings §38).
-- **E46: not estimable.** It ran, but its result is void: in both censuses all 35 stage timings at 16 tracks failed with
-  `mgl.arr.too_many_tracks` (7 lengths, 5 stages each), and its rule does not accept a census with failed stages (E46-r2
+  at least 12. No estimate is reported (deviation item 67; rulings §38).
+- **E46: not estimable.** It ran, but its result is void. In both censuses all 35 stage timings at 16 tracks failed with
+  `mgl.arr.too_many_tracks` (7 lengths, 5 stages each). Its rule does not accept a census with failed stages (E46-r2
   result.json and bench-census-1 and -2; rulings §172).
 
 #### 5.3.2 What each entry can and cannot show
@@ -711,24 +711,24 @@ says that something is listed or reported beside the result, it states what was 
 
 ### 5.4 Offline execution order and start condition
 
-From [../research-review-audit/rc1-disclosure-register.md](../research-review-audit/rc1-disclosure-register.md), last
+This section comes from [../research-review-audit/rc1-disclosure-register.md](../research-review-audit/rc1-disclosure-register.md), last
 sections (research rulings of 2026-12-09 evening), and the hand-over record in
-[v2/rp031-stage1-commands.md](v2/rp031-stage1-commands.md). These are run conditions, not outcomes.
+[v2/rp031-stage1-commands.md](v2/rp031-stage1-commands.md). It gives run conditions, not outcomes.
 
-- **Entries to run: 40.** The 42 entries less E43 and E63, which are registered not_run (section 5.5).
-- **Checks first.** The bin-root re-hash against manifest cddd8b152 and the X38 `MANIFEST.sha256` check run before
-  any entry. A mismatch stops the run.
+- **Entries to run: 40.** These are the 42 entries without E43 and E63, which are registered not_run (section 5.5).
+- **Checks first.** Two checks run before any entry. The files of the bin-root (the frozen program folder) are hashed again and compared with manifest cddd8b152, and the X38 `MANIFEST.sha256` is checked.
+  A mismatch stops the run.
 - **Start condition in force.** The owner first said "have the offline runs wait until after the paid runs". Later
   the same evening the owner replaced it: "do all the offline runs except the 2 wuiet ones, in tandem with the midi
   runs". The PM and research read "the 2 quiet ones" as the five quiet-window entries. So the 35 non-quiet entries run
-  beside the paid MIDI lane (and the supplement blocks), whichever paid line is in flight.
-- **Order of the 35 non-quiet entries.** frozen.json matrix order. E26 runs last among them. Each operator line
-  records the concurrent paid line by name and the active agent count (rule B, for E13 and E26).
+  beside the paid MIDI lane (and the supplement blocks), whichever paid line is running at that time.
+- **Order of the 35 non-quiet entries.** They run in the order of the matrix in frozen.json. E26 runs last among them. Each operator line
+  names the paid line that runs at the same time and gives the number of active agents (rule B, for E13 and E26).
 - **Quiet window (rule D).** E06, E29, E41, E46 and E49 run after the other 35, in matrix order, in one quiet window:
   no paid line in flight, no gate, no build and no agents. Each runs in its own fresh process and output folder. The
   lead first confirms that no input list names an rc1/offline path. The window opens in a hand-over gap after
   research reports "research quiet". A broken window is disclosed, never rerun.
-- **Binary.** Every RC1 operator line records the binary sha256 it ran. It must match the frozen bin-root manifest
+- **Binary.** Every RC1 operator line records the sha256 of the program file (the binary) that it ran. It must match the frozen bin-root manifest
   cddd8b152. No offline entry uses the unfrozen MIDI-lane build (deviation item 37).
 - **QW1, disclosure line** (operator record and the K-QW sheets): "The five quiet-window entries (E06, E29, E41, E46, E49)
   ran consecutively in one quiet window after the other 35 entries, not in frozen.json matrix order. Order changed
@@ -756,13 +756,13 @@ sections (research rulings of 2026-12-09 evening), and the hand-over record in
   (Windows, same frozen binaries)", recomputes every reported RC1 number from the stored outputs with the frozen
   bin-root binaries (manifest `cddd8b152`). It makes no paid calls and requires exact equality (deviation item 40,
   `eaaf3d76d`). It is a repeatability check, not an independent reproduction. Linux Track A is "same host, same
-  commit, alternate OS and toolchain (Linux under WSL2)" (deviation item 38, `8d24fd057`). Its legs are A-L1 (dev
+  commit, alternate OS and toolchain (Linux under WSL2)" (deviation item 38, `8d24fd057`). Its parts are A-L1 (dev
   fixtures), A-L2 (recompute from stored outputs) and A-L3 (offline re-execution of the RC1 offline entries), under
   the REV-13 section 4 tolerances. It is not independent. The macOS step is "A-ind (macOS arm64): independent host,
-  cross-platform, same project team" (deviation item 39, `cb74b0013`). It is the first independent-host leg, not an
-  independent group. It uses an unpatched `macos-appleclang-release` build and cross-architecture tolerances. If a
-  platform patch is needed, its legs are reported as "not reproduced (platform patch needed)". Track B is retired, and
-  the earlier Windows A2 and A3 legs are dropped. The Linux step was reviewed on 2026-12-15 (rulings §257); its outcome is in the manuscript's reproducibility statement. The Windows and macOS steps have not started.
+  cross-platform, same project team" (deviation item 39, `cb74b0013`). It is the first part on an independent host, but not the work of an
+  independent group. It uses an unpatched `macos-appleclang-release` build and tolerances for a different CPU architecture. If a
+  platform patch is needed, its parts are reported as "not reproduced (platform patch needed)". Track B is retired, and
+  the earlier Windows parts A2 and A3 are dropped. The Linux step was reviewed on 2026-12-15 (rulings §257); its outcome is in the manuscript's reproducibility statement. The Windows and macOS steps have not started.
   Plan: `docs/lab/research-review-audit/rev13-reproduction-plan.md` (REV-13). Commands:
   `docs/lab/research-review-audit/trackA-commands.md` (in preparation).
 
@@ -919,11 +919,11 @@ use. It does not show that there was none.
 
 ### 5.7 Paid lanes that were sending while an offline entry ran
 
-Derived 2026-12-12, after the runs, because the operator log names a paid line only at an entry's start (and repeats
-one stale value from 2026-12-09 21:37). Run windows: the start and end of the 50 run lines in
-`rc1/offline/operator.log`. Paid lanes: every Claude request or answer time (`utc`) in the `wire*.jsonl` files of
+This list was made on 2026-12-12, after the runs, because the operator log names a paid line only at an entry's start (and repeats
+one old value from 2026-12-09 21:37). The run windows are the start and end times of the 50 run lines in
+`rc1/offline/operator.log`. The times of the paid lanes are those of every Claude request or answer (`utc`) in the `wire*.jsonl` files of
 the private results repository (commit 2dcf0545b), moved to EST. A lane is listed when at least one of its requests
-or answers falls inside the window. Mock wire logs of the reserve build sent nothing and are left out. Times are
+or answers falls inside the window. The reserve build also has wire logs (records of requests) made with a mock provider. They sent nothing and are left out. Times are
 EST, December 2026; run-line names are those of the log.
 
 The list shows overlap in time only. It does not show that a lane slowed an entry. "None" means that no request or
