@@ -984,8 +984,13 @@ void StudioShell::buildShellDocks() {
     for (QDockWidget* b : {shellDock(w_, new HarmonyLanePanel(w_->document(), w_), tr("Harmony lane"), "dockHarmonyLane", Qt::BottomDockWidgetArea),
                            shellDock(w_, new MotifLanePanel(w_->document(), w_), tr("Motif lane"), "dockMotifLane", Qt::BottomDockWidgetArea),
                            shellDock(w_, new EnergyCurvePanel(w_->document(), w_), tr("Energy curve"), "dockEnergyCurve", Qt::BottomDockWidgetArea),
-                           // MG-1414: the album panel (studio album commands on the open song workspace).
-                           shellDock(w_, new AlbumPanel(w_->document(), QString(), w_), tr("Album"), "dockAlbum", Qt::BottomDockWidgetArea)})
+                           // MG-1414: the album panel (studio album commands on the open song workspace); MG-3946: it
+                           // plays a selected boundary range through the window's one transport.
+                           shellDock(w_, [this] {
+                               auto* album = new AlbumPanel(w_->document(), QString(), w_);
+                               album->setTransport(w_->transport());
+                               return album;
+                           }(), tr("Album"), "dockAlbum", Qt::BottomDockWidgetArea)})
         if (quality) w_->tabifyDockWidget(quality, b);
     // MG-2967: an occurrence chosen in the motif lane becomes the active track and the shared range (view state only).
     if (auto* motifs = w_->findChild<MotifLanePanel*>()) {
