@@ -45,3 +45,8 @@ US1 first (the reported fault), US2 next; both in one build.
 ## Phase 6: Convergence
 
 - [X] T013 Add a check where the notes the person chose while the finding was shown can still be edited after Alt+Left (multi-track mode, or notes of a track in the restored scope) and stay selected, not replaced by the remembered ones, per US1/AC3 and FR-003 (partial: `returnLeavesOutDeleted` with Return::ChosenElse only shows the earlier notes are not forced back; the new choice falls outside the restored scope, so "kept where it can still be edited" is not exercised)
+
+## Phase 7: Reader W (2026-12-23, rechecks/read-w-studio.md)
+
+- [ ] T014 src/shell/view_history.cpp, include/midigenesis/shell/view_history.h, src/gui/studio_shell.cpp showPlace: a finding opened again from the same place replaces the remembered notes, also with nothing selected (`visit(place, true)`); tests/core_standalone/view_history_check.cpp (core.view_history) checks it; planted-4127-old-notes-kept.patch makes it fail, per FR-001 and the first edge case
+- [ ] T015 spec: the first and last edge cases made consistent, FR-001 says the notes are replaced, Assumptions say MG-4126 is passed; requirements counts; CHK016 note; CHK018 public page (open)
