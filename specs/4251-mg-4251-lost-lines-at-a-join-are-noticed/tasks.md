@@ -129,7 +129,7 @@ Read against commit dbd20ab317, by reading only: this commit has not been compil
 | FR-017 | factory_join.cpp:746; test run:1936, run:1964, run:1970 | none in the code |
 | SC-001 | as FR-002 to FR-006 | no result yet (T017) |
 | SC-002 | five switches in one patch, planted-4251-switches.patch | no result yet (T016) |
-| SC-003 | test {run/std::string setting : {"none", "all", "others"}} | no result yet (T017) |
+| SC-003 | test run:2063 | no result yet (T017) |
 | SC-004 | all older joins of core.factory_run, core.factory_interleave and core.factory_seam_damage run without the setting | no result yet (T017) |
 | SC-005 | as FR-011 | no result yet (T017) |
 | SC-006 | none here | research repeats its test (T019) |
