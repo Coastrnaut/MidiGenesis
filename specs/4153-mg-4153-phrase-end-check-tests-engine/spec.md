@@ -138,6 +138,13 @@ to the end.
   ends closed for 5 of 5 seeds.
 - **SC-005**: half-bar cadence chord: 8 of 8 engines close at 4 of 4 ends for 5 of 5 seeds; at least 1 of the 160 ends
   needs the lengthening (and is read as not closed without it).
+  Result beside the aim: not reached. The test's own run on 0be85dc972 (macOS) reports `phrase_sentence`, seed 1, with 2 of 4
+  ends closed by FR-002's definition: the engine writes its closing note from the start of the last bar over the whole bar,
+  so no note starts in the half-bar cadence chord. The full list (engine, open ends) is entered here from the test's own run;
+  the test names it exactly, so another engine, another end or a repaired engine turns it red. That these engines are
+  reported also shows FR-003 on real engines, beside the planted one. Whether an engine should close on the chord, or a target
+  note held from the start of the bar is a proper ending, is the open question MG-4442; if it is, that is a new measure with
+  its own name on all eight engines, and these counts stay.
 - **SC-004**: 0 product files change.
 
 ## Assumptions

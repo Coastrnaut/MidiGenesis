@@ -47,3 +47,8 @@ Both P1, landed together.
 - [X] T012 [US3] Case `lastbar` in tests/core_standalone/phrase_end_engine_check.cpp: plan `I | IV | I | V I; CADENCE AUTHENTIC`; 8 x 5 close 4 of 4; at least one end closed only by the lengthening of src/generators/phrase_architecture.cpp:546 (planted: the closed note read with the engine's own duration)
 - [X] T013 Register `half` and `lastbar` in the core.mg4153_phrase_end_engine foreach in tests/generators/CMakeLists.txt
 - [ ] T014 Build and run with T009 (`-R "mg4153|r8_441"`)
+
+## Phase 6: Lead and research ruling 2026-12-23 (variant B: the aim stays, the result stands beside it)
+
+- [X] T015 [US3] tests/core_standalone/phrase_end_engine_check.cpp: case `lastbar` names each engine's open ends exactly (kOpenAtHalfBar), the same for each seed, all with the reason "no note in the cadence chord"
+- [ ] T016 [US3] Confirm kOpenAtHalfBar with the test's own run and enter the list in SC-005 of spec.md (its values so far come from a count of note starts with the tool generator.run, not from this test)
