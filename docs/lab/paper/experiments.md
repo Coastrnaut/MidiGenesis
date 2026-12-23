@@ -988,11 +988,11 @@ Builds and agents on the machine are not covered. 38 of the 50 windows overlap a
 
 ## 6. RC1 paid work (not registered Round 6 entries)
 
-Sections 6.1-6.3 cover the two registered paid lines (RP-031 stage 1 and paid supplement stage 2). Neither is one of
-the 42 entries. Both are exploratory by the owner's ruling of 2026-12-09. Neither moves a claim or joins the
-17-primary family. Pins from `rp031-report-v2.md` section 2. Section 6.5 adds the RC1 exploratory supplement (item 36).
-Section 6.6 records the MIDI-lane reallocation, which is not evidence (item 37). Paid lines and offline entries share
-the machine: the offline order is in section 5.4.
+Sections 6.1-6.3 cover the two registered paid lines, RP-031 stage 1 and paid supplement stage 2. (A paid line is a planned series of runs that send paid requests.) Neither is one of
+the 42 entries. Both are exploratory by the owner's ruling of 2026-12-09. Neither changes a claim, and neither joins the
+17-primary family (the main tests that are corrected together). The pinned versions and hashes come from `rp031-report-v2.md` section 2. Section 6.5 adds the RC1 exploratory supplement (item 36).
+Section 6.6 records the research money that was meant to go to the MIDI lane, which is not evidence (item 37). Paid lines and offline entries share
+the machine. The order of the offline entries is in section 5.4.
 
 ### 6.1 Registered fields
 
@@ -1020,7 +1020,7 @@ the machine: the offline order is in section 5.4.
 | D | 6 briefs x 10 plans | 30 briefs x 10 plans | brief (one selected plan) |
 | C2 | - | 30 | brief, descriptive |
 | var-A | - | 90 (30 briefs x 3) | brief, descriptive |
-| R | 6 | 30 | brief, context, 0 USD |
+| R | 6 | 30 | brief, for context only, 0 USD |
 
 ### 6.3 Outcome fields (filled 2026-12-12 from the run folders; XC-09)
 
@@ -1030,26 +1030,26 @@ the machine: the offline order is in section 5.4.
 | Supplement stage 2 | ended clean ("VAR DONE" 22:18:02 EST 12-09, stage2/room.log:256) | 30 of 30 | 170 (A 13 of 30, B 0 of 30, C 28 of 30 incl. stage 1 P001-P006, D 59 of 300 plans, C2 26 of 30, var-A 44 of 90) | 340 (A 17, B 30 tool.loop_limit, C 2: c-P011 mgl.parse.unexpected_token, c-P025 lint.range.role_gate; D 241; C2 4: c2-P001 and c2-P025 mgl.parse.unexpected_token, c2-P009 and c2-P021 mgl.arr.unknown_instrument; var-A 46) | 0 | 0 | 0 (replay_refused 0, refused_by_cap 0 in every result.json) | 1650 | 61.840040 | pass (XC-07) | 30 | stage2/b2..b5-ab, b2..b5-d, c-P007..P030, c2-P001..P030, var-a (63 folders) | b5-ab f922fb7711312e36194e7b9fd7b9b03f52e997e9395783a7b4853a828135582e; b5-d cf453870438360a616be3e34198dd79f833b77ad4040a8c865f8e31822639b41; var-a 1b70545c4df36fc30313c7ba3f21bf60e437c4d8434d9b653c67a014995eb18b | c0042ecd2317a10cda2645e351ff0c8f881aa3b1a81a665d2ccbe6ba7f660399 |
 
 Totals: 30 of 30 briefs and 510 cells (170 ok, 340 failed). Stage 2's `b5-ab` and `b5-d` tables already hold the stage 1
-briefs P001-P006, so stage 1's 28 ok and 50 failed cells are part of these numbers and are not added. Requests and cost
-do add up: requests 1878 (228 + 1650); charged 71.075888 (9.235848 + 61.840040), all billed, 0 booked;
-no uncertain request and no resend. (Corrected 2026-12-12; rulings §183.) Arm R (offline A0, 0 USD) has no folder under `rp031/` in the results repository;
-it is context only, was produced offline in XC-13 and is counted nowhere (rulings §177). Failures are ITT; a "C" failure is a refused plan with no song and no
-fallback. Stage 2 bench folders are cumulative (b5 holds all 30 briefs, with earlier answers replayed, not resent).
+briefs P001-P006, so stage 1's 28 ok and 50 failed cells are already part of these numbers and are not added again. Requests and cost
+are added: requests 1878 (228 + 1650); charged 71.075888 (9.235848 + 61.840040), all billed, 0 booked.
+There was no uncertain request, and nothing was sent again. (Corrected 2026-12-12; rulings §183.) Arm R (offline A0, 0 USD) has no folder under `rp031/` in the results repository.
+It is for context only, was produced offline in XC-13 and is counted nowhere (rulings §177). Failed cells are counted by intention to treat (ITT): they stay in the total as failures. A "C" failure is a refused plan, with no song and no
+fallback. The stage 2 bench folders are cumulative: each one also holds the earlier briefs (b5 holds all 30 briefs, with earlier answers replayed, not resent).
 
-Per-arm cells, costs, validity and adherence go in `rp031-report-v2.md` tables T1-T7. Qwen stratum: not part of this
-release (ruling 50ee0f937); not a failure and not an exclusion.
+The cells, costs, validity and adherence of each arm go in `rp031-report-v2.md` tables T1-T7. The Qwen part of the study is not part of this
+release (ruling 50ee0f937). That is not a failure and not an exclusion.
 
 ### 6.4 Related run outside RC1
 
 The X38 regeneration (deviation items 23-25) reran the 30 tuning prompts before the freeze, on builds 6d4cc7969 and
-17c4a82bd. It is not an RC1 entry. By registration it is the input of E13, E56, E57, E58 and the recorded-plan strata
-of E02, E04, E07, E29, E44 and E59. In RC1 those entries ran without it (deviation item 42, section 5.1). It is a new sample, not the record (REV-04 section 5). Its counts are not given here.
+17c4a82bd. It is not an RC1 entry. By registration it is the input of E13, E56, E57, E58 and of the parts with recorded plans
+in E02, E04, E07, E29, E44 and E59. In RC1 those entries ran without it (deviation item 42, section 5.1). It is a new sample, not the original record (REV-04 section 5). Its counts are not given here.
 
 ### 6.5 RC1 exploratory supplement (research share; deviation item 36)
 
-Not one of the 42 entries and not part of the registered RP-031 or paid-supplement plans. Exploratory. No p values
-and no tests. Nothing joins the registered Holm family (C vs A, C vs B, C vs D; m = 3) or the 17-primary family.
-Nothing moves a claim grade. Results are reported apart from the registered cells and never pooled into a registered
+The supplement is not one of the 42 entries and not part of the registered RP-031 or paid-supplement plans. It is exploratory. It has no p values
+and no tests. Nothing in it joins the registered Holm family (C vs A, C vs B, C vs D; m = 3) or the 17-primary family.
+Nothing in it changes the grade of a claim. Its results are reported apart from the registered cells and are never pooled into a registered
 estimate.
 
 | Field | Value |
@@ -1057,16 +1057,16 @@ estimate.
 | Protocol | [../research-review-audit/rc1-supplement-spend-plan.md](../research-review-audit/rc1-supplement-spend-plan.md) at 943095e2f, blob sha256 0802454d5c0908be43799b7a33c52a4121a757398ef99d519c87bdc109174205 (re-checked for this merge with `git show 943095e2f:<path> \| sha256sum`) |
 | Recorded | In `v2/rp031-stage1-commands.md` at fe52db931, before any supplement call; deviation item 36 |
 | Owner decision | "Full ranked package (Recommended)" (PM session, 2026-12-09 evening); deviation entry approved about 20:10 EST ("Approve the entry (Recommended)") |
-| Build, route, model | Frozen route as section 6.1 (3190b5597; `real_validation` 379ee276...); `claude-opus-5-5` pinned; `--share research`; `--timeout 600`; fresh checkpoint per block; `--keep-copy`; nothing resent |
+| Build, route, model | The frozen route of section 6.1 (3190b5597; `real_validation` 379ee276...); `claude-opus-5-5` pinned; `--share research`; `--timeout 600`; a fresh checkpoint for each block; `--keep-copy`; nothing resent |
 | Briefs | P001-P030 of `tuning.json` only. Never the holdout and never a brief of the 400 USD study |
-| Cap | `--cap S0+R0`, never above 499.00. S0 = research spent plus reserved from `spend-total` after stage 2 closes; R0 = min(370.00, 499.00 - S0). The 100 USD reserve is not used by the supplement |
-| Cut rule | Blocks run in rank order. The longest prefix whose planned cost plus a 50.00 reserve fits R0 is logged before R-1; a partly fitting block is cut to the largest n in brief order (P001 up). Effort blocks are metered after their first 6 briefs or cells |
-| Order | One paid stream per machine. R-1, M0, R-2, M1, R-3, M2, R-4, M3, R-5, M4, R-6, M5 (R = research rank, M = engineering MIDI batch), with a "lock free" line at each hand-over |
+| Cap | `--cap S0+R0`, never above 499.00. S0 = the research money spent plus the money reserved, read from `spend-total` after stage 2 closes; R0 = min(370.00, 499.00 - S0). The 100 USD reserve is not used by the supplement |
+| Cut rule | Blocks run in rank order. Before R-1 the list of included blocks is logged. It starts at the first rank and is as long as its planned cost plus a 50.00 reserve fits R0. A block that fits only in part is cut to the largest n that fits, in brief order (P001 up). The effort blocks are metered: after their first 6 briefs or cells, the measured cost decides how many more may run |
+| Order | One paid stream per machine. R-1, M0, R-2, M1, R-3, M2, R-4, M3, R-5, M4, R-6, M5 (R = research rank, M = engineering MIDI batch). A "lock free" line is logged at each hand-over |
 | Time stops | No new bench line after Sat 2026-12-12 22:00 EST; no new aisong brief after 22:30 EST; route hard stop 23:59 EST |
 | Quiet windows | No supplement line runs in a quiet window |
 | Custody | Outputs under `rc1-supp/<block>` in the private results repository; this repository keeps paths and sha256 only |
 
-Planned blocks (protocol section 3; planning at 2x the stage 1 measured maxima):
+Planned blocks (protocol section 3). The costs are planned at 2x the highest costs measured in stage 1:
 
 | Rank | Block | Arm | Planned units | Unit | Planned USD |
 |---|---|---|---|---|---|
@@ -1074,20 +1074,20 @@ Planned blocks (protocol section 3; planning at 2x the stage 1 measured maxima):
 | R-2 | Effort low and high on arm A | A | 60 cells | brief x effort | 29.66 |
 | R-3 | C3, third arm C sample | C | 30 briefs | brief | 46.17 |
 | R-4 | Effort low and high on arm C, order alternating by brief | C | 60 briefs | brief x effort | 138.51 |
-| R-5 | D2, second k = 10 draw (seeds 11-20), offline rank | D | 30 briefs x 10 plans | brief (one selected plan) | 49.23 |
+| R-5 | D2, a second draw of plans with k = 10 (seeds 11-20), ranked offline | D | 30 briefs x 10 plans | brief (one selected plan) | 49.23 |
 | R-6 | C4 tail, fourth arm C sample on P001-P015 | C | 15 briefs | brief | 23.09 |
-| - | Reserve (overrun on started cells only) | - | - | - | 50.00 |
+| - | Reserve (only for cost overrun on cells already started) | - | - | - | 50.00 |
 | | Total | | | | 358.20 |
 
-Effort medium is not re-run; its cells come from stage 1 and stage 2. Low and high run later in time than medium, so
-drift is confounded with effort (protocol disclosure). Engine seeds 6-10 offline (0 USD) are a "maybe" row, never
-replacing seeds 1-5.
+Effort medium is not repeated. Its cells come from stage 1 and stage 2. Low and high run later in time than medium. So
+a change at the provider over time (drift) cannot be told apart from an effect of effort (protocol disclosure). Engine seeds 6-10 offline (0 USD) are a "maybe" row. They never
+replace seeds 1-5.
 
 Outcome fields (filled 2026-12-12 from the run folders; XC-09):
 
 | Block | Status | Units complete of planned | Cells ok | Failed (ITT) | Not started (room, cap or time) | Requests sent | Charged USD | Run ids | result.json sha256 | index.csv sha256 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| R-1 | ended clean ("R-1 END CHECK CLEAN", room.log:10) | 90 of 90 | 0 | 89 (all tool.loop_limit). One more unit is excluded, not failed: P022 seed 2 met the key-1 usage limit (claude.invalid_request_error, HTTP 400), was not resent and is operational missingness (rulings §182 item 5; room.log:3, :5) | 0 | 179 | 8.584376 (8.395776 billed + 0.188600 booked) | R1-B2B4 (seg1 also in R1-B2B4-seg1-copy) | 5871a5e8966b552d322496de5bda8b62f8839a19013fd979bccad378c9238636 | 036a04d6ed01e7aa181cee0a7e1ba059b091636c8e5b9f6a7df87f95cfaf0c5e (shared) |
+| R-1 | ended clean ("R-1 END CHECK CLEAN", room.log:10) | 90 of 90 | 0 | 89 (all tool.loop_limit). One more unit is excluded, not failed: P022 seed 2 met the key-1 usage limit (claude.invalid_request_error, HTTP 400). It was not resent and counts as missing for an operational reason (rulings §182 item 5; room.log:3, :5) | 0 | 179 | 8.584376 (8.395776 billed + 0.188600 booked) | R1-B2B4 (seg1 also in R1-B2B4-seg1-copy) | 5871a5e8966b552d322496de5bda8b62f8839a19013fd979bccad378c9238636 | 036a04d6ed01e7aa181cee0a7e1ba059b091636c8e5b9f6a7df87f95cfaf0c5e (shared) |
 | R-2 | ended clean (room.log:32) | 60 of 60 (A-low 30, A-high 30; the 6 metering cells of A-high-n6 replayed into A-high, 9 answers, none resent) | 23 (low 6, high 17) | 37 (low 24, high 13; mgl codes) | 0 | 112 | 6.619792 | R2-A-low, R2-A-high-n6, R2-A-high | low c827de40c7b27766f60f3528e5f8f002321967a34792d5b93f049462388610fa; high a3abe27f22484fa0c6f1d428f118f2d9f9cc9704da85c94155d4e172826bd196; n6 355a047034a07a62a99ac017570b0d42c921f600a0b26bcf4460e62f7c44f7c8 | shared |
 | R-3 | ended clean (room.log:137) | 30 of 30 | 29 (P010 counted ok: one role request got HTTP 503, not resent, 0.021040 booked; room.log:63, :66) | 1 (P017 mgl.arr.unknown_instrument) | 0 | 676 | 16.867320 (16.846280 billed + 0.021040 booked) | R3-C3-P001..P030 | per folder (xc08-10-checks.md) | shared |
 | R-4 | ended clean (room.log:341) | 60 of 60 | 49 (C-low 19, C-high 30) | 11 (C-low P002, P004, P007, P013 mgl.parse.unexpected_token; P011, P012, P015, P019, P022, P023, P024 mgl.arr.unknown_instrument) | 0 | 1124 | 28.353344 | R4-Clow-P001..P030, R4-Chigh-P001..P030 | per folder | shared |
@@ -1095,8 +1095,8 @@ Outcome fields (filled 2026-12-12 from the run folders; XC-09):
 | R-6 | ended clean (room.log:398) | 15 of 15 | 14 | 1 (P001 mgl.parse.unexpected_token) | 0 | 331 | 8.354504 | R6-C4-P001..P015 | per folder | shared |
 | Total | all six ended clean | 285 of 285 | 135 units (0 + 23 + 29 + 49 + 20 + 14; R-5 as briefs with a valid plan) | 149 units (89 + 37 + 1 + 11 + 10 + 1), and 1 excluded (R-1) | 0 | 2722 | 88.974656 | | | |
 
-S0, R0 and the included ranks: S0 130.396822; R0 = min(370.00, 499.00 - S0) = 368.603178; CAPS 499.00; ranks R-1 to
-R-6 all included (308.20 + 50.00 = 358.20 <= R0), logged 22:21 EST 2026-12-09 before R-1 (rc1-supp/room.log:1;
+The values of S0 and R0 and the included ranks: S0 130.396822; R0 = min(370.00, 499.00 - S0) = 368.603178; CAPS 499.00. Ranks R-1 to
+R-6 were all included (308.20 + 50.00 = 358.20 <= R0). This was logged at 22:21 EST 2026-12-09, before R-1 (rc1-supp/room.log:1;
 [../research-review-audit/rc1-supplement-block-checks.md](../research-review-audit/rc1-supplement-block-checks.md)).
 
 Adherence of the blocks (descriptive, no test): [../research-review-audit/rp-paid-items.md](../research-review-audit/rp-paid-items.md) section 2.2.
@@ -1138,23 +1138,23 @@ The 105 checks and the spend per block: [../research-review-audit/agents-1210b/r
 
 ### 6.6 MIDI lane: owner reallocation, not evidence (deviation item 37)
 
-The MIDI lane is engineering's paid batch line (M0-M5). It is not an RC1 entry and not evidence. Two owner directions
+The MIDI lane is engineering's series of paid batches of songs (M0-M5). It is not an RC1 entry and not evidence. Two owner directions
 of 2026-12-09 add spending to it ("yes, increase the midi batches to use the leftover, its fine, spend the extra 100
 on an unfrozen build if required"):
-1. Research-share room left after the RC1 exploratory supplement goes to MIDI-lane batches under `--share research`,
+1. The part of the research share left after the RC1 exploratory supplement goes to MIDI-lane batches under `--share research`,
    labelled "MIDI lane, owner reallocation of research share 2026-12-09, not evidence". They run only after research
-   releases the room, and never above the 499.00 USD research line.
+   releases the money, and never above the 499.00 USD research limit.
 2. The 100 USD reserve, which the frozen build cannot select, is spent on MIDI-lane batches only, through a separate
    unfrozen build (branch chore/reserve-share-midi from 3190b5597, one change: `--share reserve` selectable and capped
-   at 100 USD). It is built outside the frozen bin-root with its own sha256 manifest. Its outputs are labelled
+   at 100 USD). It is built outside the frozen program folder (the bin-root) and has its own sha256 manifest. Its outputs are labelled
    "unfrozen build <sha>, MIDI lane".
 
 Rules for this file:
 - No RC1 entry, stage, supplement block or offline entry uses the unfrozen build.
-- MIDI-lane batches are not pooled into any RC1 estimate. RC1 spend is reported per evidence line, apart from them.
-- The unfrozen build's spend runs only after research's last evidence line has ended, unless a mock or dry run first
-  shows that its spend records leave the frozen guard's totals and replay checks unchanged. The one-stream process lock
-  applies to it.
+- MIDI-lane batches are not pooled into any RC1 estimate. RC1 spend is reported for each evidence line, apart from these batches.
+- Paid work on the unfrozen build runs only after research's last evidence line has ended, unless a mock or dry run first
+  shows that its spend records leave the frozen guard's totals and replay checks unchanged. The lock that allows only one paid stream at a time
+  applies to it as well.
 - No MIDI-lane count or cost is used in any estimate. The table below is an inventory only.
 
 **What the production batches did** (build 3190b5597, key 2, claude-opus-5-5, effort high, output limit 8,192 tokens).
@@ -1171,7 +1171,7 @@ Counted again on 2026-12-12 from the result files and the song lists of each bat
 | Total | | | 136 | 99 | 32 | 5 |
 | M5a (key 3) | not run: the dry run was refused because the cost could pass the cap; nothing was sent | unknown | 0 | 0 | 0 | 0 |
 
-M0 to M4 cost 76.22 USD together. M5a's settings went on as M6a and M6b, the row "plan16k" of Slot K.
+M0 to M4 cost 76.22 USD together. M5a's settings were used later for M6a and M6b, the row "plan16k" of Slot K in the manuscript.
 
 #### Committed disclosure lines for the MIDI lane (XC-23)
 
