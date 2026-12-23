@@ -184,31 +184,35 @@ if(Python3_EXECUTABLE)
                              PASS_REGULAR_EXPRESSION "r7_equiv_e32: OK" FAIL_REGULAR_EXPRESSION "FAIL:"
                              SKIP_REGULAR_EXPRESSION "r7_equiv_e32: Not Run")
         # MG-943: E50 on every simulated studio case of the old test recorded as MG-909 files (P)
-        add_test(NAME research.r7_equiv_e50
-                 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e50/test_e50_entry.py"
-                         --studio-core "$<TARGET_FILE:mg_evidence>")
+        mg_test_stamp_command(research.r7_equiv_e50 _mg_stamped_cmd
+                              ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e50/test_e50_entry.py"
+                              --studio-core "$<TARGET_FILE:mg_evidence>")
+        add_test(NAME research.r7_equiv_e50 COMMAND ${_mg_stamped_cmd})
         set_tests_properties(research.r7_equiv_e50 PROPERTIES LABELS research TIMEOUT 1800
                              FIXTURES_REQUIRED r7_oracle_e50 ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e50}"
                              PASS_REGULAR_EXPRESSION "r7_equiv_e50: OK" FAIL_REGULAR_EXPRESSION "FAIL:"
                              SKIP_REGULAR_EXPRESSION "r7_equiv_e50: Not Run")
         # MG-944: E58 on the old test's synthetic corpora (planted roots), the simulated studio recorded as MG-909 files
-        add_test(NAME research.r7_equiv_e58
-                 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e58/test_e58_entry.py"
-                         --studio-core "$<TARGET_FILE:mg_evidence>")
+        mg_test_stamp_command(research.r7_equiv_e58 _mg_stamped_cmd
+                              ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e58/test_e58_entry.py"
+                              --studio-core "$<TARGET_FILE:mg_evidence>")
+        add_test(NAME research.r7_equiv_e58 COMMAND ${_mg_stamped_cmd})
         set_tests_properties(research.r7_equiv_e58 PROPERTIES LABELS research TIMEOUT 600
                              FIXTURES_REQUIRED r7_oracle_e58 ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e58}"
                              PASS_REGULAR_EXPRESSION "r7_equiv_e58: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
         # MG-944: E56 on the old test's synthetic 30-prompt corpora (planted roots), the simulated studio recorded
-        add_test(NAME research.r7_equiv_e56
-                 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e56/test_e56_entry.py"
-                         --studio-core "$<TARGET_FILE:mg_evidence>")
+        mg_test_stamp_command(research.r7_equiv_e56 _mg_stamped_cmd
+                              ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e56/test_e56_entry.py"
+                              --studio-core "$<TARGET_FILE:mg_evidence>")
+        add_test(NAME research.r7_equiv_e56 COMMAND ${_mg_stamped_cmd})
         set_tests_properties(research.r7_equiv_e56 PROPERTIES LABELS research TIMEOUT 900
                              FIXTURES_REQUIRED r7_oracle_e56 ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e56}"
                              PASS_REGULAR_EXPRESSION "r7_equiv_e56: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
         # MG-943: E04 on the old test's simulated studio cases recorded as MG-909 files (P)
-        add_test(NAME research.r7_equiv_e04
-                 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e04/test_e04_entry.py"
-                         --studio-core "$<TARGET_FILE:mg_evidence>")
+        mg_test_stamp_command(research.r7_equiv_e04 _mg_stamped_cmd
+                              ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e04/test_e04_entry.py"
+                              --studio-core "$<TARGET_FILE:mg_evidence>")
+        add_test(NAME research.r7_equiv_e04 COMMAND ${_mg_stamped_cmd})
         set_tests_properties(research.r7_equiv_e04 PROPERTIES LABELS research TIMEOUT 1800
                              FIXTURES_REQUIRED r7_oracle_e04 ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e04}"
                              PASS_REGULAR_EXPRESSION "r7_equiv_e04: OK" FAIL_REGULAR_EXPRESSION "FAIL:")

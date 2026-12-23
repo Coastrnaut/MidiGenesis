@@ -56,8 +56,8 @@ set(MG_GATE_FULL_GOVERNANCE
     build_token cmake_script_policy cmake_script_policy_selftest distribution gate_core_step_dropped_list
     gate_build_manifest gate_core_step_dropped_list_selftest gate_family_parity gate_pinned_script
     gate_preset_family_manifest gate_quiet gate_unknown_option gate_waiver job_run lab_bin_drop ledger_archived_rows ledger_batch
-    ledger_crash_safety ledger_validator qt_attribution r6_agent_slot_cmake r6_agent_slot_refusals
-    r6_experiment_scaffold r6_fuzz_oracle_selftest r6_gate_known_flaky r6_gate_redact_home
+    ledger_crash_safety ledger_validator qt_attribution r6_agent_slot_builds r6_agent_slot_cmake r6_agent_slot_refusals
+    r6_experiment_scaffold r6_fuzz_oracle_selftest r6_gate_known_flaky r6_gate_redact_home r6_gate_temp
     r6_gate_workflow_manifest_equal r6_gate_workflow_resume r6_ledger_cpp_bind_diff
     r6_ledger_cpp_bind_start_failure r6_ledger_cpp_bind_quotes r6_ledger_cpp_evidence_diff r6_ledger_cpp_lint_diff
     r6_ledger_cpp_negative r6_ledger_cpp_record_diff r6_ledger_cpp_roundtrip r6_ledger_cpp_set_diff

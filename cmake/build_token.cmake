@@ -85,6 +85,10 @@
 # MAX_WAIT, 4 a bare batch file started with `start`, 5 a full build refused, 124 quick-pool time limit. Any other code is
 # the command's own.
 #
+# Record (MG-4425): while a token is held, <TOKEN_DIR>/<token>.owner (token-3.owner, test-1.owner, ...) holds two lines, the
+# folder the command was started in and the command. cmake/agent_slot.cmake (ACTION=builds) reads it, so that it never
+# removes a build tree in use. A wrapper that is killed leaves its record behind; it counts only while the lock is held.
+#
 # TOKEN_DIR defaults to the MG_BUILD_TOKEN_DIR environment variable, otherwise to .claude/worktrees/build-tokens
 # beside the main checkout (found from the git common directory), so every slot shares the same tokens.
 #
@@ -441,6 +445,12 @@ else()
     message(STATUS "build_token: ${_noun} ${_token}/${SLOTS} taken")
 endif()
 
+# The record of who holds the token (see the header).
+set(_record "${TOKEN_DIR}/${_file_prefix}-${_token}.owner")
+string(REPLACE ";" " " _record_text "${_args}")
+string(REGEX REPLACE "[\r\n]" " " _record_text "${_record_text}")
+file(WRITE "${_record}" "${_cwd}\n${_record_text}\n")
+
 # Chore C6: run the command under mg_job_run (see the header) from a per-token copy, so a build that relinks the
 # runner never finds it in use. No runner found or the copy failed: the command runs directly, as before.
 set(_run_under "")
@@ -485,6 +495,7 @@ elseif(NOT JOB_RUNNER STREQUAL "OFF")
         # Chore C17 (2026-12-06): fail closed. Without the runner, children inherit the default error mode and a
         # loader-init failure (0xC0000142 under load) shows a modal dialog on the desktop for every start. Build
         # mg_job_run, set JOB_RUNNER / MG_JOB_RUNNER, or pass -DJOB_RUNNER=OFF to run unwrapped on purpose.
+        file(REMOVE "${_record}")
         message(FATAL_ERROR "build_token: no mg_job_run found; refusing to run without it (see chore C17). "
                             "Build target mg_job_run, set JOB_RUNNER or MG_JOB_RUNNER, or pass -DJOB_RUNNER=OFF.")
     endif()
@@ -525,6 +536,7 @@ if(NOT _sharing STREQUAL "")
     string(REPLACE "\\\\" "/" _stats "${_stats}")
     string(FIND "${_stats}" "${_shared_main}/.sccache-shared" _right_folder)
     if(_right_folder EQUAL -1 OR NOT _stats MATCHES "preprocessor mode\\?  *no")
+        file(REMOVE "${_record}")
         message(STATUS "build_token: ${_noun} ${_token}/${SLOTS} released (exit 1)")
         message(FATAL_ERROR "build_token: the shared compiler cache server is not running with the right settings "
                             "(${_shared_environment}, answer: ${_stats_rc}). Nothing was built. The sharing is on in: "
@@ -534,6 +546,7 @@ if(NOT _sharing STREQUAL "")
 endif()
 
 cmake_language(EVAL CODE "execute_process(COMMAND \${_run_under} ${_quoted} RESULT_VARIABLE _rc \${_limit_args})")
+file(REMOVE "${_record}")
 if(POOL STREQUAL "quick" AND NOT _rc MATCHES "^[0-9]+$" AND _rc MATCHES "timeout")
     message(STATUS "build_token: quick pool limit: the command ran longer than ${QUICK_LIMIT} s and was stopped; "
                    "run long tests through -DPOOL=test instead")

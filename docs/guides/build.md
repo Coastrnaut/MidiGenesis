@@ -410,6 +410,22 @@ fails to start under load (0xc0000142) ends with its status instead of an "Appli
 test steps through the runner too, without a token. While a gate runs, agents get only 3 of the 5 tokens
 (`MG_BUILD_TOKEN_GATE_SLOTS` changes the 3).
 
+Build trees of finished or idle work folders take most of the disk space. One command lists them, each with its size and
+the reason, and changes nothing:
+
+```powershell
+cmake -DACTION=builds -P cmake/agent_slot.cmake                # what would go and what stays
+cmake -DACTION=builds -DDELETE=ON -P cmake/agent_slot.cmake    # remove the trees marked "would go"
+```
+
+A build tree goes when the branch of its work folder is merged into main and nobody used it for 2 hours, or when nobody
+used it for 3 days (`-DMERGED_HOURS=2`, `-DIDLE_HOURS=72`, `-DBASE=main`). These stay: a tree whose work folder has
+changed or unknown files or an unfinished merge, holds a build token, or has a program of the tree running; the main
+checkout, the folder the command runs in, folders locked in Git, and folders with a protected name (listed at the top of
+`cmake/idle_builds.cmake`; `-DPROTECT=name1,name2` adds more). An entry inside a tree with a protected name is neither
+opened nor removed; the line then says how many such entries keep the folder. Only build trees are removed, never a work
+folder or a branch. During a gate nothing is removed. Nothing starts this command by itself.
+
 ### 7. Research binary drop
 
 The lead runs this after each merge to main, once the Release build of that commit is done, so research sessions
@@ -611,3 +627,9 @@ the registered inputs. If an approved move changes spec references, record the o
   `mgtest::cleanupTemp()`. Repository checks can use `TempTree` or the job driver's scratch directory when
   exiting between rounds. Python drivers can use `tempfile.TemporaryDirectory`. Use the build tree for CMake
   scratch files. Set `MG_KEEP_TEMP=1` only to debug a failure. It disables leak counting.
+- Each run of a test program (`mg_core_tests`, `mg_qt_tests`, `mg_studio_tests`) has a temporary folder of its own,
+  `mgt-<code>-<process>`, and removes it at the end. After a kill or crash, the next run of the same program removes the
+  folder that was left; it never touches a folder that is in use or belongs to another program. With `MG_KEEP_TEMP=1` the
+  folder stays and its path is printed.
+- The test steps of a gate share one folder, `mgg-<time>`. It goes after a pass and stays after a failure; the output
+  names it. A later gate removes it when nobody has used it for an hour. `-DGATE_PRUNE_TEMP=OFF` switches that off.

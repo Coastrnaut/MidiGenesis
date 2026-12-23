@@ -157,7 +157,7 @@ def pair_run(old, dev_bin, files=None, mutate=None, keep=False, **kw):
             got = {f: (sim.out_dir / f).read_bytes() if (sim.out_dir / f).is_file() else None for f in FILES}
             out.append((res, sim, rec, got, tmp if keep else None))
         finally:
-            if not keep:
+            if not keep or side == "old":  # the caller of keep=True looks at the new side only (MG-4426)
                 cleanup_temp(tmp)
     return out[0], out[1]
 
