@@ -10,6 +10,23 @@
 ("120 bpm, no, 126"); "1/16 hats" becomes the metre 1/16. Source: research page rp409-rp760-briefs-and-workflows.md (research/paper),
 ledger row MG-4134 (AC-1..AC-5).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Nobody was asked (autonomous run); each answer is the recommended default and can be changed later.
+
+- Q: Should a refused part be removed from the plan, or only kept out of the stated parts and reported? → A: Kept out of the stated parts
+  and reported (FR-002); the preset's always-kept parts are not removed, which AC-2 allows.
+- Q: Where does the person see the refusal and correction lines? → A: Where the request's conflicts already appear: the conflict lines of
+  `midigenesis generate` and a new `notes` list of the read-back (`--read-back`; text lines "read-back note: ...", JSON key `notes` only when
+  there is one, so earlier read-backs keep their bytes).
+- Q: Does a correction word also correct a key or a metre? → A: No, only a tempo; keys and metres keep their first-wins rule.
+- Q: Is "tempo one forty" (number words after the word "tempo") read? → A: No; spoken forms count only before a tempo unit, as the earlier
+  number words do (FR-001).
+- Q: Can "no" be both a correction and a refusal? → A: A correction needs a tempo before it and a number after it; a refusal needs an
+  instrument word after it; the two never overlap.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A tempo said the way musicians say it (Priority: P1)
