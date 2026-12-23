@@ -2,7 +2,7 @@
 
 Written 2026-12-23 (EST), group R113. Nothing was sent. Values were read in the plan files, the frozen protocol and the code of 5a4c65af3e.
 
-**State on 2026-12-23, 13:25 EST: approved and prepared; it starts on Thursday 24 December, 16:00 EST at the earliest, after Music's songs.**
+**State on 2026-12-23, 13:21 EST: approved and prepared; it starts on Thursday 24 December, 16:00 EST at the earliest, after Music's songs.**
 - The owner said yes on 23 December, about 13:19 EST: "yes to all as recommended" (question 2 of `owner-yes-no-1223.md`).
 - Steps 1 to 4 were rehearsed at 13:20 EST in `research-r/x34-rehearsal-1223`: all files unchanged, no key, Claude Code 2.1.355, the four plan hashes and the order as below, "nothing was sent".
 - Step 5 is done: the addendum is dated 13:21 EST, with the hashes of the two table scripts. The file is now b398563f59dc593e1fb16ab4dff512d5c685684d76e878955b3326aaaf086e86 (977 lines).
