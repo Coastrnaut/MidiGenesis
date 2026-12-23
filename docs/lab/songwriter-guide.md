@@ -11,7 +11,7 @@ proven quality gain. Metrics are guards (they warn of a fault), not goals. Speci
    [reference/mgl/model-reference.md](reference/mgl/model-reference.md)). It holds KEY, TEMPO,
    METER, SECTIONs with TYPE and ENERGY, one HARMONY loop (repeated chord sequence) per section type, then TRACKs.
 2. **Compile** (turn the plan into notes) with a seed, the start number for random choices: `midigenesis mgl compile song.mgl --seed 1 --out song.mid --project song.mgproj`.
-3. **Check guards**: `midigenesis analyze song.mgproj`. Read `hardGatePassed` and `hardGateReasons` (the checks a song must pass) and the metric
+3. **Check guards**: `midigenesis analyze song.mgproj`. Read `hardGatePassed` and `hardGateReasons` (did the song pass the checks it must pass; if not, why) and the metric
    `arrangement.register_collisions` (notes of two tracks too close in pitch). Read the melody metrics with `melodySource` (which tracks they read) and
    `melodyChordFit` (per-track chord fit, strong-beat chord tones and range).
 4. **Revise** the plan, not the notes: fix registers (pitch ranges), engines (the program's note writers), theme lengths and section lengths. At most 3 rounds,
@@ -150,7 +150,7 @@ Still open:
   tables T2-T2 and T2-T3).
 - Which songs people prefer.
 
-**What it costs.** A finished AI song on the frozen build cost about 0.70 USD (99 songs, 0.55 to 0.91). Counting the failed tries it was about 0.77
+**What it costs.** A finished AI song on the frozen build cost about 0.70 USD (99 songs, 0.55 to 0.91). It was about 0.77
 USD counting the failed tries ([b6-plan-token-failures.md](research-review-audit/agents-1210b/b6-plan-token-failures.md)
 Section 5). The staged route was measured once: one song cost 0.93 USD. Scaled from that one song, a 4-track EP would
 cost about 3.7 USD and a 10-track album about 9.3 USD; neither was measured. Plan with these, not with the older
@@ -323,10 +323,10 @@ This list was added on 2026-12-22 for the guide itself. The merged parts above k
 | Term | Meaning |
 |---|---|
 | MG or RP and a number | an engineering feature or a research work item of this project |
-| RC1 | release candidate 1, the frozen version of the program used for the paid runs |
+| RC1 | release candidate 1, the frozen version of the program (build 3190b5597) |
 | arm; block; cell | a test setting; a planned group of runs; one planned run |
 | T1, T1b, T2, lane O, M0-M4, R-4 | names of single paid studies or groups of runs; the linked reports describe them |
-| effort | a setting of the Claude model: how much it thinks before it answers |
+| effort | a setting of the Claude model: how much thinking and text it spends on an answer |
 | token | the unit in which a language model's text is counted and paid; a short word is about one token |
 | preset; profile | a named set of start values, for example for one genre; the weights of the metrics for that genre |
 | strong beat | the beats that carry the accent |
