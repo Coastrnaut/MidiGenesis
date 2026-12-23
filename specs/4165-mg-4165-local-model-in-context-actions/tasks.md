@@ -58,7 +58,7 @@ contracts/context-route.md, quickstart.md)
 
 - [X] T010 Register the four slots in tests/qt/CMakeLists.txt (`backlog.mg4165.ac01_local_route_offered`,
   `ac02_no_paid_route`, `ac03_reason_shown`, `ac04_local_only`; RESOURCE_LOCK qt-offscreen, TIMEOUT 300, offscreen env)
-- [ ] T011 Build, run `^backlog\.mg4165\.` and the neighbours of quickstart.md; apply the plant, confirm ac01/ac04 fail,
+- [X] T011 Build, run `^backlog\.mg4165\.` and the neighbours of quickstart.md; apply the plant, confirm ac01/ac04 fail,
   revert
 - [X] T012 Change test_mg4048 `everyAction(true)`'s offline-only assertion to the new behaviour (the local case now
   runs the three actions) in tests/gui/test_mg4048_vary_keeps_paid.cpp, citing MG-4165
