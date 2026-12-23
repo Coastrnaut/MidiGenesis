@@ -506,8 +506,11 @@ share of 4-note windows of the melody line, compared on exact pitch and on onset
 grid, that occur more than once (no transposition; durations are ignored because the humanizer varies them). A
 candidate is flagged when that value is above the ceiling, or when a hard song-scope melody guard of
 `mg.melody_guards.v1` fails. With the guard on (the default) a flagged candidate is rejected: it scores -1 inside the
-search, so it is never selected, and nothing is repaired. A job whose best candidate is still flagged fails
-(`campaign.job_failed`, "no candidate passed the guards"). With `--guard off` nothing is rejected.
+search, so it is never selected, and nothing is repaired. A job whose best candidate is still flagged is rejected
+(MG-4180): `jobs/<id>/result.json` gets `status` `rejected` with the guard codes and no song, the checkpoint keeps the
+entry (a resume does not run it again), and the campaign goes on with the next job. The run then reports
+`rejected=N`, names each rejected job with its codes and ends with exit 6. A job with no candidate at all still stops
+the campaign (`campaign.job_failed`). With `--guard off` nothing is rejected.
 `jobs/<id>/result.json` holds a `guard` block: `state`, `version`, `melodyGuards`, `ceiling`, `ceilingSource`
 (`job`, `campaign` or `none`), `selected` (id, `exactRecurrence`, `overCeiling`, codes), `flagged[]` (evaluation
 index, `exactRecurrence`, codes, `action` `rejected` or `recorded`; the first 64) and `flaggedTotal`. Staged
