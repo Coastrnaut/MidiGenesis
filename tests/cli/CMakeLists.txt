@@ -2460,6 +2460,24 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# MG-4112: a song with a plan and locked bars takes two drafts; bars locked never, before or after the drafts were made.
+if(TARGET midigenesis_ws)
+    foreach(_mg4112_song mgl mgproj)
+        foreach(_mg4112_lock never before after)
+            set(_mg4112_name backlog.mg4112.locked_bars_merge_${_mg4112_song}_${_mg4112_lock})
+            add_test(NAME ${_mg4112_name}
+                COMMAND ${CMAKE_COMMAND} "-DSONG=${_mg4112_song}" "-DLOCK=${_mg4112_lock}" "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                        "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4112_${_mg4112_song}_${_mg4112_lock}" -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/branch/merge_locked_bars.cmake")
+            set_tests_properties(${_mg4112_name} PROPERTIES PASS_REGULAR_EXPRESSION "merge_locked_bars: OK" TIMEOUT 300
+                ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        endforeach()
+    endforeach()
+    add_test(NAME backlog.mg4112.plan_apply_locked_bars
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4112_plan_apply"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/plan/plan_apply_locked_bars.cmake")
+    set_tests_properties(backlog.mg4112.plan_apply_locked_bars PROPERTIES PASS_REGULAR_EXPRESSION "plan_apply_locked_bars: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-1256 / MG-1257: `studio auto run --novelty-guard on|off` (archive rows with novelty, absent = result unchanged, bad
 # value exit 2) and `studio auto curve` points with regressions_refused, on the MG-758 mock scripts.
 if(TARGET midigenesis_ws)

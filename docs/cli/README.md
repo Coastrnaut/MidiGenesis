@@ -3496,7 +3496,9 @@ person's explicit action (`branch promote --branch NAME --promote ...`); `branch
 the conflict report as `result` beside the error (`ws.merge.conflicts`, exit 7). `plan apply --mgl FILE [--seed N]` checks the
 plan (parse 4, validation or lint error 5, located diagnostics in `result`), compiles it through the studio compile
 path and commits it against `--base-revision`; music that did not come from the current plan is replaced, and words
-fitted to the melody are dropped, only with `--replace` (`ws.plan.replace`, exit 7); the pad and bass guard repairs a stuck pad or bass line, lists each repair
+fitted to the melody are dropped, only with `--replace` (`ws.plan.replace`, exit 7). Locking bars is no edit: a plan that
+leaves the locked bars as they are needs no `--replace`, one that would change them is refused (`ws.service.locked`, exit 7);
+the pad and bass guard repairs a stuck pad or bass line, lists each repair
 in `pad_bass_repairs` and is stored with the song. It is on for a plan in an empty song and for the other commands that make a new
 song (`auto run`, `auto album`, `song create`); a song that has notes keeps its own setting, and `--guard-pad-bass true` or `false`
 decides otherwise; `--plan-audit-id N` names the provider audit row of the exchange that wrote
@@ -4952,6 +4954,9 @@ whose content hash is `--hash` (`ws.promote.hash` / `ws.promote.candidate`, exit
 (`ws.merge.nothing`), unknown sources exit 2 (`ws.merge.unknown`). Like other write commands `--apply` takes the
 project lock (exit 7 while the studio holds it). Refusals write nothing. The stored version (kind merge, the incoming
 or candidate version as second parent, a merge or promote decision) is the one the studio would store.
+Plans are never merged: the result keeps the target's plan. `plan_not_merged` is reported only when the source has a different
+plan, not when only its notes were edited; this also holds for a song opened from a project file. The result keeps the
+target's locks; a lock that only the source has stands in `left_out` as `region_lock:ID` with `lock_not_merged`.
 
 ### Exit codes
 
