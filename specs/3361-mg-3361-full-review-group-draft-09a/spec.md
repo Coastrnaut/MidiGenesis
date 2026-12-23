@@ -120,6 +120,7 @@ takes are `replay` and `re_render`. Planted faults: a seed-2 take labelled `fres
   planted faults fail.
 - **SC-002**: The US2 fixture gives 0 sends after the plan call and plan hash P on both takes.
 - **SC-003**: Existing studio song tests pass; MIDI bytes of existing flows are unchanged.
+- **SC-004**: A regenerate at the same seed after a build change is `re_render` with the build change.
 
 ## Assumptions
 
