@@ -260,7 +260,8 @@ Json withAcceptedJoin(const fs::path& dir, Json r) {
     }
     auto a = loadJsonFile(dir / "acceptance.json");
     if (!a.ok() || a.value()["schema"].asString() != kAcceptanceSchema || !r["joined"].isObject() || r["class"].asString() != "ok") return r;
-    const Json checks = r["joined"]["checks"];
+    const Json& before = r;  // read only: [] on a changeable object would add the key
+    const Json checks = before["joined"]["checks"];
     r["joined"] = Json(JsonObject{{"resolved", Json(true)}, {"sha256", a.value()["joined_sha256"]}, {"parent_sha256", r["reply_sha256"]},
                                   {"seams", a.value()["seams"]}, {"accepted_by", a.value()["author"]}});
     if (checks.isObject()) r["joined"]["checks"] = checks;  // MG-4251: the signs stay beside the person's name

@@ -12,6 +12,7 @@ A list of 1 to 5 names in the order `part_length`, `unplaced_part`, `drum_rows`,
 | `version` | 1 |
 | `checked` | false: the text can't be read in the run's dialect (or either), so nothing was looked for |
 | `signs` | a list; empty: no sign was found |
+| `note` | only when nothing was looked for or nothing was found: "not checked: the text does not read as a chart", or "no sign of a lost line was found; some losses cannot be seen from the text alone" |
 | `signs[].check` | the name of the check |
 | `signs[].line` | a line of the joined text, from 1 |
 | `signs[].note` | a sentence with the name of the part |
@@ -23,9 +24,8 @@ A list of 1 to 5 names in the order `part_length`, `unplaced_part`, `drum_rows`,
 |---|---|
 | `state`, `code` | `held`, `factory.seam_unresolved`, as for every held join |
 | `joined.resolved` | false |
-| `joined.note` | "a line may be missing at the cut (join check NAME, line N): SENTENCE"; more signs follow after "; " |
-| `joined.held_text` | `joined-held.txt` |
-| `joined.sha256`, `joined.seams` | of that text |
+| `joined.note` | "a line may be missing or doubled at the cut (join check NAME, line N): SENTENCE"; more signs follow after "; " |
+| `joined.held_text` | an object: `file` (`joined-held.txt` in the attempt's folder), `sha256` and `seams` of that text |
 
 After a person's acceptance the song's text is `joined.txt` with the same hash, and `checks` stays in what the program reads as the song's record. The
 stored record keeps its bytes.

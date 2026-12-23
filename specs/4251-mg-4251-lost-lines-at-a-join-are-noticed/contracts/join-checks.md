@@ -19,4 +19,7 @@ Words: "no sign of a lost line was found" for an empty list. Never "complete".
 `factory plan`, `factory ask` and `factory consent` print for an arm with the setting:
 "join checks that hold a song: part_length, …".
 
-Warning at import, post and in the studio: "join check NAME, line N of joined.txt: SENTENCE".
+Warning at import, post and in the studio: "join check NAME, line N of joined.txt, WHO: SENTENCE", WHO as in the other warnings about a join ("not yet accepted by a person", "accepted by the BAR rule, …", "accepted by
+NAME").
+
+`factory accept-join` without `--author` prints "held: " and the note before the cuts, for a song that a check holds.

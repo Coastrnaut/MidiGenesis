@@ -95,9 +95,9 @@ std::optional<double> percent(const std::string& s) {
 constexpr const char* kContinuationLine =
     "continuation: allowed (Claude Code may use extra replies past the output limit; each one can cost up to max_tokens again)\n";
 // MG-4251: shown by ask, plan and consent when the arm names checks that hold a joined song.
-std::string joinChecksLine(const mg::Json& names) {
+std::string joinChecksLine(const mg::Json& arm) {  // the arm as planned; read only
     std::string all;
-    if (names.isArray())
+    if (const mg::Json& names = arm["join_checks"]; names.isArray())
         for (const auto& n : names.asArray()) all += (all.empty() ? "" : ", ") + n.asString();
     return all.empty() ? all : "join checks that hold a song: " + all + "\n";
 }
@@ -140,7 +140,7 @@ int askCommand(std::map<std::string, std::string>& opt, const fs::path& run, std
         out << "guard: pause at " << a.pauseLimit << "% of the five-hour window, stop at " << mg::ai::kCliWeeklyStopPercent
             << "% of the week; consent before the first send\n";
     out << "worst case: " << b.count << " sends of at most " << a.maxTokens << " output tokens each; nothing is resent\n";
-    if (a.allowContinuation) out << kContinuationLine << joinChecksLine(a.json["join_checks"]);
+    if (a.allowContinuation) out << kContinuationLine << joinChecksLine(a.json);
     warnContinuation(err, a);
     out << "plan sha256 " << plan.value().planSha256 << "\n";
     out << "nothing was sent. Approve once: factory consent --run " << opt["--run"] << " --plan-sha256 " << plan.value().planSha256
@@ -321,7 +321,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         if (!s.ok()) return refuse(err, s.error().code, s.error().message);
         if (auto text = platform::readLimited(run / "run.json", std::size_t{64} << 20); text.ok())
             if (auto planned = Json::parse(text.value()); planned.ok() && planned.value()["arm"]["allow_continuation"].asBool(false))
-                out << kContinuationLine << joinChecksLine(planned.value()["arm"]["join_checks"]);
+                out << kContinuationLine << joinChecksLine(planned.value()["arm"]);
         out << "consent recorded: this exact plan is approved (any other bytes are refused)\n";
         if (const std::string dir = fac::consentConfigDir(run); !dir.empty())  // MG-3911: which login, by its path
             out << "Claude Code config folder: " << dir << "\n";
@@ -536,7 +536,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     if (ro.dryRun) {
         auto pin = fac::runStatus(run);
         out << "factory arm label " << arm.value().label << "\nplan sha256 " << r.planSha256 << "\n";
-        if (arm.value().allowContinuation) out << kContinuationLine << joinChecksLine(arm.value().json["join_checks"]);
+        if (arm.value().allowContinuation) out << kContinuationLine << joinChecksLine(arm.value().json);
         warnContinuation(err, arm.value());
         if (auto text = mg::platform::readLimited(run / "run.json", std::size_t{64} << 20); text.ok())  // amendment 002
             if (auto planned = Json::parse(text.value()); planned.ok()) {

@@ -741,7 +741,7 @@ JoinSigns joinSigns(const Join& j, std::string_view dialect) {
     std::optional<chart::ChartDocument> read;
     for (const auto d : {chart::Dialect::Funk, chart::Dialect::Industrial}) {
         if (read || ((dialect == "funk" || dialect == "industrial") && dialect != chart::dialectName(d))) continue;
-        chart::ChartDocument doc = chart::readChart(j.text, d);
+        chart::ChartDocument doc = readAtJoin(j.text, d);
         if (readsAsChart(doc)) read = std::move(doc);
     }
     if (!read) return out;
