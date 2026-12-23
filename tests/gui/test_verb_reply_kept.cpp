@@ -309,6 +309,7 @@ private slots:
     void unsavedBriefReply();
     void briefReplyAskedBeforeWriteOrDiscard();
     void closeAsksAboutBriefReply();
+    void draftLineKeepsTheFirstSong();
     void stoppedCodeSendKeepsThePlace();
 };
 
@@ -911,6 +912,47 @@ void TestVerbReplyKept::closeAsksAboutBriefReply() {
     QVERIFY(win.close());
     QCOMPARE(person.asked.size(), 2);
     QCOMPARE(api.provider->calls(), 1);
+}
+
+// MG-3939 with MG-4260's words: a writer reply whose chart has errors is on the run's draft line; its repair fails. The first
+// reply's song is named on that line and only its full text is said to be in the window; the question at Discard names the line.
+void TestVerbReplyKept::draftLineKeepsTheFirstSong() {
+    const auto proofE = [](const std::string& name) {
+        std::ifstream f(std::string(MG_FIXTURE_DIR) + "/proof_e/" + name, std::ios::binary);
+        std::ostringstream s;
+        s << f.rdbuf();
+        return s.str();
+    };
+    QTemporaryDir tmp;
+    Song s;
+    Api api(tmp.path(), {answer(proofE("brief_industrial.json")), answer(proofE("write_industrial_error.txt")), answer("no repair here")});
+    ProofEPanel panel(*s.svc);
+    QStringList asked;
+    panel.setMayLoseReply([&](const QString& draftLine) {
+        asked << draftLine;
+        return false;
+    });
+    int repairs = 0;
+    panel.setRepairConfirm([&](const QString&) { return repairs++ == 0; });
+    panel.setTransport(api.transport);
+    panel.setSentence(QStringLiteral("an industrial metal song at 140 BPM in drop D with a half-time bridge"));
+    QVERIFY(panel.prepareAiBrief());
+    QVERIFY2(panel.confirmSend(), qPrintable(panel.statusText()));
+    QVERIFY(panel.write());
+    QVERIFY(!panel.confirmSend());
+    QCOMPARE(api.provider->calls(), 3);
+    QVERIFY(panel.run() && panel.run()->songOnDraft);
+    const QString line = QString::fromStdString(panel.run()->branch);
+    const QString first = QStringLiteral("Reply 1: The song of this reply is the draft line %1 of the open song. The full text of the reply is only in "
+                                         "this window, above. If the window closes, the program stops or the power fails, the text is lost.").arg(line);
+    QVERIFY2(panel.resultText().contains(first), qPrintable(panel.resultText()));
+    QVERIFY2(panel.resultText().contains("Reply 2: The reply is only in this window, above."), qPrintable(panel.resultText()));
+    QVERIFY(panel.holdsUnsavedReply());
+    QCOMPARE(panel.unusedReplyDraftLine(), line);
+    panel.cancelResult();  // No: nothing is discarded
+    QCOMPARE(asked, QStringList{line});
+    QCOMPARE(panel.statusText(), QStringLiteral("Nothing was discarded. The earlier reply is kept above."));
+    QCOMPARE(filesHolding(tmp.path(), "no repair here"), QStringList{});
 }
 
 // A reply of Claude Code that was complete when the person stopped the send: saved (MG-4067), or it could not be saved. And a
