@@ -20,21 +20,21 @@
 
 ## Phase 4: User Story 2 - the flag covers anything kept (P1)
 
-- [ ] T005 [US2] In `RecordingProvider::send` set `redactionAltered` when the response text, any tool call input or the request text differs from its unredacted form built the same way (FR-003); update the AuditTranscript comment in include/midigenesis/ai/audit.h
-- [ ] T006 [P] [US2] Add `flagIsTrueWhenAnythingWasRedacted` to tests/unit/test_audit.cpp: four exchanges (answer only, tool input only, request only, none) give true, true, true, false; a replay of the tool-input-only audit reports `redactionAltered()` after serving it (US2 AS1-AS4, SC-002)
+- [ ] T005 [US2] In `RecordingProvider::send` set `redactionAltered` when the response text or any kept tool call input differs from what was received; request redaction does not set it (FR-003, analysis A1); update the AuditTranscript comment in include/midigenesis/ai/audit.h
+- [ ] T006 [P] [US2] Add `flagCoversWhatAReplayServes` to tests/unit/test_audit.cpp: four exchanges (answer only, tool input only, request only, none) give true, true, false, false, and the request-only one keeps a redacted request text; a replay of the tool-input-only audit reports `redactionAltered()` after serving it (US2 AS1-AS4, SC-002)
 
 ## Phase 5: User Story 3 - nothing kept without the switch (P2)
 
-- [ ] T008 [P] [US3] Add `nothingKeptWithoutTranscript` to tests/unit/test_audit.cpp: transcript off, planted values in request, answer text and tool input; no record has a transcript and the serialised audit holds no planted value (US3 AS1, FR-004, SC-003)
+- [ ] T007 [P] [US3] Add `nothingKeptWithoutTranscript` to tests/unit/test_audit.cpp: transcript off, planted values in request, answer text and tool input; no record has a transcript and the serialised audit holds no planted value (US3 AS1, FR-004, SC-003)
 
 ## Phase 6: Polish
 
-- [ ] T009 Re-read the existing cases of tests/unit/test_audit.cpp, tests/qt/test_audit_replay.cpp and the replay case of tests/cli/studio/provider/studio_provider_check.cpp against the change; note each that could change value (SC-004, FR-005, FR-006)
-- [ ] T007 Owed to the combined build: build `test_audit` and run `ctest -R "^test_audit$"` (quickstart.md); record the result
+- [ ] T008 Re-read the existing cases of tests/unit/test_audit.cpp, tests/qt/test_audit_replay.cpp and the replay case of tests/cli/studio/provider/studio_provider_check.cpp against the change; note each that could change value (SC-004, FR-005, FR-006)
+- [ ] T009 Owed to the combined build: build and run `^(test_audit|test_audit_replay|r6_studio_provider_check)$` (quickstart.md); record the result
 
 ## Dependencies
 
-T001 -> T002 -> T003 -> T005. T004 after T003, T006 after T005, T008 any time. T007 last.
+T001 -> T002 -> T003 -> T005. T004 after T003, T006 after T005, T007 any time. T008 after T005, T009 last.
 
 ## Strategy
 

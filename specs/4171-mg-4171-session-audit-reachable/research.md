@@ -10,9 +10,12 @@
 - Rationale: keys are the tool's schema field names; values carry the model's free text (paths, names).
 
 ## R3 Flag meaning
-- Decision: true when anything kept changed (answer text, tool call inputs, request text), per AC-3.
-- Consequence: a replay also warns when only the request was redacted (ReplayProvider::redactionAltered,
-  audit.cpp:429); errs on the side of warning. Recorded as a reversible lead decision in the spec Assumptions.
+- Decision: true when anything a replay serves changed (answer text, tool call inputs).
+- Rationale: ReplayProvider serves `responseText` and `toolCalls` (audit.cpp:445-447) and reports the flag
+  (audit.cpp:429); tests/qt/test_audit_replay.cpp:114 asserts it stays false for a redacted request whose answer
+  replays byte-identically.
+- Alternatives: also set it for request redaction (AC-3 read literally); rejected, a false warning on every such replay
+  (analysis A1).
 
 ## R4 Request tool calls and results
 - Decision: listed in the request text after their turn (Clarifications line form). The request hash is unchanged

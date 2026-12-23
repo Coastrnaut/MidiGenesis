@@ -61,21 +61,22 @@ string and in an array). The kept transcript holds neither; the tool name and th
 
 ---
 
-### User Story 2 - The redaction flag is true when anything was redacted (Priority: P1)
+### User Story 2 - The redaction flag is true when anything a replay serves was redacted (Priority: P1)
 
-The kept transcript's flag says whether redaction changed anything in the exchange: the answer's text, its tool calls,
-or the request (system text, turn text, tool calls and tool results sent back).
+The kept transcript's flag says whether redaction changed anything a replay serves back: the answer's text or its tool
+calls. The request is never served back; its redaction shows in the kept request text by its markers.
 
-**Why this priority**: The planted fault: today the flag looks at the answer's text only, so a redacted tool call or
-request leaves it false.
+**Why this priority**: The planted fault: today the flag looks at the answer's text only, so a redacted tool call leaves
+it false and a replay that serves the redacted tool call says nothing.
 
 **Independent Test**: Four exchanges: redaction only in the answer text, only in a tool call input, only in the request,
-and nowhere. The flag is true, true, true, false.
+and nowhere. The flag is true, true, false, false.
 
 **Acceptance Scenarios**:
 
 1. **Given** redaction changed only a tool call input, **When** the exchange is kept, **Then** the flag is true.
-2. **Given** redaction changed only the request, **When** the exchange is kept, **Then** the flag is true.
+2. **Given** redaction changed only the request, **When** the exchange is kept, **Then** the flag is false and the kept
+   request text holds the redaction markers.
 3. **Given** nothing was redacted, **When** the exchange is kept, **Then** the flag is false.
 4. **Given** a kept exchange with the flag true, **When** it is replayed, **Then** the replay reports that its answers
    may differ from the original (unchanged MG-180 behaviour, now also for tool calls).
@@ -118,10 +119,9 @@ values leaves no planted value anywhere in the serialised audit; no audit file a
 - **FR-002**: When the audit transcript is on, the kept request text MUST also list each tool call and each tool result
   sent in the request turns, redacted the same way, in the line form of the Clarifications (a tool result keeps
   its error mark).
-- **FR-003**: The kept transcript's redaction flag MUST be true when redaction changed any kept part it applies to: the
-  answer's text, any kept tool call input, or the kept request text; and false otherwise. "Changed" means the kept part
-  differs from the same part built in the same form without redaction (for the request text: the same lines with the
-  values as sent).
+- **FR-003**: The kept transcript's redaction flag MUST be true when redaction changed any part a replay serves back:
+  the answer's text or any kept tool call input; and false otherwise. "Changed" means the kept part differs from the
+  same part as received. Redaction of the request does not set the flag (see Assumptions).
 - **FR-004**: With the audit transcript off, no request text, answer text, tool call input or tool result MUST be kept
   in the audit (unchanged MG-180 rule).
 - **FR-005**: Request, response and schema hashes MUST stay computed from the exchange as sent and received.
@@ -140,7 +140,8 @@ values leaves no planted value anywhere in the serialised audit; no audit file a
 
 - **SC-001**: 0 planted values (path, e-mail, key, personal name) appear in kept tool calls or the kept request text of
   the test exchanges.
-- **SC-002**: The flag is correct in 4 of 4 planted cases (answer only, tool call only, request only, none).
+- **SC-002**: The flag is correct in 4 of 4 planted cases (answer only: true, tool call only: true, request only:
+  false, none: false).
 - **SC-003**: With the transcript off, 0 planted values appear in the serialised audit.
 - **SC-004**: Every existing audit and replay assertion keeps its expected value (hashes, field list, replay output for
   exchanges without redaction): the cases of `test_audit`, `test_audit_replay` and the replay case of the studio provider
@@ -150,6 +151,10 @@ values leaves no planted value anywhere in the serialised audit; no audit file a
 
 - "Results" in the ledger's AC-3 are the tool results the request sends back to the model; they are kept in the request
   text.
-- The flag's meaning widens from "the answer was changed" to "anything was changed", as AC-3 says. A replay therefore
-  also warns when only the request was redacted; this errs on the side of warning (reversible lead decision).
+- AC-3 says the flag is true "when anything was redacted". The flag's documented meaning (MG-180) is that a replay may
+  not reproduce the original answer, and test_audit_replay asserts it stays false for a request holding a name and a
+  path whose answer replays byte-identically. Setting it for request redaction would make every replay of such a
+  session warn falsely. So the flag covers everything a replay serves (answer text and tool calls, which the planted
+  fault missed), and request redaction stays visible through its markers in the kept request text. Reversible lead
+  decision, analysis finding A1; the reader judging this id may rule otherwise.
 - Part B (AC-2 and the accepted score hash) is a separate split; see the AC-1 decision.

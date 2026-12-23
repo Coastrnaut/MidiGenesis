@@ -7,8 +7,8 @@
 `RecordingProvider::send` (src/ai/consent/audit.cpp:384-394) keeps `r.toolCalls` as received and sets
 `redactionAltered = responseText != r.text`. The fix redacts every string value of each kept tool call input with
 `redactSurfaceText` (the MG-3474 shared redaction), adds the request's tool calls and tool results to the kept request
-text in the clarified line form, and sets the flag when any of the answer text, the tool call inputs or the request text
-changed under redaction. Hashes, field lists and the format version stay as they are.
+text in the clarified line form, and sets the flag when the answer text or any tool call input changed under redaction
+(what a replay serves; analysis A1). Hashes, field lists and the format version stay as they are.
 
 ## Technical Context
 
@@ -47,7 +47,7 @@ tests/unit/test_audit.cpp                    new test cases (US1-US3)
 
 ## Test regex
 
-`^test_audit$`
+`^(test_audit|test_audit_replay|r6_studio_provider_check)$`
 
 ## Complexity Tracking
 

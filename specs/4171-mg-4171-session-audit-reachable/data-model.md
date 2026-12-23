@@ -6,4 +6,4 @@ AuditTranscript (unchanged fields, `kAuditTranscriptFields`):
   "  tool_result <id>[ (error)]: <redacted content>\n".
 - response_text: redacted answer text (unchanged rule).
 - tool_calls: the answer's tool calls with every string value of `input` redacted; id and name as received.
-- redaction_altered: request text, response text or any tool call input differs from its unredacted form.
+- redaction_altered: response text or any tool call input differs from what was received (what a replay serves).
