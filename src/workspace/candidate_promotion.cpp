@@ -80,6 +80,7 @@ Result<CommitResult> commitPromotion(DocumentBridge& person, const StagedPromoti
         auto numbers = rememberedNumbers(proposed.score);
         numbers.emplace(staged.candidate.str(), ItemNumbers{});
         rememberNumbers(proposed.score, numbers);
+        rememberDecided(proposed.score, staged.candidate.str(), staged.merge.keptHashes);  // fault 6: answers kept
         return person.partialMerge(std::move(proposed), staged.merge.currentToken, staged.candidate,
                                    partialScopeText(staged.merge.scope) + "; promotion of " + staged.candidateHash, std::move(label), staged.merge.target.id);
     }

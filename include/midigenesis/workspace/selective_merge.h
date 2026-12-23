@@ -122,6 +122,9 @@ struct StagedMerge {
 // and the draft version and scope read back from a revision scope "partial-merge <version> <scope>" (nullopt: not one, or
 // unreadable).
 std::string partialScopeText(const MergeScope& scope);
+// MG-4263 (FR-006, fault 6): adds the person's "keep current" answers (item key -> mergeValueFingerprint of the other
+// version's value) for `version` to the song's merge.decided memory; used by limited merges and limited promotions alike.
+void rememberDecided(Composition& song, const std::string& version, const std::map<std::string, std::string>& kept);
 std::optional<std::pair<std::string, MergeScope>> parsePartialRecord(std::string_view recordScope);
 
 // MG-4263: the sha256 of an item's stored form (the song text of just that item, position included); "" for none.

@@ -1462,6 +1462,17 @@ Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view targe
     return out;
 }
 
+void rememberDecided(Composition& song, const std::string& version, const std::map<std::string, std::string>& kept) {
+    if (kept.empty()) return;  // MG-4263 (FR-006): only version, item key and hash
+    Json decided = Json::object();
+    if (auto it = song.metadata.find(kMergeDecidedKey); it != song.metadata.end())
+        if (auto old = Json::parse(it->second); old.ok() && old->isObject()) decided = std::move(old).take();
+    Json items = decided[version].isObject() ? decided[version] : Json::object();
+    for (const auto& [key, hash] : kept) items[key] = Json(hash);
+    decided[version] = std::move(items);
+    song.metadata[kMergeDecidedKey] = decided.dump();
+}
+
 Result<CommitResult> commitMerge(DocumentBridge& person, const StagedMerge& staged, std::string label, const MergeCommitOptions& options) {
     if (!staged.clean())
         return Error{"ws.merge.conflicts", std::to_string(staged.conflicts.size()) + " conflict(s) must be resolved before merging"};
@@ -1486,15 +1497,7 @@ Result<CommitResult> commitMerge(DocumentBridge& person, const StagedMerge& stag
         auto numbers = rememberedNumbers(proposed.score);
         numbers.emplace(staged.incomingRevision.str(), ItemNumbers{});
         rememberNumbers(proposed.score, numbers);
-        if (!staged.keptHashes.empty()) {  // MG-4263 (FR-006): only version, item key and hash
-            Json decided = Json::object();
-            if (auto it = proposed.score.metadata.find(kMergeDecidedKey); it != proposed.score.metadata.end())
-                if (auto old = Json::parse(it->second); old.ok() && old->isObject()) decided = std::move(old).take();
-            Json items = decided[staged.incomingRevision.str()].isObject() ? decided[staged.incomingRevision.str()] : Json::object();
-            for (const auto& [key, hash] : staged.keptHashes) items[key] = Json(hash);
-            decided[staged.incomingRevision.str()] = std::move(items);
-            proposed.score.metadata[kMergeDecidedKey] = decided.dump();
-        }
+        rememberDecided(proposed.score, staged.incomingRevision.str(), staged.keptHashes);
         std::string what = partialScopeText(staged.scope);
         if (scope != "merge") what += "; " + scope;
         return person.partialMerge(std::move(proposed), staged.currentToken, staged.incomingRevision, what, std::move(label), staged.target.id);
