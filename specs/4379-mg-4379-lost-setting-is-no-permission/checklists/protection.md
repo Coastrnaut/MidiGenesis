@@ -45,6 +45,17 @@
 - [ ] CHK020 Is it stated that a refusal sends nothing, repeats nothing and asks no other provider? [Completeness, Spec §FR-007, §Assumptions]
 - [ ] CHK021 Is it stated where the copy of the settings stays? [Completeness, Spec §Assumptions]
 
+## After the first reading (appended 2026-12-23)
+
+- [ ] CHK022 Is every way in which a settings file can be cut off judged by a requirement, also a cut that leaves only whole lines? [Completeness, Spec §FR-014, §FR-015, §SC-006]
+- [ ] CHK023 Is it stated what the record holds, where it lies, who removes a name from it, and what an unreadable record means? [Clarity, Spec §FR-015, §Edge Cases]
+- [ ] CHK024 Is a deleted settings file with and without the record covered, and is the choice explained? [Edge Case, Spec §Edge Cases, §Clarifications]
+- [ ] CHK025 Is it specified when a person is told of damage met while the studio closes, and how often? [Coverage, Spec §FR-008, §US4, §SC-007]
+- [ ] CHK026 Is the case without a copy and without a temporary file specified for sending, saving and telling? [Coverage, Spec §FR-009, §US4]
+- [ ] CHK027 Do FR-016 and the Assumptions agree on what this feature does for song backups and what is left to MG-4380? [Consistency, Spec §FR-016, §Assumptions]
+- [ ] CHK028 Is it stated what an earlier version of the studio does with the marks, and what that means for this one? [Edge Case, Spec §Edge Cases]
+- [ ] CHK029 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §Assumptions]
+
 ## Notes
 
 - `/speckit-implement` reads the state of these boxes and does not change them.

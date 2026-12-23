@@ -10,7 +10,8 @@ The rule sits where the settings are read, not at each sender. `loadNetworkSetti
 `netpolicy.cpp` know a lost mode; `loadStudioProviderPrefs` names lost limits and the lost payload choice, and the limits carry that name
 into the budget layer, which every paid way passes. One new unit, `usersettings`, opens the person's settings for the whole studio: it
 copies a damaged text file, tells the person, and only then lets Qt write the file anew with the marks. The pages get one note and one
-button. State on 2026-12-23: tests (fa736a393b) and code (dda768a3fd) are written; nothing is built or run yet, on the lead's word.
+button. State on 2026-12-23: tests (fa736a393b) and code (dda768a3fd) are written; the first independent reading said "not yet"; the section
+"Repair after the first reading" below says what changes.
 
 ## Technical Context
 
@@ -75,10 +76,28 @@ tests/qt/test_mg4379_lost_network_mode.cpp, test_mg4379_lost_limits.cpp
 tests/gui/test_mg4379_lost_settings_window.cpp, test_mg4379_damaged_settings_file.cpp, test_mg4379_every_paid_way.cpp
 tests/cli/studio/critique/critique_local_ws_check.cpp
 docs/guides/ai-composer.md, privacy-security.md, docs/cli/README.md
+# repair after the first reading, besides the files above:
+include/midigenesis/workspace/backup_schedule.h, src/workspace/backup_schedule.cpp        # a policy that deletes nothing
+tests/qt/test_mg4379_cut_settings_file.cpp                                                # the cut file, both stores
+tests/core_standalone/workspace_backup_schedule_check.cpp                                 # no backup is deleted
 ```
 
 **Structure Decision**: the rule is in the Qt layer below the window, so MG-4318 (pages that re-read before each save) and later pages
 keep it without knowing it.
+
+## Repair after the first reading
+
+| Fault found by the reader | Change |
+|---|---|
+| 1. A cut file counts as "never set" | The text check also wants an end of the last line and no zero byte (FR-014). The record of what was stored (FR-015) is written by `saveNetworkSettings`, `saveStudioProviderPrefs` and the normal close, read by `networkModeLost`, `loadStudioProviderPrefs` and `backupSettingsLost`, and put back by the undo of a connection |
+| 2. Damage met at the close is never told | `writeAnew` stores the copy's name unless the person was told already; it is removed once a message was shown. A closing window shows nothing, so the next start does |
+| 3. The warning becomes an information | The status bar text comes first, the warning after it (both have the same key, the later one stays) |
+| 4. The AI verbs name "no cost limit" for a lost limit | `buildVerbApiRoute` refuses with the text of the other paid ways before a route exists |
+| 5. The last resort is not strict | The settings used then have a name of their own that the shared state knows; the text check says "damaged" for it, so every loader is strict; they cannot be written |
+| 6. Song backups | `backup` joins the marks; `BackupPolicy::deleteNothing` keeps every backup while the mark is there |
+
+Order of writing: the record before the settings themselves. If the program stops between the two, the record names something that is not
+there, and the reading is strict. The other order would leave a gap.
 
 ## Complexity Tracking
 

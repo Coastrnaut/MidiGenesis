@@ -10,6 +10,9 @@
 | batch offer | `budget.limits_unconfirmed` | the same sentence |
 | start with a damaged file | none | the file, the copy, the four things to set again |
 | no copy possible | none | the file is left as it is, changes are not kept, how to free it |
+| start after damage that was met at the close | none | that the file was damaged, the copy, the same things to set again |
+| AI verb with the Claude API and a lost limit | none | the sentence of a paid request with a lost limit |
+| backup status while the backup settings are lost | none | "The backup settings cannot be read, so no backup is deleted." |
 
 A refused request is not repeated and no other provider is asked. Compose goes on offline with its usual notice.
 
@@ -24,19 +27,24 @@ A refused request is not repeated and no other provider is asked. Compose goes o
 | `midigenesis`, the MCP server | none | none |
 | Claude Code settings file, recently opened songs, song files | separate files | not part of this feature |
 
-## Merge with MG-4318 (settings pages keep newer values)
+## A text file counts as damaged when
 
-Three files conflict (tried with `git merge-tree` on dda768a3fd and 282f16b38b); one more place merges by itself and is then wrong:
+- a section line has no `]` or an entry has no `=`,
+- its last line has no end (an empty file has no line),
+- it holds a zero byte,
+- it is a folder, or cannot be opened.
 
-1. `ai_connection_wiring.cpp`: keep both include lines.
-2. `panels.cpp`, `setNetworkMode`: take MG-4318's `editNetwork` and add `n.modeLost = false;` in it. `readStored` keeps MG-4318's body and
-   opens with `qt::openUserSettings(settingsFile_)`.
-3. `provider_studio.cpp`: keep MG-4318's three `connect` lines and the one of the button; keep both groups of lines in `refresh`;
-   `setInspectPayload` becomes `edit([on](auto& p) { p.inspectPayload = on; p.unconfirmed.removeAll(qt::kLostPayload); });`.
-4. **Merges without a conflict, but must be changed**: in `setBudget`, MG-4318's `edit` copies only the values. Each of its three lines must also
-   take the name out of `p.unconfirmed`. `confirmLimits` calls `persist`, which MG-4318 removes; it becomes an `edit` that writes the three
-   shown limits and takes the three names out.
+## Order at a damaged file
 
-Everything else of MG-4318 works unchanged: `edit` reads the stored settings first, so lost names are read and written back with them.
-`readLostSettings` (called when the page is shown and after damage in an open window) merges by itself and stays.
-`limitsPutRight`, `payloadPutRight` and `modePutRight` fail when one of these lines is forgotten.
+1. Copy beside it. No copy: nothing is written, a temporary file with the marks is used; no temporary file either: settings that cannot be
+   written and in which everything is lost.
+2. The person is told: at the start before step 3, in an open window after it, at the next start when the window was closing.
+3. The file is written anew with what can be read and the marks.
+
+A message that was not shown stays stored as `damage/copy`. The start test does none of the three and adds neither mark nor record.
+
+## Together with MG-4318 (settings pages keep newer values)
+
+Merged on 2026-12-23. Every page reads the stored settings before it changes one of them, so the marks are read and written back with them.
+Setting one limit, also by typing the same number again, takes only its own name out of the marks; "Use these limits" takes out all three;
+the payload choice takes out its own.

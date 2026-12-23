@@ -1,0 +1,63 @@
+# Tasks: A typed limit is stored when the typing is finished
+
+**Input**: Design documents from `specs/4396-mg-4396-typed-limit-is-stored-when-finished/`
+
+**Prerequisites**: plan.md, spec.md, research.md
+
+**Tests**: asked for by the lead: written first and red on the code before the repair, and planted faults. Every box stays open until its proof exists:
+a saved log for a run, an independent reader for a text.
+
+## Phase 1: Setup
+
+- [ ] T001 Register the cases as `backlog.mg_4396.*` in tests/qt/CMakeLists.txt
+
+## Phase 2: Foundational
+
+- [ ] T002 The helper in src/gui/typed_limit.h: reports a finished number, keeps the typing when another window or list comes to the front
+
+## Phase 3: User Story 1 - The cost limit I type is the one that counts (P1)
+
+**Goal**: never 0 on the way to 0.25. **Independent test**: `ctest -R "mg_4396.*cost"`
+
+- [ ] T003 [US1] Case costTypedKeyByKey in tests/gui/test_mg4396_typed_limits.cpp: stored limit and field text after each key, then Enter, Tab and another field
+- [ ] T004 [US1] Cases otherWindowDoesNotEndCost and requestWhileTypingUsesStoredCost in the same file
+- [ ] T005 [US1] The helper on the cost limit in src/gui/provider_studio.cpp
+
+## Phase 4: User Story 2 - Every other limit behaves the same way (P1)
+
+**Goal**: 6 of 6 fields. **Independent test**: `ctest -R "mg_4396.*(every|empty|step)"`
+
+- [ ] T006 [US2] Cases everyFieldWaits (each number field of the Provider studio, the Models page and the parameters), emptyFieldKeepsLimit and stepIsStoredAtOnce in tests/gui/test_mg4396_typed_limits.cpp
+- [ ] T007 [US2] The helper on the other two limits and the transcript time in src/gui/provider_studio.cpp and on the three limits in src/gui/panels.cpp
+
+## Phase 5: User Story 3 - The buttons beside the limits use the number I see (P2)
+
+**Goal**: the shown number counts. **Independent test**: `ctest -R "mg_4396.*button"`
+
+- [ ] T008 [US3] Case buttonTakesTypedLimit in tests/gui/test_mg4396_typed_limits.cpp
+- [ ] T009 [US3] `takeTypedLimits` before "Use these limits", "Check status" and the batch buttons in src/gui/provider_studio.cpp
+
+## Phase 6: Proof and polish
+
+- [ ] T010 One sentence in docs/guides/ai-composer.md
+- [ ] T011 Red run on the code before the repair; log
+- [ ] T012 Green run and the neighbours of quickstart.md; logs
+- [ ] T013 Planted faults (patches `planted-4396-*.patch` in the scratch folder `spec-handover`); log
+
+  | Plant | What it does | Case that must fail |
+  |---|---|---|
+  | tracking-on | the cost limit reports every key again | cost_typed_key_by_key, every_field_waits, request_while_typing_uses_stored_cost |
+  | models-tracking-on | the requests for each session of the Models page report every key | every_field_waits |
+  | window-ends-typing | another window ends the typing | other_window_does_not_end_cost |
+  | button-uses-stored | the buttons do not take the typed number | button_takes_typed_limit |
+
+- [ ] T014 Independent reader: the boxes of checklists/requirements.md and checklists/limits.md
+
+## Dependencies & Execution Order
+
+T003, T004, T006, T008 (tests) before T002, T005, T007, T009 (code); T011 before T012; T013 last. The stories share one file and are done one after
+the other.
+
+## Implementation Strategy
+
+Story 1 alone already closes the gap that costs money; the other two make every limit behave alike.

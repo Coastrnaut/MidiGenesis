@@ -91,7 +91,7 @@ open until its proof exists: a saved log for a run, an independent reader for a 
   | NEW_IS_LOST | a new installation has lost limits | new_installation_as_before |
   | NO_MARK_AT_CLOSE | old settings never get the mark | close_adds_the_mark |
 
-- [ ] T029 Merge with MG-4318 by contracts/reading-rules.md and run the cases of both features in src/gui/panels.cpp and src/gui/provider_studio.cpp
+- [ ] T029 Merge with MG-4318 (done in 3da20bf84c) and run the cases of both features in src/gui/panels.cpp and src/gui/provider_studio.cpp
 - [ ] T030 Independent reader: the boxes of checklists/requirements.md and checklists/protection.md
 
 ## Dependencies & Execution Order
@@ -112,3 +112,39 @@ repair of the file without the marks would make a loss final.
 
 - [ ] T032 Name the lost network mode in every refusal by the network rule and in both reasons of the Models panel, in src/qt/netpolicy.cpp and src/gui/panels.cpp, with the case refusalNamesLostMode in tests/qt/test_mg4379_lost_network_mode.cpp per FR-007 (partial)
 - [ ] T033 Justify or remove: a page that is open or shown again reads what was lost meanwhile (`readLostSettings`), in src/gui/provider_studio.cpp and src/gui/mainwindow.cpp, with the cases toldWhileRunning and lossSeenWhenPageIsShown per FR-005 and FR-007 (unrequested; kept: without it the message names a button that the open page does not show)
+
+## Phase 10: Repair after the first independent reading (read-cc-settings-recovery.md, faults 1 to 6)
+
+Tests first (T034 to T040), then the code, then the plants. The code before the repair is 3da20bf84c.
+
+- [ ] T034 [P] [US1] New file tests/qt/test_mg4379_cut_settings_file.cpp, both stores where they apply: cutAtEveryByte, zeroBytesFromEveryByte, wholeSectionGone, wholeFileGone, recordHoldsNamesOnly, undoneConnectionLeavesNoRecord; each cut is judged by Claude Code's hold, the key check and a paid request
+- [ ] T035 [P] [US1] Case cutFileSendsNothing in tests/gui/test_mg4379_lost_settings_window.cpp: Claude Code and Check status in the window, for a cut behind "=", between two lines, zero bytes and a missing section
+- [ ] T036 [P] [US4] Cases toldAtNextStart and lastResortIsStrict in tests/gui/test_mg4379_damaged_settings_file.cpp; toldWhileRunning also wants the warning; smokeStartAddsNoRecord; closeAddsTheMark also wants the record
+- [ ] T037 [P] [US4] Cases noBackupDeleted in tests/gui/test_mg4379_damaged_settings_file.cpp and the policy that deletes nothing in tests/core_standalone/workspace_backup_schedule_check.cpp
+- [ ] T038 [P] [US4] Case retentionPutRight in tests/gui/test_mg4379_damaged_settings_file.cpp: the shown number typed again confirms it
+- [ ] T039 Register the new cases in tests/qt/CMakeLists.txt
+- [ ] T040 Red run of the new cases that build on 3da20bf84c; log
+- [ ] T041 [US1] The text check and the record in include/midigenesis/qt/usersettings.h, src/qt/usersettings.cpp; read and written in src/qt/netpolicy.cpp and src/qt/studioprefs.cpp; put back in src/qt/claude_connect_service.cpp; written at a normal close in src/gui/mainwindow.cpp
+- [ ] T042 [US4] Damage not yet shown, and the last resort, in src/qt/usersettings.cpp and src/gui/mainwindow.cpp
+- [ ] T043 [US4] The warning stays a warning in src/gui/mainwindow.cpp
+- [ ] T044 [US2] The AI verbs refuse with the text of the other paid ways in src/gui/ai_connection.cpp
+- [ ] T045 [US4] The mark `backup` and `BackupPolicy::deleteNothing` in src/workspace/backup_schedule.cpp and src/gui/mainwindow.cpp
+- [ ] T046 Guide: damage while the studio runs or closes, a cut file, the record, in docs/guides/privacy-security.md
+- [ ] T047 Run the new planted faults (patches `planted-4379-*.patch` in the scratch folder `spec-handover`) and save the log:
+
+  | Plant | What it does | Case that must fail |
+  |---|---|---|
+  | only-equals | only "]" and "=" are checked, as before | cut_at_every_byte, zero_bytes_from_every_byte |
+  | no-record | the record is never read | whole_section_gone, whole_file_gone, cut_at_every_byte |
+  | record-has-values | the record also holds the mode | record_holds_names_only |
+  | undo-keeps-record | the undo of a connection leaves the record | undone_connection_leaves_no_record |
+  | close-forgets | damage met at the close is not remembered | told_at_next_start |
+  | tells-forever | the remembered copy is never removed | told_at_next_start |
+  | listener-off | the open window does not listen | told_while_running |
+  | warning-first | the status text comes after the warning | told_while_running |
+  | last-resort-open | the last resort is not strict | last_resort_is_strict |
+  | verb-own-words | the AI verbs say "no cost limit" | verb_sends_nothing |
+  | backup-deleted | the mark for backups is not asked | no_backup_deleted |
+  | smoke-adds-record | the start test adds the record | smoke_start_adds_no_record |
+
+- [ ] T048 converge.md: one table with each FR, SC and AC, the line of code and the test
