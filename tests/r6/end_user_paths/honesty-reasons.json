@@ -1290,6 +1290,13 @@
         "mg4160_part_edits.cmake"
       ],
       "reason": "MG-4160 fill, rest and rename of a part through `midigenesis mgl` (modes fill, rest, rename, same). A wrong exit code, a missing or forbidden text, R and r giving different results or a wrong warning count ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end of the mode, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "bench-present-mg1354",
+      "programs": [
+        "bench_present.cmake"
+      ],
+      "reason": "MG-1354 bench presentation (backlog.cap_0068.ac01 and ac02): each failed check is collected, and a non-empty list calls message(FATAL_ERROR) (non-zero exit, no OK line); an unknown case calls message(FATAL_ERROR) at once. The OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-23 (feat/r7-g011-privacy)."
     }
   ]
 }

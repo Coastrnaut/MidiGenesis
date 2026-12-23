@@ -418,6 +418,9 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.r8_246.ac02_run COMMAND mg_qt_tests test_mg2519_finish_offline)
     set_tests_properties(backlog.r8_246.ac02_run PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1354: bench rows record the saved answers the checkpoint served (replayed_requests), mock adapter only.
+    target_link_libraries(test_real_validation_bench_replay PRIVATE mg_real_validation)
+    set_tests_properties(test_real_validation_bench_replay PROPERTIES TIMEOUT 300)
     # MG-1078: authorization record, dry runs and option refusal of the same tool, mocks and dry runs only.
     target_link_libraries(test_real_validation_authz PRIVATE mg_real_validation)
     set_tests_properties(test_real_validation_authz PROPERTIES TIMEOUT 300)

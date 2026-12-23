@@ -6722,6 +6722,13 @@ int cmdBench(const Args& a) {
                 currentKey = key;
                 bench::Cell cell;
                 std::string mgl;
+                // MG-1354: the saved answers the checkpoint serves while this cell runs (0 without a checkpoint)
+                auto replayedNow = [&checkpoint] {
+                    if (!checkpoint) return 0;
+                    std::lock_guard<std::mutex> lock(checkpoint->m);
+                    return checkpoint->replayed;
+                };
+                const int replayedBefore = replayedNow();
                 auto comp = bench::generateRealArm(arm, prompt, seed, cfg, budget, p, &cell, &mgl);
                 // refused before sending (cap, halted run, uncertain earlier request): not a result, stop here
                 // (also a refusal by the chain's own budget layer, e.g. budget.cost: nothing of the cell was answered)
@@ -6742,13 +6749,17 @@ int cmdBench(const Args& a) {
                         copyRows.push_back(CopyRow{kept, std::to_string(pos + 1), usd6(cell.usd)});
                     }
                 }
-                recordLine(cellsPath, cellJson(cell));
+                Json row = cellJson(cell);
+                row["replayed_requests"] = static_cast<std::int64_t>(replayedNow() - replayedBefore);
+                recordLine(cellsPath, row);
                 done.insert(key);
                 ++ran;
                 if (a4 && arm == "claude-direct-mgl" && comp.ok()) {
                     bench::Cell c4;
                     bench::refineToA4(comp.value(), prompt, seed, cfg, cell, &c4);
-                    recordLine(cellsPath, cellJson(c4));
+                    Json row4 = cellJson(c4);
+                    row4["replayed_requests"] = std::int64_t{0};  // MG-1354: A4 sends no request
+                    recordLine(cellsPath, row4);
                 }
                 std::printf("%s %s %s requests %d tokens %lld/%lld %s\n", key.c_str(), cell.status.c_str(), cell.error.c_str(), cell.requests,
                             static_cast<long long>(cell.inputTokens), static_cast<long long>(cell.outputTokens), cell.model.c_str());
