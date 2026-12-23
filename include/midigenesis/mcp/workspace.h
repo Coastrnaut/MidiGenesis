@@ -54,7 +54,7 @@ struct ProjectEntry {
 struct OpenProject {
     mgl::Project project;
     std::string revision;
-    std::string songToken;  // MG-3953: revision token of the workspace's song when it was offered; empty for every other project
+    std::string songToken;  // MG-3953: revision token of the workspace's song when it was opened; empty for every other project
 };
 
 struct Candidate {
@@ -169,8 +169,8 @@ public:
                                             const std::string& fromCandidate, std::string origin, std::string replay);
 
     // MG-3953: the song of the bound workspace at revision `token` as a project of this session (root id kSongRootId, name
-    // "song/<title>", printable ASCII only, at most 64 characters). The same token gives the same entry; an entry of an older
-    // token that was never opened is dropped, an opened one stays. Offering does not count against maxOpenProjects; opening does.
+    // "song/<title>", printable ASCII only, at most 64 characters). The same token gives the same entry; an entry
+    // that was never opened follows the song under its id, an opened one stays as it is. Offering does not count against maxOpenProjects; opening does.
     // Errors: mcp.workspace.unknown_session.
     Result<const ProjectEntry*> offerSong(const std::string& sessionId, const std::string& token, const std::string& title, mgl::Project project);
     // MG-3953: true when another open session holds this candidate.

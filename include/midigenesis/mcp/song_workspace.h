@@ -34,7 +34,7 @@ namespace mg::mcp {
 
 // MG-3953: what song.propose takes. ScoreOnly: the complete changed score as text (the roles inside the studio have no session).
 // ScoreOrCandidate (the song server): the score, or session_id with candidate_id of a candidate made in that session from the
-// song of this workspace. The candidate keeps the revision at which the song was listed; that one, base_revision and the current
+// song of this workspace. The candidate keeps the revision at which the song was opened; that one, base_revision and the current
 // one must be the same (ws.service.stale). Locks, permission, storing and approval are the same steps for both. Contract:
 // specs/3953-mg-3953-mcp-propose-session-candidate/contracts/song-propose.md.
 enum class ProposeInput { ScoreOnly, ScoreOrCandidate };

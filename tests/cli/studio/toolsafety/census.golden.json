@@ -3212,7 +3212,7 @@
    ],
    "class": "candidate_write",
    "closed": true,
-   "description_sha256": "c17feb5550a34b05dd3ef79e94bbb25439f786a5bc2d46974b5f9314d46b7fe5",
+   "description_sha256": "4bdb80e112f08752a8f50c46c5b61637fa886158c86b91be167828be4861d15d",
    "grant": "",
    "hosts": [
     "midigenesis_ws_mcp"

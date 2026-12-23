@@ -9,7 +9,7 @@ Alternative: bind a song in the file server. Rejected: that server is documented
 Rationale: both answers already carry a free root id and name, so no schema changes and no tool is added.
 Alternative: a new tool that opens the song. Rejected: one more tool for every assistant to learn.
 
-**Decision 3**: The revision is fixed when the song is offered, together with its content.
+**Decision 3**: The revision is fixed when the song is opened, together with its content; an entry not opened yet follows the song.
 Rationale: the session then holds one consistent pair of token and music. When the song moves on, a new entry is offered; candidates of the
 old entry keep the old token and are refused as stale.
 Alternative: compare only the base revision of the call. Rejected: that is the planted fault of AC-2.

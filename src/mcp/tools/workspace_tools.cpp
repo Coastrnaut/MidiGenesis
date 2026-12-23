@@ -2,6 +2,7 @@
 // result names projects by id and root-relative name only, and nothing is written to disk.
 #include <string>
 
+#include "midigenesis/ai/sent_names.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
 #include "midigenesis/orchestration/workbench.h"
@@ -118,6 +119,15 @@ ToolOutcome closeSession(const Json& a, ToolContext& ctx) {
     return ok(std::move(r));
 }
 
+// MG-3953: on the song server the song itself, at the head of its main branch, with its plan when that describes the music.
+Result<const ProjectEntry*> offerCurrentSong(ToolContext& ctx, const std::string& sessionId) {
+    auto head = ctx.songWorkspace->snapshot("main");
+    if (!head.ok()) return head.error();
+    const Composition& score = head->envelope.score;
+    auto planned = orch::wb::planState(score).project;
+    return ctx.workspace->offerSong(sessionId, head->token.str(), ai::songForProvider(score).title, planned ? std::move(*planned) : mgl::Project{{}, score});
+}
+
 ToolOutcome listProjects(const Json& a, ToolContext& ctx) {
     if (!ctx.workspace) return noWorkspace();
     const std::string sid = a["session_id"].asString();
@@ -132,13 +142,8 @@ ToolOutcome listProjects(const Json& a, ToolContext& ctx) {
         ps.push_back(std::move(e));
     };
     for (const auto* p : list.value()) add(*p);
-    // MG-3953: on the song server the song itself, at the head of its main branch, with its plan when that describes the music.
     if (ctx.workspace->offersSong() && ctx.songWorkspace) {
-        auto head = ctx.songWorkspace->snapshot("main");
-        if (!head.ok()) return fail(head.error());
-        const Composition& score = head->envelope.score;
-        auto planned = orch::wb::planState(score).project;
-        auto song = ctx.workspace->offerSong(sid, head->token.str(), score.title, planned ? std::move(*planned) : mgl::Project{{}, score});
+        auto song = offerCurrentSong(ctx, sid);
         if (!song.ok()) return fail(song.error());
         add(*song.value());
     }
@@ -151,6 +156,8 @@ ToolOutcome listProjects(const Json& a, ToolContext& ctx) {
 ToolOutcome openProject(const Json& a, ToolContext& ctx) {
     if (!ctx.workspace) return noWorkspace();
     const std::string sid = a["session_id"].asString(), pid = a["project_id"].asString();
+    if (const Session* s = ctx.workspace->session(sid); s && s->offered.count(pid) && ctx.songWorkspace)
+        if (auto song = offerCurrentSong(ctx, sid); !song.ok()) return fail(song.error());  // the song may have moved on since it was listed
     auto op = ctx.workspace->openProject(sid, pid);
     if (!op.ok()) return fail(op.error());
     const auto& p = op.value()->project;
@@ -160,7 +167,7 @@ ToolOutcome openProject(const Json& a, ToolContext& ctx) {
     r["project_id"] = Json(pid);
     r["name"] = Json(ctx.workspace->session(sid)->projects.at(pid).name);
     r["revision"] = Json(op.value()->revision);
-    r["title"] = Json(p.plan.title.value_or(""));
+    r["title"] = Json(p.plan.title.value_or(op.value()->songToken.empty() ? std::string() : ai::songForProvider(p.score).title));  // a song without a plan has its own
     r["tracks"] = Json(static_cast<std::int64_t>(p.score.tracks.size()));
     r["sections"] = Json(static_cast<std::int64_t>(p.score.sections.size()));
     r["notes"] = Json(notes);

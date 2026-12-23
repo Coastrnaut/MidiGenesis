@@ -408,7 +408,7 @@ void registerSongWorkspaceTools(ToolRegistry& r, ProposeInput proposeInput) {
             byCandidate ? "Stores a changed song as a candidate version on a new draft branch, prepared against the revision token from song.read. Give "
                           "the change in one way: score (the complete changed score), or session_id with candidate_id (a candidate made in that "
                           "session from the project with root_id song). It never changes the main branch: the person reviews and approves "
-                          "candidates in the studio. Refused when the song changed since the token or since the session listed it, when locked "
+                          "candidates in the studio. Refused when the song changed since the token or since the session opened it, when locked "
                           "material would change, or when the workspace is read-only. Requires the candidate.write grant."
                         : "Stores a complete changed score as a candidate version on a new draft branch, prepared against the revision "
                           "token from song.read. It never changes the main branch: the person reviews and approves candidates in the "

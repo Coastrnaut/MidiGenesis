@@ -332,6 +332,36 @@ std::string byTextAsBefore() {
     return {};
 }
 
+// Edge cases: a candidate made from a candidate, a candidate equal to the song, a song that moves on before it is opened.
+std::string edges() {
+    Harness h;
+    const Opened o = openSong(h);
+    STEP("edges.open", !o.project.empty());
+    const std::string first = keep(h, o, softer);
+    mgl::Project next = h.sessions->session(o.session)->candidates.at(first).project;
+    lead(next.score).notes.back().velocity = 44;
+    auto second = h.sessions->storeCandidate(o.session, o.project, next, first, "test", "{}");
+    STEP("edges.keep", second.ok());
+    STEP("edges.from_candidate", !isError(h.call("song.propose", byId(h.token(), o.session, second.value()->id))));
+    const std::string same = keep(h, o, [](Composition&) {});
+    const std::size_t branches = h.branches();
+    const Json a = h.call("song.propose", byId(h.token(), o.session, same)), b = h.call("song.propose", byText(h.token(), h.person->head().envelope.score));
+    STEP("edges.equal_song", isError(a) && text(a) == text(b) && h.branches() == branches);
+
+    const Json s = out(h.call("workspace.open_session", Json::object()));
+    const Json listed = out(h.call("workspace.list_projects", args({{"session_id", s["session_id"]}})))["projects"];
+    STEP("edges.listed", listed.size() == 1);
+    STEP("edges.moved_on", h.personEdits());
+    const Json pid = listed.asArray()[0]["project_id"];
+    STEP("edges.open_later", !isError(h.call("workspace.open_project", args({{"session_id", s["session_id"]}, {"project_id", pid}}))));
+    const auto& late = h.sessions->session(s["session_id"].asString())->open.at(pid.asString());
+    STEP("edges.opens_the_current_song", late.songToken == h.token() && noteText(late.project.score) == noteText(h.person->head().envelope.score));
+    // The song that was opened before stays as it was, for reading.
+    STEP("edges.old_one_stays", h.sessions->session(o.session)->open.at(o.project).songToken != h.token() &&
+                                    !isError(h.call("score.summary", args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}}))));
+    return {};
+}
+
 // ---- the planted servers ----
 
 const mcp::Candidate* candidateOf(const Json& a, mcp::ToolContext& ctx) {
@@ -392,6 +422,7 @@ MG_TEST_MAIN(mcp_propose_candidate_check) {
         fails += expectStep("rules", rules({}), "");
         fails += expectStep("ids", ids({}), "");
         fails += expectStep("text", byTextAsBefore(), "");
+        fails += expectStep("edges", edges(), "");
         fails += expectStep("planted: the unchanged song is proposed", chain(proposesTheOldSong), "chain.stored_notes");
         fails += expectStep("planted: start revision read at the proposal", rules(readsTheStartLate), "rules.stale_new_base");
         fails += expectStep("planted: locks not checked", rules(ignoresLocks), "rules.locked");

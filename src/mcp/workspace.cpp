@@ -377,23 +377,22 @@ Result<const ProjectEntry*> WorkspaceSessions::offerSong(const std::string& sess
     for (const auto* held : {&s->offered, &s->open})
         for (const auto& [id, p] : *held)
             if (p.songToken == token) return &s->projects.at(id);
-    for (const auto& [id, p] : s->offered) {
-        (void)p;
-        s->projects.erase(id);
-    }
-    s->offered.clear();
     ProjectEntry pe;
-    do pe.id = newId("p_");
-    while (s->projects.count(pe.id));
+    if (!s->offered.empty()) {  // the one entry not opened yet follows the song under its id
+        pe.id = s->offered.begin()->first;
+    } else {
+        do pe.id = newId("p_");
+        while (s->projects.count(pe.id));
+    }
     pe.rootId = kSongRootId;
     pe.name = "song/" + plainTitle(title);
     OpenProject op;
     op.project = std::move(project);
     op.revision = mgl::revisionOf(op.project);
     op.songToken = token;
+    s->offered.insert_or_assign(pe.id, std::move(op));
     const std::string id = pe.id;
-    s->offered.emplace(id, std::move(op));
-    return &s->projects.emplace(id, std::move(pe)).first->second;
+    return &s->projects.insert_or_assign(id, std::move(pe)).first->second;
 }
 
 bool WorkspaceSessions::heldByOtherSession(const std::string& sessionId, const std::string& candidateId) const {

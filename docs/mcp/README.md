@@ -216,7 +216,7 @@ An assistant can refine the song without sending it back as text:
 2. `workspace.open_project` with that entry, then for example `evolve.refine_keep`, which keeps a `candidate_id`.
 3. `song.propose` with `base_revision` (from `song.read`), `session_id` and `candidate_id` instead of `score`.
 
-The proposal is refused, and nothing is stored, when the song changed after it was listed or when locked material would
+The proposal is refused, and nothing is stored, when the song changed after it was opened or when locked material would
 change (`ws.service.stale`, `ws.service.locked`), and when the id is unknown, discarded, from another session or made from
 other music. The session is only in memory: a candidate that is not proposed is gone when the server stops.
 
