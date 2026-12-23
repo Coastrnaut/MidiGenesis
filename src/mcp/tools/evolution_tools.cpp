@@ -512,6 +512,8 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
     }
     if (stop.empty()) stop = "generations";
     if (pop.empty()) {
+        if (stop == "deadline")  // MG-4285: the time ended the search, not the rejections
+            return fail("mcp.tool.timeout", "the time limit ended the search before a version was accepted; nothing was stored; retry with a smaller search");
         std::string why;
         for (const auto& [key, n] : rejectedByGene) {
             why += (why.empty() ? "" : ", ") + key.first + " x" + std::to_string(n);

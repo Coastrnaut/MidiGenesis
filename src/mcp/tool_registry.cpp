@@ -271,6 +271,10 @@ std::optional<ToolOutcome> ToolRegistry::call(std::string_view name, const Json&
                                 " is a host control for the person and is closed to AI roles; nothing was changed");
     }
     if (auto issues = validate(spec->inputSchema, args); !issues.empty()) return issuesOutcome("mcp.tool.invalid_arguments: invalid arguments for " + spec->name, issues);
+    // MG-4285: a tool that stores is not started without time, and once it has run its own answer is sent, late or not: the
+    // caller must learn what was stored.
+    const bool stores = spec->sideEffect == SideEffect::CandidateWrite || spec->sideEffect == SideEffect::ProjectMutation;
+    if (stores && ctx.expired()) return errorOutcome("mcp.tool.timeout: the time limit was over before " + spec->name + " started; nothing was stored");
     ToolOutcome out;
     try {
         out = spec->handler(args, ctx);
@@ -280,7 +284,7 @@ std::optional<ToolOutcome> ToolRegistry::call(std::string_view name, const Json&
         return errorOutcome("mcp.tool.internal_error: internal tool error");
     }
     // MG-199: every error of the registry itself carries a typed code (mcp.tool.*), like the tools' own errors.
-    if (ctx.expired()) return errorOutcome("mcp.tool.timeout: tool exceeded its time budget; retry with a smaller request");
+    if (!stores && ctx.expired()) return errorOutcome("mcp.tool.timeout: tool exceeded its time budget; retry with a smaller request");
     if (out.isError) {
         if (!out.structured.isObject() || !out.structured["errors"].isArray()) return errorOutcome(out.text.empty() ? std::string("mcp.tool.internal_error: tool error") : out.text);
         if (out.text.empty()) out.text = out.structured.dump();
