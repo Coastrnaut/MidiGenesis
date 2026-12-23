@@ -104,7 +104,8 @@ struct FamilyFallback {
     int fromBar = 0, toBar = 0;
 };
 
-// MG-897: how the engine family touched the plan's cells (unmuted cells; reported, never hidden).
+// MG-897: how the engine family touched the plan's cells (unmuted cells; reported, never hidden). A cell of a locked base track is not in
+// `fallback` and `fallbacks`: its notes stay, whatever the engine could do (MG-4274).
 struct FamilyCounts {
     std::size_t engineCells = 0;     // ENGINE cells
     std::size_t substituted = 0;     // realised with the family's engine

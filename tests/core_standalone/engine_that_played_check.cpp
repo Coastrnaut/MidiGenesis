@@ -1,7 +1,7 @@
 // MG-4274 Qt-free check: when the asked engine cannot write a part, the answer names the engine that played (or says that the
 // part is silent), the part, the section, the bars and the reason. Every answer that looked says how many swaps there are, also 0.
 // Contract: specs/4274-mg-4274-engine-that-played/contracts/engine-swaps.md. One case per run:
-//   list, song_report, one_section, tools_song, tools_project, tools_silent, tools_plain, compose_draft, draft_review, search_tool,
+//   list, song_report, one_section, locked_track, tools_song, tools_project, tools_silent, tools_plain, compose_draft, draft_review, search_tool,
 //   evolution, benchmark
 #include "mg_test_main.h"
 
@@ -35,6 +35,8 @@
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/durable_critique.h"
 #include "midigenesis/orchestration/full_song_workflow.h"
+#include "midigenesis/orchestration/state.h"
+#include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/document_bridge.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -225,6 +227,51 @@ int oneSection() {
             CHECK((*e)["asked"].asString() == "af_ground_bass" && (*e)["played"].asString() == "bass_root_fifth");
             CHECK(e->dump() == only(opened.structured)->dump());  // the same words on every route
         }
+    }
+    return 0;
+}
+
+// The bass of the song is locked and the new plan asks for an engine that cannot write it: the notes stay, so nothing is named or counted.
+// A lock on another part, or on one note of the bass, does not silence the answer.
+int lockedTrack() {
+    enum class Lock { Bass, Lead, OneBassNote };
+    const auto before = mgl::parseText(kNarrowOwn), after = mgl::parseText(kNarrow);
+    CHECK(before.ok() && after.ok());
+    mgl::CompileOptions o;
+    o.seed = 1;
+    const auto first = mgl::compile(*before.document, o);
+    CHECK(first.ok() && mgl::engineSwaps(first).empty());
+    for (const Lock lock : {Lock::Bass, Lock::Lead, Lock::OneBassNote}) {
+        Composition song = *first.composition;
+        CHECK(song.tracks.size() == 3 && song.tracks[0].name == "BASS" && song.tracks[2].name == "LEAD" && !song.tracks[0].notes.empty());
+        if (lock == Lock::OneBassNote) song.tracks[0].notes.front().locked = true;
+        else song.tracks[lock == Lock::Bass ? 0 : 2].locked = true;
+        const std::size_t want = lock == Lock::Bass ? 0 : 2;
+
+        o.base = &song;
+        const auto made = mgl::compile(*after.document, o);
+        CHECK(made.ok());
+        if (lock == Lock::Bass) CHECK(made.composition->tracks[0] == song.tracks[0]);
+        const auto swaps = mgl::engineSwaps(made);
+        CHECK(swaps.size() == want && made.familyCounts.fallback == want);
+        std::size_t warned = 0;
+        for (const auto& d : made.diagnostics) warned += d.code == "mgl.compile.engine_fallback";
+        CHECK(warned == want);
+        Json answer = Json::object();
+        gen::addEngineSwaps(answer, swaps);
+        CHECK(want == 0 ? saysNone(answer) : bothSections(answer));
+
+        // The plan opened over the song, and the plan as a staged change: the same list.
+        const auto loaded = orch::wb::loadPlan(kNarrow, 1, &song);
+        CHECK(loaded.composition && loaded.engineSwaps == swaps);
+        const auto state = std::move(orch::CompositionState::create(mgl::Project{*before.document, song}).state);
+        CHECK(state);
+        auto request = orch::requestOn(*state->current(), orch::kUserAuthor, orch::ChangeKind::PlanRevision);
+        request.plan = *after.document;
+        request.seed = 1;
+        const auto staged = state->stage(request);
+        if (!staged.ok()) std::fprintf(stderr, "%s: %s\n", staged.error.code.c_str(), staged.error.message.c_str());
+        CHECK(staged.ok() && staged.pending->preview.engineSwaps == swaps);
     }
     return 0;
 }
@@ -654,6 +701,7 @@ int benchmark() {
 
 MG_TEST_MAIN_ARGS(engine_that_played_check, int argc, char** argv) {
     const std::map<std::string, int (*)()> cases{{"list", list},           {"song_report", songReport},   {"one_section", oneSection}, {"tools_song", toolsSong},
+                                                 {"locked_track", lockedTrack},
                                                  {"tools_project", toolsProject}, {"tools_silent", toolsSilent}, {"tools_plain", toolsPlain},
                                                  {"compose_draft", composeDraft}, {"draft_review", draftReview},
                                                  {"search_tool", searchTool},     {"evolution", evolution},      {"benchmark", benchmark}};

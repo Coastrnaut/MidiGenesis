@@ -488,7 +488,6 @@ std::optional<Diagnostic> chordToneFitAlarm(const std::string& genre, double cho
 
 const char* cellSeedKeysName(CellSeedKeys k) { return k == CellSeedKeys::Position ? "position" : "name"; }
 
-// MG-166: every compile result carries bounded, sanitized diagnostics.
 std::vector<gen::EngineSwap> engineSwaps(const CompileResult& compiled) {  // MG-4274
     std::vector<gen::EngineSwap> out;
     for (const FamilyFallback& f : compiled.familyCounts.fallbacks)
@@ -496,6 +495,7 @@ std::vector<gen::EngineSwap> engineSwaps(const CompileResult& compiled) {  // MG
     return out;
 }
 
+// MG-166: every compile result carries bounded, sanitized diagnostics.
 CompileResult compile(const Document& doc, const CompileOptions& options) {
     CompileResult r = compileImpl(doc, options);
     locateAtTokens(doc, r.diagnostics);  // MG-881
@@ -1176,6 +1176,9 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
                 *it = bt;
                 std::erase_if(cells, [&](const Cell& x) { return x.track == ti; });
                 std::erase_if(out.motifOccurrences, [&](const MotifOccurrence& x) { return x.track == bt.name; });
+                // MG-4274: the notes of a locked track stay, so no other engine wrote anything here: no warning, no swap, no count.
+                out.familyCounts.fallback -= std::erase_if(out.familyCounts.fallbacks, [&](const FamilyFallback& x) { return x.track == bt.name; });
+                std::erase_if(ds, [&](const Diagnostic& d) { return d.code == "mgl.compile.engine_fallback" && d.path == idx("tracks", ti); });
                 Cell keep;
                 keep.track = ti;
                 keep.origin = "base_lock";
