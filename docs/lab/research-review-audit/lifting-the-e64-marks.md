@@ -254,3 +254,8 @@ NEW: and 28 moves remained in the two songs with overlapping notes of one pitch;
 
 **Scripts** (folder `lifting-the-e64-marks/`): `recorded.py` (recorded moves), `causes.py` (causes apart), `themes.py` (role and plan marks),
 `new_songs.py` and `lead_sound.py` (songs at risk), `plants.py` (planted faults).
+
+## Second reading by the research lead (2026-12-23, 08:25 EST)
+
+I ran `recorded.py` and `causes.py` again on main-13 with the same build: 15 metrics move as recorded, 0 after the notes are shortened first. The other three songs, the role and theme runs and the plants were read, not repeated.
+Both pairs are applied. What follows from this page is in ruling 261. The draft waits for the repairs 1 and 3 and for the owner.
