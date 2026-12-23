@@ -69,8 +69,10 @@ std::optional<std::pair<double, std::size_t>> readSpokenTempoWords(std::string_v
     static constexpr std::string_view kOnes[] = {"", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"};
     // "a hundred", "a hundred and twenty", "a hundred twenty" = one hundred ... (the reader's finding of 22 December: "a hundred
     // and twenty bpm" was read as 20)
-    if (const auto a = wordAt(t, i, "a"); a && *a < t.size() && t[*a] == ' ') {
-        const std::size_t j = skipSpace(t, *a, false);
+    // also a bare "hundred and twenty" (the second reader's finding: it was read as 20)
+    const auto a = wordAt(t, i, "a");
+    const std::size_t j = a && *a < t.size() && t[*a] == ' ' ? skipSpace(t, *a, false) : i;
+    if (a || wordAt(t, i, "hundred")) {
         if (const auto h = wordAt(t, j, "hundred")) {
             std::size_t end = *h, k = skipSpace(t, end, false);
             if (k > end) {

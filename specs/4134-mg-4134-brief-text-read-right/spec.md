@@ -150,14 +150,19 @@ The contract page of the adherence check names the present key rule.
   rather", "rather", "I mean", "actually", "sorry", "wait", in any sequence such as "no, make that" or "no wait"), with commas,
   dashes, spaces or a sentence end around them ("120 bpm. No, 126."), and then a number of two or three digits from 20 to 300 MUST
   give the corrected value when nothing but punctuation or the end of the text follows the number (with or without a tempo unit),
-  or, after a stronger word, when a tempo unit follows it ("actually 85 bpm with vinyl crackle"). "no" alone before a tempo with
-  more words after it refuses that tempo ("house at 124 BPM, no 140 bpm stuff" stays 124), and a tempo with "no" or "not" just
-  before it never counts as the tempo ("not 140 bpm, 90 bpm" is 90). A number that is a count of something ("no 808 drums", "no 16
-  bar intro", "make that 32 bars") changes nothing. Every other number after words of correction that is not taken ("I mean 350",
-  "rather 70 (half time)", "no 140 bpm stuff") MUST leave the first tempo and add the line `"<phrase>" is not read as a new tempo,
-  so the tempo stays <bpm>`; a refused tempo adds `"not 140 bpm" is refused, so it is not the tempo`; a correction adds `tempo
-  120 corrected to 126`. In doubt the first tempo stays and a line says so; a wrong number without a word is never given. Only
-  tempi are corrected. A corrected or refused value is not "several tempi". "a hundred and twenty bpm" is 120.
+  when "instead" follows it, or, after a stronger word, when a tempo unit or a closing word (please, then, ok, thanks, now)
+  follows it ("actually 85 bpm with vinyl crackle", "make that 126 please"). Brackets, dashes and a new line may stand around the
+  words ("120 bpm (no, 126)"). "no" after a tempo, with more words after the new tempo, refuses the new one ("house at 124 BPM, no
+  140 bpm stuff" stays 124); at the end of the sentence it corrects ("house at 124 bpm, no 140 bpm" is 140). A tempo with "not"
+  just before it, or with "no" just before it and no tempo earlier, never counts as the tempo ("not 140 bpm, 90 bpm" is 90; "why
+  not 120 bpm" is no refusal). A number that is a count of something ("no 808 drums", "no 16 bar intro", "make that 32 bars")
+  changes nothing. Every other number after words of correction that is not taken ("I mean 350", "rather 70 (half time)", "no 140
+  bpm stuff", "actually 126 is better") MUST leave the first tempo and add the line `"<phrase>" is not read as a new tempo, so the
+  tempo stays <bpm>`; a refused tempo adds `"not 140 bpm" is refused, so it is not the tempo`; a correction adds `tempo 120
+  corrected to 126`; other tempi after the first add `several tempi stated; using the first (120 BPM)` to the request notes ("120
+  bpm, no, let's do 126 bpm"). In doubt the first tempo stays and a line says so; a wrong number without a word is never given.
+  Only tempi are corrected. A corrected or refused value is not "several tempi". "a hundred and twenty bpm" and "hundred and
+  twenty bpm" are 120.
 - **FR-004**: The studio's brief reader MUST use the command line's tempo rule for new requests, corrections included, so both
   give the same tempo for every text (for "techno at 130 BPM, no 808 drums" both give 130).
 - **FR-005**: These rules belong to the newest reading of MG-3948 and MG-3952 (the mark value 3); a stored brief without the mark, or with

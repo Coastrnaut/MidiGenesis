@@ -545,9 +545,35 @@ std::size_t tempoUnitAt(const std::string& s, std::size_t i) {
 // "no 808 drums"), the first tempo stays and t.unread names the phrase.
 constexpr double kCorrectionTempoLow = 20.0, kCorrectionTempoHigh = 300.0;
 std::size_t tempoCorrection(const std::string& s, std::size_t end, StatedTempo& t) {
+    // spaces, punctuation, a bracket, a new line and an en or em dash ("120 bpm (no, 126)", "120 bpm \u2014 no, 126")
     const auto skip = [&](std::size_t k) {
-        while (k < s.size() && (s[k] == ' ' || s[k] == '\t' || s[k] == ',' || s[k] == '.' || s[k] == ';' || s[k] == '!' || s[k] == '-')) ++k;
-        return k;
+        for (;;) {
+            if (k < s.size() && (s[k] == ' ' || s[k] == '\t' || s[k] == ',' || s[k] == '.' || s[k] == ';' || s[k] == '!' || s[k] == '-' ||
+                                 s[k] == '(' || s[k] == '\n' || s[k] == '\r'))
+                ++k;
+            else if (s.compare(k, 3, "\xE2\x80\x94") == 0 || s.compare(k, 3, "\xE2\x80\x93") == 0)
+                k += 3;
+            else
+                return k;
+        }
+    };
+    // words that may follow a corrected tempo: "instead" after any word of correction ("no, 126 instead"), the others after a
+    // stronger one ("make that 126 please"); any other word keeps the first tempo, with a line ("actually 126 is better")
+    static const std::set<std::string, std::less<>> kAfter = {"please", "then", "ok", "okay", "thanks", "thank", "now", "here", "really"};
+    // words after a number that make it a count of something, not a tempo ("no 808 drums", "no 2 guitars", "make that 32 bars")
+    static const std::set<std::string, std::less<>> kCounted = {
+        "bar", "bars", "measure", "measures", "drum", "drums", "cowbell", "cowbells", "guitar", "guitars", "percent", "beat", "beats",
+        "note", "notes", "hat", "hats", "hihat", "hihats", "kick", "kicks", "snare", "snares", "clap", "claps", "tom", "toms", "step",
+        "steps", "voice", "voices", "track", "tracks", "part", "parts", "chord", "chords", "synth", "synths", "sample", "samples", "loop",
+        "loops", "layer", "layers", "bass", "basses", "string", "strings", "horn", "horns", "key", "keys", "times", "x", "seconds",
+        "second", "minutes", "minute", "min", "sec", "ms", "hz", "khz", "db", "cents", "semitones", "octave", "octaves", "of", "piano",
+        "pianos", "pad", "pads", "lead", "leads", "vocal", "vocals", "sound", "sounds", "instruments", "instrument", "people", "players"};
+    const auto wordAfter = [&](std::size_t k) {
+        std::size_t e = k;
+        while (e < s.size() && keyWordChar(s[e])) ++e;
+        std::string w = s.substr(k, e - k);
+        for (auto& ch : w) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+        return w;
     };
     for (;;) {
         const std::size_t j = skip(end);
@@ -555,7 +581,7 @@ std::size_t tempoCorrection(const std::string& s, std::size_t end, StatedTempo& 
         bool any = false, strong = false;
         for (bool found = true; found;) {
             found = false;
-            for (const char* word : {"or rather", "make that", "make it", "i mean", "actually", "sorry", "rather", "wait", "no"})
+            for (const char* word : {"or rather", "make that", "make it", "i meant", "i mean", "actually", "sorry", "rather", "wait", "no"})
                 if (keyStartsWith(s, w, word) && keyWordEnd(s, w + std::char_traits<char>::length(word))) {
                     strong = strong || std::string_view(word) != "no";
                     any = found = true;
@@ -570,10 +596,13 @@ std::size_t tempoCorrection(const std::string& s, std::size_t end, StatedTempo& 
         const bool hasUnit = unit != std::string::npos;
         const std::size_t e = hasUnit ? unit : n->end;
         const std::size_t k = tempoSpaces(s, e);
-        const bool endsPhrase = k >= s.size() || s[k] == ',' || s[k] == '.' || s[k] == ';' || s[k] == '!' || s[k] == '?' || s[k] == ')';
+        const bool joined = k == e && k < s.size() && (keyWordChar(s[k]) || s[k] == '/' || s[k] == '%' || s[k] == ':');  // "808s", "12/8"
+        const std::string next = !joined && k < s.size() && keyWordChar(s[k]) ? wordAfter(k) : std::string();
+        const bool endsPhrase = k >= s.size() || s[k] == ',' || s[k] == '.' || s[k] == ';' || s[k] == '!' || s[k] == '?' || s[k] == ')' ||
+                                s[k] == '\n' || s[k] == '\r' || (!hasUnit && (next == "instead" || (strong && kAfter.count(next))));
         const bool inRange = n->value >= kCorrectionTempoLow && n->value <= kCorrectionTempoHigh;
         if (!(inRange && (endsPhrase || (strong && hasUnit)))) {  // in doubt the first tempo stays, and is said
-            const bool countOfSomething = !hasUnit && k < s.size() && (keyWordChar(s[k]) || s[k] == '/' || s[k] == '%' || s[k] == ':');  // "no 808 drums", "12/8"
+            const bool countOfSomething = !hasUnit && (joined || (!next.empty() && kCounted.count(next)));  // "no 808 drums", "12/8"
             if (!countOfSomething) t.unread.push_back(s.substr(j, e - j));
             return hasUnit ? e : end;  // a refused tempo is no second tempo
         }
@@ -594,7 +623,12 @@ std::size_t refusalStartBefore(const std::string& s, std::size_t i) {
     if (e == i) return std::string::npos;
     for (const char* w : {"not", "no"}) {
         const std::size_t n = std::char_traits<char>::length(w);
-        if (e >= n && keyStartsWith(s, e - n, w) && (e == n || !keyWordChar(s[e - n - 1]))) return e - n;
+        if (e >= n && keyStartsWith(s, e - n, w) && (e == n || !keyWordChar(s[e - n - 1]))) {
+            std::size_t b = e - n;  // "why not 120 bpm" is a suggestion, no refusal
+            while (b > 0 && s[b - 1] == ' ') --b;
+            if (std::string_view(w) == "not" && b >= 3 && keyStartsWith(s, b - 3, "why") && (b == 3 || !keyWordChar(s[b - 4]))) return std::string::npos;
+            return e - n;
+        }
     }
     return std::string::npos;
 }
@@ -1215,7 +1249,8 @@ std::vector<std::string> requestNoteLines(const ConstraintSet& c) {
         if (line.find("\" is not understood: the text cannot leave a part out") != std::string::npos ||
             (line.rfind("tempo ", 0) == 0 && line.find(" corrected to ") != std::string::npos) ||
             line.find("\" is not read as a new tempo, so the tempo stays ") != std::string::npos ||
-            line.find("\" is refused, so it is not the tempo") != std::string::npos)
+            line.find("\" is refused, so it is not the tempo") != std::string::npos ||
+            line.rfind("several tempi stated; using the first", 0) == 0)  // "120 bpm, no, let's do 126 bpm" (the reader's finding)
             out.push_back(line);
     return out;
 }

@@ -20,6 +20,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/ai/ai.h"
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/orchestration/lead_composer.h"
@@ -136,33 +137,160 @@ void lengthTable(const LengthReader& read) {
         const char* text;
         int seconds, bars;  // 0, 0: no length for the whole song
     };
+    // every text of the readings of 22 and 23 December, the earlier tables and the made-up ones (the table for the reader:
+    // MidiGenesis-tmp/rechecks/alias-lengths-table.md, with today's main beside each)
     const Row rows[] = {
-        // the first reader's texts and the earlier table
-        {"a 12-bar blues, 3 minutes", 180, 0}, {"change the chord every 4 bars", 0, 0}, {"drums enter after 8 bars", 0, 0},
-        {"a 12-bar blues in A", 0, 0}, {"slow blues, a 12 bar shuffle with a 4-bar intro", 0, 0}, {"a drum fill every 8 bars, 2 minutes", 120, 0},
-        {"switch to the chorus after 16 bars", 0, 0}, {"the bass drops out for 2 bars before the drop", 0, 0}, {"repeat the 4-bar riff twice", 0, 0},
-        {"build up over 16 bars into the chorus", 0, 0}, {"two 8 bar phrases per verse", 0, 0}, {"funk in E minor, 32 bars", 0, 32},
-        {"32 bars long, slow and dark", 0, 32}, {"64 bars in total", 0, 64}, {"a dark techno track, 48 bars overall", 0, 48},
-        {"the song is 40 bars", 0, 40}, {"a 32-bar song in 4/4", 0, 32}, {"a groove for 24 bars, drums enter after 8 bars", 0, 0},
-        {"length: 56 bars", 0, 56}, {"8 bars of drums, then a 16-bar track", 0, 16},
-        // the second reader's texts: the song named after the length, or a request for that many bars
-        {"a 32-bar funk song", 0, 32}, {"a 64 bar techno track", 0, 64}, {"a 16-bar house loop", 0, 16}, {"give me 32 bars", 0, 32},
-        {"make it 32 bars", 0, 32}, {"I want 64 bars", 0, 64},
-        // ... the length of a part is not the song's
-        {"Intro: 8 bars, verse: 16 bars, chorus: 16 bars", 0, 0}, {"intro (8 bars), verse (16 bars)", 0, 0}, {"an intro lasting 8 bars", 0, 0},
-        {"the intro is 8 bars long", 0, 0}, {"an outro that runs 4 bars", 0, 0}, {"built on a 2-bar groove", 0, 0},
+        {"a 12-bar blues, 3 minutes", 180, 0},
+        {"change the chord every 4 bars", 0, 0},
+        {"drums enter after 8 bars", 0, 0},
+        {"a 12-bar blues in A", 0, 0},
+        {"slow blues, a 12 bar shuffle with a 4-bar intro", 0, 0},
+        {"a drum fill every 8 bars, 2 minutes", 120, 0},
+        {"switch to the chorus after 16 bars", 0, 0},
+        {"the bass drops out for 2 bars before the drop", 0, 0},
+        {"repeat the 4-bar riff twice", 0, 0},
+        {"build up over 16 bars into the chorus", 0, 0},
+        {"two 8 bar phrases per verse", 0, 0},
+        {"funk in E minor, 32 bars", 0, 32},
+        {"32 bars long, slow and dark", 0, 32},
+        {"64 bars in total", 0, 64},
+        {"a dark techno track, 48 bars overall", 0, 48},
+        {"the song is 40 bars", 0, 40},
+        {"a 32-bar song in 4/4", 0, 32},
+        {"a groove for 24 bars, drums enter after 8 bars", 0, 0},
+        {"length: 56 bars", 0, 56},
+        {"8 bars of drums, then a 16-bar track", 0, 16},
+        {"a 32-bar funk song", 0, 32},
+        {"a 64 bar techno track", 0, 64},
+        {"a 16-bar house loop", 0, 16},
+        {"give me 32 bars", 0, 32},
+        {"make it 32 bars", 0, 32},
+        {"I want 64 bars", 0, 64},
+        {"Intro: 8 bars, verse: 16 bars, chorus: 16 bars", 0, 0},
+        {"intro (8 bars), verse (16 bars)", 0, 0},
+        {"an intro lasting 8 bars", 0, 0},
+        {"the intro is 8 bars long", 0, 0},
+        {"an outro that runs 4 bars", 0, 0},
+        {"built on a 2-bar groove", 0, 0},
         {"start with a drum groove for 8 bars, then add bass", 0, 0},
-        // ... times
-        {"a 3-minute song", 180, 0}, {"a 90-second jingle", 90, 0}, {"2 minutes 30 seconds", 150, 0}, {"two and a half minutes", 150, 0},
+        {"a 3-minute song", 180, 0},
+        {"a 90-second jingle", 90, 0},
+        {"2 minutes 30 seconds", 150, 0},
+        {"two and a half minutes", 150, 0},
         {"a 30 second intro", 0, 0},
-        // made up: songs with parts, several lengths, tempo words that are no time
-        {"a 48-bar trance track with a 16-bar breakdown", 0, 48}, {"verse 8 bars, chorus 8 bars, 40 bars in total", 0, 40},
-        {"an 8 bar intro and a 3 minute song", 180, 0}, {"two 16-bar verses and a 4-bar outro", 0, 0}, {"a short jingle, about 30 seconds", 30, 0},
-        {"make the track 64 bars long", 0, 64}, {"fade out over the last 8 bars, 2 minutes", 120, 0}, {"a song of 24 bars with a 4 bar intro", 0, 24},
-        {"the chorus repeats every 8 bars", 0, 0}, {"a three minute ballad", 180, 0},
-        {"drums only for the first 4 bars, then 28 bars of full band", 0, 0}, {"keep it under 2 minutes", 120, 0},
-        {"a 12-bar blues played three times", 0, 0}, {"the bridge, 8 bars", 0, 0}, {"32 bars, about 2 minutes", 0, 0},
-        {"a 32 bar song, 32 bars long", 0, 32}, {"lofi at 90 beats a minute, 2 minutes", 120, 0}, {"the second verse, 8 bars, 52 bars in total", 0, 52},
+        {"a 48-bar trance track with a 16-bar breakdown", 0, 48},
+        {"verse 8 bars, chorus 8 bars, 40 bars in total", 0, 40},
+        {"an 8 bar intro and a 3 minute song", 180, 0},
+        {"two 16-bar verses and a 4-bar outro", 0, 0},
+        {"a short jingle, about 30 seconds", 30, 0},
+        {"make the track 64 bars long", 0, 64},
+        {"fade out over the last 8 bars, 2 minutes", 120, 0},
+        {"a song of 24 bars with a 4 bar intro", 0, 24},
+        {"the chorus repeats every 8 bars", 0, 0},
+        {"a three minute ballad", 180, 0},
+        {"drums only for the first 4 bars, then 28 bars of full band", 0, 0},
+        {"keep it under 2 minutes", 120, 0},
+        {"a 12-bar blues played three times", 0, 0},
+        {"the bridge, 8 bars", 0, 0},
+        {"32 bars, about 2 minutes", 0, 0},
+        {"a 32 bar song, 32 bars long", 0, 32},
+        {"lofi at 90 beats a minute, 2 minutes", 120, 0},
+        {"the second verse, 8 bars, 52 bars in total", 0, 52},
+        {"a calm piano piece, 90 seconds", 90, 0},
+        {"a slow jazz tune, 3 minutes", 180, 0},
+        {"a 32 bar song in 4/4", 0, 32},
+        {"8 bars of intro then a groove", 0, 0},
+        {"a 4 bar fill before the chorus", 0, 0},
+        {"16 bars each", 0, 0},
+        {"a 4-bar intro", 0, 0},
+        {"3/4 bar lines", 0, 0},
+        {"1.5 bars", 0, 0},
+        {"0 bars", 0, 0},
+        {"3000 bars", 0, 0},
+        {"a bar band", 0, 0},
+        {"barsoom", 0, 0},
+        {"a 12-bar Blues, 12 bars long", 0, 12},
+        {"a calm piano piece, 5000 seconds", 0, 0},
+        {"a calm piano piece, 32 bars", 0, 32},
+        {"Intro: 8 bars, verse: 16 bars, and something open: 28 bars of full band", 0, 0},
+        {"a 32-bar song with an 8-bar intro", 0, 32},
+        {"A lighter jazz piece in waltz time, please, F major at 154 BPM, running 52 bars. Elegant rather than showy: a melodic head played warmly, room for an improvised-sounding middle, and a gentle landing.", 0, 52},
+        {"Rock arrangement brief. Key: A mixolydian, which gives that flat-seventh swagger. Metre 4/4, tempo 145 BPM, total length 52 bars. Sequence: a 4-bar intro on drums and bass; verse one for 8 bars; the chorus for 8 bars; the second verse, 8 bars; the chorus again, 8 bars; a guitar solo over 8 bars; and a final chorus of 8 bars to finish loud.", 0, 52},
+        {"Compose a relaxed jazz waltz in B-flat major, 3/4 at 88 BPM, 52 bars overall. Form: a 4-bar intro from the piano alone, then the head stated over 16 bars, a solo chorus of 16 bars over the same changes, and the head again for 16 bars to close. The melody needs a clear, singable shape so its return is easy to recognise.", 0, 52},
+        {"I want a second guitar on top", 0, 0},
+        {"a rock song that has a second drummer", 0, 0},
+        {"a 3 minute rock song, I want a second guitar", 180, 0},
+        {"a rock song with a second guitar", 0, 0},
+        {"a song using a 4-bar bassline", 0, 0},
+        {"a techno track built on a 2-bar drum beat", 0, 0},
+        {"a track based on a 4 bar melody", 0, 0},
+        {"a song in 8 bar blocks", 0, 0},
+        {"a funk track where the bass plays alone for 4 bars", 0, 0},
+        {"a song that starts on drums for 8 bars", 0, 0},
+        {"the song modulates 8 bars before the end", 0, 0},
+        {"keep the bass out for 8 bars", 0, 0},
+        {"give the drums 4 bars alone", 0, 0},
+        {"the melody runs 8 bars", 0, 0},
+        {"a hundred and twenty seconds", 120, 0},
+        {"a song of a hundred and twenty bars", 0, 120},
+        {"1 minute 30 seconds", 90, 0},
+        {"3 min 30 sec", 210, 0},
+        {"a 3 minute 30 second song", 210, 0},
+        {"a pop song with intro, verse and chorus, 3 minutes", 180, 0},
+        {"funk in E minor with a big bridge, 32 bars", 0, 32},
+        {"rock with a guitar solo, 2 minutes", 120, 0},
+        {"a 3 minute lofi beat", 180, 0},
+        {"a 2-minute waltz", 120, 0},
+        {"2 minutes of ambient music", 120, 0},
+        {"3 minutes at 120 bpm", 180, 0},
+        {"32 bars in E minor", 0, 32},
+        {"house at 120 bpm 32 bars", 0, 32},
+        {"a 3 minute drum and bass track", 180, 0},
+        {"a 3 minute solo piano piece", 180, 0},
+        {"32 bars: intro 8, verse 16, outro 8", 0, 32},
+        {"a pop song with a 30 second intro", 0, 0},
+        {"a minute change in the bridge", 0, 0},
+        {"wait a minute, make it funky", 0, 0},
+        {"a 4 minute house track with a 16 bar intro and a 32 bar breakdown", 240, 0},
+        {"64 bars of deep house", 0, 64},
+        {"the intro should be 16 bars, the outro 8 bars", 0, 0},
+        {"a 96-bar progressive trance track", 0, 96},
+        {"two and a half minutes of jazz", 150, 0},
+        {"a 45 second jingle for a podcast", 45, 0},
+        {"loop the 2-bar riff for 16 bars", 0, 0},
+        {"add a 4-bar fill every 16 bars", 0, 0},
+        {"one minute", 60, 0},
+        {"the drop hits after 32 bars", 0, 0},
+        {"72 bars, dark techno", 0, 72},
+        {"a 16-bar solo for the sax", 0, 0},
+        {"write a 3 minute song for piano and strings", 180, 0},
+        {"compose 32 bars for string quartet", 0, 32},
+        {"the verse lasts 16 bars and the chorus 8 bars", 0, 0},
+        {"keep the hats going for 4 bars, then stop", 0, 0},
+        {"128 bars of techno at 130 bpm", 0, 128},
+        {"bass enters at bar 9", 0, 0},
+        {"a 4 bar drum intro", 0, 0},
+        {"a five minute ambient piece", 300, 0},
+        {"a 2 minute intro", 0, 0},
+        {"a 2 minute intro, 4 minute song", 240, 0},
+        {"40 bars, the first 8 bars are drums only", 0, 40},
+        {"every 4 bars the chord changes", 0, 0},
+        {"the second chorus, 16 bars", 0, 0},
+        {"a 24-bar blues song", 0, 24},
+        {"a song with 3 verses of 16 bars", 0, 0},
+        {"start with 8 bars of piano", 0, 0},
+        {"it should be about 3 minutes long", 180, 0},
+        {"the track should run 32 bars", 0, 32},
+        {"the guitar solo runs 16 bars", 0, 0},
+        {"a 1 bar count-in", 0, 0},
+        {"two 8-bar verses", 0, 0},
+        {"a 32 bar AABA form", 0, 0},
+        {"48 bars please", 0, 48},
+        {"90 seconds of lofi", 90, 0},
+        {"after 2 minutes the beat drops", 0, 0},
+        {"a 10 second silence at the end", 0, 0},
+        {"5 seconds", 5, 0},
+        {"a song lasting two and a half minutes", 150, 0},
     };
     for (const Row& r : rows) {
         const auto got = read(r.text);
@@ -184,6 +312,13 @@ void lengthNotes() {
     const std::string two = composer::lengthNote(newBrief("32 bars, about 2 minutes"));
     check(two.find("several lengths for the whole song that differ: \"32 bars\" (the whole song), \"2 minutes\" (the whole song)") != std::string::npos,
           "the note on two lengths that differ: " + two);
+    // the lead's rule 3: never a time from an article, and a song under 10 seconds is always said
+    check(composer::lengthNote(newBrief("I want a second guitar on top")).empty() && !composer::lengthFromText("I want a second guitar on top", ai::kNewestRequestReading).any(),
+          "'a second guitar' is no time and gets no note");
+    check(composer::lengthNote(newBrief("5 seconds")).rfind("note: the plan follows \"5 seconds\", a song of only 5 second(s)", 0) == 0,
+          "a song under 10 seconds is said: " + composer::lengthNote(newBrief("5 seconds")));
+    check(composer::lengthNote(newBrief("a song using a 4-bar bassline")).find("\"4-bar\" (a part of the song)") != std::string::npos,
+          "'a song using a 4-bar bassline': the note names the bassline's length as a part's");
     check(composer::lengthNote(newBrief("a calm piano piece, 5000 seconds")).find("\"5000 seconds\" (outside 1 to 2048 bars or 1 second to 60 minutes)") != std::string::npos,
           "a length out of range is named");
     for (const char* t : {"funk in E minor, 32 bars", "a 12-bar blues, 3 minutes", "a calm piano piece", "a 48-bar trance track with a 16-bar breakdown"})
@@ -204,6 +339,35 @@ void lengthNotes() {
     check(d.brief.targetSeconds == 180 && d.defaults.statedBars == 0, "'a 12-bar blues, 3 minutes' plans 180 s, got " + std::to_string(d.brief.targetSeconds));
     const auto e = composer::planDraftFromBrief(newBrief("Intro: 8 bars, verse: 16 bars, chorus: 16 bars"));
     check(e.sections == orch::defaultPlanDraft().sections && e.defaults.statedBars == 0, "parts' lengths keep the default sections");
+}
+
+// The lead's rule 4 (23 December): midigenesis_ws compose --brief takes the length the plan and the note take. A route maps a
+// brief to the bars of the song compose makes (the sum of its request's sections).
+using ComposeRoute = std::function<int(const composer::SongBrief&)>;
+int requestBars(const composer::SongBrief& b) {
+    const auto r = composer::requestFromBrief(b, 1);
+    if (!r.ok()) return -1;
+    int bars = 0;
+    for (const auto& s : r.value().sections) bars += s.bars;
+    return bars;
+}
+const ComposeRoute realCompose = [](const composer::SongBrief& b) { return requestBars(b); };
+void composeAgrees(const ComposeRoute& route) {
+    const int plain = route(newBrief("a pop song"));
+    const auto timed = [&](int seconds) {  // the same brief with the length field set
+        auto field = newBrief("a pop song");
+        field.durationSeconds = seconds;
+        return route(field);
+    };
+    check(plain > 0 && timed(180) > 0 && timed(30) != timed(180), "the length field changes what compose makes");
+    struct Row { const char* text; int seconds, bars; };  // 0, 0: the default length
+    const Row rows[] = {{"a pop song with a 30 second intro", 0, 0}, {"a pop song, 32 bars, about 2 minutes", 0, 0}, {"a 3-minute pop song", 180, 0},
+                        {"a pop song, two and a half minutes", 150, 0}, {"a 32-bar pop song", 0, 32}, {"a pop song using a 4-bar bassline", 0, 0},
+                        {"a pop song with intro, verse and chorus, 3 minutes", 180, 0}, {"a pop song, 2 minutes 30 seconds", 150, 0}};
+    for (const Row& r : rows) {
+        const int got = route(newBrief(r.text)), want = r.seconds ? timed(r.seconds) : r.bars ? r.bars : plain;
+        check(got == want, std::string("compose of '") + r.text + "' makes " + std::to_string(got) + " bars, want " + std::to_string(want));
+    }
 }
 
 // The reader's finding of 22 December: a brief saved with its length field set is marked when its text states a length, so
@@ -308,6 +472,13 @@ void runPlanted(const std::string& fixture) {
                  return realLength(t);
              });
          }},
+        {"compose follows the prompt compiler's time (today's main)", [&] {
+             composeAgrees([](const composer::SongBrief& b) {
+                 auto old = b;
+                 if (const auto d = ai::compilePrompt(b.prompt).durationSeconds) old.durationSeconds = *d;
+                 return requestBars(old);
+             });
+         }},
         {"today's fixed 20 bars", [&] {
              plantedKept = stated([](const composer::SongBrief& b) {
                  auto old = b;
@@ -347,6 +518,7 @@ MG_TEST_MAIN_ARGS(plan_length_check, int argc, char** argv) {
         check(stated(realDraft) == 3, "3 of 3 stated lengths are the plan's length");
         lengthTable(realLength);
         lengthNotes();
+        composeAgrees(realCompose);
     } else if (mode == "default") {
         defaults();
     } else if (mode == "replay") {
