@@ -45,17 +45,17 @@ that pass their time are deleted too: after each new transcript is written, and 
 (the planted fault: the deletion exists but nothing calls it).
 
 **Independent Test**: In a temporary transcript folder, plant one entry dated 8 days ago and one dated 1 day ago, with
-retention 7. Open the studio on that folder: the old entry is gone, the new one stays, and the note names the removal.
+a confirmed retention of 7. Open the studio on that folder: the old entry is gone, the new one stays, and the note names the removal.
 
 **Acceptance Scenarios**:
 
 1. **Given** a confirmed retention 7 and a transcript file whose only entry is 8 days old, **When** the studio opens, **Then** the
    file is deleted and the transcript note says "1 expired transcript entry removed" (or the plural form).
-2. **Given** retention 7 and a file with one 8-day-old entry and one 1-day-old entry, **When** the studio opens,
+2. **Given** a confirmed retention 7 and a file with one 8-day-old entry and one 1-day-old entry, **When** the studio opens,
    **Then** the file keeps only the recent entry.
-3. **Given** retention 7 and an open studio, **When** a new transcript entry is written, **Then** expired entries in
+3. **Given** a confirmed retention 7 and an open studio, **When** a new transcript entry is written, **Then** expired entries in
    the folder are deleted in the same step.
-4. **Given** retention 7 and an open studio, **When** the 60-minute check runs, **Then** expired entries are deleted
+4. **Given** a confirmed retention 7 and an open studio, **When** the 60-minute check runs, **Then** expired entries are deleted
    without the person doing anything.
 
 ---
@@ -106,7 +106,7 @@ and the undated transcript are named; every other planted file is byte-identical
 **Acceptance Scenarios**:
 
 1. **Given** an expired transcript file that cannot be deleted, **When** expiry runs, **Then** the note names that
-   file as "could not be deleted" and the result reports it as a failure.
+   file under "could not be read, deleted or shortened" and the result reports it as a failure.
 2. **Given** a transcript entry with an unreadable date, **When** expiry runs with retention above 0, **Then** the
    entry stays and the note names its file as "kept: date not readable".
 3. **Given** a `.json` file in the folder that is not a transcript written by the program, **When** expiry runs or all
@@ -196,18 +196,18 @@ used by the other's next expiry, and so is a longer time.
 - An entry exactly at the cut-off (now minus N days) stays; only entries older than the cut-off go.
 - A `.json` file that cannot be read as JSON, or whose format or session does not match its name, is not a studio
   transcript: it stays and is named.
-- A transcript file whose entries can be read but which cannot be rewritten after removing some entries is named as
-  "could not be shortened"; its entries stay and are not counted as removed.
+- A transcript file whose entries can be read but which cannot be rewritten after removing some entries is named
+  under "could not be read, deleted or shortened"; its entries stay and are not counted as removed.
 - A studio transcript with no entries left (or none at all) is deleted.
-- A file that cannot be opened for reading is named as "could not be read" and left in place.
+- A file that cannot be opened for reading is named under "could not be read, deleted or shortened" and left in place.
 - The studio's write fails: the request result stands (MG-179 rule) and expiry still runs on the next write or check.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: When the studio is created, and when its transcript folder is set to another folder, it MUST delete every transcript entry older than the retention (now minus N days)
-  in its transcript folder; a file left without entries MUST be deleted.
+- **FR-001**: When the studio is created, and when its transcript folder is set to another folder, under a confirmed setting
+  (FR-012) it MUST delete every transcript entry older than the retention (now minus N days) in its transcript folder; a file left without entries MUST be deleted.
 - **FR-002**: While the studio is open it MUST run the same expiry after each transcript it writes and every 60
   minutes, with no action by the person. Each expiry and each write MUST first read the stored retention again
   (another studio window may have changed it); when it cannot be used, FR-011 applies. Under a confirmed setting
@@ -245,7 +245,8 @@ used by the other's next expiry, and so is a longer time.
   Under a stored retention that is not confirmed (the first start after the update, or a value changed outside the
   studio), the studio MUST NOT delete any existing entry without asking: the question MUST name the number of entries
   and files and the oldest and newest entry date, and deletion MUST follow only a yes. No, or closing the question,
-  MUST keep the entries the question named and MUST be remembered for that setting with its time: the question MUST
+  MUST keep the entries the question named and MUST be remembered for that setting with its time (the moment the entries were
+  counted for the question): the question MUST
   NOT come again for them until the person changes the setting. A no holds back only the entries the question named
   (those dated before the time of the no minus the retention; under "off", every entry, also an undated or a
   future-dated one); every newer entry, including one written after
@@ -270,7 +271,7 @@ used by the other's next expiry, and so is a longer time.
 
 ### Measurable Outcomes
 
-- **SC-001**: In the planted folder, 100% of entries older than the retention are gone after the studio opens, and 0
+- **SC-001**: In the planted folder, under a confirmed setting, 100% of entries older than the retention are gone after the studio opens, and 0
   entries within the retention are lost.
 - **SC-002**: 100% of lowered-retention and switch-off changes that delete anything ask first with the exact file and
   entry counts later deleted; 0 files are deleted after a decline.
