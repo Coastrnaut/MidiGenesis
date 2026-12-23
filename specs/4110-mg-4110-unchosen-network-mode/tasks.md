@@ -45,3 +45,7 @@
 
 T001 and T002 first ([P] with each other); T003-T007 after them; T008 after T003-T007; T009 when the build tokens allow; T010 last.
 MVP: US1 (the notes) alone already tells the person the truth.
+
+## Phase 7: Convergence
+
+- [X] T012 Assert in tests/gui/test_unchosen_network_mode.cpp pickStoresOffline that the net.offline message names "Models > Network mode" and no longer says "LAN server" per FR-007 (partial)
