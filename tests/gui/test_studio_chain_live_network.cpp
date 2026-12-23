@@ -56,7 +56,7 @@ MainWindow::Options opts(QTemporaryDir& d) {
     o.workspaceDir = d.filePath("live.mgworkspace");
     return o;
 }
-// MG-4227 FR-009: once the MOCK server holds the request, Offline is written to the file (no signal to the window).
+// MG-4227 FR-008: once the MOCK server holds the request, Offline is written to the file (no signal to the window).
 // The timer runs inside the call's own wait, on this thread, like a second window writing the settings.
 void offlineOnceHeld(QObject* owner, MockHttpServer& lm, const QString& file, bool& written) {
     auto* t = new QTimer(owner);
@@ -118,8 +118,9 @@ private slots:
         QCOMPARE(lm.connections, 1);
     }
 
-    // FR-009 (chat, the HTTPS and compatible transport): a request the MOCK server holds and never answers is stopped once
-    // Offline is written: net.offline, well before the call's own time limit, one connection only (nothing resent).
+    // FR-008 (chat, the HTTPS and compatible transport): a request the MOCK server holds and never answers is stopped once
+    // Offline is written, well before the call's own time limit, one connection only (nothing resent). The body had already
+    // left, so the stop is reported as possibly charged (net.uncertain_delivery, naming net.offline), never as not sent.
     void runningCallStoppedByOffline() {
         QTemporaryDir d;
         MockHttpServer lm;
@@ -138,13 +139,14 @@ private slots:
         const auto out = r.provider->send(request());
         QVERIFY(written);
         QVERIFY(!out.ok);
-        QCOMPARE(QString::fromStdString(out.failure.code), QString("net.offline"));
+        QCOMPARE(QString::fromStdString(out.failure.code), QString("net.uncertain_delivery"));
+        QVERIFY2(QString::fromStdString(out.failure.message).contains("net.offline"), out.failure.message.c_str());
         QVERIFY2(t.elapsed() < 10000, "the running call was not stopped; it waited for its own limit");
         QCOMPARE(lm.connections, 1);
         QCOMPARE(lm.requests.size(), 1);
     }
 
-    // FR-009 (the plain local path: model listing and detection): the held listing is stopped the same way.
+    // FR-008 (the plain local path: model listing and detection): the held listing is stopped the same way.
     void runningListingStoppedByOffline() {
         QTemporaryDir d;
         MockHttpServer lm;
@@ -165,7 +167,29 @@ private slots:
         QCOMPARE(lm.connections, 1);
     }
 
-    // FR-009, unchanged settings: an answer that takes longer than one reading of the settings (700 ms) still arrives.
+    // Lead decision 23-12: settings that cannot be read while the call runs stop it (unknown is never "allowed").
+    void runningListingStoppedWhenSettingsUnreadable() {
+        MockHttpServer lm;
+        lm.silent = true;
+        qt::LlmEndpointConfig c;
+        c.baseUrl = lm.url("/v1");
+        c.network.mode = qt::NetworkMode::LocalOnly;
+        const qt::NetworkSettings localOnly = c.network;
+        c.liveNetwork = [&lm, localOnly]() -> std::optional<qt::NetworkSettings> {
+            if (lm.requests.isEmpty()) return localOnly;  // readable at the start
+            return std::nullopt;                          // then the settings cannot be read
+        };
+        std::atomic<bool> cancel{false};
+        QElapsedTimer t;
+        t.start();
+        const auto list = qt::listCompatibleModels(c, cancel);
+        QVERIFY(!list.ok);
+        QCOMPARE(QString::fromStdString(list.failure.code), QString("net.offline"));
+        QVERIFY(t.elapsed() < 10000);
+        QCOMPARE(lm.connections, 1);
+    }
+
+    // FR-008, unchanged settings: an answer that takes longer than one reading of the settings (700 ms) still arrives.
     void runningCallKeepsGoingWhenUnchanged() {
         QTemporaryDir d;
         MockHttpServer lm;

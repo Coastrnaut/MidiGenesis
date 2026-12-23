@@ -353,7 +353,7 @@ private slots:
     }
     void factoryRouteSendRefusedOffline() { factoryRouteSendRefusedOfflineWith(false); }  // the Ask view
     void factoryRunPageSendRefusedOffline() { factoryRouteSendRefusedOfflineWith(true); }  // the Run page (MG-4227 T019)
-    // MG-4227 layer 2 (FR-009, MG-4104 AC-2): a factory send whose Claude Code program is already running (the stand-in
+    // MG-4227 layer 2 (FR-008, MG-4104 AC-2): a factory send whose Claude Code program is already running (the stand-in
     // hangs) is ended when Offline is chosen: the send returns net.offline long before the arm's 20 s limit, the program
     // was started once and is not started again.
     void factoryRunningProgramEndedByOffline() {

@@ -458,9 +458,16 @@ std::optional<mg::ai::ProviderFailure> transportFailure(const GuardedHttpResult&
     if (!r.decision.allowed)
         return makeFailure(r.decision.code == "net.offline" ? FailureKind::Offline : FailureKind::PolicyRefused, r.decision.code.toStdString(),
                            r.decision.reason.toStdString());
-    if (r.liveRefusal)  // MG-4227: stopped while running; never resent
+    if (r.liveRefusal) {  // MG-4227: stopped while running; never resent
+        // A request whose body had already left may have been processed and charged: the unknown-outcome path (as RP-179),
+        // recorded as sent with the worst-case cost, never resent, the live refusal named.
+        if (r.uploadComplete || r.uploadStarted || r.resendRefused || r.status != 0)
+            return makeFailure(FailureKind::Network, "net.uncertain_delivery",
+                               r.liveRefusal->reason.toStdString() + " (" + r.liveRefusal->code.toStdString() +
+                                   "); the request had already been sent and may be charged; the call was stopped and is not resent");
         return makeFailure(r.liveRefusal->code == "net.offline" ? FailureKind::Offline : FailureKind::PolicyRefused, r.liveRefusal->code.toStdString(),
-                           r.liveRefusal->reason.toStdString() + "; the call that was running was stopped and is not resent");
+                           r.liveRefusal->reason.toStdString() + "; the call that was running was stopped before anything was sent");
+    }
     if (r.cancelled) return makeFailure(FailureKind::Cancelled, "provider.cancelled", "cancelled");
     if (r.idleTimedOut) return makeFailure(FailureKind::Timeout, "provider.stream_idle", "no data received from the stream in time; partial output discarded");
     if (r.timedOut) return makeFailure(FailureKind::Timeout, "provider.timeout", "timeout after " + std::to_string(r.timeoutMs) + " ms");
