@@ -53,7 +53,7 @@ About 2 hours, no split. MVP = T003-T006.
 
 ## Phase 6: Convergence
 
-- [X] T012 Record the two base-build SHA-256 values in `kBaseNoMap` and `kBaseNoPressureMapped` of tests/core_standalone/mcp_lanes_pressure_check.cpp:31-32 (with T010) and run the regex in the combined build per FR-003, SC-003 (both constants are filled, mcp_lanes_pressure_check.cpp:32-33; the run is T011, which is open)
+- [X] T012 Record the two base-build SHA-256 values in `kBaseNoMap` and `kBaseNoPressureMapped` of tests/core_standalone/mcp_lanes_pressure_check.cpp:31-32 (with T010) per FR-003, SC-003 (both constants are filled, mcp_lanes_pressure_check.cpp:32-33; the run of the regex is T011, which is open)
 
 Read on 2026-12-22 at a59145430c+79381ca09b (written, not built or run):
 
@@ -61,11 +61,11 @@ Read on 2026-12-22 at a59145430c+79381ca09b (written, not built or run):
 |------|------|-----------|
 | FR-001 | src/export/lane_export.cpp:258-266 `keyMapOf` (word entries first); :421-424 pressure key rewritten per part; :602 passes `from` | lane_pressure_check.cpp:72 (36 -> 24 with 40, 90), :78 `pressureFollows`, :92-95 word entries |
 | FR-002 | lane_export.cpp:424 rewrites only keys found in the map | lane_pressure_check.cpp:74 (38 stays), :77 channel pressure stays, :80 snare lane keeps keys |
-| FR-003 | lane_export.cpp:421 empty map without a note map, so the events are copied as before | lane_pressure_check.cpp:104-106; mcp_lanes_pressure_check.cpp:194-195 (base SHA, open: T012) |
+| FR-003 | lane_export.cpp:421 empty map without a note map, so the events are copied as before | lane_pressure_check.cpp:104-106; mcp_lanes_pressure_check.cpp:177-178 (base SHA, recorded by T012; the run is open: T011) |
 | FR-004 | lanes_cli.cpp and export_tools.cpp both call `buildLaneSong` (unchanged) | mcp_lanes_pressure_check.cpp:149 (tool bytes == command bytes), :153 read back |
 | FR-005 / SC-002 | - | lane_pressure_check.cpp:86 (PF-1); mcp_lanes_pressure_check.cpp:177 (PF-2), :199 (PF-3) |
 | SC-001 | as FR-001 | lane_pressure_check.cpp:72-73, :101 (merged keys keep 3 events); mcp_lanes_pressure_check.cpp:153 |
-| SC-003 | as FR-003 | existing core.lane_note_maps, core.lane_export, cli.lanes.export, cli.lanes.layouts in the regex; mcp_lanes_pressure_check.cpp:194-195 |
+| SC-003 | as FR-003 | existing core.lane_note_maps, core.lane_export, cli.lanes.export, cli.lanes.layouts in the regex; mcp_lanes_pressure_check.cpp:177-178 |
 | AC-1 | lane_export.cpp:421-424 | lane_pressure_check.cpp:72-73; planted :86 |
 | AC-2 | map, range and key switch on one layout | mcp_lanes_pressure_check.cpp:131-134 layout, :149, :153, :156 (key switch), :160 (1 out of range) |
 | AC-3 | lane_export.cpp:421 | mcp_lanes_pressure_check.cpp:194-195 (no map; no pressure with a map) |
