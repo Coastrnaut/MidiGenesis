@@ -283,6 +283,9 @@ struct RunOptions {
     // MG-3929: a finished reply's own rate-limit event as the after-send reading (also written to the login's shared
     // reading), so no usage read follows each send; nullopt (no usable event) falls back to `usage`.
     std::function<std::optional<UsageReading>(const std::string& rawStream)> usageFromReply;
+    // MG-3929 amendment 001: with typed-in figures (no `usage`), a refusal here holds the run before the send (the
+    // login's stored extra-usage hold, or a state file that cannot be read). The command line never sets it.
+    std::function<std::optional<Error>()> usageHold;
     // MG-3669: heartbeat interval in seconds (test seam) and the liveness used for the lock.
     int heartbeatSeconds = static_cast<int>(kHeartbeatSeconds);
     Liveness liveness;

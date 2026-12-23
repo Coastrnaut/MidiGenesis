@@ -59,6 +59,13 @@
       "reason": "MG-2778 macOS deployment target in CMakePresets.json (backlog.r8_505.ac01/ac02). A planted copy that is accepted, or a refusal of the real file, prints a FAIL line and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every planted copy was refused and the real file passed, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "ws-title-chain-mg4120",
+      "programs": [
+        "ws_mg4120_title_chain.cmake"
+      ],
+      "reason": "MG-4120 create, compose with a stated title, export, promote and export again through midigenesis_ws. Every unexpected exit code, missing JSON field, part not taken, missing branch or MIDI file without the expected title or metre bytes ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every step passed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "ws-export-compact-mg3851",
       "programs": [
         "ws_export_compact.cmake"
@@ -1165,6 +1172,20 @@
         "chart_filled_row.cmake"
       ],
       "reason": "MG-4253 a drum row that stops inside a bar, through midi-export, factory post, rebuild and reprove, and the chart commands that name it. A wrong exit code, a missing or second warning, a MIDI that differs from that of the row written out, a wrong record or index note, or a file written by a refusal ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "auto-revise-start-mg4158",
+      "programs": [
+        "auto_revise_start.cmake"
+      ],
+      "reason": "MG-4158 `studio auto revise` starts from the song on main, through the real midigenesis_ws (modes ac01..ac04). A wrong exit code, a draft that lacks main's hand edit or differs from main outside the revised part, a merge preview that takes the note or asks about the plan, a lost lock, setting or plan state, or a refusal that writes something is counted in _failures; the script then ends with message(FATAL_ERROR) (non-zero exit, no OK line), and the OK line is printed only at the end when every case passed."
+    },
+    {
+      "id": "merge-drops-mg4159",
+      "programs": [
+        "merge_drops.cmake"
+      ],
+      "reason": "MG-4159 a branch merge brings every change it can and names every change it leaves out, through the real `midigenesis_ws studio branch merge` (modes ac01..ac04). A wrong exit code, a chord, section or setting change that is neither taken nor named, a wrong left-out reason, a conflict that writes something, or a keep_current answer that is not recorded as a decision is counted in _failures; the script then ends with message(FATAL_ERROR) (non-zero exit, no OK line), and the OK line is printed only at the end when every case passed."
     }
   ]
 }

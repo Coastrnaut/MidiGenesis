@@ -290,6 +290,8 @@ fac::RunOptions FactoryRunPage::options() {
     if (cap_->value() > 0) ro.capCells = cap_->value();
     ro.pilot = pilot_->value();
     if (clock_) ro.clock = clock_;
+    ro.usageFromReply = usageFromReply_;  // MG-3929 amendment 001
+    ro.usageHold = usageHold_;
     // MG-3679: the run envelope names the program that ran the batch, as the CLI names its own executable.
     ro.programSha256 = mg::envelope::programSha256(pathFromUtf8(QCoreApplication::applicationFilePath().toStdString()));
     return ro;
@@ -348,7 +350,9 @@ QString FactoryRunPage::cellRequestText() const { return request_->toPlainText()
 
 bool FactoryRunPage::approve() {
     if (planSha_.isEmpty()) return refuse("consent.required", "make the plan first; only a plan you have read can be approved");
-    auto s = fac::writeConsent(pathFromUtf8(panel_->runDir().toStdString()), planSha_.toStdString(), now());
+    // The approval names this program, as start() checks it (options().programSha256); "unknown" made every guarded
+    // start from this page stop with consent.stale (binary).
+    auto s = fac::writeConsent(pathFromUtf8(panel_->runDir().toStdString()), planSha_.toStdString(), now(), options().programSha256);
     if (!s.ok()) return refuse(s.error().code, s.error().message);
     lastCode_.clear();
     state_->setText(tr("Approved: plan sha256 %1. Any send whose bytes differ from this plan is refused.").arg(planSha_));

@@ -490,6 +490,7 @@ backlog.mg_4148.ac01_playable_instruments	same test, same sources, runs in test-
 backlog.mg_4148.ac02_refusal_in_words	same test, same sources, runs in test-release	yes
 backlog.mg_4148.ac03_lead_and_unsteered_as_before	same test, same sources, runs in test-release	yes
 backlog.mg_4148.ac04_tuned_guitar	same test, same sources, runs in test-release	yes
+backlog.mg_4186.ac03_nothing_deleted	same test, same sources, runs in test-release	yes
 backlog.r8_003.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_003.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_004.ac01	same test, same sources, runs in test-release	yes
@@ -998,6 +999,8 @@ cli.mgl_gate_d1_compile	same test, same sources, runs in test-release	yes
 cli.mgl_gate_e1_analyze	same test, same sources, runs in test-release	yes
 cli.mgl_gate_e1_compile	same test, same sources, runs in test-release	yes
 cli.mgl_import	same test, same sources, runs in test-release	yes
+cli.mgl_import_abc_clef_octave	same test, same sources, runs in test-release	yes
+cli.mgl_import_abc_text_after_tune	same test, same sources, runs in test-release	yes
 cli.mgl_inspect	same test, same sources, runs in test-release	yes
 cli.mgl_inspect_semantic_error	same test, same sources, runs in test-release	yes
 cli.mgl_inspect_with_base	same test, same sources, runs in test-release	yes
