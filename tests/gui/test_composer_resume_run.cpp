@@ -4,6 +4,7 @@
 // recorded turn is sent twice, the propose tool's proposal is staged once, the Resume button follows the run's state.
 // Scripted mock provider only (isMock true): nothing is sent over any network.
 #include "mg_test_main.h"
+#include <QLabel>
 #include <QPushButton>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -186,15 +187,26 @@ private slots:
     void interruptedRunResumesAtTheNextTurn();
 };
 
+// MG-3947: a run over a song with a locked track is resumed over that lock too.
+// MG-4278: the panel of the resumed session names the engine that played, when the asked one cannot write the bass (seven semitones).
 void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn_data() {
-    QTest::addColumn<bool>("locked");  // MG-3947: a run over a song with a locked track is resumed over that lock too
+    QTest::addColumn<QString>("plan");
+    QTest::addColumn<bool>("swap");
+    QTest::addColumn<bool>("locked");
     QTest::addColumn<bool>("lockedAfterwards");
-    QTest::newRow("empty song") << false << false;
-    QTest::newRow("locked track") << true << false;
-    QTest::newRow("lock set after the interruption") << true << true;
+    const QString plain = QString::fromUtf8(kPlan);
+    const QString other = QString(plain).replace(QStringLiteral("ENGINE bass_root_fifth; ROLE bass"),
+                                                 QStringLiteral("ENGINE bass_walking; ROLE bass; REGISTER C2..G2"));
+    QTest::newRow("empty song") << plain << false << false << false;
+    QTest::newRow("locked track") << plain << false << true << false;
+    QTest::newRow("lock set after the interruption") << plain << false << true << true;
+    QTest::newRow("another engine") << other << true << false << false;
+    QTest::newRow("another engine, locked track") << other << true << true << false;
 }
 
 void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn() {
+    QFETCH(QString, plan);
+    QFETCH(bool, swap);
     QFETCH(bool, locked);
     QFETCH(bool, lockedAfterwards);
     QTemporaryDir dir;
@@ -223,7 +235,7 @@ void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn() {
         p.useTools = true;
         p.providerCalls = 32;
         p.roles = orch::aiSongSessionRoles();  // MG-614: the AI song flow's roles, kept in the resume record
-        QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), p, first), qPrintable(svc.statusText()));
+        QVERIFY2(svc.startFromPlanText(plan, p, first), qPrintable(svc.statusText()));
         run = svc.runId();
         QVERIFY(orch::validRoleLoopRunId(run.toStdString()));
         QTRY_VERIFY_WITH_TIMEOUT(first->blocked.load(), 120000);
@@ -306,6 +318,10 @@ void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn() {
     QCOMPARE(after.state, QStringLiteral("done"));
     ComposerSessionPanel view(&svc2);
     QVERIFY(!view.resumeButton()->isEnabled());
+    const auto* status = view.findChild<QLabel*>(QStringLiteral("sessionStatus"));  // MG-4278
+    QVERIFY(status);
+    if (!swap) QCOMPARE(status->text(), svc2.statusText());
+    else QVERIFY2(status->text().contains(QStringLiteral("BASS in section A (bars 1-4): bass_walking could not write it")), qPrintable(status->text()));
     // Resuming a finished run is refused and sends nothing.
     const int before = second->calls();
     QVERIFY(!svc2.resumeRun(second));

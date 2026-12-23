@@ -2154,6 +2154,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         j["proposal"] = Json(JsonObject{{"branch", Json(review)}, {"hash", Json(reviewHash)}, {"composed_branch", Json(rep.finalBranch)}});
         j["main_unchanged"] = mainUnchanged;
         j["provider_calls"] = rep.calls;
+        gen::addEngineSwaps(j, rep.engineSwaps);  // MG-4278
         if (!tempoNote.empty()) j["tempo_note"] = tempoNote;
         if (!unusedWords.empty()) {
             j["unused_words"] = Json::array();
@@ -2181,7 +2182,8 @@ int cmdCompose(Ctx& c, const Args& a) {
             c.out << "; " << rep.roundsRun << " of " << o.critiqueRounds << " rounds ran; " << rep.critiqueDetail;
         c.out << ")\n";
         if (!tempoNote.empty()) c.out << "note: " << tempoNote << "\n";
-        if (!unusedWords.empty()) c.out << "note: " << composer::unusedWordsText(unusedWords) << "\n";
+        if (!unusedWords.empty()) c.out << unusedWordsLine(unusedWords) << "\n";
+        c.out << gen::engineSwapLines(rep.engineSwaps);  // MG-4278
         c.out << "proposal on draft branch " << review << " (" << reviewHash.substr(0, 12) << "); main "
               << (mainUnchanged ? "unchanged" : "CHANGED") << "; no provider was contacted\n"
               << "listen: midigenesis_ws export " << dir << " --branch " << review << " --out FILE.mid; approve it in the studio to make it main\n";

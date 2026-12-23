@@ -807,6 +807,7 @@ int cmdPatch(const Args& a) {
     for (const auto& s : r.diff.planPaths) paths.push(Json(s));
     receipt["planPaths"] = paths;
     if (gen::padBassGuardOf(p->score).on) receipt["padBassRepairs"] = gen::padBassRepairsJson(r.padBassRepairs);  // MG-1544
+    gen::addEngineSwaps(receipt, r.engineSwaps);  // MG-4278
     std::cout << receipt.dump(2) << "\n";
     return 0;
 }
@@ -1013,6 +1014,7 @@ int cmdFill(const Args& a) {
     receipt["notesModified"] = static_cast<std::int64_t>(r.diff.notesModified.size());
     if (!dry && r.diff.notesAdded.size() + r.diff.notesRemoved.size() + r.diff.notesModified.size() > 0)  // MG-4264
         receipt["note"] = "the fill is only in the project file; the plan file is the plan without it, so compiling that plan gives the song without the fill";
+    gen::addEngineSwaps(receipt, r.engineSwaps);  // MG-4278
     std::cout << receipt.dump(2) << "\n";
     return 0;
 }

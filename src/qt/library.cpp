@@ -211,12 +211,14 @@ std::vector<BatchOutcome> runBatchExport(const std::vector<BatchItem>& items, co
         if (dirs[i].isEmpty()) continue;
         futures.push_back(QtConcurrent::run(&pool, [&, i] {
             if (cancel && cancel->load()) { out[i].error = "cancelled"; return; }
-            auto c = gen::composeSong(items[i].request);
+            gen::ComposeReport report;
+            auto c = gen::composeSong(items[i].request, &report);
             if (!c) { out[i].error = QString::fromStdString(c.error().message); return; }
             QFileInfo fi(dirs[i]);
             auto b = exporter::exportBundle(c.value(), &items[i].request, fi.absolutePath().toStdString(), fi.fileName().toStdString(), opt);
             if (!b) { out[i].error = QString::fromStdString(b.error().message); return; }
             out[i].ok = true;
+            out[i].engineSwaps = gen::engineSwaps(report);
             out[i].directory = QString::fromStdString(b.value().directory);
         }));
     }

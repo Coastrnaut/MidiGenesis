@@ -79,3 +79,17 @@ First the list and story 1; it already ends the false success in the tools. Then
 ## Phase 9: Convergence
 
 - [ ] T032 Show in the search that a version whose edit was refused gives no number (src/mcp/tools/evolution_tools.cpp, `carriedOut`), or record that no gene can lead to a refused edit, per SC-005 (partial)
+
+## Phase 10: The whole-song draft (fault found by the independent reader)
+
+**Goal**: `song.compose_draft` names the engine that played. **Independent test**: the cases `compose_draft` and `draft_review`. T033 before T034 to T036.
+
+- [ ] T033 [US1] Tests first in tests/core_standalone/engine_that_played_check.cpp, registered in tests/workspace_bridges.cmake: one draft with a swap, one without, one with review rounds, each with the content hash of before; a part that was not written; the bars a kept round wrote again (`compose_draft`, `draft_review`), and one entry when the same engine stands in again (`list`)
+- [ ] T034 [US1] The generator's report kept and the list of the proposed version in include/midigenesis/orchestration/full_song_workflow.h and src/orchestration/full_song_workflow.cpp; the bars of a kept round in durable_critique.h and .cpp; one entry for a repeated swap in src/generators/engine_swap.cpp
+- [ ] T035 [US1] List and number in the answer and its description in src/mcp/tools/song_workspace_tools.cpp
+- [ ] T036 Which version the list describes in docs/guides/engines.md
+- [ ] T037 Planted faults outside the repository: the generator's report not handed on, a kept round that changes nothing in the list, a part not written that is still told. Each must make `compose_draft` or `draft_review` fail
+
+## Phase 11: Convergence
+
+- [ ] T038 After a build, find a draft in which a kept review round changes a swap (new engine, or the swap gone) and show it through the tool; today the step is tested on the review itself and on the tool with a round in another section, per FR-004 (partial)

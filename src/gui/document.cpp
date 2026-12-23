@@ -815,12 +815,14 @@ StudioDocument::PlanStatus StudioDocument::planStatus() const {
 std::optional<bool> StudioDocument::stepGuard() const { return gen::newSongGuard(&comp_, padBassGuard_, guardNewSongs_); }
 
 bool StudioDocument::commitPlan(const QString& source, std::uint64_t seed, const QString& baseToken, const QString& label, QString* error) {
+    engineSwaps_.clear();  // MG-4278: what an earlier plan needed says nothing about this one
     if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("No song workspace is open."), error);
     if (!flushPending(error)) return false;
     ws::CompileRequest req{source.toStdString(), seed, baseToken.toStdString(), label.toStdString()};
     padBassRepairs_.clear();
     req.guardPadBass = stepGuard();  // MG-1544
     req.padBassRepairs = &padBassRepairs_;
+    req.engineSwaps = &engineSwaps_;
     auto r = ws::compilePlan(*ws_->bridge, req);
     if (!r.ok()) return fail(qs(r.error().code), qs(r.error().message), error);
     ok();

@@ -186,6 +186,8 @@ public:
     void waitForRun();
 
     QString statusText() const { return status_; }
+    // MG-4278: which engine played in the plan this session started from (or resumed) where the asked one could not; else empty.
+    QString engineNotice() const { return engineNotice_; }
     QString providerModeText() const { return providerMode_; }
     // MG-537: why a requested provider is not used in the current session ("Offline: ..."); empty otherwise.
     QString providerNotice() const { return providerNotice_; }
@@ -275,6 +277,7 @@ private:
         std::optional<bool> padBassGuard;  // MG-1544: the setting the run started with (unset: a record from before it)
     };
     bool planGuard_ = false;
+    QString engineNotice_;  // MG-4278
     std::string runId_;
     bool resuming_ = false;
     std::optional<ResumeRecord> resume_;
@@ -292,7 +295,7 @@ private:
     };
     std::optional<PlanOffer> offer_;
     std::optional<PlanOffer> planOfTheSong() const;
-    bool start(mgl::Project project, std::optional<orch::CompositionBrief> brief);
+    bool start(mgl::Project project, std::optional<orch::CompositionBrief> brief, const std::vector<gen::EngineSwap>& swaps = {});
     void chooseProvider(orch::SessionConfig& cfg);
     void runAsync();
     void afterDecision();

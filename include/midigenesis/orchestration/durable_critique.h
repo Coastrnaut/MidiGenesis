@@ -21,6 +21,7 @@
 
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/orchestration/critique_check_consistency.h"
 #include "midigenesis/orchestration/critique_iteration.h"
@@ -106,6 +107,9 @@ struct CritiqueLoopConfig {
     std::optional<mgl::Document> plan;  // plan for MG-202 transactions; default: the base envelope's plan
     IterationOptions options;           // maxRounds, margin, patience, critic, revision, seed (offline)
     std::vector<CritiqueException> exceptions;  // MG-2301: 0..16; a resumed loop must pass the recorded ones
+    // MG-4274: when set, the list of `base` on entry; each round this call keeps or replays writes its bars over in it. A loop
+    // that had already stopped replays nothing and leaves the list as it is.
+    std::vector<gen::EngineSwap>* engineSwaps = nullptr;
 };
 
 class DurableCritiqueLoop {

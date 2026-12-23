@@ -48,6 +48,7 @@ ContrastReport sectionContrast(const Document& doc, std::uint64_t seed) {
         r.diagnostics = ar.diagnostics;
         return r;
     }
+    r.engineSwaps = engineSwaps(compiled);
     const Composition& c = *compiled.composition;
     const int ppq = tl.timeline->ppq();
     std::vector<SectionContrast> sections;
@@ -115,7 +116,7 @@ std::string contrastText(const ContrastReport& r) {
         }
     }
     if (r.pairs.empty()) out += "no section pairs (the plan has fewer than two sections)\n";
-    return out;
+    return out + gen::engineSwapLines(r.engineSwaps);
 }
 
 Json contrastJson(const ContrastReport& r) {
@@ -151,6 +152,7 @@ Json contrastJson(const ContrastReport& r) {
     Json out = Json::object();
     out["seed"] = static_cast<std::int64_t>(r.seed);
     out["pairs"] = std::move(pairs);
+    gen::addEngineSwaps(out, r.engineSwaps);
     return out;
 }
 

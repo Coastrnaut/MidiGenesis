@@ -28,7 +28,7 @@ optional field; nothing stored is read differently or rewritten
 
 **Performance Goals**: no extra compile or engine run
 
-**Constraints**: notes, scores and order unchanged; answers without a swap byte for byte the same apart from the number 0; saved songs and
+**Constraints**: notes, scores and order unchanged; answers without a swap byte for byte the same apart from `engine_swap_count`; saved songs and
 pinned results unchanged; Qt-free core
 
 **Scale/Scope**: about 20 source files with a few lines each, 2 new source files, 2 new tests
@@ -64,7 +64,8 @@ include/midigenesis/mgl/compiler.h, src/mgl/compiler.cpp                       b
 include/midigenesis/mgl/transaction.h, src/mgl/transaction.cpp                 the swaps of the bars an edit wrote
 include/midigenesis/orchestration/workbench.h, src/orchestration/workbench.cpp the swaps of a loaded plan
 include/midigenesis/mcp/workspace.h, src/mcp/workspace.cpp                     kept with project, song, proposal and candidate
-src/mcp/tools/tool_support.h, workspace_tools, edit_tools, generator_tools, rhythm_tools, authoring_tools, evolution_tools (.cpp)
+include/midigenesis/orchestration/full_song_workflow.h, durable_critique.h, src/orchestration/ (same names) the whole-song draft and its review
+src/mcp/tools/tool_support.h, song_workspace_tools, workspace_tools, edit_tools, generator_tools, rhythm_tools, authoring_tools, evolution_tools (.cpp)
 src/cli/studio/studio_auto.cpp                                                 best of n
 include/midigenesis/evolution/evolution.h, src/evolution/evolution.cpp, campaign.cpp, staged_campaign.cpp
 include/midigenesis/evolution/comparative_benchmark.h, src/evolution/comparative_benchmark.cpp, lab_commands.cpp

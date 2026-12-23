@@ -153,9 +153,30 @@ one, and expect harmony-dependent engines to fail above both now and then. The f
 
 The assistant tools that make or change notes, `evolve.search`, `studio auto run --arm best-of-n`, campaigns, the offline benchmark and
 `studio lab arm` add the list `engine_swaps` when this happens. Each entry names the part, the section and its bars, the engine that was
-asked for, the engine that played (or `"silent": true`) and the reason. The assistant tools, the search and best of n also give the number,
+asked for, the engine that played (or `"silent": true`) and the reason. For `song.compose_draft` the list describes the proposed version, after
+its review rounds. The assistant tools, the search and best of n also give the number,
 `engine_swap_count`: 0 means that every asked engine played, and no number means that nobody looked. Campaign records, benchmark cells and
 `studio lab arm` have no number, because experiments compare them with earlier results; there an absent list means that nothing was switched.
+
+These commands give the same list and number:
+
+- `studio plan diff` and `studio plan apply`, `studio song create` (for the song and for each attempt) and `studio song status`.
+- `studio analyze --seeds` and `studio metrics --seeds`, as `engine_swaps_by_seed`, with one entry for each listed seed.
+- `midigenesis_ws compose`.
+- `midigenesis mgl patch`, `mgl fill`, `mgl fix-preview`, `mgl contrast` and `mgl effects`.
+
+Without `--json`, `midigenesis_ws compose`, `mgl fix-preview`, `mgl contrast` and `mgl effects` print one line for each switch, as do
+`midigenesis batch` and `midigenesis reproduce`. In `generate`, the line of a track names the asked engine as `strategy=` and, when they differ, the engines that played as `played=`; `silent` stands there when nobody
+could write a section. The other commands of `studio lab`, `studio analyze seeds` and `studio critique consistency` add the list without a number;
+the last two only for the seeds with a switch, so there a missing `engine_swaps_by_seed` means that nothing was switched.
+An AI role that checks or proposes a draft gets the list too.
+
+In the studio window a switch is named after a plan is applied in the plan editor or loaded in the composer workbench, when the workbench compares a
+proposal, behind the status of a composer session and behind each of its proposals. One message names at most three switches and says how many
+more there are.
+
+A saved song keeps the engine that was asked for, not the one that played: the engine of a track, and `engines` in `score.summary`, are the asked
+engines. The `engines` in the manifest of an exported package are the engines asked for too. So look at `engine_swaps` in the answer that made the notes. The studio shows a composer session that you open again without these notices.
 
 ## Optional language models (off by default)
 

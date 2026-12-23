@@ -15,6 +15,7 @@
 #include "midigenesis/export/ai_provenance.h"
 #include "midigenesis/export/audio.h"
 #include "midigenesis/export/musicxml_import.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/midi/smf.h"
 
@@ -308,7 +309,10 @@ Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* re
 // must hold name, version, soundfont.name, soundfont.sha256 and soundfont.version, and the renderer name, SoundFont name
 // and SHA-256 must equal the record's (contract specs/3483-mg-3483-bundle-renderer-identity/contracts).
 Status checkBundleFiles(const std::string& folder);
-struct ReproCheck { bool deterministic = false; bool identical = false; std::string reason; std::vector<std::string> missingAssets; };
+struct ReproCheck {
+    bool deterministic = false; bool identical = false; std::string reason; std::vector<std::string> missingAssets;
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4278: in the song made again
+};
 ReproCheck reproduce(const Json& manifest, const std::string& expectedMidiSha256);
 
 }  // namespace mg::exporter

@@ -106,9 +106,17 @@ set_tests_properties(core.mcp_session_song_mg3757 PROPERTIES PASS_REGULAR_EXPRES
 mg_test_program(mg_core_tests engine_that_played_check core_standalone/engine_that_played_check.cpp)
 target_link_libraries(engine_that_played_check PRIVATE mg_mcp mg_core)
 mg_apply_flags(engine_that_played_check)
-foreach(_case IN ITEMS list song_report one_section tools_song tools_project tools_silent tools_plain search_tool evolution benchmark)
+foreach(_case IN ITEMS list song_report one_section tools_song tools_project tools_silent tools_plain compose_draft draft_review search_tool evolution benchmark)
     add_test(NAME core.engine_that_played.${_case} COMMAND mg_core_tests engine_that_played_check ${_case})
     set_tests_properties(core.engine_that_played.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "engine_that_played_check ${_case}: OK" TIMEOUT 600)
+endforeach()
+# MG-4278: the callers of the compiler that read only its errors name the engine that played (Qt-free).
+mg_test_program(mg_core_tests engine_callers_check core_standalone/engine_callers_check.cpp)
+target_link_libraries(engine_callers_check PRIVATE mg_mcp mg_core)
+mg_apply_flags(engine_callers_check)
+foreach(_case IN ITEMS texts song_again same_list register_fix staged_change draft draft_without_notes experiments)
+    add_test(NAME core.engine_callers.${_case} COMMAND mg_core_tests engine_callers_check ${_case})
+    set_tests_properties(core.engine_callers.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "engine_callers_check ${_case}: OK" TIMEOUT 600)
 endforeach()
 # MG-2045: MCP score.motifs returns `shared` equal to the core shared-motif list of the same song (Qt-free).
 mg_test_program(mg_core_tests mcp_score_motifs_shared_check core_standalone/mcp_score_motifs_shared_check.cpp)

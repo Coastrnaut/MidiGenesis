@@ -24,6 +24,7 @@ pinned ones below. The list `engine_swaps` is there only when there is at least 
 | --- | --- | --- |
 | workspace.open_project, workspace.create_song, workspace.revise_song, workspace.commit_song | top of the answer | yes |
 | candidate.create, edit.preview, edit.apply, generator.apply, rhythm.apply, mgl.compile_candidate | top of the answer | yes |
+| song.compose_draft | top of the answer; for the version named by `proposal_branch` | yes |
 | evolve.search | in each gene of a version whose edit was carried out (`individuals[].genome[]`) and in each kept version (`stored[]`) | yes |
 | `studio auto run --arm best-of-n` | in each entry of `candidates` that was made, in the same entry of the run log, and at the top of the result for the winner; `studio auto status` repeats the winner's | yes |
 | campaign | `jobs/<id>/result.json`; staged campaign: `jobs/<id>/evolve.json` | no, pinned: absent list = none |
