@@ -89,9 +89,10 @@ The send itself checks the consent too, not only the window.
 - **FR-001**: A stored consent for Claude Code MUST count only when its fingerprint equals the fingerprint of today's consent text, filled with the
   version and the model that the entry names.
 - **FR-002**: A stored consent without a fingerprint MUST NOT count.
-- **FR-003**: When the consent does not count, the send window MUST ask with today's full text before any program is started, also before the usage
-  report is read.
-- **FR-004**: A refusal MUST start nothing, send nothing and store nothing.
+- **FR-003**: When the consent does not count, the send window MUST ask with today's full text before any program is started for this send (the earlier
+  `--version` and `--help` send nothing), also before the usage report is read.
+- **FR-004**: A refusal MUST start nothing and send nothing, and MUST store no yes and change no stored consent. A record without text (a line in
+  `outcomes.jsonl`, the send's entry in a draft) names the refusal.
 - **FR-005**: A yes MUST be stored with today's fingerprint, and the same text MUST NOT ask again, also after a restart.
 - **FR-006**: The checks inside the send itself MUST follow the same rule and refuse with `consent.required`.
 - **FR-007**: The rules for the version, the model and a withdrawn consent MUST stay as they are.

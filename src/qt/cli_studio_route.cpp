@@ -93,8 +93,8 @@ bool appendLine(const QString& file, const std::string& line) {
     return ok;
 }
 
-// MG-4067: a started send that returned no usable reply keeps what arrived in the song's provider folder (local, never in
-// the portable archive): a complete reply left unused by Cancel goes into the call's reply file, and the raw stream into
+// MG-4067: a started send that returned no usable reply keeps what arrived in the data folder, under the song's id (local, never
+// in the song or the portable archive): a complete reply left unused by Cancel goes into the call's reply file, and the raw stream into
 // the call's stream file. The call record names how the reply was kept and the stream file. Nothing is sent again.
 void keepCliReplyAndStream(CliSendOutcome& out, const ClaudeCodeCliProvider* cli, const Json& cell, const QString& folder) {
     JsonObject rec = out.callRecord.asObject();

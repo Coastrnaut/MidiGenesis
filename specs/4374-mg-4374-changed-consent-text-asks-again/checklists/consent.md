@@ -27,7 +27,7 @@ the specification judges them.
 ## Acceptance Criteria Quality
 
 - [ ] CHK009 Can each criterion be counted with a stand-in program? [Measurability, Spec §SC-001..003, §FR-011]
-- [ ] CHK010 Does each requirement have a scenario, a criterion or a named document? [Measurability, Spec §FR-001..011]
+- [ ] CHK010 Does each requirement have a scenario, a criterion or a named document? [Measurability, Spec §FR-001..012]
 
 ## Scenario and Edge Case Coverage
 

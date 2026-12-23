@@ -93,5 +93,5 @@ A batch from the command line runs as before, whichever mode is stored in the st
 
 - Whether the command line should follow the stored mode later is not decided here.
 - Known text in the program that goes too far: the tooltip of **Offline** in the Models panel ("Nothing leaves this computer ..."). It is reported to
-  the lead.
+  the lead. So is "Offline: nothing leaves this computer." on the page about what is sent and to whom.
 - Which public page names this behaviour: `docs/guides/ai-composer.md`, `docs/guides/privacy-security.md` and `docs/cli/README.md`. All three change.

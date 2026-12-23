@@ -29,7 +29,7 @@ the specification judges them.
 ## Acceptance Criteria Quality
 
 - [ ] CHK011 Can each part of the approved words be measured? [Measurability, Spec §SC-002, §SC-003]
-- [ ] CHK012 Does each requirement have a scenario, a criterion or a named document? [Measurability, Spec §FR-001..008]
+- [ ] CHK012 Does each requirement have a scenario, a criterion or a named document? [Measurability, Spec §FR-001..009]
 
 ## Scenario and Edge Case Coverage
 

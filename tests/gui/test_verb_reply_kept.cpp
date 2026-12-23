@@ -313,6 +313,13 @@ const QString kWhereAnswersAre = QStringLiteral("MidiGenesis stores each answer 
 const std::string kMarker = "MARKER OF AN ANSWER 4398";              // in the words before the chart
 const std::string kChartMarker = "# MARKER INSIDE THE CHART 4398";  // a comment: only a chart that is stored word for word keeps it
 
+// The chart of an answer, byte for byte: the text between the two marks.
+std::string chartIn(const std::string& answer) {
+    const std::string open = "BEGIN CHART\n";
+    const std::size_t from = answer.find(open), to = answer.find("END CHART");
+    return from == std::string::npos || to == std::string::npos ? std::string() : answer.substr(from + open.size(), to - from - open.size());
+}
+
 class NoCredentials : public qt::CredentialStore {
 public:
     std::optional<QString> read(const QString&) const override { return std::nullopt; }
@@ -854,7 +861,7 @@ void TestVerbReplyKept::appliedSongHoldsTheChartText() {
     const auto chartText = cp::chartSourceOf(scoreOf(song.value()));
     QVERIFY2(chartText.ok(), chartText.ok() ? "" : chartText.error().message.c_str());
     QVERIFY(chartText.value().find(kChartMarker) != std::string::npos);
-    QVERIFY(s.reply.find(chartText.value()) != std::string::npos);
+    QCOMPARE(chartText.value(), chartIn(s.reply));  // to the last line
     QVERIFY(chartText.value().find(kMarker) == std::string::npos);
 }
 
@@ -884,7 +891,7 @@ void TestVerbReplyKept::draftOfWriteHoldsTheChartText() {
     const auto chartText = cp::chartSourceOf(draft.value().envelope.score);
     QVERIFY2(chartText.ok(), chartText.ok() ? "" : qPrintable(panel.statusText()));
     QVERIFY(chartText.value().find(kChartMarker) != std::string::npos);
-    QVERIFY(reply.find(chartText.value()) != std::string::npos);
+    QCOMPARE(chartText.value(), chartIn(reply));  // to the last line
     QCOMPARE(dumpOf(*s.svc), before);  // not applied
 }
 

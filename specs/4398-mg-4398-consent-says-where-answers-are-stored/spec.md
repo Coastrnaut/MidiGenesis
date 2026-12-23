@@ -26,8 +26,8 @@ If a part of these words turns out to be untrue, the work stops and the lead is 
 
 No person was asked by this session. Each answer is the careful and reversible default.
 
-- Q: Where are the answers really stored? → A: In the program's data folder, under the song's internal id, on both studio ways (read in the code,
-  research.md section 1). The chart of an answer is also stored in the song (research.md section 2).
+- Q: Where are the answers really stored? → A: In the program's data folder, under the internal id of the song that was open at the send, on both studio
+  ways (read in the code, research.md section 1). In the window **New song with AI** that is a temporary song; the saved song has another id. The chart of an answer is also stored in the song (research.md section 2).
 - Q: Which parts of an answer are in the song before the person accepts them? → A: The chart that **Write** puts into a draft, the brief it was written
   from (also when the AI filled it in), and a changed section that waits as a candidate. A new song from the tab **AI verbs** puts nothing into the song
   before **Apply** (FR-009).
@@ -93,7 +93,8 @@ What they say holds for each action of the studio that this consent covers.
 - **FR-003**: The approved words MUST be true for every action of the studio that asks for this consent: the tab **AI verbs** and a new song with AI.
   "Delete the song" MUST hold for **Delete** in the library and for deleting the song's folder.
 - **FR-004**: A consent to the text without the sentence MUST ask again (through MG-4374).
-- **FR-005**: A refusal MUST start nothing, send nothing and store nothing.
+- **FR-005**: A refusal MUST start nothing and send nothing, and MUST store no answer and no consent. A record without text (a line in
+  `outcomes.jsonl`, the send's entry in a draft) names the refusal.
 - **FR-006**: The text that is sent, the limits and the place where answers are stored MUST NOT change.
 - **FR-007**: The privacy guide MUST say the same thing as the approved words, removal from the library included.
 - **FR-008**: The tests MUST use a stand-in for Claude Code; no real program and no provider.
@@ -102,7 +103,8 @@ What they say holds for each action of the studio that this consent covers.
 
 ### Key Entities
 
-- **Answer file**: the text of one answer, in the program's data folder, sorted by the song's internal id.
+- **Answer file**: the text of one answer, in the program's data folder, sorted by the internal id of the song that was open at
+  the send.
 
 ## Success Criteria *(mandatory)*
 
