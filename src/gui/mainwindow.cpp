@@ -180,7 +180,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     dropRetiredDockTabBars();  // the docks were tabified, split and moved above; no stale tab strip is shown with the window
     // MG-4379: damage that is met while the program runs, on any thread, is told in this window.
     qt::setSettingsDamageListener([w = QPointer<MainWindow>(this)](const qt::SettingsDamage& d) {
-        QMetaObject::invokeMethod(qApp, [w, text = d.text()] { if (w) w->tellSettingsDamage(text); }, Qt::QueuedConnection);
+        QMetaObject::invokeMethod(qApp, [w, d] { if (w && !w->closed_) w->tellSettingsDamage(d); }, Qt::QueuedConnection);
     });
 }
 
@@ -214,6 +214,7 @@ std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTes
         if (const auto damage = qt::copyDamagedSettings(o.settingsFile)) {
             if (o.settingsDamageTeller) o.settingsDamageTeller(damage->text());
             else QMessageBox::warning(nullptr, tr("Settings file damaged"), damage->text());
+            qt::settingsDamageShown(*damage);
         }
     auto w = std::make_unique<MainWindow>(o);
     w->show();
@@ -1325,19 +1326,22 @@ void MainWindow::saveLayout() {
     if (shell_) shell_->saveCurrentLayout();  // MG-395: the arrangement of the current workspace and level
     s->setValue("ui/theme", QString::fromUtf8(shell::themeChoiceId(themeChoice_).data()));  // MG-403: the choice, not the resolved theme
     s->setValue("ui/reducedMotion", reducedMotion_);
-    qt::markChosenNetworkMode(*s);  // MG-4379: settings of an earlier build get the mark beside their stored mode
+    qt::markChosenNetworkMode(*s);  // MG-4379: settings of an earlier build get the mark beside their stored mode, and the record
+    qt::recordStoredPrefs(*s);
     s->sync();
 }
 
-void MainWindow::tellSettingsDamage(const QString& text) {
+void MainWindow::tellSettingsDamage(const qt::SettingsDamage& damage) {
+    const QString text = damage.text();
     if (models_) models_->reloadProviderSettings();  // both pages show what has to be chosen or confirmed again
     if (providerStudio_) providerStudio_->readLostSettings();
+    statusBar()->showMessage(text);  // first: the hub notes every status text as an information, and the last notice of a text stays
     if (auto* hub = findChild<NotificationHub*>()) {
         auto n = mg::shell::statusNotice(text.toStdString());
         n.severity = mg::shell::Severity::Warning;
         hub->center().post(std::move(n));
     }
-    statusBar()->showMessage(text);
+    qt::settingsDamageShown(damage);
 }
 
 bool MainWindow::restoreLayout() {
@@ -2907,9 +2911,11 @@ void MainWindow::startBackups() {
     bp.keepScheduled = st->value("backup/keep", bp.keepScheduled).toInt();
     bp.quotaBytes = static_cast<std::uint64_t>(st->value("backup/quotaMiB", 1024).toLongLong()) << 20;
     bp.root = st->value("backup/root").toString().toStdString();
+    bp.deleteNothing = qt::backupSettingsLost(*st);  // MG-4379
     if (!doc_->configureBackups(bp)) {  // invalid settings: the documented defaults
         ws::BackupPolicy defaults;
         defaults.enabled = !doc_->workspaceReadOnly();
+        defaults.deleteNothing = bp.deleteNothing;
         (void)doc_->configureBackups(defaults);
     }
     (void)doc_->tickBackups();
@@ -3270,6 +3276,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
             st = doc_->shutdown(stopDispatch, &summary, true);
         }
         endOpenTour();
+        closed_ = true;  // MG-4379: damage met by this last write is told at the next start
         saveLayout();
         e->accept();
         return;
@@ -3285,6 +3292,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
     }
     doc_->clearJournal();  // clean shutdown; MG-345: only the journal this window wrote
     endOpenTour();
+    closed_ = true;
     saveLayout();
     e->accept();
 }

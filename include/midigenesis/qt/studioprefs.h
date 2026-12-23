@@ -67,6 +67,9 @@ StudioProviderPrefs loadStudioProviderPrefs(QSettings& s);
 // Never writes secrets. MG-4173: writeRetention false keeps the stored transcript retention as it is (another window may
 // have changed it); the person's confirm and decline answers (saveRetentionAnswer) are never touched here.
 void saveStudioProviderPrefs(QSettings& s, const StudioProviderPrefs& p, bool writeRetention = true);
+// MG-4379: at a normal close, records that the limits, the payload choice and the backup settings that are there were stored
+// (usersettings.h, storedRecord), for settings of an earlier version.
+void recordStoredPrefs(QSettings& s);
 
 // MG-4173: the transcript retention exactly as stored, for deleting. loadStudioProviderPrefs falls back to 0 ("off") for
 // anything it cannot use, and 0 deletes every transcript; expiry therefore reads with readStoredRetention and deletes

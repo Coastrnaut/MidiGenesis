@@ -130,6 +130,7 @@ Status StudioConnectCommitPort::storeKey(const std::string& key) {
         auto s = open();
         for (const auto& k : s->allKeys())
             if (isConnectSettingsKey(k)) previousSettings_[k] = s->value(k);
+        previousRecord_ = storedRecord(*s);
     }
     auto w = writeClaudeKey(*store_, target_, QString::fromStdString(key));
     if (!w.ok()) return Status::fail(w.error().code, w.error().message);
@@ -211,6 +212,7 @@ void StudioConnectCommitPort::rollback() {
         for (const auto& k : s->allKeys())
             if (isConnectSettingsKey(k) && !previousSettings_.count(k)) s->remove(k);
         for (const auto& [k, v] : previousSettings_) s->setValue(k, v);
+        setStoredRecord(*s, previousRecord_);  // MG-4379: a mode the connection had set first is "never chosen" again
         s->sync();
     }
     settingsWritten_ = false;

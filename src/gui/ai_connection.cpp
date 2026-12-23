@@ -1063,6 +1063,9 @@ QString StudioAiConnection::buildVerbApiRoute() {
     const qt::ProviderSettings ps = providerSettings();
     auto s = openSettings(settingsFile_);
     const qt::StudioProviderPrefs prefs = qt::loadStudioProviderPrefs(*s);
+    // MG-4379: the same rule and words as on every other paid way, and not "no cost limit is set".
+    if (prefs.limitLost() && !qt::endpointIsLoopback(ps.claudeEndpoint))
+        return verbApiProblem_ = QString::fromStdString(mg::ai::limitsUnconfirmedText(qt::lostLimitsText(prefs).toStdString()));
     mg::ai::apiroute::Options o;
     o.model = r.model.toStdString();
     o.keyLabel = "studio";  // the studio's chosen Claude account (MG-4281); the key itself is never written

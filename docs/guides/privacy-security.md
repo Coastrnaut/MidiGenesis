@@ -49,9 +49,15 @@ mode cannot be read, everything stays offline, Claude Code too. If a request, to
 request is sent until you check the values in the provider studio and press **Use these limits**; a free model on this
 computer goes on. If the choice below cannot be read, the payload is shown. If the settings file itself is damaged, the
 studio first keeps a copy beside it (`.damaged-1`, `.damaged-2` and so on; an earlier copy is never replaced) and tells you.
-Then it writes the file anew, and you choose the mode, the limits, the payload choice and the transcript time again. If no
-copy can be made, the file is left as it is. A new installation, and settings of an earlier version, need nothing from you.
-If the whole file is missing, the studio cannot tell that from a new installation.
+Then it writes the file anew, and you choose the mode, the limits, the payload choice and the transcript time again (type the
+number of days, also when it is the one shown). If the damage happens while the studio is open, the copy is made first and the
+window shows a warning; if it is met while the studio closes, you are told at the next start. If no copy can be made, the file
+is left as it is and your changes are not kept. The copy holds everything your settings held; it stays on this computer, and only
+you delete it. While the backup settings of your songs cannot be read, no song backup is deleted.
+A file that was cut off counts as damaged. So that a missing line is never taken for "never set", the studio also keeps a small
+record beside the settings (`.stored`, on Windows a value in the registry). It holds only the names of what you once set, no
+values. If you delete the settings but not this record, you choose the mode and confirm the limits again. A new installation, and
+settings of an earlier version, need nothing from you.
 
 **Show the payload before sending** in the provider studio covers only **Check status** and the test batch of the same window. There
 you see the exact bytes; if anything differs at the moment of sending, nothing is sent. Everything a model returns is untrusted: answers that call a tool not offered,

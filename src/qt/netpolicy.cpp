@@ -238,7 +238,7 @@ bool networkModeStored(QSettings& st) { return st.contains("network/mode") || ne
 
 bool networkModeLost(QSettings& st) {
     if (st.status() != QSettings::NoError || settingsTextDamaged(st) || st.contains(kModeLostKey)) return true;
-    if (!st.contains("network/mode")) return st.contains(kModeChosenKey);
+    if (!st.contains("network/mode")) return st.contains(kModeChosenKey) || storedRecord(st).contains(kStoredMode);
     const QString mode = st.value("network/mode").toString();
     return mode != "offline" && mode != "local" && mode != "remote";
 }
@@ -248,7 +248,9 @@ QString networkModeLostText() {
 }
 
 void markChosenNetworkMode(QSettings& st) {
-    if (st.contains("network/mode") && !networkModeLost(st)) st.setValue(kModeChosenKey, true);
+    if (settingsLeftAlone() || !st.contains("network/mode") || networkModeLost(st)) return;
+    recordStored(st, {kStoredMode});
+    st.setValue(kModeChosenKey, true);
 }
 
 void saveNetworkLists(QSettings& st, const NetworkSettings& n) {
@@ -263,6 +265,7 @@ void saveNetworkLists(QSettings& st, const NetworkSettings& n) {
 
 void saveNetworkSettings(QSettings& st, const NetworkSettings& n) {
     if (!n.modeLost || n.mode != NetworkMode::Offline) {
+        recordStored(st, {kStoredMode});  // before the mode itself: a stop between the two reads strictly
         st.setValue("network/mode", networkModeName(n.mode));
         st.setValue(kModeChosenKey, true);
         st.remove(kModeLostKey);

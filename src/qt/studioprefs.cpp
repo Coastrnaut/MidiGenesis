@@ -2,6 +2,7 @@
 #include "midigenesis/qt/studioprefs.h"
 
 #include <QRegularExpression>
+#include <algorithm>
 #include <cmath>
 #include <type_traits>
 
@@ -91,13 +92,14 @@ Result<bool> validateStudioProviderPrefs(const StudioProviderPrefs& p) {
 StudioProviderPrefs loadStudioProviderPrefs(QSettings& s) {
     StudioProviderPrefs p;
     const bool damaged = s.status() != QSettings::NoError || settingsTextDamaged(s);
+    const QStringList record = storedRecord(s);
     s.beginGroup(kGroup);
     p.unconfirmed = markedLost(s);
     if (damaged) {
         loseEveryLimit(p);
         lose(p, kLostPayload);
     }
-    const bool known = damaged || !p.unconfirmed.isEmpty() || everStored(s);
+    const bool known = damaged || !p.unconfirmed.isEmpty() || everStored(s) || record.contains(kStoredLimits);
     const auto version = s.contains("version") ? wholeNumber(s.value("version")) : std::optional<int>(kStudioPrefsVersion);
     if (!version || *version != kStudioPrefsVersion) {
         s.endGroup();
@@ -133,13 +135,24 @@ StudioProviderPrefs loadStudioProviderPrefs(QSettings& s) {
     // MG-4379: "show the payload" is lost when its value makes no sense, or when its line is gone although a line that was added
     // later is there. Without that later line the settings may be older than the choice (before MG-487): off, as before.
     if (const auto on = storedYesNo(s.value("inspectPayload"))) p.inspectPayload = *on;
-    else if (s.contains("inspectPayload") || s.contains("allowUnpricedBillable")) lose(p, kLostPayload);
+    else if (s.contains("inspectPayload") || s.contains("allowUnpricedBillable") || record.contains(kStoredPayload)) lose(p, kLostPayload);
     if (p.unconfirmed.contains(kLostPayload)) p.inspectPayload = true;
     s.endGroup();
     return p;
 }
 
+void recordStoredPrefs(QSettings& s) {
+    const StudioProviderPrefs p = loadStudioProviderPrefs(s);
+    QStringList there;
+    if (s.contains("studio/version") && !p.limitLost()) there << kStoredLimits;
+    if (s.contains("studio/inspectPayload") && !p.unconfirmed.contains(kLostPayload)) there << kStoredPayload;
+    const QStringList keys = s.allKeys();
+    if (std::any_of(keys.begin(), keys.end(), [](const QString& k) { return k.startsWith("backup/"); })) there << kStoredBackup;
+    if (!there.isEmpty()) recordStored(s, there);
+}
+
 void saveStudioProviderPrefs(QSettings& s, const StudioProviderPrefs& p, bool writeRetention) {
+    recordStored(s, {kStoredLimits, kStoredPayload});  // before the values themselves: a stop between the two reads strictly
     s.beginGroup(kGroup);
     s.setValue("version", kStudioPrefsVersion);
     s.setValue("mockMode", p.mockMode);
