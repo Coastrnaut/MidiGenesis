@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 (open: no run allowed now; the compile path only gains an evidence field, see converge) Record the before-hashes of the notes of the 21 tracked plans with a goal (research R5), made with the read-only drop build-proto-37b6567bed `mgl compile`, as a table in tests/core_standalone/mg4137_cadence_names_check.cpp
+- [X] T001 (recorded in tests/fixtures/mgl/mg4137/base-hashes.tsv with the gated fb5dd0b012 programs; compared by the CLI test) Record the before-hashes of the notes of the 21 tracked plans with a goal (research R5), made with the read-only drop build-proto-37b6567bed `mgl compile`, as a table in tests/core_standalone/mg4137_cadence_names_check.cpp
 
 ## Phase 2: Foundational
 

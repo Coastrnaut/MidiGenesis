@@ -207,14 +207,19 @@ int ac04(const std::string& root) {
         auto parsed = parseAny(ss.str());
         CHECK_MSG(parsed.ok(), rel);
         const SemanticResult check = validateSemantics(*parsed.document);
-        CHECK_MSG(withCode(check.diagnostics).empty(), rel + ": " + withCode(check.diagnostics)[0].message);
+        // the two format fixtures already carry a numeral mismatch at fb5dd0b012 (iv -> V7/V under HALF): unchanged, an error
+        const bool knownNumeral = rel.find("/format/extended.") != std::string::npos;
+        const auto found = withCode(check.diagnostics);
+        CHECK_MSG(found.size() == (knownNumeral ? 1u : 0u), rel + ": " + std::to_string(found.size()) + " cadence findings");
+        CHECK_MSG(!knownNumeral || (found[0].severity == Severity::Error && found[0].message.find("iv -> V7/V is not a cadence") != std::string::npos), rel);
         CompileOptions o;
         o.seed = 3;
         const CompileResult song = compile(*parsed.document, o);
         if (song.ok()) ++compiled;
-        CHECK_MSG(withCode(song.diagnostics).empty(), rel);
+        CHECK_MSG(withCode(song.diagnostics).size() == (knownNumeral ? 1u : 0u), rel);
     }
-    std::printf("ac04: %zu committed plans with a goal, %d compile, 0 cadence findings\n", kCommitted.size(), compiled);
+    CHECK(compiled == 19);  // as at fb5dd0b012 (tests/fixtures/mgl/mg4137/base-hashes.tsv); the notes are compared by cli.mg4137_cadence_names
+    std::printf("ac04: %zu committed plans with a goal, %d compile, no new cadence finding\n", kCommitted.size(), compiled);
     // planted: one committed plan with its goal moved to a chord pair that is not a cadence gets the finding
     const Made moved = make(plan("D_MAJOR", "SECTION A 4 BARS", "HARMONY chorus { IV | I | vi | V; CADENCE HALF AT BAR 3 }"));
     CHECK(moved.doc && withCode(moved.check.diagnostics).size() == 1);

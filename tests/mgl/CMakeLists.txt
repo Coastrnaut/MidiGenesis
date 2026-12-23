@@ -720,7 +720,7 @@ foreach(_mg4137_case IN ITEMS ac01 ac02 ac03 ac04)
     add_test(NAME mgl.mg4137_cadence_names.${_mg4137_case} COMMAND mg_core_tests mg4137_cadence_names_check ${_mg4137_case} "${PROJECT_SOURCE_DIR}")
     set_tests_properties(mgl.mg4137_cadence_names.${_mg4137_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4137_cadence_names_check ${_mg4137_case}: OK" TIMEOUT 300)
 endforeach()
-add_test(NAME cli.mg4137_cadence_names COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/mg4137_cadence_names"
+add_test(NAME cli.mg4137_cadence_names COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/mg4137_cadence_names" "-DROOT=${PROJECT_SOURCE_DIR}"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mg4137_cadence_names.cmake")
 set_tests_properties(cli.mg4137_cadence_names PROPERTIES PASS_REGULAR_EXPRESSION "mg4137_cadence_names: OK" TIMEOUT 600)
 mg_mgl_cli(effects_text 0 "mgl|effects|${MG_MGL_FX}/arrange/energy.mgl" "-DREGEX=section LOW: ENERGY 0.2: .* change ")

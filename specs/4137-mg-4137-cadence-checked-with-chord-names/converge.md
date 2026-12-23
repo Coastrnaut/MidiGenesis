@@ -21,6 +21,8 @@ assertion must refuse.
 Old expectation changed: tests/unit/test_mgl_harmony.cpp cadenceGoals (MG-152 said names are "not checked"); coverage
 text src/mgl/coverage.cpp:85 and its generated matrix.
 
-Open: AC-4 byte proof. No run was allowed, so the MIDI hashes of the 21 plans before and after were not compared. The
-compiler change is one evidence field; record the hashes at the combined build (main binary against this branch).
+AC-4 base side recorded: tests/fixtures/mgl/mg4137/base-hashes.tsv, made with the gated fb5dd0b012 programs
+(MidiGenesis-tmp/studio-fb5dd0b012, `mgl compile <plan> --seed 3`): 19 compile, the two format fixtures are refused there
+by a numeral mismatch (iv -> V7/V under HALF) and stay refused. cli.mg4137_cadence_names compares exit and MIDI sha256
+for all 21; ac04 expects exactly those two numeral findings and 19 compiles. Run waits for the combined build.
 Registry: `mgl.harm.cadence_mismatch` row stays severity error (its census seed uses numerals); the named form warns.

@@ -153,4 +153,7 @@ mismatch.
 - No MGL grammar or schema change; no new diagnostic code; `instrumentForTrack` and other frozen items untouched. The
   registry row of `mgl.harm.cadence_mismatch` keeps severity error (its census seed uses numerals); the warning form for
   names is named in the hint and in this spec.
+- This id replaces MG-152's old expectation that absolute chords carry a cadence goal "as intent (not checked)"
+  (tests/unit/test_mgl_harmony.cpp cadenceGoals, MG-152 plan "if both are roman numerals"): chord names are checked
+  from MG-4137 on (lead 2026-12-22).
 - The finding wording for names uses the names as written ("Dm -> F is not a cadence").
