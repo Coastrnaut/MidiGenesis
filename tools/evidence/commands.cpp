@@ -69,6 +69,7 @@ std::vector<Command> builtinCommands() {
     all.push_back(refusalClassesCommand());  // MG-1352 (refusal_classes.cpp)
     all.push_back(armRegistrationCommand());  // MG-1340 (arm_registration.cpp)
     all.push_back(recordScanCommand());       // MG-1324 (record_scan.cpp)
+    all.push_back(benchPresentCommand());     // MG-1354 (bench_present.cpp)
     return all;
 }
 
