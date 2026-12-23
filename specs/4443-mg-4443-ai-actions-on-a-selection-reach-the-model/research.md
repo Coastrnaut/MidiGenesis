@@ -50,6 +50,9 @@ the same callers.
 - **Closing uses MG-4399's words.** MG-4441 (branch `feat/mg-4434-close-keeps-the-song`) makes them the rule for every paid request. Its table says "as today" for these actions, because they
   could not send. After this feature that row says "asks".
 
+- **The network switched off between two alternatives** needs no new code: the chain judges each request by the stored network settings (MG-4227) and refuses the next one before it is sent.
+  A test shows it.
+
 ## 4. Merging with MG-4441
 
 Both change `MainWindow::mayStopSessionRequest`. MG-4441 replaces its condition by a list of places. An action window belongs in that list: `requestRuns()`, `paidRequestRuns()`,

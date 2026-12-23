@@ -11,6 +11,7 @@
 
 ## Phase 2: Foundation
 
+- [ ] T002a Let actionsReachTheModel go on to Vary and Revise when an earlier action is red, in tests/gui/test_mg4443_actions_reach_the_model.cpp, so that a red run names all three
 - [ ] T003 [P] Give `runOffUiThread` the events that are handled meanwhile, default as today, in src/gui/off_ui_thread.h
 - [ ] T004 [P] Add `ContextProviderCall::onRequest` as the last member, and the code `ctx.cancelled`, in include/midigenesis/orchestration/contextual_actions.h
 - [ ] T005 Move the hooks of the stand-ins that touch the song file to the window's thread in tests/gui/test_mg4400_earlier_answers_listed.cpp and tests/gui/test_mg4048_vary_keeps_paid.cpp
@@ -45,7 +46,7 @@
 
 ## Phase 7: Finish
 
-- [ ] T014 [P] Describe progress, Cancel and closing in docs/guides/ai-composer.md and docs/guides/quickstart.md
+- [ ] T014 [P] Describe progress, Cancel and closing in docs/guides/ai-composer.md and docs/guides/quickstart.md, and list the new controls in tools/repo_check/data/ux/capability-map.md
 - [ ] T015 Write one planted fault per rule as a patch outside the repository, and check that each applies and compiles
 - [ ] T016 Check the syntax of every changed source file
 - [ ] T017 Build `mg_studio_tests` and run the tests named in quickstart.md: all green

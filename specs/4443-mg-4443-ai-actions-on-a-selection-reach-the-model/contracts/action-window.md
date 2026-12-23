@@ -3,7 +3,7 @@
 | Part | Object name | Words |
 |---|---|---|
 | Status | `contextActionStatus` | Asking the model for alternative 2 of 3. Each answer is stored as soon as it arrives. |
-| Progress | `contextActionProgress` | a moving bar, accessible name "The model is working" |
+| Progress | `contextActionProgress` | how many of the alternatives have ended, "1 of 3"; accessible name "Alternatives that have ended". No moving bar, so nothing moves with reduced motion |
 | Time | `contextActionElapsed` | 1:05 |
 | Button | `contextActionCancel` | Cancel request |
 | Status after Cancel | `contextActionStatus` | Cancelling. An answer that still arrives is stored; nothing more is sent. |
