@@ -78,6 +78,9 @@ are byte-identical to the stored ones.
 - Several kinds changed at once: the reason names each, in a fixed order.
 - A later note change: refused as today (the reason says "notes").
 - A change that is undone again before Undo (the song is back at the candidate's result): Undo works.
+- A later change of the intent constraints, or of the plan, after Apply: refused, named "intent constraints" or "plan"
+  (Undo would write the old ones back). Taken back before Undo: Undo works.
+- An edit made just before the click and not yet saved: stored first, then judged (FR-007).
 - Undo of a candidate that was never applied: refused with `candidate.stale` as today ("the song is not at this
   candidate's result").
 - A change only to the song's id counter (no content change) is not a change (Clarifications).
@@ -89,10 +92,11 @@ are byte-identical to the stored ones.
 
 - **FR-001**: Undo of an applied candidate MUST be refused with `candidate.stale` when the current song differs from the
   candidate's result in anything (notes, articulation, controllers and bends, tempo or metre, key, sections, chords,
-  tracks, locks, song metadata), not only in notes.
+  tracks, locks, song metadata), not only in notes, and also when what Apply wrote besides the song (the plan and the
+  intent constraints, which Undo writes back as well) has changed since.
 - **FR-002**: The refusal reason MUST name what differs, from a fixed list of words in a fixed order: notes,
-  articulation, controllers, tempo or metre, key, sections, chords, tracks, locks, other; and MUST say that nothing was
-  changed.
+  articulation, controllers, tempo or metre, key, sections, chords, tracks, locks, other, plan, intent constraints; and
+  MUST say that nothing was changed.
 - **FR-003**: Without a later change, Undo MUST work as today: the song is back at the version before Apply.
 - **FR-004**: The check before Apply MUST use the same rule against the candidate's base: a current song that differs
   from the base in any such field is refused with `candidate.stale` naming what differs.
@@ -100,6 +104,10 @@ are byte-identical to the stored ones.
   base hash and result hash are not recomputed or rewritten.
 - **FR-006**: The Kept candidates tab MUST show the refusal with its code and reason. The command line has no Apply or
   Undo of kept candidates; where it keeps candidates (`studio chart patch`) it uses the same whole-song rule.
+- **FR-007**: Before Apply or Undo in the Kept candidates tab writes the song, the person's pending edits MUST be stored
+  first, so they are judged by FR-001 and FR-004 and never written over or thrown away; when they cannot be stored,
+  Apply or Undo MUST NOT run and the tab says why ("... Nothing was changed."). Discard writes no song and keeps pending
+  edits as they are.
 
 ### Key Entities
 
@@ -115,6 +123,8 @@ are byte-identical to the stored ones.
 - **SC-002**: Undo directly after Apply restores the version before Apply (as today).
 - **SC-003**: The planted fault "today's note-only comparison" makes the tests fail.
 - **SC-004**: A record from before the change restores with the same id and hashes, byte for byte.
+- **SC-005**: In the studio window, an edit made just before Undo or Apply (still waiting to be saved) is in the stored
+  song afterwards, and the click is refused with its reason (1 of 1 for each button).
 
 ## Assumptions
 
