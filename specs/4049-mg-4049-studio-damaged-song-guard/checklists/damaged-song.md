@@ -42,6 +42,7 @@
 - [x] CHK017 Is the shared-file constraint (document.cpp, mainwindow) recorded with how it is met? [Dependency, plan Constraints]
 - [x] CHK018 Is the dependency on MG-564 and the reuse of existing restore/recovery actions recorded? [Dependency, Spec §Input, §Assumptions]
 - [x] CHK019 Is the person's-way test required (window offscreen, a damaged folder the test makes)? [Coverage, Spec §FR-008; plan Testing]
+- [ ] CHK020 Which public page names this behaviour, and does it change with this feature? (open: added by the record builder, PM rule of 2026-12-23; a reader answers it)
 
 ## Notes
 
