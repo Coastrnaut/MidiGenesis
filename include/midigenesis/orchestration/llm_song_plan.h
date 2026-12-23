@@ -260,6 +260,8 @@ struct LlmPlanCheck {
 };
 LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base);
 LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, const PlanCheckOptions& options);
+// MG-4149: the options of every local check of a repaired plan (the repair field, repairRefused, stageRefusedFix).
+PlanCheckOptions repairCheckOptions(std::vector<std::string> artistDenyList);
 // The lint report as repair-turn text: "Lint report (MG-619): N errors, M warnings", then up to `maxFindings`
 // formatLintFinding lines, the count left out and the skipped rules; at most kMaxPlanLintTextBytes.
 std::string planLintText(const mgl::LintReport& report, std::size_t maxFindings = kMaxPlanLintFindingsInRepair);

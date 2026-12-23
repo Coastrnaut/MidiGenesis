@@ -41,6 +41,7 @@
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/name_list.h"
 #include "midigenesis/workspace/plan_bridge.h"
 
 namespace mg::studio {
@@ -527,6 +528,21 @@ R cmdSongCreate(Invocation& inv) {
             outcome = o.value();
             out["fallback"]["reason"] = std::string(kOfflineDefault);
         } else {
+            // MG-4149: the person's private name list; one that cannot be read stops the request before it is recorded.
+            auto list = ws::readNameList();
+            if (!list.ok()) {
+                Json er = Json::object();
+                er["draft"] = draft;
+                er["step"] = "brief";
+                er["calls"] = 0;
+                er["fallback"] = Json::object();
+                er["fallback"]["used"] = false;
+                er["fallback"]["reason"] = "the name list cannot be read";
+                inv.errorResult = er;
+                return fail("studio.validation.name_list", list.error().message);
+            }
+            if (list.value().present) out["names_checked"] = static_cast<std::int64_t>(list.value().names.size());
+            planner.setArtistDenyList(std::move(list.value().names));
             const std::string model = prm["model"].isString() ? prm["model"].asString() : std::string(kDefaultRequestModel);
             const std::string session = prm["session"].isString() ? prm["session"].asString() : std::string(kDefaultBudgetSession);
             orch::PlanProviderLabel who = orch::labelOf(*prov.provider, model);
@@ -606,6 +622,7 @@ R cmdSongCreate(Invocation& inv) {
                     er["fallback"]["used"] = false;
                     er["fallback"]["reason"] = "the model's plan was refused: " + codes;
                     er["refused_plan"] = rec["refused_plan"];  // MG-2870
+                    if (list.value().present) er["names_checked"] = out["names_checked"];  // MG-4149
                     auto head = svc.snapshot(draft);
                     er["retained"] = retainedJson(draft, rec["reached"].isString() ? rec["reached"].asString() : std::string(),
                                                   head.ok() ? head->revision.id.str() : std::string());
@@ -939,6 +956,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "revision": {"type": "object", "description": "branch, id, content_hash of the draft head"},
     "provider": {"type": "object", "description": "class, name, is_mock (absent offline)"},
     "fallback": {"type": "object", "required": ["used"], "properties": {"used": {"type": "boolean"}}},
+    "names_checked": {"type": "integer", "description": "how many names of the person's private name list the plan was checked for (absent without a list; also in the error result of a refused plan)"},
     "genre": {"type": "object", "required": ["requested", "used", "fallback_announced", "default", "available"], "properties": {
         "requested": {"type": "string"}, "used": {"type": "string"}, "fallback_announced": {"type": "boolean"}, "default": {"type": "string"},
         "available": {"type": "array", "items": {"type": "string"}}}},

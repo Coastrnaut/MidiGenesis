@@ -30,24 +30,6 @@ namespace {
 
 Error err(std::string code, std::string message) { return Error{std::move(code), std::move(message)}; }
 
-// Environment text as a path (wide on Windows, so non-ASCII folders survive).
-std::optional<fs::path> envPath(const char* name) {
-#ifdef _WIN32
-    std::wstring wname(name, name + std::char_traits<char>::length(name));
-    wchar_t* v = nullptr;
-    std::size_t n = 0;
-    if (_wdupenv_s(&v, &n, wname.c_str()) != 0 || !v) return std::nullopt;
-    fs::path p(v);
-    std::free(v);
-    if (p.empty()) return std::nullopt;
-    return p;
-#else
-    const char* v = std::getenv(name);
-    if (!v || !*v) return std::nullopt;
-    return fs::path(v);
-#endif
-}
-
 bool validScope(std::string_view s) { return s == "mock" || s == "replay"; }
 bool validActor(std::string_view s) { return s == "cli" || s == "studio"; }
 bool validSource(std::string_view s) { return s == "recorded" || s == "imported"; }
@@ -202,12 +184,34 @@ bool ConsentSnapshot::hasImport(std::string_view item) const {
     return std::any_of(imports.begin(), imports.end(), [&](const ConsentImportMarker& m) { return m.item == item; });
 }
 
+// Wide on Windows, so non-ASCII folders survive.
+std::optional<fs::path> environmentPath(const char* name) {
+#ifdef _WIN32
+    std::wstring wname(name, name + std::char_traits<char>::length(name));
+    wchar_t* v = nullptr;
+    std::size_t n = 0;
+    if (_wdupenv_s(&v, &n, wname.c_str()) != 0 || !v) return std::nullopt;
+    fs::path p(v);
+    std::free(v);
+    if (p.empty()) return std::nullopt;
+    return p;
+#else
+    const char* v = std::getenv(name);
+    if (!v || !*v) return std::nullopt;
+    return fs::path(v);
+#endif
+}
+
+fs::path userSettingsFolder() {
+    for (const char* name : {"APPDATA", "LOCALAPPDATA", "HOME"})
+        if (auto base = environmentPath(name)) return *base / "MidiGenesis";
+    return fs::path("MidiGenesis");
+}
+
 fs::path resolveConsentStorePath(const std::string& settingsFileUtf8) {
     if (!settingsFileUtf8.empty()) return pathFromUtf8(settingsFileUtf8).parent_path() / kConsentStoreFileName;
-    if (auto p = envPath(kConsentStoreEnv)) return *p;
-    for (const char* name : {"APPDATA", "LOCALAPPDATA", "HOME"})
-        if (auto base = envPath(name)) return *base / "MidiGenesis" / kConsentStoreFileName;
-    return fs::path("MidiGenesis") / kConsentStoreFileName;
+    if (auto p = environmentPath(kConsentStoreEnv)) return *p;
+    return userSettingsFolder() / kConsentStoreFileName;
 }
 
 ConsentStoreFile::ConsentStoreFile(fs::path path, ConsentStoreOptions options) : path_(std::move(path)), options_(options) {}

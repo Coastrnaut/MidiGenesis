@@ -652,6 +652,12 @@ std::vector<PlanValueDecision> planValueDecisionsFromJson(const Json& a) {
     return out;
 }
 
+PlanCheckOptions repairCheckOptions(std::vector<std::string> artistDenyList) {
+    PlanCheckOptions options;
+    options.artistDenyList = std::move(artistDenyList);
+    return options;
+}
+
 LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base) { return checkLlmPlanReply(reply, base, PlanCheckOptions{}); }
 
 LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, const PlanCheckOptions& options) {
@@ -1104,9 +1110,7 @@ Result<StagedPlanFix> SongSessionPlanner::stageRefusedFix(std::string_view attem
     out.text = std::move(fixed).take();
     out.refusedHash = ws::contentHash(ws::BlobKind::Draft, view.refusedMgl);
     out.stagedHash = ws::contentHash(ws::BlobKind::Draft, out.text);
-    PlanCheckOptions options;
-    options.artistDenyList = artistDenyList_;  // the same checks as the person's repair
-    out.passes = checkLlmPlanReply(out.text, base, options).ok;
+    out.passes = checkLlmPlanReply(out.text, base, repairCheckOptions(artistDenyList_)).ok;  // the same checks as the person's repair
 
     auto eid = ids_->next<ws::IdKind::Event>();
     if (!eid.ok()) return eid.error();
@@ -1143,9 +1147,7 @@ Result<LlmPlanOutcome> SongSessionPlanner::repairRefused(std::string_view attemp
 
     // Checked locally with the same checks as a model reply; nothing is sent.
     const std::string edit(text);
-    PlanCheckOptions editOptions;
-    editOptions.artistDenyList = artistDenyList_;  // MG-1977: the person's repair of a refused plan is scanned too
-    auto check = checkLlmPlanReply(edit, base, editOptions);
+    auto check = checkLlmPlanReply(edit, base, repairCheckOptions(artistDenyList_));  // MG-1977: scanned for names, too
     LlmPlanOutcome out;
     out.attempt = view.attempt;
     out.provenance = view.provenance;

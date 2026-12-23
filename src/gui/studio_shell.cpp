@@ -1151,6 +1151,7 @@ void StudioShell::consolidateDocks() {
         ComposerSessionService* composerService = w_->composerSession() ? w_->composerSession()->service() : nullptr;
         auto* flow = new AiSongFlow(w_->document(), composerService, w_);
         flow->setObjectName(QStringLiteral("aiSongFlow"));
+        flow->setSettingsFile(w_->opt_.settingsFile);  // MG-4149: the name list lies beside it
         aiFlow_ = flow;
         auto* flowPanel = new AiSongFlowPanel(flow, composer);
         addTab(flowPanel, "ai_song", tr("Compose with AI"));
