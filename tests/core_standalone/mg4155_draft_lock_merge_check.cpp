@@ -225,48 +225,57 @@ int checkNamed() {
     return 0;
 }
 
-// T011 (FR-002, the answer clause): an answer that takes the draft's value comes with the song's lock flag. The common version has a
-// Lead note locked; the song unlocked it; the draft unlocked it too and raised it. The note is a both_changed conflict; the answer
-// "take the draft's" is stored, and the note stays unlocked. Planted fault PF-2: the answer with the common version's flag (what
-// keepLocksOfCommon did before T011) is refused at apply.
+// T011/T013 (FR-002, the answer clause): an answer to a conflict comes with the song's lock flag. The common version has a Lead
+// note locked; the song unlocked it; the draft unlocked it too, raised it and raised another note. The note is a both_changed
+// conflict. Both answers that bring a value from elsewhere, "take the draft's" (T011) and "take the common version's" (T013, found
+// by the reader: the common value carries the common lock), are stored through the studio window's commit, and the note stays
+// unlocked. Planted fault PF-2: the answer with the common version's flag (what keepLocksOfCommon and resolveConflicts did before) is
+// refused at apply.
 int checkAnswerKeepsSongFlag() {
-    MemoryWorkspaceStore store;
-    auto svc = WorkspaceService::create(store, "answer flag").take();
-    Composition c = song();
-    const StableId note = c.tracks[1].notes[2].id;
-    CHECK(commitOn(svc, "main", c, ChangeKind::ManualEdit));
-    c.tracks[1].notes[2].locked = true;
-    CHECK(commitOn(svc, "main", c, ChangeKind::LockChange));
-    CHECK(svc.createBranch("draft", BranchKind::Draft, "main", Actor::user()).ok());
-    c.tracks[1].notes[2].locked = false;
-    CHECK(commitOn(svc, "main", c, ChangeKind::LockChange));
-    CHECK(commitOn(svc, "draft", c, ChangeKind::LockChange));
-    Composition raised = c;
-    raised.tracks[1].notes[2].pitch += 1;
-    CHECK(commitOn(svc, "draft", raised, ChangeKind::ManualEdit));
-    auto staged = stageMerge(svc, "main", "draft", {});
-    CHECK(staged.ok());
-    const auto rows = conflictRows(staged.value());
-    CHECK(rows.size() == 1 && rows[0].key == "note:" + std::to_string(note));
-    auto resolved = resolveConflicts(staged.value(), {ConflictResolution{rows[0].key, ConflictChoice::TakeIncoming, std::nullopt}});
-    if (!resolved.ok()) std::fprintf(stderr, "answer refused: %s %s\n", resolved.error().code.c_str(), resolved.error().message.c_str());
-    CHECK(resolved.ok() && resolved->clean());
-    {
-        StagedMerge planted = resolved.value();
-        for (auto& t : planted.proposed.score.tracks)
-            for (auto& n : t.notes)
-                if (n.id == note) n.locked = true;
-        planted.proposed.locks = mg::orch::lockSummaryOf(planted.proposed.score);
-        const std::string got = applyOutcome(svc, planted);
-        CHECK(got != "stored");
-        std::printf("PF-2 the answer with the common flag: apply refused with %s (caught)\n", got.c_str());
+    for (const ConflictChoice choice : {ConflictChoice::TakeIncoming, ConflictChoice::TakeBase}) {
+        const bool incoming = choice == ConflictChoice::TakeIncoming;
+        MemoryWorkspaceStore store;
+        auto svc = WorkspaceService::create(store, "answer flag").take();
+        Composition c = song();
+        const StableId note = c.tracks[1].notes[2].id;
+        CHECK(commitOn(svc, "main", c, ChangeKind::ManualEdit));
+        c.tracks[1].notes[2].locked = true;
+        CHECK(commitOn(svc, "main", c, ChangeKind::LockChange));
+        CHECK(svc.createBranch("draft", BranchKind::Draft, "main", Actor::user()).ok());
+        c.tracks[1].notes[2].locked = false;
+        CHECK(commitOn(svc, "main", c, ChangeKind::LockChange));
+        CHECK(commitOn(svc, "draft", c, ChangeKind::LockChange));
+        Composition raised = c;
+        raised.tracks[1].notes[2].pitch += 1;
+        raised.tracks[1].notes[5].pitch += 1;  // so the merge takes something whichever answer is given
+        CHECK(commitOn(svc, "draft", raised, ChangeKind::ManualEdit));
+        auto staged = stageMerge(svc, "main", "draft", {});
+        CHECK(staged.ok());
+        const auto rows = conflictRows(staged.value());
+        CHECK(rows.size() == 1 && rows[0].key == "note:" + std::to_string(note));
+        CHECK(std::find(rows[0].options.begin(), rows[0].options.end(), choice) != rows[0].options.end());
+        auto resolved = resolveConflicts(staged.value(), {ConflictResolution{rows[0].key, choice, std::nullopt}});
+        if (!resolved.ok()) std::fprintf(stderr, "answer refused: %s %s\n", resolved.error().code.c_str(), resolved.error().message.c_str());
+        CHECK(resolved.ok() && resolved->clean());
+        {
+            StagedMerge planted = resolved.value();
+            for (auto& t : planted.proposed.score.tracks)
+                for (auto& n : t.notes)
+                    if (n.id == note) n.locked = true;
+            planted.proposed.locks = mg::orch::lockSummaryOf(planted.proposed.score);
+            const std::string got = applyOutcome(svc, planted);
+            CHECK(got != "stored");
+            std::printf("PF-2 %s with the common flag: apply refused with %s (caught)\n", incoming ? "take_incoming" : "take_base", got.c_str());
+        }
+        const std::string got = applyOutcome(svc, resolved.value());
+        if (got != "stored") std::fprintf(stderr, "%s: apply gave %s\n", incoming ? "take_incoming" : "take_base", got.c_str());
+        CHECK(got == "stored");
+        const Composition merged = svc.snapshot("main").take().envelope.score;
+        CHECK(merged.tracks[1].notes[2].id == note && !merged.tracks[1].notes[2].locked);
+        CHECK(merged.tracks[1].notes[2].pitch == c.tracks[1].notes[2].pitch + (incoming ? 1 : 0));
+        CHECK(merged.tracks[1].notes[5].pitch == c.tracks[1].notes[5].pitch + 1);
+        std::printf("%s: the answer is stored with the song's lock flag (unlocked)\n", incoming ? "T011 take_incoming" : "T013 take_base");
     }
-    const std::string got = applyOutcome(svc, resolved.value());
-    CHECK(got == "stored");
-    const Composition merged = svc.snapshot("main").take().envelope.score;
-    CHECK(merged.tracks[1].notes[2].id == note && !merged.tracks[1].notes[2].locked);
-    CHECK(merged.tracks[1].notes[2].pitch == c.tracks[1].notes[2].pitch + 1);
-    std::printf("T011: the draft's answer is stored with the song's lock flag (unlocked)\n");
     return 0;
 }
 

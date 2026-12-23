@@ -92,3 +92,11 @@ One feature, about 2 h, no split.
 - [X] T012 In `checkDoors` of `tests/core_standalone/mg4155_draft_lock_merge_check.cpp`, check the promotion door's score
   against the other doors: promote a candidate equal to the draft's head, or compare the promoted score with the
   action's score plus the candidate's one velocity change, per SC-003 (partial)
+
+## Phase 8: Reader's findings (2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/q-read-saving.md)
+
+- [X] T013 The answer "take base" brought the common version's lock flag back (merge_conflicts.cpp, the TakeBase value is the
+  common one as it is), so a clean merge was refused at commit with ws.service.locked, against FR-002. `resolveConflicts` now
+  gives every item of the result the current version's lock flag (`keepSongLockFlags`, a new item unlocked). Test first, on the
+  studio window's way (stageMerge, resolveConflicts, commitMerge on the DocumentBridge): `checkAnswerKeepsSongFlag` runs both
+  take_incoming and take_base, each with PF-2 (the common flag planted back must be refused) per FR-002
