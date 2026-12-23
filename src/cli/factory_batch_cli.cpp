@@ -536,6 +536,12 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
             if (auto planned = Json::parse(text.value()); planned.ok() && planned.value().contains("caps"))
                 out << "cap usd-eq " << planned.value()["caps"]["usd_eq"].dump() << " (worst case "
                     << planned.value()["caps"]["cell_worst_usd_eq"].dump() << " per cell)\n";
+        if (sub == "plan" && poolSchema == mg::factory::kPoolSchema)  // MG-4204: a pool from before the TEMPO number
+            if (auto text = mg::platform::readLimited(pathFromUtf8(opt["--pool"]), std::size_t{64} << 20); text.ok())
+                if (auto doc = Json::parse(text.value()); doc.ok())
+                    if (const int n = mg::factory::oldTempoTexts(doc.value()); n > 0)
+                        out << "note: " << n << (n == 1 ? " brief" : " briefs") << " in 6/8, 9/8 or 12/8 " << (n == 1 ? "gives" : "give")
+                            << " only the felt tempo; make or import the pool again for the text with the TEMPO number to write\n";
         for (const auto& c : pool.value())
             out << "cell " << c.number << " request_sha256 " << sha256Hex(fac::cellRequestText(c).value()) << "  " << c.title << "\n";
         if (!r.cell1System.empty())  // MG-3719: the system text the program receives before the request

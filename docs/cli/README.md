@@ -739,7 +739,8 @@ as the Create sentence, MG-3654's brief block. `run.json` pins the file's sha256
 labels are not experiment arms: songs of two labels become two experiment arms (MG-3651) with their identity recorded.
 
 `plan` writes `run.json`, each cell's exact outbound bytes (`cells/NNN/request.txt`, frozen: every send checks their
-hash), prints cell 1's bytes and the plan sha256, and sends nothing. `consent` approves that exact plan once (owner
+hash), prints cell 1's bytes and the plan sha256, and sends nothing. A `note:` line counts the pool's compound briefs whose
+request has only the felt tempo (`tempo_text` absent, see `factory pool`). `consent` approves that exact plan once (owner
 decision 201); any change to the plan needs a new approval. A song that you rerun is sent again
 with the same text and uses your Claude usage again; the approval covers it as long as it holds. `--cap-cells N` counts the
 sends of this start only. `run` sends each cell that has no attempt yet, at most `--jobs`
@@ -2741,6 +2742,11 @@ midigenesis factory import POOL.tsv --profile ID --out POOL.json
 - the hook (lead lane, notes with lengths in sixteenths, top note);
 - the form (density and sections);
 - a surprise and an ending;
+- `tempo_text: 2` in a compound metre (6/8, 12/8), and only there. The tempo of a brief is the felt one, the dotted
+  quarter; a TEMPO line counts quarters. With this field the request says both: `Tempo: 88 bpm (felt). Write TEMPO 132
+  (each beat is a dotted quarter: the felt 88 times 1.5)`. A brief stored without the field keeps the older line
+  `Tempo: 88 bpm (felt)`, so a plan that was approved over an older pool keeps its bytes and still runs. Make the pool
+  again with the same seed, or import it again, into a new file to get the number; the new plan needs its own approval;
 - `derived`, which lists the fields the request did not give. Those fields are filled by a seeded rule that gives the same bytes on every platform;
 - `sha256`.
 
@@ -3872,6 +3878,11 @@ midigenesis factory takes DIR [--json]
   `built_with_errors`). Checker warnings never hold under either set. The record names the rule set, the rule id of every
   guard, the judge constants hash and the song's facts (bars, seconds, lanes, own parts, doubles, track roles, industrial
   tuning) (MG-3670).
+- A song asked for in 6/8, 9/8 or 12/8 that starts at the felt number instead of 1.5 times that number plays at two thirds
+  of the asked speed. `post` then prints `remark factory.tempo.felt: ...`, and `post.json` has the list `remarks` {code,
+  message, felt, expected, metre, request_sha256} (MG-4204). A remark never holds a song and changes no note, state or
+  exit code. The asked tempo is read from the request: the file pinned as `--pin prompt=FILE`, else `request.txt` beside
+  the reply, else, for a reply in an `attempt-N` folder, `request.txt` one folder up. Without a request there is no remark.
 - `--keymap KIT.json` (the render setup's `mg.kit.keymap/1`, MG-3678) checks each note's own key state, as
   `studio sound check` does without a parent: `post.json` and the `scores` step event carry `sound` {status
   pass|fail|pending, keymap_sha256, silent, unknown, lanes}. A note the kit does not sound holds the song

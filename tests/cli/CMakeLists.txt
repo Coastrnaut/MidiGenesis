@@ -462,6 +462,12 @@ add_test(NAME cli.factory_pool
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_pool"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_pool.cmake")
 set_tests_properties(cli.factory_pool PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_pool: OK" TIMEOUT 300)
+# MG-4204: the TEMPO number in every compound-metre request, old bytes kept, the remark (specs/4204-*).
+add_test(NAME cli.factory_compound_tempo
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_compound_tempo"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_compound_tempo.cmake")
+set_tests_properties(cli.factory_compound_tempo PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_compound_tempo: OK" TIMEOUT 300)
 # MG-3665: factory ask (one sentence -> plan with a pilot of 4 -> pilot -> release -> the rest), mock route.
 add_test(NAME cli.factory_ask
          COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
