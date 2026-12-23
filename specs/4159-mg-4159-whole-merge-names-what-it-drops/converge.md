@@ -43,3 +43,7 @@ who did not write it judges it.
 - FR-002, `locked`: no stored setting changes locked music or how it sounds, so this reason cannot occur for today's
   settings; backlog.mg4159.ac03 checks the other side (a setting is taken under a region lock on every track and bar).
   Spec clarification added. Open: a test of the `locked` reason needs a setting that the lock trial reads; none exists.
+- A question whose only answer is keep current (the plan question, a locked item) is no choice: a merge that takes nothing
+  and asks only that is still refused as `ws.merge.nothing_taken` (backlog.mg4159.ac04), and the window turns its merge
+  button off the same way (src/gui/merge_dialog.cpp, rows with more than one option). Run: 18 of 18 targeted tests pass
+  (slot-1 scratch test69.log).
