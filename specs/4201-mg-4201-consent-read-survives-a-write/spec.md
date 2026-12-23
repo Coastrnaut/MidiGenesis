@@ -86,8 +86,15 @@ A consent that was recorded stays recorded, however many programs write at the s
 
 ## Could a recorded consent ever have been lost? (AC-4)
 
-No. It could only be refused. Every write takes the store's lock, then reads the store, changes it and puts a complete
-new copy in place of the old one. So no reader ever sees half a file, and no write overwrites another one's change. A read
+Not by what this feature is about: a read that met another program's write was only refused. Two older cases remain and
+are not changed here. A program that stands still for more than 60 seconds inside a write (a sleeping computer) loses the
+lock and can then write over another program's change. A record that this build cannot read, for example from a newer
+build, is dropped at its next write. A consent lost in one of these cases is asked for again. If the change that was
+written over was a withdrawal, the older consent stands again until the person withdraws it once more.
+
+The ordinary case: every write takes the store's lock, then reads the store, changes it and puts a complete
+new copy in place of the old one. So no reader ever sees half a file, and while
+the lock holds no write overwrites another one's change. A read
 that failed wrote nothing, so the refused song had no consent recorded. A consent already recorded stayed in the store.
 
 ## Requirements *(mandatory)*
@@ -102,7 +109,7 @@ that failed wrote nothing, so the refused song had no consent recorded. A consen
 - **FR-003**: A damaged store (it opens but does not hold a valid consent store) MUST be refused at once with
   `ws.consent.store_damaged`, as today. A missing store MUST mean no consent, as today. Neither waits.
 - **FR-004**: Every write MUST keep today's order: lock, read, change and replace. No consent written by one program may
-  be lost by another's write.
+  be lost by another's write (limits: the two older cases in the AC-4 section).
 - **FR-005**: Nothing else changes: no new command, option, message or stored field.
 - **FR-006**: The many-writers run MUST stay repeatable: r6_consent_single_store's concurrent mode (in CTest) prints the
   code of the first refusal per song, and the proof runs it 12 rounds of 8 at once (AC-1).
