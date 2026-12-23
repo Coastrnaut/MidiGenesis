@@ -1,0 +1,19 @@
+# Data Model: MG-3014
+
+## ProposalChange (computed, never stored)
+
+| Field | Type | Rule |
+|---|---|---|
+| kind | notes \| sound \| both \| other \| nothing \| unknown | FR-002 |
+| notes | count | added + removed + moved + modified notes of the diff |
+| sound_tracks | list of {track id, fields} | tracks whose changed fields include a sound field; fields sorted |
+| other | list of names | non-empty categories among chords, sections, constraints, locks, plan, song, track_names; sorted |
+| reason | text | only when kind is unknown: "no base version", "candidate unreadable: <code>", "base unreadable: <code>" |
+| base | revision id | the base used |
+
+Classification: notes>0 and sound_tracks empty -> notes; notes==0 and sound_tracks non-empty -> sound; both non-empty -> both;
+both empty and other non-empty -> other; diff empty -> nothing; read failure -> unknown.
+
+## Proposal decision (existing)
+
+`state` (staged | accepted | rejected) and `accepted_revision`, from the latest studio.proposal.* event; unchanged.
