@@ -8,7 +8,7 @@
 
 The reply check separates errors from other remarks. Only errors refuse; the others go to a new list that the preview shows. The panel gets
 an answer box: it holds the answer as it came, says where it is stored, saves it on request, and asks before a paid answer is dropped. The
-Claude Code route passes on the file it already writes. The API route passes on the data that the song's encrypted transcript store needs.
+Claude Code route passes on the file it already writes. The API route passes on the number of the row in the song's record (MG-4207).
 
 ## Technical Context
 
@@ -64,11 +64,10 @@ Claude Code route passes on the file it already writes. The API route passes on 
    replaces the sentence.
 8. **Main window**: `closeEvent` asks every AI panel first, before anything is saved or stopped.
 9. **Transports**: `VerbSendResult::replyFile` of MG-3939 (Claude Code: the reply file the route wrote, also after a failed or cancelled call) and
-   `VerbSendResult::exchange` (API: the audit data of this call, without text). `ApiVerbRoute` passes on text that arrived with a failure or
-   before a cancel, and shows its provider so that the audit data can be built.
-10. **Encrypted copy** (`ws::keepExchange` in `transcripts.*`): does nothing when transcripts are off. Otherwise it removes secrets, adds
-    the audit row that the store demands, and saves. The panel calls it after an API answer and shows the result. The transcripts in the AI
-    settings aren't encrypted and aren't used.
+   `VerbSendResult::recordedExchange` (API: the row of this call in the song's record). `ApiVerbRoute` passes on text that arrived with a
+   failure or before a cancel.
+10. **Encrypted copy**: written by the chain of the studio's connection (MG-4207), nowhere else. The panel looks in the song's transcripts for
+    the row of this call and says whether a copy is there. The transcripts in the AI settings aren't encrypted and aren't used.
 11. **Guide**: `docs/guides/` gets a short part on what happens to an answer on each route.
 
 ## Project Structure
@@ -76,10 +75,8 @@ Claude Code route passes on the file it already writes. The API route passes on 
 ```text
 include/midigenesis/ai/verbs.h                 warnings, holdsChartText
 src/ai/verb_reply.cpp                          check
-include/midigenesis/ai/api_verb_route.h        response and provider passed on
+include/midigenesis/ai/api_verb_route.h        text of a failed call and the row's number passed on
 src/ai/api_verb_route.cpp
-include/midigenesis/workspace/transcripts.h    keepExchange
-src/workspace/transcripts.cpp
 src/gui/ai_answer_box.h, .cpp                  new
 src/gui/ai_verb_preview.*, ai_verb_panel.*, ai_verb_transport.h
 src/gui/api_verb_transport.cpp, cli_verb_transport.cpp

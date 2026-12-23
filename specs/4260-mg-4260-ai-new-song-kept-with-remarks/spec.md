@@ -95,7 +95,7 @@ the Claude Code route, receive the same song: the panel names the file.
    doesn't choose a file or it can't be written, **Then** nothing is closed.
 4. **Given** an answer that was applied or saved, **When** the person closes the window, **Then** there is no question.
 5. **Given** an answer over the Claude API with transcripts off, **When** it arrives, **Then** nothing of its text is stored, and the panel
-   says that it is only in this window.
+   says that it is only in this window and is lost if the window closes, the program stops or the power fails.
 6. **Given** an answer over the Claude API in a song with transcripts on, **When** it arrives, **Then** the request and the answer are kept
    in the song's encrypted store, and the panel says so. The question of scenario 1 still comes, because the studio can't show the text of
    an encrypted transcript.
@@ -140,7 +140,12 @@ change can be applied, and the remark is shown first.
 - Transcripts are on, but the encryption fails or this computer has none: nothing is stored, and the panel says that the answer is only in
   this window, with the reason.
 - The answer file of Claude Code couldn't be written: the panel treats the answer like one of the API: only in this window, with a question.
-- The new-song window works before a song exists, so there is no transcript setting: its answers over the API are never stored.
+- The new-song window's own song isn't a song folder yet and has no transcript setting. If the studio has a song folder open with transcripts
+  on, the call belongs to that song's record (MG-4207), and the encrypted copy is kept there. The new-song window doesn't mention that copy.
+- The program crashes or the power fails while an API answer is unsaved: the answer is lost, and no question can come. The panel and the
+  guide say so beforehand.
+- The answer holds an e-mail address, a file path or a key: the panel says so above the Save button and in the question. The answer isn't
+  changed; a file that the person saves holds these parts too.
 - The person applies a new song, but the song's folder can't be made: the answer counts as not applied again. It is shown, can be saved, and
   closing asks.
 - The answer is very long (up to the largest answer the request allows): it is shown and saved whole.
@@ -164,14 +169,17 @@ change can be applied, and the remark is shown first.
   panel MUST show the whole answer as it came, beside the reasons.
 - **FR-008**: The panel MUST offer "Save the answer as a file" for every received answer. The file MUST hold the answer byte for byte. A
   failed save MUST be named and MUST leave the answer shown and unsaved. An existing file MUST NOT be replaced without the person's consent.
+  Before a file is written the panel MUST say whether e-mail addresses, file paths or keys were found in the answer, and that the file will
+  hold them.
 - **FR-009**: Before a paid answer with a song or an edit is dropped, the program MUST ask, unless the answer was applied, was saved, or is
   stored in a readable file, or its edit stays in the song as a kept candidate. This covers Cancel, the next Send, a Prepare that drops a
   result that could be applied, closing the new-song window by any means, and closing the studio. The choices MUST be save, discard and go back; "go back" MUST be the default and the meaning of Escape.
 - **FR-010**: The text of an answer over the Claude API MUST NOT be stored by itself. The panel MUST say that the answer is only in this
-  window.
+  window and is lost if the window closes, the program stops or the power fails.
 - **FR-011**: If transcripts are on for the song, the request and the answer over the Claude API MUST be kept in the song's encrypted store,
   under its present rules: known secrets removed first, encrypted before writing, with an expiry date, deleted with the present controls,
-  and left out of the portable archive. The panel MUST say whether this copy was kept, and if not, why.
+  and left out of the portable archive. The panel MUST say whether this copy was kept.
+  If it wasn't, the studio MUST name the reason: a failed write in the status bar, a computer that can't encrypt in Tools > Transcripts.
 - **FR-012**: The Claude Code route MUST store its answers as before, and the panel MUST name the file.
 - **FR-013**: None of this may send a request. Each call MUST still have exactly one recorded outcome, with the codes
   used before; a cut-off song now counts as refused (FR-004), no longer as declined.
@@ -204,12 +212,39 @@ The store is off by default. Checked in the code on 2026-12-23:
 |---|---|
 | MG-4131 (audit rows of the candidates) | No. Its FR-014 only says that raw answers aren't stored. |
 | MG-3939 | No. |
-| MG-4207 (at fef635768e, not in this branch) | Yes: `ws::keepExchangeTranscript`, called for each exchange of a chain that `MainWindow::applySpendSafety` built, when transcripts are on. These are the composer session, the AI song flow, and also the chain of the Claude API route of this panel (`StudioAiConnection::route`, entry `StudioVerbApi`). |
-| MG-4260 (this feature) | Yes: `ws::keepExchange`, for the Claude API answers of this panel, when transcripts are on. |
+| MG-4207 (at fef635768e, merged into this branch) | Yes, the only writer: `ws::keepExchangeTranscript`, called for each exchange of a chain that `MainWindow::applySpendSafety` built, when transcripts are on. These are the composer session, the AI song flow, and also the chain of the Claude API route of this panel (`StudioAiConnection::route`, entry `StudioVerbApi`). |
+| MG-4260 (this feature) | No. Its own writer went when MG-4207 was merged (lead's decision of 2026-12-23). |
 
-With both in one program an API answer of this panel would get two rows and two transcripts. **FR-020**: one exchange MUST give at most one
-row and one transcript. When MG-4207 and this feature meet, MG-4207's writer stays, because it covers every chain; `ws::keepExchange`, the
-`exchange` field and the panel's own writing go, and the panel only reports whether that copy was kept.
+**FR-020**: one exchange MUST give exactly one row in the song's record, and with transcripts on exactly one transcript (none on a computer
+that can't encrypt). MG-4207's writer covers every chain, so it is the only one. The panel gets the number of the row with the answer
+(`recordedExchange`), looks for its transcript and says whether it is there. The row (names, counts and fingerprints, no text) is written
+also when transcripts are off, as MG-4207 defines it.
+
+### Tests of MG-3939 and MG-4046 that changed
+
+Approved by the lead on 2026-12-23. One rule stands behind all of them: on the API route nothing is stored by itself, everything is shown,
+and nothing is lost without a question. MG-4131 FR-014 (reply text is stored only with transcripts on) is the stricter promise, so it holds.
+The amendments `001.md` of MG-3939 and MG-4046 say the same. "Only here" stands for the sentence of FR-010.
+
+| Test | Before | Now |
+|---|---|---|
+| `refusedReply`, 3 API rows | the message names a file with the reply; closing asks nothing | no file holds the reply; the message ends with "only here"; closing asks, and "no" keeps the window |
+| `refusedReply`, all rows | the text is hidden until Show | the text is shown at once (FR-007); the button hides and shows it |
+| `failedCallWithText` | the part that arrived is in a file | it is shown, "only here", and in no file |
+| `unreadableReply` | the message names the file | "only here", and in no file |
+| `privatePartsAreOnlyInTheWindow` | a file without the private parts is written; the message says so | nothing is written; the panel says that private parts are in the answer before the person saves; the saved file equals the answer; an answer without such parts says that none were found |
+| `unsavedReplyIsAskedAboutBeforeTheNextSend` | only when the folder can't be written | always on the API route; the question has the words of the contract |
+| `savedReplyAsksNothing` | API | Claude Code with the same checks, and an API row: after the person's Save the next Send asks nothing, and when that file is gone, closing asks |
+| `newSongThatCannotBeStored` | "The reply could not be saved: ..." | "only here" |
+| `deleteTheReply` | API, with its file | Claude Code with the same checks, and an API row: the question says that the reply is lost; the record of the call stays |
+| `archiveHoldsNoReply` | API: the file lies outside the song | API: no file at all; Claude Code: the file lies outside the song; the archive and the song hold neither |
+| `briefReplyIsNamed`, 2 API rows | file named, folder button | no file, no button; the reply is offered in the brief part |
+| `unsavedBriefReply` | "The reply could not be saved." | "only here" |
+| `replyFileCase`, now `replyIsNotStoredCase` (`api_verb_route_check.cpp`) | each reply is in `replies/`, private parts removed | the whole text is in the answer; no file of the route holds a part of it; no `replies` folder |
+| `everyReplyOfASendIsListed`, `savedReplyThatIsGone` (`test_proof_e_gui.cpp`) | "The reply could not be saved." when the text came but no file holds it | "only here" |
+| `longPathWraps` (`test_proof_e_gui.cpp`) | compares the two widths | the same comparison; the answer box, which exists only without a file, is hidden before both widths are measured |
+
+Unchanged: `mainWindowAsksBeforeClosing`, `stoppedCodeSendKeepsThePlace`, and every Claude Code row except for the text being shown at once.
 
 ## Success Criteria *(mandatory)*
 
@@ -238,7 +273,8 @@ row and one transcript. When MG-4207 and this feature meet, MG-4207's writer sta
 - MG-3939 is finished on its own branch (5d5cefd573) and goes into the same round. The two are merged into one rule (FR-016 to FR-019). Its
   demand to store the text of an API answer before any check is replaced by the lead's ruling of 2026-12-22: nothing is stored by itself on
   the API route.
-- Whether answers of the API should be stored by default is a question for the owner. Until then they aren't.
+- Whether answers of the API should be stored by default is a question for the owner, with this consequence: without it, a crash or a power
+  cut loses a paid answer. Until then they aren't.
 - "Paid" means every answer of a real AI, also one that a subscription covers.
 - An open song can't be exchanged for another in the same window, so closing the studio is the only way to leave it.
 - `midi-export` also prints notes about how well a song uses the format. They aren't findings of the chart reader and never refused a song,

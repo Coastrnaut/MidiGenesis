@@ -25,8 +25,8 @@
 - **Decision**: the song's store (MG-491, Tools > Transcripts).
 - **Rationale**: it is the only encrypted one. The transcripts in the AI settings (MG-179) are plain redacted text. The guide and the
   Transcripts window already promise that the text of each AI exchange is kept there; no code wrote it.
-- **Consequence**: the store demands an audit row for the exchange. The row holds names, counts and fingerprints, no text. It is written
-  only when transcripts are on.
+- **Consequence**: the store demands an audit row for the exchange. The row holds names, counts and fingerprints, no text. MG-4207
+  writes it for every call of the studio's connection, and it is the only writer (FR-020).
 - **Alternatives considered**: store without an audit row. Rejected: it needs a change of the database.
 
 ### The encrypted copy doesn't replace the question

@@ -21,7 +21,8 @@
 | not used | refused, not storable, or not applied after all (MG-3939); Show, Copy and Delete are offered |
 | kept in the song | the edit is a kept candidate |
 | applied, saved | set by Apply and by Save |
-| copy note | what the encrypted store did: off, kept, or the reason why not |
+| copy note | whether the song's transcripts hold this call: nothing said when they are off, kept, or not kept |
+| private parts | how many e-mail addresses, file paths and keys were found; shown, never removed |
 
 ### May the answer be dropped?
 

@@ -8,22 +8,24 @@
 | remarks beside errors | `Other remarks:`, then one line for each |
 | filled drum row | `line N: the drum row stops inside a bar: S steps, bars here have B; filled with R rests to K bars   [excerpt]` (MG-4253) |
 | refused by a rule | `The reply was refused (CODE): REASON. The song is unchanged.` |
-| not stored | `This answer is only in this window. Save it as a file to keep it.` |
+| not stored | `This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. Save it as a file to keep it.` |
 | Claude Code, stored | `The full reply is saved in FILE.`; for an answer that was not used also `You can show or copy it below.` (MG-3939) |
 | any refusal | the reason, then the line above that applies (in the status line) |
 | saved by the person | `You saved the answer in FILE.` |
 | encrypted copy kept | `An encrypted copy is in this song's transcripts.` |
-| encrypted copy failed | `No encrypted copy was kept (CODE): REASON` |
+| encrypted copy not kept | `No encrypted copy was kept. Transcripts are on for this song; Tools > Transcripts says whether this computer can encrypt.` |
+| above Save, private parts found | `This answer holds private parts (e-mail addresses: N, file paths: N, keys or passwords: N). A file that you save will hold them too.` (only the kinds that were found) |
+| above Save, none found | `No e-mail address, file path or key was found in this answer.` |
 | save failed | `The answer was not saved: REASON. It is still here.` |
 
 ## The question
 
-Title `The AI's answer isn't saved`. Text: `This answer was paid for and is only in this window. If you go on, it is lost.` Buttons:
+Title `The AI's answer isn't saved`. Text: `This answer was paid for and is only in this window. If you go on, it is lost.`, then the line about private parts. Buttons:
 `Save as a file...`, `Discard the answer`, `Go back` (default, Escape and the window's X).
 
 ## Names of the controls
 
-`aiVerbReplyText`, `aiVerbReplyPlace`, `aiVerbReplyShow`, `aiVerbReplyCopy`, `aiVerbReplyDelete` (names of MG-3939), `aiAnswerSave`,
+`aiVerbReplyText`, `aiVerbReplyPlace`, `aiVerbReplyShow`, `aiVerbReplyCopy`, `aiVerbReplyDelete` (names of MG-3939), `aiAnswerPrivate`, `aiAnswerSave`,
 `aiAnswerDropBox`. Each has a name for screen readers and is in the tab order after Apply
 and Cancel.
 

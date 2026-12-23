@@ -18,9 +18,9 @@
 
 #include "ai_answer_box.h"
 #include "ai_verb_preview.h"
+#include "midigenesis/workspace/transcripts.h"
 #include "midigenesis/generators/candidate_record.h"
 #include "brief_editor.h"
-#include "midigenesis/workspace/transcripts.h"
 #include "midigenesis/workspace/chart_project.h"
 
 namespace mg::gui {
