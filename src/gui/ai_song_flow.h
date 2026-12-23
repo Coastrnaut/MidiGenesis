@@ -173,6 +173,7 @@ private:
     std::vector<std::string> acceptPlanValue_;  // MG-1280: fields whose plan value the person chose
     std::vector<composer::PlanSectionState> planSections_;  // MG-3775
     QString planSectionsNote_;                              // MG-3775
+    QString planTextNote_;                                  // MG-3986: why the approved plan can't be shown; kept until it is shown again
     bool generating_ = false;
     bool refused_ = false;  // MG-624: the newest attempt is refused
     QFutureWatcher<ai::StructuredResponse>* watcher_;

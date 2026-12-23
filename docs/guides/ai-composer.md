@@ -1385,6 +1385,26 @@ the plan's value in the Plan editor before approving; the approval record says w
 reasons; a plan that is still invalid is refused, and its text is kept as a local draft next to every reason, so you
 can open it with **Show refused plan**, repair it and choose **Check again**. Nothing is resent automatically.
 
+You can change the plan in the Plan editor before you approve it. An edit is used in full, or the approval stops with the reason
+and nothing is stored or generated.
+
+The **key** field takes a note with a mode (`F# minor`, `D minor`, `E dorian`, `E minor pentatonic`) or a short form (`F#m`,
+`Bb`, `B-flat`). A note alone is a major key: `E` is E major. If you empty the field, the plan's key stays. Any other text,
+such as `E and dark`, is refused.
+
+A **section** row remembers which section of the AI's plan it came from, also after you save and open the plan:
+
+| Your edit | Result |
+|---|---|
+| you rename a row, move it, or both | the row keeps its type, energy, harmony and other details; the tracks that play in it follow the new name |
+| you exchange the names of two sections | the details stay with the row, not with the name |
+| you add a row with a new name | the section has a name and a length only |
+| you add a row with the name of a section that you removed | that section again, with its details |
+| you add a row with the old name of a section that you renamed | the section has a name and a length only |
+| two rows have the same name (capitals make no difference, except between two names that the AI's plan has itself) | refused, with both row numbers |
+| a row has no name, or a name that a plan can't have, such as `my verse` | refused, with the row number and, if possible, a name that works (`my_verse`) |
+| you remove a section that a track names | refused, also if another section now has its name |
+
 Without the studio, write or paste the plan into a `.mgl` file and validate it. The examples use the sample plan of
 `examples/` in the source tree, copied to a folder `examples/` next to where you run the commands:
 

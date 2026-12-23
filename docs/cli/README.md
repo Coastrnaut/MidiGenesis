@@ -3299,7 +3299,8 @@ before any line runs; without it another build only gives a warning and `build_m
 [--fallback offline] [--resume] [--abandon-uncertain] [--seed N] [--out FILE.mid] [--plan-out FILE.mgl] [--lane offline]
 [--out-dir DIR] [--attempts N] [--plan-prompt N]` runs the
 studio's AI song flow without the window: it saves the brief (an `mg.composer.brief/1` object or an R6-004
-`midigenesis.r6.brief_targets.v1` sidecar) before anything is asked, plans it, reviews the plan with the brief's tempo,
+`midigenesis.r6.brief_targets.v1` sidecar; its `key.value` can be `F#m`, `F# minor`, `B-flat` or `E`, which is E major, and a
+text that isn't one key is refused with `studio.validation.brief`) before anything is asked, plans it, reviews the plan with the brief's tempo,
 metre, key and sections, generates (adopts the plan as a guided session and compiles it with `--seed`) and stops at
 approve. Every write goes to the draft branch `song-<brief sha12>`; main never changes (promote the draft with
 `branch promote`). Step 5 needs the person's `--approve`; without it the outcome is `awaiting_approval`. Offline is

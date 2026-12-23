@@ -174,8 +174,9 @@ std::optional<mgl::KeySpec> promptKey(const std::string& text) {
     return std::nullopt;
 }
 
-// The reason why the sections' names cannot be used, or "".
-std::string sectionNameProblem(const std::vector<orch::PlanSection>& rows) {
+// The reason why the sections' names cannot be used, or "". Capitals make no difference, except between two names that the AI's
+// plan has itself (`planned`): a plan without edits stays as it is.
+std::string sectionNameProblem(const std::vector<orch::PlanSection>& rows, const std::map<std::string, std::size_t>& planned) {
     std::map<std::string, std::size_t> seen;
     std::vector<std::string> names;
     for (const auto& r : rows) names.push_back(r.label);
@@ -186,17 +187,19 @@ std::string sectionNameProblem(const std::vector<orch::PlanSection>& rows) {
         if (!mgl::isIdentifier(name))
             return "section " + number + ": \"" + name + "\" can't be a section name; use letters, digits and _, for example " + allowedSectionName(name, names);
         const auto [first, isNew] = seen.emplace(lowered(name), i + 1);
-        if (!isNew) return "sections " + std::to_string(first->second) + " and " + number + " have the same name \"" + name + "\"; give one of them another name";
+        const std::string& other = rows[first->second - 1].label;
+        if (!isNew && (name == other || !planned.count(name) || !planned.count(other)))
+            return "sections " + std::to_string(first->second) + " and " + number + " have the same name \"" + name + "\"; give one of them another name";
     }
     return {};
 }
 
 // The person's rows with the details of the plan's sections; the tracks name the sections as the person does.
 Result<bool> applySections(mgl::Document& doc, const std::vector<orch::PlanSection>& rows) {
-    if (const std::string why = sectionNameProblem(rows); !why.empty()) return Error{"composer.flow.section", why};
     constexpr std::size_t kNone = static_cast<std::size_t>(-1);
     std::map<std::string, std::size_t> planned;  // name in the AI's plan -> its section
     for (std::size_t i = 0; i < doc.sections.size(); ++i) planned.emplace(doc.sections[i].name, i);
+    if (const std::string why = sectionNameProblem(rows, planned); !why.empty()) return Error{"composer.flow.section", why};
     std::map<std::string, std::string> newName;  // name in the AI's plan -> name of the row that has the section
     std::vector<std::size_t> source(rows.size(), kNone);
     const auto take = [&](std::size_t row, const std::string& name) {

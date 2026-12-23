@@ -9,7 +9,7 @@ A box is ticked only after the build and the named test passed.
 ## Phase 1: Setup
 
 - [ ] T001 Register `ai.plan_edit_key` and `ai.plan_edit_section` (program `plan_edit_check`, cases `key` and `section`) in `tests/ai_song_flow.cmake`
-- [ ] T002 Register `ai.brief_key_text` (program `studio_song_brief_key`) in `tests/cli/CMakeLists.txt`
+- [ ] T002 Register `ai.brief_key_text` (program `studio_song_brief_key_check`) in `tests/core/CMakeLists.txt`
 
 ## Phase 2: Foundation
 

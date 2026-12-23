@@ -469,6 +469,7 @@ bool AiSongFlow::approvePlan() {
                                            : tr("%1 %2: the brief's value (kept).").arg(qs(d.field), qs(d.brief)));
     acceptPlanValue_.clear();
     setStep(composer::AiFlowStep::Generate);
+    planTextNote_.clear();  // MG-3986: another plan is approved now
     refreshAdoptedPlan(false);  // MG-3775
     setStatus(tr("Step 4 of 5: generating the song through the roles from the approved plan (session %1, %2 task(s) ready, %3)...%4")
                   .arg(qs(adopted.value().start.session.record.id.str()))
@@ -502,6 +503,7 @@ void AiSongFlow::setRoleChosen(const std::string& role, bool on) {
 void AiSongFlow::refreshAdoptedPlan(bool showPlan) {
     planSections_.clear();
     planSectionsNote_.clear();
+    if (showPlan) planTextNote_.clear();
     ws::WorkspaceService* svc = song();
     if (svc && (step_ == composer::AiFlowStep::Generate || step_ == composer::AiFlowStep::Approve)) {
         auto snap = composer::flowSnapshot(*svc, branch());
@@ -536,9 +538,9 @@ void AiSongFlow::refreshAdoptedPlan(bool showPlan) {
                 if (showPlan) {
                     if (auto text = composer::generationPlanText(v.mgl, draft); text.ok())
                         emit adoptedPlanReady(qs(text.value()), tr("the approved plan"));
-                    else if (planSectionsNote_.isEmpty())  // MG-3986: said, not dropped
-                        planSectionsNote_ = tr("The approved plan can't be shown: %1").arg(qs(text.error().message));
+                    else planTextNote_ = tr("The approved plan can't be shown: %1").arg(qs(text.error().message));  // MG-3986: said, not dropped
                 }
+                if (planSectionsNote_.isEmpty()) planSectionsNote_ = planTextNote_;
             }
         }
     }

@@ -121,8 +121,8 @@ Result<BriefInput> readBriefFile(const Json& params) {
         // fewer ways to write a key ("F#m" is none), so it gets the plain form then; the brief keeps the person's text.
         Json plain = d;
         if (d["key"]["value"].isString()) {
-            const std::string text = d["key"]["value"].asString();
-            auto k = composer::planKeyFromText(text);
+            const std::string keyText = d["key"]["value"].asString();
+            auto k = composer::planKeyFromText(keyText);
             if (!k.ok()) return RB::fail("studio.validation.brief", "key.value: " + k.error().message + "; nothing was saved");
             if (!analysis::adherenceTargetsFromJson(d).ok()) {
                 Json key = d["key"];

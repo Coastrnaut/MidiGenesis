@@ -160,7 +160,7 @@ A person starts `studio song create` with a brief file that has a key.
   | added row with a new name | name and length only |
   | added row with the name of a section that is in no other row (removed before) | that section again, with its details |
   | added row with the old name of a renamed section | name and length only |
-  | two rows with the same name; capitals don't matter | refused, with the name and both row numbers |
+  | two rows with the same name; capitals don't matter, except between two names that the AI's plan has itself | refused, with the name and both row numbers |
   | row without a name, or with a name a plan can't have | refused, with the row number and, if possible, a name that works |
   | removed row whose section a track names | refused as before, also if another section was renamed to its name |
 

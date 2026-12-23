@@ -13,7 +13,7 @@ No step contacts an AI. All plans are made up or come from the built-in planner.
 | in `planKeyFromText`, leave out the prompt reader (a key needs a space) | `ai.plan_edit_key`, `ai.brief_key_text` |
 | in `generationPlanText`, skip the pass over `from` (names only) | `ai.plan_edit_section`, `test_ai_song_flow` |
 | in `generationPlanText`, match rows by position | `ai.plan_edit_section` |
-| in `generationPlanText`, write a section's length before its type | `ai.plan_edit_section` (example plans) |
+| in `src/mgl/format.cpp`, write a section's energy before its type; or in `generationPlanText`, put the sections in the order of their names | `ai.plan_edit_section` (section lines written out; example plans) |
 | in `readBriefFile`, don't read the key first | `ai.brief_key_text` |
 
 4. By hand, optional: studio, Compose with AI, Continue offline, in the plan editor rename a section and type `F#m`; approve. The plan shown has
