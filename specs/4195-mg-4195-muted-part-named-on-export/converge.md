@@ -25,7 +25,7 @@ What changes for a person: songs with muted parts get one `muted_part:` line per
 
 ## Regex
 
-`^core\.mg4195\.|^cli\.mg4195\.|^cli\.midi_export|^cli\.export|^governance\.r6_test_honesty$|^docs\.jargon_check$|^governance\.r6_cli_docs$|^docs\.r6_cli_cookbook_runs$|^cli\.export_ports$|^backlog\.cap_0564\.ac01_|^cli\.midi_value_limits$`
+`^core\.mg4195\.|^cli\.mg4195\.|^cli\.midi_export|^cli\.export|^governance\.r6_test_honesty$|^docs\.jargon_check$|^governance\.r6_cli_docs$|^docs\.r6_cli_cookbook_runs$|^cli\.export_ports$|^backlog\.cap_0564\.ac01_|^cli\.midi_value_limits$|^cli\.midi_checks_seen$`
 
 A new configure is needed (two new tests in tests/core/CMakeLists.txt and tests/generators/CMakeLists.txt).
 
