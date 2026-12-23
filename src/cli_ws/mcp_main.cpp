@@ -28,6 +28,7 @@
 #include "midigenesis/mcp/server.h"
 #include "midigenesis/mcp/song_workspace.h"
 #include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/mcp/workspace.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -198,11 +199,20 @@ int main(int argc, char** cargv) {
         options.songMergeTarget = mergeTarget;
     }
     options.songWorkspace = &service.value();
+    // MG-3953: sessions in memory without folders, so the song can be opened, refined and proposed by its candidate id.
+    mcp::WorkspaceConfig sessionConfig;
+    sessionConfig.offersSong = true;
+    auto sessions = mcp::WorkspaceSessions::create(sessionConfig);
+    if (!sessions.ok()) {
+        std::fprintf(stderr, "midigenesis_ws_mcp: %s: %s\n", sessions.error().code.c_str(), sessions.error().message.c_str());
+        return 3;
+    }
+    options.workspace = sessions.value().get();
     options.unlistedTools = mcp::songHostUnlistedTools(propose);  // MG-1711
     options.permissionHint = mcp::songHostPermissionHint();       // MG-1713
 
     mcp::ToolRegistry registry = mcp::builtinRegistry();
-    mcp::registerSongWorkspaceTools(registry);
+    mcp::registerSongWorkspaceTools(registry, mcp::ProposeInput::ScoreOrCandidate);
     if (mergeTarget) mcp::registerSongMergeTools(registry);
 #ifdef _WIN32
     (void)_setmode(_fileno(stdin), _O_BINARY);

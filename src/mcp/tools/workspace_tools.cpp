@@ -4,6 +4,7 @@
 
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
+#include "midigenesis/orchestration/workbench.h"
 #include "tool_support.h"
 
 namespace mg::mcp {
@@ -119,15 +120,27 @@ ToolOutcome closeSession(const Json& a, ToolContext& ctx) {
 
 ToolOutcome listProjects(const Json& a, ToolContext& ctx) {
     if (!ctx.workspace) return noWorkspace();
-    auto list = ctx.workspace->listProjects(a["session_id"].asString());
+    const std::string sid = a["session_id"].asString();
+    auto list = ctx.workspace->listProjects(sid);
     if (!list.ok()) return fail(list.error());
     JsonArray ps;
-    for (const auto* p : list.value()) {
+    const auto add = [&ps](const ProjectEntry& p) {
         Json e = Json::object();
-        e["project_id"] = Json(p->id);
-        e["root_id"] = Json(p->rootId);
-        e["name"] = Json(p->name);
+        e["project_id"] = Json(p.id);
+        e["root_id"] = Json(p.rootId);
+        e["name"] = Json(p.name);
         ps.push_back(std::move(e));
+    };
+    for (const auto* p : list.value()) add(*p);
+    // MG-3953: on the song server the song itself, at the head of its main branch, with its plan when that describes the music.
+    if (ctx.workspace->offersSong() && ctx.songWorkspace) {
+        auto head = ctx.songWorkspace->snapshot("main");
+        if (!head.ok()) return fail(head.error());
+        const Composition& score = head->envelope.score;
+        auto planned = orch::wb::planState(score).project;
+        auto song = ctx.workspace->offerSong(sid, head->token.str(), score.title, planned ? std::move(*planned) : mgl::Project{{}, score});
+        if (!song.ok()) return fail(song.error());
+        add(*song.value());
     }
     Json r = Json::object();
     r["truncated"] = Json(list.value().size() >= ctx.workspace->limits().maxListedProjects);
