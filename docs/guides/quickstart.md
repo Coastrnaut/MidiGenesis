@@ -575,8 +575,10 @@ exits 5 only on errors. `analyze` prints JSON with the metrics, a composite scor
 `analyze --weights jazz` scores against another genre's weight profile, and `analyze --all` lists every metric of the
 catalogue instead of the 39 baseline metrics. When the hard gate fails, `analyze` adds
 `hardGateReasons` listing every reason; a range reason names the note, the instrument range used (from the track's
-PROGRAM, or the role default when the PROGRAM is not a catalogued instrument for the role) and any REGISTER, and
-`mgl compile` prints the same reasons after `gate: fail`. The metrics are explained estimates, not
+PROGRAM, also when that instrument is catalogued for another role, or the role default when the catalogue does not know
+the PROGRAM) and any REGISTER, and `mgl compile` prints the same reasons after `gate: fail (N reasons, range check 2)`.
+`analyze --gate-ranges` adds `hardGateRangeCheck`, the range every pitched track was judged by and the range check
+version; it is also written when a range check fails. The metrics are explained estimates, not
 judgements of quality ([metrics](engines.md#reference-metrics)). `render` uses the built-in oscillator synth
 (`midigenesis-osc-v1`), not a SoundFont; sampled preview with a user-installed FluidSynth is a studio feature
 ([instrument preview](professional.md#instrument-preview-and-the-optional-fluidsynth-backend-mg-294)).
@@ -621,7 +623,9 @@ one length, duplicate pitches, same-key overlaps and more) as one item with file
 prints its path and an `export_drop:` count per kind. Bundle contents: `full_composition.mid`, `tracks\NN_<role>.mid` (one file
 per track, all with the same tempo map), `variations\` (alternative melody, bass and arrangement), `score.musicxml`,
 `preview.wav`, `composition.json`, `chord_progression.json`, `musical_structure.json`, `quality_report.json`,
-`generation_settings.json`, `export_report.json` and `manifest.json` (SHA-256 of every file). The independent oracle `oracle.cli_bundle`
+`generation_settings.json`, `export_report.json` and `manifest.json` (SHA-256 of every file). `quality_report.json` gives
+`hardGateRangeCheckVersion` beside `hardGatePassed`, the range check that gave the verdict (2 since MG-4139); a package
+written before that has no such field, and its verdict is from version 1. The independent oracle `oracle.cli_bundle`
 checks this bundle in CTest. An import into REAPER has been observed by an automated check; other DAWs have not been observed
 ([DAW compatibility](professional.md#reference-daw-compatibility-mg-104)).
 

@@ -554,6 +554,10 @@ midigenesis suggest song.mgchart --reference-midi song.mid --dialect funk --weig
 Use --source-sha256 and --midi-sha256 to require known inputs. The command
 reads the conductor credit and checks a byte-exact rebuild, ordered tracks,
 validation, the MIDI hard gate and the named lead. Mismatches stop analysis.
+When the reference fails the hard gate, the refusal names the range check
+version and every reason with its track and note, for example
+`Reference hard gate failed (range check 2): [...]`. Since range check 2 judges
+a track by its PROGRAM's instrument, a reference accepted before can be refused.
 The JSON includes the actual hashes. No candidate is created. Without --json
 the command prints a short summary.
 

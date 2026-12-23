@@ -51,8 +51,8 @@ void usage() {
                  "Local stdio MCP server bound to one song workspace. Song tools: song.info, song.read, song.history and song.export (approved\n"
                  "versions only); song.propose and song.compose_draft with --grant-propose; song.merge and song.promote only with\n"
                  "--grant-merge BRANCH: the assistant then changes BRANCH without asking you again, also with proposals that you have\n"
-                 "not seen, and the history names you as the author. Do not give it for main. Without --grant-merge, approval stays in\n"
-                 "the studio. The general music tools are offered too.\n"
+                 "not seen, and the history names you as the author. Do not give it for main. Give it once, with an existing branch\n"
+                 "that is not archived. Without --grant-merge, approval stays in the studio. The general music tools are offered too.\n"
                  "A song imported from a file is served only with --send-rights-confirmed (you confirm you may send it to the\n"
                  "connected client).\n"
                  "Exit 2 usage, 3 cannot open, 7 workspace in use.\n");
@@ -130,6 +130,11 @@ int main(int argc, char** cargv) {
         } else if (a == "--send-rights-confirmed") {  // MG-4036
             rightsConfirmed = true;
         } else if (a == "--grant-merge") {
+            // MG-4121: one grant per launch; a second --grant-merge (the same name or another) is refused, never chosen.
+            if (mergeTarget) {
+                std::fprintf(stderr, "midigenesis_ws_mcp: --grant-merge given more than once\n");
+                return 2;
+            }
             const std::string& b = argv[static_cast<std::size_t>(++i)];
             const bool valid = !b.empty() && b.size() <= 128 &&
                                b.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_./-") == std::string::npos;
@@ -194,7 +199,7 @@ int main(int argc, char** cargv) {
         std::fprintf(stderr, "midigenesis_ws_mcp: %s: %s\n", service.error().code.c_str(), service.error().message.c_str());
         return 3;
     }
-    if (mergeTarget) {  // MG-1710: the granted branch must exist (and not be archived) in this workspace
+    if (mergeTarget) {  // MG-1710: the granted branch must exist (and not be archived) in this workspace (tested in MG-4121)
         auto branches = service.value().branches();
         bool found = false;
         if (branches.ok())

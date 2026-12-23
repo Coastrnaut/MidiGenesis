@@ -671,7 +671,7 @@ int cmdCompile(const Args& a) {
     if (!gate.passed) {
         std::size_t n = 0;
         for (const auto& d : gate.diagnostics) n += d.severity == Severity::Error ? 1 : 0;
-        std::cout << "gate: fail (" << n << (n == 1 ? " reason)" : " reasons)") << "\n";
+        std::cout << "gate: fail (" << n << (n == 1 ? " reason" : " reasons") << ", range check " << gate.rangeCheckVersion << ")\n";  // MG-4139
         for (const auto& d : gate.diagnostics)
             if (d.severity == Severity::Error) std::cout << "  [" << d.code << "] " << d.message << "\n";
     }

@@ -345,6 +345,17 @@ mg_apply_flags(mgl_lint_invalid_check)
 add_test(NAME backlog.cap_0255.ac02_mgl_lint_invalid_plan_not_ok COMMAND mg_core_tests mgl_lint_invalid_check)
 set_tests_properties(backlog.cap_0255.ac02_mgl_lint_invalid_plan_not_ok PROPERTIES TIMEOUT 300
     PASS_REGULAR_EXPRESSION "mgl_lint_invalid_check: OK \\(2 invalid plans not ok, valid plan ok\\)")
+# MG-4121 (re-check of MG-1710): mgl.lint agrees with mgl.validate on "not ok" (named plans, every invalid fixture,
+# valid plans unchanged), each case with today's handler as the planted fault.
+mg_test_program(mg_core_tests mgl_lint_validate_check core_standalone/mgl_lint_validate_check.cpp)
+target_link_libraries(mgl_lint_validate_check PRIVATE mg_mcp)
+mg_apply_flags(mgl_lint_validate_check)
+foreach(_mg4121_case IN ITEMS named fixtures valid)
+    add_test(NAME mcp.mg4121_lint_validate.${_mg4121_case}
+             COMMAND mg_core_tests mgl_lint_validate_check ${_mg4121_case} "${CMAKE_SOURCE_DIR}/tests/fixtures/mgl")
+    set_tests_properties(mcp.mg4121_lint_validate.${_mg4121_case} PROPERTIES TIMEOUT 600
+        PASS_REGULAR_EXPRESSION "mgl_lint_validate_check ${_mg4121_case}: OK")
+endforeach()
 if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET mg_workspace_qt)
     mg_test_program(mg_qt_tests grant_merge_branch "${CMAKE_CURRENT_SOURCE_DIR}/mcp/grant_merge_branch_test.cpp")
     target_link_libraries(grant_merge_branch PRIVATE mg_core mg_workspace_qt Qt6::Test Qt6::Core)

@@ -643,6 +643,17 @@ add_test(NAME backlog.r8_441.ac02 COMMAND mg_core_tests position_response_check 
 set_tests_properties(backlog.r8_441.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "position_response_check told: OK" TIMEOUT 300)
 add_test(NAME backlog.r8_441.ac03 COMMAND mg_core_tests position_response_check response)
 set_tests_properties(backlog.r8_441.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "position_response_check response: OK" TIMEOUT 300)
+# MG-4153: the phrase-end check reads the engine itself, on the input the compiler hands it (direct, planted: rule switched
+# off, ignoring: an engine that ignores the ends is reported while its compiled notes still close; half: G and D targets,
+# a planted tonic engine reported; lastbar: the lengthening is needed, its deletion caught).
+mg_test_program(mg_core_tests phrase_end_engine_check core_standalone/phrase_end_engine_check.cpp)
+target_link_libraries(phrase_end_engine_check PRIVATE mg_core)
+mg_apply_flags(phrase_end_engine_check)
+foreach(_mg4153_case IN ITEMS direct planted ignoring half lastbar)
+    add_test(NAME core.mg4153_phrase_end_engine.${_mg4153_case} COMMAND mg_core_tests phrase_end_engine_check ${_mg4153_case})
+    set_tests_properties(core.mg4153_phrase_end_engine.${_mg4153_case} PROPERTIES
+        PASS_REGULAR_EXPRESSION "phrase_end_engine_check ${_mg4153_case}: OK" TIMEOUT 600)
+endforeach()
 # MG-1546: brass, guitar and winds name strategies of their own (six new catalog strategies, family profiles).
 mg_test_program(mg_core_tests family_strategies_check core_standalone/family_strategies_check.cpp)
 target_link_libraries(family_strategies_check PRIVATE mg_core)

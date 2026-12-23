@@ -1612,7 +1612,10 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
         static const char* const kNames[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
         ev.key = std::string(kNames[((key.tonic % 12) + 12) % 12]) + " " + key.scale;
         for (const ChordSpan& sp : harm.spans) {
-            if (sp.start == cp.start) ev.arrival = {sp.text, sp.symbol, sp.root};
+            if (sp.start == cp.start) {
+                ev.arrival = {sp.text, sp.symbol, sp.root};
+                if (!sp.key.tonic.empty()) ev.planKey = sp.key;  // MG-4137: names are read in this key
+            }
             if (cp.prevStart >= sectionStart && sp.start == cp.prevStart) ev.approach = CadenceChordEvidence{sp.text, sp.symbol, sp.root};
         }
         ev.targets = cadenceTargets(cp);

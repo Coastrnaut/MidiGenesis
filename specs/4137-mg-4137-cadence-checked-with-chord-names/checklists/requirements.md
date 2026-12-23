@@ -1,0 +1,34 @@
+# Specification Quality Checklist: A cadence goal is checked when the chords are given by name (MG-4137)
+
+**Purpose**: Validate specification completeness and quality before proceeding to planning
+**Created**: 2026-12-22
+**Feature**: [spec.md](../spec.md)
+
+## Content Quality
+
+- [ ] No implementation details (languages, frameworks, APIs) (note: no code or file names; product commands (mgl validate, effects) and finding names only (Background, US1))
+- [x] Focused on user value and business needs (note: each story says why the goal matters to the person (Why this priority))
+- [x] Written for non-technical stakeholders (note: chords, keys and goals in musical words (US1-US4))
+- [x] All mandatory sections completed (note: stories, FRs and SCs present, plus Edge Cases and Assumptions)
+
+## Requirement Completeness
+
+- [x] No [NEEDS CLARIFICATION] markers remain (note: none; readings in Assumptions)
+- [x] Requirements are testable and unambiguous (note: FR-001..FR-006 each name an observable finding or report line)
+- [ ] Success criteria are measurable (note: SC-001..SC-004 give counts)
+- [ ] Success criteria are technology-agnostic (no implementation details) (note: SC-001..SC-004 speak of plans, findings and reports)
+- [x] All acceptance scenarios are defined (note: Given/When/Then for every story)
+- [x] Edge cases are identified (note: Edge Cases: mixed spelling, slash chords, minor key, secondary dominant, short bar, unparsable name)
+- [x] Scope is clearly bounded (note: Assumptions: no grammar change, no new code, repository plans stand in for the owner's)
+- [x] Dependencies and assumptions identified (note: Assumptions list the degree rule and the stand-in plans)
+
+## Feature Readiness
+
+- [x] All functional requirements have clear acceptance criteria (note: FR-001/002 -> US1/US2, FR-003/004 -> US1 s3/US3, FR-005 -> US4, FR-006 -> US1 s2)
+- [x] User scenarios cover primary flows (note: the four ledger ACs, one story each)
+- [ ] Feature meets measurable outcomes defined in Success Criteria (note: SC-001..SC-004 map to US1..US4)
+- [ ] No implementation details leak into specification (note: rechecked: no paths or function names)
+
+## Notes
+
+- Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`

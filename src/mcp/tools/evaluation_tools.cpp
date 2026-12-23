@@ -298,6 +298,7 @@ ToolOutcome gate(const Json& a, ToolContext& ctx) {
     Json r = Json::object();
     r["revision"] = Json(byBranch ? branchSnap->token.str() : t.value().revision);
     r["passed"] = Json(g.passed);
+    r["range_check_version"] = Json(static_cast<std::int64_t>(g.rangeCheckVersion));  // MG-4139
     r["errors"] = Json(errors);
     r["warnings"] = Json(warnings);
     r["truncated"] = Json(g.diagnostics.size() > kMaxDiagnostics);
@@ -785,8 +786,8 @@ void registerEvaluationTools(ToolRegistry& r) {
             "material, and the answer says it was not promoted (only the person approves in the studio). Read only; never "
             "refuses an invalid score.",
             std::move(gin),
-            parse(R"({"type":"object","required":["revision","passed","errors","warnings","truncated","diagnostics","lock_reference"],"properties":{
-              "revision":{"type":"string"},"passed":{"type":"boolean"},"errors":{"type":"integer","minimum":0},"warnings":{"type":"integer","minimum":0},
+            parse(R"({"type":"object","required":["revision","passed","range_check_version","errors","warnings","truncated","diagnostics","lock_reference"],"properties":{
+              "revision":{"type":"string"},"passed":{"type":"boolean"},"range_check_version":{"type":"integer","minimum":1},"errors":{"type":"integer","minimum":0},"warnings":{"type":"integer","minimum":0},
               "truncated":{"type":"boolean"},"lock_reference":{"type":"string","enum":["project","none","main"]},
               "branch":{"type":"string"},"promoted":{"type":"boolean","enum":[false]},"promotion":{"type":"string"},
               "diagnostics":{"type":"array","items":{"type":"object","required":["severity","code","message","track_id","track","track_index","note_id","tick"],"properties":{

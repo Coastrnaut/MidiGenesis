@@ -876,7 +876,8 @@ Contract: `specs/192-mg-192-evaluation-tools/contracts/evaluation-tools.md`. All
 or candidate; nothing in the session changes.
 
 - `evaluate.gate`: hard gate (structural validity, optional `required_roles`, `exact_bars`, `enforce_ranges`; a candidate is checked
-  against its project's locked material, `lock_reference: project`); `passed`, counts and at most 200 diagnostics. It never
+  against its project's locked material, `lock_reference: project`); `passed`, `range_check_version`
+  (the hard gate's range check that gave the verdict, 2 since MG-4139), counts and at most 200 diagnostics. It never
   refuses a song because of its content, only an unknown or unclear target (`mcp.evaluate.target`). On the song-workspace
   server give `branch` instead of `session_id` and `project_id` to check a branch of the song.
 - Measuring tools — `evaluate.metrics` (symbolic registered metrics, paged, `family`/`ids` filters, optional `style` interpreted
@@ -920,6 +921,10 @@ Contract: `specs/193-mg-193-evolution-tools/contracts/evolution-tools.md`.
   its candidate with `candidate.create`. All-rejected searches store nothing (`mcp.evolve.no_candidate`).
   A search that reaches its time limit stores its best candidates, but you get the error `mcp.tool.timeout` instead of the
   answer with the stop reason `deadline`. Look with `candidate.list`: they count towards the 32.
+  Wherever an evolve tool
+  gives a gate verdict it names the range check version beside it: `gate_range_check_version` beside `gate_passed`
+  (`evolve.search` `stored[]`, `evolve.rank` `ranked[]`) and `best_gate_range_check_version` beside `best_gate_passed`
+  (`evolve.refine`).
 - Read-only: `evolve.operators` (`catalog.read`; MG-277 mutation catalog, MG-278 crossover kinds, MG-280 methods), `evolve.rank`
   (project and ≤ 16 candidates, MG-274 fronts, crowding, preference, archive; on the stated objectives and, unless you send
   `guards: false`, on the melody guards), and previews on copies

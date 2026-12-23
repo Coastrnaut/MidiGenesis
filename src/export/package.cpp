@@ -1555,6 +1555,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     analysis::GateConfig gc;
     auto gate = analysis::hardGate(c, gc);
     q["hardGatePassed"] = gate.passed;
+    q["hardGateRangeCheckVersion"] = gate.rangeCheckVersion;  // MG-4139: the range check that gave the verdict
     if (!gate.passed) q["hardGateReasons"] = analysis::gateReasonsJson(c, gate);  // MG-618
     q["disclaimer"] = "Metrics are explained estimates, not aesthetic judgements; no originality or noninfringement guarantee.";
     // MG-102 / research mismatch item 10: the MusicXML fidelity report (what score.musicxml cannot carry) and the
