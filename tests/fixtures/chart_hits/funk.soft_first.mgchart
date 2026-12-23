@@ -1,0 +1,12 @@
+SONG "Meeting Hits"
+TEMPO 100
+METRE 4/4
+SEED 1
+# made up for MG-4221: the same two rows, the soft one placed first
+PAT accent SNARE
+snare ....X... ....X...
+PAT ghost SNARE
+snare ....g... ....g...
+SECTION "Verse" bars=2
+1-2 ghost, accent
+END OF SONG

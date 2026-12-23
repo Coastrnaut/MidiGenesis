@@ -842,6 +842,7 @@ cli.chart_identity	same test, same sources, runs in test-release	yes
 cli.chart_import	same test, same sources, runs in test-release	yes
 cli.chart_lead_title	same test, same sources, runs in test-release	yes
 cli.chart_legacy_reader	same test, same sources, runs in test-release	yes
+cli.chart_louder_hit	same test, same sources, runs in test-release	yes
 cli.chart_marks	same test, same sources, runs in test-release	yes
 cli.chart_marks_planted	same test, same sources, runs in test-release	yes
 cli.chart_midi_analysis	same test, same sources, runs in test-release	yes

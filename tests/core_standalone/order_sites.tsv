@@ -193,6 +193,7 @@ src/generators/textures/rhythm_guide.cpp	1	values	whole numbers	std::sort(v.begi
 src/generators/tonal_motion.cpp	1	values	whole numbers	bool sameSet(std::vector<int> a, std::vector<int> b) { std::sort(a.begin(), a.end()); std::sort(b.begin(), b.end()); return a == b; }
 src/generators/voice_leading.cpp	1	values	pairs compared by both members	std::sort(ranked.begin(), ranked.end());
 src/mgl/chart_check.cpp	1	values	line numbers (whole numbers)	for (auto& u : out) std::sort(u.lines.begin(), u.lines.end());
+src/mgl/chart_check.cpp	1	values	line numbers (whole numbers)	std::sort(lines.begin(), lines.end());
 src/mgl/chart_expand.cpp	1	values	pairs of (written start, real start); equal pairs are the same value	std::sort(begins.begin(), begins.end());
 src/mgl/chart_identity.cpp	1	values	every field of the note: on, off, pitch, velocity, channel	std::sort(lane.notes.begin(), lane.notes.end());
 src/mgl/chart_identity.cpp	1	values	every field of the note: on, off, pitch, velocity, channel	std::sort(out.added.begin(), out.added.end());

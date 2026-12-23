@@ -24,20 +24,23 @@ namespace mg::chart {
 // chart.option.len_unused, chart.option.copy_unused, chart.swing.compound_metre, chart.velocity.late_at): the finding list
 // changes, so every chart is checked under /10, /11 and /12, or /13, /14 and /15 when a drum row is filled. Notes change no
 // count of errors or warnings, no exit code and no --strict-warnings result, and stored results are not rewritten.
-inline constexpr const char* kCheckRules = "mgchart-check/10";
-inline constexpr const char* kCheckRulesV2 = "mgchart-check/11";  // MG-3599: version-2 charts (CHORDS codes, chord fit)
-inline constexpr const char* kCheckRulesV3 = "mgchart-check/12";
-inline constexpr const char* kCheckRulesFilled = "mgchart-check/13";
-inline constexpr const char* kCheckRulesFilledV2 = "mgchart-check/14";
-inline constexpr const char* kCheckRulesFilledV3 = "mgchart-check/15";
+// MG-4221 adds the note chart.note.louder_hit_lost and reads the header line `HITS louder`: /16, /17 and /18, or /19, /20 and
+// /21 when a drum row is filled. Again only a note.
+inline constexpr const char* kCheckRules = "mgchart-check/16";
+inline constexpr const char* kCheckRulesV2 = "mgchart-check/17";  // MG-3599: version-2 charts (CHORDS codes, chord fit)
+inline constexpr const char* kCheckRulesV3 = "mgchart-check/18";
+inline constexpr const char* kCheckRulesFilled = "mgchart-check/19";
+inline constexpr const char* kCheckRulesFilledV2 = "mgchart-check/20";
+inline constexpr const char* kCheckRulesFilledV3 = "mgchart-check/21";
 // MG-4187: every version a record may name, with what it reads. A record is re-proved by its own version.
 struct CheckRulesVersion {
     const char* id;
     int chartVersion;    // 1, 2 or 3 (CHART 3 and later)
     bool fillsDrumRows;  // MG-4253: a drum row that stops inside a bar was filled with rests
     bool marks;          // MG-4187: the notes on marks and options that change nothing
+    bool hits;           // MG-4221: the note on a lost louder drum hit, and the header line `HITS louder` is read (only with marks)
 };
-const std::vector<CheckRulesVersion>& checkRulesVersions();  // the twelve versions, oldest first
+const std::vector<CheckRulesVersion>& checkRulesVersions();  // the eighteen versions, oldest first
 const CheckRulesVersion* findCheckRules(std::string_view id);  // nullptr for an id this build does not know
 bool rulesFillDrumRows(std::string_view rules);                // false for an unknown id: callers refuse those by name
 // MG-3599: the lanes the chord-fit observation reads (industrial BASS SUB SEQ, funk BASS SYNB).
@@ -72,6 +75,7 @@ struct CheckOptions {
     const exporter::LaneLayout* layout = nullptr;     // none: no layout; without both, range is "unassessed"
     bool wholeDrumRows = false;                       // MG-4253: ReadOptions::wholeDrumRows
     bool marks = true;                                // MG-4187: false checks as before it (a record of /3 to /9)
+    bool hits = true;                                 // MG-4221: false checks and reads as before it (a record of /3 to /15)
 };
 
 struct CheckSummary {
@@ -99,6 +103,7 @@ struct ChartCheck {
     std::vector<FilledRow> filledRows;  // MG-4253: drum rows filled with rests
     bool newDrumRule = false;           // MG-4253: ChartDocument::newDrumRule
     bool marks = true;                  // MG-4187: CheckOptions::marks
+    bool hits = true;                   // MG-4221: CheckOptions::hits, never without marks
     const char* rules() const;          // the version of the check's rules that applies to this chart
     std::vector<Diagnostic> findings;  // in order: reading, expansion, then the check's own (lane hook)
     int errors = 0, warnings = 0, notes = 0;

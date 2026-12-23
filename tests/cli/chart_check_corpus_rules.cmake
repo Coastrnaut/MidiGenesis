@@ -1,14 +1,15 @@
 # MG-4187 FR-014, SC-008: `studio chart check-corpus` names the rules each row was checked under, on made-up charts.
 # - A version-1 corpus of one plain and one filled row answers byte for byte as the build before MG-4187 did, apart from
 #   the new version ids. The goldens are tests/fixtures/chart_rules_corpus/version1.{table.tsv,json}: the table and the
-#   JSON answer of build-proto-751711186f (round2/factory-2, MG-4253) on these two charts, with /3 -> /10 and /7 -> /13
+#   JSON answer of build-proto-751711186f (round2/factory-2, MG-4253) on these two charts, with /3 -> /16 and /7 -> /19 (the
+#   ids after MG-4221; MG-4187 alone gave /10 and /13)
 #   and the table's size and SHA-256 that follow. No rules_used there.
 # - A CHART 3 row and a version-1 row: each row names its own version, `rules` is "mixed" and `rules_used` lists both.
 # - A version-1 corpus whose first chart has one of MG-4187's notes (`!` on an N line, chart.mark.exact_ignored): the lead's
 #   decision of 23 December keeps the note out of raw_notes and source_notes, so its table is the golden table byte for byte,
 #   and the JSON names the note in marks_notes (raw 1, source 1).
 # Planted faults (PLANT=1), each must be caught: rules_used added to the version-1 answer; today's summary line for the
-# mixed corpus (mgchart-check/13); the CHART 3 row named as version 1 (mgchart-check/10); the note counted in raw_notes;
+# mixed corpus (mgchart-check/19); the CHART 3 row named as version 1 (mgchart-check/16); the note counted in raw_notes;
 # marks_notes left out.
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${DIR}")
@@ -81,7 +82,7 @@ endfunction()
 function(mixed_problem table reply)
     set(result OK)
     string(JSON rules GET "${reply}" result rules)
-    if(NOT table MATCHES "funk-101\tfunk\tfunk\tsource\tmgchart-check/12\t" OR NOT table MATCHES "funk-102\tfunk\tfunk\tsource\tmgchart-check/10\t")
+    if(NOT table MATCHES "funk-101\tfunk\tfunk\tsource\tmgchart-check/18\t" OR NOT table MATCHES "funk-102\tfunk\tfunk\tsource\tmgchart-check/16\t")
         set(result "a row of the mixed corpus names other rules")
     elseif(NOT rules STREQUAL "mixed")
         set(result "rules is ${rules}, not mixed")
@@ -89,7 +90,7 @@ function(mixed_problem table reply)
         string(JSON count ERROR_VARIABLE e0 LENGTH "${reply}" result rules_used)
         string(JSON first ERROR_VARIABLE e1 GET "${reply}" result rules_used 0)
         string(JSON second ERROR_VARIABLE e2 GET "${reply}" result rules_used 1)
-        if(e0 OR e1 OR e2 OR NOT count EQUAL 2 OR NOT first STREQUAL "mgchart-check/10" OR NOT second STREQUAL "mgchart-check/12")
+        if(e0 OR e1 OR e2 OR NOT count EQUAL 2 OR NOT first STREQUAL "mgchart-check/16" OR NOT second STREQUAL "mgchart-check/18")
             set(result "rules_used is not the two ids, oldest first")
         endif()
     endif()
@@ -132,20 +133,20 @@ endif()
 
 set(caught 0)
 # 1. rules_used added to the version-1 answer
-string(REPLACE "\"rules\": \"mgchart-check/13\"," "\"rules\": \"mgchart-check/13\",\n  \"rules_used\": [\"mgchart-check/10\", \"mgchart-check/13\"]," planted "${version1_reply}")
+string(REPLACE "\"rules\": \"mgchart-check/19\"," "\"rules\": \"mgchart-check/19\",\n  \"rules_used\": [\"mgchart-check/16\", \"mgchart-check/19\"]," planted "${version1_reply}")
 version1_problem("${version1_table}" "${planted}")
 if(NOT planted STREQUAL version1_reply AND NOT why STREQUAL "OK")
     math(EXPR caught "${caught} + 1")
 endif()
 # 2. today's summary line for the mixed corpus: a row other than /10 names the whole corpus /13
-string(JSON planted SET "${mixed_reply}" result rules "\"mgchart-check/13\"")
+string(JSON planted SET "${mixed_reply}" result rules "\"mgchart-check/19\"")
 string(JSON planted REMOVE "${planted}" result rules_used)
 mixed_problem("${mixed_table}" "${planted}")
 if(NOT why STREQUAL "OK")
     math(EXPR caught "${caught} + 1")
 endif()
 # 3. the CHART 3 row named as version 1 (the row's id before FR-014)
-string(REPLACE "source\tmgchart-check/12\t" "source\tmgchart-check/10\t" planted "${mixed_table}")
+string(REPLACE "source\tmgchart-check/18\t" "source\tmgchart-check/16\t" planted "${mixed_table}")
 mixed_problem("${planted}" "${mixed_reply}")
 if(NOT planted STREQUAL mixed_table AND NOT why STREQUAL "OK")
     math(EXPR caught "${caught} + 1")

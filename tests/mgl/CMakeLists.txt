@@ -527,6 +527,15 @@ foreach(_mg4187 remarks counts bytes taught planted)
     add_test(NAME core.chart_marks_${_mg4187} COMMAND mg_core_tests chart_marks_check ${_mg4187} "${MG_FIXTURE_DIR}")
     set_tests_properties(core.chart_marks_${_mg4187} PROPERTIES PASS_REGULAR_EXPRESSION "chart_marks_check ${_mg4187}: OK" TIMEOUT 120)
 endforeach()
+# MG-4221: of two hits of one drum at one place the louder stays with `HITS louder`; without the line the bytes of before; the
+# check's note lists the loud hits missing in the MIDI (research's five tests, made-up charts, SEED 1 to 20; specs/4221-*).
+mg_test_program(mg_core_tests chart_louder_hit_check mgl/chart_louder_hit_check.cpp)
+target_link_libraries(chart_louder_hit_check PRIVATE mg_core)
+mg_apply_flags(chart_louder_hit_check)
+foreach(_mg4221 louder flam take bytes counts note line)
+    add_test(NAME core.chart_louder_hit_${_mg4221} COMMAND mg_core_tests chart_louder_hit_check ${_mg4221} "${MG_FIXTURE_DIR}")
+    set_tests_properties(core.chart_louder_hit_${_mg4221} PROPERTIES PASS_REGULAR_EXPRESSION "chart_louder_hit_check ${_mg4221}: OK" TIMEOUT 120)
+endforeach()
 # MG-4253: a drum row that stops inside a bar is filled with rests and named; the MIDI equals the row written out (made-up charts).
 mg_test_program(mg_core_tests chart_filled_row_check mgl/chart_filled_row_check.cpp)
 target_link_libraries(chart_filled_row_check PRIVATE mg_core)

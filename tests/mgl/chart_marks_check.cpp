@@ -325,9 +325,9 @@ MG_TEST_MAIN_ARGS(chart_marks_check, int argc, char** argv) {
         bool note = false;
         for (const Json& f : checkJson(c)["findings"].asArray())
             note = note || (f["code"].asString() == "chart.note.over_kit" && f["severity"].asString() == "note");
-        CK(note && checkJson(c)["rules"].asString() == std::string("mgchart-check/10"));
+        CK(note && checkJson(c)["rules"].asString() == std::string("mgchart-check/16"));
         const ChartCheck v3 = checkChart(slurp(root / "chart_marks" / "funk.exact_marks_v3.fire.mgchart"), Dialect::Funk);
-        CK(checkJson(v3)["rules"].asString() == std::string("mgchart-check/12"));
+        CK(checkJson(v3)["rules"].asString() == std::string("mgchart-check/18"));
         // the seven notes are notes and no unplayed authored control (lead's decision 1 of 23 December)
         for (const char* code : {"chart.note.over_kit", "chart.note.layer_skipped", "chart.mark.exact_ignored", "chart.option.len_unused",
                                  "chart.option.copy_unused", "chart.swing.compound_metre", "chart.velocity.late_at"})

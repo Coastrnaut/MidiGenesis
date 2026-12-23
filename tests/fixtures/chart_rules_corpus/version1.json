@@ -4,7 +4,7 @@
  "dry_run": false,
  "ok": true,
  "result": {
-  "rules": "mgchart-check/13",
+  "rules": "mgchart-check/19",
   "schema": "mg.chart.check-corpus/1",
   "table": "version1.table.tsv",
   "timing": "mgchart-timing/1",
@@ -73,7 +73,7 @@
   "written": {
    "bytes": 368,
    "format": "tsv",
-   "sha256": "752953cbacc01ea3bd8f5b590a817d8bbfcf4661a8373a5aad59e73973a4a3f0",
+   "sha256": "6799bb0f155c29b640e92c1f520782ccdcfe01fb86fa1d61e5a30ef58ee869bd",
    "written": true
   }
  },

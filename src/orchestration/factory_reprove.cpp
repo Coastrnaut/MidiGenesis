@@ -556,8 +556,8 @@ void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
         o.keymap = resolve(plan.base, it["keymap"]);
         o.requireSound = it["require_sound"].asBool(false);
         o.joinedReply = post["joined_reply"].asBool(false);
-        // MG-4253 and MG-4187: the reading and the check of the archive, by its own rules; an id this build does not know is
-        // refused by name, never read as the newest
+        // MG-4253, MG-4187 and MG-4221: the reading and the check of the archive, by its own rules; an id this build does not
+        // know is refused by name, never read as the newest
         if (post["check"].isObject() && post["check"].contains("rules")) {
             const std::string rulesId = post["check"]["rules"].asString();
             const chart::CheckRulesVersion* v = chart::findCheckRules(rulesId);
@@ -568,6 +568,7 @@ void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
             }
             o.wholeDrumRows = !v->fillsDrumRows;
             o.checkMarks = v->marks;
+            o.checkHits = v->hits;
         } else {
             o.wholeDrumRows = true;  // no check ran (no chart in the reply): read as before MG-4253
         }

@@ -40,7 +40,8 @@ A chart has three places: the header, a pattern and a section.
    The funk dialect, and every chart with CHART 3, add `SWING`. A header word is read as a header line wherever it
    stands, with one exception: inside a section, `TEMPO`, `METRE` and `SWING` (where `SWING` is a header word) are
    section lines.
-2. `CHART` is read as the version line only before the first `PAT` or `SECTION` line.
+2. `CHART` is read as the version line only before the first `PAT` or `SECTION` line, and so is `HITS` (see "Drum hits
+   that meet").
 3. A `PAT` line starts a pattern and a `SECTION` line starts a section. Each ends the pattern or section before it.
    This happens even when the `PAT` or `SECTION` line itself is refused, so the lines under a refused `PAT` or
    `SECTION` line are outside any pattern or section.
@@ -301,6 +302,7 @@ directive entries name.
 | `chart.note.overlap`, `chart.note.empty_bars`, `chart.note.early_start`, `chart.note.program`, `chart.note.key_scale`, `chart.note.own_part_lane`, `chart.check.chord_fit` | note | observations |
 | `chart.note.over_kit` | note | a KIT use with `over` removes the notes of patterns on other drum lanes (CONGA, PERC and the like) written above it in the section; one note per use names each pattern, lane and count (MG-4187) |
 | `chart.note.layer_skipped` | note | a LAYER is left out of a section because a pattern already plays on its target lane there; it names the LAYER's line, the section and the use that leaves it out (MG-4187) |
+| `chart.note.louder_hit_lost` | note | two drum hits meet at one place and the softer one is in the MIDI, so a louder one is not; one note per drum and pair of lines lists every section, bar and step for the chart's SEED (MG-4221, see "Drum hits that meet") |
 | `chart.velocity.late_at` | note | before CHART 3: an `M` line whose own `@` stands after its first note, so those first notes play at 100 after an earlier `@` (MG-4187) |
 
 MG-4187's seven notes describe the chart and change nothing in it: no note, no byte, no count of errors or warnings, no
@@ -313,8 +315,31 @@ filled drum row, and `mixed` for rows of several chart versions; only then does 
 occurs. On a CHART 1 chart the table's `raw_notes` and `source_notes` leave out the seven notes of MG-4187, so an older
 corpus table keeps its bytes; the JSON names their sum in `marks_notes` (`raw`, `source`) when there are any.
 
+MG-4221's note `chart.note.louder_hit_lost` also changes nothing in the chart and no count, exit code or
+`--strict-warnings` result. Only the chart check lists it; `midi-export` does not print it. It came with check rules
+versions `/16`, `/17` and `/18` (`/19`, `/20` and `/21` when a drum row is filled). A record made under `/3` to `/15` is
+re-proved without the note, and with `HITS` as the unknown line it was then.
+
 When the check finds `chart.dialect.funk_only` or the error form of `chart.number.plus_sign` on a line, that code
 replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.syntax.number` error.
+
+## Drum hits that meet
+
+Two hits meet when they strike the same drum on the same drum lane (industrial `KICK` `SNARE` `HATS` `CYM` `TOMS` `MACH`;
+funk `KICK` `SNARE` `HATS` `CYM` `TOMS` `CONGA` `PERC`) at the same tick after swing and `late=`, before the small random
+timing shift of SEED. A MIDI file can hold only one of them:
+
+- **Without a `HITS` line** the hit that starts later after the random shift stays. That can be the softer one. The chart
+  check then gives `chart.note.louder_hit_lost` (note).
+- **With the header line `HITS louder`** the hit with the highest written loudness stays (after `vel=` and `fade=`, before the
+  random spread), with its own length. Of equally loud hits the one placed first stays. SEED does not decide.
+- A TAKE note always stays, also when it is the softer one; with `HITS louder` the pattern hit at its place gives way, and the
+  check gives the note when that hit was louder.
+
+`HITS louder` stands in the header, before the first `PAT` or `SECTION` line, in both dialects and in every chart version. Any
+other word is refused with `chart.syntax.option` (error). Hits at different places, for example a flam made with `late=20`, both
+sound, and pitched lanes stay as they are. Two hits less than 9 ticks apart but not at one place do not meet: the later one
+stays there, with the line too. Programs from before MG-4221 refuse a chart with the line.
 
 ## Header directives
 

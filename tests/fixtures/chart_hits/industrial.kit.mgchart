@@ -1,0 +1,16 @@
+SONG "Meeting Hits"
+TEMPO 100
+METRE 4/4
+SEED 1
+# made up for MG-4221: a KIT row against a snare row of its own, and hats of another drum at the same place
+PAT beat KIT
+kick X... .... X... ....
+snare .... X... .... X...
+hat x.x. x.x. x.x. x.x.
+PAT ghost SNARE
+snare .... g..g .... g..g
+SECTION "Verse" bars=2
+1-2 beat, ghost
+SECTION "Chorus" bars=1
+1 ghost, beat
+END OF SONG
