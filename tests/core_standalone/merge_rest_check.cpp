@@ -40,6 +40,12 @@ mg::Composition song() {
 }
 
 bool has(const std::vector<std::string>& v, const std::string& x) { return std::find(v.begin(), v.end(), x) != v.end(); }
+MergeScope firstBar() {
+    MergeScope bar1;
+    bar1.begin = 0;
+    bar1.end = 960;
+    return bar1;
+}
 bool named(const std::vector<StagedMerge::EarlierItem>& v, const std::string& item) {
     return std::any_of(v.begin(), v.end(), [&](const StagedMerge::EarlierItem& e) { return e.item == item; });
 }
@@ -149,7 +155,7 @@ int checkDecidedStays() {
     CHECK(meta.count(kMergeDecidedKey) == 1 && meta.at(kMergeDecidedKey).find("pitch") == std::string::npos);  // no notes
     auto whole = stageMerge(svc, "main", "idea", MergeScope{});
     CHECK(whole.ok() && whole->clean());  // planted: asked again without merge.decided
-    CHECK(std::find(whole->decidedEarlier.begin(), whole->decidedEarlier.end(), key) != whole->decidedEarlier.end());
+    CHECK(named(whole->decidedEarlier, key));
     CHECK(has(whole->applied, restKey));
     mg::Composition d2 = idea.score();
     d2.tracks[0].notes[0].pitch = 72;  // the draft changes it again
@@ -275,6 +281,70 @@ int checkTakenStaysTaken() {
     return 0;
 }
 
+// MG-4263 fault 4 (reader C): the draft removed note A, main changed it; the bar-1 merge keeps main's A. The next merge does
+// not ask again (a removal has the fingerprint "absent") and names A as decided earlier.
+// [planted: the fingerprint of a missing item is empty: asked at every merge]
+int checkRemovedKept() {
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "removed").take();
+    auto main = DocumentBridge::attach(svc).take();
+    CHECK(main.edit(song(), "seed").ok());
+    CHECK(svc.createBranch("idea", BranchKind::Alternative, "main", Actor::user()).ok());
+    auto idea = DocumentBridge::attach(svc, "idea").take();
+    mg::Composition d = idea.score();
+    const std::string key = "note:" + std::to_string(d.tracks[0].notes[0].id);
+    const std::string restKey = "note:" + std::to_string(d.tracks[0].notes[6].id);
+    d.tracks[0].notes.erase(d.tracks[0].notes.begin());
+    d.tracks[0].notes[5].pitch = 80;  // was notes[6]
+    CHECK(idea.edit(d, "idea").ok());
+    mg::Composition m = main.score();
+    m.tracks[0].notes[0].pitch = 41;
+    CHECK(main.edit(m, "main").ok());
+    auto staged = stageMerge(svc, "main", "idea", firstBar());
+    CHECK(staged.ok() && !staged->clean());
+    auto kept = resolveConflicts(staged.value(), {ConflictResolution{key, ConflictChoice::KeepCurrent, std::nullopt}});
+    CHECK(kept.ok() && kept->keptHashes.count(key) == 1 && kept->keptHashes.at(key) == "absent");
+    CHECK(commitMerge(main, kept.value(), "bar 1, keep mine").ok());
+    auto whole = stageMerge(svc, "main", "idea", MergeScope{});
+    CHECK(whole.ok() && whole->clean() && has(whole->applied, restKey));
+    CHECK(named(whole->decidedEarlier, key));
+    return 0;
+}
+
+// MG-4263 fault 5 (reader C): bar 1 with "keep current" for note A, then bars 6-7, which takes everything else. Nothing is
+// left: the second merge is complete (two parents), a whole merge finds nothing to merge, and the cleanup has no rest.
+// [planted: the whole-song comparison not filtered by the earlier decision: partial again, A named outside_scope]
+int checkDecidedOnlyLeft() {
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "only").take();
+    auto main = DocumentBridge::attach(svc).take();
+    CHECK(main.edit(song(), "seed").ok());
+    CHECK(svc.createBranch("idea", BranchKind::Alternative, "main", Actor::user()).ok());
+    auto idea = DocumentBridge::attach(svc, "idea").take();
+    mg::Composition d = idea.score();
+    const std::string key = "note:" + std::to_string(d.tracks[0].notes[0].id);
+    d.tracks[0].notes[0].pitch = 70;
+    d.tracks[0].notes[6].pitch = 80;
+    CHECK(idea.edit(d, "idea").ok());
+    mg::Composition m = main.score();
+    m.tracks[0].notes[0].pitch = 71;
+    CHECK(main.edit(m, "main").ok());
+    auto staged = stageMerge(svc, "main", "idea", firstBar());
+    CHECK(staged.ok() && !staged->clean());
+    auto kept = resolveConflicts(staged.value(), {ConflictResolution{key, ConflictChoice::KeepCurrent, std::nullopt}});
+    CHECK(kept.ok() && commitMerge(main, kept.value(), "bar 1, keep mine").ok());
+    MergeScope late;
+    late.begin = 5 * 960;
+    late.end = 7 * 960;
+    auto second = stageMerge(svc, "main", "idea", late);
+    CHECK(second.ok() && second->clean() && !second->partial());
+    CHECK(std::none_of(second->leftOut.begin(), second->leftOut.end(), [&](const MergeLeftOut& l) { return l.part == key; }));
+    CHECK(commitMerge(main, second.value(), "bars 6-7").ok());
+    auto whole = stageMerge(svc, "main", "idea", MergeScope{});
+    CHECK(!whole.ok() && whole.error().code == "ws.merge.nothing");
+    return 0;
+}
+
 // An older program's merge of `branch` into main under `scope`: the new program's proposal, stored with two parents.
 bool oldMerge(WorkspaceService& svc, const MergeScope& scope, const std::string& label, std::string* id = nullptr) {
     auto staged = stageMerge(svc, "main", "idea", scope);
@@ -283,12 +353,6 @@ bool oldMerge(WorkspaceService& svc, const MergeScope& scope, const std::string&
     auto m = main.merge(staged->proposed, staged->currentToken, {staged->incomingRevision}, label, staged->target.id);
     if (m.ok() && id) *id = m->revision.str();
     return m.ok();
-}
-MergeScope firstBar() {
-    MergeScope bar1;
-    bar1.begin = 0;
-    bar1.end = 960;
-    return bar1;
 }
 
 // MG-4263 fault 2 (reader C): old program, `bar 1` of N1 (the rest is the note in bar 7), the draft goes on to N2 (bar 1
@@ -385,6 +449,8 @@ MG_TEST_MAIN(mg4263_merge_rest_core_check) {
     fails += checkTakenStaysTaken();
     fails += checkOldChain();
     fails += checkOldNewNotes();
+    fails += checkRemovedKept();
+    fails += checkDecidedOnlyLeft();
     if (fails) {
         std::fprintf(stderr, "merge_rest_check: %d group(s) failed\n", fails);
         return 1;
