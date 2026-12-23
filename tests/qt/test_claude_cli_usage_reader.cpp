@@ -1888,10 +1888,12 @@ private slots:
         const QJsonObject line = QJsonDocument::fromJson(r.logLines().last().toUtf8()).object();
         QCOMPARE(line.value("code").toString(), QString("net.offline"));
         QVERIFY(line.value("possible_send").toBool(false) && line.value("exit_code").isNull());
-        QFile f(r.tmp.filePath(kOwnState));
-        QVERIFY(f.open(QIODevice::ReadOnly));
-        const auto s = parseSharedUsage(f.readAll().toStdString(), usageLoginKey(std::string()), r.t, 60);
-        QVERIFY(s && s->failedReads == 0 && !s->openStart);
+        {  // closed before the next read: an open file cannot be replaced on Windows ("Access is denied")
+            QFile f(r.tmp.filePath(kOwnState));
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            const auto s = parseSharedUsage(f.readAll().toStdString(), usageLoginKey(std::string()), r.t, 60);
+            QVERIFY(s && s->failedReads == 0 && !s->openStart);
+        }
         // Online again, the next reading starts at once.
         off = false;
         r.route->setProgram(r.program("usage_ok.txt"));
