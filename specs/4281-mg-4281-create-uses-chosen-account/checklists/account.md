@@ -24,7 +24,7 @@ work is done.
 
 - [x] CHK008 Do the refusal rules agree with the edge case of a file that disappears while the studio is open? [Consistency, Spec FR-002, Edge Cases] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 11 (reader EE at 4af90482cd))
 - [x] CHK009 Is the rule of FR-004 consistent with the edge case of an account change announced by Compose? [Consistency, Spec FR-004, Edge Cases] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 11 (reader EE at 4af90482cd))
-- [ ] CHK010 Is the difference to Compose, which still uses another key, stated as out of scope? [Consistency, Spec Assumptions]
+- [ ] CHK010 Is it said which feature makes Compose, the composer session and the Provider studio follow the rule, and that they are out of scope here? [Consistency, Spec Assumptions] (wrong as worded, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 11: the old difference to Compose is gone (MG-4286); the item is reworded as the reader wrote; open until a reader has seen it)
 
 ## Acceptance Criteria Quality
 
