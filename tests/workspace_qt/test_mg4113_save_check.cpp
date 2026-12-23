@@ -40,7 +40,7 @@ struct Out {
         return j.ok() ? j.value() : Json();
     }
 };
-Out ws(std::vector<std::string> args) {
+Out runWs(std::vector<std::string> args) {
     std::ostringstream o, e;
     std::istringstream in;
     Out r;
@@ -129,7 +129,7 @@ Out studioWrite(const std::string& dir, const std::string& opsFile) {
         std::ofstream f(opsFile, std::ios::binary);
         f << "[{\"op\":\"transpose\",\"notes\":[" << note << "],\"semitones\":1}]";
     }
-    return ws({"studio", "edit", "apply", "--ops", opsFile, "--base-revision", vs.front().record.id.str(), "--project", dir, "--json"});
+    return runWs({"studio", "edit", "apply", "--ops", opsFile, "--base-revision", vs.front().record.id.str(), "--project", dir, "--json"});
 }
 
 // Changes one byte of the stored music `scoreHash` through the test's own connection.
@@ -196,7 +196,7 @@ private slots:
         const auto vs = versions(dir);
         QVERIFY(vs.size() >= 3);
         QVERIFY(damage(dir, vs[vs.size() - 2].record.scoreHash));  // the first edit: an older version
-        const Out h = ws({"health", dir, "--json"});
+        const Out h = runWs({"health", dir, "--json"});
         QCOMPARE(h.code, mg::wscli::kExitValidation);
         QVERIFY2(h.json()["problems"].size() >= 1, h.out.c_str());
         QVERIFY(!h.json()["writesAllowed"].asBool());
@@ -221,7 +221,7 @@ private slots:
             std::ofstream f(opsFile, std::ios::binary);
             f << "[{\"op\":\"transpose\",\"notes\":[1],\"semitones\":1}]";
         }
-        const Out w = ws({"studio", "edit", "apply", "--ops", opsFile, "--base-revision", vs.front().record.id.str(), "--project", dir, "--json"});
+        const Out w = runWs({"studio", "edit", "apply", "--ops", opsFile, "--base-revision", vs.front().record.id.str(), "--project", dir, "--json"});
         QVERIFY2(w.code != 0, w.out.c_str());
         QCOMPARE(QString::fromStdString(w.json()["error"]["code"].asString()), QStringLiteral("ws.health.corrupt"));
         QVERIFY2(w.json()["error"]["message"].asString().find("first problem") != std::string::npos, w.out.c_str());

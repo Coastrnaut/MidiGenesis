@@ -30,7 +30,7 @@ struct Out {
         return j.ok() ? j.value() : Json();
     }
 };
-Out ws(std::vector<std::string> args, const std::string& input = {}) {
+Out runWs(std::vector<std::string> args, const std::string& input = {}) {
     std::ostringstream o, e;
     std::istringstream in(input);
     Out r;
@@ -43,7 +43,7 @@ std::string u8(const QString& s) { return s.toUtf8().toStdString(); }
 
 Json snapshot(const std::string& dir, const std::string& branch) {
     const std::string req = R"({"schema":"mg.workspace.command/1","command":"snapshot.read","params":{"branch":")" + branch + "\"}}";
-    return ws({"command", dir, "--request", "-"}, req).json()["result"];
+    return runWs({"command", dir, "--request", "-"}, req).json()["result"];
 }
 
 bool hasPlanConflict(const Json& result) {
@@ -59,7 +59,7 @@ struct Song {
 // Imports the stock song into `dir` and makes one part alternative of its last track with notes, bars 1-2 (U1).
 bool makeSong(const std::string& dir, Song& s, QString* why) {
     s.dir = dir;
-    const Out imp = ws({"import", MG_4112_SONG, "--into", dir, "--json"});
+    const Out imp = runWs({"import", MG_4112_SONG, "--into", dir, "--json"});
     if (imp.code != 0) return *why = QString::fromStdString("import: " + imp.err), false;
     const Json main = snapshot(dir, "main");
     s.head = main["revision"].asString();
@@ -68,7 +68,7 @@ bool makeSong(const std::string& dir, Song& s, QString* why) {
     for (const auto& t : main["score"]["tracks"].asArray())
         if (!t["notes"].asArray().empty()) track = std::to_string(t["id"].asInt());
     if (track.empty()) return *why = "the stock song has no notes", false;
-    const Out alt = ws({"studio", "part", "alternatives", "--project", dir, "--track", track, "--start-bar", "0", "--end-bar", "2",
+    const Out alt = runWs({"studio", "part", "alternatives", "--project", dir, "--track", track, "--start-bar", "0", "--end-bar", "2",
                         "--n", "1", "--base-revision", s.head, "--json"});
     if (alt.code != 0) return *why = QString::fromStdString("part alternatives: " + alt.out + alt.err), false;
     const Json v = alt.json()["result"]["versions"];
@@ -106,24 +106,24 @@ void TestMg4112PartAcceptedWithPlan::acceptOnCommandLine() {
     QVERIFY2(makeSong(u8(tmp.filePath("song")), s, &why), qPrintable(why));
 
     // A stale reviewed head is still refused, and nothing is changed (FR-006).
-    const Out stale = ws({"studio", "proposals", "accept", s.proposal, "--base", "rev_01a2a03d-0000-7000-8000-000000000000", "--project",
+    const Out stale = runWs({"studio", "proposals", "accept", s.proposal, "--base", "rev_01a2a03d-0000-7000-8000-000000000000", "--project",
                           s.dir, "--json"});
     QCOMPARE(stale.code, 7);
     QCOMPARE(QString::fromStdString(stale.json()["error"]["code"].asString()), QStringLiteral("ws.service.stale"));
     QCOMPARE(QString::fromStdString(snapshot(s.dir, "main")["revision"].asString()), QString::fromStdString(s.head));
 
-    const Out dry = ws({"studio", "proposals", "accept", s.proposal, "--base", s.head, "--project", s.dir, "--dry-run", "--json"});
+    const Out dry = runWs({"studio", "proposals", "accept", s.proposal, "--base", s.head, "--project", s.dir, "--dry-run", "--json"});
     QVERIFY2(dry.code == 0, (dry.out + dry.err).c_str());
     QVERIFY2(!hasPlanConflict(dry.json()["result"]["report"]), dry.out.c_str());
 
-    const Out acc = ws({"studio", "proposals", "accept", s.proposal, "--base", s.head, "--project", s.dir, "--json"});
+    const Out acc = runWs({"studio", "proposals", "accept", s.proposal, "--base", s.head, "--project", s.dir, "--json"});
     QVERIFY2(acc.code == 0, (acc.out + acc.err).c_str());
     const Json main = snapshot(s.dir, "main");
     QVERIFY(main["revision"].asString() != s.head);
     QCOMPARE(QString::fromStdString(main["planState"].asString()), QStringLiteral("detached"));
 
     // AC-3: listed as accepted, none staged.
-    const Json list = ws({"studio", "proposals", "list", "--project", s.dir, "--json"}).json()["result"]["proposals"];
+    const Json list = runWs({"studio", "proposals", "list", "--project", s.dir, "--json"}).json()["result"]["proposals"];
     int accepted = 0, staged = 0;
     for (const auto& p : list.asArray()) {
         if (p["id"].asString() != s.proposal) continue;
@@ -139,9 +139,9 @@ void TestMg4112PartAcceptedWithPlan::branchMerge() {
     Song s;
     QString why;
     QVERIFY2(makeSong(u8(tmp.filePath("song")), s, &why), qPrintable(why));
-    const Out dry = ws({"studio", "branch", "merge", "--branch", "main", "--from", s.branch, "--project", s.dir, "--dry-run", "--json"});
+    const Out dry = runWs({"studio", "branch", "merge", "--branch", "main", "--from", s.branch, "--project", s.dir, "--dry-run", "--json"});
     QVERIFY2(dry.code == 0 && !hasPlanConflict(dry.json()["result"]), (dry.out + dry.err).c_str());
-    const Out merged = ws({"studio", "branch", "merge", "--branch", "main", "--from", s.branch, "--base-revision", s.head, "--project",
+    const Out merged = runWs({"studio", "branch", "merge", "--branch", "main", "--from", s.branch, "--base-revision", s.head, "--project",
                            s.dir, "--json"});
     QVERIFY2(merged.code == 0, (merged.out + merged.err).c_str());
     const Json main = snapshot(s.dir, "main");
