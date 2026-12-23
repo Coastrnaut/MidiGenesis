@@ -21,7 +21,7 @@
 
 ## Requirement Consistency
 
-- [x] CHK008 Do FR-001 and FR-004 name one deciding rule, the one of the session start? [Consistency, Spec FR-001, FR-004] Met: FR-001 names the session start; FR-004 the same locks with "that very plan"; research D3 has one decider.
+- [ ] CHK008 Do FR-001 and FR-004 name one deciding rule, the one of the session start? [Consistency, Spec FR-001, FR-004] Met: FR-001 names the rule of the session start; FR-004 checks "that very plan, with the rule of FR-001"; research D3 has one decider. (Opened again 2026-12-23: wrong in rechecks/round3-boxes-n.md; the text is corrected, a reader judges it again.)
 - [x] CHK009 Does the repair question fit the statement that a refused song is not paid for? [Consistency, Spec Clarifications] Met: Third clarification: the repair belongs to the request already paid.
 
 ## Acceptance Criteria Quality
