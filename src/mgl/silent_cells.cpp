@@ -31,7 +31,7 @@ Diagnostic settingSilencesNote(const Document& doc, std::size_t track, const std
                                std::size_t engineNotes) {
     Diagnostic d;
     d.severity = Severity::Note;
-    d.code = "mgl.compile.setting_silences";  // == kSettingSilencesCode (the registry check reads the literal)
+    d.code = kSettingSilencesCode;
     const std::string name = track < doc.tracks.size() ? doc.tracks[track].name : std::string("<track>");
     d.message = "track " + name + " in section " + section + ": " + setting + " leaves it without notes" +
                 (engineNotes > 0 ? " (the engine wrote " + std::to_string(engineNotes) + ")" : std::string());
