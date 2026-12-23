@@ -1,6 +1,6 @@
 # Does the "write early" wording change the songs? Plan
 
-Written 2026-12-22, about 21:30 EST, before any measure was compared between the two wordings for this page. Exploratory: no
+Written 2026-12-22, 21:17 EST, before any measure was compared between the two wordings for this page. Exploratory: no
 registered entry, no quality verdict, no listening, no model call. Results: `write-early-songs.md`.
 
 **Already seen, so not blind.** `write-early-wording.md` (table T5) showed, for 61 old and 140 new songs, the medians of bars, tempo, seconds,
