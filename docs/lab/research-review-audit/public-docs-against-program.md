@@ -297,7 +297,7 @@ output path; the timing, passage and window editors by name.
 
 | No. | Where | What is not said | Proposed sentence |
 |---|---|---|---|
-| M11 | MGL:126-139 (commands), 26-29 and 253-257 | `mgl compile` of a new song repairs a pad or bass line of an engine that stays on one pitch, unless `--no-guard-pad-bass` is given (`src/cli/mgl_cli.cpp:563-565`, `cmdCompile`; since `b7bed1629c`, 2026-12-21). It prints one line for each repair. The page and the usage text of the program (`mgl_cli.cpp:66-118`) name neither this nor the options `--guard-pad-bass`, `--no-guard-pad-bass` and `--one-note-riff ROLE,...`. So a plan compiled again with the same seed can give other notes than it did before 2026-12-21. THEME, PATCH and locked notes are not changed. | Add the three options, with: "A new song gets the pad and bass guard: an engine line that stays on one pitch is repaired and named. `--no-guard-pad-bass` keeps the notes of earlier builds." |
+| M11 | MGL:126-139 (commands), 26-29 and 253-257 | `mgl compile` of a new song repairs a pad or bass line of an engine that stays on one pitch, unless `--no-guard-pad-bass` is given (`src/cli/mgl_cli.cpp:593-595`, `cmdCompile`; since `b7bed1629c`, 2026-12-21). It prints one line for each repair. The page and the usage text of the program (`mgl_cli.cpp:66-118`) name neither this nor the options `--guard-pad-bass`, `--no-guard-pad-bass` and `--one-note-riff ROLE,...`. So a plan compiled again with the same seed can give other notes than it did before 2026-12-21. THEME, PATCH and locked notes are not changed. | Add the three options, with: "A new song gets the pad and bass guard: an engine line that stays on one pitch is repaired and named. `--no-guard-pad-bass` keeps the notes of earlier builds." |
 
 **Rank C.**
 
@@ -318,3 +318,72 @@ more than 15 melodic tracks and `CHANNELS REPEAT`; whole-number parameters; the 
 
 **Not checked.** The five round-trip properties, the MPE example, "within 1 cent", the melody metrics (`melodySource`), the seven plan rules of `mgl spec`, and whether the plan editor of the studio
 shows "Preview fix". The grammar and chart pages are not part of this group.
+
+### Result, engines page (docs/guides/engines.md, whole page)
+
+**Missing.**
+
+| No. | Where | What is not said | Proposed sentence |
+|---|---|---|---|
+| M12 | engines:126-128 and 666-778 (the document, the command and "Writing into a composition") | `midigenesis pipeline` without `--project` repairs a pad or bass layer that stays on one pitch while the chords change (`src/cli/main.cpp:3513-3515`, `src/generators/pipeline.cpp:764-771`; since 2026-12-21, MG-1544). So the notes of an output can differ from the layer whose fingerprint is printed. The page names neither this nor the options `--guard-pad-bass`, `--no-guard-pad-bass`, `--one-note-riff` nor the document keys `guardPadBass` and `oneNoteRiff` (`pipeline.cpp:179-194`). The command-line page has the options (CLI:2573). | "A new song gets the pad and bass guard: a pad or bass output that stays on one pitch is repaired and one line is printed for it. `--no-guard-pad-bass` leaves it out; `"guardPadBass"` in the document says the same. With `--project` the project's own setting counts." |
+| M13 | engines:409-437, staged campaigns | A guard is on unless the configuration has `"guard": false`: a job whose finished piece repeats too much or breaks a melody rule ends as failed with `guard_rejected`, and no other piece takes its place (`include/midigenesis/evolution/staged_campaign.h:53-58`, `src/evolution/staged_campaign.cpp:291-297`; since `f98778d269`, 2026-12-05). The page names only `job_over_budget` as a reason for a failed job. | "A job can also end as failed with `guard_rejected` ... `"guard": false` switches this off." |
+
+**Rank C.**
+
+| No. | The document says | The program does | Verdict | Proposed sentence |
+|---|---|---|---|---|
+| C42 | engines:113-114 "Words such as "slow" or "fast" are not read." And engines:1089-1093: a slow word "takes the low end of the chosen preset's tempo band, a fast word (fast, quick, uptempo, upbeat, allegro, presto) the high end"; "Other readers of the prompt do not read tempo words" | The two passages contradict each other, and neither is right now. For `generate --prompt` a slow word gives the low end of the preset held inside 60-80 BPM, a fast word the high end held inside 130-160, and "upbeat" the preset's default held inside 110-130 (`src/ai/ai.cpp:659-683`, `src/cli/main.cpp:458`). Example by reading: "slow trance" gives 80 BPM; the page says 128, the low end of 128-138 (`src/generators/song.cpp:30`). `generate --read-back` reads the words too. | 113-114 was right before `17a53b907d` (2026-12-21, MG-2603); 1089-1093 before `b5c3b6244c` (2026-12-22, MG-1405) | 113: "Without a number, words such as "slow" or "fast" choose the tempo." 1089: "a slow word takes the low end of the preset's band, but never less than 60 or more than 80 BPM; a fast word the high end, between 130 and 160; "upbeat" the default, between 110 and 130; a moderate word the default". |
+| C43 | engines:634 "Alt+E: Export MIDI" | Alt+X (`src/gui/generator_browser.cpp:202`, `217`). Alt+E opens the Edit menu. | was right before `bfcb142397` (2026-11-30) | "Alt+X" |
+| C44 | engines:784-785 "`profileRequest()`, which also applies the profile's metre; the CLI composes in 4/4: it has no metre option" | `generate --preset folk_waltz` composes in 3/4 (`src/cli/main.cpp:467-475`), and `--meter N/D` sets another metre (`:487-488`). | was right before; `--meter` since `4085b1b4d8` (2026-12-12) | "`generate --preset` uses the profile's metre; `--meter N/D` sets another." |
+| C45 | engines:1509-1510 "the registry minus the 7 audio preview descriptors: 103 of 110 when the summary below was measured, 111 of 118 now" | 146 of 153 now: the registry holds 153 metrics (engines:1437) and 7 of them are audio (`docs/metrics/metric-registry.json`; `src/analysis/calibration.cpp:335`, `365`). | was right before (`2c8f0039c1`, 2026-12-04) | Leave the second pair out: "... when the summary below was measured; new metrics are added to it". |
+| C46 | engines:797-798 "the other 51 profiles are pairwise distinct"; 869 "Five profiles appended after the MG-250 profiles" above a table with seven rows | There are 59 profiles, so 57 besides the two of the exception; the table also holds `industrial_metal` and `metal`. Whether those two keep the rule of 4 different fields was not computed. | was right before (52 profiles until MG-635) | "the other profiles"; "Seven profiles ... (five from MG-635, two from MG-3743)". |
+| C47 | MCP:987 "generator strategies (292)" (belongs to the MCP page; seen here) | 299 (engines:9 and 447, docs/README:306). docs/README:78 still has 292 as well. | was right before | Leave the number out, or 299. |
+
+**A fault in the program, not in the page.** `generate --prompt TEXT --read-back` exists to show how a brief will be read, but it reads tempo words by the older rule: `briefReadBack` calls
+`applyTempoWords` without the new route (`src/ai/brief_readback.cpp:60`; the default is the older one, `include/midigenesis/ai/ai.h:269`), and the comment beside it says "as `generate --prompt` reads it".
+By reading, "slow trance" shows 128 BPM and then composes at 80. Nothing was run. This is for engineering.
+
+**Checked and right.** Compared by script with the code, field by field: the 100 newer templates (sections, energies, roles, metre, tempo, bars, minutes, window, aliases) and the 49 newer profiles
+(tempo, key, form, groove, harmony, engines, instruments, thresholds); no difference. Compared by hand: 299 strategies, 66 variation operators, 5 kinds of crossover, 59 presets; section energies;
+every limit and error code of the pipelines; the table of genre words without a preset; the rules for a range of tempi; the limits of crossover, refinement, critique, staged campaigns and preference
+fits; the constants of the ranking and its order; the limits of `evolve.search`; the views and both exports of the evaluation dock; the options of `judge flip` and its threshold; one repair turn for a
+plan; the names of the extension menus; no SoundFont option on the command line; exit code 5 and the three separate entries for `reproduce`.
+
+**Not checked.** The table of 148 aliases (it is generated, and a check of the program compares it); all measured figures (calibration, critics, regression library, flip rates of the test judges);
+the regression tool under `tests/`; the formulas of the diversity methods; the claims about identical rebuilds; the source register.
+
+### Result, architecture page (docs/architecture/README.md, whole page)
+
+**Missing.**
+
+| No. | Where | What is not said | Proposed sentence |
+|---|---|---|---|
+| M14 | architecture:838-850 and CLI:3129, 4331 | `midigenesis_ws export DIR --out FILE.mgarchive --compact` writes a compressed archive (`src/cli_ws/ws_cli.cpp:104`, `633-645`; since `2173b09809`, 2026-12-21). Neither page names it. | "`--compact` makes the archive smaller; MidiGenesis versions from before 21 December 2026 cannot import it." |
+
+**Rank C.**
+
+| No. | The document says | The program does | Verdict | Proposed sentence |
+|---|---|---|---|---|
+| C48 | architecture:265-266 "`src/evolution/campaign.cpp` is the current exception" (Windows code in the core); the same file at 226 and 245. Also 46 and 518: the core may use "the standard library only" | No Windows code is left in that file. The code for each system lies in a library of its own, `mg_platform` (`src/platform`), and the core links it (`src/CMakeLists.txt:79`). The command line has Windows code too (`src/cli/main.cpp:12`, `suggest.cpp:29`, `factory_post_cli.cpp:30`), against 243-245. `mg_platform` is in none of the layer tables. | was right before `26f3e057e4` and `ab08ea0bfd` (2026-12-07, MG-986) | 265: "code for one system lies in `src/platform`, not in `mg_core`". 46 and 518: "the standard library and `mg_platform`". |
+| C49 | architecture:207-208 "This is the only platform that is built and tested"; 274-276 "no other platform has been built, tested or is supported" | Builds and tests for Linux (GCC, Clang) and macOS are set up in `CMakePresets.json` (since `dfe45df8a4`, 2026-12-07), and `CMakeLists.txt:20-32` names them. Line 204 dates the audit, but both sentences read as today's state; rows 238-239 (warning for other systems, presets) are old in the same way. | was right before | Put above 207: "Everything in this section describes 29 November 2026. Linux x64 and macOS arm64 are built and tested since; Windows stays the platform for releases." |
+| C50 | architecture:521 the tool service may use "core, service" | The core only. The build stops when `mg_mcp` links anything else (`src/CMakeLists.txt:219-226`). Lines 48 and 183 say it right. | wrong; the page contradicts itself | "core only; never the service, the studio or Qt" |
+| C51 | architecture:51 and 186: the studio may depend on "core, service, `mg_mcp`, storage"; 383 "now links `mg_qtsupport`, `mg_mcp` and `mg_workspace_qt`" | It links `mg_studio_cli` too (`src/gui/CMakeLists.txt:9`). | was right before `89e61e6f13` (2026-12-18, MG-1414) | Add `mg_studio_cli`. |
+| C52 | architecture:609-610 "A host that binds a workspace registers `song.info`, `song.read`, `song.history` and `song.propose`" | Also `song.export` and `song.compose_draft` (`src/mcp/tools/song_workspace_tools.cpp:362`, `379`). MCP:205-207 has all six. | incomplete since 2026-12-03 | Name all six. |
+| C53 | architecture:850 "no compression"; 853-854 an import refuses "compressed entries" | An import takes entries compressed with the usual ZIP method and refuses every other method (`src/workspace/archive_import.cpp:127-128`). An export from the studio is still uncompressed. | was right before `2173b09809` (2026-12-21) | "entries compressed with another method than DEFLATE". 850: see M14. |
+| C54 | architecture:414-416 and 614: the factory is the only code that constructs the Claude and the OpenAI-compatible adapter | True, but there are three adapters: the one for Claude Code is built there too (`src/qt/provider_factory.cpp:55-60`), and the rule file has it (since `71cb656abc`, 2026-12-11). The page never names Claude Code, which starts a program instead of opening a connection, so "the only code that creates Qt network objects" (417-418) says nothing about it. | incomplete | Add `ClaudeCodeCliProvider`, and: "It starts the `claude` program, which makes its own connections." |
+
+**Checked and right.** All 24 rules of the rule file are in the table with the right kind and decision, and none is extra; the 11 files of the database and the current number 11; the ten commands of the shared
+contract, and that the command line, the studio's commands and the tool server call it; the order of the provider layers; the ten places that may record consent; the checks at configure time; saving after
+half a second and at most two; a draft copy every 10 seconds; backups every 24 hours, 7 kept; the names of safety copies; exit codes 5 and 7; the menu names.
+
+**Not checked.** The table "Source facts" and the examples (a check of the program runs both); each table and column inside the database files; the drawing backends; `edit-paths.md`; the contents of
+the archive in detail; behaviour after a crash. The rows of the portability tables were not compared one by one.
+
+### R67 as a whole
+
+The four pages and the four passages were read to the end; the group did not stop early. No program was run, so every result is from reading the code. New items: 1 of rank A (A12), 1 of rank B (B2), 31 of rank C (C24-C54) and 9 missing (M6-M14).
+
+What comes first: A12; then B2, because a reader on Windows copies those lines; M6 and M7; M11 and M12 together, because one sentence about the pad and bass guard serves both pages; C42 with the
+read-back fault, because the page and the program each give a different tempo; C38 and C31. The other items are old numbers, names and lists.
+
+One cause returns: 25 of the 31 items of rank C were right on the day they were written; the program moved on. Numbers that a check does not compare (C32, C45, C46, C47) are best left out.
