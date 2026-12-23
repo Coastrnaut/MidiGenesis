@@ -55,6 +55,26 @@ int rule() {
     CHECK(codeOf(SongContent::ofText("MGL 1\ntitle \"Yard\"")) == "sent");
     CHECK(codeOf(SongContent::ofText(withPrivateLine("MGL 1\ntitle \"Yard\""))) == "private.whole_song");
     CHECK(codeOf(SongContent::ofText("MGL 1\n   " + std::string(kPrivateTextLine))) == "private.whole_song");
+    // Words that a person gives: a pasted text of such a song is found in the instructions, in a later turn and in what a tool answered.
+    const std::string pasted = "make it like this:\n" + withPrivateLine("MGL 1\ntitle \"Yard\"");
+    CHECK(!privateTextRefusal({}) && !privateTextRefusal({"a calm song", "my private diary set to music"}));
+    CHECK(privateTextRefusal({"a calm song", pasted}) && privateTextRefusal({pasted})->code == "private.text");
+    {
+        StructuredResponse yes{true, "ok"};
+        ScriptedModelProvider one("receiver", localCompatibleCapabilities(false), {yes});
+        PrivateGateProvider layer(one);
+        auto system = request(SongContent::noSong()), turn = system, tool = system;
+        system.system = pasted;
+        turn.turns.push_back({"assistant", "ok", {}, {}});
+        turn.turns.push_back({"user", pasted, {}, {}});
+        tool.turns.push_back({"assistant", "", {}, {}});
+        tool.turns.push_back({"user", "", {}, {ToolResult{"t1", pasted}}});
+        for (const auto& r : {system, turn, tool}) {
+            const auto no = layer.send(r);
+            CHECK(!no.ok && no.failure.code == "private.text" && failedBeforeSending(no.failure) && one.calls() == 0);
+        }
+        CHECK(layer.send(request(SongContent::noSong())).ok && one.calls() == 1);
+    }
     // The sentences name what the person can do, and nothing of the marked music.
     for (const auto& c : {pc::withParts(), pc::whole(), pc::unreadable()}) {
         const auto e = privateRefusal(privateMarksOf(c));

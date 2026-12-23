@@ -5,7 +5,7 @@
 Order from outside to inside: validation, audit, **gate**, privacy, budget, consent, account, **second check**, adapter.
 
 1. Read the statement of content. None: `private.no_statement`.
-2. `no_song`: pass.
+2. Read the words: the instructions, each turn and each tool answer. The line of a song with private parts in them: refuse (`private.text`). `no_song`: pass.
 3. Read the present marks of the song through the source that the request brings (all branch heads). No source, or the song can't be read: refuse (`private.unreadable`).
 4. Compare as in data-model.md.
 5. On refusal: no request, no cost, no call counted, no fallback, no retry, no other provider. The failure is of the kind "refused by a rule", so every

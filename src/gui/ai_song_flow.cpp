@@ -188,6 +188,10 @@ bool AiSongFlow::askForPlan() {
     // tab is empty. Then the new plan is asked for with the brief saved in the song before the plan shown.
     if (composer::briefIsEmpty(b) && step() == composer::AiFlowStep::Review)
         if (auto stored = composer::loadBriefDraft(*svc, branch()); stored.ok() && stored.value()) b = *stored.value();
+    if (const auto no = ai::privateTextRefusal({composer::canonicalBriefText(b)})) {
+        setStatus(qs(no->message));
+        return false;
+    }
     auto ticket = composer::saveForDispatch(*svc, branch(), b);  // saved before anything is asked
     if (!ticket.ok()) {
         setStep(composer::AiFlowStep::Brief);

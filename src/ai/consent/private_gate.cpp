@@ -51,4 +51,12 @@ std::optional<Error> privateRefusal(const SongContent& content) {
     return privateRefusal(content.marksNow());
 }
 
+std::optional<Error> privateTextRefusal(std::initializer_list<std::string_view> words) {
+    for (const auto& w : words)
+        if (isPrivateText(w))
+            return Error{"private.text", "Not sent: these words hold a text that was written from a song with private parts (the line "
+                                         "\"midigenesis-private\"). Take that text out."};
+    return std::nullopt;
+}
+
 }  // namespace mg::ai

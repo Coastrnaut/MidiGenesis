@@ -237,6 +237,8 @@ private:
 };
 // The refusal as a failure of the kind "refused by a rule" (failedBeforeSending: nothing was sent), or nothing.
 std::optional<ProviderFailure> privateFailure(const SongContent& content);
+// The same question for all words of a request: the instructions, each turn and what the tools answered (private.text).
+std::optional<Error> privateWords(const StructuredRequest& req);
 
 // Response skeleton carrying the provider identity and a failure.
 StructuredResponse failedResponse(const ModelProvider& p, ProviderFailure f);

@@ -2214,7 +2214,9 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     }
     // MG-4338: with a private mark in the open song nothing is asked, built or sent.
     const auto content = ai::SongContent::askedIn(doc_->privateMarksSource());
-    if (const auto no = ai::privateRefusal(content)) {
+    auto no = ai::privateRefusal(content);
+    if (!no) no = ai::privateTextRefusal({prompt.toStdString()});
+    if (no) {
         statusBar()->showMessage(QString::fromStdString(no->message));
         return -1;
     }
@@ -2323,7 +2325,9 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         return -1;
     }
     const auto content = ai::SongContent::askedIn(doc_->privateMarksSource());  // MG-4338, as for Claude
-    if (const auto no = ai::privateRefusal(content)) {
+    auto no = ai::privateRefusal(content);
+    if (!no) no = ai::privateTextRefusal({prompt.toStdString()});
+    if (no) {
         statusBar()->showMessage(QString::fromStdString(no->message));
         return -1;
     }

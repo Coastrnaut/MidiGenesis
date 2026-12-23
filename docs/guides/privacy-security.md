@@ -186,8 +186,9 @@ Mark tracks, a section, a range of bars or the whole song with *Edit > Private p
 the song.
 
 - Every AI action of the table above that is asked for in this song is refused, with a message that says why. This includes
-  **Compose with AI**, **New song with AI** and **Create** when you start them from inside the marked song. It is refused before
-  the question for consent, before a cost is counted and before anything is sent.
+  **Compose with AI**, **Create** and *Generate > Compose* in the marked song. It is refused before the question for consent,
+  before a cost is counted and before anything is sent.
+- **New song with AI** sends only what you type there.
 - Models on your own computer are treated the same way. So is Claude Code.
 - An assistant that is connected over MCP gets no tool answer about the song ([details](../mcp/README.md#songs-with-private-parts)).
 - The marks are read again directly before each request. A request that waits or is tried again is refused too, if you set a mark
@@ -213,7 +214,7 @@ the command line, MidiGenesis refuses the removal when it can tell that an assis
 - A MIDI, MusicXML or audio file has no place for a mark. If you import such a file as a new song, nothing in it is private.
   Before a changed MIDI file goes back into a song with private parts, MidiGenesis asks whether to mark the whole song private.
 - A text plan (`.mgl`) that is written from such a song starts with a comment line that says so. MidiGenesis refuses to give such a file to
-  an AI. If you delete the line, the file is a plain text like any other.
+  an AI, also when you paste its text into a sentence or a brief. If you delete the line, the file is a plain text like any other.
 - Single notes cannot be marked. The smallest part is one bar of one track.
 
 ### Text that is kept without transcripts

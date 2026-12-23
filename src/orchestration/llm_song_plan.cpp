@@ -934,6 +934,7 @@ Result<PlanAsk> SongSessionPlanner::begin(const PlanDraft& base, std::string bri
     ask.options = options_;
     ask.request = llmPlanRequest(base, who.model, maxTokens, {}, ask.options);
     ask.request.content = content;
+    if (auto no = ai::privateWords(ask.request)) return *no;  // before the request is recorded
     ask.digest = llmPlanRequestDigest(ask.request);
     auto id = recordRequest(*song_, *ids_, now(), "", 1, ask.digest, ask.briefHash, who, false, planRequestMarksDefaults(ask.options), &ask.request);
     if (!id.ok()) return id.error();

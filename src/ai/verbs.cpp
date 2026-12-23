@@ -591,10 +591,11 @@ Result<VerbPrepared> buildVerbRequest(const VerbInput& in) {
     }
     if (in.verb != Verb::Create && !in.song) return verbError("ai.verb.no_song", "open a song first");
     VerbRequest r;
-    r.content = in.verb != Verb::Create ? SongContent::of(*in.song, in.privateMarks)
-                : in.privateMarks       ? SongContent::askedIn(in.privateMarks)
-                                        : SongContent::noSong();
+    if (in.verb != Verb::Create) r.content = SongContent::of(*in.song, in.privateMarks);
+    else if (in.privateMarks) r.content = SongContent::askedIn(in.privateMarks);
+    else r.content = SongContent::noSong();  // Create with no song open: the person's sentence and brief only
     if (auto no = privateRefusal(r.content)) return *no;  // MG-4338: before the song is written into a text
+    if (auto no = privateTextRefusal({in.sentence, in.brief})) return *no;  // a pasted text of a song with private parts
     r.verb = in.verb;
     r.sentence = in.sentence;
     r.baseRevision = in.baseRevision;

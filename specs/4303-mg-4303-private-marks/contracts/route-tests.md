@@ -24,6 +24,8 @@ In stage 1 the expected result is a refusal in every row with a song, and for R3
 | `private.route.r12_files` | R12 `midigenesis_mcp`, every tool and resource | refused | `workspace.list_projects` gives the name |
 | `private.route.r12_song` | R12 `midigenesis_ws_mcp`, every tool | left out or refused (I) | `song.history` gives reason and scope |
 | `private.route.unknown` | any new entry | refused | the gate lets a missing statement pass |
+| `private.route.pasted_text` | R1, R3 to R6 with an unmarked song and words that hold the text of a marked one | refused (`private.text`) | the words aren't read |
+| `policy.private_no_song` | every place that states "no song" | stands in a fixed list with its reason | Ask states "no song"; a check sends other words than its two fixed sentences |
 
 Both R12 tests and the role-tool test take their list of tools from the running registry, so a new tool is tested without anyone adding it.
 

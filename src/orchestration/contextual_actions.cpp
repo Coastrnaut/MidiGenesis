@@ -555,8 +555,10 @@ Result<ContextActionPreview> ContextActionService::preview(std::string_view bran
     if (!target.ok()) return target.error();
     if (req.action != ContextActionKind::Revise && variantChoices(base, target.value().tracks) > kMaxVariantTracks)
         return fail("ctx.tracks", "regeneration works on at most 8 tracks or groups of tracks at once; select fewer, or group them");
-    if (req.route == ContextRoute::Provider)  // MG-4338: before the payload is written and shown
+    if (req.route == ContextRoute::Provider) {  // MG-4338: before the payload is written and shown
         if (auto no = ai::privateRefusal(ai::SongContent::of(base, song_->privateMarksSource()))) return *no;
+        if (auto no = ai::privateTextRefusal({req.text})) return *no;
+    }
     if (req.route == ContextRoute::Provider && !providerAvailable)
         return fail("ctx.provider_unavailable", "no provider is available; the offline engine can do this without a model");
 

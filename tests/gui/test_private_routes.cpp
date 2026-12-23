@@ -263,6 +263,7 @@ private slots:
     void r5_generate();
     void r6_region();
     void r7_window();
+    void pasted_text();
     void files_window();
     void rescued_window();
     void copied_window();
@@ -491,6 +492,66 @@ void TestPrivateRoutes::r7_window() {
         return started ? QString() : said;
     };
     ROUTE_HOLDS(s, attempt);
+}
+
+// The open song has no mark, but the person's words hold the text of a song that has one: refused with the reason, and nothing is
+// asked, recorded or sent. The same words without that text reach the stand-in (r1 to r6).
+void TestPrivateRoutes::pasted_text() {
+    Studio s;
+    QVERIFY(s.open() && s.connectClaude());
+    s.conn->setVerbApiConsentRunner([&s](const ai::apiroute::Preview&, const QString&) {
+        ++s.questions;
+        return true;
+    });
+    const QString route = s.conn->buildVerbApiRoute();
+    QVERIFY2(route.isEmpty(), qPrintable(route));
+    QVERIFY(s.set(pc::song()));
+    const QString pasted = "a song like this one:\n" + QString::fromStdString(withPrivateLine("MGL 1\ntitle \"Yard\"\n"));
+    const std::size_t booked = s.booked();
+    const auto held = [&](const char* where, const QString& said) {
+        QTest::qWait(100);
+        const bool ok = s.receiver->calls() == 0 && s.questions == 0 && s.booked() == booked && said.contains("midigenesis-private");
+        if (!ok) qWarning("%s: calls %d, questions %d, said: %s", where, s.receiver->calls(), s.questions, qPrintable(said));
+        return ok;
+    };
+    for (const auto verb : {ai::verbs::Verb::Ask, ai::verbs::Verb::Create}) {
+        AiVerbPanel panel(s.song(), "main");
+        panel.setTransport(currentVerbTransport());
+        panel.setVerb(verb);
+        panel.setSentence(pasted);
+        QVERIFY(!panel.prepare());
+        QVERIFY(held(ai::verbs::verbName(verb), panel.statusText() + panel.questionText()));
+    }
+    s.w->statusBar()->clearMessage();
+    QCOMPARE(s.w->composeWithProvider(pasted, 7, QStringLiteral("Calm")), -1);
+    QVERIFY(held("Generate", s.w->statusBar()->currentMessage()));
+
+    AiSongFlow* flow = s.w->studioShell()->aiSongFlow();
+    QVERIFY(flow);
+    flow->setBriefSource([&] {
+        composer::SongBrief b;
+        b.prompt = pasted.toStdString();
+        return b;
+    });
+    QVERIFY(!flow->askForPlan());
+    QVERIFY(held("Compose with AI", flow->statusText()));
+
+    auto* actions = s.w->findChild<ContextAiActions*>("contextAiActions");
+    QVERIFY(actions && actions->providerAvailable());
+    const auto& c = s.w->document()->comp();
+    std::vector<StableId> bass;
+    for (const auto& n : c.tracks[1].notes)
+        if (n.start < c.timeMap.barToTick(2)) bass.push_back(n.id);
+    QVERIFY(s.w->studioShell()->selection().setNotes(bass));
+    ContextActionDialog* dialog =
+        actions->openAction(s.w->studioShell()->layeredRoll(), orch::ContextActionKind::Vary, orch::ContextTargetKind::Selection);
+    QVERIFY(dialog);
+    dialog->routeBox()->setCurrentIndex(1);
+    dialog->wordsBox()->setPlainText(pasted);
+    if (dialog->createButton()->isEnabled()) dialog->createCandidates();
+    const QString said = dialog->statusText() + dialog->previewText();
+    dialog->close();
+    QVERIFY(held("Vary", said));
 }
 
 // MG-4340, no AI: every export of a marked song tells that the file holds private parts; a MIDI file over it needs an answer.

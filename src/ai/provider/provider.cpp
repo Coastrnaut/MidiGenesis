@@ -249,8 +249,19 @@ std::optional<ProviderFailure> privateFailure(const SongContent& content) {
     return makeFailure(FailureKind::PolicyRefused, no->code, no->message);
 }
 
+std::optional<Error> privateWords(const StructuredRequest& req) {
+    if (auto no = privateTextRefusal({req.system})) return no;
+    for (const auto& turn : req.turns) {
+        if (auto no = privateTextRefusal({turn.text})) return no;
+        for (const auto& result : turn.toolResults)
+            if (auto no = privateTextRefusal({result.content})) return no;
+    }
+    return std::nullopt;
+}
+
 StructuredResponse PrivateGateProvider::send(const StructuredRequest& req) {
     if (auto no = privateFailure(req.content)) return failedResponse(*this, std::move(*no));
+    if (auto no = privateWords(req)) return failedResponse(*this, makeFailure(FailureKind::PolicyRefused, no->code, no->message));
     return inner_.send(req);
 }
 

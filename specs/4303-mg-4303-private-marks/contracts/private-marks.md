@@ -57,6 +57,7 @@ Bars count from 0 and the end isn't included, as in `studio lock add`. An option
 | `private.unreadable` | the marks can't be read or are missing |
 | `private.unsettled` | a mark lost its place |
 | `private.changed` (stage 2) | marks changed since this request was written; in stage 1 any mark refuses with its own code |
+| `private.text` | the words of the request hold a text that was written from a song with private parts |
 | `private.no_statement` | the request doesn't say what it holds |
 | `private.marks_changed` | a change would remove or shrink a mark |
 | `private.bad_mark` | a mark that can't be stored, for example a range without length |

@@ -484,6 +484,7 @@ ProviderFailure offlineStopped(bool started, NetworkHold by) {
 Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, const QString& projectDir, const std::string& verb,
                                                const std::string& system, const std::string& user, const SongContent& content) {
     if (auto no = privateRefusal(content)) return *no;  // MG-4338: before everything, so also before the preview
+    if (auto no = privateTextRefusal({system, user})) return *no;
     if (auto off = offlineRefusal(offline_)) return *off;  // MG-4104: before the preview
     if (!state_.chosen) return Error{"route.not_chosen", "Claude Code is not the chosen AI; nothing was prepared"};
     if (!program_) return Error{"cli.not_connected", kCliNotConnectedText};

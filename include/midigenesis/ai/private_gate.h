@@ -5,6 +5,7 @@
 // directly before each attempt, and refuses a request that says nothing. Routes ask the same question a first time before
 // they ask for consent, book a cost or show a preview.
 #include <functional>
+#include <initializer_list>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -51,6 +52,9 @@ private:
 // Codes: private.no_statement, private.part, private.whole_song, private.unreadable, private.unsettled.
 std::optional<Error> privateRefusal(const SongContent& content);
 std::optional<Error> privateRefusal(const PrivateMarks& marks);
+// The words of a request, whatever it states about a song: a person can paste the text of a song with private parts into a
+// sentence, a brief or a task. Such a text carries its line (core/private_marks.h) and is refused: private.text.
+std::optional<Error> privateTextRefusal(std::initializer_list<std::string_view> words);
 // MG-4341: the line that stands beside every AI feature before the send: the refusal, or that nothing is marked.
 std::string privateSendLine(const PrivateMarks& marks);
 // MG-4339: what an AI or a connected assistant reads instead of any of these codes. The person and the local record see the real one.

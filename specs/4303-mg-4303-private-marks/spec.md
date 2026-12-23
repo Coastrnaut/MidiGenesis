@@ -234,7 +234,8 @@ A person with hundreds of songs updates the program. Nothing changes until they 
 
 **In stage 1 (built now) every row that uses a song of the person refuses, for every kind of mark.** R3, R4 and R5 refuse as well when they are
 asked from inside a marked song: the sentence and the brief belong to that song and are stored in it. R10 and R11 go on as before, because they send
-nothing of the song; R10 refuses a text that comes from a marked song. The table shows the goal of stage 2.
+nothing of the song; R10 refuses a text that comes from a marked song. New song with AI sends only what the person types there. Words that hold
+the text of a marked song (its line `midigenesis-private`) are refused on every route (`private.text`). The table shows the goal of stage 2.
 
 "Part" is a mark on a track, section or bars. A mark on the whole song, and a mark that can't be read, make every route
 that uses the song refuse. The table is the goal. A route whose "leave out" isn't built and tested yet refuses for every song with
@@ -385,7 +386,8 @@ In stage 1 a sentence of the person can't leak a marked name, because a song wit
 **Proof and texts**
 
 - **FR-035**: For every route R1 to R12, both servers and every role tool, one automatic test with canary material MUST show that
-  nothing of a marked part reaches the stand-in model or the answer, and one planted fault MUST make that test fail.
+  nothing of a marked part reaches the stand-in model or the answer, and one planted fault MUST make that test fail. The places that
+  state "no song" MUST be a fixed list with a reason for each; a new or a changed one MUST fail a test (`policy.private_no_song`).
 - **FR-036**: The public pages, the settings text and the consent question MUST describe exactly this behaviour, and only from
   the version on in which all routes obey the marks. Until then they say that parts can't be marked.
 - **FR-037**: The setting of marks MUST NOT be offered to people before every route obeys them. A route that refuses every
