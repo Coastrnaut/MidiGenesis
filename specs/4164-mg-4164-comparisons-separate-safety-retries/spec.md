@@ -201,8 +201,10 @@ saying so, one that mixes it and says so.
 
 - **SC-001**: On the planted run of User Story 1, the check names 1 answer after a safety stop, done 3 with the group and done 2
   without it; the planted pooled list (mark removed) shows no group, and the test tells the two apart.
-- **SC-002**: On a planted run without any safety stop, and on today's cells fixtures, the export and the check give the same
-  bytes as before the change (sha256 compared).
+- **SC-002**: On a planted run without any safety stop, the export and the check give the same bytes as before the change; on the
+  planted cells list of `cli.factory_cells` the check does, with and without `--json`. The tests compare the whole text, not a
+  sha256. The expected export lines are built from the run's own records with the five fields a line had before; the expected
+  replies of the check are written in the tests.
 - **SC-003**: The planted old record with a stop in its stream is in the group; the one with a missing stream is counted as
   unknown, in 2 of 2 cases.
 - **SC-006**: With `--json`, on every planted list with groups, the length of each list of cell numbers equals its count,
