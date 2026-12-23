@@ -3,7 +3,7 @@
 // "label (count)" where the count is how many tasks choosing it would show; a result list of every visible durable
 // agent task as text rows; a summary sentence "Showing V of M tasks" that always equals the row count. Space toggles
 // the focused choice, Alt+L clears every filter, Alt+U reads the records again (selections kept). Nothing is written,
-// sent or started. Not docked yet.
+// sent or started. Shown in the Roles dock (Filters tab).
 #include <QString>
 #include <QStringList>
 #include <QWidget>

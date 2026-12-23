@@ -1,7 +1,8 @@
 #pragma once
 // MG-441 energy curve panel: intended (section targets, dashed) against measured (MG-276 per-bar energy, solid) energy,
 // a readable per-section list, a target editor that changes only the target (one undo step via StudioDocument::apply,
-// MG-327 seam) and an explicit "request generation" action that only emits a request. Not docked yet.
+// MG-327 seam) and an explicit "request generation" action that only emits a request.
+// Shown on the Arrange page as the Energy curve dock.
 // MG-1438: the selected section's inspection (per-bar values, the mean's denominator and the busiest-bar scale) is
 // shown as plain text under the selector (energySectionInspection).
 #include <QMetaType>

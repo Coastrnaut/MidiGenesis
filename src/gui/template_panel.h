@@ -2,7 +2,7 @@
 // MG-449 prompt template panel: browse the built-in original templates (category and text filter), edit the selected
 // template's parameters (generated editors: choice list, number box, short text), see the exact description the
 // template produces and apply it to a BriefPanel. Applying replaces the brief (after confirmation when it is not empty)
-// and only marks the workspace draft dirty: nothing is sent or started. Not docked yet (seam for MG-402..406).
+// and only marks the workspace draft dirty: nothing is sent or started. Shown in the composer tabs (Templates).
 #include <QString>
 #include <QWidget>
 #include <functional>

@@ -1,7 +1,8 @@
 #pragma once
 // MG-475 result summary panel: per-outcome counts, one table row per stored output of a song session (role, task,
 // outcome as a word, the recorded reason, the stored artifact it refers to) and the full plain-text summary. Reasons are
-// copied from the records; a result's own summary appears only under its heading. Read only. Not docked yet.
+// copied from the records; a result's own summary appears only under its heading. Read only.
+// Shown in the Roles dock (Results tab).
 #include <QString>
 #include <QWidget>
 

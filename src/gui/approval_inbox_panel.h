@@ -4,7 +4,8 @@
 // Approve (Alt+A), Reject (Alt+R) and Compare (Alt+C) act on the selected row; decisions are the durable mode decisions
 // of the workspace (person only) and the list is re-read after each one. Compare shows the selected candidate against
 // its base, or against a second candidate of the same task chosen with "Compare with". MG-1454: Preview replacement
-// (Alt+P) carries a stale candidate onto the newest version, or names why it cannot. Not docked yet.
+// (Alt+P) carries a stale candidate onto the newest version, or names why it cannot.
+// Shown in the composer tabs (Approvals).
 #include <QString>
 #include <QStringList>
 #include <QWidget>

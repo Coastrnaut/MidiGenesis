@@ -3,7 +3,7 @@
 // stale column written as words: "stale", "behind the branch"), the selected task's inputs, hand-off history, outputs,
 // stored edges and upstream/downstream traces as text, the full view as text and a status line. Structured records
 // only: summaries supplied with results appear under their heading and disclaimer; nothing is shown as reasoning.
-// Read only. Not docked yet.
+// Read only. Shown in the Roles dock (Handoffs tab).
 #include <QString>
 #include <QWidget>
 

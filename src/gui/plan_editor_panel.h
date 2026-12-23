@@ -4,7 +4,7 @@
 // and which kinds of work run song-wide and per section. Typing only changes the in-memory draft: nothing is stored,
 // started or sent until the person presses Save, Reject, Create alternative or Start. Preview shows the section bar
 // ranges, the estimate and the exact task list a start would create, with problems listed as text by field. Plans are
-// durable through orch::PlanEditor in the workspace store. Not docked yet (the studio shell hosts it later).
+// durable through orch::PlanEditor in the workspace store. Shown in the composer tabs (Plan editor).
 #include <QString>
 #include <QStringList>
 #include <QWidget>

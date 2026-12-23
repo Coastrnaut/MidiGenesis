@@ -2,7 +2,7 @@
 // MG-1420 boundary cadence panel (read-only): every section end of the song with its label (closing, open, unknown),
 // cadence subtype and key from the MG-1985 reading. Selecting a boundary shows its details and asks the window to go
 // to the boundary's bar (barRequested, 1-based). Rebuilt from the document on every change; it never edits the song.
-// Not docked yet (spec clarification 5).
+// Shown on the Arrange page as the Boundary cadences dock, beside the Harmony lane (MG-3030).
 #include <QWidget>
 
 #include "document.h"

@@ -4,7 +4,7 @@
 // colour alone), a legend in words, the summary, and one list row per change with its label ("Added", "Removed",
 // "Changed: pitch, velocity"). Arrow keys move through the list; the selected change's note is selected in the roll
 // when it exists in the shown version. Nothing can be edited here (the roll has no edit path); showing a diff never
-// writes. Not docked yet.
+// writes. Shown in the Compare candidates dock (Diff tab).
 #include <QString>
 #include <QWidget>
 #include <memory>

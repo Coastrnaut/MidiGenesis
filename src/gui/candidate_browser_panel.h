@@ -3,7 +3,7 @@
 // six filters (task, branch, section, provider profile, status, tag: MG-2542) whose values come from the stored candidates. Status
 // is a word in its own column and in the row's accessible text (never colour alone). Enter, double-click or "Open
 // detail" emits candidateChosen(recordHash) so the host can show the MG-455 proposal detail. Read only: listing and
-// filtering never write and never contact a provider. Not docked yet.
+// filtering never write and never contact a provider. Shown in the Compare candidates dock (Browser tab).
 // MG-1456 (CAP-0135): a "Diverse archive" table shows an autonomous run's archive report in its own order; Audition
 // (Alt+L) only reads the entry's version and emits auditionRequested(revision). With no stored candidates the panel
 // offers "Generate candidates for the selection" (Alt+G), which emits generationRequested for the current selection
