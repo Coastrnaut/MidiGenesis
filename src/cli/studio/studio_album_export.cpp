@@ -979,7 +979,7 @@ Result<Json> cmdAlbumAddTrack(Invocation& inv) {
     for (std::string& w : ws::songWarnings(read.value())) inv.warnings.push_back(std::move(w));  // MG-4262
     Json j = Json::object();
     j["outcome"] = "added";
-    gen::addEngineSwapList(j, read->engineSwaps);
+    gen::addEngineSwapList(j, read->engineSwaps);  // without the number: E31 and E32 record this answer
     j["album"] = albumRevisionJson(added->album);
     j["branch"] = added->branch.name;
     j["branch_id"] = added->branch.id.str();

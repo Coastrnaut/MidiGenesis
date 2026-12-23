@@ -454,7 +454,8 @@ R cmdAutoRun(Invocation& inv) {
 
     // ---- closing record: best-of-n candidates, then run_end ----
     const auto counts = runFaultCounts(lr);
-    // MG-4262: the swaps of the final song, in every arm. MG-4274 gives best-of-n their number too, also 0; the other arms keep their bytes without a swap.
+    // MG-4262: the swaps of the final song, in every arm. Best-of-n gives their number too, also 0 (MG-4274);
+    // the other arms do not, because the registered experiment E29 records their answers.
     const auto addSwaps = [&](Json& j) {
         if (bestSeed) gen::addEngineSwaps(j, lr.engineSwaps);
         else gen::addEngineSwapList(j, lr.engineSwaps);

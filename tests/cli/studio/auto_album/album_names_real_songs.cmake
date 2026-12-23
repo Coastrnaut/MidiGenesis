@@ -4,7 +4,8 @@
 #    bad track with its line and the compiler's message; no branch and no album is written.
 #  - warned: a song whose bass is silent and one whose bass another engine plays, through `album add-track` (JSON and text),
 #    `studio album add-track`, `studio auto run` and `studio auto album`.
-#  - quiet: a good song through the same commands has no warning and none of the new fields.
+#  - quiet: a good song through the same commands has no warning and none of the new fields, except the number 0 of `album add-track`.
+#  - number: `album add-track` always says how many swaps there are; the three studio answers never do, because E29, E31 and E32 record them.
 # Inputs: -DWS= -DWORK=
 cmake_minimum_required(VERSION 3.25)
 
@@ -139,6 +140,17 @@ function(expect_warning what name silent_flag)
         endif()
     endif()
 endfunction()
+# `album add-track` gives the number of swaps, 0 for the good song.
+function(expect_number what name)
+    set(_want 0)
+    if(NOT "${name}" STREQUAL "good")
+        string(JSON _want ERROR_VARIABLE _e LENGTH "${out}" engine_swaps)
+    endif()
+    value(_number engine_swap_count)
+    if(NOT "${_number}" STREQUAL "${_want}")
+        fail("${what}: engine_swap_count is '${_number}', want ${_want}")
+    endif()
+endfunction()
 file(WRITE "${WORK}/album.json" "{\"schema\": \"mg.album/1\", \"title\": \"Two\", \"concept\": \"made up\", \"bible\": {\"motifs\": [], \"harmonic_signature\": \"\",
 \"palette\": [], \"tempo_band\": {\"min\": 60, \"max\": 180}, \"keys\": [\"G major\"]}, \"arc_template\": \"classic-v1\", \"margin\": 0.05, \"tracks\": []}")
 foreach(_case "silent|ON" "swapped|OFF" "good|OFF")
@@ -154,6 +166,7 @@ foreach(_case "silent|ON" "swapped|OFF" "good|OFF")
     ws(album add-track "${_p}" --mgl "${WORK}/${_name}.mgl" --id one --base "${_base}" --json)
     expect_exit(0 "${_name}: album add-track")
     expect_warning("${_name}: album add-track" ${_name} ${_is_silent} engine_swaps)
+    expect_number("${_name}: album add-track" ${_name})
     value(_base revision token)
     ws(album add-track "${_p}" --mgl "${WORK}/${_name}.mgl" --id two --base "${_base}")
     expect_exit(0 "${_name}: album add-track as text")
@@ -166,15 +179,18 @@ foreach(_case "silent|ON" "swapped|OFF" "good|OFF")
     ws(studio album add-track --project "${_p}" --mgl "${WORK}/${_name}.mgl" --id three --json)
     expect_exit(0 "${_name}: studio album add-track")
     expect_warning("${_name}: studio album add-track" ${_name} ${_is_silent} result engine_swaps)
+    expect_no_text(out "engine_swap_count" "${_name}: studio album add-track")
 
     ws(studio auto run --project "${_p}" --plan "${WORK}/${_name}.mgl" --arm loop ${_run})
     expect_exit(0 "${_name}: studio auto run")
     expect_warning("${_name}: studio auto run" ${_name} ${_is_silent} result engine_swaps)
+    expect_no_text(out "engine_swap_count" "${_name}: studio auto run")
 
     brief(${_name} good ${_name})
     auto_album(${_name} ${_name})
     expect_exit(0 "${_name}: studio auto album")
     expect_warning("${_name}: studio auto album" ${_name} ${_is_silent} result track_warnings 0 engine_swaps)
+    expect_no_text(out "engine_swap_count" "${_name}: studio auto album")
     if(NOT _name STREQUAL "good")
         value(_text warnings 0)
         expect_text(_text "^track t2: " "${_name}: studio auto album names the track")

@@ -87,7 +87,7 @@ can write it, so it is silent; or another engine wrote it. They want to read tha
 3. **Given** a text in which one engine is replaced by another, **When** the same commands are used, **Then** the reply names the asked engine and
    the one that played.
 4. **Given** texts that compile without a warning, **When** the same commands are used, **Then** the replies and the songs are byte for byte the
-   ones of before.
+   ones of before, apart from the number of swaps, 0, where a reply gives it (FR-009).
 
 ### Edge Cases
 
@@ -117,9 +117,11 @@ can write it, so it is silent; or another engine wrote it. They want to read tha
 - **FR-008**: The two commands that add a song to an album, the automatic song run and the automatic album run MUST pass on the compiler's
   warnings about the final song.
 - **FR-009**: When an engine was replaced, these four replies MUST also carry the shared list of swaps of MG-4274. This feature MUST NOT make a
-  second list.
-- **FR-010**: Without a mistake, a missing song and a warning, every reply, song and file MUST be byte for byte the one of before: new fields are
-  absent.
+  second list. A reply that looked for swaps MUST also give their number, `engine_swap_count`, also when it is 0, because without it "no swap" and
+  "nobody looked" look the same. Left out are the replies that a registered experiment records: `studio album add-track` (E31, E32),
+  `studio auto album` (E31, E32) and `studio auto run` with every arm except best of n (E29).
+- **FR-010**: Without a mistake, a missing song and a warning, every reply, song and file MUST be byte for byte the one of before, apart from the
+  number of FR-009: the other new fields are absent.
 - **FR-011**: The command page (`docs/cli/README.md`) MUST name the refusal, the new outcome and the new fields, and the generated command
   catalog MUST list them.
 
@@ -135,7 +137,8 @@ can write it, so it is silent; or another engine wrote it. They want to read tha
 - **SC-001**: In 100% of the tested album runs, every song named in the reply and in the saved album exists.
 - **SC-002**: A text with a mistake is reported before any song is made, and the workspace has the same bytes before and after.
 - **SC-003**: Each of the four commands reports the silent part of the test text; each of these tests fails on the program of before.
-- **SC-004**: With good texts, the replies and songs compared in the tests are equal to those of before, apart from times and random identifiers.
+- **SC-004**: With good texts, the replies and songs compared in the tests are equal to those of before, apart from times, random identifiers
+  and the number of FR-009.
 
 ## Assumptions
 

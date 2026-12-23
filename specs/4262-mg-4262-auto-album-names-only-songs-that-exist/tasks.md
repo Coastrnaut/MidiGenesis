@@ -41,7 +41,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T014 Test that a good run gives the replies and songs of before: compare the replies of this program with those of the program before the change for one good brief, times and random ids taken out, and keep the log
+- [ ] T014 Test that a good run gives the replies and songs of before: compare the replies of this program with those of the program before the change for one good brief, times, random ids and the number `engine_swap_count` taken out, and keep the log
 - [ ] T015 The new outcome, refusal and fields in docs/cli/README.md and the generated files under tests/resources/generated/reference/, confirmed by the catalog tests
 - [ ] T016 Planted faults outside the repository: no check of the texts, a missing track named as a song with `satisfied`, dropped warnings. Each must make a named case fail
 - [ ] T017 Run the new tests red on the code before the change and green after it, then the tests listed in quickstart.md
@@ -58,5 +58,5 @@ waits for the shared list.
 
 ## Phase 7: Convergence
 
-- [ ] T019 Settle whether the four replies also give the number `engine_swap_count` of MG-4274 when it is 0: today only best of n does, because AC-3 keeps the bytes of the others (contracts/album-truth.md, part 3), per FR-009, FR-010 (partial)
+- [ ] T019 The number `engine_swap_count`, also 0, in `midigenesis_ws album add-track`, and not in the three studio replies that E29, E31 and E32 record (contracts/album-truth.md, part 3); test: `expect_number` and the checks beside it in tests/cli/studio/auto_album/album_names_real_songs.cmake, per FR-009, FR-010 (partial)
 - [ ] T020 Record why a missing track is tested on the album run itself and not through the command: the first pass of the command uses only texts that were checked, so no input makes a track fail there (src/composer/autonomous_album.cpp, `trackLoop`), or find such an input, per US2/AC1 (partial)

@@ -34,10 +34,19 @@ Exit code 0.
 A warning is `<code>: <sentence>`. All these fields are absent, and the `warnings` of the reply are as before, when there is nothing to say.
 For a run they are about the final song.
 
-The number `engine_swap_count` of MG-4274 is not in these replies, because AC-3 keeps their bytes. `studio auto run --arm best-of-n` has it, as MG-4274
-defines it: the number is of the final song, also 0.
+The number `engine_swap_count` of MG-4274 is there also when it is 0, so that "no swap" and "nobody looked" differ:
+
+| Reply | Number | Why |
+|---|---|---|
+| `midigenesis_ws album add-track --json` | yes, at the top | no experiment reads it |
+| `studio auto run --arm best-of-n` | yes, of the final song | MG-4274; E29 does not use this arm |
+| `studio auto run`, the other arms | no | the registered experiment E29 records it |
+| `studio auto album` | no | the registered experiments E31 and E32 record it |
+| `studio album add-track` | no | the registered experiments E31 and E32 record it |
+
+Where the number is not given, an absent list means that every asked engine played.
 
 ## 4. What stays
 
-Replies, songs, albums and run records without a mistake, a missing song and a warning are byte for byte as before. No stored record is read
-differently.
+Replies, songs, albums and run records without a mistake, a missing song and a warning are byte for byte as before, apart from the number of
+part 3. No stored record is read differently.

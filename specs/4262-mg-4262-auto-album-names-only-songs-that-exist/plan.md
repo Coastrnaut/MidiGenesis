@@ -29,7 +29,7 @@ the first check exists; planted faults as patches outside the repository
 
 **Performance Goals**: one more compile for each song text, well under a second each
 
-**Constraints**: replies, songs and records without a mistake, a missing song and a warning stay byte for byte the same; Qt-free core; offline
+**Constraints**: replies, songs and records without a mistake, a missing song and a warning stay byte for byte the same, apart from the number of swaps (FR-009); Qt-free core; offline
 
 **Scale/Scope**: eight source files with a few lines each, no new source file, two new tests
 
