@@ -73,3 +73,21 @@ Read on 2026-12-22 at 65d53e3078, rows FR-001 and Edge cases re-read after T016 
 | Edge cases | cap :147-152; controller number and poly pressure :105-112; exit code: export() fails on a non-zero exit (midi_value_limits.cmake:40-44); bytes change only where limited: core :102 (same events with and without a report) | — |
 
 Note keys (former open point): limited and named since T016 as the writer's last guard; Edge Cases list the ways in that check the range first and those not read.
+
+## Phase 8: Convergence
+
+Written on 2026-12-23 after an independent reader's finding (two commands limited values without a line); not compiled, so
+every box stays open until the build has run.
+
+- [ ] T017 Print the export report in `midigenesis pipeline --out` and `midigenesis preview --out` (src/cli/main.cpp cmdPipeline, cmdPreview; docs/guides/professional.md names both) per FR-007 (partial: written)
+- [ ] T018 Checks for both commands in tests/cli/midi_value_limits.cmake (the planted project and its valid twin through the pipeline, D dorian through the preview) per SC-004 (partial: written)
+- [ ] T019 Build, run the regex above, then apply C:/GIT/MidiGenesis-tmp/spec-handover/planted-4193-pipeline-preview-silent.patch and see cli.midi_value_limits fail per SC-004 (missing)
+- [ ] T020 Decide about the writers that still drop the report: `additive-compare --out` (src/cli/main.cpp:3346), `recipes compose --out` (src/cli/recipes_cli.cpp:215), `seam-preview --out` (src/cli/seam_preview_cli.cpp:47) and the studio's generator browser (src/gui/generator_browser.cpp:666); a lead decision, per FR-007 (partial)
+
+Read on 2026-12-23 at 3d47ecf680 (not built or run; the rows above keep the line numbers of their own reading):
+
+| Item | Code | Assertion |
+|------|------|-----------|
+| FR-007 pipeline | src/cli/main.cpp:3552-3556 | tests/cli/midi_value_limits.cmake:74-96 [planted-4193-pipeline-preview-silent.patch] |
+| FR-007 preview | src/cli/main.cpp:3491-3495 | tests/cli/midi_value_limits.cmake:98-108 [same patch]; a limited value itself cannot be produced by a preview command, so the approximated key stands for the report |
+| SC-004 | as FR-007 | tests/cli/midi_value_limits.cmake:74-108; not run (T019) |
