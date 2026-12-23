@@ -3,12 +3,12 @@
 **Feature Branch**: `fix/midi-faults`
 **Created**: 2026-12-22
 **Status**: Draft
-**Input**: User description: "MG-4124: a run that ends before its first selection returns an empty archive though a song was kept (autonomy_loop.cpp:701, 703, 818-820; studio_auto.cpp:484). AC-1 an offline run that is satisfied at once gives one row with its value [planted: today's empty list]; AC-2 a case where the option changes the decision, so that removing its wiring fails a test; AC-3 compared with MG-2718 and MG-3885 before work starts; no second novelty measure." (The ledger's line numbers are those of an older revision; the Background gives the
-branch tip's.)
+**Input**: User description: "MG-4124: a run that ends before its first selection returns an empty archive though a song was kept (autonomy_loop.cpp:701, 703, 818-820; studio_auto.cpp:484). AC-1 an offline run that is satisfied at once gives one row with its value [planted: today's empty list]; AC-2 a case where the option changes the decision, so that removing its wiring fails a test; AC-3 compared with MG-2718 and MG-3885 before work starts; no second novelty measure." (The ledger's line numbers are those of an older revision; the Background gives
+those of fb5dd0b012.)
 
 ## Background (shown by a run, AC-1)
 
-Source: the re-check of MG-1256 (2026-12-22), gaps G1 and G2. Line numbers are those of the branch tip.
+Source: the re-check of MG-1256 (2026-12-22), gaps G1 and G2. Line numbers are those of fb5dd0b012.
 
 1. On the gated programs of fb5dd0b012, `studio auto run --provider offline --plan tests/fixtures/album/01_ignition.mgl
    --novelty-guard on` ends with outcome `satisfied` and `"archive": []`, though the run kept one song (its final
@@ -100,7 +100,8 @@ With the option on, the run keeps the repair; with it off, it keeps the first so
 
 - **FR-001**: When a run with `--novelty-guard` given ends after a song was kept and before any selection, the result
   MUST list that song as one row: its revision, checks met, checks in all, deviation, novelty (number, or none when
-  unknown or when the option is off) and "novelty decided" false.
+  unknown or when the option is off) and "novelty decided" false. Exceptions: the `greedy` arm lists no rows, and a song
+  that the recurrence guard rejects gives none (Edge Cases).
 - **FR-002**: The decision log, the stored songs and the draft branch MUST be unchanged by the row. Runs that made a selection, runs without the option and runs that kept no song MUST give the result they
   give today.
 - **FR-003**: The novelty value MUST be the one MG-1256 uses (`development.novelty_ratio`); no other measure is added
@@ -122,6 +123,7 @@ With the option on, the run keeps the repair; with it off, it keeps the first so
   novelty decided; the planted program gives the same final revision for both.
 - **SC-003**: The existing tests of the novelty guard, the archive selector and the loop (tests/cli/auto_novelty_guard.cmake,
   the core novelty-guard check, the mock-script and loop-count checks) pass unchanged.
+- **SC-004**: The novelty in the row equals `development.novelty_ratio` of that song, and 0 measures are added (AC-3).
 
 ## Assumptions
 
