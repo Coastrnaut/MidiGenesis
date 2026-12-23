@@ -3,6 +3,7 @@
 // programs. The scoring tools keep the plain reader, so their results stay repeatable. Contract:
 // specs/2234-mg-2234-song-import-musician-create-cap-0593/contracts/song-open.md.
 #include <cstdint>
+#include <iosfwd>
 #include <string>
 #include <vector>
 
@@ -27,8 +28,28 @@ inline constexpr const char* kReleaseVelocity = "import.release_velocity";
 // MG-2742 (R-IDEA-23002): which of tempo, time signature and key signature the file does not set at tick 0, so the import
 // assumed 120 qpm, 4/4 and no key (only with OpenOptions::noteDefaults).
 inline constexpr const char* kDefaultsAssumed = "import.defaults_assumed";
+// MG-4163: a file track of a format 1 or 2 file whose events became more than one part (one per channel; track = the file
+// track), and a tempo change that is not on a bar line (kept at its tick; track -1). Notes: nothing was lost.
+inline constexpr const char* kTrackSplitByChannel = "import.track_split_by_channel";
+inline constexpr const char* kTempoInsideBar = "import.tempo_inside_bar";
 // Whether a report line comes from opening the file (the codes above), in contrast to a warning about its events.
 bool isOpenNote(const std::string& code);
+// MG-4163 follow-up (reader a44): the open-note codes that report a loss (tracks or bytes read past, release velocities
+// not kept). Readers show them before the other lines and never as "nothing was lost".
+bool isImportLoss(const std::string& code);
+// MG-4163: the two notes after which nothing was lost (kTrackSplitByChannel, kTempoInsideBar); `midigenesis validate` prints
+// only these as `note [...]`, every other line as before.
+bool isNothingLostNote(const std::string& code);
+// MG-4163: the number of report lines that are warnings (not open notes; the loss codes count as warnings).
+int importWarningCount(const ImportReport& report);
+// MG-4163: the report lines as a reader shows them: loss lines first, then the others in their order; more than one
+// kTempoInsideBar line becomes one line at the place of the first ("N tempo changes are inside a bar and kept at their
+// ticks; the first: tempo change to ..."). ImportReport::warnings keeps every line (JSON and the program interface).
+std::vector<ImportWarning> importLinesForPeople(const ImportReport& report);
+// MG-4163: the lines of importLinesForPeople as the commands that open a song file print them on the error output
+// (`midigenesis analyze`, `lanes export` and the rest): a loss as "lost: <message>", another open note as "note: <message>",
+// and, when `warnings` is given, every other line as `midigenesis validate` prints it ("warning ...").
+void writeImportLines(const ImportReport& report, std::ostream& notes, std::ostream* warnings = nullptr);
 inline constexpr int kBassBelowPitch = 48;  // the middle pitch of the line is below C3
 
 struct OpenedSong {
@@ -44,6 +65,9 @@ struct OpenOptions {
     bool keepReleaseVelocity = false;  // MG-3556: ImportOptions::keepReleaseVelocity (the person's own imports only)
     bool acceptMissingEot = false;  // MG-2742: ReadLimits::acceptMissingEot (the person's own imports only): import.missing_eot
     bool noteDefaults = false;      // MG-2742: add kDefaultsAssumed when tempo, meter or key are not set at tick 0
+    // MG-4177: ImportOptions::roleReading. NamesV2 only for the studio window's own import; the bass by register then
+    // leaves the parts whose role came from their name, and those named for drums off channel 10, alone.
+    RoleReading roleReading = RoleReading::ProgramV1;
 };
 
 // readFileBytes, but a file that is too large is refused with its size and the limit.

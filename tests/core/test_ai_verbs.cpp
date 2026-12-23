@@ -251,7 +251,7 @@ int sectionEdits(const std::string& chartText) {
         CHECK(CODE(v::checkVerbReply(req, &base, reply("section_wrong_part.txt", req)), "ai.verb.unknown_target"));
         CHECK(CODE(v::checkVerbReply(req, &base, reply("section_context_mismatch.txt", req)), "ai.verb.context_mismatch"));
         auto u = v::checkVerbReply(req, &base, reply("section_unreadable.txt", req));
-        CHECK(u.ok() && !u.value().diagnostics.empty() && !u.value().canApply());
+        CHECK(u.ok() && u.value().kind == v::ReplyKind::Fragment && !u.value().diagnostics.empty() && !u.value().canApply());
         CHECK(u.value().diagnostics.front().find("line ") == 0);
         CHECK(CODE(v::checkVerbReply(req, &base, reply("section_noop.txt", req)), "ai.verb.no_op"));
         v::VerbInput narrow = editInput(base, token);

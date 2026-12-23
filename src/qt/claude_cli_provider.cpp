@@ -34,10 +34,11 @@ const std::vector<std::string>& isolationFlags() {
 
 // MG-4067: how a complete reply is kept when the program did not exit by itself. A reply is complete when its closing
 // result line arrived and reports success (the parser's own verdict); text from earlier lines alone does not count.
-std::string keptReplyKind(const CliRunResult& run, const CliStreamRecord& stream) {
+// MG-4227: a program that Offline ended leaves its complete reply usable; the person's own Cancel (byPerson) does not.
+std::string keptReplyKind(const CliRunResult& run, const CliStreamRecord& stream, bool byPerson) {
     if (!run.started || run.failure.kind == FailureKind::None || !stream.sawResult || !stream.response.ok) return {};
     if (run.end == CliRunEnd::IdleTimeout || run.end == CliRunEnd::Timeout) return "complete_after_end";
-    if (run.end == CliRunEnd::Cancelled) return "unused_after_cancel";
+    if (run.end == CliRunEnd::Cancelled) return byPerson ? "unused_after_cancel" : "complete_after_offline";
     return {};
 }
 
@@ -94,7 +95,7 @@ StructuredResponse ClaudeCodeCliProvider::send(const StructuredRequest& req) {
     StructuredResponse resp;
     lastRawStream_ = r.started ? r.out : std::string();  // MG-4067
     lastKeptReply_.clear();
-    const std::string kept = keptReplyKind(r, stream);  // MG-4067: "", complete_after_end or unused_after_cancel
+    const std::string kept = keptReplyKind(r, stream, personCancel_.load());  // MG-4067, MG-4227
     if (r.started) {
         lastRecord_ = cliCellRecordJson(cfg_, r, stream);
         if (!kept.empty()) {
@@ -107,8 +108,8 @@ StructuredResponse ClaudeCodeCliProvider::send(const StructuredRequest& req) {
     lastTranscriptUnsaved_ = r.started && !run.transcriptDir.isEmpty() && r.transcriptPath.isEmpty();  // MG-3930
     lastOutput_ = std::move(r.out);
     if (r.started) lastStreamModel_ = stream.response.model;  // as the stream reported it (before the pinned fill-in)
-    if (kept == "complete_after_end") {
-        resp = std::move(stream.response);  // the whole reply arrived; the limit only ended a program that did not exit
+    if (kept == "complete_after_end" || kept == "complete_after_offline") {
+        resp = std::move(stream.response);  // the whole reply arrived; the limit or Offline only ended a program that did not exit
     } else if (r.failure.kind != FailureKind::None) {
         if (kept == "unused_after_cancel") lastKeptReply_ = stream.response.text;  // saved by the route, never used
         resp = failedResponse(*this, r.failure);

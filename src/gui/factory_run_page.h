@@ -32,6 +32,7 @@ class QTimer;
 namespace mg::gui {
 
 class FactoryPanel;
+class NetworkModeButton;
 
 class FactoryRunPage : public QWidget {
     Q_OBJECT
@@ -43,6 +44,8 @@ public:
 
     // Tests: run Start and Rerun on the calling thread.
     void setSynchronous(bool on) { synchronous_ = on; }
+    // Tests (MG-4227): the host's resolver, to make a route the way a run does.
+    const ai::factory::RouteResolver& routeResolver() const { return routes_; }
     // Asked before the window closes during a run; true = stop the run and close. Default: a question box.
     void setCloseAsk(std::function<bool()> ask) { closeAsk_ = std::move(ask); }
     // MG-3914: asked before an uncertain cell (a send with no outcome) is rerun; true = rerun it. Default: a question
@@ -99,6 +102,7 @@ private:
     bool launch(std::optional<int> rerunCell);
     void done(const Result<ai::factory::RunResult>& r);
     void setRunning(bool on);
+    void setState(const QString& text);
     bool refuse(const std::string& code, const std::string& message);
     void post(const QString& text, bool assertive = false);
     std::int64_t now() const;
@@ -145,6 +149,7 @@ private:
     QTableWidget* cells_ = nullptr;
     QPushButton* rerun_ = nullptr;
     QLabel* state_ = nullptr;
+    NetworkModeButton* openNetworkMode_ = nullptr;  // MG-4279: under a "Local only" refusal
     QTimer* timer_ = nullptr;
 };
 

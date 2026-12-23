@@ -88,18 +88,34 @@ std::string currentDir() {
 
 // MG-3915: FAKE_CLAUDE_HELP plants a help listing: unset = as Claude Code 2.1.355 ("--effort <level>" and, on the next
 // line, "(low, medium, high, xhigh, max)"); "no_effort" leaves the flag out; "no_level" lists (low, medium, high);
-// "empty" prints nothing; "fail" prints nothing and exits 3.
+// "empty" prints nothing; "hang" never ends; "fail" prints nothing and exits 3. MG-4116: "no_flag:<name>" leaves that one flag out;
+// "fail_once:<file>" fails as "fail" while <file> does not exist (and creates it), then answers as unset.
+// MG-4116: FAKE_CLAUDE_HELP=fail_once:<file>: true on the first --help (the file is created then), false afterwards.
+bool gHelpFailed = false;
+bool helpFailsOnce() {
+    const char* planted = std::getenv("FAKE_CLAUDE_HELP");
+    const std::string mode = planted ? planted : "";
+    if (mode.rfind("fail_once:", 0) != 0) return false;
+    const std::string marker = mode.substr(10);
+    if (std::ifstream(marker).good()) return false;
+    std::ofstream(marker) << "failed once\n";
+    gHelpFailed = true;
+    return true;
+}
+bool helpFailedThisTime() { return gHelpFailed; }
+
 std::string helpText() {
     const char* planted = std::getenv("FAKE_CLAUDE_HELP");
     const std::string mode = planted ? planted : "";
-    if (mode == "empty" || mode == "fail") return {};
+    if (mode == "empty" || mode == "fail" || helpFailsOnce()) return {};
+    const std::string leftOut = mode.rfind("no_flag:", 0) == 0 ? mode.substr(8) : std::string();
     std::string out =
         "Usage: claude [options] [command] [prompt]\n\n"
         "Fake Claude Code for MidiGenesis tests (not a model)\n\n"
         "Options:\n"
         "  -p, --print                           Print response and exit\n";
     for (const auto& f : mg::ai::cliBackendFlags()) {
-        if (f.name == "--print") continue;
+        if (f.name == "--print" || f.name == leftOut) continue;
         if (f.name == "--effort") {
             if (mode == "no_effort") continue;
             out += "  --effort <level>                      Effort level for the current session\n"
@@ -229,9 +245,10 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
     std::vector<std::string> args;
     for (int i = 1; i < argc; ++i) args.emplace_back(argv[i]);
     if (args.size() == 1 && (args[0] == "--help" || args[0] == "-h")) {
+        if (envOr("FAKE_CLAUDE_HELP") == "hang") sleepForever();  // MG-4116
         std::cout << helpText() << std::flush;
         const char* planted = std::getenv("FAKE_CLAUDE_HELP");
-        return planted && std::string(planted) == "fail" ? 3 : 0;
+        return (planted && std::string(planted) == "fail") || helpFailedThisTime() ? 3 : 0;
     }
     // MG-3929 test seam: `--hold-file PATH` holds PATH open (as an ordinary reader would, without delete sharing) for
     // FAKE_CLAUDE_HOLD_MS (default 3000) ms, printing "held" once it is open; a test writes the file meanwhile.

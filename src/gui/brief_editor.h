@@ -7,12 +7,14 @@
 // brief comparison beside Apply, the person's Apply (orch::sentence::applyKept) and Cancel (nothing on main). With no AI
 // backend, Write uses the local engines from the brief, says so and sends nothing; the result is labelled offline. The
 // panel never switches backend or route by itself.
+#include <QStringList>
 #include <QWidget>
 
 #include <functional>
 #include <memory>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "ai_verb_transport.h"
 #include "midigenesis/ai/brief.h"
@@ -94,6 +96,9 @@ public:
     // box with the four choices, Cancel the default and the Escape answer.
     void setPersonalChoice(std::function<ai::personal::Choice(const QString& question)> choice) { personalChoice_ = std::move(choice); }
 
+    // MG-4046: opens a folder for the person; false when it cannot. Unset: the file manager of the system.
+    void setFolderOpener(std::function<bool(const QString& folder)> open) { openFolder_ = std::move(open); }
+
     bool localBrief();      // Brief: the local brief (0 calls, nothing sent)
     bool prepareAiBrief();  // the AI brief's preview (outbound text and cost); sent only by confirmSend
     bool write();           // Write: the writer send's preview, or with no backend the announced offline song
@@ -116,6 +121,15 @@ public:
     QString routeText() const;
     QPushButton* applyButton() const { return apply_; }
     QPushButton* sendButton() const { return send_; }
+    QPushButton* replyFolderButton() const { return openReplyFolder_; }
+    // MG-3939: an unused reply that no route stored is shown in the result and held only by this window.
+    bool holdsUnsavedReply() const { return unusedHere_; }
+    // Asked before the next send, an offline Write or Discard would drop such a reply; false = nothing changes. Unset: nothing
+    // is asked. `draftLine`: the draft line that keeps the reply's song ("" when none), so only the full text would be lost.
+    void setMayLoseReply(std::function<bool(const QString& draftLine)> ask) { mayLoseReply_ = std::move(ask); }
+    QString unusedReplyDraftLine() const { return unusedDraftLine_; }
+    // The song lives only in memory (the window for a new song): a draft line of it is no safe place either.
+    void setSongInMemory(bool on) { songInMemory_ = on; }
     const orch::sentence::Run* run() const { return run_.get(); }
     bool offlineResult() const { return offline_.has_value(); }
 
@@ -130,6 +144,26 @@ private:
     enum class PersonalOutcome { Go, Sanitised, Stop };
     PersonalOutcome reviewPersonal(const std::string& sentence, std::string* sanitised);
     QString personalNote(const ai::personal::Review& review) const;  // " The brief holds 2 personal details: ...; kept."
+    // MG-4046: a reply of the send that runs or ran last, and where the backend saved it ("" when it could not). Only the
+    // window knows the path; it goes into no record.
+    struct SavedReply {
+        QString file;
+        bool complete = false;  // the file equals the reply; otherwise private parts were removed
+        QString text;           // MG-3939: the reply itself, shown when the route stores none (onlyHere)
+        bool onlyHere = false;  // the route stores no text by itself (Claude API): this window holds the only copy
+    };
+    void noteUnusedReplies(const QString& reason, QStringList lines = {});
+    void openReplyFolder();
+    std::vector<SavedReply> replies_;
+    std::function<bool(const QString&)> mayLoseReply_;
+    void setResult(const QString& text);  // replaces the result text, and with it a shown unused reply
+    QString unusedDraftLine_;
+    bool unusedHere_ = false;
+    bool songInMemory_ = false;
+    bool mayDropUnusedReply(const QString& nothingDone);  // MG-3939: asks before a shown, unused, unstored reply is replaced  // MG-3939: an unused reply is shown below and only this window holds it
+    QString replyFolder_;
+    std::function<bool(const QString&)> openFolder_;
+
     void showResult();
     void setStatus(const QString& s);
     void updateButtons();
@@ -169,6 +203,7 @@ private:
     QPlainTextEdit* result_ = nullptr;
     QPushButton* apply_ = nullptr;
     QPushButton* cancel_ = nullptr;
+    QPushButton* openReplyFolder_ = nullptr;
     QLabel* status_ = nullptr;
 };
 

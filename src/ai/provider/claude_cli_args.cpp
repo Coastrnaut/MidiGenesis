@@ -41,7 +41,10 @@ CliArgsResult refuse(FailureKind kind, std::string code, std::string message) {
 }  // namespace
 
 CliOptionalSupport cliOptionalSupport(const CliFlagReport& report) {
-    return CliOptionalSupport{report.mayPass("--max-turns"), report.mayPass("--effort"), {}};
+    CliOptionalSupport s{report.mayPass("--max-turns"), report.mayPass("--effort"), {}};
+    s.helpRead = true;  // MG-4116
+    s.missingRequired = report.missingRequired;
+    return s;
 }
 
 std::vector<std::string> cliEffortLevels(std::string_view helpText) {
@@ -128,6 +131,28 @@ CliArgsResult buildCliArgs(const CliInvocation& inv) {
     for (const auto& t : inv.allowedTools)
         if (!validToolName(t)) return refuse(FailureKind::InvalidRequest, "cli.tool_name_invalid", "an allowed tool name is not mcp__<server>__<tool>");
     if (inv.maxTurns < 0) return refuse(FailureKind::InvalidRequest, "cli.max_turns_invalid", "the turn cap cannot be negative");
+    // MG-4116 FR-008: the last check. With a help report, a required flag this line passes that the help does not list
+    // refuses the call (tool flags only when passed; --system-prompt only when there is one). Without a report the call is
+    // refused, naming the flags, unless the caller says openly that it asked for none (mg_real_run without --cli-help).
+    if (!inv.support.helpRead && !inv.support.helpNotAsked) {
+        CliArgsResult r;
+        r.failure = *cliFlagsRefusal(inv.support, !inv.allowedTools.empty() || !inv.mcpConfigPath.empty());
+        return r;
+    }
+    if (inv.support.helpRead) {
+        CliOptionalSupport s = inv.support;
+        auto& m = s.missingRequired;
+        m.erase(std::remove_if(m.begin(), m.end(), [&](const std::string& f) {
+                    return (f == "--mcp-config" && inv.mcpConfigPath.empty()) || (f == "--allowedTools" && inv.allowedTools.empty()) ||
+                           (f == "--system-prompt" && inv.systemPrompt.empty());
+                }),
+                m.end());
+        if (auto f = cliFlagsRefusal(s, true)) {
+            CliArgsResult r;
+            r.failure = *f;
+            return r;
+        }
+    }
 
     CliArgs a;
     auto& v = a.args;

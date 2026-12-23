@@ -369,6 +369,8 @@ Json LoopStep::toJson() const {
     o["seed"] = Json(static_cast<std::int64_t>(seed));
     if (!reason.empty()) o["reason"] = Json(reason);
     if (!code.empty()) o["code"] = Json(code);
+    if (!warning.empty()) o["warning"] = Json(warning);  // MG-4237
+    if (!keyCheck.isNull()) o["key_check"] = keyCheck;   // MG-4237
     return Json(std::move(o));
 }
 
@@ -618,6 +620,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         if (best) {
             run.final = best->evaluation;
             run.finalRevision = best->evaluation.revision;
+            selector.finished(*best);  // MG-4124
         }
         if (auto st = record(iteration); !st.ok()) return st.error();
         auto sc = checkLoopState(*song_, branch, run);
@@ -870,14 +873,17 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
             s.revisionIn = current.evaluation.revision;
             s.revisionOut = candidate.evaluation.revision;
             std::vector<std::string> broken;
-            auto rc = recheckBriefConstraints(brief, current.project.score, candidate.project.score);
+            auto rc = recheckBriefConstraints(brief, current.project.score, candidate.project.score, o.keyRecheck);  // MG-4237
             if (!rc.ok()) return rc.error();
+            s.keyCheck = rc.value().keyCheck;
+            for (const auto& w : rc.value().warnings) s.warning += (s.warning.empty() ? "" : "; ") + w;
             for (const auto& b : rc.value().broken) broken.push_back("brief." + b);
             for (const auto& c : current.evaluation.checks) {
                 if (!c.satisfied || c.family == "brief") continue;
                 const LoopCheck* after = candidate.evaluation.check(c.id);
                 if (!after || !after->satisfied) broken.push_back(c.id);
             }
+            if (broken == std::vector<std::string>{"brief.key"}) s.hint = rc.value().hint;  // MG-4237: never serialised
             if (!broken.empty()) {
                 s.code = kRecheckBrokenCode;
                 for (std::size_t k = 0; k < broken.size(); ++k) s.reason += (k ? "," : "") + broken[k];

@@ -4,6 +4,7 @@
 #include <QDateTime>
 #include <QFileInfo>
 #include <QLocale>
+#include <QScopedValueRollback>
 #include <QTimer>
 #include <algorithm>
 #include <map>
@@ -18,6 +19,7 @@
 #include "midigenesis/workspace/autosave.h"
 #include "midigenesis/workspace/checkpoint_scheduler.h"
 #include "midigenesis/workspace/journal_maintenance.h"
+#include "midigenesis/workspace/lock_rule.h"
 #include "midigenesis/workspace/shutdown.h"
 #include "midigenesis/workspace/startup_recovery.h"
 #include "midigenesis/workspace/document_bridge.h"
@@ -185,6 +187,9 @@ bool StudioDocument::commitEdit(const Composition& next, const QString& label, Q
     const Error e = r.error ? *r.error : Error{"ws.autosave.flush", "the edit was not stored"};
     if (e.code == "ws.service.stale" && !ws_->autosave->hasPending()) ws_->bridge->refresh();
     tellChanged();
+    // The caller tells its own edit; others waited beside it after a failed save. A folder open for reading only refuses at
+    // once, where another folder does after the delay: MG-3934 tells both in the same way.
+    if (r.takenBack.size() > 1 || e.code == "ws.service.read_only") tellTakenBack(r);
     return fail(qs(e.code), ws_->autosave->kept() ? notSavedWords(qs(e.message)) : qs(e.message), error);
 }
 
@@ -208,6 +213,10 @@ bool StudioDocument::flushKeeping(QString* error) {
     ws_->autosave->setKeepOnRefusal(was);
     if (!stored && error) *error = notSavedWords(why);
     return stored;
+}
+
+void StudioDocument::tellTakenBack(const ws::FlushResult& refused) {
+    if (const std::string text = ws::takenBackText(refused); !text.empty()) emit editsTakenBack(qs(text));
 }
 
 bool StudioDocument::flushPending(QString* error) {
@@ -236,6 +245,7 @@ bool StudioDocument::flushPending(QString* error) {
     // under them.
     if (e.code == "ws.service.stale" && !ws_->autosave->hasPending()) ws_->bridge->refresh();
     tellChanged();
+    tellTakenBack(r);
     return fail(qs(e.code), qs(e.message), error);
 }
 
@@ -278,6 +288,7 @@ ws::FlushResult StudioDocument::settleStore(bool fromFlush) {
         lastErrorCode_ = qs(r.error->code);
     }
     if (r.shownReplaced) tellChanged();
+    tellTakenBack(r);
     return r;
 }
 
@@ -316,6 +327,7 @@ void StudioDocument::onSaveTimer() {
         lastErrorCode_ = qs(r.error->code);
     }
     tellChanged();
+    tellTakenBack(r);
 }
 
 Status StudioDocument::setAutosaveOptions(const ws::AutosaveOptions& options) {
@@ -405,28 +417,41 @@ bool StudioDocument::apply(const QString& label, const std::function<Status(Comp
     Composition next = comp();
     auto st = op(next);
     if (!st) return fail(qs(st.error().code), qs(st.error().message), error);
+    if (!locksAllow(next, error)) return false;  // MG-3931: before the question, which could only promise what is refused
     if (lockWarningConfirm_) {  // MG-2213: ask before a tempo, metre or key change reaches locked material
         const auto w = orch::tempoKeyLockWarning(comp(), next);
-        if (!w.empty() && !lockWarningConfirm_(qs(w.text)))
-            return fail(QStringLiteral("doc.lock_warning.cancelled"),
-                        tr("Cancelled: the change would reach locked material; nothing changed."), error);
+        if (!w.empty()) {
+            const Composition askedAbout = comp();
+            if (!lockWarningConfirm_(qs(w.text)))
+                return fail(QStringLiteral("doc.lock_warning.cancelled"),
+                            tr("Cancelled: the change would reach locked material; nothing changed."), error);
+            // MG-4077: the program goes on while the question is open, so another song may be shown by now. The change was
+            // made on the old one and would replace it. By content: an earlier edit stored meanwhile is no other song.
+            if (toJson(askedAbout).dump() != toJson(comp()).dump())
+                return fail(QStringLiteral("doc.lock_warning.song_changed"),
+                            tr("Not changed: another song or version was opened while you were asked. Look at it and make the "
+                               "change again if you still want it."), error);
+        }
     }
     if (ws_) return commitEdit(next, label, error);
-    comp_ = std::move(next);
-    history_.push(comp_, label.toStdString());
-    dirty_ = true;
-    ++legacySeq_;
-    ok();
-    emit changed();
+    takeClassic(std::move(next), label);
     return true;
 }
 
-void StudioDocument::setComposition(const Composition& c, const QString& label) {
-    if (ws_) {
-        commitEdit(c, label, nullptr);
-        return;
-    }
-    comp_ = c;
+// MG-3931: one lock rule for both modes. A song folder checks again when it stores the step; the song shown decides here,
+// so a refusal comes at once. Views are told to read the song again, because some show the refused value already.
+bool StudioDocument::locksAllow(const Composition& next, QString* error) {
+    // A locked track may be muted, played solo or grouped (MG-438, MG-516). The bridge says the same when it stores the
+    // step, so that no accepted mute is taken back later (MG-3938).
+    const auto st = ws_ ? ws::checkPersonEdit(ws_->autosave->working(), next, ws_->bridge->listeningAids())
+                        : ws::checkPersonEdit(comp_, next, ws::ListeningAids::Allowed);
+    if (st.ok()) return true;
+    emit changed();
+    return fail(qs(st.error().code), qs(st.error().message), error);
+}
+
+void StudioDocument::takeClassic(Composition c, const QString& label) {
+    comp_ = std::move(c);
     history_.push(comp_, label.toStdString());
     dirty_ = true;
     ++legacySeq_;
@@ -434,13 +459,57 @@ void StudioDocument::setComposition(const Composition& c, const QString& label) 
     emit changed();
 }
 
-void StudioDocument::loadSong(const Composition& c, const QString& label, std::shared_ptr<const midi::ImportReport> report) {
-    const std::uint64_t before = versionKey(comp());
-    setComposition(c, label);
-    if (versionKey(comp()) == before && versionKey(c) != before) return;  // refused: the song shown is still the same one
+bool StudioDocument::setComposition(const Composition& c, const QString& label) {
+    if (!locksAllow(c, nullptr)) return false;
+    if (ws_) return commitEdit(c, label, nullptr);
+    takeClassic(c, label);
+    return true;
+}
+
+void StudioDocument::loadForComparisonWithoutLockCheck(const Composition& c, CompareLoadKey) {
+    if (!ws_) takeClassic(c, QStringLiteral("compare"));
+}
+
+Status StudioDocument::loadSong(const Composition& c, const QString& label, std::shared_ptr<const midi::ImportReport> report) {
+    const QScopedValueRollback<bool> loading(loadingSong_, true);
+    if (ws_) {
+        if (auto st = storeSong(c, label); !st.ok()) return st;
+    } else {
+        takeClassic(c, label);  // another song: the locks of the one it replaces do not hold for it
+    }
     startSong();
     if (report) importReports_[song_] = std::move(report);
     emit songLoaded();
+    return okStatus();
+}
+
+// Stored now, not after the delay: the caller tells the person what happened, so it has to know. The new song never waits
+// as an edit does; when it cannot be stored, the song shown is still the one that is safe.
+Status StudioDocument::storeSong(const Composition& c, const QString& label) {
+    QString why;
+    if (!flushKeeping(&why)) return Status::fail(lastErrorCode_.toStdString(), why.toStdString());  // MG-4132: the edit stays
+    auto r = ws_->bridge->edit(c, label.toStdString());
+    if (r.ok() || r.error().code == "ws.bridge.noop") {  // noop: the song shown is the same already
+        emit saveStateChanged();
+        ok();
+        if (r.ok()) emit changed();
+        return okStatus();
+    }
+    Error e = r.error();
+    if (e.code == "ws.service.stale") {
+        ws_->bridge->refresh();
+        tellChanged();
+    } else if (e.code == "ws.service.locked" || e.code == "ws.service.lock_change_content") {
+        // The folder speaks of a change of locks here, because the new song has none. The person needs to know which.
+        constexpr std::size_t kMostNamed = 5;
+        const auto locks = orch::brokenLocks(comp(), c);
+        std::string text;
+        for (std::size_t i = 0; i < std::min(locks.size(), kMostNamed); ++i) text += (i ? "; " : "") + locks[i];
+        if (locks.size() > kMostNamed) text += "; and " + std::to_string(locks.size() - kMostNamed) + " more";
+        if (!text.empty()) e.message = text;
+    }
+    fail(qs(e.code), qs(e.message), nullptr);
+    return e;
 }
 
 std::shared_ptr<const midi::ImportReport> StudioDocument::importReport() const {
@@ -451,6 +520,11 @@ std::shared_ptr<const midi::ImportReport> StudioDocument::importReport() const {
 void StudioDocument::startSong() {
     song_ = ++songs_;
     songOf_[versionKey(comp())] = song_;
+}
+
+bool StudioDocument::otherSongComing() const {
+    const auto it = songOf_.find(versionKey(comp()));
+    return loadingSong_ || (it != songOf_.end() && it->second != song_);
 }
 
 // For the answers of the store: a loaded song that it refuses later gives the last song back.
@@ -478,16 +552,24 @@ Result<std::optional<ws::BranchId>> originOf(const QString& originBranch) {
 }  // namespace
 
 bool StudioDocument::approve(const Composition& c, const QString& baseToken, const QString& label, QString* error,
-                             const QString& originBranch, const QString& providerProfile, const QString& providerModel) {
+                             const QString& originBranch, const QString& providerProfile, const QString& providerModel,
+                             const QString& draftRevision) {
     if (ws_) {
         auto origin = originOf(originBranch);
         if (!origin.ok()) return fail(qs(origin.error().code), qs(origin.error().message), error);
         if (auto g = ws::requireOrigin(ws_->bridge->head().branch, origin.value()); !g.ok())
             return fail(qs(g.error().code), qs(g.error().message), error);  // before the pending edit is stored
+        std::optional<ws::RevisionId> draft;  // MG-4147
+        if (!draftRevision.isEmpty()) {
+            auto id = ws::RevisionId::parse(draftRevision.toStdString());
+            if (!id.ok()) return fail(qs(id.error().code), qs(id.error().message), error);
+            draft = id.value();
+        }
         if (!flushKeeping(error)) return false;
         auto r = ws_->bridge->approve(c, baseToken.toStdString(), label.toStdString(), origin.value(),
                                       providerProfile.isEmpty() ? std::nullopt
-                                                                : ws::makeProviderRef(providerProfile.toStdString(), providerModel.toStdString()));
+                                                                : ws::makeProviderRef(providerProfile.toStdString(), providerModel.toStdString()),
+                                      draft);
         if (!r.ok()) return fail(qs(r.error().code), qs(r.error().message), error);
         ok();
         emit changed();
@@ -497,7 +579,8 @@ bool StudioDocument::approve(const Composition& c, const QString& baseToken, con
         return fail(QStringLiteral("ws.service.stale"),
                     tr("The song changed since this result was prepared (%1, now %2); review it again.").arg(baseToken, revisionToken()),
                     error);
-    setComposition(c, label);
+    if (const auto st = ws::checkPersonApproval(comp_, c); !st.ok()) return fail(qs(st.error().code), qs(st.error().message), error);
+    takeClassic(c, label);
     return true;
 }
 
@@ -529,40 +612,41 @@ bool StudioDocument::undoScoped(const roll::UndoScope& scope, QString* message) 
     return fail(QStringLiteral("pianoroll.undo_nothing_in_scope"), tr("No earlier change touched that track or passage."), message);
 }
 
-void StudioDocument::undo() {
-    if (ws_) {
-        // MG-4132: Undo takes edits out whose save is refused; the newest stored version is shown. Edits whose save failed
-        // (a full disk) can still be saved, so Undo never costs them: they are saved first, or stay.
-        if (ws_->autosave->keptAfterRefusal()) ws_->autosave->releaseKept();
-        if (!flushPending(nullptr)) return;
-        if (!ws_->bridge->canUndo()) return;
-        auto r = ws_->bridge->undo();
-        if (!r.ok()) {
-            fail(qs(r.error().code), qs(r.error().message), nullptr);
-            return;
-        }
+// Undo or redo in a song folder. Edits that wait are stored first. MG-4132: Undo takes edits out whose save was refused
+// before, and shows the newest stored version; nothing further is undone. Edits whose save failed (a full disk) can still be
+// saved, so Undo never costs them: they are saved first, or stay. Redo keeps the edits in both cases.
+void StudioDocument::stepHistory(bool redo) {
+    if (!redo && ws_->autosave->keptAfterRefusal()) ws_->autosave->releaseKept();
+    QString why;
+    if (!(redo ? flushKeeping(&why) : flushPending(&why))) {
+        if (ws_->autosave->hasPending())
+            emit undoRefused(redo ? tr("Nothing was redone. %1").arg(why) : tr("Nothing was undone. %1").arg(notSavedWords(why)));
+        return;
+    }
+    if (!(redo ? ws_->bridge->canRedo() : ws_->bridge->canUndo())) return;
+    auto r = redo ? ws_->bridge->redo() : ws_->bridge->undo();
+    if (r.ok()) {
         ok();
         emit changed();
         tellWhenOtherSong();
         return;
     }
+    if (r.error().code == "ws.service.stale") {  // MG-3934: another writer's song, as after a refused edit
+        ws_->bridge->refresh();
+        tellChanged();
+    }
+    fail(qs(r.error().code), qs(r.error().message), nullptr);
+    const QString reason = qs(ws::refusalReason(r.error()));
+    emit undoRefused(redo ? tr("Nothing was redone: %1.").arg(reason) : tr("Nothing was undone: %1.").arg(reason));
+}
+
+void StudioDocument::undo() {
+    if (ws_) return stepHistory(false);
     if (auto* c = history_.undo()) { comp_ = *c; dirty_ = true; ++legacySeq_; emit changed(); tellWhenOtherSong(); }
 }
 
 void StudioDocument::redo() {
-    if (ws_) {
-        if (!flushKeeping(nullptr)) return;
-        if (!ws_->bridge->canRedo()) return;
-        auto r = ws_->bridge->redo();
-        if (!r.ok()) {
-            fail(qs(r.error().code), qs(r.error().message), nullptr);
-            return;
-        }
-        ok();
-        emit changed();
-        tellWhenOtherSong();
-        return;
-    }
+    if (ws_) return stepHistory(true);
     if (auto* c = history_.redo()) { comp_ = *c; dirty_ = true; ++legacySeq_; emit changed(); tellWhenOtherSong(); }
 }
 
@@ -584,6 +668,7 @@ Status StudioDocument::save(const QString& path) {
 Status StudioDocument::load(const QString& path) {
     auto c = loadProject(path.toStdString());
     if (!c) return c.error();  // invalid/corrupt project: document untouched
+    const QScopedValueRollback<bool> loading(loadingSong_, true);
     if (ws_) {  // import as one new version by the person; history is never replaced
         QString why;
         if (!flushKeeping(&why)) return Status::fail(lastErrorCode_.toStdString(), why.toStdString());  // edits of the song shown
@@ -619,7 +704,7 @@ bool StudioDocument::hasRecovery() const { return !ws_ && !journalPath_.isEmpty(
 Status StudioDocument::recover() {
     auto c = RecoveryJournal(journalPath_.toStdString()).recoverLatest();
     if (!c) return c.error();
-    loadSong(c.value(), "recovered from journal");
+    if (auto st = loadSong(c.value(), "recovered from journal"); !st.ok()) return st;
     journalWritten_ = true;  // MG-345: the recovered journal is now this window's
     return okStatus();
 }
@@ -647,7 +732,7 @@ bool StudioDocument::keepJournalForLater() {
     return false;
 }
 
-Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QString* summary) {
+Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QString* summary, bool stayOpenWhenTakenBack) {
     if (!ws_) {
         if (stopDispatch) stopDispatch();
         return okStatus();
@@ -656,8 +741,14 @@ Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QStri
     checkpointTimer_->stop();
     journalTimer_->stop();
     // MG-547: the store in flight is awaited first; the pending rest is then stored by the shutdown sequence itself.
-    if (ws_->inflight) (void)settleStore(true);
+    const auto stayOpen = [this] {  // MG-3934: the person first reads which edits were taken back
+        checkpointTimer_->start();
+        if (ws_->journal) journalTimer_->start();
+        return Status::fail("ws.shutdown.taken_back", "edits that waited were taken back");
+    };
+    if (ws_->inflight && !settleStore(true).takenBack.empty() && stayOpenWhenTakenBack) return stayOpen();
     ws::ShutdownInputs in;
+    in.stopWhenTakenBack = stayOpenWhenTakenBack;
     in.service = &*ws_->service;
     in.autosave = &*ws_->autosave;
     in.checkpoints = &*ws_->checkpoints;
@@ -665,6 +756,11 @@ Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QStri
     const auto report = ws::gracefulShutdown(in, clock_.elapsed());
     if (summary) *summary = qs(ws::describeShutdown(report));
     emit saveStateChanged();
+    if (report.edits && !report.edits->takenBack.empty()) {
+        tellChanged();
+        tellTakenBack(*report.edits);
+        if (stayOpenWhenTakenBack) return stayOpen();
+    }
     if (report.clean || report.readOnly) return okStatus();
     checkpointTimer_->start();  // still open: keep checkpointing while the person decides
     if (ws_->journal) journalTimer_->start();
@@ -1034,6 +1130,7 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
     ws_->autosave.reset();  // refers to the bridge
     ws_->checkpoints.reset();
     ws_->bridge.emplace(std::move(bridge).take());
+    ws_->bridge->setListeningAids(ws::ListeningAids::Allowed);
     ws_->autosave.emplace(ws::EditAutosave::create(*ws_->bridge, ws_->tracker, autosaveOptions).take());
     ws_->autosave->setAsyncStore(asyncStore);
     ws_->checkpoints.emplace(std::move(cps).take());
@@ -1093,6 +1190,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     auto bridge = ws::DocumentBridge::attach(*link->service);
     if (!bridge.ok()) return bridge.error();
     link->bridge.emplace(std::move(bridge).take());
+    link->bridge->setListeningAids(ws::ListeningAids::Allowed);  // MG-3938: the person's own edits, as in a classic song
     auto autosave = ws::EditAutosave::create(*link->bridge, link->tracker, ws::AutosaveOptions{0, 0});  // MG-342: at once
     if (!autosave.ok()) return autosave.error();
     link->autosave.emplace(std::move(autosave).take());
@@ -1191,6 +1289,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     path_.clear();
     dirty_ = false;
     ok();
+    const QScopedValueRollback<bool> loading(loadingSong_, true);
     emit changed();
     startSong();
     emit projectOpened();  // MG-404

@@ -555,7 +555,13 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     mode_->setObjectName("networkMode");
     mode_->setAccessibleName(tr("Network mode"));
     mode_->addItem(tr("Offline (no network)"), int(qt::NetworkMode::Offline));
+    // MG-4227: what Offline means, also for work that is already running.
+    mode_->setItemData(0, tr("Nothing leaves this computer, and work that is already running is stopped. A model on this "
+                             "computer can still be found when you look for it."), Qt::ToolTipRole);
     mode_->addItem(tr("Local only (this machine)"), int(qt::NetworkMode::LocalOnly));
+    // MG-4279: Claude Code runs on this computer but sends to Anthropic, so it is stopped too.
+    mode_->setItemData(1, tr("Only a model on this computer or on an approved local server is used. Claude Code is refused, and stopped "
+                             "when it is running, because it sends to Anthropic."), Qt::ToolTipRole);
     mode_->addItem(tr("Approved remote providers (HTTPS allowlist)"), int(qt::NetworkMode::ApprovedRemote));
     mode_->setCurrentIndex(mode_->findData(int(net_.mode)));
     connect(mode_, &QComboBox::currentIndexChanged, this, [this](int i) { setNetworkMode(qt::NetworkMode(mode_->itemData(i).toInt())); });
@@ -947,6 +953,7 @@ QString ModelManager::testConnection() {
     cfg->timeoutMs = 10000;
     cfg->maxTokens = 8;
     qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: a status check; refused without a consent source when required)
+    o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile_);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
     o.entry = qt::ProviderEntryPoint::ModelsConnectionTest;
     o.local = *cfg;
     {  // RP-179 C12-R1: a non-loopback endpoint is billable; the studio prices and recorded unpriced approval apply
@@ -954,8 +961,14 @@ QString ModelManager::testConnection() {
         const qt::StudioProviderPrefs sp = qt::loadStudioProviderPrefs(*st);
         o.prices = qt::priceTableFor(sp);
         o.unpricedApproved = sp.allowUnpricedBillable;
+        o.budget = qt::studioChainLimits(sp, std::nullopt);  // MG-4287: the person's limits, counted over all tests
     }
+    o.budgetSession = testSpend_;
+    if (songRecord_) songRecord_(o, "connection_test");
+    std::unique_lock<std::timed_mutex> turn(testSpend_->turn);
     auto built = factory_->build(std::move(o));
+    const std::size_t before = testSpend_->used.attempts().size();
+    turn.unlock();
     if (!built) {
         testResult_->setText(tr("Not contacted: %1.").arg(QString::fromStdString(built.error().message)));
         return testResult_->text();
@@ -967,18 +980,31 @@ QString ModelManager::testConnection() {
         [&p] { return p.complete("You are a connectivity check for a local music tool.", "Reply with the single word OK."); });
     if (r.ok) testResult_->setText(tr("Connected to %1 (model '%2', %3 ms). Reply is shown only as a connectivity check.")
                                        .arg(QString::fromStdString(p.name()), QString::fromStdString(r.model)).arg(p.adapterElapsedMs()));
-    else testResult_->setText(tr("Connection failed: %1").arg(QString::fromStdString(r.error)));
+    else {
+        const auto& all = p.budgetLedger().attempts();
+        const std::string code = all.size() > before ? all.back().failureCode : std::string();
+        if (code.rfind("budget.persistent", 0) == 0)
+            testResult_->setText(tr("Not contacted: the request could not be entered in the song's cost record; nothing was sent."));
+        else if (code.rfind("budget.", 0) == 0) testResult_->setText(tr("Not contacted: %1").arg(QString::fromStdString(r.error)));
+        else testResult_->setText(tr("Connection failed: %1").arg(QString::fromStdString(r.error)));
+    }
+    turn.lock();
+    testSpend_->used = p.budgetLedger();
     return testResult_->text();
 }
 
 // ---------------- MG-172 provider settings ----------------
 void ModelManager::reloadProviderSettings() {
+    const QString oldFile = prov_.keyFilePath, oldAccount = prov_.selectedAccount;
     {
         std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
         net_ = qt::loadNetworkSettings(*st);
         prov_ = qt::loadProviderSettings(*st);
         modeStored_ = qt::networkModeStored(*st);  // MG-4110
     }
+    // MG-4281: another writer changed the key file or the chosen account (Connect AI with a pasted key).
+    if (prov_.keyFilePath != oldFile) reloadKeyFile();
+    else if (prov_.selectedAccount != oldAccount) applyKeySelection();
     refreshModeNote();
     if (mode_) {
         QSignalBlocker b(mode_);
@@ -1200,35 +1226,68 @@ QString ModelManager::providerGateReason() const {
     if (!d.allowed) return tr("the endpoint is refused by the network policy: %1").arg(d.reason);
     if (pool_->exhausted())
         return tr("every key-file account was rejected (401/403); fix the keys, reload the key file or use Switch account");
+    if (const QString why = chosenAccountProblem(); !why.isEmpty()) return why;  // MG-4286: never another account's key
     if (const QString bad = hasUsableKey() ? QString() : storedKeyProblem(); !bad.isEmpty())
         return tr("the stored value is not a usable Claude key (%1); replace or remove it").arg(bad);
+    if (!hasUsableKey() && pool_->size() > 0)
+        return tr("the Credential Manager key is chosen in the Models panel, but there is no API key stored; nothing was sent and no other key "
+                  "was used. Store the key again or choose an account of the key file there");
     if (!hasUsableKey()) return tr("no API key stored; paste your key and choose Save key, or load a key file");
     return QString();
 }
 std::optional<qt::ClaudeConfig> ModelManager::claudeConfig(qt::ConsentCheck consent) const {
     if (prov_.provider != qt::ProviderChoice::Claude || !providerGateReason().isEmpty()) return std::nullopt;
-    // Key-file amendment: the active key-file account (read on every send, so failover and switching apply), else
-    // the MG-169 store.
-    auto cfg = qt::claudeConfigFrom(prov_, net_, qt::makeAccountCredentialSource(pool_, store_, {credentialTarget_, false}), std::move(consent));
+    // MG-4286: the key of the chosen account, read on every send, so an announced failover and a switch apply.
+    auto cfg = qt::claudeConfigFrom(prov_, net_, chosenAccountKey(qt::makeCredentialSource(store_, {credentialTarget_, false})), std::move(consent));
     cfg.streamIdleTimeoutMs = streamIdleMs_;
     return cfg;
 }
 
 // ---------------- MG-169/MG-172 amendment: key file and accounts ----------------
-bool ModelManager::hasUsableKey() const {
-    if (pool_->activeIndex() >= 0) return true;
-    return !pool_->exhausted() && hasApiKey();
-}
+bool ModelManager::hasUsableKey() const { return credentialManagerChosen() ? hasApiKey() : chosenAccountProblem().isEmpty(); }
 QString ModelManager::activeAccountEmail() const { return QString::fromStdString(pool_->activeEmail()); }
 
 void ModelManager::applyKeySelection() {
     std::vector<mg::ai::KeyAccount> byEmail;  // e-mails only: the resolver needs no key text
     for (const auto& e : pool_->emails()) byEmail.push_back({e, {}, 0, 0});
     const auto sel = mg::ai::resolveKeySelection(byEmail, prov_.selectedAccount.toStdString(), hasApiKey());
-    pool_->selectIndex(sel.index);
-    resolvedIndex_ = sel.index;
-    keySource_ = sel.source;
     keySelectionNote_ = QString::fromStdString(sel.note);
+    // MG-4281: what the person chose, without the fall-through of the rule above.
+    const QString& chosen = prov_.selectedAccount;
+    if (chosen == QLatin1String(mg::ai::kCredentialManagerAccount) || (chosen.isEmpty() && prov_.keyFilePath.isEmpty()))
+        *claudeKeyChoice_ = ClaudeKeyChoice::CredentialManager;
+    else if (sel.source == mg::ai::KeySource::ExplicitSelection || (chosen.isEmpty() && sel.source == mg::ai::KeySource::KeyFileFirst))
+        *claudeKeyChoice_ = ClaudeKeyChoice::KeyFile;
+    else *claudeKeyChoice_ = ClaudeKeyChoice::Unusable;
+    // MG-4286: an account that was not chosen is never the active one.
+    const bool fromFile = *claudeKeyChoice_ == ClaudeKeyChoice::KeyFile;
+    pool_->selectIndex(fromFile ? sel.index : -1);
+    resolvedIndex_ = fromFile ? sel.index : -1;
+    keySource_ = fromFile || (credentialManagerChosen() && hasApiKey()) ? sel.source : mg::ai::KeySource::None;
+}
+
+QString ModelManager::chosenAccountProblem() const {
+    const ClaudeKeyChoice choice = *claudeKeyChoice_;
+    if (choice == ClaudeKeyChoice::CredentialManager || (choice == ClaudeKeyChoice::KeyFile && pool_->activeIndex() >= 0)) return QString();
+    QString why;
+    if (choice == ClaudeKeyChoice::KeyFile) why = tr("the provider rejected every account of the key file");
+    else if (prov_.keyFilePath.isEmpty()) why = tr("no key file is loaded");
+    else if (pool_->size() > 0) why = tr("the account is not in the key file");
+    else why = keyFileIssues_.isEmpty() ? tr("the key file holds no account") : QString(keyFileIssues_).replace(QLatin1Char('\n'), QStringLiteral("; "));
+    const QString who = prov_.selectedAccount.isEmpty() ? tr("the first account") : prov_.selectedAccount;
+    const QString file = prov_.keyFilePath.isEmpty() ? tr("none") : QFileInfo(prov_.keyFilePath).fileName();  // never the full path
+    return tr("the Claude account chosen in the Models panel cannot be used: %1, key file %2 (%3); nothing was sent and no other key was "
+              "used. Load the key file again or choose another account there")
+        .arg(who, file, why);
+}
+
+qt::CredentialSource ModelManager::chosenAccountKey(qt::CredentialSource credentialManager) const {
+    return [choice = claudeKeyChoice_, pool = pool_, credentialManager = std::move(credentialManager)]() -> std::optional<QString> {
+        if (*choice == ClaudeKeyChoice::CredentialManager) return credentialManager ? credentialManager() : std::nullopt;
+        if (*choice == ClaudeKeyChoice::KeyFile)
+            if (auto k = pool->activeKey()) return QString::fromStdString(*k);
+        return std::nullopt;  // never another key
+    };
 }
 
 bool ModelManager::reloadKeyFile() {
@@ -1337,7 +1396,7 @@ void ModelManager::refreshAccounts() {
         if (hasApiKey()) accounts_->addItem(tr("Credential Manager key"), QString(mg::ai::kCredentialManagerAccount));
         const int active = pool_->activeIndex();
         if (active >= 0) accounts_->setCurrentIndex(active);
-        else if (hasApiKey()) accounts_->setCurrentIndex(accounts_->count() - 1);
+        else accounts_->setCurrentIndex(credentialManagerChosen() && hasApiKey() ? accounts_->count() - 1 : -1);
     }
     {
         QSignalBlocker b(keyFilePath_);
@@ -1356,6 +1415,8 @@ void ModelManager::refreshAccounts() {
         active = tr("Active key: %1 (%2), %3.").arg(activeAccountEmail(), QString::fromStdString(masks[static_cast<std::size_t>(idx)]), src);
     } else if (pool_->exhausted()) {
         active = tr("Active key: none - every key-file account was rejected.");
+    } else if (!hasUsableKey() && !(prov_.keyFilePath.isEmpty() && prov_.selectedAccount.isEmpty())) {
+        active = tr("Active key: none - the chosen account cannot be used, and no other key is used instead.");  // MG-4286
     } else if (hasApiKey()) {
         active = tr("Active key: the %1 key.").arg(store_->backendName());
     } else {

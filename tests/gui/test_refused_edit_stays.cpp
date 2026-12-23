@@ -11,6 +11,7 @@
 #include <memory>
 #include <optional>
 #include <QAction>
+#include <QFile>
 #include <QPushButton>
 #include <QStatusBar>
 #include <QTabWidget>
@@ -30,6 +31,7 @@
 #include "fair_pair_panel.h"
 #include "mainwindow.h"
 #include "midigenesis/generators/edit.h"
+#include "midigenesis/midi/smf.h"
 #include "midigenesis/orchestration/approval_inbox.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace_qt/project_lock.h"
@@ -98,16 +100,6 @@ struct Studio {
     }
     // The person's edit, not saved yet, and then the other writer's version under it.
     bool editUnderAnotherWriter() { return soften() && doc().hasPendingEdits() && anotherWriter(); }
-    // The last note is locked in the stored song, so the save of soften() is refused although nobody else changed the song.
-    bool lockTheLastNote() {
-        const bool locked = doc().apply(QStringLiteral("lock"), [](Composition& c) {
-            lastNote(c).locked = true;
-            return okStatus();
-        });
-        if (!locked || !doc().flushAutosave()) return false;
-        theirs = stored();
-        return true;
-    }
     // Two bars of the bass regenerated beside the song; nothing is changed until the person accepts.
     bool propose() {
         w->pianoRoll()->setTrack(doc().comp().tracks[0].id);
@@ -247,6 +239,17 @@ const std::vector<Way>& ways() {
              if (panel->proposalState() != "pending") return QStringLiteral("!the proposal is ") + panel->proposalState();
              return panel->statusLabel()->text();
          }},
+        {"Import another song", true,  // composing goes the same way (MainWindow::replaceSong)
+         [](Studio& s) {
+             const auto bytes = midi::writeSmf(midi::compositionToSmf(mgtest::modeSong()));
+             QFile f(s.dir.filePath("in.mid"));
+             return f.open(QIODevice::WriteOnly) && f.write(reinterpret_cast<const char*>(bytes.data()), qint64(bytes.size())) == qint64(bytes.size());
+         },
+         [](Studio& s) {
+             if (s.w->importMidiFile(s.dir.filePath("in.mid")).ok()) return QStringLiteral("!the song was replaced");
+             const QString text = s.w->statusText();
+             return text.contains("the song was not replaced") ? text : QStringLiteral("!") + text;
+         }},
         {"Compare dock: accept side B", true, {}, [](Studio& s) {
              auto* dock = s.w->findChild<CompareDock*>();
              if (!dock || !dock->openCandidate(QString::fromStdString(s.candidate))) return QStringLiteral("!no candidate in the compare dock");
@@ -361,31 +364,11 @@ private slots:
     }
 
     // The person is never stuck: Undo takes the refused edit out, the newest stored version is shown, "Save failed" is
-    // gone, and the next edit is saved as usual. For a song changed elsewhere and for a lock.
-    void undoTakesItOut_data() {
-        QTest::addColumn<bool>("locked");
-        QTest::newRow("changed elsewhere") << false;
-        QTest::newRow("locked") << true;
-    }
+    // gone, and the next edit is saved as usual. (An edit of locked music is refused where it is made: MG-3931.)
     void undoTakesItOut() {
-        QFETCH(bool, locked);
         Studio s;
         QVERIFY(s.open());
-        if (locked) {
-            QVERIFY(s.doc().apply(QStringLiteral("lock"), [](Composition& c) {
-                lastNote(c).locked = true;
-                return okStatus();
-            }));
-            QString why;
-            QVERIFY2(s.doc().flushAutosave(&why), qPrintable(why));
-            QVERIFY(s.doc().apply(QStringLiteral("softer"), [](Composition& c) {
-                lastNote(c).velocity = 41;
-                return okStatus();
-            }));
-            s.theirs = s.stored();
-        } else {
-            QVERIFY(s.editUnderAnotherWriter());
-        }
+        QVERIFY(s.editUnderAnotherWriter());
         const QString said = s.doc().storePendingEdits();
         QVERIFY2(missingWords(said).isEmpty(), qPrintable(missingWords(said)));
         QVERIFY2(s.whyNotKept().isEmpty(), qPrintable(s.whyNotKept()));
@@ -413,22 +396,12 @@ private slots:
         QCOMPARE(s.stored().title, s.theirs.title);
     }
 
-    // A lock refuses the edit and nobody else changed the song: a variant made meanwhile is not written with the refused
-    // edit inside it, and a later edit made on top doesn't cost the person the first one.
-    void lockedEditIsNotCarriedIn() {
+    // A variant made while a refused edit is kept isn't written with that edit inside it, and a later edit made on top
+    // doesn't cost the person the first one.
+    void refusedEditIsNotCarriedIn() {
         Studio s;
         QVERIFY(s.open());
-        QVERIFY(s.doc().apply(QStringLiteral("lock"), [](Composition& c) {
-            lastNote(c).locked = true;
-            return okStatus();
-        }));
-        QString why;
-        QVERIFY2(s.doc().flushAutosave(&why), qPrintable(why));
-        s.theirs = s.stored();
-        QVERIFY(s.doc().apply(QStringLiteral("softer"), [](Composition& c) {
-            lastNote(c).velocity = 41;
-            return okStatus();
-        }));
+        QVERIFY(s.editUnderAnotherWriter());
         QVERIFY(!s.doc().storePendingEdits().isEmpty());
         QVERIFY2(s.whyNotKept().isEmpty(), qPrintable(s.whyNotKept()));
 
@@ -451,39 +424,42 @@ private slots:
         QVERIFY2(said.contains("softer") && said.contains("title"), qPrintable(said));
     }
 
-    // Approve: the version the result was made on is still the stored one, so only the save attempt inside Approve can stop
-    // it. Without that attempt the result would be written and the refused edit would be left on an old version.
+    // Approve: the document still reads the version the result was made on, so only the save attempt inside Approve can tell
+    // the person which edit stopped it.
     void approveTriesTheSaveItself() {
         Studio s;
         QVERIFY(s.open());
-        QVERIFY(s.lockTheLastNote());
+        const QString token = s.doc().revisionToken();
         Composition result = s.stored();
         result.tracks[0].notes[0].pitch += 2;
-        QVERIFY(s.soften());
-        const QString token = s.doc().revisionToken();  // the first attempt: refused, the edit is kept
-        QCOMPARE(token, QString::fromStdString(s.song().snapshot("main").value().token.str()));
+        QVERIFY(s.editUnderAnotherWriter());
+        QCOMPARE(s.doc().revisionToken(), token);  // the first attempt: refused, the edit is kept
         QString why;
         QVERIFY(!s.doc().approve(result, token, QStringLiteral("approve"), &why));
         QVERIFY2(s.whyNotKept().isEmpty(), qPrintable(s.whyNotKept()));
         QVERIFY2(missingWords(why).isEmpty(), qPrintable(missingWords(why)));
     }
 
-    // The proposal that a refused edit stopped can still be accepted when the edit is taken out.
-    void proposalIsAcceptedAfterwards() {
+    // Closing with a kept edit asks. Cancel: the window and the edit stay. Close anyway: the other writer's version stays.
+    void closingAsks() {
         Studio s;
         QVERIFY(s.open());
-        QVERIFY(s.lockTheLastNote());
-        QVERIFY(s.propose());
-        QVERIFY(s.soften());
-        QVERIFY(!s.w->acceptSelectionProposal().ok());
+        QVERIFY(s.editUnderAnotherWriter());
+        QVERIFY(!s.doc().storePendingEdits().isEmpty());
+        int asked = 0, answer = 2;
+        s.w->setCloseDecider([&] { ++asked; return answer; });
+        QVERIFY(!s.w->close());
+        QCOMPARE(asked, 1);
+        QVERIFY(s.w->isVisible());
         QVERIFY2(s.whyNotKept().isEmpty(), qPrintable(s.whyNotKept()));
-        s.doc().undo();
-        QVERIFY(!s.doc().hasPendingEdits());
-        QCOMPARE(json(s.stored()), json(s.theirs));
-        const auto st = s.w->acceptSelectionProposal();
-        QVERIFY2(st.ok(), st.ok() ? "" : st.error().message.c_str());
-        QVERIFY(!s.w->hasSelectionProposal());
-        QVERIFY(json(s.stored()) != json(s.theirs));
+        answer = 1;
+        QVERIFY(s.w->close());
+        QCOMPARE(asked, 2);
+        auto store = ws::SqliteWorkspaceStore::open((s.dir.filePath("song.mgworkspace") + "/" + ws::kDatabaseFileName).toStdString(), ws::SqliteOptions{});
+        QVERIFY(store.ok());
+        auto after = ws::WorkspaceService::open(*store.value());
+        QVERIFY(after.ok());
+        QCOMPARE(json(after.value().snapshot("main").value().envelope.score), json(s.theirs));
     }
 
     // A full disk: "They are still in the window". The person goes on, another writer stores a version, and the timer's
@@ -520,37 +496,20 @@ private slots:
         QCOMPARE(json(s.doc().comp()), json(s.theirs));
     }
 
-    // The save is under way when an action waits for it: the words name the edit. A second connection holds the
-    // database's write lock, so the save is certainly still running; the note's own lock then refuses it.
+    // The save is under way when an action waits for it: the words name the edit. The action comes at the moment the save
+    // starts, so it is certainly still running.
     void namesAnEditOnItsWay() {
-        QTemporaryDir dir;
-        const QString folder = dir.filePath("song.mgworkspace");
-        StudioDocument doc;
-        QVERIFY(doc.attachWorkspace(folder).ok());
-        doc.setComposition(mgtest::modeSong(), "seed");
-        QVERIFY(doc.apply("lock", [](Composition& c) {
-            lastNote(c).locked = true;
-            return okStatus();
-        }));
-        QVERIFY(doc.flushAutosave());
-        QVERIFY(doc.setAutosaveOptions({100, 2000}).ok());
-        QVERIFY(doc.storesOffUiThread());
-        auto store = ws::SqliteWorkspaceStore::open((folder + "/" + ws::kDatabaseFileName).toStdString(), ws::SqliteOptions{});
-        QVERIFY(store.ok());
-        {
-            auto writeLock = store.value()->write();
-            QVERIFY(writeLock.ok());
-            QVERIFY(doc.apply("softer", [](Composition& c) {
-                lastNote(c).velocity = 41;
-                return okStatus();
-            }));
-            QTRY_VERIFY_WITH_TIMEOUT(doc.storeInFlight(), 3000);
-        }  // the write lock is given back: the save goes on now
-        QVERIFY(doc.storeInFlight());
-        const QString said = doc.storePendingEdits();
+        Studio s;
+        QVERIFY(s.open());
+        QVERIFY(s.editUnderAnotherWriter());
+        QString said;
+        QObject here;
+        connect(&s.doc(), &StudioDocument::saveStateChanged, &here, [&] {
+            if (said.isEmpty() && s.doc().storeInFlight()) said = s.doc().storePendingEdits();
+        });
+        QTRY_VERIFY_WITH_TIMEOUT(!said.isEmpty(), 10000);
         QVERIFY2(missingWords(said).isEmpty(), qPrintable(missingWords(said)));
-        QVERIFY(doc.hasPendingEdits());
-        QCOMPARE(lastVelocity(doc.comp()), 41);
+        QVERIFY2(s.whyNotKept().isEmpty(), qPrintable(s.whyNotKept()));
     }
 };
 

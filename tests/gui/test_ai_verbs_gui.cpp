@@ -595,22 +595,11 @@ private slots:
         QCOMPARE(provider->calls(), 1);
     }
 
-    // MG-4133 AC-3: when the kept candidates cannot be read (a saved record is missing), the reply cannot be kept: it
-    // stays readable with the reason, Apply is off and says nothing silently, and nothing is sent again.
+    // MG-4133 AC-3: when the kept candidates cannot be read (the song folder's list of events), the reply cannot be kept: it
+    // stays readable with the reason, Apply is off and says nothing silently, and nothing is sent again. One damaged record
+    // is no such case: it is set aside (MG-4186).
     void storeThatCannotBeOpened() {
         Song s;
-        {
-            auto tx = s.svc->store().write();
-            QVERIFY(tx.ok());
-            Json payload = Json::object();
-            payload["schema"] = Json(orch::kCandidateFlowEventSchema);
-            payload["id"] = Json(std::string(64, 'a'));
-            payload["record"] = Json(std::string(64, 'b'));  // no such blob
-            QVERIFY(tx.value()->appendEvent(ws::EventRecord{ws::processIdGenerator().next<ws::IdKind::Event>().value(), orch::kCandidateKeptEvent,
-                                                            s.svc->snapshot("main").value().branch.id.str(), payload.dump(), ws::UtcTime{1}}).ok());
-            QVERIFY(tx.value()->commit().ok());
-        }
-        QVERIFY(!orch::CandidateFlow::open(*s.svc, "main").ok());
         const std::string before = s.hash();
         std::shared_ptr<ai::ScriptedModelProvider> provider;
         AiVerbPanel panel(*s.svc, "main");
@@ -619,6 +608,8 @@ private slots:
         panel.setSelection(drums(s));
         panel.setSentence("make the drums half-time here");
         QVERIFY(panel.prepare());
+        s.store.failSubjectReadsForTest();
+        QVERIFY(!orch::CandidateFlow::open(*s.svc, "main").ok());
         QVERIFY(panel.confirmSend());
         QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
         QVERIFY(!panel.keptCandidate().has_value());

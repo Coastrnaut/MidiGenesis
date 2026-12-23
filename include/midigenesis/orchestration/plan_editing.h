@@ -41,7 +41,6 @@ inline constexpr int kMinPlanTempo = 20;
 inline constexpr int kMaxPlanTempo = 300;
 inline constexpr int kMaxPlanTargetSeconds = 3600;
 inline constexpr double kPlanDurationWarnRatio = 0.25;
-inline constexpr std::size_t kMaxPlanEventsScanned = 100000;
 
 struct PlanBrief {
     std::string prompt;  // <= kMaxBriefBytes
@@ -177,6 +176,9 @@ public:
     using Clock = std::function<ws::UtcTime()>;
     // The service (and its store) must outlive the editor.
     explicit PlanEditor(ws::WorkspaceService& song, ws::IdGenerator& ids = ws::processIdGenerator(), Clock clock = {});
+
+    // MG-4169: every operation below reads the whole plan history (all records of the workspace's subject); when that
+    // read fails it returns orch.plan.history_unreadable (the message names the store's reason) and writes nothing.
 
     // New plan when `plan` is empty (then `expectedHead` must be empty). Errors: orch.plan.not_permitted,
     // orch.plan.invalid_text, orch.plan.unknown, orch.plan.stale, orch.plan.started, orch.plan.damaged,

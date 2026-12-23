@@ -658,3 +658,9 @@ add_test(NAME backlog.r8_111.ac01 COMMAND mg_core_tests mg2384_motif_aliases ac0
 set_tests_properties(backlog.r8_111.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2384_motif_aliases ac01: OK" TIMEOUT 300)
 add_test(NAME backlog.r8_111.ac02 COMMAND mg_core_tests mg2384_motif_aliases ac02)
 set_tests_properties(backlog.r8_111.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2384_motif_aliases ac02: OK" TIMEOUT 300)
+# MG-4140: key pressure follows the lane's note map.
+mg_test_program(mg_core_tests lane_pressure_check core_standalone/lane_pressure_check.cpp)
+target_link_libraries(lane_pressure_check PRIVATE mg_core)
+mg_apply_flags(lane_pressure_check)
+add_test(NAME core.lane_pressure_follows_map COMMAND mg_core_tests lane_pressure_check)
+set_tests_properties(core.lane_pressure_follows_map PROPERTIES PASS_REGULAR_EXPRESSION "lane_pressure_check: OK")

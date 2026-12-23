@@ -31,6 +31,7 @@ ClaudeCodeCliConfig fakeCli(const QString& record, const char* fixtureName = "su
                       {"FAKE_CLAUDE_FIXTURE", fixture(fixtureName).toStdString()},
                       {"FAKE_CLAUDE_MODE", "replay"}};
     c.model = "claude-opus-5-5";
+    c.support.helpNotAsked = true;  // MG-4116: the command line alone is under test
     c.maxTurns = 4;
     c.fake = true;
     c.authMode = "subscription (no API-key variables set)";

@@ -12,6 +12,9 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <functional>
+#include <optional>
+
 #include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/workspace/autosave.h"
@@ -149,14 +152,15 @@ void TestStudioAutosave::offThreadStoreIsHonest() {
 }
 
 // MG-4265: an edit made while the writer thread stores the one before it stays in the window when that store is refused
-// or finds nothing to save. A second connection holds the database's write lock, so that the store is certainly still
-// running when the newer edit is made. An edit of an older version is refused before that lock is asked for, so the newer
-// edit is made at the moment the store starts, whatever refuses it.
+// or finds nothing to save. The newer edit is made at the moment the store starts, so the store is certainly still running.
+// To find nothing to save it needs the database's write lock, which a second connection holds until the edit is made.
 void TestStudioAutosave::newerEditSurvivesRefusal_data() {
     QTest::addColumn<QString>("first");
     QTest::addColumn<bool>("actionWaits");
-    QTest::newRow("locked") << QStringLiteral("locked") << false;
-    QTest::newRow("locked, Undo waits") << QStringLiteral("locked") << true;
+    // Locked music is refused where the edit is made (MG-3931), so another edit that only the song folder refuses stands for
+    // it here: a pitch that MIDI doesn't have. The core check of MG-4265 has the lock.
+    QTest::newRow("refused by the folder") << QStringLiteral("refused") << false;
+    QTest::newRow("refused by the folder, Undo waits") << QStringLiteral("refused") << true;
     QTest::newRow("changed elsewhere") << QStringLiteral("elsewhere") << false;
     QTest::newRow("nothing to save") << QStringLiteral("nothing") << false;
 }
@@ -169,15 +173,14 @@ void TestStudioAutosave::newerEditSurvivesRefusal() {
     StudioDocument doc;
     QVERIFY(doc.attachWorkspace(ws).ok());
     doc.setComposition(seed(), "seed");
-    QVERIFY(doc.apply("lock", [](Composition& c) { c.tracks.front().notes[1].locked = true; return okStatus(); }));
     QVERIFY(doc.setAutosaveOptions({100, 2000}).ok());
     QVERIFY(doc.storesOffUiThread());
     auto store = ws::SqliteWorkspaceStore::open((ws + "/" + ws::kDatabaseFileName).toStdString(), ws::SqliteOptions{});
     QVERIFY(store.ok());
 
     QVERIFY(doc.apply("first", [&](Composition& c) {
-        if (first == "locked") c.tracks.front().notes[1].pitch += 1;
         if (first == "elsewhere") c.tracks.front().notes[0].pitch += 1;
+        if (first == "refused") c.tracks.front().notes[1].pitch += 100;
         return okStatus();
     }));
     if (first == "elsewhere") {
@@ -192,30 +195,47 @@ void TestStudioAutosave::newerEditSurvivesRefusal() {
     const Stored before = readStored(ws);
     std::string newer;  // the song with both edits, read when the second one is made
     {
-        auto writeLock = store.value()->write();
-        QVERIFY(writeLock.ok());
+        std::optional<decltype(store.value()->write())> writeLock;
+        if (first == "nothing") {
+            writeLock.emplace(store.value()->write());
+            QVERIFY(writeLock->ok());
+        }
+        // Undo as a click: an event of its own, handled before the store's answer because of its higher priority.
+        struct Click : QObject {
+            std::function<void()> go;
+            void customEvent(QEvent*) override { go(); }
+        } click;
+        QString stoppedBy;
+        bool clicked = false, stillThere = false;
+        click.go = [&] {
+            doc.undo();  // waits for the save, is stopped by its refusal, and leaves the newer edit to the timer
+            stoppedBy = doc.lastErrorCode();
+            stillThere = doc.hasPendingEdits();
+            clicked = true;
+        };
         bool started = false;
         bool made = false;
         const auto onStart = connect(&doc, &StudioDocument::saveStateChanged, &doc, [&] {
             if (started || !doc.storeInFlight()) return;
             started = true;
             made = doc.apply("second", [&](Composition& c) {
-                if (first == "locked") c.tracks.front().notes[1].pitch -= 1;  // puts the locked note back
+                if (first == "refused") c.tracks.front().notes[1].pitch -= 100;  // puts it right
                 c.tracks.front().notes[2].pitch += 2;
                 return okStatus();
             }) && doc.storeInFlight();
             newer = canon(doc.comp());
+            if (actionWaits) QCoreApplication::postEvent(&click, new QEvent(QEvent::User), Qt::HighEventPriority);
         });
         QTRY_VERIFY_WITH_TIMEOUT(started, 3000);
         QVERIFY(disconnect(onStart));
         QVERIFY(made);
-        if (first != "elsewhere") QVERIFY(doc.storeInFlight());
+        if (first == "nothing") QVERIFY(doc.storeInFlight());
+        if (actionWaits) {
+            QTRY_VERIFY_WITH_TIMEOUT(clicked, 3000);
+            QCOMPARE(stoppedBy, QStringLiteral("ws.envelope.score"));
+            QVERIFY(stillThere);
+        }
     }  // the write lock is given back: the store runs now
-    if (actionWaits) {
-        doc.undo();  // waits for the save, is stopped by its refusal, and leaves the newer edit to the timer
-        QCOMPARE(doc.lastErrorCode(), QStringLiteral("ws.service.locked"));
-        QVERIFY(doc.hasPendingEdits());
-    }
     QTRY_VERIFY_WITH_TIMEOUT(!doc.storeInFlight(), 10000);
     QCOMPARE(canon(doc.comp()), newer);
     if (first == "elsewhere") {

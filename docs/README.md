@@ -75,17 +75,17 @@ AI generation and choose an explicitly allowlisted HTTPS provider such as the Cl
 
 #### What it does today
 
-- **Engines.** <!--count:strategies-->292 catalog strategies (melody, harmony, counterpoint and canon, rhythm and
+- **Engines.** <!--count:strategies-->299 catalog strategies (melody, harmony, counterpoint and canon, rhythm and
   groove, bass, accompaniment, arpeggio, mathematical, stochastic, automata, spectral, form, orchestration,
   expression, transitions) and <!--count:presets-->59 genre profiles. See the [engines guide](guides/engines.md).
 - **MGL.** A plan language with validator, formatter, compiler, decompiler, patches and previews
   ([MGL reference](mgl/README.md)); MGL 1 has <!--count:mgl-constructs-->159 constructs.
-- **Evaluation.** <!--count:metrics-->118 explained metrics with calibration, multiobjective ranking and an evaluation
+- **Evaluation.** <!--count:metrics-->153 explained metrics with calibration, multiobjective ranking and an evaluation
   view ([metrics](guides/engines.md#reference-metrics)); evolution, mutation and crossover catalogs and resumable campaigns.
 - **Language models (optional).** Claude over the official API, or a local OpenAI-compatible server such as
   LM Studio, plan pieces that MidiGenesis' own engines then compose; budgets, consent, privacy filtering, audit and
   replay apply ([API and MCP setup](mcp/README.md#api-and-mcp-setup)). A real local-model run is recorded (MG-128).
-- **MCP.** A stdio MCP server with <!--count:mcp-tools-->89 tools for inspection, generation, harmony, melody,
+- **MCP.** A stdio MCP server with <!--count:mcp-tools-->102 tools for inspection, generation, harmony, melody,
   rhythm, arrangement, evaluation, evolution, transactional edits and export, behind explicit grants.
 - **Studio.** Timeline, piano roll, chords, tracks with mute, solo and locks, transport, variations, library, MGL
   editor, evaluation dock, provider settings, instrument preview with a user-installed FluidSynth and an approved

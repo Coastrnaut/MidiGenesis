@@ -5,6 +5,7 @@
 #include <cctype>
 #include <chrono>
 #include <map>
+#include <memory>
 #include <set>
 
 #include "midigenesis/orchestration/candidate_store.h"
@@ -90,6 +91,41 @@ const char* candidateStateName(CandidateState s) {
 }
 
 std::string candidateChangeLabel(const std::string& label, const std::string& id) { return label + " [candidate " + id + "]"; }
+
+std::optional<std::string> candidateModel(const FlowCandidate& c) {  // MG-4146
+    const auto& p = c.record.details.parameters;
+    const auto it = p.find("provider");
+    const bool named = it != p.end() && !it->second.empty();
+    if (!named && c.source != CandidateSource::AiVerb) return std::nullopt;
+    return ws::modelLabel(named ? std::string_view(it->second) : std::string_view());
+}
+
+ws::ApprovalAuthorLookup approvalAuthorLookup(ws::WorkspaceService& service) {  // MG-4146 (AC-5)
+    struct Flows {
+        std::map<std::string, std::shared_ptr<CandidateFlow>> byBranch;  // null: the branch's candidates cannot be read
+    };
+    auto flows = std::make_shared<Flows>();
+    ws::WorkspaceService* svc = &service;
+    return [svc, flows](const ws::RevisionMetadata& m) -> std::optional<ws::ApprovalAuthor> {
+        if (m.operation != "approval" || m.provider || m.authorType != ws::ActorKind::User) return std::nullopt;
+        static const std::string kTag = " [candidate ";
+        const std::string& why = m.rationale;
+        const auto at = why.rfind(kTag);
+        if (at == std::string::npos || why.empty() || why.back() != ']') return std::nullopt;
+        const std::string id = why.substr(at + kTag.size(), why.size() - 1 - at - kTag.size());
+        if (id.empty()) return std::nullopt;
+        const std::string branch = m.branch.str();
+        auto found = flows->byBranch.find(branch);
+        if (found == flows->byBranch.end()) {
+            auto opened = CandidateFlow::open(*svc, branch);
+            found = flows->byBranch.emplace(branch, opened.ok() ? std::make_shared<CandidateFlow>(std::move(opened).take()) : nullptr).first;
+        }
+        const FlowCandidate* c = found->second ? found->second->find(id) : nullptr;
+        if (!c) return ws::ApprovalAuthor{ws::StoredAuthor::Unknown, {}};
+        if (auto model = candidateModel(*c)) return ws::ApprovalAuthor{ws::StoredAuthor::Model, *model};
+        return ws::ApprovalAuthor{ws::StoredAuthor::Person, {}};
+    };
+}
 
 Json flowCandidateToJson(const FlowCandidate& c, const Composition& base, const Composition& result) {
     const auto& r = c.record;
@@ -483,6 +519,8 @@ Result<ws::CommitResult> CandidateFlow::apply(const std::string& id, const ws::A
     req.reason = candidateChangeLabel(label, id);
     req.scope = edit::regenScopeText(c->record.scope);
     req.decision = ws::DecisionInput{ws::DecisionKind::Approve, std::nullopt, "the person applied candidate " + id};
+    // MG-4146: a model's work stays the person's approval and names the model (the roll and the export mark read it).
+    if (auto model = candidateModel(*c)) req.provider = ws::ProviderRef{std::string("candidate.") + candidateSourceName(c->source), *model};
     req.alsoInTransaction = [this, id, x](ws::StoreTransaction& tx, const ws::RevisionId&) {
         return appendEvent(tx, kCandidateApprovedEvent, id, x);
     };

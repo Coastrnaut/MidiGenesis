@@ -1,0 +1,33 @@
+{
+  "schema": "mg.auto.mock_script/1",
+  "id": "novelty_tie_repair",
+  "description": "MG-4124: the plan plays KEYS with comp_broken, the repair the same song with KEYS comp_block. The located fault is on BASS (max_pitch 40 in bars 1..4), which neither song changes, so both meet the same checks with the same deviation; the repair has the higher development.novelty_ratio. With --novelty-guard on the run keeps the repair (better_novelty); off, the first song stays (not_better).",
+  "seed": 1,
+  "max_iterations": 1,
+  "limits": {
+    "requests": 10,
+    "seconds": 3600,
+    "cost_micros": 0
+  },
+  "provider_repairs": true,
+  "located": [
+    {
+      "track": "BASS",
+      "from": 1,
+      "to": 4,
+      "kind": "max_pitch",
+      "bound": 40
+    }
+  ],
+  "recurrence_ceiling": null,
+  "responses": [
+    {
+      "kind": "plan",
+      "mgl": "MGL 1\nCOMPOSITION \"Loop Fixture\"\nKEY C_MAJOR\nTEMPO 120\nMETER 4/4\nSECTION A 4 BARS { TYPE VERSE; ENERGY 0.5 }\nSECTION B 4 BARS { TYPE CHORUS; ENERGY 0.7 }\nHARMONY main { C | G | Am | F }\nTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }\nTRACK KEYS { ENGINE comp_broken; ROLE PIANO; REGISTER C3..C4 }\n"
+    },
+    {
+      "kind": "repair",
+      "mgl": "MGL 1\nCOMPOSITION \"Loop Fixture\"\nKEY C_MAJOR\nTEMPO 120\nMETER 4/4\nSECTION A 4 BARS { TYPE VERSE; ENERGY 0.5 }\nSECTION B 4 BARS { TYPE CHORUS; ENERGY 0.7 }\nHARMONY main { C | G | Am | F }\nTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }\nTRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..C4 }\n"
+    }
+  ]
+}

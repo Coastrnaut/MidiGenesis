@@ -45,6 +45,7 @@ inline constexpr std::int64_t kMaxAutosaveDebounceMs = 2000;
 inline constexpr std::int64_t kDefaultAutosaveMaxDelayMs = 2000;
 inline constexpr std::int64_t kMaxAutosaveMaxDelayMs = 10000;
 inline constexpr std::size_t kMaxAutosaveLabelBytes = 2000;  // service reason limit
+inline constexpr std::size_t kMaxTakenBackNames = 300;       // MG-3934: characters of names in one notice
 
 struct AutosaveOptions {
     std::int64_t debounceMs = kDefaultAutosaveDebounceMs;  // 0..2000; 0 = store at once
@@ -66,7 +67,15 @@ struct FlushResult {
     // MG-563: Committed without a new version because an earlier save reported as failed had in fact stored exactly the
     // pending music (commit is then empty; the tracker names the stored head).
     bool confirmed = false;
+
+    // MG-3934: Refused only: the labels of the edits that were taken back, oldest first (the store in flight, then those that waited).
+    std::vector<std::string> takenBack;
 };
+
+// MG-3934 (contract: specs/3934-mg-3934-folder-refused-edit-told/contracts/taken-back.md): why the workspace refused, in words.
+std::string refusalReason(const Error& error);
+// "Taken back: Move note; Change chord. Reason: the song was changed elsewhere."; empty when nothing was taken back.
+std::string takenBackText(const FlushResult& result);
 
 // True for workspace refusals that no retry can fix (research R4); false for storage failures.
 bool isRefusal(const Error& error);
@@ -78,6 +87,7 @@ struct AsyncStoreJob {
     std::string branch;              // branch id of the bridge
     std::string baseToken;           // head the first step was edited from
     std::vector<GestureStep> steps;  // oldest first; songs shared with the UI (read-only on both sides)
+    ListeningAids listeningAids = ListeningAids::Strict;  // MG-3938: as the bridge that took the edits
 };
 // What the writer thread stored: the commits and the new head with its undo state (adopted by the UI bridge).
 struct StoredEdit {
@@ -143,9 +153,9 @@ public:
     std::optional<AsyncStoreJob> takeDue(std::int64_t nowMs, bool force = false);
     // The writer's answer for `ticket` (an unknown ticket returns Nothing and changes nothing). Same outcome rules as
     // flush(): committed -> head adopted, tracker committed (then pending again when newer edits wait); refusal -> the
-    // in-flight copy is dropped, head shown; storage failure -> sticky, copy kept pending.
-    // MG-4265: edits completed meanwhile stay pending and shown after a refusal and after ws.bridge.noop. They are stored
-    // next (deadline kept), or, after ws.service.stale, held on the version they were made on (no deadline, tracker
+    // in-flight copy is dropped, head shown, its edits named in `takenBack`; storage failure -> sticky, copy kept pending.
+    // MG-3934, MG-4265: edits completed meanwhile stay pending and shown after a refusal and after ws.bridge.noop. They are
+    // stored next (deadline kept), or, after ws.service.stale, held on the version they were made on (no deadline, tracker
     // failed, bridge not refreshed). A stale answer for edits that are stored already confirms them (see flush()).
     FlushResult finishAsync(std::uint64_t ticket, Result<StoredEdit> result);
 

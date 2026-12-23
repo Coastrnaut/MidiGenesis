@@ -23,6 +23,7 @@ ClaudeCodeCliConfig fakeCli(const QString& record) {
     c.run.environmentSource = cleanEnvironment;
     c.run.extraEnv = {{"FAKE_CLAUDE_RECORD", record.toStdString()}, {"FAKE_CLAUDE_FIXTURE", fixture("success.jsonl").toStdString()}};
     c.model = "claude-opus-5-5";
+    c.support.helpNotAsked = true;  // MG-4116: the command line alone is under test
     c.fake = true;
     c.cliVersion = "0.0.0-fake (Claude Code fake)";
     c.consent = [] { return true; };

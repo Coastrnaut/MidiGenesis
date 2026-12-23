@@ -27,6 +27,7 @@
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/factory_cells.h"
+#include "network_mode_link.h"
 
 namespace mg::gui {
 
@@ -194,6 +195,9 @@ FactoryRunPage::FactoryRunPage(fac::RouteResolver routes, FactoryPanel* panel, Q
     state_->setTextFormat(Qt::PlainText);
     state_->setWordWrap(true);
     v->addWidget(state_);
+    openNetworkMode_ = new NetworkModeButton(this);
+    openNetworkMode_->setObjectName(QStringLiteral("factoryRunOpenNetworkMode"));
+    v->addWidget(openNetworkMode_, 0, Qt::AlignLeft);
     cells_ = makeTable(this, QStringLiteral("factoryCells"), tr("Cells"),
                        {tr("Cell"), tr("Title"), tr("Attempt"), tr("State"), tr("Code"), tr("Next action"), tr("Tokens"), tr("Cost")});
     v->addWidget(cells_, 3);
@@ -249,9 +253,14 @@ void FactoryRunPage::post(const QString& text, bool assertive) {
     if (panel_) emit panel_->statusPosted(text, assertive);
 }
 
+void FactoryRunPage::setState(const QString& text) {
+    state_->setText(text);
+    openNetworkMode_->follow(text);
+}
+
 bool FactoryRunPage::refuse(const std::string& code, const std::string& message) {
     lastCode_ = qs(code);
-    state_->setText(qs(code) + QStringLiteral(": ") + qs(message));
+    setState(qs(code) + QStringLiteral(": ") + qs(message));
     post(state_->text(), true);
     return false;
 }
@@ -331,7 +340,7 @@ bool FactoryRunPage::plan() {
                       .arg(planSha_, qs(in->arm.label), caps) +
                   (warning.empty() ? QString() : QStringLiteral("\n") + tr("Warning: %1").arg(qs(warning))));
     lastCode_.clear();
-    state_->setText(tr("Planned; nothing was sent. Read the plan, then approve it."));
+    setState(tr("Planned; nothing was sent. Read the plan, then approve it."));
     post(tr("Plan made: %n cell(s), plan sha256 %1; nothing was sent.", nullptr, int(planned_.size())).arg(planSha_));
     setRunning(false);
     refresh();
@@ -355,7 +364,7 @@ bool FactoryRunPage::approve() {
     auto s = fac::writeConsent(pathFromUtf8(panel_->runDir().toStdString()), planSha_.toStdString(), now(), options().programSha256);
     if (!s.ok()) return refuse(s.error().code, s.error().message);
     lastCode_.clear();
-    state_->setText(tr("Approved: plan sha256 %1. Any send whose bytes differ from this plan is refused.").arg(planSha_));
+    setState(tr("Approved: plan sha256 %1. Any send whose bytes differ from this plan is refused.").arg(planSha_));
     post(state_->text());
     return true;
 }
@@ -432,7 +441,7 @@ bool FactoryRunPage::launch(std::optional<int> rerunCell) {
     };
     lastCode_.clear();
     setRunning(true);
-    state_->setText(rerunCell ? tr("Rerunning cell %1 (a new attempt of that cell only)...").arg(*rerunCell) : tr("Running..."));
+    setState(rerunCell ? tr("Rerunning cell %1 (a new attempt of that cell only)...").arg(*rerunCell) : tr("Running..."));
     post(state_->text());
     auto routes = routes_;
     if (synchronous_) {
@@ -462,7 +471,7 @@ void FactoryRunPage::done(const Result<fac::RunResult>& r) {
                                                     v.message.empty() ? QString() : QStringLiteral(": ") + qs(v.message))
                       .arg(v.sends);
         if (auto c = fac::completion(pathFromUtf8(panel_->runDir().toStdString())); c.ok()) result_ += QStringLiteral("; ") + qs(fac::completionLine(c.value()));
-        state_->setText(result_);
+        setState(result_);
         post(result_, !v.code.empty());
     }
     refresh();
@@ -529,7 +538,7 @@ void FactoryRunPage::refresh() {
     auto states = fac::cellStates(run, fac::runnerAlive(run, now()).value_or(false));
     if (!states.ok()) {
         cells_->setRowCount(0);
-        if (!running_ && planSha_.isEmpty()) state_->setText(tr("Not planned in this folder."));
+        if (!running_ && planSha_.isEmpty()) setState(tr("Not planned in this folder."));
         return;
     }
     const int keep = selectedRow(cells_);

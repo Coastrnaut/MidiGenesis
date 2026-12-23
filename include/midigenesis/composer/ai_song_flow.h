@@ -66,4 +66,8 @@ std::vector<PlanSectionState> planSectionStates(const orch::PlanDraft& plan, con
 // message lists the first reason codes).
 Result<std::string> generationPlanText(std::string_view proposedMgl, const orch::PlanDraft& reviewed);
 
+// MG-4043: the plan that the built-in planner makes from the brief, as the roles would generate from it. Only for looking ahead
+// before a plan is paid for; never stored or shown. "" when it cannot plan this brief.
+std::string standInPlanText(const orch::PlanDraft& base);
+
 }  // namespace mg::composer

@@ -136,6 +136,7 @@
 #include "simple_compose_page.h"
 #include "ai_new_song_window.h"
 #include "factory_ask_view.h"
+#include "midigenesis/workspace/approval_author.h"
 #include "develop_idea_panel.h"
 #include "timeline_view.h"
 
@@ -1080,9 +1081,10 @@ std::shared_ptr<qt::CliStudioRoute> studioCliRoute(const QPointer<QWidget>& win)
 }
 
 // MG-3661: the Song factory Run page's route resolver. The scripted mock (never a real model), or Claude Code through
-// MG-3665's shared route (mg::qt::makeFactoryCliRoute) with the program of the studio's connected route, whose version
-// must equal the arm's. Any other route is refused; nothing is sent and nothing falls back. The runner may call this on
-// its worker thread, so the connected route is read on the window's thread.
+// MG-3665's shared route (mg::qt::makeCheckedFactoryCliRoute) with the program of the studio's connected route, whose version
+// must equal the arm's and whose help must confirm the flags every call needs (MG-4116). Any other route is refused; nothing
+// is sent and nothing falls back. The runner may call this on its worker thread, so the connected route is read on the
+// window's thread.
 ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
     QPointer<QWidget> win(window);
     return [win](const ai::factory::Arm& arm, const std::filesystem::path&) -> Result<std::unique_ptr<ai::factory::Route>> {
@@ -1092,19 +1094,18 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
             return R::fail("factory.route_unavailable", "the " + arm.route + " route is not in the studio yet; nothing was sent");
         std::optional<qt::CliProgram> program;
         std::optional<Error> offline;
+        qt::NetworkCheck offlineCheck;  // MG-4227: asked again before every send of the run
         auto read = [&] {
             auto* wiring = win ? win->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr;
             auto route = wiring ? wiring->cliRoute() : nullptr;
             if (route) offline = qt::offlineRefusal(route->offlineCheck());  // MG-4104
+            if (route) offlineCheck = route->offlineCheck();
             if (route && route->connected() && route->program()) program = *route->program();
         };
         if (!win || QThread::currentThread() == win->thread()) read();
         else QMetaObject::invokeMethod(win, read, Qt::BlockingQueuedConnection);
         if (offline) return R::fail(offline->code, offline->message);  // MG-4104: no program starts
         if (!program) return R::fail("factory.cli_missing", "Claude Code is not connected in the studio; connect it first. Nothing was sent");
-        if (!ai::sameCliVersion(program->cliVersion, arm.cliVersion))
-            return R::fail("factory.cli_version", "the arm names Claude Code " + arm.cliVersion + " but the connected program is " +
-                                                      program->cliVersion + "; a new version is a new factory arm label. Nothing was sent");
         qt::FactoryCliRouteFacts f;
         f.program = *program;
         f.model = arm.model;
@@ -1112,7 +1113,8 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
         f.maxTokens = arm.maxTokens;
         f.allowContinuation = arm.allowContinuation;
         f.timeoutMs = arm.wallLimitS * 1000;
-        return R(qt::makeFactoryCliRoute(std::move(f)));
+        f.offline = offlineCheck;  // MG-4227: a later Offline refuses the run's next send
+        return qt::makeCheckedFactoryCliRoute(std::move(f), arm.cliVersion);  // MG-4116: before consent and any send
     };
 }
 }  // namespace
@@ -1958,8 +1960,11 @@ QString StudioShell::openFactoryAsk(const mg::ai::BatchRequest& request) {
         return tr("A batch is already being made; wait for it, or pause or stop it, before asking for another.");
     auto env = FactoryAskView::envFor(w_);
     if (!env) return tr("No AI is set up for a batch of songs; nothing was planned or sent.");
-    env->openSong = [this](const QString& title, const std::string& chartText, chart::Dialect dialect) -> QString {
-        auto stored = AiNewSongWindow::storeChartSong(w_->document(), newSongFolder(), title, chartText, dialect, "claude");
+    // MG-4146: a delivered song is opened as the work of the arm that made it (its route and model, kept by the view from
+    // the plan), never as the person's import and never as the arm chosen when Open is clicked.
+    env->openSong = [this](const QString& title, const std::string& chartText, chart::Dialect dialect, const mg::ai::factory::Arm& a) -> QString {
+        const ws::ProviderRef model{!a.route.empty() ? "factory." + a.route : std::string("factory"), ws::modelLabel(a.model)};
+        auto stored = AiNewSongWindow::storeChartSong(w_->document(), newSongFolder(), title, chartText, dialect, "claude", model);
         if (!stored.ok()) return QString::fromStdString(stored.error().message);
         followStoredSong();
         return QString();

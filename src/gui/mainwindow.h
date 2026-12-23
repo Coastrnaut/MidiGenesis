@@ -147,9 +147,6 @@ public:
     void applySpendSafety(qt::ProviderChainOptions& o, const std::string& role, std::optional<mg::ai::BudgetLimits> derived = std::nullopt) const;
     // Changes whenever applySpendSafety would build a different chain (limits, prices, attached workspace).
     QString spendSafetyKey() const;
-    // RP-179 C12-R1: the Provider studio prices and the recorded approval to send to a billable model without a price, for
-    // chains built off the GUI thread without the full spend safety (the menu compose jobs).
-    void applyStudioPricing(qt::ProviderChainOptions& o) const;
     const QString& spendPeriod() const { return spendPeriod_; }
     // MG-484: per-role provider routing (offline / provider profile per role, per-task overrides), loaded from the
     // per-user settings at startup. Editing UI and coordinator dispatch arrive with the task DAG (MG-357+, MG-485+).
@@ -311,6 +308,7 @@ public:
     // the named relative file (empty = off).
     int exportAttempts() const { return exportAttempts_; }
     void setNextExportFailAfterFile(const QString& relative) { nextExportFail_ = relative.toStdString(); }
+    Status newSongCommand();  // RP-178 F7-03: File > New; new.cancelled when the person kept the song
     Status openLibraryEntry(const QString& path);  // .mgproj project or an exported bundle's composition.json
 
     // Generation actions (job-backed)
@@ -372,9 +370,15 @@ public:
                         PadBassRepairs repairs = {});
     // MG-1544: what the pad and bass guard repaired in the last composed song, one line each.
     QStringList padBassRepairs() const { return padBassRepairs_; }
+    // MG-3935: the last composed song that the song folder refused or could not store. It is kept in memory until it is used,
+    // another song is composed or the window closes. Using it composes nothing and sends nothing. Error: compose.none_kept.
+    Status useComposedSong();
+    std::optional<int> keptSongJob() const { return keptSong_ ? std::optional<int>(keptSong_->job) : std::nullopt; }
+    QString keptSongReason() const { return keptReason_; }  // why it is not in place, for the Compose page
 
 signals:
     void providerJobsChanged();  // MG-397: a provider-backed job was started or finished
+    void keptSongChanged();      // MG-3935
 
 protected:
     void closeEvent(QCloseEvent* e) override;
@@ -483,10 +487,24 @@ private:
     std::function<int()> closeDecider_;
     std::function<int()> newSongDecider_;  // MG-1672
     std::function<QString()> recoveryFolderChooser_;  // RP-178 F2-01
+    bool closing_ = false;                             // MG-3934: the close sequence is storing what waits
     QString closeFailureReason_;                       // RP-178 F2-01: why the last save on close failed
     QString closeRecoveryCopy_;                        // RP-178 F2-01: recovery copy written during this close, if any
     int askCloseAfterFailedSave();
-    void newSongCommand();                             // RP-178 F7-03
+    // MG-3935: every command that puts another song in place goes through here, so none reports success too early.
+    // When the song is not replaced, the status bar says why, and the caller gets the reason.
+    Status replaceSong(const Composition& song, const QString& command, std::shared_ptr<const midi::ImportReport> report = {});
+    QString notReplacedText(const Error& why) const;
+    struct ComposedSong {
+        int job = 0;
+        QString name;  // of the job
+        Composition song;
+        QStringList fallbacks, repairs;  // lines of the text of success
+        QString planFallback;            // MG-4051: that the AI plan failed and the song was made offline, or empty
+    };
+    Status placeComposedSong(ComposedSong made);
+    std::optional<ComposedSong> keptSong_;
+    QString keptReason_;
     std::function<QString()> savePathProvider_;  // MG-539
     std::function<QString()> exportFolderProvider_;  // MG-1074
     std::function<QString()> importPathProvider_;  // MG-1075
@@ -506,6 +524,15 @@ private:
     ConsentPrompter consentPrompter_;
     std::shared_ptr<std::atomic<int>> consentEpoch_ = std::make_shared<std::atomic<int>>(0);
     std::shared_ptr<std::atomic<int>> providerRequests_ = std::make_shared<std::atomic<int>>(0);
+    // MG-4280: what Generate > Compose used since this window opened, per way. The limits count it; it is never reset.
+    std::shared_ptr<mg::ai::BudgetSession> composeClaudeSpend_ = std::make_shared<mg::ai::BudgetSession>();
+    std::shared_ptr<mg::ai::BudgetSession> composeLocalSpend_ = std::make_shared<mg::ai::BudgetSession>();
+    // MG-4287: the same for the Composer session, over all its runs.
+    std::shared_ptr<mg::ai::BudgetSession> sessionClaudeSpend_ = std::make_shared<mg::ai::BudgetSession>();
+    std::shared_ptr<mg::ai::BudgetSession> sessionLocalSpend_ = std::make_shared<mg::ai::BudgetSession>();
+    // MG-4287: the part of applySpendSafety that enters a request in the open song's cost record (nothing without a song
+    // workspace); alone for the panels that count their limits themselves.
+    void enterInSongRecord(qt::ProviderChainOptions& o, const std::string& role) const;
     void indexInLibrary(const QString& path, const QString& status);
     // MG-397: startComposeJob for a provider-backed job; the id is tracked for the header's provider job count.
     int startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks = {},

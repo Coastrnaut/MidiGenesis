@@ -149,12 +149,16 @@ section; 0.5 is neutral, and a section without `TENSION` plays exactly as one wi
 - dynamics: every velocity is scaled by 1 + 0.3 d (TENSION 1: +15 %, TENSION 0: -15 %);
 - pitch content (pitched tracks, not drums): a seeded share of 0.5 x 2|d| of the notes moves by one or two semitones,
   above 0.5 to a tension tone (a scale tone outside the sounding chord and the tonic triad), below 0.5 to a stable
-  tone (a chord tone in the tonic triad). Bass notes on a chord change keep their pitch.
+  tone (a chord tone in the tonic triad). Bass notes on a chord change stay out of this step;
+- number of notes (pitched tracks): with d above 0, a share |d| of the starts whose notes last at least half a beat is
+  split in two halves; with d below 0, a share |d| of the starts off the strong beats is left out (never the first of a bar);
+- octave (pitched tracks): up to a share |d| of the notes moves up an octave (d above 0) or down an octave (d below 0) where the
+  range of the track allows it, bass notes on a chord change included.
 
 Higher TENSION therefore raises the tonal tension proxy of the section and lower TENSION lowers it. THEME,
 PHRASE and PATCH notes are written material and are not changed. The compose request projection of a plan carries
-TENSION as the section's declared tension (no `mgl.compile.request_lossy` note) and the song engine applies the same
-rule to that section's engine notes. `HARMONY` selects the named harmony the section plays
+TENSION as the section's declared tension (no `mgl.compile.request_lossy` note) and the song engine applies the first
+two points (dynamics and pitch content) to that section's engine notes. `HARMONY` selects the named harmony the section plays
 (default `main`). Each item may appear once (`mgl.parse.duplicate_item`). The example above shows every section item.
 
 ## HARMONY
@@ -552,12 +556,16 @@ section; 0.5 is neutral, and a section without `TENSION` plays exactly as one wi
 - dynamics: every velocity is scaled by 1 + 0.3 d (TENSION 1: +15 %, TENSION 0: -15 %);
 - pitch content (pitched tracks, not drums): a seeded share of 0.5 x 2|d| of the notes moves by one or two semitones,
   above 0.5 to a tension tone (a scale tone outside the sounding chord and the tonic triad), below 0.5 to a stable
-  tone (a chord tone in the tonic triad). Bass notes on a chord change keep their pitch.
+  tone (a chord tone in the tonic triad). Bass notes on a chord change stay out of this step;
+- number of notes (pitched tracks): with d above 0, a share |d| of the starts whose notes last at least half a beat is
+  split in two halves; with d below 0, a share |d| of the starts off the strong beats is left out (never the first of a bar);
+- octave (pitched tracks): up to a share |d| of the notes moves up an octave (d above 0) or down an octave (d below 0) where the
+  range of the track allows it, bass notes on a chord change included.
 
 Higher TENSION therefore raises the tonal tension proxy (MG-262) of the section and lower TENSION lowers it. THEME,
 PHRASE and PATCH notes are written material and are not changed. The compose request projection of a plan carries
-TENSION as the section's declared tension (no `mgl.compile.request_lossy` note) and the song engine applies the same
-rule to that section's engine notes. `HARMONY` selects the named harmony the section plays
+TENSION as the section's declared tension (no `mgl.compile.request_lossy` note) and the song engine applies the first
+two points (dynamics and pitch content) to that section's engine notes. `HARMONY` selects the named harmony the section plays
 (default `main`). Each item may appear once (`mgl.parse.duplicate_item`). The example above shows every section item.
 
 ### HARMONY

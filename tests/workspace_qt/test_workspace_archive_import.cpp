@@ -8,6 +8,7 @@
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -73,6 +74,19 @@ SnapshotSummary summaryOf(WorkspaceStore& store) {
 QStringList entriesOf(const QString& dir) {
     return QDir(dir).entryList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System, QDir::Name);
 }
+// The entries of a new song folder. Apple's system SQLite (the one Qt's driver links on macOS) keeps an empty -wal and
+// the -shm index beside the song after the last close; other builds remove both. With an empty -wal the song file holds
+// everything, so those two are left out there; a -wal with content still shows and fails the comparison.
+QStringList songFolderEntriesOf(const QString& dir) {
+    QStringList e = entriesOf(dir);
+#ifdef Q_OS_MACOS
+    const QStringList all = e;
+    for (const QString& n : all)
+        if (n.endsWith(QLatin1String("-shm")) || (n.endsWith(QLatin1String("-wal")) && QFileInfo(dir + QLatin1Char('/') + n).size() == 0))
+            e.removeAll(n);
+#endif
+    return e;
+}
 
 }  // namespace
 
@@ -124,7 +138,7 @@ private slots:
         QCOMPARE(fileHash(dir_.filePath(QStringLiteral("song/song.db"))), dbBefore);
         // Only the new folder in the parent; no staging left.
         QCOMPARE(entriesOf(dir_.filePath(QStringLiteral("in"))), QStringList{QStringLiteral("received")});
-        QCOMPARE(entriesOf(target), (QStringList{QStringLiteral("assets"), QStringLiteral("song.db")}));
+        QCOMPARE(songFolderEntriesOf(target), (QStringList{QStringLiteral("assets"), QStringLiteral("song.db")}));
         QCOMPARE(fileHash(target + QStringLiteral("/assets/render.wav")), fileHash(dir_.filePath(QStringLiteral("render.wav"))));
         QFile lic(target + QStringLiteral("/assets/LICENCES.json"));
         QVERIFY(lic.open(QIODevice::ReadOnly));

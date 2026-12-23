@@ -6,6 +6,8 @@
 // resent; Cancel stops the running call and writes nothing. A reply is checked; Ask shows the answer with bar links;
 // a decline is shown as such; an edit result is kept as an MG-3590 candidate before the preview and reaches the song
 // only by the person's Apply. Every verb ends with one recorded outcome carrying the call record id (FR-014).
+// MG-3939: a reply was paid for. When it is refused, cannot be stored or cannot be applied, its full text stays in the panel
+// with the reason and its file, to show, copy or delete; while no file holds all of it, nothing drops it without a question.
 #include <QString>
 #include <QStringList>
 #include <QWidget>
@@ -31,6 +33,7 @@ class QFutureWatcher;
 namespace mg::gui {
 
 class AiVerbPreview;
+class NetworkModeButton;
 class ProofEPanel;
 
 class AiVerbPanel : public QWidget {
@@ -44,6 +47,20 @@ public:
     // GUI thread when Send is pressed for an imported song. Empty: the default modal box (No is the default and Escape).
     using RightsRunner = std::function<bool(const QString& question)>;
     void setRightsRunner(RightsRunner runner) { rightsRunner_ = std::move(runner); }
+    // MG-3939: asks before the only copy of a reply is lost, and before a kept reply is deleted; true = Yes. Empty: a modal
+    // box, No is the default and Escape.
+    using ReplyQuestionRunner = std::function<bool(const QString& question)>;
+    void setReplyQuestionRunner(ReplyQuestionRunner runner) { replyQuestion_ = std::move(runner); }
+    // True when nothing would be lost, or the person agrees to lose it. Asked before the next send and before the window closes.
+    bool mayLoseReply();
+    bool mayLoseVerbReply();  // the same for this panel's own reply only (before its next send)
+    bool askLoseBriefReply(const QString& draftLine);  // MG-3939: the question about the brief part's unused reply
+    // The last reply was not used after all (the new song could not be stored): keeps it and returns the text that says where.
+    QString keepLastReply();
+    bool hasKeptReply() const { return kept_.has_value(); }
+    QString keptReplyText() const;
+    QString keptReplyFile() const;
+    QString keptReplyPlace() const;  // the sentence that names the file, or says that the text is only in this window
     void setVerb(ai::verbs::Verb verb);
     ai::verbs::Verb verb() const;
     void setSentence(const QString& sentence);
@@ -94,6 +111,16 @@ private:
     void resetRun();
     void updateHeader();
     void showDifference();
+    struct Reply {
+        QString text;
+        QString file;           // "" when none
+        bool complete = false;  // the file equals the text
+        bool onlyHere = false;  // MG-3939: the route stores no text (Claude API): this window holds the only copy
+    };
+    void notUsed(const QString& reason);  // the status is `reason` and where the kept reply is
+    void deleteKeptReply();
+    void updateReply();
+    bool ask(const QString& title, const QString& question);
 
     ws::WorkspaceService* song_;
     std::string branch_;
@@ -128,6 +155,14 @@ private:
     bool filling_ = false;
     bool pinnedTransport_ = false;
     RightsRunner rightsRunner_;
+    ReplyQuestionRunner replyQuestion_;
+    Reply last_;                 // the reply that came last, used or not
+    std::optional<Reply> kept_;  // the one that was not used
+    QLabel* replyPlace_ = nullptr;
+    QPushButton* replyShow_ = nullptr;
+    QPushButton* replyCopy_ = nullptr;
+    QPushButton* replyDelete_ = nullptr;
+    QPlainTextEdit* replyText_ = nullptr;
     QPlainTextEdit* sentence_ = nullptr;
     QLineEdit* fields_ = nullptr;
     QPushButton* prepare_ = nullptr;
@@ -139,6 +174,7 @@ private:
     QPushButton* cancel_ = nullptr;
     QLabel* answerLabel_ = nullptr;
     QLabel* status_ = nullptr;
+    NetworkModeButton* openNetworkMode_ = nullptr;  // MG-4279: under a "Local only" refusal
     QLabel* difference_ = nullptr;
     AiVerbPreview* preview_ = nullptr;
     ProofEPanel* proofE_ = nullptr;

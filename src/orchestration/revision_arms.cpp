@@ -259,11 +259,14 @@ Result<ArmRecord> runArm(RevisionArm arm, const std::string& caseId, const mgl::
                 round.satisfied = dist.value() == 0;
             }
             if (round.refusal.empty() && o.brief) {
-                auto rc = recheckBriefConstraints(*o.brief, initial, cand->score);
+                auto rc = recheckBriefConstraints(*o.brief, initial, cand->score, o.keyRecheck);  // MG-4237
                 if (!rc.ok()) round.refusal = "recheck:" + rc.error().code;
                 else {
                     round.recheck = rc.value().toJson();
-                    if (rc.value().refused()) round.refusal = "recheck_broken";
+                    if (rc.value().refused()) {
+                        round.refusal = "recheck_broken";
+                        round.hint = rc.value().hint;  // MG-4237: never serialised
+                    }
                 }
             }
             if (round.refusal.empty() && dist.ok() && dist.value() < bestDistance) {
