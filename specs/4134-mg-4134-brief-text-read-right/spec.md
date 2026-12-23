@@ -27,10 +27,12 @@ Nobody was asked (autonomous run); each answer is the recommended default and ca
 - Q: Does a correction word also correct a key or a metre? → A: No, only a tempo; keys and metres keep their first-wins rule.
 - Q: Is "tempo one forty" (number words after the word "tempo") read? → A: No; spoken forms count only before a tempo unit, as the earlier
   number words do (FR-001).
-- Q: Can "no" be both a correction and a refusal? → A: A correction needs a tempo before it and, after it, a tempo-range number that
-  has a tempo unit or ends its phrase; a refusal needs an instrument word after it. "no 808 drums" is therefore no correction (808
-  is followed by a word and is out of range), and the two never overlap. (Corrected on 2026-12-22 after a reader's finding: the
-  first wording let "no 808 drums" correct the tempo to 808.)
+- Q: Can "no" be a correction, a refusal of a tempo and a refusal of a part? → A: Yes, and the words around it decide (rule of
+  2026-12-22, after two readers' findings: the first wording let "no 808 drums" correct the tempo to 808, the second let "no 140 bpm
+  stuff" become the tempo). "no" before an instrument word refuses the part. "no" (or "not") just before a tempo refuses that
+  tempo, unless stronger words of correction (make that, wait, rather, I mean) or the end of the sentence show that it replaces the
+  first ("120 bpm, no, 126"; "120 bpm. No, 126."). A number that counts something ("no 808 drums") is neither. If it is unclear,
+  the first tempo stays and a line says so (FR-003).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -126,8 +128,13 @@ The contract page of the adherence check names the present key rule.
   word (an article "a", "an", "the" or "any" may stand between) count as a refusal; "not too much bass" is no refusal.
 - "without a doubt, heavy drums": no instrument word follows "without" directly, so drums are stated.
 - A correction word with no tempo after it ("120 bpm, no drums") changes nothing about the tempo.
-- A number after a correction word that is not a tempo: followed by a word ("no 808 drums", "no 16th note hats", "no 808s", "rather 70
-  (half time)") or outside 20..300 ("I mean 350"): the first tempo stays, with no line.
+- A number after a correction word that counts something ("no 808 drums", "no 16th note hats", "no 808s", "make that 32 bars"):
+  the first tempo stays, with no line. One that is not taken for another reason ("I mean 350", "rather 70 (half time)", "no 140 bpm
+  stuff"): the first tempo stays, and a line names the phrase.
+- "not 140 bpm, 90 bpm", "no 100 bpm please, 128 bpm": the refused tempo never counts; the other one is the tempo, with a line
+  naming the refused one.
+- "120 bpm, no, make that 126", "120 bpm, no wait, 126", "120 bpm. No, 126.": 126, with the correction line.
+- "a hundred and twenty bpm": 120.
 - Two corrections ("120 bpm, no, 126, no, 128"): the last one wins.
 
 ## Requirements *(mandatory)*
@@ -139,12 +146,18 @@ The contract page of the adherence check names the present key rule.
 - **FR-002**: In a new request, an instrument word directly after "without", "no", "minus" or "except" (one of "a", "an", "the", "any"
   allowed between) MUST NOT be a stated part unless the same instrument is also asked for elsewhere in the text without a refusal, and the reading MUST add one line per refused instrument: "\"without drums\" is not understood: the text cannot leave a
   part out, so drums may still play". The line appears among `generate`'s conflict lines and in the read-back's `notes`.
-- **FR-003**: In a new request, a tempo followed by a correction word ("no", "sorry", "actually", "I mean", "make that", "or rather",
-  "rather"), commas and spaces allowed around it, and then a number of two or three digits from 20 to 300, MUST take the corrected
-  value only when a tempo unit follows the number or nothing but spaces and then punctuation or the end of the text; any other
-  number ("no 808 drums", "no 16 bar intro", "make that 32 bars", "I mean 350") MUST leave the first tempo, with no line. With a
-  correction the reading MUST add the line "tempo 120 corrected to 126", shown like the refusal line. Only tempi are corrected. The
-  corrected value is not "several tempi".
+- **FR-003**: In a new request, after a stated tempo, words of correction ("no" and the stronger "make that", "make it", "or
+  rather", "rather", "I mean", "actually", "sorry", "wait", in any sequence such as "no, make that" or "no wait"), with commas,
+  dashes, spaces or a sentence end around them ("120 bpm. No, 126."), and then a number of two or three digits from 20 to 300 MUST
+  give the corrected value when nothing but punctuation or the end of the text follows the number (with or without a tempo unit),
+  or, after a stronger word, when a tempo unit follows it ("actually 85 bpm with vinyl crackle"). "no" alone before a tempo with
+  more words after it refuses that tempo ("house at 124 BPM, no 140 bpm stuff" stays 124), and a tempo with "no" or "not" just
+  before it never counts as the tempo ("not 140 bpm, 90 bpm" is 90). A number that is a count of something ("no 808 drums", "no 16
+  bar intro", "make that 32 bars") changes nothing. Every other number after words of correction that is not taken ("I mean 350",
+  "rather 70 (half time)", "no 140 bpm stuff") MUST leave the first tempo and add the line `"<phrase>" is not read as a new tempo,
+  so the tempo stays <bpm>`; a refused tempo adds `"not 140 bpm" is refused, so it is not the tempo`; a correction adds `tempo
+  120 corrected to 126`. In doubt the first tempo stays and a line says so; a wrong number without a word is never given. Only
+  tempi are corrected. A corrected or refused value is not "several tempi". "a hundred and twenty bpm" is 120.
 - **FR-004**: The studio's brief reader MUST use the command line's tempo rule for new requests, corrections included, so both
   give the same tempo for every text (for "techno at 130 BPM, no 808 drums" both give 130).
 - **FR-005**: These rules belong to the newest reading of MG-3948 and MG-3952 (the mark value 3); a stored brief without the mark, or with
