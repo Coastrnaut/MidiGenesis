@@ -10,6 +10,16 @@
 
 **Source**: random re-check of MG-452 (C:/GIT/MidiGenesis-tmp/rechecks/MG-452.md, gap 1), 2026-12-22.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a reversible lead default, not an owner approval.
+
+- Q: Should the plan history read keep any upper limit on the number of records it reads? → A: No limit on the workspace's own records; a limit is what cut plans off. Only records of the workspace's subject are read, and only plan records are folded.
+- Q: When the history cannot be read, may the editor show the plans it did read? → A: No. The operation fails as a whole with `orch.plan.history_unreadable`; a partial list is never shown (AC-2).
+- Q: Where does the plan editor show that error? → A: In its status line, in place of the plan list, which stays empty.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Plans stay listed and editable in a long-lived song (Priority: P1)
@@ -83,7 +93,7 @@ hashes and errors as before this change (AC-3).
 - **FR-004**: An unreadable plan record MUST keep failing with `orch.plan.record` naming the record (unchanged).
 - **FR-005**: For workspaces under the old window, plans, revisions, decisions, statuses, hashes and error codes MUST be
   identical to before (no stored format change, no migration).
-- **FR-006**: The studio plan editor MUST show the error message of FR-003 instead of a plan list.
+- **FR-006**: The studio plan editor MUST show the error message of FR-003 in its status line, with an empty plan list.
 
 ### Key Entities
 
