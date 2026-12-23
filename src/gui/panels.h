@@ -238,7 +238,7 @@ public:
     mg::ai::KeySource keySource() const { return keySource_; }
     QString activeAccountEmail() const;
     QString keyFileIssues() const { return keyFileIssues_; }
-    bool hasUsableKey() const;                       // an active key-file account, or the Credential Manager key
+    bool hasUsableKey() const;                       // the chosen account can be used (MG-4286: never another one)
     // MG-4281: the chosen Claude account for requests that never use another one. The problem names the account, the key file
     // and the reason ("" = usable, or the Credential Manager key is the choice). The source follows the choice at every send:
     // the active key-file account, `credentialManager` where that key is the choice, else no key.

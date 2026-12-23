@@ -92,7 +92,6 @@ QStringList pressRetry(StudioWindow& s, QString* said) {
     auto* wiring = s.w->findChild<AiConnectionWiring*>("aiConnectionWiring");
     if (!conn || !wiring) return {QStringLiteral("no window")};
     conn->setModelsPortFactory([asked] { return std::make_shared<ModelList>(asked); });
-    wiring->setClaudeChecker(conn->claudeChecker());  // as at the start of the window, now with the scripted model list
     conn->noteClaudeAccepted();
     qt::ChainOutcome lost;
     lost.kind = ai::ProviderKind::Claude;
@@ -137,6 +136,7 @@ private slots:
     void retryRefused();
     void retryUsesChosenAccount();
     void removedStoredKeyRefused();
+    void rejectedAccountsRefused();
     void replacedKeyIsUsed();
     void chosenAccountUsed();
 };
@@ -254,6 +254,27 @@ void TestMg4286EveryPageAccount::removedStoredKeyRefused() {
     QVERIFY2(s.requests.list().isEmpty(), qPrintable("billed: " + s.requests.list().join(", ")));
     for (const QString& said : {compose, s.w->composerSession()->service()->providerNotice(), check})
         QVERIFY2(said.contains("no API key stored") && said.contains("no other key was used"), qPrintable(said));
+    QString retry;
+    QVERIFY(pressRetry(s, &retry).isEmpty());
+    QVERIFY2(retry.contains("no Claude key is stored") && retry.contains("no other key was used"), qPrintable(retry));
+    QVERIFY2(!retry.contains("did not accept the key"), qPrintable(retry));
+}
+
+// Control: Claude rejected both accounts of the file. Compose tried the second one and said so; then nothing more is sent.
+void TestMg4286EveryPageAccount::rejectedAccountsRefused() {
+    StudioWindow s;
+    s.open(twoAccounts(kAna));
+    if (QTest::currentTestFailed()) return;
+    s.requests.rejectKeys = true;
+    s.compose();
+    QCOMPARE(s.requests.list(), (QStringList{kAna, kBob}));
+    QVERIFY(s.w->models()->accountNotices().join(" ").contains(kBob));  // announced
+    const QString said = s.compose();
+    s.runSession();
+    if (QTest::currentTestFailed()) return;
+    press(s, "studioCheck", "studioLastCheck");
+    QCOMPARE(s.requests.count(), 2);
+    QVERIFY2(said.contains("every key-file account was rejected"), qPrintable(said));
 }
 
 // AI settings > Replace key while a key file is loaded: the page says which key is used from now on, and it is that one.

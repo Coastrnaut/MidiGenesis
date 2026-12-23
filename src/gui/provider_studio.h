@@ -203,6 +203,7 @@ private:
     bool canKeepBatch() const;
     Status keepBatch(const mg::ai::BatchRecord& record);
     std::optional<qt::ClaudeConfig> batchConfig() const;  // MG-3801: empty while a condition of the window is not met
+    QString noBatchReason() const;                        // MG-4286: which one
     void withdrawBatchOffer();
     QString batchStateText() const;
     void bookBatches();                 // after each use of the sender: adds what it booked and reads what is open

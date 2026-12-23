@@ -1201,34 +1201,31 @@ QString ModelManager::providerGateReason() const {
     if (!d.allowed) return tr("the endpoint is refused by the network policy: %1").arg(d.reason);
     if (pool_->exhausted())
         return tr("every key-file account was rejected (401/403); fix the keys, reload the key file or use Switch account");
+    if (const QString why = chosenAccountProblem(); !why.isEmpty()) return why;  // MG-4286: never another account's key
     if (const QString bad = hasUsableKey() ? QString() : storedKeyProblem(); !bad.isEmpty())
         return tr("the stored value is not a usable Claude key (%1); replace or remove it").arg(bad);
+    if (!hasUsableKey() && pool_->size() > 0)
+        return tr("the Credential Manager key is chosen in the Models panel, but there is no API key stored; nothing was sent and no other key "
+                  "was used. Store the key again or choose an account of the key file there");
     if (!hasUsableKey()) return tr("no API key stored; paste your key and choose Save key, or load a key file");
     return QString();
 }
 std::optional<qt::ClaudeConfig> ModelManager::claudeConfig(qt::ConsentCheck consent) const {
     if (prov_.provider != qt::ProviderChoice::Claude || !providerGateReason().isEmpty()) return std::nullopt;
-    // Key-file amendment: the active key-file account (read on every send, so failover and switching apply), else
-    // the MG-169 store.
-    auto cfg = qt::claudeConfigFrom(prov_, net_, qt::makeAccountCredentialSource(pool_, store_, {credentialTarget_, false}), std::move(consent));
+    // MG-4286: the key of the chosen account, read on every send, so an announced failover and a switch apply.
+    auto cfg = qt::claudeConfigFrom(prov_, net_, chosenAccountKey(qt::makeCredentialSource(store_, {credentialTarget_, false})), std::move(consent));
     cfg.streamIdleTimeoutMs = streamIdleMs_;
     return cfg;
 }
 
 // ---------------- MG-169/MG-172 amendment: key file and accounts ----------------
-bool ModelManager::hasUsableKey() const {
-    if (pool_->activeIndex() >= 0) return true;
-    return !pool_->exhausted() && hasApiKey();
-}
+bool ModelManager::hasUsableKey() const { return credentialManagerChosen() ? hasApiKey() : chosenAccountProblem().isEmpty(); }
 QString ModelManager::activeAccountEmail() const { return QString::fromStdString(pool_->activeEmail()); }
 
 void ModelManager::applyKeySelection() {
     std::vector<mg::ai::KeyAccount> byEmail;  // e-mails only: the resolver needs no key text
     for (const auto& e : pool_->emails()) byEmail.push_back({e, {}, 0, 0});
     const auto sel = mg::ai::resolveKeySelection(byEmail, prov_.selectedAccount.toStdString(), hasApiKey());
-    pool_->selectIndex(sel.index);
-    resolvedIndex_ = sel.index;
-    keySource_ = sel.source;
     keySelectionNote_ = QString::fromStdString(sel.note);
     // MG-4281: what the person chose, without the fall-through of the rule above.
     const QString& chosen = prov_.selectedAccount;
@@ -1237,6 +1234,11 @@ void ModelManager::applyKeySelection() {
     else if (sel.source == mg::ai::KeySource::ExplicitSelection || (chosen.isEmpty() && sel.source == mg::ai::KeySource::KeyFileFirst))
         *claudeKeyChoice_ = ClaudeKeyChoice::KeyFile;
     else *claudeKeyChoice_ = ClaudeKeyChoice::Unusable;
+    // MG-4286: an account that was not chosen is never the active one.
+    const bool fromFile = *claudeKeyChoice_ == ClaudeKeyChoice::KeyFile;
+    pool_->selectIndex(fromFile ? sel.index : -1);
+    resolvedIndex_ = fromFile ? sel.index : -1;
+    keySource_ = fromFile || (credentialManagerChosen() && hasApiKey()) ? sel.source : mg::ai::KeySource::None;
 }
 
 QString ModelManager::chosenAccountProblem() const {
@@ -1369,7 +1371,7 @@ void ModelManager::refreshAccounts() {
         if (hasApiKey()) accounts_->addItem(tr("Credential Manager key"), QString(mg::ai::kCredentialManagerAccount));
         const int active = pool_->activeIndex();
         if (active >= 0) accounts_->setCurrentIndex(active);
-        else if (hasApiKey()) accounts_->setCurrentIndex(accounts_->count() - 1);
+        else accounts_->setCurrentIndex(credentialManagerChosen() && hasApiKey() ? accounts_->count() - 1 : -1);
     }
     {
         QSignalBlocker b(keyFilePath_);
@@ -1388,6 +1390,8 @@ void ModelManager::refreshAccounts() {
         active = tr("Active key: %1 (%2), %3.").arg(activeAccountEmail(), QString::fromStdString(masks[static_cast<std::size_t>(idx)]), src);
     } else if (pool_->exhausted()) {
         active = tr("Active key: none - every key-file account was rejected.");
+    } else if (!hasUsableKey() && !(prov_.keyFilePath.isEmpty() && prov_.selectedAccount.isEmpty())) {
+        active = tr("Active key: none - the chosen account cannot be used, and no other key is used instead.");  // MG-4286
     } else if (hasApiKey()) {
         active = tr("Active key: the %1 key.").arg(store_->backendName());
     } else {

@@ -384,6 +384,8 @@ QString ProviderStudio::credentialText() const {
         s += tr(" Active account: %1 (%2).").arg(QString::fromStdString(pool->activeEmail()), mask);
     } else if (models_->hasUsableKey()) {
         s += tr(" Active key: Windows Credential Manager (stored there; never shown).");
+    } else if (const QString why = models_->chosenAccountProblem(); !why.isEmpty() && !pool->exhausted()) {
+        s += tr(" Not usable: %1.").arg(why);  // MG-4286
     } else {
         s += tr(" No usable API key: load a key file or save a key in the Models panel.");
     }
@@ -479,6 +481,11 @@ ProviderStudio::Batch& ProviderStudio::batch() {
 std::optional<qt::ClaudeConfig> ProviderStudio::batchConfig() const {
     if (mode() != Mode::Claude) return std::nullopt;
     return models_->claudeConfig(qt::consentCheckFor(*consent_, *currentConsentRequest()));
+}
+
+// MG-4286: why there is no configuration for an open batch.
+QString ProviderStudio::noBatchReason() const {
+    return mode() == Mode::Claude ? models_->providerGateReason() : tr("choose Claude again first");
 }
 
 QString ProviderStudio::batchStateText() const {
@@ -626,7 +633,7 @@ QString ProviderStudio::collectBatches() {
     if (!batch_ || batch_->busy || batch_->open.empty()) return tr("There is no open batch.");
     Batch& b = batch();
     const auto cfg = batchConfig();
-    if (!cfg) return tr("The results were not read: choose Claude again first. The batch stays open.");
+    if (!cfg) return tr("The results were not read: %1. The batch stays open.").arg(noBatchReason());
     b.route.setConfig(*cfg);
     QStringList said;
     const auto open = b.open;
@@ -661,7 +668,7 @@ QString ProviderStudio::stopBatches() {
     if (!batch_ || batch_->busy || batch_->open.empty()) return tr("There is no open batch.");
     Batch& b = batch();
     const auto cfg = batchConfig();
-    if (!cfg) return tr("The batch was not stopped: choose Claude again first. The batch stays open.");
+    if (!cfg) return tr("The batch was not stopped: %1. The batch stays open.").arg(noBatchReason());
     b.route.setConfig(*cfg);
     QStringList said;
     const auto open = b.open;

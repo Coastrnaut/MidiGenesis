@@ -2,8 +2,8 @@
 // MG-4286, MG-4287: the studio window as a person finds it after a start, with a Claude key file of two accounts and
 // another account's key in the credential store (a double in memory). A MOCK adapter behind the window's real provider
 // chain notes whose key each request carries; a stand-in server on 127.0.0.1 does so for the requests that do not go
-// through that chain (the batch), and no request can leave the computer (NoWayOut). All keys are invented and built at run time; the tests print the owner's name only,
-// never a key. Nothing reaches a provider. Protocol evidence only, never a real model run.
+// through that chain (the batch), and no request can leave the computer (NoWayOut). All keys are invented and built at run
+// time; the tests print the owner's name only, never a key. Nothing reaches a provider. Protocol evidence only, never a real model run.
 #include <QCheckBox>
 #include <QCoreApplication>
 #include <QDir>
@@ -82,6 +82,7 @@ struct MockRequests {
     std::mutex m;
     QStringList owners;             // whose key each request carried, read at the send as the real adapter does
     std::string answer = "OK";
+    std::atomic<bool> rejectKeys{false};  // answers every request like a provider that does not accept the key (401)
     std::function<void()> onSend;   // runs on the sending thread while the request is "on its way"
     QStringList list() {
         std::lock_guard<std::mutex> l(m);
@@ -107,6 +108,12 @@ struct MockRequests {
             }
             if (requests.onSend) requests.onSend();
             mg::ai::StructuredResponse r;
+            if (requests.rejectKeys) {
+                r.isMock = true;
+                r.providerKind = kind;
+                r.failure = mg::ai::makeFailure(mg::ai::FailureKind::Authentication, "anthropic.authentication_error", "invalid key (test)", 401);
+                return r;
+            }
             r.ok = true;
             r.isMock = true;
             r.providerName = name();

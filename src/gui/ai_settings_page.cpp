@@ -2,6 +2,7 @@
 #include "ai_settings_page.h"
 #include "cli_route_settings_panel.h"
 
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QFutureWatcher>
 #include <QGroupBox>
@@ -16,6 +17,7 @@
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
 
+#include "midigenesis/ai/keyfile.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/payload.h"
@@ -174,8 +176,12 @@ void AiSettingsPage::loadSettings() {
     context_->setValue(settings_.local.contextTokens);
 }
 
-void AiSettingsPage::saveSettings() {
+void AiSettingsPage::saveSettings(bool useStoredKey) {
     auto st = openSettings(deps_.settingsFile);
+    // MG-4286: the Models panel may have changed these since this page read the settings.
+    const auto now = qt::loadProviderSettings(*st);
+    settings_.keyFilePath = now.keyFilePath;
+    settings_.selectedAccount = useStoredKey ? QString::fromLatin1(mg::ai::kCredentialManagerAccount) : now.selectedAccount;
     qt::saveProviderSettings(*st, settings_);
     st->sync();
     emit settingsChanged();
@@ -214,8 +220,14 @@ QString AiSettingsPage::replaceKey(const QString& key) {
     const auto r = account_->replaceKey(key);
     key_->clear();  // never kept in the widget
     QString text;
-    if (r.ok()) text = tr("The new key is stored in %1. Test it to check it with Claude.").arg(account_->backendName());
-    else text = tr("The key was not stored: %1").arg(qt::redactSecrets(QString::fromStdString(r.error().message), {key}));
+    if (r.ok()) {
+        const auto now = qt::loadProviderSettings(*openSettings(deps_.settingsFile));
+        if (!now.keyFilePath.isEmpty() || !now.selectedAccount.isEmpty()) saveSettings(true);  // MG-4286: the pasted key is the choice
+        text = tr("The new key is stored in %1. Claude requests use this key from now on.").arg(account_->backendName());
+        if (!now.keyFilePath.isEmpty())
+            text += tr(" The accounts of the key file %1 are not used until you choose one in the Models panel.").arg(QFileInfo(now.keyFilePath).fileName());
+        text += tr(" Test it to check it with Claude.");
+    } else text = tr("The key was not stored: %1").arg(qt::redactSecrets(QString::fromStdString(r.error().message), {key}));
     keyStatus_->setText(text);
     refreshKeyState();
     post(text, !r.ok());

@@ -122,7 +122,7 @@ void AiConnectionWiring::runCheck(int providerKind) {
     const auto kind = static_cast<mg::ai::ProviderKind>(providerKind);
     Checker check;
     if (kind == mg::ai::ProviderKind::LocalCompatible) check = localChecker_ ? localChecker_ : Checker([this] { return localCheck(); });
-    else if (kind == mg::ai::ProviderKind::Claude) check = claudeChecker_;
+    else if (kind == mg::ai::ProviderKind::Claude) check = claudeChecker_ || !claudeCheckerSource_ ? claudeChecker_ : claudeCheckerSource_();
     if (!check) return;  // Claude without a checker: the person's next AI request reports the outcome
     ++checks_;
     auto* watcher = new QFutureWatcher<CheckResult>(this);
