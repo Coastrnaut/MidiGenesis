@@ -43,3 +43,8 @@ MVP: T001-T006.
 
 - [ ] T014 planted-4186-old-stop.patch also stops at a record that is valid JSON but no candidate (flowCandidateFromJson fails), so ac01_tab_names_damaged can fail; run it once and name the log, per US1/AC1 and SC-005
 - [ ] T015 contract sample: the summary line says "(they stay stored and cannot be applied)" as the code does; Assumptions without internal names and with the wording note on "listened to, compared"; two requirements boxes reopened for the reader; CHK018 public page (open)
+
+## Phase 8: Convergence
+
+- [ ] T016 quickstart.md row "cannot be fetched ...": name the patch files spec-handover/planted-4186-fetch.patch and planted-4186-restore.patch instead of the define switches, per SC-005 and the rule that plants are patch files (partial)
+- [ ] T017 The lead records an mg_ledger wording note for AC-1 "listened to, compared and applied": the tab offers preview text, Apply, Confirm, Discard and Undo, all unchanged (FR-003), per US1/AC1 (partial)
