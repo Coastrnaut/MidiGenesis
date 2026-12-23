@@ -27,3 +27,20 @@
 
 - P3: the store's unchanged rule compares note hashes only (today's) -> the controller-only and bend-only cases fail.
 - P5: the panel clears the reply on a refusal (today's) -> the AC-3 case fails.
+- Result P3 (log MidiGenesis-tmp/slot6-plantB.log): caught by core.candidate_flow:320 (controller keep refused
+  candidate.unchanged), core.chart_patch:370 (controls-only patch refused), cli.studio.chart_patch:1015 (exit not 0),
+  test_ai_verbs_gui controllerOnlyEditIsKept and notKeptReplyStaysReadable (first keep refused).
+- Result P5 (log MidiGenesis-tmp/slot6-plantA.log): caught by test_ai_verbs_gui notKeptReplyStaysReadable (no "Not kept
+  (candidate.duplicate)" in the preview). Both reverted; clean rebuild 20:24.
+
+## R5. Results (implement, 2026-12-22)
+
+- Final run `ctest -R "candidate|chart_patch|ai_verb|verbs"` on the clean build: 47 of 47 pass (log
+  MidiGenesis-tmp/slot6-4132-4133-final.log).
+- Found while testing: a controller or bend in a KIT pattern reaches every drum lane (chart_expand.cpp coverLanes), so
+  the panel cases select all six drum lanes; the reply check allows controller changes only when the sentence names them.
+  A chart edit also rewrites the chart's stored text and hashes; MG-4132's rule names those "other" only when nothing
+  else differs, so the kept line reads "(changes: controllers)".
+- In-process proposals: makeScopedProposal admits note changes only, so the core and flow cases build the proposal as the
+  verb path does (VerbCheck::proposal).
+

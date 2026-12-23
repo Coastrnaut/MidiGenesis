@@ -6,38 +6,38 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Read src/gui/ai_verb_panel.cpp (reply, keep at 540-565), src/gui/ai_verb_preview.cpp/.h, tests/gui/test_ai_verbs_gui.cpp and its reply fixtures (tests/fixtures/ai_verbs/replies/), and tests/mgl/chart_patch_check.cpp (core 367-369 and the cli mode)
+- [X] T001 Read src/gui/ai_verb_panel.cpp (reply, keep at 540-565), src/gui/ai_verb_preview.cpp/.h, tests/gui/test_ai_verbs_gui.cpp and its reply fixtures (tests/fixtures/ai_verbs/replies/), and tests/mgl/chart_patch_check.cpp (core 367-369 and the cli mode)
 
 ## Phase 2: Foundational
 
-- [ ] T002 Stand-in replies tests/fixtures/ai_verbs/replies/section_controller.txt (section_noop.txt plus a `CC 11 1 40 100 4` line) and section_bend.txt (section_noop.txt plus a `BEND 1 0 2 4` line)
+- [X] T002 Stand-in replies tests/fixtures/ai_verbs/replies/section_controller.txt (section_noop.txt plus a `CC 11 1 40 100 4` line) and section_bend.txt (section_noop.txt plus a `BEND 1 0 2 4` line)
 
 ## Phase 3: User Story 1 - A controller-only AI edit is kept, applied and undone (P1)
 
 **Independent test**: the AI verb panel offscreen with a controller-only and a bend-only stand-in reply.
 
-- [ ] T003 [P] [US1] Core cases in tests/core_standalone/candidate_record_check.cpp: keep of a controller-only and a bend-only result succeeds, carries resultContent, two such results get distinct ids; apply and undo restore the old controllers
-- [ ] T004 [P] [US1] Panel cases in tests/gui/test_ai_verbs_gui.cpp: sentence with "controller" (and one with "bend"), the stand-in reply is kept ("Kept as candidate" and "changes: controllers" in the preview), Apply writes the new controller events, Undo through the flow restores them
-- [ ] T005 [P] [US1] tests/mgl/chart_patch_check.cpp: the controller-only patch (core mode, line 367) is now staged; the cli mode (`studio chart patch`) stages a controller-only patch with exit 0
-- [ ] T006 [US1] CandidateStore::store in src/generators/candidate_record.cpp: `candidate.unchanged` only when songChanges is empty ("this candidate changes nothing in the song"); resultContent set when a kind other than notes differs
-- [ ] T007 [US1] src/gui/ai_verb_panel.cpp: kept line "Kept as candidate <id12> (changes: <kinds>)"
+- [X] T003 [P] [US1] Core cases in tests/core_standalone/candidate_record_check.cpp: keep of a controller-only and a bend-only result succeeds, carries resultContent, two such results get distinct ids; apply and undo restore the old controllers
+- [X] T004 [P] [US1] Panel cases in tests/gui/test_ai_verbs_gui.cpp: sentence with "controller" (and one with "bend"), the stand-in reply is kept ("Kept as candidate" and "changes: controllers" in the preview), Apply writes the new controller events, Undo through the flow restores them
+- [X] T005 [P] [US1] tests/mgl/chart_patch_check.cpp: the controller-only patch (core mode, line 367) is now staged; the cli mode (`studio chart patch`) stages a controller-only patch with exit 0
+- [X] T006 [US1] CandidateStore::store in src/generators/candidate_record.cpp: `candidate.unchanged` only when songChanges is empty ("this candidate changes nothing in the song"); resultContent set when a kind other than notes differs
+- [X] T007 [US1] src/gui/ai_verb_panel.cpp: kept line "Kept as candidate <id12> (changes: <kinds>)"
 
 ## Phase 4: User Story 2 - A reply that changes nothing is still refused (P1)
 
-- [ ] T008 [P] [US2] Core case in tests/core_standalone/candidate_record_check.cpp: a result equal to its base except the id counter is refused `candidate.unchanged` with "changes nothing in the song"
-- [ ] T009 [P] [US2] Panel case in tests/gui/test_ai_verbs_gui.cpp: section_noop is still refused before keeping (ai.verb.no_op, as today) and nothing is kept
+- [X] T008 [P] [US2] Core case in tests/core_standalone/candidate_record_check.cpp: a result equal to its base except the id counter is refused `candidate.unchanged` with "changes nothing in the song"
+- [X] T009 [P] [US2] Panel case in tests/gui/test_ai_verbs_gui.cpp: section_noop is still refused before keeping (ai.verb.no_op, as today) and nothing is kept
 
 ## Phase 5: User Story 3 - A reply that cannot be kept stays readable (P2)
 
-- [ ] T010 [P] [US3] Panel case in tests/gui/test_ai_verbs_gui.cpp: the controller reply kept once, then the same request and reply again: refused `candidate.duplicate`; the preview still shows the reply with "Not kept (candidate.duplicate)", Apply off, Cancel on, the outcome "refused" recorded, the mock's sent-request count unchanged after the refusal
-- [ ] T011 [US3] src/gui/ai_verb_preview.cpp/.h: `show(check, note, keptOk)`; Apply off when keptOk is false
-- [ ] T012 [US3] src/gui/ai_verb_panel.cpp: on a keep refusal, record "refused", show the preview with "Not kept (<code>): <reason>" and keptOk false, status "The result could not be kept (<code>): <reason>. The song is unchanged; nothing is sent again."; no reset of the shown reply
+- [X] T010 [P] [US3] Panel case in tests/gui/test_ai_verbs_gui.cpp: the controller reply kept once, then the same request and reply again: refused `candidate.duplicate`; the preview still shows the reply with "Not kept (candidate.duplicate)", Apply off, Cancel on, the outcome "refused" recorded, the mock's sent-request count unchanged after the refusal
+- [X] T011 [US3] src/gui/ai_verb_preview.cpp/.h: `show(check, note, keptOk)`; Apply off when keptOk is false
+- [X] T012 [US3] src/gui/ai_verb_panel.cpp: on a keep refusal, record "refused", show the preview with "Not kept (<code>): <reason>" and keptOk false, status "The result could not be kept (<code>): <reason>. The song is unchanged; nothing is sent again."; no reset of the shown reply
 
 ## Phase 6: Polish and proof
 
-- [ ] T013 Build `mg_core_tests` then `test_ai_verbs_gui` (named one after another); exe times newer than the sources
-- [ ] T014 Run `^(core\.candidate_records|test_ai_verbs_gui|core\.chart_patch|cli\.studio\.chart_patch|core\.ai_verbs.*|test_candidate_flow_gui)$`; record results in research.md
-- [ ] T015 Planted faults P3 (store unchanged by note hash) and P5 (panel clears the reply on a refusal): each makes its tests fail; reverted; clean rebuild passes; recorded in research.md R4
+- [X] T013 Build `mg_core_tests` then `test_ai_verbs_gui` (named one after another); exe times newer than the sources
+- [X] T014 Run `^(core\.candidate_records|test_ai_verbs_gui|core\.chart_patch|cli\.studio\.chart_patch|core\.ai_verbs.*|test_candidate_flow_gui)$`; record results in research.md
+- [X] T015 Planted faults P3 (store unchanged by note hash) and P5 (panel clears the reply on a refusal): each makes its tests fail; reverted; clean rebuild passes; recorded in research.md R4
 - [ ] T016 analysis.md with the FR/SC/AC table (file:line)
 
 ## Dependencies
