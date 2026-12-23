@@ -15,6 +15,7 @@
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/orchestration/plan_editing.h"
+#include "midigenesis/orchestration/plan_report.h"
 
 using namespace mg;
 
@@ -116,6 +117,20 @@ void keyCase() {
         d.brief.key = t;
         const auto text = textOf(d);
         expect(text.ok() && has(text.value(), "KEY C_MINOR\n"), "an empty key field keeps the plan's key");
+    }
+    // The report on brief and plan compares keys, not the way they are written.
+    struct Same { const char* brief; const char* plan; const char* result; };
+    for (const Same& r : {Same{"F#m", "F#_MINOR", orch::kPartKept}, Same{"E", "E_MAJOR", orch::kPartKept}, Same{"B-flat", "Bb_MAJOR", orch::kPartKept},
+                          Same{"Gb", "F#_MAJOR", orch::kPartKept}, Same{"D minor", "D_MINOR", orch::kPartKept}, Same{"E", "E_MINOR", orch::kPartChanged},
+                          Same{"F#m", "F_MINOR", orch::kPartChanged}, Same{"E dorian", "E_MINOR", orch::kPartChanged}, Same{"E and dark", "E_MAJOR", orch::kPartChanged}}) {
+        std::string plan = kPlan;
+        plan.replace(plan.find("C_MINOR"), 7, r.plan);
+        const auto doc = mgl::loadPlanSource(plan).document;
+        orch::PlanDraft d = planDraft();
+        d.brief.key = r.brief;
+        const auto parts = doc ? orch::planTranslation(d, *doc) : std::vector<orch::PlanPart>{};
+        expect(!parts.empty() && parts[0].part == "key" && parts[0].brief == r.brief && parts[0].result == r.result,
+               std::string("brief \"") + r.brief + "\" and plan " + r.plan + ": " + r.result + ", got " + (parts.empty() ? "no row" : parts[0].result));
     }
 }
 

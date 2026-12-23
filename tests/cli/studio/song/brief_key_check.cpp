@@ -2,6 +2,7 @@
 // was named, or the command is refused with the field and an example, and then nothing is saved. In-memory songs, made-up briefs and the
 // built-in planner; no provider, no network.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <filesystem>
@@ -139,6 +140,10 @@ MG_TEST_MAIN_ARGS(studio_song_brief_key_check, int argc, char** argv) {
         text << f.rdbuf();
         const auto doc = mg::mgl::loadPlanSource(text.str()).document;
         EXPECT(doc && doc->key && doc->key->tonic == row.tonic && doc->key->mode == row.mode, std::string("the generation plan has the key ") + row.key);
+        const auto& parts = r.env["result"]["plan"]["translation"].asArray();
+        const auto key = std::find_if(parts.begin(), parts.end(), [](const Json& p) { return p["part"].asString() == "key"; });
+        EXPECT(key != parts.end() && (*key)["result"].asString() == "kept" && (*key)["brief"].asString() == row.key,
+               std::string("the result says that the key ") + row.key + " was kept: " + (key == parts.end() ? "no row" : key->dump()));
     }
     for (const char* key : {"H sharp-ish", "E and dark"}) {
         const std::string name = "refused" + std::to_string(i++);
