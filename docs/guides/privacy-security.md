@@ -101,7 +101,8 @@ These routes have their own limit and also refuse instead of cutting:
 - `studio critique run` with a local model: 51,698 bytes. `studio critique s5a`: 48,000 bytes for the plan
   (`studio.critique.plan_too_long`).
 
-One text is shortened on purpose: when an AI role reads the song with a tool, a tool answer over 16,000 bytes is shortened
+The AI roles of the Composer work with a summary, not with the whole song. When the summary of the song is made, a value of
+a constraint over 120 bytes is shortened without a mark. When a role reads the song with a tool, an answer over 16,000 bytes is shortened
 and ends with "...". The AI sees this mark. The studio does not show it; `midigenesis_ws studio role run --events` prints the
 full size as `shortened_from_bytes`.
 

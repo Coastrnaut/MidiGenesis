@@ -129,6 +129,9 @@ refusal there books nothing. Outside the chain:
 - A person's constraint over 400 bytes in a limited song context is cut (`src/ai/consent/context_scope.cpp:217`). No route
   passes constraints today: the only caller, `src/ai/bar_diff_request.cpp:125`, sets none.
 - Names are limited to 200 bytes each.
+- In the song summary for a role, the value of a constraint is shortened to 120 bytes without a mark
+  (`src/orchestration/context_compression.cpp:42`, `:243`). This happens when the summary is made, before a request exists, and
+  a change would alter the bytes that are sent. It is out of scope here and is reported as a follow-up; the privacy page says it.
 - A local server with an unknown context length can drop text by itself. With a known length, `src/qt/llm.cpp` refuses before
   the send.
 - Replaced private data (MG-4303, MG-4338).
