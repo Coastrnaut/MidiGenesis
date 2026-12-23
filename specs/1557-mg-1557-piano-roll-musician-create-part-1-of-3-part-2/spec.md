@@ -15,8 +15,9 @@
 
 ### Session 2026-12-23
 
-- Q: Report or force? → A: Our reading (reversible default): report. No engine is changed; a pitched engine whose seeds 1 and 2 give the same pitch sequence on the catalogue fixture, while the notes differ, gets the seed note "seed changes rhythm only (measured: seeds 1 and 2 give the same pitch sequence on the catalogue fixture)".
+- Q: Report or force? → A: Our reading (reversible default): report. No engine is changed; a pitched engine whose seeds 1 and 2 give the same pitch sequence on the catalogue fixture, while the notes differ, gets the seed note "seed leaves the pitches unchanged (measured: seeds 1 and 2 give the same pitch sequence on the catalogue fixture)".
 - Q: What is "the same pitch sequence"? → A: The pitches of all notes in start order (ties broken by pitch), per track, equal for both seeds. Timing, length and velocity are ignored.
+- Q: Should the note say "rhythm only"? → A: No: "seed leaves the pitches unchanged", which stays true when a seed changes velocities or lengths instead of starts.
 - Q: How does it combine with a declared policy? → A: As the existing notes do: a declared seed-independent engine keeps its declared note; a declared seed-limited engine gets the measured text followed by "; declared seed-limited: <reason>"; an engine that refuses the fixture keeps "seed effect unknown".
 
 ## User Scenarios & Testing *(mandatory)*
@@ -29,16 +30,16 @@ A musician who asks an engine for another seed to get a new melody is told, in t
 
 **Acceptance Scenarios**:
 
-1. **Given** a planted lead engine whose seed shifts note starts and keeps every pitch, **When** its seed note is made, **Then** it reads "seed changes rhythm only (measured: ...)".
+1. **Given** a planted lead engine whose seed shifts note starts and keeps every pitch, **When** its seed note is made, **Then** it reads "seed leaves the pitches unchanged (measured: ...)".
 2. **Given** a built-in pitched engine whose seeds change pitches, **Then** its seed note stays empty as today.
 3. **Given** a built-in engine that today gets "seed-independent (measured ...)", **Then** its note is unchanged.
-4. **Given** the command-line description of an engine that changes only rhythm, **Then** it prints `seed_note=seed changes rhythm only (...)`.
+4. **Given** the command-line description of an engine that changes only rhythm, **Then** it prints `seed_note=seed leaves the pitches unchanged (...)`.
 5. **Given** a planted copy of the measurement that compares whole notes (today's), **Then** scenario 1 fails.
 
 ### Edge Cases
 
 - Seeds that change both pitches and rhythm: empty note (seed-sensitive).
-- Seeds that change only velocities: today's whole-note measurement already calls them different; with this feature they are "rhythm only" as well, since pitches are equal. The note text says "rhythm only"; velocity-only is named in the text only if the plan finds an engine that does it (see Assumptions).
+- Seeds that change only velocities or lengths: the pitches are equal, so the same note applies; it names the pitches, not the rhythm, so it stays true.
 - An engine with several tracks: every pitched track's pitch sequence must be equal for the note to apply.
 
 ## Requirements *(mandatory)*
