@@ -60,6 +60,7 @@ file(WRITE "${WORK}/bars.json" "{\"facts\": [
   \"sections\": [{\"id\": \"S1\", \"name\": \"VERSE\", \"start_bar\": 1, \"end_bar\": 8}]}")
 file(WRITE "${WORK}/bars.txt" "song.hook_recurrence is 0.50 in bars 5-6.\nsong.hook_recurrence is 0.50 in bars 6-7.\nsong.hook_recurrence is 0.90 in bars 6-7.\n")
 studio(0 _bars critique check --critique "${WORK}/bars.txt" --facts "${WORK}/bars.json" --sources)
+expect("${_bars}" "2" result checker_version)
 expect("${_bars}" "supported" result matches 0 label)
 expect("${_bars}" "F2" result matches 0 fact_id)
 expect("${_bars}" "locator" result matches 1 reason)
@@ -75,6 +76,7 @@ expect_refusal(4 studio.parse.tool_results ${_check} --tool-results "${WORK}/bro
 # The checker on the 600 labelled statements.
 studio(0 _rates critique rates --labelled "${_set}/statements.jsonl" --facts "${_set}/facts.json")
 expect("${_rates}" "600" result statements)
+expect("${_rates}" "2" result checker_version)  # MG-4291
 expect("${_rates}" "200" result false_accept total)
 expect("${_rates}" "0" result false_accept count)
 expect("${_rates}" "0" result false_reject count)

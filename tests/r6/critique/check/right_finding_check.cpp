@@ -2,7 +2,8 @@
 //   core    core.critique_right_finding: planted facts and a made-up song. A true sentence for every finding is supported, the
 //           same sentence moved to bars without that finding is not; two findings of one measure in one section, one finding
 //           over two sections, two tracks over the same bars, section names without bars; the source names the finding's bars;
-//           the marks on a scripted model's comment, the claims of a proposed change and the consistency check.
+//           the marks on a scripted model's comment, the claims of a proposed change and the consistency check; a track without
+//           bars or a section is not checkable; the answers with labels name the checker's version.
 //   mcp     mcp.critique_right_finding: evaluate.critique_support accepts the bars and the track of a fact and labels alike.
 //   studio  core.studio_critique_right_finding: `studio critique check --project` through the command, and its printed facts
 //           given back with --facts; a critique stored before the checker had a version is shown as it was stored.
@@ -281,6 +282,38 @@ void plantedCases() {
     check(rates.ok() && rates.value().falseReject.count == 0 && rates.value().falseReject.total == 1 && rates.value().falseAccept.count == 0 &&
               rates.value().falseAccept.total == 1,
           "error rates: no true sentence rejected, no moved one accepted");
+    if (rates.ok()) check(orch::critiqueErrorRatesJson(rates.value())["checker_version"].asInt() == 2, "the error rates name checker version 2");
+}
+
+// ---------------- a track without bars or a section ----------------
+// "On track BASS" alone does not say whether the song or one finding of that track is meant, so nothing is compared.
+void trackWithoutPlaceCases() {
+    auto facts = orch::critiqueFactSetFromJson(Json::parse(kPlanted).value());
+    facts.facts.push_back({"M1", "metric", "melody.range_usage", "", "", 0.62, 0.0, "", 0, 0});
+    facts.facts.push_back({"D1", "direction", "melody.range_usage", "", "above", 0.62, 0.50, "", 0, 0});
+    facts.facts.push_back({"L1", "located", "melody.range_usage", "VERSE", "", 0.40, 0.0, "BASS", 1, 8});
+    for (const char* text : {"melody.range_usage is 0.62 on track BASS.",       // the value of the whole song
+                             "melody.range_usage is 0.40 on track BASS.",       // the value of the track's finding
+                             "melody.range_usage is 0.90 on track BASS.",       // no value of either
+                             "melody.range_usage is 0.62 on track LEAD.",       // no finding carries the name
+                             "The BASS track's melody.range_usage is 0.62.",    // the name before the word
+                             "melody.range_usage of this track is 0.62.",       // the song or a part of it
+                             "melody.range_usage is above the median on track BASS.", "melody.range_usage is below the median on track BASS."})
+        expect(text, facts, "not_checkable:track_without_place");
+    // With a place the track's finding is compared, and without a track the whole song is.
+    expect("melody.range_usage is 0.40 in bars 1-8 on track BASS.", facts, "supported", "L1");
+    expect("melody.range_usage is 0.40 in VERSE on track BASS.", facts, "supported", "L1");
+    expect("melody.range_usage is 0.62.", facts, "supported", "M1");
+    expect("melody.range_usage is 0.90 across tracks.", facts, "contradicted:number", "M1");
+    expect("melody.range_usage is below the median.", facts, "contradicted:direction", "D1");
+    // Nothing is marked, and the source says why.
+    const std::string text = "melody.range_usage is 0.90 on track BASS.";
+    const auto checked = orch::checkCritique(text, facts);
+    check(checked.outcome == "all_supported" && orch::markCritique(text, checked) == text, "a track without a place carries no mark");
+    const auto sources = orch::critiqueSources(checked, facts);
+    check(sources.size() == 1 && sources.front().factId.empty() && !sources.front().measured &&
+              sources.front().text == "The statement names a track but no bars or section, so it is not clear which value it means.",
+          "the source of a track without a place: " + (sources.empty() ? std::string("none") : sources.front().text));
 }
 
 void sourceCases() {
@@ -354,6 +387,13 @@ void commentCases() {
     check(orch::criticReportToJson(wrong)["checker_version"].asInt() == 2, "a new report with marks names checker version 2");
     check(!orch::criticReportToJson(critiqueOf(score)).asObject().contains("checker_version"), "a report without a comment has no version");
 
+    // A comment that could not be checked has no labels, so no version made them.
+    orch::CriticReport unchecked;
+    unchecked.commentary = good;
+    unchecked.commentaryCheck.state = "unchecked";
+    unchecked.commentaryCheck.marked = good;
+    check(!orch::criticReportToJson(unchecked).asObject().contains("checker_version"), "a report with an unchecked comment has no version");
+
     orch::CriticDiffChange change;
     change.op = "replace";
     change.statement = "TRACK LEAD";
@@ -407,6 +447,7 @@ void toolCases() {
     const auto n = static_cast<std::int64_t>(report.findings.size());
     check(n > 0 && got["counts"]["supported"].asInt() == n && got["counts"]["contradicted"].asInt() == n, "every true sentence supported, every moved one not: " + got["counts"].dump());
     check(got["matches"].dump() == orch::critiqueCheckJson(orch::checkCritique(text, facts), text)["matches"].dump(), "the tool labels as the core does");
+    check(got["checker_version"].asInt() == 2, "the tool names checker version 2");
     args["critique"] = Json(kRightButNotFound);
     const Json noFinding = call(server, args);
     const Json& match = noFinding["result"]["structuredContent"]["matches"].asArray().at(0);
@@ -472,6 +513,7 @@ void studioCases(const std::filesystem::path& dir) {
     check(a.code == 0 && n > 0 && a.result["counts"]["supported"].asInt() == n && a.result["counts"]["total"].asInt() == n,
           "the critic's own sentences are all supported: " + a.result["counts"].dump() + " " + a.out.substr(0, 300));
     check(a.result["marked"].asString() == own, "nothing is marked");
+    check(a.result["checker_version"].asInt() == 2, "the command names checker version 2");
     const Answer b = run({"--critique", movedFile, "--project", "p"});
     check(b.code == 0 && b.result["counts"]["contradicted"].asInt() == n, "every moved sentence is contradicted: " + b.result["counts"].dump());
 
@@ -538,6 +580,7 @@ MG_TEST_MAIN_ARGS(critique_right_finding_check, int argc, char** argv) {
     if (mode == "core") {
         songCases();
         plantedCases();
+        trackWithoutPlaceCases();
         sourceCases();
         commentCases();
     } else if (mode == "mcp") {

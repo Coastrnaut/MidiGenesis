@@ -163,6 +163,6 @@ A comment says "in the chorus" and gives no bars. Several findings can lie in th
 - The facts of a song hold only findings, not every bar. A right value for a bar without a finding can therefore not be confirmed; it is
   unsupported, not wrong. By chance such a value can equal a finding elsewhere; then it is still called a wrong place.
 - Only the first word of a track's name is compared; tracks with the same first word count as one. A finding without a track fits every track.
-- A sentence that names a track without the word "track" is read as before: a name in capital letters counts as the name of a section.
+- A sentence that names a track without the word "track" is read as before: "in" with a name in capital letters counts as a section.
 - The check had no version number until now. The rules before this change count as version 1. The output forms keep their names, because members are only added.
 - The parent features are MG-741 (matcher), MG-747 (check and marks), MG-749 (consistency) and MG-2705 (sources and rates). All are passed, so this change has its own id.
