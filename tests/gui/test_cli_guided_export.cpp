@@ -207,16 +207,30 @@ private slots:
         QVERIFY2(first.exit == 0, qPrintable(first.out + first.err));
         const auto before = files(dir);
         QVERIFY(!before.isEmpty());
-        // The replace question: nothing (end of input) and "n" write nothing; the existing files are marked.
-        for (const QByteArray& answer : {QByteArray(), QByteArray("n\n")}) {
+        // The replace question. Every existing file is first given other bytes ("kept: <name>"), so a replace shows: an
+        // export would write the song's bytes over them. End of input, a plain Enter, "n" and "no" must keep every marked
+        // file byte for byte (the default is no); "y" must replace them with the export's bytes. Planted fault
+        // `replace-default-yes` (MG_PLANT_1528 flips the default in src/cli/main.cpp, temporary patch only): Enter and end
+        // of input then overwrite the marked files, and this check fails.
+        QMap<QString, QByteArray> marked;
+        for (auto it = before.begin(); it != before.end(); ++it) {
+            QFile f(dir + "/" + it.key());
+            QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            const QByteArray mark = "kept: " + it.key().toUtf8() + "\n";
+            QVERIFY(f.write(mark) == mark.size());
+            f.close();
+            marked.insert(it.key(), mark);
+        }
+        QCOMPARE(files(dir), marked);
+        for (const QByteArray& answer : {QByteArray(), QByteArray("\n"), QByteArray("n\n"), QByteArray("no\n")}) {
             CliRun again = runGuided(proj, dir, defaults(answer));
-            QVERIFY2(again.exit == 1, qPrintable(again.out + again.err));
+            QVERIFY2(again.exit == 1, qPrintable(QString::fromUtf8(answer) + ": " + again.out + again.err));
             QVERIFY2(again.out.contains("will replace "), qPrintable(again.out));
             QVERIFY2(again.out.contains("existing files? [y/N]"), qPrintable(again.out));
             QVERIFY2(again.out.contains("cancelled: nothing was written"), qPrintable(again.out));
-            QCOMPARE(files(dir), before);
+            QVERIFY2(files(dir) == marked, qPrintable("answer '" + QString::fromUtf8(answer).trimmed() + "' changed an existing file"));
         }
-        // With yes the files are replaced (the same bytes, as the answers are the same).
+        // With yes the marked files are replaced by the export's bytes (the first export's, as the answers are the same).
         CliRun yes = runGuided(proj, dir, defaults("y\n"));
         QVERIFY2(yes.exit == 0, qPrintable(yes.out + yes.err));
         QVERIFY2(yes.out.contains("wrote "), qPrintable(yes.out));
