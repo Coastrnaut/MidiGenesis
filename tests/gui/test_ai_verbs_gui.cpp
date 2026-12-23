@@ -9,6 +9,7 @@
 // store cannot keep stays readable with its reason and is never sent again.
 #include "mg_test_main.h"
 #include <QLabel>
+#include <QPushButton>
 #include <QSignalSpy>
 #include <QFutureWatcher>
 #include <QtTest>
