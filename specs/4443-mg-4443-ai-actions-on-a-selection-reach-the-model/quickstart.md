@@ -21,7 +21,7 @@ Each is a patch file outside the repository (`spec-handover/planted-4443-*.patch
 |---|---|---|
 | `window-thread` | the request is sent on the window's thread again | `actionsReachTheModel` and every other test but the two controls |
 | `no-clicks` | keys and clicks are left out while the request runs | `cancelStopsTheRest` |
-| `cancel-goes-on` | Stop doesn't stop the remaining alternatives | `closingTheWindowAsks` |
+| `cancel-goes-on` | Stop doesn't stop the remaining alternatives | `closingTheWindowAsks`, `composeWithAiKeepsItsRequest` |
 | `second-press` | Create candidate stays on during a request | `oneRequestPerPress` |
 | `two-actions` | a second action window may send | `oneActionAsks` |
 | `cancel-ends-the-others` | Cancel in the action ends the request of "Compose with AI" | `composeWithAiKeepsItsRequest` |
@@ -32,4 +32,4 @@ Each is a patch file outside the repository (`spec-handover/planted-4443-*.patch
 | `studio-closes-over-lost-answer` | the studio does the same | `unstoredAnswerKeepsItOpen` |
 | `stand-in-is-paid` | a stand-in counts as a paid request | `standInClosesWithoutQuestion` |
 
-Without a planted fault: `noSendWithoutConsentOrNetwork` guards rules that this feature doesn't change (the consent question and MG-4227). The table is what the code says; it counts as proven when T018 has been run.
+Without a planted fault: `noSendWithoutConsentOrNetwork` guards rules that this feature doesn't change (the consent question and MG-4227). The table is what the runs of T018 showed.

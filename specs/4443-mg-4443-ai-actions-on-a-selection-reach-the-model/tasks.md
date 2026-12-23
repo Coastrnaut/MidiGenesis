@@ -49,8 +49,8 @@
 - [x] T014 [P] Describe progress, Cancel and closing in docs/guides/ai-composer.md and docs/guides/quickstart.md, and list the new controls in tools/repo_check/data/ux/capability-map.md
 - [x] T015 Write one planted fault per rule as a patch outside the repository, and check that each applies and compiles. Result: 12 patches, each applies and passes the syntax check
 - [x] T016 Check the syntax of every changed source file. Result: no error (compiler, syntax only; not built)
-- [ ] T017 Build `mg_studio_tests` and run the tests named in quickstart.md: all green
-- [ ] T018 Apply each planted fault, build, and note the test that failed
+- [x] T017 Build `mg_studio_tests` and run the tests named in quickstart.md: all green. Result at fae0870008: green, with test_context_ai_actions, test_ai_connection_e2e, test_unsaved_answer_kept and test_send_rights_routes; two cases of the new test had to be corrected first (it counted answers in Approvals before the action had ended; its stand-in called itself Claude), the repair itself not. The core cases of MG-4400 and MG-4131 were not built anew here
+- [x] T018 Apply each planted fault, build, and note the test that failed. Result at fae0870008: 12 of 12 caught, each by the test named in quickstart.md
 
 ## Dependencies
 

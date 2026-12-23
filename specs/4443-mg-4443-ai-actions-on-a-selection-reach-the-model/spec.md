@@ -167,7 +167,7 @@ The person closes the action window or the studio while the model works. The stu
 ## Assumptions
 
 - MG-4399 and MG-4400 (branch `fix/studio-kept-answers`) are the base. MG-4441 changes the studio's closing question on its own branch; this feature uses its words and changes none.
-- The rights question of MG-4036 is on the integration branch and not in this base. It comes in the action window before the action starts, so this feature leaves its place as it is.
+- The rights question of MG-4036 comes in the action window before the action starts, so this feature leaves its place as it is.
 - An answer that can't be stored is told to the person and not kept, as MG-4400 has it.
 - Public page: `docs/guides/ai-composer.md` names these actions; it changes with this feature.
 - Not in this feature: the revision request (MG-505), which nothing connects to an AI yet.
