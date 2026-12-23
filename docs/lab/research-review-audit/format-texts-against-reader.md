@@ -10,6 +10,7 @@ Group R60. Plan written 2026-12-23 at 02:17 EST (commit 9c3a507c92; its text say
 - **The one that goes against the text most directly:** `over` replaces the notes only. The bends, swells and controllers of the replaced pattern stay and act on the new notes. The sheets say "replaces what this lane plays there".
 - **Same shape three times:** `over`, `CLEAR` and derived lanes treat notes; BEND, DIP, SWELL, CC and PUMP are left behind. Only `CLEAR` in `chart.md` says so.
 - **`chart.md` is wrong in eleven places:** D7, D8, D12, D17, D20, E1 to E5 and, by 3 ticks at most, E7. 29 of its 50 entries agree in each rule read.
+- **Note 2026-12-23 (R69):** all twenty and all ten are now tried with charts. All came out as read. Three statements were too short and carry a dated note: D18, D19 and E5.
 - Rare in finished songs: apart from D1, D4, D6 and D14 no form was found in more than nine songs of a kind.
 
 ## Method (fixed before the results)
@@ -64,8 +65,8 @@ Order: how directly the text leads there, then how often it was found. "Songs" =
 | D15 | I 50, first example: "1-4 SUB from BASS ... up=-12 half steps" | On SUB a pitch below 23 is raised by octaves until it is not. `SUB from BASS up=-12` on E1 (28) gives 16, then 28 again: the same note, not the octave below. A chord keeps its first written note, not its lowest (`chart_expand.cpp:442-445`). `chart.md:457` gives the octaves, but only "one pitch is kept" | (b) silent; (a) vague | 0 with a negative up= | (b) "SUB never goes below B0; lower copies are raised by octaves". (a) "the first written pitch is kept" |
 | D16 | I 60, El example (`PAT pluckL GTL len=0.6`): "len=0.5 shorter machine notes". `chart.md:486`: `len=` is "the default note length" | No effect on guitar lanes: `O` lasts 0.85 steps, `X` and `x` as in D1 (`chart_reader.cpp:1131-1138`) | (a) and El silent | I 9 (42 places) | "len= has no effect on the guitar lanes GTL GTR GTW GTS" |
 | D17 | `chart.md:886`: "notes that would fall outside 0..127 are dropped"; `:461` the same for copies | The whole chord is dropped when one of its notes falls outside (`chart_expand.cpp:353, 447`) | (a) wrong for chords | not counted | "a note or chord with a pitch outside 0..127 is left out whole" |
-| D18 | `chart.md:83-89`: bars must lie in the section; steps count from 1 | Steps are not checked. `4:13-16 mute ALL` in 3/4, `4:9-5` and a step past the bar do nothing. In a mute, step 0 means the last step of the bar before (`chart_reader.cpp:411-416`; `chart_expand.cpp:470-475`). `4 mute` without a name is taken and does nothing (`chart_reader.cpp:1318-1324`). `from=0` is the last bar, and a `from=` past the end counts round (`chart_expand.cpp:319`) | (a) silent | I 1 (a `from=` past the end) | "steps are not checked against the bar: a place whose steps lie outside it does nothing, without a message" |
-| D19 | F 65 with F 81, I 48 with I 64: `over`, and "skip=4,8 (leave out these bars)", "once (don't repeat)" | `over` clears the whole place first, also the bars that `skip=` or `once` then leave out. They are silent; the old part does not come back (`chart_expand.cpp:296-299, 318, 342`). `chart.md:867, 870, 891` says this when read together | (b) silent | 0 | "with over, bars left out by skip= or once are empty; the old part does not play there" |
+| D18 | `chart.md:83-89`: bars must lie in the section; steps count from 1 | Steps are not checked. `4:13-16 mute ALL` in 3/4, `4:9-5` and a step past the bar do nothing. In a mute, step 0 means the last step of the bar before (`chart_reader.cpp:411-416`; `chart_expand.cpp:470-475`). `4 mute` without a name is taken and does nothing (`chart_reader.cpp:1318-1324`). `from=0` is the last bar, and a `from=` past the end counts round (`chart_expand.cpp:319`). **Note 2026-12-23 (R69):** a *use* with such steps gives the general remark "no notes start in bar 2 (fine if meant)" when no other lane starts a note there; it does not name the line. A mute gives nothing | (a) silent | I 1 (a `from=` past the end) | "steps are not checked against the bar: a place whose steps lie outside it does nothing, without a message" |
+| D19 | F 65 with F 81, I 48 with I 64: `over`, and "skip=4,8 (leave out these bars)", "once (don't repeat)" | `over` clears the whole place first, also the bars that `skip=` or `once` then leave out. They are silent; the old part does not come back (`chart_expand.cpp:296-299, 318, 342`). `chart.md:867, 870, 891` says this when read together. **Note 2026-12-23 (R69):** not fully silent: when nothing else plays in the bar the export says "no notes start in bar 2 4 (fine if meant)". With drums in the bar it says nothing | (b) silent | 0 | "with over, bars left out by skip= or once are empty; the old part does not play there" |
 | D20 | `chart.md:75`: "`X*4` repeats a token four times" | In an M line `E1*4 4` plays one note (`chart_reader.cpp:1170-1177`), and in an N item too. When the lengths still fill the bar nothing is said | (a) wrong for M and N | not counted | "on G and S lines; on M and N lines a repeat count plays one note" |
 
 Three further points where `chart.md` leaves out something an author would need. They are not faults of the program:
@@ -84,7 +85,7 @@ Three further points where `chart.md` leaves out something an author would need.
 | E2 | `chart.md:14-15`: a refused line is "skipped as if it were not written" | Not so for M (the notes before the bad word stay, and the bar does not move on: `chart_reader.cpp:1154-1182`), BAR, BARS and PUMP (the bad value is kept: `:1024, 1028, 1073`) and DROP (the names before the bad one are carried out: `:1037-1041`). The check and the export refuse such a chart; `--legacy-reader` builds it | (a) wrong |
 | E3 | `chart.md:1015`: a TAKE note past the section's end stops the build | In a chart with MAP lines it may ring on, up to four quarters past the song's end (`chart_expand.cpp:512-518, 628-630`) | (a) wrong for imported songs |
 | E4 | `chart.md:1089-1090`: LANE, PPQ and MAP elsewhere are "the `chart.syntax.outside` error" | Only outside a pattern or section. Inside, they are an unknown word, an unknown drum or an unreadable place (`chart_reader.cpp:553, 578-641`) | (a) wrong in the code named |
-| E5 | `chart.md:391-392`: the other PART options "are read as integers and then ignored" | `vol=`, `rev=` and others are not read at all, so `vol=loud` passes (`chart_reader.cpp:819-833, 884-885`) | (a) wrong |
+| E5 | `chart.md:391-392`: the other PART options "are read as integers and then ignored" | `vol=`, `rev=` and others are not read at all, so `vol=loud` passes (`chart_reader.cpp:819-833, 884-885`). **Note 2026-12-23 (R69):** the text is right in part. `pan=` is always read as an integer, `kit=` on a `drums` part, `open=` on a `guitar` part or when `program=` is missing. Elsewhere they are not read, and names outside the syntax are never refused | (a) wrong in part |
 | E6 | `chart.md:1093`: LANE takes `channel=` and `program=` | It also takes `name="TEXT"` as its last option: the track name (`chart_reader.cpp:650-666`) | (a) silent |
 | E7 | `chart.md:722`: a glide that starts with a note begins at that note's real start | Only when the note is early; for a late note it begins at the written step, up to 3 ticks before (`chart_expand.cpp:592-593`) | (a) wrong by 3 ticks at most |
 | E8 | `resources/factory/guides/harness-industrial-example.txt`, PAT replies: `BEND 11 0 > -1 6` after the last G line | It is never played: it stands in bar 3 of a two-bar pattern. The check warns (`chart_diagnose.cpp:144-150`). The newest sheet I has moved it; the product's own example teaches the wrong order | (b, product copy) wrong |
@@ -180,7 +181,7 @@ Read by hand, to see whether the counted places are real (seven texts):
 
 ## Not read or not checked
 
-- Nothing was run. No difference was confirmed with a chart; D1 to D20 rest on reading the source.
+- Nothing was run. No difference was confirmed with a chart; D1 to D20 rest on reading the source. **Note 2026-12-23 (R69):** this was true of group R60; the trials are in the last two sections.
 - Not checked: that the random draws equal CPython's, the full list of chord names that CHORDS accepts, the order of MIDI events at one tick (`take.order`), and the claims of `chart.md` about its own tests and examples.
 - The brief (THE IDEA), the working advice and the system text of the requests are outside this page.
 - The older sheets `funk-1213`, `funk-1216`, `industrial-1216` and `industrial-used-09-14` were read only for the notes above.
@@ -204,4 +205,65 @@ Eleven differences were run on 1996e5c352, whose chart files equal those of 86b0
 | D17 | the chord C4 C8 moved up by 24 is gone, C4 too. The export says only "no notes start in bar 2 (fine if meant)" |
 | D20 | `C2*4 4` on an M line is one note |
 
-Not tried: D2, D5, D8, D9, D13, D14, D15, D18, D19, and E1 to E10.
+Not tried: D2, D5, D8, D9, D13, D14, D15, D18, D19, and E1 to E10. **Note 2026-12-23 (R69):** tried since, see the next section.
+
+## The other nineteen, tried with charts (group R69)
+
+Plan written 2026-12-23, 03:43 EST, before the first run.
+
+- **What.** D2, D5, D8, D9, D13, D14, D15, D18, D19 and E1 to E10, each with small made-up charts and a control chart in which the thing works. Script: `format-texts/run69.py`.
+- **How.** Each chart goes through `midigenesis.exe midi-export` twice; the two runs must be equal in bytes and message. Then the MIDI is read. The program is the build of 1996e5c352, whose chart files
+  equal those of 86b04d6225. The same is done with the build of 5a4c65af3e.
+- **Fixed before the run.** The script holds, for each item, one test for "the reader does what this page says" and one for "the program does what the text says".
+- **Verdicts.** *As read*: the first test holds, the second does not, and the control works. *Not as read*: the first test fails while the control works. *Cannot be tried*: with the reason.
+- **Message.** The whole output of the export is kept (standard output and standard error). The question is whether it names the loss.
+- **Planted check.** P1 (true): "`!` on an `X` of a guitar lane adds 10 to its velocity". P2 (false): "`mute` also removes the bends of the muted lane". The trial must say yes to P1 and no to P2.
+
+### Result (runs from 03:43 to 03:55 EST)
+
+- **All nineteen came out as read. In each the control worked.** Both planted statements came out right: P1 yes, P2 no.
+- **None of the nine D losses is named by the export.** The chart check (`midigenesis_ws studio chart check`) does not name them either; for D19 and D18 both give at most the general remark about empty bars. For D9 a warning comes only in the neighbouring case that this page describes.
+- **The two programs do not differ**: the MIDI bytes, the export messages and the findings of the check are equal for all 165 charts. Each chart was exported twice by each program (660 exports), always with equal bytes and message.
+
+| No. | What the MIDI shows | Export message about the loss | Verdict |
+|---|---|---|---|
+| D2 | `X` with `'` `/` `\` `~`: the same file as without marks. On `O` all four work; `!` works on `X` (P1). The same for `x` on GTR, GTW and GTS | none | as read |
+| D5 | the bend to -2 and the swell run under the new note G2. DIP and CC stay too, and PUMP goes on acting | none | as read |
+| D8 | 3/4 pattern, `loop skip=2` in 4/4: notes sound on beats 1 and 2 of the skipped bar; beats 3 and 4 and beat 1 of bar 3 are missing | none | as read |
+| D9 | bar 4 in 3/4: 15 of 16 notes. Bar 1 in 3/4, or bar 1 in 5/4 with bar 4 in 3/4: warning. Only a longer bar 1: no warning, nothing lost | none; "pattern a has bars of 16 sixteenths, the section 12" when bar 1 is the shorter one | as read |
+| D13 | `C4' 3` sounds 1.2 steps and is left out by `min=3`; `D4 3` is copied. The edge: 2.6 steps is copied, 2.59 is not. LAYER does the same | none | as read |
+| D14 | the echo of a note on step 15 is missing at the end of the section, and also at the end of the place `1` inside a longer section. LAYER does the same | none | as read |
+| D15 | `up=-12` on E1 gives E1 again; on E2 it gives E1. The chord `[G2 E2]` gives G2. LAYER does the same for E1 | none | as read |
+| D18 | `4:13-16 mute ALL` in 3/4, `2:9-5`, `2:17-20` and a bare `2 mute`: the same file as without them. `2:0-4 mute` also takes step 16 of bar 1. `from=0` starts with bar 3 of 3, `from=5` with bar 2 | none for a mute; for a use only the empty bar, see the note in the table | as read, one note |
+| D19 | `over skip=2,4`: bars 2 and 4 are empty. `over once`: only bar 1 plays | "no notes start in bar 2 4 (fine if meant)"; nothing when drums play there | as read, one note |
+| E1 | with `--sound-programs` the track gets program 81; without it none | "programs: 11 Sequenced synth bass=81"; without the option "SOUND writes nothing into the MIDI (a preview setting only)" | as read |
+| E2 | without `--legacy-reader` refused. With it: C2 before the bad word stays and the next M line starts in the same bar; `PUMP 200` writes controller values; `DROP snare wobble` removes the snare; `BARS 65` and `BAR 99` leave bar 2 empty. A refused SWELL line leaves nothing | the refused line, not what stays behind | as read |
+| E3 | with `MAP exact` a TAKE note rings up to exactly 1920 ticks past the song's end; at 1921 it is refused | "TAKE exceeds section" | as read |
+| E4 | codes of the check: `chart.syntax.unknown_word`, `chart.instrument.unknown_drum`, `chart.syntax.place`; before the CHART line `chart.syntax.outside` | the line is quoted | as read |
+| E5 | `vol=loud rev=x` passes. `kit=loud` and `open=loud` pass on a `notes` part with `program=`; `pan=loud` is refused, `kit=loud` on `drums` and `open=loud` on `guitar` too | none for what passes | as read, one note |
+| E6 | the track is called "My own line"; `name=` before another option is refused | "LANE name= is the last option" | as read |
+| E7 | 16 bass notes: for the five early and three exact ones the bend starts with the note, for the eight late ones on the written step, 1 to 3 ticks before the note | none | as read |
+| E8 | the product's own example: no bend on the right guitar; with the line moved up it is there | yes: "BEND is never played", with line and advice | as read |
+| E9 | after drum rows and N lines the control is written; after G, M, S and A lines it is not | yes, after G, M, S and A | as read |
+| E10 | `unit=2`: written steps 1, 3, 5, 7 are louder; `unit=0.5`: 1, 9, 17, 25 | none | as read |
+
+Seen beside the plan:
+
+- **The advice of the warning works.** `BAR 1` before the SWELL gives the same file as the SWELL above the notes. Its text names only "G, M or S" lines; it comes after A lines too.
+- **One message is out of date.** "SOUND writes nothing into the MIDI" is true only without `--sound-programs`. The chart check gives the same text and does not mention the option.
+- **Funk, without a CHART line:** D5, D8, D9, D13, D14, D18, D19, E7, E10 and the advice of the warning give the same result.
+
+### Changes made after the first run
+
+- Three charts of mine were wrong in the first run. E3 had a MAP line in the place of END OF SONG, E5 had a part kind that does not exist, and in E2 no line followed `BAR 99`. So E2, E3 and E5 failed there; the first two said nothing
+  about the program, and the third did not test the statement. They were put right and committed before the second run.
+- Added later, each committed before its own run: D5 with DIP and CC, D9 with a longer first bar, D18 as a use, D19 with drums, E5 with `kit=`, `open=` and `pan=`, the advice of the warning, the funk charts, the chart check, and last D2 on the other guitar lanes, D5 with PUMP, and D13 to D15 as LAYER lines.
+- One test in D18 (as a use) could not fail in the third run, because it looked for the word "warning", which every export prints as "warnings=0". It was put right before the fourth run.
+
+### How it was checked, and what was not
+
+- `run69.py` reads the MIDI by itself. `run60.py` read the same 290 files (4248 notes) and gave the same notes, bends and controllers for each.
+- Files: `C:/GIT/MidiGenesis-tmp/research-r/chk-r69/` (charts, MIDI, output of the five runs; the last and complete one is `fifth-run.txt`). sha256 of the programs starts with f0e8f64a (1996e5c352) and 210ecea6 (5a4c65af3e).
+- **Not tried:** whether any of it is heard; `skip=` with `loop` in uneven metres such as 7/8;
+  the studio program and the MCP tools; the three further points below the D table (last values, shared channels, LAYER and TAKE).
+- **By reading only:** the files and line numbers of the source. They were not checked again line by line; the parts of the reader and the expander that the charts rest on were read at 1996e5c352.
