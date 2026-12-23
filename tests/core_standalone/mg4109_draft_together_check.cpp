@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -219,12 +220,64 @@ int checkLeftover() {
     return 0;
 }
 
+// The reader's gap (2026-12-22): a test of saveCandidate itself that fails if it went back to two steps. (1) A save is one published
+// store commit (the old order publishes two). (2) With one commit let through and the next one failing, the save is whole, never a
+// draft branch without its version (the old order stores the branch and loses the version). PF-3 runs the old order under the same
+// hook and must leave such a half-saved draft.
+bool noHalfSavedDraft(WorkspaceService& svc, const std::vector<BranchRecord>& before, const RevisionId& fork) {
+    auto all = svc.branches();
+    if (!all.ok()) return false;
+    for (const BranchRecord& b : all.value()) {
+        const bool known = std::any_of(before.begin(), before.end(), [&](const BranchRecord& o) { return o.name == b.name; });
+        if (!known && (!b.head || *b.head == fork)) return false;  // a new branch that holds no version of its own
+    }
+    return true;
+}
+
+int checkOneStep() {
+    {
+        Fixture f;
+        CHECK(f.built);
+        const Snapshot head = f.head();
+        const std::size_t commits = f.store.publishedCommitsForTest();
+        auto saved = saveCandidate(*f.svc, head, "assistant/c", valid(head), "assistant", "raise a note");
+        CHECK(saved.ok());
+        CHECK(f.store.publishedCommitsForTest() == commits + 1);
+        std::printf("one step: the new draft and its version are one store commit\n");
+    }
+    {
+        Fixture f;
+        CHECK(f.built);
+        const Snapshot head = f.head();
+        const auto before = f.svc->branches().take();
+        f.store.failCommitAfterForTest(1);
+        auto saved = saveCandidate(*f.svc, head, "assistant/c", valid(head), "assistant", "raise a note");
+        f.store.failCommitAfterForTest(-1);
+        CHECK(noHalfSavedDraft(*f.svc, before, head.revision.id));
+        CHECK(saved.ok() && f.svc->snapshot(saved->branch).ok() && f.svc->snapshot(saved->branch)->revision.id == saved->revision);
+        std::printf("one step: with the second commit failing, the save is whole\n");
+    }
+    {
+        Fixture g;
+        CHECK(g.built);
+        const Snapshot head = g.head();
+        const auto before = g.svc->branches().take();
+        g.store.failCommitAfterForTest(1);
+        CHECK(!oldOrder(*g.svc, head, valid(head), "assistant/c-old").ok());
+        g.store.failCommitAfterForTest(-1);
+        CHECK(!noHalfSavedDraft(*g.svc, before, head.revision.id));
+        std::printf("PF-3 old order under the same hook: a draft without its version is left (caught)\n");
+    }
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(mg4109_draft_together_check) {
     if (checkRefused()) return 1;
     if (checkStoreFailure()) return 1;
     if (checkLeftover()) return 1;
+    if (checkOneStep()) return 1;
     std::printf("mg4109_draft_together_check: OK\n");
     return 0;
 }

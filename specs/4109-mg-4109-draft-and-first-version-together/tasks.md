@@ -48,3 +48,9 @@ T002-T005 before T006-T010. T006, T008, T010 share one file; T007 and T009 are s
 ## Phase 8: Test-run corrections
 
 - [X] T012 tests/core_standalone/mg4109_draft_together_check.cpp: AC-1 expects `ws.envelope.locks` (the early check in saveCandidate, before any branch), not `ws.service.not_permitted`, as the q-try build showed; spec Clarifications and AC 1.1 corrected
+
+- [X] T013 Reader's finding (2026-12-22): no test of `saveCandidate` itself would fail if it wrote the branch first and the
+  version second again. New MemoryWorkspaceStore test hooks `failCommitAfterForTest(n)` and `publishedCommitsForTest()`
+  (store.h/store.cpp). `checkOneStep` in mg4109_draft_together_check.cpp: a save is one published commit; with one commit let
+  through and the next failing, the save is whole and no new draft is left without its version; PF-3 runs the old order under
+  the same hook and must leave such a draft per FR-001, FR-002
