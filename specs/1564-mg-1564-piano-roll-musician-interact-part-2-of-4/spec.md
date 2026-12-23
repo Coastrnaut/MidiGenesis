@@ -27,17 +27,17 @@
 
 **Independent Test**: cap_0197.ac03 on the roll through the main window.
 
-1. **Given** the option on and a selection of three notes, **When** a drag moves 40 px right and 5 px down, **Then** every note's pitch is unchanged and the starts moved.
+1. **Given** the option on and a selection of three notes, **When** a drag goes 40 px right and 5 px down and then on to 40 px right and 60 px down, **Then** every note's pitch is unchanged and the starts moved.
 2. **Given** the option on, **When** a drag moves mostly up, **Then** every start is unchanged.
-3. **Given** the option off, **Then** the same 40/5 drag changes pitch as today.
-4. **Given** a planted drag that picks the axis from the last movement instead of the first, **Then** scenario 1 fails.
+3. **Given** the option off, **Then** the same drag changes pitch.
+4. **Given** a planted drag that picks the axis from the whole displacement so far instead of the first 6 px, **Then** scenario 1 fails.
 
 ### User Story 2 - Reach every note from the keyboard (Priority: P1)
 
 **Independent Test**: cap_0197.ac04 on a dense chord passage (four bars of five-note chords, one chord's notes locked, the last bar's notes late in the bar).
 
 1. **When** the musician presses Ctrl+Right from the first note to the end, **Then** the cursor visits every note once, locked ones included, in (start, pitch, id) order.
-2. **Given** the cursor on a locked note, **When** an edit key (move, delete, velocity, length), **Then** it is refused (empty selection or lock refusal, see Clarifications) and the song revision is unchanged.
+2. **Given** the cursor on a locked note, **When** an edit key (move, delete, velocity, length), **Then** it is refused (empty selection or lock refusal, see Clarifications; the note menu is refused there too, since it works on the selection) and the song revision is unchanged.
 3. **Then** after the whole walk the song revision is unchanged.
 4. **Given** a planted order that skips locked notes (today's), **Then** scenario 1 fails on the count.
 
@@ -60,11 +60,14 @@
 - **FR-001**: The roll MUST offer the initial-axis option; with it on a move-drag keeps the axis of its first 6 px.
 - **FR-002**: The keyboard note cursor MUST reach locked notes as read-only stops; edits on them are refused.
 - **FR-003**: Opening a finding MUST make its first note's track active, show its bar and select its notes.
-- **FR-004**: Each AC MUST have a test on the user's way with a planted fault in the test.
+- **FR-004**: Each AC MUST have a test on the user's way and a planted fault that fails it. Planted faults are patch files
+  outside the repository, never a switch in the code or a copy in the test.
+- **FR-005**: The guide (docs/guides/professional.md, the piano roll and its cursor keys) MUST name the option, say that
+  locked notes are stops and say what opening a finding does.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: the three new tests pass and their three plants are caught; cap_0192.ac03 is cited for AC-1/AC-2.
+- **SC-001**: the three new tests pass and their three planted faults are caught; cap_0192.ac03 is cited for AC-1/AC-2.
 - **SC-002**: the existing selection, drag and findings tests (tests/core_standalone/pianoroll_selection_check.cpp, pianoroll_tools_check.cpp, the MG-1565 findings tests) pass, with any change to the locked-note order named in the converge table.
 
 ## Assumptions
