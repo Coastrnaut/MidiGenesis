@@ -198,7 +198,7 @@ both halves and the other music are used up now.
 - Added after the plan, sha256: `own50.py` f72f48afb734b80d, `extra50.py` 236f3b63f7773ee0, `fix50.py` 3496e24df2ba50e9, `read20.py` a56e0076d6d05695. Outputs: `h2a.txt`
   a6215215c9bead9d, `o1a.txt` 43d27aa907900dc6, `c1a.txt` 4d40486584ca7ecf.
 
-## Repeated by the research lead (23:12 EST)
+## Repeated by the research lead (23:08 EST)
 
 The method was written again from the ten lines above, with an own MIDI reader and without a look at the helper's code. Half 2: the same (169 and 172 of 205; 81 won, 10 lost; 30, 54, 43 and 45 by
 mode). Other music: 87 of 127, 7 won, 30 lost, as above. When the votes are divided by all bars, bars without bass included, half 2 does not change and the other music gives 92 of 127 (6 won, 24 lost):
