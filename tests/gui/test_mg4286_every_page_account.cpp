@@ -205,7 +205,13 @@ void TestMg4286EveryPageAccount::batchResultsRefused() {
     const QString sent = press(s, "studioBatchSend", "studioBatchNote");
     QVERIFY2(sent.contains("Sent once"), qPrintable(sent));
     QCOMPARE(ownersAt(s.server), QStringList{kBob});
-    QVERIFY(QFile::remove(s.keyFile()));
+    QFile file(s.keyFile());
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const QByteArray accounts = file.readAll();
+    file.close();
+    QVERIFY(file.remove());
+    press(s, "studioCheck", "studioLastCheck");  // the loaded accounts stay usable until the file is loaded again
+    QCOMPARE(s.requests.list(), QStringList{kBob});
     (void)s.w->models()->reloadKeyFile();
     for (const char* button : {"studioBatchCollect", "studioBatchStop"}) {
         const QString said = press(s, button, "studioBatchNote");
@@ -214,6 +220,11 @@ void TestMg4286EveryPageAccount::batchResultsRefused() {
         s.saysRefusal(said, kBob, "does not exist");
         if (QTest::currentTestFailed()) return;
     }
+    QVERIFY(file.open(QIODevice::WriteOnly) && file.write(accounts) == accounts.size());  // the file is back: so is the batch
+    file.close();
+    QVERIFY(s.w->models()->reloadKeyFile());
+    press(s, "studioBatchCollect", "studioBatchNote");
+    QVERIFY2(onlyOwner(ownersAt(s.server), kBob) && s.server.requests.size() == 2, qPrintable(ownersAt(s.server).join(", ")));
 }
 
 // Retry in the status bar checks the chosen account, or says why it cannot.
@@ -280,6 +291,7 @@ void TestMg4286EveryPageAccount::rejectedAccountsRefused() {
 // AI settings > Replace key while a key file is loaded: the page says which key is used from now on, and it is that one.
 void TestMg4286EveryPageAccount::replacedKeyIsUsed() {
     StudioWindow s;
+    s.server.body = R"({"id":"msgbatch_T1","type":"message_batch","processing_status":"in_progress","results_url":null})";
     s.open(twoAccounts(kBob));
     if (QTest::currentTestFailed()) return;
     AiSettingsPage* page = aiSettings(s);
@@ -306,6 +318,12 @@ void TestMg4286EveryPageAccount::replacedKeyIsUsed() {
     if (QTest::currentTestFailed()) return;
     press(s, "studioCheck", "studioLastCheck");
     QVERIFY2(onlyOwner(s.requests.list(), kPasted), qPrintable("billed: " + s.requests.list().join(", ")));
+    s.w->providerStudio()->setBatchSave([](const ai::BatchRecord&) { return okStatus(); });
+    press(s, "studioBatchOffer", "studioBatchNote");
+    press(s, "studioBatchSend", "studioBatchNote");
+    QCOMPARE(ownersAt(s.server), QStringList{kPasted});
+    QString retry;
+    QCOMPARE(pressRetry(s, &retry), QStringList{kPasted});
 }
 
 // Control: with a usable choice every page sends with that account's key, also after a switch.

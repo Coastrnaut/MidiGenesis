@@ -71,3 +71,10 @@ Red tests of a story before its code. T013 before T014. No task is marked parall
 ## Implementation Strategy
 
 Story 1 alone is the smallest delivery: it covers every billed request. Stories 2 and 3 follow in the same change.
+
+## Phase 7: Convergence
+
+- [ ] T015 `batch_results_refused` also shows that the batch is really still open (its results are asked for with the chosen account's key
+  once the file is back) and that a file deleted while the studio is open stops nobody before the next load, in
+  tests/gui/test_mg4286_every_page_account.cpp per FR-004 and Edge Cases (partial)
+- [ ] T016 `replaced_key_is_used` also covers the batch and Retry in tests/gui/test_mg4286_every_page_account.cpp per SC-004 (partial)
