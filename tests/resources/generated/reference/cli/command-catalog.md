@@ -3230,13 +3230,17 @@ Output schema (`result`):
         "head": {
           "type": "string"
         },
+        "note": {
+          "type": "string"
+        },
         "proposal_base": {
           "type": "string"
         },
         "status": {
           "enum": [
             "passed",
-            "not_needed"
+            "not_needed",
+            "skipped"
           ],
           "type": "string"
         }
