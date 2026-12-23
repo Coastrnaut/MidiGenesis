@@ -84,7 +84,12 @@ Three read-only studio commands compare their own report with the song before th
 
 `studio proposals check` says for every waiting proposal whether it still fits the current song: "current", "fits", "stale", "conflict",
 "locked" or "unknown", with the reason. It decides and stores nothing. A proposal that fits can be accepted with
-`studio proposals accept ID --base OLDER --merge-stale`; all the others are refused by it with the shown code. A merge report lists under
+`studio proposals accept ID --base OLDER --merge-stale`; all the others are refused by it with the shown code. A tempo change of the
+song alone never makes a proposal stale. When the song and the proposal both changed the tempo, to different values, that is a
+"conflict": the message shows both tempos with the place of every change. To keep the song's tempo, accept the proposal on the newest
+version (`--base` with the id of the head, without `--merge-stale`); to take the proposal's, accept it the same way and then change the
+song's tempo to it. After an accept on a newer version than the proposal was made on, `stale_check.status` in the answer is `skipped`: the
+check for changes around the proposal and for clashes did not run, and `note` names the options that run it. A merge report lists under
 `stale_parts` the parts that would sound over other chords, another key or another metre than in the version their notes come from. This
 is a warning: the merge stays possible.
 
@@ -3818,7 +3823,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio album timbre` | graded timbre consistency of the album's songs against the declared palette (exact, family, distance; a descriptor) (MG-2667) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-timbre) |
 | `studio album motif-map` | where each bible motif occurs per song, voice, section and bar, with a chance baseline per coverage figure | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-motif-map) |
 | `studio album links` | share of each song's undeclared melodic figures found in another song of the album, with a chance baseline | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-links) |
-| `studio album duplicates` | near-duplicate passages between the album's songs in three representations, declared motif uses masked | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-duplicates) |
+| `studio album duplicates` | near-duplicate passages between the album's songs in three representations, declared motif uses masked (a bent reprise too); a pair alike only in its contour has the level `worth_a_look` beside its verdict (MG-4196) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-duplicates) |
 | `studio album relations` | song-to-song key, tempo and seam relations of the album tracks against the relation plan (--plan FILE, the album's plan or the default; outcome pass/fail/measured) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-relations) |
 | `studio album sequence` | best order of the album's measured tracks under its relation plan and an optional order profile, with the permutation baseline (positions among the album's orders, not quality) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-sequence) |
 | `studio album bible-check` | the album plan and its songs checked against the album bible: keys, motifs, registers and names (read-only, nothing repaired) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-bible-check) |
