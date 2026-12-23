@@ -388,6 +388,10 @@ int checkOctaveClefAndHeaderPlace() {
     const auto abcMeter = mgl::importSong("X:1\nT:T\nM:4/3\nL:1/4\nK:C\nC D |]\n", ImportFormat::Abc);
     if (!namesPlace(abcMeter, "mgl.time.meter_range", "line 3,")) print(abcMeter);
     CHECK(namesPlace(abcMeter, "mgl.time.meter_range", "line 3,"));
+    // (d2) ABC Q:1/4=2 on line 4 (2 BPM: the reader takes it; the plan's tempo check, under 4 BPM, refuses it): line 4.
+    const auto abcTempo = mgl::importSong("X:1\nT:T\nM:4/4\nQ:1/4=2\nL:1/4\nK:C\nC D E F |]\n", ImportFormat::Abc);
+    if (!namesPlace(abcTempo, "mgl.time.tempo_range", "line 4,")) print(abcTempo);
+    CHECK(namesPlace(abcTempo, "mgl.time.tempo_range", "line 4,"));
     // (e) a note list with "meter":[4,3]: the refusal names /meter.
     const std::string note = R"({"tick":0,"dur":480,"pitch":67})";
     auto list = [&](const std::string& extra) {
