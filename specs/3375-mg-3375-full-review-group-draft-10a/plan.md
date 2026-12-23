@@ -15,7 +15,7 @@ pattern (added after the builder; nothing changes without the flag).
 studio CLI src/cli/studio/studio_adherence.cpp; MCP src/mcp/tools/evaluation_tools.cpp; Qt-free
 **Storage**: none (read only)
 **Testing**: CTest; extend tests/core_standalone/chord_fit_span_check.cpp (test `evaluation.chord_fit_span`) and add a
-CLI case to the `cli.r6_studio_adherence` program
+run to the `cli.r6_studio_adherence` script
 **Target Platform**: Windows x64 (record), Linux and macOS CI
 **Constraints**: default outputs byte-identical; onset values and the E29 0.5 line unchanged; no metric registry row
 **Scale/Scope**: about 2 h
@@ -46,7 +46,9 @@ symbol is printed as "" (no name is invented).
   segments, C true, G false, one bar each), `count_vs_time` (one whole-bar non-chord tone, eight eighth-note chord
   tones: time 0.5, count 8/9), `uncovered` (a note past the chord map: one segment with chord null), `sums` (segment
   ticks equal `spanChordFitByTrack` totals on every fixture of the file), `no_chords` (empty segments, count null).
-- `cli.r6_studio_adherence`: with `--segments` the keys appear; without it the output equals the stored fixture bytes.
+- `cli.r6_studio_adherence` (CMake script tests/cli/studio/adherence/r6_studio_adherence.cmake, goldens in
+  tests/fixtures/r6_adherence): one more run with `--segments` checks the keys; its existing golden comparisons keep
+  the default output byte-identical.
 - `mcp.r6_evaluate_adherence`: `segments: true` adds the keys; default unchanged.
 
 CTest regex: `^(evaluation\.chord_fit_span|cli\.r6_studio_adherence|mcp\.r6_evaluate_adherence|core\.r6_adherence_planted|backlog\.r8_359\.ac02|governance\.r6_studio_catalog_docs|governance\.r6_cli_parity)$`

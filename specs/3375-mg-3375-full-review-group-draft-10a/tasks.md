@@ -22,7 +22,7 @@ and every MIDI byte.
 **Independent test**: SC-001, SC-003, SC-004.
 
 - [ ] T004 [US1] Cases `held_e`, `uncovered`, `sums`, `no_chords` in tests/core_standalone/chord_fit_span_check.cpp (fixtures declare no tensions); planted fault "onset only".
-- [ ] T005 [US1] `--segments` in src/cli/studio/studio_adherence.cpp: call `addChordFitSegments` after the builder; input schema `segments` (boolean); output schema `chord_fit.segments`, `span_chord_tone_count`; text line "TRACK: segments N, chord tones by count X, by time Y". Case in the `cli.r6_studio_adherence` program: keys present with the flag; output bytes equal the stored fixture without it (planted fault "default changed").
+- [ ] T005 [US1] `--segments` in src/cli/studio/studio_adherence.cpp: call `addChordFitSegments` after the builder; input schema `segments` (boolean); output schema `chord_fit.segments`, `span_chord_tone_count`; text line "TRACK: segments N, chord tones by count X, by time Y". Case in tests/cli/studio/adherence/r6_studio_adherence.cmake (the `cli.r6_studio_adherence` script, which already compares the default output with the goldens in tests/fixtures/r6_adherence): one more run with `--segments` checks the keys; the existing golden comparisons catch planted fault "default changed".
 - [ ] T006 [US1] `segments` on evaluate.adherence in src/mcp/tools/evaluation_tools.cpp, keys under `instrument`; case in the `mcp.r6_evaluate_adherence` program.
 
 ## Phase 4: User Story 2 - count and duration side by side (P1)
