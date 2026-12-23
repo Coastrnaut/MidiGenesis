@@ -206,8 +206,8 @@ manuscript reports a constructed-error study over 9 fault families and 20 scores
 rejected (after one detector fix), including 20 of 20 stale-source and 20 of 20 protected-scope patches (R1 manuscript Section 3.2 and the deposit's detection report). But 3 of 20
 valid controls were also rejected, because grace-note dynamics changed in the MusicXML round trip. The R1 manuscript also reports a run with one live model on development tasks.
 None of the 73 scores the full SeraEdit pipeline produced had a measured non-target change. But the pipeline
-erroneously refused 34 of 110 executable tasks. It completed 63 of 110 tasks, against 72 when the model rewrote the whole score, and the author claims no gain in editing success. These numbers are from the R1 manuscript and have not been checked
-against the version of record. SeraEdit therefore measures the trade-off between protection and completion. X4 has no
+erroneously refused 34 of 110 executable tasks. It completed 63 of 110 tasks, against 72 when the model rewrote the whole score, and the author claims no gain in editing success. The counts of all invalid patches, valid controls, changed scores, refused and completed tasks are also in the published abstract;
+the fault families and the stale and protected cases are from the R1 manuscript and have not been checked against the published article. SeraEdit therefore measures the trade-off between protection and completion. X4 has no
 false-refusal or completion measure (manuscript Section 8.2, limitation 5). RC1 entry E06 later measured one narrow case: 0 of 300 allowed one-note edits beside a region lock were refused (Section 7.1). SeraEdit's protected scopes are declared
 per patch; we found no persistent lock state in its code. Like X4, its stale check has no stale-but-non-conflicting
 case. StruSpec's repair loop has a related guard: a repair is accepted only if every previously satisfied obligation
@@ -1892,7 +1892,7 @@ First-revision text (X1-X7), except Section 9.2a, which was added after the RC1 
    concurrent writers, crash recovery, studio or MCP path, no stale-but-non-conflicting edits, and no edits under
    locks that should have been accepted. RP-543 later sent 354 built edits that were late but shared no note with the first (24 songs, build a9fe87a1e0, not gated): all were refused, as designed.
 6. **No false-refusal measure.** We measured protection, not completion. SeraEdit's R1 manuscript reports measured
-   false refusals: 34 of 110 live-model tasks and 3 of 20 valid controls, the latter from an export limit (not checked against the version of record).
+   false refusals: 34 of 110 live-model tasks and 3 of 20 valid controls, the latter from an export limit (both numbers are also in the published abstract).
    IteraSong reports task completion. Our lack of either is a gap, not a strength. Refused proposals leave accepted
    state unchanged; this follows from deferred-update designs (Kung and Robinson 1981; Bernstein et al. 1987). It says
    nothing about how often valid work is refused.

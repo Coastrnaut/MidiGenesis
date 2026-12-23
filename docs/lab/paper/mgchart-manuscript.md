@@ -768,7 +768,7 @@ them is called an improvement or a quality gain.
 <!-- no §1.3 row: context for the metric audit, not a claim; src: research-lakh.md amendment 11 rule 3 (wording) -->
 
 **The corpus.** Released MIDI files from the Lakh MIDI Dataset and GigaMIDI were scored offline. The files stay outside
-every repository, and only aggregate statistics are kept, with the datasets' attribution. After every filter and
+every repository, and only aggregate statistics are kept, with the datasets' attribution. The Lakh MIDI Dataset (Raffel 2016) is under CC BY 4.0 and GigaMIDI (Lee et al. 2025) under CC BY-NC 4.0, for non-commercial research. For the Lakh files, artist names come from the Million Song Dataset (Bertin-Mahieux et al. 2011) and genre labels from the tagtraum annotations (Schreiber 2015) and Last.fm tags, both for non-commercial research only. After every filter and
 de-duplication, the combined corpus has 22,202 files in 7,315 artist groups. Spellings of one artist count as one group,
 and each group sits in one of five folds. Genres with enough files and artists get a range profile; the others are
 descriptive only. One rule was added after the artist counts were seen, and we disclose it as such (amendment 19): a
