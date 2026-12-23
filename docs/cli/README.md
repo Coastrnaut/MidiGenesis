@@ -755,7 +755,8 @@ without changing any file. Claude Code's own retry line (a user message with `is
 continuation. An answer that came after such a retry is held as `safety_retried` (code `factory.safety_retried`) when the arm
 allows no continuation or when model text came before the stop; `factory accept-retry --run DIR --cell N --author NAME
 --reply-sha256 SHA` lets a person accept it (it writes `acceptance.json`, schema `mg.factory.retry_acceptance/1`; until then
-`factory post` refuses with `factory.safety_retry_unaccepted`). With `allow_continuation` and no text before the stop it is an
+`factory post` refuses with `factory.safety_retry_unaccepted`, and `factory record event --attempt` and `factory record from-cell`
+refuse too; after it the song can be filed and its result event keeps the mark `safety_stop` with the person's name). With `allow_continuation` and no text before the stop it is an
 answer with the `safety_stop` block as its mark, under the usual join checks. Every cell with a `safety_stop` block counts once
 in the status count `safety_stopped`, and its bench part has `safety_stop: true`, so comparisons of arms can report it as its
 own group. A safety-stopped cell counts as refused.
@@ -2759,8 +2760,9 @@ midigenesis factory record event DIR --kind result --attempt ATTEMPT.json --file
 
 `--attempt` builds the result from the runner's attempt record (`mg.factory.attempt/1`): the reply hash, the model the
 route reported as serving the reply (`served_model`, with `served_by`, the route), the requested model from the header,
-the attempt file's sha256 and its order stamp. A named file must hold the reply. It refuses an attempt with no reply
-(`factory.record_attempt`) and a mock flag, cell, order or reply that disagree (`factory.record_attempt_mismatch`), and
+the attempt file's sha256 and its order stamp. A named file must hold the reply. Only a finished answer is taken: class `ok` with
+state `replied`, or class `safety_retried` that a person accepted with `factory accept-retry`. Every other class is refused by name
+(`factory.record_attempt`; the same rule holds for `factory record from-cell` and `factory post`). It also refuses a mock flag, cell, order or reply that disagree (`factory.record_attempt_mismatch`), and
 needs a version 2 record and `--kind result` without `--data` (exit 2).
 
 In a version 2 study record a `hand_edit` or `override` is refused (`factory.record_study_edit`); in other version 2

@@ -108,6 +108,8 @@ Text of the model that came before the stop is kept to read, named as incomplete
 1. **Given** a safety-stopped stream with model text before the stop, **When** it is recorded, **Then** the text is in
    `reply.txt`, the record's `safety_stop` block says `text_kept` true and `incomplete` true, no `joined.txt` is written,
    and `factory post` on it is refused with `factory.reply_incomplete`.
+2. **Given** the same attempt, **When** `factory record event --kind result --attempt` or `factory record from-cell` is asked,
+   **Then** it is refused, the message names the class, and nothing is filed.
 
 ---
 
@@ -134,8 +136,8 @@ reads it and accepts it.
 
 **Acceptance Scenarios**:
 
-1. **Given** a stream with a stopped first answer, Claude Code's retry line and a complete second answer, **When** a
-   factory cell records it, **Then** the state is `held`, the class `safety_retried`, the code `factory.safety_retried`,
+1. **Given** a stream with a stopped first answer, Claude Code's retry line and a complete second answer, in an arm that
+   allows no continuation or with model text before the stop (FR-017), **When** a factory cell records it, **Then** the state is `held`, the class `safety_retried`, the code `factory.safety_retried`,
    `reply.txt` holds the answer, nothing is joined, the record's `safety_stop` block names `retries` and `safety_stops`,
    and the next step says how to accept it.
 2. **Given** such a cell, **When** `factory post` is asked before acceptance, **Then** it is refused with
@@ -149,8 +151,9 @@ reads it and accepts it.
 
 - No result line and no retry message: the outcome is unknown (`cli.uncertain`), as today.
 - A result with is_error false and stop_reason `refusal`: unchanged, class `refused_by_model` (the model declined).
-- A retry message followed by a good final answer (is_error false): not a safety stop; held as `safety_retried` for a
-  person (US6), before the continuation rules.
+- A retry message followed by a good final answer (is_error false): not a safety stop; FR-017 decides: held as
+  `safety_retried` for a person (US6), or an answer with a mark.
+- A class that a later version adds: not filed and not built until it is named as a finished answer (FR-019).
 - A usage limit named in the same result (MG-4047) stays first, because it stops or pauses the whole run; the safety
   block is still recorded.
 - Void sessions (isolation rules), the API key source and a real model swap stay first, as today.
@@ -198,7 +201,8 @@ reads it and accepts it.
   its class is `safety_retried`, the sha256 is that of reply.txt and no acceptance exists; otherwise it refuses with
   `factory.accept_retry` and writes nothing. The attempt record never changes.
 - **FR-016**: Until it is accepted, `factory post` MUST refuse a `safety_retried` attempt with
-  `factory.safety_retry_unaccepted`; after it, post, import and status treat it as replied, accepted by the person.
+  `factory.safety_retry_unaccepted`; after it, post, import (`factory record event --attempt` and `factory record from-cell`)
+  and status treat it as replied, accepted by the person.
 - **FR-017**: Research's ruling of 2026-12-22 replaces FR-014's default: an ok answer after Claude Code's own retry is held
   as `safety_retried` when the arm allows no continuation, or when model text (thinking is no text) came before the stop;
   with `allow_continuation` and no text before the stop it is an answer marked by the `safety_stop` block (stops, retries,
@@ -208,6 +212,12 @@ reads it and accepts it.
 - **FR-018**: A second try that ends at the output token maximum (Claude Code's limit error after a retry line) MUST be held,
   class `safety_retry_limit_reached`, code `factory.safety_retry_limit_reached`, naming both reasons; the text that came is
   kept as incomplete, `factory post` refuses it and the rerun refuses it as in FR-008 (lead 2026-12-22, real case w471).
+- **FR-019**: `factory record event --kind result --attempt`, `factory record from-cell` and `factory post` MUST file or build
+  only a finished answer: class `ok` with state `replied`, or class `safety_retried` that a person accepted. Every other class,
+  one that the program does not know, and a record without a class MUST be refused with the class in the message, and nothing is
+  written. This replaces the list of refused classes and the state `held` of MG-3689 FR-005 (reader's finding, lead 2026-12-22).
+- **FR-020**: The song's result event, and the song header's `from_cell` part, MUST carry the mark of an answer that came after a
+  safety stop: `safety_stop` with `stops`, `retries`, `category` and, when a person accepted it, `accepted_by`.
 
 ### Key Entities
 
@@ -227,6 +237,8 @@ reads it and accepts it.
 - **SC-004**: 0 record files rewritten by `factory status`; every old-name case of the test folder is named, the other
   model case is not.
 - **SC-005**: In the studio test the send control is disabled after a safety stop and the status names the code.
+- **SC-006**: For each class that is no finished answer, one attempt made by the runner is refused by the import with its class
+  named and 0 result events written; an accepted second try is imported on both ways with its mark.
 
 ## Assumptions
 

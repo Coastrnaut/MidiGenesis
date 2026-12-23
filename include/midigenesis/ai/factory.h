@@ -169,6 +169,11 @@ Status acceptRetry(const std::filesystem::path& runDir, int cell, const std::str
 // factory.safety_retried, or an older code (cli.model_swap, cli.error_result, factory.cli_continued) whose stream.jsonl
 // shows a safety stop or Claude Code's retry line and replies of one model only (contract rule 4). Reads only.
 std::string safetyStopOf(const std::filesystem::path& runDir, int cell);
+// "" when the attempt (as withAcceptedJoin gives it) is a finished answer that may be filed as a song: class ok and replied, or
+// class safety_retried that a person accepted. Every other class, also one that is not known yet, is named with its reason.
+std::string unfinishedAnswer(const Json& attempt);
+// The mark of an answer that came after a safety stop, for the song's record: {stops, retries, category, accepted_by}; null without one.
+Json safetyMark(const Json& attempt);
 inline constexpr const char* kSafetyStopNext =
     "Claude's safety check stopped this request; it was not sent again. Write the brief differently in a new plan, or leave this song out.";
 
