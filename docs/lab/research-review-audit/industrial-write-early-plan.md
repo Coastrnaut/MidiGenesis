@@ -131,7 +131,7 @@ are missing; in song 46 one row has 33 steps, which looks like a miscount. With 
 13 and is a guess for one.
 **For the 20 new songs:** a song refused for this reason counts as refused in the main table. The repaired copy is shown beside it, never instead of it.
 
-## Amendment of 2026-12-22, 23:25 EST (before counting with it)
+## Amendment of 2026-12-22, 23:22 EST (before counting with it)
 
 **Seen when this was written:** the 15 songs that came back were exported and counted with the rules above, and the surprises and endings of all 15 were read. In one song (e27)
 five "sure" rows of rule 9a (bends with no note under them) turned out to have one common cause that no rule names. Nothing was counted for it in any other song, new or old.
