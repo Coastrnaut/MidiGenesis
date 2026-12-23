@@ -77,7 +77,7 @@ In 3/4, 4/4, 5/4 and 7/8 all 399 songs have the asked number. In compound metre 
 - The brief line is written as "Tempo: N bpm (felt)": `src/orchestration/factory_prompt.cpp:441`.
 - The format says "TEMPO: quarter notes per minute". The program counts it so (`docs/mgl/chart.md`, `header.tempo`).
 - The same source file has the missing sentence, lines 536 to 539: "Compound metre: each beat is a dotted quarter of 6 steps. Write TEMPO [N x 1.5] (the felt N bpm times 1.5)." It belongs to a block named `METRE`.
-- The funk sheet used here (checked: `funk-write-early-001-200`) holds only the blocks `BRIEF`, `FORMAT` and `EXAMPLE`. The `METRE` block is never sent: 0 of 456 requests contain "dotted quarter" or "Compound metre".
+- The funk sheets (`resources/factory/guides/harness-funk-prompt.md` on main, lines 4 to 21, and `funk-write-early-001-200`) hold only the blocks `BRIEF`, `FORMAT` and `EXAMPLE`. Only the program's other built-in sheet names `METRE` (line 38). Here it is never sent: 0 of 456 requests contain "dotted quarter" or "Compound metre".
 
 So the program's own meaning is the dotted quarter. By that meaning 27 of 51 compound songs (53% [38, 67]) run at two thirds of the asked speed; the writers could not know it. Open songs: 201, 215, 233, 237, 243, 264, 267, 279, 363, 557,
 610, 642, 889, 1102, 1298, 1456, 1550, 2014, 2047, 2053, 2058, 2059, 2104, 2137. (`song-faults-and-likeness.md` had 12 of 28 on an earlier, smaller list.)
@@ -123,6 +123,5 @@ Command: `midigenesis.exe midi-export w347-funk-001.mgchart --dialect funk --out
 - Whether anything is heard as asked; groove family; whether the given pocket and hook were used; whether the last hook differs from the first; the promises in the plan lines.
 - Whether "halfway through" is exact: the slow hook is searched between 25 and 80% of the song.
 - Whether a pickup leads into the key lift by rhythm. The rule only looks for a note of the new key in the beat before.
-- The old sheet's own block list: its file was not opened; its 244 requests lack the sentence.
 
 Work folder `C:/GIT/MidiGenesis-tmp/research-r/runs-31/`. sha256 (first 16) after amendment 1: `rules.py` 33782f3635fb3529, `count.py` bfb8706746365e45, `toytest.py` f26179dee1466bbf, `final.py` 43d36701527da731, `sample.py` 925f0cb8ab13e04b, `c2.json` c1d097f1f97dbbc3.
