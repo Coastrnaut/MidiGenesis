@@ -15,6 +15,7 @@
 #include "midigenesis/orchestration/expression_specialist.h"
 #include "midigenesis/orchestration/genre_specialist.h"
 #include "midigenesis/orchestration/harmony_specialist.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/orchestrator.h"
 #include "midigenesis/orchestration/percussion_specialist.h"
 #include "midigenesis/orchestration/revision_specialist.h"
