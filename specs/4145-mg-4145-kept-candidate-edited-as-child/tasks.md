@@ -27,7 +27,7 @@
 ## Phase 5: Polish
 
 - [X] T008 docs/cli/README.md row for `candidate edit`; tests/cli/studio/audit/coverage-map.json `"midigenesis_ws candidate": "legacy:legacy_ws"`
-- [ ] T009 Build, run `^backlog\.mg_4145\.`, then plant (a) keepEdit not called (b) the window and the command call `keep` with a scoped proposal made from the song head instead of `keepEdit` (no parent scope or locks) (I1); the child tests fail on (a), the lock and scope tests on (b)
+- [X] T009 Build, run `^backlog\.mg_4145\.`, then plant (a) keepEdit not called (b) the window and the command call `keep` with a scoped proposal made from the song head instead of `keepEdit` (no parent scope or locks) (I1); the child tests fail on (a), the lock and scope tests on (b)
 
 ## Dependencies
 
@@ -41,4 +41,4 @@ MVP is US2 (the command, smaller) or US1 first by priority; both before T009.
 
 - [X] T010 tests/cli/ws_provider/test_mg4145_candidate_edit_cli.cpp slot `commandLineLockSurfaceBranch` (backlog.mg_4145.fr006_fr008_lock_surface_branch): the child records tool person.edit and surface "command line"; the command is refused with ws.cli.in_use while another session holds the song's lock; `--branch` defaults to main; an unknown branch is refused; nothing kept on a refusal, per FR-006 and FR-008 (partial: only the tool name was asserted, the lock and the branch were not tested). Written 2026-12-23, not yet compiled
 - [X] T011 tests/gui/test_candidate_edit_child.cpp: Edit as child is not offered for a legacy candidate or on a read-only song (opened while another session holds the lock), per FR-007 (partial: only the damaged row is tested); written 2026-12-23 as slot `notOfferedLegacyReadOnly` (backlog.mg_4145.fr007_not_offered_legacy_read_only), not yet compiled
-- [ ] T012 The planted runs of T009 use the patches C:/GIT/MidiGenesis-tmp/spec-handover/planted-4145-no-keepedit.patch and planted-4145-no-scope.patch (no switch in product code, lead 2026-12-23)
+- [X] T012 The planted runs of T009 use the patches C:/GIT/MidiGenesis-tmp/spec-handover/planted-4145-no-keepedit.patch and planted-4145-no-scope.patch (no switch in product code, lead 2026-12-23)
