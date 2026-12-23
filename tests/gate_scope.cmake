@@ -131,7 +131,7 @@ set(MG_GATE_GOVERNANCE
     r6_citations_recount r8_citations_rule_parity)
 set(MG_GATE_DOCS
     artwork audit_fields audit_fields_selftest bench_field_name build_guide_commands_exist check check_negative
-    cli_runbook cli_runbook_selftest documented_commands_run guide_ai_composer guide_audit_facts
+    cli_runbook cli_runbook_selftest command_line_batches documented_commands_run guide_ai_composer guide_audit_facts
     guide_audit_facts_negative guide_developer_architecture guide_facts_negative guide_privacy_security
     ia_catalogue_view jargon_check jargon_check_negative jargon_check_selftest mgl_grammar_complete
     mgl_grammar_complete_negative online_offer_policy panel_reference panel_reference_negative r6_cli_cookbook_runs

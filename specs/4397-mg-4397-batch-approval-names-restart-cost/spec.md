@@ -64,7 +64,7 @@ Each half of the text matches what the program does.
 
 **Why this priority**: an approval text that promises something else misleads about money.
 
-**Independent Test**: a batch with a stand-in that leaves one song finished, one refused, one failed, one uncertain and one not tried; then start
+**Independent Test**: a batch with a stand-in that leaves one song finished, one held, one refused, one failed, one uncertain and one not tried; then start
 again, rerun, and plan again.
 
 **Acceptance Scenarios**:

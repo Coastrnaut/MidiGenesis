@@ -10,7 +10,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 The plan's fingerprint for one fixed batch, taken with a program from before this change, stands in the test, tests/cli/factory_ask.cmake
+- [x] T001 The plan's fingerprint for one fixed batch, taken with a program from before this change, stands in the test, tests/cli/factory_ask.cmake (two programs, drops 1996e5c352 and 751711186f, the same fingerprint: fingerprint-before.log)
 
 ## Phase 2: Foundational
 
