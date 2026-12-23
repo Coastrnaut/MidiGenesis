@@ -2481,6 +2481,12 @@ target_link_libraries(candidate_flow_check PRIVATE mg_core)
 mg_apply_flags(candidate_flow_check)
 add_test(NAME core.candidate_flow COMMAND mg_core_tests candidate_flow_check)
 set_tests_properties(core.candidate_flow PROPERTIES PASS_REGULAR_EXPRESSION "candidate_flow_check: OK" TIMEOUT 300)
+# MG-4186: a damaged kept candidate is named by number and code, the others stay usable, reading writes nothing.
+mg_test_program(mg_core_tests damaged_candidate_check core_standalone/damaged_candidate_check.cpp)
+target_link_libraries(damaged_candidate_check PRIVATE mg_core)
+mg_apply_flags(damaged_candidate_check)
+add_test(NAME backlog.mg_4186.ac03_nothing_deleted COMMAND mg_core_tests damaged_candidate_check)
+set_tests_properties(backlog.mg_4186.ac03_nothing_deleted PROPERTIES PASS_REGULAR_EXPRESSION "damaged_candidate_check: OK" TIMEOUT 300)
 
 # MG-3012: the proposal screen's apply answer (reason shown, nothing applied; Apply's codes, read-only).
 mg_test_program(mg_core_tests mg3012_apply_answer core/test_mg3012_apply_answer.cpp)

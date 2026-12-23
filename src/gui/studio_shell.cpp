@@ -2371,6 +2371,7 @@ void StudioShell::stepView(bool back) {
         w_->statusBar()->showMessage(back ? tr("There is no earlier view.") : tr("There is no later view."));
         return;
     }
+    const std::vector<StableId> held = roll_->gesture().selectedIds();  // MG-4127: before the scope changes back
     viewRestoring_ = true;
     (void)rollEditor_->setActiveTrack(to->activeTrack);  // a deleted track is refused: the active one stays
     roll::Viewport vp = roll_->unfoldedViewport();
@@ -2381,6 +2382,14 @@ void StudioShell::stepView(bool back) {
     vp.clampScroll();
     roll_->manualHorizontalNavigation();  // while playing, the view stays where the person went
     if (vp.validate().ok()) roll_->restoreUnfoldedViewport(vp);
+    // MG-4127: back at a place a finding was opened from, its notes are selected again, unless the person chose
+    // something else meanwhile (a held note that is not among them). Notes deleted or not editable here are left out.
+    if (!to->keptNotes.empty()) {
+        const bool chosenElse = std::any_of(held.begin(), held.end(), [&](StableId n) {
+            return std::find(to->keptNotes.begin(), to->keptNotes.end(), n) == to->keptNotes.end();
+        });
+        if (!chosenElse) roll_->adoptSelection(to->keptNotes);
+    }
     viewRestoring_ = false;
     viewHistory_.settle(shownPlace());
     scheduleViewSave();
@@ -2391,7 +2400,9 @@ void StudioShell::stepView(bool back) {
 void StudioShell::showPlace(int track, Tick tick, int pitch) {
     if (!roll_ || !rollEditor_ || !viewRest_) return;
     viewRest_->stop();
-    viewHistory_.visit(shownPlace());
+    shell::ViewPlace here = shownPlace();
+    here.keptNotes = roll_->gesture().selectedIds();  // MG-4127: the notes come back with this place
+    viewHistory_.visit(here);
     (void)showTopTab(shell::TopTab::Studio);
     if (workspace() != Workspace::Edit) (void)switchTo(Workspace::Edit, CommandSource::Button);
     const Composition& c = w_->document()->comp();
