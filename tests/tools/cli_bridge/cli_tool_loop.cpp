@@ -138,8 +138,10 @@ Stream readCliStream(const std::vector<std::string>& lines, const std::string& p
 }
 
 // MG-4116: the turn limit for a program that has no --max-turns: true at the line that ends the budget's last turn, when
-// every tool call of that turn has its result, or at the first line of a turn beyond it. MG-4433: shown() counts the
-// distinct tool uses read within the budget (a line that starts a turn beyond it counts nothing).
+// every tool call of that turn has its result, or at the first line of a turn beyond it. MG-4433: claim(name) lets a
+// bridge call through only against a tool use read within the budget that is the bridge's (mcp__mgcell__), has the same
+// name, has no result read yet and was not claimed before; a tool use that never reaches the bridge (Claude Code's own
+// tool, or one it refuses itself) gets its result without a call and so lets no other call through (reader SS fault 2).
 class TurnLimit {
 public:
     explicit TurnLimit(int budget) : budget_(budget) {}
@@ -158,20 +160,36 @@ public:
         for (const auto& b : e["message"]["content"].asArray()) {
             if (b["type"].asString() == "tool_use") {
                 open_.insert(b["id"].asString());
-                if (seen_.insert(b["id"].asString()).second) ++shown_;
+                const std::string name = b["name"].asString();
+                if (seen_.insert(b["id"].asString()).second && name.rfind(kPrefix, 0) == 0)
+                    unclaimed_[b["id"].asString()] = clip(name.substr(kPrefix.size()));
             }
-            if (b["type"].asString() == "tool_result") open_.erase(b["tool_use_id"].asString());
+            if (b["type"].asString() == "tool_result") {
+                open_.erase(b["tool_use_id"].asString());
+                unclaimed_.erase(b["tool_use_id"].asString());
+            }
         }
         return type == "user" && turns_ == budget_ && open_.empty();
     }
 
-    int shown() const { return shown_; }
+    bool claim(const std::string& name) {
+        const std::string want = clip(name);
+        for (auto it = unclaimed_.begin(); it != unclaimed_.end(); ++it)
+            if (it->second == want) {
+                unclaimed_.erase(it);
+                return true;
+            }
+        return false;
+    }
 
 private:
-    int budget_, turns_ = 0, shown_ = 0;
+    static std::string clip(const std::string& s) { return s.size() <= 64 ? s : s.substr(0, 64); }  // as the bridge's refused name
+    inline static const std::string kPrefix = cliToolName("");
+    int budget_, turns_ = 0;
     std::string message_;
     std::set<std::string> open_;  // tool calls of this turn without a result
     std::set<std::string> seen_;  // every tool use id read within the budget (MG-4433)
+    std::map<std::string, std::string> unclaimed_;  // bridge tool use id -> bare name, no result and no call yet (MG-4433)
 };
 
 }  // namespace
@@ -259,7 +277,9 @@ CliRun ProcessCliInvoker::run(const CliInvocation& inv, const std::function<void
                 break;
             }
         }
-        if (pump) pump();
+        // MG-4433 (reader SS, fault 1): with the runner's own turn limit, the bridge is served only while the program runs;
+        // a call held when it ends is never run, even when the last lines read show its tool use.
+        if (pump && (!inv.endAfterLine || p.state() == QProcess::Running)) pump();
         if (t.elapsed() > inv.wallClockMs) {
             out.timedOut = true;
             p.kill();  // our own child only
@@ -271,8 +291,9 @@ CliRun ProcessCliInvoker::run(const CliInvocation& inv, const std::function<void
     if (!out.endedByCaller && !buf.trimmed().isEmpty()) out.lines.push_back(buf.trimmed().toStdString());
     // A process ended by the caller gets no more answers: a call it sent after the limit stays unexecuted (MG-4116). Nor
     // does one ended at its wall-clock limit: the last drain may show more tool uses, and a held call must never be
-    // served once the runner has ended the program (MG-4433).
-    for (int i = 0; i < 5 && pump && !out.endedByCaller && !out.timedOut; ++i) pump();
+    // served once the runner has ended the program (MG-4433). With the runner's own turn limit there are no answers after
+    // the end at all: a program that ended by itself gets none either (MG-4433, reader SS fault 1).
+    for (int i = 0; i < 5 && pump && !inv.endAfterLine && !out.endedByCaller && !out.timedOut; ++i) pump();
     out.exitCode = p.exitStatus() == QProcess::NormalExit ? p.exitCode() : -1;
     return out;
 }
@@ -363,18 +384,16 @@ CliLoopOutcome runCliToolLoop(const ai::StructuredRequest& req, const std::vecto
         rec["argv"] = argv;
         CliInvocation inv{ro.program, args, dir.path().toStdString(), allowListedEnvironment(ro.extraEnv), prompt, ro.wallClockMs, {}};
         TurnLimit limit(budget);
-        int letThrough = 0;
         if (!ro.listsMaxTurns) {
             inv.endAfterLine = [&limit](const std::string& line) { return limit.reachedAt(line); };
-            // MG-4433: the order rule (specs/4433-mg-4433-turn-limit-order/contracts/order-rule.md). The n-th call or refused
-            // tool is answered only once the stream has shown n tool uses within the budget; until then it is held, so a
-            // call that arrives before its line, or after the budget's last turn, never runs. "list" is never held.
-            server.setHold([&limit, &letThrough](const Json& m) {
+            // MG-4433: the order rule (specs/4433-mg-4433-turn-limit-order/contracts/order-rule.md, amendments/001.md). A call
+            // or refused tool is answered only once the stream has shown its own tool use within the budget (TurnLimit::claim);
+            // until then it is held, so a call that arrives before its line, or after the budget's last turn, never runs.
+            // "list" is never held.
+            server.setHold([&limit](const Json& m) {
                 const std::string op = m["op"].asString();
                 if (op != "call" && op != "refused") return false;
-                if (letThrough >= limit.shown()) return true;
-                ++letThrough;  // answered at once by the server
-                return false;
+                return !limit.claim(m["name"].asString());  // let through: answered at once by the server
             });
         }
         // With the runner's own turn limit the bridge is served in short looks, so the output is read before the next call.
