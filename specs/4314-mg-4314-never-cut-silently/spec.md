@@ -142,6 +142,7 @@ The provider window, the payload view, the privacy summary and the public pages 
   data was replaced, or the whole request MUST be refused before the send.
 - **FR-002**: The refusal MUST carry the code `privacy.text_too_long`, and its message MUST name the size, the limit, that
   nothing was sent, and one thing the person can do.
+  The batch of the provider window keeps the code of its own refusals (`batch.privacy_refused`) and gives the same message.
 - **FR-003**: After this refusal the provider MUST have received no request, and nothing may be booked: no reservation, no
   cost, no counted call, no open call record.
 - **FR-004**: The limit MUST be 400,000 bytes for one message on every route that had 20,000 bytes. Routes with a limit of
