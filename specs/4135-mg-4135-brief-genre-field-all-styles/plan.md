@@ -1,113 +1,44 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: MG-4135 The genre field of a brief accepts every style the program lists
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `fix/brief-faults` | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+One function in the generators returns the ids of the program's genre profiles (the list the song flow already reports as available).
+The brief's genre check, the command line's brief option, the studio's brief genre list and the song flow's "available" list read it.
+An unknown genre is refused with that list.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 | **Dependencies**: mg_core generators (genre profiles), composer (brief), cli (brief options, studio song),
+gui (brief panel, Qt) | **Storage**: none (the stored value stays the id) | **Testing**: core check `brief_genre_check` (modes accepted,
+unknown, one-list, planted), the CLI script `brief_genre.cmake` (a brief file with "rock" through `midigenesis_ws compose`, `--preset rock`
+with a brief option through `midigenesis generate`), a case of tests/gui/test_brief_panel.cpp | **Target Platform**: Windows x64 of record,
+Linux and macOS | **Constraints**: Qt-free core; stored briefs keep their bytes | **Scope**: about 40 lines
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Qt-free core: the list lives in mg_core generators; only the brief panel (gui) reads it from Qt. PASS.
+- Offline default: nothing sent. PASS.
+- Fixture preservation: every genre a stored brief could name is still accepted; no hash changes. PASS.
+- Interfaces: the refusal message of `composer.brief.issue` for the genre field gains the list of ids. PASS.
 
-[Gates determined based on constitution file]
+Checked again after the design below: unchanged.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/generators/genre_profiles.h, src/generators/genre_profiles.cpp   genreProfileIds (the one list)
+src/composer/brief.cpp                       knownGenre and its issue text
+src/cli/brief_options.cpp                    --preset as the brief's genre
+src/cli/studio/studio_song.cpp               "available"
+src/gui/brief_panel.cpp                      the genre list
+tests/core_standalone/brief_genre_check.cpp, tests/cli/brief_genre.cmake, tests/gui/test_brief_panel.cpp
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Not changed on purpose: the simple compose page, the composer session window, the planner's prompt and the song templates (spec
+Assumptions).
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
