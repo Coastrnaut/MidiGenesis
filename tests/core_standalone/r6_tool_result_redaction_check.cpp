@@ -2,7 +2,7 @@
 // assistant turns) follow the same privacy path as the person's own text. Planted secrets of every category go through
 // PrivacyFilteredProvider to a recording provider; the recorded payload must contain none of them, JSON credential
 // fields become "[secret]" with the JSON still valid (a plain "token" field, a product revision token, is kept),
-// over-long answers (error answers included) are cut to the turn cap, and musical text is unchanged. Every planted
+// over-long answers (error answers included) go out whole under the limit (MG-4314), and musical text is unchanged. Every planted
 // value is invented for this test; nothing here is a real credential. No network, no Qt.
 #include "mg_test_main.h"
 
