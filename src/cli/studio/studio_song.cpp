@@ -648,6 +648,9 @@ R cmdSongCreate(Invocation& inv) {
     out["genre"] = genreBlock(in, genreUsed);
     if (out["genre"]["fallback_announced"].asBool() && (in.brief.genre || !in.planGenre.empty()))
         inv.warnings.push_back("genre '" + out["genre"]["requested"].asString() + "' was not honoured by the offline planner; it used '" + genreUsed + "'");
+    // MG-4136: a length the plan does not follow is announced: the stored brief's note, or bar counts not read as a length.
+    for (std::string note : {composer::readingNote(in.brief), composer::lengthNote(in.brief)})
+        if (!note.empty()) inv.warnings.push_back(note.rfind("note: ", 0) == 0 ? note.substr(6) : note);
     // MG-886: a tempo phrase of the prose that could not be used is announced, never defaulted silently.
     if (!in.brief.tempo)
         for (const composer::TempoPhrase& p : composer::tempoPhrasesNotUsed(in.brief.prompt))

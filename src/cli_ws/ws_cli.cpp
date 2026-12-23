@@ -1988,6 +1988,7 @@ int cmdCompose(Ctx& c, const Args& a) {
     std::string title = req.title, tempoNote;
     std::vector<std::string> unusedWords;  // MG-3110: words of the brief without effect on the song
     std::string readingNote;               // MG-3948 FR-007: an unmarked brief file whose readings differ
+    std::string lengthNote;                // MG-4136: bar counts of the text not read as the song's length
     if (a.has("preset") && !gen::findPreset(a.get("preset")))
         return refuse(c, {"ws.cli.usage", "unknown preset '" + a.get("preset") + "' (see: midigenesis presets)"}, kExitUsage);
     if (a.has("brief")) {
@@ -2002,6 +2003,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         title = req.title;
         unusedWords = composer::unusedBriefWords(brief.value(), a.has("preset") ? a.get("preset") : std::string());
         readingNote = composer::readingNote(brief.value());
+        lengthNote = composer::lengthNote(brief.value());  // MG-4136: the default length is said
     } else if (custom) {
         if (auto p = gen::findPreset(a.has("preset") ? a.get("preset") : req.preset); p.ok()) title = p.value().name + " song";
     }
@@ -2085,6 +2087,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         j["provider_calls"] = rep.calls;
         if (!tempoNote.empty()) j["tempo_note"] = tempoNote;
         if (!readingNote.empty()) j["reading_note"] = readingNote;
+        if (!lengthNote.empty()) j["length_note"] = lengthNote;
         if (!unusedWords.empty()) {
             j["unused_words"] = Json::array();
             for (const auto& w : unusedWords) j["unused_words"].push(Json(w));
@@ -2112,6 +2115,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         c.out << ")\n";
         if (!tempoNote.empty()) c.out << "note: " << tempoNote << "\n";
         if (!readingNote.empty()) c.out << readingNote << "\n";
+        if (!lengthNote.empty()) c.out << lengthNote << "\n";
         if (!unusedWords.empty()) c.out << unusedWordsLine(unusedWords) << "\n";
         c.out << "proposal on draft branch " << review << " (" << reviewHash.substr(0, 12) << "); main "
               << (mainUnchanged ? "unchanged" : "CHANGED") << "; no provider was contacted\n"
