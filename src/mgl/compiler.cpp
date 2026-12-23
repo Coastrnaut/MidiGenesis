@@ -8,11 +8,13 @@
 #include <cctype>
 #include <cmath>
 #include <cstdio>
+#include <iterator>
 #include <tuple>
 #include <map>
 #include <numeric>
 #include <optional>
 #include <set>
+#include <utility>
 
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/core/engine_record.h"
@@ -249,29 +251,74 @@ void reportUnrealized(const Document& doc, std::vector<Diagnostic>& ds) {
         note(ds, code, "STYLE " + *doc.style + " is recorded with the song and changes no note", "/style", tokenSpan(doc, "/style", doc.loc));
 }
 
+// The keys that the plan's TUNING gives a value for: semitones above the tonic.
+struct TunedKeys {
+    std::vector<int> steps;
+    int tonic = 0;
+};
+TunedKeys tunedKeys(const Document& doc) {
+    TunedKeys k;
+    k.steps = theory::findScale(doc.scale ? *doc.scale : doc.key ? doc.key->mode : KeySignature{}.scale)->intervals;
+    k.tonic = doc.key ? theory::pitchClassFromName(doc.key->tonic).value() : KeySignature{}.tonic;
+    if (doc.tuning->cents.size() != k.steps.size()) {  // one value for each semitone
+        k.steps.resize(12);
+        std::iota(k.steps.begin(), k.steps.end(), 0);
+    }
+    return k;
+}
+
+// The texts of the warnings that depend on the notes: compile gives them for the song it made, noteWarnings for a song that was edited
+// (MG-4262). `cadenceAbout` is how every wording of that warning begins; a fault or tuning text is empty when there is nothing to warn of.
+constexpr const char* kTuningBetweenCode = "mgl.compile.tuning_between";
+std::string tuningBetweenText(const Document& doc, const TunedKeys& keys, const Composition& c) {
+    int between = 0;
+    for (const Track& t : c.tracks)
+        if (t.channel != kPercussionChannel)
+            for (const Note& n : t.notes) between += std::find(keys.steps.begin(), keys.steps.end(), ((n.pitch - keys.tonic) % 12 + 12) % 12) == keys.steps.end();
+    if (between == 0) return {};
+    return std::to_string(between) + " note(s) lie between two degrees of TUNING " + doc.tuning->name + " and are placed in proportion between them";
+}
+using CadenceChecks = std::vector<std::pair<std::string, CadenceCheck>>;  // track name, result
+std::string cadenceFault(const CadenceChecks& checks) {
+    bool anyNote = false;
+    std::string missed;
+    for (const auto& [name, r] : checks) {
+        if (r != CadenceCheck::NoNote) anyNote = true;
+        if (r == CadenceCheck::Missed) missed += (missed.empty() ? "" : ", ") + name;
+    }
+    if (checks.empty() || (anyNote && missed.empty())) return {};
+    return anyNote ? "track " + missed + " misses the cadence target" : std::string("no pitched ENGINE track has a note in the cadence chord");
+}
+std::string cadenceAbout(const CadencePoint& cp, const Composition& c) {
+    std::string type = cp.type;
+    for (auto& ch : type) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+    return "CADENCE " + type + " at score bar " + std::to_string(c.timeMap.tickToBar(cp.start).bar + 1) + " is declared but not realised";
+}
+std::string voicingText(const HarmonyStmt& h) { return "harmony " + h.name + ": VOICING has no effect (no chord of three notes that start together has room for it)"; }
+
+// The lowest and highest key of a track: its REGISTER, else the range of its instrument.
+std::pair<int, int> keyRange(const TrackStmt& ts, const std::string& instrument, TrackRole role) {
+    const auto inst = theory::findInstrument(instrument);
+    const theory::InstrumentProfile prof = inst.ok() ? inst.value() : theory::defaultInstrumentFor(role);
+    if (ts.registerLow && ts.registerHigh) {
+        const auto lo = pitchToMidi(*ts.registerLow), hi = pitchToMidi(*ts.registerHigh);
+        if (lo.ok() && hi.ok()) return {lo.value(), hi.value()};
+    }
+    return {prof.low, prof.high};
+}
+
 // MG-1424: keeps the shifts of the plan's tuning with the song; compositionToSmf plays them. False when a MIDI file has too few channels.
 bool recordTuning(const Document& doc, Composition& c, std::vector<Diagnostic>& ds) {
     const SourceLocation at = tokenSpan(doc, "/tuning", doc.loc);
-    const auto scale = theory::findScale(doc.scale ? *doc.scale : doc.key ? doc.key->mode : KeySignature{}.scale);
-    const int tonic = doc.key ? theory::pitchClassFromName(doc.key->tonic).value() : KeySignature{}.tonic;
-    std::vector<int> steps = scale->intervals;
-    if (doc.tuning->cents.size() != steps.size()) {  // one value for each semitone
-        steps.resize(12);
-        std::iota(steps.begin(), steps.end(), 0);
-    }
-    c.metadata[midi::kTuningMetadata] = midi::tuningText(midi::tuningFromTable(doc.tuning->name, doc.tuning->cents, steps, tonic));
+    const TunedKeys keys = tunedKeys(doc);
+    c.metadata[midi::kTuningMetadata] = midi::tuningText(midi::tuningFromTable(doc.tuning->name, doc.tuning->cents, keys.steps, keys.tonic));
     if (const int needed = midi::tunedChannelsNeeded(c); needed > midi::kMelodicChannels) {
         error(ds, "mgl.compile.tuning_channels", "TUNING " + doc.tuning->name + " needs " + std::to_string(needed) + " melodic channels, but a MIDI file has " +
               std::to_string(midi::kMelodicChannels), "/tuning", at, "use fewer melodic tracks, or fewer different notes at the same time");
         return false;
     }
-    int between = 0;
-    for (const Track& t : c.tracks)
-        if (t.channel != kPercussionChannel)
-            for (const Note& n : t.notes) between += std::find(steps.begin(), steps.end(), ((n.pitch - tonic) % 12 + 12) % 12) == steps.end();
-    if (between > 0) {
-        note(ds, "mgl.compile.tuning_between", std::to_string(between) + " note(s) lie between two degrees of TUNING " + doc.tuning->name + " and are placed in proportion between them",
-             "/tuning", at, "give 12 values, one for each semitone, to place them yourself");
+    if (const std::string between = tuningBetweenText(doc, keys, c); !between.empty()) {
+        note(ds, kTuningBetweenCode, between, "/tuning", at, "give 12 values, one for each semitone, to place them yourself");
         ds.back().severity = Severity::Warning;
     }
     note(ds, "mgl.compile.tuning_export_only", "TUNING " + doc.tuning->name + " is played by the exported MIDI, on a synthesizer that follows pitch bend; the built-in sound plays the usual semitones", "/tuning", at);
@@ -580,6 +627,50 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     return r;
 }
 
+// noteWarnings of a plan whose GENRE has filled what was open.
+std::vector<NoteWarning> filledNoteWarnings(const Document& doc, const Composition& song) {
+    std::vector<NoteWarning> out;
+    const auto tl = buildTimeline(doc);
+    if (!tl.ok()) return out;
+    const auto arranged = compileArrangement(doc, *tl.timeline);
+    const auto harmony = realizeHarmony(doc, *tl.timeline);
+    if (!arranged.ok() || !harmony.ok()) return out;
+    const Arrangement& a = *arranged.arrangement;
+    const std::vector<CadencePoint> cadences = cadencePoints(doc, harmony.spans);
+    std::vector<CadenceChecks> checks(cadences.size());
+    std::map<std::size_t, std::size_t> voiced;  // per harmony with VOICING that a chord track plays: its chords in that shape
+    for (const ArrangementCell& cell : a.cells) {
+        if (cell.muted || cell.engine.empty()) continue;
+        const ArrangementTrack& at = a.tracks[cell.track];
+        const ArrangementSection& sec = a.sections[cell.section];
+        const auto track = std::find_if(song.tracks.begin(), song.tracks.end(), [&](const Track& t) { return t.name == at.name; });
+        std::vector<Note> notes;
+        if (track != song.tracks.end())
+            std::copy_if(track->notes.begin(), track->notes.end(), std::back_inserter(notes), [&](const Note& n) { return n.start >= sec.startTick && n.start < sec.endTick; });
+        if (at.role != TrackRole::Drums && at.role != TrackRole::Percussion)
+            for (std::size_t i = 0; i < cadences.size(); ++i)
+                if (cadences[i].start >= sec.startTick && cadences[i].start < sec.endTick)
+                    checks[i].push_back({at.name, cadenceMet(notes, cadences[i], at.role, sec.endTick)});
+        if (!followsVoicing(at.role)) continue;
+        const auto [low, high] = keyRange(doc.tracks[cell.track], at.instrument, at.role);
+        for (std::size_t i = 0; i < doc.harmonies.size(); ++i)
+            if (const HarmonyStmt& h = doc.harmonies[i]; h.voicing && h.name == sec.harmony.value_or("main")) {
+                std::vector<Note> shaped = notes;  // a chord that already has the shape counts as shaped
+                voiced[i] += applyVoicing(shaped, *h.voicing, low, high);
+            }
+    }
+    for (std::size_t i = 0; i < cadences.size(); ++i) {
+        const std::string about = cadenceAbout(cadences[i], song), fault = cadenceFault(checks[i]);
+        out.push_back({kNoEffectCode, about, fault.empty() ? "" : about + ": " + fault});
+    }
+    for (const auto& [i, chords] : voiced) {
+        const std::string text = voicingText(doc.harmonies[i]);
+        out.push_back({kNoEffectCode, text, chords > 0 ? "" : text});
+    }
+    if (doc.tuning) out.push_back({kTuningBetweenCode, "", tuningBetweenText(doc, tunedKeys(doc), song)});
+    return out;
+}
+
 CompileResult compileGenre(const Document& doc, const CompileOptions& options) {
     std::vector<Diagnostic> genreNotes;
     const auto filled = applyGenreDefaults(doc, genreNotes);
@@ -676,7 +767,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
     std::vector<bool> hasMaterial(doc.tracks.size(), false);
     const std::vector<CadencePoint> cadences = cadencePoints(doc, harm.spans);  // research mismatch item 14
     // MG-673 (R6-013): per cadence point, the check of every pitched ENGINE cell that plays it (track name, result).
-    std::vector<std::vector<std::pair<std::string, CadenceCheck>>> cadenceChecks(cadences.size());
+    std::vector<CadenceChecks> cadenceChecks(cadences.size());
     std::vector<std::vector<CadenceTrackEvidence>> cadenceTracks(cadences.size());  // MG-2639: the same checks with their notes
     std::map<std::size_t, std::size_t> voicedChords;  // MG-1518: per harmony with VOICING that a chord track plays
     std::size_t total = 0, clipped = 0;
@@ -735,14 +826,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
             in.role = at.role;
             in.startBar = tl.scoreBar(sec.startBar);
             in.bars = sec.bars;
-            auto inst = theory::findInstrument(at.instrument);
-            const theory::InstrumentProfile prof = inst.ok() ? inst.value() : theory::defaultInstrumentFor(at.role);
-            in.low = prof.low;
-            in.high = prof.high;
-            if (ts.registerLow && ts.registerHigh) {
-                auto lo = pitchToMidi(*ts.registerLow), hi = pitchToMidi(*ts.registerHigh);
-                if (lo.ok() && hi.ok()) { in.low = lo.value(); in.high = hi.value(); }
-            }
+            std::tie(in.low, in.high) = keyRange(ts, at.instrument, at.role);
             in.params = cell.params;
             if (familyPick) {  // MG-897: the substitute keeps only the parameters it declares, clamped (the MG-636 rule)
                 std::map<std::string, double> kept;
@@ -1107,25 +1191,13 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
     // MG-673 (R6-013): a cadence point played by pitched ENGINE tracks where none has a note in the cadence chord, or
     // where a track with a note there misses its target, is declared but not realised (warning; exit code unchanged).
     for (std::size_t ci = 0; ci < cadences.size(); ++ci) {
-        const auto& checks = cadenceChecks[ci];
-        if (checks.empty()) continue;
-        bool anyNote = false;
-        std::string missed;
-        for (const auto& [name, r] : checks) {
-            if (r != CadenceCheck::NoNote) anyNote = true;
-            if (r == CadenceCheck::Missed) missed += (missed.empty() ? "" : ", ") + name;
-        }
-        if (anyNote && missed.empty()) continue;
+        const std::string fault = cadenceFault(cadenceChecks[ci]);
+        if (fault.empty()) continue;
         const CadencePoint& cp = cadences[ci];
         std::size_t hi = 0;
         while (hi < doc.harmonies.size() && doc.harmonies[hi].name != cp.harmony) ++hi;
         if (hi == doc.harmonies.size()) continue;
-        std::string type = cp.type;
-        for (auto& ch : type) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
-        const std::string reason = !anyNote ? std::string("no pitched ENGINE track has a note in the cadence chord")
-                                            : "track " + missed + " misses the cadence target";
-        note(ds, kNoEffectCode, "CADENCE " + type + " at score bar " + std::to_string(c.timeMap.tickToBar(cp.start).bar + 1) + " is declared but not realised: " + reason,
-             idx("harmonies", hi) + "/cadences", doc.harmonies[hi].loc,
+        note(ds, kNoEffectCode, cadenceAbout(cp, c) + ": " + fault, idx("harmonies", hi) + "/cadences", doc.harmonies[hi].loc,
              "give a pitched ENGINE track notes in the cadence bar and a register that holds the cadence target");
         ds.back().severity = Severity::Warning;
     }
@@ -1136,7 +1208,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
             voicingHeard = true;
         } else {
             const HarmonyStmt& h = doc.harmonies[hi];
-            note(ds, kNoEffectCode, "harmony " + h.name + ": VOICING has no effect (no chord of three notes that start together has room for it)",
+            note(ds, kNoEffectCode, voicingText(h),
                  idx("harmonies", hi) + "/voicing", h.loc, "widen the REGISTER of a chord track, or choose an engine that plays whole chords");
             ds.back().severity = Severity::Warning;
         }
@@ -1555,6 +1627,12 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
     return out;
 }
 }  // namespace
+
+std::vector<NoteWarning> noteWarnings(const Document& plan, const Composition& song) {
+    std::vector<Diagnostic> notes;
+    const auto filled = applyGenreDefaults(plan, notes);
+    return filledNoteWarnings(filled ? *filled : plan, song);
+}
 
 Result<midi::doc::BarScope> planCellBars(const Document& doc, const std::string& track, const std::string& section) {
     using R = Result<midi::doc::BarScope>;

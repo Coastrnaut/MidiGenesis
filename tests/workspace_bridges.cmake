@@ -110,6 +110,12 @@ foreach(_case IN ITEMS list song_report one_section locked_track tools_song tool
     add_test(NAME core.engine_that_played.${_case} COMMAND mg_core_tests engine_that_played_check ${_case})
     set_tests_properties(core.engine_that_played.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "engine_that_played_check ${_case}: OK" TIMEOUT 600)
 endforeach()
+# MG-4262: the warnings that depend on the notes, from a song that was edited (Qt-free).
+mg_test_program(mg_core_tests note_warnings_check core_standalone/note_warnings_check.cpp)
+target_link_libraries(note_warnings_check PRIVATE mg_core)
+mg_apply_flags(note_warnings_check)
+add_test(NAME core.note_warnings COMMAND mg_core_tests note_warnings_check)
+set_tests_properties(core.note_warnings PROPERTIES PASS_REGULAR_EXPRESSION "note_warnings_check: OK" TIMEOUT 300)
 # MG-4278: the callers of the compiler that read only its errors name the engine that played (Qt-free).
 mg_test_program(mg_core_tests engine_callers_check core_standalone/engine_callers_check.cpp)
 target_link_libraries(engine_callers_check PRIVATE mg_mcp mg_core)

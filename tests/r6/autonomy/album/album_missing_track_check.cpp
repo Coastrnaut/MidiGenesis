@@ -7,6 +7,7 @@
 //  - other_stop: a run that stopped for another reason keeps that reason. all: every track is missing.
 //  - repaired: a repair of the song loop that gives the silent bass its notes takes the warning away; kept: a repair that
 //    is not taken leaves it, and so does a repair of another part.
+//  - renewed: a repair that writes some bars again takes the warning about a cadence away or brings it, for these bars only.
 // The runs of `missing` and after start with a bad text on purpose: AutonomousAlbum::run leaves the check to its callers.
 // Usage: r6_album_missing_track_check <repo root>.
 #include "mg_test_main.h"
@@ -178,6 +179,75 @@ void checkRepairs() {
     }
 }
 
+// Eight bars that end twice on C, in bar 4 and in bar 8. The loop repairs the lead in bars 1-4, because it is above `bound`; the repair
+// is planted: one long note in each bar.
+std::vector<std::string> cadenceWarnings(const std::vector<std::string>& all) {
+    std::vector<std::string> out;
+    for (const std::string& w : all)
+        if (w.find("CADENCE") != std::string::npos) out.push_back(w);
+    return out;
+}
+std::vector<std::string> warningsAfterRepair(const std::string& leadRegister, int bound, const std::vector<int>& planted, std::vector<std::string>& before) {
+    const std::string text = "MGL 1\nKEY C_MAJOR\nTEMPO 100\nSECTION A 4 BARS\nSECTION B 4 BARS\nHARMONY { I | IV | V | I; CADENCE AUTHENTIC }\n"
+                             "TRACK BASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER G1..G3 }\n"
+                             "TRACK LEAD { ENGINE contour_arch; ROLE LEAD; REGISTER " + leadRegister + " }\n";
+    auto parsed = mgl::parseText(text);
+    if (!parsed.ok()) return {"no plan"};
+    const auto first = mgl::compile(*parsed.document, mgl::CompileOptions{});
+    std::vector<std::string> warned;
+    for (const auto& d : first.diagnostics)
+        if (d.severity == mgl::Severity::Warning) warned.push_back(d.code + ": " + d.message);
+    before = cadenceWarnings(warned);
+    World w;
+    LoopOptions o;
+    o.planText = text;
+    o.brief.emplace();
+    o.brief->tempo = 100.0;
+    o.located = {LocatedConstraint{"LEAD", 1, 4, "max_pitch", bound, 0, 0}};
+    o.maxIterations = 1;
+    o.candidateHook = [&](mgl::Project& song, int) {
+        for (Track& t : song.score.tracks) {
+            if (t.name != "LEAD") continue;
+            const Tick end = song.score.timeMap.barToTick(4);
+            std::erase_if(t.notes, [&](const Note& n) { return n.start < end; });
+            for (std::size_t bar = 0; bar < planted.size(); ++bar) {
+                Note n;
+                n.id = song.score.allocateId();
+                n.start = song.score.timeMap.barToTick(static_cast<int>(bar));
+                n.duration = song.score.timeMap.barToTick(static_cast<int>(bar) + 1) - n.start;
+                n.pitch = planted[bar];
+                t.notes.push_back(n);
+            }
+            t.sortEvents();
+        }
+    };
+    auto run = w.loop->run(w.session, o);
+    if (!run.ok()) return {run.error().message};
+    const bool taken = std::any_of(run->steps.begin(), run->steps.end(), [](const LoopStep& s) { return s.kind == "select" && s.code.empty(); });
+    if (!taken) return {"the repair was not taken: " + run->toJson().dump()};
+    return cadenceWarnings(run->songWarnings());
+}
+
+void checkRenewed() {
+    const auto missed = [](int bar) {
+        return "mgl.compile.no_effect: CADENCE AUTHENTIC at score bar " + std::to_string(bar) + " is declared but not realised: track LEAD misses the cadence target";
+    };
+    const auto all = [](const std::vector<std::string>& w) {
+        std::string s;
+        for (const auto& x : w) s += x + " | ";
+        return s;
+    };
+    // The lead has no C in its register, so both ends are missed; the planted bars end on C.
+    std::vector<std::string> before;
+    auto after = warningsAfterRepair("C#4..A#4", 60, {60, 60, 59, 60}, before);
+    expect(before == std::vector<std::string>{missed(4), missed(8)}, "renewed: both ends are missed at first", all(before));
+    expect(after == std::vector<std::string>{missed(8)}, "renewed: the repaired end is not warned of", all(after));
+    // The lead reaches both ends; the planted bars end on G.
+    after = warningsAfterRepair("C4..C6", 59, {55, 57, 55, 55}, before);
+    expect(before.empty(), "renewed: no warning at first", all(before));
+    expect(after == std::vector<std::string>{missed(4)}, "renewed: the end that the repair misses is warned of", all(after));
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_album_missing_track_check, int argc, char** argv) {
@@ -190,6 +260,7 @@ MG_TEST_MAIN_ARGS(r6_album_missing_track_check, int argc, char** argv) {
     checkMissing();
     checkOthers();
     checkRepairs();
+    checkRenewed();
     if (failures == 0) std::puts("r6_album_missing_track: OK");
     return failures == 0 ? 0 : 1;
 }

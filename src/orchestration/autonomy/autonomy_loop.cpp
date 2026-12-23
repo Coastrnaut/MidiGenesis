@@ -57,6 +57,20 @@ std::vector<std::string> otherWarnings(const mgl::CompileResult& compiled) {
     return out;
 }
 
+// MG-4262: a repair wrote some bars of `before` again and gave `after`, a song of the same plan. The warnings that depend on the notes are
+// said anew where the repair changed them; every other warning stays as it was.
+void renewNoteWarnings(std::vector<std::string>& warnings, const mgl::Document& plan, const Composition& before, const Composition& after) {
+    const auto was = mgl::noteWarnings(plan, before), now = mgl::noteWarnings(plan, after);
+    for (std::size_t i = 0; i < std::min(was.size(), now.size()); ++i) {
+        if (was[i].message == now[i].message) continue;
+        const std::string start = now[i].code + ": " + now[i].about;
+        const auto same = [&](const std::string& w) { return w.rfind(start, 0) == 0; };
+        const auto place = std::find_if(warnings.begin(), warnings.end(), same) - warnings.begin();
+        std::erase_if(warnings, same);
+        if (!now[i].message.empty()) warnings.insert(warnings.begin() + place, now[i].code + ": " + now[i].message);
+    }
+}
+
 std::string twoDigits(std::size_t i) {
     char buf[8];
     std::snprintf(buf, sizeof buf, "%02u", static_cast<unsigned>(i));
@@ -824,6 +838,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         std::optional<mgl::Project> cand;
         std::vector<std::string> candWarnings;  // MG-4262: what the compiler says about the candidate
         std::vector<gen::EngineSwap> candSwaps;
+        bool someBars = false;  // the candidate is the current song with some bars written again
         if (o.providerRepairs) {
             repairStep.action = "mock_repair";
             std::string text, code;
@@ -882,6 +897,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
                     auto ha = spanHash(window, pr.plan, pr.score);
                     if (!hb.ok() || !ha.ok() || hb.value() != ha.value()) repairStep.code = "span_leak";
                     else cand = std::move(pr);
+                    someBars = true;
                     candWarnings = current.warnings;
                     candSwaps = current.engineSwaps;
                     gen::writeOverEngineSwaps(candSwaps, fault->track, fault->fromBar, fault->toBar, r.engineSwaps);
@@ -889,6 +905,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
             }
         }
         if (cand && o.candidateHook) o.candidateHook(*cand, i);
+        if (cand && someBars) renewNoteWarnings(candWarnings, current.project.plan, current.project.score, cand->score);
         {
             LoopStep& s = addStep(i, "repair");
             s.action = repairStep.action;
