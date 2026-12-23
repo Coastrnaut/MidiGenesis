@@ -150,8 +150,8 @@ record text.
 - **FR-004**: When the estimate leaves the asked key and any condition of FR-002 fails, the field MUST break as today, and the
   edit MUST be rejected with `orch.recheck.broken` naming key.
 - **FR-005**: Whenever the estimate leaves the asked key during an edit under `scale_share_v2`, the re-check record MUST hold
-  a key detail with: the rule, the estimate before and after, the margin of each (empty when the estimate gives none), the
-  share of note time inside the asked scale before and after, the declared key before and after, and the outcome (`warning` or
+  a key detail with: the rule, the estimate before and after, the margin of each (null when the estimate gives none), the
+  share of note time inside the asked scale before and after (null when it cannot be measured), the declared key before and after, and the outcome (`warning` or
   `rejected`) with its reason.
 - **FR-006**: The autonomous loop's re-check step MUST use the configured rule, record the key detail of FR-005 as
   `key_check` and the warning as `warning` in the step, keep the step's reason `kept` when nothing broke, and continue to
@@ -192,13 +192,16 @@ record text.
 ## Assumptions
 
 - "Without being asked" means: the declared key after the edit is neither the declared key before it nor the asked key.
+  The declared key "equals the asked key" when it has the asked tonic and the same scale pitch-class set (so a C ionian
+  declaration equals an asked C major).
 - The rule changes only the case that `estimate_v1` would reject; an edit kept by `estimate_v1` stays kept. Widening the
   re-check (for example rejecting a lowered share when the estimate did not move) is out of scope.
 - Note time is the notes' duration in ticks; the bass is not weighted twice (the estimate's own bass weight stays inside the
   estimate). Drums and percussion tracks are left out.
 - The loop's selection still compares the loop's own checks, whose key check is the estimate (frozen by FR-010). A kept edit
   can therefore still lose the selection; that is reported as an open point, not changed here.
-- Research paths: E29 runs `studio auto run`; E31/E32 run `studio auto album`, whose loop takes the default rule. Their
+- Research paths: `studio lab critique-loop` gives the critique iteration no brief, so it has no re-check (E56's A4
+  re-derivation is not affected). E29 runs `studio auto run`; E31/E32 run `studio auto album`, whose loop takes the default rule. Their
   recorded results are files and do not change. A rerun that must reproduce the old behaviour names `estimate_v1`; giving the
   album command the same option is left to a later id and reported.
 - The revision arms (`studio auto revise`) call the same re-check and take the default rule; their file belongs to another
