@@ -108,8 +108,8 @@ QAction* ContextAiActions::toolbarAction(ContextActionKind kind) const {
     return kind == ContextActionKind::Regenerate ? regenerate_ : kind == ContextActionKind::Vary ? vary_ : revise_;
 }
 
-void ContextAiActions::setProviderSeam(ContextProviderSeam seam, QString profile, QString model, bool mock) {
-    provider_ = ContextProviderInfo{std::move(seam), std::move(profile), std::move(model), mock};
+void ContextAiActions::setProviderSeam(ContextProviderSeam seam, QString profile, QString model, bool mock, QString unavailable) {
+    provider_ = ContextProviderInfo{std::move(seam), std::move(profile), std::move(model), mock, std::move(unavailable)};
 }
 
 void ContextAiActions::post(const QString& text) {

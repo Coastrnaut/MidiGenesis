@@ -406,14 +406,7 @@ void TestMg4048VaryKeepsPaid::everyAction(bool local) {
 
     auto* acts = w->findChild<ContextAiActions*>("contextAiActions");
     QVERIFY(acts);
-    if (local) {
-        // Contextual AI actions are bound to the Claude route only; with a connected local model they offer the offline
-        // engine and nothing reaches the model (an open scope question for the lead, not part of this fix).
-        QVERIFY(!acts->providerAvailable());
-        QCOMPARE(adapter->calls.load(), 0);
-        qInfo("mg4048 binding (local): contextual actions offer the offline engine only; 0 MOCK requests");
-        return;
-    }
+    // MG-4165: a connected local model is offered to the contextual actions as Claude is (it was offline only).
     QVERIFY(acts->providerAvailable());
     const Composition stored = svc->snapshot("main").value().envelope.score;
     std::vector<StableId> bass;

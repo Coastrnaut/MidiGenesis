@@ -50,7 +50,8 @@ public:
     ContextActionDialog* runFromToolbar(orch::ContextActionKind action);
     ContextActionDialog* lastDialog() const { return lastDialog_; }
 
-    void setProviderSeam(orch::ContextProviderSeam seam, QString profile, QString model, bool mock);
+    // MG-4165: `unavailable` is shown in the action window when there is no seam.
+    void setProviderSeam(orch::ContextProviderSeam seam, QString profile, QString model, bool mock, QString unavailable = {});
     bool providerAvailable() const { return static_cast<bool>(provider_.seam); }
     QString statusText() const { return status_; }
 
