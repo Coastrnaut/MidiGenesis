@@ -15,6 +15,22 @@ DENSITY and VARIATION, and engine PARAM values, compiles each, and lists the val
 REGISTER, and its output does not say which settings it left out, so a person reads "no range" for REGISTER as "REGISTER
 matters".
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which register moves are tried: the even steps the other settings use, or every semitone? → A: Every whole semitone
+  from -6 to +6 (13 values, 0 being the plan's own REGISTER). The even steps over -6..6 would skip -3 and +3, so a range
+  "from -4 to 4" would claim moves that were never compiled.
+- Q: What counts as one REGISTER move? → A: Both ends move together by the same number of semitones (the span stays); a
+  move that puts an end below MIDI 0 or above 127 is not compiled and counts as "other notes", so the range stops there.
+- Q: Does a track's REGISTER count against the limit of 40 numbers? → A: Yes, as one number, listed after that track's
+  DENSITY, VARIATION and PARAM numbers and before its IN overrides; numbers beyond the limit are counted as today.
+- Q: Which words does the `not tried` line hold? → A: A fixed list that describes the command: every keyword the grammar's
+  keyword table (docs/mgl/grammar.md) marks as a TRACK item, a SECTION item or an IN override, plus KEY, METER, PICKUP, PPQ
+  and TEMPO, less DENSITY, ENERGY, PARAM, REGISTER, TENSION and VARIATION; the test derives the expected list from the
+  table, so a keyword added to the grammar later fails the test until it is tried or named.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - REGISTER is tried (Priority: P1)
@@ -32,7 +48,7 @@ giving the moves (in semitones) that keep the same notes, when there are any.
 1. **Given** a plan whose track register can move by one semitone without changing a note, **When** the command runs,
    **Then** its output has one line `track T REGISTER L..H moved by semitones 0: the same notes from A to B (N values tried)`
    with A < 0 or B > 0.
-2. **Given** a track without REGISTER (both ends), **When** the command runs, **Then** no REGISTER line is printed for it.
+2. **Given** a track without REGISTER, **When** the command runs, **Then** no REGISTER line is printed for it.
 3. **Given** the planted command that leaves REGISTER out, **When** the test runs, **Then** it fails.
 
 ### User Story 2 - The settings not tried are named (Priority: P1)
@@ -54,16 +70,19 @@ giving the moves (in semitones) that keep the same notes, when there are any.
 
 ### Edge Cases
 
-- A register moved past MIDI 0 or 127 is not tried (that value does not compile and counts as "other notes").
-- A track with only one end of REGISTER keeps its instrument range; it is not tried.
-- More numbers than the limit (40): REGISTER counts as one number per track and is left over like the others, with the count.
+- A register moved past MIDI 0 or 127 is not compiled; it counts as "other notes", so the range stops before it.
+- A track without REGISTER keeps its instrument's range; it has no REGISTER line (the grammar gives REGISTER only with both
+  ends).
+- More numbers than the limit (40): REGISTER counts as one number per track, after the track's other numbers and before its
+  IN overrides, and is left over like the others, with the count.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: For each track with both REGISTER ends, the command MUST try moving both ends by -6..+6 semitones (11 values
-  over the range, the own value 0 included, each a whole semitone) and report the range of moves with the same notes.
+- **FR-001**: For each track with a REGISTER, the command MUST try moving both ends together by every whole semitone from
+  -6 to +6 (13 values, the own value 0 included) and report the range of moves around 0 with the same notes; a move that
+  puts an end outside MIDI 0..127 is not compiled and ends the range.
 - **FR-002**: The REGISTER line MUST read `track T REGISTER L..H moved by semitones 0: the same notes from A to B (N values
   tried)`.
 - **FR-003**: The output MUST end with one line `not tried: ` and the settings it does not try, comma-separated, in
