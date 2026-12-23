@@ -157,6 +157,27 @@ std::string recordProblem(const fs::path& root, const RecordTamper& tamper) {
         if (r["check"]["accepted"].asBool(true)) return "the refused chart was accepted: " + r["check"].dump();
         if (!entriesOf(r).empty()) return "the refused chart has entries: " + r["remarks"].dump();
     }
+    // T014: a song held for another reason (16 BASS hits of one loudness: the judge's flat-loudness hold) that also has an
+    // entry stays held, with its twin's reasons only, and the entry is written
+    {
+        const std::string held =
+            "SONG \"t\"\nTEMPO 100\nMETRE 4/4\nSWING 50\nKEY C D E F G A B\nPAT a BASS len=0.9\n"
+            "G xxxxxxxxxxxxxxxx : E1' E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1\nSECTION \"A\" bars=2\n1-2 a\nEND OF SONG\n";
+        std::string heldTwin = held;
+        heldTwin.erase(std::remove(heldTwin.begin(), heldTwin.end(), '\''), heldTwin.end());
+        fp::PostOptions o;
+        o.dialect = chart::Dialect::Funk;
+        o.joinedReply = false;
+        auto a = fp::computeAttempt(o, held, 1, std::nullopt, "001");
+        auto b = fp::computeAttempt(o, heldTwin, 1, std::nullopt, "001");
+        if (!a.ok() || !b.ok()) return "the held song: not computed";
+        Json r = a.value().record;
+        if (tamper) tamper("held", r);
+        if (r["state"].asString() != "held" || r["reasons"].size() == 0) return "the held song is not held: " + reasonsOf(r);
+        if (reasonsOf(r) != reasonsOf(b.value().record)) return "the held song's reasons differ from its twin's: " + reasonsOf(r);
+        if (entriesOf(r) != std::vector<std::string>{"chart.mark.short_ignored: 1 notes on line(s) 7"})
+            return "the held song's entries differ: " + r["remarks"].dump();
+    }
     // AC-2: the twin without the marks has the same reasons and state
     std::string marked = slurp(root / "factory_marks" / "short.mgchart"), twin = marked;
     twin.erase(std::remove(twin.begin(), twin.end(), '\''), twin.end());
@@ -223,6 +244,10 @@ std::string songsProblem(const fs::path& fixtures, const fs::path& run, const So
     if (a->ignoredMarks != std::vector<std::string>{"chart.mark.short_ignored: 4 notes on line(s) 7"}) return "song 001 lists the wrong marks";
     if (b->ignoredMarks.size() != 2) return "song 002 lists " + std::to_string(b->ignoredMarks.size()) + " marks";
     if (!c->ignoredMarks.empty()) return "song 003 has no such remark but lists one";
+    // T016: song 003 holds what a folder filed before MG-4188 holds (no remarks in post.json or its scores event); it and
+    // every other song check clean
+    for (const auto* s : {a, b, c})
+        if (!s->problems.empty()) return "song " + s->rel + " has a record problem: " + s->problems.front().code + " " + s->problems.front().detail;
     const auto totals = frec::ignoredMarkTotals(rows);
     const std::vector<std::string> want = {"chart.mark.short_ignored: 8 notes in 2 song(s)", "chart.velocity.not_carried: 2 notes in 1 song(s)"};
     if (totals != want) {
@@ -299,6 +324,12 @@ MG_TEST_MAIN_ARGS(factory_marks_check, int argc, char** argv) {
                            kept.push(m);
                        }
                        r["remarks"] = kept;
+                   }));
+        expectFail("a reason added to the held song", recordProblem(fixtures, [](const std::string& f, Json& r) {
+                       if (f != "held") return;
+                       Json reasons = r["reasons"];
+                       reasons.push(JsonObject{{"code", "chart.mark.short_ignored"}, {"message", "a mark has no effect"}});
+                       r["reasons"] = reasons;
                    }));
         expectFail("entries for a refused chart", recordProblem(fixtures, [](const std::string& f, Json& r) {
                        if (f != "refused") return;
