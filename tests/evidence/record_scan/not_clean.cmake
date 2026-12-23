@@ -444,6 +444,9 @@ elseif(MODE STREQUAL "length_bytes")
     endif()
     string(REGEX REPLACE "(..)" "\\1 " hex "${hex}")
     write_hex("${R}/comment.zip" "50 4b 05 06 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 46 00 ${hex}")
+    # the same made up to 16710 bytes, so that both length bytes are letters: F and A
+    string(REPEAT "78 " 16640 pad)
+    write_hex("${R}/comment_long.zip" "50 4b 05 06 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 46 41 ${hex}${pad}")
     # a stored zip with one empty entry whose comment ends in the account name, directly before the letters PK; the names cut
     # out before the comment count as line ends
     file(WRITE "${WORK}/part.txt" "by plantedacct")
@@ -455,7 +458,8 @@ elseif(MODE STREQUAL "length_bytes")
         50 4b 05 06 00 00 00 00 01 00 01 00 41 00 00 00 23 00 00 00 00 00")
     scan("${R}" ${NAMES})
     expect("length bytes" 5 "entry.zip:3: personal" "path70.mid:1: absolute_path" "path200.mid:1: absolute_path" "name100.mid:1: personal" "id48.mid:1: request_id"
-           "sysex71.mid:1: absolute_path" "end30.mid:1: personal" "field.wav:1: personal" "comment.zip:1: absolute_path")
+           "sysex71.mid:1: absolute_path" "end30.mid:1: personal" "field.wav:1: personal" "comment.zip:1: absolute_path"
+           "comment_long.zip:1: absolute_path")
     scan("${WORK}/clean" ${NAMES})
     expect("a clean track name" 0)
 else()
