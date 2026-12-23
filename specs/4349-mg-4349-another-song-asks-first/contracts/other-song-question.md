@@ -12,7 +12,7 @@
 | Code | When | The song in the window |
 |---|---|---|
 | `doc.open.cancelled` | Cancel: `Nothing was opened; the song in the window is as it was.` | unchanged |
-| `doc.open.not_saved` | Save failed, no file chosen, or the song changed while the file was chosen: `Not saved: <reason>. Nothing was opened.` | unchanged by the way |
+| `doc.open.not_saved` | Save failed, no file chosen, or the song changed while the file was chosen: `Not saved: <reason>. Nothing was opened.` | unchanged by the way, still unsaved; no file is written |
 | `import.cancelled` | both, for Import MIDI and song texts, as before | unchanged |
 
 **A new AI song that was stored but not opened**: `The new song is saved in <folder>, but not opened. <reason> You find it in the recent
