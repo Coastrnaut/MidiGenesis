@@ -1,6 +1,6 @@
 # Converge: MG-4071 (2026-12-22, batch P, by reading)
 
-Outcome: the code meets the 7 FR. SC-006: the saved log C:/GIT/MidiGenesis-tmp/spec6-logs/mg4071/before-fix.log (built in slot-2b; it does not name its commit) shows the four studio cases failing as T003 expects, and C:/GIT/MidiGenesis-tmp/batch-p-logs/after-4071.log shows 8 of 8 passing after the fix.
+Outcome: the code meets the 7 FR. SC-006: the saved log C:/GIT/MidiGenesis-tmp/spec6-logs/mg4071/before-fix.log (built in slot-2b; it does not name its commit; its line numbers fit the tests of 0f7880fedb, which has the fix 36f24c043f, so the fix was taken back in place: reader EE, rechecks/read-ee-gate1.md item 9) shows the four studio cases failing as T003 expects, and C:/GIT/MidiGenesis-tmp/batch-p-logs/after-4071.log shows 8 of 8 passing after the fix.
 Two test gaps were reported to the lead, not ticked (rows FR-003 and FR-005). Checked against src/gui/ai_connection.h/.cpp and
 tests/gui/test_offline_switch_stops_sending.cpp (cited as test:line).
 
