@@ -163,6 +163,10 @@ struct Studio {
     void open() {
         w.reset();
         w = std::make_unique<MainWindow>(opts(dir, keys));
+        if (StudioAiConnection* conn = findStudioAiConnection(w.get())) {  // before the window is shown: only MOCK ports are asked
+            conn->setDetectPorts({static_cast<int>(noLocal.server.serverPort())});
+            conn->setModelsPortFactory([m = models] { return m; });
+        }
         w->providerFactory().setAdapterBuilder([a = adapter](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> {
             return std::make_unique<Forwarder>(a);
         });
@@ -172,10 +176,7 @@ struct Studio {
     ws::WorkspaceService* song() const { return w->document()->workspaceService(); }
     void start() {
         open();
-        StudioAiConnection* conn = findStudioAiConnection(w.get());
-        QVERIFY(conn);
-        conn->setDetectPorts({static_cast<int>(noLocal.server.serverPort())});
-        conn->setModelsPortFactory([m = models] { return m; });
+        QVERIFY(findStudioAiConnection(w.get()));
         w->document()->setComposition(tuned::songWithGuitar(nullptr), QStringLiteral("seed"));
         QVERIFY(w->setSongTuning("drop_c"));
         QString why;

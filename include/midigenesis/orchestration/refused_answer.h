@@ -37,7 +37,7 @@ struct RefusedAnswer {
     std::string title;  // "Vary selection: Guitar, bars 5-6"
     std::string code;   // ingest.* or the code of the failure
     std::vector<std::string> reasons;
-    std::size_t more = 0;  // reasons that were not kept
+    std::size_t more = 0;  // reasons that were not kept, repeated ones included
     std::optional<NotePatch> notes;  // nullopt: no notes could be read
     std::vector<std::string> lines;  // the notes in words, at most kMaxRefusedNoteLines
     std::string model;               // the model that served it, "" = unknown

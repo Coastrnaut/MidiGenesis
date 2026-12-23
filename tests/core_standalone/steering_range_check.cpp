@@ -25,8 +25,8 @@ using R = edit::SteerRegister;
 using C = edit::SteerContour;
 
 // From the program before MG-4148 (commit and command in specs/4148-*/tasks.md, T002).
-constexpr const char* kLeadBefore = "PIN_LEAD";
-constexpr const char* kUnsteeredBefore = "PIN_UNSTEERED";
+constexpr const char* kLeadBefore = "0c4a180f828a028752bd115c1805db9233a1113716659e614dd3dd45fcffe450";
+constexpr const char* kUnsteeredBefore = "7993ec38f7f7c733f04c5a430eb380477616dce0effcde3d6655ae3289f7bd8c";
 
 struct Part {
     const char* name;

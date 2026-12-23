@@ -133,7 +133,8 @@ std::vector<std::string> refusalReasons(const Composition& song, const NotePatch
         if (i.code == "ingest.instrument_range") std::replace(what.begin(), what.end(), '_', ' ');  // "drop c guitar"
         std::string where = patch ? issuePlace(song, names, *patch, i) : std::string();
         if (where.empty() && i.at) where = place(song, "in the song", i.at);
-        out.push_back(where.empty() ? what : where + ": " + what);
+        std::string line = where.empty() ? what : where + ": " + what;
+        if (std::find(out.begin(), out.end(), line) == out.end()) out.push_back(std::move(line));  // two notes of one beat: said once
     }
     return out;
 }
