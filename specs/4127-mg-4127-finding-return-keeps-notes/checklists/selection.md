@@ -16,12 +16,12 @@
 
 ## Requirement Clarity
 
-- [x] CHK006 Is "the person chose something new" defined without judgement (a held note not among the remembered ones)? [Clarity, Spec §FR-003] (met: FR-003: a held note not among the remembered ones; no judgement)
+- [ ] CHK006 Is "the person chose something new" defined without judgement (a held note not among the remembered ones)? [Clarity, Spec §FR-003] (reopened 2026-12-23: FR-003 also says that a note brought back by an earlier step is no new choice; for the reader)
 - [x] CHK007 Is "can be edited there" tied to the view returned to rather than to the finding's view? [Clarity, Spec §FR-002] (met: FR-002 "there" = the view gone back to)
 
 ## Requirement Consistency
 
-- [x] CHK008 Do FR-003 and the clarification on the changed selection say the same thing? [Consistency, Spec §FR-003, Clarifications] (met: fixed: the clarification bullet now states the FR-003 rule, including the accepted deselect case)
+- [ ] CHK008 Do FR-003 and the clarification on the changed selection say the same thing? [Consistency, Spec §FR-003, Clarifications] (met: fixed: the clarification bullet now states the FR-003 rule, including the accepted deselect case; reopened 2026-12-23 with FR-003; for the reader)
 - [x] CHK009 Is FR-006 (view state only) consistent with the new remembered notes (not stored)? [Consistency, Spec §FR-006, Key Entities] (met: Key Entities: remembered notes are view state; FR-006 never stored)
 
 ## Acceptance Criteria Quality
@@ -32,7 +32,7 @@
 
 ## Scenario and Edge Case Coverage
 
-- [x] CHK013 Are the deleted note, deleted track, nothing selected, forward-then-back and nested openings covered? [Edge Case, Spec §Edge Cases] (met: Edge Cases list all five)
+- [ ] CHK013 Are the deleted note, deleted track, nothing selected, forward-then-back and nested openings covered? [Edge Case, Spec §Edge Cases] (Edge Cases list all five; reopened 2026-12-23: nested openings and the deleted track reworded; for the reader)
 - [x] CHK014 Are the cases where nothing is dropped (same track, multi-track) covered? [Coverage, Spec §US2 scenario 2] (met: US2 scenario 2: same track or multi-track, unchanged)
 
 ## Non-Functional, Dependencies and Assumptions
