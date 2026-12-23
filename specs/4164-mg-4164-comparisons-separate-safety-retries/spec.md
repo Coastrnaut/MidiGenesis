@@ -126,7 +126,7 @@ saying so, one that mixes it and says so.
 1. **Given** a unit that holds an answer after a safety stop and normal answers and does not say so, **When** the check runs,
    **Then** it fails with `backend_check.safety_pooled`, naming the unit and the number of such cells.
 2. **Given** the same unit with the declaration that it includes the group, **When** the check runs, **Then** it passes and the
-   report lists, for that unit, the number of cells after a safety stop and of unknown cells.
+   report lists, for that unit, the number of cells after a safety stop and of unknown cells, and that it included them.
 3. **Given** cell records and a plan without any group mark, **When** the check runs, **Then** its report and its output are
    byte for byte what they are today.
 
@@ -136,7 +136,8 @@ saying so, one that mixes it and says so.
   group; its bench state stays as the runner wrote it.
 - A held `safety_retried` cell that no person accepted is no answer: it stays in `stopped` and is not in the group.
 - A cell refused by Claude's safety check (`cli.safety_stop`, no answer) is a refusal as today and not in the group.
-- A cell that is not run, or an attempt that failed before any answer, is never read for a stream and never `unknown`.
+- A cell that is not run, an attempt that failed before any answer, and a refusal are never read for a stream and never
+  `safety_stop_unknown`.
 - Cells of the API route are decided by their record only: they have no Claude Code stream and are never `unknown`.
 - A cells list with no line of either group gives today's summary bytes.
 - A cells list whose only lines are in the group gives counts without the group of zero, never a division or a missing field.
@@ -149,31 +150,36 @@ saying so, one that mixes it and says so.
 
 - **FR-001**: `factory cells --run DIR` MUST add the field `group` to the line of a cell whose last attempt holds an answer
   after a safety stop, with the value `answered_after_safety_stop`. An answer is an attempt whose bench state is done, or a
-  `safety_retried` attempt that a person accepted. A cell is in this group when its record holds the MG-4119 `safety_stop`
+  `safety_retried` attempt with a valid acceptance (the `factory accept-retry` file whose sha256 matches the reply, as MG-4119
+  reads it). A cell is in this group when its record holds the MG-4119 `safety_stop`
   block or its bench part says `safety_stop: true`.
-- **FR-002**: For an answer of the Claude Code route whose record has neither mark, the export MUST read the attempt's stream
-  and decide as MG-4119 does for the rerun guard: a safety stop, the safety system event or a retry line after a stop puts it
-  in `answered_after_safety_stop`. When the stream is missing, cannot be read or is larger than 64 MiB, the line MUST get
-  `group: safety_stop_unknown`; it is never taken as a normal answer.
+- **FR-002**: For an answer whose record has neither mark, in a run whose arm uses the Claude Code route (the route in the
+  run's plan, so that old lines without a bench part are covered too), the export MUST read the attempt's stream and decide as
+  MG-4119 does for the rerun guard: a safety stop, the safety system event or a retry line after a stop, while no other model
+  answered, puts it in `answered_after_safety_stop`. When the stream is missing, empty, cannot be read or is larger than
+  64 MiB, the line MUST get `group: safety_stop_unknown`; it is never taken as a normal answer.
 - **FR-003**: Every other line of the export MUST stay byte for byte as today; no field is added with an empty value.
 - **FR-004**: `factory cells --check FILE` MUST accept the field `group` with exactly the two values of FR-001 and FR-002 and
   refuse any other value with `factory.cell_incomplete`, naming the line and the field.
 - **FR-005**: When at least one line of the file has a group, the summary MUST add a `groups` object with the number of lines
   in each group (`answered_after_safety_stop`, `safety_stop_unknown`, both always present then), and a `without_groups`
-  object with the lines and the state counts (done, stopped, refused, not_run) counted over the lines that are in neither
+  object with `lines`, `old` and the state counts (done, stopped, refused, not_run), counted over the lines that are in neither
   group. The existing `lines`, `old` and `states` keep their meaning: with the groups.
 - **FR-006**: When no line has a group, the summary MUST be byte for byte today's summary, with or without `--json`.
 - **FR-013**: With `--json`, and when at least one line has a group, the `groups` object MUST also hold the lists
   `answered_after_safety_stop_cells` and `safety_stop_unknown_cells`: the cell numbers of the lines of each group, in file
-  order. The length of each list MUST equal the count of its group. Without `--json` these lists are not printed.
+  order. The length of each list MUST equal the count of its group. Without `--json` these lists are not printed. `--json`
+  with `--run` changes nothing: the export is JSON lines already.
 - **FR-007**: The MG-1221 cell record MUST accept an optional field `safety_stop_group` with the value
-  `answered_after_safety_stop` or `unknown`; any other value is refused under the existing `backend_fields` rules.
+  `answered_after_safety_stop` or `safety_stop_unknown` (the words of the cells line); any other value is refused with
+  `backend_fields.safety_stop_group`, naming the line.
 - **FR-008**: `mg_evidence backend-check` MUST fail a unit that holds cells with `safety_stop_group` together with cells
   without it, with `backend_check.safety_pooled` naming the unit and the number of cells of each group, unless the unit says
-  `"safety_stop_group": "included"`. A unit made only of group cells, or only of cells without it, passes this rule.
-- **FR-009**: When any cell record has `safety_stop_group`, the report MUST add a `safety_stop_groups` object per unit with the
-  number of its cells in each group and whether the unit included them on purpose, and the counts MUST add the totals of each
-  group. Without such a field in any cell record, the report and the printed line MUST be byte for byte today's.
+  `"safety_stop_group": "included"`. A unit made only of group cells, or only of cells without it, passes this rule. The rule
+  is checked for every unit after its existing rules, also for a unit that already has a `pooled` defect.
+- **FR-009**: When any cell record has `safety_stop_group`, the report MUST add a `safety_stop_groups` object with, per unit
+  name, `answered_after_safety_stop`, `safety_stop_unknown` (its numbers of such cells) and `included` (true or false), and
+  `counts` MUST add `answered_after_safety_stop` and `safety_stop_unknown`, the totals over all cell records. Without such a field in any cell record, the report and the printed line MUST be byte for byte today's.
 - **FR-010**: A plan's unit field `safety_stop_group` MUST accept only `included`; another value is refused with
   `backend_check.plan`.
 - **FR-011**: No frozen analysis, registered experiment entry or its method changes. An analysis that uses the groups is a new
@@ -186,7 +192,7 @@ saying so, one that mixes it and says so.
 - **Group mark of a cells line** (`group`): `answered_after_safety_stop` or `safety_stop_unknown`; absent for every other line.
 - **Summary groups** (`groups`, `without_groups`): the group counts and the figures without the groups, present only when a
   group exists.
-- **Group mark of a cell record** (`safety_stop_group`): `answered_after_safety_stop` or `unknown`, optional.
+- **Group mark of a cell record** (`safety_stop_group`): `answered_after_safety_stop` or `safety_stop_unknown`, optional.
 - **Unit declaration** (`safety_stop_group: included`): the unit includes the group on purpose.
 
 ## Success Criteria *(mandatory)*
@@ -200,7 +206,7 @@ saying so, one that mixes it and says so.
 - **SC-003**: The planted old record with a stop in its stream is in the group; the one with a missing stream is counted as
   unknown, in 2 of 2 cases.
 - **SC-006**: With `--json`, on every planted list with groups, the length of each list of cell numbers equals its count,
-  and the listed numbers are the cells of the planted group.
+  and the listed numbers are exactly the planted cells of that group, in file order.
 - **SC-004**: The backend check fails the undeclared mixed unit with `backend_check.safety_pooled`, passes the declared one with
   the counts listed, and gives today's bytes on today's fixtures.
 - **SC-005**: No test reads a real run, starts Claude Code or makes a send.

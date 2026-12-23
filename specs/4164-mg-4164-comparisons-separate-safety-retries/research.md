@@ -14,8 +14,8 @@
 - Decision: a new function `safetyGroupOf(runDir, cell)` beside `safetyStopOf`. Last attempt only. Only answers count: bench state
   done, or class `safety_retried` with a valid acceptance (the same test `withAcceptedJoin` uses). Mark sources in order: the
   record's `safety_stop` block, the bench's `safety_stop: true`, then for the Claude Code route (`settings.route` or the arm's
-  route is `cli`) the stream read by `streamFacts` (safetyStop, refusalEvent or refusalRetries > 0, and not otherModel, as in
-  `safetyStopOf`). A stream that is missing, unreadable or over 64 MiB gives `safety_stop_unknown`.
+  route in the run's plan is `cli`, which covers old lines without a bench part) the stream read by `streamFacts` (safetyStop, refusalEvent or refusalRetries > 0, and not otherModel, as in
+  `safetyStopOf`). A stream that is missing, empty, unreadable or over 64 MiB gives `safety_stop_unknown`.
 - Rationale: one reading of Claude Code's output (MG-4119); the old-record path of AC-3. `safetyStopOf` reads the stream only for
   three failure codes, so it cannot decide an old normal-looking answer; the new function covers answers and leaves
   `safetyStopOf` (the rerun guard) unchanged.
@@ -30,7 +30,7 @@
 ## The backend check rule
 
 - Decision: `backend_check.safety_pooled` for a unit mixing marked and unmarked cells, unless the unit says
-  `"safety_stop_group": "included"`; the report lists per unit `answered_after_safety_stop`, `unknown`, `included`.
+  `"safety_stop_group": "included"`; the report lists per unit `answered_after_safety_stop`, `safety_stop_unknown`, `included`.
 - Rationale: listing alone could still be read as one pooled figure; the declaration keeps a deliberate pooled analysis possible
   (clarification).
 - Alternatives: always refuse mixing (rejected: blocks a declared "with" figure that research may want).
