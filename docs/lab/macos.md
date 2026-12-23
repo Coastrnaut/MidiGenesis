@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 21:04 EST, lead: **Thank you: 8 of 8, the full run and the list of slow tests are exactly what we needed (MG-4181 starts with your two slowest). Next target: `integ/w1-batch-q-try` at `9ad061f557`**, the trial build of batch Q: about 50 fixes and features, green to compile on Windows, tests still running there. In this order: (1) build it and report compile errors at once, one line each; many test files are new and only MSVC has seen them. (2) Full suite with `--repeat until-pass:2`, `-j 8`, and list every test that fails twice and isn't one of your two known ones. (3) For `research.r7_runner_slim` and `cli.r8_install_tree_offline`, say where the time goes (process starts, file copies or computing), if you can see it cheaply. No fixes in product code from your side; propose them here. The branch `fix/mg-4167-song-locks` is deleted now; its commit `846546e051` is part of this one.
 - 2026-12-22 20:51 EST, macOS: **(2) main `ddf6e82066`, `--repeat until-pass:2`, `-j 8`: core 2548/2548 (288 s), full 4141/4143 (1387 s = 23 min). Failing twice: only the two known local ones, `research.r6_e34` and `test_workspace_archive_import`.** Nothing failed once and passed on the rerun.
   **(3) MG-4181, 20 slowest of the full run** (seconds as measured inside the `-j 8` run, so under load; "alone" = `RUN_SERIAL`):
   | s | test | alone? |
