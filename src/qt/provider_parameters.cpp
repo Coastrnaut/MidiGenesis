@@ -89,7 +89,7 @@ std::optional<mg::ai::DerivedParameters> ProviderParameterStore::current(Provide
     return r.value();
 }
 
-Status ProviderParameterStore::save(const ModelMetadata& m, const ParameterOverrides& o, const mg::ai::DerivedParameters& d) {
+Status ProviderParameterStore::save(const ModelMetadata& m, const ParameterOverrides& o, const mg::ai::DerivedParameters& d, const Change* change) {
     auto s = open();
     s->setValue(key(m.kind, "metadata"), QString::fromStdString(mg::ai::metadataToJson(m).dump()));
     if (o.empty()) s->remove(key(m.kind, "overrides"));
@@ -100,18 +100,30 @@ Status ProviderParameterStore::save(const ModelMetadata& m, const ParameterOverr
     ProviderSettings p = loadProviderSettings(*s);
     const bool claude = m.kind == ProviderKind::Claude;
     const bool selected = claude ? p.provider == ProviderChoice::Claude : p.provider == ProviderChoice::LocalCompatible;
+    // MG-4318: a limit that is no longer the one written from here was changed elsewhere; it stays unless it was edited now.
+    const auto write = [change, &d](int& stored, auto edited, auto value) {
+        if (!change || (change->edited.*edited).has_value() || stored == value(change->before)) stored = value(d);
+    };
+    const auto output = [](const mg::ai::DerivedParameters& v) { return std::clamp(v.requestOutputTokens.value, 1, 64000); };
     if (selected) {
-        p.limits.maxOutputTokens = std::clamp(d.requestOutputTokens.value, 1, 64000);
-        p.limits.timeoutSeconds = std::clamp(d.timeoutSeconds.value, 1, 600);
-        p.limits.maxRequestsPerSession = std::clamp(d.maxRequestsPerSession.value, 0, 10000);
+        const auto timeout = [](const mg::ai::DerivedParameters& v) { return std::clamp(v.timeoutSeconds.value, 1, 600); };
+        const auto requests = [](const mg::ai::DerivedParameters& v) { return std::clamp(v.maxRequestsPerSession.value, 0, 10000); };
+        write(p.limits.maxOutputTokens, &ParameterOverrides::requestOutputTokens, output);
+        write(p.limits.timeoutSeconds, &ParameterOverrides::timeoutSeconds, timeout);
+        write(p.limits.maxRequestsPerSession, &ParameterOverrides::maxRequestsPerSession, requests);
     }
     if (claude) {
         p.claudeEffort = QString::fromStdString(d.effort.value);
     } else {
-        p.local.contextTokens = static_cast<int>(std::clamp<std::int64_t>(d.contextTokens.value, 0, kMaxLocalContextTokens));
-        p.local.timeoutSeconds = std::clamp(d.timeoutSeconds.value, 1, kMaxLocalTimeoutSeconds);
+        write(p.local.contextTokens, &ParameterOverrides::contextTokens, [](const mg::ai::DerivedParameters& v) {
+            return static_cast<int>(std::clamp<std::int64_t>(v.contextTokens.value, 0, kMaxLocalContextTokens));
+        });
+        write(p.local.timeoutSeconds, &ParameterOverrides::timeoutSeconds,
+              [](const mg::ai::DerivedParameters& v) { return std::clamp(v.timeoutSeconds.value, 1, kMaxLocalTimeoutSeconds); });
         p.local.supportsTools = d.toolUse.value;
         p.local.supportsStructuredOutput = d.structuredOutput.value;
+        // Values that do not fit the output limit would not be stored.
+        if (change && selected && !validateLocalModelSettings(p.local, p.limits.maxOutputTokens).ok()) p.limits.maxOutputTokens = output(d);
     }
     saveProviderSettings(*s, p);
     s->sync();
@@ -135,6 +147,34 @@ Result<mg::ai::DerivedParameters> ProviderParameterStore::applyOverrides(Provide
     auto r = mg::ai::deriveParameters(*m, o);
     if (!r.ok()) return r;
     if (auto s = save(*m, o, r.value()); !s.ok()) return s.error();
+    return r;
+}
+
+Result<mg::ai::DerivedParameters> ProviderParameterStore::applyChanges(ProviderKind k, const ParameterOverrides& edited) {
+    const auto m = metadata(k);
+    const auto before = current(k);
+    if (!m || !before) return Error{"params.no_model", "connect a model first; there is nothing to apply settings to"};
+    const auto automatic = mg::ai::deriveParameters(*m);
+    if (!automatic.ok()) return automatic;
+    const auto& a = automatic.value();
+    ParameterOverrides o = overrides(k);
+    const auto take = [&](auto member, const auto& automaticValue) {
+        if (!(edited.*member)) return;
+        if (*(edited.*member) == automaticValue) (o.*member).reset();
+        else o.*member = edited.*member;
+    };
+    take(&ParameterOverrides::contextTokens, a.contextTokens.value);
+    take(&ParameterOverrides::requestOutputTokens, a.requestOutputTokens.value);
+    take(&ParameterOverrides::effort, a.effort.value);
+    take(&ParameterOverrides::structuredOutput, a.structuredOutput.value);
+    take(&ParameterOverrides::toolUse, a.toolUse.value);
+    take(&ParameterOverrides::timeoutSeconds, a.timeoutSeconds.value);
+    take(&ParameterOverrides::maxRequestsPerSession, a.maxRequestsPerSession.value);
+    take(&ParameterOverrides::sessionTokenBudget, a.sessionTokenBudget.value);
+    auto r = mg::ai::deriveParameters(*m, o);
+    if (!r.ok()) return r;
+    const Change change{*before, edited};
+    if (auto s = save(*m, o, r.value(), &change); !s.ok()) return s.error();
     return r;
 }
 

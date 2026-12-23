@@ -53,8 +53,9 @@ struct Try { std::size_t track; theory::RegisterBand band; std::string how; };
 }  // namespace
 
 std::string StagedRegisterFix::text() const {
+    const std::string notice = gen::engineSwapNotice(engineSwaps);
     return "REGISTER of '" + track + "' " + (oldBand ? theory::bandText(*oldBand) : std::string("(none)")) + " -> " +
-           theory::bandText(newBand) + " (" + how + ") staged on branch " + branch + "; the current version is unchanged";
+           theory::bandText(newBand) + " (" + how + ") staged on branch " + branch + "; the current version is unchanged" + (notice.empty() ? "" : ". " + notice);
 }
 
 Result<StagedRegisterFix> stageRegisterFix(ws::WorkspaceService& service, std::string_view branch, const ws::Actor& actor) {
@@ -116,9 +117,10 @@ Result<StagedRegisterFix> stageRegisterFix(ws::WorkspaceService& service, std::s
         if (!start.ok()) return start.error();
         req.baseToken = start.value().token.str();
         req.label = "stage register fix for '" + d.tracks[tr.track].name + "'";
+        R fix;
+        req.engineSwaps = &fix.engineSwaps;
         auto compiled = ws::compilePlan(bridge.value(), req);
         if (!compiled.ok()) return compiled.error();
-        R fix;
         fix.track = d.tracks[tr.track].name;
         fix.oldBand = bandOf(tr.track);
         if (!doc.tracks[tr.track].registerLow) fix.oldBand.reset();

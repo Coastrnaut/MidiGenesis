@@ -1,0 +1,143 @@
+// MG-4114: see include/midigenesis/workspace/damage_context.h.
+#include "midigenesis/workspace/damage_context.h"
+
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/utc_time.h"
+
+#include <algorithm>
+#include <set>
+
+namespace mg::ws {
+
+namespace {
+
+bool isHexDigit(char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); }
+
+// "YYYY-MM-DD HH:MM:SS" from the exact UTC form "YYYY-MM-DDTHH:MM:SS(.mmm)Z".
+std::string dateText(UtcTime t) {
+    const std::string s = formatUtc(t);
+    if (s.size() < 19) return s;
+    return s.substr(0, 10) + " " + s.substr(11, 8);
+}
+
+// The part of one version that is the object, in the fixed order; empty when the version does not use it.
+std::string partOf(const RevisionRecord& r, std::string_view hash) {
+    if (r.envelopeHash == hash) return "whole version record";
+    if (r.scoreHash == hash) return "music";
+    if (r.planHash && *r.planHash == hash) return "plan";
+    if (r.constraintHash == hash) return "intent constraints";
+    if (r.lockHash == hash) return "locks";
+    return {};
+}
+
+}  // namespace
+
+bool isDamageCode(std::string_view code) { return code.rfind("ws.blob.", 0) == 0 || code.rfind("ws.envelope.", 0) == 0; }
+
+std::optional<std::string> firstContentHash(std::string_view text) {
+    std::size_t run = 0;
+    for (std::size_t i = 0; i <= text.size(); ++i) {
+        if (i < text.size() && isHexDigit(text[i])) {
+            ++run;
+            continue;
+        }
+        if (run == 64) return std::string(text.substr(i - 64, 64));
+        run = 0;
+    }
+    return std::nullopt;
+}
+
+DamageIndex DamageIndex::build(WorkspaceStore& store) {
+    DamageIndex ix;
+    auto rd = store.read();
+    if (!rd.ok()) return ix;
+    StoreReader& r = *rd.value();
+    auto info = r.workspace();
+    auto branches = r.branches();
+    if (!info.ok() || !info.value() || !branches.ok()) return ix;
+    std::vector<NamedVersion> named;
+    if (auto n = versionNamesOf(r, info.value()->id); n.ok()) named = std::move(n).take();
+    std::set<std::string> seen;
+    std::vector<RevisionId> todo;
+    for (const auto& b : branches.value())
+        if (b.head) todo.push_back(*b.head);
+    while (!todo.empty()) {
+        const RevisionId id = todo.back();
+        todo.pop_back();
+        if (!seen.insert(id.str()).second) continue;
+        auto rev = r.revision(id);
+        if (!rev.ok() || !rev.value()) return ix;  // the history cannot be read, or a version is missing: listed stays false
+        Entry e{*rev.value(), {}};
+        for (const auto& n : named)
+            if (n.revision.str() == id.str()) e.names.push_back(n.name);
+        for (const auto& p : e.record.parents) todo.push_back(p);
+        ix.entries_.push_back(std::move(e));
+    }
+    ix.listed_ = true;
+    return ix;
+}
+
+DamageContext DamageIndex::context(std::string_view hash) const {
+    DamageContext c;
+    c.hash = std::string(hash);
+    c.listed = listed_;
+    if (!listed_) return c;
+    const Entry* newest = nullptr;
+    for (const auto& e : entries_) {
+        if (partOf(e.record, hash).empty()) continue;
+        ++c.versions;
+        if (!newest || e.record.sequence > newest->record.sequence) newest = &e;
+    }
+    if (newest) {
+        c.newest = newest->record;
+        c.names = newest->names;
+        c.part = partOf(newest->record, hash);
+    }
+    return c;
+}
+
+DamageContext damageContext(WorkspaceStore& store, std::string_view hash) { return DamageIndex::build(store).context(hash); }
+
+std::string damageWords(const DamageContext& c) {
+    if (!c.listed) return "the versions using it could not be listed";
+    if (!c.newest) return "no version uses it";
+    std::string w = "version #" + std::to_string(c.newest->sequence) + " (" + c.newest->id.str() + ") of " + dateText(c.newest->createdAt) +
+                    " UTC";
+    for (std::size_t i = 0; i < c.names.size(); ++i) w += (i == 0 ? ", named '" : ", '") + c.names[i] + "'";
+    w += ", its " + c.part;
+    if (c.versions > 1) w += "; " + std::to_string(c.versions) + " versions use it (newest named)";
+    return w;
+}
+
+std::string withDamageContext(const DamageIndex& index, std::string_view code, std::string message) {
+    if (!isDamageCode(code)) return message;
+    const auto hash = firstContentHash(message);
+    if (!hash) return message;
+    return message + "; " + damageWords(index.context(*hash));
+}
+
+std::string withDamageContext(WorkspaceStore& store, std::string_view code, std::string message) {
+    if (!isDamageCode(code) || !firstContentHash(message)) return message;
+    return withDamageContext(DamageIndex::build(store), code, std::move(message));
+}
+
+static const std::set<std::string>& historyRemarkCodes() {
+    static const std::set<std::string> remarks = {};
+    return remarks;
+}
+
+std::vector<std::string> historyProblems(WorkspaceService& svc) {
+    std::vector<std::string> out;
+    auto rep = svc.verifyGraph(true);
+    if (!rep.ok()) {
+        out.push_back("history: " + rep.error().code + ": " + rep.error().message);
+        return out;
+    }
+    for (const auto& f : rep.value().findings) {
+        if (historyRemarkCodes().count(f.code)) continue;
+        out.push_back("history: " + f.code + (f.subject.empty() ? std::string() : " " + f.subject) + (f.detail.empty() ? std::string() : ": " + f.detail));
+    }
+    return out;
+}
+
+}  // namespace mg::ws

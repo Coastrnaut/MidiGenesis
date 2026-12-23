@@ -9,6 +9,13 @@ mg_apply_flags(workspace_autosave_core_check)
 add_test(NAME core.workspace_autosave_standalone COMMAND mg_core_tests workspace_autosave_core_check)
 set_tests_properties(core.workspace_autosave_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_autosave_check: OK")
 
+# MG-4265: edits made while a background save runs survive a refusal and "nothing to save"; a save that arrived is confirmed.
+mg_test_program(mg_core_tests mg4265_newer_edits_core_check core_standalone/mg4265_newer_edits_check.cpp)
+target_link_libraries(mg4265_newer_edits_core_check PRIVATE mg_core)
+mg_apply_flags(mg4265_newer_edits_core_check)
+add_test(NAME core.mg4265_newer_edits COMMAND mg_core_tests mg4265_newer_edits_core_check)
+set_tests_properties(core.mg4265_newer_edits PROPERTIES PASS_REGULAR_EXPRESSION "mg4265_newer_edits_check: OK")
+
 # MG-343: periodic checkpoint - clean never writes, dirty drafts written once per interval (simulated clock), stage /
 # close / manual at once, sticky failures that keep data dirty and pause paid work, reserved AI-outcome keys refused,
 # no versions from checkpoints while the MG-342 autosave stays event-driven.

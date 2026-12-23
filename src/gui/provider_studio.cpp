@@ -39,6 +39,7 @@
 #include "midigenesis/ai/batch_send.h"
 #include "keys_panel.h"
 #include "panels.h"
+#include "typed_again.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/claude_batch.h"
@@ -93,7 +94,8 @@ ProviderStudio::ProviderStudio(ModelManager* models, qt::ConsentStore* consent, 
     sessionId_ = "studio_" + QDateTime::currentDateTimeUtc().toString("yyyyMMdd_HHmmss");
     lastCheck_ = tr("Status: not checked. The studio never checks in the background; press Check status.");
     // A mock mode stored next to a real provider choice is not honoured: the explicit provider choice wins.
-    if (prefs_.mockMode && models_->providerSettings().provider != qt::ProviderChoice::Offline) prefs_.mockMode = false;
+    if (prefs_.mockMode && models_->providerSettings().provider != qt::ProviderChoice::Offline)
+        edit([](qt::StudioProviderPrefs& p) { p.mockMode = false; });
     clock_ = [] { return QDateTime::currentDateTimeUtc(); };
     confirmDelete_ = [this](const QString& question) {
         return QMessageBox::question(this, tr("Delete transcripts"), question, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) ==
@@ -132,8 +134,7 @@ ProviderStudio::Mode ProviderStudio::mode() const {
 }
 
 void ProviderStudio::setMode(Mode m) {
-    prefs_.mockMode = m == Mode::Mock;
-    persist();
+    edit([m](qt::StudioProviderPrefs& p) { p.mockMode = m == Mode::Mock; });
     switch (m) {
         case Mode::Claude: models_->setProvider(qt::ProviderChoice::Claude); break;
         case Mode::Local: models_->setProvider(qt::ProviderChoice::LocalCompatible); break;
@@ -233,6 +234,11 @@ void ProviderStudio::build() {
     costForm->addRow(tr("Cache read / MTok"), cacheReadPrice_);
     costForm->addRow(tr("Currency"), currency_);
     costForm->addRow(applyPrices_);
+    pricesNote_ = named(new QLabel(tr("The typed prices are not applied yet and not used. Press Apply prices to use them."), costBox), "studioPricesNote",
+                        tr("Typed prices that are not applied"));
+    pricesNote_->setWordWrap(true);
+    pricesNote_->setVisible(false);
+    costForm->addRow(pricesNote_);
     maxRequests_ = named(new QSpinBox(costBox), "studioMaxRequests", tr("Session request limit (0 = unlimited)"));
     maxRequests_->setRange(0, qt::kMaxStudioRequests);
     maxTokens_ = named(new QSpinBox(costBox), "studioMaxTokens", tr("Session token limit (0 = unlimited)"));
@@ -317,6 +323,8 @@ void ProviderStudio::build() {
     root->addStretch(1);
 
     connect(mode_, &QComboBox::currentIndexChanged, this, [this](int) { setMode(static_cast<Mode>(mode_->currentData().toInt())); });
+    // MG-4318: choosing the entry that is already shown stores it too; another program may have chosen a different provider.
+    connect(mode_, &QComboBox::activated, this, [this](int i) { setMode(static_cast<Mode>(mode_->itemData(i).toInt())); });
     connect(check_, &QPushButton::clicked, this, [this] { checkStatus(); });
     connect(revoke_, &QPushButton::clicked, this, &ProviderStudio::revokeConsent);
     connect(revokeAll_, &QPushButton::clicked, this, &ProviderStudio::revokeAllConsent);
@@ -325,8 +333,11 @@ void ProviderStudio::build() {
     connect(applyPrices_, &QPushButton::clicked, this,
             [this] {
                 const QString write = cacheWritePrice_->text(), read = cacheReadPrice_->text();  // setPrices() refreshes the fields
-                if (setPrices(priceModel_->text(), inputPrice_->text(), outputPrice_->text(), currency_->text())) setCachePrices(write, read);
+                if (!qt::parsePrice(write).ok() || !qt::parsePrice(read).ok()) setCachePrices(write, read);  // MG-4318: refused, nothing is stored
+                else if (setPrices(priceModel_->text(), inputPrice_->text(), outputPrice_->text(), currency_->text())) setCachePrices(write, read);
             });
+    for (auto* field : {priceModel_, inputPrice_, outputPrice_, cacheWritePrice_, cacheReadPrice_, currency_})
+        connect(field, &QLineEdit::textChanged, this, &ProviderStudio::showPricesNote);
     connect(batchOptIn_, &QCheckBox::toggled, this, [this](bool on) {
         models_->setBatchOptIn(on);
         refresh();
@@ -343,22 +354,34 @@ void ProviderStudio::build() {
         connect(stopKey, &QShortcut::activated, batchStop_, [this] { if (batchStop_->isEnabled()) batchStop_->click(); });
         setTabOrder(batchCollect_, batchStop_);
     }
-    auto applyBudget = [this] { setBudget(maxRequests_->value(), maxTokens_->value(), maxCost_->value()); };
-    connect(maxRequests_, &QSpinBox::valueChanged, this, applyBudget);
-    connect(maxTokens_, &QSpinBox::valueChanged, this, applyBudget);
-    connect(maxCost_, &QDoubleSpinBox::valueChanged, this, applyBudget);
+    // MG-4318: a limit or the retention that is shown already and typed once more is stored too.
+    const auto storeAgain = [this](const std::function<void(qt::StudioProviderPrefs&)>& change) {
+        edit(change);
+        refresh();
+    };
+    onTypedAgain(maxRequests_, [storeAgain](int v) { storeAgain([v](qt::StudioProviderPrefs& p) { p.budgetMaxRequests = v; p.unconfirmed.removeAll(qt::kLostRequests); }); });
+    onTypedAgain(maxTokens_, [storeAgain](int v) { storeAgain([v](qt::StudioProviderPrefs& p) { p.budgetMaxTotalTokens = v; p.unconfirmed.removeAll(qt::kLostTokens); }); });
+    onTypedAgain(maxCost_, [storeAgain](double v) { storeAgain([v](qt::StudioProviderPrefs& p) { p.budgetMaxCost = v; p.unconfirmed.removeAll(qt::kLostCost); }); });
+    onTypedAgain(retention_, [this](int d) { setTranscriptRetention(d); });
+    connect(maxRequests_, &QSpinBox::valueChanged, this, [this](int v) { setBudget(v, prefs_.budgetMaxTotalTokens, prefs_.budgetMaxCost); });
+    connect(maxTokens_, &QSpinBox::valueChanged, this, [this](int v) { setBudget(prefs_.budgetMaxRequests, v, prefs_.budgetMaxCost); });
+    connect(maxCost_, &QDoubleSpinBox::valueChanged, this, [this](double v) { setBudget(prefs_.budgetMaxRequests, prefs_.budgetMaxTotalTokens, v); });
     connect(confirmLimits_, &QPushButton::clicked, this, [this] { confirmLimits(); });
     connect(retention_, &QSpinBox::valueChanged, this, [this](int d) { setTranscriptRetention(d); });
-    connect(shareTitle_, &QCheckBox::toggled, this, [this](bool on) { setSharing(on, shareTracks_->isChecked()); });
-    connect(shareTracks_, &QCheckBox::toggled, this, [this](bool on) { setSharing(shareTitle_->isChecked(), on); });
+    connect(shareTitle_, &QCheckBox::toggled, this, [this](bool on) { setSharing(on, prefs_.shareTrackNames); });
+    connect(shareTracks_, &QCheckBox::toggled, this, [this](bool on) { setSharing(prefs_.shareTitle, on); });
     connect(inspectPayload_, &QCheckBox::toggled, this, [this](bool on) { setInspectPayload(on); });
     connect(allowUnpriced_, &QCheckBox::toggled, this, [this](bool on) { setAllowUnpricedBillable(on); });
     connect(deleteTranscripts_, &QPushButton::clicked, this, [this] { deleteAllTranscripts(); });
     connect(deleteHeld_, &QPushButton::clicked, this, [this] { deleteKeptTranscripts(); });
 }
 
-void ProviderStudio::persist(bool writeRetention) {
+void ProviderStudio::edit(const std::function<void(qt::StudioProviderPrefs&)>& change, bool writeRetention) {
     auto st = openSettings(settingsFile_);
+    const int retention = prefs_.transcriptRetentionDays;
+    prefs_ = qt::loadStudioProviderPrefs(*st);  // another program may have changed them
+    if (!qt::readStoredRetention(*st).stored()) prefs_.transcriptRetentionDays = retention;  // MG-4173: unreadable is not "off"
+    change(prefs_);
     qt::saveStudioProviderPrefs(*st, prefs_, writeRetention);
     st->sync();
     emit prefsChanged();
@@ -798,15 +821,9 @@ void ProviderStudio::refresh() {
         if (keyFilePath_->text().isEmpty()) keyFilePath_->setText(models_->providerSettings().keyFilePath);
     }
     {
-        QSignalBlocker b1(priceModel_), b2(inputPrice_), b3(outputPrice_), b4(currency_), b5(maxRequests_), b6(maxTokens_), b7(maxCost_),
-            b8(retention_), b9(shareTitle_), b10(shareTracks_), b11(inspectPayload_), b12(allowUnpriced_), b13(batchOptIn_);
+        QSignalBlocker b1(maxRequests_), b2(maxTokens_), b3(maxCost_), b4(retention_), b5(shareTitle_), b6(shareTracks_), b7(inspectPayload_),
+            b8(allowUnpriced_), b9(batchOptIn_);
         batchOptIn_->setChecked(models_->providerSettings().batchOptIn);
-        cacheWritePrice_->setText(prefs_.cacheWritePerMTok ? QString::number(*prefs_.cacheWritePerMTok, 'g', 12) : QString());
-        cacheReadPrice_->setText(prefs_.cacheReadPerMTok ? QString::number(*prefs_.cacheReadPerMTok, 'g', 12) : QString());
-        priceModel_->setText(prefs_.priceModel.isEmpty() ? currentModel() : prefs_.priceModel);
-        inputPrice_->setText(prefs_.inputPerMTok ? QString::number(*prefs_.inputPerMTok, 'g', 12) : QString());
-        outputPrice_->setText(prefs_.outputPerMTok ? QString::number(*prefs_.outputPerMTok, 'g', 12) : QString());
-        currency_->setText(prefs_.currency);
         maxRequests_->setValue(prefs_.budgetMaxRequests);
         maxTokens_->setValue(static_cast<int>(prefs_.budgetMaxTotalTokens));
         maxCost_->setValue(prefs_.budgetMaxCost);
@@ -820,6 +837,8 @@ void ProviderStudio::refresh() {
     limitsLost_->setVisible(prefs_.limitLost());
     confirmLimits_->setVisible(prefs_.limitLost());
     payloadLost_->setVisible(prefs_.unconfirmed.contains(qt::kLostPayload));
+    if (!pricesTyped()) showPrices();
+    showPricesNote();
     cost_->setText(costText());
     capLabelName(cost_, tr("Cost estimate and session usage"));  // MG-2787
     sendReport_->setText(QString::fromStdString(factory_->sendReport().text()));
@@ -839,6 +858,22 @@ void ProviderStudio::refresh() {
     transcriptNote_->setText(note);
 }
 
+QStringList ProviderStudio::priceTexts() const {
+    return {priceModel_->text(), inputPrice_->text(), outputPrice_->text(), cacheWritePrice_->text(), cacheReadPrice_->text(), currency_->text()};
+}
+void ProviderStudio::showPrices() {
+    const auto text = [](const std::optional<double>& price) { return price ? QString::number(*price, 'g', 12) : QString(); };
+    pricesShown_ = {prefs_.priceModel.isEmpty() ? currentModel() : prefs_.priceModel,
+                    text(prefs_.inputPerMTok),
+                    text(prefs_.outputPerMTok),
+                    text(prefs_.cacheWritePerMTok),
+                    text(prefs_.cacheReadPerMTok),
+                    prefs_.currency};
+    QLineEdit* const fields[] = {priceModel_, inputPrice_, outputPrice_, cacheWritePrice_, cacheReadPrice_, currency_};
+    for (int i = 0; i < 6; ++i) fields[i]->setText(pricesShown_[i]);
+}
+void ProviderStudio::showPricesNote() { pricesNote_->setVisible(pricesTyped()); }
+
 // ---------------- settings ----------------
 bool ProviderStudio::setPrices(const QString& model, const QString& inputPerMTok, const QString& outputPerMTok, const QString& currency) {
     auto in = qt::parsePrice(inputPerMTok);
@@ -856,8 +891,13 @@ bool ProviderStudio::setPrices(const QString& model, const QString& inputPerMTok
         capLabelName(cost_, tr("Cost estimate and session usage"));  // MG-2787
         return false;
     }
-    prefs_ = next;
-    persist();
+    edit([&next](qt::StudioProviderPrefs& p) {
+        p.priceModel = next.priceModel;
+        p.currency = next.currency;
+        p.inputPerMTok = next.inputPerMTok;
+        p.outputPerMTok = next.outputPerMTok;
+    });
+    pricesShown_.clear();  // MG-4318: applied: the fields show what is stored
     refresh();
     return true;
 }
@@ -872,9 +912,11 @@ bool ProviderStudio::setCachePrices(const QString& writePerMTok, const QString& 
         capLabelName(cost_, tr("Cost estimate and session usage"));  // MG-2787
         return false;
     }
-    prefs_.cacheWritePerMTok = write.value();
-    prefs_.cacheReadPerMTok = read.value();
-    persist();
+    edit([&](qt::StudioProviderPrefs& p) {
+        p.cacheWritePerMTok = write.value();
+        p.cacheReadPerMTok = read.value();
+    });
+    pricesShown_.clear();
     refresh();
     return true;
 }
@@ -884,16 +926,22 @@ bool ProviderStudio::setBudget(int maxRequests, qint64 maxTotalTokens, double ma
     next.budgetMaxRequests = maxRequests;
     next.budgetMaxTotalTokens = maxTotalTokens;
     next.budgetMaxCost = maxCost;
-    // MG-4379: a lost limit the person changes is known again; the others stay lost until "Use these limits".
-    if (maxRequests != prefs_.budgetMaxRequests) next.unconfirmed.removeAll(qt::kLostRequests);
-    if (maxTotalTokens != prefs_.budgetMaxTotalTokens) next.unconfirmed.removeAll(qt::kLostTokens);
-    if (maxCost != prefs_.budgetMaxCost) next.unconfirmed.removeAll(qt::kLostCost);
     if (!qt::validateStudioProviderPrefs(next).ok()) {
         refresh();
         return false;
     }
-    prefs_ = next;
-    persist();
+    // MG-4318: a limit still as shown was not changed here. MG-4379: a lost limit the person changes is known again; the others stay
+    // lost until "Use these limits".
+    edit([shown = prefs_, &next](qt::StudioProviderPrefs& p) {
+        const auto take = [&](auto limit, QLatin1StringView name) {
+            if (next.*limit == shown.*limit) return;
+            p.*limit = next.*limit;
+            p.unconfirmed.removeAll(name);
+        };
+        take(&qt::StudioProviderPrefs::budgetMaxRequests, qt::kLostRequests);
+        take(&qt::StudioProviderPrefs::budgetMaxTotalTokens, qt::kLostTokens);
+        take(&qt::StudioProviderPrefs::budgetMaxCost, qt::kLostCost);
+    });
     refresh();
     return true;
 }
@@ -927,8 +975,7 @@ bool ProviderStudio::setTranscriptRetention(int days) {
             }
         }
     }
-    prefs_.transcriptRetentionDays = days;
-    persist(/*writeRetention=*/true);
+    edit([days](qt::StudioProviderPrefs& p) { p.transcriptRetentionDays = days; }, /*writeRetention=*/true);
     {
         auto st = openSettings(settingsFile_);
         qt::saveRetentionAnswer(*st, days, true);  // the person chose this setting: later expiries under it ask nothing
@@ -1020,21 +1067,25 @@ qt::TranscriptExpiry ProviderStudio::expireTranscripts() {
 QString ProviderStudio::transcriptNoteText() const { return transcriptNote_ ? transcriptNote_->text() : QString(); }
 
 void ProviderStudio::setSharing(bool title, bool trackNames) {
-    prefs_.shareTitle = title;
-    prefs_.shareTrackNames = trackNames;
-    persist();
+    edit([shown = prefs_, title, trackNames](qt::StudioProviderPrefs& p) {
+        if (title != shown.shareTitle) p.shareTitle = title;
+        if (trackNames != shown.shareTrackNames) p.shareTrackNames = trackNames;
+    });
     refresh();
 }
 
 void ProviderStudio::setAllowUnpricedBillable(bool on) {
-    prefs_.allowUnpricedBillable = on;
-    persist();
+    edit([on](qt::StudioProviderPrefs& p) { p.allowUnpricedBillable = on; });
     refresh();
 }
 
 void ProviderStudio::confirmLimits() {
-    for (const auto name : {qt::kLostRequests, qt::kLostTokens, qt::kLostCost}) prefs_.unconfirmed.removeAll(name);
-    persist();
+    edit([shown = prefs_](qt::StudioProviderPrefs& p) {  // the values the person sees, also when another program stored others meanwhile
+        p.budgetMaxRequests = shown.budgetMaxRequests;
+        p.budgetMaxTotalTokens = shown.budgetMaxTotalTokens;
+        p.budgetMaxCost = shown.budgetMaxCost;
+        for (const auto name : {qt::kLostRequests, qt::kLostTokens, qt::kLostCost}) p.unconfirmed.removeAll(name);
+    });
     refresh();
 }
 
@@ -1045,9 +1096,10 @@ QString ProviderStudio::lostLimitsNote() const {
 }
 
 void ProviderStudio::setInspectPayload(bool on) {
-    prefs_.inspectPayload = on;
-    prefs_.unconfirmed.removeAll(qt::kLostPayload);  // MG-4379
-    persist();
+    edit([on](qt::StudioProviderPrefs& p) {
+        p.inspectPayload = on;
+        p.unconfirmed.removeAll(qt::kLostPayload);  // MG-4379
+    });
     refresh();
 }
 

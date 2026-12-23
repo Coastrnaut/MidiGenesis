@@ -65,6 +65,10 @@ private:
     QLabel* status_ = nullptr;
     bool loading_ = false;
     bool busy_ = false;
+    // MG-3948: the text as the widget showed it after setBrief, and the brief's reading mark then. An unchanged text keeps
+    // the mark; a new or changed text is marked new (composer::markNewBrief).
+    std::string loadedPrompt_;
+    std::optional<int> loadedReading_;
     int issueCount_ = 0;
 };
 

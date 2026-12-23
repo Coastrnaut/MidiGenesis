@@ -923,7 +923,7 @@ Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* re
     bool deterministic = request != nullptr;
     std::vector<std::string> missing;
     for (const auto& t : c.tracks) {
-        engines[t.name] = t.engine;
+        engines[t.name] = t.engine;  // the asked engine
         if (t.engine.rfind("neural:", 0) == 0 || t.engine.rfind("llm:", 0) == 0 || t.engine.find("mock") != std::string::npos) deterministic = false;
         else if (!reg.contains(t.engine) && t.engine != "import") missing.push_back(t.engine);
     }
@@ -1043,8 +1043,10 @@ ReproCheck reproduce(const Json& m, const std::string& expected) {
     if (!r.missingAssets.empty()) { r.reason = "missing assets: cannot reproduce"; return r; }
     if (!m.contains("request")) { r.reason = "no compose request recorded"; return r; }
     r.deterministic = true;
-    auto c = gen::composeSong(requestFromImpl(m["request"]));
+    gen::ComposeReport report;
+    auto c = gen::composeSong(requestFromImpl(m["request"]), &report);
     if (!c) { r.reason = "re-composition failed: " + c.error().message; return r; }
+    r.engineSwaps = gen::engineSwaps(report);
     // Manifests written before the version field hold the version 1 (historical) MIDI hash.
     const int ver = m.contains("midiExportVersion") ? static_cast<int>(m["midiExportVersion"].asInt(1)) : 1;
     std::string got = sha256Hex(midi::writeSmf(midi::compositionToSmf(c.value(), midi::smfExportVersionFromInt(ver))));

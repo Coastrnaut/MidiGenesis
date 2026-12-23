@@ -50,9 +50,12 @@ Mode family: minor = minor, aeolian, harmonic_minor, melodic_minor; major = majo
 - `realised_key`: `estimateKey(song, KeyEvidence::NotesOnly)`; `{evidence: "notes_only", key, confidence (the profile
   correlation), rule}`. It is the only key evidence of a verdict: the song's declared key and its chord map are never
   read (a chord-map-only or declared-key-only change leaves it unchanged; core.r6_adherence_planted).
-- Rule: a major/minor plan key needs tonic and mode family equal (`tonic_and_mode`); another mode compares the scale
-  pitch-class set of the estimate with the plan mode's set (`pitch_class_set`), because the estimator has only major
-  and minor profiles (it cannot tell a mode from its relative major).
+- Rule (`keyVerdictNotesOnly`, MG-1054): a major/minor plan key needs tonic and mode family equal (`tonic_and_mode`);
+  another mode needs the tonic equal and the scale pitch-class set of the estimate equal to the plan mode's set
+  (`tonic_and_pitch_class_set`), because the estimator has only major and minor profiles (it cannot tell a mode from its
+  relative major). The status is `met` or `violated`; `ambiguous` when the estimate is tied (reason `tie`, with
+  `tied_keys`) or when the tonic's thirds hold less than 0.05 of the weighted note time (reason `third_poor`); and
+  `not_estimable` when there is no estimate (no pitched note or a flat distribution). Only `met` passes.
 - `shipped`: `estimateKey(song, KeyEvidence::NotesAndFinalChord)` (bass weighted 2.0, 1.25 boost on the last chord-map
   root), `label: "shipped"`; reference only, decides nothing.
 - `declared_key`: the song's declared key, reference only.

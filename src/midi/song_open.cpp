@@ -193,9 +193,8 @@ Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::s
         s.label = text::readableText(s.label);
         s.type = text::readableText(s.type);
     }
-    if (const std::size_t n = file->tracksLeftOut; n > 0)
-        note(kTracksLeftOut, "the file has " + std::to_string(n) + (n == 1 ? " more track" : " more tracks") +
-                                 " than its header names, not imported; midigenesis_ws import --lenient reads all tracks");
+    if (file->tracksLeftOut > 0)
+        note(kTracksLeftOut, leftOutTracksText(file.value()) + "; midigenesis_ws import --lenient reads all tracks");
     if (const std::size_t n = file->bytesLeftOut; n > 0)
         note(kBytesLeftOut, std::to_string(n) + (n == 1 ? " byte" : " bytes") + " after the end mark of a track not read");
     if (const int n = opened.report.releaseVelocities; n > 0)

@@ -97,34 +97,41 @@ bool appendLine(const QString& file, const std::string& line) {
 // MG-4067: a started send that returned no usable reply keeps what arrived in the song's provider folder (local, never in
 // the portable archive): a complete reply left unused by Cancel goes into the call's reply file, and the raw stream into
 // the call's stream file. The call record names how the reply was kept and the stream file. Nothing is sent again.
-bool writeProviderFile(const QString& path, const std::string& bytes) {
-    QDir().mkpath(QFileInfo(path).absolutePath());
-    QSaveFile f(path);
-    if (!f.open(QIODevice::WriteOnly)) return false;
-    f.write(QByteArray::fromStdString(bytes));
-    return f.commit();
-}
 void keepCliReplyAndStream(CliSendOutcome& out, const ClaudeCodeCliProvider* cli, const Json& cell, const QString& folder) {
     JsonObject rec = out.callRecord.asObject();
     if (cell.isObject() && cell.contains("reply_kept")) rec["reply_kept"] = cell["reply_kept"];
     if (cli && !out.response.ok) {
-        const QString base = QStringLiteral("replies/call-%1").arg(out.callNumber);
-        if (!cli->lastKeptReply().empty() && out.replyPath.isEmpty()) {
-            const QString path = QDir(folder).filePath(base + QStringLiteral(".txt"));
-            if (writeProviderFile(path, cli->lastKeptReply())) out.replyPath = path;
-        }
-        if (!cli->lastRawStream().empty()) {
-            const QString path = QDir(folder).filePath(base + QStringLiteral(".stream.jsonl"));
-            if (writeProviderFile(path, cli->lastRawStream())) {
-                out.streamPath = path;
-                rec["stream_path"] = (base + QStringLiteral(".stream.jsonl")).toStdString();
-            }
-        }
+        if (!cli->lastKeptReply().empty() && out.replyPath.isEmpty())
+            out.replyPath = keepNewCallFile(folder, out.callNumber, QStringLiteral(".txt"), cli->lastKeptReply());
+        if (!cli->lastRawStream().empty())
+            out.streamPath = keepNewCallFile(folder, out.callNumber, QStringLiteral(".stream.jsonl"), cli->lastRawStream());
     }
+    // MG-4373: the names of the files really written, which need not be call-N.
+    if (!out.replyPath.isEmpty()) rec["reply_path"] = ("replies/" + QFileInfo(out.replyPath).fileName()).toStdString();
+    if (!out.streamPath.isEmpty()) rec["stream_path"] = ("replies/" + QFileInfo(out.streamPath).fileName()).toStdString();
     out.callRecord = Json(std::move(rec));
 }
 
 }  // namespace
+
+QString keepNewCallFile(const QString& folder, std::int64_t callNumber, const QString& ending, const std::string& bytes) {
+    const QDir dir(QDir(folder).filePath(QStringLiteral("replies")));
+    QDir().mkpath(dir.path());
+    const QByteArray b = QByteArray::fromStdString(bytes);
+    for (int n = 1;; ++n) {
+        const QString name = n == 1 ? QStringLiteral("call-%1").arg(callNumber) : QStringLiteral("call-%1-%2").arg(callNumber).arg(n);
+        QFile f(dir.filePath(name + ending));
+        if (!f.open(QIODevice::WriteOnly | QIODevice::NewOnly)) {  // one step: creates the file, or fails when there is one
+            if (QFileInfo::exists(f.fileName())) continue;
+            return {};  // the folder cannot be written
+        }
+        const bool whole = f.write(b) == b.size() && f.flush();
+        f.close();
+        if (whole && f.error() == QFileDevice::NoError) return f.fileName();
+        f.remove();  // this call's own incomplete file
+        return {};
+    }
+}
 
 CliStudioRoute::CliStudioRoute(QString settingsFile, QString dataDir)
     : settingsFile_(std::move(settingsFile)), dataDir_(std::move(dataDir)) {
@@ -787,19 +794,8 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     }
     const std::string replySha = out.response.text.empty() ? std::string{} : sha256(out.response.text);
     const QString folder = providerFolder(p.projectDir);
-    if (!p.projectDir.isEmpty()) {
-        if (!out.response.text.empty()) {
-            out.replyPath = QDir(folder).filePath(QStringLiteral("replies/call-%1.txt").arg(out.callNumber));
-            QDir().mkpath(QFileInfo(out.replyPath).absolutePath());
-            QSaveFile rf(out.replyPath);
-            if (rf.open(QIODevice::WriteOnly)) {
-                rf.write(QByteArray::fromStdString(out.response.text));
-                if (!rf.commit()) out.replyPath.clear();
-            } else {
-                out.replyPath.clear();
-            }
-        }
-    }
+    if (!p.projectDir.isEmpty() && !out.response.text.empty())
+        out.replyPath = keepNewCallFile(folder, out.callNumber, QStringLiteral(".txt"), out.response.text);
     UsageReading r = reading ? *reading : UsageReading{};
     out.callRecord = studioCliCallRecord(p, out.callNumber, r, cell, replySha, out.response.ok ? std::string{} : out.response.failure.code,
                                          state_.settings.effort, startedAt);

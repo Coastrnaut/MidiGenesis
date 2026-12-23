@@ -37,6 +37,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/orchestration/session_service.h"
@@ -354,7 +355,13 @@ void flowMode() {
         EXPECT(r.code == 0, std::string("sidecar ") + nn + ": " + describe(r));
         const Json& g = r.result()["genre"];
         EXPECT(g["used"].isString() && g["default"].asString() == "synthwave" && g["available"].size() > 1, std::string("genre block ") + nn);
+        // MG-4135 US3: "available" is the program's one style list, item for item.
+        const auto& ids = mg::gen::genreProfileIds();
+        bool same = g["available"].size() == ids.size();
+        for (std::size_t i = 0; same && i < ids.size(); ++i) same = g["available"].asArray()[i].asString() == ids[i];
+        EXPECT(same, std::string("available is the style list ") + nn);
         EXPECT(g["fallback_announced"].asBool() == (g["requested"].asString() != g["used"].asString()), "announced exactly when the preset differs");
+        EXPECT(r.result()["unused_words"].isNull(), std::string("targets have no words of a person ") + nn);  // MG-4264
         EXPECT(fs::exists(mg::pathFromUtf8(mid)) && fs::exists(mg::pathFromUtf8(mgl)), "outputs written");
         auto adh = run({"adherence", "--plan", mgl, "--brief", sidecar(nn), "--score", mid});
         EXPECT(adh.code == 0 && adh.result()["outcome"].isString(), std::string("adherence scores the outputs ") + nn + ": " + describe(adh));
@@ -472,6 +479,7 @@ void fallbackMode() {
     EXPECT(m.code == 0 && m.result()["plan"]["source"].asString() == "model" && m.result()["calls"].asInt() == 1 &&
                m.result()["outcome"].asString() == "approved" && !m.result()["fallback"]["used"].asBool(),
            "mock plan adopted: " + describe(m) + " " + m.result()["plan"]["status"].asString());
+    EXPECT(m.result()["unused_words"].isNull(), "no list of unused words for the plan of a model");  // MG-4264
     // T016 (SC-001): the CLI's model plan equals the studio planner's reply check of the same mock reply.
     {
         project("par-mock");

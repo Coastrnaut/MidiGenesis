@@ -41,6 +41,7 @@
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/name_list.h"
 #include "midigenesis/workspace/plan_bridge.h"
 
 namespace mg::studio {
@@ -117,7 +118,20 @@ Result<BriefInput> readBriefFile(const Json& params) {
         in.brief = b.value();
         in.source = "brief";
     } else if (d["schema"].isString() && d["schema"].asString() == kSidecarSchema) {
-        auto targets = analysis::adherenceTargetsFromJson(d);
+        // MG-3986: the key is read as the plan will read it, before anything is asked or saved. The reader of the targets knows
+        // fewer ways to write a key ("F#m" is none), so it gets the plain form then; the brief keeps the person's text.
+        Json plain = d;
+        if (d["key"]["value"].isString()) {
+            const std::string keyText = d["key"]["value"].asString();
+            auto k = composer::planKeyFromText(keyText);
+            if (!k.ok()) return RB::fail("studio.validation.brief", "key.value: " + k.error().message + "; nothing was saved");
+            if (!analysis::adherenceTargetsFromJson(d).ok()) {
+                Json key = d["key"];
+                key["value"] = Json(k.value().tonic + " " + k.value().mode);
+                plain["key"] = key;
+            }
+        }
+        auto targets = analysis::adherenceTargetsFromJson(plain);
         if (!targets.ok()) return RB::fail("studio.parse.brief", "[" + targets.error().code + "] " + targets.error().message + "; nothing was saved");
         const auto& tg = targets.value();
         in.source = "brief_targets";
@@ -174,6 +188,7 @@ orch::PlanDraft baseDraft(const BriefInput& in) {
     if (in.sections) {
         base.sections = *in.sections;
         base.defaults.sections = false;
+        base.defaults.statedBars = 0;  // MG-4136: the given sections win over a length in bars in the text
     }
     if (!in.planGenre.empty()) base.brief.genre = in.planGenre;
     return base;
@@ -236,7 +251,7 @@ Json genreBlock(const BriefInput& in, const std::string& used) {
     g["default"] = std::string(kDefaultGenre);
     g["fallback_announced"] = !requested.empty() && used != requested;
     Json avail = Json::array();
-    for (const auto& p : gen::genreProfiles()) avail.push(p.preset.id);
+    for (const auto& id : gen::genreProfileIds()) avail.push(id);  // MG-4135: the one style list
     g["available"] = avail;
     return g;
 }
@@ -328,6 +343,12 @@ Json planJson(const orch::PlanAttemptView& v, const std::string& source) {
 }
 
 // ---------------- song create ----------------
+// MG-4278: what the record of the flow says about engine swaps; nothing when it was made before that was recorded.
+void copySwaps(const Json& record, Json& answer) {
+    for (const char* key : {"engine_swap_count", "engine_swaps"})
+        if (record.contains(key)) answer[key] = record[key];
+}
+
 R cmdSongCreate(Invocation& inv) {
     const Json& prm = inv.params;
     const std::string until = prm["until"].isString() ? prm["until"].asString() : std::string("approve");
@@ -538,6 +559,21 @@ R cmdSongCreate(Invocation& inv) {
             outcome = o.value();
             out["fallback"]["reason"] = std::string(kOfflineDefault);
         } else {
+            // MG-4149: the person's private name list; one that cannot be read stops the request before it is recorded.
+            auto list = ws::readNameList();
+            if (!list.ok()) {
+                Json er = Json::object();
+                er["draft"] = draft;
+                er["step"] = "brief";
+                er["calls"] = 0;
+                er["fallback"] = Json::object();
+                er["fallback"]["used"] = false;
+                er["fallback"]["reason"] = "the name list cannot be read";
+                inv.errorResult = er;
+                return fail("studio.validation.name_list", list.error().message);
+            }
+            if (list.value().present) out["names_checked"] = static_cast<std::int64_t>(list.value().names.size());
+            planner.setArtistDenyList(std::move(list.value().names));
             const std::string model = prm["model"].isString() ? prm["model"].asString() : std::string(kDefaultRequestModel);
             const std::string session = prm["session"].isString() ? prm["session"].asString() : std::string(kDefaultBudgetSession);
             orch::PlanProviderLabel who = orch::labelOf(*prov.provider, model);
@@ -646,6 +682,7 @@ R cmdSongCreate(Invocation& inv) {
                     er["fallback"]["used"] = false;
                     er["fallback"]["reason"] = "the model's plan was refused: " + codes;
                     er["refused_plan"] = rec["refused_plan"];  // MG-2870
+                    if (list.value().present) er["names_checked"] = out["names_checked"];  // MG-4149
                     auto head = svc.snapshot(draft);
                     er["retained"] = retainedJson(draft, rec["reached"].isString() ? rec["reached"].asString() : std::string(),
                                                   head.ok() ? head->revision.id.str() : std::string());
@@ -688,12 +725,24 @@ R cmdSongCreate(Invocation& inv) {
     out["genre"] = genreBlock(in, genreUsed);
     if (out["genre"]["fallback_announced"].asBool() && (in.brief.genre || !in.planGenre.empty()))
         inv.warnings.push_back("genre '" + out["genre"]["requested"].asString() + "' was not honoured by the offline planner; it used '" + genreUsed + "'");
+    // MG-4136: a length the plan does not follow is announced: the stored brief's note, or bar counts not read as a length.
+    for (std::string note : {composer::readingNote(in.brief), composer::lengthNote(in.brief)})
+        if (!note.empty()) inv.warnings.push_back(note.rfind("note: ", 0) == 0 ? note.substr(6) : note);
+    for (const std::string& note : composer::requestNotes(in.brief)) inv.warnings.push_back(note);  // MG-4134: refusals, corrections
     // MG-886: a tempo phrase of the prose that could not be used is announced, never defaulted silently.
     if (!in.brief.tempo)
         for (const composer::TempoPhrase& p : composer::tempoPhrasesNotUsed(in.brief.prompt))
             inv.warnings.push_back("tempo phrase '" + p.text + "' not used (outside " + std::to_string(static_cast<int>(composer::kMinBriefTempo)) + ".." +
                                    std::to_string(static_cast<int>(composer::kMaxBriefTempo)) + " BPM); the plan uses " +
                                    std::to_string(view->draft->brief.tempoBpm) + " BPM");
+    // MG-4264: the words that the built-in planner could not use; what a model made of the text is not known here.
+    if (source == orch::kPlanSourceOffline && in.source == "brief")
+        if (const auto words = composer::unusedBriefWords(in.brief); !words.empty()) {
+            Json list = Json::array();
+            for (const auto& w : words) list.push(Json(w));
+            out["unused_words"] = list;
+            inv.warnings.push_back(composer::unusedWordsText(words));
+        }
     if (untilIdx == 1) return finish("plan", "reached");
 
     // ---- 3. review: the person's brief values on the plan; the generation plan must validate ----
@@ -717,8 +766,8 @@ R cmdSongCreate(Invocation& inv) {
     auto genText = composer::generationPlanText(view->mgl, reviewed);
     Json notRestored = Json::array();
     if (!genText.ok() && std::find(restored.begin(), restored.end(), "sections") != restored.end()) {
-        // The plan's tracks name its own sections, so the brief's section list cannot replace them in this plan (the
-        // studio's plan editor shows the same refusal); the plan's sections are kept and the result says so.
+        // The brief's section list cannot be used in this plan (its tracks name another section, or two rows have the same
+        // name; the studio's plan editor shows the same refusal): the plan's sections are kept and the result says why.
         const std::string why = genText.error().message;
         reviewed.sections = view->draft->sections;
         restored.erase(std::find(restored.begin(), restored.end(), "sections"));
@@ -728,7 +777,7 @@ R cmdSongCreate(Invocation& inv) {
             nr["field"] = "sections";
             nr["reason"] = why;
             notRestored.push(nr);
-            inv.warnings.push_back("the brief's sections were not applied to the plan (its tracks name the plan's own sections); the plan's sections were kept");
+            inv.warnings.push_back("the brief's sections were not applied to the plan (" + why + "); the plan's sections were kept");
         }
     }
     if (!genText.ok()) {
@@ -767,6 +816,7 @@ R cmdSongCreate(Invocation& inv) {
             Attempt a;
             a.seed = generateSeed + static_cast<std::uint64_t>(i);
             auto loaded = orch::wb::loadPlan(genText.value(), a.seed, &current, guard);
+            a.engineSwaps = loaded.engineSwaps;
             std::size_t notes = 0;
             if (loaded.composition)
                 for (const auto& t : loaded.composition->tracks) notes += t.notes.size();
@@ -841,12 +891,16 @@ R cmdSongCreate(Invocation& inv) {
         std::vector<gen::PadBassRepair> repairs;
         req.guardPadBass = guard;
         req.padBassRepairs = &repairs;
+        std::vector<gen::EngineSwap> swaps;
+        req.engineSwaps = &swaps;
         auto committed = ws::compilePlan(bridge.value(), req);
         if (!committed.ok()) return mapped(committed.error(), "studio.song.plan");
         rec["revision"] = committed->revision.str();
+        gen::addEngineSwaps(rec, swaps);  // MG-4278: kept with the flow, so later calls say the same
         if (!repairs.empty() || prm["guard_pad_bass"].asBool(false)) out["pad_bass_repairs"] = gen::padBassRepairsJson(repairs);
         if (auto s = saveRec("generate"); !s.ok()) return R(s.error());
     }
+    copySwaps(rec, out);
     auto head = svc.snapshot(draft);
     if (!head.ok()) return R(head.error());
     out["revision"] = Json::object();
@@ -920,6 +974,7 @@ R cmdSongStatus(Invocation& inv) {
     out["brief_saved"] = snap->briefSaved;
     out["approved"] = r["approved"].isBool() && r["approved"].asBool();
     if (r["attempts"].isObject()) out["attempts"] = r["attempts"];  // MG-1406
+    copySwaps(r, out);
     if (r["refused_plan"].isObject()) out["refused_plan"] = r["refused_plan"];  // MG-2870
     if (r["cut_reply"].isObject()) out["cut_reply"] = r["cut_reply"];           // MG-4205
     if (r["attempt"].isString()) {
@@ -981,14 +1036,18 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "revision": {"type": "object", "description": "branch, id, content_hash of the draft head"},
     "provider": {"type": "object", "description": "class, name, is_mock (absent offline)"},
     "fallback": {"type": "object", "required": ["used"], "properties": {"used": {"type": "boolean"}}},
+    "names_checked": {"type": "integer", "description": "how many names of the person's private name list the plan was checked for (absent without a list; also in the error result of a refused plan)"},
     "genre": {"type": "object", "required": ["requested", "used", "fallback_announced", "default", "available"], "properties": {
         "requested": {"type": "string"}, "used": {"type": "string"}, "fallback_announced": {"type": "boolean"}, "default": {"type": "string"},
         "available": {"type": "array", "items": {"type": "string"}}}},
     "abandoned": {"type": "array", "items": {"type": "string"}},
+    "unused_words": {"type": "array", "items": {"type": "string"}, "description": "from plan on, when the built-in planner made the plan: the words of the brief that had no effect on the song"},
     "flags": {"type": "array", "items": {"type": "object"}, "description": "from generate on, when the finished song has no notes, a silent section or the like; counts_apart true: not a success; no flag is no proof of a good song"},
     "shared_channels": {"type": "string", "description": "once the song is made, when tracks with different instruments share a MIDI channel: a sentence that names the first two"},
     "specialists": {"type": "array", "items": {"type": "object"}, "description": "once the song is made: role, run and reason of the harmony, percussion, counterpoint and expression specialists"},
-    "attempts": {"type": "object", "description": "with --attempts N above 1: requested, kept_seed, profile, profile_note, list (seed, outcome kept | scored | failed, score, coverage, reason)"},
+    "attempts": {"type": "object", "description": "with --attempts N above 1: requested, kept_seed, profile, profile_note, list (seed, outcome kept | scored | failed, score, coverage, engine_swap_count, engine_swaps, reason)"},
+    "engine_swap_count": {"type": "integer", "minimum": 0, "description": "once the song is made: in how many parts of a section another engine than the asked one played, or none; absent in a flow made before this was recorded"},
+    "engine_swaps": {"type": "array", "items": {"type": "object"}, "description": "when there are any: track, section, bars, asked and played engine, reason"},
     "pad_bass_repairs": {"type": "array", "items": {"type": "object"}, "description": "with --guard-pad-bass, once the song is made: track, section, engine, start_bar, bars, reasons and what is left"},
     "plan_prompt": {"type": "integer", "description": "with --plan-prompt: the prompt version of the plan request"},
     "lane": {"type": "object", "description": "with --lane offline: name, stages_run, stages_skipped (stage, reason), outbound_connections 0"},
@@ -1007,6 +1066,7 @@ const char* kStatusParams = R"js({"type": "object", "additionalProperties": fals
 const char* kStatusOutput = R"js({"type": "object", "required": ["draft", "step", "flow_step", "brief_saved", "note"], "properties": {
     "draft": {"type": "string", "description": "empty when the song has no flow"}, "step": {"type": "string", "description": "the last step reached, empty when none"}, "flow_step": {"type": "string"}, "brief_saved": {"type": "boolean"},
     "approved": {"type": "boolean"}, "plan": {"type": "object"}, "revision": {"type": "object"}, "note": {"type": "string"},
+    "engine_swap_count": {"type": "integer", "minimum": 0, "description": "of the made song, as song create says it"}, "engine_swaps": {"type": "array", "items": {"type": "object"}},
     "refused_plan": {"type": "object", "description": "when the flow's plan was refused after its repair turn: attempt, text_sha256, lines, located (code, where, message), reasons, repair_turns_used, repair_limit"},
     "cut_reply": {"type": "object", "description": "MG-4205: when the flow's plan reply was cut at the output limit: cut, stop_reason, bytes, sha256, turn (never the text)"},
     "specialists": {"type": "array", "items": {"type": "object"}, "description": "once the song is made: role, run and reason of the harmony, percussion, counterpoint and expression specialists"}}})js";

@@ -898,6 +898,51 @@ target_link_libraries(prompt_key_check PRIVATE mg_core)
 mg_apply_flags(prompt_key_check)
 add_test(NAME core.prompt_key COMMAND mg_core_tests prompt_key_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.prompt_key PROPERTIES PASS_REGULAR_EXPRESSION "prompt_key_check: OK")
+# MG-3948: request words are read as whole words; stored briefs keep the earlier reading. The planted mode proves each
+# planted fault is caught.
+mg_test_program(mg_core_tests prompt_words_check core_standalone/prompt_words_check.cpp)
+target_link_libraries(prompt_words_check PRIVATE mg_core)
+mg_apply_flags(prompt_words_check)
+add_test(NAME ai.prompt_whole_words COMMAND mg_core_tests prompt_words_check whole)
+add_test(NAME ai.prompt_readback_same_words COMMAND mg_core_tests prompt_words_check readback)
+add_test(NAME ai.prompt_whole_words_replay COMMAND mg_core_tests prompt_words_check replay)
+add_test(NAME ai.prompt_words_planted COMMAND mg_core_tests prompt_words_check planted)
+# MG-3952: a note value in a request is no metre (same program).
+add_test(NAME ai.prompt_meter_note_words COMMAND mg_core_tests prompt_words_check metre)
+add_test(NAME ai.prompt_meter_readers_agree COMMAND mg_core_tests prompt_words_check metre-agree)
+add_test(NAME ai.prompt_meter_replay COMMAND mg_core_tests prompt_words_check metre-replay)
+# MG-4134: tempo words, refusals and corrections of a request (same program).
+add_test(NAME ai.prompt_spoken_tempo COMMAND mg_core_tests prompt_words_check tempo)
+add_test(NAME ai.prompt_refusals COMMAND mg_core_tests prompt_words_check refusal)
+add_test(NAME ai.prompt_tempo_corrections COMMAND mg_core_tests prompt_words_check correction)
+add_test(NAME ai.prompt_tempo_readers_agree COMMAND mg_core_tests prompt_words_check tempo-agree)
+add_test(NAME ai.prompt_tempo_replay COMMAND mg_core_tests prompt_words_check tempo-replay)
+set_tests_properties(ai.prompt_whole_words ai.prompt_readback_same_words ai.prompt_whole_words_replay ai.prompt_words_planted
+                     ai.prompt_meter_note_words ai.prompt_meter_readers_agree ai.prompt_meter_replay ai.prompt_spoken_tempo
+                     ai.prompt_refusals ai.prompt_tempo_corrections ai.prompt_tempo_readers_agree ai.prompt_tempo_replay
+                     PROPERTIES PASS_REGULAR_EXPRESSION "prompt_words_check: OK" TIMEOUT 300)
+# MG-4135: the genre field of a brief accepts every style of the program's list; the planted mode proves each planted
+# fault is caught.
+mg_test_program(mg_core_tests brief_genre_check core_standalone/brief_genre_check.cpp)
+target_link_libraries(brief_genre_check PRIVATE mg_core)
+mg_apply_flags(brief_genre_check)
+add_test(NAME composer.brief_genre_accepted COMMAND mg_core_tests brief_genre_check accepted)
+add_test(NAME composer.brief_genre_unknown COMMAND mg_core_tests brief_genre_check unknown)
+add_test(NAME composer.brief_genre_one_list COMMAND mg_core_tests brief_genre_check one-list)
+add_test(NAME composer.brief_genre_planted COMMAND mg_core_tests brief_genre_check planted)
+set_tests_properties(composer.brief_genre_accepted composer.brief_genre_unknown composer.brief_genre_one_list composer.brief_genre_planted
+                     PROPERTIES PASS_REGULAR_EXPRESSION "brief_genre_check: OK" TIMEOUT 300)
+# MG-4136: the offline way from a brief to a plan follows a length given in the text; the planted mode proves each planted
+# fault is caught. The replay modes read a stored fixture brief whose text says 52 bars.
+mg_test_program(mg_core_tests plan_length_check core_standalone/plan_length_check.cpp)
+target_link_libraries(plan_length_check PRIVATE mg_core)
+mg_apply_flags(plan_length_check)
+add_test(NAME composer.plan_length_stated COMMAND mg_core_tests plan_length_check stated)
+add_test(NAME composer.plan_length_default COMMAND mg_core_tests plan_length_check default)
+add_test(NAME composer.plan_length_replay COMMAND mg_core_tests plan_length_check replay "${PROJECT_SOURCE_DIR}/tests/cli/studio/song/briefs/main-08.json")
+add_test(NAME composer.plan_length_planted COMMAND mg_core_tests plan_length_check planted "${PROJECT_SOURCE_DIR}/tests/cli/studio/song/briefs/main-08.json")
+set_tests_properties(composer.plan_length_stated composer.plan_length_default composer.plan_length_replay composer.plan_length_planted
+                     PROPERTIES PASS_REGULAR_EXPRESSION "plan_length_check: OK" TIMEOUT 300)
 # MG-3841: hand-worked calibration examples for the derived and neutral analysis profiles, with a planted weight change.
 mg_test_program(mg_core_tests profile_calibration_examples_check core_standalone/profile_calibration_examples_check.cpp)
 target_link_libraries(profile_calibration_examples_check PRIVATE mg_core)
@@ -922,6 +967,9 @@ add_test(NAME backlog.mg3329.ac05_no_send COMMAND mg_core_tests brief_readback_c
 set_tests_properties(backlog.mg3329.ac01_word_tempo_span backlog.mg3329.ac02_omitted_fields_default backlog.mg3329.ac03_edit_one_field
                      backlog.mg3329.ac04_equivalent_phrasings backlog.mg3329.ac05_no_send
                      PROPERTIES PASS_REGULAR_EXPRESSION "brief_readback_check: OK" TIMEOUT 300)
+# MG-4284: the preview's tempo and its reason for each kind of tempo word.
+add_test(NAME backlog.mg4284.tempo_line COMMAND mg_core_tests brief_readback_check tempo-line)
+set_tests_properties(backlog.mg4284.tempo_line PROPERTIES PASS_REGULAR_EXPRESSION "brief_readback_check: OK" TIMEOUT 300)
 add_test(NAME backlog.mg3329.planted_span_caught COMMAND mg_core_tests brief_readback_check planted-span)
 add_test(NAME backlog.mg3329.planted_edit_caught COMMAND mg_core_tests brief_readback_check planted-edit)
 set_tests_properties(backlog.mg3329.planted_span_caught backlog.mg3329.planted_edit_caught PROPERTIES PASS_REGULAR_EXPRESSION "brief_readback_check: [0-9]+ failures" TIMEOUT 300)
@@ -1572,6 +1620,12 @@ target_link_libraries(studio_song_offline_lane_check PRIVATE mg_studio_cli mg_co
 mg_apply_flags(studio_song_offline_lane_check)
 add_test(NAME backlog.cap_0259.ac03_offline_lane_song COMMAND mg_core_tests studio_song_offline_lane_check "${CMAKE_CURRENT_BINARY_DIR}/studio_song_offline_lane")
 set_tests_properties(backlog.cap_0259.ac03_offline_lane_song PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_offline_lane_check: OK" TIMEOUT 600)
+# MG-3986: the key of a brief file is used in full or refused by name before anything is asked or saved. In-memory songs; Qt-free.
+mg_test_program(mg_core_tests studio_song_brief_key_check cli/studio/song/brief_key_check.cpp)
+target_link_libraries(studio_song_brief_key_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(studio_song_brief_key_check)
+add_test(NAME ai.brief_key_text COMMAND mg_core_tests studio_song_brief_key_check "${CMAKE_CURRENT_BINARY_DIR}/studio_song_brief_key")
+set_tests_properties(ai.brief_key_text PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_brief_key_check: OK" TIMEOUT 600)
 # MG-697: studio run / replay on in-memory workspaces: atomic all-or-nothing, planted failing lines, per-line
 # baseline, stale target, pre-checks, transcript records, replay identity, and $ref resolution (Qt-free; every preset).
 mg_test_program(mg_core_tests r6_studio_script_check cli/studio/script/studio_script_core_check.cpp)
@@ -1917,6 +1971,12 @@ target_link_libraries(r6_auto_album_loop_check PRIVATE mg_core)
 mg_apply_flags(r6_auto_album_loop_check)
 add_test(NAME core.r6_auto_album_loop COMMAND mg_core_tests r6_auto_album_loop_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_auto_album_loop PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_album_loop: OK" TIMEOUT 300)
+# MG-4262: a track without a song is never named as one, on the app's way and in a run; warnings follow the repairs.
+mg_test_program(mg_core_tests r6_album_missing_track_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album/album_missing_track_check.cpp)
+target_link_libraries(r6_album_missing_track_check PRIVATE mg_core)
+mg_apply_flags(r6_album_missing_track_check)
+add_test(NAME core.r6_album_missing_track COMMAND mg_core_tests r6_album_missing_track_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_album_missing_track PROPERTIES PASS_REGULAR_EXPRESSION "r6_album_missing_track: OK" TIMEOUT 300)
 mg_test_program(mg_core_tests r6_auto_album_locality_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album/auto_album_locality_check.cpp)
 target_link_libraries(r6_auto_album_locality_check PRIVATE mg_core)
 mg_apply_flags(r6_auto_album_locality_check)
@@ -2500,6 +2560,15 @@ mg_apply_flags(damaged_candidate_check)
 add_test(NAME backlog.mg_4186.ac03_nothing_deleted COMMAND mg_core_tests damaged_candidate_check)
 set_tests_properties(backlog.mg_4186.ac03_nothing_deleted PROPERTIES PASS_REGULAR_EXPRESSION "damaged_candidate_check: OK" TIMEOUT 300)
 
+# MG-4114: a damage message names the newest version using the object, its date, names, part and the count.
+mg_test_program(mg_core_tests damage_context_check core_standalone/damage_context_check.cpp)
+target_link_libraries(damage_context_check PRIVATE mg_core)
+mg_apply_flags(damage_context_check)
+foreach(_dcx core.damage_context backlog.mg_4114.ac02_newest_and_count)
+    add_test(NAME ${_dcx} COMMAND mg_core_tests damage_context_check)
+    set_tests_properties(${_dcx} PROPERTIES PASS_REGULAR_EXPRESSION "damage_context_check: OK" TIMEOUT 300)
+endforeach()
+
 # MG-3012: the proposal screen's apply answer (reason shown, nothing applied; Apply's codes, read-only).
 mg_test_program(mg_core_tests mg3012_apply_answer core/test_mg3012_apply_answer.cpp)
 target_link_libraries(mg3012_apply_answer PRIVATE mg_core)
@@ -2848,6 +2917,19 @@ foreach(_mg_case ac01 ac02)
     add_test(NAME backlog.mg3482.${_mg_case} COMMAND mg_core_tests mg3482_part_clip_check ${_mg_case})
     set_tests_properties(backlog.mg3482.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg3482_part_clip_check ${_mg_case}: OK" TIMEOUT 300)
 endforeach()
+# MG-4254: the adherence check reads a brief's prompt with its reading mark; a typed text with the newest reading.
+mg_test_program(mg_core_tests adherence_reading_check core_standalone/adherence_reading_check.cpp)
+target_link_libraries(adherence_reading_check PRIVATE mg_core mg_mcp)
+mg_apply_flags(adherence_reading_check)
+foreach(_mg4254 reading stored report planted)
+    add_test(NAME core.adherence_reading_${_mg4254} COMMAND mg_core_tests adherence_reading_check ${_mg4254} "${MG_FIXTURE_DIR}")
+    set_tests_properties(core.adherence_reading_${_mg4254} PROPERTIES PASS_REGULAR_EXPRESSION "adherence_reading_check ${_mg4254}: OK" TIMEOUT 300)
+endforeach()
+# T012: the brief field `reading` in the real MCP answer (tools/list of the built-in server) and a call of evaluate.adherence.
+add_test(NAME mcp.adherence_reading_schema COMMAND mg_core_tests adherence_reading_check mcp "${MG_FIXTURE_DIR}")
+set_tests_properties(mcp.adherence_reading_schema PROPERTIES PASS_REGULAR_EXPRESSION "adherence_reading_check mcp: OK" TIMEOUT 300)
+add_test(NAME mcp.adherence_reading_schema_planted COMMAND mg_core_tests adherence_reading_check mcp_planted "${MG_FIXTURE_DIR}")
+set_tests_properties(mcp.adherence_reading_schema_planted PROPERTIES PASS_REGULAR_EXPRESSION "adherence_reading_check mcp_planted: OK" TIMEOUT 300)
 # R7-G146 album checks (MG-1419, MG-1415, MG-3107, MG-1421): one in-process driver on a memory workspace (mg_studio_cli, Qt-free, every preset;
 # synthetic MGL songs written by the test). Sources in tests/cli/studio/album_g146.
 mg_test_program(mg_core_tests album_g146_check "${PROJECT_SOURCE_DIR}/tests/cli/studio/album_g146/album_g146_check.cpp")

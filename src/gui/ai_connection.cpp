@@ -23,8 +23,11 @@
 #include "consentdialog.h"
 #include "context_ai_actions.h"
 #include "mainwindow.h"
+#include "provider_parameters_panel.h"
 #include "provider_studio.h"
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/consent_policy.h"
+#include "midigenesis/ai/structured.h"
 #include "midigenesis/ai/model_parameters.h"
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/orchestration/song_layers.h"
@@ -259,6 +262,8 @@ ConnectClaudeDialog* StudioAiConnection::createConnectDialog(QWidget* parent) {
     d->setAttribute(Qt::WA_DeleteOnClose);
     d->setParameterStore(std::make_shared<qt::ProviderParameterStore>(settingsFile_));
     connect(d, &ConnectClaudeDialog::connected, this, [this] { configurationChanged(); });
+    if (ModelManager* m = w ? w->models() : nullptr)  // MG-4318: the Models panel shows and uses the new limits at once
+        connect(d->parametersPanel(), &ProviderParametersPanel::applied, m, &ModelManager::reloadProviderSettings);
     return d;
 }
 
@@ -357,7 +362,8 @@ StudioAiConnection::Route StudioAiConnection::peek(qt::ProviderEntryPoint entry)
     const qt::ProviderSettings ps = providerSettings();
     if (ps.provider == qt::ProviderChoice::Offline) {
         Route r;
-        r.unavailable = tr("no AI model is connected");
+        // MG-4165 (US3 scenario 1, reader K): the same sentence as route(), so the action window says how to connect one
+        r.unavailable = tr("no AI model is connected; choose Compose with AI on the start screen or File > Connect AI... to connect one");
         return r;
     }
     (void)entry;
@@ -436,15 +442,25 @@ QString StudioAiConnection::planLimitsText(int layers) const {
 }
 
 namespace {
-// MG-4048: why one reply of a contextual action ends the action, or nullopt when it can be read.
+// MG-4048: why one reply of a contextual action ends the action, or nullopt when it can be read. MG-4131: a reply that
+// was received keeps the model that served it, so its record under "Refused AI answers" names that model.
 std::optional<orch::ContextProviderFailure> contextReplyFailure(const mg::ai::StructuredResponse& resp) {
-    if (!resp.ok) {
-        // The MG-590 status has seen this outcome through the factory observer.
-        return orch::ContextProviderFailure{resp.failure.code.empty() ? std::string("provider.failed") : resp.failure.code,
-                                            resp.failure.message.empty() ? std::string("the AI request failed") : resp.failure.message};
-    }
+    // The cut is named first: the studio's validating provider refuses a reply cut inside its JSON as malformed but keeps
+    // its stop reason (the words of MG-4205 on the command line).
     if (resp.stopReason == mg::ai::StopReason::MaxTokens)
-        return orch::ContextProviderFailure{orch::kContextReplyCutOff, "the AI answer was cut off at the output limit"};
+        return orch::ContextProviderFailure{orch::kContextReplyCutOff, "the AI reply was cut at the output limit and was not used", resp.model};
+    // The studio's provider factory refuses text that is not well-formed JSON before the action reads it
+    // (response.malformed_json): it is the reply that is not one role result object.
+    if (!resp.ok && resp.failure.code == "response.malformed_json")
+        return orch::ContextProviderFailure{orch::kContextReplyMalformed, "the AI answer was not one role result object (" + resp.failure.code + ")",
+                                            resp.model};
+    if (!resp.ok) {
+        // The MG-590 status has seen this outcome through the factory observer. A response.* refusal of the chain keeps its
+        // own code (and so its record, MG-4131 FR-007).
+        return orch::ContextProviderFailure{resp.failure.code.empty() ? std::string("provider.failed") : resp.failure.code,
+                                            resp.failure.message.empty() ? std::string("the AI request failed") : resp.failure.message,
+                                            orch::contextFailureIsRefusedReply(resp.failure.code) ? resp.model : std::string()};
+    }
     return std::nullopt;
 }
 // MG-4048: hands one good answer to the service (stored before the next request), or keeps it for the service when the
@@ -483,7 +499,9 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
         req.outputSchema = orch::roleResultSchema();
         req.maxTokens = std::max(1, ps.limits.maxOutputTokens);
         const mg::ai::StructuredResponse resp = r.provider->send(req);
-        ++reply.requests;
+        // Only a request that left this computer counts: one the budget, consent or policy layer refused before sending
+        // was never sent (the same rule as the plan notice of MG-4051).
+        if (resp.ok || !mg::ai::failedBeforeSending(resp.failure)) ++reply.requests;
         if (resp.usage.reported) tokens += resp.usage.inputTokens + resp.usage.outputTokens;
         else tokensKnown = false;
         // MG-4048: a failed, cut-off or malformed reply ends the action; the answers handed over before it stay stored,
@@ -492,9 +510,10 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
             reply.failure = std::move(f);
             break;
         }
-        auto j = Json::parse(resp.text);
+        // The chain accepts a reply in a ``` fence (response_isolation.h); it is read the same way here.
+        auto j = mg::ai::parseStructuredReply(resp.text, false);
         if (!j.ok() || !j.value().isObject()) {
-            reply.failure = orch::ContextProviderFailure{orch::kContextReplyMalformed, "the AI answer was not one role result object"};
+            reply.failure = orch::ContextProviderFailure{orch::kContextReplyMalformed, "the AI answer was not one role result object", resp.model};
             break;
         }
         if (!handOverContextAnswer(call, reply, j.value(), resp.model)) break;  // the song could not be written: send nothing more
@@ -510,7 +529,7 @@ void StudioAiConnection::bindContextActions(ContextAiActions* actions) {
     // MG-4281: with a chosen account that cannot be used the AI stays offered, so the action itself says why (and works again
     // once the key file is loaded).
     if (!r.provider && (r.kind != mg::ai::ProviderKind::Claude || accountProblem().isEmpty())) {
-        actions_->setProviderSeam({}, {}, {}, false);  // unavailable: the offline engine is offered
+        actions_->setProviderSeam({}, {}, {}, false, r.unavailable);  // the offline engine is offered; MG-4165: with the reason
         return;
     }
     QPointer<StudioAiConnection> self(this);

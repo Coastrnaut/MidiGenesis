@@ -413,6 +413,7 @@ struct ChangeCheck {
     std::vector<std::string> issues;
     Footprint footprint;
     std::optional<mgl::Project> result;
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4278: in the new notes of `result`
 };
 
 ChangeCheck checkChange(const Snapshot& base, const std::string& role, std::string_view kind, const std::string& text) {
@@ -430,9 +431,11 @@ ChangeCheck checkChange(const Snapshot& base, const std::string& role, std::stri
     }
     if (req.value().kind == ChangeKind::Transaction) {
         auto dry = detail::dryRun(base.project, req.value().transaction);
+        out.engineSwaps = std::move(dry.engineSwaps);
         if (dry.ok) out.result = std::move(dry.project);
     } else if (req.value().plan) {
         auto dry = detail::planDryRun(base.project, *req.value().plan, req.value().seed.value_or(1));
+        out.engineSwaps = std::move(dry.engineSwaps);
         if (dry.ok) out.result = std::move(dry.project);
     }
     out.request = std::move(req).take();
@@ -472,6 +475,7 @@ struct NotelessCheck {
     std::optional<ChangeRequest> request;  // set when nothing was found
     std::vector<std::string> issues;
     Json regions = Json::array();  // what the change addresses: [{what, track?, from_bar, to_bar}]
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4278: worked out without the song's notes; told without reason or pitch
 };
 
 NotelessCheck checkWithoutNotes(const Snapshot& base, const std::string& role, std::string_view kind, const std::string& text) {
@@ -498,6 +502,7 @@ NotelessCheck checkWithoutNotes(const Snapshot& base, const std::string& role, s
             return out;
         }
         region("song", "", 1, std::max(1, dry.project.score.totalBars()));
+        out.engineSwaps = dry.engineSwaps;
         out.request = std::move(req).take();
         return out;
     }
@@ -513,6 +518,7 @@ NotelessCheck checkWithoutNotes(const Snapshot& base, const std::string& role, s
         out.issues.push_back(generalIssue("mgl.tx.locked_track"));
         return out;
     }
+    out.engineSwaps = receipt.engineSwaps;
     const auto planned = mgl::previewTransaction(song, tx);
     for (const auto& c : planned.changes)
         if (c.kind == "retile" || c.kind == "regenerate") region("notes", c.track, barOf(song.score, c.start), barOf(song.score, std::max(c.start, c.end - 1)));
@@ -531,7 +537,10 @@ ai::ToolOutcome checkDraftWithoutNotes(const Json& in, const SongToolTarget& t, 
     Json issues = Json::array();
     for (const auto& i : c.issues) issues.push(Json(i));
     j["issues"] = issues;
-    if (c.issues.empty()) j["regions"] = c.regions;
+    if (c.issues.empty()) {
+        j["regions"] = c.regions;
+        gen::addEngineSwapNames(j, c.engineSwaps);
+    }
     j["note"] = Json(kCheckedWithoutNotes);
     return ok(j);
 }
@@ -571,6 +580,7 @@ ai::ToolOutcome checkDraft(const Json& in, const SongToolTarget& t) {
     j["issues"] = issues;
     if (c.issues.empty()) {
         j["footprint"] = describe(c.footprint);
+        gen::addEngineSwaps(j, c.engineSwaps);
         const std::string family = in["family"].asString();
         if (!family.empty() && c.result) {
             const auto before = analysis::computeSymbolicMetrics(base.project.score);
@@ -611,6 +621,7 @@ ai::ToolOutcome propose(const Json& in, const SongToolTarget& t) {
         for (const auto& [k, v] : receipt.value().asObject())
             if (k != "footprint") j[k] = v;
         j["regions"] = c.regions;
+        gen::addEngineSwapNames(j, c.engineSwaps);
         j["checked"] = Json(kCheckedWithoutNotes);
         return ok(j);
     }
@@ -623,7 +634,9 @@ ai::ToolOutcome propose(const Json& in, const SongToolTarget& t) {
     c.request->rationale = reason;
     auto receipt = t.propose(ProposedChange{*c.request, reason, c.footprint});
     if (!receipt.ok()) return err(receipt.error().code, receipt.error().message);
-    return ok(receipt.value());
+    Json answer = receipt.value();
+    gen::addEngineSwaps(answer, c.engineSwaps);
+    return ok(answer);
 }
 
 // ---- MG-3601: chart.read and lane.info ----

@@ -57,3 +57,7 @@ MVP: US1 (the paid answer is kept and usable); US2 and US3 in the same build.
 - [X] T017 Set resultContent in CandidateStore::store (src/generators/candidate_record.cpp:174) whenever the result differs from its base in anything besides notes, the chart's stored text included, independent of the kinds' wording; core case: two candidates with equal notes and different chart text get distinct ids, a notes-only one without chart text keeps today's text, per FR-002 (contradicts)
 - [X] T018 Check in tests/gui/test_ai_verbs_gui.cpp (sectionEditInThreeActions) that a kept note edit names "notes" in the kept line, per Edge case "notes and controllers" (partial)
 - [X] T019 Justify the "Changes: <kinds>" line of the Kept candidates Apply preview (src/gui/candidate_flow_panel.cpp:154) against AC-1 "shown as such" in research.md, or remove it, per AC-1 (unrequested)
+
+## Phase 8: Reader's findings (2026-12-22, by reading)
+
+- [ ] T020 When the kept candidates cannot be opened, the reply takes the not-kept path: shown with "Not kept (<code>): <reason>", Apply off, the reason in the status, nothing resent (src/gui/ai_verb_panel.cpp); panel case storeThatCannotBeOpened in tests/gui/test_ai_verbs_gui.cpp; planted fault P8 (Apply left on) caught, per FR-005 (its test must be written anew at the merge: MG-4186 sets a damaged record aside, so the store of the old test opens; slot6-ctest-4265.log)

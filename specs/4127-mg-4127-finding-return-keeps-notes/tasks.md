@@ -32,7 +32,7 @@
 ## Phase 5: Polish
 
 - [X] T011 Register in tests/qt/CMakeLists.txt beside the MG-3113 block: backlog.mg_4127.ac01_return_keeps_notes;returnKeepsNotes, backlog.mg_4127.ac02_deleted_note_left_out;returnLeavesOutDeleted, backlog.mg_4127.ac03_roll_and_inspector_agree;rollAndInspectorAgree (RESOURCE_LOCK qt-offscreen, TIMEOUT 300, offscreen environment).
-- [ ] T012 After the gate has ended: one build `--target mg_core_tests mg_studio_tests` (-j 5, token), then tests through the test pool with the quickstart regex plus `^backlog\.mg_4127\.`; also the tests of the touched areas by name (`^(gui\.(pianoroll|layered_roll|context_inspector|shared_selection)|core\.view_history)`, adjusted to the registered names); check the programs are newer than the last source edit. Plant each fault once (revert T005/T006, then T009) and record that the matching test fails.
+- [X] T012 After the gate has ended: one build `--target mg_core_tests mg_studio_tests` (-j 5, token), then tests through the test pool with the quickstart regex plus `^backlog\.mg_4127\.`; also the tests of the touched areas by name (`^(gui\.(pianoroll|layered_roll|context_inspector|shared_selection)|core\.view_history)`, adjusted to the registered names); check the programs are newer than the last source edit. Plant each fault once (revert T005/T006, then T009) and record that the matching test fails.
 
 ## Dependencies
 
@@ -41,3 +41,19 @@ T002-T003 before T005-T006; T009 is independent of T002-T006 (different files) [
 ## Strategy
 
 US1 first (the reported fault), US2 next; both in one build.
+
+## Phase 6: Convergence
+
+- [X] T013 Add a check where the notes the person chose while the finding was shown can still be edited after Alt+Left (multi-track mode, or notes of a track in the restored scope) and stay selected, not replaced by the remembered ones, per US1/AC3 and FR-003 (partial: `returnLeavesOutDeleted` with Return::ChosenElse only shows the earlier notes are not forced back; the new choice falls outside the restored scope, so "kept where it can still be edited" is not exercised)
+
+## Phase 7: Reader W (2026-12-23, rechecks/read-w-studio.md)
+
+- [ ] T014 src/shell/view_history.cpp, include/midigenesis/shell/view_history.h, src/gui/studio_shell.cpp showPlace: a finding opened again from the same place replaces the remembered notes, also with nothing selected (`visit(place, true)`); tests/core_standalone/view_history_check.cpp (core.view_history) checks it; planted-4127-old-notes-kept.patch makes it fail, per FR-001 and the first edge case
+- [ ] T015 spec: the first and last edge cases made consistent, FR-001 says the notes are replaced, Assumptions say MG-4126 is passed; requirements counts; CHK016 note; CHK018 public page (open)
+
+## Phase 8: Convergence
+
+- [ ] T016 Build `--target mg_core_tests mg_studio_tests` and run `^core\.view_history$|^backlog\.mg_4127\.` through the test pool, then planted-4127-old-notes-kept.patch (core.view_history fails), and name both logs in converge.md, per FR-001 and edge case 1 (partial)
+- [ ] T017 Name a log of core.view_history on this branch for the rested-place and forward-and-back checks (view_history_check.cpp:56-58), per FR-007 and edge case 2 (partial)
+- [ ] T018 tests/gui/test_finding_audition.cpp: a second finding opened from the first, then Alt+Left twice: each return selects what was selected before that step, per edge case 3 (partial)
+- [ ] T019 tests/gui/test_finding_audition.cpp: the track of the remembered notes deleted while the finding is shown: Alt+Left selects none of them, the view returns as MG-3113 says, per edge case 4 (partial)

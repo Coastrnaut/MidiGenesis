@@ -410,7 +410,7 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
 void registerArrangementTools(ToolRegistry& r) {
     const char* readOnly = " Read only: the project and its candidates are unchanged.";
     addTool(r, "arrangement.roles", "Inspect part roles and registers",
-            std::string("Lists every part of an opened project (or candidate) with its role, engine, note count, pitch range, the expected "
+            std::string("Lists every part of an opened project (or candidate) with its role, asked engine, note count, pitch range, the expected "
                         "register (orchestration lane) of its role and the number of notes outside it, plus the distinct roles present; "
                         "drums and percussion have no lane.") + readOnly,
             targetSchema(),

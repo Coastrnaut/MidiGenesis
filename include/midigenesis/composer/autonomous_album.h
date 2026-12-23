@@ -78,6 +78,9 @@ struct AlbumRunOptions {
 };
 // orch.auto.album.options (passes, patience, plan count, unknown locked or scripted track), orch.auto.budget_cap.
 Status validateAlbumRunOptions(const AlbumRunOptions& o);
+// MG-4262: compiles every track's song text before a run writes anything. orch.auto.loop.plan names each track whose text
+// gives no song, with the line and the compiler's message. Whoever starts a run calls it; run() itself does not.
+Status checkTrackPlans(const AlbumRunOptions& o);
 
 struct AlbumRepair {
     int pass = 0;
@@ -95,11 +98,25 @@ struct AlbumStored {
     std::uint64_t number = 0;  // 1, 2, ...
 };
 
+// MG-4262: a track that ended the run without a song, and why its last song loop stopped.
+struct AlbumMissingTrack {
+    std::string track, title;
+    std::string code;  // the code of the stop, for example plan_malformed:mgl.syntax.chord, else the loop's outcome
+};
+// MG-4262: what the compiler said about the song a track ended with.
+struct AlbumTrackWarnings {
+    std::string track;
+    std::vector<std::string> warnings;  // orch::LoopRun::songWarnings
+    std::vector<gen::EngineSwap> engineSwaps;
+};
+
 struct AlbumRun {
-    std::string outcome;  // satisfied | patience | max_album_passes | budget_* | cancelled | no_tracks
+    std::string outcome;  // satisfied | tracks_missing | patience | max_album_passes | budget_* | cancelled | no_tracks
     int passes = 0;       // repair passes run (pass 0, the track loops, not counted)
     std::vector<int> trackRuns;          // decision-log run number of each track's pass-0 loop (album order)
-    std::vector<std::string> trackBranches;  // current draft branch of each track (album order)
+    std::vector<std::string> trackBranches;  // current draft branch of each track (album order); "" for a missing one
+    std::vector<AlbumMissingTrack> missingTracks;    // MG-4262: "missing_tracks" and "track_warnings", only when there are any
+    std::vector<AlbumTrackWarnings> trackWarnings;
     Json budgetSplit;
     Json checks;                         // album check results per check round (0 = after pass 0)
     std::vector<std::string> held;       // check ids satisfied after the first album check (sorted)
@@ -114,6 +131,7 @@ struct AlbumRun {
     std::vector<std::string> keyHints;
     std::optional<bool> duplicateGuard;  // chore C57: the options' setting when given ("guard": "on"|"off"), else omitted
     std::optional<AlbumStored> album;    // MG-1111: "album": {"revision", "number"}; absent for no_tracks
+    std::vector<std::string> notes() const;  // MG-4262: the sentences about missing tracks and warnings, for a person
     Json toJson() const;                 // schema mg.auto.album_run/1
 };
 

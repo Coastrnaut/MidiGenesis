@@ -31,8 +31,8 @@
 ## Phase 5: Polish
 
 - [X] T010 Update existing note readers if a substring changed (tests/unit/test_structured.cpp, tests/core_standalone/mg2570_no_resend_check.cpp): none changed; they check the code and "algorithmic fallback", both kept
-- [ ] T011 Planted fault: `announcePlanFallback` returns empty and posts nothing; the studio test fails; restore
-- [ ] T012 Build mg_studio_tests and mg_core_tests; run `^backlog\.mg4051\.` and the readers of planNote (test_streaming_studio, test_provider_entrypoints, test_structured)
+- [X] T011 Planted fault: `announcePlanFallback` returns empty and posts nothing; the studio test fails; restore (done: batch P's targeted run on d6683734a2 catches MG_PLANT_MG4051)
+- [X] T012 Build mg_studio_tests and mg_core_tests; run `^backlog\.mg4051\.` and the readers of planNote (test_streaming_studio, test_provider_entrypoints, test_structured) (done: batch P's targeted run and plants on d6683734a2, the lead's report: the tests pass and the planted fault is caught)
 
 ## Dependencies
 
@@ -41,3 +41,7 @@ T001 → T002/T003 (parallel) → T004 → T005 → T006..T009 → T010 → T011
 ## Implementation strategy
 
 MVP is US1 (Claude route); US2 adds one slot because the function is shared.
+
+## Phase 6: Convergence
+
+- [ ] T013 Add a studio slot where Claude answers with text that is not a plan: one notice names the rejected plan (its code), "made offline" and "nothing was sent again", per US1/AC2 (partial)
