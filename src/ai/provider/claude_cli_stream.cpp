@@ -289,6 +289,12 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
             // MG-4369: Claude Code's error mark on its own message with the error class "unknown" (the class it gives when no
             // HTTP answer came; another class, e.g. max_output_tokens, is a known ending), and any HTTP status it names
             if (own && ev["error"].asString() == "unknown") ownErrorMark = true;
+            if (own && ev["error"].isString() && rec.otherErrorClass.empty()) {
+                const std::string cls = ev["error"].asString();
+                bool known = cls.empty() || cls == "unknown";
+                for (const char* k : {"max_output_tokens", "rate_limit", "invalid_request"}) known = known || cls == k;
+                if (!known) rec.otherErrorClass = cls;
+            }
             if (ev["api_error_status"].isNumber()) errorStatusSeen = true;
             if (own) m.clear();  // MG-3912: Claude Code's own message; no model served it
             if (!m.empty() && !contains(rec.servedModels, m)) rec.servedModels.push_back(m);
@@ -455,6 +461,14 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
             return rec;
         }
         rec.errorKey = cliErrorKey(words);
+        // MG-4369 (research ruling 262): an error class we do not know, without an HTTP status, is neither a network fault
+        // nor a server error by a guess: the outcome is unknown, and nothing marks it for a repeat.
+        if (!rec.otherErrorClass.empty() && !errorStatusSeen) {
+            fail(FailureKind::MalformedResponse, "cli.uncertain",
+                 "the CLI ended with an error of a kind not known here ('" + rec.otherErrorClass + "'); the outcome is unknown");
+            resp.failure.retryable = false;
+            return rec;
+        }
         return fail(FailureKind::ServerError, "cli.error_result", "the CLI reported an error result");
     }
 
@@ -586,6 +600,7 @@ std::string cliRepeatsSentence(const std::vector<CliRepeatLine>& lines) {
 bool cliMarkNoResultBreak(CliStreamRecord& rec, int exitCode, bool endedByItself) {
     if (!endedByItself || exitCode == 0 || !rec.sawInit || rec.sawResult || rec.response.ok) return false;
     if (rec.response.failure.code != "cli.uncertain") return false;  // only the "ended without a result" outcome
+    if (!rec.otherErrorClass.empty()) return false;  // research ruling 262: an error class not known here stays uncertain
     rec.network = CliNetworkFault{rec.modelTextSeen ? "text" : rec.modelUsageSeen ? "usage" : "nothing", "no_result"};
     rec.response.failure = makeFailure(FailureKind::Network, "cli.network", cliNetworkWords(*rec.network));
     rec.response.failure.retryable = false;

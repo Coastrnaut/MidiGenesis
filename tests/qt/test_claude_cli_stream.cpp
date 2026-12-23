@@ -125,6 +125,12 @@ private slots:
             QVERIFY(!r.response.failure.retryable);
             QCOMPARE(QString::fromStdString(streamRecordJson(r)["network"]["came_back"].asString()), QString(back));
         }
+        // research ruling 262: an error class not known here is uncertain, never a network fault; the recorded output-limit
+        // shape (max_output_tokens, terminal_reason api_error, no status) keeps its ending
+        QCOMPARE(code(parseFixture("net_fault_other_class.jsonl")), QString("cli.uncertain"));
+        QVERIFY(streamRecordJson(parseFixture("net_fault_other_class.jsonl"))["network"].isNull());
+        QVERIFY(code(parseFixture("factory_limit_error_thinking.jsonl")) != QString("cli.network"));
+        QVERIFY(streamRecordJson(parseFixture("factory_limit_error_thinking.jsonl"))["network"].isNull());
         QCOMPARE(code(parseFixture("net_fault_words_only.jsonl")), QString("cli.error_result"));
         QVERIFY(streamRecordJson(parseFixture("net_fault_words_only.jsonl"))["network"].isNull());
         QCOMPARE(code(parseFixture("rate_429.jsonl")), QString("cli.rate_limited"));

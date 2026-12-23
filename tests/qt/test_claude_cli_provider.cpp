@@ -166,6 +166,14 @@ private slots:
         const StructuredResponse u = ended.send(single());
         QCOMPARE(QString::fromStdString(u.failure.code), QString("cli.uncertain"));
         QVERIFY(ended.lastCellRecord()["stream"]["network"].isNull());
+        // research ruling 262: a stream the program itself stopped (here its time limit) keeps that outcome
+        ClaudeCodeCliConfig slow = fakeCli(tmp.filePath("r3.json"), "net_break_no_result.jsonl");
+        slow.run.extraEnv["FAKE_CLAUDE_MODE"] = "hang";
+        slow.run.timeoutMs = 1500;
+        ClaudeCodeCliProvider stopped(slow);
+        const StructuredResponse t = stopped.send(single());
+        QCOMPARE(QString::fromStdString(t.failure.code), QString("cli.timeout"));
+        QVERIFY(stopped.lastCellRecord()["stream"]["network"].isNull());
     }
 
     // ---- US2 ----

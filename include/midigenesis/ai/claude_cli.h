@@ -240,6 +240,9 @@ struct CliStreamRecord {
     std::vector<CliRepeatLine> repeatLines;
     std::optional<CliNetworkFault> network;
     bool modelTextSeen = false, modelUsageSeen = false;  // what had come back from the model (not Claude Code's own lines)
+    // MG-4369 (research ruling 262): an error class on Claude Code's own message that is not known here; such an ending is
+    // uncertain, never a network fault by a guess
+    std::string otherErrorClass;
 };
 
 // Parses one run's standard output (spec 1207). Never throws, reads nothing, prints nothing; malformed-line text,

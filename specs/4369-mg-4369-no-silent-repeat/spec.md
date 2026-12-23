@@ -164,7 +164,8 @@ of the model's text and after usage figures only; one with the same words but wi
   uncertain, never retryable by itself, with `network.came_back` "nothing", "text" or "usage".
 - **FR-009**: A network fault MUST be found by the stream's structure only: (A) Claude Code's error mark on its own message
   with the error class `unknown` (the field `error`, not the words), and no HTTP status on that message or the result (another
-  class, such as `max_output_tokens`, and `terminal_reason` "api_error" alone are known endings and keep today's outcome); or (B) a stream that began but has no
+  class, such as `max_output_tokens`, and `terminal_reason` "api_error" alone are known endings and keep today's outcome;
+  an error class not known here, without a status, is `cli.uncertain`, never a network fault); or (B) a stream that began but has no
   result line, from a program that ended by itself with a non-zero exit (not the product's wall limit, cancellation or
   Offline). Words may be recorded as a supporting note but never decide alone; any other shape keeps the outcome it has today.
 - **FR-010**: 429 and 529 MUST stay refusals of the server (class rate_limit, state refused), as today.
@@ -202,6 +203,11 @@ of the model's text and after usage figures only; one with the same words but wi
 - **SC-005**: Old records (written before this feature) read and display byte-for-byte as before.
 
 ## Assumptions
+
+- (Research ruling 262, 2026-12-23) The class `unknown` as the mark of a broken connection is an assumption: it occurs in
+  none of the 923 saved streams (807 finished, 76 output limit, 34 usage limit, 2 safety refusals, 4 without a result line,
+  all four stopped by the program itself). A stream the program itself stopped (time limit, cancel, closing) keeps that
+  outcome although it has no result line.
 
 - Claude Code honours CLAUDE_CODE_MAX_RETRIES (its environment page names it); what 0 does is not described there and stays
   "asked for, not confirmed" until a real start shows it (FR-012). No `claude` and no provider is started for this feature.

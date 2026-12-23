@@ -46,3 +46,6 @@ answer: held for a person).
 `net_break_no_result.jsonl` (MG-4369, made up): the init line and part of a reply, then nothing; replayed with
 `FAKE_CLAUDE_MODE=exit:1` it is the second shape of a broken connection (no result line, the program ended non-zero by
 itself), and with exit 0 it stays `cli.uncertain`.
+
+`net_fault_other_class.jsonl` (MG-4369, made up): `net_fault_nothing.jsonl` with an error class not known here; it stays
+`cli.uncertain` (research ruling 262).
