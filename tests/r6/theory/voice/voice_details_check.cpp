@@ -1,7 +1,7 @@
 // MG-2700: the voice-leading details (midigenesis/theory/voice_details.h). Planted songs with known answers.
 //   details              core.voice_details: split parts, intended parallels, part pairs, leading tones by key
 //   nochange SONGS FILE  core.voice_no_change: on the 24 plan item 004 songs, song by song and in one place: the six
-//                        voice metrics equal the committed baseline, each rate equals its located findings, the pair totals
+//                        voice metrics equal the committed baseline, each rate equals its located findings and counted places, the pair totals
 //                        equal the crossing metric, and building the details does not change those reports
 //   chords               core.voice_chord_labels: the roman name given to each chord of a song, from its notes and key
 #include "mg_test_main.h"
@@ -179,8 +179,11 @@ std::map<std::string, analysis::MetricValue> voiceMetrics(const Composition& c) 
     return out;
 }
 
+// MG-4190: findings plus counted places, which together give each rate. A repeated leading tone or a crossing of two parts is counted but
+// not reported.
 std::size_t findingsOf(const theory::MetricReport& r, const std::string& metric) {
-    return static_cast<std::size_t>(std::count_if(r.findings.begin(), r.findings.end(), [&](const theory::MetricFinding& f) { return f.metric == metric; }));
+    return static_cast<std::size_t>(std::count_if(r.findings.begin(), r.findings.end(), [&](const theory::MetricFinding& f) { return f.metric == metric; }) +
+                                    std::count_if(r.counted.begin(), r.counted.end(), [&](const theory::CountedPlace& p) { return p.finding.metric == metric; }));
 }
 
 void checkSong(const std::string& name, const Composition& c, const Json& baseline) {
@@ -200,7 +203,7 @@ void checkSong(const std::string& name, const Composition& c, const Json& baseli
         const auto it = metrics.find(metric);
         if (it == metrics.end() || moments == 0) continue;
         check(!it->second.unknown && it->second.raw == static_cast<double>(findingsOf(report, metric)) / static_cast<double>(moments),
-              name + ": " + metric + " equals its findings");
+              name + ": " + metric + " equals its findings and counted places");
     }
 
     const theory::VoiceDetails d = detailsOf(c, VoiceStyle::PowerChords);
