@@ -374,7 +374,7 @@ W4415949651,Can LLMs Correct Themselves? A Benchmark of Self-Correction in LLMs,
 W4403885103,Training Language Models to Self-Correct via Reinforcement Learning,2025,C06-R2,irrelevant,exclude,"off-topic: not about critique, revision, verification or the constraint-quality trade-off"
 W4416149163,Self-rewarding correction for mathematical reasoning,2025,C06-R2,irrelevant,exclude,"off-topic: not about critique, revision, verification or the constraint-quality trade-off"
 W7238873734,Change Is Not Repair: Uncertainty and Self-Correction in Factual QA,2026,C06-R2,opposes,exclude,"self actions rarely rescue wrong answers; preprint, not verified"
-W7171364902,When AI Reviews Itself: Zero Answer Changes Across 72 Self-Correction Rounds,2026,C06-R2,opposes,exclude,"0% answer change over self-review; preprint, not verified"
+W7171364902,When AI Reviews Itself: Zero Answer Changes Across 72 Self-Correction Rounds,2026,C06-R2,opposes,exclude,"read 2026-12-23 (dismissed-works-read-1223.md): no change in 63 self-reviews, but nine chains on one question; named in the note of C06-R2, not counted"
 W2588505903,A Closer Look at the Self-Correcting Crowd: Examining Corrections in Online Rumors,2017,C06-R2,irrelevant,exclude,"off-topic: not about critique, revision, verification or the constraint-quality trade-off"
 W4402753507,Self-Correcting LLM-Controlled Diffusion Models,2024,C06-R2,irrelevant,exclude,"off-topic: not about critique, revision, verification or the constraint-quality trade-off"
 W4396665924,Automatically Correcting Large Language Models: Surveying the Landscape of Diverse Automated Correction Strategies,2024,C06-R2,irrelevant,exclude,"off-topic: not about critique, revision, verification or the constraint-quality trade-off"

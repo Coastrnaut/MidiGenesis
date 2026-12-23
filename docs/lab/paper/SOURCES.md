@@ -1001,6 +1001,8 @@ These are not in the counts above. The list is `CITED_ONLY` in `tools/build_sour
 | Yuan2025structured | arxiv:2509.21791 | manuscript.md (Yuan et al. 2025) | `arxiv-2509.21791.pdf` | 4d60ab4ed1bcd4f8cd10a508f46cdaa10ea3d079129dd997296247f5d9417ed1 |
 | Kanishka2026structure | doi:10.18653/2026.aacl-long.209 | manuscript.md (Kanishka and Mandora 2026) | `acl-2026.aacl-long.209.pdf` | f1ec555e21c7388303032d60b2cd2923d17e73db02038a59b7b9c96b0e87f7a7 |
 | Wu2025debate | arxiv:2511.07784 | technical-report.md (Wu, Li and Li 2025) | `arxiv-2511.07784.pdf` | 9a272b7c25e0cedfddbfa790babc4180fac20cece8c1ad9698c29aa2c93d0385 |
+| Mukherjee2021fixing | doi:10.1145/3460319.3464797 | technical-report.md (Mukherjee, Almanza and Rubio-González 2021) | `acm-3460319.3464797.pdf` | 477977b316ef7afb3e52f3000afd9bcba9bb28cc5aab242d60ecedde8e82cf60 |
+| Ikeuchi2026empirical | doi:10.31222/osf.io/5cakq_v2 | technical-report.md (Ikeuchi and Imai 2026) | `osf-5cakq_v2.pdf` | eb4d0c5fe19931416dfb0fb491f053763dab1dbb2bae48d655b78f6190567c18 |
 
 ## Works without a resolvable open-access PDF
 
