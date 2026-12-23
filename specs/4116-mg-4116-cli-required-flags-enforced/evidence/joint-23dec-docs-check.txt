@@ -1,4 +1,0 @@
-Joint branch trial/offline-cost, 23 December 2026: the sentence of T018, read from the candidate fd41692173.
-
-grep -n flags_missing docs/cli/README.md
-721:confirms stops the run with `cli.flags_missing`, which names the flag, before consent and before any send. The studio's
