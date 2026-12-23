@@ -46,7 +46,7 @@ description: "Task list for MG-4169: a long workspace keeps every plan readable"
 
 ## Phase 6: Polish
 
-- [ ] T012 Write the converge table (FR, SC, AC to code line and assertion) in specs/4169-mg-4169-plan-history-of-its-own/tasks.md and leave the quickstart as the combined-build run
+- [X] T012 Write the converge table (FR, SC, AC to code line and assertion) in specs/4169-mg-4169-plan-history-of-its-own/tasks.md and leave the quickstart as the combined-build run
 
 ## Dependencies
 
