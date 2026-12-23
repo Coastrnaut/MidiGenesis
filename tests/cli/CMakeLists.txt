@@ -870,6 +870,14 @@ mg_apply_flags(mcp_melody_harmonize_check)
 add_test(NAME mcp.melody_harmonize COMMAND mg_core_tests mcp_melody_harmonize_check $<TARGET_FILE:midigenesis>
          "${CMAKE_CURRENT_BINARY_DIR}/mcp_melody_harmonize")
 set_tests_properties(mcp.melody_harmonize PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mcp_melody_harmonize_check: OK")
+# MG-4140: key pressure follows the note map, by the command and by export.lanes, read back; no-map bytes as the base build.
+mg_test_program(mg_core_tests mcp_lanes_pressure_check ${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/mcp_lanes_pressure_check.cpp)
+target_link_libraries(mcp_lanes_pressure_check PRIVATE mg_mcp mg_core)
+target_include_directories(mcp_lanes_pressure_check PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/support)
+mg_apply_flags(mcp_lanes_pressure_check)
+add_test(NAME mcp.lanes_pressure COMMAND mg_core_tests mcp_lanes_pressure_check $<TARGET_FILE:midigenesis>
+         "${CMAKE_CURRENT_BINARY_DIR}/mcp_lanes_pressure" "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/lanes/pressure-kick.mgl")
+set_tests_properties(mcp.lanes_pressure PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mcp_lanes_pressure_check: OK")
 # MG-1473: `midigenesis restyle` (selected bars, motif relations kept). Written and compiled, not run.
 add_test(NAME cli.restyle COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
     "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
