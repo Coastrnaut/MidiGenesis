@@ -14,12 +14,12 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain. None was set.
-- [x] Requirements are testable and unambiguous. FR-003 gives the number of notices, their content, order and greatest length; FR-006 parts the two
-  kinds of answer.
+- [ ] Requirements are testable and unambiguous. FR-002 speaks of the edits that FR-001 refuses, FR-003 of those that the folder takes back. FR-003 gives the number of notices, their content, order and greatest length; FR-006 parts the two
+  kinds of answer. (Opened again 2026-12-23: wrong in rechecks/round3-boxes-n.md; the text is corrected, a reader judges it again.)
 - [x] Success criteria are measurable. SC-001 to SC-004 count edits, versions and notices; SC-005 names three planted faults.
 - [x] Success criteria are technology-agnostic (no implementation details). No tool or code name occurs in them.
-- [x] All acceptance scenarios are defined. Eleven, each with Given, When and Then.
-- [x] Edge cases are identified. Six, with many edits, a confirmed save and closing the window.
+- [x] All acceptance scenarios are defined. Thirteen, each with Given, When and Then.
+- [x] Edge cases are identified. Eight, with many edits, a confirmed save and closing the window.
 - [x] Scope is clearly bounded. Out of Scope names three things, and Assumptions gives loading a song to MG-3935.
 - [x] Dependencies and assumptions identified. MG-3931, MG-3928, MG-3935, MG-342 and MG-563 are named.
 

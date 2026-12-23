@@ -43,7 +43,7 @@ without effect
 - [x] CHK012 Are the cases in which one edit is being stored and others wait covered for all three answers: stored, refused, nothing to change? [Coverage, Spec §FR-007]
   - FR-007 and story 3 (nothing to change), story 2.1 and the first edge case (refused), story 1.2 (stored).
 - [x] CHK013 Is a refusal while the window closes addressed? [Edge Case, Spec §Edge Cases]
-  - Edge case: the close stops as today.
+  - Edge case: the window stays open once, with the notice; the next close leaves.
 - [x] CHK014 Is a save that was reported as failed and is confirmed later kept apart from a refusal? [Edge Case, Spec §Edge Cases]
   - Edge case with MG-563: no notice.
 - [x] CHK015 Are the requirements for a classic song stated where they differ and where they are the same? [Coverage, Spec §FR-009]
@@ -53,8 +53,8 @@ without effect
 
 - [x] CHK016 Is it specified that the notice reaches a person who uses a screen reader? [Accessibility, Spec §FR-008]
   - FR-008.
-- [x] CHK017 Is it stated that the notice holds no private data beyond what the studio shows? [Privacy, Spec §Assumptions]
-  - Assumptions, third point.
+- [ ] CHK017 Is it stated that the notice holds no private data beyond what the studio shows? [Privacy, Spec §Assumptions]
+  - Assumptions, third point: the names of the edits and the reason. (Opened again 2026-12-23: wrong in rechecks/round3-boxes-n.md; the text is corrected, a reader judges it again.)
 
 ## Acceptance Criteria Quality
 
