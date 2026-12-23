@@ -17,13 +17,18 @@ the notes. A **swap** is one part in one section where the two differ, or where 
 
 ### Session 2026-12-23
 
-No person was asked. Each answer is the careful and reversible default.
+The first four answers are the careful and reversible default. The others are the ruling of the research session, passed on by the lead on
+the same day; it replaces an earlier default, by which an answer without a swap had no new field at all.
 
 - Q: Is the name of the asked engine replaced by the one that played? → A: No. Both are given. The asked engine is needed to repeat a version (FR-006).
 - Q: Should a swapped version lose places in a comparison? → A: No. The order depends on the notes as before; only the names are made right (FR-011).
-- Q: Does an answer without a swap carry an empty list? → A: No. The field is absent, so that old answers stay byte for byte the same (FR-010).
 - Q: Which swaps does an edit report? → A: Those in the bars and parts it wrote. Older swaps were told by the call that made them (FR-004).
-- Q: Does a saved song say from now on which engine played? → A: Not in this feature, because the hash of such songs would change (FR-012).
+- Q: Does an answer without a swap carry an empty list? → A: No. The list is absent; the number of swaps says 0 (FR-010, FR-014).
+- Q: How does a reader tell "no swap" from "not reported"? → A: Every answer that can report swaps gives their number, also when it is 0. Records
+  and results that are pinned, frozen or read by a registered experiment do not get it; they are named one by one (FR-014, FR-015).
+- Q: Does a saved song say from now on which engine played? → A: No. Its text about engines stays and means the asked engine; so its hash stays
+  (FR-012). Where people read that text, the word "asked" is put right by MG-4278.
+- Q: May routes differ in what they tell? → A: No. A command and a tool give the same content, and several songs give a list for each song (FR-016).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -45,7 +50,11 @@ answer says success, and the assistant tells its person that the bass walks. It 
    preview, of the applied edit and of the stored candidate lists that section's swap, and no swap of a part or section it did not write.
 3. **Given** a range of one single pitch, so that no engine can write the part, **When** the plan is compiled, **Then** the swap says that the
    section is silent and names no engine as the one that played.
-4. **Given** a part whose engine can write it, **When** the same calls are made, **Then** the answers are byte for byte the ones of before.
+4. **Given** a part whose engine can write it, **When** the same calls are made, **Then** the answers say that there are 0 swaps, and are otherwise
+   byte for byte the ones of before.
+5. **Given** one song with a swap in one of its two sections and one song without a swap, **When** both are made and saved, **Then** the answer
+   for the first names exactly that section and both engines, the answer for the second says 0, and both saved songs have the hash they had
+   before this feature.
 
 ---
 
@@ -66,8 +75,8 @@ which engine made it.
    the entry of that part names the engine that played beside the asked one.
 3. **Given** an evolution over a request with a swapped part, **When** the best song is given, **Then** its swaps come with it: those of the
    sections it took from each parent, and none for a section that was written again since by the named engine.
-4. **Given** the same comparisons without a swap, **When** they run, **Then** records, results and the order of the versions are byte for byte
-   the ones of before.
+4. **Given** the same comparisons without a swap, **When** they run, **Then** the order of the versions is the one of before, best of n and the
+   search say 0 for each version, and everything else is byte for byte the same.
 
 ---
 
@@ -95,7 +104,10 @@ A program that makes a song from a request reads the generator's report to see w
 - An edit writes only a few bars of a section: the swap names the bars that were written.
 - The benchmark arms that already turn the replacement off stay as they are; there an engine that cannot write its part is an error.
 - A search meets the same swap in many versions: each version lists its own.
-- A song has more than 200 swaps: a tool lists the first 200 and gives the full number. Commands and records list all.
+- A song has more than 200 swaps: a tool lists the first 200, and the number says how many there are. Commands and records list all.
+- Nobody looked for swaps, because an edit was refused, a version was not made, or an autonomous run did another kind of work than best of n: no
+  number is given. The number 0 is a statement and is never given without a look.
+- The status of a best of n that ran before this feature: its record has no number, and none is invented.
 - A search lists many versions with many swapped sections, more than 200 swaps together: each version then names each engine that played
   once, with the number of its swaps, so that the answer does not grow beyond its limit. A kept version still lists all of its own.
 - The same edit is previewed and then applied: both list the same swaps.
@@ -120,10 +132,16 @@ A program that makes a song from a request reads the generator's report to see w
   section that a change wrote again with the named engine. The stored result of a campaign gives the swaps of its best song.
 - **FR-008**: The offline benchmark and the lab arm MUST give the swaps of each song they make in that song's result.
 - **FR-009**: The song generator's report MUST name, for each track, the engine or engines that played.
-- **FR-010**: Without a swap, every answer, record, report, song and file MUST be byte for byte the one of before: the new field is absent.
+- **FR-010**: Without a swap, every answer, record, report, song and file MUST be byte for byte the one of before, apart from the number of FR-014:
+  the list is absent.
 - **FR-011**: Notes, scores and the order of versions MUST NOT change, with or without a swap.
 - **FR-012**: A stored record or song MUST NOT be rewritten. What a new song stores about the asked engines stays as it is (see Assumptions).
 - **FR-013**: The musical core MUST stay free of the user interface and of the network.
+- **FR-014**: The tools of FR-003, for each version in the search, and best of n, for each version and for the winner, MUST give the number of swaps as
+  `engine_swap_count`, also when it is 0, and only where the swaps were looked for.
+- **FR-015**: These results MUST NOT get the number, because they are pinned, frozen or read by a registered experiment: the cells of the offline
+  benchmark, the record of a campaign, the record of a staged campaign, and the result of the lab arm. There an absent list means "none".
+- **FR-016**: The same song MUST have the same swaps and the same number on every route. An answer about several songs gives them for each song.
 
 ### Key Entities
 
@@ -136,15 +154,17 @@ A program that makes a song from a request reads the generator's report to see w
 
 - **SC-001**: For every place in FR-003 and FR-005 to FR-009, a test makes a swap in the way a person would and finds the engine that played in
   the answer; each such test fails without this feature.
-- **SC-002**: With no swap, all answers compared in the tests are equal byte for byte to those of the program before this feature. No stored
-  hash of a song, a record or a report changes. Only the list of tool descriptions changes, because it now describes the new field.
+- **SC-002**: With no swap, all answers compared in the tests are equal byte for byte to those of the program before this feature, once the number 0
+  is taken out. No pinned hash of a song, a record or a report changes. Only the list of tool descriptions changes, because it now describes
+  the new fields.
 - **SC-003**: In a comparison where every version is swapped, 100% of the versions listed name the engine that played.
-- **SC-004**: The notes of a swapped song are the same before and after this feature.
+- **SC-004**: The notes of a swapped song are the same before and after this feature, and so is the hash of the saved song.
+- **SC-005**: Every answer of FR-014 to a successful call says how many swaps there are; no answer says 0 when nobody looked.
 
 ## Assumptions
 
-- A saved song keeps the names of the engines that were asked for. Changing this text would change the hash of saved songs with a swap, which
-  needs a ruling of the research session first. This feature leaves it and reports it as open.
+- A saved song keeps the names of the engines that were asked for (ruling of the research session, 2026-12-23). Changing this text would change
+  the hash of saved songs with a swap.
 - A swap is not an error. The program goes on, as today.
 - Reopening an already saved song does not find old swaps again: they were told when the song was made.
 - Not in this feature: the callers of MG-4278 and the messages of MG-4262.
