@@ -4,7 +4,9 @@
 // One per-user JSON file (schema mg.consent.store/1) is the store of record for consent recorded through either route:
 //   song grants     - scope mock|replay of the studio CLI, bound to a song's project id AND its consent anchor (a random,
 //                     non-secret token in the song's view preferences), so a pinned run that mints the same project id
-//                     again never inherits an older song's grant;
+//                     again never inherits an older song's grant; MG-4218: and to the song's place (fingerprints of its
+//                     folder path and of its database file's identity), so a copy, a restored backup, an unpacked
+//                     archive or a moved song (which carry the anchor) asks again;
 //   provider grants - provider|destination|model of the studio window (user-wide, persistent only; session grants stay
 //                     in the window's memory).
 // Legacy grants (version 1 CLI rows in a song, the window's old settings keys) are imported once; an import marker keeps
@@ -49,6 +51,10 @@ struct ConsentGrant {
     std::string project;
     std::string anchor;
     std::string scope;  // mock | replay
+    // MG-4218: the song's place when the grant was recorded or first used (SongPlace pathKey and fileKey); both empty
+    // for a grant of an older build or of a song held in memory. Written to the file only when set.
+    std::string place;
+    std::string file;
     // provider
     std::string provider;
     std::string destination;
@@ -112,19 +118,41 @@ private:
 // material: only a grant carrying the current rights statement (an unknown or older statement does not cover it).
 bool consentCoversMaterial(const ConsentGrant& grant, bool importedMaterial);
 
+// MG-4218: where a song lives. pathKey = SHA-256 hex of comparablePath(folder); fileKey = SHA-256 hex of the identity
+// of folder/<databaseFileName>. Both empty = no place known (a song held in memory): checks then match as before.
+struct SongPlace {
+    std::string pathKey;
+    std::string fileKey;
+    bool known() const { return !pathKey.empty(); }
+};
+inline constexpr const char* kSongDatabaseFileName = "workspace.sqlite";  // the same name as ws::kDatabaseFileName (Qt side)
+// An empty folder text, or a folder without the database file: an empty place. A database file whose identity cannot
+// be read: ws.consent.place (callers treat it as no consent).
+Result<SongPlace> songPlaceOf(const std::string& folderUtf8, const std::string& databaseFileName = kSongDatabaseFileName);
+// MG-4218: why a song shows no consent although its song has one at another place.
+inline constexpr const char* kConsentNoteMoved = "moved";
+inline constexpr const char* kConsentNoteCopy = "copy";
+std::string consentNoteSentence(std::string_view note);  // the sentence for the person; empty for an empty note
+
 // The song's consent anchor, if it has one.
 Result<std::optional<std::string>> songConsentAnchor(WorkspaceService& song);
 
-// Records a song grant (scope mock|replay); makes the song's anchor first when it has none.
-// Errors: ws.consent.scope, ws.consent.store_*, ws.store.* (anchor write).
-Status recordSongConsent(ConsentStoreFile& store, WorkspaceService& song, std::string_view scope, std::string_view actor, UtcTime at);
+// Records a song grant (scope mock|replay); makes the song's anchor first when it has none. MG-4218: the grant carries
+// `place`; it replaces only a grant of the same song at the same place (another place's grant, the original of a copy,
+// stays). Errors: ws.consent.scope, ws.consent.store_*, ws.store.* (anchor write).
+Status recordSongConsent(ConsentStoreFile& store, WorkspaceService& song, std::string_view scope, std::string_view actor, UtcTime at,
+                         const SongPlace& place = {});
 
 // The song grant for `scope`, or nullopt. A valid version 1 row of an older build is imported once first (needs
 // allowImport and a writable song; the anchor is made then). Without allowImport (dry run) a pending import gives
 // nullopt. Errors (callers treat every error as "no consent"): ws.consent.store_damaged, ws.consent.store_busy,
 // ws.consent.store_io, ws.store.* (anchor write during an import).
+// MG-4218: with a known place, a grant with a place covers only that place, and a grant without one (older build) covers
+// and, with allowImport, is tied to this place. When the song has grants only at other places, `note` (if given) is set
+// to kConsentNoteMoved (the same database file at another path) or kConsentNoteCopy. Without a place: as before.
 Result<std::optional<ConsentGrant>> findSongConsent(ConsentStoreFile& store, WorkspaceService& song, std::string_view scope,
-                                                    bool allowImport, UtcTime importAt);
+                                                    bool allowImport, UtcTime importAt, const SongPlace& place = {},
+                                                    std::string* note = nullptr);
 
 // The import marker of a version 1 row (exposed for tests).
 std::string legacySongMarker(std::string_view project, std::string_view scope, std::string_view rowText);
