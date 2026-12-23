@@ -617,7 +617,8 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
     }
     const QString arrived =
         gotText_ || file.isEmpty() ? QString() : QStringLiteral(" ") + tr("What arrived is stored in %1.").arg(QDir::toNativeSeparators(file));
-    if (r.cancelled && r.failureCode == "route.api.stopped_by_settings") {  // MG-4260 (reader AA 8): a setting, not Cancel
+    if (r.cancelled && (r.failureCode == "route.api.stopped_by_settings" || r.failureCode == "route.cli.stopped_by_settings")) {
+        // MG-4260 (reader AA 8): a setting stopped it, not the person's Cancel
         record("cancelled", r.failureCode);
         request_.reset();
         const QString why = tr("Stopped (%1): %2. Nothing was written and nothing will be resent.").arg(q(r.failureCode), q(r.failureText));
