@@ -164,10 +164,10 @@ stays right.
   retry or to ask for less.
 - **FR-007**: In the cases of FR-006 with nothing stored, the refusal MUST say that nothing was stored. When the server cannot find out, it
   MUST say that this is not known.
-- **FR-008**: When a tool that stores candidates or drafts refuses by itself and something it stored is still there, the refusal MUST keep its
-  own words and name what is there.
-- **FR-009**: When a merge or promotion was stored and its new version could not be read back, the refusal MUST name the new version and its
-  revision token. All other refusals of the two tools MUST stay as they are.
+- **FR-008**: When a storing tool refuses by itself and something it stored is still there, the refusal MUST keep its own words and name what is
+  there. This includes a merge or promotion that was stored although its new version could not be read back or the storing was reported as
+  failed.
+- **FR-009**: A refusal of a storing tool that stored nothing MUST stay as it is, for example a merge into a song that moved.
 - **FR-010**: A stored song version MUST be named with its branch or song id and its revision token, a candidate, proposal, song, project or
   session with its id.
 

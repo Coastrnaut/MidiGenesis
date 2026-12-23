@@ -7,8 +7,8 @@
 ## Summary
 
 The one place where every tool call passes gets three rules for tools that can store: do not start without time; send the tool's own answer when
-it comes late; and when the answer is lost, compare what is stored now with what was stored before the call, and name the difference.
-`evolve.search` says that the time ended when it found nothing in time. A stored merge that cannot be read back names its version itself.
+it comes late; and when the answer is lost, or the tool refuses, compare what is stored now with what was stored before the call, and name the difference.
+`evolve.search` says that the time ended when it found nothing in time.
 
 ## Technical Context
 
@@ -30,7 +30,7 @@ answer was lost
 
 **Constraints**: tool list, answer fields, the 10 seconds and the 256 KiB unchanged; Qt-free
 
-**Scale/Scope**: 4 source files, 1 header, 1 new test file, 3 registrations
+**Scale/Scope**: 3 source files, 1 header, 1 new test file, 3 registrations
 
 ## Constitution Check
 
@@ -61,7 +61,6 @@ There is no data-model.md: no stored data changes.
 src/mcp/tool_registry.cpp                            the three rules for storing tools
 include/midigenesis/mcp/workspace.h, src/mcp/workspace.cpp   the list of open sessions
 src/mcp/tools/evolution_tools.cpp                    the search that found nothing in time
-src/mcp/tools/song_workspace_tools.cpp               a stored merge that cannot be read back
 tests/core_standalone/mcp_late_answer_check.cpp      new
 tests/mcp/CMakeLists.txt                             its registrations
 ```

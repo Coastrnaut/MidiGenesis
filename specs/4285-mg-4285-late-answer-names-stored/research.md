@@ -42,15 +42,16 @@
 
 - The person can work on the same workspace only when the server does not hold the write lock; with `--grant-propose` or `--grant-merge` the
   server holds it. So a difference is the tool's own. The wording "stored during this call" would stay true even without the lock.
-- For `song.merge` and `song.promote` the tool's own refusals (moved, conflicts, wrong hash) are not touched. They already say that nothing was
-  written.
+- For `song.merge` and `song.promote` the tool's own refusals (moved, conflicts, wrong hash) leave no difference, so they do not change. They
+  already say that nothing was written.
 
 ## R8: after the storing, by tool (read in the code)
 
 - `src/mcp/tools/tool_support.h:191`: the size limit, used by every tool except those in `workspace_tools.cpp` and `mgl_tools.cpp`. Its advice
   "request a smaller page or range" makes the client call again.
 - `src/mcp/tool_registry.cpp:293`: the check of the form, for all tools. Lists of changed parts are limited to 10,000 there.
-- `src/mcp/tools/song_workspace_tools.cpp:313`: a stored merge whose version cannot be read back is answered with the read error alone.
+- `src/mcp/tools/song_workspace_tools.cpp:313` and `src/workspace/document_bridge.cpp:126`: a stored merge whose version cannot be read back is
+  answered with the read error alone. A store can also report a failed save that was stored (MG-563); the refusal then says only that it failed.
 - `src/mcp/workspace.cpp`: `workspace.create_song` and `workspace.commit_song` read the song again after storing it.
 - `src/orchestration/full_song_workflow.cpp:718` to :788: each stage is stored before the next one can fail.
 - `src/mcp/workspace.cpp:187`: opening an open project again gives the same project. So `workspace.open_project` may go on saying "retry".

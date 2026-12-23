@@ -49,7 +49,7 @@
 - [ ] T011 [US4] Test: the same losses for `edit.apply`, `workspace.create_song`, `workspace.close_session` and `song.propose`; a tool that stored nothing says so; a draft that fails after storing keeps its words and names the draft, tests/core_standalone/mcp_late_answer_check.cpp and tests/mcp/CMakeLists.txt
 - [ ] T012 [US4] The list of open sessions, include/midigenesis/mcp/workspace.h and src/mcp/workspace.cpp
 - [ ] T013 [US4] Compare what is stored before and after the call, and name the difference in every lost answer, src/mcp/tool_registry.cpp
-- [ ] T014 [US4] A stored merge that cannot be read back names its version, src/mcp/tools/song_workspace_tools.cpp
+- [ ] T014 [US4] The same difference behind a storing tool's own refusal, and nothing added when there is none, src/mcp/tool_registry.cpp
 
 ## Phase 6: Polish
 

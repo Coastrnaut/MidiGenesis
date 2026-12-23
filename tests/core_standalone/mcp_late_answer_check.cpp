@@ -1,5 +1,7 @@
 // What a tool call over MCP answers when it finishes late, with the real McpServer and real tool calls (Qt-free, no network).
 //   mcp_late_answer_check late      MG-4285: a late answer names what was stored, or nothing was stored
+//   mcp_late_answer_check merge     MG-4285: song.merge stored a version and its answer is lost: the reply names the version
+//   mcp_late_answer_check lost      MG-4285: the same for candidates, session songs, drafts and a closed session
 //   mcp_late_answer_check approval  MG-4283: what edit.apply tells a person about keeping the music is true
 //   mcp_late_answer_check storage   MG-4283: full storage names what can be done, and that works
 #include "mg_test_main.h"
@@ -8,9 +10,14 @@
 
 #include <chrono>
 #include <cstdio>
+#include <optional>
 #include <set>
+#include <stdexcept>
 #include <string>
 #include <thread>
+
+#include "midigenesis/mcp/song_workspace.h"
+#include "midigenesis/workspace/service.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -27,13 +34,26 @@ struct Answer {
 bool startsWith(const std::string& s, const std::string& head) { return s.rfind(head, 0) == 0; }
 bool has(const std::string& s, const std::string& what) { return s.find(what) != std::string::npos; }
 
-// One tool call to a server with this time limit. Every call has its own server; the opened song and its candidates stay in `ws`.
-Answer callTool(mcp::WorkspaceSessions* ws, const mcp::ToolRegistry& tools, milliseconds limit, const std::string& tool, const Json& arguments) {
+// What the server works on: the sessions of midigenesis_mcp, or the one song of midigenesis_ws_mcp --grant-propose --grant-merge main.
+struct Host {
+    mcp::WorkspaceSessions* sessions = nullptr;
+    ws::WorkspaceService* song = nullptr;
+    Host(mcp::WorkspaceSessions* s) : sessions(s) {}
+    Host(ws::WorkspaceService* s) : song(s) {}
+};
+
+// One tool call to a server with this time limit. Every call has its own server; what is stored stays in `host`.
+Answer callTool(Host host, const mcp::ToolRegistry& tools, milliseconds limit, const std::string& tool, const Json& arguments) {
     mcp::ServerOptions o;
-    o.workspace = ws;
+    o.workspace = host.sessions;
+    o.songWorkspace = host.song;
     o.toolBudget = limit;
     for (const char* grant : {"candidate.write", "export.render"})
         if (!o.permissions.grantFromLaunch(grant).ok()) throw std::runtime_error("grant refused");
+    if (host.song) {
+        if (!o.permissions.grant("project.mutate").ok()) throw std::runtime_error("grant refused");
+        o.songMergeTarget = std::string("main");
+    }
     mcp::McpServer server(tools, std::move(o));
     const auto reply = server.handle(mgtest::toolCallRequest(1, tool, arguments));
     if (!reply) throw std::runtime_error("no answer from " + tool);
@@ -74,6 +94,227 @@ void addSlow(mcp::ToolRegistry& tools, const char* real, const char* name) {
         return out;
     };
     mcp::addBuiltin(tools, std::move(slow));
+}
+
+// Ways to lose the answer of a tool that has done its work. Refuse: the tool itself refuses after it stored, as a draft of a whole
+// song does when a later stage fails.
+enum class Lose { Time, Size, Form, Error, Refuse };
+
+void addLosing(mcp::ToolRegistry& tools, const char* real, const char* name, Lose how) {
+    mcp::ToolSpec spec = *tools.find(real);
+    spec.name = name;
+    spec.handler = [run = spec.handler, how](const Json& a, mcp::ToolContext& ctx) {
+        auto out = run(a, ctx);
+        switch (how) {
+            case Lose::Time:
+                while (!ctx.expired()) std::this_thread::sleep_for(milliseconds(5));
+                break;
+            case Lose::Size: return mcp::errorOutcome("mcp.inspect.too_large: the result exceeds 256 KiB; request a smaller page or range");
+            case Lose::Form: out = mcp::ToolOutcome{Json::object(), false, {}}; break;
+            case Lose::Error: throw std::runtime_error("planned");
+            case Lose::Refuse: return mcp::errorOutcome("test.later_stage: a later stage failed");
+        }
+        return out;
+    };
+    mcp::addBuiltin(tools, std::move(spec));
+}
+
+const char* codeOf(Lose how) {
+    switch (how) {
+        case Lose::Size: return "mcp.inspect.too_large: ";
+        case Lose::Form: return "mcp.tool.bad_output: ";
+        case Lose::Error: return "mcp.tool.internal_error: ";
+        default: return "test.later_stage: a later stage failed";
+    }
+}
+
+// True when the refusal has its code, names every one of `stored`, and does not make the client call again.
+bool honest(const Answer& r, Lose how, const std::set<std::string>& stored) {
+    std::printf("%s\n", r.text.c_str());
+    bool good = r.refused && startsWith(r.text, codeOf(how)) && has(r.text, "do not send the call again") && !has(r.text, "retry") &&
+                !has(r.text, "request a smaller");
+    for (const auto& s : stored) good = good && has(r.text, s);
+    return good;
+}
+
+// The memory store, with a switch that makes every later read fail.
+class SwitchStore : public ws::WorkspaceStore {
+public:
+    ws::MemoryWorkspaceStore memory;
+    bool broken = false;
+    Result<std::unique_ptr<ws::StoreReader>> read() override {
+        if (broken) return Error{"ws.store.io", "planned"};
+        return memory.read();
+    }
+    Result<std::unique_ptr<ws::StoreTransaction>> write() override { return memory.write(); }
+    bool readOnly() const override { return memory.readOnly(); }
+};
+
+// A song with one part. Main and the branch "idea" changed different notes, so the merge has no conflict.
+struct Song {
+    SwitchStore store;
+    std::optional<ws::WorkspaceService> service;
+    mcp::ToolRegistry tools = mcp::builtinRegistry();
+
+    static Composition score(int first, int second) {
+        Composition c;
+        Section s;
+        s.label = s.type = "verse";
+        s.startBar = 0;
+        s.bars = 4;
+        c.sections.push_back(s);
+        Track t;
+        t.id = c.allocateId();
+        t.name = "Lead";
+        for (int bar = 0; bar < 4; ++bar) {
+            Note n;
+            n.id = c.allocateId();
+            n.start = bar * 1920;
+            n.duration = 960;
+            n.pitch = 60 + bar + (bar == 1 ? first : 0) + (bar == 2 ? second : 0);
+            n.velocity = 90;
+            t.notes.push_back(n);
+        }
+        c.tracks.push_back(t);
+        return c;
+    }
+    void save(const std::string& branch, const Composition& c) {
+        ws::ChangeRequest r;
+        r.branch = branch;
+        r.baseToken = token(branch);
+        r.proposed = ws::envelopeFromScore(c).value();
+        r.kind = ws::ChangeKind::ManualEdit;
+        r.reason = "fixture";
+        if (!service->commit(r, ws::Actor::user()).ok()) throw std::runtime_error("the fixture was not saved");
+    }
+    Song() {
+        service.emplace(ws::WorkspaceService::create(store, "song").take());
+        save("main", score(0, 0));
+        if (!service->createBranch("idea", ws::BranchKind::Draft, "main", ws::Actor::user()).ok()) throw std::runtime_error("no branch");
+        save("idea", score(5, 0));
+        save("main", score(0, 3));
+        mcp::registerSongWorkspaceTools(tools);
+        mcp::registerSongMergeTools(tools);
+    }
+    std::string token(const std::string& branch) { return service->snapshot(branch).value().token.str(); }
+    std::string version(const std::string& branch) { return service->snapshot(branch).value().revision.id.str(); }
+    std::set<std::string> branches() {
+        std::set<std::string> names;
+        for (const auto& b : service->branches().value()) names.insert(b.name);
+        return names;
+    }
+    Json mergeArgs(const std::string& base, bool apply) {
+        return mgtest::args({{"from", Json("idea")}, {"into", Json("main")}, {"base_revision", Json(base)}, {"apply", Json(apply)}});
+    }
+    Answer call(milliseconds limit, const std::string& tool, const Json& a) { return callTool(&*service, tools, limit, tool, a); }
+};
+
+// User Story 4, scenarios 1, 2, 3 and 5: the person's song.
+int merge() {
+    for (Lose how : {Lose::Time, Lose::Size, Lose::Form, Lose::Error}) {
+        Song s;
+        addLosing(s.tools, "song.merge", "test.lost_merge", how);
+        const std::string before = s.token("main");
+        const auto r = s.call(milliseconds(400), "test.lost_merge", s.mergeArgs(before, true));
+        const std::string after = s.token("main");
+        CHECK(after != before);  // the merge is stored
+        if (how == Lose::Time) {
+            std::printf("late merge: %s\n", r.text.substr(0, 160).c_str());
+            CHECK(!r.refused && !has(r.text, "retry"));
+            CHECK(r.result["result"]["token"].asString() == after && r.result["result"]["revision"].asString() == s.version("main"));
+        } else {
+            CHECK(honest(r, how, {"stored during this call: branch main at version " + s.version("main"), after}));
+        }
+    }
+    {  // Stored, but the save was reported as failed: the tool refuses with its own words.
+        Song s;
+        const std::string before = s.token("main");
+        s.store.memory.reportNextCommitFailedForTest();
+        const auto r = s.call(kPlenty, "song.merge", s.mergeArgs(before, true));
+        std::printf("%s\n", r.text.c_str());
+        CHECK(s.token("main") != before);
+        CHECK(r.refused && startsWith(r.text, "ws.store.io: ") && has(r.text, s.token("main")) && has(r.text, "do not send the call again"));
+    }
+    {  // Nothing stored: a refusal of the tool itself is as before, a lost answer says so.
+        Song s;
+        addLosing(s.tools, "song.merge", "test.lost_preview", Lose::Error);
+        const std::string before = s.token("main");
+        const auto moved = s.call(kPlenty, "song.merge", s.mergeArgs(s.token("idea"), true));
+        std::printf("%s\n", moved.text.c_str());
+        CHECK(moved.refused && startsWith(moved.text, "ws.service.stale: ") && !has(moved.text, "stored during this call") &&
+              !has(moved.text, "do not send the call again"));
+        const auto preview = s.call(kPlenty, "test.lost_preview", s.mergeArgs(before, false));
+        CHECK(preview.refused && preview.text == "mcp.tool.internal_error: internal tool error; nothing was stored");
+        CHECK(s.token("main") == before);
+    }
+    {  // The store can no longer be read: the server does not guess.
+        Song s;
+        mcp::ToolSpec spec = *s.tools.find("song.merge");
+        spec.name = "test.unreadable";
+        spec.handler = [run = spec.handler, &s](const Json& a, mcp::ToolContext& ctx) -> mcp::ToolOutcome {
+            (void)run(a, ctx);
+            s.store.broken = true;
+            throw std::runtime_error("planned");
+        };
+        mcp::addBuiltin(s.tools, std::move(spec));
+        const auto r = s.call(kPlenty, "test.unreadable", s.mergeArgs(s.token("main"), true));
+        std::printf("%s\n", r.text.c_str());
+        CHECK(r.refused && has(r.text, "it is not known whether something was stored") && !has(r.text, "nothing was stored"));
+    }
+    return 0;
+}
+
+// User Story 4, scenarios 2, 3 and 4: candidates, songs of a session, drafts of the song, and a session that is gone.
+int lost() {
+    mgtest::McpWorkspaceFixture f({{"a.mgl", mgtest::kSmallPlan}});
+    const auto o = f.open("a.mgl");
+    for (Lose how : {Lose::Size, Lose::Form, Lose::Error}) {
+        mcp::ToolRegistry tools = f.registry();
+        addLosing(tools, "edit.apply", "test.lost_apply", how);
+        const auto before = candidates(f, o.session);
+        const auto r = callTool(f.ws(), tools, kPlenty, "test.lost_apply", withPatch(o, "BASS"));
+        std::set<std::string> added;
+        for (const auto& id : candidates(f, o.session))
+            if (!before.count(id)) added.insert("candidate " + id);
+        CHECK(added.size() == 1);
+        CHECK(honest(r, how, added));
+        for (const auto& id : before) CHECK(!has(r.text, id));  // only what this call stored
+        const auto none = callTool(f.ws(), tools, kPlenty, "test.lost_apply", withPatch(o, "NOPE"));
+        std::printf("%s\n", none.text.c_str());
+        CHECK(none.refused && startsWith(none.text, codeOf(how)) && has(none.text, "; nothing was stored") && !has(none.text, "stored during"));
+    }
+    {
+        mcp::ToolRegistry tools = f.registry();
+        addLosing(tools, "workspace.create_song", "test.lost_song", Lose::Error);
+        addLosing(tools, "workspace.close_session", "test.lost_close", Lose::Error);
+        const auto r = callTool(f.ws(), tools, kPlenty, "test.lost_song",
+                                mgtest::args({{"session_id", Json(o.session)}, {"title", Json("Song")}, {"mgl", Json(mgtest::kSmallPlan)}}));
+        const auto& songs = f.ws()->session(o.session)->songs;
+        CHECK(songs.size() == 1);
+        const std::string id = songs.begin()->first;
+        const auto opened = callTool(f.ws(), tools, kPlenty, "workspace.open_song", mgtest::args({{"session_id", Json(o.session)}, {"song_id", Json(id)}}));
+        CHECK(!opened.refused);
+        CHECK(honest(r, Lose::Error, {"song " + id, opened.result["revision"].asString()}));
+        const auto closed = callTool(f.ws(), tools, kPlenty, "test.lost_close", mgtest::args({{"session_id", Json(o.session)}}));
+        CHECK(f.ws()->session(o.session) == nullptr);
+        CHECK(honest(closed, Lose::Error, {"no longer there: session " + o.session}));
+        CHECK(!has(closed.text, "candidate ") && !has(closed.text, "song "));  // the session stands for its content
+    }
+    for (Lose how : {Lose::Size, Lose::Refuse}) {
+        Song s;
+        addLosing(s.tools, "song.propose", "test.lost_propose", how);
+        const auto before = s.branches();
+        const std::string base = s.token("main");
+        const auto r = s.call(kPlenty, "test.lost_propose",
+                              mgtest::args({{"base_revision", Json(base)}, {"score", Json(toJson(Song::score(0, 7)).dump())}, {"reason", Json("higher")}}));
+        std::set<std::string> added;
+        for (const auto& name : s.branches())
+            if (!before.count(name)) added.insert("branch " + name + " at version " + s.version(name));
+        CHECK(added.size() == 1 && s.token("main") == base);
+        CHECK(honest(r, how, added));
+        CHECK(!has(r.text, "branch main"));
+    }
+    return 0;
 }
 
 // User Story 1: a search that the time limit ends. How long a search takes depends on the machine, so the limit grows until the
@@ -216,12 +457,16 @@ MG_TEST_MAIN_ARGS(mcp_late_answer_check, int argc, char** argv) {
             // Both parts run, so one log shows every fault.
             const int a = search(), b = otherTools();
             if (a || b) return 1;
+        } else if (mode == "merge") {
+            if (merge()) return 1;
+        } else if (mode == "lost") {
+            if (lost()) return 1;
         } else if (mode == "approval") {
             if (approval()) return 1;
         } else if (mode == "storage") {
             if (storage()) return 1;
         } else {
-            std::fprintf(stderr, "usage: mcp_late_answer_check late|approval|storage\n");
+            std::fprintf(stderr, "usage: mcp_late_answer_check late|merge|lost|approval|storage\n");
             return 2;
         }
     } catch (const std::exception& e) {
