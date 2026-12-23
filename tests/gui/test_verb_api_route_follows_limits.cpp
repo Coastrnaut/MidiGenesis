@@ -4,6 +4,10 @@
 // run time) and whose adapter is a scripted MOCK behind the real factory chain (no network); the price or the cap is
 // changed in the settings, then the next session previews the new figures, refuses over the cap with 0 provider calls,
 // and the old session refuses route.api.retired. Not a real model.
+// MG-4106 (reader's gaps of af3cac54eb): a preview prepared in the verb panel, then a change of the cap or a price in the
+// Provider Studio, of the model in the Models panel, of the connection (configurationChanged) or of the settings by another
+// writer: the person's Send is refused with route.api.retired and the adapter gets 0 calls; the kept session is retired at
+// once on the first three.
 #include "mg_test_main.h"
 #include <QSettings>
 #include <QTemporaryDir>
@@ -16,7 +20,13 @@
 #include <vector>
 
 #include "ai_connection.h"
+#include "ai_verb_panel.h"
+#include "ai_verb_transport.h"
 #include "mainwindow.h"
+#include "panels.h"
+#include "provider_studio.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/netpolicy.h"
@@ -145,6 +155,74 @@ void storePrefs(const QString& ini, const qt::StudioProviderPrefs& p) {
 const std::string kProject = "project-limits";
 const std::string kText = "Create a funk song at 100 BPM.";
 
+// MG-4106: the studio window with a Claude connection (invented key built at run time in a memory store, the counting MOCK
+// adapter behind the real chain, consent granted for the session) and a verb panel on a song in memory.
+struct Studio {
+    QTemporaryDir d;
+    std::shared_ptr<CountingClaude> adapter = std::make_shared<CountingClaude>();
+    std::unique_ptr<MainWindow> w;
+    StudioAiConnection* conn = nullptr;
+    ws::MemoryWorkspaceStore store;
+    std::optional<ws::WorkspaceService> svc;
+    std::unique_ptr<AiVerbPanel> panel;
+    std::shared_ptr<ar::ApiVerbRoute> session;  // the session the panel's preview was prepared on
+
+    QString ini() const { return d.filePath("settings.ini"); }
+    bool open() {
+        {
+            QSettings s(ini(), QSettings::IniFormat);
+            qt::saveProviderSettings(s, settings());
+            qt::NetworkSettings n;
+            n.mode = qt::NetworkMode::ApprovedRemote;
+            n.allowlist.push_back({QStringLiteral("api.anthropic.com"), 443, QStringLiteral("Anthropic API"), true});
+            qt::saveNetworkSettings(s, n);
+            s.sync();
+        }
+        storePrefs(ini(), prefs());
+        auto keys = std::make_shared<MemoryStore>();
+        keys->items[QString::fromLatin1(qt::kClaudeCredentialTarget)] =
+            QStringLiteral("sk-ant-api03-") + QStringLiteral("invented").repeated(5);  // built at run time, never real
+        MainWindow::Options o;
+        o.settingsFile = ini();
+        o.journalPath = d.filePath("recovery.mgj");
+        o.libraryPath = d.filePath("library.sqlite");
+        o.extensionDir = d.filePath("extensions");
+        o.autosaveMs = 0;
+        o.audioDevice = false;
+        o.credentialStore = keys;
+        o.shell = QStringLiteral("studio2");
+        o.workspaceDir = d.filePath("preview.mgworkspace");
+        w = std::make_unique<MainWindow>(o);
+        conn = findStudioAiConnection(w.get());
+        if (!conn || !w->providerStudio() || !w->models()) return false;
+        auto a = adapter;
+        w->providerFactory().setAdapterBuilder(
+            [a](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> { return std::make_unique<Forwarder>(a); });
+        w->consentStore().grant(qt::consentRequestFor(conn->providerSettings()), qt::ConsentScope::Session);
+        conn->setVerbApiConsentRunner([](const ar::Preview&, const QString&) { return true; });
+        svc.emplace(ws::WorkspaceService::create(store, "limits-preview").take());
+        return true;
+    }
+    // The person's click and the verb panel's preview: the session is built, the panel prepares a Create on it.
+    bool prepare() {
+        if (!conn->buildVerbApiRoute().isEmpty()) return false;
+        session = conn->verbApiRoute();
+        auto t = currentVerbTransport();
+        if (!session || !t || !t->label().startsWith(QStringLiteral("Claude API"))) return false;
+        panel = std::make_unique<AiVerbPanel>(*svc, "main");
+        panel->setTransport(t);
+        panel->setVerb(ai::verbs::Verb::Create);
+        panel->setSentence("a funk song at 100 BPM");
+        return panel->prepare();
+    }
+    // The person presses Send on that preview; true when it was refused as an old session and nothing reached the adapter.
+    bool sendRefusedAsRetired(const int callsBefore) {
+        if (!panel->confirmSend()) return false;
+        if (!QTest::qWaitFor([this] { return !panel->busy(); }, 10000)) return false;
+        return adapter->calls() == callsBefore && panel->statusText().contains(QStringLiteral("route.api.retired"));
+    }
+};
+
 }  // namespace
 
 class TestVerbApiRouteFollowsLimits : public QObject {
@@ -156,6 +234,9 @@ private slots:
     void priceShowsInNextPreview();
     void windowPriceAndCapFollow();
     void windowOfflineRetiresSession();  // MG-4071 FR-005
+    void windowStudioCapOrPriceRetiresPreview();
+    void windowModelOrConnectionRetiresPreview();
+    void windowOtherWriterRefusedAtSend();
 };
 
 // US1, SC-001: the cap, each price, the output limit and the model (4 kinds, 8 values).
@@ -360,6 +441,53 @@ void TestVerbApiRouteFollowsLimits::windowOfflineRetiresSession() {
     QVERIFY(next && next != old);
     QVERIFY(next->preview(kText).ok());
     QCOMPARE(adapter->calls(), 0);
+}
+
+// MG-4106 gap 1: the cap lowered (still above this request's worst case) and then the output price raised in the Provider
+// Studio after the panel's preview: the kept session is retired at once and Send is refused, 0 adapter calls.
+void TestVerbApiRouteFollowsLimits::windowStudioCapOrPriceRetiresPreview() {
+    Studio st;
+    QVERIFY(st.open());
+    const auto p = prefs();
+    QVERIFY(st.prepare());
+    QCOMPARE(st.adapter->calls(), 0);
+    QVERIFY(st.w->providerStudio()->setBudget(p.budgetMaxRequests, p.budgetMaxTotalTokens, 4.0));
+    QVERIFY2(st.session->retired(), "the session was kept after the cap was lowered in the Provider Studio");
+    QVERIFY2(st.sendRefusedAsRetired(0), qPrintable(st.panel->statusText()));
+
+    QVERIFY(st.prepare());
+    QVERIFY(st.w->providerStudio()->setPrices(p.priceModel, QStringLiteral("10"), QStringLiteral("75"), p.currency));
+    QVERIFY2(st.session->retired(), "the session was kept after the output price was raised in the Provider Studio");
+    QVERIFY2(st.sendRefusedAsRetired(0), qPrintable(st.panel->statusText()));
+}
+
+// MG-4106 gap 2: the model chosen in the Models panel, and a configuration change (what the connect dialog, the local offer
+// and the AI settings page signal), after the panel's preview: the session is retired at once, Send refused, 0 calls.
+void TestVerbApiRouteFollowsLimits::windowModelOrConnectionRetiresPreview() {
+    Studio st;
+    QVERIFY(st.open());
+    QVERIFY(st.prepare());
+    st.conn->configurationChanged();
+    QVERIFY2(st.session->retired(), "configurationChanged() dropped the session without retiring it");
+    QVERIFY2(st.sendRefusedAsRetired(0), qPrintable(st.panel->statusText()));
+
+    QVERIFY(st.prepare());
+    QVERIFY(st.w->models()->setProviderModel(QStringLiteral("claude-test-model-2")));
+    QVERIFY2(st.session->retired(), "the session was kept after another model was chosen in the Models panel");
+    QVERIFY2(st.sendRefusedAsRetired(0), qPrintable(st.panel->statusText()));
+}
+
+// MG-4106: the cap written by another writer (another window, no signal here) after the preview: Send itself finds the
+// session old, retires it and refuses, 0 calls.
+void TestVerbApiRouteFollowsLimits::windowOtherWriterRefusedAtSend() {
+    Studio st;
+    QVERIFY(st.open());
+    QVERIFY(st.prepare());
+    auto lower = prefs();
+    lower.budgetMaxCost = 4.0;
+    storePrefs(st.ini(), lower);
+    QVERIFY2(st.sendRefusedAsRetired(0), qPrintable(st.panel->statusText()));
+    QVERIFY(st.session->retired());
 }
 
 MG_QTEST_MAIN(test_verb_api_route_follows_limits, TestVerbApiRouteFollowsLimits)
