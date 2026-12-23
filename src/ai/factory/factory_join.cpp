@@ -19,6 +19,10 @@ namespace mg::ai::factory {
 
 namespace {
 
+// MG-4253: at a join a drum row that stops inside a bar may be lost text. Every reader in this file therefore
+// refuses such a row, as before that feature; a single reply's row is filled with rests.
+constexpr chart::ReadOptions kJoinReading{.wholeDrumRows = true};
+
 std::vector<std::string> splitLines(const std::string& s) {
     std::vector<std::string> out;
     std::size_t start = 0;
@@ -498,10 +502,6 @@ Join joinContinued(const std::vector<StreamReply>& replies, std::string_view dia
 }
 
 namespace {
-
-// MG-4253: at a join a drum row that stops inside a bar may be lost text. Both readers below therefore refuse such a row,
-// as every reader did before that feature; a single reply's row is filled with rests.
-constexpr chart::ReadOptions kJoinReading{.wholeDrumRows = true};
 
 }  // namespace
 
