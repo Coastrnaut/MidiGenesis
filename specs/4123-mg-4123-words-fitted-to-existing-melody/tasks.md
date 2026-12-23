@@ -31,7 +31,7 @@ No own build: the tests run from the combined drop (lead).
 ## Phase 6: Polish
 
 - [X] T010 Name the records to regenerate for the lead (CLI reference and catalog for `studio lyric fit`, test audit, census) in the report; no generated file is edited by hand
-- [ ] T011 Run `^core\.mg4123\.|^test_mg4123_lyric_fit_dialog$|^core\.lyric_(prosody|setting)` and the studio and midi suites from the combined drop and plant the four faults of quickstart.md once each
+- [ ] T011 Run the regex of converge.md and the studio and midi suites from the combined drop and plant the four faults of quickstart.md once each
 
 ## Dependencies
 

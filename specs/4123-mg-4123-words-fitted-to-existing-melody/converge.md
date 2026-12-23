@@ -31,6 +31,6 @@ reviewer, as committed.
 
 ## Regex
 
-`^core\.mg4123\.|^test_mg4123_lyric_fit_dialog$|^core\.lyric_(prosody|setting)|^core\.r6_studio_catalog_|^governance\.r6_cli_parity$|^cli\.r6_parity_golden$|^core\.shell_levels$|^governance\.r8_resources_digests$|^governance\.interface_index$|^core\.r6_studio_docs|^core\.midi_|^core\.studio_smf`
+`^core\.mg4123\.|^test_mg4123_lyric_fit_dialog$|^core\.melody\.lyrics_stress_alignment$|^backlog\.cap_0223\.ac06_lyric_prosody_from_brief$|^core\.r6_studio_catalog_|^governance\.r6_cli_parity|^cli\.r6_parity_golden$|^core\.shell_levels$|^governance\.r8_resources_digests$|^governance\.interface_index$|^governance\.r6_cli_docs$|^(governance|docs)\.r6_studio_action_audit$|^core\.midi_|^core\.r6_studio_edit_ops$`
 
 A new configure is needed (new sources and two tests in tests/core/CMakeLists.txt; the window test is picked up by the glob).
