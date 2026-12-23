@@ -155,6 +155,18 @@ SHA-256.
   because nothing arrived. The message "nothing further was written" stays there.
 - Standard error fails too: nothing more can be done; the exit code still tells.
 - A dry run sends nothing: unchanged.
+- A script line (`studio run`, `studio replay`): its reply goes into the script command's own result with its line
+  (FR-002). Today the script's provider rule stops provider send and song create before any line runs.
+- A closed standard output on Linux and macOS (a pipe whose reader ended): the write fails and FR-011 holds (exit 3 and
+  the sentence); the signal SIGPIPE is ignored, so it doesn't end the program first.
+
+## Known gap: a paid plan that is stored but not taken up (a separate item)
+
+When song create stored the planner's plan but could not write the flow record, the plan is in the song and was paid
+for, yet a rerun can only refuse it as uncertain (FR-010) and name `--abandon-uncertain`, which asks again and is paid
+again. Taking the stored plan up would cost nothing. This feature does not do that: it is a separate item, with its own
+MG id from the lead (reader AA fault 5, 2026-12-23). Until then the error and docs/cli/README.md say plainly that
+`--abandon-uncertain` asks and pays again.
 
 ## Requirements *(mandatory)*
 
