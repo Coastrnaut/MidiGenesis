@@ -25,6 +25,11 @@ Three small moves, each in a function of its own.
    and the plan text are then read on the branch where they were left. The window names a non-main branch in the status,
    with the way back to main (Edit > Switch branch...).
 
+4. **After the independent reading (2026-12-23).** `startOnShownBranch()` (file-local in document.cpp) writes the start mark
+   and then remembers the branch; `attachImpl` and `switchBranch` both call it. `branchClosedBefore()` names the branch of a
+   song without a remembered one. A failed Export is kept in `recoveryExportFailure()` and said by
+   `MainWindow::announceExportFailure()`.
+
 ## Technical Context
 
 **Language/Version**: C++20; src/gui (Qt Widgets). No change in src/workspace (the service calls exist).
@@ -51,8 +56,10 @@ Post-design re-check: PASS (the design adds one signal, three private functions 
 - src/gui/mainwindow.h/.cpp: `installRecoveryQuestion()` (the inline decider moved), `afterSongAttached()` (steps moved
   from `openSongWorkspace`), one `connect` in the constructor, the branch named in the status.
 - src/gui/document.h/.cpp: signal `workspaceAttached()`, one emit at the end of `attachWorkspace`; file-local
-  `shownBranch()` and `rememberShownBranch()`, one changed line in `attachImpl` (the branch passed to
-  `DocumentBridge::attach`), one line in `switchBranch`.
+  `shownBranch()`, `branchClosedBefore()` and `startOnShownBranch()`, called in `attachImpl` and `switchBranch`;
+  `recoveryExportFailure()`.
+- tests/gui/test_studio_recovery.cpp (Export into an existing file opens the song read-only).
+- docs/guides/professional.md, docs/guides/troubleshooting.md.
 - tests/gui/test_mg4350_recovery_every_door.cpp, tests/qt/CMakeLists.txt (one registration).
 
 ## Project Structure

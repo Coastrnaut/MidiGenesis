@@ -31,6 +31,7 @@ public:
     ApprovalInboxPanel(ws::WorkspaceService& song, orch::SessionService& sessions, QWidget* parent = nullptr);
 
     void refresh();
+    void refreshKeepingSelection();  // MG-4400: new answers arrived; the item the person looks at stays selected
     // MG-4132 FR-007: stores the person's pending edits before an approval writes the song; returns why they could not
     // be stored, and then nothing is decided. Unset: nothing is pending.
     void setBeforeWrite(std::function<QString()> store) { beforeWrite_ = std::move(store); }

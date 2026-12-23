@@ -1,7 +1,7 @@
 // Qt-free MG-459 session controls check: links only mg_core, runs in every preset including core-only. Over the MG-367
 // session fixture (memory store): truthful state (actual task counts by state, availability with reasons), start only
 // after plan approval (and milestones in collaborative mode; autonomous start records the MG-369 start with the current
-// MG-458 policy limits), pause/resume (MG-370), cancel (MG-371), save & close (pause, close checkpoint, record of open
+// MG-458 policy limits), pause/resume (MG-370), cancel (MG-371), save & close (pause, checkpoint, record of open
 // work), reopen after closing and after a crash (restart rule only: running tasks interrupted or uncertain, nothing
 // dispatched, request journal unchanged), explicit resume required before any task may start, person-only controls and
 // read-only refusals. Scripted fixtures only: no provider exists in this test.
@@ -155,10 +155,13 @@ std::string closeAndReopen() {
     const TaskId form = mgtest::taskId(*w.sessions, w.sid, "form@song");
     SC_CHECK(w.sessions->markDispatchIntent(form, w.sessions->load(w.sid).value().task(form)->transitionCount()).ok());
     const auto census = requestCensus(w.store).value();
+    SC_CHECK(w.song->checkpoint("main", CheckpointReason::Timer, std::string("typed text"), Actor::user()).ok());
     auto closed = w.controls->saveAndClose(w.sid, TaskActor::user());
     SC_CHECK(closed.ok() && closed->checkpoint.has_value());
     SC_CHECK(closed->running.size() == 1 && closed->running[0] == "form@song");
-    SC_CHECK(w.song->latestCheckpoint("main").value().has_value());
+    // MG-4405: the program still runs, so this is no normal close, and the typed text stays in the newest checkpoint.
+    const auto last = w.song->latestCheckpoint("main").value();
+    SC_CHECK(last && last->record.reason == CheckpointReason::Stage && last->draft == std::string("typed text"));
 
     // Reopen in new service objects: restart rule only; nothing dispatched; resume required.
     auto song2 = WorkspaceService::open(w.store, w.ids).take();

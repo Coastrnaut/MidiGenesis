@@ -1886,7 +1886,15 @@ if(MIDIGENESIS_BUILD_QT)
                   "backlog.mg4350.ac03_second_song_refused;secondSongInWindow"
                   "backlog.mg4350.ac04_new_song_after_open_steps;newSongWay"
                   "backlog.mg4350.ac05_draft_branch_close_normal;draftBranchClose"
-                  "backlog.mg4350.ac06_outside_checkpoint_stays_main;outsideCheckpointStaysMain")
+                  "backlog.mg4350.ac06_outside_checkpoint_stays_main;outsideCheckpointStaysMain"
+                  "backlog.mg4350.ac07_stop_on_draft_asked;crashOnDraft"
+                  "backlog.mg4350.ac08_recover_recent_song;recoverThroughRecent"
+                  "backlog.mg4350.ac09_plan_text_after_recover;planTextAfterRecover"
+                  "backlog.mg4350.ac10_outside_version_same_branch;outsideVersionSameBranch"
+                  "backlog.mg4350.ac11_export_not_written;exportNotWritten"
+                  "backlog.mg4350.ac12_updated_song_draft_close;updatedSongDraftClose"
+                  "backlog.mg4350.ac13_updated_song_real_stop;updatedSongRealStop"
+                  "backlog.mg4350.ac14_unsaved_song_first;unsavedSongFirst")
         list(GET _door 0 _door_name)
         list(GET _door 1 _door_slot)
         add_test(NAME ${_door_name} COMMAND mg_studio_tests test_mg4350_recovery_every_door ${_door_slot})
@@ -1971,6 +1979,46 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _ke 1 _ke_slot)
         add_test(NAME ${_ke_name} COMMAND mg_studio_tests test_mg4103_composer_keeps_each ${_ke_slot})
         set_tests_properties(${_ke_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4399: an answer that could not be stored is tried again at every save, and closing asks before it is lost
+    # (tests/gui/test_unsaved_answer_kept.cpp, offscreen, scripted stand-in model; no network).
+    target_link_libraries(test_unsaved_answer_kept PRIVATE Qt6::Sql)  # the test locks the song file itself
+    foreach(_ua "backlog.mg4399.ac01_saved_with_the_song;savedWithTheSong" "backlog.mg4399.ac02_saved_after_an_edit;savedAfterAnEdit"
+                "backlog.mg4399.ac03_nothing_to_list;nothingToList" "backlog.mg4399.ac04_closing_asks;closingAsks"
+                "backlog.mg4399.ac05_closing_saves_first;closingSavesFirst"
+                "backlog.mg4399.ac06_closing_asks_without_a_place;closingAsksWithoutAPlaceToSave"
+                "backlog.mg4399.ac07_start_keeps_the_answer;startKeepsTheAnswer"
+                "backlog.mg4399.ac08_closing_during_a_run;closingDuringARun"
+                "backlog.mg4399.ac09_closing_during_a_paid_request;closingDuringAPaidRequest"
+                "backlog.mg4399.ac10_stopping_keeps_what_arrived;stoppingKeepsWhatArrived"
+                "backlog.mg4399.ac11_decided_plan_is_not_unsaved;decidedPlanIsNotUnsaved")
+        list(GET _ua 0 _ua_name)
+        list(GET _ua 1 _ua_slot)
+        add_test(NAME ${_ua_name} COMMAND mg_studio_tests test_unsaved_answer_kept ${_ua_slot})
+        set_tests_properties(${_ua_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4400: a later answer that can't be stored doesn't hide the earlier ones (tests/gui/test_mg4400_earlier_answers_listed.cpp,
+    # offscreen, MOCK models list and MOCK adapter behind the real chain; no network).
+    target_link_libraries(test_mg4400_earlier_answers_listed PRIVATE Qt6::Sql)  # the test is the other program that locks the song
+    foreach(_el "backlog.mg4400.ac01_later_store_fails;laterStoreFails" "backlog.mg4400.ac02_hand_over_fails;handOverFails"
+                "backlog.mg4400.ac03_end_not_recorded;endNotRecorded")
+        list(GET _el 0 _el_name)
+        list(GET _el 1 _el_slot)
+        add_test(NAME ${_el_name} COMMAND mg_studio_tests test_mg4400_earlier_answers_listed ${_el_slot})
+        set_tests_properties(${_el_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4405: Save & close in Run controls closes the studio, and only a real close is recorded as one
+    # (tests/gui/test_save_and_close_closes.cpp, offscreen; no model, no network).
+    target_link_libraries(test_save_and_close_closes PRIVATE Qt6::Sql)  # the test is the other program that holds the song
+    foreach(_sc "backlog.mg4405.ac01_closes_the_studio;closesTheStudio" "backlog.mg4405.ac02_stays_open;staysOpen"
+                "backlog.mg4405.ac03_not_saved;notSaved")
+        list(GET _sc 0 _sc_name)
+        list(GET _sc 1 _sc_slot)
+        add_test(NAME ${_sc_name} COMMAND mg_studio_tests test_save_and_close_closes ${_sc_slot})
+        set_tests_properties(${_sc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     if(TEST test_finding_audition)  # the glob's whole-program test drives the same transport

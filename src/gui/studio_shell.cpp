@@ -1406,6 +1406,10 @@ void StudioShell::consolidateDocks() {
                             auto view = s.sessions.load(sid);
                             return view.ok() ? resumableItems(view.value()) : std::vector<ResumeItem>{};
                         });
+                        // MG-4405: Save & close closes this window as its own close does; only that records a normal close.
+                        connect(b, &SessionControlsBar::closeRequested, w_, [this, bar = QPointer<SessionControlsBar>(b)] {
+                            if (w_->isVisible() && !w_->close() && bar) bar->closeRefused();  // not visible: a second press
+                        }, Qt::QueuedConnection);
                         // MG-369 follow-up: the person's explicit promotion of the session's draft (autonomous or
                         // collaborative) into main, through the mode authority (one merge version, decision recorded).
                         b->setPromoter([this, &s](const ws::SessionId& sid) -> Result<QString> {

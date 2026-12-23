@@ -1077,6 +1077,7 @@ void MainWindow::buildMenus() {
         QString why;
         // MG-3934: edits that the folder took back wait no longer; the notice about them stays.
         if (!doc_->retrySave(&why) && doc_->hasPendingEdits()) statusBar()->showMessage(tr("Save failed again: %1").arg(why));
+        if (session_) (void)session_->service()->saveUnsavedAnswers();  // MG-4399: nothing else may wait to be saved
     });
     // MG-350: keep the music shown now (including an unsaved change) in a new project file outside the song folder.
     act(edit, tr("Save Recovery Cop&y..."), "actionSaveRecoveryCopy", QKeySequence(), [this] {
@@ -1925,13 +1926,29 @@ void MainWindow::afterSongAttached() {
     if (const QString warning = storageWarningText(doc_); !warning.isEmpty()) statusBar()->showMessage(warning);
     // MG-4350: a song opens on the branch this window last showed; a branch other than main is named, with the way back.
     if (const QString branch = doc_->activeBranch(); !branch.isEmpty() && branch != QStringLiteral("main")) {
-        const QString note = tr("Opened on branch %1, the branch shown when the song was last closed; Edit > Switch branch... "
+        const QString note = tr("Opened on branch %1, the branch this window last showed; Edit > Switch branch... "
                                 "(Ctrl+Alt+B) goes back to main.").arg(branch);
         const QString now = statusBar()->currentMessage();
         statusBar()->showMessage(now.isEmpty() ? note : now + QLatin1Char(' ') + note);
     }
+    announceExportFailure();
     updateSaveBadge();
     startBackups();  // MG-348
+}
+
+// MG-4350: Export in the recovery question wrote nothing. The song is open read-only; said in the status bar at once and
+// again once the window is built, and as a warning in the list of notices.
+void MainWindow::announceExportFailure() {
+    if (doc_->recoveryExportFailure().isEmpty()) return;
+    const QString text = tr("The song was not exported: %1. It is open read-only and unchanged; close it and open it again to "
+                            "choose another file.").arg(doc_->recoveryExportFailure());
+    statusBar()->showMessage(text);
+    QTimer::singleShot(0, this, [this, text] {
+        statusBar()->showMessage(text);
+        auto notice = mg::shell::statusNotice(text.toStdString());
+        notice.severity = mg::shell::Severity::Warning;  // after the status line, which posts the same text as information
+        if (auto* hub = findChild<NotificationHub*>()) hub->center().post(std::move(notice));
+    });
 }
 
 // MG-4049: the integrity report of the opened song found damage (or could not run): the song is read-only and nothing is
@@ -3389,6 +3406,63 @@ Status MainWindow::newSongCommand() {
     return okStatus();
 }
 
+// MG-4399: a paid request of the composer session is under way. The question of the other AI windows (MG-4260). After "stop" the
+// window closes when the run has ended, so what arrived is stored or asked about first. True: nothing (more) to wait for.
+bool MainWindow::mayStopSessionRequest() {
+    auto* session = session_ ? session_->service() : nullptr;
+    if (!session || !session->isRunning()) return true;
+    if (closesWhenRunEnds_) {  // pressed again while it stops: the window waits, as the other AI windows do
+        statusBar()->showMessage(tr("The studio closes when the AI request has stopped."));
+        return false;
+    }
+    if (!session->paidRequestRuns()) return true;
+    QMessageBox box(QMessageBox::Warning, tr("The AI is still working"),
+                    tr("A paid request to the AI is still running. If you stop it, it may be charged all the same, and its answer may not "
+                       "arrive. You will be asked about every answer that has arrived."), QMessageBox::NoButton, this);
+    box.setObjectName("sessionRequestRunsBox");
+    auto* stop = box.addButton(tr("Stop the request and close"), QMessageBox::DestructiveRole);
+    auto* keep = box.addButton(tr("Keep the window open"), QMessageBox::RejectRole);
+    box.setDefaultButton(keep);
+    box.setEscapeButton(keep);
+    box.exec();
+    if (box.clickedButton() != stop) {
+        statusBar()->showMessage(tr("Not closed: an AI request is running."));
+        return false;
+    }
+    if (!session->isRunning()) return true;
+    closesWhenRunEnds_ = true;
+    auto* waiting = new QObject(this);
+    connect(session, &ComposerSessionService::updated, waiting, [this, session, waiting] {
+        if (session->isRunning() || !closesWhenRunEnds_) return;
+        waiting->deleteLater();
+        closesWhenRunEnds_ = false;
+        close();
+    }, Qt::QueuedConnection);
+    session->cancel();
+    statusBar()->showMessage(tr("The studio closes when the AI request has stopped."));
+    return false;
+}
+
+// MG-4399: a paid answer of the composer session that the song does not hold. One more try to save it, then the question of the
+// other AI windows (MG-4260). During a run too: an answer that arrived and could not be stored.
+bool MainWindow::mayLoseSessionAnswer() {
+    auto* session = session_ ? session_->service() : nullptr;
+    if (!session || (!session->isRunning() && session->unsavedAnswers() == 0)) return true;
+    if (session->saveUnsavedAnswers()) return true;
+    QMessageBox box(QMessageBox::Warning, tr("The AI's answer isn't saved"),
+                    tr("%n change(s) of the composer session's last AI answer could not be saved in the song. If you close the studio now, "
+                       "they are lost.", nullptr, session->unsavedAnswers()), QMessageBox::NoButton, this);
+    box.setObjectName("sessionAnswerDropBox");
+    box.setInformativeText(session->isRunning() ? tr("Go back lets the run finish; then you can approve them.")
+                                                : tr("Go back lets you approve them, or save the song and try again."));
+    auto* discard = box.addButton(tr("Discard the answer"), QMessageBox::DestructiveRole);
+    auto* back = box.addButton(tr("Go back"), QMessageBox::RejectRole);
+    box.setDefaultButton(back);
+    box.setEscapeButton(back);
+    box.exec();
+    return box.clickedButton() == discard;
+}
+
 void MainWindow::closeEvent(QCloseEvent* e) {
     // MG-3939, MG-4260: a paid AI reply that only this window holds. Asked before anything is closed, so that "Go back" leaves
     // everything open.
@@ -3402,6 +3476,15 @@ void MainWindow::closeEvent(QCloseEvent* e) {
             e->ignore();
             return;
         }
+    if (!mayStopSessionRequest()) {  // MG-4399
+        e->ignore();
+        return;
+    }
+    if (!mayLoseSessionAnswer()) {
+        statusBar()->showMessage(tr("Not closed: an AI answer isn't saved in the song."));
+        e->ignore();
+        return;
+    }
     // MG-3797: closing the studio while the guided tour is open counts as skipping it, so the next start does not repeat it.
     const auto endOpenTour = [this] {
         if (GuidedTourDialog* tour = shell_ ? shell_->guidedTour() : nullptr; tour && tour->isVisible()) tour->close();

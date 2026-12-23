@@ -65,6 +65,10 @@ private:
     RightsRunner rightsRunner_;  // MG-4036
     QString rightsDir_;
     bool confirmRights(QString* why);  // MG-4036: true when nothing needs asking or the person said Yes
+    std::optional<orch::UnfinishedAction> unfinished_;  // MG-4400: answers stored in the song that Approvals does not list yet
+    bool listUnfinished();  // tries it (again); false: the status says why it is still not listed
+    void showUnfinished();
+    void openApprovals();
     QLabel* target_ = nullptr;
     QSpinBox* count_ = nullptr;
     QSpinBox* seed_ = nullptr;

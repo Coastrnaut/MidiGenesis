@@ -179,6 +179,17 @@ void ApprovalInboxPanel::refresh() {
     updateButtons();
 }
 
+void ApprovalInboxPanel::refreshKeepingSelection() {
+    std::optional<orch::InboxItem> was;
+    if (const auto* s = selected()) was = *s;
+    refresh();
+    for (int i = 0; was && i < itemCount(); ++i) {
+        const auto& now = items_[static_cast<std::size_t>(i)];
+        if (now.kind == was->kind && now.session == was->session && now.candidate == was->candidate && now.milestone == was->milestone)
+            (void)selectRow(i);
+    }
+}
+
 int ApprovalInboxPanel::itemCount() const { return static_cast<int>(items_.size()); }
 
 QStringList ApprovalInboxPanel::rowTexts() const {

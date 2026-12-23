@@ -76,11 +76,15 @@ answers are not reproducible: the same request can give a different answer, for 
 
 ## Two composer surfaces
 
-- **Composer session panel** (the classic dock, below). It works without a workspace project; then it runs in memory and
-  staged changes live in the running studio until you approve them. In a song workspace, with tools off and an AI model,
-  each answer's proposals are stored in the song as they arrive, so a failure or a crash later in the run does not lose
-  them; if one answer cannot be stored, it is still listed and the next save tries again. Each approval becomes one
-  version of the song.
+- **Composer session panel** (the classic dock, below). It works without a workspace project; then it runs in memory
+  and staged changes live in the running studio until you approve them. In a song workspace, with an AI model, each
+  answer's proposals are stored in the song as they arrive, so a failure or a crash later in the run does not lose
+  them. (A run that can be resumed keeps its own records instead.) If one answer cannot be stored, it is still listed,
+  and every later save of the song (also **Edit > Retry save**) tries to store it again. Closing the studio before
+  that asks first: **Go back** keeps the window and the answer, **Discard the answer** closes without it. In a song
+  without a song folder the same question comes, also during a run. While a paid request is running, the studio asks
+  whether to stop it; the answer of a stopped request isn't kept. In a song folder a new session doesn't start while
+  such an answer waits; approve or reject it. Each approval becomes one version of the song.
 - **Song session of a workspace project.** Modes, saving and interrupted work below apply here. The plan, tasks,
   requests, answers, candidates and decisions are stored in the project before you see them and survive a crash.
 
@@ -184,10 +188,13 @@ In a song session of a workspace project:
 - **A refused answer** of Vary, Regenerate or Revise with AI, or of a revision request, is kept: its notes and the
   reason in words (part, bar, beat, note and the range of the instrument in your song's tuning). You find it in
   **AI activity** under **Refused AI answers**. It is no candidate, so it cannot be approved. Nothing is sent again.
+- **Several alternatives, and the song can't be saved any more.** The answers stored before are listed in Approvals at once. The
+  window says how many of how many are stored, why the rest stopped, and that the last answer arrived but could not be stored.
+  If the song is still locked, it says that they are not listed yet, and **Open approvals** tries again. Nothing is sent again.
 - **Your decisions** (approve, reject, revise) are recorded. An approval is your commit against the candidate's base
   version, refused if the song changed meanwhile or a lock is touched.
 - **A checkpoint** is saved every 10 seconds while there are unsaved changes (adjustable 2 to 60 seconds).
-- **Save & close** pauses new work, saves a checkpoint and lists the open tasks.
+- **Save & close** pauses new work, records the open tasks and closes the studio.
 
 Without transcripts, the full text of the prompts and answers of the Claude API and of a local server is not stored in the
 project. Encrypted transcripts (Tools > Transcripts) are off by default. When you switch them on for a song, one encrypted copy of each request and answer is kept in that song. Some text is kept without them: in the song the words of your
@@ -346,7 +353,7 @@ keep the policy they started under. Applying a policy never sends a request, sta
 
 The session controls are **Start**, **Pause**, **Resume**, **Cancel run** and **Save & close**, each reachable by keyboard
 (Alt plus the underlined letter) and with an accessible name. Each one tells you when it is
-not available and why. Save & close stops new work, saves a checkpoint of the session branch and records what was
+not available and why. Save & close stops new work, saves a checkpoint of the session branch, closes the studio and records what was
 still open. Reopening never starts or resumes anything by itself: you resume explicitly.
 
 ### Routing roles to providers
@@ -491,7 +498,7 @@ This is the actual behaviour of a song session in a workspace project.
 | An answer of Vary, Regenerate or Revise with AI, or of a revision request, is refused | Its notes, the reason in words and the code, before the next request is sent; no answer text. An answer that could not be read leaves its reason only | The reason and "AI activity, Refused AI answers", where the notes are listed |
 | You approve, reject or revise | One decision record and event; an approved change is your commit against the candidate's base version, refused if the song changed meanwhile (`ws.service.stale`) or a lock is touched | The new version, or the reason it was refused |
 | Every 10 seconds while there are unsaved changes | A checkpoint (default interval; 2 to 60 seconds) | Nothing; work survives a crash up to the last checkpoint |
-| Save & close | New work paused, a close checkpoint, and the list of open tasks | The session closed |
+| Save & close | New work paused, the list of open tasks, and a close checkpoint when the studio has closed | The studio closes; if it can't (the song can't be saved, or you go back at a question), Run controls say that it stayed open, and that the run is paused when it is |
 | The app stops while a request is out | Nothing more; on reopen the dispatched request is marked uncertain and stays charged at its reservation | See "Interrupted work" |
 | You reopen the project | Recovery marks running tasks interrupted or uncertain; it sends, retries and resumes nothing | The resume overview |
 

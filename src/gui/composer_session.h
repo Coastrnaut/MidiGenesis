@@ -221,6 +221,14 @@ public:
     bool noteSaveOutcome(const Status& st);
     // MG-1590: whether persist() wrote anything durable (false: legacy, read-only or another branch).
     bool persistsHere() const;
+    // MG-4399: the waiting changes of a session that used an AI connection and that a reopened song would not list (no stored
+    // copy, or the session's list could not be written). While a run is under way: the changes that arrived and are not stored.
+    int unsavedAnswers() const;
+    // MG-4399: a request to an AI that costs money (not a stand-in) is under way.
+    bool paidRequestRuns() const;
+    // MG-4399: tries once to store what waits and is not stored (an offline session's changes too); true when nothing is left.
+    // Sends nothing. Called after every save of the song, by Retry save, at the close and before a new session.
+    bool saveUnsavedAnswers();
 
 signals:
     void updated();  // after every run, approval, rejection, cancellation or restore
@@ -281,15 +289,20 @@ private:
     QString origin_;   // brief | plan
     std::optional<ws::SessionRecord> restored_;  // MG-330: a session restored from the workspace (no coordinator)
     std::map<std::string, ws::SessionProposalRecord> saved_;  // MG-330: stored candidates by proposal id
-    // MG-4103: a tools-off run with a provider stores each answer's proposals before the next request is sent.
+    // MG-4103: a run with a provider stores each answer's proposals before the next request is sent (MG-4399: tools on too).
     std::optional<std::string> keepAnswerFromRun(const std::string& role, const orch::Snapshot& base,
                                                  const std::vector<orch::SessionProposal>& answer);  // the run's thread
     std::optional<std::string> keepAnswerNow(const std::string& role, const orch::Snapshot& base,
                                              const std::vector<orch::SessionProposal>& answer);  // the window's thread
     Status persistRunning();  // the record while the run goes on: status running, the stored proposals staged
     void noteUnsavedAnswer();  // MG-4103: after a run that could not store an answer, says what is not saved yet
+    std::set<std::string> notKept_;  // MG-4399: the proposals of the answer that could not be stored in this run
+    int arrivedUnsaved_ = 0;         // MG-4399: the changes that arrived in the run under way and are not stored
+    int waitingUnstored() const;     // MG-4399: after a run: unsavedAnswers() for every session, offline ones included
+    bool recordSaved_ = true;        // MG-4399: the last write of this session's record succeeded
+    bool savingAnswers_ = false, retryQueued_ = false;  // MG-4399: a try is under way or comes from the event loop
     std::vector<ws::SessionProposalRecord> runKept_;  // MG-4103: proposals stored during the run, in order
-    std::optional<ws::Snapshot> runBase_;              // MG-4103: the version the current run's answers are made from
+    std::optional<ws::Snapshot> runBase_;  // MG-4103: the version the changes are made from; MG-4399: follows docBase_
     std::vector<std::size_t> keptOnly() const;         // MG-4103: runKept_ indices the coordinator does not list
     bool decideKept(int keptRow, bool approve);        // MG-4103: approve or reject one of those (its stored candidate)
     std::atomic<bool> closing_{false};                // MG-4103: set when the session closes; a waiting hook gives up
@@ -332,7 +345,7 @@ private:
     void setStatus(const QString& s) { status_ = s; }
     ws::SessionRecord buildRecord() const;
     bool approveRestored(int row);
-    bool mayReplaceRestored();
+    bool mayReplaceSession();
 };
 
 class ComposerSessionPanel : public QWidget {

@@ -144,7 +144,8 @@ In a song workspace every change is a version, and nothing is ever deleted from 
 - **Edit > Undo** (<kbd>Ctrl+Z</kbd>) and **Edit > Redo** (<kbd>Ctrl+Y</kbd>) move through versions and keep working
   after you close and reopen the song.
 - **Edit > Switch branch...** (<kbd>Ctrl+Alt+B</kbd>) makes another branch active, with its own versions, undo and
-  pending work.
+  pending work. A song opens on the branch that this window last showed, and the status line names the branch when it isn't
+  main. The same command goes back to main.
 - **Edit > Merge from branch...** picks the branch and what to merge (for example only the active track, or a bar
   range). Where both branches changed the same thing, you choose Keep current, Take incoming, Take base or a manual
   value. The result is one version with both branches as parents; locks are respected. Two answers that are fine alone
@@ -203,8 +204,11 @@ When the last session of a song did not close normally, the studio checks it bef
   uncertain and tasks that were running are marked interrupted; nothing is resent, no task is resumed and nothing is
   deleted.
 - **Open read-only** shows the song without changing it.
-- **Export...** saves a copy of the song as a `.mgproj` file.
+- **Export...** saves a copy of the song as a `.mgproj` file and then shows the song without changing it. An existing file
+  is never overwritten; when nothing could be written, the window says why.
 
+The question comes whichever way you open the song, at the start or from the recent songs, and for the branch you were on when
+the studio stopped.
 Recovery is tested by stopping the process abruptly (killing it), not with a real power cut.
 
 Classic `.mgproj` projects use a recovery journal instead: on start the studio asks *A recovery journal was found.
@@ -1001,7 +1005,7 @@ Tested by `test_workspace_versions`, `test_document_workspace` and `core.workspa
 #### Switch branches
 
 **Edit > Switch branch...** (<kbd>Ctrl+Alt+B</kbd>) makes another branch active, with its own versions, undo and pending
-work; work prepared for other branches stays with them.
+work; work prepared for other branches stays with them. The next time, the song opens on the branch you were on.
 
 Tested by `test_studio_branch_switch` and `core.workspace_branch_switch_standalone`.
 

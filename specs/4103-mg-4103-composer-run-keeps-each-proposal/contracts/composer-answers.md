@@ -1,5 +1,7 @@
 # Contract: tools-off composer run answers (MG-4103)
 
+Since 2026-12-23 (MG-4399) this also holds with tools on, unless the run can be resumed from its own records.
+
 1. After each tools-off role's answer and before the next request, every proposal of that answer is stored as a
    candidate in the song folder.
 2. A storing failure ends the run as failed before the next request; the status names the reason. The answer that could

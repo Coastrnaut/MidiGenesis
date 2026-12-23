@@ -1,0 +1,50 @@
+# Tasks: "Save & close" in Run controls really closes (MG-4405)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/save-and-close.md, quickstart.md
+**Rule**: a task is ticked only from a log; the log is named beside the tick. Logs: C:/GIT/MidiGenesis-tmp/spec6-logs/kept-answers/.
+
+## Phase 1: Setup
+
+- [ ] T001 Register the window's cases as `backlog.mg4405.*` in tests/qt/CMakeLists.txt
+
+## Phase 2: Foundation
+
+- [ ] T002 Write a checkpoint with reason `stage` and the draft "of the newest checkpoint when it is of the same version, else none" in
+  src/orchestration/session_controls.cpp
+
+## Phase 3: User Story 1 - The button does what it says (P1)
+
+**Independent test**: closesTheStudio
+
+- [ ] T003 [US1] Write closesTheStudio (a run in progress, a run cancelled in Run controls, one not started, two presses; an edit right before; reopen) in tests/gui/test_save_and_close_closes.cpp
+- [ ] T004 [US1] Close the window on the bar's request in src/gui/studio_shell.cpp and word it in src/gui/session_controls_bar.cpp
+
+## Phase 4: User Story 2 - The window stays open: no false record (P1)
+
+**Independent test**: staysOpen, notSaved
+
+- [ ] T005 [P] [US2] Expect the reason `stage`, and the kept text, in tests/core_standalone/session_controls_check.cpp
+- [ ] T006 [US2] Write staysOpen (the closing question, go back, stop without closing, reopen) and notSaved in
+  tests/gui/test_save_and_close_closes.cpp
+- [ ] T007 [US2] Say that the window stayed open, and keep the reason of a failure visible (it was overwritten by the state's sentence), in
+  src/gui/session_controls_bar.h and src/gui/session_controls_bar.cpp
+
+## Phase 5: Finish
+
+- [ ] T008 [P] Say it in docs/guides/ai-composer.md, and record the changed promise in specs/459-mg-459-session-controls/amendments/001.md
+- [ ] T009 Adapt the text in tests/gui/test_session_controls_bar.cpp
+- [ ] T010 Run all `backlog.mg4405` cases green on a build with nothing left to do
+- [ ] T011 Make each planted fault of quickstart.md fail its case, and put the code back
+- [ ] T012 Run the neighbours (session controls, pause and resume, shutdown, recovery, MG-4350, MG-4399) and the list, guide and rule tests
+
+## Dependencies
+
+T001, T002 first. T003 -> T004. T005, T006 -> T007. T010 -> T011 -> T012. T008 and T009 at any time.
+
+## Parallel example
+
+T005 (core) beside T003 (window); T008 beside any task.
+
+## Strategy
+
+US1 and US2 go in together: closing without US2 leaves the false record when the window stays open.
