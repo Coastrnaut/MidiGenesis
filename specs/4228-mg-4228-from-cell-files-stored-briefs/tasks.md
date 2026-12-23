@@ -17,7 +17,7 @@ A task is ticked only when a test result shows it.
 
 **Goal**: the record names the brief that was sent. **Independent test**: a made-up run folder with one finished song.
 
-- [ ] T004 [US1] Test first in tests/cli/factory_from_cell.cmake: a planted cell with a stored brief is filed; `brief.txt` has the stored bytes; `brief.sha256`, `from_cell.brief.source` = `plan`, `from_cell.brief.sent_briefs_sha256` and `from_cell.brief.pool_brief_sha256`; the send event lists `brief.txt`; `record check` and `post` work; with the default place and with `--sent-briefs` (AC-1; FR-001 to FR-004)
+- [ ] T004 [US1] Test first in tests/cli/factory_from_cell.cmake: a planted cell with a stored brief is filed; `brief.txt` has the stored bytes; `brief.sha256`, `from_cell.brief.source` = `plan`, `from_cell.brief.sent_briefs_sha256` and `from_cell.brief.pool_brief_sha256`; the send event lists `brief.txt`; `record check` and `post` work; with the default place and with `--sent-briefs` (AC-1; FR-001 to FR-004); a brief with CRLF line ends and no last line end keeps its bytes; a pool brief outside the ranges for new briefs; a twist other than 0 is named; made-up texts only and no program but midigenesis (FR-011, FR-013)
 - [ ] T005 [US1] Build the request from the stored brief and write the new fields in src/orchestration/factory_from_cell.cpp and include/midigenesis/orchestration/factory_from_cell.h
 - [ ] T006 [US1] The option `--sent-briefs` and the usage text in src/cli/factory_cli.cpp
 
@@ -25,7 +25,7 @@ A task is ticked only when a test result shows it.
 
 **Goal**: no wrong record. **Independent test**: change the brief or the list and look for written files.
 
-- [ ] T007 [US2] Tests in tests/cli/factory_from_cell.cmake: a changed brief and a changed list are refused with the cell and both hashes; a missing list, a list without the cell and a request that differs are refused; no song folder exists after each (AC-2; FR-005, FR-006, FR-008, FR-009)
+- [ ] T007 [US2] Tests in tests/cli/factory_from_cell.cmake: a changed brief and a changed list are refused with the cell and both hashes; a missing list, a list without the cell and a request that differs are refused; no song folder exists after each and the run folder's files are the same (AC-2; FR-005, FR-006, FR-008, FR-009)
 - [ ] T008 [US2] The refusals with `factory.from_cell_brief` in src/orchestration/factory_from_cell.cpp
 
 ## Phase 5: User Story 3 - Songs with pool briefs stay as they are (P1)

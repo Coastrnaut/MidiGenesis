@@ -24,7 +24,7 @@ and writes the brief's text and its hashes into the song's record.
 
 **Constraints**: nothing is sent; a refusal writes nothing; the files of songs with pool briefs keep their bytes
 
-**Scale/Scope**: 4 source files, 2 tests, 1 document
+**Scale/Scope**: 2 headers, 3 source files, 2 tests, 1 document
 
 ## Constitution Check
 
