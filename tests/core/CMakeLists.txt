@@ -1599,6 +1599,13 @@ mg_apply_flags(r6_studio_edit_check)
 add_test(NAME core.r6_studio_edit_ops COMMAND mg_core_tests r6_studio_edit_check ops "${PROJECT_SOURCE_DIR}/docs/cli/schema/edit-ops.schema.json")
 add_test(NAME core.r6_studio_locks COMMAND mg_core_tests r6_studio_edit_check locks "${PROJECT_SOURCE_DIR}/docs/cli/schema/edit-ops.schema.json")
 set_tests_properties(core.r6_studio_edit_ops core.r6_studio_locks PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_edit_check: OK" TIMEOUT 300)
+# MG-4123 core.mg4123.cli: `studio lyric fit` on MemoryWorkspaceStore (report texts, one version, notes unchanged, dry run,
+# refusals, stale base, locked part, replacement; the --lyrics note replacement planted and caught).
+mg_test_program(mg_core_tests mg4123_lyric_fit_cli_check cli/studio/lyric/mg4123_lyric_fit_cli_check.cpp)
+target_link_libraries(mg4123_lyric_fit_cli_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(mg4123_lyric_fit_cli_check)
+add_test(NAME core.mg4123.cli COMMAND mg_core_tests mg4123_lyric_fit_cli_check)
+set_tests_properties(core.mg4123.cli PROPERTIES PASS_REGULAR_EXPRESSION "mg4123_lyric_fit_cli_check: OK" TIMEOUT 300)
 # MG-2662 (extends MG-689): both routes (CLI and the studio piano-roll edit path) refuse the same invalid examples with no
 # change; look-alike sibling notes keep their identity and a stale base is refused. AC-3/AC-4 are proven by the two above
 # and cli.r6_studio_edit.
