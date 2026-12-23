@@ -64,15 +64,19 @@ src/workspace/merge_numbers.cpp, include/.../merge_numbers.h  # merge.decided re
 src/workspace/document_bridge.cpp     # partialMerge commit (one parent, scope "partial-merge ...")
 src/workspace/merge_action.cpp        # reply fields earlier_partial, unclear, rest; AC-4 scope check (track or bars missing)
 src/workspace/candidate_promotion.cpp # commitPromotion with a limited scope: same rule
-src/workspace/storage_budget.cpp      # cleanup reason rest_not_merged
+src/workspace/storage_budget.cpp      # cleanup reasons rest_not_merged, rest_unknown; losses named (D15, D16)
+src/workspace/service.cpp             # the removal's second yes (D16)
 src/workspace/plan_bridge.cpp         # sameMusic ignores merge.decided (D5)
-src/orchestration/selective_acceptance.cpp  # remembers decided conflicts too
-src/gui/merge_dialog.cpp, src/gui/document.cpp  # window: names the rest and earlier_partial; leaving one out = decided
+src/core/project.cpp, src/export/package.cpp  # merge.decided left out of exports (D21)
+src/gui/merge_dialog.cpp              # window: names the rest and earlier_partial; leaving one out = decided
+src/gui/storage_dialog.cpp            # the second question of a removal (D16)
+src/cli/studio/studio_storage.cpp     # new: studio storage cleanup (D16)
 src/cli/studio/studio_branch.cpp      # help text; exit mapping of the new scope refusal
-tests/cli/studio/branch/merge_rest.cmake  # new: backlog.mg4263.ac01..ac06
-tests/workspace/merge_rest_check.cpp  # new core check (storage rule, mixed chains, reconstruction, unclear, decided hash)
-tests/gui/test_studio_merge.cpp       # window: limited then whole; earlier_partial left out again
-tests/workspace/storage_budget_check (existing file) # cleanup keeps a draft with a rest
+tests/cli/studio/branch/merge_rest.cmake  # new: backlog.mg4263.ac01, ac02, ac04, ac05, ac06
+tests/cli/studio/branch/studio_branch_core_check.cpp  # storageCleanup
+tests/core_standalone/merge_rest_check.cpp  # new core check (storage rule, mixed chains, reconstruction, unclear, decided hash)
+tests/core_standalone/workspace_storage_budget_check.cpp  # cleanup keeps a draft with a rest
+tests/gui/test_studio_merge.cpp, tests/gui/test_studio_storage.cpp  # the windows
 ```
 
 ## Decisions

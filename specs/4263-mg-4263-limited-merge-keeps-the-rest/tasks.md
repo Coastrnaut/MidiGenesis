@@ -19,7 +19,7 @@ storage budget and selective acceptance checks named in T021 and T016.
   a note change on track 1, on track 2 and in bars 5-6, a chord, a section energy and a setting; merge with scope; read
   taken, left_out, rest, partial, earlier_partial, unclear, decided_earlier); register backlog.mg4263.ac01..ac06 in
   tests/cli/CMakeLists.txt (needs midigenesis_ws)
-- [ ] T003 Write tests/workspace/merge_rest_check.cpp (Qt-free) with a fixture that writes an old-style full-parent limited
+- [ ] T003 Write tests/core_standalone/merge_rest_check.cpp (Qt-free) with a fixture that writes an old-style full-parent limited
   merge through DocumentBridge::merge (the older program's record) and the new record; register core.mg4263.merge_rest
 
 ## Phase 3: User Story 1 - The rest of a draft can still be merged (P1)
@@ -74,7 +74,7 @@ storage budget and selective acceptance checks named in T021 and T016.
 
 **Independent test**: core.mg4263.merge_rest, backlog.mg4263.ac05, backlog.mg4263.ac05_window
 
-- [ ] T017 [US4] Cases in tests/workspace/merge_rest_check.cpp: old-style record → earlier_partial lists each left-out item
+- [ ] T017 [US4] Cases in tests/core_standalone/merge_rest_check.cpp: old-style record → earlier_partial lists each left-out item
   (with the merge's version) before writing and the apply takes it; an item changed on main since is a conflict; a merged
   value equal to neither side is `unclear` and a conflict; a chain (track 1 old-style, bars new-style, then a newer draft)
   ends with every change once and none twice. Planted: the older-workspace check switched off loses the rest
@@ -89,7 +89,7 @@ storage budget and selective acceptance checks named in T021 and T016.
 
 **Independent test**: the storage budget check, backlog.mg4263.ac06
 
-- [ ] T021 [US5] Cleanup case in the storage budget check (tests/workspace): an assistant draft taken in part with a rest
+- [ ] T021 [US5] Cleanup case in the storage budget check (tests/core_standalone/workspace_storage_budget_check.cpp): an assistant draft taken in part with a rest
   is not eligible, reason `rest_not_merged`; also for an old-style record. Planted: a cleanup that ignores the rest
   offers it
 - [ ] T022 [US5] D8 in src/workspace/storage_budget.cpp evaluate (:122-163): reason `rest_not_merged`; a removal on purpose
@@ -233,7 +233,7 @@ the item is not met yet. "ran" means the test was green at f7bb5c324d; the code 
 | SC-002 | checkOldChain, checkMixedChain | written | none |
 | SC-006, SC-008 | as FR-009 and FR-013 | written | none |
 | SC-007 | 10 faults caught before; f3 and f6 not run | partial | the new tests' faults are not run (T044, T047) |
-| US1/AC1-AC6, US2/AC1-AC3, US3/AC1-AC2 | the tests of Phase 10's table | ran | none |
+| US1/AC1-AC6, US2/AC1-AC3, US3/AC1-AC2 | the tests of Phase 10's table (T013's ac03 is checkDecidedStays; no backlog.mg4263.ac03 is registered) | ran | none |
 | US4/AC1 | checkRestBack, ac05 | ac05 written | none |
 | US4/AC2, US4/AC3 | checkChangedSinceIsAsked, checkUnclearIsAsked | ran | none |
 | US4/AC4 | backlog.mg4263.ac05_window | written | none |
