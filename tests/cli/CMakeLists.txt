@@ -982,6 +982,15 @@ if(TARGET midigenesis_ws)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     endforeach()
 endif()
+# MG-4363 FR-011 (reader AA fault 4): Linux and macOS only (Windows reports a closed pipe as a write error already). A
+# studio command writing into a closed pipe ends with exit 3 and its sentence, not by SIGPIPE. The script's exit code
+# is the verdict (no pass pattern).
+if(TARGET midigenesis_ws AND NOT WIN32)
+    add_test(NAME cli.mg4363.stdout_closed_pipe
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/output/stdout_closed_pipe.cmake")
+    set_tests_properties(cli.mg4363.stdout_closed_pipe PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
 # MG-1631: compose --time-limit takes whole seconds 1..604800; 0 is a usage error before any folder is opened.
 if(TARGET midigenesis_ws)
     add_test(NAME cli.ws_compose_time_limit_usage

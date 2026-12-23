@@ -3517,6 +3517,19 @@ not covered yet: after an unexpected internal error the text is lost (MG-4363). 
 (studio.provider.reply_cut)` (MG-4205). A second `song create` of the same brief
 needs `--resume` (`studio.song.exists`, 7); a plan request whose delivery is uncertain is never resent: `--resume`
 refuses it (`studio.song.uncertain`, 7) until `--abandon-uncertain` records it as abandoned and asks again.
+From the moment a plan reply has arrived, no way the command ends loses it (MG-4363). Every error after it (an
+unexpected failure, a full disk, a later step) shows each reply that the song did not take up: with `--json` as
+`received` (`text`, `bytes`, `sha256`, `stop_reason`, `turn` and `usable`) and, when there were two (the repair turn),
+the earlier one in `received_earlier`; without `--json` between two marker lines on standard output. `usable` is true
+only for a whole JSON object that could have served as the plan; it is false for a cut reply, for a reply that is not a
+JSON object (prose, shown as it came between lines that say "not a JSON object, not usable", exit 10
+`studio.provider.malformed_reply`, no repair turn) and for a plan refused after its repair turn (lines that say
+"refused, not usable"). When the flow has already reached the plan step with the model's plan, the error names the
+draft branch instead (`draft`, or one sentence on standard error), and `studio song status` shows it. A reply is
+booked once and never resent by itself. When the plan was stored but the flow record was not, a rerun is refused as
+uncertain (`studio.song.uncertain`, 7) and names `--abandon-uncertain`, which asks again and is paid again; taking the
+stored plan up instead is not possible yet. An exception after a send ends with exit 1 (`studio.internal`), and its
+message says that the reply is returned (or kept on the named draft) and was not resent.
 `result.genre {requested, used, fallback_announced, default, available}` names the genre profile the plan used.
 When the built-in planner made the plan, `result.unused_words` and a warning ("no effect on this song: tuba, violin") name
 the words of the brief that had no effect.
@@ -5039,7 +5052,10 @@ charged as usual. A reply that is exactly one code fence around a JSON object (a
 with one word such as `json`, the object, and a closing line of three backticks) is read as that object, and the run
 file says `fence_removed` true.
 
-The reply must be a JSON object, otherwise the command exits 10 with `studio.provider.malformed_reply`. Each failure
+The reply must be a JSON object, otherwise the command exits 10 with `studio.provider.malformed_reply`, and the reply is
+shown as it came (MG-4363): as `received` with `usable: false` with `--json`, or between two lines that say "not a JSON
+object, not usable" on standard output. Any later error, an unexpected failure included (exit 1, `studio.internal`),
+returns the reply the same way, and the message says so; it was booked once and nothing was resent. Each failure
 exits 10 with `studio.provider.<failure>`, for example `timeout`, `refusal`, `uncertain_delivery`, `rate_limited` or
 `replay_diverged`. The message gives the end state: the attempt state, the delivery (`delivered`, `failed`,
 `uncertain` or `not_sent`) and one provider call, with no other provider tried and nothing resent.
@@ -5052,6 +5068,18 @@ the computer. Its fields are `provider_class`, `provider`, `is_mock`,
 `resent`, `switched`, `fallback`, `request_hash`, `response_hash`, `redaction_altered`, `outcome`, `error_code`,
 `exit` and, for a delivered reply, `stop_reason`, `stop_reason_raw`, `cut`, `fence_removed`, `received_bytes` and
 `received_sha256` (the last two only when the reply was refused). `--dry-run` runs every check and then sends, reserves and writes nothing (outcome `would_send`).
+The place of `--out` is checked before anything is reserved or sent (MG-4363): the folder must exist, the place must
+be outside the project, an existing file needs `--overwrite`, and a file must be possible there (a probe file next to
+the target is made and removed at once). A missing folder or a place where no file can be made exits 3
+(`studio.io.output`), and nothing is sent. When the run file still can't be written after the send, the reply is shown
+as above, standard error names the file and the reason, and the command exits 3, also when the reply was cut or not a
+JSON object (the provider's code follows in the message).
+
+When standard output can't be written (a full disk, a closed pipe), every studio command ends with exit 3 and one
+sentence on standard error, `error: studio.io.stdout: standard output could not be written`; after a reply that was
+neither shown nor kept the sentence goes on with its size and SHA-256 and says that it is not stored. No file is
+written instead (MG-4363). `studio run` and `studio replay` return a reply that one of their lines received the same
+way, in their own result with the line number (`line`); the transcript keeps only the line's result hash.
 
 Later commands that call a provider use the same steps and declare the side effect `provider` in the command catalog.
 The census test `cli.r6_studio_provider_state_census` runs every such command, starting from its first catalog

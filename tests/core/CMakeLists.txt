@@ -1650,6 +1650,22 @@ set_tests_properties(core.r6_studio_song_fallback_announced PROPERTIES PASS_REGU
 add_test(NAME core.mg4205.cut_reply COMMAND mg_core_tests r6_studio_song_flow_check cut "${PROJECT_SOURCE_DIR}"
          "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_song")
 set_tests_properties(core.mg4205.cut_reply PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_song_flow_check: OK" TIMEOUT 600)
+# MG-4363: core.mg4363.*. From the moment a provider answer has arrived, no way song create or provider send ends loses it:
+# shown (received / marker lines) or kept as the song's plan, booked once, the exit code tells, nothing resent. Modes
+# throw, sweep (every store write N fails or throws), out (--out), prose (a reply that is not JSON), stdout (a failed
+# standard output).
+mg_test_program(mg_core_tests mg4363_paid_answer_check cli/studio/song/paid_answer_check.cpp)
+target_link_libraries(mg4363_paid_answer_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(mg4363_paid_answer_check)
+foreach(_mg4363 IN ITEMS throw:answer_after_exception sweep:answer_after_write_failure out:answer_after_out_failure
+                         prose:prose_answer_shown stdout:answer_stdout_fails)
+    string(REPLACE ":" ";" _mg4363 "${_mg4363}")
+    list(GET _mg4363 0 _mode)
+    list(GET _mg4363 1 _name)
+    add_test(NAME core.mg4363.${_name} COMMAND mg_core_tests mg4363_paid_answer_check ${_mode} "${PROJECT_SOURCE_DIR}"
+             "${CMAKE_CURRENT_BINARY_DIR}/mg4363_paid_answer")
+    set_tests_properties(core.mg4363.${_name} PROPERTIES PASS_REGULAR_EXPRESSION "mg4363_paid_answer_check: OK" TIMEOUT 900)
+endforeach()
 # MG-1279: core.studio_song_accept_plan_value. `studio song create --accept-plan-value FIELD` takes the plan value for the
 # named conflict field only, records the decisions (adoption record, flow record, song status) and refuses an unknown
 # field (exit 2) before anything is saved or sent. Scripted mock provider; Qt-free, every preset.

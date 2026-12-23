@@ -281,6 +281,14 @@ Result<ScriptRun> execute(Invocation& inv, const std::vector<Json>& lines, bool 
             request = line;
         } else {
             ex = executeRequest(registry, inv.service, request, opt);
+            // MG-4363: a reply the line received and neither showed nor kept goes on into this command's own result, named
+            // by its line (the runner fills received and received_earlier); the transcript keeps only result_sha256.
+            if (inv.arrived)
+                for (ArrivedReply r : ex.received) {
+                    r.line = static_cast<int>(lineNo);
+                    r.inResult = false;
+                    inv.arrived->replies.push_back(std::move(r));
+                }
         }
         const bool ok = ex.exit == kExitOk;
         record["request_sha256"] = hashOf(request);
@@ -604,7 +612,9 @@ void addScriptCommands(Registry& r) {
             "failed": {"type": "integer", "minimum": 0}, "target_branch": {"type": "string"}, "atomic": {"type": "boolean"},
             "script_sha256": {"type": "string"},
             "transcript": {"type": "object", "required": ["format", "bytes", "sha256", "written"], "properties": {"format": {"type": "string"},
-                "bytes": {"type": "integer", "minimum": 0}, "sha256": {"type": "string"}, "written": {"type": "boolean"}}}}})js");
+                "bytes": {"type": "integer", "minimum": 0}, "sha256": {"type": "string"}, "written": {"type": "boolean"}}},
+            "received": {"type": "object", "description": "MG-4363: the last provider reply a line received that was neither shown nor kept: text, bytes, sha256, stop_reason, turn, usable and line (the script line); returned here once, never in the transcript (which keeps result_sha256 only)"},
+            "received_earlier": {"type": "array", "items": {"type": "object"}, "description": "MG-4363: the replies before it, in order, when there were several"}}})js");
         c.outcomes = {"committed", "unchanged", "completed", "failed"};
         c.sideEffect = "write";
         c.baseRevision = "none";
@@ -628,7 +638,9 @@ void addScriptCommands(Registry& r) {
             "identical": {"type": "integer", "minimum": 0}, "identity_rate": {"type": "number", "minimum": 0, "maximum": 1},
             "differing": {"type": "array", "items": {"type": "object", "required": ["line", "fields"], "properties": {"line": {"type": "integer"},
                 "fields": {"type": "array", "items": {"type": "string"}}}}},
-            "build_match": {"type": "boolean"}, "replay_outcome": {"type": "string"}}})js");
+            "build_match": {"type": "boolean"}, "replay_outcome": {"type": "string"},
+            "received": {"type": "object", "description": "MG-4363: as in studio run: a reply a replayed line received and that was neither shown nor kept"},
+            "received_earlier": {"type": "array", "items": {"type": "object"}, "description": "MG-4363: the replies before it, when there were several"}}})js");
         c.outcomes = {"identical", "differs"};
         c.sideEffect = "read";
         c.baseRevision = "none";
