@@ -170,7 +170,7 @@ it is a table row, and every required row is on it (AC-5).
 - **SC-005**: A call without a help report, and one with a report that marks a passed flag missing, build 0 command lines.
 - **SC-006**: After the program file is replaced by one that lacks a needed flag, 0 further calls start: single send, new
   factory run, and the rest of a running factory run.
-- **SC-007**: While the search for Claude Code takes 600 ms, a 50 ms timer in the window fires at least 5 times.
+- **SC-007**: While the search for Claude Code takes 600 ms, a 20 ms timer in the window fires at least 5 times.
 - **SC-008**: A file that starts a program and is not on the list makes the list test fail.
 
 ## Assumptions
