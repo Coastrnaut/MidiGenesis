@@ -6,7 +6,7 @@
 
 ## Summary
 
-One constant holds the sentence. The consent text ends with it. MG-4374 then asks everyone again who said yes to the text without it. Nothing else
+One constant holds the approved words. The consent text ends with it. MG-4374 then asks everyone again who said yes to the text without it. Nothing else
 changes: not the send, not the place of the files, not the other sentences.
 
 ## Technical Context
@@ -36,7 +36,7 @@ changes: not the send, not the place of the files, not the other sentences.
 
 - I and II, native toolchains and Qt-free core: only the Qt part changes. PASS
 - III, consent before a remote provider: the consent says more; nothing is sent without it. PASS
-- V, honest verification: both halves of the sentence are tested on the person's way, each with a planted fault. PASS
+- V, honest verification: each part of the approved words is tested on the person's way, each with a planted fault. PASS
 - VI, no unsupported claims: the untrue sentence of the ledger row is not used. PASS
 - VII, privacy: a person learns what stays on the computer before the first send. PASS
 

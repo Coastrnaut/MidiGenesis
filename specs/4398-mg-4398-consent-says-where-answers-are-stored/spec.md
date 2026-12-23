@@ -4,23 +4,21 @@
 
 **Created**: 2026-12-23
 
-**Status**: On hold since 2026-12-23. The wording waits for the owner (see "Open").
+**Status**: Draft
 
 **Input**: "The consent text of the studio for Claude Code gets the sentence that answers are stored as readable text. An old consent asks again
 through MG-4374. The rest of the text and the sending don't change; refusing sends nothing." Ledger row MG-4398.
 
-**The sentence in the ledger row was not true.** It named the song's folder. Every answer is stored in the program's own data folder, and never in
-the song's folder. The lead ruled on 2026-12-23 that the text must be true. The owner approved this wording on the same day (passed on by the lead):
+**The approved words.** The owner approved them on 2026-12-23 ("yes, approve the sentence", passed on by the lead):
 
-> MidiGenesis stores each answer as readable text in its own data folder on this computer, not in the song's folder; it stays there when you
-> delete the song.
+> MidiGenesis stores each answer as readable text in its own data folder on this computer; it stays there when you delete the song. The song
+> itself can also contain parts of an answer, such as the chart, even before you accept them.
 
-If a half of it turns out to be untrue, the work stops and the lead is told; the text is not changed here.
+They replace two earlier versions. The ledger row named the song's folder as the place of the answers; that was untrue. The version that the owner
+approved at 09:41 on the same day ended with "on this computer, not in the song's folder; it stays there when you delete the song." A reader found
+that the song also holds the chart of an answer, so "not in the song's folder" could mislead.
 
-**Open: one half is untrue for the chart.** "Not in the song's folder" is true of the file with the answer. But the chart inside an answer (the
-lines from BEGIN CHART to END CHART, or the whole answer when these lines are missing) is also stored in the song, word for word: when the person
-applies a new song, and at once in the song's draft when the brief part writes a song. A reader found this on 2026-12-23; the lead is asking the
-owner. Until then the sentence, FR-001, FR-003 and SC-002 are not settled, and this feature is not merged.
+If a part of these words turns out to be untrue, the work stops and the lead is told; the text is not changed here.
 
 ## Clarifications
 
@@ -29,7 +27,9 @@ owner. Until then the sentence, FR-001, FR-003 and SC-002 are not settled, and t
 No person was asked by this session. Each answer is the careful and reversible default.
 
 - Q: Where are the answers really stored? → A: In the program's data folder, under the song's internal id, on both studio ways (read in the code,
-  research.md section 1). The sentence of the ledger row was corrected for this reason (FR-003).
+  research.md section 1). The chart of an answer is also stored in the song (research.md section 2).
+- Q: Which parts of an answer are in the song before the person accepts them? → A: The chart that **Write** puts into a draft, and a changed
+  section that waits as a candidate. A new song from the tab **AI verbs** puts nothing into the song before **Apply** (FR-009).
 - Q: What does "delete the song" mean, when the studio can't delete one? → A: The sentence holds for both real cases, and both are tested: **Delete**
   in the library, and deleting the song's folder outside the studio (FR-003, SC-003). The guide names both (FR-007).
 - Q: Does the sentence name the exact path? → A: No. The path depends on the system; the guide gives it (FR-007).
@@ -40,7 +40,7 @@ No person was asked by this session. Each answer is the careful and reversible d
 ### User Story 1 - The person knows what stays on the computer (Priority: P1)
 
 A person who is asked to allow Claude Code reads, before saying yes, that each answer stays on the computer as text that anyone who uses this
-account can read, where it lies, and that it is still there when the song is gone.
+account can read, where it lies, that it is still there when the song is gone, and that the song can hold parts of it.
 
 **Why this priority**: today the question says what leaves the computer, but not what stays on it.
 
@@ -48,15 +48,15 @@ account can read, where it lies, and that it is still there when the song is gon
 
 **Acceptance Scenarios**:
 
-1. **Given** no consent for the song, **When** the person presses **Send**, **Then** the question holds the sentence, once, at the end.
+1. **Given** no consent for the song, **When** the person presses **Send**, **Then** the question holds the approved words, once, at the end.
 2. **Given** the question, **When** the person refuses, **Then** nothing is started and nothing is sent, and no answer is stored.
-3. **Given** a consent to the text without the sentence, **When** the person presses **Send**, **Then** the question appears with the sentence.
+3. **Given** a consent to the text without these words, **When** the person presses **Send**, **Then** the question appears with them.
 
 ---
 
-### User Story 2 - The sentence is true (Priority: P1)
+### User Story 2 - The words are true (Priority: P1)
 
-What the sentence says holds for each action of the studio that this consent covers.
+What they say holds for each action of the studio that this consent covers.
 
 **Why this priority**: a consent to an untrue sentence is worth nothing.
 
@@ -65,14 +65,16 @@ What the sentence says holds for each action of the studio that this consent cov
 **Acceptance Scenarios**:
 
 1. **Given** a consent, **When** an answer arrives, **Then** a readable file with the whole answer lies in the program's data folder.
-2. **Given** the same, **When** the song's folder is searched, **Then** no file there holds the answer's text.
+2. **Given** a new song in the answer, **When** the person applies it, **Then** the song in its folder holds the chart word for word, and nothing
+   of the answer before that.
 3. **Given** the same, **When** the song is removed from the library, **Then** the file with the answer is still there.
 4. **Given** the same, **When** the song's folder is deleted, **Then** the file with the answer is still there.
+5. **Given** a brief, **When** the AI writes a song from it with **Write**, **Then** a draft of the song holds the chart before the person accepts it.
 
 ### Edge Cases
 
 - The answer becomes music in the song when the person accepts it. The song then holds the notes and the chart text of the answer, but not the
-  words around the chart (see "Open").
+  words around the chart. An answer without the lines BEGIN CHART and END CHART that is a whole song is kept whole.
 - An answer that no file could hold in full: the panel **AI verbs** says so and asks before it is lost (MG-3939); the sentence describes the
   normal case.
 - The person deletes an unused answer with **Delete the reply...**: then it is gone, because the person asked for it.
@@ -83,15 +85,16 @@ What the sentence says holds for each action of the studio that this consent cov
 
 ### Functional Requirements
 
-- **FR-001**: The consent text for Claude Code MUST hold the sentence above exactly once, as its last sentence.
+- **FR-001**: The consent text for Claude Code MUST hold the approved words exactly once, at its end.
 - **FR-002**: Every other byte of the consent text MUST stay as it was.
-- **FR-003**: The sentence MUST be true for every action of the studio that asks for this consent: the tab **AI verbs** and a new song with AI.
+- **FR-003**: The approved words MUST be true for every action of the studio that asks for this consent: the tab **AI verbs** and a new song with AI.
   "Delete the song" MUST hold for **Delete** in the library and for deleting the song's folder.
 - **FR-004**: A consent to the text without the sentence MUST ask again (through MG-4374).
 - **FR-005**: A refusal MUST start nothing, send nothing and store nothing.
 - **FR-006**: The text that is sent, the limits and the place where answers are stored MUST NOT change.
-- **FR-007**: The privacy guide MUST say the same thing as the sentence, removal from the library included.
+- **FR-007**: The privacy guide MUST say the same thing as the approved words, removal from the library included.
 - **FR-008**: The tests MUST use a stand-in for Claude Code; no real program and no provider.
+- **FR-009**: Tests MUST show what the song itself holds of an answer: before **Apply**, after it, and in the draft of **Write**.
 
 ### Key Entities
 
@@ -101,14 +104,15 @@ What the sentence says holds for each action of the studio that this consent cov
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% of the consent questions for Claude Code hold the sentence once.
-- **SC-002**: After one answer: exactly 1 readable file with the whole answer in the data folder, 0 files with its text in the song's folder.
+- **SC-001**: 100% of the consent questions for Claude Code hold the approved words once, at the end.
+- **SC-002**: After one answer: exactly 1 readable file with the whole answer, in the data folder. After **Apply** the song holds 100% of the chart's
+  bytes and 0 of the words around it.
 - **SC-003**: After removal from the library and after deletion of the song's folder: the same 1 file, unchanged.
 - **SC-004**: 0 starts, 0 sends and 0 stored answers after a refusal.
 
 ## Assumptions
 
-- MG-4374 comes first; without it an old consent would cover the new sentence.
+- MG-4374 comes first; without it an old consent would cover the new words.
 - "Its own data folder" is the wording a person can follow; the guide gives the exact path.
 - Everyone who allowed Claude Code before is asked once more for each song. That is wanted.
 - Which public page names this behaviour: `docs/guides/privacy-security.md`, sections "Text that is kept without transcripts" and "Claude Code

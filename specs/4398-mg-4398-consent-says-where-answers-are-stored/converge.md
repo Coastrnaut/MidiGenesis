@@ -1,7 +1,7 @@
 # Converge: MG-4398 (the consent says where answers are stored)
 
-Logs: C:/GIT/MidiGenesis-tmp/spec6-logs/mg4374/. On hold: FR-001, FR-003 and SC-002 wait for the owner's wording (spec, "Open"). T013 was added for
-the chart text that the song holds.
+Logs: C:/GIT/MidiGenesis-tmp/spec6-logs/mg4374/. A reader's finding changed the wording once: the song also holds the chart (FR-009, T013).
+Nothing else is missing, nothing contradicts the spec.
 
 Window test = tests/gui/test_verb_reply_kept.cpp, in the studio's main window with the stand-in for Claude Code.
 
@@ -12,11 +12,11 @@ Window test = tests/gui/test_verb_reply_kept.cpp, in the studio's main window wi
 | FR-004 | MG-4374 | window test questionSaysWhereAnswersAre, the consent to the old text |
 | FR-005 | src/gui/cli_send_preview.cpp:204-207 | questionSaysWhereAnswersAre: 0 starts, 0 answers after "Do not allow" |
 | FR-006 | no change outside the text | tests of the area (T011) |
-| FR-007 | docs/guides/privacy-security.md, "Your consent" and "What is kept" | read; docs.guide_privacy_security |
+| FR-007 | docs/guides/privacy-security.md, "Your consent", "What is kept" and "What the song itself holds" | read; docs.guide_privacy_security |
 | FR-008 | the stand-in fake_claude_cli | all of the above |
-| what the song itself holds (T013) | src/workspace/chart_project.cpp:123 | window test appliedSongHoldsTheChartText (both rows), draftOfWriteHoldsTheChartText |
+| FR-009, US2/AC2, AC5 | src/workspace/chart_project.cpp:123 | window test appliedSongHoldsTheChartText (both rows), draftOfWriteHoldsTheChartText |
 | SC-001, US1/AC1 | as FR-001 | questionSaysWhereAnswersAre: once, at the end |
-| SC-002, US2/AC1, AC2 | as FR-003 | answersAreWhereTheQuestionSays: 1 file with the whole answer, below the data folder; the search covers the song's folder too |
+| SC-002, US2/AC1 | as FR-003, FR-009 | answersAreWhereTheQuestionSays: 1 file with the whole answer, below the data folder; appliedSongHoldsTheChartText |
 | SC-003, US2/AC3, AC4 | Delete in the library removes the entry only (LibraryDb::remove) | answersAreWhereTheQuestionSays: after Delete and after the folder is gone the same file, unchanged |
 | SC-004, US1/AC2 | as FR-005 | questionSaysWhereAnswersAre |
 | US1/AC3 | as FR-004 | questionSaysWhereAnswersAre |

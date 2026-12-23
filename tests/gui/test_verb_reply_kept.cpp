@@ -4,9 +4,9 @@
 // lock was set meanwhile) on both routes: the text equals the reply, the message names the reason and the file, one request, the
 // song and its locks unchanged; a failed call that brought text; an unreadable reply; a reply that no file holds in full is
 // asked about before the next send and before the window for a new song and the main window close; delete; the portable archive.
-// MG-4398: in the studio's own window the question for Claude Code says where answers are stored, and the sentence is true: the file
-// is in the data folder, not in the song's folder, and stays when the song is deleted. The chart in an answer is also stored in the song,
-// word for word: at Apply, and by Write in the draft.
+// MG-4398: in the studio's own window the question for Claude Code says where answers are stored, and what it says is true: the file
+// is in the data folder and stays when the song is deleted; the song also holds the chart of an answer, word for word: at Apply, and by
+// Write in the draft before the person accepts it.
 #include "mg_test_main.h"
 #include <QApplication>
 #include <QClipboard>
@@ -300,9 +300,10 @@ QStringList filesHolding(const QString& dir, const std::string& text) {
     return found;
 }
 
-// MG-4398: the sentence as the owner approved it. The test has its own copy, so that a change of the text is seen.
-const QString kWhereAnswersAre = QStringLiteral("MidiGenesis stores each answer as readable text in its own data folder on this computer, not in "
-                                                "the song's folder; it stays there when you delete the song.");
+// MG-4398: the words as the owner approved them. The test has its own copy, so that a change of the text is seen.
+const QString kWhereAnswersAre = QStringLiteral("MidiGenesis stores each answer as readable text in its own data folder on this computer; it "
+                                                "stays there when you delete the song. The song itself can also contain parts of an answer, "
+                                                "such as the chart, even before you accept them.");
 const std::string kMarker = "MARKER OF AN ANSWER 4398";              // in the words before the chart
 const std::string kChartMarker = "# MARKER INSIDE THE CHART 4398";  // a comment: only a chart that is stored word for word keeps it
 
@@ -773,8 +774,8 @@ void TestVerbReplyKept::answersAreWhereTheQuestionSays_data() {
     QTest::newRow("new song") << false;
 }
 
-// MG-4398: both halves of the sentence, on both ways to send. One readable file holds the whole answer; it is in the data folder; no
-// other file has the text, so none in the song's folder; it is unchanged after the song was deleted from the library and after its
+// MG-4398: the first sentence, on both ways to send. One readable file holds the whole answer; it is in the data folder; no
+// other file has the words around the chart; it is unchanged after the song was deleted from the library and after its
 // folder was deleted.
 void TestVerbReplyKept::answersAreWhereTheQuestionSays() {
     QFETCH(bool, withSong);
@@ -790,7 +791,7 @@ void TestVerbReplyKept::answersAreWhereTheQuestionSays() {
     QVERIFY2(file.startsWith(s.data() + "/projects/") && file.endsWith(".txt"), qPrintable(file));
     QCOMPARE(cli::readAll(file).toStdString(), s.reply);
 
-    // The person takes the song. Its notes are in the song's folder; the answer's text still is not.
+    // The person takes the song. Its folder now has the chart (next test), but not the words around it.
     QVERIFY2(panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
     QVERIFY2(panel->applyResult(), qPrintable(panel->statusText()));
     QVERIFY(s.w->document()->attached());

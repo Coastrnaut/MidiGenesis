@@ -13,9 +13,11 @@
   (`src/workspace/chart_project.cpp:123`). It gets there when the person applies a new song (`src/gui/ai_verb_panel.cpp:767`,
   `src/gui/ai_new_song_window.cpp:136`), and without Apply in the draft of **Write** (`src/orchestration/sentence_song.cpp:261`). When the answer has
   no BEGIN CHART and END CHART lines but is a whole song, the whole answer is taken (`src/ai/verb_reply.cpp:568-580`). The words around the chart are
-  not stored in the song.
-- **Decision**: "in its own data folder on this computer, not in the song's folder".
-- **Alternatives considered**: "in the song's folder", as the ledger row says: untrue on both ways. Moving the files into the song's folder: a change of
+  not stored in the song. A changed section is stored as a candidate before **Apply** (`src/gui/ai_verb_panel.cpp:714`); discarding it only adds an
+  entry (`src/orchestration/candidates/candidate_flow.cpp:544`).
+- **Decision**: "in its own data folder on this computer", and a second sentence about the parts that the song can contain.
+- **Alternatives considered**: "in the song's folder", as the ledger row says: untrue on both ways. "not in the song's folder" (the version of
+  09:41): true of the file, but the chart is in the song. Moving the files into the song's folder: a change of
   what is stored and of what an archive holds; not asked for.
 
 ## 2. What happens when the song goes

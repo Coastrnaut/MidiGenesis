@@ -15,6 +15,7 @@ Route = src/qt/cli_studio_route.cpp; window test = tests/gui/test_cli_send_previ
 | FR-008 | the text changes only with MG-4398 | route test consentWordingIsTheApprovedText |
 | FR-009 | docs/guides/privacy-security.md, "Your consent" | read |
 | FR-010 | research.md, section 3 | read |
+| FR-012 | docs/guides/privacy-security.md, "Text that is kept without transcripts", "What the song itself holds" | read against src/workspace/chart_project.cpp:123, src/gui/ai_verb_panel.cpp:714 and :767, src/orchestration/sentence_song.cpp:261, src/orchestration/candidates/candidate_flow.cpp:544 |
 | FR-011 | the stand-in fake_claude_cli | all of the above |
 | SC-001, SC-003 | as FR-001 to FR-004 | aConsentToAnotherTextAsksAgain |
 | SC-002 | as FR-005 | aConsentToAnotherTextAsksAgain (second window), theSameTextDoesNotAskAgain |

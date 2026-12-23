@@ -4,7 +4,7 @@
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/consent-text.md; MG-4374 on the same branch
 
-**Tests**: a consent must be true, so both halves of the sentence are tested; tests first, seen to fail without the sentence.
+**Tests**: a consent must be true, so each part of the approved words is tested; tests first, seen to fail without the sentence.
 
 **A box is ticked only from a log; the log's name stands beside it.**
 
@@ -28,21 +28,21 @@
 
 ## Phase 4: User Story 2 - The sentence is true (P1)
 
-**Goal**: both halves hold on both studio ways.
+**Goal**: what the words say holds on both studio ways.
 
 **Independent Test**: one answer in the main window, then a look at the files.
 
-- [ ] T006 [US2] Test in the main window for a new song and for the tab AI verbs: 1 file with the whole answer in the data folder, 0 files with its text in the song's folder (with a control that the search finds a text that is there), tests/gui/test_verb_reply_kept.cpp
+- [ ] T006 [US2] Test in the main window for a new song and for the tab AI verbs: 1 file with the whole answer in the data folder, no other file with the words around the chart, tests/gui/test_verb_reply_kept.cpp
 - [ ] T007 [US2] Test: after **Delete** in the library and after the song's folder is deleted the same file is unchanged, tests/gui/test_verb_reply_kept.cpp
-- [ ] T013 [US2] Tests of what the song itself holds: nothing of the answer before Apply; after it the chart of the answer word for word, read again from the disk, for a new song and for the tab AI verbs; the draft of **Write** holds it without Apply. They stay true with either wording, tests/gui/test_verb_reply_kept.cpp
+- [ ] T013 [US2] Tests of what the song itself holds: nothing of the answer before Apply; after it the chart of the answer word for word, read again from the disk, for a new song and for the tab AI verbs; the draft of **Write** holds it without Apply. (FR-009), tests/gui/test_verb_reply_kept.cpp
 
 ## Phase 5: Polish
 
 - [ ] T008 [P] The guide says that the consent names the place and what removing a song does, docs/guides/privacy-security.md
 - [ ] T009 Planted fault `planted-4398-sentence-missing.patch`: exactly T003 and T004 fail, src/qt/cli_studio_route.cpp
-- [ ] T010 Planted fault `planted-4398-answers-in-song-folder.patch`: exactly T006 and T007 fail, src/gui/ai_verb_panel.cpp
+- [ ] T010 Planted fault `planted-4398-answers-in-song-folder.patch`: exactly the rows of T006 and T007 fail, src/gui/ai_verb_panel.cpp
 - [ ] T011 The tests of the changed areas and of lists, guides and rules pass with current programs, tests/qt/CMakeLists.txt
-- [ ] T012 The owner's yes to a wording that is true for the chart too is passed on by the lead; the contract names the day, specs/4398-mg-4398-consent-says-where-answers-are-stored/contracts/consent-text.md
+- [ ] T012 The owner's yes to the final wording is passed on by the lead; the contract names the day, specs/4398-mg-4398-consent-says-where-answers-are-stored/contracts/consent-text.md
 
 ## Dependencies & Execution Order
 

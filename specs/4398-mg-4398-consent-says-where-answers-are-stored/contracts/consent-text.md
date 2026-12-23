@@ -9,8 +9,9 @@
 
 Added:
 
-> MidiGenesis stores each answer as readable text in its own data folder on this computer, not in the song's folder; it stays there when you delete
-> the song.
+> MidiGenesis stores each answer as readable text in its own data folder on this computer; it stays there when you delete the song. The song itself
+> can also contain parts of an answer, such as the chart, even before you accept them.
 
-State of the wording: approved by the owner on 2026-12-23, then put on hold the same day: it is untrue for the chart text, which the song
-also holds (spec, "Open"). The lead asks the owner again.
+State of the wording: approved by the owner on 2026-12-23 ("yes, approve the sentence"), passed on by the lead. Final. It replaces the version of
+09:41 on the same day: "MidiGenesis stores each answer as readable text in its own data folder on this computer, not in the song's folder; it stays
+there when you delete the song."
