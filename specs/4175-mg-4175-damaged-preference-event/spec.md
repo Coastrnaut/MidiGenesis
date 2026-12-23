@@ -7,6 +7,16 @@
 an earlier reset retired; reset reads them first and is refused too, so the person can never use or reset that task's
 choices again. Dependencies: MG-504 (preference feedback), MG-2546 (section choices).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a reversible lead default, not an owner approval.
+
+- Q: Do the other readers of the choices (ranking, revision requests, listening import, comparison journey) report damaged entries themselves? → A: No. They get the readable choices and keep their output form; the summary and the panel name the damaged entries (FR-002, FR-003).
+- Q: Does the summary text change for a task without damaged entries? → A: No. The damaged sentence is added only when at least one entry was left out (SC-005).
+- Q: Where in the panel is a damaged entry named? → A: As its own line at the end of the choice list, so it is read together with the choices; it is never counted as a choice.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The other choices still count (Priority: P1)
@@ -83,9 +93,11 @@ reset record, and the damaged entry is still in the store.
 
 - **FR-001**: Reading a task's choices MUST leave out each damaged entry after the task's latest reset and keep every
   readable one, in order.
-- **FR-002**: Every reader of the choices (the list, the summary, section choices) MUST get the readable choices; the
-  summary MUST say how many damaged entries were left out and name their record ids.
-- **FR-003**: The preference panel MUST show one line naming the damaged entries left out (number and record ids).
+- **FR-002**: Every reader of the choices (the list, the summary, section choices, ranking and revision requests) MUST
+  get the readable choices; the summary MUST say how many damaged entries were left out and name their record ids, and
+  only when at least one was left out.
+- **FR-003**: The preference panel MUST show one line at the end of the choice list naming the damaged entries left
+  out (number and record ids); the line is not a choice. Without damaged entries the list is as today.
 - **FR-004**: A reset MUST be accepted when the task has readable or damaged entries after its latest reset, and it
   MUST retire both; afterwards neither is listed, counted or named.
 - **FR-005**: A reset MUST say how many choices and how many damaged entries it retired; the reset record gains the
