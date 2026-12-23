@@ -31,6 +31,7 @@ struct FromCellResult {
     std::string headerSha256;
     int attempt = 0;
     std::vector<std::pair<std::string, std::string>> fallbacks;  // {field, source}
+    std::vector<std::string> warnings;  // MG-3912: seams inside a line that no person has accepted
 };
 
 // Errors: factory.from_cell_refused, factory.from_cell_route, factory.from_cell_prompt, factory.from_cell_pool,

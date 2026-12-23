@@ -13,6 +13,7 @@
 #include <csignal>
 #include <fcntl.h>
 #include <spawn.h>
+#include <sys/resource.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -70,6 +71,7 @@ struct Session::Impl {
     bool exited = false;
     bool timedOut = false;
     int exitCode = -1;
+    double cpuSeconds = -1.0;
 #ifdef _WIN32
     HANDLE process = nullptr;
     HANDLE job = nullptr;
@@ -288,6 +290,9 @@ bool waitExit(Session::Impl& im, std::chrono::milliseconds ms) {
     DWORD code = 0;
     GetExitCodeProcess(im.process, &code);
     im.exitCode = static_cast<int>(code);
+    JOBOBJECT_BASIC_ACCOUNTING_INFORMATION acct{};
+    if (im.job && QueryInformationJobObject(im.job, JobObjectBasicAccountingInformation, &acct, sizeof acct, nullptr))
+        im.cpuSeconds = static_cast<double>(acct.TotalUserTime.QuadPart + acct.TotalKernelTime.QuadPart) * 1e-7;
     return true;
 }
 
@@ -465,9 +470,12 @@ bool waitExit(Session::Impl& im, std::chrono::milliseconds ms) {
     const auto deadline = std::chrono::steady_clock::now() + ms;
     for (;;) {
         int status = 0;
-        const pid_t r = ::waitpid(im.pid, &status, WNOHANG);
+        struct rusage ru {};
+        const pid_t r = ::wait4(im.pid, &status, WNOHANG, &ru);
         if (r == im.pid) {
             im.exitCode = WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
+            im.cpuSeconds = static_cast<double>(ru.ru_utime.tv_sec + ru.ru_stime.tv_sec) +
+                            static_cast<double>(ru.ru_utime.tv_usec + ru.ru_stime.tv_usec) * 1e-6;
             return true;
         }
         if (r < 0 && errno != EINTR) {
@@ -591,6 +599,8 @@ int Session::wait(double timeoutSeconds) {
 
 bool Session::timedOut() const { return impl_->timedOut; }
 
+double Session::cpuSeconds() const { return impl_->cpuSeconds; }
+
 std::string Session::stdoutRest() { return impl_->out.take(); }
 
 std::string Session::stderrText() {
@@ -614,6 +624,7 @@ RunResult run(const RunSpec& spec) {
         s.closeStdin();
         r.exitCode = s.wait(spec.timeoutSeconds);
         r.timedOut = s.timedOut();
+        r.cpuSeconds = s.cpuSeconds();
         r.out = s.stdoutRest();
         r.err = s.stderrText();
         const auto code = static_cast<unsigned>(r.exitCode);

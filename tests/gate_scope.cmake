@@ -12,8 +12,11 @@ set(MG_GATE_RUN_CHECKS
     governance.r6_bundle_canonical
     governance.r6_bundle_verify
     governance.r6_bundle_volatile_split
+    governance.r6_cleanroom_compare
+    governance.r6_cleanroom_planted_diff
     governance.r6_deviation_planted
     governance.r6_deviation_report
+    governance.r6_experiment_design_guards
     governance.r6_experiment_script_lint
     governance.r6_family_holm_once
     governance.r6_multiplicity_registry
@@ -89,6 +92,7 @@ set(MG_GATE_GOVERNANCE
     frozen_files frozen_files_selftest interface_index interface_index_selftest architecture architecture_indirect architecture_negative hashed_files_lf cli_auth cli_auth_selftest
     edit_paths edit_paths_negative generated_staleness_labels handoff handoff_negative ia_catalogue
     ia_catalogue_negative keyboard_journey keyboard_journey_negative msvc_flags_guard
+    network_census network_census_plant_file network_census_plant_policy
     offline_probe_negative offline_probe_selftest oracle_independence owner_scripts
     owner_scripts_selftest owner_walkthrough owner_walkthrough_negative portable_math_calls
     portable_math_calls_selftest provider_privacy provider_privacy_negative qt_forward_decl
@@ -121,8 +125,8 @@ set(MG_GATE_GOVERNANCE
     r6_theory_definitions_frozen r6_theory_definitions_v2 r6_theory_fixtures_manifest r6_theory_reference
     r6_theory_reference_frozen r6_theory_reference_selftest r8_release_candidate
     r8_release_checklist_data r8_release_checklist_selftest
-    r8_reproduce_rules_readers r8_reproduce_rules_readers_selftest r6_style_band_sources r8_style_band_pinned
-    r6_corpus_census r6_drift_clean r6_drift_planted r6_drift_unmarked r6_tables_render r6_tables_deterministic
+    r8_reproduce_rules_readers r8_reproduce_rules_readers_selftest r8_research_map_readers r8_research_map_readers_selftest r6_style_band_sources r8_style_band_pinned
+    r6_corpus_census r6_drift_clean r6_drift_planted r6_drift_planted_slow r6_drift_unmarked r6_tables_render r6_tables_deterministic
     r8_manuscript_markers r8_manuscript_markers_selftest
     r6_citations_recount r8_citations_rule_parity)
 set(MG_GATE_DOCS

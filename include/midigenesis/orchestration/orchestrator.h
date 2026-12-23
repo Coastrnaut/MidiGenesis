@@ -97,6 +97,10 @@ struct OrcRequest {
     bool allowDoubling = false;
     std::size_t candidates = 4;
     std::vector<std::string> strategies;  // optional explicit list (category orchestration, idiom or voice_leading)
+    // MG-2374: optional texture style. "" = the MG-211 route unchanged; kVoicedPairTexture keeps only candidates whose
+    // section part is a voiced pair (isVoicedPair), refuses one-voice instruments and tries max(4 x candidates,
+    // 2 x strategies) attempts. The chosen strategy is written to the plan as the track's engine, as before.
+    std::string texture;
 };
 
 struct OrcCandidate {
@@ -131,6 +135,11 @@ struct OrcResult {
     Provenance provenance;
     bool ok() const { return error.code.empty(); }
 };
+
+// MG-2374: the voiced-pair texture style and its rule: notes grouped by exact start tick; every group has exactly two
+// notes 3..12 semitones apart, and at every group's tick at most two notes sound.
+inline constexpr const char* kVoicedPairTexture = "voiced_pair";
+bool isVoicedPair(const std::vector<Note>& part);
 
 OrcResult proposeOrchestration(const Snapshot& snapshot, const OrcRequest& request, const RoleContext& ctx = {});
 ChangeRequest orchestrationProposal(const Snapshot& snapshot, const OrcCandidate& candidate);

@@ -19,9 +19,13 @@ inline constexpr const char* kDevKeyEnvironmentVariable = "MIDIGENESIS_DEV_ANTHR
 inline constexpr int kMinApiKeyLength = 20;
 inline constexpr int kMaxApiKeyLength = 512;
 
-// Shape check only (never a network call): printable ASCII without spaces or control characters, length
-// 20..512. Returns an error code: cred.empty, cred.too_short, cred.too_long, cred.bad_chars.
+// Length and characters only (never a network call): printable ASCII without spaces or control characters, length
+// 20..512. Returns an error code: cred.empty, cred.too_short, cred.too_long, cred.bad_chars. For what any credential
+// store holds, the tokens of compatible servers included. A Claude key needs validateClaudeApiKey.
 Result<QString> validateApiKey(const QString& key);
+// MG-4060: the full shape check of a Claude key (mg::ai::validateClaudeKey): also cred.wrong_provider and
+// cred.web_address. The message never contains the value.
+Result<QString> validateClaudeApiKey(const QString& key);
 
 class CredentialStore {
 public:
@@ -31,6 +35,14 @@ public:
     virtual Result<bool> remove(const QString& target) = 0;                       // true if something was deleted
     virtual QString backendName() const = 0;
 };
+
+// MG-4060: the one way to write a Claude key to a store. The full shape check comes first; on a refusal the store is not
+// touched, so the old key stays. On success the key is registered for masking and written once, trimmed. A store error
+// keeps its code; its text is masked. The only other write is the connect rollback, which puts the previous value back.
+Result<bool> writeClaudeKey(CredentialStore& store, const QString& target, const QString& key);
+// MG-4060: the one way to read a stored Claude key for a request. cred.none: nothing is stored; another cred.* code: the
+// stored value is not a Claude key (it is left in place and must not be sent).
+Result<QString> readClaudeKey(const CredentialStore& store, const QString& target);
 
 // Windows Credential Manager (CredReadW/CredWriteW/CredDeleteW, CRED_TYPE_GENERIC, CRED_PERSIST_LOCAL_MACHINE).
 class WindowsCredentialStore : public CredentialStore {

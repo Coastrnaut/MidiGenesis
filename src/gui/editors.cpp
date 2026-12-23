@@ -108,7 +108,12 @@ const Note* PianoRollWidget::hit(QPointF p, bool* nearEdge) const {
         if (t.id != track_) continue;
         for (const auto& n : t.notes) {
             QRectF r(notePos(n.start, n.pitch), QSizeF(double(n.duration) * pxPerTick_, noteH_));
-            if (r.contains(p)) { if (nearEdge) *nearEdge = p.x() > r.right() - 4; return &n; }
+            // MG-2558 tie rule: half-open spans [left, right) and [top, bottom), so a shared boundary belongs to the
+            // later note (QRectF::contains counted both edges and gave it to whichever note came first).
+            if (p.x() >= r.left() && p.x() < r.right() && p.y() >= r.top() && p.y() < r.bottom()) {
+                if (nearEdge) *nearEdge = p.x() > r.right() - 4;
+                return &n;
+            }
         }
     }
     return nullptr;

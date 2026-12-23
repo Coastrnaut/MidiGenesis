@@ -13,6 +13,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "midigenesis/core/result.h"
@@ -38,6 +39,39 @@ struct SqliteOptions {
     // migrations of this open; `version` is the migration's version). A returned error rolls the migration back and is
     // the open's error.
     std::function<std::optional<Error>(int version, int statementIndex)> migrationHookForTest;
+    // MG-2784 test only: a read-only open of a write-ahead file fails as some platform engines do when the journal
+    // helper files are missing ("unable to open database file"), so the read-only fallback can be proven where the
+    // engine does not fail. Read-only opens only; a writable open ignores it.
+    bool simulateMissingSidecarFailureForTest = false;
+    // MG-2784 test only: a read-only open's first attempt fails with this code (for example ws.store.permission, as
+    // Apple's SQLite reports a write-ahead file without its helper files), whether or not the helper files exist.
+    std::string simulatedReadOnlyOpenFailureForTest;
+    // MG-2784 test only: called after a read-only open failed and before the helper files are checked again (a test
+    // may start a writer here), and called when the unchangeable retry is about to run.
+    std::function<void()> beforeReadOnlyFallbackCheckForTest;
+    std::function<void()> readOnlyFallbackStartsForTest;
+    std::function<void()> readOnlyFallbackReadDoneForTest;  // MG-2784: after the unchangeable read, before its re-checks
+    // MG-4167 test only, the planted fault: read the song file's header with a plain file handle before the read-only
+    // open, as before MG-4167 (on Linux this drops the process's record locks on the song).
+    bool headerReadFirstForTest = false;
+    // MG-4167 test only: called by closeCompacted() at the helper-file removal, while it holds the exclusive lock.
+    std::function<void()> closeCompactionRemovalForTest;
+};
+
+// MG-4167: true while a connection of this process (any SqliteWorkspaceStore that is not closed, except an
+// unchangeable read-only fallback) has the song file at `path` open; false for a missing file. Nothing may open such a
+// file with plain file functions: on Linux closing that handle drops the process's locks on the song.
+bool songOpenInThisProcess(const std::string& path);
+
+// MG-2784 (extends MG-344): the explicit close compaction. Contract:
+// specs/2784-mg-2784-extends-mg-344-checkpoint-compaction/contracts/close-compaction.md.
+enum class CloseCompactionOutcome { Done, Deferred, NotApplicable };
+std::string_view closeCompactionOutcomeName(CloseCompactionOutcome o);  // done | deferred | not_applicable
+struct CloseCompaction {
+    CloseCompactionOutcome outcome = CloseCompactionOutcome::NotApplicable;
+    bool sidecarsRemoved = false;       // done: neither journal helper file exists after the close
+    std::int64_t journalBytesBefore = 0;  // size of the write-ahead journal before the close (0 when none)
+    std::string message;                // one plain sentence for the person, no path
 };
 
 // MG-352: the safety copy published by an open that migrated the database.
@@ -67,6 +101,9 @@ struct SqliteDiagnostics {
     std::int32_t applicationId = 0;
     int userVersion = 0;
     bool secureDelete = false;  // MG-491: deleted content is zeroed in the file
+    // MG-2784: the store was opened read-only through the fallback that needs no journal helper files.
+    bool readOnlyFallback = false;
+    std::string fallbackNotice;  // one plain sentence, no path; empty without the fallback
 };
 
 class SqliteWorkspaceStore final : public WorkspaceStore {
@@ -109,11 +146,20 @@ public:
     // MG-350 test only: the engine's maximum page count for this connection (0 = the current page count, so the file
     // cannot grow and the engine itself reports "database or disk is full"). Outside transactions.
     Status limitPagesForTest(std::int64_t maxPages);
+    // MG-2784: explicit close. When this is the only connection, the write-ahead journal is folded into the song file
+    // and the song leaves write-ahead logging (the engine then removes both journal helper files; the next writable
+    // open turns write-ahead logging on again). With another connection open nothing is changed (deferred). Never
+    // deletes or rewrites rows and never runs by itself; the caller shows `message` to the person. The connection is
+    // closed after every non-error return: later calls fail with ws.store.closed. Errors: ws.store.busy (an open
+    // transaction; nothing changed), ws.store.thread, ws.store.closed.
+    Result<CloseCompaction> closeCompacted();
 
     struct Impl;
 
 private:
     explicit SqliteWorkspaceStore(std::unique_ptr<Impl> impl);
+    static Result<std::unique_ptr<SqliteWorkspaceStore>> openImpl(const std::string& path, SqliteOptions options,
+                                                                  bool immutable, bool simulateFailure);
     std::unique_ptr<Impl> impl_;
 };
 

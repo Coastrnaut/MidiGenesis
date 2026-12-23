@@ -41,7 +41,44 @@ CliArgsResult refuse(FailureKind kind, std::string code, std::string message) {
 }  // namespace
 
 CliOptionalSupport cliOptionalSupport(const CliFlagReport& report) {
-    return CliOptionalSupport{report.mayPass("--max-turns"), report.mayPass("--effort")};
+    return CliOptionalSupport{report.mayPass("--max-turns"), report.mayPass("--effort"), {}};
+}
+
+std::vector<std::string> cliEffortLevels(std::string_view helpText) {
+    // Split into lines (CRLF and LF read the same).
+    std::vector<std::string_view> lines;
+    for (std::size_t at = 0; at <= helpText.size();) {
+        std::size_t end = helpText.find('\n', at);
+        if (end == std::string_view::npos) end = helpText.size();
+        std::string_view line = helpText.substr(at, end - at);
+        if (!line.empty() && line.back() == '\r') line.remove_suffix(1);
+        lines.push_back(line);
+        at = end + 1;
+    }
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        if (!cliHelpListsFlag(lines[i], "--effort")) continue;
+        // The text after the flag on its line, then the next line: the first "( ... )" there holds the levels.
+        std::string text(lines[i].substr(lines[i].find("--effort") + 8));
+        if (i + 1 < lines.size()) text += "\n" + std::string(lines[i + 1]);
+        const std::size_t open = text.find('(');
+        const std::size_t close = open == std::string::npos ? std::string::npos : text.find(')', open);
+        if (close == std::string::npos) return {};
+        std::vector<std::string> levels;
+        const std::string inner = text.substr(open + 1, close - open - 1);
+        for (std::size_t at = 0; at <= inner.size();) {
+            std::size_t comma = inner.find(',', at);
+            if (comma == std::string::npos) comma = inner.size();
+            std::string word = inner.substr(at, comma - at);
+            word.erase(0, word.find_first_not_of(" \t"));
+            word.erase(word.find_last_not_of(" \t") + 1);
+            if ((word == "low" || word == "medium" || word == "high" || word == "xhigh" || word == "max") &&
+                std::find(levels.begin(), levels.end(), word) == levels.end())
+                levels.push_back(word);
+            at = comma + 1;
+        }
+        return levels;
+    }
+    return {};
 }
 
 std::string cliTransmittedText(const std::string& system, const std::string& stdinText) {
@@ -169,12 +206,15 @@ EnvMap buildCliEnvironment(const EnvMap& parent, const EnvMap& extra, int maxOut
     static const char* const allow[] = {"PATH", "PATHEXT", "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "TEMP", "TMP", "TMPDIR",
                                         "USERPROFILE", "HOMEDRIVE", "HOMEPATH", "HOME", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA",
                                         "PROGRAMFILES", "USERNAME", "USER", "LOGNAME", "LANG", "LC_ALL", "LC_CTYPE", "XDG_CONFIG_HOME",
-                                        "XDG_DATA_HOME", "XDG_RUNTIME_DIR", "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE", "OS"};
+                                        "XDG_DATA_HOME", "XDG_RUNTIME_DIR", "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE", "OS",
+                                        "CLAUDE_CONFIG_DIR"};  // MG-3911: which login the CLI uses (path only)
     auto allowed = [](const std::string& u) {
         return std::any_of(std::begin(allow), std::end(allow), [&](const char* a) { return u == a; });
     };
     auto reserved = [](const std::string& u) {
         if (u == "CLAUDE_CODE_MAX_OUTPUT_TOKENS") return true;
+        // MG-3915: the effort reaches the program only as --effort <level> on the command line, never through a variable
+        if (u == "CLAUDE_CODE_EFFORT_LEVEL") return true;
         for (const auto& [k, v] : cliIsolationVariables())
             if (u == k) return true;
         return false;
@@ -182,6 +222,7 @@ EnvMap buildCliEnvironment(const EnvMap& parent, const EnvMap& extra, int maxOut
     EnvMap out;
     for (const auto& [k, v] : parent) {
         const std::string u = upper(k);
+        if (u == "CLAUDE_CONFIG_DIR" && v.empty()) continue;  // names no folder: the same as not set
         if (allowed(u) && !isCredentialVariable(k)) out[k] = v;
     }
     for (const auto& [k, v] : extra) {

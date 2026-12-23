@@ -290,6 +290,8 @@ fac::RunOptions FactoryRunPage::options() {
     if (cap_->value() > 0) ro.capCells = cap_->value();
     ro.pilot = pilot_->value();
     if (clock_) ro.clock = clock_;
+    ro.usageFromReply = usageFromReply_;  // MG-3929 amendment 001
+    ro.usageHold = usageHold_;
     // MG-3679: the run envelope names the program that ran the batch, as the CLI names its own executable.
     ro.programSha256 = mg::envelope::programSha256(pathFromUtf8(QCoreApplication::applicationFilePath().toStdString()));
     return ro;
@@ -317,6 +319,7 @@ bool FactoryRunPage::plan() {
                 int(i) < ro.pilot ? tr("pilot") : QString()});
     }
     if (!planned_.empty()) planTable_->selectRow(0);
+    const std::string warning = fac::continuationWarning(in->arm);  // MG-3912 FR-027: the words of `factory plan`
     // FR-004: the caps are part of what the person reads before approving.
     const QString caps = tr("caps: %1 at a time, cell cap %2, pilot %3, pause at %4% of the five-hour window")
                              .arg(ro.jobs)
@@ -325,7 +328,8 @@ bool FactoryRunPage::plan() {
                              .arg(in->arm.pauseLimit);
     sha_->setText(tr("Plan sha256 %1 (arm %2, %n cell(s); %3). Approving names exactly this plan; any other bytes are refused.", nullptr,
                      int(planned_.size()))
-                      .arg(planSha_, qs(in->arm.label), caps));
+                      .arg(planSha_, qs(in->arm.label), caps) +
+                  (warning.empty() ? QString() : QStringLiteral("\n") + tr("Warning: %1").arg(qs(warning))));
     lastCode_.clear();
     state_->setText(tr("Planned; nothing was sent. Read the plan, then approve it."));
     post(tr("Plan made: %n cell(s), plan sha256 %1; nothing was sent.", nullptr, int(planned_.size())).arg(planSha_));
@@ -346,7 +350,9 @@ QString FactoryRunPage::cellRequestText() const { return request_->toPlainText()
 
 bool FactoryRunPage::approve() {
     if (planSha_.isEmpty()) return refuse("consent.required", "make the plan first; only a plan you have read can be approved");
-    auto s = fac::writeConsent(pathFromUtf8(panel_->runDir().toStdString()), planSha_.toStdString(), now());
+    // The approval names this program, as start() checks it (options().programSha256); "unknown" made every guarded
+    // start from this page stop with consent.stale (binary).
+    auto s = fac::writeConsent(pathFromUtf8(panel_->runDir().toStdString()), planSha_.toStdString(), now(), options().programSha256);
     if (!s.ok()) return refuse(s.error().code, s.error().message);
     lastCode_.clear();
     state_->setText(tr("Approved: plan sha256 %1. Any send whose bytes differ from this plan is refused.").arg(planSha_));
@@ -374,14 +380,26 @@ void FactoryRunPage::showReading() {
         return;
     }
     const std::int64_t age = now() - (*u)["read_at"].asInt();
-    reading_->setText(tr("Reading: five-hour %1 %, weekly %2 %; source %3; read %4 s ago.")
-                          .arg((*u)["five_hour_percent"].asDouble(), 0, 'f', 1)
-                          .arg((*u)["weekly_percent"].asDouble(), 0, 'f', 1)
+    const auto percent = [](const Json& v) {  // MG-3910: a figure that is not there is never shown as 0 %
+        return v.isNumber() ? QStringLiteral("%1 %").arg(v.asDouble(), 0, 'f', 1) : tr("unknown");
+    };
+    reading_->setText(tr("Reading: five-hour %1, weekly %2; source %3; read %4 s ago.")
+                          .arg(percent((*u)["five_hour_percent"]), percent((*u)["weekly_percent"]))
                           .arg(qs((*u)["source"].asString()))
                           .arg(age));
 }
 
 bool FactoryRunPage::start() { return launch(std::nullopt); }
+
+std::unique_ptr<QMessageBox> FactoryRunPage::makeRerunQuestion(QWidget* parent, int cell) {
+    auto box = std::make_unique<QMessageBox>(QMessageBox::Question, tr("Rerun an uncertain cell?"),
+                                             tr("Cell %1 started a send and has no outcome. The first try may already have been sent "
+                                                "and used allowance; check the account before you rerun. Rerun cell %1 now?")
+                                                 .arg(cell),
+                                             QMessageBox::Yes | QMessageBox::No, parent);
+    box->setDefaultButton(QMessageBox::No);
+    return box;
+}
 
 bool FactoryRunPage::rerunSelected() {
     const int r = selectedRow(cells_);
@@ -389,7 +407,12 @@ bool FactoryRunPage::rerunSelected() {
     const QString st = cells_->item(r, 3)->text();
     if (st != QLatin1String("held") && st != QLatin1String("failed") && st != QLatin1String("refused") && st != QLatin1String("uncertain"))
         return refuse("factory.rerun", "only a held, failed, refused or uncertain cell is rerun");
-    return launch(cells_->item(r, 0)->text().toInt());
+    const int cell = cells_->item(r, 0)->text().toInt();
+    if (st == QLatin1String("uncertain")) {  // MG-3914: the first try may already have been sent; ask, nothing sent before
+        const bool yes = rerunAsk_ ? rerunAsk_(cell) : makeRerunQuestion(this, cell)->exec() == QMessageBox::Yes;
+        if (!yes) return refuse("factory.rerun_cancelled", "the uncertain cell was not rerun; nothing was sent");
+    }
+    return launch(cell);
 }
 
 bool FactoryRunPage::launch(std::optional<int> rerunCell) {
@@ -502,7 +525,8 @@ void FactoryRunPage::refresh() {
         return;
     }
     const fs::path run = pathFromUtf8(panel_->runDir().toStdString());
-    auto states = fac::cellStates(run);
+    // MG-3914: the MG-3772 liveness rule: a cell a live runner is sending reads sending (class live), not uncertain.
+    auto states = fac::cellStates(run, fac::runnerAlive(run, now()).value_or(false));
     if (!states.ok()) {
         cells_->setRowCount(0);
         if (!running_ && planSha_.isEmpty()) state_->setText(tr("Not planned in this folder."));

@@ -27,6 +27,7 @@
 #include "midigenesis/composer/album_loop_view.h"
 #include "midigenesis/composer/autonomous_album.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/autonomous_mode.h"
@@ -212,13 +213,14 @@ Result<Budget> budgetFrom(const Json& b) {
 Result<orch::StopRules> stopFrom(const Json& s) {
     orch::StopRules r;
     for (const auto& [k, v] : s.asObject()) {
-        if (k != "patience" && k != "margin" && k != "max_iterations")
-            return Result<orch::StopRules>::fail("studio.parse.stop", "unknown stop field '" + k + "' (patience, margin, max_iterations)");
+        if (k != "patience" && k != "margin" && k != "max_iterations" && k != "repeat_fail")
+            return Result<orch::StopRules>::fail("studio.parse.stop", "unknown stop field '" + k + "' (patience, margin, max_iterations, repeat_fail)");
         if (!v.isNumber()) return Result<orch::StopRules>::fail("studio.parse.stop", "stop field '" + k + "' must be a number");
     }
     if (s.contains("patience")) r.patience = static_cast<int>(s["patience"].asInt());
     if (s.contains("margin")) r.margin = s["margin"].asDouble();
     if (s.contains("max_iterations")) r.maxIterations = static_cast<int>(s["max_iterations"].asInt());
+    if (s.contains("repeat_fail")) r.repeatFail = static_cast<int>(s["repeat_fail"].asInt());  // MG-1958: off unless set
     if (auto bad = orch::validateStopRules(r)) return Result<orch::StopRules>::fail("orch.auto.loop.options", "stop rules: " + *bad);
     return r;
 }
@@ -258,6 +260,7 @@ Json runResult(int n, const std::string& arm, const orch::LoopRun& run, const st
     j["state_check"] = run.stateCheck ? run.stateCheck->toJson() : Json();
     j["log_run"] = run.logRun;
     j["main_unchanged"] = run.mainBefore == run.mainAfter;
+    j["counts"] = run.counts.toJson();  // MG-1958
     return j;
 }
 
@@ -287,12 +290,14 @@ R cmdAutoRun(Invocation& inv) {
     auto stopJson = jsonText(p, "stop", "stop");
     if (!stopJson.ok()) return R(stopJson.error());
     std::optional<analysis::AdherenceTargets> brief;
+    std::string briefId;  // MG-1958
     if (p.contains("brief")) {
         auto t = readInput(strParam(p, "brief"), "brief");
         if (!t.ok()) return R(t.error());
         auto b = analysis::adherenceTargetsFromText(t.value());
         if (!b.ok()) return R::fail("studio.parse.brief", "the brief is not a brief targets file: " + b.error().code + " " + b.error().message);
         brief = b.value();
+        briefId = sha256Hex(t.value());  // MG-1958: the brief this run is for
     }
     std::string planText;
     std::optional<orch::MockScript> script;
@@ -300,9 +305,11 @@ R cmdAutoRun(Invocation& inv) {
         auto t = readInput(strParam(p, "plan"), "plan");
         if (!t.ok()) return R(t.error());
         planText = t.value();
+        if (briefId.empty()) briefId = sha256Hex(t.value());
     } else {
         auto t = readInput(strParam(p, "mock_script"), "mock_script");
         if (!t.ok()) return R(t.error());
+        if (briefId.empty()) briefId = sha256Hex(t.value());
         auto j = Json::parse(t.value());
         if (!j.ok()) return R::fail("studio.parse.mock_script", "the mock script is not valid JSON: " + j.error().message);
         auto s = orch::mockScriptFromJson(j.value());
@@ -373,6 +380,7 @@ R cmdAutoRun(Invocation& inv) {
         o.planText = planText;
     }
     if (brief) o.brief = brief;
+    o.briefId = briefId;
     o.seed = seed;
     // MG-1544: a new run makes a new song with the pad and bass guard; a continued run keeps the setting of its song.
     if (p["guard_pad_bass"].isBool()) o.guardPadBass = p["guard_pad_bass"].asBool();
@@ -691,7 +699,9 @@ R cmdAutoStop(Invocation& inv) {
 // ---------------- auto revise (MG-2720) ----------------
 // The product entry point of the MG-682 bounded revision loop: one arm (located repair or resample) at a fixed number of
 // evaluation rounds against one located constraint, offline, on a new draft branch auto/revise-N with one version.
-// Every check runs before anything is written; nothing promotes and no provider is contacted.
+// Every check runs before anything is written; nothing promotes and no provider is contacted. MG-4158: the loop starts
+// from main's current version (its edits, numbers, locks, settings and constraints), which must hold the given plan; the
+// draft branch starts at that version and keeps its plan state.
 constexpr const char* kRevisePrefix = "auto/revise-";
 
 Result<int> lastReviseNumber(Invocation& inv) {
@@ -758,19 +768,38 @@ R cmdAutoRevise(Invocation& inv) {
     // ---- the host's store (exit 7) before the run ----
     if (!inv.store || !inv.ids) return R::fail("studio.host.no_persistent_store", "the auto commands need a persistent project");
     // ---- the arm (exit 5 for a constraint that does not fit, a plan that does not realise) ----
+    // ---- MG-4158: the start is main's current version, which must hold this plan (exit 5, nothing written) ----
+    auto onMain = inv.service.snapshot("main");
+    if (!onMain.ok()) return R(onMain.error());
+    const ws::RevisionEnvelope& current = onMain.value().envelope;
+    if (current.planState == ws::PlanState::None || !current.plan)
+        return R::fail("studio.validation.revision_no_plan",
+                       "the song on main has no plan (a classic song or an imported MIDI file); auto revise revises a song made from a plan; nothing was written");
+    if (mgl::dumpCanonical(*current.plan) != mgl::dumpCanonical(*parsed.document))
+        return R::fail("studio.validation.revision_plan_mismatch",
+                       "--plan is not the plan of the song on main (" + onMain.value().revision.id.str() +
+                           "); give the plan the song was made from, or apply the plan first; nothing was written");
+    const mgl::Project start{*current.plan, current.score};
     auto last = lastReviseNumber(inv);
     if (!last.ok()) return R(last.error());
     const int n = last.value() + 1;
-    auto rec = orch::runArm(arm, "auto revise " + std::to_string(n), *parsed.document, constraint.value(), options);
+    auto rec = orch::runArm(arm, "auto revise " + std::to_string(n), start, constraint.value(), options);
     if (!rec.ok()) return R(reviseValidation(rec.error()));
     if (!rec.value().best) return R::fail("studio.internal", "the arm returned no song");
     const Json recordJson = rec.value().json();
     const std::string recordSha = sha256Hex(recordJson.dump());
-    auto env = ws::envelopeFromProject(*rec.value().best);
+    // The draft keeps the start's constraints and plan state: a plan that a hand edit detached stays detached, with its reason.
+    auto env = ws::envelopeFromProject(*rec.value().best, current.constraints);
     if (!env.ok()) return R(env.error());
-    // ---- writes: the draft branch and its one version ----
+    if (current.planState == ws::PlanState::Detached) {
+        env.value().planState = ws::PlanState::Detached;
+        env.value().detachReason = current.detachReason;
+        if (auto v = ws::validateEnvelope(env.value()); !v.ok()) return R(v.error());
+    }
+    // ---- writes: the draft branch (at the start's version, even if main moved meanwhile) and its one version ----
     const std::string branch = kRevisePrefix + std::to_string(n);
-    auto b = inv.service.createBranch(branch, ws::BranchKind::Draft, "main", ws::Actor::user());
+    const std::string startRevision = onMain.value().revision.id.str();
+    auto b = inv.service.createBranch(branch, ws::BranchKind::Draft, startRevision, ws::Actor::user());
     if (!b.ok()) return R(b.error());
     auto head = inv.service.snapshot(branch);
     if (!head.ok()) return R(head.error());
@@ -792,6 +821,7 @@ R cmdAutoRevise(Invocation& inv) {
     out["arm"] = Json(r.arm);
     out["branch"] = Json(branch);
     out["revision"] = Json(revision);
+    out["start_revision"] = Json(startRevision);
     out["budget"] = Json(r.budget);
     out["evaluations"] = Json(r.evaluations);
     out["initial_distance"] = Json(r.initialDistance);
@@ -907,7 +937,7 @@ const char* kRunParams = R"js({"type": "object", "additionalProperties": false, 
     "mock_script": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "mg.auto.mock_script/1 file (provider mock)"},
     "brief": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "brief targets file; default the plan's own declarations"},
     "budget": {"type": "string", "minLength": 2, "maxLength": 4096, "description": "inline JSON {evaluations, requests, seconds, cost_micros}; cost_micros must be 0"},
-    "stop": {"type": "string", "minLength": 2, "maxLength": 4096, "description": "inline JSON {patience, margin, max_iterations}"},
+    "stop": {"type": "string", "minLength": 2, "maxLength": 4096, "description": "inline JSON {patience, margin, max_iterations, repeat_fail (MG-1958: 2..64, off unless set)}"},
     "arm": {"type": "string", "enum": ["loop", "best-of-n", "single", "resample", "greedy"]},
     "n": {"type": "integer", "description": "best-of-n size 1..64 (default 8)"},
     "guard_pad_bass": {"type": "boolean", "description": "MG-1544: repair a stuck pad or bass line of the song; stored with it (default true for a new run, --guard-pad-bass false turns it off; a continued run keeps the setting of its song)"},
@@ -921,6 +951,7 @@ const char* kRunOutput = R"js({"type": "object", "description": "final_revision 
     "iterations": {"type": "integer", "minimum": 0}, "evaluations": {"type": "integer", "minimum": 0},
     "provider_requests": {"type": "integer", "minimum": 0}, "cost_micros": {"type": "integer", "minimum": 0, "maximum": 0},
     "log_run": {"type": "integer", "minimum": 0}, "main_unchanged": {"type": "boolean"},
+    "counts": {"type": "object", "description": "MG-1958: brief (SHA-256 of the brief, plan or mock-script file), refused, limit_stop, repeat_fail_stop, repeat_fail (null when off)"},
     "candidates": {"type": "array", "items": {"type": "object"}}, "stopped_by_person": {"type": "boolean"},
     "novelty_guard": {"type": "string", "enum": ["off", "on"]}, "selection_decided_by_novelty": {"type": "boolean"},
     "archive": {"type": "array", "description": "MG-1256 rows: revision, satisfied, hard_total, chebyshev, novelty (development.novelty_ratio, null when unknown), novelty_decided", "items": {"type": "object"}}}})js";
@@ -932,10 +963,11 @@ const char* kReviseParams = R"js({"type": "object", "additionalProperties": fals
     "rounds": {"type": "integer", "minimum": 1, "maximum": 8, "description": "evaluation rounds, the matched budget (default 4)"},
     "seed_base": {"type": "integer", "minimum": 0, "description": "round r uses seed_base + r (default 1000; the initial realisation uses seed 1)"},
     "brief": {"type": "string", "description": "brief targets file; every round is re-checked against it and a round that breaks it is refused"}}})js";
-const char* kReviseOutput = R"js({"type": "object", "required": ["run", "arm", "branch", "revision", "budget", "evaluations", "initial_distance", "final_distance", "satisfied", "improved", "cost_micros", "record", "record_sha256"], "properties": {
+const char* kReviseOutput = R"js({"type": "object", "required": ["run", "arm", "branch", "revision", "budget", "evaluations", "initial_distance", "final_distance", "satisfied", "improved", "cost_micros", "record", "record_sha256", "start_revision"], "properties": {
     "run": {"type": "integer", "minimum": 1, "description": "the N of the draft branch auto/revise-N"},
     "arm": {"type": "string", "enum": ["located_repair", "resample"]},
-    "branch": {"type": "string"}, "revision": {"type": "string", "description": "the one version on the branch: the best accepted song, or the initial realisation"},
+    "branch": {"type": "string"}, "revision": {"type": "string", "description": "the one version on the branch: the best accepted song, or the start when no round was accepted"},
+    "start_revision": {"type": "string", "description": "MG-4158: the version of main the run started from and the draft branch starts at"},
     "budget": {"type": "integer"}, "evaluations": {"type": "integer"},
     "initial_distance": {"type": "integer"}, "final_distance": {"type": "integer"}, "satisfied": {"type": "boolean"},
     "improved": {"type": "boolean"}, "cost_micros": {"type": "integer", "enum": [0]},
@@ -957,7 +989,7 @@ const char* kLogParams = R"js({"type": "object", "additionalProperties": false, 
 const std::vector<std::string>& runOutcomes() {
     static const std::vector<std::string> o = {"satisfied",       "patience",           "max_iterations",   "budget_requests", "budget_seconds",
                                                "budget_cost",     "budget_evaluations", "cancelled",        "plan_faults_only", "plan_refused",
-                                               "plan_malformed",  "no_candidate",       "not_admitted"};
+                                               "plan_malformed",  "no_candidate",       "not_admitted",     "repeat_fail"};
     return o;
 }
 

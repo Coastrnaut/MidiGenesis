@@ -216,7 +216,8 @@ private slots:
         // T004: no `claude` on this process's PATH (the fake is passed by absolute path).
         qputenv("PATH", QByteArray::fromStdString(pd::pathWithoutClaude(qEnvironmentVariable("PATH").toStdString())));
     }
-    // The owner's refusal path at 23:00, clicked as the owner will (weekly usage about 81%): AI verbs tab, Prepare send,
+    // The owner's refusal path at 23:00, clicked as the owner will (weekly usage at 100%, the stop since MG-3907; it was 81%
+    // against the old 79% stop): AI verbs tab, Prepare send,
     // Send; in the "Send to Claude Code (subscription)" window type the readings, "Use these readings", "Send". The guard
     // refuses cli.usage.weekly_stop, the window shows the code and message, nothing starts, the refusal is written to
     // refusals.jsonl; "Cancel" closes the window and the AI verbs tab shows the code; the outcome goes to outcomes.jsonl.
@@ -256,7 +257,7 @@ private slots:
             if (!dlg) return;
             clicker.stop();
             dlg->findChild<QDoubleSpinBox*>("cliPreviewFiveHour")->setValue(40);
-            dlg->findChild<QDoubleSpinBox*>("cliPreviewWeekly")->setValue(81);
+            dlg->findChild<QDoubleSpinBox*>("cliPreviewWeekly")->setValue(100);
             QTest::mouseClick(dlg->findChild<QPushButton*>("cliPreviewUseReadings"), Qt::LeftButton);
             QTest::mouseClick(dlg->findChild<QPushButton*>("cliPreviewSend"), Qt::LeftButton);
             shown = dlg->statusText();
@@ -266,7 +267,7 @@ private slots:
         clicker.start();
         QVERIFY(panel.confirmSend());  // "Send" in the AI verbs tab
         QVERIFY(QTest::qWaitFor([&] { return !panel.busy() && !panel.outcomes().empty(); }, 30000));
-        QCOMPARE(shown, QString("cli.usage.weekly_stop: weekly usage is 81% (entered), at or above the 79% stop; Claude Code sends stop for this session"));
+        QCOMPARE(shown, QString("cli.usage.weekly_stop: weekly usage is 100% (entered), at or above the 100% stop; Claude Code sends stop for this session"));
         QCOMPARE(starts, 0);
         QCOMPARE(route->programStarts(), 0);
         QVERIFY(!QFileInfo::exists(tmp.filePath("rec.json")));  // the fake never ran

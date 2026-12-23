@@ -1,4 +1,6 @@
 #include "studio_shell.h"
+
+#include "marked_tabs.h"
 #include "ai_verb_panel.h"
 #include "brief_editor.h"
 #include "candidate_flow_panel.h"
@@ -947,7 +949,12 @@ void StudioShell::buildShellDocks() {
     auto* manager = new TrackManagerPanel(w_->document(), &layers_, w_);
     trackManager_ = manager;
     connect(manager, &TrackManagerPanel::layersChanged, this, [this] {
-        if (rollEditor_) rollEditor_->setLayers(layers_);
+        if (rollEditor_) {
+            // MG-4126: the Track manager hands over colours, visibility and order; the active track stays the person's. Its
+            // setActive is refused when that track was deleted or is hidden, and the model's own next track stands then.
+            if (const StableId active = rollEditor_->layers().active(); active != 0) (void)layers_.setActive(active);
+            rollEditor_->setLayers(layers_);
+        }
         applyTheme(theme_);  // MG-403: custom track colours reach the roll palette too
         scheduleViewSave();  // MG-404: track visibility is part of the song's view
         for (ArrangementTimelineView* tl : {arrangeTimeline_.data(), editTimeline_.data()})
@@ -1060,6 +1067,18 @@ void StudioShell::buildShellDocks() {
 }
 
 namespace {
+// The studio's Claude Code route, looked up on the window's thread (nullptr: none).
+std::shared_ptr<qt::CliStudioRoute> studioCliRoute(const QPointer<QWidget>& win) {
+    std::shared_ptr<qt::CliStudioRoute> route;
+    auto read = [&] {
+        auto* wiring = win ? win->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr;
+        route = wiring ? wiring->cliRoute() : nullptr;
+    };
+    if (!win || QThread::currentThread() == win->thread()) read();
+    else QMetaObject::invokeMethod(win, read, Qt::BlockingQueuedConnection);
+    return route;
+}
+
 // MG-3661: the Song factory Run page's route resolver. The scripted mock (never a real model), or Claude Code through
 // MG-3665's shared route (mg::qt::makeFactoryCliRoute) with the program of the studio's connected route, whose version
 // must equal the arm's. Any other route is refused; nothing is sent and nothing falls back. The runner may call this on
@@ -1072,13 +1091,16 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
         if (arm.route != "cli")
             return R::fail("factory.route_unavailable", "the " + arm.route + " route is not in the studio yet; nothing was sent");
         std::optional<qt::CliProgram> program;
+        std::optional<Error> offline;
         auto read = [&] {
             auto* wiring = win ? win->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr;
             auto route = wiring ? wiring->cliRoute() : nullptr;
+            if (route) offline = qt::offlineRefusal(route->offlineCheck());  // MG-4104
             if (route && route->connected() && route->program()) program = *route->program();
         };
         if (!win || QThread::currentThread() == win->thread()) read();
         else QMetaObject::invokeMethod(win, read, Qt::BlockingQueuedConnection);
+        if (offline) return R::fail(offline->code, offline->message);  // MG-4104: no program starts
         if (!program) return R::fail("factory.cli_missing", "Claude Code is not connected in the studio; connect it first. Nothing was sent");
         if (!ai::sameCliVersion(program->cliVersion, arm.cliVersion))
             return R::fail("factory.cli_version", "the arm names Claude Code " + arm.cliVersion + " but the connected program is " +
@@ -1088,6 +1110,7 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
         f.model = arm.model;
         f.effort = arm.effort;
         f.maxTokens = arm.maxTokens;
+        f.allowContinuation = arm.allowContinuation;
         f.timeoutMs = arm.wallLimitS * 1000;
         return R(qt::makeFactoryCliRoute(std::move(f)));
     };
@@ -1097,10 +1120,11 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
 void StudioShell::consolidateDocks() {
     // MG-399: one AI providers dock (Models setup + Provider studio) and one AI composer dock (Composer session +
     // workbench) holding the existing widgets; the old docks keep a placeholder and are never shown in this shell.
-    auto* providers = new QTabWidget(w_);
+    // MG-2557: both docks' bars mark the current tab (the composer bar showed none selected in the light theme).
+    auto* providers = new MarkedTabWidget(w_);
     providers->setObjectName(QStringLiteral("providersTabs"));
     providers->setAccessibleName(tr("AI providers"));
-    auto* composer = new QTabWidget(w_);
+    auto* composer = new MarkedTabWidget(w_);
     composer->setObjectName(QStringLiteral("composerTabs"));
     composer->setAccessibleName(tr("AI composer"));
     for (const auto& panel : shell::mergedPanels()) {
@@ -1231,6 +1255,10 @@ void StudioShell::consolidateDocks() {
                         auto* inbox = new ApprovalInboxPanel(s.song, s.sessions, p);
                         // F6: an approval commits through the workspace service; the studio shows the new version at once.
                         connect(inbox, &ApprovalInboxPanel::decided, this, [this](bool) { followStoredSong(); });
+                        // MG-2522: a refused decision is announced (focus stays in the inbox).
+                        connect(inbox, &ApprovalInboxPanel::refused, this, [this](const QString& text) {
+                            if (auto* alerts = w_->alertCenter()) alerts->post(AlertKind::Approval, AlertLevel::Assertive, text);
+                        });
                         return inbox;
                     }),
                "approvals", tr("Approvals"));
@@ -1425,7 +1453,23 @@ void StudioShell::consolidateDocks() {
         auto* factoryPanel = new FactoryPanel(composer);
         // The Run page runs the same runner as `midigenesis_ws factory` on MG-3665's shared Claude Code route
         // (mg::qt::makeFactoryCliRoute), through the studio's connected route (no second path, no program started here).
-        factoryPanel->setRunPage(new FactoryRunPage(factoryPanelRoutes(w_), factoryPanel));
+        auto* runPage = new FactoryRunPage(factoryPanelRoutes(w_), factoryPanel);
+        // MG-3929 amendment 001: the Run page shares each reply with the login and honours its stored hold, as the
+        // ask view does, although its figures are typed in.
+        QPointer<QWidget> win(w_);
+        runPage->setUsageShare(
+            [win](const std::string& raw) -> std::optional<ai::UsageReading> {
+                auto route = studioCliRoute(win);
+                if (!route) return std::nullopt;
+                auto u = route->shareReplyReading(raw);
+                if (u) u->source = u->shared ? "shared-" + u->source : u->source;
+                return u;
+            },
+            [win]() -> std::optional<Error> {
+                auto route = studioCliRoute(win);
+                return route ? route->storedUsageHold() : std::nullopt;
+            });
+        factoryPanel->setRunPage(runPage);
         addTab(factoryPanel, "song_factory", tr("Song factory"));
         connect(factoryPanel, &FactoryPanel::statusPosted, this, post);
     }
@@ -2355,6 +2399,7 @@ void StudioShell::stepView(bool back) {
         w_->statusBar()->showMessage(back ? tr("There is no earlier view.") : tr("There is no later view."));
         return;
     }
+    const std::vector<StableId> held = roll_->gesture().selectedIds();  // MG-4127: before the scope changes back
     viewRestoring_ = true;
     (void)rollEditor_->setActiveTrack(to->activeTrack);  // a deleted track is refused: the active one stays
     roll::Viewport vp = roll_->unfoldedViewport();
@@ -2365,6 +2410,14 @@ void StudioShell::stepView(bool back) {
     vp.clampScroll();
     roll_->manualHorizontalNavigation();  // while playing, the view stays where the person went
     if (vp.validate().ok()) roll_->restoreUnfoldedViewport(vp);
+    // MG-4127: back at a place a finding was opened from, its notes are selected again, unless the person chose
+    // something else meanwhile (a held note that is not among them). Notes deleted or not editable here are left out.
+    if (!to->keptNotes.empty()) {
+        const bool chosenElse = std::any_of(held.begin(), held.end(), [&](StableId n) {
+            return std::find(to->keptNotes.begin(), to->keptNotes.end(), n) == to->keptNotes.end();
+        });
+        if (!chosenElse) roll_->adoptSelection(to->keptNotes);
+    }
     viewRestoring_ = false;
     viewHistory_.settle(shownPlace());
     scheduleViewSave();
@@ -2375,7 +2428,9 @@ void StudioShell::stepView(bool back) {
 void StudioShell::showPlace(int track, Tick tick, int pitch) {
     if (!roll_ || !rollEditor_ || !viewRest_) return;
     viewRest_->stop();
-    viewHistory_.visit(shownPlace());
+    shell::ViewPlace here = shownPlace();
+    here.keptNotes = roll_->gesture().selectedIds();  // MG-4127: the notes come back with this place
+    viewHistory_.visit(here);
     (void)showTopTab(shell::TopTab::Studio);
     if (workspace() != Workspace::Edit) (void)switchTo(Workspace::Edit, CommandSource::Button);
     const Composition& c = w_->document()->comp();

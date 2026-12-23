@@ -84,7 +84,7 @@ run(0 factory record init "${v2}" --header "${DIR}/h2.json")
 run(0 factory record event "${v2}" --kind send --author-kind tool --author midigenesis --author-version 0 --data "${DIR}/send.json")
 file(WRITE "${v2}/reply.txt" "SONG \"v2\"\nEND OF SONG\n")
 file(SHA256 "${v2}/reply.txt" r2)
-file(WRITE "${DIR}/attempt.json" "{\"schema\":\"mg.factory.attempt/1\",\"cell\":1,\"state\":\"replied\",\"mock\":false,\"reply_sha256\":\"${r2}\",
+file(WRITE "${DIR}/attempt.json" "{\"schema\":\"mg.factory.attempt/1\",\"cell\":1,\"state\":\"replied\",\"class\":\"ok\",\"mock\":false,\"reply_sha256\":\"${r2}\",
 \"model_served\":\"served-model-b\",\"route_actual\":\"api\"}")
 run(2 factory record event "${v2}" --kind send --author-kind tool --author midigenesis --author-version 0 --attempt "${DIR}/attempt.json")
 run(2 factory record event "${v2}" --kind result --author-kind tool --author midigenesis --author-version 0 --attempt "${DIR}/attempt.json" --data "${DIR}/ok.json")
@@ -108,7 +108,7 @@ header2("${DIR}/h2s.json" smoke false)
 run(0 factory record init "${v2s}" --header "${DIR}/h2s.json")
 run(0 factory record event "${v2s}" --kind send --author-kind tool --author midigenesis --author-version 0 --data "${DIR}/send.json")
 file(COPY "${v2}/reply.txt" DESTINATION "${v2s}")
-file(WRITE "${DIR}/attempt0.json" "{\"schema\":\"mg.factory.attempt/1\",\"cell\":1,\"state\":\"replied\",\"mock\":false,\"reply_sha256\":\"${r2}\",
+file(WRITE "${DIR}/attempt0.json" "{\"schema\":\"mg.factory.attempt/1\",\"cell\":1,\"state\":\"replied\",\"class\":\"ok\",\"mock\":false,\"reply_sha256\":\"${r2}\",
 \"model_served\":\"\",\"route_actual\":\"api\"}")
 run(0 factory record event "${v2s}" --kind result --author-kind tool --author midigenesis --author-version 0 --attempt "${DIR}/attempt0.json" --file reply.txt)
 run(0 factory record event "${v2s}" --kind hand_edit --author-kind person --author tester --reason "retitle")

@@ -177,6 +177,15 @@ std::string escapePointer(const std::string& k) {
     return out;
 }
 
+// MG-2695: the offending JSON value for a message: its JSON text, at most 64 bytes (cut on a code point), then "...".
+std::string valueText(const Json& v) {
+    std::string t = v.dump();
+    if (t.size() <= 64) return t;
+    std::size_t end = 64;
+    while (end > 0 && (static_cast<unsigned char>(t[end]) & 0xC0) == 0x80) --end;
+    return t.substr(0, end) + "...";
+}
+
 std::size_t codePoints(const std::string& s) {
     std::size_t n = 0;
     for (unsigned char c : s) n += (c & 0xC0) != 0x80;
@@ -348,11 +357,11 @@ public:
             else if (t.isArray()) for (const auto& x : t.asArray()) { ok = ok || typeMatches(x.asString(), v); names += (names.empty() ? "" : "|") + x.asString(); }
             if (!ok) { error("mgl.jsonschema.type", "expected " + names, path); return; }
         }
-        if (s.contains("const") && !(s["const"] == v)) error("mgl.jsonschema.const", "value must be " + s["const"].dump(), path);
+        if (s.contains("const") && !(s["const"] == v)) error("mgl.jsonschema.const", "value " + valueText(v) + " must be " + s["const"].dump(), path);
         if (s.contains("enum")) {
             bool found = false;
             for (const auto& e : s["enum"].asArray()) found = found || e == v;
-            if (!found) error("mgl.jsonschema.enum", "value must be one of " + s["enum"].dump(), path);
+            if (!found) error("mgl.jsonschema.enum", "value " + valueText(v) + " must be one of " + s["enum"].dump(), path);
         }
         if (v.isString()) {
             const std::string str = v.asString();
@@ -367,7 +376,7 @@ public:
                 else if (!re) error("mgl.jsonschema.unsupported", "pattern is not a valid ECMAScript regular expression", path);
                 else if (str.size() > kMaxPatternValueBytes)
                     error("mgl.jsonschema.pattern_bound", "value is longer than " + std::to_string(kMaxPatternValueBytes) + " bytes for a pattern check", path);
-                else if (!std::regex_search(str, *re)) error("mgl.jsonschema.pattern", "value does not match " + s["pattern"].asString(), path);
+                else if (!std::regex_search(str, *re)) error("mgl.jsonschema.pattern", "value " + valueText(v) + " does not match " + s["pattern"].asString(), path);
             }
         }
         if (v.isNumber()) {

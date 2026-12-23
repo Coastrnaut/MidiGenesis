@@ -82,6 +82,8 @@ private:
     std::size_t total_ = 0;
     int pings_ = 0, events_ = 0;
     ProviderFailure failure_;
+    bool cutInput_ = false;  // MG-1954: a tool input did not parse (decided in result())
+    std::string cutTool_;
 };
 
 }  // namespace mg::ai

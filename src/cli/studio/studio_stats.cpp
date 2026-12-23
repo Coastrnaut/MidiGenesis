@@ -1,6 +1,7 @@
 // MG-898..MG-902 (Round 7 G7a): the `studio stats` group, the command face of the stats.py C++ port
 // (include/midigenesis/analysis/experiment_stats.h). Offline, read-only, no song needed; results in the mg.studio.cli/1
 // envelope. Contracts: specs/898-*/contracts/stats-describe.md and the contracts of MG-899..MG-902. Qt-free.
+#include <algorithm>
 #include <cmath>
 #include <fstream>
 #include <map>
@@ -572,6 +573,12 @@ Result<Json> cmdAssociation(Invocation& inv) {
                 if (!p["high"].isArray() || !p["low"].isArray()) return usage("high and low must be lists of values");
                 const auto h = numbersOf(p["high"]), lo = numbersOf(p["low"]);
                 r["estimate"] = method == "auc" ? xstats::aucMannWhitney(h, lo) : xstats::cliffsDelta(h, lo);
+                // MG-1877: the n of each set beside the result, counting the finite values the estimate used
+                const auto finite = [](const std::vector<double>& v) {
+                    return static_cast<std::int64_t>(std::count_if(v.begin(), v.end(), [](double x) { return std::isfinite(x); }));
+                };
+                r["n_high"] = finite(h);
+                r["n_low"] = finite(lo);
             } else {
                 std::vector<std::pair<std::vector<double>, std::vector<double>>> songs;
                 if (!p["songs"].isArray()) return usage("songs must be a list of [high_values, low_values] pairs");

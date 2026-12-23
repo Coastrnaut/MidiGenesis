@@ -7,6 +7,8 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/ai/claude_connect.h"
+#include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/secret_scan.h"
 
@@ -28,6 +30,33 @@ Result<QString> validateApiKey(const QString& raw) {
     for (QChar c : key)
         if (c.unicode() < 0x21 || c.unicode() > 0x7e) return Result<QString>::fail("cred.bad_chars", "the API key contains spaces or characters that are not allowed");
     return key;
+}
+
+Result<QString> validateClaudeApiKey(const QString& raw) {
+    std::string utf8 = raw.trimmed().toStdString();
+    auto v = mg::ai::validateClaudeKey(utf8);
+    mg::ai::wipeString(utf8);
+    if (!v) return Result<QString>::fail(v.error().code, v.error().message);
+    QString key = QString::fromStdString(v.value());
+    mg::ai::wipeString(v.value());
+    return key;
+}
+
+Result<bool> writeClaudeKey(CredentialStore& store, const QString& target, const QString& key) {
+    auto v = validateClaudeApiKey(key);
+    if (!v) return Result<bool>::fail(v.error().code, v.error().message);
+    mg::ai::registerSessionSecret(v.value().toStdString());
+    auto w = store.write(target, v.value());
+    if (!w) return Result<bool>::fail(w.error().code, redactSecrets(QString::fromStdString(w.error().message), {v.value()}).toStdString());
+    return true;
+}
+
+Result<QString> readClaudeKey(const CredentialStore& store, const QString& target) {
+    const auto stored = store.read(target);
+    if (!stored || stored->isEmpty()) return Result<QString>::fail("cred.none", "no Claude key is stored");
+    auto v = validateClaudeApiKey(*stored);
+    if (v) mg::ai::registerSessionSecret(v.value().toStdString());
+    return v;
 }
 
 #ifdef _WIN32
@@ -89,13 +118,13 @@ CredentialSource makeCredentialSource(std::shared_ptr<CredentialStore> store, Cr
     // Resolve the origin eagerly for status text; the key itself is fetched lazily on every use.
     auto fetch = [store, policy](CredentialOrigin* o) -> std::optional<QString> {
         if (policy.allowDevEnvironmentOverride && qEnvironmentVariableIsSet(kDevKeyEnvironmentVariable)) {
-            auto v = validateApiKey(qEnvironmentVariable(kDevKeyEnvironmentVariable));
+            auto v = validateClaudeApiKey(qEnvironmentVariable(kDevKeyEnvironmentVariable));
             if (v) { mg::ai::registerSessionSecret(v.value().toStdString()); if (o) *o = CredentialOrigin::DevEnvironment; return v.value(); }
         }
         if (store) {
-            if (auto k = store->read(policy.target)) {
-                auto v = validateApiKey(*k);
-                if (v) { mg::ai::registerSessionSecret(v.value().toStdString()); if (o) *o = CredentialOrigin::CredentialManager; return v.value(); }
+            if (auto v = readClaudeKey(*store, policy.target)) {
+                if (o) *o = CredentialOrigin::CredentialManager;
+                return v.value();
             }
         }
         if (o) *o = CredentialOrigin::None;

@@ -78,6 +78,13 @@ struct ToolLoopOptions {
     // an is_error tool_result "gen.result_too_large: <size> bytes > bound <B>" (event note result_too_large) and the
     // loop goes on. 0 = the maxResultChars clipping above, byte for byte.
     std::size_t resultBoundBytes = 0;
+    // MG-1954: an output budget for the whole loop, in reported output tokens (0 = off, the default: byte-identical
+    // behaviour). Before each send (the final turn included) left = budget - reported output tokens so far: left <= 0
+    // stops with tool.budget_exhausted before the journal or the provider; left < minToolCallTokens, or an earlier
+    // reply that did not report usage (from then on), sends the request without tools (one "tools withheld" event,
+    // ToolLoopResult::toolsWithheld); every request's maxTokens is capped to left.
+    long long outputBudgetTokens = 0;
+    long long minToolCallTokens = 0;
     // MG-1953: when set, called after each executed call of a turn; true ends the loop after that turn's results,
     // ok and stoppedByTool, without another provider request (text stays empty; the caller owns the answer).
     std::function<bool(const ToolCall& call, const ToolOutcome& outcome)> stopAfterTool;
@@ -116,13 +123,22 @@ struct ToolLoopResult {
     bool limitReached = false;
     FinalTurn finalTurn = FinalTurn::None;
     std::string finalTurnReason;
+    bool toolsWithheld = false;  // MG-1954: at least one request went without tools because of the output budget
     bool stoppedByTool = false;  // MG-1953: ended by ToolLoopOptions::stopAfterTool
 };
 
 // Codes: tool.unsupported, tool.definition, tool.schema_unsupported, tool.unknown, tool.bad_id, tool.too_many_calls,
-// tool.invalid_input, tool.protocol, tool.truncated, tool.loop_limit, tool.final_turn_invalid (MG-1101), plus provider
+// tool.invalid_input, tool.protocol, tool.truncated, tool.loop_limit, tool.final_turn_invalid (MG-1101),
+// tool.arguments_truncated (MG-1954: a reply stopped at the output limit or the context window carries tool calls; no
+// handler of that turn runs), tool.budget_exhausted (MG-1954: the output budget is used up; nothing sent), plus provider
 // failure codes. MG-1145: gen.result_too_large is a tool_result the model receives (not a loop failure); the GEN request
 // gate's refusals (gen.cap_exceeded, gen.turn_bound, gen.request_bytes) arrive as provider failure codes.
+// MG-1954: the one rule for a tool argument that does not parse. A stop at the output limit or the context window gives
+// tool.arguments_truncated (LimitExceeded; the message names the limit and the tool when known); any other stop gives
+// the caller's own malformed code and message unchanged. Used by the compatible route and the streamed route.
+ProviderFailure toolArgumentsFailure(StopReason stop, const std::string& stopRaw, const std::string& malformedCode, const std::string& malformedMessage,
+                                     const std::string& tool = "", int httpStatus = 0);
+
 ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const std::vector<ClientTool>& tools, const ToolLoopOptions& opts = {});
 
 }  // namespace mg::ai

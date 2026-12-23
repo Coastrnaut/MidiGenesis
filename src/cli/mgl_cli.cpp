@@ -22,10 +22,12 @@
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/paths.h"
 #include "midigenesis/core/plan_size.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/contrast.h"
 #include "midigenesis/mgl/direction_effects.h"
@@ -160,6 +162,26 @@ Json diagnosticsJson(const std::vector<mgl::Diagnostic>& ds) {
     return a;
 }
 
+// MG-2369: `mgl validate --json` writes the MCP mgl.validate shape: path, line and column always (empty / 0 when unknown),
+// hint and fixes when present, and at most 100 diagnostics (the cap MCP uses). Other commands keep diagnosticsJson.
+Json validateDiagnosticsJson(std::vector<mgl::Diagnostic> ds) {
+    mgl::boundDiagnostics(ds, 100);
+    Json a = Json::array();
+    for (const auto& d : ds) {
+        Json e = Json::object();
+        e["severity"] = mgl::severityName(d.severity);
+        e["code"] = d.code;
+        e["message"] = d.message;
+        e["path"] = d.path;
+        e["line"] = d.location.line;
+        e["column"] = d.location.column;
+        if (!d.hint.empty()) e["hint"] = d.hint;
+        if (!d.fixes.empty()) e["fixes"] = mgl::fixesToJson(d);
+        a.push(e);
+    }
+    return a;
+}
+
 std::optional<std::string> readInput(const std::string& path, int& exitCode) {
     std::error_code ec;
     if (!std::filesystem::is_regular_file(pathFromUtf8(path), ec)) {
@@ -194,6 +216,19 @@ bool looksLikeJson(const std::string& s) {
     std::size_t i = s.rfind("\xEF\xBB\xBF", 0) == 0 ? 3 : 0;
     while (i < s.size() && (s[i] == ' ' || s[i] == '\t' || s[i] == '\r' || s[i] == '\n')) ++i;
     return i < s.size() && s[i] == '{';
+}
+
+// MG-1717: a text PLAN that fails to lex (an mgl.lex.* error) is refused with the parse exit code 4 and its
+// diagnostics, as loadPlan does, by the commands that pass raw plan text on (fix-preview, spec --plan, fuzz). 0 otherwise.
+int refuseLexFailure(const std::string& path, const std::string& text) {
+    if (looksLikeJson(text)) return 0;
+    const auto r = mgl::parseText(text);
+    std::vector<mgl::Diagnostic> lex;
+    for (const auto& d : r.diagnostics)
+        if (d.severity == mgl::Severity::Error && d.code.rfind("mgl.lex.", 0) == 0) lex.push_back(d);
+    if (lex.empty()) return 0;
+    printDiagnostics(path, lex);
+    return code(CliExit::Parse);
 }
 
 // MGL text, or JSON migrated to the current version (MG-156).
@@ -332,7 +367,7 @@ int cmdValidate(const Args& a) {
         // stdout; the stderr text and the exit code are unchanged. Before MG-750 --json was ignored here.
         Json out = Json::object();
         out["ok"] = Json(check.ok());
-        out["diagnostics"] = diagnosticsJson(check.diagnostics);
+        out["diagnostics"] = validateDiagnosticsJson(check.diagnostics);  // MG-2369
         if (!check.flags.empty()) out["flags"] = mgl::songFlagsJson(check.flags);  // MG-1982
         std::cout << out.dump(2) << "\n";
         if (!check.document) {
@@ -484,6 +519,10 @@ int cmdDiff(const Args& a) {
 int cmdFormat(const Args& a) {
     if (a.positional.size() != 1) return usage("format takes exactly one PLAN");
     if (a.has("check") && a.has("out")) return usage("--check and --out cannot be combined");
+    if (a.has("out") && isSameFile(pathFromUtf8(a.get("out")), pathFromUtf8(a.positional[0]))) {  // MG-1716
+        std::cerr << "error: --out names the input file '" << a.positional[0] << "'; format never overwrites the plan it reads\n";
+        return code(CliExit::Usage);
+    }
     int ec = 0;
     if (!planSizeOk(a.positional[0], ec)) return ec;  // every form (print, --check, --out), before any write
     auto text = readInput(a.positional[0], ec);
@@ -867,6 +906,7 @@ int cmdSpec(const Args& a) {
     if (a.has("plan") && read.spec) {
         const auto plan = readInput(a.get("plan"), ec);
         if (!plan) return ec;
+        if (const int lexExit = refuseLexFailure(a.get("plan"), *plan)) return lexExit;
         const auto more = orch::checkPlanAgainstSpec(*read.spec, *plan);
         findings.insert(findings.end(), more.begin(), more.end());
     }
@@ -918,6 +958,7 @@ int cmdFixPreview(const Args& a) {
     int ec = 0;
     const auto plan = readInput(a.positional[0], ec);
     if (!plan) return ec;
+    if (const int lexExit = refuseLexFailure(a.positional[0], *plan)) return lexExit;
     std::optional<Composition> base;
     if (a.has("base")) {
         base = loadComposition(a.get("base"), ec);
@@ -1046,6 +1087,19 @@ int cmdImport(const Args& a) {
     const std::string& in = a.positional[0];
     const std::string format = a.has("format") ? a.get("format") : endsWith(in, ".abc") ? "abc" : endsWith(in, ".json") ? "json" : "";
     if (format != "abc" && format != "json") return usage("import needs a .abc or .json file, or --format abc|json");
+    // MG-4064: a file above the import limit is refused from its size, before its text is read (same code and message
+    // as the import's own size check). A missing or unreadable file is left to readInput.
+    {
+        std::error_code sizeError;
+        const auto size = std::filesystem::file_size(pathFromUtf8(in), sizeError);
+        if (const mgl::LoadLimits limits; !sizeError && size > limits.maxBytes) {
+            mgl::Diagnostic d;
+            d.code = "mgl.schema.too_large";
+            d.message = "the input is " + std::to_string(size) + " bytes; limit is " + std::to_string(limits.maxBytes);
+            printDiagnostics(in, {d});
+            return code(mgl::cliExitCode({d}));
+        }
+    }
     int ec = 0;
     auto text = readInput(in, ec);
     if (!text) return ec;
@@ -1112,6 +1166,7 @@ int cmdFuzz(const Args& a) {
         int ec = 0;
         auto text = readInput(path, ec);
         if (!text) return ec;
+        if (const int lexExit = refuseLexFailure(path, *text)) return lexExit;
         seeds.push_back(std::move(*text));
     }
     const auto r = mgl::fuzzInputs(seeds, o);

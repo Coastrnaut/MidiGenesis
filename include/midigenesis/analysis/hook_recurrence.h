@@ -85,6 +85,21 @@ struct HookRecurrenceReport {
 };
 
 HookRecurrenceReport hookRecurrence(const Composition& c);
+
+// MG-3323 (DRAFT-03d): does each recorded theme, and the measured hook, come back in the notes? Found when a place starts
+// in a bar after the last bar of the first place (the earliest; ties: lower track); bars are the 1-based bars of the later
+// places. Tags never count: places are read from the pitches and rhythm. Contract:
+// specs/3323-mg-3323-full-review-group-draft-03d/contracts/returns.md. In hookRecurrenceJson as "returns".
+struct ReturnEntry {
+    std::string name;  // theme name, or "hook"
+    std::string kind;  // "theme" or "hook"
+    bool found = false;
+    std::vector<int> bars;              // 1-based, unique, ascending; empty when not found
+    std::vector<std::string> searched;  // section types of the song, once each, in song order
+    std::string summary;  // "found in bars 17-18", "not found; searched verse, chorus", "not found; searched the whole
+                          // song", "not checked: <reason>"
+};
+std::vector<ReturnEntry> planReturns(const Composition& c, const HookRecurrenceReport& report);
 Json hookRecurrenceJson(const Composition& c, const HookRecurrenceReport& report);
 
 // The stored mark; empty when there is none or its text cannot be read.

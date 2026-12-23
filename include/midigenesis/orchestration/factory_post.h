@@ -62,6 +62,7 @@ struct PostResult {
     int attempt = 0;
     bool ready = false;
     Json record;  // mg.factory.post/1
+    std::vector<std::string> warnings;  // MG-3912: seams inside a line or at a line end that no person has accepted
 };
 // MG-3680: the post-step computation in memory. From the reply bytes, the options' inputs (pins, catalogues, parent chart,
 // binding, coverage receipt; read and hashed here) and the attempt numbers, it gives the mg.factory.post/1 record and the

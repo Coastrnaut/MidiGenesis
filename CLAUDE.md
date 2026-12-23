@@ -75,7 +75,7 @@ Engineering plans, round folders, release, security, research register and repor
   session, "yes add it"): this replaces "never the in-app path" above. The studio may use Claude Code CLI headless mode
   as an opt-in backend that is always announced. The conditions above still hold: research's isolation flags, never
   `--bare`; refuse to start when any API-key variable is set, and log the auth mode; never read, copy or log Claude Code's
-  stored credentials or other secrets. A usage guard pauses at the configured 5-hour limit and stops at 79% of the week.
+  stored credentials or other secrets. A usage guard pauses at the configured 5-hour limit. Owner amendment 2026-12-22 (lead session: "yes remove the 79% and make it a priority for musics next build"; via the PM, decisions 338 and 341: "i dont want the 79% safeguard anymore", "it needs to run until 100%"): the 79% weekly stop is removed, and CLI sends may run until the CLI account's weekly usage reaches 100%.
   Each call records the CLI version and flags. The person consents before the first call and sees the outbound content
   and usage before each send. Owner amendment 2026-12-17 (decision 201, "Approve the plan once"; confirmed in the lead
   session, "Yes, add it"): for a factory batch the person may instead approve the exact recorded plan once (every cell's

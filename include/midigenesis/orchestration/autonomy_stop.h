@@ -2,7 +2,8 @@
 // Stop rules and anytime-quality curve (MG-761, R6-092). Contract:
 // specs/761-mg-761-stop-rules-and-anytime-quality-curve/contracts/stop-rules.md.
 // A pure stop policy for the MG-758 loop: the rules are checked before every repair iteration in the fixed order
-// satisfied, budget_requests, budget_seconds, budget_cost, budget_evaluations, patience, max_iterations, cancelled; the
+// satisfied, budget_requests, budget_seconds, budget_cost, budget_evaluations, patience, max_iterations, cancelled and
+// (MG-1958, only when set) repeat_fail; the
 // first rule that holds names the stop. Budgets read the session usage the loop passes in LoopProgress (the session's
 // injected clock; no clock read here). Patience uses the lexicographic LoopObjective (more satisfied hard checks, then
 // fewer guard violations, then a Chebyshev worst-shortfall score lower by at least the margin; a tie is no
@@ -25,12 +26,16 @@ struct StopRules {
     std::optional<int> evaluationBudget;         // >= 1 when set
     bool sessionBudget = true;                   // the session's request, time and cost limits
     const std::atomic<bool>* cancel = nullptr;   // read between iterations only
+    // MG-1958: stop after this many iterations in a row failed on the same located fault (2..64; nullopt: off). Off
+    // unless a run sets it; turning it on in a paid lane is a PM or owner run decision.
+    std::optional<int> repeatFail;
 };
 std::optional<std::string> validateStopRules(const StopRules& r);  // reason, or nullopt
 
 // The rule names in check order.
 inline constexpr const char* kStopRuleNames[] = {"satisfied",          "budget_requests", "budget_seconds", "budget_cost",
-                                                 "budget_evaluations", "patience",        "max_iterations", "cancelled"};
+                                                 "budget_evaluations", "patience",        "max_iterations", "cancelled",
+                                                 "repeat_fail"};
 
 class RuleStopPolicy : public StopPolicy {
 public:
@@ -38,6 +43,7 @@ public:
     std::string name() const override { return "rules"; }
     std::optional<std::string> stop(const LoopProgress& p) override;
     std::optional<std::string> invalid() const override { return validateStopRules(rules_); }
+    std::optional<int> repeatFailOption() const override { return rules_.repeatFail; }
     int lastImprovement() const { return lastImprovement_; }
 
 private:

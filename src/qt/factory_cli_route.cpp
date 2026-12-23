@@ -29,10 +29,12 @@ public:
         cfg.run.timeoutMs = f_.timeoutMs;
         cfg.run.idleTimeoutMs = f_.timeoutMs;  // MG-3668: the arm's wall limit is the only limit of a factory call
         cfg.run.endProcessTree = true;        // MG-3668: the call and everything it started end at the limit
+        cfg.run.endAtContinuation = !f_.allowContinuation;  // MG-3912
         cfg.run.extraEnv = f_.program.extraEnv;
         cfg.run.environmentSource = f_.program.environmentSource;  // as the studio route (test seam; default: this process)
         cfg.run.transcriptDir = QString::fromStdString(pathToUtf8(attemptDir));
         cfg.run.transcriptName = QStringLiteral("stream.jsonl");
+        cfg.run.onContinuation = onContinuation;  // MG-3930
         cfg.run.checkTransmitted = makeFactoryTransmitCheck(req);  // MG-3719: system text, blank line, request
         cfg.model = QString::fromStdString(f_.model);
         cfg.maxTokens = f_.maxTokens;
@@ -62,13 +64,19 @@ public:
             // reported, never the pinned model the provider fills in on a failure.
             o.reachedModel = cli->lastStarted();
             o.response.model = cli->lastStarted() ? cli->lastStreamModel() : std::string();
+            // MG-3930: from memory, so a file that could not be stored hides nothing
+            if (cli->lastStarted()) {
+                o.streamUnsaved = cli->lastTranscriptUnsaved();
+                o.turns = fac::assistantTurnTexts(cli->lastOutput());
+                o.facts = fac::streamFacts(cli->lastOutput());
+            }
         }
         // MG-3656 amendment 002: the stream's total_cost_usd (an estimate on a subscription, never booked) is the send's cost
         if (cell.isObject() && cell["cost_estimate_usd"].isNumber()) o.costUsdEq = cell["cost_estimate_usd"].asDouble();
         else if (cell.isObject() && cell["stream"].isObject() && cell["stream"]["cost_estimate_usd"].isNumber())
             o.costUsdEq = cell["stream"]["cost_estimate_usd"].asDouble();
-        auto stream = platform::readLimited(attemptDir / "stream.jsonl", std::size_t{64} << 20);
-        if (stream.ok()) o.turns = fac::assistantTurnTexts(stream.value());
+        if (cell.isObject() && cell["stream"]["limit"].isObject()) o.limit = cell["stream"]["limit"];  // MG-4047
+        if (cell.isObject()) o.errorKey = cell["stream"]["error_key"].asString();
         o.identity = Json(JsonObject{{"route", Json("cli")},
                                      {"mock", Json(f_.program.fake)},
                                      {"cli_version", Json(f_.program.cliVersion)},

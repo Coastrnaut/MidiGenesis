@@ -11,6 +11,7 @@
 # MG-1113: moved-paths-unread added.
 # MG-1115: reproduce-rules-readers added.
 # MG-3444: research-records added.
+# MG-1122: research-map-readers added.
 # MG-3448: search added.
 # MG-3459: note-marks added.
 # MG-1123: removed-pages added.
@@ -107,6 +108,7 @@ release-readiness
 removed-pages
 repin-cause
 reproduce-rules-readers
+research-map-readers
 research-records
 research-register
 research-review

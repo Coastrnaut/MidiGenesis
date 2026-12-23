@@ -7,6 +7,7 @@
 #include <string>
 
 #include "midigenesis/core/score.h"
+#include "midigenesis/workspace/disk_fault.h"
 
 // Manual edit autosave (MG-342). Contract: specs/342-mg-342-manual-edit-autosave/contracts/autosave.md.
 // MG-547: asynchronous store on the workspace writer thread (fix of the MG-545 drag-release measurement).
@@ -317,7 +318,7 @@ SaveBadge saveBadge(const SaveView& v) {
         case SaveState::Failed:
             b.state = BadgeState::Failed;
             b.retryOffered = true;
-            b.text = "Save failed: " + (v.error ? v.error->message : std::string("unknown error"));
+            b.text = "Save failed: " + (v.error ? personFaultText(*v.error) : std::string("unknown error"));
             if (v.saving) b.text += " (retrying...)";
             break;
     }

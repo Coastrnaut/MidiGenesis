@@ -18,6 +18,7 @@
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/cli_send_guard.h"
 #include "midigenesis/ai/factory.h"
+#include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
@@ -72,12 +73,16 @@ StructuredRequest requestFor(const Arm& arm, const std::string& text, const std:
     return r;
 }
 
-// Refusals that stop the run (FR-010): spend, credit, login or usage limits.
+// Refusals that stop the run (FR-010): spend, credit, login or usage limits. MG-4047 FR-017: decided by kind and code;
+// the words are searched only in failures without a kind of their own meaning (another provider's invalid request or
+// server error), never in our own messages (codes cli.* and factory.*), and "login" is no such word.
 bool spendLike(const ProviderFailure& f) {
     if (f.kind == FailureKind::SpendLimit || f.kind == FailureKind::Authentication) return true;
+    if (f.kind != FailureKind::InvalidRequest && f.kind != FailureKind::ServerError) return false;
+    if (f.code.rfind("cli.", 0) == 0 || f.code.rfind("factory.", 0) == 0) return false;
     std::string t = f.message + " " + f.code;
     std::transform(t.begin(), t.end(), t.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-    for (const char* w : {"usage limit", "credit balance", "spend limit", "spending limit", "usage_limit", "login"})
+    for (const char* w : {"usage limit", "credit balance", "spend limit", "spending limit", "usage_limit"})
         if (t.find(w) != std::string::npos) return true;
     return false;
 }
@@ -104,24 +109,30 @@ std::optional<UsageReading> typedInReading(const fs::path& run) {
         r.fiveHourReported = false;
         r.fiveHourPercent = 0;
     }
-    r.weeklyPercent = (*j)["weekly_percent"].asDouble(-1);
+    r.weeklyReported = (*j)["weekly_reported"].asBool(true);  // MG-3910
+    r.weeklyPercent = r.weeklyReported ? (*j)["weekly_percent"].asDouble(-1) : 0;
     r.readAt = (*j)["read_at"].asInt(0);
     r.source = (*j)["source"].asString();
     r.sendsSeen = (*j)["sends_seen"].asInt(-1);
     return r;
 }
 
-// The before/after part of a budget receipt. MG-3769: a reading without a five-hour figure records it as not reported.
+// The before/after part of a budget receipt. MG-3769, MG-3910: a figure that the reading does not have is recorded as not reported.
 Json readingJson(const UsageReading& r) {
     Json j(JsonObject{{"five_hour_percent", r.fiveHourReported ? Json(r.fiveHourPercent) : Json()},
-                      {"weekly_percent", Json(r.weeklyPercent)}, {"read_at", Json(r.readAt)}});
+                      {"weekly_percent", r.weeklyReported ? Json(r.weeklyPercent) : Json()}, {"read_at", Json(r.readAt)}});
     if (!r.fiveHourReported) j["five_hour_reported"] = Json(false);
+    if (!r.weeklyReported) j["weekly_reported"] = Json(false);
     return j;
 }
 
 UsageCheck checkUsage(const std::optional<UsageReading>& j, const Arm& arm, std::int64_t now, std::optional<std::int64_t> lastSend,
                       std::int64_t sendsStarted) {
     UsageReading r = j.value_or(UsageReading{});
+    // MG-3929 FR-014: extra usage (a reply's isUsingOverage) stops the run before anything else; no figure overrules it.
+    if (j && r.usingOverage)
+        return {"stopped", "cli.usage.extra_usage",
+                "Claude Code reported that this login is using extra usage, so further sends could cost money; the run stops"};
     if (!j || !validateUsageReading(r).ok())
         return {"paused", "factory.usage_unknown",
                 r.failureNote.empty()
@@ -132,13 +143,35 @@ UsageCheck checkUsage(const std::optional<UsageReading>& j, const Arm& arm, std:
         return {"paused", "factory.usage_stale",
                 "the usage reading is older than 10 minutes or than the last send; enter a new one (a reading is valid for 10 "
                 "minutes and not after a send); nothing was sent"};
+    // MG-3929: a shared reading (another read's or a reply's) is valid for 300 s from its source time, also after a send.
+    if (r.shared && (now - r.readAt > kUsageShareMaxAgeSeconds || r.readAt - now > 60))
+        return {"paused", "factory.usage_stale", "the shared usage reading is older than 5 minutes; nothing was sent"};
+    // MG-3929 FR-009 (Agent SDK SDKRateLimitEvent): "allowed" and "allowed_warning" go by the percentage; "rejected"
+    // for the weekly window stops, for the five-hour window pauses until its reset.
+    if (r.weeklyRejected)
+        return {"stopped", "cli.usage.weekly_stop", "Claude Code rejected the send for the weekly limit (rate-limit status rejected); the run stops"};
+    if (r.fiveHourRejected)
+        return {"paused", "cli.usage.five_hour_pause",
+                "Claude Code rejected the send for the five-hour limit; the run pauses until the five-hour reset" +
+                    (r.resetsAt > 0 ? " (" + iso(r.resetsAt) + ")" : std::string()) + "; nothing was sent"};
     if (r.weeklyPercent >= kCliWeeklyStopPercent)
-        return {"stopped", "cli.usage.weekly_stop", "weekly usage is at or above the 79% stop; the run stops"};
+        return {"stopped", "cli.usage.weekly_stop", "weekly usage is at or above the 100% stop; the run stops"};
     if (r.fiveHourReported && r.fiveHourPercent >= arm.pauseLimit)  // MG-3769: a weekly-only report has no five-hour figure
         return {"paused", "cli.usage.five_hour_pause", "five-hour usage is at or above the pause limit; nothing was sent"};
     UsageCheck ok;
     ok.reading = r;
     return ok;
+}
+
+// MG-3910: the code of the limit a valid reading has reached, "" when it is under both. Weekly first, as in checkUsage.
+std::string reachedLimit(const UsageReading& r, const Arm& arm) {
+    if (r.weeklyRejected || r.weeklyPercent >= kCliWeeklyStopPercent) return "cli.usage.weekly_full";
+    if (r.fiveHourRejected || (r.fiveHourReported && r.fiveHourPercent >= arm.pauseLimit)) return "cli.usage.five_hour_pause";
+    return "";
+}
+std::string figures(const UsageReading& r) {
+    return "five_hour=" + (r.fiveHourReported ? Json(r.fiveHourPercent).dump() : std::string("not_reported")) +
+           " weekly=" + (r.weeklyReported ? Json(r.weeklyPercent).dump() : std::string("unknown"));
 }
 
 // "YYYY-MM-DD HH:MM EST" (US Eastern standard time, UTC-5) for the quiet-window lines (MG-3675 FR-007).
@@ -162,19 +195,71 @@ std::optional<std::int64_t> lastSendStart(const fs::path& run) {
 
 }  // namespace
 
-Outcome classify(const StructuredResponse& r, int cell) {
+// MG-3912: the record's block of a continued answer (data-model.md of spec 3912).
+static Json continuationJson(const StreamFacts& f, const std::vector<std::string>& signs, const StructuredResponse& r, const Arm& arm) {
+    JsonArray why, replies;
+    for (const auto& s : signs) why.push_back(Json(s));
+    Json kept;
+    std::int64_t pieces = 0;
+    for (std::size_t i = 0; i < f.replies.size(); ++i) {
+        const StreamReply& x = f.replies[i];
+        pieces += !x.text.empty();
+        if (!x.text.empty()) kept = Json(static_cast<std::int64_t>(i + 1));
+        replies.push_back(Json(JsonObject{{"stop_reason", x.stopReason.empty() ? Json() : Json(x.stopReason)},
+                                          {"output_tokens", x.outputTokens ? Json(*x.outputTokens) : Json()},
+                                          {"text", Json(!x.text.empty())}, {"cut_off", Json(x.cutOff)},
+                                          {"text_sha256", x.text.empty() ? Json() : Json(sha256Hex(x.text))}}));
+    }
+    return Json(JsonObject{{"allowed", Json(arm.allowContinuation)}, {"signs", Json(std::move(why))},
+                           {"ended_by_factory", Json(r.failure.code == "cli.continued")},
+                           {"num_turns", f.numTurns ? Json(*f.numTurns) : Json()},
+                           {"output_tokens", f.outputTokens ? Json(*f.outputTokens) : Json()},
+                           {"max_tokens", Json(arm.maxTokens)}, {"pieces", Json(pieces)}, {"replies", Json(std::move(replies))}, {"kept", kept}});
+}
+
+Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation) {
     const std::string rerun = "factory rerun --cell " + std::to_string(cell);
     if (r.ok && r.stopReason == StopReason::Refusal)
         return {"refused_by_model", "held", "", "reword the brief (a recorded brief edit), then " + rerun};
+    // MG-3912: a continued answer is held whatever its last stop reason; other failures keep their class.
+    if (heldContinuation && (r.ok || r.failure.code == "cli.continued"))
+        return {"continued", "held", "", "Claude Code continued the reply past the output limit; read what came, then " + rerun};
+    if (r.ok && (r.stopReason == StopReason::MaxTokens || r.stopReason == StopReason::ContextWindowExceeded))
+        return {"truncated", "held", "", "the reply was cut off at the output limit; read what came, then " + rerun};
     if (r.ok && !r.text.empty()) return {"ok", "replied", "", ""};
     if (r.ok) return {"malformed", "failed", "", rerun};
     const ProviderFailure& f = r.failure;
     if (f.kind == FailureKind::Refusal) return {"refused_by_model", "held", "", "reword the brief (a recorded brief edit), then " + rerun};
-    if (spendLike(f)) return {"spend", "refused", "stop", "wait for the limit to reset or raise it, then run again"};
-    if (f.kind == FailureKind::RateLimited || f.kind == FailureKind::Overloaded) return {"rate_limit", "refused", "pause", "run again later"};
+    // MG-4047: the refused cell stays open; only a rerun sends it again.
+    const std::string again = "then " + rerun + "; factory run goes on with the cells that were not sent";
+    if (f.code == "cli.session_limit") return {"rate_limit", "refused", "pause", "wait until the session limit resets, " + again};
+    if (f.code == "cli.model_limit")
+        return {"spend", "refused", "stop", "wait until the limit of this model resets, " + again + "; runs of other models can go on"};
+    if (f.code == "cli.login") return {"spend", "refused", "stop", "log in to Claude Code again, " + again};
+    // MG-4047 FR-017: a rate limit or an overload pauses, whatever its words say
+    if (f.kind == FailureKind::RateLimited || f.kind == FailureKind::Overloaded) return {"rate_limit", "refused", "pause", "wait a while, " + again};
+    if (spendLike(f)) return {"spend", "refused", "stop", "wait for the limit to reset or raise it, " + again};
     if (f.kind == FailureKind::MalformedResponse) return {"malformed", "failed", "", rerun};
     if (f.kind == FailureKind::Timeout) return {"timeout", "uncertain", "", "the call passed its wall limit and was ended with all it started; " + rerun};
     return {"other", "failed", "", "read the record, then " + rerun};
+}
+
+std::int64_t sessionLimitUntil(const fs::path& run, std::int64_t now) {
+    std::int64_t until = 0;
+    auto pin = loadJson(run / "run.json");
+    if (!pin) return 0;
+    const auto login = cliConfigDir();
+    for (const auto& row : (*pin)["cells"].asArray()) {
+        const int n = static_cast<int>(row["number"].asInt());
+        for (int k = lastAttempt(run, n); k > 0; --k) {
+            auto rec = loadJson(attemptDir(run, n, k) / "record.json");
+            if (!rec || (*rec)["limit"]["kind"].asString() != "session") continue;
+            if ((*rec)["route_assigned"].asString() == "cli" && login.ok() && !configDirDiffers(*rec, login.value()).empty()) continue;  // MG-3911: another login's limit
+            const std::int64_t resets = (*rec)["limit"]["resets_at"].asInt(0);
+            if (resets > now && resets <= (*rec)["ended_at"].asInt(0) + kSessionLimitMaxSeconds) until = std::max(until, resets);
+        }
+    }
+    return until;
 }
 
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256, const fs::path& runDir,
@@ -329,14 +414,15 @@ Spend spendSoFar(const fs::path& runDir, double cellWorstUsdEq) {
     return sp;
 }
 
-Status writeUsage(const fs::path& runDir, double fiveHour, double weekly, std::int64_t now, bool fiveHourReported) {
-    UsageReading r{fiveHourReported ? fiveHour : 0.0, weekly, now, "entered"};
+Status writeUsage(const fs::path& runDir, double fiveHour, double weekly, std::int64_t now, bool fiveHourReported, bool weeklyReported) {
+    UsageReading r{fiveHourReported ? fiveHour : 0.0, weeklyReported ? weekly : 0.0, now, "entered"};
     if (auto v = validateUsageReading(r); !v.ok()) return v;
     if (!fs::exists(runDir / "run.json")) return Status::fail("factory.run", "not a factory run folder");
-    Json j(JsonObject{{"five_hour_percent", fiveHourReported ? Json(fiveHour) : Json()}, {"weekly_percent", Json(weekly)},
+    Json j(JsonObject{{"five_hour_percent", fiveHourReported ? Json(fiveHour) : Json()}, {"weekly_percent", weeklyReported ? Json(weekly) : Json()},
                       {"read_at", Json(now)}, {"read_at_utc", Json(iso(now))}, {"source", Json("entered")},
                       {"sends_seen", Json(startedSends(runDir))}});
     if (!fiveHourReported) j["five_hour_reported"] = Json(false);  // MG-3770: a weekly-only reading, never 0%
+    if (!weeklyReported) j["weekly_reported"] = Json(false);  // MG-3910: never sent on
     return saveJson(runDir / "usage.json", j);
 }
 
@@ -362,6 +448,44 @@ std::string consentStale(const Json& c, const std::string& planSha, const std::s
     return "";
 }
 
+Result<std::string> cliConfigDir() {
+    const std::string dir = platform::getEnv("CLAUDE_CONFIG_DIR").value_or("");
+    if (!dir.empty() && !pathFromUtf8(dir).is_absolute())
+        return Result<std::string>::fail("factory.config_dir_invalid",
+                                         "CLAUDE_CONFIG_DIR is not a full path (" + dir + "); set the full path of the login's folder; nothing was sent");
+    return dir;
+}
+
+std::string consentConfigDir(const fs::path& runDir) {
+    auto c = loadJson(runDir / "consent.json");
+    return c ? (*c)["claude_config_dir"].asString() : std::string();
+}
+
+std::string configDirDiffers(const Json& consent, const std::string& current) {
+    // Text only: "." and ".." parts, the kind of slash and a slash at the end do not count; upper and lower case does.
+    auto tidy = [](const std::string& dir) {
+        if (dir.empty()) return dir;
+        const fs::path p = pathFromUtf8(dir).lexically_normal();
+        return pathToUtf8(p.has_filename() ? p : p.parent_path());
+    };
+    const std::string approved = consent["claude_config_dir"].asString();
+    if (tidy(approved) == tidy(current)) return "";
+    auto named = [](const std::string& dir) { return dir.empty() ? std::string("no CLAUDE_CONFIG_DIR") : "CLAUDE_CONFIG_DIR " + dir; };
+    return "the plan was approved with " + named(approved) + ", but this run has " + named(current) +
+           ", which can be another login; set it back, or approve the plan for this one with "
+           "`factory consent --run DIR --plan-sha256 SHA`; nothing was sent";
+}
+
+Status checkConfigDir(const fs::path& runDir, const Arm& arm) {
+    if (arm.route != "cli") return okStatus();
+    auto dir = cliConfigDir();
+    if (!dir.ok()) return Status(dir.error());
+    auto c = loadJson(runDir / "consent.json");
+    if (!c) return okStatus();
+    const std::string why = configDirDiffers(*c, dir.value());
+    return why.empty() ? okStatus() : Status::fail("factory.config_dir_changed", why);
+}
+
 Status writeConsent(const fs::path& runDir, const std::string& planSha, std::int64_t now, const std::string& binarySha256) {
     auto pin = loadJson(runDir / "run.json");
     if (!pin) return Status::fail("factory.run", "not a factory run folder");
@@ -374,6 +498,11 @@ Status writeConsent(const fs::path& runDir, const std::string& planSha, std::int
                             {"binary_sha256", Json(binarySha256)},
                             {"accepted_at", Json(now)}, {"accepted_at_utc", Json(iso(now))}});
     if (pin->contains("caps")) consent["caps"] = (*pin)["caps"];  // MG-3656 amendment 002: the approved cap, in words
+    if (arm["route"].asString() == "cli") {  // MG-3911: which login this approval is for (path only)
+        auto dir = cliConfigDir();
+        if (!dir.ok()) return Status(dir.error());
+        if (!dir.value().empty()) consent["claude_config_dir"] = Json(dir.value());
+    }
     return saveJson(runDir / "consent.json", consent);
 }
 
@@ -413,6 +542,9 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
             s.code = r ? (*r)["code"].asString() : "";
             s.cls = r ? (*r)["class"].asString() : "";
             s.nextAction = r ? (*r)["next_action"].asString() : "";
+            s.safetyStop = r && (*r)["safety_stop"].isObject();  // MG-4119
+            if (r && (*r)["joined"]["seams"].isArray())  // MG-4182: its own group
+                for (const auto& seam : (*r)["joined"]["seams"].asArray()) s.insideLine = s.insideLine || seam["kind"].asString() == "inside_line";
             const bool recovered = fs::exists(attemptDir(runDir, s.number, s.attempt) / "recovery.json");
             if (s.state == "sending" && runnerLive && !recovered) {  // MG-3772: a live runner is sending it now
                 s.cls = "live";
@@ -448,10 +580,19 @@ Result<Json> runStatus(const fs::path& runDir, std::int64_t now, const Liveness&
     JsonArray cells;
     std::map<std::string, int> counts;
     for (const auto& s : states.value()) {
-        ++counts[s.state];
-        cells.push_back(Json(JsonObject{{"number", Json(s.number)}, {"title", Json(s.title)}, {"attempt", Json(s.attempt)},
-                                        {"state", Json(s.state)}, {"code", Json(s.code)}, {"class", Json(s.cls)},
-                                        {"next_action", Json(s.nextAction)}}));
+        ++counts[s.cls == "safety_stop" ? std::string("refused") : s.state];  // MG-4119 FR-013
+        if (s.safetyStop) ++counts["safety_stopped"];  // research 2026-12-22: every such cell counts as stopped once
+        if (s.insideLine) ++counts["joined_inside_line"];  // MG-4182: listened to first, as its own group
+        Json line(JsonObject{{"number", Json(s.number)}, {"title", Json(s.title)}, {"attempt", Json(s.attempt)},
+                             {"state", Json(s.state)}, {"code", Json(s.code)}, {"class", Json(s.cls)},
+                             {"next_action", Json(s.nextAction)}});
+        if (s.cls == "safety_stop") line["note"] = Json("stopped by Claude's safety check");
+        else if (s.cls == "safety_retried") line["note"] = Json("answered on Claude Code's own second try after Claude's safety check; waits for a person");
+        else if (s.safetyStop) line["note"] = Json("answered after Claude's safety check stopped it once (its own group in comparisons)");
+        else if (s.attempt > 0)  // MG-4119 FR-010: an older record of a safety stop is named, never rewritten
+            if (const std::string old = safetyStopOf(runDir, s.number); !old.empty())
+                line["note"] = Json("cell " + std::to_string(s.number) + ": a safety stop recorded under an older name (" + old + ")");
+        cells.push_back(std::move(line));
     }
     JsonObject c;
     for (const auto& [k, v] : counts) c[k] = Json(v);
@@ -512,6 +653,14 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         res.state = "planned";
         return res;
     }
+    // MG-4119: a request that Claude's safety check stopped is never sent again unchanged (before consent and any program).
+    if (opt.rerunCell && !safetyStopOf(run, *opt.rerunCell).empty())
+        return R::fail("factory.safety_stop_unchanged", "cell " + std::to_string(*opt.rerunCell) +
+                                                            " was stopped by Claude's safety check; it is not sent again unchanged. Write the brief "
+                                                            "differently in a new plan (a new run folder), or leave the song out.");
+    // MG-3911: before any program starts (the CLI's version check included): never another login silently.
+    if (auto s = checkConfigDir(run, arm); !s.ok()) return R(s.error());
+    const std::string configDir = arm.route == "cli" ? cliConfigDir().value() : std::string();
     auto route = resolve(arm, run);
     if (!route.ok()) return R(route.error());
     Route& rt = *route.value();
@@ -586,6 +735,26 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     std::mutex m;
     std::size_t next = 0;
     std::string halt, haltCode, haltMessage;
+    res.errorKey = opt.lastErrorKey;  // MG-4047
+    // MG-3910 (with waitForReset only): what the run waits for (a limit's code, or factory.usage_unknown while the figures are
+    // missing; "" no wait) and the last figures, when there are any.
+    std::string waitCause;
+    std::optional<UsageReading> limitReading;
+    auto shouldWait = [&] { return halt == "paused" && !waitCause.empty() && haltCode == waitCause; };
+    std::int64_t askAgainAt = 0;  // the time the reader named for its next read (0: none)
+    auto figuresMissing = [&](const std::optional<UsageReading>& r) {
+        const std::string note = r ? r->failureNote : std::string();
+        askAgainAt = r ? r->askAgainAt : 0;
+        limitReading.reset();
+        halt = "paused"; haltCode = waitCause = "factory.usage_unknown";
+        haltMessage = "the usage figures are missing" + (note.empty() ? std::string() : " (" + note + ")");
+    };
+    auto reachLimit = [&](const UsageReading& r) {
+        limitReading = r;
+        askAgainAt = 0;
+        halt = "paused"; haltCode = waitCause = reachedLimit(r, arm);
+        haltMessage = haltCode == "cli.usage.weekly_full" ? "weekly usage is at 100%" : "five-hour usage is at or above the pause limit";
+    };
     std::optional<std::int64_t> lastSend = lastSendStart(run);
     const std::int64_t sendsBefore = startedSends(run);  // FR-010: the per-send sequence starts from the folder's attempts
     bool quietWaiting = false;
@@ -596,6 +765,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         return saveJson(p, j);
     };
     const Json routeIdentity = rt.identity();
+    const bool canWait = opt.waitForReset && rt.usesSubscriptionGuard() && static_cast<bool>(opt.usage);  // MG-3910
     const std::string purpose = pin.value()["purpose"].asString("dev");
     std::string version = thisBuild().engineVersion;  // "midigenesis <version>"
     if (const auto sp = version.rfind(' '); sp != std::string::npos) version = version.substr(sp + 1);
@@ -609,6 +779,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     std::string consentReceipt = "none";  // §3: consent.receipt_id = sha256 of the consent.json bytes the run checked
     if (auto c = platform::readLimited(run / "consent.json", std::size_t{1} << 20); c.ok()) consentReceipt = "consent:" + sha256Hex(c.value());
     Json budget(JsonObject{{"receipt_id", Json("none")}, {"usage_source", Json("none")}});
+    const std::int64_t limitHold = std::max(opt.holdUntil, sessionLimitUntil(run, now()));  // MG-4047
 
     enum Gate { kStop = 0, kGo = 1, kWait = 2 };
     auto gate = [&]() -> int {  // under m: may the next send start?
@@ -626,6 +797,13 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         };
         if (held(run / "STOP")) { halt = "stopped"; haltCode = "factory.stop_file"; haltMessage = "the STOP file is set"; return kStop; }
         if (held(run / "PAUSE")) { halt = "paused"; haltCode = "factory.pause_file"; haltMessage = "the PAUSE file is set"; return kStop; }
+        if (now() < limitHold) {  // MG-4047: the session limit that a reply named has not reset yet
+            halt = "paused"; haltCode = "factory.session_limit";
+            haltMessage = "a reply named the session limit; it resets " + estTime(limitHold);
+            if (canWait) waitCause = haltCode;  // MG-3910
+            else haltMessage += "; nothing was sent, run again after that";
+            return kStop;
+        }
         if (opt.capCells && res.sends >= *opt.capCells) { halt = "paused"; haltCode = "factory.cap"; haltMessage = "the cell cap is reached"; return kStop; }
         if (usdCap > 0) {  // MG-3656 amendment 002: the planned USD-eq cap, from the records (in-flight sends at the worst case)
             const Spend sp = spendSoFar(run, usdWorst);
@@ -659,6 +837,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 appendEvent(run, now(), "consent_stale", 0, 0, "paused", why);
                 return kStop;
             }
+            if (const std::string other = arm.route == "cli" ? configDirDiffers(*c, configDir) : std::string(); !other.empty()) {
+                halt = "paused"; haltCode = "factory.config_dir_changed"; haltMessage = other;  // MG-3911: approved anew for another login
+                appendEvent(run, now(), "config_dir_changed", 0, 0, "paused", "");
+                return kStop;
+            }
             const std::int64_t seq = sendsBefore + res.sends;
             std::optional<UsageReading> reading;
             if (opt.usage) {
@@ -668,14 +851,29 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 reading = typedInReading(run);
             }
             auto u = checkUsage(reading, arm, now(), lastSend, seq);
+            if (!opt.usage && opt.usageHold) {  // MG-3929 amendment 001: typed figures never get past the stored hold
+                std::optional<Error> hold;
+                try { hold = opt.usageHold(); } catch (...) { hold = Error{"factory.usage_unknown", "the usage hold could not be checked; nothing was sent"}; }
+                if (hold) u = {hold->code == "cli.usage.extra_usage" ? "stopped" : "paused", hold->code, hold->message, UsageReading{}};
+            }
+            if (canWait && (u.code == "cli.usage.weekly_stop" || u.code == "cli.usage.five_hour_pause")) {
+                reachLimit(*reading);  // MG-3910: waited for once every going send has ended
+                return kStop;
+            }
+            if (canWait && u.code == "factory.usage_unknown" && !(reading && reading->neverAskAgain)) {
+                figuresMissing(reading);
+                return kStop;
+            }
             if (!u.halt.empty()) { halt = u.halt; haltCode = u.code; haltMessage = u.message; return kStop; }
             Json before = readingJson(u.reading);
             budget = Json(JsonObject{{"receipt_id", Json("usage:" + sha256Hex(before.dump()))}, {"usage_before", before},
                                      {"usage_source", Json(opt.usage ? (u.reading.source.empty() ? std::string("reader") : u.reading.source)
                                                                      : std::string("entered"))}});
             // owner decision 218: the /usage text is the audit source, undocumented (MG-3769: the CLI runner's reader too)
-            if (u.reading.source == "cli-usage-text" || u.reading.source == "reader")
+            if (u.reading.source == "cli-usage-text" || u.reading.source == "reader" || u.reading.source.rfind("shared-", 0) == 0 ||
+                u.reading.source == kUsageStreamSource)
                 budget["source_documented"] = Json(false);
+            if (u.reading.shared) budget["usage_shared"] = Json(true);  // MG-3929
         }
         return kGo;
     };
@@ -708,6 +906,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                       {"seed", Json(cell->seed)}, {"attempt", Json(attempt)}, {"state", Json("sending")},
                                       {"request_sha256", Json(sha256Hex(texts[cell->number]))}, {"route_identity", routeIdentity},
                                       {"started_at", Json(started)}, {"started_at_utc", Json(iso(started))}});
+                if (!configDir.empty()) rec["claude_config_dir"] = Json(configDir);  // MG-3911 (path only)
                 if (!runId.empty()) rec["run_id"] = Json(runId);  // MG-3771
                 rec["build"] = buildBlock;
                 if (auto st = orderStamp.find(cell->number); st != orderStamp.end()) rec["order"] = st->second;  // MG-3690
@@ -728,41 +927,229 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 continue;
             }
             if (!sender) sender = rt.makeSender();
+            sender->onContinuation = [&, attempt, number = cell->number](int n) {  // MG-3930
+                appendEvent(run, now(), "continuation", number, attempt, "sending", "continuation " + std::to_string(n));
+            };
             SendOutcome out = sender->send(requestFor(arm, texts[cell->number], systems.count(cell->number) ? systems.at(cell->number) : std::string()), dir);
-            const StructuredResponse& resp = out.response;
-            if (!out.rawStream.empty()) (void)saveText(dir / "stream.jsonl", out.rawStream);
-            const Outcome oc = classify(resp, cell->number);
+            const StreamFacts facts = out.facts ? *out.facts : streamFacts(out.rawStream);  // MG-3912
+            JsonArray unsaved;  // MG-3930: the files that could not be stored, with their text
+            const auto store = [&](const std::string& file, const std::string& bytes) {
+                if (!saveText(dir / file, bytes).ok()) unsaved.push_back(Json(JsonObject{{"file", Json(file)}, {"text", Json(bytes)}}));
+            };
+            if (out.streamUnsaved || (!out.rawStream.empty() && !saveText(dir / "stream.jsonl", out.rawStream).ok())) {
+                JsonArray lost;
+                for (const auto& r : facts.replies) lost.push_back(Json(r.text));
+                unsaved.push_back(Json(JsonObject{{"file", Json("stream.jsonl")}, {"replies", Json(std::move(lost))}}));
+            }
+            StructuredResponse& resp = out.response;
+            // FR-019: Claude Code gave up at the output limit. The text that came is part of a song at most.
+            bool limitReached = !resp.ok && facts.outputLimitError && resp.failure.code == "cli.error_result";
+            if (limitReached) {
+                resp.stopReason = StopReason::MaxTokens;
+                resp.text.clear();
+                for (const auto& r : facts.replies)
+                    if (!r.text.empty()) resp.text = r.text;
+                rec["limit_reached"] = Json(JsonObject{{"replies", Json(static_cast<std::int64_t>(facts.replies.size()))},
+                                                       {"output_tokens", facts.outputTokens ? Json(*facts.outputTokens) : Json()},
+                                                       {"text", Json(!resp.text.empty())},
+                                                       {"message", Json(facts.errorText)}});
+            }
+            // MG-4119: Claude's safety check comes before every continuation and output-limit rule. Claude Code's own second
+            // try is let finish; its answer is held for a person (factory.safety_retried).
+            // Research's ruling (2026-12-22) on an answer after Claude Code's own retry: held when the arm allows no
+            // continuation, or when model text came before the stop (the second try may repeat or skip something); else it
+            // is an answer with a mark (stops, retries, category) under the usual join checks, accepted by no person.
+            const bool safetyStopped = resp.failure.code == "cli.safety_stop" || (!resp.ok && facts.safetyStop && !facts.otherModel);
+            const bool afterRetry = !safetyStopped && resp.ok && facts.refusalRetries > 0;
+            const bool safetyRetried = afterRetry && (!arm.allowContinuation || facts.textBeforeRetry);
+            const bool retryLimit = limitReached && facts.refusalRetries > 0;  // FR-018: the second try met the output maximum
+            const std::vector<std::string> signs =
+                safetyStopped || safetyRetried ? std::vector<std::string>{} : continuationSigns(facts, resp, arm.maxTokens);
+            if (!signs.empty()) {
+                rec["continued"] = Json(true);  // a plain mark for every report
+                rec["continuation"] = continuationJson(facts, signs, resp, arm);
+                if (limitReached && !arm.allowContinuation) {  // Claude Code came to its own end before the factory could end it: the same answer
+                    limitReached = false;
+                    resp.failure = makeFailure(FailureKind::LimitExceeded, "cli.continued", "Claude Code continued the reply past the output limit");
+                }
+                for (std::size_t i = 0; i < facts.replies.size(); ++i)
+                    if (!facts.replies[i].text.empty())
+                        store("reply-" + std::to_string(i + 1) + ".txt", facts.replies[i].text);
+            }
+            const std::string retriedNext = std::string("Claude's safety check stopped the first answer and Claude Code tried again by itself") +
+                                            (facts.textBeforeRetry ? "; text came before the stop, so the second try may repeat or skip something" : "") +
+                                            "; read reply.txt, then accept it with factory accept-retry --cell " + std::to_string(cell->number) +
+                                            " --author NAME --reply-sha256 SHA, or leave the song out";
+            const Outcome oc = safetyStopped   ? Outcome{"safety_stop", "held", "", kSafetyStopNext}
+                               : safetyRetried ? Outcome{"safety_retried", "held", "", retriedNext}
+                               : retryLimit
+                                   ? Outcome{"safety_retry_limit_reached", "held", "",
+                                             "Claude's safety check stopped the first answer, Claude Code tried again by itself, and the second try "
+                                             "reached the output limit; the text that came is in reply.txt and is not a song. Write the brief "
+                                             "differently in a new plan, or leave this song out."}
+                               : limitReached
+                                   ? Outcome{"limit_reached", "failed", "",
+                                             std::string(resp.text.empty() ? "no text came" : "the text that came is in reply.txt; it is not a song") +
+                                                 "; the same settings may well end the same way, so choose a lower effort" +
+                                                 (arm.effort.empty() ? std::string() : " than " + arm.effort) + " in a new arm"}
+                                   : classify(resp, cell->number, !signs.empty() && !arm.allowContinuation);
             std::string state = oc.state, code;
-            if (oc.cls != "ok") {
+            std::string text = resp.text;
+            if (text.empty() && oc.cls == "continued")  // MG-3912: the process was ended before a result line
+                for (const auto& r : facts.replies)
+                    if (!r.text.empty()) text = r.text;
+            auto keepReply = [&] {  // the reply text as it came, its sha256 and its number of turns
+                store("reply.txt", text);
+                rec["reply_sha256"] = Json(sha256Hex(text));
+                std::vector<std::string> turns = out.turns.empty() && !out.rawStream.empty() ? assistantTurnTexts(out.rawStream) : out.turns;
+                rec["turns"] = Json(static_cast<std::int64_t>(std::max<std::size_t>(turns.size(), 1)));
+                return turns;
+            };
+            if (oc.cls == "safety_stop" || oc.cls == "safety_retried") {  // MG-4119: never joined; no halt and no error key
+                Json block = safetyStopJson(facts);
+                if (block.isNull())  // a route without a stream: the code alone names the stop
+                    block = Json(JsonObject{{"stopped", Json(true)}, {"category", Json("unknown")}, {"stop_reason", Json("refusal")},
+                                            {"terminal_reason", Json("")}, {"safety_stops", Json()}, {"retries", Json(0)}});
+                if (oc.cls == "safety_stop") {
+                    code = "cli.safety_stop";
+                    rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(FailureKind::Refusal))}, {"code", Json(code)},
+                                                     {"message", Json(kCliSafetyStopWords)}});
+                    text.clear();  // the model text that came before the stop, if any; Claude Code's own words are no reply
+                    for (const auto& r : facts.replies)
+                        if (!r.text.empty()) text = r.text;
+                    if (!text.empty()) (void)keepReply();
+                    block["text_kept"] = Json(!text.empty());
+                    block["incomplete"] = Json(!text.empty());
+                } else {
+                    code = "factory.safety_retried";
+                    rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(FailureKind::None))}, {"code", Json(code)},
+                                                     {"message", Json("the answer came from Claude Code's own second try after Claude's safety "
+                                                                      "check stopped the first; it counts only after a person accepts it")}});
+                    (void)keepReply();
+                    block["text_kept"] = Json(true);
+                    block["incomplete"] = Json(false);
+                    block["text_before_stop"] = Json(facts.textBeforeRetry);
+                    block["also_continued"] = Json(facts.synthetic);  // then reply.txt is only the last part; accept-retry refuses
+                }
+                rec["safety_stop"] = block;
+            } else if (oc.cls == "safety_retry_limit_reached") {  // FR-018: both reasons are named
+                code = "factory.safety_retry_limit_reached";
+                rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(resp.failure.kind))}, {"code", Json(code)},
+                                                 {"message", Json("Claude's safety check stopped the first answer; the second try of Claude Code "
+                                                                  "reached the output limit after " + std::to_string(facts.replies.size()) + " replies")}});
+                if (!text.empty()) (void)keepReply();
+                Json block = safetyStopJson(facts);
+                block["text_kept"] = Json(!text.empty());
+                block["incomplete"] = Json(!text.empty());
+                block["text_before_stop"] = Json(facts.textBeforeRetry);
+                rec["safety_stop"] = block;
+            } else if (oc.cls == "truncated") {  // MG-3912: part of a song, kept to read; its turns are not joined
+                code = "factory.reply_truncated";
+                rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(resp.failure.kind))}, {"code", Json(code)},
+                                                 {"message", Json("the reply was cut off at the output limit; it is not a finished song")}});
+                if (!text.empty()) (void)keepReply();
+            } else if (limitReached) {
+                code = "factory.reply_limit_reached";
+                rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(resp.failure.kind))}, {"code", Json(code)},
+                                                 {"message", Json("the output limit was reached after " + std::to_string(facts.replies.size()) +
+                                                                  (facts.replies.size() == 1 ? " reply" : " replies") +
+                                                                  (facts.outputTokens ? " and " + std::to_string(*facts.outputTokens) + " output tokens" : std::string()) +
+                                                                  (text.empty() ? "; no text came" : "; only part of a text came"))}});
+                if (!text.empty()) (void)keepReply();
+            } else if (oc.cls == "continued") {
+                code = "factory.cli_continued";
+                rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(resp.failure.kind))}, {"code", Json(code)},
+                                                 {"message", Json("Claude Code continued the reply past the output limit; this arm does "
+                                                                  "not allow it")}});
+                if (!text.empty()) (void)keepReply();
+            } else if (oc.cls != "ok") {
                 code = resp.failure.code.empty() ? (oc.cls == "malformed" ? std::string("factory.empty_reply") : oc.cls) : resp.failure.code;
                 rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(resp.failure.kind))}, {"code", Json(code)},
                                                  {"message", Json(resp.failure.message)}});
+                if (!out.limit.isNull()) {  // MG-4047 FR-018: the text that came before a usage limit, kept and named incomplete
+                    JsonArray files;
+                    for (std::size_t i = 0; i < facts.replies.size(); ++i)
+                        if (!facts.replies[i].text.empty()) {
+                            const std::string file = "reply-" + std::to_string(i + 1) + ".txt";
+                            if (signs.empty()) store(file, facts.replies[i].text);  // with signs it is stored above
+                            files.push_back(Json(file));
+                        }
+                    if (!files.empty()) rec["limit_text"] = Json(JsonObject{{"incomplete", Json(true)}, {"files", Json(files)}});
+                }
             } else {
-                (void)saveText(dir / "reply.txt", resp.text);
-                const std::string replySha = sha256Hex(resp.text);
-                rec["reply_sha256"] = Json(replySha);
-                std::vector<std::string> turns = out.turns.empty() && !out.rawStream.empty() ? assistantTurnTexts(out.rawStream) : out.turns;
-                rec["turns"] = Json(static_cast<std::int64_t>(std::max<std::size_t>(turns.size(), 1)));
-                Join j = turns.size() > 1 ? joinTurns(turns) : Join{};
-                if (turns.size() > 1 && (j.joined || !j.resolved)) {  // FR-011: flagged; the raw reply stays as it came
+                const std::vector<std::string> turns = keepReply();
+                const std::string replySha = rec["reply_sha256"].asString();
+                // MG-3912: the texts of an allowed continuation are joined only when that needs no guess
+                Join j = !signs.empty() ? joinContinued(facts.replies, opt.dialect) : turns.size() > 1 ? joinTurns(turns) : Join{};
+                if (!signs.empty()) {
+                    rec["continuation"]["rule"] = Json(j.rule);
+                    JsonArray aside;
+                    for (int n : j.setAside) aside.push_back(Json(n));
+                    if (!aside.empty()) rec["continuation"]["set_aside"] = Json(std::move(aside));
+                    j.joined = j.joined || (j.resolved && j.text != text);  // the result line held only a part of the last reply
+                } else if (j.rule == "restart") {  // MG-4199 FR-005: a run without allow_continuation has no continuation part
+                    JsonArray aside;
+                    for (int n : j.setAside) aside.push_back(Json(n));
+                    rec["restart"] = Json(JsonObject{{"set_aside", Json(std::move(aside))}});
+                    j.joined = j.text != text;
+                }
+                if (j.resolved && j.joined)  // MG-3912 FR-030: a joined text that cannot be read as a chart is held
+                    if (const std::string why = joinedChartProblem(j, opt.dialect); !why.empty()) {
+                        j.resolved = false;
+                        j.unresolvedNote = why;
+                    }
+                if ((turns.size() > 1 || !signs.empty()) && (j.joined || !j.resolved)) {  // FR-011: flagged; the raw reply stays as it came
                     if (!j.resolved) {
                         state = "held";
                         code = "factory.seam_unresolved";
                         rec["joined"] = Json(JsonObject{{"resolved", Json(false)}, {"note", Json(j.unresolvedNote)}});
                     } else {
-                        (void)saveText(dir / "joined.txt", j.text);
+                        store("joined.txt", j.text);
                         JsonArray seams;
-                        for (const auto& s : j.seams) seams.push_back(Json(JsonObject{{"kind", Json(s.kind)}, {"note", Json(s.note)}}));
+                        for (const auto& s : j.seams) {
+                            Json seam(JsonObject{{"kind", Json(s.kind)}, {"note", Json(s.note)}});
+                            if (s.line > 0) seam["line"] = Json(s.line);
+                            if (!s.removed.empty()) seam["removed"] = Json(s.removed);
+                            if (!s.reading.empty()) {  // MG-4182: a seam inside a line decided by the two readings
+                                seam["reading"] = Json(s.reading);
+                                seam["reason"] = Json(s.reason);
+                                seam["before"] = Json(s.before);
+                                seam["after"] = Json(s.after);
+                            }
+                            seams.push_back(std::move(seam));
+                        }
                         rec["joined"] = Json(JsonObject{{"resolved", Json(true)}, {"sha256", Json(sha256Hex(j.text))},
                                                         {"parent_sha256", Json(replySha)}, {"seams", Json(seams)},
                                                         {"actor", Json(actor)}});
+                        if (j.barRule) rec["joined"]["bar_rule"] = Json(true);
                     }
                 }
             }
+            if (afterRetry && !safetyRetried) {  // an answer with a mark; its own group in every comparison of arms
+                Json block = safetyStopJson(facts);
+                block["text_before_stop"] = Json(false);
+                rec["safety_stop"] = block;
+            }
+            if (!unsaved.empty()) rec["unsaved"] = Json(unsaved);
+            const bool heldUnsaved = !unsaved.empty() && (state == "replied" || state == "held");  // MG-3912 FR-020
+            if (heldUnsaved) {
+                state = "held";
+                code = "factory.reply_unsaved";
+                rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(FailureKind::None))}, {"code", Json(code)},
+                                                 {"message", Json("the reply came, but the run folder did not take every file; the text is in this record (unsaved)")}});
+            }
+            if (!signs.empty() && oc.cls != "ok")
+                rec["continuation"]["rule"] = Json(oc.cls == "continued" ? "not_allowed" : oc.cls == "truncated" ? "last_reply_cut_off" : limitReached ? "limit_reached" : "failed");
             rec["class"] = Json(oc.cls);
-            rec["next_action"] = Json(state == "held" && oc.cls == "ok"
-                                          ? "read joined turns by hand or factory rerun --cell " + std::to_string(cell->number)
-                                          : oc.nextAction);
+            if (!out.limit.isNull()) rec["limit"] = out.limit;  // MG-4047: which limit, and when it resets
+            rec["next_action"] = Json(heldUnsaved ? "make room on the disk; the text is in this attempt's record.json (unsaved); factory rerun --cell " +
+                                                         std::to_string(cell->number) + " sends the song again and is paid again"
+                                      : state == "held" && oc.cls == "ok"
+                                          ? (signs.empty() ? "read joined turns by hand or factory rerun --cell " : "read the seam, then factory accept-join --cell " + std::to_string(cell->number) + " or factory rerun --cell ") + std::to_string(cell->number)
+                                          : rec["limit_text"].isObject()
+                                              ? oc.nextAction + "; the text that came before the limit is in " + rec["limit_text"]["files"].asArray()[0].asString() +
+                                                    ", an incomplete song"
+                                              : oc.nextAction);
             const std::int64_t ended = now();
             rec["state"] = Json(state);
             rec["code"] = Json(code);
@@ -777,20 +1164,33 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             rec["ended_at"] = Json(ended);
             rec["ended_at_utc"] = Json(iso(ended));
             bool settled = true;
+            std::optional<UsageReading> after;
             if (rt.usesSubscriptionGuard()) {  // MG-3675 FR-004: settle the budget receipt with an after-send reading
-                std::optional<UsageReading> after;
-                if (opt.usage) {  // the typed-in reading never settles: it is not valid after a send
+                // MG-3929: the reply's own rate-limit event first (no usage read), else a reading as before.
+                // The Claude Code route writes the stream itself (stream.jsonl in the attempt folder) and leaves rawStream empty.
+                if (opt.usageFromReply) {
+                    std::string stream = out.rawStream;
+                    if (stream.empty())
+                        if (auto t = platform::readLimited(dir / "stream.jsonl", std::size_t{64} << 20); t.ok()) stream = t.value();
+                    if (!stream.empty()) {
+                        try { after = opt.usageFromReply(stream); } catch (...) { after.reset(); }
+                    }
+                }
+                if (!after && opt.usage) {  // the typed-in reading never settles: it is not valid after a send
                     try { after = opt.usage(); } catch (...) { after.reset(); }
                 }
                 settled = after && validateUsageReading(*after).ok();
                 Json b = rec["budget"];
                 b["usage_after"] = settled ? readingJson(*after) : Json();
                 b["settled"] = Json(settled);
+                if (settled) b["usage_after_source"] = Json(after->source);  // MG-3929
                 rec["budget"] = b;
             }
-            rec["bench"] = benchPart(arm, rt.name(), routeIdentity["cli_version"].asString(arm.cliVersion), opt.programSha256, state,
+            rec["bench"] = benchPart(arm, rt.name(), routeIdentity["cli_version"].asString(arm.cliVersion), opt.programSha256, heldUnsaved ? "failed" : state,
                                      oc.cls, out.identity,
                                      out.reachedModel.value_or(!resp.model.empty() || resp.usage.reported));  // MG-3526, MG-3719
+            if (!signs.empty()) rec["bench"]["continued"] = Json(true);  // MG-3912
+            if (rec["safety_stop"].isObject()) rec["bench"]["safety_stop"] = Json(true);  // MG-4119: stopped once, whatever the second try did
             const Status saved = writeRecord(dir / "record.json", rec);  // before display (FR-005)
             std::lock_guard<std::mutex> lock(m);
             if (!saved.ok()) { halt = "stopped"; haltCode = saved.error().code; haltMessage = "the record could not be rewritten"; }
@@ -801,17 +1201,61 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                           {"code", Json(code)}}).dump());
             // A spend stop outranks a pause another worker set meanwhile (a used-up reading, a cap): the run stops.
             if (!oc.runEffect.empty() && (halt.empty() || (halt == "paused" && oc.runEffect != "pause"))) {
-                if (oc.runEffect == "pause") {
+                const std::string at = "cell " + std::to_string(cell->number) + ": " + resp.failure.message;
+                const std::string stays = "; the cell stays open and is sent again only by factory rerun";
+                const bool loginLimit = code == "cli.usage_limit" || code == "cli.session_limit" || code == "cli.weekly_limit";
+                const bool more = next < work.size();  // MG-3910: with no song left to send there is nothing to wait for
+                if (canWait && more && loginLimit && settled && !reachedLimit(*after, arm).empty()) {
+                    if (halt.empty()) reachLimit(*after);  // MG-3910: this cell stays refused; the wait is for the others
+                } else if (canWait && more && loginLimit && !settled && !(after && after->neverAskAgain)) {
+                    if (halt.empty()) figuresMissing(after);
+                } else if (code == "cli.session_limit") {  // MG-4047: the halt names the limit
+                    halt = "paused"; haltCode = "factory.session_limit";
+                    haltMessage = at + "; the run pauses" + stays;
+                } else if (code == "cli.weekly_limit" || code == "cli.credit_limit") {
+                    halt = "stopped"; haltCode = code == "cli.weekly_limit" ? "factory.weekly_limit" : "factory.credit_limit";
+                    haltMessage = at + "; the run stops" + stays;
+                    if (out.limit["resets_at"].isNumber())  // MG-4047 FR-018: the reset time of the event, not of the words
+                        haltMessage += "; the limit resets at " + iso(out.limit["resets_at"].asInt());
+                } else if (code == "cli.model_limit") {
+                    halt = "stopped"; haltCode = "factory.model_limit";
+                    haltMessage = at + "; the run stops" + stays + "; runs of other models can go on";
+                    res.modelLimit = out.limit["model"].asString();
+                    if (res.modelLimit.empty()) res.modelLimit = arm.model;
+                } else if (code == "cli.login") {
+                    halt = "stopped"; haltCode = "factory.login";
+                    haltMessage = at + "; the run stops; log in again" + stays;
+                } else if (code == "cli.overload") {
+                    halt = "paused"; haltCode = "factory.overload";
+                    haltMessage = at + "; the run pauses; run again later" + stays;
+                } else if (oc.runEffect == "pause") {
                     halt = "paused"; haltCode = "factory.rate_limited";
-                    haltMessage = "cell " + std::to_string(cell->number) + " was rate limited; the run pauses (no switch)";
+                    haltMessage = "cell " + std::to_string(cell->number) + " was rate limited" + (code == "cli.rate_limited" ? "; " + resp.failure.message : std::string()) +
+                                  "; the run pauses (no switch)";
                 } else {
                     halt = "stopped"; haltCode = "factory.spend_refusal";
                     haltMessage = "cell " + std::to_string(cell->number) + ": " + code + ": the run stops";
                 }
             }
+            // MG-3930: no further paid send into this folder. After a model limit an interleave would go on with other arms.
+            if (!unsaved.empty() && (halt.empty() || halt == "paused" || haltCode == "factory.model_limit")) {
+                halt = "stopped"; haltCode = "factory.reply_unsaved";
+                haltMessage = "cell " + std::to_string(cell->number) + ": " + unsaved.front()["file"].asString() +
+                              " could not be stored; its text is in the attempt's record.json; the run stops";
+            }
+            // MG-4047: the same unknown error twice in a row is no accident of one cell; a new wording never fails a whole plan.
+            const std::string errorKey = code == "cli.error_result" ? out.errorKey : std::string();
+            if (!errorKey.empty() && errorKey == res.errorKey && halt.empty()) {
+                halt = "stopped"; haltCode = "factory.repeated_error";
+                haltMessage = "cell " + std::to_string(cell->number) + " ended with the same unknown error as the cell before it; the run stops; "
+                              "read stream.jsonl in the attempt folder, then rerun the failed cells";
+            }
+            res.errorKey = errorKey;
             if (!settled) {
                 appendEvent(run, now(), "unsettled", cell->number, attempt, "paused", "factory.usage_unsettled");
-                if (halt.empty()) {
+                if (canWait && next < work.size() && !(after && after->neverAskAgain)) {  // MG-3910: the run waits until the figures are back
+                    if (halt.empty()) figuresMissing(after);
+                } else if (halt.empty() || shouldWait()) {
                     halt = "paused"; haltCode = "factory.usage_unsettled";
                     haltMessage = "cell " + std::to_string(cell->number) + ": no after-send usage reading settled its budget; enter a "
                                   "reading with `factory usage`, then run again";
@@ -819,17 +1263,148 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             }
         }
     };
-    {
+    auto sendRound = [&] {
         const int n = std::min<int>(opt.jobs, static_cast<int>(std::max<std::size_t>(work.size(), 1)));
         std::vector<std::thread> threads;
         for (int i = 0; i < n; ++i) threads.emplace_back(worker);
         for (auto& t : threads) t.join();
-    }
+    };
+
+    // MG-3910: waits until usage is under both limits. True: go on with the unsent cells. False: halt says why not. Only
+    // the runner's own thread is here (every worker has ended), so nothing is sent while it waits.
+    auto waitForReset = [&]() -> bool {
+        const std::int64_t since = now(), until = since + opt.resetMaxWaitSeconds;
+        // MG-4047: usage is not read before a session limit's own reset time
+        // One interval later, or at the time that the reader named; an earlier question would only get the same answer.
+        const auto oneLater = [&](std::int64_t from) { return askAgainAt > from ? askAgainAt : from + opt.resetPollSeconds; };
+        std::int64_t nextPoll = std::max({oneLater(since), opt.holdUntil, sessionLimitUntil(run, since)});
+        const std::string before = limitReading ? figures(*limitReading) : std::string("unknown");
+        std::optional<UsageReading> last = limitReading;  // empty while the figures are missing
+        int polls = 0, missing = haltCode == "factory.usage_unknown" ? 1 : 0, notOurs = 0;
+        const std::string every = opt.resetPollSeconds % 60 == 0 ? std::to_string(opt.resetPollSeconds / 60) + " minutes"
+                                                                 : std::to_string(opt.resetPollSeconds) + " seconds";
+        std::string message = "; nothing is sent while the run waits for the reset. The usage report is read every " + every + " until " +
+                              iso(until) + " at the latest";
+        if (auto c = loadJson(run / "consent.json")) {  // FR-012
+            const std::int64_t ends = (*c)["accepted_at"].asInt(0) + opt.consentMaxAgeSeconds;
+            if (ends < until)
+                message += ". The consent holds until " + iso(ends) + "; approve the same plan again with `factory consent` if the "
+                           "reset comes later";
+        }
+        auto show = [&] {
+            (void)saveJson(run / "status.json",
+                           Json(JsonObject{{"state", Json("paused")}, {"code", Json(haltCode)}, {"message", Json(haltMessage + message)},
+                                           {"updated_at", Json(now())}, {"attended", Json(opt.attended)},
+                                           {"waiting", Json(JsonObject{{"since", Json(since)}, {"since_utc", Json(iso(since))},
+                                                                       {"next_poll_at", Json(nextPoll)}, {"next_poll_at_utc", Json(iso(nextPoll))},
+                                                                       {"until", Json(until)}, {"until_utc", Json(iso(until))},
+                                                                       {"polls", Json(polls)}, {"figures_missing", Json(missing)},
+                                                                       {"five_hour_percent", last && last->fiveHourReported ? Json(last->fiveHourPercent) : Json()},
+                                                                       {"weekly_percent", last && last->weeklyReported ? Json(last->weeklyPercent) : Json()}})}}));
+        };
+        auto end = [&](const char* state, const std::string& code, const std::string& why) {
+            halt = state; haltCode = code; haltMessage = why;
+            appendEvent(run, now(), "reset_wait_end", 0, 0, state, code);
+            return false;
+        };
+        auto present = [](const fs::path& p) {
+            std::error_code ec;
+            return fs::exists(p, ec);
+        };
+        appendEvent(run, since, "reset_wait", 0, 0, "paused", haltCode);
+        show();
+        if (opt.print) opt.print(Json(JsonObject{{"waiting", Json(haltCode)}, {"message", Json(haltMessage + message)}}).dump());
+        while (true) {
+            // A lock file that cannot be read once (another program looking at it) is not a takeover: two looks in a row.
+            notOurs = ownsRunnerLock(run, owner) ? 0 : notOurs + 1;
+            if (superseded || notOurs >= 2) {
+                superseded = true;
+                return end("stopped", "factory.runner_superseded", "another runner took this run folder over; this runner sends nothing more");
+            }
+            if (present(run / "STOP")) return end("stopped", "factory.stop_file", "the STOP file is set");
+            if (present(run / "PAUSE")) return end("paused", "factory.pause_file", "the PAUSE file is set");
+            const bool quiet = !opt.quietDir.empty() && (present(opt.quietDir / "QUIET") || present(opt.quietDir / "gate.lock"));
+            if (notOurs == 0 && !quiet && now() >= nextPoll) {
+                std::optional<UsageReading> r;
+                try { r = opt.usage(); } catch (...) { r.reset(); }
+                ++polls;
+                if (r && r->usingOverage) {  // MG-3929 FR-014: further sends could cost money; no figure overrules it
+                    appendEvent(run, now(), "reset_poll", 0, 0, "paused", "extra_usage");
+                    return end("stopped", "cli.usage.extra_usage",
+                               "Claude Code reported that this login is using extra usage, so further sends could cost money; the run stops");
+                }
+                if (!r || !validateUsageReading(*r).ok()) {
+                    appendEvent(run, now(), "reset_poll", 0, 0, "paused", "no_reading");
+                    if (!r || !r->neverAskAgain) {  // FR-015: still paused, asked again one interval later
+                        ++missing;
+                        last.reset();
+                        figuresMissing(r);
+                        nextPoll = oneLater(now());
+                        show();
+                        continue;
+                    }
+                    return end(  // FR-006: a refusal of the reader is never asked again
+                        "paused", "factory.usage_unknown",
+                               "no valid usage reading" + (r && !r->failureNote.empty() ? ": " + r->failureNote : std::string()) +
+                                   "; the wait for the reset ended; no further usage reading is made; nothing was sent");
+                }
+                last = *r;
+                missing = 0;
+                appendEvent(run, now(), "reset_poll", 0, 0, "paused", figures(*last));
+                nextPoll = now() + opt.resetPollSeconds;
+                if (!ownsRunnerLock(run, owner)) continue;  // taken over during the reading: looked at again above
+                if (reachedLimit(*last, arm).empty()) {
+                    if (present(run / "STOP") || present(run / "PAUSE")) continue;  // set during the reading: ended above
+                    auto onDisk = loadJson(run / "run.json");  // FR-007: the plan and the consent, again
+                    if (!onDisk || planSha256(*onDisk) != res.planSha256)
+                        return end("paused", "factory.plan_changed",
+                                   "usage has reset, but the recorded plan (run.json) is not the one this run started with; nothing was sent");
+                    auto c = loadJson(run / "consent.json");
+                    const std::string why = c ? consentStale(*c, res.planSha256, routeIdentity["cli_version"].asString(), opt.programSha256,
+                                                             now(), opt.consentMaxAgeSeconds)
+                                              : std::string("plan");
+                    if (!why.empty()) {
+                        appendEvent(run, now(), "consent_stale", 0, 0, "paused", why);
+                        return end("paused", "consent.stale",
+                                   "usage has reset, but the consent no longer covers a send (" + why + "); read the plan and approve it "
+                                   "again with `factory consent --run DIR --plan-sha256 SHA`, then run again; nothing was sent");
+                    }
+                    if (const std::string other = arm.route == "cli" ? configDirDiffers(*c, configDir) : std::string(); !other.empty()) {
+                        appendEvent(run, now(), "config_dir_changed", 0, 0, "paused", "");  // MG-3911
+                        return end("paused", "factory.config_dir_changed", "usage has reset, but " + other);
+                    }
+                    if (auto bytes = platform::readLimited(run / "consent.json", std::size_t{1} << 20); bytes.ok())
+                        consentReceipt = "consent:" + sha256Hex(bytes.value());  // FR-012: possibly approved again during the wait
+                    appendEvent(run, now(), "reset_resume", 0, 0, "running",
+                                "since=" + iso(since) + " before: " + before + " after: " + figures(*last));
+                    (void)saveJson(run / "status.json", Json(JsonObject{{"state", Json("running")}, {"started_at", Json(now())},
+                                                                        {"attended", Json(opt.attended)}}));
+                    if (opt.print)
+                        opt.print(Json(JsonObject{{"resumed", Json(true)},
+                                                  {"message", Json("usage is under the limits (" + figures(*last) + "); going on with the unsent cells")}}).dump());
+                    halt.clear(); haltCode.clear(); haltMessage.clear();
+                    limitReading.reset();
+                    waitCause.clear();
+                    return true;
+                }
+                reachLimit(*last);
+                show();
+            }
+            if (now() >= until)
+                return end("paused", "factory.reset_wait_expired",
+                           "the longest wait passed without a usage reset; run the same command to wait again; nothing was sent");
+            std::this_thread::sleep_for(std::chrono::milliseconds(std::max(1, opt.resetTickMs)));
+        }
+    };
+    do {
+        sendRound();
+    } while (shouldWait() && waitForReset());
 
     auto states = cellStates(run);
+    if (!states.ok() && halt.empty()) return R(states.error());
     int open = 0;
-    for (const auto& s : states.value())
-        if (s.state == "pending" || s.state == "uncertain" || s.state == "failed") ++open;
+    for (const auto& s : states.ok() ? states.value() : std::vector<CellState>{})  // MG-3910: run.json may be gone after a wait
+        if (s.state == "pending" || s.state == "uncertain" || s.state == "failed" || s.state == "refused") ++open;  // MG-4047: refused
     if (!halt.empty()) {
         res.state = halt;
         res.code = haltCode;
@@ -855,7 +1430,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     } else {
         res.state = "incomplete";
         res.code = "factory.uncertain";
-        res.message = std::to_string(open) + " cells are pending, uncertain or failed; rerun them only with `factory rerun`";
+        res.message = std::to_string(open) + " cells are pending, uncertain, refused or failed; rerun them only with `factory rerun`";
         res.exitCode = 3;
     }
     if (superseded) {  // FR-002: the new owner keeps the folder's status; this runner only logs its end
@@ -904,10 +1479,12 @@ Status writeRunEnvelope(const Arm& arm, const RunOptions& opt, const Json& route
         cells.push_back(Json(JsonObject{{"cell", Json(std::to_string(row["number"].asInt()))}, {"title", row["title"]}, {"parent_sha256", Json("")}}));
     for (const auto& s : states.value()) {
         std::string state = "pending", code = s.code;
+        bool continued = false;  // MG-3912: the outcome's reason says so
         JsonArray out;
         if (s.state == "replied") {
             state = "delivered";
             if (auto r = loadJson(attemptDir(run, s.number, s.attempt) / "record.json")) {
+                continued = (*r)["continued"].asBool(false);
                 const std::string joined = (*r)["joined"]["sha256"].asString();
                 out.push_back(Json(joined.empty() ? (*r)["reply_sha256"].asString() : joined));
             }
@@ -920,7 +1497,7 @@ Status writeRunEnvelope(const Arm& arm, const RunOptions& opt, const Json& route
         }
         if (state == "pending") code.clear();
         outcomes.push_back(Json(JsonObject{{"cell", Json(std::to_string(s.number))}, {"state", Json(state)}, {"code", Json(code)},
-                                           {"reason", Json(s.state == "held" || s.state == "uncertain" ? s.state : std::string())},
+                                           {"reason", Json(s.state == "held" || s.state == "uncertain" ? s.state : continued ? std::string("continued") : std::string())},
                                            {"attempt", Json(s.attempt)}, {"output_sha256", Json(out)}, {"alias_of", Json("")}}));
     }
     bool anyOpen = false;

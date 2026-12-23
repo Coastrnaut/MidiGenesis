@@ -3,6 +3,10 @@
 #include "midigenesis/ai/privacy_summary.h"
 
 #include <algorithm>
+#include <map>
+#include <set>
+
+#include "midigenesis/ai/context_scope.h"
 
 namespace mg::ai {
 
@@ -45,6 +49,7 @@ PrivacySummary describeWhatIsSent(const PrivacySummaryInput& in) {
             "Sent: a musical summary of the song (tempo, meter, key, sections with bars, energy and chords, and per track its role, "
             "note count and pitch range) plus the instructions of the task.",
             true);
+        if (in.importedMaterial) add("send_rights", kSendRightsStatement, false);  // MG-2356
         if (in.statisticsOnlyRoleTools) add("content_scope", kStatisticsOnlyStatement, false);  // MG-1227
         // MG-1196: the command-line critic sends the plan itself, so the three "not sent" lines name that exception.
         const bool localServer = in.provider == ProviderKind::LocalCompatible && !in.remote;
@@ -80,6 +85,7 @@ PrivacySummary describeWhatIsSent(const PrivacySummaryInput& in) {
         false);
     const auto d = retentionDisclosure(in.provider, in.remote);
     add("retention", d.summary, false);
+    add("retention_control", d.controlledBy, false);  // MG-2355: who controls what the recipient keeps
     s.retentionFacts = d.facts;
     s.retentionSource = d.sourceUrl;
     s.retentionCheckedOn = d.checkedOn;
@@ -94,6 +100,49 @@ std::string privacySummaryText(const PrivacySummary& s) {
         for (const auto& f : s.retentionFacts) out += "  - " + f + "\n";
     }
     return out;
+}
+
+std::vector<std::string> noticeStaleIds(const PrivacySummary& shown, const PrivacySummaryInput& current) {
+    const PrivacySummary now = describeWhatIsSent(current);
+    std::map<std::string, const PrivacyStatement*> old;
+    for (const auto& st : shown.statements) old[st.id] = &st;
+    std::vector<std::string> out;
+    std::set<std::string> seen;
+    for (const auto& st : now.statements) {
+        seen.insert(st.id);
+        auto it = old.find(st.id);
+        if (it == old.end() || it->second->text != st.text || it->second->sent != st.sent) out.push_back(st.id);
+    }
+    for (const auto& st : shown.statements)
+        if (!seen.count(st.id)) out.push_back(st.id);
+    if (shown.recipient != now.recipient || shown.leavesComputer != now.leavesComputer) out.push_back("recipient_header");
+    if (shown.retentionFacts != now.retentionFacts || shown.retentionSource != now.retentionSource ||
+        shown.retentionCheckedOn != now.retentionCheckedOn)
+        out.push_back("retention_facts");
+    return out;
+}
+
+std::vector<std::string> noticeDisclosureGaps(const PrivacySummary& notice, std::string_view summaryText) {
+    std::string composition, title;
+    for (const auto& st : notice.statements) {
+        if (st.id == "score_context") composition = st.text;
+        if (st.id == "title") title = st.text;
+    }
+    auto names = [&composition](const char* word) { return composition.find(word) != std::string::npos; };
+    std::vector<std::string> gaps;
+    for (const auto& row : summaryContextFields(summaryText)) {
+        if (row.count <= 0) continue;
+        bool ok = true;
+        if (row.field == "tempo") ok = names("tempo");
+        else if (row.field == "metre") ok = names("meter");
+        else if (row.field == "key") ok = names("key");
+        else if (row.field == "sections") ok = names("sections");
+        else if (row.field == "chords") ok = names("chords");
+        else if (row.field == "track_summaries") ok = names("per track");
+        else if (row.field == "title") ok = title.rfind("Sent:", 0) == 0;
+        if (!ok) gaps.push_back(row.field);
+    }
+    return gaps;
 }
 
 }  // namespace mg::ai

@@ -843,8 +843,11 @@ QString LayeredRollWidget::guideText() const {
 
 void LayeredRollWidget::setEditScope(const EditScope& scope) {
     cancelGesture();  // MG-421: a scope change ends a drag (pre-press selection restored, selectionChanged emitted)
+    const std::vector<StableId> before = gesture_.selectedIds();
     gesture_.setScope(scope);
     syncPickList();
+    // MG-4127: notes outside the new scope were dropped; say so, so the shared selection and the inspector follow.
+    const bool dropped = gesture_.selectedIds() != before;
     if (scope.empty()) {
         const QString why = scope.excluded.empty() ? QStringLiteral("no_active") : QString::fromStdString(scope.excluded.front().reason);
         modeText_ = tr("Nothing can be edited (%1).").arg(why);
@@ -859,6 +862,10 @@ void LayeredRollWidget::setEditScope(const EditScope& scope) {
     if (gesture_.tool() == RollTool::Draw)
         modeText_ += QLatin1Char(' ') + tr("Draw tool: click to add a note to track %1.").arg(gesture_.activeTrack());
     updateAccessibleText();
+    if (dropped) {
+        statusText_ = selectionText();
+        emit selectionChanged();
+    }
 }
 
 void LayeredRollWidget::setScopeDescription(const QString& text) {

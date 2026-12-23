@@ -82,6 +82,24 @@ std::string describeNote(const NoteItem& n, const NoteWording& w, const NoteStat
     return s;
 }
 
+RegionLockState regionLockState(const std::vector<RegionLock>& locks, const NoteItem& n) {
+    RegionLockState out;
+    const Tick end = n.start + std::max<Tick>(n.duration, 1);
+    const RegionLock* best = nullptr;
+    for (const auto& l : locks) {  // stored sorted by id
+        if (!(l.kinds & kRegionNotes) || !regionLockCovers(l, n.trackId)) continue;
+        if (!(n.start < l.end && end > l.start)) continue;
+        if (!best || (l.aspect == "all" && best->aspect != "all")) best = &l;
+        if (best->aspect == "all") break;
+    }
+    if (!best) return out;
+    out.protects = true;
+    out.full = best->aspect == "all";
+    const char* what = best->aspect == "time" ? "start and length locked" : best->aspect == "edit" ? "pitch and velocity locked" : "locked";
+    out.words = std::string(what) + " by a region lock: " + best->reason;
+    return out;
+}
+
 AccessibleNoteList accessibleNotes(const Scene& scene, const LayerOrder& order, const Viewport& vp, const EditScope& scope,
                                    const std::vector<StableId>& selected, StableId cursor, std::size_t cap) {
     AccessibleNoteList out;

@@ -295,6 +295,7 @@ std::vector<DiagnosticSeed> buildSeeds() {
       "\"patches\":[{\"track\":\"T\",\"from\":1,\"to\":1,\"ops\":[{\"op\":\"{v}\"}]}]}",
       {"velocity", "note", "cc", "bend"}, "/patches/0/ops/0", "{v}");
     S("mgl.patch.region", "plan", "SECTION A 4 BARS\nTRACK T { ROLE lead }\nPATCH TRACK T BARS <<{v}>> { CLEAR }", {"3..1", "4..2", "0..1"});
+    S("mgl.patch.beyond_song", "plan", "SECTION A 4 BARS\nTRACK T { ROLE lead }\nPATCH TRACK T BARS <<{v}>> { CLEAR }", {"5..5", "9..9", "12..14"});  // MG-1716
     S("mgl.patch.unknown_track", "plan", "SECTION A 4 BARS\nTRACK T { ROLE lead }\nPATCH TRACK <<{v}>> BARS 1..1 { CLEAR }", {"X", "MEL", "LEAD"});
     S("mgl.patch.outside_region", "plan", "SECTION A 4 BARS\nTRACK T { ROLE lead }\nPATCH TRACK T BARS 1..1 { <<NOTE>> G4 AT BAR {v} BEAT 1 LENGTH 1/4 }", {"2", "3", "4"}, {}, "-");
     S("mgl.patch.overlap", "plan",

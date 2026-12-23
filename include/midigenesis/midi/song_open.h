@@ -24,6 +24,9 @@ inline constexpr const char* kTracksLeftOut = "import.tracks_left_out";
 inline constexpr const char* kBytesLeftOut = "import.bytes_left_out";
 // MG-1604: for how many notes the release velocity was not kept (ImportReport::releaseVelocities).
 inline constexpr const char* kReleaseVelocity = "import.release_velocity";
+// MG-2742 (R-IDEA-23002): which of tempo, time signature and key signature the file does not set at tick 0, so the import
+// assumed 120 qpm, 4/4 and no key (only with OpenOptions::noteDefaults).
+inline constexpr const char* kDefaultsAssumed = "import.defaults_assumed";
 // Whether a report line comes from opening the file (the codes above), in contrast to a warning about its events.
 bool isOpenNote(const std::string& code);
 inline constexpr int kBassBelowPitch = 48;  // the middle pitch of the line is below C3
@@ -39,6 +42,8 @@ struct OpenOptions {
     bool lenient = false;  // MG-1604: read a damaged file as far as possible (readSmfLenient) and count what was lost
     bool estimate = false;  // MG-1602: fill missing sections and chords with a guess (analysis::estimateImportedForm)
     bool keepReleaseVelocity = false;  // MG-3556: ImportOptions::keepReleaseVelocity (the person's own imports only)
+    bool acceptMissingEot = false;  // MG-2742: ReadLimits::acceptMissingEot (the person's own imports only): import.missing_eot
+    bool noteDefaults = false;      // MG-2742: add kDefaultsAssumed when tempo, meter or key are not set at tick 0
 };
 
 // readFileBytes, but a file that is too large is refused with its size and the limit.

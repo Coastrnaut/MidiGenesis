@@ -36,6 +36,7 @@ std::optional<std::string> validateStopRules(const StopRules& r) {
     if (!std::isfinite(r.margin) || r.margin < 0.0) return "the margin must be finite and not negative";
     if (r.maxIterations < 1 || r.maxIterations > kMaxLoopIterations) return "iterations must be 1..64";
     if (r.evaluationBudget && *r.evaluationBudget < 1) return "the evaluation budget must be at least 1";
+    if (r.repeatFail && (*r.repeatFail < 2 || *r.repeatFail > kMaxLoopIterations)) return "repeat_fail must be 2..64";
     return std::nullopt;
 }
 
@@ -62,6 +63,7 @@ std::optional<std::string> RuleStopPolicy::stop(const LoopProgress& p) {
     if (best_ && (p.iteration - 1) - lastImprovement_ >= rules_.patience) return std::string("patience");
     if (p.iteration > rules_.maxIterations) return std::string("max_iterations");
     if (rules_.cancel && rules_.cancel->load()) return std::string("cancelled");
+    if (rules_.repeatFail && p.repeatFailures >= *rules_.repeatFail) return std::string("repeat_fail");  // MG-1958: last
     return std::nullopt;
 }
 

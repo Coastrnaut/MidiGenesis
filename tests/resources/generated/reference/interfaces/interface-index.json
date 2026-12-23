@@ -1,14 +1,14 @@
 {
   "counts": {
     "binding": 1,
-    "cli": 126,
+    "cli": 129,
     "ia": 155,
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 400,
+    "schema": 422,
     "sidecar": 1,
-    "studio": 195,
+    "studio": 199,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
@@ -314,6 +314,16 @@
     },
     {
       "kind": "cli",
+      "name": "export-guided",
+      "owner": "MG-1528",
+      "owner_source": "spec",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/1528-mg-1528-exported-midi-or-package-musician-create-part-2--part-7",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
       "name": "factory binding-check",
       "owner": "MG-3652",
       "owner_source": "map",
@@ -390,6 +400,16 @@
       "program": "midigenesis",
       "registry": "audit",
       "spec_path": "specs/3657-mg-3657-factory-post",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "factory takes",
+      "owner": "MG-3031",
+      "owner_source": "spec",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/3031-mg-3031-cap-provenance-audit-take-history-eng",
       "support": "supported"
     },
     {
@@ -845,11 +865,11 @@
     {
       "kind": "cli",
       "name": "render",
-      "owner": "MG-161",
+      "owner": "MG-2742",
       "owner_source": "spec",
       "program": "midigenesis",
       "registry": "audit",
-      "spec_path": "specs/161-mg-161-mgl-cli",
+      "spec_path": "specs/2742-mg-2742-extends-mg-879-warnings-for-implausible-smf-values-on-import",
       "support": "supported"
     },
     {
@@ -1080,6 +1100,16 @@
       "program": "midigenesis_ws",
       "registry": "audit",
       "spec_path": "specs/1644-mg-1644-studio-song-cli-musician-create",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "candidates",
+      "owner": "MG-4186",
+      "owner_source": "spec",
+      "program": "midigenesis_ws",
+      "registry": "audit",
+      "spec_path": "specs/4186-mg-4186-damaged-kept-candidate-named",
       "support": "supported"
     },
     {
@@ -3852,6 +3882,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.album.bible_guard/1",
+      "owner": "MG-1984",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1984-mg-1984-album-system-guard",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.album.call/1",
       "owner": "MG-3825",
       "owner_source": "source-header",
@@ -3861,11 +3900,29 @@
     },
     {
       "kind": "schema",
+      "name": "mg.album.continuity/1",
+      "owner": "MG-1880",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1880-mg-1880-album-researcher-measure",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.album.cue_sheet/1",
       "owner": "MG-2204",
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/2204-mg-2204-rs-001-residual-no-cue-sheet-or-transition-preview-in-src-gi",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.album.duplicates.controls/1",
+      "owner": "MG-2704",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2704-mg-2704-extends-mg-746-album-near-duplicate-guard-with-intended-reus",
       "support": "supported"
     },
     {
@@ -3884,6 +3941,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/629-mg-629-album-layer",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.album.findings/1",
+      "owner": "MG-1419",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1419-mg-1419-album-musician-measure",
       "support": "supported"
     },
     {
@@ -3920,6 +3986,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/703-mg-703-album-motif-map-with-chance-baseline",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.album.motif_order_links/1",
+      "owner": "MG-1415",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1415-mg-1415-album-musician-create-cap-0113-part-3",
       "support": "supported"
     },
     {
@@ -4046,6 +4121,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/1484-mg-1484-evaluation-metric-catalog-and-calibration-musician-create",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.answer.refused/1",
+      "owner": "MG-4131",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/4131-mg-4131-paid-answer-range-follows-tuning",
       "support": "supported"
     },
     {
@@ -4298,6 +4382,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/1420-mg-1420-album-musician-present-part-1-of-2",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.boundary_report/1",
+      "owner": "MG-1422",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1422-mg-1422-album-musician-present-part-2-of-2",
       "support": "supported"
     },
     {
@@ -4698,7 +4791,43 @@
     },
     {
       "kind": "schema",
+      "name": "mg.cli_usage_read_start/1",
+      "owner": "MG-3588",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3588-mg-3588-studio-cli-backend",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.cli_usage_reading/1",
+      "owner": "MG-3662",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3662-mg-3662-usage-reader",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.cli_usage_share_write_failed/1",
+      "owner": "MG-3588",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3588-mg-3588-studio-cli-backend",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.cli_usage_shared/2",
+      "owner": "MG-3662",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3662-mg-3662-usage-reader",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.cli_usage_shared/3",
       "owner": "MG-3662",
       "owner_source": "source-header",
       "registry": "source",
@@ -4995,6 +5124,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.edit.transaction_scope/1",
+      "owner": "MG-2471",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2471-mg-2471-extends-mg-373-parallel-role-execution",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.events.pair/1",
       "owner": "MG-3676",
       "owner_source": "source-header",
@@ -5220,6 +5358,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.factory.join_acceptance/1",
+      "owner": "MG-3526",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3526-mg-3526-cell-charge-settings",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.factory.judge/1",
       "owner": "MG-3657",
       "owner_source": "source-header",
@@ -5337,6 +5484,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.factory.retry_acceptance/1",
+      "owner": "MG-3656",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3656-mg-3656-factory-batch",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.factory.run/1",
       "owner": "MG-3656",
       "owner_source": "source-header",
@@ -5378,6 +5534,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/3659-mg-3659-factory-record",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.factory.takes/1",
+      "owner": "MG-3031",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3031-mg-3031-cap-provenance-audit-take-history-eng",
       "support": "supported"
     },
     {
@@ -5629,7 +5794,7 @@
       "owner": "MG-1140",
       "owner_source": "source-header",
       "registry": "source",
-      "spec_path": "specs/1140-mg-1140-listening-packet-b5-rev3",
+      "spec_path": "specs/1140-mg-1140-listening-packet",
       "support": "supported"
     },
     {
@@ -5638,7 +5803,7 @@
       "owner": "MG-1140",
       "owner_source": "source-header",
       "registry": "source",
-      "spec_path": "specs/1140-mg-1140-listening-packet-b5-rev3",
+      "spec_path": "specs/1140-mg-1140-listening-packet",
       "support": "supported"
     },
     {
@@ -5647,7 +5812,7 @@
       "owner": "MG-1140",
       "owner_source": "source-header",
       "registry": "source",
-      "spec_path": "specs/1140-mg-1140-listening-packet-b5-rev3",
+      "spec_path": "specs/1140-mg-1140-listening-packet",
       "support": "supported"
     },
     {
@@ -5656,7 +5821,7 @@
       "owner": "MG-1140",
       "owner_source": "source-header",
       "registry": "source",
-      "spec_path": "specs/1140-mg-1140-listening-packet-b5-rev3",
+      "spec_path": "specs/1140-mg-1140-listening-packet",
       "support": "supported"
     },
     {
@@ -5665,7 +5830,16 @@
       "owner": "MG-1140",
       "owner_source": "source-header",
       "registry": "source",
-      "spec_path": "specs/1140-mg-1140-listening-packet-b5-rev3",
+      "spec_path": "specs/1140-mg-1140-listening-packet",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.listening.bound_rank/1",
+      "owner": "MG-2601",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2601-mg-2601-extends-mg-632-owner-preference-loop",
       "support": "supported"
     },
     {
@@ -6238,6 +6412,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.register_blend_diagnosis/1",
+      "owner": "MG-2396",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2396-mg-2396-extends-mg-246-orchestration-textures",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.rejection/1",
       "owner": "MG-509",
       "owner_source": "source-header",
@@ -6409,6 +6592,33 @@
     },
     {
       "kind": "schema",
+      "name": "mg.role_change_report/1",
+      "owner": "MG-3018",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3018-mg-3018-cap-provenance-audit-role-change-report-eng",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.role_commitments/1",
+      "owner": "MG-3055",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3055-mg-3055-cap-arrangement-structure-role-commitment-record-eng",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.role_output_budget/1",
+      "owner": "MG-2980",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2980-mg-2980-cap-budget-cost-per-role-output-budget-pcps",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.role_shares/1",
       "owner": "MG-373",
       "owner_source": "source-header",
@@ -6441,6 +6651,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/3348-mg-3348-full-review-group-draft-07a",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.seam_onset_window/1",
+      "owner": "MG-1983",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1983-mg-1983-album-system-create",
       "support": "supported"
     },
     {
@@ -7183,6 +7402,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.taste.predictions/1",
+      "owner": "MG-2601",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2601-mg-2601-extends-mg-632-owner-preference-loop",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.theme_check/1",
       "owner": "MG-1270",
       "owner_source": "source-header",
@@ -7462,6 +7690,24 @@
     },
     {
       "kind": "studio",
+      "name": "album bible-check",
+      "owner": "MG-1984",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/1984-mg-1984-album-system-guard",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "album boundaries",
+      "owner": "MG-1422",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/1422-mg-1422-album-musician-present-part-2-of-2",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
       "name": "album check",
       "owner": "MG-691",
       "owner_source": "spec",
@@ -7512,6 +7758,15 @@
       "owner_source": "source-header",
       "registry": "parity-map",
       "spec_path": "specs/691-mg-691-album-export-analyze-and-metrics-commands-on-wor",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "album findings",
+      "owner": "MG-1419",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/1419-mg-1419-album-musician-measure",
       "support": "supported"
     },
     {
@@ -7575,6 +7830,15 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/759-mg-759-song-to-song-key-tempo-and-seam-relations",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "album seam-window",
+      "owner": "MG-1983",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/1983-mg-1983-album-system-create",
       "support": "supported"
     },
     {
@@ -8375,7 +8639,7 @@
       "owner": "MG-1140",
       "owner_source": "spec",
       "registry": "parity-map",
-      "spec_path": "specs/1140-mg-1140-listening-packet-b5-rev3",
+      "spec_path": "specs/1140-mg-1140-listening-packet",
       "support": "supported"
     },
     {
@@ -8384,7 +8648,7 @@
       "owner": "MG-1140",
       "owner_source": "spec",
       "registry": "parity-map",
-      "spec_path": "specs/1140-mg-1140-listening-packet-b5-rev3",
+      "spec_path": "specs/1140-mg-1140-listening-packet",
       "support": "supported"
     },
     {
@@ -8435,10 +8699,10 @@
     {
       "kind": "studio",
       "name": "melody recurrence",
-      "owner": "MG-1647",
-      "owner_source": "source-header",
+      "owner": "MG-3323",
+      "owner_source": "spec",
       "registry": "parity-map",
-      "spec_path": "specs/1647-mg-1647-studio-song-cli-musician-guard",
+      "spec_path": "specs/3323-mg-3323-full-review-group-draft-03d",
       "support": "supported"
     },
     {

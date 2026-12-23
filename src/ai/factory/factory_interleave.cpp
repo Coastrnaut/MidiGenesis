@@ -4,6 +4,7 @@
 // the MG-3656 runner and its gates, and every record and envelope carries the order. Nothing is resent or switched.
 #include <algorithm>
 #include <cctype>
+#include <ctime>
 #include <fstream>
 #include <map>
 #include <set>
@@ -265,10 +266,39 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
         return res;
     }
 
+    for (std::size_t r = 0; r < runs.size(); ++r)  // MG-3911: every run, before the first send of any
+        if (auto s = checkConfigDir(plan.runs[r].run, runs[r].arm); !s.ok())
+            return R::fail(s.error().code, "run " + plan.runs[r].name + ": " + s.error().message);
+    // MG-3915 FR-003: every run with a cell still to send resolves its route (and so its effort check) before the first
+    // position, so a refused arm stops the interleave before any cell of any run is sent.
+    for (std::size_t r = 0; r < runs.size(); ++r) {
+        bool open = false;
+        for (const auto& p : order)
+            if (static_cast<std::size_t>(p.run) == r && !attempted(r, p.cell).first) {
+                open = true;
+                break;
+            }
+        if (!open) continue;
+        auto checked = resolve(runs[r].arm, plan.runs[r].run);
+        if (!checked.ok()) return R::fail(checked.error().code, "run " + plan.runs[r].name + ": " + checked.error().message);
+    }
+
     std::string halt;
+    std::set<std::string> limitedModels;  // MG-4047: the model families whose own limit was reached
+    int limitedPositions = 0;
+    const std::int64_t startedAt = opt.base.clock ? opt.base.clock() : static_cast<std::int64_t>(std::time(nullptr));
+    std::string lastErrorKey;
+    std::int64_t holdUntil = 0;  // the runs share one login: a session limit that one of them met holds all
+    for (const auto& r : plan.runs) holdUntil = std::max(holdUntil, sessionLimitUntil(r.run, startedAt));
     for (const auto& p : order) {
         const std::size_t r = static_cast<std::size_t>(p.run);
         if (attempted(r, p.cell).first) continue;  // handled earlier: never sent again (resume, rerun, uncertain)
+        std::string model = runs[r].arm.model;
+        std::transform(model.begin(), model.end(), model.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+        if (std::any_of(limitedModels.begin(), limitedModels.end(), [&](const std::string& m) { return model.find(m) != std::string::npos; })) {
+            ++limitedPositions;  // the arms of that model stop; the others go on in their order
+            continue;
+        }
         if (opt.capCells && res.sends >= *opt.capCells) {
             res.state = "paused";
             res.code = "factory.cap";
@@ -285,6 +315,8 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
         ro.dryRun = false;
         ro.pilot = 0;
         ro.onlyCell = p.cell;
+        ro.holdUntil = holdUntil;
+        ro.lastErrorKey = lastErrorKey;
         ro.interleave = pins[r];
         ro.poolSchema = runs[r].poolSchema;
         ro.dialect = runs[r].dialect;
@@ -298,6 +330,12 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
             return R::fail(one.error().code, "position " + std::to_string(p.position) + " (run " + plan.runs[r].name + ", cell " +
                                                  std::to_string(p.cell) + "): " + one.error().message);
         res.sends += one.value().sends;
+        lastErrorKey = one.value().errorKey;
+        if (one.value().code == "factory.model_limit") {
+            limitedModels.insert(one.value().modelLimit);
+            if (model.find(one.value().modelLimit) == std::string::npos) limitedModels.insert(model);  // the refused arm stops too
+            continue;
+        }
         if (one.value().exitCode == 4 || one.value().exitCode == 5) {  // a halt of the run halts the interleave here
             res.state = one.value().state;
             res.code = one.value().code;
@@ -319,7 +357,16 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
     for (const auto& p : order) {
         const auto [done, cs] = attempted(static_cast<std::size_t>(p.run), p.cell);
         if (done) ++res.handled;
-        if (!done || cs.state == "uncertain" || cs.state == "failed" || cs.state == "held" || cs.state == "sending") ++open;
+        if (!done || cs.state == "uncertain" || cs.state == "failed" || cs.state == "refused" || cs.state == "held" || cs.state == "sending") ++open;
+    }
+    if (halt.empty() && !limitedModels.empty()) {
+        std::string names;
+        for (const auto& m : limitedModels) names += (names.empty() ? "" : ", ") + m;
+        res.state = halt = "stopped";
+        res.code = "factory.model_limit";
+        res.message = "the limit for the model family " + names + " was reached; " + std::to_string(limitedPositions) +
+                      " positions of its arms were not sent, the other arms went on; refused cells are sent again only by factory rerun";
+        res.exitCode = 5;
     }
     if (halt.empty()) {
         if (open == 0) {

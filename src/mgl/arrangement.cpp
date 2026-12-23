@@ -134,6 +134,8 @@ ChannelAssignment assignChannels(const Document& doc) {
     std::set<int> used;
     bool exhausted = false;
     std::optional<std::size_t> firstRepeated;  // MG-3546: first track that got a channel another track has
+    std::size_t firstWithout = 0;               // MG-2695: first melodic track left without a channel
+    std::vector<std::string> withoutChannel;    // ... and the names of all of them, in track order
     int repeated = 0;
     for (std::size_t i = 0; i < doc.tracks.size(); ++i) {
         const auto& c = doc.tracks[i].channel;
@@ -152,16 +154,24 @@ ChannelAssignment assignChannels(const Document& doc) {
             ++repeated;
             if (!firstRepeated) firstRepeated = i;
         }
-        if (pick == 0) {
-            if (!exhausted)  // one diagnostic for the first track without a channel
-                sink.error("mgl.arr.too_many_tracks", "no free MIDI channel for track '" + doc.tracks[i].name + "' (and any later melodic track without CHANNEL)",
-                           tpath(i), doc.tracks[i].loc, "at most 15 melodic channels exist (channel 10 is percussion); share a channel explicitly with CHANNEL n, or, for a file that a DAW plays, "
-                           "write CHANNELS REPEAT above the tracks");
+        if (pick == 0) {  // one diagnostic, at the first track without a channel, after the loop (MG-2695: it names them all)
+            if (!exhausted) firstWithout = i;
+            withoutChannel.push_back(doc.tracks[i].name);
             exhausted = true;
             continue;
         }
         out.channels[i] = pick;
         used.insert(pick);
+    }
+    if (exhausted) {
+        std::string names;
+        const std::size_t shown = std::min<std::size_t>(withoutChannel.size(), 8);
+        for (std::size_t k = 0; k < shown; ++k) names += (k ? ", '" : "'") + withoutChannel[k] + "'";
+        if (withoutChannel.size() > shown) names += " and " + std::to_string(withoutChannel.size() - shown) + " more";
+        sink.error("mgl.arr.too_many_tracks",
+                   std::string("no free MIDI channel for track") + (withoutChannel.size() > 1 ? "s " : " ") + names + " (melodic tracks without CHANNEL)",
+                   tpath(firstWithout), doc.tracks[firstWithout].loc, "at most 15 melodic channels exist (channel 10 is percussion); share a channel explicitly with CHANNEL n, or, for a file that a DAW plays, "
+                   "write CHANNELS REPEAT above the tracks");
     }
     if (firstRepeated) {
         const TrackStmt& t = doc.tracks[*firstRepeated];

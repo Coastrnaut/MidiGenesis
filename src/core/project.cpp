@@ -283,20 +283,35 @@ Result<Composition> RecoveryJournal::recoverLatest() const {
     auto text = readText(path_);
     if (!text) return text.error();
     const std::string& s = text.value();
+    // MG-3913: a record that does not verify (wrong hash, wrong length, torn header or body) no longer ends the scan:
+    // the scan resumes at the next "MGJ1 " text after its header start (it may share a line with a torn body), and the
+    // newest record whose length and sha256 verify wins. A false header inside damaged bytes is tried like any other and
+    // is accepted only if it verifies. A hash is computed only when the body ends at a line break or the end of the file.
+    static constexpr std::string_view kMagic = "MGJ1 ";
     std::size_t pos = 0;
     std::string lastGood;
     while (pos < s.size()) {
-        auto nl = s.find('\n', pos);
-        if (nl == std::string::npos) break;
-        std::istringstream hdr(s.substr(pos, nl - pos));
-        std::string magic, hash;
-        std::size_t len = 0;
-        hdr >> magic >> len >> hash;
-        if (magic != "MGJ1" || nl + 1 + len > s.size()) break;  // torn tail
-        std::string body = s.substr(nl + 1, len);
-        if (sha256Hex(body) != hash) break;
-        lastGood = body;
-        pos = nl + 1 + len + 1;
+        bool ok = false;
+        std::size_t next = 0;
+        const auto nl = s.find('\n', pos);
+        if (nl != std::string::npos && s.compare(pos, kMagic.size(), kMagic) == 0) {
+            std::istringstream hdr(s.substr(pos, nl - pos));
+            std::string magic, hash;
+            std::size_t len = 0;
+            if ((hdr >> magic >> len >> hash) && len <= s.size() - (nl + 1)) {
+                const std::size_t end = nl + 1 + len;
+                if ((end == s.size() || s[end] == '\n') && sha256Hex(s.substr(nl + 1, len)) == hash) {
+                    lastGood.assign(s, nl + 1, len);
+                    ok = true;
+                    next = end + 1;
+                }
+            }
+        }
+        if (!ok) {
+            next = s.find(kMagic, pos + 1);
+            if (next == std::string::npos) break;
+        }
+        pos = next;
     }
     if (lastGood.empty()) return Result<Composition>::fail("journal.empty", "no complete snapshot in recovery journal");
     auto j = Json::parse(lastGood);

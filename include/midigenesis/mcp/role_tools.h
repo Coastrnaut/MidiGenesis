@@ -74,9 +74,32 @@ struct StagedProposal {
 struct RoleToolRun {
     std::vector<StagedProposal> proposals;
     std::vector<std::string> calls;  // MCP names in call order (executed handlers)
-    std::string mainToken;           // main head token when the tools were built
-    bool mainChanged = false;
+    std::string mainToken;           // the bound branch's head token when the tools were built (main by default)
+    bool mainChanged = false;        // the bound branch changed during the run
+    // MG-1955: the branch the tools are bound to and the revision id they read (set for every binding).
+    std::string boundBranch;
+    std::string readRevision;
 };
+
+// MG-1955: the branch a role's workspace tools read (default main: the behaviour before MG-1955, byte for byte). Any other
+// branch is a draft binding: both routes (the core song tools and the registry song tools) read that branch's head as it
+// was at bind time, every successful song-reading result names it (`read_from`), the guard watches it
+// (mcp.roletools.draft_changed), and song-bound tools that can read only main are not offered.
+struct RoleToolBinding {
+    std::string branch = "main";
+};
+// MG-1955: the one rule both routes take their version from.
+struct BoundSongVersion {
+    std::string branch;    // branch name
+    std::string revision;  // opaque revision id
+    std::string token;     // revision token (proposals are prepared against it)
+    orch::SnapshotPtr snapshot;  // the song at that head; null when it cannot be read as a song (no core song tools)
+};
+// Errors: mcp.roletools.branch (no such branch), then the workspace's read errors.
+Result<BoundSongVersion> boundSongVersion(ws::WorkspaceService& song, std::string_view branch);
+// MG-1955: a successful result with `read_from` {branch, revision}: added to a JSON object result, otherwise the result
+// becomes {"read_from": ..., "result": <text>}. A failed result is returned unchanged.
+ai::ToolOutcome withReadNote(ai::ToolOutcome outcome, const BoundSongVersion& version);
 
 // The role's workspace-binding tools as strict client tools bound to `song` (MG-611: the core song tools read the main
 // head; session-only tools such as song.propose_change are not offered here). The registry, `song` and `run` must
@@ -84,8 +107,11 @@ struct RoleToolRun {
 // MG-1227: `scope` StatisticsOnly leaves out the withheld tools and parameters (orch::entryUnderScope). Of song.read and
 // song.history it also leaves out the revision token (it holds a content hash, which would confirm a guessed score) and,
 // in the history, everything but id, sequence, author, plan state and time: a typed reason can name a note.
+// MG-1955: `binding` names the branch the tools read (default main); see RoleToolBinding. Error mcp.roletools.branch when
+// the branch does not exist (no tool is built).
 Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& registry, std::string_view role, ws::WorkspaceService& song,
-                                                         RoleToolRun& run, orch::ContentScope scope = orch::ContentScope::LiteralNotes);
+                                                         RoleToolRun& run, orch::ContentScope scope = orch::ContentScope::LiteralNotes,
+                                                         const RoleToolBinding& binding = {});
 
 // MG-611: the resolver a composer session's RoleToolPolicy uses for registry entries in the session binding: only
 // analyze-class material/catalog tools (no song workspace, no session, no propose), strict projection of the entry's

@@ -47,6 +47,14 @@ CliSendPreviewDialog::CliSendPreviewDialog(qt::CliStudioRoute& route, qt::CliSen
     who->setObjectName(QStringLiteral("cliPreviewRoute"));
     who->setWordWrap(true);
     column->addWidget(who);
+    if (!preview_.networkModeChosen) {  // MG-4110 (contracts/notes.md)
+        auto* mode = new QLabel(tr("No network mode was chosen in Models > Network mode, so this send goes online. Choose "
+                                   "Offline (no network) there to stop Claude Code sends."),
+                                this);
+        mode->setObjectName(QStringLiteral("cliPreviewNetworkMode"));
+        mode->setWordWrap(true);
+        column->addWidget(mode);
+    }
 
     auto* textLabel = new QLabel(tr("Text that will be sent (%1 bytes, SHA-256 %2), exactly:")
                                      .arg(preview_.bytes)
@@ -156,7 +164,7 @@ void CliSendPreviewDialog::refreshReading() {
     }
     const qint64 age = std::max<qint64>(0, QDateTime::currentSecsSinceEpoch() - reading_->readAt);
     reading_label_->setText(tr("Five-hour usage %1, weekly usage %2 (source: %3, %4 s old; valid for 10 minutes, not after "
-                               "a send). Pause at %5 five-hour, stop at 79% weekly.")
+                               "a send). Pause at %5 five-hour, stop at 100% weekly.")
                                 .arg(pct(reading_->fiveHourPercent), pct(reading_->weeklyPercent),
                                      QString::fromStdString(reading_->source))
                                 .arg(age)
@@ -165,6 +173,13 @@ void CliSendPreviewDialog::refreshReading() {
 
 QString CliSendPreviewDialog::pressSend() {
     if (job_) return QStringLiteral("cli.busy");
+    // MG-4104: Offline chosen after this preview: refused first, before the consent question and the usage read (which
+    // starts Claude Code); nothing is started or sent.
+    if (auto off = qt::offlineRefusal(route_.offlineCheck())) {
+        refusedCode_ = QString::fromStdString(off->code);
+        status_->setText(QString::fromStdString(off->code + ": " + off->message));
+        return refusedCode_;
+    }
     // Consent: once per project, for this CLI version and model.
     if (!route_.hasConsent(preview_.projectId)) {
         const QString wording =

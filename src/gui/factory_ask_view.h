@@ -16,6 +16,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <functional>
+#include <memory>
 #include <optional>
 
 #include "midigenesis/ai/cli_send_guard.h"
@@ -29,6 +30,10 @@ class QLabel;
 class QListWidget;
 class QPushButton;
 
+namespace mg::qt {
+class CliStudioRoute;
+}
+
 namespace mg::gui {
 
 class FactoryAskView : public QDialog {
@@ -41,6 +46,9 @@ public:
         mg::ai::factory::RouteResolver resolve;
         // MG-3662: a fresh reading before every send on the subscription route (nullopt: the reader failed or is off).
         std::function<std::optional<mg::ai::UsageReading>()> usage;
+        // MG-3929 FR-014 (lead, 2026-12-22): a finished reply's own rate-limit event, written to the login's shared
+        // reading (extra usage there holds the batch before its next song); nullopt: the reply had none.
+        std::function<std::optional<mg::ai::UsageReading>(const std::string& rawStream)> usageFromReply;
         std::function<std::int64_t()> clock;  // seconds since the epoch; default: the system clock
         QString author;                       // who releases (default: the OS user name)
         // T006: a delivered song opened as a new song (MG-3660's path). Returns "" or the reason.
@@ -58,6 +66,8 @@ public:
     bool resume();
     bool stop();
     bool openDelivered(int cell);  // T006
+    // MG-3914: re-reads the song list from the run folder (the MG-3772 liveness rule applies), outside a run step.
+    void refreshSongList() { refreshSongs(); }
 
     bool running() const;
     bool waitIdle(int ms);  // test seam: waits for the worker, processing events
@@ -81,6 +91,9 @@ public:
     // studio). Tests replace it (fake Claude Code or the scripted mock).
     static void setEnvSource(std::function<std::optional<Env>(QWidget* window)> source);
     static std::optional<Env> envFor(QWidget* window);
+    // The Claude Code part of envFor: arm, routes and usage (a reading before every send, each reply shared) from the
+    // studio's route (MG-3929 amendment 001: the tests use this real wiring).
+    static Env cliEnv(std::shared_ptr<qt::CliStudioRoute> route);
 
     // MG-3661 (T009): the factory panel opens the same view for a run it plans; one path, one runner.
     static void setPanelHook(std::function<FactoryAskView*(QWidget* parent)> hook);

@@ -543,6 +543,17 @@ void applyInfillControls(std::vector<Note>& cand, const std::vector<Note>& kept,
     cand = std::move(out);
 }
 
+// The lowest and highest pitch for the new notes of a track. MG-3538: low parts stay low. MG-4148: steered notes stay in the
+// range by which the proposal is judged (noteRangeInSong), within the usual range of the role where both share an octave.
+struct NewNoteRange { int low, high; };
+NewNoteRange newNoteRange(const Composition& c, const Track& t, bool steered) {
+    const auto& usual = theory::roleRangeInSong(c, t.role, t.program);
+    const auto instrument = steered ? theory::noteRangeInSong(c, t.role, t.program) : std::nullopt;
+    if (!instrument) return {usual.low, usual.high};
+    const int low = std::max(instrument->low, usual.low), high = std::min(instrument->high, usual.high);
+    return high - low >= 12 ? NewNoteRange{low, high} : NewNoteRange{instrument->low, instrument->high};
+}
+
 }  // namespace
 
 Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec) {
@@ -631,7 +642,7 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
         std::sort(entry.crossingKept.begin(), entry.crossingKept.end());
         const int removedBefore = rep.notesRemoved, addedBefore = rep.notesAdded, leftOutBefore = rep.leftOutProtected;
         const std::string& strategy = rep.strategies[k].second.id;
-        const auto& inst = theory::roleRangeInSong(c, t.role, t.program);  // MG-3538: low parts stay low
+        const NewNoteRange inst = newNoteRange(c, t, spec.steering.any());
         int lo = 127, hi = 0;
         for (auto& n : t.notes) { lo = std::min(lo, n.pitch); hi = std::max(hi, n.pitch); }
         gen::StrategyInput in;
@@ -640,6 +651,7 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
         in.startBar = spec.startBar;
         in.bars = spec.endBar - spec.startBar;
         in.low = lo <= hi ? std::max(inst.low, lo - 2) : inst.low;
+        if (spec.steering.any() && in.low > inst.high) in.low = std::max(inst.low, inst.high - 12);  // MG-4148: all notes there lie above it
         in.high = lo <= hi ? std::min(inst.high, std::max(hi + 2, in.low + 12)) : inst.high;
         if (t.role == TrackRole::Drums || t.role == TrackRole::Percussion) { in.low = 27; in.high = 87; }
         if (spec.formAware) in.form = form.cue;  // MG-2719: the position-in-form cue (no cadence cue)

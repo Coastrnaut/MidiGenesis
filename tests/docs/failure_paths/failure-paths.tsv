@@ -36,7 +36,7 @@ T-01	tools	failure	The tool server is started with an unknown grant or a bad roo
 T-02	tools	failure	A tool that changes a project is called without the grant and is refused	mcp.stdio_grant_project_mutate,test_mcp_permissions	docs/mcp/README.md#Grants and permissions	covered	
 T-03	tools	failure	A call goes over a limit: time, message size, rate, result size or open projects	test_mcp_quotas,unit.mcp_mgl_registers_bounds	docs/mcp/README.md#Running and limits	covered	
 T-04	tools	failure	The client sends malformed messages or noise on the connection	mcp.stdio_noise,mcp.stdio_purity_negative,test_mcp_fuzz,test_mcp_protocol	docs/mcp/README.md#Troubleshooting	covered	
-T-05	tools	cancel	The host cancels a running tool call	test_mcp_server	docs/mcp/README.md#Running and limits	covered	
+T-05	tools	cancel	The host cancels a running tool call	test_mcp_server	docs/mcp/README.md#Running and limits	open	the tool server has no cancel handling: test_mcp_server checks only that a cancel notice gets no reply and a call ends at its time limit, and the guide does not say a cancel notice does not stop a call (research RP-283 TS-01, T11)
 T-06	tools	failure	The client asks for a protocol revision the server does not support	mcp.stdio_legacy,mcp.stdio_modern	docs/mcp/README.md#Supported revisions	covered	
 T-07	tools	failure	Printing the host configuration is refused for an unsafe location or an unknown host	mcp.print_config_refused,mcp.print_config_bad_host	docs/mcp/README.md#2. Print the configuration	covered	
 T-08	tools	failure	A tool candidate would change locked material and is refused	test_mcp_edit,test_mcp_evolution	docs/mcp/README.md#Running and limits	covered	

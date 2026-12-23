@@ -31,6 +31,9 @@ struct Placed {  // [lane, tick, length, pitches, vel, voice, marks] of the buil
     std::string marks;
     std::string eventId, useId;
     NoteTrace trace;  // MG-3595: key without the part
+    // MG-4037: ticks the note sounds ahead of its written step by its own negative late (0 otherwise), and its pattern
+    double early = 0;
+    std::string pattern;
 };
 
 struct Gesture {
@@ -354,6 +357,9 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                 tr.placement = u.id;
                 tr.repeat = sp.rep;
                 tr.key = e.id + "@" + u.id + "/r" + std::to_string(sp.rep);
+                // MG-4037: the part of the push that is the note's own negative late (swing only delays)
+                const double early = (info_.funk() || d_.version >= 3) && !grid_ && p.late < 0 ? -(p.late * kStep / 100.0) : 0.0;
+                const std::size_t firstPlaced = placed.size();
                 const auto voiced = [&tr](std::size_t j) {
                     NoteTrace t = tr;
                     t.key += ".v" + std::to_string(j);
@@ -376,6 +382,10 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                 } else {
                     placed.push_back({p.part, at, e.length, ps, v, e.marks, e.id, u.id, tr});
                 }
+                for (std::size_t k = firstPlaced; k < placed.size(); ++k) {
+                    placed[k].early = early;
+                    placed[k].pattern = p.name;
+                }
             }
             for (const auto& c : p.controls)
                 if (c.bar == sp.b && sp.t + c.step * kStep < stop) {
@@ -395,6 +405,9 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
             }
         }
     }
+    // MG-4037: an early note before the section's first tick is found by its written time (derived lanes, mutes); every
+    // other note keeps its sounding time, as before.
+    const auto written = [&](const Placed& x) { return x.early > 0 && x.at < starts.front() ? x.at + x.early : x.at; };
     // derived lanes and layers
     std::set<std::string> own;
     for (const auto& x : placed) own.insert(x.lane);
@@ -418,7 +431,7 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
         const Derive& o = *job.d;
         std::vector<Placed> from;
         for (const auto& x : placed)
-            if (x.lane == o.from && S(job.a) - 1 <= x.at && x.at < E(job.b) - 1) from.push_back(x);
+            if (x.lane == o.from && S(job.a) - 1 <= written(x) && written(x) < E(job.b) - 1) from.push_back(x);
         for (const auto& x : from) {
             if (!(o.get("min", 0) - .2 <= x.length + .2) || x.length > o.get("max", 999)) continue;
             std::vector<int> ps = x.pitches;
@@ -438,6 +451,9 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                 tr.child = children[x.trace.key]++;
                 tr.key = x.trace.key + ">" + job.label + ".c" + std::to_string(tr.child);
                 placed.push_back({o.to, at, o.has("len") ? o.get("len", 0) : x.length, ps, clampInt(pyInt(x.vel + o.get("vel", 0)), 1, 127), x.marks, "", "", std::move(tr)});
+                // MG-4037: the parent's push, less any later shift; an earlier shift is not the note's own late
+                placed.back().early = o.get("later", 0) >= 0 ? std::max(0.0, x.early - o.get("later", 0) * kStep) : x.early;
+                placed.back().pattern = x.pattern;
             }
         }
     }
@@ -456,7 +472,7 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
             std::vector<Placed> keep;
             for (auto& x : placed) {
                 if (all || who.count(x.lane)) {
-                    if (x0 - 1 <= x.at && x.at < x1 - 1) continue;
+                    if (x0 - 1 <= written(x) && written(x) < x1 - 1) continue;
                     if (x.at < x0 && x0 < x.at + x.length * kStep && !ring) x.length = (x0 - x.at) / kStep;
                 }
                 keep.push_back(x);
@@ -523,6 +539,7 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
         }
     }
     std::erase_if(placed, [&](const Placed& x) { return sec.takes.count(x.lane) != 0; });
+    std::set<std::string> clampedLanes;  // MG-4037: lanes with an early note moved to the song's start
     for (const auto& x : placed) {
         int bar = -1;
         for (std::size_t i = 0; i < starts.size(); ++i)
@@ -530,7 +547,18 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                 bar = static_cast<int>(i);
                 break;
             }
-        if (bar < 0) py::raise("StopIteration", "a note of section \"" + sec.name + "\" starts outside its bars");
+        // MG-4037: a note pushed ahead of the section's first beat by its own late belongs to the section's first bar
+        // and sounds early, in the previous section (in the song's first section, at tick 0).
+        if (bar < 0 && x.early > 0 && x.at < starts.front() && starts.front() <= x.at + x.early + 1e-9) {
+            bar = 0;
+            if (x.at < 0 && clampedLanes.insert(x.lane).second)
+                remark("section \"" + sec.name + "\": a note of lane " + x.lane + " in bar 1 is pushed before the song's start by late=" +
+                       py::formatG(-x.early * 100 / kStep) + "; it starts at the song's start");
+        }
+        if (bar < 0)
+            py::raise("StopIteration", "a note of lane " + x.lane + " (pattern " + (x.pattern.empty() ? std::string("none") : x.pattern) +
+                                           ") in section \"" + sec.name + "\" starts at tick " + std::to_string(static_cast<long long>(std::floor(x.at))) +
+                                           ", outside its bars 1.." + std::to_string(sec.bars));
         barsUsed.insert(bar);
     }
     std::string empty;

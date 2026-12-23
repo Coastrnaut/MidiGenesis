@@ -1,0 +1,2 @@
+I can help you check your usage. The /usage command shows how much of your plan you have used so far.
+Would you like me to explain the limits of your current plan?

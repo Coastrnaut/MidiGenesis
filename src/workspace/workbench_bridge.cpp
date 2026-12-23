@@ -62,7 +62,11 @@ Result<SavedCandidate> saveCandidate(WorkspaceService& service, const Snapshot& 
     const Actor agent = Actor::agent(agentRole);
     // Refuse before creating a branch what the commit would refuse anyway (MG-331: refusals leave nothing behind): an
     // invalid envelope, a lock change by an agent, or changed locked material. The commit re-checks all of it.
-    if (auto enc = encodeEnvelope(candidate); !enc.ok()) return enc.error();
+    auto enc = encodeEnvelope(candidate);
+    if (!enc.ok()) return enc.error();
+    // A candidate equal to `head` changes nothing; the commit would refuse it after the draft branch exists.
+    if (enc.value().contentHash() == head.token.contentHash)
+        return Result<SavedCandidate>::fail("ws.service.noop", "the change does not alter the version");
     if (orch::lockSummaryToJson(head.envelope.locks).dump() != orch::lockSummaryToJson(candidate.locks).dump())
         return Result<SavedCandidate>::fail("ws.service.not_permitted", "only the person can lock or unlock material");
     if (auto v = orch::lockViolations(head.envelope.score, candidate.score); !v.empty())
@@ -88,9 +92,7 @@ Result<SavedCandidate> saveCandidate(WorkspaceService& service, const Snapshot& 
     } else {
         auto name = freeBranchName(service, stem, head.revision.sequence);
         if (!name.ok()) return name.error();
-        auto branch = service.createBranch(name.value(), BranchKind::Draft, head.revision.id.str(), agent);
-        if (!branch.ok()) return branch.error();
-        branchName = branch->name;
+        branchName = name.value();
     }
     ChangeRequest req;
     req.branch = branchName;
@@ -100,7 +102,9 @@ Result<SavedCandidate> saveCandidate(WorkspaceService& service, const Snapshot& 
     req.reason = clip(reason, kMaxReasonBytes);
     req.scope = clip(scope, kMaxScopeBytes);
     req.provider = provider;  // MG-378: the software agent the role acted through (labels only)
-    auto c = service.commit(req, agent);
+    // MG-4109: a new draft and its first version in one transaction; a refused or failed version leaves no branch behind.
+    auto c = leftover ? service.commit(req, agent)
+                      : service.commitOnNewBranch(branchName, BranchKind::Draft, head.revision.id.str(), req, agent);
     if (!c.ok()) return c.error();
     return SavedCandidate{branchName, c->revision, c->token.contentHash, head.branch.id};
 }

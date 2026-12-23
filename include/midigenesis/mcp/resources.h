@@ -24,7 +24,11 @@ inline constexpr std::size_t kMaxPromptStyleChars = 80;
 struct StaticResource {
     std::string uri, name, title, description, mimeType;
     std::string text;  // content
+    // MG-2366: the one read-only capability that gates this resource (listed and read only when granted): catalog.read.
+    std::string capability;
 };
+// MG-2366: the read-only capability that gates the project-summary template (also required inside a session restriction).
+inline constexpr const char* kSummaryTemplateCapability = "score.read";
 // The static resources, in listing order (guide, schema, engine catalog, composer workflow).
 const std::vector<StaticResource>& staticResources();
 
@@ -34,14 +38,18 @@ struct ResourceError {
     Json data;
 };
 
-Json resourceListJson();          // array of Resource objects
-Json resourceTemplateListJson();  // array of ResourceTemplate objects
+// MG-2366: only the entries whose capability `permissions` grants are listed; the no-argument forms use the default policy
+// (every read capability granted, so the full MG-197 lists).
+Json resourceListJson(const PermissionPolicy& permissions);          // array of Resource objects
+Json resourceTemplateListJson(const PermissionPolicy& permissions);  // array of ResourceTemplate objects
+Json resourceListJson();
+Json resourceTemplateListJson();
 struct ReadResult {
     Json contents;      // array with one {uri, mimeType, text}
     bool personal = false;  // project summary (private, not cacheable)
 };
 // Reads a resource; session-bound reads use `workspace` and honour `permissions` (score.read, narrowed by the session restriction);
-// static reads need catalog.read.
+// static reads need their declared capability (catalog.read). MG-2366: a URI is answered only when the lists offer it.
 std::optional<ReadResult> readResource(const Json& uri, WorkspaceSessions* workspace, const PermissionPolicy& permissions,
                                        ResourceError& error);
 

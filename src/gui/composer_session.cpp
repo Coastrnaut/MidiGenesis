@@ -30,7 +30,9 @@
 #include "midigenesis/workspace/durable_tool_loop.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
+#include "midigenesis/shell/ai_change_announcement.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/stale_edit.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -288,6 +290,7 @@ ComposerSessionService::ProviderGrant ComposerSessionService::grantProvider() {
 
 void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
     releaseRunProvider();
+    runNetworkKey_.clear();  // MG-4105
     provider_.reset();
     gated_.reset();
     innerProvider_.reset();
@@ -302,6 +305,7 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
         providerProfile_ = q(ai::providerKindName(innerProvider_->capabilities().kind));
         providerModel_ = QStringLiteral("unreported");
     } else {
+        const QString netKey = networkKey_ ? networkKey_() : QString();  // MG-4105: the settings the provider is built with
         auto g = grantProvider();
         if (!g.provider) {
             setStatus(providerNotice_ = g.notice);
@@ -310,6 +314,7 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
         innerProvider_ = g.provider;
         providerProfile_ = g.profile;
         providerModel_ = g.model;
+        runNetworkKey_ = netKey;
     }
     runGate_ = std::make_shared<RunProviderGate>(innerProvider_);  // MG-832
     runSignal_ = std::make_unique<orch::CancellationSignal>();
@@ -471,6 +476,15 @@ void ComposerSessionService::cancel() {
     emit updated();
 }
 
+void ComposerSessionService::networkSettingsChanged() {
+    if (!networkKey_ || runNetworkKey_.isEmpty() || !isRunning()) return;
+    if (networkKey_() == runNetworkKey_) return;
+    runNetworkKey_.clear();  // cancelled once
+    cancel();                // the request in flight is cancelled; what arrived stays, nothing is resent (MG-832)
+    setStatus(tr("The network settings changed while the run was going. ") + status_);
+    emit updated();
+}
+
 QString ComposerSessionService::harmonyNote(const std::string& pendingId) const {
     const auto now = state_->current(), prepared = state_->pendingResult(pendingId);
     if (!now || !prepared) return {};
@@ -504,11 +518,18 @@ bool ComposerSessionService::approveRow(int row) {
         emit updated();
         return false;
     }
+    // MG-2430: an AI role's change is announced once, applied or not; the person's own proposals are not.
+    const bool aiChange = p.author.kind != orch::ProposalAuthorKind::Person;
+    const std::string aiRole = p.role;
+    auto refusedAi = [&](const QString& code, const QString& reason) {
+        if (aiChange) emit aiChangeDecided(false, q(shell::aiChangeRefusedText(aiRole, code.toStdString(), reason.toStdString())));
+    };
     // MG-327: the song may have changed since the session started (manual edits, another writer). Refuse before the
     // session records an approval, so the panel and the document never disagree; nothing is overwritten.
     if (doc_->revisionToken() != docBase_) {
         note_ = tr("Not applied: ws.service.stale the song changed since this session was prepared; start a new session or review again.") +
                 harmonyNote(p.pendingId);
+        refusedAi(QStringLiteral("ws.service.stale"), tr("the song changed since this session was prepared"));
         afterDecision();
         return false;
     }
@@ -518,6 +539,7 @@ bool ComposerSessionService::approveRow(int row) {
     const auto res = state_->approve({p.pendingId, base, orch::kUserAuthor});
     if (!res.ok()) {
         note_ = tr("Not applied: %1.").arg(q(res.error.code + " " + res.error.message));
+        refusedAi(q(res.error.code), q(res.error.message));
         afterDecision();
         return false;
     }
@@ -529,12 +551,25 @@ bool ComposerSessionService::approveRow(int row) {
     if (!doc_->approve(res.snapshot->project.score, docBase_, label, &why, docBranch_, author ? q(author->profile) : QString(),
                        author ? q(author->model) : QString())) {  // one version / undo step, same checks as edits
         note_ = tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why);
+        refusedAi(doc_->lastErrorCode(), why);
         afterDecision();
         return false;
+    }
+    QString aiText;
+    if (aiChange) {
+        const orch::ProposalAuthor& who = p.author;
+        const std::string byWhom = shell::aiChangeAuthorLabel(who.kind == orch::ProposalAuthorKind::OfflineEngine,
+                                                             who.provider.empty() && author ? author->profile : who.provider,
+                                                             who.model.empty() && author ? author->model : who.model,
+                                                             who.mock);
+        const auto token = ws::RevisionToken::parse(doc_->revisionToken().toStdString());
+        aiText = q(shell::aiChangeAppliedText(
+            shell::aiChangeFacts(docBaseScore_, doc_->comp(), aiRole, byWhom, token.ok() ? token.value().sequence : 0)));
     }
     docBase_ = doc_->revisionToken();
     docBaseScore_ = doc_->comp();
     note_ = tr("Approved %1; the composition was updated (undo is available).").arg(q(p.id));
+    if (aiChange) emit aiChangeDecided(true, aiText);  // before the count announcement that afterDecision() leads to
     afterDecision();
     return true;
 }
@@ -554,15 +589,26 @@ bool ComposerSessionService::approveRestored(int row) {
         emit updated();
         return false;
     }
+    // MG-2430: a saved session's proposals were made by its AI roles (offline engines or the recorded provider label).
+    const Composition songBefore = doc_->comp();
+    const std::string aiRole = p.role;
     QString why;
     if (!doc_->acceptStoredCandidate(QString::fromStdString(p.candidateRevision->str()), QString::fromStdString(p.candidateHash),
                                      QString::fromStdString(p.baseToken), tr("Composer session: approve %1 (%2)").arg(q(p.id), q(p.role)), &why,
                                      docBranch_)) {
         const bool stale = doc_->lastErrorCode() == QStringLiteral("ws.service.stale");
+        emit aiChangeDecided(false, q(shell::aiChangeRefusedText(aiRole, doc_->lastErrorCode().toStdString(), why.toStdString())));
         setStatus(tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why) +
                   (stale ? harmonyNoteRestored(*p.candidateRevision, p.baseToken) : QString()));
         emit updated();
         return false;
+    }
+    {
+        const bool offline = rec.providerMode.empty() || rec.providerMode == "offline";
+        const auto token = ws::RevisionToken::parse(doc_->revisionToken().toStdString());
+        emit aiChangeDecided(true, q(shell::aiChangeAppliedText(shell::aiChangeFacts(
+                                       songBefore, doc_->comp(), aiRole, shell::aiChangeAuthorLabel(offline, rec.providerMode, "", false),
+                                       token.ok() ? token.value().sequence : 0))));
     }
     p.status = "applied";
     for (auto& other : rec.proposals)  // the other staged proposals were prepared against the replaced version

@@ -99,6 +99,10 @@ public:
     static std::unique_ptr<MainWindow> launch(const Options& opt, bool smokeTest);
 
     StudioDocument* document() { return doc_; }
+    // MG-3913: one classic autosave step (the timer calls it): writes the recovery journal when the song is dirty; a
+    // failure shows one status message per failure streak and keeps autosaveStatusLabel at "Autosave failed" until the
+    // next good write. Returns the autosave's status (ok when nothing was due).
+    Status runAutosave();
     TimelineWidget* timeline() { return timeline_; }
     PianoRollWidget* pianoRoll() { return roll_; }
     ChordEditor* chordEditor() { return chords_; }
@@ -252,6 +256,9 @@ public:
     QLabel* saveBadgeLabel() { return saveBadge_; }  // MG-342
     TextScaleController* textScale() const { return textScale_; }  // MG-535
     AlertCenter* alertCenter() const { return alerts_; }  // MG-537
+    // MG-2430: an AI role's applied or refused change is announced (on by default). Off restores the MG-308 passed
+    // wiring, where only the count of changes waiting is announced: test-only (planted variant of backlog.r8_157.ac01).
+    void setAiChangeAnnouncements(bool on) { aiChangeAnnouncements_ = on; }
     KeyboardReferenceDialog* keyboardReference() const { return keyRef_; }  // MG-538 (null until first opened)
 
     QLabel* branchBadgeLabel() { return branchBadge_; }  // MG-382
@@ -276,6 +283,9 @@ public:
     QString exportArchive(const QString& target);
     // MG-354: checks the archive completely and imports it into the new folder `target`; one plain sentence (no paths).
     QString importArchive(const QString& archive, const QString& target);
+    // MG-4128: when the open song's recorded provider is not set up here (or its record cannot be read), says so in a
+    // notice and the status line; otherwise clears that notice. Contacts nothing and changes no setting.
+    void announceSongProvider();
     bool checkRecovery();
     Status openProject(const QString& path);
     QString statusText() const;
@@ -385,6 +395,8 @@ private:
     void postMemoryNotice(const QString& text);
     QStringList memoryNotices_;
     QStringList fallbackNotices_;
+    // MG-4051: a Compose plan that failed on a provider and fell back offline posts one notice; returns the status suffix.
+    QString announcePlanFallback(const Composition& song);
     QString lastGenerationFailure_;
     QString lastHistoryNotice_;
     std::size_t renderRefused_ = 0;
@@ -412,6 +424,8 @@ private:
     LibraryPanel* libraryPanel_ = nullptr;
     MglEditorPanel* mgl_ = nullptr;
     QTimer* autosave_;
+    QLabel* autosaveLabel_ = nullptr;  // MG-3913: "Autosave failed" during a failure streak, empty otherwise
+    bool autosaveFailing_ = false;     // MG-3913: inside a failure streak
     QLabel* saveBadge_ = nullptr;  // MG-342: save status (pending / saving / saved version N / failed)
     QLabel* branchBadge_ = nullptr;  // MG-382: active branch as text (attached workspaces only)
     QAction* retrySave_ = nullptr;      // MG-342: explicit retry after a storage failure
@@ -462,6 +476,7 @@ private:
     void applyFollowPlayhead(bool on);
     TextScaleController* textScale_ = nullptr;
     AlertCenter* alerts_ = nullptr;
+    bool aiChangeAnnouncements_ = true;  // MG-2430
     QPointer<QWidget> candidateDecisions_;  // MG-507: window holding the candidate decisions panel
     KeyboardReferenceDialog* keyRef_ = nullptr;  // MG-538  // MG-537: save, provider and approval alerts (status text + announcements)  // MG-535: View > Text size, per-user preference
     std::function<JournalOffer()> recoveryOffer_;  // MG-1632

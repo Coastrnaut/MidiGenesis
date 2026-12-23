@@ -9,8 +9,14 @@
 //   FAKE_CLAUDE_MODE     replay (default) | hang | silent_hang | exit:N (0..255) | slow:D (0..60000 ms) |
 //                        hang_tree (MG-3668: the one mode that starts a program: one silent_hang copy of this fake,
 //                        its pid written to FAKE_CLAUDE_CHILD_PID, then hangs; tests see the whole tree ended)
+//   FAKE_CLAUDE_SECOND_REPLY  MG-3912: after a line marked isSynthetic the fake waits 3 s and then appends a line to
+//                        this file before it goes on, so a test can see whether it was ended in time
+//   FAKE_CLAUDE_COUNT    MG-3908: file that gets one appended line per start (its arguments)
+//   FAKE_CLAUDE_REPLAYED file created once every fixture line has been written and flushed (before a hang or the exit), so
+//                        a test can act on that moment instead of a fixed wait (amendment 001 of specs/1205)
 //   FAKE_CLAUDE_MODE=usage  MG-3662: prints FAKE_CLAUDE_FIXTURE as the usage report, exit FAKE_CLAUDE_USAGE_EXIT.
 //                        MG-3773: FAKE_CLAUDE_USAGE_ONCE (first call only), FAKE_CLAUDE_USAGE_BUSY (a clash marker).
+//                        MG-3929: FAKE_CLAUDE_USAGE_DELAY_MS delays the report.
 //   MG_FAKE_CLAUDE_CASE  MG-3592 case mode: a captured-case folder (case.json, reply.txt, expected_request.txt). The
 //                        fake refuses (exit 4, "fake.case_mismatch" on stderr) when MG_FAKE_CLAUDE_CASE_ID differs from
 //                        case.json's id or the transmitted text (system prompt, blank line, standard input; just the
@@ -80,7 +86,13 @@ std::string currentDir() {
     return buf;
 }
 
+// MG-3915: FAKE_CLAUDE_HELP plants a help listing: unset = as Claude Code 2.1.355 ("--effort <level>" and, on the next
+// line, "(low, medium, high, xhigh, max)"); "no_effort" leaves the flag out; "no_level" lists (low, medium, high);
+// "empty" prints nothing; "fail" prints nothing and exits 3.
 std::string helpText() {
+    const char* planted = std::getenv("FAKE_CLAUDE_HELP");
+    const std::string mode = planted ? planted : "";
+    if (mode == "empty" || mode == "fail") return {};
     std::string out =
         "Usage: claude [options] [command] [prompt]\n\n"
         "Fake Claude Code for MidiGenesis tests (not a model)\n\n"
@@ -88,6 +100,13 @@ std::string helpText() {
         "  -p, --print                           Print response and exit\n";
     for (const auto& f : mg::ai::cliBackendFlags()) {
         if (f.name == "--print") continue;
+        if (f.name == "--effort") {
+            if (mode == "no_effort") continue;
+            out += "  --effort <level>                      Effort level for the current session\n"
+                   "                                        (" +
+                   std::string(mode == "no_level" ? "low, medium, high" : "low, medium, high, xhigh, max") + ")\n";
+            continue;
+        }
         out += "  " + f.name + " <value>    " + f.purpose + "\n";
     }
     out += "  -h, --help                            Display help for command\n"
@@ -211,6 +230,17 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
     for (int i = 1; i < argc; ++i) args.emplace_back(argv[i]);
     if (args.size() == 1 && (args[0] == "--help" || args[0] == "-h")) {
         std::cout << helpText() << std::flush;
+        const char* planted = std::getenv("FAKE_CLAUDE_HELP");
+        return planted && std::string(planted) == "fail" ? 3 : 0;
+    }
+    // MG-3929 test seam: `--hold-file PATH` holds PATH open (as an ordinary reader would, without delete sharing) for
+    // FAKE_CLAUDE_HOLD_MS (default 3000) ms, printing "held" once it is open; a test writes the file meanwhile.
+    if (args.size() == 2 && args[0] == "--hold-file") {
+        std::ifstream held(args[1], std::ios::binary);
+        if (!held) return 2;
+        std::cout << "held\n" << std::flush;
+        const char* ms = std::getenv("FAKE_CLAUDE_HOLD_MS");
+        std::this_thread::sleep_for(std::chrono::milliseconds(ms ? std::atoi(ms) : 3000));
         return 0;
     }
     if (args.size() == 1 && (args[0] == "--version" || args[0] == "-v")) {
@@ -218,6 +248,13 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
         return 0;
     }
 
+    // MG-3908: FAKE_CLAUDE_COUNT names a file that gets one line per start (the arguments joined by spaces), so a test
+    // can count starts (the record file above is overwritten by each start).
+    if (const std::string countPath = envOr("FAKE_CLAUDE_COUNT"); !countPath.empty()) {
+        std::string line;
+        for (const auto& a : args) line += (line.empty() ? "" : " ") + a;
+        std::ofstream(countPath, std::ios::binary | std::ios::app) << line << "\n";
+    }
     const std::string mode = envOr("FAKE_CLAUDE_MODE", "replay");
     const std::string fixture = envOr("FAKE_CLAUDE_FIXTURE");
     const std::string stdinText((std::istreambuf_iterator<char>(std::cin)), std::istreambuf_iterator<char>());
@@ -259,6 +296,16 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
     const bool usageCall = std::find(args.begin(), args.end(), "/usage") != args.end();
     if (mode == "usage" || (usageCall && !envOr("FAKE_CLAUDE_USAGE_FIXTURE").empty())) {
         std::string report = mode == "usage" ? fixture : envOr("FAKE_CLAUDE_USAGE_FIXTURE");
+        // MG-3929: FAKE_CLAUDE_USAGE_DELAY_MS (0..600000) delays the answer, as a slow report would.
+        if (const int d = toInt(envOr("FAKE_CLAUDE_USAGE_DELAY_MS"), 0, 600000, 0); d > 0)
+            std::this_thread::sleep_for(std::chrono::milliseconds(d));
+        // MG-3929: FAKE_CLAUDE_USAGE_HANG_FIRST=N: the first N starts counted in FAKE_CLAUDE_COUNT never answer.
+        if (const int n = toInt(envOr("FAKE_CLAUDE_USAGE_HANG_FIRST"), 0, 1000, 0); n > 0) {
+            std::ifstream counted(envOr("FAKE_CLAUDE_COUNT"), std::ios::binary);
+            int starts = 0;
+            for (std::string l; std::getline(counted, l);) ++starts;
+            if (starts <= n) sleepForever();
+        }
         // MG-3773: FAKE_CLAUDE_USAGE_ONCE names a report printed on the first call only (a `.used` file marks it).
         if (const std::string once = envOr("FAKE_CLAUDE_USAGE_ONCE"); !once.empty() && !std::filesystem::exists(once + ".used")) {
             std::ofstream(once + ".used") << "used\n";
@@ -306,8 +353,13 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
         while (std::getline(in, line)) {
             if (delayMs > 0) std::this_thread::sleep_for(std::chrono::milliseconds(delayMs));
             std::cout << line << "\n" << std::flush;
+            if (const std::string second = envOr("FAKE_CLAUDE_SECOND_REPLY"); !second.empty() && line.find("\"isSynthetic\":true") != std::string::npos) {
+                std::this_thread::sleep_for(std::chrono::seconds(3));
+                std::ofstream(second, std::ios::app) << "second reply started\n";
+            }
         }
     }
+    if (const std::string mark = envOr("FAKE_CLAUDE_REPLAYED"); !mark.empty()) std::ofstream(mark, std::ios::binary) << "replayed\n";
     if (mode == "hang") sleepForever();
     return exitCode;
 }

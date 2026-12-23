@@ -53,6 +53,8 @@ Status validateUsageReading(const UsageReading& r) {
     auto pct = [](double v) { return v >= 0.0 && v <= 100.0; };
     if (!pct(r.fiveHourPercent) || !pct(r.weeklyPercent))
         return Error{"cli.usage.invalid", "usage readings are percentages from 0 to 100"};
+    if (!r.weeklyReported && !r.weeklyRejected && !r.fiveHourRejected && !r.usingOverage)  // MG-3910: unknown never counts as 0%
+        return Error{"cli.usage.invalid", "the weekly usage is unknown"};
     if (r.source.empty()) return Error{"cli.usage.invalid", "a usage reading needs its source (entered or a reader's name)"};
     if (r.readAt <= 0) return Error{"cli.usage.invalid", "a usage reading needs the time it was taken"};
     return Unit{};
@@ -138,10 +140,19 @@ GuardDecision decideSend(const SendFacts& f) {
     }
     if (f.settings.personalCallCap && f.personalCallsStarted >= *f.settings.personalCallCap)
         return refuse("cli.calls.cap", "your call cap of " + std::to_string(*f.settings.personalCallCap) + " is reached; nothing was started");
+    // MG-3929 FR-014/FR-017: extra usage stops Claude Code sends for the session, whatever the figures say.
+    if (f.reading && f.reading->usingOverage) {
+        auto d = refuse("cli.usage.extra_usage",
+                        "Claude Code reported that this login is using extra usage, so further sends could cost money; "
+                        "Claude Code sends stop for this session");
+        d.setsSessionStop = true;
+        return d;
+    }
     const bool fresh = f.reading && readingFresh(*f.reading, f.now, f.lastSendStartedAt);
     if (f.sessionStopped && !fresh) {
         auto d = refuse("cli.usage.weekly_stop",
-                        "Claude Code sends are stopped for this session by the 79% weekly limit; enter a new reading below 79% to continue");
+                        "Claude Code sends are stopped for this session by the 100% weekly limit (the account has nothing left); enter a new "
+                        "reading below 100% to continue");
         d.setsSessionStop = true;
         return d;
     }
@@ -149,14 +160,26 @@ GuardDecision decideSend(const SendFacts& f) {
         return refuse("cli.usage.unknown",
                       "enter the current five-hour and weekly usage (a reading is valid for 10 minutes and not after a send); nothing was started");
     const UsageReading& r = *f.reading;
+    if (r.weeklyRejected) {  // MG-3929 FR-017: the weekly window's status is rejected
+        auto d = refuse("cli.usage.weekly_stop", "Claude Code rejected the send for the weekly limit (" + r.source +
+                                                     "); Claude Code sends stop for this session");
+        d.setsSessionStop = true;
+        return d;
+    }
     if (r.weeklyPercent >= kCliWeeklyStopPercent) {
         auto d = refuse("cli.usage.weekly_stop", "weekly usage is " + pct(r.weeklyPercent) + " (" + r.source +
-                                                     "), at or above the 79% stop; Claude Code sends stop for this session");
+                                                     "), at or above the 100% stop; Claude Code sends stop for this session");
         d.setsSessionStop = true;
         return d;
     }
     // A valid reading below the weekly stop clears an earlier session stop.
     const bool clears = f.sessionStopped;
+    if (r.fiveHourRejected) {  // MG-3929 FR-017: the five-hour window is rejected: pause until its reset
+        auto d = refuse("cli.usage.five_hour_pause", "Claude Code rejected the send for the five-hour limit (" + r.source +
+                                                         "); send again after the five-hour reset");
+        d.clearsSessionStop = clears;
+        return d;
+    }
     if (r.fiveHourReported && r.fiveHourPercent >= f.settings.pauseLimitPercent) {  // MG-3769: none reported, none to pause on
         auto d = refuse("cli.usage.five_hour_pause", "five-hour usage is " + pct(r.fiveHourPercent) + " (" + r.source +
                                                          "), at or above the pause limit of " + pct(f.settings.pauseLimitPercent) +

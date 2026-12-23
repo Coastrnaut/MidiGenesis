@@ -32,6 +32,15 @@ const std::vector<std::string>& isolationFlags() {
     return flags;
 }
 
+// MG-4067: how a complete reply is kept when the program did not exit by itself. A reply is complete when its closing
+// result line arrived and reports success (the parser's own verdict); text from earlier lines alone does not count.
+std::string keptReplyKind(const CliRunResult& run, const CliStreamRecord& stream) {
+    if (!run.started || run.failure.kind == FailureKind::None || !stream.sawResult || !stream.response.ok) return {};
+    if (run.end == CliRunEnd::IdleTimeout || run.end == CliRunEnd::Timeout) return "complete_after_end";
+    if (run.end == CliRunEnd::Cancelled) return "unused_after_cancel";
+    return {};
+}
+
 }  // namespace
 
 ClaudeCodeCliProvider::ClaudeCodeCliProvider(ClaudeCodeCliConfig cfg) : cfg_(std::move(cfg)) {}
@@ -77,16 +86,31 @@ StructuredResponse ClaudeCodeCliProvider::send(const StructuredRequest& req) {
     inv.support = cfg_.support;
     ClaudeCliConfig run = cfg_.run;
     run.maxOutputTokens = cfg_.maxTokens > 0 ? std::min(cfg_.maxTokens, req.maxTokens > 0 ? req.maxTokens : cfg_.maxTokens) : 0;
-    const CliRunResult r = runClaudeCli(run, inv, req.turns[0].text, &cancel_);
+    CliRunResult r = runClaudeCli(run, inv, req.turns[0].text, &cancel_);
 
     CliExpectations expect;
     expect.model = pinned;
     CliStreamRecord stream = parseCliStream(r.out, expect, cfg_.fake);
     StructuredResponse resp;
-    if (r.started) lastRecord_ = cliCellRecordJson(cfg_, r, stream);
+    lastRawStream_ = r.started ? r.out : std::string();  // MG-4067
+    lastKeptReply_.clear();
+    const std::string kept = keptReplyKind(r, stream);  // MG-4067: "", complete_after_end or unused_after_cancel
+    if (r.started) {
+        lastRecord_ = cliCellRecordJson(cfg_, r, stream);
+        if (!kept.empty()) {
+            JsonObject rec = lastRecord_.asObject();
+            rec["reply_kept"] = kept;
+            lastRecord_ = Json(std::move(rec));
+        }
+    }
     lastStarted_ = r.started;                               // MG-3719
+    lastTranscriptUnsaved_ = r.started && !run.transcriptDir.isEmpty() && r.transcriptPath.isEmpty();  // MG-3930
+    lastOutput_ = std::move(r.out);
     if (r.started) lastStreamModel_ = stream.response.model;  // as the stream reported it (before the pinned fill-in)
-    if (r.failure.kind != FailureKind::None) {
+    if (kept == "complete_after_end") {
+        resp = std::move(stream.response);  // the whole reply arrived; the limit only ended a program that did not exit
+    } else if (r.failure.kind != FailureKind::None) {
+        if (kept == "unused_after_cancel") lastKeptReply_ = stream.response.text;  // saved by the route, never used
         resp = failedResponse(*this, r.failure);
     } else {
         resp = std::move(stream.response);
@@ -125,6 +149,7 @@ Json cliCellRecordJson(const ClaudeCodeCliConfig& cfg, const CliRunResult& run, 
         {"max_turns", cfg.maxTurns},
         {"max_turns_control", run.maxTurnsControl},
         {"effort_control", run.effortControl},
+        {"effort", run.effortControl == "passed" ? cfg.effort.toStdString() : std::string()},  // MG-3915: the level passed
         {"void", isVoid},
         {"attempt", 1},
         {"switched_from", ""},

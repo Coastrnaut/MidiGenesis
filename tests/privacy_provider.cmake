@@ -164,3 +164,35 @@ add_test(NAME backlog.r8_247.ac01 COMMAND mg_core_tests mg2520_cost_attribution_
 set_tests_properties(backlog.r8_247.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2520_cost_attribution_check: OK \\(attribution" TIMEOUT 300)
 add_test(NAME backlog.r8_247.ac02 COMMAND mg_core_tests mg2520_cost_attribution_check denominator)
 set_tests_properties(backlog.r8_247.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2520_cost_attribution_check: OK \\(denominator" TIMEOUT 300)
+
+# MG-2451 (R8-178, extends MG-341): one test per persisted state after a reopen, no automatic resend (ac02_*), the
+# restored connection keeps naming the uncertain request (ac03) and a second retry names its child (ac01)
+# (specs/2451-mg-2451-extends-mg-341-in-flight-uncertainty-privacy-provider-consen).
+mg_test_program(mg_core_tests inflight_states_check core_standalone/inflight_states_check.cpp)
+target_link_libraries(inflight_states_check PRIVATE mg_core)
+mg_apply_flags(inflight_states_check)
+add_test(NAME backlog.r8_178.ac01 COMMAND mg_core_tests inflight_states_check ac01)
+add_test(NAME backlog.r8_178.ac02_never_sent COMMAND mg_core_tests inflight_states_check never_sent)
+add_test(NAME backlog.r8_178.ac02_unknown COMMAND mg_core_tests inflight_states_check unknown)
+add_test(NAME backlog.r8_178.ac02_incomplete COMMAND mg_core_tests inflight_states_check incomplete)
+add_test(NAME backlog.r8_178.ac03 COMMAND mg_core_tests inflight_states_check ac03)
+set_tests_properties(backlog.r8_178.ac01 backlog.r8_178.ac02_never_sent backlog.r8_178.ac02_unknown backlog.r8_178.ac02_incomplete
+                     backlog.r8_178.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "inflight_states_check: OK" TIMEOUT 300)
+
+# MG-3308 (full-review residual near MG-483): what every importer does with a stored provider profile reference - the
+# 7 x 3 reader matrix and the no-substitution oracle with a planted resolver
+# (specs/3308-mg-3308-full-review-residual-mg-483). The archive round trip is registered in tests/core/CMakeLists.txt.
+mg_test_program(mg_core_tests provider_reference_import_check core_standalone/provider_reference_import_check.cpp)
+target_link_libraries(provider_reference_import_check PRIVATE mg_core)
+mg_apply_flags(provider_reference_import_check)
+add_test(NAME core.provider_reference_import_matrix COMMAND mg_core_tests provider_reference_import_check matrix)
+set_tests_properties(core.provider_reference_import_matrix PROPERTIES PASS_REGULAR_EXPRESSION "provider_reference_import_check: OK matrix" TIMEOUT 300)
+add_test(NAME core.provider_reference_import_resolve COMMAND mg_core_tests provider_reference_import_check resolve)
+set_tests_properties(core.provider_reference_import_resolve PROPERTIES PASS_REGULAR_EXPRESSION "provider_reference_import_check: OK resolve" TIMEOUT 300)
+# MG-4128: the song's recorded provider notice (none, set_up, missing, recorded, unreadable) and AC-5, no key-like text
+# from a stored kind, id or origin in any refusal or notice (specs/4128-mg-4128-song-names-missing-provider).
+mg_test_program(mg_core_tests song_provider_notice_check core_standalone/song_provider_notice_check.cpp)
+target_link_libraries(song_provider_notice_check PRIVATE mg_core)
+mg_apply_flags(song_provider_notice_check)
+add_test(NAME backlog.mg_4128.ac05_no_key_like_text COMMAND mg_core_tests song_provider_notice_check)
+set_tests_properties(backlog.mg_4128.ac05_no_key_like_text PROPERTIES PASS_REGULAR_EXPRESSION "song_provider_notice_check: OK" TIMEOUT 300)

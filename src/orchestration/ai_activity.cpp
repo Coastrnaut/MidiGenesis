@@ -108,7 +108,7 @@ std::string ActivityCancelled::text() const {
 
 bool AiActivity::empty() const {
     return now.empty() && sessions.empty() && settledSessions == 0 && approvals.empty() && !cost && actions.empty() && cancelled.empty() &&
-           earlierCancelled == 0;
+           earlierCancelled == 0 && refused.empty();
 }
 
 std::string AiActivity::summary() const {
@@ -157,6 +157,13 @@ std::string AiActivity::text() const {
     t += "Contextual actions needing attention:\n";
     if (actions.empty()) t += "  none\n";
     for (const auto& a : actions) t += "  " + a.label + " - " + a.stateText + "\n";
+    t += "Refused AI answers:\n";  // MG-4131
+    if (refused.empty()) t += "  none\n";
+    for (const auto& r : refused) {
+        t += "  " + r.text() + "\n";
+        for (const auto& line : r.lines) t += "    " + line + "\n";
+    }
+    if (earlierRefused) t += "  " + std::to_string(earlierRefused) + " earlier refused answer" + (earlierRefused == 1 ? "" : "s") + "\n";
     t += "Cost (recorded):\n  " + (cost ? cost->text() : std::string("no provider attempt is recorded")) + "\n";
     for (const auto& n : notes) t += "Note: " + n + "\n";
     return t;
@@ -269,6 +276,17 @@ Result<AiActivity> buildAiActivity(ws::WorkspaceService& song, SessionService& s
                               i.session.str()};
         out.approvals.push_back(std::move(a));
     }
+    // MG-4131: received answers that were refused, newest first.
+    auto refused = refusedAnswers(song.store());
+    if (!refused.ok()) return refused.error();
+    out.refused = std::move(refused.value().answers);
+    if (out.refused.size() > kMaxListedRefused) {
+        out.earlierRefused = out.refused.size() - kMaxListedRefused;
+        out.refused.resize(kMaxListedRefused);
+    }
+    if (refused.value().unreadable)
+        out.notes.push_back(std::to_string(refused.value().unreadable) + (refused.value().unreadable == 1 ? " record" : " records") +
+                            " of refused answers could not be read");
     // MG-463 cost of the newest recorded period.
     auto periods = ws::budgetPeriods(song.store(), configuredLabels);
     if (!periods.ok()) return periods.error();

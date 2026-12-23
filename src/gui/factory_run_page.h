@@ -9,6 +9,7 @@
 // Contract: specs/3661-mg-3661-factory-panel/contracts/panel.md.
 #include <QString>
 #include <QWidget>
+#include <QMessageBox>
 #include <atomic>
 #include <functional>
 #include <memory>
@@ -44,8 +45,22 @@ public:
     void setSynchronous(bool on) { synchronous_ = on; }
     // Asked before the window closes during a run; true = stop the run and close. Default: a question box.
     void setCloseAsk(std::function<bool()> ask) { closeAsk_ = std::move(ask); }
+    // MG-3914: asked before an uncertain cell (a send with no outcome) is rerun; true = rerun it. Default: a question
+    // box saying the first try may already have used allowance, No the default. Held, failed and refused cells are not asked.
+    void setRerunAsk(std::function<bool(int cell)> ask) { rerunAsk_ = std::move(ask); }
+    // MG-3914 (contracts/rerun-question.md): the question asked before an uncertain cell is rerun; Yes and No, No the
+    // default. Tests read its title, text and default button.
+    static std::unique_ptr<QMessageBox> makeRerunQuestion(QWidget* parent, int cell);
     // Tests: the clock the runner and the readings use (seconds since the epoch).
     void setClock(std::function<std::int64_t()> clock) { clock_ = std::move(clock); }
+    // MG-3929 amendment 001: each reply's rate-limit events go to the login's shared reading (extra usage is stored and
+    // holds later single sends), and the login's stored hold stops the run before its next song although the figures
+    // are typed in. The studio sets both from its Claude Code route.
+    void setUsageShare(std::function<std::optional<ai::UsageReading>(const std::string& rawStream)> fromReply,
+                       std::function<std::optional<Error>()> hold) {
+        usageFromReply_ = std::move(fromReply);
+        usageHold_ = std::move(hold);
+    }
 
     // Actions (the same as the buttons). Each returns false and shows the code on a refusal.
     bool plan();
@@ -95,7 +110,10 @@ private:
     FactoryPanel* panel_ = nullptr;
     bool synchronous_ = false;
     std::function<bool()> closeAsk_;
+    std::function<bool(int)> rerunAsk_;  // MG-3914
     std::function<std::int64_t()> clock_;
+    std::function<std::optional<ai::UsageReading>(const std::string& rawStream)> usageFromReply_;
+    std::function<std::optional<Error>()> usageHold_;
     QString lastCode_;
     QString planSha_;
     QString result_;

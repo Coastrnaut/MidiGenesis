@@ -190,6 +190,13 @@ struct CompileResult {
 
 CompileResult compile(const Document& doc, const CompileOptions& options = {});
 
+// MG-1960 (contract specs/1960-mg-1960-mgl-plan-and-diagnostics-system-create-part-1-of-part-3/contracts/chord-tone-fit.md):
+// the advisory note of a song whose harmony.chord_tone_ratio is strictly above the upper edge of its GENRE profile's
+// calibrated band (MG-635; pop 0.97). No new threshold: nothing when the profile is unknown, has no such band, or the
+// edge is 1.00 or more. The note carries path /genre and no location; compile adds it after a successful compile.
+inline constexpr const char* kChordToneFitCode = "mgl.compile.chord_tone_fit";
+std::optional<Diagnostic> chordToneFitAlarm(const std::string& genre, double chordToneRatio);
+
 // MG-3436: where a plan cell (one track in one section) lies in the compiled MIDI file: the track's name and its bars
 // counted from 1 at the start of the file (a pickup bar is bar 1 there). smf.scope.unknown_cell when the plan has no
 // such track or section; otherwise the error of the plan's timeline.

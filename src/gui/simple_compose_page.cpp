@@ -279,6 +279,7 @@ bool SimpleComposePage::proofE(bool write) {
     const QString why = proofE_ ? proofE_(sentence, write) : tr("Open or start a song first: the brief needs a song workspace.");
     if (!why.isEmpty()) {
         showRefusal(mg::shell::RecoveryMessage{"brief.no_song", why.toStdString(), "Then press Brief again."}, why);
+        prompt_->setFocus(Qt::OtherFocusReason);  // MG-2787: the refused description keeps its text and gets the focus back
         return false;
     }
     return true;
@@ -299,6 +300,7 @@ bool SimpleComposePage::create() {
         const QString why = aiCreate_(sentence);
         if (!why.isEmpty()) {
             showRefusal(mg::shell::RecoveryMessage{"ai.verb.no_song", why.toStdString(), "Then press Create again."}, why);
+            prompt_->setFocus(Qt::OtherFocusReason);  // MG-2787
             return false;
         }
         return true;

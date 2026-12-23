@@ -161,7 +161,7 @@ TimelineResult TimelineBuilder::build(const Document& d) {
                        "use 1, 2, 4, 8, 16, 32 or 64");
             ok = false;
         } else if (quarterTicks4 % m.denominator != 0) {
-            sink.error("mgl.time.ppq_indivisible", "a 1/" + std::to_string(m.denominator) + " beat is not a whole number of ticks at PPQ " + std::to_string(ppq),
+            sink.error("mgl.time.ppq_indivisible", "METER " + std::to_string(m.numerator) + "/" + std::to_string(m.denominator) + ": a 1/" + std::to_string(m.denominator) + " beat is not a whole number of ticks at PPQ " + std::to_string(ppq),
                        p + "/denominator", m.loc, "use a PPQ divisible by " + std::to_string(m.denominator / std::gcd(m.denominator, 4)) + ", e.g. PPQ 480");
             ok = false;
         }

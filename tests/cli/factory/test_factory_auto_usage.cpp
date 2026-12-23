@@ -1,12 +1,13 @@
 // MG-3769 cli.factory_auto_usage: `midigenesis_ws factory run|rerun|interleave --auto-usage` with the fake Claude Code
 // program (absolute path; every record a mock; no model, no network). The fake prints a planted usage report when asked
 // `-p /usage` (FAKE_CLAUDE_USAGE_FIXTURE, FAKE_CLAUDE_USAGE_EXIT). Cases: AC-1 three cells sent and settled by the reader
-// with no typed reading (and a rerun, and an interleave); AC-2 the 79% weekly stop after a send and the five-hour pause;
+// with no typed reading (and a rerun, and an interleave); AC-2 the weekly stop after a send (100% since MG-3907; 99% still
+// sends) and the five-hour pause;
 // AC-3 a failing report, an unparsable report and an API-key variable pause with factory.usage_unknown and send nothing;
 // AC-4 without the flag nothing is read (typed readings only) and the Qt-free program refuses the flag (exit 7); AC-5
 // every run uses a fake HOME/USERPROFILE/APPDATA holding Claude Code credentials canaries, which never appear in any
 // output, usage log or record and are left unchanged. AC-6 (owner decision 322): a weekly-only report is a valid reading
-// with no five-hour figure (recorded as not reported), weekly-only at 79% stops, and a report without the weekly figure
+// with no five-hour figure (recorded as not reported), weekly-only at 100% stops (MG-3907), and a report without the weekly figure
 // or with a malformed session line pauses. MG-3773: an unreadable report is kept masked (usage-raw-<at>.txt, named in
 // the pause), a reader failure is tried once more, and two runs reading at once both get readings.
 #include "mg_test_main.h"
@@ -24,6 +25,8 @@
 #include <QTemporaryDir>
 #include <cstdio>
 #include <string>
+
+#include "midigenesis/ai/cli_usage_reader.h"
 
 namespace {
 int failures = 0;
@@ -55,6 +58,7 @@ Out run(const QString& exe, const QStringList& args, const QStringList& addEnv =
         env.remove(QString::fromLatin1(k));
     env.remove(QStringLiteral("MG_BUILD_TOKEN_DIR"));
     env.insert("MG_FACTORY_USAGE_RETRY_MS", "50");  // MG-3773: the one retry's wait, short in tests  // the machine's quiet folder never holds a test run
+    env.insert("MG_TEST_USAGE_LOCK_DIR", gHome);  // MG-3929: this test's own usage lock, never another test's or a real run's
     env.insert("FAKE_CLAUDE_FIXTURE", QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/success.jsonl"));
     // AC-5: Claude Code's usual credential places all point at the planted canaries.
     env.insert("HOME", gHome);
@@ -133,12 +137,13 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
                             R"({"number":3,"title":"Three","brief":"a third funk song","seed":3}]})");
     write(d + "/pool1.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1}]})");
     write(d + "/ok.txt", "Usage\nCurrent session: 10% used\nresets 3pm\nCurrent week (all models): 20% used\n");
-    write(d + "/weekly79.txt", "Current session: 10%\nCurrent week (all models): 79%\n");
+    write(d + "/weekly99.txt", "Current session: 10%\nCurrent week (all models): 99%\n");    // MG-3907: still sends
+    write(d + "/weekly100.txt", "Current session: 10%\nCurrent week (all models): 100%\n");  // MG-3907: the stop
     write(d + "/fivehour90.txt", "Current session: 90%\nCurrent week (all models): 20%\n");
     write(d + "/garbled.txt", "Usage\nsomething went sideways\n");
     // MG-3769 (owner decision 322): plans whose report shows only weekly figures.
     write(d + "/weeklyonly.txt", "Usage\nCurrent week (all models): 30% used\nCurrent week (Opus): 12% used\n");
-    write(d + "/weeklyonly79.txt", "Usage\nCurrent week (all models): 79% used\n");
+    write(d + "/weeklyonly100.txt", "Usage\nCurrent week (all models): 100% used\n");
     write(d + "/noweekly.txt", "Usage\nCurrent session: 10% used\nCurrent week (Opus): 12% used\n");
     write(d + "/badsession.txt", "Usage\nCurrent session: soon\nCurrent week (all models): 20% used\n");
     const QString ok = "FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/ok.txt";
@@ -184,10 +189,13 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         const QStringList args = prepared(r, d + "/pool.json");
         Out first = run(ws, QStringList(args) << "--cap-cells" << "1", {ok});
         check(readerBudget(record(r, 1, 1)), "AC-2: one cell sent under the limits");
-        Out stop = run(ws, args, {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/weekly79.txt"});
-        check(stop.code == 5 && stop.out.contains("cli.usage.weekly_stop") && !QDir(r + "/cells/002/attempt-1").exists() &&
-                  !QDir(r + "/cells/003/attempt-1").exists() && readerBudget(record(r, 1, 1)),
-              "AC-2: weekly 79% stops the run before the next send; the sent cell is unchanged");
+        Out at99 = run(ws, QStringList(args) << "--cap-cells" << "1", {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/weekly99.txt"});
+        check(!at99.out.contains("cli.usage.weekly_stop") && readerBudget(record(r, 2, 1)) && !QDir(r + "/cells/003/attempt-1").exists(),
+              "MG-3907: weekly 99% still sends the next cell");
+        Out stop = run(ws, args, {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/weekly100.txt"});
+        check(stop.code == 5 && stop.out.contains("cli.usage.weekly_stop") && stop.out.contains("100% stop") &&
+                  !QDir(r + "/cells/003/attempt-1").exists() && readerBudget(record(r, 1, 1)) && readerBudget(record(r, 2, 1)),
+              "AC-2 (MG-3907): weekly 100% stops the run before the next send; the sent cells are unchanged");
 
         const QString p = d + "/run2p";
         Out pause = run(ws, prepared(p, d + "/pool1.json"), {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/fivehour90.txt"});
@@ -227,6 +235,63 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         }
     }
 
+    // ---- MG-3908: a model-like reply is started once, never retried, logged as a possible send; nothing is sent ----
+    {
+        write(d + "/modelreply.txt", "I can help you check your usage. The /usage command shows how much of your plan you have used.\n");
+        write(d + "/empty.txt", "");
+        auto startLines = [&](const QString& f) {
+            return QString::fromUtf8(read(f)).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+        };
+        const QString r = d + "/run3908";
+        const QString count = d + "/starts-3908.txt";
+        Out o = run(ws, prepared(r, d + "/pool1.json"), {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/modelreply.txt", "FAKE_CLAUDE_COUNT=" + count});
+        const auto lines = logLines(r);
+        const QStringList starts = startLines(count);
+        check(o.code == 4 && o.out.contains("factory.usage_unknown") && o.out.contains("may have been sent to the model as a prompt") &&
+                  o.out.contains("not tried again") && !QDir(r + "/cells/001/attempt-1").exists(),
+              "MG-3908: a model-like reply pauses with the plain note, nothing sent");
+        check(starts.size() == 1 && starts[0] == "-p /usage" && lines.size() == 1 &&
+                  lines[0].value("code").toString() == "cli.usage.reader_model_reply_suspected" &&
+                  lines[0].value("possible_send").toBool(false) && lines[0].value("auth_mode").toString() == "subscription" &&
+                  !read(r + "/usage-log.jsonl").contains("I can help"),
+              "MG-3908: exactly one start (`-p /usage`, no retry), one usage-log line marked possible_send");
+        // Research (MG-3908): a usage read is never a song cell or a send. A one-cell run reads twice (before and after
+        // the send; the counter goes only to the reader's fake, the send's environment allow-list leaves it out) but
+        // records one cell and one attempt; each read is its own usage-log line with its UTC time and exit code.
+        const QString g = d + "/run3908-good";
+        const QString gc = d + "/starts-3908-good.txt";
+        Out og = run(ws, prepared(g, d + "/pool1.json"), {ok, "FAKE_CLAUDE_COUNT=" + gc});
+        const QStringList gs = startLines(gc);
+        int usageStarts = 0;
+        for (const QString& st : gs) usageStarts += st == "-p /usage" ? 1 : 0;
+        const auto gl = logLines(g);
+        bool linesOk = gl.size() == 2;
+        for (const auto& l : gl) linesOk = linesOk && l.value("ok").toBool(false) && l.value("exit_code").toInt(-1) == 0 &&
+                                           l.value("at_utc").toString().endsWith("Z");
+        check(og.code == 0 && gs.size() == 2 && usageStarts == 2 && linesOk && QDir(g + "/cells/001/attempt-1").exists() &&
+                  !QDir(g + "/cells/001/attempt-2").exists() && !QDir(g + "/cells/002").exists() &&
+                  QDir(g + "/cells").entryList(QDir::Dirs | QDir::NoDotAndDotDot).size() == 1,
+              ("MG-3908: usage reads are not cells, attempts or sends; each is its own usage-log line with at_utc and exit_code (code " +
+               QString::number(og.code) + ", starts " + gs.join('|') + ", log lines " + QString::number(gl.size()) + ", cells " +
+               QDir(g + "/cells").entryList(QDir::Dirs | QDir::NoDotAndDotDot).join(',') + ")").toStdString());
+
+        // Empty output and a non-zero exit keep MG-3773's retries (four starts, four reader_failed lines).
+        const QList<QPair<QString, QStringList>> retried = {
+            {"empty", {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/empty.txt"}},
+            {"exit2", {ok, "FAKE_CLAUDE_USAGE_EXIT=2"}},
+        };
+        for (const auto& [name, env] : retried) {
+            const QString rr = d + "/run3908-" + name;
+            const QString cc = d + "/starts-3908-" + name + ".txt";
+            Out oo = run(ws, prepared(rr, d + "/pool1.json"), QStringList(env) << "FAKE_CLAUDE_COUNT=" + cc);
+            const auto ll = logLines(rr);
+            bool allFailed = ll.size() == 4;
+            for (const auto& l : ll) allFailed = allFailed && l.value("code").toString() == "cli.usage.reader_failed" && !l.contains("possible_send");
+            check(oo.code == 4 && startLines(cc).size() == 4 && allFailed && !QDir(rr + "/cells/001/attempt-1").exists(),
+                  ("MG-3908: " + name + " stays cli.usage.reader_failed and is retried (four starts)").toStdString());
+        }
+    }
+
     // ---- AC-6 (owner decision 322): weekly-only reports ----
     {
         const QString r = d + "/run6";
@@ -244,10 +309,10 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         check(all && lines.size() == 6 && lines[0].value("five_hour_percent").isNull() && !lines[0].value("five_hour_reported").toBool(true),
               "AC-6: a weekly-only report is valid; the run continues and records the five-hour figure as not reported");
 
-        const QString s79 = d + "/run6-79";
-        Out stop = run(ws, prepared(s79, d + "/pool1.json"), {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/weeklyonly79.txt"});
-        check(stop.code == 5 && stop.out.contains("cli.usage.weekly_stop") && !QDir(s79 + "/cells/001/attempt-1").exists(),
-              "AC-6: weekly-only at 79% stops the run, nothing sent");
+        const QString s100 = d + "/run6-100";
+        Out stop = run(ws, prepared(s100, d + "/pool1.json"), {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/weeklyonly100.txt"});
+        check(stop.code == 5 && stop.out.contains("cli.usage.weekly_stop") && !QDir(s100 + "/cells/001/attempt-1").exists(),
+              "AC-6 (MG-3907): weekly-only at 100% stops the run, nothing sent");
         for (const char* f : {"noweekly", "badsession"}) {
             const QString p = d + "/run6-" + f;
             Out o2 = run(ws, prepared(p, d + "/pool1.json"), {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/" + f + ".txt"});
@@ -270,6 +335,9 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         check(o.code == 4 && o.out.contains("factory.usage_unknown") && o.out.contains("usage-raw-") && o.out.contains(named) &&
                   !named.isEmpty() && named.startsWith("usage-raw-") && named.endsWith(".txt") && !QDir(r + "/cells/001/attempt-1").exists(),
               "MG-3773 AC-1: an unreadable report pauses, nothing sent, and the pause names the kept file");
+        if (o.code != 4 || named.isEmpty())
+            std::printf("run7: code %d named '%s'\nout: %s\nlog: %s\n", o.code, named.toUtf8().constData(), o.out.toUtf8().constData(),
+                        read(r + "/usage-log.jsonl").constData());
         QSet<QString> keptFiles;
         bool everyTry = lines.size() == 4;
         for (const auto& l : lines) {
@@ -311,6 +379,7 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
             env.insert("APPDATA", gHome + "/AppData/Roaming");
             env.insert("LOCALAPPDATA", gHome + "/AppData/Local");
             env.insert("MG_FACTORY_USAGE_RETRY_MS", "0");
+            env.insert("MG_TEST_USAGE_LOCK_DIR", gHome);  // one lock for the two runs, apart from the machine's
             env.insert("FAKE_CLAUDE_USAGE_FIXTURE", d + "/ok.txt");
             env.insert("FAKE_CLAUDE_USAGE_BUSY", d + "/usage-busy.marker");
             p.setProcessEnvironment(env);
@@ -369,6 +438,111 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         check(o.code == 0 && readerBudget(record(d + "/ilA", 1, 1)) && readerBudget(record(d + "/ilB", 1, 1)) &&
                   logLines(d + "/ilOut").size() == 4,
               "interleave --auto-usage: both positions gated and settled; four log lines in --out");
+        // MG-3908 FR-009: the four usage reads take no place in the start order: order.json has one position per cell
+        // (two) and the two cell records carry two different order positions.
+        const QJsonObject orderDoc = QJsonDocument::fromJson(read(d + "/ilOut/order.json")).object();
+        const int pa = record(d + "/ilA", 1, 1).value("order").toObject().value("position").toInt(-1);
+        const int pb = record(d + "/ilB", 1, 1).value("order").toObject().value("position").toInt(-1);
+        check(orderDoc.value("positions").toArray().size() == 2 && pa >= 0 && pb >= 0 && pa != pb,
+              ("MG-3908: usage reads are not in the start order (positions " +
+               QString::number(orderDoc.value("positions").toArray().size()) + ", stamps " + QString::number(pa) + "/" +
+               QString::number(pb) + ")").toStdString());
+    }
+
+    // ---- MG-3929 AC-6/AC-7: a reply's rate-limit event settles the receipt and is the shared reading: no usage read
+    // around each send; a status other than allowed stops the run before its next send ----
+    {
+        const QByteArray base = read(QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/success.jsonl"));
+        const auto streamWith = [&](const char* util, const char* status, const char* extra = "") {
+            // 40 s ahead: newer than the run's first usage read (a real event is stamped at the reply), within the 60 s allowance
+            const QString at = QDateTime::currentDateTimeUtc().addSecs(40).toString("yyyy-MM-dd'T'HH:mm:ss.zzz'Z'");
+            return QByteArray(R"({"type":"rate_limit_event","rate_limit_info":{"status":"allowed","resetsAt":1798146000)") + extra +
+                   QByteArray(R"(,"unifiedWindows":{"seven_day":{"utilization":)") +
+                   util + R"(,"resetsAt":1798146000,"status":")" + status + R"("}}},"written_at":")" + at.toUtf8() + "\"}\n" + base;
+        };
+        const QString r = d + "/runShared";
+        QDir().mkpath(d + "/share6");
+        write(d + "/stream-allowed.jsonl", streamWith("0.47", "allowed"));
+        QStringList args = prepared(r, d + "/pool.json");
+        args << "--jobs" << "1";
+        Out o = run(ws, args, {ok, "FAKE_CLAUDE_FIXTURE=" + d + "/stream-allowed.jsonl", "MG_TEST_USAGE_SHARE_DIR=" + d + "/share6",
+                               "FAKE_CLAUDE_COUNT=" + d + "/count6.txt"});
+        check(o.code == 0 && o.out.contains("run done"), "MG-3929 AC-6: three cells sent");
+        int usageReads = 0;
+        for (const QByteArray& l : read(d + "/count6.txt").split('\n')) usageReads += l.contains("/usage") ? 1 : 0;
+        check(usageReads == 1, "MG-3929 AC-6: one usage read for three sends (got " + std::to_string(usageReads) + ")");
+        for (int c = 1; c <= 3; ++c) {
+            const QJsonObject b = record(r, c, 1).value("budget").toObject();
+            if (!b.value("settled").toBool(false) || b.value("usage_after_source").toString() != "claude stream rate_limit_event")
+                std::printf("cell %d budget: %s\nstream has event: %d\nusage log: %s\n", c,
+                            QJsonDocument(b).toJson(QJsonDocument::Compact).constData(),
+                            int(read(QStringLiteral("%1/cells/00%2/attempt-1/stream.jsonl").arg(r).arg(c)).contains("rate_limit_event")),
+                            read(r + "/usage-log.jsonl").constData());
+            check(b.value("settled").toBool(false) && b.value("usage_after_source").toString() == "claude stream rate_limit_event" &&
+                      b.value("usage_after").toObject().value("weekly_percent").toDouble() > 46.9 &&
+                      b.value("usage_after").toObject().value("five_hour_percent").isNull(),
+                  "MG-3929 AC-6: cell " + std::to_string(c) + " settled by the reply's weekly figure (five-hour not reported)");
+        }
+        const QJsonObject b2 = record(r, 2, 1).value("budget").toObject();
+        check(b2.value("usage_source").toString().startsWith("shared-") && b2.value("usage_shared").toBool(false) &&
+                  !b2.value("source_documented").toBool(true),
+              "MG-3929 AC-6: the next send is gated by the shared reading, named in the record");
+
+        const QString s = d + "/runStop";
+        QDir().mkpath(d + "/share7");
+        write(d + "/stream-rejected.jsonl", streamWith("0.30", "rejected"));
+        QStringList a7 = prepared(s, d + "/pool.json");
+        a7 << "--jobs" << "1";
+        Out o7 = run(ws, a7, {ok, "FAKE_CLAUDE_FIXTURE=" + d + "/stream-rejected.jsonl", "MG_TEST_USAGE_SHARE_DIR=" + d + "/share7"});
+        check(o7.code != 0 && (o7.out + o7.err).contains("cli.usage.weekly_stop") && QFile::exists(s + "/cells/001/attempt-1/record.json") &&
+                  !QFile::exists(s + "/cells/002/attempt-1/record.json"),
+              "MG-3929 AC-7: a status other than allowed stops the run before its next send");
+        if (o7.code == 0 || !QFile::exists(s + "/cells/001/attempt-1/record.json") || QFile::exists(s + "/cells/002/attempt-1/record.json"))
+            std::printf("AC-7 run: code %d\n%s\n%s\n", o7.code, o7.out.toUtf8().constData(), o7.err.toUtf8().constData());
+
+        // MG-3929 FR-009 (Agent SDK SDKRateLimitEvent): allowed_warning at 80% still sends; the run goes by the percentage.
+        const QString w = d + "/runWarn";
+        QDir().mkpath(d + "/share8");
+        write(d + "/stream-warning.jsonl", streamWith("0.80", "allowed_warning"));
+        QStringList a8 = prepared(w, d + "/pool.json");
+        a8 << "--jobs" << "1";
+        Out o8 = run(ws, a8, {ok, "FAKE_CLAUDE_FIXTURE=" + d + "/stream-warning.jsonl", "MG_TEST_USAGE_SHARE_DIR=" + d + "/share8"});
+        check(o8.code == 0 && o8.out.contains("run done") && QFile::exists(w + "/cells/003/attempt-1/record.json") &&
+                  !(o8.out + o8.err).contains("cli.usage.weekly_stop"),
+              "MG-3929 FR-009: allowed_warning at 80% sends every cell");
+        // FR-014: isUsingOverage stops the run before its next send with cli.usage.extra_usage.
+        const QString x = d + "/runOverage";
+        QDir().mkpath(d + "/share9");
+        write(d + "/stream-overage.jsonl", streamWith("0.30", "allowed", R"(,"isUsingOverage":true)"));
+        QStringList a9 = prepared(x, d + "/pool.json");
+        a9 << "--jobs" << "1";
+        Out o9 = run(ws, a9, {ok, "FAKE_CLAUDE_FIXTURE=" + d + "/stream-overage.jsonl", "MG_TEST_USAGE_SHARE_DIR=" + d + "/share9"});
+        check(o9.code == 5 && (o9.out + o9.err).contains("cli.usage.extra_usage") && (o9.out + o9.err).contains("could cost money") &&
+                  QFile::exists(x + "/cells/001/attempt-1/record.json") && !QFile::exists(x + "/cells/002/attempt-1/record.json"),
+              "MG-3929 FR-014: extra usage stops the run before its next send");
+        if (o9.code != 5) std::printf("FR-014 run: code %d\n%s\n%s\n", o9.code, o9.out.toUtf8().constData(), o9.err.toUtf8().constData());
+
+        // MG-4108 FR-012: `factory usage --clear-suspected` removes only the folder stop (the count stays), starts and
+        // sends nothing, and says so when no stop was set.
+        const QString share10 = d + "/share10";
+        QDir().mkpath(share10);
+        mg::ai::SharedUsage stop;
+        stop.failedReads = 3;
+        stop.modelReplyStop = mg::ai::SharedUsage::Stop{1'800'000'000, 7};
+        write(share10 + "/" + QString::fromStdString(mg::ai::usageStateFileName(mg::ai::usageLoginKey(std::string()))),
+              QByteArray::fromStdString(mg::ai::sharedUsageText(stop, mg::ai::usageLoginKey(std::string()))));
+        const QString starts10 = d + "/starts10.txt";
+        Out c1 = run(ws, {"factory", "usage", "--clear-suspected", "--fake-claude", fake},
+                     {"MG_TEST_USAGE_SHARE_DIR=" + share10, "FAKE_CLAUDE_COUNT=" + starts10});
+        Out c2 = run(ws, {"factory", "usage", "--clear-suspected", "--fake-claude", fake},
+                     {"MG_TEST_USAGE_SHARE_DIR=" + share10, "FAKE_CLAUDE_COUNT=" + starts10});
+        const auto after = mg::ai::parseSharedUsage(read(share10 + "/" + QString::fromStdString(mg::ai::usageStateFileName(mg::ai::usageLoginKey(std::string())))).toStdString(),
+                                                    mg::ai::usageLoginKey(std::string()), 1'800'000'000, 60);
+        check(c1.code == 0 && c1.out.contains("folder stop cleared") && c2.code == 0 && c2.out.contains("no folder stop was set") &&
+                  after && !after->modelReplyStop && after->failedReads == 3 && !QFile::exists(starts10),
+              "MG-4108 FR-012: the clearing command removes only the folder stop and starts nothing");
+        Out c3 = run(ws, {"factory", "usage", "--clear-suspected", "--bogus"}, {"MG_TEST_USAGE_SHARE_DIR=" + share10});
+        check(c3.code == 2 && c3.err.contains("cli.usage"), "MG-4108: the clearing command refuses an unknown option");
     }
 
     // ---- AC-5: the credentials canaries ----

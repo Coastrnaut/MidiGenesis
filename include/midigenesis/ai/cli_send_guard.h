@@ -22,7 +22,7 @@ int proofShare(ProofRun p);                                   // D 4, B 6, E 4, 
 inline constexpr int kProofBudgetTotal = 24;
 
 inline constexpr double kCliDefaultPauseLimitPercent = 95.0;   // owner decision 91
-inline constexpr double kCliWeeklyStopPercent = 79.0;          // owner amendment 2026-12-13
+inline constexpr double kCliWeeklyStopPercent = 100.0;         // MG-3907: owner amendment 2026-12-22 (was 79, 2026-12-13)
 inline constexpr std::int64_t kCliReadingMaxAgeSeconds = 600;  // Codex ruling 9ede3ea1b item 1
 inline constexpr std::int64_t kCliMaxRequestBytes = 400000;    // spec 3588 FR-017
 
@@ -46,13 +46,32 @@ struct UsageReading {
     std::int64_t sendsSeen = -1; // MG-3675: sends started when the reading was taken (-1 unknown)
     // MG-3769 (owner decision 322): false when the usage report has no five-hour (session) figure at all, as on plans
     // whose report shows only weekly figures; fiveHourPercent is then 0 and means nothing, and the five-hour pause does
-    // not apply (the 79% weekly stop still does).
+    // not apply (the 100% weekly stop still does).
     bool fiveHourReported = true;
+    // MG-3910 FR-015: false when there is no weekly figure (a rejection or extra usage that came alone); weeklyPercent is then 0 and
+    // means nothing. Such a reading only holds or stops a run; without a rejection or extra usage it is not valid.
+    bool weeklyReported = true;
     // MG-3773: set only on a reader failure handed to the factory runner (the reading's time is 0, so it is never
     // valid): why there is no reading, naming the kept report file; the runner puts it in its pause message.
     std::string failureNote;
+    // MG-3929: true when the reading came from the login's shared recent reading (written by another read or by a
+    // reply's rate-limit event); readAt is then its source time and it is valid for kUsageShareMaxAgeSeconds only.
+    bool shared = false;
+    // MG-3929 (rate-limit statuses, Agent SDK SDKRateLimitEvent): "allowed" and "allowed_warning" go by the percentage;
+    // "rejected" for the weekly window is the weekly stop, for the five-hour window the five-hour pause until resetsAt.
+    bool weeklyRejected = false;
+    bool fiveHourRejected = false;
+    std::int64_t resetsAt = 0;  // the rejected window's reset (seconds since the epoch; 0 unknown)
+    // MG-3929 FR-014: a reply's event said isUsingOverage true: further sends could cost money; the run stops
+    // (cli.usage.extra_usage). The reading's figures may be absent then; this is checked before anything else.
+    bool usingOverage = false;
+    // MG-3910: set with failureNote when the reader must not be asked again (a suspected model reply, an API-key variable).
+    bool neverAskAgain = false;
+    // MG-3910: set with failureNote when the reader knows when its next read can start (the folder limit of MG-4108; 0 unknown).
+    std::int64_t askAgainAt = 0;
 };
-// cli.usage.invalid when a percentage is outside 0..100, the source is empty or the time is not set.
+// cli.usage.invalid when a percentage is outside 0..100, the weekly figure is unknown and nothing holds the run, the source is empty
+// or the time is not set.
 Status validateUsageReading(const UsageReading& r);
 
 struct CliConsentRecord {
@@ -88,15 +107,16 @@ struct GuardDecision {
     bool allow = false;
     std::string code;          // "allow" or the refusal code
     std::string message;       // plain English, names only
-    bool setsSessionStop = false;   // cli.usage.weekly_stop
-    bool clearsSessionStop = false; // a valid reading under 79% while the session was stopped
+    bool setsSessionStop = false;   // cli.usage.weekly_stop, cli.usage.extra_usage
+    bool clearsSessionStop = false; // a valid reading under 100% while the session was stopped
     int proofSendsUsed = 0;    // rows of the chosen proof run
     int proofTotalUsed = 0;    // all rows
 };
 
 // The contract's table order: consent.required, cli.api_key_source, cli.flag_forbidden, cli.request_too_large,
-// cli.proof.budget_unknown, cli.proof.budget_spent, cli.calls.cap, cli.usage.unknown, cli.usage.weekly_stop,
-// cli.usage.five_hour_pause, allow. A session stopped by the weekly limit stays stopped until a valid reading below 79%.
+// cli.proof.budget_unknown, cli.proof.budget_spent, cli.calls.cap, cli.usage.extra_usage (MG-3929, before the
+// reading's age), cli.usage.unknown, cli.usage.weekly_stop (100%, or the weekly window rejected),
+// cli.usage.five_hour_pause, allow. A session stopped by the weekly limit stays stopped until a valid reading below 100% (MG-3907).
 GuardDecision decideSend(const SendFacts& f);
 
 // True when the reading is valid at `now`: not older than 600 s, not in the future by more than 60 s, and taken after

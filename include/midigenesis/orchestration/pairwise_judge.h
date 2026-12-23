@@ -139,6 +139,12 @@ struct PairDecision {
 };
 // The decision table of data-model.md; `first`/`second` are the a_first / b_first verdicts (any order accepted).
 PairDecision decidePair(std::string pairId, OrderVerdict first, OrderVerdict second, const JudgePolicy& policy);
+// MG-1389: the A/B player's judge line for one decision, in words (contract:
+// specs/1389-mg-1389-a-b-player-musician-present/contracts/ab-player-text.md). `decision` null = no reading;
+// `loadedPair` non-empty and different from decision->pair = a reading for another pair (no verdict shown). Two valid
+// replies with different picks always read "tie" with both orders and their picks, never a winner. Picks name the true
+// sides (A = the original, B = the candidate), never the anonymous shown labels.
+std::string judgeDecisionText(const PairDecision* decision, std::string_view loadedPair = {});
 
 // ---------------- statistics (mg.judge.flip/1) ----------------
 struct FlipStats {

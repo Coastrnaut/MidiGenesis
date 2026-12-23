@@ -38,15 +38,26 @@ struct CandidateRecord {
     std::string resultHash;  // canonicalEventHash(result)
     RegenScope scope;
     std::vector<StableId> added, removed;  // note ids in the scope tracks, ascending
+    // MG-4132/4133: songContentHash(result), set only when the result differs from its base in something besides notes
+    // (controllers, tempo, sections, locks, ...); empty otherwise, so notes-only records and every record kept before keep
+    // their record text, id and hashes.
+    std::string resultContent;
     CandidateApproval approval;
 };
 
 std::string recordText(const CandidateRecord& r);  // fixed field order, the approval left out
 std::string recordHash(const CandidateRecord& r);  // SHA-256 hex of recordText
 
+// MG-4132: what differs between two versions of a song, in the fixed order notes, articulation, controllers, tempo or
+// metre, key, sections, chords, tracks, locks, other. The id counter (nextId) is left out; empty when nothing else differs.
+// Bends are controller events. A difference no other kind explains is "other", so nothing is missed.
+std::vector<std::string> songChanges(const Composition& from, const Composition& to);
+std::string songChangeText(const std::vector<std::string>& kinds);  // the kinds joined by ", "
+std::string songContentHash(const Composition& c);                  // SHA-256 hex of the canonical JSON without nextId
+
 class CandidateStore {
 public:
-    // candidate.unchanged (the result equals the base), candidate.duplicate.
+    // candidate.unchanged (the result equals the base in everything but the id counter, MG-4133), candidate.duplicate.
     Result<std::string> keep(const ScopedProposal& proposal, CandidateDetails details);
     // A child of `parentId` with the parent's base, base token, scope and protected notes; parentIds = {parentId}.
     // candidate.unknown, the scope and lock check of makeScopedProposal against the parent's scope
@@ -58,15 +69,19 @@ public:
     // the caller commits it to the song and then calls confirm(), or release() when the commit failed. Checks in order:
     // candidate.unknown, candidate.altered (record, result or base no longer match their hashes), candidate.applied,
     // candidate.reserved (already held), candidate.sibling_approved (another child of a parent is approved or held),
-    // candidate.stale (token or event hash of `current` differ from the base).
+    // candidate.stale (the token differs, or `current` differs from the base in anything, MG-4132: the reason names what).
     Result<Composition> reserve(const std::string& id, const Composition& current, const std::string& currentToken,
                                 const std::string& approver, const std::string& label);
+    // MG-3012: reserve's checks, in the same order and with the same codes, holding nothing (the proposal screen's
+    // question before Apply).
+    Status check(const std::string& id, const Composition& current, const std::string& currentToken) const;
     // Records the approval of a reserved candidate; candidate.unknown, candidate.not_reserved.
     Status confirm(const std::string& id);
     // Drops a reservation (the commit failed); candidate.unknown, candidate.not_reserved.
     Status release(const std::string& id);
-    // The exact base when the candidate is approved and `current` is at its result, and the approval is cleared so the
-    // candidate and its siblings can be used again; candidate.unknown, candidate.stale.
+    // The exact base when the candidate is approved and `current` is at its result in everything but the id counter
+    // (MG-4132), and the approval is cleared so the candidate and its siblings can be used again; candidate.unknown,
+    // candidate.stale (the reason names what changed after Apply).
     Result<Composition> undo(const std::string& id, const Composition& current);
     // A candidate brought in from outside, stored as given (not re-hashed). The scope and lock check of
     // makeScopedProposal against the record's scope (regen.outside_scope, regen.lock_violation), candidate.duplicate.

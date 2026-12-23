@@ -421,12 +421,22 @@ void checkThemeBars(Collector& c, const Document& doc, const MotifResolution& m)
         const auto* notes = motifNotes(m, name, loc, path, doc);
         if (!notes || notes->empty()) continue;
         const Rational total = totalLength(*notes);
-        const Rational bars = total / bar;
-        if (bars.den != 1) {
+        // MG-1478: the theme's upbeat (its PICKUP item) stands before beat 1 of the section.
+        Rational upbeat(0, 1);
+        const auto r = m.motifs.find(name);
+        const bool hasUpbeat = r != m.motifs.end() && r->second.upbeatItems > 0;
+        if (hasUpbeat)
+            for (std::size_t k = 0; k < r->second.upbeatItems && k < notes->size(); ++k) upbeat = upbeat + (*notes)[k].length;
+        // MG-1962: with an upbeat the bars are counted after it; a whole total (the last bar shortened by the upbeat) is
+        // still accepted, so no theme that linted clean before is warned now. Without an upbeat nothing changes.
+        const Rational body = hasUpbeat ? total - upbeat : total;
+        const Rational bars = body / bar;
+        if (bars.den != 1 && (!hasUpbeat || (total / bar).den != 1)) {
             const Rational whole(bars.num / bars.den + 1, 1);
-            const Rational missing = whole * bar - total;
+            const Rational missing = whole * bar - body;
             c.add(kBarSum, Severity::Warning, loc, path,
-                  "THEME " + name + " lasts " + ratText(total) + " whole notes, which is not a whole number of " + ratText(bar) + "-whole-note bars",
+                  "THEME " + name + " lasts " + ratText(body) + " whole notes" + (hasUpbeat ? " after its " + ratText(upbeat) + " upbeat" : std::string()) +
+                      ", which is not a whole number of " + ratText(bar) + "-whole-note bars",
                   "add " + ratText(missing) + " (a rest or a longer last note) to fill " + std::to_string(whole.num) + " bar(s)" +
                       (bars.num / bars.den > 0 ? ", or shorten it to " + std::to_string(bars.num / bars.den) + " bar(s)" : std::string()),
                   {}, {}, name);
@@ -434,9 +444,7 @@ void checkThemeBars(Collector& c, const Document& doc, const MotifResolution& m)
         // MG-1478: an upbeat ends at a bar line, so the theme is counted from the start of the bar (or bars) that hold it.
         Rational pos(0, 1);
         std::int64_t barsBefore = 0;
-        if (const auto r = m.motifs.find(name); r != m.motifs.end() && r->second.upbeatItems > 0) {
-            Rational upbeat(0, 1);
-            for (std::size_t k = 0; k < r->second.upbeatItems; ++k) upbeat = upbeat + (*notes)[k].length;
+        if (hasUpbeat) {
             const Rational q = upbeat / bar;
             barsBefore = (q.num + q.den - 1) / q.den;
             pos = Rational(barsBefore, 1) * bar - upbeat;

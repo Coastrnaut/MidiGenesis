@@ -207,7 +207,7 @@
       "rule": "arrangement checks",
       "severity": "warning",
       "stage": "arrangement",
-      "template": "no free MIDI channel for track 'M15' (and any later melodic track without CHANNEL)"
+      "template": "no free MIDI channel for tracks 'M15', '{x}' (melodic tracks without CHANNEL)"
     },
     {
       "code": "mgl.arr.unknown_instrument",
@@ -281,6 +281,15 @@
       "stage": "compile",
       "template": "track '{x}' loses {n} controller event(s) of the base song: {x}",
       "unreachable": "needs a base composition (locks or another time map); the census compiles without a base"
+    },
+    {
+      "code": "mgl.compile.chord_tone_fit",
+      "hint": "never",
+      "rule": "compile checks",
+      "severity": "note",
+      "stage": "compile",
+      "template": "harmony.chord_tone_ratio {x} is above the upper edge {x} of the GENRE {x} band (advisory only: the band is engine-calibrated, not a quality target)",
+      "unreachable": "raised only when a GENRE plan's compiled song lies above its calibrated chord-tone band (MG-1960), which the census plans do not; chord_tone_fit_check covers it"
     },
     {
       "code": "mgl.compile.clipped",
@@ -859,7 +868,7 @@
       "rule": "harmony checks",
       "severity": "error",
       "stage": "harmony",
-      "template": "cadence goal 'authentic' at harmony bar 4 but iv -> i is a plagal cadence"
+      "template": "cadence goal 'authentic' (CADENCE {x}) at harmony bar 4 but iv -> i is a plagal cadence"
     },
     {
       "code": "mgl.harm.duplicate_modulation",
@@ -984,7 +993,7 @@
       "rule": "jsonschema checks",
       "severity": "error",
       "stage": "jsonschema",
-      "template": "value must be 1"
+      "template": "value {x} must be 1"
     },
     {
       "code": "mgl.jsonschema.enum",
@@ -994,7 +1003,7 @@
       "rule": "jsonschema checks",
       "severity": "error",
       "stage": "jsonschema",
-      "template": "value must be one of [\"close\",\"open\",\"drop2\",\"drop3\",\"spread\"]"
+      "template": "value \"{x}\" must be one of [\"close\",\"open\",\"drop2\",\"drop3\",\"spread\"]"
     },
     {
       "code": "mgl.jsonschema.length",
@@ -1034,7 +1043,7 @@
       "rule": "jsonschema checks",
       "severity": "error",
       "stage": "jsonschema",
-      "template": "value does not match ^[A-Za-z_][A-Za-z0-9_]*$"
+      "template": "value \"{x}\" does not match ^[A-Za-z_][A-Za-z0-9_]*$"
     },
     {
       "code": "mgl.jsonschema.pattern_bound",
@@ -1120,7 +1129,7 @@
       "rule": "lex checks",
       "severity": "error",
       "stage": "lex",
-      "template": "invalid unicode escape"
+      "template": "invalid unicode escape '{x}'"
     },
     {
       "code": "mgl.lex.invalid_utf8",
@@ -1150,7 +1159,7 @@
       "rule": "lex checks",
       "severity": "error",
       "stage": "lex",
-      "template": "non-ASCII character outside a string or comment"
+      "template": "non-ASCII character '{x}' (U+00E9) outside a string or comment"
     },
     {
       "code": "mgl.lex.number_too_long",
@@ -1218,7 +1227,7 @@
       "rule": "lex checks",
       "severity": "error",
       "stage": "lex",
-      "template": "string literal is not closed on this line"
+      "template": "string literal '{x}' is not closed on this line"
     },
     {
       "code": "mgl.lex.word_too_long",
@@ -1228,7 +1237,7 @@
       "rule": "lex checks",
       "severity": "error",
       "stage": "lex",
-      "template": "word is 65 characters; limit is 64"
+      "template": "word '{x}' is 65 characters; limit is 64"
     },
     {
       "code": "mgl.migrate.bad_version",
@@ -1453,7 +1462,7 @@
       "rule": "harmony_item",
       "severity": "error",
       "stage": "parse",
-      "template": "unknown voicing 'wide'"
+      "template": "unknown voicing '{x}'"
     },
     {
       "code": "mgl.parse.bad_identifier",
@@ -1604,6 +1613,16 @@
       "severity": "error",
       "stage": "patch",
       "template": "patch operation '{x}' is missing {x}"
+    },
+    {
+      "code": "mgl.patch.beyond_song",
+      "example": "MGL 1\\x0aSECTION A 4 BARS\\x0aTRACK T { ROLE lead }\\x0aPATCH TRACK T BARS 5..5 { CLEAR }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "patch checks",
+      "severity": "error",
+      "stage": "patch",
+      "template": "patch bars {x} start after the last bar of the song (bar 4)"
     },
     {
       "code": "mgl.patch.boundary_note",
@@ -2208,7 +2227,7 @@
       "rule": "key",
       "severity": "error",
       "stage": "semantic",
-      "template": "unknown scale 'lydian_sharp9'"
+      "template": "unknown scale 'lydian_sharp9' in KEY {x}"
     },
     {
       "code": "mgl.time.bar_range",
@@ -2324,7 +2343,7 @@
       "rule": "ppq",
       "severity": "error",
       "stage": "time",
-      "template": "a 1/8 beat is not a whole number of ticks at PPQ 25"
+      "template": "METER {x}: a 1/8 beat is not a whole number of ticks at PPQ 25"
     },
     {
       "code": "mgl.time.tempo_range",
@@ -2513,7 +2532,7 @@
       "rule": "transaction checks",
       "severity": "error",
       "stage": "transaction",
-      "template": "mgl_patch must be 1"
+      "template": "mgl_patch must be 1; got {x}"
     },
     {
       "code": "mgl.tx.stale_revision",
@@ -2579,6 +2598,6 @@
       "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
     }
   ],
-  "count": 269,
+  "count": 271,
   "schema": "midigenesis.mgl.diagnostics.v1"
 }

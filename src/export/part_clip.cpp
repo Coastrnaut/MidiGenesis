@@ -1,0 +1,117 @@
+// MG-3482: one part as a named clip with an audition file (see include/midigenesis/export/part_clip.h).
+#include "midigenesis/export/part_clip.h"
+
+#include <algorithm>
+#include <cmath>
+#include <fstream>
+
+#include "midigenesis/core/fs.h"
+#include "midigenesis/export/package.h"
+#include "midigenesis/midi/smf.h"
+
+namespace mg::exporter {
+namespace {
+
+using R = Result<PartClip>;
+
+std::size_t framesOf(double seconds, int rate) { return static_cast<std::size_t>(std::llround(seconds * rate)); }
+
+bool writeAll(const std::string& path, const std::vector<std::uint8_t>& bytes) {
+    std::ofstream out(pathFromUtf8(path), std::ios::binary | std::ios::trunc);
+    if (!out) return false;
+    out.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+    return static_cast<bool>(out);
+}
+
+}  // namespace
+
+Result<PartClip> makePartClip(const Composition& song, const PartClipRequest& request, const audio::RenderOptions& options) {
+    for (const double t : {request.leadInSeconds, request.tailSeconds})
+        if (!std::isfinite(t) || t < 0) return R::fail("export.part_clip.bad_time", "lead-in and tail must be zero or more seconds");
+    // The part: by name, else by stable id.
+    const Track* part = nullptr;
+    int byName = 0;
+    for (const auto& t : song.tracks)
+        if (t.name == request.part) {
+            ++byName;
+            part = &t;
+        }
+    if (byName > 1) return R::fail("export.part_clip.part", "two parts are named '" + request.part + "'");
+    if (!part)
+        for (const auto& t : song.tracks)
+            if (std::to_string(t.id) == request.part) part = &t;
+    if (!part) return R::fail("export.part_clip.part", "the song has no part '" + request.part + "'");
+    // The section: by start bar when given, else the first with the label.
+    const Section* section = nullptr;
+    for (const auto& s : song.sections) {
+        const bool match = request.startBar ? s.startBar + 1 == *request.startBar : s.label == request.section;
+        if (match && s.bars > 0) {
+            section = &s;
+            break;
+        }
+    }
+    if (!section)
+        return R::fail("export.part_clip.section", request.startBar ? "the song has no section starting at bar " + std::to_string(*request.startBar)
+                                                                    : "the song has no section '" + request.section + "'");
+    PartClip out;
+    out.sectionStart = song.timeMap.barToTick(section->startBar);
+    out.sectionEnd = song.timeMap.barToTick(section->startBar + section->bars);
+    out.sectionSeconds = song.timeMap.tickToSeconds(out.sectionEnd) - song.timeMap.tickToSeconds(out.sectionStart);
+    out.name = (song.title.empty() ? std::string("untitled") : song.title) + " - " + part->name + " - " + section->label;
+
+    // The clip: the notes that start in the section, moved to the clip's start; tempo and metre at the section start.
+    Composition& clip = out.clip;
+    clip.title = out.name;
+    clip.key = song.key;
+    clip.keyDeclared = song.keyDeclared;
+    clip.timeMap = TimeMap(song.timeMap.ppq());
+    clip.timeMap.setTempoMicros(0, song.timeMap.microsAt(out.sectionStart));
+    const MeterChange meter = song.timeMap.meterAtBar(section->startBar);
+    clip.timeMap.setMeter(0, meter.numerator, meter.denominator);
+    Track t = *part;
+    t.notes.clear();
+    t.controls.clear();
+    t.muted = false;
+    t.solo = false;
+    for (const auto& n : part->notes)
+        if (n.start >= out.sectionStart && n.start < out.sectionEnd) {
+            Note m = n;
+            m.start -= out.sectionStart;
+            t.notes.push_back(m);
+        }
+    clip.tracks = {t};
+
+    // The audition: the part alone at the song's timing, from the section start for section + tail, after the lead-in.
+    const int rate = options.sampleRate;
+    out.leadInFrames = framesOf(request.leadInSeconds, rate);
+    const std::size_t body = framesOf(out.sectionSeconds, rate) + framesOf(request.tailSeconds, rate);
+    out.audio.sampleRate = rate;
+    out.audio.channels = 2;
+    out.audio.samples.assign((out.leadInFrames + body) * 2, 0.0f);
+    Composition solo = song;
+    Track soloTrack = *part;
+    soloTrack.muted = false;
+    soloTrack.solo = false;
+    solo.tracks = {soloTrack};
+    if (!soloTrack.notes.empty()) {
+        auto sound = audio::render(solo, options);
+        if (!sound) return sound.error();
+        const audio::Buffer& b = sound.value();
+        const std::size_t from = framesOf(song.timeMap.tickToSeconds(out.sectionStart), rate);
+        const std::size_t ch = static_cast<std::size_t>(b.channels);
+        for (std::size_t f = 0; f < body && from + f < b.frames(); ++f)
+            for (std::size_t c = 0; c < 2; ++c)
+                out.audio.samples[(out.leadInFrames + f) * 2 + c] = b.samples[(from + f) * ch + std::min(c, ch - 1)];
+    }
+    return out;
+}
+
+Result<PartClipFiles> writePartClip(const PartClip& clip, const std::string& folder) {
+    const std::string base = pathToUtf8(pathFromUtf8(folder) / pathFromUtf8(safeFileName(clip.name)));
+    PartClipFiles files{base + ".mid", base + ".wav"};
+    if (!writeAll(files.midi, midi::writeSmf(midi::compositionToSmf(clip.clip))) || !writeAll(files.wav, audio::encodeWav16(clip.audio)))
+        return Result<PartClipFiles>::fail("export.part_clip.write", "could not write the clip files into " + folder);
+    return files;
+}
+
+}  // namespace mg::exporter

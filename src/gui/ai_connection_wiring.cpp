@@ -24,6 +24,7 @@
 #include "connection_status_indicator.h"
 #include "status_bar_fit.h"
 #include "mainwindow.h"
+#include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/providersettings.h"
@@ -159,6 +160,17 @@ std::shared_ptr<qt::CliStudioRoute> AiConnectionWiring::cliRoute() {
         const QString dir = QDir(base).filePath(QStringLiteral("claude-cli"));
         cliRoute_ = std::make_shared<qt::CliStudioRoute>(QDir(dir).filePath(QStringLiteral("cli-route.json")), dir);
         (void)cliRoute_->load();  // an unreadable file leaves the route off (not chosen)
+        // MG-4104: Claude Code honours the window's stored network mode, read at the start of every send. A window that has
+        // never stored a mode keeps the old route (Claude Code chosen in AI settings sets none).
+        cliRoute_->setOfflineCheck([file = settingsFile_] {
+            std::unique_ptr<QSettings> s(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
+            return s->contains(QStringLiteral("network/mode")) && qt::loadNetworkSettings(*s).mode == qt::NetworkMode::Offline;
+        });
+        // MG-4110: the send preview says when no mode was chosen (the same file, read at every prepare).
+        cliRoute_->setModeChosenCheck([file = settingsFile_] {
+            std::unique_ptr<QSettings> s(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
+            return qt::networkModeStored(*s);
+        });
         // MG-3589 T016: the verb panel sends through this route (its preview, consent and guard) while Claude Code is
         // the chosen AI; otherwise the panel has no backend.
         installCliVerbTransport(cliRoute_, dir);

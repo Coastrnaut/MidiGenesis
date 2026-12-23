@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 195
+Catalog version: mg.studio.catalog/1 minor 199
 
-Commands: 195. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 199. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -3230,13 +3230,17 @@ Output schema (`result`):
         "head": {
           "type": "string"
         },
+        "note": {
+          "type": "string"
+        },
         "proposal_base": {
           "type": "string"
         },
         "status": {
           "enum": [
             "passed",
-            "not_needed"
+            "not_needed",
+            "skipped"
           ],
           "type": "string"
         }
@@ -9419,7 +9423,7 @@ Output schema (`result`):
 
 ## studio branch merge
 
-merge --from SOURCE into the target --branch NAME (needs --base-revision unless --dry-run; conflicts: exit 7, nothing committed; musical clashes: exit 7 unless --accept-semantic)
+merge --from SOURCE into the target --branch NAME (needs --base-revision unless --dry-run; conflicts: exit 7, nothing committed; musical clashes: exit 7 unless --accept-semantic; a merge that takes nothing: exit 7 ws.merge.nothing_taken)
 
 - Side effect: write
 - Needs: consent no, budget no, base revision required, persistent project no
@@ -15080,6 +15084,13 @@ Output schema (`result`):
     "reason": {
       "type": "string"
     },
+    "returns": {
+      "items": {
+        "description": "MG-3323: per recorded theme, then the measured hook: name, kind (theme, hook), found (a later place in the notes), bars (1-based, of the later places), searched (section types), summary",
+        "type": "object"
+      },
+      "type": "array"
+    },
     "schema": {
       "enum": [
         "mg.hook_recurrence/1"
@@ -19216,11 +19227,19 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "deciding_pair": {
+      "description": "MG-1421: also report the adjacent pair and rule that separate the chosen order from the next best one",
+      "type": "boolean"
+    },
     "order_profile": {
       "description": "order profile of the frozen catalogue: classic-v1, rise-v1 or arch-v1 (no default)",
       "maxLength": 64,
       "minLength": 1,
       "type": "string"
+    },
+    "rank": {
+      "description": "MG-1419: also report the album order's rank and ties among the compared orders",
+      "type": "boolean"
     },
     "suggest_order": {
       "description": "MG-2673: also report an advisory order reaching the best score (never applied)",
@@ -19270,6 +19289,11 @@ Output schema (`result`):
         "profile": {
           "type": "string"
         },
+        "rank": {
+          "description": "MG-1419, --rank only: 1 + compared orders with a strictly lower score",
+          "minimum": 1,
+          "type": "integer"
+        },
         "rule": {
           "type": "string"
         },
@@ -19280,12 +19304,49 @@ Output schema (`result`):
         "statement": {
           "type": "string"
         },
+        "tie_statement": {
+          "description": "MG-1419: present when ties > 0",
+          "type": "string"
+        },
+        "ties": {
+          "description": "MG-1419: other compared orders with exactly the album order's score",
+          "minimum": 0,
+          "type": "integer"
+        },
         "worst_score": {
           "minimum": 0,
           "type": "integer"
         }
       },
       "required": [
+        "statement"
+      ],
+      "type": "object"
+    },
+    "deciding_pair": {
+      "description": "MG-1421, only with --deciding-pair on a scored report with orders compared; next_order, next_score, rule and pair are null when no order scores above the chosen one",
+      "properties": {
+        "chosen_is_album": {
+          "type": "boolean"
+        },
+        "chosen_order": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "chosen_score": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "statement": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "chosen_order",
+        "chosen_score",
+        "chosen_is_album",
         "statement"
       ],
       "type": "object"
@@ -19538,6 +19599,10 @@ Parameter schema:
       "maxLength": 128,
       "minLength": 1,
       "type": "string"
+    },
+    "order_links": {
+      "description": "MG-1415: also report the adjacent-pair motif links of the album order and of one seeded shuffled order (--seed)",
+      "type": "boolean"
     }
   },
   "type": "object"
@@ -19561,6 +19626,10 @@ Output schema (`result`):
         "type": "string"
       },
       "type": "array"
+    },
+    "order_links": {
+      "description": "MG-1415, --order-links only: mg.album.motif_order_links/1",
+      "type": "object"
     },
     "outcome": {
       "enum": [
@@ -19681,6 +19750,10 @@ Parameter schema:
       "maxLength": 128,
       "minLength": 1,
       "type": "string"
+    },
+    "controls": {
+      "description": "add the guard controls: palettes, baseline, planted-copy probes, mask specificity (MG-2704)",
+      "type": "boolean"
     }
   },
   "type": "object"
@@ -19693,6 +19766,10 @@ Output schema (`result`):
 {
   "properties": {
     "album": {
+      "type": "object"
+    },
+    "controls": {
+      "description": "mg.album.duplicates.controls/1, only with --controls",
       "type": "object"
     },
     "note": {
@@ -19770,8 +19847,12 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "continuity": {
+      "description": "MG-1880: also report each join measure of the album order and its percentile among the same control orders (descriptive, not quality)",
+      "type": "boolean"
+    },
     "order_profile": {
-      "description": "order profile of the frozen catalogue (classic-v1, rise-v1, arch-v1) or none (default: none)",
+      "description": "order profile of the frozen catalogue (classic-v1, rise-v1, arch-v1), the advisory low-energy-v1 (MG-1423: keeps the lowest-energy songs out of the opening positions) or none (default: none)",
       "maxLength": 64,
       "minLength": 1,
       "type": "string"
@@ -19793,6 +19874,14 @@ Output schema (`result`):
 {
   "properties": {
     "album": {
+      "type": "object"
+    },
+    "continuity": {
+      "description": "MG-1880, only with --continuity: mg.album.continuity/1 (method, orders, seed, order, metrics [{metric, value, joins, percentile, controls}], not_measured, statement)",
+      "type": "object"
+    },
+    "low_energy": {
+      "description": "MG-1423, only with --order-profile low-energy-v1 and two or more measured tracks: profile, low_set [{id, energy}], opener_zone, positions [{id, position}], breaks, keeps_away, statement",
       "type": "object"
     },
     "note": {
@@ -19889,6 +19978,255 @@ Output schema (`result`):
     "outcome",
     "album",
     "sequence",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio album boundaries
+
+section boundaries of one album track with their transition measures and novelty, proposed boundaries at novelty peaks, and the bars played around a selected one (advisory, read-only)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `reported`, `selected`
+
+Examples:
+
+- `studio album boundaries --project {project} --track one --json` -> exit 7: without an album there is no track to read
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album": {
+      "description": "album revision token, default the head",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "around": {
+      "description": "bars played before the boundary (and one fewer after), 1 to 8, default 2",
+      "maxLength": 1,
+      "minLength": 1,
+      "pattern": "^[1-8]$",
+      "type": "string"
+    },
+    "out": {
+      "description": "existing folder outside the project for the selection's excerpt (boundary-<k>-bar-<b>.mid); needs select",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "select": {
+      "description": "boundary number in the report's list (declared and proposed, bar order, from 1)",
+      "maxLength": 4,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "track": {
+      "description": "album track id whose song is read",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "track"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "excerpt": {
+      "description": "only with select and out: file and sha256 of the written MIDI file",
+      "type": "object"
+    },
+    "note": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "reported",
+        "selected"
+      ],
+      "type": "string"
+    },
+    "report": {
+      "description": "mg.boundary_report/1: boundaries (index, kind declared|proposed, bar, novelty or null; declared: section_before, section_after, measures, unknown, cadence; proposed: nearest_declared), curve, threshold, min_distance, bars, analysed_bars, statement",
+      "type": "object"
+    },
+    "selection": {
+      "description": "only with select: index, bar, around, first_bar, last_bar, start_tick, end_tick, start_seconds, end_seconds, clamped",
+      "type": "object"
+    },
+    "track": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "track",
+    "report",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio album seam-window
+
+join measures at the section boundaries of one album track with onsets near a boundary read at it (onset window in ticks, default the humaniser's maximum shift; advisory, read-only)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `read`
+
+Examples:
+
+- `studio album seam-window --project {project} --track one --json` -> exit 7: without an album there is no track to read
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album": {
+      "description": "album revision token, default the head",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "onset_window": {
+      "description": "ticks around a section boundary within which an onset is read at the boundary, 0 to 480, default 20 (the humaniser's maximum onset shift); 0 is the plain reading",
+      "maxLength": 4,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "track": {
+      "description": "album track id whose song is read",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "track"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "note": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "read"
+      ],
+      "type": "string"
+    },
+    "reading": {
+      "description": "mg.seam_onset_window/1: window, moved, boundaries [{index, bar, tick, section_before, section_after, moved, values, unknown, cadence}], statement",
+      "type": "object"
+    },
+    "track": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "track",
+    "reading",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio album bible-check
+
+the album plan and its songs checked against the album bible: keys, motifs, registers and names (read-only, nothing repaired)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `passed`, `findings`
+
+Examples:
+
+- `studio album bible-check --project {project} --json` -> exit 7: without an album there is nothing to check
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album": {
+      "description": "album revision token, default the head",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "guard": {
+      "description": "mg.album.bible_guard/1, read-only form: outcome, repair_turns 0, findings [{check key|motif|register|name, track, item, message}], statement",
+      "type": "object"
+    },
+    "note": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "passed",
+        "findings"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "guard",
     "note"
   ],
   "type": "object"
@@ -20179,6 +20517,138 @@ Output schema (`result`):
 }
 ```
 
+## studio album findings
+
+located album findings (palette, reprise, near-duplicate), each naming its track and seam; advisory, changes nothing
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `listed`
+
+Examples:
+
+- `studio album findings --project {project} --json` -> exit 7: without an album there is nothing to list
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album": {
+      "description": "album revision token, default the head",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "findings": {
+      "description": "mg.album.findings/1",
+      "properties": {
+        "counts": {
+          "type": "object"
+        },
+        "findings": {
+          "items": {
+            "description": "each finding also carries seam: {from, to, join} or null (seam_note)",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "palette",
+                  "reprise",
+                  "near_duplicate"
+                ],
+                "type": "string"
+              },
+              "position": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "statement": {
+                "type": "string"
+              },
+              "track": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "track",
+              "position",
+              "statement"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "motifs": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "not_measured": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "enum": [
+            "mg.album.findings/1"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "findings",
+        "counts",
+        "not_measured",
+        "motifs"
+      ],
+      "type": "object"
+    },
+    "note": {
+      "type": "string"
+    },
+    "order": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "listed"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "order",
+    "findings",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
 ## studio auto run
 
 autonomous loop run on a new draft branch auto/run-N (offline or mock only; verdict in result.outcome)
@@ -20186,7 +20656,7 @@ autonomous loop run on a new draft branch auto/run-N (offline or mock only; verd
 - Side effect: write
 - Needs: consent no, budget no, base revision optional, persistent project yes
 - Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 9 (budget)
-- Outcomes (`result.outcome`): `satisfied`, `patience`, `max_iterations`, `budget_requests`, `budget_seconds`, `budget_cost`, `budget_evaluations`, `cancelled`, `plan_faults_only`, `plan_refused`, `plan_malformed`, `no_candidate`, `not_admitted`
+- Outcomes (`result.outcome`): `satisfied`, `patience`, `max_iterations`, `budget_requests`, `budget_seconds`, `budget_cost`, `budget_evaluations`, `cancelled`, `plan_faults_only`, `plan_refused`, `plan_malformed`, `no_candidate`, `not_admitted`, `repeat_fail`
 
 Examples:
 
@@ -20256,7 +20726,7 @@ Parameter schema:
       "type": "string"
     },
     "stop": {
-      "description": "inline JSON {patience, margin, max_iterations}",
+      "description": "inline JSON {patience, margin, max_iterations, repeat_fail (MG-1958: 2..64, off unless set)}",
       "maxLength": 4096,
       "minLength": 2,
       "type": "string"
@@ -20295,6 +20765,10 @@ Output schema (`result`):
       "maximum": 0,
       "minimum": 0,
       "type": "integer"
+    },
+    "counts": {
+      "description": "MG-1958: brief (SHA-256 of the brief, plan or mock-script file), refused, limit_stop, repeat_fail_stop, repeat_fail (null when off)",
+      "type": "object"
     },
     "evaluations": {
       "minimum": 0,
@@ -20582,7 +21056,7 @@ outcome, counters, branch and state check of autonomous run N
 - Side effect: read
 - Needs: consent no, budget no, base revision optional, persistent project yes
 - Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
-- Outcomes (`result.outcome`): `satisfied`, `patience`, `max_iterations`, `budget_requests`, `budget_seconds`, `budget_cost`, `budget_evaluations`, `cancelled`, `plan_faults_only`, `plan_refused`, `plan_malformed`, `no_candidate`, `not_admitted`
+- Outcomes (`result.outcome`): `satisfied`, `patience`, `max_iterations`, `budget_requests`, `budget_seconds`, `budget_cost`, `budget_evaluations`, `cancelled`, `plan_faults_only`, `plan_refused`, `plan_malformed`, `no_candidate`, `not_admitted`, `repeat_fail`
 
 Examples:
 
@@ -20635,6 +21109,10 @@ Output schema (`result`):
       "maximum": 0,
       "minimum": 0,
       "type": "integer"
+    },
+    "counts": {
+      "description": "MG-1958: brief (SHA-256 of the brief, plan or mock-script file), refused, limit_stop, repeat_fail_stop, repeat_fail (null when off)",
+      "type": "object"
     },
     "evaluations": {
       "minimum": 0,
@@ -21096,7 +21574,7 @@ Output schema (`result`):
       "type": "string"
     },
     "revision": {
-      "description": "the one version on the branch: the best accepted song, or the initial realisation",
+      "description": "the one version on the branch: the best accepted song, or the start when no round was accepted",
       "type": "string"
     },
     "run": {
@@ -21106,6 +21584,10 @@ Output schema (`result`):
     },
     "satisfied": {
       "type": "boolean"
+    },
+    "start_revision": {
+      "description": "MG-4158: the version of main the run started from and the draft branch starts at",
+      "type": "string"
     }
   },
   "required": [
@@ -21121,7 +21603,8 @@ Output schema (`result`):
     "improved",
     "cost_micros",
     "record",
-    "record_sha256"
+    "record_sha256",
+    "start_revision"
   ],
   "type": "object"
 }

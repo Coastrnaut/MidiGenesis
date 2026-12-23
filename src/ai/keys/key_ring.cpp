@@ -13,6 +13,7 @@
 #include <set>
 #include <sstream>
 
+#include "midigenesis/ai/claude_connect.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
@@ -70,21 +71,8 @@ Status validateKeyLabel(std::string_view label) {
     return okStatus();
 }
 
-Result<std::string> validateKeySecret(std::string_view raw) {
-    std::size_t b = 0, e = raw.size();
-    auto ws = [](char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\f' || c == '\v'; };
-    while (b < e && ws(raw[b])) ++b;
-    while (e > b && ws(raw[e - 1])) --e;
-    const std::string_view key = raw.substr(b, e - b);
-    if (key.empty()) return Result<std::string>::fail("cred.empty", "the API key is empty");
-    if (key.size() < 20) return Result<std::string>::fail("cred.too_short", "the API key is too short to be valid");
-    if (key.size() > 512) return Result<std::string>::fail("cred.too_long", "the API key is too long to be valid");
-    for (char c : key) {
-        const auto u = static_cast<unsigned char>(c);
-        if (u < 0x21 || u > 0x7e) return Result<std::string>::fail("cred.bad_chars", "the API key contains spaces or characters that are not allowed");
-    }
-    return std::string(key);
-}
+// MG-4060: the one shape check of a Claude key; no second list here.
+Result<std::string> validateKeySecret(std::string_view raw) { return validateClaudeKey(raw); }
 
 std::string formatMicrosUsd(std::int64_t micros) {
     const bool neg = micros < 0;

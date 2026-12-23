@@ -174,6 +174,7 @@ public:
 
     bool read(std::string_view text) {
         bool inTune = false;
+        bool afterTune = false;  // MG-4063: the first empty line after K: ends the tune (ABC 2.1 section 2.2)
         while (!text.empty()) {
             const std::size_t end = text.find('\n');
             std::string_view row = text.substr(0, end);
@@ -181,12 +182,21 @@ public:
             ++line_;
             column_ = 1;
             if (line_ == 1 && row.substr(0, 3) == "\xEF\xBB\xBF") row.remove_prefix(3);
+            if (trimmed(row).empty()) {  // nothing but spaces, tabs or a carriage return; a comment line is not empty
+                if (inTune) afterTune = true;
+                continue;
+            }
             if (row.substr(0, 2) == "%%") {
                 countLeftOut("formatting line(s)");
                 continue;
             }
             row = row.substr(0, row.find('%'));
             if (trimmed(row).empty()) continue;
+            if (afterTune) {  // text after the tune is never read as music; a second tune is refused
+                if (row.size() > 1 && row[0] == 'X' && row[1] == ':') return field('X', trimmed(row.substr(2)), true);
+                countLeftOut("line(s) of text after the tune");
+                continue;
+            }
             // "G:|" or "z:|" at the start of a line of music is a note or rest and a repeat sign, not a field.
             const bool musicAndRepeat = inTune && row.size() > 2 && (isNoteLetter(row[0]) || std::string_view("zZxy").find(row[0]) != std::string_view::npos) &&
                                         (row[2] == '|' || row[2] == ':');
@@ -254,10 +264,18 @@ private:
             if (table_.title.empty() && !inTune) table_.title = value;
             else countLeftOut("further title(s)");
             return true;
-        case 'M': return inTune ? refuse("a metre change inside the tune is not supported") : metre(value);
-        case 'Q': return inTune ? refuse("a tempo change inside the tune is not supported") : tempo(value);
+        case 'M':
+            if (inTune) return refuse("a metre change inside the tune is not supported");
+            table_.meterPlace = here();  // MG-4064
+            return metre(value);
+        case 'Q':
+            if (inTune) return refuse("a tempo change inside the tune is not supported");
+            table_.tempoPlace = here();
+            return tempo(value);
         case 'L': return unitLength(value, inTune);
-        case 'K': return key(value, inTune);
+        case 'K':
+            if (!inTune) table_.keyPlace = here();
+            return key(value, inTune);
         case 'V': return voice(value);
         case 'P':
             if (!inTune) return refuse("a play order of parts (P:) is not supported; write the parts out");
@@ -372,6 +390,12 @@ private:
         if (index == kMaxImportVoices) return refuse("more than " + std::to_string(kMaxImportVoices) + " voices; an import reads at most that many");
         if (index == voices_.size()) voices_.push_back(newVoice(parts[0]));
         for (std::size_t i = 1; i < parts.size(); ++i) {
+            // MG-4064: a clef that sounds an octave away (treble-8, clef=treble-8, bass+8, any case) is refused in both
+            // spellings; a bare clef name is allowed by ABC 2.1 section 4.6 and would otherwise be dropped silently.
+            if (const std::string word = lower(parts[i]);
+                (word.find('=') == std::string::npos || word.rfind("clef=", 0) == 0) && word.size() > 2 &&
+                (word.ends_with("+8") || word.ends_with("-8")))
+                return refuse("'" + parts[i] + "' changes the octave the voice sounds in and is not supported");
             const std::size_t equals = parts[i].find('=');
             const std::string option = parts[i].substr(0, equals);
             if (equals != std::string::npos && (option == "name" || option == "nm")) {

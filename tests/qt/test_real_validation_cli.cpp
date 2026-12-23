@@ -76,6 +76,7 @@ private slots:
     void resumeWithoutResending();
     void loopsNeedTheirLinesOnDisk();
     void midiParityAcrossBackends();
+    void stableRequestIdsAcrossResume();
 
 private:
     QTemporaryDir dir_;
@@ -600,6 +601,84 @@ void TestRealValidationCli::midiParityAcrossBackends() {
     QCOMPARE(sc.size(), sa.size());
     for (std::size_t i = 0; i < sa.size(); ++i)
         for (const char* k : {"name", "draft_hash", "merged", "failed", "quarantined"}) QCOMPARE(sc[i][k].dump(), sa[i][k].dump());
+}
+
+// MG-2775 (backlog.r8_502.ac01): every wire-log line about a request names it by its checkpoint key (request_key) and
+// the run's attempt, so a resumed run's served and refused requests join the first run's lines. Fakes only.
+void TestRealValidationCli::stableRequestIdsAcrossResume() {
+    const QString cp = path("ids-cp.jsonl");
+    auto args = [&](const QString& out, bool withCheckpoint) {
+        QStringList a{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--variant", "tool_use", "--windows", "first-window-per-track",
+                      "--repairs", "0", "--critique", "0", "--loop-turn-budget", "3", "--attempt", "3", "--out", out, "--work", out + "-work"};
+        if (withCheckpoint) a << "--checkpoint" << cp;
+        return a + fakeSingle() + fakeLoop();
+    };
+    const QStringList startOrEnd{"dispatch", "result"};
+    // 1. the first run: each request started once, every start and result line named
+    const QString r1 = path("ids-1");
+    int code = run("fullsong", args(r1, true));
+    QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
+    std::map<std::string, std::int64_t> started;
+    for (const auto& w : readLines(QDir(r1).filePath("wire.jsonl"))) {
+        const QString ev = QString::fromStdString(w["event"].asString());
+        if (!startOrEnd.contains(ev)) continue;
+        const std::string key = w["request_key"].asString();
+        QVERIFY2(!key.empty(), (ev + " line without request_key").toUtf8().constData());
+        QCOMPARE(w["attempt"].asInt(), std::int64_t(3));
+        if (ev == "dispatch") {
+            QVERIFY2(!started.count(key), ("request_key started twice: " + key).c_str());
+            started[key] = w["attempt"].asInt();
+        }
+    }
+    QVERIFY(!started.empty());
+    // 2. the last loop's answer lost (as after a crash)
+    {
+        QFile f(cp);
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QList<QByteArray> lines = f.readAll().split('\n');
+        f.close();
+        int last = -1;
+        for (int i = 0; i < lines.size(); ++i)
+            if (lines[i].contains("\"loop_answer\"")) last = i;
+        QVERIFY(last >= 0);
+        QByteArray kept;
+        for (int i = 0; i < lines.size(); ++i)
+            if (i != last && !lines[i].trimmed().isEmpty()) kept += lines[i].trimmed() + "\n";
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        f.write(kept);
+    }
+    // 3. the resume names every first-run request with the same key and attempt, served or refused, never started
+    const QString r2 = path("ids-2");
+    run("fullsong", args(r2, true));
+    std::map<std::string, std::int64_t> named;
+    int loopReplayed = 0, uncertain = 0;
+    for (const auto& w : readLines(QDir(r2).filePath("wire.jsonl"))) {
+        const std::string ev = w["event"].asString();
+        const std::string key = w["request_key"].asString();
+        if (ev == "dispatch") QVERIFY2(!started.count(key), ("resume started a request again: " + key).c_str());
+        if (ev != "loop_replayed" && ev != "replayed" && ev != "uncertain_not_resent") continue;
+        QVERIFY2(!key.empty(), (ev + " line without request_key").c_str());
+        QCOMPARE(w["request_key"].asString(), w["key"].asString());
+        named[key] = w["attempt"].asInt();
+        loopReplayed += ev == "loop_replayed";
+        uncertain += ev == "uncertain_not_resent";
+    }
+    QVERIFY(loopReplayed >= 1);
+    QCOMPARE(uncertain, 1);
+    for (const auto& [key, attempt] : started) {
+        QVERIFY2(named.count(key), ("first-run request not named in the resume: " + key).c_str());
+        QCOMPARE(named[key], attempt);
+    }
+    // 4. without a checkpoint there is no stable key to name
+    const QString r3 = path("ids-3");
+    code = run("fullsong", args(r3, false));
+    QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
+    int lines = 0;
+    for (const auto& w : readLines(QDir(r3).filePath("wire.jsonl"))) {
+        ++lines;
+        QVERIFY(!w.contains("request_key"));
+    }
+    QVERIFY(lines > 0);
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_cli, TestRealValidationCli)

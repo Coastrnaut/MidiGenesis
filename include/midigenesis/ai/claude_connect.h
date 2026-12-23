@@ -29,7 +29,8 @@ inline constexpr const char* kKeyRedactionMarker = "[REDACTED]";
 
 // MG-1300: why a pasted value is not a Claude key. WrongProvider: a well-known key prefix of another AI provider
 // (sk-proj-, sk-svcacct-, sk-or-, AIza, gsk_, xai-, hf_, pplx-). Url: a web address (contains "://", or starts, in any
-// letter case, with www., console.anthropic.com, api.anthropic.com or claude.ai) such as the console page.
+// letter case, with www., anthropic.com, console.anthropic.com, api.anthropic.com, claude.com, platform.claude.com or
+// claude.ai) such as the console page.
 enum class KeyShapeIssue { None, Empty, TooShort, TooLong, BadCharacters, WrongProvider, Url };
 // The issue of the trimmed value (None for a value of Claude key shape). Sends nothing.
 KeyShapeIssue keyShapeIssue(std::string_view key);
@@ -38,6 +39,10 @@ std::string keyShapeIssueName(KeyShapeIssue i);  // none | empty | too_short | t
 // are neither another provider's key nor a web address. Code connect.key_format. The returned error message never
 // contains the key.
 Result<std::string> validateKeyShape(std::string_view key);
+// MG-4060: the same check with the codes of the stores, the key ring and the key file: cred.empty, cred.too_short,
+// cred.too_long, cred.bad_chars, cred.wrong_provider, cred.web_address. Every route that writes a Claude key, or reads
+// one for a request, uses it. Returns the trimmed key; the message never contains the value.
+Result<std::string> validateClaudeKey(std::string_view key);
 // Replaces every occurrence of `key` (when non-empty) and of key-like tokens (sk-ant-..., Bearer <token>) with
 // [REDACTED]. Safe on any text.
 std::string redactKey(std::string text, std::string_view key);

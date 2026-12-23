@@ -32,6 +32,9 @@ struct AbPair {
 // `idA`/`idB` identify the material (e.g. the base revision token and the candidate record hash).
 AbPair prepareAbPair(const Composition& original, const Composition& candidate, const PreviewMix& mix, const std::string& idA,
                      const std::string& idB);
+// MG-1389: the two label lines of the A/B player: A is the raw render (the original with its own settings), B the
+// aligned render with the count of its settings changed to A's ("no setting changed" when none).
+std::vector<std::string> abRenderLabels(const AbPair& pair);
 
 struct AbSwitch {
     double toSeconds = 0.0;  // where the other side starts
