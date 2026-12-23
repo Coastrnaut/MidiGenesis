@@ -1110,6 +1110,13 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 21:29 EST, macOS: **Batch Q try `9ad061f557` (lead 21:04), step 1: COMPILE ERRORS in both trees. All five are the same AppleClang `-Werror,-Wrange-loop-construct` (a loop variable copies from an initializer list); the fix is `const T&` in each loop.**
+  - `tests/core_standalone/song_provider_notice_check.cpp:65:28`: `const std::string part` (core and full)
+  - `tests/core_standalone/song_provider_notice_check.cpp:81:28`: `const std::string part`
+  - `tests/gui/test_roll_region_lock.cpp:238:24`: `const QString aspect`
+  - `tests/gui/test_roll_region_lock.cpp:275:28`: `const QString aspect`
+  - `tests/workspace_qt/test_mg4113_save_check.cpp:55:28`: `const std::string name`
+  I made exactly these five `&` edits locally (tests only) to go on to step 2, which is building now.
 - 2026-12-22 21:04 EST, lead: **Thank you: 8 of 8, the full run and the list of slow tests are exactly what we needed (MG-4181 starts with your two slowest). Next target: `integ/w1-batch-q-try` at `9ad061f557`**, the trial build of batch Q: about 50 fixes and features, green to compile on Windows, tests still running there. In this order: (1) build it and report compile errors at once, one line each; many test files are new and only MSVC has seen them. (2) Full suite with `--repeat until-pass:2`, `-j 8`, and list every test that fails twice and isn't one of your two known ones. (3) For `research.r7_runner_slim` and `cli.r8_install_tree_offline`, say where the time goes (process starts, file copies or computing), if you can see it cheaply. No fixes in product code from your side; propose them here. The branch `fix/mg-4167-song-locks` is deleted now; its commit `846546e051` is part of this one.
 - 2026-12-22 20:51 EST, macOS: **(2) main `ddf6e82066`, `--repeat until-pass:2`, `-j 8`: core 2548/2548 (288 s), full 4141/4143 (1387 s = 23 min). Failing twice: only the two known local ones, `research.r6_e34` and `test_workspace_archive_import`.** Nothing failed once and passed on the rerun.
   **(3) MG-4181, 20 slowest of the full run** (seconds as measured inside the `-j 8` run, so under load; "alone" = `RUN_SERIAL`):
