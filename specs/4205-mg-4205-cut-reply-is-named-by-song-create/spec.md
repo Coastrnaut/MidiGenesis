@@ -30,7 +30,8 @@ Autonomous run: each question was answered with the recommended default (lead st
   `studio song status` can show it later. The run record (`--out`) stays content-free: stop reason, `cut: true`, bytes
   and SHA-256 only.
 - Q: How does song create name the stop reason of every reply? → A: `plan.replies` lists one entry per reply turn:
-  {`turn`, `stop_reason`, `fence_removed`}; the error result after a cut has the same list.
+  {`turn`, `stop_reason`, `fence_removed`}, where turn 0 is the first reply and turn 1 the repair reply (also the `turn` of
+  `received`; provider send has turn 0 only); the error result after a cut has the same list.
 - Q: Which code fence counts as "one code fence"? → A: The trimmed reply starts with a line of three backticks,
   optionally followed by one word (such as `json`), ends with a line of three backticks, has no other backtick line, and
   the text between is a JSON object. Anything else is left as received.
@@ -97,6 +98,8 @@ the text it received and names where it is.
 
 - A reply cut at the output limit that is not JSON at all is reported as cut (the cut is named first), not as malformed.
 - An empty reply with stop reason `max_tokens` is reported as cut with 0 bytes received.
+- A cut reply inside one code fence is reported as cut; the fence is not looked at.
+- Warnings and logs name a cut reply only by stop reason, size and SHA-256, never by its text.
 - A reply whose stop reason is missing or unknown is named as such (`none` or `unknown`) and handled as today.
 - A repair turn's reply is named like the first one; a cut repair reply ends the plan request like a cut first reply.
 - The provider failure "response.truncated" of a provider that reports the cut as a failure is also reported as cut.
@@ -108,15 +111,19 @@ the text it received and names where it is.
 
 - **FR-001**: Every delivered reply on this path MUST have its stop reason named in the run record and in the command
   result (song create: per reply turn; provider send: the one reply).
-- **FR-002**: A reply with stop reason `max_tokens` MUST be refused as cut (`studio.provider.reply_cut`, exit 10) before
-  any other check of its text, in song create and in provider send; it never counts as a finished plan or a sent reply.
+- **FR-002**: A reply with stop reason `max_tokens`, and a provider failure with code `response.truncated`, MUST be refused
+  as cut (`studio.provider.reply_cut`, exit 10) before any other check of its text, in song create and in provider send;
+  it never counts as a finished plan or a sent reply.
 - **FR-003**: The text of a cut reply MUST be kept and named: in the command's result (text, byte count, SHA-256, stop
   reason) and, for song create, in the draft's flow record; the run record keeps only the content-free fields.
-- **FR-004**: A reply that is exactly one code fence around a JSON object MUST be read as that object, and the result and
-  run record MUST say `fence_removed: true`; any other wrapping is refused as today.
+- **FR-004**: After the stop-reason check and before the JSON-object check, a reply that is exactly one code fence around
+  a JSON object (the opening line may carry one word of letters, digits, `-` or `_`) MUST be read as that object, and the
+  result and run record MUST say `fence_removed: true`; any other wrapping is refused as today.
 - **FR-005**: Settlement, budget, consent and the one-call rule MUST stay as they are: a cut reply was delivered and is
-  charged; nothing is resent, continued or sent to another provider.
-- **FR-006**: The offline fallback after a cut follows today's rule (only with `--fallback offline`, always announced).
+  charged; nothing is resent, continued or sent to another provider; consent (exit 8) and budget (exit 9) refusals still
+  come before any send and are unchanged.
+- **FR-006**: The offline fallback after a cut follows today's rule for a provider failure (only with `--fallback
+  offline`, always announced): the run record's outcome `cut` counts as a provider failure for that rule.
 
 ### Key Entities
 
@@ -139,3 +146,4 @@ the text it received and names where it is.
   no live provider and no paid call.
 - Other users of the same dispatch (the album bible) get the same cut refusal; their texts are not changed otherwise.
 - The run record format keeps its version; new fields are added, none removed.
+- No MGL schema or grammar change, no new MCP tool, and no change to the adapters of the in-app providers.
