@@ -49,7 +49,8 @@ segments: the first judged against C (a chord tone), the second against G (not a
 
 **Why this priority**: a single onset verdict hides that half of the held note clashes.
 
-**Independent Test**: a two-bar fixture (C major bar, G major bar, melody E held over both bars) run with
+**Independent Test**: a two-bar fixture (C major bar, G major bar, no planned tensions, melody E held over both bars)
+run with
 `--segments` lists exactly two segments for that note, chord C with `chord_tone` true and chord G with `chord_tone`
 false, each one bar long.
 
@@ -65,8 +66,8 @@ false, each one bar long.
 
 ### User Story 2 - Count and duration side by side (Priority: P1)
 
-**Independent Test**: a fixture with one whole-bar melody note that is not a chord tone and eight short chord-tone notes
-in the next bar gives a duration share of 0.5 and a count share of 8/9.
+**Independent Test**: a fixture with a C major chord over two bars and no planned tensions, one whole-bar melody F
+(not a chord tone) and eight eighth-note chord tones in the next bar, gives a duration share of 0.5 and a count share of 8/9.
 
 **Acceptance Scenarios**:
 
@@ -120,6 +121,7 @@ in the next bar gives a duration share of 0.5 and a count share of 8/9.
 
 ## Assumptions
 
-- The chord at a tick and the chord-tone rule are MG-2039's (and so the onset reading's).
+- The chord at a tick and the chord-tone rule are MG-2039's (and so the onset reading's): a chord tone is a pitch
+  class of the chord or the root plus a planned tension, so the fixtures declare no tensions.
 - The chord symbol is the stored symbol text of the chord event, empty when the song stores none.
 - The studio window's view of segments goes to the studio window slot as a split.

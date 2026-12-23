@@ -39,3 +39,12 @@
 ## Notes
 
 - Boxes stay open for an independent reader; the author's review notes follow the review commit.
+
+## Author review (2026-12-22, boxes left open for the reader)
+
+- CHK001: FR-001, Assumptions. CHK002: FR-001, data-model, Q5. CHK003: Q1, Edge Cases.
+- CHK004: fixed: with a planned 13th tension E would be a chord tone of G; the fixtures now declare no tensions and
+  the Assumptions state the rule.
+- CHK005: FR-002, Q2. CHK006: FR-003. CHK007: FR-004, SC-003. CHK008: FR-004, FR-006.
+- CHK009: US1 scenario 2, Edge Cases. CHK010: FR-005, contract. CHK011: Q4, FR-002, contract. CHK012: Edge Cases.
+- CHK013: fixed with exact chords and pitches (US1, US2). CHK014: plan Tests. CHK015: AC table, What exists on main.
