@@ -182,7 +182,7 @@ bool clean(const Json& r) { return r["state"].asString() == "reproved" && r["cod
 
 }  // namespace
 
-MG_TEST_MAIN(chart_rules_versions_check) {
+MG_TEST_MAIN_ARGS(chart_rules_versions_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     const auto& table = chart::checkRulesVersions();
     if (mode == "table") {
