@@ -1,0 +1,84 @@
+# Feature Specification: A damage message names the version and its date
+
+**Feature Branch**: `fix/history-damage`
+**Created**: 2026-12-22
+**Status**: Draft
+**Input**: MG-4114 (research RP-545 and RP-457, 2026-12-22; predecessor MG-4050). "AC-1: the message names the version, its date, its label if there is one, and what is damaged, next to the hash, on the command line, in MCP and in the studio [planted: hash only] | AC-2: with several versions concerned it names the newest and the number | AC-3: codes and exit values stay as they are."
+
+## Background (the fault, confirmed at fb5dd0b012)
+
+When a stored object of a song no longer matches its hash, every report names only the object's 64-character hash:
+`validate` and `health` print `ws.blob.corrupt <hash>` (sqlite_store.cpp:2287) or `version <id>: ws.blob.corrupt: blob <hash>
+does not match its hash` (sqlite_store.cpp:222); the studio's "Could not open project: ..." and the MCP tools' errors pass
+the same text on. A person cannot tell which version of their song is hurt, when it was saved, or what part of it.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - The message says which version is hurt (Priority: P1)
+
+A person whose song has one damaged stored object runs `validate` (or opens the song in the studio, or an MCP client opens
+it). Next to the hash, the message names the version (its number and id), the date it was saved, its name if the person
+named it, and what part is damaged (the music, the plan, the intent constraints, the locks, or the whole version record).
+
+**Independent Test**: plant one changed byte in a stored object used by exactly one named version; read the three places.
+
+**Acceptance Scenarios**:
+
+1. **Given** that song, **When** `validate DIR` runs, **Then** the problem line keeps the code and the hash and adds
+   "version #N (rev_...) of <date UTC>, named '<name>', its <part>" and the exit stays 5.
+2. **Given** that song, **When** the studio opens it (or a version of it), **Then** the message shown names the same version,
+   date, name and part beside the hash.
+3. **Given** that song, **When** an MCP workspace tool reads the damaged version, **Then** its error keeps its code and adds
+   the same words.
+
+### User Story 2 - Several versions share the damaged object (Priority: P2)
+
+**Acceptance Scenarios**:
+
+1. **Given** a damaged object used by 3 versions, **When** any place reports it, **Then** it names the newest of them
+   (number, id, date, name if any, part) and says "3 versions use it".
+2. **Given** a damaged object no version uses, **Then** the message says "no version uses it" beside the hash.
+
+### Edge Cases
+
+- A version without a name: no name part; never an invented label.
+- The damaged object is a version record itself (the envelope): the part is "the whole version record".
+- The versions cannot be listed (the history itself cannot be read): the message is the old one plus "the versions using it
+  could not be listed".
+- Many damaged objects: each problem line gets its own words; the cost of finding the versions is one pass over the
+  history per report.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: Every report of a damaged stored object (code `ws.blob.*`, or a version's decode failure caused by one) on
+  the command line (`validate`, `health`, and any command refusal carrying such an error), in the studio (opening a song
+  or a version) and in MCP (workspace tool errors) MUST add, next to the hash, the newest version that uses the object:
+  its number, id, saved date (UTC), its name when it has one, and the damaged part.
+- **FR-002**: When more than one version uses the object, the message MUST name the newest and the number of versions; when
+  none uses it, it MUST say so.
+- **FR-003**: Codes, exit values, JSON keys already present and the existing text before the added words MUST stay as they
+  are (the words are appended).
+- **FR-004**: The added words MUST contain only numbers, ids, dates, the person's version names and fixed part names; never
+  stored score or plan content.
+- **FR-005**: Finding the versions MUST NOT write, repair or delete anything.
+
+### Key Entities
+
+- **Damage context**: hash, part, versions using it (count), the newest one's number, id, date and name.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: In 3 of 3 places (command line, studio, MCP) the planted damage names the version, date, name and part
+  (today 0 of 3).
+- **SC-002**: With 3 versions sharing the object, 3 of 3 places name the newest and the count 3.
+- **SC-003**: 0 codes or exit values change (the planted song's validate still exits 5 with the same code).
+- **SC-004**: Each scenario has a test on the person's way that fails when only the hash is printed (planted fault).
+
+## Assumptions
+
+- History-graph damage (MG-4050) is reported by its own lines; this feature adds words to stored-object damage only.
+- The studio's own write guard (MG-4049) is separate.
