@@ -3,21 +3,26 @@
     python -I docs/lab/paper/tools/number_lineage.py [--paper FILE] [--table FILE] [--root C:/GIT]
 
 The table (rp289-number-lineage.tsv) has one row per number. `anchor` is the paper text around the number, with the
-number in «marks». `how` is a short Python expression that reads the number from `source`, using the names in
-read_source() below. The check fails (exit 1) when the paper number is not the one in the table, when a source file
-changed, or when a number no longer equals its source. Rows already marked "mismatch" are printed but do not fail.
+number in «marks». `how` is a short Python expression that reads the number from `source`. The check fails (exit 1) when
+the paper number is not the one in the table, when a source file changed, or when a number no longer equals its source.
+Rows already marked "mismatch" are printed but do not fail.
 A source written FILE@HASH is an append-only file: its first lines, up to the point where they had that sha256.
 Exit 2: a source file is not on this machine, so the check is incomplete.
+
+An expression in `how` may use the names in read_source() below. Three of them read a page of text:
+  number('refused ', ' of 1000')   the number between these two texts; it stops unless exactly one place fits
+  lines('-failed')                 all lines that hold this text; it stops if there is none
+  cells('step | silent_new')       the rows of the table whose heading row begins so, each a list of its cells
 """
-import argparse, csv, hashlib, io, json, re, subprocess, sys
+import argparse, csv, hashlib, io, json, string, subprocess, sys
+from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 
 LAB = Path(__file__).resolve().parents[2]
 CLOSED = ("holdout", "steer", "codex-wave", "codex-exchange", "docs/lab/owner")  # never opened
 WORDS = {"seven": 7, "eight": 8, "sixteen": 16, "seventeen": 17, "twenty-five": 25}
-DIGITS = r"\d+(?:,\d{3})*"
-NUMBER = r"[+-]?" + DIGITS + r"(?:\.\d+)?"
+LETTERS = string.ascii_letters + "-"
 csv.field_size_limit(10**9)
 
 
@@ -50,10 +55,58 @@ def table(data):
     return list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline=""), delimiter="\t"))
 
 
+def positions(text, part):
+    """Every position in the text where the part begins."""
+    place = text.find(part)
+    while place >= 0:
+        yield place
+        place = text.find(part, place + 1)
+
+
+def number_between(text, before, after=""):
+    """The number between these two texts, without its commas. Stops unless exactly one place fits."""
+    found = []
+    for place in positions(text, before):
+        start = end = place + len(before)
+        while text[end:end + 1] and text[end] in "0123456789.,":
+            end += 1
+        shown = text[start:end].rstrip(".,")  # a point or comma at the end belongs to the sentence
+        if shown and text.startswith(after, start + len(shown)):
+            found.append(shown.replace(",", ""))
+    if len(found) != 1:
+        raise ValueError(f"{len(found)} numbers stand between {before!r} and {after!r}, not 1")
+    return found[0]
+
+
+def lines_with(text, part):
+    """All lines that hold this part. Stops if there is none, so that a wrong part cannot pass as a count of 0."""
+    found = [line for line in text.split("\n") if part in line]
+    if not found:
+        raise ValueError(f"no line holds {part!r}")
+    return found
+
+
+def page_table(text, heading):
+    """The rows of the table whose heading row begins so, each a list of its cells. Stops unless one table fits."""
+    lines = text.split("\n")
+    starts = [i for i, line in enumerate(lines) if line.startswith("| " + heading)]
+    if len(starts) != 1:
+        raise ValueError(f"{len(starts)} tables begin with {heading!r}, not 1")
+    rows = []
+    for line in lines[starts[0] + 2:]:  # the line below the heading row is only a ruler
+        if not line.startswith("|"):
+            break
+        rows.append([cell.strip() for cell in line.strip().strip("|").split("|")])
+    return rows
+
+
 def read_source(root, source, data):
     """The names an expression in the `how` column may use."""
     text = data.decode("utf-8", "replace")
-    names = {"text": text, "re": re, "Counter": __import__("collections").Counter}
+    names = {"text": text, "Counter": Counter}
+    names["number"] = lambda before, after="": number_between(text, before, after)
+    names["lines"] = lambda part: lines_with(text, part)
+    names["cells"] = lambda heading: page_table(text, heading)
     if source.partition("@")[0].endswith(".json"):
         names["data"] = json.loads(text)
     if source.partition("@")[0].endswith(".tsv"):
@@ -61,7 +114,6 @@ def read_source(root, source, data):
         names["pick"] = lambda **want: [r for r in rows if all(r[k] == v for k, v in want.items())]
     names["add"] = lambda column, rows: sum(float(r[column]) for r in rows)
     names["num"] = lambda cell: float(cell) if cell else float("nan")
-    names["find"] = lambda pattern: re.search(pattern, text, re.S).group(1).replace(",", "")
     names["other"] = lambda name: table(load(root, name))
     names["step"] = lambda row: json.loads(load(root, source.rsplit("/", 1)[0] + "/" + row["store"] + "/step.json"))
     return names
@@ -77,13 +129,69 @@ def equal(shown, found):
     return abs(want - Decimal(str(found))) <= Decimal(1).scaleb(want.as_tuple().exponent) / 2
 
 
-def in_paper(paper, row):
-    """(line, number) printed at the row's anchor, nearest to the recorded line. Other digits there may be anything."""
-    before, shown, after = re.fullmatch(r"(.*)«(.+?)»(.*)", row["anchor"], re.S).groups()
-    loose = lambda s: re.sub(r"(\\ )+", r"\\s+", re.sub(DIGITS, lambda m: DIGITS, re.escape(s)))
-    target = NUMBER if shown[-1].isdigit() else r"[A-Za-z-]+"
-    hits = [(paper.count("\n", 0, m.start(1)) + 1, m.group(1))
-            for m in re.finditer(loose(before) + f"({target})" + loose(after), paper)]
+def number_end(text, start):
+    """Where the whole number that begins at start ends. The comma of 1,000 belongs to it, that of 0.5,120 not."""
+    end = start
+    while text[end:end + 1].isdecimal():
+        end += 1
+    if start > 0 and text[start - 1] == ".":  # digits after a decimal point have no groups
+        return end
+    while text[end:end + 1] == "," and len(text[end + 1:end + 4]) == 3 and text[end + 1:end + 4].isdecimal():
+        end += 4
+    return end
+
+
+def simplify(text):
+    """The text with 0 for every whole number and one blank for every run of blanks and line ends, to compare two texts
+    without regard to these. Also a list with the place in the text that each character came from."""
+    plain, origin, place = [], [], 0
+    while place < len(text):
+        origin.append(place)
+        if text[place].isdecimal():
+            plain.append("0")
+            place = number_end(text, place)
+        elif text[place].isspace():
+            plain.append(" ")
+            while text[place:place + 1].isspace():
+                place += 1
+        else:
+            plain.append(text[place])
+            place += 1
+    return "".join(plain), origin + [len(text)]
+
+
+def shown_number_ends(plain, start):
+    """Where a number that begins at start in a simplified text may end, longest first: both +0.0 and +0 are numbers."""
+    digits = start + 1 if plain[start:start + 1] in ("+", "-") else start
+    if plain[digits:digits + 1] != "0" or (start > 0 and plain[start - 1] == "0"):  # never the rest of a longer number
+        return []
+    return [digits + 3, digits + 1] if plain[digits + 1:digits + 3] == ".0" else [digits + 1]
+
+
+def shown_word_ends(plain, start):
+    """Where a number written as a word may end, the longest first: in "seven-day" after "seven-day", "seven-da", ..."""
+    end = start
+    while plain[end:end + 1] and plain[end] in LETTERS:
+        end += 1
+    return range(end, start, -1)
+
+
+def in_paper(paper, simple, row):
+    """(line, number) printed at the row's anchor, nearest to the recorded line. Other digits there may be anything.
+    simple is simplify(paper)."""
+    plain, origin = simple
+    before, rest = row["anchor"].split("«")
+    shown, after = rest.split("»")
+    before, after = simplify(before)[0], simplify(after)[0]
+    ends = shown_number_ends if shown[-1].isdigit() else shown_word_ends
+    hits, free = [], 0
+    for place in positions(plain, before):
+        start = place + len(before)
+        end = next((e for e in ends(plain, start) if plain.startswith(after, e)), None)
+        if place >= free and end is not None:
+            printed = paper[origin[start]:origin[end]]
+            hits.append((paper.count("\n", 0, origin[start]) + 1, printed))
+            free = end + len(after)  # the next hit begins after this one
     return min(hits, key=lambda h: abs(h[0] - int(row["line"])), default=None)
 
 
@@ -94,8 +202,9 @@ def main():
     ap.add_argument("--root", type=Path, default=Path("C:/GIT"))
     args = ap.parse_args()
     paper, sources, bad, missing, counts = args.paper.read_text(encoding="utf-8"), {}, 0, 0, {}
+    simple = simplify(paper)
     for row in table(args.table.read_bytes()):
-        problem, found, hit = "", None, in_paper(paper, row)
+        problem, found, hit = "", None, in_paper(paper, simple, row)
         status = row["status"]
         if hit is None:
             problem = "text around the number not found in the paper"
