@@ -1,6 +1,7 @@
 // MG-4152 mg4152.moved_note: `studio edit apply` names a note that a move in time takes out of the key (specs/4152-*).
 //   1. a song in C major that changes to G major at bar 2: F4 in bar 1 moved one bar later gives exactly one warning
 //      ("op 1: moving puts 1 note out of the key: F4, first at bar 2, outside G major") and the note is written (modified);
+//      the same F moved one bar later and three semitones up (G#4) gives one warning, the note counted once;
 //   2. the same F moved one bar later and one semitone up (F#4, in G major) gives none; E4 moved one bar later in a song
 //      in C major only gives none.
 // Planted fault: the pitch-only condition of MG-2279 -> case 1 gives no warning and this test fails.
@@ -98,6 +99,11 @@ private slots:
         const std::string text = w.asArray()[0].asString();
         QVERIFY2(text.find("op 1: moving puts 1 note out of the key: F4, first at bar 2, outside G major") == 0, text.c_str());
         QCOMPARE(r.json()["result"]["changed"]["modified"].size(), std::size_t{1});
+        // A new place and a new pitch that leaves G major: one note, counted once.
+        const Out both = moveOne(c, "both", f, kBar, 3);
+        QVERIFY2(both.code == 0 && both.json()["warnings"].size() == 1, both.both.c_str());
+        const std::string once = both.json()["warnings"].asArray()[0].asString();
+        QVERIFY2(once.find("op 1: moving puts 1 note out of the key: ") == 0 && once.find("outside G major") != std::string::npos, once.c_str());
     }
     void movesThatStay() {
         const Composition turns = song(true);
