@@ -1564,7 +1564,8 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-4127: back from a finding the selected notes come back; the roll, the shared selection and the inspector agree.
     foreach(_fa "gui.finding_opens_in_roll;opensInRollAndReturns" "gui.critique.finding_audition_docked;docked" "gui.critique.finding_audition_refreshes_on_revision;refreshesOnRevision"
             "backlog.mg_4127.ac01_return_keeps_notes;returnKeepsNotes" "backlog.mg_4127.ac02_deleted_note_left_out;returnLeavesOutDeleted"
-            "backlog.mg_4127.ac03_roll_and_inspector_agree;rollAndInspectorAgree" "backlog.mg_4127.us1_ac3_new_choice_kept;returnKeepsNewChoice")
+            "backlog.mg_4127.ac03_roll_and_inspector_agree;rollAndInspectorAgree" "backlog.mg_4127.us1_ac3_new_choice_kept;returnKeepsNewChoice"
+            "backlog.mg_4127.edge3_two_findings_two_returns;twoFindingsTwoReturns" "backlog.mg_4127.edge4_deleted_track;returnWithoutDeletedTrack")
         list(GET _fa 0 _fa_name)
         list(GET _fa 1 _fa_slot)
         add_test(NAME ${_fa_name} COMMAND mg_studio_tests test_finding_audition ${_fa_slot})

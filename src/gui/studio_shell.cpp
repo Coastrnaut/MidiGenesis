@@ -2434,6 +2434,7 @@ void StudioShell::stepView(bool back) {
         viewRest_->stop();
         viewHistory_.visit(shownPlace());
     }
+    const std::vector<StableId> broughtBack = viewHistory_.keptHere();  // MG-4127: selected by the step to this place
     const auto to = back ? viewHistory_.back(shownPlace()) : viewHistory_.forward();
     if (!to) {
         w_->statusBar()->showMessage(back ? tr("There is no earlier view.") : tr("There is no later view."));
@@ -2451,11 +2452,11 @@ void StudioShell::stepView(bool back) {
     roll_->manualHorizontalNavigation();  // while playing, the view stays where the person went
     if (vp.validate().ok()) roll_->restoreUnfoldedViewport(vp);
     // MG-4127: back at a place a finding was opened from, its notes are selected again, unless the person chose
-    // something else meanwhile (a held note that is not among them). Notes deleted or not editable here are left out.
+    // something else meanwhile (a held note that is not among them, nor among those an earlier step brought back). Notes
+    // deleted or not editable here are left out.
     if (!to->keptNotes.empty()) {
-        const bool chosenElse = std::any_of(held.begin(), held.end(), [&](StableId n) {
-            return std::find(to->keptNotes.begin(), to->keptNotes.end(), n) == to->keptNotes.end();
-        });
+        const auto among = [](const std::vector<StableId>& ids, StableId n) { return std::find(ids.begin(), ids.end(), n) != ids.end(); };
+        const bool chosenElse = std::any_of(held.begin(), held.end(), [&](StableId n) { return !among(to->keptNotes, n) && !among(broughtBack, n); });
         if (!chosenElse) roll_->adoptSelection(to->keptNotes);
     }
     viewRestoring_ = false;

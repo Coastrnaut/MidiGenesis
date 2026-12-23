@@ -68,6 +68,15 @@ MG_TEST_MAIN(view_history_check) {
     h.visit(place(2));
     backTo = h.back(place(2));
     CHECK(backTo && *backTo == place(1) && backTo->keptNotes.empty());
+    // MG-4127 edge case 3: the place shown now names the notes a step to it brought back
+    h.clear();
+    CHECK(h.keptHere().empty());
+    h.visit(opened, true);
+    CHECK(h.keptHere() == std::vector<mg::StableId>({7, 8}));
+    h.visit(place(2));
+    CHECK(h.keptHere().empty());
+    (void)h.back(place(2));
+    CHECK(h.keptHere() == std::vector<mg::StableId>({7, 8}));
     std::printf("view_history_check: OK\n");
     return 0;
 }

@@ -38,6 +38,8 @@ public:
     std::optional<ViewPlace> back(const ViewPlace& shown);
     std::optional<ViewPlace> forward();
     void settle(const ViewPlace& shown);  // the current place as the screen really shows it after a restore (keptNotes kept)
+    // MG-4127: the notes remembered with the current place. A step to it selected them, so they are no new choice.
+    std::vector<StableId> keptHere() const { return places_.empty() ? std::vector<StableId>{} : places_[at_].keptNotes; }
     void clear();
     std::size_t size() const { return places_.size(); }
 
