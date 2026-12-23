@@ -136,13 +136,14 @@ are missing; in song 46 one row has 33 steps, which looks like a miscount. With 
 **Seen when this was written:** the 15 songs that came back were exported and counted with the rules above, and the surprises and endings of all 15 were read. In one song (e27)
 five "sure" rows of rule 9a (bends with no note under them) turned out to have one common cause that no rule names. Nothing was counted for it in any other song, new or old.
 
-**New rule 15, for new and older songs alike.** A `G` line that begins with dashes does not carry on the note of the line before. The note ends at the bar line, and the program gives no remark.
+**New rule 16, for new and older songs alike.** A `G` line that begins with dashes does not carry on the note of the line before. The note ends at the bar line, and the program gives no remark.
 Tried on a made-up song: `O---` at the end of one line and `----` at the start of the next lasts 4 steps; the same signs inside one long line last 12. (`sheet-marks-audit.md`, row 81, already says so of the program. The sheet only says "- keeps ringing".)
 
-- **15a, sure:** a `G` line begins with a dash, and the line before it in the same pattern ends with a note still ringing (`O` on a guitar, any hit on another lane), and that note sounds in the song. Lines of
+- **16a, sure:** a `G` line begins with a dash, and the line before it in the same pattern ends with a note still ringing (`O` on a guitar, any hit on another lane), and that note sounds in the song. Lines of
   comment, BEND, SWELL, CC and DIP in between do not count; any other line breaks the link.
-- **15b, look:** a `G` line begins with a dash, but no such note stands before it.
+- **16b, look:** a `G` line begins with a dash, but no such note stands before it.
 
 Repair without changing the notes: write both bars in one `G` line. No other rule changes; the 9a rows of e27 stay as they are and are named as one cause.
 
-**A mistake in the counter, no rule:** `run48.py` looks for the program's remarks at the start of a line, but the program writes "line N: warning: ...". The table of remarks therefore came out empty. The remarks are counted from the saved logs instead.
+**The remarks, no rule changed:** the program writes remarks in two forms. `count48.py` counts only those with a code ("warning chart.control.outside: ..."). The other form ("line N: warning: SOUND writes nothing", "note: PIANO already plays here")
+has no code and is read from the saved logs.
