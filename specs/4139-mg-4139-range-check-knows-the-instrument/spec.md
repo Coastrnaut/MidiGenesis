@@ -116,7 +116,8 @@ before.
 - **FR-002**: The tuned ranges and the opened-file synth-bass range MUST apply first, unchanged.
 - **FR-003**: Each analysis MUST name, for every range-checked track, the instrument, its range and its source, written
   `program`, `tuning` or `role_default`, whether the track passes or not.
-- **FR-004**: Each range verdict MUST carry the check version, 2 from this change; earlier verdicts are not rewritten.
+- **FR-004**: Each range verdict MUST carry the check version, 2 from this change, where a person reads it (analysis output
+  and the compile gate line, see Clarifications); earlier verdicts are not rewritten.
 - **FR-005**: The instrument lookup used to make or move notes MUST stay unchanged, so committed plans keep their MIDI.
 - **FR-006**: The out-of-range reason MUST keep today's form, with the source now able to be the program of another role.
 - **FR-007**: Every analysis output gains one block with the ranges used and the version; nothing else in it changes.

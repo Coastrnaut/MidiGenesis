@@ -24,3 +24,14 @@
 - Decision: tuned/opened (unchanged) -> instrumentForTrack when its source is Program -> first catalogue entry with the
   program (instruments(), then gmRangeInstruments()) -> role default. Rationale: own role first keeps every verdict of
   today where the role has its entry (program 81 is synth lead for leads, arp synth for arpeggios).
+
+## R5 Other outputs that print the gate (read on the gated fb5dd0b012 programs, output in MidiGenesis-tmp/mg4139-charts)
+- core.chart_bytes_mg3527 compares `suggest --reference-midi` output byte for byte (never re-recorded). The 8 references
+  were exported and their imported tracks listed (export --dir --no-audio, composition.json). Only one track changes
+  range under version 2: industrial-035 "22 Choir" (pad, program 52) goes from synth_pad 36..96 to choir 48..81; its
+  notes span 49..69, so no reason is added and every suggest output stays the same. All other tracks have an own-role
+  entry, an uncatalogued program, or are drums.
+- The legacy analyze goldens (r6_studio_analyze_seeds, 2 files plus their runtime-pin copies) gain the
+  `hardGateRangeCheck` block (FR-007). In tempo_key_changes the lead (program 56) moves from the role default synth_lead
+  to trumpet 54..82; its notes 67..77 stay inside, so `hardGatePassed` stays true.
+- The S5a prompt kit counts gate reasons through the same hardGate on both sides of its reference comparison.
