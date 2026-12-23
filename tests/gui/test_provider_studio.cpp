@@ -150,6 +150,7 @@ private slots:
     void firstStartWithOldFilesAsksFirst();                         // MG-4173 lead ruling 3
     void unreadableTimeOfNoDeletesNothing();                        // MG-4173 lead ruling 4 (a44 gap)
     void hourlyCheckWaitsWhileTheRetentionBoxIsOpen();              // MG-4173 lead ruling 4 (a44 gap)
+    void noUnderOffKeepsEveryEntry();                               // MG-4173 a44: a No under "off"
     void budgetFailsClosedWithoutApproval();
     void mockModeIsLabelledAndOffline();
     void controlsHaveAccessibleNames();
@@ -837,6 +838,38 @@ void TestProviderStudio::unreadableTimeOfNoDeletesNothing() {
     QCOMPARE(reader.sessions(), (QStringList{"recent", "twenty"}));
     QVERIFY(asked.isEmpty());
     QVERIFY2(ps->transcriptNoteText().contains("the time of your earlier no cannot be read; nothing was deleted"), qPrintable(ps->transcriptNoteText()));
+}
+
+// a44: a No under "off" (0 days) holds every entry the question named: a dated, an undated and a future-dated one.
+// Planted fault: the date comparison of a No let the future entry go at the next check.
+void TestProviderStudio::noUnderOffKeepsEveryEntry() {
+    QTemporaryDir d;
+    const QDateTime base = wholeSecondNow();
+    const QString dir = d.filePath("transcripts");
+    plantRetention(d, 0, /*confirmed=*/false);  // "off", as the build before MG-4173 left it
+    plantEntry(dir, "dated", base.addDays(-3));
+    plantEntry(dir, "future", base.addDays(2));  // written while the clock was ahead
+    QDir().mkpath(dir);
+    {
+        QFile f(QDir(dir).filePath("undated.json"));
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(R"({"version":1,"session":"undated","entries":[{"at":"not a date","provider":"p","model":"m","request":"q","response":"a"}]})");
+    }
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    auto* ps = w.providerStudio();
+    QStringList asked;
+    ps->setTranscriptDeleteConfirmation([&](const QString& q) { asked << q; return false; });  // the person says no
+    QTRY_COMPARE(asked.size(), 1);
+    QVERIFY2(asked.front().contains("3 transcript entries in 3 files"), qPrintable(asked.front()));
+    qt::TranscriptStore reader(dir, 365, qt::defaultPrivacyPolicy());
+    QCOMPARE(reader.sessions(), (QStringList{"dated", "future", "undated"}));
+    QCOMPARE(ps->keptTranscriptEntries(), 3);
+    ps->setTranscriptClock([base] { return base.addDays(5); });  // the next checks, after the future date has passed
+    ps->expireTranscripts();
+    ps->expireTranscripts();
+    QCOMPARE(reader.sessions(), (QStringList{"dated", "future", "undated"}));
+    QCOMPARE(ps->keptTranscriptEntries(), 3);
+    QCOMPARE(asked.size(), 1);
 }
 
 // Lead ruling 4: while the question of a retention change is open, the hourly check neither deletes nor asks.

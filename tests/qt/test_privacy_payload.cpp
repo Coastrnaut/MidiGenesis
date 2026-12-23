@@ -104,6 +104,7 @@ private slots:
     void transcriptRejectsUnsafeIdsAndUnwritableDirs();
     void transcriptExpiryKeepsRecentAndPreviewsExactly();     // MG-4173 US1
     void transcriptExpiryLeavesWhatIsNotATranscript();        // MG-4173 US3
+    void transcriptExpiryHoldsEveryEntryAfterANoUnderOff();   // MG-4173 a44: a No under "off"
     void transcriptExpiryNamesAFileItCannotDelete();          // MG-4173 US3
     void noTelemetrySurface();
 };
@@ -302,6 +303,22 @@ QByteArray transcriptBytes(const QString& session, const QStringList& ats) {
 QString iso(const QDateTime& t) { return t.toUTC().toString(Qt::ISODate); }
 }  // namespace
 
+// a44: under "off" the question names every entry, so a No holds every entry: dated, undated and dated in the future
+// (the planted fault: the date comparison let the future entry go at the next check).
+void TestPrivacyPayload::transcriptExpiryHoldsEveryEntryAfterANoUnderOff() {
+    QTemporaryDir d;
+    writeRaw(d.filePath("dated.json"), transcriptBytes("dated", {iso(kNow.addDays(-3))}));
+    writeRaw(d.filePath("undated.json"), transcriptBytes("undated", {"not a date"}));
+    writeRaw(d.filePath("future.json"), transcriptBytes("future", {iso(kNow.addDays(2))}));
+    TranscriptStore store(d.path(), 0, testPolicy());
+    QCOMPARE(store.planExpiry(kNow).entriesRemoved, 3);  // the question under "off" names all three
+    const TranscriptExpiry held = store.expire(kNow.addDays(5), kNow);  // the next check, after a No at kNow
+    QCOMPARE(held.entriesHeld, 3);
+    QCOMPARE(held.entriesRemoved, 0);
+    QCOMPARE(held.filesDeleted, 0);
+    QCOMPARE(store.sessions(), (QStringList{"dated", "future", "undated"}));
+}
+
 void TestPrivacyPayload::transcriptExpiryKeepsRecentAndPreviewsExactly() {
     QTemporaryDir d;
     TranscriptStore store(d.path(), 7, testPolicy());
@@ -323,7 +340,9 @@ void TestPrivacyPayload::transcriptExpiryKeepsRecentAndPreviewsExactly() {
     const TranscriptExpiry held = store.planExpiry(kNow, kNow.addDays(-9));
     QCOMPARE(held.entriesHeld, 0);
     QCOMPARE(held.entriesRemoved, 2);
-    const TranscriptExpiry heldAll = store.planExpiry(kNow, kNow.addDays(-8));
+    // a44: an entry exactly at keepUpTo was not named by the question (only entries before the cut-off are): not held.
+    QCOMPARE(store.planExpiry(kNow, kNow.addDays(-8)).entriesHeld, 0);
+    const TranscriptExpiry heldAll = store.planExpiry(kNow, kNow.addDays(-8).addSecs(1));
     QCOMPARE(heldAll.entriesHeld, 2);
     QCOMPARE(heldAll.entriesRemoved, 0);
     QCOMPARE(heldAll.held, (QStringList{"mixed.json", "old.json"}));
