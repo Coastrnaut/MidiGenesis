@@ -10,6 +10,9 @@
 #include <QFile>
 #include <QNetworkProxy>
 #include <QSettings>
+#include <QSqlDatabase>
+#include <QSqlError>
+#include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QtTest>
 #include <atomic>
@@ -273,6 +276,20 @@ struct StudioWindow {
         mg::ws::ProviderBudgetLedger ledger(*store.value());
         auto rows = ledger.attempts(period);
         return rows.ok() ? rows.value() : std::vector<mg::ws::ProviderAttemptRecord>{};
+    }
+
+    // From now on the song's cost record refuses new entries (a trigger in the test database).
+    void refuseEntries() const {
+        {
+            auto db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("refuse_entries"));
+            db.setDatabaseName(database());
+            QVERIFY(db.open());
+            QSqlQuery q(db);
+            QVERIFY2(q.exec(QStringLiteral("CREATE TRIGGER test_no_entry BEFORE INSERT ON provider_attempts "
+                                           "BEGIN SELECT RAISE(ABORT, 'no entry possible (test)'); END")),
+                     qPrintable(q.lastError().text()));
+        }
+        QSqlDatabase::removeDatabase(QStringLiteral("refuse_entries"));
     }
 
     // The message says who, which file and why, that nothing was sent and that no other key was used; no key, no path.
