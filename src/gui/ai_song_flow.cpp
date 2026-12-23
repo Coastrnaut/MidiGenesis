@@ -18,6 +18,7 @@
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/specialist_stage.h"
+#include "network_mode_link.h"
 #include "refused_plan_dialog.h"
 
 namespace mg::gui {
@@ -591,6 +592,9 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     status_->setTextFormat(Qt::PlainText);
     status_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
     lay->addWidget(status_);
+    openNetworkMode_ = new NetworkModeButton(this);
+    openNetworkMode_->setObjectName(QStringLiteral("aiSongOpenNetworkMode"));
+    lay->addWidget(openNetworkMode_, 0, Qt::AlignLeft);
     // MG-3538: how many layers the song gets; the same value as in the Brief tab.
     layersRow_ = new QWidget(this);
     auto* layersLay = new QHBoxLayout(layersRow_);
@@ -796,6 +800,7 @@ void AiSongFlowPanel::refresh() {
     }
     steps_->setText(lines.join(QLatin1Char('\n')));
     status_->setText(flow_->statusText());
+    openNetworkMode_->follow(status_->text());
     switch (flow_->step()) {
         case composer::AiFlowStep::Brief:
         case composer::AiFlowStep::Plan: primary_->setText(tr("Ask AI for a plan")); break;

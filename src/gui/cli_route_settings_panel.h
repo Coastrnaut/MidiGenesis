@@ -20,6 +20,8 @@ class QSpinBox;
 
 namespace mg::gui {
 
+class NetworkModeButton;
+
 class CliRouteSettingsPanel : public QWidget {
     Q_OBJECT
 public:
@@ -55,6 +57,7 @@ private:
     QComboBox* proof_ = nullptr;
     QLabel* announcement_ = nullptr;
     QLabel* status_ = nullptr;
+    NetworkModeButton* openNetworkMode_ = nullptr;  // MG-4279: under a "Local only" refusal
 };
 
 }  // namespace mg::gui

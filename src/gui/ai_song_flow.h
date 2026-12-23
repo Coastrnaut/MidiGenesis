@@ -178,6 +178,8 @@ private:
     QFutureWatcher<ai::StructuredResponse>* watcher_;
 };
 
+class NetworkModeButton;
+
 // The step panel of the AI composer's "Compose with AI" tab: the five steps as text (current, done, to do - not colour
 // alone), the status line (also the fallback announcement), the next action and "Continue offline" when announced.
 class AiSongFlowPanel : public QWidget {
@@ -222,6 +224,7 @@ private:
     QString choicesKey_;
     QLabel* steps_;
     QLabel* status_;
+    NetworkModeButton* openNetworkMode_;  // MG-4279: under a "Local only" refusal
     QPushButton* primary_;
     QPushButton* offline_;
     QPushButton* refused_;

@@ -36,6 +36,8 @@ class CliStudioRoute;
 
 namespace mg::gui {
 
+class NetworkModeButton;
+
 class FactoryAskView : public QDialog {
     Q_OBJECT
 public:
@@ -107,6 +109,7 @@ private:
     void finishStep();
     void refreshSongs();
     void showError(const QString& code, const QString& message);
+    void setStatus(const QString& text);
     std::int64_t now() const;
 
     Env env_;
@@ -119,6 +122,7 @@ private:
     bool approved_ = false;
     QLabel* plan_label_ = nullptr;
     QLabel* status_ = nullptr;
+    NetworkModeButton* openNetworkMode_ = nullptr;  // MG-4279: under a "Local only" refusal
     QListWidget* songs_ = nullptr;
     QPushButton* approve_ = nullptr;
     QPushButton* release_ = nullptr;

@@ -23,6 +23,7 @@
 #include "midigenesis/qt/factory_cli_route.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
+#include "network_mode_link.h"
 
 namespace mg::gui {
 
@@ -60,6 +61,9 @@ FactoryAskView::FactoryAskView(Env env, QWidget* parent) : QDialog(parent), env_
     status_->setWordWrap(true);
     status_->setAccessibleName(tr("Batch status"));
     lay->addWidget(status_);
+    openNetworkMode_ = new NetworkModeButton(this);
+    openNetworkMode_->setObjectName(QStringLiteral("factoryAskOpenNetworkMode"));
+    lay->addWidget(openNetworkMode_, 0, Qt::AlignLeft);
     songs_ = new QListWidget(this);
     songs_->setObjectName(QStringLiteral("factoryAskSongs"));
     songs_->setAccessibleName(tr("Songs of this batch"));
@@ -107,8 +111,13 @@ std::int64_t FactoryAskView::now() const {
     return env_.clock ? env_.clock() : static_cast<std::int64_t>(QDateTime::currentSecsSinceEpoch());
 }
 
+void FactoryAskView::setStatus(const QString& text) {
+    status_->setText(text);
+    openNetworkMode_->follow(text);
+}
+
 void FactoryAskView::showError(const QString& code, const QString& message) {
-    status_->setText(tr("[%1] %2").arg(code, message));
+    setStatus(tr("[%1] %2").arg(code, message));
 }
 
 bool FactoryAskView::plan(const mg::ai::BatchRequest& request) {
@@ -156,7 +165,7 @@ bool FactoryAskView::plan(const mg::ai::BatchRequest& request) {
     lines << tr("Run folder: %1").arg(QDir::toNativeSeparators(QString::fromStdString(pathToUtf8(run_))));
     plan_label_->setText(lines.join(QLatin1Char('\n')));
     state_ = QStringLiteral("planned");
-    status_->setText(tr("Nothing has been sent. Approve once to make the pilot songs."));
+    setStatus(tr("Nothing has been sent. Approve once to make the pilot songs."));
     approve_->setEnabled(true);
     refreshSongs();
     return true;
@@ -223,7 +232,7 @@ void FactoryAskView::runStep() {
             if (self) self->refreshSongs();
         }, Qt::QueuedConnection);
     };
-    status_->setText(tr("Making songs..."));
+    setStatus(tr("Making songs..."));
     pause_->setEnabled(true);
     stop_->setEnabled(true);
     worker_.setFuture(QtConcurrent::run([arm = *arm_, cells = plan_->cells, sha = plan_->poolSha256, resolve = env_.resolve, ro] {
@@ -252,7 +261,7 @@ void FactoryAskView::finishStep() {
             text = tr("The batch is %1%2%3").arg(state_, code_.isEmpty() ? QString() : QStringLiteral(" [%1]").arg(code_),
                                                  r.message.empty() ? QString() : QStringLiteral(": ") + QString::fromStdString(r.message));
         if (auto c = fac::completion(run_); c.ok()) text += QLatin1Char('\n') + QString::fromStdString(fac::completionLine(c.value()));
-        status_->setText(text);
+        setStatus(text);
     }
     release_->setEnabled(state_ == QLatin1String("waiting_for_release"));
     pause_->setText(state_ == QLatin1String("paused") ? tr("&Resume") : tr("&Pause"));
@@ -339,7 +348,7 @@ bool FactoryAskView::openDelivered(int cell) {
     }
     QString opened = tr("Song %1 opened as a new song.").arg(cell);
     for (const auto& w : text.value().warnings) opened += tr(" Warning: %1.").arg(QString::fromStdString(w));
-    status_->setText(opened);
+    setStatus(opened);
     return true;
 }
 

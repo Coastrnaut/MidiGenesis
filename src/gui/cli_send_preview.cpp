@@ -18,6 +18,7 @@
 
 #include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/ai/factory.h"
+#include "network_mode_link.h"
 
 namespace mg::gui {
 
@@ -117,6 +118,9 @@ CliSendPreviewDialog::CliSendPreviewDialog(qt::CliStudioRoute& route, qt::CliSen
     status_->setWordWrap(true);
     status_->setFocusPolicy(Qt::TabFocus);
     column->addWidget(status_);
+    openNetworkMode_ = new NetworkModeButton(this);  // MG-4279: closes this preview (nothing is sent) and opens the setting
+    openNetworkMode_->setObjectName(QStringLiteral("cliPreviewOpenNetworkMode"));
+    column->addWidget(openNetworkMode_, 0, Qt::AlignLeft);
 
     auto* buttons = new QHBoxLayout();
     send_ = new QPushButton(tr("Send"), this);
@@ -178,7 +182,7 @@ QString CliSendPreviewDialog::pressSend() {
     // starts Claude Code); nothing is started or sent.
     if (auto off = qt::offlineRefusal(route_.offlineCheck())) {
         refusedCode_ = QString::fromStdString(off->code);
-        status_->setText(QString::fromStdString(off->code + ": " + off->message));
+        setStatus(QString::fromStdString(off->code + ": " + off->message));
         return refusedCode_;
     }
     // Consent: once per project, for this CLI version and model.
@@ -198,11 +202,11 @@ QString CliSendPreviewDialog::pressSend() {
         }
         if (!accepted) {
             refusedCode_ = QStringLiteral("consent.required");
-            status_->setText(tr("consent.required: Claude Code was not allowed for this project; nothing was sent."));
+            setStatus(tr("consent.required: Claude Code was not allowed for this project; nothing was sent."));
             return QStringLiteral("consent.required");
         }
         if (auto c = route_.recordConsent(preview_.projectId); !c) {
-            status_->setText(QString::fromStdString(c.error().code + ": " + c.error().message));
+            setStatus(QString::fromStdString(c.error().code + ": " + c.error().message));
             return QString::fromStdString(c.error().code);
         }
     }
@@ -212,7 +216,7 @@ QString CliSendPreviewDialog::pressSend() {
         auto r = route_.readUsage();
         if (!r) {
             refusedCode_ = QString::fromStdString(r.error().code);
-            status_->setText(QString::fromStdString(r.error().code + ": " + r.error().message + "; nothing was sent."));
+            setStatus(QString::fromStdString(r.error().code + ": " + r.error().message + "; nothing was sent."));
             refreshReading();
             return refusedCode_;
         }
@@ -223,14 +227,14 @@ QString CliSendPreviewDialog::pressSend() {
     if (!d.allow) {
         route_.recordRefusal(preview_, d);  // refusals.jsonl in the project's provider folder; nothing started
         refusedCode_ = QString::fromStdString(d.code);
-        status_->setText(QString::fromStdString(d.code + ": " + d.message));
+        setStatus(QString::fromStdString(d.code + ": " + d.message));
         refreshReading();
         return QString::fromStdString(d.code);
     }
     send_->setEnabled(false);
     cancel_->setEnabled(false);
     stop_->setEnabled(true);
-    status_->setText(tr("Sending to Claude Code. Press Stop to stop it; a started send counts and is not resent."));
+    setStatus(tr("Sending to Claude Code. Press Stop to stop it; a started send counts and is not resent."));
     job_ = std::make_shared<CliSendJob>();
     const auto reading = reading_;
     if (synchronous_) {
@@ -267,21 +271,26 @@ void CliSendPreviewDialog::finish(qt::CliSendOutcome out) {
     reading_.reset();  // a reading is never valid after a send
     refreshReading();
     if (!outcome_->started) {
-        status_->setText(QString::fromStdString(outcome_->decision.code + ": " + outcome_->decision.message));
+        setStatus(QString::fromStdString(outcome_->decision.code + ": " + outcome_->decision.message));
         send_->setEnabled(true);
         job_.reset();
     } else if (outcome_->response.ok) {
-        status_->setText(tr("Call %1 finished. The reply is shown in the studio; nothing was applied yet.").arg(outcome_->callNumber));
+        setStatus(tr("Call %1 finished. The reply is shown in the studio; nothing was applied yet.").arg(outcome_->callNumber));
     } else if (ai::factory::networkHolds(outcome_->response.failure.code)) {  // MG-4227, MG-4279: stopped by the network mode; it may be charged
-        status_->setText(tr("Call %1 was stopped (%2): %3. It counted as a call.")
+        setStatus(tr("Call %1 was stopped (%2): %3. It counted as a call.")
                              .arg(outcome_->callNumber)
                              .arg(QString::fromStdString(outcome_->response.failure.code), QString::fromStdString(outcome_->response.failure.message)));
     } else {
-        status_->setText(tr("Call %1 failed (%2). It counted as a call; it is not resent and no other AI is used.")
+        setStatus(tr("Call %1 failed (%2). It counted as a call; it is not resent and no other AI is used.")
                              .arg(outcome_->callNumber)
                              .arg(QString::fromStdString(outcome_->response.failure.code)));
     }
     emit sendFinished();
+}
+
+void CliSendPreviewDialog::setStatus(const QString& text) {
+    status_->setText(text);
+    openNetworkMode_->follow(text);
 }
 
 QString CliSendPreviewDialog::outboundText() const { return text_->toPlainText(); }
