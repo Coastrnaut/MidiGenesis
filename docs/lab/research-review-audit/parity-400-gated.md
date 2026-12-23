@@ -35,3 +35,5 @@ The report of a comparison does not say which songs it judged. Two runs with dif
 ## Answer from Music (2026-12-23)
 
 The higher notes in the later funk versions were allowed on purpose: decision 147 lets each lane that is not drums go up to 7 half steps beyond the range of the original song. That guard compares with the original, not with the instrument, which explains the 27 holds. Music then tested the keys one by one on the current funk kit (kit-funk5-R1, one note every 2 seconds, velocity 100): trumpet keys 76 to 89 and clavinet keys 28 to 53 all sound, the clavinet keys 28 to 37 with a weak fundamental. By Music's report these ranges cover every flagged trumpet and clavinet note in the 27 songs. The flagged TALK notes (017, 123) and SOLO notes (022) were not tested. The test shows that the notes sound, not that a player could play them. Research did not repeat it.
+
+Engineering id for the task on this page (lead, 2026-12-23, in the ledger before the next gate): MG-4403.
