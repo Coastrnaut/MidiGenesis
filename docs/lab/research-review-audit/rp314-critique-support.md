@@ -156,3 +156,18 @@ requests with RP-212 (312 local requests planned) if that study keeps its replie
   left out of the lists. A critique hidden there, or one that uses none of the search words, could be missed.
 - Nothing was built or run except the three scripts in `rp314-critique-support/`.
 - Whether a real model comment ever got a wrong mark in the product was not measured.
+
+## Settled by the recorded calls (research lead, 2026-12-23, 03:56 EST)
+
+`rp314-critique-support/e48_recount.py` compares every critic sentence of E48 with the critic's own finding in the recorded calls of the same song (metric, value to three places, first and last bar).
+
+| Label of the checker | Sentences | Equal to a finding |
+|---|---|---|
+| contradicted: number | 243 | 243 (each was compared with another finding, whose value differs) |
+| contradicted: place | 134 | 134 |
+| supported | 332 | 332 |
+
+**So all 377 are errors of the checker.** "True" means here: equal to what the critic measured. Whether the critic measures well is another question.
+
+**The current build 5a4c65af3e does the same.** For main-05 it calls 30 of the critic's 64 own sentences contradicted, as in E48. It also passes a sentence with a wrong bar: "harmony.dissonance_rate is 0.195 in bar 17."
+is called supported, while the critic found this value in bar 16 (one sentence tried).
