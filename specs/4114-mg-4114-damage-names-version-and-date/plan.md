@@ -16,8 +16,8 @@ the `studio` command and the MCP studio tools on a stored song), and the studio 
 **Language/Version**: C++20 (MSVC, CMake presets)
 **Primary Dependencies**: mg_core workspace (store, service), Qt only in the CLI, studio and SQLite store
 **Storage**: the song's SQLite workspace, read only; nothing is written
-**Testing**: one core check (MemoryWorkspaceStore `corruptBlobForTest`), one command-line test, one studio-command test,
-one studio window test; each with a planted fault (hash only)
+**Testing**: one core check (MemoryWorkspaceStore `corruptBlobForTest`), one command-line test file (command line and studio
+command), one studio window test; each with a planted fault (hash only)
 **Target Platform**: Windows x64 (runs of record), Linux and macOS (development)
 **Project Type**: desktop app + command line + MCP
 **Performance Goals**: one pass over the song's revisions and naming events per report (a song has at most a few
@@ -49,8 +49,8 @@ src/cli_ws/ws_cli.cpp                               # Ctx.dir; refuse(); validat
 src/cli/studio/studio_core.cpp                      # fail(): append when a project store is open
 src/gui/document.cpp                                # attachWorkspace: append on damage errors after the store opens
 tests/core_standalone/damage_context_check.cpp      # core.damage_context (backlog.mg_4114.ac02_newest_and_count)
-tests/cli/ws_provider/test_mg4114_damage_cli.cpp    # backlog.mg_4114.ac01_command_line, ac03_codes_and_exits
-tests/cli/ws_provider/test_mg4114_damage_studio.cpp # backlog.mg_4114.ac01_studio_command (MCP studio tools path)
+tests/cli/ws_provider/test_mg4114_damage_cli.cpp    # backlog.mg_4114.ac01_command_line, ac03_codes_and_exits,
+                                                    # ac01_studio_command (MCP studio tools path)
 tests/gui/test_damage_names_version.cpp             # backlog.mg_4114.ac01_studio_window
 docs/cli/README.md                                  # validate/health and refusal wording
 ```
