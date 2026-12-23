@@ -129,7 +129,7 @@ void checkMissing() {
 
 void checkOthers() {
     AlbumWorld all;
-    auto none = all.album->run(twoTracks(kBadChord, ""));
+    auto none = all.album->run(twoTracks(kBadChord, kBadChord));
     expect(none.ok() && none->outcome == "tracks_missing" && none->missingTracks.size() == 2, "all: outcome", none.ok() ? none->outcome : none.error().message);
     const album::Album saved = savedAlbum(all);
     expect(saved.tracks.size() == 2 && !saved.tracks[0].branch && !saved.tracks[1].branch, "all: the saved album names no song");
