@@ -1,0 +1,94 @@
+# Implementation Plan: An AI's new song with only remarks is kept, and a paid answer is never lost (MG-4260)
+
+**Branch**: `feat/mg-4260-ai-new-song-with-warnings` | **Date**: 2026-12-23 | **Spec**: [spec.md](spec.md)
+
+**Input**: Feature specification from `specs/4260-mg-4260-ai-new-song-kept-with-remarks/spec.md`
+
+## Summary
+
+The reply check separates errors from other remarks. Only errors refuse; the others go to a new list that the preview shows. The panel gets
+an answer box: it holds the answer as it came, says where it is stored, saves it on request, and asks before a paid answer is dropped. The
+Claude Code route passes on the file it already writes. The API route passes on the data that the song's encrypted transcript store needs.
+
+## Technical Context
+
+**Language/Version**: C++20, CMake; Qt 6 Widgets for the panel, the new-song window and the main window
+
+**Primary Dependencies**: none new
+
+**Storage**: a text file only where the person chooses; the song's existing encrypted transcripts and audit rows (tables unchanged)
+
+**Testing**: CTest programs that exist: `core/test_ai_verbs.cpp`, `gui/test_ai_verbs_gui.cpp`, `gui/test_api_verb_route.cpp`,
+`gui/test_simple_mode.cpp`; Qt tests run offscreen
+
+**Target Platform**: Windows x64 (runs of record), Linux x64, macOS arm64
+
+**Project Type**: desktop app with command line and MCP server over one core library
+
+**Performance Goals**: the check builds a song once more, a few milliseconds beside a call of many seconds
+
+**Constraints**: `mg_core` stays free of Qt; request text, consent and cost limits unchanged; no test contacts an AI
+
+**Scale/Scope**: answers up to the request's token limit; an encrypted transcript holds at most 1 MiB (present limit)
+
+## Constitution Check
+
+*GATE: passed before Phase 0 and again after Phase 1.*
+
+- Native C++ core without Qt: the check and the transcript helper are in `mg_core`; only windows are in the studio. Pass.
+- Offline by default, no silent sending: nothing here sends, resends or changes consent. Pass.
+- Privacy: an API answer is stored only by the person's Save, or encrypted when the song's transcripts are on. The portable archive leaves
+  transcripts out, as before. Pass.
+- One durable song: Apply still goes through the workspace service. The staging song of the new-song window stays in memory. Pass.
+- No invented music or real names: test songs are made up. Pass.
+
+## Design
+
+1. **Reply check** (`verbs.h`, `verb_reply.cpp`): `VerbCheck::warnings`. For a new song, the check reads the findings of the built chart:
+   errors go to `diagnostics`, the rest to `warnings`, both as `Diagnostic::text()`. `canApply()` stays as it is.
+2. **New findings of an edit**: compared by code, message and excerpt, and counted, not by position. For remarks of a section edit the
+   baseline is the chart with the same pattern copies but without the reply's rows, so a copied old remark isn't new. For errors the
+   baseline is the chart of the request, so nothing that was refused for an error passes now.
+3. **Cut-off song** (`holdsChartText`): a line that starts with `SONG ` or `PAT ` makes the text a chart. A new song like that without its
+   markers and without the end line is now read, and refused as cut off. The panel uses the same function: a "decline" that holds chart
+   lines counts as music, so closing asks.
+4. **Preview** (`ai_verb_preview.*`): lists `warnings` after the body for an answer that can be applied, and after the errors for a refused
+   one. `showRefused(reason)` shows a refusal without a checked reply. Without remarks the text is the same as before.
+5. **Answer box** (new `src/gui/ai_answer_box.h/.cpp`): the text in a read-only field, the line that says where it is stored, the button
+   "Save the answer as a file...", and `mayDrop(leaving)`. State and rules: [data-model.md](data-model.md). The save dialog and the question
+   can be replaced in tests.
+6. **Panel** (`ai_verb_panel.*`): gives every answer to the box. Prepare and Cancel call `mayDrop(false)` first. After any refusal, also a
+   refused Apply, the box opens the text. A change of the kind of request or of the selection doesn't clear the box.
+7. **New-song window**: `reject()` asks `mayDrop(true)`; the Close button, Escape and the window's X all come through it. If the song can't
+   be stored after Apply, the window gives the answer back to the panel as not applied. A second Create on the main page asks before it
+   replaces the sentence.
+8. **Main window**: `closeEvent` asks every AI panel first, before anything is saved or stopped.
+9. **Transports**: `VerbSendResult::answerFile` (Claude Code: the reply file the route wrote, also after a failed or cancelled call) and
+   `VerbSendResult::exchange` (API: the audit data of this call, without text). `ApiVerbRoute` passes on text that arrived with a failure or
+   before a cancel, and shows its provider so that the audit data can be built.
+10. **Encrypted copy** (`ws::keepExchange` in `transcripts.*`): does nothing when transcripts are off. Otherwise it removes secrets, adds
+    the audit row that the store demands, and saves. The panel calls it after an API answer and shows the result. The transcripts in the AI
+    settings aren't encrypted and aren't used.
+11. **Guide**: `docs/guides/` gets a short part on what happens to an answer on each route.
+
+## Project Structure
+
+```text
+include/midigenesis/ai/verbs.h                 warnings, holdsChartText
+src/ai/verb_reply.cpp                          check
+include/midigenesis/ai/api_verb_route.h        response and provider passed on
+src/ai/api_verb_route.cpp
+include/midigenesis/workspace/transcripts.h    keepExchange
+src/workspace/transcripts.cpp
+src/gui/ai_answer_box.h, .cpp                  new
+src/gui/ai_verb_preview.*, ai_verb_panel.*, ai_verb_transport.h
+src/gui/api_verb_transport.cpp, cli_verb_transport.cpp
+src/gui/ai_new_song_window.*, mainwindow.cpp
+tests/core/test_ai_verbs.cpp, tests/gui/test_ai_verbs_gui.cpp, test_api_verb_route.cpp, test_simple_mode.cpp
+```
+
+**Structure Decision**: one new widget file; everything else goes into files that exist. No new test program, so no new registration.
+
+## Complexity Tracking
+
+None.

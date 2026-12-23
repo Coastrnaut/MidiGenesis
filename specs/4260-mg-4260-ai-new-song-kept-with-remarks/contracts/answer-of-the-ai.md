@@ -1,0 +1,37 @@
+# Contract: what the AI panel does with an answer
+
+## Texts of the panel
+
+| When | Text |
+|---|---|
+| remarks, answer usable | `Remarks (the result can be applied):`, then one line for each |
+| remarks beside errors | `Other remarks:`, then one line for each |
+| filled drum row | `line N: the drum row stops inside a bar: S steps, bars here have B; filled with R rests to K bars   [excerpt]` (MG-4253) |
+| refused by a rule | `The reply was refused (CODE): REASON` |
+| not stored | `This answer is only in this window. Save it as a file to keep it.` |
+| Claude Code, stored | `The answer is stored in FILE.` |
+| saved by the person | `You saved the answer in FILE.` |
+| encrypted copy kept | `An encrypted copy is in this song's transcripts.` |
+| encrypted copy failed | `No encrypted copy was kept (CODE): REASON` |
+| save failed | `The answer was not saved: REASON. It is still here.` |
+
+## The question
+
+Title `The AI's answer isn't saved`. Text: `This answer was paid for and is only in this window. If you go on, it is lost.` Buttons:
+`Save as a file...`, `Discard the answer`, `Go back` (default, Escape and the window's X).
+
+## Names of the controls
+
+`aiAnswerText`, `aiAnswerWhere`, `aiAnswerSave`, `aiAnswerDropBox`. Each has a name for screen readers and is in the tab order after Apply
+and Cancel.
+
+## Files
+
+- Save suggests `ai-answer-CALL.txt` in the person's documents folder. The file holds the bytes of the answer, nothing more.
+- The Claude Code route's file and its place don't change.
+- The API route's records don't get any text of the answer.
+
+## Codes
+
+Outcome kinds and codes of a call stay: `applied`, `cancelled`, `refused`, `declined`, `answered`, and the present refusal codes. A cut-off
+new song without its markers was `declined`; it is now `refused` with `ai.verb.unreadable`.
