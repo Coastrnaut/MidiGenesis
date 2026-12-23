@@ -29,9 +29,9 @@ MGChart, a line-oriented chart language. MidiGenesis checks the chart, expands i
 MIDI, and reads the result back as facts a model or agent can use. Around it sits an agent loop: agents propose explicit
 edits to a chart, and CPU-heavy offline tools compile, score and compare every variant against a pinned parent. This
 paper makes two claims, both descriptive. First, translation fidelity: the layer is designed to report what it cannot
-play, and the legacy dialect (CHART 1) measurably did not. In 386 first-reply charts written by one model, a
+play (in known cases it still stays silent, section 2.2), and the legacy dialect (CHART 1) measurably did not. In 386 first-reply charts written by one model, a
 simulation of the legacy expansion places 1,766 of 3,376 control lines, in 235 charts, outside any scope where they
-could take effect. The legacy checker accepted 382 of 400 first replies, and 368 of these 386. The same reader drops none of 2,184 control
+could take effect. The legacy checker accepted 382 of 400 first replies, and 368 of these 386. In the same simulation, the reader drops none of 2,184 control
 lines in scripted edits. Second, a metric audit: the symbolic score used to steer the loop, CHART v1, can be raised by
 mechanical edits. In a preregistered counterfactual study on 200 parent charts, pinning one lane to velocity 127 raised
 CHART v1 on 66.0-69.5% of titles on every seed, and this edit passes the pitch guards by construction. A whole-lane
@@ -84,7 +84,7 @@ Consistency fix: "several hundred" replaced; the ledger grows, so each count nam
 1. **Translation fidelity.** The layer is designed to report what it cannot play. The legacy dialect, CHART 1,
    measurably did not: under a simulation of its expansion, 1,766 of 3,376 control lines in 235 of 386 first-reply
    charts fall outside any scope where they could take effect, and nothing reported them (today's checker warns about such lines). A claim of no silent loss for
-   the current dialect is not made; it needs a per-occurrence directive trace and data on the revised dialect.
+   the current dialect is not made: silent cases are known (section 2.2), and the claim needs a per-occurrence directive trace and data on the revised dialect.
    <!-- CT-A1, CT-A3; CT-B/C rows for the open parts: CT-C1, CT-C2; src: research-r7-d-v2.md §1.1 A5 correction -->
 2. **Metric audit.** CHART v1 rewards at least two mechanical edits (velocity pinning and octave moves) under a
    preregistered rule, and the guards added to the loop were each set after the failure they catch. We report what the
@@ -95,7 +95,7 @@ Consistency fix: "several hundred" replaced; the ledger grows, so each count nam
 stamped, flagged and labelled. Each had its lead or hook replaced (0 of 97 mapped hook occurrences survive), and each
 fails the later lead-entropy guard E1. All eight are kept by an explicit grandfathering list (owner decision 184). Two
 later steps, 017-s011 and 124-s004, cross the threshold prospectively under E1. They are provisional, they also replace
-the hook, and they are reported as "8 grandfathered + 2 prospective", never merged into one count (section 4.7).
+the hook, and they are reported as "8 grandfathered + 2 prospective", never merged into one count (section 4.7). In the official reading, with the velocity term held at the parent's value, none of them reaches 90.
 <!-- CT-B2 (attainment, after parity), CT-A8 (0/97), CT-B8 (grandfathering by id, S84/S85); src: reframe §49;
 research-r8-assessment.md Part B R8-1; 8 + 2 rule: reframe-mgchart-study2.md "Two prospective crossings" and
 research-handoff-check.md §2 item 1 -->
@@ -116,7 +116,7 @@ matched item by item); research-handoff-check.md §2 item 12 -->
 
 **Contributions.**
 - A description of a versioned, inspectable translation layer for model-written charts, with the design rule that a
-  directive either takes effect or is reported (section 2). <!-- CT-A1 -->
+  directive either takes effect or is reported, and the known cases where it does not hold (section 2). <!-- CT-A1 -->
 - A disclosed historical cohort of 400 model-written charts, with named counting predicates and a per-id record of
   every human or pipeline intervention (section 3). <!-- CT-A2, CT-A9 -->
 - A metric audit of CHART: a preregistered counterfactual study, family-hold ablations, a structural bound for CHART v2,
@@ -124,7 +124,7 @@ matched item by item); research-handoff-check.md §2 item 12 -->
 - An audit of the corpus-derived scores meant to replace CHART v1, built from released songs: a one-sided range score
   that saturates, fault rules that fail their corpus test, and a graded score whose first gameability check failed
   (section 4.8). <!-- no §1.3 row; reported as context, not a claim -->
-- A measurement of legacy-dialect loss, its positive control, and the design of a no-model conformance companion,
+- A simulated measurement of legacy-dialect loss, its positive control, and the design of a no-model conformance companion,
   including a gap in the format documents found while preparing it (section 5). <!-- CT-A3, CT-C3 -->
 - A preregistration design for a paired study of the revised dialect (section 6). <!-- CT-C2 -->
 
@@ -908,7 +908,7 @@ scope the model never wrote; some may be harmless. What the figure shows is that
 written directives fall outside any scope where they could act, and that neither the checker nor the expansion said so.
 <!-- CT-A3; src: research-r7-d-v2.md §1.1 A4 -->
 
-### 5.2 Positive control: the same reader on scripted edits
+### 5.2 Positive control: the same simulation on scripted edits
 
 The same simulation on charts written by the loop's tools gives zero. Across the 786 ledger steps of the snapshot,
 scripted tools wrote 1,783 control lines in 719 steps, a Codex session 331 lines in 7 steps, and unrecorded writers 70
@@ -1094,7 +1094,7 @@ now exists (MG-3652); the results reported here were credited before it, and the
 <!-- CT-B9 (runner and accept.py agreement with rule hashes); src: research-r8-assessment.md Part B R8-2 -->
 
 **Conclusion validity.** All CHART v1 and O-relative v2 values except R7's are from prototype builds until parity (the corpus-graded score was moved to a gated build on 2026-12-20, with no number changed on 165 titles). The attainment result
-rests on 8 titles, all threshold-adjacent [after parity]. R7's C7 and C8 verdicts are weak because chart-write refused
+rests on 8 titles, all threshold-adjacent [after parity], and none of them reaches 90 in the official reading (section 4.7). R7's C7 and C8 verdicts are weak because chart-write refused
 many of their rows. Counts such as the family-hold result carry no intervals yet, and steps are nested in titles.
 <!-- CT-B1..B7; src: research-paper-improvements.md A.6, A.7 -->
 
@@ -1185,8 +1185,8 @@ score files. Raffel and Ellis (2016) measure how reliable the information in MID
 On the model side, StruSpec validates its own checker with a runtime differential test, metamorphic relations and
 generated oracles (Ding 2026). SeraEdit reports that its round-trip limits rejected 3 of 20 valid controls (Gao 2026).
 *Where we differ.* Our companion (section 5.4) applies the same discipline to a chart language: an oracle written without
-the program's code, from its format documents, with expected outcomes frozen before the export. Preparing it showed that the documents
-leave 17 of 50 directive ids undefined, so part of the conformance question has no written answer yet. Classic work on
+the program's code, from its format documents (the newest describes the program as built, section 5.4), with expected outcomes to be frozen before the export. Preparing it showed that the documents
+of 2026-12-17 leave 17 of 50 directive ids undefined; the reference written since then had eleven wrong places on 2026-12-23 (section 5.5). Classic work on
 differential and conformance testing of language implementations frames this design; it is not yet registered here
 [cite].
 <!-- citations checked: Npoles2018encoding (repro-napoles-encodingmatters-dlfm2018.pdf), Foscarin2019a
@@ -1250,7 +1250,7 @@ revisers (owner decision 228e).
 | P-382, P-384, P-373, P-350, P-349; 196 funk | check-400.tsv 8f27494f via research-r8-assessment.md Part E §1 | settled |
 | 13 re-calls over 9 songs; 25 two-turn, 18 joined; 106/29/94 intervention ids | research-r8-assessment.md Part E §2-4 | settled as research's file reads |
 | 1,766/3,376 in 235/386; funk 150/402 in 58/200; industrial 1,616/2,974 in 177/186; 46 lines | a-strata.tsv b7a6f025 via research-r/r5codex/answers.md | defensible (simulation) |
-| 0 of 2,184 scripted lines; 719/7/60 writers | a-strata.tsv b7a6f025; steps.tsv snapshot f1ecb3c2 (786 steps) | defensible |
+| 0 of 2,184 scripted lines; 719/7/60 writers | a-strata.tsv b7a6f025; steps.tsv snapshot f1ecb3c2 (786 steps) | defensible (simulation) |
 | Joined 164/259 in 17; repaired 15/23 in 2 | a-strata.tsv b7a6f025 | defensible |
 | parity400b: funk 199 agree, MIDI equal 200/200; industrial 193 agree, 7 held, MIDI equal 17, conductor-only 182, 067 refused; no note-level difference | f-programme/parity400b/parity-400.json 7853e87f… (MG-3666 amendment 002, prototype d94d66ce6) via reframe-mgchart-study2.md | [pending the gated run]; research's event-level check done 2026-12-23 (the 182 differ in key signature and text only) |
 | Sent provenance: guide, template, system, example per song; 397/400 residual; 14 early songs with no pinned guide | eng-sent-provenance.tsv 966b9928… and .md | engineering derivation, read by research |

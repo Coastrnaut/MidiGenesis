@@ -346,3 +346,10 @@ NEW: steps.tsv snapshot f1ecb3c2 (786 steps) | defensible (simulation) |
 - Whether the seven engine parts of E41 fail today was not tested. No run was repeated, and no registered outcome was computed again.
 - The run notes of the other entries were not compared with the papers. Three of these nine held a limit that no paper names, so the others are worth the same look.
 - The run notes of E41 also say that its control is the program's own test metric. No sentence in the papers says otherwise.
+
+## Second reading by the research lead (2026-12-23, 06:33 EST)
+
+- **E50:** counted again. Only `mgl.arr.unknown_instrument`, `mgl.sem.unknown_engine` and `mgl.sem.unknown_reference` stand beside "did you mean" in the recorded calls, and they are the only codes with a value other than 0. So more examples per code would not test hints better; a repairer that can use the other hints would.
+- **E41 and E49:** the run's own notes say that the engine results come from recorded test tables, and that a case between 2 s and 10 s is not seen.
+- **Chart paper:** pair 25 agrees with line 741 (0 of 13 in the official count).
+- All 30 pairs are applied. Table, number and key checks pass. No registered outcome was changed.

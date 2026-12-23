@@ -143,3 +143,8 @@ In `newly-joined-songs-read/`: `load.py` (parts of an answer), `lint.py` (the co
 - Verdicts: whole; line or part missing; something doubled; cannot tell.
 - Check of the method, done first and blind. The brief asks for 6 whole songs with one line removed and 6 untouched ones. If I read the songs first I would remember them, so the order is turned round: a fixed seed (84) picks 12 of the 60 songs and 6 of these lose one line within 12 lines of the cut, in a copy. I judge the 12 without the key, open the key, and only then read the true cuts of these 12. A song that turns out not to be whole itself is taken out of the count and named.
 - The removed line is never empty and never a comment only; which kind of line it was is reported with each hit or miss.
+
+## Second reading by the research lead (2026-12-23, 06:33 EST)
+
+- I read the cuts of w1086:002, w526:002 and six more, drawn with seed 1223 (w2005:002, w1672:002, w962:003, w1244:002, w1439:003, w1140:003). All eight are whole.
+- The two broken older joins did no harm: Music's filed charts of both already have the line break (`seam-read.mgchart`, `chart.mgchart`). Only the old `joined.txt` files are wrong.
