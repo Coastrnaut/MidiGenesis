@@ -1567,6 +1567,85 @@ private slots:
         QVERIFY2(later.started, later.decision.code.c_str());
     }
 
+    // MG-4198 FR-003: the previous program noted extra usage and this login has no state file of its own yet. Figures typed in
+    // do not get past that note, nothing starts, and the previous file is left as it is.
+    void typedFiguresMeetThePreviousProgramsExtraUsage() {
+        enum class Old { Noted, NotedLongAgo, OtherLogin, Damaged };
+        for (const Old old : {Old::Noted, Old::NotedLongAgo, Old::OtherLogin, Old::Damaged}) {
+            Rig r;
+            r.open("usage_ok.txt");
+            r.route->setUsageShareFolder(r.tmp.path());
+            SharedUsage noted;
+            noted.extraUsageAt = r.t - (old == Old::NotedLongAgo ? kUsageExtraUsageHoldSeconds + 60 : 3600);
+            const QString path = r.tmp.filePath(kUsageSharedFileNameV3);
+            std::string text = sharedUsageText(noted, usageLoginKey(old == Old::OtherLogin ? std::string("D:/another login") : std::string()));
+            if (old == Old::Damaged) text.resize(text.size() / 2);
+            QFile f(path);
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write(text.data(), static_cast<qint64>(text.size())) == static_cast<qint64>(text.size()));
+            f.close();
+            const UsageReading typed{10, 20, r.t, "entered"};
+            const auto d = r.route->check(r.prepare(), typed);
+            if (old == Old::NotedLongAgo || old == Old::OtherLogin) {
+                QVERIFY2(d.allow, d.code.c_str());
+                continue;
+            }
+            const QString code = old == Old::Noted ? QStringLiteral("cli.usage.extra_usage") : QString::fromLatin1(kUsageStateUnreadableCode);
+            QCOMPARE(QString::fromStdString(d.code), code);
+            if (old == Old::Damaged) QVERIFY2(QString::fromStdString(d.message).contains(kUsageSharedFileNameV3), d.message.c_str());
+            const auto hold = r.route->storedUsageHold();  // what the Run page asks before every song
+            QVERIFY(hold && QString::fromStdString(hold->code) == code);
+            const auto out = r.route->send(r.prepare(), typed);
+            QVERIFY(!out.started);
+            QCOMPARE(QString::fromStdString(out.decision.code), code);
+            QCOMPARE(r.starts().size(), 0);
+            QCOMPARE(bytesOf(path).toStdString(), text);
+        }
+    }
+    // MG-4198 FR-004, FR-005: a state file that another program holds open is unknown, never "no hold": the previous program's
+    // file, this login's own, and its own while it is locked and freed all the time (locked between two looks, too).
+    void typedFiguresMeetALockedStateFile() {
+#ifndef _WIN32
+        QSKIP("a file that exists but cannot be opened is planted with a Windows share lock");
+#else
+        for (const bool own : {false, true}) {
+            Rig r;
+            r.open("usage_ok.txt");
+            r.route->setUsageShareFolder(r.tmp.path());
+            SharedUsage noted;
+            noted.extraUsageAt = r.t - 3600;
+            const QString path = r.tmp.filePath(own ? kOwnState : QString(kUsageSharedFileNameV3));
+            plant(path, noted);
+            const auto lock = [&path] {
+                int fd = -1;
+                return _wsopen_s(&fd, reinterpret_cast<const wchar_t*>(path.utf16()), _O_RDONLY | _O_BINARY, _SH_DENYRW, _S_IREAD) == 0 ? fd : -1;
+            };
+            const UsageReading typed{10, 20, r.t, "entered"};
+            const auto preview = r.prepare();
+            const int fd = lock();
+            QVERIFY(fd >= 0);
+            const auto d = r.route->check(preview, typed);
+            _close(fd);
+            QCOMPARE(QString::fromStdString(d.code), QString::fromLatin1(kUsageStateUnreadableCode));
+            QVERIFY2(QString::fromStdString(d.message).contains(QFileInfo(path).fileName()), d.message.c_str());
+            std::atomic<bool> stop{false};
+            std::thread other([&] {
+                while (!stop) {
+                    if (const int held = lock(); held >= 0) _close(held);
+                    std::this_thread::yield();
+                }
+            });
+            int allowed = 0;
+            QElapsedTimer t;
+            t.start();
+            while (t.elapsed() < 3000) allowed += r.route->check(preview, typed).allow ? 1 : 0;
+            stop = true;
+            other.join();
+            QCOMPARE(allowed, 0);
+            QCOMPARE(r.starts().size(), 0);
+        }
+#endif
+    }
+
     // MG-3929 FR-009/FR-014: an unknown status drops the shared reading (a normal read follows, the run does not end);
     // extra usage (isUsingOverage) stops this lane and, through the shared file, a second lane of the login, and no
     // later percentage clears it.
