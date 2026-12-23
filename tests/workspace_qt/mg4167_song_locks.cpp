@@ -179,7 +179,7 @@ int caseAc01(const QString& root) {
 #ifndef _WIN32
 // Program B has the song open; A (this program) has it open for writing and opens it read-only once; B closes; then
 // A saves and program C reads the head. Returns 1 when both helper files survived and C read the save.
-int lostSave(const QString& root, const char* name, bool planted, bool& kept) {
+[[maybe_unused]] int lostSave(const QString& root, const char* name, bool planted, bool& kept) {
     const std::string db = (root + "/" + name).toStdString();
     auto w = seed(db);
     CHECK_OK(w);
