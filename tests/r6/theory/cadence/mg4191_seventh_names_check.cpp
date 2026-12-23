@@ -5,7 +5,8 @@
 //         chord-map span written with a chord symbol only, or with the written roman "vi7", gives the name as the
 //         detail of the not-applicable entry; a bVII span gives no detail;
 //   ac02  every chord the present table names keeps its name in 12 keys; A, C and G in a major key (A minor seventh and
-//         A half-diminished seventh fit equally) stays a tie, as with the present table;
+//         A half-diminished seventh fit equally) stays a tie, as with the present table; D F A C E over F in C major (ii7
+//         and IV7 fit equally) stays ii7, in 12 keys;
 //   ac03  G7 to Am7, G7 to Cmaj7 and Fmaj7 to C at a phrase end in C major, both readings: not applicable,
 //         unknown_chord, with the name as detail (the penultimate first), never a cad.type finding; G7 to C stays PAC.
 // Argument: ac01 | ac02 | ac03 (each prints "mg4191_seventh_names_check: OK <part>").
@@ -187,6 +188,22 @@ int ac02() {
         const SpanLabel l = labelSpan(c, 0, kBar, c.key);
         check(l.status == SpanLabel::Status::Unlabelled && l.reason == "tie",
               "A C G in " + keyName(t, false) + ": the tie is broken: " + toJson(l).dump());
+    }
+    // D F A C E held equally over an F bass in C major (and in every major key): D minor seventh (ii7) and F major seventh
+    // (IV7, a new name) each hold four of the five tones. The present names prefer ii7; with the new names both would be
+    // preferred and the bass would choose IV7.
+    for (int t = 0; t < 12; ++t) {
+        Composition c = song(t, false, {{t + 2, kMin7, ""}});
+        const std::vector<int> p = {72 + pcOf(t + 4), 60 + pcOf(t), 48 + pcOf(t + 9), 36 + pcOf(t + 5)};
+        for (int v = 0; v < 4; ++v) c.tracks[static_cast<std::size_t>(v)].notes[0].pitch = p[static_cast<std::size_t>(v)];
+        Note second = c.tracks[1].notes[0];  // the fifth tone
+        second.pitch = 60 + pcOf(t + 2);
+        c.tracks[1].notes.push_back(second);
+        const SpanLabel l = labelSpan(c, 0, kBar, c.key);
+        std::vector<int> tones = {pcOf(t + 2), pcOf(t + 5), pcOf(t + 9), pcOf(t)};
+        std::sort(tones.begin(), tones.end());
+        check(l.status == SpanLabel::Status::Labelled && l.roman == "ii7" && l.root == pcOf(t + 2) && l.quality == "min7" && l.pitchClasses == tones,
+              "D F A C E over F in " + keyName(t, false) + ": not the chord of the present table: " + toJson(l).dump());
     }
     return failures;
 }
