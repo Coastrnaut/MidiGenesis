@@ -20,13 +20,13 @@ The new build sets a line break there and both are right. The file `cmp.log` / `
 
 | Song | What stands at the cut | Judgement |
 |---|---|---|
-| w740:001, bar 39 | `[E4` + `] 5 r 3`: the upper note of the octave is lost | whole: three lines later `BAR 3`, `N 11:5:E5:93` puts it back; in the MIDI both notes start together. Same verdict as `seam-damage-test.md`; I agree |
+| w740:001, bar 39 | `[E4` + `] 5 r 3`: the upper note of the octave is lost | whole: right below, `BAR 3`, `N 11:5:E5:93` puts it back; in the MIDI both notes start together. Same verdict as `seam-damage-test.md`; I agree |
 | w2063:001, bar 31 | `BAR 3` stands twice, nothing between | whole: in the MIDI the bass has one bar each on B, A#, G#, F#. Same verdict as the earlier page; I agree |
 | w1913:002, bar 54 | `@90` + ` \| Bb3 2`: a bar mark in the middle of a bar | whole: 20 steps in the bar; in the MIDI the trombone notes follow without a gap or shift |
 | w659:002, bar 12 | `G4 3` + ` \| @84 F4' 2`: the same | whole: the copy of the part has the same three notes without the mark, and the MIDI has them at the same steps |
 | w874:002 | cut inside a comment: `has the` + `# tune` | whole: no note is touched; a word of the comment may be lost |
 
-The third earlier verdict, w391:001 ("nothing is missing"), I also agree with. No earlier page has a verdict on the other 57 songs by their number.
+The third earlier verdict, w391:001 ("nothing is missing"), I also agree with. A search of the pages in docs/lab by song number found no verdict on the other 57 songs.
 
 ## Check of the method
 
