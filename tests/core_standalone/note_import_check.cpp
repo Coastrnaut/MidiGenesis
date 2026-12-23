@@ -338,9 +338,10 @@ int checkTextAfterTune() {
     // (d2) an empty line inside the header (before K:) is read as today.
     const auto header = mgl::importSong("X:1\nT:T\n\nM:4/4\nL:1/4\nK:C\nC D E F | G4 |]\n", ImportFormat::Abc);
     CHECK(noteCount(header) == 5);
-    // (e) an empty line straight after K: ends the tune before any music.
+    // (e) an empty line straight after K: ends the tune before any music; the refusal names that line, not the last one.
     const auto early = mgl::importSong("X:1\nT:T\nM:4/4\nL:1/4\nK:C\n\nC D E F | G4 |]\n", ImportFormat::Abc);
-    CHECK(!early.ok() && reports(early, "mgl.import.abc", "the tune has no notes"));
+    if (!reports(early, "mgl.import.abc", "line 6, column 1: the tune has no notes")) print(early);
+    CHECK(!early.ok() && reports(early, "mgl.import.abc", "line 6, column 1: the tune has no notes"));
     // A second tune after the end is refused at its X: line, with or without text before it.
     const auto second = mgl::importSong(std::string(kEnd) + "\nX:2\nK:C\nC4 |]\n", ImportFormat::Abc);
     CHECK(!second.ok() && reports(second, "mgl.import.abc", "line 8") && reports(second, "mgl.import.abc", "a second tune starts here"));
