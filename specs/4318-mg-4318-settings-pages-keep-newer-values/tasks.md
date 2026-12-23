@@ -102,7 +102,7 @@ T020 comes first. T021 to T024 are one commit, before T025 to T028. T029 and T03
 - [ ] T036 [US1] In src/gui/ai_settings_page.h and .cpp: the pinned model, and address, model and context length of the local connection, count as changed when they were typed in; Detect uses an address that was typed again
 - [ ] T037 [US3] In src/gui/provider_parameters_panel.cpp: a number that was typed again and an effort that was chosen again are applied
 - [ ] T038 [P] In docs/guides/ai-composer.md, section "AI settings page": two or three plain sentences on what happens when two windows or programs change a setting
-- [ ] T039 Write the 6 new planted faults of quickstart.md as patches in C:/GIT/MidiGenesis-tmp/spec-handover and check that all 19 apply to the branch
+- [ ] T039 Write the 7 new planted faults of quickstart.md as patches in C:/GIT/MidiGenesis-tmp/spec-handover and check that all 20 apply to the branch
 - [ ] T040 Run T030 with the new tests and planted faults (log), after a new configure: tests/qt/CMakeLists.txt has 4 new names
 
 T031 and T032 are one commit, before T033 to T037. T039 and T040 need all fixes.

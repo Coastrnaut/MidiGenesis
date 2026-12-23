@@ -38,6 +38,7 @@ The planted faults are patches in C:/GIT/MidiGenesis-tmp/spec-handover:
 | planted-4318-studio-provider-again.patch | `provider_chosen_again`, row "Provider studio" |
 | planted-4318-number-again.patch | `typed_again_is_stored`, the 7 rows with numbers |
 | planted-4318-text-again.patch | `typed_again_is_stored`, rows "model", "address", "workspace id" |
+| planted-4318-ai-text-again.patch | `typed_again_is_stored`, the 2 rows "in AI settings" |
 | planted-4318-parameters-again.patch | `parameters_typed_again` |
 | planted-4318-leaving-stores.patch | `passing_through_stores_nothing` |
 
