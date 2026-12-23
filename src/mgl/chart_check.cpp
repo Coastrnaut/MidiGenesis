@@ -241,6 +241,75 @@ const char* ChartCheck::rules() const {
     return version >= 3 ? kCheckRulesFilledV3 : version == 2 ? kCheckRulesFilledV2 : kCheckRulesFilled;
 }
 
+namespace {
+
+// MG-4188: the lines a chart.velocity.not_carried finding lists ("line(s) 8, 9 and 12 play at 100"); its own line when
+// the wording is not found.
+std::vector<int> listedLines(const Diagnostic& d) {
+    std::vector<int> out;
+    const auto a = d.message.find("line(s) ");
+    const auto b = d.message.find(" play at 100");
+    if (a != std::string::npos && b != std::string::npos && b > a) {
+        int value = -1;
+        for (std::size_t i = a + 8; i <= b; ++i) {
+            const char ch = i < b ? d.message[i] : ' ';
+            if (ch >= '0' && ch <= '9') value = (value < 0 ? 0 : value * 10) + (ch - '0');
+            else if (value >= 0) out.push_back(value), value = -1;
+        }
+    }
+    if (out.empty()) out.push_back(d.span.line);
+    return out;
+}
+
+bool controlUnit(const std::string& code) {
+    return code == "chart.control.outside" || code == "chart.control.ramp_past_end" || code == "chart.velocity.rest_only";
+}
+
+// The written notes a remark on `line` concerns: for a mark code the notes on the line that carry the mark, else every
+// note written on the line; a line with no notes (a PAT line) counts the notes of the pattern defined there.
+int notesOn(const ChartDocument& doc, int line, const std::string& code) {
+    const std::string marks = code == "chart.mark.short_ignored" ? "'" : code == "chart.mark.exact_ignored" ? "!'" : "";
+    int onLine = 0, marked = 0;
+    for (const auto& p : doc.patterns)
+        for (const auto& e : p.events) {
+            if (e.line != line) continue;
+            ++onLine;
+            if (!marks.empty() && e.marks.find_first_of(marks) != std::string::npos) ++marked;
+        }
+    if (!marks.empty() && marked > 0) return marked;
+    if (onLine > 0) return onLine;
+    for (const auto& p : doc.patterns)
+        if (p.line == line) return static_cast<int>(p.events.size());
+    return 0;
+}
+
+std::vector<UnplayedCount> unplayedCounts(const ChartDocument& doc, const std::vector<Diagnostic>& findings) {
+    std::vector<UnplayedCount> out;
+    for (const auto& f : findings) {
+        if (!isUnplayedControlCode(f.code)) continue;
+        auto it = std::find_if(out.begin(), out.end(), [&](const UnplayedCount& u) { return u.code == f.code; });
+        if (it == out.end()) {
+            out.push_back({f.code, {}, 0, controlUnit(f.code) ? "controls" : "notes"});
+            it = out.end() - 1;
+        }
+        const std::vector<int> lines = f.code == "chart.velocity.not_carried" ? listedLines(f) : std::vector<int>{f.span.line};
+        for (const int l : lines) {
+            it->count += it->unit == "controls" ? 1 : notesOn(doc, l, f.code);
+            if (std::find(it->lines.begin(), it->lines.end(), l) == it->lines.end()) it->lines.push_back(l);
+        }
+    }
+    for (auto& u : out) std::sort(u.lines.begin(), u.lines.end());
+    return out;
+}
+
+}  // namespace
+
+std::string UnplayedCount::message() const {
+    std::string where;
+    for (std::size_t i = 0; i < lines.size(); ++i) where += (i ? ", " : "") + std::to_string(lines[i]);
+    return code + ": " + std::to_string(count) + " " + unit + " on line(s) " + where;
+}
+
 ChartCheck checkChart(std::string_view text, Dialect dialect, const CheckOptions& options) {
     ChartCheck out;
     out.dialect = dialect;
@@ -274,6 +343,7 @@ ChartCheck checkChart(std::string_view text, Dialect dialect, const CheckOptions
     out.summary.sections = static_cast<int>(doc.sections.size());
     for (const auto& s : doc.sections) out.summary.bars += s.bars;
     out.summary.finished = doc.finished;
+    out.unplayed = unplayedCounts(doc, out.findings);  // MG-4188
     if (song)
         for (const auto& l : song->lanes)
             if (!l.notes.empty()) out.summary.lanesUsed.push_back(l.info.code);
