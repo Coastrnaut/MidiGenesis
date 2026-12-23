@@ -32,13 +32,6 @@ Read on fb5dd0b012 (merged into the branch at ef8d378849):
 - Q: Where does the rule live? → A: In the writer (Qt-free core), behind the entry points that the command line and the
   MCP tools call for an edit, so both get the same result; `chart-replace` and the no-LLM generator keep today's writer
   path, so their written bytes do not change.
-
-### Session 2026-12-23
-
-- Q: Which MIDI does the receipt's `midi_sha256` name? → A (lead decision 2026-12-23): the export of the written file with the
-  chart's own credit line, as before this feature. Plain `midi-export` writes "MG Chart" as its credit, so its hash is another
-  one. For a funk chart the command is `midi-export W --dialect funk --credit "Composed by Claude, 2026-12-13" --out F.mid`.
-  The receipt does not change.
 - Q: What is "changes no note"? → A: the edit's final notes of the section, compared as a list of {start, duration,
   pitch, velocity} after sorting, equal the parent's notes of that lane in that section (the same rule that today gives
   empty `added` and `removed`). Notes that cross the section's edges (locked notes) are compared as today
@@ -58,6 +51,13 @@ Read on fb5dd0b012 (merged into the branch at ef8d378849):
   exempt, because nothing is written).
 - Q: What does the edit trace of a no-op say? → A: (recommended) it is the trace of the parent against itself:
   `after_sha256` is the parent's hash, with no added or removed occurrences, as the command line reports today.
+
+### Session 2026-12-23
+
+- Q: Which MIDI does the receipt's `midi_sha256` name? → A (lead decision 2026-12-23): the export of the written file with the
+  chart's own credit line, as before this feature. Plain `midi-export` writes "MG Chart" as its credit, so its hash is another
+  one. For a funk chart the command is `midi-export W --dialect funk --credit "Composed by Claude, 2026-12-13" --out F.mid`.
+  The receipt does not change.
 
 ## User Scenarios & Testing *(mandatory)*
 

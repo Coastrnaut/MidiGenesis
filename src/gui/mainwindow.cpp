@@ -3574,7 +3574,8 @@ void MainWindow::openTranscriptControls() {
         }
     }
     if (!port) {
-        statusBar()->showMessage(tr("A song keeps no AI transcripts. The transcript settings and the deletion are in View > Panels > Provider studio, under \"Transcripts and sharing\"."));  // MG-4283 (no song is open)
+        statusBar()->showMessage(tr("No song is open. A song keeps transcripts of its AI requests only when you switched them on: open the song, then choose Tools > Transcripts. "
+                                    "Transcripts outside songs are set and deleted in View > Panels > Provider studio, under \"Transcripts and sharing\"."));  // MG-4283, MG-4207
         return;
     }
     TranscriptControlsDialog dlg(*port, this);

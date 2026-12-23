@@ -1346,9 +1346,8 @@ The project can keep the redacted request and answer text of an exchange, but **
 
 #### Transcript controls (MG-492)
 
-**Not connected yet.** **Tools > Transcripts** answers "Transcripts belong to workspace projects; no workspace project is
-open", also when a song is open. The rest of this section describes the window as it is built and tested. The controls
-show whether transcripts are kept (off by default) and the retention (1 to 365
+**Tools > Transcripts** opens the transcripts of the open song. Without an open song it says so and names the places of the
+settings. The controls show whether transcripts are kept (off by default) and the retention (1 to 365
 days, 30 suggested), and **Apply** stores both in the project. The list shows each stored transcript as metadata only:
 number, exchange, saved and expiry times (UTC) and encrypted size. The text is never shown and never decrypted
 there. **Delete selected**, **Delete all** and **Delete expired** each ask first, with "No" as the default answer.
