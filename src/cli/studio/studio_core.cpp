@@ -461,9 +461,6 @@ Json ArrivedReply::toJson() const {
 }
 
 void ArrivedReplies::add(const std::string& text, const std::string& stopReason, const std::string& kind) {
-    // A later reply of the same command is song create's repair turn, which follows only a refused plan: the reply before
-    // it could not have served (usable false).
-    if (!replies.empty() && replies.back().kind == "whole") replies.back().kind = "refused";
     ArrivedReply r;
     r.text = text;
     r.sha256 = sha256Hex(text);
@@ -471,6 +468,10 @@ void ArrivedReplies::add(const std::string& text, const std::string& stopReason,
     r.turn = static_cast<int>(replies.size());
     r.kind = kind;
     replies.push_back(std::move(r));
+}
+
+void ArrivedReplies::refuseLast() {
+    if (!replies.empty() && replies.back().kind == "whole") replies.back().kind = "refused";
 }
 
 void ArrivedReplies::markInResult() {

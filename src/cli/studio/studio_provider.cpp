@@ -513,6 +513,8 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
         m["stop_reason_raw"] = r.stopReasonRaw;
     }
     if (r.ok || cut) m["cut"] = cut;
+    // MG-4363: said before the attempt is settled, which can fail: a reply that is not a JSON object is not usable.
+    if (r.ok && !cut && inv.arrived && inv.arrived->on && !isJsonObjectText(r.text) && !oneFenceInner(r.text)) inv.arrived->replies.back().kind = "prose";
     m["redaction_altered"] = p.redactionAltered();
     ws::Settlement s;
     if (r.ok) {
@@ -558,7 +560,6 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
     m["fence_removed"] = fenceRemoved;
     if (!isJsonObjectText(text)) {
         keepReceived();
-        if (inv.arrived && inv.arrived->on && !inv.arrived->replies.empty()) inv.arrived->replies.back().kind = "prose";  // MG-4363
         return fail("provider_failure", "studio.provider.malformed_reply", "the reply is not a JSON object and was not used; " + terminal);
     }
     m["outcome"] = "sent";

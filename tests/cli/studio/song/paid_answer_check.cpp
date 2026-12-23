@@ -10,14 +10,16 @@
 //           error (T020).
 //   sweep   core.mg4363.answer_after_write_failure: every store write N of provider send and song create fails from N
 //           on (a full disk) or throws at N; for each N after the send the answer is shown or kept, one attempt is
-//           booked, and a rerun sends nothing.
+//           booked per send, and a rerun sends nothing. Swept with a valid plan, a plan refused twice and prose; the
+//           replies of a refused plan are never called usable, whatever could not be stored.
 //   out     core.mg4363.answer_after_out_failure: provider send --out: a missing folder is refused before the send;
 //           a write that still fails after it prints the text, names the file on standard error and exits 3, also
 //           beside a prose reply (reader AA 7).
 //   prose   core.mg4363.prose_answer_shown: a reply that is not a JSON object (prose) is shown as it came, marked as not
 //           usable, booked once, and stored nowhere (provider send, song create; with and without --json); a plan
 //           refused after its repair turn, and a refused turn 0 with a cut repair reply (received_earlier, T021),
-//           each not usable (reader AA 6).
+//           each not usable (reader AA 6), also when the repair turn is refused by the budget and never sent; a refused
+//           turn 0 that the repair reply replaced is not shown (it is answered).
 //   stdout  core.mg4363.answer_stdout_fails: a failed standard output gives exit 3 and one sentence on standard error
 //           that says the answer could not be shown anywhere; no file is written.
 // Each block names the fault it catches as [planted: ...]; on the code before MG-4363 every mode fails.
@@ -424,63 +426,116 @@ void keptDraftCase() {
 }
 
 // ---------------- sweep ----------------
-// Runs `args` once without a fault to count W writes, then for N = 1..W with each fault. For every run that ended in an
-// error after the send: shown or kept, one attempt, no second call on a rerun.
-void sweepOne(const std::string& tag, const std::function<std::vector<std::string>(const std::string&, const std::string&)>& argsFor,
-              const std::function<std::string(const std::string&)>& replyFor, bool isCreate) {
-    const std::string base = tag + "-count";
+// What a provider answers in one sweep, by marker, and what the replies are worth.
+enum class Answer { Good, RefusedPlan, Prose };
+struct Sweep {
+    std::string tag;
+    bool isCreate = false;
+    Answer answer = Answer::Good;
+};
+std::string sweepReply(const Sweep& s, const std::string& marker) {
+    if (s.answer == Answer::Prose) return "Here is my idea in words: " + marker;
+    if (s.answer == Answer::RefusedPlan) return R"({"mgl":")" + marker + R"( this is not a plan"})";
+    return s.isCreate ? planReply(marker) : R"({"answer":")" + marker + "\"}";
+}
+
+// Every reply of a run whose answer could not be used is shown, in turn order, and never called usable once the command
+// knew better. The planner reads a reply only after its attempt is settled, so an exception at the settle leaves the
+// last reply of a refused plan unjudged (`usable` true); an attempt that is not settled tells that case.
+void checkUnusable(const RunOut& r, bool json, const Sweep& s, const std::string& name, const std::string& reply) {
+    const auto booked = attempts(name);
+    const std::size_t turns = booked.size();
+    const bool judged = s.answer == Answer::Prose || booked.empty() || booked.back().state != AttemptState::Dispatched ||
+                        r.errCode() != "studio.internal";
+    if (json) {
+        const Json& last = r.result()["received"];
+        const Json& earlier = r.result()["received_earlier"];
+        EXPECT(last["text"].asString() == reply, name + ": the last reply is shown: " + describe(r) + " " + r.out);
+        // [planted: the refusal marked only when the attempt ended (studio_song.cpp) -> usable true]
+        if (judged) EXPECT(last["usable"].isBool() && !last["usable"].asBool(), name + ": it is not usable: " + last.dump());
+        if (dispatched(name) == 2)
+            EXPECT(turns == 2 && earlier.isArray() && earlier.size() == 1 && earlier.asArray().at(0)["text"].asString() == reply &&
+                       !earlier.asArray().at(0)["usable"].asBool(),
+                   name + ": the first reply is shown too, not usable: " + earlier.dump());
+        return;
+    }
+    std::size_t shown = 0;
+    for (std::size_t at = r.out.find("\n" + reply + "\n-----"); at != std::string::npos; at = r.out.find("\n" + reply + "\n-----", at + 1)) ++shown;
+    EXPECT(shown == static_cast<std::size_t>(dispatched(name)), name + ": each reply stands between its marker lines: " + r.out);
+}
+
+// Runs `s` once without a fault to count W writes, then for N = 1..W with each fault. For every run that ended in an
+// error after the send: shown or kept, one attempt per send, no further call on a rerun.
+void sweepOne(const Sweep& s) {
+    const auto argsFor = [&](const std::string& n, const std::string& p) { return s.isCreate ? create(n, p) : send(n, p); };
+    const std::size_t sends = s.isCreate && s.answer == Answer::RefusedPlan ? 2 : 1;  // the planner's one repair turn
+    const std::string base = s.tag + "-count";
     FaultStore& counted = project(base);
     consentAndBudget(base);
     const int before = counted.writes;
-    const std::string reply0 = replyFor("MG4363-SWEEP-0");
-    auto ok = run(argsFor(base, mockScript(base, {reply0})));
-    EXPECT(ok.code == 0, tag + ": the run without a fault: " + describe(ok));
+    const std::string reply0 = sweepReply(s, "MG4363-SWEEP-0");
+    auto ok = run(argsFor(base, mockScript(base, {reply0, reply0})));
+    EXPECT((ok.code == 0) == (s.answer == Answer::Good), s.tag + ": the run without a fault: " + describe(ok));
+    EXPECT(attempts(base).size() == sends, s.tag + ": the run without a fault books each send once");
     const int w = counted.writes - before;
-    EXPECT(w > 0, tag + ": the command writes");
+    EXPECT(w > 0, s.tag + ": the command writes");
+    if (s.isCreate && s.answer == Answer::RefusedPlan) {
+        // A refusal the flow recorded is asked again on a rerun, as before.
+        auto rerun = argsFor(base, mockScript(base + "-again", {reply0, reply0}));
+        rerun.push_back("--resume");
+        auto again = run(rerun);
+        EXPECT(again.errCode() == "studio.song.plan" && attempts(base).size() == 4, s.tag + ": a recorded refusal is asked again: " + describe(again));
+    }
     int afterSend = 0;
     for (const Fault f : {Fault::FailFrom, Fault::ThrowAt})
         for (const bool json : {true, false})
             for (int n = 1; n <= w; ++n) {
-                const std::string name = tag + (f == Fault::FailFrom ? "-fail-" : "-throw-") + (json ? "j-" : "p-") + std::to_string(n);
-                FaultStore& s = project(name);
+                const std::string name = s.tag + (f == Fault::FailFrom ? "-fail-" : "-throw-") + (json ? "j-" : "p-") + std::to_string(n);
+                FaultStore& store = project(name);
                 consentAndBudget(name);
                 const std::string marker = "MG4363-SWEEP-" + name;
-                const std::string reply = replyFor(marker);
-                s.fault = f;
-                s.at = s.writes + n;
-                auto r = runWith(argsFor(name, mockScript(name, {reply})), json, st::builtinRegistry());
-                s.fault = Fault::None;
+                const std::string reply = sweepReply(s, marker);
+                store.fault = f;
+                store.at = store.writes + n;
+                auto r = runWith(argsFor(name, mockScript(name, {reply, reply})), json, st::builtinRegistry());
+                store.fault = Fault::None;
                 const int calls = dispatched(name);
-                EXPECT(calls <= 1 && attempts(name).size() <= 1, name + ": at most one attempt booked");
-                EXPECT(storedNowhere(name, marker), name + ": the raw text is not stored");
+                const std::size_t booked = attempts(name).size();
+                // [planted: a second send after the first (studio_provider.cpp) -> two attempts for one answer]
+                EXPECT(static_cast<std::size_t>(calls) <= sends && booked <= sends, name + ": at most one attempt booked per send");
+                // A refused plan's text is kept as the draft of the refusal (MG-624), so its marker may be found.
+                if (s.answer != Answer::RefusedPlan) EXPECT(storedNowhere(name, marker), name + ": the raw text is not stored");
                 EXPECT(r.err.find(marker) == std::string::npos, name + ": no text on standard error");
-                if (calls == 0 || r.code == 0) continue;
+                if (calls == 0 || (r.code == 0 && s.answer == Answer::Good)) continue;
                 ++afterSend;
                 // [planted: the planner's store error returned as is (studio_song.cpp:592) -> neither shown nor kept]
                 // [planted: an exception in the store loses inv (studio_core.cpp:1212)]
-                EXPECT(shownOrKept(r, json, name, reply), name + ": the answer is shown or kept: " + describe(r) + " " + r.out);
+                if (s.answer == Answer::Good) EXPECT(shownOrKept(r, json, name, reply), name + ": the answer is shown or kept: " + describe(r) + " " + r.out);
+                else checkUnusable(r, json, s, name, reply);
                 EXPECT(r.code != 0, name + ": the exit code tells of the error");
-                if (isCreate) {
+                if (s.isCreate) {
                     // A rerun sends nothing: refused as uncertain (exit 7, the way on named) or resumed from the kept plan.
                     // [planted: a stored plan the flow did not take up is asked again -> two attempts]
-                    auto rerun = argsFor(name, mockScript(name + "-again", {reply}));
+                    // [planted: a stored refusal the flow could not record is asked again -> four attempts]
+                    auto rerun = argsFor(name, mockScript(name + "-again", {reply, reply}));
                     rerun.push_back("--resume");
                     auto again = run(rerun);
-                    EXPECT(attempts(name).size() == 1, name + ": a rerun sends nothing: " + describe(again));
+                    EXPECT(attempts(name).size() == booked, name + ": a rerun sends nothing: " + describe(again));
                     if (again.code != 0)
                         EXPECT(again.code == 7 && again.env["error"]["message"].asString().find("--abandon-uncertain") != std::string::npos,
                                name + ": the rerun is refused as uncertain and names the way on: " + describe(again));
                 }
             }
-    EXPECT(afterSend > 0, tag + ": some faults come after the send");
-    std::printf("%s: %d writes swept, %d runs ended after the send\n", tag.c_str(), w, afterSend);
+    EXPECT(afterSend > 0, s.tag + ": some faults come after the send");
+    std::printf("%s: %d writes swept, %d runs ended after the send\n", s.tag.c_str(), w, afterSend);
 }
 
 void sweepMode() {
-    sweepOne("sweep-send", [](const std::string& n, const std::string& p) { return send(n, p); },
-             [](const std::string& m) { return std::string(R"({"answer":")") + m + "\"}"; }, false);
-    sweepOne("sweep-create", [](const std::string& n, const std::string& p) { return create(n, p); },
-             [](const std::string& m) { return planReply(m); }, true);
+    sweepOne({"sweep-send", false, Answer::Good});
+    sweepOne({"sweep-send-prose", false, Answer::Prose});
+    sweepOne({"sweep-create", true, Answer::Good});
+    sweepOne({"sweep-create-refused", true, Answer::RefusedPlan});
+    sweepOne({"sweep-create-prose", true, Answer::Prose});
 }
 
 // ---------------- out ----------------
@@ -667,6 +722,37 @@ void proseMode() {
                    name + ": both blocks, turn 0 first: " + r.out);
         }
         EXPECT(attempts(name).size() == 2, name + ": both turns booked once each");
+    }
+    // A refused turn 0 whose repair turn the budget refuses (one request left): turn 0 is shown and is not usable.
+    // [planted: the refusal marked only when the attempt ended -> usable true, "received, not used"]
+    for (const bool json : {true, false}) {
+        const std::string name = json ? "repair-unsent-json" : "repair-unsent";
+        project(name);
+        auto c = run({"consent", "record", "--project", name, "--scope", "mock", "--i-agree"});
+        auto b = run({"budget", "set", "--project", name, "--session", "studio", "--max-requests", "1"});
+        EXPECT(c.code == 0 && b.code == 0, name + ": consent and a budget of one request");
+        const std::string bad = R"({"mgl":"MG4363-UNSENT this is not a plan"})";
+        auto r = run(create(name, mockScript(name, {bad, bad})), json);
+        EXPECT(r.code == 9 && attempts(name).size() == 1, name + ": the repair turn is refused by the budget: " + r.err);
+        if (json) {
+            const Json& got = r.result()["received"];
+            EXPECT(got["text"].asString() == bad && got["usable"].isBool() && !got["usable"].asBool(), name + ": turn 0 shown, not usable: " + got.dump());
+        } else {
+            EXPECT(r.out.find("----- start of the provider's reply: refused, not usable (stop reason ") == 0 && r.out.find("\n" + bad + "\n") != std::string::npos,
+                   name + ": turn 0 between the lines that say refused, not usable: " + r.out);
+        }
+    }
+    // A refused turn 0 that the repair reply replaced counts as answered: the song has the plan, nothing is shown.
+    // [planted: a kept plan's earlier replies still listed -> received]
+    for (const bool json : {true, false}) {
+        const std::string name = json ? "repair-served-json" : "repair-served";
+        project(name);
+        consentAndBudget(name);
+        const std::string bad = R"({"mgl":"MG4363-REPLACED this is not a plan"})";
+        auto r = run(create(name, mockScript(name, {bad, planReply("MG4363-SERVED")})), json);
+        EXPECT(r.code == 0 && attempts(name).size() == 2, name + ": the repair reply is the plan: " + describe(r) + " " + r.err);
+        if (json) EXPECT(!r.result().contains("received") && !r.result().contains("received_earlier"), name + ": nothing is left to show: " + r.out);
+        EXPECT(r.out.find("MG4363-REPLACED") == std::string::npos, name + ": the replaced reply is not shown");
     }
 }
 

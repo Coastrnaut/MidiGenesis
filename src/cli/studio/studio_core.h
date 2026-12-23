@@ -339,6 +339,7 @@ struct ArrivedReplies {
     std::vector<ArrivedReply> replies;
     std::string keptDraft;  // song create: the flow reached the plan step with a model plan made from these replies
     void add(const std::string& text, const std::string& stopReason, const std::string& kind);
+    void refuseLast();    // song create: the planner refused the plan of the last reply, so it is not usable
     void markInResult();  // every reply so far
     void resultLost();    // the result that held them is gone (an exception): none counts as in the result any more
     void keep(const std::string& draft) { keptDraft = draft; }

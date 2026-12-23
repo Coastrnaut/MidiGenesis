@@ -17,6 +17,7 @@
 #include <filesystem>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "studio_core.h"
@@ -564,6 +565,21 @@ R cmdSongCreate(Invocation& inv) {
                                                              "booked and paid again; the stored answer cannot be taken up yet)");
                 }
                 rec["abandoned"].push(prev.value()->attempt);
+            } else if (prev.value() && prev.value()->status == orch::LlmPlanStatus::Refused &&
+                       std::as_const(rec)["refused_plan"]["attempt"].asString() != prev.value()->attempt) {
+                // MG-4363 FR-010: the planner stored the refusal of a paid plan, but this flow could not record it (a full
+                // disk). A refusal that the flow recorded (refused_plan) is asked again on a rerun, as before.
+                if (!abandonUncertain) {
+                    Json er = Json::object();
+                    er["draft"] = draft;
+                    er["attempt"] = prev.value()->attempt;
+                    inv.errorResult = er;
+                    return fail("studio.song.uncertain", "plan request " + prev.value()->attempt +
+                                                             " was answered with a plan that was refused, and this song flow could not record "
+                                                             "that; nothing was resent. Add --abandon-uncertain to record it as abandoned and "
+                                                             "ask again (a new request, booked and paid again)");
+                }
+                rec["abandoned"].push(prev.value()->attempt);
             }
         }
         std::optional<orch::LlmPlanOutcome> outcome;
@@ -640,7 +656,20 @@ R cmdSongCreate(Invocation& inv) {
                 reply.text = planReplyText(d->reply);
                 reply.providerName = prov.name;
                 reply.isMock = true;
-                auto st = planner.receive(a, reply);
+                // MG-4363: a plan the planner refused could not have served, however this ends: also when the refusal or the
+                // repair request cannot be stored, or when the repair turn is never sent.
+                const auto markRefused = [&] {
+                    if (a.replyRefused && inv.arrived) inv.arrived->refuseLast();
+                };
+                auto st = [&] {
+                    try {
+                        return planner.receive(a, reply);
+                    } catch (...) {
+                        markRefused();
+                        throw;
+                    }
+                }();
+                markRefused();
                 if (!st.ok()) return R(st.error());
                 if (st->status == orch::LlmPlanStatus::NeedsRepair) continue;  // one repair turn, the planner's bound
                 outcome = st->outcome;
@@ -689,10 +718,6 @@ R cmdSongCreate(Invocation& inv) {
                     inv.warnings.push_back("the plan reply was cut off and not used; its text is in this result as received.text and is not kept in the song");
                 }
             } else if (outcome->status == orch::LlmPlanStatus::Refused) {
-                // MG-4363: a plan the planner refused could not have served as the answer, so its replies are not usable
-                if (inv.arrived)
-                    for (auto& r : inv.arrived->replies)
-                        if (r.kind == "whole") r.kind = "refused";
                 std::string codes;
                 for (const auto& r : outcome->reasons) codes += (codes.empty() ? "" : ", ") + r.code;
                 // MG-2870: the refused plan, re-opened by `studio song status` at its located error.
