@@ -167,6 +167,7 @@ add_library(mg_evidence_lib STATIC
     kit/run/plan.cpp
     kit/run/run.cpp
     kit/run/report.cpp
+    kit/run/campaign.cpp
     # MG-1044: kit attempt records (lineage, verify, sanitize, recover, curate, replay, fidelity)
     kit/records/record.cpp
     kit/records/lineage.cpp
