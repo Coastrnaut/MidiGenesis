@@ -271,7 +271,7 @@ These replace the storage described in T014, T015, T030, T034, T035, T036 and T0
   core.mg4263.merge_property, per SC-009; its time goes to quickstart.md
 - [ ] T059 Public pages: docs/cli/README.md and docs/guides/professional.md say what a later merge brings after a limited one, what an
   undo does, and what is left to MG-4371
-- [ ] T060 Planted faults: C:/GIT/MidiGenesis-tmp/spec-handover/mg4263-plants.patch (25 faults, one build), each red in its test; which old
+- [ ] T060 Planted faults: C:/GIT/MidiGenesis-tmp/spec-handover/mg4263-plants.patch (27 faults, one build), each red in its test; which old
   fault a new one replaces is in the head of its run script, per SC-007
 - [ ] T061 Merge with integ/round3-small: merge memory, fitted words and locked bars all leave the plan attached
   (src/workspace/plan_bridge.cpp, tests/core_standalone/workspace_plan_bridge_check.cpp)
