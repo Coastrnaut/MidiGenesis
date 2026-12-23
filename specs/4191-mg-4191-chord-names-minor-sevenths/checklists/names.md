@@ -39,13 +39,13 @@ writer leaves every box open.
 ## Scenario and Edge Case Coverage
 
 - [x] CHK017 Is the person's way named with the exact command and options that show the name? [Coverage, Spec §US1 scenario 4] (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
-- [ ] CHK018 Is a tie case named in which a newly named chord competes with a present-named one? [Coverage, Spec §US2 scenario 2]
+- [ ] CHK018 Is a tie case named in which a newly named chord competes with a present-named one? [Coverage, Spec §US2 scenario 2] (wrong at f56b42623f (C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md): C and E alone is no tie of the four; D F A C E over F (ii7 against IV7) put in US2 sc. 2, research R3 and T007; the test ac02 still needs that case (builder); second look wanted: repaired in the reader's words (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md), open for a further look)
 - [x] CHK019 Are unsupported modes, I7 in minor, other sevenths and other unknown chords each given an outcome? [Edge Case, Spec §Edge Cases] (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
 - [x] CHK020 Is the case of a phrase end with one of the four and an unrelated unknown chord (for example bVII) given a detail rule? [Edge Case, Spec §FR-003] (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
 
 ## Tests and Planted Faults
 
-- [ ] CHK021 Does each acceptance criterion have a planted fault behind a switch named in the requirements (present table, tie-break with new names, wider vocabulary)? [Coverage, Spec §FR-008, §SC-004]
+- [ ] CHK021 Does each acceptance criterion have a planted fault behind a switch named in the requirements (present table, tie-break with new names, wider vocabulary)? [Coverage, Spec §FR-008, §SC-004] (wrong at f56b42623f (C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md): the switches were taken out in 7eab5254b2; FR-008, tasks, plan and quickstart now say a planted fault kept as a patch; second look wanted: repaired in the reader's words (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md), open for a further look)
 - [x] CHK022 Is at least one test required on the person's way (the theory check command) rather than only in the core? [Coverage, Spec §US1 scenario 4] (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
 
 ## Dependencies and Assumptions

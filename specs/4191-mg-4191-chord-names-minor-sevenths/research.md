@@ -15,7 +15,8 @@
 
 ## R3 Tie-break
 - Decision: keep the present table for "can it be named".
-- Rationale: with the wider table, ties such as C and E alone in C major (C, Am, Am7, Cmaj7, Fmaj7 all fit) would have
+- Rationale: with the wider table, ties such as D F A C E held equally in C major with F in the bass (ii7 and IV7 fit
+  equally; today ii7 wins, with the new names IV7 would) would have
   more nameable candidates, so a different chord could win, which would change the label root and quality read by
   section cadence. Keeping the present table keeps every winner.
 - Alternatives: the wider table (changes winners; rejected under AC-2/AC-3).

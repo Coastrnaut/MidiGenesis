@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
-- [ ] Requirements are testable and unambiguous
+- [ ] Requirements are testable and unambiguous -> wrong at f56b42623f (C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md): FR-003, the edge case and the contract left out `unsupported_mode`, and the US2 sc. 2 example has no tie; second look wanted: repaired in the reader's words (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md), open for a further look
 - [x] Success criteria are measurable (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
 - [x] Success criteria are technology-agnostic (no implementation details) -> reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f
 - [x] All acceptance scenarios are defined (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
