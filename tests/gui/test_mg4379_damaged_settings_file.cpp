@@ -6,13 +6,18 @@
 //   withoutCopyNothingIsWritten no copy possible: the file stays byte for byte, the changes go to a stand-in, the person is told
 //   everythingLostAfterDamage after the file was written anew: Offline, limits lost, payload shown, retention deletes nothing
 //   toldBeforeAnythingIsWritten the start tells while the damaged file is still untouched and its copy exists
+//   toldAtNextStart           damage first met by the closing window is told at the next start, once, with the copy's name
+//   lastResortIsStrict        neither a copy nor a temporary file: Offline, limits lost, nothing written, and it is said
+//   noBackupDeleted           after damage a song's backups are made and never deleted, and the status says so
+//   smokeStartAddsNoRecord    a smoke start and its close add neither the mark nor the record
+//   retentionPutRight         the number of days that is shown, typed again, confirms the transcript time
 //   smokeStartLeavesFileAlone a smoke start tells nothing and neither copies nor writes
-//   toldWhileRunning          damage met while the window is open becomes a notice of that window, and both pages show their notes
+//   toldWhileRunning          damage met while the window is open becomes a warning of that window, and both pages show their notes
 //   lossSeenWhenPageIsShown   a limit lost while the window is open: the page shows the note and the value it still knows
 //   limitsPutRight            "Use these limits" and a changed limit make limits known again; other changes do not
 //   payloadPutRight           the person's own choice for the payload counts again
 //   modePutRight              only choosing a mode makes it known again; editing a host does not
-//   closeAddsTheMark          a normal close marks the stored mode of an earlier build; a mode never chosen gets no mark
+//   closeAddsTheMark          a normal close marks and records the stored settings of an earlier build; what was never chosen gets neither
 #include "mg_test_main.h"
 #include <QComboBox>
 #include <QDir>
@@ -22,8 +27,10 @@
 #include <QPushButton>
 #include <QSettings>
 #include <QShowEvent>
+#include <QSpinBox>
 #include <QTemporaryDir>
 #include <QtTest>
+#include <map>
 
 #include "../support/mg4379_stores.h"
 #include "mainwindow.h"
@@ -32,6 +39,7 @@
 #include "midigenesis/qt/studioprefs.h"
 #include "midigenesis/qt/usersettings.h"
 #include "midigenesis/shell/notifications.h"
+#include "midigenesis/workspace/backup_schedule.h"
 #include "notification_area.h"
 #include "panels.h"
 #include "provider_studio.h"
@@ -188,10 +196,106 @@ private slots:
         int found = 0;
         for (const auto& n : hub->center().notices()) found += n.title.find("settings.ini.damaged-1") != std::string::npos;
         QCOMPARE(found, 1);
+        const auto banner = hub->center().banner();  // only a warning or an error stands there
+        QVERIFY2(banner && banner->title.find("settings.ini.damaged-1") != std::string::npos, "the warning became a plain information");
         QCOMPARE(Store4379::read(d.filePath("settings.ini.damaged-1")), kDamaged);
         QVERIFY(!w.providerStudio()->findChild<QLabel*>("studioLimitsLost")->isHidden());
         auto* modeNote = w.models()->findChild<QLabel*>("networkModeUnchosen");
         QVERIFY(!modeNote->isHidden() && modeNote->text().contains("cannot be read"));
+    }
+    void toldAtNextStart() {
+        QTemporaryDir d;
+        auto o = opts(d);
+        QStringList told;
+        o.settingsDamageTeller = [&told](const QString& text) { told << text; };
+        {
+            const auto w = MainWindow::launch(o, false);
+            Store4379::write(o.settingsFile, kDamaged);
+            QVERIFY(w->close());
+            QTest::qWait(50);  // what the closing window was asked to show is delivered while it is still there
+        }
+        QVERIFY(told.isEmpty());
+        QCOMPARE(copies(d), QStringList{"settings.ini.damaged-1"});
+        qt::setDamagedSettingsLeftAlone(false);  // a new start of the program knows nothing of the last one
+        QVERIFY(MainWindow::launch(o, false)->close());
+        QCOMPARE(told.size(), qsizetype(1));
+        QVERIFY2(told.front().contains("settings.ini.damaged-1") && told.front().contains("was damaged"), qPrintable(told.front()));
+        QVERIFY(MainWindow::launch(o, false)->close());
+        QCOMPARE(told.size(), qsizetype(1));
+    }
+    void lastResortIsStrict() {
+        QTemporaryDir d;
+        const QString file = d.filePath("settings.ini");
+        for (int n = 1; n < 1000; ++n) QVERIFY(QDir(d.path()).mkdir(QString("settings.ini.damaged-%1").arg(n)));
+        Store4379::write(file, kDamaged);
+        // The system's folder for temporary files is a file, so no temporary file can be made.
+        const QString notAFolder = d.filePath("no-folder");
+        Store4379::write(notAFolder, "x");
+        const char* const names[] = {"TMP", "TEMP", "TMPDIR"};
+        std::map<QByteArray, QByteArray> before;
+        for (const char* name : names) {
+            before[name] = qgetenv(name);
+            qputenv(name, notAFolder.toLocal8Bit());
+        }
+        QString told;
+        qt::setSettingsDamageListener([&told](const qt::SettingsDamage& x) { told = x.text(); });
+        const bool impossible = !QTemporaryDir().isValid();
+        for (int reader = 1; reader <= 3; ++reader) {
+            auto s = qt::openUserSettings(file);
+            const bool lost = qt::networkModeLost(*s) && qt::loadNetworkSettings(*s).mode == qt::NetworkMode::Offline;
+            const auto p = qt::loadStudioProviderPrefs(*s);
+            const bool retentionKept = !qt::readStoredRetention(*s).stored();
+            qt::saveStudioProviderPrefs(*s, qt::StudioProviderPrefs{});  // a page that saves changes nothing in this run
+            s->sync();
+            if (!lost || !p.limitLost() || !p.inspectPayload || !retentionKept || !qt::backupSettingsLost(*s) || told.isEmpty() || !impossible) {
+                for (const auto& [name, value] : before) qputenv(name.constData(), value);
+                QVERIFY2(impossible, "precondition: a temporary folder could still be made");
+                QFAIL(qPrintable(QString("reader %1: mode lost %2, limits lost %3, told \"%4\"").arg(reader).arg(lost).arg(p.limitLost()).arg(told)));
+            }
+        }
+        for (const auto& [name, value] : before) value.isEmpty() ? qunsetenv(name.constData()) : qputenv(name.constData(), value);
+        QCOMPARE(Store4379::read(file), kDamaged);
+        QVERIFY2(told.contains("not kept"), qPrintable(told));
+        QVERIFY(QDir(d.path()).entryList({"settings.ini*"}, QDir::Files) == QStringList{"settings.ini"});  // nothing else was left behind
+    }
+    void noBackupDeleted() {
+        for (const bool damaged : {false, true}) {
+            QTemporaryDir d;
+            auto o = opts(d);
+            o.workspaceDir = d.filePath("song");
+            Store4379::write(o.settingsFile, QByteArray("[backup]\nkeep=1\nintervalHours=1\n") + (damaged ? "broken line\n" : ""));
+            MainWindow w(o);
+            QVERIFY(w.document()->attached());
+            const auto status = w.document()->backupStatus();
+            QVERIFY(status && status->lastSuccessAt.has_value());  // the first backup was made in both cases
+            QCOMPARE(status->deletesNothing, damaged);  // what that means for the files: workspace_backup_schedule_check
+            QCOMPARE(w.document()->backupStatusText().contains("no backup is deleted"), damaged);
+        }
+    }
+    void smokeStartAddsNoRecord() {
+        QTemporaryDir d;
+        const auto o = opts(d);
+        Store4379::write(o.settingsFile, "[network]\nmode=local\n");
+        QVERIFY(MainWindow::launch(o, true)->close());
+        QSettings s(o.settingsFile, QSettings::IniFormat);
+        QVERIFY(!s.contains(qt::kModeChosenKey));
+        QVERIFY(!QFile::exists(o.settingsFile + ".stored"));
+    }
+    void retentionPutRight() {
+        QTemporaryDir d;
+        const auto o = opts(d);
+        Store4379::write(o.settingsFile, kDamaged);
+        MainWindow w(o);
+        auto* days = w.providerStudio()->findChild<QSpinBox*>("studioRetention");
+        QVERIFY(days);
+        QVERIFY(prefsIn(o.settingsFile).unconfirmed.contains(qt::kLostRetention));
+        const QString shown = QString::number(days->value());
+        days->selectAll();
+        QTest::keyClicks(days, shown);
+        QTest::keyClick(days, Qt::Key_Return);
+        QVERIFY(!prefsIn(o.settingsFile).unconfirmed.contains(qt::kLostRetention));
+        QSettings s(o.settingsFile, QSettings::IniFormat);
+        QVERIFY(qt::readStoredRetention(s).stored());
     }
     void lossSeenWhenPageIsShown() {
         QTemporaryDir d;
@@ -293,6 +397,7 @@ private slots:
             }
             QSettings s(o.settingsFile, QSettings::IniFormat);
             QCOMPARE(s.contains(qt::kModeChosenKey), stored);
+            QCOMPARE(QString::fromUtf8(Store4379::read(o.settingsFile + ".stored")), stored ? QString("mode\n") : QString());
             QVERIFY(!qt::networkModeLost(s));
         }
     }

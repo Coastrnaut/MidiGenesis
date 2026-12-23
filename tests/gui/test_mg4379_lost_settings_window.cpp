@@ -8,6 +8,7 @@
 //   lostLimitSendsNoPaidCheck  (red before, row 3) the same for Check status in the Provider studio
 //   freeLocalModelGoesOn       was right before: the limits are lost, a model on this computer still answers
 //   lostPayloadChoiceAsks      (red before, row 5) the payload is shown before the request, and a no sends nothing
+//   cutFileSendsNothing        (red before) the file is cut off in four ways: no Claude Code, no paid check
 //   closingKeepsTheDamagedFile (red before, writes) a damaged file is copied byte for byte before the window writes over it
 #include "mg_test_main.h"
 #include <QCheckBox>
@@ -87,6 +88,39 @@ void loseLine(const QString& file, const QString& key) {
     QVERIFY2(s.contains(key), qPrintable("precondition: " + key + " is stored"));
     s.remove(key);
     s.sync();
+}
+
+// The settings file is cut off at the line `key` of `section`.
+enum class Cut { BehindEquals, BetweenLines, ZeroBytes, SectionGone };
+void cutFile(const QString& file, const char* section, const char* key, Cut how) {
+    if (how == Cut::SectionGone) {
+        QSettings s(file, QSettings::IniFormat);
+        s.remove(section);
+        s.sync();
+        return;
+    }
+    const QByteArray text = Store4379::read(file), line = QByteArray("\n") + key + "=";
+    const qsizetype at = text.indexOf(line) + 1;
+    QVERIFY2(at > 0, qPrintable(QStringLiteral("precondition: %1 is stored").arg(key)));
+    const QByteArray left = text.left(how == Cut::BehindEquals ? at + line.size() - 1 : at);
+    Store4379::write(file, how == Cut::ZeroBytes ? left + QByteArray(text.size() - left.size(), '\0') : left);
+}
+// Claude Code with a stand-in program that a send would start.
+std::shared_ptr<qt::CliStudioRoute> claudeCode(MainWindow& w) {
+    auto* wiring = w.findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly);
+    auto route = wiring ? wiring->cliRoute() : nullptr;
+    if (!route || !route->choose(true).ok()) return nullptr;
+    auto s = route->state().settings;
+    s.model = "claude-opus-5-5";
+    if (!route->setSettings(s).ok()) return nullptr;
+    qt::CliProgram p;
+    p.program = test::cli::fakeProgram();
+    p.prefixArgs = {test::cli::fakeName()};
+    p.cliVersion = "0.0.0-fake (Claude Code fake)";
+    p.fake = true;
+    p.environmentSource = test::cli::cleanEnvironment;
+    route->setProgram(p);
+    return route;
 }
 
 struct Mock {  // declared before the window: its jobs use it until they end
@@ -170,20 +204,8 @@ private slots:
         QTemporaryDir d;
         const auto o = opts(d);
         MainWindow w(o);
-        auto* wiring = w.findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly);
-        QVERIFY(wiring);
-        auto route = wiring->cliRoute();
-        QVERIFY(route && route->choose(true).ok());
-        auto s = route->state().settings;
-        s.model = "claude-opus-5-5";
-        QVERIFY(route->setSettings(s).ok());
-        qt::CliProgram p;
-        p.program = test::cli::fakeProgram();
-        p.prefixArgs = {test::cli::fakeName()};
-        p.cliVersion = "0.0.0-fake (Claude Code fake)";
-        p.fake = true;
-        p.environmentSource = test::cli::cleanEnvironment;
-        route->setProgram(p);
+        const auto route = claudeCode(w);
+        QVERIFY(route);
         w.models()->setNetworkMode(qt::NetworkMode::Offline);
         const auto ask = [&route] { return route->prepare("proj-1", QString(), "ask", std::string(), "brighter chorus"); };
         QCOMPARE(QString::fromStdString(ask().error().code), QString("net.offline"));  // the person's Offline holds
@@ -264,6 +286,40 @@ private slots:
         (void)w.providerStudio()->checkStatus();
         QVERIFY2(shown == 1, "the choice 'show the payload before sending' was lost and nothing was shown");
         QCOMPARE(mock.sends.load(), 0);
+    }
+    void cutFileSendsNothing() {
+        const std::pair<Cut, const char*> cuts[] = {{Cut::BehindEquals, "cut behind ="}, {Cut::BetweenLines, "cut between two lines"},
+                                                    {Cut::ZeroBytes, "zero bytes"}, {Cut::SectionGone, "section gone"}};
+        for (const auto& [how, words] : cuts) {
+            {
+                QTemporaryDir d;
+                const auto o = opts(d);
+                MainWindow w(o);
+                const auto route = claudeCode(w);
+                QVERIFY(route);
+                w.models()->setNetworkMode(qt::NetworkMode::Offline);
+                cutFile(o.settingsFile, "network", "mode", how);
+                if (QTest::currentTestFailed()) return;
+                const auto asked = route->prepare("proj-1", QString(), "ask", std::string(), "brighter chorus");
+                QVERIFY2(!asked.ok(), qPrintable(QStringLiteral("%1: the stored Offline is lost and Claude Code is prepared to send").arg(words)));
+                QCOMPARE(QString::fromStdString(asked.error().code), QString("net.offline"));
+                QCOMPARE(route->programStarts(), 0);
+            }
+            {
+                QTemporaryDir d;
+                const auto o = opts(d);
+                enterLimits(o.settingsFile);
+                cutFile(o.settingsFile, "studio", "budgetMaxCost", how);
+                if (QTest::currentTestFailed()) return;
+                Mock mock;
+                MainWindow w(o);
+                mock.install(w);
+                paidClaude(w);
+                if (QTest::currentTestFailed()) return;
+                (void)w.providerStudio()->checkStatus();
+                QVERIFY2(mock.sends.load() == 0, qPrintable(QStringLiteral("%1: the limits are lost and a paid request went out").arg(words)));
+            }
+        }
     }
     void closingKeepsTheDamagedFile() {
         QTemporaryDir d;
