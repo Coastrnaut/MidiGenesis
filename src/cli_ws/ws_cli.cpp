@@ -101,6 +101,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"info", {{}, {"trace", "json"}}},
         {"history", {{"branch", "limit"}, {"json"}}},
         {"candidates", {{"branch"}, {"json"}}},  // MG-4186
+        {"candidate", {{"id", "from", "branch", "note"}, {"json"}}},  // MG-4145
         {"validate", {{}, {"json"}}},
         {"export", {{"out", "branch", "revision", "format"}, {"overwrite", "json", "compact"}}},
         {"create", {{"title"}, {"json"}}},
@@ -212,6 +213,8 @@ int usage(std::ostream& o) {
          "  midigenesis_ws info DIR [--trace] [--json]\n"
          "  midigenesis_ws history DIR [--branch NAME|ID] [--limit N] [--json]\n"
          "  midigenesis_ws candidates DIR [--branch NAME|ID] [--json]\n"
+         "  midigenesis_ws candidate edit DIR --id ID --from SCORE.json [--branch NAME|ID] [--note TEXT] [--json]   (keeps the\n"
+         "      score as a child of a kept candidate; scope and locks are checked against it; the song is not changed)\n"
          "  midigenesis_ws validate DIR [--json]\n"
          "  midigenesis_ws export DIR --out FILE [--branch NAME|ID | --revision ID] [--format mid|mgproj|json] [--overwrite] [--json]\n"
          "  midigenesis_ws export DIR --out FILE.mgarchive [--format archive] [--compact] [--overwrite] [--json]   (the whole song in one file; --compact: DEFLATE entries, MG-3851)\n"
@@ -478,6 +481,7 @@ int cmdCandidates(Ctx& c, const Args& a) {
             e["state"] = std::string(orch::candidateStateName(k.state));
             e["source"] = std::string(orch::candidateSourceName(k.source));
             e["tool"] = k.record.details.tool;
+            if (!k.record.details.parentIds.empty()) e["parent"] = k.record.details.parentIds.front();  // MG-4145
             cs.push(e);
         }
         j["candidates"] = cs;
@@ -497,7 +501,9 @@ int cmdCandidates(Ctx& c, const Args& a) {
     for (const auto& k : kept) {
         const int n = flow->keptNumber(k.record.id);
         c.out << (n ? "kept candidate " + std::to_string(n) : std::string("old candidate")) << ": " << k.record.id.substr(0, 12) << "  "
-              << orch::candidateStateName(k.state) << "  " << orch::candidateSourceName(k.source) << "  " << k.record.details.tool << "\n";
+              << orch::candidateStateName(k.state) << "  " << orch::candidateSourceName(k.source) << "  " << k.record.details.tool;
+        if (!k.record.details.parentIds.empty()) c.out << "  child of " << k.record.details.parentIds.front().substr(0, 12);  // MG-4145
+        c.out << "\n";
     }
     for (const auto& d : damaged) c.out << "damaged: kept candidate " << d.number << ": " << d.code << ": " << d.reason << "\n";
     c.out << kept.size() << " kept candidate(s)";
@@ -1270,6 +1276,58 @@ int cmdImport(Ctx& c, const Args& a) {
               << mg::ws::kSchemaVersion << "; "
               << (dropped.empty() ? std::string("nothing dropped") : std::to_string(dropped.size()) + " items dropped") << "\n";  // MG-878
         c.out << "the source files were not changed\n";
+    }
+    return kExitOk;
+}
+
+// ---------------- candidate edit (MG-4145) ----------------
+// Keeps a score file as a child of a kept candidate through the candidate flow (scope and locks checked against the
+// parent by the candidate store); the parent and the song are not changed. The reimport write path: lock, guard, recheck.
+int cmdCandidate(Ctx& c, const Args& a) {
+    if (a.positional.size() != 2 || a.positional[0] != "edit" || !a.has("id") || !a.has("from")) return usage(c.err);
+    const std::string dir = a.positional[1];
+    c.dir = dir;  // MG-4114: damage messages name the version
+    const std::string parent = a.get("id"), branch = a.get("branch", "main");
+    auto text = readText(a.get("from"), 64u * 1024u * 1024u);
+    if (!text.ok()) return refuse(c, {"ws.cli.usage", "the score file cannot be read: " + text.error().message + "; nothing was kept"}, kExitUsage);
+    auto parsed = Json::parse(text.value());
+    if (!parsed.ok()) return refuse(c, {"ws.cli.usage", "the score file is not JSON (use midigenesis_ws export --format json); nothing was kept"}, kExitUsage);
+    auto score = compositionFromJson(parsed.value());
+    if (!score.ok()) return refuse(c, {"ws.cli.usage", "the score file is not a score (" + score.error().message + "); nothing was kept"}, kExitUsage);
+    auto opened = openExistingForWrite(dir);
+    if (!opened.ok()) return refuse(c, opened.error());
+    auto g = guardedStore(*opened->store, dir, a);
+    if (!g.ok()) return refuse(c, g.error(), kExitUsage);
+    auto guard = std::move(g).take();
+    if (auto refusal = guardRecheck(*guard, *opened->store); !refusal.ok()) return refuse(c, refusal.error());
+    auto svc = WorkspaceService::open(*guard);
+    if (!svc.ok()) return refuse(c, svc.error());
+    auto flow = orch::CandidateFlow::open(svc.value(), branch);
+    if (!flow.ok()) return refuse(c, flow.error());
+    for (const auto& d : flow->damaged())
+        if (d.id == parent)
+            return refuse(c, {"candidate.unknown", "kept candidate " + std::to_string(d.number) + " cannot be read (" + d.code + "): " + d.reason +
+                                                       "; nothing was kept"});
+    edit::CandidateDetails details;
+    details.tool = "person.edit";
+    details.toolVersion = 1;
+    details.parameters = {{"surface", "command line"}};
+    details.seed = 0;
+    auto kept = flow->keepEdit(parent, score.value(), std::move(details), orch::CandidateSource::Tool, a.get("note", ""));
+    if (!kept.ok()) {
+        Error e = kept.error();
+        e.message += "; nothing was kept";
+        return refuse(c, e);
+    }
+    if (c.json) {
+        Json j = Json::object();
+        j["ok"] = true;
+        j["child"] = kept.value();
+        j["parent"] = parent;
+        j["branch"] = branch;
+        c.out << j.dump(1) << "\n";
+    } else {
+        c.out << "kept candidate " << kept.value() << " as a child of " << parent << " on " << branch << "; the song was not changed\n";
     }
     return kExitOk;
 }
@@ -2514,6 +2572,7 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
         if (sub == "info") return cmdInfo(c, a);
         if (sub == "history") return cmdHistory(c, a);
         if (sub == "candidates") return cmdCandidates(c, a);
+        if (sub == "candidate") return cmdCandidate(c, a);  // MG-4145
         if (sub == "validate") return cmdValidate(c, a);
         if (sub == "export") return cmdExport(c, a);
         if (sub == "create") return cmdCreate(c, a);
