@@ -33,8 +33,6 @@
 #include "context_ai_actions.h"
 #include "document.h"
 #include "mainwindow.h"
-#include "midigenesis/orchestration/approval_inbox.h"
-#include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/contextual_actions.h"
 #include "midigenesis/orchestration/parallel_roles.h"
 #include "midigenesis/qt/providersettings.h"
@@ -146,25 +144,6 @@ T* waitForChild(QObject* root) {
         if (!found) QTest::qWait(20);
     }
     return found;
-}
-
-std::size_t candidateEvents(ws::WorkspaceService& svc) {
-    auto rd = svc.store().read();
-    if (!rd.ok()) return 0;
-    auto evs = rd.value()->events(100000);
-    std::size_t n = 0;
-    if (evs.ok())
-        for (const auto& e : evs.value()) n += e.kind == kCandidateStoredEvent ? 1 : 0;
-    return n;
-}
-
-std::size_t inboxPatches(ws::WorkspaceService& svc) {
-    SessionService sessions(svc.store());
-    auto inbox = buildApprovalInbox(svc, sessions);
-    std::size_t n = 0;
-    if (inbox.ok())
-        for (const auto& i : inbox.value().items) n += i.kind == InboxItemKind::Patch ? 1 : 0;
-    return n;
 }
 
 // Another program's connection to the song file.
