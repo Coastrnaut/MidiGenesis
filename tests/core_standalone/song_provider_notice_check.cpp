@@ -62,7 +62,7 @@ MG_TEST_MAIN(song_provider_notice_check) {
     // missing: kind, address, model, id and the action; the song opens, nothing contacted
     const auto missing = songProviderNotice(stored, &here);
     SP_CHECK(missing.state == SongProviderState::Missing && missing.needsNotice());
-    for (const std::string part : {std::string("local-compatible"), ref.origin, ref.model, ref.id, std::string("Configure this provider"),
+    for (const std::string& part : {std::string("local-compatible"), ref.origin, ref.model, ref.id, std::string("Configure this provider"),
                                    std::string("The song opens as usual"), std::string("nothing was contacted")})
         SP_CHECK(has(missing.message, part));
     const Json mj = songProviderNoticeJson(missing);
@@ -78,7 +78,7 @@ MG_TEST_MAIN(song_provider_notice_check) {
     // recorded: the command line cannot see this computer's profiles
     const auto recorded = songProviderNotice(stored, nullptr);
     SP_CHECK(recorded.state == SongProviderState::Recorded && !recorded.needsNotice());
-    for (const std::string part : {std::string("local-compatible"), ref.origin, ref.model, ref.id, std::string("the studio says")})
+    for (const std::string& part : {std::string("local-compatible"), ref.origin, ref.model, ref.id, std::string("the studio says")})
         SP_CHECK(has(recorded.message, part));
 
     // unreadable: named by its code, never by the stored text
