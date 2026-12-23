@@ -144,6 +144,9 @@ session, or per role in the Roles panel. Changes that touch a locked track, chor
   requests per session. With a local server it checks no limit. It does not use the token and cost limits of the
   provider studio, reserves nothing, and its requests are not in the cost and token view. Use the **Create** page when
   you want a spending limit.
+- **The tab AI verbs counts for ever.** With the Claude API its limit is **Max cost** in the provider studio. There it is not a
+  limit for one session: everything this tab ever sent counts, and with 0 it sends nothing
+  ([details](privacy-security.md#the-tab-ai-verbs-with-the-claude-api)).
 - **Cost and token view** lists every attempt and the remaining caps per session, role and provider. Restarting or
   switching provider does not reset it; only an explicit renewal opens a new period.
 - **Estimates only.** Your provider's own console is the authoritative bill.
@@ -875,7 +878,8 @@ project, so they survive closing the app and hold across every chain working on 
 
 - **Budgets.** One *session budget* per AI session label, plus optional *role budgets* under it (for example "the
   arranger may use 5 requests"). Limits: requests, input tokens, output tokens and cost in micro-units of your price
-  currency. 0 means unlimited. A role budget never lifts the session limit.
+  currency. 0 means unlimited; only the tab **AI verbs** with the Claude API sends nothing with a cost limit of 0. A role budget
+  never lifts the session limit.
 - **Reserve before sending.** When a chain is built with a workspace budget binding (factory layer
   `persistent_budget`, directly below `budget`), every attempt reserves its preflight estimate first: one request, the
   input estimate (a character heuristic, not a provider count), the full `max_tokens` and, when you entered a price,
@@ -1175,7 +1179,7 @@ up to 2 years; structured-output schemas (not prompts) are cached up to 24 hours
 depend on your own agreement: check the source. A local server keeps data on this computer under its
 own settings; for another approved server MidiGenesis cannot know its retention.
 
-**What MidiGenesis keeps.** By default no transcript of the Claude API or of a local server. The words of your briefs,
+**What MidiGenesis keeps.** By default no transcript of the Claude API or of a local server. The words of your briefs
 and refused plans are kept in the song all the same, and Claude Code's answers in your application data folder; see
 [text that is kept without transcripts](privacy-security.md#text-that-is-kept-without-transcripts).
 If you enable transcripts (1 to 365 days), each

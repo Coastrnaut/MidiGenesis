@@ -120,11 +120,17 @@ Transcripts are off by default, but some text is kept all the same. It is plain 
 
 The studio can use the Claude Code program on this computer, with your own Claude subscription, instead of an API key. It
 is off by default. You turn it on in **AI settings** with **Use Claude Code (subscription) for the studio's AI actions**.
-**Find Claude Code** only asks the program for its version. You enter the full model name yourself.
+**Find Claude Code** only asks the program for its version and its list of options. You enter the full model name yourself.
+
+**Which actions use it.** The tab **AI verbs**, creating a song with AI on the Create page, and song batches. **AI Regenerate**,
+**AI Vary**, **AI Revise**, **Compose with AI** and the Composer's roles never use it, also when the box is ticked. They use the
+Claude API or the local server that you set up.
 
 **What is sent.** The instructions and the song text of the action you chose. Before every send a window shows exactly this
-text, after file paths, e-mail addresses, keys and your Windows user and computer names were replaced. It also shows your five-hour and weekly usage and the
-calls left. Nothing goes out until you press **Send**; **Cancel** is the default. Claude Code then sends the text to
+text, after file paths, e-mail addresses, keys and your Windows user and computer names were replaced. It also shows the
+calls left. Nothing goes out until you press **Send**; **Cancel** is the default. When you press **Send**, the program first
+reads your five-hour and weekly usage. If the limits allow it, it sends at once; you are not asked again. To see your usage
+before you decide, type it in from Claude Code. Claude Code sends the text to
 Anthropic over its own connection. MidiGenesis never reads the sign-in of Claude Code. Its own tools are switched off for
 these calls, and it is told not to save the session. What Anthropic keeps follows from your agreement with Anthropic.
 
@@ -135,10 +141,13 @@ Claude Code and this model, also after a restart. **Withdraw consent** in AI set
 
 - Sending pauses at 95 % of your five-hour usage. You can set it lower, not higher.
 - Sending stops at 100 % of your weekly usage. This is fixed.
-- **Your call cap** limits the number of calls (0 means no cap). **Largest request** limits the size of one request.
+- Sending stops when Claude Code reports that your account uses extra usage, which could cost money
+  (`cli.usage.extra_usage`). It stays stopped for 24 hours, also when you type in other figures.
+- **Your call cap** limits the number of calls (0 means no cap). It counts all calls since you first used Claude Code here and
+  never starts again at 0. When it is reached, raise the number to go on. **Largest request** limits the size of one request.
 - Sending needs a usage reading that is less than 10 minutes old and was taken after the last send. The studio reads it
   from Claude Code's own report, or you type it in.
-- If an API key for Claude is set in the environment of the computer, nothing is sent (`cli.api_key_env`).
+- If an API key for Claude is set in the environment of the computer, nothing is sent (`cli.api_key_source`).
 
 **How to stop.** **Stop** ends a running send. It still counts as a call and is not sent again. No other AI is used in its
 place. To stop using Claude Code, clear the checkbox in AI settings. The network mode **Offline** also stops it
@@ -162,8 +171,24 @@ They stay when you delete the song. No setting turns them off, and they have no 
 you do not need them; the song does not change. An archive (`.mgarchive`), a backup and a copy of the song folder do not hold
 them.
 
+**Imported songs.** When the song came from a MIDI file or a song text, the tab **AI verbs** asks before each send whether you have
+the right to send it. The answer is **No** unless you choose **Yes**. A yes is written to `send-rights.jsonl` with the time and
+fingerprints, without text. This also holds for the Claude API.
+
 **Batches.** A song batch (**Make a batch of songs**, or the **Song factory** tab) with Claude Code asks once for the whole
 plan, not before every send. It keeps the text of each request and each answer in its run folder.
+
+### The tab AI verbs with the Claude API
+
+This tab has its own consent and its own cost limit.
+
+- **Consent.** You are asked once for each song. The question names the model, the key, the cost limit and the highest possible
+  cost of this request. It comes again when you change the model or the limit.
+- **Cost limit.** It is **Max cost** in the provider studio. The label there says "Session cost limit (0 = unlimited)", but for
+  this tab that is not right: everything the tab ever sent through the Claude API counts, for all songs and all sessions, and
+  with 0 it sends nothing. Raise the number to go on.
+- **What is kept.** The folder `claude-api` in your application data folder holds your consent and one record per call and
+  booking, without the text of requests or answers.
 
 ## What providers say they keep
 
