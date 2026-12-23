@@ -1,9 +1,9 @@
-# Converge: MG-4237 (written, not built or run for the newest part)
+# Converge: MG-4237
 
 Read on 2026-12-23 at 709e64d638. "core" is tests/orchestration/recheck/key_flip_recheck_check.cpp
 (`core.mg4237_key_flip_recheck`), "cli" is tests/orchestration/recheck/key_flip_auto_run.cmake
 (`cli.mg4237_key_flip_auto_run`), "window" is the slot `keyFlipIsKeptAsInThisWindow` of tests/gui/test_album_loop_panel.cpp
-(`test_album_loop_panel`). Whether core and cli have run is for T018 and T026 to record; the window test has not.
+(`test_album_loop_panel`). All three were run on 2026-12-23: section "Run" below.
 
 | Item | Where it is met | Test (planted fault) |
 |---|---|---|
@@ -30,10 +30,31 @@ Read on 2026-12-23 at 709e64d638. "core" is tests/orchestration/recheck/key_flip
 
 ## Gaps
 
-- The window test and the getter are not compiled or run (T027..T029).
-- T018 (build and regex), T019 (census rows) and T026 (comparison with a binary from before MG-4237) are open as before.
 - FR-008: the critique iteration takes the rule in one line (critique_iteration.cpp:496); no test runs a whole critique round
   whose edit flips the key. The re-check it calls is tested directly.
 - By decision (research and lead, 2026-12-22) the three commands still refuse such an edit without the option, so AC-1 of
   the ledger holds in the studio window and with `--key-recheck scale-share-v2` only.
 - Known limit of the spec: the loop's selection still compares its own `brief.key` check.
+
+## Run, 2026-12-23
+
+Trial branch trial/reader-fixes-1 at 4b33fa6408 (main 496b67fb6a with this feature, two more reader fixes and
+fix/midi-faults-reader), Windows Release. Logs in C:/GIT/MidiGenesis-tmp/trial-reader-fixes-1, patches in
+C:/GIT/MidiGenesis-tmp/spec-handover. All 102 tests of the joint regex pass (test3.log), run again after the last planted
+fault was taken back. The product guards and the full suite are the gate's.
+
+| Task | Evidence |
+|---|---|
+| T018 | the 3 tests of quickstart.md, `core.r6_recheck_gate`, `backlog.r8_368.ac01`, `backlog.cap_0550.ac01_...` and the `cli.auto_` tests: passed (15 tests); the E29 trace oracle `core.r7_auto_trace` and `cli.r7_auto_trace`: passed (trace.log) |
+| T019 | no rows needed: `governance.test_audit_complete` is not a registered test (census.log: 0 tests) |
+| T026 | old4237-compare.log: OK. The old program is the trial built without this feature's changes in src and include (mg4237-src.patch taken out), so nothing but MG-4237 differs. Run, revise and album answer byte for byte the same; the album refuses two repairs of t2 for the key alone |
+| T027, T028 | `test_album_loop_panel`: passed |
+| T029 | planted-4237-window-old-rule.patch: `test_album_loop_panel` red in `keyFlipIsKeptAsInThisWindow` ("repairs refused only for the flipped key estimate: 2") |
+
+Found by the first run, and fixed in a2f6502f1d:
+
+- FR-012, "once per refused edit": the album printed the same line twice for two refused edits of one track. Each line now
+  names pass and iteration (src/composer/autonomous_album.cpp:476-478).
+- The CLI test split a hint at its semicolon and counted the halves; its revise case gave a plan that was not main's
+  (refused since MG-4158). It now starts from main's own plan with one note put back by hand (key_flip/flip.mgl,
+  revise-ops.json; base.mgl is gone).

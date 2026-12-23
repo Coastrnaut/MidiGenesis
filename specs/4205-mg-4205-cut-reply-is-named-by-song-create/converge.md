@@ -1,7 +1,7 @@
-# Converge: MG-4205 (written, not yet built or run)
+# Converge: MG-4205
 
-Branch fix/cut-reply-named. The code below has not been compiled or run yet; the second shared round builds it and runs
-the regex at the end. Tests: `core.mg4205.cut_reply` = mode `cut` of tests/cli/studio/song/song_flow_check.cpp
+Branch fix/cut-reply-named. The code below was compiled and run on 2026-12-23 (section "Run"), with
+the regex below. Tests: `core.mg4205.cut_reply` = mode `cut` of tests/cli/studio/song/song_flow_check.cpp
 (cutMode, :543), registered at tests/core/CMakeLists.txt:1530-1534. Lines are on the branch tip.
 
 | Item | Where it is met | Test (planted fault) |
@@ -27,15 +27,15 @@ output (studio_song.cpp:1005) name the new fields. Docs: docs/cli/README.md (son
 
 ## Gaps
 
-- Nothing has been compiled or run (T020). Planted faults are run then: each mutation named in brackets in cutMode
-  must turn `core.mg4205.cut_reply` red.
+- Closed by the run of 2026-12-23 (T020): each mutation named in brackets in cutMode turns `core.mg4205.cut_reply` red.
 - The album bible gets the same cut refusal through the shared dispatch; it has no new test. Its tests are in the
   regression regex.
 - Transcripts: the studio command line has no transcript store (transcripts live in the Qt studio, src/qt/transcripts),
   so on this path the cut text is never stored in the song, whatever the transcript setting: a known limit.
 - "Nowhere in the song" is proven by bytes: cli.mg4205.cut_privacy (tests/cli/studio/song/song_launch_check.cpp,
-  cutPrivacy) makes an on-disk song, cuts a plan reply and a provider-send reply (run file written inside the song
-  folder), and searches every file of the folder (database, -wal, exports, audit, attempts, run file) for a marker that
+  cutPrivacy) makes an on-disk song, cuts a plan reply and a provider-send reply (run file written beside the song
+  folder: the studio refuses an output file inside one), and searches the run file and every file of the song folder
+  (database, -wal, exports, audit, attempts) for a marker that
   stands only in the reply; a planted copy proves the scan finds it. The in-memory check of core.mg4205.cut_reply
   (stored drafts, song status) stays as a quicker guard.
 
@@ -59,7 +59,7 @@ and song status).
 
 ## Reader's finding 2026-12-23 (FR-007, SC-005)
 
-Read at b12b3fe1cf; not built or run (T029). The line numbers of the table above are those of its own reading; the code of
+Read at b12b3fe1cf; run on 2026-12-23 (section "Run"). The line numbers of the table above are those of its own reading; the code of
 FR-001..FR-006 has moved down by up to about 25 lines since and is otherwise unchanged.
 
 | Item | Where it is met | Test (planted fault) |
@@ -72,5 +72,33 @@ FR-001..FR-006 has moved down by up to about 25 lines since and is otherwise unc
 | US1/AC5 | as FR-007, later error | song_flow_check.cpp:665-680 |
 | Edge cases: 0 bytes; another error prints nothing | src/cli/studio/studio_core.cpp:566, :609 | song_flow_check.cpp:614-664 |
 
-Gaps: nothing compiled or run (T026..T029). The album bible refuses a cut through the same dispatch but gives no text back in
+Gap: the album bible refuses a cut through the same dispatch but gives no text back in
 either mode (T030).
+
+## Run, 2026-12-23
+
+Trial branch trial/reader-fixes-1 at 4b33fa6408 (main 496b67fb6a with this feature, two more reader fixes and
+fix/midi-faults-reader), Windows Release. Logs in C:/GIT/MidiGenesis-tmp/trial-reader-fixes-1, patches in
+C:/GIT/MidiGenesis-tmp/spec-handover. All 102 tests of the joint regex pass (test3.log), run again after the last planted
+fault was taken back. The product guards and the full suite are the gate's.
+
+| Task | Evidence |
+|---|---|
+| T020, T029, the regex above | its 17 tests: passed |
+| T026, T027, T028 | core.mg4205.cut_reply and cli.mg4205.cut_privacy: passed |
+
+| Planted fault (planted-4205-NAME.patch) | Result (plant-4205-NAME-test.log) |
+|---|---|
+| plain-error-silent | red, 4 checks |
+| later-error-loses-text | red, 3 checks |
+| stop-reason-ignored | red |
+| truncated-not-cut | red, the direct check of `response.truncated` |
+| received-dropped | red |
+| replies-empty | red, 4 checks |
+| no-fence-step | red, 3 checks |
+| fence-around-prose | red, 1 check |
+| text-stored-in-song | red in both core.mg4205.cut_reply and cli.mg4205.cut_privacy |
+
+Found by the build and the first run, and fixed: a raw string of the catalog that ended at a bracket and quote inside its
+own text (compile error), array entries of the test's results read by position, and the privacy test's run file, which it
+wanted inside the song folder. Open: T030 (the album bible), noted only by the lead's word.

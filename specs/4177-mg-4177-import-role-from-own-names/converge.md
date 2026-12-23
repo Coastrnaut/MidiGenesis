@@ -1,7 +1,6 @@
 # Converge: MG-4177
 
-By reading, 2026-12-23, after the reader's finding. Nothing of the change since 33f9fddf3d has been compiled or run (T014,
-T016 to T020 open). check = tests/core_standalone/mg4177_import_roles_check.cpp, window =
+By reading, 2026-12-23, after the reader's finding. Compiled and run on 2026-12-23: section "Run" below. check = tests/core_standalone/mg4177_import_roles_check.cpp, window =
 tests/gui/test_mg4177_import_roles.cpp.
 
 | Item | Code | Test |
@@ -19,3 +18,19 @@ tests/gui/test_mg4177_import_roles.cpp.
 | FR-013 | mainwindow.cpp importMidiFile: preview and import use the same opened song | by reading only |
 | FR-014, US4/AC1 | smf.cpp:1001; mainwindow.cpp:2274-2280 | check judgeStorable and lists; window, exact sentence |
 | FR-015, SC-006, US4/AC2, US4/AC3 | smf.cpp:996 (a drum role on channel 10 only); validate.cpp unchanged | check judgeStorable; window drumNamesAreStoredAndReopened (off, on, both), storeRefusesADrumRoleOffChannel10; planted-4177-drum-role-any-channel.patch |
+
+## Run, 2026-12-23
+
+Trial branch trial/reader-fixes-1 at 4b33fa6408 (main 496b67fb6a with this feature, two more reader fixes and
+fix/midi-faults-reader), Windows Release. Logs in C:/GIT/MidiGenesis-tmp/trial-reader-fixes-1, patches in
+C:/GIT/MidiGenesis-tmp/spec-handover. All 102 tests of the joint regex pass (test3.log), run again after the last planted
+fault was taken back. The product guards and the full suite are the gate's.
+
+| Task | Evidence |
+|---|---|
+| T014 | the 7 tests of its regex: passed |
+| T016 to T019 | core.mg4177_import_roles and test_mg4177_import_roles: passed |
+| T020 | `test_document_workspace`: passed; planted-4177-drum-role-any-channel.patch: both MG-4177 tests red (plant-4177-drum-role-any-channel-test.log: "the song can no longer be stored", score.drum_channel; the window test's rows "off channel 10" and "both") |
+
+The first build found one compile error in the core test (a name used twice), fixed in 98bc7d784a. Converge found no
+further gap. FR-013 is met by reading only, as the table says.
