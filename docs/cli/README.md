@@ -1720,7 +1720,7 @@ One action can target multiple supplied events. Choose a filter with
 `match.catalogue` and specify the correction once. Morph resolves every
 target before applying that policy. It does not call the generator's
 composition routine or insert notes. These are eleven filters in addition
-to the 175 direct performance editors.
+to the direct performance editors, which `chart-morph --catalog` lists.
 
 | Catalogue filter | Target |
 | --- | --- |
@@ -1750,9 +1750,13 @@ change. For figure editors the input can contain only those indices.
 
 Preview a correction or removal without enumerating the matched notes.
 
+These PowerShell lines work in Windows PowerShell 5.1, which comes with Windows, and in newer versions. `--%` tells
+PowerShell to pass the rest of the line on as it is, and `\"` stands for a quotation mark inside the text. So put every other
+option before `--%`, and save the output with `| Out-File preview.json`, not with `>`.
+
 ```powershell
-.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --policy '{"match":{"catalogue":"vl_assignment_motion","motion_limit":12},"clamp_range":[28,52]}'
-.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane CLAV --policy '{"match":{"catalogue":"expect_repetition_avoidance","duration":[1,10]},"remove_matched":true}'
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --% --policy "{\"match\":{\"catalogue\":\"vl_assignment_motion\",\"motion_limit\":12},\"clamp_range\":[28,52]}"
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane CLAV --% --policy "{\"match\":{\"catalogue\":\"expect_repetition_avoidance\",\"duration\":[1,10]},\"remove_matched\":true}"
 ```
 
 For a tie, use a standalone policy with
@@ -1768,7 +1772,7 @@ inline as `edits` in MCP `morph` or `chart.review`. A bundle may contain
 one policy per lane and section. Optional `indices` and `scope_sha256`
 refer to the original extraction. Indexed edits are allowed in other
 scopes of the same bundle. Both the bundle length and the expanded
-count of changed and removed events are limited to 512. Omitting a
+count of changed and removed events are limited to 4096. Omitting a
 policy checks the entire matched set as one instruction. An event
 lock violation rejects the full comparison.
 
@@ -1781,7 +1785,7 @@ lock violation rejects the full comparison.
 
 #### Review23 timing windows
 
-The catalogue has 175 direct performance editors. These 18 controls
+The catalogue lists the direct performance editors. These 18 controls
 use existing notes close to the specified timing positions. They never
 add attacks or change the section order. They can move the attack by
 at most 15 ticks or one sixteenth of a beat, whichever is smaller.
@@ -1808,7 +1812,7 @@ it has no matching attacks.
 The 12-scope page size and 512-attack display limit apply to interactive
 catalogue inspection. Linked comparisons inspect the full set of supplied
 lane and section pairs, including locks and stops, in one comparison.
-The 512-change limit per bundle still applies. Keep the same source and
+The limit of 4096 changes per bundle still applies. Keep the same source and
 reference MIDI hashes, credit, lead and protections across alternatives.
 
 #### Review22 timing editors
@@ -1848,8 +1852,8 @@ refused. With explicit indices, the range counts selected events only.
 The fragment operation preserves all original timestamps and identifiers.
 
 ```powershell
-.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --policy '{"match":{"fragment":[2,3]},"transpose":-12}'
-.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --policy '{"match":{"outside_fragment":[2,3]},"remove_matched":true}'
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --% --policy "{\"match\":{\"fragment\":[2,3]},\"transpose\":-12}"
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --% --policy "{\"match\":{\"outside_fragment\":[2,3]},\"remove_matched\":true}"
 ```
 
 Use `match.xenakis_sieve` with true for keys in the catalogue sieve
@@ -1899,8 +1903,8 @@ One rule can address many supplied events. Use `--policy` alone to run
 only the requested correction. The following commands preview changes.
 
 ```powershell
-.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --policy '{"match":{"pitch":[0,27]},"transpose":12}'
-.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane CLAV --policy '{"match":{"duration":[1,8],"velocity":[1,12]},"remove_matched":true}'
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --% --policy "{\"match\":{\"pitch\":[0,27]},\"transpose\":12}"
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane CLAV --% --policy "{\"match\":{\"duration\":[1,8],\"velocity\":[1,12]},\"remove_matched\":true}"
 ```
 
 Combine filters inside `match` to require all of them.
@@ -1911,6 +1915,7 @@ Combine filters inside `match` to require all of them.
 | `pitch_class` | Integer from 0 through 11, with C at 0. |
 | `window` | Section-local start and end ticks. The whole note must fit. |
 | `voice` | `highest`, `lowest`, `inner`, `upper_octave`, `lower_octave` or `single`. |
+| `indices` | A list of note numbers of this lane and section, counted from 1. Command line only; the MCP tools refuse it. |
 
 Voice tests use distinct pitches starting at exactly the same tick in the
 input to the rule. Highest and lowest require at least two distinct keys.
@@ -1927,7 +1932,7 @@ see just the selected notes, so include every needed voice for context.
 The same fields work in MCP `chart.morph` and on supplied `shape_notes`
 in `generator.run` through `input_policy`.
 
-The 144 direct performance editors include these twelve additions.
+The direct performance editors include these twelve additions.
 They use existing attacks. Pitch corrections and removals require a rule.
 
 - `ii_piano_hands`, `ii_string_divisi`, `ot_octave_doubling` and
@@ -1939,8 +1944,9 @@ They use existing attacks. Pitch corrections and removals require a rule.
   within one eighth of a half-beat pulse. Use constant metre, 3 to 8
   beats per bar and 2 to 512 bars.
 
-Linked comparisons default to 30 seconds. Set `--seconds 90` or MCP
-`seconds` up to 90. Check `primary_complete` separately from
+Linked comparisons take 30 seconds in `chart_review.py` and the MCP tool
+unless you say otherwise, and 90 in `morph.py --edits`. Set `--seconds 90`
+or MCP `seconds` up to 90. Check `primary_complete` separately from
 `attribution_complete`. The `attribution.groups` and `attribution.events`
 counts cover requested, completed and pending omissions for scored bundles.
 Group checks run first. To continue a partial CLI run, use `chart_review.py`
@@ -1970,7 +1976,10 @@ inserts grace notes. Use `chart-morph --catalog` to check editable fields.
 
 A passage with no matching attacks can stay unchanged. Use motion limits
 for batch comparisons. Use explicit rules below for pitch and removal.
-A strategy alone preserves pitches and the number of attacks.
+A strategy alone keeps the number of attacks. It keeps the pitches too,
+except when its `edit_fields` in `chart-morph --catalog` is `pitch`. These
+strategies move notes to other pitches of the key and may shorten notes.
+All `vl_`, `search_` and `expect_` strategies and most `motif_` ones are of this kind.
 
 #### Review17 input edits
 
@@ -1982,14 +1991,14 @@ release anchor for a preceding note. Use `--policy` instead to keep the
 original input and apply the rule after shaping. Choose one order per call.
 
 ```powershell
-.\midigenesis.exe chart-morph song.mgchart --dialect funk --lane BASS --section 3 --strategy prime_degrees --seed 7 --input-policy '{"clamp_range":[28,52],"min_duration":30}'
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --lane BASS --section 3 --strategy prime_degrees --seed 7 --% --input-policy "{\"clamp_range\":[28,52],\"min_duration\":30}"
 ```
 
 An input policy uses the Review16 rules below with selection scope only.
 Give `--indices` to narrow the selection. This also keeps linked corrections
 together regardless of which events the performance editor would touch.
-The policy is fixed across strengths. The optional `--strength` in (0,1]
-scales only the editor's performance changes. Compare the rule alone,
+The policy is fixed across strengths. The optional `--strength` from 0 to 1
+scales only the editor's performance changes; 0 applies the rule alone. Compare the rule alone,
 editor alone and combined against one baseline before attributing a gain.
 Review `omissions` and `event_changes` by original index before saving.
 The hash approval and separate-output rules below apply.
@@ -2016,7 +2025,7 @@ Use `chart-morph` on a supplied chart. This PowerShell example previews a
 section with a fixed register limit on notes affected by the chosen editor.
 
 ```powershell
-.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --strategy prime_degrees --seed 7 --policy '{"scope":"changed","clamp_range":[28,52]}'
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --strategy prime_degrees --seed 7 --% --policy "{\"scope\":\"changed\",\"clamp_range\":[28,52]}"
 ```
 
 Each rule can run alone. For cleanup only, omit the strategy and seed and
@@ -2088,7 +2097,7 @@ even before locks. A wider interval does not predict an improvement.
 
 #### Review12 registry coverage
 
-There are 115 existing-event profiles. Of the 55 added since Review11,
+Of the 55 existing-event profiles added since Review11,
 42 map numerical models to velocity ranks. At full strength they retain
 the selected velocities as a multiset. Intermediate blends can differ.
 Six contours scale within the original dynamic range. Seven duration
@@ -3149,7 +3158,7 @@ no or more than 32 candidates), 3 unreadable file, 4 invalid file.
 | `history DIR [--branch B] [--limit N]` | Versions of a branch, newest first | no |
 | `validate DIR` | Integrity, stored-object hashes, every version decodes | no |
 | `export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version | no |
-| `export DIR --out FILE.mgarchive [--format archive] [--overwrite]` | Writes the whole song, every version, into one checked archive file and prints what it leaves out (stored AI transcripts; AI drafts that were refused or not accepted) | no |
+| `export DIR --out FILE.mgarchive [--format archive] [--compact] [--overwrite]` | Writes the whole song, every version, into one checked archive file (`--compact`: a smaller one, which a MidiGenesis version from before 21 December 2026 cannot import) and prints what it leaves out (stored AI transcripts; AI drafts that were refused or not accepted) | no |
 | `check-archive FILE.mgarchive` | Says whether an archive is the whole song: it checks every file and restores a temporary copy | no |
 | `backup DIR [--label TEXT] [--into FOLDER]` | Makes a checked copy of the whole song in `DIR/backups` (or in FOLDER) and prints its name and what it leaves out (stored AI transcripts) | no |
 | `restore BACKUP_FOLDER\|FILE.mgarchive --into NEWDIR` | Makes a new song folder from a backup or an archive after checking it completely; a NEWDIR that exists or lies inside the folder of a song is refused (exit 7), a damaged source too (exit 5) | creates a new one |
@@ -4369,7 +4378,7 @@ and the restore procedure are in the [workspace format guide](../architecture/RE
 | `midigenesis_ws candidates DIR [--branch B]` | Kept candidates of a branch (number, id, state, source, tool), then each kept record that cannot be read, by number, code and reason; damaged records stay stored and cannot be applied (MG-4186) | no |
 | `midigenesis_ws validate DIR` | Database integrity, foreign keys, stored-object hashes, every version decodes | no |
 | `midigenesis_ws export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version; a .mid copy prints its export report (rewrites, approximated keys) on stderr and in `--json` as `export_report` (MG-830) | no |
-| `midigenesis_ws export DIR --out FILE.mgarchive [--format archive] [--overwrite]` | Writes the whole song, every version, into one checked archive file; stored AI transcripts and AI drafts that were refused or not accepted are left out | no |
+| `midigenesis_ws export DIR --out FILE.mgarchive [--format archive] [--compact] [--overwrite]` | Writes the whole song, every version, into one checked archive file (`--compact`: a smaller one, which a MidiGenesis version from before 21 December 2026 cannot import); stored AI transcripts and AI drafts that were refused or not accepted are left out | no |
 | `midigenesis_ws backup DIR [--label TEXT] [--into FOLDER]` | Makes a checked copy of the whole song in `DIR/backups`, or in FOLDER; stored AI transcripts are left out | no |
 | `midigenesis_ws restore BACKUP_FOLDER\|FILE.mgarchive --into NEWDIR` | Makes a new song folder from a backup or an archive | creates a new one |
 | `midigenesis_ws check-archive FILE.mgarchive [--json]` | Says whether an archive is the whole song here: every checksum, every take's MIDI file and note list against the kept music, and every version after a restore to a temporary copy; lists what the plain files leave out (exit 0 passed, 5 failed or refused, 3 not readable) | no |
