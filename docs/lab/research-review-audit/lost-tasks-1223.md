@@ -181,3 +181,5 @@ range). None says more than is known.
 - The paper pair is applied. The eight rows, the five sentences and the guide text go to engineering as proposals.
 - **Row 17:** the 22 scripts were searched for keys and passwords by pattern; none was found. They were not read line by line.
 - The code readings (rows 2 to 9, 11, 12, 15) and the counts were not repeated.
+
+**Row 17 done (2026-12-23, 07:43 EST):** Music read all 22 scripts and put them into the private results repository, folder rc1-supp/drivers-outside-1223, commit f2a5a028cf, with SHA256SUMS. They never go into this repository; pages name them by file name and hash only.
