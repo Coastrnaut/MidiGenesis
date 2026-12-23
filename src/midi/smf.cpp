@@ -1,5 +1,6 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/tuning_table.h"
+#include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/midi/song_marks.h"
 #include "midigenesis/midi/plan_marks.h"
 #include "midigenesis/midi/song_open.h"
@@ -643,6 +644,8 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
             return static_cast<std::uint8_t>(fit(value, 0, 127, kind, number, 0, tick));
         };
         tr.events.push_back(meta(0, 0x03, textBytes(t.name.empty() ? roleName(t.role) : t.name)));
+        // MG-4123: the part's fitted words, one lyric event per set syllable at its first note; none without an entry.
+        if (auto lyric = lyricEntryOf(c, t.id)) appendLyricEvents(t, *lyric, tr);
         bool initialProgram = (ch != kPercussionChannel || t.program != 0) && !hasOnlyPreviewSound(c, t);  // MG-3552
         std::vector<ControlEvent> controls = t.controls;
         std::size_t programAfter = 0;  // number of leading controls written before the initial program
