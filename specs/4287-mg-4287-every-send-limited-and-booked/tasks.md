@@ -25,8 +25,9 @@ MG-4286 (tests/support/studio_accounts.h)
 
 **Independent Test**: `ctest -R "^backlog\.mg_4287\.(session|no_limit)"`
 
-- [ ] T004 [US1] Red test `session_limit_over_runs` (Claude and local model; two runs, then the limit raised by one) and the control
-  `no_limit_runs_both` in tests/gui/test_mg4287_every_send_booked.cpp
+- [ ] T004 [US1] Red tests `session_limit_over_runs` (Claude and local model; two runs, then the limit raised by one, then the other way
+  with its own count) and `session_cancelled_run_counts`, and the control `no_limit_runs_both`, in
+  tests/gui/test_mg4287_every_send_booked.cpp
 - [ ] T005 [US1] A kept count per way; a run starts from it and stores it back when the session lets go of its provider, in
   src/gui/mainwindow.h and src/gui/mainwindow.cpp
 
@@ -46,7 +47,7 @@ MG-4286 (tests/support/studio_accounts.h)
 
 **Independent Test**: `ctest -R "^backlog\.mg_4287\.(connection|no_song)"`
 
-- [ ] T008 [US3] Red tests `connection_test_limited`, `connection_test_entered`, `connection_test_unwritable` and the control
+- [ ] T008 [US3] Red tests `connection_test_limited` (also: a cost limit and no price), `connection_test_entered`, `connection_test_unwritable` and the control
   `no_song_no_entry` in tests/gui/test_mg4287_every_send_booked.cpp
 - [ ] T009 [US3] The connection test takes the limits, a kept count and the entry with the role `connection_test`; "Not contacted" when
   nothing was sent, in src/gui/panels.h and src/gui/panels.cpp

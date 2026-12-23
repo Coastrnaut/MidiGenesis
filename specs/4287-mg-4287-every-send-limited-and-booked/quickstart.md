@@ -11,7 +11,7 @@ cmake -P cmake/msvc_env.cmake -- cmake -DPOOL=test -P cmake/build_token.cmake --
 
 | Patch in C:/GIT/MidiGenesis-tmp/spec-handover | Must fail |
 |---|---|
-| planted-4287-session-counts-anew.patch (the count is not stored back) | `session_limit_over_runs` |
+| planted-4287-session-counts-anew.patch (the count is not stored back) | `session_limit_over_runs`, `session_cancelled_run_counts` |
 | planted-4287-check-not-entered.patch (the status check adds no entry) | `status_check_entered`, `status_check_unwritable` |
 | planted-4287-test-unlimited.patch (the connection test without limits and entry) | `connection_test_limited`, `connection_test_entered`, `connection_test_unwritable` |
 
