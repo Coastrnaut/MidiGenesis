@@ -1,0 +1,10 @@
+# MG-4227: every place in src/ that builds a GuardedHttpRequest (each request that opens a connection) is listed here with
+# "live" (it sets the person's live network settings source: Offline stops it before and while it runs) or with a written
+# reason. governance.connection_sites fails for a place that is missing, and for a "live" place that sets no source.
+# Format: file|live   or   file|reason: why it has no live source
+src/qt/claude.cpp|live
+src/qt/claude_batch.cpp|live
+src/qt/claude_connect_service.cpp|live
+src/qt/llm.cpp|live
+src/qt/localserver.cpp|live
+src/qt/local_detect.cpp|reason: looks for a model on this computer only (127.0.0.1, local-only setting, redirects refused); sends no song content and never leaves the computer (lead decision 23-12; MG-589)

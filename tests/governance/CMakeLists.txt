@@ -597,6 +597,10 @@ add_test(NAME governance.temp_leak_selftest COMMAND ${CMAKE_COMMAND} "-DCTEST=${
          -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/temp_leak_selftest.cmake")
 set_tests_properties(governance.temp_leak_selftest PROPERTIES LABELS governance TIMEOUT 300
                      PASS_REGULAR_EXPRESSION "temp_leak_selftest: OK")
+# MG-4227: every request that opens a connection carries the live network settings source or a written reason.
+add_test(NAME governance.connection_sites COMMAND ${CMAKE_COMMAND} "-DROOT=${CMAKE_SOURCE_DIR}"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/connection_sites.cmake")
+set_tests_properties(governance.connection_sites PROPERTIES LABELS governance TIMEOUT 120)
 # MG-3303 (residual near MG-660): only the guarded transport creates network objects and its managers never follow a
 # redirect; the two planted copies (a socket in another file, a manager without the manual policy) must be caught.
 add_test(NAME governance.network_census COMMAND ${CMAKE_COMMAND} "-DROOT=${CMAKE_SOURCE_DIR}"
