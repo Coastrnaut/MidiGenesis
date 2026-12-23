@@ -26,6 +26,9 @@ and writes the brief's text and its hashes into the song's record.
 
 **Scale/Scope**: 2 headers, 3 source files, 2 tests, 1 document
 
+**Since 2026-12-23**: src/orchestration/factory_from_cell.cpp also compares the hash of the pool file with the plan's `pool_sha256` before it looks for the
+stored brief (FR-014).
+
 ## Constitution Check
 
 - I, II: no new dependency, no connection, Qt-free. Met.

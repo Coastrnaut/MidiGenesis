@@ -31,6 +31,14 @@ No person was asked. Each answer is the careful and reversible default.
 - Q: Does the record of a song with a pool brief say so in words? → A: No. Its files stay byte for byte as they are; a record without the new
   words has a pool brief (FR-010).
 
+### Session 2026-12-23
+
+The lead decided these after an independent reader had read the code.
+
+- Q: What proves that the brief pool is the plan's, when the sent text is a stored brief? → A: The hash of the pool file, which the plan keeps. The
+  request holds only the stored text, so any pool would fit; another one is refused, because the seed and the pool brief's hash would be wrong (FR-014).
+- Q: What does the message say when the list has no entry for the cell? → A: Also what to do: use the run folder and the list as they were planned (FR-006).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A song with a stored brief gets its record (Priority: P1)
@@ -69,6 +77,8 @@ Someone changed a stored brief after the run, or points to the wrong list. A rec
    the cell and both hashes of the list, and nothing is written.
 3. **Given** a list that cannot be found, **When** the person files the cell, **Then** it is refused, the message says where it was looked for
    and how to name the file, and nothing is written.
+4. **Given** a brief pool file that is not the one of the plan, beside the run folder or named by the person, **When** the person files the cell,
+   **Then** it is refused, the message names the cell, both hashes of the pool file and the option that names the right one, and nothing is written.
 
 ---
 
@@ -90,7 +100,9 @@ Hundreds of songs are filed from pool briefs. Their records must not change beca
 ### Edge Cases
 
 - Only another song's stored brief was changed: this cell can still be filed.
-- The plan's list has no entry for the cell: refused, with the cell's number; nothing is written.
+- The plan's list has no entry for the cell: refused, with the cell's number and what to do; nothing is written.
+- The pool file has the same briefs but other bytes than the plan's (for example it was saved again by an editor): refused, because only the hash of
+  the file proves it.
 - The brief text fits, but the whole request built from it is not the request of the plan (for example another prompt sheet): refused as today.
 - The pool's own brief of the cell is outside the ranges for new briefs, as in repeated older songs: the cell can be filed, because the run was
   allowed to send it.
@@ -117,6 +129,8 @@ Hundreds of songs are filed from pool briefs. Their records must not change beca
 - **FR-009**: After every refusal the song folder MUST NOT exist, and no file of the run changes.
 - **FR-010**: For a plan without stored briefs every written file MUST stay byte for byte as before.
 - **FR-011**: The command MUST send nothing and start no program.
+- **FR-014**: For a plan with stored briefs the hash of the brief pool file MUST equal the one that the plan keeps, else the cell MUST be refused. The
+  message MUST name the cell, both hashes and how to name the right file.
 - **FR-012**: The command reference MUST describe the stored brief, the place where the list is looked for and the refusals.
 - **FR-013**: The tests MUST use made-up briefs and songs only.
 
@@ -139,6 +153,7 @@ Hundreds of songs are filed from pool briefs. Their records must not change beca
 
 - The person still has the list and the brief files of the plan. The run folder does not hold them, only the list's hash; keeping a copy there is
   not part of this feature.
+- The pool must be the plan's own; its hash is compared with the plan's.
 - The pool is still needed for the song's seed and for the parts of the request that come from its numbers.
 - Songs that were filed before keep their records.
 - Plans over the API are refused by `from-cell` as today.
