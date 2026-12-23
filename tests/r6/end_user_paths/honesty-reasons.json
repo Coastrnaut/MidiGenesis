@@ -1222,6 +1222,13 @@
         "merge_drops.cmake"
       ],
       "reason": "MG-4159 a branch merge brings every change it can and names every change it leaves out, through the real `midigenesis_ws studio branch merge` (modes ac01..ac04). A wrong exit code, a chord, section or setting change that is neither taken nor named, a wrong left-out reason, a conflict that writes something, or a keep_current answer that is not recorded as a decision is counted in _failures; the script then ends with message(FATAL_ERROR) (non-zero exit, no OK line), and the OK line is printed only at the end when every case passed."
+    },
+    {
+      "id": "campaign-rejected-job-mg4180",
+      "programs": [
+        "mg4180_rejected_job.cmake"
+      ],
+      "reason": "MG-4180 a campaign job rejected by the guard is recorded and the campaign goes on (modes run, fault, rejectfault, nocandidate, resume). A wrong exit code, a missing progress, summary or stderr line, a wrong report or result file, or a later job that ran when it must not ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end of the mode, so the pattern adds nothing to the exit code."
     }
   ]
 }

@@ -100,7 +100,11 @@ stays the same when the album is renamed or reordered. A song without an album s
 tempo, key and title per song, the key relation per join) beside what each stored song holds (tempo, keys, programs, album motifs found,
 fingerprints of its hooks). Per join it says whether the album's tempo band and the declared key relation hold. What the album does not
 declare is `undeclared`, a song without a version is `missing`; neither counts as kept. `studio album stage --help` explains every field.
-The command changes nothing, makes no quality claim and refuses paths inside the sealed holdout. The record is `mg.album.stage/2`.
+The command changes nothing, makes no quality claim and refuses paths inside the sealed holdout. The record is `mg.album.stage/3`
+(MG-4117): each song names the version that was measured (`song_version`, always the song's newest version, also with `--album` of an
+older revision, which the answer's `songs_note` says) and the bible of the album revision that stored that version (or `unknown`).
+`studio album stage --check FILE` reads a written record of version 1, 2 or 3 without opening a project: exit 0 when readable, exit 5
+with `album_stage.<reason>` when refused, exit 3 when the file cannot be read.
 
 ## What an album slot wants of its song (MG-3826)
 
@@ -3596,6 +3600,14 @@ major and the minor third, and the mode as major, minor, unresolved or undefined
 `--sections` does the same for each section and names its chords in the section's own key. The text calls the key an estimate and says that its accuracy
 is not measured; the declared key is a separate field. A wrong range is refused with `studio.usage.bars` (exit 2), which names the bars of the song.
 
+### A role task on a draft
+
+`studio role run ROLE --task TEXT --provider mock:FILE --project DIR --branch alt-1` lets the role's tools read the draft `alt-1`
+instead of main (default main). Every answer names `read`: the branch and the version the tools read, and with `--events` each tool
+line names the version its result came from (`read_from`). An unknown branch is refused with `studio.usage.role_branch` (exit 2)
+before anything is sent. Proposals are made against main, so a role that proposes changes says first, in `draft_note` and as a
+warning (also in a dry run), that it can stage nothing on a draft.
+
 ### Command index
 
 One row per studio command. The catalog entry has its parameters, output, exit codes and examples.
@@ -4064,7 +4076,8 @@ process) and continue with `midigenesis campaign --resume DIR`; each job is dete
 the same results as an uninterrupted one. File format and outputs: [campaigns](../guides/build.md#reference-composition-campaigns-mg-129).
 Every candidate passes the campaign guard by default (MG-671): a candidate whose exact melodic recurrence is above the
 ceiling the campaign file declares, or that breaks a hard melody guard, is rejected and listed in the job's
-`result.json`. `--guard off` (stored in the campaign, so it cannot change on resume) selects without the guard and
+`result.json`. A job whose best candidate is still flagged is recorded as rejected and the campaign goes on (MG-4180);
+the campaign then ends with exit 6 and names each rejected job with its codes. `--guard off` (stored in the campaign, so it cannot change on resume) selects without the guard and
 still lists what would have been flagged.
 
 ## Exit codes

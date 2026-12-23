@@ -1503,7 +1503,17 @@ int campaignExit(const Error& e) {
 int cmdCampaign(const Args& a) {
     evo::CampaignOptions opt;
     if (a.has("max-jobs")) opt.maxJobs = std::stoi(a.get("max-jobs"));
-    opt.onJobDone = [](const evo::JobResult& r, int done, int total) {
+    const auto joined = [](const std::vector<std::string>& codes) {
+        std::string t;
+        for (const auto& c : codes) t += (t.empty() ? "" : ",") + c;
+        return t;
+    };
+    opt.onJobDone = [joined](const evo::JobResult& r, int done, int total) {
+        if (r.status == "rejected") {  // MG-4180: the campaign goes on after a rejected job
+            std::cout << "job " << r.id << " rejected " << done << "/" << total << " flagged=" << r.flagged << " codes=" << joined(r.codes) << "\n"
+                      << std::flush;
+            return;
+        }
         std::cout << "job " << r.id << " done " << done << "/" << total << " score=" << r.bestScore << " generations=" << r.generationsRun
                   << " wall_s=" << r.wallSeconds << " best_sha256=" << r.bestMidiSha256 << " guard=" << r.guard << " flagged=" << r.flagged << "\n"
                   << std::flush;
@@ -1538,11 +1548,14 @@ int cmdCampaign(const Args& a) {
     }
     if (!rep) return fail(campaignExit(rep.error()), "[" + rep.error().code + "] " + rep.error().message);
     const auto& r = rep.value();
+    for (const auto& n : r.notes) std::cerr << "campaign note: " << n << "\n";  // MG-4138: a job seed has no effect
     std::cout << "campaign status=" << r.status << " stop=" << r.stopReason << " completed=" << r.jobsCompleted << "/" << r.jobsTotal
               << " ran=" << r.jobsRunThisSession << (r.resumed ? " resumed" : "") << " wall_s=" << r.session.wallSeconds
               << " cpu_user_s=" << r.session.cpuUserSeconds << " cpu_kernel_s=" << r.session.cpuKernelSeconds << " cpu_source=" << r.session.cpuTimeSource
-              << " total_wall_s=" << r.totalWallSeconds << " sessions=" << r.sessions.size() << " guard=" << guardState << "\n";
-    return 0;
+              << " total_wall_s=" << r.totalWallSeconds << " sessions=" << r.sessions.size()
+              << (r.jobsRejected > 0 ? " rejected=" + std::to_string(r.jobsRejected) : std::string()) << " guard=" << guardState << "\n";
+    for (const auto& x : r.rejected) std::cerr << "campaign: job '" << x.id << "' rejected: " << joined(x.codes) << "\n";
+    return r.jobsRejected > 0 ? 6 : 0;  // MG-4180: 6, the code of a failed job (campaignExit), when a job was rejected
 }
 
 int cmdReproduce(const Args& a) {

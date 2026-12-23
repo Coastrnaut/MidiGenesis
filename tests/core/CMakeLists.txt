@@ -2097,6 +2097,17 @@ set_tests_properties(core.r6_album_dup_mask PROPERTIES PASS_REGULAR_EXPRESSION "
 add_test(NAME core.album_dup_controls COMMAND mg_core_tests album_dup_controls_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.album_dup_controls PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_controls_check: OK" TIMEOUT 900)
 
+# MG-4196: the guard's hints (contour-only pairs keep verdict flagged and get level worth_a_look; bent prime-form motif
+# reprises are masked; other reports keep their bytes; `studio album duplicates` in process). Planted faults per case.
+mg_test_program(mg_core_tests album_dup_hints_check "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_duplicates/album_dup_hints_check.cpp")
+target_link_libraries(album_dup_hints_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(album_dup_hints_check)
+foreach(_hints_mode contour mode bent same studio)
+    add_test(NAME core.album_dup_hints_${_hints_mode} COMMAND mg_core_tests album_dup_hints_check ${_hints_mode} "${MG_FIXTURE_DIR}"
+             "${CMAKE_CURRENT_BINARY_DIR}/core_album_dup_hints_${_hints_mode}")
+    set_tests_properties(core.album_dup_hints_${_hints_mode} PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_hints_check: OK ${_hints_mode}" TIMEOUT 300)
+endforeach()
+
 # MG-917 (the platform plan G3): the studio smf event model against values pinned from the Python it replaces (synthetic and
 # planted inputs only).
 mg_test_program(mg_core_tests r7_smf_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/smf/smf_check.cpp)
@@ -2942,6 +2953,29 @@ foreach(_g146 findings:album_finding_located tie:album_arc_identical_tie motif:a
     add_test(NAME cli.studio.${_g146_name} COMMAND mg_core_tests album_g146_check ${_g146_mode}
              "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_${_g146_name}")
     set_tests_properties(cli.studio.${_g146_name} PROPERTIES PASS_REGULAR_EXPRESSION "album_g146_check: OK ${_g146_mode}" TIMEOUT 600)
+endforeach()
+# MG-4154: adding a song keeps the album's planned key, tempo and energy; plan, song version and song values shown together.
+# In process on a memory workspace (mg_studio_cli, Qt-free, every preset) over MG-3824's planted cases (read only).
+mg_test_program(mg_core_tests album_planned_check "${PROJECT_SOURCE_DIR}/tests/cli/studio/album_planned/album_planned_check.cpp")
+target_link_libraries(album_planned_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(album_planned_check)
+foreach(_planned cases:album_planned_cases old:album_planned_old_album help:album_planned_help together:album_planned_together)
+    string(REPLACE ":" ";" _planned "${_planned}")
+    list(GET _planned 0 _planned_mode)
+    list(GET _planned 1 _planned_name)
+    add_test(NAME cli.studio.${_planned_name} COMMAND mg_core_tests album_planned_check ${_planned_mode}
+             "${MG_FIXTURE_DIR}/album_stage/planted" "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_${_planned_name}")
+    set_tests_properties(cli.studio.${_planned_name} PROPERTIES PASS_REGULAR_EXPRESSION "album_planned_check: OK ${_planned_mode}" TIMEOUT 600)
+endforeach()
+# MG-4117: the album stage record (version 3) names each song's version and bible; --check FILE reads records 1, 2 and 3.
+# In process on a memory workspace (mg_studio_cli, Qt-free, every preset) over MG-3824's planted cases (read only).
+mg_test_program(mg_core_tests album_versions_check "${PROJECT_SOURCE_DIR}/tests/cli/studio/album_versions/album_versions_check.cpp")
+target_link_libraries(album_versions_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(album_versions_check)
+foreach(_versions_mode bible versions check old)
+    add_test(NAME cli.studio.album_versions_${_versions_mode} COMMAND mg_core_tests album_versions_check ${_versions_mode}
+             "${MG_FIXTURE_DIR}/album_stage/planted" "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_album_versions_${_versions_mode}")
+    set_tests_properties(cli.studio.album_versions_${_versions_mode} PROPERTIES PASS_REGULAR_EXPRESSION "album_versions_check: OK ${_versions_mode}" TIMEOUT 600)
 endforeach()
 # R7-G147 album checks (MG-1422, MG-1423, MG-1880, MG-1983, MG-1984): one in-process driver on a memory workspace
 # (mg_studio_cli, Qt-free, every preset; synthetic MGL songs written by the test). Sources in tests/cli/studio/album_g147.

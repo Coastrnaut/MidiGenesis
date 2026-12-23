@@ -249,6 +249,7 @@ int exitCodeFor(std::string_view codeView) {
     if (code == "ws.album.parse") return kExitParse;
     if (code.rfind("ws.album.export", 0) == 0) return kExitExport;
     if (code.rfind("ws.album.", 0) == 0) return kExitValidation;
+    if (code.rfind("album_stage.", 0) == 0) return kExitValidation;  // MG-4117: a refused album-stage record (album stage --check)
     if (usageCodes.count(code)) return kExitUsage;
     if (code == "ws.merge.no_ancestor" || code == "ws.merge.track") return kExitValidation;
     // MG-690 (R6-068): exact mappings for the branch, revision and history commands (no new exit code).
@@ -860,6 +861,11 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             // MG-702/703/746/765: album analysis commands.
             if (p.has("order-profile")) params["order_profile"] = p.get("order-profile");
             if (p.has("album")) params["album"] = p.get("album");
+            if (row->name == "album stage" && p.has("check")) {  // MG-4117: reads a written record and opens no project
+                if (p.has("project") || p.has("album") || p.has("out") || p.has("input"))
+                    return fail("studio.usage.album_stage_check", "--check FILE reads a written record; give it without --project, --album, --out and --input");
+                params["check"] = p.get("check");
+            }
             if (p.has("approval")) params["approval"] = p.get("approval");  // MG-3825: album bible, album opinion
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
             for (const char* k : {"explain", "info"})  // MG-751: mgl diagnostics --explain, mgl repair --info

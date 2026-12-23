@@ -924,6 +924,12 @@ set_tests_properties(cli.campaign_interrupted PROPERTIES FIXTURES_REQUIRED cli_c
     PASS_REGULAR_EXPRESSION "campaign status=interrupted stop=max_jobs completed=2/4 ran=2 ")
 set_tests_properties(cli.campaign_resume PROPERTIES FIXTURES_REQUIRED cli_campaign_partial
     PASS_REGULAR_EXPRESSION "campaign status=complete stop=complete completed=4/4 ran=2 resumed")
+# MG-4138: a job's seed has no effect; version 1 names it (note on stderr and in the report), version 2 refuses it.
+# Every failure is message(FATAL_ERROR), so it passes on its exit code and has no output pattern.
+add_test(NAME cli.campaign_seed COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/campaign_seed" "-DREJECTED=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/campaign_rejected_job.json"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/campaign_seed.cmake")
+set_tests_properties(cli.campaign_seed PROPERTIES TIMEOUT 900)
 
 # MG-662 (R6-061) cli.r6_studio_core, cli.r6_studio_deterministic, cli.r6_studio_core_host_parity: mg_repo_check
 # studio-cli, tests/repo_check/batches/mg-866-runs.cmake (MG-866).
@@ -2147,6 +2153,14 @@ add_test(NAME cli.r6_campaign_guard_flag COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGE
          "-DCAMPAIGN=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/r6_campaign_guard.json"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_campaign_guard_flag" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/r6_campaign_guard_flag.cmake")
 set_tests_properties(cli.r6_campaign_guard_flag PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_campaign_guard_flag: OK" TIMEOUT 600)
+# MG-4180: one rejected job does not end a whole campaign (run, write faults, a job with no candidate, resume);
+# tests/cli/mg4180_rejected_job.cmake.
+foreach(_mode run fault rejectfault nocandidate resume)
+    add_test(NAME cli.mg4180.${_mode} COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+             "-DCAMPAIGN=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/campaign_rejected_job.json" "-DMODE=${_mode}"
+             "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4180_${_mode}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mg4180_rejected_job.cmake")
+    set_tests_properties(cli.mg4180.${_mode} PROPERTIES PASS_REGULAR_EXPRESSION "mg4180 ${_mode}: OK" TIMEOUT 600)
+endforeach()
 
 # MG-694 (R6-206) studio action audit: governance.r6_studio_action_audit regenerates
 # tests/resources/generated/reference/cli/studio-action-audit.json and .md from the IA catalogue, the programs' help output, the MCP tool
@@ -2400,6 +2414,13 @@ if(TARGET midigenesis_ws)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/auto_album_saves_album"
                 -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/auto_album/auto_album_saves_album.cmake")
     set_tests_properties(cli.auto_album_saves_album PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4154 (research reading 2): song values the album cannot hold are left out and named, so `studio auto album`
+    # finishes; a song without a plan is read with its own key, never the planned key as measured (planted faults).
+    add_test(NAME cli.album_song_values_hold
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/album_song_values_hold"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/auto_album/album_song_values_hold.cmake")
+    set_tests_properties(cli.album_song_values_hold PROPERTIES TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1137: `studio auto log --album-run N` reads album run N (selector refusals, song/album runs both numbered 1, catalog).
     add_test(NAME cli.auto_log_album_run

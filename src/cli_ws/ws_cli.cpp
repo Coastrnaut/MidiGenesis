@@ -1971,10 +1971,13 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         } else {
             printRevision(c.out, *current);
             c.out << current->album.title << ": " << current->album.tracks.size() << " track(s)\n";
+            // MG-4154 (reading b): the song's own values with the plan beside them when they differ; a plan is never shown
+            // as the song's value.
+            const auto entries = albums.planEntries(current->album);
             for (std::size_t i = 0; i < current->album.tracks.size(); ++i) {
                 const auto& t = current->album.tracks[i];
-                c.out << "  " << (i + 1) << ". " << t.id << " \"" << t.title << "\" [" << t.slot << "] " << t.key << ", " << t.tempo << " BPM"
-                      << (t.branch ? ", song " + *t.branch : std::string(", planned")) << "\n";
+                c.out << "  " << (i + 1) << ". " << t.id << " \"" << t.title << "\" [" << t.slot << "] " << album::trackValuesText(entries[i])
+                      << (t.branch ? ", branch " + *t.branch : std::string()) << "\n";
             }
         }
         return kExitOk;
@@ -2052,9 +2055,13 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
             j["branch"] = added->branch.name;
             j["branchId"] = added->branch.id.str();
             j["songRevision"] = added->song.revision.str();
+            for (const auto& tr : added->album.album.tracks)  // MG-4154: planned values beside the song's, and what differs
+                if (tr.id == t.id) j["plan"] = album::planEntryToJson(album::planEntry(tr));
             c.out << j.dump(1) << "\n";
         } else {
             c.out << "added track " << t.id << " as branch " << added->branch.name << " (version " << added->song.revision.str() << ")\n";
+            for (const auto& tr : added->album.album.tracks)
+                if (tr.id == t.id) c.out << album::planEntryLine(album::planEntry(tr)) << "\n";
             printRevision(c.out, added->album);
             for (const auto& w : warnings) c.out << "warning: " << w << "\n";
         }
