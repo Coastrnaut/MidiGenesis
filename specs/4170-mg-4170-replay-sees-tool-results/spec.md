@@ -111,7 +111,7 @@ value, and the existing provider replay checks pass unchanged.
 - **FR-005**: A replay MUST compare each request with the fingerprint of the record's own version and stop with
   `replay.diverged` on a difference; the message MUST name the record and the version.
 - **FR-006**: The other users of the version-1 fingerprint (provider-run manifests, album bible records, the batch
-  fingerprint) MUST keep their values.
+  fingerprint, the workspace's provider audit rows) MUST keep their values.
 - **FR-007**: The recorded-fields guide MUST list `request_hash_version` with the other audit record fields.
 
 ### Key Entities
