@@ -149,3 +149,7 @@ Drawn with seed 1224: RP-609, RP-618, RP-655.
 - Ids were searched by word (joins, seam, clash, phrase end, return, retrograde, lock, leap, reviewer, hypothesis, weak,
   baseline and others). An id with quite different words could be missed.
 - The longer "findings" lists of the items (listening comparisons, blind tests) were read, but not judged one by one.
+
+## Second reading by the research lead (2026-12-23)
+
+I searched main c5a5429958 for the four functions said to have no caller: `joinDiagnostic`, `inferForm`, `checkRequestedForm` and `searchTheme` occur outside their own files only in tests. I read the code for RP-618 (no release velocity in the note comparison), RP-622 (the text of a selection proposal), RP-655 (`evidence_status` only), RP-663 (tempo and metre are read from the text, the key is taken from the plan) and RP-753 (three fields per pool row), and `plan_report.cpp` for the genre. All are as the page says. I read the acceptance texts of MG-3972, 3976, 3980 and 3982 and agree with the sentences to add. The other rows rest on the helper's reading.
