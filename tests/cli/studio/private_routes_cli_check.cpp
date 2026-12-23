@@ -181,19 +181,43 @@ int planFile(const fs::path& dir) {
     return 0;
 }
 
+// MG-4340: every file that a command writes from a marked song comes with a warning, and carries the marks where it can.
+int exported(const fs::path& dir) {
+    for (const auto& s : states()) {
+        Yard y(s.song);
+        for (const char* name : {"song.mid", "song.mgproj", "song.json"}) {
+            const auto file = dir / s.name / name;
+            fs::create_directories(file.parent_path());
+            fs::remove(file);
+            const auto r = y.run({"studio", "snapshot", "--project", "p", "--out", mg::pathToUtf8(file)});
+            SAYS(r.code == 0 && fs::exists(file), r);
+            SAYS(r.out.find("private_parts: ") != std::string::npos, r);
+        }
+        auto back = mg::loadProject(mg::pathToUtf8(dir / s.name / "song.mgproj"));
+        CHECK(back.ok() && mg::hasPrivateMarks(back.value()));
+        const auto looked = y.run({"studio", "snapshot", "--project", "p"});  // no file, no warning
+        SAYS(looked.code == 0 && looked.out.find("private_parts: ") == std::string::npos, looked);
+    }
+    Yard y(pc::song());
+    fs::remove(dir / "open.mid");
+    const auto r = y.run({"studio", "snapshot", "--project", "p", "--out", mg::pathToUtf8(dir / "open.mid")});
+    SAYS(r.code == 0 && r.out.find("private_parts") == std::string::npos, r);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(private_routes_cli_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "";
-    if (argc < 3 || (which != "r8_critique" && which != "r9_plan_file")) {
-        std::fprintf(stderr, "usage: private_routes_cli_check r8_critique|r9_plan_file FOLDER\n");
+    if (argc < 3 || (which != "r8_critique" && which != "r9_plan_file" && which != "export")) {
+        std::fprintf(stderr, "usage: private_routes_cli_check r8_critique|r9_plan_file|export FOLDER\n");
         return 2;
     }
     const fs::path dir = mg::pathFromUtf8(argv[2]);
     std::error_code ec;
     fs::remove_all(dir, ec);
     fs::create_directories(dir);
-    if (which == "r8_critique" ? critique(dir) : planFile(dir)) return 1;
+    if (which == "r8_critique" ? critique(dir) : which == "export" ? exported(dir) : planFile(dir)) return 1;
     std::printf("private_routes_cli_check %s: OK\n", which.c_str());
     return 0;
 }

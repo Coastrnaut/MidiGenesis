@@ -259,6 +259,7 @@ private slots:
     void r5_generate();
     void r6_region();
     void r7_window();
+    void files_window();
 
 private:
     void overTheApi(ai::verbs::Verb verb, const QString& sentence);
@@ -483,6 +484,49 @@ void TestPrivateRoutes::r7_window() {
         return started ? QString() : said;
     };
     ROUTE_HOLDS(s, attempt);
+}
+
+// MG-4340, no AI: every export of a marked song tells that the file holds private parts; a MIDI file over it needs an answer.
+void TestPrivateRoutes::files_window() {
+    Studio s;
+    QVERIFY(s.open());
+    const auto said = [&] { return s.w->statusBar()->currentMessage(); };
+    const auto exports = [&](const QString& name) {
+        QStringList out;
+        if (s.w->exportProductionMidiTo(s.d.path(), name).ok()) out << said();
+        if (s.w->exportPlannedMidiTo(s.d.filePath(name + ".mid"), false).ok()) out << said();
+        if (s.w->exportBundleTo(s.d.path(), name + " bundle").ok()) out << said();
+        out << s.w->exportArchive(s.d.filePath(name + ".mgarchive"));
+        return out;
+    };
+    QVERIFY(s.set(pc::song()));
+    const auto open = exports(QStringLiteral("open"));
+    QCOMPARE(open.size(), 4);
+    for (const auto& line : open) QVERIFY2(!line.contains("private"), qPrintable(line));
+    QVERIFY(s.set(pc::withParts()));
+    const auto closed = exports(QStringLiteral("closed"));
+    QCOMPARE(closed.size(), 4);
+    for (const auto& line : closed) QVERIFY2(line.contains("marked private"), qPrintable(line));
+
+    const QString file = s.d.filePath("open.mid");
+    const QString before = s.w->document()->revisionToken();
+    const int asked = s.questions;
+    const auto cancelled = s.w->importMidiFile(file);  // the question is closed without an answer
+    QVERIFY(!cancelled.ok());
+    QCOMPARE(cancelled.error().code, std::string("import.cancelled"));
+    QCOMPARE(s.questions, asked + 1);
+    QCOMPARE(s.w->document()->revisionToken(), before);
+    s.watch.stop();
+    QTimer yes;
+    QObject::connect(&yes, &QTimer::timeout, &yes, [] {
+        if (auto* modal = QApplication::activeModalWidget())
+            if (auto* b = modal->findChild<QPushButton*>("importPrivateButton")) b->click();
+    });
+    yes.start(20);
+    QVERIFY(s.w->importMidiFile(file).ok());
+    yes.stop();
+    const auto marks = s.w->document()->presentPrivateMarks();
+    for (const auto& t : s.w->document()->comp().tracks) QVERIFY(isPrivatePlace(marks, t.id, 0, 1));
 }
 
 MG_QTEST_MAIN(test_private_routes, TestPrivateRoutes)
