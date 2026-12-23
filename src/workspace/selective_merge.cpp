@@ -932,9 +932,9 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
         options.missingIsGone = true;
         options.usedNumbers = highestPrivateMarkNumber(privateMarksOf(current.score).marks);
         keepPrivateMarks(incoming.score, R.score, options);
-        const auto known = privateMarksOf(current.score).marks;
+        const auto had = privateMarksOf(current.score).marks;
         for (const PrivateMark& m : privateMarksOf(R.score).marks)
-            if (std::none_of(known.begin(), known.end(), [&](const PrivateMark& k) { return k.id == m.id; }))
+            if (std::none_of(had.begin(), had.end(), [&](const PrivateMark& k) { return k.id == m.id; }))
                 out.applied.push_back("private_mark:" + m.id);
     }
     // 4. The plan is never merged. MG-4112: a side's plan is compared by the plan itself ("none" or its hash); attached or
