@@ -5,14 +5,20 @@ Merge reply (`studio branch merge --json`, ws CLI merge, MCP merge tools; the wi
 - `left_out`: as MG-4159, plus every note change outside a track or bar scope, by part `note:<id>` with the reason
   `outside_scope`; grouped summary `rest`: [{"track": <id>, "bars": "A-B", "changes": N}]. Never empty while a rest exists.
 - `partial`: true when the merge leaves a rest and is recorded with one parent (the draft stays mergeable).
-- `decided_earlier`: [{"item": key, "version": <draft version>}] kept for the target without a question.
+- `decided_earlier`: [{"item": key, "version": <draft version>}] kept for the target without a question: an earlier limited
+  merge settled it with another value than the draft's, and the draft did not change it since.
 - `earlier_partial`: [{"item": key, "reason": "left_out_by_earlier_merge", "merge": <version of that merge>}] taken on
   apply, named in the preview first.
-- `unclear`: [{"item": key, "reason": "neither_side" | "unreadable", "merge": <version>}]; each is also a conflict row.
+- `unclear`: [{"item": key, "reason": "neither_side" | "unreadable", "merge": <version>}]; an item is also a conflict row, a
+  whole merge that cannot be worked out is named `version:<merge>` and stands in `left_out` with the reason `unclear`.
 - Refusal for a missing scope: error `ws.merge.scope` (exit 2, its existing usage mapping in src/cli/studio/studio_core.cpp:237): "track 99 is not in the song" / "bars 90-95 are past the
   end (the song has 8 bars)"; nothing written.
 
   The entry with `track` 0 and empty `bars` counts what is no note: tracks, chords, sections, settings, tempo, key.
+
+The window shows these lists by track and bars ("track 2 (Bass) bar 5"); keys such as `note:57` are in the JSON reply only.
+
+A merge refused with `ws.merge.nothing` has nothing left to bring: everything of that draft version is taken or settled.
 
 Merge window only: an `earlier_partial` item is a row of its own (conflict reason `left_behind_earlier`) with the preset
 answer Take incoming; Keep current is remembered as decided. The command line and the MCP tools take these items.

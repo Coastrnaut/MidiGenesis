@@ -15,7 +15,8 @@
 - MG-508 partial acceptance: `DocumentBridge::acceptPartial` (src/workspace/document_bridge.cpp:229-246) commits one parent,
   kind Approval, scope `partial <candidate> <selection>`.
 - MG-3559: `rememberCandidate` (src/orchestration/selective_acceptance.cpp:64-77) records the candidate in merge.numbers so
-  a later merge knows its items (`takenInPart`, selective_merge.cpp:999-1024). Decision: reuse both; no new format.
+  a later merge knows its items (`takenInPart`, selective_merge.cpp:999-1024). Decision: reuse both. Since the second
+  independent reader (below) one entry of its own, merge.decided, holds what a limited merge settled.
 
 ## Callers (each gets the rule through commitMerge / stageMerge)
 
@@ -100,3 +101,29 @@ question. Under the new rule the organ is the draft's rest and arrives without a
 |---|---|---|
 | tests/core_standalone/workspace_selective_merge_check.cpp, the "again" case with `leftOut` | 1 conflict, whole track, answered take_incoming | clean; the organ equals the draft's; the strings stay |
 | tests/core_standalone/workspace_selective_merge_check.cpp, checkLeftOutTrackThenThirdVersion | 1 conflict, answered take_incoming | clean; the organ equals the draft's; the flute stays |
+
+## The second independent reader (2026-12-23, on 82553bdb34)
+
+Each finding was checked by reading; all five are real.
+
+| Finding | Where on 82553bdb34 | Cause |
+|---|---|---|
+| 1 two limited merges of one draft version, the second undone: its track never comes again, and the cleanup offers the draft | src/workspace/selective_merge.cpp:1370-1388 | what was taken is read from every one-parent merge of the history, undone or not |
+| 2 a later change on main is overwritten after main, draft, whole merge | selective_merge.cpp:1376 | the whole scope takes the draft's newest version as its base |
+| 3 "take incoming", "take base" and typed answers are asked again | src/workspace/merge_conflicts.cpp:290-295 | only "keep current" is stored |
+| 4 main's track number is read as the draft's | selective_merge.cpp:643, :1267, :1385 | the scope is stored and compared with main's numbers |
+| 7 a finished merge is asked again | selective_merge.cpp:1142-1260 | finished is judged from the notes alone |
+
+Decision: one record per limited merge in the song itself: both versions, and each settled item by the draft's number
+(plan D22). Rationale: undo, restore, branching and archives already carry the song's own entries, so the record is there
+exactly when the notes are. Alternatives:
+
+- a record in the version list instead of the song: undo and restore would need rules of their own (finding 1 again);
+- the draft as second parent plus a list of what is missing: older programs would lose the rest again;
+- a stored copy of each item's common value: larger, and it would put notes into the record.
+
+The rule was first tried on paper with a small model of songs (Python, outside the repository): random histories of two
+branches against a list of what each side knows. 180,000 histories without a difference. 300,000 more in
+which project files lose records: one fault, repaired in the rule, and one quiet case, named in plan.md, Known limits. With
+three branches that merge each other crosswise, 76 of 40,000 differed; that limit is named there too. The model proves
+the rule, not the program: that is what `core.mg4263.merge_property` is for.

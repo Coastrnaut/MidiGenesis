@@ -6,14 +6,14 @@
 
 ## Summary
 
-`ws::commitMerge` (src/workspace/selective_merge.cpp:1071-1093) records every merge with the draft as a second parent, so
-`stageMerge` (:1046) refuses the next merge of that draft as `ws.merge.nothing`, and the common version of a newer draft
-version is the merged one. The fix, approved by the lead (2026-12-23): a limited merge that leaves a rest is recorded with
-one parent, like the partial acceptance of MG-508 (`DocumentBridge::acceptPartial`, src/workspace/document_bridge.cpp:229),
-and the song remembers the draft version (merge.numbers entry, MG-3559) and the conflicts the person decided
-(`merge.decided`). The next merge then uses the old common version, sees the taken items as equal on both sides, takes
-the rest, and keeps decided items. Workspaces with an older full-parent limited merge are recognised at staging time from
-the three versions of that merge (no rewrite). The cleanup of drafts keeps any version with a rest.
+`ws::commitMerge` recorded every merge with the draft as a second parent, so `stageMerge` refused the next merge of that
+draft as `ws.merge.nothing`, and a newer draft version was compared with the merged one. A limited merge that leaves
+something behind is therefore stored with one parent (approved by the lead, 2026-12-23), like the partial acceptance of
+MG-508. One parent alone loses knowledge: nothing says any more what that merge settled. So the song itself carries one
+record per limited merge (D22): the version of both sides at that merge and the items it settled. Every later merge, in
+both directions, derives the common version of each item from the history plus these records. Workspaces with an older
+full-parent limited merge, and limited merges without a record, are worked out from their stored versions (no rewrite).
+The cleanup of drafts keeps any version that still has something left over.
 
 ## Technical Context
 
@@ -22,8 +22,9 @@ the three versions of that merge (no rewrite). The cleanup of drafts keeps any v
 **Primary Dependencies**: mg_core workspace (selective merge, merge numbers, merge action, document bridge, storage budget);
 the studio CLI and the ws CLI; the MCP song-workspace tools; the Qt merge window
 
-**Storage**: the song workspace store, unchanged format. New: one song entry `merge.decided` (JSON) in the metadata of the
-version a limited merge writes; a one-parent revision with the scope string `partial-merge <draft version> <scope>`.
+**Storage**: the song workspace store, unchanged format (no table, no schema version). The records are one entry,
+`merge.decided`, in the metadata of the song of a version; the version itself is an ordinary one-parent version with the
+scope `partial-merge <draft version> <scope>`. How older songs open: D23.
 
 **Testing**: CLI script tests `backlog.mg4263.ac01..ac06` through `midigenesis_ws` (planted faults inside); a core check
 for the storage rule and the older-workspace reconstruction (tests/workspace); the window test (mg_studio_tests,
@@ -60,7 +61,8 @@ Gate: pass. Post-design: pass.
 ```text
 src/workspace/selective_merge.cpp     # stageMerge: whole-song comparison, rest, decided, older-workspace check; commitMerge: one parent when a rest stays
 include/midigenesis/workspace/selective_merge.h  # StagedMerge gains rest, earlierPartial, unclear, decided
-src/workspace/merge_numbers.cpp, include/.../merge_numbers.h  # merge.decided read/write (version -> item key -> hash)
+src/workspace/merge_numbers.cpp, include/.../merge_numbers.h  # merge.numbers only
+include/midigenesis/workspace/merge_record.h, src/workspace/merge_record.cpp  # the record and the common version per item (D22)
 src/workspace/document_bridge.cpp     # partialMerge commit (one parent, scope "partial-merge ...")
 src/workspace/merge_action.cpp        # reply fields earlier_partial, unclear, rest; AC-4 scope check (track or bars missing)
 src/workspace/candidate_promotion.cpp # commitPromotion with a limited scope: same rule
@@ -75,6 +77,7 @@ src/cli/studio/studio_branch.cpp      # help text; exit mapping of the new scope
 tests/cli/studio/branch/merge_rest.cmake  # new: backlog.mg4263.ac01, ac02, ac04, ac05, ac06
 tests/cli/studio/branch/studio_branch_core_check.cpp  # storageCleanup
 tests/core_standalone/merge_rest_check.cpp  # new core check (storage rule, mixed chains, reconstruction, unclear, decided hash)
+tests/core_standalone/merge_rest_property_check.cpp  # made-up songs with random orders (D25)
 tests/core_standalone/workspace_storage_budget_check.cpp  # cleanup keeps a draft with a rest
 tests/gui/test_studio_merge.cpp, tests/gui/test_studio_storage.cpp  # the windows
 ```
@@ -88,9 +91,7 @@ tests/gui/test_studio_merge.cpp, tests/gui/test_studio_storage.cpp  # the window
   src/workspace/service.cpp:550-555), scope `partial-merge <draft version> <scope text>`. The draft
   version gets an entry in merge.numbers (as `rememberCandidate` does, selective_acceptance.cpp:64-77) even when no number
   changed.
-- **D3 Decided**: `merge.decided` = `{"<draft version>": {"<item key>": "<sha256 of the item's stored form>"}}`. A later
-  stage reads every entry of a version that is an ancestor of the incoming one: an item whose incoming value hash equals the
-  recorded one keeps the target's value and is listed as `decided_earlier`; otherwise it is staged as usual.
+- **D3** replaced by D22 (it kept a hash for "keep current" only, by draft version only).
 - **D4 Older workspaces**: each full-parent merge M on the target's line between the common version and the target head
   whose merge parent is a version N of that draft is checked, newest first (a chain of older limited merges is covered);
   for each such M that is not a `partial-merge`, the stage computes base0 = common version of M's first parent and N, and
@@ -115,24 +116,17 @@ tests/gui/test_studio_merge.cpp, tests/gui/test_studio_storage.cpp  # the window
 
 (setup_plan.py was not re-run: it copies the template over plan.md.)
 
-- **D9 Taken parts (fault 1, lead rule)**: every partial-merge record on the target's line whose draft version N is an
-  ancestor of the incoming version and not of the common version moves the common value of the parts it was allowed to
-  take to N's value: the common score becomes the result of merging N into the common version under the record's stored
-  scope (`partialScopeText` / `parsePartialRecord`, oldest record first). A later target edit of such a part stands; a
-  later draft edit is taken or asked. Done in 01b9b0f4e9; the old-style records of D4 still need the same (fault 1, older
-  workspaces: base0 for the parts M took must become N's value).
+- **D9** replaced by D22 (it moved a whole scope to the draft's value, so a later change on main in it could be lost).
 - **D10 Chains in older workspaces (fault 2)**: `olderPartial` walks every full-parent merge of a version of the draft,
   newest first, collects each one's rest and uses the oldest base that is needed; it never returns at the first merge.
 - **D11 Numbers in older workspaces (fault 3)**: the two comparisons of D4 get the numbers M stored in merge.numbers for N
   (KnownNumbers), so new notes of the draft keep their keys when main also added notes.
-- **D12 Removed items (fault 4)**: the fingerprint of an absent item is the fixed word `absent`, so a kept deletion is
-  decided like any other value.
+- **D12** replaced by D22 (`gone`).
 - **D13 Decisions in the rest (fault 5)**: the whole-song comparison of D1 is filtered by the earlier decisions the same
   way as the conflicts, so a draft whose only left-over items are decided counts as merged completely.
-- **D14 Limited promotion (fault 6)**: `commitPromotion` writes merge.decided like `commitMerge` (shared helper).
+- **D14 Limited promotion (fault 6)**: `commitPromotion` writes the record like `commitMerge` (shared helper).
 - Smaller points: decided items are named (`decided_earlier` as {item, version}); `earlier_partial` lists only what this
-  merge takes; an unclear item main set back is asked, not applied; the reply gets the `rest` summary; a full merge drops
-  merge.decided entries of that draft; a locked item's only answer is not stored as decided; US4 scenario 1 uses the
+  merge takes; an unclear item main set back is asked, not applied; the reply gets the `rest` summary; a locked item's only answer is not stored as decided; US4 scenario 1 uses the
   reason `left_out_by_earlier_merge`.
 
 ## Decisions of the last tasks (2026-12-23, written before any build)
@@ -149,27 +143,67 @@ tests/gui/test_studio_merge.cpp, tests/gui/test_studio_storage.cpp  # the window
   second question whose default is No. The command line gets `studio storage cleanup` (new; the window had no counterpart
   there): list, preview with `--drafts`, removal with `--confirm CODE`, and `--lose-unmerged` as the second yes.
 - **D17 Leaving out again (T020)**: the window turns each `earlier_partial` item into a question (`askLeftBehind`, reason
-  `left_behind_earlier`) whose preset answer is Take incoming. Keep current is stored in merge.decided. A complete merge
-  after an older record (`StagedMerge::afterOlderMerge`) therefore keeps the draft's merge.decided entries instead of
-  dropping them; otherwise the item would return at every merge. The command line and MCP take the items as before.
+  `left_behind_earlier`) whose preset answer is Take incoming. Keep current is stored in merge.decided, also
+  by a complete merge where the notes alone could look unfinished (`complete`, D22), so the item does not return. The command line and MCP take the items as before.
 - **D18 The song merged back into its draft (T045)**: after an older program's limited merge the draft version it joined
   is the common version, so the song's old value of a left-out item looked like a change and replaced the draft's without
   a word. `stageMerge` now runs `olderPartial` in that direction too and compares from its older base. A new-style record
   has one parent and needs nothing here. A merge that is already part of both sides is skipped, so a branch made after it
   is not asked again.
-- **D19 Undone limited merge (T046)**: a `partial-merge` record counts only while the target's current song still
-  remembers that draft version in merge.numbers; after an undo or a restore to before it the song does not, the parts it
-  took count as not taken, and a later merge brings all. An older program's record has no such mark: open, T049.
+- **D19** replaced by D22: undo or restore takes the record away together with the notes. An older program's merge has no
+  record that could go; its undo is MG-4371.
 - **D20 Partial acceptance (T016)**: `acceptSelection` refuses every preview with a conflict, so no answer exists that it
   could store. No code; the tests prove the refusal and that earlier answers survive an acceptance.
 - **D21 Export (T025, completes D6)**: every project-file writer goes through `projectTextWith` (src/core/project.cpp),
   which leaves merge.decided out; the export folder's composition.json does the same. The portable archive and backups are
   a copy of the database, and `--format json` is the stored version byte for byte (its hash is the version's score hash),
   so both hold it.
-- Known limits: after a partial acceptance (MG-508) a part the person set back on the target is taken again by a later
-  whole merge (D9 reads only `partial-merge` records; nothing is lost, the change is named in `taken`); a left-over item
-  that gets another number later is offered again; a large rest gives the window as many rows.
+
+## One record per limited merge (2026-12-23, after the second independent reader)
+
+- **D22 The record**: `merge.decided` holds a list of records (include/midigenesis/workspace/merge_record.h). A record names
+  `into` and `from`, the version of main and of the draft just before that merge, and the items it settled: taken, answered
+  in any way, or already the same on both sides. Tracks and notes are named by their numbers in `from`; an item `from` does
+  not have is listed under `gone` with the number of the song that holds the record. Items outside the scope, and
+  questions that only had "keep current" as an answer, are not in it.
+  For a settled item, `from` is the newest version both sides have seen, so it is that item's common version in every later
+  merge (`commonOfItems`); all other items keep the common version of the history. The merge then runs per item with the
+  ordinary three-way rule. Where two versions that both sides know disagree, the item is asked.
+  Why this cures the reader's faults at the root:
+  1. *Undo of the second of two limited merges of one version*: each merge has its own record in its own song. The undo
+     restores the song before it, which still holds the first record and not the second.
+  2. *A later change on main overwritten*: the base is the draft's version at the merge of that item, not one version for the
+     whole scope or for the whole draft, and the records of the other song are read too, so main merged into the draft and
+     back compares each item with what both really knew.
+  3. *Only "keep current" was remembered*: an answered item is settled whatever the answer was.
+  4. *Main's number read as the draft's*: the record uses the draft's numbers and `merge.numbers` translates them.
+  7. *A finished merge asked again*: a merge that leaves nothing open is stored with two parents, and where its
+     notes alone could look unfinished (an answer with the common or a typed value, a later change of main that stood) also with
+     `complete`; a lock flag is no difference. So the next merge says that there is nothing to merge.
+- **D23 Older records**: nothing is converted and nothing is rewritten; songs are opened by the same code as before.
+  (a) A full-parent limited merge of an old program: D4, D10, D11 as before. (b) A one-parent `partial-merge` version without a
+  record (written on this branch before D22, or its record lost through a project file): the record is worked out again
+  from its two versions, its scope text and `merge.numbers`; a version that cannot be read makes the merge `unclear`.
+  (c) The hash map D3 wrote under the same key: its items count as answered with "keep current" for that draft version,
+  and the next merge replaces the entry. (d) A program from before this feature ignores the entry, sees an ordinary version
+  with one parent, and offers the settled items again: more questions, no loss.
+- **D24 Names in the window**: the window names tracks and bars ("track 2 (Bass) bar 5"), never "note:57" (FR-004).
+- **D25 Proof that the ways are complete**: `core.mg4263.merge_property` (400 made-up songs, fixed seeds, SC-009) keeps its
+  own account of what each side knows and compares every merge with it. Limits named in its head: two branches; a new track
+  is not undone.
+
+## Known limits
+
+- Undone complete merges and undone limited merges of older programs: MG-4371.
+- A partial acceptance (MG-508) writes no record: a part the person set back is taken again later and named in `taken`.
+- A locked item kept in a merge that is otherwise complete is not offered again after unlocking.
+- Three branches that merge each other crosswise can lead to a question too many; that no change can be lost there is not
+  shown by a test.
+- An answered item that someone later sets by hand to the value main had at that merge, while main went back to the common
+  value, stays quiet, as in an ordinary three-way merge.
+- "Active track only" in the window passes main's track number; when both sides count tracks differently it can point to
+  another track of the draft. Nothing is lost; not changed here.
 
 ## Results
 
-Not built or run yet (batch Q's gate holds the machine). Filled after the build.
+Nothing written after f7bb5c324d has been built or run. Filled after the first run.
