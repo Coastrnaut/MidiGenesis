@@ -52,7 +52,7 @@ T001 → T002 → T003-T006 → T007-T008 → T009-T011 → T012; T013 after the
 
 - [X] T014 Add a `lanes export bad.mgproj --layout general-14` check to tests/cli/midi_value_limits.cmake: the four `midi_value_limited:` values and `export_drop: value_limited=4` on the error output per FR-003 (partial: the lane export prints through printMidiExportReport at src/cli/lanes_cli.cpp:388 and :457, untested)
 - [X] T015 src/export/production_midi.cpp songFileReport keeps the limited values of the written tracks, numbered as written, when muted tracks are left out (found while doing T014; core case `production`, PF-3) per FR-003 (partial)
-- [X] T016 Note keys and the track's own program through `fit` in src/midi/smf.cpp compositionToSmf (keys before the same-key check, on and off alike; limitLines without "key" for the key kind); core case `keys` with PF-1 per FR-001 and Edge Cases (missing: keys were cut to seven bits)
+- [X] T016 Note keys and the track's own program through `fit` in src/midi/smf.cpp compositionToSmf (keys before the same-key check, on and off alike; limitLines without "key" for the key kind); core case `keys` with PF-1 per FR-001 and Edge Cases (missing: keys were cut to seven bits; every way read checks the range first, so this is the last guard, Edge Cases)
 
 Read on 2026-12-22 at 65d53e3078, rows FR-001 and Edge cases re-read after T016 (written, not built or run; T013 runs it):
 
@@ -72,4 +72,4 @@ Read on 2026-12-22 at 65d53e3078, rows FR-001 and Edge cases re-read after T016 
 | US3/AC1 | as FR-004 | tests/cli/midi_value_limits.cmake:64-71; tests/core_standalone/midi_value_limits_check.cpp:157-189 |
 | Edge cases | cap :147-152; controller number and poly pressure :105-112; exit code: export() fails on a non-zero exit (midi_value_limits.cmake:40-44); bytes change only where limited: core :102 (same events with and without a report) | — |
 
-Note keys (former open point): limited and named since T016; FR-001 and Edge Cases name the ways in without a range check.
+Note keys (former open point): limited and named since T016 as the writer's last guard; Edge Cases list the ways in that check the range first and those not read.

@@ -77,11 +77,16 @@ the gated programs of fb5dd0b012 wrote for the same project.
 - A song with thousands of values out of range: at most 100 lines per file, then one line with the count of the rest.
 - A controller number out of range (for example controller 200) is limited the same way and named as the controller number.
 - Poly pressure key and value are both limited and named.
-- A note key outside 0 to 127: a loaded project refuses it (src/core/score.cpp:406), but a song changed in memory can reach the
-  writer with one, because transpositions and mutations add to the key without a range check (for example
-  src/evolution/mutation_catalog.cpp:204, src/evolution/crossover_catalog.cpp:182, src/analysis/metamorphic_relations.cpp:314).
-  The key is limited to the nearest key in range on the note-on and the note-off alike, before the same-key check, and named
-  (`note 7 key 130 at tick 0 (1.1.0) written as 127`); today's seven-bit cut would turn 130 into key 2, another note.
+- A note key or a track program outside 0 to 127. Every way into the writer read so far checks the range first: the
+  project loader (src/core/score.cpp:406), the mutations (src/evolution/mutation_catalog.cpp:57 inRange, used at :117,
+  :201, :212), the crossover (src/evolution/crossover_catalog.cpp:157 clamp, :301 song check), the metamorphic transposition
+  (src/analysis/metamorphic_relations.cpp:303-309, out of range = not applicable), the loop transposition
+  (src/core/loop_region.cpp:71-75), the listening context (src/generators/listen_context.cpp:137-138), the pipeline sequence
+  (src/generators/pipeline.cpp:480) and the motif development (src/generators/motif_develop.cpp:204-210). Not read: the chart
+  reader, AI answers and the MCP tools beyond the loader. The writer is a library function any caller can reach with a song
+  built in memory, so it still limits such a key (on the note-on and the note-off alike, before the same-key check) and the
+  program, and names them (`note 7 key 130 at tick 0 (1.1.0) written as 127`), instead of today's seven-bit cut that turns
+  key 130 into key 2. Songs from the ways above never meet it, so their files are unchanged.
 - Exit codes are unchanged: the export still succeeds; the lines are on the error output with the other export lines.
 - The written bytes of a song with an out-of-range value change only where the value was out of range (a planted
   value 200 now gives 127 instead of 72).
