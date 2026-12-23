@@ -101,12 +101,15 @@ voices, bends, timbre and pressure.
   synthesiser at its time, on the channel of its track, with its value (0 to 127).
 - **FR-002**: It MUST send each key pressure event the same way, with its key and value.
 - **FR-003**: A sound library that lacks the channel pressure or key pressure call MUST be refused with the names of the
-  missing calls, like a library that lacks any other call the player needs; nothing is played with it.
-- **FR-004**: A song without pressure events MUST give the same sound as before.
+  missing calls, like a library that lacks any other call the player needs; nothing is played with it, and the Studio
+  falls back to the oscillator and says why, as for every other refusal of the library (no silent switch).
+- **FR-004**: A song without pressure events MUST give the same sound as before: no pressure call is made, and the other
+  calls are the same in the same order.
 - **FR-005**: `midigenesis analyze` MUST be tested on the guide's MPE example (counts as in US2 scenario 1) and on a plain
   song (no `expression` key).
-- **FR-006**: Each test MUST reject its planted fault: the player that skips pressure (FR-001, FR-002) and the output
-  without the `expression` entry (FR-005).
+- **FR-006**: Each test MUST reject its planted fault: the player that skips pressure (FR-001, FR-002), a table that
+  treats the pressure calls as optional and accepts a library without them (FR-003), and the output without the
+  `expression` entry (FR-005).
 
 ### Key Entities
 
@@ -127,7 +130,8 @@ voices, bends, timbre and pressure.
 
 - The real FluidSynth library has had both calls (`fluid_synth_channel_pressure`, `fluid_synth_key_pressure`) since its
   version 2.0, and MidiGenesis refuses libraries below version 2 (kMinFluidMajor), so no library accepted today is refused
-  by FR-003. The stand-in library gets the two calls; a stand-in variant without them shows FR-003.
+  by FR-003. The stand-in library gets the two calls; the in-process table without them shows FR-003. On a real library
+  this is checked by the opt-in real FluidSynth run (label real-fluidsynth), which binds the whole table before it plays.
 - No real FluidSynth or SoundFont is needed by the tests; listening on a real library is not claimed.
 - The oscillator sound stays as it is (Background 3).
 - The CHART and the metrics read the song, not the audio of the FluidSynth player; no metric changes.
