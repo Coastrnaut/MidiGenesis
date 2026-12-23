@@ -185,6 +185,8 @@ into the MidiGenesis process.
   a pentatonic generator.
 - A process starts only after an explicit enable; invalid manifests and API versions that do not match are refused,
   and returned notes are validated.
+- An extension runs with the rights of your user account and can read your files. On Linux and macOS it starts without
+  network access; on Windows the network is not blocked. Enable only extensions you trust.
 - The installer copies the sample to `bin\extensions\sample_extension\`. In the studio, **Tools > Extensions...**
   lists the extensions found and enables one, and **Tools > Generate into selected track (extension)** runs an
   enabled extension on the selection.
@@ -582,8 +584,10 @@ into the MidiGenesis process.
 - The installer copies the sample to `bin\extensions\sample_extension\`. In the studio, **Tools > Extensions...**
   lists the extensions found and enables one, and **Tools > Generate into selected track (extension)** runs an
   enabled extension on the selection.
-- Experimental algorithms from the discovery lab run in an AppContainer/Job Object sandbox (256 MiB, 5 s
-  CPU; `test_sandbox`).
+- An extension runs with the rights of your user account and can read your files. On Linux and macOS it starts without
+  network access; on Windows the network is not blocked. Enable only extensions you trust.
+- An AppContainer/Job Object sandbox (256 MiB, 5 s CPU; `test_sandbox`) exists and is tested, but no part of the studio or
+  the command lines uses it yet.
 
 <!-- The parts below were pages of their own until 12 December 2026; their text is unchanged except for heading levels and links. -->
 

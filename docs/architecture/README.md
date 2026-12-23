@@ -616,8 +616,10 @@ There are two command layers, one for songs and one for the studio's actions.
   (`network-objects-transport-only`), and consent is granted only at the user-facing sites
   (`consent-grant-user-sites-only`) (ADR 0007). A chain for a provider that needs consent but has no way to ask is
   refused (`factory.consent_missing`). A new adapter goes into the factory, behind the same layers.
-- **Worker extensions.** Discovery only reads manifests; an extension process starts only after the person enables it,
-  and experimental generators run in an AppContainer sandbox without network, loopback or user-file access.
+- **Worker extensions.** Discovery only reads manifests; an extension process starts only after the person enables it.
+  It then runs with the rights of your user account and can read your files. On Linux and macOS it starts without network
+  access; on Windows the network is not blocked. The AppContainer sandbox (`runSandboxed`) exists and is tested, but no
+  part of the studio or the command lines uses it yet.
 
 ### Dependency rules
 

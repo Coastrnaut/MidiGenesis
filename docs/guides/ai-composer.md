@@ -36,7 +36,8 @@ the keyboard alone.
   **Reset to automatic**.
 - **AI settings** (next to the connection status) shows whether a key is stored (never the key), lets you replace,
   test or remove it, set up or remove the local model, and lists what is sent and to whom.
-- **Budgets.** Requests are limited by count, tokens, cost, time and rate. Enter your own prices; see [Cost](#cost).
+- **Budgets.** The **Create** page and the composer session limit requests by count, tokens and cost. *Generate >
+  Compose...* has fewer limits. Enter your own prices; see [Cost](#cost).
 
 The status bar always shows the connection in words (for example **AI: offline** or **AI: connected, <provider>,
 <model>**). When a provider fails, the studio says why, continues offline and offers **Retry**, which checks the same
@@ -135,9 +136,13 @@ session, or per role in the Roles panel. Changes that touch a locked track, chor
   in Provider studio (Cost and budget). A local LM Studio server is not billable.
 - **Checked on an estimate.** Limits are checked against a preflight estimate (about one token per two characters of
   input, plus the full output limit). The provider can count more input tokens, so a limit can be passed slightly.
-- **Reserve before sending.** In a workspace project every attempt first reserves its estimate in one save. If a limit
-  could be crossed, or the reservation cannot be saved, nothing is sent. After the answer, the reported usage replaces
-  the reservation.
+- **Reserve before sending.** In a workspace project the **Create** page and the composer session first reserve the
+  estimate of every attempt in one save. If a limit could be crossed, or the reservation cannot be saved, nothing is
+  sent. After the answer, the reported usage replaces the reservation.
+- ***Generate > Compose...* has fewer limits.** With Claude it checks only that the model has a price and the number of
+  requests per session. With a local server it checks no limit. It does not use the token and cost limits of the
+  provider studio, reserves nothing, and its requests are not in the cost and token view. Use the **Create** page when
+  you want a spending limit.
 - **Cost and token view** lists every attempt and the remaining caps per session, role and provider. Restarting or
   switching provider does not reset it; only an explicit renewal opens a new period.
 - **Estimates only.** Your provider's own console is the authoritative bill.
@@ -390,7 +395,10 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   the length of the text (about one token per two characters, not a count from the provider), the full output limit
   and, with a price, the cost of both. The provider can count more input tokens than the estimate (up to about 20 % more
   in the recorded MG-286 Claude run), so a limit can be passed by that much.
-- **Reserve before sending.** With a workspace project, every attempt first reserves its preflight estimate (one
+- **Where the limits hold.** The Create page and the composer session use the limits of the provider studio and the
+  reservations below. *Generate > Compose...* does not: with Claude it checks only the price and the number of requests
+  per session, with a local server nothing, and its requests are not in the cost and token view.
+- **Reserve before sending.** With a workspace project, every other attempt first reserves its preflight estimate (one
   request, the input estimate, the full output limit and, with a price, the estimated cost) in the project, in one save.
   If any session or role limit could be crossed, the attempt is not sent (`budget.persistent_refused`). If the
   reservation cannot be saved, nothing is sent either (`budget.persistent_unavailable`).
@@ -771,7 +779,10 @@ unfamiliar `sk-ant-` prefixes are accepted. In the Models panel choose **Load ke
 file. Problems are listed by line number (the key text is never shown); malformed blocks are skipped and
 the rest still loads. **Stop using key file** forgets the path.
 
-**Which key is used.** Explicit choice > first key-file account > Credential Manager key. After loading
+**Which key is used.** It depends on where you start. The **Create** page, and Vary, Regenerate and Revise with AI, use
+only the Credential Manager key; the key file and **Switch account** have no effect there. *Generate > Compose...*, the
+composer session and **Check status** use this order: explicit choice > first key-file account > Credential Manager key.
+After loading
 (and at every start) the first account is used automatically. Pick another account (or "Credential
 Manager key") in the account list and choose **Switch account** to make an explicit choice; only its
 e-mail (or `credential-manager`) and the file path are stored in the settings, never a key. Keys appear
@@ -1161,12 +1172,15 @@ own settings; for another approved server MidiGenesis cannot know its retention.
 refused plans and Claude Code's answers are kept in the song all the same; see
 [text that is kept without transcripts](privacy-security.md#text-that-is-kept-without-transcripts).
 If you enable transcripts (1 to 365 days), each
-session is stored as redacted JSON in your application data folder (`transcripts/`), entries older
-than the retention are purged, and you can delete a session or everything at any time.
+session of the provider studio is stored as redacted JSON in your application data folder (`transcripts/`). Today only
+**Check status** writes such a file. These files are not removed by themselves when the days are over: use **Delete all
+transcripts** in the provider studio, or delete the files.
 
 **No telemetry.** MidiGenesis has no telemetry and no update or usage pings. The only network client
 code is the guarded provider transport; an automated test fails if network code appears anywhere else.
-In "local only" mode a remote provider is refused before any connection (the preview shows why).
+In "local only" mode a request to the Claude API or to another remote server is refused before any connection (the
+preview shows why). Claude Code is an exception: it makes its own connection to Anthropic, and "local only" does not stop
+it. Only the network mode **Offline** does.
 
 ### Session audit and replay (MG-180)
 
@@ -1348,8 +1362,9 @@ Three rules run through the whole chapter:
   [quickstart](quickstart.md) shows the start screen, the connection dialog and every menu key.
 - **Consent first.** Before the first request to Claude (or any server on another computer) the studio says what will
   be sent, to whom and why, and records your answer. A local LM Studio model is found on the loopback address only.
-- **Budget.** Every request first reserves its worst-case cost in the song workspace, in one save, before anything is
-  sent. If a limit could be crossed, or the reservation cannot be saved, nothing is sent. Use is billed to your own
+- **Budget.** Every request of the Create page and of the composer session first reserves its worst-case cost in the song
+  workspace, in one save, before anything is sent. If a limit could be crossed, or the reservation cannot be saved,
+  nothing is sent. *Generate > Compose...* reserves nothing; see [Cost](#cost). Use is billed to your own
   key; enter your own prices (MidiGenesis ships none). Paid runs for this project also need the owner's spend cap.
 - **No silent fallback.** When AI work fails (no key, rate limit, no local model, consent declined, budget used up),
   the studio names the cause and offers **Continue offline**; the offline fallback is announced, never silent. The

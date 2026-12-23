@@ -177,8 +177,9 @@ Both transcript mechanisms are **off by default**.
 - The list shows metadata only and never decrypts. **Delete selected**, **Delete all** and **Delete expired** ask
   first. Deleting overwrites the ciphertext and never touches the music, versions, candidates, history or audit.
 
-**Older per-session files** (provider studio): redacted or encrypted files in your application data folder, kept 1 to
-365 days when enabled; you can delete one session or all.
+**Older per-session files** (provider studio): redacted files in your application data folder, written only when you set
+**Keep transcripts** to 1 to 365 days there, and today only by **Check status**. They are not removed by themselves when
+the days are over: use **Delete all transcripts** in the provider studio.
 
 **What deletion cannot reach:** backups or archives you made with transcripts included, files you copied, database
 journal pages not yet checkpointed, and anything a provider or LM Studio keeps under its own rules.
@@ -198,7 +199,9 @@ journal pages not yet checkpointed, and anything a provider or LM Studio keeps u
   `MidiGenesis/claude-api-key`, for this Windows user on this computer. Invalid keys are refused and not echoed.
 - **Key file (opt-in).** A plain-text key file with one account per block. Keep it out of git; only its path and the
   chosen account's e-mail are saved in settings.
-- **Which key is used:** your explicit choice, then the first key-file account, then the Credential Manager key.
+- **Which key is used:** the **Create** page, and Vary, Regenerate and Revise with AI, use only the Credential Manager key.
+  *Generate > Compose...*, the composer session and **Check status** use your explicit choice, then the first key-file
+  account, then the Credential Manager key.
 - **Masked and redacted.** Keys show as `sk-ant-…` plus the last four characters and are replaced by a placeholder in
   diagnostics, audit records and transcripts.
 - **Never in projects.** Keys are never written to projects, exports, archives, logs or settings.
@@ -373,9 +376,10 @@ There are two transcript mechanisms. Both are **off by default**.
   may open on another computer of that account.
 - Every control in the dialog can be reached by keyboard and has an accessible name.
 
-**Older per-session files** (provider studio sessions): redacted JSON or encrypted audit files in your application data
-folder, with a retention of 1 to 365 days when enabled; expired entries are purged and you can delete one session or
-all of them.
+**Older per-session files** (provider studio sessions): redacted JSON files in your application data folder, written only
+when you set **Keep transcripts** to 1 to 365 days, and today only by **Check status**. The studio does not remove them by
+itself when the days are over. **Delete all transcripts** in the provider studio removes all of them; to remove one,
+delete its file.
 
 **What deletion cannot reach.** Deleting in MidiGenesis does not reach copies that already exist elsewhere: earlier
 backups or archives you made with transcripts included, files you copied, journal pages of the database that have not
@@ -406,7 +410,9 @@ see the [provider privacy notice](#local-server-on-this-computer-lm-studio-and-q
   20 to 512 characters, no spaces); a rejected value is not echoed. Deleting the key takes effect at once.
 - **Key file (opt-in).** You can choose a plain-text key file with one account per block. It is plaintext at rest:
   keep it out of git and on your own computer. Only its path and the chosen account's e-mail are saved in settings.
-- **Which key is used:** your explicit choice, then the first key-file account, then the Credential Manager key.
+- **Which key is used:** the **Create** page, and Vary, Regenerate and Revise with AI, use only the Credential Manager key.
+  *Generate > Compose...*, the composer session and **Check status** use your explicit choice, then the first key-file
+  account, then the Credential Manager key.
 - **Masked and redacted.** Keys are shown as `sk-ant-…` plus the last four characters. Every loaded key is registered
   for redaction, so diagnostics, audit records and transcripts show a placeholder instead.
 - **Never in projects.** Keys are never written to projects, exports, archives, logs or settings. A start-up migration
@@ -580,8 +586,9 @@ Windows Credential Manager when you stop using Claude.
 
 **Recipient:** whatever program listens at the endpoint you configured, by default `http://127.0.0.1:1234/v1`
 (the port used in LM Studio's examples), for example LM Studio serving `qwen/qwen3.8-27b`. In "local only" mode
-MidiGenesis refuses every endpoint except loopback addresses and approved local-network profiles, but it cannot
-verify which program answers on that address.
+MidiGenesis itself refuses every endpoint except loopback addresses and approved local-network profiles, but it cannot
+verify which program answers on that address. "Local only" does not stop Claude Code, which makes its own connection to
+Anthropic; the mode **Offline** does.
 
 **What is sent:** the same request content as for Claude (instructions, brief, redacted musical summary, schema),
 over plain HTTP on the loopback interface; a server token only if you configured one.
@@ -615,7 +622,8 @@ another file to probe that one instead, or to an empty value to probe nothing.
 **What you can do:** keep Serve on Local Network off unless you need it; enable the server's authentication when it
 is reachable from other devices; leave MCP options off for the server MidiGenesis uses; review the server's own
 logging settings, turn `logSensitiveData` off there if you do not want prompt text in LM Studio's log, and clear that log
-in LM Studio when you delete work in MidiGenesis; use MidiGenesis "local only" mode to refuse remote endpoints.
+in LM Studio when you delete work in MidiGenesis; use MidiGenesis "local only" mode to refuse remote endpoints, and turn
+Claude Code off in AI settings as well if you use it.
 
 ### Approved server on another computer
 
