@@ -704,6 +704,12 @@ target_link_libraries(plan_artist_scan_check PRIVATE mg_core)
 mg_apply_flags(plan_artist_scan_check)
 add_test(NAME ai.plan_artist_scan COMMAND mg_core_tests plan_artist_scan_check)
 set_tests_properties(ai.plan_artist_scan PROPERTIES PASS_REGULAR_EXPRESSION "plan_artist_scan_check: OK" TIMEOUT 300)
+# MG-4149: where the person's private name list lies, how it is read, and that a refusal tells no other name of it.
+mg_test_program(mg_core_tests name_list_check "${CMAKE_CURRENT_LIST_DIR}/name_list_check.cpp")
+target_link_libraries(name_list_check PRIVATE mg_core)
+mg_apply_flags(name_list_check)
+add_test(NAME ai.name_list COMMAND mg_core_tests name_list_check "${CMAKE_CURRENT_BINARY_DIR}/name_list")
+set_tests_properties(ai.name_list PROPERTIES PASS_REGULAR_EXPRESSION "name_list_check: OK" TIMEOUT 300)
 
 # MG-1981: a program change by transaction rewrites the plan's INSTRUMENT in the same transaction. Qt-free.
 mg_test_program(mg_core_tests instrument_name_follows_program_check "${CMAKE_CURRENT_LIST_DIR}/instrument_name_follows_program_check.cpp")

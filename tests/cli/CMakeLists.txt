@@ -1835,6 +1835,12 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     # MG-4205 cli.mg4205.cut_privacy: after a cut plan reply, no file in the song folder holds a byte of the reply's text.
     add_test(NAME cli.mg4205.cut_privacy COMMAND mg_qt_tests studio_song_launch "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/mg4205_cut_privacy" cut)
     set_tests_properties(cli.mg4205.cut_privacy PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_launch: OK" TIMEOUT 600 ENVIRONMENT "${_mg_script_env}")
+    # MG-4149 cli.studio_song_name_list: the person's private name list with `studio song create` (refused, unreadable, private).
+    mg_test_program(mg_qt_tests studio_song_name_list cli/studio/song/name_list_check.cpp)
+    target_link_libraries(studio_song_name_list PRIVATE mg_core mg_ws_cli Qt6::Core)
+    mg_apply_flags(studio_song_name_list)
+    add_test(NAME cli.studio_song_name_list COMMAND mg_qt_tests studio_song_name_list "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/studio_song_name_list")
+    set_tests_properties(cli.studio_song_name_list PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_name_list: OK" TIMEOUT 600 ENVIRONMENT "${_mg_script_env}")
     mg_test_program(mg_qt_tests r6_studio_script_kill_census cli/studio/script/kill_census.cpp)
     target_link_libraries(r6_studio_script_kill_census PRIVATE mg_core mg_ws_cli Qt6::Core)
     mg_apply_flags(r6_studio_script_kill_census)
