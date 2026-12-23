@@ -2786,6 +2786,13 @@ target_link_libraries(midi_value_limits_check PRIVATE mg_core)
 mg_apply_flags(midi_value_limits_check)
 add_test(NAME core.midi_value_limits COMMAND mg_core_tests midi_value_limits_check)
 set_tests_properties(core.midi_value_limits PROPERTIES PASS_REGULAR_EXPRESSION "midi_value_limits_check: OK" TIMEOUT 300)
+# MG-4123 core.mg4123.fit: words fitted to a part's notes in 4/4, 3/4 and 6/8 (groups, shares, left-out names), no note
+# changed, the entry kept across save and load, one lyric event per set syllable on export and otherwise the same bytes.
+mg_test_program(mg_core_tests mg4123_lyric_fit_check core_standalone/mg4123_lyric_fit_check.cpp)
+target_link_libraries(mg4123_lyric_fit_check PRIVATE mg_core)
+mg_apply_flags(mg4123_lyric_fit_check)
+add_test(NAME core.mg4123.fit COMMAND mg_core_tests mg4123_lyric_fit_check)
+set_tests_properties(core.mg4123.fit PROPERTIES PASS_REGULAR_EXPRESSION "mg4123_lyric_fit_check: OK" TIMEOUT 300)
 # MG-2722 backlog.r8_449.ac03..ac06 (extends MG-830): import.key_untrusted and import.duplicate_note on import, with proofs of
 # the key approximation report, the provenance mark and plan fields. ac01..ac02 are in the proposed split.
 mg_test_program(mg_core_tests mg2722_import_trust_check core_standalone/mg2722_import_trust_check.cpp)
