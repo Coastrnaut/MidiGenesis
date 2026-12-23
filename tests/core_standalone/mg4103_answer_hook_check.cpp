@@ -1,0 +1,163 @@
+// MG-4103 T004: the coordinator hands each tools-off answer's proposals to the caller before the next request is sent.
+//   good, good, failure: the proposals of the answers before the failure were handed over before the next request
+//   a reason from the caller ends the run as failed (orch.coord.keep) and nothing more is sent
+// The model is a scripted stand-in (a mock, not a real model). Qt-free, no network.
+#include "mg_test_main.h"
+#include <cstdio>
+#include <memory>
+#include <optional>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/parser.h"
+#include "midigenesis/orchestration/coordinator.h"
+#include "midigenesis/orchestration/state.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+namespace {
+using namespace mg;
+using namespace mg::orch;
+
+const char* kSong =
+    "MGL 1\nCOMPOSITION \"Answer hook\"\nPPQ 96\nTEMPO 110\nKEY A_MINOR\nMETER 4/4\n"
+    "SECTION VERSE 8 BARS { TYPE VERSE; ENERGY 0.4 }\nSECTION CHORUS 8 BARS { TYPE CHORUS; ENERGY 0.8 }\n"
+    "SECTION OUTRO 8 BARS { TYPE OUTRO; ENERGY 0.3 }\nHARMONY main { Am | F | C | G }\n"
+    "TRACK LEAD { ENGINE contour_arch; ROLE LEAD }\nTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER A1..A2 }\n"
+    "TRACK DRUMS { ENGINE drums_rock; ROLE DRUMS }\nTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER A3..E5 }\n";
+
+std::unique_ptr<CompositionState> makeState() {
+    auto parsed = mgl::parseText(kSong);
+    if (!parsed.document) return nullptr;
+    mgl::Project p;
+    p.plan = *parsed.document;
+    auto compiled = mgl::compile(p.plan);
+    if (!compiled.composition) return nullptr;
+    p.score = *compiled.composition;
+    return std::move(CompositionState::create(std::move(p)).state);
+}
+
+// MOCK: answers every request; with failAt, that request (1-based) fails as an overloaded provider.
+class Scripted : public ai::ModelProvider {
+public:
+    int failAt = 0;
+    std::vector<std::string>* events = nullptr;
+    int sent = 0;
+    std::string name() const override { return "answer-hook-mock"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override {
+        auto c = ai::claudeCapabilities();
+        c.kind = ai::ProviderKind::Mock;
+        c.remote = false;
+        return c;
+    }
+    ai::StructuredResponse send(const ai::StructuredRequest&) override {
+        ++sent;
+        if (events) events->push_back("send " + std::to_string(sent));
+        ai::StructuredResponse r;
+        r.isMock = true;
+        r.providerName = name();
+        r.usage.reported = true;
+        r.usage.inputTokens = 100;
+        r.usage.outputTokens = 10;
+        if (sent == failAt) {
+            r.ok = false;
+            r.failure = ai::makeFailure(ai::FailureKind::Overloaded, "mock.overloaded", "the scripted provider is overloaded");
+            return r;
+        }
+        r.ok = true;
+        r.text = R"({"commentary":"Scripted answer.","form":[],"narrative":[]})";
+        r.stopReason = ai::StopReason::EndTurn;
+        return r;
+    }
+};
+
+struct Run {
+    SessionStatus status = SessionStatus::Idle;
+    std::string error;
+    int sent = 0;
+    std::vector<std::string> events;  // "send N" and "keep <role> <ids>" in the order they happened
+    std::set<std::string> handed;     // proposal ids handed to the caller
+    std::set<std::string> collected;  // proposal ids the run collected (every proposal of the session)
+    std::size_t waiting = 0;          // staged at the end
+};
+
+Run session(int failAt, int refuseAtHook, bool planted) {
+    Run out;
+    auto st = makeState();
+    if (!st) return out;
+    Scripted model;
+    model.failAt = failAt;
+    model.events = &out.events;
+    SessionConfig cfg;
+    cfg.provider = &model;
+    int hooks = 0;
+    if (!planted)
+        cfg.keepAnswer = [&](const std::string& role, const Snapshot& base, const std::vector<SessionProposal>& answer) -> std::optional<std::string> {
+            std::string ids;
+            for (const auto& p : answer) {
+                ids += " " + p.id;
+                out.handed.insert(p.id);
+            }
+            out.events.push_back("keep " + role + ids + " at sequence " + std::to_string(base.sequence));
+            if (++hooks == refuseAtHook) return std::string("the scripted store refuses the answer");
+            return std::nullopt;
+        };
+    Coordinator c(*st, cfg);
+    out.status = c.run();
+    out.error = c.error();
+    out.sent = model.sent;
+    for (const auto& p : c.proposals()) out.collected.insert(p.id);
+    out.waiting = st->pending().size();
+    return out;
+}
+
+void print(const char* what, const Run& r) {
+    std::printf("%s: %s, %d request(s), %zu handed, %zu collected, %zu waiting%s%s\n", what, sessionStatusName(r.status).c_str(), r.sent,
+                r.handed.size(), r.collected.size(), r.waiting, r.error.empty() ? "" : "; ", r.error.c_str());
+    for (const auto& e : r.events) std::printf("  %s\n", e.c_str());
+}
+
+// Every proposal the run collected was handed over before the end.
+std::string judgeHanded(const Run& r) {
+    if (r.collected.empty()) return "the run collected no proposal";
+    for (const auto& id : r.collected)
+        if (!r.handed.count(id)) return "proposal " + id + " was not handed over";
+    return {};
+}
+}  // namespace
+
+MG_TEST_MAIN(mg4103_answer_hook_check) {
+    // 1. good, good, failure (the third request fails): the answers before it are handed over before it is sent.
+    const Run g = session(3, 0, false);
+    print("good, good, failure", g);
+    CHECK(judgeHanded(g).empty());
+    std::size_t sendThree = g.events.size(), firstKeep = g.events.size();
+    for (std::size_t i = 0; i < g.events.size(); ++i) {
+        if (g.events[i] == "send 3") sendThree = i;
+        if (g.events[i].rfind("keep ", 0) == 0 && firstKeep == g.events.size()) firstKeep = i;
+    }
+    CHECK(sendThree < g.events.size() && firstKeep < sendThree);  // stored before the failing request was sent
+
+    // 2. The caller cannot store the first answer: the run ends failed, nothing more is sent, nothing waits.
+    const Run refused = session(0, 1, false);
+    print("refused", refused);
+    CHECK(refused.status == SessionStatus::Failed);
+    CHECK(refused.error.find("orch.coord.keep") != std::string::npos);
+    int sendsBeforeKeep = 0;
+    for (const auto& e : refused.events) {
+        if (e.rfind("keep ", 0) == 0) break;
+        ++sendsBeforeKeep;
+    }
+    CHECK(refused.sent == sendsBeforeKeep);
+    CHECK(refused.waiting == 0);
+
+    // 3. Planted record: a run without the hook hands nothing over; the judge must name it.
+    const Run none = session(0, 0, true);
+    CHECK(!judgeHanded(none).empty());
+    std::printf("mg4103_answer_hook_check: OK (planted record rejected: %s)\n", judgeHanded(none).c_str());
+    return 0;
+}

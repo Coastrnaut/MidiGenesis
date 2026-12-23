@@ -425,6 +425,7 @@ backlog.mg3485.ac02	same test, same sources, runs in test-release	yes
 backlog.mg3524.ac01	same test, same sources, runs in test-release	yes
 backlog.mg3524.ac02	same test, same sources, runs in test-release	yes
 backlog.mg4048.ac01_answers_kept_core	same test, same sources, runs in test-release	yes
+backlog.mg4103.ac03_hook_core	same test, same sources, runs in test-release	yes
 backlog.mg_1604.release_velocity_is_named	same test, same sources, runs in test-release	yes
 backlog.mg_2526.ac01_planted	same test, same sources, runs in test-release	yes
 backlog.mg_2526.ac01_revision_link	same test, same sources, runs in test-release	yes

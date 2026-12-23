@@ -20,10 +20,12 @@
   run's error and ends it as failed before the next role
   (done as `SessionConfig::keepAnswer`, the config type's real name; it also receives the run's base snapshot, which the
   scratch scoring of research R6 needs, and returns the reason as `std::optional<std::string>`; error code orch.coord.keep)
-- [ ] T004 [P] Core check tests/core_standalone/mg4103_answer_hook_check.cpp (scripted provider good, good, failure; the
+- [X] T004 [P] Core check tests/core_standalone/mg4103_answer_hook_check.cpp (scripted provider good, good, failure; the
   hook sees two answers before the third send; a hook error after the first answer stops before the second send);
   register it in tests/orchestration (or the matching CMakeLists) as backlog.mg4103.ac03_hook_core with a sorted row in
   tests/governance/gate_core_step/core-step-dropped-tests.tsv
+  (registered in tests/task_runs.cmake beside the MG-2975 coordinator check; also a planted record without the hook,
+  which the judge must reject)
 
 ## Phase 3: User Story 1 - kept when a later role fails (P1)
 

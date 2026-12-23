@@ -55,6 +55,13 @@ foreach(entry ac01_proposal_windows:windows ac02_invalid_proposals:invalid ac03_
     set_tests_properties(backlog.mg_2975.${name} PROPERTIES PASS_REGULAR_EXPRESSION "coordinator_limits_check: ${mode} OK" TIMEOUT 300)
 endforeach()
 
+# MG-4103: the coordinator hands each tools-off answer's proposals to the caller before the next request.
+mg_test_program(mg_core_tests mg4103_answer_hook_check core_standalone/mg4103_answer_hook_check.cpp)
+target_link_libraries(mg4103_answer_hook_check PRIVATE mg_core)
+mg_apply_flags(mg4103_answer_hook_check)
+add_test(NAME backlog.mg4103.ac03_hook_core COMMAND mg_core_tests mg4103_answer_hook_check)
+set_tests_properties(backlog.mg4103.ac03_hook_core PROPERTIES PASS_REGULAR_EXPRESSION "mg4103_answer_hook_check: OK" TIMEOUT 300)
+
 # MG-3110: a song from a brief names the words of the brief that had no effect.
 mg_test_program(mg_core_tests unused_brief_words_check core_standalone/unused_brief_words_check.cpp)
 target_link_libraries(unused_brief_words_check PRIVATE mg_core)
