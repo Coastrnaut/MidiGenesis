@@ -20,6 +20,7 @@
 #include "midigenesis/ai/privacy_summary.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/localserver.h"
+#include "midigenesis/qt/payload.h"
 
 using namespace mg;
 using namespace mg::qt;

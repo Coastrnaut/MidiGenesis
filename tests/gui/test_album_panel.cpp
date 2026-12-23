@@ -7,6 +7,10 @@
 // name the plan's 110 and the difference; the panel's message after adding names it too. The same album stored in its form
 // from before MG-4154 (no song values) shows the song's 114 read from its song and "plan unknown". Planted faults: the
 // lines as they were shown before (the plan's 110 as the track's value) are rejected by the same checks.
+// Before the Qt headers: Qt defines the word "slots", which album.h uses as a name.
+#include "midigenesis/composer/album.h"
+#include "midigenesis/workspace/album_store.h"
+
 #include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QDir>
@@ -22,8 +26,6 @@
 #include "accessible_naming.h"
 #include "album_panel.h"
 #include "document.h"
-#include "midigenesis/composer/album.h"
-#include "midigenesis/workspace/album_store.h"
 
 #ifndef MG_WS_EXE
 #error "MG_WS_EXE must name midigenesis_ws"
