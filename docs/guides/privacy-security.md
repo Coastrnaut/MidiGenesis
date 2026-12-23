@@ -156,7 +156,7 @@ the text without saying so.
 | Where | What is kept | Who controls it |
 |---|---|---|
 | Your workspace project | Musical work, candidates, decisions and budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and refused plans | You |
-| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. It is not in the song and stays when you delete the song | You |
+| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
 | The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent and one record per call, without the text of requests or answers | You |
 | Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
 | A local model server | Whatever the server's settings keep | You, through the server's settings |
@@ -177,7 +177,8 @@ Transcripts are off by default, but some text is kept all the same. It is plain 
   **Show refused plan**.
 - **Your words for AI Regenerate, AI Vary and AI Revise** are kept in the song with the record of the action.
 - **Refused answers.** For Vary, Regenerate and Revise with AI, the notes of a refused answer and the reason are kept.
-- **Claude Code.** Every answer is kept as a file in your application data folder, not in the song; see the next section.
+- **Claude Code.** Every answer is kept as a file in your application data folder. Parts of an answer, such as the chart, can also be
+  in the song; see the next section.
 
 
 ### Claude Code (subscription)
@@ -224,7 +225,7 @@ window before **Send** says so.
 **Offline** and **Local only** in the studio do not stop a song batch that was started from the command line; it goes on
 sending to Anthropic. To stop it, run `factory stop` with its run folder.
 
-**What is kept.** The answers are kept in your Windows user account, not in the song. SONG-ID is the internal id of the song:
+**What is kept.** The answers are kept as files in your Windows user account. SONG-ID is the internal id of the song:
 
 ```text
 %APPDATA%\MidiGenesis\MidiGenesis Studio\claude-cli\projects\SONG-ID\provider\claude-cli
@@ -240,7 +241,18 @@ sending to Anthropic. To stop it, run `factory stop` with its run folder.
 
 They stay when you delete the song. No setting turns them off, and they have no expiry date. Delete the files yourself when
 you do not need them; the song does not change. An archive (`.mgarchive`), a backup and a copy of the song folder do not hold
-them.
+these files.
+
+**What the song itself holds.** Parts of an answer are also stored in the song, some of them before you accept them:
+
+- When you apply a new song, the song keeps the chart of the answer word for word. When the answer is only a chart, without the
+  lines BEGIN CHART and END CHART, that is the whole answer.
+- When you let the AI write a song from a brief with **Write**, two things are stored at once in a draft of the song: its chart, and
+  the brief it was written from (also when the AI filled it in). Of a brief of 12 KB or more only a fingerprint is stored.
+- A changed section is stored in the song before you apply it. Discarding it takes it off the list of candidates; the song's
+  history keeps it.
+
+These parts are in every archive, backup and copy of the song.
 
 **Imported songs.** When the song came from a MIDI file or a song text, the tab **AI verbs** asks before each send whether you have
 the right to send it. The answer is **No** unless you choose **Yes**. A yes is written to `send-rights.jsonl` with the time and
@@ -509,7 +521,7 @@ API keys go only in the request header, never in the body. Audio, MIDI and proje
 | Where | What | Who controls it |
 |---|---|---|
 | Your workspace project | Musical work, candidates, decisions, budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and refused plans | You |
-| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. It is not in the song and stays when you delete the song | You |
+| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
 | The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent and one record per call, without the text of requests or answers | You |
 | Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
 | A local model server on this computer | Whatever that server's own settings keep | You, through the server's settings |
