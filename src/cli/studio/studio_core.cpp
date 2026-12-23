@@ -790,6 +790,11 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 const CommandRow* named = registry.match(p.words);
                 if (named && !named->details.empty()) out << host.program << " studio " << named->name << "\n" << named->summary << "\n\n" << named->details;
                 else out << usageText(host, registry);
+                out.flush();  // MG-4363 FR-011: the help page too is never lost silently
+                if (!out) {
+                    err << "error: studio.io.stdout: standard output could not be written\n";
+                    return exitCodeFor("studio.io.stdout");
+                }
                 return kExitOk;
             }
             // MG-684: the machine-readable catalog of the registration table (one envelope, command "help"); no song opens.
