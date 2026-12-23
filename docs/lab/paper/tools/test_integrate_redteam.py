@@ -1,4 +1,4 @@
-"""Self-check of integrate.py and build_sources.py on made-up records, each with planted faults; no files written.
+"""Self-check of integrate.py, build_sources.py and citation_health.py on made-up records, each with planted faults; no files written.
 usage: python -I docs/lab/paper/tools/test_integrate_redteam.py
 """
 import os
@@ -6,6 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_sources  # noqa: E402
+import citation_health  # noqa: E402
 import integrate  # noqa: E402
 
 
@@ -83,6 +84,16 @@ def test_lost_counts():
     before = [{"reason": "C99-R1", "work_key": "a", "counted": True}, {"reason": "C99-R1", "work_key": "b", "counted": False}]
     assert integrate.no_longer_counted(before, before) == []
     assert integrate.no_longer_counted(before, [{**before[0], "counted": False}, before[1]]) == [("C99-R1", "a")]
+
+
+def test_citing_flags():
+    whole = {"year": 2026, "venue": "V", "doi": "10.1/a"}
+    good = {"count_total": 1, "fetched": 1, "recent": [whole]}
+    assert citation_health.citing_flags(good, 2026) == []
+    assert citation_health.citing_flags({"count_total": 0, "fetched": 0, "recent": []}, 2026) == []
+    assert len(citation_health.citing_flags({"count_total": 4, "fetched": 0, "recent": []}, 2026)) == 1
+    planted = {"count_total": 2, "fetched": 2, "recent": [whole, {"year": 2027, "venue": None, "doi": ""}]}
+    assert len(citation_health.citing_flags(planted, 2026)) == 3  # a future year, no venue, no DOI
 
 
 def test_register_tables():
@@ -179,6 +190,7 @@ def main():
     test_lost_counts()
     test_paper_status()
     test_register_tables()
+    test_citing_flags()
     test_search_text()
     d = {
         "claim_contrary": [{"work_key": "arxiv:1", "title": "T1", "stance": "mixed"}],
