@@ -28,6 +28,22 @@ login's first write replaces the first login's record. Research (check of c1605f
 login A's suspected model reply stops A's reads; login B reads and replaces the file; A's next run reads and sends a
 song although nobody cleared the stop. A's failure count is lost in the same way.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run; each answer is the recommended option, recorded as a reversible lead decision.
+
+- Q: Do usage reads of different logins still take turns on one machine, or may they run at the same time? → A: They
+  still take turns (one machine-wide turn, MG-3773); only the state is kept per login.
+- Q: What may a person do when a state file cannot be read? → A: Check the named file and then repair or remove it; the
+  program never repairs, replaces or removes it on its own, and the message says so.
+- Q: Does a factory run that is refused with `cli.usage.state_unreadable` stop for good or keep asking? → A: It pauses
+  like the folder limit (MG-4108): the waiting run asks again at its usual interval, and each time no read starts until
+  the file can be read again, so a repaired file lets it go on without a restart.
+- Q: Is the takeover of the previous file recorded? → A: Yes, as one line in the share folder's start log ("state taken
+  over from midigenesis-claude-usage-shared-v3.json"), with the login's 16 hex digits and no figure.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A stop of one login survives another login's reads (Priority: P1)
@@ -131,7 +147,8 @@ folder: the 60 lanes make exactly 1 read between them, the second login 1 read.
   be written, renamed or removed.
 - **FR-004**: When a login has no own state file and the previous program's file cannot be read as a usage state
   (cannot be opened, damaged, another schema, or no login named), every usage read of that login MUST be refused with
-  the code `cli.usage.state_unreadable` and a message naming the file and what a person can do; no read starts. A file
+  the code `cli.usage.state_unreadable` and a message naming the file and what a person can do (check it, then repair or
+  remove it); no read starts; a waiting factory run asks again at its usual interval. A file
   that names another login MUST be ignored for this login.
 - **FR-005**: When a login's own state file exists but cannot be read as that login's state (after retries for up to 2
   seconds), every usage read of that login MUST be refused with `cli.usage.state_unreadable`, no read starts, and the
@@ -141,7 +158,7 @@ folder: the 60 lanes make exactly 1 read between them, the second login 1 read.
 - **FR-007**: The clearing command MUST clear the folder stop in the login's own file only; with an unreadable state it
   MUST clear nothing and return `cli.usage.state_unreadable`.
 - **FR-008**: The share folder's start log MUST name the login by the same 16 hex digits on each line, and nothing
-  else about the account.
+  else about the account; a takeover of the previous file MUST be logged as one line there.
 - **FR-009**: A reading taken from a song reply's rate-limit event MUST be written into the replying login's own file
   only, and MUST NOT be written when that file cannot be read.
 
