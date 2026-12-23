@@ -76,6 +76,7 @@ A box is ticked only when the code was compiled and the named test ran. Until th
 - [ ] T030 Apply the planted fault, build, run, see one failure for each route class, take it out again, build and run; save both logs
 - [ ] T031 Run on the last commit: the tests of the changed folders and all of `policy.*`, `docs.*`, `governance.*`, `ux.*`, `cli.*parity*`, `ai.untrusted_text_boundary`, `core.r7_linux_build_*`, `core.shell_settings`, `test_keyboard_action_map`, the capability and the audit checks; compare the consent texts, the usage guard and the network rules with main: no difference (FR-015)
 - [ ] T032 Run the factory's tests and compare the bytes of the stored plans (SC-004)
+- [ ] T034 [US4] Say in a role's song summary when the value of a constraint was shortened: `src/orchestration/context_compression.cpp`, the page, and tests in `tests/unit/test_orch_context.cpp` and `tests/ai/privacy/never_cut_check.cpp`; planted fault without the remark (FR-018)
 - [ ] T033 Restore `.specify/feature.json` to the content of main
 
 ## Dependencies

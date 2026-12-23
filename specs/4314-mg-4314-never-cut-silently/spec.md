@@ -73,8 +73,8 @@ was booked.
 **Acceptance Scenarios**:
 
 1. **Given** a text one byte over the limit, **When** the person sends it over any route of the list, **Then** the provider
-   gets no request, no reservation, cost, counted call or open call record exists, and the result carries the code
-   `privacy.text_too_long`.
+   gets no request, no reservation, cost, counted call or open call record exists, and the result carries the route's code
+   (FR-002).
 2. **Given** the same refusal, **When** the person reads the message, **Then** it names the size, the limit, that nothing was
    sent, and one thing to do.
 3. **Given** a tab **AI verbs** without consent for this song, **When** the text is over the limit, **Then** the refusal comes
@@ -141,8 +141,11 @@ The provider window, the payload view, the privacy summary and the public pages 
 - **FR-001**: On every route of the list, each message of a request MUST go out with all bytes that are left after private
   data was replaced, or the whole request MUST be refused before the send.
 - **FR-002**: The refusal MUST carry the code `privacy.text_too_long`, and its message MUST name the size, the limit, that
-  nothing was sent, and one thing the person can do.
-  The batch of the provider window keeps the code of its own refusals (`batch.privacy_refused`) and gives the same message.
+  nothing was sent, and one thing the person can do. Three routes have a code of their own, listed in
+  [contracts/refusal.md](contracts/refusal.md): Claude Code (`cli.request_too_large`, R3) and the plan of
+  `studio critique s5a` (`studio.critique.plan_too_long`, R12), each with its own message, and the batch of the provider
+  window (`batch.privacy_refused`, R14), which gives the same message as `privacy.text_too_long`. A Composer role's own,
+  smaller limit for its first request (8,192 bytes, R9 to R11) refuses before this one, with the role's own words, as before.
 - **FR-003**: After this refusal the provider MUST have received no request, and nothing may be booked: no reservation, no
   cost, no counted call, no open call record.
 - **FR-004**: The limit MUST be 400,000 bytes for one message on every route that had 20,000 bytes. Routes with a limit of
@@ -151,7 +154,8 @@ The provider window, the payload view, the privacy summary and the public pages 
 - **FR-005**: The limit MUST count bytes. A message of exactly the limit goes out; one more byte is refused.
 - **FR-006**: A message that the check for private data cannot read because of its length (over 8 MiB) MUST be refused with
   the same code and never be replaced by a remark.
-- **FR-007**: Requests of 20,000 bytes or less per message MUST go out byte for byte as before. The bytes of the song factory
+- **FR-007**: Requests of 20,000 bytes or less per message MUST go out byte for byte as before, except for the remark of
+  FR-018. The bytes of the song factory
   and of approved plans MUST NOT change, and the stored payload hash MUST keep its meaning: the hash of the payload that the
   action made, before private data is replaced.
 - **FR-008**: The tab **AI verbs** with the Claude API MUST check the size before it asks for consent, reserves money or opens
@@ -178,6 +182,10 @@ The provider window, the payload view, the privacy summary and the public pages 
   `docs/guides/ai-composer.md` (the layers of a request, privacy) and `docs/cli/README.md` (`studio critique s5a` and its
   exit codes).
 
+- **FR-018**: The song summary for a role MUST say when it shortened the value of a constraint (over 120 bytes): beside the
+  value stands its full size, `shortened_from_bytes`. The value itself stays as it was, and a value of 120 bytes or less has
+  no such remark.
+
 ### Key Entities
 
 - **Message**: a text with a place in the request (instructions, turn, tool answer) and a size.
@@ -193,7 +201,7 @@ The provider window, the payload view, the privacy summary and the public pages 
 - **SC-002**: On every route of the list, a text one byte over the limit leads to 0 requests and 0 bookings.
 - **SC-003**: With the old limit of 20,000 bytes put back, at least one test for each route class fails.
 - **SC-004**: For texts of 20,000 bytes or less, and for the song factory's stored plans, 0 bytes of the requests differ from
-  before.
+  before, except for the remark of FR-018 in a role's song summary.
 - **SC-005**: No public page and no text in the program says that a text for an AI is cut on the way without a remark.
 
 ## Assumptions
@@ -206,7 +214,8 @@ The provider window, the payload view, the privacy summary and the public pages 
   the full size inside the text is an open decision for the owner of the prompts.
 - Replacing private data after the text was shown is another matter (MG-4303, MG-4338) and stays as it is.
 - A context that is limited on purpose and says so inside its text (notes of a role context, a limited song context) is not
-  a silent cut and stays as it is.
+  a silent cut and stays as it is. The one limit of such a context that did not say so, the value of a constraint, says so now
+  (FR-018).
 - A local server whose context length is unknown can shorten the text by itself. The program cannot see that. The existing
   check with a known context length stays.
 - The next batch reaches main before this feature. Its public page describes the cut in more detail; those sentences are
