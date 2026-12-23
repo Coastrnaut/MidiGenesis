@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Check that MG-3947 (`compilePlan` over the open song in `src/gui/composer_session.cpp`) is on this branch and its tests pass
+- [x] T001 Check that MG-3947 (`compilePlan` over the open song in `src/gui/composer_session.cpp`) is on this branch and its tests pass
 
 ## Phase 2: Foundational
 
@@ -34,8 +34,8 @@
 
 ## Phase 5: Polish
 
-- [ ] T011 Build and run `ctest -R "ai_song_flow|llm_song_plan|llm_plan|composer_session"`, results in `specs/4043-mg-4043-lock-check-before-paid-plan/evidence/results.md`
-- [ ] T012 Plant and take back both failures of quickstart.md (SC-004, SC-005), results in `specs/4043-mg-4043-lock-check-before-paid-plan/evidence/results.md`
+- [x] T011 Build and run `ctest -R "ai_song_flow|llm_song_plan|llm_plan|composer_session"`, results in `specs/4043-mg-4043-lock-check-before-paid-plan/evidence/results.md`
+- [x] T012 Plant and take back both failures of quickstart.md (SC-004, SC-005), results in `specs/4043-mg-4043-lock-check-before-paid-plan/evidence/results.md`
 
 ## Dependencies
 

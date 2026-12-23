@@ -18,7 +18,7 @@ Each row was judged by reading the code and the assertion. Whether the tests pas
 | SC-002 | as FR-002 | `lockedSongRefusesTheStart`: 3 cases, both forms | met |
 | SC-003 | as FR-007 | `songWithoutLocksSendsTheSameBytes` | met |
 | SC-004 | as FR-008 | `lockSetDuringTheSession` | met |
-| SC-005 | none, it is about the tests | planted fault 3947a in results.md | met when results.md shows it |
+| SC-005 | none, it is about the tests | planted fault 3947a in results.md | met |
 | AC-1 | as FR-001, FR-005 | `sessionKeepsTheLocksOfTheSong`; every request at the fake provider was told of the locks | met |
 | AC-2 | as FR-002, FR-003 | `lockedSongRefusesTheStart` | met |
 | AC-3 | as FR-008 | `lockSetDuringTheSession` | met |

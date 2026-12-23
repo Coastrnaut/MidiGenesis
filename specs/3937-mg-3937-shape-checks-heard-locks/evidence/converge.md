@@ -13,9 +13,9 @@ Each row was judged by reading the code and the assertion. Whether the tests pas
 | SC-001 | as FR-001 | `shapeCases`: tempo, pedal and expression, no file | met |
 | SC-002 | as FR-004 | `shapeCases`: earlier bars, another track, a lock on notes only | met |
 | SC-003 | none | the earlier tests of the three commands are unchanged and pass (results.md) | met |
-| SC-004 | none, it is about the tests | planted faults 3937a to 3937c in results.md | met when results.md shows them |
+| SC-004 | none, it is about the tests | planted faults 3937a to 3937c in results.md | met |
 | AC-1 | as FR-001 | `shapeCases` | met |
 | AC-2 | as FR-004 | `shapeCases` | met |
-| AC-3 | the two commands change no key and no controller themselves, so only a planted change can show it | planted faults 3937b and 3937c: refused with the check, written with the old comparison | met when results.md shows them |
+| AC-3 | the two commands change no key and no controller themselves, so only a planted change can show it | planted faults 3937b and 3937c: refused with the check, written with the old comparison | met |
 | AC-4 | as FR-002, FR-003, FR-005 | same tests | met |
 | AC-5 | as FR-006 | same | met |
