@@ -116,6 +116,7 @@ void TestStreamingClaude::idleTimeoutDiscardsPartialOutput() {
     QCOMPARE(r.failure.code, std::string("provider.stream_idle"));
     QVERIFY(r.text.empty());
     QCOMPARE(preview, QString("partial"));  // it was only ever a preview
+    QCOMPARE(r.refusedText, std::string("partial"));  // MG-4260 FR-033: shown to the person, never used
     QVERIFY2(t.elapsed() < 3000, qPrintable(QString::number(t.elapsed())));
 }
 
@@ -137,6 +138,7 @@ void TestStreamingClaude::cancellationMidStream() {
     QVERIFY(!r.ok);
     QCOMPARE(r.failure.kind, FailureKind::Cancelled);
     QVERIFY(r.text.empty());
+    QVERIFY(r.refusedText.rfind("xxx", 0) == 0);
     QVERIFY2(t.elapsed() < 1500, qPrintable(QString::number(t.elapsed())));
     QVERIFY(srv.chunksWritten < 100);
 }
@@ -168,6 +170,7 @@ void TestStreamingClaude::errorEventInStream() {
     QCOMPARE(r.failure.kind, FailureKind::Overloaded);
     QVERIFY(r.failure.retryable);
     QVERIFY(r.text.empty());
+    QCOMPARE(r.refusedText, std::string("Hel"));
 }
 
 void TestStreamingClaude::earlyCloseIsIncomplete() {
@@ -179,6 +182,7 @@ void TestStreamingClaude::earlyCloseIsIncomplete() {
     QVERIFY(!r.ok);
     QCOMPARE(r.failure.code, std::string("stream.incomplete"));
     QVERIFY(r.text.empty());
+    QCOMPARE(r.refusedText, std::string("cut off"));
 }
 
 void TestStreamingClaude::httpErrorBeforeStreaming() {
@@ -311,6 +315,7 @@ void TestStreamingClaude::streamedStopReasonsAreNormalized() {
         QVERIFY(!r.ok);
         QCOMPARE(r.failure.kind, FailureKind::ContextExhausted);
         QVERIFY(r.text.empty());
+        QCOMPARE(r.refusedText, std::string("partial"));
     }
     {
         MockHttpServer srv;

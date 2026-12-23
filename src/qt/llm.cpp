@@ -435,7 +435,7 @@ std::optional<mg::ai::ProviderFailure> transportFailure(const GuardedHttpResult&
         return makeFailure(r.decision.code == "net.offline" ? FailureKind::Offline : FailureKind::PolicyRefused, r.decision.code.toStdString(),
                            r.decision.reason.toStdString());
     if (r.cancelled) return makeFailure(FailureKind::Cancelled, "provider.cancelled", "cancelled");
-    if (r.idleTimedOut) return makeFailure(FailureKind::Timeout, "provider.stream_idle", "no data received from the stream in time; partial output discarded");
+    if (r.idleTimedOut) return makeFailure(FailureKind::Timeout, "provider.stream_idle", "no data received from the stream in time; the answer is not complete");
     if (r.timedOut) return makeFailure(FailureKind::Timeout, "provider.timeout", "timeout after " + std::to_string(r.timeoutMs) + " ms");
     if (r.tooLarge) return makeFailure(FailureKind::MalformedResponse, "response.malformed", "response too large", r.status);
     if (r.status >= 300 && r.status < 400) {

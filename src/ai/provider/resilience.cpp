@@ -147,6 +147,7 @@ bool looksLikeContextExhaustion(std::string_view message) {
 StructuredResponse normalizeResponse(StructuredResponse r) {
     if (r.ok && r.stopReason == StopReason::ContextWindowExceeded) {
         r.ok = false;
+        r.refusedText = std::move(r.text);  // MG-4260 FR-033: the part that came is shown, never used
         r.text.clear();
         r.toolCalls.clear();
         r.failure = makeFailure(FailureKind::ContextExhausted, "context.exhausted",

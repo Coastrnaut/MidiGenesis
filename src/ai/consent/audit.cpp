@@ -312,6 +312,7 @@ AuditTranscript keptTranscript(const StructuredRequest& req, const StructuredRes
     AuditTranscript t;
     t.request = redactedRequestText(req, policy);
     t.responseText = redactSurfaceText(r.text, policy);
+    t.partText = redactSurfaceText(r.refusedText, policy);
     // MG-4171: tool calls are redacted like the text, and the flag covers everything a replay serves back (the text and
     // the tool calls). Request redaction shows by its markers in `request` and does not set it.
     bool callsAltered = false;
@@ -327,7 +328,7 @@ AuditTranscript keptTranscript(const StructuredRequest& req, const StructuredRes
 }
 
 std::string keptAnswerText(const AuditTranscript& t) {
-    std::string s = t.responseText;
+    std::string s = t.responseText.empty() ? t.partText : t.responseText;
     for (const auto& c : t.toolCalls) {
         if (!s.empty() && s.back() != '\n') s += "\n";
         s += "tool_call " + c.name + " " + c.id + ": " + c.input.dump() + "\n";
@@ -336,7 +337,7 @@ std::string keptAnswerText(const AuditTranscript& t) {
 }
 
 bool exchangeHasText(const StructuredRequest& req, const StructuredResponse& resp) {
-    if (!req.system.empty() || !resp.text.empty() || !resp.toolCalls.empty()) return true;
+    if (!req.system.empty() || !resp.text.empty() || !resp.refusedText.empty() || !resp.toolCalls.empty()) return true;
     for (const auto& t : req.turns)
         if (!t.text.empty() || !t.toolCalls.empty() || !t.toolResults.empty()) return true;
     return false;

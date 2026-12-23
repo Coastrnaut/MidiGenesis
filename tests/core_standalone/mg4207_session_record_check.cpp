@@ -120,6 +120,13 @@ int keptTextIsRedactedAndAnswerHasToolLines() {
     CHECK(answer.find("Placed the notes for") == 0);
     CHECK(answer.find("tool_call place_notes call_1: ") != std::string::npos);
     CHECK(answer.find("C4") != std::string::npos);  // the music stays
+    // MG-4260 FR-033: an answer that broke off is kept as far as it came, redacted, and a replay doesn't serve it as an answer.
+    ai::StructuredResponse broken;
+    broken.failure = ai::makeFailure(ai::FailureKind::MalformedResponse, "stream.incomplete", "ended early");
+    broken.refusedText = "CHART v1 for " + kMail;
+    const auto part = ai::keptTranscript(req, broken, policyNamingTheAccount());
+    CHECK(part.responseText.empty());
+    CHECK(ai::keptAnswerText(part).find("CHART v1 for ") == 0 && holdsNoPlanted(ai::keptAnswerText(part)));
     // Fault: an exchange with no text at all still gets an (empty) transcript.
     CHECK(ai::exchangeHasText(req, resp));
     ai::StructuredRequest bare;

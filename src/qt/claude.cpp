@@ -370,6 +370,7 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
     if (auto f = transportFailure(res)) {
         auto r = failedResponse(*this, *f);
         r.requestId = headerRequestId;
+        r.refusedText = accumulator.arrivedText();  // MG-4260 FR-033: a stream that broke, stalled or was stopped
         return scrub(std::move(r));
     }
     auto header = [&](const char* n) { auto it = res.headers.find(n); return it == res.headers.end() ? QByteArray() : it->second; };

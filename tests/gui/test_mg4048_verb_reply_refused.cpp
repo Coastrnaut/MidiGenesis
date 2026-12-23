@@ -81,9 +81,9 @@ public:
     QString backendName() const override { return "memory (test)"; }
 };
 
-enum class Reply { CutOff, HiddenCharacter };
+enum class Reply { CutOff, HiddenCharacter, BrokenStream };
 std::string replyText(Reply kind) {
-    if (kind == Reply::CutOff) return "CHART (mock) secret-words-of-the-re";
+    if (kind != Reply::HiddenCharacter) return "CHART (mock) secret-words-of-the-re";
     std::string whole = "CHART (mock) secret-words-of-the-reply";
     return whole.insert(6, "\x07");
 }
@@ -97,6 +97,12 @@ public:
         std::lock_guard<std::mutex> l(m_);
         ++calls_;
         ai::StructuredResponse out;
+        if (kind_ == Reply::BrokenStream) {  // as the adapter gives it: a failure, and the part that came apart from `text`
+            out.isMock = true;
+            out.failure = ai::makeFailure(ai::FailureKind::MalformedResponse, "stream.incomplete", "the stream ended early");
+            out.refusedText = replyText(kind_);
+            return out;
+        }
         out.ok = true;
         out.isMock = true;
         out.model = kServed;
@@ -218,6 +224,7 @@ class TestMg4048VerbReplyRefused : public QObject {
 private slots:
     void cutOffReplyNotUsed() { sendOnce(Reply::CutOff, "route.api.reply_cut_off"); }
     void chainRefusedReplyKept() { sendOnce(Reply::HiddenCharacter, "response.encoding"); }
+    void partOfABrokenStreamIsShown();
 
 private:
     void sendOnce(Reply kind, const char* code);
@@ -251,6 +258,25 @@ void TestMg4048VerbReplyRefused::sendOnce(Reply kind, const char* code) {
     QVERIFY2(leaked.isEmpty(), qPrintable(leaked.join(QStringLiteral(", "))));
     qInfo("mg4048 verb route: %s kept as %s, 1 request, usage 100/1000, served %s; status: %s", kind == Reply::CutOff ? "cut-off reply" : "hidden character",
           code, kServed, qPrintable(status));
+}
+
+// MG-4260 FR-033: the stream broke off. What came is shown and kept in the window like a cut answer, it is no result, and nothing
+// is sent again. Planted fault: the adapter's part never reaches the panel.
+void TestMg4048VerbReplyRefused::partOfABrokenStreamIsShown() {
+    Studio s(Reply::BrokenStream);
+    QVERIFY(s.open());
+    const std::string head = s.svc->snapshot("main").value().revision.id.str();
+    QVERIFY(s.panel->confirmSend());
+    QVERIFY(QTest::qWaitFor([&s] { return !s.panel->busy(); }, 10000));
+    QTest::qWait(200);
+    QCOMPARE(s.adapter->calls(), 1);
+    QCOMPARE(s.panel->keptReplyText().toStdString(), replyText(Reply::BrokenStream));
+    const QString status = s.panel->statusText();
+    QVERIFY2(status.contains(QStringLiteral("stream.incomplete")) && status.contains(QStringLiteral("nothing is resent")) && status.endsWith(kOnlyHere), qPrintable(status));
+    QCOMPARE(s.svc->snapshot("main").value().revision.id.str(), head);
+    QCOMPARE(QString::fromStdString(lastClose(s.d.path())["code"].asString()), QStringLiteral("stream.incomplete"));
+    const QStringList leaked = filesHolding(s.d.path(), kWords);
+    QVERIFY2(leaked.isEmpty(), qPrintable(leaked.join(QStringLiteral(", "))));
 }
 
 MG_QTEST_MAIN(test_mg4048_verb_reply_refused, TestMg4048VerbReplyRefused)
