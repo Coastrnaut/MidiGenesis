@@ -7,7 +7,8 @@ Planted faults (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4399-*.patch):
 
 | Patch | Fault | Fails |
 |---|---|---|
-| no-retry | a save of the song doesn't try again | savedWithTheSong, savedAfterAnEdit |
+| no-retry-at-save | a save of the song doesn't try again | savedAfterAnEdit, closingAsksWithoutAPlaceToSave |
+| no-retry-button | Edit > Retry save doesn't try the answer again | savedWithTheSong |
 | only-same-version | no store after the song has moved on | savedAfterAnEdit |
 | close-silent | the window doesn't ask | closingAsks |
 | close-no-try | the close asks without trying first | closingSavesFirst |
