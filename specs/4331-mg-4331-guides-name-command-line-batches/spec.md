@@ -18,6 +18,17 @@ The guides say it with this sentence:
 > **Offline** and **Local only** in the studio do not stop a song batch that was started from the command line; it goes on sending to Anthropic. To
 > stop it, run `factory stop` with its run folder.
 
+## Clarifications
+
+### Session 2026-12-23
+
+No person was asked by this session. Each answer is the careful and reversible default.
+
+- Q: One sentence everywhere, or a wording for each guide? → A: The same sentence in all three, so that they can't drift apart (FR-001).
+- Q: Does the sentence name a way to stop such a batch? → A: Yes, `factory stop`; the exception alone would leave the person without help (SC-004).
+- Q: Does the tooltip in the program change? → A: No, texts of the guides only; it is reported (FR-005).
+- Q: Does `studio critique` belong to the exception? → A: No. It follows a stored **Offline**, and its section says so (Edge Cases).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A person who wants to stop everything finds the exception (Priority: P1)
@@ -76,6 +87,7 @@ A batch from the command line runs as before, whichever mode is stored in the st
 - **SC-001**: 3 of 3 guides hold the sentence in the named place.
 - **SC-002**: With each of the 2 modes stored, 1 of 1 songs is sent to the stand-in, the same as without a stored mode.
 - **SC-003**: 0 changed files of the program.
+- **SC-004**: After `factory stop` 0 further songs start.
 
 ## Assumptions
 
