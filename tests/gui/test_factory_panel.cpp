@@ -350,6 +350,37 @@ void TestFactoryPanel::songsNotesDecisionsPicks() {
     QCOMPARE(rows->item(3, 4)->text(), QStringLiteral("clean; from several replies"));
     QCOMPARE(rows->item(0, 4)->text(), QStringLiteral("clean"));
 
+    // MG-4253: drum rows that were filled with rests: counted in the song's row, each named in the notes field, also for a
+    // song that has no notes yet; the newest scores count. Planted fault: the remarks left out of the event or the row.
+    const auto scores = [&](const char* folder, JsonArray remarks) {
+        auto e = ev("step");
+        e.data = JsonObject{{"attempt", 1}, {"name", "scores"}, {"input_sha256", kHash}, {"output_sha256", kHash2}};
+        if (!remarks.empty()) e.data["remarks"] = std::move(remarks);
+        QVERIFY(appendEvent((run / "cells" / folder).string(), e).ok());
+    };
+    const std::string row9 = "chart.count.bar_steps: line 9: the drum row stops inside a bar: 36 steps, bars here have 16; filled with 12 rests to 3 bars";
+    const std::string row12 = "chart.count.bar_steps: line 12: the drum row stops inside a bar: 33 steps, bars here have 16, 1 step over (maybe a miscount); "
+                              "filled with 15 rests to 3 bars";
+    song(run / "cells" / "005", "Fifth", 5, "");
+    song(run / "cells" / "006", "Sixth", 6, "delivered");
+    song(run / "cells" / "007", "Seventh", 7, "delivered");
+    scores("005", {Json(row9)});
+    scores("006", {Json(row9), Json("another remark"), Json(row12)});
+    scores("007", {Json(row9)});
+    scores("007", {});  // a later attempt without such a row
+    panel.refreshSongs();
+    QCOMPARE(rows->rowCount(), 7);
+    QCOMPARE(rows->item(4, 4)->text(), QStringLiteral("clean; 1 drum row filled with rests"));
+    QCOMPARE(rows->item(5, 4)->text(), QStringLiteral("clean; 2 drum rows filled with rests"));
+    QCOMPARE(rows->item(6, 4)->text(), QStringLiteral("clean"));
+    rows->selectRow(4);
+    QVERIFY2(panel.notesText().contains(QStringLiteral("factory.notes_state")) && panel.notesText().contains(QString::fromStdString(row9)),
+             qPrintable(panel.notesText()));
+    rows->selectRow(5);
+    QVERIFY2(panel.notesText().contains(QString::fromStdString(row9)) && panel.notesText().contains(QString::fromStdString(row12)) &&
+                 panel.notesText().count(QStringLiteral("chart.count.bar_steps")) == 2,
+             qPrintable(panel.notesText()));
+
     // a record that does not check clean offers only Open record folder
     put(run / "cells" / "002" / "reply.txt", "changed\n");
     panel.refreshSongs();
