@@ -180,15 +180,28 @@ item("D18b", "a use whose steps lie outside the bar plays nothing; the only rema
      "past": chart(E + sec(2, "1 q\n2:17-20 q\n1-2 f\n").replace("1-2 f", "1 f")), "back": chart(E + sec(2, "1,f\n").replace("1,f", "1 q\n2:9-5 q\n1 f")),
      "other": chart(E + K + sec(2, "1 q\n2:17-20 q\n1 f\n1-2 k\n")), "zero": chart(E + sec(2, "1 q\n2:0-4 q\n1 f\n")), "ctl": chart(E + sec(2, "1 q\n2:1-4 q\n1 f\n"))},
      lambda r: not [x for k in ("past", "back", "other") for x in r[k].at(SEQ) if x > 16] and all(r[k].says("no notes start in bar 2") for k in ("past", "back")) and not r["other"].says("no notes start") and r["zero"].m.sha == r["ctl"].m.sha,
-     lambda r: r["past"].rc != 0 or r["other"].says("warning"), lambda r: [x for x in r["ctl"].at(SEQ) if x > 16] == [17, 18, 19, 20])
+     lambda r: r["past"].rc != 0, lambda r: [x for x in r["ctl"].at(SEQ) if x > 16] == [17, 18, 19, 20])
 G9 = "PAT a SEQ\nG X--- ---- ---- ---- : C2\n"
 item("E9b", "the warning's own advice works: BAR 1 before the control, or the control above the notes", {
      "a": chart(G9 + "BAR 1\nSWELL 1 20 > 100 8\n" + sec(1, "1 a\n")), "ctl": chart("PAT a SEQ\nSWELL 1 20 > 100 8\nG X--- ---- ---- ---- : C2\n" + sec(1, "1 a\n"))},
      lambda r: r["a"].m.sha == r["ctl"].m.sha and not r["a"].says("chart.control.outside"), lambda r: r["a"].m.sha == r["ctl"].m.sha and not r["a"].says("chart.control.outside"), lambda r: len(r["ctl"].c(SEQ)) > 5)
+# third set, written after the second results
+item("D9b", "a longer bar 1 gives the warning when a later bar is shorter; without a shorter bar none", {
+     "a": chart(D9 + sec(4, "METRE 1 5/4\nMETRE 4 3/4\n1-4 a\n")), "long": chart(D9 + sec(4, "METRE 1 5/4\n1-4 a\n")), "ctl": chart(D9 + sec(4, "METRE 4 3/4\n1-4 a\n"))},
+     lambda r: r["a"].says("pattern a has bars") and not r["long"].says("pattern a has bars"), lambda r: not r["a"].says("pattern a has bars"), lambda r: not r["ctl"].says("pattern a has bars"))
+item("D19b", "over with skip= while a drum plays: no remark at all", {
+     "a": chart(D19 + K + sec(4, "1-4 a\n1-4 b over skip=2,4\n1-4 k\n")), "ctl": chart(D19 + K + sec(4, "1-4 a\n1-4 b over\n1-4 k\n"))},
+     lambda r: r["a"].at(SEQ) == [1, 33] and not r["a"].says("no notes start"), lambda r: r["a"].says("no notes start"), lambda r: len(r["ctl"].n(SEQ)) == 4)
+item("E5b", "PART: kit= is read for drums only, open= for a guitar or without program=, pan= always", {
+     "kit": part("program=81 kit=loud"), "open": part("program=81 open=loud"), "pan": part("program=81 pan=loud"), "openonly": part("open=loud"),
+     "drums": chart("PAT k mine\nkick X...\n" + sec(1, "1 k\n"), extra="PART mine drums kit=loud\n"), "guitar": chart("PAT g mine\nM C2 16\n" + sec(1, "1 g\n"), extra="PART mine guitar program=30 open=loud\n"),
+     "ctl": chart("PAT k mine\nkick X...\n" + sec(1, "1 k\n"), extra="PART mine drums kit=16\n")},
+     lambda r: r["kit"].rc == r["open"].rc == 0 and all(r[k].rc and r[k].says("cannot read this line") for k in ("pan", "openonly", "drums", "guitar")),
+     lambda r: bool(r["kit"].rc and r["open"].rc), lambda r: r["ctl"].rc == 0)
 # the same charts as funk, without a CHART line, as the funk sheet sends them: SEQ -> SYNB, ARP -> FX, LEAD stays, BASS stays
 FUNK_TRACK = {SEQ: 9, ARP: 27, LEAD: 22, BASS: 8, KICK: 1, SNARE: 2}
 for no, what, ch, *tests in list(ITEMS):
-    if no in ("D5", "D5b", "D8", "D9", "D13", "D14", "D18", "D18b", "D19", "E7", "E9b", "E10"):
+    if no in ("D5", "D5b", "D8", "D9", "D13", "D14", "D18", "D18b", "D19", "D19b", "D9b", "E7", "E9b", "E10"):
         ITEMS.append((no + "-funk", what, {k: b.replace("CHART 3\n", "").replace("SEQ", "SYNB").replace("ARP", "FX") for k, b in ch.items()}, *tests))
 
 def text_of(no, key, body):
@@ -205,6 +218,13 @@ def run(job):
                        cwd=folder, env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
     msg = (r.stdout + r.stderr).replace(folder, "")
     return tag, no, key, again, R(r.returncode, msg, Midi(f + ".mid") if os.path.exists(f + ".mid") else None, no.endswith("-funk"))
+def check(job):
+    """`midigenesis_ws studio chart check`: the severity and code of each finding, with its line"""
+    tag, no, key = job; f = f"{OUT}{tag}-1/{no}-{key.replace('+--', '-')}.mgchart"
+    r = subprocess.run([BINS[tag].replace("midigenesis.exe", "midigenesis_ws.exe"), "studio", "chart", "check", f, "--dialect", "funk" if no.endswith("-funk") else "industrial", "--json"],
+                       capture_output=True, text=True, timeout=60, cwd=f"{OUT}{tag}-1/", env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
+    try: return job, sorted("%s %s (line %d)" % (x["severity"], x["code"], x["line"]) for x in json.loads(r.stdout)["result"]["findings"])
+    except Exception: return job, ["cannot be read: rc %d %s" % (r.returncode, r.stdout[:200] + r.stderr[:200])]
 def judge(fn, r):
     try: return bool(fn(r))
     except Exception as e: return "%s: %s" % (type(e).__name__, e)
@@ -215,13 +235,15 @@ if __name__ == "__main__":
     got = {}
     with ThreadPoolExecutor(4) as pool:
         for tag, no, key, again, r in pool.map(run, jobs): got[tag, no, key, again] = r
+        checks = dict(pool.map(check, [j[:3] for j in jobs if j[4] == 1]))
     same = lambda a, b: (a.rc, a.msg, a.m and a.m.sha) == (b.rc, b.msg, b.m and b.m.sha)
     print("exports", len(jobs), "| twice equal:", all(same(got[t, n, k, 1], got[t, n, k, 2]) for t, n, k, a in got))
     print("two programs differ in:", sorted({(n, k) for t, n, k, a in got if not same(got["1996", n, k, 1], got["5a4c", n, k, 1])}) or "nothing")
+    print("their chart checks differ in:", [k[1:] for k, v in checks.items() if k[0] == "1996" and v != checks[("5a4c",) + k[1:]]] or "nothing")
     for no, what, ch, read, text, control, _ in ITEMS:
         r = {k: got["1996", no, k, 1] for k in ch}
         print(f"\n## {no} {what}\n   as read: {judge(read, r)} | as the text says: {judge(text, r)} | control: {judge(control, r)}")
-        for k in ch: print(f"   [{k}] rc {r[k].rc} :: " + r[k].msg.strip().replace("\n", " / "))
+        for k in ch: print(f"   [{k}] rc {r[k].rc} :: " + r[k].msg.strip().replace("\n", " / ") + "\n      check: " + ("; ".join(checks["1996", no, k]) or "no finding"))
         if no in sys.argv[1:]:
             for k in ch:
                 if r[k].m: print("  ", k, {n: {q: x[q][:24] for q in ("notes", "bends", "cc", "prog") if x[q]} for n, x in r[k].m.tr.items() if x["notes"] or x["bends"] or x["cc"]})
