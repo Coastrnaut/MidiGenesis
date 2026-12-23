@@ -20,6 +20,22 @@ before the send, with a named code and a plain message, with nothing booked and 
 - **Booked**: a reservation, a cost, a counted call or an open call record.
 - **Refused before the send**: the request does not reach the provider, and nothing is booked.
 
+## Clarifications
+
+### Session 2026-12-23
+
+The answers are documented defaults; the reasons and the rejected choices are in [research.md](research.md), section 4.
+
+- Q: Does the limit stay at 20,000 bytes with a refusal, or does it rise? → A: It rises to 400,000 bytes, the highest limit of
+  the Claude Code route.
+- Q: Is the size counted before or after private data is replaced? → A: After, because that text goes out.
+- Q: What happens to budgets that are kept outside the provider's own layers (roles, campaigns, repeats)? → A: They ask first
+  whether the request would be refused, and reserve nothing if so.
+- Q: Does the tool loop's own limit of 16,000 bytes for a tool answer change? → A: No byte that is sent changes; the loop's
+  record gets the full size.
+- Q: What does `studio critique s5a` do with a plan over its 48,000 bytes? → A: It refuses the plan, because its consent text
+  promises at most this length.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A long song goes out whole (Priority: P1)
@@ -139,8 +155,9 @@ The provider window, the payload view, the privacy summary and the public pages 
   action made, before private data is replaced.
 - **FR-008**: The tab **AI verbs** with the Claude API MUST check the size before it asks for consent, reserves money or opens
   a call record.
-- **FR-009**: Actions that reserve money before the send (song batches of a campaign, a repeat after a pause) MUST check the
-  size before the reservation, or MUST release it as not sent.
+- **FR-009**: Every budget that reserves money, tokens or calls outside the provider's own layers (the shared budget of
+  parallel roles, the output budget of a role, a campaign of stored briefs, a repeat after a failure) MUST check the size
+  before the reservation. A count of calls or requests MUST NOT include the refused request.
 - **FR-010**: The tool loop's own rule for long tool answers (16,000 bytes, then "...") MUST NOT change a byte that is sent.
   The record of the loop MUST hold the full size of each answer that was shortened, so that the cut is not silent there.
 - **FR-011**: The person MUST see the refusal's message, not only its code, in the tab **AI verbs**, in **Compose with AI**,
