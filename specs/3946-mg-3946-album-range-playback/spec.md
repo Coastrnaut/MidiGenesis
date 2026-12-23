@@ -15,7 +15,8 @@ refused with a message; offscreen test."
 Autonomous run (lead's standing rule: recommended option taken, recorded here, reversible).
 
 - Q: What does the boundary list show before the person selects a track? → A: One line, "Select an album track to list
-  its boundaries."; nothing is chosen for the person and nothing plays.
+  its boundaries."; nothing is chosen for the person and nothing plays. (Lead, 2026-12-23: that also holds when a list gets
+  the focus, by Tab or when the window opens. The arrow keys, Home, End, Enter and a click choose and play as below.)
 - Q: Does every change of the selected boundary row play, including moving through the rows with the arrow keys? → A:
   Yes: selecting a row (click or keyboard) plays it; Enter on the selected row plays it again from its start.
 - Q: Which clock decides the range's end? → A: The core play range's own times: the length is its end time minus its

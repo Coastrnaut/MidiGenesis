@@ -34,6 +34,7 @@
 
 - [X] T010 Re-read FR-001..FR-007 against src/gui/album_panel.cpp; confirm tests/gui/test_album_panel.cpp needs no change (it reads only `albumTrackList`, the commands and the export) (SC-004)
 - [ ] T011 Combined build of MG-3940..3946 (fresh configure for the new test, build token, `-j 5`, targets per quickstart.md) and offscreen run of `test_album_range_playback` and `test_album_panel` through the test token with `--timeout 900`
+- [ ] T012 The focus alone chooses no track and no boundary row (spec, Clarifications; found by the reading of 2026-12-23): `ChosenRowList` in src/gui/album_panel.cpp; slot `focusChoosesNothing` in tests/gui/test_album_range_playback.cpp with a plain list as the planted fault, and `rowsMatchTheCoreReport` reads the "no track" line in the open window with the focus (written; one-file checks only, not run)
 
 ## Dependencies
 
