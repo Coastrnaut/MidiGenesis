@@ -53,17 +53,13 @@ const std::vector<AllowEntry>& realAllowlist() {
         {"cmake/msvc_env.cmake", {"shell-command"}, Kind::Permanent, "",
          "local Ninja builds: loads the MSVC x64 developer environment from vcvars64.bat, which only cmd can run; "
          "Windows-only by nature (the product is native Windows MSVC)"},
-        {"tests/evidence/kit/records.cmake", {"shell-command"}, Kind::Permanent, "",
-         "MG-1506 link cases: a Windows folder junction (cmd /c mklink /J) is the only folder link that needs no special "
-         "right; CMake's file(CREATE_LINK SYMBOLIC) needs Developer Mode or elevation there. Inside if(WIN32); other "
-         "platforms use file(CREATE_LINK)"},
-        {"tests/evidence/run_preflight/run_preflight.cmake", {"shell-command"}, Kind::Permanent, "",
-         "run-preflight L2 sealed-path case: the same Windows folder junction (cmd /c mklink /J) as the MG-1506 link "
-         "cases, so the sealed check is tested through a link without Developer Mode or elevation. Inside if(WIN32); "
-         "other platforms use file(CREATE_LINK)"},
+        {"tests/evidence/folder_link.cmake", {"shell-command"}, Kind::Permanent, "",
+         "the one folder link of the evidence tests (MG-1506 link cases, the run-preflight sealed-path case, MG-1324): a "
+         "Windows folder junction (cmd /c mklink /J) needs no special right; CMake's file(CREATE_LINK SYMBOLIC) needs "
+         "Developer Mode or elevation there. Inside if(CMAKE_HOST_WIN32); other platforms use file(CREATE_LINK)"},
         {"tests/evidence/record_scan/not_clean.cmake", {"shell-command"}, Kind::Permanent, "",
-         "MG-1324 record-scan cases that only Windows has: a file that another program holds without sharing (a PowerShell "
-         "script, because CMake cannot hold a file open) and a folder junction (cmd /c mklink /J). Both inside if(WIN32)"},
+         "MG-1324 record-scan case that only Windows has: a file that another program holds without sharing (a PowerShell "
+         "script, because CMake cannot hold a file open). Inside if(WIN32)"},
     };
     return list;
 }

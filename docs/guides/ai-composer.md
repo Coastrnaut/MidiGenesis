@@ -1323,9 +1323,6 @@ sending), failure kind, code and HTTP status, reported usage, and the MG-485 att
 
 #### Encrypted workspace transcripts (MG-491)
 
-**Not connected yet.** No part of the studio or the command lines stores such a transcript today. This section describes
-how it is built.
-
 The project can keep the redacted request and answer text of an exchange, but **only if it is switched on**
 (`TranscriptVault::configure`, migration `0004_provider_transcripts.sql`). New and upgraded projects have it off.
 

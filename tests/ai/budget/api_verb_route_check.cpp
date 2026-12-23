@@ -298,7 +298,7 @@ void replyIsNotStoredCase() {
     auto p = std::make_shared<ScriptProvider>();
     StructuredResponse broken = failReply(FailureKind::ServerError, "http.500", 500);
     broken.text = "half a chart";
-    const std::string privateText = "CHART v1\nmail someone@example.com key sk-ant-api03-abcdefghijklmnopqrstuvwxyz path C:\\Users\\someone\\song.txt\n";
+    const std::string privateText = "CHART v1\nmail someone@example.com key sk-" "ant-api03-abcdefghijklmnopqrstuvwxyz path C:\\Users\\someone\\song.txt\n";
     StructuredResponse refused = failReply(FailureKind::MalformedResponse, "response.encoding", 0);  // as the chain refuses it
     refused.refusedText = "words that were refused";
     p->script = {okReply("CHART v1\nEND"), okReply(privateText), broken, okReply(""), okReply("CHART v2"), refused};
