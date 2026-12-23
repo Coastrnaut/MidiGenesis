@@ -227,6 +227,12 @@ private slots:
     }
 
     // SC-003: a plan the provider made, and a song with no provider configured, post no fallback notice.
+    // Reader finding (q-read-saving.md): a request refused on this computer before it was sent (here a MOCK in the
+    // adapter's place stands in for the local budget layer: budget.requests, no HTTP status) is not counted as sent,
+    // on either route; claudeFailureAnnounced and localFailureAnnounced count the one that was sent.
+    void claudeRefusedLocallyNotCounted() { refusedLocallyNotCounted(false); }
+    void localRefusedLocallyNotCounted() { refusedLocallyNotCounted(true); }
+
     void noNoticeOnSuccess() {
         QTemporaryDir d;
         MainWindow w(opts(d));
@@ -251,6 +257,30 @@ private slots:
             QVERIFY(!w.statusBar()->currentMessage().contains("made offline"));
         }
         QCOMPARE(planFallbackNotices(w).size(), std::size_t(0));
+    }
+
+private:
+    void refusedLocallyNotCounted(bool local) {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        std::atomic<int> reached{0};
+        installFailing(w, ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.requests",
+                                          "requests limit 0 (used 0, this attempt up to 1): not approved, nothing was sent"),
+                       reached);
+        if (local) readyForLocal(w.models());
+        else readyForClaude(w.models());
+        w.setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+        const int id = local ? w.composeWithLocalLlm("ambient at 70 bpm in C major, 1 minute", 3) : w.composeWithProvider("ambient at 70 bpm in C major, 1 minute", 3);
+        QVERIFY(id > 0);
+        QVERIFY(w.jobs()->waitFor(id, 60000));
+        QVERIFY(composeShown(w));
+        QCOMPARE(w.jobs()->state(id), QString("done"));
+        QCOMPARE(reached.load(), 1);  // the one request, refused before it was sent
+        const auto notes = planFallbackNotices(w);
+        QCOMPARE(notes.size(), std::size_t(1));
+        QVERIFY2(has(notes[0], "budget.requests") || has(notes[0], "requests limit"), notes[0].c_str());
+        QVERIFY2(has(notes[0], "0 request(s)") && !has(notes[0], "1 request(s)"), notes[0].c_str());
+        qInfo("mg4051 %s refused locally: 1 MOCK refusal, 1 notice: %s", local ? "local" : "claude", notes[0].c_str());
     }
 };
 
