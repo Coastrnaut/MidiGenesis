@@ -7,6 +7,24 @@
 "marked pair not reflagged; claimed reprise still checked against notes": codex-wave-010:200, CX016-0037, CX016-0097.
 Cluster draft DRAFT-07b "Mark an intended reprise" (docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered by the agent with the recommended option under the owner's standing rule for routine, reversible choices.
+
+- Q: How does the person add or remove a mark? → A: A new command `studio album reprise` with `--mark` (and the two
+  passages as `--from TRACK:PART:A-B --to TRACK:PART:A-B`, optional `--note`) or `--unmark N` (the mark's 1-based
+  number), plus `--base TOKEN` like the other album writes; without `--mark`/`--unmark` it lists the marks.
+- Q: Who may change the marks? → A: Only the person (or the system), as for every album change; an assistant is refused
+  with the album's existing code (`ws.album.not_permitted`).
+- Q: When does a mark cover a flag? → A: A span flag is covered when its two spans are on the mark's two parts and each
+  lies inside the mark's bars; a whole-song flag is covered only under the Edge Case rule (all spans covered and the
+  whole value under the threshold after masking).
+- Q: What does "the passages really share the material" mean, exactly? → A: Compared alone, the two marked passages
+  reach the span threshold of the representation that raised the flag (the guard's own span comparison); anything less
+  is "not_in_notes".
+
 ## Background: what exists on main
 
 - `studio album duplicates` (MG-746) compares every pair of album songs, whole and per track span, in three
@@ -92,9 +110,10 @@ every marked pair from the mark alone.
   their canonical bytes and hash.
 - **FR-003**: The person MUST be able to add and remove a mark; each change is one new album revision with a reason,
   through the album's normal single-writer checks (stale base refused, assistants refused).
-- **FR-004**: For a marked pair, the guard MUST mask the notes of the two marked passages, compare again, and report
-  the mark "honoured" only when the pair's flags are no longer raised after masking and the masked passages really
-  shared material (their own span comparison reaches the span threshold).
+- **FR-004**: For a marked pair, the guard MUST report the mark "honoured" only when (a) the two marked passages,
+  compared alone, reach the span threshold of the representation that raised the flag, and (b) after masking the notes
+  of both passages, the pair's covered flags are no longer raised. Then the covered flags are listed under the mark and
+  the pair's verdict is taken from its remaining flags.
 - **FR-005**: A mark whose passages do not share the material MUST be reported "not_in_notes", the pair MUST keep the
   verdict it has without the mark, and the span the guard located (track and bars) MUST be named when there is one.
 - **FR-006**: A mark on an unflagged pair MUST be reported "unused"; a mark naming a missing track MUST be reported
