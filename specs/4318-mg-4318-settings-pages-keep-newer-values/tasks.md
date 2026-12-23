@@ -65,3 +65,7 @@ depend on each other. T013 needs that commit, T014 to T017 need all fixes. No ta
 
 One commit with the tests, then one commit per page in the order of the stories. Story 1 alone already repairs the four saves that were
 found first.
+
+## Phase 8: Convergence
+
+- [ ] T019 Extend newer_account_used in tests/gui/test_mg4318_settings_keep_newer.cpp: a key file stored by another program stays and its accounts are used after another change in the Models panel per US2/AC2 (partial)
