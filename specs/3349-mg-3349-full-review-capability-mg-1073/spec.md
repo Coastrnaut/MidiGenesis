@@ -17,7 +17,7 @@
 ### Session 2026-12-23
 
 - Q: What are melody and accompaniment? → A: Reversible lead default, for the lead to confirm: the melody is every track whose role is Lead; the accompaniment is every other track (drums included).
-- Q: What are timing and contour changes? → A: Among changed melody notes, a timing change is one whose start or length changed, a contour change one whose pitch changed. A note with both counts in both, and the text says "a note can count in both". A velocity-only change is in neither and stays only in the changed total.
+- Q: What are timing and contour changes? → A: Among changed melody notes, a timing change is one whose start or length changed, a contour change one whose pitch changed. A note with both counts in both, and the text says "a note can count in both". A velocity-only change of a melody note is in neither and stays only in the changed total (on an accompaniment track it counts in the accompaniment number, like any changed note).
 - Q: What does the accompaniment count hold? → A: Every added, removed or changed note on an accompaniment track, as one number.
 - Q: What does a song without a Lead track show? → A: "no melody track" in place of the timing and contour numbers; the accompaniment number covers every track.
 - Q: Which views show the split? → A: The variant generation panel's Difference column only (the view MG-1073 owns). The candidate decisions panel and the compare dock keep their texts; a later id may reuse the numbers.
