@@ -84,7 +84,12 @@ Three read-only studio commands compare their own report with the song before th
 
 `studio proposals check` says for every waiting proposal whether it still fits the current song: "current", "fits", "stale", "conflict",
 "locked" or "unknown", with the reason. It decides and stores nothing. A proposal that fits can be accepted with
-`studio proposals accept ID --base OLDER --merge-stale`; all the others are refused by it with the shown code. A merge report lists under
+`studio proposals accept ID --base OLDER --merge-stale`; all the others are refused by it with the shown code. A tempo change of the
+song alone never makes a proposal stale. When the song and the proposal both changed the tempo, to different values, that is a
+"conflict": the message shows both tempos with the place of every change. To keep the song's tempo, accept the proposal on the newest
+version (`--base` with the id of the head, without `--merge-stale`); to take the proposal's, accept it the same way and then change the
+song's tempo to it. After an accept on a newer version than the proposal was made on, `stale_check.status` in the answer is `skipped`: the
+check for changes around the proposal and for clashes did not run, and `note` names the options that run it. A merge report lists under
 `stale_parts` the parts that would sound over other chords, another key or another metre than in the version their notes come from. This
 is a warning: the merge stays possible.
 
