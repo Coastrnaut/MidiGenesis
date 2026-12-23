@@ -1920,11 +1920,10 @@ QString StudioShell::openFactoryAsk(const mg::ai::BatchRequest& request) {
         return tr("A batch is already being made; wait for it, or pause or stop it, before asking for another.");
     auto env = FactoryAskView::envFor(w_);
     if (!env) return tr("No AI is set up for a batch of songs; nothing was planned or sent.");
-    // MG-4146: a delivered song is opened as the factory arm's work (its route and model), never as the person's import.
-    env->openSong = [this, arm = env->arm](const QString& title, const std::string& chartText, chart::Dialect dialect) -> QString {
-        auto a = arm ? arm() : Result<mg::ai::factory::Arm>::fail("factory.arm", "no arm");
-        const ws::ProviderRef model{a.ok() && !a->route.empty() ? "factory." + a->route : std::string("factory"),
-                                    ws::modelLabel(a.ok() ? a->model : std::string())};
+    // MG-4146: a delivered song is opened as the work of the arm that made it (its route and model, kept by the view from
+    // the plan), never as the person's import and never as the arm chosen when Open is clicked.
+    env->openSong = [this](const QString& title, const std::string& chartText, chart::Dialect dialect, const mg::ai::factory::Arm& a) -> QString {
+        const ws::ProviderRef model{!a.route.empty() ? "factory." + a.route : std::string("factory"), ws::modelLabel(a.model)};
         auto stored = AiNewSongWindow::storeChartSong(w_->document(), newSongFolder(), title, chartText, dialect, "claude", model);
         if (!stored.ok()) return QString::fromStdString(stored.error().message);
         followStoredSong();

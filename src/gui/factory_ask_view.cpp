@@ -313,8 +313,8 @@ bool FactoryAskView::openDelivered(int cell) {
         showError(QStringLiteral("factory.ask.not_a_song"), tr("song %1's reply is not a chart song; it stays in the run folder").arg(cell));
         return false;
     }
-    if (!env_.openSong) return false;
-    const QString why = env_.openSong(QString::fromStdString(title), chk.value().resultChart, chk.value().dialect);
+    if (!env_.openSong || !arm_) return false;
+    const QString why = env_.openSong(QString::fromStdString(title), chk.value().resultChart, chk.value().dialect, *arm_);  // MG-4146
     if (!why.isEmpty()) {
         showError(QStringLiteral("factory.ask.open"), why);
         return false;

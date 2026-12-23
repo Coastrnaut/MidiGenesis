@@ -52,6 +52,12 @@ std::string draftRole(const std::string& role) {
                     std::all_of(role.begin(), role.end(), [](char ch) { return (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_' || ch == '-'; });
     return ok ? role : std::string(kSessionAgentRole);
 }
+// MG-4147: the stored draft is the music shown only when the two scores are equal (notes, tracks, chords, sections and locks).
+bool sameDraft(const Composition& draft, const Composition& shown) {
+    if (!ws::sameMusic(draft, shown)) return false;
+    const auto a = orch::lockSummaryOf(draft), b = orch::lockSummaryOf(shown);
+    return a.tracks == b.tracks && a.notes == b.notes && a.chords == b.chords && a.sections == b.sections && a.regions == b.regions;
+}
 
 std::optional<mgl::Project> compilePlan(const QString& text, QString* why, const gen::PadBassGuard& guard) {
     auto parsed = mgl::parseText(text.toStdString());
@@ -543,13 +549,17 @@ bool ComposerSessionService::approveRow(int row) {
     // came from the provider's answer; "offline" for the offline engines; none for the person), not the session's provider.
     const auto author = orch::approvalProviderRef(p.author, providerProfile_.toStdString(), providerModel_.toStdString());
     QString why;
-    // MG-4147: the approval names the stored draft; a draft made on this very version is committed exactly.
+    // MG-4147: a stored draft made on this version whose music equals the music shown is committed exactly and named;
+    // otherwise (another draft, a resumed run with other notes) the music shown is committed and no draft is named.
     const auto draft = saved_.find(p.id);
-    const bool named = draft != saved_.end() && draft->second.candidateRevision;
-    if (named && draft->second.baseToken == docBase_.toStdString()
-            ? !doc_->acceptStoredCandidate(q(draft->second.candidateRevision->str()), q(draft->second.candidateHash), docBase_, label, &why, docBranch_)
-            : !doc_->approve(res.snapshot->project.score, docBase_, label, &why, docBranch_, author ? q(author->profile) : QString(),
-                             author ? q(author->model) : QString(), named ? q(draft->second.candidateRevision->str()) : QString())) {
+    bool exact = false;
+    if (draft != saved_.end() && draft->second.candidateRevision && draft->second.baseToken == docBase_.toStdString() && doc_->workspaceService()) {
+        const auto stored = doc_->workspaceService()->snapshotAt(draft->second.candidateRevision->str());
+        exact = stored.ok() && sameDraft(stored.value().envelope.score, res.snapshot->project.score);
+    }
+    if (exact ? !doc_->acceptStoredCandidate(q(draft->second.candidateRevision->str()), q(draft->second.candidateHash), docBase_, label, &why, docBranch_)
+              : !doc_->approve(res.snapshot->project.score, docBase_, label, &why, docBranch_, author ? q(author->profile) : QString(),
+                               author ? q(author->model) : QString())) {
         note_ = tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why);
         refusedAi(doc_->lastErrorCode(), why);
         afterDecision();
