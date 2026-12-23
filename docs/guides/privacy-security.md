@@ -202,7 +202,8 @@ these calls, and it is told not to save the session. What Anthropic keeps follow
 
 **Your consent.** Before the first send for a song you are asked once. The question also says where the answers are stored
 and that the song can contain parts of them (**What is kept** below). Your consent holds for this song, this version of Claude
-Code and this model, also after a restart. When an update of the studio changes the text of the question, you are asked
+Code and this model, also after a restart. A song made in the window **New song with AI** gets a new id when you apply it, so you
+are asked once more at its first send. When an update of the studio changes the text of the question, you are asked
 again. **Withdraw consent** in AI settings withdraws it for all songs.
 
 **Limits.** You set them in AI settings.
@@ -227,7 +228,8 @@ window before **Send** says so.
 **Offline** and **Local only** in the studio do not stop a song batch that was started from the command line; it goes on
 sending to Anthropic. To stop it, run `factory stop` with its run folder.
 
-**What is kept.** The answers are kept as files in your Windows user account. SONG-ID is the internal id of the song:
+**What is kept.** The answers are kept as files in your Windows user account. SONG-ID is the internal id of the song. For a
+song made in the window **New song with AI** it is the id of that window's temporary song, not of the saved song:
 
 ```text
 %APPDATA%\MidiGenesis\MidiGenesis Studio\claude-cli\projects\SONG-ID\provider\claude-cli

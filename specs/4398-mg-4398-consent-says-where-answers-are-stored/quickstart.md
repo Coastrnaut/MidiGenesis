@@ -7,4 +7,4 @@ ctest --preset agent-ninja-release -R "^(test_verb_reply_kept|test_claude_cli_st
 ```
 
 Expected: both pass. The planted faults: `planted-4398-sentence-missing.patch` (the text without the sentence) and
-`planted-4398-answers-in-song-folder.patch` (the answers go to the song's folder); each fails exactly the rows about it.
+`planted-4398-answers-in-song-folder.patch` (the song also stores the whole answer, words around the chart included); each fails exactly the rows about it.
