@@ -28,6 +28,20 @@ approvals.
 - Q: How does the check signal its verdict? → A: A report on standard output (and to a file when one is named); exit 0
   pass, 7 fail, 3 unreadable or malformed run folder, 2 wrong usage.
 
+### Session 2026-12-23
+
+Autonomous run after an independent reader's findings: documented reversible defaults, not owner approvals.
+
+- Q: How many briefs, seeds and cells does the test campaign have? → A: 3 briefs x 2 seeds x 2 arms = 12 cells (a plan
+  needs at least two arms). This replaces the one-seed campaign of 6 cells. After a resume every cell must hold the
+  output an uninterrupted run gives that cell, so a mixed-up seed is seen.
+- Q: What happens when the preparation of a rerun cell fails before its start? → A: The cell gets one failed finish line
+  marked as attempt 2 with its reference to the interrupted line. It is not started, and no later resume starts it.
+- Q: Is a cell "replayed" when it is started again after it failed for its own reason? → A: Yes. Any start after a finish
+  line other than the interrupted record of a resume counts, not only one after an accepted output.
+- Q: How is the zero-budget rule tested, when planning already refuses such a plan? → A: On a planted plan whose hash is
+  right; the check must fail with the budget reason. A plan edited without a new hash stays malformed.
+
 ## Who runs what
 
 - **Operator only, never an agent**: any campaign in a mode that can send to a real model (paid, local model), and any
@@ -56,18 +70,22 @@ output per planned cell.
 
 **Why this priority**: the core of the acceptance ("interrupt second, resume without replaying completed first").
 
-**Independent Test**: `backlog.cap_0036.ac01` on a planted mock plan of 3 briefs x 2 seeds, stopped at the second
-cell's write point.
+**Independent Test**: `backlog.cap_0036.ac01` on a planted mock plan of 3 briefs x 2 seeds x 2 arms, stopped at the
+second cell's write point, and `evidence.campaign_seeds` on the same plan, stopped once at each seed.
 
 **Acceptance Scenarios**:
 
-1. **Given** a mock campaign of 6 cells stopped during cell 2, **When** it is resumed with interrupted cells rerun,
+1. **Given** a mock campaign of 12 cells stopped during cell 2, **When** it is resumed with interrupted cells rerun,
    **Then** cell 1 has exactly one start and one output, cell 2 has two attempts (the first interrupted, the second
-   finished) and one output, and cells 3..6 have one output each.
+   finished) and one output, cells 3..12 have one output each, and each output is the one an uninterrupted run gives
+   that cell.
 2. **Given** the same stopped campaign, **When** it is resumed without asking for reruns, **Then** it behaves exactly as
    before this feature: cell 2 stays failed (interrupted) and the rest finish.
 3. **Given** a campaign in a mode that can send (paid or local model), **When** a rerun of interrupted cells is asked
    for, **Then** the resume is refused before any cell runs, and nothing is sent or resent.
+4. **Given** a stopped campaign whose interrupted cell can no longer be prepared, **When** it is resumed with interrupted
+   cells rerun, once or again, **Then** that cell is not started; it has one failed second attempt that names the
+   interrupted line.
 
 ---
 
@@ -84,11 +102,11 @@ break one cap each.
 
 **Acceptance Scenarios**:
 
-1. **Given** the resumed campaign of US1, **When** the campaign check runs, **Then** it reports 6 planned cells, 6 with
+1. **Given** the resumed campaign of US1, **When** the campaign check runs, **Then** it reports 12 planned cells, 12 with
    exactly one output, 0 with none or more than one, 0 finished cells started again, the attempts per cell, the mock
    calls against their limit, and passes.
 2. **Given** a planted run with a cell started a third time, a cell whose mock calls exceed its limit, or a plan with a
-   non-zero budget in a no-send mode, **When** the check runs, **Then** it fails naming the cell and the cap.
+   non-zero budget in a no-send mode, **When** the check runs, **Then** it fails naming the cap and the cell (for the budget, the plan).
 
 ---
 
@@ -105,7 +123,7 @@ started again.
 **Acceptance Scenarios**:
 
 1. **Given** the planted full-restart run, **When** the campaign check runs, **Then** it fails with the replay reason
-   and lists every cell started again after its output (cell 1 included).
+   and lists every cell started again after its finish (cell 1 included).
 2. **Given** a planted run in which one cell holds two outputs, **When** the check runs, **Then** it fails with the
    more-than-one-output reason for that cell.
 
@@ -114,7 +132,9 @@ started again.
 - The stop happened after the interrupted cell's output was written but before its finish line: the resume does not run
   it again (an output already exists) and the check reports the cell as "output without a finish line" and fails;
   nothing is overwritten.
-- A cell that failed for its own reason (not an interruption) is never rerun by this option.
+- A cell that failed for its own reason (not an interruption) is never rerun by this option, and the check calls it
+  replayed when it was started again anyway.
+- The preparation of a rerun cell fails before its start: recorded as its failed second attempt, never started (FR-010).
 - A cell interrupted twice (its rerun also stopped): a further resume does not run it a third time; the check reports
   the cell without an output and fails.
 - A resume with a different plan than the run folder's: refused as today (plan mismatch), before any cell runs.
@@ -148,6 +168,8 @@ started again.
   overwrite an earlier output.
 - **FR-009**: The check MUST exit 0 on pass, 7 on fail, 3 on an unreadable or malformed run folder and 2 on wrong usage;
   in a dry-run campaign one `not_sent` record per planned cell counts as that cell's one result.
+- **FR-010**: A rerun whose preparation fails before its start MUST be recorded as the cell's failed second attempt with
+  the reference to the interrupted attempt, and MUST NOT be started by this resume or a later one.
 - **FR-007**: The check MUST change nothing in the run folder and MUST start no program and make no network connection;
   tests MUST use planted plans with the mock transport only (zero outbound connections).
 
@@ -162,12 +184,13 @@ started again.
 
 ### Measurable Outcomes
 
-- **SC-001**: After the stop-and-resume of a 6-cell mock campaign, 6 of 6 cells have exactly one output and cell 1 has
-  exactly one start.
+- **SC-001**: After the stop-and-resume of a 12-cell mock campaign with 2 seeds, 12 of 12 cells have exactly one output,
+  byte-identical to that of an uninterrupted run, and cell 1 has exactly one start.
 - **SC-002**: The mock calls recorded on the finish lines of the resumed campaign equal those of an uninterrupted run of
-  the same plan (6 cells, each cell's calls counted once; the killed attempt has no finish line and records none), so no
+  the same plan (12 cells, each cell's calls counted once; the killed attempt has no finish line and records none), so no
   finished cell was replayed.
-- **SC-003**: The planted full restart and each planted broken cap are refused in 100% of runs, naming the cells.
+- **SC-003**: The planted full restart and each planted broken cap (attempts, calls, output size, budget) are refused in
+  100% of runs, naming the cells (the budget belongs to the plan, not to a cell).
 - **SC-004**: A resume without the rerun option gives the same journal outcome as before this feature; the existing kit
   resume tests pass unchanged.
 
@@ -176,6 +199,7 @@ started again.
 - Acceptance "interrupt second, resume without replaying completed first" → US1, FR-001..FR-004, SC-001, SC-002.
 - "Assert caps and one output per planned cell" → US2, FR-004, FR-005, SC-001.
 - "Plant restart of full campaign" → US3, FR-006, SC-003. Old route → FR-002, SC-004.
+- "Multiple mock briefs and seeds" → US1, SC-001. Failed preparation of a rerun → US1 scenario 4, FR-010.
 
 ## Assumptions
 
