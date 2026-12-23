@@ -504,6 +504,11 @@ Result<Json> cmdExport(Invocation& inv) {
         j["notices"] = n;
     }
     if (bundleNotes.size() > 0) j["notes"] = bundleNotes;  // only when there is something to say
+    if (format == "mid" || format == "musicxml" || format == "package" || format == "production") {  // MG-4292: each muted part
+        Json muted = Json::array();
+        for (const auto& line : exporter::mutedPartLines(whole, excludeMuted, true, format == "musicxml" ? "the score" : "the MIDI files")) muted.push(line);
+        if (muted.size() > 0) j["muted_parts"] = muted;
+    }
     return j;
 }
 
@@ -1149,6 +1154,11 @@ Result<Json> cmdAlbumExport(Invocation& inv) {
     j["manifest"] = m.value();
     j["engine_version"] = std::string(ws::kEngineVersion);
     j["written"] = !inv.dryRun;
+    Json muted = Json::array();  // MG-4292: each muted part of each track's song, after the manifest (never in it)
+    for (std::size_t i = 0; i < al.tracks.size() && i < inputs->size(); ++i)
+        if (inputs.value()[i].score)
+            for (const auto& line : exporter::mutedPartLines(*inputs.value()[i].score, false, false)) muted.push(al.tracks[i].id + ": " + line);
+    if (muted.size() > 0) j["muted_parts"] = muted;
     return j;
 }
 
