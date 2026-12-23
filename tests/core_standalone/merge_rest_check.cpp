@@ -1000,6 +1000,65 @@ int checkMergeWithoutRecord() {
     return 0;
 }
 
+// MG-4263 (FR-002, FR-003, FR-007): both songs add a note, so main's note gets another number in the draft when main is merged into it, and
+// from then on one number means two notes. A complete merge afterwards is finished. A limited merge by an older program (two parents, no
+// record) keeps the rest of the draft and leaves main's own notes alone.
+// [planted: older merges are compared by the plain numbers: the finished merge is offered again]
+int checkOneNumberTwoNotes() {
+    const auto addNote = [](mg::Composition& c, mg::Tick start, int pitch) {
+        mg::Note n;
+        n.id = c.allocateId();
+        n.start = start;
+        n.duration = 200;
+        n.pitch = pitch;
+        c.tracks[0].notes.push_back(n);
+    };
+    const auto pitchAt = [](const mg::Composition& c, mg::Tick start) {
+        int pitch = 0;
+        for (const auto& n : c.tracks[0].notes)
+            if (n.start == start) pitch = pitch ? -1 : n.pitch;  // -1: twice
+        return pitch;
+    };
+    for (const bool older : {false, true}) {
+        TwoTracks f([&](mg::Composition& c) { addNote(c, 480, 71); }, [&](mg::Composition& c) { addNote(c, 4320, 72); });
+        CHECK(f.built && f.merge({}, ConflictChoice::KeepCurrent, std::nullopt, "idea", "main"));
+        CHECK(pitchAt(f.songOf("idea"), 480) == 71 && pitchAt(f.songOf("idea"), 4320) == 72);
+        if (older) {
+            CHECK(f.edit("idea", [](mg::Composition& c) { c.tracks[1].notes[6].pitch = 80; }));
+            const std::string rest = noteKey(f.songOf("idea"), 1, 6);
+            const auto part = f.stage(onlyTrack(f.bass));
+            CHECK(part.ok() && part->clean() && part->partial());
+            auto person = DocumentBridge::attach(*f.svc).take();
+            CHECK(person.merge(part->proposed, part->currentToken, {part->incomingRevision}, "older program", part->target.id, "merge").ok());
+            CHECK(f.edit("main", [&](mg::Composition& c) {
+                for (auto& n : c.tracks[0].notes)
+                    if (n.start == 480 || n.start == 4320) n.pitch += 10;
+            }));
+            const auto whole = f.stage();
+            CHECK(whole.ok() && whole->clean() && whole->applied == std::vector<std::string>{rest});
+            CHECK(whole->earlierPartial.size() == 1 && whole->earlierPartial[0].item == rest);
+            // The draft changes both notes too: two questions, each about its own note.
+            CHECK(f.edit("idea", [&](mg::Composition& c) {
+                for (auto& n : c.tracks[0].notes)
+                    if (n.start == 480 || n.start == 4320) n.pitch += 20;
+            }));
+            const auto asked = f.stage();
+            CHECK(asked.ok() && asked->conflicts.size() == 2);
+            for (const auto& c : asked->conflicts)
+                CHECK(c.base.note && c.current.note && c.incoming.note && c.base.note->start == c.current.note->start && c.base.note->start == c.incoming.note->start &&
+                      c.current.note->pitch == c.base.note->pitch + 10 && c.incoming.note->pitch == c.base.note->pitch + 20);
+        } else {
+            CHECK(f.edit("main", [](mg::Composition& c) { std::erase_if(c.tracks[0].notes, [](const mg::Note& n) { return n.start == 4320; }); }));
+        }
+        CHECK(f.merge({}));
+        const mg::Composition end = f.songOf("main");
+        CHECK(pitchAt(end, 480) == (older ? 81 : 71) && pitchAt(end, 4320) == (older ? 82 : 0));
+        const auto again = f.stage();
+        CHECK(!again.ok() && again.error().code == "ws.merge.nothing");
+    }
+    return 0;
+}
+
 // MG-4263 (FR-010): a merge of the whole draft while a track of main is locked. What the lock keeps out is no decision: it stays in the
 // draft and is named, and after unlocking the next merge brings it and nothing else. Also when the song lost its record of the merge, and
 // when an older program wrote it with two parents.
@@ -1046,7 +1105,7 @@ int checkLockedInWholeMerge() {
         CHECK(!again.ok() && again.error().code == "ws.merge.nothing");
     }
     // The key can't be asked, only named; a locked section keeps it out as well, and it comes after unlocking.
-    TwoTracks f([](mg::Composition& c) { c.tracks[0].notes[0].pitch = 70; },
+    TwoTracks f([](mg::Composition& c) { c.tracks[0].notes[7].pitch = 70; },  // after the section
                 [](mg::Composition& c) {
                     mg::Section verse;
                     verse.label = "Verse";
@@ -1095,6 +1154,7 @@ MG_TEST_MAIN(mg4263_merge_rest_core_check) {
     fails += checkTrackWithTwoNumbers();
     fails += checkFinishedIsFinished();
     fails += checkMergeWithoutRecord();
+    fails += checkOneNumberTwoNotes();
     fails += checkLockedInWholeMerge();
     if (fails) {
         std::fprintf(stderr, "merge_rest_check: %d group(s) failed\n", fails);

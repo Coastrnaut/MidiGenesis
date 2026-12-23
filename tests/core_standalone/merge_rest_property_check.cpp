@@ -2,7 +2,8 @@
 // both sides, merges of main into the draft and at the end a merge of the whole draft is played, with fixed seeds. The test keeps its
 // own account of who changed which note and what each side has seen of the other. By that account every note and track is, in every
 // merge, one of these: nothing new (the target stays), new on one side (it is taken), or changed on both sides (it is asked). What a
-// limited merge does not cover is named as left behind. After the last merge nothing is offered again.
+// limited merge does not cover is named as left behind. After the last merge nothing is offered again. In a second set of songs some
+// limited merges are written as an older program wrote them: two parents and no record (FR-007).
 //
 // A note is known by its start, a track by its program: both never change here, while the numbers of the two songs drift apart. A value
 // is pitch and velocity (or the name of a track). Not in here: removed tracks, locks, chords and sections (merge_rest_check).
@@ -100,7 +101,7 @@ struct Step {  // for undo
 
 class Play {
 public:
-    explicit Play(std::uint32_t seed) : random_(seed) {}
+    Play(std::uint32_t seed, bool withOlder) : random_(seed), withOlder_(withOlder) {}
     std::string failure;
     std::string log;
 
@@ -395,7 +396,13 @@ private:
             }
         }
         if (staged->applied.empty() && staged->conflicts.empty()) return true;  // nothing to write
-        const bool complete = !staged->partial();
+        bool complete = !staged->partial();
+        // An older program's merge, only where no question is open anywhere: its answers are not told apart from what it left out.
+        bool byOlder = withOlder_ && limited && target == Main && pick(2) && staged->conflicts.empty() && !complete;
+        if (byOlder) {
+            const auto whole = stageMerge(*service_, branchName(target), branchName(source), MergeScope{});
+            byOlder = whole.ok() && whole->conflicts.empty() && whole->unclear.empty();
+        }
 
         // Answer every question, each way.
         std::vector<ConflictResolution> answers;
@@ -428,14 +435,15 @@ private:
             staged = std::move(resolved);
         }
         auto person = bridge(target);
-        const auto written = commitMerge(person, staged.value(), "merge", MergeCommitOptions{true});
+        const auto written = byOlder ? person.merge(staged->proposed, staged->currentToken, {staged->incomingRevision}, "older program", staged->target.id, "merge")
+                                     : commitMerge(person, staged.value(), "merge", MergeCommitOptions{true});
         if (!written.ok()) return fail(what + ": not written: " + written.error().code + " " + written.error().message);
-        note(what + (limited ? scopeText(scope, programs) : std::string()) + (complete ? ", complete" : "") + said);
+        note(what + (limited ? scopeText(scope, programs) : std::string()) + (complete ? ", complete" : "") + (byOlder ? ", older program" : "") + said);
 
         const auto after = itemsOf(person.score());
         if (!after) return fail(what + ": a note or track is twice in the result");
         Step step;
-        step.kind = complete ? Step::Complete : Step::Limited;
+        step.kind = complete || byOlder ? Step::Complete : Step::Limited;  // the undo of either is MG-4371
         for (auto& [item, a] : accounts_[target]) {
             Account& b = accounts_[source].at(item);
             const auto now = after->find(item);
@@ -485,6 +493,7 @@ private:
     }
 
     std::mt19937 random_;
+    bool withOlder_ = false;
     MemoryWorkspaceStore store_;
     std::optional<WorkspaceService> service_;
     std::map<Item, Account> accounts_[2];
@@ -500,13 +509,14 @@ MG_TEST_MAIN(mg4263_merge_property_core_check) {
     constexpr std::uint32_t kSongs = 400;
     const auto begin = std::chrono::steady_clock::now();
     int fails = 0;
-    for (std::uint32_t seed = 1; seed <= kSongs; ++seed) {
-        Play play(seed);
-        if (play.run()) continue;
-        if (++fails <= 3) std::fprintf(stderr, "song %u: %s\n%s", seed, play.failure.c_str(), play.log.c_str());
-    }
+    for (const bool withOlder : {false, true})
+        for (std::uint32_t seed = 1; seed <= kSongs; ++seed) {
+            Play play(seed, withOlder);
+            if (play.run()) continue;
+            if (++fails <= 3) std::fprintf(stderr, "song %u%s: %s\n%s", seed, withOlder ? " with older merges" : "", play.failure.c_str(), play.log.c_str());
+        }
     const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - begin).count();
-    std::printf("merge_rest_property_check: %u songs, %d failed, %lld ms\n", kSongs, fails, static_cast<long long>(ms));
+    std::printf("merge_rest_property_check: 2 x %u songs, %d failed, %lld ms\n", kSongs, fails, static_cast<long long>(ms));
     if (fails) return 1;
     std::printf("merge_rest_property_check: OK\n");
     return 0;

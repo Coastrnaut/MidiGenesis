@@ -1141,14 +1141,17 @@ ItemNumbers takenInPart(const VersionReader& read, const RevisionGraph& graph, c
 // where P1 had its own value too, the person decided (kept, not asked again); a merged value of neither side is unclear
 // (asked). A rest of an older merge stays rest while the draft leaves the item alone and no later merge carries the draft's
 // value. `base0` is the common version to merge from: the draft's version at the newest merge, with every rest and unclear
-// item at its value before the merge that left it out (D9 for older workspaces: what M took counts as merged).
+// item at its value before the merge that left it out (D9 for older workspaces: what M took counts as merged). Its tracks and notes
+// have the draft's numbers: a draft that took the song before can have other numbers for the same notes than the common version.
 struct OlderPartial {
     std::string merge;                       // the newest M
     std::optional<Snapshot> base0;           // empty: a version could not be read (the item "version:<M>" is unclear)
+    std::optional<RevisionRecord> numbersOf;  // the draft's version whose numbers `base0` has
     std::set<std::string> rest, decided, unclear;    // in the numbering of the draft
     std::map<std::string, MergeConflict> decidedAs;  // the decision's conflict (P1's and N's values)
     std::map<std::string, std::string> restFrom;     // item -> the merge that left it out
 };
+std::string renamed(const std::string& item, const ItemNumbers& numbers);
 bool named(const std::vector<StagedMerge::EarlierItem>& v, const std::string& item) {
     return std::any_of(v.begin(), v.end(), [&](const StagedMerge::EarlierItem& e) { return e.item == item; });
 }
@@ -1298,7 +1301,10 @@ std::optional<OlderPartial> olderPartial(const VersionReader& read, const Revisi
             std::erase_if(out->unclear, [](const std::string& k) { return k.rfind("version:", 0) != 0; });
             out->decided.clear();
             out->decidedAs.clear();
-            if (out->base0) moved = n->envelope;
+            if (out->base0) {
+                moved = n->envelope;
+                out->numbersOf = n->revision;
+            }
             continue;
         }
         if (!out) out = OlderPartial{};
@@ -1311,14 +1317,20 @@ std::optional<OlderPartial> olderPartial(const VersionReader& read, const Revisi
         }
         MergeScope whole;
         whole.chords = whole.sections = true;
-        auto s0 = mergeEnvelopes(&base0->envelope, p1->envelope, n->envelope, whole);  // base0 -> P1 and N
+        KnownNumbers known;  // as in the merge itself: the same note can have another number in each of the three versions
+        known.incomingVersion = n->revision.id.str();
+        known.inCurrent = knownFrom(rememberedNumbers(p1->envelope.score), graph, base0.value());
+        known.inIncoming = knownFrom(rememberedNumbers(n->envelope.score), graph, base0.value());
+        known.takenBefore = takenInPart(read, graph, base0.value(), p1.value(), n.value());
+        const RevisionEnvelope common = withNumbers(base0->envelope, known.inIncoming);
+        auto s0 = mergeEnvelopes(&base0->envelope, p1->envelope, n->envelope, whole, known);  // base0 -> P1 and N
         if (!s0.ok()) {
             out->unclear.insert("version:" + m.id.str() + " (" + s0.error().code + ")");
             continue;
         }
         if (!moved || !out->base0) {
             out->base0 = base0.value();
-            moved = base0->envelope;
+            moved = common;
         }
         // The numbers M remembers for N; where it remembers none (a path that did not), the ones this same merge of base0, P1
         // and N gives, for items M holds.
@@ -1338,7 +1350,7 @@ std::optional<OlderPartial> olderPartial(const VersionReader& read, const Revisi
                 s0Conflicts.emplace(k, c);
             }
         // An older rest or unclear item stays while the draft left it alone and M does not carry the draft's value.
-        const auto stays = [&](const std::string& k) { return !changed.count(k) && !carries(merged->envelope, n->envelope, base0->envelope, k, toMerged); };
+        const auto stays = [&](const std::string& k) { return !changed.count(k) && !carries(merged->envelope, n->envelope, common, k, toMerged); };
         std::erase_if(out->rest, [&](const std::string& k) { return !stays(k); });
         std::erase_if(out->unclear, [&](const std::string& k) { return k.rfind("version:", 0) != 0 && !stays(k); });
         for (const std::string& k : changed) {
@@ -1348,8 +1360,8 @@ std::optional<OlderPartial> olderPartial(const VersionReader& read, const Revisi
         // Each item the draft changed: M carries the draft's value (taken), or keeps P1's (left out where P1 had the
         // common value; decided where P1 had its own), or holds a value of neither side (unclear).
         for (const std::string& k : changed) {
-            if (carries(merged->envelope, n->envelope, base0->envelope, k, toMerged)) continue;
-            const bool keptP1 = sameItem(merged->envelope, p1->envelope, k);
+            if (carries(merged->envelope, n->envelope, common, k, toMerged)) continue;
+            const bool keptP1 = sameItem(merged->envelope, p1->envelope, renamed(k, s0->numbers));
             if (keptP1 && s0Conflicts.count(k) && s0Conflicts.at(k).reason != "locked") {  // kept because of a lock: no decision
                 out->decided.insert(k);
                 out->decidedAs.emplace(k, s0Conflicts.at(k));
@@ -1381,6 +1393,7 @@ std::optional<OlderPartial> olderPartial(const VersionReader& read, const Revisi
         for (const std::string& k : out->rest) copyItem(next, *moved, k);
         for (const std::string& k : out->unclear) copyItem(next, *moved, k);
         moved = std::move(next);
+        out->numbersOf = n->revision;
     }
     if (out && out->base0 && moved) out->base0->envelope = *moved;
     return out;  // O(merges x versions) per stage; bounded by the history length
@@ -1741,8 +1754,10 @@ Result<StagedMerge> stageVersions(const VersionReader& read, const RevisionGraph
     KnownNumbers known;
     known.incomingVersion = i.str();
     if (base) {
-        known.inCurrent = knownFrom(rememberedNumbers(cur.envelope.score), graph, *base);
-        known.inIncoming = knownFrom(rememberedNumbers(inc.envelope.score), graph, *base);
+        Snapshot numbered = *base;
+        if (const auto& earlier = older ? older : behind; earlier && earlier->base0 && earlier->numbersOf) numbered.revision = *earlier->numbersOf;
+        known.inCurrent = knownFrom(rememberedNumbers(cur.envelope.score), graph, numbered);
+        known.inIncoming = knownFrom(rememberedNumbers(inc.envelope.score), graph, numbered);
         known.takenBefore = takenInPart(read, graph, *base, cur, inc);
     }
     // MG-4263: what an earlier limited merge settled has a newer common version than the rest: the other version at that merge. So a
@@ -1755,7 +1770,7 @@ Result<StagedMerge> stageVersions(const VersionReader& read, const RevisionGraph
     auto merged = mergeWith(base ? &base->envelope : nullptr, cur.envelope, inc.envelope, scope, known, commonOf);
     if (!merged.ok()) return merged.error();
     StagedMerge out = std::move(merged).take();
-    out.ownRecord = out.ownRecord || older.has_value();
+    out.ownRecord = out.ownRecord || older.has_value() || behind.has_value();
     for (const std::string& version : versions.unreadable()) {  // a limited merge that can't be worked out: said, never guessed
         out.unclear.push_back({"version:" + version, "unreadable", version});
         out.leftOut.push_back({"version:" + version, "unclear"});
