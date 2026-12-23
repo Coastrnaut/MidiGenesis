@@ -849,6 +849,20 @@ void Coordinator::review(const SnapshotPtr& snap) {
     }
 }
 
+// MG-4103: hands the proposals one answer added to the caller, which stores them before the next request is sent.
+bool Coordinator::keepAnswer(const std::string& role, SessionStage stage, std::size_t queuedBefore, const Snapshot& base) {
+    if (!config_.keepAnswer || queued_.size() <= queuedBefore) return true;
+    const std::vector<SessionProposal> answer(queued_.begin() + static_cast<std::ptrdiff_t>(queuedBefore), queued_.end());
+    if (auto why = config_.keepAnswer(role, base, answer)) {
+        error_ = "orch.coord.keep: " + *why;
+        log_.add(role, sessionStageName(stage), "error",
+                 "the answer's " + std::to_string(answer.size()) + " proposal(s) could not be stored; nothing more is sent: " + *why);
+        return false;
+    }
+    log_.add(role, sessionStageName(stage), "note", std::to_string(answer.size()) + " proposal(s) of the answer stored");
+    return true;
+}
+
 SessionStatus Coordinator::finish(SessionStatus s) {
     status_ = s;
     std::size_t staged = 0;
@@ -966,7 +980,10 @@ SessionStatus Coordinator::run() {
                 out.authors.push_back(model);
             }
         }
+        const std::size_t queuedBefore = queued_.size();
+        const bool withTools = static_cast<bool>(ctx.tools);
         collect(role, stage, std::move(out));
+        if (!withTools && !keepAnswer(role, stage, queuedBefore, *snap)) return finish(SessionStatus::Failed);  // MG-4103
         ++next_;
         if (role == kLeadComposerRole) {
             review(snap);

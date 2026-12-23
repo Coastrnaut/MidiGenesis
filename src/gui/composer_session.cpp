@@ -15,11 +15,14 @@
 #include <QPushButton>
 #include <QSpinBox>
 #include <QTableWidget>
+#include <QThread>
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
 
 #include <QDateTime>
 #include <atomic>
+#include <chrono>
+#include <future>
 #include <mutex>
 
 #include "consentdialog.h"
@@ -159,6 +162,7 @@ ComposerSessionService::ComposerSessionService(StudioDocument* doc, QObject* par
 }
 
 ComposerSessionService::~ComposerSessionService() {
+    closing_ = true;  // MG-4103: a run waiting for its answer to be stored stops instead of waiting for this thread
     if (coordinator_) coordinator_->cancel();
     if (runSignal_) runSignal_->cancel();  // MG-832: closing stops the provider request in flight instead of waiting for it
     watcher_->waitForFinished();
@@ -172,7 +176,14 @@ void ComposerSessionService::releaseRunProvider() {
 }
 
 bool ComposerSessionService::isRunning() const { return watcher_->isRunning(); }
-void ComposerSessionService::waitForRun() { watcher_->waitForFinished(); }
+void ComposerSessionService::waitForRun() {
+    // MG-4103: the run hands each answer to this thread to be stored, so the wait keeps processing events.
+    while (isRunning()) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+        QThread::msleep(2);
+    }
+    watcher_->waitForFinished();
+}
 
 bool ComposerSessionService::startFromBrief(const StartParams& p) {
     if (isRunning()) {
@@ -402,6 +413,12 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     toolPolicy_.reset();
     if (!resuming_) runId_ = newRunId(runId_);  // MG-611 follow-up: a resumed run keeps its id (and so its loop records)
     if (cfg.provider && params_.useTools) cfg.tools = toolPolicy_ = buildToolPolicy();  // MG-611
+    // MG-4103: tools off with a provider: every answer's proposals are stored before the next request is sent.
+    if (cfg.provider && !params_.useTools)
+        cfg.keepAnswer = [this](const std::string& role, const orch::Snapshot& base, const std::vector<orch::SessionProposal>& answer) {
+            return keepAnswerFromRun(role, base, answer);
+        };
+    runKept_.clear();
     cfg.armNote = params_.useTools ? "arm: tool use, up to " + std::to_string(params_.toolTurns) + " turns per role"
                                    : std::string("arm: tools off (no tool definitions, one turn per role)");  // MG-1593
     if (auto bad = orch::validateSessionConfig(cfg)) {
@@ -747,9 +764,16 @@ ws::SessionRecord ComposerSessionService::buildRecord() const {
             pr.candidateHash = it->second.candidateHash;
             pr.candidateBranch = it->second.candidateBranch;
             pr.baseToken = it->second.baseToken;
+            // MG-4103 (analysis U1): stored during the run, then not kept by the review: withdrawn with its reason.
+            if (!awaiting(p.status) && !isRunning()) {
+                pr.status = "withdrawn";
+                if (!p.reason.empty()) pr.summary = (p.summary + " | " + p.reason).substr(0, ws::kMaxSessionText);
+            }
         }
         r.proposals.push_back(std::move(pr));
     }
+    if (isRunning())  // MG-4103: before the review, the proposals stored so far
+        for (const auto& k : runKept_) r.proposals.push_back(k);
     if (r.proposals.size() > ws::kMaxSessionProposals) r.proposals.resize(ws::kMaxSessionProposals);
     if (r.tasks.size() > ws::kMaxSessionTasks) r.tasks.resize(ws::kMaxSessionTasks);
     return r;
@@ -804,6 +828,68 @@ Status ComposerSessionService::persist() {
     return st;
 }
 
+// ---------------------------------------------------------------- MG-4103: answers kept as they arrive
+
+// The run's thread: hands the answer to the window's thread and waits until it is stored there. Closing the session
+// ends the wait at once with a reason, so the run sends nothing more.
+std::optional<std::string> ComposerSessionService::keepAnswerFromRun(const std::string& role, const orch::Snapshot& base,
+                                                                     const std::vector<orch::SessionProposal>& answer) {
+    auto done = std::make_shared<std::promise<std::optional<std::string>>>();
+    auto kept = done->get_future();
+    const orch::Snapshot* basePtr = &base;  // valid while this thread waits below
+    QMetaObject::invokeMethod(
+        this, [this, done, role, basePtr, answer] { done->set_value(keepAnswerNow(role, *basePtr, answer)); }, Qt::QueuedConnection);
+    while (kept.wait_for(std::chrono::milliseconds(20)) != std::future_status::ready)
+        if (closing_) return std::string("the session closed before the answer was stored");
+    return kept.get();
+}
+
+// The window's thread (the run's thread waits): one candidate per proposal of the answer, scored as the review would
+// stage it on the run's base, then the session record. A reason ends the run; nothing is stored for a proposal the
+// session's state refuses (the review would not keep it either).
+std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::string& role, const orch::Snapshot& base,
+                                                                 const std::vector<orch::SessionProposal>& answer) {
+    auto* bridge = doc_->bridge();
+    auto* svc = doc_->workspaceService();
+    if (!persistsHere() || !bridge || !svc) return std::nullopt;  // nothing durable here: kept at the end as before
+    if (bridge->token() != docBase_.toStdString()) return std::nullopt;  // the song moved on: no candidate on an old base
+    auto scratch = orch::CompositionState::create(base.project, base.constraints);
+    if (!scratch.ok()) return "orch.state: " + scratch.error.message;
+    for (const auto& p : answer) {
+        auto staged = scratch.state->stage(p.request);
+        if (!staged.ok()) continue;
+        auto result = scratch.state->pendingResult(staged.pending->id);
+        if (!result) continue;
+        const std::string reason = "composer session candidate " + p.id + " (" + p.role + ")";
+        auto env = ws::envelopeWithScore(bridge->head().envelope, result->project.score, reason);
+        if (!env.ok()) continue;
+        auto saved = ws::saveCandidate(*svc, bridge->head(), "session/" + p.id, env.value(), kSessionAgentRole, reason,
+                                       "composer session proposal " + p.id,
+                                       orch::approvalProviderRef(p.author, providerProfile_.toStdString(), providerModel_.toStdString()));
+        if (!saved.ok()) return saved.error().code + ": " + saved.error().message;
+        ws::SessionProposalRecord pr;
+        pr.id = p.id;
+        pr.role = p.role;
+        pr.summary = p.summary.substr(0, ws::kMaxSessionText);
+        pr.status = "staged";
+        pr.candidateRevision = saved->revision;
+        pr.candidateHash = saved->hash;
+        pr.candidateBranch = saved->branch;
+        pr.baseToken = docBase_.toStdString();
+        saved_[p.id] = pr;
+        runKept_.push_back(pr);
+    }
+    if (auto st = persistRunning(); !st.ok()) return st.error().code + ": " + st.error().message;
+    setStatus(tr("Running (%1): %n proposal(s) stored so far (%2 answered last).", nullptr, static_cast<int>(runKept_.size()))
+                  .arg(providerMode_, q(role)));
+    return std::nullopt;
+}
+
+Status ComposerSessionService::persistRunning() {
+    const auto rec = buildRecord();
+    return doc_->saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(rec).dump()), true);
+}
+
 bool ComposerSessionService::noteSaveOutcome(const Status& st) {
     if (st.ok()) return true;
     setStatus(status_ + tr(" (session not saved: %1)").arg(q(st.error().code)));
@@ -843,6 +929,8 @@ bool ComposerSessionService::restoreFromWorkspace() {
                   .arg(q(restored_->status))
                   .arg(open));
     if (resumeInfo().available) setStatus(status_ + tr(" The AI run was interrupted: choose Resume interrupted run to continue it."));
+    else if (restored_->status == "interrupted")  // MG-4103: a tools-off run stopped mid-way; its stored answers are listed
+        setStatus(status_ + tr(" The AI run was interrupted; the answers stored before it stopped are listed and nothing was sent again."));
     emit updated();
     return true;
 }

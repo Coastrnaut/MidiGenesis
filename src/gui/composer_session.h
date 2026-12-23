@@ -19,6 +19,7 @@
 #include <QFutureWatcher>
 #include <QObject>
 #include <QWidget>
+#include <atomic>
 #include <functional>
 #include <map>
 #include <memory>
@@ -239,6 +240,14 @@ private:
     QString origin_;   // brief | plan
     std::optional<ws::SessionRecord> restored_;  // MG-330: a session restored from the workspace (no coordinator)
     std::map<std::string, ws::SessionProposalRecord> saved_;  // MG-330: stored candidates by proposal id
+    // MG-4103: a tools-off run with a provider stores each answer's proposals before the next request is sent.
+    std::optional<std::string> keepAnswerFromRun(const std::string& role, const orch::Snapshot& base,
+                                                 const std::vector<orch::SessionProposal>& answer);  // the run's thread
+    std::optional<std::string> keepAnswerNow(const std::string& role, const orch::Snapshot& base,
+                                             const std::vector<orch::SessionProposal>& answer);  // the window's thread
+    Status persistRunning();  // the record while the run goes on: status running, the stored proposals staged
+    std::vector<ws::SessionProposalRecord> runKept_;  // MG-4103: proposals stored during the run, in order
+    std::atomic<bool> closing_{false};                // MG-4103: set when the session closes; a waiting hook gives up
     // MG-611 tool use
     std::function<std::set<std::string>()> toolsDisabled_;
     std::optional<ws::SessionId> durableSession_;
