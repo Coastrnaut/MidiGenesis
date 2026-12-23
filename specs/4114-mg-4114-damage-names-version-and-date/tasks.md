@@ -1,0 +1,42 @@
+# Tasks: A damage message names the version and its date
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/damage-message.md, quickstart.md
+**Tests**: required (SC-004: a test on the person's way for each place, each with a planted fault).
+
+## Phase 1: Setup
+
+- [ ] T001 Register the new source src/workspace/damage_context.cpp in the mg_core workspace library (src/CMakeLists.txt, the list holding src/workspace/service.cpp)
+
+## Phase 2: Foundational (blocks every story)
+
+- [ ] T002 Add `versionNamesOf(StoreReader&, const WorkspaceId&)` to include/midigenesis/workspace/service.h, defined in src/workspace/service.cpp over the existing `activeNames` fold (no change to activeNames)
+- [ ] T003 Write include/midigenesis/workspace/damage_context.h and src/workspace/damage_context.cpp: `isDamageCode` (codes starting `ws.blob.` or `ws.envelope.`), `firstContentHash` (first 64-hex word), `damageContext(WorkspaceStore&, hash)` (walk every branch head through all parents once; a version uses the hash when it is its envelopeHash, scoreHash, planHash, constraintHash or lockHash; newest = highest `sequence`; names from versionNamesOf), `damageWords` (exact words of data-model.md: "version #<seq> (<rev id>) of <YYYY-MM-DD HH:MM:SS> UTC[, named '<a>'[, '<b>']], its <part>"; "; <n> versions use it (newest named)" when n > 1; "no version uses it"; "the versions using it could not be listed"), `withDamageContext(WorkspaceStore&, code, message)` (returns message + "; " + words when isDamageCode and a hash is present, else the message unchanged). Qt-free, read only.
+
+## Phase 3: User Story 1 - the message says which version is hurt (P1)
+
+**Independent test**: one changed byte in an object used by one named version; command line, studio command and studio window name it.
+
+- [ ] T004 [US1] src/cli_ws/ws_cli.cpp: `Ctx` gains `dir`; the dispatcher sets it to the song directory argument; `refuse()` appends the words through `withDamageContext` on a read-only store open (`openReadOnly`) when `isDamageCode(e.code)`; exit computed before, unchanged
+- [ ] T005 [US1] src/cli_ws/ws_cli.cpp: `validate` and `health` append the words to each problem line starting `ws.blob.` (store already open)
+- [ ] T006 [US1] src/cli/studio/studio_core.cpp: `fail` appends the words when a project store is open (pointer set after `host.openProject`); code and exit unchanged
+- [ ] T007 [US1] src/gui/document.cpp `attachWorkspace`: errors after the store opens pass through `withDamageContext(*link->store, ...)`
+- [ ] T008 [P] [US1] tests/cli/ws_provider/test_mg4114_damage_cli.cpp (mg_qt_tests): plant one changed byte in the score blob of a named version via QSqlDatabase; `validate` line and an `export --revision` refusal carry code, hash, "version #", the date, "named '", "its music"; exit 5 both before and after (AC-3); registered backlog.mg_4114.ac01_command_line and backlog.mg_4114.ac03_codes_and_exits in tests/cli/CMakeLists.txt
+- [ ] T009 [P] [US1] tests/cli/ws_provider/test_mg4114_damage_studio.cpp (mg_qt_tests): the `studio` command on `--project` over the planted song; error message carries the words, code unchanged; registered backlog.mg_4114.ac01_studio_command
+- [ ] T010 [P] [US1] tests/gui/test_damage_names_version.cpp (mg_studio_tests): the studio window opens the planted song; the shown failure text carries the words; registered backlog.mg_4114.ac01_studio_window in tests/qt/CMakeLists.txt
+
+## Phase 4: User Story 2 - several versions share the object (P2)
+
+- [ ] T011 [US2] tests/core_standalone/damage_context_check.cpp (mg_core_tests, MemoryWorkspaceStore `corruptBlobForTest`): 3 versions share the music, newest named with count 3; an unused hash gives "no version uses it"; a non-damage code leaves the message unchanged; nothing written (event count and max sequence equal before and after); registered core.damage_context and backlog.mg_4114.ac02_newest_and_count in tests/core/CMakeLists.txt
+
+## Phase 5: Polish
+
+- [ ] T012 docs/cli/README.md: validate/health and refusals name the version beside the hash
+- [ ] T013 Build the targets, run `^(backlog\.mg_4114\..*|core\.damage_context)$`, then plant "hash only" (withDamageContext returns the message) and see every test fail
+
+## Dependencies
+
+T001 → T002 → T003 → T004..T007 → T008..T011 → T012 → T013. T008, T009, T010 run in parallel (different files).
+
+## Strategy
+
+MVP is US1 on the command line (T001-T005, T008); then the studio command, the window, US2 and the polish.
