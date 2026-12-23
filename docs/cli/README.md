@@ -3509,8 +3509,8 @@ plan request: `turn` (0 the first reply, 1 the repair reply), `stop_reason` and 
 taken off). A plan reply cut at the output limit (stop reason `max_tokens`) is never taken as a finished plan: the
 command exits 10 with `studio.provider.reply_cut`. The result returns the received text once as `received` (`text`,
 `bytes`, `sha256`, `stop_reason`, `turn`); without `--json` the text is printed on standard output between two lines
-that say it is cut off and not used, also when a later step of the command fails with an error of its own. One case is
-not covered yet: after an unexpected internal error the text is lost (MG-4363). Save that output to keep it. The song keeps only the facts as `cut_reply`
+that say it is cut off and not used, also when a later step of the command fails with an error of its own. Save
+that output to keep it. The song keeps only the facts as `cut_reply`
 (`cut`, `stop_reason`, `bytes`, `sha256`, `turn`), which `song status` shows; the raw reply is never stored in the song
 (MG-4131 FR-014; the studio command line has no transcript store). With
 `--fallback offline` the built-in plan follows, announced with the reason `the plan request failed
@@ -3523,11 +3523,12 @@ unexpected failure, a full disk, a later step) shows each reply that the song di
 the earlier one in `received_earlier`; without `--json` between two marker lines on standard output. `usable` is true
 only for a whole JSON object that could have served as the plan; it is false for a cut reply, for a reply that is not a
 JSON object (prose, shown as it came between lines that say "not a JSON object, not usable", exit 10
-`studio.provider.malformed_reply`, no repair turn) and for a plan refused after its repair turn (lines that say
-"refused, not usable"). When the flow has already reached the plan step with the model's plan, the error names the
+`studio.provider.malformed_reply`, no repair turn) and for a plan the planner refused, with or without a repair turn
+after it (lines that say "refused, not usable"). A refused first reply that the repair reply replaced is not shown once
+the flow has reached the plan step. When the flow has already reached the plan step with the model's plan, the error names the
 draft branch instead (`draft`, or one sentence on standard error), and `studio song status` shows it. A reply is
-booked once and never resent by itself. When the plan was stored but the flow record was not, a rerun is refused as
-uncertain (`studio.song.uncertain`, 7) and names `--abandon-uncertain`, which asks again and is paid again; taking the
+booked once and never resent by itself. When the plan, or the refusal of a plan, was stored but the flow record was not, a
+rerun is refused as uncertain (`studio.song.uncertain`, 7) and names `--abandon-uncertain`, which asks again and is paid again; taking the
 stored plan up instead is not possible yet. An exception after a send ends with exit 1 (`studio.internal`), and its
 message says that the reply is returned (or kept on the named draft) and was not resent.
 `result.genre {requested, used, fallback_announced, default, available}` names the genre profile the plan used.

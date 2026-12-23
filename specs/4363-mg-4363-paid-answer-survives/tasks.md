@@ -84,3 +84,7 @@ branch, and the build and tests come at the lead's wake-up.
 - [ ] T025 A run file that fails beside a cut or prose reply is named and wins with exit 3 (FR-007); test out-prose (reader AA 7)
 - [ ] T026 docs/cli/README.md names what is shown after a reply arrived, the --out check, the failed run file and standard output, studio run's received and the refused rerun of a stored plan (reader AA, public page)
 - [ ] T027 The probe-file check in out-full; patches for executeRequest without its holder and each new plant in C:/GIT/MidiGenesis-tmp/spec-handover/ (reader AA 5)
+- [ ] T028 A rerun over a refused plan whose refusal the flow record does not name is refused as uncertain (src/cli/studio/studio_song.cpp); the sweep of tests/cli/studio/song/paid_answer_check.cpp runs over a refused plan and prose too, per FR-010 (reader II 1)
+- [ ] T029 A refused plan is `usable: false` from the refusal on, also when the repair turn is not sent or nothing can be stored (llm_song_plan.cpp, studio_core.cpp, studio_song.cpp); modes repair-unsent and repair-served, per FR-002 (reader II 3)
+- [ ] T030 Patches in C:/GIT/MidiGenesis-tmp/spec-handover/ for FR-002 (replaced-turn0-shown, refused-marked-late), FR-004 (reply-in-run-file), FR-010 (refusal-asked-again) and FR-012 (second-send) (reader II, CHK023)
+- [ ] T031 docs/cli/README.md: the refused plan whose refusal was not recorded, a refused plan that is never usable, a replaced turn 0; the old sentence of the lost text is gone, per FR-014 (reader II 2)

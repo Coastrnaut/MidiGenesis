@@ -46,19 +46,23 @@ under the lead's standing rule and are recorded here.
   moment it arrived. Replies of other commands (album bible, critique, auto) are not changed by this feature.
 - Q: When does an answer count as seen or kept? → A: Seen: the command's own result holds it (provider send: `reply`;
   an error: `received`) and that result reached standard output. Kept: song create stored the plan made from it and the
-  draft's flow record has reached the plan step (`studio song status` shows it, source model). Every other ending shows it.
+  draft's flow record has reached the plan step (`studio song status` shows it, source model). A plan the planner refused
+  and that a repair reply replaced counts as answered: once the flow has reached the plan step, it is not shown. Every
+  other ending shows it.
 - Q: Does the check of standard output (FR-011) cover every studio command or only song create and provider send? → A:
   Every studio command: the result of every command goes through the one shared output step, and a silent exit 0 on a
   failed output is wrong for all of them. Only the second half of the sentence (the reply) is specific to the two
   commands.
 - Q: Which reruns of song create are refused (FR-010)? → A: Only those whose plan request has an arrived reply that the
-  flow did not take up: the request has no stored result, or a stored result that the flow record does not name. A reply
-  that was shown (cut, prose, provider failure closed as failed) leaves a closed attempt; a rerun asks again as today,
-  because the person chose to send again after seeing the reply.
+  flow did not take up: the request has no stored result, or a stored result that the flow record does not name (a plan,
+  or the refusal of a plan). A reply that was shown and closed (cut, prose, provider failure closed as failed, a plan the
+  planner refused whose refusal the flow record names) leaves a closed attempt; a rerun asks again as today, because the
+  person chose to send again after seeing the reply.
 - Q: What does `usable` mean in `received`? → A: Whether the reply could have served as the command's answer: true for a
   whole JSON object reply (shown only because the command failed after it), false for a cut reply, for one that is not
-  a JSON object, and for a plan the planner refused after its repair turn (reader AA, 2026-12-23: such a plan could not
-  have served).
+  a JSON object, and for a plan the planner refused (reader AA, 2026-12-23: such a plan could not have served). A refused
+  plan is `usable: false` from the moment of the refusal, also when the repair turn was never sent or when the refusal
+  could not be stored (reader II, 2026-12-23).
 - Q: Is `received_earlier` present when there was only one reply? → A: No: it appears only when two or more replies were
   neither seen nor kept, so a single reply's result is MG-4205's shape plus `usable`.
 
@@ -149,6 +153,12 @@ SHA-256.
 - Two replies in one song create (turn 0 refused, then the repair turn fails): every reply that is neither seen nor kept
   is shown. `received` is the last such reply (MG-4205's object), and `received_earlier` lists the ones before it in turn
   order. Without `--json` each one has its own pair of marker lines, in turn order.
+- Turn 0 refused and the repair reply became the plan: a plan the planner refused and that a repair reply replaced counts
+  as answered. Once the flow has reached the plan step, it is not shown, also when a later step fails. Until then it is.
+- Turn 0 refused and the repair turn can't be sent (the budget allows one request, or its record can't be written): turn
+  0 is shown, marked "refused, not usable".
+- A plan was refused and the flow record could not save the refusal: the reply is shown, and a rerun is refused as
+  uncertain (FR-010), because the song can't tell that this answer was already seen.
 - The answer was used and kept (song create reached the plan step): a later failure doesn't print the answer again. The
   error names the draft (`draft` in the result, or a sentence on standard error without `--json`).
 - An exception or a refusal before the send (consent, budget, an existing `--out` file, a missing folder): unchanged,
@@ -180,10 +190,12 @@ MG id from the lead (reader AA fault 5, 2026-12-23). Until then the error and do
   `received_earlier` (a list of such objects) when there were several, and never as loose text beside the envelope.
   Without `--json` it goes on standard output between two marker lines. MG-4205's object and lines for a cut reply stay
   as they are, with `usable: false` added. `usable` is true only for a whole JSON object reply that was not refused (a
-  plan the planner refused is `usable: false`: a turn 0 answered with a repair turn, and a repair reply the planner
-  refused too); `received_earlier` is
+  plan the planner refused is `usable: false` from the refusal on: a turn 0 with or without a repair turn after it, and a
+  repair reply the planner refused too); `received_earlier` is
   absent when only one reply is shown. A song create that succeeds after an announced offline fallback also returns
-  such a reply as `received` in its result (as MG-4205 does for a cut reply), so no success path loses one either.
+  such a reply as `received` in its result (as MG-4205 does for a cut reply). A plan the planner refused and that a repair
+  reply replaced counts as answered: once the flow has reached the plan step, it is not shown. No other reply is missing
+  from a success.
   `studio run` and `studio replay` hand each such reply of their lines on in their own result (`received`,
   `received_earlier`, each with `line`, the script line), or without `--json` between the marker lines with "script line
   N, " before the stop reason; the transcript keeps only the line's `result_sha256`. Today a script line cannot receive a
@@ -218,10 +230,11 @@ MG id from the lead (reader AA fault 5, 2026-12-23). Until then the error and do
 - **FR-009**: When song create can't store the planner's result or the flow record after an arrival, the reply MUST be
   shown (FR-002) unless the flow has reached the plan step with it. The message says that it is not stored.
 - **FR-010**: A rerun of song create MUST send nothing when the draft's plan request has an arrived reply that the flow
-  did not take up (the request has no stored result, or a stored result the flow record does not name). It is refused as
-  uncertain (exit 7, `studio.song.uncertain`), says why, and names `--abandon-uncertain` as the way on. A request whose
-  reply was shown and whose attempt was closed (cut, not a JSON object, provider failure) is asked again on a rerun, as
-  today.
+  did not take up (the request has no stored result, or a stored result the flow record does not name: a plan, or the
+  refusal of a plan). It is refused as uncertain (exit 7, `studio.song.uncertain`), says why, and names
+  `--abandon-uncertain` as the way on. A request whose reply was shown and whose attempt was closed (cut, not a JSON
+  object, provider failure, a plan the planner refused) is asked again on a rerun, as today. A refused plan is closed only
+  when the flow record names the refusal.
 - **FR-011**: Every studio command MUST check its standard output after writing its result. When the write failed, the
   command ends with exit 3 and writes one sentence on standard error: `error: studio.io.stdout: standard output could not
   be written`. When a provider reply was neither seen nor kept, the sentence goes on: "; the provider's reply (N bytes,
@@ -231,6 +244,8 @@ MG id from the lead (reader AA fault 5, 2026-12-23). Until then the error and do
   written, the attempt stays at its reservation with today's warning. No error path reserves, sends or settles again.
 - **FR-013**: When song create fails after the flow reached the plan step with a model plan, the error MUST name the
   draft: `draft` in the result, or without `--json` one sentence on standard error that names the draft branch.
+- **FR-014**: docs/cli/README.md MUST say what is shown after an arrived reply, the check of `--out` and the failed
+  standard output. It MUST NOT say any more that the text is lost after an unexpected internal error.
 
 ### Key Entities
 
@@ -242,9 +257,10 @@ MG id from the lead (reader AA fault 5, 2026-12-23). Until then the error and do
 ### Measurable Outcomes
 
 - **SC-001**: For every store write of song create and provider send that fails or throws after the send, 100% of the
-  runs show the reply or keep its plan, and end with a non-zero exit code (a sweep over every write).
-- **SC-002**: In 100% of the tested endings exactly one budget attempt exists per send, and a rerun of song create sends
-  nothing.
+  runs show the reply or keep its plan, and end with a non-zero exit code (a sweep over every write: for song create with
+  a valid plan, a refused plan and prose, for provider send with a JSON object and prose).
+- **SC-002**: In 100% of the tested endings exactly one budget attempt exists per send, and a rerun of song create over a
+  reply that the flow did not take up, or over a kept plan, sends nothing.
 - **SC-003**: A missing `--out` folder is refused with no reservation and no send in 100% of runs.
 - **SC-004**: A prose reply is shown byte for byte in 100% of runs, with and without `--json`, and is found in no file and
   no song record.
@@ -256,6 +272,6 @@ MG id from the lead (reader AA fault 5, 2026-12-23). Until then the error and do
 - The mock provider stands in for a paid one; no provider is called in the tests.
 - No registered experiment reads the error output of these two commands, or their exit code on a failed standard output.
   If one does, that part stops and goes to the lead.
-- The `--out` checks before the send are the ones `writeOutput` makes today (folder, inside the project, existing file),
+- The `--out` checks before the send are the ones the command makes today (folder, inside the project, existing file),
   plus the probe of FR-006. The probe is the only file written before the send. It sits in the folder the person named
   and is removed at once, so it is not a new file left unasked.

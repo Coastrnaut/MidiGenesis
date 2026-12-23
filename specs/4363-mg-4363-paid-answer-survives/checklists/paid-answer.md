@@ -58,18 +58,20 @@ The boxes stay open for the reader (lead rule 2026-12-23). The author's verdicts
 - CHK001: yes. Paths 1-2 → FR-001/005; 3 → FR-012; 4 → FR-006/007; 5-6 → FR-008; 7-11 → FR-009 and Edge Cases;
   12-13 → FR-013; 14 → FR-011; 15 → FR-010.
 - CHK002: yes (FR-001 names both runners).
-- CHK003: yes (Edge Cases, `received_earlier`).
+- CHK003: yes since reader II (2026-12-23): the end where turn 1 succeeds stands in the clarification, FR-002 and Edge
+  Cases (a replaced turn 0 counts as answered); the failing end as before (`received_earlier`).
 - CHK004: yes (FR-013).
 - CHK005: partly at first, because the spec had no FR for the success path. Fixed: FR-002 now names the success after an
   announced fallback.
-- CHK006: yes (Clarifications, data-model.md states).
+- CHK006: yes since reader II: a refused plan that a repair reply replaced has its sentence (Clarifications, data-model.md).
 - CHK007: yes (FR-003 for whole and prose; MG-4205 for cut; the contract table lists all four).
-- CHK008: yes.
+- CHK008: yes (data-model.md names the kind `refused` too).
 - CHK009: yes.
 - CHK010: yes, after the fix in c2a961fe41 (exit 7 for an existing file or a place inside the project).
 - CHK011: yes.
 - CHK012: yes (amendments/001.md in specs/4205-*).
-- CHK013: yes.
+- CHK013: yes since reader II: a plan the planner refused is in the list, and FR-010 says what holds when the refusal could
+  not be saved (refused as uncertain).
 - CHK014: yes (`studio.io.*` → 3, `studio.output.*` → 7, `studio.provider.*` → 10, `studio.internal` → 1).
 - CHK015, CHK016: yes.
 - CHK017: yes (it stays at its reservation, with today's warning).
@@ -79,4 +81,6 @@ The boxes stay open for the reader (lead rule 2026-12-23). The author's verdicts
 - CHK020: yes.
 - CHK021: yes.
 - CHK022: yes (the sweep prints the counts; SC-001).
-- CHK023: yes.
+- CHK023: yes since reader II: converge.md names a patch for FR-004 (reply-in-run-file) and FR-012 (second-send). FR-014 is
+  a page; it has no test.
+- CHK024: docs/cli/README.md, the parts on `song create` and `provider send`; it changes (FR-014).
