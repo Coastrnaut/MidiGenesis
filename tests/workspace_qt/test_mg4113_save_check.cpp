@@ -52,7 +52,7 @@ Out runWs(std::vector<std::string> args) {
 
 QByteArray dbHash(const std::string& dir) {
     QCryptographicHash h(QCryptographicHash::Sha256);
-    for (const std::string name : {dbOf(dir), dbOf(dir) + "-wal"}) {
+    for (const std::string& name : {dbOf(dir), dbOf(dir) + "-wal"}) {
         QFile f(QString::fromStdString(name));
         h.addData(QByteArray::fromStdString(name));
         if (f.open(QIODevice::ReadOnly)) h.addData(f.readAll());
@@ -177,7 +177,9 @@ private slots:
         const std::size_t before1 = versions(one).size(), before200 = versions(many).size();
         QVERIFY(before200 >= 200);
         const WriteScopeReport c1 = writeCheck(one), c200 = writeCheck(many);
-        QVERIFY2(c1.problems.empty() && c200.problems.empty(), c1.problems.empty() ? c200.problems.front().c_str() : c1.problems.front().c_str());
+        // The message is evaluated even when the check passes, so it reads a problem only when there is one.
+        const std::string firstProblem = !c1.problems.empty() ? c1.problems.front() : !c200.problems.empty() ? c200.problems.front() : std::string();
+        QVERIFY2(c1.problems.empty() && c200.problems.empty(), firstProblem.c_str());
         QVERIFY(c1.objectsRead > 0);
         qInfo("mg4113 ac01: objects read %zu (1 edit) and %zu (200 edits), branches %zu", c1.objectsRead, c200.objectsRead,
               c200.branchesChecked);
