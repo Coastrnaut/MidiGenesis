@@ -10,6 +10,19 @@ song's text to Anthropic through Claude Code, by a single send, a batch, the Run
 only" chosen, every Claude Code route of the studio is refused by name before anything starts, and running ones stop as with
 Offline. With nothing chosen it stays as it is (MG-4110).
 
+## Clarifications
+
+### Session 2026-12-23
+
+No question was put to the person. The lead decided the behaviour; the rest are the agent's reversible defaults.
+
+- Q: Which code does the refusal carry? → A: `net.local_only`, the code the studio's other remote providers already give in this mode.
+- Q: Is looking for the program ("Find Claude Code") refused too? → A: Yes, as with Offline: looking for it starts it.
+- Q: The studio stores "Local only" by itself when the person accepts a model on this computer while the mode is Offline or was never
+  chosen. Does that count as the person's choice? → A: Yes. The settings hold one mode and do not say who stored it; the person chose
+  a model that works on this computer only. The refusal says how to use Claude Code again.
+- Q: What about a batch of Claude Code songs started from the command line? → A: Unchanged; it has no studio and no such check.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Nothing starts while "Local only" is chosen (Priority: P1)
@@ -95,7 +108,7 @@ under "Local only" as before.
   the rules MG-4227 sets for Offline (its FR-006, FR-008 and FR-010), with `net.local_only` as the code and the reason in words.
 - **FR-004**: With no stored mode, and with "Approved remote" stored, Claude Code MUST work as before. Settings that cannot be read
   keep counting as Offline.
-- **FR-005**: Batches started from the command line, and requests to a model on this computer, MUST NOT change.
+- **FR-005**: Claude Code batches started from the command line, and requests to a model on this computer, MUST NOT change.
 - **FR-006**: The user guide MUST say in plain words that "Local only" also stops Claude Code.
 - **FR-007**: Checks MUST use the stand-in program only, never the real one, and no network. A planted fault that restores the check
   that looks at Offline only MUST be caught.
@@ -113,6 +126,7 @@ under "Local only" as before.
 
 ## Assumptions
 
+- A song that any other remote route refuses because of "Local only" pauses its batch by the same rule, as it does with Offline.
 - MG-4227 layer 2 is in the branch; without it there is no rule for stopping a running program.
 - "Chosen" means stored in the studio's settings, as in MG-4104 and MG-4110; the studio cannot tell who stored it.
 - A stopped song or send cannot be proven free of charge, so it is reported as possibly charged.
