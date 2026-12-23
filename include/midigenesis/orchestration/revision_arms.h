@@ -20,6 +20,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/key_recheck_rule.h"  // MG-4237
@@ -68,6 +69,7 @@ struct ArmRound {
     Json recheck;               // RecheckResult::toJson() or null without a brief
     std::string hashBefore, hashAfter;  // located repair only
     std::string hint;           // MG-4237, never serialised: RecheckResult::hint of a round refused only for the key
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4278: in the part this round wrote; in json() only when there are any
 };
 
 struct ArmRecord {

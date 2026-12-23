@@ -6,6 +6,7 @@
 
 #include <algorithm>
 
+#include "midigenesis/ai/budget.h"  // MG-4051: failedBeforeSending
 #include "midigenesis/qt/payload.h"
 #include "midigenesis/qt/transport_counters.h"
 
@@ -186,6 +187,7 @@ mg::ai::ProviderResponse ProviderChain::complete(const std::string& system, cons
     out.text = r.text;
     out.model = r.ok ? r.model : planModel_;
     out.error = r.ok ? std::string() : mg::ai::describeFailure(r.failure);
+    out.sent = r.ok || !mg::ai::failedBeforeSending(r.failure);  // MG-4051: a local refusal left nothing on the wire
     return out;
 }
 

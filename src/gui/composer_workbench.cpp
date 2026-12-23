@@ -22,6 +22,7 @@
 
 #include "editors.h"
 #include "midigenesis/export/fluidsynth.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/midi/lyric_marks.h"
@@ -279,6 +280,7 @@ bool ComposerWorkbench::loadPlanText(const QString& text, std::uint64_t seed) {
     QString loaded = tr("Plan loaded (one undo step).");
     if (!droppedWords.empty()) loaded += QLatin1Char(' ') + qs(droppedWords);
     if (const std::string shared = exporter::channelConflictText(doc_->comp()); !shared.empty()) loaded += QLatin1Char(' ') + qs(shared);  // MG-3546 amendment 001
+    if (!r.engineSwaps.empty()) loaded += QLatin1Char(' ') + qs(gen::engineSwapNotice(r.engineSwaps));  // MG-4278: which engine played
     setStatus(loaded);
     refreshButtons();
     return true;
@@ -301,12 +303,16 @@ void ComposerWorkbench::refreshPlan() {
             setStatus(tr("The plan is detached (%1), so there are no proposals to make; the song keeps your edits. Load the plan "
                          "again to compile it as a new version and work from it.")
                           .arg(ps.detachReason));
+            detachedShown_ = true;
         } else {
             setStatus(tr("No plan is stored with this piece; load a plan to get proposals."));
         }
         return;
     }
     planView_->setPlainText(qs(doc_->comp().metadata.at(wb::kPlanMetadataKey)));
+    if (detachedShown_) {  // MG-4053: Undo (or another step) brought the attached plan back; the old status no longer holds
+        setStatus(tr("The plan is attached again; proposals can be made from it."));
+    }
     const auto& plan = st.project->plan;
     const auto& c = doc_->comp();
     auto* secs = new QTreeWidgetItem(outline_, {tr("Sections")});
@@ -369,6 +375,7 @@ bool ComposerWorkbench::generateProposals() {
     if (proposals_.empty()) {
         if (const auto ps = doc_->planStatus(); ps.state == "detached") {  // MG-328: say why there is no plan to work from
             refuse("workbench.plan_detached", tr("the plan is detached (%1); compile or re-attach it first").arg(ps.detachReason));
+            detachedShown_ = true;
             return false;
         }
         refuse("workbench.no_proposals", qs(set.note));
@@ -460,6 +467,7 @@ void ComposerWorkbench::showPreview() {
     const auto& d = pv.diff;
     s << tr("candidate revision: %1").arg(qs(pv.afterRevision));
     for (const auto& n : pv.diagnostics) s << tr("note: %1").arg(qs(n.message));
+    for (const auto& swap : pv.engineSwaps) s << tr("engine: %1").arg(qs(gen::engineSwapText(swap)));  // MG-4278
     s << tr("notes: %1 added, %2 removed, %3 modified")
              .arg(static_cast<qulonglong>(d.notesAdded.size()))
              .arg(static_cast<qulonglong>(d.notesRemoved.size()))
@@ -727,7 +735,10 @@ void ComposerWorkbench::refuse(const QString& code, const QString& message) {
     setStatus(QString("%1: %2").arg(code, message));
 }
 
-void ComposerWorkbench::setStatus(const QString& s) { status_->setText(s); }
+void ComposerWorkbench::setStatus(const QString& s) {
+    status_->setText(s);
+    detachedShown_ = false;  // MG-4053: set again by the callers that say the plan is detached
+}
 
 void ComposerWorkbench::dropCandidateAudio() {
     if (transport_) transport_->renderCache()->invalidatePrefix("candidate:");

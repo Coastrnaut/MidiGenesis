@@ -186,6 +186,7 @@ Result<CampaignReport> execute(const CampaignConfig& cfg, const std::string& dir
         rj["bestCandidateId"] = er.best.id;
         Json gens = Json::array(); for (double s : er.bestPerGeneration) gens.push(s); rj["bestPerGeneration"] = gens;
         Json lin = Json::array(); for (const auto& l : er.best.lineage) lin.push(l); rj["bestLineage"] = lin;
+        gen::addEngineSwapList(rj, er.best.engineSwaps);  // MG-4274
         if (auto st = writeTextAtomic(join(dir, "jobs", job.id) + "/result.json", rj.dump(1), false); !st) return st.error();
         cp.completed.push_back(res);
         done.insert(job.id);

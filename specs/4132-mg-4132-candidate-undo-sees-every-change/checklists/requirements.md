@@ -14,20 +14,21 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (met: none written)
-- [x] Requirements are testable and unambiguous (met: each FR names the code, the words and the songs compared)
+- [ ] Requirements are testable and unambiguous
 - [x] Success criteria are measurable (met: 5 of 5, byte for byte, the planted fault)
 - [x] Success criteria are technology-agnostic (no implementation details) (met: stated as outcomes for the person and the saved records)
 - [x] All acceptance scenarios are defined (met: US1-US3 have Given/When/Then)
-- [x] Edge cases are identified (met: five edge cases listed)
+- [ ] Edge cases are identified
 - [x] Scope is clearly bounded (met: the command-line part and Apply itself are bounded in Assumptions)
 - [x] Dependencies and assumptions identified (met: Assumptions name MG-3590 and MG-4146)
 
 ## Feature Readiness
 
-- [x] All functional requirements have clear acceptance criteria (met: FR-001..006 map to US1-US3 and SC-001..004)
+- [ ] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows (met: undo refused, undo as today, apply rule, old records)
-- [x] Feature meets measurable outcomes defined in Success Criteria (met: SC-001..004 cover FR-001..005)
+- [x] Feature meets measurable outcomes defined in Success Criteria (met: SC-001..007 cover FR-001..007)
 - [x] No implementation details leak into specification (met: product names only: the tab, the codes, the change kinds)
+- [ ] Which public page names this behaviour, and does it change with this feature?
 
 ## Notes
 

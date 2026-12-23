@@ -12,6 +12,7 @@
 // uses an in-process scripted provider and is always labelled as not a real model.
 #include <QDateTime>
 #include <QString>
+#include <QStringList>
 #include <QWidget>
 #include <functional>
 #include <memory>
@@ -202,6 +203,8 @@ private:
     QLineEdit* cacheReadPrice_ = nullptr;
     QLineEdit* currency_ = nullptr;
     QPushButton* applyPrices_ = nullptr;
+    QLabel* pricesNote_ = nullptr;  // MG-4318: shown while typed prices are not applied
+    QStringList pricesShown_;       // MG-4318: the price fields as last filled from the stored prices
     QSpinBox* maxRequests_ = nullptr;
     QSpinBox* maxTokens_ = nullptr;
     QDoubleSpinBox* maxCost_ = nullptr;
@@ -222,8 +225,13 @@ private:
     QLabel* transcriptNote_ = nullptr;
 
     void build();
-    // MG-4173: only a change of the retention itself writes it; every other save keeps the stored value.
-    void persist(bool writeRetention = false);
+    // MG-4318: every save starts from the stored settings. MG-4173: only a change of the retention itself writes it.
+    void edit(const std::function<void(qt::StudioProviderPrefs&)>& change, bool writeRetention = false);
+    // MG-4318: the price row is one setting. While a field of it holds text that is not applied, no field is replaced.
+    QStringList priceTexts() const;
+    bool pricesTyped() const { return !pricesShown_.isEmpty() && priceTexts() != pricesShown_; }
+    void showPrices();
+    void showPricesNote();
     qt::StoredRetention readRetention();  // the stored retention; a usable value replaces prefs_'s
     void setLastCheck(const QString& text);
     QString currentModel() const;

@@ -15,6 +15,7 @@
 
 #include "accessible_naming.h"
 #include "midigenesis/composer/prompt_history.h"
+#include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/workspace/checkpoint_scheduler.h"
@@ -57,7 +58,8 @@ BriefPanel::BriefPanel(StudioDocument* doc, QWidget* parent) : QWidget(parent), 
     genre_->setObjectName(QStringLiteral("briefGenre"));
     genre_->setAccessibleName(tr("Genre"));
     genre_->addItem(tr("Not set"), QString());
-    for (const auto& p : gen::genrePresets()) genre_->addItem(qs(p.name), qs(p.id));
+    for (const auto& id : gen::genreProfileIds())  // MG-4135: every style of the program's list, its name shown
+        if (const auto g = gen::findGenreProfile(id); g.ok()) genre_->addItem(qs(g.value().preset.name), qs(id));
     form->addRow(tr("Gen&re"), genre_);
 
     mood_ = new QLineEdit(this);
@@ -173,12 +175,16 @@ composer::SongBrief BriefPanel::brief() const {
     if (!tuning.isEmpty()) b.tuning = tuning.toStdString();
     b.instruments = lines(instruments_->toPlainText());
     b.constraints = lines(constraints_->toPlainText());
+    b.reading = loadedReading_;  // MG-3948: an opened text keeps its reading
+    if (b.prompt != loadedPrompt_) composer::markNewBrief(b);  // a new or changed text is read as a new request
     return b;
 }
 
 void BriefPanel::setBrief(const composer::SongBrief& b) {
     loading_ = true;
     prompt_->setPlainText(qs(b.prompt));
+    loadedPrompt_ = prompt_->toPlainText().toStdString();  // as read back from the widget (Qt normalises line ends)
+    loadedReading_ = b.reading;
     int gi = 0;
     if (b.genre) {
         for (int i = 1; i < genre_->count(); ++i)
@@ -242,6 +248,12 @@ void BriefPanel::updateIssues() {
     if (const auto ref = composer::briefArtistReference(b))
         l << tr("The brief asks to imitate an artist or a work ('%1'); describe genre, mood and form instead.").arg(qs(ref->substr(0, 80)));
     issueCount_ = static_cast<int>(l.size());
+    // MG-4134, MG-4136: what the text says that the plan does not take (a refused part, a corrected or refused tempo, a length
+    // the plan does not follow) is shown here too, as notes: never counted as issues, never blocking Plan song.
+    for (const auto& n : composer::requestNotes(b)) l << tr("Note: %1").arg(qs(n));
+    const auto bare = [](const std::string& n) { return n.rfind("note: ", 0) == 0 ? n.substr(6) : n; };
+    if (const std::string n = composer::lengthNote(b); !n.empty()) l << tr("Note: %1").arg(qs(bare(n)));
+    if (const std::string n = composer::readingNote(b); !n.empty()) l << tr("Note: %1").arg(qs(bare(n)));  // a stored brief
     issues_->setText(l.join(QLatin1Char('\n')));
 }
 

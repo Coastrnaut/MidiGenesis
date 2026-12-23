@@ -277,6 +277,98 @@ bool commitScore(ws::WorkspaceService& svc, const Composition& score) {
     return svc.commit(req, ws::Actor::user()).ok();
 }
 
+// MG-4132 (reader's finding): Undo writes the whole base version back, so a later change of the intent constraints is
+// refused and named; a change that was made and taken back before Undo does not block it.
+bool commitConstraints(ws::WorkspaceService& svc, std::vector<orch::IntentConstraint> cs) {
+    auto head = svc.snapshot("main").value();
+    auto env = ws::withConstraints(head.envelope, std::move(cs));
+    if (!env.ok()) return false;
+    ws::ChangeRequest req{"main", head.token.str(), env.value(), ws::ChangeKind::Constraints, "constraints", "song", {}};
+    return svc.commit(req, ws::Actor::user()).ok();
+}
+
+int beyondTheScore() {
+    Fixture f;
+    CHECK(seed(f));
+    auto& svc = *f.svc;
+    auto fl = orch::CandidateFlow::open(svc, "main").value();
+    auto a = fl.keep(proposal(svc, 3), details("generator.apply", 31), orch::CandidateSource::Tool);
+    CHECK(a.ok());
+    CHECK(fl.apply(a.value(), ws::Actor::user(), "raise").ok());
+    orch::IntentConstraint mood;
+    mood.id = "mood_main";
+    mood.kind = orch::ConstraintKind::Mood;
+    mood.value = "dark and slow";
+    CHECK(commitConstraints(svc, {mood}));
+    const std::string head = svc.snapshot("main").value().revision.id.str();
+    auto refused = fl.undo(a.value(), ws::Actor::user());
+    CHECK(CODE(refused, "candidate.stale"));
+    if (refused.error().message.find("(intent constraints)") == std::string::npos) std::printf("constraints: %s\n", refused.error().message.c_str());
+    CHECK(refused.error().message.find("(intent constraints)") != std::string::npos);
+    CHECK(svc.snapshot("main").value().revision.id.str() == head);
+    CHECK(svc.snapshot("main").value().envelope.constraints.size() == 1);  // the constraint is kept
+    // a later tempo change as well: both are named, score kinds first
+    Composition later = svc.snapshot("main").value().envelope.score;
+    later.timeMap.setTempo(0, 99);
+    CHECK(commitScore(svc, later));
+    auto both = fl.undo(a.value(), ws::Actor::user());
+    CHECK(CODE(both, "candidate.stale") && both.error().message.find("(tempo or metre, intent constraints)") != std::string::npos);
+    // taken back: the tempo and the constraints as Apply left them, then Undo works
+    Composition back = svc.snapshot("main").value().envelope.score;
+    back.timeMap = fl.resultOf(a.value())->timeMap;
+    CHECK(commitScore(svc, back));
+    CHECK(commitConstraints(svc, {}));
+    auto undone = fl.undo(a.value(), ws::Actor::user());
+    if (!undone.ok()) std::printf("reverted: %s %s\n", undone.error().code.c_str(), undone.error().message.c_str());
+    CHECK(undone.ok());
+    CHECK(edit::songChanges(svc.snapshot("main").value().envelope.score, *fl.baseOf(a.value())).empty());
+    return 0;
+}
+
+// MG-4132 with MG-4053: a song carrying its plan text ("mgl.plan"). Apply may take the text out of the stored song (as
+// MG-4053's Apply does; here the head is written that way), so Undo at once works; a note edit after Apply is refused
+// "(notes)"; a different plan text is refused "(plan)"; a song applied by an older build (text kept) undoes as well.
+int planText() {
+    for (int c = 0; c < 4; ++c) {
+        Fixture f;
+        CHECK(seed(f));
+        auto& svc = *f.svc;
+        Composition withPlan = svc.snapshot("main").value().envelope.score;
+        withPlan.metadata["mgl.plan"] = "song plan_a { }";
+        CHECK(commitScore(svc, withPlan));
+        auto fl = orch::CandidateFlow::open(svc, "main").value();
+        auto a = fl.keep(proposal(svc, 2), details("generator.apply", 40 + c), orch::CandidateSource::Tool);
+        CHECK(a.ok());
+        CHECK(fl.apply(a.value(), ws::Actor::user(), "raise").ok());
+        Composition head = svc.snapshot("main").value().envelope.score;
+        CHECK(head.metadata.count("mgl.plan") == 1);
+        if (c != 3) {  // the text taken out, as MG-4053's Apply writes it (c == 3: an older build kept it)
+            head.metadata.erase("mgl.plan");
+            CHECK(commitScore(svc, head));
+        }
+        if (c == 1) {
+            head.tracks[0].notes[0].velocity = 33;
+            CHECK(commitScore(svc, head));
+        }
+        if (c == 2) {
+            head.metadata["mgl.plan"] = "song plan_b { }";
+            CHECK(commitScore(svc, head));
+        }
+        auto u = fl.undo(a.value(), ws::Actor::user());
+        if (c == 0 || c == 3) {
+            if (!u.ok()) std::printf("plan text %d: %s %s\n", c, u.error().code.c_str(), u.error().message.c_str());
+            CHECK(u.ok());
+            CHECK(svc.snapshot("main").value().envelope.score.metadata["mgl.plan"] == "song plan_a { }");  // the version before Apply
+        } else {
+            CHECK(CODE(u, "candidate.stale"));
+            const std::string want = c == 1 ? "(notes)" : "(plan)";
+            if (u.error().message.find(want) == std::string::npos) std::printf("plan text %d: %s\n", c, u.error().message.c_str());
+            CHECK(u.error().message.find(want) != std::string::npos);
+        }
+    }
+    return 0;
+}
+
 int everyChange() {
     Fixture f;
     CHECK(seed(f));
@@ -334,6 +426,8 @@ int everyChange() {
 MG_TEST_MAIN(candidate_flow_check) {
     if (int r = contractRows()) return r;
     if (int r = everyChange()) return r;
+    if (int r = beyondTheScore()) return r;
+    if (int r = planText()) return r;
     if (int r = reopenAndWindows()) return r;
     if (int r = crashWindow()) return r;
     if (int r = legacyAndOrphan()) return r;

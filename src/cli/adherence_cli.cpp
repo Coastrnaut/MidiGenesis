@@ -27,6 +27,9 @@ int adherenceUsage() {
     std::cerr << "usage: midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT) [--findings]\n"
                  "  Compares the piece with the brief (MG-084 prompt items, MG-271 structure items) and prints\n"
                  "  midigenesis.adherence/1 JSON. Brief fields: docs/cli/README.md#adherence. Offline; never contacts a model.\n"
+                 "  A brief's \"reading\" (2 to " << static_cast<int>(ai::kNewestRequestReading)
+              << ") says how its prompt is read; without it the prompt is read as when the brief was stored (reading 1).\n"
+                 "  --prompt TEXT is a text typed now and is read with the newest reading.\n"
                  "  --findings adds located findings (midigenesis.findings/1).\n";
     return 2;
 }
@@ -79,9 +82,7 @@ int runAdherenceCommand(int argc, char** argv) {
         if (!text) return adherenceFail(3, "cannot read the brief: " + text.error().message);
         brief = analysis::adherenceBriefFromText(text.value());
     } else {
-        Json j = Json::object();
-        j["prompt"] = Json(prompt);
-        brief = analysis::adherenceBriefFromJson(j);
+        brief = analysis::adherenceBriefFromJson(analysis::typedBriefJson(prompt));  // MG-4254: a text typed now, the newest reading
     }
     if (!brief) return adherenceFail(brief.error().code == "adherence.brief.type" || brief.error().code == "adherence.brief.mgl" ? 4 : 5,
                                      "[" + brief.error().code + "] " + brief.error().message);

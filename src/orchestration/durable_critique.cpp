@@ -151,6 +151,18 @@ std::optional<std::string> validateExceptions(const std::vector<CritiqueExceptio
     return std::nullopt;
 }
 
+// MG-4274: a round writes bars again with the engine of the plan; what the edit says about them replaces what `list` said. The
+// plan may rename a repeated section, so the section's name comes from the song.
+void takeEngineSwaps(std::vector<gen::EngineSwap>* list, const mgl::Transaction& tx, const mgl::TxReceipt& receipt, const Composition& score) {
+    if (!list) return;
+    std::vector<gen::EngineSwap> fresh = receipt.engineSwaps;
+    for (gen::EngineSwap& s : fresh)
+        for (const Section& sec : score.sections)
+            if (s.fromBar > sec.startBar && s.fromBar <= sec.startBar + sec.bars) s.section = sec.label;
+    for (const mgl::TxOp& op : tx.ops)  // the revision specialist always names bars, never a section
+        if (op.kind == mgl::TxOpKind::RegeneratePhrase && op.from && op.to) gen::writeOverEngineSwaps(*list, op.track, *op.from, *op.to, fresh);
+}
+
 }  // namespace
 
 Json critiqueRoundToJson(const CritiqueRoundRecord& r) {
@@ -332,8 +344,10 @@ Result<CritiqueLoopState> DurableCritiqueLoop::run(const CritiqueLoopConfig& con
         if (!loaded.ok()) return R::fail("orch.critique.replay", "round " + std::to_string(r.round) + " patch does not load");
         auto tx = *loaded.transaction;
         tx.baseRevision = mgl::revisionOf(current);
-        if (!mgl::applyTransaction(current, tx).ok || mgl::revisionOf(current) != r.revisionAfter)
+        const auto receipt = mgl::applyTransaction(current, tx);
+        if (!receipt.ok || mgl::revisionOf(current) != r.revisionAfter)
             return R::fail("orch.critique.replay", "round " + std::to_string(r.round) + " does not reproduce its recorded version");
+        takeEngineSwaps(config.engineSwaps, tx, receipt, current.score);
     }
 
     auto measureNow = [&](const mgl::Project& p) {
@@ -404,11 +418,13 @@ Result<CritiqueLoopState> DurableCritiqueLoop::run(const CritiqueLoopConfig& con
         }
         rec.exceptions = config.exceptions;
         std::optional<mgl::Project> next;
+        mgl::TxReceipt written;
         if (ir.accepted) {
             next = current;
             auto tx = ir.transaction;
             tx.baseRevision = mgl::revisionOf(*next);
-            if (!mgl::applyTransaction(*next, tx).ok || mgl::revisionOf(*next) != ir.after.revision)
+            written = mgl::applyTransaction(*next, tx);
+            if (!written.ok || mgl::revisionOf(*next) != ir.after.revision)
                 return R::fail("orch.critique.replay", "round " + std::to_string(r) + " does not reproduce its measured version");
             // MG-2301: a revision that touches an intentional exception bar is not kept.
             if (const CritiqueException* e = changedException(config.base.envelope.score, next->score, config.exceptions)) {
@@ -419,6 +435,7 @@ Result<CritiqueLoopState> DurableCritiqueLoop::run(const CritiqueLoopConfig& con
             }
         }
         if (next) {
+            takeEngineSwaps(config.engineSwaps, ir.transaction, written, next->score);
             // The kept version as a candidate on its own draft branch, found again when already stored (no duplicate).
             auto env = ws::envelopeWithScore(config.base.envelope, next->score, "critique round " + std::to_string(r));
             if (!env.ok()) return env.error();

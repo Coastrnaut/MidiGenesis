@@ -10,6 +10,7 @@
 
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/chart_patch.h"
+#include "midigenesis/orchestration/workbench.h"  // kPlanMetadataKey
 #include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/workspace/envelope.h"
 
@@ -436,6 +437,9 @@ Result<std::string> CandidateFlow::keepEdit(const std::string& parentId, const C
                                             CandidateSource source, std::string note) {
     if (auto st = checkParameters(details.parameters); !st.ok()) return st.error();
     if (service_->readOnly()) return Result<std::string>::fail("ws.service.read_only", "the project is read-only; the candidate is not kept");
+    // MG-4145: a child with the same notes as its parent is refused (the store compares with the song only)
+    if (const Composition* parent = resultOf(parentId); parent && edit::canonicalEventHash(*parent) == edit::canonicalEventHash(result))
+        return Result<std::string>::fail("candidate.unchanged", "the edit changes no note of the candidate");
     edit::CandidateStore trial = store_;
     auto id = trial.edit(parentId, result, std::move(details));
     if (!id.ok()) return id.error();
@@ -564,11 +568,55 @@ Result<ws::CommitResult> CandidateFlow::undo(const std::string& id, const ws::Ac
     if (c->state == CandidateState::Orphan) return refusal("candidate.orphan", "the version this candidate was made on is gone");
     auto head = service_->snapshot(branchId_);
     if (!head.ok()) return head.error();
-    edit::CandidateStore trial = store_;
-    auto base = trial.undo(id, head.value().envelope.score);
-    if (!base.ok()) return base.error();
     auto target = service_->snapshotAt(c->baseRevision);
     if (!target.ok()) return refusal("candidate.orphan", "the version this candidate was made on is gone");
+    // MG-4132: Undo writes the whole base version back, so what Apply wrote besides the score (its plan and intent
+    // constraints) must still be the head's; a later change there would be dropped as well.
+    std::vector<std::string> beyondScore;
+    // MG-4132 with MG-4053: Apply may take the plan text ("mgl.plan") out of the stored song, so the song is compared
+    // without it, and the plan text on its own: unchanged when it is the candidate's or what Apply writes today (songs
+    // applied by an older build keep it), otherwise named "plan".
+    Composition current = head.value().envelope.score;
+    if (c->record.approval.approved)
+        if (const Composition* result = store_.resultOf(id)) {
+            auto applied = ws::applyManualEdit(target.value().envelope, *result, "candidate " + id + " applied");
+            const ws::RevisionEnvelope& was = applied.ok() ? applied.value() : target.value().envelope;
+            const ws::RevisionEnvelope& now = head.value().envelope;
+            const auto planText = [](const Composition& song) -> std::optional<std::string> {
+                const auto it = song.metadata.find(wb::kPlanMetadataKey);
+                if (it == song.metadata.end()) return std::nullopt;
+                return it->second;
+            };
+            const auto headText = planText(current), keptText = planText(*result), wroteText = planText(was.score);
+            // a removed copy is no change (Apply and later edits remove it; the plan itself is compared below)
+            if (headText && headText != keptText && headText != wroteText) beyondScore.push_back("plan");
+            if (keptText) current.metadata[wb::kPlanMetadataKey] = *keptText;
+            else current.metadata.erase(wb::kPlanMetadataKey);
+            auto planHash = [](const ws::RevisionEnvelope& e) {
+                auto enc = ws::encodeEnvelope(e);
+                return enc.ok() && enc.value().plan ? enc.value().plan->hash : std::string();
+            };
+            if ((was.planState != now.planState || was.detachReason != now.detachReason || planHash(was) != planHash(now)) &&
+                beyondScore.empty())
+                beyondScore.push_back("plan");
+            if (was.constraints != now.constraints) beyondScore.push_back("intent constraints");
+        }
+    edit::CandidateStore trial = store_;
+    auto base = trial.undo(id, current);
+    if (!base.ok()) {
+        if (base.error().code == "candidate.stale" && !beyondScore.empty()) {  // name every change, score kinds first
+            if (const Composition* result = store_.resultOf(id)) {
+                auto kinds = edit::songChanges(*result, current);
+                if (!kinds.empty()) {
+                    kinds.insert(kinds.end(), beyondScore.begin(), beyondScore.end());
+                    return refusal("candidate.stale", "the song changed after Apply (" + edit::songChangeText(kinds) + ")");
+                }
+            }
+        }
+        return base.error();
+    }
+    if (!beyondScore.empty())
+        return refusal("candidate.stale", "the song changed after Apply (" + edit::songChangeText(beyondScore) + ")");
     if (edit::canonicalEventHash(target.value().envelope.score) != c->record.baseHash)
         return refusal("candidate.altered", "the saved base version no longer matches the record");
     ws::ChangeRequest req;

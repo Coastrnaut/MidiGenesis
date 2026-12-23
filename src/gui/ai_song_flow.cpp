@@ -21,6 +21,7 @@
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "network_mode_link.h"
+#include "midigenesis/workspace/name_list.h"
 #include "refused_plan_dialog.h"
 
 namespace mg::gui {
@@ -196,10 +197,20 @@ bool AiSongFlow::askForPlan() {
         }
     base_ = std::move(base);
     briefHash_ = ticket.value().hash;
+    const Connection c = provider_ ? provider_() : Connection{nullptr, tr("no AI connection is set up"), {}};
+    QString namesNote;
+    if (c.provider) {  // MG-4149: read anew for each question; a list that cannot be read stops it before it is recorded
+        auto list = ws::readNameList(settingsFile_.toStdString());
+        if (!list.ok()) {
+            setStatus(tr("Nothing was asked: %1").arg(qs(list.error().message)));
+            return false;
+        }
+        if (list.value().present) namesNote = QLatin1Char(' ') + tr("%1 name(s) of your list are checked.").arg(qulonglong(list.value().names.size()));
+        planner_->setArtistDenyList(std::move(list.value().names));
+    }
     refused_ = false;
     fallbackReason_.clear();
     fallbackShown_ = false;
-    const Connection c = provider_ ? provider_() : Connection{nullptr, tr("no AI connection is set up"), {}};
     if (!c.provider) {
         announceFallback(c.unavailable);
         return false;
@@ -213,7 +224,8 @@ bool AiSongFlow::askForPlan() {
     inFlight_ = c.provider;
     setStep(composer::AiFlowStep::Plan);
     setStatus(tr("Step 2 of 5: asking %1 for the plan (the request is recorded; it is not resent automatically)...")
-                  .arg(qs(ask_->who.provider) + (ask_->who.mock ? tr(" (mock provider, not a real model)") : QString())));
+                  .arg(qs(ask_->who.provider) + (ask_->who.mock ? tr(" (mock provider, not a real model)") : QString())) +
+              namesNote);
     sendAsync();
     return true;
 }
@@ -316,7 +328,9 @@ orch::PlanDraft AiSongFlow::repairBase() const {
 }
 
 std::vector<orch::PlanReason> AiSongFlow::checkRepair(const QString& text) const {
-    return orch::checkLlmPlanReply(text.toStdString(), repairBase()).reasons;
+    auto list = ws::readNameList(settingsFile_.toStdString());  // MG-4149
+    if (!list.ok()) return {orch::PlanReason{list.error().code, {}, list.error().message, {}}};
+    return orch::checkLlmPlanReply(text.toStdString(), repairBase(), orch::repairCheckOptions(std::move(list.value().names))).reasons;
 }
 
 Result<orch::LlmPlanOutcome> AiSongFlow::saveRepair(const QString& text) {
@@ -326,6 +340,12 @@ Result<orch::LlmPlanOutcome> AiSongFlow::saveRepair(const QString& text) {
     const auto view = refusedAttempt();
     if (!view) return Error{"orch.llmplan.not_refused", tr("There is no refused plan to repair.").toStdString()};
     if (!planner_) planner_ = std::make_unique<orch::SongSessionPlanner>(*svc);
+    auto list = ws::readNameList(settingsFile_.toStdString());  // MG-4149: the list as it is now
+    if (!list.ok()) {
+        setStatus(tr("The repaired plan was not saved: %1").arg(qs(list.error().message)));
+        return list.error();
+    }
+    planner_->setArtistDenyList(std::move(list.value().names));
     auto out = planner_->repairRefused(view->attempt, text.toStdString(), repairBase(), orch::TaskActor::user());
     if (!out.ok()) {
         setStatus(tr("The repaired plan was not saved: %1").arg(qs(out.error().message)));
@@ -494,6 +514,7 @@ bool AiSongFlow::approvePlan() {
                                            : tr("%1 %2: the brief's value (kept).").arg(qs(d.field), qs(d.brief)));
     acceptPlanValue_.clear();
     setStep(composer::AiFlowStep::Generate);
+    planTextNote_.clear();  // MG-3986: another plan is approved now
     refreshAdoptedPlan(false);  // MG-3775
     setStatus(tr("Step 4 of 5: generating the song through the roles from the approved plan (session %1, %2 task(s) ready, %3)...%4")
                   .arg(qs(adopted.value().start.session.record.id.str()))
@@ -527,6 +548,7 @@ void AiSongFlow::setRoleChosen(const std::string& role, bool on) {
 void AiSongFlow::refreshAdoptedPlan(bool showPlan) {
     planSections_.clear();
     planSectionsNote_.clear();
+    if (showPlan) planTextNote_.clear();
     ws::WorkspaceService* svc = song();
     if (svc && (step_ == composer::AiFlowStep::Generate || step_ == composer::AiFlowStep::Approve)) {
         auto snap = composer::flowSnapshot(*svc, branch());
@@ -558,9 +580,12 @@ void AiSongFlow::refreshAdoptedPlan(bool showPlan) {
                     }
                 }
                 if (planSectionsNote_.isEmpty()) planSections_ = composer::planSectionStates(draft, session ? &*session : nullptr, approved);
-                if (showPlan)
+                if (showPlan) {
                     if (auto text = composer::generationPlanText(v.mgl, draft); text.ok())
                         emit adoptedPlanReady(qs(text.value()), tr("the approved plan"));
+                    else planTextNote_ = tr("The approved plan can't be shown: %1").arg(qs(text.error().message));  // MG-3986: said, not dropped
+                }
+                if (planSectionsNote_.isEmpty()) planSectionsNote_ = planTextNote_;
             }
         }
     }

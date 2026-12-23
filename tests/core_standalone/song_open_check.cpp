@@ -631,6 +631,62 @@ int releaseNamed() {
     for (const std::string& w : read->warnings) CHECK(w.find("release") == std::string::npos);
     return 0;
 }
+
+// MG-4264: the tracks that the header does not name. A file of `tracks`; its header names `named` of them.
+Bytes shortHeader(std::vector<RawTrack> tracks, int named) {
+    SmfFile f;
+    f.division = static_cast<int>(kQuarter);
+    f.tracks = std::move(tracks);
+    Bytes b = writeSmf(f);
+    b[10] = static_cast<std::uint8_t>(named >> 8);
+    b[11] = static_cast<std::uint8_t>(named & 0xFF);
+    return b;
+}
+// The song of cli.small_messages: a track with tempo, metre and key, a line, a track KEYS and one without a name.
+Bytes leftOutSong(int named) {
+    RawTrack plan;
+    plan.events = {text(0x51, {'\x07', '\xA1', '\x20'}), text(0x58, {'\x04', '\x02', '\x18', '\x08'}), text(0x59, {'\0', '\0'})};
+    return shortHeader({plan, line("LEAD", 0, {72, 74, 76, 77}, 80), line("KEYS", 1, {60, 62, 64, 65}, 0), line("", 2, {48, 48, 43, 43}, 33)}, named);
+}
+int leftOut() {
+    auto whole = readSmf(leftOutSong(4)), two = readSmf(leftOutSong(2));
+    CHECK(whole && whole->tracksLeftOut == 0 && whole->leftOut.empty() && leftOutTracksText(whole.value()).empty());
+    CHECK(two && two->tracksLeftOut == 2);
+    CHECK(leftOutTracksText(two.value()) == "the file has 2 more tracks than its header names, not imported: \"KEYS\" (track 3), track 4");
+    CHECK(noteText(openSong(leftOutSong(2))->report, kTracksLeftOut) == leftOutTracksText(two.value()) + "; midigenesis_ws import --lenient reads all tracks");
+
+    // Damage: a wrong byte after the name, a file that ends in the track, a track of which only the head is there.
+    const RawTrack first = line("A", 0, {60});
+    const auto textOf = [](const Bytes& b) {
+        auto f = readSmf(b);
+        return f ? leftOutTracksText(f.value()) : f.error().message;
+    };
+    Bytes b = shortHeader({first, line("B", 1, {62}), line("C", 2, {64})}, 1);
+    const std::vector<std::size_t> headers = trackHeaders(b);
+    CHECK(headers.size() == 3);
+    const std::string both = "the file has 2 more tracks than its header names, not imported: \"B\" (track 2), ";
+    Bytes broken = b;
+    broken[headers[1] + 8 + 5 + 1] = 0xF5;  // the event after the name
+    CHECK(textOf(broken) == both + "\"C\" (track 3)");
+    broken = b;
+    broken.resize(b.size() - 6);
+    CHECK(textOf(broken) == both + "\"C\" (track 3)");
+    broken.resize(headers[2] + 8);
+    CHECK(textOf(broken) == both + "track 3");
+
+    // A name in the letters of an older program, one with a line break, one that is too long.
+    CHECK(textOf(shortHeader({first, line("Bl\xE4ser", 1, {62})}, 1)).find("\"Bl\xC3\xA4ser\" (track 2)") != std::string::npos);
+    CHECK(textOf(shortHeader({first, line("two\nlines", 1, {62})}, 1)).find("\"two lines\" (track 2)") != std::string::npos);
+    CHECK(textOf(shortHeader({first, line(std::string(1000, 'x'), 1, {62})}, 1)).find("\"" + std::string(128, 'x') + "\" (track 2)") != std::string::npos);
+
+    // 300 tracks: 256 are named.
+    std::vector<RawTrack> many(301, first);
+    auto f = readSmf(shortHeader(many, 1));
+    CHECK(f && f->tracksLeftOut == 300 && f->leftOut.size() == 256 && f->leftOut.back().number == 257);
+    const std::string all = leftOutTracksText(f.value());
+    CHECK(all.size() > 12 && all.substr(all.size() - 12) == " and 44 more");
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(song_open_check, int argc, char** argv) {
@@ -643,6 +699,9 @@ MG_TEST_MAIN_ARGS(song_open_check, int argc, char** argv) {
     else if (name == "estimate") failed = estimate();
     else if (name == "refusals") failed = refusals();
     else if (name == "release") failed = releaseNamed();
+    else if (name == "left_out") failed = leftOut();
+    else if (name == "write_left_out" && argc > 3)  // for cli.small_messages: the file and how many tracks its header names
+        failed = writeFileAtomic(argv[2], leftOutSong(std::string(argv[3]) == "2" ? 2 : 4)) ? 0 : 1;
     else if (name == "write_low_keys" && argc > 2) failed = writeFileAtomic(argv[2], lowKeys()) ? 0 : 1;  // for cli.open_notes
     else std::fprintf(stderr, "unknown case '%s'\n", name.c_str());
     if (failed == 0) std::printf("song_open_check: %s OK\n", name.c_str());

@@ -117,9 +117,12 @@ number, reason code and plain words.
 
 ## Assumptions
 
-- The candidate store (CandidateStore, candidate_record.cpp) and the apply, undo and approval code of CandidateFlow
-  belong to other agents and are not changed; only the reading loop of CandidateFlow::reload, a read accessor, the
-  Kept candidates tab and the new command are changed (slot 6 agreed 2026-12-22).
+- Only the reading of the kept candidates, the Kept candidates tab and the new command change; how candidates are stored,
+  applied, undone and approved is not changed (other agents own it; slot 6 agreed 2026-12-22).
+- The ledger's AC-1 says a readable candidate can still be "listened to, compared and applied". The tab offers its preview
+  text, Apply, Confirm, Discard and Undo; it has no listening or comparing of its own, and FR-003 asks for everything
+  "exactly as before". This feature keeps all of that unchanged and tests applying; listening and comparing are not new
+  here (a wording note for the ledger, the lead's to record).
 - `validate` and `health` are unchanged here (MG-4050, MG-4114).
 - MCP has no kept-candidate list today (candidate.list lists session candidates); adding one is out of scope.
 - The child-edit flow (MG-4145 AC-1/AC-2) is separate work.

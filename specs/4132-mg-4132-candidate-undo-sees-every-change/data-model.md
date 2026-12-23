@@ -12,7 +12,8 @@ recordText: today's lines; `result-content <hash>` after `removed` only when res
 
 ## Change kinds (fixed order)
 
-notes, articulation, controllers, tempo or metre, key, sections, chords, tracks, locks, other.
+notes, articulation, controllers, tempo or metre, key, sections, chords, tracks, locks, other, plan, intent constraints
+(twelve; the last two come from the envelope beside the score, FR-002).
 
 - notes: the note hash differs.
 - articulation: a note kept by id with the same start, length, pitch and loudness differs in articulation, release

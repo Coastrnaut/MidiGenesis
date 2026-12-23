@@ -65,20 +65,24 @@ are not still listed elsewhere as selected.
 
 ### Edge Cases
 
-- No note selected: nothing is restored; the view returns as today.
+- No note selected when the finding is opened: nothing is restored; the view returns as today. This holds also when
+  notes were remembered for the same place before: opening a finding again from it with nothing selected replaces them
+  with nothing (FR-001).
 - The person goes forward to the finding again and back again: the notes are restored again.
 - The person opens a second finding from the first one and goes back twice: each return restores what was selected
   before that step.
 - The track of the notes is deleted meanwhile: its notes are left out, the view returns as MG-3113 says.
 - Undo and redo are unchanged: restoring a selection is not an edit.
-- The remembered notes stay with that place while it is in the history: a later return to it with nothing selected
-  selects them again (accepted; no music changes, and the person can deselect).
+- The remembered notes stay with that place while it is in the history and no finding is opened from it again: a
+  later Alt+Left or Alt+Right to it with nothing selected selects them again (accepted; no music changes, and the person
+  can deselect).
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: Opening a finding MUST remember the notes selected at that moment with the view it records.
+- **FR-001**: Opening a finding MUST remember the notes selected at that moment with the view it records, replacing
+  what was remembered for that view before, also when nothing is selected.
 - **FR-002**: Going back to that view MUST select the remembered notes that still exist and can be edited there.
 - **FR-003**: If the roll holds a note when going back that is not among the remembered ones, the person chose something
   new, and going back MUST keep their selection instead.
@@ -103,7 +107,6 @@ are not still listed elsewhere as selected.
 
 ## Assumptions
 
-- MG-4126 (the active track resets after every document change) touches the shell's layer model at other lines;
-  AC-4 asks this fix to be built after or with it. This branch does not depend on its code: the test makes no edit while
-  the finding is shown except a deletion through the document, and checks the selection, not the active track after it.
+- MG-4126 (the active track resets after every document change) is recorded as passed, and its code (228ab609f4) is
+  contained in this branch, so AC-4 (built after or with it) is met.
 - The test goes the person's way: the real studio window offscreen, keys Enter and Alt+Left.

@@ -5,6 +5,7 @@
 // of the workspace (person only) and the list is re-read after each one. Compare shows the selected candidate against
 // its base, or against a second candidate of the same task chosen with "Compare with". MG-1454: Preview replacement
 // (Alt+P) carries a stale candidate onto the newest version, or names why it cannot. Not docked yet.
+#include <functional>
 #include <QString>
 #include <QStringList>
 #include <QWidget>
@@ -30,6 +31,9 @@ public:
     ApprovalInboxPanel(ws::WorkspaceService& song, orch::SessionService& sessions, QWidget* parent = nullptr);
 
     void refresh();
+    // MG-4132 FR-007: stores the person's pending edits before an approval writes the song; returns why they could not
+    // be stored, and then nothing is decided. Unset: nothing is pending.
+    void setBeforeWrite(std::function<QString()> store) { beforeWrite_ = std::move(store); }
     int itemCount() const;
     QStringList rowTexts() const;   // spoken text of every row, in order
     bool selectRow(int row);
@@ -69,6 +73,7 @@ private:
     bool decide(orch::DecisionChoice choice);
     void updateButtons();
 
+    std::function<QString()> beforeWrite_;
     ws::WorkspaceService* song_;
     orch::SessionService* sessions_;
     std::unique_ptr<orch::ApprovalInboxActions> actions_;

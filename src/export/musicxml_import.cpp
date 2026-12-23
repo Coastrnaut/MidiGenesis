@@ -15,6 +15,7 @@
 #include <stdexcept>
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/text.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/theory/theory.h"
 
@@ -328,6 +329,7 @@ public:
         std::vector<const Element*> parts;
         for (const auto& e : root.children)
             if (e.name == "part") parts.push_back(&e);
+        if (const Element* list = root.child("part-list")) findPartsWithoutMusic(*list, parts);
         c.keyDeclared = false;
         c.tempoDeclared = false;
         if (auto s = checkBars(parts); !s.ok()) return s.error();
@@ -368,6 +370,19 @@ private:
                 head.instruments[i.attribute("id")] = in;
             }
             heads_[p.attribute("id")] = head;
+        }
+    }
+
+    // MG-4264: the parts that the list names and the file has no music for: no such part, or a part without a bar.
+    void findPartsWithoutMusic(const Element& list, const std::vector<const Element*>& parts) {
+        std::set<std::string> seen;
+        for (const Element* part : parts)
+            if (part->child("measure")) seen.insert(part->attribute("id"));
+        for (const auto& p : list.children) {
+            if (p.name != "score-part" || !seen.insert(p.attribute("id")).second) continue;
+            const std::string written = p.childText("part-name");
+            const std::string name = text::cutBetweenLetters(text::oneLine(written.empty() ? p.attribute("id") : written), 128);
+            out_.notRead.push_back({"part_missing", 0, name, 0, "the score lists the part \"" + name + "\", but the file has no music for it"});
         }
     }
 

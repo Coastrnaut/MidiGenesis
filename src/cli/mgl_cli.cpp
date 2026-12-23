@@ -77,6 +77,9 @@ int usage(const std::string& why = {}) {
                  "      compares the canonical forms of two plans: 'same' (0) or the changed lines (5); layout and comments do not count\n"
                  "  midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]\n"
                  "      [--engine-mode default|boundary-aware] [--follow-chords] [--drum-feel PERCENT] [--song-theme] [--sound-rules 1|2|3]\n"
+                 "      [--guard-pad-bass | --no-guard-pad-bass] [--one-note-riff ROLE[,ROLE]]\n"
+                 "      --guard-pad-bass repairs a pad or bass line that stays on one pitch or one held note. It is on for a new song;\n"
+                 "      with --base the setting of the base holds. --one-note-riff names the roles whose one-note line is intended\n"
                  "      --sound-rules 1 gives the notes of earlier builds: an arpeggio without a chord plays a major third in a minor key too;\n"
                  "      --sound-rules 3 lets TENSION change no loudness in a section with an ENERGY (default 2)\n"
                  "      --song-theme draws every section of a lead track from one stream for the song and prints its phrase structure\n"
@@ -104,6 +107,7 @@ int usage(const std::string& why = {}) {
                  "      checks a song spec (form, harmony, parts, engine limits) and a plan against it, or prints the prompt texts; sends nothing\n"
                  "  midigenesis mgl fill PLAN PROJECT.mgproj --track T --before SECTION --seed N [--bars 1..4] [--strategy S]\n"
                  "      (--dry-run | --out-plan FILE --out-project FILE.mgproj)\n"
+                 "      the fill goes into the project only; the plan file stays the plan without it\n"
                  "  midigenesis mgl fix-preview PLAN [--problem N] [--bars A..B] [--base FILE.mgproj] [--seed N] [--json]\n"
                  "      shows what an offered fix would change (lines, metre, locked music, notes) and writes nothing;\n"
                  "      N counts the problems as validate lists them (default: the first with a fix); 0 = safe to apply, 5 = not\n"
@@ -806,6 +810,7 @@ int cmdPatch(const Args& a) {
     for (const auto& s : r.diff.planPaths) paths.push(Json(s));
     receipt["planPaths"] = paths;
     if (gen::padBassGuardOf(p->score).on) receipt["padBassRepairs"] = gen::padBassRepairsJson(r.padBassRepairs);  // MG-1544
+    gen::addEngineSwaps(receipt, r.engineSwaps);  // MG-4278
     std::cout << receipt.dump(2) << "\n";
     return 0;
 }
@@ -1010,6 +1015,9 @@ int cmdFill(const Args& a) {
     receipt["notesAdded"] = static_cast<std::int64_t>(r.diff.notesAdded.size());
     receipt["notesRemoved"] = static_cast<std::int64_t>(r.diff.notesRemoved.size());
     receipt["notesModified"] = static_cast<std::int64_t>(r.diff.notesModified.size());
+    if (!dry && r.diff.notesAdded.size() + r.diff.notesRemoved.size() + r.diff.notesModified.size() > 0)  // MG-4264
+        receipt["note"] = "the fill is only in the project file; the plan file is the plan without it, so compiling that plan gives the song without the fill";
+    gen::addEngineSwaps(receipt, r.engineSwaps);  // MG-4278
     std::cout << receipt.dump(2) << "\n";
     return 0;
 }

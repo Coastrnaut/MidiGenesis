@@ -1,0 +1,75 @@
+# Tasks: A plan edit of the key or a section name is used in full, or refused with a reason
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [data-model.md](data-model.md), [contracts/plan-edits.md](contracts/plan-edits.md)
+
+**Tests**: asked for by the ledger; written before the code of each story.
+
+A box is ticked only after the build and the named test passed.
+
+## Phase 1: Setup
+
+- [ ] T001 Register `ai.plan_edit_key` and `ai.plan_edit_section` (program `plan_edit_check`, cases `key` and `section`) in `tests/ai_song_flow.cmake`
+- [ ] T002 Register `ai.brief_key_text` (program `studio_song_brief_key_check`) in `tests/core/CMakeLists.txt`
+
+## Phase 2: Foundation
+
+- [ ] T003 Add the optional field `from` to `PlanSection` in `include/midigenesis/orchestration/plan_editing.h`; store it "only if it isn't empty and differs from `label`", read it, and check it with the limits of `label` ("one line, same length") in `src/orchestration/plan_editing.cpp`
+
+## Phase 3: User Story 1, the key that I type (P1)
+
+**Goal**: the key field is read in full or refused. **Independent test**: `ai.plan_edit_key`.
+
+- [ ] T004 [P] [US1] Test every row of "Key texts" in the contract, the empty field, and the refusal with field, text and examples, in `tests/core_standalone/plan_edit_check.cpp` (case `key`)
+- [ ] T005 [P] [US1] Test in the window that `H sharp-ish` isn't approved, that nothing is stored, and that `F#m` is approved as F# minor, in `tests/gui/test_ai_song_flow.cpp`
+- [ ] T006 [US1] Write `planKeyFromText` and use it in `generationPlanText` in `src/composer/ai_song_flow.cpp` and `include/midigenesis/composer/ai_song_flow.h`
+
+## Phase 4: User Story 2, a renamed section stays the same (P1)
+
+**Goal**: details and tracks follow the rename. **Independent test**: `ai.plan_edit_section`.
+
+- [ ] T007 [P] [US2] Test the rename of a section with type, energy, harmony and tracks, the changed length, the stored form and the same bytes after storing, in `tests/core_standalone/plan_edit_check.cpp` (case `section`)
+- [ ] T008 [P] [US2] Test in the editor that a rename, a move and a reload keep the origin and that an unedited plan has none, in `tests/gui/test_plan_editor_panel.cpp`
+- [ ] T009 [US2] Match rows with sections by `from`, then by name, and rename the tracks' references in one pass in `src/composer/ai_song_flow.cpp`
+- [ ] T010 [US2] Keep the origin beside the name cell in `src/gui/plan_editor_panel.cpp` (`draft`, `setDraft`)
+
+## Phase 5: User Story 3, no foreign details (P1)
+
+**Goal**: each row of the table in FR-008. **Independent test**: `ai.plan_edit_section`.
+
+- [ ] T011 [P] [US3] Test each row of the table in FR-008, a removed name that another section took, and two rows from one section, in `tests/core_standalone/plan_edit_check.cpp` (case `section`)
+- [ ] T012 [P] [US3] Test that every example plan gives the same text without edits (against today's function, kept in the test), in `tests/core_standalone/plan_edit_check.cpp` (case `section`)
+- [ ] T013 [US3] Refuse equal, empty and impossible names with `composer.flow.section` in `src/composer/ai_song_flow.cpp`
+- [ ] T014 [US3] Suggest an allowed, unused name for a new row, and mark a loaded new row that has a renamed section's old name, in `src/gui/plan_editor_panel.cpp`; test in `tests/gui/test_plan_editor_panel.cpp`
+
+## Phase 6: User Story 4, the key of a brief file (P2)
+
+**Goal**: the command reads the key the same way. **Independent test**: `ai.brief_key_text`.
+
+- [ ] T015 [P] [US4] Test `E`, `F#m`, `D minor` and `H sharp-ish` with made-up brief files and the built-in planner, and that a refusal stores nothing and calls no provider, in `tests/cli/studio/song/brief_key_check.cpp`
+- [ ] T016 [US4] Read the key first in `readBriefFile` in `src/cli/studio/studio_song.cpp`
+
+## Phase 7: Polish
+
+- [ ] T017 [P] Show the reason when the approved plan's text can't be made in `src/gui/ai_song_flow.cpp`; test in `tests/gui/test_ai_song_flow.cpp`
+- [ ] T018 [P] Describe the key texts and the table of FR-008 in `docs/guides/ai-composer.md`, and the key of a brief file in `docs/cli/README.md`
+- [ ] T019 Configure, build and run the tests of `quickstart.md`; add the rows of the new tests to `tests/test-audit.tsv`; update the interface index if its test asks for it
+- [ ] T021 [US4] Compare the key of the brief with the plan's as it is read (`src/orchestration/plan_report.cpp`; `planKeyFromText` moved to `src/orchestration/plan_editing.cpp`), and give the true reason when a brief's sections aren't used (`src/cli/studio/studio_song.cpp`); tests in `plan_edit_check.cpp` (case `key`) and `brief_key_check.cpp`, red before the change
+- [x] T022 Converge table in `analysis.md`: each FR, SC and AC with file and line or test, or the gap
+- [ ] T020 Run the planted faults of `quickstart.md` and note the failing tests in this folder
+
+## Dependencies
+
+- T003 before T007 to T014. T006 before T016. US2 before US3 (same function). US1 and US4 don't need US2 or US3.
+- T019 needs a free machine; T020 comes after T019.
+
+## Parallel work
+
+- T004, T005 and T015 touch different files. T008 can be written beside T007.
+
+## Strategy
+
+US1 is a useful first step alone. Then US2 with US3, because a rename without the rules for several edits could give wrong details. US4 last.
+
+## Phase 8: Convergence
+
+- [ ] T023 Test that a brief file with two sections of one name keeps the plan's sections and that the warning gives this reason, in `tests/cli/studio/song/brief_key_check.cpp`, per Edge Cases (partial)

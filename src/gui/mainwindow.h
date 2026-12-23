@@ -53,6 +53,8 @@
 
 class QLabel;
 class QTimer;
+class QProgressDialog;
+class QElapsedTimer;
 
 namespace mg::gui {
 
@@ -285,6 +287,9 @@ public:
     void announceSongProvider();
     bool checkRecovery();
     Status openProject(const QString& path);
+    // MG-4049: opens the song folder `dir` the one way (progress, damage notice, restored drafts, autosave, backups);
+    // doc.open.busy while another open runs.
+    Status openSongWorkspace(const QString& dir, const QString& title);
     QString statusText() const;
 
     // File actions without dialogs (the menu actions call these after asking for a location).
@@ -349,7 +354,7 @@ public:
 
     // MG-492: the open workspace's transcript port (writer-queue path); null while no workspace project is open.
     void setTranscriptPort(std::shared_ptr<mg::ws::TranscriptPort> port) { transcriptPort_ = std::move(port); }
-    // Tools > Transcripts: the controls dialog for the open workspace, or a status message when there is none.
+    // Tools > Transcripts: the controls dialog for the open workspace, or a status message that names the Provider studio (MG-4283).
     void openTranscriptControls();
 
     // MG-397: provider-backed compose jobs (Claude, local model) that are queued or running now (actual job states).
@@ -388,6 +393,10 @@ protected:
 private:
     // MG-3545, File > Open and File > Import MIDI. False when the person cancels; Save and Discard go on.
     Status askAboutUnsavedSong(const QString& title);
+    // MG-4349: Save, Discard or Cancel before another song replaces an unsaved one that is in no song folder. Ok: go on.
+    // doc.open.cancelled, doc.open.not_saved: the song stays; the message says so in one sentence, also on the status bar.
+    Status askBeforeOtherSong(const QString& title, bool undoBringsItBack);
+    QString untouchedNewSong_;  // MG-4349: token of the empty song that File > New put in place of a saved one; nothing to ask about
     static QString songTextLines(const std::vector<songtext::LineNote>& notes, int most);
     void showSongTextReport(const QString& name, const QString& lines, int leftOut);
 
@@ -401,6 +410,12 @@ private:
     QStringList fallbackNotices_;
     // MG-4051: a Compose plan that failed on a provider and fell back offline posts one notice; returns the status suffix.
     QString announcePlanFallback(const Composition& song);
+    // MG-4049: a song opened read-only because its file is damaged: the status bar and one notice name it and the ways on.
+    void announceSongDamage();
+    void announceOpenRefused(const QString& status);  // MG-4049
+    bool songCheckWait(std::unique_ptr<QProgressDialog>& progress, const QElapsedTimer& clock,
+                       const std::function<void()>& show, bool cancellable);  // MG-4049
+    bool openingSong_ = false;  // MG-4049: an openSongWorkspace() runs
     QString lastGenerationFailure_;
     QString lastHistoryNotice_;
     std::size_t renderRefused_ = 0;
@@ -438,6 +453,10 @@ private:
     QTimer* backupTimer_ = nullptr;        // MG-348: scheduled backup check every 60 s while a workspace is attached
     void updateBackupStatus();
     void startBackups();
+    // MG-4350: the MG-346 recovery question, installed once so that every door asks it.
+    void installRecoveryQuestion();
+    // MG-4350: plan text, composer session, autosave, recovery summary, storage warning, save badge and backups after an attach.
+    void afterSongAttached();
     qt::TransportService* transport_ = nullptr;
     InstrumentPreviewPanel* instrumentPreview_ = nullptr;
     InstrumentBrowserPanel* instrumentBrowser_ = nullptr;  // MG-515
@@ -494,7 +513,7 @@ private:
     // MG-3935: every command that puts another song in place goes through here, so none reports success too early.
     // When the song is not replaced, the status bar says why, and the caller gets the reason.
     Status replaceSong(const Composition& song, const QString& command, std::shared_ptr<const midi::ImportReport> report = {});
-    static QString notReplacedText(const Error& why);
+    QString notReplacedText(const Error& why) const;
     struct ComposedSong {
         int job = 0;
         QString name;  // of the job

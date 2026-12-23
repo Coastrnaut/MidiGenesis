@@ -8,6 +8,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/preview_sound.h"
+#include "midigenesis/core/text.h"
 #include "midigenesis/theory/theory.h"
 
 #include <algorithm>
@@ -155,6 +156,16 @@ Status readTrack(const std::vector<std::uint8_t>& b, const ReadLimits& lim, std:
     return okStatus();
 }
 std::string bytesText(std::size_t n) { return std::to_string(n) + (n == 1 ? " byte" : " bytes"); }
+
+// MG-4264: the first name in the track from `pos` to `end`, as far as the track can be read; the limits hold for all such tracks together.
+constexpr std::size_t kMaxLeftOutNames = 256, kMaxLeftOutNameBytes = 128;
+std::string trackName(const std::vector<std::uint8_t>& b, const ReadLimits& lim, std::size_t pos, std::size_t end, std::size_t& totalEvents) {
+    TrackRead t;
+    (void)readTrack(b, lim, pos, end, totalEvents, t);  // damage ends the reading; the events before it count
+    for (const RawEvent& e : t.track.events)
+        if (e.isMeta() && e.metaType == 0x03) return text::cutBetweenLetters(text::oneLine(std::string(e.data.begin(), e.data.end())), kMaxLeftOutNameBytes);
+    return {};
+}
 }  // namespace
 
 Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& lim) {
@@ -195,14 +206,32 @@ Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& li
         pos = end;
         f.tracks.push_back(std::move(t.track));
     }
+    std::size_t leftOutEvents = 0;
     while (pos + 8 <= b.size()) {
-        if (b[pos] == 'M' && b[pos + 1] == 'T' && b[pos + 2] == 'r' && b[pos + 3] == 'k') ++f.tracksLeftOut;
+        const bool isTrack = b[pos] == 'M' && b[pos + 1] == 'T' && b[pos + 2] == 'r' && b[pos + 3] == 'k';
         const std::uint32_t clen = be32(b, pos + 4);
         pos += 8;
+        if (isTrack && ++f.tracksLeftOut <= kMaxLeftOutNames) {
+            f.leftOut.push_back({static_cast<int>(f.tracks.size() + f.tracksLeftOut), trackName(b, lim, pos, pos + std::min<std::size_t>(clen, b.size() - pos), leftOutEvents)});
+        }
         if (clen > b.size() - pos) break;
         pos += clen;
     }
     return f;
+}
+
+std::string leftOutTracksText(const SmfFile& file) {
+    const std::size_t n = file.tracksLeftOut;
+    if (n == 0) return {};
+    std::string text = "the file has " + std::to_string(n) + (n == 1 ? " more track" : " more tracks") + " than its header names, not imported";
+    const char* before = ": ";
+    for (const LeftOutTrack& t : file.leftOut) {
+        const std::string number = "track " + std::to_string(t.number);
+        text += before + (t.name.empty() ? number : "\"" + t.name + "\" (" + number + ")");
+        before = ", ";
+    }
+    if (n > file.leftOut.size()) text += " and " + std::to_string(n - file.leftOut.size()) + " more";
+    return text;
 }
 
 // specs/1604-mg-1604-song-import-musician-create-cap-0220-part-5/data-model.md

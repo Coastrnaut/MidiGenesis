@@ -683,16 +683,24 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
     }
     // an edit result: kept as a candidate before it is shown (MG-3590); create has no base song
     QString note;
-    const auto notStored = [&](const Error& e) {
-        record("refused", e.code);
-        notUsed(tr("The result could not be kept (%1): %2. The song is unchanged.").arg(q(e.code), q(e.message)));
-        check_.reset();
-        request_.reset();
-    };
     if (c.canApply() && req.verb != v::Verb::Create) {
+        // MG-4133 FR-005: the paid reply stays readable with the reason; Apply stays off, Cancel closes it, and nothing
+        // is sent again (the request is dropped; the one outcome of this call is "refused").
+        const auto notKept = [&](const Error& e) {
+            record("refused", e.code);
+            candidate_.reset();
+            request_.reset();
+            notKept_ = true;
+            preview_->show(c, tr("Not kept (%1): %2").arg(q(e.code), q(e.message)), false);
+            notUsed(tr("The result could not be kept (%1): %2. The song is unchanged; nothing is sent again.").arg(q(e.code), q(e.message)));
+            updateHeader();
+        };
         if (!flow_) {
             auto f = orch::CandidateFlow::open(*song_, branch_);
-            if (!f.ok()) return notStored(f.error());  // MG-3939: without the store Apply could never write the result
+            if (!f.ok()) {  // the kept candidates could not be read: the reply cannot be kept, so it cannot be applied
+                notKept(f.error());
+                return;
+            }
             flow_.emplace(std::move(f).take());
         }
         edit::CandidateDetails d;
@@ -705,16 +713,7 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         const auto proposal = c.proposal(req, *base_);
         auto kept = flow_->keep(proposal, d, orch::CandidateSource::AiVerb, input_.sentence.substr(0, 200));
         if (!kept.ok()) {
-            // MG-4133 FR-005: the paid reply stays readable with the reason; Apply stays off, Cancel closes it, and
-            // nothing is sent again (the request is dropped; the one outcome of this call is "refused").
-            record("refused", kept.error().code);
-            candidate_.reset();
-            request_.reset();
-            notKept_ = true;
-            preview_->show(c, tr("Not kept (%1): %2").arg(q(kept.error().code), q(kept.error().message)), false);
-            notUsed(tr("The result could not be kept (%1): %2. The song is unchanged; nothing is sent again.")
-                          .arg(q(kept.error().code), q(kept.error().message)));
-            updateHeader();
+            notKept(kept.error());
             return;
         }
         candidate_ = kept.value();
@@ -740,8 +739,17 @@ std::string AiVerbPanel::headToken() const {
     return h.ok() ? h.value().token.str() : std::string();
 }
 
+void AiVerbPanel::setBeforeWrite(std::function<QString()> store) {
+    beforeWrite_ = store;
+    proofE_->setBeforeWrite(std::move(store));
+}
+
 bool AiVerbPanel::applyResult() {
     if (!check_ || !check_->canApply() || !preview_->applyEnabled()) return false;
+    if (const QString why = beforeWrite_ ? beforeWrite_() : QString(); !why.isEmpty()) {
+        setStatus(tr("%1 Nothing was changed; the result stays for Apply.").arg(why));
+        return false;
+    }
     const auto& req = *request_;
     std::string version;
     if (req.verb == v::Verb::Create) {
