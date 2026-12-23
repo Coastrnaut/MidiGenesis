@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <optional>
 #include <set>
+#include <tuple>
 #include <vector>
 #include <string_view>
 
@@ -20,7 +21,10 @@
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/orchestration/provider_handoff.h"
+#include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/song_layers.h"
+#include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -218,30 +222,30 @@ struct Admission {
     std::string outcome;  // admitted | refused | no_session
     std::string dimension;
     std::string message;
+    ws::PlanEligibility eligibility;
 };
 
-// The ledger's admission rule computed without reserving (budget check, dry runs).
-Result<Admission> admission(ws::ProviderBudgetLedger& ledger, const ws::ReservationRequest& r) {
+// MG-2529: the ledger's own rule, read-only (budget check, dry runs and the pre-send check), so the CLI and the ledger
+// cannot drift. calls = 1 is reserve()'s verdict; a larger plan reports how many calls fit.
+Result<Admission> admission(ws::ProviderBudgetLedger& ledger, const ws::ReservationRequest& r, int calls = 1) {
     using RA = Result<Admission>;
-    auto b = ledger.sessionBudget(r.sessionLabel);
-    if (!b.ok()) return RA(b.error());
-    if (!b.value()) return Admission{"no_session", "", "no budget session '" + r.sessionLabel + "'; open one with studio budget set"};
-    auto u = ledger.usage(r.sessionLabel);
-    if (!u.ok()) return RA(u.error());
-    const auto& l = b.value()->limits;
-    const auto& used = u.value();
-    auto over = [&](const char* dim, std::int64_t usedV, std::int64_t add, std::int64_t lim) -> std::optional<Admission> {
-        if (lim > 0 && usedV + add > lim)
-            return Admission{"refused", dim,
-                             std::string("budget session '") + r.sessionLabel + "' " + dim + ": used " + std::to_string(usedV) + " + " +
-                                 std::to_string(add) + " would exceed the limit " + std::to_string(lim)};
-        return std::nullopt;
-    };
-    if (auto a = over("requests", used.requests, 1, l.maxRequests)) return *a;
-    if (auto a = over("input_tokens", used.inputTokens, r.inputTokens, l.maxInputTokens)) return *a;
-    if (auto a = over("output_tokens", used.outputTokens, r.outputTokens, l.maxOutputTokens)) return *a;
-    if (auto a = over("cost", used.knownCostMicros, r.costMicros.value_or(0), l.maxCostMicros)) return *a;
-    return Admission{"admitted", "", ""};
+    auto e = ledger.eligibility(r, calls);
+    if (!e.ok()) {
+        if (e.error().code == "ws.budget.no_session")
+            return Admission{"no_session", "", "no budget session '" + r.sessionLabel + "'; open one with studio budget set", {}};
+        return RA(e.error());
+    }
+    Admission a;
+    a.eligibility = e.value();
+    // The verdict of the first call is the single-call admission; the plan's answer is in eligibility.
+    if (e->callsThatFit == 0) {
+        a.outcome = "refused";
+        a.dimension = e->bindingLimit;
+        a.message = "budget session '" + r.sessionLabel + "' " + e->bindingLimit + ": " + e->message;
+    } else {
+        a.outcome = "admitted";
+    }
+    return a;
 }
 
 double usd(std::int64_t micros) { return static_cast<double>(micros) / 1e6; }
@@ -478,7 +482,7 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
     auto reserved = ledger.reserve(reservation);
     if (!reserved.ok()) {
         const auto& code = reserved.error().code;
-        if (code == "ws.budget.exceeded" || code == "ws.budget.cost_unknown")
+        if (code == "ws.budget.exceeded" || code == "ws.budget.cost_unknown" || code == "ws.budget.cost_policy" || code == "ws.budget.breaker_open")
             return fail("budget_refused", "studio.budget.exhausted", reserved.error().message + "; nothing was sent");
         if (code == "ws.budget.no_session") return fail("budget_refused", "studio.budget.no_session", reserved.error().message + "; nothing was sent");
         return fail("budget_refused", code, reserved.error().message + "; nothing was sent");
@@ -904,7 +908,9 @@ R cmdBudgetCheck(Invocation& inv) {
     const auto req = providerRequest(inv.params["prompt"].asString(), model, maxTokens);
     const auto reservation = reservationFor(req, session, cls);
     auto ledger = ledgerFor(inv);
-    auto a = admission(ledger, reservation);
+    const int calls = inv.params["calls"].isInt() ? static_cast<int>(inv.params["calls"].asInt()) : 1;
+    if (calls < 1 || calls > ws::kMaxPlanCalls) return failJ("studio.usage.limits", "--calls must be between 1 and 10000");
+    auto a = admission(ledger, reservation, calls);
     if (!a.ok()) return R(a.error());
     Json j = Json::object();
     j["outcome"] = a->outcome;
@@ -915,6 +921,144 @@ R cmdBudgetCheck(Invocation& inv) {
     res["cost_usd"] = 0;
     j["reservation"] = res;
     j["dimension"] = a->dimension.empty() ? Json() : Json(a->dimension);
+    if (a->outcome != "no_session") {  // MG-2529
+        Json el = Json::object();
+        el["eligible"] = a->eligibility.eligible;
+        el["calls"] = static_cast<std::int64_t>(a->eligibility.callsRequested);
+        el["calls_that_fit"] = static_cast<std::int64_t>(a->eligibility.callsThatFit);
+        el["binding_limit"] = a->eligibility.bindingLimit.empty() ? Json() : Json(a->eligibility.bindingLimit);
+        j["eligibility"] = el;
+    }
+    return j;
+}
+
+// MG-2529: the session's attempts grouped as uncertain, retained, completed without a result, failed, cancelled and
+// open, with each group's charge. Reads stored state only; sends nothing.
+R cmdBudgetUncertainty(Invocation& inv) {
+    const std::string session = sessionOf(inv.params);
+    auto ledger = ledgerFor(inv);
+    auto v = ledger.uncertaintyView(session);
+    if (!v.ok()) {
+        if (v.error().code == "ws.budget.no_session") return failJ("studio.budget.no_session", "no budget session '" + session + "'");
+        return R(v.error());
+    }
+    Json groups = Json::object();
+    for (const auto& [name, g] : v->groups) {
+        Json arr = Json::array();
+        for (const auto& a : g.attempts) {
+            Json e = Json::object();
+            e["id"] = a.id.str();
+            e["role"] = a.role;
+            e["model"] = a.model;
+            e["is_mock"] = a.mock;
+            arr.push(e);
+        }
+        Json c = Json::object();
+        c["requests"] = Json(g.charge.requests);
+        c["input_tokens"] = Json(g.charge.inputTokens);
+        c["output_tokens"] = Json(g.charge.outputTokens);
+        c["cost_usd"] = g.charge.costMicros ? Json(usd(*g.charge.costMicros)) : Json();
+        Json gj = Json::object();
+        gj["count"] = static_cast<std::int64_t>(g.attempts.size());
+        gj["attempts"] = arr;
+        gj["charge"] = c;
+        groups[name] = gj;
+    }
+    Json j = Json::object();
+    j["session"] = session;
+    j["groups"] = groups;
+    return j;
+}
+
+// MG-2725: the person checks the session's uncertain calls against stored proof (request-journal receipts and intents
+// that were never dispatched). Reconciles only with proof; the rest is held. Sends nothing.
+R cmdBudgetVerify(Invocation& inv) {
+    const std::string session = inv.params["session"].asString();
+    auto ledger = ledgerFor(inv);
+    auto b = ledger.sessionBudget(session);
+    if (!b.ok()) return R(b.error());
+    if (!b.value()) return failJ("studio.budget.no_session", "no budget session '" + session + "'");
+    Json reconciled = Json::array();
+    Json held = Json::array();
+    if (!inv.dryRun) {
+        auto rep = ledger.verifyUncertain(session, ws::hostActor(ws::Host::Cli));
+        if (!rep.ok()) return R(rep.error());
+        for (const auto& [list, to, proof] : {std::tuple{&rep->reconciledCompleted, "completed", "receipt"},
+                                              std::tuple{&rep->reconciledUnsent, "failed_unsent", "never_dispatched"}})
+            for (const auto& id : *list) {
+                Json e = Json::object();
+                e["attempt"] = id.str();
+                e["to"] = to;
+                e["proof"] = proof;
+                reconciled.push(e);
+            }
+        for (const auto& h : rep->held) {
+            Json e = Json::object();
+            e["attempt"] = h.attempt.str();
+            e["reason"] = h.reason;
+            e["mock"] = h.mock;
+            held.push(e);
+        }
+    }
+    Json j = Json::object();
+    j["session"] = session;
+    j["reconciled"] = reconciled;
+    j["held"] = held;
+    j["sent"] = 0;
+    return j;
+}
+
+// MG-2518: the approved handoffs of a session (orch.handoff.applied records), oldest first. Reads only; sends nothing.
+R cmdHandoffShow(Invocation& inv) {
+    auto sid = ws::SessionId::parse(inv.params["session"].asString());
+    if (!sid.ok()) return failJ("studio.usage.session", "--session must be a session id (ses_...)");
+    {
+        auto rd = inv.service.store().read();
+        if (!rd.ok()) return R(rd.error());
+        auto s = rd.value()->session(sid.value());
+        if (!s.ok()) return R(s.error());
+        if (!s.value()) return failJ("orch.session.not_found", "no session " + sid.value().str());
+    }
+    auto approvals = orch::handoffApprovals(inv.service.store(), sid.value());
+    if (!approvals.ok()) return R(approvals.error());
+    Json list = Json::array();
+    // FR-012: every stored result of each moved task, with its provenance (the handoff block when it carries one).
+    Json results = Json::array();
+    for (const auto& a : approvals.value()) {
+        list.push(orch::handoffApprovalToJson(a));
+        for (const auto& m : a.moved) {
+            auto stored = orch::listCandidates(inv.service, m.task);
+            if (!stored.ok()) return R(stored.error());
+            for (const auto& c : stored.value()) {
+                Json row = Json::object();
+                row["approval"] = a.approval;
+                row["task"] = m.task.str();
+                row["key"] = m.key;
+                row["record_hash"] = c.recordHash;
+                row["provenance"] = orch::candidateRecordToJson(c.record)["provenance"];
+                results.push(row);
+            }
+        }
+    }
+    Json j = Json::object();
+    j["session"] = sid.value().str();
+    j["approvals"] = list;
+    j["results"] = results;
+    return j;
+}
+
+// MG-2529: the person closes the session's call breaker; recorded as budget.breaker_reset. Sends nothing.
+R cmdBudgetBreakerReset(Invocation& inv) {
+    const std::string session = inv.params["session"].asString();
+    auto ledger = ledgerFor(inv);
+    auto b = ledger.sessionBudget(session);
+    if (!b.ok()) return R(b.error());
+    if (!b.value()) return failJ("studio.budget.no_session", "no budget session '" + session + "'");
+    if (!inv.dryRun)
+        if (auto st = ledger.resetBreaker(session, ws::hostActor(ws::Host::Cli)); !st.ok()) return R(st.error());
+    Json j = Json::object();
+    j["outcome"] = "reset";
+    j["session"] = session;
     return j;
 }
 
@@ -927,23 +1071,46 @@ R cmdBudgetSet(Invocation& inv) {
     const double cost = inv.params["max_cost_usd"].asDouble(0);
     if (cost < 0 || cost > 1e6) return failJ("studio.usage.limits", "--max-cost-usd must be between 0 and 1000000");
     l.maxCostMicros = static_cast<std::int64_t>(cost * 1e6 + 0.5);
+    // MG-2529: the session's guards (person only); on an existing session they are the only change allowed.
+    const bool guards = inv.params["max_call_cost_micros"].isInt() || inv.params["breaker_threshold"].isInt();
+    const bool limitsGiven = inv.params["max_requests"].isInt() || inv.params["max_input_tokens"].isInt() ||
+                             inv.params["max_output_tokens"].isInt() || inv.params["max_cost_usd"].isNumber();
     auto ledger = ledgerFor(inv);
     auto existing = ledger.sessionBudget(session);
     if (!existing.ok()) return R(existing.error());
-    if (existing.value())
+    if (existing.value() && (!guards || limitsGiven))
         return failJ("ws.service.exists", "budget session '" + session + "' already exists and keeps its limits; use another --session label");
+    const std::int64_t callCeiling = inv.params["max_call_cost_micros"].asInt(existing.value() ? existing.value()->maxCallCostMicros.value_or(0) : 0);
+    const std::int64_t breaker = inv.params["breaker_threshold"].asInt(existing.value() ? existing.value()->breakerThreshold.value_or(0) : 0);
+    if (callCeiling < 0 || callCeiling > ws::kMaxCostMicros || breaker < 0 || breaker > ws::kMaxBreakerThreshold)
+        return failJ("studio.usage.limits", "--max-call-cost-micros must be 0 or more and --breaker-threshold 0..1000");
     if (!inv.dryRun) {
-        auto opened = ledger.openSession(session, l);
-        if (!opened.ok()) {
-            if (opened.error().code == "ws.budget.limits" || opened.error().code == "ws.budget.label")
-                return failJ("studio.usage.limits", opened.error().message);
-            return R(opened.error());
+        if (!existing.value()) {
+            auto opened = ledger.openSession(session, l);
+            if (!opened.ok()) {
+                if (opened.error().code == "ws.budget.limits" || opened.error().code == "ws.budget.label")
+                    return failJ("studio.usage.limits", opened.error().message);
+                return R(opened.error());
+            }
+        }
+        if (guards) {
+            auto set = ledger.setGuards(session, callCeiling, static_cast<int>(breaker), ws::hostActor(ws::Host::Cli));
+            if (!set.ok()) {
+                if (set.error().code == "ws.budget.limits") return failJ("studio.usage.limits", set.error().message);
+                return R(set.error());
+            }
         }
     }
     Json j = Json::object();
-    j["outcome"] = "opened";
+    j["outcome"] = existing.value() ? "guards_set" : "opened";
     j["session"] = session;
-    j["limits"] = limitsJson(l);
+    j["limits"] = limitsJson(existing.value() ? existing.value()->limits : l);
+    if (guards) {
+        Json g = Json::object();
+        g["max_call_cost_micros"] = callCeiling;
+        g["breaker_threshold"] = breaker;
+        j["guards"] = g;
+    }
     return j;
 }
 
@@ -1125,10 +1292,14 @@ void addProviderCommands(Registry& r) {
                        "provider": {"type": "string", "minLength": 1, "maxLength": 4100, "description": "mock:<file> or replay:<file>; default mock"},
                        "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session label, default studio"},
                        "model": {"type": "string", "minLength": 1, "maxLength": 128},
-                       "max_tokens": {"type": "integer", "minimum": 1, "maximum": 4096}}})",
+                       "max_tokens": {"type": "integer", "minimum": 1, "maximum": 4096},
+                       "calls": {"type": "integer", "minimum": 1, "maximum": 10000, "description": "planned calls of this shape, default 1; read-only eligibility"}}})",
                    R"({"type": "object", "required": ["outcome", "session", "reservation"], "properties": {
                        "outcome": {"type": "string", "enum": ["admitted", "refused", "no_session"]}, "session": {"type": "string"},
-                       "reservation": {"type": "object"}}})",
+                       "reservation": {"type": "object"},
+                       "eligibility": {"type": "object", "required": ["eligible", "calls", "calls_that_fit", "binding_limit"], "properties": {
+                         "eligible": {"type": "boolean"}, "calls": {"type": "integer"}, "calls_that_fit": {"type": "integer"},
+                         "binding_limit": {"type": ["string", "null"]}}}}})",
                    "read",
                    {{{"studio", "budget", "check", "--input", "{song}", "--prompt", "hello", "--json"}, 0,
                      "a song without a budget session reports no_session"}},
@@ -1140,13 +1311,71 @@ void addProviderCommands(Registry& r) {
                        "max_requests": {"type": "integer", "minimum": 0, "maximum": 1000000000},
                        "max_input_tokens": {"type": "integer", "minimum": 0, "maximum": 1000000000000},
                        "max_output_tokens": {"type": "integer", "minimum": 0, "maximum": 1000000000000},
-                       "max_cost_usd": {"type": "number", "minimum": 0, "maximum": 1000000}}})",
+                       "max_cost_usd": {"type": "number", "minimum": 0, "maximum": 1000000},
+                       "max_call_cost_micros": {"type": "integer", "minimum": 0, "maximum": 1000000000000000, "description": "per-call worst-case cost ceiling in micro-units, 0 = none"},
+                       "breaker_threshold": {"type": "integer", "minimum": 0, "maximum": 1000, "description": "stop after this many consecutive failed or uncertain calls, 0 = none"}}})",
                    R"({"type": "object", "required": ["outcome", "session", "limits"], "properties": {
-                       "outcome": {"type": "string", "enum": ["opened"]}, "session": {"type": "string"}, "limits": {"type": "object"}}})",
+                       "outcome": {"type": "string", "enum": ["opened", "guards_set"]}, "session": {"type": "string"}, "limits": {"type": "object"},
+                       "guards": {"type": "object", "required": ["max_call_cost_micros", "breaker_threshold"], "properties": {
+                         "max_call_cost_micros": {"type": "integer"}, "breaker_threshold": {"type": "integer"}}}}})",
                    "write",
                    {{{"studio", "budget", "set", "--project", "{project}", "--session", "studio", "--max-requests", "10", "--json"}, 0,
                      "open the default budget session with at most 10 requests"}},
-                   {"opened"})));
+                   {"opened", "guards_set"})));
+    r.add(row("budget uncertainty", "a budget session's attempts grouped as uncertain, retained, completed without a result, failed, cancelled and open, with each group's charge (reads only; sends nothing)",
+              false, false, {0, 1, 2, 3, 4, 5, 7, 9}, cmdBudgetUncertainty,
+              info(R"({"type": "object", "additionalProperties": false, "properties": {
+                       "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session label, default studio"}}})",
+                   R"({"type": "object", "required": ["session", "groups"], "properties": {"session": {"type": "string"},
+                       "groups": {"type": "object", "additionalProperties": {"type": "object", "required": ["count", "attempts", "charge"], "properties": {
+                         "count": {"type": "integer", "minimum": 0}, "attempts": {"type": "array", "items": {"type": "object",
+                           "required": ["id", "role", "model", "is_mock"], "properties": {"id": {"type": "string"}, "role": {"type": "string"},
+                           "model": {"type": "string"}, "is_mock": {"type": "boolean"}}}},
+                         "charge": {"type": "object", "required": ["requests", "input_tokens", "output_tokens", "cost_usd"], "properties": {
+                           "requests": {"type": "integer"}, "input_tokens": {"type": "integer"}, "output_tokens": {"type": "integer"},
+                           "cost_usd": {"type": ["number", "null"]}}}}}}}})",
+                   "read",
+                   {{{"studio", "budget", "uncertainty", "--input", "{song}", "--json"}, 9,
+                     "a song without a budget session is refused with studio.budget.no_session"}})));
+    r.add(row("budget verify", "check a budget session's uncertain calls against stored proof: a stored receipt completes a call, a request never dispatched releases it, the rest is held (sends nothing)",
+              true, true, {0, 1, 2, 3, 4, 5, 7, 9}, cmdBudgetVerify,
+              info(R"({"type": "object", "additionalProperties": false, "required": ["session"], "properties": {
+                       "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session label"}}})",
+                   R"({"type": "object", "required": ["session", "reconciled", "held", "sent"], "properties": {"session": {"type": "string"},
+                       "reconciled": {"type": "array", "items": {"type": "object", "required": ["attempt", "to", "proof"], "properties": {
+                         "attempt": {"type": "string"}, "to": {"type": "string", "enum": ["completed", "failed_unsent"]},
+                         "proof": {"type": "string", "enum": ["receipt", "never_dispatched"]}}}},
+                       "held": {"type": "array", "items": {"type": "object", "required": ["attempt", "reason", "mock"], "properties": {
+                         "attempt": {"type": "string"}, "reason": {"type": "string"}, "mock": {"type": "boolean"}}}},
+                       "sent": {"type": "integer", "enum": [0]}}})",
+                   "write",
+                   {{{"studio", "budget", "verify", "--project", "{project}", "--session", "nosuch", "--json"}, 9,
+                     "a session that does not exist is refused with studio.budget.no_session"}})));
+    r.add(row("budget breaker-reset", "the person closes a budget session's call breaker (recorded as budget.breaker_reset; sends nothing)", true, true,
+              {0, 1, 2, 3, 4, 5, 7, 9}, cmdBudgetBreakerReset,
+              info(R"({"type": "object", "additionalProperties": false, "required": ["session"], "properties": {
+                       "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session label"}}})",
+                   R"({"type": "object", "required": ["outcome", "session"], "properties": {
+                       "outcome": {"type": "string", "enum": ["reset"]}, "session": {"type": "string"}}})",
+                   "write",
+                   {{{"studio", "budget", "breaker-reset", "--project", "{project}", "--session", "nosuch", "--json"}, 9,
+                     "a session that does not exist is refused with studio.budget.no_session"}},
+                   {"reset"})));
+    r.add(row("handoff show", "the handoffs the person approved in a session with the moved tasks and scope hash, and the stored results of each moved task with their provenance; reads only, sends nothing", false, true,
+              {0, 1, 2, 3, 4, 5, 7}, cmdHandoffShow,
+              info(R"({"type": "object", "additionalProperties": false, "required": ["session"], "properties": {
+                       "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "session id: ses_ and a UUID"}}})",
+                   R"({"type": "object", "required": ["session", "approvals", "results"], "properties": {"session": {"type": "string"},
+                       "results": {"type": "array", "items": {"type": "object", "required": ["approval", "task", "key", "record_hash", "provenance"],
+                         "properties": {"approval": {"type": "string"}, "task": {"type": "string"}, "key": {"type": "string"},
+                         "record_hash": {"type": "string"}, "provenance": {"type": "object"}}}},
+                       "approvals": {"type": "array", "items": {"type": "object", "required": ["schema", "approval", "actor", "at", "scope", "scope_sha256"],
+                         "properties": {"schema": {"type": "string", "enum": ["mg.handoff.approval/1"]}, "approval": {"type": "string"},
+                         "actor": {"type": "string", "enum": ["user"]}, "at": {"type": "integer"}, "scope": {"type": "object"},
+                         "scope_sha256": {"type": "string"}}}}}})",
+                   "read",
+                   {{{"studio", "handoff", "show", "--project", "{project}", "--session", "nosuch", "--json"}, 2,
+                     "a value that is not a session id is refused with studio.usage.session"}})));
 }
 
 }  // namespace mg::studio

@@ -15,6 +15,8 @@
 
 #include <memory>
 
+#include <memory>
+
 namespace mg::qt {
 
 namespace {
@@ -250,6 +252,26 @@ void saveNetworkSettings(QSettings& st, const NetworkSettings& n) {
     st.setValue("network/mode", networkModeName(n.mode));
     st.setValue("network/allowlist", QString::fromUtf8(QJsonDocument(arr).toJson(QJsonDocument::Compact)));
     st.setValue("network/localProfiles", QString::fromUtf8(QJsonDocument(profiles).toJson(QJsonDocument::Compact)));
+}
+
+bool isPrivateLanHost(const QString& url) {
+    const QUrl u(url, QUrl::StrictMode);
+    if (!u.isValid() || u.host().isEmpty()) return false;
+    const QString host = normaliseHost(u.host());
+    QHostAddress lit;
+    if (!lit.setAddress(host) || rawHostOf(url) != host) return false;  // canonical literals only
+    return isPrivateLanLiteral(lit);
+}
+
+bool sameOrigin(const QString& a, const QString& b) {
+    const QUrl ua(a), ub(b);
+    if (!ua.isValid() || !ub.isValid()) return false;
+    const QString sa = ua.scheme().toLower(), sb = ub.scheme().toLower();
+    if (sa.isEmpty() || sa != sb) return false;
+    const QString ha = normaliseHost(ua.host()), hb = normaliseHost(ub.host());
+    if (ha.isEmpty() || ha != hb) return false;
+    const int dp = sa == "https" ? 443 : 80;
+    return ua.port(dp) == ub.port(dp);
 }
 
 NetworkSettingsSource perUserNetworkSettingsSource(QString settingsFile) {

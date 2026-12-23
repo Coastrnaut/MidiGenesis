@@ -81,3 +81,35 @@ tests/core_standalone/outcome_denominator_check.cpp, tests/privacy_provider.cmak
 ## Complexity Tracking
 
 None.
+
+## Results (2026-12-22, slot 1, feat/r7-g010-privacy)
+
+Built (Release). backlog.r8_081.ac01/ac02, core.provider_ops and core.retry_policy_standalone pass (core runner); test_resilience, test_qnam_no_resend and test_local_compatible pass (Qt runner, 18/18 run). agent-ninja-product was not run: the lead's slot rules forbid it, and the gate runs the product guards. Wording note for the lead: FR-005 here supersedes MG-177 FR-006 (MG-177's folder is frozen). Proposed splits: a studio tally view, and runners that build tallies.
+
+### Converge table (read 2026-12-22, slot 1)
+
+Test file: tests/core_standalone/outcome_denominator_check.cpp (OD below): tally = backlog.r8_081.ac01, resend = ac02.
+
+| Item | Met by | Verdict |
+|---|---|---|
+| FR-001 | src/ai/provider/outcome_tally.cpp:17-49 (six groups); OD:114-120 classification rows | met |
+| FR-002 | outcome_tally.cpp (kept needs validated and stored); OD tally part | met |
+| FR-003 | include/midigenesis/ai/outcome_tally.h:51 tallyOutcomes (unknown, duplicate, 1..10,000 refused with outcome.tally_invalid); OD:123-130 | met |
+| FR-004 | OutcomeTally.keptShare over the planned denominator; OD tallyMeetsPlan (:79) | met |
+| FR-005 | src/ai/provider/resilience.cpp:30-52 rule table and possiblyProcessed; OD resend part | met (wording note: supersedes MG-177 FR-006) |
+| FR-006 | src/ai/keys/budget.cpp:554 held mark and kHeldSuffix; resilience.cpp:77 message; OD heldOk (:216) | met |
+| FR-007 | OD:338 containment against workspace classifyFailure | met |
+| FR-008 | outcome_tally.cpp:29 refused before sending is never held or sent; OD rows | met |
+| FR-009 | tally and mark hold names, groups, kinds and codes only | met |
+| FR-010 | test_resilience, test_qnam_no_resend, test_local_compatible, core.provider_ops, core.retry_policy_standalone pass unchanged | met |
+| FR-011 | scripted and fault providers only | met |
+| SC-001 | OD: 1, 12 and 10,000 units add up | met |
+| SC-002 | OD resend part: 1 request for each possibly processed kind under 3 policies | met |
+| SC-003 | OD:333-338 containment table | met |
+| SC-004 | MG-177/176/372 tests pass | met |
+| SC-005 | OD planted cleared mark and success-only tally fail | met |
+| US1 AC1-AC4 | OD tally part (missing unit, unknown and duplicate, answered without music, mock labels) | met |
+| US2 AC1-AC3 | OD resend part; validateRetryPolicy (resilience.cpp:67) refuses other kinds | met |
+| US3 AC1-AC3 | OD heldOk, containment, refused rows | met |
+
+Usage gap: no product caller builds a tally yet (tallyOutcomes and tallyBatch are used by tests only), so a person sees no planned-denominator summary until the proposed splits land (a studio tally view; runners that build tallies).

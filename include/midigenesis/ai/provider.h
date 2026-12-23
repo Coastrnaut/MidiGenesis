@@ -156,6 +156,7 @@ struct ProviderFailure {
     int httpStatus = 0;
     bool retryable = false;
     int retryAfterMs = -1;  // -1: none given
+    bool held = false;  // MG-2354: sent and possibly processed; not repeated unless the person chooses to retry
 };
 ProviderFailure makeFailure(FailureKind kind, std::string code, std::string message, int httpStatus = 0, int retryAfterMs = -1);
 std::string describeFailure(const ProviderFailure& f);  // "[kind] code: message"

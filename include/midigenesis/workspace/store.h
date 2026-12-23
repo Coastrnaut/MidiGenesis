@@ -251,6 +251,10 @@ struct ProviderBudgetRecord {
     std::string role;                // role budgets only, 1..32
     BudgetLimitValues limits;
     UtcTime createdAt;
+    // MG-2529 (migration 0012, session budgets): the per-call cost ceiling (0..kMaxCostMicros) and the call breaker K
+    // (0..1000); nullopt or 0 = no policy (the MG-485 route).
+    std::optional<std::int64_t> maxCallCostMicros;
+    std::optional<int> breakerThreshold;
 };
 
 struct ProviderAttemptRecord {
@@ -271,6 +275,7 @@ struct ProviderAttemptRecord {
     bool overrun = false;
     std::string failureCode;  // <= 64 bytes, empty on success
     UtcTime createdAt, updatedAt;
+    std::int64_t retainedContextTokens = 0;  // MG-2529: context tokens carried into its input-token checks (NULL reads 0)
 };
 
 // ---------------- MG-490 provider audit records (migration 0003) ----------------
@@ -393,6 +398,11 @@ public:
     virtual Result<std::vector<ProposalRecord>> proposals(std::optional<ProposalStatus> status, std::size_t limit) = 0;
     // MG-340
     virtual Result<std::optional<JournalEntry>> journalEntry(const AttemptId& attempt) = 0;
+    // MG-2529: the journal entry linked to a provider ledger attempt (migration 0006), if any.
+    virtual Result<std::optional<JournalEntry>> journalEntryForProviderAttempt(const ProviderAttemptId& id) {
+        (void)id;
+        return Result<std::optional<JournalEntry>>::fail("ws.store.unsupported", "this store cannot look up journal entries by provider attempt");
+    }
     virtual Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) = 0;  // oldest first
 
     // MG-485 provider budget ledger.
@@ -479,6 +489,11 @@ public:
     virtual Status updateJournalEntry(const JournalEntry& e) = 0;
     // MG-485. Updates replace every mutable attempt field (state, dispatched, usage, cost, overrun, failure, updatedAt).
     virtual Status insertProviderBudget(const ProviderBudgetRecord& b) = 0;
+    // MG-2529: rewrites only the guard fields (maxCallCostMicros, breakerThreshold) of an existing budget.
+    virtual Status updateProviderBudgetGuards(const ProviderBudgetRecord& b) {
+        (void)b;
+        return Status::fail("ws.store.unsupported", "this store cannot change budget guards");
+    }
     virtual Status insertProviderAttempt(const ProviderAttemptRecord& a) = 0;
     virtual Status updateProviderAttempt(const ProviderAttemptRecord& a) = 0;
     // MG-490. Append returns the assigned sequence; link sets the result columns once (linkedAt = `at`).

@@ -34,3 +34,12 @@
 - **Decision**: `provenance.handoff` written only when set (as `servedModel`, MG-3798); tasks without an approval
   launch on their assignment with no stamp.
 - **Rationale**: candidate record hashes of existing records stay valid; MG-461-era sessions keep working.
+
+## Plan redo (2026-12-22, slot 1)
+- Decision: keep every earlier decision; correct the stale line references and make `HandoffStamp` the last member of
+  `CandidateProvenance` (positional initialisers in five places would otherwise change meaning).
+- Rationale: the code moved under the spec (MG-3798 `servedModel`, the MG-2529/MG-2725 budget rows) but nothing in it
+  contradicts the design.
+- Alternatives: a separate provenance side record (rejected: two places to read; MG-3798 already extends the record the
+  same optional way).
+

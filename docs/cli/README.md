@@ -3352,7 +3352,7 @@ same music as the current version (`ws.reimport.unchanged`).
   commands on a missing folder (`ws.cli.not_found`) or a folder without a workspace (`ws.cli.not_workspace`) stop with
   exit 3 and leave the folder exactly as it was (change note MG-878, 2026-12-06: they used to leave `workspace.lock`
   and `workspace.sqlite` behind, and a following `create` then failed).
-- Every `import` prints a migration note, for example `migration: mgproj formatVersion 1 -> workspace schema 11;
+- Every `import` prints a migration note, for example `migration: mgproj formatVersion 1 -> workspace schema 12;
   nothing dropped` (`--json`: `migration` with `from_format`, `from_version` or null, `to_schema`, `dropped`); items
   that were not imported are listed after the summary as before.
 - Writing needs the project lock. When the studio or another session holds it, write commands stop with exit code 7,
@@ -5020,8 +5020,13 @@ from coming back; revoking in the window also removes the old settings key.
 
 ```text
 studio budget set --project DIR --session studio --max-requests 10 [--max-input-tokens N] [--max-output-tokens N] [--max-cost-usd X]
-studio budget check --project DIR --prompt TEXT
+studio budget check --project DIR --prompt TEXT [--calls N]
 studio budget show --project DIR
+studio budget set --project DIR --session studio [--max-call-cost-micros N] [--breaker-threshold K]
+studio budget uncertainty --project DIR [--session L]
+studio budget breaker-reset --project DIR --session L
+studio budget verify --project DIR --session L
+studio handoff show --project DIR --session ses_...
 ```
 
 Each provider call first reserves its worst case against the budget session (`--session`, default `studio`): the
@@ -5029,6 +5034,30 @@ estimated input tokens, the maximum output tokens and a cost of 0 USD. If no ses
 `studio.budget.no_session`. If the reservation would pass a limit it exits 9 with `studio.budget.exhausted`. In both
 cases nothing is sent. `budget check` gives its verdict (`admitted`, `refused` or `no_session`) with exit 0 and
 reserves nothing. `budget set` on a session that already exists exits 7, and the old limits stay.
+
+MG-2529 adds three guards, all checked in the same step as the limits. A call's retained context (the input tokens the
+conversation already holds) counts against the input-token limit. A session may have a per-call cost ceiling
+(`--max-call-cost-micros`): a call whose worst-case cost is above it is refused with `ws.budget.cost_policy`, and a call
+of unknown cost under a ceiling with `ws.budget.cost_unknown`. A session may have a call breaker
+(`--breaker-threshold K`): after K calls in a row that failed after sending or ended uncertain, every call is refused
+with `ws.budget.breaker_open` until the person runs `budget breaker-reset`. A success restarts the count, and calls that
+were never sent do not count. 0 turns a guard off. On an existing session `budget set` may change only these two guards.
+`budget check --calls N` (1..10000) also reports whether a plan of N calls of that shape fits, how many fit and the
+binding limit; it reserves nothing and does not promise that a later call is admitted. `budget uncertainty` groups the
+session's calls as uncertain, retained (a stored musical result), completed without a result, failed, cancelled and
+open, with the charge of each group and a mock label per call. None of these commands sends anything.
+
+`budget verify` (MG-2725) checks the session's uncertain calls against what the song stored: a call whose request has a
+stored receipt becomes completed with the recorded usage, a call whose request was never dispatched is released, and
+every other uncertain call stays held ("no stored proof; it may have been charged; retry or abandon it"). Each change is
+recorded as a `budget.attempt_reconciled` event. It sends nothing (`"sent": 0`), and a second run changes nothing.
+
+`handoff show` (MG-2518) lists the handoffs the person approved in a session, oldest first: each is an
+`mg.handoff.approval/1` record with the scope (role, keys, target route, the tasks that moved with their new assignment
+version, previous route, base revision and context hash, budget label) and the SHA-256 of that scope. It reads only.
+A result launched after a handoff names it in its candidate provenance (`provenance.handoff`: approval, assignment
+version, scope hash); the previous route is never copied there. `results` lists every stored result of each moved task
+(approval, task, key, record hash and that provenance), so the handoff block of a result can be read here too.
 
 ### Sending
 

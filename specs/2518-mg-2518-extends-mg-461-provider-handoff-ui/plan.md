@@ -5,12 +5,12 @@
 ## Summary
 
 MG-461 (`include/midigenesis/orchestration/provider_handoff.h`, `src/orchestration/provider_handoff.cpp`) previews and
-applies a handoff by reassigning tasks through `ResumeRouter::switchProvider` (resume_routing.cpp:85-110) and stops
+applies a handoff by reassigning tasks through `ResumeRouter::switchProvider` (resume_routing.cpp:80-109) and stops
 there; its test (tests/core_standalone/provider_handoff_check.cpp) asserts `assignment.providerProfile` only, and the
 MG-1289 runner that starts tasks on their route lives in tests/core_standalone/notice_handoff_offline_check.cpp:97.
 This feature adds:
 
-1. **Approval record**. `applyHandoff` (provider_handoff.cpp:155) appends, after the last switched task, one session
+1. **Approval record**. `applyHandoff` (provider_handoff.cpp:157) appends, after the last switched task, one session
    event `orch.handoff.applied` (subject = session id) in its own write transaction: approval id, actor, time, scope
    (session, role, keys, target profile/model, per moved task its id, key, new assignment version, previous profile,
    base revision and context hash from `HandoffContextSummary`, budget label) and `scope_sha256` = `sha256Hex` of the
@@ -28,12 +28,32 @@ This feature adds:
    model, mock (provider kind Mock), and the handoff stamp. Failures move the task to failed (system) and send nothing
    more; no retry, resend or switch.
 3. **Handoff provenance**. `CandidateProvenance` (candidate_store.h:36) gains `std::optional<HandoffStamp> handoff`
-   {approval id, assignment version, scope hash}; `candidateRecordToJson`/`FromJson` (candidates/candidate_store.cpp:139)
+   {approval id, assignment version, scope hash} as its LAST member (positional `CandidateProvenance{...}` initialisers
+   exist in parallel_roles.cpp:528, contextual_actions.cpp:706, revision_request.cpp:344, candidate_store.cpp:190 and
+   tests); `candidateRecordToJson` (candidates/candidate_store.cpp:139) / `candidateRecordFromJson` (line 175)
    write and read `provenance.handoff` only when present (as MG-3798 does for `servedModel`), so older records keep
    their bytes.
 4. **CLI read-out**. New read-only studio CLI row `handoff show --project <dir> --session <id> [--json]` in
-   src/cli/studio/studio_provider.cpp (next to the `budget` rows near line 920) prints the approvals; candidate output
+   src/cli/studio/studio_provider.cpp (after the `budget` rows, which now end with MG-2529 `budget uncertainty`, MG-2725
+   `budget verify` and MG-2529 `budget breaker-reset` at lines 1031-1127) prints the approvals; candidate output
    that serializes provenance shows the handoff block automatically.
+
+## Plan revision (2026-12-22, slot 1, feat/r7-g010-privacy)
+
+Redone through /speckit-plan before implement, at the lead's request, against the current code. FRs, SCs and
+Clarifications are unchanged; the design (approval event, launch step, handoff provenance, `handoff show`) stands, as no
+code contradicts it. What changed:
+- Line references re-verified and corrected: `switchProvider` is resume_routing.cpp:80-109 (was 85-110); `applyHandoff`
+  is provider_handoff.cpp:157 (was 155; tasks.md T008 still says 155, read it as 157); the journal and loop checks are
+  resume_routing.cpp:93-104 (unchanged); candidate_store.h:36 and :99, candidate_store.cpp:139 and the MG-1289 runner at
+  notice_handoff_offline_check.cpp:97 are unchanged.
+- studio_provider.cpp now also holds the MG-2529 (`budget uncertainty`, `budget breaker-reset`, guards on `budget set`,
+  `budget check --calls`) and MG-2725 (`budget verify`) rows from this group branch; `handoff show` goes after
+  `budget breaker-reset`, and the interface index is regenerated once for all of them.
+- `HandoffStamp handoff` is the last member of `CandidateProvenance` (after MG-3798 `servedModel`), because several
+  callers build the struct positionally; the launcher sets `servedModel` with `withServedModel` (candidate_store.h:46).
+- provider_handoff.cpp has no event writer today: the approval event is appended through one `store().write()`
+  transaction with `appendEvent` (as the MG-485 ledger does) and hashed with `sha256Hex` (core/project.h).
 
 ## Technical Context
 
@@ -105,3 +125,33 @@ tests/resources/generated/reference/interfaces/interface-index.json   # regenera
 ## Complexity Tracking
 
 None.
+
+### Converge table (read 2026-12-22, slot 1)
+
+TL = src/orchestration/task_launch.cpp; PH = src/orchestration/provider_handoff.cpp; CS = src/orchestration/candidates/candidate_store.cpp; HL = tests/core_standalone/handoff_launch_check.cpp (ac01 route, ac02 provenance); HS = tests/cli/studio/handoff_show/handoff_show_check.cpp. "pending run" = written after converge, not built yet.
+
+| Item | Met by | Verdict |
+|---|---|---|
+| FR-001 | TL launchAssignedTask, the one launch step; HL | partial in use: no product caller yet (grep finds none outside TL). The studio's session continuation still runs its own path until the GUI split for slot 8 moves it here |
+| FR-002 | TL:63-70 done, in_progress, unresolved and state refusals; TL:21-26 unknown request or tool-loop turn; HL ac01 0 sends | met |
+| FR-003 | TL:82 route only from the current assignment through the host resolver; not_configured with no fallback; HL ac01 | met |
+| FR-004 | TL:83-84 refuses without consent | partial: the launch step trusts the caller's consentConfirmed flag instead of asking the consent store itself; a caller that passes true without a check would send |
+| FR-005 | PH recordApproval (one orch.handoff.applied event per apply, scope hash over the canonical JSON); HL ac02; HS | met |
+| FR-006 | TL stamps HandoffStamp; CS:161-165 provenance.handoff; HL ac02 stampVerdict | met |
+| FR-007 | model and profile from the route used (TL); the old profile is never copied; HL ac02 old-profile search | met |
+| FR-008 | TL:97 stale_route for a named approval that no longer holds; TL:30 newest matching approval otherwise; HL ac02 | met |
+| FR-009 | CS:161 handoff written only when set; HL "without a handoff" key set {mock, model, providerProfile, role}; core.provider_handoff and cap_0003 pass | met |
+| FR-010 | approval and stamp hold ids and hashes only | met |
+| FR-011 | HL CountingProvider (Mock), planted old-route launcher and unstamped result | met |
+| FR-012 | `handoff show` approvals (src/cli/studio/studio_provider.cpp cmdHandoffShow), results with provenance (T016, pending run); HS | met by reading, run pending |
+| SC-001 | HL ac01 routeVerdict | met |
+| SC-002 | HL ac02 stampVerdict (handoff block equals the approval, old profile 0 times) | met |
+| SC-003 | HL ac02 stale named approval refused, 0 sends | met |
+| SC-004 | HL key set unchanged; MG-461 tests pass | met |
+| US1 AC1-AC5, US2 AC1-AC6 | HL ac01 and ac02 cases as listed above | met |
+
+Gaps to carry (new ids): the studio continuation calling launchAssignedTask (GUI split); the launch step checking consent itself (or taking a consent check function, not a flag).
+
+Prepared T015 (final run, after the next build): build mg_core_tests and mg_studio_cli targets, regenerate the command catalog, CLI reference and interface index for the handoff show `results` field (MODE=write, then MODE=check), then run
+`^(backlog\.r8_245\.ac0[12]|cli\.r8_245_handoff_show|core\.provider_handoff|backlog\.cap_0003\.ac01_fail_middle_role_handoff_offline|governance\.(interface_index|r6_test_honesty))$`,
+fill the counts here, then converge again.

@@ -358,6 +358,14 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     // MG-2335: and judged again against the person's current settings before every request (every tool round).
     out.decision = evaluateAtSendTime(r.url, r.network, r.liveNetwork);
     if (!out.decision.allowed) return out;
+    // MG-2334: the request goes only to the address the consent was given for, before any lookup or network object.
+    if (!r.checkedOrigin.isEmpty() && !sameOrigin(r.checkedOrigin, out.decision.url.toString())) {
+        out.decision.allowed = false;
+        out.decision.code = QStringLiteral("net.unchecked_destination");
+        out.decision.reason = QStringLiteral("the request would go to %1, but consent was given for %2; nothing was sent")
+                                  .arg(hostAndPort(out.decision.url.toString()), hostAndPort(r.checkedOrigin));
+        return out;
+    }
     // MG-3774: with MG_NO_LIVE_CALLS=1 no live model is reached: refused before the system name lookup and before any
     // network object, unless the target is a planted loopback stand-in. A request with a planted resolver (tests) keeps
     // its resolved-address checks first, so their refusal codes are unchanged.
@@ -673,6 +681,7 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::sendOnce(const mg::ai::Stru
     hr.url = url.toString();
     hr.network = cfg_.network;
     hr.liveNetwork = cfg_.liveNetwork;  // MG-2335
+    hr.checkedOrigin = cfg_.checkedOrigin;  // MG-2334
     hr.timeoutMs = cfg_.timeoutMs;
     hr.headers = {{"content-type", "application/json"}};
     hr.resolver = cfg_.resolver;

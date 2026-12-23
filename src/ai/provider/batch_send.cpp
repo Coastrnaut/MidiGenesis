@@ -527,4 +527,26 @@ BatchCollected BatchSender::close(const std::string& batchId, bool cancelled) {
     return out;
 }
 
+Result<OutcomeTally> tallyBatch(const BatchCollected& c, const std::vector<std::string>& planned,
+                                const std::function<bool(const BatchItemOutcome&)>& musicStored) {
+    if (c.pending) return Result<OutcomeTally>::fail("outcome.tally_invalid", "the batch is still pending; its outcomes are not known yet");
+    if (!c.ok) return Result<OutcomeTally>::fail("outcome.tally_invalid", "the batch was not collected: " + c.code);
+    std::vector<UnitOutcome> outcomes;
+    for (const auto& item : c.items) {
+        UnitOutcome u;
+        u.name = item.name;
+        u.sent = true;
+        u.response = item.response;
+        u.mock = item.response.isMock;
+        if (item.missing) {
+            u.response.ok = false;
+            u.response.failure = makeFailure(FailureKind::Network, "batch.missing", "the batch gave no result for this request");
+        } else {
+            u.musicStored = item.response.ok && musicStored && musicStored(item);
+        }
+        outcomes.push_back(std::move(u));
+    }
+    return tallyOutcomes(planned, outcomes);
+}
+
 }  // namespace mg::ai

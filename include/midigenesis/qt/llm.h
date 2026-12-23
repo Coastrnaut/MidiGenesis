@@ -56,6 +56,7 @@ struct LlmEndpointConfig {
     // program. Not called when the request was refused before the transport (nothing was sent). Never logged here.
     std::function<void(const QByteArray& body, bool requestSent)> onTransport;
     NetworkSettingsSource liveNetwork;  // MG-2335: the person's current settings, judged before every request; empty = set-up only
+    QString checkedOrigin;  // MG-2334: the origin the consent was given for; empty = no check (old route)
 };
 
 // MG-168: the single guarded HTTP transport shared by every provider adapter. The MG-139 policy is evaluated
@@ -78,6 +79,7 @@ struct GuardedHttpRequest {
     std::function<bool()> shouldCancel;
     QByteArray method = "POST";  // MG-178: "POST" (JSON body) or "GET" (no body, e.g. GET /v1/models)
     NetworkSettingsSource liveNetwork;  // MG-2335: empty = no live check (old route)
+    QString checkedOrigin;  // MG-2334: a request whose URL has another origin is refused (net.unchecked_destination); empty = no check
 };
 #if QT_CONFIG(ssl)
 // MG-170: peer verification on, TLS 1.2 or later; applied to every HTTPS provider request.

@@ -9,7 +9,10 @@
 #include "midigenesis/analysis/localization.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/registry_report.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/midi/smf.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/candidate_note_diff.h"
 #include "midigenesis/orchestration/independent_critic.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/workspace/document_bridge.h"
@@ -164,6 +167,69 @@ void takeEngineSwaps(std::vector<gen::EngineSwap>* list, const mgl::Transaction&
         if (op.kind == mgl::TxOpKind::RegeneratePhrase && op.from && op.to) gen::writeOverEngineSwaps(*list, op.track, *op.from, *op.to, fresh);
 }
 
+// MG-2725: the round's note changes (MG-498) between the version before it and the version it evaluated.
+RoundNoteDiff roundNoteDiff(const Composition& before, const Composition& after) {
+    RoundNoteDiff d;
+    auto nd = diffNotes(before, after);
+    if (!nd.ok()) return d;
+    d.added = static_cast<int>(nd.value().added);
+    d.removed = static_cast<int>(nd.value().removed);
+    d.modified = static_cast<int>(nd.value().changed);
+    for (const auto& c : nd.value().changes) {
+        if (d.changes.size() >= kRoundNoteChangesMax) {
+            d.cut = true;
+            break;
+        }
+        RoundNoteChange rc;
+        rc.kind = c.kind == roll::ChangeKind::Added ? "added" : c.kind == roll::ChangeKind::Removed ? "removed" : "modified";
+        rc.track = c.track.substr(0, 64);
+        rc.bar = c.bar;
+        rc.beat = c.beat;
+        for (auto f : c.fields) rc.fields.emplace_back(noteFieldName(f));
+        auto side = [](const roll::NoteItem& n) { return RoundNoteChange::Side{n.start, n.duration, n.velocity, n.pitch}; };
+        if (c.before) rc.before = side(*c.before);
+        if (c.after) rc.after = side(*c.after);
+        d.changes.push_back(std::move(rc));
+    }
+    return d;
+}
+
+std::string midiHash(const Composition& c) {
+    const auto bytes = midi::writeSmf(midi::compositionToSmf(c));
+    return sha256Hex(std::string(bytes.begin(), bytes.end()));
+}
+
+}  // namespace
+
+// SHA-256 of the exported MIDI before and after; a failed export is recorded as orch.critique.render.
+RoundRenderedChange roundRenderedChange(const Composition& before, const Composition& after, const MidiFingerprint& fingerprint) {
+    RoundRenderedChange r;
+    try {
+        r.beforeHash = fingerprint ? fingerprint(before) : midiHash(before);
+        r.afterHash = fingerprint ? fingerprint(after) : midiHash(after);
+        r.changed = r.beforeHash != r.afterHash;
+    } catch (...) {
+        r = RoundRenderedChange{};
+        r.error = "orch.critique.render";
+    }
+    return r;
+}
+
+namespace {
+
+Json sideJson(const RoundNoteChange::Side& s) {
+    Json j = Json::object();
+    j["pitch"] = s.pitch;
+    j["start"] = static_cast<std::int64_t>(s.start);
+    j["duration"] = static_cast<std::int64_t>(s.duration);
+    j["velocity"] = s.velocity;
+    return j;
+}
+std::optional<RoundNoteChange::Side> sideFrom(const Json& j) {
+    if (!j.isObject()) return std::nullopt;
+    return RoundNoteChange::Side{j["start"].asInt(), j["duration"].asInt(), static_cast<int>(j["velocity"].asInt()), static_cast<int>(j["pitch"].asInt())};
+}
+
 }  // namespace
 
 Json critiqueRoundToJson(const CritiqueRoundRecord& r) {
@@ -222,6 +288,41 @@ Json critiqueRoundToJson(const CritiqueRoundRecord& r) {
         }
         j["exceptions"] = ex;
     }
+    // MG-2725: only when present, so MG-374-era records stay byte-identical.
+    if (r.revisionCount) j["revision_count"] = *r.revisionCount;
+    if (r.noteDiff) {
+        Json nd = Json::object();
+        nd["added"] = r.noteDiff->added;
+        nd["removed"] = r.noteDiff->removed;
+        nd["modified"] = r.noteDiff->modified;
+        nd["cut"] = r.noteDiff->cut;
+        Json ch = Json::array();
+        for (const auto& c : r.noteDiff->changes) {
+            Json o = Json::object();
+            o["kind"] = c.kind;
+            o["track"] = c.track;
+            o["bar"] = c.bar;
+            o["beat"] = c.beat;
+            if (c.kind == "modified") {
+                Json f = Json::array();
+                for (const auto& x : c.fields) f.push(x);
+                o["fields"] = f;
+            }
+            if (c.before) o["before"] = sideJson(*c.before);
+            if (c.after) o["after"] = sideJson(*c.after);
+            ch.push(o);
+        }
+        nd["changes"] = ch;
+        j["note_diff"] = nd;
+    }
+    if (r.renderedChange) {
+        Json rc = Json::object();
+        rc["before_sha256"] = r.renderedChange->beforeHash;
+        rc["after_sha256"] = r.renderedChange->afterHash;
+        rc["changed"] = r.renderedChange->changed;
+        rc["error"] = r.renderedChange->error;
+        j["rendered_change"] = rc;
+    }
     j["basis"] = kMeasurementBasis;
     j["aesthetic_judgement"] = false;
     return j;
@@ -264,6 +365,33 @@ Result<CritiqueRoundRecord> critiqueRoundFromJson(const Json& j) {
     if (j["exceptions"].isArray())
         for (const auto& e : j["exceptions"].asArray())
             r.exceptions.push_back(CritiqueException{static_cast<int>(e["bar"].asInt()), static_cast<int>(e["bars"].asInt()), e["reason"].asString()});
+    if (j["revision_count"].isInt()) r.revisionCount = static_cast<int>(j["revision_count"].asInt());
+    if (j["note_diff"].isObject()) {
+        const Json& nd = j["note_diff"];
+        RoundNoteDiff d;
+        d.added = static_cast<int>(nd["added"].asInt());
+        d.removed = static_cast<int>(nd["removed"].asInt());
+        d.modified = static_cast<int>(nd["modified"].asInt());
+        d.cut = nd["cut"].asBool();
+        if (nd["changes"].isArray())
+            for (const auto& o : nd["changes"].asArray()) {
+                RoundNoteChange c;
+                c.kind = o["kind"].asString();
+                c.track = o["track"].asString();
+                c.bar = static_cast<int>(o["bar"].asInt());
+                c.beat = static_cast<int>(o["beat"].asInt());
+                if (o["fields"].isArray())
+                    for (const auto& f : o["fields"].asArray()) c.fields.push_back(f.asString());
+                c.before = sideFrom(o["before"]);
+                c.after = sideFrom(o["after"]);
+                d.changes.push_back(std::move(c));
+            }
+        r.noteDiff = std::move(d);
+    }
+    if (j["rendered_change"].isObject()) {
+        const Json& rc = j["rendered_change"];
+        r.renderedChange = RoundRenderedChange{rc["before_sha256"].asString(), rc["after_sha256"].asString(), rc["changed"].asBool(), rc["error"].asString()};
+    }
     return r;
 }
 
@@ -434,6 +562,21 @@ Result<CritiqueLoopState> DurableCritiqueLoop::run(const CritiqueLoopConfig& con
                              e->reason + "); " + rec.reason;
                 next.reset();
             }
+        }
+        // MG-2725: the version this round evaluated (kept: the next version; rolled back: the base with the round's
+        // transaction applied, or the base itself when it does not apply), compared with the version before it.
+        {
+            mgl::Project evaluated = current;
+            if (next) {
+                evaluated = *next;
+            } else {
+                auto tx = ir.transaction;
+                tx.baseRevision = mgl::revisionOf(evaluated);
+                if (!mgl::applyTransaction(evaluated, tx).ok) evaluated = current;
+            }
+            rec.revisionCount = kept + (next ? 1 : 0);
+            rec.noteDiff = roundNoteDiff(current.score, evaluated.score);
+            rec.renderedChange = roundRenderedChange(current.score, evaluated.score);
         }
         if (next) {
             takeEngineSwaps(config.engineSwaps, ir.transaction, written, next->score);

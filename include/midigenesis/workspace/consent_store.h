@@ -39,6 +39,9 @@ inline constexpr const char* kSongConsentAnchorKey = "anchor";
 // does not cover that content and is asked for again. Every other destination stays at version 1.
 inline constexpr int kConsentTextVersion = 1;
 inline constexpr int kLocalConsentTextVersion = 2;
+// MG-2334: a model server on another computer of the local network: the text names that computer and, over http, that
+// the request travels unencrypted; grants given under version 1 or 2 are asked for again.
+inline constexpr int kLanConsentTextVersion = 3;
 inline constexpr const char* kLegacySongConsentFormat = "mg.studio.consent";
 // MG-2530: the rights statement a provider grant can carry: the person confirmed they may send imported or third-party
 // material (a song read from a MIDI file or a song text). The same statement MG-3449 asks for per request

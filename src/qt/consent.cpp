@@ -31,7 +31,11 @@ QStringList localServerDataCategories() {
 QString consentKey(const ConsentRequest& r) { return r.providerName + "|" + r.destination + "|" + r.model; }
 
 QString describeConsentRequest(const ConsentRequest& r) {
-    QString s = QStringLiteral("Destination: %1\nProvider: %2\nModel: %3\nData sent: %4\n").arg(r.destination, r.providerName, r.model, r.dataCategories.join("; "));
+    QString s = QStringLiteral("Destination: %1\n").arg(r.destination);
+    // MG-2334: a server on another computer says so, and whether the request travels unencrypted.
+    if (r.otherComputer) s += QStringLiteral("Where: another computer on your local network (%1)\n").arg(hostAndPort(r.destination));
+    if (r.unencrypted) s += QStringLiteral("Sent unencrypted over your local network: other devices on it could read it.\n");
+    s += QStringLiteral("Provider: %1\nModel: %2\nData sent: %3\n").arg(r.providerName, r.model, r.dataCategories.join("; "));
     for (const QString& line : r.outboundFields) s += line + "\n";  // MG-2528
     s += QStringLiteral("Limits: up to %1 output tokens per request").arg(r.maxOutputTokensPerRequest);
     s += r.maxRequestsPerSession > 0 ? QStringLiteral(", %1 requests per session").arg(r.maxRequestsPerSession) : QStringLiteral(", no per-session request limit");

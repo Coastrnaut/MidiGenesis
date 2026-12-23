@@ -29,6 +29,28 @@ bool contains(const std::vector<FailureKind>& v, FailureKind k) { return std::fi
 // ---------------- retry policy ----------------
 bool isAutoResendable(FailureKind k) { return k == FailureKind::RateLimited; }
 
+// MG-2354 resend rule (replaces the wording of MG-177 FR-006):
+//   rate limit (429, not a spend limit)            repeated within the policy bound    not held
+//   refused before sending                         not repeated here                   not held
+//   spend limit                                    no                                  not held
+//   529, 5xx, timeout, network after sending,
+//   uncertain delivery, stream cut, cancel after   never                               held
+//   authentication, permission, not found, invalid, refusal, malformed, context exhausted: no, not held
+bool possiblyProcessed(const ProviderFailure& f) {
+    if (f.kind == FailureKind::RateLimited || f.kind == FailureKind::SpendLimit) return false;
+    if (f.code == "provider.stream_idle" || f.code.rfind("stream.", 0) == 0) return true;
+    switch (f.kind) {
+        case FailureKind::Overloaded:
+        case FailureKind::ServerError:
+        case FailureKind::Timeout:
+        case FailureKind::Network:
+        case FailureKind::Cancelled:
+            return true;
+        default:
+            return false;
+    }
+}
+
 RetryPolicy resilientRetryPolicy() { return RetryPolicy{}; }
 
 RetryPolicy rateLimitOnlyPolicy(int maxRetries, int maxRetryWaitMs) {

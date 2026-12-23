@@ -33,12 +33,21 @@ inline constexpr const char* kCandidateBranchStem = "candidate/";
 inline constexpr std::size_t kMaxCandidateModelBytes = 128;
 inline constexpr std::size_t kMaxCandidateEventsScanned = 100000;
 
+// MG-2518: the handoff the person approved that this result was launched under (ids and hashes only; never the old route).
+struct HandoffStamp {
+    std::string approval;                // "ha_" + 16 lowercase hex
+    std::uint32_t assignmentVersion = 0;  // >= 1: the task's assignment version the result was launched on
+    std::string scopeSha256;             // 64 lowercase hex: SHA-256 of the approved scope's canonical JSON
+    bool operator==(const HandoffStamp&) const = default;
+};
+
 struct CandidateProvenance {
     std::string role;                        // 1..32
     std::string providerProfile = "offline";  // 1..64, "offline" or an opaque profile id (never a credential)
     std::string model;                       // label, <= 128 bytes: the model that was asked for
     bool mock = false;
     std::string servedModel;                 // MG-3798: the model that answered, only when it differs from `model`
+    std::optional<HandoffStamp> handoff;     // MG-2518: only for a result launched after an approved handoff
     bool operator==(const CandidateProvenance&) const = default;
 };
 

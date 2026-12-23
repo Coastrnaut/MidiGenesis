@@ -67,6 +67,7 @@ ModelListResult listCompatibleModels(const LlmEndpointConfig& c, const std::atom
     hr.method = "GET";
     hr.network = c.network;
     hr.liveNetwork = c.liveNetwork;  // MG-2335
+    hr.checkedOrigin = c.checkedOrigin;  // MG-2334
     hr.timeoutMs = std::min(c.timeoutMs > 0 ? c.timeoutMs : kModelListTimeoutMs, kModelListTimeoutMs);
     hr.maxResponseBytes = 1024 * 1024;
     hr.resolver = c.resolver;

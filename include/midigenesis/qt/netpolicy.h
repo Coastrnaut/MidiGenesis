@@ -110,4 +110,25 @@ NetworkSettingsSource offlineStopsSource(QString settingsFile, NetworkSettings s
 NetworkSettingsSource offlineStopsSource(std::function<std::unique_ptr<QSettings>()> open, NetworkSettings setup);
 PolicyDecision evaluateAtSendTime(const QString& url, const NetworkSettings& setup, const NetworkSettingsSource& live);
 
+// MG-2334: true only for a canonical IP literal host in 10/8, 172.16/12, 192.168/16 or fc00::/7 (the local-profile
+// ranges); no lookup.
+bool isPrivateLanHost(const QString& url);
+// MG-2334: same scheme (case ignored), host (lower case, no trailing dot or brackets) and effective port (80/443 by
+// default); path, query and user info are ignored.
+bool sameOrigin(const QString& a, const QString& b);
+
+// MG-2335: the person's current network settings, read again before every request.
+// An empty function means no live check (the old route: only the settings the work started with are judged).
+// std::nullopt means the settings could not be read; it is judged as NetworkSettings{} (offline, empty).
+using NetworkSettingsSource = std::function<std::optional<NetworkSettings>()>;
+// Opens the per-user settings (or the given INI file) afresh on every call and reads only network/*; nullopt when
+// they cannot be read.
+NetworkSettingsSource perUserNetworkSettingsSource(QString settingsFile = {});
+// Judged at send time, in every round of a tool loop: the set-up decision first (a refusal is returned unchanged,
+// so a wider live setting never widens a running session); with no source, the set-up decision; otherwise the live
+// settings are read once and a live refusal is returned with its own code, the reason suffix
+// " (network settings changed after the work started)" and toolTime = true; when both allow, the set-up decision.
+// No lookup and no I/O apart from calling `live` once.
+PolicyDecision evaluateAtSendTime(const QString& url, const NetworkSettings& setup, const NetworkSettingsSource& live);
+
 }  // namespace mg::qt

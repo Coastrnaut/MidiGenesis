@@ -104,3 +104,30 @@ MG-2335 (destination allowlist judged at send time) edits `llm.h`, `llm.cpp` (`g
 ## Complexity Tracking
 
 None.
+
+## Results (2026-12-22, slot 1, feat/r7-g010-privacy)
+
+Built (Release, mg_qt_tests). Targeted run: backlog.r8_061.ac01/ac02, test_mg2334_local_network_consent, test_consent, test_consent_gate, test_fault_consent_race, test_netpolicy, test_provider_local, test_llm_client, core.consent_policy_table, governance.interface_index and governance.r6_test_honesty all pass (part of 18/18). The planted revert slot fails as required. No dropped-test rows: Qt aliases are outside the core-step filter (governance.gate_core_step_dropped_list passes). Nothing was sent; the stand-in server is loopback only.
+
+### Converge table (read 2026-12-22, slot 1; tests from the 18/18 Qt run)
+
+| Item | Met by | Verdict |
+|---|---|---|
+| FR-001 | src/qt/providersettings.cpp:333-338 (otherComputer, unencrypted); src/qt/consent.cpp:34-36 texts; tests/qt/test_mg2334_local_network_consent.cpp lanConsentTexts | met for IP literals. Usage gap: a LAN box named by host name (`lan-box.local`, tests/qt/test_mg2334_local_network_consent.cpp:213 asserts false) gets the cloud text, as FR-001's IP-literal scope says; a person who names the server gets no "another computer" wording |
+| FR-002 | providersettings.cpp:338 lanServerLogNoteText; src/qt/lmstudio_log.cpp:22; lanConsentTexts (categories, note) | met |
+| FR-003 | include/midigenesis/workspace/consent_store.h:42 (version 3); lanTextVersionAsksAgain | met |
+| FR-004 | src/qt/llm.cpp:603, src/qt/localserver.cpp:61; lanNeedsConsentEveryPolicy (chat, listing, tool loop, both policies, 0 network objects) | met |
+| FR-005 | src/qt/llm.cpp:325-329; mismatchRefused, equalPassesToGuard | met |
+| FR-006 | src/qt/provider_factory.cpp:272-274; factoryMismatchRefused, factorySetsCheckedOrigin; real callers src/gui/ai_connection.cpp:284-287 and mainwindow.cpp set consentStore and consentRequest, so the check is live in the studio | met |
+| FR-007 | empty checkedOrigin skips the check (llm.cpp:325); loopbackAndClaudeUnchanged, publicCompatibleKeepsCloudText; test_netpolicy, test_consent*, test_provider_local unchanged | met |
+| FR-008 | lanConsentTexts (URL user and password absent); refusal names host:port only (llm.cpp:329) | met |
+| FR-009 | stand-ins on 127.0.0.1 (MockHttpServer), MG_NO_LIVE_CALLS guard | met |
+| SC-001 | lanConsentTexts | met |
+| SC-002 | lanNeedsConsentEveryPolicy (networkObjects unchanged) | met |
+| SC-003 | originTable (9 rows: 3 mismatches host/port/scheme, 6 equal pairs incl. IPv6 case, trailing dot, case); only mismatchRefused drives the send path | partial: fewer than 6 mismatched pairs, and the table checks sameOrigin, not the refusal code on each pair |
+| SC-004 | test_consent, test_consent_gate, test_fault_consent_race, test_netpolicy, test_provider_local, test_llm_client, core.consent_policy_table pass | met |
+| SC-005 | revertFails | met |
+| US1 AC1-AC4 | lanConsentTexts; lanNeedsConsentEveryPolicy; lanTextVersionAsksAgain; loopbackAndClaudeUnchanged | met |
+| US2 AC1-AC4 | mismatchRefused; equalPassesToGuard; factoryMismatchRefused; redirectNeverFollowed | met |
+
+Gaps to carry (new ids, not a reopen): SC-003 table to 6 mismatched pairs driven through the send path; LAN servers named by host name.

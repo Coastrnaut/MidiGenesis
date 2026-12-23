@@ -542,6 +542,8 @@ Result<ProviderBudgetRecord> budgetFromRow(const QSqlQuery& r) {
     b.limits.maxCostMicros = r.value(8).toLongLong();
     b.limits.currency = str(r.value(9));
     b.createdAt = t.value();
+    b.maxCallCostMicros = optIntOf(r.value(11));  // MG-2529: NULL = no cost policy
+    if (const auto k = optIntOf(r.value(12))) b.breakerThreshold = static_cast<int>(*k);
     return b;
 }
 
@@ -566,25 +568,25 @@ Result<std::optional<ProviderBudgetRecord>> firstBudget(Result<QSqlQuery> q) {
 Result<std::optional<ProviderBudgetRecord>> readBudget(const Impl& impl, const BudgetId& id) {
     return firstBudget(runSql(impl,
                               "SELECT id, kind, parent_id, session_label, role, max_requests, max_input_tokens, max_output_tokens, "
-                              "max_cost_micros, currency, created_at FROM provider_budgets WHERE id = ?",
+                              "max_cost_micros, currency, created_at, max_call_cost_micros, breaker_threshold FROM provider_budgets WHERE id = ?",
                               {text(id.str())}));
 }
 Result<std::optional<ProviderBudgetRecord>> readSessionBudget(const Impl& impl, std::string_view label) {
     return firstBudget(runSql(impl,
                               "SELECT id, kind, parent_id, session_label, role, max_requests, max_input_tokens, max_output_tokens, "
-                              "max_cost_micros, currency, created_at FROM provider_budgets WHERE kind = 'session' AND session_label = ?",
+                              "max_cost_micros, currency, created_at, max_call_cost_micros, breaker_threshold FROM provider_budgets WHERE kind = 'session' AND session_label = ?",
                               {text(std::string(label))}));
 }
 Result<std::vector<ProviderBudgetRecord>> readSessionBudgets(const Impl& impl) {
     return budgetsOf(runSql(impl,
                             "SELECT id, kind, parent_id, session_label, role, max_requests, max_input_tokens, max_output_tokens, "
-                            "max_cost_micros, currency, created_at FROM provider_budgets WHERE kind = 'session' ORDER BY rowid",
+                            "max_cost_micros, currency, created_at, max_call_cost_micros, breaker_threshold FROM provider_budgets WHERE kind = 'session' ORDER BY rowid",
                             {}));
 }
 Result<std::vector<ProviderBudgetRecord>> readRoleBudgets(const Impl& impl, const BudgetId& session) {
     return budgetsOf(runSql(impl,
                             "SELECT id, kind, parent_id, session_label, role, max_requests, max_input_tokens, max_output_tokens, "
-                            "max_cost_micros, currency, created_at FROM provider_budgets WHERE kind = 'role' AND parent_id = ? "
+                            "max_cost_micros, currency, created_at, max_call_cost_micros, breaker_threshold FROM provider_budgets WHERE kind = 'role' AND parent_id = ? "
                             "ORDER BY rowid",
                             {text(session.str())}));
 }
@@ -622,6 +624,7 @@ Result<ProviderAttemptRecord> attemptFromRow(const QSqlQuery& r) {
     a.failureCode = str(r.value(16));
     a.createdAt = created.value();
     a.updatedAt = updated.value();
+    a.retainedContextTokens = optIntOf(r.value(19)).value_or(0);  // MG-2529: NULL reads 0
     return a;
 }
 
@@ -669,7 +672,7 @@ Result<std::optional<ProviderAttemptRecord>> readAttempt(const Impl& impl, const
     auto all = attemptsOf(runSql(impl,
                                  "SELECT id, session_budget_id, role_budget_id, role, provider_profile, model, state, dispatched, "
                                  "reserved_input_tokens, reserved_output_tokens, reserved_cost_micros, usage_known, input_tokens, "
-                                 "output_tokens, cost_micros, overrun, failure_code, created_at, updated_at FROM provider_attempts "
+                                 "output_tokens, cost_micros, overrun, failure_code, created_at, updated_at, retained_context_tokens FROM provider_attempts "
                                  "WHERE id = ?",
                                  {text(id.str())}));
     if (!all.ok()) return all.error();
@@ -680,7 +683,7 @@ Result<std::vector<ProviderAttemptRecord>> readAttempts(const Impl& impl, const 
     return attemptsOf(runSql(impl,
                              "SELECT id, session_budget_id, role_budget_id, role, provider_profile, model, state, dispatched, "
                              "reserved_input_tokens, reserved_output_tokens, reserved_cost_micros, usage_known, input_tokens, "
-                             "output_tokens, cost_micros, overrun, failure_code, created_at, updated_at FROM provider_attempts "
+                             "output_tokens, cost_micros, overrun, failure_code, created_at, updated_at, retained_context_tokens FROM provider_attempts "
                              "WHERE session_budget_id = ? ORDER BY rowid",
                              {text(session.str())}));
 }
@@ -688,7 +691,7 @@ Result<std::vector<ProviderAttemptRecord>> readOpenAttempts(const Impl& impl) {
     return attemptsOf(runSql(impl,
                              "SELECT id, session_budget_id, role_budget_id, role, provider_profile, model, state, dispatched, "
                              "reserved_input_tokens, reserved_output_tokens, reserved_cost_micros, usage_known, input_tokens, "
-                             "output_tokens, cost_micros, overrun, failure_code, created_at, updated_at FROM provider_attempts "
+                             "output_tokens, cost_micros, overrun, failure_code, created_at, updated_at, retained_context_tokens FROM provider_attempts "
                              "WHERE state IN ('reserved', 'dispatched') ORDER BY rowid"));
 }
 
@@ -1212,6 +1215,14 @@ public:
     }
     // MG-340
     Result<std::optional<JournalEntry>> journalEntry(const AttemptId& id) override { return readJournalEntry(impl_, id); }
+    Result<std::optional<JournalEntry>> journalEntryForProviderAttempt(const ProviderAttemptId& id) override {  // MG-2529
+        auto q = runSql(impl_, "SELECT attempt_id FROM request_journal WHERE provider_attempt_id = ? LIMIT 1", {text(id.str())});
+        if (!q.ok()) return q.error();
+        if (!q.value().next()) return std::optional<JournalEntry>{};
+        auto aid = idOf<IdKind::Attempt>(q.value().value(0));
+        if (!aid.ok()) return aid.error();
+        return readJournalEntry(impl_, aid.value());
+    }
     Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) override { return readAttemptsForSession(impl_, session); }
     Result<std::optional<CandidateRecord>> candidateForAttempt(const AttemptId& id) override { return readCandidateForAttempt(impl_, id); }
     Result<std::vector<ProposalRecord>> proposals(std::optional<ProposalStatus> status, std::size_t limit) override {
@@ -1254,6 +1265,14 @@ public:
     }
     // MG-340
     Result<std::optional<JournalEntry>> journalEntry(const AttemptId& id) override { return readJournalEntry(impl_, id); }
+    Result<std::optional<JournalEntry>> journalEntryForProviderAttempt(const ProviderAttemptId& id) override {  // MG-2529
+        auto q = runSql(impl_, "SELECT attempt_id FROM request_journal WHERE provider_attempt_id = ? LIMIT 1", {text(id.str())});
+        if (!q.ok()) return q.error();
+        if (!q.value().next()) return std::optional<JournalEntry>{};
+        auto aid = idOf<IdKind::Attempt>(q.value().value(0));
+        if (!aid.ok()) return aid.error();
+        return readJournalEntry(impl_, aid.value());
+    }
     Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) override { return readAttemptsForSession(impl_, session); }
     Status insertJournalEntry(const JournalEntry& e) override {
         if (done_) return closed();
@@ -1430,27 +1449,38 @@ public:
         if (done_) return closed();
         return statusOf(runSql(impl_,
                                "INSERT INTO provider_budgets (id, kind, parent_id, session_label, role, max_requests, max_input_tokens, "
-                               "max_output_tokens, max_cost_micros, currency, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                               "max_output_tokens, max_cost_micros, currency, created_at, max_call_cost_micros, breaker_threshold) "
+                               "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                                {text(b.id.str()), text(std::string(budgetKindName(b.kind))),
                                 optText(b.parent ? std::optional<std::string>(b.parent->str()) : std::nullopt), text(b.sessionLabel),
                                 optText(b.role.empty() ? std::nullopt : std::optional<std::string>(b.role)), integer(b.limits.maxRequests),
                                 integer(b.limits.maxInputTokens), integer(b.limits.maxOutputTokens), integer(b.limits.maxCostMicros),
-                                text(b.limits.currency), timeText(b.createdAt)}));
+                                text(b.limits.currency), timeText(b.createdAt), optInt(b.maxCallCostMicros),
+                                optInt(b.breakerThreshold ? std::optional<std::int64_t>(*b.breakerThreshold) : std::nullopt)}));
+    }
+    Status updateProviderBudgetGuards(const ProviderBudgetRecord& b) override {  // MG-2529
+        if (done_) return closed();
+        auto q = runSql(impl_, "UPDATE provider_budgets SET max_call_cost_micros = ?, breaker_threshold = ? WHERE id = ?",
+                        {optInt(b.maxCallCostMicros),
+                         optInt(b.breakerThreshold ? std::optional<std::int64_t>(*b.breakerThreshold) : std::nullopt), text(b.id.str())});
+        if (!q.ok()) return q.error();
+        if (q.value().numRowsAffected() != 1) return Status::fail("ws.store.constraint", "unknown provider budget " + b.id.str());
+        return okStatus();
     }
     Status insertProviderAttempt(const ProviderAttemptRecord& a) override {
         if (done_) return closed();
         return statusOf(runSql(impl_,
                                "INSERT INTO provider_attempts (id, session_budget_id, role_budget_id, role, provider_profile, model, state, "
                                "dispatched, reserved_input_tokens, reserved_output_tokens, reserved_cost_micros, usage_known, input_tokens, "
-                               "output_tokens, cost_micros, overrun, failure_code, created_at, updated_at) "
-                               "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                               "output_tokens, cost_micros, overrun, failure_code, created_at, updated_at, retained_context_tokens) "
+                               "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                                {text(a.id.str()), text(a.sessionBudget.str()),
                                 optText(a.roleBudget ? std::optional<std::string>(a.roleBudget->str()) : std::nullopt), text(a.role),
                                 text(a.providerProfile), text(a.model), text(std::string(attemptStateName(a.state))),
                                 integer(a.dispatched ? 1 : 0), integer(a.reservedInputTokens), integer(a.reservedOutputTokens),
                                 optInt(a.reservedCostMicros), integer(a.usageKnown ? 1 : 0), optInt(a.inputTokens), optInt(a.outputTokens),
                                 optInt(a.costMicros), integer(a.overrun ? 1 : 0), text(a.failureCode), timeText(a.createdAt),
-                                timeText(a.updatedAt)}));
+                                timeText(a.updatedAt), integer(a.retainedContextTokens)}));
     }
     Status updateProviderAttempt(const ProviderAttemptRecord& a) override {
         if (done_) return closed();

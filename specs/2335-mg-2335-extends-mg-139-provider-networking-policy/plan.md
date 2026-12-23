@@ -101,3 +101,36 @@ features stay separate:
 ## Complexity Tracking
 
 None.
+
+## Results (2026-12-22, slot 1, feat/r7-g010-privacy)
+
+Built (Release, mg_qt_tests). Targeted run: backlog.r8_062.ac01, test_mg2335_tool_time_allowlist, test_netpolicy, test_endpoint_policy, test_llm_client, test_provider_local, governance.interface_index and governance.r6_test_honesty all pass (part of 18/18); existing networking tests unchanged (SC-004). The planted revert slot fails as required. No dropped-test rows (Qt alias). Only a loopback QTcpServer stand-in is used.
+
+### Converge table (read 2026-12-22, slot 1; tests from the 18/18 Qt run)
+
+Test file: tests/qt/test_mg2335_tool_time_allowlist.cpp (TT below).
+
+| Item | Met by | Verdict |
+|---|---|---|
+| FR-001 | src/qt/netpolicy.cpp:245-254 evaluateAtSendTime; src/qt/llm.cpp:322 | met |
+| FR-002 | netpolicy.cpp:249-253 (live code, "network settings changed after the work started"; set-up refusal returned first); TT offlineBetweenRounds, widerLiveAdmitsNothing | met |
+| FR-003 | code copies the source on every route: src/qt/claude.cpp:298, claude_batch.cpp:115, llm.cpp:621 (chat and tool rounds), localserver.cpp:69 (model listing) | partial: TT drives compatible chat and tool rounds only; Claude messages, Claude batch, model listing and permitted retries are wired but not tested |
+| FR-004 | TT offlineBetweenRounds, noResendNoSwitch (no resend, no other route) | met |
+| FR-005 | the live check reuses evaluateEndpoint (netpolicy.cpp:250); TT lookalikeTableAtToolTime | met |
+| FR-006 | llm.cpp:292 judges the redirect target with both settings; TT redirectInRoundTwoEndsLoop | met |
+| FR-007 | netpolicy.cpp:240 (unreadable gives nullopt) and :248 (nullopt gives default offline settings); TT unreadableLiveIsOffline | met |
+| FR-008 | netpolicy.cpp:247 (no source gives the set-up decision); TT bothAllowIsOldBehaviour; test_netpolicy, test_endpoint_policy, test_llm_client, test_provider_local unchanged | met |
+| FR-009 | perUserNetworkSettingsSource reads only the per-user settings file (netpolicy.cpp:237-242); TT credentialsNeverInReason | met |
+| FR-011 | live() called once per decision (netpolicy.cpp:248), never cached; set-up, then live, then the guard in guardedPostJson | met |
+| FR-012 | src/qt/provider_factory.cpp:317-319 option; TT chainOptionReachesTransport | met as specified. Usage gap: no product caller supplies it (src/gui/ai_connection.cpp:270-288 and mainwindow.cpp build chains without liveNetwork), so a person who switches to offline during a studio tool loop is still judged only by the set-up copy |
+| FR-010 | 127.0.0.1 stand-ins, MG_NO_LIVE_CALLS | met |
+| SC-001 | TT offline/allowlist/port/profile BetweenRounds | met |
+| SC-002 | TT lookalikeTableAtToolTime (10+ rows) | met |
+| SC-003 | TT redirectInRoundTwoEndsLoop | met |
+| SC-004 | MG-139/MG-170 tests pass unchanged | met |
+| SC-005 | TT revertIgnoresLive | met |
+| US1 AC1-AC3 | offlineBetweenRounds; allowlist/port/profile BetweenRounds; noResendNoSwitch | met |
+| US2 AC1-AC2 | widerLiveAdmitsNothing; bothAllowIsOldBehaviour | met |
+| US3 AC1-AC2 | redirectInRoundTwoEndsLoop; lookalikeTableAtToolTime | met |
+
+Gaps to carry (new ids): the studio supplying perUserNetworkSettingsSource() to its chains (GUI split, slot 8); tests for the Claude, batch, listing and retry routes.

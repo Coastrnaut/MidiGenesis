@@ -661,6 +661,11 @@ StructuredResponse BudgetedProvider::sendOnce(const StructuredRequest& req) {
         const auto decision = decideRetry(policy, r.failure, retry, retryWaited);
         if (!decision.retry) {
             r.failure.message += decision.note;
+            // MG-2354: a sent request that may have been processed is held for the person (never repeated here).
+            if (ledger_.attempts().back().sent && possiblyProcessed(r.failure)) {
+                r.failure.held = true;
+                r.failure.message += kHeldSuffix;
+            }
             return r;
         }
         ++retry;

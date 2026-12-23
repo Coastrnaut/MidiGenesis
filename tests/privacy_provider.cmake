@@ -152,6 +152,47 @@ set_tests_properties(backlog.mg4201.ac02_held_open_read PROPERTIES PASS_REGULAR_
 set_tests_properties(backlog.mg4201.ac03_unreadable_refused PROPERTIES PASS_REGULAR_EXPRESSION "mg4201_consent_read_check: OK unreadable" TIMEOUT 300)
 set_tests_properties(backlog.mg4201.ac04_no_consent_lost PROPERTIES PASS_REGULAR_EXPRESSION "mg4201_consent_read_check: OK no_loss" TIMEOUT 300)
 
+# MG-2529 (R8-256, extends MG-485): retained context, the per-call cost policy and the call breaker inside the one
+# reservation transaction (ac01), read-only plan eligibility and liveness (ac02), the uncertainty view (ac03).
+mg_test_program(mg_core_tests budget_guards_check core_standalone/budget_guards_check.cpp)
+target_link_libraries(budget_guards_check PRIVATE mg_core)
+mg_apply_flags(budget_guards_check)
+foreach(_part ac01 ac02 ac03)
+    add_test(NAME backlog.r8_256.${_part} COMMAND mg_core_tests budget_guards_check ${_part})
+    set_tests_properties(backlog.r8_256.${_part} PROPERTIES PASS_REGULAR_EXPRESSION "budget_guards_check: OK" TIMEOUT 300)
+endforeach()
+
+# MG-2354 (R8-081, extends MG-177): every planned musical unit counted once (ac01) and a sent, possibly processed request
+# held for the person, never repeated (ac02). Scripted and fault-injection mocks with a fake clock.
+mg_test_program(mg_core_tests outcome_denominator_check core_standalone/outcome_denominator_check.cpp)
+target_link_libraries(outcome_denominator_check PRIVATE mg_core)
+mg_apply_flags(outcome_denominator_check)
+add_test(NAME backlog.r8_081.ac01 COMMAND mg_core_tests outcome_denominator_check tally)
+add_test(NAME backlog.r8_081.ac02 COMMAND mg_core_tests outcome_denominator_check resend)
+set_tests_properties(backlog.r8_081.ac01 backlog.r8_081.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "outcome_denominator_check: OK" TIMEOUT 300)
+
+# MG-2518 (R8-245, extends MG-461): handed-off work launches on its approved route (ac01) and its first result names the
+# approval (ac02). Memory store and scripted Mock providers only.
+mg_test_program(mg_core_tests handoff_launch_check core_standalone/handoff_launch_check.cpp)
+target_link_libraries(handoff_launch_check PRIVATE mg_core)
+mg_apply_flags(handoff_launch_check)
+foreach(_part ac01 ac02)
+    add_test(NAME backlog.r8_245.${_part} COMMAND mg_core_tests handoff_launch_check ${_part})
+    set_tests_properties(backlog.r8_245.${_part} PROPERTIES PASS_REGULAR_EXPRESSION "handoff_launch_check: OK" TIMEOUT 300)
+endforeach()
+
+# MG-2725 (R8-452, extends MG-832): critique rounds show what they changed (ac01), uncertain calls are checked against
+# stored proof (ac02), a mute during a blocked provider send commits at once (ac03).
+mg_test_program(mg_core_tests cancel_aftermath_check core_standalone/cancel_aftermath_check.cpp)
+target_link_libraries(cancel_aftermath_check PRIVATE mg_core)
+mg_apply_flags(cancel_aftermath_check)
+foreach(_part ac01 ac02 ac03)
+    add_test(NAME backlog.r8_452.${_part} COMMAND mg_core_tests cancel_aftermath_check ${_part})
+    set_tests_properties(backlog.r8_452.${_part} PROPERTIES PASS_REGULAR_EXPRESSION "cancel_aftermath_check: OK" TIMEOUT 300)
+endforeach()
+# ac03 measures commit times: no parallel load on the same run.
+set_tests_properties(backlog.r8_452.ac03 PROPERTIES RUN_SERIAL TRUE)
+
 # MG-2570 (R8-297, extends MG-559): the plan request never resends a failed provider call (6 failure kinds, 1 call
 # each); the bounded repair of an invalid reply stays (planted pre-change loop refused).
 mg_test_program(mg_core_tests mg2570_no_resend_check core_standalone/mg2570_no_resend_check.cpp)

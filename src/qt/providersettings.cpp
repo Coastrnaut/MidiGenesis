@@ -357,7 +357,15 @@ ConsentRequest consentRequestFor(const ProviderSettings& p) {
     r.maxRequestsPerSession = p.limits.maxRequestsPerSession;
     r.costNote = claude ? QStringLiteral("Billed by the provider per token to your account; MidiGenesis does not estimate the cost")
                         : QStringLiteral("Runs on a server you operate; any cost is yours");
-    if (!claude) r.localServerLogNote = localServerLogNoticeText();  // read-only probe of LM Studio's server settings
+    if (!claude && !isPrivateLanHost(base)) r.localServerLogNote = localServerLogNoticeText();  // read-only probe of LM Studio's server settings
+    // MG-2334: a server on another computer of the local network: its own text and version; that computer is never probed.
+    if (!claude && isPrivateLanHost(base)) {
+        r.otherComputer = true;
+        r.unencrypted = QUrl(base).scheme().compare(QStringLiteral("http"), Qt::CaseInsensitive) == 0;
+        r.dataCategories = localServerDataCategories();
+        r.textVersion = mg::ws::kLanConsentTextVersion;
+        r.localServerLogNote = lanServerLogNoteText();
+    }
     return r;
 }
 

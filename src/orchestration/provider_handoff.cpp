@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <set>
 
+#include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/resume_routing.h"
 #include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/role_context.h"
@@ -15,6 +16,66 @@ namespace {
 Error fail(const std::string& code, std::string message) { return Error{code, std::move(message)}; }
 
 bool inProgress(TaskState s) { return s == TaskState::Running || s == TaskState::WaitingApproval || s == TaskState::Uncertain; }
+
+bool lowerHex(std::string_view s, std::size_t n) {
+    if (s.size() != n) return false;
+    for (char c : s)
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return false;
+    return true;
+}
+
+// MG-2518: "ha_" + 16 lowercase hex from the random half of a new UUID.
+Result<std::string> newApprovalId(ws::IdGenerator& ids) {
+    auto u = ids.nextUuid();
+    if (!u.ok()) return u.error();
+    static const char* kHex = "0123456789abcdef";
+    std::string id = "ha_";
+    for (std::size_t i = 8; i < 16; ++i) {
+        id += kHex[u.value().bytes[i] >> 4];
+        id += kHex[u.value().bytes[i] & 0xF];
+    }
+    return id;
+}
+
+// MG-2518: one orch.handoff.applied event for the tasks that moved, in its own write transaction.
+Result<HandoffApproval> recordApproval(ws::WorkspaceService& song, ws::IdGenerator& ids, const HandoffScope& scope, const HandoffTarget& target,
+                                       const std::string& budgetLabel, const std::vector<HandoffTaskPlan>& plans,
+                                       const std::vector<AssignmentRecord>& switched) {
+    HandoffApproval a;
+    auto id = newApprovalId(ids);
+    if (!id.ok()) return id.error();
+    a.approval = id.value();
+    a.at = ws::utcNow();
+    a.session = scope.session;
+    a.role = scope.role;
+    a.keys = scope.keys;
+    a.targetProfile = target.profile;
+    a.targetModel = target.model;
+    a.budget = target.offline() ? std::string() : budgetLabel;
+    for (const auto& rec : switched) {
+        HandoffMovedTask m;
+        m.task = rec.task;
+        m.assignmentVersion = rec.version;
+        for (const auto& p : plans)
+            if (p.task == rec.task) {
+                m.key = p.key;
+                m.fromProfile = p.currentProfile;
+                m.baseRevision = p.context.baseRevision;
+                m.contextSha256 = p.context.hash;
+            }
+        a.moved.push_back(std::move(m));
+    }
+    a.scopeSha256 = sha256Hex(handoffScopeJson(a).dump());
+    auto evt = ids.next<ws::IdKind::Event>();
+    if (!evt.ok()) return evt.error();
+    auto w = song.store().write();
+    if (!w.ok()) return w.error();
+    if (auto s = w.value()->appendEvent(ws::EventRecord{evt.value(), kHandoffAppliedEvent, scope.session.str(), handoffApprovalToJson(a).dump(), a.at});
+        !s.ok())
+        return s.error();
+    if (auto s = w.value()->commit(); !s.ok()) return s.error();
+    return a;
+}
 
 }  // namespace
 
@@ -174,10 +235,115 @@ Result<HandoffResult> applyHandoff(ws::WorkspaceService& song, SessionService& s
             continue;
         }
         auto rec = router.switchProvider(t.task, target.profile, consentConfirmed, ws::Actor::user());
-        if (!rec.ok()) return Error{rec.error().code, t.key + ": " + rec.error().message};
+        if (!rec.ok()) {
+            // MG-2518: the tasks already moved keep their approval record; the error still names the failing task.
+            if (!r.switched.empty()) (void)recordApproval(song, ids, scope, target, budgetLabel, p.tasks, r.switched);
+            return Error{rec.error().code, t.key + ": " + rec.error().message};
+        }
         r.switched.push_back(rec.value());
     }
+    auto approval = recordApproval(song, ids, scope, target, budgetLabel, p.tasks, r.switched);
+    if (!approval.ok()) return approval.error();
+    r.approval = approval.value();
     return r;
+}
+
+const HandoffMovedTask* HandoffApproval::find(const ws::TaskId& task) const {
+    for (const auto& m : moved)
+        if (m.task == task) return &m;
+    return nullptr;
+}
+
+Json handoffScopeJson(const HandoffApproval& a) {
+    Json keys = Json::array();
+    for (const auto& k : a.keys) keys.push(Json(k));
+    Json moved = Json::array();
+    for (const auto& m : a.moved) {
+        Json o = Json::object();
+        o["task"] = Json(m.task.str());
+        o["key"] = Json(m.key);
+        o["assignment_version"] = Json(static_cast<std::int64_t>(m.assignmentVersion));
+        o["from_profile"] = Json(m.fromProfile);
+        o["base_revision"] = Json(m.baseRevision);
+        o["context_sha256"] = Json(m.contextSha256);
+        moved.push(o);
+    }
+    Json target = Json::object();
+    target["profile"] = Json(a.targetProfile);
+    target["model"] = Json(a.targetModel);
+    Json s = Json::object();
+    s["session"] = Json(a.session.str());
+    s["role"] = Json(a.role);
+    s["keys"] = keys;
+    s["target"] = target;
+    s["moved"] = moved;
+    s["budget"] = Json(a.budget);
+    return s;
+}
+
+Json handoffApprovalToJson(const HandoffApproval& a) {
+    Json j = Json::object();
+    j["schema"] = Json(kHandoffApprovalSchema);
+    j["approval"] = Json(a.approval);
+    j["actor"] = Json(a.actor);
+    j["at"] = Json(a.at.ms);
+    j["scope"] = handoffScopeJson(a);
+    j["scope_sha256"] = Json(a.scopeSha256);
+    return j;
+}
+
+Result<HandoffApproval> handoffApprovalFromJson(const Json& j) {
+    const auto bad = [](const std::string& what) { return Result<HandoffApproval>::fail("orch.handoff.record", "malformed handoff approval: " + what); };
+    if (!j.isObject() || j["schema"].asString() != kHandoffApprovalSchema) return bad("schema");
+    HandoffApproval a;
+    a.approval = j["approval"].asString();
+    if (a.approval.size() != 19 || a.approval.rfind("ha_", 0) != 0 || !lowerHex(std::string_view(a.approval).substr(3), 16)) return bad("approval");
+    a.actor = j["actor"].asString();
+    if (a.actor != "user") return bad("actor");
+    a.at = ws::UtcTime{j["at"].asInt()};
+    const Json& s = j["scope"];
+    if (!s.isObject() || !s["keys"].isArray() || !s["moved"].isArray() || !s["target"].isObject()) return bad("scope");
+    auto sid = ws::SessionId::parse(s["session"].asString());
+    if (!sid.ok()) return bad("session");
+    a.session = sid.value();
+    a.role = s["role"].asString();
+    for (const auto& k : s["keys"].asArray()) a.keys.push_back(k.asString());
+    a.targetProfile = s["target"]["profile"].asString();
+    a.targetModel = s["target"]["model"].asString();
+    a.budget = s["budget"].asString();
+    for (const auto& m : s["moved"].asArray()) {
+        HandoffMovedTask t;
+        auto tid = ws::TaskId::parse(m["task"].asString());
+        const auto v = m["assignment_version"].asInt();
+        if (!tid.ok() || v < 1 || v > 0xFFFFFFFFLL) return bad("moved");
+        t.task = tid.value();
+        t.key = m["key"].asString();
+        t.assignmentVersion = static_cast<std::uint32_t>(v);
+        t.fromProfile = m["from_profile"].asString();
+        t.baseRevision = m["base_revision"].asString();
+        t.contextSha256 = m["context_sha256"].asString();
+        a.moved.push_back(std::move(t));
+    }
+    a.scopeSha256 = j["scope_sha256"].asString();
+    if (!lowerHex(a.scopeSha256, 64) || sha256Hex(s.dump()) != a.scopeSha256) return bad("scope_sha256");
+    return a;
+}
+
+Result<std::vector<HandoffApproval>> handoffApprovals(ws::WorkspaceStore& store, const ws::SessionId& session) {
+    auto r = store.read();
+    if (!r.ok()) return r.error();
+    auto ev = r.value()->eventsFor(session.str());
+    if (!ev.ok()) return ev.error();
+    std::vector<HandoffApproval> out;
+    for (const auto& e : ev.value()) {
+        if (e.kind != kHandoffAppliedEvent) continue;
+        auto j = Json::parse(e.payload);
+        if (!j.ok()) return Result<std::vector<HandoffApproval>>::fail("orch.handoff.record", "an approval event is not JSON");
+        auto a = handoffApprovalFromJson(j.value());
+        if (!a.ok()) return a.error();
+        out.push_back(std::move(a.value()));
+    }
+    return out;
 }
 
 }  // namespace mg::orch

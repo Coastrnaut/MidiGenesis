@@ -280,6 +280,13 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         return fail("factory.cli_options", "key ring, key-file accounts and payload approval belong to the API path and cannot be used with the CLI backend");
     if ((o.consentStore == nullptr) != !o.consentRequest.has_value())
         return fail("factory.consent_incomplete", "a consent gate needs both the consent store and the consent request");
+    // MG-2334: the consent names the address the provider will use; the transport then sends only there.
+    if (o.consentStore && o.local) {
+        if (!sameOrigin(o.consentRequest->destination, o.local->baseUrl))
+            return fail("factory.consent_destination_mismatch",
+                        "the consent was asked for another address than the provider would use; nothing was built");
+        if (o.local->checkedOrigin.isEmpty()) o.local->checkedOrigin = o.consentRequest->destination;
+    }
     if (o.accounts && o.local)
         return fail("factory.accounts_local", "key-file account failover applies to Claude only");
     if (o.keyRing && o.local) return fail("factory.key_ring_local", "the multi-key Claude key ring applies to Claude only");
