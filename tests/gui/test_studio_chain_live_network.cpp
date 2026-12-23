@@ -224,7 +224,7 @@ private slots:
     // The time between the first check and the connection (a name lookup can take seconds): Offline written while the name is
     // looked up refuses the request before any connection, for a chat request and for a model listing.
     void offlineDuringTheNameLookup() {
-        for (const QByteArray method : {QByteArray("POST"), QByteArray("GET")}) {
+        for (const QByteArray& method : {QByteArray("POST"), QByteArray("GET")}) {
             QTemporaryDir d;
             MockHttpServer lm;
             lm.body = chatReply("mock reply");
@@ -326,7 +326,7 @@ private slots:
     // listing, when another window stored Offline and when this window's choice also cancelled the call. The call's own look at
     // its cancel request is where the moment is made: the whole answer has arrived, then Offline is stored.
     void completeAnswerKeptOverHttp() {
-        for (const QByteArray method : {QByteArray("POST"), QByteArray("GET")}) {
+        for (const QByteArray& method : {QByteArray("POST"), QByteArray("GET")}) {
             for (const bool thisWindow : {false, true}) {
                 QTemporaryDir d;
                 MockHttpServer lm;
