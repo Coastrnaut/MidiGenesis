@@ -91,7 +91,8 @@ status gives the refusal message.
   the range's first beat) through the studio's one player, from its start.
 - **FR-003**: Playback MUST stop when the playhead reaches the range's length (its end time minus its start time, as the
   core gives them); nothing past the range is played. A note that starts inside the range and lasts past its end is cut
-  by that stop, and the release tail after it is not played.
+  by that stop, and the release tail after it is not played. When the excerpt's sound ends before that point (the last
+  bars of the range hold no note), playback has ended there and the panel's watch ends with it.
 - **FR-004**: The played range MUST equal the core's: the panel shows first bar, last bar and the clamped note from the
   core play range, and the excerpt it plays is the core's excerpt for that range.
 - **FR-005**: Before loading anything the panel MUST check that an audio output exists. With none (or with no studio
