@@ -234,6 +234,11 @@ mg_apply_flags(mg_evidence_lib)
 add_executable(mg_evidence main.cpp)
 target_link_libraries(mg_evidence PRIVATE mg_evidence_lib)
 mg_apply_flags(mg_evidence)
+# Windows passes the arguments as UTF-8, as the other platforms do (the manifest mg_repo_check uses): names and paths with
+# accents reach every command unchanged. A wmain would not do: some commands open a path in the system's code page.
+if(MSVC)
+    target_sources(mg_evidence PRIVATE "${PROJECT_SOURCE_DIR}/tools/repo_check/utf8_arguments.manifest")
+endif()
 # The experiment runner finds mg_evidence beside midigenesis_studio_core (its release folder). The full Windows build
 # gets one shared folder from qt_standard_project_setup(); builds without it (the Qt-free core build, Linux, macOS) put
 # mg_evidence in the studio core's folder, so the runner's dry runs (E26, E32) find it there too (gate CI core failure).

@@ -1412,6 +1412,7 @@ evidence.r8_sources_recount	same test, same sources, runs in test-release	yes
 evidence.r8_sources_report	same test, same sources, runs in test-release	yes
 evidence.r8_token_bound	same test, same sources, runs in test-release	yes
 evidence.r8_token_bound_refusals	same test, same sources, runs in test-release	yes
+evidence.record_scan_accented	same test, same sources, runs in test-release	yes
 evidence.record_scan_colours	same test, same sources, runs in test-release	yes
 evidence.record_scan_compressed	same test, same sources, runs in test-release	yes
 evidence.record_scan_length_bytes	same test, same sources, runs in test-release	yes

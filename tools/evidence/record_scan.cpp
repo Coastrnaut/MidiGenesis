@@ -451,8 +451,12 @@ struct Personal {
     }
 };
 
-std::string nameState(const std::optional<std::string>& name, Personal& p) {
+// A name that is not valid UTF-8, or holds U+FFFD (what the system hands over for a letter it could not read), is never
+// found in a record: it is refused, so the summary cannot say "checked" for it.
+std::string nameState(const std::string& what, const std::optional<std::string>& name, Personal& p) {
     if (!name || name->empty()) return "unavailable";
+    if (!mg::text::isValidUtf8(*name) || name->find("\xEF\xBF\xBD") != std::string::npos)
+        refuse("name", "the " + what + " name cannot be read as text, so nothing was scanned; give it with --" + what);
     if (name->size() < kMinName) return "short";
     p.add(*name);
     return "checked";
@@ -469,8 +473,8 @@ Personal readPersonal(const Args& a, const fs::path& base) {
     auto computer = a.value("computer");
     if (!computer) computer = mg::platform::getEnv("COMPUTERNAME");
     if (!computer || computer->empty()) computer = mg::platform::getEnv("HOSTNAME");
-    p.account = nameState(account, p);
-    p.computer = nameState(computer, p);
+    p.account = nameState("account", account, p);
+    p.computer = nameState("computer", computer, p);
     if (const auto list = a.value("personal")) {
         const fs::path lp = fs::absolute(pathFromUtf8(*list)).lexically_normal();
         if (auto r = refusedPath(lp, base, "--personal")) throw EvidenceError(kExitRefused, r->code, r->message);

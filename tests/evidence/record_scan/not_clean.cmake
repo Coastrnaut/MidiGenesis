@@ -15,6 +15,9 @@ cmake_minimum_required(VERSION 3.25)
 #   colours        leaks beside or inside terminal colour codes, raw or written as escapes, and overstruck text are hits
 #   length_bytes   a leak directly behind the length byte of a MIDI event or a zip comment, or directly before the time of
 #                  the next event or the name of the next WAV field, is a hit, also when that byte is a letter or a digit
+#   accented       a name with accents given with --account or --computer is found in the spelling given; the other
+#                  spellings count only through the personal list; a name that is no readable text is refused, not "checked";
+#                  paths with accents still reach --personal, the record and the commands that open a path as it is given
 set(failures "")
 set(skipped "")
 set(NAMES --account plantedacct --computer plantedhost)
@@ -462,6 +465,97 @@ elseif(MODE STREQUAL "length_bytes")
            "comment_long.zip:1: absolute_path")
     scan("${WORK}/clean" ${NAMES})
     expect("a clean track name" 0)
+elseif(MODE STREQUAL "accented")
+    # the same letter written three ways: one sign, a letter and a separate accent, and the capital; then as one Latin-1 byte
+    string(ASCII 195 169 ONE)
+    string(ASCII 204 129 ACCENT)
+    string(ASCII 195 137 CAPITAL)
+    set(COMPOSED "plant${ONE}dacct")
+    set(DECOMPOSED "plante${ACCENT}dacct")
+    file(WRITE "${WORK}/composed/note.txt" "run by ${COMPOSED} today\n")
+    file(WRITE "${WORK}/ascii_capitals/note.txt" "run by PLANT${ONE}DACCT today\n")
+    file(WRITE "${WORK}/decomposed/note.txt" "run by ${DECOMPOSED} today\n")
+    file(WRITE "${WORK}/capital/note.txt" "run by plant${CAPITAL}dacct today\n")
+    file(WRITE "${WORK}/clean/note.txt" "run by nobody today\n")
+    write_hex("${WORK}/latin.txt" "70 6c 61 6e 74 e9 64 61 63 63 74 0a")
+
+    # the spelling given is found, for both options; capital and small a to z count as the same letter
+    foreach(names IN ITEMS "--account;${COMPOSED};--computer;plantedhost" "--account;plantedacct;--computer;${COMPOSED}")
+        foreach(dir composed ascii_capitals)
+            scan("${WORK}/${dir}" ${names})
+            expect("${names} in ${dir}" 5 "note.txt:1: personal")
+        endforeach()
+        scan("${WORK}/latin.txt" ${names})
+        expect("${names} in Latin-1" 7 "latin.txt:1: personal" "latin.txt: not checked (encoding)")
+        scan("${WORK}/clean" ${names})
+        expect("${names} in a clean record" 0)
+    endforeach()
+    scan("${WORK}/decomposed" --account "${DECOMPOSED}" --computer plantedhost)
+    expect("a separate accent, given the same way" 5 "note.txt:1: personal")
+
+    # the other spellings are not found by the name alone (contracts/record-scan.md, known limits) ...
+    scan("${WORK}/decomposed" --account "${COMPOSED}" --computer plantedhost)
+    expect("a separate accent, given as one sign" 0)
+    scan("${WORK}/composed" --account "${DECOMPOSED}" --computer plantedhost)
+    expect("one sign, given as a separate accent" 0)
+    scan("${WORK}/capital" --account "${COMPOSED}" --computer plantedhost)
+    expect("the accented letter as a capital" 0)
+    # ... but by the personal list, here in a folder and a file with accents in their names
+    set(LIST "${WORK}/liste ${ONE}/noms ${ONE}.txt")
+    file(WRITE "${LIST}" "${DECOMPOSED}\nplant${CAPITAL}dacct\n")
+    foreach(dir decomposed capital)
+        scan("${WORK}/${dir}" --account "${COMPOSED}" --computer plantedhost --personal "${LIST}")
+        expect("${dir} by the personal list" 5 "note.txt:1: personal")
+    endforeach()
+    file(WRITE "${WORK}/dossier ${ONE}/note.txt" "opened /home/someone/file\n")
+    scan("${WORK}/dossier ${ONE}" ${NAMES})
+    expect("a record folder with an accent" 5 "note.txt:1: absolute_path")
+
+    # A name that is no readable text would never be found: refused, never "checked". The sign U+FFFD (239 191 189) is
+    # what Windows hands over for a letter it could not read; elsewhere a single byte 233, which is no UTF-8, arrives as it
+    # is (CMake on Windows does not start a program with it).
+    string(ASCII 239 191 189 LOST)
+    set(unreadable "plant${LOST}dacct")
+    if(NOT CMAKE_HOST_WIN32)
+        string(ASCII 233 BYTE)
+        list(APPEND unreadable "plant${BYTE}dacct")
+    endif()
+    foreach(bad IN LISTS unreadable)
+        foreach(names IN ITEMS "--account;${bad};--computer;plantedhost" "--account;plantedacct;--computer;${bad}")
+            scan("${WORK}/clean" ${names} --json)
+            if(NOT rc STREQUAL "7" OR NOT text MATCHES "\"evidence.record_scan.name\"" OR text MATCHES "checked|clean|dacct")
+                fail("a name that is no text (${names}): exit ${rc}, want 7 with evidence.record_scan.name: ${text}")
+            endif()
+        endforeach()
+    endforeach()
+    # the same when the system supplies the name
+    foreach(var USERNAME COMPUTERNAME)
+        set(before "$ENV{${var}}")
+        set(ENV{${var}} "plant${LOST}dacct")
+        scan("${WORK}/clean" --json)
+        set(ENV{${var}} "${before}")
+        if(NOT rc STREQUAL "7" OR NOT text MATCHES "\"evidence.record_scan.name\"" OR text MATCHES "dacct")
+            fail("${var} is no text: exit ${rc}, want 7 with evidence.record_scan.name: ${text}")
+        endif()
+    endforeach()
+
+    # role-passk opens its --records path as it is given: with accents it reads the same file as without
+    file(WRITE "${WORK}/plain.jsonl" "{\"schema\": \"mg.role_passk.record/1\", \"role\": \"bass\", \"brief\": \"b1\", \"seed\": 1, \"repeat\": 1, \"proposals\": 2, \"rejected\": 1, \"success\": true}\n")
+    file(COPY_FILE "${WORK}/plain.jsonl" "${WORK}/essai ${ONE}.jsonl")
+    foreach(name "plain" "essai ${ONE}")
+        execute_process(COMMAND "${EXE}" role-passk --records "${WORK}/${name}.jsonl" --k 1 --json
+                        RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e TIMEOUT 120)
+        if(NOT rc STREQUAL "0" OR NOT o MATCHES "bass")
+            fail("role-passk --records with '${name}': exit ${rc}: ${o}${e}")
+        endif()
+    endforeach()
+    # the program itself in a folder with an accent in its name
+    file(COPY "${EXE}" DESTINATION "${WORK}/outil ${ONE}")
+    cmake_path(GET EXE FILENAME exe)
+    execute_process(COMMAND "${WORK}/outil ${ONE}/${exe}" --version RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e TIMEOUT 120)
+    if(NOT rc STREQUAL "0")
+        fail("started from a folder with an accent: exit ${rc}: ${o}${e}")
+    endif()
 else()
     message(FATAL_ERROR "unknown MODE ${MODE}")
 endif()
