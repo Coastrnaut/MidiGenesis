@@ -71,6 +71,7 @@ struct Cell {
     QJsonObject env;     // the environment the fake received
     QJsonObject record;  // cells/001/attempt-1/record.json
     int attempts = 0;    // attempt folders of cell 1
+    QString status, statusJson;  // `factory status` text and --json after the run
 };
 
 // One cell of one run with the stand-in stream `fixture`; `own` adds variables of the person's own to the parent.
@@ -97,6 +98,8 @@ Cell oneCell(const QString& base, const QString& name, const QString& fixture, c
     c.env = QJsonDocument::fromJson(read(rec)).object()["env"].toObject();
     c.record = QJsonDocument::fromJson(read(runDir + "/cells/001/attempt-1/record.json")).object();
     c.attempts = static_cast<int>(QDir(runDir + "/cells/001").entryList({"attempt-*"}, QDir::Dirs).size());
+    c.status = run(ws, {"factory", "status", "--run", runDir}).out;
+    c.statusJson = run(ws, {"factory", "status", "--run", runDir, "--json"}).out;
     return c;
 }
 
@@ -121,6 +124,12 @@ MG_TEST_MAIN_ARGS(factory_cli_retries, int argc, char** argv) {
     // none: 0 (measured); an old record without the field stays as it is and reads as not measured
     const Cell one = oneCell(base, "none", "success.jsonl");
     check(one.record["repeats"].toObject()["count"].toInt(-1) == 0, "no repeat line: repeats.count 0");
+    // FR-007: the person sees a repeat in spite of the 0 in plain words; 0 says nothing; --json holds the block when measured
+    check(two.status.contains("Claude Code repeated the request 2 times"), "status names the two repeats in words: " +
+                                                                               two.status.left(400).toStdString());
+    check(!one.status.contains("repeated the request"), "status says nothing for 0 repeats");
+    const QJsonArray cellsJson = QJsonDocument::fromJson(two.statusJson.toUtf8()).object()["cells"].toArray();
+    check(!cellsJson.isEmpty() && cellsJson[0].toObject()["repeats"].toObject()["count"].toInt(-1) == 2, "status --json holds repeats");
 
     // (b) the number reaches the program; the person's own value does not, and is named
     check(one.env["CLAUDE_CODE_MAX_RETRIES"].toString() == "0", "CLAUDE_CODE_MAX_RETRIES=0 reaches Claude Code");

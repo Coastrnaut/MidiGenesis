@@ -56,6 +56,7 @@ struct Stream {
     std::optional<std::int64_t> numTurns;
     ai::TokenUsage usage;
     double cost = 0.0;
+    std::vector<ai::CliRepeatLine> repeats;  // MG-4369: Claude Code's own repeats (`system/api_retry` lines)
 };
 std::string textOf(const Json& content) {
     if (content.isString()) return content.asString();
@@ -72,6 +73,14 @@ Stream readCliStream(const std::vector<std::string>& lines, const std::string& p
         if (!parsed.ok() || !parsed.value().isObject()) continue;
         const Json& e = parsed.value();
         const std::string type = e["type"].asString();
+        if (type == "system" && e["subtype"].asString() == "api_retry") {  // MG-4369
+            ai::CliRepeatLine r;
+            r.attempt = e["attempt"].asInt();
+            r.error = e["error"].asString();
+            if (e["error_status"].isNumber()) r.status = e["error_status"].asInt();
+            s.repeats.push_back(std::move(r));
+            continue;
+        }
         if (type == "system" && e["subtype"].asString() == "init") {
             s.sessionId = e["session_id"].asString();
             s.initModel = e["model"].asString();
@@ -406,6 +415,7 @@ CliLoopOutcome runCliToolLoop(const ai::StructuredRequest& req, const std::vecto
                                "Give your final answer now, without tools.", ro.wallClockMs, {}};
             const CliRun fr = invoker.run(finv, {});
             const Stream fs = readCliStream(fr.lines, ro.model);
+            s.repeats.insert(s.repeats.end(), fs.repeats.begin(), fs.repeats.end());  // MG-4369: the final turn's repeats too
             r.iterations += static_cast<int>(fs.messageIds.size());
             for (const auto& t : fs.transcript) r.transcript.push_back(t);
             rec["final_turn"] = "resumed_without_tools";
@@ -440,6 +450,7 @@ CliLoopOutcome runCliToolLoop(const ai::StructuredRequest& req, const std::vecto
     if (s.numTurns) rec["num_turns_reported"] = *s.numTurns;
     rec["cost_estimate_usd"] = s.cost;
     rec["cost_basis"] = "estimate_subscription";
+    rec["repeats"] = ai::cliRepeatsJson(s.repeats, ai::cliRepeatVariablesNotPassed({}, ro.extraEnv));  // MG-4369
     rec["failure"] = r.ok ? std::string() : r.failure.code;
     // Census: the API definitions against the tools the host serves to the bridge, and the CLI's session-start list.
     CensusInput cin;

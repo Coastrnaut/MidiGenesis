@@ -2468,7 +2468,8 @@ void appendCliCell(Json rec) {
     rec["isolation"] = cliIsolationJson();
     {  // MG-4369: Claude Code's own repeats beside isolation, when the cell was measured (absent = not measured)
         const Json& seen = rec;
-        const Json repeats = seen["cell"]["repeats"];  // a copy, taken before rec changes
+        // a copy, taken before rec changes: a single cell's record, or a tool loop's record
+        const Json repeats = seen["cell"]["repeats"].isObject() ? seen["cell"]["repeats"] : seen["loop"]["repeats"];
         if (repeats.isObject()) rec["repeats"] = repeats;
         if (const std::string said = ai::cliRepeatsSentence(ai::cliRepeatLinesFromJson(repeats)); !said.empty()) {
             std::printf("cli cell %s: %s\n", seen["key"].asString().c_str(), said.c_str());  // the lane's report, plain words
