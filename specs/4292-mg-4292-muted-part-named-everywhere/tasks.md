@@ -24,7 +24,7 @@ run (resume-2100.md).
 
 **Independent Test**: `test_mg4292_muted_part_window`.
 
-- [ ] T003 [US1] Red test tests/gui/test_mg4292_muted_part_window.cpp: a song with Lead (2 notes), Pad (muted, 1 note); exportBundleTo, exportProductionMidiTo and exportPlannedMidiTo each give a status bar message that ends with "; track 2 'Pad' is muted in the song but is in the MIDI files with its 1 note, so it plays there"; exportBundleTo with `bo.excludeMuted` gives "... and is left out of the MIDI files (1 note)"; the same song unmuted gives no "is muted in the song"; the written .mid of each export equals the one of the same song unmuted (bytes equal; the mute flag is not written into MIDI, MG-4195 SC-002); the candidate panel's result text names the part (skipped with a reason if the panel needs a model)
+- [ ] T003 [US1] Red test tests/gui/test_mg4292_muted_part_window.cpp: a song with Lead (2 notes), Pad (muted, 1 note); exportBundleTo, exportProductionMidiTo and exportPlannedMidiTo each give a status bar message that ends with "; track 2 'Pad' is muted in the song but is in the MIDI files with its 1 note, so it plays there"; exportBundleTo with `bo.excludeMuted` gives "... and is left out of the MIDI files (1 note)"; the same song unmuted gives no "is muted in the song"; the written .mid of each export equals the one of the same song unmuted (bytes equal; the mute flag is not written into MIDI, MG-4195 SC-002); a 32-lane song (the planned export test's lanes32) with lane 3 muted, exported with the split, names lane 3 once; the candidate panel (set up as tests/gui/test_candidate_decisions_panel.cpp, a stored candidate whose score has Pad muted) shows the line in its result text
 - [ ] T004 [US1] Fix src/gui/mainwindow.cpp: append `"; " + line` for each `exporter::mutedPartLines(comp, leftOut, false)` to the status bar message of exportBundleTo (leftOut = bo.excludeMuted), exportProductionMidiTo (leftOut = opt.excludeMuted) and exportPlannedMidiTo (leftOut = false)
 - [ ] T005 [US1] Fix src/orchestration/candidates/candidate_export.cpp (fill `mutedParts` from the exported version's score, leftOut false, no hint) and src/gui/candidate_decisions_panel.cpp (one line each in the result text after the file list)
 - [ ] T006 [US1] Planted fault patch C:/GIT/MidiGenesis-tmp/spec-handover/planted-4292-window-silent.patch (reverse of T004/T005), checked with `git apply --check`
@@ -59,7 +59,7 @@ run (resume-2100.md).
 
 **Independent Test**: `cli.mg4292.muted_part` (mgl part).
 
-- [ ] T017 [US4] Red test, mgl part of tests/cmake/mg4292_muted_part_cli.cmake: a base project whose "PAD" track is locked and muted, a plan with TRACK PAD; `mgl compile plan.mgl --base base.mgproj --out out.mid` prints "muted_part: track N 'PAD' ... so it plays there" before "wrote "; with the base unmuted no line
+- [ ] T017 [US4] Red test, mgl part of tests/cmake/mg4292_muted_part_cli.cmake: a base project whose "PAD" track is locked and muted, a plan with TRACK PAD; `mgl compile plan.mgl --base base.mgproj --out out.mid` prints "muted_part: track N 'PAD' ... so it plays there" before "wrote "; with the base unmuted no line, and out.mid is byte for byte the out.mid of the unmuted base
 - [ ] T018 [US4] Fix src/cli/mgl_cli.cpp compile: print `muted_part: <line>` (no hint) on std::cout before the "wrote" line
 - [ ] T019 [US4] Planted fault patch C:/GIT/MidiGenesis-tmp/spec-handover/planted-4292-mgl-silent.patch (reverse of T018), `git apply --check`
 
