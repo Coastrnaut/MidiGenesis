@@ -158,7 +158,7 @@ int fixtures(const mcp::ToolRegistry& r, const fs::path& root) {
     auto manifest = Json::parse(readFile(root / "semantic" / "cases.json"));
     check(manifest.ok(), "semantic/cases.json reads");
     if (manifest.ok())
-        for (const auto& c : manifest.value().asArray()) plans.emplace_back("semantic/" + c["name"].asString(), c["input"].asString());
+        for (const auto& c : manifest.value().asArray()) plans.emplace_back("semantic/" + c["name"].asString(), "MGL 1\n" + c["input"].asString());  // the cases leave the header out
     check(plans.size() >= 50, "at least 50 fixture plans (got " + std::to_string(plans.size()) + ")");
     int refused = 0, plantedOk = 0;
     for (const auto& [name, plan] : plans) {

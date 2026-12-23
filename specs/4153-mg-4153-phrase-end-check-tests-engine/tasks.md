@@ -51,4 +51,5 @@ Both P1, landed together.
 ## Phase 6: Lead and research ruling 2026-12-23 (variant B: the aim stays, the result stands beside it)
 
 - [X] T015 [US3] tests/core_standalone/phrase_end_engine_check.cpp: case `lastbar` names each engine's open ends exactly (kOpenAtHalfBar), the same for each seed, all with the reason "no note in the cadence chord"
-- [ ] T016 [US3] Confirm kOpenAtHalfBar with the test's own run and enter the list in SC-005 of spec.md (its values so far come from a count of note starts with the tool generator.run, not from this test)
+- [X] T016 [US3] kOpenAtHalfBar confirmed by the test's own run (mg_core_tests of c8dd57bfd3, 2026-12-23) and the list entered in SC-005 of spec.md
+- [ ] T017 [US3] Case `lastbar` also reads a 2/4 plan, where `phrase_elision` needs the lengthening (3 ends counted in compiled notes with an earlier build): run it

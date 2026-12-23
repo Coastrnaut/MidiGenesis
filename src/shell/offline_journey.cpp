@@ -25,6 +25,19 @@ std::vector<std::string> parts(std::string_view keys) {
     return out;
 }
 
+// A key sequence starts with a key; what follows may be typed ("Ctrl+K, Provider studio, Enter"). "Header connection status, then
+// Provider studio" names a place in the window and no key, so it is no keyboard path (MG-2422, research R2).
+bool startsWithKey(std::string_view keys) {
+    const std::string k = lower(keys);
+    const std::string first = k.substr(0, k.find_first_of(" ,"));
+    if (first.size() == 1) return true;  // a character key
+    for (const char* modifier : {"ctrl+", "alt+", "shift+"})
+        if (first.rfind(modifier, 0) == 0) return true;
+    for (const char* key : {"space", "enter", "esc", "escape", "tab", "delete"})
+        if (first == key) return true;
+    return first.size() >= 2 && first.size() <= 3 && first[0] == 'f' && first.find_first_not_of("0123456789", 1) == std::string::npos;  // F1 to F12
+}
+
 JourneyVerdict fail(std::string code, std::string step, int actions) {
     JourneyVerdict v;
     v.code = std::move(code);
@@ -97,7 +110,7 @@ JourneyVerdict checkJourney(const std::vector<JourneyStep>& steps, const IaCatal
         } else if (s.extra.empty()) {
             return fail("journey.no_keyboard_path", s.id, actions);
         }
-        if (!s.path.empty() && !isKeyboardPath(keys)) return fail("journey.no_keyboard_path", s.id, actions);
+        if (!s.path.empty() && !(isKeyboardPath(keys) && startsWithKey(keys))) return fail("journey.no_keyboard_path", s.id, actions);
         for (const auto& e : s.extra)
             if (!isKeyboardPath(e)) return fail("journey.no_keyboard_path", s.id, actions);
         if (s.spokenName.empty()) return fail("journey.unnamed", s.id, actions);
