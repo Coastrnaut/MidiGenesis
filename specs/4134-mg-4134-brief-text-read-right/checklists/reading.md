@@ -10,40 +10,40 @@ Ownership: `[x]` means the reviewer judged the requirement-quality question sati
 
 ## Requirement Completeness
 
-- [x] CHK001 Are the exact words of the spoken tempo form (which ones words, which second numbers, which separators) listed? [Completeness, Spec §FR-001]
-- [x] CHK002 Is the full list of correction words given, with how commas and spaces around them are treated? [Completeness, Spec §FR-003]
-- [x] CHK003 Is the full list of refusal words given, with the words allowed between a refusal and the instrument? [Completeness, Spec §FR-002]
-- [x] CHK004 Are the exact texts of the refusal and correction lines specified, and where each appears? [Completeness, Spec §FR-002, §FR-003, Clarifications]
-- [x] CHK005 Is the stored-brief note's wording for each new difference (tempo, refusal) specified? [Completeness, Spec §FR-005, contracts/reading3.md]
+- [ ] CHK001 Are the exact words of the spoken tempo form (which ones words, which second numbers, which separators) listed? [Completeness, Spec §FR-001]
+- [ ] CHK002 Is the full list of correction words given, with how commas and spaces around them are treated? [Completeness, Spec §FR-003]
+- [ ] CHK003 Is the full list of refusal words given, with the words allowed between a refusal and the instrument? [Completeness, Spec §FR-002]
+- [ ] CHK004 Are the exact texts of the refusal and correction lines specified, and where each appears? [Completeness, Spec §FR-002, §FR-003, Clarifications]
+- [ ] CHK005 Is the stored-brief note's wording for each new difference (tempo, refusal) specified? [Completeness, Spec §FR-005, contracts/reading3.md]
 
 ## Requirement Clarity
 
-- [x] CHK006 Is "directly before a tempo unit" defined by reference to the existing unit list rather than a new one? [Clarity, Spec §FR-001]
-- [x] CHK007 Is it clear whether a corrected tempo still triggers the "several tempi" line? [Clarity, Spec §FR-003]
-- [x] CHK008 Is the behaviour defined when the same instrument is both refused and asked for elsewhere in the text? [Clarity, contracts/reading3.md §3]
+- [ ] CHK006 Is "directly before a tempo unit" defined by reference to the existing unit list rather than a new one? [Clarity, Spec §FR-001]
+- [ ] CHK007 Is it clear whether a corrected tempo still triggers the "several tempi" line? [Clarity, Spec §FR-003]
+- [ ] CHK008 Is the behaviour defined when the same instrument is both refused and asked for elsewhere in the text? [Clarity, contracts/reading3.md §3]
 
 ## Requirement Consistency
 
-- [x] CHK009 Do the spoken-form and correction rules agree between the command line and the studio's brief reader (one rule)? [Consistency, Spec §FR-004]
-- [x] CHK010 Is the reading mark the same one as MG-3948/MG-3952 (no second value), consistent with the lead's ruling? [Consistency, Spec §FR-005, Assumptions]
-- [x] CHK011 Does "no" as a correction word stay disjoint from "no" as a refusal word? [Consistency, Clarifications]
+- [ ] CHK009 Do the spoken-form and correction rules agree between the command line and the studio's brief reader (one rule)? [Consistency, Spec §FR-004]
+- [ ] CHK010 Is the reading mark the same one as MG-3948/MG-3952 (no second value), consistent with the lead's ruling? [Consistency, Spec §FR-005, Assumptions]
+- [ ] CHK011 Does "no" as a correction word stay disjoint from "no" as a refusal word? [Consistency, Clarifications]
 
 ## Acceptance Criteria Quality
 
-- [x] CHK012 Does every acceptance scenario of a user story name a planted fault that its check must reject? [Measurability, Spec §US1-US5]
-- [x] CHK013 Are SC-001..SC-005 countable (rows, lines, requests, hashes) rather than judged? [Measurability, Spec §SC]
+- [ ] CHK012 Does every acceptance scenario of a user story name a planted fault that its check must reject? [Measurability, Spec §US1-US5]
+- [ ] CHK013 Are SC-001..SC-005 countable (rows, lines, requests, hashes) rather than judged? [Measurability, Spec §SC]
 
 ## Scenario and Edge Case Coverage
 
-- [x] CHK014 Are the edge cases "forty BPM", "one forty" without a unit, "two ten bpm", two corrections and "without a doubt" covered? [Coverage, Spec §Edge Cases]
-- [x] CHK015 Is a path on the person's way (command line or read-back) named for each acceptance criterion AC-1..AC-3? [Coverage, Gap, quickstart.md]
-- [x] CHK016 Is stored-brief replay required for an unmarked brief and for a brief marked 2? [Coverage, Spec §US5]
+- [ ] CHK014 Are the edge cases "forty BPM", "one forty" without a unit, "two ten bpm", two corrections and "without a doubt" covered? [Coverage, Spec §Edge Cases]
+- [ ] CHK015 Is a path on the person's way (command line or read-back) named for each acceptance criterion AC-1..AC-3? [Coverage, Gap, quickstart.md]
+- [ ] CHK016 Is stored-brief replay required for an unmarked brief and for a brief marked 2? [Coverage, Spec §US5]
 
 ## Dependencies and Assumptions
 
-- [x] CHK017 Is the choice to report rather than remove a refused part recorded as an assumption with its reason? [Assumption, Spec §Assumptions]
-- [x] CHK018 Are the untouched readers (adherence brief reader, tempo option, tempo field) named as out of scope? [Dependency, plan.md]
-- [x] CHK019 Is AC-5 (the adherence contract's key rule) specified with the rule names and statuses to describe? [Completeness, Spec §US6]
+- [ ] CHK017 Is the choice to report rather than remove a refused part recorded as an assumption with its reason? [Assumption, Spec §Assumptions]
+- [ ] CHK018 Are the untouched readers (adherence brief reader, tempo option, tempo field) named as out of scope? [Dependency, plan.md]
+- [ ] CHK019 Is AC-5 (the adherence contract's key rule) specified with the rule names and statuses to describe? [Completeness, Spec §US6]
 
 ## Notes
 
