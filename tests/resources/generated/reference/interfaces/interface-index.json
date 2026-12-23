@@ -2,7 +2,7 @@
   "counts": {
     "binding": 1,
     "cli": 131,
-    "ia": 157,
+    "ia": 160,
     "matcher": 3,
     "mcp": 109,
     "mcp-route": 3,
@@ -2405,6 +2405,15 @@
     },
     {
       "kind": "ia",
+      "name": "dialog:QFileDialog:Save the AI's answer",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
       "name": "dialog:QFileDialog:SoundFont",
       "owner": "MG-584",
       "owner_source": "registry",
@@ -2675,6 +2684,15 @@
     },
     {
       "kind": "ia",
+      "name": "dialog:QMessageBox:Settings file damaged",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
       "name": "dialog:QMessageBox:Start a new composer session",
       "owner": "MG-584",
       "owner_source": "registry",
@@ -2703,6 +2721,15 @@
     {
       "kind": "ia",
       "name": "dialog:RegisterPlannerDialog",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
+      "name": "dialog:ResumeChoiceDialog",
       "owner": "MG-584",
       "owner_source": "registry",
       "registry": "audit",

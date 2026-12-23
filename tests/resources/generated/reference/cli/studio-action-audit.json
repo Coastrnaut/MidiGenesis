@@ -1100,12 +1100,12 @@
       "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
     },
     {
-      "coverage": "unmapped",
+      "coverage": "none",
       "id": "dialog:QFileDialog:Save the AI's answer",
       "kind": "dialog",
       "name": "Save the AI's answer",
       "task": "create",
-      "value": ""
+      "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
     },
     {
       "coverage": "none",
@@ -1348,12 +1348,12 @@
       "value": "provider send"
     },
     {
-      "coverage": "unmapped",
+      "coverage": "none",
       "id": "dialog:QMessageBox:Settings file damaged",
       "kind": "dialog",
       "name": "Settings file damaged",
       "task": "song",
-      "value": ""
+      "value": "studio setting; headless commands take their options per call"
     },
     {
       "coverage": "none",
@@ -1388,12 +1388,12 @@
       "value": "proposes a whole-mix register layout for the plan; headless through the MCP tool mgl.registers or midigenesis mgl registers, then plan apply"
     },
     {
-      "coverage": "unmapped",
+      "coverage": "none",
       "id": "dialog:ResumeChoiceDialog",
       "kind": "dialog",
       "name": "Resume this run?",
       "task": "create",
-      "value": ""
+      "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
     },
     {
       "coverage": "none",
@@ -2844,9 +2844,8 @@
         "studio": 17
       },
       "ia": {
-        "none": 107,
-        "studio": 50,
-        "unmapped": 3
+        "none": 110,
+        "studio": 50
       },
       "legacy": {
         "legacy": 105,
@@ -2863,7 +2862,7 @@
     "ia": 160,
     "legacy": 131,
     "mcp": 103,
-    "unmapped": 3,
+    "unmapped": 0,
     "violations": 0
   }
 }
