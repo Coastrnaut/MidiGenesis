@@ -132,8 +132,13 @@ CliArgsResult buildCliArgs(const CliInvocation& inv) {
         if (!validToolName(t)) return refuse(FailureKind::InvalidRequest, "cli.tool_name_invalid", "an allowed tool name is not mcp__<server>__<tool>");
     if (inv.maxTurns < 0) return refuse(FailureKind::InvalidRequest, "cli.max_turns_invalid", "the turn cap cannot be negative");
     // MG-4116 FR-008: the last check. With a help report, a required flag this line passes that the help does not list
-    // refuses the call (tool flags only when passed; --system-prompt only when there is one). Without a report the
-    // paths refuse before this point, and mg_real_run without --cli-help passes no optional flag (FR-005).
+    // refuses the call (tool flags only when passed; --system-prompt only when there is one). Without a report the call is
+    // refused, naming the flags, unless the caller says openly that it asked for none (mg_real_run without --cli-help).
+    if (!inv.support.helpRead && !inv.support.helpNotAsked) {
+        CliArgsResult r;
+        r.failure = *cliFlagsRefusal(inv.support, !inv.allowedTools.empty() || !inv.mcpConfigPath.empty());
+        return r;
+    }
     if (inv.support.helpRead) {
         CliOptionalSupport s = inv.support;
         auto& m = s.missingRequired;

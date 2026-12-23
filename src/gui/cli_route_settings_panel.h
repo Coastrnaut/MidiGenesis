@@ -44,7 +44,8 @@ private:
     QString show(const QString& text);
 
     std::shared_ptr<qt::CliStudioRoute> route_;
-    Finder finder_;
+    Finder finder_;            // called on another thread (MG-4116)
+    bool finding_ = false;
     QCheckBox* chosen_ = nullptr;
     QLineEdit* program_ = nullptr;
     QLineEdit* model_ = nullptr;

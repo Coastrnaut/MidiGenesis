@@ -80,6 +80,7 @@ CliInvocation invocation() {
     CliInvocation inv;
     inv.model = "claude-opus-5-5";
     inv.systemPrompt = "You are a test system prompt.";
+    inv.support.helpNotAsked = true;  // MG-4116: no help is asked in this test
     return inv;
 }
 

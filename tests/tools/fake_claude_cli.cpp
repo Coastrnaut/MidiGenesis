@@ -88,7 +88,7 @@ std::string currentDir() {
 
 // MG-3915: FAKE_CLAUDE_HELP plants a help listing: unset = as Claude Code 2.1.355 ("--effort <level>" and, on the next
 // line, "(low, medium, high, xhigh, max)"); "no_effort" leaves the flag out; "no_level" lists (low, medium, high);
-// "empty" prints nothing; "fail" prints nothing and exits 3. MG-4116: "no_flag:<name>" leaves that one flag out;
+// "empty" prints nothing; "hang" never ends; "fail" prints nothing and exits 3. MG-4116: "no_flag:<name>" leaves that one flag out;
 // "fail_once:<file>" fails as "fail" while <file> does not exist (and creates it), then answers as unset.
 // MG-4116: FAKE_CLAUDE_HELP=fail_once:<file>: true on the first --help (the file is created then), false afterwards.
 bool gHelpFailed = false;
@@ -245,6 +245,7 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
     std::vector<std::string> args;
     for (int i = 1; i < argc; ++i) args.emplace_back(argv[i]);
     if (args.size() == 1 && (args[0] == "--help" || args[0] == "-h")) {
+        if (envOr("FAKE_CLAUDE_HELP") == "hang") sleepForever();  // MG-4116
         std::cout << helpText() << std::flush;
         const char* planted = std::getenv("FAKE_CLAUDE_HELP");
         return (planted && std::string(planted) == "fail") || helpFailedThisTime() ? 3 : 0;

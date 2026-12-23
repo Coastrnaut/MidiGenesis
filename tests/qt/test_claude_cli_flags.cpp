@@ -3,13 +3,18 @@
 #include "mg_test_main.h"
 #include <QElapsedTimer>
 #include <algorithm>
+#include <map>
 #include <set>
+#include <QDir>
+#include <QDirIterator>
 #include <QProcess>
+#include <QRegularExpression>
 #include <QTemporaryDir>
 #include <QtTest>
 
 #include "claude_cli_test_util.h"
 #include "midigenesis/ai/claude_cli.h"
+#include "midigenesis/qt/claude_cli.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -61,8 +66,35 @@ CliInvocation fullestInvocation() {
     inv.allowedTools = {"mcp__midigenesis__score_summary"};
     inv.mcpConfigPath = "mcp.json";
     inv.support.maxTurns = inv.support.effort = true;
+    inv.support.helpNotAsked = true;
     return inv;
 }
+
+// MG-4116: how often each source file holds `call`, a call or a declaration (comments left out). Folders are relative to `root`.
+std::map<QString, int> placesOf(const QString& root, const QStringList& folders, const QString& call) {
+    const QRegularExpression re(call);
+    std::map<QString, int> found;
+    for (const QString& folder : folders) {
+        QDirIterator it(QDir(root).filePath(folder), {"*.cpp", "*.h"}, QDir::Files, QDirIterator::Subdirectories);
+        while (it.hasNext()) {
+            const QString path = it.next();
+            int n = 0;
+            for (const QByteArray& line : readAll(path).split('\n')) {
+                const qsizetype comment = line.indexOf("//");
+                const QString code = QString::fromUtf8(comment < 0 ? line : line.left(comment));
+                for (auto m = re.globalMatch(code); m.hasNext(); m.next()) ++n;
+            }
+            if (n) found[QDir(root).relativeFilePath(path)] = n;
+        }
+    }
+    return found;
+}
+QString shown(const std::map<QString, int>& places) {
+    QStringList l;
+    for (const auto& [file, n] : places) l << QStringLiteral("%1 x%2").arg(file).arg(n);
+    return l.join(QStringLiteral(", "));
+}
+constexpr const char* kQtProgramStart = R"(\bQProcess\s+\w+\s*;|make_unique<QProcess>|\bnew QProcess\b|QProcess::(startDetached|execute)\b)";
 
 }  // namespace
 
@@ -285,7 +317,14 @@ private slots:
         const CliArgsResult r = buildCliArgs(inv);
         QVERIFY(!r.args);
         QCOMPARE(QString::fromStdString(r.failure.code), QString("cli.flags_missing"));
-        inv.support = CliOptionalSupport{};  // no report: built as before (mg_real_run without --cli-help)
+        // No report: a caller that forgot the check is refused, the flags named; one that says openly that it asked for no
+        // help (mg_real_run without --cli-help) gets its line.
+        inv.support = CliOptionalSupport{};
+        const CliArgsResult forgotten = buildCliArgs(inv);
+        QVERIFY(!forgotten.args);
+        QCOMPARE(QString::fromStdString(forgotten.failure.code), QString("cli.flags_missing"));
+        QVERIFY(QString::fromStdString(forgotten.failure.message).contains("--no-session-persistence"));
+        inv.support.helpNotAsked = true;
         QVERIFY(buildCliArgs(inv).args);
         // US2: a help without --allowedTools builds a call without tools and refuses one with tools
         inv.support = cliOptionalSupport(checkCliHelp(withoutFlag(fakeHelp().toStdString(), "--allowedTools"), true));
@@ -298,6 +337,86 @@ private slots:
         QVERIFY(buildCliArgs(inv).args);
         inv.systemPrompt = "system";
         QVERIFY(!buildCliArgs(inv).args);
+    }
+    // The last look before the start: a report made from another program file starts nothing.
+    void reportOfAnotherFileStartsNothing() {
+        QTemporaryDir tmp;
+        const QString rec = tmp.filePath("rec.json");
+        mg::qt::ClaudeCliConfig c;
+        c.program = fakeProgram();
+        c.programPrefixArgs = {fakeName()};
+        c.timeoutMs = 20000;
+        c.environmentSource = cleanEnvironment;
+        c.extraEnv = {{"FAKE_CLAUDE_RECORD", rec.toStdString()}, {"FAKE_CLAUDE_FIXTURE", fixture("success.jsonl").toStdString()}};
+        CliInvocation inv;
+        inv.model = "claude-opus-5-5";
+        inv.support = cliOptionalSupport(checkCliHelp(fakeHelp().toStdString(), true));
+        for (const std::string& sha : {std::string(), std::string(64, '0')}) {
+            inv.support.programSha256 = sha;
+            const mg::qt::CliRunResult r = mg::qt::runClaudeCli(c, inv, "hello");
+            QCOMPARE(QString::fromStdString(r.failure.code), QString("cli.flags_missing"));
+            QVERIFY2(QString::fromStdString(r.failure.message).contains("--no-session-persistence"), r.failure.message.c_str());
+            QVERIFY(!r.started && !QFile::exists(rec));
+        }
+        inv.support.programSha256 = mg::qt::cliBinarySha256(c.program);
+        const mg::qt::CliRunResult ok = mg::qt::runClaudeCli(c, inv, "hello");
+        QVERIFY2(ok.started, ok.failure.message.c_str());
+    }
+    // Every place that starts Claude Code, or makes something that starts it, and the check it makes. A new place turns this
+    // red: add it here only together with its check (CliStudioRoute::confirmProgram or qt::makeCheckedFactoryCliRoute).
+    void everyPlaceThatStartsClaudeCodeIsKnown() {
+        const QString root = QDir::cleanPath(QStringLiteral(MG_CLAUDE_CLI_FIXTURES) + "/../../..");
+        const QStringList product = {"src", "include"}, all = {"src", "include", "tests/tools"};
+        using Places = std::map<QString, int>;
+        struct Row {
+            const char* what;
+            QString call;
+            QStringList where;
+            Places expected;
+        };
+        const std::vector<Row> rows = {
+            {"programs started through Qt", QString::fromLatin1(kQtProgramStart), all,
+             {{"src/qt/claude_cli.cpp", 1},        // runClaudeCli, every send: buildCliArgs refuses without a report, and the
+                                                   // report must be of this program file
+              {"src/qt/cli_studio_route.cpp", 2},  // --version and --help (the check itself); `-p /usage` (checkUsageReportArgs)
+              {"tests/tools/cli_bridge/cli_tool_loop.cpp", 1},  // tool loops of mg_real_run: the flags of its --cli-help file
+              {"src/qt/self_detach.cpp", 1}, {"src/qt/worker.cpp", 1},  // our own programs, never Claude Code
+              {"tests/tools/cli_bridge/bridge_fake_cli.cpp", 1}, {"tests/tools/studio_baseline.cpp", 1},
+              {"tests/tools/workspace_scale_bench.cpp", 1}}},
+            {"callers of runClaudeCli", R"(\brunClaudeCli\()", all,
+             {{"src/qt/claude_cli.cpp", 1}, {"include/midigenesis/qt/claude_cli.h", 1}, {"src/qt/claude_cli_provider.cpp", 1}}},
+            {"makers of a Claude Code sender", R"(\bClaudeCodeCliConfig\s+\w+\s*;)", {"src", "tests/tools"},
+             {{"src/qt/cli_studio_route.cpp", 1}, {"src/qt/factory_cli_route.cpp", 1}, {"tests/tools/real_validation.cpp", 1}}},
+            {"the check itself", R"(\bconfirmProgram\()", product,
+             {{"include/midigenesis/qt/cli_studio_route.h", 1},
+              {"src/qt/cli_studio_route.cpp", 3},      // its body, prepare and send
+              {"src/qt/factory_cli_route.cpp", 1}}},   // factoryProgramRefusal
+            {"the factory's check", R"(\bfactoryProgramRefusal\()", product,
+             {{"include/midigenesis/qt/factory_cli_route.h", 1},
+              {"src/qt/factory_cli_route.cpp", 3},     // its body, the making of a route and every song
+              {"src/gui/factory_ask_view.cpp", 1}}},   // before a plan
+            {"the factory's checked route", R"(\bmakeCheckedFactoryCliRoute\()", product,
+             {{"include/midigenesis/qt/factory_cli_route.h", 1}, {"src/qt/factory_cli_route.cpp", 1},
+              {"src/cli_ws/factory_host.cpp", 1},      // midigenesis_ws factory run, rerun and interleave
+              {"src/gui/studio_shell.cpp", 1},         // the Run page
+              {"src/gui/factory_ask_view.cpp", 1}}},   // the Ask view
+            {"the unchecked route", R"(\bmakeFactoryCliRoute\()", product,
+             {{"include/midigenesis/qt/factory_cli_route.h", 1}, {"src/qt/factory_cli_route.cpp", 2}}},
+            {"callers that ask for no help", R"(\bhelpNotAsked\s*=\s*true)", all, {{"tests/tools/real_validation.cpp", 1}}},
+        };
+        for (const Row& row : rows) {
+            const Places found = placesOf(root, row.where, row.call);
+            QVERIFY2(found == row.expected, qPrintable(QStringLiteral("%1\n found:    %2\n expected: %3")
+                                                           .arg(QString::fromLatin1(row.what), shown(found), shown(row.expected))));
+        }
+        // The search sees a new place, and not one in a comment.
+        QTemporaryDir tmp;
+        QVERIFY(QDir(tmp.path()).mkpath("src/gui"));
+        QFile f(tmp.filePath("src/gui/new_page.cpp"));
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("// QProcess old;\nvoid go() {\n    QProcess p;\n    p.start(\"claude\", {\"-p\"});\n}\n");
+        f.close();
+        QCOMPARE(shown(placesOf(tmp.path(), {"src"}, QString::fromLatin1(kQtProgramStart))), QString("src/gui/new_page.cpp x1"));
     }
     // FR-006 / SC-003: the fullest line and the table agree both ways; a table with one row removed does not.
     void fullestLineMatchesTheTable() {

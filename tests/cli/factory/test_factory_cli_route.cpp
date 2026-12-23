@@ -973,6 +973,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             mg::ai::CliInvocation inv;
             inv.model = "claude-opus-5-5";
             inv.systemPrompt = system;
+            inv.support.helpNotAsked = true;  // MG-4116: no help is asked in this test
             return mg::qt::runClaudeCli(c, inv, user, nullptr);
         };
         const auto same = invoke("SYSTEM S\n", "USER U");
@@ -994,6 +995,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             pc.run = cliBase;
             pc.run.checkTransmitted = mg::qt::makeFactoryTransmitCheck(plan);
             pc.model = QStringLiteral("claude-opus-5-5");
+            pc.support.helpNotAsked = true;  // MG-4116: no help is asked in this test
             pc.consent = [] { return true; };
             pc.fake = true;
             return pc;

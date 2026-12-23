@@ -6,9 +6,11 @@
 // bytes about to be sent must equal the planned request. A fake program makes every response and record a mock.
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 
 #include "midigenesis/ai/factory.h"
+#include "midigenesis/core/result.h"
 #include "midigenesis/qt/cli_studio_route.h"
 
 namespace mg::qt {
@@ -21,6 +23,19 @@ struct FactoryCliRouteFacts {
     bool allowContinuation = false;  // MG-3912: the arm's setting; false ends the call when Claude Code continues by itself
 };
 
+// MG-4116: may the factory use this program for an arm that names `armVersion` (none: the arm is made from the program as it
+// is) and `effort` (empty: none)? The one check for the command line, the studio's Run page and its Ask view, and again
+// before every song. It asks the program (CliStudioRoute::confirmProgram, which puts what it learns into `program`) and gives
+// a refusal, or nothing:
+// factory.cli_version (another version than the arm's), factory.cli_effort_unavailable (MG-3915: the help does not list the
+// arm's effort), cli.flags_missing (the help does not confirm a flag every call needs), or confirmProgram's other codes.
+std::optional<Error> factoryProgramRefusal(CliProgram& program, const std::optional<std::string>& armVersion, const std::string& effort);
+
+// The route for a run: factoryProgramRefusal first, so before consent and before any song; then makeFactoryCliRoute. The
+// product calls only this one.
+Result<std::unique_ptr<mg::ai::factory::Route>> makeCheckedFactoryCliRoute(FactoryCliRouteFacts facts, const std::string& armVersion);
+
+// The route itself, without the check at its making (its sends still ask before every song). Tests only.
 std::unique_ptr<mg::ai::factory::Route> makeFactoryCliRoute(FactoryCliRouteFacts facts);
 
 // MG-3719: the route's transmit check for one planned request. It expects exactly mg::ai::cliTransmittedText(the planned
