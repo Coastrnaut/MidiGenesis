@@ -161,6 +161,9 @@ QString CliRouteSettingsPanel::findProgram() {
     setEnabled(false);
     QFuture<std::optional<qt::CliProgram>> search = QtConcurrent::run([finder = finder_, given = program_->text()] { return finder(given); });
     {
+        // Not a dialog (the inventory's source scan lists it as dialog:QEventLoop): Find Claude Code in Settings > AI > Claude Code
+        // waits here for the search. It cannot reopen anything: this panel is off meanwhile and finding_ refuses a second
+        // search, and it opens no window; the rest of the studio keeps working (MG-4116).
         QEventLoop wait;
         QFutureWatcher<std::optional<qt::CliProgram>> watcher;
         connect(&watcher, &QFutureWatcherBase::finished, &wait, &QEventLoop::quit);
