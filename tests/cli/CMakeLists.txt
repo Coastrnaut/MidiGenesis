@@ -1102,7 +1102,7 @@ endif()
 # the next request (the test holds the song open for writing, as the window does).
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_workspace_qt AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp)
     mg_test_program(mg_qt_tests ws_mcp_send_rights_live "${CMAKE_CURRENT_SOURCE_DIR}/cli/ws_mcp_send_rights_live.cpp")
-    target_link_libraries(ws_mcp_send_rights_live PRIVATE mg_workspace_qt mg_core Qt6::Core)
+    target_link_libraries(ws_mcp_send_rights_live PRIVATE mg_workspace_qt mg_core Qt6::Core Qt6::Sql)
     mg_apply_flags(ws_mcp_send_rights_live)
     add_test(NAME cli.ws_mcp_send_rights_live COMMAND mg_qt_tests ws_mcp_send_rights_live "$<TARGET_FILE:midigenesis_ws>"
              "$<TARGET_FILE:midigenesis_ws_mcp>" "${MG_FIXTURE_DIR}/r7/form_score/synthetic-1.mid" "${CMAKE_CURRENT_BINARY_DIR}/wmsrl")

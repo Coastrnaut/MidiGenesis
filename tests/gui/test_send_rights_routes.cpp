@@ -36,6 +36,8 @@
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/envelope.h"
+#include "midigenesis/workspace/workbench_bridge.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 
@@ -93,10 +95,59 @@ private:
     std::mutex m_;
 };
 
-Composition importedSong() {
+Composition importedSong(int velocity = 0) {
     Composition c = mgtest::modeSong();
     c.metadata[kSourceKey] = "smf-import";
+    if (velocity > 0) c.tracks[0].notes[0].velocity = velocity;  // another import (other notes)
     return c;
+}
+
+// A contextual AI action on the document's active branch: counts the questions and the sends (stand-in seam).
+struct ActionRunner {
+    QString recordDir;
+    int asked = 0, sends = 0;
+    bool answer = true;
+    std::uint64_t seed = 100;
+    void run(StudioDocument& doc) {
+        ws::WorkspaceService& svc = *doc.workspaceService();
+        const std::string branch = doc.activeBranch().toStdString();
+        const Composition head = svc.snapshot(branch).value().envelope.score;
+        EditorContext all;
+        all.fromBar = 1;
+        all.toBar = 4;
+        all.tracks = {head.tracks[0].id};
+        ContextActionRequest req = contextActionRequest(all, ContextActionKind::Regenerate, ContextTargetKind::Section, ++seed);
+        req.route = ContextRoute::Provider;
+        req.providerProfile = "pp_0011223344556677";
+        ContextProviderInfo info;
+        info.seam = [this](const ContextProviderCall&) -> Result<ContextProviderReply> {
+            ++sends;
+            return Error{"test.stand_in", "stand-in answers nothing (mock)"};
+        };
+        info.profile = QStringLiteral("pp_0011223344556677");
+        info.model = QStringLiteral("mock-model");
+        info.mock = true;
+        ContextActionDialog dlg(svc, branch, req, info);
+        dlg.wordsBox()->setPlainText(QStringLiteral("a pickup into the chorus"));
+        dlg.setRightsRecordDir(recordDir);
+        dlg.setRightsRunner([this](const QString&) {
+            ++asked;
+            return answer;
+        });
+        (void)dlg.createCandidates();
+    }
+};
+
+// The mark the window gave the version shown (empty when the version is not imported).
+std::string markShown(StudioDocument& doc) {
+    const Composition c = doc.comp();
+    return sr::importMarks().markOf(mg::edit::canonicalEventHash(c));
+}
+
+// A new run of the program: the marks and confirmations of this process are gone.
+void newRun() {
+    sr::rightsBook().clear();
+    sr::importMarks().clear();
 }
 
 }  // namespace
@@ -363,6 +414,123 @@ private slots:
             QVERIFY(!bytes.contains("import_mark"));
         }
         std::printf("older projects (own and imported) save byte for byte unchanged\n");
+    }
+
+    // Reader findings 2026-12-22, across a restart (the document closed and reopened, the process's marks cleared).
+    // Planted "every unseen version is an edit": the version reached by Undo, restore or a branch switch would carry the
+    // current import's mark, so B's Yes would cover A (or C); planted "every edit asks": the edited version and the
+    // applied AI result would get a fresh mark, so the next action would ask again.
+    void windowMarksAcrossARestart() {
+        QTemporaryDir dir, rec;
+        ActionRunner act;
+        act.recordDir = rec.path();
+        const QString song = dir.path();
+        {  // first run: import A, then import B (two versions)
+            StudioDocument doc;
+            QVERIFY(doc.attachWorkspace(song).ok());
+            doc.loadSong(importedSong(), QStringLiteral("Import MIDI A"));
+            QVERIFY(doc.flushAutosave(nullptr));
+        }
+        newRun();
+        std::string markA, markB;
+        {  // Undo: import B in the new run, Yes for B, Undo to A: A is asked about.
+            StudioDocument doc;
+            QVERIFY(doc.attachWorkspace(song).ok());
+            doc.loadSong(importedSong(77), QStringLiteral("Import MIDI B"));
+            QVERIFY(doc.flushAutosave(nullptr));
+            markB = markShown(doc);
+            act.run(doc);  // B: asked, Yes
+            QCOMPARE(act.asked, 1);
+            doc.undo();
+            QVERIFY(doc.flushAutosave(nullptr));
+            markA = markShown(doc);
+            const bool caught = !markA.empty() && markA != markB;
+            QVERIFY(caught);
+            std::printf("planted fault (every unseen version is an edit), Undo: %s\n", caught ? "caught" : "MISSED");
+            act.answer = false;
+            act.run(doc);  // A: asked, No, nothing sent
+            QCOMPARE(act.asked, 2);
+            QCOMPARE(act.sends, 1);
+        }
+        newRun();
+        {  // Restore: Yes for the head (A after the Undo), restore B: B is asked about.
+            StudioDocument doc;
+            QVERIFY(doc.attachWorkspace(song).ok());
+            act.answer = true;
+            act.run(doc);
+            QCOMPARE(act.asked, 3);
+            const std::string shownMark = markShown(doc);
+            QString first;
+            for (const auto& e : doc.historyEntries())
+                if (e.text.contains(QStringLiteral("Import MIDI B"))) first = e.revision;
+            QVERIFY(!first.isEmpty());
+            QString why;
+            QVERIFY2(doc.restoreVersion(first, &why), qPrintable(why));
+            QVERIFY(doc.flushAutosave(nullptr));
+            const bool caught = !markShown(doc).empty() && markShown(doc) != shownMark;
+            QVERIFY(caught);
+            std::printf("planted fault (every unseen version is an edit), restore: %s\n", caught ? "caught" : "MISSED");
+            act.run(doc);
+            QCOMPARE(act.asked, 4);
+        }
+        newRun();
+        {  // Branch switch: another import C on a branch; a new run, Yes on main, switch to the branch: C is asked about.
+            {
+                StudioDocument doc;
+                QVERIFY(doc.attachWorkspace(song).ok());
+                QVERIFY(doc.workspaceService()->createBranch("alt", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+                QString why;
+                QVERIFY2(doc.switchBranch(QStringLiteral("alt"), nullptr, &why), qPrintable(why));
+                doc.loadSong(importedSong(55), QStringLiteral("Import MIDI C"));
+                QVERIFY(doc.flushAutosave(nullptr));
+                QVERIFY2(doc.switchBranch(QStringLiteral("main"), nullptr, &why), qPrintable(why));
+            }
+            newRun();
+            StudioDocument doc;
+            QVERIFY(doc.attachWorkspace(song).ok());
+            act.run(doc);  // main: asked, Yes
+            QCOMPARE(act.asked, 5);
+            const std::string mainMark = markShown(doc);
+            QString why;
+            QVERIFY2(doc.switchBranch(QStringLiteral("alt"), nullptr, &why), qPrintable(why));
+            const bool caught = !markShown(doc).empty() && markShown(doc) != mainMark;
+            QVERIFY(caught);
+            std::printf("planted fault (every unseen version is an edit), branch switch: %s\n", caught ? "caught" : "MISSED");
+            act.run(doc);
+            QCOMPARE(act.asked, 6);
+        }
+        newRun();
+        {  // A reopened import: one Yes, then an edit and an applied AI result: no second question.
+            StudioDocument doc;
+            QVERIFY(doc.attachWorkspace(song).ok());
+            act.run(doc);
+            QCOMPARE(act.asked, 7);
+            const std::string reopened = markShown(doc);
+            QVERIFY(doc.apply(QStringLiteral("louder"), [](Composition& c) {
+                c.tracks[0].notes[0].velocity = c.tracks[0].notes[0].velocity == 101 ? 100 : 101;
+                return okStatus();
+            }));
+            QVERIFY(doc.flushAutosave(nullptr));
+            const bool editKept = markShown(doc) == reopened;
+            act.run(doc);
+            QCOMPARE(act.asked, 7);
+            const auto base = doc.bridge()->head();
+            Composition cand = base.envelope.score;
+            cand.tracks[0].notes[1].pitch += 1;
+            auto saved = ws::saveCandidate(*doc.workspaceService(), base, "candidate/rights", ws::envelopeFromScore(cand).value(), "melody",
+                                           "lift", "bars 1-4", std::nullopt);
+            QVERIFY2(saved.ok(), saved.ok() ? "" : saved.error().message.c_str());
+            QString why;
+            QVERIFY2(doc.acceptStoredCandidate(QString::fromStdString(saved->revision.str()), QString::fromStdString(saved->hash),
+                                               doc.revisionToken(), QStringLiteral("apply the AI result"), &why),
+                     qPrintable(why));
+            const bool resultKept = markShown(doc) == reopened;
+            act.run(doc);
+            QCOMPARE(act.asked, 7);
+            QVERIFY(editKept && resultKept);
+            std::printf("planted fault (every edit asks): %s\n", editKept && resultKept ? "caught" : "MISSED");
+        }
+        std::printf("window across a restart: Undo, restore and a branch switch ask; an edit and an AI result do not\n");
     }
 
     void composerSessionAsksBeforeTheFirstSend() {

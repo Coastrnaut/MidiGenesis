@@ -9,14 +9,24 @@
 //   C. The same imported song, the host read-only with --send-rights-confirmed: another program commits a changed
 //      imported version; the next request is refused, naming a version this host did not write. Planted: "every later
 //      version is covered" would serve it.
+//   D. The imported song, the host started with --send-rights-confirmed --grant-propose --grant-merge main: its own
+//      proposal promoted into main by the host itself (song.promote, applied); the next request is served. Planted: a
+//      host that covers only its proposals (not its merges or promotions) would refuse it.
+//   E. The person's own song, the host read-only with --send-rights-confirmed: another program commits a version whose
+//      stored content is then damaged; the next request is refused (a branch that can no longer be read). Planted: the
+//      rule before the reader's finding (an unreadable head refused only without the flag) would serve it.
 //   ws_mcp_send_rights_live <midigenesis_ws> <midigenesis_ws_mcp> <MIDI file> <scratch dir>
 #include "mg_test_main.h"
 
 #include <QCoreApplication>
 #include <QProcess>
+#include <QSqlDatabase>
+#include <QSqlQuery>
+#include <QVariant>
 
 #include <cstdio>
 #include <filesystem>
+#include <set>
 #include <string>
 
 #include "midigenesis/core/fs.h"
@@ -99,6 +109,53 @@ bool commitImported(ws::WorkspaceService& svc, int velocity) {
             break;
         }
     return bridge.value().edit(c, "Import MIDI").ok();
+}
+
+// The hashes of the stored blobs (read through a second connection while the song is open).
+std::set<QString> blobHashes(const fs::path& db, const QString& connection) {
+    std::set<QString> out;
+    {
+        QSqlDatabase c = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), connection);
+        c.setDatabaseName(QString::fromStdString(mg::pathToUtf8(db)));
+        if (c.open()) {
+            QSqlQuery q(c);
+            if (q.exec(QStringLiteral("SELECT hash FROM blobs")))
+                while (q.next()) out.insert(q.value(0).toString());
+            q.finish();
+            c.close();
+        }
+    }
+    QSqlDatabase::removeDatabase(connection);
+    return out;
+}
+// Flips the last byte of each blob not in `keep` (the same length): those versions can no longer be read.
+int damageNewBlobs(const fs::path& db, const std::set<QString>& keep) {
+    int damaged = 0;
+    const auto now = blobHashes(db, QStringLiteral("wmsrl_list"));
+    {
+        QSqlDatabase c = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("wmsrl_damage"));
+        c.setDatabaseName(QString::fromStdString(mg::pathToUtf8(db)));
+        if (c.open()) {
+            for (const auto& h : now) {
+                if (keep.count(h)) continue;
+                QSqlQuery get(c);
+                if (!get.exec(QStringLiteral("SELECT data FROM blobs WHERE hash = '%1'").arg(h)) || !get.next()) continue;
+                QByteArray data = get.value(0).toByteArray();
+                get.finish();
+                if (data.isEmpty()) continue;
+                data[data.size() - 1] = static_cast<char>(data[data.size() - 1] ^ 0x01);
+                QSqlQuery put(c);
+                put.prepare(QStringLiteral("UPDATE blobs SET data = ? WHERE hash = ?"));
+                put.addBindValue(data);
+                put.addBindValue(h);
+                if (put.exec()) ++damaged;
+                put.finish();
+            }
+            c.close();
+        }
+    }
+    QSqlDatabase::removeDatabase(QStringLiteral("wmsrl_damage"));
+    return damaged;
 }
 
 bool runWs(const QString& exe, const QStringList& args) {
@@ -194,6 +251,77 @@ MG_TEST_MAIN_ARGS(ws_mcp_send_rights_live, int argc, char** argv) {
         const bool caught = refused(reply) && reply.find("did not write") != std::string::npos;
         expect(caught, "C: refused, naming a version this host did not write: " + reply.substr(0, 300));
         std::printf("C planted fault (every later version is covered): %s\n", caught ? "caught" : "MISSED");
+        host.stop();
+    }
+
+    // D. The host promotes its own proposal into main.
+    {
+        const fs::path song = root / "promoted";
+        expect(runWs(wsExe, {"import", mid, "--into", q(song), "--json"}), "D: import the MIDI file");
+        Host host;
+        expect(host.start(mcpExe, {"--workspace", q(song), "--send-rights-confirmed", "--grant-propose", "--grant-merge", "main"}),
+               "D: served with the flag and the merge grant");
+        Json readArgs = Json::object();
+        readArgs["include_score"] = Json(true);
+        const Json read = host.tool("song.read", readArgs)["result"]["structuredContent"];
+        auto score = Json::parse(read["score"].asString());
+        auto comp = score.ok() ? mg::compositionFromJson(score.value()) : mg::Result<mg::Composition>::fail("t", "no score");
+        bool promoted = false;
+        if (comp.ok()) {
+            mg::Composition changed = comp.value();
+            for (auto& t : changed.tracks)
+                if (!t.notes.empty()) {
+                    t.notes.front().velocity = 70;
+                    break;
+                }
+            Json args = Json::object();
+            args["base_revision"] = read["revision_token"];
+            args["score"] = Json(mg::toJson(changed).dump());
+            args["reason"] = Json("velocity 70");
+            const Json cand = host.tool("song.propose", args)["result"]["structuredContent"];
+            const Json now = host.tool("song.read", Json::object())["result"]["structuredContent"];
+            Json p = Json::object();
+            p["candidate_revision"] = cand["candidate_revision"];
+            p["candidate_hash"] = cand["candidate_hash"];
+            p["into"] = Json("main");
+            p["base_revision"] = now["revision_token"];
+            p["apply"] = Json(true);
+            const Json out = host.tool("song.promote", p);
+            promoted = out["result"].isObject() && !out["result"]["isError"].asBool(false);
+            if (!promoted) std::fprintf(stderr, "D: promote reply %s\n", out.dump().substr(0, 400).c_str());
+        }
+        expect(promoted, "D: the host promoted its own proposal into main");
+        const bool ok = served(host.request("tools/list"));
+        expect(ok, "D: the host's own promotion stays covered");
+        std::printf("D planted fault (only the host's proposals are covered, not its merges or promotions): %s\n", ok ? "caught" : "MISSED");
+        host.stop();
+    }
+    // E. A branch that can no longer be read after the start, with the flag.
+    {
+        const fs::path song = root / "damaged";
+        expect(runWs(wsExe, {"create", q(song), "--title", "Own song", "--json"}), "E: create the person's own song");
+        auto opened = ws::openWorkspaceDirectory(mg::pathToUtf8(song), "ws_mcp_send_rights_live");
+        expect(opened.ok() && !opened.value().readOnly, "E: open the song for writing");
+        if (!opened.ok()) return 1;
+        auto svc = ws::WorkspaceService::open(*opened.value().store);
+        if (!svc.ok()) return 1;
+        Host host;
+        expect(host.start(mcpExe, {"--workspace", q(song), "--send-rights-confirmed"}), "E: served with the flag");
+        expect(served(host.request("tools/list")), "E: served before the damage");
+        const fs::path db = song / "workspace.sqlite";
+        const auto before = blobHashes(db, QStringLiteral("wmsrl_before"));
+        bool committed = false;
+        if (auto bridge = ws::DocumentBridge::attach(svc.value()); bridge.ok()) {
+            mg::Composition c = bridge.value().score();
+            c.title = "Own song, changed";
+            committed = bridge.value().edit(c, "another program's change").ok();
+        }
+        expect(committed, "E: another program commits a version");
+        expect(damageNewBlobs(db, before) > 0, "E: the new version's stored content is damaged");
+        const std::string reply = host.request("tools/list");
+        const bool caught = refused(reply) && reply.find("can no longer be read") != std::string::npos;
+        expect(caught, "E: refused, naming a branch that can no longer be read: " + reply.substr(0, 300));
+        std::printf("E planted fault (an unreadable head refused only without the flag): %s\n", caught ? "caught" : "MISSED");
         host.stop();
     }
 

@@ -223,8 +223,12 @@ nothing is sent later by itself.
   project, a song text, the library, a recovered journal) gives imported material a fresh import mark (32 random hex
   characters) kept in the window's memory only, by score hash: it is never written into the song, so it is in no
   request, export, project file or MIDI file, and every song (own or imported) saves byte for byte as before. A
-  confirmation covers the same song key, origin and import mark; edits keep the mark, and Undo back to a version seen
-  before takes that version's mark. Material with no mark (another process, such as the MCP host or the command line)
+  confirmation covers the same song key, origin and import mark. A version seen before in this run keeps its mark. A
+  version not seen before takes the current mark only when it comes from an edit of the song shown (an edit, a
+  preview, an accepted stored candidate, preview or plan: the AI action's own result counts as an edit); reached any
+  other way (opening or reopening the song, Undo, Redo, restore, a branch switch, a merge or promotion, another
+  program's version) it gets a fresh mark, so the person is asked once more and never covered by another import's Yes
+  (reader findings 2026-12-22, after a restart; lead ruling: in doubt the program asks once more). Material with no mark (another process, such as the MCP host or the command line)
   cannot be told apart and is covered only at the exact score it was confirmed for. Every non-empty `source` counts as imported, including
   `musicxml-import` (musicxml_import.cpp) (reader finding 2026-12-22).
 

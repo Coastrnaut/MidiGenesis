@@ -164,6 +164,20 @@ void StudioDocument::ok() { lastErrorCode_.clear(); }
 // Attached mode: one committed version through the bridge. A stale request refreshes the observed head (another writer
 // committed) and is reported; nothing is merged.
 // MG-342: the completed gesture goes through the autosave scheduler; with debounce 0 it is stored at once (MG-327).
+namespace {
+// MG-4036: marks the changes made inside it as edits of the song shown (see StudioDocument::editing_).
+struct EditScope {
+    explicit EditScope(bool& flag) : flag_(flag), old_(flag) { flag_ = true; }
+    ~EditScope() { flag_ = old_; }
+    EditScope(const EditScope&) = delete;
+    EditScope& operator=(const EditScope&) = delete;
+
+private:
+    bool& flag_;
+    bool old_;
+};
+}  // namespace
+
 bool StudioDocument::commitEdit(const Composition& next, const QString& label, QString* error) {
     auto r = ws_->autosave->completed(next, label.toStdString(), clock_.elapsed());
     emit saveStateChanged();
@@ -186,8 +200,11 @@ bool StudioDocument::commitEdit(const Composition& next, const QString& label, Q
             break;
     }
     const Error e = r.error ? *r.error : Error{"ws.autosave.flush", "the edit was not stored"};
+    const bool wasEditing = editing_;
+    editing_ = false;  // MG-4036: the version shown now is not this edit (another program's, after a stale refusal)
     if (e.code == "ws.service.stale") ws_->bridge->refresh();
     tellChanged();
+    editing_ = wasEditing;
     return fail(qs(e.code), qs(e.message), error);
 }
 
@@ -362,6 +379,7 @@ bool StudioDocument::criticalPersistenceAvailable() const { return !ws_ || ws_->
 
 void StudioDocument::beginPreview(const Composition& preview) {
     if (!ws_) return;
+    EditScope editing(editing_);  // MG-4036: a preview of a change to the song shown
     ws_->autosave->beginPreview(preview);
     emit changed();
 }
@@ -375,6 +393,7 @@ void StudioDocument::cancelPreview() {
 bool StudioDocument::previewing() const { return ws_ && ws_->autosave->previewing(); }
 
 bool StudioDocument::apply(const QString& label, const std::function<Status(Composition&)>& op, QString* error) {
+    EditScope editing(editing_);  // MG-4036
     Composition next = comp();
     auto st = op(next);
     if (!st) return fail(qs(st.error().code), qs(st.error().message), error);
@@ -395,6 +414,7 @@ bool StudioDocument::apply(const QString& label, const std::function<Status(Comp
 }
 
 void StudioDocument::setComposition(const Composition& c, const QString& label) {
+    EditScope editing(editing_);  // MG-4036
     if (ws_) {
         commitEdit(c, label, nullptr);
         return;
@@ -425,8 +445,10 @@ void StudioDocument::markImport(const Composition& imported) {
     ai::sendrights::importMarks().remember(edit::canonicalEventHash(imported), importMark_);
 }
 
-// After every change: an imported version seen before keeps its mark (Undo, Redo, a branch), a new one is an edit of the
-// current import and gets its mark.
+// After every change: an imported version seen before in this run keeps its mark. A new one takes the current import's
+// mark only when it comes from an edit of the song shown (editing_); reached any other way (opening, Undo, Redo, restore,
+// a branch switch, a merge, another program's version) it gets a fresh mark, so the person is asked once more and
+// another import's Yes never covers it.
 void StudioDocument::followImportMark() {
     const Composition& c = comp();
     if (!importedMaterial(c)) return;
@@ -435,7 +457,8 @@ void StudioDocument::followImportMark() {
         importMark_ = known;
         return;
     }
-    if (!importMark_.empty()) ai::sendrights::importMarks().remember(h, importMark_);
+    if (!editing_ || importMark_.empty()) importMark_ = ai::sendrights::newImportMark();
+    ai::sendrights::importMarks().remember(h, importMark_);
 }
 
 void StudioDocument::loadSong(const Composition& c, const QString& label, std::shared_ptr<const midi::ImportReport> report) {
@@ -702,6 +725,7 @@ bool StudioDocument::acceptWorkbenchPreview(const ws::WorkbenchPreview& preview,
         return fail(qs(r.error().code), qs(r.error().message), error);
     }
     ok();
+    EditScope editing(editing_);  // MG-4036: the AI action's own result
     emit changed();
     return true;
 }
@@ -723,6 +747,7 @@ bool StudioDocument::acceptStoredCandidate(const QString& revision, const QStrin
         return fail(qs(r.error().code), qs(r.error().message), error);
     }
     ok();
+    EditScope editing(editing_);  // MG-4036: the AI action's own result, prepared on the song shown
     emit changed();
     return true;
 }
@@ -768,6 +793,7 @@ bool StudioDocument::commitPlan(const QString& source, std::uint64_t seed, const
     auto r = ws::compilePlan(*ws_->bridge, req);
     if (!r.ok()) return fail(qs(r.error().code), qs(r.error().message), error);
     ok();
+    EditScope editing(editing_);  // MG-4036
     emit changed();
     return true;
 }

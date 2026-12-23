@@ -389,6 +389,10 @@ private:
     bool journalWritten_ = false;  // MG-345: this window wrote or recovered the legacy recovery journal
     std::uint64_t legacySeq_ = 1;
     std::string importMark_;  // MG-4036: the current import's mark (memory only)
+    // MG-4036 (reader finding 2026-12-22): set while an edit of the song shown is applied (apply, setComposition, an
+    // accepted preview, stored candidate or plan: the AI action's own result included); every other change (opening,
+    // Undo, Redo, restore, a branch switch, a merge, another program's version) reaches a version that is not an edit.
+    bool editing_ = false;
     void markImport(const Composition& imported);
     void followImportMark();
     std::uint64_t displaySeq_ = 0;  // counts changed() emissions; distinguishes successive pending states
