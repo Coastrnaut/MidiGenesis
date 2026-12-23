@@ -7,7 +7,8 @@ Applies when the runner keeps the turn limit itself (`max_turns_control` is `enf
 2. A call that may not be answered yet is held: not answered, not run, not dropped. The runner goes on reading the stream.
 3. When the stream reaches the end of the budget, the runner ends the program; a held call is never answered and never run.
 4. When the run's wall-clock limit ends the program, a held call is never answered and never run; the record says `stop`
-   `timeout`, failure `cli.timeout`.
+   `timeout`, failure `cli.timeout`. The bridge is not served again after that kill, even when the last lines read after
+   it show more tool uses.
 5. The loop record holds `calls_held` (integer, >= 0): how many bridge calls were held at least once.
 
 When Claude Code keeps the limit itself (`max_turns_control` `passed`), rules 1 to 4 do not apply and `calls_held` is 0.

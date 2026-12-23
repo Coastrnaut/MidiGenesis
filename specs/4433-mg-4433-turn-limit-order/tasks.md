@@ -28,13 +28,14 @@ Logs: C:/GIT/MidiGenesis-tmp/mg4119-logs/.
 
 - [ ] T004 [P] [US1] tests/tools/cli_bridge/bridge_fake_cli.cpp: `MG_FAKE_CLAUDE_CALL_FIRST=<ms>` ("a positive whole number"; unset, empty or not positive: as before). McpClient gets `send` (writes the request, returns its id) and `await(id, ms)` (reads until that id or the time is up); `request` becomes send plus await(150000). During the scripted turns the assistant and user lines are kept in a pending list instead of written; before each tools/call: send, await(<ms>), then write the pending lines, then await(150000) if no answer came yet. Lines after the last turn (error_max_turns, the final answer, the result) first write anything still pending. The file's header comment names the setting.
 - [ ] T005 [P] [US1] tests/fixtures/mg1212/README.md: a paragraph on MG_FAKE_CLAUDE_CALL_FIRST (what it does, that the test uses 3000, that it works with every script of the folder)
-- [ ] T006 [US1] tests/qt/test_cli_tool_loop.cpp turnLimitHoldsWhenTheCallComesFirst: for budgets 1 and 3 with long.json, `ro.listsMaxTurns = false` and `ro.extraEnv["MG_FAKE_CLAUDE_CALL_FIRST"] = "3000"`: sameLoopFields with viaApi, failure tool.loop_limit, stop limit_reached, max_turns_control enforced_by_parent, the run ended by the caller, `record["calls_held"]` above 0; then three_turn.json with the default budget: ok, not ended by the caller, sameLoopFields with viaApi, calls_held above 0. No RUN_SERIAL, no repeat, no change to the test's CTest properties.
+- [ ] T006 [US1] tests/qt/test_cli_tool_loop.cpp turnLimitHoldsWhenTheCallComesFirst: for budgets 1 and 3 with long.json, `ro.listsMaxTurns = false` and `ro.extraEnv["MG_FAKE_CLAUDE_CALL_FIRST"] = "3000"`: sameLoopFields with viaApi, failure tool.loop_limit, stop limit_reached, max_turns_control enforced_by_parent, the run ended by the caller, `record["calls_held"]` above 0; then three_turn.json with the default budget (its turn 2 has two calls, served one by one): ok, not ended by the caller, sameLoopFields with viaApi, calls_held above 0; then unknown_tool.json with the setting: failure tool.unknown like the API loop, 0 tools run, calls_held above 0 (the refusal waits for its line too). No RUN_SERIAL, no repeat, no change to the test's CTest properties.
 
 ### Implementation
 
 - [ ] T007 [US1] tests/tools/cli_bridge/cli_tool_loop.cpp TurnLimit: `int shown() const`, the number of distinct tool use ids on assistant lines read within the budget; a line that starts a turn after the budget's last one returns true before anything on it is counted
 - [ ] T008 [US1] tests/tools/cli_bridge/cli_tool_loop.cpp runCliToolLoop: when `!ro.listsMaxTurns`, `server.setHold` holds a message whose op is "call" or "refused" while the calls already let through are not fewer than `limit.shown()`, and counts it as let through otherwise; op "list" and anything else is never held. The comment names MG-4433 and the order rule.
 - [ ] T009 [US1] tests/tools/cli_bridge/cli_tool_loop.cpp: `rec["calls_held"] = server.callsHeld()` in the loop record ("integer >= 0 ... always 0 when Claude Code keeps the limit itself"), and the MG-4116 comment in ProcessCliInvoker::run (reading the output before the bridge is served) corrected: that reading orders nothing by itself; the hold does
+- [ ] T019 [US1] tests/tools/cli_bridge/cli_tool_loop.cpp ProcessCliInvoker::run: the pumps after the process has ended are skipped after a wall-clock kill too (`!out.endedByCaller && !out.timedOut`), because the last drain can raise the count of shown tool uses and a held call must never be served once the runner has ended the program (FR-004; analysis C1)
 - [ ] T010 [US1] specs/1212-mg-1212-cli-tool-loop-runner/contracts/cli-loop-record.md is not changed (a passed feature's folder); the new field is documented in contracts/order-rule.md of this folder only
 
 ## Phase 4: User Story 2, unchanged when nothing arrives early (P2)
@@ -63,6 +64,7 @@ Logs: C:/GIT/MidiGenesis-tmp/mg4119-logs/.
 - T004 and T005 are independent of the server (different files) and can be written first.
 - T006 needs T004 (the setting) and T009 (the field); it is written before T007 to T009 and is red on today's code until they land.
 - T007 before T008; T008 and T009 in the same file, in order.
+- T019 in the same file, after T009.
 - T011 after T009.
 - T012 after every code task; T013 to T016 only after the lead's word; T016 after T015.
 
