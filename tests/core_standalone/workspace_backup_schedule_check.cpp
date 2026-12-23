@@ -397,6 +397,7 @@ MG_TEST_MAIN(workspace_backup_schedule_core_check) {
     if (checkSchedulerOverDays()) return 1;
     if (checkUniqueHistoryKept()) return 1;
     if (checkRemovalFailureKeepsBackup()) return 1;
+    if (checkDeleteNothing()) return 1;
     if (checkFailureVisibleAndQuota()) return 1;
     std::puts("workspace_backup_schedule_check: OK");
     return 0;
