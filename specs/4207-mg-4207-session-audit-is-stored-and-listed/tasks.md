@@ -1,0 +1,75 @@
+# Tasks: The kept record of an AI session is stored with the song and listed under Tools > Transcripts (MG-4207)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/studio-session-record.md, quickstart.md
+**Tests**: requested (ledger AC-1 planted fault; lead rule: tests first, each against a named planted fault).
+**Runs**: writing only (lead, 2026-12-22). T024 is the owed run in the shared build. Test regex (plan.md):
+`^(core\.mg4207_session_record_standalone|test_mg4207_session_record|test_transcript_controls|core\.transcript_vault_standalone|core\.provider_audit_standalone|test_audit|test_provider_factory)$`
+
+Paths: A = src/ai/consent/audit.cpp, AH = include/midigenesis/ai/audit.h, PA = src/workspace/provider_audit.cpp,
+PAH = include/midigenesis/workspace/provider_audit.h, TV = src/workspace/transcripts.cpp,
+TVH = include/midigenesis/workspace/transcripts.h, PF = src/qt/provider_factory.cpp, PFH =
+include/midigenesis/qt/provider_factory.h, MW = src/gui/mainwindow.cpp, MWH = src/gui/mainwindow.h, TC =
+src/gui/transcript_controls.cpp, TCH = src/gui/transcript_controls.h, CS = tests/workspace/core_standalone/
+mg4207_session_record_check.cpp, ST = tests/gui/test_mg4207_session_record.cpp.
+
+## Phase 1: Setup
+
+- [ ] T001 Register the core check in tests/workspace/CMakeLists.txt: `mg_test_program(mg_core_tests mg4207_session_record_check core_standalone/mg4207_session_record_check.cpp)`, `add_test(NAME core.mg4207_session_record_standalone ...)` with `PASS_REGULAR_EXPRESSION "mg4207_session_record_check: OK"`; confirm ST is picked up by the gui/test_*.cpp glob in tests/qt/CMakeLists.txt (no change there); note in the T024 run line that a new configure is needed
+
+## Phase 2: Tests first (each names the fault it catches)
+
+- [ ] T002 [P] In CS, `keptTextIsRedactedAndAnswerHasToolLines`: `keptTranscript(req, resp, defaultPrivacyPolicy-like policy)` with a planted path, e-mail address and account name in the request, a tool call and a tool result; `keptAnswerText` gives the answer then `tool_call <name> <id>: <redacted input>`; none of the three planted values appears (fault: the builder is private to RecordingProvider, so the song would get an unredacted copy) (FR-002, SC-003)
+- [ ] T003 [P] In CS, `recordedHookRunsOncePerAppendedRow`: a `PersistentAuditProvider` over an in-memory store with `setRecordedHook`; one send gives one row and one hook call with that row's seq; a failed append calls no hook and leaves the response unchanged (fault: no hook, nothing reaches the vault) (FR-001, FR-011)
+- [ ] T004 [P] In CS, `keepExchangeTranscriptFollowsTheSwitch`: with the vault switched off `keepExchangeTranscript` returns false and writes no transcript row; switched on with a test cipher it writes exactly one, encrypted (stored bytes differ from the plain text), expiry = created + retention days; a second keep for the same seq is refused and the first stays (fault: off still writes text) (FR-002, FR-003, Edge Cases)
+- [ ] T005 [P] In CS, `linkLatestOpenExchangeLinksTheNewestUnlinked`: three rows of session S (seq 1 linked, 2 and 3 not) and one of session T; the link goes to seq 3 only; with no unlinked row of S nothing is linked and none is returned (fault: the oldest row or another session's row is linked) (FR-010, US5 AS2)
+- [ ] T006 [P] In CS, `openOnUsePortsOpenPerCall`: `OpenOnUseAuditPort` and `OpenOnUseTranscriptPort` over a song folder append and list with one connection per call; the read-only transcript port lists and refuses deletes (fault: a held connection blocks the writer) (FR-005)
+- [ ] T007 [US1] In ST, `sessionExchangeIsKeptAndListed` (the person's way): MainWindow offscreen over a song folder; Tools > Transcripts opens `transcriptControlsDialog` for the song (fault: "no workspace project is open"); switch "Keep encrypted transcripts" on; one composer-session request through the studio's chain with the scripted mock adapter (`providerFactory().setAdapterBuilder`); the song holds 1 provider_audit row and, on Windows, 1 kept transcript, and the reopened dialog lists 1 row with creation and expiry time; elsewhere 0 kept and the cipher reason shown (planted fault: the factory never adds `persistent_audit`, so 0 rows) (US1 AS1-2, SC-001)
+- [ ] T008 [US2] In ST, `transcriptsOffKeepNothingAndSayWhy`: default off; one exchange gives 1 row and 0 kept transcripts; `transcriptEmptyLabel` says transcripts are off (contract text); switched on with none kept it says none kept yet (fault: the list shows an empty table with no reason) (US2 AS1-3, SC-002, FR-006)
+- [ ] T009 [US1] In ST, `readOnlySongRecordsNothing`: the song locked by another writer; the exchange still shows its answer; 0 rows and 0 transcripts written; Tools > Transcripts opens read-only with the reason, and the status line says once that nothing is kept (fault: a read-only instance writes rows) (US1 AS3, FR-001, FR-005)
+- [ ] T010 [US3] In ST, `keptTextHoldsNoPlantedValue` (Windows only, skipped elsewhere with the reason): an exchange whose request and tool call hold a path, an e-mail address and the account name; the decrypted kept text holds none; the song folder holds no plain copy (fault: the unredacted response is kept) (US3 AS1, SC-003)
+- [ ] T011 [US3] In ST, `expiredTranscriptsGoAtOpenAndHourly`: plant a kept transcript with an expiry in the past; reopening the song removes it and the status line says "1 expired transcript(s) removed"; the `workspaceTranscriptExpiryTimer` exists with a 60-minute interval and its slot removes a second planted one; the song's version and the row stay (fault: expiry is never called) (US3 AS2-3, FR-007, SC-004)
+- [ ] T012 [US3] In ST, `portableArchiveLeavesTranscriptsOut`: export the song with default options; the archive holds no transcript row and no transcript setting (asserts the unchanged MG-491 rule) (US3 AS4, FR-008)
+- [ ] T013 [US4] In ST, `deletingAKeptTranscriptChangesNoMusic`: delete the kept transcript in the dialog; the head version's score fingerprint, the version count and the row stay (US4 AS1, FR-009, SC-005)
+- [ ] T014 [US5] In ST, `approvalLinksTheAcceptedScore`: after one exchange, approve a staged AI change; exactly 1 row names the new head's score fingerprint and version id; a second approval with no unlinked row links nothing and the approval stands (fault: no link is ever written) (US5 AS1-2, FR-010, SC-006)
+
+## Phase 3: Foundational (core; blocks the studio stories)
+
+- [ ] T015 In AH and A, make the MG-4171 builder public as `keptTranscript(req, resp, policy)` (RecordingProvider calls it) and add `keptAnswerText(transcript)` (answer text, then one `tool_call <name> <id>: <redacted input>` line per kept tool call) (FR-002)
+- [ ] T016 In PAH and PA, add `OpenOnUseAuditPort` (one store connection per append, as `OpenOnUseBudgetPort`), `PersistentAuditProvider::setRecordedHook(hook)` (seq, request, response; called only after a successful append; never alters the response) and `linkLatestOpenExchange(store, sessionLabel, link)` returning the linked seq or none (FR-001, FR-010, FR-011)
+- [ ] T017 In TVH and TV, add `keepExchangeTranscript(store, seq, req, resp, policy, cipher)` (false when off and nothing done; true when kept; vault errors otherwise) and `OpenOnUseTranscriptPort` (one connection per call; read-only mode refuses changes) (FR-002, FR-003, FR-005)
+
+## Phase 4: User Story 1 - kept with the song and listed (P1) MVP
+
+- [ ] T018 [US1] In PFH and PF, add `PersistentAudit::onRecorded` (seq, request, response, the chain's privacy policy) and pass it to the `persistent_audit` layer through `setRecordedHook` (FR-001)
+- [ ] T019 [US1] In MWH and MW, add `applySessionRecord(o, role)` called from `applySpendSafety` for both chains: when `doc_->workerStoreFactory()` is set, set `o.persistentAudit` with an `OpenOnUseAuditPort`, the studio session label and role, and an `onRecorded` that calls `keepExchangeTranscript` with `qt::makePlatformTranscriptCipher()`; a read-only song sets nothing and names it once on the status line; failures go to the status line as "Not kept with the song: <what> (<code>)", never retried (FR-001, FR-002, FR-005, FR-011)
+- [ ] T020 [US1] In MW, Tools > Transcripts builds an `OpenOnUseTranscriptPort` on demand for the open song (read-only for a read-only song) instead of needing `transcriptPort_`; a legacy project keeps the existing message (FR-005, Edge Cases)
+
+## Phase 5: User Story 2 - off keeps nothing, the list says why (P1)
+
+- [ ] T021 [US2] In TCH and TC, add `transcriptEmptyLabel` with the three contract texts, `setEncryptionAvailable(bool)` and `emptyReasonText()`; MW passes whether the platform cipher is available (FR-006, US2 AS4)
+
+## Phase 6: User Stories 3-5 (expiry, deletion, accepted score)
+
+- [ ] T022 [US3] In MWH and MW, add `expireWorkspaceTranscripts()` (the open song only; nothing when none is open) called on `projectOpened` and after the start attach, and the 60-minute `workspaceTranscriptExpiryTimer`; the count goes to the status line with the contract text; `transcriptNote()` for tests (FR-007)
+- [ ] T023 [US5] In MW, on `ComposerSessionService::aiChangeDecided(true)` call `linkAcceptedScore()`: read the active branch head with `workspaceService()->snapshot(branch)` and link its `scoreHash` and revision id through `linkLatestOpenExchange` for this studio session; none left: nothing; a failure goes to the status line (FR-010, FR-011)
+
+## Phase 7: Polish
+
+- [ ] T024 Owed run in the shared build (new configure needed for T001): `ctest -R` with the regex above, `QT_QPA_PLATFORM=offscreen`, `--timeout 900`; look at `ctest -N` first; report the results to the lead
+- [ ] T025 Converge table in analysis.md: each FR, SC and AC with the file and line or the test that meets it, or the gap; restore .specify/feature.json to main's value
+
+## Dependencies
+
+T001 before T002-T014 compile. Tests T002-T014 are written first; T015-T017 (core) make T002-T006 pass; T018-T020
+make T007 and T009 pass; T021 makes T008 pass; T022 makes T011 pass; T023 makes T014 pass; T010, T012 and T013 need
+T018-T020. US1 is the MVP; US2-US5 build on its binding (T019).
+
+## Parallel examples
+
+T002-T006 (one file, separate functions) together; T007-T014 (one file) together after T001. T015, T016 and T017 touch
+separate files and run in parallel.
+
+## Implementation strategy
+
+MVP: Phase 2 tests, then T015-T020 (the planted fault: nothing is recorded with the song). Then T021, T022, T023.
+One commit per phase; no build now.
