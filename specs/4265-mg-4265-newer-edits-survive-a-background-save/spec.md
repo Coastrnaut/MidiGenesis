@@ -18,6 +18,18 @@
 - **Changed elsewhere**: another window, an agent or a command stored a version of the song after the version this edit was made on.
 - **Held**: a newer edit stays in the window, unsaved and shown as such, still belonging to the version it was made on. The save timer doesn't try it by itself.
 
+## Clarifications
+
+### Session 2026-12-23
+
+Answered without the owner, with reversible defaults (standing rule for routine choices).
+
+- Q: The song was changed elsewhere; should the save timer try the newer edits again by itself? → A: No. It would be refused for certain and the edit taken back half a second later. They're held until the person's next step.
+- Q: What does the newer edit's version contain when the edit before it was refused? → A: The whole song as the person sees it, so also what is left of the refused change. No separate version is made for the refused edit.
+- Q: What happens when the newer edit is refused in its own turn? → A: It's then the refused edit and follows the existing rule (taken back with a message; before an action kept in the window). MG-4259 changes that rule.
+- Q: How does the studio know that a version is its own save that arrived, when something else was stored on top? → A: A save is only written directly on the version the edit was made on. So only the versions that directly follow that version are compared, with the full content that the save would have written.
+- Q: What does the save status say when a held edit was taken back later? → A: It keeps saying that the save failed, with the reason, until the next save succeeds, as after any refused save before an action (MG-4132).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The next edit survives a refused save (Priority: P1)
