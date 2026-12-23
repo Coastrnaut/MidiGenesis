@@ -39,12 +39,14 @@ block." It works through the API. Whether our command-line runs can use it was n
 
 | Study | What was measured | Number | Limits |
 |---|---|---|---|
-| [2408.02442](https://arxiv.org/abs/2408.02442), Tam et al., EMNLP 2024 industry track; already in our register | School mathematics, free text against a forced JSON schema (Table 1, Table 2) | claude-3-haiku 86.99 to 23.44; gpt-3.5 74.70 to 49.25; gemini 89.66 to 89.21; gpt-4o-mini 94.57 to 91.71. Free text then convert: "nearly identical" to free text | Older models. Sorting tasks were better in JSON |
+| [2408.02442](https://arxiv.org/abs/2408.02442), Tam et al., EMNLP 2024 industry track; already in our register | School mathematics, JSON asked for in the prompt against a forced JSON schema (Table 1, Table 2). Free text: claude-3-haiku 86.51, gpt-3.5 75.99, gemini 89.33 | claude-3-haiku 86.99 to 23.44; gpt-3.5 74.70 to 49.25; gemini 89.66 to 89.21; gpt-4o-mini 94.57 to 91.71. Free text then convert: "nearly identical" to free text | Older models. Sorting tasks were better in JSON |
 | [2604.03616](https://arxiv.org/abs/2604.03616), Lee et al., preprint | **Writing** in LaTeX, change in judge score against free text, no thinking (Table 2) | One step: -15.7, -6.8, -13.7, -6.8, -4.8. Two steps: -7.0, -0.5, -6.1, -4.2, -1.5 | Five small models. A model was the judge. With thinking, two steps were worse for one of the five (-12.9 against -6.5) |
 | Same | Reasoning tasks, two steps against one (Table 5) | Better in 42 of 72 comparisons, worse in 2 | The large closed models lost almost nothing: +1.2, +2.5, +2.5, -5.2 (Table 4) |
 | [2610.35328](https://arxiv.org/abs/2610.35328), preprint | School mathematics, Qwen3-8B, JSON asked for but not forced, against two steps (Table 6) | 56.7 against 88.8. With the format forced: 90.9 against 90.1 | Open models of 1.7B to 32B. Two steps "nearly doubles token usage" |
-| [ACL 2026 long.209](https://aclanthology.org/2026.acl-long.209/), Kanishka and Mandora, peer reviewed | Order of fields, GPT-4o, school mathematics (Table 1, p. 4624) | Free 88.78; answer field first 55.34; reasoning field first 95.60 | Short answers. Reasoning first was best in 13 of 20 pairs, not all |
+| [IJCNLP-AACL 2026 long.209](https://aclanthology.org/2026.aacl-long.209/), Kanishka and Mandora, peer reviewed | Order of fields, GPT-4o, school mathematics (Table 1, p. 4624) | Free 88.78; answer field first 55.34; reasoning field first 95.60 | Short answers. Reasoning first was best in 13 of 20 pairs, not all |
 | [2509.21791](https://arxiv.org/abs/2509.21791), preprint | Does the format itself cause a change? GPT-4o | "no causal impact in 43 out of 48 scenarios" | Short answers. Small models were affected in 7 of 24 |
+
+*Corrected by the lead after the merge: the conference of long.209 (the first link opened another paper), and what Tam's numbers compare.*
 
 **Studies that disagree.** Tam and Lee find a cost of format. The last two find little cost, or a gain when the reasoning comes
 before the answer. Model size, the order of the fields and how the prompt asks for the format explain much of the gap.
@@ -118,7 +120,7 @@ One sentence is true but one-sided, in two places: `docs/lab/paper/manuscript.md
 - Old: "But see Tam et al. (2024), where strict output formats lowered LLM accuracy on reasoning tasks."
 - Proposed: "But see Tam et al. (2024), where strict output formats lowered LLM accuracy on reasoning tasks, mostly in smaller and
   older models. Later work finds little effect for GPT-4o in most settings (arXiv:2509.21791), or a gain when the reasoning comes before the
-  answer (ACL 2026, long.209)."
+  answer (IJCNLP-AACL 2026, long.209)."
 
 The new sources need register entries first. No other sentence on these four questions was found with a word search of both papers.
 
