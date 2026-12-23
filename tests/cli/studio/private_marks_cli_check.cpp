@@ -92,11 +92,11 @@ int person() {
     SAYS(r.code == 0 && r.result()["mark"].asString() == "pm4", r);
     r = y.run({"list"});
     SAYS(r.code == 0 && r.result()["marks"].size() == 4, r);
-    const auto& list = r.result()["marks"];
-    SAYS(list[0]["text"].asString() == std::string("track '") + pc::kTrackName + "'", r);
-    SAYS(list[1]["text"].asString() == "bars 9-12 on 'Lead', 'Bass'", r);
-    SAYS(list[2]["text"].asString() == "bar 3 on all tracks", r);
-    SAYS(list[3]["text"].asString() == "section 'Chorus', bars 17-24", r);
+    const Json list = r.result()["marks"];
+    SAYS(list.asArray()[0]["text"].asString() == std::string("track '") + pc::kTrackName + "'", r);
+    SAYS(list.asArray()[1]["text"].asString() == "bars 9-12 on 'Lead', 'Bass'", r);
+    SAYS(list.asArray()[2]["text"].asString() == "bar 3 on all tracks", r);
+    SAYS(list.asArray()[3]["text"].asString() == "section 'Chorus', bars 17-24", r);
     SAYS(r.result()["ai"].asString().rfind("Not sent: ", 0) == 0, r);
     const auto plain = y.run({"list"}, false);  // readable for a person too
     SAYS(plain.code == 0 && plain.out.find("section 'Chorus', bars 17-24") != std::string::npos, plain);
