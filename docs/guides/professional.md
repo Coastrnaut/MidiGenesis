@@ -170,8 +170,8 @@ your edit. The other version is never overwritten. What happens to your edit dep
   they are refused for as long as the reason lasts.
 - **Edit > Undo** as the first click after several quick edits: when another version was stored, only your last edit is taken back.
   The others stay in the window, and the next Undo takes them out.
-- **The automatic save**, when no earlier edit was kept: the edit it saved is taken back and a message names it, so you can make
-  it again; an edit you made while it was running stays in the window.
+- **The automatic save**, when no earlier edit was kept and you made no edit while it ran: the edit it saved is taken back and
+  a message names it, so you can make it again. If you made another edit meanwhile, both stay in the window.
 
 If edits are still unsaved when you close the window, the studio asks first: try again, save a recovery copy, close anyway or
 stay. It cannot ask when Windows logs off or shuts down: the edits are tried once more, and those that are refused again are lost.
