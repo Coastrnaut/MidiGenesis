@@ -48,18 +48,18 @@ busier 13:00 EST gate. No test code changes.
 
 ### User Story 2 - Crash and storage tests that share nothing run beside other tests (Priority: P2)
 
-Eleven crash, storage and import tests of 1.6 s or more have no written reason. Each works in its own temporary folder, starts and
+Twelve crash, storage and import tests of 1.6 s or more have no written reason. Each works in its own temporary folder, starts and
 stops only its own helper processes and judges no time: test_crash_before_dispatch, test_crash_after_dispatch,
 test_crash_after_candidate, test_crash_during_approval, test_crash_during_manual_edit, test_fault_edit_race,
-test_fault_disk_access, test_workspace_powerloss, backlog.r8_172.ac01 and backlog.r8_173.ac01, and test_workspace_migration.
+test_fault_disk_access, test_workspace_powerloss, backlog.r8_172.ac01, backlog.r8_173.ac01, test_workspace_migration and test_workspace_persistence_e2e.
 
-**Why this priority**: about 124 s of the 937 s; the crash tests start many processes and slow down most under load.
+**Why this priority**: about 127 s of the 937 s; the crash tests start many processes and slow down most under load.
 
 **Independent Test**: as Story 1, with the fault recovery tally read afterwards.
 
 **Acceptance Scenarios**:
 
-1. **Given** a busy machine and the neighbour tests running, **When** the eleven tests run five times, **Then** each passes all five times without a rerun.
+1. **Given** a busy machine and the neighbour tests running, **When** the twelve tests run five times, **Then** each passes all five times without a rerun.
 2. **Given** the five crash tests ran beside each other, **When** the fault recovery tally is read, **Then** it finds the record of each and its totals are those of a serial run.
 
 ---
@@ -89,7 +89,7 @@ The lead reads one list with each serial test of the gate, its reason and what w
 
 - **FR-001**: The list MUST name each of the 70 serial tests of the gate of fb5dd0b012 with its time, its reason and its decision.
 - **FR-002**: The three tests of Story 1 MUST run in parallel. core.experiment_receipts MUST keep its lock with the experiment family.
-- **FR-003**: The eleven tests of Story 2 MUST run in parallel.
+- **FR-003**: The twelve tests of Story 2 MUST run in parallel.
 - **FR-004**: usability.task_success_smoke MUST stay serial and whole. Splitting off its one journey that failed (r4_local_detect, 1 of 20 runs on 2026-12-10) would not help: other journeys have waits of 2 to 15 seconds of the same kind.
 - **FR-005**: Tests that judge a time or measure one MUST stay serial, among them cli.r6_bench_smoke, ux.usability_baseline, gui.zoom_frame_budget and the million-notes test.
 - **FR-006**: cli.experiment_atomic_bundles and cli.morph_score_deep MUST stay serial in this feature. The first depends on the product's 90 s limit for each choice, the second asserts that up to 200 settings finish within the default 300 s.
@@ -112,7 +112,7 @@ The lead reads one list with each serial test of the gate, its reason and what w
 
 - Gate times depend on what else runs, so two gates cannot be compared directly; SC-004 therefore uses the times within one gate.
 - The proof runs happen in a build slot the lead assigns.
-- Serial tests under 1.6 s without a written reason (about 10 s together) stay as they are: the gain is too small for the risk.
+- Serial tests under 1 s without a written reason (about 9 s together) stay as they are: the gain is too small for the risk.
 - The responsive layout tests stay serial: one hung for 300 s beside others (2026-12-10) and the cause is not known.
 - No long test has a timing part that can be split off here: the two longest need the time limit for nearly all their work, and the task smoke has waits in most journeys.
 - A later feature may make cli.experiment_atomic_bundles parallel once the time of each choice under load is measured.
