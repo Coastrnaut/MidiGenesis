@@ -110,7 +110,7 @@ window on the same song folder lists it too, and the MOCK provider has received 
   has up to 20 reasons. The same sentence is said once (two faulty notes of one beat).
 - An answer whose notes cannot be read (it does not have the agreed form): the reason is kept and the record says that no
   notes could be read. The answer's own words are not stored; conversation text is stored only by the encrypted transcripts,
-  which the person switches on. The same holds for an answer that the safety checks refuse before its notes are read.
+  which the person switches on.
 - An answer that changes nothing: refused as before, with the reason "the answer changes no note".
 - An offline engine whose proposal is refused: its reason is shown in words; it is not listed under refused AI answers,
   because nothing was paid and the engine can make it again.

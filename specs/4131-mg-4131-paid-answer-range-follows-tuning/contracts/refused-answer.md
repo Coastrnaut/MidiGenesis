@@ -5,8 +5,8 @@
 2. The code of a refusal stays `ingest.instrument_range`. Its message: `pitch P (NAME) is outside INSTRUMENT LOW..HIGH (l..h)`.
    In the reason for the person the name of the instrument has spaces ("drop c guitar"), in the message it keeps its underscores.
 3. Order in `ContextActionService::create`: judge, store (candidate or `answer.refused`), then return to the seam. A store error is
-   returned to the seam and ends the action. An answer that was cut off (`ctx.reply_cut_off`), malformed (`ctx.reply_malformed`)
-   or refused by the safety checks (`response.*`, `provider.malformed`) leaves a record with its reason and without notes.
+   returned to the seam and ends the action. An answer that was cut off (`ctx.reply_cut_off`) or malformed (`ctx.reply_malformed`)
+   leaves a record with its reason and without notes.
 4. Order in a revision: `answer.refused`, then `revision.result`. If the second write fails, the request stays "uncertain" and the
    answer is already kept.
 5. Texts for the person:
