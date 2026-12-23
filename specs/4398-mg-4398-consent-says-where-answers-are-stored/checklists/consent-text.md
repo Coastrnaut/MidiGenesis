@@ -17,8 +17,8 @@ the specification judges them.
 ## Requirement Clarity
 
 - [ ] CHK005 Can a person without technical knowledge understand "its own data folder" and "readable text"? [Clarity, Spec §FR-001, §Assumptions]
-- [ ] CHK006 Is the difference between removing a song from the library and deleting its folder clear? [Clarity, Spec §Edge Cases]
-- [ ] CHK007 Is it clear that the wording still needs the owner's yes? [Clarity, Spec §Input]
+- [ ] CHK006 Is it clear which cases "delete the song" covers? [Clarity, Spec §FR-003, §Edge Cases]
+- [ ] CHK007 Is it clear who approved the wording, and what happens if a half of it is untrue? [Clarity, Spec §Input]
 
 ## Requirement Consistency
 

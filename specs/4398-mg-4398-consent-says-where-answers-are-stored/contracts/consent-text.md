@@ -9,7 +9,7 @@
 
 Added:
 
-> MidiGenesis stores each answer as readable text in its own data folder on this computer, not in the song's folder; it stays there when you remove
-> the song from the library or delete the song's folder.
+> MidiGenesis stores each answer as readable text in its own data folder on this computer, not in the song's folder; it stays there when you delete
+> the song.
 
-State of the wording: proposed to the owner on 2026-12-23; not final until the yes is passed on.
+State of the wording: approved by the owner on 2026-12-23, passed on by the lead. Final.

@@ -26,7 +26,7 @@ changes: not the send, not the place of the files, not the other sentences.
 
 **Performance Goals**: none; a text
 
-**Constraints**: the wording waits for the owner's yes; it stands in one constant, and the tests read that constant
+**Constraints**: the wording is the owner's, word for word; it stands in one constant
 
 **Scale/Scope**: one header line, one source line, two tests, two places in one guide
 
@@ -62,7 +62,7 @@ tests/gui/test_verb_reply_kept.cpp             the person's way: the question, t
 tests/qt/test_claude_cli_studio_route.cpp      the exact text, the sentence once
 ```
 
-**Structure Decision**: a named constant, so that the owner's wording can replace it in one place.
+**Structure Decision**: a named constant, so that the owner's wording stands in one place.
 
 ## Complexity Tracking
 

@@ -20,8 +20,8 @@
 - The studio removes a song from the library (`src/gui/panels.cpp:1479-1486`, the entry in the library's index only). It has no command that deletes
   the song's folder.
 - Neither case touches the data folder.
-- **Decision**: "it stays there when you remove the song from the library or delete the song's folder".
-- **Alternatives considered**: "it stays there when you delete the song": the studio has no such command, so the reader could take it for either.
+- **Decision**: "it stays there when you delete the song" (the owner's wording). It is true in both cases, so a reader may take it for either.
+- **Alternatives considered**: naming both cases in the consent: longer; the guide names them.
 
 ## 3. Song batches
 

@@ -45,7 +45,7 @@
 
 ## Dependencies & Execution Order
 
-T001 and T002, then the tests T003, T004, T006 and T007, then T005. T008 at any time. T009 to T011 after that. T012 waits for the owner.
+T001 and T002, then the tests T003, T004, T006 and T007, then T005. T008 at any time. T009 to T011 after that. T012 is the lead's.
 
 ## Parallel Example
 
@@ -53,4 +53,4 @@ T004 (tests/qt) and T003 (tests/gui) are in different files. T008 needs no code.
 
 ## Implementation Strategy
 
-User story 2 shows what is true today; user story 1 then says it. The text is not final before T012.
+User story 2 shows what is true today; user story 1 then says it. The wording is the owner's (T012).

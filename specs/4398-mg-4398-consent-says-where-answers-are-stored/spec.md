@@ -10,12 +10,12 @@
 through MG-4374. The rest of the text and the sending don't change; refusing sends nothing." Ledger row MG-4398.
 
 **The sentence in the ledger row was not true.** It named the song's folder. Every answer is stored in the program's own data folder, and never in
-the song's folder. The lead ruled on 2026-12-23 that the text must be true and asks the owner about this wording:
+the song's folder. The lead ruled on 2026-12-23 that the text must be true. The owner approved this wording on the same day (passed on by the lead):
 
 > MidiGenesis stores each answer as readable text in its own data folder on this computer, not in the song's folder; it stays there when you
-> remove the song from the library or delete the song's folder.
+> delete the song.
 
-**The wording is final only when the owner's yes has been passed on.** Until then it stands in one place and can be changed there.
+The wording is final. If a half of it turns out to be untrue, the work stops and the lead is told; the text is not changed here.
 
 ## Clarifications
 
@@ -25,8 +25,8 @@ No person was asked by this session. Each answer is the careful and reversible d
 
 - Q: Where are the answers really stored? → A: In the program's data folder, under the song's internal id, on both studio ways (read in the code,
   research.md section 1). The sentence of the ledger row was corrected for this reason (FR-003).
-- Q: What does "delete the song" mean, when the studio can't delete one? → A: Both real cases are named: removing it from the library, and deleting
-  its folder outside the studio (FR-001, SC-003).
+- Q: What does "delete the song" mean, when the studio can't delete one? → A: The sentence holds for both real cases, and both are tested: **Delete**
+  in the library, and deleting the song's folder outside the studio (FR-003, SC-003). The guide names both (FR-007).
 - Q: Does the sentence name the exact path? → A: No. The path depends on the system; the guide gives it (FR-007).
 - Q: Does the consent mention song batches? → A: No. A batch has its own approval (Edge Cases, MG-4397).
 
@@ -80,6 +80,7 @@ What the sentence says holds for each action of the studio that this consent cov
 - **FR-001**: The consent text for Claude Code MUST hold the sentence above exactly once, as its last sentence.
 - **FR-002**: Every other byte of the consent text MUST stay as it was.
 - **FR-003**: The sentence MUST be true for every action of the studio that asks for this consent: the tab **AI verbs** and a new song with AI.
+  "Delete the song" MUST hold for **Delete** in the library and for deleting the song's folder.
 - **FR-004**: A consent to the text without the sentence MUST ask again (through MG-4374).
 - **FR-005**: A refusal MUST start nothing, send nothing and store nothing.
 - **FR-006**: The text that is sent, the limits and the place where answers are stored MUST NOT change.
