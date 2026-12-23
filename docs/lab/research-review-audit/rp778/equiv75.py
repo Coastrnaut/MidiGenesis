@@ -439,6 +439,7 @@ def run(case, side):
         if side == "oldstats":  # the old analysis with today's stats.py: does a changed statistic explain a difference?
             put(W / "stats-now", "stats.py", data=(W / "new" / "stats.py").read_bytes())
             libs.append(W / "stats-now")
+            sys.modules["stats"] = load(libs[-1] / "stats.py", "stats")  # first, as corpus.py puts its own folder in front
         mod = load(lib / folder / "analysis.py", f"old_{case}", *libs)
         assert Path(mod.stats.__file__).parent == libs[-1]
         for k, v in (ctx.ov or {}).items():
