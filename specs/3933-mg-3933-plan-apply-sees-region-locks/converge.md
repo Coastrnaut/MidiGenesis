@@ -1,6 +1,6 @@
 # MG-3933: requirement by requirement
 
-Each row was judged by reading the code and the assertion. Whether the tests pass is in results.md.
+Each row was judged by reading the code and the assertion. Whether the tests pass is in C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3933-results.md.
 
 | Requirement | Code | Assertion read | Verdict |
 |---|---|---|---|
@@ -18,7 +18,7 @@ Each row was judged by reading the code and the assertion. Whether the tests pas
 | SC-002 | same | the second plan in the same two tests | met |
 | SC-003 | as FR-004 | `lockedBarsRefuseProposals`; in the window `tests/gui/test_composer_workbench.cpp:633` (comparisonNamesTheRegionLock) | met |
 | SC-004 | as FR-006, FR-007 | same tests | met |
-| SC-005 | none, it is about the tests | planted faults 3933a, 3933b and 3933c in results.md | met |
+| SC-005 | none, it is about the tests | planted faults 3933a, 3933b and 3933c in C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3933-results.md | met |
 | AC-1 | as FR-002, FR-003 | the ledger's case, bars 5 to 8 of one track, in the plan editor; one locked bar in the workbench | met |
 | AC-2 | as FR-004 | the three kinds in the shared code; in the window a chord proposal, Approve off, both forms | met. The velocity, transpose and phrase kinds run in the code that both forms share, not in the window |
 | AC-3 | as FR-005 | `lockDigestTracksLockedBars` | met |
