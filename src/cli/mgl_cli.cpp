@@ -1002,7 +1002,7 @@ int cmdTransitions(const Args& a) {
         }
         std::string name = pathToUtf8(f);
         std::replace(name.begin(), name.end(), '\\', '/');  // the same names on every platform
-        entries.push_back(mgl::transitionEntry(name, *text, gen::GeneratorRegistry::builtin()));
+        entries.push_back(mgl::transitionEntry(name, text.value(), gen::GeneratorRegistry::builtin()));
     }
     const std::string report = a.has("json") ? mgl::transitionReportJson(entries).dump(2) + "\n" : mgl::transitionReportText(entries);
     if (a.has("out")) return writeText(a.get("out"), report);

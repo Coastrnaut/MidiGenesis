@@ -1356,9 +1356,9 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::history() {
             if (p["rejected"].isObject()) {
                 const Json& rj = p["rejected"];
                 PlanRejectedTurn t;
-                t.turn = rj["turn"].asInt();
+                t.turn = static_cast<int>(rj["turn"].asInt());
                 for (const auto& c : rj["codes"].isArray() ? rj["codes"].asArray() : JsonArray{}) t.codes.push_back(c.asString());
-                t.droppedCodes = rj["codes_dropped"].asInt();
+                t.droppedCodes = static_cast<int>(rj["codes_dropped"].asInt());
                 if (rj["no_plan"].asBool()) {
                     t.availability = "no_plan";
                 } else {
@@ -1385,7 +1385,7 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::history() {
                 PlanRejectedTurn t;
                 t.turn = v.requests;
                 for (const auto& x : v.reasons) t.codes.push_back(x.code);
-                t.droppedCodes = p["reasons_dropped"].asInt();
+                t.droppedCodes = static_cast<int>(p["reasons_dropped"].asInt());
                 t.textHash = p[kLocalOnlyDraftField].asString();
                 if (t.textHash.empty()) {
                     t.availability = "no_plan";
