@@ -34,8 +34,8 @@ No person was asked. Each answer is the careful and reversible default.
   A comment that could not be checked has no labels and names no version (FR-014).
 - Q: What is a sentence compared with that names a track, but no bars and no section? → A (the lead, after research's rule): with nothing. It is not clear whether it means the whole song or
   one finding of that track, so it is "not checkable: track_without_place", and never compared with the value of the whole song without saying so (FR-016).
-- Q: Which spellings of a range of bars does the check read? (after the second independent reading; no person was asked) → A: "5-8" with a hyphen, a long dash or a minus sign, with or without
-  spaces around it, "5 to 8", "5 through 8", and "5 and 6" for two bars that follow each other. Language models often write the long dash. Before, only "5-8" and "5 to 8" were read and
+- Q: Which spellings of a range of bars does the check read? (after the second independent reading; no person was asked) → A: "5-8" with a hyphen or a minus sign, with or without
+  spaces around it, or a long dash (one as wide as the letter M only without spaces), "5 to 8", "5 through 8", and "5 and 6" for two bars that follow each other. Language models often write the long dash. Before, only "5-8" and "5 to 8" were read and
   every other spelling counted as bar 5 alone (FR-017).
 - Q: Is "bars 5 and 9" a range? → A: No. It names two single bars, and the bars between them were not meant. It is read as before, by its first bar. This is a known limit (Edge Cases).
 - Q: What about a model's comment that repeats the deviation of a finding instead of its value? → A (the lead): a known limit of this version. The model is sent the deviation and not the value.
@@ -127,7 +127,7 @@ A comment says "in the chorus" and gives no bars. Several findings can lie in th
 - A finding across two sections and a sentence that names only one of them: not supported, because the value was measured over both.
 - A range is written in another spelling (long dash, minus sign, spaces, "through", "and" between two bars that follow each other): read like "5-8". With wrong bars it is marked like any other.
 - A dash or "to" after a bar with a number that is no bar ("in bar 5 - 0.20 is measured"): the number is not read as the end of a range. A long dash with spaces that is as wide as a letter M ("bar 5 — 12 leaps") separates two parts of a sentence and is not read as a range either.
-- "Bars 5 and 9", "between bars 5 and 8", "bar 5 to bar 8": known limits. Only the first bar is read, and a second number after "and" is judged as a sentence of its own ("8." is unsupported: unknown_metric).
+- "Bars 5 and 9", "between bars 5 and 8", "bar 5 to bar 8": known limits. Only the first bar is read, and a second number after "and" is judged as a sentence of its own ("8." is unsupported: unknown_metric). When the bars stand first ("Between bars 5 and 8, ... is 0.20"), the second number is read as the value and the sentence is marked.
 - A comment that repeats the deviation of a finding ("deviates by 0.35 in bars 5-8"): a known limit. The model is sent the measure, the bars, the track and the deviation of a finding, but not its value. The check compares the number with the value and marks the sentence, although it is faithful.
 - The value of one track in a sentence that names the other before the word "track" ("the BASS track ... in bars 1-8"): a known limit. Only a name after the word is read, so the sentence is supported when its value fits a finding at these bars.
 - A sentence without a value that names one bar of a longer finding ("peaks in bar 6" for a finding over bars 5-8): contradicted with the reason `locator`, as FR-004 says.
@@ -156,7 +156,8 @@ A comment says "in the chorus" and gives no bars. Several findings can lie in th
   sentence with a value that names a section the song does not have. The command and the MCP tool show the reason.
 - **FR-016**: A sentence that names a track, but no bars and no section, MUST NOT be compared with a value of the whole song. When it gives a value, or says above or below the median, it MUST be
   not checkable with the reason `track_without_place`, and the source MUST say why.
-- **FR-017**: The check MUST read the same range of bars from every one of these spellings: two numbers with a hyphen, a long dash or a minus sign between them, with or without spaces; with "to" or "through"
+- **FR-017**: The check MUST read the same range of bars from every one of these spellings: two numbers with a hyphen or a minus sign between them, with or without spaces, or a long dash (one as wide as the
+  letter M only without spaces); with "to" or "through"
   between them; and with "and" between them when the second bar follows the first. The second number MUST NOT be read as the value of the sentence, and "and" MUST NOT cut such a sentence in two.
 
 ### Key Entities
