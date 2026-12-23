@@ -597,6 +597,11 @@ int modeMergeStale(const fs::path& dir) {
     const std::string beforeClash = song.head().revision.id.str();
     edit([](mg::Composition& c) { c.timeMap.setTempo(0, 110); });
     refused(seventh, beforeClash, "ws.merge.conflicts", "both changed the tempo (the song 110 bpm, the proposal 90 bpm)");
+    // MG-4156 SC-005: an accept against a head that has not moved since the proposal was made reports no check.
+    const std::string eighth = song.stage(dir, 0, "eighth");
+    r = accept(eighth, song.head().revision.id.str(), {});
+    EXPECT(r.code == 0 && r.result()["applied"].asBool() && !r.result()["stale_check"].isObject(),
+           "accept on an unmoved head reports no check " + describe(r));
     if (g_failures) return 1;
     std::printf("r6_studio_roles_check: OK merge_stale\n");
     return 0;
