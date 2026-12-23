@@ -24,7 +24,7 @@
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria (wrong in rechecks/round3-boxes-m.md: FR-013 had no scenario and no test; US1 scenario 5 and a test, not run yet, are added 2026-12-23, a reader judges it again)
+- [x] All functional requirements have clear acceptance criteria (right in the second reading of rechecks/round3-boxes-m.md, 2026-12-23: FR-013 has US1 scenario 5; its test previewShowsTheNamedRole is not built or run yet; first reading wrong: FR-013 had no scenario and no test)
 - [x] User scenarios cover primary flows (right, rechecks/round3-boxes-m.md: own export, foreign file, drum track, stored song)
 - [x] Feature meets measurable outcomes defined in Success Criteria (right as a text, no test run judged, rechecks/round3-boxes-m.md: FR-003 to SC-001, FR-009 to SC-002, FR-005 to SC-003, FR-010 to SC-004, FR-007 to SC-005, FR-014/015 to SC-006)
 - [x] No implementation details leak into specification (right, rechecks/round3-boxes-m.md: as the first box)

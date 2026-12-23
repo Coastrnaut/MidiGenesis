@@ -47,8 +47,8 @@ channel 1 got a drum role there, which no song workspace stores, so the imported
   gives no role there: the track keeps the melodic role that channel and instrument give, its notes and its channel stay
   as in the file, and the import message names it. It is not moved to channel 10 (that would change the song without the
   person asking, and the same notes sound different there), and the rule that a drum role needs channel 10 is not loosened.
-- Q: Do the command line and MCP imports (`midigenesis_ws import`, the MCP import) read roles from names? → A: No, they
-  keep `program_v1` (lead's standing decision: `program_v1` stays the default everywhere, `names_v2` only for a person's
+- Q: Do the command line and MCP imports (`midigenesis_ws import`, the MCP tool `chart.import_midi`) read roles from
+  names? → A: No: `midigenesis_ws import` keeps `program_v1`, and the chart import uses neither reading (contract) (lead's standing decision: `program_v1` stays the default everywhere, `names_v2` only for a person's
   own import in the studio). AC-1 of the ledger therefore holds for File > Import MIDI only.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -227,5 +227,5 @@ channels and roles.
   (the export then writes the role name). Tracks named otherwise (for example "MEL") keep today's reading; song marks
   remain the exact way to keep every role.
 - Turning song marks on by default is an owner decision outside this id.
-- The command line and MCP imports keep `program_v1` (Clarifications, 2026-12-23), so the same file can give other roles
+- The command line import keeps `program_v1` and the chart import uses neither reading (Clarifications, 2026-12-23), so the same file can give other roles
   there than in the studio window. The import preview gets its line about guessed roles through MG-3974.

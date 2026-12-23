@@ -18,14 +18,14 @@ mean the work is done. Every box starts open.
 ## Requirement Clarity
 
 - [x] CHK006 - Is "a name says a role" defined precisely: case, which spaces are trimmed, the allowed separators, the digit count? [Clarity, Spec §FR-003] (right, rechecks/round3-boxes-m.md: FR-003 A to Z only, spaces and tabs, one space, _ or -, 1 to 3 digits; FR-003 is the exact rule)
-- [ ] CHK007 - Is it explicit that short forms (ARP, MEL, KEYS) and role words inside longer names say nothing, with the reason? [Clarity, Spec §Clarifications, Edge Cases] (wrong in rechecks/round3-boxes-m.md: no reason for role words inside longer names; the text is corrected 2026-12-23, a reader judges it again)
+- [x] CHK007 - Is it explicit that short forms (ARP, MEL, KEYS) and role words inside longer names say nothing, with the reason? [Clarity, Spec §Clarifications, Edge Cases] (right in the second reading of rechecks/round3-boxes-m.md, 2026-12-23: Clarifications give the reason for short forms, Edge Cases bullet 1 the one for role words inside longer names; first reading wrong: the second reason was missing)
 - [x] CHK008 - Is the exact text of the message sentence given, with the order of the tracks and the form of track and role names? [Clarity, Spec §FR-007] (right, rechecks/round3-boxes-m.md: FR-007 exact sentence, track order, the name the song shows; Clarifications)
 - [x] CHK009 - Is "the file track name" distinguished from the song track name (the " chN" suffix, the readable-text cleaning) for matching and for the message? [Clarity, Spec §Edge Cases, §Clarifications] (right, rechecks/round3-boxes-m.md: FR-003 "as the file writes it, before the import adds chN"; FR-007 "the name the song shows")
 
 ## Requirement Consistency
 
 - [x] CHK010 - Is mark precedence stated the same way in the clarifications, FR-004, User Story 1 scenario 4 and the contract (mark kept, nothing said, track not listed)? [Consistency, Spec §FR-004] (right, rechecks/round3-boxes-m.md: Clarifications, FR-004, US1 AC4, contract step 1, the same)
-- [ ] CHK011 - Does the channel 10 rule agree between FR-005, User Story 3 and the contract, including percussion on channel 10? [Consistency, Spec §FR-005] (wrong in rechecks/round3-boxes-m.md: contract step 2 gave "Drums" on channel 1 the drum role; the text is corrected 2026-12-23, a reader judges it again)
+- [x] CHK011 - Does the channel 10 rule agree between FR-005, User Story 3 and the contract, including percussion on channel 10? [Consistency, Spec §FR-005] (right in the second reading of rechecks/round3-boxes-m.md, 2026-12-23: contract step 2, FR-005, US3, data-model.md and smf.cpp:1090-1092 give the same for channel 10 and for every other channel; first reading wrong: contract step 2 gave "Drums" on channel 1 the drum role)
 - [x] CHK012 - Are the frozen items in FR-011 consistent with the assumptions (export writes the role name for an unnamed track) and with the empty-lane reading kept as it is? [Consistency, Spec §FR-011, §Assumptions] (right, rechecks/round3-boxes-m.md: FR-011, Assumptions, Edge Cases, an empty lane keeps its reading)
 - [x] CHK013 - Do FR-002 and the readers list name the same single `names_v2` reader? [Consistency, Spec §FR-002, Contract §Readers] (right, rechecks/round3-boxes-m.md: contract, first row, the only `names_v2`)
 
@@ -50,5 +50,5 @@ mean the work is done. Every box starts open.
 ## Dependencies & Assumptions
 
 - [x] CHK023 - Is the hand-over to MG-3974 stated (what the list gives it, which surfaces it adds), with the lead's ruling named? [Dependency, Spec §Clarifications, §Assumptions] (right, rechecks/round3-boxes-m.md: Clarifications Q3 with the lead's ruling, FR-006, Assumptions)
-- [ ] CHK024 - Is the readers list (AC-4) complete enough to judge: every reader named with its purpose and reading, and a rule for readers not listed or added later? [Completeness, Contract §Readers] (wrong in rechecks/round3-boxes-m.md: the chart import reads the file itself and was not named; the text is corrected 2026-12-23, a reader judges it again)
+- [ ] CHK024 - Is the readers list (AC-4) complete enough to judge: every reader named with its purpose and reading, and a rule for readers not listed or added later? [Completeness, Contract §Readers] (wrong in rechecks/round3-boxes-m.md: the chart import reads the file itself and was not named; wrong again in its second reading: Clarifications and Assumptions still gave it `program_v1`; corrected again 2026-12-23, another reader judges it)
 - [x] CHK025 - Is the assumption that MidiGenesis's own exports carry role names justified, and is what happens to its tracks named otherwise stated? [Assumption, Spec §Assumptions] (right, rechecks/round3-boxes-m.md: Assumptions, when names are roles, and MEL keeps today's reading)
