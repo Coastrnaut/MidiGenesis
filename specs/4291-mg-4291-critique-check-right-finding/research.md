@@ -1,0 +1,47 @@
+# Research: The critique check compares a sentence with the right finding (MG-4291)
+
+## R1: Is the cause on main the one research suspected?
+
+- Decision: yes, with one addition. Read at 49800e2232 and measured with a build whose files in this area are the same.
+  - `critique_check_guard.cpp:122-134`: a finding keeps only the section of its first bar.
+  - `critique_check_guard.cpp:31-38`: before the matcher runs, facts in the named section are put first, but their value is not looked at and two of them keep their order.
+  - `critique_check_match.cpp:24-28, 73`: the matcher takes the first fact of the measure.
+  - `critique_check_match.cpp:86-89`: the bars only have to lie inside the section of that fact.
+  - Addition: in a song without sections no sentence about bars can be supported at all, because no section is found.
+- Measured on the 24 main songs: of the critic's 709 own sentences 243 are contradicted by number and 134 by place, the same counts as in E48. Moved to bars without the
+  finding, 197 of 709 are called supported.
+
+## R2: Equal bars or bars inside?
+
+- Decision: equal bars for a fact with bars.
+- Rationale: the value belongs to exactly this range. Research's rule for critiques says the same ("a bar range must match in full").
+- Alternatives considered: bars inside the finding. A value over a whole track would then support a sentence about any single bar.
+
+## R3: Several facts at one place
+
+- Decision: the first one whose value fits, else the first one at the place. The reason is then `number`.
+- Rationale: track findings of one measure all cover the same bars, so the place alone is not enough. A made-up song with two tracks shows it.
+- Alternatives considered: contradicted when more than one fits. Every sentence without a track name would be rejected.
+
+## R4: The track
+
+- Decision: the name of the track is compared only when some finding carries that name; the first word of both names is compared, without regard to case.
+- Rationale: the sentence splitter reads one word after "track". "The BASS track is ..." gives the word "is".
+- Alternatives considered: no track at all (a value of one track named for another would pass); refusal of unknown names (true sentences would be lost).
+
+## R5: What does the change of rule predict?
+
+- A model of the rule in Python, fed with the sentences as the current build splits them: 709 of 709 supported in three wordings (plain, with the track, the critic's own
+  text) and 0 of 709 supported after moving. This is a model, not a run of the changed program.
+
+## R6: Version and stored results
+
+- Decision: no version is raised. The check has no version of its rules; `mg.critique.check/1` and `mg.critique.match/1` name the form of the output, which stays.
+- Stored critiques hold their labels as text and are shown as stored. The recorded E48 calls are files that nothing writes again.
+- The frozen set holds at most one located fact for each song and measure (96 counted) and no bars, so its labels cannot change.
+
+## R7: The MCP tool
+
+- Decision: the facts given to the tool may hold `first_bar`, `last_bar` and `track`.
+- Rationale: the tool refuses unknown members, so the facts printed by the command could no longer be given to it.
+- Consequence: three lists that follow the tool's input change with it. They are ordinary goldens, not frozen records.
