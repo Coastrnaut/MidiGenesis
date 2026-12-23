@@ -10,8 +10,8 @@ version-1 formulas count, but sorts each into the findings or a new list of coun
 parts crossed and that is not parallel by part, and a leading tone followed by the same pitch, go to the counted places
 with a mark. Observations, metric values (src/analysis/metric_voice.cpp, untouched) and the reading of songs without
 these cases stay byte-for-byte the same. Readers that iterate the findings report only real ones without their own
-change; the report JSON gains a `counted` array only when it is non-empty; the theory check's text output gains one line
-per rule with counted places.
+change; the report JSON gains a `counted` array only when it is non-empty; the theory check's text output already prints the result
+document, so it shows the counted places without a code change.
 
 ## Technical Context
 
@@ -43,7 +43,7 @@ Post-design re-check: unchanged, PASS.
 
 | Reader | Change for it |
 |---|---|
-| src/cli/studio/studio_theory.cpp:286 (theory check, `metric.voice.*` rules) | fewer findings on songs with crossings or repeated leading tones; rule outcome follows the findings; JSON gains `counted` when non-empty; text gains the counted line (FR-010) |
+| src/cli/studio/studio_theory.cpp:286 (theory check, `metric.voice.*` rules) | fewer findings on songs with crossings or repeated leading tones; rule outcome follows the findings; JSON and text gain `counted` when non-empty (FR-010) |
 | src/workspace/merge_conflicts.cpp:304 (`voiceFindings`, merge's parallel_fifths/parallel_octaves) | no longer lists crossed parts as parallel; no code change |
 | src/analysis/voice_details.cpp:119 (`leadingToneUse`) | counts only reported unresolved leading tones; a repeated leading tone no longer counts in `applies`; no code change |
 | tests/r6/theory/voice/voice_consistency_check.cpp | invariant becomes (findings + counted) / observations == raw; the values in tests/r6/theory/voice/voice_metrics_baseline.json stay unchanged (SC-003 is measured against it) |
@@ -73,7 +73,6 @@ specs/4190-mg-4190-voice-findings-crossed-and-repeated/
 include/midigenesis/theory/checkers.h        MetricReport gains `counted` (CountedPlace list)
 src/analysis/metric_voice_findings.cpp       sort counted instances into findings or counted places
 src/theory/checkers_voice.cpp                reportToJson writes `counted` only when non-empty
-src/cli/studio/studio_theory.cpp             text output: counted line per rule
 tests/r6/theory/voice/                       new check of the four cases; consistency invariant updated
 tests/r6/theory/cli/                         theory check on the person's way (song files) for AC-1..AC-3
 ```

@@ -21,7 +21,7 @@ in the source, never defined in a build of record; a plant run adds the `#define
 
 - [ ] T005 [US1] src/analysis/metric_voice_findings.cpp parallel loop: for a pair that the v1 rule counts as parallel, find the single track sounding each of x[i], x[j], y[i], y[j] (tracksSounding); when x[i] and y[j] are sounded by one track P and x[j] and y[i] by another track Q (P != Q, each pitch by exactly one track), judge by part with the v2 rule (both parts move the same way and (Q - P) mod 12 is 0 or 7 at both onsets); not parallel by part: push to `counted` with mark "crossed_parts" (same rule id, place, tracks, witness plus "crossed": true); otherwise a finding as today (FR-002, FR-003, research R1-R2). Planted switch MG_PLANT_4190_CROSS: skip the check (the present reading)
 - [ ] T006 [P] [US1] tests/r6/theory/voice/mg4190_findings_check.cpp (mg_core_tests, MG_TEST_MAIN): synthetic songs built in code: (a) C4 to A4 against G4 to D4 (two tracks): 0 parallel-fifths findings, 1 counted "crossed_parts" naming both tracks; (b) C4 to D4 against G4 to A4: 1 finding as today; (c) a crossing still parallel by part (an octave through a crossing): a finding; (d) one track holding both pitches of (a): a finding as today; observations equal on all four with and without the change (computed from computeVoiceMetrics raw values); register backlog.mg_4190.ac01_crossed_parts and backlog.mg_4190.ac03_true_parallels in tests/core/CMakeLists.txt
-- [ ] T007 [US1] tests/cli/ws_provider/test_mg4190_theory_check_cli.cpp (mg_qt_tests, in process through wscli::run, QTemporaryDir): write song (a) as a MIDI file, run `studio theory check --input FILE --rules metric.voice.parallel_fifths --json`: rule outcome "clean", `families.metric.findings` empty, `families.metric.counted` one entry with mark "crossed_parts"; text output has the counted line (FR-010); song (b): outcome "findings" (AC-3 on the person's way); register backlog.mg_4190.ac01_theory_check in tests/cli/CMakeLists.txt
+- [ ] T007 [US1] tests/cli/ws_provider/test_mg4190_theory_check_cli.cpp (mg_qt_tests, in process through wscli::run, QTemporaryDir): write song (a) as a MIDI file, run `studio theory check --input FILE --rules metric.voice.parallel_fifths --json`: rule outcome "clean", `families.metric.findings` empty, `families.metric.counted` one entry with mark "crossed_parts"; the text output (without --json) holds `counted` and `crossed_parts` (FR-010); song (b): outcome "findings" (AC-3 on the person's way); register backlog.mg_4190.ac01_theory_check in tests/cli/CMakeLists.txt
 
 ## Phase 4: User Story 2 - a repeated leading tone that resolves (P1)
 
@@ -42,7 +42,7 @@ in the source, never defined in a build of record; a plant run adds the `#define
 
 ## Phase 6: Polish
 
-- [ ] T014 src/cli/studio/studio_theory.cpp: the text output's counted line per rule (contracts/metric-report.md); docs/cli/README.md theory check row names `counted`
+- [ ] T014 docs/cli/README.md: the theory check row names the `counted` list (the text output prints the result document, so no code change in src/cli/studio/studio_theory.cpp)
 - [ ] T015 Build only the targets (mg_core_tests mg_qt_tests midigenesis_ws), run `^backlog\.mg_4190\.` and the plan table's tests; plant each switch once (MG_PLANT_4190_CROSS, MG_PLANT_4190_REPEAT, MG_PLANT_4190_DROP) and record the failing tests
 
 ## Dependencies

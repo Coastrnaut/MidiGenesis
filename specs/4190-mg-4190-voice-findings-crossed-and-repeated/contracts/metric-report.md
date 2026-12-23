@@ -11,7 +11,6 @@
 
 Rule outcome: `findings` when the rule has at least one finding, else `clean` (counted places do not count).
 
-Text output: for each rule with counted places, one line
-`<rule id>: <n> counted place(s) not reported (<mark>: <n>, ...)`.
+Text output: unchanged form (the `ok` line, then the result document), so the counted places appear in it.
 
 Exit codes unchanged.

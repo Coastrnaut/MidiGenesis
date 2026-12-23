@@ -20,7 +20,7 @@ Autonomous run: each answer is the recommended option, recorded as a reversible 
 - Q: Does the check's output always carry the list of counted places, or only when there are some? -> A: Only when there are some (FR-007), so the output of songs without these cases is byte-for-byte as before.
 - Q: Do repeated sevenths (the seventh rule of voice.unresolved_tendency) get the same treatment here? -> A: No; out of scope, as the ledger names leading tones only (Assumptions).
 - Q: Do the branch merge's voice findings and the voice details' leading-tone use change with the findings? -> A: Yes, through FR-006 without their own change; the plan lists them and what changes for each (FR-008).
-- Q: What does the check's text output say about counted places? -> A: One line per rule with the number of counted places not reported and their marks (FR-010); the places themselves are in the JSON output.
+- Q: What does the check's text output say about counted places? -> A: The text output of studio commands prints the result document after the `ok` line, so the counted places appear there as in the JSON output (FR-010); no separate line is added, so the text of songs without counted places stays the same.
 
 ## Background
 
@@ -141,7 +141,7 @@ counted places together still give each version-1 value.
   counted places beside the findings, each with its rule id, place, parts and mark), so that every reader that reports
   findings (the studio theory check, the merge's voice findings, the voice details' leading-tone use) reports only
   real ones without its own change, and the counted places remain visible for tracing the version-1 values.
-- **FR-010**: The check's text output MUST say, per rule, how many counted places were not reported and with which marks.
+- **FR-010**: The check's text output MUST show the counted places (it prints the result document, which holds them).
 - **FR-007**: A reading without counted places MUST be written exactly as before (no new empty field), so stored
   readings and their hashes of songs without these cases do not change.
 - **FR-008**: Before the change, every reader of the reading and every recorded result or fixture that stores it MUST
