@@ -67,3 +67,10 @@ MVP = US1 (the overwrite fault). US2 guards stored albums, US3-US4 are the shown
 - [X] T018 The album panel list and `midigenesis_ws album show` give the song's values and name a difference from the plan (album::trackValuesText over AlbumService::planEntries: an older album reads its song, else "planned"); `midigenesis_ws album add-track` and the panel's message name the plan entry, in src/gui/album_panel.cpp and src/cli_ws/ws_cli.cpp; written, not yet compiled
 - [X] T019 Tests: gui.album_panel.song_values (tests/gui/test_album_panel.cpp, registered in tests/qt/CMakeLists.txt) and the album stage check in cli.auto_album_saves_album, each with the display from before as planted fault; written, not yet run
 - [ ] T020 Run `^gui\.album_panel\.|^cli\.auto_album_saves_album$|^cli\.studio\.album_planned_` on the next shared build and record the results
+
+## Phase 10: Research reading 2 (2026-12-22, round2-read-research.md, last section)
+
+- [X] T021 album::albumCannotHold; `studio auto album` leaves such song values out and names the track once (AlbumStored.notes, album.notes, a warning); planEntryWith and `album stage` read that track's song values from the song with the stored values as its plan, in src/composer/album.cpp, src/composer/autonomous_album.cpp, src/cli/studio/studio_auto.cpp and src/cli/studio/studio_album_stage.cpp; written, not yet compiled
+- [X] T022 measuredReadings without a plan's KEY: the score's declared key, then the song key, then the track's key, marked key_source planned when a plan is there, in src/composer/album.cpp; written, not yet compiled
+- [X] T023 Test cli.album_song_values_hold (tests/cli/studio/auto_album/album_song_values_hold.cmake, registered in tests/cli/CMakeLists.txt) with the planted faults the unchecked values and the planned key as measured; written, not yet run
+- [ ] T024 Run `^cli\.album_song_values_hold$|^cli\.auto_album_|^album\.stage_contract$|cli\.studio\.album_` on the next shared build and record the results

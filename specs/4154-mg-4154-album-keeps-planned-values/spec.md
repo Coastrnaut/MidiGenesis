@@ -91,6 +91,14 @@ the plan, stores 114 as the song's value, and the add-track result says: tempo 1
 
 ### Edge Cases
 
+- A song whose key or tempo an album cannot hold (a plan in E_HARMONIC_MINOR, a TEMPO of 320; an album holds nine modes
+  and 20..300 BPM; research reading 2, 2026-12-22): `studio auto album` stores no song values for that track and
+  finishes as before, saying so once for that track (result.album.notes and a warning); no value is rounded or replaced.
+  Lists and `album stage` then read that track's song values from the song and show the stored values as its plan.
+- A song without a plan in a planned slot is read with the key its score declares, then its stored song key, then the
+  track's key; that last one is marked `key_source: planned` when a plan is there, so `album order`, `album arc` and
+  `album sequence` never call the planned key measured. Older albums and readings keep their bytes (the field is written
+  only then).
 - A track that is new to the album (no planned slot before): its planned values are the song's (there was no plan);
   the song values are stored too, so later views do not call the plan unknown.
 - Energy: the song's energy is an estimate from its plan (sections without ENERGY count 0.5); it is stored and shown
