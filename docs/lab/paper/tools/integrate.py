@@ -362,6 +362,12 @@ def search_text(record, claim):
             f"(full record: evidence/literature/{claim}.json)")
 
 
+def lost_references(old, new):
+    """Keys of the BibTeX entries that are in the text `old` and not in `new` (RP-780: 11 were typed into the page)."""
+    entry = re.compile(r"(?m)^@\w+\{([^,\s]+),")
+    return sorted(set(entry.findall(old)) - set(entry.findall(new)))
+
+
 def main():
     rev, rclaims, missed = load_reviews()
     field_problems = []
@@ -435,11 +441,15 @@ def main():
                         l["review"].get("directness") or l["directness_worker"], l["review"].get("reviewer"),
                         l["review"].get("verdict"), l["counted"]])
 
+    bib = "".join(bibtex(works[k], keys[k]) + "\n" for k in sorted(used, key=lambda k: keys[k]))
+    with open("bibliography-extra.bib", encoding="utf-8") as extra:  # entries written by hand, kept on every rebuild
+        bib += extra.read()
+    lost = lost_references(open("bibliography.bib", encoding="utf-8").read(), bib)
+    if lost:
+        sys.exit("bibliography.bib not written: it holds references that the rebuild would drop; copy them to "
+                 "bibliography-extra.bib or remove them by hand: " + ", ".join(lost))
     with open("bibliography.bib", "w", encoding="utf-8") as f:
-        for k in sorted(used, key=lambda k: keys[k]):
-            f.write(bibtex(works[k], keys[k]) + "\n")
-        with open("bibliography-extra.bib", encoding="utf-8") as extra:  # entries written by hand, kept on every rebuild
-            f.write(extra.read())
+        f.write(bib)
 
     with open("search-log.jsonl", "w", encoding="utf-8") as out:
         for p in sorted(glob.glob("evidence/literature/search-log-C*.jsonl")):
@@ -473,7 +483,7 @@ def main():
                 lines.append(f"- {r['id']} contrary: {x.get('title') or x.get('work_key')} ({x.get('locator', '')}): "
                              f"{x.get('finding', '')} Bearing: {x.get('bearing', '')}")
         for m in missed.get(c["id"], []):
-            lines.append(f"- Missed by worker (reviewer): {json.dumps(m, ensure_ascii=False)[:400]}")
+            lines.append(f"- Missed by worker (reviewer): {json.dumps(m, ensure_ascii=False)}")
         lines.append("")
     lines += write_redteam_outputs(sides)
     open("counterarguments.md", "w", encoding="utf-8").write("\n".join(lines))

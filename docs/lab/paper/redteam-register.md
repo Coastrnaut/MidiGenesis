@@ -8,7 +8,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (132 items): a 9, b 49, c 70, d 5 (combined 1); no answer_type 0
 - Review-response answers (2 items): a 0, b 0, c 2, d 0; no answer_type 0
 - Claim-level CL- items (19): a 2, b 8, c 8, d 1; no answer_type 0
-- wording_log entries: 115
+- wording_log entries: 116
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -132,11 +132,11 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 
 ## C04
 
-- Contrary entries: 35 (claim 0, reason 35, displaced 0); named in a review file: 23; removed_contrary: 0
+- Contrary entries: 36 (claim 0, reason 36, displaced 0); named in a review file: 23; removed_contrary: 0
 - Red-team answers (53 items): a 0, b 20, c 29, d 4; no answer_type 0
 - Review-response answers (26 items): a 0, b 9, c 17, d 0; no answer_type 0
 - Claim-level CL- items (3): a 0, b 1, c 2, d 0; no answer_type 0
-- wording_log entries: 146
+- wording_log entries: 147
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -152,6 +152,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C04-R1 | PACE: More Agents, More Samples, or More Thinking? Untangling Coordination, Ensembling, and Test-Time Compute in Multi-Agent LLMs (openalex:w7233915691) | - | reviewed | none |
 | reason | C04-R1 | SAFEdit: Does Multi-Agent Decomposition Resolve the Reliability Challenges of Instructed Code Editing? (arxiv:2604.25737) | mixed | unreviewed | none |
 | reason | C04-R1 | At Equal Inference Cost, Multi-Agent Structure Does Not Beat a Single Frozen Agent (arxiv:2609.04217) | - | reviewed | review-round20-wrap.json |
+| reason | C04-R1 | A Strong Harness Narrows the Model Gap: A Comparative Evaluation for Legislative Document-to-XML Conversion (arxiv:2610.19999) | - | unreviewed | none |
 | reason | C04-R2 | Why Do Multi-Agent LLM Systems Fail? (doi:10.52202/085713-4082) | - | - | review-round4-C04.json, review-round5-C04.json |
 | reason | C04-R2 | Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinking Token Budgets (arxiv:2604.02460) | - | - | none |
 | reason | C04-R2 | From Spark to Fire: Modeling and Mitigating Error Cascades in LLM-Based Multi-Agent Collaboration (arxiv:2603.04474) | - | - | review-round4-C04.json, review-round5-C04.json |
@@ -226,7 +227,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (74 items): a 4, b 22, c 48, d 0; no answer_type 0
 - Review-response answers (2 items): a 0, b 0, c 2, d 0; no answer_type 0
 - Claim-level CL- items (8): a 0, b 3, c 5, d 0; no answer_type 0
-- wording_log entries: 127
+- wording_log entries: 129
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -268,7 +269,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (70 items): a 2, b 20, c 44, d 4; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (18): a 0, b 8, c 9, d 1; no answer_type 0
-- wording_log entries: 104
+- wording_log entries: 105
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -311,7 +312,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (49 items): a 1, b 25, c 22, d 2 (combined 1); no answer_type 0
 - Review-response answers (8 items): a 0, b 5, c 3, d 0; no answer_type 0
 - Claim-level CL- items (3): a 0, b 2, c 1, d 0; no answer_type 0
-- wording_log entries: 101
+- wording_log entries: 103
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -496,7 +497,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (61 items): a 7, b 21, c 33, d 0; no answer_type 0
 - Review-response answers (14 items): a 0, b 1, c 13, d 0; no answer_type 0
 - Claim-level CL- items (5): a 0, b 2, c 3, d 0; no answer_type 0
-- wording_log entries: 129
+- wording_log entries: 130
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -588,7 +589,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (83 items): a 1, b 20, c 61, d 1; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (7): a 0, b 3, c 4, d 0; no answer_type 0
-- wording_log entries: 94
+- wording_log entries: 95
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|

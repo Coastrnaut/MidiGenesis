@@ -485,7 +485,7 @@
   {
    "id": "C07-R2",
    "text": "Because atomic commit avoids partial changes.",
-   "revised_text": "Because atomic commit, as designed, applies all of a proposal or none of it, a refused or failed proposal is never written to the committed store and previously accepted state stays unchanged (former R4, now a corollary). This is a design property: MidiGenesis implements it in memory and on a SQLite-backed save path that no paper experiment has crash-tested, storage studies find such update protocols commonly broken in mature systems, so crash-time atomicity is not claimed, and effects outside the store are not covered. The evidence is thin: one counted link is direct (an LLM music editor, in memory), and the other four are database background from outside music.",
+   "revised_text": "Because atomic commit, as designed, applies all of a proposal or none of it, a refused or failed proposal is never written to the committed store and previously accepted state stays unchanged (former R4, now a corollary). This is a design property: MidiGenesis implements it in memory and on a SQLite-backed save path that E08 tested by killing the process (595 of 1,000 histories, no accepted version lost) but not by a power cut or a failed flush, storage studies find such update protocols commonly broken in mature systems, so crash-time atomicity is not claimed, and effects outside the store are not covered. The evidence is thin: one counted link is direct (an LLM music editor, in memory), and the other four are database background from outside music.",
    "status": "conceded to a design property (red team RP-144); absorbs former R4",
    "links": [
     {

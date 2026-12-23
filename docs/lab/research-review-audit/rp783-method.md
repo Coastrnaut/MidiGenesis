@@ -242,3 +242,9 @@ Order for the lead: the 11 entries, the C07 sentence, the patch, then one rebuil
 - The matching of phrases compares each repeat with the first one only, not every pair as in Dai2020automatic. The search is otherwise exact.
 - I read the passages named here, not the whole papers. The 79% and 92% figures of Dai2022what and Dai2020automatic are theirs, not checked.
 - No one listened to anything.
+
+## 6. Second reading by the research lead (2026-12-23, 05:44 EST)
+
+- Both scripts were run again: the same numbers. The three theme sentences were read in the code. The two verdicts are accepted: neither the border finder nor the notation is proposed for building.
+- **RP-780 is repaired, in the order of section 4:** the 11 references stand in `bibliography-extra.bib`, C07-R2 has the sentence of the page, the limit of 400 is gone, and the pages were built once. The outline did not change and all 338 references are kept.
+- The tool now stops when a rebuild would drop a reference. The self-test plants one.

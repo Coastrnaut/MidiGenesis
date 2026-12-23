@@ -9,6 +9,12 @@ import build_sources  # noqa: E402
 import integrate  # noqa: E402
 
 
+def test_lost_references():
+    old = "@misc{Lee2024a,\n  title = {A}\n}\n@article{Li2025b,\n  title = {B}\n}\n"
+    assert integrate.lost_references(old, old) == []
+    assert integrate.lost_references(old, old.split("@article")[0]) == ["Li2025b"]  # planted: typed into the page only
+
+
 def test_link_fields():
     good = {"music_domain": False, "version": "published"}
     assert integrate.link_problems(good) == []
@@ -80,6 +86,7 @@ def main():
     test_cited_only()
     test_version_in_notes()
     test_unrelated_locator()
+    test_lost_references()
     test_link_fields()
     test_search_text()
     d = {
