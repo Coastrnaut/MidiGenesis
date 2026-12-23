@@ -3,7 +3,7 @@
 // programs. The scoring tools keep the plain reader, so their results stay repeatable. Contract:
 // specs/2234-mg-2234-song-import-musician-create-cap-0593/contracts/song-open.md.
 #include <cstdint>
-#include <iosfwd>
+#include <ostream>
 #include <string>
 #include <vector>
 
