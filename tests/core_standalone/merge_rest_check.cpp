@@ -9,6 +9,7 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/document_bridge.h"

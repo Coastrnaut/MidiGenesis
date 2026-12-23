@@ -4,7 +4,12 @@
 #include <algorithm>
 #include <functional>
 #include <map>
+#include <optional>
 #include <set>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
 
 #include "midigenesis/core/engine_record.h"
 #include "midigenesis/core/json.h"

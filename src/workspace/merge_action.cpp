@@ -4,7 +4,11 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdint>
+#include <map>
+#include <optional>
 #include <set>
+#include <string>
+#include <utility>
 
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/document_bridge.h"
