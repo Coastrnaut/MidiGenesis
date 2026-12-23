@@ -100,7 +100,7 @@ an older version answer as without damage, and `song.info` names the damage.
 - **FR-001**: When started with `--grant-propose` or `--grant-merge`, the server MUST run the same check of the song's
   stored data that `midigenesis_ws` runs before a write, once at start, before any tool can be called.
 - **FR-002**: When that check fails, the server MUST still start, and every tool that would write to the song
-  (`song.propose`, `song.propose_change`, `song.merge`, `song.promote` and any other tool of the write class) MUST be
+  (`song.propose`, `song.compose_draft`, `song.merge`, `song.promote` and any other tool of the write class) MUST be
   refused with an error reply whose text is the code and the words that `midigenesis_ws` gives for the same song, then
   "Nothing was run."; nothing is stored, merged or deleted.
 - **FR-003**: Each writing tool MUST recheck before it writes, so that damage found after start refuses from then on.

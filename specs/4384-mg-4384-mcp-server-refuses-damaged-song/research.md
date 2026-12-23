@@ -20,7 +20,7 @@
 ## R3 Which tools are refused
 
 - Decision: tools named `song.*` whose side effect is `candidate_write` or `project_mutation` (song.propose,
-  song.propose_change, song.compose_draft, song.merge, song.promote), checked in the server before the tool runs.
+  song.compose_draft, song.merge, song.promote), checked in the server before the tool runs.
 - Rationale: they are the ones that reach the song's store. Other candidate tools write in-memory sessions, not the song.
   The guarded store (R4) is the backstop for any write the list misses.
 
