@@ -43,3 +43,8 @@ T001 and T002 first; US1, US2 and US3 share src/composer/brief.cpp and the check
 ## Implementation strategy
 
 First delivery: US1 (the refused styles). Then the refusal text, then the one list.
+
+## Phase 7: Convergence
+
+- [ ] T014 Add the rows of composer.brief_genre_*, cli.brief_genre and cli.brief_genre_planted to tests/test-audit.tsv (test_audit.cmake -DBLESS=ON after the build) per plan: Testing (partial)
+- [ ] T015 Run the targeted tests and the planted runs from the batch Q try build and record their summary lines per SC-001..SC-005 (partial)
