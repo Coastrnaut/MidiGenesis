@@ -78,3 +78,11 @@ Story 1 alone is the smallest delivery: it covers every billed request. Stories 
   once the file is back) and that a file deleted while the studio is open stops nobody before the next load, in
   tests/gui/test_mg4286_every_page_account.cpp per FR-004 and Edge Cases (partial)
 - [ ] T016 `replaced_key_is_used` also covers the batch and Retry in tests/gui/test_mg4286_every_page_account.cpp per SC-004 (partial)
+
+## Phase 8: Repair after the independent reading
+
+- [ ] T017 [US3] Red test `replace_keeps_other_settings` (a limit lowered and a model changed while the page is open), in a commit of its
+  own, in tests/gui/test_mg4286_every_page_account.cpp per FR-006 and US3/AC4
+- [ ] T018 [US3] Replace key saves the settings as just read with only the account changed, in src/gui/ai_settings_page.h and
+  src/gui/ai_settings_page.cpp per FR-006
+- [ ] T019 Planted fault C:/GIT/MidiGenesis-tmp/spec-handover/planted-4286-replace-old-copy.patch makes `replace_keeps_other_settings` fail

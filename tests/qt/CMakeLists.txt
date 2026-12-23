@@ -1602,7 +1602,8 @@ if(MIDIGENESIS_BUILD_QT)
     # (tests/gui/test_mg4286_every_page_account.cpp, offscreen, invented keys, MOCK adapter and a stand-in on 127.0.0.1).
     foreach(_ea "compose_refused;composeRefused" "session_refused;sessionRefused" "status_check_refused;statusCheckRefused" "batch_refused;batchRefused"
                 "batch_results_refused;batchResultsRefused" "retry_refused;retryRefused" "retry_uses_chosen_account;retryUsesChosenAccount"
-                "removed_stored_key_refused;removedStoredKeyRefused" "rejected_accounts_refused;rejectedAccountsRefused" "replaced_key_is_used;replacedKeyIsUsed" "chosen_account_used;chosenAccountUsed")
+                "removed_stored_key_refused;removedStoredKeyRefused" "rejected_accounts_refused;rejectedAccountsRefused" "replaced_key_is_used;replacedKeyIsUsed"
+                "replace_keeps_other_settings;replaceKeepsOtherSettings" "chosen_account_used;chosenAccountUsed")
         list(GET _ea 0 _ea_name)
         list(GET _ea 1 _ea_slot)
         add_test(NAME backlog.mg_4286.${_ea_name} COMMAND mg_studio_tests test_mg4286_every_page_account ${_ea_slot})

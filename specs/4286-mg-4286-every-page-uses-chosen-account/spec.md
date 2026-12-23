@@ -56,6 +56,8 @@ does; a MOCK model and a stand-in server on this computer note whose key each re
    account of the file is used either.
 7. **Given** no account was picked and the key file is missing, **When** any of these pages is used, **Then** the refusal names
    the file's first account.
+8. **Given** the chosen account cannot be used and another key is stored, **When** the person looks at the Models panel or at the
+   Provider studio, **Then** neither shows another key as the active one, and the Models panel says "Active key: none".
 
 ---
 
@@ -97,6 +99,8 @@ from now on, and it is.
    the earlier choice stays.
 3. **Given** the person chose another account in the Models panel while AI settings is open, **When** they change any other
    setting there, **Then** the account choice stays as they made it.
+4. **Given** a loaded key file and the person lowered the requests per session or chose another model in the Models panel while AI
+   settings is open, **When** they press Replace key, **Then** only the account changes; the lower limit and the model stay.
 
 ### Edge Cases
 
@@ -109,7 +113,8 @@ from now on, and it is.
   part of the key file amendment.
 - The key file disappears while the studio is open: the accounts already loaded stay usable until the file is loaded again or
   the studio starts anew.
-- Test in the Models panel checks a key on purpose and names it: stays as it is.
+- "Test key" in AI settings checks the stored key on purpose, whichever account is chosen, and says that it is the stored key: stays
+  as it is.
 
 ## Requirements *(mandatory)*
 
@@ -131,7 +136,8 @@ from now on, and it is.
   and announce the refusal of FR-003. It MUST NOT say that Claude refused a key when nobody was asked.
 - **FR-006**: A stored key from Replace key MUST become the chosen account when a key file or an account is chosen. The page
   MUST say that this key is used from now on and MUST name the key file whose accounts are no longer used. A refused or failed
-  save MUST leave the choice as it was.
+  save MUST leave the choice as it was. Replace key MUST NOT change any other provider setting: a limit, model or provider
+  changed elsewhere since the page was opened stays.
 - **FR-007**: A change of another setting in AI settings MUST NOT change the chosen account or the key file.
 - **FR-008**: The Models panel and the Provider studio MUST NOT show another key as the active one while the chosen account
   cannot be used.
@@ -158,7 +164,10 @@ from now on, and it is.
 
 ## Assumptions
 
-- The rule and the sentence are those of MG-4281; this feature applies them to the remaining pages.
+- The rule and the sentence are those of MG-4281; this feature applies them to the remaining pages. The Create page and the AI verb
+  panel follow the rule since MG-4281 and are not changed.
+- The other saves of AI settings (pinned model, local connection) still write the page's own older copy of the limits, the model and
+  the provider. That is older than this feature, is not repaired here and is reported.
 - The e-mail address of the account may be shown to the person: the Models panel shows it already.
 - The Claude Code routes use the person's subscription and have their own guard; they are not changed.
 - Public pages that name this behaviour: the AI composer guide ("Which key is used", Retry in "Connection status", "AI settings

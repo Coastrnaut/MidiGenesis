@@ -7,6 +7,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QToolButton>
 #include <QtTest>
 
@@ -138,6 +139,7 @@ private slots:
     void removedStoredKeyRefused();
     void rejectedAccountsRefused();
     void replacedKeyIsUsed();
+    void replaceKeepsOtherSettings();
     void chosenAccountUsed();
 };
 
@@ -324,6 +326,31 @@ void TestMg4286EveryPageAccount::replacedKeyIsUsed() {
     QCOMPARE(ownersAt(s.server), QStringList{kPasted});
     QString retry;
     QCOMPARE(pressRetry(s, &retry), QStringList{kPasted});
+}
+
+// AI settings > Replace key after a change in the Models panel: only the account changes, the lower limit and the model stay.
+void TestMg4286EveryPageAccount::replaceKeepsOtherSettings() {
+    StudioWindow s;
+    s.open(twoAccounts(kBob));
+    if (QTest::currentTestFailed()) return;
+    auto* limit = s.w->models()->findChild<QSpinBox*>("providerMaxRequests");
+    QVERIFY(limit);
+    limit->setValue(50);
+    AiSettingsPage* page = aiSettings(s);  // reads the settings now and lives as long as the window
+    QVERIFY(page);
+    QCOMPARE(page->settings().limits.maxRequestsPerSession, 50);
+    limit->setValue(3);
+    QVERIFY(s.w->models()->setProviderModel(QStringLiteral("claude-other-model")));
+    QCOMPARE(s.stored().limits.maxRequestsPerSession, 3);
+
+    QVERIFY(replaceKey(*page, keyOf(kPasted)).contains("from now on"));
+    QCOMPARE(s.stored().selectedAccount, kCredentialManager);
+    QCOMPARE(s.stored().limits.maxRequestsPerSession, 3);
+    QCOMPARE(s.stored().claudeModel, QStringLiteral("claude-other-model"));
+    // The Models panel and this page go on with the same values.
+    QCOMPARE(limit->value(), 3);
+    QCOMPARE(s.w->models()->providerSettings().limits.maxRequestsPerSession, 3);
+    QCOMPARE(page->settings().limits.maxRequestsPerSession, 3);
 }
 
 // Control: with a usable choice every page sends with that account's key, also after a switch.
