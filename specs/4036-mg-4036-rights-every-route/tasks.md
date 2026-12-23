@@ -28,7 +28,7 @@ nothing; the lead's combined build runs them.
 ## Phase 3: Tests per way
 
 - [ ] T015 [P] [US2] `core.send_rights` MG-4036 cases (tests/ai/send_rights_check.cpp). Planted: `covers` ignoring songKey fails "grant for A covers B".
-- [ ] T016 [P] [US1] tests/gui/test_send_rights_routes.cpp (`test_send_rights_routes`): chain refuses (adapter 0 calls), covered passes once, own text unchanged (US4); gate with persistent grant gives `consent.rights_required` (US3); W2 and W3 No/Yes. Planted: chain check removed; W2 material not copied; W3 tag removed.
+- [ ] T016 [P] [US1] tests/gui/test_send_rights_routes.cpp (`test_send_rights_routes`): chain refuses (adapter 0 calls), covered passes once, own text unchanged (US4); gate with persistent grant gives `consent.rights_required` (US3); W2 and W3 No/Yes; W2 with an unwritable data folder gives `send.rights_record_failed` and 0 calls (FR-009). Planted: chain check removed; W2 material not copied; W3 tag removed.
 - [ ] T017 [P] [US1] `cli.studio_critique.local_qwen` case 7 (critique_local_ws_check.cpp): imported without flag exit 8, zero connections; with flag one request. Planted: flag check removed.
 - [ ] T018 [P] [US1] `cli.ws_mcp_send_rights` (tests/cli/ws_mcp_send_rights.cmake): imported song exits 2 without the flag; starts with it. Planted: own song needs no flag.
 - [ ] T019 [P] Privacy line widened (include/midigenesis/ai/privacy_summary.h); `backlog.mg2356.ac01/ac02`.

@@ -178,8 +178,10 @@ nothing is sent later by itself.
 - **FR-002**: A song is imported material when its `source` is `smf-import`, `song-text-import` or any other non-empty
   value; only a song with no `source` is the person's own.
 - **FR-003**: One shared rule MUST decide every send: own material passes; imported material passes only when this run
-  holds a confirmation for the same song identity, origin and statement version, or when the request carries an MG-3449
-  per-send confirmation for its own request text. Anything else is refused with `send.rights_unconfirmed`.
+  holds a confirmation for the same song identity, origin and statement version. The AI action transports (W1) apply
+  the same rule with their MG-3449 per-send confirmation for the request's own text (checkSend) before their route,
+  so their chain requests are declared "checked by" that transport (FR-011). Anything else is refused with
+  `send.rights_unconfirmed`.
 - **FR-004**: The provider chain that every real connection uses MUST apply the rule of FR-003 before its first layer,
   so no adapter, budget, journal or consent layer runs for a refused request.
 - **FR-005**: The consent gate MUST refuse an imported request without a song confirmation with
