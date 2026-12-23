@@ -122,7 +122,7 @@ bool keepFlippedKey(const KeySignature& asked, const Composition& before, const 
     keyCheck = std::move(k);
     if (kept)
         warning = "the key estimate moved from " + estimateText(vb) + " to " + estimateText(va) + ", but the declared key " + declaredText(after) +
-                  " is unchanged and the share of note time in " + keyName(asked) + " went from " + shareText(sb) + " to " + shareText(sa) +
+                  (sameDeclared ? " is unchanged" : " is now the asked key") + " and the share of note time in " + keyName(asked) + " went from " + shareText(sb) + " to " + shareText(sa) +
                   "; the edit is kept";
     return kept;
 }

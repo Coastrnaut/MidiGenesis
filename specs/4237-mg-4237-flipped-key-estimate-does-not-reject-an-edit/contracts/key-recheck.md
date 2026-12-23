@@ -15,7 +15,8 @@ IterationOptions.keyRecheck = ScaleShareV2;   LoopOptions.keyRecheck = ScaleShar
 - Under `ScaleShareV2` only the key field can differ, and only when the estimate met the asked key before and not after
   (status table in data-model.md). Then `key_check` is set; `warnings` holds one line when the outcome is `warning`.
 - Warning text: `the key estimate moved from <before> to <after>, but the declared key <declared> is unchanged and the share
-  of note time in <asked> went from <s0> to <s1>; the edit is kept`.
+  of note time in <asked> went from <s0> to <s1>; the edit is kept` ("is now the asked key" in place of "is unchanged" when
+  the edit declared the asked key; shares with 4 decimals in the text, 6 in key_check).
 
 ## Command line
 
