@@ -42,3 +42,27 @@ offering Resume; otherwise a separate draft key.
   closed during the run (crash stand-in) then a new window: two listed, 0 requests; a folder that refuses the second
   write: 2 requests, 1 kept, the status names the reason.
 - Plant `MG_PLANT_MG4103`: the hook stores nothing (storing at the end only).
+
+## R6 Readings of T001 and T002 (2026-12-22, main ddf6e82066)
+
+- T001 (R3): a collected proposal has no staged result until review (coordinator.cpp:823 stageKept -> state.stage). A
+  scratch `CompositionState::create(base.project, base constraints)` on the hook's thread, `stage(p.request)` and
+  `pendingResult(id)` gives the score the end of the run would store (state.h:66-79), without touching the run's state.
+  Decision: use the scratch state; a refused stage stores nothing for that proposal (as at the end: NotStaged).
+- T002 (R4): the session record (composer_session.cpp:717 buildRecord) already carries status "running" while a run is
+  in progress, and restoreFromWorkspace turns a restored record into an interrupted one (`ws::markInterrupted`, :836)
+  and says "nothing was sent". The MG-611 resume record offers Resume only for durable plan runs (resumeInfo :942).
+  Decision: no new note. The session record written during the run (status running, the stored proposals as staged
+  with their candidates) is what a reopened song restores; the restore status names the interrupted run. This replaces
+  the "run marker" of data-model.md and spec Assumptions (the only new stored item is none).
+- R2 revised: the session record and the checkpoint drafts belong to the GUI thread (document.cpp:738 saveDraft uses the
+  document's checkpoint manager), so storing on the run thread cannot write the record. Decision: the hook hands the
+  answer to the GUI thread (a queued call) and the run thread waits for the outcome; the wait ends early with an error
+  when the session is closing (the destructor sets a flag before waiting for the run), so closing never deadlocks, and
+  `waitForRun` processes events while it waits so a caller on the GUI thread lets the hand-off run. On the GUI thread the
+  answer is stored with the end-of-run code (candidate per proposal, then the session record), so nothing new is
+  written by a second store connection.
+- Roles: most proposals of a tools-off run are made by the role's own code from the review the provider answered
+  (coordinator.cpp:683-724, e.g. the music theorist's chord revisions); the hook is called after every role whose
+  output has proposals, provider or not, which is the simplest rule and also keeps offline proposals of a run that
+  later fails.

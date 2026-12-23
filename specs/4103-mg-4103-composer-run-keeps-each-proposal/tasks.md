@@ -6,10 +6,10 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Read how the end of the run turns a proposal into a candidate score (composer_session.cpp persist ->
+- [X] T001 Read how the end of the run turns a proposal into a candidate score (composer_session.cpp persist ->
   state_->pendingResult after Coordinator::review/stageKept) and record in research.md R3 how one collected proposal is
   applied to the run's base without staging it (or staged in a scratch copy of the session state)
-- [ ] T002 Read the MG-611 resume record (composer_session.cpp saveResumeRecord, resumeInfo, restoreFromWorkspace) and
+- [X] T002 Read the MG-611 resume record (composer_session.cpp saveResumeRecord, resumeInfo, restoreFromWorkspace) and
   record in research.md R4 whether it can mark an interrupted tools-off run without offering Resume, or a new draft key
 
 ## Phase 2: Foundational
@@ -31,9 +31,10 @@
   on a new song folder, tools off, MOCK provider behind the real chain answering good, good, failure; at the third request
   the folder holds 2 candidates; after the run 2 proposals are listed for approval, the song is unchanged, and the run's
   record counts 3 requests and names the failure
-- [ ] T006 [US1] Implement the hook in src/gui/composer_session.cpp (a function of its own): open a store on the run
-  thread (doc_->workerStoreFactory()), a workspace service over it, and save each proposal of the answer as a candidate
-  (stem "session/<proposal id>", the end-of-run reason and author reference); remember it for the end of the run
+- [ ] T006 [US1] Implement the hook in src/gui/composer_session.cpp (functions of their own): hand the answer to the GUI
+  thread and wait (ending early with an error when the session closes); there, score each proposal in a scratch
+  composition state from the run's base and save it as a candidate (stem "session/<proposal id>", the end-of-run reason
+  and author reference) into saved_; waitForRun processes events while it waits (research R6)
 - [ ] T007 [US1] At the end of the run, reuse the candidate stored during the run for the same proposal (persist's
   saved_ map) so each proposal is stored once
 
@@ -44,9 +45,9 @@
 - [ ] T008 [US2] Slot `reopenAfterCrash`: the MOCK blocks at the third request, the window and session are torn down
   without the normal end (crash stand-in), a new window on the same folder lists 2 candidates for approval, its status
   says the run was interrupted and nothing was sent again, and the MOCK receives 0 further requests
-- [ ] T009 [US2] Write the interrupted-run note before the first request of a tools-off run and clear it at its normal
-  end; on restore, say "The AI run was interrupted; its stored answers are listed in Approvals. Nothing was sent again."
-  (src/gui/composer_session.cpp, per research R4)
+- [ ] T009 [US2] After each stored answer write the session record (status running, stored proposals staged with their
+  candidates); on restoring a record that was running, the status says the run was interrupted and nothing was sent
+  again (src/gui/composer_session.cpp, per research R6; no new stored item)
 
 ## Phase 5: User Story 3 - storing fails (P2)
 
