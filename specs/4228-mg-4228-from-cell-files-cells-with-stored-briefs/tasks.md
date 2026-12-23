@@ -33,7 +33,7 @@ A task is ticked only when a test result shows it.
 **Goal**: 0 changed bytes. **Independent test**: the same planted cell with the program before and after.
 
 - [ ] T009 [US3] Tests in tests/cli/factory_from_cell.cmake: a cell with a pool brief has no `from_cell.brief` and no `brief.txt`; `--sent-briefs` for such a plan is refused (FR-006, FR-010)
-- [ ] T010 [US3] File the same planted cell with the program of 654f8d38ed and with this one and compare every file of the song folder byte for byte (AC-3, SC-004); write the result into this file
+- [x] T010 [US3] File the same planted cell with the program of 654f8d38ed and with this one and compare every file of the song folder byte for byte (AC-3, SC-004); write the result into this file
 
 ## Phase 6: Polish
 
@@ -48,3 +48,11 @@ T002 before T005 and T008. T004 before T005; T007 before T008. T010 and T012 nee
 ## Strategy
 
 User Stories 1 and 2 belong together: a record from a stored brief is only right when a wrong one is refused. User Story 3 guards the rest.
+
+## Where this stands (2026-12-23, 01:40 EST)
+
+- T010: the song folder of a cell without stored briefs, filed by a build from before this feature and by the build of 45f754ec7a, is the
+  same byte for byte (`diff -r` empty).
+- First test run of the joint tip 45f754ec7a: every refusal case of cli.factory_from_cell passed up to the twist case, which asked for a
+  profile that doesn't exist (`industrial`; it is `industrial_metal`). Changed in the test; the run after the change is still open.
+- Next: that run, the planted fault, then the ticks and the converge table.

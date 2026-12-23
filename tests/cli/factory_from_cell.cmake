@@ -499,7 +499,7 @@ foreach(pair "number=2=factory.from_cell_brief=has no entry for cell 1" "prompt_
     refuse_stored(changed "${code}" "${words}")
 endforeach()
 # A twist is named; the industrial sheet is the only one that has twists.
-plant_stored(twist industrial industrial-harness-1212@1 2)
+plant_stored(twist industrial_metal industrial-harness-1212@1 2)
 run(0 factory record from-cell --run "${DIR}/twist/run" --cell 1 --song "${DIR}/twist/run/songs/001" --sent-briefs "${DIR}/twist/lists/sent.json")
 file(READ "${DIR}/twist/run/songs/001/record.json" h)
 string(JSON tw GET "${h}" from_cell brief twist)
