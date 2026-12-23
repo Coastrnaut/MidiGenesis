@@ -114,6 +114,28 @@ byte-identical before and after reading.
    for it.
 3. **Given** any old version, **Then** its stored record is never rewritten.
 
+---
+
+### User Story 5 - A new song made by the AI is the model's (Priority: P1)
+
+A musician asks for a new song with AI ("New song with AI"), or asks for a batch in the "ask for N" view and opens one of
+the delivered songs. The new song is shown as the model's work, with the person approving it, never as a file the person
+imported. A delivered song names the model the batch was made with, even when the person chose another model or
+disconnected Claude Code before opening it.
+
+**Independent Test**: slots `newSongWindowNamesModel` and `factoryOpenNamesModel` (AC-6, FR-009), offscreen with mock
+backends only.
+
+**Acceptance Scenarios**:
+
+1. **Given** "New song with AI" with a backend whose model is `Mock-Claude-Code`, **When** the person sends and applies the
+   result, **Then** the new song's version is the person's approval naming that model (not an import), the roll marks the
+   notes as the model's and the export carries the mark.
+2. **Given** a batch made with model `maker-model`, **When** the person picks another model and then opens a delivered song,
+   **Then** the song names `factory.<route>` and `maker-model`.
+3. **Given** the same batch, **When** Claude Code is disconnected and the person opens a delivered song, **Then** the song
+   still names `maker-model`, not `unknown-model`.
+
 ### Edge Cases
 
 - A candidate label with spaces or other characters outside the label rules is stored with `-` in their place.

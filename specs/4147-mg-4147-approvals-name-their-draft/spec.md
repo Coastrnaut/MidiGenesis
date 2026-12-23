@@ -55,6 +55,13 @@ records it with edited = yes.
    **Then** the approval names the draft version and hash, and edited is no.
 2. **Given** a draft adding notes in two bars, **When** the person accepts only one bar, **Then** the approval names the draft
    and edited is yes.
+3. **Given** a composer session with several open changes, **When** the person approves them one after another in the
+   window, **Then** each approval names its own draft, stored on the version it is approved on, and edited is no.
+4. **Given** "Resume interrupted run" whose kept draft holds other notes than the resumed run shows, **When** the person
+   approves, or closes the studio, reopens it and approves, **Then** the notes the resumed run showed are committed.
+5. **Given** an approval in the window and then the studio closed and reopened, **When** the person approves another open
+   change from the saved session, **Then** it is not refused as stale; **and when** the song was changed by hand after
+   reopening, **Then** the saved change is refused as stale.
 
 ---
 
@@ -97,12 +104,17 @@ commands print the same fields byte for byte.
 - **FR-005** (AC-3): The fields are read from the stored version records only; reopening the workspace with raw
   transcripts off prints them unchanged.
 - **FR-006**: Old approvals are never rewritten; each AC has a test on the person's way with a planted fault; offline.
-- **FR-007** (AC-1, reader finding 2026-12-22): Approve in the composer session's window names the stored draft of the
-  proposal when the draft is the music shown: a draft stored on the version it is approved on whose score equals the
-  music shown (notes, tracks, chords, sections and locks) is committed exactly and named (edited no). Otherwise (a draft
-  stored before an earlier approval of the same session, or a draft kept from before "Resume interrupted run" when the
-  resumed run shows other notes under the same id, role and summary) the music shown is committed as before and the
-  version names no draft (second reader finding 2026-12-22).
+- **FR-007** (AC-1, reader findings 2026-12-22 and 2026-12-23): every Approve in the composer session's window names the
+  stored draft of the proposal, and the draft is the music shown. When the session is saved, a stored draft is kept only
+  while it was made on the current version of the song and its music equals the change's music (notes, tracks, chords,
+  sections, and the song's locks as they are); otherwise it is stored again. So after an earlier approval, and after
+  "Resume interrupted run" when the resumed run shows other notes under the same id, role and summary, the change gets a
+  new draft on the current version; Approve commits it exactly and names it (edited no). A session closed and reopened
+  holds those drafts: its open changes are approved from the saved session without being refused as stale, and the notes
+  committed are the ones the session showed. A change that really conflicts with the song (the song changed by hand after
+  reopening, or a change withdrawn for overlapping an approved one) is still refused, and a lock's refusal still wins. At
+  Approve the draft is checked again: if it is not the music shown (only the locks changed since it was stored), the
+  music shown is committed with the song's checks and no draft is named.
 - **FR-008** (AC-2, reader finding): A composer session draft is stored with the role of the proposal that wrote it
   (an agent role of 1..24 letters a-z, digits, `_` or `-`); other role text falls back to `composer`.
 
