@@ -98,9 +98,8 @@ public:
     std::string name() const override { return "scripted-answer-mock"; }
     bool isMock() const override { return true; }
     ai::ProviderCapabilities capabilities() const override {
-        auto c = ai::claudeCapabilities();
-        c.kind = kind_;
-        return c;
+        // A local model on this computer reports the capabilities of one (loopback, no consent needed); Claude its own.
+        return kind_ == ai::ProviderKind::LocalCompatible ? ai::localCompatibleCapabilities(false) : ai::claudeCapabilities();
     }
     ai::StructuredResponse send(const ai::StructuredRequest& r) override {
         const int n = ++calls;
