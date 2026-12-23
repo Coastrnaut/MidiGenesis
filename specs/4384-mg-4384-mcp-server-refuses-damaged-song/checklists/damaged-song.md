@@ -43,7 +43,7 @@ done. Every box is left open for the reader; the notes in brackets are the autho
 
 ## Acceptance Criteria and Planted Faults
 
-- [ ] CHK019 - Does each acceptance scenario name a planted fault that makes its test fail? [Measurability, Spec §SC-005, Quickstart] (wrong, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md: US2 sc. 3 (undamaged song as before) names no planted fault: quickstart says "none (control)", while SC-005 says EACH scenario has a test that fails when its fault is planted back. Repair: in SC-005 "each scenario except)
+- [x] CHK019 - Does each acceptance scenario name a planted fault that makes its test fail? [Measurability, Spec §SC-005, Quickstart] (wrong, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md: US2 sc. 3 (undamaged song as before) names no planted fault: quickstart says "none (control)", while SC-005 says EACH scenario has a test that fails when its fault is planted back. Repair: in SC-005 "each scenario except) -> right on second look, reader GG F6 at cb20c0ca80 (spec/mg-4384-mcp-damaged-song), C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs.md
 - [x] CHK020 - Can SC-002 (same code and words in 2 of 2 grants) be measured without reading code? [Measurability, Spec §SC-002] (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md: Two texts are compared.)
 
 ## Documentation
