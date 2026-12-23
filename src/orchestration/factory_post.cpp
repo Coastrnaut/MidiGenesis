@@ -548,7 +548,7 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
         checkOptions.wholeDrumRows = wholeDrumRows;
         const auto check = chart::checkChart(chartText, o.dialect, checkOptions);
         filledRows = filledRowRemarks(check);
-        unplayed = unplayedRemarks(check);
+        if (check.accepted) unplayed = unplayedRemarks(check);  // a refused chart gets no entries (reader V 4188-7)
         Json c = Json::object();
         c["accepted"] = check.accepted;
         c["errors"] = check.errors;

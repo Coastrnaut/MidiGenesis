@@ -142,6 +142,21 @@ std::string recordProblem(const fs::path& root, const RecordTamper& tamper) {
         const std::vector<std::string> want = {"chart.mark.short_ignored: 1 notes on line(s) 7"};
         if (entriesOf(r) != want) return "the guitar grid: entries differ: " + r["remarks"].dump();
     }
+    // a refused chart gets no entries (reader V 4188-7): short.mgchart with one bad grid line after its marked line
+    {
+        std::string refused = slurp(root / "factory_marks" / "short.mgchart");
+        const auto after = refused.find('\n', refused.find("G x.x."));
+        refused.insert(after + 1, "G x.q. : E1\n");
+        fp::PostOptions o;
+        o.dialect = chart::Dialect::Funk;
+        o.joinedReply = false;
+        auto a = fp::computeAttempt(o, refused, 1, std::nullopt, "001");
+        if (!a.ok()) return "the refused chart: not computed: " + a.error().message;
+        Json r = a.value().record;
+        if (tamper) tamper("refused", r);
+        if (r["check"]["accepted"].asBool(true)) return "the refused chart was accepted: " + r["check"].dump();
+        if (!entriesOf(r).empty()) return "the refused chart has entries: " + r["remarks"].dump();
+    }
     // AC-2: the twin without the marks has the same reasons and state
     std::string marked = slurp(root / "factory_marks" / "short.mgchart"), twin = marked;
     twin.erase(std::remove(twin.begin(), twin.end(), '\''), twin.end());
@@ -284,6 +299,12 @@ MG_TEST_MAIN_ARGS(factory_marks_check, int argc, char** argv) {
                            kept.push(m);
                        }
                        r["remarks"] = kept;
+                   }));
+        expectFail("entries for a refused chart", recordProblem(fixtures, [](const std::string& f, Json& r) {
+                       if (f != "refused") return;
+                       Json list = Json::array();
+                       list.push(JsonObject{{"code", "chart.mark.short_ignored"}, {"message", "4 notes on line(s) 7"}});
+                       r["remarks"] = list;
                    }));
         expectFail("an empty remarks list for a song without remarks", recordProblem(fixtures, [](const std::string& f, Json& r) {
                        if (f == "plain1.mgchart" && !r.contains("remarks")) r["remarks"] = Json::array();
