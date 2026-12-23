@@ -379,8 +379,21 @@ void correctionTable(const Reader& read) {
         {"rock at 120 bpm, no 2 guitars", "120", ""},
         {"swing at 120 bpm, no 80 percent swing", "120", ""},
         {"120 bpm, no 12 bars of drums", "120", ""},
-        {"100 bpm, I mean 350", "100", ""},
-        {"trap at 140 bpm, rather 70 (half time)", "140", ""},
+        {"100 bpm, I mean 350", "100", "\"I mean 350\" is not read as a new tempo, so the tempo stays 100"},
+        {"trap at 140 bpm, rather 70 (half time)", "140", "\"rather 70\" is not read as a new tempo, so the tempo stays 140"},
+        // The second reader's texts of 22 December: "no" before a tempo refuses it; several words of correction; a sentence end.
+        {"house at 124 BPM, no 140 bpm stuff", "124", "\"no 140 bpm\" is not read as a new tempo, so the tempo stays 124"},
+        {"120 bpm, no, make that 126", "126", "tempo 120 corrected to 126"},
+        {"120 bpm, no wait, 126", "126", "tempo 120 corrected to 126"},
+        {"120 bpm. No, 126.", "126", "tempo 120 corrected to 126"},
+        {"a hundred and twenty bpm, deep house", "120", ""},
+        // ... and more typed texts
+        {"hip hop at 90 bpm, wait, 92 bpm", "92", "tempo 90 corrected to 92"},
+        {"ballad at 70 bpm, make it 66", "66", "tempo 70 corrected to 66"},
+        {"blues at 90 bpm, actually 12/8 feel", "90", ""},
+        {"techno at 128 bpm, no 4/4 kick", "128", ""},
+        {"reggae at 75 bpm - no, 80.", "80", "tempo 75 corrected to 80"},
+        {"punk at 180 bpm, no 200 bpm would be too much", "180", "\"no 200 bpm\" is not read as a new tempo, so the tempo stays 180"},
         // ... and a correction that is one: a unit, or the end of its phrase.
         {"drum and bass at 174 bpm, actually 172.", "172", "tempo 174 corrected to 172"},
         {"lofi at 80 bpm, actually 85 bpm with vinyl crackle", "85", "tempo 80 corrected to 85"},
@@ -393,7 +406,10 @@ void correctionTable(const Reader& read) {
         const auto studio = composer::tempoFromText(text, ai::kNewestRequestReading);  // FR-004: the studio's reader agrees
         check(studio && ai::formatBpm(*studio) == want, std::string("'") + text + "': the studio's tempo " +
                                                                                   (studio ? ai::formatBpm(*studio) : std::string("none")));
-        check(*line ? linesWith(c, line) == 1 && corrected == 1 : corrected == 0, std::string("'") + text + "': the correction line");
+        const bool isCorrection = std::string(line).find(" corrected to ") != std::string::npos;
+        const int unread = linesWith(c, " is not read as a new tempo");
+        check(*line ? linesWith(c, line) == 1 && corrected == (isCorrection ? 1 : 0) && unread == (isCorrection ? 0 : 1) : corrected == 0 && unread == 0,
+              std::string("'") + text + "': the correction line");
         if (*line) check(linesWith(c, "several tempi") == 0, std::string("'") + text + "': a correction is not several tempi");
     }
     check(linesWith(read("100 bpm then 120 bpm"), "several tempi") == 1, "'100 bpm then 120 bpm' keeps the several-tempi line");
