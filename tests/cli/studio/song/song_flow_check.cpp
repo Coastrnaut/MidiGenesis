@@ -443,6 +443,7 @@ void fallbackMode() {
     EXPECT(m.code == 0 && m.result()["plan"]["source"].asString() == "model" && m.result()["calls"].asInt() == 1 &&
                m.result()["outcome"].asString() == "approved" && !m.result()["fallback"]["used"].asBool(),
            "mock plan adopted: " + describe(m) + " " + m.result()["plan"]["status"].asString());
+    EXPECT(m.result()["unused_words"].isNull(), "no list of unused words for the plan of a model");  // MG-4264
     // T016 (SC-001): the CLI's model plan equals the studio planner's reply check of the same mock reply.
     {
         project("par-mock");

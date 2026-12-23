@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `cli.small_messages` in tests/cli/CMakeLists.txt, and its writer of synthetic MIDI files tests/cli/small_messages_files.cpp in the core test program
+- [ ] T001 Register `cli.small_messages` in tests/cli/CMakeLists.txt, and its writer of synthetic MIDI files as the case `write_left_out` in tests/core_standalone/song_open_check.cpp; register `backlog.mg_4264.left_out_tracks_are_named` in tests/workspace_import.cmake
 
 ## Phase 2: Foundational
 
@@ -19,7 +19,7 @@ No shared step; the five stories are independent of each other.
 - [ ] T002 [US1] Test: `chart-import` and `studio album add-track --song` with a file whose header counts two tracks too few, one of them without a name; the same file with a right header gives no new field and no warning, in tests/cli/small_messages.cmake
 - [ ] T017 [US1] Test: a left-out track that is damaged or cut off keeps its place in the list, 300 left-out tracks give 256 names and the number of the others, and a name with unreadable letters is shown as readable text, in tests/core_standalone/song_open_check.cpp
 - [ ] T003 [US1] The reader keeps "at most 256 entries" of left-out tracks with number and readable name (empty when it cannot be read), and one function makes the sentence, in include/midigenesis/midi/smf.h and src/midi/smf.cpp
-- [ ] T004 [US1] The sentence in the import note in src/midi/song_open.cpp and in the workspace import in src/workspace/legacy_import.cpp
+- [ ] T004 [US1] The sentence in the import note in src/midi/song_open.cpp; the workspace import passes the note on
 - [ ] T005 [US1] The loss in src/mgl/chart_import.cpp, the warning in src/cli/main.cpp, the warning in src/cli/studio/studio_album_export.cpp
 
 ## Phase 4: User Story 2 - A part that a section should have and does not is named (P1)
@@ -33,7 +33,7 @@ No shared step; the five stories are independent of each other.
 
 **Goal**: field and warning. **Independent test**: part 3 of the script.
 
-- [ ] T008 [US3] Test: a request with "tuba" and "violin", and a request in which every word is used; a plan that a model made gives no list, in tests/cli/small_messages.cmake
+- [ ] T008 [US3] Test: a request with "tuba" and "violin", and a request in which every word is used; in tests/cli/small_messages.cmake; a plan that a (mock) model made gives no list, in tests/cli/studio/song/song_flow_check.cpp
 - [ ] T009 [US3] `unused_words` and the warning in src/cli/studio/studio_song.cpp, with the field in the catalog row
 
 ## Phase 6: User Story 4 - The plan file of a fill says that it holds no fill (P2)
@@ -47,7 +47,7 @@ No shared step; the five stories are independent of each other.
 
 **Goal**: an entry under what was not read. **Independent test**: part 5 of the script.
 
-- [ ] T012 [US5] Test: a score of this program from which the music of one part was taken out, through `score-check` and `validate`; the whole score gives no such line, in tests/cli/small_messages.cmake
+- [ ] T012 [US5] Test: a score of two parts of which one has no music, through `score-check` and `validate`; the whole score gives no such line, in tests/cli/small_messages.cmake
 - [ ] T013 [US5] The entry `part_missing` in src/export/musicxml_import.cpp and its description in include/midigenesis/export/musicxml_import.h
 
 ## Phase 8: Polish

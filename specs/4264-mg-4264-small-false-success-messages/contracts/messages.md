@@ -17,7 +17,8 @@ it, as before.
   "number": 5}], "track": 3, "tick": -1}`. `track` counts from 0, as in the other losses. Standard error has
   `warning: chart.import.tracks_left_out: <sentence>`.
 - `studio album add-track --song FILE.mid`: `warnings` has `import.tracks_left_out: <sentence of the import>`.
-- `midigenesis_ws import`: the warning `import.tracks_left_out x1` becomes `import.tracks_left_out: <sentence of the import>`.
+- `midigenesis_ws import` and `midigenesis validate`: the message `import.tracks_left_out: <sentence of the import>` is there already; now it names the
+  tracks.
 
 ## 2. A listed part that does not sound (`song-from-source`)
 

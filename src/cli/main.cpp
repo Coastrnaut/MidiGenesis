@@ -2763,6 +2763,7 @@ int cmdChartImport(const Args& a) {
         if (d["code"].asString() == "chart.import.lane_by_order")
             std::cerr << "warning: chart.import.lane_by_order: " << d["count"].asInt()
                       << " part(s) took a lane by order (no lane name, no fitting program)\n";
+    if (!result.leftOutTracks.empty()) std::cerr << "warning: chart.import.tracks_left_out: " << result.leftOutTracks << "\n";  // MG-4264
     if (auto st = writeTextAtomic(a.get("out"), result.chart, false); !st) return fail(6, st.error().message);
     if (a.has("report"))
         if (auto st = writeTextAtomic(a.get("report"), report, false); !st) return fail(6, st.error().message);

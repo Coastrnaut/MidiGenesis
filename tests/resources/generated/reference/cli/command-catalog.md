@@ -17053,6 +17053,13 @@ Output schema (`result`):
         "approve"
       ],
       "type": "string"
+    },
+    "unused_words": {
+      "description": "from plan on, when the built-in planner made the plan: the words of the brief that had no effect on the song",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
     }
   },
   "required": [

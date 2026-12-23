@@ -254,7 +254,9 @@ midi-export prints it on standard error. Without the flag nothing changes.
 (channel, program at its first note, drums on channel 10), the tempo map, the time signatures and the key signatures
 come back exactly from `midi-export SONG.mgchart --dialect ...`, through the chart's `LANE`, `PPQ` and `MAP` lines
 (docs/mgl/chart.md). Controllers, bends, aftertouch, later program changes, system exclusive, text and other meta
-events are left out and counted in the report (`mg.chart.import/1`, printed on standard output). The importer checks
+events are left out and counted in the report (`mg.chart.import/1`, printed on standard output). When the file has more
+tracks than its header names, these are not read; a warning on standard error and the loss `chart.import.tracks_left_out`
+name them. The importer checks
 its own round trip before it writes. Each marker event starts a SECTION at exactly its bar, with its name (MG-3729): an
 off-grid marker moves to the nearest bar line (`marker_moved`), a note sounding across a section start stays in the
 earlier section (`notes_cross_section`), and markers on one bar line merge into the first (`markers_merged`). A refusal (`chart.import.parse_failed`, `no_notes`, `too_many_lanes`,
@@ -2549,7 +2551,7 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 | `harmonize FILE.mgproj\|FILE.mid --melody NAME [--grammar pop\|classical\|jazz\|trance\|ambient\|modal] [--name TRACK] [--no-split] --out FILE.mgproj\|FILE.mid` | Writes chords under a melody track, from its first bar to its last only: every chord outside those bars, every locked chord, the chords of locked sections and of chord region locks stay (a chord crossing the range keeps its part outside). Adds a Chords-role track (default `Harmony`) playing the new chords. Each bar (or half bar) gets the grammar chord holding most strong-beat notes; a played note within a 32nd note of a strong beat counts. Prints the bars, the strong-beat share (`none_found` when no note falls on a strong beat), the tolerance, the chords replaced and the progression; notes name an assumed key (a file without a key signature) and tracks still playing the old chords. Refused: an empty or drum melody, a taken name, no free melodic channel, an unknown grammar (exit 5). Key changes are not followed yet. |
 | `restyle FILE.mgproj\|FILE.mid --track NAME --bars A-B [--seed N] [--ornament X] [--passing X] [--neighbor X] [--syncopation X] [--octave X] --out FILE.mgproj\|FILE.mid` | Restyles bars A-B (from 1) of one pitched track with seeded ornament, passing-tone, neighbour, syncopation and octave amounts (0..1). Only those bars change, and the motif relations between them stay: a bar that repeated or sequenced the bar before it (same rhythm, every pitch by the same scale steps) is rebuilt from the restyled bar before it, keeping its own velocities. With every amount 0 the notes come back exactly; held notes keep their length; a note the variation would push out of its bar is kept as it was. Prints the relations kept; a note names an assumed key. Refused: bars before 1, reversed or past the end of the song, a locked section in the bars, an amount outside 0..1, a drum track, a locked track or note, an unknown track (exit 5); malformed numbers (exit 2). |
 | `shape FILE.mgproj\|FILE.mid --track NAME --strategy ex_ID [--seed N] [--tempo-map] [--pedal] [--expression] --out FILE.mgproj\|FILE.mid` | Shapes one track with an expression strategy (`ex_*`): velocity, timing, duration and articulation change, pitches never do. Opt-in: `--tempo-map` adds the strategy's tempo map (ritardando and rubato only), `--pedal` a sustain-pedal change at every chord, `--expression` a CC11 (controller 11, expression) curve from the shaped velocities. The input file is not changed; `--out` naming it is refused (exit 2). |
-| `song-from-source SOURCE.mgproj\|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] [--no-guard-pad-bass] [--one-note-riff ROLE,ROLE] --out FILE.mgproj\|FILE.mid` | Builds a song from an 8-bar source and a section plan (JSON `sections` with label, type, bars, energy, roles, carries_source and transition_in `none`, `fill` or `pickup`; `"channels": "repeat"` allows more than 15 melodic tracks, which then share channels, for a DAW). `--no-transitions` leaves out every planned fill and pickup and changes no other note. `--out` naming the source or the plan is refused (exit 2). For an x/8 source the plan may give `"additive_groups": [3, 2, 2]` (the drum grouping) and `"hats_per_unit": 1..4` (hats per eighth; another metre refuses it). The new song does not carry over the locks of its source: it has other sections and bars. |
+| `song-from-source SOURCE.mgproj\|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] [--no-guard-pad-bass] [--one-note-riff ROLE,ROLE] --out FILE.mgproj\|FILE.mid` | Builds a song from an 8-bar source and a section plan (JSON `sections` with label, type, bars, energy, roles, carries_source and transition_in `none`, `fill` or `pickup`; `"channels": "repeat"` allows more than 15 melodic tracks, which then share channels, for a DAW). `--no-transitions` leaves out every planned fill and pickup and changes no other note. `--out` naming the source or the plan is refused (exit 2). For an x/8 source the plan may give `"additive_groups": [3, 2, 2]` (the drum grouping) and `"hats_per_unit": 1..4` (hats per eighth; another metre refuses it). The new song does not carry over the locks of its source: it has other sections and bars. When a section lists a part and no note of it sounds there, `note: arrangement.role_missing: ...` names the section, the part and the reason. |
 | `validate FILE.mid\|FILE.musicxml [--lenient]` | Checks a MIDI file or a score; it does not list mistakes in the notation of a score, `score-check` does. Warnings describe the material and do not fail the command |
 | `analyze FILE.mid\|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]` | Prints metrics; `--all` gives every catalogue metric, not only the 39 baseline ones; `--brief` compares the genre an MGL plan states with the genre of the brief |
 | `render FILE.mid\|FILE.mgproj --out FILE.wav` | Renders a WAV file |
@@ -2582,7 +2584,8 @@ value but has none, stops with exit 2 before anything is opened or written; the 
 near match, the one you probably meant. Every failure prints `error: <message>` on stderr.
 
 A song can also be a MusicXML score (`.musicxml` or `.xml`): `validate`, `analyze`, `render`, `export`, `midi-export`,
-`lanes export`, `lanes album`, `adherence` and the other `midigenesis` commands that take a MIDI file read it. What a song cannot hold is printed as `score_not_read:` lines on stderr.
+`lanes export`, `lanes album`, `adherence` and the other `midigenesis` commands that take a MIDI file read it. What a song cannot hold is printed as `score_not_read:` lines on stderr,
+and so is a part that the score lists and has no music for.
 
 ### Locks
 
@@ -3058,8 +3061,8 @@ import):
   import` keep every note up to the damage in each track and list each loss with a code and a count, for example
   `midi.track_cut` (bytes not read) and `midi.open_note_closed` (notes without an end, closed at the end of their track). The Studio
   shows the same list and asks first. `reimport` always refuses a damaged file. The limits hold here too. A normal import reads only the
-  tracks the header names; when the file has more, or bytes after the end mark of a track, it says so (`import.tracks_left_out`,
-  `import.bytes_left_out`).
+  tracks the header names; when the file has more, it names those it left out (`import.tracks_left_out`, up to 256 names), and it says so
+  when there are bytes after the end mark of a track (`import.bytes_left_out`).
 - **Sections and chords** (MG-1602): markers become sections. When a file names none, `midigenesis_ws import --estimate` and the check box
   "Estimate sections and chords" in the Studio's "Develop an idea" panel fill in a guess. Guessed chords are marked as estimated until you set
   their symbol. When nothing can be guessed, `import.not_estimated` says why. The guess is a starting point; how often it is right has not been measured.
@@ -3329,6 +3332,8 @@ built-in planner, and the result, a warning and the plan's provenance say so. A 
 needs `--resume` (`studio.song.exists`, 7); a plan request whose delivery is uncertain is never resent: `--resume`
 refuses it (`studio.song.uncertain`, 7) until `--abandon-uncertain` records it as abandoned and asks again.
 `result.genre {requested, used, fallback_announced, default, available}` names the genre profile the plan used.
+When the built-in planner made the plan, `result.unused_words` and a warning ("no effect on this song: tuba, violin") name
+the words of the brief that had no effect.
 When the brief has no structured tempo the plan reads one from the prose: `N bpm` (also `NBPM`, `N-bpm`, `bpm N`,
 `BPM: N`), `N beats per minute`, `N beats a minute` and `tempo N` (`tempo: N`, `tempo of N`), N from 20 to 300. A
 tempo phrase outside that range is announced, never dropped silently: `tempo phrase 'tempo 2' not used (outside
@@ -3483,7 +3488,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio analyze form-score` | notes-only segmentation (bar vectors, checkerboard novelty, recurrence labels) of a realised SMF with the E02 count and order checks and form score against --target | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-analyze-form-score) |
 | `studio metrics` | metric id -> value (null when unknown) of one revision (--seeds LIST: means); diagnostic, not quality | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-metrics) |
 | `studio album create` | create the workspace album (--file ALBUM.json, or --title T --keys "C major,A minor") | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-create) |
-| `studio album add-track` | add a track from an MGL plan as its own branch and song version (--mgl FILE --id ID [--album-base TOKEN]). `warnings` has what the compiler warns about the song, `engine_swaps` the parts that another engine wrote or that are silent | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-add-track) |
+| `studio album add-track` | add a track from an MGL plan as its own branch and song version (--mgl FILE --id ID [--album-base TOKEN]). `warnings` has what the compiler warns about the song or the tracks of a MIDI file that were left out, `engine_swaps` the parts that another engine wrote or that are silent | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-add-track) |
 | `studio album order` | propose the album order by its arc template; --apply stores it as a new album revision | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-order) |
 | `studio album check` | palette and order results of the album (outcome pass/fail; guards, not quality) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-check) |
 | `studio album record` | the album's one id, and whether every branch, version view and album run shows it (MG-3038) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-record) |

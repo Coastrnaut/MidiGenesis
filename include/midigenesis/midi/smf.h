@@ -24,6 +24,12 @@ struct RawTrack {
     std::vector<RawEvent> events;  // in file order; includes End Of Track
 };
 
+// MG-4264: a track after the last one that the header names.
+struct LeftOutTrack {
+    int number = 0;    // its place in the file, from 1
+    std::string name;  // readable, at most 128 bytes; empty when it has none or it cannot be read
+};
+
 struct SmfFile {
     int format = 1;
     int division = 480;  // PPQ (SMPTE division unsupported -> error)
@@ -35,6 +41,7 @@ struct SmfFile {
     // Set by readSmf: what it read past without using it (the tracks after the last one the header names, and the bytes after end
     // marks inside the tracks). Not written.
     std::size_t tracksLeftOut = 0;
+    std::vector<LeftOutTrack> leftOut;  // MG-4264: the first 256 of them
     std::size_t bytesLeftOut = 0;
     // MG-2742: set by readSmf with ReadLimits::acceptMissingEot: the 0-based tracks read to their chunk end without End Of
     // Track. The import reports each as import.missing_eot. Not written.
@@ -57,6 +64,9 @@ struct ReadLimits {
 };
 
 Result<SmfFile> readSmf(const std::vector<std::uint8_t>& bytes, const ReadLimits& limits = {});
+// MG-4264: names the tracks that were left out: `the file has 2 more tracks than its header names, not imported: "KEYS" (track 4), track 5`.
+// Empty when there are none.
+std::string leftOutTracksText(const SmfFile& file);
 // MG-1601: whether an error code of the reader means that the file is over one of its limits (the message then has both numbers).
 bool isOverLimit(const std::string& code);
 

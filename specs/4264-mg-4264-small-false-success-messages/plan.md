@@ -14,7 +14,7 @@ the plan, and the score reader sees the list of parts. Each place gets its messa
 
 **Language/Version**: C++20 (MSVC, presets windows-msvc-ninja)
 
-**Primary Dependencies**: mg_core only; `composer::unusedBriefWords` (MG-3110) as it is
+**Primary Dependencies**: mg_core only; `composer::unusedBriefWords` (MG-3110) as it is, its sentence moved beside it
 
 **Storage**: none; no stored format changes
 
@@ -57,14 +57,15 @@ specs/4264-mg-4264-small-false-success-messages/
 
 ```text
 include/midigenesis/midi/smf.h, src/midi/smf.cpp                           names of the tracks that were not read, and one sentence about them
-src/midi/song_open.cpp, src/workspace/legacy_import.cpp                    the names in the message that exists
+src/midi/song_open.cpp                                                     the names in the message that exists (the import passes it on)
 src/mgl/chart_import.cpp, src/cli/main.cpp                                 the loss in the chart report, and the warning
 src/cli/studio/studio_album_export.cpp                                     the warning when a song file is added to an album
 src/arrange/song_from_source.cpp                                           listed parts without a note
 src/cli/studio/studio_song.cpp                                             unused words
 src/cli/mgl_cli.cpp                                                        the sentence about the plan file
 src/export/musicxml_import.cpp, include/midigenesis/export/musicxml_import.h   a part without music
-tests/cli/small_messages.cmake, tests/cli/small_messages_files.cpp         the test and its MIDI files
+src/composer/brief.cpp, src/cli_ws/ws_cli.cpp                              the sentence about unused words, shared by both commands
+tests/cli/small_messages.cmake, tests/core_standalone/song_open_check.cpp  the test, and its MIDI files with the edge cases of the reader
 docs/cli/README.md, docs/mgl/README.md, tests/resources/generated/reference/cli/   the five messages
 ```
 

@@ -2042,15 +2042,6 @@ Json progressJson(const std::vector<orch::StageProgress>& stages) {
     return out;
 }
 
-// MG-3110: "note: no effect on this song: bagpipes, dark"; at most 12 words, then the number of the others.
-std::string unusedWordsLine(const std::vector<std::string>& words) {
-    constexpr std::size_t kShown = 12;
-    std::string line = "note: no effect on this song: ";
-    for (std::size_t i = 0; i < words.size() && i < kShown; ++i) line += (i ? ", " : "") + words[i];
-    if (words.size() > kShown) line += " and " + std::to_string(words.size() - kShown) + " more";
-    return line;
-}
-
 int cmdCompose(Ctx& c, const Args& a) {
     if (a.positional.size() != 1) return usage(c.err);
     orch::FullSongOptions o;
@@ -2190,7 +2181,7 @@ int cmdCompose(Ctx& c, const Args& a) {
             c.out << "; " << rep.roundsRun << " of " << o.critiqueRounds << " rounds ran; " << rep.critiqueDetail;
         c.out << ")\n";
         if (!tempoNote.empty()) c.out << "note: " << tempoNote << "\n";
-        if (!unusedWords.empty()) c.out << unusedWordsLine(unusedWords) << "\n";
+        if (!unusedWords.empty()) c.out << "note: " << composer::unusedWordsText(unusedWords) << "\n";
         c.out << "proposal on draft branch " << review << " (" << reviewHash.substr(0, 12) << "); main "
               << (mainUnchanged ? "unchanged" : "CHANGED") << "; no provider was contacted\n"
               << "listen: midigenesis_ws export " << dir << " --branch " << review << " --out FILE.mid; approve it in the studio to make it main\n";

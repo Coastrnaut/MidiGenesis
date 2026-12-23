@@ -142,7 +142,7 @@ A score file lists three parts and holds the music of two. The person reads, exp
 - **FR-006**: Reading a score MUST list every part that the score names and that has no music, as something that was not read.
 - **FR-007**: Without such a case, every reply MUST be byte for byte the one of before: new fields and lines are absent.
 - **FR-008**: What the commands make (songs, charts, plans, projects) and their exit codes MUST NOT change.
-- **FR-009**: The command page (`docs/cli/README.md`) MUST name each of the five messages.
+- **FR-009**: The command pages MUST name each of the five messages: `docs/cli/README.md`, and `docs/mgl/README.md` for `mgl fill`.
 
 ### Key Entities
 
