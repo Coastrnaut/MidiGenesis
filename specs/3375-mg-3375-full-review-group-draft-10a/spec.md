@@ -16,6 +16,21 @@ every chord it sounds over, weighted by duration, and the person can see each se
   and against G; (b) a count reading beside the duration one, so a long suspension against many short chord tones
   shows both views (DRAFT-10a AC-2).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run; each answer is the recorded default (reversible lead-level choice, spec ahead).
+
+- Q: Are two abutting notes of the same pitch ("tied" in notation) joined into one held note? → A: no; each stored
+  note is judged on its own, as MG-2039 does; a tie written as one long note is one note.
+- Q: Does the count reading count notes or segments? → A: covered segments, so a held note over two chords counts
+  twice, once per chord.
+- Q: What does `note` index mean? → A: the 0-based position of the note in its track's stored note order.
+- Q: What does the text output show with `--segments`? → A: one line per track: "segments N, chord tones by count X,
+  by time Y"; the segments themselves only in JSON.
+- Q: In what order are segments listed? → A: by track (score order), then note index, then segment start.
+
 ## Which source ask each criterion stands for
 
 | AC | Source ask | What it adds | Covered by |
@@ -80,7 +95,8 @@ in the next bar gives a duration share of 0.5 and a count share of 8/9.
   every chord start or end inside it), with track, note index, pitch, start, end, ticks, chord {symbol, start} (null when
   none) and chord_tone (null when no chord).
 - **FR-002**: With `--segments`, each track MUST also carry `span_chord_tone_count` = chord-tone segments / covered
-  segments (null when nothing is covered).
+  segments (null when nothing is covered), and the text output MUST give one line per track with the segment count
+  and both shares (Clarifications Q4).
 - **FR-003**: The segments MUST add up to the existing totals: the ticks of covered chord-tone segments equal
   `chordToneTicks`, of covered segments `coveredTicks`, of uncovered segments `uncoveredTicks` (MG-2039).
 - **FR-004**: Without `--segments` the output of `studio adherence` and of MCP `evaluate.adherence` MUST be unchanged;
