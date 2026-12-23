@@ -1114,21 +1114,61 @@ bool sameItem(const RevisionEnvelope& a, const RevisionEnvelope& b, const std::s
         const auto fa = a.score.metadata.find(key.substr(8)), fb = b.score.metadata.find(key.substr(8));
         return (fa == a.score.metadata.end()) == (fb == b.score.metadata.end()) && (fa == a.score.metadata.end() || fa->second == fb->second);
     }
-    return false;
+    return true;  // a part this check does not read (a motif, a region lock) counts as carried, as the older program did
 }
 
-// The numbers that M remembers for its merge parent N and that M holds, as known numbers for the comparison of N with M
-// (D11): the items M took keep M's numbers there. A number of an item M left out is not used (M never gave it).
-KnownNumbers rememberedFor(const Composition& merged, const std::string& n) {
-    KnownNumbers known;
+// The numbers that M remembers for its merge parent N and that M holds (D11): number in N -> number in M. An item M left
+// out never got its number there.
+ItemNumbers numbersInMerge(const Composition& merged, const std::string& n) {
+    ItemNumbers out;
     const RememberedNumbers remembered = rememberedNumbers(merged);
     const Side held = tracksOf(merged);
-    if (auto it = remembered.find(n); it != remembered.end()) {
+    if (auto it = remembered.find(n); it != remembered.end())
         for (const auto& [from, to] : it->second)
-            if (held.tracks.count(to) || held.notes.count(to)) known.takenBefore[from] = to;
-        known.incomingVersion = n;
+            if (held.tracks.count(to) || held.notes.count(to)) out[from] = to;
+    return out;
+}
+
+// Whether M holds N's value of an item (key in N's numbering); notes and tracks are found under M's numbers.
+// A track new in N may get another channel in the merge (two new tracks on one channel), so its channel is not compared.
+bool carries(const RevisionEnvelope& merged, const RevisionEnvelope& n, const RevisionEnvelope& base0, const std::string& key,
+             const ItemNumbers& toMerged) {
+    const auto colon = key.find(':');
+    const std::string kind = colon == std::string::npos ? key : key.substr(0, colon);
+    if ((kind == "note" || kind == "track") && key.find('@') == std::string::npos) {
+        const auto there = itemValue(n, key);
+        if (!there) return false;
+        const StableId id = std::stoull(key.substr(colon + 1));
+        const auto here = itemValue(merged, kind + ":" + std::to_string(numberIn(toMerged, id)));
+        if (!here) return false;
+        MergeValue want = *there;
+        if (want.note) {
+            want.note->id = numberIn(toMerged, want.note->id);
+            want.noteTrack = numberIn(toMerged, want.noteTrack);
+        }
+        const bool newTrack = want.track && !itemValue(base0, key)->track;
+        if (want.track) want.track->id = numberIn(toMerged, want.track->id);
+        if (newTrack && here->track) want.track->channel = here->track->channel;
+        if (want == *here) return true;
+        // Not under the remembered number (a merge that renumbered without remembering): the same item under any number.
+        const Side side = sideOf(merged);
+        if (there->track) {
+            for (const auto& [tid, t] : side.tracks) {
+                Track same = *there->track;
+                same.id = tid;
+                if (newTrack) same.channel = t.channel;
+                if (same == t) return true;
+            }
+        } else if (there->note) {
+            for (const auto& [nid, held] : side.notes) {
+                mg::Note same = *there->note;
+                same.id = nid;
+                if (same == held.first) return true;
+            }
+        }
+        return false;
     }
-    return known;
+    return sameItem(merged, n, key);
 }
 
 std::optional<OlderPartial> olderPartial(WorkspaceService& service, const RevisionGraph& graph, const RevisionId& current, const RevisionId& incoming) {
@@ -1151,16 +1191,22 @@ std::optional<OlderPartial> olderPartial(WorkspaceService& service, const Revisi
         }
         MergeScope whole;
         whole.chords = whole.sections = true;
-        const KnownNumbers known = rememberedFor(merged->envelope.score, m.parents[1].str());
-        auto s0 = mergeEnvelopes(&base0->envelope, p1->envelope, n->envelope, whole);            // base0 -> P1 and N
-        auto sm = mergeEnvelopes(&p1->envelope, merged->envelope, n->envelope, whole, known);    // P1 -> M and N
-        if (!s0.ok() || !sm.ok()) {
-            out->unclear.insert("version:" + m.id.str() + " (" + (!s0.ok() ? s0.error().code : sm.error().code) + ")");
+        auto s0 = mergeEnvelopes(&base0->envelope, p1->envelope, n->envelope, whole);  // base0 -> P1 and N
+        if (!s0.ok()) {
+            out->unclear.insert("version:" + m.id.str() + " (" + s0.error().code + ")");
             continue;
         }
         if (!moved || !out->base0) {
             out->base0 = base0.value();
             moved = base0->envelope;
+        }
+        // The numbers M remembers for N; where it remembers none (a path that did not), the ones this same merge of base0, P1
+        // and N gives, for items M holds.
+        ItemNumbers toMerged = numbersInMerge(merged->envelope.score, m.parents[1].str());
+        {
+            const Side held = tracksOf(merged->envelope.score);
+            for (const auto& [from, to] : s0->numbers)
+                if (!toMerged.count(from) && (held.tracks.count(to) || held.notes.count(to))) toMerged[from] = to;
         }
         std::set<std::string> changed;  // what the draft changed since the last merge, in its numbering
         for (const std::string& k : s0->applied) changed.insert(inIncoming(s0.value(), k));
@@ -1172,32 +1218,28 @@ std::optional<OlderPartial> olderPartial(WorkspaceService& service, const Revisi
                 s0Conflicts.emplace(k, c);
             }
         // An older rest or unclear item stays while the draft left it alone and M does not carry the draft's value.
-        const auto stays = [&](const std::string& k) { return !changed.count(k) && !sameItem(merged->envelope, n->envelope, k); };
+        const auto stays = [&](const std::string& k) { return !changed.count(k) && !carries(merged->envelope, n->envelope, base0->envelope, k, toMerged); };
         std::erase_if(out->rest, [&](const std::string& k) { return !stays(k); });
         std::erase_if(out->unclear, [&](const std::string& k) { return k.rfind("version:", 0) != 0 && !stays(k); });
         for (const std::string& k : changed) {
             out->decided.erase(k);
             out->decidedAs.erase(k);
         }
-        std::set<std::string> leftNow;
-        for (const std::string& raw : sm->applied) {  // M kept P1's value where N changed it
-            const std::string k = inIncoming(sm.value(), raw);
-            if (!changed.count(k)) continue;
-            if (auto c = s0Conflicts.find(k); c != s0Conflicts.end()) {
+        // Each item the draft changed: M carries the draft's value (taken), or keeps P1's (left out where P1 had the
+        // common value; decided where P1 had its own), or holds a value of neither side (unclear).
+        for (const std::string& k : changed) {
+            if (carries(merged->envelope, n->envelope, base0->envelope, k, toMerged)) continue;
+            const bool keptP1 = sameItem(merged->envelope, p1->envelope, k);
+            if (keptP1 && s0Conflicts.count(k)) {
                 out->decided.insert(k);
-                out->decidedAs.emplace(k, c->second);
-            } else {
+                out->decidedAs.emplace(k, s0Conflicts.at(k));
+            } else if (keptP1) {
                 out->rest.insert(k);
                 out->restFrom[k] = m.id.str();
-                leftNow.insert(k);
+            } else {
+                out->unclear.insert(k);
             }
         }
-        for (const auto& c : sm->conflicts)  // M holds a value of neither side
-            if (c.kind != MergeItemKind::Plan) {
-                const std::string k = inIncoming(sm.value(), itemKey(c));
-                out->unclear.insert(k);
-                leftNow.insert(k);
-            }
         // The common value moves to N, except the items still left out, which keep the value they had before.
         RevisionEnvelope next = n->envelope;
         for (const std::string& k : out->rest) copyItem(next, *moved, k);
