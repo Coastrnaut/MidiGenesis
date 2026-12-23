@@ -2814,3 +2814,28 @@ add_test(NAME chart.early_note_fixtures_identical
             "-DTABLE=${MG_FIXTURE_DIR}/chart/mg4037/before.tsv" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_early_note_bytes"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_early_note_bytes.cmake")
 set_tests_properties(chart.early_note_fixtures_identical PROPERTIES PASS_REGULAR_EXPRESSION "chart_early_note_bytes: OK" TIMEOUT 1200)
+# MG-4190: `studio theory check` reports no parallel fifths for crossed parts and no unresolved leading tone for a
+# repeated one that resolves; both are counted places (in process through mg_ws_cli).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg4190_theory_check_cli cli/ws_provider/test_mg4190_theory_check_cli.cpp)
+    target_link_libraries(mg4190_theory_check_cli PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    set_target_properties(mg4190_theory_check_cli PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg4190_theory_check_cli)
+    foreach(_tc "ac01_theory_check;crossedParts" "ac02_theory_check;repeatedLeadingTone")
+        list(GET _tc 0 _tc_name)
+        list(GET _tc 1 _tc_slot)
+        add_test(NAME backlog.mg_4190.${_tc_name} COMMAND mg_qt_tests mg4190_theory_check_cli ${_tc_slot})
+        set_tests_properties(backlog.mg_4190.${_tc_name} PROPERTIES TIMEOUT 300
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
+# MG-4191: `studio theory check --rules cad.type` names vi7 in the detail of a not-applicable phrase end (in process).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg4191_cadence_names_cli cli/ws_provider/test_mg4191_cadence_names_cli.cpp)
+    target_link_libraries(mg4191_cadence_names_cli PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    set_target_properties(mg4191_cadence_names_cli PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg4191_cadence_names_cli)
+    add_test(NAME backlog.mg_4191.ac01_theory_check COMMAND mg_qt_tests mg4191_cadence_names_cli)
+    set_tests_properties(backlog.mg_4191.ac01_theory_check PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
