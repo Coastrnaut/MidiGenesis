@@ -10,7 +10,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Cut the branch from `feat/mg-4182-one-reading` after its publication and bind MG-4200 to this folder (lead), .autonomy/ledger.json
+- [X] T001 Cut the branch from `feat/mg-4182-one-reading` after its publication and bind MG-4200 to this folder (lead), .autonomy/ledger.json
 
 ## Phase 2: Foundational
 
