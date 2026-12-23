@@ -47,10 +47,10 @@
 
 ## Phase 5: Runs (after the build; open until run)
 
-- [ ] T012 Build mg_studio_tests and mg_core_tests in slot-2b through the build token (-j 5, targets only)
-- [ ] T013 Red run: the new US1 and US3 cases fail with the fix undone (planted `MG_PLANT_4227_BEFORE_FIX`); log kept
-- [ ] T014 Green run of `^(test_running_work_follows_offline|test_offline_stops_claude_code|test_verb_api_route_follows_limits)$`
-- [ ] T015 Planted run: `MG_PLANT_4227_OVERRIDE_OPEN=1` makes `offlineEndsHandedInRun` fail (SC-006)
+- [x] T012 Build mg_studio_tests and mg_core_tests in slot-2b through the build token (-j 5, targets only)
+- [x] T013 Red run: the new US1 and US3 cases fail with the fix undone (planted `MG_PLANT_4227_BEFORE_FIX`); log kept
+- [x] T014 Green run of `^(test_running_work_follows_offline|test_offline_stops_claude_code|test_verb_api_route_follows_limits)$`
+- [x] T015 Planted run: `MG_PLANT_4227_OVERRIDE_OPEN=1` makes `offlineEndsHandedInRun` fail (SC-006)
 - [ ] T016 Layer 2 build and run on its branch once MG-2335 is merged
 
 ## Phase 6: Polish
@@ -70,3 +70,12 @@
 
 MVP is User Story 1 (the song flow's run). User Story 3 lands in the same commit series; User Story 2 follows on its own branch.
 MG-4227 is recorded only when both layers are gated.
+
+## Run notes (slot-2b, 22 December 2026, 23:28-23:45 EST)
+
+- T012: `mg_studio_tests` built at 9144364660 with the slot's planted switches compiled in (env-gated, uncommitted).
+- T013: `MG_PLANT_4227_BEFORE_FIX=1`: offlineEndsRun (wording), offlineEndsHandedInRun, otherChangeEndsHandedInRun and
+  factoryRouteSendRefusedOffline fail (evidence/before-fix.log).
+- T014: no switch set: the 4 programs pass, test_offline_switch_stops_sending included (evidence/green.log).
+- T015: `MG_PLANT_4227_OVERRIDE_OPEN=1`: offlineEndsHandedInRun and otherChangeEndsHandedInRun fail
+  (evidence/planted-override-open.log); SC-006 1 of 1.
