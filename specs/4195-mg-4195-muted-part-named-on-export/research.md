@@ -24,3 +24,21 @@
   (<count>)", where <count> is "1 note", "N notes" or "no notes" (a part with no notes has no ", so it plays there"); <n> is the 1-based place in the song; <name> is the
   part's name or its role name.
 - Rationale: plain words, the same quoting as the other export lines (`track 2 'GTR'`).
+
+## R4 Other ways to write a muted part (2026-12-23, after the independent reading)
+
+- Decision: `export SONG --out OUT.mid` (src/cli/main.cpp cmdExportPlanned) prints the same lines with the new
+  `optionHint` false (no hint to --exclude-muted, which that form refuses).
+- Found by searching src/ for the MIDI and score writers (midi::writeSmf, exportBundle, exportProductionMidi,
+  exportMidiPlanned, toMusicXml, toTextNotation); read at the call, not run. These write a muted part and name nothing:
+  - the Studio window: File export of the bundle, the production MIDI and the planned MIDI (src/gui/mainwindow.cpp:2030,
+    :2287, :2300), and the library's batch export (src/qt/library.cpp:217);
+  - `midigenesis studio` song export (src/cli/studio/studio_commands.cpp:93, src/cli/studio/studio_song.cpp:819) and the
+    workspace CLI (src/cli_ws/ws_cli.cpp:662);
+  - MCP: the planned export and the production export (src/mcp/tools/export_tools.cpp:85, :152; the latter has
+    exclude_muted) and the song workspace export (src/mcp/tools/song_workspace_tools.cpp:183);
+  - MGL compile to MIDI (src/cli/mgl_cli.cpp:638), recipes (src/cli/recipes_cli.cpp:215), candidate export
+    (src/orchestration/candidates/candidate_export.cpp:131) and the album bundle (src/composer/album.cpp:1091).
+  - Already named: `midigenesis lanes` part lines ("muted in the song", src/export/lane_export.cpp:730); the album export
+    of the studio has its own mute handling (src/cli/studio/studio_album_export.cpp), not read in full.
+- These are outside AC-1 (which names export and midi-export) and need their own id if the lead wants them named.

@@ -50,3 +50,9 @@ One branch, writing only: T001-T009 in this run, T010 after the drop, T011 at th
   cases are covered.
 - The bundle's lines come right after `register_check:`; midi-export's right before its summary line, after the
   `notice:` lines. `batch` prints through the same exportOne.
+
+## Phase 5: export SONG --out (lead, 2026-12-23, after the independent reading)
+
+- [ ] T012 Red test first: core.mg4195.muted_part noHint() (mutedPartLines(song, false, false): the two lines without the hint); cli.mg4195.muted_part runs `export SONG --out OUT.mid`: the two lines just before `wrote`, no line names --exclude-muted, PF-1 silent, --exclude-muted refused (exit 2), OUT.mid equal to the song with nothing muted
+- [ ] T013 Add `optionHint` (default true) to exporter::mutedPartLines (include/midigenesis/export/package.h, src/export/package.cpp) and print the lines in cmdExportPlanned (src/cli/main.cpp) before the `wrote` lines; one sentence at `export FILE --out` in docs/cli/README.md
+- [ ] T014 From the drop: T012's tests green; red with C:/GIT/MidiGenesis-tmp/spec-handover/planted-4195-out-silent.patch (no lines in --out) and with planted-4195-bundle-midi-export-silent.patch (no lines in the bundle and midi-export)

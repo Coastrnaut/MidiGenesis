@@ -86,16 +86,20 @@ The written files are the same as before; only the printed output gains lines.
 - `midi-export --preview` writes nothing and prints no `muted_part:` line.
 - `batch` exports each generated song through the same bundle step, so it prints the lines of a song with muted parts
   after that song's bundle line (generated songs have none muted).
+- `export SONG --out OUT.mid` (the short form, lead 2026-12-23 after the independent reading) always writes muted parts
+  and refuses `--exclude-muted` (exit 2), so its lines say the part is in the file and give no hint to the option.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: `export` and `midi-export` MUST print one `muted_part:` line for each muted part of the song, in track order,
+- **FR-001**: `export` (the bundle with `--dir`, and `export SONG --out OUT.mid`) and `midi-export` MUST print one
+  `muted_part:` line for each muted part of the song, in track order,
   with its 1-based track number and its name (the role name when it has none).
 - **FR-002**: The line MUST say whether the part is in the MIDI files: "is in the MIDI files with its N notes, so it
   plays there (--exclude-muted leaves it out)" without the option, "is left out of the MIDI files (N notes)" with it.
   N is the part's note count ("1 note", "N notes", "no notes"); a part with no notes leaves out ", so it plays there".
+  `export SONG --out` leaves out " (--exclude-muted leaves it out)", because it refuses that option.
 - **FR-003**: The written files MUST stay byte for byte as today, with and without `--exclude-muted`: no writer
   changes. Without the option this is measured (SC-002); with it, it rests on the unchanged writer and the existing
   `--exclude-muted` tests.
@@ -116,9 +120,12 @@ The written files are the same as before; only the printed output gains lines.
 - **SC-002**: The written MIDI files without the option equal those of the same song with no part muted (0 differing
   bytes).
 - **SC-003**: The check of SC-001 fails on the output of the command before this change (planted fault "silent").
+- **SC-004**: `export SONG --out OUT.mid` of the same song prints the two lines without the hint, just before its `wrote`
+  line, and OUT.mid equals the one of the song with nothing muted.
 
 ## Assumptions
 
 - Output means the command's printed text (standard output), the place where the other export remarks are printed.
-- The studio's own export paths (studio export, guided export) are not named by AC-1 and are left as they are.
+- The studio's own export paths (studio export, guided export, the export window) are not named by AC-1 and are left as
+  they are; research.md R4 lists them and the other silent MIDI writers for the lead, who may give them an id.
 - No MGL, schema or file format changes.
