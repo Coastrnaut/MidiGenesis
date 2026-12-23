@@ -756,6 +756,10 @@ Status StudioDocument::load(const QString& path) {
         return loadSong(c.value(), tr("Open project %1").arg(QFileInfo(path).fileName()));
     const auto givenUp = askForOtherSong();
     if (!givenUp.ok()) return givenUp.error();
+    // MG-4349: read again, because the answer Save may have written this very file. A file that can't be read any more leaves the
+    // present song in the window.
+    c = loadProject(path.toStdString());
+    if (!c) return c.error();
     const QScopedValueRollback<bool> loading(loadingSong_, true);
     markImport(c.value());  // MG-4036 send-rights: a project opened is a new import; marked only after the question (MG-4349)
     comp_ = c.value();
@@ -1615,6 +1619,7 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
         if (!r.beforeUpgrade)
             if (auto svc = ws::WorkspaceService::open(*store.value()); svc.ok())
                 for (auto& p : ws::historyProblems(svc.value())) r.problems.push_back(std::move(p));
+        if (!r.beforeUpgrade) ws::nameDamageLines(*store.value(), r.problems);  // MG-4114: the window names the version too
         r.ran = true;
         return r;
     });
