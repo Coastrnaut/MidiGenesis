@@ -10,7 +10,7 @@ planted run folders only.
 ## Phase 1: Setup
 
 - [ ] T001 Write RESUME.md (stage, open tasks) in specs/1322-mg-1322-privacy-provider-experiment-runner-mg-evidence-operator-crea/RESUME.md
-- [ ] T002 [P] Definition fixture tests/evidence/campaign/mock-campaign.json (copy of tests/evidence/kit/runs/mock-dev.json with one arm `reply` = `mock_reply/1`, `requested_mode` "mock", seeds [1, 2], requested budget 0) for the 3-brief set tests/evidence/kit/briefs/three.json (6 cells)
+- [x] T002 [P] Definition fixture tests/evidence/campaign/mock-campaign.json (copy of tests/evidence/kit/runs/mock-dev.json with one arm `reply` = `mock_reply/1`, `requested_mode` "mock", seeds [1, 2], requested budget 0) for the 3-brief set tests/evidence/kit/briefs/three.json (6 cells)
 
 ## Phase 2: Foundational
 
