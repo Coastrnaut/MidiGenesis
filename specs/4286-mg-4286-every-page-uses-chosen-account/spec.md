@@ -12,6 +12,21 @@ still take another account's key when the chosen one cannot be used: Generate > 
 studio's status check and batch, and the status bar's Retry. AI settings > Replace key stores a key and does not say which key
 is used. Another account than the chosen one can be billed.
 
+## Clarifications
+
+### Session 2026-12-23 (documented defaults; nobody was asked)
+
+- Q: Does Compose still move on to the next account of the key file after a rejected key? → A: Yes. The person chose the file
+  with its accounts, and the move is announced. Only an unannounced change to another key is a fault (Edge Cases).
+- Q: Which account does Retry check when the failed request used another one? → A: The one chosen at the press, because the
+  next request will use it (FR-005).
+- Q: May the results of an open batch be fetched with another key? → A: No. Another account cannot see the batch, and the
+  person did not choose that key. The batch stays open until the account is back (FR-004).
+- Q: Does Replace key change the choice when neither a key file nor an account is chosen? → A: No, there is nothing to change:
+  the stored key is used already. The page still says that this key is used from now on (FR-006).
+- Q: Is the key file forgotten after Replace key? → A: No. It stays loaded, so the person can go back to its accounts in the
+  Models panel (FR-006, FR-007).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - No page bills an account I did not choose (Priority: P1)
