@@ -24,6 +24,7 @@ What the studio says before a choice, after this feature:
 | Status of the local address | "Not contacted: networking is off until you choose a network mode." | "Not contacted: no network mode was chosen yet." |
 | Refusal of an address | "networking is off (offline mode); choose a network mode in the Models panel" | "the network mode is Offline or was not chosen yet; choose a network mode in the Models panel" |
 | A local model is used although no mode was agreed to | "the network mode is Offline and no other mode was agreed to; nothing was changed" | "the network mode is Offline or was not chosen yet, and no other mode was agreed to; nothing was changed" |
+| A run that ends because hosts were changed before a choice | "Offline stopped the run; ..." | "The network settings changed while the run was going. ..." |
 
 The note below the list and the line in the send window of Claude Code already say it and stay word for word.
 

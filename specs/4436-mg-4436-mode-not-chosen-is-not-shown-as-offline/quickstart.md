@@ -10,7 +10,7 @@ Expected: all pass. Planted faults:
 
 | Patch | Fails |
 |---|---|
-| `planted-4436-unchosen-shown-as-offline.patch` | `test_unchosen_network_mode`: listSaysNotChosenYet, firstPickIsStoredAndShown; `test_offline_stops_claude_code`: noStoredModeOldRoute |
+| `planted-4436-unchosen-shown-as-offline.patch` | `test_unchosen_network_mode`: listSaysNotChosenYet, firstPickIsStoredAndShown, pickStoresOffline; `test_offline_stops_claude_code`: noStoredModeOldRoute |
 | `planted-4436-messages-say-offline.patch` | `test_unchosen_network_mode`: messagesNameNoMode; `test_studio` (MG-139 part) |
 
 By hand: start the studio with new settings, open Models, read the list; pick **Offline** and start again.
