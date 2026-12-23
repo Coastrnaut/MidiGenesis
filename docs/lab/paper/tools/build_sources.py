@@ -782,6 +782,14 @@ CITED_ONLY = [
      "sha256": "9a272b7c25e0cedfddbfa790babc4180fac20cece8c1ad9698c29aa2c93d0385",
      "paper": "technical-report.md", "cited_as": "Wu, Li and Li 2025",
      "licence": "arXiv non-exclusive distribution 1.0", "license_from": "arXiv", "read_on": "2026-12-23"},
+    {"key": "Mukherjee2021fixing", "id": "doi:10.1145/3460319.3464797", "file": "acm-3460319.3464797.pdf",
+     "sha256": "477977b316ef7afb3e52f3000afd9bcba9bb28cc5aab242d60ecedde8e82cf60",
+     "paper": "technical-report.md", "cited_as": "Mukherjee, Almanza and Rubio-González 2021",
+     "licence": "CC BY-NC-SA 4.0", "license_from": "Crossref", "read_on": "2026-12-23"},
+    {"key": "Ikeuchi2026empirical", "id": "doi:10.31222/osf.io/5cakq_v2", "file": "osf-5cakq_v2.pdf",
+     "sha256": "eb4d0c5fe19931416dfb0fb491f053763dab1dbb2bae48d655b78f6190567c18",
+     "paper": "technical-report.md", "cited_as": "Ikeuchi and Imai 2026",
+     "licence": "CC BY 4.0", "license_from": "Crossref", "read_on": "2026-12-23"},
 ]
 
 

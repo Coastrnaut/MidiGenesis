@@ -2074,7 +2074,7 @@ whether roles or tools help, and how models compare. Those registered arms are b
 can remove engine variance from those comparisons on the same build and machine. The compile step after an accepted plan can be re-executed on the same
 build and machine (X1, X8). Pinning and archiving a complete environment is expected to address a leading cause of failed
 re-execution. It is not expected to address data, path or nondeterminism failures (Trisovic et al. 2022; Pimentel et
-al. 2021; no cited study compares pinned with unpinned environments). Available code, documented settings and recorded
+al. 2021). In one study of Python software projects, pinning dependency versions repaired 859 of the 1,921 builds flagged as broken by dependencies. In a checked sample 16 of 50 such flags were false alarms (Mukherjee, Almanza and Rubio-González 2021). In a preprint that audited 72 replication packages from sociology, 40 could not be checked, most often because data were missing (Ikeuchi and Imai 2026). Available code, documented settings and recorded
 derivation trails make it possible for reviewers to inspect how results were produced. That does not mean that they
 do (Pineau et al. 2021; Raji et al. 2020). LLM results remain recorded but not shown to be reproducible. Local Qwen
 repeatability is untested.
