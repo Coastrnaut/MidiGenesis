@@ -89,3 +89,12 @@ Goal: structure A or B gives cli.network with came_back; anything else keeps tod
 
 MVP is US1 and US2 in G1 and G2 (what Music needs on round2/factory-2), then G3, G4 and G5. No build before the lead allows
 one; the code goes to a77 or acd7 uncompiled if the build stays closed.
+
+## Phase 7: Convergence
+
+- [ ] T038 Test shape B of a network fault: a made-up stream with init and part of a reply but no result line, from a stand-in that ends non-zero by itself, gives cli.network with shape no_result and came_back text; the same stream after the wall limit or a cancellation stays as today (tests/qt/test_claude_cli_invoker.cpp or tests/qt/test_claude_cli_provider.cpp) per FR-009 (missing)
+- [ ] T039 Test the plain words: `factory status` text names "repeated the request 2 times" for the api_retry_two cell and nothing for a cell with 0; `--json` holds `repeats` (tests/cli/factory/test_factory_cli_retries.cpp) per FR-007 (missing)
+- [ ] T040 Test the lane records: the lane plan and the result's cli block hold repeats {limit_requested 0, limit_confirmed false}; a checkpoint written by another build gives resumed_on_new_build (the mg_real_run lane tests under tests/tools or tests/cli) per FR-006 (missing)
+- [ ] T041 Count `system/api_retry` lines in the tool loop's own reading of the stream and write `repeats` in its loop record (tests/tools/cli_bridge/cli_tool_loop.cpp); until then a loop record has no `repeats` (not measured) per FR-001, FR-002 (partial)
+- [ ] T042 Show the repeats note in the factory Run page's cell table, as the Ask view's song list does (src/gui/factory_run_page.cpp) per FR-007 (partial)
+- [ ] T043 Test the AI panel's status line with a planted call record whose repeats count is 2 (tests/gui) per FR-007 (missing)
