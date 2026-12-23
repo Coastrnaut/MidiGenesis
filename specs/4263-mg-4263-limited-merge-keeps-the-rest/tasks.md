@@ -65,8 +65,9 @@ storage budget and selective acceptance checks named in T021 and T016.
   with kMaxRememberedNumbers; written by commitMerge for each conflict kept in a partial merge
 - [ ] T015 [US3] stageMerge reads merge.decided of versions that are ancestors of the incoming one (equal hash: keep the
   target's value, list decided_earlier)
-- [ ] T016 [US3] Partial acceptance (src/orchestration/selective_acceptance.cpp) writes merge.decided for kept conflicts;
-  its existing tests still pass
+- [ ] T016 [US3] Partial acceptance (src/orchestration/selective_acceptance.cpp) and limited promotion
+  (src/workspace/candidate_promotion.cpp, through rememberDecided in src/workspace/selective_merge.cpp) write merge.decided
+  for kept conflicts; their existing tests still pass
 
 ## Phase 6: User Story 4 - Workspaces with an earlier limited merge get their rest back (P2)
 
@@ -109,6 +110,28 @@ storage budget and selective acceptance checks named in T021 and T016.
   if help or reply fields change; one sentence in docs/cli/README.md
 - [ ] T028 After batch Q's gate: build `midigenesis_ws mg_core_tests mg_studio_tests` (build token, SLOTS=5, -j 5), run the
   test regex, fill plan Results, delete RESUME.md
+
+## Phase 9: Reader C's faults (2026-12-23; red test first, commit per fault)
+
+- [ ] T030 [US1] Fault 1 (lead rule, D9): parts an earlier partial merge took have the draft's value at that merge as the
+  base (src/workspace/selective_merge.cpp, stageMerge, from the record's stored scope via parsePartialRecord); only the
+  items that merge applied move; test checkTakenStaysTaken in tests/core_standalone/merge_rest_check.cpp (set back, taken
+  new note deleted, third value, draft changes it again with main unchanged and changed)
+- [ ] T031 [US4] Fault 1 in older workspaces: the common version is the draft at the newest old merge with rest and unclear
+  items at their earlier value (olderPartial in src/workspace/selective_merge.cpp); the older-workspace block of
+  checkTakenStaysTaken
+- [ ] T032 [US4] Fault 2 (D10): olderPartial reads every older full-parent merge, oldest first, and keeps an older rest;
+  test checkOldChain
+- [ ] T033 [US4] Fault 3 (D11): the comparisons use the numbers M remembers for N and name items in the draft's numbering;
+  test checkOldNewNotes
+- [ ] T034 [US3] Fault 4 (D12): a removed item's fingerprint is `absent` (mergeValueFingerprint); test checkRemovedKept
+- [ ] T035 [US5] Fault 5 (D13): the whole-song comparison is filtered by the same earlier decisions as the questions; a
+  complete merge drops the draft's merge.decided entries; test checkDecidedOnlyLeft
+- [ ] T036 [US3] Fault 6 (D14): commitPromotion writes merge.decided (rememberDecided); test checkPromotionRemembers
+- [ ] T037 Smaller points: decided items named as {item, version} (also when quiet now); earlier_partial lists only what
+  this merge takes; an unclear item is asked also when main holds the common value; reply `rest` grouped by track and
+  bars (src/workspace/merge_action.cpp); a locked item's only answer is not stored (src/workspace/merge_conflicts.cpp);
+  covered by checkDecidedStays, checkRemovedKept and the CLI cases in tests/cli/studio/branch/merge_rest.cmake
 
 ## Dependencies
 
