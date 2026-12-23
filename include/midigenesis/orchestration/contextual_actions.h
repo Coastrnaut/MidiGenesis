@@ -233,6 +233,8 @@ struct UnfinishedAction {
     std::vector<std::string> candidates;  // stored candidate record hashes
     bool listed = false;                  // the first of the two writes succeeded
     std::string result;                   // the result record still to be written (JSON)
+    int asked = 0;                        // how many answers the person asked for
+    std::string unstoredText;             // as ContextActionView::unstoredText()
     std::string reason;                   // why the last try failed, in words
 };
 

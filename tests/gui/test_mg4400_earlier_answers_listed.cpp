@@ -323,7 +323,8 @@ void TestMg4400EarlierAnswersListed::handOverFails() {
     QCOMPARE(model_->calls.load(), 3);
     const auto saysUnlisted = [this] {
         const QString said = dlg_->statusText();
-        return said.contains("2 answer(s) are stored in the song but are not listed in Approvals yet") && !said.contains("Not created");
+        return said.contains("2 of 3 answers are stored in the song but are not listed in Approvals yet") && !said.contains("Not created") &&
+               said.contains("1 more answer arrived but could not be stored: ");
     };
     QVERIFY2(saysUnlisted(), qPrintable(dlg_->statusText()));
     QVERIFY(!dlg_->createButton()->isEnabled());

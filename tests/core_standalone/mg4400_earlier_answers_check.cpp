@@ -63,7 +63,8 @@ std::string handOverAgain() {
     std::optional<UnfinishedAction> unfinished;
     auto v = vary(w, counted(sent, goodAnswers(), [&](int n) { if (n == 3) w.store.setReadOnly(true); }), unfinished);
     T_CHECK(!v.ok() && v.error().code == "ctx.kept_unlisted" && has(v.error().message, "2 answers are stored in the song"));
-    T_CHECK(unfinished && unfinished->candidates.size() == 2 && !unfinished->reason.empty());
+    T_CHECK(unfinished && unfinished->candidates.size() == 2 && unfinished->asked == 3 && !unfinished->reason.empty());
+    T_CHECK(!unfinished->listed && has(unfinished->unstoredText, "1 more answer arrived but could not be stored: "));
     T_CHECK(!w.actions->finish(*unfinished).ok());  // still not writable
     T_CHECK(w.patchesWaiting() == 0);
     w.store.setReadOnly(false);
@@ -83,6 +84,7 @@ std::string recordOnly() {
         if (n == 3) w.store.failCommitAfterForTest(2);  // the third answer and the listing succeed
     }), unfinished);
     T_CHECK(!v.ok() && v.error().code == "ctx.kept_unlisted" && unfinished && unfinished->listed);
+    T_CHECK(has(v.error().message, "3 answers are stored and listed in Approvals") && unfinished->unstoredText.empty());
     T_CHECK(w.actions->finish(*unfinished).ok());
     T_CHECK(w.patchesWaiting() == 3);
     auto done = w.actions->load(unfinished->id);

@@ -511,10 +511,14 @@ std::string ContextActionView::stateText() const {
     return "interrupted";
 }
 
-std::string ContextActionView::unstoredText() const {
+namespace {
+std::string unstoredSentence(int unstored, const std::string& why) {
     if (unstored <= 0) return {};
-    return std::to_string(unstored) + (unstored == 1 ? " more answer" : " more answers") + " arrived but could not be stored: " + failureReason + ".";
+    return std::to_string(unstored) + (unstored == 1 ? " more answer" : " more answers") + " arrived but could not be stored: " + why + ".";
 }
+}  // namespace
+
+std::string ContextActionView::unstoredText() const { return unstoredSentence(unstored, failureReason); }
 
 std::string ContextActionView::refusedText() const {
     return refused > 0 ? reason + ". " + refusedAnswerPlace(refused, refusedWithNotes) : std::string();
@@ -897,11 +901,12 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
     res["tokens"] = tokensKnown ? Json(tokens) : Json(nullptr);
     if (!failureReason.empty()) res["failureReason"] = Json(failureReason);  // MG-4400; absent in older records, as the next
     if (unstored > 0) res["unstored"] = Json(unstored);
-    UnfinishedAction end{actionId, sid, stored, false, res.dump(), {}};
+    UnfinishedAction end{actionId, sid, stored, false, res.dump(), req.count, unstoredSentence(unstored, failureReason), {}};
     if (auto s = finish(end); !s.ok()) {
         if (stored.empty()) return s.error();
         const std::string said = std::to_string(stored.size()) + (stored.size() == 1 ? " answer is" : " answers are") +
-                                 " stored in the song but not listed in Approvals yet: " + end.reason;
+                                 (end.listed ? " stored and listed in Approvals, but the action's end isn't recorded yet: "
+                                             : " stored in the song but not listed in Approvals yet: ") + end.reason;
         if (unfinished) *unfinished = std::move(end);
         return Error{"ctx.kept_unlisted", said};
     }

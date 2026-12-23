@@ -228,11 +228,16 @@ QString ContextActionDialog::storedStatusText(const orch::ContextActionView& vie
         .arg(view.requests) + (view.unstored > 0 ? QLatin1Char(' ') + QString::fromStdString(view.unstoredText()) : QString()) + refused;
 }
 
-// MG-4400: the answers are in the song, but the song could not be written any more to list them.
+// MG-4400: the answers are in the song, but the song could not be written any more to list them, or to record the action's end.
 void ContextActionDialog::showUnfinished() {
-    status_->setText(tr("%n answer(s) are stored in the song but are not listed in Approvals yet: %1. Press Open approvals to list them when "
-                        "the song can be written; opening the song again lists them too. Nothing was sent again. The song has not changed.",
-                        nullptr, int(unfinished_->candidates.size())).arg(QString::fromStdString(unfinished_->reason)));
+    const QString said = unfinished_->listed
+        ? tr("%1 of %2 answers are stored in the song and listed in Approvals, but the end of the action isn't recorded yet: %3. "
+             "Open approvals records it when the song can be written.")
+        : tr("%1 of %2 answers are stored in the song but are not listed in Approvals yet: %3. Press Open approvals to list them when "
+             "the song can be written; opening the song again lists them too.");
+    QString text = said.arg(unfinished_->candidates.size()).arg(unfinished_->asked).arg(QString::fromStdString(unfinished_->reason));
+    if (!unfinished_->unstoredText.empty()) text += QLatin1Char(' ') + QString::fromStdString(unfinished_->unstoredText);
+    status_->setText(text + tr(" Nothing was sent again. The song has not changed."));
     approvals_->setEnabled(true);
 }
 
@@ -252,7 +257,7 @@ bool ContextActionDialog::listUnfinished() {
 }
 
 void ContextActionDialog::openApprovals() {
-    if (listUnfinished()) emit approvalsRequested();
+    if (listUnfinished() || unfinished_->listed) emit approvalsRequested();
 }
 
 bool ContextActionDialog::createCandidates() {

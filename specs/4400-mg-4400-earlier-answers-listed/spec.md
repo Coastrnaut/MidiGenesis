@@ -62,14 +62,16 @@ says that two answers are safe in the song and not listed yet. "Open approvals" 
 
 **Acceptance Scenarios**:
 
-1. **Given** two stored answers and a song file that stays locked, **When** the action ends, **Then** the window says that 2 answers are
-   stored in the song, that they aren't listed yet and why, and that nothing is sent again. It doesn't say "Not created".
+1. **Given** two stored answers and a song file that stays locked, **When** the action ends, **Then** the window says that 2 of 3 answers
+   are stored in the song, that they aren't listed yet and why, that the third arrived but couldn't be stored, and that nothing is sent again. It doesn't say "Not created".
 2. **Given** that message and a song file that is free again, **When** the person presses "Open approvals", **Then** both are listed.
 3. **Given** that message and a song file that is still locked, **When** the person presses "Open approvals", **Then** the window says
    so again and nothing is lost.
 
 ### Edge Cases
 
+- The answers are listed, but the end of the action can't be recorded: the window says exactly that, not that they aren't listed. "Open
+  approvals" records the end and opens.
 - The first answer already can't be stored: nothing was kept. The window says "Not created" with the reason, as today.
 - An earlier answer was refused by the checks and kept as a refused answer, none was stored, and then storing fails: the action ends as
   failed and the window says where the refused answer is kept.
@@ -88,11 +90,12 @@ says that two answers are safe in the song and not listed yet. "Open approvals" 
 - **FR-001**: When storing a later answer fails, every answer stored before in the same action MUST be listed in Approvals when the
   action ends, without opening the song again.
 - **FR-002**: The window MUST say how many answers are stored out of how many asked for, where they wait, and why the rest stopped. It
-  MUST say that the answer which couldn't be stored had arrived.
+  MUST say that the answer which couldn't be stored had arrived. This holds in the cases of FR-004 too.
 - **FR-003**: The action's record MUST count every request sent, name the stored answers and name the failure. It is written with the
   hand-over; until then the action shows as "outcome unknown".
-- **FR-004**: When the hand-over itself can't be written, the window MUST say that the answers are stored but not listed yet, and "Open
-  approvals" MUST try the hand-over again before it opens.
+- **FR-004**: When the hand-over itself can't be written, the window MUST say that the answers are stored but not listed yet; when only
+  the end of the action can't be written, that they are listed but the end isn't recorded yet. "Open approvals" MUST try what is missing
+  again before it opens.
 - **FR-005**: Nothing MUST be sent after a storing failure, by the action or by the later hand-over.
 - **FR-006**: When nothing was stored or kept, the action MUST fail with the reason, as today.
 - **FR-007**: When only refused answers were kept, the action MUST end as failed and the window MUST say where they are kept. When that
