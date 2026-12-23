@@ -177,3 +177,51 @@ The usage readings (typed, or `--auto-usage`) are an operator choice to write in
 - The pin lock names build b236fb7b93, not 954f71a85c. 954 came in through later addenda (L876, L903).
 - `research-x-plans.frozen.md` was not found on disk. Its hash is taken from the addenda and the plans.
 - `x4-plan.json` still carries the label "P18". L752 says so and says the program hashes decide.
+
+## The gated build: plan confirmed without sending (added 2026-12-23, 02:20 EST)
+
+**The plans are ready on 5a4c65af3e. Nothing was sent.** This build passed its gate on 2026-12-23 at 02:13 EST. It differs from 2545c2dbc6, compared above, by one test file. So everything
+said about batch Q holds for it, and the pin rows below replace those of batch P.
+
+Research ran `factory plan` and `factory interleave --dry-run` with the programs in `MidiGenesis-tmp/studio-5a4c65af3e` (all files match its SHA256SUMS). The folders are new; the
+approved ones for 954f71a85c are unchanged. **All four plan hashes and all four arm files equal the values calculated before.** No reply record was written.
+
+| Row | Value |
+|---|---|
+| commit | 5a4c65af3e954d99858f479e159820eb8b6abd36 |
+| SHA256SUMS file | d3015e1cc7c377bf38bda32ecf47c781a216d60bb0ae9454dc13cda1d56cec89 |
+| bin/midigenesis.exe | 210ecea6957e54d25457de5829f9d6f7155c27f8b53141453ba30be340c4d600 |
+| bin/midigenesis_ws.exe | 5564728a39666bd193be7a0b04a22a0825ac197665cc45de7e17e484417ef1ab |
+| model, effort, max_tokens, wall limit | claude-opus-5-6, high (passed), 128000, 3600 s |
+| CLI version | 2.1.355, also the one installed at the dry run; read again before the first send |
+| X3 funk plan (24 cells, cap 36) | e91e6d627f296e7d95e9b5104f1cbe112c674d88378fd8d64370d8f5a81cd20a |
+| X3 industrial plan (12 cells, cap 35) | b1771466f47760b37db57b0d6bc73af1c80c06fa62449287742749e44176db3d |
+| X4 CHART 2 plan (20 cells, cap 30) | b77df471f2473ff71b05ee993c8b085f8d4673af4b074b2ba8a0f0d732b1f85d |
+| X4 CHART 3 plan (20 cells, cap 30) | 1fdc35ccffe499095e309811280df171b9a59237cf87b3d7158cc82295c49b88 |
+| x3-plan.json | 14908a9edd3c9eeafdcfbee6f61c758567e6ddbcf78eb9de1c0559b2c81ca65a |
+| x4-plan.json | 35d9c80dfffb0f64ad7748f9a451abfe61d1f4e025ce3d04cdf2da63b869d177 |
+| X4 order file | be4013e62f9c92709e2f14dade485ea08f136c0a3ad810c6276e2b866f93ce1a, order 9e7bc516… as before |
+| arm files, cells, pools, sheets, protocol, pin lock | as in the pin rows of batch P |
+
+- **Folders:** `MidiGenesis-tmp/f-programme/X3-plan-5a4c65af3e` and `X4-plan-5a4c65af3e`, each with its script and printout.
+- **Compared with the approved plans:** the requests, briefs and system texts are byte-identical. In each `run.json` only the model, the CLI version and the arm's label differ.
+- **Two old texts were corrected first:** `x4-plan.json` named the prototype P18 as its build, and `x3-plan.json` said that research's hashes were still missing. The plan hashes don't depend on them.
+- **If the CLI updates itself before the send, the plan hashes change.** Then the dry run is repeated and the owner is asked again.
+
+**Addendum for this build** (NOT applied; it goes into the protocol after the owner's consent and before the first send):
+
+> **Addendum, [date and time EST]: X3 and X4 on the gated build 5a4c65af3e (research).** Written before any X3 or X4 cell was sent. It holds for every arm. The pin rows are those of the
+> dry run of 2026-12-23. Effort "high" is now really passed. The weekly stop is [100% or 79%, as the owner decides]. `allow_continuation` is left out in all arms. Old and new X3 replies
+> are checked with the same midigenesis.exe.
+> 1. **Joined and held replies.** The main analysis takes the product's own record. A reply that came in several pieces without a continuation and was joined is judged like any other reply: in X3 by mgchart-check/1
+>    alone (L297), with export reported beside it; in X4 as L732 says. A held reply counts as not accepted. Nobody repairs or joins by hand. Every main figure is reported a second time with
+>    only the one-piece replies. For a joined cell the text checked is `joined.txt`, and its hash must equal the record's `joined.sha256`.
+> 2. **Complete reply after the wall limit.** It is uncertain, not a song, and never resent automatically (L68). Only a new dated amendment could change that (L65-66). The record marks it
+>    `send_identity.cell.reply_kept = complete_after_end`. The result is also reported with these replies counted.
+> 3. **Reply cut at the length limit** (class `truncated` or `continued`). The table step writes the status `cutoff`. It stays in the denominator and is not accepted. Its number is given per
+>    arm, and every main figure a second time without these cells. If the two figures lead to different conclusions, the report says that the length limit decides the result.
+> 4. **Wall limit.** 3600 s for all arms, unchanged after the first send. Time and cost at effort high are unknown for Opus 5.6, so the worst case per cell is unsupported.
+> 5. **Safety stop.** A cell with a value in `safety_stop` is no song, stays in the denominator and is not sent again. Its number is given per arm.
+
+**The rules name.** The program calls today's check `mgchart-check/3` (CHART 2: `/4`, CHART 3: `/6`), while the frozen text says `mgchart-check/1`. Research takes "accepted" in the sense of the frozen text: no
+error in the check. The report must name the rules version each record carries.
