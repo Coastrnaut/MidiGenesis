@@ -129,7 +129,7 @@ def load_reviews():
         for claim in page.get("claims", []):
             comments[claim.get("id")] = claim.get("comment", "")
         for work in page.get("missed_contrary", []):
-            place = (work.get("claim") or work.get("reason") or "") if isinstance(work, dict) else ""
+            place = (work.get("claim") or work.get("reason") or work.get("claim_reason") or "") if isinstance(work, dict) else ""
             missed[place[:3]].append(work)
     return reviews, comments, missed
 
@@ -512,9 +512,8 @@ def shared_authors(counted, works):
 # --- Do the papers say the same as the ledgers? -----------------------------------------------------------------------
 
 def without_quoted_lines(text):
-    """Drop the lines that start with ">". A last line without a line end is kept."""
-    *lines, last = text.split("\n")
-    return "\n".join([line for line in lines if not line.startswith(">")] + [last])
+    """Drop the lines that start with ">"."""
+    return "\n".join(line for line in text.split("\n") if not line.startswith(">"))
 
 
 def joined_lines(text):
@@ -563,7 +562,7 @@ def build_link(claim, reason, link, review, already_counted):
     source = link.get("source_url") or link.get("cache_source_url")
     # A link that was added or changed later (revision 3 or higher) must also say where its copy came from and give its file hash.
     origin_known = (link.get("revision") or 0) < 3 or bool(source and link.get("cache_sha256"))
-    counted = countable(review) and link.get("access") == "full_text" and key not in already_counted and origin_known
+    counted = countable(review) and link.get("access") == "full_text" and same_work(key) not in already_counted and origin_known
     return {"claim": claim, "reason": reason, "work_key": key, "locator": link.get("locator"),
             "finding": link.get("finding"), "entailment": link.get("entailment"), "context": link.get("context"),
             "limitations": link.get("limitations"), "directness_worker": link.get("directness"),
@@ -583,7 +582,7 @@ def build_reason(claim, reason, reviews):
         link = build_link(claim, reason["id"], source_link, review, already_counted)
         links.append(link)
         if link["counted"]:
-            already_counted.add(link["work_key"])
+            already_counted.add(same_work(link["work_key"]))
     return {"id": reason["id"], "text": reason.get("text"), "revised_text": reason.get("revised_text"),
             "status": reason.get("status"), "argument_note": reason.get("argument_note", ""),
             "no_direct_search": reason.get("no_direct_search", ""), "contrary": reason.get("contrary", []), "links": links,
@@ -655,8 +654,9 @@ def entry_type(work):
     venue = (work.get("venue") or "").lower()
     if work.get("version") == "preprint" or "arxiv" in venue:
         return "misc", "howpublished"
-    if any(word in venue for word in ("proc", "conference", "ismir", "acl", "neurips", "icml", "iclr", "symposium", "workshop",
-                                      "chi", "emnlp", "naacl")):
+    words = "".join(letter if letter.isalpha() else " " for letter in venue).split()  # whole words: "chi" is not in "machine"
+    if any(word in words for word in ("proc", "proceedings", "conference", "ismir", "acl", "neurips", "icml", "iclr", "symposium",
+                                      "workshop", "chi", "emnlp", "naacl")):
         return "inproceedings", "booktitle"
     return "article", "journal"
 
@@ -673,15 +673,15 @@ def bibtex(work, key):
     return f"@{kind}{{{key},\n{body}\n}}\n"
 
 
-def write_bibliography(works, keys):
+def bibliography_text(works, keys):
     """The entries of the used works, then the ones written by hand. Stops when an entry of the present page would be lost."""
     text = "".join(bibtex(works[work], keys[work]) + "\n" for work in sorted(keys, key=keys.get))
     text += read_text("bibliography-extra.bib")
     lost = lost_references(read_text("bibliography.bib"), text)
     if lost:
-        sys.exit("bibliography.bib not written: it holds references that the rebuild would drop; copy them to "
+        sys.exit("nothing written: bibliography.bib holds references that the rebuild would drop; copy them to "
                  "bibliography-extra.bib or remove them by hand: " + ", ".join(lost))
-    write_text("bibliography.bib", text)
+    return text
 
 
 # --- Registers and tables ---------------------------------------------------------------------------------------------
@@ -816,6 +816,7 @@ def report_counts(claims, reasons, links):
     """The first part of the report; the build also prints it."""
     counted = [link for link in links if link["counted"]]
     enough = sum(1 for reason in reasons if reason["gate"] == "ok")
+    counted_twice = len(counted) - len({(link["reason"], same_work(link["work_key"])) for link in counted})
     per_claim = ", ".join(f"{name} {len(claim['reasons']) if claim else 0}" for name, claim in claims.items())
     return ["# Validation report (RP-027 evidence audit, generated)", "",
             f"- Claims with worker output: {sum(1 for claim in claims.values() if claim)} of 20",
@@ -825,7 +826,7 @@ def report_counts(claims, reasons, links):
             f"- Unique works cited by counted links: {len({link['work_key'] for link in counted})}",
             f"- Links without any review: {sum(1 for link in links if not link['review'].get('verdict'))}",
             f"- Indirect counted links: {sum(1 for link in counted if directness_of(link) == 'indirect')}",
-            "- Duplicate study within a reason (counted twice): 0", "",  # a fixed text, not a count
+            f"- Duplicate study within a reason (counted twice): {counted_twice}", "",
             "## Blocked reasons", ""]
 
 
@@ -883,11 +884,15 @@ def main():
     uncounted = [f"{link['reason']} {link['work_key']}: {why_not_counted(link, link['review'])}"
                  for link in links if link["review"].get("verdict") == "supports" and not link["counted"]]
 
-    # Write the pages.
+    unplaced = [json.dumps(work, ensure_ascii=False) for place, works_missed in missed.items() if place not in pages
+                for work in works_missed]
+
+    # Write the pages; both refusals come before the first page.
     stop_if_links_are_lost(links)
+    bibliography = bibliography_text(works, keys)
     write_register(works, links, keys)
     write_matrix(links, keys)
-    write_bibliography(works, keys)
+    write_text("bibliography.bib", bibliography)
     write_search_log()
     reversals = reversal_problems(write_screening())
     contradictions = screening_contradictions(opposing_screening(), links)
@@ -904,6 +909,7 @@ def main():
     report += report_list("Faults in the lists of contrary works", faults_of_lists)
     report += report_list("Screening decisions changed without a right \"supersedes\" entry", reversals)
     report += report_list("Evidence works that a screening table calls irrelevant to the same reason", contradictions)
+    report += report_list("Works missed by a worker, in no claim's list because the reviewer named no claim", unplaced)
     report += report_shared_authors(shared_authors(counted, works), keys)
     report += report_reused_works(counted, keys)
     write_text("validation-report.md", "\n".join(report) + "\n")

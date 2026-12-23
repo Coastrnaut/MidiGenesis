@@ -184,6 +184,34 @@ def test_unrelated_locator():
     assert build_sources.locator_problem("61% of 420 pieces", "Results", pages) == "none of the 2 numbers of the finding is in the source"
 
 
+def test_repairs_of_23_december():
+    """RP-325: one planted case for each fault that the rewrite of integrate.py showed."""
+    page = {"missed_contrary": [{"claim": "C01"}, {"reason": "C02-R1"}, {"claim_reason": "C03-R1 / C04-R2"}, "a text without a claim"]}
+    files, read = integrate.review_files, integrate.read_json
+    integrate.review_files, integrate.read_json = lambda: ["review-x.json"], lambda path: page
+    try:
+        missed = integrate.load_reviews()[2]
+    finally:
+        integrate.review_files, integrate.read_json = files, read
+    assert sorted(missed) == ["", "C01", "C02", "C03"]  # "" is listed in the report
+
+    kinds = {"Machine Learning 112": "article", "Journal of Information Processing 34": "article", "Minds and Machines": "article",
+             "CHI 2022": "inproceedings", "Proc. 14th ISMIR": "inproceedings", "Proceedings of the VLDB": "inproceedings"}
+    for venue, kind in kinds.items():
+        assert integrate.entry_type({"venue": venue})[0] == kind, venue
+
+    good = {"identity": "ok", "locator_checked": "yes", "finding_accurate": "yes", "verdict": "supports"}
+    twice = ["arxiv:2401.1", "doi:10.48550/arXiv.2401.1", "doi:10.1/other"]
+    reason = {"id": "C99-R1", "links": [{"work_key": key, "access": "full_text"} for key in twice]}
+    built = integrate.build_reason("C99", reason, {("C99-R1", key.lower()): good for key in twice})
+    assert [link["counted"] for link in built["links"]] == [True, False, True] and built["countable"] == 2
+    both = [{**link, "counted": True} for link in built["links"]]  # planted: the same work counted twice
+    line = "- Duplicate study within a reason (counted twice): "
+    assert line + "0" in integrate.report_counts({}, [], built["links"]) and line + "1" in integrate.report_counts({}, [], both)
+
+    assert integrate.without_quoted_lines("a\n> old\nb\n> last") == "a\nb"
+
+
 def main():
     test_cited_ids()
     test_two_ids_for_one_work()
@@ -191,6 +219,7 @@ def main():
     test_version_in_notes()
     test_unrelated_locator()
     test_lost_references()
+    test_repairs_of_23_december()
     test_link_fields()
     test_record_and_review()
     test_why_not_counted()

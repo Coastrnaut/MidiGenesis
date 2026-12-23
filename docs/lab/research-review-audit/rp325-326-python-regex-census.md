@@ -286,3 +286,15 @@ The scripts, the list of runs with their hashes (`result-integrate_final.tsv`) a
 | Rewrites prove the same output | Met: six live tools, this page. |
 | A script is deleted only after an identical rerun of its C++ replacement | Not used: none of the 128 files was deleted. Deletions before the census were not checked. |
 | Fallback in `citations.py` removed | Met on main: line 30 of `scripts/experiments/citations.py` names only `docs/lab/pdf`. The paper branch still has the old line until it takes over main. |
+
+## Second reading and repairs (research lead, 23 December 2026)
+
+- **The rewrite holds.** On the real records the new script leaves every page as it is in Git, and it reads well from top to bottom.
+- **All five old faults are now repaired in a separate commit**, each with a planted case in `test_integrate_redteam.py` that the script before the repair fails, or a trial in a copy:
+  1. `claim_reason` is read. The 26 lost notes are in `counterarguments.md`. A note that names no claim is listed in `validation-report.md` (0 today).
+  2. The venue is compared in whole words. Six entries of `bibliography.bib` are now articles; no other entry changed.
+  3. The number of duplicates is counted, and a work under its arXiv number and its arXiv DOI counts once. The count of links stays 392.
+  4. Both refusals come before the first page is written (tried in a copy: no page changed).
+  5. A quoted last line is left out like any other quoted line.
+- **Five works were in no list of their claim until today.** None of them is named in the papers. They are read under RP-792 before anything is said about them.
+- **RP-325 is met.** The 129 newer one-off scripts are kept as records of finished checks; the census stays dated 22 December.
