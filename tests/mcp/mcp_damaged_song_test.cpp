@@ -119,6 +119,28 @@ bool damageBlob(const std::string& dir, const std::string& hash) {
     return ok;
 }
 
+// The MG-4050 kind of damage: the newest commit record of a version with a base names a field the history does not know,
+// so the history check fails while the database itself is sound (the same edit as test_mg4050_history_damage.cpp).
+bool damageCommitRecord(const std::string& dir) {
+    static std::atomic<int> n{0};
+    const QString name = QStringLiteral("mg4384_record_%1").arg(n++);
+    bool ok = false;
+    {
+        QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), name);
+        db.setDatabaseName(dbPath(dir));
+        if (db.open()) {
+            QSqlQuery q(db);
+            ok = q.exec(QStringLiteral("UPDATE events SET payload = replace(payload, '\"base_revision\"', '\"base_revisiom\"') "
+                                       "WHERE seq = (SELECT max(seq) FROM events WHERE kind = 'revision.committed' AND payload LIKE '%\"base_revision\"%')")) &&
+                 q.numRowsAffected() == 1;
+            if (!ok) qWarning() << q.lastError().text();
+            db.close();
+        }
+    }
+    QSqlDatabase::removeDatabase(name);
+    return ok;
+}
+
 // What midigenesis_ws says before a write on this song: the text after "error: " of `merge --apply` (code: words).
 std::string wsRefusal(const std::string& dir, const std::string& token) {
     QProcess p;
@@ -311,6 +333,27 @@ private slots:
         }
         QCOMPARE(fileHash(dbPath(dir)), before);
         qInfo("mcp_damaged_song: OK reading (song.info names the damage with and without a grant; read, history and export answer)");
+    }
+
+    // FR-001 after T019: damage in the history (a commit record), with a sound database, is refused with the same words
+    // as midigenesis_ws, which since MG-4050 name the first problem.
+    void historyDamageRefused() {
+        QTemporaryDir d;
+        const std::string dir = d.filePath("song").toStdString();
+        const auto m = makeSong(dir);
+        QVERIFY(m);
+        QVERIFY(damageCommitRecord(dir));
+        const QByteArray before = fileHash(dbPath(dir));
+        const std::string refusal = wsRefusal(dir, m->headToken);
+        QVERIFY2(refusal.rfind("ws.health.corrupt: ", 0) == 0 && refusal.find("first problem: history: ") != std::string::npos, refusal.c_str());
+        Server s;
+        QVERIFY(s.start(dir, {"--grant-propose"}));
+        const Json reply = s.call("song.propose", proposeArgs(m->headToken, 67));
+        QVERIFY2(Server::isError(reply), reply.dump().c_str());
+        QCOMPARE(Server::text(reply), refusal + ". Nothing was run.");
+        s.stop();
+        QCOMPARE(fileHash(dbPath(dir)), before);
+        qInfo("mcp_damaged_song: OK history (a damaged commit record refused as midigenesis_ws, bytes kept)");
     }
 
     // FR-003: damage that appears while the server runs is caught at the next writing call.

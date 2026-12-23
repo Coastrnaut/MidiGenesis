@@ -370,7 +370,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET midigenesis_ws 
     add_dependencies(mcp_damaged_song midigenesis_ws_mcp midigenesis_ws)
     foreach(_mg4384 IN ITEMS "ac01_propose_refused;proposeRefused;propose" "ac01_merge_refused;mergeRefused;merge"
                              "ac02_reading_names_damage;readingNamesDamage;reading" "fr003_recheck_before_write;recheckBeforeWrite;recheck"
-                             "fr007_undamaged_unchanged;undamagedUnchanged;intact")
+                             "fr007_undamaged_unchanged;undamagedUnchanged;intact" "fr001_history_damage_refused;historyDamageRefused;history")
         list(GET _mg4384 0 _name)
         list(GET _mg4384 1 _slot)
         list(GET _mg4384 2 _word)

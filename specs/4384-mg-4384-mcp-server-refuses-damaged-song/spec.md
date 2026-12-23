@@ -114,7 +114,9 @@ an older version answer as without damage, and `song.info` names the damage.
 - **FR-006**: The server MUST NOT change any byte of the song's database file when the check fails; the project lock and
   the database's journal side files behave as today.
 - **FR-007**: An undamaged song MUST behave exactly as before with either grant.
-- **FR-008**: The words MUST be the fixed words of the check; no stored record's bytes or note content appear in them.
+- **FR-008**: The words MUST be exactly those `midigenesis_ws` gives: the check's fixed words and, for damage, the first
+  problem line, the count and the ways out (MG-4050), where a damaged stored object is named by the version that uses
+  it, its date and the part (MG-4114). No raw stored bytes and no note content appear in them.
 
 ### Key Entities
 
@@ -127,7 +129,8 @@ an older version answer as without damage, and `song.info` names the damage.
 
 - **SC-001**: With a planted damaged song, 0 versions, merges or other stored changes are made through MCP with either grant
   (today at least 1).
-- **SC-002**: In 2 of 2 grants the refusal has the same code and the same words as `midigenesis_ws command` on that song.
+- **SC-002**: In 2 of 2 grants the refusal has the same code and the same words as a writing `midigenesis_ws` command
+  (the tests use `merge --apply`) on that song.
 - **SC-003**: 4 of 4 reading tools answer on the damaged song, and `song.info` names the damage.
 - **SC-004**: The song's database file is byte-identical before and after each damaged run.
 - **SC-005**: Each acceptance scenario has a test on the person's way (the real server process over its standard streams)

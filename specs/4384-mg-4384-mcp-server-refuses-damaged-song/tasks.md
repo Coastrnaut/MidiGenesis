@@ -61,8 +61,8 @@ US1 first (the reported fault), US2 next; one build for both after the lead's wo
 ## Phase 7: Convergence
 
 - [ ] T020 Run T018 (red on the code without the MCP part, then green, then each planted-4384 patch alone) and give each row of converge.md its log line per SC-005 (partial)
-- [ ] T021 [P] Add slot `historyDamageRefused` (backlog.mg_4384.fr001_history_damage_refused) to tests/mcp/mcp_damaged_song_test.cpp: a commit record made unreadable as in the MG-4050 test; song.propose refused with the same words as `midigenesis_ws merge --apply`, per FR-001 after T019 (missing)
-- [ ] T022 Word FR-008 for the MG-4050/4114 words (the first problem line names the version, its date and the part; no note content and no raw stored bytes) per FR-008 (partial)
+- [ ] T021 [P] (written 2026-12-23, not run) Add slot `historyDamageRefused` (backlog.mg_4384.fr001_history_damage_refused) to tests/mcp/mcp_damaged_song_test.cpp: a commit record made unreadable as in the MG-4050 test; song.propose refused with the same words as `midigenesis_ws merge --apply`, per FR-001 after T019 (missing)
+- [ ] T022 (worded 2026-12-23, for the reader) Word FR-008 for the MG-4050/4114 words (the first problem line names the version, its date and the part; no note content and no raw stored bytes) per FR-008 (partial)
 - [ ] T023 Measure the check before a write-class call on a song with 200 versions and record the time beside this task per plan: performance (unrequested)
-- [ ] T024 Word SC-002: "a writing midigenesis_ws command (the test uses merge --apply)" per SC-002 (partial)
+- [ ] T024 (worded 2026-12-23, for the reader) Word SC-002: "a writing midigenesis_ws command (the test uses merge --apply)" per SC-002 (partial)
 - [ ] T025 Integrity unknown and low space through MCP: a reader decides whether a test is needed per spec Edge Cases (partial)
