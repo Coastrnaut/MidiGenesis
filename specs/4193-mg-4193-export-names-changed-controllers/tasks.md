@@ -47,3 +47,27 @@
 ## Dependencies
 
 T001 → T002 → T003-T006 → T007-T008 → T009-T011 → T012; T013 after the build.
+
+## Phase 7: Convergence
+
+- [ ] T014 Add a `lanes export bad.mgproj --layout general-14` check to tests/cli/midi_value_limits.cmake: the four `midi_value_limited:` values and `export_drop: value_limited=4` on the error output per FR-003 (partial: the lane export prints through printMidiExportReport at src/cli/lanes_cli.cpp:388 and :457, untested)
+
+Read on 2026-12-22 at 65d53e3078 (written, not built or run; T013 runs it):
+
+| Item | Code | Assertion |
+|------|------|-----------|
+| FR-001 | src/midi/smf.cpp:625-644 fit/byte (clamp, record when changed); program :666, controller number and value :668-670, bend :673, channel pressure :677, poly key and value :679-680, velocity :694, release :696-699 (0 -> 64 without a record, < 0 -> 64 recorded, > 127 -> 127) | tests/core_standalone/midi_value_limits_check.cpp:78-87 (127, 127, 8191, 127), :109-112 (controller number, poly pressure), :136-145 (velocities 127, 1, 1; release 127 and 64, release 0 not recorded) |
+| FR-002 | src/midi/smf.cpp:487-500 limitLines (track, name, kind, number or note and key, tick, position, value, written) | tests/core_standalone/midi_value_limits_check.cpp:89-92, :140-143; tests/cli/midi_value_limits.cmake:54-57 (the four contract lines) |
+| FR-003 | src/export/package.cpp:1263, :1267 (lines and drop count, also in the MCP JSON through midiExportReportJson :1271-1279), :1281-1286 item count, :1312 drop items; src/cli/studio/studio_album_export.cpp:301 (drop report), :425 (album notes); every CLI MIDI export through printMidiExportReport | tests/core_standalone/midi_value_limits_check.cpp:93-100 (text, count, drop items); tests/cli/midi_value_limits.cmake:53-59; lane export: gap T014 |
+| FR-004 | clamp is the identity in range (smf.cpp:626), as `& 0x7F` was | tests/core_standalone/midi_value_limits_check.cpp:178-189 (no record, same events, ends of every range); tests/cli/midi_value_limits.cmake:65-71 (good.mid SHA-256 of fb5dd0b012) |
+| FR-005 | src/midi/smf.cpp:488, :499 (100 lines, then "N more values limited") | tests/core_standalone/midi_value_limits_check.cpp:147-152 |
+| FR-006 | PF-1 tests/core_standalone/midi_value_limits_check.cpp:65-66 (seven-bit cut) | :79 PF-1 gives 72, the writer 127; PF-2 tests/cli/midi_value_limits.cmake:26-37 |
+| SC-001 | as FR-001, FR-002 | tests/cli/midi_value_limits.cmake:52-61; not run (T013) |
+| SC-002 | as FR-004 | tests/cli/midi_value_limits.cmake:64-71; not run (T013) |
+| SC-003 | existing export tests | gap until T013 (regex of tasks.md) |
+| US1/AC1-3 | as FR-001, FR-006 | tests/core_standalone/midi_value_limits_check.cpp:68-115 |
+| US2/AC1-3 | as FR-001 (velocity) | tests/core_standalone/midi_value_limits_check.cpp:117-155 |
+| US3/AC1 | as FR-004 | tests/cli/midi_value_limits.cmake:64-71; tests/core_standalone/midi_value_limits_check.cpp:157-189 |
+| Edge cases | cap :147-152; controller number and poly pressure :105-112; exit code: export() fails on a non-zero exit (midi_value_limits.cmake:40-44); bytes change only where limited: core :102 (same events with and without a report) | — |
+
+Open point (not in FR-001): note keys above 127 still pass through `& 0x7F` (smf.cpp); keys are range-checked when a song is loaded (score.cpp:406).
