@@ -1,0 +1,131 @@
+# Feature Specification: A replay notices a different tool result (MG-4170)
+
+**Feature Branch**: `fix/recheck-rest-1`
+**Created**: 2026-12-22
+**Status**: Draft
+**Input**: Re-check of MG-180 (session audit and replay). A session audit fingerprints each request from the role and
+text of its turns only. The tool calls an answer made and the tool results sent back are left out, and the turn that
+carries tool results has no text. So a replay in which a tool returned something else still matches the recording and
+serves the recorded answer instead of stopping, and two different requests can carry the same fingerprint.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A replay stops when a tool returned something else (Priority: P1)
+
+A person replays a recorded role session (`studio role run <role> --task ... --provider replay:<session audit>`) to
+reproduce it without a model. If the song has changed since the recording, the role's tools read different music, so the
+replay is no longer the recorded session. The person must be told that the replay diverged, not be handed the recorded
+answers as if they still applied.
+
+**Why this priority**: a replay that silently serves answers to a different conversation gives results that look
+reproduced but are not. That is the fault.
+
+**Independent Test**: record a role session with a scripted model whose first answer calls a song-reading tool. Replay
+it on the same song: it succeeds. Change the song and replay again: the command exits 10 with
+`studio.provider.replay_diverged`, and nothing is staged.
+
+**Acceptance Scenarios**:
+
+1. **Given** a recorded role session whose first answer called a song-reading tool, **When** the person replays it on the
+   unchanged song, **Then** the recorded answers are served and the command succeeds.
+2. **Given** the same recording, **When** the person replays it after a note of the song changed (so the tool result
+   differs), **Then** the replay stops at the second request with `replay.diverged` (command code
+   `studio.provider.replay_diverged`, exit 10), and no proposal is staged.
+3. **Given** a recording, **When** a replayed request differs only in a tool call the model made (its id, name or
+   input), **Then** the replay stops with `replay.diverged`.
+
+---
+
+### User Story 2 - Recordings say which fingerprint they carry (Priority: P1)
+
+A person or a reviewer opens a session audit and needs to know how its request fingerprints were made. New recordings
+carry fingerprint version 2, which covers tool calls and tool results. Recordings made before this change carry
+version 1 and stay readable and replayable as before.
+
+**Why this priority**: AC-2. Old audits must not become unreadable, and nobody must mistake a version-1 match for a
+check of tool results.
+
+**Independent Test**: write an audit, read it back: each record says version 2. Read an audit written before this change
+(no version field): each record says version 1, and its replay matches as it did before.
+
+**Acceptance Scenarios**:
+
+1. **Given** a new recording, **When** it is written, **Then** every record carries `request_hash_version` 2.
+2. **Given** an audit file without `request_hash_version`, **When** it is read, **Then** each record reports version 1
+   and a replay of a matching request serves the recorded answer, as before.
+3. **Given** a replay that diverges, **When** the message is shown, **Then** it names the record and the fingerprint
+   version that was compared.
+
+---
+
+### User Story 3 - Requests without tools behave as today (Priority: P2)
+
+Replays of single requests without tools (`studio provider send --provider replay:...`) and every other user of the
+version-1 fingerprint keep their results.
+
+**Why this priority**: AC-3. Most recorded requests have no tools, and the fingerprint values in provider-run
+manifests, album bible records and batch fingerprints are recorded identifiers.
+
+**Independent Test**: for a request without tool calls or results, the version-2 fingerprint equals the version-1
+value, and the existing provider replay checks pass unchanged.
+
+**Acceptance Scenarios**:
+
+1. **Given** a request without tool calls or tool results, **When** its fingerprint is computed in version 2, **Then** it
+   equals the version-1 fingerprint.
+2. **Given** the existing provider send replay with the same prompt, **When** it runs, **Then** the recorded answer is
+   served; with another prompt it stops with `replay.diverged`, as before.
+
+### Edge Cases
+
+- A tool result with an error flag differs from the same text without it: the fingerprints differ.
+- The opaque answer blocks of a turn (thinking blocks kept to send back unchanged) are never part of the fingerprint
+  (unchanged rule of MG-1214).
+- A version-1 record whose request had tool results is still compared in version 1, so a different tool result cannot
+  be noticed for it. Its record says version 1, and the divergence message names the version.
+- A record whose `request_hash_version` is not 1 or 2 is refused when the audit is read (`audit.format`), never compared
+  with a guessed version.
+- The audit format number stays 2, so older builds that read format 2 still open new files and ignore the new field.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The version-2 request fingerprint MUST cover, for every turn, the tool calls (id, name, input) and the
+  tool results (the call they answer, their content, their error flag), besides everything version 1 covers.
+- **FR-002**: For a request without tool calls or tool results, the version-2 fingerprint MUST equal the version-1
+  fingerprint.
+- **FR-003**: Every new audit record MUST store the fingerprint of version 2 and say so (`request_hash_version`: 2).
+- **FR-004**: Reading an audit MUST accept records without `request_hash_version` as version 1 and refuse any other
+  value than 1 or 2 with `audit.format`.
+- **FR-005**: A replay MUST compare each request with the fingerprint of the record's own version and stop with
+  `replay.diverged` on a difference; the message MUST name the record and the version.
+- **FR-006**: The other users of the version-1 fingerprint (provider-run manifests, album bible records, the batch
+  fingerprint) MUST keep their values.
+- **FR-007**: The recorded-fields guide MUST list `request_hash_version` with the other audit record fields.
+
+### Key Entities
+
+- **Request fingerprint**: a SHA-256 over the canonical form of a request. Version 1: model, output limit, system text,
+  schema fingerprint and each turn's role and text. Version 2: version 1 plus each turn's tool calls and tool results,
+  written only for turns that have them.
+- **Audit record**: one provider call in a session audit; it gains the fingerprint version it was made with.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: A replay of a recorded role session after a change to the song stops with the divergence code in 100% of
+  runs, and stages 0 proposals.
+- **SC-002**: A replay of the same session on the unchanged song serves every recorded answer (0 divergences).
+- **SC-003**: Audits written before the change are read with 0 errors, and each record reports version 1.
+- **SC-004**: The test of SC-001 fails when the fingerprint is planted back to role and text only.
+- **SC-005**: Fingerprints of requests without tools are unchanged (0 differences) for the existing checks.
+
+## Assumptions
+
+- Replays run only from recorded audits; nothing is sent to a provider and nothing costs money.
+- The role run builds the same first request on replay as when recorded (same role, task, model label and tools).
+- The audit file format number does not change; the new field is additive.
+- Tool results that hold fresh identifiers (for example a staged proposal's revision id) differ between a recording and
+  a later run; such replays now stop with `replay.diverged`, which is the intended reading of AC-1.
