@@ -5,7 +5,9 @@
 // evaluations with a per-round curve; runs are deterministic; the round limit 1..8 is enforced; stop-on-satisfied
 // reports unused rounds; comparisons refuse different budgets or cases; every located-repair round keeps the hash of
 // the notes outside its span and a planted leak is refused; every accepted round passes the MG-674 re-check and a
-// planted brief-breaking candidate (tempo moved 30 BPM) is refused.
+// planted brief-breaking candidate (tempo moved 30 BPM) is refused. MG-4158: every run starts from the seed-1 song,
+// given as the start (the test's input, not an option of the product); a hand edit of another track in the start is in
+// both arms' best song, and a start whose tempo or tracks the plan does not describe is refused (revision.start_mismatch).
 //   mg_core_tests r6_revision_arms_check ROOT
 // mg_core only (Qt-free), offline, writes nothing.
 #include "mg_test_main.h"
@@ -84,6 +86,7 @@ MG_TEST_MAIN_ARGS(r6_revision_arms_check, int argc, char** argv) {
             fail(std::string(id) + ": no seed-1 or round-seed realisation");
             continue;
         }
+        const mgl::Project start{plan, *initial.composition};  // MG-4158: the song the arms revise
         // The extreme pitch of a track in a span: highest (sign +1) or lowest (sign -1, returned negated); -1000 = no note.
         auto extremeIn = [](const Composition& song, const std::string& name, Tick s0, Tick s1, int sign) {
             int top = -1000;
@@ -140,7 +143,7 @@ MG_TEST_MAIN_ARGS(r6_revision_arms_check, int argc, char** argv) {
         o.brief = brief.value();
         std::vector<ArmRecord> records;
         for (RevisionArm arm : {RevisionArm::LocatedRepair, RevisionArm::Resample}) {
-            auto r1 = runArm(arm, id, plan, c, o), r2 = runArm(arm, id, plan, c, o);
+            auto r1 = runArm(arm, id, start, c, o), r2 = runArm(arm, id, start, c, o);
             const std::string tag = std::string(id) + " " + revisionArmName(arm);
             if (!r1.ok() || !r2.ok()) {
                 fail(tag + ": refused: " + (r1.ok() ? r2.error().message : r1.error().message));
@@ -187,7 +190,7 @@ MG_TEST_MAIN_ARGS(r6_revision_arms_check, int argc, char** argv) {
         for (int bad : {0, 9}) {
             ArmOptions b = o;
             b.rounds = bad;
-            auto r = runArm(RevisionArm::Resample, id, plan, c, b);
+            auto r = runArm(RevisionArm::Resample, id, start, c, b);
             if (r.ok() || r.error().code != "revision.bad_options") fail(std::string(id) + ": round limit " + std::to_string(bad) + " not refused");
         }
         {
@@ -195,11 +198,60 @@ MG_TEST_MAIN_ARGS(r6_revision_arms_check, int argc, char** argv) {
             easy.bound = 127;  // satisfied at the start
             ArmOptions s = o;
             s.stopOnSatisfied = true;
-            auto r = runArm(RevisionArm::Resample, id, plan, easy, s);
+            auto r = runArm(RevisionArm::Resample, id, start, easy, s);
             if (!r.ok() || r.value().roundsRun != 0 || r.value().unusedRounds != 8 || !r.value().satisfied)
                 fail(std::string(id) + ": stop-on-satisfied does not report 8 unused rounds");
         }
 
+        // MG-4158: the arms start from the song they are given. One note of another track is changed by hand in the start;
+        // the best song of both arms has it (planted: the plan's own seed-1 song, the old start, does not).
+        {
+            mgl::Project edited = start;
+            StableId editedId = 0;
+            int editedPitch = 0;
+            for (auto& t : edited.score.tracks)
+                if (t.name != c.track && !t.notes.empty()) {
+                    Note& n = t.notes.front();
+                    n.pitch = n.pitch == 60 ? 61 : 60;
+                    editedId = n.id;
+                    editedPitch = n.pitch;
+                    break;
+                }
+            auto pitchOf = [&](const Composition& song) {
+                for (const auto& t : song.tracks)
+                    for (const Note& n : t.notes)
+                        if (n.id == editedId) return n.pitch;
+                return -1;
+            };
+            if (editedId == 0) fail(std::string(id) + ": no other track to edit");
+            if (pitchOf(start.score) == editedPitch) fail(std::string(id) + ": planted old start already has the edit");
+            for (RevisionArm arm : {RevisionArm::LocatedRepair, RevisionArm::Resample}) {
+                auto r = runArm(arm, id, edited, c, o);
+                if (!r.ok() || !r.value().best) fail(std::string(id) + " " + revisionArmName(arm) + ": edited start refused");
+                else if (pitchOf(r.value().best->score) != editedPitch)
+                    fail(std::string(id) + " " + revisionArmName(arm) + ": the hand edit is not in the best song");
+            }
+            mgl::Project otherTempo = start;
+            otherTempo.score.timeMap.setTempo(0, 200.0);
+            auto t = runArm(RevisionArm::LocatedRepair, id, otherTempo, c, o);
+            if (t.ok() || t.error().code != "revision.start_mismatch") fail(std::string(id) + ": a start with another tempo is not refused");
+            mgl::Project extra = start;
+            Track added;
+            added.name = "BY_HAND";
+            added.id = extra.score.allocateId();
+            Note an;
+            an.id = extra.score.allocateId();
+            an.start = 0;
+            an.duration = 480;
+            an.pitch = 60;
+            an.velocity = 90;
+            added.notes.push_back(an);
+            extra.score.tracks.push_back(added);
+            LocatedConstraint onIt = c;
+            onIt.track = "BY_HAND";
+            auto x = runArm(RevisionArm::Resample, id, extra, onIt, o);
+            if (x.ok() || x.error().code != "revision.start_mismatch") fail(std::string(id) + ": a part the plan does not have is not refused");
+        }
         // Planted leak: one note of another track moves in every candidate.
         {
             ArmOptions leak = o;
@@ -211,7 +263,7 @@ MG_TEST_MAIN_ARGS(r6_revision_arms_check, int argc, char** argv) {
                         return;
                     }
             };
-            auto r = runArm(RevisionArm::LocatedRepair, id, plan, c, leak);
+            auto r = runArm(RevisionArm::LocatedRepair, id, start, c, leak);
             if (!r.ok()) fail(std::string(id) + ": leak run refused");
             else {
                 for (const auto& rd : r.value().rounds) {
@@ -227,7 +279,7 @@ MG_TEST_MAIN_ARGS(r6_revision_arms_check, int argc, char** argv) {
             ArmOptions cut = o;
             const double tempo = brief.value().tempo.value_or(120.0);
             cut.candidateHook = [tempo](Composition& song) { song.timeMap.setTempo(0, tempo + 30.0); };
-            auto r = runArm(RevisionArm::Resample, id, plan, c, cut);
+            auto r = runArm(RevisionArm::Resample, id, start, c, cut);
             if (!r.ok()) fail(std::string(id) + ": brief-break run refused");
             else
                 for (const auto& rd : r.value().rounds) {

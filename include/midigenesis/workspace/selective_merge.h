@@ -33,8 +33,8 @@ namespace mg::ws {
 struct MergeScope {
     std::vector<StableId> tracks;   // incoming-side track ids to merge; empty = every track
     std::optional<Tick> begin, end; // region [begin, end); none = whole song. A note is in scope when its start on any side is inside.
-    bool chords = false;            // also chords starting in the region
-    bool sections = false;          // also sections starting in the region (bars)
+    bool chords = false;            // also chords starting in the region (MG-4159: always, when the whole song is merged)
+    bool sections = false;          // also sections starting in the region (bars) (MG-4159: always, for the whole song)
     bool constraints = false;       // also intent constraints
 };
 inline constexpr std::size_t kMaxMergeScopeTracks = 256;
