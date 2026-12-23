@@ -441,3 +441,40 @@ again (`include/midigenesis/ai/ai.h:80-84`). **Delete words**, **Show refused pl
 Transcript files are written only by **Check status**. Offline stops Claude Code, Local only does not. 95 % and 100 %, 10 minutes, a reading is used up by a send, **Cancel** is the default, a stopped call counts.
 Tools off and no saved session (`src/ai/provider/claude_cli_args.cpp:139-145`). Consent for song, version and model; withdrawing holds for all songs. The five files and what they hold, apart from their place.
 `--overwrite` for archives. The key order. The rows about audit, pauses and transcripts that are not connected.
+
+### Result, README, quickstart and the MCP tools
+
+**Planted check.** P7 came out right: without the grant `song.propose` and `song.compose_draft` are not in the list, and a call is refused with the hint to start the server with `--grant-propose`
+(`src/cli_ws/mcp_main.cpp`, `songHostUnlistedTools(propose)`; `src/mcp/tools/song_workspace_tools.cpp`). P8 came out wrong, as it should: `mgl.format` takes the plan as text and gives text back; it knows no file
+(`src/mcp/tools/mgl_tools.cpp`, `runFormat`; MCP:618-619 says so).
+
+**Rank B.**
+
+| No. | The document says | The program does | Verdict | Proposed sentence |
+|---|---|---|---|---|
+| B3 | MCP:131-132 `chart.import_midi`: `midi_base64` "holds at most 1048576 characters (a 768 KiB file)" | The arguments of one call may hold 524288 bytes (`include/midigenesis/mcp/quotas.h:25`; checked before the tool runs, `src/mcp/protocol/server.cpp:328`). So a MIDI file over about 384 KiB is refused with `mcp.quota.arguments_too_large`. The description of the tool gives the same wrong number. Same cause as C26. | wrong since the tool was added (`6d558e8983`, 2026-12-18; the quota is older) | "a file up to about 384 KiB; use `midigenesis chart-import` for a larger one". Or raise the quota (engineering). |
+
+**Rank C.**
+
+| No. | The document says | The program does | Verdict | Proposed sentence |
+|---|---|---|---|---|
+| C60 | README:20-24 "remote providers are contacted only after you ... choose an explicitly allowlisted HTTPS provider"; README:36-37 "Claude over the official API or a local server"; quickstart:14-16 and 42-51 (again 310-312, 343-352): two ways, "Using Claude is billed to your own Anthropic key" | There is a third way: Claude Code with a subscription. It is a separate program that makes its own connection, so the list of allowed addresses does not cover it (privacy-security:109-121). README and quickstart were not corrected on the branch. | was right before Claude Code was added | Name the third way in both, with a link to the privacy page. |
+| C61 | README:36-37 the models "plan pieces that the built-in engines then compose" | The models also write notes: the roles stage changes of parts (quickstart:82-87), and the tab **AI verbs** can write a whole song. | not complete | "... plan pieces and can write or change parts". |
+| C62 | quickstart:586-589 `export` prints every `midi_rewritten:` line "before the `bundle` line (about 280 lines for this song, shown as `...` above)" | The `bundle` line comes first, then `register_check:`, then the `midi_rewritten:` lines (`src/cli/main.cpp:1245-1253`). In the sample `...` stands above `bundle`; the documents check accepts that. | wrong | "after the `bundle` line", and move `...` below it. |
+| C63 | quickstart:566-567 and CLI:3099-3100 "The key item compares the requested key with the declared key and shows the key estimated from the notes" | The other way round: the key estimated from the notes decides; the declared key is shown as "not used" (`src/analysis/analysis.cpp:601-625`). MCP:808 has it right. | was right before `47c56faf2e` (2026-12-19) | "compares the requested key with the key estimated from the notes; the declared key is only shown". |
+| C64 | quickstart:163, 234-240 and 601-607, for an installed copy: `midigenesis batch examples/electronic_set.json` | The install does not copy `examples` (`cmake/MidiGenesisInstall.cmake`). The command works only in the folder of the source code. The same holds for the link to `examples/morning_canon.mgl`. | not complete | "run this in the repository folder; an installed copy has no `examples`". |
+| C65 | MCP:811-814 `evaluate.adherence`: "Exactly one of `brief` ... or `mgl` ...; otherwise `mcp.evaluate.brief`" | There is a third argument, `plan` (an MGL plan; MG-668). With it the brief may be left out, and the answer has the block `instrument`: plan against brief, song against plan, key, chord fit for each track; with `baseline: true` also a comparison value (`src/mcp/tools/evaluation_tools.cpp`, `adherence`). | not complete | Add the argument and what it returns. |
+| C66 | ai-composer:1601-1603 "Without `--grant-propose` the workspace server is read-only ... there is no tool that approves, merges ... or writes the main branch" | Started with `--grant-merge BRANCH`, `midigenesis_ws_mcp` opens the song for writing and offers `song.merge` and `song.promote`; BRANCH may be `main`. MCP:210-213 and CLI:4625-4628 say so. | was right before `e8e793e441` (2026-12-04) | "... unless you start the server with `--grant-merge BRANCH`". |
+
+**Missing.**
+
+| No. | Where | What is not said | Proposed sentence |
+|---|---|---|---|
+| M19 | quickstart:217-240 (export and batch) | A second run of the same lines stops: the bundle is there already (`bundle.exists`, exit code 6), and only `--replace` replaces it. `generate --out` and `render --out` replace without asking (M1). A reader who repeats a step meets both. | One sentence below the first `export`. |
+| M20 | MCP:129-133 | `chart.import_midi` can return a chart of up to 1 MiB, but every other chart tool takes at most 262144 characters. A larger chart can be imported and then not be checked, changed or exported over MCP. | "A chart over 262144 characters must be handled with the command line." |
+| M21 | MCP page | Seven groups of tools are on no page; only the generated tool list names them: `chart.headroom`, `chart.identity_check`, `plan.replay`, `recipe.list`, `recipe.describe`, `recipe.validate`, `score.screen`, `evaluate.critique_support`, `export.lanes` (M9). `chart.patch`, `chart.from_score`, `chart.format_preview`, `mgl.lint`, `mgl.registers` and `mgl.grammar` are on other pages but not on this one. | A short table: name, what it is for, grant. |
+
+**Checked and right.** README and quickstart: all commands and options shown exist (`generate`, `validate`, `analyze`, `render`, `export`, `reproduce`, `batch`, `av`, `catalog`, `presets`), and the sessions marked `mg-verify` are run by the
+documents check in CI; no session was run here. `validate` exits with 5 only on errors; batch bundles have no `preview.wav`; the start screen has the named choices, **Close** chooses nothing, and the tour names itself
+"Seven short steps"; `--monitor` and `--workspace` exist. MCP: the song tools (which are offered, both grants, the merge target, preview by default); `song.export` gives nothing before the approval and writes no file; the chart
+tools take no path; `evolve.refine` and `evolve.recombine` work on copies, and `evolve.refine_keep` needs `operators_version`; `evaluate.compare` and `evaluate.uncertainty`.
