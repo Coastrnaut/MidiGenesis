@@ -49,7 +49,7 @@ Abbreviations: CK = `tests/core_standalone/mg4172_form_review_check.cpp` (Qt-fre
 
 ### Implementation
 
-- [ ] T016 [US2] In src/mcp/tools/inspection_tools.cpp add `ToolOutcome form(const Json& a, ToolContext& ctx)` after `sections`: `resolveTarget`; `mgl::Project p{t.project->plan, t.shown()}`; `orch::analyseForm(orch::buildSnapshot(p, {}, 1, 0))`; an `error` fails with that code; result `{revision, candidate, review: formReviewToJson(review)}`, not paged; register it in `registerInspectionTools` as `score.form` ("Form review of the song: sections with first bar and bars, roles, scheme, climax and findings"), the same target schema as `score.sections` without the page members, an output schema, `scoreCaps()`, `SideEffect::ReadOnly`; do not add it to any role's curated subset
+- [X] T016 [US2] In src/mcp/tools/inspection_tools.cpp add `ToolOutcome form(const Json& a, ToolContext& ctx)` after `sections`: `resolveTarget`; `mgl::Project p{t.project->plan, t.shown()}`; `orch::analyseForm(orch::buildSnapshot(p, {}, 1, 0))`; an `error` fails with that code; result `{revision, candidate, review: formReviewToJson(review)}`, not paged; register it in `registerInspectionTools` as `score.form` ("Form review of the song: sections with first bar and bars, roles, scheme, climax and findings"), the same target schema as `score.sections` without the page members, an output schema, `scoreCaps()`, `SideEffect::ReadOnly`; do not add it to any role's curated subset
 
 ## Phase 5: Polish
 
