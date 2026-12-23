@@ -61,6 +61,11 @@ code is done. All items are open for that reader (lead's rule); the author ticks
 - [ ] CHK031 Is the way the change reaches round2/factory-2 (cherry-pick of named commit groups) documented? [Dependency, Plan §Structure Decision]
 - [ ] CHK032 Is the separate amendment of MG-1364 AC-1 named as out of scope here? [Scope, Spec Assumptions]
 
+## Public pages (PM rule, 2026-12-23)
+
+- [ ] CHK033 Which public page names this behaviour, and does it change with this feature? (docs/cli/README.md, the
+  section after the rate-limit paragraph, changes; the studio's consent wording does not, FR-015) [Completeness, Spec §FR-011, §FR-015]
+
 ## Notes
 
 - `/speckit-implement` reads these markers and does not change them.
