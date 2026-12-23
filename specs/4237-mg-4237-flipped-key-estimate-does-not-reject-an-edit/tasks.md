@@ -57,8 +57,8 @@ scale_share_before/after, declared_before/after, outcome, reason.
 ## Phase 7: Polish
 
 - [X] T017 Read-through: no file of another agent edited (revision_arms.cpp), mg_core still Qt-free, no MGL schema change, the estimate code untouched
-- [ ] T018 [round 2] Configure (new test files), build mg_core_tests and midigenesis_ws, run `ctest -N` then the regex of quickstart.md and the related tests listed there
-- [ ] T019 [round 2] tests/test-audit.tsv census rows for the two new tests (`-DBLESS=ON` of governance.test_audit_complete) if CI asks for them
+- [X] T018 [round 2] Configure (new test files), build mg_core_tests and midigenesis_ws, run `ctest -N` then the regex of quickstart.md and the related tests listed there
+- [X] T019 [round 2] tests/test-audit.tsv census rows for the two new tests (`-DBLESS=ON` of governance.test_audit_complete) if CI asks for them
 
 ## Phase 8: Lead and research changes (2026-12-22)
 
@@ -69,7 +69,7 @@ scale_share_before/after, declared_before/after, outcome, reason.
 - [X] T024 Spec, contract, research, plan, data model and quickstart follow the new default, FR-007/FR-009/FR-012 and the known limit of the loop's own `brief.key` check
 
 - [X] T025 FR-012 changed (research's check): the hint goes to standard error only (`keyHint` in src/cli/studio/studio_auto.cpp), never into `warnings`; fixtures key_flip/base.mgl, flip.mgl, revise-constraint.json, revise-brief.json, album.json, album.scripts.json; the CLI test's `old_rule_case` checks run, revise and album (refusal for the key alone, answer equal without the option and with estimate-v1, and with OLD_WS when given; stderr names the option once; planted hint in `warnings` fails)
-- [ ] T026 [round 2] Run the CLI test once with `-DOLD_WS=` set to a midigenesis_ws built before MG-4237 (for example the integ/w1-batch-q base build) and confirm the album fixture refuses t2's repair for the key alone (its hint on standard error)
+- [X] T026 [round 2] Run the CLI test once with `-DOLD_WS=` set to a midigenesis_ws built before MG-4237 (for example the integ/w1-batch-q base build) and confirm the album fixture refuses t2's repair for the key alone (its hint on standard error)
 
 ## Dependencies
 
@@ -89,6 +89,10 @@ MVP is US1 (T002, T004-T007). Then US2/US3 in the same files, the loop and the C
 Written on 2026-12-23 after an independent reader's finding (no test noticed when the studio window fell back to the old
 rule); not compiled, so every box stays open until the build has run.
 
-- [ ] T027 Keep the options of the album loop panel's last run readable (`AlbumLoopPanel::runOptions()` in src/gui/album_loop_panel.h and src/gui/album_loop_panel.cpp) per FR-013 (partial: written)
-- [ ] T028 Test slot `keyFlipIsKeptAsInThisWindow` in tests/gui/test_album_loop_panel.cpp: a run with the window's options refuses no repair only for the flipped key, the same run under estimate_v1 does, per FR-013 and SC-006 (partial: written)
-- [ ] T029 Build, run the regex of quickstart.md, then apply C:/GIT/MidiGenesis-tmp/spec-handover/planted-4237-window-old-rule.patch and see `test_album_loop_panel` fail per SC-006 (missing)
+- [X] T027 Keep the options of the album loop panel's last run readable (`AlbumLoopPanel::runOptions()` in src/gui/album_loop_panel.h and src/gui/album_loop_panel.cpp) per FR-013 (partial: written)
+- [X] T028 Test slot `keyFlipIsKeptAsInThisWindow` in tests/gui/test_album_loop_panel.cpp: a run with the window's options refuses no repair only for the flipped key, the same run under estimate_v1 does, per FR-013 and SC-006 (partial: written)
+- [X] T029 Build, run the regex of quickstart.md, then apply C:/GIT/MidiGenesis-tmp/spec-handover/planted-4237-window-old-rule.patch and see `test_album_loop_panel` fail per SC-006 (missing)
+
+T018, T019 and T026 to T029 run on 2026-12-23 in trial/reader-fixes-1 (4b33fa6408): converge.md, "Run". T019 needed no
+rows: no test asks for them (governance.test_audit_complete is not registered). The fixture key_flip/base.mgl of T025 is
+now flip.mgl with revise-ops.json.
