@@ -101,6 +101,13 @@ std::pair<bool, std::string> shown(const fs::path& dir, bool dryRun = false) {
         if (e["scope"].asString() == "mock") return {e["recorded"].asBool(), e["note"].isString() ? e["note"].asString() : std::string()};
     return {false, "missing"};
 }
+// A send that is meant to go through also needs a budget session; one is opened first (exit 7 when the song,
+// copied with its folder, already has one). A refused send is refused at the consent step, before the budget.
+Run sendOk(const fs::path& dir) {
+    const Run b = runWs({"studio", "budget", "set", "--project", q(dir), "--session", "studio", "--max-requests", "100", "--json"});
+    EXPECT(b.code == 0 || (b.code == 7 && errCode(b) == "ws.service.exists"), "budget set in " + dir.filename().string() + ": " + describe(b));
+    return runWs({"studio", "provider", "send", "--project", q(dir), "--prompt", "hello", "--provider", QString::fromStdString(g_mock), "--json"});
+}
 Run send(const fs::path& dir) {
     return runWs({"studio", "provider", "send", "--project", q(dir), "--prompt", "hello", "--provider", QString::fromStdString(g_mock), "--json"});
 }
@@ -163,7 +170,7 @@ MG_TEST_MAIN_ARGS(consent_place_check, int argc, char** argv) {
     const fs::path a = root / "SongA";
     if (!makeSong(a, "Song A") || !consent(a)) return 1;
     EXPECT(shown(a).first, "the original shows its consent");
-    EXPECT(send(a).code == 0, "a send from the original works");
+    EXPECT(sendOk(a).code == 0, "a send from the original works");
 
     // C1: a plain folder copy.
     const fs::path c1 = root / "SongA-copy";
@@ -266,7 +273,7 @@ MG_TEST_MAIN_ARGS(consent_place_check, int argc, char** argv) {
         host.waitForFinished(30000);
         EXPECT(host.exitStatus() == QProcess::CrashExit || host.exitCode() != 0, "the writer was ended, not closed");
         EXPECT(shown(a).first, "SC-003: after the writer was ended the reopened song keeps its consent");
-        EXPECT(send(a).code == 0, "SC-003: a send from the reopened song works");
+        EXPECT(sendOk(a).code == 0, "SC-003: a send from the reopened song works");
         std::printf("SC-003 writer ended %s: consent kept after the reopen\n", writing ? "during a write" : "before its write was seen");
     } else {
         std::printf("SC-003 not run: no midigenesis_ws_mcp given\n");
@@ -287,7 +294,7 @@ MG_TEST_MAIN_ARGS(consent_place_check, int argc, char** argv) {
         EXPECT(stripped.ok(), "write the old form of the consents");
         EXPECT(shown(l, true).first, "AC-5: the old consent covers the original in a dry run");
         EXPECT(readFile(g_store).find("\"place\"") == std::string::npos, "AC-5: a dry run ties nothing to a place");
-        EXPECT(send(l).code == 0, "AC-5: a send from the original works and ties the old consent to it");
+        EXPECT(sendOk(l).code == 0, "AC-5: a send from the original works and ties the old consent to it");
         EXPECT(readFile(g_store).find("\"place\"") != std::string::npos, "AC-5: the old consent now has a place");
         const fs::path lc = root / "SongL-copy";
         fs::copy(l, lc, fs::copy_options::recursive, ec);
@@ -337,7 +344,7 @@ MG_TEST_MAIN_ARGS(consent_place_check, int argc, char** argv) {
     if (makeSong(u, "Song U") && consent(u) && stripPlaces()) {
         fs::copy(u, uc, fs::copy_options::recursive, ec);
         fs::remove(uc / ws::kLockFileName, ec);
-        EXPECT(send(uc).code == 0, "limit: the copy used first is covered by the old consent");
+        EXPECT(sendOk(uc).code == 0, "limit: the copy used first is covered by the old consent");
         const auto origShown = shown(u);
         EXPECT(!origShown.first, "limit: the original then asks again");
         EXPECT(consent(u) && shown(u).first && shown(uc).first, "limit: consenting again in the original covers it; the copy keeps its tie");

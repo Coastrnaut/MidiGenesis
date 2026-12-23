@@ -430,6 +430,8 @@ int modePlace(const fs::path& fx, const fs::path& scratch) {
     writeFile(song / ws::kSongDatabaseFileName, "x");  // the in-memory host serves the song; the place reads this file
     const std::string dir = mg::pathToUtf8(song);
     CHECK(runStudio({"studio", "consent", "record", "--project", dir, "--scope", "mock", "--i-agree"}, host).code == 0);
+    // A send also needs a budget session (studio budget set); it is not what this mode checks.
+    CHECK(runStudio({"studio", "budget", "set", "--project", dir, "--session", "studio", "--max-requests", "100"}, host).code == 0);
     auto ok = runStudio({"studio", "provider", "send", "--project", dir, "--prompt", "hello", "--provider", mock}, host);
     CHECK_MSG(ok.code == 0, describe(ok));
     CHECK(!ok.result().isNull() && runStudio({"studio", "consent", "show", "--project", dir}, host).result()["place_file"].isNull());
@@ -454,6 +456,7 @@ int modePlace(const fs::path& fx, const fs::path& scratch) {
     fs::create_directories(d / "Other");
     writeFile(d / "Other" / ws::kSongDatabaseFileName, "x");
     CHECK(runStudio({"studio", "consent", "record", "--project", other, "--scope", "mock", "--i-agree"}, host).code == 0);
+    CHECK(runStudio({"studio", "budget", "set", "--project", other, "--session", "studio", "--max-requests", "100"}, host).code == 0);
     auto flagged = runStudio({"studio", "consent", "show", "--project", other}, host);
     CHECK_MSG(flagged.code == 0 && flagged.result()["place_file"].asString() == "unknown" && recorded(flagged, "mock"), describe(flagged));
     auto sent = runStudio({"studio", "provider", "send", "--project", other, "--prompt", "hello", "--provider", mock}, host);
