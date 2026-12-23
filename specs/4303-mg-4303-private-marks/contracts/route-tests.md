@@ -101,6 +101,8 @@ Folder `C:/GIT/MidiGenesis-tmp/spec-handover/`, each `planted-4303-<name>.patch`
 | `window-marks` | private.window.marks |
 | `window-sent-before` | private.window.sent_before |
 | `window-line` | private.window.line |
+| `window-copied` | private.window.copied |
+| `route-r12-list` | private.route.r12_song |
 | `docs-old-sentence` | private.docs |
 
 A planted fault is a small change made in a working copy, run, saved as a log and taken back. The log and its line are named in the task.

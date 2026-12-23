@@ -1794,7 +1794,11 @@ std::optional<ws::DiskFault> StudioDocument::saveFault() const {
 }
 
 Status StudioDocument::saveRecoveryCopy(const QString& folder, QString* writtenPath) {
-    auto r = ws::writeRecoveryCopy(folder.toStdString(), comp(), ws::utcNow(), workspaceFolder().toStdString());
+    // MG-4340: with the marks of the other branches, like every file made from one version. A song folder that fails right now
+    // can't answer; the copy then keeps its own marks, so that a song without marks doesn't come back as private.
+    const PrivateMarks present = presentPrivateMarks();
+    const Composition song = present.state == PrivateState::Unreadable ? comp() : ws::withPresentPrivateMarks(comp(), present);
+    auto r = ws::writeRecoveryCopy(folder.toStdString(), song, ws::utcNow(), workspaceFolder().toStdString());
     if (!r.ok()) return r.error();
     if (writtenPath) *writtenPath = qs(r.value());
     return okStatus();

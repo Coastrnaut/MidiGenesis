@@ -89,6 +89,10 @@ The numbers T020 to T060 were theirs in the first version of this list and aren'
 - [ ] T077 Converge with a table: each FR, SC and AC with file and line or test, or the gap, in the report of the id
 - [ ] T078 An independent reader goes the person's way of `specs/4303-mg-4303-private-marks/quickstart.md` on a fresh build
 
+## Phase 12: Convergence
+
+- [ ] T079 Print the line about private parts before a send on the command line for songs without marks too, or change FR-025 to what stage 1 does, per FR-025 (partial)
+
 ## Dependencies
 
 - T004 and T005 before the first test. MG-4303 before all; MG-4338, MG-4339 and MG-4340 in any order after it; then MG-4341; then MG-4342.

@@ -3214,7 +3214,7 @@ bool MainWindow::saveRecoveryCopyInteractive(QString* writtenOut) {
     if (folder.isEmpty()) return false;
     QString written;
     const Status st = doc_->saveRecoveryCopy(folder, &written);
-    statusBar()->showMessage(st ? tr("Recovery copy written: %1").arg(QFileInfo(written).fileName())
+    statusBar()->showMessage(st ? tr("Recovery copy written: %1").arg(QFileInfo(written).fileName()) + privateFileLine()
                                 : tr("Recovery copy not written: %1").arg(QString::fromStdString(st.error().message)));
     if (!st) return false;
     if (writtenOut) *writtenOut = written;

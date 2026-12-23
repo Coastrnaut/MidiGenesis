@@ -42,6 +42,7 @@
 #include "midigenesis/ai/private_gate.h"
 #include "midigenesis/ai/verbs.h"
 #include "midigenesis/composer/brief.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/providersettings.h"
@@ -562,7 +563,17 @@ void TestPrivateRoutes::files_window() {
     const auto open = exports(QStringLiteral("open"));
     QCOMPARE(open.size(), 4);
     for (const auto& line : open) QVERIFY2(!line.contains("private"), qPrintable(line));
+    const std::string early = s.song().snapshot("main")->revision.id.str();
     QVERIFY(s.set(pc::withParts()));
+    // The recovery copy of a branch from before the marks has them too.
+    QVERIFY(s.song().createBranch("Early", ws::BranchKind::Alternative, early, ws::Actor::user()).ok());
+    QVERIFY(s.w->document()->switchBranch(QStringLiteral("Early")));
+    QVERIFY(!hasPrivateMarks(s.w->document()->comp()));
+    QString copy;
+    QVERIFY(s.w->document()->saveRecoveryCopy(s.d.filePath("rescue"), &copy).ok());
+    const auto rescued = loadProject(copy.toStdString());
+    QVERIFY(rescued.ok() && privateMarksOf(rescued.value()).marks.size() == 3);
+    QVERIFY(s.w->document()->switchBranch(QStringLiteral("main")));
     const auto closed = exports(QStringLiteral("closed"));
     QCOMPARE(closed.size(), 4);
     for (const auto& line : closed) QVERIFY2(line.contains("marked private"), qPrintable(line));
