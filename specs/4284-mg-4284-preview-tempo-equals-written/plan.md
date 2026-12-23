@@ -59,6 +59,7 @@ include/midigenesis/ai/brief_readback.h        two range values beside the prese
 tests/cli/brief_read_back.cmake                case "tempo": preview against written file
 tests/cli/CMakeLists.txt                       its registration
 tests/core_standalone/brief_readback_check.cpp the four kinds of words
+docs/guides/engines.md                         one sentence on the preview
 ```
 
 **Structure Decision**: the smallest change at the one wrong call. The default route of the shared reading stays, because stored songs use it.

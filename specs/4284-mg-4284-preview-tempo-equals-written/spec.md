@@ -33,7 +33,9 @@ No person was asked. Each answer is the careful and reversible default.
 - Q: What does the line say for a word with a fixed range? → A: `inferred from "slow", the 60-80 BPM range, preset progressive_trance`, the same
   words as the line that `generate` prints (FR-002).
 - Q: Does the JSON answer get new fields for the range? → A: no; its schema stays `mg.brief_readback/1` (FR-004).
-- Q: Is the ignored length in words repaired here too? → A: no; it is reported to the lead (Assumptions).
+- Q: Is the ignored length in words repaired here too? → A: no; it is a known limit and has its own id, MG-4299 (Assumptions).
+- Q: Which public page describes the tempo line of the preview? → A: one passage of `docs/guides/engines.md`, which says that the preview does not
+  know the ranges yet; it changes with this feature (FR-007).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -66,6 +68,7 @@ The words after the tempo name its source. "low end of preset progressive_trance
 
 1. **Given** a slow, a fast or an "upbeat" word, **When** the preview is shown, **Then** the line names the word, its fixed range and the preset.
 2. **Given** a moderate word, **When** the preview is shown, **Then** the line says that the tempo is the default of the preset.
+3. **Given** `--json`, **When** the preview is shown, **Then** the tempo field has the same five members as before.
 
 ### Edge Cases
 
@@ -85,6 +88,7 @@ The words after the tempo name its source. "low end of preset progressive_trance
 - **FR-004**: The preview's answer in JSON MUST keep its schema, fields and field names; only the tempo's value changes.
 - **FR-005**: The tempo and the bytes of new songs, and of repeated stored songs, MUST NOT change.
 - **FR-006**: Every place that reads tempo words MUST be listed with a verdict ([research.md](research.md)).
+- **FR-007**: The guide `docs/guides/engines.md` MUST say that the preview shows the same tempo as the song.
 
 ## Success Criteria *(mandatory)*
 
@@ -99,4 +103,5 @@ The words after the tempo name its source. "low end of preset progressive_trance
 - The written file is right and the preview is wrong: the fixed ranges are the decided behaviour of new songs (MG-1405).
 - The wording of the older contract, `specs/3329-mg-3329-full-review-group-draft-02a/contracts/read-back-cli.md`, stays as its record; the new
   wording is in [contracts/tempo-line.md](contracts/tempo-line.md).
-- Out of scope, reported to the lead: the preview also ignores a length given in words ("two minutes long"), which the song obeys.
+- Known limit, not repaired here: the preview ignores a length given in words ("two minutes long"), which the song obeys, so its number of bars
+  can be wrong. MG-4299 is the feature for it.

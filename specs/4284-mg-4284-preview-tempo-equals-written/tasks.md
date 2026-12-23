@@ -33,6 +33,7 @@
 
 ## Phase 4: Polish
 
+- [ ] T009 The guide says that the preview shows the tempo of the song, docs/guides/engines.md
 - [ ] T007 Planted fault: the call without the route, as a patch in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4284-preview-old-route.patch; T002 and T005 must fail with it
 - [ ] T008 Run the tests of quickstart.md, specs/4284-mg-4284-preview-tempo-equals-written/quickstart.md
 

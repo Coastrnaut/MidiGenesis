@@ -26,7 +26,7 @@ the specification judges them.
 ## Acceptance Criteria Quality
 
 - [ ] CHK008 Is the written tempo measured from the file and not from another message of the program? [Measurability, Spec §Story 1]
-- [ ] CHK009 Does each requirement have a scenario or a criterion? [Measurability, Spec §FR-001..006]
+- [ ] CHK009 Does each requirement have a scenario or a criterion? [Measurability, Spec §FR-001..007]
 
 ## Edge Cases and Scope
 

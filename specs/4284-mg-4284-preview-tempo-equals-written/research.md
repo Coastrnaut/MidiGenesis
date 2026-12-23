@@ -27,4 +27,9 @@
 ## R4: a second difference, not repaired here
 
 `generate` reads a brief as a new brief before the tempo words, so that a length in words counts. The preview leaves this step out. Tried with
-"slow waltz, two minutes long": the preview says 72 bars by default, the song has 53 bars. It is the same function and one line. The lead decides.
+"slow waltz, two minutes long": the preview says 72 bars by default, the song has 53 bars. It is a known limit of this feature and has its own id, MG-4299.
+
+## R5: the public pages
+
+`docs/guides/engines.md` (the passage on tempo words) said that the preview does not know the ranges yet. That was true before this feature; the
+sentence changes with it. No other page under `docs/cli`, `docs/guides`, `docs/mgl` or `docs/mcp` describes the tempo line of `--read-back`.

@@ -1108,8 +1108,7 @@ The prompt compiler also reads a stated tempo (MG-064, widened 2026-12-03 after 
   quick, uptempo, allegro, presto) takes the high end, but at least 130 and at most 160 BPM. "Upbeat" takes the preset's
   default tempo, but at least 110 and at most 130 BPM. A moderate word (moderate, mid-tempo, moderato, andante) takes the
   default. So "slow trance" plays at 80 BPM, although the band of the preset starts at 128. A stated tempo wins and the
-  unused word is announced. `generate --prompt TEXT --read-back` does not know these limits yet: it shows the end of the band
-  (128 BPM for "slow trance"). The tempo that counts is in the line `prompt tempo:` of `generate`. The
+  unused word is announced. `generate --prompt TEXT --read-back` shows the same tempo as the song and names the range (MG-4284). The
   studio's offline plan does not read tempo words. Genre words such as
   "downtempo" choose a preset, and that preset's default tempo is announced.
 - When different tempi are stated the first is used and the conflict is reported. A tempo outside 40-200 BPM is
