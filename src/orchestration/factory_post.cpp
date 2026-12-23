@@ -550,7 +550,9 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
         checkOptions.hits = o.checkHits;    // MG-4221
         const auto check = chart::checkChart(chartText, o.dialect, checkOptions);
         filledRows = filledRowRemarks(check);
-        if (check.accepted) unplayed = unplayedRemarks(check);  // a refused chart gets no entries (reader V 4188-7)
+        // a refused chart gets no entries (reader V 4188-7), nor a check that reads no marks: a song filed under /3 to /9 is
+        // re-proved by its own rules as it was filed (reader V 4188-3)
+        if (o.checkMarks && check.accepted) unplayed = unplayedRemarks(check);
         Json c = Json::object();
         c["accepted"] = check.accepted;
         c["errors"] = check.errors;

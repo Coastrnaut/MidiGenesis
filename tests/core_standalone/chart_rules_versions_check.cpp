@@ -6,7 +6,8 @@
 //   reprove  a song record of each of the eighteen versions is re-proved by its own rules without a difference; a joined reply
 //            held for a cut row re-proves as held and is not rebuilt as a song from one reply; a record that names an id this
 //            build does not know is refused by name, never read as the newest; a chart with HITS louder held under /10 stays
-//            held in the proof, and one built under /16 stays built;
+//            held in the proof, and one built under /16 stays built; a short mark filed under /3 gets no MG-4188 entry, and its
+//            record without remarks (as filed before MG-4188) re-proves clean;
 //   planted  each check catches its fault: the table with /7 to /9 read as MG-4187's (its notes) or /10 to /12 as filling a
 //            row; and records of /10 to /12 named as 4187 would have named them with the clash (/7 to /9) or as filling
 //            (/13 to /15); and a record of a chart with HITS louder under /10 named /16, or the other way;
@@ -155,6 +156,20 @@ std::vector<Made> makeSongs(const fs::path& root) {
     Made built = post("line", line, false, true, true, false);
     check(built.id == "mgchart-check/16" && !built.held, "HITS louder is read under " + built.id);
     out.push_back(built);
+    // MG-4188 with MG-4187 (reader V 4188-3): a short mark in a song filed under /3. A check that reads no marks writes no
+    // entries, so a record filed before MG-4188 (no remarks, as here) is re-proved clean by its own rules.
+    const std::string shortMark = "SONG \"Rules Test\"\nTEMPO 100\nMETRE 4/4\nKEY E F# G A B C D\nPAT low BASS len=0.9\n"
+                                  "G x.x.x.x.x.x.x.x. : E2 E2' E2 E2 E2 E2 E2 E2\nSECTION \"Groove\" bars=4\n1-4 low\nEND OF SONG\n";
+    Made early = post("short-before", shortMark, true, false, false, false);
+    check(early.id == "mgchart-check/3", "the short mark is posted under " + early.id);
+    check(early.post.find("chart.mark.short_ignored: ") == std::string::npos, "a check that reads no marks writes no entry: " + early.post);
+    if (auto parsed = Json::parse(early.post); parsed.ok() && parsed.value().contains("remarks")) {  // as filed before MG-4188
+        Json before = Json::object();
+        for (const auto& [k, v] : parsed.value().asObject())
+            if (k != "remarks") before[k] = v;
+        early.post = before.dump(1) + "\n";
+    }
+    out.push_back(early);
     return out;
 }
 
