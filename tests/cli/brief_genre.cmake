@@ -78,9 +78,9 @@ if(_rc EQUAL 0 OR NOT _msg STREQUAL "'polka-trance' is not a known genre profile
     fail("the unknown style: exit ${_rc}, message '${_msg}'")
 endif()
 
-# US1: the command line's --preset becomes the brief's genre for a listed style.
+# US1: the command line's --preset becomes the brief's genre for a listed style. 32 bars: the longest preset form has 9 sections.
 foreach(_g IN LISTS _tried)
-    execute_process(COMMAND "${MG}" generate --preset "${_g}" --seed 1 --bars 8 --mood calm --out "${WORK}/${_g}.mid" --project "${WORK}/${_g}.mgproj"
+    execute_process(COMMAND "${MG}" generate --preset "${_g}" --seed 1 --bars 32 --mood calm --out "${WORK}/${_g}.mid" --project "${WORK}/${_g}.mgproj"
                     RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err TIMEOUT 600)
     set(_genre "")
     if(_rc EQUAL 0)
