@@ -37,6 +37,7 @@ struct CellRecord {
     bool mock = false;
     std::int64_t loopTurnBudget = 0;
     std::string cliVersion;  // CLI cells only
+    std::string safetyStopGroup;  // MG-4164: "", answered_after_safety_stop or safety_stop_unknown (optional field safety_stop_group)
 };
 
 struct CellSet {
