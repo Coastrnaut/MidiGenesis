@@ -24,6 +24,7 @@
 #include "mainwindow.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/factory_cli_route.h"
 #include "simple_compose_page.h"
 #include "studio_shell.h"
@@ -158,6 +159,7 @@ private slots:
     void threeSongsNoRelease();
     void weeklyStopSendsNothing();
     void weekly99Sends();
+    void extraUsageInReplyStopsTheBatch();
     void weeklyOnlyReadingNotReported();
     void closeBeforeApproveSendsNothing();
     void shellRoutesBatchAndOpensSong();
@@ -246,6 +248,68 @@ void TestFactoryAsk::weeklyStopSendsNothing() {
     QCOMPARE(v.runCode(), QStringLiteral("cli.usage.weekly_stop"));
     QCOMPARE(v.sendsTotal(), 0);
     QCOMPARE(attemptCount(v.runDir()), 0);
+}
+
+// MG-3929 FR-014 (lead, 2026-12-22): in the studio's batch every song's reply goes to the login's shared reading, as
+// the command line's --auto-usage does; extra usage reported there holds the batch before its next song. The readings
+// come from a real route on the planted stand-in with a named share folder. (Before: the view never passed the reply
+// on, and the batch went on sending.)
+void TestFactoryAsk::extraUsageInReplyStopsTheBatch() {
+    QTemporaryDir d;
+    QVERIFY(QDir().mkpath(d.filePath("share")));
+    const QString stream = d.filePath("overage.jsonl");
+    {
+        std::string reply = readAll(QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/factory_one_reply.jsonl"));
+        const std::size_t first = reply.find('\n') + 1;
+        // 20 s ahead of the clock: newer than the reading before song 1, within the 60 s a reading may be ahead
+        const std::string at = QDateTime::currentDateTimeUtc().addSecs(20).toString(Qt::ISODate).toStdString();
+        reply.insert(first, "{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"allowed\",\"rateLimitType\":\"seven_day\","
+                            "\"isUsingOverage\":true,\"unifiedWindows\":{\"seven_day\":{\"utilization\":0.20,\"status\":\"allowed\"}}},"
+                            "\"written_at\":\"" + at + "\"}\n");
+        std::ofstream(stream.toStdString(), std::ios::binary) << reply;
+    }
+    // The studio's own route on the planted stand-in: song replies from the stream, /usage from the planted report.
+    auto route = std::make_shared<qt::CliStudioRoute>(d.filePath("settings/cli-route.json"), d.filePath("data"));
+    QVERIFY(route->load().ok());
+    QVERIFY(route->choose(true).ok());
+    auto s = route->state().settings;
+    s.model = "claude-opus-5-5";
+    QVERIFY(route->setSettings(s).ok());
+    qt::CliProgram p;
+    p.program = QStringLiteral(MG_FAKE_CLAUDE);
+    p.prefixArgs = {QStringLiteral(MG_FAKE_CLAUDE_PROGRAM)};
+    p.fake = true;
+    p.cliVersion = kFakeVersion;
+    p.environmentSource = [] {
+        mg::ai::EnvMap env;
+        const QProcessEnvironment sys = QProcessEnvironment::systemEnvironment();
+        for (const QString& k : sys.keys())
+            if (!k.startsWith(QLatin1String("ANTHROPIC_")) && !k.startsWith(QLatin1String("CLAUDE_CODE_")) && k != QLatin1String("AWS_BEARER_TOKEN_BEDROCK"))
+                env[k.toStdString()] = sys.value(k).toStdString();
+        return env;
+    };
+    p.extraEnv = {{"FAKE_CLAUDE_MODE", "replay"},
+                  {"FAKE_CLAUDE_FIXTURE", stream.toStdString()},
+                  {"FAKE_CLAUDE_USAGE_FIXTURE", MG_CLAUDE_CLI_FIXTURES "/usage_ok.txt"}};
+    route->setProgram(p);
+    route->setUsageShareFolder(d.filePath("share"));
+    // The real wiring of the studio's batch, as envFor builds it for Claude Code.
+    FactoryAskView::Env env = FactoryAskView::cliEnv(route);
+    env.runsFolder = d.filePath("runs");
+    env.author = QStringLiteral("tester");
+    FactoryAskView v(env);
+    // The batch sends up to 8 songs at once (RunOptions::jobs), so every pilot song starts before the first reply is in:
+    // the 4 pilot songs go. Their replies share the extra usage; Release then starts nothing.
+    QVERIFY(v.plan(ask("make 12 funk songs")));
+    QVERIFY(v.approve());
+    QVERIFY(v.waitIdle(120000));
+    QVERIFY2(v.runState() == "waiting_for_release", qPrintable(v.statusText()));
+    QCOMPARE(v.sendsTotal(), 4);
+    QVERIFY(v.release());
+    QVERIFY(v.waitIdle(120000));
+    QVERIFY2(v.runState() != "done" && v.runState() != "waiting_for_release", qPrintable(v.statusText()));
+    QCOMPARE(v.runCode(), QStringLiteral("cli.usage.extra_usage"));
+    QCOMPARE(v.sendsTotal(), 4);
 }
 
 // MG-3907: a planted weekly reading of 99% no longer stops the batch; every song is sent; the plan names the 100% stop.

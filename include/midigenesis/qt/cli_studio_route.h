@@ -179,6 +179,10 @@ public:
     // unless set (test seam). A write that still fails after 2 s of retries is logged, and the shared file is removed
     // or marked untrusted (<file>.invalid, honoured for 300 s), so no lane sends on the older reading it holds.
     std::optional<mg::ai::UsageReading> shareReplyReading(const std::string& rawStream);
+    // MG-3929 amendment 001: the login's stored hold, looked at before every studio send whatever the source of the
+    // figures (only the state file is read; no usage read starts): cli.usage.extra_usage for 24 h after extra usage was
+    // reported, or the unreadable-state refusal when the file cannot be read. nullopt: no hold.
+    std::optional<Error> storedUsageHold() const;
     void setUsageShareFolder(const QString& dir) { shareDir_ = dir; }
     // Test seam (MG-3908 FR-003): the environment whose API-key variable names are checked when no program is found;
     // default: this process. Names only; no value is read.

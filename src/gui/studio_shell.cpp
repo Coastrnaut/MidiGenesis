@@ -1067,6 +1067,18 @@ void StudioShell::buildShellDocks() {
 }
 
 namespace {
+// The studio's Claude Code route, looked up on the window's thread (nullptr: none).
+std::shared_ptr<qt::CliStudioRoute> studioCliRoute(const QPointer<QWidget>& win) {
+    std::shared_ptr<qt::CliStudioRoute> route;
+    auto read = [&] {
+        auto* wiring = win ? win->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr;
+        route = wiring ? wiring->cliRoute() : nullptr;
+    };
+    if (!win || QThread::currentThread() == win->thread()) read();
+    else QMetaObject::invokeMethod(win, read, Qt::BlockingQueuedConnection);
+    return route;
+}
+
 // MG-3661: the Song factory Run page's route resolver. The scripted mock (never a real model), or Claude Code through
 // MG-3665's shared route (mg::qt::makeFactoryCliRoute) with the program of the studio's connected route, whose version
 // must equal the arm's. Any other route is refused; nothing is sent and nothing falls back. The runner may call this on
@@ -1444,7 +1456,23 @@ void StudioShell::consolidateDocks() {
         auto* factoryPanel = new FactoryPanel(composer);
         // The Run page runs the same runner as `midigenesis_ws factory` on MG-3665's shared Claude Code route
         // (mg::qt::makeFactoryCliRoute), through the studio's connected route (no second path, no program started here).
-        factoryPanel->setRunPage(new FactoryRunPage(factoryPanelRoutes(w_), factoryPanel));
+        auto* runPage = new FactoryRunPage(factoryPanelRoutes(w_), factoryPanel);
+        // MG-3929 amendment 001: the Run page shares each reply with the login and honours its stored hold, as the
+        // ask view does, although its figures are typed in.
+        QPointer<QWidget> win(w_);
+        runPage->setUsageShare(
+            [win](const std::string& raw) -> std::optional<ai::UsageReading> {
+                auto route = studioCliRoute(win);
+                if (!route) return std::nullopt;
+                auto u = route->shareReplyReading(raw);
+                if (u) u->source = u->shared ? "shared-" + u->source : u->source;
+                return u;
+            },
+            [win]() -> std::optional<Error> {
+                auto route = studioCliRoute(win);
+                return route ? route->storedUsageHold() : std::nullopt;
+            });
+        factoryPanel->setRunPage(runPage);
         addTab(factoryPanel, "song_factory", tr("Song factory"));
         connect(factoryPanel, &FactoryPanel::statusPosted, this, post);
     }

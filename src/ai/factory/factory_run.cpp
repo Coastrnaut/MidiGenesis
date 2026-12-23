@@ -869,6 +869,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 reading = typedInReading(run);
             }
             auto u = checkUsage(reading, arm, now(), lastSend, seq);
+            if (!opt.usage && opt.usageHold) {  // MG-3929 amendment 001: typed figures never get past the stored hold
+                std::optional<Error> hold;
+                try { hold = opt.usageHold(); } catch (...) { hold = Error{"factory.usage_unknown", "the usage hold could not be checked; nothing was sent"}; }
+                if (hold) u = {hold->code == "cli.usage.extra_usage" ? "stopped" : "paused", hold->code, hold->message, UsageReading{}};
+            }
             if (canWait && (u.code == "cli.usage.weekly_stop" || u.code == "cli.usage.five_hour_pause")) {
                 reachLimit(*reading);  // MG-3910: waited for once every going send has ended
                 return kStop;

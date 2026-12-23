@@ -310,6 +310,11 @@ public:
     // New branch whose head is `from` (revision id or branch name/id). Kind Draft or Alternative.
     // Errors: ws.service.name (empty, too long, control characters, duplicate), ws.service.revision, ws.service.branch.
     Result<BranchRecord> createBranch(std::string name, BranchKind kind, std::string_view from, const Actor& caller);
+    // MG-4109: createBranch and commit of `request` on that new branch (`request.branch` is set to it) in one transaction:
+    // either the branch, its branch.created event and the version are stored, or nothing is. Errors: those of createBranch
+    // and of commit. Contract: specs/4109-mg-4109-draft-and-first-version-together/contracts/draft-together.md.
+    Result<CommitResult> commitOnNewBranch(std::string name, BranchKind kind, std::string_view from, ChangeRequest request,
+                                           const Actor& caller);
     // MG-381: an alternative (or draft) starting at a named version (MG-380). Like createBranch, it only adds a branch
     // record and an event: no head, version, name or stored content changes, and the source content is verified first.
     // Errors: createBranch errors, ws.version.unknown, ws.version.content.
@@ -380,6 +385,9 @@ private:
     Result<CommitResult> writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller);
     Result<BranchRecord> branchAt(std::string name, BranchKind kind, std::string_view from, const std::optional<NamedVersion>& version,
                                   const Actor& caller);
+    // MG-4109: the checks and writes of one new branch inside an open write transaction (no store commit).
+    Result<BranchRecord> writeBranch(StoreTransaction& w, std::string name, BranchKind kind, std::string_view from,
+                                     const std::optional<NamedVersion>& version, const Actor& caller);
     UtcTime now() const;
 
     WorkspaceStore* store_;

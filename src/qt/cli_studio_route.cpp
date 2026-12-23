@@ -438,6 +438,14 @@ GuardDecision CliStudioRoute::check(const CliSendPreview& p, const std::optional
         d.message = kCliNotConnectedText;
         return d;
     }
+    // MG-3929 amendment 001: the login's stored extra-usage hold counts whatever the source of the figures.
+    if (auto hold = storedUsageHold()) {
+        GuardDecision d;
+        d.code = hold->code;
+        d.message = hold->message;
+        d.setsSessionStop = hold->code == "cli.usage.extra_usage";
+        return d;
+    }
     const EnvMap parent = program_->environmentSource ? program_->environmentSource() : processEnvironmentMap();
     return decideSend(facts(p, reading, {}, apiKeyVariables(parent, program_->extraEnv)));
 }
@@ -473,6 +481,14 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         const EnvMap parent = prog.environmentSource ? prog.environmentSource() : processEnvironmentMap();
         return apiKeyVariables(parent, prog.extraEnv);
     };
+    if (auto hold = storedUsageHold()) {  // MG-3929 amendment 001: typed figures never get past it
+        out.decision.code = hold->code;
+        out.decision.message = hold->message;
+        out.decision.setsSessionStop = hold->code == "cli.usage.extra_usage";
+        applyDecision(out.decision);
+        logRefusal(p, out.decision, "", envNames());
+        return out;
+    }
     // 1. At Send.
     {
         const auto names = envNames();
@@ -631,6 +647,11 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     out.callRecord = Json(std::move(rec));
     if (!p.projectDir.isEmpty()) keepCliReplyAndStream(out, dynamic_cast<ClaudeCodeCliProvider*>(&live->adapter()), cell, folder);  // MG-4067
     if (!p.projectDir.isEmpty()) appendLine(QDir(folder).filePath(QStringLiteral("calls.jsonl")), out.callRecord.dump());
+    // MG-3929 amendment 001 (FR-014a): every studio reply that started, finished or stopped, gives its rate-limit events
+    // to the login's shared reading; extra usage there holds the next send. Only after the reply and its record are
+    // saved, so waiting for the share lock never delays or endangers a paid answer.
+    if (auto* cli = dynamic_cast<ClaudeCodeCliProvider*>(&live->adapter()); cli && !cli->lastRawStream().empty())
+        (void)shareReplyReading(cli->lastRawStream());
     return out;
 }
 
@@ -772,6 +793,25 @@ std::string writeShared(const QString& path, const std::string& text, bool markO
     return (error.isEmpty() ? QStringLiteral("the shared file could not be replaced") : error).toStdString();
 }
 }  // namespace
+
+std::optional<Error> CliStudioRoute::storedUsageHold() const {
+    if (!usageSharing()) return std::nullopt;
+    const QString own = usageStatePath();
+    const std::string key = usageLoginKeyNow();
+    std::string why;
+    switch (classifyState(own, key, &why)) {
+        case StateKind::Missing: return std::nullopt;
+        case StateKind::Own: break;
+        default: return Error{ai::kUsageStateUnreadableCode, unreadableStateText(own, why)};
+    }
+    const auto s = readShared(own, key, now(), holdSeconds_);
+    if (!s || s->extraUsageAt <= 0) return std::nullopt;
+    return Error{"cli.usage.extra_usage",
+                 "Claude Code reported at " + ai::usageTimeText(s->extraUsageAt) +
+                     " that this login is using extra usage, so further sends could cost money; Claude Code sends of this "
+                     "login are held until " + ai::usageTimeText(s->extraUsageAt + ai::kUsageExtraUsageHoldSeconds) +
+                     " (24 hours after it was reported). Figures typed in do not end the hold; nothing was started"};
+}
 
 QString CliStudioRoute::usageShareFolder() const {
     if (!shareDir_.isEmpty()) return shareDir_;
@@ -1078,6 +1118,11 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                     shared = sharing ? readShared(sharePath, key, at, holdSeconds_) : std::nullopt;
                     if (shared && !shared->clamped.empty()) writeBackClamped();
                     if (chargedFailures_ < 0) chargedFailures_ = shared ? shared->failedReads : 0;  // this run's start
+                    // MG-3929 FR-002 (lead, 2026-12-22): a shared reading not newer than this route's last studio send
+                    // counts as none, so a normal read follows (holds, limits and stops as they are). Only send() sets
+                    // the time, so the factory command line, which never sends through this route, is unchanged.
+                    if (shared && shared->reading && lastSendStartedAt_ && shared->reading->readAt <= *lastSendStartedAt_)  // amendment 001 FR-002a
+                        shared->reading.reset();
                     // Every failed read since this run's start (or its last reading, or the login's last good read) costs
                     // it one try, whether or not it looked during that failure's hold (MG-3929).
                     switch (ai::decideUsageStep(shared, chargedFailures_, at, readLimit)) {

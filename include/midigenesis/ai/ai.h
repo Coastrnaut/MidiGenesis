@@ -54,7 +54,9 @@ Json planToJson(const SongPlan& p);
 Result<SongPlan> planFromJson(const Json& j);     // strict schema validation, typed errors
 Result<SongPlan> planFromText(const std::string& text);  // extracts the first JSON object (models may wrap it)
 
-struct ProviderResponse { std::string text; std::string model; bool ok = true; std::string error; };
+// MG-4051: `sent` is false when the request failed before it left the computer (a local budget, policy, consent or
+// credential refusal: ai::failedBeforeSending); such a request is not counted as sent.
+struct ProviderResponse { std::string text; std::string model; bool ok = true; std::string error; bool sent = true; };
 class PlanProvider {
 public:
     virtual ~PlanProvider() = default;
@@ -76,7 +78,7 @@ private:
     int calls_ = 0;
     std::string lastUser_;
 };
-struct RetryReport { int attempts = 0; std::vector<std::string> failures; };
+struct RetryReport { int attempts = 0; std::vector<std::string> failures; int sent = 0; };  // MG-4051: sent = requests that left the computer
 // Asks the provider for a plan. A reply that arrived but is not a valid plan is repaired by asking again with the reason,
 // up to maxAttempts (MG-061). MG-2570: a failed provider call (timeout, dropped connection, server error, 401/403, a rate
 // limit the budget loop gave up on) is never sent again: it ends the attempts at once with plan.retries_exhausted

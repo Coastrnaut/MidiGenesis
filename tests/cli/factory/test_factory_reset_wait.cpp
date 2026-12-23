@@ -84,6 +84,8 @@ struct Batch {
         if (!share.isEmpty()) env.insert("MG_TEST_USAGE_SHARE_DIR", share);
         p.setProcessEnvironment(env);
         p.start(kWs, args);
+        // On Linux and macOS the state stays "Starting" until this is called; on Windows it is "Running" at once.
+        check(p.waitForStarted(30000), "the program starts");
     }
     // Runs a command to its end; returns "<exit code>\n<output>".
     QString command(const QStringList& args) const {
