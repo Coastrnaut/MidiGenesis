@@ -31,7 +31,7 @@ A task is ticked only when a test result shows it.
 - [X] T015 [US2] Two planted faults in src/ai/factory/factory_join.cpp, each alone: notes between the two lines allowed; the bar count not asked. The tests
   of T014 fail each time; put back (SC-003)
 
-- [ ] T016 [US2] Tests first: a song cut right after its `PAT` line, followed by `BAR 2` (held) and by `BAR 1` (joined), in
+- [ ] T016 [US2] Tests first: a song cut right after its `PAT` line, followed by `BAR 2` (held) and by `BAR 1` (joined), and one cut right before a `PAT` line with `BAR 2` (joined), in
   tests/core_standalone/factory_run_check.cpp, and the row "line end, BAR 1 lost, PAT line" in tests/core_standalone/factory_seam_damage_check.cpp; both
   fail with the code of before (FR-015, SC-007)
 - [ ] T017 [US2] A `PAT` line at the cut counts as the cut in src/ai/factory/factory_join.cpp; the other counts of core.factory_seam_damage are read

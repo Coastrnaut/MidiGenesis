@@ -139,6 +139,7 @@ has judged where they meet.
 - Nor does the rule notice that the notes of a bar were lost when its `BAR` line stands: `BAR 3`, the cut, `BAR 4`, or an empty last bar.
 - A cut right after a `PAT` line: the pattern has a cut from its first line on. A pattern that left bars out on purpose there, or that has fewer bars
   than its `BARS` line says, is held and a person looks at it.
+- A cut right before a `PAT` line: no cut of that pattern. It may begin at any bar, as before.
 - A bar written as an `M` or `G` line that comes twice before the `BAR` line at the cut is counted twice and not noticed by this rule. The words of
   the guide say that the rule doesn't show that nothing is missing or repeated.
 
@@ -166,7 +167,7 @@ has judged where they meet.
   part passes the rule, and the part has as many bars as its `BARS` line says or, without one, fills every plain place evenly. A part that no
   `BARS` line and no plain place confirms is held. (The lead's limits of 2026-12-22, 23:15 EST.)
 - **FR-015**: A cut on or right after a `PAT` line MUST count as a cut in that pattern: its first `BAR` line and its end are judged by FR-004 to
-  FR-006 like at any other cut.
+  FR-006 like at any other cut. A `PAT` line that begins the text after the cut MUST NOT: a line lost at that cut stood before it.
 - **FR-014**: Every line that says how many songs of a run are finished MUST also say how many of them the program joined from several replies and no
   person has accepted, when there are any. Without such songs it MUST stay byte for byte as before. The status for programs MUST hold the number, also when it is 0.
 - **FR-016**: Every change of what the rule takes or holds MUST get a new number. The status of a run (text and for programs), the warnings of a joined song

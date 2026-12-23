@@ -14,7 +14,8 @@ the number after `BARS`, or, without `BARS`, fill every plain place (no `once`, 
 "BAR n of PAT p stands twice at the seam and the part has T bars, not M as BARS says" or "..., which its places don't confirm".
 
 A cut on or right after the `PAT` line is a cut of that pattern: L and W are 0 there, its first `BAR` line is judged with the table above and its end with the
-next rule (version 3; in version 2 such a cut was forgotten and a lost bar 1 was taken).
+next rule (version 3; in version 2 such a cut was forgotten and a lost bar 1 was taken). A cut before the
+`PAT` line is no cut of that pattern: a line lost there stood before it, and the new pattern may begin at any bar.
 
 For a pattern with a cut that is no copy, when it ends: held when max(L, W) is smaller than the number after `BARS`: "the last bar of PAT p may be
 missing at the seam before line k".
