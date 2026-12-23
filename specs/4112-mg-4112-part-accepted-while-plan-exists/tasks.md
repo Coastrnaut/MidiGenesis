@@ -110,3 +110,13 @@ project file; a changed plan is applied beside locked bars.
   programs; logs in C:/GIT/MidiGenesis-tmp/slot1-lockplan/
 - [ ] T023 [US4] Say in docs/cli/README.md that a merge keeps the target's plan and locks, and that locked bars do not stand in
   the way of `plan apply`
+
+## Phase 9: Convergence
+
+- [ ] T024 [US4] src/workspace/merge_conflicts.cpp: a song that has its plan only as text keeps it when merge questions are
+  answered (the answered version starts from the current one and gets the plan text again); the case "carried draft with
+  another plan" of tests/core_standalone/mg4112_locked_bars_merge_check.cpp and the planted fault `plan_lost_after_answer`
+  per FR-008, US4/AC4 (contradicts)
+- [ ] T025 [US4] tests/core_standalone/mg4112_locked_bars_merge_check.cpp: a lock that only the draft has is named and not
+  taken over; plan text that cannot be read gives no question when both sides have the same and one when they differ per
+  spec Edge Cases, FR-009 (partial)
