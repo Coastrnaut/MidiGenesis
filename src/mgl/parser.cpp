@@ -740,7 +740,7 @@ private:
         auto v = word(what);
         if (!v) return std::nullopt;
         if (std::find(allowed.begin(), allowed.end(), *v) == allowed.end()) {
-            sink_.error("mgl.parse.bad_enum", "unknown " + std::string(what) + " '" + *v + "'", {}, t_[p_ - 1].loc, hint);
+            sink_.error("mgl.parse.bad_enum", "unknown " + std::string(what) + " '" + t_[p_ - 1].text + "'", {}, t_[p_ - 1].loc, hint);  // MG-2695: as written
             return std::nullopt;
         }
         return v;
@@ -1260,7 +1260,7 @@ private:
             auto dev = word("a development such as SEQUENTIAL");
             if (!dev) return false;
             if (!contains(kDevelopments, *dev)) {
-                sink_.error("mgl.parse.bad_enum", "unknown development '" + *dev + "'", {}, t_[p_ - 1].loc,
+                sink_.error("mgl.parse.bad_enum", "unknown development '" + t_[p_ - 1].text + "'", {}, t_[p_ - 1].loc,  // MG-2695: as written
                             "use NONE, SEQUENTIAL, INVERSION, RETROGRADE, RETROGRADE_INVERSION, AUGMENTATION, DIMINUTION or FRAGMENTATION");
                 return true;
             }

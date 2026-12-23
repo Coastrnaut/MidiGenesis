@@ -67,7 +67,8 @@ std::string titleText(const std::string& raw) {
 }  // namespace
 
 bool isOpenNote(const std::string& code) {
-    for (const char* note : {kBassFromRegister, kSectionsEstimated, kChordsEstimated, kNotEstimated, kTracksLeftOut, kBytesLeftOut, kReleaseVelocity})
+    for (const char* note : {kBassFromRegister, kSectionsEstimated, kChordsEstimated, kNotEstimated, kTracksLeftOut, kBytesLeftOut, kReleaseVelocity,
+                             kDefaultsAssumed})
         if (code == note) return true;
     return false;
 }
@@ -116,7 +117,9 @@ bool assignBassByRegister(Composition& song, const SmfFile& file, ImportReport& 
 Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::string& path, const OpenOptions& options) {
     OpenedSong opened;
     const auto note = [&opened](const char* code, const std::string& message) { opened.report.warnings.push_back({code, message, -1, 0, {}}); };
-    auto file = readSmf(bytes);
+    ReadLimits limits;
+    limits.acceptMissingEot = options.acceptMissingEot;  // MG-2742
+    auto file = readSmf(bytes, limits);
     if (options.lenient) {
         auto lenient = readSmfLenient(bytes);
         if (!lenient) return lenient.error();
@@ -147,6 +150,32 @@ Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::s
         note(kBytesLeftOut, std::to_string(n) + (n == 1 ? " byte" : " bytes") + " after the end mark of a track not read");
     if (const int n = opened.report.releaseVelocities; n > 0)
         note(kReleaseVelocity, "release velocity (how fast a key is let go) of " + std::to_string(n) + (n == 1 ? " note" : " notes") + " not kept");
+    if (options.noteDefaults) {  // MG-2742: what the file does not set at tick 0, in a fixed order
+        bool tempo = false, meter = false, key = false;
+        for (const RawTrack& t : file->tracks)
+            for (const RawEvent& e : t.events) {
+                if (e.tick != 0) break;
+                if (!e.isMeta()) continue;
+                tempo = tempo || e.metaType == 0x51;
+                meter = meter || e.metaType == 0x58;
+                key = key || e.metaType == 0x59;
+            }
+        std::vector<std::pair<std::string, std::string>> absent;
+        if (!tempo) absent.emplace_back("tempo", "120 qpm");
+        if (!meter) absent.emplace_back("time signature", "4/4");
+        if (!key) absent.emplace_back("key signature", "no key");
+        if (!absent.empty()) {
+            const auto join = [&absent](bool second) {
+                std::string s;
+                for (std::size_t i = 0; i < absent.size(); ++i) {
+                    if (i > 0) s += i + 1 == absent.size() ? " and " : ", ";
+                    s += second ? absent[i].second : absent[i].first;
+                }
+                return s;
+            };
+            note(kDefaultsAssumed, "the file sets no " + join(false) + " at tick 0; the import assumed " + join(true));
+        }
+    }
     assignBassByRegister(opened.song, file.value(), opened.report);
     if (options.estimate) {
         const analysis::ImportEstimate made = analysis::estimateImportedForm(opened.song);

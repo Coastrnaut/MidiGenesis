@@ -1,109 +1,108 @@
-# Feature Specification: Importing a very large project is refused cleanly (extends MG-333)
+# Feature Specification: Clean refusal of very large imports (extends MG-333 Legacy import)
 
-**Feature Branch**: `feat/r7-g028-song` (no own branch; spec folder `specs/2445-mg-2445-extends-mg-333-legacy-import`)
+**Feature Branch**: `feat/r7-g029-song` (spec folder `specs/2445-mg-2445-extends-mg-333-legacy-import`)
 
 **Created**: 2026-12-22
 
 **Status**: Draft
 
-**Input**: MG-2445, a rule-8 addition to the passed MG-333 (Legacy import), source R8-172, group R7-G028. AC-1: "import
-very large project refuse cleanly @ cli-ws-import-output". Test `backlog.r8_172.ac01`, failing when MG-333 behaviour is
-reverted. Today a project file over the project size limit is refused with "file exceeds size limit" (the limit is not
-named), and a project under that limit whose song is too large to store is read, a new song folder is created, and the
-import then fails at the save with a storage error and is undone.
+**Input**: User description: "MG-2445. Extends the passed MG-333 Legacy import. Rule-8 addition. Source R8-172 (RR16-0005). AC-1: importing a very large project is refused cleanly at the `ws import` output. Test backlog.r8_172.ac01; planted fault: MG-333 behaviour reverted to its passed state, so this ask fails. A clean refusal means one plain sentence naming the limit, no path, a stable error code, and nothing created."
 
 ## Clarifications
 
 ### Session 2026-12-22
 
-- Q: Which exit status does a too-large refusal give on the command line? → A: The input/output status (3), the same as
-  an unreadable source today, so the shared exit table is not changed; the code `ws.import.too_large` tells the two
-  apart.
-- Q: What is measured against the stored-song limit? → A: The song exactly as it would be stored (its canonical stored
-  form), so the check refuses precisely the imports the save would refuse, and nothing that would have saved.
-- Q: Do other source formats (MIDI file, plan, song text) get the stored-song check? → A: Yes, every format read by the
-  import gets it, because they all become a stored song; the file-limit sentence is for project files, which have the
-  project file limit.
+- Q: Does the per-song limit apply to every import format, or only to project files? → A: Every format (project, MIDI, MGL plan, journal, song text); the check runs on the stored song, whatever the source.
+- Q: Which exit code does a too-large refusal give at the command line? → A: The existing validation exit code (5), the same class as the blob store's own too-large refusal; no new exit code.
+- Q: Does `ws reimport` (which shares the reader) change too? → A: It inherits the same refusal through the shared reader; only `ws import` is in the acceptance, so reimport is not tested separately here.
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - A project that is too large is refused before anything is created (Priority: P1)
+### User Story 1 - A project file over the size limit is refused cleanly (Priority: P1)
 
-The person imports an old project file into a new song folder from the command line. When the project is too large
-(the file itself, or the song it holds once stored), the import stops at once with one plain sentence that says which
-limit was passed, nothing is created and the project file is not changed.
+A person runs `ws import` on an old project file that is larger than a project file may be. Today (MG-333 as passed) the
+import fails with the generic reader message ("file exceeds size limit") passed through as a read error, which does not
+say what the limit is or that nothing was imported. With this feature the person gets one plain sentence that names the
+limit and says nothing was imported, under its own stable error code, and no workspace folder is left behind.
 
-**Why this priority**: a late failure after the folder is made wastes time and can leave the person unsure whether
-anything was written; a message without the limit leaves them unable to act.
+**Why this priority**: It is the acceptance (AC-1) of the feature: the person learns why the import stopped and that
+their disk is unchanged.
 
-**Independent Test**: import a project file over the file limit, and one under it whose song is over the stored-song
-limit; both are refused before the target folder exists, with the limit named and no path printed.
+**Independent Test**: Import a project file just over the project limit into a new target; check the exit code, the
+error code, the sentence, that no path appears in the output, and that the target does not exist afterwards.
 
 **Acceptance Scenarios**:
 
-1. **Given** a project file larger than the most a project file may hold, **When** the person imports it into a new
-   folder, **Then** the import is refused with a "too large" code and one sentence naming the file limit, the target
-   folder is not created and the project file is unchanged.
-2. **Given** a project file within the file limit whose song is larger than the most a stored song may hold, **When** the
-   person imports it, **Then** it is refused the same way (naming the stored-song limit) before the target folder is
-   created, not by a storage error after the folder was made.
-3. **Given** either refusal with machine-readable output requested, **When** the import is refused, **Then** the output
-   carries the same code and sentence and no source or target path.
+1. **Given** a project file one byte over the project file limit, **When** the person runs `ws import <file> --into <new target>`,
+   **Then** the command is refused with the too-large error code, the message names the limit in MiB and says nothing
+   was imported, the message holds no directory path, and the target does not exist afterwards.
+2. **Given** the same file, **When** the import is asked for machine-readable output, **Then** the error object carries
+   the same code and sentence.
+3. **Given** a project file at or under the limit, **When** it is imported, **Then** the import behaves exactly as under
+   MG-333 (same revision, same score hash).
 
 ---
 
-### User Story 2 - Large projects that fit still import, and old projects import as before (Priority: P2)
+### User Story 2 - A song too large to store is refused before anything is written (Priority: P2)
 
-**Why this priority**: the new checks must not refuse anything that imported before.
+A source of any supported format reads fine but the song it holds, once stored, would be larger than one stored song
+may hold. Today the import would create the target workspace and fail only at the save. With this feature the import is
+refused with the same too-large code and a sentence naming the per-song limit, before any target is created.
 
-**Independent Test**: import a large project that fits both limits and a small ordinary project; both import and their
-songs equal the projects' songs.
+**Why this priority**: Same promise as story 1 (nothing created, plain sentence), for the second limit on the path.
+
+**Independent Test**: Build a source whose stored song exceeds the per-song limit while the file stays under the project
+file limit; import it; check the code, sentence and that the target does not exist.
 
 **Acceptance Scenarios**:
 
-1. **Given** a project with many notes that fits both limits, **When** it is imported, **Then** it succeeds and the stored
-   song equals the project's song.
-2. **Given** an ordinary small old project, **When** it is imported, **Then** the result (song, fingerprints, report) is
-   the same as before this feature.
+1. **Given** a source whose stored song is over the per-song limit, **When** it is imported, **Then** it is refused with
+   the too-large code, the sentence names the per-song limit in MiB, and the target does not exist afterwards.
 
 ### Edge Cases
 
-- A project exactly at a limit imports (limits are "larger than", not "at least").
-- A missing or unreadable project keeps its existing refusal (not "too large").
-- A too-large project given with a journal: refused before the journal or target is touched.
+- A file exactly at the project limit is accepted (the limit is inclusive); one byte over is refused.
+- A `--journal` file given with an over-limit source is left unchanged, and no target is created for it.
+- A missing source still gives the existing read refusal, not the too-large refusal.
+- A non-empty target is still refused as before; the size check never touches the target.
+- Stored workspaces and earlier imports replay unchanged: the feature only changes what happens when a limit is crossed.
+- The refusal happens before any provider, network or spending path (there is none on this path).
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: A project file larger than the project file limit MUST be refused with the code `ws.import.too_large` and
-  one sentence naming that limit in MiB.
-- **FR-002**: A project whose song, in its stored form, is larger than the stored-song limit MUST be refused with the
-  code `ws.import.too_large` and one sentence naming that limit in MiB, before the target folder is created; the same
-  check applies to every import source format.
-- **FR-006**: On the command line both refusals MUST exit with the input/output status (3).
-- **FR-003**: Both refusals MUST leave no target folder (or leave an existing empty one empty), MUST NOT change the
-  source, and MUST NOT print a path.
-- **FR-004**: Projects within both limits MUST import exactly as before (song, fingerprints and report unchanged).
-- **FR-005**: The acceptance test MUST fail when the MG-333 import is reverted to its passed state (planted control).
+- **FR-001**: `ws import` MUST refuse a project file larger than the project file limit with the error code
+  `ws.import.too_large`.
+- **FR-002**: `ws import` MUST refuse any source whose stored song would be larger than the per-song storage limit with
+  the same error code, before a target workspace is created.
+- **FR-003**: The refusal message MUST be one plain sentence that names the limit in MiB and states that nothing was
+  imported; it MUST NOT contain a directory path.
+- **FR-004**: After a too-large refusal the target MUST NOT exist (or, if it existed and was empty, MUST be unchanged).
+- **FR-005**: Sources within both limits MUST import exactly as under MG-333 (same revision content and score hash).
+- **FR-006**: The test `backlog.r8_172.ac01` MUST fail when the MG-333 passed behaviour (the generic read error) is
+  restored.
+- **FR-007**: The too-large refusal MUST end `ws import` with the existing validation exit code (5).
 
 ### Key Entities
 
-- **Project file limit**: the most bytes a project file may hold (256 MiB today).
-- **Stored-song limit**: the most bytes one stored song may hold (64 MiB today).
+- **Project file limit**: the largest project file the reader accepts (256 MiB).
+- **Per-song limit**: the largest stored song one workspace revision may hold (64 MiB).
+- **Too-large refusal**: error code `ws.import.too_large` plus one sentence.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: 2 of 2 too-large cases are refused with the limit named, 0 folders created, source bytes unchanged.
-- **SC-002**: 0 refusal outputs contain a path.
-- **SC-003**: 2 of 2 fitting projects (one large, one ordinary) import and match their source songs.
-- **SC-004**: The test fails on a planted revert of the new checks.
+- **SC-001**: 100% of imports over either limit end with the too-large code and a path-free sentence naming the limit.
+- **SC-002**: 0 target folders exist after a too-large refusal.
+- **SC-003**: Imports under the limits are byte-identical to MG-333 imports (score hash equal) in 100% of the test cases.
+- **SC-004**: The planted revert (generic read error restored) makes the acceptance test fail.
 
 ## Assumptions
 
-- The command-line import is the surface; the same reader is used by other import paths, which gain the same refusal.
-- The limits themselves are not changed.
-- Stored songs are not re-read or changed; the check applies to new imports only.
-- The test creates large files only in a temporary folder and removes them; no real disk is filled.
+- The limits themselves are not changed; only the refusal is made clean.
+- The existing validation exit code (5) is reused; no new exit code is added.
+- `ws reimport` shares the reader and inherits the refusal without a separate test.
+- Only the file name and hash of a source are ever recorded (MG-333 rule), so no path can leak via records.
+- No GUI change; the studio import path reuses the same reader and inherits the refusal.

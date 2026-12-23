@@ -30,6 +30,7 @@ struct RunResult {
     bool timedOut = false;
     bool startFailed = false;
     int starts = 0;
+    double cpuSeconds = -1.0;  // user + kernel CPU of the child (Windows: its job, grandchildren included); -1 unknown
 };
 
 RunResult run(const RunSpec& spec);
@@ -50,6 +51,8 @@ public:
     // Exit code; on timeout the child is killed, timedOut() turns true and -1 is returned.
     int wait(double timeoutSeconds);
     bool timedOut() const;
+    // After wait(): user + kernel CPU seconds the child used (Windows: every process of its job), or -1 when unknown.
+    double cpuSeconds() const;
     std::string stdoutRest();  // stdout not yet consumed by readLine
     std::string stderrText();
 

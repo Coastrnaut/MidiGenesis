@@ -22,6 +22,7 @@
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/paths.h"
 #include "midigenesis/core/plan_size.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
@@ -214,6 +215,19 @@ bool looksLikeJson(const std::string& s) {
     std::size_t i = s.rfind("\xEF\xBB\xBF", 0) == 0 ? 3 : 0;
     while (i < s.size() && (s[i] == ' ' || s[i] == '\t' || s[i] == '\r' || s[i] == '\n')) ++i;
     return i < s.size() && s[i] == '{';
+}
+
+// MG-1717: a text PLAN that fails to lex (an mgl.lex.* error) is refused with the parse exit code 4 and its
+// diagnostics, as loadPlan does, by the commands that pass raw plan text on (fix-preview, spec --plan, fuzz). 0 otherwise.
+int refuseLexFailure(const std::string& path, const std::string& text) {
+    if (looksLikeJson(text)) return 0;
+    const auto r = mgl::parseText(text);
+    std::vector<mgl::Diagnostic> lex;
+    for (const auto& d : r.diagnostics)
+        if (d.severity == mgl::Severity::Error && d.code.rfind("mgl.lex.", 0) == 0) lex.push_back(d);
+    if (lex.empty()) return 0;
+    printDiagnostics(path, lex);
+    return code(CliExit::Parse);
 }
 
 // MGL text, or JSON migrated to the current version (MG-156).
@@ -504,6 +518,10 @@ int cmdDiff(const Args& a) {
 int cmdFormat(const Args& a) {
     if (a.positional.size() != 1) return usage("format takes exactly one PLAN");
     if (a.has("check") && a.has("out")) return usage("--check and --out cannot be combined");
+    if (a.has("out") && isSameFile(pathFromUtf8(a.get("out")), pathFromUtf8(a.positional[0]))) {  // MG-1716
+        std::cerr << "error: --out names the input file '" << a.positional[0] << "'; format never overwrites the plan it reads\n";
+        return code(CliExit::Usage);
+    }
     int ec = 0;
     if (!planSizeOk(a.positional[0], ec)) return ec;  // every form (print, --check, --out), before any write
     auto text = readInput(a.positional[0], ec);
@@ -869,6 +887,7 @@ int cmdSpec(const Args& a) {
     if (a.has("plan") && read.spec) {
         const auto plan = readInput(a.get("plan"), ec);
         if (!plan) return ec;
+        if (const int lexExit = refuseLexFailure(a.get("plan"), *plan)) return lexExit;
         const auto more = orch::checkPlanAgainstSpec(*read.spec, *plan);
         findings.insert(findings.end(), more.begin(), more.end());
     }
@@ -920,6 +939,7 @@ int cmdFixPreview(const Args& a) {
     int ec = 0;
     const auto plan = readInput(a.positional[0], ec);
     if (!plan) return ec;
+    if (const int lexExit = refuseLexFailure(a.positional[0], *plan)) return lexExit;
     std::optional<Composition> base;
     if (a.has("base")) {
         base = loadComposition(a.get("base"), ec);
@@ -1114,6 +1134,7 @@ int cmdFuzz(const Args& a) {
         int ec = 0;
         auto text = readInput(path, ec);
         if (!text) return ec;
+        if (const int lexExit = refuseLexFailure(path, *text)) return lexExit;
         seeds.push_back(std::move(*text));
     }
     const auto r = mgl::fuzzInputs(seeds, o);

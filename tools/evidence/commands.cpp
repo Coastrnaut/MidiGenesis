@@ -15,6 +15,7 @@ Command cleanroomCommand();  // cleanroom.cpp (MG-953)
 Command reproduceCommand();  // reproduce.cpp (MG-954)
 Command releaseCommand();    // release.cpp (MG-955)
 std::vector<Command> hashCommands();  // hash_commands.cpp (study400 sha256, lane-files)
+std::vector<Command> briefCommands();  // brief_grammar.cpp (MG-1874)
 
 std::vector<Command> builtinCommands() {
     std::vector<Command> all = {canonCommand()};
@@ -36,6 +37,7 @@ std::vector<Command> builtinCommands() {
     all.push_back(op::opCommand());                                         // MG-956..959 (op.h)
     for (auto& c : op::opToolCommands()) all.push_back(std::move(c));      // MG-963 (op_tools.cpp)
     for (auto& c : hashCommands()) all.push_back(std::move(c));            // hash_commands.cpp
+    for (auto& c : briefCommands()) all.push_back(std::move(c));           // MG-1874 (brief_grammar.cpp)
     for (auto& c : history::historyCommands()) all.push_back(std::move(c));  // MG-2082 (history.cpp)
     for (auto& c : gigaCommands()) all.push_back(std::move(c));            // MG-3709 (giga_commands.cpp)
     for (auto& c : lakhCommands()) all.push_back(std::move(c));            // MG-3704 (lakh_commands.cpp)

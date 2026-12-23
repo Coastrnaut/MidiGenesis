@@ -125,19 +125,44 @@ for byte.
 
 ```text
 midigenesis mgl validate PLAN [--lint] [--json] [--value-ranges] [--brief BRIEF.json]
+    --value-ranges lists numbers of the plan that can be changed without changing a note
+    validate and compile print 'flag:' lines for a song without notes and the like; no flag is no proof of a good song
 midigenesis mgl format PLAN [--json] [--out FILE] [--check]
+midigenesis mgl diff A B
+    compares the canonical forms of two plans: 'same' (0) or the changed lines (5); layout and comments do not count
 midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]
+    [--engine-mode default|boundary-aware] [--follow-chords] [--drum-feel PERCENT] [--song-theme] [--sound-rules 1|2|3]
+    --sound-rules 1 gives the notes of earlier builds: an arpeggio without a chord plays a major third in a minor key too;
+    --sound-rules 3 lets TENSION change no loudness in a section with an ENERGY (default 2)
+    --song-theme draws every section of a lead track from one stream for the song and prints its phrase structure
+    --drum-feel (0..100, default 0) moves each drum a little and changes its loudness, by its place in the bar;
+    the same seed gives the same feel. Its values are a convention, not measured
 midigenesis mgl inspect PLAN [--base FILE.mgproj]
 midigenesis mgl revision PLAN PROJECT.mgproj
 midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)
 midigenesis mgl decompile FILE.mid|FILE.mgproj [--notes] [--overlap-lanes] [--out FILE] [--json]
+    same-pitch overlaps stay on their track (the earlier note is shortened, counted); --overlap-lanes moves
+    them to <track>_overlap tracks instead (MG-665)
 midigenesis mgl import FILE.abc|FILE.json [--format abc|json] [--out PLAN] [--project FILE.mgproj]
-midigenesis mgl schema|examples|coverage [--out FILE]
+midigenesis mgl schema [--out FILE]
+midigenesis mgl examples [--out FILE]
+midigenesis mgl coverage [--out FILE]
+midigenesis mgl grammar [--json | --schema] [--out FILE]
 midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
 midigenesis mgl registers PLAN [--seeds N[,N[,N]]] [--json] [--out FILE]
-midigenesis mgl grammar [--json | --schema] [--out FILE]
-midigenesis mgl diff A B
+midigenesis mgl contrast PLAN [--seed N] [--json]
+    lists, for each pair of neighbouring sections, what each track plays; a report, never a score
+midigenesis mgl effects PLAN [--seed N] [--sound-rules 1|2|3] [--json]
+    compiles PLAN without each ENERGY, TENSION, VOICING, CADENCE, PARAM and so on, and says what it changes in the notes
+midigenesis mgl spec SPEC.json [--plan PLAN] [--prompt plan] [--json]
+midigenesis mgl spec --prompt spec --brief TEXT [--json]
+    checks a song spec (form, harmony, parts, engine limits) and a plan against it, or prints the prompt texts; sends nothing
+midigenesis mgl fill PLAN PROJECT.mgproj --track T --before SECTION --seed N [--bars 1..4] [--strategy S]
+    (--dry-run | --out-plan FILE --out-project FILE.mgproj)
 midigenesis mgl fix-preview PLAN [--problem N] [--bars A..B] [--base FILE.mgproj] [--seed N] [--json]
+    shows what an offered fix would change (lines, metre, locked music, notes) and writes nothing;
+    N counts the problems as validate lists them (default: the first with a fix); 0 = safe to apply, 5 = not
+midigenesis mgl scaffold --template ID [--key KEY] [--out FILE]
 ```
 
 `mgl diff A B` (MG-2341) compares the canonical forms of two plans: it prints `same: A B` (exit 0) when only layout, spacing,

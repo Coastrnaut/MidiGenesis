@@ -63,14 +63,17 @@ BatchRow failedRow(BatchRow row, std::string status) {
 
 }  // namespace
 
-Result<Composition> openSongForAnalysis(const std::string& path, std::ostream& notes) {
+Result<Composition> openSongForAnalysis(const std::string& path, std::ostream& notes, std::ostream* warnings) {
     if (path.size() > 7 && path.substr(path.size() - 7) == ".mgproj") return loadProject(path);
     if (songtext::isSongTextPath(path)) return songtext::loadScore(path, notes);
     if (exporter::isScorePath(path)) return exporter::loadScoreFile(path, notes);  // MG-1603
     auto opened = midi::openSongFile(path);
     if (!opened) return opened.error();
-    for (const auto& w : opened->report.warnings)  // MG-2234
+    for (const auto& w : opened->report.warnings) {  // MG-2234
         if (midi::isOpenNote(w.code)) notes << "note: " << w.message << "\n";
+        else if (warnings && midi::isPlausibilityWarning(w.code)) *warnings << "warning " << midi::describeImportWarning(w) << "\n";  // MG-2742
+        else if (warnings) *warnings << "warning [" << w.code << "] " << w.message << "\n";  // MG-2742: as midigenesis validate prints it
+    }
     midi::OpenedSong song = std::move(opened).take();
     for (const std::string& remark : theory::completeOpenedSong(song.song, song.report.tracksWithoutProgram))
         notes << "remark: " << remark << "\n";  // MG-3549, MG-3552
