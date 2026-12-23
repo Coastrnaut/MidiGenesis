@@ -11,6 +11,7 @@
 #include "mg_test_main.h"
 #include <QDir>
 #include <QLabel>
+#include <QPlainTextEdit>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -31,6 +32,8 @@
 #include "mainwindow.h"
 #include "panels.h"
 #include "provider_studio.h"
+#include "simple_compose_page.h"
+#include "studio_shell.h"
 #include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
@@ -288,6 +291,7 @@ private slots:
     void priceShowsInNextPreview();
     void windowPriceAndCapFollow();
     void windowOfflineRetiresSession();  // MG-4071 FR-005
+    void closingTheWindowAfterAPreview();
     void windowStudioCapOrPriceRetiresPreview();
     void windowModelOrConnectionRetiresPreview();
     void windowOtherWriterRefusedAtSend();
@@ -615,6 +619,34 @@ void TestVerbApiRouteFollowsLimits::newSongWindowNamesTheSongThatKeepsACopy() {
     QVERIFY2(panel->confirmSend(), qPrintable(panel->statusText()));
     QVERIFY(idle());
     QCOMPARE(st.adapter->calls(), 2);
+}
+
+// The studio is closed after an API request was prepared in the AI verbs panel. The panel and the connection hold the provider
+// chain, whose consent gate leaves the consent store when it is destroyed: the store must still be there. Planted fault: the
+// window frees the store before its panels (heap corruption when the program closes).
+void TestVerbApiRouteFollowsLimits::closingTheWindowAfterAPreview() {
+    Studio st;
+    QVERIFY(st.open());
+    QVERIFY(st.conn->buildVerbApiRoute().isEmpty());
+    auto* page = st.w->studioShell()->composePage();
+    page->promptEdit()->setPlainText(QStringLiteral("a funk song at 100 BPM"));
+    QVERIFY(page->create());  // opens the panel with the request prepared
+    auto* panel = st.w->findChild<AiVerbPanel*>();
+    QVERIFY(panel);
+    QVERIFY2(!panel->outboundText().isEmpty(), qPrintable(panel->statusText()));
+    auto token = std::make_shared<int>(0);  // lives as long as the store
+    const std::weak_ptr<int> store = token;
+    st.w->consentStore().addRevocationListener([token](const QString&) {});
+    token.reset();
+    bool forPanel = false, forConnection = false;
+    connect(panel, &QObject::destroyed, this, [&] { forPanel = !store.expired(); });
+    connect(st.conn, &QObject::destroyed, this, [&] { forConnection = !store.expired(); });
+    st.w->close();
+    st.w.reset();
+    QVERIFY2(forPanel, "the consent store was gone before the AI verbs panel");
+    QVERIFY2(forConnection, "the consent store was gone before the AI connection");
+    QVERIFY(store.expired());
+    QCOMPARE(st.adapter->calls(), 0);
 }
 
 // MG-4106 gap 1: the cap lowered (still above this request's worst case) and then the output price raised in the Provider

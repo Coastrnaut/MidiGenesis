@@ -254,6 +254,13 @@ MainWindow::~MainWindow() {
     delete session_;
     session_ = nullptr;
     delete sessionService;
+    // The AI verbs panels, the AI connection and the AI plan dialog may still hold a provider chain. The chain's consent gate
+    // leaves the consent store when it is destroyed, so the store must go last: children are deleted in the order they came.
+    struct LastChild : QObject {
+        LastChild(QObject* parent, std::unique_ptr<qt::ConsentStore> s) : QObject(parent), store(std::move(s)) {}
+        std::unique_ptr<qt::ConsentStore> store;
+    };
+    new LastChild(this, std::move(consent_));
 }
 
 std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTest) {
