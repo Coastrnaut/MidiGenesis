@@ -15,6 +15,18 @@ Words used here, as in MG-4274: the **asked** engine is the one named by the pla
 one that wrote the notes. A **swap** is one part in one section where the two differ, or where nobody could write it and it is silent.
 A **caller** is a place in the program that has a plan, a request or an edit made into notes.
 
+## Clarifications
+
+### Session 2026-12-23
+
+No person was asked; each answer is the careful choice that can be taken back later.
+
+- Q: Does an answer read by a registered experiment get the number? → A: Not when the answer exists for an experiment (FR-006); those give the list only. The song and plan commands are made for people; the experiments that call them read single named fields, so they get the number.
+- Q: A song is created in steps with several calls. Does a later call tell the swaps of the step that made the notes? → A: Yes. The record of the running flow keeps the list and the number when the notes are made, and later calls give them again. Records made before this feature have neither, and then nothing is said.
+- Q: May the swap text go into the stored summary of a staged change? → A: No. The summary is part of the song's history. The swaps stand beside it and are shown with it.
+- Q: How does the window show a plan with many swaps? → A: The first three, then the number of the others.
+- Q: What does the line of a track in `generate` look like when several engines played? → A: The asked engine stays where it is, and the engines that played follow in the order of the sections; a silent section is called silent.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The studio window says which engine played (Priority: P1)
@@ -138,9 +150,10 @@ Somebody looks up later which engine is behind a part of a saved song. The song 
   over seeds (for each seed), the whole-song workflow, the staged register fix, the preview of a fix, and the receipt of a plan edit.
 - **FR-006**: These answers belong to experiments. They MUST give the list, and MUST NOT get the number: the critique loop of the lab, the consistency
   check, the adherence check, the revision arms (for each round) and the album arm with a shared bible (for each song).
-- **FR-007**: Commands that answer in lines of text MUST print one line for each swap: batch (for each song) and the check of a package's songs. The set
+- **FR-007**: Commands that answer in lines of text MUST print one line for each swap: batch (for each song), the fill before a section, and the check that makes a package's song again. The set
   of songs made in one go from the window MUST give the same text beside each song.
-- **FR-008**: `generate` MUST name both engines in the line of a track when another engine than the asked one played in at least one section.
+- **FR-008**: `generate` MUST name both engines in the line of a track when another engine than the asked one played in at least one section: the
+  asked engine first, then the engines that played in the order of the sections, with "silent" for a section that nobody could write.
 - **FR-009**: The check of a model's draft and the answer to its proposal MUST give the list and the number. Under the statistics-only scope they MUST be
   worked out without the song's notes and MUST leave out the reason and every pitch.
 - **FR-010**: One test MUST hold a list of every caller of the compiler and of the song generator, each with the way it tells a swap or the
@@ -153,7 +166,10 @@ Somebody looks up later which engine is behind a part of a saved song. The song 
 - **FR-015**: No description, label or public page may present the engine that a saved song stores (`engine.<part>`, `engines.bars.<number>`, the engine of
   a track) as the engine that played. Each place that reads the two fields MUST be listed, and its wording MUST say "asked".
 - **FR-016**: The same plan MUST give the same list from a command and from the tool for assistants that does the same work.
-- **FR-017**: The public page about engine limits MUST say which commands and which places in the window tell a swap.
+- **FR-017**: A later call of the same song flow MUST give the list and the number that were recorded when the notes were made; a flow recorded before
+  this feature gives neither.
+- **FR-018**: The stored summary of a staged change MUST stay as it is; its swaps are kept beside it.
+- **FR-019**: The public page about engine limits MUST say which commands and which places in the window tell a swap.
 
 ### Key Entities
 
