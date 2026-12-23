@@ -96,3 +96,11 @@ git commit -m "Research ledger: items of questions 4 and 5 closed" -- docs/lab/p
 - Whether the open MG items will be built. Several closings count on them, and all were still open on main.
 - The findings below each acceptance were read, but not each compared with a holder.
 - The papers were searched by words and by the cited line numbers (all still right), not read through. `check_tables.py` was not run.
+
+## Second reading (research lead, 2026-12-23)
+
+- **Contradiction 2:** RP-543 closes. RP-518 asks for the rate of wrongly refused edits itself and stays open, so nothing is lost. The order "RP-518 before RP-543" was only made because RP-518 pointed to RP-543; the note prepared for RP-518 replaces it.
+- **Contradiction 1:** as prepared, only RP-646 closes.
+- The owner's questions 4 and 5 now say 21 copied lines, nine items that stay, three of ten that need no model run, and that RP-237's folder is given up.
+- **The closing tool is repaired:** it takes the date, and it stops at an unknown id or at a text that is already there. `run-ready.py` hands the date on. I tried both questions again on a copy: same results, a second run is refused.
+- The 16 earlier closings without `superseded_by` have it now, taken from their own outcome text.

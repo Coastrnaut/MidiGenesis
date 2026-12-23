@@ -22,11 +22,11 @@ Recommended: **yes**.
 ## Quick to settle
 
 **4. May I close 48 research items that need no more work of their own?** (corrected: it said 58)
-17 were judged not worth the work. 31 repeat another item; for 20 of those I first copy one line into the item that stays. Ten items of the first list stay open, because closing them would lose a question. Nothing is deleted; each keeps its reason.
+17 were judged not worth the work. 31 repeat another item; for 21 of the 48 I first copy one line into the item that stays, so that no question is lost. Nine items of the first list stay open, because closing them would lose a question. One of the 48 (RP-237) is the single folder for old records that you asked for on 10 December. It would no longer be made, because you decided later that history lives in Git. One more (RP-634) closes only if you also say yes to question 1. Nothing is deleted; each keeps its reason.
 Recommended: **yes**.
 
-**5. May I close 10 research items that only new model runs could answer?** (corrected: it said 11)
-They are about cost settings, AI judges and AI repairs. Each is closed with what was measured and what was not. Before closing one, I check that no sentence in the papers relies on it.
+**5. May I close 10 research items, seven of which only new model runs could answer?** (corrected: it said 11)
+They are about cost settings, AI judges and AI repairs. The other three are a rule that is written by now and two repeats of open items. Each is closed with what was measured and what was not. Before closing one, I check that no sentence in the papers relies on it.
 Yes: closed; a later study can open them again. No: they stay parked.
 Recommended: **yes**.
 
