@@ -317,6 +317,7 @@ bool FactoryRunPage::plan() {
                 int(i) < ro.pilot ? tr("pilot") : QString()});
     }
     if (!planned_.empty()) planTable_->selectRow(0);
+    const std::string warning = fac::continuationWarning(in->arm);  // MG-3912 FR-027: the words of `factory plan`
     // FR-004: the caps are part of what the person reads before approving.
     const QString caps = tr("caps: %1 at a time, cell cap %2, pilot %3, pause at %4% of the five-hour window")
                              .arg(ro.jobs)
@@ -325,7 +326,8 @@ bool FactoryRunPage::plan() {
                              .arg(in->arm.pauseLimit);
     sha_->setText(tr("Plan sha256 %1 (arm %2, %n cell(s); %3). Approving names exactly this plan; any other bytes are refused.", nullptr,
                      int(planned_.size()))
-                      .arg(planSha_, qs(in->arm.label), caps));
+                      .arg(planSha_, qs(in->arm.label), caps) +
+                  (warning.empty() ? QString() : QStringLiteral("\n") + tr("Warning: %1").arg(qs(warning))));
     lastCode_.clear();
     state_->setText(tr("Planned; nothing was sent. Read the plan, then approve it."));
     post(tr("Plan made: %n cell(s), plan sha256 %1; nothing was sent.", nullptr, int(planned_.size())).arg(planSha_));

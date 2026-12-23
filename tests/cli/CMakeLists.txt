@@ -2340,13 +2340,35 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     # (AC-1..AC-5: reader-settled sends, the 100% weekly stop (MG-3907) and five-hour pause, failures pause, no flag no read, credentials
     # canaries untouched). Synthetic only; never the real claude or the network.
     mg_test_program(mg_qt_tests factory_auto_usage cli/factory/test_factory_auto_usage.cpp)
-    target_link_libraries(factory_auto_usage PRIVATE Qt6::Core)
+    target_link_libraries(factory_auto_usage PRIVATE mg_core Qt6::Core)  # MG-4108: the test writes and reads the shared usage file
     target_compile_definitions(factory_auto_usage PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>" MG_CLI_EXE="$<TARGET_FILE:midigenesis>"
         MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
     mg_apply_flags(factory_auto_usage)
     add_dependencies(factory_auto_usage midigenesis_ws midigenesis)
     add_test(NAME cli.factory_auto_usage COMMAND mg_qt_tests factory_auto_usage)
     set_tests_properties(cli.factory_auto_usage PROPERTIES PASS_REGULAR_EXPRESSION "factory_auto_usage: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3910 cli.factory_reset_wait: `factory run|interleave --auto-usage --wait-for-reset` over the fake Claude program; the
+    # planted usage report changes while the run waits. Synthetic only; never the real claude or the network.
+    mg_test_program(mg_qt_tests factory_reset_wait cli/factory/test_factory_reset_wait.cpp)
+    target_link_libraries(factory_reset_wait PRIVATE mg_core Qt6::Core)  # the test writes the shared usage file
+    target_compile_definitions(factory_reset_wait PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_reset_wait)
+    add_dependencies(factory_reset_wait midigenesis_ws)
+    add_test(NAME cli.factory_reset_wait COMMAND mg_qt_tests factory_reset_wait)
+    set_tests_properties(cli.factory_reset_wait PROPERTIES PASS_REGULAR_EXPRESSION "factory_reset_wait: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3911 cli.factory_config_dir: CLAUDE_CONFIG_DIR through the real factory commands over the fake Claude program, with
+    # a planted credentials file that must stay unread. Synthetic only; never the real claude or the network.
+    mg_test_program(mg_qt_tests factory_config_dir cli/factory/test_factory_config_dir.cpp)
+    target_link_libraries(factory_config_dir PRIVATE Qt6::Core)
+    target_compile_definitions(factory_config_dir PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_config_dir)
+    add_dependencies(factory_config_dir midigenesis_ws)
+    add_test(NAME cli.factory_config_dir COMMAND mg_qt_tests factory_config_dir)
+    set_tests_properties(cli.factory_config_dir PROPERTIES PASS_REGULAR_EXPRESSION "factory_config_dir: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3907 factory.parallel_processes: N = 5 (and 20 when cheap) concurrent `factory run --auto-usage` processes over
     # the fake Claude program, each with its own run folder; every run completes its own cells, nothing is shared or

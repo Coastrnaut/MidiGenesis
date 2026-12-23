@@ -33,9 +33,13 @@ struct ClaudeCliConfig {
     // started: on Windows the child joins a job object right after its start (kill on close); on Linux and macOS it
     // starts in its own process group, ended as a group. False keeps the MG-1206 behaviour (own child only).
     bool endProcessTree = false;
+    // MG-3912: end the run (as a stop does, end `continued`, code cli.continued) as soon as Claude Code writes a user message
+    // by itself (it continues a reply that reached the output limit). Set by the factory route only.
+    bool endAtContinuation = false;
+    std::function<void(int number)> onContinuation;  // MG-3930: called when such a message is read, with its number from 1
     int maxOutputTokens = 0;          // > 0: CLAUDE_CODE_MAX_OUTPUT_TOKENS
     mg::ai::EnvMap extraEnv;          // added to the child unless credential-named or an isolation name
-    QString transcriptDir;            // Q7: when set, the raw output is saved here (a run folder under out/)
+    QString transcriptDir;            // Q7: when set, the raw output is saved here while it arrives (a run folder under out/)
     QString transcriptName;           // file name inside transcriptDir (default "cli-stream.jsonl")
     std::function<mg::ai::EnvMap()> environmentSource;  // test seam: the parent environment (default: this process)
     // MG-3588: called once immediately before the program is started (after the argument checks, the auth preflight and
@@ -47,8 +51,8 @@ struct ClaudeCliConfig {
     std::function<mg::ai::ProviderFailure(const std::string& transmitted)> checkTransmitted;
 };
 
-enum class CliRunEnd { Exited, Timeout, IdleTimeout, Cancelled, OutputTooLarge, StartFailed, Refused };
-std::string cliRunEndName(CliRunEnd e);  // exited | timeout | idle_timeout | cancelled | output_too_large | start_failed | refused
+enum class CliRunEnd { Exited, Timeout, IdleTimeout, Cancelled, OutputTooLarge, StartFailed, Refused, Continued };
+std::string cliRunEndName(CliRunEnd e);  // exited | timeout | idle_timeout | cancelled | output_too_large | start_failed | refused | continued
 
 struct CliRunResult {
     bool started = false;
@@ -129,6 +133,9 @@ public:
     // result line left unused ("" otherwise). The studio route saves them in the song's provider folder.
     const std::string& lastRawStream() const { return lastRawStream_; }
     const std::string& lastKeptReply() const { return lastKeptReply_; }
+    // MG-3930: everything that the last started run wrote, and whether its transcript file could not be stored.
+    const std::string& lastOutput() const { return lastOutput_; }
+    bool lastTranscriptUnsaved() const { return lastTranscriptUnsaved_; }
     const ClaudeCodeCliConfig& config() const { return cfg_; }
 
 private:
@@ -138,6 +145,8 @@ private:
     bool lastStarted_ = false;
     std::string lastStreamModel_;
     std::string lastRawStream_, lastKeptReply_;  // MG-4067
+    std::string lastOutput_;
+    bool lastTranscriptUnsaved_ = false;
 };
 
 // The cell record of one run (spec 1208 FR-007). No prompt, reply or credential text.

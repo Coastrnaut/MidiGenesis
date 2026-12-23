@@ -9,6 +9,8 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/ai/factory.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/orchestration/factory_brief.h"
@@ -337,6 +339,7 @@ int cmdFromCell(const std::vector<std::string>& args) {
     std::cout << "from-cell: cell " << in.cell << " attempt " << r.value().attempt << " header " << r.value().headerSha256 << " fallbacks "
               << r.value().fallbacks.size() << "\n";
     for (const auto& [field, source] : r.value().fallbacks) std::cout << "fallback " << field << ": " << source << "\n";
+    for (const auto& w : r.value().warnings) std::cerr << "warning: " << w << "\n";  // MG-3912
     return 0;
 }
 
@@ -393,7 +396,7 @@ int cmdRecord(const std::vector<std::string>& args) {
             if (!readSmall(o.values.at("attempt"), bytes, rc)) return rc;
             auto parsed = Json::parse(bytes);
             if (!parsed) return factoryFail(4, "cli.parse", o.values.at("attempt") + ": " + parsed.error().message);
-            attempt = parsed.value();
+            attempt = ai::factory::withAcceptedJoin(pathFromUtf8(o.values.at("attempt")).parent_path(), parsed.value());  // MG-3912
             std::vector<std::pair<std::string, std::string>> named;
             for (const auto& f : files) {
                 std::ifstream fin(std::filesystem::path(dir) / std::filesystem::path(f), std::ios::binary);
@@ -402,6 +405,9 @@ int cmdRecord(const std::vector<std::string>& args) {
             auto d = factory::resultFromAttempt(header, attempt, named, sha256Hex(bytes));
             if (!d) return factoryFail(5, d.error().code, d.error().message);
             in.data = d.value();
+            // MG-3912: a joined song is imported with a warning that names the line and who accepted the join
+            if (auto text = mg::ai::factory::songText(mg::pathFromUtf8(o.values.at("attempt")).parent_path(), attempt); text.ok())
+                for (const auto& w : text.value().warnings) std::cerr << "warning: " << w << "\n";
         } else if (o.values.count("data")) {
             if (int rc = readJson(o.values.at("data"), in.data)) return rc;
         }

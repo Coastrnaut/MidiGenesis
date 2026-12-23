@@ -103,6 +103,19 @@ The API-key refusal, the auth-mode record, the no-live-calls switch and the no-n
 2. **Given** any read, **When** its usage-log line is written, **Then** the line names the auth mode (`subscription`, or
    `api_key_set` when an API-key variable refused the read).
 
+### User Story 4 - A usage read is never a song (Priority: P2)
+
+Research (FR-009): a usage read is bookkeeping, not a song. It never shows up as a cell, an attempt or a position in the
+start order, and each read is its own usage-log line with its time and exit code.
+
+**Acceptance Scenarios**:
+
+1. **Given** a one-cell factory run with `--auto-usage`, **When** it reads usage before and after its send, **Then** it
+   has one cell folder and one attempt, and two usage-log lines, each with `at_utc` and `exit_code` 0.
+2. **Given** an interleave of two runs with `--auto-usage`, **When** it ends, **Then** `order.json` holds one position
+   per cell and none for a usage read, and each cell record's `order` stamp is a different position.
+3. **Given** a read stopped at its time limit, **When** its usage-log line is written, **Then** `exit_code` is null.
+
 ### Edge Cases
 
 - Output that has some usage labels (for example "Current session: 5%" or "Current week (Opus): 12%") but no
@@ -111,8 +124,11 @@ The API-key refusal, the auth-mode record, the no-live-calls switch and the no-n
   evidence of a model reply.
 - A non-zero exit, a time-out or a program that cannot start stays `cli.usage.reader_failed`.
 - Output with a "Current week (all models):" line whose figure is unreadable stays `cli.usage.reader_failed`.
-- A model reply that happens to mention one of the usage labels counts as a broken report (`reader_failed`): the
-  classification prefers the code that keeps today's behaviour when the evidence is mixed.
+- A model reply with a line that starts with one of the usage labels counts as a broken report (`reader_failed`): the
+  classification prefers the code that keeps today's behaviour when the evidence is mixed. A reply that only mentions a
+  label inside a sentence is a suspected model reply (FR-004).
+- Accepted risk: model prose with a line starting "Usage", or a model send that ends in a time-out or a non-zero exit,
+  is still `reader_failed` and retried three times (MG-3773); the reader cannot tell these from a broken report.
 
 ## Requirements *(mandatory)*
 
@@ -122,12 +138,13 @@ The API-key refusal, the auth-mode record, the no-live-calls switch and the no-n
   arguments of a planted stand-in), and never `--bare`. The read is Claude Code's local report, not a model send, so the
   model-send isolation flags of the send path do not apply to it.
 - **FR-002**: The reader MUST keep refusing before start when any API-key variable is set (`cli.usage.api_key_set`), keep
-  the MG-3774 argument check and no-live-calls switch, and never open Claude Code's stored credentials or settings.
+  the MG-3774 argument check (which now refuses any argument after `/usage`, so the old `--setting-sources` form can
+  never return) and the no-live-calls switch, and never open Claude Code's stored credentials or settings.
 - **FR-003**: Every usage-log line MUST name the auth mode of the read: `subscription` when no API-key variable is set,
-  `api_key_set` when one refused it.
+  `api_key_set` when one is set (also when the program was not found, so nothing was started).
 - **FR-004**: Output with no "Current week (all models):" line MUST be classified as
   `cli.usage.reader_model_reply_suspected` when it holds at least one non-space character and no usage label line (a line that, after
-  leading spaces, starts with "Current session" or "Current week", or whose first word is "usage" in any case), and as
+  leading spaces, starts with "Current session" or "Current week", or whose first word is "usage" in any case, followed by the end of the line, a space, a tab or a colon), and as
   `cli.usage.reader_failed` otherwise. A report
   with the figures reads as before.
 - **FR-005**: A `cli.usage.reader_model_reply_suspected` usage-log line MUST carry `possible_send: true`, and its masked
@@ -137,10 +154,11 @@ The API-key refusal, the auth-mode record, the no-live-calls switch and the no-n
   a prompt, counted as a possible send, not tried again, nothing else sent), and nothing else is sent. Other
   `cli.usage.reader_failed` reads keep MG-3773's retries. The studio route never retries; with no reading its guard
   refuses the send (`cli.usage.unknown`).
-- **FR-007**: The command-line help, `docs/cli/README.md` and the generated catalogues that describe the reader's
-  arguments MUST show plain `claude -p /usage` and name the new code.
+- **FR-007**: The `--auto-usage` command-line help, `docs/cli/README.md` and the generated catalogues that describe the
+  reader MUST show plain `claude -p /usage` and name the new code.
 - **FR-008**: The reader's tests MUST use a planted fake Claude Code only (never the real program, never a live send),
-  covering a week-only report, a session-and-week report, model prose, empty output and a non-zero exit.
+  covering a week-only report, a session-and-week report, model prose, empty output, a non-zero exit and a set
+  API-key variable (zero starts).
 
 - **FR-009** (research, relayed by the lead 2026-12-22): a usage read MUST never count as a song cell or a send: no cell
   record, no attempt, no start-order entry. Each read is its own usage-log line with its time in UTC (`at_utc`,
@@ -164,6 +182,9 @@ The API-key refusal, the auth-mode record, the no-live-calls switch and the no-n
 - **SC-004**: Planted week-only and session-and-week reports read ok; planted empty output and a non-zero exit fail with
   `cli.usage.reader_failed` and are retried three times in the factory.
 - **SC-005**: No reader test opens a network connection or starts anything but the planted fake.
+- **SC-006**: A planted one-cell factory run with two usage reads leaves one cell folder and one attempt; a planted
+  interleave of two runs has 2 positions in `order.json` and 2 distinct `order` stamps; each read's usage-log line has
+  `at_utc` and `exit_code` (0 after an answer, null after a time-out) (FR-009, US4).
 
 ## Assumptions
 

@@ -1,0 +1,3 @@
+{"type":"system","subtype":"init","session_id":"fake-s","model":"claude-opus-5-5","tools":[],"mcp_servers":[],"plugins":[],"apiKeySource":"none","claude_code_version":"0.0.0-fake"}
+{"type":"assistant","message":{"id":"m1","model":"<synthetic>","content":[{"type":"text","text":"You've hit your weekly limit · resets Mon 12:00am"}]}}
+{"type":"result","subtype":"success","is_error":true,"num_turns":1,"result":"You've hit your weekly limit · resets Mon 12:00am","session_id":"fake-s"}

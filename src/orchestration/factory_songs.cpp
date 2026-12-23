@@ -54,6 +54,7 @@ void addSong(const fs::path& dir, const fs::path& root, std::vector<SongRow>& ro
         std::string line;
         while (std::getline(lines, line)) {
             auto e = Json::parse(line);
+            if (e && e.value()["data"]["joined_reply"].asBool(false)) row.severalReplies = true;
             if (!e || !e.value()["files"].isArray()) continue;
             for (const auto& f : e.value()["files"].asArray()) {
                 const std::string path = f["path"].asString();

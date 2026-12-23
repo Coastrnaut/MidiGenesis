@@ -151,6 +151,10 @@ std::optional<Error> checkUsageReportArgs(const std::vector<std::string>& args) 
         return Error{kUsageBadArgumentCode,
                      "the usage report is asked for only with the literal /usage argument; another prompt argument was found, so "
                      "nothing was started"};
+    // MG-3908: nothing may follow /usage (with the old --setting-sources ... form Claude Code sent "/usage" to the model).
+    if (at + 2 != args.size())
+        return Error{kUsageBadArgumentCode,
+                     "the usage report is asked for with exactly -p /usage; another argument follows /usage, so nothing was started"};
     return std::nullopt;
 }
 

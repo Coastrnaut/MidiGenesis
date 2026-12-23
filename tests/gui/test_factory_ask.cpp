@@ -86,7 +86,7 @@ FactoryAskView::Env fakeEnv(const QString& runs, double weekly = 10.0, bool five
                     env[k.toStdString()] = sys.value(k).toStdString();
             return env;
         };
-        f.program.extraEnv["FAKE_CLAUDE_FIXTURE"] = std::string(MG_CLAUDE_CLI_FIXTURES) + "/factory_two_turns.jsonl";
+        f.program.extraEnv["FAKE_CLAUDE_FIXTURE"] = std::string(MG_CLAUDE_CLI_FIXTURES) + "/factory_one_reply.jsonl";
         f.model = arm.model;
         f.maxTokens = arm.maxTokens;
         f.timeoutMs = 60000;

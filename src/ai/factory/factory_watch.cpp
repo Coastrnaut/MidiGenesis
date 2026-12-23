@@ -206,6 +206,13 @@ std::vector<int> recoverSending(const fs::path& runDir, std::int64_t now) {
     return marked;
 }
 
+Json resetWaiting(const fs::path& runDir, std::int64_t now, const Liveness& live) {
+    auto st = loadJson(runDir / "status.json");
+    if (!st || (*st)["state"].asString() != "paused" || !st->contains("waiting")) return Json();
+    if (!runnerAlive(runDir, now, live).value_or(false)) return Json();
+    return (*st)["waiting"];
+}
+
 void appendEvent(const fs::path& runDir, std::int64_t now, const std::string& kind, int cell, int attempt,
                  const std::string& state, const std::string& code) {
     std::lock_guard<std::mutex> lock(fileMutex());
@@ -285,7 +292,10 @@ Result<WatchResult> watchOnce(const fs::path& runDir, std::int64_t now, std::int
         w.offset = offset;
     }
     const std::string state = loadJson(runDir / "status.json").value_or(Json::object())["state"].asString("planned");
-    if (state == "done") {
+    if (const Json wait = resetWaiting(runDir, now, live); !wait.isNull()) {  // MG-3910: paused, but the runner goes on
+        o << "waiting for the usage reset since " << wait["since_utc"].asString() << "; next usage reading "
+          << wait["next_poll_at_utc"].asString() << ", at the latest until " << wait["until_utc"].asString() << "\n";
+    } else if (state == "done") {
         w.ended = true;
         w.exitCode = 0;
     } else if (state == "stopped") {
@@ -362,7 +372,7 @@ Result<Json> attention(const fs::path& runDir, std::int64_t now, std::int64_t st
         const std::int64_t readAt = u ? (*u)["read_at"].asInt(0) : 0;
         const std::int64_t seen = u ? (*u)["sends_seen"].asInt(-1) : -1;
         const bool after = seen >= 0 ? seen == startedSends(runDir) : readAt > lastSend;  // FR-010: by send count when known
-        if (!u || now - readAt > 600 || !after)
+        if ((!u || now - readAt > 600 || !after) && resetWaiting(runDir, now, live).isNull())  // MG-3910: the wait reads itself
             add("usage", 0, "no fresh usage reading (each CLI send needs one)", "factory usage " + dir + " --five-hour P --weekly P");
     }
     const int pilot = static_cast<int>((*pin)["pilot"].asInt(0));
