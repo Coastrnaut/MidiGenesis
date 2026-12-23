@@ -193,7 +193,7 @@ void returnFromFinding(Return mode) {
     if (mode == Return::ChosenKept) roll->adoptSelection({doc->comp().tracks[0].notes[0].id, doc->comp().tracks[0].notes[1].id});
     const std::vector<StableId> chosen = sortedIds(roll->gesture().selectedIds());
     if (mode == Return::SameTrack) QVERIFY(chosen.size() > 2);
-    if (mode == Return::ChosenKept) QCOMPARE(chosen.size(), std::size_t(2));
+    else if (mode == Return::ChosenKept) QCOMPARE(chosen.size(), std::size_t(2));
     else QCOMPARE(chosen, sortedIds({doc->comp().tracks[1].notes[0].id, doc->comp().tracks[1].notes[1].id}));
     QCOMPARE(sortedIds(s->selection().notes()), chosen);
     const std::string music = toJson(doc->comp()).dump();

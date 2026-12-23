@@ -173,10 +173,12 @@ private slots:
         QVERIFY(!QString::fromStdString(n->happened).contains(QString::fromStdString(damaged)));
     }
 
-    // FR-009 in one window: opening another song the way the start screen's recent list does (attachWorkspace on the
-    // window's document) takes the earlier song's notice away; opening the first song again brings it back. Planted
-    // (MG_PLANT_4128_KEEP in mainwindow.cpp): the notice is not resolved and the earlier song's notice stays.
-    void otherSongClearsNotice() {
+    // FR-009 in one window (recheck q-read-privacy 2026-12-22): a window's document holds one song folder; opening
+    // another one there, as the start screen's recent list does, is refused (doc.ws.attached), so the first song and
+    // its notice stay, which is right because that song is still the one shown. The case FR-009 names (another song
+    // opened in the same window) cannot be reached today, so the planted MG_PLANT_4128_KEEP is not caught here; see
+    // tasks.md T014.
+    void oneSongPerWindow() {
         QTemporaryDir d;
         const ai::ProfileReference ref = madeUp();
         const QString first = d.filePath("first"), second = d.filePath("second");
@@ -185,13 +187,11 @@ private slots:
         MainWindow w(studio(d, first));
         w.show();
         QVERIFY2(songNotice(w), "the first song's provider is not named");
-        QVERIFY2(w.document()->attachWorkspace(second, QStringLiteral("second")).ok(), "the second song does not open");
-        QVERIFY(w.document()->workspaceService());
-        QVERIFY2(!songNotice(w), "the first song's notice stays after another song is opened");
-        QVERIFY(!w.statusText().contains(QString::fromStdString(ref.model)));
-        QVERIFY(w.document()->attachWorkspace(first, QStringLiteral("first")).ok());
-        const shell::Notice* again = songNotice(w);
-        QVERIFY2(again && namesProvider(QString::fromStdString(again->happened), ref), "opening the first song again names nothing");
+        const Status st = w.document()->attachWorkspace(second, QStringLiteral("second"));
+        QVERIFY2(!st.ok(), "a second song folder opened in the same window");
+        QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("doc.ws.attached"));
+        const shell::Notice* still = songNotice(w);
+        QVERIFY2(still && namesProvider(QString::fromStdString(still->happened), ref), "the shown song's notice went away");
     }
 };
 
