@@ -975,6 +975,22 @@ if(TARGET midigenesis_ws AND TARGET midigenesis)
                 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
         endforeach()
     endforeach()
+    # MG-4135: the genre field of a brief on the person's way (a brief file through compose, an unknown style, generate
+    # --preset with a brief option); the planted run (today's list of ten) must fail.
+    foreach(_plant OFF ON)
+        set(_name "cli.brief_genre")
+        set(_pass "brief_genre: OK")
+        if(_plant)
+            set(_name "cli.brief_genre_planted")
+            set(_pass "brief_genre: [0-9]+ failure")
+        endif()
+        add_test(NAME ${_name}
+            COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/brief_genre_${_plant}" -DPLANT=${_plant}
+                    -P "${PROJECT_SOURCE_DIR}/tests/cli/brief_genre.cmake")
+        set_tests_properties(${_name} PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "${_pass}"
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    endforeach()
 endif()
 # MG-2974 (additions to MG-332): the offline chain create..command with --json on the real midigenesis_ws, main
 # unchanged until the explicit merge apply, two planted misuses (exit 2, exit 7); judged by exit code.
