@@ -1185,6 +1185,7 @@ std::optional<OlderPartial> olderPartial(const VersionReader& read, const Revisi
     for (const RevisionRecord& m : graph.records()) {  // oldest first
         if (m.parents.size() != 2 || !graph.isAncestor(m.id, current) || !graph.isAncestor(m.parents[1], incoming)) continue;
         if (m.scope.rfind(kPartialMergeScope, 0) == 0) continue;
+        if (graph.isAncestor(m.id, incoming)) continue;  // that merge is part of both: the common version already has its result
         const auto base0Id = graph.nearestCommonAncestor(m.parents[0], m.parents[1]);
         if (!base0Id) continue;
         if (!out) out = OlderPartial{};
@@ -1347,9 +1348,16 @@ Result<StagedMerge> stageVersions(const VersionReader& read, const RevisionGraph
     if (auto o = olderPartial(read, graph, c, i); o && (!o->rest.empty() || !o->unclear.empty())) older = std::move(o);
     if (graph.isAncestor(i, c) && !older) return Error{"ws.merge.nothing", "the chosen version is already part of branch '" + tb.name + "'"};
     const auto nca = graph.nearestCommonAncestor(c, i);
+    // The other direction: the song goes back into its draft (main into the draft). The draft version that merge joined
+    // would be the common one, so the song's old value of a left-out item would count as a change and replace the draft's.
+    std::optional<OlderPartial> behind;
+    if (!older)
+        if (auto o = olderPartial(read, graph, i, c); o && (!o->rest.empty() || !o->unclear.empty())) behind = std::move(o);
     std::optional<Snapshot> base;
     if (older && older->base0) {
         base = older->base0;
+    } else if (behind && behind->base0) {
+        base = behind->base0;
     } else if (nca) {
         auto b = read(nca->str());
         if (b.ok()) base = std::move(b).take();
@@ -1357,11 +1365,14 @@ Result<StagedMerge> stageVersions(const VersionReader& read, const RevisionGraph
     // MG-4263 fault 1 (lead rule 2026-12-23): what a limited merge took counts as merged. For the parts that merge was
     // allowed to take, the common value is the draft's value at that merge (oldest merge first), so a later change or
     // deletion on main stands and a later draft change is taken or asked; the rest keeps the old common value.
+    // The song itself must still remember that draft version: after an undo or a restore to before that merge it does not,
+    // and nothing counts as taken.
     if (base) {
+        const RememberedNumbers remembered = rememberedNumbers(cur.envelope.score);
         for (const RevisionRecord& r : graph.records()) {
-            if (r.scope.rfind(kPartialMergeScope, 0) != 0 || !graph.isAncestor(r.id, c)) continue;
+            if (r.scope.rfind(kPartialMergeScope, 0) != 0 || !graph.isAncestor(r.id, c) || graph.isAncestor(r.id, i)) continue;
             const auto taken = parsePartialRecord(r.scope);
-            if (!taken) continue;
+            if (!taken || !remembered.count(taken->first)) continue;
             const auto n = RevisionId::parse(taken->first);
             if (!n.ok() || !graph.isAncestor(n.value(), i) || graph.isAncestor(n.value(), base->revision.id)) continue;
             auto at = read(taken->first);

@@ -474,6 +474,66 @@ int checkOldNewNotes() {
     return 0;
 }
 
+// MG-4263 T045: the song goes back into its draft (main into the draft) after an older program's limited merge. The draft's
+// left-out note is the only copy of that change; it stays, and main's new change arrives.
+// [planted: the draft version of the old merge as the common one: main's old note replaces the draft's, without a word]
+int checkMainIntoDraftKeepsRest() {
+    OldStyle f(false, false);
+    CHECK(f.built);
+    mg::Composition c = f.svc->snapshot("main")->envelope.score;
+    c.tracks[0].notes[3].pitch = 60;
+    CHECK(DocumentBridge::attach(*f.svc).take().edit(c, "main since").ok());
+    auto back = stageMerge(*f.svc, "idea", "main", MergeScope{});
+    CHECK(back.ok() && back->clean());
+    CHECK(back->proposed.score.tracks[0].notes[3].pitch == 60);
+    CHECK(back->proposed.score.tracks[0].notes[6].pitch == 46 + 5);
+    CHECK(!has(back->applied, f.restKey));
+    auto idea = DocumentBridge::attach(*f.svc, "idea");
+    CHECK(idea.ok() && commitMerge(idea.value(), back.value(), "main into the draft").ok());
+    auto whole = stageMerge(*f.svc, "main", "idea", MergeScope{});
+    CHECK(whole.ok() && whole->clean() && whole->applied == std::vector<std::string>{f.restKey});
+    // The person changed the left-out note on main since: both sides have their own value, so it is asked.
+    OldStyle g(true, false);
+    CHECK(g.built);
+    auto asked = stageMerge(*g.svc, "idea", "main", MergeScope{});
+    CHECK(asked.ok() && !asked->clean() && !has(asked->applied, g.restKey));
+    return 0;
+}
+
+// MG-4263 T045: a new branch made from main after an older limited merge has nothing to do with that draft: its change of a
+// note that main also changed since that merge is taken, not asked.
+// [planted: every older merge read, also those both versions have: the note is a question]
+int checkLaterBranchNotAsked() {
+    OldStyle f(false, false);
+    CHECK(f.built);
+    mg::Composition c = f.svc->snapshot("main")->envelope.score;
+    c.tracks[0].notes[0].pitch = 47;
+    CHECK(DocumentBridge::attach(*f.svc).take().edit(c, "main since").ok());
+    CHECK(f.svc->createBranch("next", BranchKind::Alternative, "main", Actor::user()).ok());
+    c.tracks[0].notes[0].pitch = 49;
+    CHECK(DocumentBridge::attach(*f.svc, "next").take().edit(c, "next").ok());
+    auto staged = stageMerge(*f.svc, "main", "next", MergeScope{});
+    CHECK(staged.ok() && staged->clean() && staged->applied == std::vector<std::string>{f.firstKey});
+    CHECK(staged->earlierPartial.empty() && staged->unclear.empty());
+    return 0;
+}
+
+// MG-4263 T046 (edge case "undone"): the limited merge is undone on main; the song then has nothing of the draft, so a
+// whole merge brings everything, the part that merge had taken too.
+// [planted: the record in the history counts although the song no longer remembers it: A and the new note never arrive]
+int checkUndoneMergeBringsAll() {
+    Taken f;
+    CHECK(f.built);
+    auto main = DocumentBridge::attach(*f.svc).take();
+    CHECK(main.undo().ok());
+    CHECK(f.noteOn("main", f.a)->pitch == 40 && !f.noteOn("main", f.added));
+    auto whole = stageMerge(*f.svc, "main", "idea", MergeScope{});
+    CHECK(whole.ok() && whole->clean());
+    CHECK(findNote(whole->proposed.score, f.a)->pitch == 65 && findNote(whole->proposed.score, f.b)->pitch == 80);
+    CHECK(whole->proposed.score.tracks[0].notes.size() == 9);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(mg4263_merge_rest_core_check) {
@@ -488,6 +548,9 @@ MG_TEST_MAIN(mg4263_merge_rest_core_check) {
     fails += checkRemovedKept();
     fails += checkDecidedOnlyLeft();
     fails += checkPromotionRemembers();
+    fails += checkMainIntoDraftKeepsRest();
+    fails += checkLaterBranchNotAsked();
+    fails += checkUndoneMergeBringsAll();
     if (fails) {
         std::fprintf(stderr, "merge_rest_check: %d group(s) failed\n", fails);
         return 1;
