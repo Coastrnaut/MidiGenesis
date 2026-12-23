@@ -140,8 +140,18 @@ nothing gives `net.dns_failed` and the network-object count does not move.
   for an approved remote host the choice still uses the proxy (1 control case).
 - **SC-002**: Each of the 7 ranges and forms of FR-003 has its own case giving `net.resolved_private` (at least 9 cases,
   with 255.255.255.255 and one embedded case per form), and at least 2 public embedded cases pass.
-- **SC-003**: 0 rows of the policy table accept any code; 15 refused spellings are each checked against one code.
-- **SC-004**: Each planted fault (direct for loopback only; a range left out; an "any code" row) makes its test fail.
+- **SC-003**: 0 rows of the policy table accept any code; every refused spelling (today 14, at least 15 after this change)
+  is checked against one code.
+- **SC-004**: Each planted fault makes its test fail: direct for loopback only (AC-1), the new ranges left out (AC-2), the
+  carried IPv4 address of NAT64/6to4 not read (AC-2).
+
+### Traceability
+
+| Ledger | Story | Requirements | Success |
+|---|---|---|---|
+| AC-1 | US1 | FR-001, FR-002, FR-007, FR-008 | SC-001, SC-004 |
+| AC-2 | US2 | FR-003, FR-004 | SC-002, SC-004 |
+| AC-3 | US3 | FR-005, FR-006 | SC-003 |
 
 ## Assumptions
 
