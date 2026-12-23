@@ -290,6 +290,8 @@ fac::RunOptions FactoryRunPage::options() {
     if (cap_->value() > 0) ro.capCells = cap_->value();
     ro.pilot = pilot_->value();
     if (clock_) ro.clock = clock_;
+    ro.usageFromReply = usageFromReply_;  // MG-3929 amendment 001
+    ro.usageHold = usageHold_;
     // MG-3679: the run envelope names the program that ran the batch, as the CLI names its own executable.
     ro.programSha256 = mg::envelope::programSha256(pathFromUtf8(QCoreApplication::applicationFilePath().toStdString()));
     return ro;
