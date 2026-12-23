@@ -259,7 +259,7 @@ MG_TEST_MAIN(songwriter_guide_check) {
         const auto rb = planRequest(3, {reason});
         SG_CHECK(ra.turns[0].text == rb.turns[0].text && contains(rb.turns[0].text, "required: add a BASS track") &&
                  contains(rb.turns[0].text, "lint report text"));
-        for (int v : {0, 8, -1, 99}) SG_CHECK(planRequest(v).system == composedPlanSystemPrompt(2) && composedPlanSystemPrompt(v) == composedPlanSystemPrompt(2));
+        for (int v : {0, kPlanPromptVersionLast + 1, -1, 99}) SG_CHECK(planRequest(v).system == composedPlanSystemPrompt(2) && composedPlanSystemPrompt(v) == composedPlanSystemPrompt(2));
         ++scenarios;
     }
 
