@@ -36,7 +36,7 @@ the stand-in for Claude Code)
 
 - I and II, native toolchains and Qt-free core: the text stands in the Qt-free part, the windows read it. PASS
 - III, consent before a remote provider: the approval says more; no connection, fallback or resend is added. PASS
-- V, honest verification: the program's behaviour is tested for five states, then the text in each place, with planted faults. PASS
+- V, honest verification: the program's behaviour is tested for six states, then the text in each place, with planted faults. PASS
 - VI, no unsupported claims: "nothing is resent" is removed where it could mislead. PASS
 - VII, privacy: no new data. PASS
 
@@ -58,7 +58,7 @@ specs/4397-mg-4397-batch-approval-names-restart-cost/
 include/midigenesis/ai/factory.h      the constant with the text
 src/cli/factory_batch_cli.cpp         ask, plan, run --dry-run, interleave --dry-run, consent, help
 src/gui/factory_ask_view.cpp          the plan of "Make a batch of songs"
-src/gui/factory_run_page.cpp          the plan of the tab Song factory
+src/gui/factory_run_page.cpp          the plan of the tab Song factory; the label wraps
 docs/cli/README.md                    section Song factory
 docs/guides/ai-composer.md            batches
 docs/guides/privacy-security.md       Batches
