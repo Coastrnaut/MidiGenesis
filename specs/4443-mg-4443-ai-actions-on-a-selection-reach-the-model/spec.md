@@ -22,6 +22,19 @@ disproves it.
 
 ## Clarifications
 
+### Session 2026-12-23
+
+Unattended run: each question was answered with the recommended default (lead standing rule); all are reversible.
+
+- Q: Can the person use the rest of the studio while an action asks the model? → A: Yes. An answer can take minutes, and the action window is not
+  modal today either. Only this action's own fields are off.
+- Q: What if "Compose with AI" and an action ask the same model at the same time? → A: One waits until the other has its answer. They share one connection
+  with one record of requests and cost. Cancel in one of them never ends the request of the other.
+- Q: Cancel is pressed, and the answer arrives all the same. → A: It has been paid for, so it is stored like any other. Only the remaining alternatives are
+  not sent.
+- Q: Does Cancel ask first? → A: No, as in the composer session. Closing asks, because the person may not know that a request is running.
+- Q: What does closing do when only a stand-in is asked? → A: No question, as in MG-4441. The window closes when the stand-in has stopped.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An AI action reaches the connected model (Priority: P1)
@@ -103,6 +116,7 @@ The person closes the action window or the studio while the model works. The stu
 ### Edge Cases
 
 - The offline engine: as before, without progress and question.
+- "Compose with AI" asks the same model: the action's request waits for its turn. Cancel while it waits sends nothing.
 - The answer arrives while a question is open: it is stored when the question has been answered.
 - The action window is closed a second time while the request is being stopped: no second question.
 - The song can't be written when an answer arrives: as MG-4400 says; nothing more is sent.
@@ -131,8 +145,10 @@ The person closes the action window or the studio while the model works. The stu
 - **FR-011**: Consent, the rights question for imported songs (MG-4036), the privacy rules, the limits on cost, the network settings and the account check MUST act before each send
   as before. After a No nothing MUST be sent.
 - **FR-012**: No request MUST go to another provider or fall back to the offline engine by itself.
-- **FR-013**: The user guide MUST say that an AI action shows its progress, can be cancelled, and is asked about when its window or the studio is closed.
-- **FR-014**: Every other place of the studio that sends a provider request MUST be checked for the same fault, and the result named in research.md.
+- **FR-013**: The actions and "Compose with AI", which use one connection, MUST ask one after the other. Cancel or Stop in one MUST NOT end the request of the
+  other.
+- **FR-014**: The user guide MUST say that an AI action shows its progress, can be cancelled, and is asked about when its window or the studio is closed.
+- **FR-015**: Every other place of the studio that sends a provider request MUST be checked for the same fault, and the result named in research.md.
 
 ### Key Entities
 
