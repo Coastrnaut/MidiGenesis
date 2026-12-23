@@ -322,10 +322,13 @@ QString AiSettingsPage::removeLocalConnection() {
 }
 
 bool AiSettingsPage::detectLocalModel() {
+    // MG-4318: the consent and the address as they are stored now; the page's copy may be old. A typed address is used.
+    const auto now = stored();
+    const QString typed = endpoint_->text().trimmed();
     qt::LocalDetectOptions o;
     o.trigger = qt::ProbeTrigger::AiSettingsOpened;
-    o.configuredEndpoint = endpoint_->text().trimmed().isEmpty() ? settings_.localEndpoint : endpoint_->text().trimmed();
-    o.consentPolicy.loopback = settings_.loopbackConsent;
+    o.configuredEndpoint = typed.isEmpty() || typed == settings_.localEndpoint ? now.localEndpoint : typed;
+    o.consentPolicy.loopback = now.loopbackConsent;
     auto store = store_;
     o.tokenFor = [store](const QString& base) { return qt::makeCompatibleTokenSource(store, qt::compatibleTokenTarget(base)); };
     if (detector_->running()) return false;
@@ -371,12 +374,14 @@ QString AiSettingsPage::useDetectedModel() {
 
 void AiSettingsPage::refreshPrivacy() {
     const auto policy = deps_.privacyPolicy ? deps_.privacyPolicy() : qt::defaultPrivacyPolicy();
-    const auto summary = mg::ai::describeWhatIsSent(qt::privacyInputFor(settings_, policy));
-    privacy_->setPlainText(QString::fromStdString(mg::ai::privacySummaryText(summary)));
+    const auto summary = mg::ai::describeWhatIsSent(qt::privacyInputFor(stored(), policy));  // MG-4318: never the page's old copy
+    const QString text = QString::fromStdString(mg::ai::privacySummaryText(summary));
+    if (privacy_->toPlainText() != text) privacy_->setPlainText(text);  // the reading place stays when nothing changed
 }
 
 void AiSettingsPage::showEvent(QShowEvent* e) {
     QWidget::showEvent(e);
+    refreshPrivacy();  // MG-4318: a second program may have chosen another provider
     if (deps_.detectOnOpen && !detectedOnce_) {
         detectedOnce_ = true;
         (void)detectLocalModel();  // opening the AI settings is the person's request to look (MG-589)

@@ -28,6 +28,7 @@
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/providersettings.h"
+#include "panels.h"
 
 namespace mg::gui {
 
@@ -150,6 +151,8 @@ AiSettingsPage* AiConnectionWiring::createAiSettingsPage(QWidget* parent) {
     auto* page = new AiSettingsPage(std::move(deps), parent);
     connect(page, &AiSettingsPage::settingsChanged, this, &AiConnectionWiring::providerSettingsChanged);
     connect(page, &AiSettingsPage::settingsChanged, this, [this] { (void)announceCliRoute(); });
+    if (ModelManager* m = window_ ? window_->models() : nullptr)  // MG-4318: "What is sent and to whom" names the receiver in use
+        connect(m, &ModelManager::providerChanged, page, &AiSettingsPage::refreshPrivacy);
     return page;
 }
 

@@ -64,7 +64,7 @@ public:
     const qt::ProviderSettings& settings() const { return settings_; }
     qt::LocalDetectService* detector() const { return detector_; }
     QPushButton* useDetectedButton() const { return useDetected_; }
-    void refreshPrivacy();
+    void refreshPrivacy();  // MG-4318: from the stored settings; also after a change in the Models panel
 
 signals:
     void settingsChanged();
