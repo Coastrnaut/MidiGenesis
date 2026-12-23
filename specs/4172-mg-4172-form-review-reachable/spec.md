@@ -10,6 +10,27 @@
 AC-1 first decide by reading which id already owns such a surface, and name it; AC-2 where none does, a studio command
 and the MCP tool give the review of a song with bars and sections; AC-3 the report is the library's result unchanged.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults, not owner approvals.
+
+- Q: How does each route wrap the review so that "unchanged" can be checked? → A: The command's JSON result is
+  `{"schema": "mg.form_review/1", "branch", "revision", "review"}` and the MCP tool's result is `{"revision",
+  "candidate", "review"}`; in both, `review` is exactly the library's JSON form of the review, and the equality check
+  compares that member.
+- Q: What does the command's text form show? → A: One line per section (`<label>  bar <first>, <bars> bars: <role>`,
+  with `of <reference>` for a return or development), then `scheme: <scheme>`, `climax: <section or none>`, then one
+  line per finding (`<severity> <code> bar <bar> <section>: <explanation>`). It is a reading aid only; the JSON is the
+  record.
+- Q: Is the MCP result paged like `score.sections`? → A: No. A review is one object per song version (one row per
+  section); it is returned whole, and the server's usual response size limit applies unchanged.
+- Q: Which version does the command review? → A: The head of `--branch` (default: the active branch) of the song
+  workspace the studio command is given, read only; a candidate is reviewed over MCP.
+- Q: Must the two routes give byte-identical reviews for the same version? → A: Yes: the `review` member is the same
+  JSON text on both routes and equal to the library's for that version (deterministic, offline).
+
 ## Ownership decision (AC-1)
 
 Read on 2026-12-22 (the ledger, `src/cli/studio`, `src/mcp/tools`, `specs/`):
@@ -86,14 +107,14 @@ library's review of the same version and the command's output for it.
 
 ### Functional Requirements
 
-- **FR-001**: The studio command line MUST offer `studio analyze form-review` for a song workspace (the head of the
-  chosen branch, default the active branch), giving the form review in the studio family's JSON output and a short text
-  form.
+- **FR-001**: The studio command line MUST offer `studio analyze form-review` for a song workspace (the head of
+  `--branch`, default the active branch), giving `{"schema": "mg.form_review/1", "branch", "revision", "review"}` in the
+  studio family's JSON output and the text form of the Clarifications.
 - **FR-002**: The MCP server MUST offer a read-only tool `score.form` for an opened project or one of its candidates,
-  giving the same review.
+  giving `{"revision", "candidate", "review"}`, not paged.
 - **FR-003**: Both MUST give the library's review unchanged (AC-3): the same fields and values as the library's JSON
-  form of the review for that song version. A copy built field by field is not allowed; the output is that JSON
-  (wrapped only by the route's usual envelope).
+  form of the review for that song version. A copy built field by field is not allowed; the `review` member is that
+  JSON, the same text on both routes.
 - **FR-004**: Each section in the output MUST carry its label, first bar (1-based) and number of bars.
 - **FR-005**: The review MUST run offline: no provider is consulted, nothing is sent and no cost is recorded.
 - **FR-006**: Both routes MUST read only: the song, its versions, candidates and settings are unchanged.
