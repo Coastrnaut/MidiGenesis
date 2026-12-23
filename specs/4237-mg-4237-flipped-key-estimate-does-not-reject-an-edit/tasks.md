@@ -83,3 +83,12 @@ T004 and T003 touch different files; T013 and T010 too.
 ## Implementation strategy
 
 MVP is US1 (T002, T004-T007). Then US2/US3 in the same files, the loop and the CLI, then US4.
+
+## Phase 9: Convergence
+
+Written on 2026-12-23 after an independent reader's finding (no test noticed when the studio window fell back to the old
+rule); not compiled, so every box stays open until the build has run.
+
+- [ ] T027 Keep the options of the album loop panel's last run readable (`AlbumLoopPanel::runOptions()` in src/gui/album_loop_panel.h and src/gui/album_loop_panel.cpp) per FR-013 (partial: written)
+- [ ] T028 Test slot `keyFlipIsKeptAsInThisWindow` in tests/gui/test_album_loop_panel.cpp: a run with the window's options refuses no repair only for the flipped key, the same run under estimate_v1 does, per FR-013 and SC-006 (partial: written)
+- [ ] T029 Build, run the regex of quickstart.md, then apply C:/GIT/MidiGenesis-tmp/spec-handover/planted-4237-window-old-rule.patch and see `test_album_loop_panel` fail per SC-006 (missing)
