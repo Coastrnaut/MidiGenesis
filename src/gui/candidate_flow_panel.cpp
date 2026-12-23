@@ -194,7 +194,7 @@ bool CandidateFlowPanel::editSelectedAsChild() {
     }
     auto* w = new CandidateEditWindow(*flow_, c->record.id, flow_->keptNumber(c->record.id), this);
     w->setAttribute(Qt::WA_DeleteOnClose);
-    connect(w, &CandidateEditWindow::childKept, this, [this](const QString&) { refill(); });
+    connect(w, &CandidateEditWindow::childKept, this, [this](const QString&) { (void)refresh(); });
     editWindow_ = w;
     w->show();
     return true;
