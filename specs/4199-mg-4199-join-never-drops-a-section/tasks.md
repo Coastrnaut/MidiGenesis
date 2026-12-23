@@ -11,7 +11,7 @@ written before this list.
 
 ## Phase 1: Setup
 
-- [ ] T001 Bind MG-4199 to this folder when its ledger row exists (lead), .autonomy/ledger.json
+- [X] T001 Bind MG-4199 to this folder when its ledger row exists (lead), .autonomy/ledger.json
 
 ## Phase 2: Foundational
 
@@ -111,4 +111,4 @@ tests/core_standalone/factory_run_check.cpp, "join" is src/ai/factory/factory_jo
 | US3 scenarios 3, 4 | run 1096-1098 and 1613-1625 | none |
 | US4 scenario 1 | research.md R5: no such song, so the list is empty | a read record, not a test |
 
-Open: T001 (the lead binds the id) and T016 (the product guards were not run on this branch yet).
+Open: T016 (the product guards were not run on this branch yet).
