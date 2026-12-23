@@ -174,7 +174,9 @@ int refuse(Ctx& c, const Error& e, int code = -1) {
 }
 
 int usage(std::ostream& o) {
-    o << "midigenesis_ws " MIDIGENESIS_VERSION " - song workspace command line (offline; the legacy midigenesis CLI is unchanged)\n"
+    o << "midigenesis_ws " MIDIGENESIS_VERSION " - song workspace command line\n"
+         "Works without a network, with two exceptions: factory can start Claude Code; studio critique run and studio critique s5a can ask a\n"
+         "model server on this computer.\n"
          "usage:\n"
          "  midigenesis_ws --version\n"
          "  midigenesis_ws create DIR --title TEXT [--json]\n"
@@ -208,7 +210,7 @@ int usage(std::ostream& o) {
          "                 (MG-654: preview without --apply; --apply commits as you against the reviewed target token)\n"
          "  midigenesis_ws studio <command> (--project DIR | --input FILE) [--json] [--dry-run] [--clock UTC] [--seed N] ...\n"
          "                 (mg.studio.cli/1 command family: info, snapshot, do; run `midigenesis_ws studio --help`)\n"
-         "exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation, 6 export, 7 refused (in use, stale, locked, read-only, busy, existing target)\n";
+         "exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation, 6 export, 7 refused (in use, stale, locked, read-only, busy, existing target), 9 time limit reached (compose --time-limit)\n";
     return kExitUsage;
 }
 

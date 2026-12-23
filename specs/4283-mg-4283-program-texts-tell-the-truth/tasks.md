@@ -28,10 +28,10 @@
 
 **Goal**: texts 4 to 6.
 
-**Independent Test**: `test_resilience`, `gui.mg4283.transcripts_message`, `mcp.mg4283.approval_sentence`.
+**Independent Test**: `test_resilience`, `test_transcripts_message`, `mcp.mg4283.approval_sentence`.
 
 - [ ] T007 [P] [US2] Test: the rate-limit advice has no "MidiGenesis waits" and no "retries", tests/unit/test_resilience.cpp
-- [ ] T008 [P] [US2] Test: choose Tools > Transcripts in the window and read the status bar; the panel and the group that the message names exist, tests/gui/test_transcripts_message.cpp and tests/qt/CMakeLists.txt
+- [ ] T008 [P] [US2] Test: choose Tools > Transcripts in the window and read the status bar; the panel and the group that the message names exist, tests/gui/test_transcripts_message.cpp (the build finds it by its place)
 - [ ] T009 [P] [US2] Test: a real `edit.apply` call and its `approval` sentence, tests/core_standalone/mcp_late_answer_check.cpp and tests/mcp/CMakeLists.txt
 - [ ] T010 [P] [US2] Text 4, src/ai/provider/resilience.cpp
 - [ ] T011 [P] [US2] Text 5, src/gui/mainwindow.cpp

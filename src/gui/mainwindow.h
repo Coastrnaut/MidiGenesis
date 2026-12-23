@@ -351,7 +351,7 @@ public:
 
     // MG-492: the open workspace's transcript port (writer-queue path); null while no workspace project is open.
     void setTranscriptPort(std::shared_ptr<mg::ws::TranscriptPort> port) { transcriptPort_ = std::move(port); }
-    // Tools > Transcripts: the controls dialog for the open workspace, or a status message when there is none.
+    // Tools > Transcripts: the controls dialog for the open workspace, or a status message that names the Provider studio (MG-4283).
     void openTranscriptControls();
 
     // MG-397: provider-backed compose jobs (Claude, local model) that are queued or running now (actual job states).

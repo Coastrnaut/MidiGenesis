@@ -22,8 +22,9 @@ using namespace support;
 constexpr std::size_t kMaxIds = 256;
 constexpr std::size_t kMaxPlanPaths = 100;
 constexpr const char* kApproval =
-    "The candidate is temporary and lives only in this session. Applying it to the project is a user action in the MidiGenesis "
-    "studio; no tool changes the project or its file.";
+    "The candidate is temporary: it lives only in this session, is gone when the session closes, and the MidiGenesis studio cannot "
+    "see it. To keep the music, call export.midi before the session closes; that needs the permission export.render, which the "
+    "person gives when starting the server. The project and its file are unchanged.";
 
 Json patchSchema() {
     return stringSchema(2, 262144, transactionOpsDoc());  // MG-626: operations and fields documented
