@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [ ] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
+- [ ] Requirements are testable and unambiguous -> wrong (small) on reader GG round 2 at 689a04e588, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs-2.md: after File > New, Undo and Redo give a new token (document.cpp undo/redo ++legacySeq_; mainwindow.cpp:3238), so the studio asks; Words and FR-007 now say "as long as nothing was changed, undone or redone"; open for a second look
 - [ ] Success criteria are measurable
 - [ ] Success criteria are technology-agnostic (no implementation details)
 - [ ] All acceptance scenarios are defined
