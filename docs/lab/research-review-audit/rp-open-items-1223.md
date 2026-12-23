@@ -28,10 +28,11 @@ Nothing is closed here. The lead decides.
   owner. Only RP-432 is really a candidate to close by that route.
 - **Reading found four more candidates** (RP-730, RP-577, RP-516, RP-470). Each still names an open id, but that id asks for more
   than the item's acceptance text.
-- **There are not 25 items that qualify.** I read 24 items on main; the other 150 are "state only".
+- **There are not 25 items that qualify.** The code of main was read for 23 items. For 77 more covered items the acceptance was
+  compared with the reason written on 22 December and the state of the named ids. The rest is "state only".
 - **Five passed features are reached by nothing in the product.** Their code is called only by their own tests, and no open id asks
   for the missing step (table "Passed, but reached by nobody").
-- **21 parts have no owner**: 15 need a new line, 6 need one sentence more in an open id.
+- **23 parts have no owner**: 17 need a new line, 6 need one sentence more in an open id.
 
 How each statement is known: *run* = the scripts beside this page, planted cases passed. *Read* = code, tests and specs of main
 c5a5429958. No test, build or product command was run, so "met" means "the code and a registered test for it were read".
@@ -97,8 +98,13 @@ Places read:
 | RP-573 | Table of 22 December: tolerance has no id | Outdated: MG-1983 passed. Only rests in the singing-range measure remain (MG-3027) |
 
 Also read and still waiting: RP-358 (MG-1891, MG-2068), RP-580 and RP-750 (MG-1994, MG-2068), RP-593 (MG-3996), RP-612 (MG-3059,
-MG-2525), RP-635 (MG-2229, MG-1366), RP-682 (MG-1886), RP-697 (MG-2759), RP-728 (MG-1884, MG-1885, MG-2637), RP-731 (MG-1980,
-MG-2105, MG-2111; its fixable-errors part is met by MG-1961, whose offer to the person is MG-4245) and RP-734.
+MG-2525), RP-635 (MG-1366, MG-2871, MG-1779, MG-2237), RP-682 (MG-1886), RP-697 (MG-2759), RP-728 (MG-1884, MG-1885, MG-2637), RP-731 (MG-1980,
+MG-2105, MG-2111; its fixable-errors part is met by MG-1961, whose offer to the person is MG-4245) and RP-734. For these eleven
+only the ledger text was compared, except RP-593, where the code was read.
+
+For the other covered items the ids that hold the last open part were looked up again. All are still pending, for example MG-2020
+(RP-510), MG-1966 (RP-652), MG-2733 (RP-656), MG-2031 (RP-574), MG-2016 (RP-736) and MG-1588 (RP-724). **RP-398 and RP-400 wait
+for no id:** their missing part is one recorded run of their fixtures.
 
 ## Passed, but reached by nobody (read; script `unreached.py`)
 
@@ -137,6 +143,8 @@ caller either; its acceptance asks only for fixtures. The test: call the functio
 | 13 | RP-537 | Bar of the lead's entry and of the first chorus is reported | song report | Planted entry in bar 9: the report says 9 |
 | 14 | RP-721 | Strategies carry a style tag | strategy catalogue | Every strategy has a tag or "neutral" |
 | 15 | RP-507 | Wrong facts copied by tracks, and the rate of branch conflicts, are counted | plan check; branch merge | One planted wrong chord, three followers: count 3 |
+| 16 | RP-635 | A request that a provider cut because it was too long is recognised | provider reply records | Recorded reply with fewer input tokens than sent text: marked as cut |
+| 17 | RP-726 | Scripts kept outside the repository are listed with a home | evidence tool docs | The list names each script and its place |
 
 Lowest priority: fills that listen to the notes around them (RP-536); experiment E17 found no difference. Two need one line of
 decision, not work: draft first and encode later (RP-657), criteria added by a musician (RP-515).
@@ -162,11 +170,13 @@ the tool loop sends back.
 
 - **MG-3979 and MG-3980 name each other's research items.** MG-3979 (every draw records its whole pool) serves RP-378 but names
   RP-377 and RP-753. MG-3980 (list of weak excerpts) serves RP-377 and RP-753 but names RP-378.
+- **MG-1759 contradicts itself.** Its AC-1 says "No new keep-songs command"; its AC-2 asks for that command. This was already found
+  on 22 December and is unchanged.
 - **MG-4179 is still "pending"**, although its own note says it is closed by its AC-3.
 
 ## Not checked
 
-- 150 items are "state only". Their acceptance text was not compared with the code of today.
+- Only 23 items were compared with the code of today. 77 more rest on the reading of 22 December plus the state of the ids now.
 - No test or command was run. Whether the named tests pass was taken from the gate state in the ledger.
 - The window parts were read in the code, not seen on the screen.
 - `unreached.py` follows file includes. A function without a caller in a file that others include is not found by it. So there may be
