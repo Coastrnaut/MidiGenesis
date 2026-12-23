@@ -45,6 +45,8 @@ the list below.
 - Q: An assistant runs the command line for the person. May it remove a mark? → A: No. Where the program can tell that an assistant's session runs the command, removing is refused, also with the confirming word. Setting a mark is allowed, because it only protects more.
 - Q: Does a refusal come before the question for consent and before the cost record? → A: Yes. Each route asks for the marks first; the common check at the send is the second line and also catches a mark set in between.
 - Q: Does the rule hold for stand-in and recorded models on the command line, which send nothing? → A: Yes, for commands that would hand them song content. One rule is easier to trust and to test.
+- Q: How does a person settle marks that can't be read, or a mark that lost its place? → A: The program replaces them by one mark on the whole song when the person says so. That is a normal mark: the song stays private, and the person can set new marks and then remove it with the usual question. Nothing is opened by settling.
+- Q: What happens to a mark on several tracks when the person deletes one of them? → A: The mark stays on the other tracks. It goes only with its last track, and undo brings it back.
 - Q: May a refusal because of a mark lead to another way, for example the offline composer, another provider or a retry? → A: No. It is a final answer for this request. The person chooses what to do; nothing else starts by itself.
 
 ### Questions only the owner can answer
@@ -330,7 +332,8 @@ In stage 1 a sentence of the person can't leak a marked name, because a song wit
 **Missing, damaged and old**
 
 - **FR-017**: If marks can't be read, have an unknown kind, or are missing although the song says that it has some, the whole
-  song MUST count as private. The person sees which song and why, and how to settle it. Work without AI isn't blocked.
+  song MUST count as private. The person sees which song and why, and how to settle it. Settling
+  replaces the unreadable or lost marks by one mark on the whole song; it never opens anything. Work without AI isn't blocked.
 - **FR-018**: A song without marks MUST stay byte for byte the same in its file, its content fingerprint, every request text and
   every MCP answer, compared with the program before this feature. Songs from before this feature count as "no part marked".
 - **FR-019**: A song with a mark MUST be stored so that program versions from before this feature refuse to open it.
