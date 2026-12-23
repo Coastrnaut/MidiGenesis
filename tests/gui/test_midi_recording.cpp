@@ -320,10 +320,15 @@ private slots:
         QVERIFY(rec->keep(false, 240, 100));  // added to the current song as one step
         QCOMPARE(QString::fromStdString(doc->comp().title), QString("Edited meanwhile"));
         QCOMPARE(undoDepth(doc), undo + 1);
+        // The armed track holds a locked note, so it cannot be deleted, and it stays armed.
+        const auto deleteFirst = [](Composition& c) { c.tracks.erase(c.tracks.begin()); return okStatus(); };
+        QVERIFY(!doc->apply("delete track", deleteFirst));
+        QCOMPARE(int(doc->comp().tracks.size()), 2);
+        QVERIFY(rec->armed());
         // Deleting the armed track clears the arm.
-        Composition without = doc->comp();
-        without.tracks.erase(without.tracks.begin());
-        doc->setComposition(without, "delete track");
+        QVERIFY(doc->apply("unlock", [](Composition& c) { for (auto& n : c.tracks[0].notes) n.locked = false; return okStatus(); }));
+        QVERIFY(rec->armed());
+        QVERIFY(doc->apply("delete track", deleteFirst));
         QVERIFY(!rec->armed());
     }
 
