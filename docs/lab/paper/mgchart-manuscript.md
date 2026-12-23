@@ -65,7 +65,7 @@ whether each line had an effect.
 
 A second question arises once an automatic score steers revisions. A weighted sum of symbolic terms is cheap, exact
 and repeatable. That makes it an attractive target for an agent that can try thousands of variants, and a target that
-can be met for the wrong reasons (Gao et al. 2023; Skalse et al. 2022; Jonason et al. 2025). Whether a given score
+can be met for the wrong reasons (Gao, Schulman and Hilton 2023a; Skalse et al. 2022; Jonason et al. 2025). Whether a given score
 rewards edits that nobody would call musical is an empirical question about that score, and it can be tested directly.
 <!-- citations checked: Gao2023scaling, Skalse2022defining, Jonason2025smart -->
 

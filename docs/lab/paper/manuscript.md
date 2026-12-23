@@ -231,7 +231,7 @@ from the novelty matrix (GitHub API and paper reads, 2026-12-03) and were not re
 | IteraSong | Tool calls (MCP edit primitives) | Primitives plus a rule-based generator | Not described | Target and argument checks before each mutation | Transactional revisions and rollback; no locks or stale check | Functional task success; no perceptual evaluation | No code link found |
 | WeaveMuse, MusicAgent | Tool calls | Trained neural tools | Not reported | Constraint schemas and structured decoding (WeaveMuse); none described (MusicAgent) | None | None reported | Released |
 | DAWZY | Scripts and tool calls | Scripts, tools, a trained beat model | Not reported | State refreshed before each mutation | Atomic scripts and undo; no locks | Task success; mean opinion score (MOS) from 21 participants | Anonymous code link |
-| SeraEdit (R1 manuscript) | Edits (JSON patches) | The LLM, applied deterministically | Rule path repeats; LLM path not replayed | Patch validation; a stale source refused by fingerprint; protected scopes rolled back | Per-patch scopes, rollback and undo by revision; no persistent locks found | Constructed errors (180 invalid patches, R1 manuscript); false refusals measured | Released |
+| SeraEdit (R1 manuscript) | Edits (JSON patches) | The LLM, applied deterministically | Rule path repeats; no repeat test of the LLM path | Patch validation; a stale source refused by fingerprint; protected scopes rolled back | Per-patch scopes, rollback and undo by revision; no persistent locks found | Constructed errors (180 invalid patches, R1 manuscript); false refusals measured | Released |
 
 ---
 

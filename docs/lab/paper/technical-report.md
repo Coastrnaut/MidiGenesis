@@ -204,9 +204,9 @@ and a protected scope. Protected content is compared event by event after a prev
 whole patch. Commits are atomic, with rollback, undo and redo by revision, and user review before apply. The R1
 manuscript reports a constructed-error study over 9 fault families and 20 scores. All 180 invalid patches were
 rejected (after one detector fix), including 20 of 20 stale-source and 20 of 20 protected-scope patches (R1 manuscript Section 3.2 and the deposit's detection report). But 3 of 20
-valid controls were also rejected. The R1 manuscript also reports a run with one live model on development tasks.
+valid controls were also rejected, because grace-note dynamics changed in the MusicXML round trip. The R1 manuscript also reports a run with one live model on development tasks.
 None of the 73 scores the full SeraEdit pipeline produced had a measured non-target change. But the pipeline
-erroneously refused 34 of 110 executable tasks. These numbers are from the R1 manuscript and have not been checked
+erroneously refused 34 of 110 executable tasks. It completed 63 of 110 tasks, against 72 when the model rewrote the whole score, and the author claims no gain in editing success. These numbers are from the R1 manuscript and have not been checked
 against the version of record. SeraEdit therefore measures the trade-off between protection and completion. X4 has no
 false-refusal or completion measure (manuscript Section 8.2, limitation 5). RC1 entry E06 later measured one narrow case: 0 of 300 allowed one-note edits beside a region lock were refused (Section 7.1). SeraEdit's protected scopes are declared
 per patch; we found no persistent lock state in its code. Like X4, its stale check has no stale-but-non-conflicting
@@ -230,7 +230,7 @@ here.
 ### 1.4 Objective evaluation
 
 Seven of the sixteen systems report listening tests or expert ratings: ComposerX, ByteComposer, MuseCoco, ChatMusician, Text2Score,
-DAWZY and M6(GPT)3 (23 listeners comparing it with ComposerX and another model). Several also report objective
+DAWZY and M6(GPT)3 (23 listeners comparing it with ComposerX and another model, and rating how well five songs fit their descriptions). Several also report objective
 measures. ByteComposer reports error rates. ChatMusician reports parse success and structure proxies. Text2Score labels
 its playability and readability metrics as diagnostic proxies. M6(GPT)3 reports MusPy statistics. CoComposer uses an
 automatic audio-aesthetics predictor. Decomposer reports onset and instrument F1 and an LLM-judged readability rubric.
@@ -307,7 +307,7 @@ version. The rows come from our novelty matrix, which gives the evidence locatio
 | ByteComposer | Attributes + notation (ABC) | The LLM, or a trained sampler | Sampling; no replay test | Staged modules | Evaluation tools | Memory tree, no transactions | Objective + expert ratings | Open-weight 70B |
 | CoComposer | Notation (ABC) | The LLM | n/a | Yes | None | None | Audio-aesthetics predictor | No |
 | Libretto | Notation (note grammar) | The LLM (direct encoding) | n/a | Single agent | Revise loop with retrieval | Best candidate, no transactions | 29 axes, gates; no listening | No |
-| SeraEdit (R1 manuscript and code) | Edits (JSON patches on MusicXML); plan path in code only | The LLM, applied by deterministic operations | Rule path repeats identically; LLM path not replayed | Not described | Not described | Yes: source-fingerprint (stale) refusal, per-patch protected scopes, rollback; no persistent locks found | Constructed errors; false refusals measured | Offline local processing; no local LLM |
+| SeraEdit (R1 manuscript and code) | Edits (JSON patches on MusicXML); plan path in code only | The LLM, applied by deterministic operations | Rule path repeats identically; no repeat test of the LLM path | Not described | Not described | Yes: source-fingerprint (stale) refusal, per-patch protected scopes, rollback; no persistent locks found | Constructed errors; false refusals measured | Offline local processing; no local LLM |
 | MuseCoco | Attributes (BERT, not an LLM) | Trained transformer | Sampling; no replay test | No | No | None | Attribute accuracy + user study | Trained models |
 | ChatMusician | Notation (ABC, fine-tuned 7B) | The LLM | n/a | No | No | None | Objective + listening | Open 7B |
 | IteraSong | Tool calls (MCP edit primitives) | Primitives plus a rule-based generator | Not described | Single agent | Yes, MCP | Revisions, rollback; no locks or stale check | Functional task success | No (hosted) |
@@ -1892,7 +1892,7 @@ First-revision text (X1-X7), except Section 9.2a, which was added after the RC1 
    concurrent writers, crash recovery, studio or MCP path, no stale-but-non-conflicting edits, and no edits under
    locks that should have been accepted. RP-543 later sent 354 built edits that were late but shared no note with the first (24 songs, build a9fe87a1e0, not gated): all were refused, as designed.
 6. **No false-refusal measure.** We measured protection, not completion. SeraEdit's R1 manuscript reports measured
-   false refusals: 34 of 110 live-model tasks and 3 of 20 valid controls (not checked against the version of record).
+   false refusals: 34 of 110 live-model tasks and 3 of 20 valid controls, the latter from an export limit (not checked against the version of record).
    IteraSong reports task completion. Our lack of either is a gap, not a strength. Refused proposals leave accepted
    state unchanged; this follows from deferred-update designs (Kung and Robinson 1981; Bernstein et al. 1987). It says
    nothing about how often valid work is refused.

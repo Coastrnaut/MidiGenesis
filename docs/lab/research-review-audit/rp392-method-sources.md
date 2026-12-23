@@ -306,3 +306,9 @@ compared; a citation that names the wrong work but has a unique name and year is
 ### Still open
 
 SeraEdit and M6(GPT)3 against the published versions; a read source for rank-biserial r; the reading record of eight cited-only works; everything proposed here waits for whoever edits the papers and the tool.
+
+### Applied (research lead, 2026-12-23, 01:37 EST)
+
+Each number was read again in the texts we hold (SeraEdit R1 manuscript lines 19-25, 264-268 and 300; its detection report line 28; M6(GPT)3 v3, Section 7
+and Table 6). Applied: all rows of "SeraEdit and M6(GPT)3" in both papers, and "Gao, Schulman and Hilton 2023a" in the MGChart paper. Not applied yet: the sentence with
+Cameron and others 2006 (its title page and its list record come first) and the change to the cited-only list.
