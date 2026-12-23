@@ -455,7 +455,31 @@ int checkOlderDraftKept() {
     }
     return 0;
 }
-// A reader whose blob store has lost one version: what the draft holds cannot be compared, so it is kept and says so.
+// MG-4263 T039 (FR-013): rest_not_merged ends once nothing is left over: after a merge of the whole draft (which names the
+// draft as a merge parent), and after the person made the same change on main by hand (the draft can be removed then).
+// [planted: a reason read from the record alone stays for ever]
+int checkRestCleared() {
+    for (const bool byHand : {false, true}) {
+        OldDraft f(true);
+        CHECK(f.draft);
+        const auto before = f.listed();
+        CHECK(before && hasReason(&*before, kReasonRestNotMerged));
+        if (byHand) {
+            // With another title, so that no version of main has exactly the draft's content (that is a reason of its own).
+            CHECK(edit(*f.svc, "main", [](mg::Composition& c) { c.tracks[0].notes[15].pitch += 2; c.title = "Later"; }).ok());
+        } else {
+            const auto rest = stageMerge(*f.svc, "main", f.draft->revision.str(), MergeScope{});
+            CHECK(rest.ok() && rest->clean() && rest->applied == std::vector<std::string>{f.restKey});
+            auto person = DocumentBridge::attach(*f.svc, "main");
+            CHECK(person.ok() && commitMerge(person.value(), rest.value(), "the rest").ok());
+        }
+        const auto after = f.listed();
+        CHECK(after && !after->leftOver && !hasReason(&*after, kReasonRestNotMerged));
+        CHECK(after->eligible == byHand && hasReason(&*after, "merge_parent") == !byHand);
+    }
+    return 0;
+}
+// A version that cannot be read: what the draft holds cannot be compared; that is never "nothing left over".
 int checkUnreadableKept() {
     OldDraft f(true);
     CHECK(f.draft);
@@ -478,6 +502,7 @@ MG_TEST_MAIN(workspace_storage_budget_core_check) {
     if (run() != 0) return 1;
     if (checkPartialMergeKeepsDraft() != 0) return 1;
     if (checkOlderDraftKept() != 0) return 1;
+    if (checkRestCleared() != 0) return 1;
     if (checkUnreadableKept() != 0) return 1;
     std::printf("workspace_storage_budget_check: OK\n");
     return 0;
