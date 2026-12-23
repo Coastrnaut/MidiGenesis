@@ -264,11 +264,44 @@ std::int64_t sessionLimitUntil(const fs::path& run, std::int64_t now) {
     return until;
 }
 
-// MG-4210: the dialect of the plan; without one the dialect given to this run (or its pool's), else unknown.
+// MG-4210 FR-010: the dialect that an earlier run of this folder was given, when its plan names none: from dialect.json, or for a run
+// of an older program from its summary file. "": none yet.
+static Result<std::string> keptDialect(const fs::path& runDir) {
+    const auto known = [](const std::string& d) { return d == "funk" || d == "industrial" || d == "mixed"; };
+    const fs::path file = runDir / kRunDialectFile;
+    std::error_code ec;
+    if (fs::exists(file, ec) || ec) {
+        const auto kept = loadJson(file);
+        const std::string d = kept ? (*kept)["dialect"].asString() : std::string();
+        if (!known(d))
+            return Result<std::string>::fail("factory.dialect_unreadable", "dialect.json in the run folder names no dialect that can be read; it keeps the dialect of "
+                                                                           "the earlier runs. Put it back or plan a new folder; nothing was sent");
+        return d;
+    }
+    if (const auto summary = loadJson(runDir / "envelope.json"))
+        if (const std::string d = (*summary)["label"]["dialect"].asString(); known(d)) return d;
+    return std::string();
+}
+
+// MG-4210: the dialect of the plan; without one the dialect given to this run (or its pool's), else the kept one, else unknown.
 static std::string runDialect(const Json& plan, const RunOptions& opt) {
     if (const std::string planned = plan["dialect"].asString(); !planned.empty()) return planned;
     if (!opt.planDialect.empty()) return opt.planDialect;
-    return opt.dialect.empty() ? std::string("unknown") : opt.dialect;
+    if (!opt.dialect.empty() && opt.dialect != "unknown") return opt.dialect;
+    const auto kept = keptDialect(opt.runDir);
+    return kept.ok() && !kept.value().empty() ? kept.value() : std::string("unknown");
+}
+
+// FR-010: refuses another dialect than the kept one; with `write` also keeps the first one that is given.
+static Status checkKeptDialect(const fs::path& runDir, const std::string& given, bool write, std::int64_t now) {
+    const auto kept = keptDialect(runDir);
+    if (!kept.ok()) return Status(kept.error());
+    if (given.empty()) return okStatus();
+    if (!kept.value().empty() && kept.value() != given)
+        return Status::fail("factory.dialect_changed", "an earlier run of this folder read its songs in the dialect " + kept.value() + ", not " + given +
+                                                           "; leave --dialect out or plan a new folder; nothing was written or sent");
+    if (!write || fs::exists(runDir / kRunDialectFile)) return okStatus();
+    return saveJson(runDir / kRunDialectFile, Json(JsonObject{{"schema", Json("mg.factory.run_dialect/1")}, {"dialect", Json(given)}, {"kept_at_utc", Json(iso(now))}}));
 }
 
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256, const fs::path& runDir,
@@ -330,6 +363,8 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
         if (!dialect.empty() && planned.empty() && replanCaps)
             return Result<Json>::fail("factory.dialect_changed", "the plan in this folder names no dialect; give --dialect at factory run or plan a new "
                                                                  "folder; nothing was written or sent");
+        if (planned.empty())
+            if (auto s = checkKeptDialect(runDir, dialect, false, 0); !s.ok()) return Result<Json>(s.error());
         Json again = pin;
         if (!planned.empty()) again["dialect"] = Json(planned);
         again["pilot"] = (*old)["pilot"];  // a later run keeps the planned pilot and purpose
@@ -791,6 +826,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 (!opt.onlyCell || cells[i].number == *opt.onlyCell))
                 work.push_back(&cells[i]);
     }
+    if (!work.empty() && !pin.value().contains("dialect"))  // MG-4210 FR-010: with the lock held, so of two runs only one can keep its dialect
+        if (auto s = checkKeptDialect(run, opt.planDialect, true, now()); !s.ok()) return R(s.error());
 
     std::mutex m;
     std::size_t next = 0;

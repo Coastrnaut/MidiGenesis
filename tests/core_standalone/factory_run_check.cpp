@@ -2100,6 +2100,33 @@ END OF SONG
         check(late.ok() && late.value().planSha256 == oldPlan.value().planSha256 &&
                   readJson(old->run / "cells" / "001" / "attempt-2" / "record.json")["state"].asString() == "replied" && readFile(old->run / "run.json") == plain,
               "a dialect given at the run is used with an old plan, and the plan stays as it is");
+        // FR-010: all runs of a plan without a dialect read their songs in the first one given. Planted: the kept dialect is not looked at.
+        check(readJson(old->run / "dialect.json")["dialect"].asString() == "funk", "the run folder keeps the dialect that was given at the run");
+        const auto beforeOther = files(old->run);
+        RunOptions other = wrongAgain, otherRun = wrong;
+        const int sentBefore = old->planted.sends;
+        for (const RunOptions* w : {&other, &otherRun}) {
+            const auto r = old->go(carm, pool(1), *w);
+            check(!r.ok() && r.error().code == "factory.dialect_changed" && r.error().message.find("read its songs in the dialect funk, not industrial") != std::string::npos &&
+                      old->planted.sends == sentBefore && files(old->run) == beforeOther,
+                  "a second dialect for a plan without one is refused; nothing is sent or changed: " + (r.ok() ? std::string("ran") : r.error().message));
+        }
+        const auto noWord = old->go(carm, pool(1), bareAgain);
+        const auto keptLabel = envelope::readEnvelope(old->run / "envelope.json");
+        check(noWord.ok() && readJson(old->run / "cells" / "001" / "attempt-3" / "record.json")["state"].asString() == "replied" && keptLabel.ok() &&
+                  keptLabel.value()["label"]["dialect"].asString() == "funk" && readFile(old->run / "run.json") == plain,
+              "a later run without a dialect uses the kept one, and the summary file names it");
+        {  // a folder that an older program ran with --dialect: only its summary file names the dialect
+            fs::remove(old->run / "dialect.json");
+            const auto r = old->go(carm, pool(1), other);
+            check(!r.ok() && r.error().code == "factory.dialect_changed" && !fs::exists(old->run / "dialect.json"), "an older run's dialect is read from its summary file");
+        }
+        {  // a kept dialect that cannot be read
+            writeFile(old->run / "dialect.json", "{");
+            const auto r = old->go(carm, pool(1), bareAgain);
+            check(!r.ok() && r.error().code == "factory.dialect_unreadable" && readFile(old->run / "dialect.json") == "{", "a damaged dialect.json is refused by name");
+        }
+        check(!fs::exists(kept->run / "dialect.json") && !fs::exists(run.run / "dialect.json"), "a plan with a dialect and a pool's dialect need no such file");
 
         for (const char* planDialect : {"", "funk"}) {  // planted: the plan read with [] on a changeable object, which adds an empty "dialect" (factory.mixed)
             auto stopped = cutRunner(*planDialect ? "stopped-funk" : "stopped-none");
