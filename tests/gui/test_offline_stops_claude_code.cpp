@@ -257,7 +257,7 @@ private:
     }
     void factoryRouteSendRefusedOfflineWith(bool runPage) {
         QTemporaryDir d;
-        storeMode(d, NetworkMode::LocalOnly);
+        storeMode(d, NetworkMode::ApprovedRemote);
         MainWindow w(opts(d));
         auto route = connectRoute(w, d);
         QVERIFY(route && route->program());
@@ -298,7 +298,7 @@ private:
 private slots:
     void refusesBeforePreview() {
         QTemporaryDir d;
-        storeMode(d, NetworkMode::LocalOnly);
+        storeMode(d, NetworkMode::ApprovedRemote);
         MainWindow w(opts(d));
         auto route = connectRoute(w, d);
         QVERIFY(route);
@@ -339,7 +339,7 @@ private slots:
     // view uses; the Song factory Run page's is reached through Plan and Start, as the person does it.
     void factoryResolversRefuse() {
         QTemporaryDir d;
-        storeMode(d, NetworkMode::LocalOnly);
+        storeMode(d, NetworkMode::ApprovedRemote);
         MainWindow w(opts(d));
         auto route = connectRoute(w, d);
         QVERIFY(route && route->program());
@@ -505,7 +505,7 @@ private slots:
     }
     void sendPressedStartsNothing() {
         QTemporaryDir d;
-        storeMode(d, NetworkMode::LocalOnly);
+        storeMode(d, NetworkMode::ApprovedRemote);
         MainWindow w(opts(d));
         auto route = connectRoute(w, d);
         QVERIFY(route && route->program());
@@ -546,11 +546,11 @@ private slots:
     void factoryRouteSendRefusedOffline() { factoryRouteSendRefusedOfflineWith(false); }  // the Ask view
     void factoryRunPageSendRefusedOffline() { factoryRouteSendRefusedOfflineWith(true); }  // the Run page (MG-4227 T019)
     // MG-4227 (lead decision 23-12, MG-4104): settings that cannot be read count as Offline for Claude Code too. A route made
-    // while Local only is stored; the settings file is then replaced by a folder of the same name (it can no longer be read);
+    // while Approved remote is stored; the settings file is then replaced by a folder of the same name (it can no longer be read);
     // the next factory send is refused net.offline and the stand-in is never started.
     void factoryUnreadableSettingsRefused() {
         QTemporaryDir d;
-        storeMode(d, NetworkMode::LocalOnly);
+        storeMode(d, NetworkMode::ApprovedRemote);
         MainWindow w(opts(d));
         auto route = connectRoute(w, d);
         QVERIFY(route && route->program());
