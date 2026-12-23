@@ -1263,7 +1263,7 @@ bool isComplete(const Composition& merged, const RevisionRecord& merge) {
     const MergeRecord own{merge.parents[0].str(), merge.parents[1].str(), {}, {}, {}};
     if (keptWithoutRecord(merged).count(own.from)) return true;
     const auto records = mergeRecords(merged);
-    return std::any_of(records.begin(), records.end(), [&](const MergeRecord& r) { return r.sameMerge(own); });
+    return std::any_of(records.begin(), records.end(), [&](const MergeRecord& r) { return r.complete && r.sameMerge(own); });
 }
 
 std::optional<OlderPartial> olderPartial(const VersionReader& read, const RevisionGraph& graph, const RevisionId& current, const RevisionId& incoming) {
@@ -1347,6 +1347,22 @@ std::optional<OlderPartial> olderPartial(const VersionReader& read, const Revisi
                 out->unclear.insert(k);
             }
         }
+        // What this program recorded as settled is not left: by M itself, or by a limited merge before M when the draft did not change
+        // the item again.
+        const auto settledBy = [&](const MergeRecord& r, bool byM) {
+            std::set<std::string> items = r.items;
+            for (const std::string& k : r.gone) items.insert(inIncoming(s0.value(), k));
+            for (const std::string& k : items) {
+                if (!byM && changed.count(k)) continue;
+                out->rest.erase(k);
+                out->unclear.erase(k);
+            }
+        };
+        const auto before = mergeRecords(p1->envelope.score), ofMerge = mergeRecords(merged->envelope.score);
+        for (const MergeRecord& r : before)
+            if (const auto from = RevisionId::parse(r.from); from.ok() && graph.isAncestor(from.value(), m.parents[1])) settledBy(r, false);
+        for (const MergeRecord& r : ofMerge)
+            if (r.into == m.parents[0].str() && r.from == m.parents[1].str()) settledBy(r, true);
         // The common value moves to N, except the items still left out, which keep the value they had before.
         RevisionEnvelope next = n->envelope;
         for (const std::string& k : out->rest) copyItem(next, *moved, k);
@@ -2009,7 +2025,10 @@ void rememberMerge(Composition& song, const StagedMerge& staged) {
         numbers.emplace(from, ItemNumbers{});
         rememberNumbers(song, numbers);
     } else if (staged.ownRecord) {
-        add(MergeRecord{into, from, {}, {}, {}});  // this merge was complete, whatever its notes look like (isComplete)
+        // Whatever its notes look like, this merge was complete (isComplete), unless a locked item could only be kept.
+        MergeRecord own{into, from, {}, {}, {}, true};
+        if (staged.openQuestion) own = recordOf(staged, items, into, from);
+        add(std::move(own));
     }
     setMergeRecords(song, records);
 }

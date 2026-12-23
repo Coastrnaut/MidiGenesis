@@ -297,7 +297,11 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
     for (const MergeConflict& c : staged.conflicts) {
         const ConflictChoice choice = byKey.at(conflictKey(c))->choice;
         if (choice == ConflictChoice::TakeBase || choice == ConflictChoice::Manual) out.ownRecord = true;
-        if (c.kind == MergeItemKind::Plan || (choice == ConflictChoice::KeepCurrent && (c.reason == "locked" || !c.incomingFits))) continue;
+        if (c.kind == MergeItemKind::Plan) continue;
+        if (choice == ConflictChoice::KeepCurrent && (c.reason == "locked" || !c.incomingFits)) {
+            out.openQuestion = true;
+            continue;
+        }
         settle(conflictKey(c), choice);
         if (!isWholeTrackConflict(c)) continue;
         for (const Composition* song : {&staged.base.score, &staged.current.score, &staged.incoming.score})

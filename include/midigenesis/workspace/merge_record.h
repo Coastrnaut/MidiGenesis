@@ -24,6 +24,7 @@ struct MergeRecord {
     std::set<std::string> items;   // "<kind>:<identity>", tracks and notes with their numbers in `from`
     std::set<std::string> gone;    // settled items that `from` does not have; their numbers are those of the song with this record
     std::set<std::string> answered;  // questions answered with something else than the value of `from`; numbers as in `gone`
+    bool complete = false;           // written by a merge with two parents that left no question open: nothing of `from` is left
     bool sameMerge(const MergeRecord& other) const { return into == other.into && from == other.from; }
     bool operator==(const MergeRecord&) const = default;
 };

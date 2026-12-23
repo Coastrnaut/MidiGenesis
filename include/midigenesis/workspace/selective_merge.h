@@ -127,6 +127,7 @@ struct StagedMerge {
     std::vector<HeldRecord> records;
     // A complete merge needs a record of its own: read from its notes alone, it could look like an older program's limited merge.
     bool ownRecord = false;
+    bool openQuestion = false;  // a question could only be answered with "keep current" (a locked item): it is asked again later
     bool clean() const { return conflicts.empty(); }
 };
 

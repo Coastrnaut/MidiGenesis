@@ -65,13 +65,14 @@ Json recordJson(const MergeRecord& record) {
     out["items"] = textsJson(others);
     out["gone"] = textsJson(record.gone);
     out["answered"] = textsJson(record.answered);
+    if (record.complete) out["complete"] = Json(true);
     return out;
 }
 
 std::optional<MergeRecord> readRecord(const Json& stored, std::int64_t& room) {
     if (!stored.isObject()) return std::nullopt;
     MergeRecord record{stored["into"].asString(), stored["from"].asString(), textsOf(stored["items"]), textsOf(stored["gone"]),
-                       textsOf(stored["answered"])};
+                       textsOf(stored["answered"]), stored["complete"].asBool()};
     if (!RevisionId::parse(record.into).ok() || !RevisionId::parse(record.from).ok() || !stored["notes"].isArray()) return std::nullopt;
     for (const Json& range : stored["notes"].asArray()) {
         if (!range.isArray() || range.asArray().size() != 2) return std::nullopt;
