@@ -39,7 +39,7 @@
 
 - [ ] T008 [P] The guide says that the consent names the place and what removing a song does, docs/guides/privacy-security.md
 - [ ] T009 Planted fault `planted-4398-sentence-missing.patch`: exactly T003 and T004 fail, src/qt/cli_studio_route.cpp
-- [ ] T010 Planted fault `planted-4398-answers-in-song-folder.patch`: exactly T006 and T007 fail, src/gui/cli_verb_transport.cpp
+- [ ] T010 Planted fault `planted-4398-answers-in-song-folder.patch`: exactly T006 and T007 fail, src/gui/ai_verb_panel.cpp
 - [ ] T011 The tests of the changed areas and of lists, guides and rules pass with current programs, tests/qt/CMakeLists.txt
 - [ ] T012 The owner's yes to the wording is passed on by the lead; the contract names the day, specs/4398-mg-4398-consent-says-where-answers-are-stored/contracts/consent-text.md
 
