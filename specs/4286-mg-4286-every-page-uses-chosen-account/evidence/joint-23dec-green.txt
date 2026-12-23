@@ -1,0 +1,19 @@
+Joint branch trial/offline-cost, 23 December 2026, Windows x64 Release (Ninja, MSVC), QT_QPA_PLATFORM=offscreen; fakes and loopback only, no provider, no spend.
+Green: the 183 joint tests on cef5a4eaf1 (this feature's programs listed).
+Excerpt of <tmp>/spec6-logs/offline-cost/joint-183-green-cef5a4eaf1.log (ctest summary and failure lines; the full log stays outside the repository).
+
+ 11/183 Test #1491: test_mg4286_every_page_account ......................   Passed   23.07 sec
+ 53/183 Test #1890: backlog.mg_4286.chosen_account_used .................   Passed    5.84 sec
+ 58/183 Test #1882: backlog.mg_4286.batch_refused .......................   Passed    5.22 sec
+ 64/183 Test #1880: backlog.mg_4286.session_refused .....................   Passed    5.67 sec
+ 89/183 Test #1881: backlog.mg_4286.status_check_refused ................   Passed    3.10 sec
+109/183 Test #1887: backlog.mg_4286.rejected_accounts_refused ...........   Passed    2.49 sec
+122/183 Test #1884: backlog.mg_4286.retry_refused .......................   Passed    3.00 sec
+150/183 Test #1879: backlog.mg_4286.compose_refused .....................   Passed    3.09 sec
+151/183 Test #1888: backlog.mg_4286.replaced_key_is_used ................   Passed    2.73 sec
+162/183 Test #1886: backlog.mg_4286.removed_stored_key_refused ..........   Passed    1.41 sec
+172/183 Test #1889: backlog.mg_4286.replace_keeps_other_settings ........   Passed    1.57 sec
+177/183 Test #1885: backlog.mg_4286.retry_uses_chosen_account ...........   Passed    2.09 sec
+179/183 Test #1883: backlog.mg_4286.batch_results_refused ...............   Passed    1.62 sec
+100% tests passed out of 183
+rc=0 Wed Dec 23 06:46:07 EST 2026

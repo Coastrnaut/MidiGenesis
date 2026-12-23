@@ -10,11 +10,11 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the named tests `backlog.mg_4286.*` in tests/qt/CMakeLists.txt after the MG-4281 block
+- [X] T001 Register the named tests `backlog.mg_4286.*` in tests/qt/CMakeLists.txt after the MG-4281 block
 
 ## Phase 2: Foundational
 
-- [ ] T002 The studio window with a key file of two accounts, another account's stored key, a MOCK adapter that notes whose key a
+- [X] T002 The studio window with a key file of two accounts, another account's stored key, a MOCK adapter that notes whose key a
   request carried, a stand-in server on 127.0.0.1 and no way out of the computer, in tests/support/studio_accounts.h
 
 ## Phase 3: User Story 1 - No page bills an account I did not choose (P1)
@@ -23,12 +23,12 @@
 
 **Independent Test**: `ctest -R "^backlog\.mg_4286\.(compose|session|status|batch|removed|chosen)"`
 
-- [ ] T003 [US1] Red tests `compose_refused`, `session_refused`, `status_check_refused`, `batch_refused` (each: file missing with and
+- [X] T003 [US1] Red tests `compose_refused`, `session_refused`, `status_check_refused`, `batch_refused` (each: file missing with and
   without a picked account, account not in the file), `batch_results_refused`, `removed_stored_key_refused` and the controls
   `chosen_account_used` and `rejected_accounts_refused` (the second one added with the fix) in tests/gui/test_mg4286_every_page_account.cpp
-- [ ] T004 [US1] `applyKeySelection` leaves no account active when the choice cannot be used; `hasUsableKey`, `providerGateReason` and
+- [X] T004 [US1] `applyKeySelection` leaves no account active when the choice cannot be used; `hasUsableKey`, `providerGateReason` and
   `claudeConfig` follow the choice, in src/gui/panels.cpp
-- [ ] T005 [US1] The Models panel's account line, and in src/gui/provider_studio.cpp the credential line and the notes of refused
+- [X] T005 [US1] The Models panel's account line, and in src/gui/provider_studio.cpp the credential line and the notes of refused
   results and stops, name the reason and no other key as active, in src/gui/panels.cpp and src/gui/provider_studio.cpp
 
 ## Phase 4: User Story 2 - Retry checks the account I chose (P1)
@@ -37,11 +37,11 @@
 
 **Independent Test**: `ctest -R "^backlog\.mg_4286\.retry"`
 
-- [ ] T006 [US2] Red tests `retry_refused` (three cases) and `retry_uses_chosen_account` (also after a switch) in
+- [X] T006 [US2] Red tests `retry_refused` (three cases) and `retry_uses_chosen_account` (also after a switch) in
   tests/gui/test_mg4286_every_page_account.cpp
-- [ ] T007 [US2] `claudeChecker` takes MG-4281's reason and key source in src/gui/ai_connection.cpp; the wiring asks for a new checker at
+- [X] T007 [US2] `claudeChecker` takes MG-4281's reason and key source in src/gui/ai_connection.cpp; the wiring asks for a new checker at
   every press in src/gui/ai_connection_wiring.h and src/gui/ai_connection_wiring.cpp
-- [ ] T008 [US2] The code `status.account_unusable` is announced as "was not asked" with the reason in
+- [X] T008 [US2] The code `status.account_unusable` is announced as "was not asked" with the reason in
   include/midigenesis/ai/connection_status.h and src/ai/provider/connection_status.cpp
 
 ## Phase 5: User Story 3 - After Replace key I know which key is used (P2)
@@ -50,15 +50,15 @@
 
 **Independent Test**: `ctest -R "^backlog\.mg_4286\.replaced"`
 
-- [ ] T009 [US3] Red test `replaced_key_is_used` (also: refused and failed saves, and an account chosen in the Models panel meanwhile) in
+- [X] T009 [US3] Red test `replaced_key_is_used` (also: refused and failed saves, and an account chosen in the Models panel meanwhile) in
   tests/gui/test_mg4286_every_page_account.cpp
-- [ ] T010 [US3] `replaceKey` chooses the stored key and says so; `saveSettings` keeps the stored key file and account, in
+- [X] T010 [US3] `replaceKey` chooses the stored key and says so; `saveSettings` keeps the stored key file and account, in
   src/gui/ai_settings_page.h and src/gui/ai_settings_page.cpp
 - [ ] T011 [US3] In the classic window the Models panel reads the settings again after a change, in src/gui/settings_window.cpp
 
 ## Phase 6: Polish
 
-- [ ] T012 Planted faults as patches in C:/GIT/MidiGenesis-tmp/spec-handover: planted-4286-silent-fallback.patch,
+- [X] T012 Planted faults as patches in C:/GIT/MidiGenesis-tmp/spec-handover: planted-4286-silent-fallback.patch,
   planted-4286-retry-stored-key.patch, planted-4286-replace-not-chosen.patch; each makes its tests in quickstart.md fail
 - [ ] T013 Red on commit 3bb541766c: every `backlog.mg_4286.*` test but `chosen_account_used` fails
 - [ ] T014 Green on the fix: `^backlog\.mg_(428[0167])\.` and the neighbours listed in quickstart.md
@@ -74,15 +74,15 @@ Story 1 alone is the smallest delivery: it covers every billed request. Stories 
 
 ## Phase 7: Convergence
 
-- [ ] T015 `batch_results_refused` also shows that the batch is really still open (its results are asked for with the chosen account's key
+- [X] T015 `batch_results_refused` also shows that the batch is really still open (its results are asked for with the chosen account's key
   once the file is back) and that a file deleted while the studio is open stops nobody before the next load, in
   tests/gui/test_mg4286_every_page_account.cpp per FR-004 and Edge Cases (partial)
-- [ ] T016 `replaced_key_is_used` also covers the batch and Retry in tests/gui/test_mg4286_every_page_account.cpp per SC-004 (partial)
+- [X] T016 `replaced_key_is_used` also covers the batch and Retry in tests/gui/test_mg4286_every_page_account.cpp per SC-004 (partial)
 
 ## Phase 8: Repair after the independent reading
 
-- [ ] T017 [US3] Red test `replace_keeps_other_settings` (a limit lowered and a model changed while the page is open), in a commit of its
+- [X] T017 [US3] Red test `replace_keeps_other_settings` (a limit lowered and a model changed while the page is open), in a commit of its
   own, in tests/gui/test_mg4286_every_page_account.cpp per FR-006 and US3/AC4
-- [ ] T018 [US3] Replace key saves the settings as just read with only the account changed, in src/gui/ai_settings_page.h and
+- [X] T018 [US3] Replace key saves the settings as just read with only the account changed, in src/gui/ai_settings_page.h and
   src/gui/ai_settings_page.cpp per FR-006
-- [ ] T019 Planted fault C:/GIT/MidiGenesis-tmp/spec-handover/planted-4286-replace-old-copy.patch makes `replace_keeps_other_settings` fail
+- [X] T019 Planted fault C:/GIT/MidiGenesis-tmp/spec-handover/planted-4286-replace-old-copy.patch makes `replace_keeps_other_settings` fail
