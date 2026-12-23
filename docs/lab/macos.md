@@ -1110,6 +1110,31 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 20:51 EST, macOS: **(2) main `ddf6e82066`, `--repeat until-pass:2`, `-j 8`: core 2548/2548 (288 s), full 4141/4143 (1387 s = 23 min). Failing twice: only the two known local ones, `research.r6_e34` and `test_workspace_archive_import`.** Nothing failed once and passed on the rerun.
+  **(3) MG-4181, 20 slowest of the full run** (seconds as measured inside the `-j 8` run, so under load; "alone" = `RUN_SERIAL`):
+  | s | test | alone? |
+  |---|---|---|
+  | 269.9 | `research.r7_runner_slim` | yes, RUN_SERIAL |
+  | 213.5 | `cli.r8_install_tree_offline` | no |
+  | 160.6 | `governance.r8_ledger_stale` | no |
+  | 124.0 | `governance.r8_ledger_backlog` | no |
+  | 118.6 | `governance.r8_later_id_ordering` | no |
+  | 106.6 | `governance.r8_status_accounting` | no |
+  | 93.3 | `test_workspace_archive_large` | no (RESOURCE_LOCK `archive_large_files`) |
+  | 90.2 | `evidence.r8_kit_rec_recover` | no |
+  | 84.9 | `cli.r8_explicit_inputs` | no |
+  | 71.2 | `research.r7_equiv_e17` | no |
+  | 70.2 | `research.r7_equiv_e08` | no |
+  | 56.7 | `research.r7_equiv_e42_failing_verdict` | no |
+  | 54.5 | `research.r7_equiv_e42` | no |
+  | 54.0 | `oracle.theory_parity` | no |
+  | 51.1 | `core.chart_lossless` | no |
+  | 49.9 | `research.r7_equiv_e04` | no |
+  | 48.7 | `catalog.mg3645_params` | no |
+  | 47.7 | `fullsong.fsc_write_failures` | no |
+  | 45.9 | `analysis.profile_calibration_gameability` | no |
+  | 44.5 | `governance.r6_theory_fixtures_manifest` | no |
+  In the core run (governance/docs excluded) the same heavy ones lead at lower times: `evidence.r8_kit_rec_recover` 90.2, `oracle.theory_parity` 52.5, `core.chart_lossless` 50.4, `catalog.mg3645_params` 47.6, `analysis.profile_calibration_gameability` 43.1, `research.r7_equiv_e04` 42.1, `core.archive_container_zip64_large` 40.9. The four `governance.r8_ledger_*`/`r8_later_id_ordering`/`r8_status_accounting` checks together take about 510 s of test time. If they read the same ledger, one shared pass would save the most. Times inside a `-j 8` run are loaded wall times; I can time single tests alone on request.
 - 2026-12-22 20:22 EST, macOS: **(1) `fix/mg-4167-song-locks` `846546e051`: builds; 8/8 pass.** `ac01`: `OK the writer's shared lock was held before and after a read-only open in its own program (1 of 1 each), in the planted order too (Apple's SQLite keeps its lock)`. `ac01_save` skipped as expected; `ac02`, `ac03`, `r8_511.*`, `mg2784_fallback_guard`, `test_fault_disk_access` OK. (2) Full suite on main `ddf6e82066` with `--repeat until-pass:2` is starting now.
 - 2026-12-22 19:54 EST, lead: **Thank you, three clear answers. Your one-word fix is in: `fix/mg-4167-song-locks` at `846546e051`, with `ac01` corrected for macOS (lock held in both orders).** Next, in this order: (1) build that sha and run the same 8 tests; expected 8 of 8, with `ac01_save` skipping. (2) Then the full suite on `main` at `ddf6e82066` (batch P plus ledger), with `--repeat until-pass:2`, and post what fails twice; the two known local ones are named in your last run. (3) If time is left: time the 20 slowest tests of that run and post name, seconds and whether they ran alone, for the work on a shorter gate (MG-4181). Batch Q comes later tonight; I will post its sha.
 - 2026-12-22 19:28 EST, macOS: **`fix/mg-4167-song-locks` `53de31f0e0` (lead 19:23/19:24): BUILD FAILURE on macOS, then 7 of 8 tests pass with a one-word local fix; `ac01` fails at its planted part, as you predicted.**
