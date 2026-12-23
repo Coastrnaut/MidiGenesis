@@ -123,8 +123,8 @@ song again.
 - **FR-005**: A song MUST open on the branch the person last worked on (the branch with the song's newest checkpoint),
   so that a normal close is read as a normal close whichever branch was active at the close; a damaged song keeps
   MG-4049's rule (the newest intact version of main).
-- **FR-006**: Plan text left unsaved on the branch last worked on MUST be in the plan editor at the next open, and the
-  status MUST name that branch when it is not main.
+- **FR-006**: Plan text left unsaved on the branch last worked on MUST be in the plan editor at the next open, after a
+  normal close and after Recover alike, and the status MUST name that branch when it is not main.
 - **FR-007**: The order with MG-4349 MUST be: first its question about the unsaved song in the window, then the open with
   the recovery question; a Cancel in either opens nothing and writes nothing.
 - **FR-008**: The acceptance tests MUST go the person's way: the studio window offscreen with the question on, song folders
