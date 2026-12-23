@@ -58,7 +58,7 @@ record scan: NOT COMPLETE, 2 parts not checked; 12 files read, 1 hit (key 0, req
 
 Without a hit the summary ends with `no hit so far: the record is not clean`.
 
-For a leak in a zip outside its entries (comments, extra fields) every name and entry before it counts as a line end.
+For a leak in a zip outside its entries (comments, extra fields), each stretch of bytes between names and entries starts a new line.
 Line 0 means the name of the file or folder itself. A name that holds a leak is replaced by `[hidden name <n>]`, numbered
 in the order of the walk (names sorted within each folder). `.` stands for the scanned folder's own name.
 
