@@ -258,13 +258,18 @@ void TestFactoryAsk::weeklyStopSendsNothing() {
 // on, and the batch went on sending.)
 void TestFactoryAsk::extraUsageInReplyStopsTheBatch_data() {
     QTest::addColumn<int>("startDelayMs");
-    QTest::newRow("quick starts: the pilot goes, Release starts nothing") << 0;
+    QTest::addColumn<int>("replyHoldMs");
+    // The stand-in holds every song reply (FAKE_CLAUDE_MODE slow:3000, 3 s before each of its 5 lines, about 15 s a song)
+    // so all 4 pilot songs have started before the first reply is in, also on a slow machine: exactly 4, then
+    // waiting_for_release, and Release starts nothing. (FAKE_CLAUDE_HOLD_MS holds only the --hold-file seam, not replies.)
+    QTest::newRow("quick starts: the pilot goes, Release starts nothing") << 0 << 3000;
     // Usage is looked at before every song, one song at a time: slow starts let the first reply in before the pilot is out.
-    QTest::newRow("slow starts: the batch stops within the pilot") << 1500;
+    QTest::newRow("slow starts: the batch stops within the pilot") << 1500 << 0;
 }
 
 void TestFactoryAsk::extraUsageInReplyStopsTheBatch() {
     QFETCH(int, startDelayMs);
+    QFETCH(int, replyHoldMs);
     QTemporaryDir d;
     QVERIFY(QDir().mkpath(d.filePath("share")));
     const QString stream = d.filePath("overage.jsonl");
@@ -298,7 +303,7 @@ void TestFactoryAsk::extraUsageInReplyStopsTheBatch() {
                 env[k.toStdString()] = sys.value(k).toStdString();
         return env;
     };
-    p.extraEnv = {{"FAKE_CLAUDE_MODE", "replay"},
+    p.extraEnv = {{"FAKE_CLAUDE_MODE", replyHoldMs > 0 ? "slow:" + std::to_string(replyHoldMs) : std::string("replay")},
                   {"FAKE_CLAUDE_FIXTURE", stream.toStdString()},
                   {"FAKE_CLAUDE_USAGE_FIXTURE", MG_CLAUDE_CLI_FIXTURES "/usage_ok.txt"}};
     route->setProgram(p);
@@ -322,6 +327,10 @@ void TestFactoryAsk::extraUsageInReplyStopsTheBatch() {
     QVERIFY(v.waitIdle(120000));
     const int pilotSends = v.sendsTotal();
     if (startDelayMs > 0) QVERIFY2(pilotSends < 4, qPrintable(v.statusText()));  // this row must show the early stop
+    if (replyHoldMs > 0) {  // this row must show the whole pilot and the hold for Release
+        QCOMPARE(pilotSends, 4);
+        QVERIFY2(v.runState() == "waiting_for_release", qPrintable(v.statusText()));
+    }
     QVERIFY2(pilotSends >= 1 && pilotSends <= 4, qPrintable(QString::number(pilotSends) + "\n" + v.statusText()));
     qInfo("pilot songs sent: %d, then %s", pilotSends, qPrintable(v.runState()));  // the log names which order ran
     if (v.runState() == "waiting_for_release") {
