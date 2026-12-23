@@ -1454,14 +1454,40 @@ Result<Json> replaceChart(const Json& request) {
             }
         return okStatus();
     };
+    // MG-4142: the shape of one lanes or scopes entry, checked before its lane code is looked up, so a missing or extra
+    // field is named as such (exit 5) and only a well-formed entry with an unknown code is an unknown lane (exit 2).
+    // Order: not an object, a stray field, a missing field (lane, section, notes), a lane that is not a string.
+    auto entryShape = [](const Json& entry, const std::string& where, bool scope) -> Status {
+        const std::string kind = scope ? "scopes" : "lanes";
+        const std::string holds = scope ? "lane, section, notes and generated" : "lane, notes and generated";
+        if (!entry.isObject())
+            return Status::fail("chart.replace.field", where + ": each " + kind + " entry is an object {lane, " +
+                                                           (scope ? "section, " : "") + "notes[, generated]}");
+        for (const auto& [name, value] : entry.asObject()) {
+            (void)value;
+            if (name == "lane" || name == "notes" || name == "generated" || (scope && name == "section")) continue;
+            if (name == "section")
+                return Status::fail("chart.replace.field", where + ".section: a lanes entry replaces the whole lane and has no "
+                                                                   "section; put a section entry in scopes");
+            return Status::fail("chart.replace.field", where + "." + name + ": unexpected field (a " + kind + " entry holds " + holds + ")");
+        }
+        for (const std::string name : {"lane", "section", "notes"}) {
+            if (!scope && name == "section") continue;
+            if (!entry.contains(name))
+                return Status::fail("chart.replace.field", where + ": the field " + name + " is missing (a " + kind +
+                                                               " entry holds " + holds + ")");
+        }
+        if (!entry["lane"].isString()) return Status::fail("chart.replace.field", where + ".lane: a lane code string");
+        return okStatus();
+    };
     if (request.contains("lanes")) {
         for (std::size_t ei = 0; ei < lanesIn.size(); ++ei) {
             const auto& entry = lanesIn.asArray()[ei];
             const auto where = "lanes[" + std::to_string(ei) + "]";
+            if (auto st = entryShape(entry, where, false); !st) return st.error();
             const auto code = entry["lane"].asString();
             const int li = info.laneIndex(code);
-            if (!entry.isObject() || entry.size() != (entry.contains("generated") ? 3u : 2u) || li < 0)
-                return R::fail("chart.replace.lane", where + ": Unknown lane: " + code);
+            if (li < 0) return R::fail("chart.replace.lane", where + ": Unknown lane: " + code);
             if (!named.insert(code).second) return R::fail("chart.replace.request", where + ": Lane listed twice: " + code);
             Rows rows;
             if (auto st = readRows(entry["notes"], where + ".notes", code, 0, 0, songEnd, rows); !st) return st.error();
@@ -1502,10 +1528,10 @@ Result<Json> replaceChart(const Json& request) {
         for (std::size_t ei = 0; ei < scopesIn.size(); ++ei) {
             const auto& entry = scopesIn.asArray()[ei];
             const auto where = "scopes[" + std::to_string(ei) + "]";
+            if (auto st = entryShape(entry, where, true); !st) return st.error();
             const auto code = entry["lane"].asString();
             const int li = info.laneIndex(code);
-            if (!entry.isObject() || entry.size() != (entry.contains("generated") ? 4u : 3u) || li < 0)
-                return R::fail("chart.replace.lane", where + ": Unknown lane: " + code);
+            if (li < 0) return R::fail("chart.replace.lane", where + ": Unknown lane: " + code);
             if (named.count(code)) return R::fail("chart.replace.request", "Lane " + code + " is in both lanes and scopes");
             if (!bounded(entry["section"], 1, static_cast<int>(sectionCount)))
                 return R::fail("chart.replace.request", code + ": section out of range");
