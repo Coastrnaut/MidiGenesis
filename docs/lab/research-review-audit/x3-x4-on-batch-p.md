@@ -83,6 +83,20 @@ the judge. So the plan hashes in the pin rows should also hold on Q, **if the ar
   known. So its number is reported per arm; many such cells in one arm would be a limit of the test, not of the sheet.
 - With it switched on, the plan hashes change and the joining rules of Q apply.
 
+**How a reply cut at the length limit counts** (fixed before any send, added 2026-12-23):
+- It is an outcome of its own, `cutoff`: the reply came, but reached the output limit. It is never listed as missing, not sent, refused or
+  uncertain. This covers the product's classes `truncated` and `continued`.
+- In the main figure it stays in the denominator and is not accepted, because the frozen text asks for complete first replies.
+- The number of `cutoff` cells is given per arm, and every main figure a second time without them. If the two figures lead to different
+  conclusions, the report says that the length limit decides the result, and draws no conclusion about the sheet.
+
+**How many to expect.** Counted from the stored records, each song once, numbers only: with Opus 5.5 and "high" in the plan (but not
+passed), 0 of 109 funk replies and 1 of 100 industrial replies reached 128,000 tokens (exact 95% upper bounds 3.3% and 5.4%). The longest
+funk reply had 66,734 tokens; the industrial median was 80,890. With Opus 5.6 there are only three such replies, 27,397 to 37,575
+tokens. **So research expects none or one among the 76 cells, most likely an industrial one.** That is a guess from other conditions: with
+"high" really passed, replies may be longer. This holds for effort "high" only. At "max" most songs needed more than one reply, so the choice
+would have to be made again.
+
 **Addendum for Q:** use the text below with commit, folder and hashes of Q. Ruling 1 then covers only replies in several pieces
 without a continuation. Ruling 3 reads the class `truncated` or `continued`. Add: "5. **Safety stop.** A cell with a value in
 `safety_stop` is no song, stays in the denominator and is not sent again. Its number is given per arm."
