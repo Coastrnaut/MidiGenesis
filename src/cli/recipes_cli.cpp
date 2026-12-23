@@ -229,13 +229,18 @@ int cmdCompose(const cli::ParsedOptions& p) {
     if (p.values.count("out")) {
         if (auto st = midi::writeFileAtomic(p.values.at("out"), bytes); !st) return recipesFail(exitcode::kIo, st.error().message);
         std::cout << "wrote " << p.values.at("out") << "\n";
-        exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(p.values.at("out")).filename()), midiReport);  // MG-4193
+        const auto report = [&] {  // MG-4193: after the lines about the files, also when the manifest cannot be written
+            exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(p.values.at("out")).filename()), midiReport);
+        };
         if (p.values.count("manifest")) {
             const std::string text = manifest.dump(2) + "\n";
-            if (auto st = midi::writeFileAtomic(p.values.at("manifest"), std::vector<std::uint8_t>(text.begin(), text.end())); !st)
+            if (auto st = midi::writeFileAtomic(p.values.at("manifest"), std::vector<std::uint8_t>(text.begin(), text.end())); !st) {
+                report();
                 return recipesFail(exitcode::kIo, st.error().message);
+            }
             std::cout << "manifest " << p.values.at("manifest") << "\n";
         }
+        report();
     }
     return exitcode::kOk;
 }
