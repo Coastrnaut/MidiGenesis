@@ -9,7 +9,12 @@
 //            has no reading (AC-2);
 //   report   every report with a prompt object names its reading; the studio's brief-target report names it as
 //            brief_reading only for a brief with a prompt (AC-3);
-//   planted  each check above catches its planted fault.
+//   planted  each check above catches its planted fault;
+//   mcp      the real MCP answer (tools/list of the built-in server) lists evaluate.adherence's brief field `reading` as an
+//            integer from 2 to the newest, and evaluate.adherence with "jazz in C sharp minor" and the newest mark asks
+//            for no arpeggio part and names the reading, while a mark of 4 is refused (T012);
+//   mcp_planted  the mcp check catches its planted faults: the field left out of the answer, a wrong upper bound, and
+//            the brief sent without the mark.
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -24,6 +29,10 @@
 #include "midigenesis/analysis/brief_adherence.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/generators/song.h"
+#include "midigenesis/mcp/protocol.h"
+#include "midigenesis/mcp/server.h"
+#include "midigenesis/mcp/tool_registry.h"
+#include "../support/mcp_workspace_fixture.h"
 
 using namespace mg;
 using namespace mg::analysis;
@@ -202,6 +211,57 @@ std::string reportProblem(const fs::path& fixtures, const Composition& c, const 
     return {};
 }
 
+// T012: the brief schema in the real tools/list answer, then a call of the tool. `tamper` changes the answer before it is
+// read; `mark` is the brief's reading (0: no mark).
+std::string mcpProblem(const fs::path& fixtures, const std::function<void(Json&)>& tamper, int mark) {
+    const int newest = static_cast<int>(ai::kNewestRequestReading);
+    mcp::McpServer server(mcp::builtinRegistry());
+    Json params = Json::object();
+    Json meta = Json::object();
+    meta[mcp::kMetaProtocolVersion] = Json(mcp::kModernRevision);
+    meta[mcp::kMetaClientCapabilities] = Json::object();
+    params["_meta"] = meta;
+    Json msg = Json::object();
+    msg["jsonrpc"] = Json("2.0");
+    msg["id"] = Json(1);
+    msg["method"] = Json("tools/list");
+    msg["params"] = std::move(params);
+    auto answer = server.handle(msg);
+    if (!answer) return "tools/list gave no answer";
+    Json list = *answer;
+    if (tamper) tamper(list);
+    bool found = false;
+    for (const auto& tool : list["result"]["tools"].asArray()) {
+        if (tool["name"].asString() != "evaluate.adherence") continue;
+        found = true;
+        const Json& r = tool["inputSchema"]["properties"]["brief"]["properties"]["reading"];
+        if (r["type"].asString() != "integer" || r["minimum"].asInt(-1) != 2 || r["maximum"].asInt(-1) != newest)
+            return "evaluate.adherence brief.reading in tools/list: " + r.dump();
+    }
+    if (!found) return "tools/list has no evaluate.adherence: " + list.dump().substr(0, 300);
+
+    const std::string plan = slurp(fixtures / "r6" / "main" / "songs" / "main-01.mgl");
+    if (plan.empty()) return "no fixture r6/main/songs/main-01.mgl";
+    mgtest::McpWorkspaceFixture f({{"main-01.mgl", plan}});
+    const auto o = f.open("main-01.mgl");
+    const auto call = [&](int m) {
+        Json a = mgtest::args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}});
+        Json brief = Json::object();
+        brief["prompt"] = Json("jazz in C sharp minor");
+        if (m != 0) brief["reading"] = Json(m);
+        a["brief"] = std::move(brief);
+        return f.call("evaluate.adherence", a);
+    };
+    const auto r = call(mark);
+    const std::string dump = r.structured.dump();
+    if (r.isError) return "evaluate.adherence refused the brief: " + r.text;
+    if (dump.find("instrument:arpeggio") != std::string::npos) return "evaluate.adherence asks for an arpeggio part: " + dump.substr(0, 400);
+    if (dump.find("\"reading\":" + std::to_string(newest)) == std::string::npos) return "evaluate.adherence names no reading " + std::to_string(newest);
+    const auto bad = call(newest + 1);
+    if (!bad.isError || bad.text.find("adherence.brief.value") == std::string::npos) return "a mark of " + std::to_string(newest + 1) + " was not refused: " + bad.text;
+    return {};
+}
+
 int finish(const char* mode, const std::string& why) {
     if (!why.empty()) {
         std::printf("adherence_reading_check: FAIL %s: %s\n", mode, why.c_str());
@@ -249,6 +309,25 @@ MG_TEST_MAIN_ARGS(adherence_reading_check, int argc, char** argv) {
                    }));
         if (caught != planted) return 1;
         std::printf("adherence_reading_check planted: %d of %d planted faults caught\nadherence_reading_check planted: OK\n", caught, planted);
+        return 0;
+    }
+    if (mode == "mcp") return finish("mcp", mcpProblem(fixtures, {}, newest));
+    if (mode == "mcp_planted") {
+        const auto reading = [](Json& list, const std::function<void(Json&)>& change) {
+            for (auto& tool : list["result"]["tools"].mutArray())
+                if (tool["name"].asString() == "evaluate.adherence") change(tool["inputSchema"]["properties"]["brief"]["properties"]);
+        };
+        int caught = 0, planted = 0;
+        const auto expectFail = [&](const char* what, const std::string& why) {
+            ++planted;
+            if (!why.empty()) ++caught;
+            else std::printf("adherence_reading_check: planted fault not caught: %s\n", what);
+        };
+        expectFail("the field left out of tools/list", mcpProblem(fixtures, [&](Json& l) { reading(l, [](Json& p) { p.mutObject().erase("reading"); }); }, newest));
+        expectFail("a wrong upper bound", mcpProblem(fixtures, [&](Json& l) { reading(l, [](Json& p) { p["reading"]["maximum"] = Json(4); }); }, newest));
+        expectFail("the brief sent without the mark", mcpProblem(fixtures, {}, 0));
+        if (caught != planted) return 1;
+        std::printf("adherence_reading_check mcp_planted: %d of %d planted faults caught\nadherence_reading_check mcp_planted: OK\n", caught, planted);
         return 0;
     }
     std::printf("adherence_reading_check: unknown mode %s\n", mode.c_str());

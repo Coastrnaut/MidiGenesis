@@ -1443,6 +1443,8 @@ listen.draw_unit	same test, same sources, runs in test-release	yes
 listen.excerpt_audio	same test, same sources, runs in test-release	yes
 listen.excerpt_start	same test, same sources, runs in test-release	yes
 listen.loudness_bs1770	same test, same sources, runs in test-release	yes
+mcp.adherence_reading_schema	same test, same sources, runs in test-release	yes
+mcp.adherence_reading_schema_planted	same test, same sources, runs in test-release	yes
 mcp.adversarial_fixture_fresh	same test, same sources, runs in test-release	yes
 mcp.chart_check	same test, same sources, runs in test-release	yes
 mcp.chart_cli_parity	same test, same sources, runs in test-release	yes
