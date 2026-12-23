@@ -29,6 +29,7 @@
 #include "candidate_decisions_panel.h"
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/result_ingestion.h"
+#include "composer_tabs.h"
 #include "composer_workbench.h"
 #include "document.h"
 #include "mainwindow.h"
@@ -342,8 +343,14 @@ private slots:
         auto& song = *w.document()->workspaceService();
         auto g = guidedWithCandidates(song);
         QVERIFY2(g.ok(), g.ok() ? "" : g.error().message.c_str());
-        auto* inbox = qobject_cast<ApprovalInboxPanel*>(showTab(composerTabs(w), "approvals"));
-        if (!inbox) inbox = w.findChild<ApprovalInboxPanel*>();
+        QWidget* tab = showTab(composerTabs(w), "approvals");
+        QVERIFY(tab);
+        auto* host = qobject_cast<WorkspacePanelHost*>(tab);
+        if (!host) host = tab->findChild<WorkspacePanelHost*>();
+        QVERIFY(host);
+        QWidget* built = host->ensurePanel();
+        auto* inbox = qobject_cast<ApprovalInboxPanel*>(built);
+        if (!inbox && built) inbox = built->findChild<ApprovalInboxPanel*>();
         QVERIFY(inbox);
         inbox->refresh();
         QVERIFY(inbox->itemCount() >= 1);
