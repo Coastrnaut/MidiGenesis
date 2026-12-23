@@ -140,6 +140,8 @@ function(refuse name code att)
 endfunction()
 string(JSON a1 SET "${attempt}" state "\"failed\"")
 refuse(not_replied factory.from_cell_refused "${a1}")
+string(JSON a1 SET "${attempt}" class "\"a_new_class\"")  # MG-4119: a class that the program does not know is no finished answer
+refuse(new_class "class a_new_class: it is not a finished answer" "${a1}")
 string(JSON a1 SET "${attempt}" mock "true")
 refuse(mock factory.from_cell_refused "${a1}")
 string(JSON a1 SET "${attempt}" send_identity cell stream void_rule "\"V3\"")
