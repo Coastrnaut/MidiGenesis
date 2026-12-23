@@ -19,6 +19,7 @@
 #include <string_view>
 
 #include "midigenesis/workspace/cli_driver.h"
+#include "midigenesis/workspace/damage_context.h"
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
@@ -155,20 +156,50 @@ struct Ctx {
     std::ostream& out;
     std::ostream& err;
     bool json = false;
+    std::string dir;  // MG-4114: the command's first argument (the song directory for song commands)
 };
+
+Result<std::unique_ptr<SqliteWorkspaceStore>> openReadOnly(const std::string& dir);
+
+// MG-4114: a stored-object damage message names the newest version using the object, its date, names and the part. The
+// song is opened read-only; when it cannot be opened (the first argument is not a song) the message stays as it is.
+std::string namedDamage(const Ctx& c, const Error& e) {
+    if (!isDamageCode(e.code) || c.dir.empty() || !firstContentHash(e.message)) return e.message;
+    auto store = openReadOnly(c.dir);
+    if (!store.ok()) return e.message;
+    return withDamageContext(*store.value(), e.code, e.message);
+}
+
+// MG-4114: the same words on report lines ("ws.blob.corrupt <hash>", "version R: ws.blob.corrupt: blob <hash> ..."); one
+// index per report, built only when a line names damage.
+void nameDamageLines(WorkspaceStore& store, std::vector<std::string>& lines) {
+    std::optional<DamageIndex> index;
+    for (auto& line : lines) {
+        for (const char* prefix : {"ws.blob.", "ws.envelope."}) {
+            const auto at = line.find(prefix);
+            if (at == std::string::npos) continue;
+            if (!firstContentHash(line)) break;
+            if (!index) index = DamageIndex::build(store);
+            const auto end = line.find_first_of(" :", at);
+            line = withDamageContext(*index, line.substr(at, end == std::string::npos ? std::string::npos : end - at), line);
+            break;
+        }
+    }
+}
 
 int refuse(Ctx& c, const Error& e, int code = -1) {
     const int exit = code >= 0 ? code : exitCodeFor(e.code);
+    const std::string message = namedDamage(c, e);
     if (c.json) {
         Json j = Json::object();
         j["ok"] = false;
         Json er = Json::object();
         er["code"] = e.code;
-        er["message"] = e.message;
+        er["message"] = message;
         j["error"] = er;
         c.out << j.dump(1) << "\n";
     } else {
-        c.err << "error: " << e.code << ": " << e.message << "\n";
+        c.err << "error: " << e.code << ": " << message << "\n";
     }
     return exit;
 }
@@ -565,6 +596,7 @@ int cmdValidate(Ctx& c, const Args& a) {
     }
     if (svc.ok())  // MG-4050: damage in the history graph and the commit records
         for (auto& p : historyProblems(svc.value())) problems.push_back(std::move(p));
+    nameDamageLines(*store.value(), problems);  // MG-4114
     const bool clean = problems.empty();
     if (c.json) {
         Json j = Json::object();
@@ -999,6 +1031,7 @@ GuardFacts guardFacts(SqliteWorkspaceStore& store) {
         auto history = historyProblems(svc.value());
         g.problems.insert(g.problems.end(), history.begin(), history.end());
     }
+    nameDamageLines(store, g.problems);  // MG-4114
     g.integrity = g.problems.empty() ? IntegrityState::Ok : IntegrityState::Problems;
     return g;
 }
@@ -1055,6 +1088,7 @@ int cmdHealth(Ctx& c, const Args& a) {
             facts.problems.insert(facts.problems.end(), history.begin(), history.end());
         }
     }
+    if (store.ok()) nameDamageLines(*store.value(), facts.problems);  // MG-4114
     auto probe = probeLock(dir);
     std::error_code ec;
     const fs::path db = pathFromUtf8(dir) / kDatabaseFileName;
@@ -2475,6 +2509,7 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
         return kExitOk;
     }
     if (!error.empty()) return refuse(c, {"ws.cli.usage", error}, kExitUsage);
+    if (!a.positional.empty()) c.dir = a.positional[0];  // MG-4114
     try {
         if (sub == "info") return cmdInfo(c, a);
         if (sub == "history") return cmdHistory(c, a);
