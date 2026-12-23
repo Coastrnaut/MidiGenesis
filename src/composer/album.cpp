@@ -629,9 +629,10 @@ double combinedEnergy(const TrackReadings& r) {
 }
 
 namespace {
-// The score's declared key as "<tonic> <mode>" (mode lower case), any mode; nothing when the score declares none.
-std::optional<std::string> declaredKeyName(const Composition& score) {
-    if (!score.keyDeclared) return std::nullopt;
+// The score's declared key as "<tonic> <mode>" (mode lower case), any mode; nothing when the score declares none. A plan without
+// KEY is compiled in the default key, which nobody declared; a score in another key had it set in the song.
+std::optional<std::string> declaredKeyName(const Composition& score, const mgl::Document* plan) {
+    if (!score.keyDeclared || (plan && !plan->key && score.key == KeySignature{})) return std::nullopt;
     static const char* const kPc[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
     std::string mode = score.key.scale;
     std::transform(mode.begin(), mode.end(), mode.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
@@ -663,7 +664,7 @@ TrackReadings measuredReadings(const Track& t, const Composition& score, const m
     // track's key. That last one is the song's own key on a track stored before MG-4154 from a song file (add-track wrote
     // the song's key there); with a plan (auto album, add-track --mgl) it is the plan's, so it is marked keyPlanned.
     if (plan && plan->key) r.key = albumKeyName(*plan->key);
-    else if (auto k = declaredKeyName(score)) r.key = *k;
+    else if (auto k = declaredKeyName(score, plan)) r.key = *k;
     else if (t.song) r.key = t.song->key;
     else {
         r.key = t.key;
@@ -766,7 +767,7 @@ std::optional<SongValues> songValuesOf(const Composition& score, const mgl::Docu
         v.energy = planEnergyOf(*plan).value_or(0.5);
         return v;
     }
-    auto key = declaredKeyName(score);
+    auto key = declaredKeyName(score, plan);
     if (!key) return std::nullopt;
     v.key = *key;
     v.tempo = static_cast<int>(std::lround(score.timeMap.bpmAt(0)));
