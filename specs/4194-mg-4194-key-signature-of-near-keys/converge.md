@@ -33,7 +33,7 @@ lead's ledger amendment (church modes keep their parent signature), see spec.md.
 
 ## Regex
 
-`^core\.mg4194\.|^cli\.mg4194\.|^core\.midi_|^cli\.midi_export|^cli\.export|^core\.musicxml|^core\.notation|^core\.r6_text_notation|^governance\.r6_test_honesty$|^docs\.jargon_check$|^docs\.soundfont_limits`
+`^core\.mg4194\.|^cli\.mg4194\.|^core\.midi_|^cli\.midi_export|^cli\.export|^core\.musicxml|^core\.smf_modal_key_signature$|^export\.musicxml_xsd$|^backlog\.cap_0173\.ac03_|^backlog\.cap_0220\.ac04_|^backlog\.cap_0174\.ac02_|^backlog\.cap_0500b\.ac01_|^governance\.r6_test_honesty$|^docs\.jargon_check$|^docs\.soundfont_limits`
 
 Other writers that still differ (church modes in the score, unknown scale names): research.md R4.
 
