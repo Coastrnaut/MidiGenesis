@@ -31,10 +31,12 @@
 
 **Independent test**: `backlog.mg4103.ac01_kept_as_they_arrive`.
 
-- [ ] T005 [US1] Studio test slot `keptAsTheyArrive` in tests/gui/test_mg4103_composer_keeps_each.cpp: composer session
+- [X] T005 [US1] Studio test slot `keptAsTheyArrive` in tests/gui/test_mg4103_composer_keeps_each.cpp: composer session
   on a new song folder, tools off, MOCK provider behind the real chain answering good, good, failure; at the third request
   the folder holds 2 candidates; after the run 2 proposals are listed for approval, the song is unchanged, and the run's
   record counts 3 requests and names the failure
+  (written with the count the song gives: every proposal answered before the third request; the run is not ended by the
+  failure, so the later roles may still send)
 - [ ] T006 [US1] Implement the hook in src/gui/composer_session.cpp (functions of their own): hand the answer to the GUI
   thread and wait (ending early with an error when the session closes); there, score each proposal in a scratch
   composition state from the run's base and save it as a candidate (stem "session/<proposal id>", the end-of-run reason
@@ -46,7 +48,7 @@
 
 **Independent test**: `backlog.mg4103.ac02_reopen_after_crash`.
 
-- [ ] T008 [US2] Slot `reopenAfterCrash`: the MOCK blocks at the third request, the window and session are torn down
+- [X] T008 [US2] Slot `reopenAfterCrash`: the MOCK blocks at the third request, the window and session are torn down
   without the normal end (crash stand-in), a new window on the same folder lists 2 candidates for approval, its status
   says the run was interrupted and nothing was sent again, and the MOCK receives 0 further requests
 - [ ] T009 [US2] After each stored answer write the session record (status running, stored proposals staged with their
@@ -57,8 +59,9 @@
 
 **Independent test**: `backlog.mg4103.ac03_storing_fails`.
 
-- [ ] T010 [US3] Slot `storingFails`: a song folder that refuses the second candidate write; 2 requests sent in total, 1
+- [X] T010 [US3] Slot `storingFails`: a song folder that refuses the second candidate write; 2 requests sent in total, 1
   candidate kept, the run ends as failed and the status names the storage reason
+  (the refusal: another program holds the song file's write lock after the first answer, ws.store.busy)
 - [ ] T011 [US3] Return the save error from the hook (T006) so the coordinator stops (T003); name it in the status
 
 ## Phase 6: Polish
