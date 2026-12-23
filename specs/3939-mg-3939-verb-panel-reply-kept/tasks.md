@@ -55,8 +55,8 @@ None.
 ## Phase 6: Polish
 
 - [x] T010 `tools/repo_check/data/ux/capability-map.md`: rows for the new controls
-- [ ] T011 Build and run the tests of quickstart.md
-- [ ] T012 Plant the faults of quickstart.md, note which tests fail, take them back; write `evidence/results.md`
+- [x] T011 Build and run the tests of quickstart.md
+- [x] T012 Plant the faults of quickstart.md, note which tests fail, take them back; write `evidence/results.md`
 
 ## Dependencies
 

@@ -13,7 +13,7 @@ Each row was judged by reading the code and the assertion. Whether the tests pas
 | SC-001 | as FR-001, FR-002 | `songChangesBehindTheQuestion`, `anotherWriterBehindTheQuestion` | met |
 | SC-002 | as FR-004 | `changedKeyOverLocks` | met |
 | SC-003 | as FR-005 | `tempos`; readable locks: `tests/gui/test_tempo_key_lock_warning.cpp:237` (noPromptWhenUnaffected) | met |
-| SC-004 | none, it is about the tests | planted faults 4077a, 3931a, 4077c and 3934d in results.md | met when results.md shows all four |
+| SC-004 | none, it is about the tests | planted faults 4077a, 3931a, 4077c and 3934d in results.md | met |
 | AC-1 | as FR-001, FR-002 | same tests; the clause "or refused with the reason" was chosen | met |
 | AC-2 | as FR-004 | `changedKeyOverLocks` | met |
 | AC-3 | as FR-005 | `tempos` | met |

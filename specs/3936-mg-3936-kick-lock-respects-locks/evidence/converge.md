@@ -13,7 +13,7 @@ Each row was judged by reading the code and the assertion. Whether the tests pas
 | SC-001 | as FR-001 | `kickLockCases` | met |
 | SC-002 | as FR-003 | `kickLockCases` | met |
 | SC-003 | as FR-004 | comparison in results.md | met |
-| SC-004 | none, it is about the tests | planted faults 3936a and 3936b in results.md | met when results.md shows both |
+| SC-004 | none, it is about the tests | planted faults 3936a and 3936b in results.md | met |
 | AC-1 | as FR-001, FR-002 | `kickLockCases` | met |
 | AC-2 | as FR-003 | `kickLockCases` | met |
 | AC-3 | as FR-003 | `kickLockCases`, the part with the drums | met |

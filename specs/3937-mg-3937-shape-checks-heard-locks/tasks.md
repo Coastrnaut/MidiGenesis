@@ -38,9 +38,9 @@ None: MG-3936 (the kept copy of the program and the list of song writers) comes 
 
 ## Phase 5: Polish
 
-- [ ] T006 Build and run the tests of quickstart.md; compare the files and the text of the three commands on songs without locks with the kept
+- [x] T006 Build and run the tests of quickstart.md; compare the files and the text of the three commands on songs without locks with the kept
   copy of the program (MG-3936 T001)
-- [ ] T007 Plant the faults of quickstart.md, note which tests fail, take them back; write `evidence/results.md`
+- [x] T007 Plant the faults of quickstart.md, note which tests fail, take them back; write `evidence/results.md`
 
 ## Dependencies
 

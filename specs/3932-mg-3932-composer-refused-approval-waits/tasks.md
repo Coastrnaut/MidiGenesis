@@ -43,8 +43,8 @@
 
 ## Phase 6: Polish
 
-- [ ] T009 Build the targets, run the tests of quickstart.md
-- [ ] T010 Planted old order by hand; note the failing slots in specs/3932-mg-3932-composer-refused-approval-waits/evidence/results.md
+- [x] T009 Build the targets, run the tests of quickstart.md
+- [x] T010 Planted old order by hand; note the failing slots in specs/3932-mg-3932-composer-refused-approval-waits/evidence/results.md
 
 ## Dependencies
 

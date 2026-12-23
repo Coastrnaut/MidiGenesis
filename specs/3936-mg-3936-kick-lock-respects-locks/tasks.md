@@ -41,9 +41,9 @@ None: the lock check exists (MG-3558).
 
 ## Phase 5: Polish
 
-- [ ] T007 Configure, build and run the tests of quickstart.md; compare the files, the text and the JSON of an unlocked song and of a chart with
+- [x] T007 Configure, build and run the tests of quickstart.md; compare the files, the text and the JSON of an unlocked song and of a chart with
   the copy of T001
-- [ ] T008 Plant the two faults of quickstart.md, note which tests fail, take them back; write `evidence/results.md`
+- [x] T008 Plant the two faults of quickstart.md, note which tests fail, take them back; write `evidence/results.md`
 
 ## Dependencies
 

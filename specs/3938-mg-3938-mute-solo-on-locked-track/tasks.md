@@ -51,8 +51,8 @@ None: MG-3931 (the shared rule) comes first.
 
 ## Phase 6: Polish
 
-- [ ] T009 Build and run the tests of quickstart.md
-- [ ] T010 Plant the faults of quickstart.md, note which tests fail, take them back; write `evidence/results.md`
+- [x] T009 Build and run the tests of quickstart.md
+- [x] T010 Plant the faults of quickstart.md, note which tests fail, take them back; write `evidence/results.md`
 
 ## Dependencies
 

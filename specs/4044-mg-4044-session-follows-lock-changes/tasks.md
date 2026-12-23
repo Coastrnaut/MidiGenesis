@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Check that MG-3947 and MG-3932 are on this branch and their tests pass (`test_session_locks`, `test_composer_session`)
+- [x] T001 Check that MG-3947 and MG-3932 are on this branch and their tests pass (`test_session_locks`, `test_composer_session`)
 
 ## Phase 2: Foundational
 
@@ -41,8 +41,8 @@
 ## Phase 6: Polish
 
 - [X] T012 FR-009 of `specs/3947-mg-3947-composer-session-song-locks/spec.md` and its contract say what MG-4044 replaces; so does amendment 003 of MG-3932 for its AC-3
-- [ ] T013 Run the tests of quickstart.md; all pass
-- [ ] T014 Plant the three faults of quickstart.md one by one, note which test fails, take each back; write `specs/4044-mg-4044-session-follows-lock-changes/evidence/results.md`
+- [x] T013 Run the tests of quickstart.md; all pass
+- [x] T014 Plant the three faults of quickstart.md one by one, note which test fails, take each back; write `specs/4044-mg-4044-session-follows-lock-changes/evidence/results.md`
 
 ## Dependencies
 

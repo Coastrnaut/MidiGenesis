@@ -70,8 +70,8 @@
 
 ## Phase 7: Polish
 
-- [ ] T014 Configure, build and run the tests of quickstart.md and the other session tests (`ai_song_flow`, resume, workspace session)
-- [ ] T015 Plant the four faults of quickstart.md one by one, note which test fails, take each back; write `evidence/results.md`
+- [x] T014 Configure, build and run the tests of quickstart.md and the other session tests (`ai_song_flow`, resume, workspace session)
+- [x] T015 Plant the four faults of quickstart.md one by one, note which test fails, take each back; write `evidence/results.md`
 
 ## Dependencies
 

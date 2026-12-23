@@ -16,7 +16,7 @@ Each row was judged by reading the code and the assertion. Whether the tests pas
 | SC-002 | as FR-005 | `refusedReply` | met |
 | SC-003 | as FR-004 | `newSongThatCannotBeStored`: asked once for each try to close, No keeps the text | met |
 | SC-004 | as FR-006 | `archiveHoldsNoReply` | met |
-| SC-005 | none, it is about the tests | planted fault 3939a in results.md | met when results.md shows it |
+| SC-005 | none, it is about the tests | planted fault 3939a in results.md | met |
 | AC-1 | as FR-002, FR-003 | `refusedReply` | met |
 | AC-2 | as FR-004 | `unsavedReplyIsAskedAboutBeforeTheNextSend`, `newSongThatCannotBeStored`, `mainWindowAsksBeforeClosing` | met |
 | AC-3 | as FR-005 | `refusedReply` | met |

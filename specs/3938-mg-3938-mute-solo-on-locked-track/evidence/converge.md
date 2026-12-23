@@ -13,7 +13,7 @@ Each row was judged by reading the code and the assertion. Whether the tests pas
 | SC-001 | as FR-001, FR-002 | same tests | met |
 | SC-002 | as FR-003 | `restOfALockedTrack` | met |
 | SC-003 | as FR-004 | `whoMayMute` | met |
-| SC-004 | none, it is about the tests | planted faults 3938a and 3938b in results.md | met when results.md shows both |
+| SC-004 | none, it is about the tests | planted faults 3938a and 3938b in results.md | met |
 | AC-1 | as FR-001, FR-002 | `listeningAidsOfALockedTrack`, `listeningAidsAfterReopening` | met |
 | AC-2 | as FR-003 | `restOfALockedTrack` | met |
 | AC-3 | as FR-004 | `whoMayMute`; for MCP tools the check that they ask before they store a candidate is called directly | met |
