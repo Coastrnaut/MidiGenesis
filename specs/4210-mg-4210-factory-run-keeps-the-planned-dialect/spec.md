@@ -13,6 +13,21 @@ doesn't say why." Ledger row MG-4210. Source: research's check of the published 
 is the simple song list of the factory; it names no dialect. A *brief pool* is the richer list; its profiles name the dialect. A *cut* is the
 place where two replies of one song meet. A song is *held* when a person must decide how its replies are joined.
 
+## Clarifications
+
+### Session 2026-12-22
+
+No person was asked. Each answer is the careful and reversible default.
+
+- Q: Is the dialect of a brief pool written into the plan too? → A: No. The pool's hash is in the plan already, and the plans of pools stay as
+  they are (FR-008).
+- Q: Does `factory plan --dialect` add the dialect to an older plan without one? → A: No, it is refused. Adding it would change a plan that a
+  person may have approved and sent songs under (FR-005).
+- Q: May a run still name a dialect when its plan has none? → A: Yes, as today. The run's summary file names it (FR-004).
+- Q: Is a run without a dialect warned about before its first send? → A: No new warning. The plan prints the dialect when it has one, and a held
+  song says that it is missing (FR-001, FR-006).
+- Q: Are songs that were held before this change joined now? → A: No. A person accepts them as before (Out of Scope).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The run uses the dialect of the plan (Priority: P1)
