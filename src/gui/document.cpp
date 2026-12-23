@@ -1104,6 +1104,29 @@ QString StudioDocument::recoverySummary() const {
     return s;
 }
 
+namespace {
+// MG-4350: the branch the person last worked on: the non-archived branch whose newest checkpoint is the newest of the song
+// (a normal close, a periodic or a start checkpoint, written where the person was). "main" on a tie, when no branch has a
+// checkpoint, or when anything cannot be read, so an open never fails here. Reads only.
+std::string lastWorkedBranch(ws::WorkspaceService& service) {
+    std::string best = "main";
+    std::optional<ws::UtcTime> newest;
+    auto branches = service.branches();
+    if (!branches.ok()) return best;
+    for (const auto& b : branches.value()) {
+        if (b.archived) continue;
+        auto c = service.latestCheckpoint(b.name);
+        if (!c.ok() || !c.value()) continue;
+        const ws::UtcTime at = c.value()->record.createdAt;
+        if (!newest || at > *newest || (at == *newest && b.name == "main")) {
+            newest = at;
+            best = b.name;
+        }
+    }
+    return best;
+}
+}  // namespace
+
 Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool forceReadOnly, const ws::OpenObserver& observer) {
     if (ws_) return Status::fail("doc.ws.attached", "a workspace is already attached");
     // MG-550: each phase is reported before it starts; a cancel request is honoured only before anything is written.
@@ -1151,7 +1174,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     link->service.emplace(std::move(svc).take());
     if (!proceed(ws::OpenPhase::Head)) return cancelled;
     std::string shown;  // MG-4049: a damaged newest version is shown as the newest version that reads intact
-    auto bridge = damage_.problems.isEmpty() ? ws::DocumentBridge::attach(*link->service)
+    auto bridge = damage_.problems.isEmpty() ? ws::DocumentBridge::attach(*link->service, lastWorkedBranch(*link->service))
                                              : ws::DocumentBridge::attachNewestIntact(*link->service, "main", &shown);
     if (!bridge.ok()) return bridge.error();
     if (!shown.empty()) {

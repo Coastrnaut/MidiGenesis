@@ -25,16 +25,16 @@
 **Goal**: one set of after-open steps for every door. **Independent test**: newSongWay.
 
 - [X] T006 [US2] Add signal `workspaceAttached()` to src/gui/document.h and emit it once at the end of a successful `StudioDocument::attachWorkspace` in src/gui/document.cpp, after the MG-4049 busy guard's attach (MG-4349's lines above it and its journal clear stay theirs)
-- [X] T007 [US2] Move the after-open steps (damage notice, plan text, composer session restore, autosave options and checkpoint interval, recovery summary, storage warning, save badge, backups) from `openSongWorkspace` into a new private `MainWindow::afterSongAttached()` in src/gui/mainwindow.cpp/.h; `openSongWorkspace` keeps its progress dialog and messages
+- [X] T007 [US2] Move the after-open steps (plan text, composer session restore, autosave options and checkpoint interval, recovery summary, storage warning, save badge, backups) from `openSongWorkspace` into a new private `MainWindow::afterSongAttached()` in src/gui/mainwindow.cpp/.h; `openSongWorkspace` keeps its progress dialog, its messages and the damage notice (a New Song folder is new, never damaged)
 - [X] T008 [US2] Connect `doc_`'s `workspaceAttached()` to `afterSongAttached()` once in the constructor (before the start-up open) in src/gui/mainwindow.cpp, so every door runs the steps exactly once
 
 ## Phase 5: User Story 3 - Closing on a draft branch is a normal close (P2)
 
 **Goal**: open on the branch last worked on. **Independent test**: draftBranchClose.
 
-- [ ] T009 [US3] Add private `StudioDocument::lastWorkedBranch()` in src/gui/document.cpp/.h: the non-archived branch whose `latestCheckpoint` is newest (by createdAt); "main" on a tie, with none, or on any read error
-- [ ] T010 [US3] In `attachImpl` (src/gui/document.cpp) attach that branch with `DocumentBridge::attach(*link->service, lastWorkedBranch())`, so `activeBranch()` and the checkpoints are on it; a damaged song keeps `attachNewestIntact(..., "main", ...)` (MG-4049)
-- [ ] T011 [US3] Name a non-main branch in the status after the open ("Opened on branch <name>, where you last worked.") in `afterSongAttached()` in src/gui/mainwindow.cpp
+- [X] T009 [US3] Add `lastWorkedBranch(ws::WorkspaceService&)` in src/gui/document.cpp (a file-local function, no header change): the non-archived branch whose `latestCheckpoint` is newest (by createdAt); "main" on a tie, with none, or on any read error
+- [X] T010 [US3] In `attachImpl` (src/gui/document.cpp) attach that branch with `DocumentBridge::attach(*link->service, lastWorkedBranch())`, so `activeBranch()` and the checkpoints are on it; a damaged song keeps `attachNewestIntact(..., "main", ...)` (MG-4049)
+- [X] T011 [US3] Name a non-main branch in the status after the open ("Opened on branch <name>, where you last worked.") in `afterSongAttached()` in src/gui/mainwindow.cpp
 
 ## Phase 6: Polish and proof
 
