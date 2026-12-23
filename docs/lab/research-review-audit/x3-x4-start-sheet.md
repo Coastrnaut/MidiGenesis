@@ -90,13 +90,14 @@ The first line that fits decides. "No" means: not accepted, stays in the denomin
 | What the record says | Status for the script | Main result | Second reading | Protocol |
 |---|---|---|---|---|
 | never sent, or a refusal with proof that nothing was dispatched | `not_run` | X3 no; X4 pair left out | X3: only songs sent | L64-65, L80-81, L298, L521-523 |
-| usage limit (`spend`, `rate_limit`) | `refusal` | no, batch ends | none | L64-66 |
+| usage limit (`spend`, `rate_limit`), except `cli.overload` (ruling 264) | `refusal` | no, batch ends | none | L64-66 |
 | safety check or refusal by the model | `refusal` | no | none | L70 |
 | `truncated`, `continued`, `limit_reached` | `cutoff` | no | without these songs | L67, L80-81 |
 | an `api_retry` line, also with a reply | `uncertain` | no | reply judged | L67-69, L77 |
-| time limit, no result line, server or network error | `uncertain` | no | only replies kept after the limit are judged | L67-69 |
+| time limit, no result line, server or network error, `cli.overload`, turn or dollar limit, unsaved file, broken stream line, cancelled (ruling 264) | `uncertain` | no | only replies kept after the limit are judged | L67-69 |
 | pieces that could not be joined (`factory.seam_unresolved`) | `invalid` | no | the same | L80-81 |
-| empty reply; another model; a loaded plugin | `invalid` (ruling 263) | no, the last two stop the batch | none | L71, L80-81, L959 |
+| empty reply; another model or effort; a loaded plugin, hook, skill or command; an API key; no start event | `invalid` (rulings 263, 264) | no, all but the empty reply stop the batch | none | L71, L80-81, L959 |
+| a reply with another version of Claude Code | `ok` | judged, the batch stops (ruling 264) | the same | stop rule 7 |
 | joined reply | `ok` | judged | no | L297 |
 | one-piece reply | `ok` | X3: accepted by the check. X4: also no export error | the same | L297, L728-732 |
 
@@ -107,7 +108,7 @@ The first line that fits decides. "No" means: not accepted, stays in the denomin
 - **Check, for new and archived replies:** `$S/bin/midigenesis.exe studio chart check FILE --dialect funk --json` (or industrial), field `accepted`. The 36 archived replies are in `f-programme/parity400b/parity-400.songs/<genre>/<song>/attempt-1/reply.txt`.
 
 **Missing:**
-1. The script that writes the two tables and the second readings by part 3. It should be written and tried on made-up records before the first song.
+1. Done: `x34_tables.py`, see `x34-tables-script.md`. Its hash goes into the addendum. Still missing: the small script that makes its check and export files.
 2. Settled in ruling 263: an "export error" in X4 (L732) is `factory.build.failed` or `factory.build.nothing_written` from `factory post`, or any export message with the severity "error". The judge's reasons don't count.
 3. `factory record from-cell` for X4 needs `--pool x4-pool.json` and copies of `x4-chart2.json` and `x4-chart3.json` in `runs/`. It can't read X3's stored ideas (MG-4228 is open); X3 needs only the check.
 
