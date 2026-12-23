@@ -282,8 +282,9 @@ Result<SongText> songText(const fs::path& dir, const Json& record) {
                                  : R::fail("factory.reply_mismatch", "reply.txt does not hash to the attempt's reply_sha256");
     if (joined.isObject()) {
         const std::string person = joined["accepted_by"].asString();
+        const auto version = joined["bar_rule_version"].asInt();  // MG-4250; not in older records
         const std::string who = " of joined.txt, " + (!person.empty() ? "accepted by " + person
-                                                      : joined["bar_rule"].asBool(false) ? std::string("accepted by the BAR rule, not by a person")
+                                                      : joined["bar_rule"].asBool(false) ? "accepted by the BAR rule, " + (version > 0 ? "version " + std::to_string(version) + ", " : std::string()) + "not by a person"
                                                                                          : std::string("not yet accepted by a person"));
         for (const auto& seam : joined["seams"].asArray()) {
             const std::string note = seam["note"].asString();

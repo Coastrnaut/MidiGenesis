@@ -939,6 +939,10 @@ no guess (`continuation.rule`):
 - `joined`: the next reply repeats the end of the one before, or the split is at a line end. `joined.txt` holds the song. In every
   `PAT` the `BAR` numbers must go up, and no bar may be missing at the seam; only a `PAT` copied from another one may leave
   bars out. The record names the line of each seam.
+  Version 2 of this BAR rule (MG-4250) counts the bars that the lines before a `BAR` line have written, with or without `BAR` lines:
+  the chart reader itself counts, so an `M` line of 28 steps in 7/8 is two bars. `BAR 4` after four such bars is no gap. The same
+  `BAR` line may stand twice with only blank lines and comments between. The record of a song that the rule took or held has
+  `bar_rule_version` 2, and the note of a held song begins with `bar rule 2:`. Records without the number were judged by an earlier rule.
   Repeated lines are joined once when the last line was cut off in the middle, when they are drum or `N` lines, or when the
   last bar is written again with the same lines (or its first copy was cut off). The record (`removed`) and the import warning show
   the lines that were taken out. A whole `M`, `G`, `S` or `A` line that comes again can be a second bar, so it holds the cell; so do
@@ -955,8 +959,8 @@ no guess (`continuation.rule`):
   `reading` (`as_sent` or `with_break`), the `reason` and 60 characters on each side (`before`, `after`); `factory status`
   counts these songs as `joined_inside_line`, so a person can listen to them first. The rule chooses between two readings; it
   does not show that nothing is missing. In a drum pattern the bars that its grid lines cover count as present for the BAR rule.
-BAR lines are judged only at a seam (and the BAR line right after a BAR line on the seam), so a BAR written twice across the
-cut is held while BAR numbers elsewhere are the model's own; note lines before a pattern's first BAR line count as bar 1. A
+BAR lines are judged only at a seam (and the BAR line right after a BAR line on the seam), so a bar written twice across the
+cut is held while BAR numbers elsewhere are the model's own. A
 cut between the CHART line and the SONG line is a seam only when the earlier replies hold a CHART line and no SONG line;
 otherwise a last reply with the whole song is taken alone (`last_alone`).
 
@@ -985,8 +989,9 @@ attempt's `reply.txt` and the studio. They refuse with `factory.joined_unresolve
 version imported from such a cell can hold only the last part: import them again into a new folder. A record that was joined
 inside a line or at a line end gives a warning that names the line: nobody has accepted that seam yet, and a line that is lost at
 a line end shows in no count. `factory post` on the imported text repeats the warning. The words tell who accepted the join:
-`not yet accepted by a person`, `accepted by the BAR rule, not by a person`, or `accepted by NAME` after `factory accept-join`. The
-BAR rule sees a lost bar, but no other lost line.
+`not yet accepted by a person`, `accepted by the BAR rule, version 2, not by a person` (no version in older records), or `accepted by
+NAME` after `factory accept-join`. The BAR rule sees a lost bar, but no other lost line, and it doesn't notice a bar written as an `M` or `G`
+line that comes twice before the `BAR` line.
 
 An answer that ends with Claude Code's output limit error is `failed`, class `limit_reached`, code
 `factory.reply_limit_reached`. The record names the number of replies, the output tokens and whether text came

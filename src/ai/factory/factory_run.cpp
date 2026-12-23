@@ -1133,6 +1133,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                         {"actor", Json(actor)}});
                         if (j.barRule) rec["joined"]["bar_rule"] = Json(true);
                     }
+                    if (j.barRuleVersion > 0) rec["joined"]["bar_rule_version"] = Json(j.barRuleVersion);  // MG-4250
                 }
             }
             if (afterRetry && !safetyRetried) {  // an answer with a mark; its own group in every comparison of arms

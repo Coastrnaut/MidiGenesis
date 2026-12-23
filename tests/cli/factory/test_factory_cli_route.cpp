@@ -395,7 +395,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
           "allowed: a first reply with thinking only, then the song: replied");
     const QJsonObject lineEnd = oneSong("runMoreLineEnd", "factory_continued_line_end.jsonl", more);
     check(lineEnd.value("state").toString() == "replied" && lineEnd.value("joined").toObject().value("resolved").toBool() &&
-              lineEnd.value("joined").toObject().value("bar_rule").toBool() &&
+              lineEnd.value("joined").toObject().value("bar_rule").toBool() && lineEnd.value("joined").toObject().value("bar_rule_version").toInt() == 2 &&
               read(attempt("runMoreLineEnd") + "/joined.txt") == "SONG \"Planted\"\nTEMPO 100\nSECTION A\nEND OF SONG\n",
           "allowed: a song split at a line end is joined");
     check(read(d + "/runMoreLineEnd/events.log").count("\tcontinuation\t1\t1\tsending\tcontinuation 1") == 1 &&
@@ -762,7 +762,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             const QJsonObject from = QJsonDocument::fromJson(read(song + "/record.json")).object().value("from_cell").toObject();
             const QString kept = from.value("text").toObject().value("warnings").toArray().at(0).toString();
             check(from.value("joined_reply").toBool() == (c.cut > 0) && kept.contains(c.warning) && kept.isEmpty() == (c.cut == 0) &&
-                      kept.contains("accepted by the BAR rule, not by a person") == (c.cut > 0) && taken.err.contains("warning: joined") == (c.cut > 0),
+                      kept.contains("accepted by the BAR rule, version 2, not by a person") == (c.cut > 0) && taken.err.contains("warning: joined") == (c.cut > 0),
                   name + ": the song's header says how it was joined: " + kept.toStdString());
             check(QJsonDocument::fromJson(read(song + "/record.json")).object().value("schema").toString() == "mg.factory.song/2" &&
                       read(song + "/events.jsonl").contains("\"joined_reply\":true") == (c.cut > 0),

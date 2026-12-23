@@ -1609,8 +1609,6 @@ END OF SONG
             check(first.resolved && first.text == implicit, "note lines before the first BAR line are bar 1: no gap before BAR 2: " + first.unresolvedNote);
             const Join atSeam = joinContinued(pieces(again, "BAR 1\nM @84", 3, false), "funk");
             check(!atSeam.resolved, "a BAR that goes back at the seam still holds the song");
-            const std::string stutter = swap(base, "BAR 2\nM @84", "BAR 2\nBAR 2\nM @84");  // the BAR line written twice at the seam
-            check(!joinContinued(pieces(stutter, "BAR 2\nBAR 2", 3, false), "funk").resolved, "a BAR line on the seam and the same BAR right after it hold the song");
             std::vector<StreamReply> plan(2);
             plan[0].text = "# the plan, written first\n# then the chart";
             plan[1].text = base;
@@ -1628,6 +1626,66 @@ END OF SONG
             const Join j = joinContinued(v, "funk");
             check(j.resolved && !j.seams.empty() && (static_cast<unsigned char>(j.seams[0].before.front()) & 0xC0) != 0x80,
                   "the 60 characters before the seam start at a whole character");
+        }
+        // --- MG-4250: bars count as the chart reader counts them (made-up songs with the shapes of three real ones that were held for nothing)
+        const auto bassSong = [](const std::string& metre, const std::string& pat, int bars) {
+            const std::string n = std::to_string(bars);
+            return "SONG \"Bars\"\nTEMPO 100\nMETRE " + metre + "\n\n" + pat + "\nSECTION \"A\" bars=" + n + "\n1-" + n + " bassA\n\nEND OF SONG\n";
+        };
+        {
+            const std::string notes = "PAT bassA BASS\nM @90 A1 16\nM @88 C2 16\nM @92 D2 16\nM @86 E2 16\n", added = "N 13:2:E2:80\n";
+            const std::string fourBars = bassSong("4/4", notes + "BAR 4\n" + added, 4);
+            const std::string sevenEight = bassSong("7/8", "PAT bassA BASS\nM @90 A1 14 C2 14\nBAR 3\n" + added, 3);
+            const std::string twice = bassSong("4/4", "PAT bassA BASS\nBAR 1\nM @90 A1 16\nBAR 2\nM @88 C2 16\nBAR 3\n# the same again\n\nBAR 3\nM @92 D2 16\n", 3);
+            struct Whole {
+                const char* what;
+                const std::string& song;
+                const char* marker;
+                std::size_t off;
+            };
+            for (const Whole& w : {Whole{"four M lines and BAR 4, cut inside the BAR line", fourBars, "BAR 4", 2}, Whole{"cut before it", fourBars, "BAR 4", 0},
+                                   Whole{"cut inside the fourth M line", fourBars, "E2 16", 2}, Whole{"7/8, an M line of 28 steps and BAR 3, cut inside the BAR line", sevenEight, "BAR 3", 2},
+                                   Whole{"7/8, cut before it", sevenEight, "BAR 3", 0}, Whole{"BAR 3 twice with nothing between, cut inside the second", twice, "again\n\nBAR 3", 9},
+                                   Whole{"cut inside the first", twice, "BAR 3", 2}}) {
+                const Join j = joinContinued(pieces(w.song, w.marker, w.off, false), "funk");
+                check(chartMidi(w.song, "funk") && j.resolved && j.joined && j.barRule && j.barRuleVersion == 2 && j.text == w.song,
+                      std::string("a complete song is joined: ") + w.what + ": " + j.unresolvedNote);
+            }
+            const Join atEnd = joinContinued(pieces(twice, "BAR 3\n# the same", 6, false), "funk");
+            check(atEnd.resolved && atEnd.text == twice, "cut at the line end between them: joined as it came: " + atEnd.unresolvedNote);
+            // other bar lengths: a pattern's own metre, a sum of metres, unit=, a repeated group; cut before the last BAR line
+            for (const std::string& pat : {std::string("PAT bassA BASS metre=9/8\nM @90 A1 18 C2 18\n"), std::string("PAT bassA BASS metre=5/8+6/8\nM @90 A1 22\nM @90 C2 22\n"),
+                                           std::string("PAT bassA BASS unit=2\nM @90 A1 8 C2 8\n"), std::string("PAT bassA BASS\nN 1:4:A1:90 17:4:C2:90\n")}) {
+                for (const auto& [bar, good] : {std::pair{"BAR 3\n", true}, std::pair{"BAR 4\n", false}}) {
+                    const Join j = joinContinued(pieces(bassSong("4/4", pat + bar + "N 1:2:E2:80\n", 4), bar, 0, false), "funk");
+                    check(j.resolved == good && (good || j.unresolvedNote.find("bar rule 2: a bar may be missing at the seam before BAR 4") == 0),
+                          "two bars are counted in " + pat.substr(0, pat.size() - 1) + " before " + bar + j.unresolvedNote);
+                }
+            }
+            // damaged songs stay held; planted: the rule switched off
+            struct Damaged {
+                const char* what;
+                std::string song;
+                const char* marker;
+                std::size_t off;
+                const char* why;
+            };
+            for (const Damaged& w :
+                 {Damaged{"BAR 6 after four bars", bassSong("4/4", notes + "BAR 6\n" + added, 6), "BAR 6", 0, "a bar may be missing at the seam before BAR 6"},
+                  Damaged{"BAR 6 after four bars, inside the line", bassSong("4/4", notes + "BAR 6\n" + added, 6), "BAR 6", 2, "a bar may be missing at the seam before BAR 6"},
+                  Damaged{"7/8 with one bar and BAR 3", bassSong("7/8", "PAT bassA BASS\nM @90 A1 14\nBAR 3\n" + added, 3), "BAR 3", 0, "a bar may be missing at the seam before BAR 3"},
+                  Damaged{"BAR 2 with nothing before it", bassSong("4/4", "PAT bassA BASS\nBAR 2\n" + added, 2), "BAR 2", 0, "a bar may be missing at the seam before BAR 2"},
+                  Damaged{"BAR 3, notes and BAR 3 again", bassSong("4/4", "PAT bassA BASS\nBAR 3\nM @90 A1 16\nBAR 3\n" + added, 3), "16\nBAR 3", 5, "repeats a bar or goes back"},
+                  Damaged{"BARS 8 and four bars", bassSong("4/4", "PAT bassA BASS\nBARS 8\nM @90 A1 16\nM @88 C2 16\nM @92 D2 16\nM @86 E2 16\n", 8), "M @86", 0,
+                          "the last bar of PAT bassA may be missing"}}) {
+                const Join j = joinContinued(pieces(w.song, w.marker, w.off, false), "funk");
+                check(!j.resolved && j.text.empty() && j.barRuleVersion == 2 && j.unresolvedNote.find("bar rule 2: ") != std::string::npos &&
+                          j.unresolvedNote.find(w.why) != std::string::npos,
+                      std::string("held: ") + w.what + ": " + (j.resolved ? "taken" : j.unresolvedNote));
+            }
+            for (const char* d : {"industrial", "mixed", "unknown", ""})  // the lane is known in both dialects
+                check(joinContinued(pieces(fourBars, "BAR 4", 0, false), d).resolved && !joinContinued(pieces(bassSong("4/4", notes + "BAR 6\n" + added, 6), "BAR 6", 0, false), d).resolved,
+                      std::string("counted alike for the dialect \"") + d + "\"");
         }
         // through the runner: replied with the reading in the record, its own group in status, nothing sent again
         Arm carm = mockArm(root / "one-reading-arm");
@@ -1658,10 +1716,29 @@ END OF SONG
                   seam["reading"].asString() == "as_sent" && !seam["reason"].asString().empty() && !seam["before"].asString().empty() &&
                   !seam["after"].asString().empty() && readFile(dir / "joined.txt") == base && fs::exists(dir / "stream.jsonl") && fs::exists(dir / "reply.txt"),
               "the runner takes the one reading and records it: " + rec["code"].asString() + " " + rec["joined"].dump());
+        check(rec["joined"]["bar_rule"].asBool() && rec["joined"]["bar_rule_version"].asInt() == 2, "the record names the version of the BAR rule");
         check(runStatus(run.run).value()["counts"]["joined_inside_line"].asInt() == 1, "factory status counts the group joined inside a line");
         const auto read = songText(dir, rec);
         check(read.ok() && !read.value().warnings.empty() && read.value().warnings[0].find("joined inside line") != std::string::npos,
               "the reader of the song names the seam and its reading");
+        check(read.ok() && read.value().warnings[0].find("accepted by the BAR rule, version 2, not by a person") != std::string::npos, "and the version of the rule");
+        {  // MG-4250: held by the BAR rule: the note and the record name the version
+            const auto lost = pieces(bassSong("4/4", "PAT bassA BASS\nM @90 A1 16\nBAR 3\nM @88 C2 16\n", 3), "BAR 3", 0, false);
+            Runner gone;
+            gone.run = root / "bar-lost";
+            gone.planted.answer = [&](int) {
+                SendOutcome x = ok(lost[1].text);
+                x.response.stopReason = StopReason::EndTurn;
+                x.rawStream = line("a", lost[0].text) + R"({"type":"user","isSynthetic":true,"message":{"role":"user","content":[]}})" "\n" + line("b", lost[1].text) +
+                              R"({"type":"result","num_turns":2,"usage":{"output_tokens":9}})" "\n";
+                return x;
+            };
+            (void)gone.go(carm, pool(1), o);
+            const Json heldRec = readJson(gone.run / "cells" / "001" / "attempt-1" / "record.json");
+            check(heldRec["state"].asString() == "held" && heldRec["joined"]["bar_rule_version"].asInt() == 2 && !heldRec["joined"].contains("bar_rule") &&
+                      heldRec["joined"]["note"].asString().rfind("bar rule 2: a bar may be missing", 0) == 0,
+                  "a song that the BAR rule holds names the version: " + heldRec["joined"].dump());
+        }
         run.planted.sends = 0;
         (void)run.go(carm, pool(1), o);
         check(run.planted.sends == 0, "and it is not sent again");

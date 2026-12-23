@@ -128,6 +128,9 @@ struct Seam {
     std::string before = {};   // inside_line: up to 60 characters before the seam
     std::string after = {};    // inside_line: up to 60 characters after the seam
 };
+// MG-4250: the rule that reads the BAR lines at a seam. 2: bars count as the chart reader counts them. A record without a
+// version was judged by an earlier rule.
+inline constexpr int kBarRuleVersion = 2;
 struct Join {
     bool resolved = true;     // false: a seam the rule cannot decide (the cell is held, factory.seam_unresolved)
     bool joined = false;      // true when two or more text turns were joined (turns with no text are left out)
@@ -135,6 +138,7 @@ struct Join {
     std::vector<Seam> seams;
     std::string unresolvedNote;
     bool barRule = false;       // joinContinued: joined, and the BAR numbers say nothing against it
+    int barRuleVersion = 0;     // joinContinued: the version of the BAR rule that judged the text, taken or held; 0: not judged
     std::string rule;           // one_text | last_alone | restart (MG-4199) | joined | one_reading (MG-4182) | undecided
     std::vector<int> setAside;  // joinContinued: numbers (from 1) of the replies whose text is not used
     std::vector<int> seamLines;  // joinTurns (MG-3912 FR-030): each seam's line in the joined text, from 1
