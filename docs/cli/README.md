@@ -3410,7 +3410,8 @@ recorded. A statement about sound production (reverb, mix, loudness) is marked a
 every other field stay as without the options.
 
 A sentence with a place is compared with the critic's findings at that place. Its bars must be the bars of the finding: a value measured in bar 16 is not
-supported for bar 17, and a value measured over bars 1-8 is not supported for bar 3 alone (`contradicted`, reason `locator`). A value that no finding of the
+supported for bar 17, and a value measured over bars 1-8 is not supported for bar 3 alone (`contradicted`, reason `locator`). A range of bars may be written with a
+hyphen, a long dash or a minus sign ("5-8", "5 – 8"), with "to" or "through", and with "and" for two bars that follow each other ("bars 5 and 6"). A value that no finding of the
 measure has, at a place without a finding, may be right or wrong: the check holds only the critic's findings, not every bar. It is `unsupported`, reason
 `no_finding_at_place`. The same holds for a sentence with a value and a section name that the song does not have, such as "the chorus" when the sections are called CHORUS_1 and CHORUS_2.
 A sentence that names only a section is compared with every finding that lies in that section. When a sentence with bars or a section also names a track, only the findings of
