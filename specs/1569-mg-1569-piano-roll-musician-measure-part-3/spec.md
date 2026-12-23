@@ -19,6 +19,7 @@
 
 - Q: What is a listening note? → A: (our reading) A note the person writes while comparing two stored candidates in the compare dock. It records the pair compared, the candidate it is about, that candidate's stored revision (the source revision), an optional bar range and the text. It is separate from the MG-503 annotation, which stays as it is.
 - Q: How do the links come about? → A: When the person starts a revision request or records a preference from a listening note, the new request or preference records the note it came from, and the note gains that link. The answering edit is the candidate the request produced; it is read from the request, never stored twice.
+- Q: Who may write a listening note, and can it be changed once it has links? → A: Only the person (an agent or role is refused, as for MG-503 annotations). Editing the text saves a new version; links stay with the note, and earlier versions stay in the song's history.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -44,6 +45,7 @@ A musician compares two candidates, writes "the bass is too busy in bars 9-12" o
 - A request that was refused or failed has no answering edit: the note says "no answer yet" with the request's state.
 - A candidate whose revision is missing (an orphan): the reopen says so and opens nothing.
 - Several requests or preferences from one note: all are listed, oldest first.
+- An agent or role tries to save a note: refused, nothing stored.
 - Deleting or clearing a note never removes the request, the candidate or the preference.
 
 ## Requirements *(mandatory)*
@@ -52,6 +54,7 @@ A musician compares two candidates, writes "the bass is too busy in bars 9-12" o
 - **FR-002**: A revision request or preference started from a note records the note's id; the note lists them; the answering edit is read from the request.
 - **FR-003**: Reopening a note shows its candidate's stored revision and loads the same pair into the compare dock; it never shows the head instead.
 - **FR-004**: Notes survive closing and reopening the song, are never sent to a provider unless the person includes them in a request (as MG-505 does today), and never change the music.
+- **FR-005**: Only the person may save or edit a note; an edit saves a new version and keeps the note's links.
 
 ## Success Criteria *(mandatory)*
 
