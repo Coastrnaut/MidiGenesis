@@ -11,6 +11,22 @@ its request without the token, cost and request limits the person set in the Pro
 song's cost record. The composer session and the Create page do both. A person who set a limit can therefore spend past it
 with Compose, and the song's cost record shows less than was spent.
 
+## Clarifications
+
+### Session 2026-12-23 (documented defaults; nobody was asked)
+
+- Q: Does a limit count one Compose, or all of them since the studio was opened? → A: All of them, per way. The Provider
+  studio calls them session limits and keeps its own totals the same way; counted per Compose, a request limit of 1 would
+  never stop anything (FR-002).
+- Q: What happens to the song when a limit stops the plan request? → A: The song is made offline and the notice says so.
+  This is what Compose does for every other failed plan (MG-4051), and an announced offline song costs nothing (FR-006).
+- Q: Do two Compose jobs share one rest of a limit? → A: They plan one at a time, so the second sees what the first used
+  (Edge Cases).
+- Q: Does a changed limit start the count again? → A: No. Otherwise raising a limit by one would give the whole amount
+  again.
+- Q: Is something entered when no song workspace is open? → A: No, there is no record to enter it in; the other studio
+  requests do the same. The limits hold all the same (Edge Cases).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - My limits hold for Generate > Compose (Priority: P1)
