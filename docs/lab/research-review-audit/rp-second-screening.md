@@ -82,7 +82,7 @@ the first "irrelevant". These follow from a looser meaning of "on topic" and wer
 - Every finding was compared with its quote and the text around it, not with the whole paper. No finding contradicts its source.
 - All quotes were found; seven needed a hand check (text split by columns, lost letters, or a Word file).
 - 23 findings had a number that a text search missed. Reading the text or tables explains them (rounding, sums, table layout)
-  except one. **Open:** C19-R2, Barron-Cedeno et al. 2013, recall "0.66 on artificial cases"; 0.48 is in the text, 0.66 was not found.
+  except one. **Open:** C19-R2, Barron-Cedeno et al. 2013, recall "0.66 on artificial cases"; 0.48 is in the text. Closed 2026-12-22: 0.66 is in footnote 25, p. 939.
 - 18 works counted or noted outside those links were checked too (C06 one, C10 six, C12 eight, C20 three): all quotes are in the copies.
   Their other numbers were not all checked.
 - Three includes have a copy but no finding in the red-team file: Understanding Agent Scaling and Should we be going MAD (C04) and

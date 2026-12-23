@@ -718,6 +718,21 @@ CITED_ONLY = [
     {"key": "Zhao2026failure", "id": "arxiv:2607.09510", "file": "arxiv-2607.09510.pdf",
      "sha256": "46b37edda3fea4390cece98d2a0c664cf5aa7ea198273815fc5ee04781ab0b3e",
      "paper": "technical-report.md", "cited_as": "Zhao et al. 2026"},
+    {"key": "Ferraz2024decrim", "id": "arxiv:2410.06458", "file": "arxiv-2410.06458.pdf",
+     "sha256": "7fe50e7c790cdaf61ba45ccb09b22b03a28d5617893a95430f23c353777dae84",
+     "paper": "technical-report.md", "cited_as": "Ferraz et al. 2024"},
+    {"key": "Harikumar2026plancompiler", "id": "arxiv:2604.13092", "file": "arxiv-2604.13092.pdf",
+     "sha256": "21e296f797d130a59942c5b76721c9412727f30e7eaea5ff9023b0d65ae1d723",
+     "paper": "technical-report.md", "cited_as": "Harikumar 2026"},
+    {"key": "Pape2026silent", "id": "arxiv:2605.19537", "file": "arxiv-2605.19537.pdf",
+     "sha256": "bd9e522793859443a61100ee29fa7d7444511b0f1d0864196eb50e5981169609",
+     "paper": "technical-report.md", "cited_as": "Pape et al. 2026"},
+    {"key": "Row2026first", "id": "doi:10.5281/zenodo.25466276", "file": "zenodo-25466276.pdf",
+     "sha256": "2adce19c3ca8a03783d15f974ba89838c92db849ca3033608621eaedb5648fac",
+     "paper": "technical-report.md", "cited_as": "Row and Fazekas 2026"},
+    {"key": "Zhang2025divide", "id": "arxiv:2410.12207", "file": "arxiv-2410.12207.pdf",
+     "sha256": "d69b6a3f873a4aca67360912a022c6f6c94e616594f14b2edcdde3e459c76b6f",
+     "paper": "manuscript.md", "cited_as": "Zhang et al. 2025b"},
 ]
 
 

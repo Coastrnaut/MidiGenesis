@@ -671,6 +671,43 @@
      "revision": 4,
      "cache_file": "arxiv-2609.04217.pdf",
      "cache_sha256": "ed4f51c12989d1f985ff51c940d4a21d30dba726f34dc44f625826700e60dc09"
+    },
+    {
+     "work_key": "arxiv:2610.19999",
+     "title": "A Strong Harness Narrows the Model Gap: A Comparative Evaluation for Legislative Document-to-XML Conversion",
+     "authors": "Palvika Bansal; Rittika Jindal; Ruichong Wang",
+     "year": 2026,
+     "venue": "EMNLP 2026 workshop NLLP",
+     "doi": "10.18653/2026.nllp-1.17",
+     "arxiv": "2610.19999",
+     "openalex": null,
+     "url": "https://arxiv.org/abs/2610.19999",
+     "version": "arXiv v1, 14 Oct 2026",
+     "access": "full_text",
+     "access_note": "arXiv PDF read: results, tables and limits",
+     "evidence_role": "contrary",
+     "locator": "Sec 4 (T2, T3), Table 2 (p. 8), limits p. 10",
+     "finding": "With the same tools and the same model for every agent, seven specialised agents scored higher overall than one agent for three Claude models: Haiku 0.948 vs 0.872, Sonnet 0.954 vs 0.922, Opus 0.946 vs 0.910 (153 bills).",
+     "entailment": "contrary: here splitting the work across agents went with higher accuracy.",
+     "bearing": "A case against 'parity or loss'. R1 claims no accuracy benefit, so its wording stays; the papers now name this study beside the null results.",
+     "context": "Turning US state bills into publication XML; not music.",
+     "limitations": "The split version also had more written steps (21 against 9), stored state and shorter contexts, which the authors do not separate; one run per cell; cost not recorded; no test for one agent against seven, and the intervals of Sonnet and Opus overlap.",
+     "directness": "indirect",
+     "directness_note": "REV-02 rule: not symbolic or LLM-driven music.",
+     "music_domain": false,
+     "review_status": "unreviewed",
+     "review_note": "one reader (R26) and the research lead checked the numbers against Table 2; contrary entry, never counted",
+     "verified": {
+      "identity": "arXiv PDF title page, 2610.19999v1",
+      "hash_match": true,
+      "locator_read": "Table 2 and Sec 4 found in the text",
+      "date": "2026-12-22",
+      "by": "research agent R26; numbers rechecked by the research lead"
+     },
+     "source_note": "research-review-audit/literature-leftovers-1222.md",
+     "revision": 4,
+     "cache_file": "arxiv-2610.19999.pdf",
+     "cache_sha256": "ea249f2aa2b44be2f83c2707b8bfb4aac39529a88640870040ba3d4b4c52e381"
     }
    ],
    "note": "Original reason assumes partitioning helps; literature supports that roles change and often improve outputs but almost never under matched budgets, so narrowed.",
@@ -3275,7 +3312,8 @@
   "2026-12-12 ruling 187: reasons[C04-R3] argument_note was: 'EvalGen and RoCo are context and analogue only.'",
   "2026-12-12 ruling 192 item 2: C04-R3 doi:10.1109/icra57147.2024.10610855 verdict partial recorded (review-round18-lint.json); review_status was None",
   "2026-12-12 RP-384 metadata from records on disk: reasons[2].contrary[2] doi:10.18653/v1/2024.acl-long.331 version: was null; now 'published (ACL Anthology)' (ACL Anthology DOI and cache file name); reasons[2].contrary[7] doi:10.18653/v1/2024.acl-long.826 version: was null; now 'published (ACL Anthology)' (ACL Anthology DOI and cache file name)",
-  "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[0].links[5] arxiv:2010.05388 venue: was 'ISMIR 2020 (paper in ISMIR template, CC BY 4.0; arXiv version read; proceedings DOI not resolved here)'; now 'ISMIR 2020 (paper in ISMIR template, CC BY 4.0; arXiv version read; proceedings DOI not resolved here); Zenodo record doi:10.5281/zenodo.4245529 (DataCite)'"
+  "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[0].links[5] arxiv:2010.05388 venue: was 'ISMIR 2020 (paper in ISMIR template, CC BY 4.0; arXiv version read; proceedings DOI not resolved here)'; now 'ISMIR 2020 (paper in ISMIR template, CC BY 4.0; arXiv version read; proceedings DOI not resolved here); Zenodo record doi:10.5281/zenodo.4245529 (DataCite)'",
+  "2026-12-22 R26 literature leftovers: reasons[0].contrary gained arxiv:2610.19999 (Bansal, Jindal and Wang 2026); no wording change."
  ],
  "round5_review_response": [
   {

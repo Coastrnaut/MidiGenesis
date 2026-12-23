@@ -86,7 +86,7 @@ register.
    Chinese art songs (Multimedia Systems 2026, cites 10). ESMG (Neurocomputing 2026, LLM symbolic generation, cites 5).
    PAG-Agent (album generation, arXiv 2610.14508). A Design Space for Live Music Agents (CHI 2026). Real-Time Language
    Model Jamming (RTAS 2026). MIDI-LLM (arXiv 2511.03942). CompLex (IJCAI 2025). SongComposer (ACL 2025). Cyclic Attractors in
-   Iterated LLM-Based Symbolic Music Style Transfer (Zenodo 2026). The other screen hits are in the TSV.
+   Iterated LLM-Based Symbolic Music Style Transfer (Zenodo 2026). The titles of the other screen hits were not saved (corrected 2026-12-22; the TSV holds only counts).
 
 ## Changes made
 

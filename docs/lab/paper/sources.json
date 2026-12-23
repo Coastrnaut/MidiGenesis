@@ -13,42 +13,42 @@
   "evidence-register.json"
  ],
  "summary": {
-  "works": 692,
+  "works": 693,
   "works_with_counted_link": 313,
   "compared_systems": 16,
   "links_total": 501,
-  "contrary_entries": 533,
+  "contrary_entries": 534,
   "counted_links": 392,
   "counted_links_with_pdf_url": 374,
   "counted_links_hash_verified": 392,
   "verdicts": {
    "counted": 392,
-   "contrary": 533,
+   "contrary": 534,
    "not_counted": 6,
    "partial": 103
   },
-  "full_text": 687,
-  "with_pdf_url": 634,
+  "full_text": 688,
+  "with_pdf_url": 635,
   "pdf_url_method": {
    "manual": 32,
    "none": 58,
-   "arxiv": 300,
+   "arxiv": 301,
    "cache-match": 232,
    "openalex-oa": 67,
    "acl": 3
   },
   "cache_status": {
-   "hash-verified": 670,
+   "hash-verified": 671,
    "name-only": 7,
    "not-cached": 15
   },
-  "hash_verified": 670,
+  "hash_verified": 671,
   "cache_root": {
-   "docs/lab/pdf": 677,
+   "docs/lab/pdf": 678,
    "none": 15
   },
   "venue_type": {
-   "conference": 287,
+   "conference": 288,
    "other": 59,
    "preprint": 232,
    "journal": 108,
@@ -57,7 +57,7 @@
   "preprint_share": 0.335,
   "round": {
    "1": 205,
-   "2": 487
+   "2": 488
   },
   "with_license": 362
  },
@@ -13423,6 +13423,49 @@
     {
      "claim": "C03",
      "reason": "C03-R3",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
+   "work_key": "arxiv:2610.19999",
+   "bibkey": "Bansal2026harness",
+   "authors": "Palvika Bansal; Rittika Jindal; Ruichong Wang",
+   "title": "A Strong Harness Narrows the Model Gap: A Comparative Evaluation for Legislative Document-to-XML Conversion",
+   "year": 2026,
+   "venue": "EMNLP 2026 workshop NLLP",
+   "venue_type": "conference",
+   "version": "arXiv v1, 14 Oct 2026",
+   "doi": "10.18653/2026.nllp-1.17",
+   "arxiv": "2610.19999",
+   "openalex": "",
+   "landing_url": "https://arxiv.org/abs/2610.19999",
+   "pdf_url": "https://arxiv.org/pdf/2610.19999v1",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "arxiv-2610.19999.pdf",
+   "cache_root": "docs/lab/pdf",
+   "cache_sha256": "ea249f2aa2b44be2f83c2707b8bfb4aac39529a88640870040ba3d4b4c52e381",
+   "cache_sha256_all": [
+    "ea249f2aa2b44be2f83c2707b8bfb4aac39529a88640870040ba3d4b4c52e381"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
+   "expected_sha256": "ea249f2aa2b44be2f83c2707b8bfb4aac39529a88640870040ba3d4b4c52e381",
+   "arxiv_version_check": null,
+   "source_urls": [],
+   "used_in": [
+    {
+     "claim": "C04",
+     "reason": "C04-R1",
      "verdict": "contrary",
      "review_verdict": null,
      "directness": "indirect",
