@@ -255,7 +255,7 @@ Result<CommitResult> commitChartEdit(WorkspaceService& service, std::string_view
     return service.commit(req, caller);
 }
 
-Status checkAiChartNotes(const Composition& base, const Composition& proposed, ChangeKind kind, const Actor& caller) {
+Status checkAiChartNotes(const Composition& base, const Composition& proposed, ChangeKind kind, const Actor& caller, bool ownRunsFirstSong) {
     if (!base.metadata.count(kWriterKey)) return okStatus();
     std::map<StableId, std::pair<StableId, const Note*>> next;  // note id -> (track id, note)
     for (const auto& t : proposed.tracks)
@@ -291,6 +291,8 @@ Status checkAiChartNotes(const Composition& base, const Composition& proposed, C
         (oldSha == base.metadata.end() || oldSha->second != newSha->second))
         return okStatus();  // the person's chart edit: re-expanded edited text, provenance kept
     if (person && !caller.nonInteractive && (kind == ChangeKind::ManualEdit || kind == ChangeKind::LockChange)) return okStatus();
+    // MG-4447: the run's own draft line is the proposal for the person to accept; the main line changes only at Apply.
+    if (ownRunsFirstSong && kind == ChangeKind::AgentPatch && caller.kind == ActorKind::Agent) return okStatus();
     return Status::fail(kProtectedCode, "change would overwrite " + std::to_string(altered) + " AI-written note(s) (first: " + first +
                                             "); propose it for the person to accept; nothing was stored");
 }

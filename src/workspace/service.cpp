@@ -141,6 +141,20 @@ Result<std::optional<Json>> commitRecord(StoreReader& rd, const RevisionId& id) 
     return R(std::move(out));
 }
 
+// MG-4447: the run whose own line `b` is, from its branch.created event ("" when it has no mark).
+Result<std::string> runMarkOf(StoreReader& rd, const BranchRecord& b) {
+    auto events = rd.eventsFor(b.id.str());
+    if (!events.ok()) return events.error();
+    for (const auto& e : events.value()) {
+        if (e.kind != "branch.created") continue;
+        auto j = Json::parse(e.payload);
+        if (!j.ok() || !j->isObject()) return Result<std::string>::fail("ws.service.metadata", "unreadable branch record for " + b.id.str());
+        const Json& p = j.value();
+        return std::string(p.contains("run") ? p["run"].asString() : "");
+    }
+    return std::string();
+}
+
 Result<UndoHistory> historyOf(StoreReader& rd, const RevisionId& id) {
     using R = Result<UndoHistory>;
     auto rec = commitRecord(rd, id);
@@ -526,6 +540,8 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
     }
     if (req.draftSource && req.kind != ChangeKind::Approval)  // MG-2887
         return R::fail("ws.service.draft_source", "a draft source is recorded only for approvals");
+    if (req.ownRun && (req.kind != ChangeKind::AgentPatch || req.ownRun->empty() || req.ownRun->size() > 64))  // MG-4447
+        return R::fail("ws.service.own_run", "a run is named only by its writer's agent_patch (1..64 bytes)");
     if (req.restoreTarget && !isRestoreKind(req.kind))
         return R::fail("ws.service.restore", "a restored target is only recorded for restore, undo and redo");
     auto encoded = encodeEnvelope(req.proposed);  // validates the envelope invariants
@@ -603,7 +619,15 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
     }
     // MG-3573 (owner 2026-12-13 23:30): notes an AI wrote in an MG Chart are never overwritten by an engine, an agent or a
     // script unless the person accepts the change (ws.service.ai_notes_protected). Songs without chart metadata pass.
-    if (auto st = chartproj::checkAiChartNotes(base->score, req.proposed.score, req.kind, caller); !st.ok()) return st.error();
+    // MG-4447: on the person's run's own draft line, while it holds only the copy it was made from, the run writer's song
+    // is the proposal the rule asks for (the main line changes only at the person's Apply).
+    bool ownRunsFirstSong = false;
+    if (req.ownRun && branch->kind == BranchKind::Draft && branch->forkedFrom && head->id == *branch->forkedFrom) {
+        auto marked = runMarkOf(rd, branch.value());
+        if (!marked.ok()) return marked.error();
+        ownRunsFirstSong = marked.value() == *req.ownRun;
+    }
+    if (auto st = chartproj::checkAiChartNotes(base->score, req.proposed.score, req.kind, caller, ownRunsFirstSong); !st.ok()) return st.error();
     for (const auto& p : req.mergeParents) {
         if (p == head->id) return R::fail("ws.service.merge", "the branch head is already the first parent");
         auto r = rd.revision(p);
@@ -875,8 +899,17 @@ Result<BranchRecord> WorkspaceService::createBranchFromVersion(std::string name,
 
 // MG-381: one branch record and one event in one transaction; nothing existing changes. The source version's content is
 // verified (decoded through the verified blob store) before the branch is created, and the new branch shares it.
+Result<BranchRecord> WorkspaceService::createRunBranch(std::string name, std::string_view from, std::string runId, const Actor& caller) {
+    // MG-4447: only the person's own run marks a line; a script, an agent, the system or a file import never does.
+    if (caller.kind != ActorKind::User || caller.nonInteractive || caller.fileImport)
+        return Result<BranchRecord>::fail("ws.service.not_permitted", "only the person's run in the studio makes its own draft line");
+    if (runId.empty() || runId.size() > 64 || hasControl(runId))
+        return Result<BranchRecord>::fail("ws.service.own_run", "a run id is 1..64 bytes without control characters");
+    return branchAt(std::move(name), BranchKind::Draft, from, std::nullopt, caller, runId);
+}
+
 Result<BranchRecord> WorkspaceService::branchAt(std::string name, BranchKind kind, std::string_view from,
-                                                const std::optional<NamedVersion>& version, const Actor& caller) {
+                                                const std::optional<NamedVersion>& version, const Actor& caller, const std::string& runId) {
     using R = Result<BranchRecord>;
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
     auto tx = store_->write();
@@ -885,7 +918,7 @@ Result<BranchRecord> WorkspaceService::branchAt(std::string name, BranchKind kin
         return tx.error();
     }
     auto& w = *tx.value();
-    auto rec = writeBranch(w, std::move(name), kind, from, version, caller);
+    auto rec = writeBranch(w, std::move(name), kind, from, version, caller, runId);
     if (!rec.ok()) return rec.error();
     if (auto s = w.commit(); !s.ok()) return s.error();
     return rec;
@@ -914,7 +947,7 @@ Result<CommitResult> WorkspaceService::commitOnNewBranch(std::string name, Branc
 
 // The checks and writes of one new branch inside an open write transaction (no store commit).
 Result<BranchRecord> WorkspaceService::writeBranch(StoreTransaction& w, std::string name, BranchKind kind, std::string_view from,
-                                                   const std::optional<NamedVersion>& version, const Actor& caller) {
+                                                   const std::optional<NamedVersion>& version, const Actor& caller, const std::string& runId) {
     using R = Result<BranchRecord>;
     if (auto s = checkActor(caller); !s.ok()) return s.error();
     if (kind == BranchKind::Main) return R::fail("ws.service.kind", "a workspace has exactly one main branch");
@@ -963,6 +996,11 @@ Result<BranchRecord> WorkspaceService::writeBranch(StoreTransaction& w, std::str
                                          {"kind", Json(std::string(branchKindName(kind)))},
                                          {"envelope_hash", Json(start.envelopeHash)}, {"source", source}}),
                    t};
+    if (!runId.empty()) {  // MG-4447: the mark of the person's run, written with the line and never afterwards
+        Json p = Json::parse(ev.payload).value();
+        p["run"] = Json(runId);
+        ev.payload = p.dump();
+    }
     if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
     return rec;
 }

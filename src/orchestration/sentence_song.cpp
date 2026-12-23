@@ -6,6 +6,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/workspace/chart_project.h"
+#include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/store.h"
 
 namespace mg::orch::sentence {
@@ -50,6 +51,31 @@ Status refuseBefore(ws::WorkspaceService& service, const Run& run, const char* s
     for (const auto& s : run.steps.asArray())
         if (s["step"].asString() == step) return Status::fail("proof_e.step_done", std::string("this run already sent its ") + step + "; start a new run");
     if (run.sends >= kMaxSends) return Status::fail("proof_e.send_limit", "this run has used its " + std::to_string(kMaxSends) + " sends");
+    return okStatus();
+}
+
+// MG-4447: whether a whole new song of this run could be stored on its own draft line, asked of the workspace service
+// with a stand-in (an empty song by the run's writer) that is staged and never written. Asked before Write's request is
+// shown and again right before it is sent, so a store that would be refused costs no request.
+Status canStoreSong(ws::WorkspaceService& service, const Run& run) {
+    auto head = service.snapshot(run.branch);
+    if (!head.ok()) return head.error();
+    Composition standIn;
+    standIn.metadata[ws::chartproj::kWriterKey] = run.backend;
+    auto env = ws::envelopeFromScore(std::move(standIn));
+    if (!env.ok()) return env.error();
+    ws::ChangeRequest req;
+    req.branch = run.branch;
+    req.baseToken = head.value().token.str();
+    req.proposed = std::move(env).take();
+    req.kind = ws::ChangeKind::AgentPatch;
+    req.reason = "MG Chart import (proof E writer, run " + run.id + ")";
+    req.scope = "song";
+    req.ownRun = run.id;
+    auto staged = service.stage(req, ws::Actor::agent("writer"));
+    if (!staged.ok())
+        return Status::fail(staged.error().code, "the AI's song could not be stored on this run's draft line (" + staged.error().message +
+                                                     "); nothing was sent");
     return okStatus();
 }
 
@@ -161,7 +187,7 @@ Result<Run> startRun(ws::WorkspaceService& service, std::string backend, bool mo
     run.branch = "brief/" + run.id;
     run.backend = std::move(backend);
     run.mock = mock;
-    auto b = service.createBranch(run.branch, ws::BranchKind::Draft, "main", person);
+    auto b = service.createRunBranch(run.branch, "main", run.id, person);  // MG-4447: marked as this run's own line
     if (!b.ok()) return b.error();
     return run;
 }
@@ -213,6 +239,7 @@ Result<PreparedSend> prepareWrite(ws::WorkspaceService& service, const Run& run,
         return R::fail("brief.unresolved", "the brief has unresolved values (" + first.field + ": " + first.reason + "); resolve them before Write");
     }
     if (auto st = refuseBefore(service, run, "write"); !st.ok()) return st.error();
+    if (auto st = canStoreSong(service, run); !st.ok()) return st.error();  // MG-4447: before the request is shown
     ai::verbs::VerbInput in;
     in.verb = ai::verbs::Verb::Create;
     in.sentence = approved.sentence;
@@ -241,6 +268,7 @@ Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& 
     auto prof = br::findProfile(approved.profile);
     if (!prof.ok()) return prof.error();
     run.dialect = prof.value().dialect;
+    if (auto st = canStoreSong(service, run); !st.ok()) return st.error();  // MG-4447: again right before the send
     auto reply = sendOnce(service, run, send, backend, transport, ai::verbs::kRouteLimitBytes);
     if (!reply.ok()) {
         endRun(service, run);
@@ -280,6 +308,7 @@ Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& 
         req.kind = ws::ChangeKind::AgentPatch;
         req.reason = "MG Chart import (proof E writer, run " + run.id + ")";
         req.scope = "song";
+        req.ownRun = run.id;  // MG-4447: the run's own song on its own draft line
         return service.commit(req, ws::Actor::agent("writer"));
     }();
     if (!imp.ok()) {
