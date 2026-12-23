@@ -43,7 +43,7 @@
 ## Phase 6: Polish
 
 - [X] T013 docs/cli/README.md: add the three new codes where the import and validate codes are listed
-- [ ] T014 After the combined build: the committed-plan lists of SC-004 (every `tests/fixtures/**/*.mgl`: `mgl compile --out x.mid`, then `validate x.mid`; base programs of fb5dd0b012 and this build) into checks/committed-plans.md
+- [ ] T014 After the combined build: the committed-plan lists of SC-004 (every `tests/fixtures/**/*.mgl`: `mgl compile --out x.mid`, then `validate x.mid`; base programs of fb5dd0b012 and this build) into checks/committed-plans.md. Before: done, raw lists in C:/GIT/MidiGenesis-tmp/committed-plans-4163/ (before-fb5dd0b012.tsv, later-5a4c65af3e.tsv). After: open, waits for a run of run.sh and run.sh --compare from that folder
 
 ## Dependencies
 
