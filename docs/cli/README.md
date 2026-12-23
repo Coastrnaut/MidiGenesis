@@ -1023,6 +1023,14 @@ either, the cell is uncertain and the run stops with `factory.io`.
 `stream.jsonl` grows while Claude Code answers, so a long song can be followed. Each time Claude Code goes on after the output limit,
 `events.log` gets a line `continuation` with its number and time.
 
+A send that writes nothing (MG-4200). When Claude Code has written nothing at all for 5 minutes since its start, the run prints one line,
+`events.log` gets a line `no_output`, and `factory status` shows the time without output in the cell's line (`--json`: `no_output_seconds`).
+At the first output after that the run prints one more line, `events.log` gets a line `first_output`, and the status no longer shows it.
+Text on the error channel is not output. The message changes nothing: the program is not stopped before the time limit, no exit code
+changes and nothing is sent again by itself, because the request may have gone out. You can wait, or end that one Claude Code program
+yourself; the run then records how the send ended, and only `factory rerun --cell N` sends the song again. The `STOP` file prevents new
+sends; it does not end a running one.
+
 A send the runner is still making (MG-3772). While a live runner holds `runner.lock` (the rule above: on this host its
 process with the same start time and a fresh heartbeat; on another host a fresh heartbeat; an unreadable lock counts as
 held), `status`, `watch`, `status --attention` and the runner's own `status.tsv` show a cell whose latest attempt is

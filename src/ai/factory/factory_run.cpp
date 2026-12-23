@@ -8,7 +8,9 @@
 #include <atomic>
 #include <ctime>
 #include <map>
+#include <optional>
 #include <set>
+#include <sstream>
 #include <mutex>
 #include <thread>
 #include <chrono>
@@ -588,6 +590,23 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
     return out;
 }
 
+// MG-4200: the attempts (cell, attempt) whose last word in events.log is that nothing has come. An unreadable log names none.
+static std::set<std::pair<int, int>> silentSends(const fs::path& runDir) {
+    std::set<std::pair<int, int>> silent;
+    const auto log = platform::readLimited(runDir / "events.log", std::size_t{64} << 20);
+    if (!log.ok()) return silent;
+    std::istringstream lines(log.value());
+    for (std::string line; std::getline(lines, line);) {
+        std::istringstream row(line);
+        std::string time, kind, cell, attempt;
+        if (!std::getline(row, time, '\t') || !std::getline(row, kind, '\t') || !std::getline(row, cell, '\t') || !std::getline(row, attempt, '\t')) continue;
+        const std::pair<int, int> key{std::atoi(cell.c_str()), std::atoi(attempt.c_str())};
+        if (kind == "no_output") silent.insert(key);
+        if (kind == "first_output") silent.erase(key);
+    }
+    return silent;
+}
+
 Result<Json> runStatus(const fs::path& runDir, std::int64_t now, const Liveness& live) {
     if (now == 0) now = systemNow();
     const bool runnerLive = runnerAlive(runDir, now, live).value_or(false);
@@ -596,6 +615,7 @@ Result<Json> runStatus(const fs::path& runDir, std::int64_t now, const Liveness&
     Json st = loadJson(runDir / "status.json").value_or(Json::object());
     JsonArray cells;
     std::map<std::string, int> counts;
+    std::optional<std::set<std::pair<int, int>>> silent;  // MG-4200: read once, and only when a send is running
     for (const auto& s : states.value()) {
         ++counts[s.cls == "safety_stop" ? std::string("refused") : s.state];  // MG-4119 FR-013
         if (s.safetyStop) ++counts["safety_stopped"];  // research 2026-12-22: every such cell counts as stopped once
@@ -609,6 +629,19 @@ Result<Json> runStatus(const fs::path& runDir, std::int64_t now, const Liveness&
         else if (s.attempt > 0)  // MG-4119 FR-010: an older record of a safety stop is named, never rewritten
             if (const std::string old = safetyStopOf(runDir, s.number); !old.empty())
                 line["note"] = Json("cell " + std::to_string(s.number) + ": a safety stop recorded under an older name (" + old + ")");
+        if (s.cls == "live") {  // MG-4200: a running send that has written nothing yet
+            if (!silent) silent = silentSends(runDir);
+            const auto rec = loadJson(attemptDir(runDir, s.number, s.attempt) / "record.json");
+            const std::int64_t seconds = rec ? now - (*rec)["started_at"].asInt(now) : 0;
+            // Both must say it: the entry, and the stored answer without a byte. When only the later entry could not be written, the song shows.
+            std::error_code none;
+            const auto stored = fs::file_size(attemptDir(runDir, s.number, s.attempt) / "stream.jsonl", none);
+            if (silent->count({s.number, s.attempt}) && seconds >= kNoOutputSeconds && (none || stored == 0)) {
+                line["no_output_seconds"] = Json(seconds);
+                line["note"] = Json("no output for " + std::to_string(seconds / 60) +
+                                    " min since the start; the request may have gone out; nothing is sent again by itself");
+            }
+        }
         cells.push_back(std::move(line));
     }
     JsonObject c;
@@ -717,12 +750,16 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     std::mutex beatMutex;
     std::condition_variable beatCv;
     bool beatStop = false;
+    std::mutex owedMutex;
+    std::vector<std::function<bool()>> owed;  // MG-4200: "first_output" entries that could not be written; tried again at every heartbeat
     std::thread beat([&] {
         std::unique_lock<std::mutex> lk(beatMutex);
         while (!beatCv.wait_for(lk, std::chrono::seconds(std::max(1, opt.heartbeatSeconds)), [&] { return beatStop; })) {
             if (superseded) break;
             if (!heartbeatRunnerLock(run, now(), owner).ok()) { superseded = true; break; }  // FR-002: never rewrite another's lock
             (void)writeStatusTsv(run, true);
+            std::lock_guard<std::mutex> lock(owedMutex);
+            owed.erase(std::remove_if(owed.begin(), owed.end(), [](const auto& write) { return write(); }), owed.end());
         }
     });
     struct StopBeat {
@@ -947,6 +984,24 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (!sender) sender = rt.makeSender();
             sender->onContinuation = [&, attempt, number = cell->number](int n) {  // MG-3930
                 appendEvent(run, now(), "continuation", number, attempt, "sending", "continuation " + std::to_string(n));
+            };
+            sender->onNoOutput = [&, attempt, started, number = cell->number](bool outputCame) {  // MG-4200: it only tells
+                const std::int64_t t = now(), seconds = std::max<std::int64_t>(0, t - started);
+                const std::string minutes = std::to_string(seconds / 60), who = "cell " + std::to_string(number) + ": ";
+                if (outputCame) {
+                    const auto write = [&run, t, number, attempt, seconds] { return appendEvent(run, t, "first_output", number, attempt, "sending", std::to_string(seconds)); };
+                    if (!write()) {
+                        std::lock_guard<std::mutex> later(owedMutex);
+                        owed.push_back(write);
+                    }
+                } else {
+                    appendEvent(run, t, "no_output", number, attempt, "sending", "factory.no_output");
+                }
+                std::lock_guard<std::mutex> lock(m);
+                if (opt.print)
+                    opt.print(outputCame ? who + "output has come, " + minutes + " min after the start."
+                                         : who + "Claude Code has written nothing for " + minutes +
+                                               " min since its start. The request may have gone out; nothing is sent again by itself.");
             };
             SendOutcome out = sender->send(requestFor(arm, texts[cell->number], systems.count(cell->number) ? systems.at(cell->number) : std::string()), dir);
             const StreamFacts facts = out.facts ? *out.facts : streamFacts(out.rawStream);  // MG-3912

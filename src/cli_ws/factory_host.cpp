@@ -70,6 +70,13 @@ mg::cli::HostRoutes factoryHostRoutes() {
                     return R::fail("cli.usage", "--fake-wall-limit-ms is a number of milliseconds");
                 }
             }
+            if (const auto t = opt.find("--fake-no-output-ms"); t != opt.end()) {  // MG-4200: the same seam for the silent start
+                try {
+                    f.noOutputMs = std::clamp(std::stoi(t->second), 100, 600000);
+                } catch (...) {
+                    return R::fail("cli.usage", "--fake-no-output-ms is a number of milliseconds");
+                }
+            }
         } else {
             auto given = opt.find("--claude");
             auto prog = CliStudioRoute::findProgram(given == opt.end() ? QString() : QString::fromStdString(given->second));
