@@ -149,6 +149,10 @@ public:
     // the GUI thread; cancel() may be called from another thread.
     CliSendOutcome send(const CliSendPreview& p, const std::optional<mg::ai::UsageReading>& reading);
     void cancel();
+    // MG-4227: Offline ends the running send. A complete answer that arrived is kept as the result (cancel(), the person's
+    // own Stop, leaves it unused); otherwise the send reports net.offline and that it may be charged. send() calls it itself
+    // when the Offline check says so while Claude Code runs; the Models panel calls it at once.
+    void stopForOffline();
     bool sending() const { return sending_.load(); }
 
     // ---- MG-3662: automatic usage reader ----
@@ -242,6 +246,7 @@ private:
     std::int64_t nextUsageReadDue_ = 0;  // MG-3910
     std::function<mg::ai::EnvMap()> noProgramEnv_;  // test seam, see setNoProgramEnvironmentSource
     std::atomic<bool> sending_{false};
+    std::atomic<bool> offlineStop_{false};  // MG-4227: Offline stopped the running send
     std::mutex m_;
     std::shared_ptr<mg::ai::ModelProvider> current_;
     std::function<bool()> offline_;  // MG-4104
