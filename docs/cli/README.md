@@ -2853,9 +2853,13 @@ import):
 - **Sections and chords** (MG-1602): markers become sections. When a file names none, `midigenesis_ws import --estimate` and the check box
   "Estimate sections and chords" in the Studio's "Develop an idea" panel fill in a guess. Guessed chords are marked as estimated until you set
   their symbol. When nothing can be guessed, `import.not_estimated` says why. The guess is a starting point; how often it is right has not been measured.
-- **Checks you can see** (MG-4163): `midigenesis validate` prints these import notes as `note [code] message` (nothing was lost):
-  `import.track_split_by_channel` when one track of a format 1 or 2 file plays on more than one channel and became one part per channel,
-  and `import.tempo_inside_bar` when a tempo change is not on a bar line (it stays at its tick). It also warns
+- **Checks you can see** (MG-4163): `midigenesis validate` prints two import notes as `note [code] message`, because nothing was
+  lost: `import.track_split_by_channel` when one track of a format 1 or 2 file plays on more than one channel and became one part per
+  channel, and `import.tempo_inside_bar` when a tempo change is not on a bar line (it stays at its tick). Every other line keeps its
+  `warning` label, also `import.tracks_left_out`, `import.bytes_left_out` and `import.release_velocity`, which report a loss. Losses come
+  first, and several tempo notes are one line with their number and the first place (`40 tempo changes are inside a bar and kept at
+  their ticks; the first: ...`); the full list stays in the report. The Studio's import message counts only warnings, names the
+  losses first and the tempo notes in one sentence. `validate` also warns
   `score.overlap_across_tracks` when two tracks on one channel (not channel 10, not muted) hold the same key at once: in the file the
   first note-off ends both. `midigenesis adherence --findings` reports `form.extra_bars` also for a note that starts in time but rings
   more than one bar past the requested length.
