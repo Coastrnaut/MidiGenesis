@@ -134,7 +134,7 @@ rounds; nobody has listened yet. It changes the method as follows.
    - **S1 and S2 become one stage, "plan with hook".** The chords under the motifs fix the loops, so the harmony and
      the hook are written together. Qwen's alternative hooks come afterwards, against the fixed loop.
    - **New S1.5: an offline lint (a check of the plan text) before any compile.** It checks:
-     - role gate ranges (the pitches each role may use): BASS from E1, ARPEGGIO up to C7, LEAD and PAD 36..96, set by role and not by PROGRAM;
+     - role gate ranges (the pitches each role may use): BASS from E1, ARPEGGIO up to C7, LEAD and PAD 36..96, set by role in that pilot. Since MG-618 the range comes from PROGRAM when it is a listed instrument of the role, else from the role;
      - engine register minimums: `gv_*` need 24 semitones, accompaniment engines more than an octave, `bi_*` 15;
      - one sustained harmony part per register band per section;
      - theme length equals the loop, bar sums, and no bar-line crossings;
@@ -142,7 +142,7 @@ rounds; nobody has listened yet. It changes the method as follows.
 
      Half of P0's failures were of these kinds, which a fixed rule can find.
 2. **Guards and variants:**
-   - **Melody guards are measured over all lead tracks merged.** `analyze` reads only the first LEAD track (EP-20).
+   - **Melody guards are measured over all lead tracks merged.** At the time of the pilot `analyze` read only the first LEAD track (EP-20); since MG-617 it merges them.
    - The stepwise ceiling of 0.75 is a soft alarm.
    - **S3 variants are spent on hook and engine options, not seeds.** Once hooks are written, the guards give the
      same values on every seed.

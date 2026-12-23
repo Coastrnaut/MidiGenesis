@@ -1,8 +1,8 @@
 # Songwriter guide for an AI using MidiGenesis (lab draft)
 
 Research draft, 2026-12-02; reviewed 2026-12-09 against build 3190b5597, the frozen build of feature MG-769. It sums up the
-lab trials in this folder. These are lab rules, not product documentation. Every rule cites the lab evidence it
-comes from. That evidence is metric values only: nobody has listened to the trial songs, so no rule here is a
+lab trials in this folder. These are lab rules, not product documentation. The source of each rule, or that it has
+none, is listed in [one table](research-review-audit/small-remainders-1223.md). The lab evidence is metric values only: nobody has listened to the trial songs, so no rule here is a
 proven quality gain. Metrics are guards (they warn of a fault), not goals. Special terms are explained in the [list at the end](#short-forms-and-terms).
 
 ## The loop
@@ -49,8 +49,8 @@ proven quality gain. Metrics are guards (they warn of a fault), not goals. Speci
 - Contrast comes from harmony, register and density (how many notes) between sections. `ENERGY a TO b` scales the velocity (loudness value) of
   every note in the section along the ramp (0.5 is neutral). `TENSION` shapes engine notes: their dynamics, and a share of
   tension or stable tones. `CADENCE` (a closing chord step) shapes the engine notes of its bar. `DEVELOPMENT` changes every second
-  statement of a theme. `VARIATION` moves engine notes to neighbouring chord tones. `VOICING` is recorded only
-  (`mgl.compile.no_effect`). See [docs/mgl/grammar.md](../mgl/grammar.md). The lab trials predate these changes
+  statement of a theme. `VARIATION` moves engine notes to neighbouring chord tones. `VOICING` reshapes the chords of engine
+  tracks that play chords (at build 3190b5597 it was only recorded). See [docs/mgl/grammar.md](../mgl/grammar.md). The lab trials predate these changes
   and did not measure them.
 
 ## Melody
@@ -85,7 +85,7 @@ proven quality gain. Metrics are guards (they warn of a fault), not goals. Speci
 
 ## Arrangement and registers
 
-- Plan registers for the whole mix, not part by part. This synthwave layout cut clashes from 0.68 to 0.11:
+- Plan registers for the whole mix, not part by part. This synthwave layout cut clashes from 0.66 to 0.11:
   bass A1..A2, pad and chords C3..G4, lead C4..C6, arpeggio A5..A6.
 - Accompaniment engines need a register of at least an octave (`gen.bad_range`). Texture engines (`at_*`) such as
   `at_ostinato_development` need at least 24 semitones (`accompaniment.infeasible`), and so do the groove engines
@@ -143,7 +143,7 @@ was accepted.
 | **Do not expect role tools to finish more full songs.** With tools 33 of 40 songs finished, without tools 32 of 40. This says nothing about how the songs sound. | Lane O: [exploratory-closeouts.md](research-review-audit/lanes/exploratory-closeouts.md) Section 2 |
 
 Still open:
-- Whether 12 tool turns are better than 6: study T1b has no reported result here yet.
+- Whether 12 tool turns give better songs than 6. In study T1b more plans were accepted with 12 (60 of 60 against 52 of 60, medium effort) at a similar cost per accepted plan; nobody compared the songs.
 - Whether role answers should get 1,500 tokens instead of 400. Study T2 stopped after 6 of 24 blocks on an unfrozen
   build. Fewer role answers failed at 1,500 (the failed share was 0.45 lower, 90% interval 0.32 to 0.58). But the study's
   own rule for recommending it was not met ([t2-analysis.md](research-review-audit/agents-1210b/t2-result/t2-analysis.md),

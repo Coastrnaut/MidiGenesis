@@ -276,3 +276,11 @@ Because of this check I opened `rp031-report-v2.md`, which I had not read before
 - The 70 places that `code_lines.py` marks "look" were not read again here.
 - The texts of the memory notes and the second-person check of the lane closeouts.
 - Whether engineering changed an id after the ledger copy of 06:52 today.
+
+## Second reading by the research lead (2026-12-23, 08:59 EST)
+
+- **Applied:** the eight sentences in the two guides and the eleven rows of the backlog.
+- **Decided:** RP-224's rest is closed: dated records cited by line number gain little from a rewrite. RP-486 is closed without another four-lens review: both papers were read from start to end again today (`fresh-read-1223.md`).
+- **Repeated by me:** that `integrate.py` changes no file on the unchanged tree (RP-269). The other checks were read, not repeated.
+- **RP-735:** the licence notes are the new item RP-791. **RP-415:** the three published worked examples stay research's part.
+- Tasks A to D go to engineering.
