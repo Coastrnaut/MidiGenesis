@@ -225459,9 +225459,229 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4220",
+      "name": "A read-only check lists finished songs whose TEMPO is the felt number",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4204"
+      ],
+      "slug": "mg-4220-finished-songs-with-the-felt-tempo-are-listed",
+      "spec_path": "specs/4220-mg-4220-finished-songs-with-the-felt-tempo-are-listed",
+      "scope": "Songs in 6/8, 12/8 or 9/8 made before MG-4204 can hold the felt tempo as TEMPO and then play at two thirds of the asked speed (21 of 43 in research's sample; about 95 more expected in the batch of 2026-12-22). factory post remarks only new songs, and factory reprove repeats only a stored remark",
+      "acceptance": "AC-1: over a folder of finished or filed songs, made with older builds too, the check lists each song whose TEMPO is the felt number of its request, with metre, felt tempo, written tempo and the value times 1.5 [planted: a song with the felt number and one with the right one] | AC-2: a song without a readable request is listed as unknown, never as right | AC-3: no song, record or MIDI file changes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T02:38:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4221",
+      "name": "When two hits of one drum meet on a step, the louder one stays",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4221-louder-of-two-meeting-drum-hits-stays",
+      "spec_path": "specs/4221-mg-4221-louder-of-two-meeting-drum-hits-stays",
+      "scope": "soundingGroups in src/mgl/chart_smf.cpp sorts by start after the small random timing shift and keeps the later hit, so a soft hit can replace a loud one: 26 snare hits in 10 of 520 finished songs. Repeated by research on build 1996e5c352, 2026-12-22 (docs/lab/research-review-audit/song-faults-all.md on research/paper)",
+      "acceptance": "AC-1: under a new chart version or setting, two hits of the same drum on the same written step leave the louder one, in either order of the lines and for any SEED [planted: today's rule] | AC-2: every existing chart keeps its MIDI bytes without that setting | AC-3: chart check remarks each step where a softer hit replaced a louder one, for existing charts too, with the lines of both hits | AC-4: song sheets and frozen hashes stay as they are; the new setting is used only when Music asks for it",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T02:38:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4222",
+      "name": "A mute that silences a whole pattern line is named",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4222-mute-that-empties-a-line-is-remarked",
+      "spec_path": "specs/4222-mg-4222-mute-that-empties-a-line-is-remarked",
+      "scope": "mute KIT silences all seven drum tracks, CONGA and PERC too, as documented; nothing says so when a whole line of notes disappears (three finished songs lose percussion). Repeated by research on build 1996e5c352, 2026-12-22 (docs/lab/research-review-audit/song-faults-all.md on research/paper)",
+      "acceptance": "AC-1: chart check and factory post remark each mute that removes every note of a pattern line, with section, line and lane [planted: silent] | AC-2: a mute that leaves some notes of the line gives no remark | AC-3: MIDI, state and exit code stay as today",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T02:38:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4223",
+      "name": "The studio's handed-over task starts through the one launch step, which checks consent itself",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2518"
+      ],
+      "slug": "mg-4223-studio-continuation-uses-the-one-launch-step",
+      "spec_path": "specs/4223-mg-4223-studio-continuation-uses-the-one-launch-step",
+      "scope": "No product caller uses launchAssignedTask; the studio's session continuation still runs its own path, and the launch step takes consent as a flag from its caller",
+      "acceptance": "AC-1: continuing a handed-over task in the studio window goes through launchAssignedTask, and its result names the new provider and the approved scope [planted: today's own path] | AC-2: the launch step reads the recorded consent itself and refuses without it, whatever the caller says | AC-3: a finished task is not started again",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T02:38:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "gap carried from the converge table of MG-2518"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4224",
+      "name": "Stopping a critique inside a round's evaluation writes no round record",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2725"
+      ],
+      "slug": "mg-4224-critique-stop-inside-a-round",
+      "spec_path": "specs/4224-mg-4224-critique-stop-inside-a-round",
+      "scope": "Cancel is observed only between rounds, so a stopped round can still write its record; a round with more than 64 changed notes has no test",
+      "acceptance": "AC-1: a stop during a round's evaluation ends it and writes no record for that round; a paid answer that has arrived is kept [planted: today's check between rounds] | AC-2: a round with more than 64 changed notes keeps a right count and difference",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T02:38:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "gap carried from the converge table of MG-2725"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4225",
+      "name": "The studio window acknowledges a mute during generation and offers the check after an uncertain call",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2725"
+      ],
+      "slug": "mg-4225-critique-window-acknowledges-mute-and-verify",
+      "spec_path": "specs/4225-mg-4225-critique-window-acknowledges-mute-and-verify",
+      "scope": "The command-line part exists; the window part was split off",
+      "acceptance": "AC-1: a mute pressed during generation changes the button state within 100 ms [planted: blocked until the reply] | AC-2: after an uncertain call the window offers the state check and sends nothing again by itself",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T02:38:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "gap carried from the converge table of MG-2725"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4226",
+      "name": "A local network model server named by host name is treated and warned about like one named by address",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2334"
+      ],
+      "slug": "mg-4226-lan-model-servers-named-by-host-name",
+      "spec_path": "specs/4226-mg-4226-lan-model-servers-named-by-host-name",
+      "scope": "A server such as lan-box.local isn't recognised as another computer on the network, and the consent dialog has no line of its own for it. The table of mismatched pairs of SC-003 is not driven through the send path",
+      "acceptance": "AC-1: a host name that resolves to a private address gets the same consent and the same warning as the address itself, and only the checked address is connected [planted: today's reading] | AC-2: a name that resolves to a public address is refused as a local server | AC-3: the six mismatched pairs are refused on the send path with no bytes sent | AC-4: no name is looked up before the person starts the connection",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T02:38:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "gap carried from the converge table of MG-2334"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4227",
+      "name": "A studio tool loop follows a change of the network setting while it runs",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2335"
+      ],
+      "slug": "mg-4227-studio-chains-read-the-live-network-setting",
+      "spec_path": "specs/4227-mg-4227-studio-chains-read-the-live-network-setting",
+      "scope": "No product caller supplies the live network source (src/gui/ai_connection.cpp, mainwindow.cpp), so a person who switches to Offline during a studio tool loop may still be judged by the setting at its start. Check first what MG-4105 already covers",
+      "acceptance": "AC-1: switching to Offline during a studio tool loop refuses the next send of that loop, tested through the window with a stand-in [planted: the setting read once] | AC-2: the Claude, batch, model list and retry routes each have such a test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T02:38:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "gap carried from the converge table of MG-2335"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-23T02:27:45+00:00",
+  "updated_utc": "2026-12-23T02:39:29+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -225737,7 +225957,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2933,
+    "count": 2941,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

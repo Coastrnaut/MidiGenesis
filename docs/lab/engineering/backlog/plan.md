@@ -12319,3 +12319,35 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-4219 — The score export report counts the note lengths it rounded
 
 **Dependency:** none. **Spec slug:** mg-4219-export-report-names-rounded-lengths. **Scope:** Lengths rounded to the nearest 1/32 have no item in the export report (30,601 in 54 songs), though score-check lists them. Repeated by research on build 1996e5c352, 2026-12-22 (docs/lab/research-review-audit/rp318-rp490-musicxml-and-schemas.md on research/paper). **Acceptance:** AC-1: the report gives the number of rounded lengths and the largest change, per track, and the number equals what score-check lists [planted: today's report] | AC-2: a score without rounding has no such line.
+
+#### MG-4220 — A read-only check lists finished songs whose TEMPO is the felt number
+
+**Dependency:** MG-4204. **Spec slug:** mg-4220-finished-songs-with-the-felt-tempo-are-listed. **Scope:** Songs in 6/8, 12/8 or 9/8 made before MG-4204 can hold the felt tempo as TEMPO and then play at two thirds of the asked speed (21 of 43 in research's sample; about 95 more expected in the batch of 2026-12-22). factory post remarks only new songs, and factory reprove repeats only a stored remark. **Acceptance:** AC-1: over a folder of finished or filed songs, made with older builds too, the check lists each song whose TEMPO is the felt number of its request, with metre, felt tempo, written tempo and the value times 1.5 [planted: a song with the felt number and one with the right one] | AC-2: a song without a readable request is listed as unknown, never as right | AC-3: no song, record or MIDI file changes.
+
+#### MG-4221 — When two hits of one drum meet on a step, the louder one stays
+
+**Dependency:** none. **Spec slug:** mg-4221-louder-of-two-meeting-drum-hits-stays. **Scope:** soundingGroups in src/mgl/chart_smf.cpp sorts by start after the small random timing shift and keeps the later hit, so a soft hit can replace a loud one: 26 snare hits in 10 of 520 finished songs. Repeated by research on build 1996e5c352, 2026-12-22 (docs/lab/research-review-audit/song-faults-all.md on research/paper). **Acceptance:** AC-1: under a new chart version or setting, two hits of the same drum on the same written step leave the louder one, in either order of the lines and for any SEED [planted: today's rule] | AC-2: every existing chart keeps its MIDI bytes without that setting | AC-3: chart check remarks each step where a softer hit replaced a louder one, for existing charts too, with the lines of both hits | AC-4: song sheets and frozen hashes stay as they are; the new setting is used only when Music asks for it.
+
+#### MG-4222 — A mute that silences a whole pattern line is named
+
+**Dependency:** none. **Spec slug:** mg-4222-mute-that-empties-a-line-is-remarked. **Scope:** mute KIT silences all seven drum tracks, CONGA and PERC too, as documented; nothing says so when a whole line of notes disappears (three finished songs lose percussion). Repeated by research on build 1996e5c352, 2026-12-22 (docs/lab/research-review-audit/song-faults-all.md on research/paper). **Acceptance:** AC-1: chart check and factory post remark each mute that removes every note of a pattern line, with section, line and lane [planted: silent] | AC-2: a mute that leaves some notes of the line gives no remark | AC-3: MIDI, state and exit code stay as today.
+
+#### MG-4223 — The studio's handed-over task starts through the one launch step, which checks consent itself
+
+**Dependency:** MG-2518. **Spec slug:** mg-4223-studio-continuation-uses-the-one-launch-step. **Scope:** No product caller uses launchAssignedTask; the studio's session continuation still runs its own path, and the launch step takes consent as a flag from its caller. **Acceptance:** AC-1: continuing a handed-over task in the studio window goes through launchAssignedTask, and its result names the new provider and the approved scope [planted: today's own path] | AC-2: the launch step reads the recorded consent itself and refuses without it, whatever the caller says | AC-3: a finished task is not started again.
+
+#### MG-4224 — Stopping a critique inside a round's evaluation writes no round record
+
+**Dependency:** MG-2725. **Spec slug:** mg-4224-critique-stop-inside-a-round. **Scope:** Cancel is observed only between rounds, so a stopped round can still write its record; a round with more than 64 changed notes has no test. **Acceptance:** AC-1: a stop during a round's evaluation ends it and writes no record for that round; a paid answer that has arrived is kept [planted: today's check between rounds] | AC-2: a round with more than 64 changed notes keeps a right count and difference.
+
+#### MG-4225 — The studio window acknowledges a mute during generation and offers the check after an uncertain call
+
+**Dependency:** MG-2725. **Spec slug:** mg-4225-critique-window-acknowledges-mute-and-verify. **Scope:** The command-line part exists; the window part was split off. **Acceptance:** AC-1: a mute pressed during generation changes the button state within 100 ms [planted: blocked until the reply] | AC-2: after an uncertain call the window offers the state check and sends nothing again by itself.
+
+#### MG-4226 — A local network model server named by host name is treated and warned about like one named by address
+
+**Dependency:** MG-2334. **Spec slug:** mg-4226-lan-model-servers-named-by-host-name. **Scope:** A server such as lan-box.local isn't recognised as another computer on the network, and the consent dialog has no line of its own for it. The table of mismatched pairs of SC-003 is not driven through the send path. **Acceptance:** AC-1: a host name that resolves to a private address gets the same consent and the same warning as the address itself, and only the checked address is connected [planted: today's reading] | AC-2: a name that resolves to a public address is refused as a local server | AC-3: the six mismatched pairs are refused on the send path with no bytes sent | AC-4: no name is looked up before the person starts the connection.
+
+#### MG-4227 — A studio tool loop follows a change of the network setting while it runs
+
+**Dependency:** MG-2335. **Spec slug:** mg-4227-studio-chains-read-the-live-network-setting. **Scope:** No product caller supplies the live network source (src/gui/ai_connection.cpp, mainwindow.cpp), so a person who switches to Offline during a studio tool loop may still be judged by the setting at its start. Check first what MG-4105 already covers. **Acceptance:** AC-1: switching to Offline during a studio tool loop refuses the next send of that loop, tested through the window with a stand-in [planted: the setting read once] | AC-2: the Claude, batch, model list and retry routes each have such a test.
