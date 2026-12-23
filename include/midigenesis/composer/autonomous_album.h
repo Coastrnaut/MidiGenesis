@@ -96,6 +96,9 @@ struct AlbumRepair {
 struct AlbumStored {
     std::string token;         // "a<number>-<hash>"
     std::uint64_t number = 0;  // 1, 2, ...
+    // MG-4154 (research reading 2): one line per track whose song values the album cannot hold, so they were not stored
+    // (the album lists them from the song). JSON album.notes, only when there is one.
+    std::vector<std::string> notes;
 };
 
 // MG-4262: a track that ended the run without a song, and why its last song loop stopped.

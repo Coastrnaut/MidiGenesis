@@ -7,6 +7,7 @@
 #include <QSettings>
 
 #include "midigenesis/ai/privacy_summary.h"
+#include "midigenesis/ai/send_rights.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/utc_time.h"
 
@@ -149,8 +150,30 @@ void ConsentStore::revokeAll() {
     for (const auto& k : keys) notify(k);
 }
 
-bool ConsentStore::songGrant(mg::ws::WorkspaceService& song, const QString& scope) {
-    auto g = mg::ws::findSongConsent(*shared_, song, scope.toStdString(), !song.readOnly(), mg::ws::utcNow());
+bool ConsentStore::songGrant(mg::ws::WorkspaceService& song, const QString& scope, const QString& songFolder) {
+    if (songFolder.isEmpty()) {  // MG-4218: the folder is required (an empty place would match a copy)
+        lastError_ = QStringLiteral("ws.consent.place_required");
+        return false;
+    }
+    auto place = mg::ws::songPlaceOf(songFolder.toUtf8().toStdString());  // MG-4218
+    if (!place.ok()) {
+        lastError_ = QString::fromStdString(place.error().code);
+        return false;
+    }
+    if (!place.value().known()) {  // a folder without the song's database file has no place
+        lastError_ = QStringLiteral("ws.consent.place_required");
+        return false;
+    }
+    auto g = mg::ws::findSongConsent(*shared_, song, scope.toStdString(), !song.readOnly(), mg::ws::utcNow(), place.value());
+    if (!g.ok()) {
+        lastError_ = QString::fromStdString(g.error().code);
+        return false;
+    }
+    return g.value().has_value();
+}
+
+bool ConsentStore::songGrantInMemory(mg::ws::WorkspaceService& song, const QString& scope) {
+    auto g = mg::ws::findSongConsent(*shared_, song, scope.toStdString(), !song.readOnly(), mg::ws::utcNow(), {});
     if (!g.ok()) {
         lastError_ = QString::fromStdString(g.error().code);
         return false;
@@ -188,6 +211,11 @@ mg::ai::StructuredResponse ConsentGatedProvider::send(const mg::ai::StructuredRe
     using namespace mg::ai;
     if (alwaysRequire_ || inner_.capabilities().requiresConsent) {
         if (revoked_) return failedResponse(inner_, makeFailure(FailureKind::ConsentRequired, "consent.revoked", "consent was revoked; nothing was sent"));
+        // MG-4036: a network grant is never a rights confirmation; imported material needs its song's confirmation.
+        if (!sendrights::checkRequest(req.material).ok())
+            return failedResponse(inner_, makeFailure(FailureKind::ConsentRequired, "consent.rights_required",
+                                                      "you have not confirmed you may send this imported song to " +
+                                                          request_.destination.toStdString() + "; nothing was sent"));
         if (store_.grantFor(request_) == ConsentScope::None) {
             // MG-2530: a grant exists but does not record the person's rights confirmation for this imported material.
             ConsentRequest own = request_;

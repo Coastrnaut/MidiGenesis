@@ -12,6 +12,10 @@
 // read: exit 7 studio.provider.offline, zero connections; Local only, or no stored mode: as before.
 // (8) MG-4227: Offline stored in the studio while the local model is still writing: the run ends long before its time limit,
 // says that Offline stopped it after the request had been sent, and records nothing; one request.
+// (9) MG-4036: an imported song without --send-rights-confirmed: exit 8 studio.consent.send_rights_unconfirmed, zero requests; with it one request and
+// the confirmation named in the result (planted: the flag check removed would send the first run); (10) MG-4036 AC-4:
+// the person's own song sends the same request bytes with and without --send-rights-confirmed and is never refused for
+// send rights (planted: patch planted-4036-own-w4.patch in MidiGenesis-tmp/spec-handover refuses own songs on W4).
 // Prints "studio_critique_local_ws_check: OK" on success.
 #include "mg_test_main.h"
 
@@ -299,6 +303,61 @@ MG_TEST_MAIN_ARGS(studio_critique_local_ws_check, int argc, char** argv) {
         EXPECT(server.requests.size() == before + 1 && critiques() == 2, "Offline while running: one request, nothing recorded");
         server.silent = false;
         storeStudioMode("");
+    }
+
+    // (9) MG-4036: an imported song asks for the person's rights first.
+    {
+        server.status = 200;
+        server.reason = "OK";
+        mg::Composition imported = seedSong();
+        imported.metadata["source"] = "smf-import";
+        const fs::path importedFile = scratch / "imported.mgproj";
+        const fs::path project2 = scratch / "imported-song";
+        EXPECT(mg::saveProject(mg::pathToUtf8(importedFile), imported).ok(), "write the imported song");
+        const auto imp2 = runWs(exe, {"import", QString::fromStdString(mg::pathToUtf8(importedFile)), "--into",
+                                      QString::fromStdString(mg::pathToUtf8(project2)), "--format", "mgproj", "--title", "imported"},
+                                store);
+        EXPECT(imp2.code == 0, "import the imported song " + describe(imp2));
+        const QString pj2 = QString::fromStdString(mg::pathToUtf8(project2));
+        auto args2 = [&](QStringList extra = {}) {
+            QStringList a{"studio", "critique", "run", "--provider", "local:qwen", "--endpoint", QString::fromStdString(origin), "--model", kModel,
+                          "--project", pj2, "--json"};
+            return a + extra;
+        };
+        const int before = static_cast<int>(server.requests.size());
+        const auto refused = runWs(exe, args2(), store);
+        EXPECT(refused.code == 8 && errCode(refused) == "studio.consent.send_rights_unconfirmed", "imported, no flag: exit 8 " + describe(refused));
+        EXPECT(static_cast<int>(server.requests.size()) == before, "imported, no flag: zero requests");
+        const auto sent = runWs(exe, args2({"--send-rights-confirmed"}), store);
+        EXPECT(sent.code == 0, "imported, with the flag: sent " + describe(sent));
+        EXPECT(static_cast<int>(server.requests.size()) == before + 1, "imported, with the flag: one request");
+        EXPECT(sent.env["result"]["provenance"]["send_rights"]["origin"].asString() == "smf-import", "the result names the confirmation");
+        std::printf("planted fault (the flag check removed): %s\n",
+                    refused.code == 8 && static_cast<int>(server.requests.size()) == before + 1 ? "caught" : "MISSED");
+    }
+    // (10) MG-4036 AC-4: the person's own song (no import mark). The flag is for imported songs only: the request body
+    // with it is the body without it, byte for byte, and neither run is refused for send rights.
+    {
+        server.status = 200;
+        server.reason = "OK";
+        auto bodyOf = [](const QByteArray& raw) {
+            const int at = raw.indexOf("\r\n\r\n");
+            return at < 0 ? raw : raw.mid(at + 4);
+        };
+        const int before = static_cast<int>(server.requests.size());
+        const auto plain = runWs(exe, args(origin), store);
+        EXPECT(plain.code == 0 && errCode(plain) != "studio.consent.send_rights_unconfirmed", "own song, no flag: sent " + describe(plain));
+        const auto flagged = runWs(exe, args(origin, {"--send-rights-confirmed"}), store);
+        EXPECT(flagged.code == 0, "own song, with the flag: sent " + describe(flagged));
+        EXPECT(static_cast<int>(server.requests.size()) == before + 2, "own song: one request per run");
+        if (static_cast<int>(server.requests.size()) == before + 2) {
+            const QByteArray a = bodyOf(server.requests[before]);
+            const QByteArray b = bodyOf(server.requests[before + 1]);
+            EXPECT(!a.isEmpty() && a == b, "own song: the same request bytes with and without the flag (changed requests: " +
+                                               std::to_string(a == b ? 0 : 1) + ")");
+        }
+        EXPECT(!plain.env["result"]["provenance"]["send_rights"].isObject(), "own song: no send-rights confirmation is named");
+        std::printf("W4 own song: 0 changed requests, never refused for send rights\n");
     }
 
     if (g_failures) {

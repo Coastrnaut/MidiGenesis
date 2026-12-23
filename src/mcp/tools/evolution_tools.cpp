@@ -647,6 +647,7 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
         e["revision"] = Json(cand->revision);
         e["transaction"] = Json(mgl::transactionToJson(all[idx].tx).dump());
         e["gate_passed"] = Json(all[idx].gatePassed);
+        e["gate_range_check_version"] = Json(static_cast<std::int64_t>(analysis::kRangeCheckVersion));  // MG-4139
         addHeard(e, cand->notes);
         noteEngineSwaps(e, cand->engineSwaps);
         st.push_back(std::move(e));
@@ -740,6 +741,7 @@ ToolOutcome rank(const Json& a, ToolContext& ctx) {
         e["eligible"] = Json(g.eligible);
         e["guard_findings"] = Json(stringList(g.guard.codes()));
         e["gate_passed"] = Json(g.gatePassed.value_or(false));
+        e["gate_range_check_version"] = Json(static_cast<std::int64_t>(analysis::kRangeCheckVersion));  // MG-4139
         ranked.push_back(std::move(e));
     }
     JsonArray fronts;
@@ -964,6 +966,7 @@ ToolOutcome refineRun(const Json& a, ToolContext& ctx, Composition* bestOut) {
     out["trajectory"] = Json(std::move(traj));
     out["best_guard_findings"] = Json(stringList(gs.on ? guardOf(res.best).codes() : std::vector<std::string>{}));
     out["best_gate_passed"] = Json(gateOf(res.best, lockRef).passed);
+    out["best_gate_range_check_version"] = Json(static_cast<std::int64_t>(analysis::kRangeCheckVersion));  // MG-4139
     out["guards"] = guardsBlock(gs);
     out["note"] = Json("preview on a copy; scores are weighted means of the stated objectives, not judgements of musical quality");
     if (bestOut) *bestOut = res.best;
@@ -1109,8 +1112,8 @@ void registerEvolutionTools(ToolRegistry& r) {
             "musical quality. Read only.",
             std::move(rin),
             parseS(std::string(R"({"type":"object","required":["ranked","fronts","archive","policy","guards","note"],"properties":{"guards":)") + kGuardsOut + R"(,
-              "ranked":{"type":"array","items":{"type":"object","required":["id","rank","front","boundary","dominated_by","values","unknown_objectives","eligible","guard_findings","gate_passed"],"properties":{
-                "eligible":{"type":"boolean"},"guard_findings":{"type":"array","items":{"type":"string"}},"gate_passed":{"type":"boolean"},
+              "ranked":{"type":"array","items":{"type":"object","required":["id","rank","front","boundary","dominated_by","values","unknown_objectives","eligible","guard_findings","gate_passed","gate_range_check_version"],"properties":{
+                "eligible":{"type":"boolean"},"guard_findings":{"type":"array","items":{"type":"string"}},"gate_passed":{"type":"boolean"},"gate_range_check_version":{"type":"integer","minimum":1},
                 "id":{"type":"string"},"rank":{"type":"integer"},"front":{"type":"integer"},"crowding":{"type":"number"},"boundary":{"type":"boolean"},
                 "preference":{"type":"number"},"dominated_by":{"type":"integer"},"values":{"type":"array","items":{"type":"object","required":["metric"],"properties":{
                   "metric":{"type":"string"},"value":{"type":"number"},"score":{"type":"number","minimum":0,"maximum":1},"metric_value":{"type":"number"}}}},
@@ -1179,8 +1182,8 @@ void registerEvolutionTools(ToolRegistry& r) {
             "state that adds a hard guard violation (interval entropy below 0.5, a region wider than 36 semitones) is refused; with "
             "require_gate every accepted state passes the hard gate (guards false turns the guards off). Preview only: nothing is stored.",
             std::move(fin),
-            parseS(std::string(R"({"type":"object","required":["revision","method","initial_score","best_score","proposals","accepted","rejected_by_operator","rejected_by_constraint","stop_reason","front_size","changed_notes","added_notes","removed_notes","locked_notes_unchanged","trajectory","best_guard_findings","best_gate_passed","guards","note"],"properties":{"guards":)") + kGuardsOut + R"(,
-              "best_guard_findings":{"type":"array","items":{"type":"string"}},"best_gate_passed":{"type":"boolean"},
+            parseS(std::string(R"({"type":"object","required":["revision","method","initial_score","best_score","proposals","accepted","rejected_by_operator","rejected_by_constraint","stop_reason","front_size","changed_notes","added_notes","removed_notes","locked_notes_unchanged","trajectory","best_guard_findings","best_gate_passed","best_gate_range_check_version","guards","note"],"properties":{"guards":)") + kGuardsOut + R"(,
+              "best_guard_findings":{"type":"array","items":{"type":"string"}},"best_gate_passed":{"type":"boolean"},"best_gate_range_check_version":{"type":"integer","minimum":1},
               "locked_notes_unchanged":{"type":"boolean"},
               "revision":{"type":"string"},"method":{"type":"string"},"initial_score":{"type":"number"},"best_score":{"type":"number"},"proposals":{"type":"integer"},
               "accepted":{"type":"integer"},"rejected_by_operator":{"type":"integer"},"rejected_by_constraint":{"type":"integer"},"stop_reason":{"type":"string"},
@@ -1259,9 +1262,9 @@ void registerEvolutionTools(ToolRegistry& r) {
                   "metric":{"type":"string"},"value":{"type":"number"},"score":{"type":"number","minimum":0,"maximum":1},"metric_value":{"type":"number"}}}},
                 "rejected":{"type":"string"},"rejected_gene":{"type":"integer","minimum":0},"guard_alarms":{"type":"array","items":{"type":"string"}}}}},
               "population_final":{"type":"array","items":{"type":"object","required":["id","rank","front"],"properties":{"id":{"type":"string"},"rank":{"type":"integer"},"front":{"type":"integer"}}}},
-              "stored":{"type":"array","items":{"type":"object","required":["individual","candidate_id","revision","transaction","gate_passed"],"properties":{
+              "stored":{"type":"array","items":{"type":"object","required":["individual","candidate_id","revision","transaction","gate_passed","gate_range_check_version"],"properties":{
                 "heard":{"type":"array","maxItems":20,"description":"what now sounds different and why; tell the person","items":{"type":"string"}},
-                "gate_passed":{"type":"boolean"},"individual":{"type":"string"},"candidate_id":{"type":"string","pattern":"^c_[0-9a-f]{32}$"},"revision":{"type":"string"},"transaction":{"type":"string"}}}},
+                "gate_passed":{"type":"boolean"},"gate_range_check_version":{"type":"integer","minimum":1},"individual":{"type":"string"},"candidate_id":{"type":"string","pattern":"^c_[0-9a-f]{32}$"},"revision":{"type":"string"},"transaction":{"type":"string"}}}},
               "report":{"type":"object","required":["evaluations","rejected","generations","stop_reason","budget"],"properties":{
                 "evaluations":{"type":"integer","minimum":0,"maximum":64},"rejected":{"type":"integer"},"generations":{"type":"integer"},
                 "stop_reason":{"type":"string","enum":["budget","generations","deadline"]},"budget":{"type":"object"}}},

@@ -195,7 +195,8 @@ std::string undeclaredHarmonyHint(const std::string& hint, const mgl::Document& 
 }
 
 // The kit rules (lab K4 guards) over a loaded plan; every finding names the rule, where, what was found and the fix.
-std::vector<PlanReason> kitFindings(const mgl::Document& doc, const theory::LowTuning* tuning) {
+std::vector<PlanReason> kitFindings(const mgl::Document& doc, const theory::LowTuning* tuning, int promptVersion) {
+    const bool directions = planPromptAllowsDirections(promptVersion);  // MG-3950: lint.directive.no_effect names the uses without effect
     std::vector<PlanReason> out;
     auto add = [&](const char* code, std::string where, std::string message, std::string hint) {
         addReason(out, code, std::move(where), message, hint);
@@ -221,7 +222,7 @@ std::vector<PlanReason> kitFindings(const mgl::Document& doc, const theory::LowT
         for (const auto& o : t.overrides) avoid(o.engine, at(t.loc));
         bool unrealised = t.follow.has_value() || t.variation.has_value();
         for (const auto& o : t.overrides) unrealised = unrealised || o.variation.has_value();
-        if (unrealised)
+        if (unrealised && !directions)
             add("plan.kit.unrealised", at(t.loc), "track '" + t.name + "' uses FOLLOW or VARIATION, which are recorded but not realised",
                 "create contrast with IN <SECTION> { ENGINE ...; DENSITY ...; MUTE } instead");
     }
@@ -236,7 +237,7 @@ std::vector<PlanReason> kitFindings(const mgl::Document& doc, const theory::LowT
         if (!okLength)
             add("plan.kit.section_length", at(sec.loc), "section " + sec.name + " is " + std::to_string(sec.bars) + " bars",
                 std::string("8 to 16 bars, a multiple of 4") + (edge ? " (4 allowed for an INTRO or OUTRO)" : ""));
-        if (sec.energyTo)
+        if (sec.energyTo && !directions)
             add("plan.kit.unrealised", at(sec.loc), "section " + sec.name + " uses ENERGY ... TO, which is recorded but not realised",
                 "set one ENERGY per section");
         if (sec.harmony) {
@@ -718,7 +719,7 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
             if (f.severity == mgl::Severity::Error) addReason(lintErrors, f.rule, where, f.message, f.hint);
             else addReason(out.advisories, f.rule, where, f.message, f.hint);
         }
-        kit = kitFindings(*check.document, theory::findLowTuning(base.brief.tuning));
+        kit = kitFindings(*check.document, theory::findLowTuning(base.brief.tuning), options.promptVersion);
         for (const auto& k : kit)
             if (out.advisories.size() < kMaxLlmPlanReasons) out.advisories.push_back(k);
         if (base.brief.layers != 0)
@@ -932,7 +933,7 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
     } else {
         // MG-625: lint errors of a model reply are sent back (kit prompt); kit findings only when enforced.
         auto check = checkLlmPlanReply(replyText, ask.base,
-                                       PlanCheckOptions{ask.options.version != kPlanPromptVersionMg593, ask.options.enforceKit, artistDenyList_});
+                                       PlanCheckOptions{ask.options.version != kPlanPromptVersionMg593, ask.options.enforceKit, artistDenyList_, ask.options.version});
         if (check.ok) {
             out.status = LlmPlanStatus::Proposed;
             out.draft = std::move(check.draft);

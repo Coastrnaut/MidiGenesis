@@ -4,8 +4,10 @@
 #include <algorithm>
 #include <set>
 
+#include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/text.h"
+#include "midigenesis/generators/edit.h"
 #include "midigenesis/orchestration/approval_inbox.h"
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/guided_mode.h"
@@ -756,6 +758,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
         if (auto s = append(kContextDispatchEvent, d); !s.ok()) return s.error();
         ContextProviderCall call{std::string(contextActionName(req.action)), p.role, req.providerProfile, req.model, req.mock, p.payload, p.payloadHash,
                                  req.count, req.seed};
+        call.material = ai::sendrights::materialOf(&base, edit::canonicalEventHash(base), song_->info().id.str());  // MG-4036
         // MG-4048: each answer is judged and stored as it arrives, before the seam sends the next request, so an answer
         // already paid for survives a later failure or a stop of the program. A store error stops the sending.
         std::optional<Error> storeError;

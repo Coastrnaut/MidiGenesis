@@ -54,6 +54,54 @@ Result<std::string> readFile(const std::string& path, std::size_t limit = 64u * 
     return r.value();
 }
 
+// MG-4204: the tempo and metre the reply's request asked for. No request, or one that gives no single pair, is no error.
+std::optional<frec::AskedTempo> askedTempo(const PostOptions& o) {
+    if (o.asked) return o.asked->felt > 0 ? o.asked : std::nullopt;
+    std::string request;
+    for (const auto& [n, p] : o.pins)
+        if (n == "prompt") request = p;
+    if (request.empty() && !o.reply.empty()) {
+        std::error_code ec;
+        const fs::path dir = fs::absolute(pathFromUtf8(o.reply), ec).parent_path();
+        if (ec) return std::nullopt;
+        std::vector<fs::path> places{dir / "request.txt"};
+        if (pathToUtf8(dir.filename()).rfind("attempt-", 0) == 0) places.push_back(dir.parent_path() / "request.txt");
+        for (const auto& p : places)
+            if (request.empty() && fs::is_regular_file(p, ec)) request = pathToUtf8(p);
+    }
+    if (request.empty() || !guardPath(request).ok()) return std::nullopt;
+    const auto text = readFile(request, std::size_t{1} << 20);
+    return text.ok() ? frec::askedTempoOf(text.value()) : std::nullopt;
+}
+
+// MG-4204: the remark on a compound song that starts at the felt number (it plays at two thirds of the asked speed), or
+// null. The speed and metre are the ones the MIDI starts with, whichever chart line set them.
+Json feltTempoRemark(const frec::AskedTempo& asked, const chart::BuiltSong& song) {
+    double tempo = 0;
+    std::string metre;
+    for (const auto& m : song.meta) {
+        if (m.tick != 0) continue;
+        if (m.kind == 0x51 && m.data.size() == 3) {
+            const int usPerQuarter = (m.data[0] << 16) | (m.data[1] << 8) | m.data[2];
+            if (usPerQuarter > 0) tempo = std::round(60e6 / usPerQuarter * 100.0) / 100.0;
+        } else if (m.kind == 0x58 && m.data.size() >= 2 && m.data[1] < 8) {
+            metre = std::to_string(m.data[0]) + "/" + std::to_string(1 << m.data[1]);
+        }
+    }
+    if (!frec::isCompoundMetre(asked.metre) || !frec::isCompoundMetre(metre) || tempo != static_cast<double>(asked.felt)) return Json();
+    const int expected = frec::writtenTempo(asked.felt);
+    const std::string felt = std::to_string(asked.felt);
+    Json r = Json::object();
+    r["code"] = "factory.tempo.felt";
+    r["message"] = "the song starts at TEMPO " + felt + ", the felt tempo asked for; in " + asked.metre + " the felt " + felt +
+                   " is written as TEMPO " + std::to_string(expected);
+    r["felt"] = asked.felt;
+    r["expected"] = expected;
+    r["metre"] = asked.metre;
+    r["request_sha256"] = asked.requestSha256;
+    return r;
+}
+
 // Writes a new file and never replaces one (placeNewFile: the name is taken only if nothing has it).
 Status writeNew(const fs::path& target, const std::string& bytes) {
     static std::atomic<unsigned> counter{0};
@@ -525,6 +573,12 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
                 record["title"] = out.doc.title;
                 record["tempo"] = out.doc.tempo;
                 record["timing_rules"] = out.song.timingRules;
+                if (const auto asked = askedTempo(o))  // MG-4204: a remark, never a reason
+                    if (const Json remark = feltTempoRemark(*asked, out.song); remark.isObject()) {
+                        Json remarks = Json::array();
+                        remarks.push(remark);
+                        record["remarks"] = remarks;
+                    }
                 if (tolerated) record["built_with_errors"] = static_cast<std::int64_t>(findings.errors.size());
                 const auto view = judge::songViewFromChart(out.song, out.doc);
                 const auto jd = judge::judgeSong(view, profile, *ruleSet, findings);

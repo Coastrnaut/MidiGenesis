@@ -201,6 +201,53 @@ add_test(NAME core.provider_reference_import_matrix COMMAND mg_core_tests provid
 set_tests_properties(core.provider_reference_import_matrix PROPERTIES PASS_REGULAR_EXPRESSION "provider_reference_import_check: OK matrix" TIMEOUT 300)
 add_test(NAME core.provider_reference_import_resolve COMMAND mg_core_tests provider_reference_import_check resolve)
 set_tests_properties(core.provider_reference_import_resolve PROPERTIES PASS_REGULAR_EXPRESSION "provider_reference_import_check: OK resolve" TIMEOUT 300)
+
+# MG-2322 (extends MG-106) backlog.r8_049.ac01: the model support record (declared, assumed, observed, conflict,
+# unknown) in the session audit and the reproducibility manifest; mock calls observe nothing; capability fingerprints
+# and manifests without a recorded call unchanged; a planted manifest without the record is rejected.
+mg_test_program(mg_core_tests model_support_check core_standalone/model_support_check.cpp)
+target_link_libraries(model_support_check PRIVATE mg_core)
+mg_apply_flags(model_support_check)
+add_test(NAME backlog.r8_049.ac01 COMMAND mg_core_tests model_support_check "${PROJECT_SOURCE_DIR}/src/ai/provider/model_support.cpp")
+set_tests_properties(backlog.r8_049.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "model_support_check: OK" TIMEOUT 300)
+
+# MG-2534 (extends MG-489) backlog.r8_261.ac01..ac06: a rejected model answer leaves the song untouched (route table and
+# two unoffered-tool layers, fingerprint after refusals, critique-only role policy, no partial apply, correction offer,
+# bounded repair with isolation). Scripted mocks and an in-memory workspace only.
+mg_test_program(mg_core_tests response_containment_check core_standalone/response_containment_check.cpp)
+target_link_libraries(response_containment_check PRIVATE mg_core)
+mg_apply_flags(response_containment_check)
+add_test(NAME backlog.r8_261.ac01 COMMAND mg_core_tests response_containment_check ac01 "${PROJECT_SOURCE_DIR}")
+# One line per test, with its name written out: the privacy guide names these tests, and docs.guide_privacy_security looks
+# for the written name.
+add_test(NAME backlog.r8_261.ac02 COMMAND mg_core_tests response_containment_check ac02)
+add_test(NAME backlog.r8_261.ac03 COMMAND mg_core_tests response_containment_check ac03)
+add_test(NAME backlog.r8_261.ac04 COMMAND mg_core_tests response_containment_check ac04)
+add_test(NAME backlog.r8_261.ac05 COMMAND mg_core_tests response_containment_check ac05)
+add_test(NAME backlog.r8_261.ac06 COMMAND mg_core_tests response_containment_check ac06)
+foreach(_mg2534_case ac01 ac02 ac03 ac04 ac05 ac06)
+    set_tests_properties(backlog.r8_261.${_mg2534_case} PROPERTIES PASS_REGULAR_EXPRESSION "response_containment_check: OK" TIMEOUT 300)
+endforeach()
+
+# MG-2422 (extends MG-292) backlog.r8_149.ac01 and ac01_planted: the offline journey by keyboard and screen reader (table
+# and check over the IA catalogue); the planted MG-292-era catalogue entry and broken journeys fail with their codes.
+mg_test_program(mg_core_tests offline_journey_check core_standalone/offline_journey_check.cpp)
+target_link_libraries(offline_journey_check PRIVATE mg_core)
+mg_apply_flags(offline_journey_check)
+add_test(NAME backlog.r8_149.ac01 COMMAND mg_core_tests offline_journey_check journey)
+add_test(NAME backlog.r8_149.ac01_planted COMMAND mg_core_tests offline_journey_check planted
+         "${PROJECT_SOURCE_DIR}/tests/resources/offline_journey/mg292-catalogue-entry.json")
+set_tests_properties(backlog.r8_149.ac01 backlog.r8_149.ac01_planted PROPERTIES PASS_REGULAR_EXPRESSION "offline_journey_check: OK" TIMEOUT 300)
+
+# MG-2648 (extends MG-678) backlog.r8_375.ac01..ac04: step allowance and wait bound in the plan precheck, late cancels,
+# the section-order finding, the scope statements and stop counts per call class. Mock provider, fake clock, 0 USD.
+mg_test_program(mg_core_tests budget_form_ext_check ai/budget/budget_form_ext_check.cpp)
+target_link_libraries(budget_form_ext_check PRIVATE mg_core)
+mg_apply_flags(budget_form_ext_check)
+foreach(_mg2648_case ac01 ac02 ac03 ac04)
+    add_test(NAME backlog.r8_375.${_mg2648_case} COMMAND mg_core_tests budget_form_ext_check ${_mg2648_case})
+    set_tests_properties(backlog.r8_375.${_mg2648_case} PROPERTIES PASS_REGULAR_EXPRESSION "budget_form_ext_check: OK" TIMEOUT 300)
+endforeach()
 # MG-4128: the song's recorded provider notice (none, set_up, missing, recorded, unreadable) and AC-5, no key-like text
 # from a stored kind, id or origin in any refusal or notice (specs/4128-mg-4128-song-names-missing-provider).
 mg_test_program(mg_core_tests song_provider_notice_check core_standalone/song_provider_notice_check.cpp)

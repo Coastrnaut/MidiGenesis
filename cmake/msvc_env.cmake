@@ -15,7 +15,7 @@
 #
 # Compiler cache: when SCCACHE_DIR is not set, it is set to <main checkout>/.sccache (gitignored), found from the git
 # common directory, so every slot, worktree and gate uses one cache folder (entries are per checkout path; see the
-# SCCACHE_BASEDIRS note below) and SCCACHE_CACHE_SIZE defaults to 150G. sccache itself is only used when it is installed
+# SCCACHE_BASEDIRS note below) and SCCACHE_CACHE_SIZE defaults to 100G. sccache itself is only used when it is installed
 # by hand and the configure preset opts in (MIDIGENESIS_SCCACHE, cmake/MidiGenesisCompilerCache.cmake); nothing here
 # downloads or installs it.
 #
@@ -26,12 +26,16 @@
 
 cmake_minimum_required(VERSION 3.29)
 
+# _args is only for looking at the command. As a list it splits an argument that contains a semicolon and drops an empty
+# one, so the command itself runs from _quoted: one quoted "${CMAKE_ARGVn}" per argument, which arrives unchanged.
 set(_args "")
+set(_quoted "")
 set(_seen FALSE)
 math(EXPR _last "${CMAKE_ARGC} - 1")
 foreach(i RANGE 0 ${_last})
     if(_seen)
         list(APPEND _args "${CMAKE_ARGV${i}}")
+        string(APPEND _quoted " \"\${CMAKE_ARGV${i}}\"")
     elseif("${CMAKE_ARGV${i}}" STREQUAL "--")
         set(_seen TRUE)
     endif()
@@ -66,8 +70,9 @@ if("$ENV{SCCACHE_DIR}" STREQUAL "")
 endif()
 # Cache size: sccache's default 10 GiB filled within two days and evicted most entries (0.35% hits on 19,696 compiles,
 # 2026-12-07). The server reads this once when it starts, so a new value takes effect after `sccache --stop-server`.
+# 100G, not 150G: the owner's disk clean-up of 2026-12-23; 87 GB were used within three days.
 if("$ENV{SCCACHE_CACHE_SIZE}" STREQUAL "")
-    set(ENV{SCCACHE_CACHE_SIZE} "150G")
+    set(ENV{SCCACHE_CACHE_SIZE} "100G")
 endif()
 # No SCCACHE_BASEDIRS on purpose: sccache then ignores the folder inside string literals too, and hands one slot an
 # object that reads another slot's files (measured 2026-12-07 and 2026-12-12). Product code is shared between build
@@ -153,7 +158,7 @@ if(MG_HOST_WINDOWS AND NOT "$ENV{VSINSTALLDIR}" STREQUAL "" AND EXISTS "${_vsnin
     set(ENV{PATH} "${_vsninja_native};$ENV{PATH}")
 endif()
 
-execute_process(COMMAND ${_args} RESULT_VARIABLE _rc)
+cmake_language(EVAL CODE "execute_process(COMMAND ${_quoted} RESULT_VARIABLE _rc)")
 if(NOT _rc MATCHES "^[0-9]+$")
     message(STATUS "msvc_env: command did not run: ${_rc}")
     cmake_language(EXIT 1)

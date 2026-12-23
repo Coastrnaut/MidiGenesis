@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <set>
 #include <tuple>
@@ -96,13 +97,20 @@ Composition withTempoOf(const Composition& song, const Composition& from) {
     out.tempoDeclared = from.tempoDeclared;
     return out;
 }
-// "100 bpm", "92.5 bpm", "100 bpm with 2 later changes": the tempo at the start of the song.
-std::string tempoText(const Composition& c) {
-    const double bpm = c.timeMap.bpmAt(0);
+// "100 bpm", "92.5 bpm", "92.25 bpm", "100 bpm with 2 later changes": the tempo at the start of the song, with the fewest decimals
+// (up to 6) that give back exactly the stored tempo when typed in (TempoChange::microsFromBpm), so two different tempos never read
+// the same and the person can set the one shown (reader's finding 2026-12-22: 92.25 was shown as 92.3).
+std::string bpmText(std::uint32_t micros) {
+    const double bpm = 60'000'000.0 / static_cast<double>(micros);
     char buf[48];
-    if (std::fabs(bpm - std::round(bpm)) < 0.05) std::snprintf(buf, sizeof buf, "%.0f bpm", std::round(bpm));
-    else std::snprintf(buf, sizeof buf, "%.1f bpm", bpm);
-    std::string out = buf;
+    for (int decimals = 0; decimals <= 6; ++decimals) {
+        std::snprintf(buf, sizeof buf, "%.*f", decimals, bpm);
+        if (TempoChange::microsFromBpm(std::strtod(buf, nullptr)) == micros) break;
+    }
+    return std::string(buf) + " bpm";
+}
+std::string tempoText(const Composition& c) {
+    std::string out = bpmText(c.timeMap.microsAt(0));
     const auto later = std::count_if(c.timeMap.tempos().begin(), c.timeMap.tempos().end(), [](const TempoChange& t) { return t.tick > 0; });
     if (later == 1) out += " with 1 later change";
     else if (later > 1) out += " with " + std::to_string(later) + " later changes";

@@ -6,12 +6,16 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QStatusBar>
 #include <QVBoxLayout>
+
+#include <initializer_list>
 
 #include "accessible_naming.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "midigenesis/generators/motif_develop.h"
 #include "midigenesis/shell/develop_idea.h"
 
 namespace mg::gui {
@@ -69,6 +73,39 @@ DevelopIdeaPanel::DevelopIdeaPanel(MainWindow* window, QWidget* parent) : QWidge
     status_->setWordWrap(true);
     status_->setTextInteractionFlags(Qt::TextSelectableByKeyboard | Qt::TextSelectableByMouse);  // FR-010: Tab reaches it
     status_->setFocusPolicy(Qt::StrongFocus);
+    // MG-4151: answer a motif (bars of the selected track at a later bar, semitones away), as a pending proposal.
+    auto spin = [this](int low, int high, int value) {
+        auto* b = new QSpinBox(this);
+        b->setRange(low, high);
+        b->setValue(value);
+        b->setFocusPolicy(Qt::StrongFocus);
+        return b;
+    };
+    answerFrom_ = spin(1, 9999, 1);
+    answerFrom_->setObjectName(QStringLiteral("developAnswerFrom"));
+    answerFrom_->setAccessibleName(tr("Answer from bar"));
+    answerFrom_->setAccessibleDescription(tr("First bar of the selected track that the answer repeats"));
+    answerTo_ = spin(1, 9999, 1);
+    answerTo_->setObjectName(QStringLiteral("developAnswerTo"));
+    answerTo_->setAccessibleName(tr("Answer to bar"));
+    answerTo_->setAccessibleDescription(tr("Last bar of the selected track that the answer repeats, counted with the first"));
+    answerAt_ = spin(1, 9999, 3);
+    answerAt_->setObjectName(QStringLiteral("developAnswerAt"));
+    answerAt_->setAccessibleName(tr("Answer at bar"));
+    answerAt_->setAccessibleDescription(tr("Bar where the answer starts; the answer may not overlap the repeated bars"));
+    answerInterval_ = spin(-24, 24, 5);
+    answerInterval_->setObjectName(QStringLiteral("developAnswerInterval"));
+    answerInterval_->setAccessibleName(tr("Answer interval in semitones"));
+    answerInterval_->setAccessibleDescription(tr("How far the answer is moved up (positive) or down (negative), in semitones"));
+    answer_ = panelButton(this, tr("Answer motif"));
+    answer_->setObjectName(QStringLiteral("developAnswer"));
+    answer_->setAccessibleDescription(tr("Answers the chosen bars of the selected track at a later bar, a number of semitones away, as a proposal; nothing is changed until you accept it"));
+    answerReport_ = new QLabel(this);
+    answerReport_->setObjectName(QStringLiteral("developAnswerReport"));
+    answerReport_->setAccessibleName(tr("Relation report of the answer"));
+    answerReport_->setWordWrap(true);
+    answerReport_->setTextInteractionFlags(Qt::TextSelectableByKeyboard | Qt::TextSelectableByMouse);
+    answerReport_->setFocusPolicy(Qt::StrongFocus);
     auto* row1 = new QHBoxLayout;
     row1->addWidget(import_);
     row1->addWidget(lock_);
@@ -80,7 +117,12 @@ DevelopIdeaPanel::DevelopIdeaPanel(MainWindow* window, QWidget* parent) : QWidge
     lay->addLayout(row1);
     lay->addWidget(estimate_);
     lay->addWidget(tracks_);
+    auto* row3 = new QHBoxLayout;
+    for (QWidget* x : std::initializer_list<QWidget*>{answerFrom_, answerTo_, answerAt_, answerInterval_, answer_}) row3->addWidget(x);
+    row3->addStretch(1);
+    lay->addLayout(row3);
     lay->addWidget(scope_);
+    lay->addWidget(answerReport_);
     lay->addLayout(row2);
     lay->addWidget(status_);
     connect(import_, &QPushButton::clicked, this, [this] { (void)importIdea(); });
@@ -91,6 +133,7 @@ DevelopIdeaPanel::DevelopIdeaPanel(MainWindow* window, QWidget* parent) : QWidge
     connect(undo_, &QPushButton::clicked, this, [this] { undoAccepted(); });
     connect(repropose_, &QPushButton::clicked, this, [this] { (void)repropose(); });
     connect(reapply_, &QPushButton::clicked, this, [this] { (void)reapply(); });
+    connect(answer_, &QPushButton::clicked, this, [this] { (void)answerMotif(); });
     connect(w_->document(), &StudioDocument::changed, this, [this] { refresh(); });
     refresh();
     exposeLabelTextTree(this);
@@ -171,12 +214,49 @@ bool DevelopIdeaPanel::accompany() {
     current_ = set_.add(std::move(p.value()), spec.seed);
     outOfDate_ = false;
     acceptedToken_.clear();
+    proposalLabel_.clear();
+    answerReport_->clear();
     newTracks_ = added;
     readTracks_ = hook.value().sourceTracks;
     madeOn_ = versionName();
     placedOn_.clear();
     showProposal();
     status_->setText(tr("Proposal ready; nothing is changed until you accept it."));
+    refresh();
+    return true;
+}
+
+bool DevelopIdeaPanel::answerMotif() {
+    StudioDocument* doc = w_->document();
+    const Composition& base = doc->comp();
+    const int row = tracks_->currentRow() >= 0 ? tracks_->currentRow() : 0;
+    if (row >= static_cast<int>(base.tracks.size())) {
+        status_->setText(tr("No answer: the song has no track yet; import an idea first."));
+        return false;
+    }
+    gen::motif::AnswerRequest request;
+    request.track = base.tracks[static_cast<std::size_t>(row)].id;
+    request.startBar = answerFrom_->value() - 1;
+    request.endBar = answerTo_->value();
+    request.atBar = answerAt_->value() - 1;
+    request.semitones = answerInterval_->value();
+    auto made = gen::motif::answerProposal(base, doc->revisionToken().toStdString(), request);
+    if (!made) {
+        status_->setText(tr("No answer: %1. Nothing was changed.").arg(QString::fromStdString(made.error().message)));
+        return false;
+    }
+    if (current_ && set_.state(*current_) == edit::ProposalState::Pending) (void)set_.reject(*current_);
+    current_ = set_.add(std::move(made->proposal), seed_++);
+    outOfDate_ = false;
+    acceptedToken_.clear();
+    proposalLabel_ = tr("Answer motif (%1)").arg(QString::fromStdString(made->report.relation));
+    newTracks_.clear();
+    readTracks_ = {request.track};
+    madeOn_ = versionName();
+    placedOn_.clear();
+    showProposal();
+    answerReport_->setText(QString::fromStdString(made->reportText).trimmed());
+    status_->setText(tr("Answer ready; nothing is changed until you accept it."));
     refresh();
     return true;
 }
@@ -247,7 +327,8 @@ bool DevelopIdeaPanel::acceptProposal() {
         return false;
     }
     QString err;
-    const QString label = placedOn_.isEmpty() ? tr("Add bass and drums") : tr("Add bass and drums (made on %1, placed on %2)").arg(madeOn_, placedOn_);
+    const QString what = proposalLabel_.isEmpty() ? tr("Add bass and drums") : proposalLabel_;  // MG-4151
+    const QString label = placedOn_.isEmpty() ? what : tr("%1 (made on %2, placed on %3)").arg(what, madeOn_, placedOn_);
     if (!doc->approve(p->result, QString::fromStdString(p->baseToken), label, &err)) {
         if (doc->hasPendingEdits()) {  // MG-4132: an edit that cannot be saved stopped it; the proposal is not out of date
             status_->setText(tr("Not accepted: %1 Nothing was changed.").arg(err));
@@ -278,13 +359,14 @@ void DevelopIdeaPanel::undoAccepted() {
     if (acceptedToken_.isEmpty() || w_->document()->revisionToken() != acceptedToken_) return;
     if (auto* a = w_->findChild<QAction*>(QStringLiteral("actionUndo"))) a->trigger();
     acceptedToken_.clear();
-    status_->setText(tr("Undone: bass and drums were taken back; the song is as it was before the proposal."));
+    status_->setText(proposalLabel_.isEmpty() ? tr("Undone: bass and drums were taken back; the song is as it was before the proposal.")
+                                              : tr("Undone: the answer was taken back; the song is as it was before the proposal."));
     refresh();
 }
 
 bool DevelopIdeaPanel::repropose() {
     if (!outOfDate_) return false;
-    return accompany();
+    return proposalLabel_.isEmpty() ? accompany() : answerMotif();  // MG-4151
 }
 
 void DevelopIdeaPanel::refreshTracks() {
@@ -312,6 +394,7 @@ void DevelopIdeaPanel::refresh() {
     const bool pending = st == QStringLiteral("pending");
     lock_->setEnabled(tracks_->count() > 0);
     accompany_->setEnabled(tracks_->count() > 0 && !pending);
+    answer_->setEnabled(tracks_->count() > 0 && !pending);
     accept_->setVisible(pending);
     reject_->setVisible(pending);
     repropose_->setVisible(st == QStringLiteral("out_of_date"));

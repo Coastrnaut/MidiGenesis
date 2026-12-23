@@ -285,6 +285,11 @@ const RoleProfile* findRoleProfile(std::string_view id) {
     return nullptr;
 }
 
+bool roleMayPropose(std::string_view id) {
+    const RoleProfile* p = findRoleProfile(id);
+    return !p || p->proposesChanges;
+}
+
 std::string provenanceSourceName(ProvenanceSource s) {
     switch (s) {
         case ProvenanceSource::Offline: return "offline";

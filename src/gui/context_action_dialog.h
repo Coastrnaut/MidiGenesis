@@ -7,6 +7,7 @@
 #include <QDialog>
 #include <QString>
 
+#include <functional>
 #include <optional>
 
 #include "midigenesis/orchestration/contextual_actions.h"
@@ -41,6 +42,11 @@ public:
     QPushButton* createButton() const { return create_; }
     QComboBox* routeBox() const { return route_; }
     QSpinBox* countBox() const { return count_; }
+    // MG-4036: the send-rights question for an imported song (test hook; default: a Yes/No box, No by default) and the
+    // folder of its record line (default: the studio's per-user data folder).
+    using RightsRunner = std::function<bool(const QString& question)>;
+    void setRightsRunner(RightsRunner runner) { rightsRunner_ = std::move(runner); }
+    void setRightsRecordDir(QString dir) { rightsDir_ = std::move(dir); }
     QPlainTextEdit* wordsBox() const { return words_; }
 
 signals:
@@ -56,6 +62,9 @@ private:
     orch::ContextActionRequest base_;
     ContextProviderInfo provider_;
     std::optional<orch::ContextActionPreview> preview_;
+    RightsRunner rightsRunner_;  // MG-4036
+    QString rightsDir_;
+    bool confirmRights(QString* why);  // MG-4036: true when nothing needs asking or the person said Yes
     QLabel* target_ = nullptr;
     QSpinBox* count_ = nullptr;
     QSpinBox* seed_ = nullptr;

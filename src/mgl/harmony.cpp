@@ -185,6 +185,49 @@ std::vector<std::vector<std::string>> expandHarmonyBars(const HarmonyStmt& h) {
     return out;
 }
 
+std::string cadencePairText(const std::string& prev, const std::string& last, const std::string& type) {
+    return prev + " -> " + last + " is " + (type == "none" ? std::string("not a cadence") : "a " + type + " cadence");
+}
+
+CadenceReading readCadence(const std::string& prev, const std::string& last, const std::optional<KeySpec>& key) {
+    CadenceReading out;
+    std::string keyText;
+    std::optional<KeySignature> sig;
+    if (key) {
+        keyText = key->tonic + " " + key->mode;
+        for (char& ch : keyText)
+            if (ch == '_') ch = ' ';
+        sig = signatureOf(*key);
+    }
+    const auto degree = [&](const std::string& text) -> std::optional<theory::RomanChord> {
+        if (isRomanNumeral(text)) {
+            auto r = theory::parseRoman(text);
+            if (r.ok()) return r.value();
+            out.reason = text + " is not a known roman numeral";
+            return std::nullopt;
+        }
+        auto c = theory::parseChordSymbol(text);
+        if (!c.ok()) {
+            out.reason = text + " is not a known chord";
+            return std::nullopt;
+        }
+        if (!sig) {
+            out.reason = key ? text + " cannot be read in " + keyText : "there is no key";
+            return std::nullopt;
+        }
+        auto r = theory::romanOfChord(c.value(), *sig);
+        if (!r) out.reason = text + " cannot be read in " + keyText;
+        return r;
+    };
+    const auto a = degree(prev);
+    if (!a) return out;
+    const auto b = degree(last);
+    if (!b) return out;
+    out.checked = true;
+    out.type = theory::cadenceName(theory::classifyCadence(*a, *b));
+    return out;
+}
+
 std::vector<Diagnostic> checkHarmony(const Document& doc) {
     DiagnosticSink sink(500);
     for (std::size_t i = 0; i < doc.harmonies.size(); ++i) {
@@ -234,7 +277,8 @@ std::vector<Diagnostic> checkHarmony(const Document& doc) {
                 }
             }
         }
-        // Cadence goals: the last chord of the goal bar and the chord before it, when both are roman numerals.
+        // Cadence goals: the last chord of the goal bar and the chord before it, numerals or chord names (MG-4137) read in
+        // the key in force at the goal bar. A chord that cannot be read is left to mgl effects, which names it.
         for (std::size_t k = 0; k < h.cadences.size(); ++k) {
             const CadenceGoal& g = h.cadences[k];
             const std::string cp = p + "/cadences/" + std::to_string(k);
@@ -249,13 +293,19 @@ std::vector<Diagnostic> checkHarmony(const Document& doc) {
             if (flat.size() < 2) continue;
             const std::string& last = flat.back();
             const std::string& prev = flat[flat.size() - 2];
-            if (!isRomanNumeral(last) || !isRomanNumeral(prev)) continue;
-            if (!theory::parseRoman(last).ok() || !theory::parseRoman(prev).ok()) continue;  // reported above
-            const std::string got = theory::cadenceName(theory::classifyCadence(prev, last));
-            if (got != g.type)
-                sink.error("mgl.harm.cadence_mismatch", "cadence goal '" + g.type + "' (CADENCE " + upperWord(g.type) + ") at harmony bar " + std::to_string(bar) + " but " + prev + " -> " + last + " is " +
-                                                            (got == "none" ? "not a cadence" : "a " + got + " cadence"),
-                           cp, h.loc, "change the chords or the CADENCE goal (authentic: V-I, half: x-V, plagal: IV-I, deceptive: V-vi)");
+            const CadenceReading reading = readCadence(prev, last, keyAt(doc, h, bar));
+            if (!reading.checked) continue;  // unknown chords are reported above
+            const std::string& got = reading.type;
+            if (got != g.type) {
+                // MG-4137 (lead ruling 2026-12-22): with numerals the plan is refused as before; when a chord is a name the same
+                // finding is a warning, so a plan that opened before still opens.
+                const bool named = !isRomanNumeral(prev) || !isRomanNumeral(last);
+                const std::string message = "cadence goal '" + g.type + "' (CADENCE " + upperWord(g.type) + ") at harmony bar " + std::to_string(bar) + " but " +
+                                            cadencePairText(prev, last, got);
+                const std::string hint = "change the chords or the CADENCE goal (authentic: V-I, half: x-V, plagal: IV-I, deceptive: V-vi)";
+                if (named) sink.warning("mgl.harm.cadence_mismatch", message, cp, h.loc, hint);
+                else sink.error("mgl.harm.cadence_mismatch", message, cp, h.loc, hint);
+            }
         }
     }
     return sink.take();

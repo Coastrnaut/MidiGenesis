@@ -20,6 +20,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/cli_send_guard.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/json.h"
@@ -199,6 +200,7 @@ struct StreamFacts {
     bool otherModel = false;  // an assistant message of a model other than the first one (not <synthetic>)
     bool refusalEvent = false;  // the system event model_refusal_no_fallback
     bool textBeforeRetry = false;  // model text (not thinking) came before Claude Code's first retry line
+    std::vector<CliRepeatLine> repeatLines;  // MG-4369: Claude Code's own repeats (`system/api_retry` lines)
 };
 // MG-4119: the safety_stop block of an attempt record (stopped, category, stop_reason, terminal_reason, safety_stops,
 // retries); null when the stream shows no stop and no retry line.
@@ -436,6 +438,8 @@ struct CellState {
     std::string nextAction;
     bool safetyStop = false;  // MG-4119: the last attempt's record holds a safety_stop block
     bool insideLine = false;  // MG-4182: the last attempt's join holds a seam decided inside a line
+    Json repeats;             // MG-4369: the last attempt's repeats block; null when not measured (older records)
+    std::string repeatsNote;  // MG-4369: the plain words when Claude Code repeated the request in spite of the 0, else ""
 };
 // MG-3772: runnerLive true (a live runner holds runner.lock) shows a last attempt still sending, with no recovery
 // record, as state sending, class live, with no rerun advice; false (the default) reads it as uncertain, as before.

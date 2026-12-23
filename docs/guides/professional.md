@@ -241,6 +241,11 @@ lanes are applied only to the exported copy. The command line equivalent is `mid
 ([more detail](#production-midi-export-mg-295)); the full manual procedure for checking an
 import in a DAW is the [DAW import checklist](#daw-import-checklist-mg-295).
 
+A muted part is still written into the files, so it plays in the DAW. After File > Export bundle, Export production
+MIDI or Export MIDI file, the status bar message names each muted part, for example "track 2 'Pad' is muted in the song
+but is in the MIDI files with its 1 note, so it plays there"; the candidate panel's export names them in its result
+text. Tick "Leave out muted tracks" in the export assistant to leave them out (MG-4292).
+
 For visuals, `midigenesis av` writes an audiovisual package with a frame-accurate visual feed for an external
 visualizer such as projectM ([visual bridge](#reference-visual-bridge-and-audiovisual-export-mg-130-mg-131-mg-296)).
 
@@ -315,6 +320,10 @@ raw reports stay local. The 2026-12-01 REAPER run (SMF export version 2) is reco
   stay version 2 evidence):
   - A modal key is written with its parent scale's key signature (D dorian: no sharps or flats, minor flag) instead of
     the tonic's major signature, plus a text event `mg:key D dorian` that `midigenesis_ws import` reads back.
+  - MG-4194: any other key that has no exact signature is written with the signature of the major or minor key on its
+    root with the same third: a scale with a minor third and no major third (minor pentatonic, blues, hungarian minor,
+    hirajoshi, octatonic whole-half) gets the root's minor signature (A minor pentatonic: no sharps or flats), the rest
+    the root's major one; the `mg:key` text is written as before, and files written earlier still read back.
   - Bank select (controllers 0 and 32) is written before the program change at the same tick, and import keeps the first tick-0
     program as the track program, so no extra `program 0` is written.
   - A song that declares no key or tempo (an imported file without those events) is written without a key signature

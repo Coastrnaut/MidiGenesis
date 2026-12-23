@@ -8,9 +8,13 @@
 // Follow-up (MG-369 after the MG-557 journey): "Promote draft..." is the person's explicit promotion of the session's
 // draft branch into main (autonomous and collaborative sessions). It is shown only when the host sets a promoter
 // (the shell does, through the MG-368/369 mode authorities), asks for confirmation and states the result in words.
+#include <QSize>
 #include <QWidget>
 #include <functional>
 #include <optional>
+#include <vector>
+
+#include "resume_choice.h"
 
 #include "midigenesis/orchestration/session_controls.h"
 
@@ -33,6 +37,16 @@ public:
         promoteConfirm_ = std::move(c);
     }
     void setPromoter(Promoter p);
+    // MG-3940: with an items source, Resume first shows the resume choice (one thumbnail per resumable task, sized for
+    // the available screen, a legend of the marks drawn). The screen source and the chooser are test seams (defaults:
+    // the screen the bar is on, read once when the choice opens; exec() == Accepted).
+    using ResumeItemsSource = std::function<std::vector<ResumeItem>(const mg::ws::SessionId& session)>;
+    using AvailableScreenSource = std::function<std::optional<QSize>()>;
+    using ResumeChooser = std::function<bool(ResumeChoiceDialog& choice)>;
+    void setResumeItemsSource(ResumeItemsSource s) { items_ = std::move(s); }
+    bool hasResumeItemsSource() const { return static_cast<bool>(items_); }
+    void setAvailableScreenSource(AvailableScreenSource s) { screen_ = std::move(s); }
+    void setResumeChooser(ResumeChooser c) { chooser_ = std::move(c); }
     void refresh();
     // After the project was opened again (restart rule only; never dispatches).
     bool reopen();
@@ -63,6 +77,9 @@ private:
     Confirmer confirm_;
     Promoter promoter_;
     Confirmer promoteConfirm_;
+    ResumeItemsSource items_;      // MG-3940
+    AvailableScreenSource screen_;
+    ResumeChooser chooser_;
     QPushButton* start_ = nullptr;
     QPushButton* pause_ = nullptr;
     QPushButton* resume_ = nullptr;

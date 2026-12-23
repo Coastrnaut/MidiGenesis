@@ -10,6 +10,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/lock_check.h"
+#include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/theory.h"
@@ -713,6 +714,9 @@ IngestResult ingestRoleResultJson(const Composition& base, const IngestScope& sc
     }
     auto patch = notePatchFromJson(value["patch"]);
     if (!patch.ok()) is.add(patch.error().code, "/patch", patch.error().message);
+    // MG-2534: a built-in role that does not propose changes is refused a note patch whatever tools it was offered.
+    if (patch.ok() && !patch.value().empty() && !roleMayPropose(scope.role))
+        is.add("ingest.role_action", "/patch", "this role does not propose changes");
     if (!is.empty()) return quarantine(std::move(is));
     IngestResult r = checkNotePatch(base, scope, patch.value());
     if (!r.ok()) return r;

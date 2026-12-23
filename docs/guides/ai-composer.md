@@ -1518,7 +1518,8 @@ $ midigenesis mgl validate examples/morning_canon.mgl --lint
 lint examples/morning_canon.mgl errors=... warnings=... notes=...
 ```
 
-Over MCP the same lint is `mgl.lint`.
+Over MCP the same lint is `mgl.lint`. It also reports every error `mgl.validate` finds (an unknown engine, a missing
+section or theme, an unknown key), with validate's code and line, and is never `ok` for a plan that `mgl.validate` refuses.
 
 #### S3 Compile
 

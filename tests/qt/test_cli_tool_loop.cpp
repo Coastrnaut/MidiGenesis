@@ -332,6 +332,30 @@ private slots:
         // The planted fake (the test runner carries the marker) still runs: runnerOptions uses it everywhere above.
     }
     // FR-001: the orch::ToolLoopRunner seam; the provider is never called.
+    // MG-4369: the tool loop's environment gets the number of Claude Code's own repeats from the same function as every other
+    // route, not from a copy of a list: 0 also when the caller's variables say 5.
+    void toolLoopEnvironmentAsksForNoRepeats() {
+        const auto env = allowListedEnvironment({{"CLAUDE_CODE_MAX_RETRIES", "5"}});
+        QVERIFY(env.count("CLAUDE_CODE_MAX_RETRIES") == 1);
+        QCOMPARE(QString::fromStdString(env.at("CLAUDE_CODE_MAX_RETRIES")), QString("0"));
+        QVERIFY(allowListedEnvironment().count("CLAUDE_CODE_MAX_RETRIES") == 1);
+    }
+    // MG-4369 T041: the loop counts Claude Code's own repeat lines into its record, by error and status; none gives 0
+    void toolLoopCountsRepeats() {
+        RecordingInvoker inv;
+        const auto out = runCliToolLoop(startRequest(), cellTools(), {}, runnerOptions("repeats.json"), inv);
+        QVERIFY2(out.result.ok, out.result.failure.message.c_str());
+        const Json& r = out.record["repeats"];
+        QCOMPARE(r["count"].asInt(-1), std::int64_t{2});
+        QCOMPARE(r["lines"].asArray().size(), std::size_t{2});
+        QCOMPARE(r["lines"].asArray()[0]["error"].asString(), std::string("unknown"));
+        QVERIFY(r["lines"].asArray()[0]["status"].isNull());
+        QCOMPARE(r["lines"].asArray()[1]["status"].asInt(), std::int64_t{429});
+        QCOMPARE(r["limit_requested"].asInt(-1), std::int64_t{0});
+        RecordingInvoker inv2;
+        QCOMPARE(runCliToolLoop(startRequest(), cellTools(), {}, runnerOptions("three_turn.json"), inv2).record["repeats"]["count"].asInt(-1),
+                 std::int64_t{0});
+    }
     void runnerSeamAdapter() {
         auto inv = std::make_shared<RecordingInvoker>();
         Json seen;

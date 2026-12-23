@@ -141,6 +141,8 @@ private slots:
         QVERIFY(!panel.confirmSend());
         QCOMPARE(asked, 1);
         QVERIFY(question.contains("MIDI file") && question.contains("Claude API"));
+        // This way (W1) asks before every send, and its question says so.
+        QVERIFY2(question.contains("asked again for each send") && !question.contains("until you close"), qPrintable(question));
         QCOMPARE(consentAsked, 0);  // the rights question is its own question, before the route's consent
         QCOMPARE(p->calls(), 0);
         QVERIFY(!panel.busy());

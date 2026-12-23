@@ -1504,6 +1504,10 @@ struct Checkpoint {
     std::set<std::string> loopDispatched;
     std::map<std::string, int> loopOrdinals;
     int loopsReplayed = 0, loopsUncertain = 0, loopsRefused = 0;
+    // MG-4369: the program build the CLI lane last ran with (the newest checkpoint_build line), and whether this process
+    // resumes the lane on another build; such a lane says so in its records.
+    std::string build;
+    bool resumedOnNewBuild = false;
     // MG-1134 (fullsong only; unset elsewhere): the test-only planted stop and the pause file.
     int killSend = 0, killMs = 0, sent = 0;
     QString pauseFile;
@@ -1543,6 +1547,10 @@ private:
     }
     void apply(const Json& o) {
         const std::string ev = o["event"].asString();
+        if (ev == "checkpoint_build") {  // MG-4369: no answer and no dispatch; it leaves the checkpoint fresh or not
+            build = o["build_sha256"].asString();
+            return;
+        }
         if (ev == "settings" || ev == "paused") return;  // MG-1134: no answers and no dispatches
         fresh = false;
         if (ev == "checkpoint_backend") backend = o["backend"].asString();
@@ -1775,6 +1783,18 @@ std::shared_ptr<Checkpoint> makeCheckpoint(const Args& a) {
         cp->backend = want;
     } else if (cp->backend.empty()) {
         cp->backend = cp->fresh ? want : std::string("api");
+    }
+    if (want == "cli") {  // MG-4369: a lane resumed on another build says so; the newest build is written once
+        const std::string now = qt::cliBinarySha256(QCoreApplication::applicationFilePath());
+        cp->resumedOnNewBuild = !cp->fresh && !cp->build.empty() && cp->build != now;
+        if (cp->build != now) {
+            Json b = Json::object();
+            b["event"] = "checkpoint_build";
+            b["build_sha256"] = now;
+            b["utc"] = nowUtc();
+            recordLine(cp->path, b);
+            cp->build = now;
+        }
     }
     return cp;
 }
@@ -2446,6 +2466,17 @@ void appendCliCell(Json rec) {
     rec["binary_sha256"] = g_cli->binarySha256;
     rec["auth_mode"] = g_cli->authMode;
     rec["isolation"] = cliIsolationJson();
+    {  // MG-4369: Claude Code's own repeats beside isolation, when the cell was measured (absent = not measured)
+        const Json& seen = rec;
+        // a copy, taken before rec changes: a single cell's record, or a tool loop's record
+        const Json repeats = seen["cell"]["repeats"].isObject() ? seen["cell"]["repeats"] : seen["loop"]["repeats"];
+        if (repeats.isObject()) rec["repeats"] = repeats;
+        if (const std::string said = ai::cliRepeatsSentence(ai::cliRepeatLinesFromJson(repeats)); !said.empty()) {
+            std::printf("cli cell %s: %s\n", seen["key"].asString().c_str(), said.c_str());  // the lane's report, plain words
+            std::fflush(stdout);
+        }
+        if (g_cliCheckpoint && g_cliCheckpoint->resumedOnNewBuild) rec["resumed_on_new_build"] = true;
+    }
     rec["attempt"] = g_cli->attempt;
     rec["utc"] = nowUtc();
     ++g_cli->cells;
@@ -2459,6 +2490,8 @@ Json cliRunJson() {
     j["cli_version"] = g_cli->cliVersion;
     j["auth_mode"] = g_cli->authMode;
     j["isolation"] = cliIsolationJson();
+    j["repeats"] = ai::cliRepeatsPlanJson();  // MG-4369: 0 asked for, not confirmed
+    if (g_cliCheckpoint && g_cliCheckpoint->resumedOnNewBuild) j["resumed_on_new_build"] = true;
     j["cells"] = g_cli->cells.load();
     j["loops"] = g_cli->loops.load();
     j["arm"] = "cli";
@@ -2856,6 +2889,7 @@ Json cliDryPlan(const std::string& model, const QString& effort, bool loops, int
         plan["loop"] = lp;
     }
     plan["isolation"] = cliIsolationJson();
+    plan["repeats"] = ai::cliRepeatsPlanJson();  // MG-4369: beside isolation, never in it
     plan["preflight"] = c.preflightLine;
     Json fs = Json::object();
     fs["source"] = c.supportSource;
@@ -6722,6 +6756,13 @@ int cmdBench(const Args& a) {
                 currentKey = key;
                 bench::Cell cell;
                 std::string mgl;
+                // MG-1354: the saved answers the checkpoint serves while this cell runs (0 without a checkpoint)
+                auto replayedNow = [&checkpoint] {
+                    if (!checkpoint) return 0;
+                    std::lock_guard<std::mutex> lock(checkpoint->m);
+                    return checkpoint->replayed;
+                };
+                const int replayedBefore = replayedNow();
                 auto comp = bench::generateRealArm(arm, prompt, seed, cfg, budget, p, &cell, &mgl);
                 // refused before sending (cap, halted run, uncertain earlier request): not a result, stop here
                 // (also a refusal by the chain's own budget layer, e.g. budget.cost: nothing of the cell was answered)
@@ -6742,13 +6783,17 @@ int cmdBench(const Args& a) {
                         copyRows.push_back(CopyRow{kept, std::to_string(pos + 1), usd6(cell.usd)});
                     }
                 }
-                recordLine(cellsPath, cellJson(cell));
+                Json row = cellJson(cell);
+                row["replayed_requests"] = static_cast<std::int64_t>(replayedNow() - replayedBefore);
+                recordLine(cellsPath, row);
                 done.insert(key);
                 ++ran;
                 if (a4 && arm == "claude-direct-mgl" && comp.ok()) {
                     bench::Cell c4;
                     bench::refineToA4(comp.value(), prompt, seed, cfg, cell, &c4);
-                    recordLine(cellsPath, cellJson(c4));
+                    Json row4 = cellJson(c4);
+                    row4["replayed_requests"] = std::int64_t{0};  // MG-1354: A4 sends no request
+                    recordLine(cellsPath, row4);
                 }
                 std::printf("%s %s %s requests %d tokens %lld/%lld %s\n", key.c_str(), cell.status.c_str(), cell.error.c_str(), cell.requests,
                             static_cast<long long>(cell.inputTokens), static_cast<long long>(cell.outputTokens), cell.model.c_str());
@@ -6872,6 +6917,10 @@ int cmdConnect(const Args& a) {
     const bool mock = a.get("mock") == "yes";
     const bool doClaude = a.get("claude", "yes") != "no";
     const bool doLocal = a.get("local", "yes") != "no";
+    if (g_share.ring && a.v.count("key-file")) {  // MG-3452: one key source only; the ring never reads a key file
+        std::fprintf(stderr, "usage: connect takes its key from the key ring with --share; drop --key-file\n");
+        return 2;
+    }
     const auto before = qt::transportCounters();
     Json out = Json::object();
     out["command"] = "connect";
@@ -6884,8 +6933,43 @@ int cmdConnect(const Args& a) {
         Json c = Json::object();
         c["requests"] = 0;
         std::string key;
-        auto kf = qt::loadKeyFile(a.get("key-file"));
-        if (!kf || kf.value().accounts.empty()) {
+        if (g_share.ring) {
+            // MG-3452: the key ring route of bench and aisong (chore C15). The key file is never read; only the label,
+            // length and masked tail are recorded. Listing models books nothing to the ring or the share.
+            std::string error;
+            if (!ensureRing(error)) {
+                c["error_code"] = "keyring.unavailable";
+                c["error_message"] = error;
+                failed = true;
+            } else {
+                std::function<std::optional<QString>()> credential;
+                if (g_share.mock) {
+                    g_ring->setCredentialCheck([](const std::string&) { return true; });
+                    const std::string label = g_ring->activeLabel();
+                    if (!label.empty()) key = "sk-ant-mock-c15-" + label + std::string(24, '0');  // MOCK key, never real
+                } else {
+                    auto vault = std::make_shared<qt::CredentialKeyVault>(std::make_shared<qt::WindowsCredentialStore>());
+                    g_ring->setCredentialCheck([vault](const std::string& label) { return vault->has(label); });
+                    credential = qt::makeKeyRingCredentialSource(vault, g_ring);
+                    if (auto k = credential()) {
+                        key = k->toStdString();
+                        k->fill(QChar(u'x'));
+                    }
+                }
+                if (key.empty()) {
+                    c["error_code"] = "keyring.no_usable_key";
+                    failed = true;
+                } else {
+                    ai::registerSessionSecret(key);
+                    Json k = Json::object();
+                    k["masked"] = ai::maskApiKey(key);
+                    k["length"] = static_cast<std::int64_t>(key.size());
+                    k["label"] = g_ring->activeLabel();
+                    k["source"] = "key ring";
+                    out["key"] = k;
+                }
+            }
+        } else if (auto kf = qt::loadKeyFile(a.get("key-file")); !kf || kf.value().accounts.empty()) {
             c["error_code"] = kf ? std::string("keyfile.no_account") : kf.error().code;
             failed = true;
         } else {
@@ -6970,6 +7054,7 @@ int cmdConnect(const Args& a) {
             c["credential"] = cr;
             if (!res.connected || !absent) failed = true;
         }
+        ai::wipeString(key);
         out["claude"] = c;
     }
 
@@ -9756,6 +9841,23 @@ int run(const QStringList& args) {
     // name of another command or a repeated name is refused before anything else (exit 2), so a misspelled or misplaced
     // safety flag can never be ignored silently.
     const std::string command = args[1].toStdString();
+    // MG-3467: `mg_real_run --help` prints each command's options from the option table above (one line per command),
+    // so the CLI backend runbook's check can compare its command lines with it. It reads nothing and sends nothing.
+    if (command == "--help" && args.size() == 2) {
+        static const char* kCommands[] = {"resume", "resolve", "fullsong", "fullsong-summary", "bench", "connect", "aisong", "production", "spend-total",
+                                          "gen-census", "gen-replay"};
+        std::printf("usage: mg_real_run <command> --key value ...\ncommands:");
+        for (const char* c : kCommands) std::printf(" %s", c);
+        std::printf(" tool-bridge\n");
+        for (const char* c : kCommands) {
+            std::printf("%s:", c);
+            for (const auto& o : optionNamesFor(c)) std::printf(" --%s", o.c_str());
+            std::printf("\n");
+        }
+        std::printf("tool-bridge: --pipe\n");
+        std::fflush(stdout);
+        return 0;
+    }
     // MG-1215: the tool bridge of a CLI tool loop (MG-1210), started by Claude Code from the loop's MCP configuration:
     // `mg_real_run tool-bridge --pipe NAME`. No authorization, share, key or chain; it serves only the named local pipe.
     if (command == "tool-bridge") {

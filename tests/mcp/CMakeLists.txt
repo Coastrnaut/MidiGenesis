@@ -217,6 +217,14 @@ mg_apply_flags(role_tool_texts_check)
 add_test(NAME mcp.mg4283.role_texts COMMAND mg_core_tests role_tool_texts_check "${MG_FIXTURE_DIR}/mcp/role-tool-texts.tsv")
 set_tests_properties(mcp.mg4283.role_texts PROPERTIES PASS_REGULAR_EXPRESSION "role_tool_texts_check: OK" TIMEOUT 300)
 
+# MG-4292 (US3): export.midi, export.musicxml and song.export name each muted part in `muted_parts`; every other field is
+# as before. Qt-free, in-process registry and server, temporary folders, no network or provider.
+mg_test_program(mg_core_tests mg4292_muted_part_mcp_check core_standalone/mg4292_muted_part_mcp_check.cpp)
+target_link_libraries(mg4292_muted_part_mcp_check PRIVATE mg_mcp)
+mg_apply_flags(mg4292_muted_part_mcp_check)
+add_test(NAME mcp.mg4292.muted_part COMMAND mg_core_tests mg4292_muted_part_mcp_check)
+set_tests_properties(mcp.mg4292.muted_part PROPERTIES PASS_REGULAR_EXPRESSION "mg4292_muted_part_mcp_check: OK" TIMEOUT 300)
+
 # MG-2366 (extends MG-196): resources are listed only under their read-only grant and read only when listed; the planted
 # MG-196 unfiltered list is caught. Qt-free, in-process servers, no network or provider.
 mg_test_program(mg_core_tests resource_grant_check mcp/resource_grant_check.cpp)
@@ -248,6 +256,13 @@ add_test(NAME mcp.chart_cli_parity
             "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/chart_cli_parity" "-DPYTHON=${MG_EXPERIMENT_PYTHON}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/mcp/chart_cli_parity.cmake")
 set_tests_properties(mcp.chart_cli_parity PROPERTIES PASS_REGULAR_EXPRESSION "chart_cli_parity_check: OK" TIMEOUT 600)
+# MG-4141: MCP chart.write and chart.morph keep the parent's text for an edit that changes no note and return the
+# register-overlap list of the command line (midigenesis_mcp over stdio).
+add_test(NAME mcp.chart_noop
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DMCP=$<TARGET_FILE:midigenesis_mcp>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/chart_noop"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/mcp/chart_noop.cmake")
+set_tests_properties(mcp.chart_noop PROPERTIES PASS_REGULAR_EXPRESSION "chart_noop: OK" TIMEOUT 600)
 
 # MG-1709 (CAP-0254 AC-2): one plan size limit and message for `midigenesis mgl validate|format` and MCP
 # mgl.validate|format. tests/mcp/plan_size_parity.cmake runs the CLI, plan_size_parity_check the tools and the comparison.
@@ -345,6 +360,17 @@ mg_apply_flags(mgl_lint_invalid_check)
 add_test(NAME backlog.cap_0255.ac02_mgl_lint_invalid_plan_not_ok COMMAND mg_core_tests mgl_lint_invalid_check)
 set_tests_properties(backlog.cap_0255.ac02_mgl_lint_invalid_plan_not_ok PROPERTIES TIMEOUT 300
     PASS_REGULAR_EXPRESSION "mgl_lint_invalid_check: OK \\(2 invalid plans not ok, valid plan ok\\)")
+# MG-4121 (re-check of MG-1710): mgl.lint agrees with mgl.validate on "not ok" (named plans, every invalid fixture,
+# valid plans unchanged), each case with today's handler as the planted fault.
+mg_test_program(mg_core_tests mgl_lint_validate_check core_standalone/mgl_lint_validate_check.cpp)
+target_link_libraries(mgl_lint_validate_check PRIVATE mg_mcp)
+mg_apply_flags(mgl_lint_validate_check)
+foreach(_mg4121_case IN ITEMS named fixtures valid)
+    add_test(NAME mcp.mg4121_lint_validate.${_mg4121_case}
+             COMMAND mg_core_tests mgl_lint_validate_check ${_mg4121_case} "${CMAKE_SOURCE_DIR}/tests/fixtures/mgl")
+    set_tests_properties(mcp.mg4121_lint_validate.${_mg4121_case} PROPERTIES TIMEOUT 600
+        PASS_REGULAR_EXPRESSION "mgl_lint_validate_check ${_mg4121_case}: OK")
+endforeach()
 if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET mg_workspace_qt)
     mg_test_program(mg_qt_tests grant_merge_branch "${CMAKE_CURRENT_SOURCE_DIR}/mcp/grant_merge_branch_test.cpp")
     target_link_libraries(grant_merge_branch PRIVATE mg_core mg_workspace_qt Qt6::Test Qt6::Core)

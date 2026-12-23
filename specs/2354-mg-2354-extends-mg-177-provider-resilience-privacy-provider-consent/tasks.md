@@ -1,0 +1,64 @@
+# Tasks: Every planned musical unit counted once, and possibly processed requests held (MG-2354)
+
+**Targeted tests (cycle-time rule 2)**:
+`ctest --preset agent-ninja-release -R "^(backlog\.r8_081\.ac0[12]|core\.provider_ops|core\.retry_policy_standalone|test_resilience|test_qnam_no_resend|test_local_compatible|governance\.(interface_index|r6_test_honesty))$" -j 8`
+(plus `ctest --preset agent-ninja-product` because tests/privacy_provider.cmake changes).
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/outcome-tally.md, quickstart.md
+**Rules**: Qt-free mg_core only; no provider contacted; no request resent by anything this feature adds; mocks labelled
+mock; tally and held mark hold names, groups, kinds and codes only.
+
+## Phase 1: Setup
+
+- [ ] T001 Create the test program skeleton tests/core_standalone/outcome_denominator_check.cpp taking one argument (`tally` or `resend`) and printing `outcome_denominator_check: OK` only when every check of that part passes
+- [ ] T002 Register it in tests/privacy_provider.cmake: `mg_test_program(mg_core_tests outcome_denominator_check core_standalone/outcome_denominator_check.cpp)`, link mg_core, `mg_apply_flags`, `add_test(NAME backlog.r8_081.ac01 COMMAND mg_core_tests outcome_denominator_check tally)` and `backlog.r8_081.ac02 ... resend`, both with `PASS_REGULAR_EXPRESSION "outcome_denominator_check: OK" TIMEOUT 300`, under a `# MG-2354 (R8-081, extends MG-177)` comment
+- [ ] T003 Add a reviewed entry for the new driver program to tests/r6/end_user_paths/honesty-reasons.json (it uses a pass regex)
+
+## Phase 2: Foundational
+
+- [ ] T004 Add `bool held = false;` with a comment ("MG-2354: sent and possibly processed; not repeated unless the person chooses to retry") to `ProviderFailure` in include/midigenesis/ai/provider.h:146; no change to `makeFailure`, `describeFailure` or any existing switch
+- [ ] T005 Declare `bool possiblyProcessed(const ProviderFailure& f);` in include/midigenesis/ai/resilience.h and implement it in src/ai/provider/resilience.cpp per research.md R2: true for kinds Overloaded, ServerError, Timeout, Network and Cancelled (the caller decides whether it was sent) and for codes `provider.stream_idle` or starting `stream.`; false for RateLimited, SpendLimit and every other kind; extend the file's rule comment with the contract's resend table
+
+## Phase 3: User Story 1 - every planned unit appears once (P1)
+
+**Independent test**: `backlog.r8_081.ac01`
+
+- [ ] T006 [US1] Create include/midigenesis/ai/outcome_tally.h with `OutcomeGroup` (MusicKept, AnsweredNoMusic, UncertainHeld, RefusedBeforeSend, Cancelled, NotAttempted), `outcomeGroupName` (stable names music_kept | answered_no_music | uncertain_held | refused_before_send | cancelled | not_attempted), `UnitOutcome {name, response, sent, musicStored, mock}` and `OutcomeTally {denominator, counts, units, keptShare, mockUnits, heldFailures}` exactly as data-model.md ("name 1..200 bytes, unique within a tally, must be planned"; "denominator = number of planned names, 1..10,000"; "sum = denominator")
+- [ ] T007 [US1] Implement src/ai/provider/outcome_tally.cpp: `classifyUnitOutcome` in the order of research.md R2 (ok && musicStored → kept; ok → answered without music; !sent && Cancelled → cancelled; !sent or `failedBeforeSending` → refused before sending; sent && `possiblyProcessed` → uncertain held; other → answered without music) and `tallyOutcomes(planned, outcomes)` returning `outcome.tally_invalid` naming the unit for an empty or oversized plan, a duplicate planned name, or an outcome for an unplanned or repeated name, and counting planned names without an outcome as not attempted
+- [ ] T008 [US1] Add `tallyBatch(const BatchCollected&, planned, musicStored)` to include/midigenesis/ai/batch_send.h and src/ai/provider/batch_send.cpp: a `pending` collection is refused with `outcome.tally_invalid`; a `missing` item of a submitted batch is uncertain held; items are matched by `BatchItemOutcome::name`
+- [ ] T009 [US1] In tests/core_standalone/outcome_denominator_check.cpp part `tally`: the 12-unit planted run gives 8/1/1/1/0/1 with keptShare 8/12; runs of 1 and 10,000 units add up; 0 and 10,001 planned, a duplicate plan name, an unplanned outcome and a repeated outcome are refused with `outcome.tally_invalid`; an ok answer with musicStored false is answered without music; mock outcomes are listed in mockUnits; a planted prompt and answer text never appears in any unit name list or heldFailures entry (FR-009); a batch tally with one missing item counts it held and a pending batch is refused
+- [ ] T010 [US1] Planted revert in part `tally`: a summary built from successful answers only (the MG-177 behaviour) has denominator 8, and the check that asserts denominator 12 fails on it (SC-005)
+
+## Phase 4: User Story 2 - only certainly unprocessed requests repeat (P1)
+
+**Independent test**: `backlog.r8_081.ac02`
+
+- [ ] T011 [US2] In part `resend`: for every `FailureKind`, `validateRetryPolicy` refuses a hand-built `RetryPolicy` listing a non-RateLimited kind with `retry.invalid_policy` and a message containing "held"; `decideRetry` under `resilientRetryPolicy()` and `rateLimitOnlyPolicy(2, 60000)` never returns retry for a non-RateLimited kind
+- [ ] T012 [US2] In part `resend`: a `BudgetedProvider` over a `FaultInjectionProvider` (fake clock) scheduling ServerError, Timeout, UncertainDelivery and TruncatedStream on call 1 then success makes exactly 1 inner call each; RateLimited then success makes 2; the inner provider's counted calls are the evidence
+
+## Phase 5: User Story 3 - a possibly processed request is held (P1)
+
+**Independent test**: `backlog.r8_081.ac02`
+
+- [ ] T013 [US3] In src/ai/keys/budget.cpp at the `!decision.retry` return (line 550-552): when `ledger_.attempts().back().sent && possiblyProcessed(r.failure)`, set `r.failure.held = true` and append the contract's hold suffix after `decision.note`; nothing else in the loop changes
+- [ ] T014 [US3] In part `resend`: the not-retried results of T012 carry `held == true` and the hold suffix; a refusal before sending (offline, consent, credential, budget limit) and a spend limit carry `held == false`; a rate limit refused after the last retry carries `held == false`
+- [ ] T015a [US3] In part `resend`: `sendWithVisibleFallback` with a held `BudgetedProvider` primary (ServerError injected) and a scripted local fallback returns the fallback's answer, and `FallbackNotice.primaryFailure.held` is true with the hold suffix kept (spec Edge Cases, fallback after a held primary)
+- [ ] T015 [US3] In part `resend`: containment table over every `FailureKind` with sent = true (and the 500/502/503/other 5xx and retryable variants of ServerError): `mg::ws::classifyFailure` Ambiguous, or Paused for Overloaded, implies `possiblyProcessed`; `possiblyProcessed` implies not Transient (links mg_core only: retry_policy is in mg_core)
+- [ ] T016 [US3] Planted revert in part `resend`: a copy of the result with `held` cleared fails the held check (SC-005)
+
+## Phase 6: Polish
+
+- [ ] T017 Run the targeted regex above and `ctest --preset agent-ninja-product`; confirm `core.provider_ops`, `core.retry_policy_standalone`, `test_resilience`, `test_qnam_no_resend` and `test_local_compatible` pass unchanged (SC-004)
+- [ ] T018 Report to the lead: the wording note that FR-005 here supersedes MG-177 FR-006 (MG-177's folder is frozen; no edit), and the proposed splits (studio window view of tallies and held units; full-song runner and factory runs building tallies)
+
+## Dependencies
+
+T001-T003 → T004-T005 → US1 (T006-T010) and US2 (T011-T012) in parallel → US3 (T013-T016, needs T005 and T012) → T017-T018.
+
+## Parallel opportunities
+
+- T006/T007 and T011 touch different files; T008 can follow T007 while T011-T012 are written.
+
+## Implementation strategy
+
+MVP is US1 + US2 (the tally and the pinned resend rule); US3 adds the held mark on top.

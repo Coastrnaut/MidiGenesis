@@ -1,0 +1,14 @@
+{
+  "schema": "midigenesis.campaign",
+  "version": 1,
+  "name": "MG-4180 rejected job keeps the campaign",
+  "timeBudgetSeconds": 0,
+  "evolution": {"population": 6, "generations": 3, "survivors": 3, "elites": 1, "diversityWeight": 0.3,
+                "mutationRate": 0, "crossoverRate": 0, "stagnationLimit": 3},
+  "jobs": [
+    {"id": "synthwave-a", "preset": "synthwave", "seed": 3, "form": "intro:4,verse:4,outro:4", "evolutionSeed": 11},
+    {"id": "experimental-0", "preset": "experimental", "seed": 3, "form": "intro:4,verse:4,outro:4", "evolutionSeed": 11,
+     "theme": {"recurrenceCeiling": 0}},
+    {"id": "synthwave-b", "preset": "synthwave", "seed": 3, "form": "intro:4,verse:4,outro:4", "evolutionSeed": 11}
+  ]
+}

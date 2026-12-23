@@ -20,6 +20,9 @@
 #include "midigenesis/core/project.h"
 
 namespace {
+
+// MG-4369: a run and its consent name the same program sum; an empty or "unknown" sum never matches (consent.stale binary).
+const std::string kTestProgramSha256(64, 'e');
 int failures = 0;
 void check(bool ok, const std::string& what) {
     if (!ok) {
@@ -127,6 +130,7 @@ struct Runner {
     Result<RunResult> go(const Arm& arm, const std::vector<Cell>& cells, RunOptions o = {}) {
         for (const auto& c : cells) planted.numberByText[cellRequestText(c).value()] = c.number;
         o.runDir = run;
+        if (o.programSha256.empty() || o.programSha256 == "unknown") o.programSha256 = kTestProgramSha256;  // MG-4369 (the default is "unknown")
         if (!o.clock) o.clock = [this] { return clock; };
         o.print = [this](const std::string& l) {
             std::lock_guard<std::mutex> lock(m);
@@ -297,8 +301,8 @@ MG_TEST_MAIN(factory_run_check) {
         auto planned = r.go(arm, pool(3), plan);
         auto noConsent = r.go(arm, pool(3));
         check(!noConsent.ok() && noConsent.error().code == "consent.required" && r.planted.sends == 0, "no consent: nothing sent");
-        check(!writeConsent(r.run, "0000", r.clock).ok(), "consent with the wrong hash refused");
-        check(writeConsent(r.run, planned.value().planSha256, r.clock).ok(), "consent recorded for the plan");
+        check(!writeConsent(r.run, "0000", r.clock, kTestProgramSha256).ok(), "consent with the wrong hash refused");
+        check(writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok(), "consent recorded for the plan");
         auto unknown = r.go(arm, pool(3));
         check(unknown.ok() && unknown.value().code == "factory.usage_unknown" && r.planted.sends == 0, "no reading: paused, nothing sent");
         check(writeUsage(r.run, 10, 20, r.clock - 700).ok(), "old reading written");
@@ -335,7 +339,7 @@ MG_TEST_MAIN(factory_run_check) {
         RunOptions plan;
         plan.dryRun = true;
         auto planned = r.go(arm, pool(3), plan);
-        check(writeConsent(r.run, planned.value().planSha256, r.clock).ok(), "MG-3907: consent");
+        check(writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok(), "MG-3907: consent");
         int want = 0;
         for (const double w : {79.0, 99.0}) {
             r.clock += 5;
@@ -363,7 +367,7 @@ MG_TEST_MAIN(factory_run_check) {
         RunOptions plan;
         plan.dryRun = true;
         auto planned = r.go(arm, pool(3), plan);
-        check(writeConsent(r.run, planned.value().planSha256, r.clock).ok(), "weekly-only: consent");
+        check(writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok(), "weekly-only: consent");
         check(writeUsage(r.run, 0, 20, r.clock, false).ok(), "weekly-only reading written");
         const Json u = readJson(r.run / "usage.json");
         check(u["five_hour_percent"].isNull() && u["five_hour_reported"].isBool() && !u["five_hour_reported"].asBool(true) &&
@@ -444,7 +448,7 @@ MG_TEST_MAIN(factory_run_check) {
         RunOptions plan;
         plan.dryRun = true;
         auto planned = r.go(arm, pool(1), plan);
-        check(planned.ok() && writeConsent(r.run, planned.value().planSha256, r.clock).ok(), "reader note: consent");
+        check(planned.ok() && writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok(), "reader note: consent");
         RunOptions o;
         o.usage = [] {
             UsageReading failed;
@@ -776,7 +780,7 @@ MG_TEST_MAIN(factory_run_check) {
         RunOptions plan;
         plan.dryRun = true;
         auto planned = r.go(arm, pool(12), plan);
-        (void)writeConsent(r.run, planned.value().planSha256, r.clock);
+        (void)writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256);
         RunOptions o;
         o.jobs = 12;
         o.clock = [&t] { return ++t; };
@@ -801,7 +805,7 @@ MG_TEST_MAIN(factory_run_check) {
         q.planted.gather = 4;
         q.planted.answer = [](int) { return ok("x"); };
         auto planned2 = q.go(arm, pool(12), plan);
-        (void)writeConsent(q.run, planned2.value().planSha256, q.clock);
+        (void)writeConsent(q.run, planned2.value().planSha256, q.clock, kTestProgramSha256);
         readings = 0;
         plantAfter = 4;
         auto paused = q.go(arm, pool(12), o);
@@ -1781,7 +1785,7 @@ END OF SONG
         RunOptions plan;
         plan.dryRun = true;
         auto planned = r.go(arm, pool(3), plan);
-        check(planned.ok() && writeConsent(r.run, planned.value().planSha256, r.clock).ok(), "MG-4227: consent");
+        check(planned.ok() && writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok(), "MG-4227: consent");
         RunOptions o;
         o.jobs = 1;
         int reads = 0;

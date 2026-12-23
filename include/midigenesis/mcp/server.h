@@ -37,6 +37,9 @@ struct ServerOptions {
     // MG-654: the target branch the person named when starting the host (midigenesis_ws_mcp --grant-merge BRANCH); only
     // then are song.merge / song.promote registered and project.mutate granted. Empty = no merge grant.
     std::optional<std::string> songMergeTarget;
+    // MG-4036: called with each revision a song tool of this server wrote (song.propose's candidate, an applied merge or
+    // promotion), right after the write succeeded; the song host covers it with the confirmation it started with.
+    std::function<void(const std::string& revision)> songWritten;
     // MG-196 (replaces the MG-195 grantExport flag): capabilities granted to this server. Default: read only. The user adds
     // candidate.write / export.render at launch (midigenesis_mcp --grant CAP); export tools run only with export.render.
     PermissionPolicy permissions;

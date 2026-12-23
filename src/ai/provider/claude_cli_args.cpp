@@ -227,6 +227,24 @@ const EnvMap& cliIsolationVariables() {
     return vars;
 }
 
+const EnvMap& cliRepeatVariables() {
+    static const EnvMap vars = {{kCliMaxRetriesVariable, "0"}};  // MG-4369: no repeat by Claude Code itself
+    return vars;
+}
+
+std::vector<std::string> cliRepeatVariablesNotPassed(const EnvMap& parent, const EnvMap& extra) {
+    std::vector<std::string> out;
+    for (const auto& [name, value] : cliRepeatVariables()) {
+        (void)value;
+        bool held = false;
+        for (const EnvMap* m : {&parent, &extra})
+            for (const auto& [k, v] : *m)
+                if (upper(k) == name) held = true;
+        if (held) out.push_back(name);
+    }
+    return out;
+}
+
 EnvMap buildCliEnvironment(const EnvMap& parent, const EnvMap& extra, int maxOutputTokens) {
     static const char* const allow[] = {"PATH", "PATHEXT", "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "TEMP", "TMP", "TMPDIR",
                                         "USERPROFILE", "HOMEDRIVE", "HOMEPATH", "HOME", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA",
@@ -242,6 +260,8 @@ EnvMap buildCliEnvironment(const EnvMap& parent, const EnvMap& extra, int maxOut
         if (u == "CLAUDE_CODE_EFFORT_LEVEL") return true;
         for (const auto& [k, v] : cliIsolationVariables())
             if (u == k) return true;
+        for (const auto& [k, v] : cliRepeatVariables())  // MG-4369: always 0, set below
+            if (u == k) return true;
         return false;
     };
     EnvMap out;
@@ -256,6 +276,7 @@ EnvMap buildCliEnvironment(const EnvMap& parent, const EnvMap& extra, int maxOut
         out[k] = v;
     }
     for (const auto& [k, v] : cliIsolationVariables()) out[k] = v;
+    for (const auto& [k, v] : cliRepeatVariables()) out[k] = v;
     if (maxOutputTokens > 0) out["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] = std::to_string(maxOutputTokens);
     return out;
 }

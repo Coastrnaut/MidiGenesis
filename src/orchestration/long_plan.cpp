@@ -180,7 +180,7 @@ OutlinePlanResult planByOutline(const PlanDraft& base, ai::ModelProvider& provid
     if (!inserted)
         for (const auto& s : statements) assembled += s + "\n";
     out.mgl = assembled;
-    out.check = checkLlmPlanReply(std::string("```mgl\n") + assembled + "```", base, PlanCheckOptions{true, options.prompt.enforceKit, options.artistDenyList});
+    out.check = checkLlmPlanReply(std::string("```mgl\n") + assembled + "```", base, PlanCheckOptions{true, options.prompt.enforceKit, options.artistDenyList, options.prompt.version});
     out.ok = out.check.ok;
     if (!out.ok) out.reason = kOutlineStopPlanRefused;
     return out;

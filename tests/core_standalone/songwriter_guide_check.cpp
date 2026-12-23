@@ -58,6 +58,10 @@ const ComposedPin kComposedPins[] = {
     {"composed.plan.system", 5, "b5d55df8b3c082d3a6a1263c5473de6c2308f9c23e660f8899139e5c1128a81b"},
     {"composed.plan.system", 6, "2f30c983a21b4473c0e0548aed8f97850003fecd9704a706f4ff9ecadf149156"},
     {"composed.plan.system", 7, "3bf1fdd56a66ad4d35c9b96ab3355eae88685d5f8aebb55a850e4db11f49756a"},
+    // MG-3950: versions 5 to 7 with the directions that change the notes.
+    {"composed.plan.system", 8, "ba206c8c0106729e369b0f3fa672e8c42e2606167651a523add57921f17279d6"},
+    {"composed.plan.system", 9, "097143923de6ab0bb4d39f4a83e380e88c002ad6cccc8bc3290505aa07486362"},
+    {"composed.plan.system", 10, "416f92040959918b86e28ee0edd5cde20337a08aa7e95e7d28b2438be758729a"},
 };
 
 // The composed prompt with its (single) embedded model reference replaced by a fixed token.
@@ -145,7 +149,8 @@ MG_TEST_MAIN(songwriter_guide_check) {
         bool ok = sha256Hex(mgl::modelReferenceLintClean()) == mgl::kModelReferenceLintCleanSha256;
         for (const auto& p : kComposedPins) {
             const std::string text = composedPlanSystemPrompt(p.version);
-            const std::string ref = p.version == kPlanPromptVersionRanges || p.version == kPlanPromptVersionRangesVoicing ? mgl::modelReferenceLintClean() : mgl::modelReference();
+            const bool lintClean = p.version == kPlanPromptVersionRanges || p.version == kPlanPromptVersionRangesVoicing || p.version == kPlanPromptVersionRangesDirections;
+            const std::string ref = lintClean ? mgl::modelReferenceLintClean() : mgl::modelReference();
             SG_CHECK(text.find(ref) != std::string::npos);  // every version embeds its full reference
             const std::string h = sha256Hex(maskedComposed(text));
             if (h != p.hash) {
