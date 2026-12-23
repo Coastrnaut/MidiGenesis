@@ -68,6 +68,8 @@ notice and the head revision and its MIDI are unchanged; the same command with `
    `re_render` with `drift_accepted: true` and the same `drift` record.
 3. **Given** a regenerate refused for drift, **When** status is read, **Then** the takes, the head revision and the
    approval are as before the regenerate.
+4. **Given** a hand edit committed on the draft branch after take 1, **When** a regenerate runs at any seed, **Then**
+   it is refused the same way with reason "edited since take 1" and the edited head kept.
 
 ### User Story 2 - An identical re-render says nothing (Priority: P1)
 
@@ -130,7 +132,8 @@ no `drift` key and no notice.
 
 ## Assumptions
 
-- Depends on MG-3361 (takes and `--regenerate`); implement on top of it.
+- Depends on MG-3361 (takes and `--regenerate`); implement on top of it. For a head edited since the newest take this
+  feature replaces MG-3361's plain `re_render` with the refusal above.
 - No other command writes notes compiled again from a stored plan; `studio song replay`, `studio reproduce` and the
   album export only read.
 - The engine change in tests is simulated by a test switch of the host that changes the regenerated notes by one
