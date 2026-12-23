@@ -21,7 +21,7 @@ Composer session enters its requests, but counts its limits anew at every run.
 - Q: The connection test only reaches a server on this computer. Does it still belong here? → A: Yes. A request to a local model in
   Compose follows the limits and is entered too, so the test does the same (FR-003).
 - Q: From when does the count of the Composer session run? → A: From the opening of the window, as in Compose; it is not reset by a
-  new limit, another song or a cancelled run (FR-001, Edge Cases).
+  new limit, by opening a song or by a cancelled run (FR-001, Edge Cases).
 - Q: Does the limit "requests per session" of the Models panel also hold for the Composer session now? → A: No. This feature is about
   the limits of the Provider studio; that other limit is reported as an open point (Assumptions).
 - Q: What does the person read when the entry cannot be written? → A: One sentence of the same page that says it could not be entered in
@@ -106,7 +106,8 @@ where they are counted.
 - The person changes from Claude to a local model between two runs of the Composer session: each way has its own count, as in
   Generate > Compose.
 - A run of the Composer session is cancelled: what it used until then counts.
-- The song is changed between two runs: the count goes on; the entries go to the song that is open.
+- A song is opened after a run without one: the count goes on, and the next request is entered in that song. (A window keeps the song it
+  opened.)
 - A request that the person approved above a limit in the Provider studio: stays as it is, and is entered.
 
 ## Requirements *(mandatory)*

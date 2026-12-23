@@ -1614,7 +1614,8 @@ if(MIDIGENESIS_BUILD_QT)
     endif()
     # MG-4287: every request follows the limits and is entered in the song's cost record, or the cost view says that it is not
     # (tests/gui/test_mg4287_every_send_booked.cpp, offscreen, invented keys, MOCK adapter and a stand-in on 127.0.0.1).
-    foreach(_sb "session_limit_over_runs;sessionLimitOverRuns" "session_cancelled_run_counts;sessionCancelledRunCounts" "no_limit_runs_both;noLimitRunsBoth"
+    foreach(_sb "session_limit_over_runs;sessionLimitOverRuns" "session_cancelled_run_counts;sessionCancelledRunCounts" "session_count_goes_on_in_song;sessionCountGoesOnInSong"
+                "no_limit_runs_both;noLimitRunsBoth"
                 "status_check_entered;statusCheckEntered" "status_check_unwritable;statusCheckUnwritable" "connection_test_limited;connectionTestLimited"
                 "connection_test_entered;connectionTestEntered" "connection_test_unwritable;connectionTestUnwritable" "no_song_no_entry;noSongNoEntry"
                 "cost_view_names_batches;costViewNamesBatches")

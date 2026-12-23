@@ -76,3 +76,10 @@ its code. T013 before T014. No task is marked parallel: the stories share one te
 ## Implementation Strategy
 
 Stories 1 and 2 cover the paid requests and are the smallest delivery. Stories 3 and 4 follow in the same change.
+
+## Phase 8: Convergence
+
+- [ ] T015 Test `session_count_goes_on_in_song`: a song is opened after a run without one; the count goes on and the next request is
+  entered in that song, in tests/gui/test_mg4287_every_send_booked.cpp per FR-001 and Edge Cases (partial)
+- [ ] T016 `status_check_entered` also shows that a check approved above a limit is entered, in
+  tests/gui/test_mg4287_every_send_booked.cpp per FR-002 and Edge Cases (partial)

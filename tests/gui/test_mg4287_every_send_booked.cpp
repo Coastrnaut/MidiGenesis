@@ -72,6 +72,7 @@ class TestMg4287EverySendBooked : public QObject {
 private slots:
     void sessionLimitOverRuns();
     void sessionCancelledRunCounts();
+    void sessionCountGoesOnInSong();
     void noLimitRunsBoth();
     void statusCheckEntered();
     void statusCheckUnwritable();
@@ -128,6 +129,25 @@ void TestMg4287EverySendBooked::sessionCancelledRunCounts() {
     QCOMPARE(s.requests.count(), 1);
 }
 
+// A song is opened after a run without one: the count goes on, and the next request is entered in that song.
+void TestMg4287EverySendBooked::sessionCountGoesOnInSong() {
+    StudioWindow s;
+    Start how = start(Way::Claude, 2);
+    how.workspace = false;
+    s.open(how);
+    if (QTest::currentTestFailed()) return;
+    s.runSession();
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(s.requests.count(), 1);
+    const Status opened = s.w->document()->attachWorkspace(QFileInfo(s.database()).path(), QStringLiteral("Song"));
+    QVERIFY2(opened.ok(), opened.ok() ? "" : opened.error().message.c_str());
+    s.runSession();
+    s.runSession();
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(s.requests.count(), 2);
+    QCOMPARE(s.songRecord().size(), std::size_t(1));
+}
+
 // Control: without a limit both runs send, and both requests are in the record.
 void TestMg4287EverySendBooked::noLimitRunsBoth() {
     for (const Way way : {Way::Claude, Way::Local}) {
@@ -151,6 +171,12 @@ void TestMg4287EverySendBooked::statusCheckEntered() {
         if (QTest::currentTestFailed()) return;
         enteredOnce(s, way, "status_check", pressCheck);
         if (QTest::currentTestFailed()) return;
+        // A check that the person approved above the limit is entered too.
+        QVERIFY(s.w->providerStudio()->setBudget(1, 0, 0));
+        s.w->providerStudio()->setOverCapApprover([](const ai::OverCapRequest&) { return true; });
+        pressCheck(s);
+        QCOMPARE(s.requests.count(), 2);
+        QCOMPARE(s.songRecord().size(), std::size_t(2));
     }
 }
 void TestMg4287EverySendBooked::statusCheckUnwritable() {
