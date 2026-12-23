@@ -385,6 +385,9 @@ signals:
     void songLoaded();
     void journalLarge(qint64 bytes);  // MG-344: the journal stayed at or above the warning size after maintenance
     void backupStatusChanged();       // MG-348
+    // MG-4350: a song folder was attached through attachWorkspace (any door: a start with the song, a recent song, a New
+    // Song way), after the recovery question; once per successful attach, never for a refused or cancelled one.
+    void workspaceAttached();
 
 private:
     LockWarningConfirm lockWarningConfirm_;  // MG-2213

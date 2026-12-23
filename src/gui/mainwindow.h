@@ -444,6 +444,8 @@ private:
     void startBackups();
     // MG-4350: the MG-346 recovery question, installed once so that every door asks it.
     void installRecoveryQuestion();
+    // MG-4350: plan text, composer session, autosave, recovery summary, storage warning, save badge and backups after an attach.
+    void afterSongAttached();
     qt::TransportService* transport_ = nullptr;
     InstrumentPreviewPanel* instrumentPreview_ = nullptr;
     InstrumentBrowserPanel* instrumentBrowser_ = nullptr;  // MG-515

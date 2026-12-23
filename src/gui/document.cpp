@@ -822,7 +822,12 @@ Status StudioDocument::attachWorkspace(const QString& dir, const QString& title,
         bool& flag;
         ~Done() { flag = false; }
     } done{opening_};
-    return attachImpl(dir, title, false, observer);
+    auto st = attachImpl(dir, title, false, observer);
+    if (st.ok()) {  // MG-4350: once per successful attach, whichever door it came from; the busy guard has ended
+        opening_ = false;
+        emit workspaceAttached();
+    }
+    return st;
 }
 
 std::optional<ws::StagedMerge> StudioDocument::stageMerge(const QString& source, const ws::MergeScope& scope, QString* error) {

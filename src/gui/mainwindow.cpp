@@ -146,6 +146,11 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     resize(1400, 900);
     // ---- MG-327 migration flag: attach the studio document to a song workspace (legacy .mgproj mode otherwise) ----
     if (opt_.workspaceRecoveryPrompt) installRecoveryQuestion();  // MG-4350: every door asks, not only --workspace
+    // MG-4350: an attach that did not come through openSongWorkspace (the New Song ways) gets the same after-open steps;
+    // openSongWorkspace takes them itself, after its own messages.
+    connect(doc_, &StudioDocument::workspaceAttached, this, [this] {
+        if (!openingSong_) afterSongAttached();
+    });
     if (!opt_.workspaceDir.isEmpty()) {
         (void)openSongWorkspace(opt_.workspaceDir, QStringLiteral("Untitled"));  // MG-4049: the shared way to open
     }
@@ -1628,23 +1633,28 @@ Status MainWindow::openSongWorkspace(const QString& dir, const QString& title) {
                                                                                 QString::fromStdString(st.error().message)));
     if (st) announceSongDamage();  // MG-4049
     else if (st.error().code != "doc.open.cancelled") announceOpenRefused(statusBar()->currentMessage());  // MG-4049
-    if (st && mgl_)  // MG-328: restore the unsaved MGL editor draft (never the accepted plan)
+    if (st) afterSongAttached();  // MG-4350: the steps every door takes, here after this way's own messages
+    else updateSaveBadge();
+    return st;
+}
+
+// MG-4350: the window's steps after a song folder is attached, the same for every door. openSongWorkspace calls it after
+// its own messages; an attach that did not come through it (the New Song ways) reaches it through workspaceAttached().
+void MainWindow::afterSongAttached() {
+    if (mgl_)  // MG-328: restore the unsaved MGL editor draft (never the accepted plan)
         if (auto d = doc_->draft(QStringLiteral("mgl.source"))) mgl_->setPlanText(*d);
-    if (st && session_) session_->service()->restoreFromWorkspace();  // MG-330: saved composer session, offline
-    if (st && !doc_->workspaceReadOnly()) {  // MG-342: completed edits are stored after a short pause
+    if (session_) session_->service()->restoreFromWorkspace();  // MG-330: saved composer session, offline
+    if (!doc_->workspaceReadOnly()) {  // MG-342: completed edits are stored after a short pause
         const int debounce = std::clamp(opt_.autosaveDebounceMs, 0, 2000);
         doc_->setAutosaveOptions({debounce, std::max(debounce, 2000)});
         if (opt_.checkpointIntervalMs != 10000) (void)doc_->setCheckpointInterval(std::clamp(opt_.checkpointIntervalMs, 2000, 60000));
     }
-    if (st && doc_->recoveryScan() && doc_->recoveryScan()->condition != ws::SessionCondition::Clean)
+    if (doc_->recoveryScan() && doc_->recoveryScan()->condition != ws::SessionCondition::Clean)
         statusBar()->showMessage(doc_->recoverySummary());  // MG-346: what was recovered, next task, proposals
-    if (st) {  // MG-389: a warning only; nothing is ever removed automatically
-        const QString warning = storageWarningText(doc_);
-        if (!warning.isEmpty()) statusBar()->showMessage(warning);
-    }
+    // MG-389: a warning only; nothing is ever removed automatically
+    if (const QString warning = storageWarningText(doc_); !warning.isEmpty()) statusBar()->showMessage(warning);
     updateSaveBadge();
-    if (st) startBackups();  // MG-348
-    return st;
+    startBackups();  // MG-348
 }
 
 // MG-4049: the integrity report of the opened song found damage (or could not run): the song is read-only and nothing is

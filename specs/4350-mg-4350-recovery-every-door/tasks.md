@@ -24,9 +24,9 @@
 
 **Goal**: one set of after-open steps for every door. **Independent test**: newSongWay.
 
-- [ ] T006 [US2] Add signal `workspaceAttached()` to src/gui/document.h and emit it once at the end of a successful `StudioDocument::attachWorkspace` in src/gui/document.cpp, after the MG-4049 busy guard's attach (MG-4349's lines above it and its journal clear stay theirs)
-- [ ] T007 [US2] Move the after-open steps (damage notice, plan text, composer session restore, autosave options and checkpoint interval, recovery summary, storage warning, save badge, backups) from `openSongWorkspace` into a new private `MainWindow::afterSongAttached()` in src/gui/mainwindow.cpp/.h; `openSongWorkspace` keeps its progress dialog and messages
-- [ ] T008 [US2] Connect `doc_`'s `workspaceAttached()` to `afterSongAttached()` once in the constructor (before the start-up open) in src/gui/mainwindow.cpp, so every door runs the steps exactly once
+- [X] T006 [US2] Add signal `workspaceAttached()` to src/gui/document.h and emit it once at the end of a successful `StudioDocument::attachWorkspace` in src/gui/document.cpp, after the MG-4049 busy guard's attach (MG-4349's lines above it and its journal clear stay theirs)
+- [X] T007 [US2] Move the after-open steps (damage notice, plan text, composer session restore, autosave options and checkpoint interval, recovery summary, storage warning, save badge, backups) from `openSongWorkspace` into a new private `MainWindow::afterSongAttached()` in src/gui/mainwindow.cpp/.h; `openSongWorkspace` keeps its progress dialog and messages
+- [X] T008 [US2] Connect `doc_`'s `workspaceAttached()` to `afterSongAttached()` once in the constructor (before the start-up open) in src/gui/mainwindow.cpp, so every door runs the steps exactly once
 
 ## Phase 5: User Story 3 - Closing on a draft branch is a normal close (P2)
 
