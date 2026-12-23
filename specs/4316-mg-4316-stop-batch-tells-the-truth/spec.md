@@ -42,6 +42,8 @@ No person was asked by this session. Each answer is the careful and reversible d
 - Q: Where is it remembered? → A: In the person's settings on this computer, beside the chosen account, under the batch's own key. Not in the song's folder: a song can be passed on, and an e-mail address does not belong in it.
 - Q: And a batch whose account is not known (sent by an earlier version, or on another computer)? → A: The chosen account is used as today, and the message names it. If the provider does not know the
   batch there, the message says that it may belong to another account.
+- Q: What if a stop of unknown arrival did arrive? → A: The provider's description of a batch says when a stop was begun. When the person asks for the results, this decides between `cancelled` and `finished`.
+- Q: What is booked for requests that the provider cancelled? → A: As today, the worst case (MG-3847, FR-007), although the provider doesn't charge them. The booking stays careful; changing it is not part of this feature.
 - Q: Does the program count an earlier request anew when its price becomes known later? → A: Not in this feature. It names the reason and what helps. Counting anew would change what was booked; it is a question for the lead.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -135,7 +137,7 @@ As in MG-4354, story 2.
 - **FR-004**: A stop that was refused, not sent or of unknown arrival MUST be shown as "not stopped" with its reason and the words that the batch may go on and be charged.
 - **FR-005**: An accepted stop of a batch that has not ended MUST be shown as such and kept with the record, so that the next session shows it. Records without it MUST keep their bytes.
 - **FR-006**: Every answer the provider returns for a stopped batch MUST be kept and shown as after Get results. None may be dropped because the stop was asked for.
-- **FR-007**: A batch that ended without the stop MUST be closed as `finished`.
+- **FR-007**: A batch that ended without the stop MUST be closed as `finished`. What the provider says about a begun stop decides, not which button was pressed.
 - **FR-008**: Stop and Get results MUST use the account that sent the batch. They MUST NOT change the chosen account and MUST NOT try another one.
 - **FR-009**: If that account cannot be used, nothing MUST be contacted, and the message MUST name the account and what to do.
 - **FR-010**: The account of a batch MUST be kept on this computer only, never in the song's folder, and never with its key.
@@ -157,6 +159,7 @@ The tests press the page's own buttons; a stand-in server on this computer answe
 | FR-006 (1.4) | `answersAfterTheStopAreKept` | the results of a stopped batch marked `cancelled` |
 | FR-002 (1.5) | `stopCancelsQueued`, `stopKeepsAnswered` (today's tests, unchanged) | - (they guard what must stay) |
 | FR-007 (1.6) | `endedBeforeTheStopIsFinished` | the state follows the button |
+| FR-007 (stop of unknown arrival) | `lateStopIsFoundInTheResults`: the cancel times out, the later description names a begun stop | the state decided when the button was pressed |
 | FR-008 (2.1, AC-2) | `stopUsesTheStartingAccount`, `resultsUseTheStartingAccount` | the account chosen now |
 | FR-008 (2.2) | `startingAccountSurvivesARestart` | kept in memory only |
 | FR-009 (2.3) | `goneAccountContactsNobody` | falling back to the chosen account |
@@ -183,8 +186,8 @@ The tests press the page's own buttons; a stand-in server on this computer answe
 
 ## Assumptions
 
-- The provider answers an accepted stop with the batch's description, whose state is "canceling" or "ended"; it finishes requests that it had already begun. This is how the code reads the state today
-  (`claude_batch.cpp`, results). The plan checks it against the provider's public description before the build.
+- The provider's public description (platform.claude.com, "Cancel a Message Batch", read 2026-12-23): after a stop the batch is "canceling", requests already in progress may still complete, and only then is it "ended";
+  the description of the batch names the time at which a stop was begun. A batch belongs to a workspace of the provider, so another account cannot reach it.
 - The name of an account is what the person chose (an e-mail address or the entry of the credential store). A new key under the same name is the same account.
 - The page's group stays as it is; no new button.
 
