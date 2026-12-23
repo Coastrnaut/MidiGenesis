@@ -432,6 +432,23 @@ Result<Plan> readPlan(const std::string& path) {
 
 void reproveProvenance(const Plan& plan, const Json& it, const fs::path& adir, const Json& fresh, const std::string& midiSha, Json& r);
 
+// MG-4250 FR-016: the version of the BAR rule in a filed song's warnings, as `factory record from-cell` wrote them ("accepted by the
+// BAR rule, version 2, not by a person"). 0: the record names none. Only read, never replaced by today's number.
+std::int64_t barRuleVersionOf(const Json& header) {
+    const std::string words = "accepted by the BAR rule, version ";
+    const Json& warnings = header["from_cell"]["text"]["warnings"];
+    if (!warnings.isArray()) return 0;
+    for (const auto& w : warnings.asArray()) {
+        const std::string text = w.asString();
+        const auto at = text.find(words);
+        if (at == std::string::npos) continue;
+        std::int64_t version = 0;
+        for (std::size_t i = at + words.size(); i < text.size() && text[i] >= '0' && text[i] <= '9' && version < 1000; ++i) version = version * 10 + (text[i] - '0');
+        return version;
+    }
+    return 0;
+}
+
 void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json& results, Json& splits) {
     const std::string id = it["id"].asString();
     const std::string dirText = resolve(plan.base, it["dir"]);
@@ -450,12 +467,14 @@ void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
         const Json& b = header["build"];
         made = build(b["version"].asString() + "@" + b["commit"].asString(), b["program_sha256"].asString());
     }
+    const std::int64_t barRule = barRuleVersionOf(header);  // MG-4250 FR-016
     std::optional<Json> scored;
     if (it["scored_build"].isObject()) scored = build(it["scored_build"]["id"].asString(), it["scored_build"]["program_sha256"].asString());
     auto base = [&](int attempt) {
         Json r = newResult(id, "song");
         if (attempt > 0) r["attempt"] = attempt;
         r["purpose"] = purpose;
+        if (barRule > 0) r["bar_rule_version"] = barRule;
         Json b = Json::object();
         b["made"] = made;
         if (scored) b["scored"] = *scored;
