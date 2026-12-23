@@ -161,6 +161,8 @@ a build from before the change.
     `target`, `suggest` (also its batches);
   - `studio chart check`, `studio chart patch`;
   - the tools for AI clients that check, export, extract, write, morph, patch or compare a chart;
+  - the format preview (`studio chart format` and its tool for AI clients) and the refresh of a chart from its score: they list the row among
+    their findings;
   - the song factory, for a song from one reply (FR-012 has the rule for several, FR-016 the rule for rebuilds);
   - the song that an AI writes from one sentence (FR-018).
 
@@ -195,8 +197,8 @@ a build from before the change.
   song that would be kept.
 - **FR-019**: These places refuse a chart for any remark, or compare the remarks before and after a change, and MUST go on refusing such a
   row: an AI's edit of a section, an AI's global change, an AI's new song in the AI panel, and a change of a chart song in the studio that
-  brings a new such row. Commands that never refused a chart for its errors (`chart analyze`, the format preview, the refresh of a chart
-  from its score) list or count the row among their findings, as before. A parent chart that only gives a new part its key, chords and length
+  brings a new such row. `chart analyze`, which never refused a chart for its errors, counts the row among its
+  findings, as before. A parent chart that only gives a new part its key, chords and length
   (`--fit-parent`) is neither written nor shown, so nothing is said about its rows.
 
 ### Key Entities

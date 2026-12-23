@@ -12,6 +12,9 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/mgl/chart_check.h"
+#include "midigenesis/mgl/chart_format.h"
+#include "midigenesis/workspace/chart_project.h"
+#include "midigenesis/workspace/chart_refresh.h"
 
 using namespace mg;
 using namespace mg::chart;
@@ -93,6 +96,26 @@ MG_TEST_MAIN(chart_filled_row_check) {
             check(!old.accepted && o && o->severity == Severity::Error && o->message.rfind("drum row has " + std::to_string(c.row.size()) + " steps, not whole bars of ", 0) == 0 &&
                       old.filledRows.empty() && std::string(old.rules()) == kCheckRulesV3,
                   c.what + in + ": the reading from before refuses it with the old words");
+        }
+        // The format preview and the refresh from the score refused such a chart before; now they take it and list the row once.
+        // The kept text stays as it is: no rests are written into it.
+        const auto named = [](const Json& findings) {
+            int n = 0;
+            for (const auto& f : findings.asArray()) n += f["code"].asString() == "chart.count.bar_steps" && f["line"].asInt() == 10;
+            return n;
+        };
+        for (const bool filled : {false, true}) {
+            const std::string text = song(cases[0].row + (filled ? cases[0].rests : ""));
+            const int wanted = filled ? 0 : 1;
+            const auto preview = previewFormat(text, d);
+            check(preview.ok() && preview.value().verdict != "refused" && preview.value().check.accepted && named(checkJson(preview.value().check)["findings"]) == wanted,
+                  std::string("the format preview, row ") + (filled ? "written out" : "filled") + in);
+            const auto kept = ws::chartproj::chartEnvelope(text, d, "test-writer");
+            check(kept.ok(), std::string("the chart is kept as a project") + in);
+            if (!kept.ok()) continue;
+            const auto again = ws::chartproj::refreshFromScore(kept.value().score, "rev");
+            check(again.ok() && again.value().verdict == "unchanged" && again.value().text == text && named(again.value().diagnostics) == wanted,
+                  std::string("the refresh from the score, row ") + (filled ? "written out" : "filled") + in);
         }
         // Every chart version names its own later version of the rules, only with such a row.
         const std::vector<std::vector<std::string>> versions{{"", kCheckRules, kCheckRulesFilled},

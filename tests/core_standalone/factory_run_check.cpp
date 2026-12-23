@@ -1928,6 +1928,11 @@ END OF SONG
                 check(!j.resolved && j.unresolvedNote.find("bar rule 3: ") != std::string::npos && j.unresolvedNote.find(why) != std::string::npos,
                       std::string("BAR 3 twice, held: ") + what + ": " + (j.resolved ? "taken" : j.unresolvedNote));
             }
+            {  // MG-4250 FR-013: a BARS line between the two is no blank line and no comment
+                const Join j = joinContinued(pieces(bassSong("4/4", "PAT bassA BASS\n" + one + two + "BAR 3\nBARS 3\nBAR 3\n" + more, 3), "BARS 3\nBAR 3", 0, false), "funk");
+                check(!j.resolved && j.unresolvedNote.find("repeats a bar or goes back") != std::string::npos,
+                      "BAR 3 twice, held: a BARS line between the two: " + (j.resolved ? std::string("taken") : j.unresolvedNote));
+            }
             const std::string content = bassSong("4/4", "PAT bassA BASS\n" + one + two + "BAR 3\nBAR 3 A1\n" + more, 3);
             check(!joinContinued(pieces(content, "BAR 3\nBAR 3", 8, false), "funk").resolved, "BAR 3 twice, held: a chord on the second line");
             for (const char* d : {"industrial", "mixed", "unknown", ""})  // the lane is known in both dialects
