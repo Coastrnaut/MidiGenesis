@@ -43,4 +43,4 @@
 ## Notes
 
 - Author's reading (boxes left open, 2026-12-22): CHK005 was not met; FR-001 now says when the engine notes are counted.
-  CHK009 is met by research.md (sha from the try build without this change) and SC-002 now names it.
+  CHK008 was not met (US3 lacked the cells without an engine); US3 now lists them. CHK009 is met by research.md (sha from the try build without this change) and SC-002 now names it.

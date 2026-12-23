@@ -67,7 +67,7 @@ the same before and after.
 **Acceptance Scenarios**:
 
 1. **Given** a track with `IN VERSE { MUTE }`, a track not listed for a section (`SECTIONS`), a cell rested by the ARRANGE
-   ENERGY entry rule, or an engine that writes no note in a section, **When** compiled and validated, **Then** none is named.
+   ENERGY entry rule, a THEME, PHRASE or anchor cell (no engine), or an engine that writes no note in a section, **When** compiled and validated, **Then** none is named.
 
 ### User Story 4 - The same text everywhere (Priority: P2)
 
