@@ -154,8 +154,8 @@ The contract page of the adherence check names the present key rule.
 - **SC-002**: 0 of the refusal rows state the refused part, and each gives exactly one line naming it.
 - **SC-003**: All correction rows give the corrected tempo; the planted "first wins" fails at least two rows.
 - **SC-004**: Command line and studio give the same tempo for 20 of 20 made-up requests.
-- **SC-006**: Each of AC-1..AC-3 has a check on the person's way (`midigenesis generate` with its read-back), each with its planted fault.
 - **SC-005**: 0 of the recorded plan and MIDI hashes of the existing request checks change; stored briefs replay byte for byte.
+- **SC-006**: Each of AC-1..AC-3 has a check on the person's way (`midigenesis generate` with its read-back), each with its planted fault.
 
 ## Assumptions
 
