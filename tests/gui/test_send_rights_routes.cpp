@@ -23,6 +23,7 @@
 #include <QPlainTextEdit>
 #include <QTemporaryDir>
 #include <QtTest>
+#include <algorithm>
 #include <atomic>
 #include <memory>
 #include <mutex>
@@ -31,10 +32,17 @@
 #include "composer_session.h"
 #include "context_action_dialog.h"
 #include "document.h"
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/edit.h"
+#include "midigenesis/generators/song.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/parser.h"
+#include "midigenesis/orchestration/coordinator.h"
+#include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/orchestration/state.h"
 #include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/orchestration/contextual_actions.h"
 #include "midigenesis/qt/consent.h"
@@ -83,6 +91,7 @@ public:
         std::lock_guard<std::mutex> l(m_);
         ++calls;
         if (req.material && req.material->imported()) ++tagged;
+        hashes.push_back(ai::requestHash(req));  // MG-4036 AC-4: what the request said (model, system, turns, limits)
         ai::StructuredResponse r;
         r.isMock = true;
         r.providerName = name();
@@ -94,6 +103,7 @@ public:
         return r;
     }
     std::atomic<int> calls{0}, tagged{0};
+    std::vector<std::string> hashes;  // under m_; read after the run
 
 private:
     std::mutex m_;
@@ -577,6 +587,192 @@ private slots:
             QVERIFY(QFile::exists(d.filePath(QStringLiteral("send-rights.jsonl"))));
         }
         std::printf("W3: No runs offline with 0 calls, Yes tags every request\n");
+    }
+
+    // MG-4036 AC-4 (Lead 2026-12-23): the person's own song (no import mark) on every way of the route table that can
+    // carry an opened song. Each request is compared with the one the same song gives on that way without the new check;
+    // the changed requests must be 0 and no question may appear. W1 and W7..W9 send only through the provider chain
+    // (case a); W4 is cli.studio_critique.local_qwen (8), W6 cli.ws_mcp_send_rights_live (A, E); W5 and W10 send no
+    // opened song. Planted (patches outside src, MidiGenesis-tmp/spec-handover/planted-4036-own-*.patch): a way that asks
+    // or changes the text for an own song.
+    void ownSongSendsExactlyAsBefore() {
+        int changed = 0;
+        // (a) The provider chain, the one way to every real connection: the request the way built (before the chain)
+        // against the request the adapter gets, for several shapes of request.
+        {
+            qt::ProviderFactory f;
+            ai::ScriptedModelProvider* mock = nullptr;
+            f.setAdapterBuilder([&mock](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> {
+                auto p = std::make_unique<ai::ScriptedModelProvider>("mock", ai::localCompatibleCapabilities(false),
+                                                                     std::vector<ai::StructuredResponse>{okReply(), okReply(), okReply(), okReply()});
+                mock = p.get();
+                return p;
+            });
+            qt::ProviderChainOptions o;
+            o.local = qt::LlmEndpointConfig{};
+            o.local->baseUrl = "http://127.0.0.1:9/v1";
+            o.local->model = "m";
+            auto chain = std::move(f.build(std::move(o))).take();
+            std::vector<ai::StructuredRequest> shapes;
+            shapes.push_back(request("my own notes"));
+            {
+                auto r = request("bar 3 is too busy");
+                r.turns.push_back({"assistant", "noted", {}, {}});
+                r.turns.push_back({"user", "make it sparser", {}, {}});
+                shapes.push_back(r);
+            }
+            {
+                auto r = request("one longer answer, please");
+                r.maxTokens = 300;
+                shapes.push_back(r);
+            }
+            {
+                auto r = request("no system text");
+                r.system.clear();
+                shapes.push_back(r);
+            }
+            int chainChanged = 0;
+            for (const auto& s : shapes) {
+                QVERIFY(chain->send(s).ok);
+                const auto& got = mock->lastRequest();
+                bool same = got.system == s.system && got.maxTokens == s.maxTokens && got.turns.size() == s.turns.size() && !got.material;
+                for (std::size_t i = 0; same && i < s.turns.size(); ++i) same = got.turns[i].role == s.turns[i].role && got.turns[i].text == s.turns[i].text;
+                if (!same) ++chainChanged;
+            }
+            QCOMPARE(mock->calls(), static_cast<int>(shapes.size()));
+            QCOMPARE(chainChanged, 0);
+            changed += chainChanged;
+            // The network consent gate with a persistent grant: the own request reaches the provider as it was.
+            QTemporaryDir d;
+            qt::ConsentStore store(d.filePath("c.ini"));
+            qt::ConsentRequest cr;
+            cr.providerName = "mock@127.0.0.1:9";
+            cr.destination = "http://127.0.0.1:9";
+            cr.model = "m";
+            store.grant(cr, qt::ConsentScope::Persistent);
+            ai::ScriptedModelProvider inner("mock", ai::localCompatibleCapabilities(false), {okReply()});
+            qt::ConsentGatedProvider gate(inner, store, cr, true);
+            const auto own = request("own notes through the gate");
+            QVERIFY(gate.send(own).ok);
+            QCOMPARE(inner.calls(), 1);
+            QCOMPARE(QString::fromStdString(inner.lastRequest().turns.front().text), QString("own notes through the gate"));
+            QCOMPARE(QString::fromStdString(inner.lastRequest().system), QString::fromStdString(own.system));
+        }
+        // (b) W2, the region action dialog: the bytes sent against the service's own preview of the same request (the
+        // way without the dialog's question); the question answers No, so a question would also send nothing.
+        {
+            ws::MemoryWorkspaceStore store;
+            ws::IdGenerator ids;
+            auto svc = ws::WorkspaceService::create(store, "own", ids).take();
+            auto person = ws::DocumentBridge::attach(svc).take();
+            QVERIFY(person.edit(mgtest::modeSong(), "seed").ok());
+            const Composition seeded = svc.snapshot("main").value().envelope.score;
+            EditorContext all;
+            all.fromBar = 1;
+            all.toBar = 4;
+            all.tracks = {seeded.tracks[0].id};
+            ContextActionRequest req = contextActionRequest(all, ContextActionKind::Regenerate, ContextTargetKind::Section, 1);
+            req.route = ContextRoute::Provider;
+            req.providerProfile = "pp_0011223344556677";
+            std::vector<std::string> sent;
+            bool sawImported = false;
+            ContextProviderInfo info;
+            info.seam = [&](const ContextProviderCall& call) -> Result<ContextProviderReply> {
+                sent.push_back(call.payloadHash + "\n" + call.payload);
+                sawImported = sawImported || call.material.imported();
+                return Error{"test.stand_in", "stand-in answers nothing (mock)"};
+            };
+            info.profile = QStringLiteral("pp_0011223344556677");
+            info.model = QStringLiteral("mock-model");
+            info.mock = true;
+            QTemporaryDir d;
+            int asked = 0;
+            ContextActionDialog dlg(svc, "main", req, info);
+            dlg.wordsBox()->setPlainText(QStringLiteral("a pickup into the chorus"));
+            dlg.setRightsRecordDir(d.path());
+            dlg.setRightsRunner([&](const QString&) {
+                ++asked;
+                return false;
+            });
+            QVERIFY(dlg.preview().has_value());
+            SessionService sessions(svc.store());
+            ContextActionService plain(svc, sessions);
+            auto before = plain.preview("main", dlg.request(), true);
+            QVERIFY2(before.ok(), before.ok() ? "" : before.error().message.c_str());
+            const std::string expected = before.value().payloadHash + "\n" + before.value().payload;
+            QCOMPARE(QString::fromStdString(dlg.preview()->payloadHash), QString::fromStdString(before.value().payloadHash));
+            (void)dlg.createCandidates();
+            QCOMPARE(asked, 0);
+            QVERIFY(!sent.empty());
+            int w2Changed = 0;
+            for (const auto& s : sent)
+                if (s != expected) ++w2Changed;
+            QCOMPARE(w2Changed, 0);
+            QVERIFY(!sawImported);
+            QVERIFY(!QFile::exists(d.filePath(QStringLiteral("send-rights.jsonl"))));
+            changed += w2Changed;
+        }
+        // (c) W3, the composer session: the requests of a session on the own song against the same plan run by the
+        // coordinator alone (the session's check lives only in ComposerSessionService; the coordinator never asks).
+        {
+            StudioDocument doc;
+            doc.setComposition(mgtest::modeSong(), QStringLiteral("seed"));
+            const auto guard = gen::padBassGuardFor(&doc.comp(), doc.stepGuard(), {});
+            ComposerSessionService svc(&doc);
+            QTemporaryDir d;
+            int asked = 0;
+            svc.setRightsPrompter([&](const QString&) {
+                ++asked;
+                return false;
+            }, d.path());
+            auto viaSession = std::make_shared<Counter>();
+            ComposerSessionService::StartParams p;
+            p.useProvider = true;
+            p.useTools = false;
+            p.providerCalls = 8;
+            QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), p, viaSession), qPrintable(svc.statusText()));
+            QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+            QCOMPARE(asked, 0);
+            QCOMPARE(viaSession->tagged.load(), 0);
+            QVERIFY(viaSession->calls.load() >= 1);
+            QVERIFY(!QFile::exists(d.filePath(QStringLiteral("send-rights.jsonl"))));
+
+            auto parsed = mgl::parseText(kPlan);
+            QVERIFY(parsed.ok());
+            mgl::Project project;
+            project.plan = *parsed.document;
+            mgl::CompileOptions options;
+            options.guardPadBass = guard.on;
+            options.oneNoteRiff = guard.oneNoteRiff;
+            auto compiled = mgl::compile(project.plan, options);
+            QVERIFY(compiled.ok());
+            project.score = *compiled.composition;
+            auto created = orch::CompositionState::create(std::move(project));
+            QVERIFY(created.state != nullptr);
+            auto direct = std::make_shared<Counter>();
+            orch::SessionConfig cfg;
+            cfg.brief = p.leadBrief;
+            cfg.seed = static_cast<std::uint64_t>(p.seed);
+            cfg.budget.maxSteps = p.maxSteps;
+            cfg.budget.providerCallsPerSession = p.providerCalls;
+            cfg.roles = p.roles;
+            cfg.armNote = "arm: tools off (no tool definitions, one turn per role)";
+            cfg.provider = direct.get();
+            orch::Coordinator coordinator(*created.state, std::move(cfg));
+            (void)coordinator.run();
+            auto a = viaSession->hashes;
+            auto b = direct->hashes;
+            std::sort(a.begin(), a.end());
+            std::sort(b.begin(), b.end());
+            QCOMPARE(a.size(), b.size());
+            int w3Changed = 0;
+            for (std::size_t i = 0; i < a.size(); ++i)
+                if (a[i] != b[i]) ++w3Changed;
+            QCOMPARE(w3Changed, 0);
+            changed += w3Changed;
+        }
+        QCOMPARE(changed, 0);
+        std::printf("own song: chain, gate, W2 and W3 send exactly as without the check (changed requests: 0, questions: 0)\n");
     }
 };
 
