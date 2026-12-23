@@ -1,6 +1,6 @@
 # MG-3932: requirement by requirement
 
-Each row was judged by reading the code and the assertion. Whether the tests pass is in results.md.
+Each row was judged by reading the code and the assertion. Whether the tests pass is in C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3932-results.md.
 
 | Requirement | Code | Assertion read | Verdict |
 |---|---|---|---|
@@ -14,7 +14,7 @@ Each row was judged by reading the code and the assertion. Whether the tests pas
 | FR-008 | a refusal returns before the coordinator goes on | `refusedPlanStaysWaiting`: status still waits for approval, no analysis role in the log after two refusals; the provider half is `tests/gui/test_composer_session.cpp:438` (sessionKeepsTheLocksOfTheSong), where every counted request belongs to the run itself | met |
 | SC-001 | as FR-002, FR-006 | rows kept and rejectable: every row is rejected at the end of `refusedChangeStaysWaiting`; approvable again: `failedSaveCanBeTriedAgain` | met |
 | SC-002 | as FR-003 | `failedSaveCanBeTriedAgain`, both rounds, whole songs | met |
-| SC-003 | none, it is about the tests | planted fault 3932 in results.md | met |
+| SC-003 | none, it is about the tests | planted fault 3932 in C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3932-results.md | met |
 | SC-004 | none | `offlineJourneyFromPlan`, `briefJourney`, `rejectAndCancel` and the consent tests are unchanged; `staleApprovalAndUndo` only gained assertions | met |
 | AC-1 | as FR-001 | `refusedChangeStaysWaiting` in both forms (record, song, undo, version), `refusedPlanStaysWaiting` for the plan | met |
 | AC-2 | as FR-003 | `refusedChangeStaysWaiting`, `failedSaveCanBeTriedAgain` | met |
