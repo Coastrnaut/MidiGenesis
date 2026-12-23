@@ -2390,6 +2390,25 @@ writes, so it refuses a song with a locked section that other controllers reach;
 track that is not locked itself (instrument, channel, mute); lock the track for that. Importing, converting and exporting an
 unchanged song is never refused for its locks.
 
+### Words fitted to a melody (`studio lyric fit`, MG-4123)
+
+```text
+midigenesis_ws studio lyric fit --project DIR --track ID --lyrics TEXT [--base-revision ID | --dry-run] [--json]
+```
+
+Fits your own words to the notes a part already has. Split the syllables with `-` and lead a stressed one with an
+apostrophe: `'ev-ery 'night I 'call`. Each syllable gets one or more notes in a row, from the part's first note on; a
+stressed syllable goes to a strong beat where the melody allows it (4/4: beats 1 and 3; 3/4: beat 1; 6/8: eighths 1
+and 4). No note changes. The words are kept in the song as one version (needs `--base-revision`, the head you reviewed,
+unless `--dry-run`, which only prints the report); a new fit of the same part replaces its words. On MIDI export the
+part's track gets one lyric event per set syllable at its first note; a song without fitted words exports as before.
+The window offers the same as Edit > Fit words to melody....
+
+The report shows each set syllable with its first bar and number of notes, `stress: N of M stressed syllables on strong
+beats` (or `no stress marks were given`), and the syllables that found no note: `left out: call`. An unknown part, a
+part without notes, words that cannot be read or a melody of more than 4,096 note starts exit 5 with
+`studio.validation.lyric`, and nothing is written. Like any edit of the song, a fit detaches an attached plan.
+
 ### Generator strategies
 
 ```text
@@ -3363,6 +3382,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio lock list` | locked tracks, sections, notes, chords and region locks of the head or --revision | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lock-list) |
 | `studio lock add` | lock a track (--track ID), section (--section LABEL), region (--kind region [--scope section, track, chord, note or range] with --section LABEL or --start-bar A --end-bar B [--tracks IDS], --reason TEXT, as the Region Lock panel), notes (--notes IDS) or chord (--chord INDEX) as one lock_change version (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lock-add) |
 | `studio lock remove` | unlock a track, section, region lock (--lock ID), notes or chord as one lock_change version; a command line clears a lock only with --allow-lock-override | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lock-remove) |
+| `studio lyric fit` | fit marked words (--lyrics TEXT) to the notes of one part (--track ID) and keep them as one version; no note changes; shows the stress share and the left-out syllables (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lyric-fit) |
 | `studio reproduce` | re-realise a recorded MGL plan (--mgl FILE --seed, or the song's attached plan) and compare the SMF with --recorded FILE.mid and/or --expect-sha256 per track | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-reproduce) |
 | `studio lab arm` | experimental research command: an MG-286 offline arm (A0-A3) or a parser-only stand-in (P-text, P-hint) for a prompt and seed, or --replay of a recorded report's A0 cells | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lab-arm) |
 | `studio lab plant` | experimental research command: plant one R6-018 transform into a song (--song F --transform T --level L --seed N) and print its labels | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lab-plant) |
