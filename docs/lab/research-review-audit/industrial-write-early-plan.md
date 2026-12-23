@@ -120,3 +120,13 @@ State, reason if it failed, joined or not, pieces, turns, minutes, output and th
 a difference proves nothing about the wording. Their counts were seen while the readers were built.
 
 Work folder `C:/GIT/MidiGenesis-tmp/research-r/runs-48/`. sha256 (first 16): `model48.py` 935564a4689844a1, `lib48.py` 373958ade0cde497, `match48.py` 1b89ec0674701daf, `faults48.py` a925eaef49ccdceb, `general48.py` c927e7334bd03b12, `special48.py` 37e1bbf386f02fb3, `run48.py` 027d9d2585faf4f8, `count48.py` 9b4d2e3aeb3abb5e, `export48.py` c82da7ba15965364, `brief48.py` bf3246aa15339b85, `old48.py` 4934608e9f384bc8, `toygen48.py` 42e724c4e8d20ee4, `toygen2.py` 676dc7a40e27e74f, `toyspec48.py` 5081e82f168cc9c9, `requests.json` 5c60fc0baf22dcc1, `old.json` 7f7e7adf79cb0f42.
+
+## Added by the research lead, 22:46 EST (no song of the group was opened; no rule changed)
+
+Points 1 to 3 of the list "Found while reading" were repeated on the sheet's own example: rows of 24 and 36 steps and an S line on a guitar are refused; rows of 12 and 16
+steps are accepted; `over` with a KIT pattern in one bar removes that bar's MACH hits (32 hits become 16).
+
+**The 14 older songs with an unfinished drum row** (3, 34, 36, 38, 42, 43, 46, 53, 65, 66, 71, 80, 83, 86): the row that stops the program was read in each. In 13 the writer stopped after the last hit, so only rests
+are missing; in song 46 one row has 33 steps, which looks like a miscount. With dots up to the bar line all 14 export (`research-r/chk-r48/fix.py`, 40 rows in all; only the first row of each song was read). So the repair "without changing music" holds for
+13 and is a guess for one.
+**For the 20 new songs:** a song refused for this reason counts as refused in the main table. The repaired copy is shown beside it, never instead of it.
