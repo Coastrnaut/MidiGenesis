@@ -30,6 +30,7 @@
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
+#include "panels.h"
 #include "review_hub.h"
 
 using namespace mg;
@@ -361,6 +362,47 @@ private slots:
         QVERIFY2(s.doc().flushAutosave(&why), qPrintable(why));
         QCOMPARE(s.stored().tracks[0].notes[0].velocity, 120);
         QCOMPARE(s.stored().title, s.theirs.title);
+    }
+
+    // A lock refuses the edit and nobody else changed the song: a variant made meanwhile is not written with the refused
+    // edit inside it, and a later edit made on top doesn't cost the person the first one.
+    void lockedEditIsNotCarriedIn() {
+        Studio s;
+        QVERIFY(s.open());
+        QVERIFY(s.doc().apply(QStringLiteral("lock"), [](Composition& c) {
+            lastNote(c).locked = true;
+            return okStatus();
+        }));
+        QString why;
+        QVERIFY2(s.doc().flushAutosave(&why), qPrintable(why));
+        s.theirs = s.stored();
+        QVERIFY(s.doc().apply(QStringLiteral("softer"), [](Composition& c) {
+            lastNote(c).velocity = 41;
+            return okStatus();
+        }));
+        QVERIFY(!s.doc().storePendingEdits().isEmpty());
+        QVERIFY2(s.whyNotKept().isEmpty(), qPrintable(s.whyNotKept()));
+
+        evo::Candidate v;
+        v.id = "c1-0";
+        v.comp = s.doc().comp();
+        v.comp.tracks[0].notes[0].pitch += 2;
+        VariationBrowser browser(&s.doc());
+        browser.setCandidates({v});
+        QVERIFY(!browser.useCandidate(0).ok());
+        QVERIFY2(s.whyNotKept().isEmpty(), qPrintable(s.whyNotKept()));
+        QVERIFY2(missingWords(browser.statusText()).isEmpty(), qPrintable(missingWords(browser.statusText())));
+
+        QVERIFY(s.doc().setAutosaveOptions({100, 2000}).ok() == false);  // needs the edits stored first
+        QVERIFY(s.doc().apply(QStringLiteral("title"), [](Composition& c) {
+            c.title = "New title";
+            return okStatus();
+        }));
+        QTRY_VERIFY_WITH_TIMEOUT(!s.doc().storeInFlight() && s.doc().saveBadge().state == ws::BadgeState::Failed, 15000);
+        QVERIFY2(s.whyNotKept().isEmpty(), qPrintable(s.whyNotKept()));
+        QCOMPARE(QString::fromStdString(s.doc().comp().title), QStringLiteral("New title"));
+        const QString said = s.doc().storePendingEdits();
+        QVERIFY2(said.contains("softer") && said.contains("title"), qPrintable(said));
     }
 
     // The save is under way when an action waits for it: the words name the edit. A second connection holds the
