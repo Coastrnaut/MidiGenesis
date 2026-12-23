@@ -589,11 +589,12 @@ Json studioCliCallRecord(const CliSendPreview& p, std::int64_t callNumber, const
                          const std::string& replySha256, const std::string& failureCode, const std::string& effort,
                          std::int64_t startedAt) {
     Json usage(JsonObject{{"five_hour_percent", reading.fiveHourReported ? Json(reading.fiveHourPercent) : Json()},
-                          {"weekly_percent", reading.weeklyPercent},
+                          {"weekly_percent", reading.weeklyReported ? Json(reading.weeklyPercent) : Json()},
                           {"read_at", isoTime(reading.readAt)},
                           {"age_seconds", startedAt - reading.readAt},
                           {"source", reading.source}});
     if (!reading.fiveHourReported) usage["five_hour_reported"] = Json(false);  // MG-3769: a weekly-only report
+    if (!reading.weeklyReported) usage["weekly_reported"] = Json(false);       // MG-3910
     return Json(JsonObject{
         {"schema", "mg.studio_cli_call/1"},
         {"call_number", callNumber},
@@ -903,7 +904,7 @@ std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string&
                 UsageReading f;
                 f.readAt = got->eventAt > 0 ? got->eventAt : at;
                 f.source = ai::kUsageStreamSource;
-                f.fiveHourReported = false;
+                f.fiveHourReported = f.weeklyReported = false;  // MG-3910 FR-015: the reply named the limit, no figure
                 merged.reading = f;
             }
             merged.reading->fiveHourRejected = true;
@@ -921,13 +922,13 @@ std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string&
         x.usingOverage = true;
         if (x.readAt <= 0) x.readAt = merged.extraUsageAt;
         if (x.source.empty()) x.source = ai::kUsageStreamSource;
-        if (!merged.reading) x.fiveHourReported = false;
+        if (!merged.reading) x.fiveHourReported = x.weeklyReported = false;
         merged.reading = x;
     }
     if (!merged.reading) return std::nullopt;
     UsageReading r = *merged.reading;  // the newest by source time (this reply's, or a newer one another run wrote)
     r.shared = !got->reading || r.source != got->reading->source || r.readAt != got->reading->readAt ||
-               r.weeklyPercent != got->reading->weeklyPercent;
+               r.weeklyPercent != got->reading->weeklyPercent || r.weeklyReported != got->reading->weeklyReported;
     Json e = usageLogEntry(Result<UsageReading>(r), at, std::nullopt, {}, std::string(), std::nullopt);
     e["source"] = Json(r.source);
     e["source_read_at"] = Json(r.readAt);
@@ -1105,7 +1106,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                     if (!shared->reading) {
                         u.readAt = shared->extraUsageAt;
                         u.source = ai::kUsageStreamSource;
-                        u.fiveHourReported = false;
+                        u.fiveHourReported = u.weeklyReported = false;
                         u.shared = true;
                     }
                 }
