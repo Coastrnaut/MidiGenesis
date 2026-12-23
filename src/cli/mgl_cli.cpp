@@ -654,6 +654,8 @@ int cmdCompile(const Args& a) {
         if (int w = writeText(a.get("source-map"), sourceMapJson(r.sourceMap).dump(1) + "\n")) return w;
     std::size_t notes = 0;
     for (const auto& t : c.tracks) notes += t.notes.size();
+    // MG-4292: a locked muted part of --base is kept as it is and written with sound (no --exclude-muted here).
+    for (const auto& line : exporter::mutedPartLines(c, false, false)) std::cout << "muted_part: " << line << "\n";
     std::cout << "wrote " << a.get("out") << " tracks=" << c.tracks.size() << " notes=" << notes << " bars=" << c.totalBars() << " seed=" << o.seed << "\n";
     printFlags(mgl::songFlags(c));
     // MG-618: run the hard gate with the plan's REGISTERs and list every reason when it fails (the compile still succeeded).
