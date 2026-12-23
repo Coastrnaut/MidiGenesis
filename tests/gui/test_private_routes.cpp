@@ -46,6 +46,7 @@
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/providersettings.h"
+#include "midigenesis/workspace/kept_edits.h"
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "pianoroll_raster.h"
@@ -263,6 +264,7 @@ private slots:
     void r6_region();
     void r7_window();
     void files_window();
+    void rescued_window();
     void copied_window();
     void speed();
 
@@ -597,6 +599,55 @@ void TestPrivateRoutes::files_window() {
     yes.stop();
     const auto marks = s.w->document()->presentPrivateMarks();
     for (const auto& t : s.w->document()->comp().tracks) QVERIFY(isPrivatePlace(marks, t.id, 0, 1));
+}
+
+// After a crash: the export of the recovery question, and the copy of edits that could not be saved. Both are made from music
+// without marks, while another branch of the song has them.
+void TestPrivateRoutes::rescued_window() {
+    QTemporaryDir d;
+    const QString folder = d.filePath("song.mgworkspace"), exported = d.filePath("export.mgproj");
+    ws::KeptEdit edit;
+    {
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(folder).ok());
+        doc.setComposition(pc::song(), "work");
+        QVERIFY(doc.workspaceService()->createBranch("Marked", ws::BranchKind::Alternative, doc.workspaceService()->snapshot("main")->revision.id.str(),
+                                                     ws::Actor::user()).ok());
+        QVERIFY(doc.switchBranch(QStringLiteral("Marked")));
+        doc.setComposition(pc::withParts(), "marked");
+        QVERIFY(doc.switchBranch(QStringLiteral("main")));
+        QVERIFY(!hasPrivateMarks(doc.comp()) && doc.presentPrivateMarks().any());
+        const auto head = doc.workspaceService()->snapshot("main");
+        QVERIFY(head.ok());
+        edit.created = ws::utcNow();
+        edit.workspace = head->workspace.str();
+        edit.branch = head->branch.id.str();
+        edit.baseRevision = head->revision.id.str();
+        edit.steps = {"Move note"};
+        edit.song = doc.comp();
+        edit.song.title = "Moved";
+        QVERIFY(ws::writeKeptEdit(folder.toStdString(), edit).ok());
+    }  // no shutdown: the program was stopped
+    {
+        StudioDocument doc;
+        doc.setRecoveryDecider([&](const ws::RecoveryScan&) { return StudioDocument::RecoveryChoice{ws::RecoveryAction::Export, exported}; });
+        QVERIFY(doc.attachWorkspace(folder).ok());
+        QVERIFY2(doc.recoveryExportFailure().isEmpty(), qPrintable(doc.recoveryExportFailure()));
+    }
+    const auto first = loadProject(exported.toStdString());
+    QVERIFY(first.ok());
+    QCOMPARE(privateMarksOf(first.value()).marks.size(), std::size_t(3));
+    StudioDocument doc;
+    doc.setRecoveryDecider([](const ws::RecoveryScan&) { return StudioDocument::RecoveryChoice{ws::RecoveryAction::Recover, {}}; });
+    QVERIFY(doc.attachWorkspace(folder).ok());
+    QCOMPARE(doc.keptEdits().size(), 1);
+    QString copy;
+    QVERIFY(doc.saveKeptEditCopy(doc.keptEdits().first().id, d.filePath("rescue"), &copy).ok());
+    const auto second = loadProject(copy.toStdString());
+    QVERIFY(second.ok());
+    QCOMPARE(QString::fromStdString(second->title), QStringLiteral("Moved"));
+    QCOMPARE(privateMarksOf(second.value()).marks.size(), std::size_t(3));
+    QVERIFY(doc.shutdown().ok());
 }
 
 MG_QTEST_MAIN(test_private_routes, TestPrivateRoutes)

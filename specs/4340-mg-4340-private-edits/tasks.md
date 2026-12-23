@@ -38,7 +38,7 @@
 | Item | Tasks | Test |
 |---|---|---|
 | FR-001, FR-002, FR-003, SC-001 | T001 to T004 | `private.marks.edits`, `private.marks.other_song` |
-| FR-004, FR-005, SC-002 | T007 to T009 | `private.export.text`, `private.export.cli`, `private.export.window` |
+| FR-004, FR-005, SC-002 | T007 to T009 | `private.export.text`, `private.export.cli`, `private.export.window`, `private.export.rescued` |
 | FR-006 | T010 | `private.export.import`, `private.export.window` |
 | FR-007 | T005, T006 | `private.answer` |
 | FR-008 | T011 | `private.marks.old`, existing tests |

@@ -1422,6 +1422,12 @@ std::string branchClosedBefore(ws::WorkspaceService& service) {
     return closedByWindow ? newest : std::string("main");
 }
 
+// MG-4340: with the marks of the other branches, like every file made from one version. A song folder that fails right now
+// can't answer; the file then keeps its own marks, so that a song without marks doesn't come back as private.
+Composition withMarksForFile(const Composition& song, const PrivateMarks& present) {
+    return present.state == PrivateState::Unreadable ? song : ws::withPresentPrivateMarks(song, present);
+}
+
 // The branch to open: the one the window last showed when it still exists and is not archived, else "main". Reads only;
 // anything that cannot be read gives "main", so an open never fails here.
 std::string shownBranch(ws::WorkspaceService& service) {
@@ -1595,7 +1601,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
                 if (choice.action == ws::RecoveryAction::Export) {  // MG-4350: a failed export is said; the song opens all the same
                     const Status written = choice.exportPath.isEmpty() || QFileInfo::exists(choice.exportPath)
                                                ? Status::fail("ws.recovery.exists", "export needs a new file; an existing file is never overwritten")
-                                               : saveProject(choice.exportPath.toStdString(), scan_->head.envelope.score);
+                                               : saveProject(choice.exportPath.toStdString(), withMarksForFile(scan_->head.envelope.score, link->service->presentPrivateMarks().marks));
                     if (!written.ok()) recoveryExportFailure_ = qs(written.error().message);
                 }
                 auto keep = scan_;
@@ -1853,12 +1859,7 @@ std::optional<ws::DiskFault> StudioDocument::saveFault() const {
     return ws::classifyStoreFailure(*v.error);
 }
 
-// MG-4340: with the marks of the other branches, like every file made from one version. A song folder that fails right now
-// can't answer; the copy then keeps its own marks, so that a song without marks doesn't come back as private.
-Composition StudioDocument::songForCopy(const Composition& song) const {
-    const PrivateMarks present = presentPrivateMarks();
-    return present.state == PrivateState::Unreadable ? song : ws::withPresentPrivateMarks(song, present);
-}
+Composition StudioDocument::songForCopy(const Composition& song) const { return withMarksForFile(song, presentPrivateMarks()); }
 
 Status StudioDocument::saveRecoveryCopy(const QString& folder, QString* writtenPath) {
     auto r = ws::writeRecoveryCopy(folder.toStdString(), songForCopy(comp()), ws::utcNow(), workspaceFolder().toStdString());

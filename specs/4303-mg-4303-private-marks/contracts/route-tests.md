@@ -96,6 +96,7 @@ Folder `C:/GIT/MidiGenesis-tmp/spec-handover/`, each `planted-4303-<name>.patch`
 | `export-import` | private.export.import |
 | `export-cli` | private.export.cli |
 | `export-window` | private.export.window |
+| `export-rescued` | private.export.rescued |
 | `cli-person` | private.cli.person |
 | `cli-assistant` | private.cli.assistant |
 | `window-marks` | private.window.marks |
