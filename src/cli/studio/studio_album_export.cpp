@@ -423,6 +423,7 @@ Result<Json> cmdExport(Invocation& inv) {
             if (!p.ok()) return Result<Json>::fail("studio.export.production", "[" + p.error().code + "] " + p.error().message);
             for (const auto& n : p->midiReport.describe()) bundleNotes.push(n);
             for (const auto& n : p->midiReport.limitLines()) bundleNotes.push(n);  // MG-4193
+            for (const auto& n : p->midiReport.lyricLines()) bundleNotes.push(n);  // MG-4123
             if (excludeMuted) {
                 exporter::ExportDropReport muted;
                 exporter::reportMutedTracks(muted, whole, folder);

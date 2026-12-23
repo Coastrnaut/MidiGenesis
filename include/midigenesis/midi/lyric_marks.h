@@ -41,8 +41,17 @@ std::optional<LyricEntry> decodeLyricEntry(const std::string& text);
 std::optional<LyricEntry> lyricEntryOf(const Composition& c, StableId trackId);
 
 // Appends one lyric meta event (FF 05) per entry event to `out`, only at ticks where `track` has a note starting (a
-// zero-length note does not count): an event whose tick no longer starts a note is left out, never moved. Returns the
-// number written.
-std::size_t appendLyricEvents(const Track& track, const LyricEntry& entry, RawTrack& out);
+// zero-length note does not count): an event whose tick no longer starts a note is left out, never moved, and added to
+// `leftOut` when that is given (the events written are the same with or without it). Returns the number written.
+std::size_t appendLyricEvents(const Track& track, const LyricEntry& entry, RawTrack& out,
+                              std::vector<std::pair<Tick, std::string>>* leftOut = nullptr);
+
+// The fitted words of `c` for a message, by part: `Lead: "'ev-ery 'night"; bass: "'la"` (a part without a name has its
+// role's name; words of a part that is gone come last as "a removed part"). Each text is cut to about 60 bytes at a
+// character, line breaks become spaces, and at most four parts are quoted, then "N more parts". Empty without words.
+std::string fittedWordsText(const Composition& c);
+
+// The sentence for a person after a compile that dropped `words` (a fittedWordsText); empty when `words` is empty.
+std::string droppedWordsText(const std::string& words);
 
 }  // namespace mg::midi

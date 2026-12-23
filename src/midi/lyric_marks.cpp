@@ -23,6 +23,16 @@ bool validEntry(const LyricEntry& e) {
     }
     return true;
 }
+// `s` on one line, cut to 60 bytes at the start of a character ("..." after a cut).
+std::string shortText(std::string s) {
+    constexpr std::size_t kMaxBytes = 60;
+    for (char& ch : s)
+        if (static_cast<unsigned char>(ch) < 0x20) ch = ' ';
+    if (s.size() <= kMaxBytes) return s;
+    std::size_t end = kMaxBytes;
+    while (end > 0 && (static_cast<unsigned char>(s[end]) & 0xC0) == 0x80) --end;
+    return s.substr(0, end) + "...";
+}
 }  // namespace
 
 std::string lyricEntryKey(StableId trackId) { return kLyricEntryPrefix + std::to_string(trackId); }
@@ -66,13 +76,17 @@ std::optional<LyricEntry> lyricEntryOf(const Composition& c, StableId trackId) {
     return decodeLyricEntry(it->second);
 }
 
-std::size_t appendLyricEvents(const Track& track, const LyricEntry& entry, RawTrack& out) {
+std::size_t appendLyricEvents(const Track& track, const LyricEntry& entry, RawTrack& out,
+                              std::vector<std::pair<Tick, std::string>>* leftOut) {
     std::set<Tick> starts;
     for (const Note& n : track.notes)
         if (n.duration > 0) starts.insert(n.start);
     std::size_t written = 0;
     for (const auto& [tick, text] : entry.events) {
-        if (!starts.count(tick)) continue;
+        if (!starts.count(tick)) {
+            if (leftOut) leftOut->emplace_back(tick, text);
+            continue;
+        }
         RawEvent e;
         e.tick = tick;
         e.status = 0xFF;
@@ -82,6 +96,31 @@ std::size_t appendLyricEvents(const Track& track, const LyricEntry& entry, RawTr
         ++written;
     }
     return written;
+}
+
+std::string fittedWordsText(const Composition& c) {
+    constexpr std::size_t kMaxQuotedParts = 4;
+    std::vector<std::pair<std::string, std::string>> found;  // part, words
+    std::set<std::string> known;
+    for (const Track& t : c.tracks) {
+        known.insert(lyricEntryKey(t.id));
+        if (auto e = lyricEntryOf(c, t.id)) found.emplace_back(t.name.empty() ? roleName(t.role) : t.name, e->words);
+    }
+    for (const auto& [key, value] : c.metadata) {
+        if (key.rfind(kLyricEntryPrefix, 0) != 0 || known.count(key)) continue;
+        if (auto e = decodeLyricEntry(value)) found.emplace_back("a removed part", e->words);
+    }
+    std::string out;
+    for (std::size_t i = 0; i < found.size() && i < kMaxQuotedParts; ++i)
+        out += (i ? "; " : "") + found[i].first + ": \"" + shortText(found[i].second) + "\"";
+    if (const std::size_t more = found.size() > kMaxQuotedParts ? found.size() - kMaxQuotedParts : 0)
+        out += "; " + std::to_string(more) + (more == 1 ? " more part" : " more parts");
+    return out;
+}
+
+std::string droppedWordsText(const std::string& words) {
+    if (words.empty()) return {};
+    return "The words fitted to the melody were dropped (" + words + "); the version before this one keeps them.";
 }
 
 }  // namespace mg::midi

@@ -501,6 +501,25 @@ std::vector<std::string> SmfExportReport::limitLines() const {  // MG-4193
     return out;
 }
 
+std::vector<std::string> SmfExportReport::lyricLines() const {  // MG-4123
+    constexpr std::size_t kMaxNamed = 50;
+    std::vector<std::string> out;
+    for (std::size_t i = 0; i < lyricsLeftOut.size();) {
+        std::size_t end = i;
+        while (end < lyricsLeftOut.size() && lyricsLeftOut[end].track == lyricsLeftOut[i].track) ++end;
+        const std::size_t count = end - i;
+        std::string s = "track " + std::to_string(lyricsLeftOut[i].track + 1) + " '" + lyricsLeftOut[i].trackName + "': " + std::to_string(count) +
+                        (count == 1 ? " fitted syllable left out, no note starts at its place any more: "
+                                    : " fitted syllables left out, no note starts at their place any more: ");
+        for (std::size_t k = i; k < end && k < i + kMaxNamed; ++k)
+            s += (k > i ? ", " : "") + lyricsLeftOut[k].text + " (bar " + std::to_string(lyricsLeftOut[k].bar) + ")";
+        if (count > kMaxNamed) s += " and " + std::to_string(count - kMaxNamed) + " more";
+        out.push_back(std::move(s));
+        i = end;
+    }
+    return out;
+}
+
 SmfExportVersion smfExportVersionFromInt(int v) {
     return v == 1 ? SmfExportVersion::V1 : (v == 2 ? SmfExportVersion::V2 : SmfExportVersion::V3);
 }
@@ -645,7 +664,17 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
         };
         tr.events.push_back(meta(0, 0x03, textBytes(t.name.empty() ? roleName(t.role) : t.name)));
         // MG-4123: the part's fitted words, one lyric event per set syllable at its first note; none without an entry.
-        if (auto lyric = lyricEntryOf(c, t.id)) appendLyricEvents(t, *lyric, tr);
+        // A syllable whose note has moved is left out and named in the report.
+        if (auto lyric = lyricEntryOf(c, t.id)) {
+            std::vector<std::pair<Tick, std::string>> leftOut;
+            appendLyricEvents(t, *lyric, tr, &leftOut);
+            if (report)
+                for (auto& [tick, text] : leftOut) {
+                    std::replace_if(text.begin(), text.end(), [](char x) { return static_cast<unsigned char>(x) < 0x20; }, ' ');
+                    report->lyricsLeftOut.push_back(
+                        {static_cast<int>(ti), t.name.empty() ? roleName(t.role) : t.name, tick, c.timeMap.tickToBar(tick).bar + 1, std::move(text)});
+                }
+        }
         bool initialProgram = (ch != kPercussionChannel || t.program != 0) && !hasOnlyPreviewSound(c, t);  // MG-3552
         std::vector<ControlEvent> controls = t.controls;
         std::size_t programAfter = 0;  // number of leading controls written before the initial program
