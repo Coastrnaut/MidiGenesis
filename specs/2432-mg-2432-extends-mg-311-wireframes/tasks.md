@@ -1,7 +1,7 @@
 # Tasks: MG-2432 Extends MG-311 Wireframes
 
 **Input**: spec.md, plan.md, research.md, data-model.md, quickstart.md in this folder
-**Tests**: required (FR-002, FR-006: tests on the user's way with planted copies)
+**Tests**: required (FR-002, FR-006: tests on the user's way; the planted faults are patch files outside the repository)
 **CTest regex**: `^backlog\.r8_159\.ac0[12]$` (2 tests; `ctest -N -R` must list both)
 **Not touched**: the MG-311 wireframe drawings and their check; MG-2161's refusal; mg_core
 
@@ -19,7 +19,7 @@ None (the two stories touch disjoint files).
 **Independent test**: backlog.r8_159.ac01.
 
 - [ ] T002 [US1] Write tests/gui/test_track_solo_compact.cpp: studio window offscreen, default layout, a 13-track song; at 1280x720 and at 1920x1080, Tracks dock horizontal scroll at 0, for each row the Solo cell widget (TrackPanel::Solo) lies wholly inside the scroll area's viewport and is enabled; a pointer toggle and a keyboard toggle (row focus, Tab to the check box, Space) each solo the track and raise the revision by one; a failure names the row and the size
-- [ ] T003 [US1] In the same file, the planted copy under `MG_TEST_PLANT=solo-cut`: move the Solo section to the last visual position and widen the Track column by the dock width, then expect the check to report a row (the test passes only if the plant is caught)
+- [ ] T003 [US1] Planted fault "solo-cut" as a patch file on src/gui/editors.cpp (the Track column 600 px wider): backlog.r8_159.ac01 must fail and name the row
 - [ ] T004 [US1] Run the test on the current build (shared round). If it fails, change only TrackPanel in src/gui/editors.cpp: Track column Interactive with a width cap and eliding, Mute, Solo and Lock ResizeToContents, no column removed or reordered, full name kept in the tooltip and the spoken description (MG-529); if it passes, record "test addition only" in the converge table
 
 ## Phase 4: User Story 2 - A drag is not lost to someone else's change (P1)
@@ -27,15 +27,17 @@ None (the two stories touch disjoint files).
 **Goal**: a held drag survives a change outside its scope and ends on any other change.
 **Independent test**: backlog.r8_159.ac02.
 
-- [ ] T005 [US2] Write tests/gui/test_layered_roll_drag_kept.cpp: studio window offscreen; press and move a note of track A in focus mode, change a note of track B through StudioDocument::apply, check the drag is still pressed with its preview, release, check A's note moved and one undo restores it; from fresh presses, five ending cases (a note of A changed, A locked, another active track, multi-track mode, tempo map changed) each end the drag with the pre-press selection and an unchanged song; plus mute and rename of A keep the drag, a multi-track drag over A and C kept through a change of B and ended by a change of C, and an undo of B's change during the drag keeps it
-- [ ] T006 [US2] In the same file, the planted copy under `MG_TEST_PLANT=drag-always-ends`: the test calls the editor's test-only setter `setKeepDragForTest(false)`, so every change ends the drag, and the kept case must fail (the test passes only if the plant is caught)
+- [ ] T005 [US2] Write tests/gui/test_layered_roll_drag_kept.cpp: studio window offscreen; press and move a note of track A in focus mode, change a note of track B through StudioDocument::apply, check the drag is still pressed with its preview, release, check A's note moved and one undo restores it; from fresh presses, six ending cases (a note of A changed, A locked, another active track, multi-track mode, tempo map changed, bars isolated) each end the drag with the pre-press selection and an unchanged song; plus mute and rename of A keep the drag, a multi-track drag over A and C kept through a change of B and ended by a change of C, and an undo of B's change during the drag keeps it
+- [ ] T006 [US2] Planted fault "drag-always-ends" as a patch file on src/gui/pianoroll_edit.cpp (every change ends the drag): the kept case of backlog.r8_159.ac02 must fail
 - [ ] T007 [US2] In src/gui/pianoroll_raster.h/.cpp give `setScene` and `setEditScope` a `keepGesture` flag (default false); with it, `setScene` skips `cancelGesture`, keeps snap, shown rows and the preview, and `setEditScope` with an equal `token()` leaves the gesture alone; every existing caller is unchanged
-- [ ] T008 [US2] In src/gui/pianoroll_edit.h/.cpp `LayeredRollEditor::refresh`: keep the in-scope tracks (id, notes, locked), the scope token and the time map of the song last shown; after `refuseGestureForTrackChange` (MG-2161, unchanged), compute keepDrag = view pressed && same token && same time map && every in-scope track's notes and locked equal; pass it to `setScene` and `setEditScope`; add the test-only setter `setKeepDragForTest(bool)` of T006 (true by default; false restores the MG-421 behaviour as passed)
+- [ ] T008 [US2] In src/gui/pianoroll_edit.h/.cpp `LayeredRollEditor::refresh`: keep the in-scope tracks (id, notes, locked), the scope token, the time map and the isolated bars of the song last shown; after `refuseGestureForTrackChange` (MG-2161, unchanged), compute keepDrag = view pressed && same token && same time map && same isolated bars && every in-scope track's notes and locked equal; pass it to `setScene` and `setEditScope`
 
 ## Phase 5: Polish
 
+- [ ] T011 [US2] Say in the piano-roll part of docs/guides/professional.md which song changes keep a held drag and which end it
+
 - [ ] T009 [P] Comments at the changed lines name MG-2432 and the rule (src/gui/pianoroll_raster.cpp at the old "MG-421: a song change ends a drag" line, src/gui/pianoroll_edit.cpp at refresh)
-- [ ] T010 After the shared build: run the CTest regex through the test token, read both outputs against US1 and US2 and the two plants, and write the converge table (FR/SC/AC to file:line and assertion)
+- [ ] T010 After the shared build: run the CTest regex through the test token, read both outputs against US1 and US2 and the two planted faults, and write the converge table (FR/SC/AC to file:line and assertion)
 
 ## Dependencies
 

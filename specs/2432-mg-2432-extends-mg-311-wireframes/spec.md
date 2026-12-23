@@ -35,7 +35,7 @@ On a 1280x720 window a musician solos a track straight from the Tracks dock, wit
 1. **Given** the studio at 1280x720 with the default layout and a song of 13 tracks, **When** the Tracks dock is shown with its horizontal scroll at the start, **Then** every row's Solo control lies wholly inside the visible area and is enabled.
 2. **Given** the same window, **When** the musician presses a row's Solo control or moves to it with the keyboard and presses Space, **Then** that track is soloed and the song changes by one revision.
 3. **Given** the studio at 1920x1080, **When** the same checks run, **Then** they hold too.
-4. **Given** a planted copy where the Solo control is moved out of the visible area (the state before this feature if the layout cuts it), **When** the test runs, **Then** it fails naming the row.
+4. **Given** a planted fault that puts the Solo column out of the visible area, **When** the test runs, **Then** it fails naming the row.
 
 ### User Story 2 - A drag is not lost to someone else's change (Priority: P1)
 
@@ -47,8 +47,8 @@ A musician holds a note drag on the active track while another track changes (fo
 
 1. **Given** a held drag of a note on track A in focus mode, **When** a note on track B (not in scope) is changed, **Then** the drag is still held, its preview stays where it was, and releasing it moves the note as one edit and one undo step.
 2. **Given** a held drag on track A, **When** a note on track A changes, or track A is locked, or the scope changes (another active track, multi-track mode), **Then** the drag ends, the selection from before the press is restored and nothing is applied (MG-421).
-3. **Given** a held drag on track A, **When** the tempo or metre map changes, **Then** the drag ends as in scenario 2.
-4. **Given** a planted copy where every song change ends the drag (MG-421 behaviour as passed), **When** the test runs, **Then** scenario 1 fails.
+3. **Given** a held drag on track A, **When** the tempo or metre map or the set of isolated bars (MG-1562) changes, **Then** the drag ends as in scenario 2.
+4. **Given** a planted fault where every song change ends the drag (MG-421 behaviour as passed), **When** the test runs, **Then** scenario 1 fails.
 
 ### Edge Cases
 
@@ -56,6 +56,7 @@ A musician holds a note drag on the active track while another track changes (fo
 - A drag held in multi-track mode keeps going only if every track in the scope is unchanged.
 - Muting, soloing, renaming or changing the program or channel of the dragged track keeps the drag; hiding it or making it not editable ends it.
 - Undo or redo pressed during a drag is a song change like any other: it keeps or ends the drag by the same rule.
+- Isolated bars (MG-1562): a change of the isolated bars ends the drag, since it changes which notes are drawn; a song change that leaves them as they are is judged by the rule above.
 - A song with a duplicate note id, where the scene cannot be rebuilt, ends the drag.
 - At the compact size, the Track column may shorten its names (with the full name in the tooltip and the spoken description), but Solo, Mute and Lock are never cut.
 
@@ -65,10 +66,10 @@ A musician holds a note drag on the active track while another track changes (fo
 
 - **FR-001**: At 1280x720 and 1920x1080 with the default layout, every Tracks dock row MUST show its Solo control wholly inside the dock's visible area without sideways scrolling, enabled, and usable by pointer and keyboard.
 - **FR-002**: A test on the user's way (studio offscreen) MUST check FR-001 for a song of 13 tracks and fail, naming the row, when a Solo control is outside the visible area.
-- **FR-003**: A song change that leaves the scope's identity and the notes and lock state of every track in scope unchanged, and leaves the tempo and metre map unchanged, MUST keep a held piano-roll drag, its preview and its selection.
+- **FR-003**: A song change that leaves the scope's identity and the notes and lock state of every track in scope unchanged, and leaves the tempo and metre map and the isolated bars unchanged, MUST keep a held piano-roll drag, its preview and its selection.
 - **FR-004**: Every other song change MUST end a held drag as MG-421 says (selection from before the press restored, nothing applied).
 - **FR-005**: Releasing a kept drag MUST apply it to the current song as one edit and one undo step.
-- **FR-006**: Tests on the user's way MUST cover FR-003 to FR-005 (kept case, each ending case of US2 scenarios 2 and 3) and fail on the planted copy of US2 scenario 4.
+- **FR-006**: Tests on the user's way MUST cover FR-003 to FR-005 (kept case, each ending case of US2 scenarios 2 and 3) and fail under the planted fault of US2 scenario 4. Planted faults are patch files outside the repository, never a switch in the code.
 
 ### Key Entities
 
@@ -78,8 +79,8 @@ A musician holds a note drag on the active track while another track changes (fo
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: 13 of 13 rows show a usable Solo control at each of the two sizes.
-- **SC-002**: 1 of 1 kept-drag case lands as one undo step; 5 of 5 ending cases (track A note, track A locked, other active track, multi-track mode, tempo change) end the drag with nothing applied.
-- **SC-003**: each of the two planted copies fails its test.
+- **SC-002**: 1 of 1 kept-drag case lands as one undo step; 6 of 6 ending cases (track A note, track A locked, other active track, multi-track mode, tempo change, isolated bars) end the drag with nothing applied.
+- **SC-003**: each of the two planted faults fails its test.
 
 ## Assumptions
 
