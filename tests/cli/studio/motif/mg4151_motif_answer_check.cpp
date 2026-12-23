@@ -96,15 +96,15 @@ struct Seeded {
     std::uint64_t state = 0x4151;
 };
 
-bool commitScore(WorkspaceService& svc, const mg::Composition& score) {
+bool commitScore(WorkspaceService& svc, const mg::Composition& score, ChangeKind kind = ChangeKind::ManualEdit) {
     auto head = svc.snapshot("main");
     if (!head.ok()) return false;
     ChangeRequest r;
     r.branch = "main";
     r.baseToken = head->token.str();
     r.proposed = envelopeFromScore(score).value();
-    r.kind = ChangeKind::ManualEdit;
-    r.reason = "fixture edit";
+    r.kind = kind;
+    r.reason = kind == ChangeKind::LockChange ? "fixture lock" : "fixture edit";
     auto c = svc.commit(r, Actor::user());
     if (!c.ok()) std::printf("fixture commit refused: %s %s\n", c.error().code.c_str(), c.error().message.c_str());
     return c.ok();
@@ -123,7 +123,17 @@ std::shared_ptr<MemoryWorkspaceStore> build(Variant v) {
                     });
     WorkspaceService::Clock clock = [seeded] { return UtcTime{seeded->ms += 11}; };
     auto svc = WorkspaceService::create(*store, "MG-4151 song", ids, clock);
-    if (!svc.ok() || !commitScore(svc.value(), song(v))) return nullptr;
+    if (!svc.ok()) return nullptr;
+    // Locks are a lock change of their own (ws.service.locked otherwise): the song without its locks first, then the locks.
+    mg::Composition open = song(v);
+    for (auto& sec : open.sections) sec.locked = false;
+    for (auto& t : open.tracks) {
+        t.locked = false;
+        for (auto& n : t.notes) n.locked = false;
+    }
+    if (v == Variant::RegionLock && !mg::setRegionLocks(open, {}).ok()) return nullptr;
+    if (!commitScore(svc.value(), open)) return nullptr;
+    if (v != Variant::Plain && !commitScore(svc.value(), song(v), ChangeKind::LockChange)) return nullptr;
     return store;
 }
 

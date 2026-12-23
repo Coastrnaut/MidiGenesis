@@ -166,10 +166,14 @@ private slots:
     void controlsNamedAndReached() {
         Window win;
         QVERIFY(win.open(false));
-        for (QWidget* x : std::vector<QWidget*>{win.from, win.to, win.at, win.interval, win.answer, win.panel->answerReportLabel()}) {
+        for (QWidget* x : std::vector<QWidget*>{win.from, win.to, win.at, win.interval, win.answer}) {
             QVERIFY2(!x->accessibleName().isEmpty(), qPrintable(x->objectName()));
             QVERIFY2(tabTo(x) >= 0, qPrintable(x->objectName()));
         }
+        // A label speaks its own text (exposeLabelText): its name moves to the description.
+        QWidget* report = win.panel->answerReportLabel();
+        QVERIFY2(!report->accessibleDescription().isEmpty(), qPrintable(report->objectName()));
+        QVERIFY2(tabTo(report) >= 0, qPrintable(report->objectName()));
     }
 };
 
