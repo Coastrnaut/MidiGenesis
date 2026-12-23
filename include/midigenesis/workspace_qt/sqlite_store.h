@@ -125,6 +125,7 @@ public:
     Result<std::unique_ptr<StoreReader>> read() override;
     Result<std::unique_ptr<StoreTransaction>> write() override;
     bool readOnly() const override;
+    ReadingOpener readingOpener() const override;  // a read-only connection of its own
 
     Result<SqliteDiagnostics> diagnostics();
     // MG-344: journal status (wal file size, journal_size_limit = 64 MiB set at writable opens, auto-fold pages) and a

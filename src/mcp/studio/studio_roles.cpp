@@ -162,6 +162,7 @@ R cmdRoleRun(Invocation& inv) {
     if (!resolved.ok()) return resolved.error();
     ResolvedProvider& provider = resolved.value();
     if (!provider.provider) return R::fail("studio.role.provider_required", "the offline provider cannot run a role task; nothing was sent or staged");
+    if (auto no = refusedAsPrivate(inv, task)) return *no;  // MG-4338
     // MG-1260: --session charges every provider call of the run to that budget session (it must exist).
     const std::string session = inv.params["session"].isString() ? inv.params["session"].asString() : std::string();
     if (!session.empty()) {

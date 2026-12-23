@@ -44,6 +44,9 @@ struct ResolvedProvider {
 // Errors: studio.usage.provider (2), studio.provider.unavailable_in_cli (7), studio.io.provider_file, studio.io.audit,
 // studio.io.audit_encrypted (3), studio.parse.provider_file, studio.parse.audit (4).
 Result<ResolvedProvider> resolveProvider(const std::string& spec);
+// MG-4338: the refusal when the song of this command has a private mark, or `text` comes from such a song. A mock or a replay counts
+// as an AI here too, so that a command that is tried with a mock behaves as it does with a real one.
+std::optional<Error> refusedAsPrivate(Invocation& inv, std::string_view text = {});
 
 // The dispatch pipeline of a provider-capable command: consent gate, budget reservation, one call, settlement. Returns
 // the content-free run manifest in `manifest` for every outcome after resolution; `reply` holds the reply text on success.

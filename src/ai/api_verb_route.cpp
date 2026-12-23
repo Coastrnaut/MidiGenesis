@@ -44,9 +44,10 @@ std::vector<Json> readLines(const fs::path& file) {
     return out;
 }
 
-StructuredRequest requestFor(const Options& o, const std::string& text) {
+StructuredRequest requestFor(const Options& o, const std::string& text, const SongContent& content) {
     StructuredRequest req;  // the CLI route's shape: one user turn, no system text, no tools
     req.model = o.model;
+    req.content = content;
     req.maxTokens = o.maxOutputTokens;
     req.role = "ai_verb";
     req.turns.push_back(ChatTurn{"user", text, {}, {}, {}});
@@ -133,7 +134,7 @@ Result<std::shared_ptr<ApiVerbRoute>> ApiVerbRoute::create(std::shared_ptr<Model
 std::string ApiVerbRoute::armLabel() const { return apiroute::armLabel("api", o_.sheet, o_.model); }
 
 Result<Preview> ApiVerbRoute::preview(const std::string& text) const {
-    const StructuredRequest req = requestFor(o_, text);
+    const StructuredRequest req = requestFor(o_, text, {});  // only measured here, never sent
     TokenUsage worst;
     worst.inputTokens = estimateInputTokensUpperBound(req);
     worst.outputTokens = o_.maxOutputTokens;
@@ -207,7 +208,7 @@ bool ApiVerbRoute::retired() const {
     return retired_;
 }
 
-SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& text) {
+SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& text, const SongContent& content) {
     SendOutcome out;
     out.outcome = "refused";
     auto refuse = [&](const std::string& code, const std::string& message) {
@@ -238,6 +239,7 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
         return refuse("route.api.retired",
                       "the AI settings changed after this Claude API route was made; nothing was sent; prepare the change again");
 
+    if (const auto no = privateRefusal(content)) return refuse(no->code, no->message);  // MG-4338
     if (!consentCovers(projectId))
         return refuse("route.api.consent_required", "the Claude API is not allowed for this song with model " + o_.model + " and this cap; nothing was sent");
     auto pv = preview(text);
@@ -285,7 +287,7 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
 
     out.callRecordId = id;
     out.providerCalled = true;
-    const StructuredResponse r = provider_->send(requestFor(o_, text));  // exactly one call; never repeated here
+    const StructuredResponse r = provider_->send(requestFor(o_, text, content));  // exactly one call; never repeated here
     out.reply = r.text;  // MG-3939: shown in the window, never stored by this route
     out.usage = r.usage;
     SettleOutcome settle = SettleOutcome::Uncertain;

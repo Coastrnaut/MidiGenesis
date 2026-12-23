@@ -1040,8 +1040,8 @@ public:
         }
         auto next = std::make_shared<const State>(std::move(s_));
         {
-            std::lock_guard g(owner_.stateMutex_);
-            owner_.state_ = std::move(next);
+            std::lock_guard g(owner_.published_->mutex);
+            owner_.published_->state = std::move(next);
         }
         ++owner_.publishedCommits_;
         lock_.unlock();
@@ -1092,12 +1092,14 @@ private:
 };
 
 MemoryWorkspaceStore::MemoryWorkspaceStore(bool readOnly, std::chrono::milliseconds busyTimeout)
-    : state_(std::make_shared<const State>()), busyTimeout_(busyTimeout), readOnly_(readOnly) {}
+    : published_(std::make_shared<Published>()), busyTimeout_(busyTimeout), readOnly_(readOnly) {
+    published_->state = std::make_shared<const State>();
+}
 MemoryWorkspaceStore::~MemoryWorkspaceStore() = default;
 
 std::shared_ptr<const MemoryWorkspaceStore::State> MemoryWorkspaceStore::current() const {
-    std::lock_guard g(stateMutex_);
-    return state_;
+    std::lock_guard g(published_->mutex);
+    return published_->state;
 }
 
 Result<std::unique_ptr<StoreReader>> MemoryWorkspaceStore::read() {
@@ -1118,26 +1120,33 @@ Result<std::unique_ptr<StoreTransaction>> MemoryWorkspaceStore::write() {
 
 bool MemoryWorkspaceStore::readOnly() const { return readOnly_; }
 void MemoryWorkspaceStore::setReadOnly(bool readOnly) { readOnly_ = readOnly; }
+WorkspaceStore::ReadingOpener MemoryWorkspaceStore::readingOpener() const {
+    return [published = published_]() -> Result<std::unique_ptr<WorkspaceStore>> {
+        auto store = std::make_unique<MemoryWorkspaceStore>(true);
+        store->published_ = published;
+        return std::unique_ptr<WorkspaceStore>(std::move(store));
+    };
+}
 void MemoryWorkspaceStore::failNextCommitForTest() { failNextCommit_ = true; }
 void MemoryWorkspaceStore::failCommitAfterForTest(int letThrough) { failCommitAfter_ = letThrough; }
 std::size_t MemoryWorkspaceStore::publishedCommitsForTest() const { return publishedCommits_.load(); }
 void MemoryWorkspaceStore::reportNextCommitFailedForTest() { reportNextCommitFailed_ = true; }
 void MemoryWorkspaceStore::failSubjectReadsForTest() {
     std::lock_guard w(writer_);
-    std::lock_guard g(stateMutex_);
-    auto next = std::make_shared<State>(*state_);
+    std::lock_guard g(published_->mutex);
+    auto next = std::make_shared<State>(*published_->state);
     next->subjectReadsFailForTest = true;
-    state_ = std::move(next);
+    published_->state = std::move(next);
 }
 
 bool MemoryWorkspaceStore::corruptBlobForTest(std::string_view hash, std::string bytes) {
     std::lock_guard w(writer_);
-    std::lock_guard g(stateMutex_);
-    auto next = std::make_shared<State>(*state_);
+    std::lock_guard g(published_->mutex);
+    auto next = std::make_shared<State>(*published_->state);
     auto it = next->blobs.find(hash);
     if (it == next->blobs.end()) return false;
     it->second.bytes = std::make_shared<const std::string>(std::move(bytes));
-    state_ = std::move(next);
+    published_->state = std::move(next);
     return true;
 }
 

@@ -55,6 +55,7 @@ struct StructuredOptions {
     int maxDepth = 32;
     std::size_t maxNodes = 100000;
     std::size_t repairExcerptChars = 2000;
+    SongContent content;  // MG-4338: what a plan prompt holds of a song (requestPlanStructured); not said: refused by the shared chain
 };
 // constrained: the whole reply must be exactly one JSON value; otherwise the first JSON object in the text is used.
 // Codes: structured.too_large, structured.no_json, structured.parse.

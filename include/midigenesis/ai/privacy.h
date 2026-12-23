@@ -107,11 +107,12 @@ private:
 };
 
 // MG-611/MG-179: attaches the song's tracks to every request (StructuredRequest::songTracks) so the privacy layer
-// below can withhold their names; everything else passes through unchanged.
+// below can withhold their names, and says that the request holds this song (MG-4338); everything else passes through unchanged.
 class SongScopedProvider : public ModelProvider {
 public:
-    SongScopedProvider(ModelProvider& inner, std::vector<TrackAlias> tracks) : inner_(inner), tracks_(std::move(tracks)) {}
-    SongScopedProvider(ModelProvider& inner, const Composition& song) : SongScopedProvider(inner, songTrackAliases(song)) {}
+    // MG-4338: `present` reads the private marks that hold for this song at each send.
+    SongScopedProvider(ModelProvider& inner, const Composition& song, PrivateMarksSource present)
+        : inner_(inner), tracks_(songTrackAliases(song)), content_(SongContent::of(song, std::move(present))) {}
     std::string name() const override { return inner_.name(); }
     bool isMock() const override { return inner_.isMock(); }
     ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
@@ -122,6 +123,7 @@ public:
 private:
     ModelProvider& inner_;
     std::vector<TrackAlias> tracks_;
+    SongContent content_;
 };
 
 struct RetentionDisclosure {

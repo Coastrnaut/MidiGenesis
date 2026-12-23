@@ -9,6 +9,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -591,6 +592,10 @@ public:
     virtual Result<std::vector<std::string>> integrityProblems() {
         return Result<std::vector<std::string>>::fail("ws.store.not_supported", "this store has no integrity report");
     }
+    // MG-4338: opens the same song for reading once more, on whatever thread asks, also after this store is gone. Empty: this store
+    // can't do that (default).
+    using ReadingOpener = std::function<Result<std::unique_ptr<WorkspaceStore>>()>;
+    virtual ReadingOpener readingOpener() const { return {}; }
 };
 
 // Thread-safe in-memory reference store: copy-on-write state, one writer at a time (timed mutex; ws.store.busy after
@@ -606,6 +611,7 @@ public:
     Result<std::unique_ptr<StoreTransaction>> write() override;
     bool readOnly() const override;
     void setReadOnly(bool readOnly);
+    ReadingOpener readingOpener() const override;
 
     // Test hooks: make the next commit() fail (ws.store.io) after all writes were staged; overwrite a stored blob's
     // bytes to simulate on-disk corruption (returns false if absent).
@@ -626,8 +632,11 @@ public:
 private:
     friend class MemoryTransaction;
     std::shared_ptr<const State> current() const;
-    std::shared_ptr<const State> state_;
-    mutable std::mutex stateMutex_;
+    struct Published {  // shared with the stores of readingOpener()
+        std::shared_ptr<const State> state;
+        std::mutex mutex;
+    };
+    std::shared_ptr<Published> published_;
     std::timed_mutex writer_;
     std::chrono::milliseconds busyTimeout_;
     std::atomic<bool> readOnly_{false};

@@ -480,6 +480,7 @@ bool handOverContextAnswer(const orch::ContextProviderCall& call, orch::ContextP
 }  // namespace
 
 Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::ContextProviderCall& call) {
+    if (auto no = mg::ai::privateRefusal(call.content)) return *no;  // MG-4338: before the consent question
     const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude);
     if (!r.provider) return Error{"ctx.provider_unavailable", r.unavailable.toStdString()};
     const qt::ProviderSettings ps = providerSettings();
@@ -491,6 +492,7 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
     for (int i = 0; i < n; ++i) {
         mg::ai::StructuredRequest req;
         req.model = r.model.toStdString();
+        req.content = call.content;
         req.system = "You are the MidiGenesis " + call.role + " role. The user message is a MidiGenesis context payload (" + call.action +
                      " of one region). Reply with exactly one JSON object of schema " + orch::kRoleResultSchemaId +
                      " that changes only that region; no other text.";

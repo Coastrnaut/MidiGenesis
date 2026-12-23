@@ -642,6 +642,7 @@ QString ProviderStudio::offerBatch() {
     item.request.system = kCheckSystem;
     item.request.turns = {{"user", kCheckUser, {}, {}}};
     item.request.maxTokens = kCheckMaxTokens;
+    item.request.content = mg::ai::SongContent::noSong();  // two fixed sentences
     item.request.cachePrefix = models_->providerSettings().cachePrompts;
     b.items = {item};
     b.destination = b.route.destination();
@@ -1155,6 +1156,7 @@ ProviderStudio::Outcome ProviderStudio::runMock() {
     req.system = kCheckSystem;
     req.turns = {{"user", kCheckUser, {}, {}}};
     req.maxTokens = kCheckMaxTokens;
+    req.content = mg::ai::SongContent::noSong();  // two fixed sentences
     const auto r = mock.send(req);
     setLastCheck(tr("Mock reply (scripted, not a real model): %1. Nothing was contacted.")
                      .arg(r.ok ? QString::fromStdString(r.text) : QString::fromStdString(r.failure.message)));
@@ -1200,6 +1202,7 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     req.system = kCheckSystem;
     req.turns = {{"user", kCheckUser, {}, {}}};
     req.maxTokens = kCheckMaxTokens;
+    req.content = mg::ai::SongContent::noSong();  // two fixed sentences
     const qt::ConsentRequest consentReq = qt::consentRequestFor(ps);
     qt::ConsentCheck check = qt::consentCheckFor(*consent_, consentReq);
 

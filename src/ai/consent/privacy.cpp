@@ -407,6 +407,7 @@ StructuredResponse PrivacyFilteredProvider::send(const StructuredRequest& req) {
 StructuredResponse SongScopedProvider::send(const StructuredRequest& req) {
     StructuredRequest scoped = req;
     scoped.songTracks = tracks_;
+    scoped.content = content_;
     return inner_.send(scoped);
 }
 

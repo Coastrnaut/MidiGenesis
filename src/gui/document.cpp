@@ -492,15 +492,7 @@ PrivateMarks StudioDocument::presentPrivateMarks() const {
 std::function<PrivateMarks()> StudioDocument::privateMarksSource() const {
     if (ws_) {
         // A copy in an edit that still waits has its mark only in the window, but the part it was copied from has a stored one.
-        return [db = ws_->dbPath] {
-            return ws::presentPrivateMarksFrom([&db]() -> Result<std::unique_ptr<ws::WorkspaceStore>> {
-                ws::SqliteOptions onlyRead;
-                onlyRead.readOnly = true;
-                auto s = ws::SqliteWorkspaceStore::open(db, onlyRead);  // this thread's own connection
-                if (!s.ok()) return s.error();
-                return std::unique_ptr<ws::WorkspaceStore>(std::move(s).take());
-            });
-        };
+        return ws_->service->privateMarksSource();
     }
     const auto it = classicMarks_.find(song_);
     const auto marks = it == classicMarks_.end() ? nullptr : it->second;

@@ -78,6 +78,7 @@ struct CliSendPreview {
     QString projectDir;
     std::string verb;                  // e.g. create | ask | section_edit | global_change (free text, recorded)
     std::string system, user;
+    mg::ai::SongContent content;       // MG-4338: what the text holds of a song; asked at the preview and again at the send
     std::int64_t bytes = 0;            // system + user
     std::string outboundSha256;        // sha256 of transmittedText()
     std::string model, cliVersion;
@@ -160,7 +161,7 @@ public:
     // Refuses route.not_chosen, cli.not_connected, what confirmProgram refuses (MG-4116), cli.request_too_large (before the
     // preview). Not const: a program updated since the last look is asked again and its new version is kept.
     Result<CliSendPreview> prepare(const std::string& projectId, const QString& projectDir, const std::string& verb,
-                                   const std::string& system, const std::string& user);
+                                   const std::string& system, const std::string& user, const mg::ai::SongContent& content);
     // The guard at the time of the check (Send pressed). Reads the proof budget; starts nothing.
     mg::ai::GuardDecision check(const CliSendPreview& p, const std::optional<mg::ai::UsageReading>& reading) const;
     // Send: the guard again; on allow, the provider through the factory (studio_claude_cli), whose last step before the

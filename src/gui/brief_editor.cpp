@@ -660,12 +660,13 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
     QPointer<ProofEPanel> self(this);
     auto t = runTransport_;
     const std::string projectId = song_->info().id.str();
-    return [self, t, sentence, projectId](const std::string& request) -> cp::Dispatch {
+    return [self, t, sentence, projectId, marks = song_->privateMarksSource()](const std::string& request) -> cp::Dispatch {
         if (!t || !self) return {cp::DispatchStatus::Cancelled, {}};
         ai::verbs::VerbRequest req;
         req.verb = ai::verbs::Verb::Create;
         req.sentence = sentence;
         req.text = request;
+        req.content = ai::SongContent::askedIn(marks);  // MG-4338
         t->setProject(projectId, QString());
         if (self && self->unusedHere_) self->setResult(QString());  // MG-3939: the person agreed; this send replaces it
         QFuture<VerbSendResult> future = QtConcurrent::run([t, req] { return t->send(req); });

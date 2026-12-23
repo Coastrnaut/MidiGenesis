@@ -537,6 +537,8 @@ Result<ContextActionPreview> ContextActionService::preview(std::string_view bran
     if (!target.ok()) return target.error();
     if (req.action != ContextActionKind::Revise && variantChoices(base, target.value().tracks) > kMaxVariantTracks)
         return fail("ctx.tracks", "regeneration works on at most 8 tracks or groups of tracks at once; select fewer, or group them");
+    if (req.route == ContextRoute::Provider)  // MG-4338: before the payload is written and shown
+        if (auto no = ai::privateRefusal(ai::SongContent::of(base, song_->privateMarksSource()))) return *no;
     if (req.route == ContextRoute::Provider && !providerAvailable)
         return fail("ctx.provider_unavailable", "no provider is available; the offline engine can do this without a model");
 
@@ -755,6 +757,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
         d["mock"] = Json(req.mock);
         if (auto s = append(kContextDispatchEvent, d); !s.ok()) return s.error();
         ContextProviderCall call{std::string(contextActionName(req.action)), p.role, req.providerProfile, req.model, req.mock, p.payload, p.payloadHash,
+                                 ai::SongContent::of(base, song_->privateMarksSource()),
                                  req.count, req.seed};
         // MG-4048: each answer is judged and stored as it arrives, before the seam sends the next request, so an answer
         // already paid for survives a later failure or a stop of the program. A store error stops the sending.

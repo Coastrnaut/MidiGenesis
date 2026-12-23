@@ -70,6 +70,7 @@ StructuredRequest requestFor(const Arm& arm, const std::string& text, const std:
     r.turns.push_back(ChatTurn{"user", text, {}, {}, {}});
     r.maxTokens = arm.maxTokens;
     r.role = "factory";
+    r.content = SongContent::ofText(isPrivateText(system) ? system : text);
     return r;
 }
 
@@ -301,6 +302,8 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
     for (const auto& c : cells) {
         auto t = cellRequestText(c);
         if (!t.ok()) return Result<Json>(t.error());
+        if (auto no = privateRefusal(SongContent::ofText(t.value() + c.system)))  // MG-4338: before the plan, the consent and any send
+            return Result<Json>::fail(no->code, "cell " + std::to_string(c.number) + ": " + no->message);
         texts.push_back(t.value());
         Json row(JsonObject{{"number", Json(c.number)}, {"title", Json(c.title)}, {"seed", Json(c.seed)},
                             {"brief_sha256", Json(sha256Hex(c.brief))}, {"request_sha256", Json(sha256Hex(t.value()))}});

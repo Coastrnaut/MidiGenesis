@@ -501,6 +501,7 @@ bool AiVerbPanel::prepare() {
     resetRun();
     input_.resolved = resolved;
     input_.verb = verb();
+    input_.privateMarks = song_ ? song_->privateMarksSource() : ai::PrivateMarksSource{};  // MG-4338
     input_.sentence = sentence_->toPlainText().toStdString();
     input_.scope = selection_;
     if (input_.verb != v::Verb::SectionEdit) {  // Ask reads an occurrence at most; Create and Global take no selection
@@ -526,7 +527,9 @@ bool AiVerbPanel::prepare() {
     }
     auto prepared = v::buildVerbRequest(input_);
     if (!prepared.ok()) {
-        setStatus(tr("Nothing was sent (%1): %2").arg(q(prepared.error().code), q(prepared.error().message)));
+        // MG-4338: a refusal because of private marks is a whole sentence for the person already.
+        setStatus(ai::isPrivateRefusal(prepared.error().code) ? q(prepared.error().message)
+                                                              : tr("Nothing was sent (%1): %2").arg(q(prepared.error().code), q(prepared.error().message)));
         updateHeader();
         return false;
     }

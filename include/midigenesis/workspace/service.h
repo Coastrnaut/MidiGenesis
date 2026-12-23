@@ -395,6 +395,8 @@ public:
 
     // MG-4303: the marks that hold now, over all branches (private_present.h). Never fails: what can't be read is private.
     PresentPrivateMarks presentPrivateMarks();
+    // MG-4338: the same answer at the time of each call, on any thread and also after this service is gone. For ai::SongContent.
+    std::function<PrivateMarks()> privateMarksSource() const;
     // Sets, removes or settles marks on every branch whose newest version isn't a draft of a role or assistant, in one
     // transaction. Person only; a session of an assistant can add but not remove or settle. Errors: private.not_a_person,
     // private.bad_mark, private.no_mark, private.unreadable, private.unsettled, private.draft and those of commit.

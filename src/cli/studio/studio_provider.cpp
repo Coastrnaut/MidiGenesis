@@ -20,6 +20,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/song_layers.h"
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -347,6 +348,11 @@ ai::StructuredRequest providerRequest(const std::string& prompt, const std::stri
     return r;
 }
 
+std::optional<Error> refusedAsPrivate(Invocation& inv, std::string_view text) {
+    if (auto no = ai::privateRefusal(inv.service.presentPrivateMarks().marks)) return no;
+    return ai::privateRefusal(ai::SongContent::ofText(text));
+}
+
 Result<ResolvedProvider> resolveProvider(const std::string& spec) {
     using RP = Result<ResolvedProvider>;
     if (spec.empty() || spec == "offline") return ResolvedProvider{};
@@ -450,6 +456,8 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
         m["outcome"] = "offline";
         return out;
     }
+    if (auto no = refusedAsPrivate(inv, req.turns.empty() ? std::string_view() : std::string_view(req.turns.front().text)))
+        return fail("private", no->code, no->message);  // MG-4338
     // 1. consent for the class scope
     auto consent = consentRecord(inv, p.providerClass);
     if (!consent.ok()) return fail("consent_required", consent.error().code, consent.error().message);

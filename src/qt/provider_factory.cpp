@@ -178,6 +178,7 @@ mg::ai::StructuredResponse ProviderChain::send(const mg::ai::StructuredRequest& 
 mg::ai::ProviderResponse ProviderChain::complete(const std::string& system, const std::string& user) {
     mg::ai::StructuredRequest req;
     req.model = planModel_;
+    req.content = planContent_;
     req.system = system;
     req.turns = {{"user", user, {}, {}}};
     req.maxTokens = planMaxTokens_ > 0 ? planMaxTokens_ : 1;
@@ -365,6 +366,8 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         chain->identityLog_ = identityLog;
         push(std::make_unique<IdentityRecordingProvider>(*cur, *identityLog, identityResolverFor(o, chain->planModel_)), "call_identity");
     }
+    // MG-4338: asked again directly before each attempt, because a retry can wait for minutes and a mark can come meanwhile.
+    push(std::make_unique<PrivateGateProvider>(*cur), "private_check");
     if (o.innerGuard) {
         auto g = o.innerGuard(*cur);
         if (!g) return fail("factory.adapter_null", "the inner guard returned no provider");
@@ -427,6 +430,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     chain->privacy_ = privacyLayer.get();
     chain->sendReport_ = sendReport_;
     push(std::move(privacyLayer), "privacy");
+    push(std::make_unique<PrivateGateProvider>(*cur), "private_gate");  // MG-4338: before consent, cost and network
     if (o.persistentAudit) {
         chain->auditPort_ = o.persistentAudit->port;
         mg::ws::PersistentAuditProvider::AttemptSource attempts;

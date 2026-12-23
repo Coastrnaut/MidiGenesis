@@ -24,10 +24,8 @@ struct PresentPrivateMarks {
 // From one snapshot of the store. Never fails: a store that can't be read gives Unreadable.
 PresentPrivateMarks presentPrivateMarks(StoreReader& reader, const WorkspaceId& workspace);
 
-// Opens a store for the calling thread, for a check outside the window's thread.
-using PrivateStoreOpener = std::function<Result<std::unique_ptr<WorkspaceStore>>()>;
 // The present marks through a store opened just for this question. Never fails: see above.
-PrivateMarks presentPrivateMarksFrom(const PrivateStoreOpener& open);
+PrivateMarks presentPrivateMarksFrom(const WorkspaceStore::ReadingOpener& open);
 
 // The same step on a song without a folder: the new song, or the refusal. `highest`: the highest number used so far.
 Result<Composition> changedPrivateMarks(const Composition& song, const PrivateMarksChange& change, int& highest, const std::string& at);

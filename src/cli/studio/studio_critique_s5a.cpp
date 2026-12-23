@@ -119,6 +119,9 @@ R cmdCritiqueS5a(Invocation& inv) {
     if (song->facts.empty())
         return failJ("studio.critique.no_facts", "the plan does not compile, so it has no measured facts to critique; nothing was sent or written");
 
+    const auto content = ai::SongContent::ofText(song->text);  // MG-4338: a plan written from a song with private parts says so
+    if (auto no = ai::privateRefusal(content)) return *no;
+
     // ---- consent, then loopback (FR-004) ----
     const std::string endpointText = inv.params["endpoint"].isString() ? inv.params["endpoint"].asString() : std::string(kS5aDefaultEndpoint);
     auto ep = parseLocalEndpoint(endpointText);
@@ -146,6 +149,7 @@ R cmdCritiqueS5a(Invocation& inv) {
     call.endpoint = ep->origin;
     call.timeoutSeconds = timeout;
     call.request.model = model;
+    call.request.content = content;
     call.request.system = orch::kS5aSystem;
     call.request.turns.push_back(ai::ChatTurn{"user", orch::s5aUserText(plan, song->facts), {}, {}});
     call.request.maxTokens = maxTokens;

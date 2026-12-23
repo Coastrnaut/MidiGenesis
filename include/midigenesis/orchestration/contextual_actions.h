@@ -22,6 +22,7 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/ai/private_gate.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -155,6 +156,7 @@ struct ContextProviderCall {
     std::string action, role, providerProfile, model;
     bool mock = false;
     std::string payload, payloadHash;  // exact bytes and their SHA-256
+    ai::SongContent content;           // MG-4338: what the payload holds of the song; goes with each request
     int count = 1;
     std::uint64_t seed = 1;
     // MG-4048: set by the service. A seam that sends several requests hands each good answer (and the model that served

@@ -129,7 +129,7 @@ PresentPrivateMarks presentPrivateMarks(StoreReader& reader, const WorkspaceId& 
     return out;
 }
 
-PrivateMarks presentPrivateMarksFrom(const PrivateStoreOpener& open) {
+PrivateMarks presentPrivateMarksFrom(const WorkspaceStore::ReadingOpener& open) {
     if (!open) return unreadable();
     auto store = open();
     if (!store.ok() || !store.value()) return unreadable();
@@ -178,6 +178,10 @@ PresentPrivateMarks WorkspaceService::presentPrivateMarks() {
     auto rd = store_->read();
     if (!rd.ok()) return PresentPrivateMarks{unreadable(), {}, 0};
     return ws::presentPrivateMarks(*rd.value(), info_.id);
+}
+
+std::function<PrivateMarks()> WorkspaceService::privateMarksSource() const {
+    return [open = store_->readingOpener()] { return presentPrivateMarksFrom(open); };
 }
 
 Result<PrivateMarksChanged> WorkspaceService::changePrivateMarks(const PrivateMarksChange& change, const Actor& caller) {

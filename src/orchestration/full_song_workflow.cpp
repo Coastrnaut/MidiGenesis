@@ -503,6 +503,9 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
         return R::fail("orch.fullsong.options", "workers 1..16, repairs 0..4, critique rounds 0..3, positive token limits");
     if (options.variant != WorkflowVariant::Offline && !options.providers)
         return R::fail("orch.fullsong.provider", "the provider variants need a provider factory (scripted mocks unless an approved budget exists)");
+    const ai::PrivateMarksSource privateMarks = service.privateMarksSource();  // MG-4338
+    if (options.variant != WorkflowVariant::Offline)
+        if (auto no = ai::privateRefusal(ai::SongContent::askedIn(privateMarks))) return *no;
     SharedBudget budget(options.budget, options.clock);  // MG-1631: the time limit counts from the start of the compose
     gen::ComposeReport made;
     auto ref = gen::composeSong(options.request ? *options.request : referenceStudyRequest(), &made);
@@ -585,11 +588,11 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                         job.model = report.mock ? "scripted-mock" : "provider";
                         record->provider = true;
                         const IngestScope scope = job.scope;
-                        job.work = [&options, &toolCalls, &repairs, w, scope, record](const ws::Snapshot& b, SharedBudget& shared) -> Result<Json> {
+                        job.work = [&options, &toolCalls, &repairs, &privateMarks, w, scope, record](const ws::Snapshot& b, SharedBudget& shared) -> Result<Json> {
                             std::unique_ptr<ai::ModelProvider> provider = options.providers();
                             if (!provider) return Error{"orch.fullsong.provider", "the provider factory returned nothing"};
                             // MG-611/MG-179: requests carry the song's tracks so a privacy layer withholds their names.
-                            ai::SongScopedProvider scopedProvider(*provider, b.envelope.score);
+                            ai::SongScopedProvider scopedProvider(*provider, b.envelope.score, privateMarks);
                             SharedBudgetProvider guarded(scopedProvider, shared, options.inputTokenEstimate);
                             std::vector<std::string> issues, issueLines;  // of the last rejected draft, for the repair turn
                             Json last;

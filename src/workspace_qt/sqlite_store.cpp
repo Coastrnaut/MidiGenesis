@@ -2171,6 +2171,15 @@ Result<std::unique_ptr<StoreTransaction>> SqliteWorkspaceStore::write() {
 }
 
 bool SqliteWorkspaceStore::readOnly() const { return impl_->readOnly; }
+WorkspaceStore::ReadingOpener SqliteWorkspaceStore::readingOpener() const {
+    return [path = impl_->path.toStdString()]() -> Result<std::unique_ptr<WorkspaceStore>> {
+        SqliteOptions onlyRead;
+        onlyRead.readOnly = true;
+        auto s = open(path, onlyRead);
+        if (!s.ok()) return s.error();
+        return std::unique_ptr<WorkspaceStore>(std::move(s).take());
+    };
+}
 
 const DurabilityReport& SqliteWorkspaceStore::durability() const { return impl_->durability; }
 

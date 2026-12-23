@@ -981,7 +981,7 @@ SessionStatus Coordinator::run() {
         std::optional<ai::SongScopedProvider> scoped;
         std::optional<LockNotedProvider> noted;
         if (ctx.provider) {
-            ctx.provider = &scoped.emplace(*ctx.provider, snap->project.score);
+            ctx.provider = &scoped.emplace(*ctx.provider, snap->project.score, config_.privateMarks);
             // MG-3947: what is locked, in front of the layer that withholds track names. Without locks no byte is added.
             if (std::string note = lockNote(snap->project.score); !note.empty()) ctx.provider = &noted.emplace(*ctx.provider, std::move(note));
         }

@@ -21,6 +21,7 @@
 #include <vector>
 
 #include "studio_core.h"
+#include "studio_provider.h"
 
 #include "midigenesis/analysis/auto_trace.h"
 #include "midigenesis/analysis/brief_adherence.h"
@@ -301,6 +302,8 @@ R cmdAutoRun(Invocation& inv) {
     auto keyRecheck = keyRecheckParam(p);  // MG-4237
     if (!keyRecheck.ok()) return R(keyRecheck.error());
     const std::string provider = strParam(p, "provider");
+    if (provider != "offline")
+        if (auto no = refusedAsPrivate(inv)) return R(*no);  // MG-4338
     auto budgetJson = jsonText(p, "budget", "budget");
     if (!budgetJson.ok()) return R(budgetJson.error());
     auto stopJson = jsonText(p, "stop", "stop");
@@ -880,6 +883,8 @@ R cmdAutoAlbum(Invocation& inv) {
     auto patience = intParam(p, "album_patience", 1, 1, 10, "--album-patience must be a whole number from 1 to 10");
     if (!patience.ok()) return R(patience.error());
     const std::string provider = strParam(p, "provider");
+    if (provider != "offline")
+        if (auto no = refusedAsPrivate(inv)) return R(*no);  // MG-4338
     auto budgetJson = jsonText(p, "budget", "budget");
     if (!budgetJson.ok()) return R(budgetJson.error());
     auto stopJson = jsonText(p, "stop", "stop");

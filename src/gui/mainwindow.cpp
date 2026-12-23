@@ -1969,6 +1969,12 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         statusBar()->showMessage(tr("Model planning unavailable: %1").arg(why));
         return -1;
     }
+    // MG-4338: with a private mark in the open song nothing is asked, built or sent.
+    const auto content = ai::SongContent::askedIn(doc_->privateMarksSource());
+    if (const auto no = ai::privateRefusal(content)) {
+        statusBar()->showMessage(QString::fromStdString(no->message));
+        return -1;
+    }
     // MG-171: affirmative consent for this destination and model before anything is constructed or sent.
     const qt::ConsentRequest request = qt::consentRequestFor(ps);
     if (!ensureConsent(request)) {
@@ -2002,7 +2008,7 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     pricing.budgetSession = composeClaudeSpend_;
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
-    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, pool = models_->accountPool(), sink, lines, repairs, guard = doc_->newSongGuard(),
+    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, pool = models_->accountPool(), sink, lines, repairs, guard = doc_->newSongGuard(),
                                                                  factory = providerFactory_, settingsFile = opt_.settingsFile](JobContext ctx) -> Result<Composition> {
         qt::ClaudeConfig jc = c;
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
@@ -2023,7 +2029,9 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         ai::FallbackReport rep;
         const std::size_t before = provider.budgetLedger().attempts().size();
         // MG-173: schema-constrained plan, validated against the schema and then semantically; offline fallback only.
-        auto plan = ai::planWithStructuredFallback(&provider, p, seed, &rep);
+        ai::StructuredOptions planOptions;
+        planOptions.content = content;
+        auto plan = ai::planWithStructuredFallback(&provider, p, seed, &rep, planOptions);
         noteBudgetStop(rep, provider.budgetLedger(), before);
         pricing.budgetSession->used = provider.budgetLedger();
         turn.unlock();
@@ -2073,6 +2081,11 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         statusBar()->showMessage(tr("Local LLM planning unavailable: %1").arg(models_->llmGateReason()));
         return -1;
     }
+    const auto content = ai::SongContent::askedIn(doc_->privateMarksSource());  // MG-4338, as for Claude
+    if (const auto no = ai::privateRefusal(content)) {
+        statusBar()->showMessage(QString::fromStdString(no->message));
+        return -1;
+    }
     // MG-486: under the explicit "require" loopback policy the local server is treated like a remote one: ask first,
     // then the job's embedded check fails after any revocation (epoch). The default policy keeps MG-171's exemption.
     if (ai::consentRequired(ai::ProviderKind::LocalCompatible, !qt::endpointIsLoopback(cfg->baseUrl), cfg->consentPolicy)) {
@@ -2088,7 +2101,7 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
     pricing.budgetSession = composeLocalSpend_;
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
-    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, lines, repairs, guard = doc_->newSongGuard(), factory = providerFactory_, settingsFile = opt_.settingsFile](JobContext ctx) -> Result<Composition> {
+    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, lines, repairs, guard = doc_->newSongGuard(), factory = providerFactory_, settingsFile = opt_.settingsFile](JobContext ctx) -> Result<Composition> {
         qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: consent per the explicit loopback policy)
         o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
         o.entry = qt::ProviderEntryPoint::StudioComposeLocal;
@@ -2101,6 +2114,7 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         qt::ProviderChain& provider = *built.value();
         ai::FallbackReport rep;
         const std::size_t before = provider.budgetLedger().attempts().size();
+        provider.setPlanContent(content);
         auto plan = ai::planWithFallback(&provider, p, 2, seed, &rep);
         noteBudgetStop(rep, provider.budgetLedger(), before);
         pricing.budgetSession->used = provider.budgetLedger();
