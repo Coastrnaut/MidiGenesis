@@ -51,7 +51,17 @@ struct SqliteOptions {
     std::function<void()> beforeReadOnlyFallbackCheckForTest;
     std::function<void()> readOnlyFallbackStartsForTest;
     std::function<void()> readOnlyFallbackReadDoneForTest;  // MG-2784: after the unchangeable read, before its re-checks
+    // MG-4167 test only, the planted fault: read the song file's header with a plain file handle before the read-only
+    // open, as before MG-4167 (on Linux this drops the process's record locks on the song).
+    bool headerReadFirstForTest = false;
+    // MG-4167 test only: called by closeCompacted() at the helper-file removal, while it holds the exclusive lock.
+    std::function<void()> closeCompactionRemovalForTest;
 };
+
+// MG-4167: true while a connection of this process (any SqliteWorkspaceStore that is not closed, except an
+// unchangeable read-only fallback) has the song file at `path` open; false for a missing file. Nothing may open such a
+// file with plain file functions: on Linux closing that handle drops the process's locks on the song.
+bool songOpenInThisProcess(const std::string& path);
 
 // MG-2784 (extends MG-344): the explicit close compaction. Contract:
 // specs/2784-mg-2784-extends-mg-344-checkpoint-compaction/contracts/close-compaction.md.

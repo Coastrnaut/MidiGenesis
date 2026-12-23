@@ -125,6 +125,7 @@ struct ContextAlternative {
     std::uint64_t seed = 0;
     std::string outcome;  // change | no_change | refused
     std::string code;     // refused: issue or error code
+    std::string reason;   // MG-4131: refused: why, in words
     std::size_t added = 0, removed = 0, modified = 0;
     std::vector<StableId> skipped;  // locked notes left alone (revise)
     std::vector<edit::SteeringResult> steered;  // MG-2582: one per target track of a change, when steering was asked
@@ -144,6 +145,9 @@ struct ContextActionPreview {
     std::string digest;     // SHA-256(base revision + canonical request)
     std::string rangeText;  // MG-1584: contextRangeText of the target, shown as "Range: ..." under the first line
     int changing() const;   // alternatives with a change
+    // MG-4148: why an offline preview offers nothing to create ("Refused: REASON.", "No alternative changes the song; N of M
+    // were refused: REASON." or "Nothing would change; there is nothing to create."); "" when something changes or for a model.
+    std::string nothingText() const;
     std::string text() const;  // every line, no colour needed
 };
 
@@ -158,6 +162,9 @@ struct ContextProviderCall {
     // song could not be written) means: send nothing more for this action.
     std::function<Status(const Json& roleResult, const std::string& servedModel)> onAnswer;
 };
+// MG-4131: the failures of an answer that was received, and so paid for, but cannot be read.
+inline constexpr const char* kContextReplyCutOff = "ctx.reply_cut_off";
+inline constexpr const char* kContextReplyMalformed = "ctx.reply_malformed";
 struct ContextProviderFailure {  // MG-4048: the request that ended the action early
     std::string code, message;
 };
@@ -191,6 +198,11 @@ struct ContextActionView {
     std::vector<std::string> candidates;  // stored candidate record hashes
     std::string code;
     std::string failure;  // MG-4048: the code that ended a stored action early ("" = none, and in older records)
+    // MG-4131: why the first refused answer or alternative was refused, in words, and how many received answers were refused
+    // and kept (refused_answer.h), with or without readable notes; empty and 0 in older records.
+    std::string reason;
+    int refused = 0, refusedWithNotes = 0;
+    std::string refusedText() const;  // the reason and where the answers are kept; "" when none was kept
     std::int64_t requests = 0;
     std::optional<std::int64_t> tokens;
     ws::UtcTime at;

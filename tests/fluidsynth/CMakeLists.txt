@@ -42,7 +42,7 @@ if(MIDIGENESIS_BUILD_QT)
     set(_mg_fake_defs MG_FAKE_FLUIDSYNTH="$<TARGET_FILE:fake_fluidsynth>"
         MG_FAKE_FLUIDSYNTH_INCOMPLETE="$<TARGET_FILE:fake_fluidsynth_incomplete>" MG_FAKE_FLUIDSYNTH_OLD="$<TARGET_FILE:fake_fluidsynth_old>"
         MG_FAKE_FLUIDSYNTH_NO_PRESSURE="$<TARGET_FILE:fake_fluidsynth_no_pressure>")
-    foreach(_t test_fluidsynth_loader test_instrument_preview)
+    foreach(_t test_fluidsynth_loader test_instrument_preview test_soundfont_check_at_use)
         if(TARGET ${_t})
             target_compile_definitions(${_t} PRIVATE ${_mg_fake_defs})
             add_dependencies(${_t} fake_fluidsynth fake_fluidsynth_incomplete fake_fluidsynth_old fake_fluidsynth_no_pressure)
@@ -65,6 +65,22 @@ if(MIDIGENESIS_BUILD_QT)
         add_test(NAME qt.fluidsynth.pressure_is_heard COMMAND mg_qt_tests test_fluidsynth_loader pressureIsHeard)
         set_tests_properties(qt.fluidsynth.pressure_is_heard PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
+
+    # MG-4052: a SoundFont replaced, deleted or put back after its approval is checked at every use, the person's way in
+    # the studio (offscreen, the substitute library, synthetic SoundFonts).
+    if(TARGET test_soundfont_check_at_use)
+        if(TEST test_soundfont_check_at_use)
+            set_tests_properties(test_soundfont_check_at_use PROPERTIES TIMEOUT 900)
+        endif()
+        foreach(_sf "ac01;replacedFileNotPlayed" "ac02;exportNamesOnlyRenderedSoundFont" "ac03_planted;keptResultPlanted"
+                    "ac04_missing;deletedFileMissingAndSettledCost")
+            list(GET _sf 0 _sf_name)
+            list(GET _sf 1 _sf_slot)
+            add_test(NAME backlog.mg_4052.${_sf_name} COMMAND mg_studio_tests test_soundfont_check_at_use ${_sf_slot})
+            set_tests_properties(backlog.mg_4052.${_sf_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600
+                ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        endforeach()
     endif()
 
     # Evidence tool (developer tool, not shipped): selftest with the substitute library in the default suite.

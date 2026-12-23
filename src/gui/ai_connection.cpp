@@ -23,6 +23,7 @@
 #include "consentdialog.h"
 #include "context_ai_actions.h"
 #include "mainwindow.h"
+#include "provider_studio.h"
 #include "midigenesis/ai/consent_policy.h"
 #include "midigenesis/ai/model_parameters.h"
 #include "midigenesis/orchestration/result_ingestion.h"
@@ -416,7 +417,7 @@ std::optional<orch::ContextProviderFailure> contextReplyFailure(const mg::ai::St
                                             resp.failure.message.empty() ? std::string("the AI request failed") : resp.failure.message};
     }
     if (resp.stopReason == mg::ai::StopReason::MaxTokens)
-        return orch::ContextProviderFailure{"ctx.reply_cut_off", "the AI answer was cut off at the output limit"};
+        return orch::ContextProviderFailure{orch::kContextReplyCutOff, "the AI answer was cut off at the output limit"};
     return std::nullopt;
 }
 // MG-4048: hands one good answer to the service (stored before the next request), or keeps it for the service when the
@@ -466,7 +467,7 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
         }
         auto j = Json::parse(resp.text);
         if (!j.ok() || !j.value().isObject()) {
-            reply.failure = orch::ContextProviderFailure{"ctx.reply_malformed", "the AI answer was not one role result object"};
+            reply.failure = orch::ContextProviderFailure{orch::kContextReplyMalformed, "the AI answer was not one role result object"};
             break;
         }
         if (!handOverContextAnswer(call, reply, j.value(), resp.model)) break;  // the song could not be written: send nothing more
@@ -569,11 +570,24 @@ void StudioAiConnection::networkSettingsChanged() {
         verbChain_->cancel();
         stale = true;
     }
-    if (verbApiRoute_ && verbApiNetKey_ != now) {
-        verbApiRoute_->cancel();
+    // MG-4105, MG-4106: other network settings, or another model or output limit chosen in the Models panel: a preview or
+    // Proof E run still holding the session can never send through it again.
+    if (verbApiRoute_ && !verbApiSessionCurrent(verbApiNetKey_, verbApiLimitsKey_, now, storedVerbApiLimitsKey())) {
+        verbApiRoute_->retire();
         stale = true;
     }
     if (stale) configurationChanged();
+}
+
+bool StudioAiConnection::retireStaleVerbApiRoute() {
+    if (!verbApiRoute_ || verbApiSessionCurrent(verbApiNetKey_, verbApiLimitsKey_, storedNetworkKey(), storedVerbApiLimitsKey())) return false;
+    verbApiRoute_->retire();
+    verbApiRoute_.reset();
+    return true;
+}
+
+void StudioAiConnection::verbApiLimitsChanged() {
+    if (retireStaleVerbApiRoute()) emit connectionChanged();
 }
 
 void StudioAiConnection::configurationChanged() {
@@ -584,6 +598,8 @@ void StudioAiConnection::configurationChanged() {
     verbChain_.reset();
     verbChainKey_.clear();
     verbChainRoute_ = {};
+    // MG-4106: a preview still holding the old session can never send through it (the next click builds a new one).
+    if (verbApiRoute_) verbApiRoute_->retire();
     verbApiRoute_.reset();
     verbApiProblem_.clear();
     if (MainWindow* w = window_.data())
@@ -878,6 +894,8 @@ StudioAiConnection* installStudioAiConnection(MainWindow* window, mg::ai::Online
     }
     // MG-4071: the Models panel's network mode, hosts and LAN servers reach the kept providers.
     if (ModelManager* m = window->models()) QObject::connect(m, &ModelManager::providerChanged, c, &StudioAiConnection::networkSettingsChanged);
+    // MG-4106: a cap or price saved in the Provider Studio retires a kept API route session built with the old figures.
+    if (ProviderStudio* ps = window->providerStudio()) QObject::connect(ps, &ProviderStudio::prefsChanged, c, &StudioAiConnection::verbApiLimitsChanged);
     // MG-594: the contextual AI actions route through this connection (installed before or after the shell).
     if (auto* acts = window->findChild<ContextAiActions*>(QStringLiteral("contextAiActions"))) c->bindContextActions(acts);
     return c;
@@ -892,15 +910,20 @@ namespace mg::gui {
 bool StudioAiConnection::claudeApiChosen() const { return providerSettings().provider == qt::ProviderChoice::Claude; }
 
 std::shared_ptr<mg::ai::apiroute::ApiVerbRoute> StudioAiConnection::verbApiRoute() const {
-    // MG-4071: a session built with other network settings is not handed out (the next click builds a new one).
-    return claudeApiChosen() && verbApiRoute_ && verbApiNetKey_ == storedNetworkKey() ? verbApiRoute_ : nullptr;
+    // MG-4071, MG-4106: a session built with other network settings or other limits is not handed out (the next click builds a
+    // new one).
+    return claudeApiChosen() && verbApiRoute_ &&
+                   verbApiSessionCurrent(verbApiNetKey_, verbApiLimitsKey_, storedNetworkKey(), storedVerbApiLimitsKey())
+               ? verbApiRoute_
+               : nullptr;
 }
 
 QString StudioAiConnection::buildVerbApiRoute() {
     if (!claudeApiChosen()) return verbApiProblem_ = tr("the Claude API is not the chosen AI");
     if (verbApiRoute_) {
-        if (verbApiNetKey_ == storedNetworkKey()) return QString();
-        verbApiRoute_->cancel();  // MG-4071: built with other network settings; replaced below
+        if (verbApiSessionCurrent(verbApiNetKey_, verbApiLimitsKey_, storedNetworkKey(), storedVerbApiLimitsKey())) return QString();
+        verbApiRoute_->retire();  // MG-4071, MG-4105, MG-4106: built with other network settings or limits; replaced below and never
+                                  // sends again
         verbApiRoute_.reset();
     }
     MainWindow* w = window_.data();
@@ -923,15 +946,38 @@ QString StudioAiConnection::buildVerbApiRoute() {
     if (!made.ok()) return verbApiProblem_ = QString::fromStdString(made.error().message);
     verbApiRoute_ = made.value();
     verbApiNetKey_ = storedNetworkKey();
+    verbApiLimitsKey_ = verbApiLimitsKey(prefs, ps);  // the values `o` was just built from
     verbApiProblem_.clear();
     return QString();
+}
+
+QString StudioAiConnection::storedVerbApiLimitsKey() const {
+    auto s = openSettings(settingsFile_);
+    return verbApiLimitsKey(qt::loadStudioProviderPrefs(*s), providerSettings());
+}
+
+QString verbApiLimitsKey(const qt::StudioProviderPrefs& p, const qt::ProviderSettings& ps) {
+    auto num = [](const std::optional<double>& v) { return v ? QString::number(*v, 'g', 17) : QStringLiteral("-"); };
+    return QStringLiteral("%1|%2|%3|%4|%5|%6|%7|%8|%9")
+        .arg(QString::number(p.budgetMaxCost, 'g', 17), p.priceModel, num(p.inputPerMTok), num(p.outputPerMTok),
+             num(p.cacheWritePerMTok), num(p.cacheReadPerMTok), p.currency, p.allowUnpricedBillable ? QStringLiteral("1") : QStringLiteral("0"),
+             QString::number(ps.limits.maxOutputTokens)) +
+           QLatin1Char('|') + ps.claudeModel;
+}
+
+bool verbApiSessionCurrent(const QString& builtNet, const QString& builtLimits, const QString& nowNet, const QString& nowLimits) {
+    return builtNet == nowNet && builtLimits == nowLimits;
 }
 
 void StudioAiConnection::installVerbApiRoute() {
     QPointer<StudioAiConnection> self(this);
     verbApiOwner() = this;
     installApiVerbTransport([self] { return self && self->claudeApiChosen(); },
-                            [self]() -> std::shared_ptr<mg::ai::apiroute::ApiVerbRoute> { return self ? self->verbApiRoute() : nullptr; },
+                            [self]() -> std::shared_ptr<mg::ai::apiroute::ApiVerbRoute> {
+                                if (!self) return nullptr;
+                                (void)self->retireStaleVerbApiRoute();  // MG-4106: settings written by another writer
+                                return self->verbApiRoute();
+                            },
                             [self] {
                                 if (self) (void)self->buildVerbApiRoute();
                             },

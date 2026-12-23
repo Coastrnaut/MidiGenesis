@@ -324,6 +324,8 @@ void ProviderStudio::build() {
 void ProviderStudio::persist() {
     auto st = openSettings(settingsFile_);
     qt::saveStudioProviderPrefs(*st, prefs_);
+    st->sync();
+    emit prefsChanged();
 }
 
 void ProviderStudio::setLastCheck(const QString& text) {

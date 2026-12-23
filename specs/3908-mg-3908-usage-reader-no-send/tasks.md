@@ -38,4 +38,14 @@ T001-T003 first; US1 and US2 then US3; T010 parallel; T011-T012 last. MVP: US1 +
 
 ## Phase 7: Convergence
 
+T013 was added by hand for research's FR-009 (relayed by the lead), not by a converge run.
+
 - [x] T013 Log `at_utc` and `exit_code` on every usage-log line (src/ai/cli_usage_reader.cpp, src/qt/cli_studio_route.cpp) and assert in tests/cli/factory/test_factory_auto_usage.cpp that a one-cell run has one cell, one attempt and two usage lines (reads are never cells, attempts or sends) per FR-009 (missing)
+
+## Phase 8: Lead recheck (batch O report)
+
+- [X] T014 [US3] Log `api_key_set` when a key is set and the program is not found (src/qt/cli_studio_route.cpp `readUsage`); assert it in tests/qt/test_claude_cli_usage_reader.cpp
+- [X] T015 `checkUsageReportArgs` refuses any argument after `/usage` (src/ai/live_call_guard.cpp); tests/ai/live_call_guard_check.cpp refuses the old `--setting-sources` form
+- [X] T016 [P] `--auto-usage` help names `claude -p /usage` and `cli.usage.reader_model_reply_suspected` (src/cli/factory_batch_cli.cpp); regenerate any help golden
+- [X] T017 [US4] Assert `exit_code` null after a time-out (tests/qt/test_claude_cli_usage_reader.cpp) and, in the interleave block of tests/cli/factory/test_factory_auto_usage.cpp, 2 positions in order.json and 2 distinct `order` stamps
+- [X] T018 Build and run the targeted tests (core.cli_usage_reader, core.live_call_guard, test_claude_cli_usage_reader, cli.factory_auto_usage, the CLI help tests)

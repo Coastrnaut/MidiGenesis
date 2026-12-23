@@ -29,9 +29,9 @@
 
 ## Phase 6: Polish
 
-- [ ] T008 Merge the tested MG-4071 tip into fix/mg-4104-offline-claude-code (both touch `installStudioAiConnection` in src/gui/ai_connection.cpp; keep both hooks)
-- [ ] T009 Build mg_studio_tests and run `^(test_offline_stops_claude_code|test_cli_send_preview|test_factory_ask|test_proof_d_cases|test_offline_switch_stops_sending)$`; keep the log as specs/4104-mg-4104-offline-stops-claude-code/evidence/after.log
-- [ ] T010 Fill plan Results in specs/4104-mg-4104-offline-stops-claude-code/plan.md
+- [X] T008 Merge the tested MG-4071 tip into fix/mg-4104-offline-claude-code (both touch `installStudioAiConnection` in src/gui/ai_connection.cpp; keep both hooks)
+- [X] T009 Build mg_studio_tests and run `^(test_offline_stops_claude_code|test_cli_send_preview|test_factory_ask|test_proof_d_cases|test_offline_switch_stops_sending)$`; keep the log as specs/4104-mg-4104-offline-stops-claude-code/evidence/after.log
+- [X] T010 Fill plan Results in specs/4104-mg-4104-offline-stops-claude-code/plan.md
 
 ## Dependencies
 

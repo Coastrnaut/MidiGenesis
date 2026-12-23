@@ -5,8 +5,11 @@
 // ambiguity question blocks the send and is never sent; a decline changes nothing; Cancel stops the call and writes
 // nothing; Apply after the song moved is refused and nothing is overwritten; Ask after a manual edit sends the current
 // notes as MGL with the out-of-date line while edit verbs are refused before sending; Create applies a new chart song.
+// MG-4133: a controller-only and a bend-only edit are kept, applied and undone; a no-op is still refused; a reply the
+// store cannot keep stays readable with its reason and is never sent again.
 #include "mg_test_main.h"
 #include <QLabel>
+#include <QPushButton>
 #include <QSignalSpy>
 #include <QFutureWatcher>
 #include <QtTest>
@@ -25,6 +28,9 @@
 #include "accessible_naming.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_preview.h"
+#include "midigenesis/ai/claude_cli.h"
+#include "candidate_flow_panel.h"
+#include "midigenesis/generators/candidate_record.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/service.h"
@@ -57,6 +63,17 @@ std::string filled(const std::string& name, const v::VerbRequest& r, const std::
     std::string t = replaceAll(fixture("replies/" + name), "{{CONTEXT}}", ctx);
     t = replaceAll(t, "{{PLACEMENT}}", r.placements.front().substr(0, r.placements.front().find(' ')));
     return replaceAll(t, "{{REMOVED}}", removed);
+}
+
+// MG-4133: the same mock, with its provider handed out so a test can count the requests sent.
+std::shared_ptr<ModelProviderVerbTransport> counted(const std::string& reply, std::shared_ptr<ai::ScriptedModelProvider>& provider) {
+    ai::StructuredResponse r;
+    r.ok = true;
+    r.text = reply;
+    r.stopReason = ai::StopReason::EndTurn;
+    r.requestId = "call-mock-1";
+    provider = std::make_shared<ai::ScriptedModelProvider>("verbs-mock", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>{r});
+    return std::make_shared<ModelProviderVerbTransport>(provider, QStringLiteral("Mock Claude Code"), 1024);
 }
 
 std::shared_ptr<ModelProviderVerbTransport> mock(const std::string& reply) {
@@ -112,17 +129,25 @@ v::VerbScope drums(Song& s) {
     return sc;
 }
 
+// MG-4133: a controller or bend in a KIT pattern reaches every drum lane, so its scope holds all six.
+v::VerbScope kit(Song& s) {
+    v::VerbScope sc = drums(s);
+    sc.lanes = {"KICK", "SNARE", "HATS", "CYM", "TOMS", "MACH"};
+    return sc;
+}
+
 // The request the panel will build (the same inputs give the same bytes) and the reply with the echoed blocks filled.
-std::string sectionReply(Song& s, const std::string& name) {
+std::string sectionReply(Song& s, const std::string& name, const std::optional<v::VerbScope>& scope = std::nullopt,
+                         const std::string& sentence = "make the drums half-time here") {
     const Composition base = s.score();
     auto head = s.svc->snapshot("main").value();
     v::VerbInput in;
     in.verb = v::Verb::SectionEdit;
-    in.sentence = "make the drums half-time here";
+    in.sentence = sentence;
     in.baseRevision = head.revision.id.str();
     in.baseToken = head.token.str();
     in.song = &base;
-    in.scope = drums(s);
+    in.scope = scope ? *scope : drums(s);
     const auto req = *v::buildVerbRequest(in).value().request;
     auto probe = v::checkVerbReply(req, &base, filled(name, req, "none"));
     std::string removed = "none";
@@ -159,6 +184,8 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(!panel.busy() && panel.preview()->applyEnabled(), 10000);
         QVERIFY2(panel.keptCandidate().has_value(), qPrintable(panel.statusText()));
         QVERIFY(panel.preview()->text().contains("02 Snare"));
+        // MG-4133: the kept line names what the candidate changes; a note edit names notes
+        QVERIFY2(panel.preview()->text().contains("(changes: notes"), qPrintable(panel.preview()->text()));
         QCOMPARE(s.hash(), before);  // kept as a candidate, not applied
         QVERIFY(panel.outcomes().empty());
         const auto defects = namingDefects(&panel);
@@ -261,6 +288,30 @@ private slots:
         QCOMPARE(panel.outcomes()[0].kind, std::string("cancelled"));
         QCOMPARE(panel.outcomes()[0].callRecordId, std::string("call-blocked"));
         QVERIFY(!panel.confirmSend());  // never resent
+        QCOMPARE(s.hash(), before);
+    }
+
+    // MG-4119: a send that Claude's safety check stopped shows the code and the plain words; nothing is written and
+    // the send control offers no unchanged resend.
+    void safetyStopIsNamedAndNotResent() {
+        Song s;
+        const std::string before = s.hash();
+        AiVerbPanel panel(*s.svc, "main");
+        ai::StructuredResponse r;
+        r.failure = ai::makeFailure(ai::FailureKind::Refusal, "cli.safety_stop", ai::kCliSafetyStopWords);
+        auto p = std::make_shared<ai::ScriptedModelProvider>("verbs-mock", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>{r});
+        panel.setTransport(std::make_shared<ModelProviderVerbTransport>(p, QStringLiteral("Mock Claude Code"), 1024));
+        panel.setVerb(v::Verb::SectionEdit);
+        panel.setSelection(drums(s));
+        panel.setSentence("make the drums half-time here");
+        QVERIFY(panel.prepare() && panel.confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+        QVERIFY(panel.statusText().contains("cli.safety_stop"));
+        QVERIFY(panel.statusText().contains("it was not sent again"));
+        QVERIFY(panel.statusText().contains("Write the brief differently"));
+        QCOMPARE(panel.outcomes().size(), std::size_t{1});
+        QCOMPARE(panel.outcomes()[0].kind, std::string("refused"));
+        QVERIFY(!panel.confirmSend());  // no unchanged resend
         QCOMPARE(s.hash(), before);
     }
 
@@ -428,6 +479,105 @@ private slots:
         QVERIFY(appliedDifferenceText(c, s.score()).contains("Not met: lane 01 Kick"));
         c.kind = v::ReplyKind::ChartSong;  // a new song is not an edit
         QVERIFY(appliedDifferenceText(c, s.score()).isEmpty());
+    }
+
+    // MG-4133 AC-1: a stand-in reply that changes only a controller curve (then only a bend) is kept, said to change
+    // controllers, applied, and undone in the Kept candidates tab; the notes never change.
+    void controllerOnlyEditIsKept() {
+        for (const char* name : {"section_controller.txt", "section_bend.txt"}) {
+            const std::string sentence = std::string(name) == "section_bend.txt" ? "add a bend to the drums here" : "add a controller swell to the drums here";
+            Song s;
+            const Composition before = s.score();
+            AiVerbPanel panel(*s.svc, "main");
+            panel.setTransport(mock(sectionReply(s, name, kit(s), sentence)));
+            panel.setVerb(v::Verb::SectionEdit);
+            panel.setSelection(kit(s));
+            panel.setSentence(QString::fromStdString(sentence));
+            QVERIFY(panel.prepare());
+            QVERIFY(panel.confirmSend());
+            QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+            QVERIFY2(panel.keptCandidate().has_value(), qPrintable(QString::fromUtf8(name) + ": " + panel.statusText()));
+            QVERIFY2(panel.preview()->text().contains("(changes: controllers)"), qPrintable(panel.preview()->text()));
+            QVERIFY2(panel.preview()->applyEnabled(), qPrintable(panel.preview()->text()));
+            QCOMPARE(edit::songChanges(before, s.score()).size(), std::size_t{0});  // kept, not applied
+            QVERIFY(panel.applyResult());
+            QVERIFY(edit::songChanges(before, s.score()) == std::vector<std::string>{"controllers"});
+            QCOMPARE(edit::canonicalEventHash(s.score()), edit::canonicalEventHash(before));  // no note changed
+            CandidateFlowPanel tab(*s.svc, "main");
+            int row = -1;
+            for (int i = 0; i < tab.rowCount(); ++i)
+                if (tab.idAt(i).toStdString() == *panel.keptCandidate()) row = i;
+            QVERIFY(row >= 0);
+            QVERIFY(tab.rowText(row).contains("approved"));
+            tab.selectRow(row);
+            QVERIFY2(tab.undoSelected(), qPrintable(tab.statusText()));
+            QVERIFY(edit::songChanges(before, s.score()).empty());
+        }
+    }
+
+    // MG-4133 AC-2: a reply that changes nothing is still refused (by the reply check, before keeping) and nothing is kept.
+    void nothingChangedStillRefused() {
+        Song s;
+        const std::string before = s.hash();
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(mock(sectionReply(s, "section_noop.txt", std::nullopt, "add a controller swell to the drums here")));
+        panel.setVerb(v::Verb::SectionEdit);
+        panel.setSelection(drums(s));
+        panel.setSentence("add a controller swell to the drums here");
+        QVERIFY(panel.prepare());
+        QVERIFY(panel.confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+        QVERIFY(!panel.keptCandidate().has_value());
+        QVERIFY(!panel.preview()->applyEnabled());
+        QVERIFY2(panel.statusText().contains("ai.verb.no_op"), qPrintable(panel.statusText()));
+        QCOMPARE(panel.outcomes().back().kind, std::string("refused"));
+        QCOMPARE(s.hash(), before);
+        CandidateFlowPanel tab(*s.svc, "main");
+        QCOMPARE(tab.rowCount(), 0);
+    }
+
+    // MG-4133 AC-3: a reply the store cannot keep (here: the same candidate again) stays readable with the reason, Apply
+    // stays off, and nothing is sent again by itself; Cancel closes it without a second outcome.
+    void notKeptReplyStaysReadable() {
+        Song s;
+        const std::string reply = sectionReply(s, "section_controller.txt", kit(s), "add a controller swell to the drums here");
+        {
+            AiVerbPanel first(*s.svc, "main");
+            first.setTransport(mock(reply));
+            first.setVerb(v::Verb::SectionEdit);
+            first.setSelection(kit(s));
+            first.setSentence("add a controller swell to the drums here");
+            QVERIFY(first.prepare());
+            QVERIFY(first.confirmSend());
+            QTRY_VERIFY_WITH_TIMEOUT(!first.busy(), 10000);
+            QVERIFY2(first.keptCandidate().has_value(), qPrintable(first.statusText()));
+        }
+        std::shared_ptr<ai::ScriptedModelProvider> provider;
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(counted(reply, provider));
+        panel.setVerb(v::Verb::SectionEdit);
+        panel.setSelection(kit(s));
+        panel.setSentence("add a controller swell to the drums here");
+        QVERIFY(panel.prepare());
+        QVERIFY(panel.confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+        QVERIFY(!panel.keptCandidate().has_value());
+        const QString shown = panel.preview()->text();
+        QVERIFY2(shown.contains("Not kept (candidate.duplicate)"), qPrintable(shown + " | " + panel.statusText()));
+        QVERIFY(shown.contains("SNARE") || shown.contains("Snare") || shown.contains("KICK") || shown.contains("Kick"));
+        QVERIFY(!panel.preview()->applyEnabled());
+        QVERIFY(panel.preview()->cancelButton()->isEnabled());
+        QVERIFY2(panel.statusText().contains("nothing is sent again"), qPrintable(panel.statusText()));
+        QCOMPARE(panel.outcomes().size(), std::size_t{1});
+        QCOMPARE(panel.outcomes()[0].kind, std::string("refused"));
+        QCOMPARE(panel.outcomes()[0].code, std::string("candidate.duplicate"));
+        QCOMPARE(provider->calls(), 1);
+        QTest::qWait(300);
+        QCOMPARE(provider->calls(), 1);  // nothing sent again by itself
+        QVERIFY(!panel.applyResult());
+        panel.cancelResult();
+        QCOMPARE(panel.outcomes().size(), std::size_t{1});  // one outcome per call
+        QCOMPARE(provider->calls(), 1);
     }
 };
 

@@ -59,7 +59,7 @@ void put(const fs::path& p, const std::string& text) {
 }
 
 // state "" = planned (header only); else send, result with reply.txt, then a state event.
-void song(const fs::path& d, const std::string& title, const std::string& state) {
+void song(const fs::path& d, const std::string& title, const std::string& state, bool several = false) {
     fs::create_directories(d);
     writeHeader(d.string(), header(title));
     if (state.empty()) return;
@@ -70,6 +70,7 @@ void song(const fs::path& d, const std::string& title, const std::string& state)
     put(d / "reply.txt", reply);
     auto r = ev("result", {"reply.txt"});
     r.data = JsonObject{{"outcome", "ok"}, {"reply_sha256", sha256Hex(reply)}};
+    if (several) r.data["joined_reply"] = true;
     appendEvent(d.string(), r);
     auto z = ev("state");
     z.data = JsonObject{{"value", state}, {"reasons", state == "held" ? JsonArray{Json("length 80 s")} : JsonArray{}}};
@@ -108,6 +109,13 @@ int run() {
     song(solo, "Solo", "delivered");
     const auto one = listSongs(solo.string());
     CHECK(one.size() == 1 && one[0].rel == ".");
+
+    // MG-3912 T021: a song from several replies has its mark in the list, the others have none.
+    const fs::path mixed = root / "mixed";
+    song(mixed / "1", "One reply", "delivered");
+    song(mixed / "2", "Two replies", "delivered", true);
+    const auto marked = listSongs(mixed.string());
+    CHECK(marked.size() == 2 && !marked[0].severalReplies && marked[1].severalReplies && marked[1].problems.empty());
 
     // Picks.
     auto none = readPicks(root.string());
