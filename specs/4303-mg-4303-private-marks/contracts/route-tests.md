@@ -4,7 +4,7 @@
 
 **Every test** checks: (1) no canary word, and no figure of the canary, in the bytes the stand-in gets (system text, turns, tools, tool results) or in the answer; (2) canary song and twin give the same bytes; (3) the line for the person is right; (4) on refusal: 0 requests, 0 cost, code as in the contract; (5) a song without marks gives the bytes of today; (6) the local record names the number of parts left out and the mark fingerprint, without content. Each test runs with four songs: parts marked, whole song marked, marks unreadable, no marks. The stored critique is loaded where a route can use one (R1, R2, R8). For R2 the stand-in program also shows that it was started without file tools and outside the song's folder. Tests go the person's way: window offscreen, command line or MCP over stdio.
 
-In stage 1 the expected result is a refusal in every row with a song, so points 2 and 6 say only that both songs are refused alike and the refusal is recorded; stage 2 changes the rows marked with a letter.
+In stage 1 the expected result is a refusal in every row with a song, and for R3, R4 and R5 when they are asked from inside a marked song, so points 2 and 6 say only that both songs are refused alike and the refusal is recorded; stage 2 changes the rows marked with a letter.
 
 | Test | Route | End state | Planted fault that must fail |
 |---|---|---|---|
@@ -31,10 +31,11 @@ Both R12 tests and the role-tool test take their list of tools from the running 
 |---|---|---|
 | `private.marks.life` | the 13 steps of AC-7 | merge takes only one side's marks |
 | `private.marks.damage` | at least 20 damaged forms count as private | an unknown kind is skipped |
-| `private.marks.old_songs` | files, fingerprints, request texts unchanged | document version 2 for all songs |
-| `private.marks.old_program` | version 2 is refused by the reader as it was before this feature | version 1 with marks |
+| `private.marks.old` | files, fingerprints, request texts unchanged | document version 2 for all songs |
+| `private.marks.old` (second part) | version 2 is refused by the reader as it was before this feature | version 1 with marks |
 | `private.marks.history` | an older version or branch without the mark is protected; set and remove reach every branch | only the version's own marks are used |
 | `private.marks.edits` | copy, move, insert, vary | a duplicate track isn't marked |
+| `private.marks.other_song` | paste into another song, a new song made from this one | a paste brings no mark |
 | `private.marks.rebuild` | compile, chart refresh and import that lose a marked track make the song private as a whole (AC-19) | a lost mark is dropped without a word |
 | `private.marks.actors` | role, assistant, merge, automatic run can't clear a mark | the commit path doesn't compare |
 | `private.gate.saved` | saved request, waiting task, resumed run, repeat of an uncertain request, batch | the check runs only when the request is written |
@@ -48,10 +49,58 @@ Both R12 tests and the role-tool test take their list of tools from the running 
 | `private.window.marks` | set, see and remove marks (AC-1, AC-3) | removal without the question |
 | `private.window.own_words` (stage 2) | a marked name in the person's sentence (AC-21) | the name of a marked section is missed |
 | `private.window.sent_before` | earlier sends are named (AC-15) | only sends of this program start are named |
-| `private.cli` | list, add, remove | remove without the confirming word |
-| `private.export` | fixed line, message, import question (AC-20) | the formatter drops the line |
+| `private.cli.person`, `private.cli.assistant` | list, add, remove | remove without the confirming word |
+| `private.export.text`, `.import`, `.cli`, `.window` | fixed line, message, import question (AC-20) | the formatter drops the line |
 | `private.docs` | public pages fit the program | the old sentence on private tracks |
 | `private.clean` (stage 2) | the cleaned copy, item by item | a metadata key outside the allowed list stays |
 | `private.speed` | SC-009 on 10,000 notes, reported | - (measured, not a pass or fail on a loaded machine) |
+
+## The patches of stage 1
+
+Folder `C:/GIT/MidiGenesis-tmp/spec-handover/`, each `planted-4303-<name>.patch`. The fault column of the tables above is the goal of stage 2 where a row is left out; in stage 1 the fault of a route is that it says "no song".
+
+| Patch | Test that must fail |
+|---|---|
+| `gate-rule` | private.gate.rule, private.route.unknown |
+| `route-r1-ask-left-out` | private.route.r1_ask (and r2_cli, which asks with the same verb) |
+| `route-r1-edit` | private.route.r1_edit |
+| `route-r2-cli-preview-only` | private.route.r2_cli |
+| `route-r3-create` | private.route.r3_create |
+| `route-r4-compose` | private.route.r4_compose |
+| `route-r5-generate` | private.route.r5_generate |
+| `route-r6-region` | private.route.r6_region |
+| `route-r7-roles-text` | private.route.r7_roles_text, private.route.r7_role_tools |
+| `route-r7-window` | private.route.r7_window |
+| `route-r8-critique` | private.route.r8_critique |
+| `route-r9-plan-file` | private.route.r9_plan_file |
+| `route-r10-batch` | private.route.r10_batch |
+| `route-r11-check` | private.route.r11_check |
+| `gate-no-layer` | private.route.unknown and every test that goes through the chain |
+| `gate-saved` | private.gate.saved, private.gate.running, private.gate.retry, private.gate.other_song |
+| `gate-retry` | private.gate.retry |
+| `gate-no-fallback` | private.gate.no_fallback |
+| `route-r12-song` | private.route.r12_song |
+| `route-r12-late` | private.route.r12_song |
+| `route-r12-files` | private.route.r12_files |
+| `marks-edits` | private.marks.edits |
+| `marks-life` | private.marks.life |
+| `marks-damage` | private.marks.damage |
+| `marks-old-songs` | private.marks.old |
+| `marks-old-program` | private.marks.old |
+| `marks-history` | private.marks.history |
+| `marks-rebuild` | private.marks.rebuild |
+| `marks-actors` | private.marks.actors |
+| `marks-other-song` | private.marks.other_song |
+| `answer` | private.answer |
+| `export-text` | private.export.text |
+| `export-import` | private.export.import |
+| `export-cli` | private.export.cli |
+| `export-window` | private.export.window |
+| `cli-person` | private.cli.person |
+| `cli-assistant` | private.cli.assistant |
+| `window-marks` | private.window.marks |
+| `window-sent-before` | private.window.sent_before |
+| `window-line` | private.window.line |
+| `docs-old-sentence` | private.docs |
 
 A planted fault is a small change made in a working copy, run, saved as a log and taken back. The log and its line are named in the task.

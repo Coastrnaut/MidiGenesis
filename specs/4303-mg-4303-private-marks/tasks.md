@@ -26,12 +26,12 @@ story label shows which user story a task serves. A test and its planted fault a
 
 **Independent test**: `ctest -R "^private\.marks\."`
 
-- [ ] T006 [P] [US3] Test `private.marks.life` (13 steps of AC-7) in `tests/core_standalone/private_marks_life_check.cpp`; PF: merge takes only one side's marks
-- [ ] T007 [P] [US3] Test `private.marks.damage` (at least 20 damaged forms, version 2 without a list, a list in version 1, unknown kind, more than 256 marks) in `tests/core_standalone/private_marks_damage_check.cpp`; PF: an unknown kind is skipped
-- [ ] T008 [P] [US6] Tests `private.marks.old_songs` and `private.marks.old_program` in `tests/core_standalone/private_marks_old_check.cpp`; PF: version 2 for all songs; PF: version 1 with marks
-- [ ] T009 [P] [US3] Test `private.marks.history` in `tests/core_standalone/private_marks_history_check.cpp`; PF: only the version's own marks count
-- [ ] T010 [P] [US1] Test `private.marks.actors` (role, assistant, merge, automatic run) in `tests/core_standalone/private_marks_actors_check.cpp`; PF: the commit path doesn't compare
-- [ ] T011 [P] [US3] Test `private.marks.rebuild` in `tests/core_standalone/private_marks_rebuild_check.cpp`; PF: a lost mark is dropped without a word
+- [ ] T006 [P] [US3] Test `private.marks.life` (13 steps of AC-7) in `tests/core_standalone/private_marks_check.cpp`, case `life`; PF: merge takes only one side's marks
+- [ ] T007 [P] [US3] Test `private.marks.damage` (at least 20 damaged forms, version 2 without a list, a list in version 1, unknown kind, more than 256 marks) in `tests/core_standalone/private_marks_check.cpp`, case `damage`; PF: an unknown kind is skipped
+- [ ] T008 [P] [US6] Test `private.marks.old` (old songs, old program) in `tests/core_standalone/private_marks_check.cpp`, case `old`; PF: version 2 for all songs; PF: version 1 with marks
+- [ ] T009 [P] [US3] Test `private.marks.history` in `tests/core_standalone/private_marks_check.cpp`, case `history`; PF: only the version's own marks count
+- [ ] T010 [P] [US1] Test `private.marks.actors` (role, assistant, merge, automatic run) in `tests/core_standalone/private_marks_check.cpp`, case `actors`; PF: the commit path doesn't compare
+- [ ] T011 [P] [US3] Test `private.marks.rebuild` in `tests/core_standalone/private_marks_check.cpp`, case `rebuild`; PF: a lost mark is dropped without a word
 - [ ] T012 Write `include/midigenesis/core/private_marks.h` and `src/core/private_marks.cpp`: read, check ("At most 256 marks", kinds `song`, `track`, `section`, `bars`, start before end), set, state (`none`, `some`, `whole`, `unreadable`, `unsettled`), cover, join, fingerprint, and the text of the fixed line for plan and chart text (used by C and D); add to `src/CMakeLists.txt`
 - [ ] T013 Write and read document version 2 only for songs with marks in `src/core/score.cpp`, `include/midigenesis/core/score.h` and `src/core/project.cpp`
 - [ ] T014 [US3] Compare marks at every commit, join them at undo, redo and restore, refuse a lost mark from anyone but a person, and set, settle or remove a mark in one step (contracts/private-marks.md, research D5) in `src/workspace/service.cpp` and `src/workspace/revision_restore.cpp`
@@ -113,8 +113,8 @@ Every FR, SC and AC with the tasks and tests that will meet it. Nothing is built
 
 | Item | Tasks | Test |
 |---|---|---|
-| FR-001, FR-002, AC-1, SC-007 | T012, MG-4341 | `private.window.marks`, `private.cli`, `private.window.line` |
-| FR-003, AC-3 | T014, MG-4341 | `private.marks.actors`, `private.marks.history`, `private.window.marks`, `private.cli` |
+| FR-001, FR-002, AC-1, SC-007 | T012, MG-4341 | `private.window.marks`, `private.cli.person`, `private.window.line` |
+| FR-003, AC-3 | T014, MG-4341 | `private.marks.actors`, `private.marks.history`, `private.window.marks`, `private.cli.person` |
 | FR-004, FR-034 | MG-4341, MG-4342 | `private.window.marks`, `private.docs` |
 | FR-005 to FR-009, SC-008 | T012, T062 | stage 1: all route tests (refused); stage 2: `private.clean` and the twin song |
 | FR-010, AC-7, SC-003 | T013, T014, T015, T016, T017 | `private.marks.life` |
@@ -122,9 +122,9 @@ Every FR, SC and AC with the tasks and tests that will meet it. Nothing is built
 | FR-013, AC-8 | T018 | `private.marks.history` |
 | FR-014, AC-18 | MG-4340 | `private.marks.edits` |
 | FR-015, AC-19 | T016 | `private.marks.rebuild` |
-| FR-016, AC-20 | MG-4340, MG-4339 | `private.export`, `private.route.r12_files` |
+| FR-016, AC-20 | MG-4340, MG-4339 | `private.export.text`, `private.route.r12_files` |
 | FR-017, AC-9, SC-005 | T012, T013 | `private.marks.damage`; "unreadable" song in every route test |
-| FR-018, AC-16, SC-004 | T013, MG-4338 | `private.marks.old_songs`; "no marks" song in every route test |
+| FR-018, AC-16, SC-004 | T013, MG-4338 | `private.marks.old`; "no marks" song in every route test |
 | FR-019, AC-17 | T013 | `private.marks.old_program` |
 | FR-020, FR-021, FR-035, AC-2, AC-5, SC-001, SC-002 | MG-4338, MG-4339 | all `private.route.*` |
 | SC-006 | MG-4338 | `private.route.unknown` |

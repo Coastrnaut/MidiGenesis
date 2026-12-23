@@ -8,15 +8,15 @@
 
 **Independent test**: `ctest -R "^private\.cli"`
 
-- [ ] T001 [US3] Test `private.cli` in `tests/cli/studio/private_marks_cli_check.cpp`: list, add of each kind, remove without and with the word, an assistant's session, settle; PF: remove without the word
-- [ ] T002 [US3] `src/cli/studio/studio_private.cpp`, registered in `src/cli/studio/studio_catalog.cpp` and `studio_sources.cmake`
+- [ ] T001 [US3] Tests `private.cli.person` and `private.cli.assistant` in `tests/cli/studio/private_marks_cli_check.cpp`: list, add of each kind, remove without and with the word, an assistant's session, settle; PF: remove without the word
+- [ ] T002 [US3] `src/cli/studio/studio_private.cpp`, registered in `src/cli/studio/studio_commands.cpp` and `studio_core.h`
 
 ## Phase 2: User Story 1 - mark something in the window (P1)
 
 - [ ] T003 [US1] Test `private.window.marks` in `tests/gui/test_private_marks_panel.cpp`: four kinds, mouse and keyboard, at most 3 steps, signs in words, question at removal; PF: removal without the question
 - [ ] T004 [US1] Test `private.window.sent_before` in `tests/gui/test_private_marks_panel.cpp`; PF: only sends since the program start are named
 - [ ] T005 [US1] Set, settle and remove as one step in `src/gui/document.cpp`
-- [ ] T006 [US1] Panel `src/gui/private_marks_panel.h`, `.cpp`; its place in `src/gui/studio_shell.cpp` and `src/shell/`
+- [ ] T006 [US1] Panel `src/gui/private_marks_panel.h`, `.cpp`, opened with Edit > Private parts in `src/gui/mainwindow.cpp`; its entry in `src/shell/levels.cpp`
 - [ ] T007 [US1] Signs in words in `src/gui/track_manager_panel.cpp`, `src/gui/section_edit_panel.cpp`, `src/gui/pianoroll_accessible.cpp`
 
 ## Phase 3: User Story 2 - know before each send (P1)
@@ -39,6 +39,6 @@
 | FR-001, FR-002, FR-003, SC-001 | T003, T005 to T007 | `private.window.marks` |
 | FR-004 | T004, T006 | `private.window.sent_before`, `private.window.marks` |
 | FR-005, SC-002 | T008, T009 | `private.window.line` |
-| FR-006, FR-007 | T001, T002 | `private.cli` |
+| FR-006, FR-007 | T001, T002 | `private.cli.person`, `private.cli.assistant` |
 | FR-008 | T010 | list tests |
 | SC-003 | T011 | logs |

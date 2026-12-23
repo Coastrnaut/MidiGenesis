@@ -20,7 +20,7 @@
 
 ## Phase 3: User Story 2 - files keep the warning (P2)
 
-- [ ] T007 [US2] Test `private.export` in `tests/core_standalone/private_export_check.cpp`; PF: the formatter drops the line
+- [ ] T007 [US2] Tests `private.export.text` and `.import` in `tests/core_standalone/private_export_check.cpp`, `.cli` in `tests/cli/studio/private_routes_cli_check.cpp`, `.window` in `tests/gui/test_private_routes.cpp`; PF: the formatter drops the line
 - [ ] T008 [US2] The fixed line in `src/mgl/format.cpp`, `src/mgl/decompiler.cpp`, `src/workspace/chart_project.cpp` and the chart export
 - [ ] T009 [US2] The message and the present marks in the export commands and the export window
 - [ ] T010 [US2] The question at import in `src/workspace/midi_reimport.cpp`, its window and its command
@@ -37,9 +37,9 @@
 
 | Item | Tasks | Test |
 |---|---|---|
-| FR-001, FR-002, FR-003, SC-001 | T001 to T004 | `private.marks.edits` |
-| FR-004, FR-005, SC-002 | T007 to T009 | `private.export` |
-| FR-006 | T010 | `private.export` |
+| FR-001, FR-002, FR-003, SC-001 | T001 to T004 | `private.marks.edits`, `private.marks.other_song` |
+| FR-004, FR-005, SC-002 | T007 to T009 | `private.export.text`, `private.export.cli`, `private.export.window` |
+| FR-006 | T010 | `private.export.import`, `private.export.window` |
 | FR-007 | T005, T006 | `private.answer` |
-| FR-008 | T011 | `private.marks.old_songs`, existing tests |
+| FR-008 | T011 | `private.marks.old`, existing tests |
 | SC-003 | T012 | logs |

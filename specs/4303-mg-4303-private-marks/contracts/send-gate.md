@@ -23,22 +23,24 @@ last marks it had in this window.
 
 ## Conversations with several requests
 
-Each request states the fingerprint under which its **first** text was made. A new mark changes the present fingerprint, so the next request is refused (`private.changed`), the run ends as "stopped: private marks changed", and its results so far stay.
+Each request states the fingerprint under which its **first** text was made. A new mark changes the present fingerprint, so the next request is refused, the run ends with the reason, and its results so far stay. Stage 1 compares no fingerprint: any present mark refuses, with the code of its state.
 
 ## The line before the send
 
 | State | Text |
 |---|---|
 | none | No part of this song is marked private. |
-| some, left out | Left out because it is private: {tracks}; bars {a}-{b} of {tracks}; {n} chord symbols. |
-| some, refused | Not sent: {feature} needs {reason}, and parts of this song are private. {what the person can do} |
+| some, left out (stage 2) | Left out because it is private: {tracks}; bars {a}-{b} of {tracks}; {n} chord symbols. |
+| some, refused | Not sent: parts of this song are marked private, and AI features can't use such a song yet. Remove the marks in "Private parts" if an AI may see them. |
 | whole | Not sent: this song is private as a whole. |
 | unreadable | Not sent: the private marks of this song can't be read, so the whole song counts as private. Open "Private parts" to settle it. |
-| changed | Not sent: private marks changed since this request was written. Write it again. |
+| changed (stage 2) | Not sent: private marks changed since this request was written. Write it again. |
 
 It is a separate line of the window or of the command line output, never part of the text sent. Screen readers read it before the send button.
 
-Places: AI verbs (both connections), New song with AI and Brief (only if a song's text is used), Regenerate/Vary/Revise, start of the Composer's roles, both critique commands, start of a song batch, the connected-assistant page (a general sentence, because no window opens for each read).
+Places: AI verbs (both connections), New song with AI and Brief, Regenerate/Vary/Revise, the revision of a candidate, start of the Composer's roles, *Generate > Compose*. The two pages for batches say that a batch
+holds no part of the open song. On the command line the line is the message of the refusal, and `studio private list` gives it for either state; the output for a song without marks stays as it was. Connected assistants have no
+page of their own in the studio: the sentence for them stands where marks are set, in the MCP guide and in the introduction of both servers.
 
 ## When a mark is set
 

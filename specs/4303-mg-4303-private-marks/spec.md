@@ -31,6 +31,10 @@ it.
 
 ### Session 2026-12-23
 
+- Q: Does "New song with AI", "Compose with AI" or *Generate > Compose* work while the open song has a mark? → A: Not in stage 1. The brief is stored in the open song, so the request belongs to it.
+- Q: Does a mark stop a request that already runs? → A: No. The next request, the next retry and the next repair are refused. Claude Code can continue by itself inside a request that has started.
+- Q: May a person take over a candidate that changes a marked part? → A: Not when it comes from an AI, a role or an assistant; it is refused like the answer itself.
+
 No person was asked. Each answer is the most careful one for privacy that the sources allow; the owner's own questions are in
 the list below.
 
@@ -228,8 +232,9 @@ A person with hundreds of songs updates the program. Nothing changes until they 
 
 ## What each route does
 
-**In stage 1 (built now) every row that uses a song of the person refuses, for every kind of mark.** Rows without a song (R3, R4, R5, R10, R11)
-go on as before, because they send nothing of the song. The table shows the goal of stage 2.
+**In stage 1 (built now) every row that uses a song of the person refuses, for every kind of mark.** R3, R4 and R5 refuse as well when they are
+asked from inside a marked song: the sentence and the brief belong to that song and are stored in it. R10 and R11 go on as before, because they send
+nothing of the song; R10 refuses a text that comes from a marked song. The table shows the goal of stage 2.
 
 "Part" is a mark on a track, section or bars. A mark on the whole song, and a mark that can't be read, make every route
 that uses the song refuse. The table is the goal. A route whose "leave out" isn't built and tested yet refuses for every song with
@@ -314,8 +319,8 @@ In stage 1 a sentence of the person can't leak a marked name, because a song wit
   and the program says so; the person's file is never written without a save.
 - **FR-011**: Undo, redo and restore MUST never remove a mark. A mark that exists now and also in the version returned to takes
   that version's place in the music; a mark that exists only now stays; a mark that exists only in that version comes back.
-- **FR-012**: Branches start with all present marks, also when they start from an older version that has none. The same holds for a version, draft
-  or candidate that is saved as a file or song of its own. A merge or promotion MUST keep the marks of both sides. If the same mark has two
+- **FR-012**: The present marks of all branches together protect every branch, also one that starts from an older version that has none (FR-013).
+  A version, draft or candidate that is saved as a file or song of its own, or promoted, takes all present marks with it. A merge or promotion MUST keep the marks of both sides. If the same mark has two
   places, both are kept. The merge report names marks that came from the other side.
 - **FR-013**: A mark MUST hold for the whole history: when an AI or assistant reads any version or branch, the marks of that
   version and the present marks of every branch apply together.
