@@ -475,7 +475,12 @@ private slots:
         p.useProvider = true;
         p.useTools = false;
         p.providerCalls = 8;
-        (void)svc.startFromPlanText(QString::fromUtf8(kPlan), p, mock);
+        // A plan with another time map cannot keep the locked track (MG-3947): refused before a provider is chosen.
+        QVERIFY(!svc.startFromPlanText(QString::fromUtf8(kPlan), p, mock));
+        QCOMPARE(asked, 0);
+        QCOMPARE(mock->calls.load(), 0);
+        // A plan that keeps it starts: the question comes, and after No the session runs offline.
+        QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kOverModeSong), p, mock), qPrintable(svc.statusText()));
         QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
         QCOMPARE(asked, 1);
         QCOMPARE(mock->calls.load(), 0);
