@@ -374,7 +374,7 @@ private:
     bool commitEdit(const Composition& next, const QString& label, QString* error);
     Status attachImpl(const QString& dir, const QString& title, bool forceReadOnly, const ws::OpenObserver& observer);  // MG-346, MG-550
     bool flushPending(QString* error);  // MG-342: stores pending edits before an action that needs the head
-    // MG-4132 FR-007: flushPending for everything the person clicks: refused edits stay pending and shown, and `error`
+    // MG-4132 FR-007: flushPending for everything the person clicks: refused or failed edits stay pending and shown, and `error`
     // names them and the ways out (notSavedWords). Only undo() uses flushPending itself, to take kept edits out, and
     // load() for the song it just read.
     bool flushKeeping(QString* error);

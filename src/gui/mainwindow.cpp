@@ -2458,8 +2458,8 @@ QString MainWindow::selectionProposalText() const {
 
 Status MainWindow::acceptSelectionProposal() {
     if (!selectionProposal_) return Status::fail("selection.no_proposal", "there is no proposal to accept; select a range and make one first");
-    const edit::SelectionProposal sp = std::move(*selectionProposal_);
-    selectionProposal_.reset();  // accepted or refused, a proposal is used once
+    edit::SelectionProposal sp = std::move(*selectionProposal_);
+    selectionProposal_.reset();  // accepted or refused, a proposal is used once (kept below when it was not judged at all)
     showSelectionProposalBar();
     const QString base = QString::fromStdString(sp.proposal.baseToken);
     const auto stale = [] {
@@ -2468,6 +2468,11 @@ Status MainWindow::acceptSelectionProposal() {
     if (doc_->revisionToken() != base) return stale();
     QString err;
     if (!doc_->approve(sp.proposal.result, base, selectionProposalLabel_, &err)) {
+        if (doc_->hasPendingEdits()) {  // MG-4132: an edit that cannot be saved stopped it, not the proposal: that one stays
+            selectionProposal_ = std::move(sp);
+            showSelectionProposalBar();
+            return Status::fail(doc_->lastErrorCode().toStdString(), err.toStdString() + " Nothing was changed; the proposal is still here.");
+        }
         if (doc_->lastErrorCode() == QStringLiteral("ws.service.stale")) return stale();
         return Status::fail(doc_->lastErrorCode().isEmpty() ? "selection.refused" : doc_->lastErrorCode().toStdString(),
                             err.toStdString() + "; nothing was changed");

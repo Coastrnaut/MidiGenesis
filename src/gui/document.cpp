@@ -185,7 +185,7 @@ bool StudioDocument::commitEdit(const Composition& next, const QString& label, Q
     const Error e = r.error ? *r.error : Error{"ws.autosave.flush", "the edit was not stored"};
     if (e.code == "ws.service.stale" && !ws_->autosave->hasPending()) ws_->bridge->refresh();
     tellChanged();
-    return fail(qs(e.code), ws_->autosave->keptAfterRefusal() ? notSavedWords(qs(e.message)) : qs(e.message), error);
+    return fail(qs(e.code), ws_->autosave->kept() ? notSavedWords(qs(e.message)) : qs(e.message), error);
 }
 
 // MG-4132 FR-007: the label is read after the attempt, so it names every edit that is still unsaved, also one that was
@@ -193,9 +193,10 @@ bool StudioDocument::commitEdit(const Composition& next, const QString& label, Q
 QString StudioDocument::notSavedWords(const QString& why) const {
     const QString words = tr("Your latest edits (%1) were not saved: %2. They are still in the window.")
                               .arg(qs(ws_->autosave->pendingLabel()), why.isEmpty() ? tr("the save did not finish") : why);
-    if (!ws_->autosave->keptAfterRefusal()) return words;
+    if (!ws_->autosave->kept()) return words;
     return words + QLatin1Char(' ') +
-           tr("Undo takes them out; Edit > Save Recovery Copy keeps them in a file. Closing the window drops them.");
+           (ws_->autosave->keptAfterRefusal() ? tr("Undo takes them out; Edit > Save Recovery Copy keeps them in a file.")
+                                              : tr("Edit > Retry save tries again; Edit > Save Recovery Copy keeps them in a file."));
 }
 
 bool StudioDocument::flushKeeping(QString* error) {
@@ -530,7 +531,9 @@ bool StudioDocument::undoScoped(const roll::UndoScope& scope, QString* message) 
 
 void StudioDocument::undo() {
     if (ws_) {
-        ws_->autosave->releaseKept();  // MG-4132: Undo takes edits out whose save is refused; the newest stored version is shown
+        // MG-4132: Undo takes edits out whose save is refused; the newest stored version is shown. Edits whose save failed
+        // (a full disk) can still be saved, so Undo never costs them: they are saved first, or stay.
+        if (ws_->autosave->keptAfterRefusal()) ws_->autosave->releaseKept();
         if (!flushPending(nullptr)) return;
         if (!ws_->bridge->canUndo()) return;
         auto r = ws_->bridge->undo();

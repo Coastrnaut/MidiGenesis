@@ -124,10 +124,10 @@ void EditAutosave::settle(std::shared_ptr<const Composition> stored) {
     settledToken_ = bridge_->head().token;
 }
 
-void EditAutosave::report(const Error& error, bool kept) {
+void EditAutosave::report(const Error& error) {
     tracker_->failed(error);  // sticky; no timer retry until re-armed by a new edit or an explicit retry
     reported_ = error;
-    kept_ = kept_ || kept;
+    kept_ = true;  // MG-4132: refused or failed, no later save throws these steps away
     armed_ = false;
 }
 
@@ -253,7 +253,7 @@ FlushResult EditAutosave::flush() {
         return out;
     }
     if (isRefusal(e) && (keepOnRefusal_ || kept_)) {  // MG-4132: the edit stays pending and shown
-        report(e, true);
+        report(e);
         out.outcome = FlushOutcome::Refused;
         out.error = e;
         return out;
@@ -266,7 +266,7 @@ FlushResult EditAutosave::flush() {
         out.error = e;
         return out;
     }
-    report(e, false);  // pending kept
+    report(e);  // pending kept
     out.outcome = FlushOutcome::Failed;
     out.error = e;
     return out;
@@ -337,7 +337,7 @@ FlushResult EditAutosave::finishAsync(std::uint64_t ticket, Result<StoredEdit> r
     if (e.code != "ws.bridge.noop" && isRefusal(e) && (keepOnRefusal_ || kept_)) {  // MG-4132: every step stays pending, in order
         steps.insert(steps.end(), std::make_move_iterator(pending_.begin()), std::make_move_iterator(pending_.end()));
         pending_ = std::move(steps);
-        report(e, true);
+        report(e);
         out.outcome = FlushOutcome::Refused;
         out.error = e;
         return out;
@@ -347,7 +347,7 @@ FlushResult EditAutosave::finishAsync(std::uint64_t ticket, Result<StoredEdit> r
         // elsewhere they wait on the version they were made on (the head is not re-read), so they never go over it.
         const bool held = e.code == "ws.service.stale";
         if (held) {
-            report(e, true);  // MG-4132: kept until they are stored or the person takes them out
+            report(e);  // MG-4132: kept until they are stored or the person takes them out
         } else {
             settleFailure();
             tracker_->markPending();
@@ -370,7 +370,7 @@ FlushResult EditAutosave::finishAsync(std::uint64_t ticket, Result<StoredEdit> r
     // Storage failure: sticky; every in-flight step stays pending, in order before the newer ones, and is not re-armed.
     steps.insert(steps.end(), std::make_move_iterator(pending_.begin()), std::make_move_iterator(pending_.end()));
     pending_ = std::move(steps);
-    report(e, false);
+    report(e);
     out.outcome = FlushOutcome::Failed;
     out.error = e;
     return out;
