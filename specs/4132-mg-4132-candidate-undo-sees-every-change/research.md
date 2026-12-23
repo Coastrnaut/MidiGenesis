@@ -103,7 +103,8 @@ Writes the person's song and stores first:
   (commitMerge), Restore version (restoreVersion), Promote candidate in stage mode (acceptPromotion), Redo, Save, Retry
   save, saving a copy, exporting an archive, opening a project file, switching branches and following the stored head:
   each runs StudioDocument::flushKeeping first, the step inside storePendingEdits.
-- Undo: flushPending without keep mode, on purpose: it is the way to take refused edits out (R9).
+- Undo: flushPending without keep mode, on purpose: it is the way to take refused edits out (R9). As the first click under
+  another writer's version it takes out only the last one (R11).
 - Every edit through the document itself (apply, setComposition, loadSong: lock toggles, section, track and lane edits,
   inspectors, recording, generators, import, open, compose, new): the editor's own path.
 
@@ -135,7 +136,8 @@ branch. On another branch the pending edit is on that branch and the write to ma
   reported and clears exactly that one when its steps go (as CheckpointScheduler does for its own).
 - Alternatives considered: a choice between the two versions, and keeping the edit after closing: MG-4259.
 - Left for MG-4259: closing the window drops a refused edit without a question; an edit that the timer's save finds
-  refused, with nothing kept before, is discarded as before; Undo takes out all unsaved steps at once.
+  refused, with nothing kept before, is discarded as before; Undo takes out all unsaved steps at once. (Later changes: in the
+  merge closing asks first, see R10; Undo as the first click takes out only the last step, see R11.)
 
 Results and planted faults (filled in from the logs):
 
@@ -188,7 +190,8 @@ covers Save, Undo and the timer. workspace.switch_journey and backlog.cap_0290.a
   waiting. The composer test asserts that in the merge.
 
 Planted faults, in the one patch C:/GIT/MidiGenesis-tmp/spec-handover/planted-4132-4265.patch (made for the merged commit; one is
-chosen by the environment variable MG_PLANT, which exists only in the patch). P13 to P18 as in R9, and:
+chosen by the environment variable MG_PLANT, which exists only in the patch). R11 names the patch that replaces it. P13 to P18
+as in R9, and:
 
 | Plant | Fault | Must be caught by |
 |-------|-------|-------------------|
@@ -199,3 +202,31 @@ chosen by the environment variable MG_PLANT, which exists only in the patch). P1
 | P23 | storeSong runs the ordinary save | row "Import another song" |
 
 Results: filled in from the log of the joint run (T034, T035).
+
+## R11. Undo as the first click (reader Y, way 2, lead 2026-12-23)
+
+- Found by the reader: two or three quick edits, another writer's version, and Undo as the first click took all of them back.
+  The notice named them, but the person had asked for one.
+- Decision: for this one save, EditAutosave keeps the steps when the answer is ws.service.stale (setKeepWhenStale), and
+  takeBackLast then takes the last one out. The others are kept from then on by the rules of R9: named in the words, never
+  written over the other version, taken out by the next Undo. The steps stay on their own version; the head is not re-read
+  until the last one is gone.
+- Why only for ws.service.stale: under another writer's version every waiting edit is refused, whatever it holds. With any other
+  refusal the refused step can be an earlier one, and the later ones are made on top of it; taking out only the last would leave
+  a rest that is refused again. MG-4265's rule for that case (US1 scenario 3) stays as it is.
+- Why not while something is kept already: the words on the screen then say "Undo takes them out", so Undo does that.
+- Alternative considered: Undo takes kept edits out one at a time, always. Rejected for now: the words promise the way back to a
+  song that saves again in one step (SC-006).
+- Way 1 of the reader (the end of the Windows session) is a limit of this feature, owned by MG-4370. Way 5 (an arrived save) is
+  repaired in MG-4265.
+
+Planted faults, in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4132-4265-2.patch, which carries P1 to P7, P13 to P15 and P17 to
+P23 over to the changed code (it replaces planted-4132-4265.patch, which no longer applies), and:
+
+| Plant | Fault | Must be caught by |
+|-------|-------|-------------------|
+| P24 | Undo as the first click runs the ordinary save, as before | firstUndoTakesOnlyTheLast; anotherWriterTakesEditsBack(undo) |
+| P25 | takeBackLast takes all waiting edits out | core.workspace_autosave_standalone (checkUndoTakesOnlyTheLast); firstUndoTakesOnlyTheLast; anotherWriterTakesEditsBack(undo) |
+| P26 | see MG-4265 research.md | |
+
+Results: filled in from the log of the joint run.

@@ -89,3 +89,13 @@ Lines of commit 7b9bff2475. "Not run yet" means: written, but built and run only
 | SC-007 | AC-1 | src/workspace/autosave.cpp:127 | checkFailedThenRefused (4 rows) and once in the window: not run yet |
 
 Open: AC-5 has no Apply or Undo on the command line; that needs a note in the ledger, which the lead writes.
+
+## Addition of 2026-12-23 (after reader Y; by symbol, since the lines above belong to 7b9bff2475)
+
+| Id | AC | Code | Test |
+|----|----|------|------|
+| FR-007, Undo as the first click; SC-008 | AC-1 | src/workspace/autosave.cpp keeps, takeBackLast; src/gui/document.cpp stepHistory, takeBackLastEdit | checkUndoTakesOnlyTheLast, firstUndoTakesOnlyTheLast, anotherWriterTakesEditsBack(undo): not built or run yet |
+| FR-007, proposals | AC-1 | as above | proposalIsAcceptedAfterwards had been dropped in the merge and is back, with an edit that only the folder refuses: not built or run yet |
+
+Known limits, named in spec.md: the end of the Windows session and a crash (MG-4370 covers logging off and shutting down), and a
+song opened with File > Open on a full disk (MG-4349). Coverage: 7 of 7 FR and 8 of 8 SC have tasks; 41 tasks.

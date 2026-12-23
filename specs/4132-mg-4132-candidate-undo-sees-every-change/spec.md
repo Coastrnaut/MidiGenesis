@@ -25,6 +25,15 @@ tempo, a controller, an articulation, a section or a lock made after Apply is dr
   candidates (`studio chart patch`, the rule shared with MG-4133); the Undo refusal itself is shown in the Kept
   candidates tab. Reported to the lead as an open point.
 
+### Session 2026-12-23 (after reader Y; decided by the lead)
+
+- Q: Three quick edits, another writer's version, and Undo as the first click: which edits go? → A: only the last one. The
+  others stay in the window like every refused edit, and the next Undo takes them out.
+- Q: And when the folder refuses the edits for another reason (for example a song that fails its checks)? → A: as before: the
+  ordinary save's rule holds. The refused step can be an earlier one, so taking out only the last wouldn't help.
+- Q: What happens to a kept edit when Windows logs off or shuts down? → A: it's lost, because nobody is asked then. This is a
+  known limit of this feature; MG-4370 removes it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Undo refuses when the song changed after Apply (Priority: P1)
@@ -92,6 +101,9 @@ end Undo.
    next edit is saved as usual.
 3. **Given** a save that failed because the disk is full, **When** the person makes another edit and its save is then refused,
    **Then** both edits are still in the window, in order.
+4. **Given** three edits that wait to be saved and a version that another writer stored after them, **When** the person presses
+   Undo as the first click, **Then** only the last edit is taken back, the other two are still shown, the words name the one
+   that went and the two that are still unsaved, and the next Undo takes those two out.
 
 ### Edge Cases
 
@@ -112,21 +124,32 @@ end Undo.
 - An edit made while a save runs that then finds nothing to save: it stays and is saved next (MG-4265, in the same change).
 - Undo after a failed save: the edits are saved first, and then one step is undone; when the save fails again, they stay
   and nothing is undone. Undo takes out only edits whose save was refused.
-- A selection proposal or a Develop idea proposal that such an edit stops: the words name the edit, and the proposal can still
-  be accepted once the edit is saved or taken out.
+- A selection proposal or a Develop idea proposal that such an edit stops: the words name the edit, and the proposal stays. It
+  was made for one version of the song, so it can be accepted later only while that version is still the stored one: when the
+  folder refused the edit for its own sake and Undo has taken it out. Once the edit is saved, or when another writer has
+  stored a version, the proposal is out of date; accepting it is then refused with the reason, and the person makes a new one.
 - The same edits tried again (Retry save, Save, a second click on the action, the ordinary save after a further edit on
   top of them): refused again for as long as the reason lasts, and kept again, all of them in order. A mere read of the
   song's version doesn't try them again.
 - Reject, Restore and Keep as alternative while such edits are kept: the decision is recorded, the edits stay, and the
   status bar shows the words above, never that a new version was stored.
 - A save on its way when the person clicks: the click waits for its answer, and the words name that edit too.
+- Undo as the first click, while edits wait that no save has refused or failed yet: when another writer has stored a version,
+  only the last edit is taken back and the others are kept from then on ("Taken back: <last>. Your latest edits (<others>) were
+  not saved: <reason>. They are still in the window. Undo takes them out; ..."). When it was the only edit, the newest stored
+  version is shown. When the folder refuses for another reason, the waiting edits are taken back as by the ordinary save, and
+  a notice names them (MG-3934, amendment 002; edits made while the save ran stay, MG-4265).
 - Undo in the window while such edits are kept: they are tried once more; refused again, all of them are taken out, the
   newest stored version is shown and no stored version is undone. "Save failed" goes away, unless something else (a
   checkpoint) failed as well. Putting the song back by hand isn't enough: the refused step is still among the edits.
 - Another song imported, composed or opened while such an edit is kept: the song is not replaced, and the words name the
-  edit. The other song itself never waits as an edit: the folder answers before it is shown (MG-3935).
+  edit. An imported or composed song never waits as an edit itself: the folder answers before it is shown (MG-3935). Known
+  limit: a song opened with File > Open is shown first, so on a full disk it waits as an unsaved edit of its own (MG-4349).
 - Closing the window while such edits are kept: the window asks first (retry, save a recovery copy, close anyway). Only
   "close anyway" drops them. Keeping them beyond that is MG-4259.
+- **Known limit**: Windows logs off or shuts down, or the program ends without its window being closed by the person, while such
+  edits are kept: nobody is asked. The edits are tried once more, and what is refused again is lost; a crash loses them without
+  a try. The person can save a recovery copy before that. MG-4370 removes this limit for logging off and shutting down.
 - A refusal of the ordinary save with no click and no kept edits still takes the edit back, as before, and a notice names it
   (MG-3934).
 - Undo of a candidate that was never applied: refused with `candidate.stale` as today ("the song is not at this
@@ -167,9 +190,12 @@ end Undo.
   Reject, Restore, Keep as alternative, Redo, another branch, an earlier version, a copy or an archive of the song, another
   edit) and whatever a later save answers, until they are stored, or the person takes refused edits out with Undo, or the
   person closes the window and answers its question with "close anyway"; they are never written over another
-  writer's version. Every such message MUST name the edits and the ways out that apply (Undo for a refusal, Retry save for a
+  writer's version. When Undo is the first click after several edits and another writer has stored a version, Undo MUST take
+  back only the last edit, MUST keep the others in the same way, and MUST name both in one message. Every such message MUST name
+  the edits and the ways out that apply (Undo for a refusal, Retry save for a
   failure, a recovery copy for both), and "Save failed" MUST go away when the
-  edits are stored or gone. Discard and Reject write no song and keep pending edits as they are.
+  edits are stored or gone. Discard and Reject write no song and keep pending edits as they are. This requirement doesn't cover
+  the end of a Windows session or a crash, where nobody is asked: kept edits are lost there until MG-4370 is built.
 
 ### Key Entities
 
@@ -191,6 +217,8 @@ end Undo.
   writer's version as the stored one (1 of 1 for each way), and one Undo leads back to a song that saves again (1 of 1).
 - **SC-007**: After a failed save, one more edit and then a refused save, 0 edits are lost: on this thread and on the
   writer thread, for a save that a click started and one that the timer started (4 of 4), and once in the studio window.
+- **SC-008**: With three waiting edits and another writer's version, the first Undo takes back exactly 1 edit and the other 2
+  are still shown, on this thread and on the writer thread (2 of 2), and once in the studio window; no version is written.
 
 ## Assumptions
 
