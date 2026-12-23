@@ -64,10 +64,7 @@ struct PlanSectionState {
 };
 std::vector<PlanSectionState> planSectionStates(const orch::PlanDraft& plan, const orch::SessionView* session, bool planApproved);
 
-// MG-3986: the whole text read as one key: a note with any mode of theory::builtinScales ("D minor", "D:minor", "E minor
-// pentatonic") or any form ai::statedKeysInPrompt reads ("F#m", "B-flat"); a note alone is major. Error composer.flow.key; its
-// message repeats the text and gives examples, the caller puts the name of its field before it.
-Result<mgl::KeySpec> planKeyFromText(std::string_view text);
+using orch::planKeyFromText;  // MG-3986: a key text of the plan editor or of a brief file
 // MG-3986: a section name a plan can have, made from `wanted` ("my verse" -> my_verse), and none of `taken` (capitals ignored).
 std::string allowedSectionName(std::string_view wanted, const std::vector<std::string>& taken = {});
 

@@ -689,8 +689,8 @@ R cmdSongCreate(Invocation& inv) {
     auto genText = composer::generationPlanText(view->mgl, reviewed);
     Json notRestored = Json::array();
     if (!genText.ok() && std::find(restored.begin(), restored.end(), "sections") != restored.end()) {
-        // The plan's tracks name its own sections, so the brief's section list cannot replace them in this plan (the
-        // studio's plan editor shows the same refusal); the plan's sections are kept and the result says so.
+        // The brief's section list cannot be used in this plan (its tracks name another section, or two rows have the same
+        // name; the studio's plan editor shows the same refusal): the plan's sections are kept and the result says why.
         const std::string why = genText.error().message;
         reviewed.sections = view->draft->sections;
         restored.erase(std::find(restored.begin(), restored.end(), "sections"));
@@ -700,7 +700,7 @@ R cmdSongCreate(Invocation& inv) {
             nr["field"] = "sections";
             nr["reason"] = why;
             notRestored.push(nr);
-            inv.warnings.push_back("the brief's sections were not applied to the plan (its tracks name the plan's own sections); the plan's sections were kept");
+            inv.warnings.push_back("the brief's sections were not applied to the plan (" + why + "); the plan's sections were kept");
         }
     }
     if (!genText.ok()) {

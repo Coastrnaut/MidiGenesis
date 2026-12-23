@@ -6,7 +6,6 @@
 #include <map>
 #include <set>
 
-#include "midigenesis/ai/ai.h"
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/mgl/authored_leads.h"
 #include "midigenesis/mgl/editor.h"
@@ -145,35 +144,6 @@ std::string trimmed(std::string_view text) {
     return std::string(text.substr(first, text.find_last_not_of(" \t\r\n") - first + 1));
 }
 
-// "D minor", "D:minor", "D_MINOR", "E minor pentatonic": a note, then a mode of the program's list.
-std::optional<mgl::KeySpec> noteAndMode(const std::string& text) {
-    const auto cut = text.find_first_of(" :_");
-    if (cut == std::string::npos) return std::nullopt;
-    const auto modeAt = text.find_first_not_of(" :_", cut);
-    if (modeAt == std::string::npos) return std::nullopt;
-    mgl::KeySpec k;
-    k.tonic = text.substr(0, cut);
-    k.mode = lowered(std::string_view(text).substr(modeAt));
-    for (char& c : k.mode)
-        if (c == ' ' || c == '-') c = '_';
-    if (!mgl::isPitchClassName(k.tonic) || !theory::findScale(k.mode).ok()) return std::nullopt;
-    return k;
-}
-
-// The forms a key has in a prompt ("F#m", "B-flat", "E"), when the text holds one key and nothing else.
-std::optional<mgl::KeySpec> promptKey(const std::string& text) {
-    static const std::string kBefore = "in ";  // the prompt reader takes a note alone only after such a word
-    const auto stated = ai::statedKeysInPrompt(kBefore + text);
-    if (stated.size() != 1 || stated[0].offset != kBefore.size() || stated[0].text.size() != text.size()) return std::nullopt;
-    if (!theory::findScale(stated[0].key.scale).ok()) return std::nullopt;
-    for (const char* sign : {"", "#", "b"}) {  // spelled with the person's letter
-        const std::string tonic = text.substr(0, 1) + sign;
-        const auto pc = theory::pitchClassFromName(tonic);
-        if (pc.ok() && pc.value() == stated[0].key.tonic) return mgl::KeySpec{tonic, stated[0].key.scale, {}};
-    }
-    return std::nullopt;
-}
-
 // The reason why the sections' names cannot be used, or "". Capitals make no difference, except between two names that the AI's
 // plan has itself (`planned`): a plan without edits stays as it is.
 std::string sectionNameProblem(const std::vector<orch::PlanSection>& rows, const std::map<std::string, std::size_t>& planned) {
@@ -237,19 +207,6 @@ Result<bool> applySections(mgl::Document& doc, const std::vector<orch::PlanSecti
 }
 
 }  // namespace
-
-Result<mgl::KeySpec> planKeyFromText(std::string_view text) {
-    std::string t = trimmed(text);
-    for (const std::string_view before : {"in the key of ", "in ", "key of ", "key: ", "key "})
-        if (lowered(t).rfind(before, 0) == 0) {
-            t = trimmed(std::string_view(t).substr(before.size()));
-            break;
-        }
-    if (!t.empty()) t[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(t[0])));
-    if (auto k = noteAndMode(t)) return *k;
-    if (auto k = promptKey(t)) return *k;
-    return Error{"composer.flow.key", "\"" + trimmed(text) + "\" can't be read as a key; write it like F#m, F# minor or E"};
-}
 
 std::string allowedSectionName(std::string_view wanted, const std::vector<std::string>& taken) {
     std::string base;

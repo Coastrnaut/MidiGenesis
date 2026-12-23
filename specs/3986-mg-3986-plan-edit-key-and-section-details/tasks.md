@@ -53,6 +53,8 @@ A box is ticked only after the build and the named test passed.
 - [ ] T017 [P] Show the reason when the approved plan's text can't be made in `src/gui/ai_song_flow.cpp`; test in `tests/gui/test_ai_song_flow.cpp`
 - [ ] T018 [P] Describe the key texts and the table of FR-008 in `docs/guides/ai-composer.md`, and the key of a brief file in `docs/cli/README.md`
 - [ ] T019 Configure, build and run the tests of `quickstart.md`; add the rows of the new tests to `tests/test-audit.tsv`; update the interface index if its test asks for it
+- [ ] T021 [US4] Compare the key of the brief with the plan's as it is read (`src/orchestration/plan_report.cpp`; `planKeyFromText` moved to `src/orchestration/plan_editing.cpp`), and give the true reason when a brief's sections aren't used (`src/cli/studio/studio_song.cpp`); tests in `plan_edit_check.cpp` (case `key`) and `brief_key_check.cpp`, red before the change
+- [ ] T022 Converge table in `analysis.md`: each FR, SC and AC with file and line or test, or the gap
 - [ ] T020 Run the planted faults of `quickstart.md` and note the failing tests in this folder
 
 ## Dependencies

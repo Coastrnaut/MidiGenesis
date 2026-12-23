@@ -19,6 +19,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/mgl/ast.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/orchestration/task_dag.h"
 #include "midigenesis/orchestration/task_lifecycle.h"
@@ -115,6 +116,10 @@ struct PlanPreview {
     std::string text;               // plain-language description
 };
 PlanPreview previewPlan(const PlanDraft& draft);
+// MG-3986: the whole text read as one key: a note with any mode of theory::builtinScales ("D minor", "D:minor", "E minor
+// pentatonic") or any form ai::statedKeysInPrompt reads ("F#m", "B-flat"); a note alone is major. Error composer.flow.key; its
+// message repeats the text and gives examples, the caller puts the name of its field before it.
+Result<mgl::KeySpec> planKeyFromText(std::string_view text);
 // The graph a start would create. Error orch.plan.invalid (first error in the message).
 Result<TaskGraph> planGraphFor(const PlanDraft& draft);
 // Estimated seconds = bars x numerator x 4 / denominator x 60 / tempo.

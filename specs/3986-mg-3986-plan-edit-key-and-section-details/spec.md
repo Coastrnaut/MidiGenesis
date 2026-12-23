@@ -116,11 +116,15 @@ A person starts `studio song create` with a brief file that has a key.
   major, because no mode was given; `em` is E minor.
 - More than a key in the field, such as `E and dark` or `D minor then F major`: refused. Half of a text is never used.
 - An unknown mode, such as `E happy`: refused with the same message.
+- The key of the brief is written another way than in the plan, such as `F#m` for F# minor, or `Gb` for F# major: it is the same key. The
+  report on brief and plan says "kept" and there is no note "Brief and plan differ" for it. (On main `F#m` in a brief file was refused, so
+  the wrong note came with this feature; `E` had it before.)
 - A plan was approved before this change with a key that was ignored then, such as `E`: when the song is opened, the plan is shown in E major,
   because that is what its key field says. If the text can't be read, the reason is shown. Music that was made from it doesn't change.
 - A section name with a space or another character that a plan can't have, such as `my verse`: refused with the row number and a name that
   works (`my_verse`). A name can have letters, digits and `_`, and it can't start with a digit.
 - A row without a name: refused with the row number.
+- A brief file has two sections with the same name: the plan's own sections are kept as before, and the warning gives this reason.
 - The button for a new row suggests a name that is allowed and not yet used.
 - A removed section that a track still names: the plan is refused as before; no track is changed behind the person's back.
 - Two rows that come from the same section, which only a stored plan made elsewhere can have: the first keeps the details, the second counts as added.
@@ -143,6 +147,7 @@ A person starts `studio song create` with a brief file that has a key.
 - **FR-004**: An empty key field MUST keep the plan's key.
 - **FR-005**: The key of a brief file MUST follow FR-001 to FR-003. It MUST be read before a plan is asked for, and the message MUST name
   `key.value`.
+- **FR-014**: The report on brief and plan MUST compare keys as they are read, not as they are written. It MUST show the person's own text.
 
 **Sections**
 
@@ -196,7 +201,7 @@ A person starts `studio song create` with a brief file that has a key.
 | AC-2 renamed section (`ai.plan_edit_section`) | US2 | details are looked up by the name only |
 | AC-3 several edits | US3 | after a move, details are taken by position |
 | AC-4 same bytes | US1 5, FR-010, SC-003 | the order of fields changes |
-| AC-5 key of a brief file (`ai.brief_key_text`) | US4 | a key is read only if it has a space |
+| AC-5 key of a brief file (`ai.brief_key_text`) | US4, FR-014 | a key is read only if it has a space; the report compares the texts |
 
 ## Assumptions
 

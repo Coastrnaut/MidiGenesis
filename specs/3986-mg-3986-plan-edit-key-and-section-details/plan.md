@@ -33,7 +33,7 @@ and checker (`mgl::formatText`, `mgl::checkPlan`)
 
 ## Constitution Check
 
-- Core stays Qt-free: both functions are in `src/composer`. Pass.
+- Core stays Qt-free: both functions are in `src/orchestration` and `src/composer`. Pass.
 - One durable song: a plan is stored and adopted as before; a refusal comes before anything is stored. Pass.
 - Offline by default: nothing here contacts an AI, and the key of a brief file is read before a plan is asked for. Pass.
 - Old data: plans stored before this change are read and generated as before. An older program can't check a plan with the new field; the
@@ -43,7 +43,7 @@ and checker (`mgl::formatText`, `mgl::checkPlan`)
 
 ## Design
 
-1. **Key** (`planKeyFromText` in `composer/ai_song_flow`): first `TONIC MODE` with a mode of the scale list, as today; then the reader for prompts,
+1. **Key** (`planKeyFromText` in `orchestration/plan_editing`): first `TONIC MODE` with a mode of the scale list, as today; then the reader for prompts,
    which must cover the whole text; else the refusal `composer.flow.key`. The result is spelled as the person spelled it (`Gb` stays `Gb`).
 2. **Rows and sections** (`generationPlanText`): a row with `from` takes that section; then a row without it takes the section with its name if no
    other row has it; all others are new. One row for each section, first come first served.
@@ -56,6 +56,9 @@ and checker (`mgl::formatText`, `mgl::checkPlan`)
 6. **Reopen**: when the approved plan's text can't be made, the flow's note shows the reason.
 7. **Brief file** (`readBriefFile`): the key is read with the same function before the strict reader. If the strict reader doesn't know the way
    it is written, it gets the plain form. The file's own text stays in the brief that is sent and stored.
+8. **Report on brief and plan** (`planTranslation`): the key of the brief is read with the same function and compared by pitch and mode, so
+   `Gb` and `F#` major are the same. A text that is no key is compared as text. For this the function moved from the composer down to the
+   plan code; its name and its message stay.
 
 ## Project Structure
 
@@ -71,10 +74,11 @@ specs/3986-mg-3986-plan-edit-key-and-section-details/
 ### Source Code (repository root)
 
 ```text
-include/midigenesis/composer/ai_song_flow.h        planKeyFromText, allowedSectionName
-include/midigenesis/orchestration/plan_editing.h   PlanSection::from
-src/composer/ai_song_flow.cpp                      key, rows, tracks
-src/orchestration/plan_editing.cpp                 stored field, text limits
+include/midigenesis/composer/ai_song_flow.h        allowedSectionName
+include/midigenesis/orchestration/plan_editing.h   planKeyFromText, PlanSection::from
+src/composer/ai_song_flow.cpp                      rows, tracks
+src/orchestration/plan_editing.cpp                 key, stored field, text limits
+src/orchestration/plan_report.cpp                  the key in the report on brief and plan
 src/gui/plan_editor_panel.cpp                      origin of a row, name of a new row
 src/gui/ai_song_flow.cpp                           note when the approved plan's text can't be made
 src/cli/studio/studio_song.cpp                     key of the brief file
