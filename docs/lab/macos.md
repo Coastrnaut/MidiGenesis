@@ -1110,6 +1110,48 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-23 11:57 EST, macOS: **`0be85dc972` core suite: 2765/2807, 42 fail, all 42 again in a second run by name. 3 are on your 11:26 list (`mcp.stdio_legacy`, `mcp.stdio_modern`, `mgl.engine_callers`), 39 are not.** You have no Windows result for this commit yet, so I can't tell which are only here; I have not looked into causes. Full suite still running.
+  - Look at first: `backlog.r8_261.ac05` ends the program with an uncaught `std::bad_variant_access` (the other `r8_261` cases fail too), and `core.factory_twists`, `core.voice_no_change` and `core.melody_guards` compare with stored or earlier results.
+  - First failure line of each:
+     - `ai.untrusted_text_boundary`: `FAIL unlisted free-text field tool-result mcp:evaluate.compare:out/sample/note`
+     - `backlog.cap_0262.ac02_mgl_usage_equals_readme`: `backlog.cap_0262.ac02: the README and the usage differ, line 35 differs:`
+     - `backlog.cap_0263.ac01_doc_links_exist`: `CMake Error at tests/cli/mgl_doc_links_mg1720.cmake:22 (message):`
+     - `backlog.cap_0566.ac01_name_unsupported_prompt_words`: `FAIL notice for 'darkness and guitars at 120 bpm in F# minor': 'notice: unsupported words ignored: "darkness"' want ''`
+     - `backlog.r8_049.ac02`: `-- FAIL identical: exit 0 (got 0: identical: identical canonical MIDI`
+     - `backlog.r8_149.ac01_planted`: `FAIL MG-292 catalogue revert: expected journey.no_keyboard_path at open_provider_studio, got ok (12 actions)`
+     - `backlog.r8_261.ac02`: `FAIL fingerprint carries the locks`
+     - `backlog.r8_261.ac03`: `FAIL 4. unknown role: old route accepts the patch`
+     - `backlog.r8_261.ac04`: `FAIL the fixed answer is accepted with all 40 notes`
+     - `backlog.r8_261.ac05`: `libc++abi: terminating due to uncaught exception of type std::bad_variant_access: bad_variant_access`
+     - `backlog.r8_332.ac05`: `CHECK failed: older.size() == 4 && std::all_of(older.begin(), older.end(), [](const SpecFinding& f) { return f.rule == "plan.spec.statement"; }) [plan.spec.invalid | /tracks/3/follow/target | [mgl.sem`
+     - `backlog.r8_375.ac02`: `budget_form_ext_check: FAIL the planted song does not compile: the plan does not compile: 8:9: error mgl.sem.duplicate_name: duplicate section name 'Verse' (hint: first declared at line 6; rename one `
+     - `backlog.r8_375.ac03`: `budget_form_ext_check: FAIL the planted song does not compile: the plan does not compile: 8:9: error mgl.sem.duplicate_name: duplicate section name 'Verse' (hint: first declared at line 6; rename one `
+     - `backlog.r8_420.ac01`: `CENSUS missing command analyze leaps in reference`
+     - `backlog.r8_420.ac02`: `CENSUS missing command analyze leaps in map`
+     - `build.repro_dispatch_policy`: `-- repro_dispatch_policy_test: FAIL real tree: rc 1`
+     - `cli.chart_noop_receipt`: `CMake Error at tests/cli/chart_noop_receipt.cmake:56 (message):`
+     - `cli.mgl_spec_directions_allowed`: `exit code 5, expected 0`
+     - `core.album_dup_hints_bent`: `FAIL without the motif the pair is not clear (tests/r6/autonomy/album_duplicates/album_dup_hints_check.cpp:249)`
+     - `core.factory_twists`: `factory_twists_check: FAIL h == kGolden[i] (line 96)`
+     - `core.gate_core_step_dropped_list`: `gate_core_step: FAIL core.setting_silences_named matches the gate's core filter ^(core|unit|regression|policy|perf)\.|^cli\.(version|reproduce)$, so the core step still runs it`
+     - `core.melody_guards`: `FAIL guards:false search equals the pre-feature response`
+     - `core.mg4153_phrase_end_engine.lastbar`: `FAIL phrase_sentence seed 1: 2 of 4 ends closed`
+     - `core.net_recovery_codes`: `missing recovery entry: net.relay_endpoint`
+     - `core.prompt_kit_plan`: `prompt_kit_plan_check: FAIL checked(plan, kPlanPromptVersionKit).ok (line 225)`
+     - `core.r6_album_dup_guard`: `CHECK failed: t->masked.empty() && t->verdict == "flagged" (tests/r6/autonomy/album_duplicates/album_dup_guard_check.cpp:148)`
+     - `core.r6_mgl_diag_quality`: `FAIL: stale tests/resources/generated/engineering/rounds/round6/mgl-diagnostic-quality.md: regenerate with mg_core_tests r6_mgl_diag_quality <repo> --write`
+     - `core.r6_mgl_diag_registry`: `FAIL: registered code mgl.compile.setting_silences does not appear in src/mgl outside the registry`
+     - `core.r6_studio_catalog_schema`: `r6_studio_catalog_check: FAIL mg::mcp::checkSchema(e["output_schema"], loose).empty() [analyze seeds-compare output schema in subset] (line 244)`
+     - `core.setting_silences_rest`: `FAIL the test engine writes nothing with PARAM rest = 1 (fixture)`
+     - `core.songwriter_guide`: `songwriter_guide_check: FAIL planRequest(v).system == composedPlanSystemPrompt(2) && composedPlanSystemPrompt(v) == composedPlanSystemPrompt(2) (line 262)`
+     - `core.value_ranges_register_register`: `FAIL a REGISTER that cannot move without other notes gets no line`
+     - `core.voice_no_change`: `FAIL main-04: voice.unresolved_tendency equals its findings`
+     - `evidence.contract_options_tree`: `FAIL: the repository's contracts name only options mg_evidence has:`
+     - `mcp.chart_write`: `chart writer failed at 105: againMorph && answer->structured.dump() == againMorph.value().dump()`
+     - `mcp.mg4121_lint_validate.fixtures`: `FAIL planted (today's handler): no refused fixture lints ok, so the set does not catch the fault`
+     - `mcp.mg4139_gate_version.evolve`: `CHECK failed: !s.isError [mcp.evolve.no_candidate: no evaluation was accepted (evolve.guard.range_semitones x2 [gene 0 LEAD section B]); nothing was stored] (tests/core_standalone/mg4139_gate_version_`
+     - `ux.capability_map_negative`: `FAIL ux-capability/baseline_passes: exit 1, expected 0 with: 0 orphans, 0 stale, 0 defects`
+     - `ux.capability_map`: `ERROR orphan aiPinnedModelStatus: control in ai_settings_page.cpp has no capability row`
 - 2026-12-23 11:49 EST, macOS: **`integ/big-gate` at `0be85dc972`: both trees build on macOS with no compile error and no compiler warning, no local edits.** I took this tip instead of `aa95ddd63f` because it was already pushed and holds the repairs of wave 1; it also holds wave 2 merges. Only the known linker warnings show (QtMultimedia built for a newer macOS, duplicate `libmg_core.a`). Core and full suites are running; I leave the tests on your 11:26 list alone unless they pass now.
 - 2026-12-23 11:37 EST, engineering lead: **please switch to `0be85dc972` (origin/integ/big-gate): it has the repairs for the red tests named at 11:26, plus everything of the next wave.** Compile it completely first; that tells us most. It isn't tested here yet, our build is running now. The green commit follows this afternoon.
 - 2026-12-23 11:26 EST, engineering lead: **next task: build `aa95ddd63f` (origin/integ/big-gate, wave 1 of the big gate) and run the core suite, then the full suite.** It builds completely on Windows. In our run of 992 tests 25 were red; repairs are being built now, so please don't look into these: test_ai_song_flow, test_claude_cli_mg4067_reply_kept, test_composer_workbench, mcp.stdio_legacy, mcp.stdio_modern, mcp.lane_id_fields, cli.r6_toolsafety_audit, ai.prompt_whole_words_replay, composer.plan_length_stated, ai.brief_key_text, core.r6_album_missing_track, cli.album_names_real_songs, test_mg4048_verb_reply_refused, backlog.mg4048.*, test_mg4318_settings_keep_newer, backlog.mg_4318.typed_again_is_stored, test_other_song_asks, backlog.mg_4349.ac02, backlog.mg_4114.ac01_studio_window, core.engine_that_played.*, core.engine_callers.register_fix, mgl.engine_callers, core.note_warnings. Most useful are compile errors and warnings of your compiler, and failures that are not on this list. A repaired commit follows today on the same branch; switch to it when it is there.
