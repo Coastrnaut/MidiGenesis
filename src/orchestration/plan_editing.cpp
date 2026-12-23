@@ -160,12 +160,17 @@ struct Folded {
 };
 
 Result<Folded> foldPlans(ws::StoreReader& rd, const std::string& subject) {
-    auto evs = rd.events(kMaxPlanEventsScanned);
-    if (!evs.ok()) return evs.error();
+    // MG-4169: every record of the workspace's own subject, oldest first (no window that could cut off a plan's first
+    // revision); a failed read names the history instead of listing part of it.
+    auto evs = rd.eventsFor(subject);
+    if (!evs.ok())
+        return Result<Folded>::fail("orch.plan.history_unreadable",
+                                    "the plan history of this workspace could not be read (" + evs.error().code + ": " +
+                                        evs.error().message + "); no plan is listed until it can be read");
     Folded f;
     std::map<std::string, std::size_t> index;
     const auto& list = evs.value();
-    for (auto it = list.rbegin(); it != list.rend(); ++it) {
+    for (auto it = list.begin(); it != list.end(); ++it) {
         if (it->subject.value_or("") != subject) continue;
         if (it->kind != kPlanRevisionEvent && it->kind != kPlanDecisionEvent) continue;
         auto j = Json::parse(it->payload);
@@ -640,10 +645,13 @@ Result<PlanRecord> PlanEditor::save(std::string_view plan, const PlanDraft& draf
     if (!tx.ok()) return mapTxError(tx.error());
     auto& w = *tx.value();
     std::optional<std::string> parent;
+    // MG-4169: the history is read before anything is written, also for a new plan, so an unreadable history stores
+    // nothing (the record read back after the commit would otherwise fail on a revision already stored).
+    auto f = foldPlans(w, subject);
     if (plan.empty()) {
         if (!expectedHead.empty()) return fail("orch.plan.stale", "a new plan has no previous revision");
+        if (!f.ok() && f.error().code == "orch.plan.history_unreadable") return f.error();
     } else {
-        auto f = foldPlans(w, subject);
         if (!f.ok()) return f.error();
         auto r = findPlan(f.value(), plan);
         if (!r.ok()) return r.error();

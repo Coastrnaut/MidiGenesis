@@ -439,7 +439,10 @@ void PlanEditorPanel::refreshPlans() {
     plans_->clear();
     plans_->addItem(tr("(new unsaved plan)"), QString());
     auto l = editor_->list();
-    if (!l.ok()) return;
+    if (!l.ok()) {  // MG-4169: an unreadable plan history is named, never shown as an empty or partial list
+        showResult(q(l.error().message), false);
+        return;
+    }
     for (const auto& r : l.value()) {
         QString line = tr("%1 - %2, %3 revision(s)").arg(q(r.name)).arg(q(std::string(orch::planStatusName(r.status)))).arg(r.revisions.size());
         if (r.sourcePlan) line += tr(", alternative");

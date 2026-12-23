@@ -309,6 +309,63 @@ MG_TEST_MAIN(plan_editing_check) {
         CHECK(e2.load(p.id).error().code == "orch.plan.damaged");
     }
 
+    // MG-4169: a long workspace keeps every plan (AC-1). 100,001 other records after the plans used to push the
+    // first revisions out of the newest-100,000 window (orch.plan.record or a missing plan).
+    {
+        ws::MemoryWorkspaceStore s3;
+        auto svc = ws::WorkspaceService::create(s3, "long", ids).take();
+        PlanEditor e3(svc, ids, StepClock{});
+        auto pa = e3.save("", d, "", TaskActor::user()).take();
+        auto rejected = e3.reject(pa.id, pa.headHash, "intro too short", TaskActor::user());
+        CHECK(rejected.ok() && rejected.value().status == PlanStatus::Rejected);
+        PlanDraft other = d;
+        other.name = "Plan B";
+        auto pb = e3.save("", other, "", TaskActor::user()).take();
+        {
+            auto tx = s3.write().take();
+            const std::string subj = svc.info().id.str();
+            for (int i = 0; i < 100001; ++i) {
+                std::optional<std::string> s = (i % 2 == 0) ? std::optional<std::string>(subj) : std::nullopt;
+                CHECK(tx->appendEvent(ws::EventRecord{ids.next<ws::IdKind::Event>().take(), "test.filler", s, "{}",
+                                                      ws::UtcTime{1800000000000 + i}})
+                          .ok());
+            }
+            CHECK(tx->commit().ok());
+        }
+        auto l = e3.list();
+        CHECK(l.ok() && l.value().size() == 2);
+        CHECK(l.value()[0].id == pa.id && l.value()[0].status == PlanStatus::Rejected && l.value()[0].decisions.size() == 1);
+        CHECK(l.value()[1].id == pb.id && l.value()[1].status == PlanStatus::Draft);
+        auto la = e3.load(pa.id);
+        CHECK(la.ok() && la.value().record.revisions.size() == 1);
+        PlanDraft edited = la.value().draft;
+        edited.sections[0].bars = 8;
+        auto sa = e3.save(pa.id, edited, pa.headHash, TaskActor::user());
+        CHECK(sa.ok() && sa.value().revisions.size() == 2 && sa.value().status == PlanStatus::Draft);
+        auto alt = e3.createAlternative(pb.id, "Plan C", TaskActor::user());
+        CHECK(alt.ok() && alt.value().sourcePlan && *alt.value().sourcePlan == pb.id);
+        CHECK(e3.list().value().size() == 3);
+    }
+
+    // MG-4169: an unreadable history is named and nothing is written (AC-2).
+    {
+        ws::MemoryWorkspaceStore s4;
+        auto svc = ws::WorkspaceService::create(s4, "unreadable", ids).take();
+        PlanEditor e4(svc, ids, StepClock{});
+        auto p = e4.save("", d, "", TaskActor::user()).take();
+        s4.failSubjectReadsForTest();
+        const std::size_t n = s4.read().value()->events(1000000).value().size();
+        auto l = e4.list();
+        CHECK(!l.ok() && l.error().code == "orch.plan.history_unreadable");
+        CHECK(l.error().message.find("plan history") != std::string::npos && l.error().message.find("ws.store.io") != std::string::npos);
+        CHECK(e4.load(p.id).error().code == "orch.plan.history_unreadable");
+        CHECK(e4.save(p.id, d, p.headHash, TaskActor::user()).error().code == "orch.plan.history_unreadable");
+        CHECK(e4.save("", d, "", TaskActor::user()).error().code == "orch.plan.history_unreadable");
+        CHECK(e4.reject(p.id, p.headHash, "no", TaskActor::user()).error().code == "orch.plan.history_unreadable");
+        CHECK(e4.createAlternative(p.id, "B", TaskActor::user()).error().code == "orch.plan.history_unreadable");
+        CHECK(s4.read().value()->events(1000000).value().size() == n);
+    }
+
     std::printf("plan_editing_check: OK\n");
     return 0;
 }
