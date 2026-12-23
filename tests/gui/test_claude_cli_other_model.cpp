@@ -206,13 +206,12 @@ private slots:
         auto flow = orch::CandidateFlow::open(*b.svc, "main");
         QVERIFY(flow.ok());
         const auto list = flow.value().list();
-        QVERIFY(list.ok());
         bool found = false;
-        for (const auto& c : list.value()) {
-            if (c.id != *kept) continue;
+        for (const auto& c : list) {
+            if (c.record.id != *kept) continue;
             found = true;
-            QCOMPARE(c.details.parameters["model_served"].asString(), kOther);
-            QCOMPARE(c.details.parameters["model_pinned"].asString(), kAsked);
+            QCOMPARE(c.record.details.parameters["model_served"].asString(), kOther);
+            QCOMPARE(c.record.details.parameters["model_pinned"].asString(), kAsked);
         }
         QVERIFY(found);
         QVERIFY(b.panel->applyResult());
