@@ -157,6 +157,7 @@ asked for, the engine that played (or `"silent": true`) and the reason. For `son
 its review rounds. The assistant tools, the search and best of n also give the number,
 `engine_swap_count`: 0 means that every asked engine played, and no number means that nobody looked. Campaign records, benchmark cells and
 `studio lab arm` have no number, because experiments compare them with earlier results; there an absent list means that nothing was switched.
+A locked track keeps its notes, so it is never in the list and never counted.
 
 These commands give the same list and number:
 

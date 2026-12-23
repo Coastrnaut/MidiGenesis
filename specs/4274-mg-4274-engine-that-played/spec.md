@@ -30,6 +30,8 @@ the same day; it replaces an earlier default, by which an answer without a swap 
   (FR-012). Where people read that text, the word "asked" is put right by MG-4278.
 - Q: Which song does the answer to a whole-song draft describe, when the review rounds changed it? → A: The proposal, that is the version the
   person is asked to approve. A bar that a kept round wrote again counts as that round left it (FR-004).
+- Q: A plan is played over a song with a locked part, and the engine that the plan asks for cannot write that part. Is this a swap? → A: No. The
+  notes of a locked part stay, so no other engine wrote anything there. No entry, no warning, and the number does not count it (FR-002).
 - Q: May routes differ in what they tell? → A: No. A command and a tool give the same content, and several songs give a list for each song (FR-016).
 - Q: "Results without a swap stay the same": does the new number break this? → A: No, it is the one exception, named wherever the sentence stands:
   "apart from `engine_swap_count`" (ruling of the research session, 2026-12-23; FR-010, SC-002).
@@ -105,6 +107,8 @@ A program that makes a song from a request reads the generator's report to see w
 ### Edge Cases
 
 - A part is swapped in some sections only: only these are listed.
+- A locked part keeps its notes: it is not listed, whatever its engine could do. When only single notes of a part are locked, the rest of the part
+  is written, so its swaps are listed.
 - The same section is written twice in one edit: the last writing counts, so a swap that was repaired is not listed.
 - An edit is refused: it changed nothing, so no swap is listed.
 - Two sections have the same name: the bars tell them apart.
@@ -130,6 +134,7 @@ A program that makes a song from a request reads the generator's report to see w
   it, and the remaining callers (MG-4278) and the album and auto messages (MG-4262) can use it without changing it.
 - **FR-002**: An entry MUST name the part, the section, its first and last bar (counted from 1), the asked engine, the engine that played, the
   reason, and one plain sentence that says all this. When nobody could write the section, the entry says it is silent and names no player.
+  A locked part MUST have no entry and no place in the number, because its notes stay.
 - **FR-003**: These tools MUST give the list, as `engine_swaps`, in their answer: opening a project from a plan, making, revising and
   committing a song, creating a candidate, previewing and applying an edit, applying an engine, applying a rhythm, compiling a plan (in a
   session and as text), making a whole song as a draft, and the search.

@@ -14,6 +14,7 @@ pinned ones below. The list `engine_swaps` is there only when there is at least 
 ]
 ```
 
+- A locked part has no entry and is not counted, because its notes stayed.
 - When nobody could write the section: `"silent": true`, no field `played`, and the message ends with "so it is silent".
 - `from_bar` and `to_bar` are absent when they are not known.
 - Tools give at most 200 entries; the number is never shortened. Commands and records give all.

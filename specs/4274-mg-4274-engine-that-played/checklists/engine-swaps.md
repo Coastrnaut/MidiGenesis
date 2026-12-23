@@ -36,7 +36,7 @@
 ## Dependencies and Assumptions
 
 - [ ] CHK013 Is the border to MG-4278 and MG-4262 stated, and that they can use the same list? [Scope, Spec §FR-001, Assumptions]
-- [ ] CHK014 Is the open question about the text in saved songs written down with its reason? [Assumption, Spec §Assumptions]
+- [ ] CHK014 Is the decision about the text in saved songs written down with its reason? [Assumption, Spec §Assumptions]
 - [ ] CHK015 Is it said that the order of versions does not change because of a swap? [Clarity, Spec §FR-011]
 
 ## The Number of Swaps (ruling of 2026-12-23)
@@ -46,7 +46,7 @@
 - [ ] CHK018 Do "byte for byte the same" and the new number 0 agree everywhere in the spec? [Consistency, Spec §FR-010, SC-002, User Stories 1 and 2]
 - [ ] CHK019 Can "the same content on every route" be judged by comparing two answers? [Measurability, Spec §FR-016]
 - [ ] CHK020 Does an acceptance scenario ask for one song with a swap in one section only, one song without, and unchanged hashes of both? [Acceptance Criteria, Spec §User Story 1]
-- [ ] CHK021 Which public page names this behaviour, and does it change with this feature? [Completeness, Gap, docs/guides/engines.md "Engine limits"]
+- [ ] CHK021 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-017, docs/guides/engines.md "Engine limits"]
 
 ## The Whole-Song Draft (found by the independent reader, 2026-12-23)
 
