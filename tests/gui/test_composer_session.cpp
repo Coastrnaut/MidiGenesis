@@ -55,9 +55,11 @@ class MockRemote : public ai::ModelProvider {
 public:
     std::shared_ptr<std::atomic<int>> requests = std::make_shared<std::atomic<int>>(0);
     std::shared_ptr<std::atomic<int>> toldOfLocks = std::make_shared<std::atomic<int>>(0);  // requests that say what is locked
-    // MG-4044: what the person does in the window while the n-th request (from 1) is under way.
+    // MG-4044: what the person does in the window while the n-th role (from 1) works. A role with tools asks more than once;
+    // `during` runs in its first request, and all its requests say the same about locks.
     std::function<void(int)> during;
-    std::vector<bool> told;  // by request; read it when the run has ended
+    std::vector<bool> told;  // by role; read these when the run has ended
+    bool oneRoleToldTwoThings = false;
     std::string name() const override { return "mock-remote"; }
     bool isMock() const override { return true; }
     ai::ProviderCapabilities capabilities() const override {
@@ -69,9 +71,13 @@ public:
     }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         ++*requests;
-        told.push_back(req.system.find("Locked music") != std::string::npos);
-        if (told.back()) ++*toldOfLocks;
-        if (during) QMetaObject::invokeMethod(qApp, [&] { during(static_cast<int>(told.size())); }, Qt::BlockingQueuedConnection);
+        const bool says = req.system.find("Locked music") != std::string::npos;
+        if (says) ++*toldOfLocks;
+        const bool nextRole = told.empty() || req.role != role_;
+        role_ = req.role;
+        if (nextRole) told.push_back(says);
+        else oneRoleToldTwoThings = oneRoleToldTwoThings || told.back() != says;
+        if (during && nextRole) QMetaObject::invokeMethod(qApp, [&] { during(static_cast<int>(told.size())); }, Qt::BlockingQueuedConnection);
         ai::StructuredResponse r;
         r.ok = true;
         r.isMock = true;
@@ -81,6 +87,9 @@ public:
         r.usage.outputTokens = 8;
         return r;
     }
+
+private:
+    std::string role_;
 };
 qt::ConsentRequest consentRequest() {
     qt::ConsentRequest r;
@@ -587,7 +596,8 @@ void TestComposerSession::lockSetDuringTheSession() {
             QVERIFY(toJson(doc.comp()).dump() != before);
             QVERIFY(!mgl::compositionHasLocks(doc.comp()));
         }
-        // Any other change of the song leaves the session out of date.
+        // Any other change of the song leaves the session out of date. After the second approval no change may be left to show it.
+        if (clearLock) continue;
         const auto left = waitingRows(p);
         QVERIFY2(!left.empty(), "no change left to refuse");
         QVERIFY(doc.apply("another edit", [&](Composition& c) {
@@ -638,17 +648,18 @@ void TestComposerSession::locksDuringTheRunReachTheNextRole() {
         const std::string song = toJson(doc.comp()).dump();
         AskingSession s(&doc);
         bool done = true;
-        s.mock->during = [&](int request) {
-            if (request == 1) done = done && lockFirstTrack(doc, true) && doc.hasPendingEdits() == folder;
-            if (request == 2) done = done && lockFirstTrack(doc, false);
+        s.mock->during = [&](int role) {
+            if (role == 1) done = done && lockFirstTrack(doc, true) && doc.hasPendingEdits() == folder;
+            if (role == 2) done = done && lockFirstTrack(doc, false);
         };
         QVERIFY2(s.panel.startFromPlan(), qPrintable(s.panel.statusText()));
         WAIT_IDLE(s.panel);
         QVERIFY(done);
         const auto& told = s.mock->told;
         QVERIFY2(told.size() >= 3, "too few roles asked");
-        for (std::size_t i = 0; i < told.size(); ++i) QVERIFY2(told[i] == (i == 1), qPrintable(QString("request %1").arg(i + 1)));
         const QString log = s.panel.logView()->toPlainText();
+        QVERIFY(!s.mock->oneRoleToldTwoThings);
+        for (std::size_t i = 0; i < told.size(); ++i) QVERIFY2(told[i] == (i == 1), qPrintable(QString("role %1\n%2").arg(i + 1).arg(log)));
         const auto locked = log.indexOf("locked from here on: track 'LEAD'"), free = log.indexOf("nothing is locked any more");
         QVERIFY2(locked >= 0 && free > locked, qPrintable(log));
         QCOMPARE(toJson(doc.comp()).dump(), song);  // the session changed nothing in the song
@@ -715,9 +726,9 @@ void TestComposerSession::anotherSongIsNotFollowed() {
         other.tracks[1].locked = true;
         AskingSession s(&doc);
         bool done = true;
-        s.mock->during = [&](int request) {
-            if (request == 1) done = done && doc.loadSong(other, "load").ok();
-            if (request == 2) done = done && lockFirstTrack(doc, true);
+        s.mock->during = [&](int role) {
+            if (role == 1) done = done && doc.loadSong(other, "load").ok();
+            if (role == 2) done = done && lockFirstTrack(doc, true);
         };
         QVERIFY2(s.panel.startFromPlan(), qPrintable(s.panel.statusText()));
         WAIT_IDLE(s.panel);
@@ -726,7 +737,13 @@ void TestComposerSession::anotherSongIsNotFollowed() {
         std::vector<bool> coming;
         connect(&doc, &StudioDocument::changed, this, [&] { coming.push_back(doc.otherSongComing()); });
         QVERIFY(lockFirstTrack(doc, false));
-        QVERIFY(doc.loadSong(planSong(), "load").ok());
+        // Not the session's own song loaded again. MG-4044 FR-006: "An approval MUST be refused as out of date only when the open
+        // song differs from the version the session was prepared on in more than its locks." With the same music it would not.
+        // The third song has no lock, so that nothing but its other music can refuse the change.
+        Composition third = planSong();
+        third.title = "A third song";
+        third.tracks[1].notes[0].velocity = 63;
+        QVERIFY(doc.loadSong(third, "load").ok());
         disconnect(&doc, nullptr, this, nullptr);
         QCOMPARE(coming, (std::vector<bool>{false, true}));
         QVERIFY(!doc.otherSongComing());
@@ -735,8 +752,10 @@ void TestComposerSession::anotherSongIsNotFollowed() {
         QVERIFY(!mgl::compositionHasLocks(s.panel.state()->current()->project.score));
         const auto rows = waitingRows(s.panel);
         QVERIFY(!rows.empty());
+        const std::string shown = toJson(doc.comp()).dump();
         QVERIFY(!s.panel.approveRow(static_cast<int>(rows.front())));
         QVERIFY2(s.panel.statusText().contains("ws.service.stale"), qPrintable(s.panel.statusText()));
+        QCOMPARE(toJson(doc.comp()).dump(), shown);
     }
 }
 

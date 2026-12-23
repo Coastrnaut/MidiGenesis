@@ -4,6 +4,7 @@
 #include "mg_test_main.h"
 #include <QtTest>
 
+#include <cstdlib>
 #include <functional>
 #include <string>
 #include <utility>
@@ -46,6 +47,7 @@ Track& track(Composition& c, const std::string& name) {
     for (auto& t : c.tracks)
         if (t.name == name) return t;
     qFatal("no track %s", name.c_str());
+    std::abort();
 }
 void lockBars(Composition& c, int firstBar, int lastBar, std::vector<StableId> tracks) {
     RegionLock l;

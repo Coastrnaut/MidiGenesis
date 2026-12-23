@@ -589,8 +589,8 @@ bool lockBar3(StudioDocument& doc, const std::string& name) {
     return doc.apply("Lock bar 3", [&](Composition& c) {
         RegionLock l;
         l.id = "rl1";
-        l.start = 2 * 384;
-        l.end = 3 * 384;
+        l.start = c.timeMap.barToTick(2);  // not from the PPQ of the plan: the song has its own
+        l.end = c.timeMap.barToTick(3);
         l.reason = "approved riff";
         for (const auto& t : c.tracks)
             if (t.name == name) l.tracks = {t.id};

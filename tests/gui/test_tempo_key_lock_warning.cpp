@@ -239,7 +239,8 @@ private slots:
         doc.setComposition(song(true), "load");
         int asked = 0;
         doc.setLockWarningConfirm([&](const QString&) { ++asked; return false; });
-        QVERIFY(doc.apply("note", [](Composition& c) { c.tracks[0].notes[9].pitch = 74; return okStatus(); }));
+        // In the verse: the notes of the locked chorus cannot change at all (MG-3931).
+        QVERIFY(doc.apply("note", [](Composition& c) { c.tracks[0].notes[3].pitch = 74; return okStatus(); }));
         QVERIFY(doc.apply("late key", [](Composition& c) { c.keyChanges.push_back({16, KeySignature{2, "major"}}); return okStatus(); }));
         StudioDocument plain;
         plain.setComposition(song(false), "load");

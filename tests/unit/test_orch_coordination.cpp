@@ -257,13 +257,17 @@ private slots:
 
 // MG-3947: every role that asks a model says what is locked; the privacy step withholds the track name in it too.
 void TestOrchCoordination::rolesAreToldWhatIsLocked() {
-    const auto lockLead = [](Composition& c) { c.tracks[0].locked = true; };
+    // A name of the person's own: a name that only says the role, such as LEAD, is never withheld (MG-611).
+    const auto lockLead = [](Composition& c) {
+        c.tracks[0].name = "Evening Solo";
+        c.tracks[0].locked = true;
+    };
     const auto open = requestsOver(lockLead);
     QVERIFY(!open.empty());
-    for (const auto& r : open) QVERIFY2(r.system.find("Locked music") != std::string::npos && r.system.find("track 'LEAD'") != std::string::npos, r.system.c_str());
+    for (const auto& r : open) QVERIFY2(r.system.find("Locked music") != std::string::npos && r.system.find("track 'Evening Solo'") != std::string::npos, r.system.c_str());
     const auto withheld = requestsOver(lockLead, true);
     QCOMPARE(withheld.size(), open.size());
-    for (const auto& r : withheld) QVERIFY2(r.system.find("Locked music") != std::string::npos && r.system.find("LEAD") == std::string::npos, r.system.c_str());
+    for (const auto& r : withheld) QVERIFY2(r.system.find("Locked music") != std::string::npos && r.system.find("Evening Solo") == std::string::npos, r.system.c_str());
 }
 
 void TestOrchCoordination::songWithoutLocksSendsTheSameBytes() {

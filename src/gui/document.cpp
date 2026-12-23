@@ -186,7 +186,9 @@ bool StudioDocument::commitEdit(const Composition& next, const QString& label, Q
     const Error e = r.error ? *r.error : Error{"ws.autosave.flush", "the edit was not stored"};
     if (e.code == "ws.service.stale") ws_->bridge->refresh();
     tellChanged();
-    if (r.takenBack.size() > 1) tellTakenBack(r);  // the caller tells its own edit; edits waited beside it after a failed save
+    // The caller tells its own edit; others waited beside it after a failed save. A folder open for reading only refuses at
+    // once, where another folder does after the delay: MG-3934 tells both in the same way.
+    if (r.takenBack.size() > 1 || e.code == "ws.service.read_only") tellTakenBack(r);
     return fail(qs(e.code), qs(e.message), error);
 }
 

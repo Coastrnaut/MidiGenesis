@@ -143,13 +143,25 @@ ai::StructuredResponse answer(const std::string& text) {
     return r;
 }
 
+// A connection that breaks off: the call fails after some text has arrived. The scripted provider drops the text of a failure.
+class CutOffProvider : public ai::ScriptedModelProvider {
+public:
+    using ScriptedModelProvider::ScriptedModelProvider;
+    std::string arrived;
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        auto r = ScriptedModelProvider::send(req);
+        if (!r.ok) r.text = arrived;
+        return r;
+    }
+};
+
 // The Claude API route over a scripted provider; its files are in `folder`.
 struct Api {
-    std::shared_ptr<ai::ScriptedModelProvider> provider;
+    std::shared_ptr<CutOffProvider> provider;
     std::shared_ptr<VerbTransport> transport;
     QString folder;
     Api(const QString& dir, std::vector<ai::StructuredResponse> script) : folder(dir) {
-        provider = std::make_shared<ai::ScriptedModelProvider>("api-mock", ai::localCompatibleCapabilities(false), std::move(script));
+        provider = std::make_shared<CutOffProvider>("api-mock", ai::localCompatibleCapabilities(false), std::move(script));
         ar::Options o;
         o.model = "claude-test-model";
         o.keyLabel = "studio";
@@ -369,6 +381,7 @@ void TestVerbReplyKept::failedCallWithText() {
     r.ok = false;
     r.failure = ai::makeFailure(ai::FailureKind::ServerError, "http.500", "mock failure", 500);
     Api api(tmp.path(), {r});
+    api.provider->arrived = r.text;
     AiVerbPanel panel(*s.svc, "main");
     panel.setTransport(api.transport);
     QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
