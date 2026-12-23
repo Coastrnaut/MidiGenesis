@@ -5,7 +5,7 @@ quickstart), checklist (checklists/merge.md, 27 open boxes; requirements.md open
 (analysis.md). Reader C's three points are in the spec (FR-001 kinds, FR-005 note, FR-014).
 
 Next, in order:
-1. Fold analysis C1 (task for FR-011), C2 (commit kind in plan D2) and U1 (D4 reach) into plan/tasks; commit.
+1. (done e32df2cab2) analysis C1, C2, U1 folded into plan and tasks.
 2. A reader who did not write the spec judges checklists/requirements.md and checklists/merge.md.
 3. After batch Q's gate: bind MG-4263 (T001), `git merge main`, then implement tests first (T002-T005), code (T006 on).
 4. Build `midigenesis_ws mg_core_tests mg_studio_tests` through the token (SLOTS=5, -j 5) and run the tasks.md regex.
