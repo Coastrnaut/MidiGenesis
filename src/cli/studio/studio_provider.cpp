@@ -598,6 +598,12 @@ R cmdConsentShow(Invocation& inv) {
     Json j = Json::object();
     j["consents"] = arr;
     j["provider_grants"] = grants;
+    // MG-4218: the file system gives no creation time for the song's database file (some Linux file systems), so its
+    // consents are matched on the folder and the device and inode number only.
+    if (auto place = ws::songPlaceOf(inv.projectDir); place.ok() && place.value().known() && !place.value().fileKnown) {
+        j["place_file"] = "unknown";
+        j["place_file_text"] = "file unknown: this file system gives no creation time, so the song is recognised by its folder and file number only";
+    }
     return j;
 }
 
@@ -896,7 +902,8 @@ void addProviderCommands(Registry& r) {
     }
     r.add(row("consent show", "the consent records of the song for the provider scopes mock and replay, and the provider grants of the per-user consent store", false, false, readCodes, cmdConsentShow,
               info(R"({"type": "object", "additionalProperties": false, "properties": {}})",
-                   R"({"type": "object", "required": ["consents", "provider_grants"], "properties": {"consents": {"type": "array", "items": {"type": "object",
+                   R"({"type": "object", "required": ["consents", "provider_grants"], "properties": {"place_file": {"type": "string", "enum": ["unknown"]},
+                       "place_file_text": {"type": "string"}, "consents": {"type": "array", "items": {"type": "object",
                        "required": ["scope", "recorded"], "properties": {"scope": {"type": "string"}, "recorded": {"type": "boolean"},
                        "note": {"type": "string", "enum": ["moved", "copy"]}, "note_text": {"type": "string"}}}},
                        "provider_grants": {"type": "array", "items": {"type": "object", "required": ["provider", "destination", "model", "actor", "recorded_at"],

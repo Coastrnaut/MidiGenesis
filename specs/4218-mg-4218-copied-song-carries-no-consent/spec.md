@@ -92,8 +92,12 @@ the original was removed, shows no consent (AC-2).
 - A dry run or a read-only open: it checks the place but writes nothing; an old consent without a place still covers
   and is tied to the place at the next run that may write.
 - The database file's identity cannot be read (a damaged or vanished file): the song shows no consent (fail closed).
-- A copy made before this change, of a song whose consent has no place yet: whichever of the two songs is used first
-  by a command that may write keeps the consent (limitation, stated on the page).
+- A song whose consent has no place yet (recorded before this change), copied at any time before that consent is tied:
+  until it is tied, every copy carries it too, and whichever song uses it first (`consent show`, `provider show` or a
+  mock or replay send, without `--dry-run`, on a song opened for writing) keeps it; the other asks again (limitation,
+  stated on the page; accepted by the lead on 2026-12-22 because these scopes send nothing to anyone).
+- Linux file systems that give no creation time: the place is matched on the folder and the device and inode number
+  only, which a new file may get again; `consent show` flags it (`place_file` `unknown`) and nothing is refused.
 - A tool that replaces the database file instead of writing into it (some sync tools): the song asks again.
 
 ## Requirements *(mandatory)*
@@ -112,15 +116,29 @@ the original was removed, shows no consent (AC-2).
   provider call MUST be refused with `studio.consent.required` (exit 8) whose message names the reason; nothing is sent
   or reserved.
 - **FR-005**: Recording consent again in a copy MUST add a consent for the copy's place and MUST NOT remove or change
-  the original's consent. Recording again at the same place replaces only that place's consent.
-- **FR-006**: A consent recorded before this change (no place) MUST still cover the song, and a command that may write
-  MUST tie it to the song's current place the first time it covers it. A dry run or a read-only open writes nothing.
+  the original's consent, nor an old consent without a place (which may be the original's). Recording again at the
+  same place replaces only that place's consent.
+- **FR-006**: A consent recorded before this change (no place) MUST still cover the song, and the first of `studio
+  consent show`, `studio provider show` or a mock or replay send (`provider send`, `song create`, `album bible`) that
+  uses it without `--dry-run` on a song opened for writing MUST tie it to the song's current place. Until then a copy
+  carries it too. A dry run or a read-only open writes nothing. The program does not ask again for these old consents
+  (lead ruling 2026-12-22: asking would stop resumed mock or replay song runs, and these scopes send nothing).
 - **FR-007**: Saving, autosave, crash recovery, reopening and new branches of the same song MUST keep its consent.
 - **FR-008**: A song held only in memory (no folder) MUST record and match as before; a check that is given no place
   matches as before the change.
 - **FR-009**: When the song's place cannot be read for a folder song, the check MUST count as no consent.
 - **FR-010**: The command line page MUST describe the rule: the consent is tied to the song's folder and file; a copy,
-  restore, unpacked archive or moved song asks again; the limitation of FR-006.
+  restore, unpacked archive or moved song asks again; exactly which commands tie an old consent and that until then a
+  copy carries it too (FR-006); the rule of FR-011; the flag of FR-012.
+- **FR-011**: Rule: a consent without a place MAY cover a song only for a scope that sends nothing to anyone (mock,
+  replay). If a scope that reaches a real provider is ever added to song consents, a consent without a place MUST NOT
+  cover it; the person is asked again.
+- **FR-012**: The file fingerprint MUST include the file's creation time where the file system gives one (Windows: the
+  volume serial and the file id; Linux: statx's creation time; macOS: the birth time). Where none is given, the place
+  is matched on the path and the device and inode number, `consent show` MUST report `place_file` `unknown`, and
+  nothing is refused for it.
+- **FR-013**: A song folder whose database file cannot be identified MUST refuse `consent show`, provider sends and
+  `consent record` with `studio.consent.place`, sending and recording nothing.
 
 ### Key Entities
 
@@ -135,7 +153,17 @@ the original was removed, shows no consent (AC-2).
 - **SC-001**: For each of the ways C1, C2, C4, C5 and C6, a song made that way from a song with consent shows no
   consent, 5 of 5, and the original still shows its consent, 5 of 5.
 - **SC-002**: A provider call from each copy is refused with zero requests sent.
-- **SC-003**: Save, reopen and a crash-recovered reopen of the original keep its consent, 3 of 3.
+- **SC-003**: Save, reopen and a crash-recovered reopen of the original keep its consent, 3 of 3. Tested: a write
+  through the store and a reopen; and the song's writer (`midigenesis_ws_mcp --grant-propose`, started by the test
+  alone) ended by the test while it composes a draft, then the song reopened by the next command. Not tested: a kill
+  timed to a single page write inside the database, which cannot be staged reliably; the file identity does not change
+  on any write, so the result does not depend on that timing.
+- **SC-006**: Consenting again in a copy of a song with an old consent leaves that consent (planted: the first build's
+  erase); the documented limit holds (a copy used first keeps it, the original asks again).
+- **SC-007**: An unidentifiable database file refuses show, send and record with `studio.consent.place`; a file system
+  with no creation time is flagged and not refused; the rule of FR-011 rejects every scope but mock and replay. The
+  Linux and macOS creation-time code is compiled and run only by the Linux and macOS CI; on Windows the flag is reached
+  through the test hook.
 - **SC-004**: A consent written by the previous build still covers the original song.
 - **SC-005**: The consent store file holds no folder path after any of these steps.
 
@@ -156,6 +184,15 @@ the original was removed, shows no consent (AC-2).
   the same sentence. No note when no consent for this song exists at all.
 - Q: Which commands "may write" and so tie an old consent to a place? → A: any studio command on a project opened for
   writing without `--dry-run` (the same rule that already decides when an old version 1 consent row is imported).
+
+### Session 2026-12-22 (lead rulings after the second reading)
+
+- Q: Should the program ask again for an old consent when it cannot tell the original from a copy? → A: No. Item read
+  first: asking would stop a song resumed with `studio song create --resume` on mock or replay. These scopes send
+  nothing, so today's AC-5 stays; the erase in a copy is narrowed (FR-005), the page states exactly when an old consent
+  is tied (FR-006, FR-010), and a real scope may never use a consent without a place (FR-011).
+- Q: What if Linux gives no creation time? → A: Match on path and inode, flagged `file unknown` in `consent show`; not
+  refused (FR-012).
 
 ## Assumptions
 

@@ -352,14 +352,27 @@ Result<std::vector<ConsentGrant>> ConsentStoreFile::providerGrants() const {
     return out;
 }
 
+namespace {
+SongFileIdentityForTest& fileIdentityHook() {
+    static SongFileIdentityForTest hook;
+    return hook;
+}
+}  // namespace
+
+void setSongFileIdentityForTest(SongFileIdentityForTest fn) { fileIdentityHook() = std::move(fn); }
+
+bool oldSongConsentMayCover(std::string_view scope) { return scope == "mock" || scope == "replay"; }
+
 Result<SongPlace> songPlaceOf(const std::string& folderUtf8, const std::string& databaseFileName) {
     if (folderUtf8.empty()) return SongPlace{};
     const std::filesystem::path db = pathFromUtf8(folderUtf8) / pathFromUtf8(databaseFileName);
     std::error_code ec;
     if (!std::filesystem::is_regular_file(db, ec)) return SongPlace{};  // no song database here: a song held in memory
-    const auto id = platform::fileIdentity(db);
+    bool complete = false;
+    const auto id = fileIdentityHook() ? fileIdentityHook()(db, &complete) : platform::fileIdentity(db, &complete);
     if (!id) return err("ws.consent.place", "the song's database file cannot be identified, so no consent can be shown for it");
     SongPlace p;
+    p.fileKnown = complete;
     p.pathKey = sha256Hex(platform::comparablePath(pathFromUtf8(folderUtf8)));
     p.fileKey = sha256Hex(*id);
     return p;
@@ -423,10 +436,12 @@ Status recordSongConsent(ConsentStoreFile& store, WorkspaceService& song, std::s
     g.place = place.pathKey;  // MG-4218
     g.file = place.fileKey;
     return store.update([&](ConsentSnapshot& s) -> Status {
-        // MG-4218: only this place's grant (and an old grant without a place) is replaced; another place's grant stays.
+        // MG-4218: only this place's grant is replaced; another place's grant and an old grant without a place stay.
         s.grants.erase(std::remove_if(s.grants.begin(), s.grants.end(),
                                       [&](const ConsentGrant& e) {
-                                          return sameSong(e, g.project, g.anchor, g.scope) && (e.place.empty() || samePlace(e, place));
+                                          // MG-4218 (lead ruling 2026-12-22): an old grant without a place may be the
+                                          // original's; recording in a copy never takes it away.
+                                          return sameSong(e, g.project, g.anchor, g.scope) && !e.place.empty() && samePlace(e, place);
                                       }),
                        s.grants.end());
         s.grants.push_back(g);
@@ -469,7 +484,10 @@ Result<std::optional<ConsentGrant>> findSongConsent(ConsentStoreFile& store, Wor
             auto st = store.update([&](ConsentSnapshot& s) -> Status {
                 if (s.hasImport(marker)) return okStatus();
                 s.imports.push_back({marker, formatUtc(importAt)});
-                s.grants.erase(std::remove_if(s.grants.begin(), s.grants.end(), [&](const ConsentGrant& e) { return sameSong(e, g.project, g.anchor, g.scope); }),
+                s.grants.erase(std::remove_if(s.grants.begin(), s.grants.end(),
+                                              [&](const ConsentGrant& e) {
+                                                  return sameSong(e, g.project, g.anchor, g.scope) && e.place == g.place && e.file == g.file;
+                                              }),
                                s.grants.end());
                 s.grants.push_back(g);
                 return okStatus();
@@ -501,7 +519,7 @@ Result<std::optional<ConsentGrant>> findSongConsent(ConsentStoreFile& store, Wor
             moved = moved || g.file == place.fileKey;
         }
     }
-    if (legacy) {
+    if (legacy && oldSongConsentMayCover(scope)) {  // the rule: only scopes that send nothing may use an old grant
         ConsentGrant bound = *legacy;
         bound.place = place.pathKey;
         bound.file = place.fileKey;

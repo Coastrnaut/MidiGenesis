@@ -1,13 +1,17 @@
 // MG-4218 (cli.consent_place): a copied, restored or archived song carries no provider consent, on the released
 // midigenesis_ws host over real song folders and a scratch consent store (MIDIGENESIS_CONSENT_STORE, never the
 // person's). Only the mock scope with a fixture file is used: nothing leaves the machine, 0 USD.
-//   consent_place_check <midigenesis_ws> <provider fixtures dir> <scratch dir>
+//   consent_place_check <midigenesis_ws> <provider fixtures dir> <scratch dir> [<midigenesis_ws_mcp>]
 // Ways: C1 folder copy, C2 backup and restore, C4 archive export and restore, C5 a backup restored into the original
 // folder after it was removed, C6 a renamed folder (note moved). Each time the original keeps its consent and a provider
 // call from the copy is refused with nothing sent. Consenting again in a copy leaves the original's consent. Ordinary
 // work (a write through the store, a reopen) keeps the consent. A consent written as an older build wrote it (no place)
 // covers the original, is tied to it by the first writing command (not by a dry run) and then not by a copy. The store
 // never holds a folder path. Planted: the check without the place (today's rule) lets the C1 copy through.
+// Lead rulings 2026-12-22: consenting again in a copy of a song with an old consent leaves that old consent (planted:
+// the erase of the first build takes it away); a copy used before the original carries the old consent and the original
+// then asks again (the documented limit). SC-003: with midigenesis_ws_mcp given, the song's writer is ended during a
+// write (only the process this test started) and the reopened song keeps its consent.
 // Prints "consent_place_check: OK" on success.
 #include "mg_test_main.h"
 
@@ -140,7 +144,7 @@ bool coveredWithoutPlace(const fs::path& dir) {
 
 MG_TEST_MAIN_ARGS(consent_place_check, int argc, char** argv) {
     if (argc < 4) {
-        std::fprintf(stderr, "usage: consent_place_check <midigenesis_ws> <provider fixtures dir> <scratch dir>\n");
+        std::fprintf(stderr, "usage: consent_place_check <midigenesis_ws> <provider fixtures dir> <scratch dir> [<midigenesis_ws_mcp>]\n");
         return 2;
     }
     int qargc = 1;
@@ -226,6 +230,48 @@ MG_TEST_MAIN_ARGS(consent_place_check, int argc, char** argv) {
     EXPECT(shown(a).first, "AC-4: after a write and a reopen the original keeps its consent");
     std::printf("AC-4 write and reopen: consent kept\n");
 
+    // SC-003: the writer ends during a write (killed while composing a draft) and the song is reopened.
+    if (argc >= 5) {
+        QProcess host;
+        auto env = QProcessEnvironment::systemEnvironment();
+        env.insert(QString::fromUtf8(ws::kConsentStoreEnv), QString::fromStdString(mg::pathToUtf8(g_store)));
+        host.setProcessEnvironment(env);
+        host.start(QString::fromLocal8Bit(argv[4]), {"--workspace", q(a), "--grant-propose"});
+        EXPECT(host.waitForStarted(30000), "start the song's writer");
+        host.write("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-11-25\",\"capabilities\":{},"
+                   "\"clientInfo\":{\"name\":\"t\",\"version\":\"1\"}}}\n");
+        std::string seen;
+        for (int i = 0; i < 300 && seen.find("protocolVersion") == std::string::npos; ++i) {
+            host.waitForReadyRead(100);
+            seen += host.readAllStandardOutput().toStdString();
+        }
+        EXPECT(seen.find("protocolVersion") != std::string::npos, "the writer answers");
+        host.write("{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\n"
+                   "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"song.compose_draft\",\"arguments\":{\"critique_rounds\":0}}}\n");
+        host.waitForBytesWritten(5000);
+        // Wait until the draft has started writing (the database or its journal grows), then end the writer.
+        const auto size = [&] {
+            std::uintmax_t n = 0;
+            for (const char* f : {"workspace.sqlite", "workspace.sqlite-wal"}) {
+                std::error_code e;
+                const auto s = fs::file_size(a / f, e);
+                if (!e) n += s;
+            }
+            return n;
+        };
+        const auto start = size();
+        for (int i = 0; i < 200 && size() == start; ++i) host.waitForReadyRead(50);
+        const bool writing = size() != start;
+        host.kill();  // only the process this test started
+        host.waitForFinished(30000);
+        EXPECT(host.exitStatus() == QProcess::CrashExit || host.exitCode() != 0, "the writer was ended, not closed");
+        EXPECT(shown(a).first, "SC-003: after the writer was ended the reopened song keeps its consent");
+        EXPECT(send(a).code == 0, "SC-003: a send from the reopened song works");
+        std::printf("SC-003 writer ended %s: consent kept after the reopen\n", writing ? "during a write" : "before its write was seen");
+    } else {
+        std::printf("SC-003 not run: no midigenesis_ws_mcp given\n");
+    }
+
     // AC-5: a consent written as an older build wrote it (no place).
     const fs::path l = root / "SongL";
     if (makeSong(l, "Song L") && consent(l)) {
@@ -247,6 +293,55 @@ MG_TEST_MAIN_ARGS(consent_place_check, int argc, char** argv) {
         fs::copy(l, lc, fs::copy_options::recursive, ec);
         fs::remove(lc / ws::kLockFileName, ec);
         expectNoConsent("AC-5 copy after the old consent was tied", lc, ws::kConsentNoteCopy, l);
+    }
+
+    // An old consent and a copy made before it was tied: consenting again in the copy leaves the old consent, which
+    // then covers the original (lead ruling: a copy never takes the original's consent away).
+    const auto stripPlaces = [&] {
+        ws::ConsentStoreFile store(g_store);
+        return store
+            .update([&](ws::ConsentSnapshot& snap) {
+                for (auto& g : snap.grants)
+                    if (g.kind == "song") {
+                        g.place.clear();
+                        g.file.clear();
+                    }
+                return mg::okStatus();
+            })
+            .ok();
+    };
+    const auto oldGrants = [&] {
+        std::size_t n = 0;
+        ws::ConsentStoreFile store(g_store);
+        if (auto s = store.load(); s.ok())
+            for (const auto& g : s.value().grants)
+                if (g.kind == "song" && g.place.empty()) ++n;
+        return n;
+    };
+    const fs::path h = root / "SongH", hc = root / "SongH-copy";
+    if (makeSong(h, "Song H") && consent(h) && stripPlaces()) {
+        fs::copy(h, hc, fs::copy_options::recursive, ec);
+        fs::remove(hc / ws::kLockFileName, ec);
+        const std::size_t oldBefore = oldGrants();
+        EXPECT(oldBefore > 0, "the old consents are in the store");
+        EXPECT(consent(hc), "consent again in the copy");
+        const bool kept = oldGrants() == oldBefore;
+        EXPECT(kept, "consenting in the copy leaves the old consent");
+        std::printf("planted fault (the first build's erase takes the old consent away): %s\n", kept ? "caught" : "MISSED");
+        EXPECT(shown(h).first, "the original is still covered by its old consent");
+        EXPECT(shown(hc).first, "the copy is covered by its own consent");
+        std::printf("old consent and consent again in a copy: original and copy both consented\n");
+    }
+    // The documented limit: a copy used first takes the old consent; the original then asks again.
+    const fs::path u = root / "SongU", uc = root / "SongU-copy";
+    if (makeSong(u, "Song U") && consent(u) && stripPlaces()) {
+        fs::copy(u, uc, fs::copy_options::recursive, ec);
+        fs::remove(uc / ws::kLockFileName, ec);
+        EXPECT(send(uc).code == 0, "limit: the copy used first is covered by the old consent");
+        const auto s = shown(u);
+        EXPECT(!s.first, "limit: the original then asks again");
+        EXPECT(consent(u) && shown(u).first && shown(uc).first, "limit: consenting again in the original covers it; the copy keeps its tie");
+        std::printf("limit: a copy used first carries the old consent; the original asks again\n");
     }
 
     // SC-005: the store holds no folder path.

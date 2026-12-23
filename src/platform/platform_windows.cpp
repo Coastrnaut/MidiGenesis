@@ -271,7 +271,8 @@ std::vector<std::filesystem::path> restoreSqliteSidecarWriteAccess(const std::fi
     return {};  // chore F6-3: Windows SQLite does not copy the read-only attribute to its -wal/-shm files
 }
 
-std::optional<std::string> fileIdentity(const std::filesystem::path& path) {
+std::optional<std::string> fileIdentity(const std::filesystem::path& path, bool* complete) {
+    if (complete) *complete = true;  // the volume serial and file id are never given again while the file exists
     HANDLE h = ::CreateFileW(path.c_str(), 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
                              FILE_ATTRIBUTE_NORMAL, nullptr);
     if (h == INVALID_HANDLE_VALUE) return std::nullopt;

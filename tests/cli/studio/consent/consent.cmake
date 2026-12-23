@@ -16,8 +16,12 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_workspace_qt AND TARGET midigenesis_ws)
     mg_test_program(mg_qt_tests consent_place_check "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/consent/consent_place_check.cpp")
     target_link_libraries(consent_place_check PRIVATE mg_workspace_qt mg_core Qt6::Core)
     mg_apply_flags(consent_place_check)
+    set(_mg4218_writer "")
+    if(TARGET midigenesis_ws_mcp)  # SC-003: the song's writer ended during a write
+        set(_mg4218_writer "$<TARGET_FILE:midigenesis_ws_mcp>")
+    endif()
     add_test(NAME cli.consent_place COMMAND mg_qt_tests consent_place_check "$<TARGET_FILE:midigenesis_ws>"
-             "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/fixtures" "${CMAKE_CURRENT_BINARY_DIR}/consent_place")
+             "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/fixtures" "${CMAKE_CURRENT_BINARY_DIR}/consent_place" ${_mg4218_writer})
     set_tests_properties(cli.consent_place PROPERTIES PASS_REGULAR_EXPRESSION "consent_place_check: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

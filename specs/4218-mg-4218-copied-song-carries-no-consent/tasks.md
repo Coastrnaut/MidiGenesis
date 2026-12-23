@@ -29,3 +29,12 @@ T001 → T002 → T003 → T004 → T005/T006 → T007..T009; T010 any time.
 ## Test regex
 
 `^(cli\.consent_place|cli\.r6_consent_single_store|backlog\.r8_170\.ac01|governance\.r6_cli_parity|cli\.r6_parity_execute)$` (names checked with `ctest -N` before the run).
+
+## Phase 5: Lead rulings after the second reading (2026-12-22)
+
+- [ ] T012 Narrow the erase: recording in a copy never removes an old consent without a place (FR-005); the version 1 import replaces only the same place's grant (src/workspace/consent_store.cpp). Test: cli.consent_place, song H (planted: the first build's erase) and song U (the documented limit).
+- [ ] T013 Rule FR-011: `ws::oldSongConsentMayCover(scope)` (include/midigenesis/workspace/consent_store.h), used by findSongConsent. Test: cli.r6_consent_single_store mode `place`.
+- [ ] T014 FR-012: `platform::fileIdentity(path, bool* complete)` adds the creation time (Linux statx, macOS st_birthtimespec; src/platform/platform_posix.cpp; Windows complete); SongPlace::fileKnown; `consent show` adds `place_file` (src/cli/studio/studio_provider.cpp, schema and generated command catalog). Test: mode `place` through `ws::setSongFileIdentityForTest`; the POSIX code is compiled and run only on the Linux and macOS CI.
+- [ ] T015 FR-013: `studio.consent.place` for show, send and record. Test: mode `place`.
+- [ ] T016 SC-003: the song's writer ended during a draft, then reopened (tests/cli/studio/consent/consent_place_check.cpp, fifth argument midigenesis_ws_mcp).
+- [ ] T017 The consent paragraph of docs/cli/README.md: which commands tie an old consent, a copy carries it until then, the rule for real scopes, `place_file`.
