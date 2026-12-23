@@ -87,3 +87,22 @@ found first.
 - [ ] T030 Run the tests and planted faults of T013, T014, T016 and T017 with the new names of quickstart.md (log)
 
 T020 comes first. T021 to T024 are one commit, before T025 to T028. T029 and T030 need all fixes.
+
+## Phase 10: After the second independent reading (2026-12-23)
+
+**Goal**: FR-014 (a value that is chosen or typed again) and the passage of the guide. The tests come first, in one commit without a fix.
+
+**Independent test**: `provider_chosen_again`, `typed_again_is_stored`, `parameters_typed_again`
+
+- [ ] T031 [US2] Tests in tests/gui/test_mg4318_settings_keep_newer.cpp: provider_chosen_again (US2 AC5; Models panel and Provider studio), typed_again_is_stored (US2 AC6; one row for each of 12 fields, key by key), parameters_typed_again, and the control passing_through_stores_nothing
+- [ ] T032 Register the 4 new named tests backlog.mg_4318.* in tests/qt/CMakeLists.txt
+- [ ] T033 [US2] Add src/gui/typed_again.h: it calls the page when the person typed the number a field shows already, with that number; an emptied field or leaving without typing calls nothing
+- [ ] T034 [US2] In src/gui/panels.cpp: the provider list listens to every choice; the 3 limits use typed_again.h; model, address and workspace id are stored when they were typed in
+- [ ] T035 [US4] In src/gui/provider_studio.cpp: the provider list listens to every choice; the 3 limits and the retention use typed_again.h (the retention keeps its question)
+- [ ] T036 [US1] In src/gui/ai_settings_page.h and .cpp: the pinned model, and address, model and context length of the local connection, count as changed when they were typed in; Detect uses an address that was typed again
+- [ ] T037 [US3] In src/gui/provider_parameters_panel.cpp: a number that was typed again and an effort that was chosen again are applied
+- [ ] T038 [P] In docs/guides/ai-composer.md, section "AI settings page": two or three plain sentences on what happens when two windows or programs change a setting
+- [ ] T039 Write the 6 new planted faults of quickstart.md as patches in C:/GIT/MidiGenesis-tmp/spec-handover and check that all 19 apply to the branch
+- [ ] T040 Run T030 with the new tests and planted faults (log), after a new configure: tests/qt/CMakeLists.txt has 4 new names
+
+T031 and T032 are one commit, before T033 to T037. T039 and T040 need all fixes.
