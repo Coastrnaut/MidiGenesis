@@ -126,7 +126,8 @@ A person who approved a plan before this change goes on without a new approval.
 ### Measurable Outcomes
 
 - **SC-001**: 8 of 8 places (2 windows, 5 outputs, the help) hold the text once.
-- **SC-002**: Of 5 songs in 5 states, a second start sends exactly 1; a rerun sends exactly 1; a new plan sends 5.
+- **SC-002**: Of 6 songs (finished, held, refused, failed, uncertain, not tried), a second start sends exactly 1; a rerun sends exactly 1; a new
+  plan sends all 6.
 - **SC-003**: 0 changed bytes in the plan, the requests and the fingerprint for the same input; an approval from before counts.
 
 ## Assumptions

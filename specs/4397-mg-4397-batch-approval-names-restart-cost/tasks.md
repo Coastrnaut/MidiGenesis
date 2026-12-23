@@ -35,7 +35,7 @@
 
 **Independent Test**: a batch with songs in different states; start again, rerun, plan again.
 
-- [ ] T009 [US2] Test on the command line: with a finished, a refused, a failed, an uncertain and a not tried song a second start sends exactly 1; a rerun sends exactly 1 with the same request; the same songs in a new folder have a new plan and all are sent, tests/cli/factory_ask.cmake
+- [ ] T009 [US2] Test on the command line: with a finished, a held, a refused, a failed, an uncertain and a not tried song a second start sends exactly 1; a rerun sends exactly 1 with the same request; the same songs in a new folder have a new plan and all are sent, tests/cli/factory_ask.cmake
 - [ ] T010 [P] [US2] Test in the window: a rerun runs under the same approval; a new plan needs its own, tests/gui/test_factory_panel.cpp
 
 ## Phase 5: User Story 3 - Nothing that was approved changes (P1)
