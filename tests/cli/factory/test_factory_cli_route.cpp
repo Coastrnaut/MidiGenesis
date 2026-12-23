@@ -674,8 +674,8 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
                       name + ": both replies are stored as they came");
                 const QStringList accept = {"factory", "accept-join", "--run", folder, "--cell", "1"};
                 const QByteArray both = (chart.left(c.cut) + chart.mid(c.next)).toUtf8();
-                const QString sha = QString::fromLatin1(QCryptographicHash::hash(both, QCryptographicHash::Sha256).toHex());
-                const Out yes = run(cli, accept + QStringList{"--author", "Person", "--joined-sha256", sha});
+                const QString bothSha = QString::fromLatin1(QCryptographicHash::hash(both, QCryptographicHash::Sha256).toHex());
+                const Out yes = run(cli, accept + QStringList{"--author", "Person", "--joined-sha256", bothSha});
                 check(yes.code == 0 && read(dir + "/joined.txt") == both, name + ": an accepted join holds the section twice: " + (yes.out + yes.err).toStdString());
                 check(!QDir(folder + "/cells/001/attempt-2").exists(), name + ": nothing is sent again");
                 continue;
