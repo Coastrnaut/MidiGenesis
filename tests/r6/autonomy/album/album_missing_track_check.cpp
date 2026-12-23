@@ -103,7 +103,7 @@ void checkMissing() {
     expect(reference->outcome != "tracks_missing", "good: outcome", reference->outcome);
     for (const char* field : {"missing_tracks", "track_warnings"}) expect(!reference->toJson().contains(field), "good: no new field", field);
     expect(reference->notes().empty(), "good: no notes");
-    const Json quiet = albumLoopView(good.records(*reference));
+    const Json quiet = albumLoopView(good.records(reference.value()));
     for (const char* field : {"missing_tracks", "track_warnings"}) expect(!quiet.contains(field), "good: no new field in the view", field);
 
     AlbumRunOptions o = twoTracks(songText("One"), kBadChord);
@@ -120,7 +120,7 @@ void checkMissing() {
     const auto notes = run->notes();
     expect(notes.size() == 1 && notes[0].rfind("track t2 \"Song t2\" has no song (plan_malformed:", 0) == 0, "missing: sentence",
            notes.empty() ? "none" : notes[0]);
-    const Json view = albumLoopView(aw.records(*run));  // what the panel and `studio auto album-status` show
+    const Json view = albumLoopView(aw.records(run.value()));  // what the panel and `studio auto album-status` show
     expect(view["missing_tracks"].dump() == j["missing_tracks"].dump(), "missing: the view names the track", view["missing_tracks"].dump());
     const album::Album saved = savedAlbum(aw);
     expect(saved.tracks.size() == 2 && saved.tracks[0].branch && !saved.tracks[1].branch, "missing: the saved album names one song");

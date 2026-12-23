@@ -2432,7 +2432,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         if (!readingNote.empty()) c.out << readingNote << "\n";
         if (!lengthNote.empty()) c.out << lengthNote << "\n";
         for (const auto& n : requestNotes) c.out << "note: " << n << "\n";
-        if (!unusedWords.empty()) c.out << unusedWordsLine(unusedWords) << "\n";
+        if (!unusedWords.empty()) c.out << "note: " << composer::unusedWordsText(unusedWords) << "\n";
         c.out << gen::engineSwapLines(rep.engineSwaps);  // MG-4278
         c.out << "proposal on draft branch " << review << " (" << reviewHash.substr(0, 12) << "); main "
               << (mainUnchanged ? "unchanged" : "CHANGED") << "; no provider was contacted\n"
