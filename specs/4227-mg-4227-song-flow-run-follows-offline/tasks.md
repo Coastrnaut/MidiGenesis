@@ -112,7 +112,7 @@ with -x); not the whole branch. From fix/mg-4227-live-network: eb160a33f6 (the s
 - [ ] T028 Lead decision 1: the Claude batch route (src/gui/provider_studio.cpp batchConfig) and the key check
   (src/qt/claude_connect_service.cpp, src/gui/ai_connection.cpp keyCheckPort, `offlineStopsSource` in src/qt/netpolicy.cpp)
   carry a live source; governance.connection_sites (tests/governance/connection_sites.cmake, connection-sites.txt) per FR-009
-  (written; the check ran by hand: 6 sites OK; a planted unlisted site still to run)
+  (written; run by hand 01:27 EST: 6 sites OK; planted copy with the batch source removed and a new unlisted site: both named, FAILED as wanted)
 - [ ] T029 Unreadable settings stop a running call: runningListingStoppedWhenSettingsUnreadable; a stopped sent request is
   net.uncertain_delivery (runningCallStoppedByOffline) (written, not built)
 - [ ] T030 Offline wording: src/gui/panels.cpp tooltip and docs/guides/ai-composer.md (written)
