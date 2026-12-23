@@ -7,6 +7,9 @@
 // MG-4433: MG_FAKE_CLAUDE_CALL_FIRST=<ms> (a positive whole number) forces the bad order: during the scripted turns the
 // stream lines are kept back, each tool call is sent on the bridge first, its answer is awaited for <ms>, and only then are
 // the kept-back lines written (then the answer is awaited as usual). Unset, empty or not positive: the order of before.
+// Script keys for the order tests: a call with `"bridge": false` is a tool use of Claude Code's own that never reaches the
+// bridge (written as its bare name, answered "permission denied"); `"exit_after_call": true` ends the program right after
+// the kept-back lines of its first call are written, without waiting for the answer.
 #include "mg_test_main.h"
 
 #include <QCoreApplication>
@@ -220,7 +223,7 @@ MG_TEST_MAIN_ARGS(cli_bridge_fake_claude, int argc, char** argv) {
             u["type"] = "tool_use";
             const std::string id = "toolu_" + std::to_string(++callNo);
             u["id"] = id;
-            u["name"] = cliToolName(call["name"].asString());
+            u["name"] = call["bridge"].asBool(true) ? cliToolName(call["name"].asString()) : call["name"].asString();
             u["input"] = call["input"];
             c.push(u);
             calls.emplace_back(id, call);
@@ -230,6 +233,15 @@ MG_TEST_MAIN_ARGS(cli_bridge_fake_claude, int argc, char** argv) {
         emitTurnEvent(a);
         Json userContent = Json::array();
         for (const auto& [id, call] : calls) {
+            if (!call["bridge"].asBool(true)) {  // Claude Code's own tool, refused by its own permission rule: no bridge call
+                Json tr = Json::object();
+                tr["type"] = "tool_result";
+                tr["tool_use_id"] = id;
+                tr["content"] = "permission denied";
+                tr["is_error"] = true;
+                userContent.push(tr);
+                continue;
+            }
             Json params = Json::object();
             params["name"] = call["name"];
             params["arguments"] = call["input"];
@@ -238,6 +250,7 @@ MG_TEST_MAIN_ARGS(cli_bridge_fake_claude, int argc, char** argv) {
                 const int rpc = mcp.send("tools/call", params);
                 ans = mcp.await(rpc, callFirstMs);
                 flushKeptBack();
+                if (script["exit_after_call"].asBool(false)) return 0;  // ends while its call waits for an answer
                 if (!ans) ans = mcp.await(rpc, 150000);
             } else {
                 ans = mcp.request("tools/call", params);
