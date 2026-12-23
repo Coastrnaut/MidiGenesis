@@ -60,8 +60,14 @@
 - [X] T014 By-hand plants in the product, one at a time, each reverted: (a) `validateClaudeKey` without the provider and address
   rules, (b) Replace with `validateApiKey`, (c) saveApiKey straight to the store, (d) the vault with `validateApiKey`, (e)
   `makeCredentialSource` with `validateApiKey`. Note which test fails for each (batch P, plan.md Results: (a) A, (b) B, (c) C, (d) D, (e) E and the address rule F each caught)
+  Result 2026-12-22 (Release, slot build): (a) all but `us1_connect_dialog`, (b) `us1_settings_page` and `us1_write_routes`,
+  (c) `us1_models_panel`, (d) `us1_write_routes` and `us1_keys_panel`, (e) `us2_stored_value_never_sent`,
+  `us2_stored_value_named` and `tokens_and_rollback`; and (f) the claude.com addresses not known: all but `tokens_and_rollback`.
+  `us1_no_write_around` reads the sources and fails for every plant that stands in them
 - [X] T015 Run the neighbouring tests (credentials, key file, key ring, connect, AI settings, provider panels, key commands) and
   put the new codes in the docs that list codes, if one does (evidence/after.log: 28 of 28 and cap_0014 3 of 3; no doc lists the cred.* codes, so no doc change)
+  Result: all pass; no guide lists the codes. `governance.interface_index` fails on this branch for seven `studio listen` rows
+  that are out of date on its base and not touched here
 
 ## Dependencies
 
@@ -72,3 +78,25 @@ test run; T014 after all tests pass.
 
 US1 with US2 is the smallest useful step: the working key is safe and a stored foreign key stays on the computer. US3 follows
 in the same change, because the lead asked for it.
+
+## Convergence (2026-12-22)
+
+Read: spec, plan, tasks, the code and the tests. Person's way: settings page Replace, Models panel Save key and both account saves, connect dialog, Keys panel (offscreen, fields and buttons) and `studio keys add|import` through the command dispatcher.
+
+| Item | Where in the code or tests | Proof |
+|---|---|---|
+| FR-001 | `src/ai/provider/claude_connect.cpp:135`; `src/ai/keys/key_ring.cpp:75`; `src/ai/keys/keyfile.cpp:73`; `src/qt/credentials.cpp:37` | us1_one_shape_check: three validators, 16 values, one code each |
+| FR-002 | `src/qt/credentials.cpp:45`; `src/qt/ai_account.cpp:35`; `src/gui/panels.cpp:1121`; `src/qt/key_ring_vault.cpp:18`; `src/qt/claude_connect_service.cpp:127`; `src/qt/providersettings.cpp:222` | us1_write_routes, us1_old_settings_and_key_file, us1_no_write_around (source check with a planted line); tokens_and_rollback for the exception |
+| FR-003 | `src/ai/keys/key_ring.cpp:75`; `src/ai/keys/keyfile.cpp:73` | us1_key_commands, us1_old_settings_and_key_file, us1_one_shape_check |
+| FR-004 | `tests/qt/claude_key_writes_check.cpp:88`; `tests/gui/claude_key_routes_check.cpp:220`; `tests/cli/studio/keys/key_shape_commands_check.cpp:107` | store, ledger and key file compared byte for byte after each refusal |
+| FR-005 | `src/ai/provider/claude_connect.cpp:146`; `tests/support/wrong_claude_keys.h:38` | every route: the code, the reason in words, no 8-character part of the value |
+| FR-006 | `src/qt/credentials.cpp:54`; `src/qt/key_ring_vault.cpp:49`; `src/gui/ai_connection.cpp:273` | us2_stored_value_never_sent: store, ring, developer variable; key file in us1_one_shape_check |
+| FR-007 | `src/qt/ai_account.cpp:18`; `src/gui/panels.cpp:1016`; `src/gui/ai_connection.cpp:470` | us2_stored_value_named: settings page, Models panel, send gate, connection |
+| FR-008 | `src/ai/provider/claude_connect.cpp:97` | us1_one_shape_check (other letter case, http, short forms); the two address values run on every route |
+| FR-009 | `src/qt/credentials.cpp:25` | tokens_and_rollback: hf_ token still stored and read |
+| FR-010 | `src/ai/provider/claude_connect.cpp:144` | us1_one_shape_check: old codes at 0, 19, 20, 512, 513; test_credentials, test_key_file |
+| SC-001 | `tests/qt/claude_key_writes_check.cpp:130`; `tests/gui/claude_key_routes_check.cpp:105` | 0 writes for 16 of 16 values on each route |
+| SC-002 | `tests/qt/claude_key_writes_check.cpp:220` | 0 connections for 16 of 16 values; a right key sends once per source |
+| SC-003 | `tests/support/wrong_claude_keys.h:38` | all routes |
+| SC-004 | `tests/core_standalone/claude_key_shape_check.cpp:40`; `tests/qt/claude_key_writes_check.cpp:148` | planted in the tests; by hand in the product, see T014 |
+| SC-005 | `tests/gui/claude_key_routes_check.cpp:108`; `tests/cli/studio/keys/key_shape_commands_check.cpp:95` | 5 of 5 surfaces |
