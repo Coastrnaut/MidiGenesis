@@ -44,6 +44,16 @@ Autonomous run; each answer is the recommended option, recorded as a reversible 
 - Q: Is the takeover of the previous file recorded? → A: Yes, as one line in the share folder's start log ("state taken
   over from midigenesis-claude-usage-shared-v3.json"), with the login's 16 hex digits and no figure.
 
+### Session 2026-12-23
+
+Wording after the reader's check of round 2 (lead decision).
+
+- Q: What holds the other lanes when the state file cannot take a stop or extra usage right now? → A: A small file beside
+  it: `<state file>.stop` for a folder stop (MG-4108 FR-019), `<state file>.extra-usage` for extra usage. Every lane of the
+  login reads both with the state.
+- Q: What if the extra-usage file itself cannot be read? → A: It counts for as long as it is there. The pause names the file
+  and says that a person can look at it and remove it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A stop of one login survives another login's reads (Priority: P1)
@@ -130,7 +140,10 @@ folder: the 60 lanes make exactly 1 read between them, the second login 1 read.
 - The previous program's file is kept: this program never writes, renames or removes it, so a run of the previous
   program on the same machine still finds it.
 - The clearing command (`midigenesis_ws factory usage --clear-suspected`) clears only the stop in the login's own file
-  (taking over the previous file first, if needed); with an unreadable file it clears nothing and names the reason.
+  (taking over the previous file first, if needed) and the stop file beside it; with an unreadable file it clears nothing
+  and names the reason, also when the file becomes unreadable while the command waits for the write lock.
+- Extra usage is reported while the state file is locked or damaged: FR-010. The note binds a lane whose own usage read
+  or own reply is under way too, and goes into the state file when that lane next writes it.
 
 ## Requirements *(mandatory)*
 
@@ -162,11 +175,19 @@ folder: the 60 lanes make exactly 1 read between them, the second login 1 read.
   else about the account; a takeover of the previous file MUST be logged as one line there.
 - **FR-009**: A reading taken from a song reply's rate-limit event MUST be written into the replying login's own file
   only, and MUST NOT be written when that file cannot be read.
+- **FR-010** (reader's check of round 2): Extra usage that the login's own file cannot take MUST be written into the file
+  beside it, `<state file>.extra-usage` (one line: the time and the lane number), and MUST stop every lane of the login
+  for 24 hours from that time (`cli.usage.extra_usage`); an expired note is replaced by a new one. A note whose time cannot
+  be read counts for as long as the file is there: the pause MUST name the file and say that a person can look at it and
+  remove it, and no time made up for it is written into the state file. If the note cannot be written, the lane that saw
+  the extra usage MUST still stop, and the usage log gets one line that names the file.
 
 ### Key Entities
 
 - **Login state file**: one per login and share folder; the same content as the previous shared file (schema
   `mg.cli_usage_shared/3`, the login key inside), named by the login key's first 16 hex digits.
+- **Files beside the state file**: `.stop` (MG-4108 FR-019) and `.extra-usage` (FR-010), only there while the state file could not
+  take the note; no account name, address or figure in them.
 - **Previous shared file**: `midigenesis-claude-usage-shared-v3.json`, read only, taken over once by the login it names.
 
 ## Success Criteria *(mandatory)*
@@ -179,6 +200,8 @@ folder: the 60 lanes make exactly 1 read between them, the second login 1 read.
 - **SC-003**: A folder stop in the previous program's file for a login is in force for that login's next run in 100% of
   takeovers; a damaged or login-less previous file gives 0 started reads.
 - **SC-004**: 60 lanes of one login start exactly 1 usage read while another login reads in the same share folder.
+- **SC-006**: With an extra-usage note that cannot be read, 0 usage reads start and every pause names the file; after the file
+  is removed the login's next run is not held.
 - **SC-005**: No state file name contains the settings folder's path or any part of it.
 
 ## Assumptions

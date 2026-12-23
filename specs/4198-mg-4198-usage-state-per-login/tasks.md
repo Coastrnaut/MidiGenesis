@@ -44,3 +44,10 @@ T001-T002 first; T003-T004 before T005; T006-T008 before T009-T011; T013 last. U
 ## Implementation Strategy
 
 US1 (the fault) and US2 (no stop lost) together are the minimum that can be handed to research; US3 proves no new reads.
+
+## Phase 6: Convergence
+
+The code and the tests are written (reader's check of round 2); no build or run of them has a log yet.
+
+- [ ] T014 Run test_claude_cli_usage_reader, core.cli_send_guard and core.factory_reset_wait with a saved log: extraUsageWhileTheStateIsLockedHoldsEveryLane, extraUsageBesideTheStateBindsALaneThatIsReading, extraUsageBesideTheStateBindsALanesOwnReply, expiredExtraUsageMarkIsRenewed, extraUsageNoteThatCannotBeReadIsNamed, clearingWhenTheStateTurnsUnreadableClearsNothing per FR-010, SC-006, FR-007 (partial)
+- [ ] T015 Show that planted-usage-guard-note-not-seen-at-read-end, -note-not-seen-by-own-reply, -unreadable-note-not-named, -unreadable-note-goes-into-the-state and -clear-says-cleared turn those tests red, with a saved log per FR-010, FR-007 (partial)
