@@ -10,6 +10,10 @@
 //   - reader gap (AC-2), through the window: song A imported and confirmed; an edit of A does not ask again; importing B
 //     (the same notes) into the same workspace asks, and No sends nothing; Undo back to A uses A's Yes; Open project of
 //     an imported project asks again.
+//   - the import mark is kept in the window's memory only (T021): no stored version or saved file carries it, and older
+//     projects save unchanged;
+//   - after a restart (T024) a version reached other than by an edit (Undo, restore, branch switch) asks again, while
+//     an edit or an applied AI result of a confirmed import does not.
 // Planted faults: a way that skips the chain check sends (the check is what stops it); the W2 material not copied
 // (the seam would get no material); the W3 tag removed (the provider would get no material); a confirmation that
 // ignores the import mark (song key and origin only) would let A's Yes cover B.
