@@ -4,7 +4,7 @@
 **Tests**: required (every acceptance criterion has a test on the person's way with a planted fault).
 Written only on this branch: no build or test run by the author; the shared second build runs them.
 
-Test regex: `^(core\.fluidsynth_standalone|test_fluidsynth_backend|test_fluidsynth_loader|test_instrument_preview|fluidsynth\.tool_selftest|qt\.fluidsynth\.pressure_is_heard|cli\.analyze_expression|backlog\.cap_0103\.ac01_express_pressure_mpe_mgl|governance\.r6_test_honesty)$`
+Test regex: `^(core\.fluidsynth_standalone|test_fluidsynth_backend|test_fluidsynth_loader|test_instrument_preview|fluidsynth\.tool_selftest|qt\.fluidsynth\.pressure_is_heard|cli\.analyze_expression|backlog\.cap_0103\.ac01_express_pressure_mpe_mgl|test_render_evidence|listen\..*|core\.soundfont_record|audio\.shared_channel_programs|backlog\.cap_0061\..*|qt\.fluidsynth\..*|governance\.r6_test_honesty)$` (new configure needed: new CTest entries).
 
 Planted faults:
 - PF-1 (FR-001, FR-002): the player that skips pressure, as today (`default: break`).
@@ -13,35 +13,35 @@ Planted faults:
 
 ## Phase 1: Setup
 
-- [ ] T001 Read the fault again at the branch tip and try to refute it (src/export/fluidsynth.cpp:378-383; tests/ searched for `mpeZones`); note the result in research.md
+- [X] T001 Read the fault again at the branch tip and try to refute it (src/export/fluidsynth.cpp:378-383; tests/ searched for `mpeZones`); note the result in research.md
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add `channelPressure(synth, chan, val)` and `keyPressure(synth, chan, key, val)` to FluidApi in include/midigenesis/export/fluidsynth.h, as required entries in requiredFluidSymbols, bindFluidApi and FluidApi::missing() in src/export/fluidsynth.cpp (`fluid_synth_channel_pressure`, `fluid_synth_key_pressure`)
-- [ ] T003 [P] Add both calls to the in-process table in tests/core_standalone/fluid_mock.h, recording channel, key, value and the frame written so far
-- [ ] T004 [P] Add both calls to the stand-in library tests/tools/fake_fluidsynth.cpp: level factor (1 + value) / 128 per channel and per (channel, key), reset at a new synth; the existing variants (INCOMPLETE, OLD) stay
+- [X] T002 Add `channelPressure(synth, chan, val)` and `keyPressure(synth, chan, key, val)` to FluidApi in include/midigenesis/export/fluidsynth.h, as required entries in requiredFluidSymbols, bindFluidApi and FluidApi::missing() in src/export/fluidsynth.cpp (`fluid_synth_channel_pressure`, `fluid_synth_key_pressure`)
+- [X] T003 [P] Add both calls to the in-process table in tests/core_standalone/fluid_mock.h, recording channel, key, value and the frame written so far
+- [X] T004 [P] Add both calls to the stand-in library tests/tools/fake_fluidsynth.cpp: level factor (1 + value) / 128 per channel and per (channel, key), reset at a new synth; the existing variants (INCOMPLETE, OLD) stay
 
 ## Phase 3: User Story 1 - Pressure is heard (P1)
 
 **Goal**: channel and key pressure of heard tracks reach the synthesiser at their time on their track's channel.
 **Independent test**: `qt.fluidsynth.pressure_is_heard` through the Studio's loader with the stand-in library.
 
-- [ ] T005 [US1] In FluidSynthBackend::render (src/export/fluidsynth.cpp), queue ChannelPressure as kind 5 (value `b`, clamped 0..127) and PolyPressure as kind 6 (key `a`, value `b`, both clamped) on `channels[i]`, ranked with the controls; send them with api.channelPressure / api.keyPressure; update the Ev comment
-- [ ] T006 [US1] Core case in tests/core_standalone/fluidsynth_check.cpp: a song with channel pressure 0 at bar 2 and key pressure on a held key reaches the mock with the right channel, key, value and frame, also for a track moved to a channel of its own (MG-3544) and not for a muted track, and also from a heard track without notes; the planted player PF-1 (a copy of the old switch) makes 0 calls; a song without pressure makes 0 pressure calls and the same other calls (FR-004)
-- [ ] T007 [US1] Core case in the same file: the table without either pressure call is refused by missing() naming `fluid_synth_channel_pressure` / `fluid_synth_key_pressure`; PF-2 (a missing() that skips them) accepts it and the test shows the difference; the Studio's announced fallback for a refused library is the shared path already tested by everyFallbackCauseHasItsOwnReason
-- [ ] T008 [US1] Qt test `pressureIsHeard` in tests/qt/test_fluidsynth_loader.cpp: resolveBackend with MG_FAKE_FLUIDSYNTH and an approved test SoundFont; bar-2 RMS (after its first 10 ms) at least 6 dB below bar 1 and below the song without pressure; PF-1 on this path is the song with its pressure events taken out (what today's player plays) and the real render must differ from it by at least 6 dB in bar 2; a second song with key pressure 0 on its held key drops the same way; register `qt.fluidsynth.pressure_is_heard` in tests/fluidsynth/CMakeLists.txt beside qt.fluidsynth.non_ascii_soundfont_path (RUN_SERIAL, offscreen environment)
-- [ ] T009 [US1] Keep tests/unit/test_fluidsynth_backend.cpp:67-72 true (the required count only grows) and read every user of FluidApi (grep `FluidApi`, `bindFluidApi`, `requiredFluidSymbols`) for code that lists the entries by hand
+- [X] T005 [US1] In FluidSynthBackend::render (src/export/fluidsynth.cpp), queue ChannelPressure as kind 5 (value `b`, clamped 0..127) and PolyPressure as kind 6 (key `a`, value `b`, both clamped) on `channels[i]`, ranked with the controls; send them with api.channelPressure / api.keyPressure; update the Ev comment
+- [X] T006 [US1] Core case in tests/core_standalone/fluidsynth_check.cpp: a song with channel pressure 0 at bar 2 and key pressure on a held key reaches the mock with the right channel, key, value and frame, also for a track moved to a channel of its own (MG-3544) and not for a muted track, and also from a heard track without notes; the planted player PF-1 (a copy of the old switch) makes 0 calls; a song without pressure makes 0 pressure calls and the same other calls (FR-004)
+- [X] T007 [US1] Core case in the same file: the table without either pressure call is refused by missing() naming `fluid_synth_channel_pressure` / `fluid_synth_key_pressure`; PF-2 (a missing() that skips them) accepts it and the test shows the difference; the Studio's announced fallback for a refused library is the shared path already tested by everyFallbackCauseHasItsOwnReason
+- [X] T008 [US1] Qt test `pressureIsHeard` in tests/qt/test_fluidsynth_loader.cpp: resolveBackend with MG_FAKE_FLUIDSYNTH and an approved test SoundFont; bar-2 RMS (after its first 10 ms) at least 6 dB below bar 1 and below the song without pressure; PF-1 on this path is the song with its pressure events taken out (what today's player plays) and the real render must differ from it by at least 6 dB in bar 2; a second song with key pressure 0 on its held key drops the same way; register `qt.fluidsynth.pressure_is_heard` in tests/fluidsynth/CMakeLists.txt beside qt.fluidsynth.non_ascii_soundfont_path (RUN_SERIAL, offscreen environment)
+- [X] T009 [US1] Keep tests/unit/test_fluidsynth_backend.cpp:67-72 true (the required count only grows) and read every user of FluidApi (grep `FluidApi`, `bindFluidApi`, `requiredFluidSymbols`) for code that lists the entries by hand
 
 ## Phase 4: User Story 2 - analyze shows the expression counts (P1)
 
 **Goal**: `midigenesis analyze` is tested on the guide's MPE example and a plain song.
 **Independent test**: `cli.analyze_expression`.
 
-- [ ] T010 [US2] First run the gated base programs once on the guide's example (project and `.mid`) and record the output in research.md; then tests/cli/analyze_expression.cmake: write the guide's example (docs/mgl/README.md "Pressure and MPE") to WORK, `mgl compile --out plan.mid --project plan.mgproj`, `analyze plan.mgproj` and `analyze plan.mid`; read `expression` with string(JSON): channelPressure 3, polyPressure 0, one zone {channel 1, voices 2, notes 2, bends 2, timbre 1, pressure 3}; a plain song has no `expression`; PF-3 removes `expression` from the real output and the same checks must fail; register `cli.analyze_expression` in tests/cli/CMakeLists.txt
+- [X] T010 [US2] First run the gated base programs once on the guide's example (project and `.mid`) and record the output in research.md; then tests/cli/analyze_expression.cmake: write the guide's example (docs/mgl/README.md "Pressure and MPE") to WORK, `mgl compile --out plan.mid --project plan.mgproj`, `analyze plan.mgproj` and `analyze plan.mid`; read `expression` with string(JSON): channelPressure 3, polyPressure 0, one zone {channel 1, voices 2, notes 2, bends 2, timbre 1, pressure 3}; a plain song has no `expression`; PF-3 removes `expression` from the real output and the same checks must fail; register `cli.analyze_expression` in tests/cli/CMakeLists.txt
 
 ## Phase 5: Polish
 
-- [ ] T011 [P] docs/mgl/README.md "Pressure and MPE": the FluidSynth sound plays pressure; the oscillator plays notes only; the example block stays byte for byte (mgl_pressure_check reads it)
+- [X] T011 [P] docs/mgl/README.md "Pressure and MPE": the FluidSynth sound plays pressure; the oscillator plays notes only; the example block stays byte for byte (mgl_pressure_check reads it)
 - [ ] T012 Converge table (each FR, SC and AC with file:line or the test, or the gap)
 - [ ] T013 Run the regex above on the second shared build (`ctest -N` first) and record the result
 
