@@ -398,6 +398,29 @@ int cmdHistory(Ctx& c, const Args& a) {
     return kExitOk;
 }
 
+// ---------------- history check (MG-4050) ----------------
+// Findings of the full history check (the version graph, each version's content and commit record) as problem lines.
+// Codes the survey found on songs that open and save today are remarks, not damage, and are left out
+// (specs/4050-mg-4050-validate-checks-history-graph/research.md R1).
+const std::set<std::string>& historyRemarkCodes() {
+    static const std::set<std::string> remarks = {};
+    return remarks;
+}
+
+std::vector<std::string> historyProblems(WorkspaceService& svc) {
+    std::vector<std::string> out;
+    auto rep = svc.verifyGraph(true);
+    if (!rep.ok()) {
+        out.push_back("history: " + rep.error().code + ": " + rep.error().message);
+        return out;
+    }
+    for (const auto& f : rep.value().findings) {
+        if (historyRemarkCodes().count(f.code)) continue;
+        out.push_back("history: " + f.code + (f.subject.empty() ? std::string() : " " + f.subject) + (f.detail.empty() ? std::string() : ": " + f.detail));
+    }
+    return out;
+}
+
 // ---------------- candidates (MG-4186) ----------------
 // The branch's kept candidates (number, id, state, source, tool), then each damaged kept record (number, id, code, words).
 // Read-only; exit 0 when the list was read.
@@ -540,6 +563,8 @@ int cmdValidate(Ctx& c, const Args& a) {
             }
         }
     }
+    if (svc.ok())  // MG-4050: damage in the history graph and the commit records
+        for (auto& p : historyProblems(svc.value())) problems.push_back(std::move(p));
     const bool clean = problems.empty();
     if (c.json) {
         Json j = Json::object();
@@ -958,10 +983,35 @@ Result<std::uint64_t> minFreeFrom(const Args& a) {
     }
 }
 
-IntegrityState guardIntegrity(SqliteWorkspaceStore& store) {
+// MG-4050: the write guard's facts: the database's integrity plus the history check, with the problems found.
+struct GuardFacts {
+    IntegrityState integrity = IntegrityState::Unknown;
+    std::vector<std::string> problems;
+};
+
+GuardFacts guardFacts(SqliteWorkspaceStore& store) {
+    GuardFacts g;
     auto problems = store.integrityProblems();
-    if (!problems.ok()) return IntegrityState::Unknown;
-    return problems->empty() ? IntegrityState::Ok : IntegrityState::Problems;
+    if (!problems.ok()) return g;
+    g.problems = problems.value();
+    auto svc = WorkspaceService::open(store);
+    if (svc.ok()) {
+        auto history = historyProblems(svc.value());
+        g.problems.insert(g.problems.end(), history.begin(), history.end());
+    }
+    g.integrity = g.problems.empty() ? IntegrityState::Ok : IntegrityState::Problems;
+    return g;
+}
+
+// The guard's recheck; a refusal for damage names the first problem, the count and the ways to get the music out.
+Status guardRecheck(HealthGuardedStore& guard, SqliteWorkspaceStore& store) {
+    const GuardFacts g = guardFacts(store);
+    auto st = guard.recheck(g.integrity);
+    if (st.ok() || g.problems.empty() || st.error().code != "ws.health.corrupt") return st;
+    return Status::fail(st.error().code, st.error().message + "; first problem: " + g.problems.front() + "; " + std::to_string(g.problems.size()) +
+                                             " problem(s) in all. The song still opens read-only (info, history, export --revision R); export an "
+                                             "intact version, or restore a backup into a new folder (midigenesis_ws restore BACKUP --into NEWDIR; "
+                                             "in the studio File > Restore Backup as New Workspace)");
 }
 
 Result<std::unique_ptr<HealthGuardedStore>> guardedStore(SqliteWorkspaceStore& store, const std::string& dir, const Args& a) {
@@ -997,6 +1047,13 @@ int cmdHealth(Ctx& c, const Args& a) {
         }
         auto s = WorkspaceService::open(*store.value());
         if (s.ok()) svc.emplace(std::move(s).take());
+    }
+    if (svc) {  // MG-4050: damage in the history stops saving like any other integrity problem
+        auto history = historyProblems(*svc);
+        if (!history.empty()) {
+            facts.integrity = IntegrityState::Problems;
+            facts.problems.insert(facts.problems.end(), history.begin(), history.end());
+        }
     }
     auto probe = probeLock(dir);
     std::error_code ec;
@@ -1194,7 +1251,7 @@ int cmdReimport(Ctx& c, const Args& a) {
     auto g = guardedStore(*opened->store, dir, a);
     if (!g.ok()) return refuse(c, g.error(), kExitUsage);
     auto guard = std::move(g).take();
-    if (auto refusal = guard->recheck(guardIntegrity(*opened->store)); !refusal.ok()) return refuse(c, refusal.error());
+    if (auto refusal = guardRecheck(*guard, *opened->store); !refusal.ok()) return refuse(c, refusal.error());
     auto svc = WorkspaceService::open(*guard);
     if (!svc.ok()) return refuse(c, svc.error());
     auto r = reimportMidi(svc.value(), file, a.get("branch", "main"), hostActor(Host::Cli));
@@ -1282,7 +1339,7 @@ int cmdReference(Ctx& c, const Args& a) {
     auto g = guardedStore(*opened->store, dir, a);
     if (!g.ok()) return refuse(c, g.error(), kExitUsage);
     auto guard = std::move(g).take();
-    if (auto refusal = guard->recheck(guardIntegrity(*opened->store)); !refusal.ok()) return refuse(c, refusal.error());
+    if (auto refusal = guardRecheck(*guard, *opened->store); !refusal.ok()) return refuse(c, refusal.error());
     auto svc = WorkspaceService::open(*guard);
     if (!svc.ok()) return refuse(c, svc.error());
     auto r = declareReferenceLicence(svc.value(), branch, a.get("base"), d, hostActor(Host::Cli));
@@ -1639,7 +1696,7 @@ Result<std::unique_ptr<AlbumSession>> openAlbumSession(const std::string& dir, b
         auto g = guardedStore(*s->opened.store, dir, a);
         if (!g.ok()) return g.error();
         s->guard = std::move(g).take();
-        if (auto refusal = s->guard->recheck(guardIntegrity(*s->opened.store)); !refusal.ok()) return refusal.error();
+        if (auto refusal = guardRecheck(*s->guard, *s->opened.store); !refusal.ok()) return refusal.error();
         target = s->guard.get();
     } else {
         auto o = openReadOnly(dir);
@@ -2117,7 +2174,7 @@ int cmdCompose(Ctx& c, const Args& a) {
     auto g = guardedStore(*opened->store, dir, a);
     if (!g.ok()) return refuse(c, g.error(), kExitUsage);
     auto guard = std::move(g).take();
-    if (auto refusal = guard->recheck(guardIntegrity(*opened->store)); !refusal.ok()) return refuse(c, refusal.error());
+    if (auto refusal = guardRecheck(*guard, *opened->store); !refusal.ok()) return refuse(c, refusal.error());
     auto svc = WorkspaceService::open(*guard);
     if (!svc.ok()) return refuse(c, svc.error());
     auto mainBefore = svc->snapshot("main");
@@ -2233,7 +2290,7 @@ int cmdMergeOrPromote(Ctx& c, const Args& a, bool promote) {
         auto g = guardedStore(*opened.store, dir, a);
         if (!g.ok()) return refuse(c, g.error(), kExitUsage);
         guard = std::move(g).take();
-        if (auto refusal = guard->recheck(guardIntegrity(*opened.store)); !refusal.ok()) return refuse(c, refusal.error());
+        if (auto refusal = guardRecheck(*guard, *opened.store); !refusal.ok()) return refuse(c, refusal.error());
         target = guard.get();
     } else {
         auto o = openReadOnly(dir);
@@ -2350,7 +2407,7 @@ int cmdCommand(Ctx& c, const Args& a, std::istream& in) {
         auto g = guardedStore(*opened.store, dir, a);
         if (!g.ok()) return refuse(c, g.error(), kExitUsage);
         guard = std::move(g).take();
-        if (auto refusal = guard->recheck(guardIntegrity(*opened.store)); !refusal.ok()) return refuse(c, refusal.error());
+        if (auto refusal = guardRecheck(*guard, *opened.store); !refusal.ok()) return refuse(c, refusal.error());
         target = guard.get();
     } else {
         auto o = openReadOnly(dir);
