@@ -46,7 +46,7 @@ struct Meter {
 
 struct SongBrief {
     std::string prompt;  // free text, may be empty
-    std::optional<std::string> genre;  // gen::genrePresets() id (case-insensitive)
+    std::optional<std::string> genre;  // MG-4135: a gen::genreProfileIds() id (case-insensitive)
     std::optional<std::string> mood;
     std::optional<double> tempo;            // BPM 20..300
     std::optional<Meter> meter;             // 1..32 / 1,2,4,8,16,32

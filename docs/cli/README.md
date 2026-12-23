@@ -4291,6 +4291,9 @@ describes one in words (or names an `mg.composer.brief/1` file): genre, tempo, k
 the options above win over it. What to expect:
 
 - A brief without a metre takes the metre of its genre, so a jig runs in 6/8.
+- The `genre` field of a brief file takes any style that `midigenesis presets` lists (letter case does not matter), and so
+  do `generate --preset` with a brief option and the studio's brief. Any other style is refused with the list of styles
+  ("'polka-trance' is not a known genre profile; known: ...").
 - With `--preset` the preset replaces the genre only: tempo, key, metre, length and the instruments named in the text still
   count. What the text does not say is left to the preset, its form included.
 - `--tempo` together with a stated length changes the number of bars, so that the song keeps the length.
