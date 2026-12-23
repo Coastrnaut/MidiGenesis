@@ -1,6 +1,6 @@
 # Research: MG-4165
 
-## R1 What the code does today (read 2026-12-22, fix/recheck-studio-2 at a995756655)
+## R1 What the code does today (read 2026-12-22, main at ddf6e82066; same lines on fix/recheck-studio-2)
 
 - ai_connection.cpp:478-492 `bindContextActions`: `peek(StudioComposeClaude)`; no provider -> `setProviderSeam({}, {}, {},
   false)`, reason dropped; else a seam that calls `contextReply`.

@@ -3,7 +3,7 @@
 **Input**: specs/4165-mg-4165-local-model-in-context-actions/ (spec.md, plan.md, research.md, data-model.md,
 contracts/context-route.md, quickstart.md)
 **Tests**: requested (FR-008: the window test the person's way, with a planted fault). Tests before code.
-**Branch**: fix/recheck-studio-2 (slot 7). Builds go through the build token; the probe needs one build.
+**Branch**: fix/mg-4165-local-context from main (slot 7). Builds go through the build token; the probe needs one build.
 
 ## Phase 1: Setup
 

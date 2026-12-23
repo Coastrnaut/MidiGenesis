@@ -1,7 +1,7 @@
 # Specification Analysis Report: MG-4165
 
 Artifacts: spec.md, plan.md, tasks.md (with research.md, data-model.md, contracts/context-route.md, quickstart.md),
-constitution 3.1.0. Read-only analysis, 2026-12-22, fix/recheck-studio-2.
+constitution 3.1.0. Read-only analysis, 2026-12-22, fix/mg-4165-local-context.
 
 ## Findings
 

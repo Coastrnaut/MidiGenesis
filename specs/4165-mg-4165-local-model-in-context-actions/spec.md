@@ -1,6 +1,6 @@
 # Feature Specification: Vary, Regenerate and Revise can use a connected local model (MG-4165)
 
-**Feature Branch**: `fix/recheck-studio-2`
+**Feature Branch**: `fix/mg-4165-local-context` (from main; MG-4048 is on main)
 **Created**: 2026-12-22
 **Status**: Draft
 **Input**: Ledger MG-4165 (dependency MG-4048). Scope: "bindContextActions binds only the Claude route, so with a connected

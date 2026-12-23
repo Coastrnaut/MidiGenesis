@@ -1,6 +1,6 @@
 # Implementation Plan: Vary, Regenerate and Revise can use a connected local model (MG-4165)
 
-**Branch**: `fix/recheck-studio-2` | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
+**Branch**: `fix/mg-4165-local-context` (from main; MG-4048 is on main) | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
 **Input**: specs/4165-mg-4165-local-model-in-context-actions/spec.md; dependency MG-4048 (on main since batch P).
 
 ## Summary
