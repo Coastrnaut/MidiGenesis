@@ -25,8 +25,8 @@ stop to ask).
   main. A damaged song still opens on the newest intact version of main (MG-4049), unchanged.
 - Q: Is a song opened into a window that already shows a song a door of this feature? → A: Amended after the red run
   (2026-12-23): not today. The window refuses it before the song is looked at ("a workspace is already attached"), so
-  nothing is opened or written and no question is due. Opening another song from a window that shows one belongs to MG-4349 (its question about the
-  song in the window); once that path opens a second song, it goes through the same attach and is asked the same way.
+  nothing is opened or written and no question is due. Opening another song from a window that shows one belongs to
+  MG-4349 (its question about the song in the window); once that path opens a second song, it goes through the same attach and is asked the same way.
 - Q: Is the question asked in a window made without the question on (the smoke test, tests that do not turn it on)? →
   A: No: as MG-346 decided, such a window recovers without asking (Recover only records recovery marks); the window
   the program starts (outside the smoke test) always has it on, whichever door is used later.
@@ -182,7 +182,8 @@ song again.
   after a normal close and after Recover alike, and the status MUST name that branch, and how to get back to main, when
   it is not main.
 - **FR-007**: The order with MG-4349 MUST be: first its question about the unsaved song in the window, then the open with
-  the recovery question; a Cancel in either opens nothing and writes nothing.
+  the recovery question. Cancel in MG-4349's question, or in the check while the song opens, opens nothing and writes nothing.
+  The recovery question has no Cancel (FR-003).
 - **FR-008**: The acceptance tests MUST go the person's way: the studio window offscreen with the question on, song folders
   made by the test, a stop made without the close sequence; one planted fault per acceptance part.
 
@@ -207,7 +208,8 @@ song again.
   song) ask the recovery question exactly once.
 - **SC-002**: After Open read-only (and after Escape), the song file is byte-identical in 2 of 2 tries, and the question
   is asked again at the next open.
-- **SC-003**: 2 of 2 New Song ways (the quick start, the AI song), each gone with its own buttons, leave the new song with backups scheduled and the after-open steps taken.
+- **SC-003**: 2 of 2 New Song ways (the quick start, the AI song), each gone with its own buttons,
+  leave the new song with backups scheduled and the after-open steps taken.
 - **SC-004**: After a normal close on a draft branch, 0 recovery questions at the next open, and the plan text left there
   is offered in 1 of 1 tries; a newer checkpoint written from outside the window on another branch leaves the song on
   main in 1 of 1 tries.

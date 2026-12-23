@@ -207,7 +207,8 @@ When the last session of a song did not close normally, the studio checks it bef
 - **Export...** saves a copy of the song as a `.mgproj` file and then shows the song without changing it. An existing file
   is never overwritten; when nothing could be written, the window says why.
 
-The question comes for the branch you were on when the studio stopped.
+The question comes whichever way you open the song, at the start or from the recent songs, and for the branch you were on when
+the studio stopped.
 Recovery is tested by stopping the process abruptly (killing it), not with a real power cut.
 
 Classic `.mgproj` projects use a recovery journal instead: on start the studio asks *A recovery journal was found.
