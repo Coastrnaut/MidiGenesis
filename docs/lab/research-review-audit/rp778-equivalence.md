@@ -69,7 +69,7 @@ in both languages on 2026-12-10, after the frozen build. Test: the old analysis 
 equal, files equal. E51, whole split: 1,022 of 1,022, files equal. E04: 500 of 500, file equal.
 
 **The planted differences were all reported** (values that differ in the result): E04 25, E17 14, E17 seam table 3, E44 17, E50 16,
-E51 10. *My first E17 plant did not show in the result:* it hit main-04, which is outside the scored songs. I moved it to a scored
+E51 10. The counts of E04 and E51 include the 2 and 4 Wilson limits above. *My first E17 plant did not show in the result:* it hit main-04, which is outside the scored songs. I moved it to a scored
 song and ran it again. The run with the plant in the wrong song is not counted as a check.
 
 **Kappa in E51.** The planted labels reached the three open branches: no pairs (undefined on both sides), expected agreement
