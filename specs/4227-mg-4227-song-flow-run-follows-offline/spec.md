@@ -16,6 +16,19 @@ so its later sends go on. Lead additions: a second layer where every studio prov
 right before each send (MG-2335's live source), so a path nobody thought of still sends nothing while Offline; and a plain message
 that Offline stopped the run, with the results that arrived kept.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: When a studio factory run's send is refused net.offline, does the run stop there or go on refusing each later send? → A: Each
+  later send is refused net.offline before any program starts; the factory runner's existing handling of a refused send decides
+  what follows, and nothing refused is resent by itself when networking is on again (FR-006).
+- Q: What happens to the results that arrived before Offline stopped a run? → A: They stay as they are today after a cancel:
+  stored proposals stay pending until the person approves or rejects them; nothing is applied by itself (FR-002, FR-004).
+- Q: Must a network change written by another window (no signal in this window) end a running song flow run? → A: Not in
+  layer 1, which follows this window's Models panel as MG-4105 does; layer 2's check before each send refuses every request of
+  such a run, so nothing is sent (FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Offline ends the song flow's running generation (Priority: P1)
@@ -80,7 +93,9 @@ is refused net.offline and the stand-in is never started.
 - A run that started with no provider (offline generation) is not affected.
 - A run that ended before the change is not affected; the next run reads the new settings.
 - The stopped request ends as cancelled (uncertain, may be charged); it is never resent or offered again (MG-585).
-- A factory call already running when Offline is chosen ends at its own end; only later sends are refused.
+- A factory call already running when Offline is chosen ends at its own end; only later sends are refused, and a refused send is
+  never resent by itself.
+- A network change written by another window does not end a song flow run by itself; layer 2 refuses each of its later requests.
 - Consent is unchanged: a grant stays as it was.
 - The headless studio host has no Offline switch in a window; it is named, not changed.
 - User Story 2 needs MG-2335's live source; until that branch is merged, User Stories 1 and 3 are in effect alone.
