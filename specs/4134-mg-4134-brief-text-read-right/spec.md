@@ -82,7 +82,8 @@ A musician types "120 bpm, no, 126". The song is at 126 BPM.
 
 **Acceptance Scenarios**:
 
-1. **Given** "Funk at 100 BPM with 1/16 hats", **When** planned, **Then** 4/4 at 100 BPM.
+1. **Given** "Funk at 100 BPM with 1/16 hats", **When** planned, **Then** 4/4 at 100 BPM. (Planted: MG-3952's "every fraction counts";
+   the row fails.)
 
 ### User Story 5 - Stored briefs replay unchanged (Priority: P1)
 
@@ -104,7 +105,8 @@ The contract page of the adherence check names the present key rule.
 
 1. **Given** the page docs/lab/engineering/rounds/round6/contracts/adherence.md, **When** read beside the code, **Then** its key-evidence rule
    names `tonic_and_mode` for major and minor plan keys and `tonic_and_pitch_class_set` (tonic equal and scale set equal) for other modes,
-   and the statuses met, violated, ambiguous (a tie, or a third share under 0.05) and not_estimable.
+   and the statuses met, violated, ambiguous (a tie, or a third share under 0.05) and not_estimable. (Documentation only: no planted fault;
+   the page is read beside the code at converge.)
 
 ### Edge Cases
 
@@ -123,9 +125,9 @@ The contract page of the adherence check names the present key rule.
 ### Functional Requirements
 
 - **FR-001**: In a new request, a ones word (one to nine) followed by a space or a hyphen and a number from ten to ninety-nine in words,
-  directly before a tempo unit, MUST give the hundreds-and-rest tempo ("one forty BPM" = 140). Every earlier number-word form keeps its value.
-- **FR-002**: In a new request, an instrument word directly after "without", "no", "minus" or "except" (an article between allowed) MUST NOT
-  be a stated part, and the reading MUST add one line per refused instrument: "\"without drums\" is not understood: the text cannot leave a
+  directly before a tempo unit (one the tempo reader already reads: BPM, bpm, beats per minute, beats a minute), MUST give the hundreds-and-rest tempo ("one forty BPM" = 140). Every earlier number-word form keeps its value.
+- **FR-002**: In a new request, an instrument word directly after "without", "no", "minus" or "except" (one of "a", "an", "the", "any"
+  allowed between) MUST NOT be a stated part unless the same instrument is also asked for elsewhere in the text without a refusal, and the reading MUST add one line per refused instrument: "\"without drums\" is not understood: the text cannot leave a
   part out, so drums may still play". The line appears among `generate`'s conflict lines and in the read-back's `notes`.
 - **FR-003**: In a new request, a tempo followed by a correction word ("no", "sorry", "actually", "I mean", "make that", "or rather",
   "rather"), commas and spaces allowed around it, and then a number from 10 to 999 with or without a tempo unit, MUST take the corrected
@@ -134,7 +136,7 @@ The contract page of the adherence check names the present key rule.
 - **FR-004**: The studio's brief reader MUST use the command line's tempo rule for new requests, so both give the same tempo.
 - **FR-005**: These rules belong to the newest reading of MG-3948 and MG-3952 (the mark value 3); a stored brief without the mark, or with
   the mark 2, keeps the rules it was stored with. A new or changed text whose readings differ is marked; the note of an unmarked stored
-  brief names each difference.
+  brief names each difference in the wording of contracts/reading3.md §5.
 - **FR-006**: The adherence contract page MUST describe the key rule in use (User Story 6).
 - **FR-007**: Nothing is sent and no provider is contacted; the tempo field and the tempo option still win over the text.
 
@@ -152,6 +154,7 @@ The contract page of the adherence check names the present key rule.
 - **SC-002**: 0 of the refusal rows state the refused part, and each gives exactly one line naming it.
 - **SC-003**: All correction rows give the corrected tempo; the planted "first wins" fails at least two rows.
 - **SC-004**: Command line and studio give the same tempo for 20 of 20 made-up requests.
+- **SC-006**: Each of AC-1..AC-3 has a check on the person's way (`midigenesis generate` with its read-back), each with its planted fault.
 - **SC-005**: 0 of the recorded plan and MIDI hashes of the existing request checks change; stored briefs replay byte for byte.
 
 ## Assumptions
