@@ -1879,6 +1879,8 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_dmg_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # The progress window appears after 500 ms: these two depend on time and run alone.
+    set_tests_properties(backlog.mg4049.ac08_check_shows_progress test_mg4049_damaged_song_guard PROPERTIES RUN_SERIAL TRUE)
     # MG-4350: the recovery question and the after-open steps from every door (tests/gui/test_mg4350_recovery_every_door.cpp,
     # offscreen; song folders in a temporary directory; the question answered by a timer with Open read-only or Escape).
     foreach(_door "backlog.mg4350.ac01_start_with_song_asked;startupWorkspace"
