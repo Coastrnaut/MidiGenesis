@@ -1,10 +1,15 @@
 # Start sheet for the song-format comparisons X3 and X4
 
-Written 2026-12-23 (EST), group R113. Nothing was sent, no dry run was made. Values were read in the plan files, the frozen protocol and the code of 5a4c65af3e.
+Written 2026-12-23 (EST), group R113. Nothing was sent. Values were read in the plan files, the frozen protocol and the code of 5a4c65af3e.
 
-**Answer: the owner's yes is enough as permission, but not enough to start.** Before the first song research must date the addendum (step 5) and settle part 4. The script that builds the result table doesn't exist yet.
+**State on 2026-12-23, 13:25 EST: approved and prepared; it starts on Thursday 24 December, 16:00 EST at the earliest, after Music's songs.**
+- The owner said yes on 23 December, about 13:19 EST: "yes to all as recommended" (question 2 of `owner-yes-no-1223.md`).
+- Steps 1 to 4 were rehearsed at 13:20 EST in `research-r/x34-rehearsal-1223`: all files unchanged, no key, Claude Code 2.1.355, the four plan hashes and the order as below, "nothing was sent".
+- Step 5 is done: the addendum is dated 13:21 EST, with the hashes of the two table scripts. The file is now b398563f59dc593e1fb16ab4dff512d5c685684d76e878955b3326aaaf086e86 (977 lines).
+- The X3 plans were compared with the ones approved for 954f71a85c: only the model, the version of Claude Code and the label made from them differ.
+- **Left for Thursday:** steps 1 to 4 again, because the version can change until then, then step 6.
 
-`L…` is a line of the protocol `steer-dialogue/research-x-plans.frozen.md` (d47fdcf8…). From L756 on it is a line of `research-r/xplans/x34-version-5.6-2026-12-22.md` (6ba76f1c…): the same text plus the dated addenda.
+`L…` is a line of the protocol `steer-dialogue/research-x-plans.frozen.md` (d47fdcf8…). From L756 on it is a line of `research-r/xplans/x34-version-5.6-2026-12-22.md` (b398563f…; before the last addendum 6ba76f1c…): the same text plus the dated addenda.
 
 ## 1. What the owner says yes to
 1. 76 songs are sent once each: X3 has 24 funk and 12 industrial songs, X4 has 20 funk ideas written with each of two format sheets.
@@ -43,7 +48,7 @@ cd $R4; $B factory interleave $X4 --dry-run
 | X4 CHART 2 | 20, 30 | b77df471f2473ff71b05ee993c8b085f8d4673af4b074b2ba8a0f0d732b1f85d |
 | X4 CHART 3 | 20, 30 | 1fdc35ccffe499095e309811280df171b9a59237cf87b3d7158cc82295c49b88 |
 
-**Step 5. Addendum.** Research pastes this at the end of `x34-version-5.6-2026-12-22.md` (after L960), fills in the time and notes the file's new hash. The frozen file is not touched, so no plan hash changes.
+**Step 5. Addendum: done on 2026-12-23, 13:21 EST; not to be repeated.** The text in the file also has the dates, a line on rulings 263 and 264, and the script hashes. The instruction was: research pastes this at the end of `x34-version-5.6-2026-12-22.md` (after L960), fills in the time and notes the file's new hash. The frozen file is not touched, so no plan hash changes.
 
 > **Addendum, [date, time] EST: X3 and X4 on the gated build 5a4c65af3e (research).** Written before any song of these plans was sent; it holds for every arm. Plan hashes, order and caps: `x3-x4-start-sheet.md`, step 4.
 > **Version and model.** The approval of 18 December 2026 and L357 and L569 name Claude Code 2.1.332 and Opus 5.5. Decision 314 of 19 December 2026 replaced the version: it is not fixed, it is recorded per song. Decision 354 of
@@ -108,7 +113,7 @@ The first line that fits decides. "No" means: not accepted, stays in the denomin
 - **Check, for new and archived replies:** `$S/bin/midigenesis_ws.exe studio chart check FILE --dialect funk --json` (or industrial), field `accepted`. (Corrected 2026-12-23: `midigenesis.exe` has no `studio` command. The exports use `midigenesis.exe`, 210ecea6….) The 36 archived replies are in `f-programme/parity400b/parity-400.songs/<genre>/<song>/attempt-1/reply.txt`.
 
 **Missing:**
-1. Done: `x34_checks.py` (d3c288b7…) and `x34_tables.py` (bb411b69…), see `x34-tables-script.md`. Both hashes go into the addendum.
+1. Done: `x34_checks.py` (d3c288b7…) and `x34_tables.py` (bb411b69…), see `x34-tables-script.md`. Both hashes are in the addendum.
 2. Settled in ruling 263: an "export error" in X4 (L732) is `factory.build.failed` or `factory.build.nothing_written` from `factory post`, or any export message with the severity "error". The judge's reasons don't count.
 3. `factory record from-cell` for X4 needs `--pool x4-pool.json` and copies of `x4-chart2.json` and `x4-chart3.json` in `runs/`. It can't read X3's stored ideas (MG-4228 is open); X3 needs only the check.
 
