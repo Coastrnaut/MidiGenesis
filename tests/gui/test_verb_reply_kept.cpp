@@ -929,7 +929,11 @@ void TestVerbReplyKept::draftLineKeepsTheFirstSong() {
         return s.str();
     };
     QTemporaryDir tmp;
-    Song s;
+    struct {  // no song yet: a song that holds notes of an AI refuses the writer's song (ws.service.ai_notes_protected)
+        ws::MemoryWorkspaceStore store;
+        std::optional<ws::WorkspaceService> svc;
+    } s;
+    s.svc.emplace(ws::WorkspaceService::create(s.store, "draft-line").take());
     Api api(tmp.path(), {answer(proofE("brief_industrial.json")), answer(proofE("write_industrial_error.txt")), answer("no repair here")});
     ProofEPanel panel(*s.svc);
     QStringList asked;
