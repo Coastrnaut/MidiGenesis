@@ -112,6 +112,8 @@ drum track. A track named "percussion" on channel 10 comes back as percussion.
   name; it may still pick another track.
 - An empty lane (MG-3581) keeps its own reading.
 - A name that says "other" gives the role other.
+- An empty name, or a name with letters outside A to Z (for example "Bäss"), says nothing.
+- A damaged file that the person opens anyway (MG-1604) is read with the same reading.
 
 ## Requirements *(mandatory)*
 
@@ -120,17 +122,18 @@ drum track. A track named "percussion" on channel 10 comes back as percussion.
 - **FR-001**: The import MUST have two role readings named by version: `program_v1`, today's reading (song mark, else
   channel and instrument), and `names_v2` (song mark, else the role the track name says, else today's reading).
 - **FR-002**: `program_v1` MUST be the reading of every reader unless it names `names_v2`. Only the studio window's
-  File > Import MIDI names `names_v2`.
-- **FR-003**: Under `names_v2` a track name MUST say a role exactly when, ignoring case and spaces at either end, it is a
-  role name, alone or followed by one space, `_` or `-` and 1 to 3 digits.
-- **FR-004**: A song mark MUST win over the name, without a remark.
+  own import command names `names_v2`: File > Import MIDI, and the Develop idea panel's import, which uses that command.
+- **FR-003**: Under `names_v2` the name of the file track (as the file writes it, before the import adds " chN") MUST say
+  a role exactly when, ignoring the case of the letters A to Z and spaces and tabs at either end, it is a role name,
+  alone or followed by one space, `_` or `-` and 1 to 3 digits 0 to 9, and nothing else.
+- **FR-004**: A song mark MUST win over the name, without a remark; such a track is not in the list of FR-006.
 - **FR-005**: On channel 10, only a name that says drums or percussion MUST be used; any other name MUST leave the track
   as today's reading gives it.
-- **FR-006**: The import MUST keep the list of tracks whose role came from their name (empty under `program_v1`), for
-  the import message and for MG-3974.
+- **FR-006**: The import MUST keep the list of song tracks whose role came from their name, in the order the tracks are
+  created (empty under `program_v1`), for the import message and for MG-3974.
 - **FR-007**: The studio window's import message MUST add, only when that list is not empty, the sentence
-  " Roles from track names: <track> (<role>), ...." naming those tracks in track order with their roles; otherwise the
-  message is today's.
+  " Roles from track names: <track> (<role>), ...." naming those tracks in track order with their roles, each track by the name the
+  song shows for it; otherwise the message is today's.
 - **FR-008**: Under `names_v2`, the assignment of a bass by register MUST NOT change a track whose role came from its
   name.
 - **FR-009**: With `program_v1`, or with `names_v2` when no name says a role, the song and the report MUST be byte for

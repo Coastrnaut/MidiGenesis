@@ -18,7 +18,7 @@
 
 ## Name rule
 
-`roleNamedByTrackName(name)`: trim spaces (U+0020 and tab) at both ends; lower-case ASCII letters; if the result is a role
+`roleNamedByTrackName(name)`: trim spaces (U+0020) and tabs at both ends; lower-case the letters A to Z (no other character is changed); if the result is a role
 name, that role; else if it is a role name followed by exactly one of ` `, `_`, `-` and then 1 to 3 ASCII digits and
 nothing else, that role; else none.
 
