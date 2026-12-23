@@ -27,7 +27,7 @@ The error message names the entry (relative path, hidden names replaced) only, n
 | valid UTF-8 text, with or without byte order mark, no control characters but tab, line ends, form feed, bell, backspace, escape | read |
 | UTF-16 text with byte order mark, or without one when its zero bytes show the byte order | read |
 | standard MIDI file (`MThd`), WAV (`RIFF`...`WAVE`) | read as bytes, also with the zero bytes left out; and each MIDI text and system-exclusive event and each WAV field by itself |
-| stored zip | every entry by this same table (at most 8 levels), every entry name, the bytes between the entries, and the zip's comment by itself |
+| stored zip | every entry by this same table (at most 8 levels), every entry name, the bytes between the entries (the letters `PK` that start each record left out), and the zip's comment by itself |
 | zip whose structure is damaged, that holds data its own list does not name, or that has a compressed, encrypted or zip64 entry; gzip, compress, zstd, xz, bzip2, lz4, lzip, lzop, 7z, rar, cab, tar; any file with the name ending of a compressed format | `compressed` |
 | 8-bit text that is not UTF-8 | searched, and `encoding` |
 | anything else | searched as bytes, and `format` |

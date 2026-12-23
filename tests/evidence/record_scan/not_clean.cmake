@@ -444,8 +444,16 @@ elseif(MODE STREQUAL "length_bytes")
     endif()
     string(REGEX REPLACE "(..)" "\\1 " hex "${hex}")
     write_hex("${R}/comment.zip" "50 4b 05 06 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 46 00 ${hex}")
+    # a stored zip with one empty entry whose comment ends in the account name, directly before the letters PK
+    file(WRITE "${WORK}/part.txt" "by plantedacct")
+    file(READ "${WORK}/part.txt" hex HEX)
+    string(REGEX REPLACE "(..)" "\\1 " hex "${hex}")
+    set(zeros16 "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00")
+    write_hex("${R}/entry.zip" "50 4b 03 04 14 00 ${zeros16} 00 00 00 00 05 00 00 00 61 2e 74 78 74
+        50 4b 01 02 14 00 14 00 ${zeros16} 00 00 00 00 05 00 00 00 0e 00 00 00 00 00 00 00 00 00 00 00 00 00 61 2e 74 78 74 ${hex}
+        50 4b 05 06 00 00 00 00 01 00 01 00 41 00 00 00 23 00 00 00 00 00")
     scan("${R}" ${NAMES})
-    expect("length bytes" 5 "path70.mid:1: absolute_path" "path200.mid:1: absolute_path" "name100.mid:1: personal" "id48.mid:1: request_id"
+    expect("length bytes" 5 "entry.zip:1: personal" "path70.mid:1: absolute_path" "path200.mid:1: absolute_path" "name100.mid:1: personal" "id48.mid:1: request_id"
            "sysex71.mid:1: absolute_path" "end30.mid:1: personal" "field.wav:1: personal" "comment.zip:1: absolute_path")
     scan("${WORK}/clean" ${NAMES})
     expect("a clean track name" 0)

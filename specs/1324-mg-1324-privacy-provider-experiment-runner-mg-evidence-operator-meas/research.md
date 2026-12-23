@@ -91,3 +91,5 @@
   finds every real event, also in a damaged file; a false start only searches some bytes twice.
 - WAV: each field of the file (and of a LIST in it) is searched by itself too, since the four letters of the next field's name
   can stand directly behind a text.
+- Zip records: each starts with the letters `PK`, which stand directly behind the comment of the entry before it, so they are
+  left out before the bytes between the entries are searched.
