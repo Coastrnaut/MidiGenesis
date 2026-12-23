@@ -90,6 +90,9 @@ takes are `replay` and `re_render`. Planted faults: a seed-2 take labelled `fres
 - A flow record without `takes` (made before this feature): status shows `takes_note` "recorded before takes"; the
   first regenerate records take 1 from the stored revision, then take 2 (Clarifications Q5).
 
+- A head edited by hand since the newest take, or a replay whose notes differ from the saved take: MG-3372 refuses
+  the regenerate unless the person accepts the new notes (drift); this feature does not overwrite them silently.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
