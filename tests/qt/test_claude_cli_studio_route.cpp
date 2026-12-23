@@ -99,6 +99,55 @@ bool holdsString(const QJsonValue& v, const QString& text) {
 class TestClaudeCliStudioRoute : public QObject {
     Q_OBJECT
 private slots:
+    // MG-4116 US1: a help that does not list a required flag refuses at Prepare (before the preview and consent) and at
+    // Send; the stand-in is never asked to send (no record is written; --help writes none).
+    void missingRequiredFlagRefusesPrepareAndSend() {
+        Rig r;
+        r.open();
+        const auto p = r.prepare();  // the full help: prepared
+        QVERIFY(!p.projectId.empty());
+        CliProgram lacking = r.program();
+        lacking.extraEnv["FAKE_CLAUDE_HELP"] = "no_flag:--no-session-persistence";
+        r.route->setProgram(lacking);
+        auto q = r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "make the chorus brighter");
+        QVERIFY(!q.ok());
+        QCOMPARE(QString::fromStdString(q.error().code), QString("cli.flags_missing"));
+        QVERIFY2(QString::fromStdString(q.error().message).contains("--no-session-persistence"), q.error().message.c_str());
+        const auto out = r.route->send(p, r.reading(10, 20));
+        QCOMPARE(QString::fromStdString(out.decision.code), QString("cli.flags_missing"));
+        QVERIFY(!QFile::exists(r.record()));
+    }
+    // MG-4116 (lead ruling 2026-12-23): an unreadable help is read once more; a stored help of the same program file and
+    // version confirms the flags; with neither, the send is refused naming the flags that could not be confirmed.
+    void unreadableHelpIsReadAgainThenStoredHelpConfirms() {
+        Rig r;
+        r.open();
+        const QString store = r.tmp.filePath("help-store");
+        CliProgram failing = r.program();
+        failing.helpStoreDir = store;
+        failing.extraEnv["FAKE_CLAUDE_HELP"] = "fail";
+        r.route->setProgram(failing);  // no stored help yet: refused, the flags named
+        auto q = r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi");
+        QVERIFY(!q.ok());
+        QVERIFY2(QString::fromStdString(q.error().message).contains("could not be confirmed") &&
+                     QString::fromStdString(q.error().message).contains("--strict-mcp-config"),
+                 q.error().message.c_str());
+        CliProgram once = r.program();  // fails once, answers the second time
+        once.extraEnv["FAKE_CLAUDE_HELP"] = "fail_once:" + r.tmp.filePath("failed-once").toStdString();
+        r.route->setProgram(once);
+        QVERIFY(r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi").ok());
+        CliProgram good = r.program();  // a full read stores the help of this file and version
+        good.helpStoreDir = store;
+        r.route->setProgram(good);
+        QVERIFY(!QDir(store).entryList(QDir::Files).isEmpty());
+        r.route->setProgram(failing);  // unreadable twice now, but the stored help confirms it
+        QVERIFY(r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi").ok());
+        CliProgram otherVersion = failing;  // a stored help of another version is not used
+        otherVersion.cliVersion = "0.0.1-fake (Claude Code fake)";
+        r.route->setProgram(otherVersion);
+        QVERIFY(!r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi").ok());
+        QVERIFY(!QFile::exists(r.record()));
+    }
     // MG-3592 SC-003 (reader L1): a secret term registered between Prepare and Send changes the bytes the invoker would
     // write; the hash of those bytes differs from the preview's, so the send is refused before the start.
     void transmittedBytesDifferFromPreviewRefused() {
