@@ -396,7 +396,7 @@ private:
             }
         }
         if (staged->applied.empty() && staged->conflicts.empty()) return true;  // nothing to write
-        bool complete = !staged->partial();
+        const bool complete = !staged->partial();
         // An older program's merge, only where no question is open anywhere: its answers are not told apart from what it left out.
         bool byOlder = withOlder_ && limited && target == Main && pick(2) && staged->conflicts.empty() && !complete;
         if (byOlder) {
