@@ -28,3 +28,14 @@
 ## Dependencies & Assumptions
 
 - [ ] CHK008 - Does the spec say that every test uses the planted stand-in only and that `claude` and live providers are never run? [Assumption, Spec §Assumptions]
+
+## Added 2026-12-23 (after an independent reader's findings)
+
+- [ ] CHK009 - Does the spec name every place that starts a factory run on Claude Code (command line, Run page, Ask view) and demand the same refusal before consent from each? [Completeness, Spec §FR-002, §US1 scenario 2]
+- [ ] CHK010 - Is it stated for how long the answer of a help holds, what counts as another program (file, launcher script) and what is asked again? [Clarity, Spec §FR-009, §Edge Cases]
+- [ ] CHK011 - Do the edge case of a kept answer and the edge case of a changed program file agree, with no wording left that lets an old answer serve a new file? [Consistency, Spec §Edge Cases, §Clarifications]
+- [ ] CHK012 - Is it stated what happens to the refused song, the run and the songs left when the program changes in the middle of a run? [Coverage, Spec §FR-010]
+- [ ] CHK013 - Does the rule for a call without any help report (refused, except for the caller that says openly that none was asked for) replace the older rule that CHK005 asks about, in spec, plan and data model alike? [Consistency, Spec §FR-008, plan §Design 2]
+- [ ] CHK014 - Is the behaviour of mg_real_run's tool loops without a confirmed `--max-turns` or `--resume` stated, with what the record says? [Completeness, Spec §FR-005]
+- [ ] CHK015 - Has each of FR-008 to FR-012 a measurable success criterion? [Measurability, Spec §SC-003 to §SC-008]
+- [ ] CHK016 - Is the time the studio's window may still stand still bounded, and is the case named? [Clarity, Spec §Clarifications, §FR-011]
