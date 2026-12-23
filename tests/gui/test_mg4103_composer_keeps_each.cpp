@@ -467,10 +467,18 @@ void TestMg4103ComposerKeepsEach::editDuringRun() {
     waitIdle(svc);
     const auto rec = record(doc);
     QVERIFY(rec.has_value());
-    std::string id;
+    std::string id, branch;
     for (const auto& p : rec->proposals)
-        if (p.role == role && p.candidateRevision) id = p.id;
+        if (p.role == role && p.candidateRevision) {
+            id = p.id;
+            branch = p.candidateBranch;
+        }
     QVERIFY2(!id.empty(), "the answer in flight during the edit was not stored");
+    // The candidate was made on the version the run started from, not on the person's edit: its first parent is that
+    // version.
+    auto line = doc.workspaceService()->history(branch, 2);
+    QVERIFY2(line.ok() && line.value().size() == 2, branch.c_str());
+    QCOMPARE(QString::fromStdString(line.value()[1].token.str()), runBase);
     const int row = rowOf(svc, id);
     QVERIFY(row >= 0);
     QVERIFY(!svc.approveRow(row));
