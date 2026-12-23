@@ -105,7 +105,7 @@ projects below the folders that you name. What it sends on is decided by its own
 
 **What was sent so far:** the provider window has a part "Requests since the program started". For each route used
 (Claude API, local server, Claude Code) it shows three separate figures: how many texts were replaced before sending,
-whether the address used is on this computer only, and how many network requests this program started. It also says for
+whether the address used is on this computer only, and how many network requests this program started. It also says
 how many requests to each model were not sent because a text was too long. The Claude Code program makes its own connections,
 so its network requests are shown as "not counted". The report holds counts, route names and model names only, is kept in memory
 and is empty after a restart. It covers requests of the studio, not of the command line tools.

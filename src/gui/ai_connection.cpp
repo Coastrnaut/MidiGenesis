@@ -29,7 +29,6 @@
 #include "midigenesis/ai/consent_policy.h"
 #include "midigenesis/ai/structured.h"
 #include "midigenesis/ai/model_parameters.h"
-#include "midigenesis/ai/privacy.h"
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/orchestration/song_layers.h"
 #include "midigenesis/qt/claude_connect_service.h"
