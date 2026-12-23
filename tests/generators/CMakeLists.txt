@@ -596,6 +596,12 @@ target_link_libraries(lyric_setting_check PRIVATE mg_core)
 mg_apply_flags(lyric_setting_check)
 add_test(NAME core.melody.lyrics_stress_alignment COMMAND mg_core_tests lyric_setting_check)
 set_tests_properties(core.melody.lyrics_stress_alignment PROPERTIES PASS_REGULAR_EXPRESSION "lyric_setting_check: OK" TIMEOUT 300)
+# MG-2288 (extends MG-037): each motif under the baseline and the project order-1 Markov model; planted songs, offline.
+mg_test_program(mg_core_tests mg2288_markov_compare_check core_standalone/mg2288_markov_compare_check.cpp)
+target_link_libraries(mg2288_markov_compare_check PRIVATE mg_core)
+mg_apply_flags(mg2288_markov_compare_check)
+add_test(NAME backlog.r8_015.ac01 COMMAND mg_core_tests mg2288_markov_compare_check)
+set_tests_properties(backlog.r8_015.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2288_markov_compare_check: OK" TIMEOUT 300)
 
 # MG-1480: theme search across transforms (inversion) and roles.
 mg_test_program(mg_core_tests theme_search_check core_standalone/theme_search_check.cpp)

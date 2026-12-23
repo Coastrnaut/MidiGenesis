@@ -14,7 +14,10 @@
 ## Phase 1: Setup
 
 - [ ] T001 Register tests/core_standalone/mg2288_markov_compare_check.cpp in tests/generators/CMakeLists.txt after the `core.melody.*` tests (~line 597): `mg_test_program(mg_core_tests mg2288_markov_compare_check ...)`, link mg_core, `mg_apply_flags`, `add_test(NAME backlog.r8_015.ac01 ...)` with PASS_REGULAR_EXPRESSION "mg2288_markov_compare_check: OK", TIMEOUT 300.
-- [ ] T002 Add tests/cli/fixtures/mg2288-motifs.mgl (C major, Lead track: motif `steps` of seconds and motif `leaps` of fourths and fifths, the rest of the melody leaps) and `cli.analyze_markov_compare` in tests/cli/CMakeLists.txt beside `cli.analyze` (line 18): `midigenesis analyze --markov-compare <fixture>` with PASS_REGULAR_EXPRESSION `"markovMotifComparison"` and `"closer_to": ?"baseline"` and FAIL_REGULAR_EXPRESSION `"error"` (key order and spacing of the JSON writer are not assumed); the exact per-row values are asserted in ac01, not here.
+- [ ] T002 (as written 2026-12-23: analyze reads no .mgl and a .mid keeps no motif ids, so the test is a cmake -P script,
+  tests/cli/analyze_markov_compare_mg2288.cmake, that compiles the fixture to a project with `mgl compile --project`, runs
+  `analyze --markov-compare` on it, reads the block with string(JSON), checks `steps` closer_to baseline and that the block
+  is absent without the flag) Add tests/cli/fixtures/mg2288-motifs.mgl (C major, Lead track: motif `steps` of seconds and motif `leaps` of fourths and fifths, the rest of the melody leaps) and `cli.analyze_markov_compare` in tests/cli/CMakeLists.txt beside `cli.analyze` (line 18): `midigenesis analyze --markov-compare <fixture>` with PASS_REGULAR_EXPRESSION `"markovMotifComparison"` and `"closer_to": ?"baseline"` and FAIL_REGULAR_EXPRESSION `"error"` (key order and spacing of the JSON writer are not assumed); the exact per-row values are asserted in ac01, not here.
 
 ## Phase 2: Foundational
 
