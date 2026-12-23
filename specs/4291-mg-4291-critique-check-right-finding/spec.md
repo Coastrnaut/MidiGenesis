@@ -24,6 +24,8 @@ No person was asked. Each answer is the careful and reversible default.
 - Q: What if the sentence names a track that no finding carries, or a word that only looks like a track name ("the BASS track is ...")? → A: The track is not judged, as
   today, so that no true sentence is lost to a misread word (FR-006).
 - Q: Which mark does a sentence get when no finding of its measure has these bars? → A: "contradicted: locator", as today. The label for this case does not change (FR-004).
+- Q: How can marks made before this change be told from marks made after it? (added by the lead the same day) → A: A new report with marks names the version of the checker, 2.
+  A report without a version was made by version 1. Stored reports are not changed (FR-014).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -74,6 +76,8 @@ The song critic can ask a model for a comment on its findings. The product marks
 
 1. **Given** a comment that repeats two findings of one measure in one section, **When** the critic's report is made, **Then** both sentences stay unmarked.
 2. **Given** a comment that puts a finding's value in a bar without that finding, **When** the report is made, **Then** the sentence carries the mark and no text is removed.
+3. **Given** a new report with a checked comment, **When** it is read, **Then** it names checker version 2.
+4. **Given** a report that was stored before this change, **When** it is shown, **Then** it has the marks it was stored with and no version.
 
 ---
 
@@ -117,6 +121,7 @@ A comment says "in the chorus" and gives no bars. Several findings can lie in th
 - **FR-011**: Recorded results MUST NOT be rewritten. A stored critique keeps the labels it was stored with and stays readable.
 - **FR-012**: The labels and counts on the frozen set of 600 labelled statements MUST stay as recorded.
 - **FR-013**: The command reference (`docs/cli/README.md`, "Evidence behind a critique") MUST say how the place of a sentence is compared.
+- **FR-014**: A new critic report that holds marks or checked claims MUST name the version of the checker (`checker_version`, now 2). A report without it counts as made by version 1.
 
 ### Key Entities
 
@@ -136,5 +141,5 @@ A comment says "in the chorus" and gives no bars. Several findings can lie in th
 
 - "True" means equal to what the critic measured. Whether the critic measures well is not part of this feature.
 - The facts of a song hold only findings, not every bar. A right value for a bar without a finding is therefore still called a wrong place, as before.
-- The check has no version number for its rules; the output forms keep their names, because members are only added.
+- The check had no version number until now. The rules before this change count as version 1. The output forms keep their names, because members are only added.
 - The parent features are MG-741 (matcher), MG-747 (check and marks), MG-749 (consistency) and MG-2705 (sources and rates). All are passed, so this change has its own id.

@@ -48,6 +48,9 @@
 - [ ] T012 [US3] Test on the person's way: `studio critique run --provider local:qwen` with the stand-in: the recorded report holds a comment with all findings and no mark, tests/cli/studio/critique/critique_check.cpp
 - [ ] T013 [US3] Test: `studio critique check --project` through the command: 0 contradicted; the printed facts given back with --facts give the same labels (FR-008), tests/r6/critique/check/right_finding_check.cpp
 
+- [ ] T024 [US3] Test: a new report with a checked comment names checker version 2, one without a comment has none, and a stored report without a version is shown as it was stored (FR-014), tests/r6/critique/check/right_finding_check.cpp and tests/cli/studio/critique/critique_check.cpp
+- [ ] T025 [US3] The version in the critic report (FR-014), include/midigenesis/orchestration/critique_check_guard.h and src/orchestration/independent_critic.cpp
+
 ## Phase 6: User Story 4 - A sentence that names only a section (P2)
 
 **Goal**: any finding in the section counts.
@@ -63,7 +66,7 @@
 - [ ] T017 The MCP tool accepts the three members: bars 1 to 100000, track up to 128 characters; test through the server, src/mcp/tools/critique_check_tools.cpp and tests/r6/critique/check/right_finding_check.cpp
 - [ ] T018 The three lists that follow the tool's input, tests/fixtures/mcp/interop/tools.catalog.txt, tests/cli/studio/toolsafety/census.golden.json and tests/ai/boundary/free-text-fields.tsv
 - [ ] T019 Facts with bars through the executable, tests/r6/critique/check/critique_sources.cmake
-- [ ] T020 [P] How the place of a sentence is compared (FR-013), docs/cli/README.md
+- [ ] T020 [P] How the place of a sentence is compared (FR-013) and what the version of the checker means (FR-014), docs/cli/README.md
 - [ ] T021 Planted faults as patches, each with the test that must fail: section instead of bars, first fact instead of the fitting one, track ignored, bars dropped from the printed facts, C:/GIT/MidiGenesis-tmp/spec-handover/planted-4291-*.patch
 - [ ] T022 Old tests of the area stay green, the frozen 600 statements among them (FR-012) and the ones that list and show stored critiques (FR-011), tests/r6/critique/matcher/matcher_check.cpp and tests/r6/critique/check/critique_evidence_check.cpp
 - [ ] T023 Product guards with `ctest --preset agent-ninja-product`, tests/gate_scope.cmake

@@ -7,3 +7,5 @@ Extends `specs/747-mg-747-critique-check-studio-command-mcp-tool-and-comme/contr
   characters. A fact without them is judged by its section.
 - `--sources`: `first_bar` and `last_bar` are those of the finding. The sentence reads "bar 7 (B)" for one bar, "bars 5-8 (B)" for several, and "bars 1-8 (from A)" for a
   finding that goes beyond the section it starts in.
+- A critic report (`studio critique run`, `studio critique show`) with `commentary_check` or `diff_check` also holds `checker_version`: 2. A report with one of them and without
+  `checker_version` was made by version 1; it is shown as it was stored. A report without checked text has no version.
