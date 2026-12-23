@@ -31,3 +31,10 @@ reading; none is proven until T018's red, green and planted runs are logged. Lin
 Findings: F1 not run (all rows, HIGH); F6 no MCP test with history damage (MEDIUM); F2 FR-008 wording against the
 MG-4114 words (MEDIUM); F3 the full history check now runs before every write-class call (LOW, cost to measure);
 F4 unknown/low space untested through MCP (LOW); F5 SC-002 wording (LOW).
+F7 (after the merge of integ dce9a6d01d, by reading): the write-class rule (server.cpp:360) also refuses, on a damaged song
+started with a grant, the in-memory candidate tools and MG-3953's session tools (workspace.open_session and the others of
+class candidate_write, workspace_tools.cpp:339-424), which store nothing in the song; song.read, song.history and song.export
+still answer. Conservative and as worded in FR-002, but a reader decides whether those tools should stay open (LOW).
+F8 (by reading): MG-4036 refuses every request when a branch head cannot be read (mcp_main.cpp:308-311); the tests damage
+only the older version's score object, so the head stays readable and the MG-4384 refusal is the one seen (LOW, to confirm
+in the run).
