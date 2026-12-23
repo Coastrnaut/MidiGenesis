@@ -9,7 +9,8 @@ same place that already binds the song's spend record (`MainWindow::applySpendSa
 hook keeps the exchange's transcript in the song's encrypted store (MG-491) when transcripts are on, built with the
 kept-transcript builder of MG-4171 (one redaction for the session audit and the song). Tools > Transcripts opens for any
 open song, says why an empty list is empty, and expired transcripts are removed at opening and hourly. Approving a
-composer-session AI change links the new head version's score to the session's latest exchange without one.
+composer-session AI change links the new head version's score to the exchange the change carries. A default portable
+archive leaves the recorded exchanges out, and the person can delete all of them together with the transcripts.
 
 ## Technical Context
 
@@ -57,9 +58,19 @@ composer-session AI change links the new head version's score to the session's l
 6. `src/gui/transcript_controls.{h,cpp}`: `transcriptEmptyLabel` with the empty-list reason;
    `setEncryptionAvailable(bool)`; `emptyReasonText()`.
 
+7. Records without text (FR-008, FR-013, FR-014):
+   - `kExchangeRecordsExclusion` (backup.h) is a named exclusion of its own and not part of `workspaceExportExclusions()`,
+     so a manifest written earlier keeps its meaning. `exportArchive` sets it unless protected transcripts are kept or
+     `ArchiveRequest::exchangeRecords` asks for the earlier content (used by the test of earlier archives; no user option).
+     `SqliteWorkspaceStore::snapshotInto` removes the rows, the build events and the last-number note from the copy only.
+   - `StoreTransaction::eraseProviderAudit` (memory and SQLite): all rows and their build events, refused while a
+     transcript refers to one. SQLite keeps the last number in `view_preferences` and gives the next one after it.
+   - `TranscriptVault::exchangeRecords` / `removeRecords` and the same two calls on the transcript ports.
+   - transcript_controls: `transcriptRecordsLabel`, `transcriptDeleteRecordsButton`, `recordsText()`, `deleteRecords()`.
+
 ## Test regex
 
-`^(core\.mg4207_session_record_standalone|test_mg4207_session_record|test_transcript_controls|core\.transcript_vault_standalone|core\.provider_audit_standalone|test_audit|test_provider_factory)$`
+`^(core\.mg4207_session_record_standalone|test_mg4207_session_record|test_transcript_controls|core\.transcript_vault_standalone|core\.provider_audit_standalone|test_workspace_portable_transcripts|test_workspace_archive|test_history_portability|import_locked_transcript_check|test_ws_cli_backup|core\.archive_open_report.*|test_composer_journey|test_audit|test_provider_factory)$`
 
 ## Complexity Tracking
 

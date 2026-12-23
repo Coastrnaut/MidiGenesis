@@ -9,3 +9,10 @@
   - on, cannot encrypt: "No transcripts: this computer cannot encrypt transcripts, so none are kept."
   - on: "No transcripts kept yet: none since they were switched on, or kept ones expired or were deleted."
 - Expiry message: "%n expired transcript(s) removed; the music and the record of each exchange are kept."
+- `transcriptRecordsLabel`, always shown: "A short record without text is kept of each AI exchange, also when transcripts are
+  off: time, model, token counts and fingerprints, none of the words. This song holds %1 of them."
+- `transcriptDeleteRecordsButton` ("Delete all records..."): asks first; removes all recorded exchanges and all transcripts
+  in one transaction; "%1 records and %2 transcripts were deleted." or "Nothing was deleted (<code>)." Off for a read-only
+  song and when there is no record.
+- Default portable archive: the snapshot's `excluded` names `provider_audit` besides the transcript tables; the report after
+  opening it adds the line "records of AI exchanges: left out by the archive" (JSON: `"exchange_records": "excluded"`).

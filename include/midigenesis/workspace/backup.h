@@ -76,6 +76,9 @@ Result<SnapshotSummary> summarizeSnapshot(StoreReader& reader);
 // MG-624: named exclusion for local-only drafts: `draft` blobs that an event names in its "localOnlyDraft" field (refused
 // LLM plan texts and the person's unaccepted edits of them) and that no checkpoint references. Applied to the copy only.
 inline constexpr const char* kLocalOnlyDraftsExclusion = "local_only_drafts";
+// MG-4207: named exclusion for the records of AI exchanges without text (provider_audit and the events stored with its
+// rows). Not part of workspaceExportExclusions(): archives written earlier hold the records and stay valid.
+inline constexpr const char* kExchangeRecordsExclusion = "provider_audit";
 
 // Opens a database file as a workspace store (SQLite adapter: sqliteStoreOpener() in sqlite_store.h).
 using StoreOpener = std::function<Result<std::unique_ptr<WorkspaceStore>>(const std::string& path, bool readOnly)>;
@@ -107,6 +110,7 @@ struct BackupRequest {
     std::string label;                 // manifest only, never in paths; <= 120 bytes, no control characters
     bool includeTranscripts = false;   // default: workspaceExportExclusions() scrubbed from the copy
     bool includeLocalOnlyDrafts = true;  // MG-624: local backups keep local-only drafts like other drafts
+    bool includeExchangeRecords = true;  // MG-4207: local backups keep them; false needs includeTranscripts = false
     std::optional<UtcTime> now;        // default utcNow()
     std::optional<std::string> name;   // test only: the folder name (still refused when it exists)
 };

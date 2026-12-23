@@ -5,9 +5,10 @@
 **Status**: Draft
 **Input**: Split from MG-4171 (its AC-2). Ledger acceptance: AC-1 with transcripts switched on, a session run with the
 fake provider is stored with the song and listed under Tools > Transcripts (planted fault: the layer that writes it is
-missing today); AC-2 with transcripts off, nothing is stored and the list says why it is empty; AC-3 stored text is
-redacted and encrypted as MG-491 requires, expires with the retention of MG-4173 and stays out of the portable archive by
-default; AC-4 deleting a record changes no music; AC-5 the hash of the accepted score is stored with its session.
+missing today); AC-2 with transcripts off, no transcript text is stored; the list says why it is empty and says in plain
+words that a record without text (hashes only) is kept; AC-3 stored text is redacted and encrypted as MG-491 requires,
+expires with the retention of MG-4173 and stays out of the portable archive by default, and so does the record without
+text; AC-4 deleting a record, with or without text, changes no music; AC-5 the hash of the accepted score is stored with its session.
 
 **Lead ruling (2026-12-22)**: the store is the song workspace's provider audit (MG-490), the one durable store; the
 MG-180 audit files get no new writer. Text stays off until the person switches transcripts on.
@@ -25,6 +26,11 @@ Autonomous run: documented, reversible defaults (lead decision under the standin
 - Q: In what form is the answer kept? → A: The redacted answer text, then one line per tool call,
   `tool_call <name> <id>: <redacted input>`, the same line form as MG-4171's request text.
 - Q: What does the hourly check do when no song is open? → A: Nothing; it acts on the open song only.
+
+- Q: Can one record without text be deleted alone? → A: No, all of the song together, with every transcript. The records
+  are chained by hash (MG-1718): a gap would read as damage, and closing it would defeat the chain. (Lead correction of
+  2026-12-22 after an independent reading; the choice of "all together" is a reversible default.)
+- Q: Do local backups leave the record out too? → A: No. A backup stays with the person and restores the song as it was.
 
 ## What is missing today (by reading main at 837576e347)
 
@@ -59,10 +65,11 @@ song holds one recorded exchange tied to it.
 
 ---
 
-### User Story 2 - With transcripts off nothing is kept, and the list says why (Priority: P1)
+### User Story 2 - With transcripts off no text is kept, and the window says what is (Priority: P1)
 
 Transcripts are off by default. With them off, no text of any exchange is kept, and Tools > Transcripts says the list is
-empty because transcripts are off and how to switch them on.
+empty because transcripts are off and how to switch them on. It also says in plain words that a short record without text
+is kept of each AI exchange, and how many the song holds.
 
 **Why this priority**: The privacy default; ledger AC-2.
 
@@ -77,15 +84,19 @@ names the reason.
 3. **Given** transcripts are on but none has been kept yet, **When** the person opens the list, **Then** it says that no
    exchange has been kept since they were switched on, or that kept ones expired or were deleted.
 4. **Given** this computer cannot encrypt transcripts, **When** transcripts are on and an exchange completes, **Then**
-   nothing is kept and the list says that this computer cannot encrypt transcripts, so none are kept.
+   no text is kept and the list says that this computer cannot encrypt transcripts, so none are kept.
+5. **Given** transcripts are off and the song holds 2 recorded exchanges, **When** the person opens Tools > Transcripts,
+   **Then** the window says that a short record without text is kept of each AI exchange, also when transcripts are off,
+   what stands in it, and that this song holds 2.
 
 ---
 
-### User Story 3 - Kept text is private, expires and stays out of exports (Priority: P1)
+### User Story 3 - What is kept is private, expires and stays out of exports (Priority: P1)
 
 The kept text is the redacted request and answer (tool calls included, as MG-4171 redacts them), encrypted before it is
 written. Expired transcripts are removed when the song is opened and while the studio runs, and the person is told how
-many were removed. A portable archive of the song never includes transcripts unless an existing export option says so.
+many were removed. A portable archive of the song holds neither transcripts nor the records without text unless transcripts
+are kept in it on purpose (the protected archive of MG-355).
 
 **Why this priority**: Ledger AC-3; privacy and retention.
 
@@ -100,14 +111,18 @@ opened again and the status says one transcript was removed; the song's export l
    says how many transcripts were removed; music, versions and recorded exchanges stay.
 3. **Given** the studio stays open past a transcript's expiry, **When** the hourly check runs, **Then** it is removed
    and the person is told the same way.
-4. **Given** kept transcripts, **When** the song is exported as a portable archive with default options, **Then** the
-   archive holds no transcript and no transcript setting.
+4. **Given** kept transcripts and recorded exchanges, **When** the song is exported as a portable archive with default
+   options, **Then** the finished file holds no transcript, no transcript setting and no recorded exchange, and the open
+   song keeps all of them.
+5. **Given** a portable archive made before this rule, which holds recorded exchanges, **When** the person imports it,
+   **Then** it opens with every version and with its recorded exchanges.
 
 ---
 
-### User Story 4 - Deleting a kept transcript changes no music (Priority: P2)
+### User Story 4 - Deleting what is kept changes no music (Priority: P2)
 
-Deleting one or all kept transcripts in Tools > Transcripts removes only them.
+Deleting one or all kept transcripts in Tools > Transcripts removes only them. A separate action, Delete all records,
+removes every recorded exchange of the song and every transcript with it.
 
 **Independent Test**: Delete the kept transcript; the song's current version, its history and the recorded exchange
 stay as they were.
@@ -116,6 +131,15 @@ stay as they were.
 
 1. **Given** a kept transcript, **When** the person deletes it, **Then** the song's current version and its history are
    unchanged and the recorded exchange (without text) stays.
+2. **Given** 2 recorded exchanges without text and transcripts off, **When** the person chooses Delete all records and
+   confirms, **Then** the song holds 0 recorded exchanges, the window says so, and the current version and its history are
+   unchanged.
+3. **Given** recorded exchanges with and without a transcript, **When** the person confirms Delete all records, **Then**
+   both kinds are gone; **When** the person answers No, **Then** nothing is.
+4. **Given** a staged change whose exchange was deleted this way, **When** the person approves it after a new exchange was
+   recorded, **Then** the new exchange is not linked: a record's number is never given twice.
+5. **Given** the song was opened read-only, **When** the person opens Tools > Transcripts, **Then** Delete all records is
+   not available.
 
 ---
 
@@ -171,8 +195,19 @@ fingerprint and version.
 - **FR-007**: Expired transcripts MUST be removed when a song is opened and at least once an hour while the studio
   runs; the person MUST be told how many were removed, and nothing else (music, versions, recorded exchanges) is touched.
 - **FR-008**: A portable archive with default options (the export as started, without changing any option) MUST leave
-  transcripts and their settings out (MG-491 rule, unchanged; asserted here).
+  transcripts and their settings out (MG-491 rule, unchanged) and MUST leave the recorded exchanges out with everything
+  stored for them (the build that wrote each one, MG-2609). An archive that keeps protected transcripts keeps the recorded
+  exchanges they belong to. The export's message, the command line and the report after opening an archive MUST say that
+  the records were left out. An archive made before this rule MUST still open, with its recorded exchanges. The song's
+  own local backups keep the recorded exchanges.
 - **FR-009**: Deleting kept transcripts MUST change no music, version, history or recorded exchange.
+- **FR-013**: Tools > Transcripts MUST say in plain words, whether transcripts are on or off, that a short record without
+  text is kept of each AI exchange, what stands in it (time, model, token counts and fingerprints, none of the words) and
+  how many the song holds.
+- **FR-014**: Tools > Transcripts MUST let the person delete all recorded exchanges of the song, with or without text, in
+  one action that asks first. It removes every recorded exchange and every transcript or, on failure, nothing. It MUST NOT
+  change music, versions, history, candidates, the transcript setting or the record of what was spent. A number that a
+  recorded exchange had is never given to a later one. A read-only song offers no deletion.
 - **FR-010**: Approving a composer-session AI change MUST record the accepted score only on the exchange the approved
   change carries: the recorded exchange whose answer the change came from (for a tool loop, its last answer). It is
   never chosen by time or order ("the newest unlinked exchange" is not used). The accepted score is the score of the song
@@ -188,7 +223,7 @@ fingerprint and version.
 ### Key Entities
 
 - **Recorded exchange**: the MG-490 row of one AI exchange in the song: session label, role, provider, fingerprints,
-  usage, outcome, and optionally the accepted score's fingerprint and version.
+  usage, outcome, and optionally the accepted score's fingerprint and version. "The record without text" in AC-2 to AC-4.
 - **Kept transcript**: the MG-491 encrypted redacted text of one recorded exchange, with its expiry.
 - **Transcript setting**: per song, on or off (default off) and the retention in days.
 
@@ -206,12 +241,19 @@ fingerprint and version.
 - **SC-005**: After deleting a kept transcript, the song's current version fingerprint and version count are unchanged.
 - **SC-006**: After approving an offline change while a paid exchange waits, 0 recorded exchanges name a score; after
   approving the change that came from that exchange, exactly 1 does, and it is that exchange.
+- **SC-007**: A finished default archive of a song with 1 recorded exchange and 1 kept transcript holds 0 of each, also when
+  its bytes are searched for a marker that stands only in the record; an archive made before the rule opens with all its
+  versions and its 1 recorded exchange.
+- **SC-008**: After Delete all records on a song with 2 recorded exchanges, 0 recorded exchanges and 0 transcripts are
+  left; the current version fingerprint and the version count are unchanged.
 
 ## Assumptions
 
-- "Nothing is stored" in ledger AC-2 means no transcript text. The recorded exchange (fingerprints only) is stored with
-  the song in both cases: it is the song's durable record of provider use (MG-490, with MG-485 spend) and is needed for
-  AC-5. Reversible lead decision; the reader judging this id may rule otherwise.
+- The recorded exchange (fingerprints only) is stored with the song whether transcripts are on or off, as AC-2 says: it is
+  the song's durable record of provider use (MG-490) and is needed for AC-5.
+- The record of what was spent (MG-485: amounts and states of each paid attempt, no text) is not a recorded exchange. It
+  goes into archives as before and is not deleted here.
+- After Delete all records the song no longer tells which exchange an accepted score came from; the confirmation says so.
 - "Expires with the retention of MG-4173" means the same moments as MG-4173: removal at opening and hourly while
   running, with the person told what was removed. MG-4173's question before deleting files kept under an unconfirmed
   setting does not apply: no song transcript existed before this feature, and each one's expiry is fixed when it is

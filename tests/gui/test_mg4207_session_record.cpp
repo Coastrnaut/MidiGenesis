@@ -6,6 +6,7 @@
 #include "mg_test_main.h"
 #include <QApplication>
 #include <QDir>
+#include <QFile>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
@@ -353,6 +354,7 @@ private slots:
     void expiredTranscriptsGoAtOpenAndHourly();
     void portableArchiveLeavesTranscriptsOut();
     void deletingAKeptTranscriptChangesNoMusic();
+    void recordsWithoutTextAreToldAndDeleted();
     void approvalLinksTheAcceptedScore();
     void storeUnavailableIsNamedNotRetried();
     void transcriptSaveFailureIsNamed();
@@ -429,13 +431,19 @@ void TestMg4207SessionRecord::readOnlySongRecordsNothing() {
     second.applySpendSafety(o2, "composer_session");
     QApplication::processEvents();
     QCOMPARE(second.sessionRecordNote(), note);  // said once
+    QCOMPARE(int(owner.rows().size()), 0);
+    QVERIFY(ws::ProviderAuditLog(owner.store()).append(plantedRow("earlier session")).ok());  // so there is a record to delete
     bool disabled = false;
+    QString told;
     QVERIFY2(inTranscripts(second, [&](TranscriptControlsDialog& d) {
         disabled = !d.findChild<QPushButton*>("transcriptDeleteAllButton")->isEnabled() &&
+                   !d.findChild<QPushButton*>("transcriptDeleteRecordsButton")->isEnabled() &&
                    !d.findChild<QPushButton*>("transcriptApplyButton")->isEnabled();
+        told = d.findChild<QLabel*>("transcriptRecordsLabel")->text();
     }), "Tools > Transcripts did not open for the read-only song");
     QVERIFY(disabled);
-    QCOMPARE(int(owner.rows().size()), 0);
+    QVERIFY2(told.contains(QStringLiteral("holds 1 of them")), qPrintable(told));
+    QCOMPARE(int(owner.rows().size()), 1);
     QCOMPARE(int(owner.kept().size()), 0);
 }
 
@@ -510,11 +518,14 @@ void TestMg4207SessionRecord::expiredTranscriptsGoAtOpenAndHourly() {
     (void)head;
 }
 
-// Asserts the unchanged MG-491 rule from the studio: the default export leaves transcripts and their settings out.
+// Planted fault: the studio's export leaves the text out but takes the record without text along (AC-3). Looks into the
+// finished file; the song's own database, which holds both, is the control.
 void TestMg4207SessionRecord::portableArchiveLeavesTranscriptsOut() {
     Studio s;
     QVERIFY(s.open());
-    auto seq = ws::ProviderAuditLog(s.store()).append(plantedRow("earlier session"));
+    auto planted = plantedRow("earlier session");
+    planted.model = "record-marker-4207";
+    auto seq = ws::ProviderAuditLog(s.store()).append(planted);
     QVERIFY(seq.ok());
     TestOnlyCipher cipher;
     QVERIFY(ws::TranscriptVault(s.store()).configure(true, 30).ok());
@@ -524,6 +535,20 @@ void TestMg4207SessionRecord::portableArchiveLeavesTranscriptsOut() {
     const auto& ex = report->snapshot.excluded;
     QVERIFY(std::find(ex.begin(), ex.end(), "provider_transcripts") != ex.end());
     QVERIFY(std::find(ex.begin(), ex.end(), "transcript_settings") != ex.end());
+    QVERIFY(std::find(ex.begin(), ex.end(), "provider_audit") != ex.end());
+    auto bytesOf = [](const QString& path) {
+        QFile f(path);
+        return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+    };
+    const QByteArray archive = bytesOf(s.dir.filePath("song.mgarchive"));
+    QVERIFY(!archive.isEmpty());
+    const QByteArray kept = QByteArray::fromStdString(cipher.protect("archive request").value()).mid(4);
+    QCOMPARE(int(s.rows().size()), 1);  // the open song keeps both
+    QCOMPARE(int(s.kept().size()), 1);
+    const QByteArray song = bytesOf(s.database()) + bytesOf(s.database() + QStringLiteral("-wal"));
+    QVERIFY(song.contains("record-marker-4207") && song.contains(kept));
+    QVERIFY(!archive.contains("record-marker-4207"));
+    QVERIFY(!archive.contains(kept));
 }
 
 // Planted fault: deleting a transcript removes the exchange's record or changes the song.
@@ -551,6 +576,53 @@ void TestMg4207SessionRecord::deletingAKeptTranscriptChangesNoMusic() {
     QCOMPARE(after.scoreHash, before.scoreHash);
     QCOMPARE(s.svc().history("main", 100000).value().size(), historyBefore);
     QCOMPARE(int(s.rows().size()), 1);
+}
+
+// Planted fault: with transcripts off the window says nothing about the record it keeps, and offers no way to delete it
+// (AC-2, AC-4); or deleting it changes the song.
+void TestMg4207SessionRecord::recordsWithoutTextAreToldAndDeleted() {
+    Studio s;
+    QVERIFY(s.open());
+    auto first = ws::ProviderAuditLog(s.store()).append(plantedRow("earlier session"));
+    auto second = ws::ProviderAuditLog(s.store()).append(plantedRow("earlier session"));
+    QVERIFY(first.ok() && second.ok());
+    const auto before = s.svc().snapshot("main").value().revision;
+    const auto historyBefore = s.svc().history("main", 100000).value().size();
+    QString told, asked, done, toldAfter;
+    bool offered = false, offeredAfter = true;
+    int afterNo = -1;
+    QVERIFY(inTranscripts(*s.w, [&](TranscriptControlsDialog& d) {
+        auto* label = d.findChild<QLabel*>("transcriptRecordsLabel");
+        auto* button = d.findChild<QPushButton*>("transcriptDeleteRecordsButton");
+        if (!label || !button || !label->isVisible()) return;
+        told = label->text();
+        offered = button->isEnabled();
+        d.setConfirmer([&](const QString& q) {
+            asked = q;
+            return false;
+        });
+        button->click();
+        afterNo = int(s.rows().size());
+        d.setConfirmer([](const QString&) { return true; });
+        button->click();
+        done = d.statusText();
+        toldAfter = label->text();
+        offeredAfter = button->isEnabled();
+    }));
+    QVERIFY2(told.contains(QStringLiteral("record without text is kept")) && told.contains(QStringLiteral("also when transcripts are off")) &&
+                 told.contains(QStringLiteral("holds 2 of them")),
+             qPrintable(told));
+    QVERIFY(offered);
+    QVERIFY2(asked.contains(QStringLiteral("all 2 records")) && asked.contains(QStringLiteral("music")), qPrintable(asked));
+    QCOMPARE(afterNo, 2);
+    QVERIFY2(done.startsWith(QStringLiteral("2 records")), qPrintable(done));
+    QVERIFY2(toldAfter.contains(QStringLiteral("holds 0 of them")), qPrintable(toldAfter));
+    QVERIFY(!offeredAfter);
+    QCOMPARE(int(s.rows().size()), 0);
+    const auto after = s.svc().snapshot("main").value().revision;
+    QCOMPARE(after.id.str(), before.id.str());
+    QCOMPARE(after.scoreHash, before.scoreHash);
+    QCOMPARE(s.svc().history("main", 100000).value().size(), historyBefore);
 }
 
 // Planted fault: today's rule (link the newest unlinked exchange of the session), which links an offline change to a

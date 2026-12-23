@@ -839,7 +839,7 @@ void MainWindow::build() {
         connect(svc, &ComposerSessionService::aiChangeDecided, alerts_, [this](bool, const QString& text) {
             if (aiChangeAnnouncements_) alerts_->post(AlertKind::AiChange, AlertLevel::Polite, text);  // MG-2430
         });
-        // MG-4207: the accepted score is stored with the session's newest exchange that has none.
+        // MG-4207: the accepted score is stored with the exchange the approved change came from, and with no other.
         connect(svc, &ComposerSessionService::aiChangeDecided, this, [this](bool applied, const QString&) {
             if (applied) linkAcceptedScore();
         });
@@ -2685,7 +2685,7 @@ QString MainWindow::exportArchive(const QString& target) {
     if (!r.ok())
         return tr("The archive was not written (%1): %2 The open song is unchanged.")
             .arg(QString::fromStdString(r.error().code), QString::fromStdString(r.error().message));
-    QString text = tr("Exported the song with %1 versions into one verified portable archive (%2 bytes; transcripts excluded). "
+    QString text = tr("Exported the song with %1 versions into one verified portable archive (%2 bytes; transcripts and the records of AI exchanges are left out). "
                       "The open song is unchanged.")
                        .arg(static_cast<qulonglong>(r.value().snapshot.snapshot.revisions.size()))
                        .arg(static_cast<qulonglong>(r.value().bytes));

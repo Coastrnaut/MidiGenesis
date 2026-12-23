@@ -844,6 +844,13 @@ public:
             }
         return fail("ws.store.constraint", "unknown audit row");
     }
+    Status eraseProviderAudit(UtcTime) override {  // MG-4207; lastAuditSeq stays, so no number is given twice
+        if (done_) return closed();
+        if (!s_.transcripts.empty()) return fail("ws.store.constraint", "a transcript refers to an audit row");
+        s_.audit.clear();
+        std::erase_if(s_.events, [](const EventRecord& e) { return e.kind == kAuditBuildEvent; });
+        return okStatus();
+    }
     Status putTranscriptSettings(const TranscriptSettingsRecord& t) override {
         if (done_) return closed();
         if (t.retentionDays < 1 || t.retentionDays > 365) return fail("ws.store.constraint", "retention must be 1..365 days");
