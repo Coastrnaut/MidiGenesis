@@ -1529,6 +1529,7 @@ int cmdCampaign(const Args& a) {
     }
     if (!rep) return fail(campaignExit(rep.error()), "[" + rep.error().code + "] " + rep.error().message);
     const auto& r = rep.value();
+    for (const auto& n : r.notes) std::cerr << "campaign note: " << n << "\n";  // MG-4138: a job seed has no effect
     std::cout << "campaign status=" << r.status << " stop=" << r.stopReason << " completed=" << r.jobsCompleted << "/" << r.jobsTotal
               << " ran=" << r.jobsRunThisSession << (r.resumed ? " resumed" : "") << " wall_s=" << r.session.wallSeconds
               << " cpu_user_s=" << r.session.cpuUserSeconds << " cpu_kernel_s=" << r.session.cpuKernelSeconds << " cpu_source=" << r.session.cpuTimeSource

@@ -181,6 +181,7 @@ Result<CampaignReport> execute(const CampaignConfig& cfg, const std::string& dir
         rj["guard"] = guard.toJson(er.best.id, selected);
         rj["schema"] = "midigenesis.campaign-job";
         rj["request"] = exporter::requestToJson(job.request);
+        if (cfg.version == 2) rj["request"].mutObject().erase("seed");  // MG-4138: version 2 has no job seed
         rj["evolutionSeed"] = job.evolutionSeed;
         rj["weightProfile"] = profileName(job);
         rj["bestCandidateId"] = er.best.id;
@@ -208,6 +209,7 @@ Result<CampaignReport> execute(const CampaignConfig& cfg, const std::string& dir
     rep.session = session;
     rep.sessions = cp.sessions;
     rep.configSha256 = cp.configSha256;
+    rep.notes = cfg.seedNotes;  // MG-4138
     std::map<std::string, JobResult> byId;
     for (const auto& r : cp.completed) byId[r.id] = r;
     for (const auto& job : cfg.jobs) { auto it = byId.find(job.id); if (it != byId.end()) rep.jobs.push_back(it->second); }
@@ -221,7 +223,7 @@ Result<CampaignReport> execute(const CampaignConfig& cfg, const std::string& dir
 Json campaignToJson(const CampaignConfig& cfg) {
     Json j = Json::object();
     j["schema"] = kCampaignSchema;
-    j["version"] = kCampaignVersion;
+    j["version"] = cfg.version;  // MG-4138: 1 as before, or 2
     j["name"] = cfg.name;
     j["timeBudgetSeconds"] = cfg.timeBudgetSeconds;
     Json e = Json::object();
@@ -235,6 +237,7 @@ Json campaignToJson(const CampaignConfig& cfg) {
         Json o = Json::object();
         o["id"] = job.id; o["evolutionSeed"] = job.evolutionSeed; o["weightProfile"] = job.weightProfile;
         o["request"] = exporter::requestToJson(job.request);
+        if (cfg.version == 2) o["request"].mutObject().erase("seed");  // MG-4138: version 2 has no job seed
         if (job.recurrenceCeiling) o["theme"] = themeJson(*job.recurrenceCeiling);  // MG-671: only when set
         jobs.push(o);
     }
@@ -247,8 +250,11 @@ Json campaignToJson(const CampaignConfig& cfg) {
 Result<CampaignConfig> campaignFromJson(const Json& j) {
     using R = Result<CampaignConfig>;
     if (!j.isObject() || j["schema"].asString() != kCampaignSchema) return R::fail("campaign.bad_schema", std::string("not a ") + kCampaignSchema + " document");
-    if (j.contains("version") && j["version"].asInt() != kCampaignVersion) return R::fail("campaign.bad_version", "unsupported campaign version " + std::to_string(j["version"].asInt()));
+    // MG-4138: versions 1 and 2 (2 refuses a job seed); any other version is refused as before.
+    const std::int64_t version = j.contains("version") ? j["version"].asInt() : kCampaignVersion;
+    if (version != kCampaignVersion && version != 2) return R::fail("campaign.bad_version", "unsupported campaign version " + std::to_string(version));
     CampaignConfig cfg;
+    cfg.version = static_cast<int>(version);
     cfg.name = j["name"].asString("campaign");
     cfg.timeBudgetSeconds = j["timeBudgetSeconds"].asDouble(0.0);
     const Json& e = j["evolution"];
@@ -278,6 +284,14 @@ Result<CampaignConfig> campaignFromJson(const Json& j) {
             job.request.title = o["title"].asString(job.id);
             if (o.contains("tempo")) job.request.tempo = o["tempo"].asDouble();
         }
+        // MG-4138: the evolution reseeds every candidate from evolutionSeed, so a job's seed has no effect.
+        const bool givesSeed = o["request"].isObject() ? o["request"].contains("seed") : o.contains("seed");
+        if (givesSeed && cfg.version == 2)
+            return R::fail("campaign.seed_ignored", "job '" + job.id + "': campaign version 2 has no job seed; remove 'seed' (or request.seed): "
+                                                    "evolutionSeed sets this job's songs");
+        if (givesSeed)
+            cfg.seedNotes.push_back("job '" + job.id + "': seed " + std::to_string(job.request.seed) + " has no effect; evolutionSeed " +
+                                    std::to_string(job.evolutionSeed) + " sets this job's songs (campaign version 1)");
         auto jc = parseThemeCeiling(o["theme"], "job '" + job.id + "'");
         if (!jc) return jc.error();
         job.recurrenceCeiling = jc.value();
@@ -376,6 +390,11 @@ Json reportToJson(const CampaignReport& r) {
     for (const auto& x : r.jobs) { jobs.push(jobResultToJson(x)); if (x.bestScore > best) { best = x.bestScore; bestId = x.id; } }
     j["jobs"] = jobs;
     if (!bestId.empty()) j["bestJob"] = Json(JsonObject{{"id", Json(bestId)}, {"score", Json(best)}});
+    if (!r.notes.empty()) {  // MG-4138: only when there is a note, so other reports keep their keys
+        Json notes = Json::array();
+        for (const auto& n : r.notes) notes.push(n);
+        j["notes"] = notes;
+    }
     j["note"] = "Wall and CPU times are measured for this process on this machine (CPU = process user+kernel time). "
                 "The engine runs on the CPU only; GPU usage is not measured. "
                 "Scores are explained metric estimates, not aesthetic judgements.";

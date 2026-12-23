@@ -38,6 +38,11 @@ struct CampaignConfig {
     // ceiling ("theme": {"recurrenceCeiling": 0..1}). Both are printed only when set, so older configs keep their hash.
     bool guard = true;
     std::optional<double> recurrenceCeiling;
+    // MG-4138: the file's version, 1 (absent = 1) or 2. A job's seed has no effect (the evolution reseeds every candidate
+    // from evolutionSeed): version 1 accepts it and names it in seedNotes; version 2 refuses it (campaign.seed_ignored)
+    // and is written without request seeds. seedNotes is never written to campaign.json, so it is not in the config hash.
+    int version = kCampaignVersion;
+    std::vector<std::string> seedNotes;
 };
 
 Json campaignToJson(const CampaignConfig& cfg);
@@ -98,6 +103,7 @@ struct CampaignReport {
     double totalWallSeconds = 0.0, totalCpuUserSeconds = 0.0, totalCpuKernelSeconds = 0.0;
     std::vector<JobResult> jobs;    // all completed jobs
     std::string configSha256;
+    std::vector<std::string> notes;  // MG-4138: the config's seed notes; written as "notes" only when not empty
 };
 Json reportToJson(const CampaignReport& r);
 
