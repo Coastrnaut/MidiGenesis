@@ -78,3 +78,11 @@ User Story 1 alone stops the loss and can ship first. Stories 2 and 3 follow in 
 | Refused answers are not stored | ac05_refused_kept, ac05_store_failure_stops, ac05_old_song, ac05_no_model_words, ac05_studio_refused_answer_kept |
 | Only the song's range, not the wider of the two | ac02_ranges_as_before |
 | The code instead of the words | ac05_refused_kept, ac05_reason_in_words, ac05_refused_revision, ac05_studio_refused_answer_kept, ac05_studio_refused_revision |
+
+## Phase 7: Convergence
+
+- [ ] T023 Say "the answer changes no note" in `message` of a variant that is refused with `ingest.no_change` in src/orchestration/variants/variant_jobs.cpp; test in `words`, seen to fail first per FR-006 (partial)
+- [ ] T024 Say in words that the model sent no answer for `ctx.empty_reply` in src/orchestration/contextual_actions.cpp; test in `words`, seen to fail first per FR-006 (partial)
+- [ ] T025 Check every tuning, not only drop C, in `standard` of tests/core_standalone/tuned_answer_check.cpp per SC-004 (partial)
+- [ ] T026 Test that 21 refused answers list the newest 20 and count one older in `old_song` of tests/core_standalone/refused_answer_check.cpp per Edge Cases (partial)
+- [ ] T027 Name `refusedWithNotes` and `keptNotes` in data-model.md per plan: data model (partial)
