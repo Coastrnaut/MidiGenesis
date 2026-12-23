@@ -859,7 +859,9 @@ bool Coordinator::keepAnswer(const std::string& role, SessionStage stage, std::s
                  "the answer's " + std::to_string(answer.size()) + " proposal(s) could not be stored; nothing more is sent: " + *why);
         return false;
     }
-    log_.add(role, sessionStageName(stage), "note", std::to_string(answer.size()) + " proposal(s) of the answer stored");
+    // Reader C 3: the caller stores what the session's state accepts and says the count; here only the hand-over is true.
+    log_.add(role, sessionStageName(stage), "note",
+             std::to_string(answer.size()) + " proposal(s) of the answer handed over to be stored before the next request");
     return true;
 }
 

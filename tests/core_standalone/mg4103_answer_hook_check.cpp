@@ -94,6 +94,14 @@ Run session(int failAt, int refuseAtHook, bool planted) {
     model.events = &out.events;
     SessionConfig cfg;
     cfg.provider = &model;
+    // Every coordinator role that can bring proposals on this song, each with its own request (the default session plus
+    // the opt-in specialists), so the run has answers with proposals before a failing request.
+    cfg.roles = defaultSessionRoles();
+    for (const char* r : {"harmony_specialist", "percussion_specialist", "counterpoint_specialist", "expression_specialist", "genre_specialist"})
+        cfg.roles.emplace_back(r);
+    cfg.budget.maxSteps = 32;
+    cfg.budget.providerCallsPerSession = 32;
+    cfg.budget.proposalsPerSession = 32;
     int hooks = 0;
     if (!planted)
         cfg.keepAnswer = [&](const std::string& role, const Snapshot& base, const std::vector<SessionProposal>& answer) -> std::optional<std::string> {
@@ -131,16 +139,37 @@ std::string judgeHanded(const Run& r) {
 }  // namespace
 
 MG_TEST_MAIN(mg4103_answer_hook_check) {
-    // 1. good, good, failure (the third request fails): the answers before it are handed over before it is sent.
-    const Run g = session(3, 0, false);
+    // 0. Which answers bring proposals on this song: a run without failure; each "keep" follows the request whose answer
+    // it holds (every role sends its own request).
+    const Run probe = session(0, 0, false);
+    print("probe", probe);
+    std::vector<int> withProposals;  // 1-based requests whose answer brought proposals
+    {
+        int lastSend = 0;
+        for (const auto& e : probe.events) {
+            if (e.rfind("send ", 0) == 0) lastSend = std::stoi(e.substr(5));
+            else if (e.rfind("keep ", 0) == 0 && lastSend > 0 && (withProposals.empty() || withProposals.back() != lastSend))
+                withProposals.push_back(lastSend);
+        }
+    }
+    CHECK(withProposals.size() >= 2);  // the song really brings two answers with proposals
+
+    // 1. good, good, failure: the request after the second answer with proposals fails; both answers' proposals were
+    // handed over before that request was sent.
+    const int failAt = withProposals[1] + 1;
+    const Run g = session(failAt, 0, false);
     print("good, good, failure", g);
     CHECK(judgeHanded(g).empty());
-    std::size_t sendThree = g.events.size(), firstKeep = g.events.size();
+    const std::string failing = "send " + std::to_string(failAt);
+    std::size_t failIndex = g.events.size(), keepsBefore = 0;
     for (std::size_t i = 0; i < g.events.size(); ++i) {
-        if (g.events[i] == "send 3") sendThree = i;
-        if (g.events[i].rfind("keep ", 0) == 0 && firstKeep == g.events.size()) firstKeep = i;
+        if (g.events[i] == failing) {
+            failIndex = i;
+            break;
+        }
+        if (g.events[i].rfind("keep ", 0) == 0) ++keepsBefore;
     }
-    CHECK(sendThree < g.events.size() && firstKeep < sendThree);  // stored before the failing request was sent
+    CHECK(failIndex < g.events.size() && keepsBefore >= 2);  // stored before the failing request was sent
 
     // 2. The caller cannot store the first answer: the run ends failed, nothing more is sent, nothing waits.
     const Run refused = session(0, 1, false);

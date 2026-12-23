@@ -38,6 +38,7 @@
 #include "midigenesis/orchestration/lead_composer.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/qt/consent.h"
+#include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/session_record.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
@@ -247,6 +248,9 @@ private:
                                              const std::vector<orch::SessionProposal>& answer);  // the window's thread
     Status persistRunning();  // the record while the run goes on: status running, the stored proposals staged
     std::vector<ws::SessionProposalRecord> runKept_;  // MG-4103: proposals stored during the run, in order
+    std::optional<ws::Snapshot> runBase_;              // MG-4103: the version the current run's answers are made from
+    std::vector<std::size_t> keptOnly() const;         // MG-4103: runKept_ indices the coordinator does not list
+    bool decideKept(int keptRow, bool approve);        // MG-4103: approve or reject one of those (its stored candidate)
     std::atomic<bool> closing_{false};                // MG-4103: set when the session closes; a waiting hook gives up
     // MG-611 tool use
     std::function<std::set<std::string>()> toolsDisabled_;
