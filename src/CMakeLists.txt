@@ -54,19 +54,19 @@ list(APPEND MG_CORE_SOURCES "${MG_WORKSPACE_SCHEMA_SOURCE}")
 # net_isolation_macos.cpp (sandbox-exec), every other target net_isolation_none.cpp.
 if(WIN32)
     set(_mg_platform_impl platform/platform_windows.cpp platform/tree_runner_windows.cpp platform/nofollow_passthrough.cpp
-        platform/net_isolation_none.cpp)
+        platform/net_isolation_none.cpp platform/file_identity_windows.cpp)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(_mg_platform_impl platform/platform_posix.cpp platform/tree_runner_posix.cpp platform/host_info_linux.cpp
-        platform/nofollow_passthrough.cpp platform/net_isolation_linux.cpp)
+        platform/nofollow_passthrough.cpp platform/net_isolation_linux.cpp platform/file_identity_posix.cpp)
 elseif(APPLE)
     set(_mg_platform_impl platform/platform_posix.cpp platform/tree_runner_posix.cpp platform/host_info_macos.cpp
-        platform/nofollow_macos.cpp platform/net_isolation_macos.cpp)
+        platform/nofollow_macos.cpp platform/net_isolation_macos.cpp platform/file_identity_posix.cpp)
 else()
     set(_mg_platform_impl platform/platform_posix.cpp platform/tree_runner_posix.cpp platform/host_info_unavailable.cpp
-        platform/nofollow_passthrough.cpp platform/net_isolation_none.cpp)
+        platform/nofollow_passthrough.cpp platform/net_isolation_none.cpp platform/file_identity_posix.cpp)
 endif()
 add_library(mg_platform STATIC platform/platform.cpp ${_mg_platform_impl}
-    "${PROJECT_SOURCE_DIR}/include/midigenesis/core/platform.h")
+    "${PROJECT_SOURCE_DIR}/include/midigenesis/core/platform.h" "${PROJECT_SOURCE_DIR}/include/midigenesis/core/file_identity.h")
 target_include_directories(mg_platform PUBLIC
     $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>)

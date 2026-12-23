@@ -13,7 +13,7 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
-#include "midigenesis/core/platform.h"
+#include "midigenesis/core/file_identity.h"  // MG-4218
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/service.h"
 

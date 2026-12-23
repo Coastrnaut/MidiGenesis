@@ -13,7 +13,7 @@ first uses them.
 ## Technical Context
 
 **Language/Version**: C++20, CMake presets (Windows MSVC primary; Linux and macOS development platforms)
-**Primary Dependencies**: mg_core (consent store, Qt-free), the platform seam (`include/midigenesis/core/platform.h`),
+**Primary Dependencies**: mg_core (consent store, Qt-free), the platform seam (`include/midigenesis/core/file_identity.h`),
 the studio command line (`src/cli/studio`), Qt only in the window facade (`src/qt/consent.cpp`) and the tests' SQLite store
 **Storage**: the per-user consent store `consent-store.json` (schema `mg.consent.store/1`, unchanged name; two optional
 fields added to song grants)
@@ -34,7 +34,7 @@ fields added to song grants)
 
 | Piece | File | Change |
 |-------|------|--------|
-| File identity | include/midigenesis/core/platform.h, src/platform/platform_windows.cpp, src/platform/platform_posix.cpp | `fileIdentity(path)` -> optional text (volume and file number); `comparablePath(path)` (absolute, normalised; lower-case on Windows) |
+| File identity | include/midigenesis/core/file_identity.h, src/platform/file_identity_windows.cpp, src/platform/file_identity_posix.cpp (kept out of platform.h so only its users recompile) | `fileIdentity(path)` -> optional text (volume and file number); `comparablePath(path)` (absolute, normalised; lower-case on Windows) |
 | Song place | include/midigenesis/workspace/consent_store.h, src/workspace/consent_store.cpp | `SongPlace{pathKey, fileKey}`, `songPlaceOf(folder)`; `ConsentGrant.place/file`; `recordSongConsent(..., place)`; `findSongConsent(..., place, note)`; replacement only at the same place; legacy grants bound on first writing use |
 | Command line | src/cli/studio/studio_provider.cpp | pass `songPlaceOf(inv.projectDir)`; `consent show` adds `note`; the provider refusal names the reason |
 | Window facade | include/midigenesis/qt/consent.h, src/qt/consent.cpp | `songGrant(song, scope, place = {})` |
