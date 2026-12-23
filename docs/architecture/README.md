@@ -43,12 +43,12 @@ Forbidden: `core → Qt/AI/audio`, `cli → Qt`, `core → gui`.
 
 | Layer | Targets | May depend on |
 |---|---|---|
-| core | `mg_core`: core, midi, theory, generators, ai (contracts), analysis, evolution, export, mgl, orchestration, workspace, pianoroll, timeline, arrange, shell and composer | the standard library only: no Qt, no network headers |
+| core | `mg_core`: core, midi, theory, generators, ai (contracts), analysis, evolution, export, mgl, orchestration, workspace, pianoroll, timeline, arrange, shell and composer | the standard library and `mg_platform` (`src/platform`, the code for one operating system): no Qt, no network headers |
 | service | `mg_qtsupport`: provider transport, credentials, network policy, workers, playback, library, extensions | core |
 | tool service | `mg_mcp`, `midigenesis_mcp`: MCP stdio server, no listening socket by default | core only; never the service, the studio or Qt |
 | storage | `mg_workspace_qt`: Qt Sql workspace store and project lock | core, Qt Core and Qt Sql |
 | workspace command line | `mg_ws_cli`, `midigenesis_ws`, `midigenesis_ws_mcp` | core, storage, `mg_mcp`, `mg_studio_cli`; no Qt Widgets or Gui. `midigenesis_ws` also links the service (and with it Qt Network) for its calls to a model; `midigenesis_ws_mcp` does not |
-| studio | `mg_gui`, `midigenesis_studio` | core, service, `mg_mcp`, storage |
+| studio | `mg_gui`, `midigenesis_studio` | core, service, `mg_mcp`, `mg_studio_cli`, storage |
 | command line | `midigenesis` | core only |
 | studio command family | `mg_studio_cli`, `midigenesis_studio_core`: Qt-free studio commands | core and `mg_mcp`; no Qt, service, studio, storage or workspace command line |
 | visualiser host | `midigenesis_visualhost`: optional projectM host | service and Qt Gui; no studio, tool service, storage or Qt Widgets |
@@ -178,12 +178,12 @@ enforced by `mg_repo_check architecture` (CTest `governance.architecture`, every
 
 | Layer | Contents | May depend on |
 |---|---|---|
-| core (`mg_core`) | core, midi, theory, generators, ai, analysis, evolution, export, **mgl**, **orchestration state**; since Studio 2.0 also workspace, pianoroll, timeline, arrange, shell and composer (`MG_CORE_MODULES` in src/CMakeLists.txt) | nothing outside the core; no Qt, no network headers |
+| core (`mg_core`) | core, midi, theory, generators, ai, analysis, evolution, export, **mgl**, **orchestration state**; since Studio 2.0 also workspace, pianoroll, timeline, arrange, shell and composer (`MG_CORE_MODULES` in src/CMakeLists.txt) | the standard library and `mg_platform` (`src/platform`, the code for one operating system); no Qt, no network headers |
 | service (`mg_qtsupport`) | provider transport, credentials, network policy (MG-139), workers, playback, library, extensions | core |
 | tool service (`mg_mcp`, `midigenesis_mcp`) | MCP stdio server, no listening socket by default | core only (configure fails if `mg_mcp` links more than `mg_core`); never the service, the studio or Qt |
 | storage (`mg_workspace_qt`) | Qt Sql workspace store and project lock (ADR 0008) | core, Qt Core and Qt Sql |
 | workspace CLI (`mg_ws_cli`, `midigenesis_ws`, `midigenesis_ws_mcp`) | workspace command line and workspace MCP server (ADR 0008) | core, storage, `mg_mcp`, `mg_studio_cli`; no Qt Widgets or Gui. `midigenesis_ws` also links the service (and with it Qt Network) for its calls to a model; `midigenesis_ws_mcp` does not |
-| studio (`mg_gui`, `midigenesis_studio`) | Qt Widgets application | core, service, `mg_mcp`, storage |
+| studio (`mg_gui`, `midigenesis_studio`) | Qt Widgets application | core, service, `mg_mcp`, `mg_studio_cli`, storage |
 | CLI (`midigenesis`) | headless command line | core only |
 | studio command family (`mg_studio_cli`, `midigenesis_studio_core`, MG-662) | Qt-free studio commands (src/cli/studio_*.cpp) | core and `mg_mcp`; no Qt, service, studio, storage or workspace CLI |
 | visualiser host (`midigenesis_visualhost`) | optional projectM host (src/visualhost) | service and Qt Gui; no studio, tool service, storage or Qt Widgets |
@@ -204,8 +204,11 @@ Decisions and their rules:
 Audit snapshot of 2026-11-29 (MG-132); spot-checked against the code 2026-12-04: line numbers and the core
 findings below were corrected, the rest was not re-audited.
 
-**Release target: native Windows x64, MSVC, CMake presets, Qt 6 `msvc20xx_64`. This is the only
-platform that is built and tested.** Nothing in this document was compiled, linked or run on macOS,
+**Read this section as history.** It describes 29 November 2026. Since 7 December 2026 MidiGenesis is also built and tested on
+Linux x64 (GCC and Clang) and macOS arm64, as development platforms. Windows x64 stays the platform for releases.
+
+**Release target: native Windows x64, MSVC, CMake presets, Qt 6 `msvc20xx_64`. At the time of the audit this was the only
+platform that was built and tested.** Nothing in this document was compiled, linked or run on macOS,
 Linux, iOS or iPadOS; no WSL, MinGW, Clang-on-Linux or cross toolchain was used or substituted for the
 Windows build. Statements about other platforms are the result of reading the source, not of a build.
 
@@ -223,7 +226,7 @@ Audit date: 2026-11-29, by grep over `src/`, `include/`, `plugins/`, `tests/`, `
 | `src/export/package.cpp:541` | `_MSC_FULL_VER` recorded in the reproducibility manifest | Yes: `#ifdef _MSC_VER`; other compilers simply omit the field |
 | `src/export/package.cpp:123` | File-name sanitiser strips Windows-reserved characters (`<>:"/\|?*`) | Portable (conservative on every operating system) |
 | `include/midigenesis/core/fs.h` | UTF-8 ↔ `std::filesystem::path` via `char8_t` (`u8string`) — avoids the Windows legacy code page | Portable C++20; on Linux and macOS it is a plain byte copy |
-| `src/evolution/campaign.cpp` (added after the audit) | `windows.h`, `GetProcessTimes` for campaign CPU time, `gmtime_s` | Yes: `#ifdef _WIN32`, with `gmtime_r` in the `#else` branch |
+| `src/platform` (library `mg_platform`, added after the audit) | `windows.h`, for example for the CPU time of a campaign and for starting and stopping programs | Yes: one source file for each system; CMake picks the right one |
 | `src/cli/studio_core_host_main.cpp` (MG-662, after the audit) | `wmain`, `_setmode` binary stdio (`io.h`, `fcntl.h`) | Yes: `#ifdef _WIN32` |
 | `src/gui/CMakeLists.txt` | `qt_add_executable(midigenesis_studio WIN32 ...)` (GUI subsystem) | Ignored by CMake on non-Windows; needs `MACOSX_BUNDLE` + Info.plist for macOS |
 | `src/qt/worker.cpp`, `src/qt/extensions.cpp` | Out-of-process workers/extensions via `QProcess` | Portable on desktop Qt; **`QProcess` is unavailable on iOS/iPadOS** |
@@ -242,7 +245,8 @@ Audit date: 2026-11-29, by grep over `src/`, `include/`, `plugins/`, `tests/`, `
 
 At the 2026-11-29 audit no Windows API, `windows.h`, `_WIN32` guard, `wchar_t` API, `psapi` or `#pragma comment`
 appeared in `mg_core` (`src/core`, `midi`, `theory`, `generators`, `analysis`, `evolution`, `export`, `ai`) or in the
-CLI. Since then `src/evolution/campaign.cpp` uses `windows.h` behind `#ifdef _WIN32` (see the table above).
+CLI. Since then the code for one system lies in `src/platform` (see the table above), and a few files of the core and of the
+CLI have small parts behind `#ifdef _WIN32`; `windows.h` is used in the CLI and in `src/platform`, not in the core.
 `psapi` is not used anywhere. The core links no Qt (MG-009, proven by the `windows-msvc-core` preset).
 
 #### Component table
@@ -262,8 +266,8 @@ CLI. Since then `src/evolution/campaign.cpp` uses `windows.h` behind `#ifdef _WI
 
 #### Constraints kept by the current code (do not regress)
 
-- `mg_core` must stay free of Qt; platform code in it stays behind `#ifdef _WIN32` with a portable `#else` branch
-  (the original rule allowed no `windows.h` at all; `src/evolution/campaign.cpp` is the current exception).
+- `mg_core` must stay free of Qt and of `windows.h`. Code for one system belongs in `src/platform`; the few small parts left
+  in the core stay behind `#ifdef _WIN32` with a portable `#else` branch.
 - Paths cross the core boundary as UTF-8 `std::string` and are converted only through `core/fs.h`.
 - Platform-specific services live in `mg_qtsupport` behind portable interfaces; unsupported platforms must
   fail closed (as the sandbox does), never silently degrade security.
@@ -271,9 +275,9 @@ CLI. Since then `src/evolution/campaign.cpp` uses `windows.h` behind `#ifdef _WI
 
 #### Status
 
-Portability audit only. Windows x64 MSVC remains the sole release target; no other platform has been
-built, tested or is supported. A port is future work and requires its own feature specification, build
-evidence and license review.
+Portability audit only. Windows x64 MSVC remains the sole release target. When the audit was written no other platform had
+been built or tested; for Linux and macOS this has changed (see the start of this section). A release for another platform
+is future work and requires its own feature specification, build evidence and license review.
 
 <!-- decision: 0001-qt-free-network-free-core -->
 ### ADR 0001: The composition core is Qt-free and network-free
@@ -380,7 +384,7 @@ The tool service runs headless and can be sandboxed; GUI-only features are not e
 <!-- decision: 0006-cli-and-studio-composition -->
 ### ADR 0006: The CLI depends on the core only; the studio composes all layers
 
-Note (2026-12-04): the studio (`mg_gui`) now links `mg_qtsupport`, `mg_mcp` and `mg_workspace_qt`; the Qt-free studio command family (`mg_studio_cli`, host `midigenesis_studio_core`, MG-662) links only `mg_core` and `mg_mcp`.
+Note (2026-12-04): the studio (`mg_gui`) now links `mg_qtsupport`, `mg_mcp`, `mg_workspace_qt` and, for the album commands, `mg_studio_cli`; the Qt-free studio command family (`mg_studio_cli`, host `midigenesis_studio_core`, MG-662) links only `mg_core` and `mg_mcp`.
 
 #### Status
 Accepted (2026-11-30, MG-143)
@@ -413,10 +417,10 @@ adapter directly and skip any of them (server-side request forgery guidance: one
 
 #### Decision
 `mg::qt::ProviderFactory` (src/qt/provider_factory.cpp) is the only production code that constructs
-`ClaudeMessagesProvider` and `OpenAiCompatibleProvider`. Every chain is, outermost first: validation -> audit ->
+`ClaudeMessagesProvider`, `OpenAiCompatibleProvider` and `ClaudeCodeCliProvider`. Every chain is, outermost first: validation -> audit ->
 privacy -> budget -> consent gate (when a store is given) -> account failover (Claude, 401/403 only) -> optional inner
 guard -> adapter. The adapter's guarded transport (src/qt/llm.cpp) is the only code that creates Qt network objects
-(S402). A provider that requires consent is refused unless a gate or an embedded consent check is present. Loopback
+(S402). `ClaudeCodeCliProvider` creates none: it starts the `claude` program, which makes its own connections. A provider that requires consent is refused unless a gate or an embedded consent check is present. Loopback
 local endpoints need none (MG-171).
 
 #### Consequences
@@ -515,10 +519,10 @@ machine-readable rule file `docs/architecture/dependency-rules.json`, which `mg_
 
 | Layer | Targets and folders | May use |
 |---|---|---|
-| core | `mg_core`: core, midi, theory, generators, analysis, evolution, export, ai (contracts), mgl, orchestration, workspace, pianoroll, timeline, shell models | the standard library only: no Qt, no network headers |
+| core | `mg_core`: core, midi, theory, generators, analysis, evolution, export, ai (contracts), mgl, orchestration, workspace, pianoroll, timeline, shell models | the standard library and `mg_platform`: no Qt, no network headers |
 | storage | `mg_workspace_qt` (`src/workspace_qt`) | core, Qt Core and Qt Sql only |
 | service | `mg_qtsupport` (`src/qt`): provider transport, credentials, network policy, workers, playback | core |
-| tool service | `midigenesis_mcp` and the MCP library (`src/mcp`) | core, service; never the studio |
+| tool service | `midigenesis_mcp` and the MCP library (`src/mcp`) | core only; never the service, the studio or Qt |
 | workspace command line | `mg_ws_cli`, `midigenesis_ws`, `midigenesis_ws_mcp` (`src/cli_ws`) | core, storage, tool-service library; no Widgets or Gui. `midigenesis_ws` also links the service (and with it Qt Network) for its calls to a model; `midigenesis_ws_mcp` does not |
 | studio | `mg_gui`, `midigenesis_studio` (`src/gui`) | everything above |
 | command line | `midigenesis` (`src/cli`) | core only |
@@ -607,11 +611,11 @@ There are two command layers, one for songs and one for the studio's actions.
 - **Curated role tools** (`include/midigenesis/mcp/role_tools.h`). A role offered to Claude or a local model gets a
   strict projection of at most its curated read/analyze/propose tools; propose only stores a candidate on a draft branch.
 - **Song-workspace tools** (`include/midigenesis/mcp/song_workspace.h`). A host that binds a workspace registers
-  `song.info`, `song.read`, `song.history` and `song.propose`. There is no tool that approves, restores or changes
+  `song.info`, `song.read`, `song.history`, `song.export`, `song.propose` and `song.compose_draft`. There is no tool that approves, restores or changes
   locks; the person approves in the studio. `song.merge` and `song.promote` (MG-654) exist only when the person starts
   `midigenesis_ws_mcp --grant-merge BRANCH`: they merge only into that branch, as the person, with the studio's stale,
   lock and conflict checks.
-- **Provider adapters.** Only the provider factory constructs the Claude and OpenAI-compatible adapters
+- **Provider adapters.** Only the provider factory constructs the Claude, OpenAI-compatible and Claude Code adapters
   (`provider-adapter-factory-only`), only the guarded transport creates network objects
   (`network-objects-transport-only`), and consent is granted only at the user-facing sites
   (`consent-grant-user-sites-only`) (ADR 0007). A chain for a provider that needs consent but has no way to ask is
@@ -849,11 +853,12 @@ success, a failure that stays visible until the next success, and when the next 
 this order: `mgarchive.json` (`mg.archive/1` manifest with the SHA-256 and size of every other entry),
 `backup/manifest.json`, `backup/backup.sqlite` (a verified backup of the whole history) and optional `assets/<name>`
 files with the licence statement you give for each (`test_workspace_archive`). Transcripts are excluded by default.
-Limits: below 4 GiB, no compression, no encryption.
+Limits: below 4 GiB, no encryption. The studio does not compress. `midigenesis_ws export DIR --out FILE.mgarchive --compact`
+writes compressed entries; MidiGenesis versions from before 21 December 2026 cannot import such a file.
 
 **File > Import Portable Archive as New Workspace...** always creates a new workspace; it never merges into an
 existing song. Before anything is extracted it refuses entries whose names could leave the target folder or name a
-device, links, duplicate names, compressed entries, size or ratio claims that do not add up, a damaged or altered
+device, links, duplicate names, entries compressed with another method than the usual one of ZIP files, size or ratio claims that do not add up, a damaged or altered
 manifest and archives from a newer schema (`core.workspace_archive_import_standalone`); then the backup inside is
 verified like any backup (`test_workspace_archive_import`). A refused import leaves no folder behind.
 
