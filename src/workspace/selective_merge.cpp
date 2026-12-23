@@ -690,13 +690,32 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
         (void)applyMergeValue(R, MergeItemKind::Track, std::to_string(id), MergeValue{});
         out.applied.push_back("track:" + std::to_string(id));
     }
-    // 3. Chords and sections in the region.
+    // 3. Chords and sections in the region. MG-4161: a chord or section the other version changed that the merge leaves
+    // outside its scope is named (left out, outside_scope), never dropped without a word.
+    auto outsideScope = [&](const std::string& part, const MergeValue& b, const MergeValue& c, const MergeValue& i) {
+        if (!(i == b) && !(i == c)) out.leftOut.push_back({part, "outside_scope"});
+    };
+    if (!scope.chords) {
+        std::set<Tick> keys;
+        for (const auto* side : {&B, &C, &I})
+            for (const auto& [t, c] : side->chords) keys.insert(t);
+        for (Tick t : keys) outsideScope("chord:" + std::to_string(t), chordValue(B, t), chordValue(C, t), chordValue(I, t));
+    }
+    if (!scope.sections) {
+        std::set<int> keys;
+        for (const auto* side : {&B, &C, &I})
+            for (const auto& [bar, x] : side->sections) keys.insert(bar);
+        for (int bar : keys) outsideScope("section:" + std::to_string(bar), sectionValue(B, bar), sectionValue(C, bar), sectionValue(I, bar));
+    }
     if (scope.chords) {
         std::set<Tick> keys;
         for (const auto* side : {&B, &C, &I})
             for (const auto& [t, c] : side->chords) keys.insert(t);
         for (Tick t : keys) {
-            if (!inRegion(scope, t)) continue;
+            if (!inRegion(scope, t)) {
+                outsideScope("chord:" + std::to_string(t), chordValue(B, t), chordValue(C, t), chordValue(I, t));
+                continue;
+            }
             const MergeValue b = chordValue(B, t), c = chordValue(C, t), i = chordValue(I, t);
             const bool locked = (c.chord && c.chord->locked) || locks.regionCovers(0, t, kRegionChords);
             if (auto s = decide(MergeItemKind::Chord, std::to_string(t), b, c, i, locked); !s.ok()) return s.error();
@@ -707,7 +726,10 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
         for (const auto* side : {&B, &C, &I})
             for (const auto& [bar, x] : side->sections) keys.insert(bar);
         for (int bar : keys) {
-            if (!inRegion(scope, current.score.timeMap.barToTick(bar))) continue;
+            if (!inRegion(scope, current.score.timeMap.barToTick(bar))) {
+                outsideScope("section:" + std::to_string(bar), sectionValue(B, bar), sectionValue(C, bar), sectionValue(I, bar));
+                continue;
+            }
             const MergeValue b = sectionValue(B, bar), c = sectionValue(C, bar), i = sectionValue(I, bar);
             if (auto s = decide(MergeItemKind::Section, std::to_string(bar), b, c, i, c.section && c.section->locked); !s.ok()) return s.error();
         }
@@ -742,6 +764,18 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
         };
         takeWhole("tempo", change(sameTempo(is, bs), sameTempo(is, cs), sameTempo(cs, bs)), [&](Composition& s) { takeTempo(s, is); });
         takeWhole("key", change(sameKey(is, bs), sameKey(is, cs), sameKey(cs, bs)), [&](Composition& s) { takeKey(s, is); });
+        // MG-4161: the song settings stored with the song (MG-1544) follow the tempo and key rule.
+        for (const std::string key : {"pad_bass_guard", "pad_bass_one_note_riff"}) {
+            auto value = [&](const Composition& song) {
+                const auto found = song.metadata.find(key);
+                return found == song.metadata.end() ? std::optional<std::string>() : std::optional<std::string>(found->second);
+            };
+            const auto b = value(bs), c = value(cs), i = value(is);
+            takeWhole("setting:" + key, change(i == b, i == c, c == b), [&](Composition& s) {
+                if (i) s.metadata[key] = *i;
+                else s.metadata.erase(key);
+            });
+        }
         if (const int how = change(sameMetre(is, bs), sameMetre(is, cs), sameMetre(cs, bs)))
             leave("metre", how == 2 ? "both_changed" : "metre_not_merged");
         std::set<std::string> motifs;
