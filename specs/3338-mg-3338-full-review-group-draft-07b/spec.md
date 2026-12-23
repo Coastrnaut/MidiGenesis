@@ -105,7 +105,9 @@ every marked pair from the mark alone.
 ### Functional Requirements
 
 - **FR-001**: The album MUST be able to hold reprise marks: each names the earlier track, its part (song track name)
-  and bars, the later track, its part and bars, and an optional note of at most 200 bytes. At most 16 marks.
+  and bars, the later track, its part and bars, and an optional note of at most 200 bytes. At most 16 marks (a 17th is refused, `ws.album.reprise.count`); a mark
+  with a bad field is refused (`ws.album.reprise.field`); a mark that would take the album past its 12 KiB cap is
+  refused with the album's existing `ws.album.size`.
 - **FR-002**: The marks MUST be written into the album only when at least one exists, so albums without marks keep
   their canonical bytes and hash.
 - **FR-003**: The person MUST be able to add and remove a mark; each change is one new album revision with a reason,
@@ -115,7 +117,8 @@ every marked pair from the mark alone.
   of both passages, the pair's covered flags are no longer raised. Then the covered flags are listed under the mark and
   the pair's verdict is taken from its remaining flags.
 - **FR-005**: A mark whose passages do not share the material MUST be reported "not_in_notes", the pair MUST keep the
-  verdict it has without the mark, and the span the guard located (track and bars) MUST be named when there is one.
+  verdict it has without the mark, and the span the guard located (track and bars) MUST be named when there is one;
+  when the guard located none, `located` is empty and the reason says "no flagged span".
 - **FR-006**: A mark on an unflagged pair MUST be reported "unused"; a mark naming a missing track MUST be reported
   "stale"; neither changes a verdict.
 - **FR-007**: Pairs without a mark MUST be compared exactly as today (no change to thresholds, representations or the

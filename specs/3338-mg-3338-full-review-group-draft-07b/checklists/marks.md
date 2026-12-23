@@ -47,3 +47,6 @@ box is left open for that reader (resume-2100 rule).
 ## Notes
 
 - /speckit-implement reads these boxes but does not change them.
+- Author's review (2026-12-22, boxes left open for the independent reader): CHK004, CHK009 and CHK017 were not met;
+  FR-005 now says what happens when nothing was located, and FR-001 names the count, field and size refusals. The
+  other items are met by the sections named.
