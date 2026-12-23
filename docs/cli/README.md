@@ -954,6 +954,10 @@ no guess (`continuation.rule`):
   `reading` (`as_sent` or `with_break`), the `reason` and 60 characters on each side (`before`, `after`); `factory status`
   counts these songs as `joined_inside_line`, so a person can listen to them first. The rule chooses between two readings; it
   does not show that nothing is missing. In a drum pattern the bars that its grid lines cover count as present for the BAR rule.
+BAR lines are judged only at a seam (and the BAR line right after a BAR line on the seam), so a BAR written twice across the
+cut is held while BAR numbers elsewhere are the model's own; note lines before a pattern's first BAR line count as bar 1. A
+cut between the CHART line and the SONG line is a seam only when the earlier replies hold a CHART line and no SONG line;
+otherwise a last reply with the whole song is taken alone (`last_alone`).
 
 - `restart` (MG-4199): the last reply begins with the very first line of the whole reply and holds the whole song, from a
   `SONG` line to `END OF SONG`. It is taken alone, before repeated lines are looked for, and the earlier replies are set aside;

@@ -78,6 +78,11 @@ records carry the seam, the reading and its reason; the raw replies stay beside 
   is no gap; a real gap beyond the grid (for example BAR 7 at the seam after a grid of 4 bars in a pattern of 8 bars), a
   repeated bar and a step back among the BAR lines are still found.
 - Songs already filed and their records are not changed; this applies to new joins only.
+- BAR lines are judged only at a seam: a BAR number that goes back or repeats elsewhere in the song is the model's own
+  writing, not a seam fault. A BAR line on the seam makes the next BAR line judged too, so a BAR written twice across the
+  cut is held. Note lines before a pattern's first BAR line count as bar 1.
+- A cut between the CHART line and the SONG line is a seam, not a new start, only when the earlier replies hold a CHART line
+  and no SONG line; otherwise a last reply that holds the whole song is taken alone as before (rule `last_alone`).
 
 ## Requirements *(mandatory)*
 
