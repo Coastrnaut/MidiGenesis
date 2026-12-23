@@ -89,8 +89,9 @@ new details.
 
 1. **Given** any chord named today (for example ii7, V7, viih7 in major; iih7, VI in minor), **When** it is labelled,
    **Then** its name is unchanged.
-2. **Given** played notes for which two candidates fit equally well and only a newly named one is among them with a
-   present-named one, **When** the labeller breaks the tie, **Then** it chooses the same chord as before.
+2. **Given** played notes that two or more chords fit equally well, one of them one of the four (for example C and E
+   alone in C major, which C major, A minor, A minor seventh, C major seventh and F major seventh all contain),
+   **When** the labeller breaks the tie, **Then** it chooses the same chord as before.
 3. **Given** a phrase end that touches one of the four, **When** the cadence check runs, **Then** it is not judged
    (not applicable, unknown chord), as before.
 4. **Given** every recorded result that reads the chord names, **When** this feature is planned, **Then** each one is
