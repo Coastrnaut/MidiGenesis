@@ -218,7 +218,15 @@ Result<ConsentSnapshot> ConsentStoreFile::load() const {
         if (ec) return err("ws.consent.store_io", "the consent store cannot be read: " + ec.message());
         return ConsentSnapshot{};
     }
+    // MG-4201: on Windows the file cannot be opened for a moment while another program's update renames its new copy
+    // over it. The open is tried again within the lock wait; a file that stays unopenable is still refused.
     std::ifstream in(path_, std::ios::binary);
+    const auto deadline = std::chrono::steady_clock::now() + options_.lockWait;
+    while (!in && std::chrono::steady_clock::now() < deadline) {
+        std::this_thread::sleep_for(options_.lockStep);
+        in.clear();
+        in.open(path_, std::ios::binary);
+    }
     if (!in) return err("ws.consent.store_io", "the consent store cannot be opened");
     std::ostringstream ss;
     ss << in.rdbuf();
