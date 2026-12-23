@@ -289,7 +289,9 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
     for (const auto& r : resolutions)  // MG-4263: what the person kept, by the other version's value
         if (r.choice == ConflictChoice::KeepCurrent)
             for (const auto& c : staged.conflicts)
-                if (conflictKey(c) == r.key && c.kind != MergeItemKind::Plan) out.keptHashes[r.key] = mergeValueFingerprint(c.incoming);
+                // A locked item had "keep current" as its only answer: no choice, so it is not remembered (asked again later).
+                if (conflictKey(c) == r.key && c.kind != MergeItemKind::Plan && c.reason != "locked" && c.incomingFits)
+                    out.keptHashes[r.key] = mergeValueFingerprint(c.incoming);
     return out;
 }
 

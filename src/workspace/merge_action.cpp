@@ -56,8 +56,58 @@ Json mergeActionReport(const StagedMerge& s, const StagedPromotion* promotion, b
     j["left_out"] = Json(std::move(left));
     j["partial"] = Json(s.partial());  // MG-4263: part of the other version stays mergeable (one parent)
     {
+        // MG-4263 (contract): the rest grouped by track and bars (1-based, from the other version's notes, or the
+        // current one's for a note the other version removed); a change that is no note is grouped under track 0.
+        std::map<std::pair<StableId, std::pair<int, int>>, int> groups;
+        const auto noteAt = [](const Composition& song, StableId id) -> std::optional<std::pair<StableId, Tick>> {
+            for (const Track& t : song.tracks)
+                for (const Note& n : t.notes)
+                    if (n.id == id) return std::pair{t.id, n.start};
+            return std::nullopt;
+        };
+        std::map<StableId, std::pair<int, int>> spans;
+        int other = 0;
+        for (const std::string& k : s.rest) {
+            std::optional<std::pair<StableId, Tick>> at;
+            if (k.rfind("note:", 0) == 0 && k.size() > 5 && k.find_first_not_of("0123456789", 5) == std::string::npos) {
+                const StableId id = std::stoull(k.substr(5));
+                at = noteAt(s.incoming.score, id);
+                if (!at) at = noteAt(s.current.score, id);
+            }
+            if (!at) {
+                ++other;
+                continue;
+            }
+            const int bar = s.incoming.score.timeMap.tickToBar(at->second).bar + 1;
+            auto [it, fresh] = spans.emplace(at->first, std::pair{bar, bar});
+            if (!fresh) it->second = {std::min(it->second.first, bar), std::max(it->second.second, bar)};
+            ++groups[{at->first, {0, 0}}];
+        }
+        JsonArray rest;
+        for (const auto& [track, span] : spans) {
+            Json o = Json::object();
+            o["track"] = Json(static_cast<std::int64_t>(track));
+            o["bars"] = Json(std::to_string(span.first) + "-" + std::to_string(span.second));
+            o["changes"] = Json(static_cast<std::int64_t>(groups[{track, {0, 0}}]));
+            rest.push_back(std::move(o));
+        }
+        if (other) {
+            Json o = Json::object();
+            o["track"] = Json(static_cast<std::int64_t>(0));
+            o["bars"] = Json(std::string());
+            o["changes"] = Json(static_cast<std::int64_t>(other));
+            rest.push_back(std::move(o));
+        }
+        j["rest"] = Json(std::move(rest));
+    }
+    {
         JsonArray kept;  // MG-4263 (FR-006): decided in an earlier partial merge of this draft, not asked again
-        for (const auto& k : s.decidedEarlier) kept.push_back(Json(k));
+        for (const auto& k : s.decidedEarlier) {
+            Json e = Json::object();
+            e["item"] = Json(k.item);
+            e["version"] = Json(k.merge);
+            kept.push_back(std::move(e));
+        }
         j["decided_earlier"] = Json(std::move(kept));
     }
     for (const auto* list : {&s.earlierPartial, &s.unclear}) {  // MG-4263 (D4): an older program's limited merge

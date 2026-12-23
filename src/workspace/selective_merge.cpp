@@ -1040,6 +1040,9 @@ struct OlderPartial {
     std::map<std::string, MergeConflict> decidedAs;  // the decision's conflict (P1's and N's values)
     std::map<std::string, std::string> restFrom;     // item -> the merge that left it out
 };
+bool named(const std::vector<StagedMerge::EarlierItem>& v, const std::string& item) {
+    return std::any_of(v.begin(), v.end(), [&](const StagedMerge::EarlierItem& e) { return e.item == item; });
+}
 std::string itemKey(const MergeConflict& c) { return std::string(mergeItemKindName(c.kind)) + ":" + c.identity; }
 
 // MG-4263 fault 3 (D11): a key of a staged merge in the numbering of its other version, so stages that number new items
@@ -1272,8 +1275,10 @@ std::string mergeValueFingerprint(const MergeValue& v) {
         one.chords.push_back(*v.chord);
     } else if (v.section) {
         one.sections.push_back(*v.section);
-    } else {
+    } else if (v.constraint || v.planHash) {
         return std::string();  // constraints and the plan are never merged in part
+    } else {
+        return "absent";  // MG-4263 fault 4 (D12): a removed item is a value too, so a kept removal stays decided
     }
     return sha256Hex(toJson(one).dump());
 }
@@ -1320,9 +1325,14 @@ Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view targe
             const auto n = RevisionId::parse(taken->first);
             if (!n.ok() || !graph->isAncestor(n.value(), i) || graph->isAncestor(n.value(), base->revision.id)) continue;
             auto at = service.snapshotAt(taken->first);
-            if (!at.ok()) continue;
-            auto moved = mergeEnvelopes(&base->envelope, base->envelope, at->envelope, taken->second);
-            if (moved.ok()) base->envelope.score = moved->proposed.score;
+            if (!at.ok() || r.parents.empty()) continue;
+            auto before = service.snapshotAt(r.parents[0].str());
+            if (!before.ok()) continue;
+            // Only what that merge took moves: an item it asked about (decided, or locked) keeps the common value and is
+            // remembered by its answer (merge.decided), or asked again.
+            auto then = mergeEnvelopes(&base->envelope, before->envelope, at->envelope, taken->second);
+            if (!then.ok()) continue;
+            for (const std::string& k : then->applied) copyItem(base->envelope, at->envelope, inIncoming(then.value(), k));
         }
     }
     KnownNumbers known;
@@ -1338,8 +1348,10 @@ Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view targe
     if (older) {
         // Decided items stay decided while both sides still hold the values of that decision; anything else is asked.
         std::erase_if(out.conflicts, [&](const MergeConflict& cf) {
-            auto d = older->decidedAs.find(itemKey(cf));
-            return d != older->decidedAs.end() && cf.current == d->second.current && cf.incoming == d->second.incoming;
+            auto d = older->decidedAs.find(inIncoming(out, itemKey(cf)));
+            if (d == older->decidedAs.end() || !(cf.current == d->second.current && cf.incoming == d->second.incoming)) return false;
+            out.decidedEarlier.push_back({itemKey(cf), "decided_earlier", older->merge});  // FR-006: named
+            return true;
         });
         // Only what this merge takes is named as taken now (the rest of an earlier merge outside this scope stays rest).
         std::map<std::string, std::string> appliedAs;  // draft numbering -> key here
@@ -1372,26 +1384,44 @@ Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view targe
     }
     // MG-4263 (FR-006): a conflict the person decided in an earlier partial merge of this draft is not asked again while the
     // draft's value is the one decided on (same fingerprint); a changed value is asked as usual.
+    std::map<std::string, std::pair<std::string, std::string>> holds;  // key -> (hash, version)
     if (auto it = cur->envelope.score.metadata.find(kMergeDecidedKey); it != cur->envelope.score.metadata.end()) {
         auto decided = Json::parse(it->second);
         if (decided.ok() && decided->isObject()) {
-            std::map<std::string, std::string> holds;
             for (const auto& [version, items] : decided->asObject()) {
                 const auto id = RevisionId::parse(version);
                 if (!id.ok() || !graph->isAncestor(id.value(), i) || !items.isObject()) continue;
                 for (const auto& [key, hash] : items.asObject())
-                    if (hash.isString()) holds[key] = hash.asString();
+                    if (hash.isString()) holds[key] = {hash.asString(), version};
             }
-            std::erase_if(out.conflicts, [&](const MergeConflict& cf) {
-                const std::string key = std::string(mergeItemKindName(cf.kind)) + ":" + cf.identity;
-                auto h = holds.find(key);
-                if (h == holds.end() || h->second.empty() || h->second != mergeValueFingerprint(cf.incoming)) return false;
-                out.decidedEarlier.push_back(key);
-                return true;
-            });
-            std::sort(out.decidedEarlier.begin(), out.decidedEarlier.end());
         }
     }
+    // The same test for this merge's questions and for the whole-song comparison below (fault 5, D13): a decided item is no
+    // rest, so a draft whose only left-over items are decided is merged completely.
+    const auto decidedBefore = [&](const StagedMerge& m, const MergeConflict& cf) -> const std::pair<std::string, std::string>* {
+        auto h = holds.find(itemKey(cf));
+        if (h == holds.end() || h->second.first.empty() || h->second.first != mergeValueFingerprint(cf.incoming)) return nullptr;
+        (void)m;
+        return &h->second;
+    };
+    const auto olderDecided = [&](const StagedMerge& m, const MergeConflict& cf) {
+        if (!older) return false;
+        auto d = older->decidedAs.find(inIncoming(m, itemKey(cf)));
+        return d != older->decidedAs.end() && cf.current == d->second.current && cf.incoming == d->second.incoming;
+    };
+    std::erase_if(out.conflicts, [&](const MergeConflict& cf) {
+        const auto* h = decidedBefore(out, cf);
+        if (!h) return false;
+        out.decidedEarlier.push_back({itemKey(cf), "decided_earlier", h->second});
+        return true;
+    });
+    for (const auto& [key, held] : holds) {  // decided and quiet now: still named (FR-006)
+        if (named(out.decidedEarlier, key) || std::find(out.applied.begin(), out.applied.end(), key) != out.applied.end()) continue;
+        if (auto v = itemValue(out.incoming, key); v && !held.first.empty() && mergeValueFingerprint(*v) == held.first)
+            out.decidedEarlier.push_back({key, "decided_earlier", held.second});
+    }
+    std::sort(out.decidedEarlier.begin(), out.decidedEarlier.end(),
+              [](const StagedMerge::EarlierItem& a, const StagedMerge::EarlierItem& b) { return a.item < b.item; });
     // MG-4263: a merge limited to tracks or bars is compared with a whole-song merge of the same versions. What that one
     // takes or asks and this one does not is the rest: it is named, and the merge is recorded with one parent so the rest
     // stays mergeable. A whole-song merge that cannot be prepared counts as a rest (the draft is never lost by guessing).
@@ -1400,6 +1430,8 @@ Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view targe
         whole.chords = whole.sections = true;
         whole.constraints = scope.constraints;
         auto all = mergeEnvelopes(base ? &base->envelope : nullptr, cur->envelope, inc->envelope, whole, known);
+        if (all.ok())
+            std::erase_if(all->conflicts, [&](const MergeConflict& cf) { return decidedBefore(all.value(), cf) || olderDecided(all.value(), cf); });
         const auto keysOf = [](const StagedMerge& m) {
             std::set<std::string> k(m.applied.begin(), m.applied.end());
             for (const auto& c : m.conflicts) k.insert(std::string(mergeItemKindName(c.kind)) + ":" + c.identity);

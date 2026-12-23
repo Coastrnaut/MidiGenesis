@@ -114,7 +114,7 @@ struct StagedMerge {
     // person answered keep_current (filled by resolveConflicts; written as merge.decided by a partial merge), and the
     // conflicts a later merge did not ask again because that decision still holds ("<kind>:<identity>", sorted).
     std::map<std::string, std::string> keptHashes;
-    std::vector<std::string> decidedEarlier;
+    std::vector<EarlierItem> decidedEarlier;        // MG-4263 FR-006: {item, "decided_earlier", the version decided on}
     bool clean() const { return conflicts.empty(); }
 };
 
