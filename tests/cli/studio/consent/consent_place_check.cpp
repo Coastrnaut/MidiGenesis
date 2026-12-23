@@ -305,8 +305,8 @@ MG_TEST_MAIN_ARGS(consent_place_check, int argc, char** argv) {
     }  // the song is closed here (its lock released)
     EXPECT(headHasTrack(a, "Autosaved"), "autosave: the reopened song holds the autosaved edit");
     {
-        const auto s = shown(a);
-        EXPECT(s.first, "AC-4 autosave: after an autosave, a close and a reopen the original keeps its consent (note '" + s.second + "')");
+        const auto kept = shown(a);
+        EXPECT(kept.first, "AC-4 autosave: after an autosave, a close and a reopen the original keeps its consent (note '" + kept.second + "')");
     }
     EXPECT(sendOk(a).code == 0, "AC-4 autosave: a send from the reopened song works");
     const fs::path ac = root / "SongA-autosaved-copy";
