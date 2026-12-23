@@ -1,0 +1,85 @@
+# Feature Specification: A person can edit a kept candidate as a child
+
+**Feature Branch**: `fix/history-damage` (the separate writing branch beside fix/studio-faults)
+**Created**: 2026-12-22
+**Status**: Draft
+**Input**: MG-4145 (re-check of passed features, rows 79-85, 2026-12-22; predecessor MG-3578). Ledger: "AC-1: offered in the
+Kept candidates tab and on the command line; the parent stays unchanged and the child names it | AC-2: locks and scope hold
+for the child | AC-3: a damaged record no longer blocks the whole list". AC-3 is MG-4186 (lead's split, 2026-12-22); this
+spec covers AC-1 and AC-2.
+
+## Background (the fault, confirmed at fb5dd0b012)
+
+The candidate flow can keep an edit of a kept candidate as its child (`CandidateFlow::keepEdit`, scope and locks checked by
+the candidate store), but nothing a person can reach calls it: the only callers are tests (tests/core/test_mg3012_apply_
+answer.cpp:145). In the studio and on the command line a person can keep, apply or discard a candidate, never refine one.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Refine a kept candidate in the studio (Priority: P1)
+
+A person selects a kept candidate in the Kept candidates tab and chooses "Edit as child". A second roll window opens with
+the candidate's notes. They change notes and press "Keep as child". A new kept candidate appears in the tab; it names its
+parent; the parent and the song are unchanged.
+
+**Independent Test**: keep one candidate, edit it as a child in the window, keep it; compare parent and song before and after.
+
+**Acceptance Scenarios**:
+
+1. **Given** a kept candidate P, **When** the person chooses Edit as child, changes one note inside P's scope and keeps it,
+   **Then** the tab lists a new candidate C whose parent is P, P's record and notes are unchanged, and the song is unchanged.
+2. **Given** that window, **When** the person changes a locked note or a note outside P's scope and presses Keep as child,
+   **Then** nothing is kept, the window says why (the store's code and words), and the person can go on editing or close.
+3. **Given** a damaged or legacy kept candidate, or a read-only song, **Then** Edit as child is not offered (button off with
+   the reason in its tooltip).
+
+### User Story 2 - Refine a kept candidate on the command line (Priority: P2)
+
+1. **Given** a kept candidate P and a score file F (as `midigenesis_ws export --format json` writes), **When** the person
+   runs `midigenesis_ws candidate edit DIR --id P --from F`, **Then** it prints the child's id and its parent, exits 0, and
+   `midigenesis_ws candidates DIR` lists the child; P and the song are unchanged.
+2. **Given** F changes a locked note or a note outside P's scope, **Then** it exits with the refusal's exit value and the
+   store's code and words, and nothing is kept.
+3. **Given** an unknown id, a damaged id, an unreadable F or a song open elsewhere, **Then** it refuses with a code and keeps
+   nothing.
+
+### Edge Cases
+
+- F equal to P's notes: refused as unchanged (the store's own rule), nothing kept.
+- The child of a child: allowed; it names its own parent only.
+- Closing the window without keeping: nothing kept, nothing asked about saving the song.
+- The window never edits the song: its notes are a copy.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The Kept candidates tab MUST offer "Edit as child" for a readable kept candidate of a writable song; it opens a
+  second roll window holding a copy of that candidate's notes.
+- **FR-002**: The window's "Keep as child" MUST keep the window's notes as a child of that candidate through the candidate
+  flow's existing child keep, with scope and locks checked against the parent (AC-2); on success the tab lists the child.
+- **FR-003**: `midigenesis_ws candidate edit DIR --id ID --from FILE [--branch B] [--note TEXT] [--json]` MUST do the same
+  from a score file; text output names the child and its parent; JSON gives `child`, `parent` and `branch`.
+- **FR-004**: The parent's record and notes and the song MUST stay unchanged in every case (AC-1); a refusal keeps nothing.
+- **FR-005**: Refusals MUST show the store's code and words (studio: in the window; command line: `error: CODE: words`, the
+  usual exit value for the code).
+- **FR-006**: The child MUST be recorded as a person's edit: tool `person.edit`, parameter `surface` = `studio` or
+  `command line`, and no other content.
+- **FR-007**: Edit as child MUST NOT be offered for damaged (MG-4186) or legacy candidates or on a read-only song.
+
+### Key Entities
+
+- **Child candidate**: a kept candidate whose parent is another kept candidate; same base version and scope as the parent.
+
+## Success Criteria *(mandatory)*
+
+- **SC-001**: In 2 of 2 places (tab and command line) a person keeps a child that names its parent, with the parent and song
+  byte-identical before and after.
+- **SC-002**: 2 of 2 places refuse a locked-note change and an out-of-scope change, keeping 0 records.
+- **SC-003**: Each scenario has a test on the person's way that fails when the child is not kept or the checks are skipped
+  (planted faults).
+
+## Assumptions
+
+- The candidate flow and store (slot 6's files) are called, not changed; their scope and lock check is the one used.
+- The MGL schema and grammar are unchanged; the score file is the existing JSON score form.
