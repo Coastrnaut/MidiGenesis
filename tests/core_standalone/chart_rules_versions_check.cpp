@@ -252,10 +252,10 @@ int corpusFaults(const fs::path& root, RulesOf rulesOf, bool loud) {
         std::string rules;
     };
     const std::vector<Case> cases = {
-        {"chart3", {{3, false}, {3, false}}, {"mgchart-check/12", "mgchart-check/12"}, {}, "mgchart-check/12"},
-        {"mixed", {{3, false}, {1, false}}, {"mgchart-check/12", "mgchart-check/10"}, {"mgchart-check/10", "mgchart-check/12"}, "mixed"},
+        {"chart3", {{3, false}, {3, false}}, {"mgchart-check/18", "mgchart-check/18"}, {}, "mgchart-check/18"},
+        {"mixed", {{3, false}, {1, false}}, {"mgchart-check/18", "mgchart-check/16"}, {"mgchart-check/16", "mgchart-check/18"}, "mixed"},
         // version 1 as today: the rows and `rules` keep the bytes they had apart from the version ids
-        {"version1", {{1, false}, {1, true}}, {"mgchart-check/10", "mgchart-check/13"}, {}, "mgchart-check/13"},
+        {"version1", {{1, false}, {1, true}}, {"mgchart-check/16", "mgchart-check/19"}, {}, "mgchart-check/19"},
     };
     int faults = 0;
     for (const auto& c : cases) {
