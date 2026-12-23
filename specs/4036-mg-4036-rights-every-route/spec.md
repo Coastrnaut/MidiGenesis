@@ -69,8 +69,8 @@ second action on the same song: no second question, one more send.
 2. **Given** the person answered Yes for this song, **When** they start another contextual action or a composer session
    step on it, **Then** no question is shown and the send goes ahead.
 3. **Given** an imported song, **When** `studio critique --critic role --provider local:qwen` runs without
-   `--send-rights-confirmed`, **Then** it stops with `send.rights_unconfirmed` before any connection, and nothing is sent
-   or recorded.
+   `--send-rights-confirmed`, **Then** it stops with `studio.consent.send_rights_unconfirmed` (exit 8) before any
+   connection, and nothing is sent or recorded.
 4. **Given** the same command with `--send-rights-confirmed`, **When** it runs against a stand-in local server, **Then**
    the request is sent once and one confirmation line is recorded with the song's identity.
 5. **Given** an imported song, **When** the MCP host is started for it without `--send-rights-confirmed`, **Then** it
@@ -188,15 +188,16 @@ nothing is sent later by itself.
 - **FR-006**: W2 and W3 MUST ask the person once per song per run before the first send (default No, Escape and closing
   count as No, an accessible name, no new shortcut); on Yes they write one `mg.send_rights/1` line with the song identity to
   `send-rights.jsonl` in the studio's per-user data folder and hold the confirmation for the run; on No they refuse with `send.rights_declined` and send nothing.
-- **FR-007**: W4 and W5 MUST refuse an imported song with `send.rights_unconfirmed` before any connection unless the
-  person gives `--send-rights-confirmed`; with it they write one confirmation line on standard error before the first send, name it in
+- **FR-007**: W4 and W5 MUST refuse an imported song with `studio.consent.send_rights_unconfirmed` (exit 8, the studio
+  command line's consent family) before any connection unless the person gives `--send-rights-confirmed`; with it they write one confirmation line on standard error before the first send, name it in
   the result, and send.
 - **FR-008**: W6 MUST check every branch head of the bound song when it starts; if any is imported or cannot be read, it
   starts only with `--send-rights-confirmed`, and it then writes one confirmation line to its log.
 - **FR-009**: If a confirmation line cannot be written, the way MUST refuse with `send.rights_record_failed` and send
   nothing.
-- **FR-010**: No way MAY resend a refused request by itself, or switch to another route, provider or offline in its
-  place.
+- **FR-010**: No way MAY resend a refused request by itself, or switch to another route or provider in its place. The
+  composer session keeps its existing announced behaviour for a refused connection: its status says "Offline: ... nothing
+  is sent" with the refusal code, and it runs on the offline engine, which sends nothing.
 - **FR-011**: A source check MUST list every source file that builds a provider chain or sends through one, and fail
   when such a file neither attaches song material nor carries the declaration that it sends no opened song (with its
   reason). It MUST find a planted way without either.
