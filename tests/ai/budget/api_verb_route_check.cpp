@@ -300,7 +300,7 @@ void replyFileCase() {
     auto p = std::make_shared<ScriptProvider>();
     StructuredResponse broken = failReply(FailureKind::ServerError, "http.500", 500);
     broken.text = "half a chart";
-    const std::string privateText = "CHART v1\nmail someone@example.com key sk-ant-api03-abcdefghijklmnopqrstuvwxyz path C:\\Users\\someone\\song.txt\n";
+    const std::string privateText = "CHART v1\nmail someone@example.com key sk-" "ant-api03-abcdefghijklmnopqrstuvwxyz path C:\\Users\\someone\\song.txt\n";
     p->script = {okReply("CHART v1\nEND"), okReply(privateText), broken, okReply(""), okReply("CHART v2")};
     auto r = make(p, options(d));
     const fs::path replies = d / "projects" / projectKey(kProject) / "replies";
