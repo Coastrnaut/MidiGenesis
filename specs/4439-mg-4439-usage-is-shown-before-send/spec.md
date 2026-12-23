@@ -99,6 +99,7 @@ The report can take minutes. The person closes the window or enters the figures.
 - **Offline** or **Local only** is chosen while the window is open: a reading ends, and **Send** is refused, as today.
 - Another reading of the same login is running: this one waits for its turn or takes the shared result, as today.
 - The usage is at a limit: it is shown, and **Send** refuses, as today.
+- Both figures were entered before the consent: after the yes the same press sends, because they were shown before it.
 - A send that did not start leaves the window open: the next press reads and shows the usage first.
 - A reading from the same second as the last start does not count, as today.
 
