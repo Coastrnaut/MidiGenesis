@@ -44,6 +44,13 @@ Read on fb5dd0b012 (merged into the branch at ef8d378849):
   no `register_overlaps`. The MCP input and output schemas stay as they are (the output schema is open).
 - Q: Drum lanes? → A: a no-op on a drum lane keeps the parent's bytes like any lane; drum lanes never get an overlap
   note (as in MG-3752).
+- Q: Is `register_overlaps` present when the edit makes no new overlap? → A: No (recommended: as the command line
+  today); the field is present only with at least one entry, and never on a no-op.
+- Q: Does a real edit of a section whose parent already has overlapping same-pitch notes stay refused? → A: Yes
+  (recommended: today's `chart.write.overlap` refusal is unchanged for every edit that changes notes; only a no-op is
+  exempt, because nothing is written).
+- Q: What does the edit trace of a no-op say? → A: (recommended) it is the trace of the parent against itself:
+  `after_sha256` is the parent's hash, with no added or removed occurrences, as the command line reports today.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -121,9 +128,10 @@ file; compare the receipt with both files.
   `source_sha256` its hash and `unchanged` true.
 - **FR-002**: The receipt of such an edit MUST hold the SHA-256 of the parent's text and of the MIDI made from it.
 - **FR-003**: The size, identity, written-row overlap, readback and checker checks MUST run on the text that is
-  returned, so a no-op is never refused by them; every request and parent check MUST still run.
+  returned, so a no-op is never refused by them; every request and parent check MUST still run, and an edit that
+  changes notes keeps every refusal it has today. The edit trace of a no-op has the parent's hash as `after_sha256`.
 - **FR-004**: For an edit that changes notes, the result MUST hold `register_overlaps` (lane, with, bars) when the edit
-  makes the lane share a register with another pitched lane where the parent did not; the command line MUST print its
+  makes the lane share a register with another pitched lane where the parent did not, and no such field otherwise; the command line MUST print its
   note from that list, unchanged in wording; drum lanes are never compared.
 - **FR-005**: The written bytes of every existing chart export, written chart and `chart-replace` result of the
   branch byte corpus MUST stay as on fb5dd0b012; `chart-replace` and the no-LLM generator keep today's writer path.
