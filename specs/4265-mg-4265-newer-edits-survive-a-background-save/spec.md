@@ -1,0 +1,149 @@
+# Feature Specification: An edit made while a background save runs is never thrown away
+
+**Feature Branch**: `fix/mg-4265-newer-edits` (MG-4265)
+
+**Created**: 2026-12-23
+
+**Status**: Draft
+
+**Input**: User description: "MG-4265 An edit made while a background save runs is never thrown away. When a running background save is refused, or finds nothing to save, newer edits made meanwhile are thrown away today; a save that did arrive but was reported as failed is announced as not saved. AC-1: an edit made while a background save runs is still pending and saved next when that save is refused [planted: today's code]. AC-2: the same when that save finds nothing to save [planted: today's code]. AC-3: a save that did arrive is never announced as not saved. AC-4: no edit is stored twice and no older song is written over a newer one."
+
+## Words used here
+
+- **Running save**: the save of one or more finished edits that the studio does in the background while the person goes on working.
+- **Newer edit**: an edit finished after the running save started and before its answer came. It is made on top of the edits being saved.
+- **Refused**: the song's store says no to the edit itself (for example locked notes, or the song was changed elsewhere). Trying the same thing again gives the same answer.
+- **Failed**: the store couldn't write (disk or file trouble). Trying again can help.
+- **Nothing to save**: the edit being saved leaves the song exactly as it is already stored.
+- **Changed elsewhere**: another window, an agent or a command stored a version of the song after the version this edit was made on.
+- **Held**: a newer edit stays in the window, unsaved and shown as such, still belonging to the version it was made on. The save timer doesn't try it by itself.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - The next edit survives a refused save (Priority: P1)
+
+A musician moves a note, and while the studio saves that in the background they already change the next one. The first
+save is refused. Today the second edit disappears together with the first. Now the second edit stays in the window and is
+saved next.
+
+**Why this priority**: Finished work disappears without the person having done anything wrong.
+
+**Independent Test**: Start a background save that will be refused, finish another edit before its answer, and look at the
+window and at the stored song afterwards.
+
+**Acceptance Scenarios**:
+
+1. **Given** a running save that will be refused because it changes locked notes, and a newer edit that puts the locked
+   notes back and changes another note, **When** the refusal comes, **Then** the newer edit is still shown and unsaved, and
+   the next save stores it.
+2. **Given** a running save that will be refused because the song was changed elsewhere, and a newer edit, **When** the
+   refusal comes, **Then** the newer edit is still shown, the save status says that the save failed and why, and the
+   version stored elsewhere is still the song's current version.
+3. **Given** the situation of scenario 1, **When** the refusal comes while the person starts an action that needs a saved
+   song (undo, export, approve), **Then** the action doesn't run, the person is told why, and the newer edit is still shown
+   and is saved by the save timer.
+
+---
+
+### User Story 2 - The next edit survives a save that had nothing to save (Priority: P1)
+
+The edit being saved changes nothing (a value was typed again, a note was moved and put back). The studio answers "nothing
+to save". An edit made in the meantime disappears today without any message. Now it stays and is saved next.
+
+**Why this priority**: The loss is silent: no message, no failed save.
+
+**Independent Test**: Start a background save of an edit that changes nothing, finish a real edit before its answer, and
+compare the stored song with it after the next save.
+
+**Acceptance Scenarios**:
+
+1. **Given** a running save of an edit that changes nothing and a newer edit that changes a note, **When** the answer
+   comes, **Then** the newer edit is still shown, the save status says that there are unsaved changes, and the next save
+   stores exactly that edit as one version.
+
+---
+
+### User Story 3 - A save that arrived is said to be saved (Priority: P2)
+
+A save reaches the song file, but the answer says that it failed (the drive reported an error at the very end). When the
+studio tries again, the song has moved on to that very save. Today a background retry then says that the song was changed
+elsewhere and that the edit wasn't stored, and throws away everything unsaved. Now the studio sees that its own save arrived.
+
+**Why this priority**: Rare, but the message is false and newer edits are lost with it.
+
+**Independent Test**: Let a save arrive but be reported as failed, then retry in the background, with and without a newer
+edit, and with and without a later version stored elsewhere.
+
+**Acceptance Scenarios**:
+
+1. **Given** an edit whose save arrived but was reported as failed, **When** the background save tries again, **Then** the
+   status is "saved" with the stored version, and no second version was written.
+2. **Given** the same and an edit made while that save ran, **When** the save tries again, **Then** the first edit counts as
+   saved, and the newer one is stored as one version on top of it.
+3. **Given** the same as scenario 1 and a version stored elsewhere on top of the save that arrived, **When** the save tries
+   again, **Then** the edit isn't announced as not saved, nothing is written, and the version stored elsewhere stays current
+   and is shown.
+
+### Edge Cases
+
+- **The newer edit still contains the refused change.** Every edit is made on top of the one before. If the running save was
+  refused because of locked notes and the newer edit leaves that change in place, its own save is refused as well. It's then
+  the refused edit itself and follows the rule for refused edits (today: taken back with a message; with MG-4259: kept until
+  the person decides).
+- **Changed elsewhere, with newer edits.** They can't be saved without overwriting the other version, so they're held. The
+  next save the person causes (another edit, an action, closing) is refused again and follows the rule for refused edits.
+- **Several newer edits.** All stay, in the order in which they were made, each still its own undo step.
+- **Several edits in the save that arrived.** They were stored together or not at all; all count as saved.
+- **Two failed answers in a row.** The edits of the save that arrived count as saved, later ones are stored once.
+- **Someone else stored exactly the same music.** As before (MG-563): it counts as saved, nothing is written.
+- **The running save fails** (disk trouble). As before: every edit stays, in order, and waits for the next edit or "Retry save".
+- **The check itself can't read the song.** Then nothing is claimed as saved; the edit follows the rule for a refusal.
+- **Closing while a save runs.** The answer is awaited, then newer edits are saved like any other edit; if that is refused,
+  the closing report says so, as today.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: When a running save is refused, every newer edit MUST stay unsaved and shown in the window, in order.
+- **FR-002**: When the refusal has another reason than "changed elsewhere", the newer edits MUST be saved next by the save
+  timer, without the person doing anything, also when the refusal came while an action was waiting for the save.
+- **FR-003**: When the song was changed elsewhere, newer edits MUST be held: they keep the version they were made on, the
+  save status says that the save failed and why, and the stored song isn't changed.
+- **FR-004**: When a running save finds nothing to save, every newer edit MUST stay unsaved and shown, and MUST be saved next
+  by the save timer; the save status says that there are unsaved changes.
+- **FR-005**: Before the studio says that an edit wasn't saved because the song was changed elsewhere, it MUST check whether
+  that edit is already stored: as the current version, or as the version or versions that directly follow the one it was
+  made on. This holds for a save in the background and for one that the person waits for.
+- **FR-006**: Edits found stored MUST count as saved and MUST NOT be stored again. Edits after them stay unsaved and are
+  saved next, on top of the stored ones, when nothing else was stored in between; otherwise they're held (FR-003).
+- **FR-007**: No save MUST ever write a song made on an older version over a version stored since.
+- **FR-008**: The save status MUST NOT say "saved" while an edit is unsaved.
+- **FR-009**: Without a newer edit, a refused save and a save with nothing to save MUST behave as today. When a save runs
+  before an action and is refused, all its edits stay in the window as today (MG-4132).
+
+### Key Entities
+
+- **Unsaved edit**: one finished edit with its name and the whole song after it; belongs to the version it was made on.
+- **Stored version**: one entry in the song's history; follows exactly one earlier version.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: In every tested case with a newer edit (refused by a lock, changed elsewhere, nothing to save, arrived but
+  reported as failed), 0 newer edits are gone when the answer has been handled.
+- **SC-002**: After a refusal by a lock that the newer edit put right, and after "nothing to save", the newer edit is stored
+  within the normal save pause (2 seconds at most after the answer), as exactly 1 version.
+- **SC-003**: Of the tested saves that arrived but were reported as failed, 0 are announced as not saved, and 0 second
+  versions are written.
+- **SC-004**: In every tested case with a version stored elsewhere, that version is still the current one afterwards.
+- **SC-005**: Today's program fails the tests for SC-001 and SC-003.
+
+## Assumptions
+
+- The rule for the refused edit itself isn't changed here. MG-4259 keeps it until the person decides.
+- Joining a newer edit with a version stored elsewhere isn't part of this feature (MG-4259, "apply").
+- Builds on MG-4132 (a refused save before an action keeps the edit in the window), MG-563 (a save that arrived is confirmed
+  on a retry) and MG-547 (saves in the background).
+- Nothing is sent anywhere; no provider is contacted.
