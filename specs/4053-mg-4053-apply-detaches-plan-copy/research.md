@@ -42,3 +42,17 @@ attached state and mirror come back as a new version; the kept candidates panel'
 The studio's kept candidates tab is `CandidateFlowPanel` on the song's workspace (studio_shell.cpp:1319-1329), and the
 plan is loaded through `ComposerWorkbench::loadPlanText` (one undo step). The test builds both on a `StudioDocument`
 attached to a real workspace folder, as test_workbench_workspace and test_candidate_flow_gui do, offscreen, no provider.
+
+## R6 Callers' tests read during implement (T012, 2026-12-22)
+
+- tests/cli/studio/reports/song_plan_reports_check.cpp:81: completeness reads the envelope's plan (studio_song_reports.cpp:39),
+  not the plan text in the score, so it keeps passing with the text removed. No change.
+- tests/core_standalone/workspace_envelope_check.cpp:202-226: changed music, detached with the reason, the plan kept, a second
+  edit keeps the first reason, locks refused, re-attach gives the attached hash: all still hold. No change.
+- tests/core/test_candidate_flow.cpp:212 and tests/mgl/chart_patch_check.cpp:104 use the result only. No change.
+- tests/cli/studio/branch/studio_branch_stock_check.cpp:303-310 pins the {envelope, score} hashes of the heads after merge,
+  promote and restore of the stock song, which is attached and edited through applyManualEdit (:153, :330). Those heads no
+  longer carry the plan text, so the pins change: a deliberate version change, re-pinned after the first run (T013) with a
+  comment naming MG-4053 (`core.r6_studio_branch_stock_*`).
+- Exports: a detached version no longer carries the plan text, so the window's export records no plan for it
+  (mainwindow.cpp:2025) and the package manifest names none (package.cpp:878), as for a studio-edited version (R3 item 4).

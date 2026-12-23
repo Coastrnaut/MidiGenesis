@@ -15,5 +15,6 @@ Expected:
 Planted fault (scratch `slot7-plant-4053.patch`, env `MG_PLANT_MG4053`): applyManualEdit and changeFrom keep the mirror as
 before; ac01 and ac03 fail.
 
-Neighbours: `^test_workbench_workspace$`, `^test_candidate_flow_gui$`, `core.workspace_envelope`, the reimport and
-song_plan_reports checks.
+Neighbours: `^test_workbench_workspace$`, `^test_candidate_flow_gui$`, `core.workspace_envelope`, `core.r6_studio_branch_stock_`
+(its hash pins change, research R6), the reimport, section-lock, workspace service and song_plan_reports checks, and the
+tests registered from tests/workspace and tests/workspace_qt (touched area).
