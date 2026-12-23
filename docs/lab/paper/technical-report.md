@@ -2040,7 +2040,7 @@ The notes below give the evidence behind some of these items. They are kept from
 4. Extend X4 to concurrent writers, crash injection, the MCP and studio paths, and a false-refusal measure on
    realistic valid edits; add stale-but-non-conflicting edits, a commit that clears a lock and edits at once, a
    `lock_change` from a non-person actor, valid edits to unlocked tracks while others are locked, a randomised class
-   order, and an AI actor. Parts were run later on other builds (Section 9.2, items 5 and 6).
+   order, and an AI actor. How often valid edits by an AI are refused was not measured, and no such run is planned. Parts were run later on other builds (Section 9.2, items 5 and 6).
 5. Re-run X3 at the declared integer levels as a test fixed in a plan before the run, and report response magnitude, not only ρ.
 6. Complete X5 with the MIDI export and re-import roundtrip, tempo and metre map comparisons, and categorised
    decompiler messages. RC1 entry E07 re-imported and re-exported 50 items, but did not compare the first export with the composition.
