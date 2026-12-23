@@ -14,17 +14,17 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
-- [x] Requirements are testable and unambiguous (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
+- [ ] Requirements are testable and unambiguous (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f) -> reopened: the spec texts it rests on were changed on fix/mg-4190-4156-reader-ii feaf0af515 after reader II judged them (US1 scenario 5, FR-002, FR-009, SC-001, SC-005, edge cases, research R1, quickstart); open for a second look
 - [x] Success criteria are measurable (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
 - [x] Success criteria are technology-agnostic (no implementation details) -> reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f
-- [x] All acceptance scenarios are defined (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
-- [x] Edge cases are identified (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
+- [ ] All acceptance scenarios are defined (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f) -> reopened: the spec texts it rests on were changed on fix/mg-4190-4156-reader-ii feaf0af515 after reader II judged them (US1 scenario 5, FR-002, FR-009, SC-001, SC-005, edge cases, research R1, quickstart); open for a second look
+- [ ] Edge cases are identified (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f) -> reopened: the spec texts it rests on were changed on fix/mg-4190-4156-reader-ii feaf0af515 after reader II judged them (US1 scenario 5, FR-002, FR-009, SC-001, SC-005, edge cases, research R1, quickstart); open for a second look
 - [x] Scope is clearly bounded (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
 - [x] Dependencies and assumptions identified (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
 
 ## Feature Readiness
 
-- [x] All functional requirements have clear acceptance criteria (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
+- [ ] All functional requirements have clear acceptance criteria (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f) -> reopened: the spec texts it rests on were changed on fix/mg-4190-4156-reader-ii feaf0af515 after reader II judged them (US1 scenario 5, FR-002, FR-009, SC-001, SC-005, edge cases, research R1, quickstart); open for a second look
 - [x] User scenarios cover primary flows (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
 - [ ] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)

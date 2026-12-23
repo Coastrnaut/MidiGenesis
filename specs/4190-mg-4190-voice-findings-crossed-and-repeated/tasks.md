@@ -1,12 +1,10 @@
 # Tasks: Parallel fifths and unresolved leading tones are reported only where they are (MG-4190)
 
 **Input**: specs/4190-mg-4190-voice-findings-crossed-and-repeated/ (spec, plan, research, data-model, contracts, quickstart)
-**Planted faults (lead 2026-12-23)**: no plant switch stays in product code on a branch that is merged. The faults named
-below as `MG_PLANT_*` switches live as patches in C:/GIT/MidiGenesis-tmp/spec-handover/planted-<id>-<name>.patch, applied to a clean
-checkout for the planted run and reverted afterwards.
+**Planted faults (lead 2026-12-23)**: no plant switch is in the product code. Each fault is a patch,
+C:/GIT/MidiGenesis-tmp/spec-handover/planted-4190-<name>.patch, applied to a clean checkout for the planted run and reverted afterwards.
 
-**Tests**: required (each AC on the person's way, each with a planted fault behind a switch: `#ifdef MG_PLANT_4190_*`
-in the source, never defined in a build of record; a plant run adds the `#define` at the top of the file and rebuilds).
+**Tests**: required (each AC on the person's way, each with a planted fault as a patch).
 
 ## Phase 1: Setup
 
@@ -23,7 +21,7 @@ in the source, never defined in a build of record; a plant run adds the `#define
 **Goal**: a crossed rank pair that is not parallel by part becomes a counted place "crossed_parts".
 **Independent test**: the theory check of the planted two-track song gives 0 parallel-fifths findings and 1 counted place.
 
-- [ ] T005 [US1] src/analysis/metric_voice_findings.cpp parallel loop: for a pair that the v1 rule counts as parallel, find the single track sounding each of x[i], x[j], y[i], y[j] (tracksSounding); when x[i] and y[j] are sounded by one track P and x[j] and y[i] by another track Q (P != Q, each pitch by exactly one track), judge by part with the v2 rule (both parts move the same way and (Q - P) mod 12 is 0 or 7 at both onsets); not parallel by part: push to `counted` with mark "crossed_parts" (same rule id, place, tracks, witness plus "crossed": true); otherwise a finding as today (FR-002, FR-003, research R1-R2). Planted switch MG_PLANT_4190_CROSS: skip the check (the present reading)
+- [ ] T005 [US1] src/analysis/metric_voice_findings.cpp parallel loop: for a pair that the v1 rule counts as parallel, find the single track sounding each of x[i], x[j], y[i], y[j] (tracksSounding); when x[i] and y[j] are sounded by one track P and x[j] and y[i] by another track Q (P != Q, each pitch by exactly one track), judge by part with the v2 rule (both parts move the same way and (Q - P) mod 12 is 0 or 7 at both onsets); not parallel by part: push to `counted` with mark "crossed_parts" (same rule id, place, tracks, witness plus "crossed": true); otherwise a finding as today (FR-002, FR-003, research R1-R2). Planted fault planted-4190-cross.patch: skip the check (the present reading)
 - [ ] T006 [P] [US1] tests/r6/theory/voice/mg4190_findings_check.cpp (mg_core_tests, MG_TEST_MAIN): synthetic songs built in code: (a) C4 to A4 against G4 to D4 (two tracks): 0 parallel-fifths findings, 1 counted "crossed_parts" naming both tracks; (b) C4 to D4 against G4 to A4: 1 finding as today; (c) a crossing still parallel by part (an octave through a crossing): a finding; (d) one track holding both pitches of (a): a finding as today; observations equal on all four with and without the change (computed from computeVoiceMetrics raw values); register backlog.mg_4190.ac01_crossed_parts and backlog.mg_4190.ac03_true_parallels in tests/core/CMakeLists.txt
 - [ ] T007 [US1] tests/cli/ws_provider/test_mg4190_theory_check_cli.cpp (mg_qt_tests, in process through wscli::run, QTemporaryDir): write song (a) as a song file (.mgproj, saveProject), run `studio theory check --input FILE --rules metric.voice.parallel_fifths --json`: rule outcome "clean", `families.metric.findings` empty, `families.metric.counted` one entry with mark "crossed_parts"; the text output (without --json) holds `counted` and `crossed_parts` (FR-010); song (b): outcome "findings" (AC-3 on the person's way); register backlog.mg_4190.ac01_theory_check in tests/cli/CMakeLists.txt
 
@@ -32,7 +30,7 @@ in the source, never defined in a build of record; a plant run adds the `#define
 **Goal**: a leading tone followed by the same pitch is a counted place, not a finding.
 **Independent test**: B4, B4, C5 in C major gives 0 unresolved-leading-tone findings.
 
-- [ ] T008 [US2] src/analysis/metric_voice_findings.cpp tendency loop: when p is the leading tone and line[i+1].pitch == line[i].pitch, still `++tend`, and push to `counted` with mark "repeated_then_resolved" when the first line note after the run with another pitch is one semitone above, else "repeated" (also when the run ends the line); the last note of the run is judged as today (FR-004, research R3). Planted switch MG_PLANT_4190_REPEAT: judge by the next note only (the present reading)
+- [ ] T008 [US2] src/analysis/metric_voice_findings.cpp tendency loop: when p is the leading tone and line[i+1].pitch == line[i].pitch, still `++tend`, and push to `counted` with mark "repeated_then_resolved" when the first line note after the run with another pitch is one semitone above, else "repeated" (also when the run ends the line); the last note of the run is judged as today (FR-004, research R3). Planted fault planted-4190-repeat.patch: judge by the next note only (the present reading)
 - [ ] T009 [P] [US2] same core check file: (e) B4, B4, C5: 0 findings, 1 counted "repeated_then_resolved"; (f) B4, B4, A4: 1 finding at the second B4 and 1 counted "repeated"; (g) B4, C5 and B4, A4 as today; (h) B4 B4 B4 C5: 2 counted, 0 findings; (i) B4 then B5 (another octave): as today; register backlog.mg_4190.ac02_repeated_leading_tone
 - [ ] T010 [US2] same CLI test file: B4, B4, C5 as a song file (.mgproj) in C major, `--rules metric.voice.unresolved_leading_tone --json`: outcome "clean", one counted "repeated_then_resolved"; register backlog.mg_4190.ac02_theory_check
 
@@ -40,18 +38,24 @@ in the source, never defined in a build of record; a plant run adds the `#define
 
 **Goal**: no metric value or observation changes; outputs without these cases are byte-identical.
 
-- [ ] T011 [US3] tests/r6/theory/voice/voice_consistency_check.cpp: the invariant counts findings plus counted places per metric; the baseline tests/r6/theory/voice/voice_metrics_baseline.json is not rewritten. Planted switch MG_PLANT_4190_DROP in metric_voice_findings.cpp: counted places are dropped (not kept); the check fails (AC-4)
+- [ ] T011 [US3] tests/r6/theory/voice/voice_consistency_check.cpp: the invariant counts findings plus counted places per metric; the baseline tests/r6/theory/voice/voice_metrics_baseline.json is not rewritten. Planted fault planted-4190-drop.patch (metric_voice_findings.cpp): counted places are dropped (not kept); the check fails (AC-4)
 - [ ] T012 [US3] core check (same file as T006): song (b) (no counted places) gives reportToJson without a "counted" key and equal to the reading written by the T001 build for the same song (FR-007); every song of voice_consistency_check keeps its observation counts from the T001 before-state; register backlog.mg_4190.ac04_values_kept
 - [ ] T013 [US3] Run the theory CLI tests and the readers' tests of the plan table; list every golden or expectation that changes, with song, rule and place, in the commit (regenerate goldens only with the test's UPDATE=1 writer); stop and report if a hash-frozen fixture would change (research R4)
 
 ## Phase 6: Polish
 
 - [ ] T014 docs/cli/README.md: the theory check row names the `counted` list (the text output prints the result document); src/cli/studio/studio_theory.cpp drops counted places of rules not selected by --rules, as it drops findings
-- [ ] T015 Build only the targets (mg_core_tests mg_qt_tests midigenesis_ws), run `^backlog\.mg_4190\.` and the plan table's tests; plant each switch once (MG_PLANT_4190_CROSS, MG_PLANT_4190_REPEAT, MG_PLANT_4190_DROP) and record the failing tests
+- [ ] T015 Build only the targets (mg_core_tests mg_qt_tests midigenesis_ws), run `^backlog\.mg_4190\.` and the plan table's tests; apply each patch once (planted-4190-cross, -held, -repeat, -drop) and record the failing tests
+
+## Phase 7: Reader II (2026-12-23)
+
+- [ ] T016 [US1] src/analysis/metric_voice_findings.cpp crossedNotParallel: a pair in which one part holds its pitch is not parallel by part (US1 scenario 5, FR-002). Core check: a held G4 against D5 to C4, a held C5 against C4 to C6, a held D5 (one long note) against G4 to A5: 0 findings, 1 counted "crossed_parts" each, values kept (ac04). Planted fault planted-4190-held.patch: ac01_crossed_parts and ac01_held_note fail
+- [ ] T017 [US1] [US2] tests/cli/ws_provider/test_mg4190_theory_check_cli.cpp: the scenarios that had only a core check (the octave through a crossing; B4 B4 A4; B4 A4; B4 C5) and the held note through the theory check; register backlog.mg_4190.ac01_held_note, .ac03_octave_through_crossing and .ac03_unresolved_leading_tone
+- [ ] T018 Run cli.r6_theory_check: its goldens stay (read 2026-12-23: every parallel of main-01, main-03 and main-06 with a pitch kept lies in one track, so FR-003 leaves it a finding)
 
 ## Dependencies
 
-T001 first; T002 -> T003, T004 -> T005, T008; T005 -> T006, T007; T008 -> T009, T010; T005 and T008 -> T011, T012 -> T013; T014 any time after T003; all -> T015.
+T001 first; T002 -> T003, T004 -> T005, T008; T005 -> T006, T007; T008 -> T009, T010; T005 and T008 -> T011, T012 -> T013; T014 any time after T003; T016 -> T017, T018; all -> T015.
 US1 and US2 touch different loops of one file: do them in order, not in parallel.
 
 ## Parallel Example

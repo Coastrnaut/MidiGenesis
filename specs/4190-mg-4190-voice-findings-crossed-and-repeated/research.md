@@ -6,7 +6,9 @@
   pitched track sounds x[i] before and y[j] after and another track sounds x[j] before and y[i] after (tracksSounding,
   already in the file). A crossed pair is then judged with the v2 rule (voice.parallel_perfect_rate_v2, metric_versioned.cpp:367):
   both parts move the same way and the interval between the parts mod 12 is 0 or 7 at both onsets. Not parallel by part:
-  counted place "crossed parts"; still parallel by part: a finding as today.
+  counted place "crossed parts"; still parallel by part: a finding as today. When one of the two parts holds its pitch, the v2
+  rule has nothing to count (it takes only pairs in which both parts move), so the place is not parallel by part
+  (reader II, 2026-12-23: the first version kept it a finding).
 - Rationale: the v1 formula pairs by register rank (its definition in metric_voice.cpp:176 says so) and must stay; the
   v2 metric already defines the part rule, so no new rule is invented.
 - Alternatives: drop the instance (breaks findings/observations == raw, the consistency check, and AC-4); pair the v1
