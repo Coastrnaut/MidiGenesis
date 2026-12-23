@@ -410,13 +410,19 @@ QString StudioAiConnection::planLimitsText(int layers) const {
 namespace {
 // MG-4048: why one reply of a contextual action ends the action, or nullopt when it can be read.
 std::optional<orch::ContextProviderFailure> contextReplyFailure(const mg::ai::StructuredResponse& resp) {
+    // The cut is named first: the studio's validating provider refuses a reply cut inside its JSON as malformed but keeps
+    // its stop reason (the words of MG-4205 on the command line).
+    if (resp.stopReason == mg::ai::StopReason::MaxTokens)
+        return orch::ContextProviderFailure{"ctx.reply_cut_off", "the AI reply was cut at the output limit and was not used"};
+    // The studio's provider factory refuses text that is not well-formed JSON before the action reads it
+    // (response.malformed_json): it is the reply that is not one role result object.
+    if (!resp.ok && resp.failure.code == "response.malformed_json")
+        return orch::ContextProviderFailure{"ctx.reply_malformed", "the AI answer was not one role result object (" + resp.failure.code + ")"};
     if (!resp.ok) {
         // The MG-590 status has seen this outcome through the factory observer.
         return orch::ContextProviderFailure{resp.failure.code.empty() ? std::string("provider.failed") : resp.failure.code,
                                             resp.failure.message.empty() ? std::string("the AI request failed") : resp.failure.message};
     }
-    if (resp.stopReason == mg::ai::StopReason::MaxTokens)
-        return orch::ContextProviderFailure{"ctx.reply_cut_off", "the AI answer was cut off at the output limit"};
     return std::nullopt;
 }
 // MG-4048: hands one good answer to the service (stored before the next request), or keeps it for the service when the
