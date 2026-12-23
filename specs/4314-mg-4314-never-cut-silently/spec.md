@@ -161,7 +161,9 @@ The provider window, the payload view, the privacy summary and the public pages 
 - **FR-010**: The tool loop's own rule for long tool answers (16,000 bytes, then "...") MUST NOT change a byte that is sent.
   The record of the loop MUST hold the full size of each answer that was shortened, so that the cut is not silent there.
 - **FR-011**: The person MUST see the refusal's message, not only its code, in the tab **AI verbs**, in **Compose with AI**,
-  in *Generate > Compose...*, and in **AI Regenerate**, **AI Vary** and **AI Revise**.
+  on the Create page, in the note of *Generate > Compose...*, and in **AI Regenerate**, **AI Vary** and **AI Revise**. The
+  commands `studio critique run` and `studio critique s5a` MUST print code and reason, and the report of a Composer role MUST
+  name the code.
 - **FR-012**: The report in the provider window MUST count the requests refused for this reason for each model, and MUST NOT
   say that text was cut.
 - **FR-013**: The payload view and the privacy summary MUST state the limit and that a longer text is refused.
@@ -170,7 +172,10 @@ The provider window, the payload view, the privacy summary and the public pages 
 - **FR-016**: The command `studio critique s5a` MUST refuse a plan over 48,000 bytes before the send, with the code
   `studio.critique.plan_too_long`, and write no file. Today it cuts the plan without a word. A plan of 48,000 bytes or less
   MUST go out as before.
-- **FR-017**: The public pages that name the old behaviour MUST describe the new one.
+- **FR-017**: The public pages that name the old behaviour MUST describe the new one: `docs/guides/privacy-security.md` (the
+  layers of a request, the table of source facts, and after the next batch the part "Long texts are cut"),
+  `docs/guides/ai-composer.md` (the layers of a request, privacy) and `docs/cli/README.md` (`studio critique s5a` and its
+  exit codes).
 
 ### Key Entities
 
