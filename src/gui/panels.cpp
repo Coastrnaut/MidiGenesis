@@ -886,7 +886,7 @@ void ModelManager::refreshModeNote() {
     if (!modeUnchosen_) return;
     // MG-4379: a lost mode and one that was never chosen are told apart: the first holds everything back.
     modeUnchosen_->setText(net_.modeLost ? tr("The network mode you chose cannot be read from the settings any more. Until you choose it again in this "
-                                              "list everything stays offline, Claude Code too. Choosing the entry that is shown counts as well.")
+                                              "list the studio stays offline, Claude Code too. Choosing the entry that is shown counts as well.")
                                          : tr("No network mode was chosen yet. Claude Code still goes online until you choose one in this "
                                               "list; the other AI providers stay offline."));
     modeUnchosen_->setVisible(!modeStored_ || net_.modeLost);

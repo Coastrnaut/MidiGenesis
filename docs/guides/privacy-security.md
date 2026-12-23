@@ -46,7 +46,8 @@ Each request then passes these layers, outermost first:
 7. **Guarded transport.** Allowlist, TLS and no redirects, applied before any connection exists.
 
 **Settings that are lost or damaged.** What you once set to protect yourself is never treated as "not set". If the network
-mode cannot be read, everything stays offline, Claude Code too. If a request, token or cost limit cannot be read, no paid
+mode cannot be read, the studio stays offline, Claude Code too; a song batch that was started from the command line goes on.
+If a request, token or cost limit cannot be read, no paid
 request is sent until you check the values in the provider studio and press **Use these limits**; a free model on this
 computer goes on. If the choice below cannot be read, the payload is shown. If the settings file itself is damaged, the
 studio first keeps a copy beside it (`.damaged-1`, `.damaged-2` and so on; an earlier copy is never replaced) and tells you.
