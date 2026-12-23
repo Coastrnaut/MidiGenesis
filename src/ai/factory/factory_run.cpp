@@ -319,7 +319,7 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
             return Result<Json>::fail("factory.purpose_changed", "this interleaved run is planned as purpose " + (*old)["purpose"].asString() +
                                                                      ", not " + purpose + "; plan a new folder; nothing was written or sent");
         // MG-4210: the plan was approved with its dialect; an older plan without one is not extended.
-        const std::string planned = (*old)["dialect"].asString();
+        const std::string planned = old->contains("dialect") ? (*old)["dialect"].asString() : std::string();  // [] alone would add the key to the plan
         if (!dialect.empty() && !planned.empty() && dialect != planned)
             return Result<Json>::fail("factory.dialect_changed", "this run was planned and approved with the dialect " + planned + ", not " + dialect +
                                                                      "; leave --dialect out or plan a new folder; nothing was written or sent");
