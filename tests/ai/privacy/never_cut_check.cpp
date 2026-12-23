@@ -4,7 +4,7 @@
 //   refused  one byte too many: privacy.text_too_long, the plain message, the inner provider is never called
 //   verbs    the AI verbs over the Claude API: refused before the consent, the reservation and the call record
 //   budgets  budgets in front of the privacy layer reserve and count nothing for a refused text
-//   later    tool turns, repair turns and the tool loop's own limit
+//   later    tool turns, repair turns, the tool loop's own limit and the song summary for a role, which says what it cut
 //   records  the audit names no earlier attempt; the privacy summary says "refused"; the batch route
 // Contract: specs/4314-mg-4314-never-cut-silently/contracts/refusal.md.
 #include "mg_test_main.h"
@@ -28,11 +28,13 @@
 #include "midigenesis/ai/structured.h"
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/orchestration/batch_campaign.h"
+#include "midigenesis/orchestration/context_compression.h"
 #include "midigenesis/orchestration/parallel_roles.h"
 #include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/role_output_budget.h"
 #include "midigenesis/orchestration/routing.h"
 #include "midigenesis/orchestration/session_locks.h"
+#include "midigenesis/orchestration/state.h"
 #include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/request_journal.h"
@@ -472,6 +474,24 @@ int later() {
         check(r.ok && k.seen.size() == 2 && k.seen[1].turns.back().toolResults.at(0).content == content.substr(0, 16000) + "...",
               "the loop's own limit sends the same bytes as before");
         check(r.log.size() == 1 && r.log[0].shortenedFrom == 16001, "the record holds the full size");
+    }
+    {
+        // The song summary for a role cuts a constraint over 120 bytes. The request that goes out says so, with the full size.
+        orch::ContextOptions options;
+        options.role = "lead_composer";  // needs the values of constraints
+        const auto summary = orch::compressContext(
+            orch::buildSnapshot(mgl::Project{}, {{"mood", orch::ConstraintKind::Mood, textOf(300), true, "user", ""},
+                                                 {"style", orch::ConstraintKind::Mood, textOf(120), true, "user", ""}}, 1, 0), options);
+        check(summary.ok(), "the summary is made: " + summary.error);
+        Keeper k;
+        PrivacyFilteredProvider p(k, PrivacyPolicy{});
+        check(p.send(requestOf(summary.text)).ok && k.seen.size() == 1 && k.seen[0].turns.at(0).text == summary.text, "the summary goes out as it is");
+        const Json sent = Json::parse(k.seen.empty() ? std::string("{}") : k.seen[0].turns.at(0).text).value();
+        std::map<std::string, Json> by;
+        for (const auto& x : sent["constraints"].asArray()) by[x["id"].asString()] = x;
+        check(by["mood"]["value"].asString() == textOf(300).substr(0, 120) && by["mood"]["shortened_from_bytes"].asInt() == 300,
+              "a constraint of 300 bytes is cut to 120 and says so");
+        check(by["style"]["value"].asString() == textOf(120) && !by["style"].contains("shortened_from_bytes"), "one of 120 bytes is whole");
     }
     {
         // A repair turn repeats the first message: whole, and refused when the reason makes a message too long.

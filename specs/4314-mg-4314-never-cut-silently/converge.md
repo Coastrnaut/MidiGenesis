@@ -25,6 +25,7 @@ end. No task was added.
 | FR-015 consent, usage guard, network rules | no file of theirs is changed | comparison with the big gate's branch: no difference |
 | FR-016 `studio critique s5a` | `src/cli/studio/studio_critique_s5a.cpp:121`, `studio_core.cpp:116`, `:172` | `tests/cli/studio/critique/critique_s5a_check.cpp:255` |
 | FR-017 public pages | `docs/guides/privacy-security.md` (Long texts), `docs/guides/ai-composer.md`, `docs/cli/README.md` | the guide checks; the wording is for a reader |
+| FR-018 the summary says what it shortened | `safeValue` and the constraints in `src/orchestration/context_compression.cpp` | `test_orch_context` (`shortenedConstraintSaysSo`), `core.never_cut.later` |
 | US1/AC1 | as FR-001 | `core.never_cut.whole`, `ac01_chain_whole`, `ac01_every_route_entry`, `ac01_studio_regenerate`, `ac01_studio_vary`, `ac01_studio_revise` |
 | US1/AC2 | as FR-005 | `core.never_cut.whole` |
 | US1/AC3, SC-004 | as FR-007 | `core.never_cut.whole`, T032 |

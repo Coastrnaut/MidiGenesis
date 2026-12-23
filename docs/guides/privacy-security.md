@@ -144,9 +144,10 @@ These routes have their own limit and also refuse instead of cutting:
   (`studio.critique.plan_too_long`).
 
 The AI roles of the Composer work with a summary, not with the whole song. When the summary of the song is made, a value of
-a constraint over 120 bytes is shortened without a mark. When a role reads the song with a tool, an answer over 16,000 bytes
-is shortened and ends with "...". The AI sees this mark. The studio does not show it; `midigenesis_ws studio role run --events`
-prints the full size as `shortened_from_bytes`.
+a constraint over 120 bytes is shortened; the summary says so beside it, with the full size (`shortened_from_bytes`). When a
+role reads the song with a tool, an answer over 16,000 bytes is shortened and ends with "...". The AI sees both marks. The
+studio shows neither; `midigenesis_ws studio role run --events` prints the full size of such an answer, also as
+`shortened_from_bytes`.
 
 A local server can have a smaller limit of its own. MidiGenesis does not know that limit; some servers then drop a part of
 the text without saying so.
