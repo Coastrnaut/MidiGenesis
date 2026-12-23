@@ -16,6 +16,7 @@
 #include <QtConcurrent/QtConcurrentRun>
 
 #include "ai_verb_preview.h"
+#include "midigenesis/generators/candidate_record.h"
 #include "brief_editor.h"
 #include "midigenesis/workspace/chart_project.h"
 
@@ -327,6 +328,7 @@ void AiVerbPanel::resetRun() {
     base_.reset();
     check_.reset();
     candidate_.reset();
+    notKept_ = false;
     callRecordId_.clear();
     preparedToken_.clear();
     links_.clear();
@@ -552,15 +554,24 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
             d.parameters["call_record"] = callRecordId_;
             d.parameters["request_sha256"] = req.textSha256;
             d.parameters["base_revision"] = req.baseRevision;
-            auto kept = flow_->keep(c.proposal(req, *base_), d, orch::CandidateSource::AiVerb, input_.sentence.substr(0, 200));
+            const auto proposal = c.proposal(req, *base_);
+            auto kept = flow_->keep(proposal, d, orch::CandidateSource::AiVerb, input_.sentence.substr(0, 200));
             if (kept.ok()) {
                 candidate_ = kept.value();
-                note = tr("Kept as candidate %1.").arg(q(kept.value().substr(0, 12)));
+                // MG-4133 FR-004: what the kept candidate changes, in the fixed words of MG-4132 (bends are controllers)
+                note = tr("Kept as candidate %1 (changes: %2).")
+                           .arg(q(kept.value().substr(0, 12)), q(edit::songChangeText(edit::songChanges(proposal.base, proposal.result))));
             } else {
+                // MG-4133 FR-005: the paid reply stays readable with the reason; Apply stays off, Cancel closes it, and
+                // nothing is sent again (the request is dropped; the one outcome of this call is "refused").
                 record("refused", kept.error().code);
-                setStatus(tr("The result could not be kept (%1): %2. The song is unchanged.").arg(q(kept.error().code), q(kept.error().message)));
-                check_.reset();
+                candidate_.reset();
                 request_.reset();
+                notKept_ = true;
+                preview_->show(c, tr("Not kept (%1): %2").arg(q(kept.error().code), q(kept.error().message)), false);
+                setStatus(tr("The result could not be kept (%1): %2. The song is unchanged; nothing is sent again.")
+                              .arg(q(kept.error().code), q(kept.error().message)));
+                updateHeader();
                 return;
             }
         }
@@ -640,10 +651,11 @@ bool AiVerbPanel::applyResult() {
 void AiVerbPanel::cancelResult() {
     if (!check_) return;
     if (flow_ && candidate_) (void)flow_->discard(*candidate_);
-    if (check_->canApply()) record("cancelled", {});  // an unreadable reply was already recorded as refused
+    if (check_->canApply() && !notKept_) record("cancelled", {});  // an unreadable or unkept reply was recorded as refused
     check_.reset();
     request_.reset();
     candidate_.reset();
+    notKept_ = false;
     preview_->clear();
     setStatus(tr("Result discarded. The song is unchanged."));
     updateHeader();

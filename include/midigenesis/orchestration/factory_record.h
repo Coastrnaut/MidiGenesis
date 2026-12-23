@@ -95,7 +95,8 @@ Result<RebuildResult> rebuildMidi(const std::string& dir, const RebuildInput& in
 
 // MG-3689 FR-005: the data of a version 2 `result` event built from a runner attempt record (mg.factory.attempt/1).
 // header is the song's record.json; namedFiles maps each relative path the event will name to its sha256 on disk.
-// Errors: factory.record_attempt (not an attempt record, or no reply), factory.record_attempt_mismatch (mock flag, cell,
+// Errors: factory.record_attempt (not an attempt record, or no finished answer: ai::factory::unfinishedAnswer),
+// factory.record_attempt_mismatch (mock flag, cell,
 // order or reply hash disagree), factory.record_schema (the record is not version 2).
 // attemptFileSha256: the attempt file's bytes hash (empty: the hash of the canonical JSON).
 Result<Json> resultFromAttempt(const Json& header, const Json& attempt, const std::vector<std::pair<std::string, std::string>>& namedFiles,

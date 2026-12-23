@@ -7,6 +7,7 @@
 // are used and recorded on every cell (Q8). Nothing here starts a program or contacts anything; the Qt service layer
 // (include/midigenesis/qt/claude_cli.h) starts the child process. Tests use a fake claude executable and are mocks.
 #include <map>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -142,6 +143,33 @@ struct CliExpectations {
 
 inline constexpr std::size_t kCliMaxStreamBytes = std::size_t{64} << 20;
 
+// MG-4047: the usage limit that ended a reply with an error result: from the reply's rejected rate-limit event (the shared
+// reader readingFromStream of MG-3929), else from Claude Code's own words. Never from the model's text.
+// Wordings: https://code.claude.com/docs/en/errors, section "Usage limits" (read 2026-12-22).
+struct CliLimit {
+    std::string kind;       // "" none | session | weekly | model | credit | unknown
+    std::string source;     // event: a rejected rate-limit event | text: the words of the error result
+    std::string words;      // the known words that were found there
+    std::string model;      // kind model: the model family in lower case, for example opus
+    std::string resetText;  // the reset time as Claude Code wrote it ("3:45pm"); it names no time zone
+    std::int64_t resetsAt = 0;  // seconds since the epoch, only when Claude Code gave them; 0 unknown
+};
+// `pinnedModel` lets a limit of a model family that the page does not list be recognised (a model name with "fable" in it: fable).
+CliLimit cliLimitFromText(std::string_view errorText, std::string_view pinnedModel);
+// True for a throttle of the server that is no usage limit ("not your usage limit", "Request rejected (429)").
+bool cliServerThrottle(std::string_view errorText);
+// The event's rateLimitType decides the kind; the words may add the reset time as text. A type that is not known leaves the
+// kind to the words, else it is unknown.
+CliLimit cliLimitFromEvent(const std::string& rateLimitType, std::int64_t resetsAt, const CliLimit& words);
+// True when the login has ended or is refused ("Not logged in", "Failed to authenticate", "Your account is on hold").
+bool cliLoginEnded(std::string_view errorText);
+// True when the servers have no room ("Repeated 529 Overloaded errors", "Opus is experiencing high load").
+bool cliOverloaded(std::string_view errorText);
+// The sha256 of an error's words with every word that holds a digit left out, so that the same error with another request
+// id or time has the same key. It tells whether two errors are the same; the words themselves are not kept.
+std::string cliErrorKey(std::string_view errorText);
+Json cliLimitJson(const CliLimit& limit);  // {kind, source, words, model, reset_text, resets_at (null when unknown)}
+
 struct CliStreamRecord {
     StructuredResponse response;  // provider "claude-code-cli", kind Claude
     std::string sessionId, cliVersion, initModel, authSource;
@@ -155,13 +183,34 @@ struct CliStreamRecord {
     bool stopReasonInferred = false;
     std::string voidRule;  // "" or tools | plugins | mcp_servers | hook_event | no_init
     bool mock = false;
+    CliLimit limit;  // MG-4047: kind "" when no usage limit ended the reply
+    std::string errorKey;  // MG-4047: cliErrorKey of an error result that no rule knows (code cli.error_result); else ""
+    // MG-4119: Claude's safety check. refusalRetries counts Claude Code's own retry lines (isSynthetic and
+    // refusal_retry) in any stream; safetyStop is true when the result is an error with stop_reason "refusal".
+    int refusalRetries = 0;
+    bool safetyStop = false;
+    std::string safetyCategory, safetyStopReason, safetyTerminalReason;  // category: api_refusal_category, else "unknown"
+    std::optional<std::int64_t> safetyStops;                               // the result's safety_stops, when given
 };
 
 // Parses one run's standard output (spec 1207). Never throws, reads nothing, prints nothing; malformed-line text,
 // thinking text and credentials never reach the result or the record.
+// The model name under which Claude Code writes its own messages, for example an error (MG-3912). It is no model.
+inline constexpr const char* kCliSyntheticModel = "<synthetic>";
 CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& expect, bool mock);
+// MG-3912: true for a user message that Claude Code wrote by itself (`"isSynthetic": true`), as it does when a reply
+// reached the output limit and it asks the model to go on. MG-4119: false for its retry after Claude's safety check
+// stopped a reply (`"refusal_retry": true`); that is no continuation (see cliRefusalRetryLine).
+bool cliSyntheticUserLine(std::string_view line);
+// MG-4119: true for Claude Code's own retry line after a safety stop (`"isSynthetic": true` and `"refusal_retry": true`).
+bool cliRefusalRetryLine(std::string_view line);
+// MG-4119: the plain words of a safety stop, shared by the reader, the factory and the studio.
+inline constexpr const char* kCliSafetyStopWords =
+    "Claude's safety check stopped this request; it was not sent again. Write the brief differently, or leave this song out.";
 // Schema mg.claude_cli.stream_record/1 (specs/1207-mg-1207-cli-stream-parser/contracts/stream-record.md).
 Json streamRecordJson(const CliStreamRecord& rec);
+// MG-4119: the safety_stop block (stopped, category, stop_reason, terminal_reason, safety_stops, retries).
+Json cliSafetyStopJson(const CliStreamRecord& rec);
 
 // ---------------- MG-1209: auth preflight ----------------
 

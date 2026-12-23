@@ -6,6 +6,7 @@
 #include <sstream>
 #include <vector>
 
+#include "midigenesis/ai/factory.h"
 #include "midigenesis/analysis/corpus.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
@@ -82,6 +83,7 @@ Json buildForward(const ForwardInput& in) {
     std::string recSha;
     if (rec) {
         if (auto h = fileSha(replyDir / "record.json")) recSha = *h;
+        rec = ai::factory::withAcceptedJoin(replyDir, *rec);  // MG-3912
     }
     // The run pin: <run>/cells/<cell>/attempt-<k>/reply.txt -> <run>/run.json.
     std::optional<Json> pin;

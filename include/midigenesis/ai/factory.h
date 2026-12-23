@@ -59,6 +59,9 @@ struct Arm {
     int maxTokens = 8192;         // 1..128000
     double pauseLimit = 95.0;     // five-hour pause limit, 1..95 (cli)
     std::string cliVersion;       // cli: `claude --version` text, recorded per cell
+    // MG-3912 (owner decision 364): `"allow_continuation": true`; a song may use extra replies past the output limit. Only
+    // for the cli route; part of the label only when set.
+    bool allowContinuation = false;
     int wallLimitS = 3600;        // MG-3668: per-call wall limit, 60..14400 s; the call and all it started are ended
     std::string mockPath;         // mock: the mg.factory.mock/1 file (relative to the arm file)
     std::string mockSha256;       // filled by readArm
@@ -88,20 +91,42 @@ struct Cell {
 // Errors: factory.arm (and io.*). The mock file is read and hashed when route is mock.
 Result<Arm> readArm(const std::filesystem::path& file);
 Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir);
+// MG-3912 FR-027: what a person should know before a cli arm with effort max and without allow_continuation is approved; ""
+// for every other arm. Only shown: it changes no request, no plan and no default.
+std::string continuationWarning(const Arm& arm);
 // Errors: factory.pool (a bad cell list), factory.pool_schema (any schema other than mg.factory.cells/1; an MG-3653
 // brief pool is converted by the factory commands before this, never guessed here).
 Result<std::vector<Cell>> parsePool(const Json& j);
 Result<std::vector<Cell>> readPool(const std::filesystem::path& file, std::string* sha256Out = nullptr);
 // The folder of one attempt of a cell: RUN/cells/NNN/attempt-K (MG-3661: the studio panel reads its record).
 std::filesystem::path attemptFolder(const std::filesystem::path& runDir, int cell, int attempt);
+// MG-3912: the text of an attempt that the runner chose for the song: joined.txt when the record says joined, else reply.txt.
+// Every step after the run reads it here. Errors: factory.joined_unresolved, factory.joined_missing, factory.joined_mismatch,
+// factory.reply_mismatch, cli.io.
+struct SongText {
+    std::string text, sha256;
+    std::string file;                // joined.txt or reply.txt
+    std::string lastReplySha256;     // the raw last reply (reply.txt)
+    std::string rule;                // the continuation's rule, "" without a continuation
+    bool severalReplies = false;     // joined, or continued by Claude Code: never a first pass
+    std::vector<std::string> warnings;  // one per seam inside a line or at a line end: its line in joined.txt, and who accepted it
+};
+bool severalReplies(const Json& attemptRecord);
+Result<SongText> songText(const std::filesystem::path& attemptDir, const Json& attemptRecord);
 
 // The exact outbound user text of a cell (MG-3589 Create request for its brief: one user turn, no system prompt).
 Result<std::string> cellRequestText(const Cell& c);
 
 // ---- join_turns (also used by Create, N=1) --------------------------------------------------------------------------
 struct Seam {
-    std::string kind;  // repeat | line_end | cut_line
+    std::string kind;  // repeat | line_end | cut_line | inside_line (MG-4182: joinContinued decided a seam inside a line)
     std::string note;  // what happened, e.g. "3 repeated lines taken out"
+    int line = 0;      // repeat, joinContinued: the seam's line in the joined text, from 1
+    std::string removed = {};  // repeat: the lines that were taken out
+    std::string reading = {};  // inside_line (MG-4182): as_sent | with_break
+    std::string reason = {};   // inside_line: why that reading; "; number at the seam" when a digit stands on both sides
+    std::string before = {};   // inside_line: up to 60 characters before the seam
+    std::string after = {};    // inside_line: up to 60 characters after the seam
 };
 struct Join {
     bool resolved = true;     // false: a seam the rule cannot decide (the cell is held, factory.seam_unresolved)
@@ -109,12 +134,90 @@ struct Join {
     std::string text;         // the joined text (empty when not resolved)
     std::vector<Seam> seams;
     std::string unresolvedNote;
+    bool barRule = false;       // joinContinued: joined, and the BAR numbers say nothing against it
+    std::string rule;           // one_text | last_alone | restart (MG-4199) | joined | one_reading (MG-4182) | undecided
+    std::vector<int> setAside;  // joinContinued: numbers (from 1) of the replies whose text is not used
+    std::vector<int> seamLines;  // joinTurns (MG-3912 FR-030): each seam's line in the joined text, from 1
 };
 // The texts of the assistant messages of a stream-json run that carry text, in order.
 std::vector<std::string> assistantTurnTexts(std::string_view streamJson);
 // Joins the turns by the factory seam rule. A turn with no text (empty or blank) is not a seam and is left out; with one
 // text turn left the reply is delivered unchanged (joined false).
 Join joinTurns(const std::vector<std::string>& turns);
+// MG-3912 FR-030: "" when the joined text reads as a chart of the dialect (funk | industrial | mixed: either; unknown: not read);
+// otherwise the reader's first error line and reason, and whether that line is at a seam or away from every seam.
+std::string joinedChartProblem(const Join& j, std::string_view dialect);
+// MG-3912: a person's acceptance of a join that the runner may not make by itself. `acceptance.json` beside the attempt names the
+// person and the sha256 of joined.txt; the attempt's record.json never changes. withAcceptedJoin gives the record as later steps
+// read it: `joined` resolved, with `accepted_by`. Errors of acceptJoin: factory.accept_join.
+struct JoinOffer {
+    std::string text, sha256;
+    std::vector<Seam> seams;  // each note shows its line with the seam marked
+};
+Result<JoinOffer> offerJoin(const std::filesystem::path& runDir, int cell);
+Status acceptJoin(const std::filesystem::path& runDir, int cell, const std::string& joinedSha256, const std::string& author, std::int64_t now);
+Json withAcceptedJoin(const std::filesystem::path& attemptDir, Json attemptRecord);
+
+// ---- MG-4119: Claude's safety check ----------------------------------------------------------------------------------
+inline constexpr const char* kRetryAcceptanceSchema = "mg.factory.retry_acceptance/1";
+// A song from Claude Code's own second try after a safety stop (class safety_retried) counts only after a person accepts
+// it: acceptance.json beside the attempt (the record never changes). Refused (factory.accept_retry) with a wrong class,
+// a sha256 that is not reply.txt's, or an acceptance that exists; nothing is written then.
+Status acceptRetry(const std::filesystem::path& runDir, int cell, const std::string& replySha256, const std::string& author, std::int64_t now);
+// "" when the cell's last attempt is no safety stop; else the code it was recorded under: cli.safety_stop,
+// factory.safety_retried, or an older code (cli.model_swap, cli.error_result, factory.cli_continued) whose stream.jsonl
+// shows a safety stop or Claude Code's retry line and replies of one model only (contract rule 4). Reads only.
+std::string safetyStopOf(const std::filesystem::path& runDir, int cell);
+// "" when the attempt (as withAcceptedJoin gives it) is a finished answer that may be filed as a song: class ok and replied, or
+// class safety_retried that a person accepted. Every other class, also one that is not known yet, is named with its reason.
+std::string unfinishedAnswer(const Json& attempt);
+// The mark of an answer that came after a safety stop, for the song's record: {stops, retries, category, accepted_by}; null without one.
+Json safetyMark(const Json& attempt);
+inline constexpr const char* kSafetyStopNext =
+    "Claude's safety check stopped this request; it was not sent again. Write the brief differently in a new plan, or leave this song out.";
+
+// ---- MG-3912: an answer that Claude Code continued by itself --------------------------------------------------------
+struct StreamReply {  // one reply of the model; its lines in the stream share one message id
+    std::string id;
+    std::string text;                         // all its text blocks
+    std::string stopReason;                   // "" when the stream does not give it
+    std::optional<std::int64_t> outputTokens;  // only with a stop reason: before it the stream holds a first count
+    bool cutOff = false;                      // a message that Claude Code wrote by itself followed
+};
+struct StreamFacts {
+    bool synthetic = false;  // Claude Code wrote a user message by itself
+    std::string model;       // the model of the replies, "" when not given
+    bool outputLimitError = false;  // it ended with an error that names the output token maximum, and no other model answered
+    std::string errorText;          // the words of that error; they come from Claude Code and are no reply
+    std::optional<std::int64_t> numTurns, outputTokens;  // from the result line
+    std::vector<StreamReply> replies;
+    // MG-4119: Claude's safety check. Retry lines are Claude Code's own tries after a stop; they mark no cut.
+    int refusalRetries = 0;
+    bool safetyStop = false;  // the result is an error with stop_reason "refusal"
+    std::string safetyCategory, safetyTerminalReason;
+    std::optional<std::int64_t> safetyStops;
+    bool otherModel = false;  // an assistant message of a model other than the first one (not <synthetic>)
+    bool refusalEvent = false;  // the system event model_refusal_no_fallback
+    bool textBeforeRetry = false;  // model text (not thinking) came before Claude Code's first retry line
+};
+// MG-4119: the safety_stop block of an attempt record (stopped, category, stop_reason, terminal_reason, safety_stops,
+// retries); null when the stream shows no stop and no retry line.
+Json safetyStopJson(const StreamFacts& f);
+StreamFacts streamFacts(std::string_view streamJson);
+// What shows that the answer was continued (synthetic_message, num_turns, output_tokens, message_ids, reply_stop_reason);
+// empty for a one-reply answer.
+std::vector<std::string> continuationSigns(const StreamFacts& f, const StructuredResponse& r, int maxTokens);
+// The song in the replies of a continued answer, without a guess: the one text there is; or the last text alone when it
+// starts the song again and is whole; or a join where the next text repeats the end of the one before, or the one before
+// ends with a line end and the next begins with a chart line. After a join the BAR numbers of each PAT must go up, and no bar may
+// be missing at a seam (but a copied PAT may start later). Anything else is not resolved; the note shows the seam.
+Join joinContinued(const std::vector<StreamReply>& replies, std::string_view dialect = {});
+// MG-4182: the MIDI bytes of a chart text as `midi-export` makes them (from its "SONG " line up to the first "\n```" fence;
+// credit "MG Chart"; no SOUND programs); nullopt for a dialect other than funk, industrial or mixed (funk first, then
+// industrial), on any reader error or a fatal reading, or when the MIDI is empty.
+std::optional<std::string> chartMidi(std::string_view text, std::string_view dialect);
+// All texts put together exactly as they came, for a person to judge; each seam's note shows its line.
+Join joinExactly(const std::vector<StreamReply>& replies);
 
 // ---- routes -------------------------------------------------------------------------------------------------------
 struct SendOutcome {
@@ -125,6 +228,10 @@ struct SendOutcome {
     std::optional<double> costUsdEq;  // MG-3656 amendment 002: the route's reported cost of this send (CLI total_cost_usd)
     // MG-3719: set by a route that knows whether its program started (the CLI route); unset: a model or reported usage
     std::optional<bool> reachedModel;
+    std::optional<StreamFacts> facts;  // MG-3912: set by the CLI route; unset: read from rawStream
+    bool streamUnsaved = false;        // MG-3930: the route could not store its stream.jsonl
+    Json limit;  // MG-4047: the usage limit that ended the send (cliLimitJson); null when none did
+    std::string errorKey;  // MG-4047: names an error that no rule knows (cliErrorKey); "" when the route gives none
 };
 class RouteSender {
 public:
@@ -132,6 +239,7 @@ public:
     // One send; never retries, never resends, never throws. attemptDir is the attempt folder (the route may write its
     // transcript there).
     virtual SendOutcome send(const StructuredRequest& req, const std::filesystem::path& attemptDir) = 0;
+    std::function<void(int number)> onContinuation;  // MG-3930: the route calls it for each continuation, while the call runs
 };
 class Route {
 public:
@@ -150,6 +258,10 @@ using RouteResolver = std::function<Result<std::unique_ptr<Route>>(const Arm&, c
 Result<std::unique_ptr<Route>> makeMockRoute(const Arm& arm);
 
 // ---- run folder and runner ----------------------------------------------------------------------------------------
+// MG-3910: the poll interval and the longest wait of --wait-for-reset (defaults and accepted ranges).
+inline constexpr int kResetPollMinutes = 10, kResetPollMinutesLow = 5, kResetPollMinutesHigh = 120;
+inline constexpr int kResetMaxWaitHours = 168, kResetMaxWaitHoursLow = 1, kResetMaxWaitHoursHigh = 192;
+
 struct RunOptions {
     std::filesystem::path runDir;
     int jobs = kDefaultJobs;              // 1..16
@@ -164,6 +276,12 @@ struct RunOptions {
     // MG-3668: the usage source asked before every send on a subscription route (default: the typed-in usage.json, one
     // start per reading; MG-3662's automatic reader gives a fresh reading per start). The guard rules are unchanged.
     std::function<std::optional<UsageReading>()> usage;
+    // MG-3929: a finished reply's own rate-limit event as the after-send reading (also written to the login's shared
+    // reading), so no usage read follows each send; nullopt (no usable event) falls back to `usage`.
+    std::function<std::optional<UsageReading>(const std::string& rawStream)> usageFromReply;
+    // MG-3929 amendment 001: with typed-in figures (no `usage`), a refusal here holds the run before the send (the
+    // login's stored extra-usage hold, or a state file that cannot be read). The command line never sets it.
+    std::function<std::optional<Error>()> usageHold;
     // MG-3669: heartbeat interval in seconds (test seam) and the liveness used for the lock.
     int heartbeatSeconds = static_cast<int>(kHeartbeatSeconds);
     Liveness liveness;
@@ -185,6 +303,10 @@ struct RunOptions {
     std::string programSha256 = "unknown";
     // MG-3690: send only this cell, and only when it has no attempt yet (an interleave drives one position at a time).
     std::optional<int> onlyCell;
+    // MG-4047: no send before this time (seconds since the epoch): an interleave passes on the session limit that another
+    // of its runs met. 0: none; the run folder's own records are always read (sessionLimitUntil).
+    std::int64_t holdUntil = 0;
+    std::string lastErrorKey;  // MG-4047: the unknown error of the cell before, passed on by an interleave (RunResult.errorKey)
     // MG-3690: the interleave pin of this run ({name, order_seed, order_sha256, positions [{cell, position}]}), pinned in
     // run.json so consent covers it; null for a plain run (a later plain run keeps a planned pin).
     Json interleave;
@@ -196,6 +318,15 @@ struct RunOptions {
     bool purposeGiven = false;
     // MG-3771: the gate record of the running build (--gate-ref); "" = not gated. Recorded in every attempt's build block.
     std::string gateRef;
+    // MG-3910 (--wait-for-reset): a reached usage limit is waited for instead of ending the run. Needs `usage` (the reader)
+    // and a subscription route. The runner stays paused (cli.usage.weekly_full or cli.usage.five_hour_pause), asks `usage`
+    // every resetPollSeconds, and goes on with the unsent cells after a drop, once plan and consent were checked again.
+    // Any poll without a valid reading, STOP, PAUSE, a takeover or resetMaxWaitSeconds ends the wait. resetTickMs: how
+    // often the files and the clock are looked at (test seam).
+    bool waitForReset = false;
+    std::int64_t resetPollSeconds = kResetPollMinutes * 60;
+    std::int64_t resetMaxWaitSeconds = kResetMaxWaitHours * 3600;
+    int resetTickMs = 1000;
 };
 // MG-3771: run-id.json, written once when a new run folder is planned; its run_id is copied into every attempt record.
 inline constexpr const char* kRunIdSchema = "mg.factory.run_id/1";
@@ -210,6 +341,8 @@ struct RunResult {
     std::string cell1Text;  // plan / dry run: the exact outbound bytes of the first cell
     std::string cell1System;  // MG-3719: plan / dry run: the first cell's system text ("" when it has none)
     std::string planSha256; // sha256 of run.json: what consent approves (owner decision 201)
+    std::string modelLimit; // MG-4047: the model family whose limit stopped the run (code factory.model_limit)
+    std::string errorKey;   // MG-4047: the unknown error with which the last cell ended; "" when it ended otherwise
 };
 
 // Plans (when new) or checks the pin of a run folder. Errors: factory.mixed, study.unpinned (MG-3679), io.*.
@@ -244,13 +377,24 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
 
 // The person's typed-in reading (usage.json) and consent (consent.json).
 // MG-3770: fiveHourReported false (a weekly-only reading, MG-3769 FR-013) writes five_hour_percent null and
-// five_hour_reported false; true writes exactly the fields written before.
-Status writeUsage(const std::filesystem::path& runDir, double fiveHour, double weekly, std::int64_t now, bool fiveHourReported = true);
+// five_hour_reported false; true writes exactly the fields written before. MG-3910: weeklyReported the same for the weekly figure.
+Status writeUsage(const std::filesystem::path& runDir, double fiveHour, double weekly, std::int64_t now, bool fiveHourReported = true,
+                  bool weeklyReported = true);
 // Owner decision 201 ("Approve the plan once"): consent names the sha256 of the recorded plan (run.json: the arm, every
 // cell's brief and request hash, N and the pilot). Errors: factory.run, consent.mismatch.
 std::string planSha256(const Json& pin);
 Status writeConsent(const std::filesystem::path& runDir, const std::string& planSha, std::int64_t now,
                     const std::string& binarySha256 = "unknown");
+// MG-3911: the Claude Code config folder (CLAUDE_CONFIG_DIR) names the login a run uses. Only its path is handled, as text:
+// nothing here opens, lists or looks up the folder. cliConfigDir: this process's folder, "" when not set or empty; a
+// relative path is factory.config_dir_invalid. writeConsent records it for a cli arm (claude_config_dir, only when set).
+Result<std::string> cliConfigDir();
+std::string consentConfigDir(const std::filesystem::path& runDir);  // the recorded folder, "" when none
+// "" when `current` is the folder the consent names (both not set included), else the message of factory.config_dir_changed.
+std::string configDirDiffers(const Json& consent, const std::string& current);
+// The start check of a run folder: factory.config_dir_invalid or factory.config_dir_changed; ok for an arm that is not a
+// cli arm and for a run with no consent yet (consent.required is another check).
+Status checkConfigDir(const std::filesystem::path& runDir, const Arm& arm);
 // MG-3675 FR-003: "" when the consent still covers a send, else the reason: plan, cli_version, age or binary.
 std::string consentStale(const Json& consent, const std::string& planSha, const std::string& cliVersion,
                          const std::string& binarySha256, std::int64_t now, std::int64_t maxAgeSeconds);
@@ -261,12 +405,18 @@ Status setFlag(const std::filesystem::path& runDir, const std::string& name, boo
 
 // MG-3668: the class of an attempt's outcome and its next action (contracts/classes.md of spec 3668).
 struct Outcome {
-    std::string cls;         // ok | refused_by_model | spend | rate_limit | malformed | timeout | other
+    std::string cls;         // ok | refused_by_model | truncated | continued | limit_reached (MG-3912) | spend | rate_limit | malformed | timeout | other
     std::string state;       // replied | held | refused | failed | uncertain
     std::string runEffect;   // "" | stop | pause
     std::string nextAction;  // one line for the person
 };
-Outcome classify(const StructuredResponse& r, int cell);
+// heldContinuation: Claude Code continued the answer and the arm does not allow it (MG-3912).
+Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation = false);
+// MG-4047: the reset time of a session limit that an attempt of this run met, while it is still ahead of `now`; else 0.
+// Only a time that Claude Code gave in seconds counts, and only within kSessionLimitMaxSeconds of the attempt's end.
+// An attempt on another login than this process's (MG-3911) does not count.
+inline constexpr std::int64_t kSessionLimitMaxSeconds = 6 * 3600;  // a session window is five hours long
+std::int64_t sessionLimitUntil(const std::filesystem::path& runDir, std::int64_t now);
 
 // Latest state per cell: pending | sending (uncertain) | replied | held | refused | failed.
 struct CellState {
@@ -277,6 +427,8 @@ struct CellState {
     std::string code;
     std::string cls;         // MG-3668
     std::string nextAction;
+    bool safetyStop = false;  // MG-4119: the last attempt's record holds a safety_stop block
+    bool insideLine = false;  // MG-4182: the last attempt's join holds a seam decided inside a line
 };
 // MG-3772: runnerLive true (a live runner holds runner.lock) shows a last attempt still sending, with no recovery
 // record, as state sending, class live, with no rerun advice; false (the default) reads it as uncertain, as before.
@@ -333,6 +485,9 @@ void releaseRunnerLock(const std::filesystem::path& runDir, const std::string& o
 std::optional<bool> runnerAlive(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {});
 // FR-003: every last attempt left `sending` becomes uncertain (never resent). Returns the cells marked.
 std::vector<int> recoverSending(const std::filesystem::path& runDir, std::int64_t now);
+// MG-3910: the `waiting` part of status.json while a live runner waits for a usage reset; null otherwise (not waiting, or
+// the runner is gone).
+Json resetWaiting(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {});
 // FR-004: one line UTC<TAB>kind<TAB>cell<TAB>attempt<TAB>state<TAB>code; thread safe.
 void appendEvent(const std::filesystem::path& runDir, std::int64_t now, const std::string& kind, int cell = 0,
                  int attempt = 0, const std::string& state = "", const std::string& code = "");

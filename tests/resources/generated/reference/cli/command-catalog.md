@@ -3230,13 +3230,17 @@ Output schema (`result`):
         "head": {
           "type": "string"
         },
+        "note": {
+          "type": "string"
+        },
         "proposal_base": {
           "type": "string"
         },
         "status": {
           "enum": [
             "passed",
-            "not_needed"
+            "not_needed",
+            "skipped"
           ],
           "type": "string"
         }
@@ -9419,7 +9423,7 @@ Output schema (`result`):
 
 ## studio branch merge
 
-merge --from SOURCE into the target --branch NAME (needs --base-revision unless --dry-run; conflicts: exit 7, nothing committed; musical clashes: exit 7 unless --accept-semantic)
+merge --from SOURCE into the target --branch NAME (needs --base-revision unless --dry-run; conflicts: exit 7, nothing committed; musical clashes: exit 7 unless --accept-semantic; a merge that takes nothing: exit 7 ws.merge.nothing_taken)
 
 - Side effect: write
 - Needs: consent no, budget no, base revision required, persistent project no
@@ -21570,7 +21574,7 @@ Output schema (`result`):
       "type": "string"
     },
     "revision": {
-      "description": "the one version on the branch: the best accepted song, or the initial realisation",
+      "description": "the one version on the branch: the best accepted song, or the start when no round was accepted",
       "type": "string"
     },
     "run": {
@@ -21580,6 +21584,10 @@ Output schema (`result`):
     },
     "satisfied": {
       "type": "boolean"
+    },
+    "start_revision": {
+      "description": "MG-4158: the version of main the run started from and the draft branch starts at",
+      "type": "string"
     }
   },
   "required": [
@@ -21595,7 +21603,8 @@ Output schema (`result`):
     "improved",
     "cost_micros",
     "record",
-    "record_sha256"
+    "record_sha256",
+    "start_revision"
   ],
   "type": "object"
 }

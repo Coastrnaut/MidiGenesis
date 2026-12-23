@@ -16,9 +16,12 @@
 #include <QTemporaryDir>
 #include <QThread>
 #include <cstdio>
+#include <filesystem>
 #include <string>
+#include <vector>
 
 #include "../../qt/claude_cli_test_util.h"
+#include "midigenesis/ai/factory.h"
 #include "midigenesis/qt/factory_cli_route.h"
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -154,6 +157,60 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     check(limit.code == 5 && limit.out.contains("factory.spend_refusal"), "usage-limit reply stops the run");
     check(record(run1, 2, 1).value("state").toString() == "refused" && !QDir(run1 + "/cells/003/attempt-1").exists(),
           "cell 2 refused, cell 3 never started");
+    // MG-4047: the wordings of today's Claude Code. The planted fault, the old three wordings, would start the next cell.
+    {
+        struct Limit {
+            const char* fixture;
+            const char* kind;
+            const char* code;
+            int exitCode;
+            const char* resets;
+        };
+        for (const Limit& l : {Limit{"limit_session.jsonl", "session", "factory.session_limit", 4, "3:45pm"},
+                               Limit{"limit_weekly.jsonl", "weekly", "factory.weekly_limit", 5, "Mon 12:00am"},
+                               Limit{"limit_model.jsonl", "model", "factory.model_limit", 5, "3:45pm"},
+                               Limit{"limit_credit.jsonl", "credit", "factory.credit_limit", 5, ""},
+                               Limit{"limit_event.jsonl", "session", "factory.session_limit", 4, ""}}) {
+            const QString runL = d + "/run-" + QString(l.fixture).section('.', 0, 0);
+            Out p = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", runL});
+            (void)run(ws, {"factory", "consent", "--run", runL, "--plan-sha256", planSha(p.out)});
+            (void)run(ws, {"factory", "usage", "--run", runL, "--five-hour", "10", "--weekly", "20"});
+            QStringList args = base;
+            args[args.indexOf(run1)] = runL;
+            args[args.indexOf("--jobs") + 1] = "1";
+            const Out o = run(ws, args, l.fixture);
+            const QJsonObject rec = record(runL, 1, 1);
+            check(o.code == l.exitCode && o.out.contains(l.code) && rec.value("state").toString() == "refused" &&
+                      rec.value("limit").toObject().value("kind").toString() == l.kind &&
+                      rec.value("limit").toObject().value("reset_text").toString() == l.resets && !QDir(runL + "/cells/002/attempt-1").exists(),
+                  std::string(l.kind) + " limit: named, and cell 2 never starts: " + o.out.toStdString() + o.err.toStdString());
+        }
+        for (const Limit& l : {Limit{"login_ended.jsonl", "login", "factory.login", 5, ""}, Limit{"overloaded.jsonl", "overload", "factory.overload", 4, ""}}) {
+            const QString runE = d + "/run-end-" + l.kind;
+            Out p = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", runE});
+            (void)run(ws, {"factory", "consent", "--run", runE, "--plan-sha256", planSha(p.out)});
+            (void)run(ws, {"factory", "usage", "--run", runE, "--five-hour", "10", "--weekly", "20"});
+            QStringList args = base;
+            args[args.indexOf(run1)] = runE;
+            args[args.indexOf("--jobs") + 1] = "1";
+            const Out o = run(ws, args, l.fixture);
+            check(o.code == l.exitCode && o.out.contains(l.code) && record(runE, 1, 1).value("state").toString() == "refused" &&
+                      !QDir(runE + "/cells/002/attempt-1").exists(),
+                  std::string(l.kind) + ": named, and cell 2 never starts: " + o.out.toStdString() + o.err.toStdString());
+        }
+        // An error that no rule knows: its key is in the send's facts, not its words.
+        const QString runU = d + "/run-error-unknown";
+        Out p = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", runU});
+        (void)run(ws, {"factory", "consent", "--run", runU, "--plan-sha256", planSha(p.out)});
+        (void)run(ws, {"factory", "usage", "--run", runU, "--five-hour", "10", "--weekly", "20"});
+        QStringList args = base;
+        args[args.indexOf(run1)] = runU;
+        args[args.indexOf("--jobs") + 1] = "1";
+        (void)run(ws, args, "error_unknown.jsonl");
+        const QJsonObject facts = record(runU, 1, 1).value("send_identity").toObject().value("cell").toObject().value("stream").toObject();
+        check(record(runU, 1, 1).value("state").toString() == "failed" && facts.value("error_key").toString().size() == 64,
+              "an unknown error keeps today's state and has a key");
+    }
 
     write(d + "/pool1.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1}]})");
     // MG-3675: consent that no longer matches the running program is refused before any start; a bad age limit is refused
@@ -224,17 +281,227 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
               "no cap: nothing pinned and the plan sha256 is the one planned before");
     }
 
-    // a two-turn reply is flagged and joined
-    const QString run2 = d + "/run2";
-    QStringList two = {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", run2, "--fake-claude", fake};
-    Out plan2 = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", run2});
-    (void)run(ws, {"factory", "consent", "--run", run2, "--plan-sha256", planSha(plan2.out)});
-    (void)run(ws, {"factory", "usage", "--run", run2, "--five-hour", "10", "--weekly", "20"});
-    Out joined = run(ws, two, "factory_two_turns.jsonl");
-    const QJsonObject r2 = record(run2, 1, 1);
-    check(joined.code == 4 && joined.out.contains("factory.usage_unsettled") && r2.value("turns").toInt() == 2 && r2.value("joined").toObject().value("resolved").toBool(),
-          "two-turn reply flagged and joined");
-    check(read(run2 + "/cells/001/attempt-1/joined.txt") == "SONG \"Two\"\nTEMPO 100\nSECTION A\nEND OF SONG\n", "joined text");
+    // MG-3912: cut off with text, cut off without text.
+    write(d + "/arm-more.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","effort":"high",)"
+                                R"J("max_tokens":8192,"cli_version":"0.0.0-fake (Claude Code)","allow_continuation":true})J");
+    QString planText, consentText;
+    auto oneSong = [&](const QString& name, const QString& stream, const QString& armFile = QStringLiteral("/arm.json"),
+                       const QStringList& addEnv = {}) {
+        const QString folder = d + "/" + name;
+        const QStringList base = {"--arm", d + armFile, "--pool", d + "/pool1.json", "--run", folder};
+        Out plan = run(ws, QStringList{"factory", "plan"} + base);
+        planText = plan.out;
+        consentText = run(ws, {"factory", "consent", "--run", folder, "--plan-sha256", planSha(plan.out)}).out;
+        (void)run(ws, {"factory", "usage", "--run", folder, "--five-hour", "10", "--weekly", "20"});
+        (void)run(ws, QStringList{"factory", "run"} + base + QStringList{"--fake-claude", fake}, stream, {}, {}, addEnv);
+        return record(folder, 1, 1);
+    };
+    const QJsonObject cut = oneSong("runCut", "factory_truncated.jsonl"), cutEmpty = oneSong("runCutEmpty", "factory_truncated_empty.jsonl");
+    for (const QJsonObject& c : {cut, cutEmpty})
+        check(c.value("state").toString() == "held" && c.value("class").toString() == "truncated" &&
+                  c.value("code").toString() == "factory.reply_truncated" && c.value("stop_reason").toString() == "max_tokens" &&
+                  c.value("next_action").toString().contains("factory rerun --cell 1"),
+              "a cut-off reply is held with its stop reason and the rerun command");
+    check(read(d + "/runCut/cells/001/attempt-1/reply.txt") == "SONG \"Cut\"\nTEMPO 100\n" && !cut.value("reply_sha256").toString().isEmpty(),
+          "the text that came is kept");
+    check(!QFile::exists(d + "/runCutEmpty/cells/001/attempt-1/reply.txt") && !cutEmpty.contains("reply_sha256"), "no text: nothing is kept as a reply");
+    // MG-3912: a reply that Claude Code continued by itself. Every last stop reason below is end_turn, so a build that reads
+    // only that one would call the cells replied.
+    auto attempt = [&](const QString& name) { return d + "/" + name + "/cells/001/attempt-1"; };
+    auto heldContinued = [&](const QJsonObject& c) {
+        return c.value("state").toString() == "held" && c.value("class").toString() == "continued" &&
+               c.value("code").toString() == "factory.cli_continued" && !c.contains("joined") &&
+               c.value("next_action").toString().contains("factory rerun --cell 1") &&
+               c.value("bench").toObject().value("state").toString() == "stopped" &&
+               !c.value("continuation").toObject().value("allowed").toBool(true);
+    };
+    for (const char* stream : {"factory_truncated_continued.jsonl", "factory_two_turns.jsonl"}) {  // no synthetic message
+        const QString name = QStringLiteral("runSeen-") + QString::fromLatin1(stream).section('.', 0, 0);
+        const QJsonObject c = oneSong(name, QString::fromLatin1(stream));
+        const QJsonObject facts = c.value("continuation").toObject();
+        check(heldContinued(c) && c.value("stop_reason").toString() == "end_turn" && facts.value("num_turns").toInt() == 2 &&
+                  !facts.value("ended_by_factory").toBool(true) && facts.value("replies").toArray().size() == 2 &&
+                  facts.value("kept").toInt() == 2 && facts.value("rule").toString() == "not_allowed" &&
+                  QFile::exists(attempt(name) + "/reply-1.txt") && QFile::exists(attempt(name) + "/reply-2.txt") && QFile::exists(attempt(name) + "/reply.txt") && QFile::exists(attempt(name) + "/stream.jsonl"),
+              std::string(stream) + ": two turns are held although the last one ended normally");
+    }
+    for (const char* stream : {"factory_continued_thinking.jsonl", "factory_continued_line_end.jsonl"}) {
+        const QString name = QStringLiteral("runEnded-") + QString::fromLatin1(stream).section('.', 0, 0), second = d + "/" + name + ".second";
+        const QJsonObject c = oneSong(name, QString::fromLatin1(stream), "/arm.json", {"FAKE_CLAUDE_SECOND_REPLY=" + second});
+        QThread::msleep(4000);  // the stand-in waits 3 s before its second reply
+        const QJsonObject facts = c.value("continuation").toObject();
+        const bool text = QByteArray(stream).contains("line_end");
+        check(heldContinued(c) && !QFile::exists(second) && facts.value("ended_by_factory").toBool() && facts.value("num_turns").isNull() &&
+                  facts.value("replies").toArray().size() == 1 && facts.value("replies").toArray()[0].toObject().value("cut_off").toBool() &&
+                  c.value("send_identity").toObject().value("cell").toObject().value("run_end").toString() == "continued" &&
+                  read(attempt(name) + "/stream.jsonl").contains("isSynthetic") && QFile::exists(attempt(name) + "/reply.txt") == text &&
+                  (!text || read(attempt(name) + "/reply.txt") == "SONG \"Planted\"\nTEMPO 100\n"),
+              std::string(stream) + ": ended at the synthetic message, held, what came is kept");
+    }
+    {
+        const QString folder = d + "/runEnded-factory_continued_thinking";
+        QThread::msleep(1100);
+        (void)run(ws, {"factory", "usage", "--run", folder, "--five-hour", "10", "--weekly", "20"});
+        (void)run(ws, {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", folder, "--fake-claude", fake},
+                  "factory_one_reply.jsonl");
+        check(!QDir(folder + "/cells/001/attempt-2").exists(), "a continued cell is not sent again");
+    }
+    const QJsonObject oneReply = oneSong("runOneReply", "factory_one_reply.jsonl");
+    check(oneReply.value("state").toString() == "replied" && oneReply.value("class").toString() == "ok" && !oneReply.contains("continuation") &&
+              !oneReply.contains("joined") && oneReply.value("turns").toInt() == 1,
+          "one reply in two lines is a normal reply without new fields");
+    check(!planText.contains("continuation") && !consentText.contains("continuation"), "an arm without the setting shows nothing new");
+    const QString plainPlan = planSha(planText);
+
+    // FR-027: effort max without the setting is warned about at the plan and the dry run; nothing else changes. "Without the
+    // warning" is the same plan made by the library, which shows no words.
+    {
+        write(d + "/arm-max.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","effort":"max",)"
+                                   R"J("max_tokens":8192,"cli_version":"0.0.0-fake (Claude Code)"})J");
+        write(d + "/arm-max-more.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","effort":"max",)"
+                                        R"J("max_tokens":8192,"cli_version":"0.0.0-fake (Claude Code)","allow_continuation":true})J");
+        auto planOf = [&](const QString& armFile, const QString& folder, const QStringList& more = {"plan"}) {
+            return run(ws, QStringList{"factory"} + more + QStringList{"--arm", d + armFile, "--pool", d + "/pool1.json", "--run", d + folder});
+        };
+        const Out shown = planOf("/arm-max.json", "/runMax"), again = planOf("/arm-max.json", "/runMax", {"run", "--dry-run"});
+        for (const Out& o : {shown, again})
+            check(o.code == 0 && o.err.contains("warning: effort max") && o.err.contains("\"allow_continuation\": true") && !o.out.contains("warning"),
+                  "effort max without the setting: plan and dry run warn and go on");
+        check(!planOf("/arm-max-more.json", "/runMaxMore").err.contains("warning") && !planOf("/arm.json", "/runHigh").err.contains("warning"),
+              "with the setting or another effort: no warning");
+        namespace fac = mg::ai::factory;
+        const auto file = [&](const QString& name) { return std::filesystem::path((d + name).toStdWString()); };
+        const auto pool = fac::parsePool(mg::Json::parse(read(d + "/pool1.json").toStdString()).value());
+        fac::RunOptions quiet;
+        quiet.runDir = file("/runMaxQuiet");
+        quiet.dryRun = true;
+        const auto silent = fac::runFactory(fac::readArm(file("/arm-max.json")).value(), pool.value(),
+                                            QCryptographicHash::hash(read(d + "/pool1.json"), QCryptographicHash::Sha256).toHex().toStdString(), {}, quiet);
+        check(silent.ok() && QString::fromStdString(silent.value().planSha256) == planSha(shown.out) && planSha(again.out) == planSha(shown.out) &&
+                  !read(d + "/runMax/run.json").isEmpty() && read(d + "/runMax/run.json") == read(d + "/runMaxQuiet/run.json") &&
+                  read(d + "/runMax/cells/001/request.txt") == read(d + "/runMaxQuiet/cells/001/request.txt"),
+              "the same run.json, request and plan hash with and without the warning");
+    }
+
+    // the setting (owner decision 364): not ended; replied only when the song needs no guess
+    const QString more = QStringLiteral("/arm-more.json");
+    const QJsonObject think = oneSong("runMoreThinking", "factory_continued_thinking.jsonl", more);
+    check(planText.contains("continuation: allowed") && consentText.contains("continuation: allowed") && planSha(planText) != plainPlan,
+          "plan and consent show the setting; it is part of the plan hash");
+    const QJsonObject thinkFacts = think.value("continuation").toObject();
+    check(think.value("state").toString() == "replied" && think.value("class").toString() == "ok" && thinkFacts.value("allowed").toBool() &&
+              thinkFacts.value("num_turns").toInt() == 2 && thinkFacts.value("output_tokens").toInt() == 16000 && thinkFacts.value("rule").toString() == "one_text" && !think.contains("joined") &&
+              read(attempt("runMoreThinking") + "/reply.txt") == "SONG \"Planted\"\nTEMPO 100\nSECTION A\nEND OF SONG\n",
+          "allowed: a first reply with thinking only, then the song: replied");
+    const QJsonObject lineEnd = oneSong("runMoreLineEnd", "factory_continued_line_end.jsonl", more);
+    check(lineEnd.value("state").toString() == "replied" && lineEnd.value("joined").toObject().value("resolved").toBool() &&
+              lineEnd.value("joined").toObject().value("bar_rule").toBool() &&
+              read(attempt("runMoreLineEnd") + "/joined.txt") == "SONG \"Planted\"\nTEMPO 100\nSECTION A\nEND OF SONG\n",
+          "allowed: a song split at a line end is joined");
+    check(read(d + "/runMoreLineEnd/events.log").count("\tcontinuation\t1\t1\tsending\tcontinuation 1") == 1 &&
+              !read(d + "/runOneReply/events.log").contains("continuation"),
+          "events.log has one line for the continuation, and none for one reply");
+    const QJsonObject inLine = oneSong("runMoreInLine", "factory_continued_in_line.jsonl", more);
+    check(inLine.value("state").toString() == "held" && inLine.value("code").toString() == "factory.seam_unresolved" &&
+              !QFile::exists(attempt("runMoreInLine") + "/joined.txt"),
+          "allowed: a song split inside a line is held");
+    const QJsonObject restart = oneSong("runMoreRestart", "factory_continued_restart.jsonl", more);
+    const QJsonObject restartFacts = restart.value("continuation").toObject();
+    check(restart.value("state").toString() == "replied" && restartFacts.value("rule").toString() == "last_alone" &&
+              restartFacts.value("set_aside").toArray() == QJsonArray{1} && !restart.contains("joined") &&
+              read(attempt("runMoreRestart") + "/reply.txt") == "SONG \"Planted\"\nTEMPO 100\nSECTION A\nEND OF SONG\n" &&
+              read(attempt("runMoreRestart") + "/reply-1.txt") == "SONG \"Planted\"\nTEMPO 90\n",
+          "allowed: a second reply that starts the song again is used alone and never added to the first");
+    const QJsonObject again = oneSong("runMoreCutAgain", "factory_continued_cut_again.jsonl", more);
+    check(again.value("state").toString() == "held" && again.value("code").toString() == "factory.reply_truncated", "allowed: a last reply that is cut off is held");
+    // the output limit error: failed with its own code, never replied, and no offer to send the same again
+    auto limitCell = [&](const QJsonObject& c, int replies, int tokens, bool text) {
+        const QJsonObject l = c.value("limit_reached").toObject();
+        const QString next = c.value("next_action").toString();
+        return c.value("state").toString() == "failed" && c.value("class").toString() == "limit_reached" &&
+               c.value("code").toString() == "factory.reply_limit_reached" && l.value("replies").toInt() == replies &&
+               l.value("output_tokens").toInt() == tokens && l.value("text").toBool() == text && next.contains("lower effort than high") &&
+               !next.contains("rerun") && !c.contains("joined") && c.value("bench").toObject().value("state").toString() == "stopped";
+    };
+    const QJsonObject limitOne = oneSong("runLimitOne", "factory_limit_error.jsonl");
+    check(limitCell(limitOne, 1, 8192, true) && read(attempt("runLimitOne") + "/reply.txt") == "SONG \"Planted\"\n",
+          "one reply and the limit error: failed with its own code, its text is kept");
+    const Out limitPost = run(cli, {"factory", "post", attempt("runLimitOne") + "/reply.txt", "--dialect", "funk", "--song", d + "/limitSong"});
+    check(limitPost.code != 0 && limitPost.err.contains("factory.reply_incomplete") && !QDir(d + "/limitSong").exists(), "its text is not built");
+    const QJsonObject limitMore = oneSong("runLimitMore", "factory_limit_error_continued.jsonl", more);
+    const QJsonObject limitFacts = limitMore.value("continuation").toObject();
+    check(limitCell(limitMore, 2, 16384, true) && limitFacts.value("num_turns").toInt() == 2 && limitFacts.value("replies").toArray().size() == 2 &&
+              limitFacts.value("rule").toString() == "limit_reached" && read(attempt("runLimitMore") + "/reply.txt") == "TEMPO 100\n",
+          "a continued answer and the limit error: two replies in the record, no model swap");
+    // the shape of the real streams of 2026-12-22: four replies, thinking only, then the error
+    const QJsonObject limitThink = oneSong("runLimitThink", "factory_limit_error_thinking.jsonl", more);
+    for (const char* name : {"runLimitOne", "runLimitMore", "runLimitThink"})  // Claude Code's error message is no reply
+        for (int n = 1; n <= 5; ++n)
+            check(!read(attempt(name) + "/reply-" + QString::number(n) + ".txt").contains("API Error"), std::string(name) + ": the error text is in no reply file");
+    check(limitThink.value("continuation").toObject().value("replies").toArray().size() == 4 && !QFile::exists(attempt("runLimitThink") + "/reply-5.txt") &&
+              limitThink.value("limit_reached").toObject().value("message").toString().contains("output token maximum") &&
+              limitOne.value("turns").toInt() == 1,
+          "four replies, not five; the error text is only the reason");
+    check(limitCell(limitThink, 4, 512000, false) && !QFile::exists(attempt("runLimitThink") + "/reply.txt"),
+          "four replies with thinking only and the limit error: their facts are named, no text and no model swap");
+    check(heldContinued(oneSong("runLimitHeld", "factory_limit_error_continued.jsonl")), "the same without the setting: held as continued");
+
+    // MG-4047 FR-017: the throttle line of limit_wordings.jsonl through factory run pauses (exit 4), never a spend stop.
+    {
+        QByteArray line;
+        for (const QByteArray& l : read(QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/limit_wordings.jsonl")).split('\n'))
+            if (line.isEmpty() && l.contains("\"kind\":\"throttle\"")) line = l;  // the first: the words of FR-017
+        const QString text = QJsonDocument::fromJson(line).object().value("text").toString();
+        check(text.contains("not your usage limit"), "the throttle line is in the fixture");
+        QJsonObject msg{{"type", "assistant"}, {"message", QJsonObject{{"id", "m"}, {"model", "<synthetic>"},
+                                                                       {"content", QJsonArray{QJsonObject{{"type", "text"}, {"text", text}}}}}}};
+        QJsonObject end{{"type", "result"}, {"subtype", "success"}, {"is_error", true}, {"num_turns", 1}, {"result", text}};
+        const QByteArray init = read(QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/success.jsonl")).split('\n').first();
+        write(d + "/throttle.jsonl", init + "\n" + QJsonDocument(msg).toJson(QJsonDocument::Compact) + "\n" + QJsonDocument(end).toJson(QJsonDocument::Compact) + "\n");
+        const QString folder = d + "/runThrottle";
+        const QStringList b = {"--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", folder};
+        (void)run(ws, {"factory", "consent", "--run", folder, "--plan-sha256", planSha(run(ws, QStringList{"factory", "plan"} + b).out)});
+        (void)run(ws, {"factory", "usage", "--run", folder, "--five-hour", "10", "--weekly", "20"});
+        const Out o = run(ws, QStringList{"factory", "run"} + b + QStringList{"--fake-claude", fake}, "success.jsonl", {}, {},
+                          {"FAKE_CLAUDE_FIXTURE=" + d + "/throttle.jsonl"});
+        const QJsonObject c = record(folder, 1, 1);
+        check(o.code == 4 && o.out.contains("factory.rate_limited") && !o.out.contains("factory.spend_refusal") &&
+                  c.value("code").toString() == "cli.rate_limited" && c.value("next_action").toString().startsWith("wait a while"),
+              "a temporary server limit pauses the run with factory.rate_limited (exit 4): " + o.out.toStdString());
+    }
+
+    // MG-4119: Claude's safety check through the fake Claude Code.
+    {
+        const QJsonObject stop = oneSong("runSafety", "safety_stop_text.jsonl");
+        check(stop.value("state").toString() == "held" && stop.value("class").toString() == "safety_stop" && stop.value("code").toString() == "cli.safety_stop" &&
+                  stop.value("safety_stop").toObject().value("category").toString() == "fake_category" &&
+                  stop.value("safety_stop").toObject().value("incomplete").toBool() && read(attempt("runSafety") + "/reply.txt") == "SONG \"Planted\"\nTEMPO 90\n",
+              "a safety stop is held and named; the text before it is kept as incomplete");
+        const QStringList rerunArgs = {"factory", "rerun", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", d + "/runSafety", "--cell", "1",
+                                   "--fake-claude", fake};
+        const Out rerun = run(ws, rerunArgs, "success.jsonl");
+        check(rerun.code != 0 && (rerun.out + rerun.err).contains("factory.safety_stop_unchanged") && !QDir(d + "/runSafety/cells/001/attempt-2").exists(),
+              "factory rerun refuses it and sends nothing: " + (rerun.out + rerun.err).toStdString());
+        const Out post = run(cli, {"factory", "post", attempt("runSafety") + "/reply.txt", "--dialect", "funk", "--song", d + "/safetySong"});
+        check(post.code != 0 && post.err.contains("factory.reply_incomplete") && !QDir(d + "/safetySong").exists(), "its text is not built");
+        const Out st = run(ws, {"factory", "status", "--run", d + "/runSafety"});
+        check(st.out.contains("Claude's safety check"), "status names it: " + st.out.toStdString());
+        const QJsonObject retried = oneSong("runRetryText", "safety_stop_retry_text.jsonl", more);
+        check(retried.value("state").toString() == "held" && retried.value("code").toString() == "factory.safety_retried", "text before the stop: held");
+        const Out early = run(cli, {"factory", "post", attempt("runRetryText") + "/reply.txt", "--dialect", "funk", "--song", d + "/retrySong"});
+        check(early.code != 0 && early.err.contains("factory.safety_retry_unaccepted") && !QDir(d + "/retrySong").exists(), "post waits for a person");
+        const QString replySha = retried.value("reply_sha256").toString();
+        const Out wrong = run(ws, {"factory", "accept-retry", "--run", d + "/runRetryText", "--cell", "1", "--author", "Person", "--reply-sha256", QString(64, 'a')});
+        check(wrong.code != 0 && wrong.err.contains("factory.accept_retry") && !QFile::exists(attempt("runRetryText") + "/acceptance.json"), "a wrong sha256 is refused");
+        const Out yes = run(ws, {"factory", "accept-retry", "--run", d + "/runRetryText", "--cell", "1", "--author", "Person", "--reply-sha256", replySha});
+        check(yes.code == 0 && QFile::exists(attempt("runRetryText") + "/acceptance.json"), "a person accepts it: " + (yes.out + yes.err).toStdString());
+        const Out later = run(cli, {"factory", "post", attempt("runRetryText") + "/reply.txt", "--dialect", "funk", "--song", d + "/retrySong"});
+        check(!later.err.contains("factory.safety_retry_unaccepted"), "after acceptance post no longer waits for a person");
+        check(oneSong("runRetryHeld", "safety_stop_retry_held.jsonl").value("code").toString() == "factory.safety_retried", "no continuation allowed: held");
+        const QJsonObject marked = oneSong("runRetryMarked", "safety_stop_retry_ok.jsonl", more);
+        check(marked.value("state").toString() == "replied" && marked.value("safety_stop").toObject().value("retries").toInt() == 1 &&
+                  marked.value("bench").toObject().value("safety_stop").toBool(), "continuation allowed, no text before: an answer with a mark");
+    }
 
     // MG-3668: one run folder, three cells: a model refusal (held, run goes on), a malformed stream (failed, run goes on)
     // and a hung call that starts a child of its own, ended at a 2 s wall limit with that child (uncertain, timeout).
@@ -313,6 +580,262 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         Out swap = run(cli, QStringList{"factory", "record", "event", song2, "--kind", "result", "--attempt",
                                         runSwap + "/cells/001/attempt-1/record.json", "--file", "reply.txt"} + tool);
         check(swap.code == 5 && swap.err.contains("factory.record_attempt"), "v2: a model swap attempt is refused for import");
+        write(song2 + "/reply.txt", read(d + "/runCut/cells/001/attempt-1/reply.txt"));  // MG-3912
+        Out cutImport = run(cli, QStringList{"factory", "record", "event", song2, "--kind", "result", "--attempt",
+                                             d + "/runCut/cells/001/attempt-1/record.json", "--file", "reply.txt"} + tool);
+        check(cutImport.code == 5 && cutImport.err.contains("factory.record_attempt") && cutImport.err.contains("cut off"),
+              "v2: a cut-off attempt is refused for import");
+        const QString contDir = d + "/runEnded-factory_continued_line_end/cells/001/attempt-1";
+        write(song2 + "/reply.txt", read(contDir + "/reply.txt"));
+        Out contImport = run(cli, QStringList{"factory", "record", "event", song2, "--kind", "result", "--attempt", contDir + "/record.json",
+                                              "--file", "reply.txt"} + tool);
+        check(contImport.code == 5 && contImport.err.contains("factory.record_attempt") && contImport.err.contains("continued"),
+              "v2: a continued attempt is refused for import");
+    }
+
+    // MG-3912: the import of a joined attempt needs the joined text
+    {
+        const QString a = d + "/runMoreLineEnd/cells/001/attempt-1", song = d + "/song-v2-joined";
+        const QStringList tool = {"--author-kind", "tool", "--author", "midigenesis", "--author-version", "0"};
+        (void)run(cli, {"factory", "record", "init", song, "--header", d + "/h2.json"});
+        (void)run(cli, QStringList{"factory", "record", "event", song, "--kind", "send", "--data", d + "/send.json"} + tool);
+        const QStringList result = QStringList{"factory", "record", "event", song, "--kind", "result", "--attempt", a + "/record.json", "--file", "reply.txt"} + tool;
+        write(song + "/reply.txt", read(a + "/reply.txt"));
+        const Out part = run(cli, result);
+        check(part.code == 5 && part.err.contains("factory.record_attempt_mismatch") && part.err.contains("joined.txt"), "v2: the last part alone is refused");
+        write(song + "/reply.txt", read(a + "/joined.txt"));
+        check(run(cli, result).code == 0 && read(song + "/events.jsonl").contains("\"joined_reply\":true"), "v2: the joined text is imported and marked");
+    }
+
+    // MG-4119 FR-016: only a finished answer is filed as an ok result. One attempt of the runner for each other class, then a class
+    // that this program does not know and a record that never ended.
+    {
+        const QStringList tool = {"--author-kind", "tool", "--author", "midigenesis", "--author-version", "0"};
+        QByteArray atMax = read(QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/safety_stop_retry_text.jsonl")).trimmed();  // the retry, then the output maximum
+        atMax = atMax.left(atMax.lastIndexOf('\n') + 1) +
+                read(QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/factory_limit_error.jsonl")).trimmed().split('\n').last().replace("fake-limit-error", "fake-safety-retry-text") + "\n";
+        write(d + "/retryLimit.jsonl", atMax);
+        (void)oneSong("runRetryLimit", "success.jsonl", more, {"FAKE_CLAUDE_FIXTURE=" + d + "/retryLimit.jsonl"});
+        const QString whole = attempt("runRetryMarked");
+        for (const QString& name : {QStringLiteral("newClass"), QStringLiteral("noClass")}) {
+            check(QDir().mkpath(d + "/" + name), "a folder for a changed copy");
+            QJsonObject rec = QJsonDocument::fromJson(read(whole + "/record.json")).object();
+            if (name == "newClass") rec["class"] = "a_new_class"; else rec.remove("class");
+            write(d + "/" + name + "/record.json", QJsonDocument(rec).toJson());
+            write(d + "/" + name + "/reply.txt", read(whole + "/reply.txt"));
+        }
+        // The program's answer to the import of one attempt into a new song folder.
+        const auto fileAttempt = [&](const QString& dir, const QString& song) {
+            (void)run(cli, {"factory", "record", "init", song, "--header", d + "/h2.json"});
+            (void)run(cli, QStringList{"factory", "record", "event", song, "--kind", "send", "--data", d + "/send.json"} + tool);
+            write(song + "/reply.txt", QFile::exists(dir + "/reply.txt") ? read(dir + "/reply.txt") : QByteArray("x"));
+            return run(cli, QStringList{"factory", "record", "event", song, "--kind", "result", "--attempt", dir + "/record.json", "--file", "reply.txt"} + tool);
+        };
+        struct Stopped {
+            const char* cls;
+            QString dir;
+        };
+        const Stopped stopped[] = {{"safety_stop", attempt("runSafety")},
+                                   {"safety_retry_limit_reached", attempt("runRetryLimit")},
+                                   {"safety_retried", attempt("runRetryHeld")},
+                                   {"limit_reached", attempt("runLimitOne")},
+                                   {"truncated", attempt("runCut")},
+                                   {"continued", attempt("runEnded-factory_continued_line_end")},
+                                   {"refused_by_model", run3 + "/cells/001/attempt-1"},
+                                   {"malformed", run3 + "/cells/002/attempt-1"},
+                                   {"timeout", run3 + "/cells/003/attempt-1"},
+                                   {"other", d + "/run-v2swap/cells/001/attempt-1"},
+                                   {"rate_limit", attempt("runThrottle")},
+                                   {"spend", run1 + "/cells/002/attempt-1"},
+                                   {"a_new_class", d + "/newClass"},
+                                   {"", d + "/noClass"}};
+        for (const Stopped& s : stopped) {
+            const std::string name = *s.cls ? s.cls : "no class";
+            const QString song = d + "/song-class-" + (*s.cls ? s.cls : "none");
+            check(QJsonDocument::fromJson(read(s.dir + "/record.json")).object().value("class").toString() == s.cls, name + ": the attempt has this class");
+            const Out no = fileAttempt(s.dir, song);
+            check(no.code == 5 && no.err.contains("factory.record_attempt") && no.err.contains(*s.cls ? "class " + QString(s.cls) + ":" : QString("no class")) &&
+                      read(song + "/events.jsonl").count("\"kind\":\"send\"") == 1 && !read(song + "/events.jsonl").contains("\"kind\":\"result\""),
+                  name + ": refused by name, nothing is filed: " + no.err.toStdString());
+        }
+        const Out post = run(cli, {"factory", "post", d + "/newClass/reply.txt", "--dialect", "funk", "--song", d + "/newClassSong"});
+        check(post.code != 0 && post.err.contains("factory.reply_incomplete") && post.err.contains("a_new_class") && !QDir(d + "/newClassSong").exists(),
+              "a class that is not known is not built either: " + post.err.toStdString());
+
+        const Out accepted = fileAttempt(attempt("runRetryText"), d + "/song-accepted"), marked = fileAttempt(whole, d + "/song-marked");
+        const QByteArray filed = read(d + "/song-accepted/events.jsonl"), other = read(d + "/song-marked/events.jsonl");
+        check(accepted.code == 0 && filed.contains("\"outcome\":\"ok\"") && filed.contains("\"accepted_by\":\"Person\"") && filed.contains("\"retries\":1"),
+              "a second try that a person accepted is filed and keeps its mark: " + accepted.err.toStdString());
+        check(marked.code == 0 && other.contains("\"retries\":1") && !other.contains("accepted_by"), "a marked answer keeps its mark, with no person's name");
+        check(run(cli, {"factory", "record", "check", d + "/song-accepted"}).code == 0, "the filed record checks clean");
+    }
+
+    // MG-3912 T021: the marks of a joined song on its whole way: run, import, post, delivery and the index row. The runner writes
+    // the attempts over the fake program. They are mock records, which the import refuses, so this test clears that one field in its
+    // own copy; everything else in the record is the runner's.
+    {
+        const QString p = d + "/marks", fixtures = QStringLiteral(MG_CLAUDE_CLI_FIXTURES);
+        check(QDir().mkpath(p), "the folder of the marks test");
+        const QString sheetSha = QJsonDocument::fromJson(run(cli, {"factory", "sheets", "--show", "funk-chart3@1"}).out.toUtf8()).object().value("sha256").toString();
+        write(p + "/arm.json", QStringLiteral(R"J({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","effort":"high","max_tokens":8192,)J"
+                                              R"J("cli_version":"0.0.0-fake (Claude Code)","allow_continuation":true,"sheet":"funk-chart3@1","sheet_sha256":"%1"})J")
+                                   .arg(sheetSha).toUtf8());
+        check(run(cli, {"factory", "pool", "--profile", "funk", "--count", "1", "--seed", "5", "--out", p + "/pool.json"}).code == 0, "a pool of one brief");
+        const QString chart = QString::fromUtf8(read(fixtures + "/../chart/funk-002.mgchart").replace("\r\n", "\n"));
+        const qsizetype endOfLine = chart.indexOf("PAT hornS"), inNote = chart.indexOf("M r 8 A5'") + 7;  // before a line; between "A" and "5'"
+        check(endOfLine > 60 && inNote > 60 + 7 && chart.at(endOfLine - 1) == '\n' && chart.at(inNote) == '5', "the two cuts of the marks test");
+        struct Case {
+            const char* name;
+            qsizetype cut;  // 0: one reply
+            QString warning;
+            qsizetype next;  // where the second reply begins
+        };
+        const qsizetype refrain = chart.indexOf("SECTION \"Refrain 1\""), verse = chart.indexOf("SECTION \"Verse 1\"");
+        check(verse > 0 && refrain > verse, "the two sections of the marks test");
+        const Case cases[] = {
+            {"one", 0, "", 0},
+            {"line_end", endOfLine, QStringLiteral("joined at a line end after line %1 of joined.txt").arg(chart.left(endOfLine).count('\n')), endOfLine},
+            {"inside_line", inNote, QStringLiteral("joined inside line %1 (as sent)").arg(chart.left(inNote).count('\n') + 1), inNote},
+            {"section_again", refrain, "", verse}};  // MG-4199 T017: the second reply begins with the section that the first ended with
+        for (const Case& c : cases) {
+            const std::string name = c.name;
+            const QString folder = p + "/" + c.name, stream = p + "/" + c.name + ".jsonl", song = folder + "/songs/001";
+            QByteArray lines;  // the fake program's stream with this chart in place of its own text
+            int replies = 0;
+            for (const QByteArray& line : read(fixtures + (c.cut ? "/factory_continued_in_line.jsonl" : "/factory_one_reply.jsonl")).split('\n')) {
+                QJsonObject o = QJsonDocument::fromJson(line).object();
+                if (o.isEmpty()) continue;
+                QJsonObject message = o.value("message").toObject();
+                QJsonArray content = message.value("content").toArray();
+                const QString text = c.cut && replies == 0 ? chart.left(c.cut) : chart.mid(c.next);
+                if (o.value("type").toString() == "assistant" && content.at(0).toObject().value("type").toString() == "text") {
+                    content[0] = QJsonObject{{"type", "text"}, {"text", text}};
+                    message["content"] = content;
+                    o["message"] = message;
+                    ++replies;
+                }
+                if (o.value("type").toString() == "result") o["result"] = chart.mid(c.next);
+                lines += QJsonDocument(o).toJson(QJsonDocument::Compact) + "\n";
+            }
+            write(stream, lines);
+            const QStringList planned = {"--arm", p + "/arm.json", "--pool", p + "/pool.json", "--run", folder};
+            const Out planOut = run(ws, QStringList{"factory", "plan"} + planned);
+            (void)run(ws, {"factory", "consent", "--run", folder, "--plan-sha256", planSha(planOut.out)});
+            (void)run(ws, {"factory", "usage", "--run", folder, "--five-hour", "10", "--weekly", "20"});
+            const Out sent = run(ws, QStringList{"factory", "run"} + planned + QStringList{"--fake-claude", fake}, "factory_one_reply.jsonl", {}, {},
+                                 {"FAKE_CLAUDE_FIXTURE=" + stream});
+            QJsonObject rec = record(folder, 1, 1);
+            const QJsonObject joined = rec.value("joined").toObject(), seam = joined.value("seams").toArray().at(0).toObject();
+            const std::string shown = (sent.out + sent.err + planOut.err).left(600).toStdString() + QJsonDocument(joined).toJson().left(600).toStdString();
+            if (c.next != c.cut) {  // MG-4199: held with the section's name; every reply is kept, and a person can accept both copies
+                const QString dir = folder + "/cells/001/attempt-1";
+                const QByteArray kept = read(dir + "/stream.jsonl");
+                check(rec.value("state").toString() == "held" && rec.value("code").toString() == "factory.seam_unresolved" &&
+                          joined.value("note").toString().contains("SECTION \"Verse 1\"") && !QFile::exists(dir + "/joined.txt"),
+                      name + ": a section that comes again holds the song: " + shown);
+                check(read(dir + "/reply.txt") == chart.mid(c.next).toUtf8() && kept.count("\"type\":\"assistant\"") == lines.count("\"type\":\"assistant\""),
+                      name + ": both replies are stored as they came");
+                const QStringList accept = {"factory", "accept-join", "--run", folder, "--cell", "1"};
+                const QByteArray both = (chart.left(c.cut) + chart.mid(c.next)).toUtf8();
+                const QString bothSha = QString::fromLatin1(QCryptographicHash::hash(both, QCryptographicHash::Sha256).toHex());
+                const Out yes = run(cli, accept + QStringList{"--author", "Person", "--joined-sha256", bothSha});
+                check(yes.code == 0 && read(dir + "/joined.txt") == both, name + ": an accepted join holds the section twice: " + (yes.out + yes.err).toStdString());
+                check(!QDir(folder + "/cells/001/attempt-2").exists(), name + ": nothing is sent again");
+                continue;
+            }
+            check(rec.value("state").toString() == "replied" && rec.contains("joined") == (c.cut > 0), name + ": the runner takes the song: " + shown);
+            if (c.cut) {
+                check(seam.value("kind").toString() == c.name && read(attempt("marks/" + QString(c.name)) + "/joined.txt") == chart.toUtf8(),
+                      name + ": the record names the kind of the seam and joined.txt is the whole song: " + shown);
+            }
+            if (c.cut == inNote) {
+                const QString before = seam.value("before").toString(), after = seam.value("after").toString();
+                check(before == chart.mid(inNote - 60, 60) && after == chart.mid(inNote, 60) && !seam.value("reason").toString().isEmpty(),
+                      name + ": the attempt's record holds the 60 characters on each side: " + shown);
+            }
+            check(rec.value("mock").toBool(), name + ": a run over the fake program is a mock record");
+            rec["mock"] = false;
+            write(folder + "/cells/001/attempt-1/record.json", QJsonDocument(rec).toJson());
+
+            const Out taken = run(cli, {"factory", "record", "from-cell", "--run", folder, "--cell", "1", "--song", song});
+            check(taken.code == 0, name + ": imported: " + taken.err.toStdString());
+            const QJsonObject from = QJsonDocument::fromJson(read(song + "/record.json")).object().value("from_cell").toObject();
+            const QString kept = from.value("text").toObject().value("warnings").toArray().at(0).toString();
+            check(from.value("joined_reply").toBool() == (c.cut > 0) && kept.contains(c.warning) && kept.isEmpty() == (c.cut == 0) &&
+                      kept.contains("accepted by the BAR rule, not by a person") == (c.cut > 0) && taken.err.contains("warning: joined") == (c.cut > 0),
+                  name + ": the song's header says how it was joined: " + kept.toStdString());
+            check(QJsonDocument::fromJson(read(song + "/record.json")).object().value("schema").toString() == "mg.factory.song/2" &&
+                      read(song + "/events.jsonl").contains("\"joined_reply\":true") == (c.cut > 0),
+                  name + ": the song's result event has the mark");
+
+            const Out post = run(cli, {"factory", "post", song + "/reply.txt", "--dialect", "funk", "--song", song, "--json"});
+            const QJsonObject posted = QJsonDocument::fromJson(read(song + "/attempt-1/post.json")).object();
+            check((post.code == 0 || post.code == 5) && posted.value("joined_reply").toBool() == (c.cut > 0) &&
+                      posted.value("first_pass").toBool() == (c.cut == 0) && post.err.contains(c.warning),
+                  name + ": the post has the mark: " + post.err.left(600).toStdString());
+            const QJsonObject held = QJsonDocument::fromJson(run(cli, {"factory", "state", song, "--json"}).out.toUtf8()).object();
+            for (const QJsonValue& reason : held.value("reasons").toArray()) {  // the judge's verdict on this chart is not under test
+                write(p + "/override.json", QJsonDocument(QJsonObject{{"rule", reason.toObject().value("code")}, {"attempt", 1}}).toJson());
+                (void)run(cli, {"factory", "record", "event", song, "--kind", "override", "--author-kind", "person", "--author", "dev", "--reason",
+                                "test fixture", "--data", p + "/override.json"});
+            }
+            write(folder + "/index.csv", "sha256,path,note,bars\n");
+            check(QDir().mkpath(folder + "/album"), "the album folder");
+            const Out delivered = run(cli, {"factory", "deliver", song, "--album", folder + "/album", "--run", folder, "--idea", "Dev funk", "--index",
+                                            folder + "/index.csv", "--index-root", folder, "--json"});
+            const QString row = QString::fromUtf8(read(folder + "/index.csv")).section('\n', 1, 1);
+            check(delivered.code == 0 && row.contains("not listened to") && row.contains("from several replies") == (c.cut > 0),
+                  name + ": the index note says it: " + (row + delivered.err).toStdString());
+
+            if (c.cut == 0) continue;  // MG-3912 FR-023: a person accepts a join that the runner made, at a line end or inside a line
+            const QByteArray untouched = read(folder + "/cells/001/attempt-1/record.json");
+            const QStringList accept = {"factory", "accept-join", "--run", folder, "--cell", "1"};
+            const Out seen = run(cli, accept);
+            const QString joinedSha = joined.value("sha256").toString();
+            check(seen.code == 0 && seen.out.contains("<<SEAM>>") && seen.out.contains(joinedSha) && !QFile::exists(folder + "/cells/001/attempt-1/acceptance.json"),
+                  name + ": the join is shown with its seam: " + (seen.out + seen.err).toStdString());
+            check(run(cli, accept + QStringList{"--author", "Person", "--joined-sha256", QString(64, 'a')}).code != 0 &&
+                      !QFile::exists(folder + "/cells/001/attempt-1/acceptance.json"),
+                  name + ": another sha256 accepts nothing");
+            const Out yes = run(cli, accept + QStringList{"--author", "Person", "--joined-sha256", joinedSha});
+            const QString second = folder + "/songs/002";
+            const Out accepted = run(cli, {"factory", "record", "from-cell", "--run", folder, "--cell", "1", "--song", second});
+            const QJsonObject text = QJsonDocument::fromJson(read(second + "/record.json")).object().value("from_cell").toObject().value("text").toObject();
+            const QString want = QStringLiteral("joined at line %1 of joined.txt, accepted by Person").arg(chart.left(c.cut).count('\n') + 1);
+            check(yes.code == 0 && accepted.code == 0 && text.value("accepted_by").toString() == "Person" && text.value("sha256").toString() == joinedSha &&
+                      text.value("warnings").toArray().at(0).toString() == want && accepted.err.contains(want) && !accepted.err.contains("not by a person"),
+                  name + ": an accepted join names the person at the import: " + (yes.err + accepted.err).toStdString());
+            check(read(folder + "/cells/001/attempt-1/record.json") == untouched, name + ": the acceptance leaves the attempt's record as it was");
+        }
+
+        // MG-4119 FR-016: an answer of Claude Code's own second try becomes a song only after a person accepts it, and keeps its mark.
+        {
+            const QString folder = p + "/retried", dir = folder + "/cells/001/attempt-1", song = folder + "/songs/001";
+            const QByteArray quoted = QJsonDocument(QJsonArray{chart}).toJson(QJsonDocument::Compact);
+            write(p + "/retried.jsonl", read(fixtures + "/safety_stop_retry_text.jsonl")
+                                            .replace(R"("SONG \"Planted\"\nTEMPO 100\nSECTION A\nEND OF SONG\n")", quoted.mid(1, quoted.size() - 2)));
+            const QStringList planned = {"--arm", p + "/arm.json", "--pool", p + "/pool.json", "--run", folder};
+            (void)run(ws, {"factory", "consent", "--run", folder, "--plan-sha256", planSha(run(ws, QStringList{"factory", "plan"} + planned).out)});
+            (void)run(ws, {"factory", "usage", "--run", folder, "--five-hour", "10", "--weekly", "20"});
+            (void)run(ws, QStringList{"factory", "run"} + planned + QStringList{"--fake-claude", fake}, "factory_one_reply.jsonl", {}, {},
+                      {"FAKE_CLAUDE_FIXTURE=" + p + "/retried.jsonl"});
+            QJsonObject rec = record(folder, 1, 1);
+            check(rec.value("class").toString() == "safety_retried" && read(dir + "/reply.txt") == chart.toUtf8(), "the second try holds the whole song");
+            rec["mock"] = false;
+            write(dir + "/record.json", QJsonDocument(rec).toJson());
+            const QStringList take = {"factory", "record", "from-cell", "--run", folder, "--cell", "1", "--song", song};
+            const Out early = run(cli, take);
+            check(early.code == 5 && early.err.contains("factory.from_cell_refused") && early.err.contains("class safety_retried") && !QDir(song).exists(),
+                  "from-cell refuses it before a person accepts it: " + early.err.toStdString());
+            const Out yes = run(cli, {"factory", "accept-retry", "--run", folder, "--cell", "1", "--author", "Person", "--reply-sha256", rec.value("reply_sha256").toString()});
+            const Out taken = run(cli, take);
+            const QJsonObject mark = QJsonDocument::fromJson(read(song + "/record.json")).object().value("from_cell").toObject().value("safety_stop").toObject();
+            check(yes.code == 0 && taken.code == 0 && mark.value("accepted_by").toString() == "Person" && mark.value("retries").toInt() == 1 &&
+                      read(song + "/events.jsonl").contains("\"accepted_by\":\"Person\"") && read(song + "/reply.txt") == chart.toUtf8(),
+                  "after it the song is imported and keeps its mark: " + (yes.err + taken.err).toStdString());
+            const Out post = run(cli, {"factory", "post", song + "/reply.txt", "--dialect", "funk", "--song", song, "--json"});
+            check((post.code == 0 || post.code == 5) && QFile::exists(song + "/attempt-1/post.json"), "and it is built: " + post.err.left(600).toStdString());
+        }
     }
 
     // MG-3669: --detach (mock route): the command returns at once and the runner finishes the run on its own.
@@ -401,10 +924,10 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         check(planS.code == 0 && !sys1.isEmpty() && sys1 == systemText.toUtf8(), "the plan freezes the sheet's system text per cell");
         // AC-4: the dry run prints the system text, exactly, between marker lines, before the outbound request block.
         // Text-mode output on Windows turns each line end into CR LF; compare with LF line ends on both sides.
-        const QString planText = QString(planS.out).replace("\r\n", "\n");
+        const QString sheetPlanText = QString(planS.out).replace("\r\n", "\n");
         const QString sysBlock = QStringLiteral("cell 1 system text (exact bytes, between the lines):\n-----\n") +
                                  QString::fromUtf8(sys1).replace("\r\n", "\n") + "\n-----\n";
-        const qsizetype sysAt = planText.indexOf(sysBlock), reqAt = planText.indexOf("cell 1 outbound text");
+        const qsizetype sysAt = sheetPlanText.indexOf(sysBlock), reqAt = sheetPlanText.indexOf("cell 1 outbound text");
         check(sysAt >= 0 && reqAt > sysAt, "AC-4: the plan prints cell 1's system text before its request text");
         check(!plan.out.contains("system text (exact bytes"), "a plan without system text prints no system block");
         (void)run(ws, {"factory", "consent", "--run", runS, "--plan-sha256", planSha(planS.out)});
@@ -485,6 +1008,74 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         mg::qt::ClaudeCodeCliProvider ok(provider(planned));
         const auto ro = ok.send(planned);
         check(ro.ok && ok.lastStarted() && !ok.lastStreamModel().empty(), "a started send names the model its stream reported");
+
+        // MG-3930: stream.jsonl cannot be written (a folder stands there): the replies come from memory, none is lost.
+        mg::qt::FactoryCliRouteFacts f;
+        f.program.program = fake;
+        f.program.prefixArgs = cliBase.programPrefixArgs;
+        f.program.fake = true;
+        f.program.cliVersion = "0.0.0-fake (Claude Code)";
+        f.program.environmentSource = cliBase.environmentSource;
+        f.program.extraEnv = cliBase.extraEnv;
+        f.program.extraEnv["FAKE_CLAUDE_FIXTURE"] = std::string(MG_CLAUDE_CLI_FIXTURES) + "/factory_continued_line_end.jsonl";
+        f.model = "claude-opus-5-5";
+        f.timeoutMs = 60000;
+        f.allowContinuation = true;
+        auto route = mg::qt::makeFactoryCliRoute(std::move(f));
+        auto sender = route->makeSender();
+        std::vector<int> seen;
+        sender->onContinuation = [&](int n) { seen.push_back(n); };
+        for (const bool blocked : {true, false}) {
+            const QString folder = d + (blocked ? "/blocked" : "/free");
+            check(QDir().mkpath(blocked ? folder + "/stream.jsonl" : folder), "a planted folder");
+            const auto sent = sender->send(planned, std::filesystem::path(folder.toStdWString()));
+            check(sent.response.ok && sent.streamUnsaved == blocked && sent.turns.size() == 2 && sent.facts && sent.facts->replies.size() == 2,
+                  blocked ? "a stream that cannot be stored: both replies are still known" : "a stored stream: the same facts");
+        }
+        check(seen == std::vector<int>{1, 1}, "each call reports its continuation once");
+
+        // MG-3930 T005: the same failure in a whole run: both replies are joined from memory, the cell is held, the run stops
+        namespace fac = mg::ai::factory;
+        struct Blocked : fac::RouteSender {  // a folder stands where the route must write stream.jsonl
+            std::unique_ptr<fac::RouteSender> inner;
+            fac::SendOutcome send(const mg::ai::StructuredRequest& req, const std::filesystem::path& dir) override {
+                std::filesystem::create_directories(dir / "stream.jsonl");
+                return inner->send(req, dir);
+            }
+        };
+        struct BlockedRoute : fac::Route {  // without the subscription guard: consent and usage are not under test
+            fac::Route& inner;
+            explicit BlockedRoute(fac::Route& r) : inner(r) {}
+            std::string name() const override { return inner.name(); }
+            bool isMock() const override { return inner.isMock(); }
+            bool usesSubscriptionGuard() const override { return false; }
+            mg::Json identity() const override { return inner.identity(); }
+            std::unique_ptr<fac::RouteSender> makeSender() override {
+                auto s = std::make_unique<Blocked>();
+                s->inner = inner.makeSender();
+                return s;
+            }
+        };
+        const auto arm = fac::parseArm(mg::Json::parse(read(d + "/arm-more.json").toStdString()).value(), std::filesystem::path());
+        const auto cells = fac::parsePool(mg::Json::parse(read(d + "/pool.json").toStdString()).value());
+        fac::RunOptions o;
+        o.runDir = std::filesystem::path((d + "/runBlocked").toStdWString());
+        o.jobs = 1;
+        const auto res = fac::runFactory(arm.value(), cells.value(), "pool-sha",
+                                         [&](const fac::Arm&, const std::filesystem::path&) -> mg::Result<std::unique_ptr<fac::Route>> {
+                                             return std::unique_ptr<fac::Route>(new BlockedRoute(*route));
+                                         }, o);
+        const QJsonObject rec = record(d + "/runBlocked", 1, 1);
+        const QJsonObject lost = rec.value("unsaved").toArray().at(0).toObject();
+        const std::string shown = QJsonDocument(rec).toJson().left(1500).toStdString();
+        check(rec.value("joined").toObject().value("resolved").toBool() &&
+                  read(d + "/runBlocked/cells/001/attempt-1/joined.txt") == "SONG \"Planted\"\nTEMPO 100\nSECTION A\nEND OF SONG\n",
+              "stream.jsonl cannot be stored: both replies are joined from memory: " + shown);
+        check(rec.value("state").toString() == "held" && rec.value("code").toString() == "factory.reply_unsaved" && rec.value("unsaved").toArray().size() == 1 &&
+                  lost.value("file").toString() == "stream.jsonl" && lost.value("replies").toArray().size() == 2,
+              "and the cell is held with the text of both replies in its record: " + shown);
+        check(res.ok() && res.value().state == "stopped" && res.value().code == "factory.reply_unsaved" && !QDir(d + "/runBlocked/cells/002/attempt-1").exists(),
+              "and the run stops before the next song");
     }
 
     if (failures == 0) std::printf("factory_cli_route: OK\n");

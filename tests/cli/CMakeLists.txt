@@ -1915,6 +1915,26 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     set_tests_properties(backlog.cap_0574.ac01_bound_stdin_request_read PROPERTIES TIMEOUT 120
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-4128 AC-2: `midigenesis_ws info` and `restore` name the song's recorded provider (in process through mg_ws_cli).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg4128_song_provider_cli cli/ws_provider/test_mg4128_song_provider_cli.cpp)
+    target_link_libraries(mg4128_song_provider_cli PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    set_target_properties(mg4128_song_provider_cli PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg4128_song_provider_cli)
+    add_test(NAME backlog.mg_4128.ac02_command_line_names_provider COMMAND mg_qt_tests mg4128_song_provider_cli)
+    set_tests_properties(backlog.mg_4128.ac02_command_line_names_provider PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-4186: `midigenesis_ws candidates` names a damaged kept candidate and lists the others (in process through mg_ws_cli).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg4186_candidates_cli cli/ws_provider/test_mg4186_candidates_cli.cpp)
+    target_link_libraries(mg4186_candidates_cli PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    set_target_properties(mg4186_candidates_cli PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg4186_candidates_cli)
+    add_test(NAME backlog.mg_4186.ac04_command_line_names_damaged COMMAND mg_qt_tests mg4186_candidates_cli)
+    set_tests_properties(backlog.mg_4186.ac04_command_line_names_damaged PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-3832 (extends MG-670) backlog.r8_362.ac02 to ac08: the separate answers, the trace, the labels, the seed scope, the
 # lineage, the seed distribution and a planted other build. ac06 needs real archives, the others run the command core.
 mg_test_program(mg_core_tests reproduce_identities_check core_standalone/reproduce_identities_check.cpp)
@@ -2171,6 +2191,29 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# MG-4158 backlog.mg4158.ac01..ac04: `studio auto revise` starts from the song on main (hand edit, seed, locks and
+# settings kept; refusals before any work), each with its planted fault (the old seed 1 start).
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    foreach(_mg4158_mode ac01 ac02 ac03 ac04)
+        add_test(NAME backlog.mg4158.${_mg4158_mode}
+            COMMAND ${CMAKE_COMMAND} "-DMODE=${_mg4158_mode}" "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                    "-DHERE=${PROJECT_SOURCE_DIR}/tests/r6/autonomy/cli" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4158_${_mg4158_mode}"
+                    -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/cli/auto_revise_start.cmake")
+        set_tests_properties(backlog.mg4158.${_mg4158_mode} PROPERTIES PASS_REGULAR_EXPRESSION "auto_revise_start_${_mg4158_mode}: OK" TIMEOUT 900
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
+# MG-4159 backlog.mg4159.ac01..ac04: a merge brings or names a changed chord, section energy and setting (whole song,
+# --bars, --track), both-side changes are conflicts or named, and a merge that takes nothing is refused; planted faults inside.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    foreach(_mg4159_mode ac01 ac02 ac03 ac04)
+        add_test(NAME backlog.mg4159.${_mg4159_mode}
+            COMMAND ${CMAKE_COMMAND} "-DMODE=${_mg4159_mode}" "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4159_${_mg4159_mode}" -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/branch/merge_drops.cmake")
+        set_tests_properties(backlog.mg4159.${_mg4159_mode} PROPERTIES PASS_REGULAR_EXPRESSION "merge_drops_${_mg4159_mode}: OK" TIMEOUT 900
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
 # MG-1256 / MG-1257: `studio auto run --novelty-guard on|off` (archive rows with novelty, absent = result unchanged, bad
 # value exit 2) and `studio auto curve` points with regressions_refused, on the MG-758 mock scripts.
 if(TARGET midigenesis_ws)
@@ -2404,13 +2447,35 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     # (AC-1..AC-5: reader-settled sends, the 100% weekly stop (MG-3907) and five-hour pause, failures pause, no flag no read, credentials
     # canaries untouched). Synthetic only; never the real claude or the network.
     mg_test_program(mg_qt_tests factory_auto_usage cli/factory/test_factory_auto_usage.cpp)
-    target_link_libraries(factory_auto_usage PRIVATE Qt6::Core)
+    target_link_libraries(factory_auto_usage PRIVATE mg_core Qt6::Core)  # MG-4108: the test writes and reads the shared usage file
     target_compile_definitions(factory_auto_usage PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>" MG_CLI_EXE="$<TARGET_FILE:midigenesis>"
         MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
     mg_apply_flags(factory_auto_usage)
     add_dependencies(factory_auto_usage midigenesis_ws midigenesis)
     add_test(NAME cli.factory_auto_usage COMMAND mg_qt_tests factory_auto_usage)
     set_tests_properties(cli.factory_auto_usage PROPERTIES PASS_REGULAR_EXPRESSION "factory_auto_usage: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3910 cli.factory_reset_wait: `factory run|interleave --auto-usage --wait-for-reset` over the fake Claude program; the
+    # planted usage report changes while the run waits. Synthetic only; never the real claude or the network.
+    mg_test_program(mg_qt_tests factory_reset_wait cli/factory/test_factory_reset_wait.cpp)
+    target_link_libraries(factory_reset_wait PRIVATE mg_core Qt6::Core)  # the test writes the shared usage file
+    target_compile_definitions(factory_reset_wait PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_reset_wait)
+    add_dependencies(factory_reset_wait midigenesis_ws)
+    add_test(NAME cli.factory_reset_wait COMMAND mg_qt_tests factory_reset_wait)
+    set_tests_properties(cli.factory_reset_wait PROPERTIES PASS_REGULAR_EXPRESSION "factory_reset_wait: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3911 cli.factory_config_dir: CLAUDE_CONFIG_DIR through the real factory commands over the fake Claude program, with
+    # a planted credentials file that must stay unread. Synthetic only; never the real claude or the network.
+    mg_test_program(mg_qt_tests factory_config_dir cli/factory/test_factory_config_dir.cpp)
+    target_link_libraries(factory_config_dir PRIVATE Qt6::Core)
+    target_compile_definitions(factory_config_dir PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_config_dir)
+    add_dependencies(factory_config_dir midigenesis_ws)
+    add_test(NAME cli.factory_config_dir COMMAND mg_qt_tests factory_config_dir)
+    set_tests_properties(cli.factory_config_dir PROPERTIES PASS_REGULAR_EXPRESSION "factory_config_dir: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3907 factory.parallel_processes: N = 5 (and 20 when cheap) concurrent `factory run --auto-usage` processes over
     # the fake Claude program, each with its own run folder; every run completes its own cells, nothing is shared or

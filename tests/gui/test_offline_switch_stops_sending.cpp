@@ -6,7 +6,8 @@
 //   offlineFromModelsPanel   plan once, Models > Network mode Offline, plan again: no new connection, net.offline.
 //   offlineWrittenElsewhere  the same with the network settings written to the settings file without the Models panel
 //                            (only the route key protects this path).
-//   runningRequestCancelled  a plan request that is still waiting is cancelled when Offline is chosen.
+//   runningRequestCancelled  a plan request that is still waiting is cancelled when Offline is chosen; the plan that
+//                            arrived before stays shown for review (FR-003).
 //   hostAndLanServerRemoved  removing the allowlist host or the LAN server drops the kept provider (a new one is built).
 //   routeKeyHasNetwork       the route key changes with the mode, the host and the LAN server; planted fault: a key
 //                            that leaves the network settings out is caught.
@@ -217,6 +218,8 @@ void TestOfflineSwitchStopsSending::offlineWrittenElsewhere() {
 void TestOfflineSwitchStopsSending::runningRequestCancelled() {
     Studio s;
     QVERIFY2(s.start(), s.flow ? qPrintable(s.flow->statusText()) : "studio did not start");
+    const auto shown = s.flow->proposal();  // what arrived before: the plan under review
+    QVERIFY(shown);
     s.lm.silent = true;  // the next plan request is received and never answered
     QVERIFY(s.flow->askForPlan());
     QTRY_VERIFY_WITH_TIMEOUT(s.lm.requests.size() == 3, 10000);
@@ -225,6 +228,10 @@ void TestOfflineSwitchStopsSending::runningRequestCancelled() {
     QTRY_VERIFY_WITH_TIMEOUT(!s.flow->isBusy(), 10000);  // cancelled, not left to the 472 s timeout
     settle();
     QCOMPARE(s.lm.requests.size(), 3);  // nothing resent
+    // FR-003: what already arrived is kept: the plan received before the cancelled request is still the one under review.
+    QVERIFY2(s.flow->proposal(), "the plan that arrived before the cancel was dropped");
+    QCOMPARE(QString::fromStdString(s.flow->proposal()->attempt), QString::fromStdString(shown->attempt));
+    QCOMPARE(QString::fromStdString(s.flow->proposal()->mgl), QString::fromStdString(shown->mgl));
     qInfo("running request cancelled on Offline; status: %s", qPrintable(s.flow->statusText()));
 }
 

@@ -290,6 +290,8 @@ fac::RunOptions FactoryRunPage::options() {
     if (cap_->value() > 0) ro.capCells = cap_->value();
     ro.pilot = pilot_->value();
     if (clock_) ro.clock = clock_;
+    ro.usageFromReply = usageFromReply_;  // MG-3929 amendment 001
+    ro.usageHold = usageHold_;
     // MG-3679: the run envelope names the program that ran the batch, as the CLI names its own executable.
     ro.programSha256 = mg::envelope::programSha256(pathFromUtf8(QCoreApplication::applicationFilePath().toStdString()));
     return ro;
@@ -317,6 +319,7 @@ bool FactoryRunPage::plan() {
                 int(i) < ro.pilot ? tr("pilot") : QString()});
     }
     if (!planned_.empty()) planTable_->selectRow(0);
+    const std::string warning = fac::continuationWarning(in->arm);  // MG-3912 FR-027: the words of `factory plan`
     // FR-004: the caps are part of what the person reads before approving.
     const QString caps = tr("caps: %1 at a time, cell cap %2, pilot %3, pause at %4% of the five-hour window")
                              .arg(ro.jobs)
@@ -325,7 +328,8 @@ bool FactoryRunPage::plan() {
                              .arg(in->arm.pauseLimit);
     sha_->setText(tr("Plan sha256 %1 (arm %2, %n cell(s); %3). Approving names exactly this plan; any other bytes are refused.", nullptr,
                      int(planned_.size()))
-                      .arg(planSha_, qs(in->arm.label), caps));
+                      .arg(planSha_, qs(in->arm.label), caps) +
+                  (warning.empty() ? QString() : QStringLiteral("\n") + tr("Warning: %1").arg(qs(warning))));
     lastCode_.clear();
     state_->setText(tr("Planned; nothing was sent. Read the plan, then approve it."));
     post(tr("Plan made: %n cell(s), plan sha256 %1; nothing was sent.", nullptr, int(planned_.size())).arg(planSha_));
@@ -346,7 +350,9 @@ QString FactoryRunPage::cellRequestText() const { return request_->toPlainText()
 
 bool FactoryRunPage::approve() {
     if (planSha_.isEmpty()) return refuse("consent.required", "make the plan first; only a plan you have read can be approved");
-    auto s = fac::writeConsent(pathFromUtf8(panel_->runDir().toStdString()), planSha_.toStdString(), now());
+    // The approval names this program, as start() checks it (options().programSha256); "unknown" made every guarded
+    // start from this page stop with consent.stale (binary).
+    auto s = fac::writeConsent(pathFromUtf8(panel_->runDir().toStdString()), planSha_.toStdString(), now(), options().programSha256);
     if (!s.ok()) return refuse(s.error().code, s.error().message);
     lastCode_.clear();
     state_->setText(tr("Approved: plan sha256 %1. Any send whose bytes differ from this plan is refused.").arg(planSha_));
@@ -374,9 +380,11 @@ void FactoryRunPage::showReading() {
         return;
     }
     const std::int64_t age = now() - (*u)["read_at"].asInt();
-    reading_->setText(tr("Reading: five-hour %1 %, weekly %2 %; source %3; read %4 s ago.")
-                          .arg((*u)["five_hour_percent"].asDouble(), 0, 'f', 1)
-                          .arg((*u)["weekly_percent"].asDouble(), 0, 'f', 1)
+    const auto percent = [](const Json& v) {  // MG-3910: a figure that is not there is never shown as 0 %
+        return v.isNumber() ? QStringLiteral("%1 %").arg(v.asDouble(), 0, 'f', 1) : tr("unknown");
+    };
+    reading_->setText(tr("Reading: five-hour %1, weekly %2; source %3; read %4 s ago.")
+                          .arg(percent((*u)["five_hour_percent"]), percent((*u)["weekly_percent"]))
                           .arg(qs((*u)["source"].asString()))
                           .arg(age));
 }

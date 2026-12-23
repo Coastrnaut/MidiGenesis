@@ -955,6 +955,43 @@ Result<BranchRecord> WorkspaceService::branchAt(std::string name, BranchKind kin
                                                 const std::optional<NamedVersion>& version, const Actor& caller) {
     using R = Result<BranchRecord>;
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
+    auto tx = store_->write();
+    if (!tx.ok()) {
+        if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
+        return tx.error();
+    }
+    auto& w = *tx.value();
+    auto rec = writeBranch(w, std::move(name), kind, from, version, caller);
+    if (!rec.ok()) return rec.error();
+    if (auto s = w.commit(); !s.ok()) return s.error();
+    return rec;
+}
+
+// MG-4109: a new draft branch and its first version in one transaction, so a refused or failed version leaves no branch and
+// no branch.created event behind, and no reader sees the branch without the version.
+Result<CommitResult> WorkspaceService::commitOnNewBranch(std::string name, BranchKind kind, std::string_view from, ChangeRequest request,
+                                                         const Actor& caller) {
+    using R = Result<CommitResult>;
+    if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
+    auto tx = store_->write();
+    if (!tx.ok()) {
+        if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
+        return tx.error();
+    }
+    auto& w = *tx.value();
+    auto rec = writeBranch(w, std::move(name), kind, from, std::nullopt, caller);
+    if (!rec.ok()) return rec.error();
+    request.branch = rec->name;
+    auto c = writeCommit(w, request, caller);
+    if (!c.ok()) return c.error();  // the transaction is rolled back: neither the branch nor the version is stored
+    if (auto s = w.commit(); !s.ok()) return s.error();
+    return c;
+}
+
+// The checks and writes of one new branch inside an open write transaction (no store commit).
+Result<BranchRecord> WorkspaceService::writeBranch(StoreTransaction& w, std::string name, BranchKind kind, std::string_view from,
+                                                   const std::optional<NamedVersion>& version, const Actor& caller) {
+    using R = Result<BranchRecord>;
     if (auto s = checkActor(caller); !s.ok()) return s.error();
     if (kind == BranchKind::Main) return R::fail("ws.service.kind", "a workspace has exactly one main branch");
     if (name.empty() || name.size() > kMaxBranchNameBytes || hasControl(name))
@@ -963,12 +1000,6 @@ Result<BranchRecord> WorkspaceService::branchAt(std::string name, BranchKind kin
     auto evtId = ids_->next<IdKind::Event>();
     if (!id.ok()) return id.error();
     if (!evtId.ok()) return evtId.error();
-    auto tx = store_->write();
-    if (!tx.ok()) {
-        if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
-        return tx.error();
-    }
-    auto& w = *tx.value();
     auto all = w.branches();
     if (!all.ok()) return all.error();
     const std::string key = asciiLower(name);
@@ -1009,7 +1040,6 @@ Result<BranchRecord> WorkspaceService::branchAt(std::string name, BranchKind kin
                                          {"envelope_hash", Json(start.envelopeHash)}, {"source", source}}),
                    t};
     if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
-    if (auto s = w.commit(); !s.ok()) return s.error();
     return rec;
 }
 
