@@ -127,8 +127,18 @@ public:
     const orch::sentence::Run* run() const { return run_.get(); }
     bool offlineResult() const { return offline_.has_value(); }
 
+    // MG-4260: one box for each reply of the last send, and one for the AI brief in the editor.
+    void setReplyQuestionRunner(std::function<bool(const QString&)> runner);
+    void setSongInMemory(bool on) { songInMemory_ = on; }  // the new-song window: only a stored folder makes a reply safe
+    bool sending() const { return sending_; }
+    bool paidSend() const { return sending_ && runTransport_ && !runTransport_->isMock(); }
+    void resultStored(bool briefToo);            // the window stored the applied song in a folder, with its brief or without
+    void resultNotStored(const QString& reason);  // it could not
+
 signals:
     void songChanged();
+    void applied(const QString& sentence, bool offline);  // before songChanged; the new-song window stores the song now
+    void sendEnded();
 
 private:
     std::shared_ptr<VerbTransport> backend() const;
@@ -143,11 +153,20 @@ private:
     struct SavedReply {
         QString file;
         bool complete = false;  // the file equals the reply; otherwise private parts were removed
-        std::string text;       // MG-4260: a reply that no file holds is shown in its own box
+        std::string text;       // MG-4260: "" when only the backend knows that there was one
         std::string callId;
+        bool notSaved = false;  // MG-4260: the backend tried to save it and could not
     };
-    std::vector<AiAnswerBox*> answerBoxes_;  // MG-4260: the unused replies of the last send that are only in this window
+    std::vector<AiAnswerBox*> answerBoxes_;  // MG-4260: the replies of the last send; hidden while the backend's file holds one
+    AiAnswerBox* briefBox_ = nullptr;        // MG-4260: the reply that became the brief in the editor
+    std::function<bool(const QString&)> replyQuestion_;
+    QString notStored_;  // resultNotStored's reason while apply() runs
+    bool songInMemory_ = false;
     QVBoxLayout* answers_ = nullptr;
+    AiAnswerBox* addBox(const SavedReply& reply, const QString& name);
+    void addBoxes();
+    void dropBoxes();
+    QString draftText() const;  // where the song of the run is stored, "" when nowhere
     void noteUnusedReplies(const QString& reason, QStringList lines = {});
     void openReplyFolder();
     std::vector<SavedReply> replies_;
@@ -177,7 +196,7 @@ private:
         std::string mainToken;
     };
     std::optional<Offline> offline_;
-    bool sending_ = false;
+    bool sending_ = false, stopped_ = false;
 
     QLabel* route_ = nullptr;
     QPlainTextEdit* sentence_ = nullptr;

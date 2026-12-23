@@ -124,6 +124,18 @@ Result<std::string> sendOnce(ws::WorkspaceService& service, Run& run, const Prep
     return d.reply;
 }
 
+// The brief the run writes from (its hash only when the text does not fit an event).
+Json briefEvent(const Run& run, const std::string& profileSha) {
+    Json e = Json::object();
+    e["schema"] = Json(kRunSchema);
+    e["run"] = Json(run.id);
+    e["brief_sha256"] = Json(br::briefHash(*run.brief));
+    e["profile_sha256"] = Json(profileSha);
+    const std::string text = br::briefJson(*run.brief);
+    if (text.size() < 12 * 1024) e["brief"] = Json(text);
+    return e;
+}
+
 void endRun(ws::WorkspaceService& service, const Run& run) {
     auto bid = branchIdOf(service, run.branch);
     if (!bid.ok()) return;
@@ -233,15 +245,10 @@ Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& 
     run.brief = approved;
     auto bid = branchIdOf(service, run.branch);
     if (!bid.ok()) return bid.error();
-    {  // the brief the run writes from, beside its sends (hash only when it does not fit an event)
-        Json e = Json::object();
-        e["schema"] = Json(kRunSchema);
-        e["run"] = Json(run.id);
-        e["brief_sha256"] = Json(br::briefHash(approved));
-        e["profile_sha256"] = Json(prof.value().sha256);
-        const std::string text = br::briefJson(approved);
-        if (text.size() < 12 * 1024) e["brief"] = Json(text);
+    {  // the brief the run writes from, beside its sends
+        const Json e = briefEvent(run, prof.value().sha256);
         if (auto st = appendEvent(service, bid.value(), kBriefEvent, e, false); !st.ok()) return st.error();
+        run.briefStored = e.contains("brief");
     }
     // The reply's chart: MG-3589 Create's reader (BEGIN CHART ... END CHART, or a whole song); a decline is no chart.
     ai::verbs::VerbRequest req;
@@ -277,6 +284,7 @@ Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& 
         endRun(service, run);
         return imp.error();
     }
+    run.songOnDraft = true;
     const auto check = chart::checkChart(text, run.dialect);
     run.check = chart::checkJson(check);
     std::string kept = text;
@@ -404,6 +412,17 @@ Result<ws::CommitResult> applyKept(ws::WorkspaceService& service, const Run& run
         return tx.appendEvent(ws::EventRecord{eid.value(), kApplyEvent, mainId, e.dump(), ws::utcNow()});
     };
     return service.commit(req, caller);
+}
+
+Status recordBrief(ws::WorkspaceService& service, const Run& run) {
+    if (!run.brief) return okStatus();
+    auto prof = br::findProfile(run.brief->profile);
+    if (!prof.ok()) return prof.error();
+    auto bid = branchIdOf(service, "main");
+    if (!bid.ok()) return bid.error();
+    const Json e = briefEvent(run, prof.value().sha256);
+    if (!e.contains("brief")) return Status::fail("proof_e.brief_too_long", "the brief is too long for a record");
+    return appendEvent(service, bid.value(), kBriefEvent, e, false);
 }
 
 void cancelRun(Run& run) {

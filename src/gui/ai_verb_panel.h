@@ -53,8 +53,12 @@ public:
     // box, No is the default and Escape.
     using ReplyQuestionRunner = std::function<bool(const QString& question)>;
     void setReplyQuestionRunner(ReplyQuestionRunner runner);
-    // True when nothing would be lost, or the person agrees to lose it. Asked before the next send and before the window closes.
+    // Whether the window may close now. A paid answer that nothing holds is asked about. While a paid request runs the
+    // person chooses: stop it (then false until readyToClose) or keep the window open (false).
     bool mayLoseReply();
+    using StopQuestionRunner = std::function<bool(const QString& question)>;  // true = stop the request; empty: a message box
+    void setStopQuestionRunner(StopQuestionRunner runner) { stopQuestion_ = std::move(runner); }
+    bool closesWhenStopped() const { return closeWhenStopped_; }
     bool hasKeptReply() const;  // an answer that was not used is offered below the preview
     QString keptReplyText() const;
     QString keptReplyFile() const;
@@ -89,6 +93,10 @@ public:
     bool releaseResult();
     // The host could not store an applied new song: the answer is unsaved again. Returns the sentence that says where it is.
     QString answerNotStored(const QString& reason);
+    // The host stored the applied song in a folder: the answers it came from are safe. briefToo: its brief is stored there, too.
+    void answerStored(bool briefToo);
+    // MG-4260: the panel's song is only in memory (the new-song window): nothing kept in it is safe.
+    void setSongInMemory(bool on);
     // MG-4260: this window's song isn't the one in whose record the studio keeps the calls (the new-song window): the open
     // song, or null when none is open. The preview then names that song if it keeps an encrypted copy.
     void setRecordSong(CopyNotice::RecordSong song);
@@ -107,8 +115,15 @@ signals:
     void barRequested(int bar);
     void songChanged();
     void createApplied();
+    // Before songChanged, for each applied result: the new-song window stores the song now and reports answerStored() or
+    // answerNotStored(). wholeChart: the AI's chart is the song (Create, Write); else the song in the panel is.
+    void resultApplied(const QString& sentence, bool wholeChart);
+    void readyToClose();  // the request that the person stopped for closing has ended; closing asks about what arrived
 
 private:
+    bool paidRequestRuns() const;
+    bool mayStopRequest();
+    void requestEnded();
     void reply(const VerbSendResult& r);
     void record(std::string kind, std::string code, std::string version = {});
     void setStatus(const QString& s);
@@ -168,6 +183,8 @@ private:
     AiAnswerBox* answerBox_ = nullptr;
     CopyNotice* copyNotice_ = nullptr;
     QString notStored_;  // answerNotStored's reason while applyResult() runs
+    StopQuestionRunner stopQuestion_;
+    bool closeWhenStopped_ = false;
     bool gotText_ = false;  // the last call brought text; the box holds it
     ProofEPanel* proofE_ = nullptr;
     QFutureWatcher<VerbSendResult>* watcher_ = nullptr;

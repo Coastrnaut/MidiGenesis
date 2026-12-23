@@ -1,7 +1,7 @@
 #pragma once
 // MG-4260: the AI's answer as it came. The AI verbs panel gives every received answer to this box. It says where the
-// answer is stored, saves it as a file when the person asks, and asks before an answer that nobody could use or a paid answer
-// with music is lost. An answer that was not used (MG-3939) is shown, and can be hidden, copied and deleted. The box never
+// answer is stored, saves it as a file when the person asks, and asks before a paid answer, or one that nobody could use, is
+// lost. An answer that was not used (MG-3939) is shown, and can be hidden, copied and deleted. The box never
 // stores anything by itself. Rules: specs/4260-mg-4260-ai-new-song-kept-with-remarks/data-model.md.
 #include <QString>
 #include <QWidget>
@@ -22,7 +22,6 @@ public:
     struct Answer {
         std::string text;     // the bytes as they came
         std::string callId;   // for the suggested file name
-        bool music = false;   // it is for a song or an edit
         bool paid = false;    // from a real AI (a subscription's too), not from a stand-in
         QString routeFile;    // the file that holds all of it, written by the route ("" when there is none)
     };
@@ -47,10 +46,13 @@ public:
     QString privateText() const;  // whether it holds private parts; shown above Save, and in the question
     QString routeFile() const { return answer_ ? answer_->routeFile : QString(); }
 
-    void setMusic(bool on);
     void setApplied(bool on) { applied_ = on; }
     bool applied() const { return applied_; }
     void setKeptInSong(bool on) { keptInSong_ = on; }  // its edit is a kept candidate of the song
+    // The song itself is only in memory (the new-song window): neither applied nor kept in it makes the answer safe.
+    void setSongInMemory(bool on) { songInMemory_ = on; }
+    // The draft line of the open song that holds the song of this answer ("" when none does); said in whereText.
+    void setDraftLine(const QString& line);
     void setCopyNote(const QString& note);             // what the song's encrypted transcripts did with it
 
     bool save();  // asks for a place and writes the bytes; false when nothing was written
@@ -67,13 +69,13 @@ signals:
 private:
     void updateWhere();
     void updateControls();
-    bool onDisk() const;  // a file still holds all of it
+    bool onDisk() const;  // a file holds all of it now
     void remove();        // the person's Delete: the text here and the route's file
     Choice ask();
 
     std::optional<Answer> answer_;
-    bool applied_ = false, keptInSong_ = false, unused_ = false;
-    QString savedFile_, saveError_, copyNote_;
+    bool applied_ = false, keptInSong_ = false, unused_ = false, songInMemory_ = false;
+    QString savedFile_, saveError_, copyNote_, draftLine_;
     DropRunner dropRunner_;
     QuestionRunner questionRunner_;
     SavePathRunner savePathRunner_;

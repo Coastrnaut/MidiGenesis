@@ -3086,7 +3086,11 @@ void MainWindow::closeEvent(QCloseEvent* e) {
     // everything open.
     for (AiVerbPanel* panel : findChildren<AiVerbPanel*>())
         if (!panel->mayLoseReply()) {
-            statusBar()->showMessage(tr("Not closed: an AI reply is only in this window."));
+            if (panel->closesWhenStopped())  // the person stopped a running request: close again when it has ended
+                connect(panel, &AiVerbPanel::readyToClose, this, &QWidget::close,
+                        static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::UniqueConnection | Qt::SingleShotConnection));
+            statusBar()->showMessage(panel->closesWhenStopped() ? tr("The studio closes when the AI request has stopped.")
+                                                                : tr("Not closed: an AI request is running, or an AI reply is only in this window."));
             e->ignore();
             return;
         }

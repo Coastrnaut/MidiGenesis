@@ -182,12 +182,15 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     proofE_ = new ProofEPanel(song, this);
     root->addWidget(proofE_);
     connect(proofE_, &ProofEPanel::songChanged, this, &AiVerbPanel::songChanged);
+    connect(proofE_, &ProofEPanel::applied, this, [this](const QString& sentence, bool offline) { emit resultApplied(sentence, !offline); });
+    connect(proofE_, &ProofEPanel::sendEnded, this, [this] { requestEnded(); });
 
     watcher_ = new QFutureWatcher<VerbSendResult>(this);
     connect(watcher_, &QFutureWatcher<VerbSendResult>::finished, this, [this] {
         reply(watcher_->result());
         awaitingReply_ = false;
         updateHeader();
+        requestEnded();
     });
     connect(prepare_, &QPushButton::clicked, this, [this] { (void)prepare(); });
     connect(answer_, &QPushButton::clicked, this, [this] { (void)answerQuestion(choices_->currentIndex()); });
@@ -345,7 +348,7 @@ void AiVerbPanel::resetRun() {
     if (copyNotice_) copyNotice_->forget();
     if (answerLabel_) answerLabel_->clear();
     if (preview_) preview_->clear();
-    if (answerBox_) answerBox_->resultGone();  // MG-4260: a paid answer stays readable until the next Send, which asks first
+    if (answerBox_) answerBox_->resultGone();  // MG-4260: a paid answer, also one to a question, stays readable until the next Send, which asks first
 }
 
 // ---- MG-3939, MG-4260: the answer that was not used ----
@@ -355,7 +358,15 @@ QString AiVerbPanel::keptReplyText() const { return hasKeptReply() ? q(answerBox
 QString AiVerbPanel::keptReplyFile() const { return hasKeptReply() ? answerBox_->routeFile() : QString(); }
 QString AiVerbPanel::keptReplyPlace() const { return hasKeptReply() ? answerBox_->whereText() : QString(); }
 
-void AiVerbPanel::setReplyQuestionRunner(ReplyQuestionRunner runner) { answerBox_->setQuestionRunner(std::move(runner)); }
+void AiVerbPanel::setReplyQuestionRunner(ReplyQuestionRunner runner) {
+    answerBox_->setQuestionRunner(runner);
+    proofE_->setReplyQuestionRunner(std::move(runner));
+}
+
+void AiVerbPanel::setSongInMemory(bool on) {
+    answerBox_->setSongInMemory(on);
+    proofE_->setSongInMemory(on);
+}
 
 void AiVerbPanel::notUsed(const QString& reason, bool inPreview) {
     if (!gotText_) return setStatus(reason);
@@ -367,9 +378,43 @@ void AiVerbPanel::notUsed(const QString& reason, bool inPreview) {
 
 // The window or the studio closes: every answer in this panel, those of the brief part too.
 bool AiVerbPanel::mayLoseReply() {
+    if (paidRequestRuns() && !mayStopRequest()) return false;
     for (AiAnswerBox* box : findChildren<AiAnswerBox*>())
         if (!box->mayDrop(AiAnswerBox::Leave::Close)) return false;
     return true;
+}
+
+bool AiVerbPanel::paidRequestRuns() const { return (busy() && transport_ && !transport_->isMock()) || proofE_->paidSend(); }
+
+// True when the request ended while the question was open. Otherwise the window stays: for good, or until readyToClose.
+bool AiVerbPanel::mayStopRequest() {
+    if (closeWhenStopped_) return false;
+    const QString question = tr("A paid request to the AI is still running. If you stop it, it may be charged all the same, and its answer may not arrive. You will be asked about every answer that has arrived.");
+    bool stop = false;
+    if (stopQuestion_) {
+        stop = stopQuestion_(question);
+    } else {
+        QMessageBox box(QMessageBox::Warning, tr("The AI is still working"), question, QMessageBox::NoButton, this);
+        box.setObjectName(QStringLiteral("aiRequestRunsBox"));
+        QPushButton* stopIt = box.addButton(tr("Stop the request and close"), QMessageBox::DestructiveRole);
+        QPushButton* keep = box.addButton(tr("Keep the window open"), QMessageBox::RejectRole);
+        box.setDefaultButton(keep);
+        box.setEscapeButton(keep);
+        box.exec();
+        stop = box.clickedButton() == stopIt;
+    }
+    if (!paidRequestRuns()) return stop;
+    if (!stop) return false;
+    closeWhenStopped_ = true;
+    cancel();
+    proofE_->cancelSend();
+    return false;
+}
+
+void AiVerbPanel::requestEnded() {
+    if (!closeWhenStopped_ || paidRequestRuns()) return;
+    closeWhenStopped_ = false;
+    emit readyToClose();
 }
 
 void AiVerbPanel::setStatus(const QString& s) { status_->setText(s); }
@@ -546,7 +591,7 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
     gotText_ = !r.reply.empty();
     const QString file = r.replyFileComplete ? q(r.replyFile) : QString();
     if (gotText_) {
-        answerBox_->setAnswer({r.reply, r.callRecordId, input_.verb != v::Verb::Ask, transport_ && !transport_->isMock(), file});
+        answerBox_->setAnswer({r.reply, r.callRecordId, transport_ && !transport_->isMock(), file});
         if (r.recordedExchange) sayEncryptedCopy(*r.recordedExchange);
     }
     const QString arrived =
@@ -554,7 +599,9 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
     if (r.cancelled) {
         record("cancelled", {});
         request_.reset();
-        if (gotText_) notUsed(tr("Cancelled. Nothing was written and nothing will be resent. This is what had arrived before the call was cancelled."));
+        if (gotText_ && r.unusedReply && r.replyFile.empty())
+            notUsed(tr("Cancelled. Nothing was written and nothing will be resent. The answer had arrived whole, but it could not be saved on this computer."));
+        else if (gotText_) notUsed(tr("Cancelled. Nothing was written and nothing will be resent. This is what had arrived before the call was cancelled."));
         else setStatus(tr("Cancelled. Nothing was written and nothing will be resent.") + arrived);
         return;
     }
@@ -576,7 +623,6 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
     const auto& c = *check_;
     if (c.kind == v::ReplyKind::Decline) {
         answerLabel_->setText(tr("The AI declined: %1").arg(q(c.text).toHtmlEscaped()));
-        answerBox_->setMusic(v::holdsChartText(r.reply));  // MG-4260: a decline has no music unless it holds chart lines
         record("declined", {});
         setStatus(tr("The AI declined. Nothing was changed."));
         return;
@@ -674,10 +720,17 @@ void AiVerbPanel::setRecordSong(CopyNotice::RecordSong song) {
 }
 
 QString AiVerbPanel::answerNotStored(const QString& reason) {
+    proofE_->resultNotStored(reason);
+    if (!answerBox_->applied()) return {};  // the brief part's result: it says where its answers are
     notStored_ = reason;
     answerBox_->setApplied(false);
     answerBox_->setUnused();
     return answerBox_->whereText();
+}
+
+void AiVerbPanel::answerStored(bool briefToo) {
+    if (answerBox_->applied()) answerBox_->clear();
+    else proofE_->resultStored(briefToo);
 }
 
 void AiVerbPanel::openBarLink(const QString& link) {
@@ -718,7 +771,8 @@ bool AiVerbPanel::applyResult() {
         record("applied", {}, version);
         notStored_.clear();
         answerBox_->setApplied(true);
-        emit createApplied();  // the new-song window stores the song now; it may report answerNotStored()
+        emit createApplied();
+        emit resultApplied(q(input_.sentence), true);
     } else {
         if (!flow_ || !candidate_) return false;
         const std::string label = std::string("AI ") + v::verbName(req.verb) + ": " + input_.sentence.substr(0, 60);
@@ -732,7 +786,9 @@ bool AiVerbPanel::applyResult() {
         }
         version = r.value().revision.str();
         record("applied", {}, version);
+        notStored_.clear();
         answerBox_->setApplied(true);
+        emit resultApplied(q(input_.sentence), false);
     }
     applied_ = base_ && req.verb != v::Verb::Create ? appliedDifferenceText(*check_, *base_) : QString();
     appliedToken_ = headToken();
@@ -741,11 +797,8 @@ bool AiVerbPanel::applyResult() {
     check_.reset();
     request_.reset();
     preview_->clear();
-    if (answerBox_->applied()) {
-        answerBox_->clear();
-    } else {
-        notUsed(tr("The new song was not stored: %1").arg(notStored_));
-    }
+    if (notStored_.isEmpty()) answerBox_->clear();
+    else notUsed(tr("The new song was not stored: %1").arg(notStored_));
     updateHeader();
     emit songChanged();
     return true;

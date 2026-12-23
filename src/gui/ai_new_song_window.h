@@ -3,6 +3,8 @@
 // folder or file is written until the person applies a valid Create reply. Then a new song folder is made (in the songs
 // folder, named from the description with the quick start's rule), the document is attached there and the chart is
 // stored as its first version; the window closes. Close or an invalid reply writes no song. One window at a time.
+// MG-4260: every Apply in this window stores the song, also that of the brief part. The window stays open, and says that the
+// song is stored, while another paid answer is unsaved.
 // MG-3939: when the song cannot be stored, the reply stays in the panel, and closing asks while no file holds it in full.
 #include <QDialog>
 #include <QString>
@@ -46,8 +48,10 @@ public slots:
     void reject() override;  // MG-4260: Close, Escape and the window's X; asks before a paid answer is lost
 
 private:
+    static Result<QString> newFolder(StudioDocument* doc, const QString& songsFolder, const QString& title);  // made and attached
+    bool mayCloseNow();
     void notStored(const QString& reason);
-    void store();
+    void store(const QString& sentence, bool wholeChart);
 
     StudioDocument* doc_;
     QString songsFolder_;

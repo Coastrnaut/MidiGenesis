@@ -852,26 +852,31 @@ private slots:
         choice = Choice::Discard;
         QVERIFY(createWith(panel, mock(shortSong())));
         QCOMPARE(asked, 4);
-        // no question for a stand-in's usable answer, a decline, and an answer that is stored in a file
+        // no question for a stand-in's usable answer and an answer that is stored in a file; a paid decline is asked about
         choice = Choice::GoBack;
         QVERIFY(panel.mayLoseReply());
         QVERIFY(createWith(panel, std::make_shared<PaidStandIn>(fixture("replies/decline.txt"))));
-        QVERIFY(panel.mayLoseReply());
+        QVERIFY(!panel.mayLoseReply());
+        QCOMPARE(asked, 5);
+        choice = Choice::Discard;
         QVERIFY(createWith(panel, std::make_shared<PaidStandIn>(reply, dir.filePath("a.txt"))));
+        QCOMPARE(asked, 6);
+        choice = Choice::GoBack;
         QVERIFY(panel.mayLoseReply());
         // nor after Apply
         QVERIFY(createWith(panel, std::make_shared<PaidStandIn>(shortSong())));
         QVERIFY(panel.applyResult());
         QVERIFY(panel.mayLoseReply());
-        QCOMPARE(asked, 4);
+        QCOMPARE(asked, 6);
     }
 
     // MG-4260 US3 7. Planted fault: the file is not named.
     void routeFileIsNamed() {
         QTemporaryDir dir;
-        for (const char* name : {"call-7.txt", "call-8.txt", "call-9.txt"}) {  // a file counts only while it is there (MG-3939)
-            QFile f(dir.filePath(name));
-            QVERIFY(f.open(QIODevice::WriteOnly) && f.write("x") == 1);
+        const std::string half = "BEGIN CHART\nSONG \"Half\"\n";
+        for (const auto& [name, text] : std::initializer_list<std::pair<const char*, std::string>>{{"call-7.txt", wrongSong()}, {"call-8.txt", "x"}, {"call-9.txt", half}}) {
+            QFile f(dir.filePath(name));  // a file counts only while it holds the whole answer (MG-3939, MG-4260 FR-018)
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write(QByteArray::fromStdString(text)) > 0);
         }
         Song s(false);
         AiVerbPanel panel(*s.svc, "main");
@@ -886,7 +891,7 @@ private slots:
         QVERIFY(createWith(panel, failed));
         QVERIFY2(panel.statusText().contains("test.failed") && panel.statusText().contains("call-8.txt"), qPrintable(panel.statusText()));
         // a cancelled call of which a part had arrived (FR-007): shown, never applied
-        auto stopped = std::make_shared<PaidStandIn>("BEGIN CHART\nSONG \"Half\"\n", dir.filePath("call-9.txt"));
+        auto stopped = std::make_shared<PaidStandIn>(half, dir.filePath("call-9.txt"));
         stopped->result.ok = false;
         stopped->result.cancelled = true;
         QVERIFY(createWith(panel, stopped));

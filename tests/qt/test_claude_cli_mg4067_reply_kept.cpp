@@ -169,6 +169,7 @@ private slots:
         QVERIFY(unsaved.started && !unsaved.response.ok);
         QVERIFY(unsaved.replyPath.isEmpty());
         QVERIFY(unsaved.stoppedWithReply);
+        QCOMPARE(QString::fromStdString(unsaved.keptReply), QString::fromStdString(expected));  // MG-4260: the studio shows it
         // Cancel with a stream cut off before its result line: a plain cancel, no reply file.
         Rig c;
         c.open("truncated.jsonl", "hang", 10000);
@@ -176,7 +177,7 @@ private slots:
         QVERIFY(plain.started && !plain.response.ok);
         QCOMPARE(QString::fromStdString(plain.callRecord["run_end"].asString()), QString("cancelled"));
         QVERIFY(!plain.callRecord.contains("reply_kept"));
-        QVERIFY(plain.replyPath.isEmpty() && !plain.stoppedWithReply);
+        QVERIFY(plain.replyPath.isEmpty() && !plain.stoppedWithReply && plain.keptReply.empty());
         QCOMPARE(c.route->programStarts(), 1);
         qInfo("mg4067 ac02: cancel after the result keeps the reply unused; cancel before it is a plain cancel");
     }

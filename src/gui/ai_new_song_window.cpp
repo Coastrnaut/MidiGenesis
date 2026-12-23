@@ -8,10 +8,13 @@
 #include <QScrollArea>
 #include <QVBoxLayout>
 
+#include "ai_answer_box.h"
 #include "ai_verb_panel.h"
+#include "brief_editor.h"
 #include "document.h"
 #include "midigenesis/composer/quickstart.h"
 #include "midigenesis/mgl/chart.h"
+#include "midigenesis/orchestration/sentence_song.h"
 #include "midigenesis/workspace/chart_project.h"
 
 namespace mg::gui {
@@ -48,13 +51,14 @@ AiNewSongWindow::AiNewSongWindow(StudioDocument* doc, QString songsFolder, QWidg
     scroll->setWidget(panel_);
     // MG-4260: a song that is opened meanwhile keeps the calls of this window in its record; the preview says so.
     panel_->setRecordSong([this] { return doc_ ? doc_->workspaceService() : nullptr; });
+    panel_->setSongInMemory(true);
     lay->addWidget(scroll, 1);
     auto* close = new QPushButton(tr("Close"), this);
     close->setObjectName(QStringLiteral("aiNewSongClose"));
     close->setAccessibleName(tr("Close without saving a song"));
     connect(close, &QPushButton::clicked, this, &QDialog::reject);  // Escape also rejects (QDialog)
     lay->addWidget(close);
-    connect(panel_, &AiVerbPanel::createApplied, this, [this] { store(); });
+    connect(panel_, &AiVerbPanel::resultApplied, this, [this](const QString& sentence, bool wholeChart) { store(sentence, wholeChart); });
     resize(760, 640);
 }
 
@@ -63,7 +67,18 @@ AiNewSongWindow::~AiNewSongWindow() = default;
 QString AiNewSongWindow::statusText() const { return status_->text(); }
 
 void AiNewSongWindow::reject() {
-    if (panel_->mayLoseReply()) QDialog::reject();  // MG-3939
+    if (mayCloseNow()) QDialog::reject();  // MG-3939
+}
+
+// MG-4260: when the person stopped a running request, the window closes by itself once that has ended.
+bool AiNewSongWindow::mayCloseNow() {
+    if (panel_->mayLoseReply()) return true;
+    if (panel_->closesWhenStopped()) {
+        connect(panel_, &AiVerbPanel::readyToClose, this, &AiNewSongWindow::reject,
+                static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::UniqueConnection | Qt::SingleShotConnection));
+        status_->setText(tr("This window closes when the AI request has stopped."));
+    }
+    return false;
 }
 
 // MG-4260: the panel applied the AI's song, but it has no folder: the answer counts as unsaved again.
@@ -81,39 +96,76 @@ void AiNewSongWindow::prepareCreate(const QString& sentence) {
     panel_->setVerb(ai::verbs::Verb::Create);
     panel_->setSentence(sentence);
     (void)panel_->prepare();
-    setProperty("mgSentence", sentence);
     show();
     raise();
     activateWindow();
 }
 
-void AiNewSongWindow::store() {
+void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
     auto head = svc_->snapshot("main");
     if (!head.ok()) {
         notStored(tr("The AI's song could not be read (%1); nothing was saved.").arg(QString::fromStdString(head.error().message)));
         return;
     }
     const Composition& score = head.value().envelope.score;
-    auto source = cp::chartSourceOf(score);
-    const auto dialect = chart::dialectFromName(score.metadata.count(cp::kDialectKey) ? score.metadata.at(cp::kDialectKey) : std::string());
-    if (!source.ok() || !dialect) {
-        notStored(tr("The applied reply is not a chart song; nothing was saved."));
-        return;
-    }
-    const std::string writer = score.metadata.count(cp::kWriterKey) ? score.metadata.at(cp::kWriterKey) : std::string("claude");
-    auto stored = storeChartSong(doc_, songsFolder_, firstWords(property("mgSentence").toString(), 6), source.value(), *dialect, writer);
+    const QString title = firstWords(sentence, 6);
+    const auto stored = [&]() -> Result<QString> {
+        if (wholeChart) {
+            auto source = cp::chartSourceOf(score);
+            const auto dialect = chart::dialectFromName(score.metadata.count(cp::kDialectKey) ? score.metadata.at(cp::kDialectKey) : std::string());
+            if (!source.ok() || !dialect)
+                return Result<QString>::fail("ai.new_song.no_chart", tr("The applied reply is not a chart song; nothing was saved.").toStdString());
+            const std::string writer = score.metadata.count(cp::kWriterKey) ? score.metadata.at(cp::kWriterKey) : std::string("claude");
+            return storeChartSong(doc_, songsFolder_, title, source.value(), *dialect, writer);
+        }
+        // MG-4260: an edit of a song that has no folder yet, or the offline song: the song as it stands here.
+        auto dir = newFolder(doc_, songsFolder_, title);
+        if (!dir.ok()) return dir;
+        ws::WorkspaceService& made = *doc_->workspaceService();
+        auto base = made.snapshot("main");
+        auto env = ws::envelopeFromScore(score);
+        if (!base.ok() || !env.ok())
+            return Result<QString>::fail("ai.new_song.import", tr("The song could not be stored in the new folder (%1).").arg(QString::fromStdString(base.ok() ? env.error().message : base.error().message)).toStdString());
+        ws::ChangeRequest req;
+        req.branch = "main";
+        req.baseToken = base.value().token.str();
+        req.proposed = std::move(env).take();
+        req.kind = ws::ChangeKind::ManualEdit;
+        req.reason = "New song window";
+        req.scope = "song";
+        if (auto c = made.commit(req, ws::Actor::user()); !c.ok())
+            return Result<QString>::fail("ai.new_song.import", tr("The song could not be stored in the new folder (%1).").arg(QString::fromStdString(c.error().message)).toStdString());
+        return dir;
+    }();
     if (!stored.ok()) {
         notStored(QString::fromStdString(stored.error().message));
         return;
     }
     const QString dir = stored.value();
     saved_ = dir;
+    const auto* run = panel_->answerBox()->applied() ? nullptr : panel_->proofE()->run();  // whose Apply this is
+    const bool written = wholeChart && run && run->outcome == "applied";
+    panel_->answerStored(written && orch::sentence::recordBrief(*doc_->workspaceService(), *run).ok());
     emit songStored(dir);
-    accept();
+    if (mayCloseNow()) return accept();
+    const QString why = panel_->closesWhenStopped() ? status_->text() : tr("This window stays open because of another answer or request of the AI.");
+    status_->setText(tr("The song is stored in %1.").arg(QDir::toNativeSeparators(dir)) + QLatin1Char(' ') + why);
 }
 
 Result<QString> AiNewSongWindow::storeChartSong(StudioDocument* doc, const QString& songsFolder, const QString& title,
                                                 const std::string& chartText, chart::Dialect dialect, const std::string& writer) {
+    using R = Result<QString>;
+    auto made = newFolder(doc, songsFolder, title);
+    if (!made.ok()) return made;
+    ws::Actor person = ws::Actor::user();
+    person.fileImport = true;
+    auto imported = cp::importChart(*doc->workspaceService(), "main", chartText, dialect, writer, person);
+    if (!imported.ok())
+        return R::fail("ai.new_song.import", tr("The chart could not be stored in the new song (%1).").arg(QString::fromStdString(imported.error().message)).toStdString());
+    return made;
+}
+
+Result<QString> AiNewSongWindow::newFolder(StudioDocument* doc, const QString& songsFolder, const QString& title) {
     using R = Result<QString>;
     if (!doc || doc->workspaceService())
         return R::fail("ai.new_song.open", tr("A song is already open in this window; the new song was not saved.").toStdString());
@@ -131,11 +183,6 @@ Result<QString> AiNewSongWindow::storeChartSong(StudioDocument* doc, const QStri
         return R::fail("ai.new_song.folder", tr("The song folder cannot be created in %1 (permissions or disk). Nothing was saved.").arg(songsFolder).toStdString());
     if (auto st = doc->attachWorkspace(dir, title.isEmpty() ? QString::fromLatin1(composer::kUntitledFolder) : title); !st.ok())
         return R::fail("ai.new_song.workspace", tr("The song workspace could not be created (%1).").arg(QString::fromStdString(st.error().message)).toStdString());
-    ws::Actor person = ws::Actor::user();
-    person.fileImport = true;
-    auto imported = cp::importChart(*doc->workspaceService(), "main", chartText, dialect, writer, person);
-    if (!imported.ok())
-        return R::fail("ai.new_song.import", tr("The chart could not be stored in the new song (%1).").arg(QString::fromStdString(imported.error().message)).toStdString());
     return R(dir);
 }
 

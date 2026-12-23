@@ -111,6 +111,7 @@ void AiAnswerBox::clear() {
     savedFile_.clear();
     saveError_.clear();
     copyNote_.clear();
+    draftLine_.clear();
     where_->clear();
     private_->clear();
     text_->clear();
@@ -134,7 +135,7 @@ void AiAnswerBox::setUnused() {
 
 void AiAnswerBox::resultGone() {
     if (!answer_) return;
-    if (unused_ || (answer_->music && answer_->paid)) setUnused();
+    if (unused_ || answer_->paid) setUnused();
     else clear();
 }
 
@@ -148,8 +149,9 @@ QString AiAnswerBox::shownText() const { return textOpen() ? text_->toPlainText(
 QString AiAnswerBox::whereText() const { return where_->text(); }
 QString AiAnswerBox::privateText() const { return private_->text(); }
 
-void AiAnswerBox::setMusic(bool on) {
-    if (answer_) answer_->music = on;
+void AiAnswerBox::setDraftLine(const QString& line) {
+    draftLine_ = line;
+    updateWhere();
 }
 
 void AiAnswerBox::setCopyNote(const QString& note) {
@@ -165,6 +167,8 @@ void AiAnswerBox::updateWhere() {
         t << (unused_ ? tr("The full reply is saved in %1. You can show or copy it below.") : tr("The full reply is saved in %1.")).arg(file);
     }
     if (!savedFile_.isEmpty()) t << tr("You saved the answer in %1.").arg(QDir::toNativeSeparators(savedFile_));
+    if (t.isEmpty() && !draftLine_.isEmpty())
+        t << tr("The song of this answer is the draft line %1 of the open song. The full text of the answer is only in this window. If the window closes, the program stops or the power fails, the text is lost. Save it as a file to keep it.").arg(draftLine_);
     if (t.isEmpty()) t << tr("This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. Save it as a file to keep it.");
     if (!copyNote_.isEmpty()) t << copyNote_;
     if (!saveError_.isEmpty()) t << tr("The answer was not saved: %1. It is still here.").arg(saveError_);
@@ -188,7 +192,8 @@ bool AiAnswerBox::save() {
 
 AiAnswerBox::Choice AiAnswerBox::ask() {
     if (dropRunner_) return dropRunner_();
-    const QString question = tr("This answer was paid for and is only in this window. If you go on, it is lost.");
+    const QString question = draftLine_.isEmpty() ? tr("This answer was paid for and is only in this window. If you go on, it is lost.")
+                                                  : tr("The full text of this answer was paid for and is only in this window. If you go on, it is lost. Its song stays on the draft line %1.").arg(draftLine_);
     if (questionRunner_) return questionRunner_(question) ? Choice::Discard : Choice::GoBack;
     QMessageBox box(QMessageBox::Warning, tr("The AI's answer isn't saved"), question, QMessageBox::NoButton, this);
     box.setObjectName("aiAnswerDropBox");
@@ -204,7 +209,12 @@ AiAnswerBox::Choice AiAnswerBox::ask() {
 }
 
 bool AiAnswerBox::onDisk() const {
-    return (!savedFile_.isEmpty() && QFile::exists(savedFile_)) || (answer_ && !answer_->routeFile.isEmpty() && QFile::exists(answer_->routeFile));
+    const auto holdsAll = [this](const QString& path) {
+        QFile f(path);
+        const auto size = static_cast<qint64>(answer_->text.size());
+        return !path.isEmpty() && f.size() == size && f.open(QIODevice::ReadOnly) && f.readAll().toStdString() == answer_->text;
+    };
+    return answer_ && (holdsAll(savedFile_) || holdsAll(answer_->routeFile));
 }
 
 void AiAnswerBox::remove() {
@@ -235,16 +245,16 @@ void AiAnswerBox::remove() {
 }
 
 bool AiAnswerBox::mayDrop(Leave how) {
-    if (!answer_ || applied_ || onDisk()) return true;
-    if (how == Leave::Close && keptInSong_) return true;
+    if (!answer_ || onDisk()) return true;
+    if (!songInMemory_ && (applied_ || (how == Leave::Close && keptInSong_))) return true;
     // MG-3939 asks for every reply that was not used; a stand-in's is no loss when the person cancels it.
-    const bool paidMusic = answer_->music && answer_->paid;
-    if (!paidMusic && (how == Leave::Cancel || !unused_)) return true;
+    if (!answer_->paid && (how == Leave::Cancel || !unused_)) return true;
     switch (ask()) {
     case Choice::Save: return save();
     case Choice::Discard: return true;
     case Choice::GoBack: break;
     }
+    setVisible(true);  // a box whose file is gone was hidden (the brief part)
     return false;
 }
 

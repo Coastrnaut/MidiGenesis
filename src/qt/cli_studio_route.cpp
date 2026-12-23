@@ -617,7 +617,8 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     Json cell;
     if (auto* cli = dynamic_cast<ClaudeCodeCliProvider*>(&live->adapter())) {
         cell = cli->lastCellRecord();
-        out.stoppedWithReply = !cli->lastKeptReply().empty();
+        out.keptReply = cli->lastKeptReply();
+        out.stoppedWithReply = !out.keptReply.empty();
     }
     const std::string replySha = out.response.text.empty() ? std::string{} : sha256(out.response.text);
     const QString folder = providerFolder(p.projectDir);

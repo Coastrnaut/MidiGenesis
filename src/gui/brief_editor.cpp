@@ -687,7 +687,7 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
         }
         const VerbSendResult r = future.result();
         const bool arrived = !r.reply.empty() || !r.replyFile.empty() || r.unusedReply;
-        if (self && arrived) self->replies_.push_back({q(r.replyFile), r.replyFileComplete, r.reply, r.callRecordId});  // MG-4046
+        if (self && arrived) self->replies_.push_back({q(r.replyFile), r.replyFileComplete, r.reply, r.callRecordId, r.unusedReply && r.replyFile.empty()});  // MG-4046
         if (r.cancelled || cancelled) return {cp::DispatchStatus::Cancelled, {}};
         if (!r.ok) return {cp::DispatchStatus::Failed, r.failureText};
         return {cp::DispatchStatus::Ok, r.reply};
@@ -700,8 +700,10 @@ bool ProofEPanel::confirmSend() {
         setStatus(tr("Nothing was sent: whether the open song keeps a copy has changed since this preview. Read the lines above Send again, then press Send."));
         return false;
     }
-    for (AiAnswerBox* box : answerBoxes_)  // MG-4260: a paid reply that only this window holds
-        if (!box->mayDrop(AiAnswerBox::Leave::Cancel)) {
+    std::vector<AiAnswerBox*> lost = answerBoxes_;  // MG-4260: the paid replies that only this window holds
+    if (briefBox_ && pending_->step == "brief") lost.push_back(briefBox_);
+    for (AiAnswerBox* box : lost)
+        if (box && !box->mayDrop(AiAnswerBox::Leave::Cancel)) {
             setStatus(tr("Nothing was sent. The earlier reply is kept below."));
             return false;
         }
@@ -715,10 +717,14 @@ bool ProofEPanel::confirmSend() {
     const se::Transport dispatch = dispatcher(sentence);
     clearPreview();
     replies_.clear();
-    for (AiAnswerBox* box : answerBoxes_) delete box;
-    answerBoxes_.clear();
+    dropBoxes();
+    if (send.step == "brief") {
+        delete briefBox_;
+        briefBox_ = nullptr;
+    }
     replyFolder_.clear();
     openReplyFolder_->hide();
+    stopped_ = false;
     sending_ = true;
     updateButtons();
     setStatus(tr("Sending once to %1...").arg(q(run->backend)));
@@ -728,6 +734,7 @@ bool ProofEPanel::confirmSend() {
         if (!self) return false;
         if (b.ok()) {
             editor_->setBrief(b.value());
+            if (!replies_.empty() && !replies_.back().text.empty()) briefBox_ = addBox(replies_.back(), QStringLiteral("proofEBriefAnswerBox"));
             setStatus(tr("AI brief received and checked against the profile. Edit any field, then Write."));
             ok = true;
         } else {
@@ -740,10 +747,11 @@ bool ProofEPanel::confirmSend() {
             sending_ = false;
             setStatus(tr("Write refused (%1): %2").arg(q(flow.error().code), q(flow.error().message)));
             updateButtons();
+            emit sendEnded();
             return false;
         }
         auto confirm = [self, run](const std::string& request) {
-            if (!self) return false;
+            if (!self || self->stopped_) return false;
             const QString text = q(request);
             if (self->repairConfirm_) return self->repairConfirm_(text) && !self.isNull();
             // No parent: the panel may go away while the question is open; the answer then counts as declined.
@@ -760,6 +768,7 @@ bool ProofEPanel::confirmSend() {
         };
         auto rec = se::sendWrite(*song, flow.value(), *run, send, *approved, run->backend, dispatch, dispatch, confirm);
         if (!self) return false;
+        if (briefBox_ && run->briefStored) briefBox_->setApplied(true);  // MG-4260: the song's record holds the brief
         if (rec.ok()) {
             showResult();
             ok = run->outcome == "kept";
@@ -769,11 +778,75 @@ bool ProofEPanel::confirmSend() {
     }
     sending_ = false;
     updateButtons();
+    emit sendEnded();
     return ok;
 }
 
+// ---- MG-4260: the replies of the run ----
+
+void ProofEPanel::setReplyQuestionRunner(std::function<bool(const QString&)> runner) {
+    replyQuestion_ = std::move(runner);
+    for (AiAnswerBox* box : findChildren<AiAnswerBox*>()) box->setQuestionRunner(replyQuestion_);
+}
+
+AiAnswerBox* ProofEPanel::addBox(const SavedReply& reply, const QString& name) {
+    auto* box = new AiAnswerBox(this);
+    box->setObjectName(name);
+    answers_->addWidget(box);
+    box->setQuestionRunner(replyQuestion_);
+    box->setSongInMemory(songInMemory_);
+    const bool whole = reply.complete && QFileInfo(reply.file).isFile();
+    box->setAnswer({reply.text, reply.callId, runTransport_ && !runTransport_->isMock(), whole ? reply.file : QString()});
+    box->setVisible(!whole);  // the status names the file; the box asks when it is gone
+    connect(box, &AiAnswerBox::said, this, [this](const QString& t) { setStatus(t); });
+    return box;
+}
+
+// The song of the first reply is on the draft line, and so is the song that the last repair made of it.
+void ProofEPanel::addBoxes() {
+    const bool drafted = !songInMemory_ && run_ && run_->songOnDraft, kept = run_ && run_->outcome == "kept";
+    for (std::size_t i = 0; i < replies_.size(); ++i) {
+        if (replies_[i].text.empty()) {
+            answerBoxes_.push_back(nullptr);
+            continue;
+        }
+        auto* box = addBox(replies_[i], QStringLiteral("proofEAnswerBox%1").arg(i + 1));
+        const bool holds = i == 0 || (kept && i + 1 == replies_.size());
+        if (drafted && holds) box->setDraftLine(q(run_->branch));
+        if (kept && holds) box->setApplied(true);  // the kept song is safe once the song itself is (setSongInMemory)
+        else if (box->routeFile().isEmpty()) box->setUnused();
+        answerBoxes_.push_back(box);
+    }
+}
+
+void ProofEPanel::dropBoxes() {
+    for (AiAnswerBox* box : answerBoxes_) delete box;
+    answerBoxes_.clear();
+}
+
+QString ProofEPanel::draftText() const {
+    if (songInMemory_ || !run_ || !run_->songOnDraft) return {};
+    return tr("The AI's song is stored on the draft line %1 of the open song. A portable archive of the song holds it too.").arg(q(run_->branch));
+}
+
+void ProofEPanel::resultStored(bool briefToo) {
+    std::vector<AiAnswerBox*> open;
+    for (AiAnswerBox* box : answerBoxes_) {
+        if (box && box->applied()) delete box;
+        else if (box) open.push_back(box);
+    }
+    answerBoxes_ = std::move(open);
+    if (!briefBox_ || !briefBox_->applied()) return;
+    if (!briefToo) return briefBox_->setApplied(false);
+    delete briefBox_;
+    briefBox_ = nullptr;
+}
+
+void ProofEPanel::resultNotStored(const QString& reason) { notStored_ = reason; }
+
 void ProofEPanel::cancelSend() {
     if (!sending_ || !runTransport_) return;
+    stopped_ = true;  // a reply that arrived all the same starts no repair
     runTransport_->cancel();
     setStatus(tr("Stopping the send; nothing will be written or resent."));
 }
@@ -819,7 +892,13 @@ void ProofEPanel::showResult() {
             lines << tr("%1: brief %2, song %3 - %4").arg(q(row["field"].asString()), q(row["brief"].asString()), q(row["song"].asString()), q(st));
         }
         lines << tr("Brief comparison: %1 mismatches. Apply commits this chart to the main line as you.").arg(mismatches);
-        setStatus(tr("The song is ready. Apply keeps it on the main line; Discard leaves the main line unchanged."));
+        addBoxes();
+        if (replies_.size() > 1) lines << tr("The AI answered %1 times; each answer is below or in its file.").arg(replies_.size());
+        setStatus((tr("The song is ready. Apply keeps it on the main line; Discard leaves the main line unchanged.") + QLatin1Char(' ') + draftText()).trimmed());
+    } else if (!draftText().isEmpty()) {
+        lines << tr("The song cannot be applied (%1); Apply stays off while chart check has errors.").arg(q(r.code)) << draftText();
+        noteUnusedReplies(tr("The song cannot be applied (%1). It is not resent; Write again for a new run.").arg(q(r.code)) + QLatin1Char(' ') + draftText(), lines);
+        return;
     } else {
         lines << tr("Nothing was kept (%1); Apply stays off while chart check has errors.").arg(q(r.code));
         noteUnusedReplies(tr("Nothing was kept (%1). It is not resent; Write again for a new run.").arg(q(r.code)), lines);
@@ -832,21 +911,14 @@ void ProofEPanel::showResult() {
 // than one reply, one line for each. A path is shown only while its file is there.
 void ProofEPanel::noteUnusedReplies(const QString& reason, QStringList lines) {
     QString last;
+    addBoxes();
     for (std::size_t i = 0; i < replies_.size(); ++i) {
         const QFileInfo file(replies_[i].file);
         const bool there = !replies_[i].file.isEmpty() && file.isFile();
         if (there) replyFolder_ = file.absolutePath();
         const QString path = QDir::toNativeSeparators(replies_[i].file);
-        if (!(there && replies_[i].complete) && !replies_[i].text.empty()) {  // MG-4260: no file holds all of it
-            auto* box = new AiAnswerBox(this);
-            box->setObjectName(QStringLiteral("proofEAnswerBox%1").arg(i + 1));
-            answers_->addWidget(box);
-            box->setAnswer({replies_[i].text, replies_[i].callId, true, runTransport_ && !runTransport_->isMock(), QString()});
-            box->setUnused();
-            connect(box, &AiAnswerBox::said, this, [this](const QString& t) { setStatus(t); });
-            answerBoxes_.push_back(box);
-        }
-        last = !there                 ? replies_[i].text.empty() ? tr("The reply could not be saved.") : answerBoxes_.back()->whereText()
+        const QString unsaved = replies_[i].text.empty() || replies_[i].notSaved ? tr("The reply could not be saved.") : QString();
+        last = !there                 ? (unsaved + QLatin1Char(' ') + (answerBoxes_[i] ? answerBoxes_[i]->whereText() : QString())).trimmed()
                : replies_[i].complete ? tr("The reply is saved in %1.").arg(path)
                                       : tr("The reply is saved in %1, with private parts removed.").arg(path);
         if (replies_.size() > 1) lines << tr("Reply %1: %2").arg(i + 1).arg(last);
@@ -892,7 +964,10 @@ bool ProofEPanel::apply() {
             return false;
         }
         offline_.reset();
-        setStatus(tr("Applied the offline song as version %1.").arg(q(c.value().revision.str())));
+        notStored_.clear();
+        emit applied(q(now.sentence), true);
+        setStatus(notStored_.isEmpty() ? tr("Applied the offline song as version %1.").arg(q(c.value().revision.str()))
+                                       : tr("The new song was not stored: %1").arg(notStored_));
         updateButtons();
         emit songChanged();
         return true;
@@ -906,7 +981,21 @@ bool ProofEPanel::apply() {
         return false;
     }
     run_->outcome = "applied";
-    setStatus(tr("Applied as version %1 on the main line, with the brief and the run recorded.").arg(q(a.value().revision.str())));
+    notStored_.clear();
+    emit applied(q(run_->brief->sentence), false);
+    if (notStored_.isEmpty()) {
+        resultStored(true);
+        setStatus(tr("Applied as version %1 on the main line, with the brief and the run recorded.").arg(q(a.value().revision.str())));
+    } else {  // MG-4260: as after Create, the replies are unsaved again
+        QString where;
+        for (AiAnswerBox* box : answerBoxes_)
+            if (box && box->applied()) {
+                box->setApplied(false);
+                if (box->routeFile().isEmpty()) box->setUnused();
+                where = box->whereText();
+            }
+        setStatus(tr("The new song was not stored: %1").arg(notStored_) + QLatin1Char(' ') + where);
+    }
     updateButtons();
     emit songChanged();
     return true;
@@ -914,10 +1003,23 @@ bool ProofEPanel::apply() {
 
 void ProofEPanel::cancelResult() {
     if (sending_) return;
-    if (offline_) offline_.reset();
-    else if (run_) se::cancelRun(*run_);
+    const bool offline = offline_.has_value();
+    if (offline) {
+        offline_.reset();
+    } else if (run_) {
+        for (AiAnswerBox* box : answerBoxes_)  // MG-4260
+            if (box && !box->mayDrop(AiAnswerBox::Leave::Cancel)) {
+                setStatus(tr("Nothing was discarded: the answer is still here."));
+                return;
+            }
+        dropBoxes();
+        se::cancelRun(*run_);
+    }
     result_->clear();
-    setStatus(tr("Discarded. The main line is unchanged; the draft branch keeps the send records."));
+    const QString draft = offline ? QString() : draftText();
+    setStatus(offline           ? tr("Discarded. The main line is unchanged.")
+              : draft.isEmpty() ? tr("Discarded. The main line is unchanged; the draft branch keeps the send records.")
+                                : tr("Discarded. The main line is unchanged.") + QLatin1Char(' ') + draft);
     updateButtons();
 }
 

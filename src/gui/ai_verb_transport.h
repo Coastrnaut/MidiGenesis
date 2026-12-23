@@ -27,7 +27,7 @@ struct VerbSendResult {
     std::string reply;         // the reply text (ok); also the text that arrived with a failed call
     std::string replyFile;     // MG-3939: the file (UTF-8 path) to which the backend saved the reply, "" when there is none
     bool replyFileComplete = false;  // that file equals `reply` byte for byte
-    bool unusedReply = false;  // MG-4046: cancelled, but the reply had arrived whole; replyFile is "" when it could not be saved
+    bool unusedReply = false;  // MG-4046: cancelled, but `reply` had arrived whole; replyFile is "" when it could not be saved
     std::string failureCode;   // !ok: the backend's refusal or failure code
     std::string failureText;
     std::string callRecordId;  // the backend's call record id (MG-3588 route: the call record), "" when none started
