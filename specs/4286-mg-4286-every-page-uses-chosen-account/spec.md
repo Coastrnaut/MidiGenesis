@@ -122,8 +122,8 @@ from now on, and it is.
   another key.
 - **FR-003**: The refusal MUST appear on the page the person is using. For an account of a key file it MUST name the account
   (or the file's first account when none was picked), the key file by its file name, and the reason. It MUST say that nothing
-  was sent and no other key was used. For the Credential Manager key it MUST say that no API key is stored there and that no
-  other key was used.
+  was sent and no other key was used. For the chosen Credential Manager key while a key file is loaded it MUST say that no API
+  key is stored there and that no other key was used.
 - **FR-004**: An open batch MUST stay open and unchanged when its results or its stop are refused for this reason.
 - **FR-005**: Retry in the status bar MUST check with the chosen account's key as it is at the press, or MUST make no request
   and announce the refusal of FR-003. It MUST NOT say that Claude refused a key when nobody was asked.
