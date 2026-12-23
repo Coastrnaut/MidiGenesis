@@ -50,8 +50,11 @@ usable key.
 
 ## R7 A save in AI settings brings back an old account
 
-- **Decision**: a save takes the key file and the account from the stored settings.
-- **Rationale**: the page reads the settings once and writes them all; a choice made in the Models panel since was undone.
+- **Decision**: a save takes the key file and the account from the stored settings. Replace key saves the settings as just read, with
+  only the account changed, and the page goes on with them.
+- **Rationale**: the page reads the settings once and writes them all; a choice made in the Models panel since was undone. Replace key
+  saved nothing before this feature, so it must not bring back an old limit, model or provider.
+- **Not repaired**: the pinned model and the local connection wrote the page's whole copy before this feature too.
 
 ## R8 Neighbouring branches
 

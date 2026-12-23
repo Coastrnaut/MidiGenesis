@@ -156,6 +156,8 @@ where they are counted.
 - Batches stay out of the song's cost record: they have their own durable record in the song's folder, written before sending, and
   the Provider studio counts them against the limits. Entering them twice would count them twice.
 - Retry in the status bar and Test key ask for a list of models. That costs nothing and is no message to a model, so it is not entered.
+- The other pages that send are not changed. The Create page and the AI verb panel already follow the limits and enter each request
+  in the song's cost record before it is sent; Generate > Compose does so since MG-4280.
 - Each page keeps its own count of the limits, as before; one count for the whole studio is not part of this feature.
 - The Models panel has a limit of its own, requests per session. The Composer session does not follow it today; that is not part of this
   feature and is reported.
