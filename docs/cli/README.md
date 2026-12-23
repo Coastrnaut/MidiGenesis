@@ -3177,6 +3177,11 @@ that part is replaced before sending. `prompt.json` keeps the plan's own text, s
 `sent` (whether the request left the program), `redacted` (true: the text sent differs from `prompt.json`) and the sha256
 of the request body that was sent (`request_sha256`; in `hashes.json` it is `request_body`).
 
+A plan made from an imported file with `mgl decompile` no longer carries the note that
+it was imported, so this command cannot ask you to confirm that you may send it, and no window shows this gap yet: send such
+a plan only when you have the right to. The same holds for a song made from such a plan, or from a chart that
+`midigenesis chart-import` made: MidiGenesis takes it as your own.
+
 `midigenesis_studio_core` has no network code and refuses with `studio.host.no_local_model` (exit 7) after the consent and loopback checks, before anything is written.
 
 `studio critique run --provider local:qwen` (MG-1459) is the role critic on the same local model: the findings are the

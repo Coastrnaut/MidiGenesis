@@ -42,12 +42,14 @@ struct PrivacySummaryInput {
 };
 // MG-4036: every way to a provider asks (the provider chain refuses an unconfirmed imported song, sendrights::checkRequest);
 // the AI actions still ask per send (MG-3449). The line says no more than that: once per song and run, not every send.
-// Reader 2026-12-23 (lead ruling C): it also names the gap that MG-4320 closes, the ways that read song plans.
+// Reader 2026-12-23 (lead ruling C, round 3): it also names the gap that MG-4320 closes: plans and charts made from an imported
+// file, and songs made from those. No window sets `importedMaterial` yet, so no window shows this line (MG-4336).
 inline constexpr const char* kSendRightsStatement =
     "Before any AI request sends imported material (from a MIDI file, a MusicXML file or a song text), you confirm once per song and run that "
     "you may send it; without your confirmation such a song is not sent. Not covered yet: a song plan made from an imported file with "
-    "`mgl decompile` no longer carries the note that it was imported, so the ways that read song plans (`studio critique s5a` and the "
-    "midigenesis_mcp server) cannot ask for it.";
+    "`mgl decompile`, or a chart made from one with `chart-import`, no longer carries the note that it was imported, so MidiGenesis takes "
+    "such a plan or chart, and a song made from it, as your own and does not ask. The same holds for the ways that read song plans "
+    "(`studio critique s5a` and the midigenesis_mcp server).";
 inline constexpr const char* kStatisticsOnlyStatement =
     "Role tools share statistics only: note events (song.notes), the plan text (song.plan), motifs (song.motifs) and the full score are not "
     "offered to the model.";

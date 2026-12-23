@@ -16,7 +16,8 @@ musical tools; MidiGenesis itself contacts no model through them.
 socket, has no shell, file-system or network tools, and reads only the workspace roots named with `--root`.
 It opens only song plans (`.mgl`). A plan made from an imported file with `mgl decompile` no longer carries the note that
 it was imported, so this server cannot ask you to confirm that you may send it (MG-4320 will add that note). A song workspace
-served by `midigenesis_ws_mcp` does ask: an imported song is served only with `--send-rights-confirmed`.
+served by `midigenesis_ws_mcp` does ask: an imported song is served only with `--send-rights-confirmed`. It takes a song made
+from such a plan, or from a chart that `midigenesis chart-import` made, as your own and does not ask.
 
 ```console mg-verify
 $ midigenesis_mcp --version

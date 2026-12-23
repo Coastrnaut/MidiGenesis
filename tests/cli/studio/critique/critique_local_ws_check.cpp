@@ -11,7 +11,7 @@
 // without --send-rights-confirmed: exit 8 studio.consent.send_rights_unconfirmed, zero requests; with it one request and
 // the confirmation named in the result (planted: the flag check removed would send the first run); (8) MG-4036 AC-4:
 // the person's own song sends the same request bytes with and without --send-rights-confirmed and is never refused for
-// send rights (planted: patch planted-4036-own-ask.patch in MidiGenesis-tmp/spec-handover refuses own songs on W4).
+// send rights (planted: patch planted-4036-own-w4.patch in MidiGenesis-tmp/spec-handover refuses own songs on W4).
 // Prints "studio_critique_local_ws_check: OK" on success.
 #include "mg_test_main.h"
 
