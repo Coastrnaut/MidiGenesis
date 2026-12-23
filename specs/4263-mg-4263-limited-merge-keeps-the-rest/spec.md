@@ -15,6 +15,18 @@ changes that the first merge left out never arrive, and nothing says so. The com
 `--bars`), the studio's merge window ("Active track only", "Bar range"), the MCP tools and proposals that merge, and a
 candidate promotion with a scope all reach it.
 
+## Clarifications
+
+### Session 2026-12-23
+
+Resolved with documented defaults (autonomous run; the lead's defaults of 2026-12-23 where given; reversible):
+
+- Q: What fingerprint of an item's value does the memory of decided items keep? → A: A hash of the item's stored form including its position (for a note its track, start, length, pitch and velocity), so a moved note is a changed value; never the value itself.
+- Q: How do the preview and the reply name items brought back from an earlier limited merge, and items the check cannot settle? → A: Two lists beside `taken` and `left_out`: `earlier_partial` and `unclear`, each entry an item and a reason, plus the version of the earlier merge.
+- Q: What happens when the person removes a draft that still has something left over? → A: The removal names what would be lost (the left-over changes by track and bars) and needs a separate yes; the draft cleanup never offers it.
+- Q: When is an item of an older limited merge "unclear"? → A: When the earlier merge's result holds a value that is neither its first parent's nor the draft's, or one of the three versions cannot be read; such an item is asked, never taken or kept by a guess.
+- Q: Where does the memory of decided items travel? → A: In the song's stored versions only; it is left out of every exported file (project file, MIDI, MusicXML). The existing memory of merged versions travels in the exported project file today; that is named in the plan and left unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The rest of a draft can still be merged (Priority: P1)
@@ -159,9 +171,10 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
   item and a fingerprint of the draft's value only. A later merge MUST keep the target's value for it without asking and
   name it as decided earlier, unless the draft's value changed since, in which case it is a conflict again.
 - **FR-007**: For a workspace whose earlier limited merge was recorded as complete, a merge of that draft MUST find the
-  items that merge left out from the three versions it joined, name each in the preview and the reply with the reason
-  `earlier_partial` and the merge's version before writing, and take them on apply; an item the person changed on the
-  target since is a conflict; an item the three versions do not settle is named `unclear` and asked.
+  items that merge left out from the three versions it joined, list each in `earlier_partial` (item, reason, the merge's
+  version) in the preview and the reply before writing, and take them on apply; an item the person changed on the target
+  since is a conflict; an item the three versions do not settle (the merge's value is neither its first parent's nor the
+  draft's, or a version cannot be read) is listed in `unclear` and asked.
 - **FR-008**: In the window, an `earlier_partial` item the person leaves out again MUST count as decided (FR-006).
 - **FR-009**: Every place that shows or uses whether a draft is merged (branch lists, ahead/behind, history view,
   promotion, deleting and archiving a draft) MUST treat a draft with something left over as not fully merged; deleting or
@@ -181,7 +194,7 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
 - **Limited merge**: a merge with a track or bar scope.
 - **Rest**: the changes of a draft that a limited merge did not take (outside the scope, or left out for another reason).
 - **Decided item**: a conflict the person settled for the target: draft version, item key, fingerprint of the draft's
-  value.
+  value (a hash of the item's stored form including its position).
 - **Earlier partial merge**: a limited merge recorded as complete by an older program.
 
 ## Success Criteria *(mandatory)*
