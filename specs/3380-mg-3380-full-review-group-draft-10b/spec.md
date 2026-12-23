@@ -16,6 +16,23 @@ classified with the reason, not flagged as wrong.
 - No classifier of passing, neighbour or suspended notes exists in src/analysis (searched: suspension, passing,
   neighbour). The counterpoint specialist checks prepared suspensions only while generating.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run; each answer is the recorded default (reversible lead-level choice, spec ahead).
+
+- Q: Which note is "previous"? → A: the last note of the track that starts before this note's start (ties broken by
+  lower pitch); "next" is the first that starts after it (ties by lower pitch).
+- Q: Can a segment that starts inside a note (after a chord change) be passing, neighbour or appoggiatura? → A: no;
+  those describe how a note is approached, so only the note's first segment can take them; a later non-chord segment
+  is a suspension or unexplained.
+- Q: Must a suspension's earlier part be a chord tone? → A: yes (prepared); an unprepared held note over a new chord is
+  unexplained.
+- Q: What does a passing or neighbour tone need from its neighbours? → A: the previous and next notes are chord tones
+  of the chords sounding at their own onsets; an uncovered neighbour note does not count as a chord tone.
+- Q: What does the text output add? → A: on each track's `--segments` line, ", flagged F".
+
 ## Which source ask each criterion stands for
 
 | AC | Source ask | What it adds | Covered by |
@@ -96,7 +113,7 @@ step between chord tones on beats 2 and 4).
   5. `unexplained`: none of the above.
 - **FR-003**: `flag` MUST be "advisory" for classes 1-4 and "flagged" for `unexplained`.
 - **FR-004**: Each track MUST carry, with `--segments`, `non_chord` {suspension, passing, neighbour, appoggiatura,
-  unexplained} counts and `flagged` (the unexplained count).
+  unexplained} counts and `flagged` (the unexplained count); the text line of the track adds ", flagged F".
 - **FR-005**: The chord at a tick and the chord-tone rule MUST be MG-2039's; MG-3375's segments, shares and the default
   output MUST NOT change.
 - **FR-006**: MCP `evaluate.adherence` with `segments` MUST give the same keys.
