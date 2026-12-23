@@ -194,6 +194,42 @@ private slots:
             QVERIFY(!r.confirmedDays && !r.declinedDays);  // as left by the build before MG-4173: nothing confirmed
         }
     }
+    // The studio opens its settings many times. Qt names the damage only to the first QSettings that reads the file, so the
+    // strict reader must find it itself, every time.
+    void damagedFileIsUnreadableForEveryReader() {
+        const QByteArray damaged[] = {
+            "[studio\nversion=1\ntranscriptRetentionDays=0\ntranscriptRetentionConfirmedDays=0\n",
+            "[studio]\nversion=1\ntranscriptRetentionDays=0\ntranscriptRetentionConfirmedDays=0\nshareTi\n",
+        };
+        for (const auto& ini : damaged) {
+            QTemporaryDir d;
+            const QString path = d.filePath("s.ini");
+            {
+                QFile f(path);
+                QVERIFY(f.open(QIODevice::WriteOnly));
+                f.write(ini);
+            }
+            for (int reader = 1; reader <= 3; ++reader) {
+                QSettings s(path, QSettings::IniFormat);
+                const int before = int(s.status());
+                const QString value = s.value("studio/transcriptRetentionDays").toString();
+                qInfo("reader %d: Qt status %d, retention '%s', status after reading %d", reader, before, qPrintable(value), int(s.status()));
+                QSettings fresh(path, QSettings::IniFormat);
+                QVERIFY(qt::readStoredRetention(fresh).state == qt::RetentionState::Unreadable);
+            }
+        }
+        QTemporaryDir d;  // comments, empty lines and a file from another editor are no damage
+        const QString path = d.filePath("s.ini");
+        {
+            QFile f(path);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write("\xEF\xBB\xBF; a note\r\n\r\n[studio]\r\nversion=1\r\ntranscriptRetentionDays=7\r\n");
+        }
+        QSettings s(path, QSettings::IniFormat);
+        const auto r = qt::readStoredRetention(s);
+        QVERIFY(r.stored());
+        QCOMPARE(r.days, 7);
+    }
     // MG-4173 (ruling 3): the person's answer is kept per setting. A yes confirms it and clears an earlier no; a no is
     // remembered for that setting only; saving the other preferences keeps both answers.
     void retentionAnswerIsKeptPerSetting() {
