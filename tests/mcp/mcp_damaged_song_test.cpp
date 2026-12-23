@@ -298,10 +298,17 @@ private slots:
             QCOMPARE(read["result"]["structuredContent"]["revision_token"].asString(), m->headToken);
             const Json history = s.call("song.history", noArgs());
             QVERIFY2(!Server::isError(history), history.dump().c_str());
+            // song.export runs as without damage: this song has no approved candidate, so it gives its own refusal
+            // (mcp.song.*), never the damage check's.
+            Json exp = Json::object();
+            exp["candidate_revision"] = Json("rev_00000000-0000-0000-0000-000000000000");
+            exp["candidate_hash"] = Json(std::string(64, '0'));
+            const std::string exported = Server::text(s.call("song.export", exp));
+            QVERIFY2(exported.rfind("mcp.song.", 0) == 0 && exported.find("Nothing was run.") == std::string::npos, exported.c_str());
             s.stop();
         }
         QCOMPARE(fileHash(dbPath(dir)), before);
-        qInfo("mcp_damaged_song: OK reading (song.info names the damage with and without a grant; read and history answer)");
+        qInfo("mcp_damaged_song: OK reading (song.info names the damage with and without a grant; read, history and export answer)");
     }
 
     // FR-003: damage that appears while the server runs is caught at the next writing call.
