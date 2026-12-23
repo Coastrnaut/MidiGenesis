@@ -500,6 +500,27 @@ private slots:
         QCOMPARE(runCli({"validate", u8(dir)}).code, 0);
     }
 
+    // MG-4202: the newest record of the recovery file lost only its line break and a torn one stands right behind it.
+    void importJournalRecordWithoutItsLineBreak() {
+        const QString jr = tmp_.filePath("cut.mgj");
+        QVERIFY(mg::RecoveryJournal(u8(jr)).append(scoreWith(60)).ok());
+        QVERIFY(mg::RecoveryJournal(u8(jr)).append(scoreWith(70)).ok());
+        QFile f(jr);
+        QVERIFY(f.resize(f.size() - 1));
+        QVERIFY(f.open(QIODevice::Append));
+        QVERIFY(f.write("MGJ1 99999 deadbeef\n{\"tracks\":[") > 0);
+        f.close();
+        const QByteArray before = fileHash(jr);
+        const QString dir = tmp_.filePath("cut.mgworkspace"), out = tmp_.filePath("cut.mgproj");
+        const Out r = runCli({"import", "--journal", u8(jr), "--into", u8(dir), "--json"});
+        QVERIFY2(r.code == 0, (r.out + r.err).c_str());
+        QCOMPARE(runCli({"export", u8(dir), "--out", u8(out)}).code, 0);
+        auto song = mg::loadProject(u8(out));
+        QVERIFY(song.ok());
+        QCOMPARE(song.value().tracks[0].notes[0].pitch, scoreWith(70).tracks[0].notes[0].pitch);
+        QCOMPARE(fileHash(jr), before);
+    }
+
     // docs/lab/macos.md MAC-RUN-010: `import <song> --into <tmpdir>/a` works in a fresh QTemporaryDir as given (on macOS
     // /var/folders/..., reached through the /var -> /private/var link, which the no-follow open maps to its real
     // folder). A symbolic link the person made in a parent folder is still refused on POSIX; macOS names it with

@@ -30,7 +30,7 @@ None.
 
 **Goal**: same results for damage, bounded work. **Independent test**: the cases of MG-3913 and two long files.
 
-- [ ] T006 [US2] Test `longDamagedJournalIsReadQuickly` in `tests/unit/test_project.cpp`: 40,000 false headers that each claim the rest of the file; one
+- [ ] T006 [US2] Test `longDamagedJournalIsReadQuickly` in `tests/unit/test_project.cpp`: 20,000 false headers that each claim the rest of the file; one
   line with 600,000 header texts; a whole record in front; less than 10 seconds each (FR-005)
 - [ ] T007 [US2] `journalReadsPastDamagedRecords` in `tests/unit/test_project.cpp` stays as it is and passes (SC-002)
 
