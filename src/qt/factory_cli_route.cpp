@@ -2,6 +2,11 @@
 #include "midigenesis/qt/factory_cli_route.h"
 
 #include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <condition_variable>
+#include <mutex>
+#include <thread>
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
@@ -60,9 +65,40 @@ public:
             o.response.failure = makeFailure(FailureKind::PolicyRefused, chain.error().code, chain.error().message);
             return o;
         }
+        // MG-4227 layer 2: while the program runs, the studio's Offline check is read about every 250 ms; Offline ends the
+        // program as a cancel does (own PID only; what arrived stays, nothing is resent) and the send reports net.offline.
+        auto* running = dynamic_cast<ClaudeCodeCliProvider*>(&chain.value()->adapter());
+        std::atomic<bool> stoppedOffline{false};
+        std::mutex m;
+        std::condition_variable cv;
+        bool done = false;
+        std::thread watch;
+        if (f_.offline && running)
+            watch = std::thread([&] {
+                std::unique_lock lock(m);
+                while (!cv.wait_for(lock, std::chrono::milliseconds(250), [&] { return done; })) {
+                    if (!f_.offline()) continue;
+                    stoppedOffline = true;
+                    running->cancel();
+                    return;
+                }
+            });
         o.response = chain.value()->send(req);
+        if (watch.joinable()) {
+            {
+                std::lock_guard lock(m);
+                done = true;
+            }
+            cv.notify_all();
+            watch.join();
+        }
+        if (stoppedOffline) {
+            o.response.ok = false;
+            o.response.failure = makeFailure(FailureKind::Offline, "net.offline",
+                                             "networking was turned off while Claude Code ran; the program was stopped and nothing is resent");
+        }
         Json cell;
-        if (auto* cli = dynamic_cast<ClaudeCodeCliProvider*>(&chain.value()->adapter())) {
+        if (auto* cli = running) {
             cell = cli->lastCellRecord();
             // MG-3719: the model was reached only when the program started; the served model is the one the stream
             // reported, never the pinned model the provider fills in on a failure.

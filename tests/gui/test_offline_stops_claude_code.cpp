@@ -20,6 +20,7 @@
 #include <QComboBox>
 #include <QSettings>
 #include <QTemporaryDir>
+#include <QElapsedTimer>
 #include <QtTest>
 #include <atomic>
 #include <map>
@@ -352,6 +353,56 @@ private slots:
     }
     void factoryRouteSendRefusedOffline() { factoryRouteSendRefusedOfflineWith(false); }  // the Ask view
     void factoryRunPageSendRefusedOffline() { factoryRouteSendRefusedOfflineWith(true); }  // the Run page (MG-4227 T019)
+    // MG-4227 layer 2 (FR-009, MG-4104 AC-2): a factory send whose Claude Code program is already running (the stand-in
+    // hangs) is ended when Offline is chosen: the send returns net.offline long before the arm's 20 s limit, the program
+    // was started once and is not started again.
+    void factoryRunningProgramEndedByOffline() {
+        QTemporaryDir d;
+        storeMode(d, NetworkMode::LocalOnly);
+        MainWindow w(opts(d));
+        auto route = connectRoute(w, d, "hang");
+        QVERIFY(route && route->program());
+        CliProgram prog = *route->program();
+        const QString starts = d.filePath("starts.txt");
+        prog.extraEnv["FAKE_CLAUDE_COUNT"] = starts.toStdString();
+        route->setProgram(prog);
+        auto* page = w.findChild<FactoryRunPage*>();
+        QVERIFY(page && page->routeResolver());
+        ai::factory::Arm arm;
+        arm.route = "cli";
+        arm.model = "claude-opus-5-5";
+        arm.cliVersion = route->program()->cliVersion;
+        arm.wallLimitS = 20;
+        auto made = page->routeResolver()(arm, std::filesystem::path(d.filePath("run").toStdString()));
+        QVERIFY2(made.ok(), made.ok() ? "" : made.error().code.c_str());
+        auto sender = made.value()->makeSender();
+        QVERIFY(sender);
+        ai::StructuredRequest req;
+        req.model = arm.model;
+        req.system = "factory system text";
+        req.turns = {{"user", "make the chorus brighter", {}, {}}};
+        const auto attempt = std::filesystem::path(d.filePath("attempt").toStdString());
+        std::filesystem::create_directories(attempt);
+        std::atomic<bool> done{false};
+        ai::factory::SendOutcome out;
+        QElapsedTimer t;
+        t.start();
+        std::thread run([&] {
+            out = sender->send(req, attempt);
+            done = true;
+        });
+        QTRY_VERIFY_WITH_TIMEOUT(QFileInfo::exists(starts), 15000);  // the program is running
+        QTest::qWait(500);
+        w.models()->setNetworkMode(NetworkMode::Offline);
+        QTRY_VERIFY_WITH_TIMEOUT(done.load(), 25000);
+        run.join();
+        QVERIFY2(t.elapsed() < 15000, "the running program was not ended by Offline; it ran to the arm's limit");
+        QVERIFY(!out.response.ok);
+        QCOMPARE(QString::fromStdString(out.response.failure.code), QString("net.offline"));
+        QFile f(starts);
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QCOMPARE(f.readAll().count('\n'), qsizetype(1));  // started once, never again
+    }
 };
 
 MG_QTEST_MAIN(test_offline_stops_claude_code, TestOfflineStopsClaudeCode)
