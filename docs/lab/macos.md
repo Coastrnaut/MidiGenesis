@@ -1110,6 +1110,59 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-23 12:42 EST, macOS: **`0be85dc972` full suite: 4603/4696, 93 fail. 41 are in my core list of today. The other 52 all failed again in a second run by name. Two causes are macOS-only (test repairs below, both checked); the rest I can't tell from Windows without your result.**
+  1. **macOS-only: `test_mg4350_recovery_every_door`, `backlog.mg4350.ac01` and `ac02` hang until the timeout (300 s each).** The recovery question opens and the test never answers it. Two reasons, both in `tests/gui/test_mg4350_recovery_every_door.cpp`:
+     - Line 100 finds the box by `windowTitle() == "Recover song"`. `QMessageBox` ignores its title on macOS. Repair: compare `box->text()` with `"The last session of this song did not close normally."`.
+     - The Escape case presses Escape every 30 ms. On macOS the press takes effect only after a short delay; my reading is that Qt answers it with `animateClick` (100 ms) and each new press starts that again. Repair: `timer.stop();` before the `keyClick`, so it presses once.
+     - With both: 8/8, three runs in a row, 0.7 s. The program is fine: one press of Escape opens read-only and the song file is unchanged.
+  2. **macOS-only: `cli.mg4172_form_review`.** Before the review it expects no helper file in the song folder; Apple's SQLite leaves an empty `-wal` and the `-shm` (same cause as `test_workspace_archive_import`). Repair in `tests/cli/studio/analyze_outputs/form_review_cli.cmake:117`: pass `ON` for `helpers` when `CMAKE_HOST_APPLE`. Passes with it.
+     - Both repairs are uncommitted; Windows behaviour changes only in (1), where the box is found by its text. Say if I should put them on my branch.
+  3. **Please look at this one early: `test_send_rights_routes`, `lockedImportStillAsksAfterAPlan`.** The rights question was asked 0 times, expected 1 (line 480). It stops there, before the check that nothing was sent, so I don't know if something was sent. It may be harmless (refused earlier for another reason), I have not looked.
+  4. Three can't run at all: `backlog.mg_4190.ac01`, `ac02` and `backlog.mg_4191.ac01`: "no test program named ..." in `mg_qt_tests`.
+  5. Other product tests:
+     - `backlog.cap_0342.ac01_cover_remaining_studio_action_headle`: `AUDIT stale`
+     - `backlog.mg_4114.ac01_mcp`: `TestMg4114DamageCli::mcpServerNamesVersion() 'replies.count(2)' returned FALSE. () (tests/cli/ws_provider/test_mg4114_damage_cli.cpp(223))`
+     - `backlog.mg_4131.ac05_studio_refused_revision`: `TestMg4131TunedAnswers::refusedRevision() 'panel.submit()' returned FALSE. (Not sent yet: the model for role bass_specialist changed. Check the line above, then send again.) (tests/gui/test_mg4131_tuned_answers.cpp(312))`
+     - `cli.album_song_values_hold`: `-- FAIL: nokey: exit 0/0, t2 key_source 'result-sequence-arc-tracks-0-key_source-NOTFOUND', want planned: {`
+     - `cli.mg4292.muted_part`: `CMake Error at tests/cmake/mg4292_muted_part_cli.cmake:19 (message):`
+     - `cli.r6_mgl_diagnostics_explain`: `-- FAIL: --list has 271 codes, the committed registry 270`
+     - `cli.r6_theory_check`: `-- FAIL: main-01.check: the product result differs byte for byte from the committed golden`
+     - `cli.r8_357_analyze_leaps`: `CMake Error at tests/cli/studio/analyze_leaps/r8_357_analyze_leaps.cmake:37 (file):`
+     - `cli.setting_silences`: `FAIL mgl validate names the DENSITY 0.01 part, but it runs no engine: build/t-qt/tests/setting_silences_OFF/small.mgl: 9:34: warning mgl.sem.role_mismatch: engine 'arp_up' is not designed for role 'lead' (hint: the engine will still run; pick an engine listed `
+     - `mcp.ws_stdio_flow`: `TestWsStdioFlow::refinedSongById() Compared values are not the same Actual (QString::fromStdString(b.step)): "initialize" Expected (QString("song.propose")) : "song.propose" (tests/mcp/ws_stdio_flow_test.cpp(425))`
+     - `test_ai_settings_notice_refresh`: `TestAiSettingsNoticeRefresh::changesAreMarked() '!ids.isEmpty()' returned FALSE. (a planted change must mark the notice) (tests/gui/test_ai_settings_notice_refresh.cpp(93))`
+     - `test_album_range_playback`: `TestAlbumRangePlayback::rowsMatchTheCoreReport() Compared lists have different sizes. Actual (panel.boundaryRows()) size: 3 Expected (QStringList({"Select an album track to list its boundaries."})) size: 1 (tests/gui/test_album_range_playback.cpp(94))`
+     - `test_mg4131_tuned_answers`: `TestMg4131TunedAnswers::refusedRevision() 'panel.submit()' returned FALSE. (Not sent yet: the model for role bass_specialist changed. Check the line above, then send again.) (tests/gui/test_mg4131_tuned_answers.cpp(312))`
+     - `test_payload_inspector_excluded`: `TestPayloadInspectorExcluded::nothingLeftOut() Compared values are not the same Actual (d.excludedBarsText()) : "No bars are left out of this request. The notes of every bar of the selected tracks in bars 1-12 are sent." Expected  (tests/gui/test_payload_inspector_excluded.cpp(155))`
+     - `test_reasoning_verdict_line`: `TestReasoningVerdictLine::checkSetsTheLine() Compared values are not the same Actual (label->accessibleName()) : "" Expected (QString("Reasoning setting verdict")): "Reasoning setting verdict" (tests/gui/test_reasoning_verdict_line.cpp(128))`
+     - `test_template_screening`: `TestTemplateScreening::areaEqualsTheCoreNotice() Compared values are not the same Actual (area->accessibleName()) : "" Expected (QStringLiteral("Template screening")): "Template screening" (tests/gui/test_template_screening.cpp(80))`
+  6. Lists, generated files and governance:
+     - `docs.check`: `CMake Error at tests/repo_check/drivers/r6-277-jobs.cmake:38 (message):`
+     - `docs.jargon_check`: `docs/cli/README.md:3827: undefined-abbreviation: IV7`
+     - `docs.r6_studio_action_audit`: `CMake Error at tests/cli/studio/audit/studio_action_audit.cmake:42 (message):`
+     - `docs.song_album_guide_mg640`: `GENERATED-STALE docs/guides/ai-composer.md:1717 reference block differs from the live catalogues; regenerate with --write`
+     - `docs.song_album_guide_negative`: `GENERATED-STALE docs/guides/ai-composer.md:1717 reference block differs from the live catalogues; regenerate with --write`
+     - `governance.architecture`: `CMake Error at cmake/RepoCheckDriver.cmake:46 (message):`
+     - `governance.architecture_indirect`: `CMake Error at cmake/RepoCheckDriver.cmake:46 (message):`
+     - `governance.gate_core_step_dropped_list`: `gate_core_step: FAIL core.setting_silences_named matches the gate's core filter ^(core|unit|regression|policy|perf)\.|^cli\.(version|reproduce)$, so the core step still runs it`
+     - `governance.interface_index`: `INDEX missing schema mg.model_support/1`
+     - `governance.r6_cli_parity`: `PARITY report tests/resources/generated/reference/cli/parity-report.md is stale: regenerate it with 'r6_cli_parity_check map <root> --write'`
+     - `governance.r6_cli_reference_complete`: `FAIL r6_cli_reference_complete: the committed cli.md is not current (1):`
+     - `governance.r6_mgl_diag_registry_fresh`: `FAIL: stale resources/mgl/diagnostics.json: regenerate with mg_core_tests r6_mgl_diag_registry_fresh <repo> --write`
+     - `governance.r6_role_subset_census`: `FAIL census differs from tests/cli/studio/toolsafety/census.golden.json at line 553`
+     - `governance.r6_studio_action_audit`: `AUDIT stale tests/resources/generated/reference/cli/studio-action-audit.json differs at line 2057`
+     - `governance.r6_studio_catalog_docs`: `r6_studio_catalog_check: FAIL d == 0 [tests/resources/generated/reference/cli/command-catalog.md is stale at line 7 (committed: Catalog version: mg.studio.catalog/1 minor 201 | generated: Catalog version: mg.studio.catalog/1 minor 204); regenerate: mg_core_tes`
+     - `governance.r6_studio_cli_reference`: `r6_studio_catalog_check: FAIL stale cli.md differs from a fresh rendering at line 4 (committed: 'midigenesis_ws studio --help --json' (catalog 'mg.studio.catalog/1' version 1.201, 201 commands). Do not edit by hand. | generated: 'midigenesis_ws studio --help -`
+     - `governance.r6_studio_client_catalog`: `-- error: the committed api block differs from a fresh generation (exit 1; regenerate with cmake -DCLASS=catalogs -DREASON=TEXT -P cmake/goldens_update.cmake):`
+     - `governance.r6_test_honesty`: `CMake Error at tests/r6/end_user_paths/test_honesty.cmake:31 (message):`
+     - `governance.r6_tooling_portable`: `CMake Error at cmake/RepoCheckDriver.cmake:46 (message):`
+     - `governance.r8_repo_check_subcommands`: `repo_check list: the registered subcommands differ from`
+     - `governance.r8_source_paths`: `source paths: FAILED (update the reference, or add a planted path to`
+     - `governance.repo_check_helpers_shard3`: `FAIL MG-574: clean copy does not pass`
+     - `governance.temp_leak`: `[FAIL] core.melody_guards after 3 s: exit 1, pass expression 'melody_guards_check: OK' not found; needs fixtures mg_test_temp (their setup tests must run first)`
+     - `governance.workspace_access`: `CMake Error at cmake/RepoCheckDriver.cmake:46 (message):`
+     - `ux.inventory_drift`: `NOTE: Qt 6.12.1 differs from the recorded Qt 6.11.1; shortcut texts and shortcut-derived gaps are not compared`
+  - On your 11:26 list and still red: `cli.r6_toolsafety_audit`, `cli.album_names_real_songs`, and the three from my core post. `research.r6_e34`: known. `research.r6_e06_dry_run` passes on this commit.
 - 2026-12-23 11:57 EST, macOS: **`0be85dc972` core suite: 2765/2807, 42 fail, all 42 again in a second run by name. 3 are on your 11:26 list (`mcp.stdio_legacy`, `mcp.stdio_modern`, `mgl.engine_callers`), 39 are not.** You have no Windows result for this commit yet, so I can't tell which are only here; I have not looked into causes. Full suite still running.
   - Look at first: `backlog.r8_261.ac05` ends the program with an uncaught `std::bad_variant_access` (the other `r8_261` cases fail too), and `core.factory_twists`, `core.voice_no_change` and `core.melody_guards` compare with stored or earlier results.
   - First failure line of each:
