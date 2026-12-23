@@ -141,4 +141,12 @@ ResolvedInstrument instrumentInSong(const Composition& song, TrackRole role, int
     return instrumentForTrack(role, program);
 }
 
+ResolvedInstrument instrumentForRangeCheck(const Composition& song, TrackRole role, int program) {  // MG-4139
+    const ResolvedInstrument inSong = instrumentInSong(song, role, program);
+    if (inSong.source != RangeSource::RoleDefault) return inSong;  // opened synth bass, tuning, or own-role entry
+    if (openedSynthBass(song, role, program)) return inSong;        // the widened synth bass range stays first
+    if (const InstrumentProfile* other = catalogueInstrumentForProgram(program)) return {other, RangeSource::Program};
+    return inSong;
+}
+
 }  // namespace mg::theory

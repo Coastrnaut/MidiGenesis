@@ -199,6 +199,9 @@ struct ResolvedInstrument {
     RangeSource source = RangeSource::RoleDefault;
 };
 ResolvedInstrument instrumentForTrack(TrackRole role, int program);
+// MG-4139: the first catalogued instrument with this GM program in any pitched role (instruments(), then
+// gmRangeInstruments(); the drum kit is skipped); nullptr when the catalogue does not know the program.
+const InstrumentProfile* catalogueInstrumentForProgram(int program);
 std::string midiPitchName(int pitch);  // 26 -> "D1", 60 -> "C4" (sharps)
 struct InstrumentIssue { StableId noteId; std::string rule; };
 std::vector<InstrumentIssue> checkInstrument(const Track& t, const InstrumentProfile& p);

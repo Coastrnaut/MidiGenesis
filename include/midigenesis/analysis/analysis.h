@@ -28,12 +28,30 @@ struct GateConfig {
     std::map<std::string, DeclaredRegister> declaredRegisters;  // MG-618: by track name
     int maxRangeReasonsPerTrack = 32;                           // MG-618: then one summary reason per track
 };
-struct GateResult { bool passed = false; std::vector<Diagnostic> diagnostics; };
+// MG-4139: the range check judges a program catalogued under another role by that instrument (version 2; version 1 used
+// the role default). Verdicts written before keep what they say.
+inline constexpr int kRangeCheckVersion = 2;
+// MG-4139: the range one track was judged by. source: "program", "tuning" or "role_default".
+struct RangeUse {
+    std::string track;
+    std::string instrument;
+    int low = 0;
+    int high = 127;
+    std::string source;
+};
+struct GateResult {
+    bool passed = false;
+    std::vector<Diagnostic> diagnostics;
+    int rangeCheckVersion = kRangeCheckVersion;  // MG-4139
+    std::vector<RangeUse> ranges;                // MG-4139: one per range-checked track, in track order
+};
 // Reports every failing condition (MG-618): structure, roles, duration, each out-of-range note (capped per track with a
 // summary naming the instrument range used and its source), locks.
 GateResult hardGate(const Composition& c, const GateConfig& cfg);
 // MG-618: the error-severity diagnostics as [{code, message, track, tick}] for the CLI and export surfaces.
 Json gateReasonsJson(const Composition& c, const GateResult& g);
+// MG-4139: {"tracks": [{high, instrument, low, source, track}], "version": 2}, the ranges the range check used.
+Json gateRangesJson(const GateResult& g);
 
 // ---------------- MG-078..MG-083 metrics ----------------
 enum class MetricCategory { Harmony, Melody, Rhythm, Arrangement, LongForm, Expression };
