@@ -63,5 +63,7 @@ No step contacts an AI. All answers come from stand-ins in the tests.
 | `planted-4260-personal-after-run.patch` | the question about personal details after a new run | `personalQuestionCancelKeepsTheSong` |
 | `planted-4260-retire-no-reason.patch` | the stop by a setting reads "Cancelled." | `changedSettingsLeaveTheRunningRequest`, rows `offline`, `local only`, `host removed`, `cap, then offline` |
 | `planted-4260-why-only-when-cancelled.patch` (converge T065) | a retired route names its setting only for a call that ended cancelled | `core.api_verb_route`: the `retire_why_network` case |
+| `planted-4260-brief-stop-unnamed.patch` (reader HH 1) | the brief part drops the words of a stop by a setting | `test_verb_api_route_follows_limits`: `briefPartNamesTheSettingThatStopped` |
+| `planted-4260-second-apply-unsaved.patch` (reader HH 2) | a working Apply after a refused one leaves the answers unsaved | `test_verb_reply_kept`: `secondApplyStoresTheAnswer` |
 
 4. By hand, optional: studio with Claude Code as the AI, make a new song, look for the line that names the file.

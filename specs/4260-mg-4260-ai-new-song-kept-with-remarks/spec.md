@@ -248,7 +248,8 @@ change can be applied, and the remark is shown first.
   used before; a cut-off song now counts as refused (FR-004), no longer as declined.
 - **FR-014**: The request text, the consent, the cost limits and the preview of an answer without remarks MUST stay as they are.
 - **FR-015**: Every new control and text MUST be reachable by keyboard and have a name for screen readers. The guide for people MUST describe
-  what happens to an answer on each route.
+  what happens to an answer on each route, on two pages: docs/guides/ai-composer.md ("The answer in the AI panel") and
+  docs/guides/privacy-security.md ("What is kept").
 
 ### Key Entities
 
@@ -314,11 +315,12 @@ Decided by the lead on 2026-12-23, after the second independent reading.
 - **FR-032**: A changed cap, price, model or connection MUST NOT stop a running paid request of the panel. It finishes under the settings it
   was sent with, and its connection sends nothing after it. While it runs, the window MUST say that the new settings count from the next
   request. Offline, Local only, a host that is no longer approved and a withdrawn consent MUST stop it at once, also when another change came
-  first. Nothing is sent again. The window MUST name the setting that stopped it (code `route.api.stopped_by_settings`, for Claude Code
+  first. Nothing is sent again. The window MUST name the setting that stopped it, in both parts of the panel (code `route.api.stopped_by_settings`, for Claude Code
   `route.cli.stopped_by_settings`: Offline, Local only,
-  or the host taken off the list), never "Cancelled", which is the person's own Cancel.
+  or the host taken off the list), never "Cancelled", which is the person's own Cancel. The brief part says it with `proof_e.send_stopped_by_settings`
+  and the same words.
 - **FR-034** (reader AA fault 3): After a refused Apply of an edit, Send MUST stay off until a new preview: one call has one outcome. Send
-  MUST compare the song with the one the preview was made from; when it changed since, nothing is sent or booked, and the window asks for
+  MUST compare the song with the one the preview was made from, in the AI verbs (a Write of the brief part doesn't read the song); when it changed since, nothing is sent or booked, and the window asks for
   a new preview.
 - **FR-033**: The part of an answer that came before its stream broke, ended early or was stopped, and without streaming the body as far as
   it came (FR-007), MUST be shown and kept like an answer that
@@ -392,7 +394,7 @@ for the AI.
 | Test | Before | Now |
 |---|---|---|
 | `test_mg4048_verb_reply_refused`, both rows (`cutOffReplyNotUsed`, `chainRefusedReplyKept`) | the panel says "not resent"; nothing is said about the text | the panel says "nothing is resent" and ends with "only here"; the box shows the whole reply, also the refused one with the hidden character |
-| the same, record | the route's records hold none of the words | no file under the studio's test folder holds them, the song's database included; the code, usage and served model are recorded as before |
+| the same, record | the route's records hold none of the words | no call record and no budget journal under the studio's test folder holds them; the code, usage and served model are recorded as before |
 
 With FR-009, FR-018 and FR-027 (lead, 2026-12-23) four more expectations changed:
 
