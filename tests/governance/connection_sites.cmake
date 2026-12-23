@@ -3,6 +3,7 @@
 # and the next declaration of the same type: a "live" place must set <variable>.liveNetwork there to a real value (an empty
 # source, {} or nullptr is no check at all). Comments are removed first, so a line in a comment never counts.
 # Usage: cmake -DROOT=<source dir> [-DLIST=<file>] -P connection_sites.cmake
+cmake_minimum_required(VERSION 3.25)
 if(NOT LIST)
     set(LIST "${ROOT}/tests/governance/connection-sites.txt")
 endif()
