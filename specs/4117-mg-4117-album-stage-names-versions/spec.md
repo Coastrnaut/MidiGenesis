@@ -22,6 +22,23 @@ computes one bible hash from the album as it is now and writes it into every rec
 id that `exportInputs` returns (:290) is dropped by `studio album stage`. `readStageRecord` (album_stage.cpp:313) is
 called by tests only; the command has no way to check a file.
 
+## Clarifications
+
+### Session 2026-12-22 (autonomous, reversible defaults)
+
+- Q: Which exit code does `--check` give for a refused file? → A: 5 (validation), with the reader's code
+  `album_stage.<reason>` (truncated, digest_mismatch, unknown_version, ...) and its message; a file that cannot be read
+  is exit 3 (io). A readable file answers outcome "readable" with its schema and exit 0.
+- Q: Where do the version 1 and 2 records of AC-4 come from? → A: The test writes them with the version 1 and 2 writers,
+  which this change leaves as they are (the program keeps writing version 3 only), and also checks one hand-made version
+  1 file committed with the test. No record is rewritten.
+- Q: May a version 3 receipt name a bible other than the record's? → A: Yes: an earlier bible's sha256 or "unknown" is
+  accepted for version 3 and reported as such; for versions 1 and 2 the old rule (every receipt names the record's bible,
+  else other_bible) stays.
+- Q: What does `--album OLDER` write? → A: The same newest song versions as today, plus `album_head` (the head token) and
+  `songs_read` = "newest version of each song"; the answer's note says "the songs are today's newest versions, not those
+  of album revision OLDER" whenever OLDER is not the head.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The receipt names the bible the song was made under (Priority: P1)
@@ -89,8 +106,10 @@ bible that was in force when its version was stored (or says unknown), not today
 - **FR-003** (AC-2): A record of an album revision that is not the head MUST name the head revision and say that the
   songs are the newest versions; the command's answer MUST say it in words.
 - **FR-004** (AC-3): `studio album stage --check FILE` MUST read one file, answer readable with its version (exit 0) or
-  refuse with the reader's reason code and message (non-zero exit), and open no project.
-- **FR-005** (AC-4): Records of versions 1 and 2 MUST stay readable with their meaning unchanged.
+  refuse with the reader's reason code `album_stage.<reason>` and message (exit 5; an unreadable file exit 3), and open
+  no project.
+- **FR-005** (AC-4): Records of versions 1 and 2 MUST stay readable with their meaning unchanged (including the
+  other_bible rule for them).
 - **FR-006**: A record written after this change is version 3 (mg.album.stage/3); the help lists its fields and says
   what the song version and the bible of a receipt mean.
 - **FR-007**: Each acceptance test MUST reject its planted fault (today's bible in every receipt; a receipt without song
