@@ -396,3 +396,14 @@ One cause returns: 25 of the 31 items of rank C were right on the day they were 
 - **A12 and M6 are right (read at main 496b67fb6a).** `WorkspaceSessions` is used in `src/mcp` only; the tool registry replaces a finished answer by `mcp.tool.timeout` when the time is over. The options of M11 are in `mgl_cli.cpp:593-597`.
 
 Not read again: M7 to M10, M12 to M14, and the C items.
+
+## Fourth part: the last unread parts (R74)
+
+RP-735, group R74. Plan committed 2026-12-23, 04:06 EST, before the results. By reading only; no MidiGenesis program is run. Same verdicts and ranks; the numbering goes on (A13, B3, C55, M15).
+
+- **Build.** Code at main d2d7de20a9 (same source files as 496b67fb6a, the build of the third part). Documents at the newest commit of the branch `fix/docs-against-program`,
+  5c7dfb1634, so that a sentence that is corrected there is not reported again. Line numbers are those of that branch.
+- **Order.** (1) README and quickstart: every command that a reader meets in the first ten minutes, whether it exists with these options, and what it prints or writes.
+  (2) Every changed line of privacy-security.md and ai-composer.md on that branch, against the code. (3) MCP page: the song workspace tools, the MGL tools, the role tools, the rest of the evaluation tools.
+  (4) CLI page, the passages about 1476-1639, 2071-2109 and 2141-2194 of 86b04d6225. (5) The portability tables of the architecture page, row by row.
+- **Planted check.** P7 (true) "`midigenesis_ws_mcp` started without `--grant-propose` refuses `song.propose`"; P8 (false) "`mgl.format` writes the formatted plan back into the file".
