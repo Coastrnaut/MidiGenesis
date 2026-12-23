@@ -1,0 +1,181 @@
+# Feature Specification: A withdrawn consent never comes back by itself (MG-4365)
+
+**Feature Branch**: `spec/next-consent`
+
+**Created**: 2026-12-23
+
+**Status**: Draft
+
+**Input**: MG-4365 (privacy). A program that slept through a withdrawal can write its older state over it, and the old consent stands again. A program
+that wakes up can also delete the lock file of the next writer. Acceptance as in the ledger, AC-1 to AC-3.
+
+**The gap today** (read in this version, not reproduced; the first task reproduces it):
+
+1. **Consents for AI providers.** A program changes the stored consents in three steps: it takes a lock, reads the file, puts a new file in its place
+   (`src/workspace/consent_store.cpp:318`). A lock older than 60 seconds is taken over. When the computer or the program sleeps for longer between the
+   second and third step, another program can withdraw meanwhile. The sleeper wakes up, does not check the lock, and puts its old state back, the
+   withdrawn consent included.
+2. **The lock itself.** The sleeper then removes the lock file by its name, without checking whose it is (`:220`). It can be the lock of the next
+   writer, and a third program gets in beside it.
+3. **Claude Code.** Each window reads the Claude Code consents once, at its start (`src/qt/cli_studio_route.cpp:151`), and writes all of them back
+   with every send and every changed setting, without any lock (`:180`). With two windows no sleep is needed: withdraw in the first, send in the
+   second, and the consent stands again in the file. The second window itself never notices the withdrawal and goes on sending.
+4. The songs' consents for the AI verbs with the Claude API and the approvals of song batches have no withdrawal at all.
+
+## Clarifications
+
+### Session 2026-12-23
+
+No person was asked by this session. Each answer is the careful and reversible default.
+
+- Q: How is a withdrawal kept so that no old state can undo it? → A: As a record of its own that is only ever added to. No program rewrites or removes
+  it. A consent counts only when no later withdrawal covers it (FR-001, FR-002).
+- Q: How is "later" decided? → A: By the order of the withdrawals, not by clocks. Each consent notes how many withdrawals there were when it was
+  given. Clocks of a computer can be set back (FR-003).
+- Q: What when the order can't be known: a damaged record, one missing in the row, a folder that can't be read? → A: Then the consents in doubt do not
+  count, and the program asks again (FR-005).
+- Q: Does a withdrawal in one window reach another open window? → A: Yes, before the next send of that window. A request that is already on its way
+  there is not stopped (FR-004, Assumptions).
+- Q: Do consents given before this version stay? → A: Yes, until the first withdrawal that covers them (FR-007).
+- Q: What when the withdrawal itself can't be stored? → A: It counts in the program where the person made it, until a new yes there. How the person is
+  told is MG-4353 (FR-006).
+- Q: Entries are gone, and consents show it. How does the person get out of the doubt? → A: By the next yes. The program closes the gap with an entry
+  of its own that covers everything before, and the new consent comes after it (FR-005).
+- Q: What does a consent imported from very old settings count as? → A: As given before every withdrawal (FR-007).
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Withdrawn stays withdrawn (Priority: P1)
+
+A person has the studio open twice, or the studio and the command line. They withdraw a consent in one of them. Whatever the other one writes
+afterwards, and whenever it wakes up, the consent stays withdrawn everywhere.
+
+**Why this priority**: a consent that comes back lets song content out against the person's last word.
+
+**Independent Test**: two programs on one consent place; the second holds the old state; withdraw in the first; let the second write; try to send on
+each way.
+
+**Acceptance Scenarios**:
+
+1. **Given** a program that read the consents and then slept for more than a minute, **When** the person withdraws in another one and the sleeper then
+   writes, **Then** no send is possible without a new yes: on the command line, in the studio, with Claude Code.
+2. **Given** two open windows with a Claude Code consent for the song, **When** the person withdraws in the first and presses **Send** in the second,
+   **Then** the second asks first, and nothing was sent before the yes.
+3. **Given** the same for a consent "for this session" in the second window, for the AI verbs with the Claude API, and for an approved song batch,
+   **Then** the same holds.
+4. **Given** a withdrawal, **When** the person says yes again in either program, **Then** the new consent counts in both.
+
+---
+
+### User Story 2 - In doubt the program asks (Priority: P1)
+
+The record of withdrawals is damaged, incomplete or can't be read. The program does not guess. It asks.
+
+**Why this priority**: a wrong guess sends; a question costs one click.
+
+**Independent Test**: damage, remove or lock parts of the record; try to send; say yes; send again.
+
+**Acceptance Scenarios**:
+
+1. **Given** a withdrawal that can't be read, or one missing between two others, **When** the person sends on a consent from before it, **Then** the
+   question comes.
+2. **Given** that, **When** the person says yes, **Then** the new consent counts, and the damaged part does not matter any more.
+3. **Given** a record that can't be read at all at this moment, **When** the person sends, **Then** nothing is sent, and the message says that the
+   withdrawals can't be read and that this is why no consent counts.
+
+---
+
+### User Story 3 - No program steps on another's write (Priority: P2)
+
+Two programs store something about consents at the same time. Each write is either complete or refused; none removes the other's lock.
+
+**Why this priority**: with story 1 a lost write can no longer bring a consent back; it could still lose a new yes, a rights answer or a mark of an
+import.
+
+**Independent Test**: a writer that loses its lock while it holds it; a third writer that waits.
+
+**Acceptance Scenarios**:
+
+1. **Given** a writer whose lock was taken over while it slept, **When** it wakes, **Then** it writes nothing, says that the store was busy, and
+   leaves the other's lock alone.
+2. **Given** a writer that ends in the usual way, **Then** its own lock is gone and the next one gets in at once.
+
+### Edge Cases
+
+- Two withdrawals at the same moment: both are kept.
+- The clock of the computer is set back or forward between yes and withdrawal: no effect.
+- A yes is clicked while another program withdraws: the withdrawal wins if it was stored before the yes was; otherwise the person withdrew after the
+  yes, and it wins too.
+- The person deletes the record of withdrawals by hand, or restores an old backup of the folder: consents that were given after a withdrawal show that
+  some are missing, and then no consent in the same file counts. A consent from before every withdrawal can't show it. This stays a limit
+  (Assumptions).
+- An older version of the program: it doesn't know the record. What it writes counts here as given before every withdrawal. What it sends itself can't
+  be stopped here.
+- A folder that never had a withdrawal: nothing is read, written or created, and all files stay as they are today.
+- The computer loses power during a withdrawal: the withdrawal is either there whole or was never confirmed to the person.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: Every withdrawal by the person, and every closed gap (FR-005), MUST be kept as an entry of its own, with its place in the order, what it
+  covers, where it was made and the time. No program MUST ever change, replace or remove an entry.
+- **FR-002**: A consent MUST count only when no withdrawal that covers it came after it. This MUST hold for every kind: AI provider ("always" and
+  "this session"), the songs' consents for the AI verbs with the Claude API, those for Claude Code, approved song batches, and the mock and replay
+  consents of the command line.
+- **FR-003**: "After" MUST be decided by the order of the withdrawals and not by a clock. A consent MUST note the last withdrawal known when it is
+  stored.
+- **FR-004**: Every program MUST look at the withdrawals before each send, not only at its start. A connection that is open MUST obey a withdrawal
+  that another program made.
+- **FR-005**: When it can't be known whether a withdrawal came after a consent, the consent MUST NOT count. A new yes MUST count again, unless the
+  withdrawals can't be read at all. When entries are missing at the end, the program MUST first close the gap with an entry that covers everything
+  before.
+- **FR-006**: Storing a withdrawal MUST NOT wait for a lock and MUST NOT fail because another program is writing consents. The program MUST tell the
+  person that a consent was withdrawn only after the entry is safely stored. A withdrawal that could not be stored MUST still count in the program
+  where it was made, for what it covers, until a new yes there.
+- **FR-007**: A consent without a note, from an older version or an import, MUST count as given before every withdrawal. Without any withdrawal it
+  MUST count as today.
+- **FR-008**: A writer of the shared consent file MUST check that the lock is still its own before it puts its file in place and before it removes the
+  lock. When it is not, it MUST write nothing, leave the lock alone and report that the store was busy.
+- **FR-009**: As long as no withdrawal exists, no stored file MUST change by one byte compared with today.
+- **FR-010**: The person's answers about rights to imported material and the marks of old imports MUST stay as they are; a withdrawal does not cover
+  them.
+- **FR-011**: An entry MUST NOT hold a key, an account, a song's name or a folder path.
+- **FR-012**: The command `studio consent show` MUST show a withdrawn consent as not recorded. No new command and no new option is added.
+- **FR-013**: The documents that describe the consent place MUST name the record of withdrawals and what is done in doubt.
+- **FR-014**: The tests MUST use a place of their own, contact no provider and start no real Claude Code.
+
+### Key Entities
+
+- **Withdrawal**: number in the order; what it covers (everything, Claude Code, or one provider with address and model); studio or command line; time.
+- **Consent**: as today, plus the number of the last withdrawal known when it was given.
+- **Consent place**: the folder with the shared consent file; the withdrawals lie beside it.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: In the two-program test 0 of 5 ways send after the withdrawal without a new yes: command line, provider in the studio, AI verbs, Claude
+  Code, song batch.
+- **SC-002**: After a new yes 5 of 5 ways send again, in both programs.
+- **SC-003**: In 4 of 4 cases of doubt (damaged, missing in the row, fewer than a consent knows, unreadable) no old consent counts.
+- **SC-004**: 100 withdrawals by two programs at the same time leave 100 entries with 100 different numbers.
+- **SC-005**: A writer that lost its lock changes 0 bytes and removes 0 locks of others.
+- **SC-006**: Without a withdrawal 0 changed bytes in every stored file, compared with the version before.
+
+## Assumptions
+
+- **One rule** for MG-4365, MG-4353 and MG-4337: [contracts/consent-rule.md](contracts/consent-rule.md). **Order of building**: this feature first;
+  MG-4353 (what the buttons cover and say, a new yes works) second; MG-4337 (the account) third. Best as one group with one gate.
+- The three buttons of today write withdrawals: **Revoke consent** for its provider, address and model; **Revoke all** for everything; **Withdraw
+  consent** for Claude Code. The messages for the person, and stopping what runs, are MG-4353.
+- The program's own undo, when connecting to Claude fails half-way, is no withdrawal by the person: it only takes its own new entry away again, as
+  today.
+- A request that is on its way in another program ends there. Its answer is kept there. Only the next send is refused.
+- A window that was started with a settings file of its own has a consent place of its own, as today. A withdrawal counts for its place. A song batch
+  approved in one place and run in another asks again when the two places know different numbers of withdrawals.
+- Limits that stay, named in the guide: deleting or restoring files by hand; older versions of the program.
+- The command line has no command to withdraw. Whether it should get one is a question for the lead, not part of this.
+- MG-4321 stays open for the other things that two windows overwrite in the Claude Code settings: limits, cap and the count of calls. The texts of the
+  consent questions are not touched. MG-4440 (a new song and its consent) reads the same consents and must use the same rule.
+- Which public page names this behaviour: `docs/cli/README.md`, section Consent, and `docs/guides/privacy-security.md`. Both change (FR-013).

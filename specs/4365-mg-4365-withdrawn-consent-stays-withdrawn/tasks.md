@@ -1,0 +1,72 @@
+# Tasks: A withdrawn consent never comes back by itself (MG-4365)
+
+**Input**: Design documents from `specs/4365-mg-4365-withdrawn-consent-stays-withdrawn/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/
+
+**Tests**: written first. Two real processes; "sleeping" is a stop at a named step that the test ends, never a wait for time. A consent place of their
+own in a temporary folder.
+
+**A box is ticked only from a log; the log's name stands beside it.**
+
+## Phase 1: Setup
+
+- [ ] T001 Reproduce on the version before this change, seen red: the sleeper brings a withdrawn provider consent back; two windows do the same for Claude Code without a sleep; a waking writer removes another's lock, tests/core_standalone/mg4365_withdrawal_check.cpp, tests/qt/test_claude_cli_studio_route.cpp
+- [ ] T002 Register the named tests `backlog.mg_4365.*`, tests/core/CMakeLists.txt, tests/qt/CMakeLists.txt
+
+## Phase 2: Foundational
+
+- [ ] T003 Test `no_withdrawal_is_lost`: two processes store 100 withdrawals together: 100 entries, 100 numbers, none changed afterwards; the same on a disk without the one-step naming (test switch); a store lock held by a third program does not delay them (FR-001, FR-006, SC-004), tests/core_standalone/mg4365_withdrawal_check.cpp
+- [ ] T004 The record as in contracts/withdrawal-record.md: add, read, "is this consent taken back", withdrawals that could not be stored, closing a gap; safe for several threads, include/midigenesis/workspace/consent_withdrawals.h, src/workspace/consent_withdrawals.cpp
+
+## Phase 3: User Story 1 - Withdrawn stays withdrawn (P1)
+
+**Goal**: no old state brings a consent back, on any way.
+
+**Independent Test**: withdraw in the first program, let the second write, send on each way.
+
+- [ ] T005 [US1] Test `withdrawn_stays_withdrawn`: the sleeper writes after the withdrawal; the command line, the provider in the studio, the AI verbs, Claude Code and a song batch refuse or ask; after a new yes all five send, in both programs; the clock set back changes nothing (FR-002, FR-003, SC-001, SC-002), tests/core_standalone/mg4365_withdrawal_check.cpp, tests/qt/test_consent.cpp
+- [ ] T006 [US1] Test `open_window_obeys`: a second window with "always", with "this session" and with a Claude Code consent; withdraw in the first; its next send asks, also on a connection that is open (FR-004), tests/qt/test_consent_gate.cpp, tests/qt/test_claude_cli_studio_route.cpp
+- [ ] T007 [US1] Test `bytes_as_before`: without a withdrawal the four kinds of consent files are the same bytes as before, and no folder is made; entries hold no key, account, song name or path; rights answers and marks of imports stay after a withdrawal (FR-009, FR-010, FR-011, SC-006), tests/core_standalone/mg4365_withdrawal_check.cpp
+- [ ] T008 [US1] `after` in the grant, written only when above 0; `load` leaves covered grants out; a missing `after` is 0 (FR-007), include/midigenesis/workspace/consent_store.h, src/workspace/consent_store.cpp
+- [ ] T009 [US1] The window: withdrawing writes the entry first and then clears; session consents have an `after`; the gate asks before each send, include/midigenesis/qt/consent.h, src/qt/consent.cpp
+- [ ] T010 [US1] The undo of a failed connection takes only its own consent away and writes no entry, src/qt/claude_connect_service.cpp
+- [ ] T011 [US1] Claude Code: `after` in the entry of the song, the record asked at every check, **Withdraw consent** writes `claude_code`, src/qt/cli_studio_route.cpp
+- [ ] T012 [US1] AI verbs and song batches: `after`, the record asked before each send; the batch ends with `consent.stale`, reason `withdrawn`, src/ai/api_verb_route.cpp, src/ai/factory/factory_run.cpp
+
+## Phase 4: User Story 2 - In doubt the program asks (P1)
+
+**Goal**: doubt never sends.
+
+**Independent Test**: each row of "Reading" in the contract, then a yes.
+
+- [ ] T013 [US2] Test `in_doubt_asks`: an empty entry, a cut-off one, an unknown `covers`, a missing number, fewer entries than a consent notes: no old consent counts, a new yes counts; a folder that can't be listed: nothing is sent, the message says why, the command line ends with 8 and `studio.consent.withdrawals_unreadable` (FR-005, SC-003), tests/core_standalone/mg4365_withdrawal_check.cpp
+- [ ] T014 [US2] The command line: the code above; `studio consent show` shows a withdrawn consent as not recorded (FR-012), src/cli/studio/studio_provider.cpp, src/cli/studio/studio_critique.cpp, src/cli/studio/studio_critique_s5a.cpp
+
+## Phase 5: User Story 3 - No program steps on another's write (P2)
+
+**Goal**: a writer without its lock writes and removes nothing.
+
+**Independent Test**: take the lock over while its owner stands still.
+
+- [ ] T015 [US3] Test `lock_has_an_owner`: the first writer stands still, its lock is taken over, the second writes, a third waits; the first wakes: `ws.consent.store_busy`, the file has the second's bytes, the lock of the second is there, the third did not get in beside it (FR-008, SC-005), tests/core_standalone/mg4365_withdrawal_check.cpp
+- [ ] T016 [US3] The owner's word in the lock, read before the replacement and before the removal, src/workspace/consent_store.cpp
+
+## Phase 6: Polish
+
+- [ ] T017 [P] The documents: the record, what is done in doubt, the limits that stay (FR-013), docs/cli/README.md, docs/guides/privacy-security.md
+- [ ] T018 A test names the readers of consents (research.md, section 5) and fails when a new one does not use the rule, tests/core_standalone/mg4365_withdrawal_check.cpp
+- [ ] T019 The six planted faults of quickstart.md: each turns exactly its test red, quickstart.md
+- [ ] T020 The tests of the changed areas pass with current programs; no test contacts a provider or starts Claude Code (FR-014), tests/core_standalone/mg4365_withdrawal_check.cpp
+
+## Dependencies & Execution Order
+
+T001 to T004; T005 to T007 before T008 to T012; T013 before T014; T015 before T016; then T017 to T020. MG-4353 and MG-4337 build on this.
+
+## Parallel Example
+
+T017 beside T016.
+
+## Implementation Strategy
+
+User story 1 first; it alone closes the privacy fault. Best as one group with MG-4353 and MG-4337 and one gate.
