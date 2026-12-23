@@ -176,5 +176,5 @@ A stopped draft whose missing parts would come from an AI.
 - Continuing after a cancel, a budget limit or a declined request is not part of this feature; none of these can happen in the offline command.
 - `song.compose_draft` has no time limit and a published form; it stays.
 - **MG-4354**, **MG-4316**, **MG-4307**, **MG-4409** and **MG-4321** touch other code. MG-4409 repeats a whole song of a batch and asks about money; this feature repeats nothing.
-- **For the lead**: whether a person should be able to have a whole song written part by part with an AI, and so also continued with one, is a feature of its own.
+- **Whole songs part by part with an AI**: no, not now (lead's decision, 2026-12-23). So nothing can be continued with an AI either; `compose.continue.ai` stays.
 - **Public page**: `docs/cli/README.md`, "Composing a song with revision rounds", its table row for `compose` and the exit codes; `docs/guides/ai-composer.md` keeps its pointer to it.

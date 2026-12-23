@@ -1,6 +1,6 @@
 # Contract: what a person would approve if missing parts came from an AI (MG-4389)
 
-**Not built with this feature.** No command and no window makes a song part by part with an AI today. This page fixes what the first one that does must ask, so that `compose.continue.ai` is not lifted without it. The text that is sent for a part today (`windowRequestText`: part, track, role, section, bars and
+**Not built with this feature, and not planned now** (lead's decision, 2026-12-23). No command and no window makes a song part by part with an AI today. This page fixes what the first one that does must ask, so that `compose.continue.ai` is not lifted without it. The text that is sent for a part today (`windowRequestText`: part, track, role, section, bars and
 one instruction) is not changed here; a text that also shows the finished sections would be a new text, and needs the approval below like any other.
 
 A continuation is a **new send**. The approval of the first run does not cover it.
