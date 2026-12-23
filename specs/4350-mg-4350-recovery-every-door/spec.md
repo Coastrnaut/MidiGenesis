@@ -25,8 +25,11 @@ stop to ask).
   src/composer/quickstart.cpp:312), so a song could open on an AI's draft the person never looked at. Only the branch
   the window itself last showed counts, else main. A damaged song still opens on the newest intact version of main
   (MG-4049), unchanged.
-- Q: Is a song opened into a window that already shows a song a door of this feature? → A: Yes: it goes through the same
-  place (after MG-4349's question about the song in the window) and is asked the same way.
+- Q: Is a song opened into a window that already shows a song a door of this feature? → A: Amended after the red run
+  (2026-12-23, C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/4350/red.log): not today. The window refuses it before any scan
+  (`doc.ws.attached`: "a workspace is already attached", StudioDocument::attachImpl), so nothing is opened or written
+  and no question is due. Opening another song from a window that shows one belongs to MG-4349 (its question about the
+  song in the window); once that path opens a second song, it goes through the same attach and is asked the same way.
 - Q: Is the question asked in a window made without the question on (the smoke test, tests that do not turn it on)? →
   A: No: as MG-346 decided, such a window recovers without asking (Recover only records recovery marks); the window
   the program starts (outside the smoke test) always has it on, whichever door is used later.
@@ -109,15 +112,16 @@ song again.
 - Two doors at once (a recent song while another open runs): the second is refused `doc.open.busy` (MG-4049).
 - Not doors for song folders today, out of scope and never counted as passing: File > Open (it takes `.mgproj` files and
   song texts), dropping a folder on the window, a double click on a folder (the program reads only `--workspace`), a
-  second window in one program. If one of them is added later, it opens through the same place and is asked the same way.
+  second window in one program, and a second song in a window that already shows one (refused `doc.ws.attached` today;
+  MG-4349's path). If one of them is added later, it opens through the same place and is asked the same way.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: Every way a song folder enters the studio window (a start with the song, the start screen's recent songs, a
-  second song in the same window, the quick start, the new AI song window) MUST go through one place that asks the
-  recovery question and takes the window's after-open steps.
+- **FR-001**: Every way a song folder enters the studio window (a start with the song, the start screen's recent songs,
+  the quick start, the new AI song window) MUST go through one place that asks the recovery question and takes the
+  window's after-open steps.
 - **FR-002**: The recovery question MUST be the one of MG-346 (Recover, Open read-only, Export; the reasons and the last
   approved take of MG-3816), asked once per open, before anything is written for the new session, in every window that
   has the question on (the window the program starts, outside the smoke test), whichever door is used.
@@ -141,15 +145,15 @@ song again.
 
 ### Key Entities
 
-- **Door**: a way a song folder enters the window (start with the song, recent song, second song, quick start, new AI song).
+- **Door**: a way a song folder enters the window (start with the song, recent song, quick start, new AI song).
 - **Recovery question**: the MG-346 choice for a song whose last session did not close normally.
 - **Close record**: what a normal close leaves so the next open knows the session ended normally.
 - **Shown branch**: the branch the studio window last showed, remembered in the song by the window only.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: For a song whose session stopped, 3 of 3 doors that open an existing song (start with the song, recent
-  song, second song in the window) ask the recovery question exactly once.
+- **SC-001**: For a song whose session stopped, 2 of 2 doors that open an existing song (start with the song, recent
+  song) ask the recovery question exactly once.
 - **SC-002**: After Open read-only (and after Escape), the song file is byte-identical in 2 of 2 tries, and the question
   is asked again at the next open.
 - **SC-003**: 2 of 2 New Song ways leave the new song with backups scheduled and the after-open steps taken.

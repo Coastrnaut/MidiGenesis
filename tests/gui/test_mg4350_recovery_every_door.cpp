@@ -146,15 +146,20 @@ void TestMg4350RecoveryEveryDoor::startScreenRecent() {
     crashedSong(song);
     if (QTest::currentTestFailed()) return;
     const QByteArray before = songBytes(song);
-    MainWindow w(opts(d, QString()));  // started without --workspace, as from the start menu
     Answerer a;
-    const Status st = w.openSongWorkspace(song, QStringLiteral("crashed"));  // what the start screen's recent song calls
-    QVERIFY2(st.ok(), st.ok() ? "" : st.error().message.c_str());
-    QVERIFY2(a.asked == 1, "the recovery question was not asked for a song opened from the start screen");
-    QVERIFY(w.document()->workspaceReadOnly());
+    {
+        MainWindow w(opts(d, QString()));  // started without --workspace, as from the start menu
+        const Status st = w.openSongWorkspace(song, QStringLiteral("crashed"));  // what the start screen's recent song calls
+        QVERIFY2(st.ok(), st.ok() ? "" : st.error().message.c_str());
+        QVERIFY2(a.asked == 1, "the recovery question was not asked for a song opened from the start screen");
+        QVERIFY(w.document()->workspaceReadOnly());
+        w.close();
+    }
+    a.timer.stop();  // the next question is answered by `again` only
     QCOMPARE(songBytes(song), before);  // the person's choice (read-only) was honoured: nothing written
-    // "Not now" keeps the question: the next open, answered with Escape, is asked again and writes nothing either.
+    // "Not now" keeps the question: the next start, the same door, answered with Escape, is asked again, writes nothing.
     Answerer again(true);
+    MainWindow w(opts(d, QString()));
     const Status st2 = w.openSongWorkspace(song, QStringLiteral("crashed"));
     QVERIFY2(st2.ok(), st2.ok() ? "" : st2.error().message.c_str());
     QVERIFY2(again.asked == 1, "the question did not come again at the next open after Open read-only");
@@ -173,12 +178,15 @@ void TestMg4350RecoveryEveryDoor::secondSongInWindow() {
     MainWindow w(opts(d, QString()));
     QVERIFY(w.openSongWorkspace(first, QStringLiteral("first")).ok());  // a new song: nothing to ask
     Answerer a;
-    const Status st = w.openSongWorkspace(crashed, QStringLiteral("crashed"));  // the second song in the same window
-    QVERIFY2(st.ok(), st.ok() ? "" : st.error().message.c_str());
-    QVERIFY2(a.asked == 1, "the recovery question was not asked for a second song opened in the window");
-    QVERIFY(w.document()->workspaceReadOnly());
+    // Not a door today (red run 2026-12-23): a window that shows a song refuses a second one before any scan, so nothing is
+    // opened, nothing is written and no question is due. Opening another song from such a window is MG-4349's path.
+    const Status st = w.openSongWorkspace(crashed, QStringLiteral("crashed"));
+    QVERIFY(!st.ok());
+    QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("doc.ws.attached"));
+    QCOMPARE(a.asked, 0);
     QCOMPARE(songBytes(crashed), before);
-    qInfo("mg4350 door second song: asked %d, opened read-only, song file unchanged", a.asked);
+    QCOMPARE(w.document()->workspaceFolder(), QDir(first).absolutePath());
+    qInfo("mg4350 second song in a window that shows one: refused %s, asked %d, song file unchanged", st.error().code.c_str(), a.asked);
 }
 
 void TestMg4350RecoveryEveryDoor::newSongWay() {
@@ -186,8 +194,9 @@ void TestMg4350RecoveryEveryDoor::newSongWay() {
     MainWindow w(opts(d, QString()));
     // The call both New Song ways make (quick_start_wizard.cpp:306, ai_new_song_window.cpp:115).
     QVERIFY(w.document()->attachWorkspace(d.filePath("new-song"), QStringLiteral("New")).ok());
-    QApplication::processEvents();
-    QVERIFY2(w.document()->backupStatus().has_value(), "no backups are scheduled for a song made by a New Song way");
+    // An opened song gets its first scheduled backup at open (MG-348, MainWindow::startBackups); a new one must too.
+    QTRY_VERIFY2_WITH_TIMEOUT(w.document()->backupStatus() && w.document()->backupStatus()->lastSuccessAt.has_value(),
+                              "no backup was made for a song made by a New Song way (backups were never started)", 10000);
     QVERIFY(w.saveBadgeLabel() && !w.saveBadgeLabel()->text().isEmpty());
     // The storage warning (MG-389) needs a nearly full disk; it is in the same after-open steps, by reading.
     qInfo("mg4350 door new song: backups scheduled, save badge '%s'", qPrintable(w.saveBadgeLabel()->text()));

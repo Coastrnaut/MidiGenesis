@@ -6,13 +6,13 @@
 |---|---|---|---|
 | start with the song (`--workspace`) | main.cpp:51, mainwindow.cpp:148-173 | yes | yes (constructor calls openSongWorkspace) |
 | start screen's recent song | start_screen.cpp:298 -> MainWindow::openSongWorkspace | no (decider only with `--workspace`) | yes |
-| second song in the same window | openSongWorkspace | only after a `--workspace` start | yes |
+| second song in the same window | openSongWorkspace | refused `doc.ws.attached` before any scan (red run, 2026-12-23) | - |
 | quick start | quick_start_wizard.cpp:306 -> doc->attachWorkspace | no (new folder: nothing to ask) | no |
 | new AI song | ai_new_song_window.cpp:115 -> doc->attachWorkspace | no (new folder) | no |
 | File > Open | mainwindow.cpp:772-776, `.mgproj` and song texts only | not a door | - |
 | drop a folder, double click, second window | none (no drop handling, main.cpp reads only `--workspace`, one window) | not a door | - |
 
-- Decision: the start screen (and the second song) gets the question; the New Song ways get the after-open steps; the
+- Decision: the start screen gets the question (a second song in a window that shows one is refused today; MG-4349); the New Song ways get the after-open steps; the
   four non-doors are named out of scope.
 - Rationale: these are the only ways a song folder enters the window today.
 

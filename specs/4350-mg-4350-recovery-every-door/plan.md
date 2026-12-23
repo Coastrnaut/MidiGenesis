@@ -9,7 +9,7 @@ Three small moves, each in a function of its own.
 1. **One question for every door.** `MainWindow`'s constructor installs the MG-346 question (today inline at
    mainwindow.cpp:148-172, only when `workspaceDir` is set) through a new `installRecoveryQuestion()`, whenever
    `workspaceRecoveryPrompt` is on, before the start-up open. Every attach of that window's document then asks: the
-   start with the song, the start screen's recent song, a second song in the window, and the New Song ways (their folders
+   start with the song, the start screen's recent song, and the New Song ways (their folders
    are new and scan clean, so they are not asked).
 2. **One set of after-open steps for every door.** `StudioDocument::attachWorkspace` emits a new signal
    `workspaceAttached()` once at the end of a successful attach (after MG-4349's question and the MG-4049 busy guard,

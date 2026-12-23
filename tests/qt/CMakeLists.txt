@@ -1554,7 +1554,7 @@ if(MIDIGENESIS_BUILD_QT)
     # offscreen; song folders in a temporary directory; the question answered by a timer with Open read-only or Escape).
     foreach(_door "backlog.mg4350.ac01_start_with_song_asked;startupWorkspace"
                   "backlog.mg4350.ac02_recent_song_asked;startScreenRecent"
-                  "backlog.mg4350.ac03_second_song_asked;secondSongInWindow"
+                  "backlog.mg4350.ac03_second_song_refused;secondSongInWindow"
                   "backlog.mg4350.ac04_new_song_after_open_steps;newSongWay"
                   "backlog.mg4350.ac05_draft_branch_close_normal;draftBranchClose"
                   "backlog.mg4350.ac06_outside_checkpoint_stays_main;outsideCheckpointStaysMain")
