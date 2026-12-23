@@ -58,3 +58,6 @@ seed 20261204. None of the songs is in the sample.
 **Scripts** (in `C:/GIT/MidiGenesis-tmp/research-r/runs-46/`, first 12 digits of sha256): lib46.py afb2c1ed9157, run46.py
 8f92d471f6de, verdict.py 9d4d246a414e, fix46.py f4ed3ca187dd, draw.py c0b64f70349f, fuzz46.py e2bd47b27192, sample.json
 b0277ccfd997 (paths and full hashes of the songs), and the rule table beside this page d17e6b368a35.
+
+**Change after the start, 21:22 EST, before any value was read.** The step "one bar later" stopped at the first song, because
+controllers are stored as lists and the made-up songs had none. One line of lib46.py was corrected (now e38a86fc9fb0).
