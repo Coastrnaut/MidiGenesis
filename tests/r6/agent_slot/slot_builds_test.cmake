@@ -437,5 +437,22 @@ check("l MATCHES \"^kept .*not a build tree of this folder$\"" "what stayed of t
 builds(PROTECT=mine DELETE=ON)
 check("rc EQUAL 0 AND o MATCHES \"builds: 0 removed [(]0[.]0 GB[)]\"" "nothing to do is said in one line")
 
+# --- a file that can't be removed ---------------------------------------------------------------------------------------
+# Windows doesn't remove a file that a process has locked; other systems do, so the case is only for Windows.
+if(CMAKE_HOST_WIN32)
+    new_folder("${W}/stuck" merged 80)
+    file(WRITE "${W}/stuck/build/ninja/deep/held.txt" "in use")
+    file(WRITE "${W}/stuck/build/ninja/zz.txt" "free")
+    ready()
+    file(LOCK "${W}/stuck/build/ninja/deep/held.txt" GUARD PROCESS TIMEOUT 0)
+    builds(PROTECT=mine DELETE=ON)
+    line("${W}/stuck/build/ninja" l)
+    check("NOT rc EQUAL 0 AND l MATCHES \"^incomplete .* 1 entries could not be removed\"" "a file in use: the line and the exit code say so: ${l}")
+    check("NOT EXISTS \"${W}/stuck/build/ninja/zz.txt\" AND EXISTS \"${W}/stuck/build/ninja/CMakeCache.txt\"" "a file in use: the rest goes, and the tree is still known")
+    file(LOCK "${W}/stuck/build/ninja/deep/held.txt" RELEASE)
+    builds(PROTECT=mine DELETE=ON)
+    check("rc EQUAL 0 AND NOT EXISTS \"${W}/stuck/build/ninja\"" "a file in use: the next run takes the rest: ${o}")
+endif()
+
 git_in("${R}" worktree unlock "${W}/locked")
 finish(r6_agent_slot_builds)

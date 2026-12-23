@@ -44,7 +44,7 @@ path is ever committed. A box is ticked only with the test run named beside it.
 
 - [X] T010 [US2] Cases: the set removed equals the set listed; everything else has the same fingerprint; read-only files go too; a removal broken off halfway is finished by the next run; refusal while gate.lock is held; refusal while QUIET exists; nothing to do gives one line — the run of T001
 - [X] T011 [US2] cmake/idle_builds.cmake: removal with marker, entry by entry around protected names, refusals, exit codes — the run of T001
-- [ ] T012 Plants: each rule taken out of a copy of cmake/idle_builds.cmake in turn; for each one the test must fail in exactly the case of that rule; list of rule and case in converge.md
+- [X] T012 Plants: each rule taken out of a copy of cmake/idle_builds.cmake in turn; for each one the test must fail in exactly the case of that rule; list of rule and case in converge.md — 28 plants, 2026-12-23
 
 ## Phase 6: Polish
 
@@ -58,3 +58,8 @@ T001 before T004, T007, T008, T010. T002 before T003. T005 and T006 before T009,
 ## Implementation strategy
 
 Story 1 and story 3 together are the first useful step: a list that can be trusted. Deletion comes last.
+
+## Phase 7: Convergence
+
+- [X] T015 Case in tests/r6/agent_slot/slot_builds_test.cmake: a file that cannot be removed; the rest goes, the line names
+  the number left, the command ends with an error, and the next run takes the rest, per Edge Cases (partial) — 107 checks passed 2026-12-23
