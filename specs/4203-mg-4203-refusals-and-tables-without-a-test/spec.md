@@ -117,8 +117,8 @@ A person who adds or reads a governance test opens the table and sees that nothi
 
 ## Assumptions
 
-- **A person's way**: the walk has no screen and no command yet. MG-2498 left it to the studio window, and no ledger entry for that was found on
-  22 December 2026; this is reported to the lead. The tests therefore use the walk itself.
+- **A person's way**: the walk has no screen and no command yet. MG-2498 left it to the studio window, and MG-4231 is to bring a
+  window and a command (the lead's decision of 22 December 2026). The tests therefore use the walk itself.
 - What the program does is not changed: both refusals were there already. If a test shows otherwise, that is a fault to be reported and fixed here.
 - MG-2498 stays as recorded. Its amendment 001 adds the two refusals to its FR-006 and points here.
 - The programs that used to read the table stay in the source tree; they are not registered as tests. Removing them or the table is not part of this
