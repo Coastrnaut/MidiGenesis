@@ -43,6 +43,10 @@ void BoundaryCadencePanel::rebuild() {
         const QString what = l.label == "unknown" ? tr("unknown (%1)").arg(q(l.reason)) : tr("%1 (%2)").arg(q(l.label), q(l.subtype));
         list_->addItem(tr("Bar %1: end of %2%3: %4").arg(l.bar).arg(q(l.section)).arg(l.songEnd ? tr(" (song end)") : QString()).arg(what));
     }
+    // MG-3030 (US1/AC4): a song with notes and no section ends says why the list is empty and what to do; a song with
+    // no notes is the panel help line's no-notes case.
+    if (report_.labels.empty() && !doc_->comp().tracks.empty())
+        detail_->setPlainText(tr("No sections yet: add sections in the Section inspector."));
 }
 
 int BoundaryCadencePanel::rowCount() const { return static_cast<int>(report_.labels.size()); }

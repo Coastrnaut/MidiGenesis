@@ -9,6 +9,7 @@
 #include "mg_test_main.h"
 #include <QDockWidget>
 #include <QLineEdit>
+#include <QPlainTextEdit>
 #include <QStatusBar>
 #include <QTemporaryDir>
 #include <QTreeWidget>
@@ -196,6 +197,15 @@ private slots:
         }
         // Read only: nothing above changed the song.
         QCOMPARE(QString::fromStdString(toJson(w.document()->comp()).dump()), before);
+        // US1/AC4: the same notes without sections: the list is empty and the panel says what to do.
+        Composition bare = song();
+        bare.sections.clear();
+        w.document()->setComposition(bare, QStringLiteral("load"));
+        settle();
+        QCOMPARE(cadences->rowCount(), 0);
+        auto* detail = cadences->findChild<QPlainTextEdit*>("boundaryCadenceDetail");
+        QVERIFY(detail);
+        QCOMPARE(detail->toPlainText(), QStringLiteral("No sections yet: add sections in the Section inspector."));
     }
 
     // FR-007: a layout saved by a studio without the two docks opens with both hidden; the person can still show them.

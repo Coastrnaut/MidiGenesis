@@ -61,4 +61,4 @@ MVP = 3030b (the two docks), then 3030a (the check). About 3.5 h; split as propo
 
 ## Phase 5: Convergence
 
-- [ ] T012 Show "No sections yet: add sections in the Section inspector." in src/gui/boundary_cadence_panel.cpp when the song has notes but no section ends, and check it in tests/gui/test_studio_docks_mg3030.cpp per US1/AC4 (partial)
+- [X] T012 Show "No sections yet: add sections in the Section inspector." in src/gui/boundary_cadence_panel.cpp when the song has notes but no section ends, and check it in tests/gui/test_studio_docks_mg3030.cpp per US1/AC4 (partial) Done 2026-12-22 (the report is empty without sections, src/analysis/section_cadence readAll skips no section); its run waits for the combined build.
