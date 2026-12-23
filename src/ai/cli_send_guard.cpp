@@ -49,6 +49,11 @@ Status validateCliRouteSettings(const CliRouteSettings& s) {
     return Unit{};
 }
 
+std::string extraUsageText(const UsageReading& r) {
+    return r.extraUsageNote.empty() ? "Claude Code reported that this login is using extra usage, so further sends could cost money"
+                                    : "further sends could cost money: " + r.extraUsageNote;
+}
+
 Status validateUsageReading(const UsageReading& r) {
     auto pct = [](double v) { return v >= 0.0 && v <= 100.0; };
     if (!pct(r.fiveHourPercent) || !pct(r.weeklyPercent))
@@ -140,9 +145,7 @@ GuardDecision decideSend(const SendFacts& f) {
         return refuse("cli.calls.cap", "your call cap of " + std::to_string(*f.settings.personalCallCap) + " is reached; nothing was started");
     // MG-3929 FR-014/FR-017: extra usage stops Claude Code sends for the session, whatever the figures say.
     if (f.reading && f.reading->usingOverage) {
-        auto d = refuse("cli.usage.extra_usage",
-                        "Claude Code reported that this login is using extra usage, so further sends could cost money; "
-                        "Claude Code sends stop for this session");
+        auto d = refuse("cli.usage.extra_usage", extraUsageText(*f.reading) + "; Claude Code sends stop for this session");
         d.setsSessionStop = true;
         return d;
     }

@@ -688,7 +688,13 @@ void applyMarks(std::optional<mg::ai::SharedUsage>& s, const QString& path, std:
     if (!stop && !extra) return;
     if (!s) s = mg::ai::SharedUsage{};
     if (stop && !s->modelReplyStop) s->modelReplyStop = *stop;
-    if (extra && s->extraUsageAt == 0) s->extraUsageAt = extra->at > 0 ? extra->at : now;
+    if (extra && s->extraUsageAt == 0) {
+        s->extraUsageAt = extra->at > 0 ? extra->at : now;
+        if (extra->at <= 0)
+            s->extraUsageNote = "a note that this login is using extra usage stands in " + extraUsageMark(path).toStdString() +
+                                ", but its time cannot be read, so it counts for as long as the file is there; a person can look at "
+                                "the file and remove it once the login no longer uses extra usage";
+    }
 }
 // The login's shared file as it is now (nullopt: none, damaged, another schema or login).
 std::optional<mg::ai::SharedUsage> readShared(const QString& path, const std::string& key, std::int64_t at, int holdSeconds) {
@@ -912,7 +918,10 @@ Result<bool> CliStudioRoute::clearSuspectedStop() {
     QLockFile write(QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage-shared.lock")));
     write.setStaleLockTime(0);
     (void)write.tryLock(10 * 1000);
-    auto cur = readShared(path, key, now(), holdSeconds_);
+    // The file can have become unreadable since the first look, with a stop in it: then nothing is cleared, here or beside it.
+    const SharedRead known = readSharedKnown(path, key, now(), holdSeconds_);
+    if (known.unknown) return Error{ai::kUsageStateUnreadableCode, unreadableStateText(path, known.why) + "; no stop was cleared"};
+    auto cur = known.state;
     const bool marked = QFileInfo::exists(stopMark(path));
     if (marked && !QFile::remove(stopMark(path)))
         return Error{ai::kUsageStartUnwritableCode, "the folder stop could not be removed: " + stopMark(path).toStdString()};
@@ -984,7 +993,10 @@ std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string&
                 merged.status.clear();
             }
         }
-        if (got->usingOverage && merged.extraUsageAt == 0) merged.extraUsageAt = got->eventAt > 0 ? got->eventAt : at;
+        if (got->usingOverage && (merged.extraUsageAt == 0 || !merged.extraUsageNote.empty())) {
+            merged.extraUsageAt = got->eventAt > 0 ? got->eventAt : at;  // the reply's own time, not that of an unreadable note
+            merged.extraUsageNote.clear();
+        }
         // A five-hour rejection in this reply holds the login's shared reading too (the pause until the reset).
         if (got->fiveHourRejected) {
             if (!merged.reading) {
@@ -1008,6 +1020,7 @@ std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string&
     if (merged.extraUsageAt > 0) {  // never overruled by a percentage
         UsageReading x = merged.reading.value_or(UsageReading{});
         x.usingOverage = true;
+        x.extraUsageNote = merged.extraUsageNote;
         if (x.readAt <= 0) x.readAt = merged.extraUsageAt;
         if (x.source.empty()) x.source = ai::kUsageStreamSource;
         if (!merged.reading) x.fiveHourReported = false;
@@ -1228,6 +1241,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 UsageReading u = shared->reading.value_or(UsageReading{});
                 if (shared->extraUsageAt > 0) {
                     u.usingOverage = true;
+                    u.extraUsageNote = shared->extraUsageNote;
                     if (!shared->reading) {
                         u.readAt = shared->extraUsageAt;
                         u.source = ai::kUsageStreamSource;
@@ -1354,6 +1368,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 if (m.extraUsageAt > 0) {
                     UsageReading u = r.value();
                     u.usingOverage = true;
+                    u.extraUsageNote = m.extraUsageNote;
                     r = u;
                 }
             } else {

@@ -129,8 +129,7 @@ UsageCheck checkUsage(const std::optional<UsageReading>& j, const Arm& arm, std:
     UsageReading r = j.value_or(UsageReading{});
     // MG-3929 FR-014: extra usage (a reply's isUsingOverage) stops the run before anything else; no figure overrules it.
     if (j && r.usingOverage)
-        return {"stopped", "cli.usage.extra_usage",
-                "Claude Code reported that this login is using extra usage, so further sends could cost money; the run stops"};
+        return {"stopped", "cli.usage.extra_usage", extraUsageText(r) + "; the run stops"};
     if (!j || !validateUsageReading(r).ok())
         return {"paused", "factory.usage_unknown",
                 r.failureNote.empty()
@@ -1317,8 +1316,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 ++polls;
                 if (r && r->usingOverage) {  // MG-3929 FR-014: further sends could cost money; no figure overrules it
                     appendEvent(run, now(), "reset_poll", 0, 0, "paused", "extra_usage");
-                    return end("stopped", "cli.usage.extra_usage",
-                               "Claude Code reported that this login is using extra usage, so further sends could cost money; the run stops");
+                    return end("stopped", "cli.usage.extra_usage", extraUsageText(*r) + "; the run stops");
                 }
                 if (!r || !validateUsageReading(*r).ok()) {
                     appendEvent(run, now(), "reset_poll", 0, 0, "paused", "no_reading");
