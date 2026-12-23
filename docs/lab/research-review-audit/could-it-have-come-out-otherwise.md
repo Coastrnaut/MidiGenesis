@@ -123,21 +123,21 @@ NEW: - E04's positives come from the project's own planting library. All 28 kind
 
 ```text
 OLD: register collisions gained none.
-NEW: register collisions gained none, and could not: that fault moves notes by whole octaves, and the only metric of the critic that counts for it ignores octaves. The critic still beat the random locator in that class (by 0.113, exploratory), so the comparison with the random locator does not by itself show that the fault was found. Compared with the song before the fault, the critic names the planted places more often in 18 songs and less often in none (exploratory). In 115 of the 283 pairs critic and random locator had to score the same.
+NEW: register collisions gained none, and hardly could: that fault moves notes by whole octaves, and the only metric of the critic that counts for it ignores octaves, except where two notes land on the same pitch. The critic still beat the random locator in that class (by 0.113, exploratory), so the comparison with the random locator does not by itself show that the fault was found. Compared with the song before the fault, the critic names the planted places more often in 18 songs and less often in none (exploratory). In 115 of the 283 pairs critic and random locator had to score the same.
 ```
 
 **5. E47, `technical-report.md`**
 
 ```text
 OLD: and in 163 before the fault.
-NEW: and in 163 before the fault; register collisions (46 pairs) are invisible to the critic's metrics, yet it beats the random locator there by 0.113; in 115 pairs both had to score the same; compared with the song before the fault, the planted places are named more often in 18 songs and less often in none (exploratory).
+NEW: and in 163 before the fault; register collisions (46 pairs) are almost invisible to the critic's metrics (whole octaves), yet it beats the random locator there by 0.113; in 115 pairs both had to score the same; compared with the song before the fault, the planted places are named more often in 18 songs and less often in none (exploratory).
 ```
 
 **6. E47, `experiments.md`**
 
 ```text
 OLD: those logs were not read (deviation 31).
-NEW: those logs were not read (deviation 31). Its six metrics cannot see the planted register collisions (whole octaves), so 46 of the 283 pairs cannot show that a fault was found (2026-12-23).
+NEW: those logs were not read (deviation 31). Its six metrics hardly react to the planted register collisions (whole octaves), so 46 of the 283 pairs say little about finding a fault (2026-12-23).
 ```
 
 **7. E08, `manuscript.md`**
@@ -280,3 +280,15 @@ E43 and E63 are sealed and left out.
 - E01, E07, E09, E17, E29, E39 and the entries of section 2.3 were taken from the papers and the earlier pages, not counted again.
 - The analysis code was read on `main`. For the six entries it differs from the code of the runs only in two comment lines per file (compared).
 - `mgchart-manuscript.md` was not searched.
+
+## Second reading by the research lead (2026-12-23, 06:56 EST)
+
+Counted again from the recorded files with my own short script, or read in the code of the runs:
+
+- **E04:** the second detector finds 96, 96, 94, 0, 96, 96 and 96 copies, 574 in all, and none of the inner-voice kind. Confirmed.
+- **E08:** 595 kills. The way early and late kills are told apart is sound: the version found afterwards is looked up among those accepted before. The counts 203 and 163 are the helper's.
+- **E10:** 72 of 72 song files are the same bytes with the guard on and off. Confirmed.
+- **E47, corrected:** "cannot see" was too strong. The dissonance count leaves out two notes on the same pitch (`analysis.cpp` at 3190b5597e). An octave move that lands on another note's pitch can therefore change the value a little. The three sentences now say "hardly". Sections 1 and 2 above are to be read that way.
+- That all 28 kinds of planted copy in E04 lie inside the finder's tolerances was not checked a second time.
+
+All 20 pairs are applied. No registered outcome was changed.
