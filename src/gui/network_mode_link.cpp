@@ -3,6 +3,8 @@
 
 #include <QApplication>
 #include <QComboBox>
+#include <QCoreApplication>
+#include <QEvent>
 #include <QDialog>
 #include <QPointer>
 #include <QScrollArea>
@@ -37,8 +39,11 @@ void bringForward(MainWindow* studio) {
             if (tabs) tabs->setCurrentWidget(child);
             else pages->setCurrentWidget(child);
         }
-        if (auto* scroll = qobject_cast<QScrollArea*>(p)) scroll->ensureWidgetVisible(list);
     }
+    // The page just brought forward is laid out first; before that its scroll areas do not know where the list is.
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+    for (QWidget* p = list->parentWidget(); p; p = p->parentWidget())
+        if (auto* scroll = qobject_cast<QScrollArea*>(p)) scroll->ensureWidgetVisible(list);
     list->window()->raise();
     list->window()->activateWindow();
     list->setFocus(Qt::OtherFocusReason);
