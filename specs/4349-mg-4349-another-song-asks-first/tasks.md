@@ -17,53 +17,54 @@
 
 ## Phase 2: The door (all stories need it)
 
-- [ ] T002 Add the question hook, `askForOtherSong()` and its use in `load` and `attachWorkspace`, and the journal rule in src/gui/document.h and src/gui/document.cpp
-- [ ] T003 Add `askBeforeOtherSong` (true words, asked again when the song changed, codes of the contract) and set the hook in
+- [X] T002 Add the question hook, `askForOtherSong()` and its use in `load` and `attachWorkspace`, and the journal rule in src/gui/document.h and src/gui/document.cpp
+- [X] T003 Add `askBeforeOtherSong` (true words, asked again when the song changed, codes of the contract) and set the hook in
   src/gui/mainwindow.h and src/gui/mainwindow.cpp; `askAboutUnsavedSong` keeps code and words for Import MIDI and song texts
 
 ## Phase 3: User Story 1 - Cancel keeps my song (P1)
 
 **Goal**: on every way, Cancel leaves everything as it was. **Independent test**: slot cancelKeepsTheSong.
 
-- [ ] T004 [US1] `openProject` and `openLibraryEntry` say that nothing was opened; the bundle asks, in src/gui/mainwindow.cpp
-- [ ] T005 [P] [US1] The cancelled recent song in src/gui/start_screen.cpp
-- [ ] T006 [P] [US1] No folder before the question, the draft kept, in src/gui/quick_start_wizard.cpp
-- [ ] T007 [US1] Tests in tests/gui/test_other_song_asks.cpp: no question for a saved song, Escape and default button, the question
+- [X] T004 [US1] `openProject` and `openLibraryEntry` say that nothing was opened; the bundle asks, in src/gui/mainwindow.cpp
+- [X] T005 [P] [US1] The cancelled recent song in src/gui/start_screen.cpp
+- [X] T006 [P] [US1] No folder before the question, the draft kept, in src/gui/quick_start_wizard.cpp
+- [X] T007 [US1] Tests in tests/gui/test_other_song_asks.cpp: no question for a saved song, Escape and default button, the question
   asked again when the song changes (FR-006, FR-007, FR-008), no folder after Cancel in New song... (FR-013)
 
 ## Phase 4: User Story 2 - Save first, then go on (P1)
 
 **Goal**: the file holds the song before the other one is shown. **Independent test**: slots saveStoresTheSongFirst, failedSaveStopsTheWay.
 
-- [ ] T008 [US2] Tests in tests/gui/test_other_song_asks.cpp for the 8 ways: Save with a good file, a file that cannot be written, no
+- [X] T008 [US2] Tests in tests/gui/test_other_song_asks.cpp for the 8 ways: Save with a good file, a file that cannot be written, no
   file chosen, a song that changes while the file is chosen
 
 ## Phase 5: User Story 4 - A paid AI song is not lost by the question (P1)
 
 **Goal**: the AI's song is on disk before the question. **Independent test**: slot keptAiSongCanBeOpened.
 
-- [ ] T009 [US4] `StudioDocument::writeSongFolder` in src/gui/document.h and src/gui/document.cpp; `storeChartSong` writes with it, then opens; `StoredSong`, signal `songKept` in
+- [X] T009 [US4] `StudioDocument::writeSongFolder` in src/gui/document.h and src/gui/document.cpp; `storeChartSong` writes with it, then opens; `StoredSong`, signal `songKept` in
   src/gui/ai_new_song_window.h and src/gui/ai_new_song_window.cpp
-- [ ] T010 [US4] Recent songs, status bar and notice for a kept song, both AI ways, in src/gui/studio_shell.h and src/gui/studio_shell.cpp
-- [ ] T011 [US4] Tests in tests/gui/test_other_song_asks.cpp: after Cancel the folder holds every note of the reply and names the model, the
+- [X] T010 [US4] Recent songs, status bar and notice for a kept song, both AI ways, in src/gui/studio_shell.h and src/gui/studio_shell.cpp
+- [X] T011 [US4] Tests in tests/gui/test_other_song_asks.cpp: after Cancel the folder holds every note of the reply and names the model, the
   recent songs list it and it opens; a folder that cannot be made asks nothing and keeps the reply
 
 ## Phase 6: User Story 3 - Discard tells the truth (P2)
 
 **Goal**: what the question says about Undo is what Undo does. **Independent test**: slot discardSaysTheTruth.
 
-- [ ] T012 [US3] Tests in tests/gui/test_other_song_asks.cpp for the 8 ways and Import MIDI: words, Undo, journal after Discard; another
+- [X] T012 [US3] Tests in tests/gui/test_other_song_asks.cpp for the 8 ways and Import MIDI: words, Undo, journal after Discard; another
   window's journal stays; a folder that cannot be opened after Discard leaves the song
 
 ## Phase 7: Folder song, guide, proof
 
-- [ ] T013 `load` in a song folder uses `loadSong` in src/gui/document.cpp (FR-009; tests from T001)
-- [ ] T014 [P] Guide: docs/guides/quickstart.md and docs/guides/troubleshooting.md (FR-014)
-- [ ] T015 Register backlog.mg_4349.ac01 to ac05 in tests/qt/CMakeLists.txt
+- [X] T013 `load` in a song folder uses `loadSong` in src/gui/document.cpp (FR-009; tests from T001)
+- [X] T014 [P] Guide: docs/guides/quickstart.md and docs/guides/troubleshooting.md (FR-014)
+- [X] T015 Register backlog.mg_4349.ac01 to ac05 in tests/qt/CMakeLists.txt
 - [ ] T016 Targeted run: the new test, every test that opens a song in a window, and the CLI and MCP suites are not touched; log named here
-- [ ] T017 Planted faults, each as a patch and each shown red: today's `load` without the door; `attachWorkspace` without the door; the
+- [X] T017 Planted faults, each as a patch and each shown red: today's `load` without the door; `attachWorkspace` without the door; the
   words always promising Undo; the save result ignored; the AI's song stored after the question; the journal cleared on Cancel; the
-  bundle not asking; the answer used for a changed song; the folder song by `commitEdit`
+  bundle not asking; the answer used for a changed song; the folder song by `commitEdit`; another window's
+  journal deleted; the journal kept after Discard. Done 08:18 to 08:33: 11 of 11 red (10-plants.log, plant-<name>.log)
 - [ ] T018 Converge table in specs/4349-mg-4349-another-song-asks-first/converge.md
 
 ## Dependencies

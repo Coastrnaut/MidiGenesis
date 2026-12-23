@@ -592,7 +592,10 @@ private slots:
         QVERIFY(s.ready);
         bool storedBefore = false;
         Answers answers(QMessageBox::Cancel);
-        answers.whileAsked = [&](int) { storedBefore = s.newFolders().size() == 1; };
+        answers.whileAsked = [&](int) {
+            const QStringList made = s.newFolders();
+            storedBefore = made.size() == 1 && QFileInfo::exists(QDir(s.songs.filePath(made.front())).filePath(ws::kDatabaseFileName));
+        };
         QCOMPARE(s.go(way), QString());
         QCOMPARE(answers.asked, 1);
         QVERIFY2(storedBefore, "the paid song was not stored when the question came");
