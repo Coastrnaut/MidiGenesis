@@ -120,7 +120,7 @@ A person sends, revokes, changes their mind, says yes in the question of the nex
 - **FR-005**: In the window where the person revoked, no request on any way covered MUST go out without a new yes, whether or not the withdrawal could be stored.
 - **FR-006**: No message MUST show a key, an account name or a full folder path.
 - **FR-007**: A running request on a way covered MUST be stopped at once, and never sent again. A whole answer that had arrived MUST be kept, as today for Cancel. A song
-  batch MUST end before its next song. The message MUST say that the stopped request may be charged.
+  batch MUST end before its next song; the song it is making is finished and kept. The message MUST say that the stopped request may be charged.
 - **FR-008**: A connection that was kept from before the withdrawal MUST never send again. After a new yes the next request MUST go through a new connection and MUST be
   answered without a restart, a changed setting or a second yes.
 - **FR-009**: A new yes MUST NOT start work again that was refused or stopped.
@@ -128,9 +128,8 @@ A person sends, revokes, changes their mind, says yes in the question of the nex
 - **FR-011**: No consent question changes its words.
 - **FR-012**: The guides MUST name what Revoke all covers, what happens when it cannot be stored, and that a new yes works at once.
 - **FR-013**: The tests MUST contact no provider and start no real Claude Code.
-
 - **FR-014**: When a paid batch is open at the provider, the message after **Revoke all** and **Revoke consent** MUST say so and that its answers can still be asked for.
-  **Ask for the results** and **Stop the batch** MUST ask the consent question first when there is no consent; after a no nothing is contacted and the batch stays open.
+  **Get the batch results** and **Stop the batch** MUST ask the consent question first when there is no consent; after a no nothing is contacted and the batch stays open.
 
 ### Key Entities
 
@@ -146,7 +145,7 @@ A person sends, revokes, changes their mind, says yes in the question of the nex
 - **SC-002**: With a withdrawal that cannot be stored, 3 of 3 buttons say so, and 0 requests leave the window without a new yes.
 - **SC-003**: Send, revoke, yes, send gives the second answer on 3 of 3 surfaces that keep a connection; with a no instead of the yes 0 requests are sent.
 - **SC-004**: The session's counts after the second answer are those of both requests together.
-- **SC-005**: After Revoke, a yes in the question of **Ask for the results** brings the answers of an open batch; 0 paid answers become unreachable.
+- **SC-005**: After Revoke, a yes in the question of **Get the batch results** brings the answers of an open batch; 0 paid answers become unreachable.
 - **SC-006**: 0 changed words in the consent questions.
 
 ## Assumptions
