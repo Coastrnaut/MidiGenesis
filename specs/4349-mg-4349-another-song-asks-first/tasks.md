@@ -10,8 +10,10 @@
 
 ## Phase 1: Reproduction on unchanged product code
 
-- [ ] T001 Write tests/gui/test_other_song_asks.cpp with the 8 ways of FR-001, answered with Cancel, and the two folder-song cases of
-  FR-009; build it on the unchanged code and keep the red log; a way that does not lose the song is taken out of spec.md
+- [X] T001 Write tests/gui/test_other_song_asks.cpp with the 8 ways of FR-001, answered with Cancel, and the two folder-song cases of
+  FR-009; build it on the unchanged code and keep the red log; a way that does not lose the song is taken out of spec.md. Done 2026-12-23
+  07:32: 8 of 8 ways replaced the song with 0 questions, 40 of 55 results red, and a folder song showed the project although it was not
+  stored; log 03-red-unchanged.log (src as in 88736bf494 but for the schema repair 4a6814ace5, without which no window starts)
 
 ## Phase 2: The door (all stories need it)
 
