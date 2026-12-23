@@ -831,6 +831,9 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `contextActionOpenApprovals` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 opens the AI composer Approvals tab |
 | `contextActionClose` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 closes the dialog |
 | `contextActionStatus` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 outcome in words |
+| `contextActionProgress` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-4443 how many of the alternatives have ended; shown while a model is asked |
+| `contextActionElapsed` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-4443 time since the action started; shown while a model is asked |
+| `contextActionCancel` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-4443 ends the request and sends no further one; shown while a model is asked |
 | `aiActivityButton` | control | Status bar (permanent, right) | Global | Both | Always visible in the status bar | 0 | MG-595 summary of AI work ('AI: idle', 'AI: 1 working, 2 to approve'); one click opens the AI activity view |
 | `dockAiActivity` | control | AI activity dock, Studio 2.0 shell (right area; placement decided by MG-584) | Global | Both | Status bar > AI activity button | 1 | MG-595 AI activity dock, hidden until opened |
 | `aiActivityView` | control | AI activity dock (right area; placement decided by MG-584) | Global | Both | Status bar > AI activity button | 1 | MG-595 what the AI is doing now, from durable records only |
