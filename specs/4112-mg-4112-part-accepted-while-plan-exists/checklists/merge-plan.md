@@ -8,41 +8,41 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are all ways of accepting a part alternative named (proposal acceptance, branch merge, studio promotion)? [Completeness, Spec §FR-002]
-- [ ] CHK002 - Is "the plan of a side" defined independently of its attached or detached state? [Completeness, Spec §Key Entities]
-- [ ] CHK003 - Is the condition for a plan conflict stated in terms of base, current and incoming sides? [Completeness, Spec §FR-001]
-- [ ] CHK004 - Is the merged version's plan state after an accepted part specified (detached with a reason when the music changed)? [Completeness, Spec §FR-003]
-- [ ] CHK005 - Is the proposal's state after the acceptance specified? [Completeness, Spec §FR-005]
+- [x] CHK001 - Are all ways of accepting a part alternative named (proposal acceptance, branch merge, studio promotion)? [Completeness, Spec §FR-002]
+- [x] CHK002 - Is "the plan of a side" defined independently of its attached or detached state? [Completeness, Spec §Key Entities]
+- [x] CHK003 - Is the condition for a plan conflict stated in terms of base, current and incoming sides? [Completeness, Spec §FR-001]
+- [x] CHK004 - Is the merged version's plan state after an accepted part specified (detached with a reason when the music changed)? [Completeness, Spec §FR-003]
+- [x] CHK005 - Is the proposal's state after the acceptance specified? [Completeness, Spec §FR-005]
 
 ## Requirement Clarity
 
-- [ ] CHK006 - Is "the plan really changed" defined (a different plan, or the plan added or removed)? [Clarity, Spec §FR-001]
-- [ ] CHK007 - Is the plan question named by what it offers (the target keeps its plan, the one answer)? [Clarity, Spec §FR-004, Clarifications]
-- [ ] CHK008 - Is "import a plan" tied to a concrete starting state (the current version has its plan attached)? [Clarity, Spec §Assumptions]
+- [x] CHK006 - Is "the plan really changed" defined (a different plan, or the plan added or removed)? [Clarity, Spec §FR-001]
+- [x] CHK007 - Is the plan question named by what it offers (the target keeps its plan, the one answer)? [Clarity, Spec §FR-004, Clarifications]
+- [x] CHK008 - Is "import a plan" tied to a concrete starting state (the current version has its plan attached)? [Clarity, Spec §Assumptions]
 
 ## Requirement Consistency
 
-- [ ] CHK009 - Is the rule "plans are never merged" consistent with accepting a part whose plan is only detached? [Consistency, Spec §FR-001, §FR-004]
-- [ ] CHK010 - Does the contract's case list agree with the spec's edge cases and the research case table? [Consistency, Contract, Research R4]
-- [ ] CHK011 - Is the merged state rule consistent with MG-4053's rule (same music stays attached)? [Consistency, Spec §Edge Cases, §FR-003]
+- [x] CHK009 - Is the rule "plans are never merged" consistent with accepting a part whose plan is only detached? [Consistency, Spec §FR-001, §FR-004]
+- [x] CHK010 - Does the contract's case list agree with the spec's edge cases and the research case table? [Consistency, Contract, Research R4]
+- [x] CHK011 - Is the merged state rule consistent with MG-4053's rule (same music stays attached)? [Consistency, Spec §Edge Cases, §FR-003]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 - Are SC-001..SC-004 countable without reading code (ways accepted, questions asked, reads, lists, conflicts)? [Measurability, Spec §SC]
-- [ ] CHK013 - Is the planted fault named and tied to an acceptance test that must fail with it? [Acceptance, Spec §FR-007, Quickstart]
+- [x] CHK012 - Are SC-001..SC-004 countable without reading code (ways accepted, questions asked, reads, lists, conflicts)? [Measurability, Spec §SC]
+- [x] CHK013 - Is the planted fault named and tied to an acceptance test that must fail with it? [Acceptance, Spec §FR-007, Quickstart]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 - Are the incoming-only, both-sides and plan-removed changes all covered as conflicts? [Coverage, Spec §US2, §Edge Cases]
-- [ ] CHK015 - Is the case "current compiled another plan, incoming only detached its starting plan" covered? [Edge Case, Spec §Clarifications]
-- [ ] CHK016 - Are locked material and a stale reviewed head covered as refusals? [Coverage, Spec §FR-006]
-- [ ] CHK017 - Is a dry run's behaviour specified? [Coverage, Spec §Clarifications, §Edge Cases]
-- [ ] CHK018 - Is the existing workaround answer's behaviour after the change stated? [Edge Case, Spec §Edge Cases]
+- [x] CHK014 - Are the incoming-only, both-sides and plan-removed changes all covered as conflicts? [Coverage, Spec §US2, §Edge Cases]
+- [x] CHK015 - Is the case "current compiled another plan, incoming only detached its starting plan" covered? [Edge Case, Spec §Clarifications]
+- [x] CHK016 - Are locked material and a stale reviewed head covered as refusals? [Coverage, Spec §FR-006]
+- [x] CHK017 - Is a dry run's behaviour specified? [Coverage, Spec §Clarifications, §Edge Cases]
+- [x] CHK018 - Is the existing workaround answer's behaviour after the change stated? [Edge Case, Spec §Edge Cases]
 
 ## Non-Functional, Dependencies and Assumptions
 
-- [ ] CHK019 - Are the person's-way tests described as the command line in process and the studio window offscreen, with no provider and no network? [Non-functional, Spec §FR-007]
-- [ ] CHK020 - Are the dependency (MG-4053) and "new songs only, no migration" stated? [Dependency, Spec §Input, §Assumptions]
+- [x] CHK019 - Are the person's-way tests described as the command line in process and the studio window offscreen, with no provider and no network? [Non-functional, Spec §FR-007]
+- [x] CHK020 - Are the dependency (MG-4053) and "new songs only, no migration" stated? [Dependency, Spec §Input, §Assumptions]
 
 ## Notes
 

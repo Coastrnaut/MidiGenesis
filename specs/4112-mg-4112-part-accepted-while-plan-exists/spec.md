@@ -104,8 +104,8 @@ After the acceptance of User Story 1, the list of proposals shows that proposal 
 - **FR-003**: After that acceptance the song's plan MUST be shown as detached with a reason when the accepted music differs
   from the current music, following MG-4053's rule.
 - **FR-004**: Plans MUST still never be merged: a real plan change on the incoming side (with or without a change on the
-  current side) MUST stay a plan conflict with its question (the target keeps its own plan, answer plan=keep_current), and
-  the target MUST keep its own plan.
+  current side) MUST stay a plan conflict with its question, whose only answer is that the target keeps its own plan
+  (plan=keep_current); nothing is written until it is answered.
 - **FR-005**: The accepted proposal MUST be listed as accepted, not as staged.
 - **FR-006**: Locked material and stale bases MUST still be refused as today.
 - **FR-007**: The acceptance test MUST go the person's way: the studio command line run in process and the studio window
