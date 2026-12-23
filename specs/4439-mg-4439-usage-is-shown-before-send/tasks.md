@@ -54,11 +54,11 @@ None.
 ## Phase 6: Polish
 
 - [ ] T016 Planted fault `planted-4439-send-on-own-reading.patch` (a press sends on what it just read): exactly T004, T005, T007, T008 (test_cli_send_preview.cpp) and T011 fail, src/gui/cli_send_preview.cpp
-- [ ] T017 Planted fault `planted-4439-send-is-on-while-reading.patch`: exactly T003 fails, src/gui/cli_send_preview.cpp
-- [ ] T018 Planted fault `planted-4439-read-before-consent.patch`: exactly T004 fails, src/gui/cli_send_preview.cpp
+- [ ] T017 Planted fault `planted-4439-send-is-on-while-reading.patch`: exactly T003, T006, T007 and T011 fail (each waits for Send), src/gui/cli_send_preview.cpp
+- [ ] T018 Planted fault `planted-4439-read-before-consent.patch`: exactly T004, T007 and two older tests that open the window without a consent fail: `questionSaysWhereAnswersAre` (test_verb_reply_kept) and `refusalLeadsToSetting` (test_local_only_stops_claude_code), src/gui/cli_send_preview.cpp
 - [ ] T019 Planted fault `planted-4439-failure-not-named.patch`: exactly T011 fails, src/gui/cli_send_preview.cpp
 - [ ] T020 Planted fault `planted-4439-close-does-not-stop.patch`: exactly T013 fails, src/gui/cli_send_preview.cpp
-- [ ] T021 Planted fault `planted-4439-late-result-wins.patch`: exactly T014 fails, src/gui/cli_send_preview.cpp
+- [ ] T021 Planted fault `planted-4439-late-result-wins.patch`: exactly T014 and `weeklyStopRefusalAsTheOwnerClicks` (test_proof_d_cases) fail, src/gui/cli_send_preview.cpp
 - [ ] T022 Planted fault `planted-4439-missing-figure-is-zero.patch`: exactly T006 fails, src/gui/cli_send_preview.cpp
 - [ ] T023 Planted fault `planted-4439-stop-counts-as-failure.patch`: exactly T001 (the running reading) fails, src/qt/cli_studio_route.cpp
 - [ ] T024 Planted fault `planted-4439-wait-not-stopped.patch`: exactly T001 (the wait for a turn) fails, src/qt/cli_studio_route.cpp

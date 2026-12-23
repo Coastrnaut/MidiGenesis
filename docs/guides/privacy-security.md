@@ -159,11 +159,11 @@ Claude API or the local server that you set up.
 **What is sent.** The instructions and the song text of the action you chose. Before every send a window shows exactly this
 text, after file paths, e-mail addresses, keys and your Windows user and computer names were replaced. It also shows the
 calls left and your five-hour and weekly usage. Nothing goes out until you press **Send**; **Cancel** is the default. The
-window asks Claude Code for your usage when it opens. This can take a few minutes, and **Send** waits for it. Before you gave
-your consent for a song nothing is asked: press **Send**, answer the question, look at your usage and press **Send** again. If
-your usage can't be read, the window says why and nothing is sent. You can also type both figures in from Claude Code.
-Claude Code sends the text to Anthropic over its own connection. MidiGenesis never reads the sign-in of Claude Code. Its own tools are switched off for
-these calls, and it is told not to save the session. What Anthropic keeps follows from your agreement with Anthropic.
+window asks Claude Code for your usage when it opens. This can take a few minutes, and **Send** waits for it. Before you have
+given your consent for a song, Claude Code is not started: press **Send**, answer the question, look at your usage and press
+**Send** again. If your usage can't be read, the window says why and nothing is sent. You can also type both figures in from
+Claude Code. Claude Code sends the text to Anthropic over its own connection. MidiGenesis never reads the sign-in of Claude
+Code. Its own tools are switched off for these calls, and it is told not to save the session. What Anthropic keeps follows from your agreement with Anthropic.
 
 **Your consent.** Before the first send for a song you are asked once. The question also says where the answers are stored
 and that the song can contain parts of them (**What is kept** below). Your consent holds for this song, this version of Claude
