@@ -136,6 +136,12 @@ set_tests_properties(cli.mg4194.key_signature PROPERTIES TIMEOUT 120 PASS_REGULA
 add_test(NAME cli.mg4195.muted_part COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4195_muted_part_cli" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mg4195_muted_part_cli.cmake")
 set_tests_properties(cli.mg4195.muted_part PROPERTIES TIMEOUT 180 PASS_REGULAR_EXPRESSION "mg4195_muted_part_cli: OK")
+# MG-4292: midigenesis_ws export and mgl compile --out name each muted part they write; the files do not change.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.mg4292.muted_part COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+             "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4292_muted_part_cli" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mg4292_muted_part_cli.cmake")
+    set_tests_properties(cli.mg4292.muted_part PROPERTIES TIMEOUT 180 PASS_REGULAR_EXPRESSION "mg4292_muted_part_cli: OK")
+endif()
 # MG-1520: missing folders of --dir are made; a refused export leaves none behind.
 add_test(NAME cli.midi_export.creates_folders COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/midi_export_creates_folders"
