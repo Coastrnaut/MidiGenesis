@@ -45,7 +45,7 @@ have one change these cases use: MG-1048 (3c6f3f6cc2, 2026-12-10) made the limit
 none or all cases succeed, in C++ and in Python. A third side, `oldstats`, was added for this: the old analysis with today's
 `stats.py`. The Python bootstraps were also made resumable; they draw the same resamples.
 
-## 2. Result (runs 04:24 to @END@ EST)
+## 2. Result (runs 04:24 to 05:14 EST)
 
 **All five cases ran in full. The port is faithful in all five.** In E17, E44 and E50 every value is the same double and every file
 the same bytes. In E04 and E51 only limits of the Wilson interval differ, in the last digit, because of one known later
@@ -66,7 +66,7 @@ The exclusions, the check lines and the list of calls were equal in every case.
 **The first step that differs (E04, E51).** `wilson()` in the statistics file. When all cases succeed the old code gives
 0.9999999999999999 as the upper limit, and when none succeed it can give 3.5e-18 as the lower one. MG-1048 set them to exactly 1 and 0
 in both languages on 2026-12-10, after the frozen build. Test: the old analysis with today's `stats.py` against C++. E51: 756 of 756
-equal, files equal. E51, whole split: 1,022 of 1,022, files equal. E04: @E04NOW@.
+equal, files equal. E51, whole split: 1,022 of 1,022, files equal. E04: 500 of 500, file equal.
 
 **The planted differences were all reported** (values that differ in the result): E04 25, E17 14, E17 seam table 3, E44 17, E50 16,
 E51 10. *My first E17 plant did not show in the result:* it hit main-04, which is outside the scored songs. I moved it to a scored
