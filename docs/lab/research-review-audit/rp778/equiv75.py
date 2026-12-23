@@ -1,13 +1,14 @@
 """RP-778 (MG-1903 AC-1): old Python analysis against the C++ analysis on five cases that were only checked on small sets.
 
-  python -I equiv75.py run CASE SIDE     CASE e04|e17|e44|e50|e51, SIDE old|new|plant|warm; exit 75 = time slice used, run again
+  python -I equiv75.py run CASE SIDE     CASE e04|e17|e44|e50|e51|e51d, SIDE old|new|plant|warm|oldstats; exit 75 = time slice used, run again
   python -I equiv75.py compare CASE      old against new, and old against plant (which must differ)
   python -I equiv75.py seam              E17: old Python records, C++ records and `studio lab seam-table`
   python -I equiv75.py repeat CASE N     N cached real calls made again: is the studio deterministic?
 
 Both sides read the same replies. A real call is made once and kept in cache/ (key: arguments and the bytes of the
 input files); the side that comes second gets the kept bytes, and a call only one side makes shows up as a new call.
-SIDE plant is the new side with one reply changed: the comparison must report it. Everything is written under chk-r75.
+SIDE plant is the new side with one reply changed: the comparison must report it. SIDE oldstats is the old analysis with
+today's stats.py. Everything is written under chk-r75.
 """
 import hashlib
 import importlib.util
@@ -33,7 +34,7 @@ DEV_SONGS = [f"tests/fixtures/mgl/genres/{g}.mgl" for g in GENRES] + [f"tests/fi
 SONGS = "tests/fixtures/r6/main/songs"
 SEED5 = [20261203, 20261204, 20261205, 20261206, 20261207]
 FILES = {"e04": ["cases.json"], "e17": ["raw.json"], "e44": ["realisations.json", "matrix.json"],
-         "e50": ["items.json", "per-code.json", "raw.json"], "e51": ["per-rule.json", "disagreements.json"]}
+         "e50": ["items.json", "per-code.json", "raw.json"], "e51": ["per-rule.json", "disagreements.json"], "e51d": ["per-rule.json", "disagreements.json"]}
 OUTPUT_FLAGS = ("--out", "--labels-out")
 
 
@@ -85,6 +86,12 @@ def make_root(case):
         for rel in ("tests/r6/mgl/taxonomy/taxonomy.json", "src/mgl/repair_turn.cpp",
                     "include/midigenesis/mgl/repair_turn.h"):
             put(root, rel)
+    elif case == "e51d":  # beyond the five cases: the whole development split and nine songs, real replies
+        for p in sorted((REPO / "tests/r6/theory/fixtures/dev").iterdir()):
+            put(root, f"tests/r6/theory/fixtures/dev/{p.name}")
+        put(root, "tests/r6/theory/fixtures/manifest.json")
+        for i, s in enumerate(DEV_SONGS):
+            put(root, f"{SONGS}/main-{i + 1:02d}.mgl", s)
     elif case == "e51":
         dev = "tests/r6/theory/fixtures/dev"
         put(root, "tests/r6/theory/fixtures/manifest.json")
@@ -203,7 +210,7 @@ def planted(case):
         if v and v[0]["rule_id"] == ALL_YES:
             v.pop(0)
             return True
-    return {"e04": e04, "e17": e17, "e44": e44, "e50": e50, "e51": e51}[case]
+    return {"e04": e04, "e17": e17, "e44": e44, "e50": e50, "e51": e51, "e51d": e51}[case]
 
 
 # ------------------------------------------------------------------------------------------------ the context
@@ -298,7 +305,7 @@ class Ctx:
             self.plant, data = None, json.dumps(env).encode()
         self.calls += 1
         self.argv.append([self.norm(a) for a in args])
-        if self.side != "old":
+        if self.side in ("new", "plant"):
             rel = f"recorded/call-{self.calls:04d}.json"
             (self.out_dir / rel).write_bytes(data)
             self.lines.append(json.dumps({"run_id": self.run_id, "call": self.calls, "seq": self.calls, "path": rel,
@@ -356,7 +363,8 @@ class Ctx:
 
 
 # Settings that differ from the registered ones; the old side gets the same values. Resamples stay at 10,000.
-OVERRIDES = {"e51": {"SPLIT": "dev", "SONGS": ["main-01", "main-02"], "SONG_SEEDS": [20261203]}}
+OVERRIDES = {"e51": {"SPLIT": "dev", "SONGS": ["main-01", "main-02"], "SONG_SEEDS": [20261203]},
+             "e51d": {"SPLIT": "dev", "SONGS": [f"main-{n:02d}" for n in range(1, 10)]}}
 
 
 def load(path, name, *folders):
@@ -368,32 +376,54 @@ def load(path, name, *folders):
     return mod
 
 
-def keep_bootstraps(mod, case):
-    """The old side's bootstraps are slow: each finished one is kept, so a new time slice goes on after it."""
+def keep_bootstraps(mod, case, tag=""):
+    """The old side's bootstraps are slow. The value of every resample is kept, so a new time slice draws the same
+    resamples again (same seed) and only computes the values it does not have yet."""
     real, n = mod.stats.cluster_bootstrap_ci, [0]
-    d = W / "cache" / f"{case}-boot"
+    d = W / "cache" / f"{case}-boot{tag}"
     d.mkdir(parents=True, exist_ok=True)
 
     def kept(clusters, *a, **kw):
         n[0] += 1
-        plain = [x for x in a if not callable(x)] + [(k, v) for k, v in sorted(kw.items()) if not callable(v)]
+        clusters = [list(c) for c in clusters]
+        names = ["stat", "resamples", "seed", "level", "effect", "zeros"]
+        kw = dict(zip(names, a), **kw)
+        plain = sorted((k, v) for k, v in kw.items() if k != "stat")
         p = d / f"{n[0]:03d}-{sha(repr((clusters, plain)).encode())[:24]}.pickle"
-        if not p.is_file():
-            check_slice()
-            p.write_bytes(pickle.dumps(real(clusters, *a, **kw)))
-        return pickle.loads(p.read_bytes())
+        done, row = pickle.loads(p.read_bytes()) if p.is_file() else ([], None)
+        if row is None:
+            stat, i = kw.get("stat", mod.stats.mean), [0]
+
+            def value(units):
+                if i[0] == len(done):
+                    check_slice()
+                    done.append(stat(units))
+                i[0] += 1
+                return done[i[0] - 1]
+            try:
+                row = real(clusters, **dict(kw, stat=value))
+            finally:
+                q = p.with_suffix(f".{os.getpid()}.tmp")
+                q.write_bytes(pickle.dumps((done, row)))
+                os.replace(q, p)
+        return row
     mod.stats.cluster_bootstrap_ci = kept
 
 
 def run(case, side):
     ctx = Ctx(case, side)
-    extra = {}
-    if side in ("old", "warm"):
-        lib = W / f"old-{case}"
-        mod = load(lib / case / "analysis.py", f"old_{case}", lib)
+    extra, folder = {}, case[:3]
+    if side in ("old", "warm", "oldstats"):
+        lib = W / f"old-{folder}"
+        libs = [lib]
+        if side == "oldstats":  # the old analysis with today's stats.py: does a changed statistic explain a difference?
+            put(W / "stats-now", "stats.py", data=(W / "new" / "stats.py").read_bytes())
+            libs.append(W / "stats-now")
+        mod = load(lib / folder / "analysis.py", f"old_{case}", *libs)
+        assert Path(mod.stats.__file__).parent == libs[-1]
         for k, v in (ctx.ov or {}).items():
             setattr(mod, k, v)
-        keep_bootstraps(mod, case)
+        keep_bootstraps(mod, case, "-now" if side == "oldstats" else "")
         if side == "warm":  # the same real calls from the other end of the song list, to fill cache/
             mod.BRIEFS, mod.RESAMPLES = mod.BRIEFS[::-1], 1
         if case == "e17":
@@ -404,7 +434,7 @@ def run(case, side):
                 extra["records"][f"{plan_set}|{song}|{seed}|{mode}"] = rec
                 return rec
             mod.realise = realise
-        if case == "e51":  # which branch of kappa each rule's whole sample takes
+        if folder == "e51":  # which branch of kappa each rule's whole sample takes
             extra["kappa"], point = {}, mod.kappa
 
             def row(clusters, stat, *a, _real=mod.stats.cluster_bootstrap_ci, **kw):
@@ -418,7 +448,7 @@ def run(case, side):
             mod.stats.cluster_bootstrap_ci = row
     else:
         lib = W / "new"
-        mod = load(lib / case / "analysis.py", f"new_{case}", lib)
+        mod = load(lib / folder / "analysis.py", f"new_{case}", lib)
     try:
         res = mod.analyze(ctx)
     except SliceUsed:
@@ -477,10 +507,12 @@ def side_doc(case, side):
 
 
 def compare(case):
-    old = side_doc(case, "old")
-    for side in ("new", "plant"):
-        new = side_doc(case, side)
-        print(f"== {case}: old against {side}")
+    pairs = [("old", "new"), ("old", "plant")]
+    if (W / "run" / case / "oldstats" / "side.json").is_file():
+        pairs.append(("oldstats", "new"))
+    for base, side in pairs:
+        old, new = side_doc(case, base), side_doc(case, side)
+        print(f"== {case}: {base} against {side}")
         for part in ("result", "excluded", "checks", "argv"):
             d = diff(old[part], new[part])
             print(f"  {part}: {d['values']} values ({d['numbers']} numbers), equal {d['equal']}, different "
@@ -488,7 +520,7 @@ def compare(case):
             for f in d["first"]:
                 print("     ", f)
         for f in FILES[case]:
-            po, pn = (W / "run" / case / s / f for s in ("old", side))
+            po, pn = (W / "run" / case / s / f for s in (base, side))
             have = po.is_file(), pn.is_file()
             line = "neither writes it" if have == (False, False) else f"only one side writes it {have}" \
                 if not all(have) else "bytes equal" if po.read_bytes() == pn.read_bytes() else "BYTES DIFFER"

@@ -38,4 +38,9 @@ note in MG-1903's source: T015 on 20 records (`docs/lab/engineering/rounds/round
 registered 10,000 resamples.
 
 **What it can say about the printed results.** The runs of record used the frozen build 3190b5597e. The five analysis files differ from
-the build tested here only in 2 to 4 lines each (`git diff 3190b5597e 1996e5c352`); the statistics files were moved.
+the build tested here only in comments, and in where E17 looks for the strategy catalogue (`git diff 3190b5597e 1996e5c352`).
+
+*Correction, 04:33 EST, after the first case ran.* This page first said that the statistics files were only moved. They also
+have one change these cases use: MG-1048 (3c6f3f6cc2, 2026-12-10) made the limits of the Wilson interval exactly 0 and 1 when
+none or all cases succeed, in C++ and in Python. A third side, `oldstats`, was added for this: the old analysis with today's
+`stats.py`. The Python bootstraps were also made resumable; they draw the same resamples.
