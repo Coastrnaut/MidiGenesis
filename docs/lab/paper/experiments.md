@@ -1,20 +1,20 @@
 # Experiments: run and coverage inventory, methods audit and X1-X8 results
 
-Repository evidence only. None of it is literature, and none of it fills an evidence slot in the assertion outline.
-This file covers X1-X8 and every RC1 entry. For each: planned, attempted, completed, failed or not run, with
-denominators, artifact paths and sha256 where committed, and the registration chronology. It was merged on 2026-12-09
+This file holds evidence from the repository only. None of it is literature, and none of it fills an evidence slot in the assertion outline (the claim list of the paper).
+This file covers the experiments X1-X8 and every entry of RC1, the runs on the frozen release candidate. For each it says: planned, attempted, completed, failed or not run, with
+denominators, artifact paths and sha256 (a file fingerprint) where committed, and when it was registered. It was merged on 2026-12-09
 (EST) from [../research-review-audit/experiments-inventory-draft.md](../research-review-audit/experiments-inventory-draft.md),
 with the settled fixes of [../research-review-audit/experiments-discrepancies.md](../research-review-audit/experiments-discrepancies.md).
 The merge log is [../research-review-audit/experiments-merge-log.md](../research-review-audit/experiments-merge-log.md).
 
 Sources (read only):
-- X1-X7: the run outputs under `out/paper-exp/run1/` (gitignored; hashed in [artifact-manifest.json](artifact-manifest.json)),
-  produced by the scripts in `exp/` under the internal [preregistration.json](preregistration.json) (committed at
-  8e671c2c, 11 minutes before the first run; no external registry). Post hoc scripts are `exp/posthoc_*.py`; their
+- X1-X7: the run outputs under `out/paper-exp/run1/` (ignored by git; their hashes are in [artifact-manifest.json](artifact-manifest.json)).
+  The scripts in `exp/` produced them under the internal plan [preregistration.json](preregistration.json) (committed at
+  8e671c2c, 11 minutes before the first run; no external registry). Post hoc scripts (written after the results were seen) are `exp/posthoc_*.py`; their
   outputs are in `out/paper-exp/run1/posthoc/`.
 - X8: [exp/x8-results.md](exp/x8-results.md) and `x8-results.json`, [exp/x8-plan.md](exp/x8-plan.md), and
-  [../research-review-audit/rev04-x8-disclosure.md](../research-review-audit/rev04-x8-disclosure.md) for which X8
-  numbers are verifiable.
+  [../research-review-audit/rev04-x8-disclosure.md](../research-review-audit/rev04-x8-disclosure.md), which says which X8
+  numbers can be checked.
 - RC1: [../round7/run-readiness-matrix-2026-12-08.md](../round7/run-readiness-matrix-2026-12-08.md) (MAT),
   [../round6/experiments-r6.md](../round6/experiments-r6.md) (REG, the registration; never edited),
   [../research-review-audit/rev11-fill-sheets.md](../research-review-audit/rev11-fill-sheets.md) (deviation ids per entry),
@@ -31,10 +31,10 @@ What was not done:
   private results repository was touched.
 - *At that time* no RC1 outcome was written or predicted, and every RC1 outcome field was empty. The fields in Sections 5.3,
   6.3 and 6.5 were filled from the result files on 2026-12-12, after all runs had ended.
-- Where this file and a source differ, the source wins. REG wins over MAT.
+- Where this file and a source differ, the source wins. REG wins over MAT. Special terms are explained in the [list at the end](#short-forms-and-terms).
 
-No X experiment includes a language model, a network call or a provider; X1-X7 test the deterministic substrate
-(engines, compiler, workspace, metrics), and X8 replays recorded plans offline. Evidence labels follow
+No X experiment includes a language model, a network call or a provider. X1-X7 test the parts of the program that repeat exactly, the deterministic substrate
+(engines, compiler, workspace, metrics). X8 replays recorded plans offline. Evidence labels follow
 [../research-review-audit/rev06-16-internal-paper-plan.md](../research-review-audit/rev06-16-internal-paper-plan.md)
 section 2.1. Every X number below is **Observed** unless it is marked post hoc. Every X1-X8 number is exploratory and
 descriptive. "Preregistered" means only "fixed in the internal plan before the run".
@@ -63,32 +63,32 @@ These rules apply to every row in sections 4-6.
 
 1. **Count each kind apart.** Run attempts, entries, arms, units (briefs, songs, prompts, cells, pools, cases), seeds,
    realisations, tracks, MIDI files and provider requests are separate counts. They are never summed across kinds.
-2. **n counts distinct units.** A repeat of a deterministic run is a determinism check, reported apart. It never adds
+2. **n counts distinct units.** A repeat of a deterministic run (same input, same output) is a determinism check, reported apart. It never adds
    trials (REG conventions, "Units").
-3. **Registered n is fixed by the entry text.** The effective n is the number of units with a scored primary value.
-   Every row reports "effective n of registered n" and lists each cause of shrinkage: technical exclusions listed in
+3. **Registered n is fixed by the entry text.** The effective n is the number of units with a scored primary value (the main measure of the entry).
+   Every row reports "effective n of registered n" and lists each reason why n shrank. The reasons are technical exclusions listed in
    `attempts.jsonl`, plan files excluded for a hash mismatch, units cut by a guard (the 3600 s per-call analysis TIMEOUT of E41 and E49, the paid
-   `--timeout 600`), and pairs with a zero difference dropped by the Wilcoxon test.
+   `--timeout 600`), and pairs with a zero difference dropped by the Wilcoxon test (a test for paired differences).
 4. **Exclusions are only the registered kinds.** Most entries exclude only pre-declared technical failures (crash with a
    recorded exit code, timeout), each counted and listed. No exclusion is ever based on a metric value.
 5. **Not run and not estimable are statuses, not exclusions.** A part that did not run (X5 export roundtrip, E32
    part 2) is listed with its reason. It is not in any denominator. A contrast that ends not run or not estimable keeps
-   its place in its Holm family and in the round-level m = 17, with p = 1, and is named (REG conventions).
-6. **LLM data: intention to treat and per protocol.** Under ITT a failed, uncertain or not-started cell scores as a
+   its place in its Holm family (the group of tests that are corrected together) and in the round-level m = 17, with p = 1, and is named (REG conventions).
+6. **LLM data: intention to treat and per protocol.** Intention to treat (ITT) counts every planned cell (one planned run). A failed, uncertain or not-started cell scores as a
    failure (0). Per protocol drops those cells, pairwise. Both are reported, side by side.
 7. **Selection on acceptance is stated.** X8's 183 plans are the accepted cells of 229. A rate over 183 is conditioned
-   on acceptance. It is not a feasibility rate. Any rate about the model route uses 229 cells.
+   on acceptance: it describes accepted plans only. It is not a feasibility rate. Any rate about the model route uses 229 cells.
 8. **A new sample is never pooled with the record.** The X38 regenerated corpus is a new sample, not a restore
    (deviation items 23-25). Its arm denominators differ (the Claude tools arm covers seed 7 only, 25 prompts). It is
    reported beside the original, never merged.
-9. **Census, check and by-construction entries report counts over the frozen set.** No interval and no p. The
+9. **Census, check and by-construction entries report counts over the frozen set.** They have no interval and no p. The
    denominator is the size of the frozen set.
-10. **Case-level and cluster-level counts go together.** Where cases share a song, brief or workspace, the
+10. **Case-level and cluster-level counts go together.** Where cases share a song, brief or workspace (a cluster), the
     cluster-level count is given beside the case-level count (lesson of X4, deviation item 15).
 11. **Paid work.** The unit is the brief (n at most 30). A cell is brief x arm. The 5 engine seeds per plan are
-    realisations averaged into the cell value, not units. Arm D's k = 10 plans are candidates, not units. The C2 and
+    realisations averaged into the cell value, not units. Arm D's k = 10 plans are candidates, not units. The C2 block and the
     variance blocks are extra descriptive samples, outside the Holm family.
-12. **Holdout.** An entry not run because the holdout stays sealed has no result of any kind. Nothing is inferred
+12. **Holdout.** An entry not run because the holdout (closed test material) stays sealed has no result of any kind. Nothing is inferred
     from it.
 
 ---
@@ -165,7 +165,7 @@ committed blob or a fresh checkout.
 
 ### 4.4 Numbers by experiment, with class
 
-**X1 Determinism**
+**X1 Determinism** (the letter at the end of a line, here and below, is its class from section 3)
 - `generate` repeated: 72 of 72 byte-identical (Wilson 0.95-1.00). H.
 - `mgl compile` repeated: 60 of 60 identical (0.94-1.00). H.
 - Canonical note events identical in every pair; 3 distinct outputs per brief for seeds 1-3. H.
@@ -1421,3 +1421,33 @@ Result: **pass**. Item 26 describes what the log and the report show.
    200610Z run and its hashes are cited only in research docs. Both runs were hashed and both are consistent.
 2. No committed record states a hash for the equivalence report or for the 200610Z gate logs other than the manifest
    and the baseline-readiness note. The report hash above is the first one written down.
+
+## Short forms and terms
+
+This list was added on 2026-12-22. It explains words only. Sections 4 to 9 and the merged parts keep their wording.
+
+| Term | Meaning |
+|---|---|
+| REG, MAT | the experiment registration; the run-readiness table (both are linked under "Sources") |
+| RQ and a number | a research question in `preregistration.json` |
+| E and two digits | an entry of the registration |
+| C and two digits; -R and a digit | a claim of the paper; one of its reasons |
+| MG or RP and a number | an engineering feature; a research work item |
+| REV and a number; XC and a number | an internal review; an item of the closeout checklist |
+| LLM; MGL | large language model; the program's text language for song plans |
+| arm | one of the settings a study compares |
+| cell | one planned run: one brief in one arm |
+| brief | the short request for a song |
+| seed | the start number for random choices |
+| post hoc | decided after the results were seen |
+| per protocol | only the runs that went as planned are counted |
+| p | how often a difference at least this large would appear by chance if there were no real difference |
+| 95% interval | a range of values that fit the data; a wide range means little is known |
+| Wilson, Newcombe | two methods to compute the interval of a share, and of a difference between shares |
+| McNemar b and c | in paired yes/no results, the pairs in which only the one arm, or only the other arm, said yes |
+| Wilcoxon test | a test on paired differences that uses their order of size |
+| Holm | a correction for testing several differences at once |
+| rho | rank correlation: 1 means two lists rise together, 0 means no link |
+| MDE | minimum detectable effect: the smallest difference the design could find with good chance |
+| byte-identical | two files are equal in every byte |
+| CRLF, LF | the two ways to end a line in a text file, on Windows and on Linux |
