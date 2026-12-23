@@ -85,6 +85,19 @@ target_link_libraries(guided_mode_check PRIVATE mg_core)
 mg_apply_flags(guided_mode_check)
 add_test(NAME core.guided_mode COMMAND mg_core_tests guided_mode_check)
 set_tests_properties(core.guided_mode PROPERTIES PASS_REGULAR_EXPRESSION "guided_mode_check: OK")
+# MG-2468 (specs/2468-mg-2468-extends-mg-367-guided-mode): the person's edit of a waiting candidate (AC-1), plan
+# revisions need a new approval (AC-3), guided ingestion never touches main (AC-4) and the mode-by-move matrix.
+add_test(NAME backlog.r8_195.ac03 COMMAND mg_core_tests guided_mode_check ac03)
+set_tests_properties(backlog.r8_195.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "guided_mode_check ac03: OK")
+mg_test_program(mg_core_tests guided_edit_check core_standalone/guided_edit_check.cpp)
+target_link_libraries(guided_edit_check PRIVATE mg_core)
+mg_apply_flags(guided_edit_check)
+add_test(NAME core.guided_edit COMMAND mg_core_tests guided_edit_check)
+set_tests_properties(core.guided_edit PROPERTIES PASS_REGULAR_EXPRESSION "guided_edit_check: OK")
+add_test(NAME backlog.r8_195.ac01 COMMAND mg_core_tests guided_edit_check ac01)
+set_tests_properties(backlog.r8_195.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "guided_edit_check ac01: OK")
+add_test(NAME backlog.r8_195.ac04 COMMAND mg_core_tests guided_edit_check ac04)
+set_tests_properties(backlog.r8_195.ac04 PROPERTIES PASS_REGULAR_EXPRESSION "guided_edit_check ac04: OK")
 
 # MG-590: Qt-free AI connection status state machine (every preset incl. core-only).
 mg_test_program(mg_core_tests connection_status_check core_standalone/connection_status_check.cpp)
