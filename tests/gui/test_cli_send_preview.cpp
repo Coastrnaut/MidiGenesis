@@ -175,7 +175,7 @@ private slots:
         auto route = openRoute(tmp);  // the next start of the studio
         QVERIFY(route);
         const std::string before = readJson(file)["consents"].dump();
-        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song");
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
         QVERIFY(p.ok());
         int asked = 0;
         bool allow = false;
@@ -203,7 +203,7 @@ private slots:
         QCOMPARE(route->programStarts(), 1);
         auto next = openRoute(tmp);
         QVERIFY(next);
-        auto q = next->prepare("proj-1", tmp.filePath("project"), "create", "", "a second funk song");
+        auto q = next->prepare("proj-1", tmp.filePath("project"), "create", "", "a second funk song", mg::ai::SongContent::noSong());
         QVERIFY(q.ok());
         CliSendPreviewDialog again(*next, q.value(), nullptr, ask);
         again.setSynchronous(true);
@@ -221,7 +221,7 @@ private slots:
         for (const char* version : {"0.0.0-fake (Claude Code fake)", "0.0.0-fake"}) {
             auto route = openRoute(tmp, version);
             QVERIFY(route);
-            auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song");
+            auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
             QVERIFY(p.ok());
             int asked = 0;
             CliSendPreviewDialog dlg(*route, p.value(), nullptr, [&](const QString&) { ++asked; return false; });
@@ -268,7 +268,7 @@ private slots:
         QTemporaryDir tmp;
         auto route = openCounted(tmp, true, {{"FAKE_CLAUDE_USAGE_DELAY_MS", "1500"}});
         QVERIFY(route);
-        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song");
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
         QVERIFY(p.ok());
         CliSendPreviewDialog dlg(*route, p.value());
         QElapsedTimer opening;
@@ -295,7 +295,7 @@ private slots:
         QTemporaryDir tmp;
         auto route = openCounted(tmp, false);
         QVERIFY(route);
-        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song");
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
         QVERIFY(p.ok());
         bool allow = false;
         CliSendPreviewDialog dlg(*route, p.value(), nullptr, [&](const QString&) { return allow; });
@@ -326,7 +326,7 @@ private slots:
         QVERIFY(route);
         std::int64_t clock = QDateTime::currentSecsSinceEpoch();
         route->setClock([&clock] { return clock; });
-        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song");
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
         QVERIFY(p.ok());
         CliSendPreviewDialog dlg(*route, p.value());
         dlg.setSynchronous(true);
@@ -343,7 +343,7 @@ private slots:
         QTemporaryDir tmp;
         auto route = openCounted(tmp, true, {{"FAKE_CLAUDE_USAGE_FIXTURE", fixture("usage_week_only.txt").toStdString()}});
         QVERIFY(route);
-        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song");
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
         QVERIFY(p.ok());
         CliSendPreviewDialog dlg(*route, p.value());
         dlg.show();
@@ -355,7 +355,7 @@ private slots:
         QTemporaryDir tmp;
         auto route = openCounted(tmp, true, {{"FAKE_CLAUDE_USAGE_FIXTURE", fixture("usage_malformed.txt").toStdString()}});
         QVERIFY(route);
-        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song");
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
         QVERIFY(p.ok());
         CliSendPreviewDialog dlg(*route, p.value());
         dlg.show();
@@ -384,7 +384,7 @@ private slots:
         QTemporaryDir tmp;
         auto route = openCounted(tmp, true, {{"FAKE_CLAUDE_USAGE_DELAY_MS", "60000"}});
         QVERIFY(route);
-        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song");
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
         QVERIFY(p.ok());
         QElapsedTimer t;
         {
@@ -405,7 +405,7 @@ private slots:
         QTemporaryDir tmp;
         auto route = openCounted(tmp, true, {{"FAKE_CLAUDE_USAGE_DELAY_MS", "2000"}});
         QVERIFY(route);
-        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song");
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
         QVERIFY(p.ok());
         CliSendPreviewDialog dlg(*route, p.value());
         dlg.show();

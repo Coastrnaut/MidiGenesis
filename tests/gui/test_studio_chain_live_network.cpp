@@ -102,7 +102,7 @@ private slots:
         MainWindow w(opts(d));
         StudioAiConnection* conn = findStudioAiConnection(&w);
         QVERIFY(conn);
-        const auto r = conn->route(qt::ProviderEntryPoint::StudioComposeClaude);
+        const auto r = conn->route(qt::ProviderEntryPoint::StudioComposeClaude, QStringLiteral("planning a song"));
         QVERIFY2(r.provider, qPrintable(r.unavailable));
         storeMode(d.filePath("settings.ini"), qt::NetworkMode::Offline);
         const auto out = r.provider->send(request());
@@ -120,7 +120,7 @@ private slots:
         MainWindow w(opts(d));
         StudioAiConnection* conn = findStudioAiConnection(&w);
         QVERIFY(conn);
-        const auto r = conn->route(qt::ProviderEntryPoint::StudioComposeClaude);
+        const auto r = conn->route(qt::ProviderEntryPoint::StudioComposeClaude, QStringLiteral("planning a song"));
         QVERIFY2(r.provider, qPrintable(r.unavailable));
         const auto out = r.provider->send(request());
         QVERIFY2(out.ok, out.failure.message.c_str());
@@ -137,7 +137,7 @@ private slots:
         MainWindow w(opts(d));
         StudioAiConnection* conn = findStudioAiConnection(&w);
         QVERIFY(conn);
-        const auto r = conn->route(qt::ProviderEntryPoint::StudioComposeClaude);
+        const auto r = conn->route(qt::ProviderEntryPoint::StudioComposeClaude, QStringLiteral("planning a song"));
         QVERIFY2(r.provider, qPrintable(r.unavailable));
         const auto first = r.provider->send(request());
         QVERIFY2(first.ok, first.failure.message.c_str());
@@ -160,7 +160,7 @@ private slots:
         MainWindow w(opts(d));
         StudioAiConnection* conn = findStudioAiConnection(&w);
         QVERIFY(conn);
-        const auto r = conn->route(qt::ProviderEntryPoint::StudioComposeClaude);
+        const auto r = conn->route(qt::ProviderEntryPoint::StudioComposeClaude, QStringLiteral("planning a song"));
         QVERIFY2(r.provider, qPrintable(r.unavailable));
         bool written = false;
         offlineOnceHeld(this, lm, file, written);
@@ -272,7 +272,7 @@ private slots:
         MainWindow w(opts(d));
         StudioAiConnection* conn = findStudioAiConnection(&w);
         QVERIFY(conn);
-        const auto r = conn->route(qt::ProviderEntryPoint::StudioComposeClaude);
+        const auto r = conn->route(qt::ProviderEntryPoint::StudioComposeClaude, QStringLiteral("planning a song"));
         QVERIFY2(r.provider, qPrintable(r.unavailable));
         const auto out = r.provider->send(request());
         QVERIFY2(out.ok, out.failure.message.c_str());
@@ -298,7 +298,7 @@ private slots:
                 MainWindow w(opts(d));
                 StudioAiConnection* conn = findStudioAiConnection(&w);
                 QVERIFY(conn && w.models());
-                const auto r = conn->route(qt::ProviderEntryPoint::StudioComposeClaude);
+                const auto r = conn->route(qt::ProviderEntryPoint::StudioComposeClaude, QStringLiteral("planning a song"));
                 QVERIFY2(r.provider, qPrintable(r.unavailable));
                 bool chosen = false;
                 QTimer t;

@@ -652,6 +652,7 @@ struct TwoRecipients {
         if (why) *why = r.unavailable;
         if (!r.provider) return {};
         ai::StructuredRequest req;
+        req.content = mg::ai::SongContent::noSong();  // MG-4338
         req.model = r.model.toStdString();
         req.maxTokens = 100;
         req.turns.push_back(ai::ChatTurn{"user", "a plan please", {}, {}});

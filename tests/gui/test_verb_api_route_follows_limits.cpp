@@ -849,7 +849,7 @@ void TestVerbApiRouteFollowsLimits::changedSettingsLeaveTheRunningRequest() {
         QTRY_VERIFY_WITH_TIMEOUT(!panel->busy(), 10000);
         QCOMPARE(panel->answerBox()->bytes(), std::string("CHART (mock)"));
         QVERIFY(session->retired());
-        QCOMPARE(QString::fromStdString(session->send(kProject, kText).failureCode), QString("route.api.retired"));
+        QCOMPARE(QString::fromStdString(session->send(kProject, kText, mg::ai::SongContent::noSong()).failureCode), QString("route.api.retired"));
     }
     QCOMPARE(st.adapter->calls(), 1);
 }
