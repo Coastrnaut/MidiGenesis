@@ -96,6 +96,7 @@ private:
     QLabel* keyState_ = nullptr;
     QLabel* keyStatus_ = nullptr;
     QLineEdit* pin_ = nullptr;
+    QLabel* pinStatus_ = nullptr;  // MG-4318
     QLineEdit* endpoint_ = nullptr;
     QLineEdit* model_ = nullptr;
     QSpinBox* context_ = nullptr;

@@ -74,6 +74,11 @@ AiSettingsPage::AiSettingsPage(AiSettingsDeps deps, QWidget* parent) : QWidget(p
     keyStatus_->setObjectName(QStringLiteral("aiKeyStatus"));
     keyStatus_->setWordWrap(true);
     keyStatus_->setFocusPolicy(Qt::TabFocus);
+    pinStatus_ = new QLabel(claude);  // MG-4318: a line of its own, so that a message about the key does not replace it
+    pinStatus_->setObjectName(QStringLiteral("aiPinnedModelStatus"));
+    pinStatus_->setWordWrap(true);
+    pinStatus_->setFocusPolicy(Qt::TabFocus);
+    pinStatus_->setVisible(false);  // until there is a message
     pin_ = new QLineEdit(claude);
     pin_->setObjectName(QStringLiteral("aiClaudePinnedModel"));
     pin_->setAccessibleName(tr("Pinned Claude model id (empty: the newest Opus available to the key)"));
@@ -85,6 +90,7 @@ AiSettingsPage::AiSettingsPage(AiSettingsDeps deps, QWidget* parent) : QWidget(p
     cform->addWidget(key_);
     cform->addLayout(keyRow);
     cform->addWidget(pin_);
+    cform->addWidget(pinStatus_);
     cform->addWidget(keyStatus_);
     column->addWidget(claude);
 
@@ -224,7 +230,8 @@ QString AiSettingsPage::setPinnedModel(const QString& id) {
         text = tr("The pinned model was not changed: %1").arg(QString::fromStdString(v.error().message));
     }
     pin_->setText(settings_.claudePinnedModel);
-    keyStatus_->setText(text);
+    pinStatus_->setText(text);
+    pinStatus_->setVisible(true);
     post(text, false);
     return text;
 }
