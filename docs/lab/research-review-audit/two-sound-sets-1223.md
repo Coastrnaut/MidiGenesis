@@ -85,3 +85,6 @@ songs (exploratory, `two-sound-sets-1223.md`); its effect on listeners is untest
   (`030401db…`), and none of the three named failures is this test. A log line of the test itself on the Mac is asked for.
 - **`mgchart-manuscript.md`, limitation 5 stays.** The run on the gated build repeated the judge's verdicts and the MIDI, not every scorer value.
 - All five paper changes are made; in the manuscript the renderer sentence keeps "its effect on listeners is untested".
+- **Later the same day, the Mac's own line** (`docs/lab/macos.md` on `platform/macos-arm64`, commit 2978d80097, 10:37 EST): `x1_census: OK 132 outputs (60 compile, 72 generate) match
+  <repo>/tests/fixtures/x1_census/hashes_v2.tsv`, built from e16ba99584 on macOS arm64 with AppleClang, Release. The table in that commit is the same file as on main. Two notes from the
+  Mac: it called ctest on its own build folder, and three one-character edits in two test files were not committed; no product code differed. Both papers now cite this run, not the totals.

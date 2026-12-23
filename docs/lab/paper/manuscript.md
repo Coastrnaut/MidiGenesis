@@ -1636,7 +1636,7 @@ metrics named by E64 are marked invalid until fixed (Section 6.2, Slots D and E;
 recorded on the earlier build, 2 via version-1 re-encoding (Section 5.8). *Literature:* missing dependencies and
 environment drift are measured leading causes of failed re-execution elsewhere (Trisovic et al. 2022; Pimentel et al.
 2021). *Post-hoc explanation:* the small code distance between the two builds (10 changed core files) may explain the
-cross-build identity (Section 5.8). *Untested hypothesis:* byte identity of the pinned build on another machine is untested. A later build with portable mathematics matched the same table of 132 X1 outputs on the study PC and, read from the test totals of 2026-12-22, on a Mac (arm64). With another runtime library the frozen RC1 build was tested only on the same PC (Linux build, 1,670 songs identical, whose 328 plans name 7 of the 292 engines; reproducibility statement); the engines call math-library functions whose results can differ between versions (Section 8.2,
+cross-build identity (Section 5.8). *Untested hypothesis:* byte identity of the pinned build on another machine is untested. A later build with portable mathematics matched the same table of 132 X1 outputs on the study PC and, at commit `e16ba99584`, on a Mac (arm64, AppleClang; test `regression.x1_census`, 2026-12-23). With another runtime library the frozen RC1 build was tested only on the same PC (Linux build, 1,670 songs identical, whose 328 plans name 7 of the 292 engines; reproducibility statement); the engines call math-library functions whose results can differ between versions (Section 8.2,
 item 10); the LLM step is recorded, not shown to be repeatable.
 
 **Slot I. What RC1 adds, by pipeline step.**

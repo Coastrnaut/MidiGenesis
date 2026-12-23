@@ -2047,7 +2047,7 @@ The notes below give the evidence behind some of these items. They are kept from
 7. Add graded degradations to X6 (the null-perturbation control has been run since), and environment perturbations (working directory,
    environment, thread count, second machine) to X1.
 8. Run the deferred tests: traffic capture (RQ10), crash injection and archive roundtrip (RQ09), and reference-overlap screening error rates on real music (RQ19; made-up pairs were run on 2026-12-22).
-9. Repeat X1 with the pinned build across machines and compilers (a later build matched on a Mac, read from its test totals; `manuscript.md`, Section 7). The planned RC1 reproduction in Section 11 covers the RC1 runs, not X1.
+9. Repeat X1 with the pinned build across machines and compilers (a later build matched on a Mac; `manuscript.md`, Section 7). The planned RC1 reproduction in Section 11 covers the RC1 runs, not X1.
 10. Check the cited SeraEdit sections and numbers against the SoftwareX version of record, and the M6(GPT)3 plan
     schema and evaluation against its IEEE ICMEW version, once those are reachable; measure false refusals as SeraEdit
     does.
