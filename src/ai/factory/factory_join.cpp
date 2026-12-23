@@ -378,7 +378,9 @@ bool fillsItsPlaces(const std::string& text, const std::string& pattern, int bar
 // nothing is on it or between the two and the pattern has all its bars: no gap, no bar too many, the length it promises.
 // MG-4208: `twiceAt` (optional) gets, for each BAR line that stood twice and was let stand, the line of the empty first
 // one and the line of the second.
-std::string barProblem(const std::string& text, const std::set<int>& seamLines, std::string_view dialect,
+// `cutLines`: the seam lines that the text before the cut began. A PAT line among them is a cut in its pattern; a PAT line that
+// begins the next text is not, since a line lost at that cut stood before it.
+std::string barProblem(const std::string& text, const std::set<int>& seamLines, const std::set<int>& cutLines, std::string_view dialect,
                        std::vector<std::pair<int, int>>* twiceAt = nullptr) {
     const std::string rule = "bar rule " + std::to_string(kBarRuleVersion) + ": ";
     std::string pattern;
@@ -416,7 +418,7 @@ std::string barProblem(const std::string& text, const std::set<int>& seamLines, 
             last = length = lastLine = lastBefore = twice = 0;
             patLine = n;
             notes = empty = startedBefore = false;
-            seam = seamLines.count(n) > 0;  // a PAT line on the seam: the first BAR line of the part is judged too
+            seam = cutLines.count(n) > 0;  // a PAT line with the cut in it or right behind it: the first BAR line of the part is judged too
         } else if (word == "SECTION" || word == "END") {
             pattern.clear();
         } else if (word == "BARS") {
@@ -547,17 +549,20 @@ Join joinContinued(const std::vector<StreamReply>& replies, std::string_view dia
                 std::optional<std::string> midi;
                 std::string why;  // why it is not clean
             };
-            const auto read = [&](const std::string& text, std::set<int> at, bool breakRule) {
+            const auto read = [&](const std::string& text, std::set<int> at, std::set<int> in, bool breakRule) {
                 Reading x;
                 if (breakRule) { x.why = "a whole drum line meets the next lane (FR-029)"; return x; }
-                for (const auto& s : j.seams) at.insert(s.line);
+                for (const auto& s : j.seams) {
+                    at.insert(s.line);
+                    if (s.reading == "as_sent") in.insert(s.line);
+                }
                 j.barRuleVersion = kBarRuleVersion;
-                if (std::string bars = barProblem(text + rest, at, dialect); !bars.empty()) { x.why = bars; return x; }
+                if (std::string bars = barProblem(text + rest, at, in, dialect); !bars.empty()) { x.why = bars; return x; }
                 x.midi = chartMidi(text + rest, dialect);
                 if (!x.midi) x.why = "it does not export to MIDI";
                 return x;
             };
-            const Reading a = read(sent, {line}, drumBreak), b = read(broken, {line, line + 1}, false);
+            const Reading a = read(sent, {line}, {line}, drumBreak), b = read(broken, {line, line + 1}, {}, false);
             std::string reading, reason;
             if (a.midi && b.midi && *a.midi == *b.midi) reading = "as_sent", reason = "both readings give the same MIDI";
             else if (a.midi && b.midi) return hold(shown + "; both readings export to MIDI and the MIDI differs, so the rule cannot choose");
@@ -585,11 +590,14 @@ Join joinContinued(const std::vector<StreamReply>& replies, std::string_view dia
             ended = ended || line.rfind("END OF SONG", 0) == 0;
         }
         if (songs > 1) return hold("a reply starts the song again");
-        std::set<int> seamLines;
-        for (const auto& s : j.seams) seamLines.insert(s.line);
+        std::set<int> seamLines, cutLines;
+        for (const auto& s : j.seams) {
+            seamLines.insert(s.line);
+            if (s.reading == "as_sent") cutLines.insert(s.line);
+        }
         j.barRuleVersion = kBarRuleVersion;
         std::vector<std::pair<int, int>> twiceAt;
-        if (const std::string problem = barProblem(out, seamLines, dialect, &twiceAt); !problem.empty()) return hold(problem);
+        if (const std::string problem = barProblem(out, seamLines, cutLines, dialect, &twiceAt); !problem.empty()) return hold(problem);
         for (const auto& [empty, second] : twiceAt) {  // MG-4208 FR-002: the seam names the empty BAR line it let stand
             Seam* at = nullptr;
             for (auto& s : j.seams)
