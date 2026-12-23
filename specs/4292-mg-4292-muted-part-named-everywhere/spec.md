@@ -27,8 +27,10 @@ Autonomous run: each question was answered with the recommended default (lead st
   joined with "; ", in track order (FR-002).
 - Q: Where do text-mode commands print the lines? → A: On standard output as `muted_part: <line>`, before the command's
   summary line (`exported version ...`, `wrote ...`), as MG-4195 (FR-003).
-- Q: Does `studio song create --out` get the field, though a new song has no muted part? → A: Yes: it compiles over the
-  draft's current song, which keeps a locked part as it is, mute included, so a muted part can be written (FR-001).
+- Q: Does `studio song create --out` get the field, though a new song has no muted part? → A: No, not in this id: it
+  compiles over the draft's current song, which keeps a locked part with its mute only when the brief's plan has a track
+  of that name; no test can reach that on the person's way without a hand-made plan, so it is listed for the lead in
+  research.md R2 (revised during plan, before any code).
 - Q: Does `studio export` add the lines to its existing `notes` array or to a new field? → A: To the new field
   `muted_parts`; `notes` stays as it is (FR-003).
 - Q: A bundle holds MIDI files and a score; which words does its line use? → A: "the MIDI files", as MG-4195; only an
@@ -61,7 +63,7 @@ its notes, so it plays there. Exporting a chosen candidate from the candidate pa
 
 ### User Story 2 - The studio and workspace commands name it (Priority: P2)
 
-A person or a script exports with `midigenesis studio export`, `studio snapshot --out`, `studio song create --out`,
+A person or a script exports with `midigenesis studio export`, `studio snapshot --out`,
 `studio album export` or `midigenesis_ws export`. The reply names each muted part.
 
 **Why this priority**: the next most used ways; scripts read the reply.
@@ -73,8 +75,7 @@ A person or a script exports with `midigenesis studio export`, `studio snapshot 
 1. **Given** the workspace song with the muted "Pad", **When** `studio export --format mid` (or musicxml, package,
    production) runs, **Then** the JSON reply has `muted_parts` with the line, ending in "(--exclude-muted leaves it
    out)" because that command has the option; with `--exclude-muted` the line says it is left out.
-2. **Given** the same song, **When** `studio snapshot --out song.mid`, `studio song create --out song.mid` (over a song
-   whose muted part is locked) or `midigenesis_ws export --format mid` runs,
+2. **Given** the same song, **When** `studio snapshot --out song.mid` or `midigenesis_ws export --format mid` runs,
    **Then** the reply (JSON `muted_parts`, or a printed `muted_part:` line in text mode) names it, without the option hint.
 3. **Given** an album whose track "t1" uses that song, **When** `studio album export` runs, **Then** `muted_parts` holds
    `t1: track 2 'Pad' is muted in the song but is in the MIDI files with its 1 note, so it plays there`.
@@ -112,8 +113,8 @@ prints the `muted_part:` line before its `wrote` line.
 - Outputs that keep the mute flag (`.mgproj`, `.json`, archive) and audio (WAV) get no line: the part does not play there
   or is decided by the renderer; this id covers MIDI and MusicXML only.
 - New songs cannot hold a muted part: the library batch export and `recipes compose` generate their songs, and no
-  generator sets a part's mute flag (research.md R2). They get no change. `studio song create` compiles over the
-  draft's current song and is changed (Clarifications).
+  generator sets a part's mute flag (research.md R2). They get no change. `studio song create --out` is left for a
+  later id (Clarifications, research.md R2).
 - A text-mode line goes before the summary line; with `--json` only the `muted_parts` field is added.
 - The lanes export (CLI and MCP `export_lanes`) already names muted parts ("muted in the song", MG-3540) and is left as
   it is.
@@ -150,7 +151,7 @@ prints the `muted_part:` line before its `wrote` line.
 ### Measurable Outcomes
 
 - **SC-001**: For a song with a muted part with notes, each changed path (window x3, candidate panel, studio export,
-  studio snapshot, studio song create, ws export, album export, MCP x3, mgl compile) gives exactly one line for it with the FR-001/004/005
+  studio snapshot, ws export, album export, MCP x3, mgl compile) gives exactly one line for it with the FR-001/004/005
   wording.
 - **SC-002**: The written or returned file content of each changed path for the muted song is the same before and after
   this change (0 differing bytes), checked where a test writes it.
