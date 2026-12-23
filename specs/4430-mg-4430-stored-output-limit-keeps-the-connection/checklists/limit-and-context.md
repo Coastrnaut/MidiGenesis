@@ -34,3 +34,7 @@
 
 - [ ] CHK013 Can each success criterion be counted? [Measurability, Spec §SC-001 to SC-005]
 - [ ] CHK014 Is each planted fault tied to one requirement? [Measurability, Spec §SC-005]
+
+## Notes
+
+- `/speckit-implement` reads the state of these boxes and does not change it.
