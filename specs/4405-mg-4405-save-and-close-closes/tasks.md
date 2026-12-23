@@ -5,35 +5,35 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the window's cases as `backlog.mg4405.*` in tests/qt/CMakeLists.txt
+- [X] T001 Register the window's cases as `backlog.mg4405.*` in tests/qt/CMakeLists.txt (own-3.log)
 
 ## Phase 2: Foundation
 
-- [ ] T002 Write a checkpoint with reason `stage` and the draft "of the newest checkpoint when it is of the same version, else none" in
-  src/orchestration/session_controls.cpp
+- [X] T002 Write a checkpoint with reason `stage` and the draft "of the newest checkpoint when it is of the same version, else none" in
+  src/orchestration/session_controls.cpp (own-3.log)
 
 ## Phase 3: User Story 1 - The button does what it says (P1)
 
 **Independent test**: closesTheStudio
 
-- [ ] T003 [US1] Write closesTheStudio (a run in progress, a run cancelled in Run controls, one not started, two presses; an edit right before; reopen) in tests/gui/test_save_and_close_closes.cpp
-- [ ] T004 [US1] Close the window on the bar's request in src/gui/studio_shell.cpp and word it in src/gui/session_controls_bar.cpp
+- [X] T003 [US1] Write closesTheStudio (a run in progress, a run cancelled in Run controls, one not started, two presses; an edit right before; reopen) in tests/gui/test_save_and_close_closes.cpp (own-3.log)
+- [X] T004 [US1] Close the window on the bar's request in src/gui/studio_shell.cpp and word it in src/gui/session_controls_bar.cpp (own-3.log)
 
 ## Phase 4: User Story 2 - The window stays open: no false record (P1)
 
 **Independent test**: staysOpen, notSaved
 
-- [ ] T005 [P] [US2] Expect the reason `stage`, and the kept text, in tests/core_standalone/session_controls_check.cpp
-- [ ] T006 [US2] Write staysOpen (the closing question, go back, stop without closing, reopen) and notSaved in
-  tests/gui/test_save_and_close_closes.cpp
-- [ ] T007 [US2] Say that the window stayed open, and keep the reason of a failure visible (it was overwritten by the state's sentence), in
-  src/gui/session_controls_bar.h and src/gui/session_controls_bar.cpp
+- [X] T005 [P] [US2] Expect the reason `stage`, and the kept text, in tests/core_standalone/session_controls_check.cpp (own-3.log)
+- [X] T006 [US2] Write staysOpen (the closing question, go back, stop without closing, reopen) and notSaved in
+  tests/gui/test_save_and_close_closes.cpp (own-3.log)
+- [X] T007 [US2] Say that the window stayed open, and keep the reason of a failure visible (it was overwritten by the state's sentence), in
+  src/gui/session_controls_bar.h and src/gui/session_controls_bar.cpp (own-3.log)
 
 ## Phase 5: Finish
 
 - [ ] T008 [P] Say it in docs/guides/ai-composer.md, and record the changed promise in specs/459-mg-459-session-controls/amendments/001.md
-- [ ] T009 Adapt the text in tests/gui/test_session_controls_bar.cpp
-- [ ] T010 Run all `backlog.mg4405` cases green on a build with nothing left to do
+- [X] T009 Adapt the text in tests/gui/test_session_controls_bar.cpp (own-3.log)
+- [X] T010 Run all `backlog.mg4405` cases green on a build with nothing left to do (own-3.log)
 - [ ] T011 Make each planted fault of quickstart.md fail its case, and put the code back
 - [ ] T012 Run the neighbours (session controls, pause and resume, shutdown, recovery, MG-4350, MG-4399) and the list, guide and rule tests
 

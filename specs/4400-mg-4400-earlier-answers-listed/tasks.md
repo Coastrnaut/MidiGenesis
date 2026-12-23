@@ -5,41 +5,41 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the cases as `backlog.mg4400.*`: the core check in tests/ai_actions.cmake, the window's cases in tests/qt/CMakeLists.txt
+- [X] T001 Register the cases as `backlog.mg4400.*`: the core check in tests/ai_actions.cmake, the window's cases in tests/qt/CMakeLists.txt (own-3.log)
 
 ## Phase 2: Foundation
 
-- [ ] T002 Write the hand-over as `finish()` with `UnfinishedAction` (in memory only) in include/midigenesis/orchestration/contextual_actions.h
-  and src/orchestration/contextual_actions.cpp
-- [ ] T003 Read and write the optional fields `failureReason` ("why storing failed, in words") and `unstored` ("whole number, 1 or more"),
-  absent in older records, in src/orchestration/contextual_actions.cpp
+- [X] T002 Write the hand-over as `finish()` with `UnfinishedAction` (in memory only) in include/midigenesis/orchestration/contextual_actions.h
+  and src/orchestration/contextual_actions.cpp (own-3.log)
+- [X] T003 Read and write the optional fields `failureReason` ("why storing failed, in words") and `unstored` ("whole number, 1 or more"),
+  absent in older records, in src/orchestration/contextual_actions.cpp (own-3.log)
 
 ## Phase 3: User Story 1 - The answers that were stored are listed at once (P1)
 
 **Independent test**: laterStoreFails and the core check
 
-- [ ] T004 [P] [US1] Write the core cases "later store fails", "first store fails" and "refused, then store fails" in
-  tests/core_standalone/mg4400_earlier_answers_check.cpp
-- [ ] T005 [US1] Write laterStoreFails (Vary window, three alternatives, a song that refuses the third; Approvals, the record, approve one) in
-  tests/gui/test_mg4400_earlier_answers_listed.cpp
-- [ ] T006 [US1] Go on to the hand-over after a storing failure when something was kept in src/orchestration/contextual_actions.cpp
-- [ ] T007 [US1] Say what arrived but couldn't be stored in src/gui/context_action_dialog.cpp
+- [X] T004 [P] [US1] Write the core cases "later store fails", "first store fails" and "refused, then store fails" in
+  tests/core_standalone/mg4400_earlier_answers_check.cpp (own-3.log)
+- [X] T005 [US1] Write laterStoreFails (Vary window, three alternatives, a song that refuses the third; Approvals, the record, approve one) in
+  tests/gui/test_mg4400_earlier_answers_listed.cpp (own-3.log)
+- [X] T006 [US1] Go on to the hand-over after a storing failure when something was kept in src/orchestration/contextual_actions.cpp (own-3.log)
+- [X] T007 [US1] Say what arrived but couldn't be stored in src/gui/context_action_dialog.cpp (own-3.log)
 
 ## Phase 4: User Story 2 - The song can't be written at all any more (P2)
 
 **Independent test**: handOverFails
 
-- [ ] T008 [US2] Write handOverFails (the song file stays locked; "Open approvals" while locked and when free) in
-  tests/gui/test_mg4400_earlier_answers_listed.cpp and the core case "hand-over again" in tests/core_standalone/mg4400_earlier_answers_check.cpp
-- [ ] T009 [US2] Return `ctx.kept_unlisted` with the data for another try in src/orchestration/contextual_actions.cpp
-- [ ] T010 [US2] Show the message and try again on "Open approvals" in src/gui/context_action_dialog.h and src/gui/context_action_dialog.cpp
+- [X] T008 [US2] Write handOverFails (the song file stays locked; "Open approvals" while locked and when free) in
+  tests/gui/test_mg4400_earlier_answers_listed.cpp and the core case "hand-over again" in tests/core_standalone/mg4400_earlier_answers_check.cpp (own-3.log)
+- [X] T009 [US2] Return `ctx.kept_unlisted` with the data for another try in src/orchestration/contextual_actions.cpp (own-3.log)
+- [X] T010 [US2] Show the message and try again on "Open approvals" in src/gui/context_action_dialog.h and src/gui/context_action_dialog.cpp (own-3.log)
 
 ## Phase 5: Finish
 
 - [ ] T011 [P] Say it in docs/guides/ai-composer.md
-- [ ] T012 Run all `backlog.mg4400` cases green on a build with nothing left to do
-- [ ] T015 [US2] Write endNotRecorded (the answers are listed, only the end is refused) in tests/gui/test_mg4400_earlier_answers_listed.cpp and show listed
-  answers in an open Approvals tab at once in src/gui/context_action_dialog.cpp
+- [X] T012 Run all `backlog.mg4400` cases green on a build with nothing left to do (own-3.log)
+- [X] T015 [US2] Write endNotRecorded (the answers are listed, only the end is refused) in tests/gui/test_mg4400_earlier_answers_listed.cpp and show listed
+  answers in an open Approvals tab at once in src/gui/context_action_dialog.cpp (own-3.log)
 - [ ] T013 Make each planted fault of quickstart.md fail its case, and put the code back
 - [ ] T014 Run the neighbours (mg4048, mg4131, context action, approval and AI activity tests) and the list, guide and rule tests
 

@@ -69,10 +69,10 @@ MVP: US1 (the question from the start screen). Then US2 and US3, one commit each
 Logs: C:/GIT/MidiGenesis-tmp/spec6-logs/kept-answers/. The red proof of each case is its planted fault; each fault of T025 to T028
 marked "as before" is the code as it was before the repair.
 
-- [ ] T021 [US3] Tests for what was untested, in tests/gui/test_mg4350_recovery_every_door.cpp: crashOnDraft, recoverThroughRecent, planTextAfterRecover, outsideVersionSameBranch, exportNotWritten, updatedSongDraftClose, updatedSongRealStop; registered as backlog.mg4350.ac07 to ac13 in tests/qt/CMakeLists.txt; per SC-006 to SC-008
-- [ ] T022 [US3] A start mark for every branch the window shows, then the memory of the branch: `startOnShownBranch()` in src/gui/document.cpp, called by `switchBranch` and `attachImpl`; per FR-009
-- [ ] T023 [US1] A failed Export opens the song read-only and says why: `recoveryExportFailure()` in src/gui/document.h/.cpp, `announceExportFailure()` in src/gui/mainwindow.cpp/.h; per FR-003; amendment 001 of specs/346-mg-346-startup-recovery
-- [ ] T024 [US3] A song last closed on a draft by a studio that didn't remember the branch opens there: `branchClosedBefore()` in src/gui/document.cpp; per FR-005, SC-008
+- [X] T021 [US3] Tests for what was untested, in tests/gui/test_mg4350_recovery_every_door.cpp: crashOnDraft, recoverThroughRecent, planTextAfterRecover, outsideVersionSameBranch, exportNotWritten, updatedSongDraftClose, updatedSongRealStop; registered as backlog.mg4350.ac07 to ac13 in tests/qt/CMakeLists.txt; per SC-006 to SC-008 (C:/GIT/MidiGenesis-tmp/spec6-logs/kept-answers/own-3.log)
+- [X] T022 [US3] A start mark for every branch the window shows, then the memory of the branch: `startOnShownBranch()` in src/gui/document.cpp, called by `switchBranch` and `attachImpl`; per FR-009 (C:/GIT/MidiGenesis-tmp/spec6-logs/kept-answers/own-3.log)
+- [X] T023 [US1] A failed Export opens the song read-only and says why: `recoveryExportFailure()` in src/gui/document.h/.cpp, `announceExportFailure()` in src/gui/mainwindow.cpp/.h; per FR-003; amendment 001 of specs/346-mg-346-startup-recovery (C:/GIT/MidiGenesis-tmp/spec6-logs/kept-answers/own-3.log)
+- [X] T024 [US3] A song last closed on a draft by a studio that didn't remember the branch opens there: `branchClosedBefore()` in src/gui/document.cpp; per FR-005, SC-008 (C:/GIT/MidiGenesis-tmp/spec6-logs/kept-answers/own-3.log)
 - [ ] T025 [US3] Planted faults no-start-mark (as before) and outside-version-silent: crashOnDraft; outsideVersionSameBranch fail
 - [ ] T026 [US1] Planted faults export-ends-open (as before) and export-silent: exportNotWritten fails
 - [ ] T027 [US3] Planted faults no-old-close (as before) and any-close: updatedSongDraftClose; updatedSongRealStop fail
