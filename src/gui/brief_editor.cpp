@@ -677,7 +677,8 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
             QThread::msleep(10);
         }
         const VerbSendResult r = future.result();
-        if (self && (!r.reply.empty() || !r.replyFile.empty())) self->replies_.push_back({q(r.replyFile), r.replyFileComplete});  // MG-4046
+        const bool arrived = !r.reply.empty() || !r.replyFile.empty() || r.unusedReply;
+        if (self && arrived) self->replies_.push_back({q(r.replyFile), r.replyFileComplete});  // MG-4046
         if (r.cancelled || cancelled) return {cp::DispatchStatus::Cancelled, {}};
         if (!r.ok) return {cp::DispatchStatus::Failed, r.failureText};
         return {cp::DispatchStatus::Ok, r.reply};

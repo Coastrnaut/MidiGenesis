@@ -702,14 +702,17 @@ void TestVerbReplyKept::unsavedBriefReply() {
     QVERIFY(panel.replyFolderButton()->isHidden());
 }
 
-// A reply of Claude Code that was complete when the person stopped the send (MG-4067 saved it).
+// A reply of Claude Code that was complete when the person stopped the send: saved (MG-4067), or it could not be saved. And a
+// send that was stopped before a reply arrived.
 void TestVerbReplyKept::stoppedCodeSendKeepsThePlace() {
     QTemporaryDir tmp;
     Song s;
     Cli code(tmp, *s.svc, kProse);
     QVERIFY(code.ok);
     const QString file = tmp.filePath("call-1.txt");
-    for (const bool saved : {true, false}) {
+    enum class Reply { Saved, NotSaved, None };
+    for (const Reply reply : {Reply::Saved, Reply::NotSaved, Reply::None}) {
+        const bool saved = reply == Reply::Saved;
         if (saved) {
             QFile f(file);
             QVERIFY(f.open(QIODevice::WriteOnly) && f.write("text") == 4);
@@ -719,6 +722,7 @@ void TestVerbReplyKept::stoppedCodeSendKeepsThePlace() {
             o.started = true;
             o.callNumber = 1;
             o.response.failure.kind = ai::FailureKind::Cancelled;
+            o.stoppedWithReply = reply != Reply::None;
             if (saved) o.replyPath = file;
             return o;
         });
@@ -731,7 +735,9 @@ void TestVerbReplyKept::stoppedCodeSendKeepsThePlace() {
         QVERIFY(!panel.confirmSend());
         const QString text = panel.statusText();
         QVERIFY2(text.contains("proof_e.send_cancelled"), qPrintable(text));
-        QVERIFY2(text.endsWith(saved ? lastWords(file) : QStringLiteral("It is not resent.")), qPrintable(text));
+        QVERIFY2(text.startsWith(reply == Reply::None ? "The AI brief did not arrive (" : "The AI brief was not used ("), qPrintable(text));
+        const QString end = saved ? lastWords(file) : reply == Reply::NotSaved ? QStringLiteral(" The reply could not be saved.") : QStringLiteral("It is not resent.");
+        QVERIFY2(text.endsWith(end), qPrintable(text));
         QCOMPARE(panel.replyFolderButton()->isHidden(), !saved);
     }
 }
