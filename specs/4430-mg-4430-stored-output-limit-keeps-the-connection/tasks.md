@@ -15,7 +15,7 @@
 - [ ] T002 [US1] Test limitKeepsValues in tests/gui/test_mg4430_limit_keeps_connection.cpp: context length 8192, timeout 300, both switches off; another program stores 9000; the settings differ in one key; a press in the Models panel changes one more; back to 1200 (SC-001)
 - [ ] T003 [US2] Test panelNamesBoth in the same file: the note with both numbers, and no note for a limit that fits, an unknown context length and Claude (SC-003)
 - [ ] T004 [US3] Tests otherFieldsSaved and applyKeepsLimit in the same file: address saved, context length 4096 refused; Apply with another timeout, then with another context length
-- [ ] T005 [US1] [US2] In tests/qt/test_provider_settings.cpp: a stored value outside its range ("contextTokens 0 to 4194304", "timeoutSeconds 0 to 900") alone becomes 0 and the others stay; replaces the expectation "the whole group falls back"; settings with 9000 against 8192 are stored and read, and a request made from them doesn't reach the stand-in server (SC-002)
+- [ ] T005 [US1] [US2] In tests/qt/test_provider_settings.cpp: a stored or given value outside its range ("contextTokens 0 to 4194304", "timeoutSeconds 0 to 900") alone becomes 0 and the others stay; replaces the expectation "the whole group falls back"; settings with 9000 against 8192 are stored and read, and a request made from them doesn't reach the stand-in server (SC-002)
 - [ ] T006 Red run on the code before the repair: T002 to T005 fail with their own messages
 
 ## Phase 3: User Story 1 - My local connection stays (P1)
