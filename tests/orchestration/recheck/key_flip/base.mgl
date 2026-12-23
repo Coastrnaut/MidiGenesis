@@ -1,9 +1,0 @@
-// MG-4237 revise fixture: the start song (flip.json's plan). The notes-only estimate reads C major, margin under 0.05.
-MGL 1
-COMPOSITION "Key Flip"
-KEY C_MAJOR
-TEMPO 120
-METER 4/4
-SECTION A 6 BARS
-THEME T { MOTIF C5 E5 G5 A5 C5 E5 G5 A5 D5 F5 B4 R C5 E5 G5 A5 C5 E5 G5 A5 D5 F5 B4 R }
-TRACK MEL { ROLE PIANO; THEME T }
