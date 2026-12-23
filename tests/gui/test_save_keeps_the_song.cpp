@@ -90,7 +90,8 @@ private:
             }
             dialog->setDirectory(QFileInfo(file).absolutePath());
             if (auto* name = dialog->findChild<QLineEdit*>()) name->setText(QFileInfo(file).fileName());
-            QMetaObject::invokeMethod(dialog, "accept");
+            // Queued: for an existing file the window asks once more, and this timer answers that only when it is not inside its own slot.
+            QMetaObject::invokeMethod(dialog, "accept", Qt::QueuedConnection);
             return;
         }
         auto* box = qobject_cast<QMessageBox*>(top);

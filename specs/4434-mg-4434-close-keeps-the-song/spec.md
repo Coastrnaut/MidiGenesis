@@ -60,7 +60,8 @@ file, and look at the file, the window, its words and Undo.
 4. **Given** an unsaved song, **When** the person closes the studio, answers Save, and chooses no file or the file cannot be written, **Then** the
    studio stays open, says why the song is not saved, and the song is as it was.
 5. **Given** an unsaved song, **When** the song changes while the question about closing is open and the person answers Save or Discard, **Then**
-   nothing is saved or discarded and the question comes again for the song shown now.
+   nothing is saved or discarded and the question comes again for the song shown now. So a composed song, also one with a paid plan, is never dropped
+   by a Discard that was meant for the song before it.
 6. **Given** a song that has a file and unsaved changes, **When** the song changes while the question about closing is open and the person answers
    Save, **Then** the song's file is not overwritten with the other song, and the question comes again.
 
@@ -112,7 +113,8 @@ name meant for the first one.
 - The song in the window is in a song folder: closing, File > New and Save work as today; every finished change is a version already.
 - Another song comes in by MG-4349's ways (File > Open..., library, recent songs, New song..., AI song): the same way of saving, with the words
   "Nothing was opened."
-- A Compose job that is still running when the studio closes is stopped, as today.
+- A Compose job that is still running when the studio closes is stopped, as today. The studio does not name it before closing, even if its plan is paid
+  for; that is not covered here and is reported to the lead for an id of its own.
 - The recovery journal is not deleted when nothing was saved and the studio stays open.
 
 ## Requirements *(mandatory)*
