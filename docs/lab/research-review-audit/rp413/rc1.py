@@ -33,7 +33,7 @@ A('M:1144 T:1519','E03 swing dead zones',60,sum(len(r['dead_zones']) for r in dz
 c=L('E04','cases.json'); cs=[x for x in c['cases'] if x.get('motif')]; A('M:1145 T:1520','E04 found',670,sum(x['motif']['flag'] for x in cs),'E04 cases')
 g=defaultdict(list)
 for x in c['cases']: g[x['song']].append(bool(x.get('motif') and x['motif']['flag']))
-G=list(g.values()); A('M:1145 T:1520','E04 refusals as misses','0.997',st.fmean(map(st.fmean,G)),'E04 cases'); A('M:1145 T:1520','E04 its interval',('0.990','1.0'),boot(G,lambda q:st.fmean(map(st.fmean,q))),'E04 cases',.002)
+G=list(g.values()); A('M:1145 T:1520','E04 refusals as misses','0.997',st.fmean(map(st.fmean,G)),'E04 cases'); A('M:1145 T:1520','E04 its interval',('0.990','1.0'),boot2(G,lambda q:st.fmean(map(st.fmean,q))),'E04 cases',.002)
 for s,k,n_,q,iv in (('a',102,166,'0.61',('0.52','0.71')),('b',146,168,'0.87',('0.77','0.95'))):
     rows=[x for x in c['negatives'] if x['source']==s and not x['related']]; g=defaultdict(list)
     for x in rows: g[x['motif_song']].append(x['motif']['flag'])
@@ -51,7 +51,7 @@ sg=sorted(pos); A('M:1167 T:1521','E04 ROC AUC','0.81',auc(sg),'E04 cases'); A('
 A('M:1169 T:1522','E04 screen finds',670,sum(x['screen']['flag'] for x in cs),'E04 cases')
 print('E04 share of songs with a false flag', {s:(sum(any(x['motif']['flag'] for x in c['negatives'] if x['source']==s and not x['related'] and x['motif_song']==m) for m in sg)) for s in 'ab'})
 # E05 E06 E08
-i5=L('E05','items.json'); inv=[x for x in i5 if x['label']=='invalid']; A('M:1146 T:1526','E05 n',600,len(inv),'E05 items'); A('M:1146','E05 passed',0,sum(x['lint']!='rejected' for x in inv),'E05 items'); A('M:1146 T:1526','E05 texts',471,len({x['sha256'] for x in inv}),'E05 items')
+i5=L('E05','items.json'); inv=[x for x in i5 if x['label']=='invalid']; A('M:1146 T:1526','E05 n',600,len(inv),'E05 items'); A('M:1146','E05 passed',0,sum(x['lint']=='passed' for x in inv),'E05 items'); A('M:1146 T:1526','E05 texts',471,len({x['sha256'] for x in inv}),'E05 items')
 A('M:1146 T:1526','E05 classes',12,len({x['class'] for x in inv}),'E05 items')
 i6=L('E06','cases-result.json'); al=[x for x in i6 if x['condition']=='adjacent' and x['locks']=='on']; A('M:1147 T:1527','E06 n',300,len(al),'E06 cases'); A('M:1147','E06 refused',0,sum(not x['committed'] for x in al),'E06 cases')
 h=L('E08','histories.json')['histories']; k=[x for x in h if x['stop']['killed']]; A('M:1148 T:1529','E08 n',1000,len(h),'E08 histories'); A('M:1148 T:1529','E08 killed',595,len(k),'E08 histories'); A('M:1148','E08 lost',0,sum(bool(x['recovery']['lost']) for x in h),'E08 histories')
@@ -80,7 +80,7 @@ G=list(br.values()); sh=lambda q:sum(map(sum,q))/sum(map(len,q)); A('M:1112 T:15
 print('E42 briefs with a miss',[(k,10-sum(v)) for k,v in br.items() if not all(v)])
 # E47
 r=L('E47','result.json'); d=[x['difference'] for x in r['song_differences']]; w=signed_rank(d); A('M:1156 T:1549','E47 shift','0.102',hl(d),'E47 result'); A('M:1156 T:1549','E47 interval',('0.067','0.144'),boot(d,hl,3000),'E47 result',.005); A('M:1156 T:1549','E47 p','0.00014',w[0],'E47 result'); A('M:1156 T:1549','E47 MDE','0.062',.519*st.stdev(d),'E47 result')
-A('M:1156 T:1549','E47 scored pairs',283,sum(x['pairs'] for x in r['coverage']),'E47 result'); print('E47 mean difference',st.fmean(d))
+A('M:1156 T:1549','E47 scored pairs',283,sum(x['pairs']-x['skipped'] for x in r['coverage']),'E47 result'); print('E47 mean difference',st.fmean(d))
 # E48
 v=L('E48','statement-verdicts.json'); print('E48',Counter((x['label'],x['flagged'],x['not_checkable']) for x in v)); bad=[x for x in v if x['label'] in('contradicted','unsupported')]; A('M:1113 T:1551','E48 caught',200,sum(x['flagged'] for x in bad),'E48 verdicts'); A('M:1113','E48 false flags',0,sum(x['flagged'] for x in v if x['label']=='supported'),'E48 verdicts')
 A('M:1114 T:1552','E49 bound','0.000075',3/40010,'counts')

@@ -24,6 +24,18 @@ for i,l in enumerate(tr,1):
         for a,x in zip(('claude-direct-mgl','claude-tools','local-llm','local-llm-tools'),m.groups()[1:]): A(f'T:{i}','T9 '+m[1],x,d['m6_constructs']['constructs'][nm][a]['plans_using'],'x8-results')
 # earlier metric study: exact p from its own counts
 A('T:2809','MG-287 phrase development p, 25 of 25 lower','6.0e-8',2/2**25,'counts'); A('T:1357','MG-287 phrase development %',69,100*25/36,'counts'); A('T:1357','MG-287 gap fill %',33,100*12/36,'counts'); A('T:1358','MG-287 leap recovery %',19,100*7/36,'counts')
+V=jload(P+'../engineering/metrics-studies/validity-study.json'); q='validity-study.json (today)'
+rs={r['outcome']:r['bootstrap_agreement'] for r in V['rank_stability']}
+for o,x in (('O1','0.55'),('O2','1.00'),('O3','0.51'),('O4','0.81'),('O5','0.49')): A('T:2817','MG-287 rank stability '+o,x,rs[o],q)
+kg={r['metric']:r for r in V['known_groups']}; gm={r['metric']:r for r in V['gaming']}
+for a,k,f,x in (('gap fill mean','interval.gap_fill','mean_change','0.262'),('gap fill r','interval.gap_fill','rank_biserial','0.67'),('gap fill p','interval.gap_fill','p','2.5e-4'),('leap recovery r','melody.leap_recovery','rank_biserial','0.29'),('leap recovery p','melody.leap_recovery','p','0.15'),('chord-tone mean','harmony.chord_tone_ratio','mean_change','-0.456')): A('T:2806-2811','MG-287 '+a,x,kg[k][f],q)
+A('T:2806-2811','MG-287 gap fill r interval',('0.37','0.88'),kg['interval.gap_fill']['ci95'],q); A('T:2806-2811','MG-287 leap recovery r interval',('-0.11','0.68'),kg['melody.leap_recovery']['ci95'],q)
+for a,k,x,y in (('leap recovery','melody.leap_recovery','0.232','-0.029'),('accent alignment','rhythm.accent_alignment','0.159','-0.038'),('phrase development','melody.phrase_development','0.222',None),('gap fill','interval.gap_fill','0.150',None)):
+    A('T:2813','MG-287 gaming '+a,x,gm[k]['mean_target_gain'],q)
+    if y: A('T:2813','MG-287 gaming others '+a,y,gm[k]['mean_other_change'],q)
+b=jload(P+'../engineering/benchmarks/round2-comparative-tuning.json'); o={(x['arm'],x['prompt'],x['seed']):x['outcomes'].get('O3') for x in b['cells'] if x['status']=='ok'}
+z=[o[k]-o[('A0',)+k[1:]] for k in o if k[0]=='A1' and o[k] is not None and o.get(('A0',)+k[1:]) is not None]; w=signed_rank(z)
+A('M:961 T:1352 T:2815','MG-286 O3 mean difference','-0.152',st.fmean(z),'round2-comparative-tuning.json (today)'); A('M:961 T:1352 T:2815','MG-286 O3 r','-0.920',2*w[3]/(w[4]*(w[4]+1)/2)-1,'round2-comparative-tuning.json (today)')
 T.save('more.tsv')
 z=jload(R+'x3_results.json')['rows']; print('energy rho',sorted((round(r['rho_notes_per_bar'],3),r['strategy']) for r in z if r['param']=='energy'))
 B=[b['brief_id'] for b in jload(P+'exp/briefs.json')['briefs']]; v={b:jload(R+f'gen/{b}_prose_s1.mgproj.analyze.json')['metrics']['rhythm.accent_alignment'] for b in B}; ch=jload('x17.json')['vel']

@@ -41,6 +41,11 @@ def quant(v, p):
 def boot(items, stat, times=10000, seed=1, lo=.025, hi=.975):
     R = random.Random(seed); v = [stat(R.choices(items, k=len(items))) for _ in range(times)]
     return quant(v, lo), quant(v, hi)
+def boot2(groups, stat, times=10000, seed=1):
+    # songs are drawn, then the cases inside each drawn song
+    R = random.Random(seed); v = []
+    for _ in range(times): v.append(stat([R.choices(g, k=len(g)) for g in R.choices(groups, k=len(groups))]))
+    return quant(v, .025), quant(v, .975)
 def holm(ps):
     o = sorted(range(len(ps)), key=lambda i: ps[i]); out = [0]*len(ps); m = 0
     for k, i in enumerate(o): m = max(m, min(1, (len(ps)-k)*ps[i])); out[i] = m
@@ -80,7 +85,7 @@ class Table:
         num = float(p.replace(',', '').replace('+', ''))
         mant = p.lower().split('e'); d = len(mant[0].split('.')[1]) if '.' in mant[0] else 0
         unit = 10.0**(-d + (int(mant[1]) if len(mant) > 1 else 0))
-        lim = unit/2*(1+1e-6)+1e-15
+        lim = unit/2*(1+1e-6)
         diff = abs(num-value)
         v = 'equal' if diff <= lim else ('within' if tol and diff <= tol+lim else 'DIFFERS')
         s.rows.append((where, what, p, f'{value:.8g}', record, 'bootstrap' if tol else 'exact', v))

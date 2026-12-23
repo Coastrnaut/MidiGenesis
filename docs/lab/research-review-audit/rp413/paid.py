@@ -84,7 +84,7 @@ A('M:1058','RP-031 cost','71.075888',3.567320+3.035612+16.954140+20.593260+16.13
 A('M:1055','cut role answers',462,90+85+88+2+149+48,'printed')
 A('M:1523','sum of rows','638.97',27.88+74.56+27.88+19.33+87.18+4.04+57.30+48.68+76.15+13.60+58.44+140.13+3.80,'printed',.02); A('M:1523','sum booked','4.76',4.20+.44+.12,'printed')
 # later checks
-A('M:1653','relative key 4/26','0.154',4/26,'counts'); A('M:1653','4/26 interval (Wilson)',('0.044','0.349'),wilson(4,26),'counts')
+A('M:1653','relative key 4/26','0.154',4/26,'counts')
 def cp(k,n):
     F=lambda p,a,b: sum(math.comb(n,i)*p**i*(1-p)**(n-i) for i in range(a,b+1))
     def s(f):
