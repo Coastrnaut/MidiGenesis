@@ -27,7 +27,7 @@ Each item was judged on its own; the note names the section that meets it.
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria (reader W 2026-12-23: no edge case covers FR-004/005; they are tested by core.damage_context (tests/core_standalone/damage_context_check.cpp:178 FR-004 only fixed words, ids, numbers, the date and names; :180 FR-005 nothing written); FR-001 maps to US1, FR-002 to US2, FR-003 to SC-003; for the reader)
+- [x] All functional requirements have clear acceptance criteria (reader W 2026-12-23: no edge case covers FR-004/005; they are tested by core.damage_context (tests/core_standalone/damage_context_check.cpp:178 FR-004 only fixed words, ids, numbers, the date and names; :180 FR-005 nothing written); FR-001 maps to US1, FR-002 to US2, FR-003 to SC-003; for the reader) -> right on second look, reader GG item 26 at 63b4f22ff5, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs.md: FR-004 and FR-005 checkable as written, damage_context_check.cpp:178, :180
 - [x] User scenarios cover primary flows (met: Met: the three places of the ledger's AC-1.)
 - [x] Feature meets measurable outcomes defined in Success Criteria (met: Met: SC follow from FR.)
 - [x] No implementation details leak into specification (met: Met: no internals in requirements.)
