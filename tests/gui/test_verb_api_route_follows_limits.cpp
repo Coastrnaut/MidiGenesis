@@ -9,6 +9,8 @@
 // writer: the person's Send is refused with route.api.retired and the adapter gets 0 calls; the kept session is retired at
 // once on the first three.
 #include "mg_test_main.h"
+#include <QDir>
+#include <QLabel>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -21,8 +23,10 @@
 
 #include "ai_answer_box.h"
 #include "ai_connection.h"
+#include "ai_new_song_window.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_transport.h"
+#include "brief_editor.h"
 #include "document.h"
 #include "mainwindow.h"
 #include "panels.h"
@@ -173,7 +177,7 @@ struct Studio {
     std::shared_ptr<ar::ApiVerbRoute> session;  // the session the panel's preview was prepared on
 
     QString ini() const { return d.filePath("settings.ini"); }
-    bool open() {
+    bool open(bool withSong = true) {
         {
             QSettings s(ini(), QSettings::IniFormat);
             qt::saveProviderSettings(s, settings());
@@ -196,7 +200,7 @@ struct Studio {
         o.audioDevice = false;
         o.credentialStore = keys;
         o.shell = QStringLiteral("studio2");
-        o.workspaceDir = d.filePath("preview.mgworkspace");
+        if (withSong) o.workspaceDir = d.filePath("preview.mgworkspace");
         w = std::make_unique<MainWindow>(o);
         conn = findStudioAiConnection(w.get());
         if (!conn || !w->providerStudio() || !w->models()) return false;
@@ -288,6 +292,7 @@ private slots:
     void windowModelOrConnectionRetiresPreview();
     void windowOtherWriterRefusedAtSend();
     void oneAnswerGivesOneRowAndOneTranscript();  // MG-4260 FR-020
+    void newSongWindowNamesTheSongThatKeepsACopy();  // MG-4260 FR-021
     void windowNetworkChangeRetiresPreview();  // MG-4105 FR-001: another network mode (not Offline) in the Models panel
 };
 
@@ -532,6 +537,84 @@ void TestVerbApiRouteFollowsLimits::oneAnswerGivesOneRowAndOneTranscript() {
     const Kept twice = sendOnce(std::make_shared<SecondWriter>(transport, open));
     QCOMPARE(twice.rows, 2);
     QCOMPARE(twice.transcripts, encrypts ? 2 : 1);
+}
+
+// MG-4260 FR-021: the new-song window works on a song in memory, but the studio keeps its calls in the record of the open
+// song. With transcripts on there, the preview names that song before anything is sent; otherwise it says nothing. A song
+// opened, or transcripts switched on, after the preview: Send sends nothing until the line is up to date.
+void TestVerbApiRouteFollowsLimits::newSongWindowNamesTheSongThatKeepsACopy() {
+    const auto cipher = qt::makePlatformTranscriptCipher();
+    const bool encrypts = cipher && cipher->scheme() != "unavailable";
+    Studio st;
+    QVERIFY(st.open(false));
+    StudioDocument* doc = st.w->document();
+    QVERIFY(!doc->workspaceService());
+    AiNewSongWindow window(doc, st.d.filePath("songs"));
+    AiVerbPanel* panel = window.panel();
+    panel->answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
+    auto* line = panel->findChild<QLabel*>(QStringLiteral("aiVerbCopyNotice"));
+    auto* briefLine = panel->findChild<QLabel*>(QStringLiteral("proofECopyNotice"));
+    QVERIFY(line && briefLine);
+    const auto prepare = [&] {
+        window.prepareCreate(QStringLiteral("a funk song at 100 BPM"));
+        return !panel->outboundText().isEmpty();
+    };
+    const auto idle = [&] { return QTest::qWaitFor([&] { return !panel->busy(); }, 20000); };
+
+    // No song is open: nothing is kept anywhere, nothing is said.
+    QVERIFY2(prepare(), qPrintable(panel->statusText()));
+    QVERIFY2(line->isHidden() && line->text().isEmpty(), qPrintable(line->text()));
+
+    // A song with transcripts is opened after that preview: Send refuses the old session, 0 calls.
+    const QString title = QStringLiteral("Harbour Lights Test");
+    QVERIFY(QDir().mkpath(st.d.filePath("open.mgworkspace")));
+    QVERIFY(doc->attachWorkspace(st.d.filePath("open.mgworkspace"), title).ok());
+    ws::WorkspaceService* song = doc->workspaceService();
+    QVERIFY(song);
+    QVERIFY(ws::TranscriptVault(song->store()).configure(true, 30).ok());
+    QVERIFY(panel->confirmSend());
+    QVERIFY(idle());
+    QCOMPARE(st.adapter->calls(), 0);
+    QVERIFY2(panel->statusText().contains(QStringLiteral("route.api.retired")), qPrintable(panel->statusText()));
+
+    // Transcripts on: the song is named before the send.
+    const QString expected = encrypts ? QStringLiteral("Transcripts are on for the open song \"%1\": an encrypted copy of what you send and of "
+                                                       "the answer will be kept in that song.").arg(title)
+                                      : QString();
+    QVERIFY2(prepare(), qPrintable(panel->statusText()));
+    QCOMPARE(line->text(), expected);
+    QCOMPARE(line->isHidden(), !encrypts);
+    QCOMPARE(st.adapter->calls(), 0);
+    // The same window's brief part has its own Send.
+    panel->proofE()->setSentence(QStringLiteral("a funk song at 100 BPM"));
+    QVERIFY2(panel->proofE()->prepareAiBrief(), qPrintable(panel->proofE()->statusText()));
+    QCOMPARE(briefLine->text(), expected);
+
+    // What the line says is what happens: one row and one transcript in that song.
+    const Kept before = keptIn(song->store());
+    QVERIFY2(panel->confirmSend(), qPrintable(panel->statusText()));
+    QVERIFY(idle());
+    QCOMPARE(st.adapter->calls(), 1);
+    const Kept after = keptIn(song->store());
+    QCOMPARE(after.rows - before.rows, 1);
+    QCOMPARE(after.transcripts - before.transcripts, encrypts ? 1 : 0);
+    QVERIFY2(panel->answerBox()->whereText().contains(title), qPrintable(panel->answerBox()->whereText()));
+
+    // Transcripts off: nothing is said.
+    QVERIFY(ws::TranscriptVault(song->store()).configure(false, 30).ok());
+    QVERIFY2(prepare(), qPrintable(panel->statusText()));
+    QVERIFY2(line->isHidden() && line->text().isEmpty(), qPrintable(line->text()));
+
+    // Switched on after the preview: the first Send only shows the line, the second one sends.
+    QVERIFY(ws::TranscriptVault(song->store()).configure(true, 30).ok());
+    if (encrypts) {
+        QVERIFY(!panel->confirmSend());
+        QCOMPARE(st.adapter->calls(), 1);
+        QCOMPARE(line->text(), expected);
+    }
+    QVERIFY2(panel->confirmSend(), qPrintable(panel->statusText()));
+    QVERIFY(idle());
+    QCOMPARE(st.adapter->calls(), 2);
 }
 
 // MG-4106 gap 1: the cap lowered (still above this request's worst case) and then the output price raised in the Provider

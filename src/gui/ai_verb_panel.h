@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "ai_verb_transport.h"
+#include "copy_notice.h"
 #include "midigenesis/ai/verbs.h"
 #include "midigenesis/orchestration/candidate_flow.h"
 
@@ -88,6 +89,9 @@ public:
     bool releaseResult();
     // The host could not store an applied new song: the answer is unsaved again. Returns the sentence that says where it is.
     QString answerNotStored(const QString& reason);
+    // MG-4260: this window's song isn't the one in whose record the studio keeps the calls (the new-song window): the open
+    // song, or null when none is open. The preview then names that song if it keeps an encrypted copy.
+    void setRecordSong(CopyNotice::RecordSong song);
     bool applyResult();               // the person's Apply
     void cancelResult();              // the person's Cancel of a shown result
     const std::vector<ai::verbs::VerbOutcome>& outcomes() const { return outcomes_; }
@@ -162,6 +166,7 @@ private:
     QLabel* difference_ = nullptr;
     AiVerbPreview* preview_ = nullptr;
     AiAnswerBox* answerBox_ = nullptr;
+    CopyNotice* copyNotice_ = nullptr;
     QString notStored_;  // answerNotStored's reason while applyResult() runs
     bool gotText_ = false;  // the last call brought text; the box holds it
     ProofEPanel* proofE_ = nullptr;

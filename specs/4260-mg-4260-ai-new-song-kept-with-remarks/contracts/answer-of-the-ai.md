@@ -14,6 +14,10 @@
 | saved by the person | `You saved the answer in FILE.` |
 | encrypted copy kept | `An encrypted copy is in this song's transcripts.` |
 | encrypted copy not kept | `No encrypted copy was kept. Transcripts are on for this song; Tools > Transcripts says whether this computer can encrypt.` |
+| new-song window, before sending, a copy will be kept | `Transcripts are on for the open song "NAME": an encrypted copy of what you send and of the answer will be kept in that song.` |
+| the same, after the answer | `An encrypted copy is in the transcripts of the open song "NAME".` or `No encrypted copy was kept in the open song "NAME".` |
+| that changed since the preview | `Nothing was sent: whether the open song keeps a copy has changed since this preview. Read the lines above Send again, then press Send.` |
+| another song was opened since the preview | `route.api.retired`: `the AI settings or the open song changed after this preview was made; nothing was sent; prepare the change again` |
 | above Save, private parts found | `This answer holds private parts (e-mail addresses: N, file paths: N, keys or passwords: N). A file that you save will hold them too.` (only the kinds that were found) |
 | above Save, none found | `No e-mail address, file path or key was found in this answer.` |
 | save failed | `The answer was not saved: REASON. It is still here.` |
@@ -26,7 +30,7 @@ Title `The AI's answer isn't saved`. Text: `This answer was paid for and is only
 ## Names of the controls
 
 `aiVerbReplyText`, `aiVerbReplyPlace`, `aiVerbReplyShow`, `aiVerbReplyCopy`, `aiVerbReplyDelete` (names of MG-3939), `aiAnswerPrivate`, `aiAnswerSave`,
-`aiAnswerDropBox`. Each has a name for screen readers and is in the tab order after Apply
+`aiAnswerDropBox`, `aiVerbCopyNotice`, `proofECopyNotice`. Each has a name for screen readers and is in the tab order after Apply
 and Cancel.
 
 ## Files

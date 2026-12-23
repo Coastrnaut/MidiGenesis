@@ -142,6 +142,9 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     outbound_->setReadOnly(true);
     outbound_->setAccessibleName(tr("The exact text that will be sent"));
     root->addWidget(outbound_);
+    copyNotice_ = new CopyNotice(this);  // MG-4260
+    copyNotice_->setObjectName("aiVerbCopyNotice");
+    root->addWidget(copyNotice_);
     auto* srow = new QHBoxLayout();
     send_ = new QPushButton(tr("Sen&d"), this);
     send_->setObjectName("aiVerbSend");
@@ -339,6 +342,7 @@ void AiVerbPanel::resetRun() {
     preparedToken_.clear();
     links_.clear();
     if (outbound_) outbound_->clear();
+    if (copyNotice_) copyNotice_->forget();
     if (answerLabel_) answerLabel_->clear();
     if (preview_) preview_->clear();
     if (answerBox_) answerBox_->resultGone();  // MG-4260: a paid answer stays readable until the next Send, which asks first
@@ -452,6 +456,7 @@ bool AiVerbPanel::prepare() {
     request_ = prepared.value().request;
     preparedToken_ = headToken();
     outbound_->setPlainText(q(request_->text));
+    copyNotice_->tell(transport_.get());
     setStatus(transport_ ? tr("Check the text above, then press Send. Nothing has been sent (%1 bytes).").arg(request_->text.size())
                          : tr("No AI connected; nothing can be sent."));
     updateHeader();
@@ -476,6 +481,10 @@ bool AiVerbPanel::answerQuestion(int choice) {
 
 bool AiVerbPanel::confirmSend() {
     if (!request_ || !transport_ || busy() || check_) return false;
+    if (!copyNotice_->stillTrue(transport_.get())) {  // MG-4260: nobody sends without knowing where a copy goes
+        setStatus(tr("Nothing was sent: whether the open song keeps a copy has changed since this preview. Read the lines above Send again, then press Send."));
+        return false;
+    }
     if (!answerBox_->mayDrop(AiAnswerBox::Leave::Send)) {  // the new answer takes its place
         setStatus(tr("Nothing was sent. The earlier reply is kept below."));
         return false;
@@ -510,6 +519,7 @@ bool AiVerbPanel::confirmSend() {
         req.rights = c;
     }
     awaitingReply_ = true;
+    copyNotice_->sending();
     if (song_) t->setProject(song_->info().id.str(), QString());  // MG-3588: consent and records are per project
     setStatus(tr("Sending once to %1...").arg(transport_->label()));
     watcher_->setFuture(QtConcurrent::run([t, req] { return t->send(req); }));
@@ -639,15 +649,28 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
 // MG-4260 FR-011: the chain of the studio's connection keeps each call in the song's record, and with transcripts on its
 // encrypted text (MG-4207). The panel only says what became of it; it writes nothing.
 void AiVerbPanel::sayEncryptedCopy(std::int64_t exchange) {
-    ws::TranscriptVault vault(song_->store());
+    ws::WorkspaceService* song = copyNotice_->otherSong() ? copyNotice_->sentSong() : song_;
+    if (!song) return;
+    ws::TranscriptVault vault(song->store());
     const auto set = vault.settings();
     if (!set.ok() || !set.value().enabled) return;
     const auto kept = vault.list();
     bool found = false;
     if (kept.ok())
         for (const auto& t : kept.value()) found = found || t.auditSeq == exchange;
+    if (song != song_) {
+        const QString name = CopyNotice::songName(*song);
+        answerBox_->setCopyNote((found ? tr("An encrypted copy is in the transcripts of the open song \"%1\".")
+                                       : tr("No encrypted copy was kept in the open song \"%1\".")).arg(name));
+        return;
+    }
     answerBox_->setCopyNote(found ? tr("An encrypted copy is in this song's transcripts.")
                                   : tr("No encrypted copy was kept. Transcripts are on for this song; Tools > Transcripts says whether this computer can encrypt."));
+}
+
+void AiVerbPanel::setRecordSong(CopyNotice::RecordSong song) {
+    copyNotice_->setRecordSong(song);
+    proofE_->copyNotice()->setRecordSong(std::move(song));
 }
 
 QString AiVerbPanel::answerNotStored(const QString& reason) {

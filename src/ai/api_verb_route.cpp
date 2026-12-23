@@ -193,11 +193,13 @@ void ApiVerbRoute::cancel() {
 }
 
 void ApiVerbRoute::retire() {
-    {
-        std::lock_guard<std::mutex> l(m_);
-        retired_ = true;
-    }
+    refuseNewSends();
     cancel();
+}
+
+void ApiVerbRoute::refuseNewSends() {
+    std::lock_guard<std::mutex> l(m_);
+    retired_ = true;
 }
 
 bool ApiVerbRoute::retired() const {

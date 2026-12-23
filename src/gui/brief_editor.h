@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "ai_verb_transport.h"
+#include "copy_notice.h"
 #include "midigenesis/ai/brief.h"
 #include "midigenesis/orchestration/sentence_song.h"
 #include "midigenesis/workspace/service.h"
@@ -122,6 +123,7 @@ public:
     QPushButton* applyButton() const { return apply_; }
     QPushButton* sendButton() const { return send_; }
     QPushButton* replyFolderButton() const { return openReplyFolder_; }
+    CopyNotice* copyNotice() const { return copyNotice_; }  // MG-4260
     const orch::sentence::Run* run() const { return run_.get(); }
     bool offlineResult() const { return offline_.has_value(); }
 
@@ -156,6 +158,7 @@ private:
     void setStatus(const QString& s);
     void updateButtons();
     void clearPreview();
+    CopyNotice* copyNotice_ = nullptr;
 
     ws::WorkspaceService* song_;
     std::shared_ptr<VerbTransport> transport_;

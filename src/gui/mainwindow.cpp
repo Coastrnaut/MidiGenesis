@@ -44,6 +44,7 @@
 #include "midigenesis/ai/audit.h"                    // MG-4207
 #include "midigenesis/qt/transcript_cipher.h"        // MG-4207
 #include "midigenesis/workspace/provider_audit.h"    // MG-4207
+#include "midigenesis/workspace/service.h"
 #include "midigenesis/orchestration/role_configuration.h"  // MG-611
 #include "theme_palette.h"
 #include "play_status.h"  // MG-2300
@@ -422,7 +423,9 @@ QString MainWindow::spendSafetyKey() const {
         .arg(p.budgetMaxRequests)
         .arg(p.budgetMaxTotalTokens)
         .arg(QString::number(p.budgetMaxCost, 'g', 17), p.priceModel, num(p.inputPerMTok), num(p.outputPerMTok), p.currency)
-        .arg(doc_->workerStoreFactory() ? QString::number(quintptr(doc_->workspaceService()), 16) : QStringLiteral("none"))
+        .arg(doc_->workerStoreFactory()  // the id too (MG-4260): a song opened later can get the address of a closed one
+                 ? QString::number(quintptr(doc_->workspaceService()), 16) + QLatin1Char(' ') + QString::fromStdString(doc_->workspaceService()->info().id.str())
+                 : QStringLiteral("none"))
         .arg(p.allowUnpricedBillable ? 1 : 0)  // RP-179 C12-R1
         + num(p.cacheWritePerMTok) + QLatin1Char('|') + num(p.cacheReadPerMTok);  // MG-1330
 }

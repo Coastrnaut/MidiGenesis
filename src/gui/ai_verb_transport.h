@@ -42,6 +42,8 @@ public:
     // The announced backend, shown beside the sentence (FR-001), e.g. "Claude Code (subscription) 2.1.0".
     virtual QString label() const = 0;
     virtual bool isMock() const = 0;
+    // MG-4207, MG-4260: the studio's connection keeps each call in the record of the open song.
+    virtual bool keptInSongRecord() const { return false; }
     // Blocking; called off the GUI thread. One attempt.
     virtual VerbSendResult send(const ai::verbs::VerbRequest& request) = 0;
     virtual void cancel() = 0;  // from the GUI thread while send() runs

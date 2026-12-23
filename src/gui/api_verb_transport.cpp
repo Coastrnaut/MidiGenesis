@@ -6,6 +6,7 @@
 #include <QMetaObject>
 #include <QThread>
 
+#include <algorithm>
 #include <filesystem>
 
 #include "midigenesis/core/json.h"
@@ -28,6 +29,11 @@ QString ApiRouteVerbTransport::label() const {
 }
 
 bool ApiRouteVerbTransport::isMock() const { return route_->isMock(); }
+
+bool ApiRouteVerbTransport::keptInSongRecord() const {
+    const auto& layers = route_->options().chainLayers;
+    return std::find(layers.begin(), layers.end(), "persistent_audit") != layers.end();
+}
 
 void ApiRouteVerbTransport::setProject(const std::string& projectId, const QString& projectDir) {
     (void)projectDir;  // the route keeps its records in its own data folder, per project
@@ -61,9 +67,9 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
         if (!qApp || QThread::currentThread() == qApp->thread()) check();
         else QMetaObject::invokeMethod(qApp, check, Qt::BlockingQueuedConnection);
         if (!same) {
-            route_->retire();
+            route_->refuseNewSends();  // MG-4260: a send of another window on the same session goes on
             out.failureCode = "route.api.retired";
-            out.failureText = "the AI settings changed after this preview was made; nothing was sent; prepare the change again";
+            out.failureText = "the AI settings or the open song changed after this preview was made; nothing was sent; prepare the change again";
             return out;
         }
     }

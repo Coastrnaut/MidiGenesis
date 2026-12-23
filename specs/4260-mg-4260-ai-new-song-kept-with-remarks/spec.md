@@ -141,7 +141,10 @@ change can be applied, and the remark is shown first.
   this window, with the reason.
 - The answer file of Claude Code couldn't be written: the panel treats the answer like one of the API: only in this window, with a question.
 - The new-song window's own song isn't a song folder yet and has no transcript setting. If the studio has a song folder open with transcripts
-  on, the call belongs to that song's record (MG-4207), and the encrypted copy is kept there. The new-song window doesn't mention that copy.
+  on, the call belongs to that song's record (MG-4207), and the encrypted copy is kept there. The preview says so before anything is sent
+  and names that song (FR-021).
+- Another song is opened, or transcripts are switched on or off, between the preview and Send: nothing is sent. The window says why, and the
+  person reads the up-to-date line first. A request that is already running goes on and is kept in the song that was open when it was prepared.
 - The program crashes or the power fails while an API answer is unsaved: the answer is lost, and no question can come. The panel and the
   guide say so beforehand.
 - The answer holds an e-mail address, a file path or a key: the panel says so above the Save button and in the question. The answer isn't
@@ -220,6 +223,27 @@ that can't encrypt). MG-4207's writer covers every chain, so it is the only one.
 (`recordedExchange`), looks for its transcript and says whether it is there. The row (names, counts and fingerprints, no text) is written
 also when transcripts are off, as MG-4207 defines it.
 
+### A copy in another song is announced before sending
+
+The lead decided on 2026-12-23 that a stored copy nobody is told about isn't acceptable.
+
+**FR-021**: if the new-song window sends over the Claude API while a song is open whose transcripts are on, the preview MUST say before
+sending that an encrypted copy of the request and of the answer will be kept in that song, and MUST name it. The same holds for the brief
+part of the window and for the question before a repair request. The line MUST NOT appear when no song is open, when transcripts are off,
+when the open song is read-only, when this computer can't encrypt, or for Claude Code, because then no such copy is kept. If what the line
+says has changed since the preview, Send MUST send nothing and show the new line. After the answer, the panel MUST name the song that holds
+the copy.
+
+**FR-022**: a call MUST be kept in the record of the song that is open when it is prepared. A connection made for another song, or for no
+song, MUST NOT send again; a request that is running on it MUST go on, because its answer is paid. Before this change a
+connection made while no song was open stayed in use after a song was opened, so its calls were in no song's record.
+
+**For later, not built now**: the open song is arguably the wrong place, because the request belongs to a song that doesn't exist yet. The
+better way: the new-song window keeps the call's row and, if the person wants transcripts, the encrypted text in memory. When the new song
+gets its folder, both go into the new song. If the person discards the answer, the text goes with it, and the row stays in the studio's own
+list of calls. This needs a decision on two points: which setting counts for a song that has none yet (proposal: ask once in the window,
+default no), and whether costs of a discarded new song may be missing from every song's record (the budget journal still holds them).
+
 ### Tests of MG-3939 and MG-4046 that changed
 
 Approved by the lead on 2026-12-23. One rule stands behind all of them: on the API route nothing is stored by itself, everything is shown,
@@ -257,6 +281,7 @@ Unchanged: `mainWindowAsksBeforeClosing`, `stoppedCodeSendKeepsThePlace`, and ev
 - **SC-003**: In every way of leaving listed in FR-009 an unsaved paid answer is dropped only after the person chose "discard".
 - **SC-004**: With transcripts off, no file and no record of the API route holds any line of the answer.
 - **SC-005**: Answers without remarks give the same preview, the same song and the same recorded outcome as before.
+- **SC-006**: In the new-song window, the line of FR-021 is there in every case in which a copy is then found in the open song, and in no other.
 
 ### Coverage of the ledger's acceptance
 
@@ -276,7 +301,8 @@ Unchanged: `mainWindowAsksBeforeClosing`, `stoppedCodeSendKeepsThePlace`, and ev
 - Whether answers of the API should be stored by default is a question for the owner, with this consequence: without it, a crash or a power
   cut loses a paid answer. Until then they aren't.
 - "Paid" means every answer of a real AI, also one that a subscription covers.
-- An open song can't be exchanged for another in the same window, so closing the studio is the only way to leave it.
+- An open song can't be exchanged for another in the same window, so closing the studio is the only way to leave it. A song can be opened
+  while the new-song window is there, because that window starts without one.
 - `midi-export` also prints notes about how well a song uses the format. They aren't findings of the chart reader and never refused a song,
   so the preview doesn't list them.
 - A layer that names an unknown section is an error for `midi-export`, but the song's import has always accepted it. The panel goes on

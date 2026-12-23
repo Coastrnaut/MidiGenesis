@@ -180,6 +180,9 @@ private:
     QString verbApiNetKey_;     // MG-4071: the network settings the API route session was built with
     QString verbApiLimitsKey_;  // MG-4106: the cap, prices, output limit and model it was built with
     QString storedVerbApiLimitsKey() const;
+    QString openSongKey() const;
+    QString verbApiSongKey_;  // MG-4260: the song that was open when the session was built; its calls are kept in that record
+    bool verbApiSettingsCurrent() const;  // built with the network settings and limits stored now
     bool retireStaleVerbApiRoute();  // MG-4106: retires and drops a kept session built with other settings; true if it did
     QString verbApiProblem_;
     std::function<bool(const mg::ai::apiroute::Preview&, const QString&)> verbApiConsent_;

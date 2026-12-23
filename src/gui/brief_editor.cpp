@@ -369,6 +369,9 @@ ProofEPanel::ProofEPanel(ws::WorkspaceService& song, QWidget* parent) : QWidget(
     outbound_->setReadOnly(true);
     outbound_->setTabChangesFocus(true);
     root->addWidget(outbound_);
+    copyNotice_ = new CopyNotice(this);  // MG-4260
+    copyNotice_->setObjectName("proofECopyNotice");
+    root->addWidget(copyNotice_);
     cost_ = markLabel(this);
     root->addWidget(cost_);
     auto* srow = new QHBoxLayout();
@@ -476,6 +479,7 @@ void ProofEPanel::clearPreview() {
     pending_.reset();
     pendingBrief_.reset();
     outbound_->clear();
+    copyNotice_->forget();
     cost_->clear();
 }
 
@@ -535,6 +539,7 @@ bool ProofEPanel::prepareAiBrief() {
     pendingBrief_.reset();
     pendingSentence_ = sentence;
     outbound_->setPlainText(q(p.value().text));
+    copyNotice_->tell(runTransport_.get());
     cost_->setText(q(p.value().cost));
     setStatus(tr("Nothing is sent yet. Read the text above, then Send once.") + personalNote(p.value().personal));
     updateButtons();
@@ -600,6 +605,7 @@ bool ProofEPanel::write() {
     pendingBrief_ = wb;
     pendingSentence_ = wb.sentence;
     outbound_->setPlainText(q(p.value().text));
+    copyNotice_->tell(runTransport_.get());
     cost_->setText(q(p.value().cost));
     setStatus(tr("Nothing is sent yet. Read the writer request above, then Send once.") + personalNote(p.value().personal));
     updateButtons();
@@ -690,6 +696,10 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
 
 bool ProofEPanel::confirmSend() {
     if (!pending_ || !run_ || sending_) return false;
+    if (!copyNotice_->stillTrue(runTransport_.get())) {  // MG-4260
+        setStatus(tr("Nothing was sent: whether the open song keeps a copy has changed since this preview. Read the lines above Send again, then press Send."));
+        return false;
+    }
     for (AiAnswerBox* box : answerBoxes_)  // MG-4260: a paid reply that only this window holds
         if (!box->mayDrop(AiAnswerBox::Leave::Cancel)) {
             setStatus(tr("Nothing was sent. The earlier reply is kept below."));
@@ -743,6 +753,7 @@ bool ProofEPanel::confirmSend() {
                                 .arg(request.size()),
                             QMessageBox::Yes | QMessageBox::No);
             box.setWindowModality(Qt::ApplicationModal);
+            box.setInformativeText(self->copyNotice_->textFor(self->runTransport_.get()));  // MG-4260
             box.setDetailedText(text);
             const bool yes = box.exec() == QMessageBox::Yes;
             return yes && !self.isNull();

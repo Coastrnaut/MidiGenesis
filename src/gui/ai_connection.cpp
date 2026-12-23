@@ -22,6 +22,7 @@
 #include "connection_status_indicator.h"
 #include "consentdialog.h"
 #include "context_ai_actions.h"
+#include "document.h"
 #include "mainwindow.h"
 #include "provider_studio.h"
 #include "midigenesis/ai/consent_policy.h"
@@ -29,6 +30,7 @@
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/orchestration/song_layers.h"
 #include "midigenesis/qt/claude_connect_service.h"
+#include "midigenesis/workspace/service.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/netpolicy.h"
@@ -580,8 +582,10 @@ void StudioAiConnection::networkSettingsChanged() {
 }
 
 bool StudioAiConnection::retireStaleVerbApiRoute() {
-    if (!verbApiRoute_ || verbApiSessionCurrent(verbApiNetKey_, verbApiLimitsKey_, storedNetworkKey(), storedVerbApiLimitsKey())) return false;
-    verbApiRoute_->retire();
+    if (!verbApiRoute_) return false;
+    if (!verbApiSettingsCurrent()) verbApiRoute_->retire();
+    else if (verbApiSongKey_ != openSongKey()) verbApiRoute_->refuseNewSends();  // MG-4260: its calls go to the record of the other song
+    else return false;
     verbApiRoute_.reset();
     return true;
 }
@@ -912,20 +916,14 @@ bool StudioAiConnection::claudeApiChosen() const { return providerSettings().pro
 std::shared_ptr<mg::ai::apiroute::ApiVerbRoute> StudioAiConnection::verbApiRoute() const {
     // MG-4071, MG-4106: a session built with other network settings or other limits is not handed out (the next click builds a
     // new one).
-    return claudeApiChosen() && verbApiRoute_ &&
-                   verbApiSessionCurrent(verbApiNetKey_, verbApiLimitsKey_, storedNetworkKey(), storedVerbApiLimitsKey())
-               ? verbApiRoute_
-               : nullptr;
+    return claudeApiChosen() && verbApiRoute_ && verbApiSettingsCurrent() && verbApiSongKey_ == openSongKey() ? verbApiRoute_ : nullptr;
 }
 
 QString StudioAiConnection::buildVerbApiRoute() {
     if (!claudeApiChosen()) return verbApiProblem_ = tr("the Claude API is not the chosen AI");
-    if (verbApiRoute_) {
-        if (verbApiSessionCurrent(verbApiNetKey_, verbApiLimitsKey_, storedNetworkKey(), storedVerbApiLimitsKey())) return QString();
-        verbApiRoute_->retire();  // MG-4071, MG-4105, MG-4106: built with other network settings or limits; replaced below and never
-                                  // sends again
-        verbApiRoute_.reset();
-    }
+    // MG-4071, MG-4105, MG-4106, MG-4260: a session built with other network settings or limits, or for another open song, is
+    // replaced below and never sends again.
+    if (verbApiRoute_ && !retireStaleVerbApiRoute()) return QString();
     MainWindow* w = window_.data();
     if (!w) return verbApiProblem_ = tr("the studio window is closing");
     Route r = route(qt::ProviderEntryPoint::StudioVerbApi);
@@ -946,6 +944,7 @@ QString StudioAiConnection::buildVerbApiRoute() {
     if (!made.ok()) return verbApiProblem_ = QString::fromStdString(made.error().message);
     verbApiRoute_ = made.value();
     verbApiNetKey_ = storedNetworkKey();
+    verbApiSongKey_ = openSongKey();
     verbApiLimitsKey_ = verbApiLimitsKey(prefs, ps);  // the values `o` was just built from
     verbApiProblem_.clear();
     return QString();
@@ -954,6 +953,18 @@ QString StudioAiConnection::buildVerbApiRoute() {
 QString StudioAiConnection::storedVerbApiLimitsKey() const {
     auto s = openSettings(settingsFile_);
     return verbApiLimitsKey(qt::loadStudioProviderPrefs(*s), providerSettings());
+}
+
+bool StudioAiConnection::verbApiSettingsCurrent() const {
+    return verbApiSessionCurrent(verbApiNetKey_, verbApiLimitsKey_, storedNetworkKey(), storedVerbApiLimitsKey());
+}
+
+QString StudioAiConnection::openSongKey() const {
+    MainWindow* w = window_.data();
+    StudioDocument* d = w ? w->document() : nullptr;
+    if (!d || !d->workerStoreFactory()) return {};  // none, or read-only: no record is kept
+    ws::WorkspaceService* song = d->workspaceService();
+    return QStringLiteral("%1 %2").arg(QString::fromStdString(song->info().id.str())).arg(quintptr(song), 0, 16);
 }
 
 QString verbApiLimitsKey(const qt::StudioProviderPrefs& p, const qt::ProviderSettings& ps) {

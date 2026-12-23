@@ -46,6 +46,8 @@ AiNewSongWindow::AiNewSongWindow(StudioDocument* doc, QString songsFolder, QWidg
     scroll->setWidgetResizable(true);
     panel_ = new AiVerbPanel(*svc_, "main", scroll);
     scroll->setWidget(panel_);
+    // MG-4260: a song that is opened meanwhile keeps the calls of this window in its record; the preview says so.
+    panel_->setRecordSong([this] { return doc_ ? doc_->workspaceService() : nullptr; });
     lay->addWidget(scroll, 1);
     auto* close = new QPushButton(tr("Close"), this);
     close->setObjectName(QStringLiteral("aiNewSongClose"));

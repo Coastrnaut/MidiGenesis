@@ -68,7 +68,12 @@ Claude Code route passes on the file it already writes. The API route passes on 
    failure or before a cancel.
 10. **Encrypted copy**: written by the chain of the studio's connection (MG-4207), nowhere else. The panel looks in the song's transcripts for
     the row of this call and says whether a copy is there. The transcripts in the AI settings aren't encrypted and aren't used.
-11. **Guide**: `docs/guides/` gets a short part on what happens to an answer on each route.
+11. **Announcement of a copy in another song** (`copy_notice.*`): a small line between the request text and Send, in the verbs part and in the
+    brief part. The new-song window tells it which song is open; other panels don't, so the line stays hidden there. It asks the transport
+    whether its connection has the record layer, then the open song's transcript setting, then the computer's cipher: the three conditions of
+    the writer in `MainWindow::applySessionRecord`. `StudioAiConnection` remembers the open song a session was built for; with another song
+    the session is replaced (`ApiVerbRoute::refuseNewSends`, which doesn't cancel a running send).
+12. **Guide**: `docs/guides/` gets a short part on what happens to an answer on each route.
 
 ## Project Structure
 

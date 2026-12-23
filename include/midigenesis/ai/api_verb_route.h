@@ -107,6 +107,8 @@ public:
     // MG-4105: the studio dropped this route session (its network settings changed). A running send is cancelled and every
     // later send is refused route.api.retired with nothing sent; final for this object.
     void retire();
+    // MG-4260: every later send is refused as after retire(), but a running send goes on: its answer is paid and still wanted.
+    void refuseNewSends();
     bool retired() const;
 
     bool stopped() const;

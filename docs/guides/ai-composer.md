@@ -174,7 +174,8 @@ Deleting transcripts never deletes musical work, versions, candidates or the aud
   closing the window and closing the studio ask first while a paid answer is unsaved. If the program crashes or the power
   fails, nobody can ask: the answer is lost, although you paid for it. So save an answer that you want to keep.
   If transcripts are on for the open song, one encrypted copy is kept as well. The studio can't show its text, so it
-  still asks.
+  still asks. This is also true for the **New song with AI** window while another song is open: the copy is kept in that
+  open song, and a line above **Send** says so and names the song.
 - **Claude Code:** the answer is stored in a file on this computer, and the panel names that file.
 - An answer that was not used can be hidden, copied, and deleted together with its file.
 
