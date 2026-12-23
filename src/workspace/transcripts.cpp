@@ -5,7 +5,6 @@
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
-#include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/writer_queue.h"
 
 namespace mg::ws {
@@ -107,24 +106,6 @@ Result<std::int64_t> TranscriptVault::save(std::int64_t auditSeq, const Transcri
     if (!seq.ok()) return seq.error();
     if (auto c = tx.value()->commit(); !c.ok()) return c.error();
     return seq;
-}
-
-Result<std::optional<std::int64_t>> keepExchange(WorkspaceStore& store, const ProviderAuditRecord& exchange, const TranscriptText& text,
-                                                 TranscriptCipher& cipher) {
-    using R = std::optional<std::int64_t>;
-    TranscriptVault vault(store);
-    auto settings = vault.settings();
-    if (!settings.ok()) return settings.error();
-    if (!settings.value().enabled) return R{};
-    const mg::ai::PrivacyPolicy policy{};
-    const TranscriptText redacted{mg::ai::redactText(text.request, policy), mg::ai::redactText(text.response, policy)};
-    if (encodePlain(redacted).size() > kMaxTranscriptPlaintext)
-        return fail<R>("ws.transcript.too_large", "a transcript is limited to 1 MiB; nothing was saved");
-    auto row = ProviderAuditLog(store).append(exchange);
-    if (!row.ok()) return row.error();
-    auto saved = vault.save(row.value(), redacted, cipher);
-    if (!saved.ok()) return saved.error();
-    return R{saved.value()};
 }
 
 Result<TranscriptText> TranscriptVault::open(std::int64_t seq, TranscriptCipher& cipher) {

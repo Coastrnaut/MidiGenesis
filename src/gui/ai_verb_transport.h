@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -17,7 +18,6 @@
 
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/verbs.h"
-#include "midigenesis/workspace/store.h"
 
 namespace mg::gui {
 
@@ -33,8 +33,7 @@ struct VerbSendResult {
     std::string callRecordId;  // the backend's call record id (MG-3588 route: the call record), "" when none started
     std::string cliVersion;    // recorded in the candidate details when known
     // MG-4260: `reply` may also hold what came with a failure or before a cancel (shown, never applied).
-    // A route that stores no text itself: the call without its text, for the song's encrypted transcript.
-    std::optional<ws::ProviderAuditRecord> exchange;
+    std::optional<std::int64_t> recordedExchange;  // MG-4207: the row of this call in the song's record
 };
 
 class VerbTransport {

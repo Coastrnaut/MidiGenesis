@@ -60,10 +60,8 @@ struct Preview {
 struct SendOutcome {
     bool ok = false;
     bool cancelled = false;
-    std::string reply;  // also set when the call failed but text arrived
-    // MG-3939, MG-4260 FR-010: this route stores no text, so both stay empty; the window keeps the reply and the person saves it.
-    std::string replyFile;
-    bool replyFileComplete = false;
+    // MG-4260: also text that came with a failure or before a cancel: shown, never applied. The route never stores it.
+    std::string reply;
     std::string outcome;      // ok | failed | cancelled | spend_refused | refused (nothing sent)
     std::string failureCode;  // the route's refusal code or the provider's failure code
     std::string failureText;
@@ -71,10 +69,8 @@ struct SendOutcome {
     TokenUsage usage;
     std::optional<std::int64_t> costMicros;
     bool providerCalled = false;
-    // MG-4260: `reply` also holds text that came with a failure or before a cancel; it is only shown, never applied. The
-    // two sides of the call, for the song's audit row and encrypted transcript; the route itself never stores the text.
-    StructuredRequest request;
-    StructuredResponse response;
+    // MG-4207, MG-4260: the row of this call in the song's record, when the provider's chain stored one.
+    std::optional<std::int64_t> recordedExchange;
 };
 
 struct OpenCall {
@@ -96,7 +92,6 @@ public:
 
     const Options& options() const { return o_; }
     bool isMock() const { return provider_->isMock(); }
-    const ModelProvider& provider() const { return *provider_; }  // MG-4260: named in the audit row
     std::string armLabel() const;
 
     // route.api.unpriced when the model has no complete price.

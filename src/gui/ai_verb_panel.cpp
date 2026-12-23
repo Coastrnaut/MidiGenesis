@@ -20,7 +20,7 @@
 #include "ai_verb_preview.h"
 #include "midigenesis/generators/candidate_record.h"
 #include "brief_editor.h"
-#include "midigenesis/qt/transcript_cipher.h"
+#include "midigenesis/workspace/transcripts.h"
 #include "midigenesis/workspace/chart_project.h"
 
 namespace mg::gui {
@@ -537,7 +537,7 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
     const QString file = r.replyFileComplete ? q(r.replyFile) : QString();
     if (gotText_) {
         answerBox_->setAnswer({r.reply, r.callRecordId, input_.verb != v::Verb::Ask, transport_ && !transport_->isMock(), file});
-        keepEncryptedCopy(r);
+        if (r.recordedExchange) sayEncryptedCopy(*r.recordedExchange);
     }
     const QString arrived =
         gotText_ || file.isEmpty() ? QString() : QStringLiteral(" ") + tr("What arrived is stored in %1.").arg(QDir::toNativeSeparators(file));
@@ -636,17 +636,18 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
     notUsed(tr("The reply could not be read; it cannot be applied."), false);  // the preview says why
 }
 
-// MG-4260 FR-011: a route that stores no text keeps it only in the song's encrypted transcripts, when the person has
-// switched them on (Tools > Transcripts). Off: nothing is written.
-void AiVerbPanel::keepEncryptedCopy(const VerbSendResult& r) {
-    if (!r.exchange || !request_) return;
-    const auto cipher = cipherFactory_ ? cipherFactory_() : qt::makePlatformTranscriptCipher();
-    if (!cipher) return;
-    const auto kept = ws::keepExchange(song_->store(), *r.exchange, {request_->text, r.reply}, *cipher);
-    if (!kept.ok())
-        answerBox_->setCopyNote(tr("No encrypted copy was kept (%1): %2").arg(q(kept.error().code), q(kept.error().message)));
-    else if (kept.value())
-        answerBox_->setCopyNote(tr("An encrypted copy is in this song's transcripts."));
+// MG-4260 FR-011: the chain of the studio's connection keeps each call in the song's record, and with transcripts on its
+// encrypted text (MG-4207). The panel only says what became of it; it writes nothing.
+void AiVerbPanel::sayEncryptedCopy(std::int64_t exchange) {
+    ws::TranscriptVault vault(song_->store());
+    const auto set = vault.settings();
+    if (!set.ok() || !set.value().enabled) return;
+    const auto kept = vault.list();
+    bool found = false;
+    if (kept.ok())
+        for (const auto& t : kept.value()) found = found || t.auditSeq == exchange;
+    answerBox_->setCopyNote(found ? tr("An encrypted copy is in this song's transcripts.")
+                                  : tr("No encrypted copy was kept. Transcripts are on for this song; Tools > Transcripts says whether this computer can encrypt."));
 }
 
 QString AiVerbPanel::answerNotStored(const QString& reason) {

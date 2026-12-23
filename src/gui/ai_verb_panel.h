@@ -12,6 +12,7 @@
 #include <QStringList>
 #include <QWidget>
 
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -20,7 +21,6 @@
 #include "ai_verb_transport.h"
 #include "midigenesis/ai/verbs.h"
 #include "midigenesis/orchestration/candidate_flow.h"
-#include "midigenesis/workspace/transcripts.h"
 
 class QComboBox;
 class QLabel;
@@ -88,8 +88,6 @@ public:
     bool releaseResult();
     // The host could not store an applied new song: the answer is unsaved again. Returns the sentence that says where it is.
     QString answerNotStored(const QString& reason);
-    using CipherFactory = std::function<std::unique_ptr<ws::TranscriptCipher>()>;
-    void setCipherFactory(CipherFactory f) { cipherFactory_ = std::move(f); }  // empty: the platform's transcript cipher
     bool applyResult();               // the person's Apply
     void cancelResult();              // the person's Cancel of a shown result
     const std::vector<ai::verbs::VerbOutcome>& outcomes() const { return outcomes_; }
@@ -116,7 +114,7 @@ private:
     // MG-3939, MG-4260: the call's answer was not used: the box offers it, and the status is `reason` and where it is.
     // inPreview: the reason also takes the place of the preview.
     void notUsed(const QString& reason, bool inPreview = true);
-    void keepEncryptedCopy(const VerbSendResult& r);
+    void sayEncryptedCopy(std::int64_t exchange);  // MG-4260: whether the song's transcripts hold this call (written by the chain, MG-4207)
 
     ws::WorkspaceService* song_;
     std::string branch_;
@@ -164,7 +162,6 @@ private:
     QLabel* difference_ = nullptr;
     AiVerbPreview* preview_ = nullptr;
     AiAnswerBox* answerBox_ = nullptr;
-    CipherFactory cipherFactory_;
     QString notStored_;  // answerNotStored's reason while applyResult() runs
     bool gotText_ = false;  // the last call brought text; the box holds it
     ProofEPanel* proofE_ = nullptr;

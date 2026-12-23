@@ -283,9 +283,8 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
 
     out.callRecordId = id;
     out.providerCalled = true;
-    out.request = requestFor(o_, text);
-    out.response = provider_->send(out.request);  // exactly one call; never repeated here
-    const StructuredResponse& r = out.response;
+    const StructuredResponse r = provider_->send(requestFor(o_, text));  // exactly one call; never repeated here
+    out.recordedExchange = r.recordedExchange;
     out.usage = r.usage;
     out.reply = r.text;  // MG-4260: also what came with a failure or before a cancel
     SettleOutcome settle = SettleOutcome::Uncertain;
