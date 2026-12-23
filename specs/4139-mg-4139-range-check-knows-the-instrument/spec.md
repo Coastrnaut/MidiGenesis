@@ -1,0 +1,128 @@
+# Feature Specification: The range check judges an instrument by its own range in every role (MG-4139)
+
+**Feature Branch**: `fix/check-faults`
+**Created**: 2026-12-22
+**Status**: Draft
+**Input**: Ledger MG-4139 (predecessor MG-3547; research RP-604 and RP-505, 2026-12-22):
+- AC-1: a cello at E1 with ROLE BASS gets an objection, a synth bass at E1 does not [planted: today's lookup].
+- AC-2: when a default range is used, the result names it, also when it passes.
+- AC-3: tuned songs and opened songs keep their range.
+- AC-4: a value the CHART reads changes only under a new version. Research ruling: the CHART does not read this check;
+  the instrument lookup used to make songs stays unchanged, the committed plans keep their MIDI, each verdict names the
+  version of the check, old verdicts stay.
+
+## Background
+
+The range check of the hard gate (used by `midigenesis analyze`, the gate line of `mgl compile`, export and the
+evaluation tools) looks up a track's instrument by role and program together. A cello (General MIDI program 43, 0-based
+42) is catalogued as a strings instrument, so a cello track in the bass role finds no entry and gets the bass role's
+default range, synth bass E1..G4. A cello line down to E1 therefore passes, although a cello's lowest note is C2. Fault
+confirmed by reading main at ddf6e82066: the lookup matches role and program together and falls back to the role default.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A cello in the bass role is judged as a cello (Priority: P1)
+
+A person analyses a song whose bass part is played by a cello (program 42) and goes down to E1. The range check objects:
+E1 is below the cello's range C2..E5, and the objection names the cello and that its range comes from the program. The
+same part on a synth bass (program 38) at E1 passes.
+
+**Why this priority**: an unplayable part passes the gate today, so the person is told the song is playable when it is
+not.
+
+**Independent Test**: analyse both songs; read the gate verdict and its reasons.
+
+**Acceptance Scenarios**:
+
+1. **Given** a bass-role track with program 42 and a note at E1, **When** the song is analysed, **Then** the gate fails
+   with a range reason naming the cello range C2..E5 from the program.
+2. **Given** the same track with program 38, **When** analysed, **Then** the gate passes.
+3. **Given** a bass-role track with a program catalogued for the bass role (32..39), **When** analysed, **Then** its
+   range is that instrument's own, as today.
+
+### User Story 2 - The range used is named, also when the song passes (Priority: P1)
+
+Every analysis names, for each pitched track, the range it was judged by and where it came from: the program, the tuning
+of the song, or the role default. A role default is named as such even when no note is outside it.
+
+**Why this priority**: a pass that silently rests on a default range says nothing about the real instrument.
+
+**Independent Test**: analyse a passing song with a program the catalogue does not know; the result names the role
+default.
+
+**Acceptance Scenarios**:
+
+1. **Given** a passing song whose lead has an uncatalogued program, **When** analysed, **Then** the result lists that
+   track with the role default range and the source "role default".
+2. **Given** a passing song whose tracks all have catalogued programs, **When** analysed, **Then** each track is listed
+   with source "program".
+
+### User Story 3 - Tuned and opened songs keep their range (Priority: P1)
+
+A song with a low tuning (drop D, drop C# or drop C) keeps the tuned bass and guitar ranges, and a song read from a file
+keeps the widened synth-bass range down to B0, exactly as today.
+
+**Independent Test**: analyse a tuned song and an opened song with a synth bass; the ranges and verdicts are those of
+today.
+
+**Acceptance Scenarios**:
+
+1. **Given** a drop-C song with a bass-role track, **When** analysed, **Then** the tuned range is used, source "tuning".
+2. **Given** a song read from a MIDI file with a synth bass at B0, **When** analysed, **Then** it passes as today.
+
+### User Story 4 - Verdicts name their version; making songs is unchanged (Priority: P1)
+
+Each verdict of the check names the version of the check (version 2 from this change). Verdicts written before keep what
+they say; nothing rewrites them. The lookup the composer uses to make notes is unchanged, so every committed plan compiles
+to the same MIDI.
+
+**Independent Test**: the analysis output carries the check version; the committed plans compile to the same bytes as
+before.
+
+**Acceptance Scenarios**:
+
+1. **Given** any analysis, **When** its result is read, **Then** the range verdict carries version 2.
+2. **Given** each committed plan, **When** compiled, **Then** its MIDI equals the MIDI from before this change.
+
+### Edge Cases
+
+- A program catalogued in several roles: the entry of the track's own role is used first, as today.
+- Drums and percussion are not range-checked, as today; role exceptions in the gate settings still apply.
+- A program the catalogue does not know at all: role default, named as such (US2).
+- A declared REGISTER is still shown next to the range, as today.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The range check MUST judge a track by the catalogued instrument of its program: the entry for its own role
+  when there is one, otherwise the entry of that program in any role, and only then the role default.
+- **FR-002**: The tuned ranges and the opened-file synth-bass range MUST apply first, unchanged.
+- **FR-003**: Each analysis MUST name, for every range-checked track, the instrument, its range and its source (program,
+  tuning, role default), whether the track passes or not.
+- **FR-004**: Each range verdict MUST carry the check version, 2 from this change; earlier verdicts are not rewritten.
+- **FR-005**: The instrument lookup used to make or move notes MUST stay unchanged, so committed plans keep their MIDI.
+- **FR-006**: The out-of-range reason MUST keep today's form, with the source now able to be the program of another role.
+
+### Key Entities
+
+- **Range use**: for one track, the instrument name, low and high note, and the source of the range.
+- **Range verdict**: pass or fail with reasons, plus the version of the check.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: 1 of 1 cello-in-bass-role song at E1 is objected to; 1 of 1 synth-bass song at E1 passes.
+- **SC-002**: 2 of 2 passing songs list every pitched track with its range source; the uncatalogued one says role default.
+- **SC-003**: 2 of 2 special songs (tuned, opened) keep today's range and verdict.
+- **SC-004**: every analysis result carries version 2; all 21 committed plans with a gate-relevant change compile to the
+  bytes recorded before (the plans of MG-4137's base table).
+
+## Assumptions
+
+- "The check" is the hard gate's range check (analyse, compile gate line, export, evaluation tools). Other range users
+  (the composer, register planning, editing moves) keep today's lookup by the ruling.
+- The CHART does not read this check (research ruling), so no CHART value changes.
+- Version 1 is today's check; version 2 is this one. No stored verdict is rewritten.
+- The cello range is the catalogue's (C2..E5, 36..76).
