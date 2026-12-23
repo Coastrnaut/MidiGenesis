@@ -2122,7 +2122,8 @@ paper:
 - **Spend and resend bounds** (agents, systems). By construction the layer bounds the request count and declared
   output; the money bound is an estimate, and resend below the application layer is untested (manuscript Section 3.4).
 - **Editability and export losses** (HCI). "Editable" became "standard-format"; no export was opened in a DAW or
-  notation editor for this study, and MusicXML export losses are listed (manuscript Section 3.8).
+  notation editor for this study, and MusicXML export losses are listed in part (manuscript Section 3.8): church-mode key signatures and notes after the last section are lost
+without a notice (exploratory check, later builds; `research-review-audit/rp318-rp490-musicxml-and-schemas.md`).
 - **Disclosure through tools** (ethics). Tool-using role tasks sent note content (manuscript Section 3.4; Section 3.3
   of this report).
 - **Memorised melodies, cultural scope, AI involvement, effects on musicians** (ethics). Model-written motifs reach
