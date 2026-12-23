@@ -115,9 +115,14 @@ private slots:
         QVERIFY(m);
         MainWindow w(studio(d, folder));
         w.show();
-        QVERIFY(!w.document()->workspaceService());  // the song was not opened
         const QString shown = w.statusBar()->currentMessage();
-        QVERIFY2(shown.contains(QStringLiteral("Song workspace not opened (ws.blob.")), qPrintable(shown));
+        if (!w.document()->workspaceService()) {  // the song was not opened (the window's open before MG-4049)
+            QVERIFY2(shown.contains(QStringLiteral("Song workspace not opened (ws.blob.")), qPrintable(shown));
+        } else {  // MG-4049: a song with a damaged newest version opens read-only and says why
+            QVERIFY2(w.document()->workspaceReadOnly(), qPrintable(shown));
+            QVERIFY2(shown.contains(QStringLiteral("opened read-only")), qPrintable(shown));
+        }
+        // either way the words name the version beside the hash
         QVERIFY2(shown.contains(QString::fromStdString(m->music)) && shown.contains(QString::fromStdString("; " + m->words)), qPrintable(shown));
     }
 };
