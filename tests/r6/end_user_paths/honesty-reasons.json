@@ -537,7 +537,8 @@
         "export_ports.cmake",
         "routing_dictionary.cmake",
         "style_band_pinned.cmake",
-        "x8_contour_wave_census.cmake"
+        "x8_contour_wave_census.cmake",
+        "form_review_cli.cmake"
       ],
       "reason": "The script prints its pass line as its last message, after every step; a failing step either stops it with message(FATAL_ERROR) (directly or through its included helper file) or is counted so that the pass line is not printed, so no pass line follows a failure."
     },
