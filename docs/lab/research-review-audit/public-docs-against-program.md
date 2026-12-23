@@ -19,7 +19,7 @@ RP-735, group R62. Plan committed 2026-12-23 02:11 EST, before the results. By r
 
 ## Short result
 
-Sixteen passages are wrong today: five at rank A, one at rank B, ten at rank C. Eight of them were right when they were written and the program moved on.
+Seventeen passages are wrong today: five at rank A, one at rank B, eleven at rank C. Nine of them were right when they were written and the program moved on.
 Two behaviours at rank A and a list of options are named in no document. Every other command and option that the documents name was found in the
 program. Most rank A errors have one cause: the Claude Code route (December 2026) was added to the program, and the general sentences about
 network, consent and stored text were not changed with it.
@@ -64,6 +64,7 @@ Short names below: **CLI** = docs/cli/README.md, **MCP** = docs/mcp/README.md; `
 | C8 | MCP:15-16 and 395-396: `midigenesis_mcp` "reads only the workspace roots named with `--root`" | It also reads the memory folder named with `--memory-root` or `MG_ROOT` (`src/mcp/main.cpp:141-142`). MCP:167-170 says so. The usage lines at MCP:22, 189 and 402 leave the option out; the program's own usage has it (`main.cpp:59`). | wrong (too broad) | "... reads only the workspace roots named with `--root` and, for `memory.check`, the memory folder named with `--memory-root` (else `MG_ROOT`)." |
 | C9 | CLI:2915-2930, table of the `midigenesis_ws` commands | Leaves out `check-archive` and `reference`, which CLI:4123 and 4125 list | wrong (incomplete list) | Add the two rows, or keep one of the two tables. |
 | C10 | CLI:2349, the row of `export` | Leaves out `--replace`, the only way to write over an existing bundle (`src/cli/main.cpp:241`, `1241-1243`) | wrong (incomplete row) | Add `[--replace]` and "an existing bundle is refused unless you add `--replace`". |
+| C11 | professional:465-466, exit codes of `midi-export`: "3 I/O, 4 input not readable" | A missing or unreadable input exits 3; 4 is for a file that cannot be parsed (`src/cli/main.cpp:3184`) | was right before (`7598b3ebce`, 2026-12-06) | "Exit codes: 2 usage, 3 I/O (also an input that is missing or cannot be read), 4 an input that cannot be parsed, 5 invalid map/lanes/composition." |
 
 ## Options and commands that no document names
 
@@ -92,7 +93,8 @@ Each is in the program's help or option table (`src/cli/main.cpp` unless another
   name exist. All options named in the guides and in the MCP, MGL and architecture pages exist, apart from options of developer tools and of other
   programs (`mg_repo_check`, `real_validation`, `cmake`, `claude`), which were not looked up.
 - **Numbers.** Checkpoint every 10 s (2 to 60); 16 tools for each role, 20 strict tools, 4 calls for each role, 32 calls for a song; 8 recent songs; rate
-  limit 2 retries and 60 s; 39 baseline metrics; workspace schema 11; factory jobs 1 to 16 (default 8), pause limit 95 %, consent 24 h, retries after 3, 30 and 60 s.
+  limit 2 retries and 60 s; 39 baseline metrics; workspace schema 11; factory jobs 1 to 16 (default 8), pause limit 95 %, consent 24 h, retries after 3, 30 and 60 s;
+  the default parameters for Claude (8,192 output tokens, effort medium, 120 s, 50 requests and 2,000,000 tokens for a session). No model id with a version and no price is built in.
 - **Behaviour.** An unknown option exits 2; `compose` limits; the seven questions of `export-guided`; `midi-export` on an existing folder; the look for a local
   model server when the AI settings are opened (README.md:21-22, `src/gui/ai_settings_page.cpp:352`); the grants of both MCP servers.
 
@@ -100,7 +102,7 @@ Each is in the program's help or option table (`src/cli/main.cpp` unless another
 
 - docs/mgl/chart.md (group R60), docs/mgl/grammar.md, docs/licenses, scripts/README.md, scripts/experiments/README.md, resources/factory/guides.
 - Only by the names of commands and options, not by meaning: CLI:421-594, 916-2233, 2460-2775 and 3431-3676; docs/guides/build.md and engines.md; docs/mgl/README.md;
-  docs/architecture/README.md; ai-composer from line 610; professional from line 330; MCP from line 460; CONTRIBUTING.md.
+  docs/architecture/README.md; ai-composer from line 880; professional from line 700; MCP from line 460; CONTRIBUTING.md.
 - The counts in README.md (strategies, profiles, metrics, tools, constructs) are written by a checker and were not counted again.
 - Statements about what providers keep were not compared with the providers' pages.
 - Open: whether each Claude Code call also adds a row to the project's audit (privacy-security:150). The code for this was not followed.
