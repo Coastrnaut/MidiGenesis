@@ -204,8 +204,8 @@ sending to Anthropic. To stop it, run `factory stop` with its run folder.
 | `refusals.jsonl` | One line per send that was refused before it started |
 | `outcomes.jsonl` | One line per result: used, refused or failed; no text |
 
-They stay when you delete the song, with **Delete** in the library or by deleting its folder. No setting turns them off, and they have no expiry date. Delete the files yourself when
-you do not need them; the song does not change. An archive (`.mgarchive`), a backup and a copy of the song folder do not hold
+They stay when you delete the song, with **Delete** in the library or by deleting its folder. No setting turns them off, and
+they have no expiry date. Delete the files yourself when you do not need them; the song does not change. An archive (`.mgarchive`), a backup and a copy of the song folder do not hold
 them.
 
 **Imported songs.** When the song came from a MIDI file or a song text, the tab **AI verbs** asks before each send whether you have
