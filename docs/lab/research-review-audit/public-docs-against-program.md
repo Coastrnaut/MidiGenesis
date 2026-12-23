@@ -107,3 +107,14 @@ Each is in the program's help or option table (`src/cli/main.cpp` unless another
 - Statements about what providers keep were not compared with the providers' pages.
 - Open: whether each Claude Code call also adds a row to the project's audit (privacy-security:150). The code for this was not followed.
 - Nothing was run, so every verdict rests on reading. A test may exist that a reader of the code would not expect.
+
+## Second reading by the research lead (2026-12-23, 02:25 EST)
+
+A1 to A5, M1, B1, C2 (`midi-export`, `export-guided`), C3 and C11 were read again in the documents and the code: all confirmed. Three were also tried on 1996e5c352, on test files:
+- **M1:** `generate --out` and `render --out` each replaced a text file of the same name, with exit code 0 and no word about it.
+- **A2:** `compose` on a folder without a workspace stopped with `ws.cli.not_workspace`, "nothing was created"; the one file in the folder was still there.
+- **B1:** `midigenesis studio song replay` prints only the general help.
+
+**To A4:** the text a person agrees to before the first Claude Code call (`cli_studio_route.cpp:290-300`) doesn't say either that the answers stay in the song folder. That sentence belongs there too. It is
+product text, so engineering and the owner decide.
+The other C items rest on the first reading.
