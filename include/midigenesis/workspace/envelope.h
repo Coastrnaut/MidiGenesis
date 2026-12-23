@@ -82,7 +82,9 @@ RevisionToken tokenFor(const RevisionEnvelope& e, std::uint64_t sequence);
 
 // ---------------- transitions (no compilation) ----------------
 // A manual score edit: the edited score is kept exactly. Refused (ws.envelope.locked) when it changes locked material
-// of `base` (orch::lockViolations). An attached plan becomes detached with `reason`; a detached plan stays detached.
+// of `base` (orch::lockViolations). Then the studio edit's plan rule (envelopeWithScore, MG-4053): an attached plan
+// becomes detached with `reason` ("manual edit" when empty) when the music changes, and the score's plan text is removed;
+// the same music stays attached; a detached plan stays detached with its first reason.
 Result<RevisionEnvelope> applyManualEdit(const RevisionEnvelope& base, Composition edited, std::string reason);
 // Explicit (re)attachment of a plan with the score the caller compiled from it; the envelope never compiles.
 Result<RevisionEnvelope> attachPlan(const RevisionEnvelope& base, const mgl::Project& compiled);
