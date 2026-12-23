@@ -409,3 +409,11 @@ Line 674. Typing slip.
 - Numbers against the run records: only the places named above were compared with a source file.
 - Technical report appendices with merged older reports were read, but no change is proposed there.
 - E43 and E63: not touched.
+
+## Second reading by the research lead (2026-12-23, 08:50 EST)
+
+- **All 38 pairs are applied.** Table check 0 problems, number check 0 failures, citation keys in order.
+- **Checked by hand:** the 0 links without a review (validation report, line 8); the changed files between the builds (technical report 6.8, which lists none under the plan language, engines or analysis);
+  Section 3.6 as the place of MG-834 and RP-543; the four metrics of pair 14 and the two of pair 13 are among the 39; both metrics of pair 13 have a weight in the composite (`src/analysis/analysis.cpp:711`).
+- **Not changed:** the narrowing after E59 "as fixed before the runs". It records what was fixed then. The later count stands in the row of E59 and in the introduction.
+- **What this reading does not show:** 109 number keys were compared, but a number that is wrong in every place, or stands only once, stays unseen.
