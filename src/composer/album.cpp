@@ -628,6 +628,17 @@ double combinedEnergy(const TrackReadings& r) {
     return n == 0 ? r.energy : sum / n;
 }
 
+namespace {
+// The score's declared key as "<tonic> <mode>" (mode lower case), any mode; nothing when the score declares none.
+std::optional<std::string> declaredKeyName(const Composition& score) {
+    if (!score.keyDeclared) return std::nullopt;
+    static const char* const kPc[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+    std::string mode = score.key.scale;
+    std::transform(mode.begin(), mode.end(), mode.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+    return std::string(kPc[((score.key.tonic % 12) + 12) % 12]) + " " + mode;
+}
+}  // namespace
+
 TrackReadings measuredReadings(const Track& t, const Composition& score, const mgl::Document* plan) {
     TrackReadings r;
     r.trackId = t.id;
@@ -745,21 +756,31 @@ std::optional<SongValues> songValuesOf(const Composition& score, const mgl::Docu
         v.energy = planEnergyOf(*plan).value_or(0.5);
         return v;
     }
-    if (!score.keyDeclared) return std::nullopt;
-    static const char* const kPc[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
-    std::string mode = score.key.scale;
-    std::transform(mode.begin(), mode.end(), mode.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
-    v.key = std::string(kPc[((score.key.tonic % 12) + 12) % 12]) + " " + mode;
-    if (!parseAlbumKey(v.key).ok()) return std::nullopt;
+    auto key = declaredKeyName(score);
+    if (!key) return std::nullopt;
+    v.key = *key;
     v.tempo = static_cast<int>(std::lround(score.timeMap.bpmAt(0)));
     v.energy = 0.5;
     return v;
+}
+
+std::string albumCannotHold(const SongValues& v) {
+    if (!parseAlbumKey(v.key).ok()) return "the song's key " + v.key + " is not one an album can hold";
+    if (v.tempo < kMinTempo || v.tempo > kMaxTempo) return "the song's tempo " + std::to_string(v.tempo) + " BPM is outside the album's 20..300";
+    if (!std::isfinite(v.energy) || v.energy < 0.0 || v.energy > 1.0) return "the song's energy is outside 0..1";
+    return {};
 }
 
 PlanEntry planEntryWith(const Track& t, const std::optional<SongValues>& now) {
     if (t.song || !t.branch) return planEntry(t);
     PlanEntry e;
     e.trackId = t.id;
+    if (now && !albumCannotHold(*now).empty()) {
+        // Stored with the plan only (research reading 2): the stored values are the plan, `now` the song.
+        Track with = t;
+        with.song = *now;
+        return planEntry(with);
+    }
     if (now) {
         e.song = PlannedValues{now->key, now->tempo, now->energy};
         e.songVersion = now->revision;

@@ -175,6 +175,11 @@ Json AlbumRun::toJson() const {
         Json a = Json::object();
         a["revision"] = album->token;
         a["number"] = static_cast<std::int64_t>(album->number);
+        if (!album->notes.empty()) {  // MG-4154: only then, so other runs keep their bytes
+            Json n = Json::array();
+            for (const auto& s : album->notes) n.push(s);
+            a["notes"] = std::move(n);
+        }
         j["album"] = a;
     }
     return j;
@@ -398,6 +403,7 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
         auto branches = song_->branches();
         if (!branches.ok()) return Result<AlbumStored>(branches.error());
         album::Album next = o.album;
+        std::vector<std::string> notes;
         for (std::size_t i = 0; i < next.tracks.size() && i < run.trackBranches.size(); ++i) {
             std::optional<std::string> id;
             for (const auto& b : branches.value())
@@ -409,7 +415,15 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
             auto snap = song_->snapshot(*id);
             if (!snap.ok()) return Result<AlbumStored>(snap.error());
             const auto& env = snap.value().envelope;
-            next.tracks[i].song = album::songValuesOf(env.score, env.plan ? &*env.plan : nullptr, snap.value().revision.id.str());
+            auto values = album::songValuesOf(env.score, env.plan ? &*env.plan : nullptr, snap.value().revision.id.str());
+            // Research reading 2: values the album cannot hold are not stored (never rounded or replaced); the run says so.
+            if (values) {
+                if (const std::string why = album::albumCannotHold(*values); !why.empty()) {
+                    notes.push_back("track " + next.tracks[i].id + ": " + why + ", so its song values were not stored; album lists read them from the song");
+                    values.reset();
+                }
+            }
+            next.tracks[i].song = values;
         }
         ws::AlbumService albums(*song_);
         auto head = albums.head();
@@ -417,7 +431,7 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
         const std::string headToken = head.value() ? head.value()->token() : std::string();
         auto rev = albums.commit(next, headToken, "studio auto album run " + std::to_string(runNo), ws::Actor::user());
         if (!rev.ok()) return Result<AlbumStored>(rev.error());
-        return AlbumStored{rev.value().token(), rev.value().number};
+        return AlbumStored{rev.value().token(), rev.value().number, std::move(notes)};
     };
     auto finish = [&](const std::string& outcome) -> R {
         run.outcome = outcome;
