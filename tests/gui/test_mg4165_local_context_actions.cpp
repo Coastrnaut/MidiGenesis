@@ -7,7 +7,7 @@
 //   - noPaidRoute (AC-2): with a Claude key stored, nothing is built or sent for Claude; a failed local answer ends the
 //     action with its reason, nothing is resent, and the offline engine works only when the person chooses it;
 //   - reasonShown (AC-3): with no model connected, and with a local provider chosen without a model id, the action window
-//     says why no model can be used;
+//     says why no model can be used, and with none connected how to connect one;
 //   - localOnly (AC-4): local-only network mode, and every adapter built is the local one on the loopback stand-in.
 // Every provider here is a MOCK, labelled as such; no network, no spend.
 #include "mg_test_main.h"
@@ -360,6 +360,9 @@ void TestMg4165LocalContextActions::reasonShown() {
         const QString item = dlg->routeBox()->itemText(1);
         QVERIFY2(item.contains(QStringLiteral("none: no AI model is connected")), qPrintable(item));
         QVERIFY2(dlg->statusText().contains(QStringLiteral("no AI model is connected")), qPrintable(dlg->statusText()));
+        // US3 scenario 1: the window also says how to connect one (reader K)
+        QVERIFY2(item.contains(QStringLiteral("Connect AI")), qPrintable(item));
+        QVERIFY2(dlg->statusText().contains(QStringLiteral("Connect AI")), qPrintable(dlg->statusText()));
         QVERIFY2(dlg->statusText().contains(QStringLiteral("offline engine")), qPrintable(dlg->statusText()));
         dlg->close();
     }
@@ -387,7 +390,7 @@ void TestMg4165LocalContextActions::reasonShown() {
         dlg->close();
         QCOMPARE(r.local->calls.load(), 0);
     }
-    qInfo("mg4165 ac03: the route item and status line name the reason (no AI model is connected; no model is selected)");
+    qInfo("mg4165 ac03: the route item and status line name the reason (no AI model is connected, with the way to connect one; no model is selected)");
 }
 
 void TestMg4165LocalContextActions::localOnly() {

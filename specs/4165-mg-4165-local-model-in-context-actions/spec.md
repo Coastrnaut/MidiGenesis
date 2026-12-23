@@ -68,8 +68,9 @@ the local stand-in failing, the person sees the failure and no other route is us
 
 ### User Story 3 - The menu says what is missing (Priority: P2)
 
-When no model can be used for these actions (none connected, no model chosen, the local server not reachable, the network
-mode forbids it), the action says what is missing instead of silently offering only the offline engine.
+When no model can be used for these actions (none connected, no model chosen, the network mode forbids it), the action
+says what is missing instead of silently offering only the offline engine. A local server that does not answer is found
+out when the request fails, and that failure is said then (FR-005).
 
 **Independent Test**: Open an action with no model connected, then with a local provider chosen but no model id: each
 time the action shows a sentence that names what is missing.
@@ -115,8 +116,10 @@ of outbound requests names only the loopback address.
   offline result MUST be announced as offline (never silent).
 - **FR-004a**: The actions MUST use only the chosen provider; a detected but not chosen local model is not used.
 - **FR-005**: When no route can be used, the action window MUST say what is missing in its route choice and status line,
-  with the same reason the studio uses elsewhere (no model connected, no model selected, server not reachable, network
-  mode); the menu entries stay as they are.
+  with the same reason the studio uses elsewhere (no model connected, with the way to connect one; no model selected;
+  the network mode); the menu entries stay as they are. Whether a local server answers is not checked before sending
+  (corrected 2026-12-23 after reader K): a stopped server is still offered as the route, and its reason comes with the
+  failed request, which is not sent again (MG-4048).
 - **FR-006**: In local-only network mode the actions MUST work with a loopback local model and send nothing elsewhere.
 - **FR-007**: Claude and the Claude API route of the actions MUST behave as today.
 - **FR-008**: The tests MUST go the person's way through the studio window (offscreen) with a stand-in local model on a

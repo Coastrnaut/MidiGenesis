@@ -330,7 +330,8 @@ StudioAiConnection::Route StudioAiConnection::peek(qt::ProviderEntryPoint entry)
     const qt::ProviderSettings ps = providerSettings();
     if (ps.provider == qt::ProviderChoice::Offline) {
         Route r;
-        r.unavailable = tr("no AI model is connected");
+        // MG-4165 (US3 scenario 1, reader K): the same sentence as route(), so the action window says how to connect one
+        r.unavailable = tr("no AI model is connected; choose Compose with AI on the start screen or File > Connect AI... to connect one");
         return r;
     }
     (void)entry;
