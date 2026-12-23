@@ -205,7 +205,9 @@ them.
 **Imported songs.** When the song came from a MIDI file, a MusicXML file or a song text, MidiGenesis asks whether you have the
 right to send it. The AI actions in the editors and the composer session ask once per song until you close MidiGenesis; the tab
 **AI verbs** asks before each send. The answer is **No** unless you choose **Yes**. A yes is written to `send-rights.jsonl` with the time and
-fingerprints, without text. This also holds for the Claude API.
+fingerprints, without text. This also holds for the Claude API. It cannot ask for a song made from a plan or a chart that was
+itself made from an imported file (`mgl decompile`, `chart-import`): the plan or chart does not say that it was imported, and
+MidiGenesis takes the song as yours. Check the rights yourself before you send it.
 
 **Batches.** A song batch (**Make a batch of songs**, or the **Song factory** tab) with Claude Code asks once for the whole
 plan, not before every send. It keeps the text of each request and each answer in its run folder.
