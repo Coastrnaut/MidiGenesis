@@ -41,3 +41,25 @@
 ## R6 Old route
 - `evidence.r8_kit_ops_cancel` (tests/evidence/kit/run.cmake:659-710) asserts one terminal line per attempt without the
   option; it is run unchanged as the regression.
+
+## R7 Several seeds in the test campaign
+- Decision: seeds [1, 2] and the arms `reply` (`mock_reply/1`) and `tune` (`regen_basic/1`), 3 x 2 x 2 = 12 cells. The plan's
+  order is brief, seed, arm; every ok cell passes three kill points, so point 4 is cell 2 (seed 1) and point 10 is cell 4
+  (seed 2). The tune is made from the cell's seed, so a rerun with a wrong seed gives other notes.
+- Rationale: the acceptance asks for several briefs and seeds; `kit plan` needs at least two arms, so 6 cells with two
+  seeds is not possible with three briefs.
+- Alternative: two `mock_reply` arms. Rejected: their text comes from the attempt id only, so a wrong seed would not show.
+
+## R8 A test for the zero-budget rule
+- Decision: the test edits the budget in a copy of plan.json and computes plan_sha256 itself, over the compact form that
+  `mg_evidence canon --form compact` prints. It first computes the unedited plan's hash the same way and compares it with
+  the one `kit plan` wrote, so the method is shown to be right.
+- Alternative: a switch in the product that skips the definition check. Rejected: no switches for planted faults.
+
+## R9 A rerun whose preparation fails
+- Finding: preparation runs for all cells before the first start. On a failure the loop wrote the failed line but left the
+  cell in the rerun list, so the main loop started it without its prepared request.
+- Decision: write the line with `attempt` 2 and `rerun_of` and take the cell off the list. A later resume sees the attempt 2
+  and leaves the cell alone.
+- Test: the scoped operations store each brief's request during preparation. The test cuts a journal after its first started
+  line, as a kill leaves it, damages that stored request record and resumes twice.

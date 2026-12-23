@@ -26,13 +26,14 @@ operation registry (tools/evidence/kit/ops/registry.h: `Operation::maxCalls` :79
 `artifact:`, `index:`, `terminal:` per ok attempt, run.cpp:396-406)
 **Storage**: the run folder as today (plan.json, attempts.jsonl, artifacts/, index.csv, work/); new journal fields
 `attempt` (integer, absent = 1) and `rerun_of` (journal line number of the interrupted line) on rerun lines only
-**Testing**: CMake script tests in tests/evidence/campaign/campaign.cmake (MODE resume, caps, restart) registered in
+**Testing**: CMake script tests in tests/evidence/campaign/campaign.cmake (MODE resume, seeds, caps, restart, prepare) registered in
 tests/evidence/CMakeLists.txt as `backlog.cap_0036.ac01_resume_without_replay`, `backlog.cap_0036.ac02_campaign_caps`,
-`backlog.cap_0036.ac03_planted_full_restart` (LABELS evidence, PASS_REGULAR_EXPRESSION "campaign: OK"); existing
+`backlog.cap_0036.ac03_planted_full_restart` (LABELS evidence, PASS_REGULAR_EXPRESSION "campaign: OK") and, by exit
+status only, `evidence.campaign_seeds` and `evidence.campaign_rerun_prepare`; existing
 `evidence.r8_kit_ops_cancel` and the other `evidence.r8_kit_ops_*` / `evidence.r8_kit_rec_*` unchanged
 **Target Platform**: Windows x64 of record; Linux/macOS dev builds
 **Project Type**: research tool (Qt-free CLI)
-**Performance Goals**: the 6-cell mock campaign and its resume each finish in under 10 s
+**Performance Goals**: the 12-cell mock campaign and its resume each finish in under 10 s
 **Constraints**: Qt-free, network-free; mock transport only (spy `real_sends` 0); no change to paid/local_model
 behaviour except the new refusal of the option
 **Scale/Scope**: about 80 lines in run.cpp, about 220 lines in a new campaign.cpp, one test script, one definition fixture
@@ -68,9 +69,10 @@ tools/evidence/kit/run/campaign.cpp   # campaignCheckCommand(): read run folder,
 tools/evidence/kit/run/run.h          # Command campaignCheckCommand();  // MG-1322
 tools/evidence/kit/run/report.cpp     # runCommands() gains campaignCheckCommand()
 tools/evidence/CMakeLists.txt         # kit/run/campaign.cpp (shared list, append only)
-tests/evidence/campaign/campaign.cmake            # MODE resume | caps | restart
-tests/evidence/campaign/mock-campaign.json        # definition: arm reply (mock_reply/1), mode mock, seeds [1,2]
-tests/evidence/CMakeLists.txt                     # three add_test rows
+tests/evidence/campaign/campaign.cmake            # MODE resume | seeds | caps | restart | prepare
+tests/evidence/campaign/mock-campaign.json        # definition: arms reply (mock_reply/1) and tune (regen_basic/1),
+                                                  # mode mock, seeds [1,2]
+tests/evidence/CMakeLists.txt                     # five add_test rows
 tests/governance/gate_core_step/core-step-dropped-tests.tsv, tests/r6/end_user_paths/honesty-reasons.json
 ```
 
@@ -91,6 +93,17 @@ None (no GUI part).
 ## Complexity Tracking
 
 None.
+
+## Update of 23 December 2026 (independent reader's findings)
+
+- Two seeds: the definition has seeds [1, 2] and the arms `reply` and `tune`, so 12 cells (research R7). `evidence.campaign_seeds`
+  compares every resumed output with an uninterrupted run's, after a stop at seed 1 and after one at seed 2.
+- Rule C7 has a test: a plan with a budget and a right hash (research R8).
+- run.cpp: a failed preparation of a rerun cell is written as its second attempt and the cell leaves the rerun list; an
+  interrupted line followed by the cell's own finish line no longer makes it eligible (research R9).
+- campaign.cpp: rule C3 counts a start after any finish line but the interrupted record.
+- These changes and tests are written but not yet compiled or run. The results below are those of commit c6098c076c, with one
+  seed and 6 cells; they do not cover this update. New tests need a new configure.
 
 ## Results
 

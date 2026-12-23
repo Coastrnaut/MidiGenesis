@@ -9,7 +9,8 @@ mg_evidence kit run --plan FILE --run-dir DIR [--environment FILE] [--studio EXE
 
 - `--rerun-interrupted` needs `--resume` (else exit 2). Modes offline_development, mock, replay: each eligible
   interrupted cell (data-model.md) runs once more as attempt 2. paid, local_model: exit 7
-  `evidence.kit.rerun_not_allowed`, nothing written. Without the option: unchanged.
+  `evidence.kit.rerun_not_allowed`, nothing written. A rerun whose preparation fails gets one `failed` line (attempt 2) and
+  is not started, now or later. Without the option: unchanged.
 - Result `mg.kit.result/1` unchanged in shape; `by_status` counts the last status per cell as today.
 
 ## kit campaign-check (new)
