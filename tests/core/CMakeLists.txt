@@ -456,6 +456,16 @@ foreach(_vf "ac01_crossed_parts;ac01" "ac02_repeated_leading_tone;ac02" "ac03_tr
     add_test(NAME backlog.mg_4190.${_vf_name} COMMAND mg_core_tests mg4190_findings_check ${_vf_arg})
     set_tests_properties(backlog.mg_4190.${_vf_name} PROPERTIES PASS_REGULAR_EXPRESSION "mg4190_findings_check: OK ${_vf_arg}" TIMEOUT 120)
 endforeach()
+# MG-4191: the chord checker names vi7, I7, IV7 and i7 in every key, keeps today's names and ties and judges no cadence on them.
+mg_test_program(mg_core_tests mg4191_seventh_names_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/cadence/mg4191_seventh_names_check.cpp)
+target_link_libraries(mg4191_seventh_names_check PRIVATE mg_core)
+mg_apply_flags(mg4191_seventh_names_check)
+foreach(_sn "ac01_named;ac01" "ac02_names_kept;ac02" "ac03_cadences_kept;ac03")
+    list(GET _sn 0 _sn_name)
+    list(GET _sn 1 _sn_arg)
+    add_test(NAME backlog.mg_4191.${_sn_name} COMMAND mg_core_tests mg4191_seventh_names_check ${_sn_arg})
+    set_tests_properties(backlog.mg_4191.${_sn_name} PROPERTIES PASS_REGULAR_EXPRESSION "mg4191_seventh_names_check: OK ${_sn_arg}" TIMEOUT 120)
+endforeach()
 # MG-2696: the key of a phrase, ties on the song card, every option combination and what may change an estimate.
 mg_test_program(mg_core_tests key_phrase_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/key/key_phrase_check.cpp)
 target_link_libraries(key_phrase_check PRIVATE mg_core)

@@ -2470,3 +2470,13 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# MG-4191: `studio theory check --rules cad.type` names vi7 in the detail of a not-applicable phrase end (in process).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg4191_cadence_names_cli cli/ws_provider/test_mg4191_cadence_names_cli.cpp)
+    target_link_libraries(mg4191_cadence_names_cli PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    set_target_properties(mg4191_cadence_names_cli PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg4191_cadence_names_cli)
+    add_test(NAME backlog.mg_4191.ac01_theory_check COMMAND mg_qt_tests mg4191_cadence_names_cli)
+    set_tests_properties(backlog.mg_4191.ac01_theory_check PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
