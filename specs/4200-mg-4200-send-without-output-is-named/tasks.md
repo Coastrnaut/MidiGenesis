@@ -14,7 +14,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 A mode of the stand-in for Claude Code that starts, reads the request, writes nothing for a set time and then writes a given stream or ends, tests/qt/fake_claude.cpp
+- [ ] T002 A mode of the stand-in for Claude Code that starts, reads the request, writes nothing for a set time and then writes a given stream or ends, tests/tools/fake_claude_cli.cpp
 - [ ] T003 A value in the route's settings for the limit in milliseconds, 5 minutes unless a test sets it, and the callback with the seconds since the start, include/midigenesis/qt/claude_cli.h and include/midigenesis/ai/factory.h
 
 ## Phase 3: User Story 1 - A silent send is seen after five minutes (P1)
@@ -24,7 +24,7 @@
 **Independent Test**: the stand-in of T002 with a limit of one second.
 
 - [ ] T004 [US1] Test: the run prints the line of contracts/messages.md once and `events.log` holds one `no_output` entry; the planted fault is the stand-in that writes nothing, tests/cli/factory/test_factory_cli_route.cpp
-- [ ] T005 [US1] Test: `factory status` shows the message and `no_output_seconds` for a cell that is `sending` with a live runner, "300 or more"; nothing at 299 s, without a live runner, for an ended send, for a clock set back, or when `events.log` cannot be read, tests/core_standalone/factory_run_check.cpp
+- [ ] T005 [US1] Test: `factory status` shows the message and `no_output_seconds` for a cell that is `sending` with a live runner, "300 or more"; nothing at 299 s, without a live runner, for an ended send, for a clock set back, or when `events.log` cannot be read; `factory watch` prints the entry; a silent send over a planted route without the callback gives no message (FR-008), tests/core_standalone/factory_run_check.cpp
 - [ ] T006 [US1] Call the callback once when nothing has come in the answer stream for the limit, src/qt/claude_cli.cpp
 - [ ] T007 [US1] Pass the callback through the route, src/qt/factory_cli_route.cpp
 - [ ] T008 [US1] Print the line and write the entry, src/ai/factory/factory_run.cpp
