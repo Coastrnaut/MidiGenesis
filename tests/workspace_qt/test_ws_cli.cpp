@@ -462,6 +462,27 @@ private slots:
         QCOMPARE(runCli({"command", u8(ws_), "--request", "-"}, makeCommand("no.such").dump()).code, mg::wscli::kExitParse);
     }
 
+    // MG-4202: the newest record of the recovery file lost only its line break and a torn one stands right behind it.
+    void importJournalRecordWithoutItsLineBreak() {
+        const QString jr = tmp_.filePath("cut.mgj");
+        QVERIFY(mg::RecoveryJournal(u8(jr)).append(scoreWith(60)).ok());
+        QVERIFY(mg::RecoveryJournal(u8(jr)).append(scoreWith(70)).ok());
+        QFile f(jr);
+        QVERIFY(f.resize(f.size() - 1));
+        QVERIFY(f.open(QIODevice::Append));
+        QVERIFY(f.write("MGJ1 99999 deadbeef\n{\"tracks\":[") > 0);
+        f.close();
+        const QByteArray before = fileHash(jr);
+        const QString dir = tmp_.filePath("cut.mgworkspace"), out = tmp_.filePath("cut.mgproj");
+        const Out r = runCli({"import", "--journal", u8(jr), "--into", u8(dir), "--json"});
+        QVERIFY2(r.code == 0, (r.out + r.err).c_str());
+        QCOMPARE(runCli({"export", u8(dir), "--out", u8(out)}).code, 0);
+        auto song = mg::loadProject(u8(out));
+        QVERIFY(song.ok());
+        QCOMPARE(song.value().tracks[0].notes[0].pitch, scoreWith(70).tracks[0].notes[0].pitch);
+        QCOMPARE(fileHash(jr), before);
+    }
+
     // MG-333: legacy import through the command line on real workspace files.
     void importProjectAndJournal() {
         mg::Composition proj = scoreWith(60);
