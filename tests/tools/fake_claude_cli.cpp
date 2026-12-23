@@ -90,11 +90,25 @@ std::string currentDir() {
 // line, "(low, medium, high, xhigh, max)"); "no_effort" leaves the flag out; "no_level" lists (low, medium, high);
 // "empty" prints nothing; "hang" never ends; "fail" prints nothing and exits 3. MG-4116: "no_flag:<name>" leaves that one flag out;
 // "fail_once:<file>" fails as "fail" while <file> does not exist (and creates it), then answers as unset.
+// MG-4369: FAKE_CLAUDE_HELP_FILE=<file>: while the file exists, its first line is the FAKE_CLAUDE_HELP value. The studio
+// starts --help with the child environment of a send (the parent's variables are not passed), so a test that changes the
+// help in mid-run (Claude Code updated itself) writes this file instead of its own environment.
+std::string plantedHelp() {
+    if (const std::string file = envOr("FAKE_CLAUDE_HELP_FILE"); !file.empty()) {
+        std::ifstream in(file, std::ios::binary);
+        std::string line;
+        if (in && std::getline(in, line)) {
+            while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+            return line;
+        }
+    }
+    return envOr("FAKE_CLAUDE_HELP");
+}
+
 // MG-4116: FAKE_CLAUDE_HELP=fail_once:<file>: true on the first --help (the file is created then), false afterwards.
 bool gHelpFailed = false;
 bool helpFailsOnce() {
-    const char* planted = std::getenv("FAKE_CLAUDE_HELP");
-    const std::string mode = planted ? planted : "";
+    const std::string mode = plantedHelp();
     if (mode.rfind("fail_once:", 0) != 0) return false;
     const std::string marker = mode.substr(10);
     if (std::ifstream(marker).good()) return false;
@@ -105,8 +119,7 @@ bool helpFailsOnce() {
 bool helpFailedThisTime() { return gHelpFailed; }
 
 std::string helpText() {
-    const char* planted = std::getenv("FAKE_CLAUDE_HELP");
-    const std::string mode = planted ? planted : "";
+    const std::string mode = plantedHelp();
     if (mode == "empty" || mode == "fail" || helpFailsOnce()) return {};
     const std::string leftOut = mode.rfind("no_flag:", 0) == 0 ? mode.substr(8) : std::string();
     std::string out =
@@ -260,10 +273,9 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
             << args[0] << " " << (repeats ? std::string(repeats) : std::string("unset")) << " credentials=" << credentials << "\n";
     }
     if (args.size() == 1 && (args[0] == "--help" || args[0] == "-h")) {
-        if (envOr("FAKE_CLAUDE_HELP") == "hang") sleepForever();  // MG-4116
+        if (plantedHelp() == "hang") sleepForever();  // MG-4116
         std::cout << helpText() << std::flush;
-        const char* planted = std::getenv("FAKE_CLAUDE_HELP");
-        return (planted && std::string(planted) == "fail") || helpFailedThisTime() ? 3 : 0;
+        return plantedHelp() == "fail" || helpFailedThisTime() ? 3 : 0;
     }
     // MG-3929 test seam: `--hold-file PATH` holds PATH open (as an ordinary reader would, without delete sharing) for
     // FAKE_CLAUDE_HOLD_MS (default 3000) ms, printing "held" once it is open; a test writes the file meanwhile.

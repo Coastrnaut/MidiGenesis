@@ -52,10 +52,15 @@ struct Studio {
     QString program() const { return d.filePath("claude-copy.exe"); }
     QString record() const { return d.filePath("rec.json"); }
     QString runDir() const { return d.filePath("run"); }
+    // MG-4369: the stand-in's help, read from this file (FAKE_CLAUDE_HELP_FILE): --help runs with the child environment of
+    // a send, so a variable of this process would not reach it.
+    QString helpFile() const { return d.filePath("help-mode.txt"); }
+    bool plantHelp(const QByteArray& mode) const {
+        QFile f(helpFile());
+        return f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write(mode) == mode.size();
+    }
 
-    ~Studio() { qunsetenv("FAKE_CLAUDE_HELP"); }
     bool open(const std::string& version = "0.0.0-fake", const std::string& effort = {}) {
-        qunsetenv("FAKE_CLAUDE_HELP");
         MainWindow::Options o;
         o.settingsFile = d.filePath("settings.ini");
         o.journalPath = d.filePath("recovery.mgj");
@@ -82,12 +87,13 @@ struct Studio {
         p.cliVersion = version;
         p.fake = true;
         p.environmentSource = cleanEnvironment;
-        p.extraEnv = {{"FAKE_CLAUDE_RECORD", record().toStdString()}, {"FAKE_CLAUDE_FIXTURE", fixture("success.jsonl").toStdString()}};
+        p.extraEnv = {{"FAKE_CLAUDE_RECORD", record().toStdString()}, {"FAKE_CLAUDE_FIXTURE", fixture("success.jsonl").toStdString()},
+                      {"FAKE_CLAUDE_HELP_FILE", helpFile().toStdString()}};
         p.timeoutMs = p.idleTimeoutMs = 60000;
         route->setProgram(p);
         return true;
     }
-    // Claude Code updates itself: other bytes under the same path. The new program's help follows FAKE_CLAUDE_HELP.
+    // Claude Code updates itself: other bytes under the same path. The new program's help follows helpFile().
     bool replaceProgram() const {
         QFile f(program());
         return f.open(QIODevice::Append) && f.write("updated") == 7;
@@ -141,7 +147,7 @@ private slots:
         QFETCH(QByteArray, help);
         Studio s;
         QVERIFY(s.open());
-        qputenv("FAKE_CLAUDE_HELP", help);
+        QVERIFY(s.plantHelp(help));
         // The Run page, as the person uses it: Plan, then Start. The plan is not approved: the refusal comes before that question.
         QVERIFY2(s.plan(), qPrintable(s.page()->runStateText()));
         QVERIFY(!s.page()->start());
@@ -169,7 +175,7 @@ private slots:
         QVERIFY(env && env->arm().ok());
 
         QVERIFY(s.replaceProgram());
-        qputenv("FAKE_CLAUDE_HELP", QByteArray("no_flag:") + kFlag);
+        QVERIFY(s.plantHelp(QByteArray("no_flag:") + kFlag));
         const auto out = s.route->send(early.value(), reading());
         QCOMPARE(QString::fromStdString(out.decision.code), QString("cli.flags_missing"));
         QVERIFY2(QString::fromStdString(out.decision.message).contains(kFlag), out.decision.message.c_str());
@@ -206,7 +212,7 @@ private slots:
     void unlistedEffortRefused() {
         Studio s;
         QVERIFY(s.open("0.0.0-fake", "max"));
-        qputenv("FAKE_CLAUDE_HELP", "no_level");
+        QVERIFY(s.plantHelp("no_level"));
         QVERIFY2(s.plan("max"), qPrintable(s.page()->runStateText()));
         QVERIFY(!s.page()->start());
         QCOMPARE(s.page()->lastCode(), QStringLiteral("factory.cli_effort_unavailable"));
