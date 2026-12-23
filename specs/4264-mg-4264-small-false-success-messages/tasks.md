@@ -65,3 +65,8 @@ No shared step; the five stories are independent of each other.
 ## Implementation Strategy
 
 Story 1 and story 2 are about lost music, so they come first. Each story can be delivered alone.
+
+## Phase 9: Convergence
+
+- [ ] T019 Test the two other reasons (the source has no note there; the engine wrote no note) and a part that sounds only through the fill before the next section, in tests/core_standalone/song_from_source_check.cpp, per FR-003 (partial)
+- [ ] T020 Test that a request made from targets gives no list of unused words (tests/cli/studio/song/song_flow_check.cpp), and that a fill that changes no note gives no sentence, or record why no input leads to such a fill, per FR-004, FR-005 (partial)
