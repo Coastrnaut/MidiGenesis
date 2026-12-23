@@ -1,131 +1,103 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: A setting that leaves a part without notes is named
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `fix/sheet-faults`
 
-**Created**: [DATE]
+**Created**: 2026-12-22
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-4183: A setting that leaves a part without notes is named. DENSITY 0 takes a part from 56 notes to none and mgl compile exits 0 without a word (compiler.cpp:783). AC-1: mgl compile and mgl validate name each part that ends up without notes because of its setting, with the line [planted: silent] | AC-2: the value stays allowed, and exit code and notes stay as today | AC-3: a part meant to rest in a section is not named | AC-4: the studio and the MCP tool show the same text."
+
+## Confirmed fault (read on fb5dd0b012 + ddf6e82066)
+
+A cell's `DENSITY 0` keeps none of the engine's notes (the thinning keeps a note only for a density above 0), and the
+strong-beat note of the compiler is given only for a density above 0, so `midigenesis mgl compile` writes the part empty
+and exits 0 without a word. The `ARRANGE ENERGY` thinning (share 0.4 + 1.2 e of the onsets below e 0.5) can also take the
+last onsets of a short cell. `mgl validate` says nothing either.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - The part that a setting silences is named (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person (or the AI) writes `DENSITY 0` for a track, or for a track in one section, and compiles or checks the plan. The
+output names the track, the section, the setting and the line, so the person knows why the part is silent.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: the fault: a whole part disappears without a word.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: compile and validate a plan with `TRACK BASS { ENGINE bass_octave; ...; DENSITY 0 }` and with `IN CHORUS
+{ DENSITY 0 }`; each output has one note per silenced part in a section, with the line of the track.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a plan whose track BASS has DENSITY 0 and plays in two sections, **When** the person runs `mgl compile` and
+   `mgl validate`, **Then** both name "track BASS in section VERSE" and "... CHORUS", the setting DENSITY 0 and the track's line.
+2. **Given** the same plan with DENSITY 0 only `IN CHORUS`, **When** compiled, **Then** only CHORUS is named.
+3. **Given** a plan where ARRANGE ENERGY thinning takes every onset of a cell, **When** compiled, **Then** that cell is named
+   with ENERGY as the setting (compile only; validate does not run the engines).
+4. **Given** the planted check that names nothing, **When** the test runs, **Then** it fails.
 
----
+### User Story 2 - Nothing else changes (Priority: P1)
 
-### User Story 2 - [Brief Title] (Priority: P2)
+**Why this priority**: the value is allowed and existing songs must not change.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the compiled MIDI bytes and the exit code of the plans above, and of plans without a silenced part, are
+the same before and after.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** any plan, **When** compiled, **Then** its notes and MIDI bytes and the exit code are as today; the only change is
+   the new note in the diagnostics.
+2. **Given** a plan without a silenced part, **When** compiled or validated, **Then** its diagnostics are as today.
 
----
+### User Story 3 - A part meant to rest is not named (Priority: P2)
 
-[Add more user stories as needed, each with an assigned priority]
+**Acceptance Scenarios**:
+
+1. **Given** a track with `IN VERSE { MUTE }`, a track not listed for a section (`SECTIONS`), a cell rested by the ARRANGE
+   ENERGY entry rule, or an engine that writes no note in a section, **When** compiled and validated, **Then** none is named.
+
+### User Story 4 - The same text everywhere (Priority: P2)
+
+**Acceptance Scenarios**:
+
+1. **Given** the plan of US1, **When** checked through `mgl validate`, the MCP tool `mgl_validate` and the studio's check,
+   **Then** each shows the same code and text (they share one check).
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A DENSITY so small that the thinning keeps no note of a short engine output (for example 0.05 of 10 notes): named at
+  compile (the engine ran); not at validate, which runs no engine.
+- A THEME, PHRASE or anchor cell: DENSITY thins engine notes only, so such a cell is never named for DENSITY.
+- Drums and percussion are named like any other role.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: `mgl compile` MUST add one note `mgl.compile.setting_silences` for each track in a section (a cell) where the engine
+  wrote notes and the cell's DENSITY or the ARRANGE ENERGY thinning left none, naming track, section, setting with its value,
+  and the track's line.
+- **FR-002**: `mgl validate` (and every caller of the same check) MUST add the same note, with the same text, for each engine
+  cell whose DENSITY is 0, the one case known without running an engine. Compile reports such a cell once.
+- **FR-003**: The note's severity is "note": no exit code, no note of the song, no MIDI byte and no metric value changes.
+- **FR-004**: A cell that is muted, not played in the section, rested by the ENERGY entry rule, not driven by an engine, or whose
+  engine wrote no note MUST NOT be named.
+- **FR-005**: The MCP tool and the studio show the note through the existing shared check, unchanged in shape.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Silenced cell**: a track in a section whose engine wrote notes and whose own setting removed them all.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: For the test plans, 100% of the silenced cells are named in compile and validate (DENSITY) or compile (ENERGY), and
+  the planted check that names nothing fails.
+- **SC-002**: 0 changed MIDI bytes and exit codes for the test plans and for the shipped example plans.
+- **SC-003**: 0 named cells among the rest cases of US3.
+- **SC-004**: validate and the MCP check give identical text for the US1 plan.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- "Part" is read per section (a cell), since a part silent in one section is the reported problem.
+- The text stays out of the song sheet and the AI's prompt (the lead's limit for this batch).
+- No grammar change: DENSITY 0 stays allowed.
