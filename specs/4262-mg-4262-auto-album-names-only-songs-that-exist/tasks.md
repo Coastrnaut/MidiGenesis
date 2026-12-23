@@ -41,7 +41,7 @@
 - [ ] T011 [US3] Swaps of a read song text in include/midigenesis/workspace/legacy_import.h and src/workspace/legacy_import.cpp; warnings and swaps in src/cli/studio/studio_album_export.cpp and src/cli_ws/ws_cli.cpp
 - [ ] T012 [US3] Warnings and swaps of the final song in the loop, following the repairs, in include/midigenesis/orchestration/autonomy_loop.h and src/orchestration/autonomy/autonomy_loop.cpp
 - [ ] T013 [US3] Track warnings of the album run in src/composer/autonomous_album.cpp; both replies in src/cli/studio/studio_auto.cpp
-- [ ] T024 [US3] Test: an album with a silent bass, with a replaced bass, of good songs and with a mistake, made in the panel; the note names track, part, asked engine and what became of it, the good run has no list and the closing sentence of before, and `studio auto album-status` gives the same as the panel, in tests/gui/test_album_loop_panel.cpp (`enginesAreTold`)
+- [ ] T024 [US3] Test: an album with a silent bass, with a replaced bass, of good songs and with a mistake, made in the panel; the note names track, part, asked engine and what became of it, the good run has no list and the closing sentence of before, and `studio auto album-status` gives the same as the panel; a panel that cannot read the record of its run says so; in tests/gui/test_album_loop_panel.cpp (`enginesAreTold`, `unreadableRecordIsTold`)
 - [ ] T025 [US3] The list "Missing songs and warnings", the words for `tracks_missing` and the sentence for a record that cannot be read, in src/gui/album_loop_panel.h and src/gui/album_loop_panel.cpp
 
 ## Phase 6: Polish

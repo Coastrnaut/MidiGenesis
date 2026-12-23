@@ -10,6 +10,7 @@
 //  - missing: a stored run whose second track has no song names it, with words instead of `tracks_missing`; the command gives
 //    the same lists. No text can bring the panel's own run there, because each is compiled before the start, so the
 //    test makes the run without that check.
+//  - unreadable: when the panel cannot read the record of its run, it says that warnings may be missing.
 // The composer headers come before every Qt header (album.h has a member named `slots`).
 #include "midigenesis/composer/album_loop_view.h"
 #include "midigenesis/orchestration/autonomous_mode.h"
@@ -43,6 +44,7 @@ private slots:
     void enginesAreTold_data();
     void enginesAreTold();
     void missingTrackIsNamed();
+    void unreadableRecordIsTold();
 };
 
 namespace {
@@ -106,6 +108,12 @@ Json albumBrief(const std::string& second) {
     plans["t2"] = second;
     out["plans"] = plans;
     return out;
+}
+
+bool writeBrief(const QString& path, const std::string& second) {
+    QFile f(path);
+    const QByteArray text = QByteArray::fromStdString(albumBrief(second).dump());
+    return f.open(QIODevice::WriteOnly) && f.write(text) == text.size();
 }
 
 QStringList textsOf(const QListWidget* list) {
@@ -253,10 +261,7 @@ void TestAlbumLoopPanel::enginesAreTold() {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QString project = dir.path() + QStringLiteral("/p"), briefFile = dir.path() + QStringLiteral("/brief.json");
-    QFile f(briefFile);
-    QVERIFY(f.open(QIODevice::WriteOnly));
-    f.write(QByteArray::fromStdString(albumBrief(second.toStdString()).dump()));
-    f.close();
+    QVERIFY(writeBrief(briefFile, second.toStdString()));
     StudioDocument doc;
     QVERIFY(doc.attachWorkspace(project).ok());
     auto* song = doc.workspaceService();
@@ -335,6 +340,25 @@ void TestAlbumLoopPanel::missingTrackIsNamed() {
     const QString ws = qEnvironmentVariable("MG_WS");
     if (!ws.isEmpty())
         QCOMPARE(QString::fromStdString(comparable(statusOfCommand(ws, project, run.value().run)).dump()), QString::fromStdString(comparable(view).dump()));
+}
+
+// The run goes to another project than the one the panel reads, so the panel finds no record of it.
+void TestAlbumLoopPanel::unreadableRecordIsTold() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString briefFile = dir.path() + QStringLiteral("/brief.json");
+    QVERIFY(writeBrief(briefFile, songText(kGoodBass)));
+    StudioDocument shown, written;
+    QVERIFY(shown.attachWorkspace(dir.path() + QStringLiteral("/shown")).ok());
+    QVERIFY(written.attachWorkspace(dir.path() + QStringLiteral("/written")).ok());
+    AlbumLoopPanel panel(shown.workspaceService(), written.workerStoreFactory());
+    panel.setBriefPath(briefFile);
+    QSignalSpy done(&panel, &AlbumLoopPanel::finished);
+    QVERIFY2(panel.start(), qPrintable(panel.statusText()));
+    QVERIFY(done.wait(600000) || done.count() == 1);
+    QCOMPARE(done.at(0).at(0).toBool(), true);
+    QVERIFY(panel.noteList()->isHidden());
+    QVERIFY2(panel.statusText().endsWith(QStringLiteral("The record of the run cannot be read, so missing songs and warnings may not be shown.")), qPrintable(panel.statusText()));
 }
 
 MG_QTEST_MAIN(test_album_loop_panel, TestAlbumLoopPanel)
