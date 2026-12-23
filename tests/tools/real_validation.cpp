@@ -1504,6 +1504,10 @@ struct Checkpoint {
     std::set<std::string> loopDispatched;
     std::map<std::string, int> loopOrdinals;
     int loopsReplayed = 0, loopsUncertain = 0, loopsRefused = 0;
+    // MG-4369: the program build the CLI lane last ran with (the newest checkpoint_build line), and whether this process
+    // resumes the lane on another build; such a lane says so in its records.
+    std::string build;
+    bool resumedOnNewBuild = false;
     // MG-1134 (fullsong only; unset elsewhere): the test-only planted stop and the pause file.
     int killSend = 0, killMs = 0, sent = 0;
     QString pauseFile;
@@ -1543,6 +1547,10 @@ private:
     }
     void apply(const Json& o) {
         const std::string ev = o["event"].asString();
+        if (ev == "checkpoint_build") {  // MG-4369: no answer and no dispatch; it leaves the checkpoint fresh or not
+            build = o["build_sha256"].asString();
+            return;
+        }
         if (ev == "settings" || ev == "paused") return;  // MG-1134: no answers and no dispatches
         fresh = false;
         if (ev == "checkpoint_backend") backend = o["backend"].asString();
@@ -1775,6 +1783,18 @@ std::shared_ptr<Checkpoint> makeCheckpoint(const Args& a) {
         cp->backend = want;
     } else if (cp->backend.empty()) {
         cp->backend = cp->fresh ? want : std::string("api");
+    }
+    if (want == "cli") {  // MG-4369: a lane resumed on another build says so; the newest build is written once
+        const std::string now = qt::cliBinarySha256(QCoreApplication::applicationFilePath());
+        cp->resumedOnNewBuild = !cp->fresh && !cp->build.empty() && cp->build != now;
+        if (cp->build != now) {
+            Json b = Json::object();
+            b["event"] = "checkpoint_build";
+            b["build_sha256"] = now;
+            b["utc"] = nowUtc();
+            recordLine(cp->path, b);
+            cp->build = now;
+        }
     }
     return cp;
 }
@@ -2446,6 +2466,17 @@ void appendCliCell(Json rec) {
     rec["binary_sha256"] = g_cli->binarySha256;
     rec["auth_mode"] = g_cli->authMode;
     rec["isolation"] = cliIsolationJson();
+    {  // MG-4369: Claude Code's own repeats beside isolation, when the cell was measured (absent = not measured)
+        const Json& seen = rec;
+        // a copy, taken before rec changes: a single cell's record, or a tool loop's record
+        const Json repeats = seen["cell"]["repeats"].isObject() ? seen["cell"]["repeats"] : seen["loop"]["repeats"];
+        if (repeats.isObject()) rec["repeats"] = repeats;
+        if (const std::string said = ai::cliRepeatsSentence(ai::cliRepeatLinesFromJson(repeats)); !said.empty()) {
+            std::printf("cli cell %s: %s\n", seen["key"].asString().c_str(), said.c_str());  // the lane's report, plain words
+            std::fflush(stdout);
+        }
+        if (g_cliCheckpoint && g_cliCheckpoint->resumedOnNewBuild) rec["resumed_on_new_build"] = true;
+    }
     rec["attempt"] = g_cli->attempt;
     rec["utc"] = nowUtc();
     ++g_cli->cells;
@@ -2459,6 +2490,8 @@ Json cliRunJson() {
     j["cli_version"] = g_cli->cliVersion;
     j["auth_mode"] = g_cli->authMode;
     j["isolation"] = cliIsolationJson();
+    j["repeats"] = ai::cliRepeatsPlanJson();  // MG-4369: 0 asked for, not confirmed
+    if (g_cliCheckpoint && g_cliCheckpoint->resumedOnNewBuild) j["resumed_on_new_build"] = true;
     j["cells"] = g_cli->cells.load();
     j["loops"] = g_cli->loops.load();
     j["arm"] = "cli";
@@ -2856,6 +2889,7 @@ Json cliDryPlan(const std::string& model, const QString& effort, bool loops, int
         plan["loop"] = lp;
     }
     plan["isolation"] = cliIsolationJson();
+    plan["repeats"] = ai::cliRepeatsPlanJson();  // MG-4369: beside isolation, never in it
     plan["preflight"] = c.preflightLine;
     Json fs = Json::object();
     fs["source"] = c.supportSource;

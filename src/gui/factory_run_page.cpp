@@ -558,7 +558,10 @@ void FactoryRunPage::refresh() {
             }
         }
         setRow(cells_, row,
-               {QString::number(c.number), qs(c.title), QString::number(c.attempt), qs(c.state), qs(c.code), qs(c.nextAction), tokens, cost});
+               {QString::number(c.number), qs(c.title), QString::number(c.attempt), qs(c.state), qs(c.code),
+                // MG-4369: a repeat by Claude Code in spite of the 0 is said in plain words beside the next action
+                c.repeatsNote.empty() ? qs(c.nextAction) : qs(c.nextAction.empty() ? c.repeatsNote : c.nextAction + "  " + c.repeatsNote),
+                tokens, cost});
         if (row < int(before.size()) && before[std::size_t(row)] != qs(c.state) && !before[std::size_t(row)].isEmpty())
             post(tr("Cell %1 is %2.").arg(c.number).arg(qs(c.state)));
         ++row;

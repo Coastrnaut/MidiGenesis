@@ -158,6 +158,7 @@ MG_TEST_MAIN_ARGS(cli_bridge_fake_claude, int argc, char** argv) {
     for (const auto& extra : script["init_extra_tools"].asArray()) tools.push(extra);
     init["tools"] = tools;
     emitEvent(init);
+    for (const auto& line : script["repeats"].asArray()) emitEvent(line);  // MG-4369: Claude Code's own repeat lines, as given
 
     const auto& turns = script["turns"].asArray();
     int turn = 0, callNo = 0;

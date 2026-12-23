@@ -97,6 +97,30 @@ std::shared_ptr<ModelProviderVerbTransport> mock(const std::string& reply) {
     return std::make_shared<ModelProviderVerbTransport>(p, QStringLiteral("Mock Claude Code"), 1024);
 }
 
+// MG-4369: a transport whose result says that Claude Code repeated the request twice by itself (as the CLI route fills it
+// from the call record's repeats block).
+class RepeatedTransport : public VerbTransport {
+public:
+    explicit RepeatedTransport(std::shared_ptr<VerbTransport> inner) : inner_(std::move(inner)) {}
+    QString label() const override { return inner_->label(); }
+    bool isMock() const override { return inner_->isMock(); }
+    VerbSendResult send(const v::VerbRequest& r) override {
+        VerbSendResult out = inner_->send(r);
+        ai::CliRepeatLine a, b;
+        a.attempt = 1;
+        a.error = "unknown";
+        b.attempt = 2;
+        b.error = "rate_limit";
+        b.status = 429;
+        out.repeatsNote = ai::cliRepeatsSentence({a, b});
+        return out;
+    }
+    void cancel() override { inner_->cancel(); }
+
+private:
+    std::shared_ptr<VerbTransport> inner_;
+};
+
 // Blocks until cancelled (bounded), then reports a cancelled call.
 class BlockingTransport : public VerbTransport {
 public:
@@ -308,6 +332,23 @@ private slots:
 
     // MG-4119: a send that Claude's safety check stopped shows the code and the plain words; nothing is written and
     // the send control offers no unchanged resend.
+    // MG-4369 FR-007: a repeat by Claude Code in spite of the 0 is said in plain words on the status line; nothing is resent.
+    void repeatsAreSaidInPlainWords() {
+        Song s;
+        AiVerbPanel panel(*s.svc, "main");
+        ai::StructuredResponse r;
+        r.failure = ai::makeFailure(ai::FailureKind::Refusal, "cli.safety_stop", ai::kCliSafetyStopWords);
+        auto p = std::make_shared<ai::ScriptedModelProvider>("verbs-mock", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>{r});
+        panel.setTransport(std::make_shared<RepeatedTransport>(std::make_shared<ModelProviderVerbTransport>(p, QStringLiteral("Mock Claude Code"), 1024)));
+        panel.setVerb(v::Verb::SectionEdit);
+        panel.setSelection(drums(s));
+        panel.setSentence("make the drums half-time here");
+        QVERIFY(panel.prepare() && panel.confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+        QVERIFY2(panel.statusText().contains("Claude Code repeated the request 2 times"), qPrintable(panel.statusText()));
+        QVERIFY(panel.statusText().contains("unknown, rate_limit 429"));
+    }
+
     void safetyStopIsNamedAndNotResent() {
         Song s;
         const std::string before = s.hash();

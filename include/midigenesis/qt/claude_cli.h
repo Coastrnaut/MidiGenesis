@@ -63,6 +63,7 @@ struct CliRunResult {
     qint64 elapsedMs = 0;
     std::vector<std::string> args;        // the command line after the program name (prefix arguments excluded)
     std::vector<std::string> envNames;    // names of the child's variables (never values)
+    std::vector<std::string> repeatNotPassed;  // MG-4369: reserved repeat variables of the parent or extra not passed (names)
     QString cellFolder;                   // removed after the run
     std::string maxTurnsControl;          // passed | not_controlled_by_cli | not_requested
     std::string effortControl;

@@ -813,7 +813,7 @@ Json studioCliCallRecord(const CliSendPreview& p, std::int64_t callNumber, const
                           {"source", reading.source}});
     if (!reading.fiveHourReported) usage["five_hour_reported"] = Json(false);  // MG-3769: a weekly-only report
     if (!reading.weeklyReported) usage["weekly_reported"] = Json(false);       // MG-3910
-    return Json(JsonObject{
+    Json rec(JsonObject{
         {"schema", "mg.studio_cli_call/1"},
         {"call_number", callNumber},
         {"project_id", p.projectId},
@@ -836,6 +836,10 @@ Json studioCliCallRecord(const CliSendPreview& p, std::int64_t callNumber, const
         {"binary_sha256", cell["binary_sha256"].asString()},
         {"stdout_sha256", cell["stdout_sha256"].asString()},
     });
+    // MG-4369: Claude Code's own repeats (absent when the call was not measured) and what a network fault had brought back
+    if (cell["repeats"].isObject()) rec["repeats"] = cell["repeats"];
+    if (cell["stream"]["network"].isObject()) rec["network"] = cell["stream"]["network"];
+    return rec;
 }
 
 QString CliStudioRoute::usageLogFile() const { return QDir(dataDir_).filePath(QStringLiteral("usage-log.jsonl")); }

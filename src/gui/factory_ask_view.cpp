@@ -18,6 +18,7 @@
 
 #include "ai_connection_wiring.h"
 #include "ai_verb_transport.h"
+#include "midigenesis/ai/arm_envelope.h"
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/verbs.h"
 #include "midigenesis/qt/factory_cli_route.h"
@@ -171,9 +172,17 @@ bool FactoryAskView::plan(const mg::ai::BatchRequest& request) {
     return true;
 }
 
+namespace {
+// MG-4369 FR-013: the program that approves and runs the batch, as the Run page and the command line name it. An unreadable
+// file gives "", which never matches a consent, so the person is asked again.
+std::string thisProgramSha256() {
+    return mg::envelope::programSha256(pathFromUtf8(QCoreApplication::applicationFilePath().toStdString()));
+}
+}  // namespace
+
 bool FactoryAskView::approve() {
     if (!plan_ || approved_ || running()) return false;
-    if (auto st = fac::writeConsent(run_, plan_->planSha256, now()); !st.ok()) {
+    if (auto st = fac::writeConsent(run_, plan_->planSha256, now(), thisProgramSha256()); !st.ok()) {
         showError(QString::fromStdString(st.error().code), QString::fromStdString(st.error().message));
         return false;
     }
@@ -214,6 +223,7 @@ bool FactoryAskView::stop() {
 void FactoryAskView::runStep() {
     fac::RunOptions ro;
     ro.runDir = run_;
+    ro.programSha256 = thisProgramSha256();  // MG-4369: a consent of another program no longer covers the batch
     ro.attended = true;
     ro.clock = env_.clock;
     if (env_.usage) {  // MG-3662: a fresh reading before every send, kept as the run's usage.json
@@ -289,7 +299,7 @@ void FactoryAskView::refreshSongs() {
     if (!plan_) return;
     auto states = fac::cellStates(run_, fac::runnerAlive(run_, static_cast<std::int64_t>(std::time(nullptr))).value_or(false))  /* MG-3914 */;
     for (const auto& c : plan_->cells) {
-        std::string st = "pending", code;
+        std::string st = "pending", code, repeats;
         bool open = false;
         if (states.ok())
             for (const auto& s : states.value())
@@ -297,11 +307,13 @@ void FactoryAskView::refreshSongs() {
                     st = s.state;
                     code = s.code;
                     open = canOpen(run_, s);
+                    repeats = s.repeatsNote;  // MG-4369: said in plain words when Claude Code repeated the request
                 }
         auto* item = new QListWidgetItem(QStringLiteral("%1  %2  %3%4").arg(c.number, 3, 10, QLatin1Char('0'))
                                              .arg(QString::fromStdString(c.title), QString::fromStdString(st),
                                                   code.empty() ? QString() : QStringLiteral(" [%1]").arg(QString::fromStdString(code))),
                                          songs_);
+        if (!repeats.empty()) item->setText(item->text() + QStringLiteral("  ") + QString::fromStdString(repeats));
         item->setData(Qt::UserRole, c.number);
         item->setData(Qt::UserRole + 1, open);
         if (c.number == current) songs_->setCurrentItem(item);

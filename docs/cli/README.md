@@ -774,6 +774,43 @@ no time zone, so the program does not work out a clock time from it. When Claude
 time. "Server is temporarily limiting requests (not your usage limit)" and "Request rejected (429)" are no usage limits: the
 run pauses with `factory.rate_limited`.
 
+**Claude Code's own repeats (MG-4369).** Claude Code can repeat a failed request by itself, up to 10 times by its default,
+before it answers. Records made before MG-4369 do not show such repeats, so they were possible without being seen. Every
+start of Claude Code (a factory song, a studio send, an experiment lane, a tool loop, and the version, help and usage
+checks) now sets `CLAUDE_CODE_MAX_RETRIES=0`. This is **asked for, not confirmed**: what Claude Code does with 0 has not been
+seen yet. A start that goes along with a send that is already approved will show it; until then every record says
+`"limit_confirmed": false`. A value of your own for this variable is never passed on; its name (never its value) is listed in
+`repeats.not_passed`. Only 0 is used; another number would need the owner.
+
+Each record of a send holds `repeats` beside `isolation`. `isolation` still lists its four variables:
+
+```json
+"repeats": {"limit_requested": 0, "limit_confirmed": false, "count": 0, "lines": [], "not_passed": []}
+```
+
+`count` and `lines` (attempt, error and HTTP status of each `system/api_retry` line) show what Claude Code did. A record
+without `repeats` was not measured, which is not the same as 0. Stream records no longer count these lines as
+`unknown_events`. When Claude Code repeated the request even though no repeat was asked for, `factory status` (and the
+studio's result line) says so in plain words, and each repeat can use allowance. `factory status --json` shows `repeats` for
+every cell that was measured.
+
+**A broken connection (`cli.network`).** When the connection breaks during a send, the cell gets class `network`, state
+`uncertain`, and a `network` block with `came_back`: `nothing`, `text` (part of the reply) or `usage` (only usage
+figures). The request may have been processed, so it is never sent again by itself. The run pauses
+(`factory.network`, exit 4); a later `factory run` goes on with the songs that were not sent, and only
+`factory rerun --cell N` sends this one again. Sending it again can cost again.
+
+The fault is found by the shape of the stream, not by its words. There are two shapes:
+- Claude Code's own error mark without an HTTP status;
+- a stream that began but has no result, from a program that ended with an error by itself.
+
+Any other shape keeps the outcome it had before. 429 and 529 stay refusals of the server (`factory.rate_limited`,
+`factory.overload`).
+
+A factory approval names the program that made it; this applies to the command line, the Run page and the Ask view. A newer
+program, or one whose file cannot be read, asks you to approve again (`consent.stale`, binary). The studio's consent text is
+unchanged; it does not mention Claude Code's own repeats.
+
 Whether a refusal stops the run is decided by its kind and code, never by words in the program's own messages: a rate limit
 or an overload pauses (`factory.rate_limited`, exit 4) whatever its message says. Only another provider's invalid request or
 server error is searched for the words "usage limit", "credit balance", "spend limit" and "spending limit" (MG-4047 FR-017).
