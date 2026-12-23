@@ -65,3 +65,27 @@ Planted faults (each must make a test fail):
 
 T001 -> T002, T003 -> T004, T005. T007 -> T008. T009 with T008. US1 and US2 share tests/cli/auto_novelty_guard.cmake, so
 T005 and T008 are done one after the other.
+
+## Phase 5: Convergence
+
+Written only; nothing is built or run yet (the gate is running). Every box stays open until the second shared build's
+log shows the tests.
+
+| Item | Where it is met | Test | Gap |
+|------|-----------------|------|-----|
+| FR-001 kept song as one row | src/orchestration/autonomy/autonomy_loop.cpp:621 (`selector.finished(*best)`), src/orchestration/autonomy/autonomy_select.cpp:248-251, :290 | cli.auto_novelty_guard (tests/cli/auto_novelty_guard.cmake:105-177), core.auto_novelty_guard (tests/core_standalone/auto_novelty_guard_check.cpp:84-105) | not yet run |
+| FR-002 log, songs, branch unchanged; other runs as today | finished() only sets the report (autonomy_select.cpp:248-251); the default hook does nothing (include/midigenesis/orchestration/autonomy_loop.h:191); after a selection nothing changes (:249) | core.auto_novelty_guard:100-104 (PF-3); the existing decision-log, loop and novelty-guard tests (SC-003) | no test compares the decision log bytes directly; the code path writes nothing (T011 note) |
+| FR-003 same measure, no ranking change | buildArchive with the selector's novelty cache (autonomy_select.cpp:250); select() unchanged except the flag (:290) | core.auto_novelty_guard:94 (value equals songNovelty) | none |
+| FR-004 offline test rejects the empty list | tests/cli/auto_novelty_guard.cmake:163-169 | cli.auto_novelty_guard | not yet run |
+| FR-005 tie on/off, wiring removed rejected | tests/fixtures/mg4124/novelty_tie_repair.json; tests/cli/auto_novelty_guard.cmake:178-258; tests/cli/CMakeLists.txt:2149 | cli.auto_novelty_guard | not yet run |
+| SC-001 1 row, a number | auto_novelty_guard.cmake:157-160 | cli.auto_novelty_guard | not yet run |
+| SC-002 decisions differ; planted gives the same | auto_novelty_guard.cmake:240-256 | cli.auto_novelty_guard | not yet run |
+| SC-003 existing tests unchanged | no existing assertion edited; the regressing_repair block is untouched | regex of this file | not yet run |
+| AC-1 (ledger) | as FR-001, FR-004 | cli.auto_novelty_guard | not yet run |
+| AC-2 (ledger) | as FR-005 | cli.auto_novelty_guard | not yet run |
+| AC-3 (ledger) | spec.md Background 3; research.md Decisions | none needed | none |
+| Edge: same run twice | auto_novelty_guard.cmake:172-176 | cli.auto_novelty_guard | not yet run |
+| Edge: recurrence guard rejects the kept song | buildArchive keeps it among the rejected | none | T011 |
+| Edge: greedy arm, no staged song | default hook; `best` unset skips the call (autonomy_loop.cpp:618) | none new | none |
+
+- [ ] T011 Add a core case in tests/core_standalone/auto_novelty_guard_check.cpp: an `ArchiveSelector` with a recurrence ceiling the kept song exceeds, told `finished`, lists no kept entry per Edge Cases (recurrence guard) (missing, LOW)
