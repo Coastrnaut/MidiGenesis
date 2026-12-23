@@ -164,6 +164,8 @@ std::shared_ptr<qt::CliStudioRoute> AiConnectionWiring::cliRoute() {
         // never stored a mode keeps the old route (Claude Code chosen in AI settings sets none).
         cliRoute_->setOfflineCheck([file = settingsFile_] {
             std::unique_ptr<QSettings> s(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
+            // MG-4227: settings that cannot be read count as Offline (unknown is never "allowed"), as in the transport.
+            if (s->status() != QSettings::NoError) return true;
             return s->contains(QStringLiteral("network/mode")) && qt::loadNetworkSettings(*s).mode == qt::NetworkMode::Offline;
         });
         // MG-4110: the send preview says when no mode was chosen (the same file, read at every prepare).

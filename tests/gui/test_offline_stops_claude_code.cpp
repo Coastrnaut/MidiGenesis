@@ -20,6 +20,7 @@
 #include <QComboBox>
 #include <QSettings>
 #include <QTemporaryDir>
+#include <QDir>
 #include <QElapsedTimer>
 #include <QtTest>
 #include <atomic>
@@ -353,6 +354,44 @@ private slots:
     }
     void factoryRouteSendRefusedOffline() { factoryRouteSendRefusedOfflineWith(false); }  // the Ask view
     void factoryRunPageSendRefusedOffline() { factoryRouteSendRefusedOfflineWith(true); }  // the Run page (MG-4227 T019)
+    // MG-4227 (lead decision 23-12, MG-4104): settings that cannot be read count as Offline for Claude Code too. A route made
+    // while Local only is stored; the settings file is then replaced by a folder of the same name (it can no longer be read);
+    // the next factory send is refused net.offline and the stand-in is never started.
+    void factoryUnreadableSettingsRefused() {
+        QTemporaryDir d;
+        storeMode(d, NetworkMode::LocalOnly);
+        MainWindow w(opts(d));
+        auto route = connectRoute(w, d);
+        QVERIFY(route && route->program());
+        CliProgram prog = *route->program();
+        const QString starts = d.filePath("starts.txt");
+        prog.extraEnv["FAKE_CLAUDE_COUNT"] = starts.toStdString();
+        route->setProgram(prog);
+        auto* page = w.findChild<FactoryRunPage*>();
+        QVERIFY(page && page->routeResolver());
+        ai::factory::Arm arm;
+        arm.route = "cli";
+        arm.model = "claude-opus-5-5";
+        arm.cliVersion = route->program()->cliVersion;
+        arm.wallLimitS = 20;
+        auto made = page->routeResolver()(arm, std::filesystem::path(d.filePath("run").toStdString()));
+        QVERIFY2(made.ok(), made.ok() ? "" : made.error().code.c_str());
+        auto sender = made.value()->makeSender();
+        QVERIFY(sender);
+        const QString file = d.filePath("settings.ini");
+        QVERIFY(QFile::remove(file));
+        QVERIFY(QDir().mkpath(file));  // a folder: the settings can no longer be read
+        ai::StructuredRequest req;
+        req.model = arm.model;
+        req.system = "factory system text";
+        req.turns = {{"user", "make the chorus brighter", {}, {}}};
+        const auto attempt = std::filesystem::path(d.filePath("attempt").toStdString());
+        std::filesystem::create_directories(attempt);
+        const auto out = sender->send(req, attempt);
+        QVERIFY(!out.response.ok);
+        QCOMPARE(QString::fromStdString(out.response.failure.code), QString("net.offline"));
+        QVERIFY2(!QFileInfo::exists(starts), "Claude Code was started although the settings could not be read");
+    }
     // MG-4227 layer 2 (FR-008, MG-4104 AC-2): a factory send whose Claude Code program is already running (the stand-in
     // hangs) is ended when Offline is chosen: the send returns net.offline long before the arm's 20 s limit, the program
     // was started once and is not started again.
