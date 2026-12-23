@@ -31,6 +31,9 @@
 #include "candidate_flow_panel.h"
 #include "midigenesis/generators/candidate_record.h"
 #include "midigenesis/generators/edit.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/orchestration/candidate_flow.h"
+#include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
@@ -552,6 +555,45 @@ private slots:
         QVERIFY(!panel.applyResult());
         panel.cancelResult();
         QCOMPARE(panel.outcomes().size(), std::size_t{1});  // one outcome per call
+        QCOMPARE(provider->calls(), 1);
+    }
+
+    // MG-4133 AC-3: when the kept candidates cannot be read (a saved record is missing), the reply cannot be kept: it
+    // stays readable with the reason, Apply is off and says nothing silently, and nothing is sent again.
+    void storeThatCannotBeOpened() {
+        Song s;
+        {
+            auto tx = s.svc->store().write();
+            QVERIFY(tx.ok());
+            Json payload = Json::object();
+            payload["schema"] = Json(orch::kCandidateFlowEventSchema);
+            payload["id"] = Json(std::string(64, 'a'));
+            payload["record"] = Json(std::string(64, 'b'));  // no such blob
+            QVERIFY(tx.value()->appendEvent(ws::EventRecord{ws::processIdGenerator().next<ws::IdKind::Event>().value(), orch::kCandidateKeptEvent,
+                                                            "main", payload.dump(), ws::UtcTime{1}}).ok());
+            QVERIFY(tx.value()->commit().ok());
+        }
+        QVERIFY(!orch::CandidateFlow::open(*s.svc, "main").ok());
+        const std::string before = s.hash();
+        std::shared_ptr<ai::ScriptedModelProvider> provider;
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(counted(sectionReply(s, "section_valid.txt"), provider));
+        panel.setVerb(v::Verb::SectionEdit);
+        panel.setSelection(drums(s));
+        panel.setSentence("make the drums half-time here");
+        QVERIFY(panel.prepare());
+        QVERIFY(panel.confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+        QVERIFY(!panel.keptCandidate().has_value());
+        QVERIFY2(panel.preview()->text().contains("Not kept ("), qPrintable(panel.preview()->text()));
+        QVERIFY(panel.preview()->text().contains("02 Snare"));  // the reply is still readable
+        QVERIFY(!panel.preview()->applyEnabled());
+        QVERIFY2(panel.statusText().contains("could not be kept") && panel.statusText().contains("nothing is sent again"),
+                 qPrintable(panel.statusText()));
+        QVERIFY(!panel.applyResult());
+        QCOMPARE(s.hash(), before);
+        QCOMPARE(panel.outcomes().size(), std::size_t{1});
+        QCOMPARE(panel.outcomes()[0].kind, std::string("refused"));
         QCOMPARE(provider->calls(), 1);
     }
 };
