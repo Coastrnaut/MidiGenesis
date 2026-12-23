@@ -12,6 +12,20 @@ up-and-down pattern of the notes (the contour representation). A declared repris
 of 15 cases: FOLLOW HARMONY moves some theme notes onto chord tones, the motif detector then finds only pieces of the theme
 ("fragmented"), and the guard masks every declared use except fragmented ones (src/analysis/album/album_duplicates.cpp:146).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which flags make a pair flagged rather than worth a look? → A: an interval flag (whole song or track span) or an
+  onset flag (whole song; onset spans never flag, as today). Contour flags alone, whole or span, make it worth a look.
+  No new threshold and no combined rule.
+- Q: Which forms of a bible motif can be masked as bent? → A: the prime form only (FOLLOW HARMONY bends a theme as it is
+  played); an inverted or retrograde use that was bent stays unmasked, as today.
+- Q: Do the guard controls (`--controls`) see the new mask? → A: yes, they run the same guard; their numbers change only
+  where a probe holds a bent use, and the controls' own mask-specificity measure keeps its whole-use mask.
+- Q: Does the motif map change? → A: no; the bent rule is applied by the guard to the motif map's fragmented
+  occurrences, and the map's own output and coverage stay as they are.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A contour-only match is a hint (Priority: P1)
@@ -92,13 +106,13 @@ the output names schema `mg.album.duplicates/2`.
 
 ### Functional Requirements
 
-- **FR-001** (AC-1): A pair whose flags are all contour flags MUST get the verdict `worth_a_look`; a pair with at least
-  one interval or onset flag MUST get `flagged`; a pair without flags `clear`.
+- **FR-001** (AC-1): A pair whose flags are all contour flags (whole or span) MUST get the verdict `worth_a_look`; a pair
+  with at least one interval flag (whole or span) or onset flag (whole) MUST get `flagged`; a pair without flags `clear`.
 - **FR-002** (AC-1): The album verdict MUST be `flagged` when a pair is flagged, else `worth_a_look` when a pair is worth a
   look, else `clear` (or `too_few_songs` as today).
 - **FR-003** (AC-1): Album findings MUST give `near_duplicate` findings only for flagged pairs.
 - **FR-004** (AC-2): A worth-a-look pair MUST list every flag with its values, as a flagged pair does.
-- **FR-005** (AC-3): A use of a declared bible motif MUST be masked as `bent` when, in one voice of one track, every motif
+- **FR-005** (AC-3): A prime-form use of a declared bible motif MUST be masked as `bent` when, in one voice of one track, every motif
   note is present with the motif's rhythm (onsets and lengths relative to the first note), at least half of the notes are
   at the motif's transposition, and every other note is within 2 semitones of it.
 - **FR-006** (AC-4): Every resemblance, containment, span maximum and flag value MUST stay as today for an album without a
