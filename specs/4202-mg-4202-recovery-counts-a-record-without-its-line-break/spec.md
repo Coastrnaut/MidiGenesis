@@ -69,16 +69,17 @@ A recovery file is damaged in other ways. The result is the same as today. A lon
 1. **Given** each damage case of MG-3913 (wrong check sum, wrong length, torn header, torn song, a song with the text of a header in it), **When** the
    work is recovered, **Then** the result is the same as before this feature.
 2. **Given** a file in which no record is whole, **When** the work is recovered, **Then** nothing is offered, as before.
-3. **Given** a long file with tens of thousands of false headers, each of which claims the rest of the file, **When** the work is recovered, **Then**
-   it takes seconds at most, and the whole record in front of them is offered.
-4. **Given** a file twice as long as another of the same kind, **When** both are read, **Then** the longer one takes about twice as long, not four
-   times.
+3. **Given** a whole record and behind it tens of thousands of false headers, each of which claims the rest of the file, **When** the work is
+   recovered, **Then** the whole record is offered in less than 10 seconds.
+4. **Given** a whole record and behind it one line with hundreds of thousands of header texts, **When** the work is recovered, **Then** the whole
+   record is offered in less than 10 seconds.
 
 ### Edge Cases
 
 - The record without its line break is the last one in the file: it counts, as before.
 - Several such records follow each other: the newest whole one counts.
-- The song itself holds the text of a header (for example in its title): the search goes on behind the song, not inside it.
+- The song itself holds the text of a header (for example in its title): when the record counts, the search goes on behind the song, not inside it.
+  When it does not count, the text inside is tried like any other and counts only by the same rule.
 - A false header claims a length that ends inside another record: it goes past the end of its line, so it does not count.
 - A torn header with the next record on the same line: the next record is found.
 - The line break was changed into another character: the record counts, since its length and check sum fit.
@@ -88,7 +89,8 @@ A recovery file is damaged in other ways. The result is the same as today. A lon
 ### Functional Requirements
 
 - **FR-001**: Recovery MUST count every record whose song is one line and has the stated length and check sum, whatever follows the song.
-- **FR-002**: After such a record the search MUST go on at the first character behind the song, so that a header that starts there is found.
+- **FR-002**: After such a record the search MUST go on at the first character behind the song, so that a header that starts there is found. After a
+  record that does not count it MUST go on at the next header text, also when that stands on the same line.
 - **FR-003**: Of all records that count, recovery MUST return the last one in the file.
 - **FR-004**: A record whose length or check sum does not fit MUST NOT count. Neither does one whose stated length goes past the end of the line.
 - **FR-005**: The work done for a file MUST be bounded by a fixed multiple of its length, for every content, damaged or not.
@@ -104,7 +106,7 @@ A recovery file is damaged in other ways. The result is the same as today. A lon
 
 - **SC-001**: In every file of story 1 the newest whole song is recovered (6 of 6 scenarios), two of them the way a person goes.
 - **SC-002**: All damage cases of MG-3913 give the same result as before (5 of 5, and the file without a whole record).
-- **SC-003**: Each of the long files of story 2 is read in less than 10 seconds, where reading every claimed length would take minutes.
+- **SC-003**: Each of the two long files of story 2 is read in less than 10 seconds. The work that FR-005 forbids would take minutes for them.
 - **SC-004**: With the rule of MG-3913 put back, scenario 1 of story 1 fails.
 
 ## Assumptions
