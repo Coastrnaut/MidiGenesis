@@ -2401,7 +2401,7 @@ void StudioShell::showPlace(int track, Tick tick, int pitch) {
     viewRest_->stop();
     shell::ViewPlace here = shownPlace();
     here.keptNotes = roll_->gesture().selectedIds();  // MG-4127: the notes come back with this place
-    viewHistory_.visit(here);
+    viewHistory_.visit(here, true);  // MG-4127 (reader W): nothing selected now means no notes come back here
     (void)showTopTab(shell::TopTab::Studio);
     if (workspace() != Workspace::Edit) (void)switchTo(Workspace::Edit, CommandSource::Button);
     const Composition& c = w_->document()->comp();
