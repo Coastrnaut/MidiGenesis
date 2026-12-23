@@ -224,7 +224,7 @@ struct Taken {
         return idea.edit(c, "idea again").ok();
     }
 };
-mg::Note* find(mg::Composition& c, StableId id) {
+mg::Note* findNote(mg::Composition& c, StableId id) {
     for (auto& n : c.tracks[0].notes)
         if (n.id == id) return &n;
     return nullptr;
@@ -234,7 +234,7 @@ int checkTakenStaysTaken() {
     {  // set back on main: the whole merge brings B only
         Taken f;
         CHECK(f.built && f.noteOn("main", f.a) && f.noteOn("main", f.a)->pitch == 65);
-        CHECK(f.editMain([&](mg::Composition& c) { find(c, f.a)->pitch = 40; }));
+        CHECK(f.editMain([&](mg::Composition& c) { findNote(c, f.a)->pitch = 40; }));
         auto whole = stageMerge(*f.svc, "main", "idea", MergeScope{});
         CHECK(whole.ok() && whole->clean());
         CHECK(!has(whole->applied, "note:" + std::to_string(f.a)) && has(whole->applied, "note:" + std::to_string(f.b)));
@@ -251,20 +251,20 @@ int checkTakenStaysTaken() {
         }));
         auto whole = stageMerge(*f.svc, "main", "idea", MergeScope{});
         CHECK(whole.ok() && whole->clean());
-        CHECK(!find(whole->proposed.score, f.added));
+        CHECK(!findNote(whole->proposed.score, f.added));
     }
     {  // a third value on main: kept, not asked
         Taken f;
-        CHECK(f.built && f.editMain([&](mg::Composition& c) { find(c, f.a)->pitch = 70; }));
+        CHECK(f.built && f.editMain([&](mg::Composition& c) { findNote(c, f.a)->pitch = 70; }));
         auto whole = stageMerge(*f.svc, "main", "idea", MergeScope{});
-        CHECK(whole.ok() && whole->clean() && find(whole->proposed.score, f.a)->pitch == 70);
+        CHECK(whole.ok() && whole->clean() && findNote(whole->proposed.score, f.a)->pitch == 70);
     }
     {  // the draft changes A again: taken while main is unchanged, asked when main changed it too
         Taken f;
-        CHECK(f.built && f.editIdea([&](mg::Composition& c) { find(c, f.a)->pitch = 67; }));
+        CHECK(f.built && f.editIdea([&](mg::Composition& c) { findNote(c, f.a)->pitch = 67; }));
         auto quiet = stageMerge(*f.svc, "main", "idea", MergeScope{});
-        CHECK(quiet.ok() && quiet->clean() && find(quiet->proposed.score, f.a)->pitch == 67);
-        CHECK(f.editMain([&](mg::Composition& c) { find(c, f.a)->pitch = 70; }));
+        CHECK(quiet.ok() && quiet->clean() && findNote(quiet->proposed.score, f.a)->pitch == 67);
+        CHECK(f.editMain([&](mg::Composition& c) { findNote(c, f.a)->pitch = 70; }));
         auto asked = stageMerge(*f.svc, "main", "idea", MergeScope{});
         CHECK(asked.ok() && std::any_of(asked->conflicts.begin(), asked->conflicts.end(),
                                         [&](const MergeConflict& c) { return c.identity == std::to_string(f.a); }));
