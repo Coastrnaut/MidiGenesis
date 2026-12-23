@@ -122,7 +122,8 @@ reset record, and the damaged entry is still in the store.
   counts 2 choices (today: 0 listed and an error).
 - **SC-002**: A reset with damaged entries is accepted in 100% of cases, including a task whose only entry is damaged.
 - **SC-003**: The store holds the same entries before and after, plus exactly 1 reset record per reset.
-- **SC-004**: The test of SC-001 fails when the present reading (stop at the first damaged entry) is planted back.
+- **SC-004**: The test of SC-001 fails when the present reading (stop at the first damaged entry) is planted back: the
+  panel then lists no choice and the reset is refused.
 - **SC-005**: Tasks without damaged entries give the same lists, summaries and reset records as today (0 differences
   in the existing checks).
 
@@ -130,6 +131,8 @@ reset record, and the damaged entry is still in the store.
 
 - The store is append-only; a damaged entry can come from a newer build, a failed write or a hand edit. Repairing it
   is out of scope.
+- MG-504's rule that a damaged choice is reported, not hidden, stays: it is now reported by name while the other choices
+  count, instead of by an error that hides them all.
 - The record id is the person-facing name of an entry (it is what the song's history shows).
 - Choices stay local; nothing in this feature sends anything anywhere.
 - Out of scope: the bounded event window of the scan (a separate finding of the MG-4169 kind), which this feature does
