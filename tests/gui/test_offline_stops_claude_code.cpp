@@ -123,6 +123,47 @@ ai::UsageReading reading() { return ai::UsageReading{40, 30, QDateTime::currentS
 
 class TestOfflineStopsClaudeCode : public QObject {
     Q_OBJECT
+private:
+    void factoryRouteSendRefusedOfflineWith(bool runPage) {
+        QTemporaryDir d;
+        storeMode(d, NetworkMode::LocalOnly);
+        MainWindow w(opts(d));
+        auto route = connectRoute(w, d);
+        QVERIFY(route && route->program());
+        CliProgram prog = *route->program();
+        const QString starts = d.filePath("starts.txt");
+        prog.extraEnv["FAKE_CLAUDE_COUNT"] = starts.toStdString();
+        route->setProgram(prog);
+        // The Factory tab's route, made while networking is on (a run that has started).
+        // The Ask view's resolver or the Run page's (the two studio resolvers, FR-006).
+        auto env = FactoryAskView::envFor(&w);
+        auto* page = w.findChild<FactoryRunPage*>();
+        QVERIFY(env && env->resolve && page && page->routeResolver());
+        const ai::factory::RouteResolver resolve = runPage ? page->routeResolver() : env->resolve;
+        ai::factory::Arm arm;
+        arm.route = "cli";
+        arm.model = "claude-opus-5-5";
+        arm.cliVersion = route->program()->cliVersion;
+        arm.wallLimitS = 60;
+        const QString run = d.filePath("run");
+        auto made = resolve(arm, std::filesystem::path(run.toStdString()));
+        QVERIFY2(made.ok(), made.ok() ? "" : made.error().code.c_str());
+        auto sender = made.value()->makeSender();
+        QVERIFY(sender);
+        // The person chooses Offline; the run's next send.
+        w.models()->setNetworkMode(NetworkMode::Offline);
+        ai::StructuredRequest req;
+        req.model = arm.model;
+        req.system = "factory system text";
+        req.turns = {{"user", "make the chorus brighter", {}, {}}};
+        const auto attempt = std::filesystem::path(d.filePath("attempt").toStdString());
+        std::filesystem::create_directories(attempt);
+        const auto out = sender->send(req, attempt);
+        QVERIFY(!out.response.ok);
+        QCOMPARE(QString::fromStdString(out.response.failure.code), QString("net.offline"));
+        QVERIFY(!out.reachedModel.value_or(false));
+        QVERIFY2(!QFileInfo::exists(starts), "Claude Code was started by a factory send after Offline was chosen");
+    }
 private slots:
     void refusesBeforePreview() {
         QTemporaryDir d;
@@ -309,43 +350,8 @@ private slots:
         QVERIFY2(!QFileInfo::exists(starts), "Claude Code was started after Offline was chosen");
         QCOMPARE(route->programStarts(), 0);
     }
-    void factoryRouteSendRefusedOffline() {
-        QTemporaryDir d;
-        storeMode(d, NetworkMode::LocalOnly);
-        MainWindow w(opts(d));
-        auto route = connectRoute(w, d);
-        QVERIFY(route && route->program());
-        CliProgram prog = *route->program();
-        const QString starts = d.filePath("starts.txt");
-        prog.extraEnv["FAKE_CLAUDE_COUNT"] = starts.toStdString();
-        route->setProgram(prog);
-        // The Factory tab's route, made while networking is on (a run that has started).
-        auto env = FactoryAskView::envFor(&w);
-        QVERIFY(env && env->resolve);
-        ai::factory::Arm arm;
-        arm.route = "cli";
-        arm.model = "claude-opus-5-5";
-        arm.cliVersion = route->program()->cliVersion;
-        arm.wallLimitS = 60;
-        const QString run = d.filePath("run");
-        auto made = env->resolve(arm, std::filesystem::path(run.toStdString()));
-        QVERIFY2(made.ok(), made.ok() ? "" : made.error().code.c_str());
-        auto sender = made.value()->makeSender();
-        QVERIFY(sender);
-        // The person chooses Offline; the run's next send.
-        w.models()->setNetworkMode(NetworkMode::Offline);
-        ai::StructuredRequest req;
-        req.model = arm.model;
-        req.system = "factory system text";
-        req.turns = {{"user", "make the chorus brighter", {}, {}}};
-        const auto attempt = std::filesystem::path(d.filePath("attempt").toStdString());
-        std::filesystem::create_directories(attempt);
-        const auto out = sender->send(req, attempt);
-        QVERIFY(!out.response.ok);
-        QCOMPARE(QString::fromStdString(out.response.failure.code), QString("net.offline"));
-        QVERIFY(!out.reachedModel.value_or(false));
-        QVERIFY2(!QFileInfo::exists(starts), "Claude Code was started by a factory send after Offline was chosen");
-    }
+    void factoryRouteSendRefusedOffline() { factoryRouteSendRefusedOfflineWith(false); }  // the Ask view
+    void factoryRunPageSendRefusedOffline() { factoryRouteSendRefusedOfflineWith(true); }  // the Run page (MG-4227 T019)
 };
 
 MG_QTEST_MAIN(test_offline_stops_claude_code, TestOfflineStopsClaudeCode)
