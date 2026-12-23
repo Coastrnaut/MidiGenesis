@@ -1,0 +1,54 @@
+# Tasks: Two stated refusals of the change walk get a test, and a table no longer names a retired check
+
+**Input**: Design documents from `specs/4203-mg-4203-refusals-and-tables-without-a-test/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/refusals.md
+
+**Tests**: required (ledger criteria with a planted failure).
+
+## Phase 1: Setup
+
+None: existing test program and files.
+
+## Phase 2: Foundational
+
+None.
+
+## Phase 3: User Story 1 - A locked part and a song open for reading only stay as they are (Priority: P1)
+
+**Goal**: each refusal of contracts/refusals.md is reached. **Independent test**: `backlog.r8_225.ac01`.
+
+- [x] T001 [US1] Case in `tests/core_standalone/change_walk_check.cpp`: the walk was started before the lock; stale with all and with some changes
+  accepted; nothing written (scenario 3)
+- [x] T002 [US1] Case in `tests/core_standalone/change_walk_check.cpp`: up to date, the stored version has the lock and changed notes in the locked
+  track; `ws.service.locked` with "alters locked material"; nothing written (scenario 1, first way)
+- [x] T003 [US1] Case in `tests/core_standalone/change_walk_check.cpp`: up to date, the stored version is without the lock; `ws.service.locked` with
+  "lock_change"; nothing written (scenario 1, second way)
+- [x] T004 [US1] Case in `tests/core_standalone/change_walk_check.cpp`: up to date, some changes accepted; `review.walk.revalidate` with `ingest.lock`;
+  nothing written (scenario 2)
+- [x] T005 [US1] Case in `tests/core_standalone/change_walk_check.cpp`: a lock on another track; the walk is applied (edge case)
+- [x] T006 [US1] Case in `tests/core_standalone/change_walk_check.cpp`: read-only, all and some accepted, `ws.service.read_only`, nothing written; then
+  writable again, applied (scenarios 4 and 5)
+
+## Phase 4: User Story 2 - The table says truthfully whether something checks it (Priority: P2)
+
+**Goal**: no claim of a check that is not run. **Independent test**: reading.
+
+- [x] T007 [P] [US2] Note and the rows `governance.r8_dispositions` and `governance.r8_dispositions_selftest` in `tests/governance/dispositions.json` by
+  data-model.md; first comment of `tools/repo_check/checks/dispositions.cpp`
+- [x] T008 [P] [US2] Comparison of the table with the registered governance tests, by name, with the counts, in
+  `specs/4203-mg-4203-refusals-and-tables-without-a-test/evidence/dispositions-comparison.md`
+
+## Phase 5: Polish
+
+- [x] T009 Run the test of quickstart.md; it passes
+- [x] T010 Plant the faults 4203a to 4203c of quickstart.md, note what fails, take each back; write
+  `specs/4203-mg-4203-refusals-and-tables-without-a-test/evidence/results.md`
+
+## Dependencies
+
+T001 to T006 are in one file, one after the other. T007 and T008 need nothing. T009 and T010 come last.
+
+## Strategy
+
+Story 1 alone closes the gap in MG-2498. Story 2 can follow on its own.
