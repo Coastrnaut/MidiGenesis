@@ -7,7 +7,7 @@ Needs a Release build of this branch. No network, no provider, no key; the setti
    functions; its registered cases do not count there): `ctest -R "^backlog\.mg_4379\."`. Expected: every case marked
    "(red before)" in the test files fails and the others pass. A marked case that passes is taken out of the spec and named to the lead.
    The repair after the first reading has its own red run on 3da20bf84c, without the assertions on functions that are new in the repair.
-2. **Green on the branch.** The same command, and `ctest -R "critique_local"` for the command line.
+2. **Green on the branch.** The same command, and `ctest -R "critique[._]local|core\.workspace_backup_schedule"` for the command line and the backups.
 3. **Neighbours.** The tests of netpolicy, studio preferences, provider studio, Claude connect, Claude Code offline and local only, unchosen
    mode, compose limits, batch, start screen and shell parity.
    The neighbours of MG-4318 and MG-4291 belong to them too (their quickstart.md files).

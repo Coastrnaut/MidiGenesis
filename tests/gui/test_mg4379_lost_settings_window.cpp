@@ -152,6 +152,12 @@ struct Mock {  // declared before the window: its jobs use it until they end
         });
     }
 };
+// The person agrees to each consent question of the window and of the Provider studio, which asks for itself.
+void agree(MainWindow& w) {
+    const auto yes = [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; };
+    w.setConsentPrompter(yes);
+    w.providerStudio()->setConsentPrompter(yes);
+}
 // Claude at its own (paid) address. It is never contacted: the adapter is the MOCK.
 void paidClaude(MainWindow& w) {
     ModelManager* m = w.models();
@@ -160,7 +166,7 @@ void paidClaude(MainWindow& w) {
     m->setProvider(qt::ProviderChoice::Claude);
     QVERIFY(m->setProviderModel(kModel));
     QVERIFY(m->saveApiKey("sk-ant-api03-" + QString(40, QLatin1Char('F'))));  // invented
-    w.setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    agree(w);
     QVERIFY2(m->providerGateReason().isEmpty(), qPrintable(m->providerGateReason()));
 }
 void localModel(MainWindow& w) {
@@ -171,7 +177,7 @@ void localModel(MainWindow& w) {
     m->setProviderEndpoint("http://127.0.0.1:9/v1");
     m->setEndpoint("http://127.0.0.1:9/v1");
     m->setModelName(kModel);
-    w.setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    agree(w);
 }
 int compose(MainWindow& w) {
     CompositionWizard dialog;
