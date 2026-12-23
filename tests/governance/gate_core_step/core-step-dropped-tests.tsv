@@ -906,6 +906,7 @@ cli.chart_control_warnings	same test, same sources, runs in test-release	yes
 cli.chart_diagnostics	same test, same sources, runs in test-release	yes
 cli.chart_edit_trace	same test, same sources, runs in test-release	yes
 cli.chart_empty_take	same test, same sources, runs in test-release	yes
+cli.chart_filled_row	same test, same sources, runs in test-release	yes
 cli.chart_identity	same test, same sources, runs in test-release	yes
 cli.chart_import	same test, same sources, runs in test-release	yes
 cli.chart_lead_title	same test, same sources, runs in test-release	yes
@@ -1340,6 +1341,7 @@ evaluation.calibration_degenerate_bands	same test, same sources, runs in test-re
 evaluation.chord_fit_span	same test, same sources, runs in test-release	yes
 evaluation.form_inference	same test, same sources, runs in test-release	yes
 evidence.brief_grammar	same test, same sources, runs in test-release	yes
+evidence.bundle_schema_shapes	same test, same sources, runs in test-release	yes
 evidence.campaign_rerun_prepare	same test, same sources, runs in test-release	yes
 evidence.campaign_seeds	same test, same sources, runs in test-release	yes
 evidence.cli_backend_check	same test, same sources, runs in test-release	yes
@@ -1525,6 +1527,7 @@ evidence.role_passk	same test, same sources, runs in test-release	yes
 evidence.role_passk_refusals	same test, same sources, runs in test-release	yes
 evidence.run_all_dependent_of_skipped_not_run	same test, same sources, runs in test-release	yes
 evidence.run_all_named_sealed_refused	same test, same sources, runs in test-release	yes
+evidence.run_all_reproduce_nothing_compared	same test, same sources, runs in test-release	yes
 evidence.run_all_skipped_counts_reported	same test, same sources, runs in test-release	yes
 evidence.run_all_skips_paid	same test, same sources, runs in test-release	yes
 evidence.run_all_skips_sealed	same test, same sources, runs in test-release	yes
