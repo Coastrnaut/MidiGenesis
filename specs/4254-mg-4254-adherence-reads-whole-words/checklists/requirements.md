@@ -6,7 +6,7 @@
 
 ## Content Quality
 
-- [x] No implementation details (languages, frameworks, APIs) (reader round3-read-o: WRONG while Assumptions named the constant; right after 919a55f425 dropped the name, per the lead)
+- [x] No implementation details (languages, frameworks, APIs) (reader round3-read-o: WRONG while Assumptions named the constant; second look at de66b58bb5: RIGHT)
 - [x] Focused on user value and business needs (reader round3-read-o: RIGHT)
 - [x] Written for non-technical stakeholders (reader round3-read-o: RIGHT)
 - [x] All mandatory sections completed (reader round3-read-o: RIGHT)
@@ -27,7 +27,7 @@
 - [x] All functional requirements have clear acceptance criteria (reader round3-read-o: RIGHT)
 - [x] User scenarios cover primary flows (reader round3-read-o: RIGHT)
 - [x] Feature meets measurable outcomes defined in Success Criteria (reader round3-read-o: RIGHT, SC-001..005 in the logs)
-- [x] No implementation details leak into specification (reader round3-read-o: WRONG while Assumptions named the constant; right after 919a55f425 dropped the name, per the lead)
+- [x] No implementation details leak into specification (reader round3-read-o: WRONG while Assumptions named the constant; second look at de66b58bb5: RIGHT)
 
 ## Notes
 
