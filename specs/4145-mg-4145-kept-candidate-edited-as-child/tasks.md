@@ -1,0 +1,38 @@
+# Tasks: A person can edit a kept candidate as a child
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/candidate-edit.md, quickstart.md
+**Tests**: required (SC-003: a test on the person's way per place, each with planted faults).
+
+## Phase 1: Setup
+
+- [ ] T001 Ask slot 6 (a930828fd382f1d73) again before implement that `CandidateFlow::keepEdit`, `list`, `find`, `resultOf` and `edit::CandidateStore::edit` keep their signatures; record the answer in research.md R1
+
+## Phase 2: Foundational
+
+- [ ] T002 A shared details builder in src/cli_ws/ws_cli.cpp and src/gui/candidate_edit_window.cpp (each its own, three lines): `details.tool = "person.edit"`, `details.toolVersion = 1`, `details.parameters = {{"surface", "studio" | "command line"}}`, `details.seed = 0`, source `CandidateSource::Tool`
+
+## Phase 3: User Story 1 - refine in the studio (P1)
+
+**Independent test**: keep one candidate, Edit as child, change a note, Keep as child; compare parent, song and the tab.
+
+- [ ] T003 [US1] src/gui/candidate_edit_window.h/.cpp: `CandidateEditWindow` (QWidget, top-level): private StudioDocument loaded with a copy of `flow.resultOf(parent)`, LayeredRollWidget + LayeredRollEditor on it (active track = the first track), buttons "&Keep as child" and "&Close" with accessible names, a status line; title "Edit kept candidate N as a child"; Keep calls `flow.keepEdit(parent, doc.comp(), details, CandidateSource::Tool)`; success: status `Kept candidate <id12> as a child of <id12>.` and signal `childKept(id)`; refusal: status `Not kept (CODE): words`, notes left as they are
+- [ ] T004 [US1] src/gui/candidate_flow_panel.h/.cpp: button "Edit as &child" (accessible name), enabled for a readable, non-legacy kept candidate on a writable song, tooltip names the reason otherwise (damaged: MG-4186's words; legacy; read-only); opens one window (raises it if it is for the same candidate; for another one, the status names the open window's candidate and nothing opens); on `childKept` the panel refills
+- [ ] T005 [P] [US1] tests/gui/test_candidate_edit_child.cpp (mg_studio_tests): slots `studioChild` (child listed, names parent, parent record and notes and song head unchanged) and `studioLocksScope` (a locked-note change and an out-of-scope change refused with the store's code, nothing kept); registered backlog.mg_4145.ac01_studio_child and backlog.mg_4145.ac02_studio_locks_scope in tests/qt/CMakeLists.txt
+
+## Phase 4: User Story 2 - refine on the command line (P2)
+
+- [ ] T006 [US2] src/cli_ws/ws_cli.cpp: option table `{"candidate", {{"id", "from", "branch", "note"}, {"json"}}}`, usage line, dispatch to `cmdCandidate`: positional `edit DIR`; sets `c.dir = DIR`; reads FILE with `compositionFromJson` (else `ws.cli.usage`, exit 2); reimport's write path (`openExistingForWrite`, `guardedStore`, `guardRecheck`, `WorkspaceService::open(guard)`); `CandidateFlow::open(svc, branch)`; refuses a damaged id (`candidate.unknown`, naming MG-4186's words); `keepEdit`; text `kept candidate <child> as a child of <parent> on <branch>; the song was not changed`, JSON `{"ok":true,"child","parent","branch"}`
+- [ ] T007 [P] [US2] tests/cli/ws_provider/test_mg4145_candidate_edit_cli.cpp (mg_qt_tests): slots `commandLineChild` and `commandLineLocksScope` (as T005 on the command line, plus unchanged file, unknown id, non-JSON file); registered backlog.mg_4145.ac01_command_line_child and backlog.mg_4145.ac02_command_line_locks_scope in tests/cli/CMakeLists.txt
+
+## Phase 5: Polish
+
+- [ ] T008 docs/cli/README.md row for `candidate edit`; tests/cli/studio/audit/coverage-map.json `"midigenesis_ws candidate": "legacy:legacy_ws"`
+- [ ] T009 Build, run `^backlog\.mg_4145\.`, then plant (a) keepEdit not called (b) keep with a fresh scope instead of keepEdit; every test fails on each
+
+## Dependencies
+
+T001 → T002 → (T003 → T004 → T005) and (T006 → T007) → T008 → T009. US1 and US2 touch different files and can go in parallel.
+
+## Strategy
+
+MVP is US2 (the command, smaller) or US1 first by priority; both before T009.
