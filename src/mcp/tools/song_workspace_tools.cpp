@@ -139,6 +139,7 @@ ToolOutcome propose(const Json& a, ToolContext& ctx) {
     auto saved = ws::saveCandidate(svc, head.value(), "assistant/c", env.value(), ws::hostActor(ws::Host::Mcp).role, reason,
                                    "mcp song.propose", ws::ProviderRef{"mcp-local-stdio", "host-assistant-unreported"});  // MG-378 labels; the host does not report its model
     if (!saved.ok()) return fail(saved.error());
+    if (ctx.songWritten) ctx.songWritten(saved->revision.str());  // MG-4036: this server's own write
     Json out = Json::object();
     out["candidate_revision"] = Json(saved->revision.str());
     out["candidate_hash"] = Json(saved->hash);
@@ -314,6 +315,7 @@ ToolOutcome mergeOrPromote(const Json& a, ToolContext& ctx, bool promote) {
         if (!act.report || act.committed) return fail(*act.error);  // staging failed, or the stored version was not readable
         return refusedWith(*act.error, std::move(*act.report));    // conflicts, stale, locked: the report names them
     }
+    if (act.committed && ctx.songWritten) ctx.songWritten(act.committed->revision.str());  // MG-4036: this server's own write
     return ok(std::move(*act.report));
 }
 

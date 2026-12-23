@@ -203,9 +203,11 @@ int main(int argc, char** cargv) {
     // MG-4036: the song's notes go to the connected client. The head of every branch (archived ones included) is checked
     // at start: one imported (or unreadable) head means the host serves only with --send-rights-confirmed, and a
     // confirmation line per imported head goes to the log (the song may be open read-only). The heads are checked again
-    // before every request, since the studio may commit to the song while the host runs: a head imported after the start
-    // (another import mark, or an unmarked import whose score changed) is not covered by the confirmation given at start,
-    // and that request is answered with an error instead of being served.
+    // before every request, since the studio or another program may commit to the song while the host runs: a version
+    // that this host did not write (an import, or a change by another program) is not covered by the confirmation given at
+    // start, and that request is answered with an error instead of being served. A version this host writes itself
+    // (song.propose, an applied merge or promotion) from a confirmed song is covered by the same confirmation, recorded
+    // where the write succeeds (options.songWritten), never by comparing notes.
     struct HeadCheck {
         std::vector<mg::ai::sendrights::Material> imported;
         bool unreadable = false;
@@ -230,8 +232,10 @@ int main(int argc, char** cargv) {
         }
         return h;
     };
+    bool unreadableAtStart = false;
     {
         const HeadCheck h = checkHeads();
+        unreadableAtStart = h.unreadable;
         if (!h.imported.empty() || h.unreadable) {
             if (!rightsConfirmed) {
                 std::fprintf(stderr,
@@ -254,14 +258,26 @@ int main(int argc, char** cargv) {
         }
     }
     // Before each request: an imported head that the start's confirmation does not cover, or a head that cannot be read
-    // when nothing unreadable was confirmed at start, refuses the request (nothing of the song is served).
+    // when no unreadable head was confirmed at start, refuses the request (nothing of the song is served).
     auto refusalNow = [&]() -> std::optional<std::string> {
         const HeadCheck h = checkHeads();
-        if (h.unreadable && !rightsConfirmed) return std::string("a branch of the song cannot be read");
+        if (h.unreadable && !(rightsConfirmed && unreadableAtStart))
+            return std::string("a branch of the song can no longer be read, so its material cannot be checked");
         for (const auto& m : h.imported)
             if (!mg::ai::sendrights::rightsBook().covers(m))
-                return std::string("a song imported from a file after this host started (") + m.origin + ") is not covered by --send-rights-confirmed";
+                return std::string("a version of the song that this host did not write (an import, or a change by another program) holds "
+                                   "imported material (") +
+                       m.origin + ") that the confirmation given at start does not cover";
         return std::nullopt;
+    };
+    // This host's own writes from the confirmed song are covered by the same confirmation.
+    options.songWritten = [&](const std::string& revision) {
+        if (!rightsConfirmed) return;  // nothing was confirmed: an imported version the client writes stays unconfirmed
+        auto snap = service.value().snapshotAt(revision);
+        if (!snap.ok()) return;  // unreadable: the next request's check refuses
+        const auto& score = snap.value().envelope.score;
+        const auto m = mg::ai::sendrights::materialOf(&score, mg::edit::canonicalEventHash(score), service.value().info().id.str());
+        if (m.imported()) mg::ai::sendrights::rightsBook().grant(m, "mcp-own-write", static_cast<std::int64_t>(std::time(nullptr)));
     };
     if (propose && !options.permissions.grantFromLaunch("candidate.write").ok()) return 2;
     if (mergeTarget) {

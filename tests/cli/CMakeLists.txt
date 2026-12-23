@@ -1105,7 +1105,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_workspace_qt AND TARGET midigenesis_ws AND
     target_link_libraries(ws_mcp_send_rights_live PRIVATE mg_workspace_qt mg_core Qt6::Core)
     mg_apply_flags(ws_mcp_send_rights_live)
     add_test(NAME cli.ws_mcp_send_rights_live COMMAND mg_qt_tests ws_mcp_send_rights_live "$<TARGET_FILE:midigenesis_ws>"
-             "$<TARGET_FILE:midigenesis_ws_mcp>" "${CMAKE_CURRENT_BINARY_DIR}/wmsrl")
+             "$<TARGET_FILE:midigenesis_ws_mcp>" "${MG_FIXTURE_DIR}/r7/form_score/synthetic-1.mid" "${CMAKE_CURRENT_BINARY_DIR}/wmsrl")
     set_tests_properties(cli.ws_mcp_send_rights_live PROPERTIES PASS_REGULAR_EXPRESSION "ws_mcp_send_rights_live: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

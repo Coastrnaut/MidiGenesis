@@ -1,9 +1,15 @@
-// MG-4036 cli.ws_mcp_send_rights_live (reader gap 2): the workspace MCP host checks the song's heads before every
-// request, not only at its start. The test holds the song open for writing (as the studio window does), starts the host
-// read-only on the person's own song, then commits an imported version (a source, as the window's Import MIDI writes it;
-// the import mark lives only in the window's memory, so the host goes by the score): the next request is answered with send.rights_unconfirmed and nothing of the song. Offline,
-// stdio only, 0 USD. Planted: a host that checks only at its start would answer the second request normally.
-//   ws_mcp_send_rights_live <midigenesis_ws> <midigenesis_ws_mcp> <scratch dir>
+// MG-4036 cli.ws_mcp_send_rights_live (reader findings 2026-12-22): the workspace MCP host checks the song's heads
+// before every request, not only at its start, and covers the versions it writes itself. Offline, stdio only, 0 USD.
+//   A. The person's own song, the host read-only (the test holds the song open for writing, as the studio does): an
+//      imported version committed by another program while the host runs refuses the next request with
+//      send.rights_unconfirmed. Planted: a check only at start would serve it.
+//   B. A song imported with `midigenesis_ws import` (no import mark), the host started with --send-rights-confirmed
+//      --grant-propose: two song.propose calls in a row, each storing a changed score, and the next request is served.
+//      Planted: today's rule (only the exact score confirmed at start) would refuse it.
+//   C. The same imported song, the host read-only with --send-rights-confirmed: another program commits a changed
+//      imported version; the next request is refused, naming a version this host did not write. Planted: "every later
+//      version is covered" would serve it.
+//   ws_mcp_send_rights_live <midigenesis_ws> <midigenesis_ws_mcp> <MIDI file> <scratch dir>
 #include "mg_test_main.h"
 
 #include <QCoreApplication>
@@ -14,7 +20,9 @@
 #include <string>
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/json.h"
 #include "midigenesis/core/provenance_rights.h"
+#include "midigenesis/core/score.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
@@ -22,6 +30,7 @@
 
 namespace fs = std::filesystem;
 namespace ws = mg::ws;
+using mg::Json;
 
 namespace {
 int g_failures = 0;
@@ -31,84 +40,162 @@ void expect(bool ok, const std::string& what) {
         std::fprintf(stderr, "FAIL: %s\n", what.c_str());
     }
 }
-// Reads stdout lines until one contains `needle` (or 60 s pass); returns that line or "".
-std::string readUntil(QProcess& p, const std::string& needle, std::string& buffer) {
-    for (int i = 0; i < 600; ++i) {
-        for (std::size_t nl; (nl = buffer.find('\n')) != std::string::npos;) {
-            const std::string line = buffer.substr(0, nl);
-            buffer.erase(0, nl + 1);
-            if (line.find(needle) != std::string::npos) return line;
-        }
-        if (p.state() != QProcess::Running && p.bytesAvailable() == 0) return {};
-        p.waitForReadyRead(100);
-        buffer += p.readAllStandardOutput().toStdString();
+
+// One MCP host over stdio: request() writes one JSON-RPC message and returns the reply line with that id ("" = none).
+struct Host {
+    QProcess p;
+    std::string buffer;
+    int nextId = 1;
+    bool start(const QString& exe, const QStringList& args) {
+        p.start(exe, args);
+        if (!p.waitForStarted(30000)) return false;
+        const std::string init = request("initialize", R"({"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"t","version":"1"}})");
+        p.write("{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\n");
+        return init.find("protocolVersion") != std::string::npos;
     }
-    return {};
+    std::string request(const std::string& method, const std::string& params = {}) {
+        const std::string id = std::to_string(nextId++);
+        std::string msg = "{\"jsonrpc\":\"2.0\",\"id\":" + id + ",\"method\":\"" + method + "\"";
+        if (!params.empty()) msg += ",\"params\":" + params;
+        p.write((msg + "}\n").c_str());
+        const std::string needle = "\"id\":" + id;
+        for (int i = 0; i < 600; ++i) {
+            for (std::size_t nl; (nl = buffer.find('\n')) != std::string::npos;) {
+                const std::string line = buffer.substr(0, nl);
+                buffer.erase(0, nl + 1);
+                if (line.find(needle + ",") != std::string::npos || line.find(needle + "}") != std::string::npos) return line;
+            }
+            if (p.state() != QProcess::Running && p.bytesAvailable() == 0) return {};
+            p.waitForReadyRead(100);
+            buffer += p.readAllStandardOutput().toStdString();
+        }
+        return {};
+    }
+    Json tool(const std::string& name, const Json& arguments) {
+        Json params = Json::object();
+        params["name"] = Json(name);
+        params["arguments"] = arguments;
+        const auto reply = Json::parse(request("tools/call", params.dump()));
+        return reply.ok() ? reply.value() : Json();
+    }
+    std::string stop() {
+        p.closeWriteChannel();
+        if (!p.waitForFinished(60000)) p.kill();
+        return p.readAllStandardError().toStdString();
+    }
+};
+bool served(const std::string& reply) { return reply.find("\"result\"") != std::string::npos && reply.find("send.rights_unconfirmed") == std::string::npos; }
+bool refused(const std::string& reply) { return reply.find("\"error\"") != std::string::npos && reply.find("send.rights_unconfirmed") != std::string::npos; }
+
+// The other program's write: a changed imported version of the song held open for writing.
+bool commitImported(ws::WorkspaceService& svc, int velocity) {
+    auto bridge = ws::DocumentBridge::attach(svc);
+    if (!bridge.ok()) return false;
+    mg::Composition c = bridge.value().score();
+    c.metadata[mg::kSourceKey] = "smf-import";
+    for (auto& t : c.tracks)
+        if (!t.notes.empty()) {
+            t.notes.front().velocity = velocity;
+            break;
+        }
+    return bridge.value().edit(c, "Import MIDI").ok();
 }
+
+bool runWs(const QString& exe, const QStringList& args) {
+    QProcess p;
+    p.start(exe, args);
+    return p.waitForFinished(120000) && p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0;
+}
+QString q(const fs::path& p) { return QString::fromStdString(mg::pathToUtf8(p)); }
 }  // namespace
 
 MG_TEST_MAIN_ARGS(ws_mcp_send_rights_live, int argc, char** argv) {
-    if (argc < 4) {
-        std::fprintf(stderr, "usage: ws_mcp_send_rights_live <midigenesis_ws> <midigenesis_ws_mcp> <scratch dir>\n");
+    if (argc < 5) {
+        std::fprintf(stderr, "usage: ws_mcp_send_rights_live <midigenesis_ws> <midigenesis_ws_mcp> <MIDI file> <scratch dir>\n");
         return 2;
     }
     int qargc = 1;
     char qname[] = "ws_mcp_send_rights_live";
     char* qargv[] = {qname, nullptr};
     QCoreApplication app(qargc, qargv);
-    const QString wsExe = QString::fromLocal8Bit(argv[1]), mcpExe = QString::fromLocal8Bit(argv[2]);
-    const fs::path root = mg::pathFromUtf8(argv[3]);
+    const QString wsExe = QString::fromLocal8Bit(argv[1]), mcpExe = QString::fromLocal8Bit(argv[2]), mid = QString::fromLocal8Bit(argv[3]);
+    const fs::path root = mg::pathFromUtf8(argv[4]);
     std::error_code ec;
     fs::remove_all(root, ec);
     fs::create_directories(root, ec);
-    const fs::path song = root / "own";
-    const QString songArg = QString::fromStdString(mg::pathToUtf8(song));
+
+    // A. Own song, read-only host, an import by another program while it runs.
     {
-        QProcess create;
-        create.start(wsExe, {"create", songArg, "--title", "Own song", "--json"});
-        expect(create.waitForFinished(120000) && create.exitCode() == 0, "create the person's own song");
+        const fs::path song = root / "own";
+        expect(runWs(wsExe, {"create", q(song), "--title", "Own song", "--json"}), "A: create the person's own song");
+        auto opened = ws::openWorkspaceDirectory(mg::pathToUtf8(song), "ws_mcp_send_rights_live");
+        expect(opened.ok() && !opened.value().readOnly, "A: open the song for writing");
+        if (!opened.ok()) return 1;
+        auto svc = ws::WorkspaceService::open(*opened.value().store);
+        if (!svc.ok()) return 1;
+        Host host;
+        expect(host.start(mcpExe, {"--workspace", q(song)}), "A: the own song is served");
+        expect(served(host.request("tools/list")), "A: tools/list answered before the import");
+        expect(commitImported(svc.value(), 90), "A: commit the imported version");
+        const bool caught = refused(host.request("tools/list"));
+        expect(caught, "A: a request after the import is refused");
+        std::printf("A planted fault (the host checks only at its start): %s\n", caught ? "caught" : "MISSED");
+        expect(host.stop().find("send.rights_unconfirmed") != std::string::npos, "A: the host's log names the refusal");
     }
-    // The studio's side: the song open for writing.
-    auto opened = ws::openWorkspaceDirectory(mg::pathToUtf8(song), "ws_mcp_send_rights_live");
-    expect(opened.ok() && !opened.value().readOnly, "open the song for writing");
-    if (!opened.ok()) return 1;
-    auto svc = ws::WorkspaceService::open(*opened.value().store);
-    expect(svc.ok(), "open the song service");
-    if (!svc.ok()) return 1;
 
-    QProcess host;
-    host.start(mcpExe, {"--workspace", songArg});
-    expect(host.waitForStarted(30000), "start the host");
-    std::string buffer;
-    host.write("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{},"
-               "\"clientInfo\":{\"name\":\"t\",\"version\":\"1\"}}}\n");
-    const std::string init = readUntil(host, "\"id\":1", buffer);
-    expect(init.find("protocolVersion") != std::string::npos, "the own song is served: " + init);
-    host.write("{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\n");
-    host.write("{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}\n");
-    const std::string before = readUntil(host, "\"id\":2", buffer);
-    expect(before.find("\"result\"") != std::string::npos, "tools/list answered before the import: " + before.substr(0, 200));
-
-    // The window imports a MIDI file into the open song while the host runs.
+    // B and C: a song imported by the command line (no import mark).
+    const fs::path imported = root / "imported";
+    expect(runWs(wsExe, {"import", mid, "--into", q(imported), "--json"}), "import the MIDI file");
+    // B. The host writes two proposals itself and stays served.
     {
-        auto bridge = ws::DocumentBridge::attach(svc.value());
-        expect(bridge.ok(), "attach to the song");
-        if (bridge.ok()) {
-            mg::Composition imported = bridge.value().score();
-            imported.metadata[mg::kSourceKey] = "smf-import";
-            expect(bridge.value().edit(imported, "Import MIDI").ok(), "commit the imported version");
+        Host host;
+        expect(host.start(mcpExe, {"--workspace", q(imported), "--send-rights-confirmed", "--grant-propose"}), "B: served with the flag");
+        bool proposed = true;
+        for (int velocity : {77, 78}) {
+            Json readArgs = Json::object();
+            readArgs["include_score"] = Json(true);
+            const Json read = host.tool("song.read", readArgs)["result"]["structuredContent"];
+            auto score = Json::parse(read["score"].asString());
+            auto comp = score.ok() ? mg::compositionFromJson(score.value()) : mg::Result<mg::Composition>::fail("t", "no score");
+            if (!comp.ok()) {
+                proposed = false;
+                break;
+            }
+            mg::Composition changed = comp.value();
+            for (auto& t : changed.tracks)
+                if (!t.notes.empty()) {
+                    t.notes.front().velocity = velocity;
+                    break;
+                }
+            Json args = Json::object();
+            args["base_revision"] = read["revision_token"];
+            args["score"] = Json(mg::toJson(changed).dump());
+            args["reason"] = Json("velocity " + std::to_string(velocity));
+            const Json out = host.tool("song.propose", args);
+            proposed = proposed && out["result"]["structuredContent"]["candidate_revision"].isString();
         }
+        expect(proposed, "B: two proposals stored");
+        const bool ok = served(host.request("tools/list"));
+        expect(ok, "B: the host's own proposals stay covered");
+        std::printf("B planted fault (only the exact score confirmed at start is covered): %s\n", ok ? "caught" : "MISSED");
+        host.stop();
     }
-    host.write("{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/list\"}\n");
-    const std::string after = readUntil(host, "\"id\":3", buffer);
-    const bool refused = after.find("\"error\"") != std::string::npos && after.find("send.rights_unconfirmed") != std::string::npos &&
-                         after.find("\"result\"") == std::string::npos;
-    expect(refused, "a request after the import is refused: " + after.substr(0, 300));
-    std::printf("planted fault (the host checks only at its start): %s\n", refused ? "caught" : "MISSED");
-    host.closeWriteChannel();
-    if (!host.waitForFinished(60000)) host.kill();
-    const std::string log = host.readAllStandardError().toStdString();
-    expect(log.find("send.rights_unconfirmed") != std::string::npos, "the host's log names the refusal");
+    // C. Read-only host with the flag; another program writes a changed imported version.
+    {
+        auto opened = ws::openWorkspaceDirectory(mg::pathToUtf8(imported), "ws_mcp_send_rights_live");
+        expect(opened.ok() && !opened.value().readOnly, "C: open the song for writing");
+        if (!opened.ok()) return 1;
+        auto svc = ws::WorkspaceService::open(*opened.value().store);
+        if (!svc.ok()) return 1;
+        Host host;
+        expect(host.start(mcpExe, {"--workspace", q(imported), "--send-rights-confirmed"}), "C: served with the flag");
+        expect(commitImported(svc.value(), 66), "C: another program commits a changed imported version");
+        const std::string reply = host.request("tools/list");
+        const bool caught = refused(reply) && reply.find("did not write") != std::string::npos;
+        expect(caught, "C: refused, naming a version this host did not write: " + reply.substr(0, 300));
+        std::printf("C planted fault (every later version is covered): %s\n", caught ? "caught" : "MISSED");
+        host.stop();
+    }
 
     if (g_failures) {
         std::fprintf(stderr, "ws_mcp_send_rights_live: %d failure(s)\n", g_failures);

@@ -201,9 +201,12 @@ nothing is sent later by itself.
   the result, and send.
 - **FR-008**: W6 MUST check the head of every branch of the bound song (archived ones included) when it starts; if any is imported or cannot be read, it
   starts only with `--send-rights-confirmed`, and it then writes one confirmation line per imported head to its log. It
-  MUST check the heads again before every request: a head imported after the start that the start's confirmation does
-  not cover (another import mark, or an unmarked import whose score changed) refuses that request with a JSON-RPC error
-  naming `send.rights_unconfirmed`, and nothing of the song is served (reader finding 2026-12-22).
+  MUST check the heads again before every request: an imported head that the start's confirmation does not cover
+  refuses that request with a JSON-RPC error naming `send.rights_unconfirmed` and the reason (a version this host did
+  not write), and nothing of the song is served; so does a head that can no longer be read, unless one was unreadable
+  and confirmed at start. A version the host writes itself from the confirmed song (`song.propose`, an applied merge or
+  promotion) is covered by the same confirmation, recorded where the write succeeds, never by comparing notes (reader
+  findings 2026-12-22).
 - **FR-009**: If a confirmation line cannot be written, the way MUST refuse with `send.rights_record_failed` and send
   nothing.
 - **FR-010**: No way MAY resend a refused request by itself, or switch to another route or provider in its place. The
