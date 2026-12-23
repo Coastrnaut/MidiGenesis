@@ -350,7 +350,9 @@ QString FactoryRunPage::cellRequestText() const { return request_->toPlainText()
 
 bool FactoryRunPage::approve() {
     if (planSha_.isEmpty()) return refuse("consent.required", "make the plan first; only a plan you have read can be approved");
-    auto s = fac::writeConsent(pathFromUtf8(panel_->runDir().toStdString()), planSha_.toStdString(), now());
+    // The approval names this program, as start() checks it (options().programSha256); "unknown" made every guarded
+    // start from this page stop with consent.stale (binary).
+    auto s = fac::writeConsent(pathFromUtf8(panel_->runDir().toStdString()), planSha_.toStdString(), now(), options().programSha256);
     if (!s.ok()) return refuse(s.error().code, s.error().message);
     lastCode_.clear();
     state_->setText(tr("Approved: plan sha256 %1. Any send whose bytes differ from this plan is refused.").arg(planSha_));
