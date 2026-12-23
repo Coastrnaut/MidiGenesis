@@ -93,7 +93,7 @@ enum Side { Main = 0, Draft = 1 };
 const char* branchName(Side s) { return s == Main ? "main" : "idea"; }
 
 struct Step {  // for undo
-    enum Kind { Edit, Limited, Complete } kind = Edit;
+    enum Kind { Edit, NewTrack, Limited, Complete } kind = Edit;
     std::map<Item, Account> before;     // of the items the step touched
     std::map<Item, int> valuesBefore;
 };
@@ -270,6 +270,7 @@ private:
         auto song = songOf(s);
         if (!song) return false;
         Step step;
+        step.kind = Step::NewTrack;
         mg::Track track;
         track.id = song->allocateId();
         track.program = track.channel = nextProgram_++;
@@ -297,7 +298,9 @@ private:
     }
 
     bool undo(Side s) {
-        if (steps_[s].empty() || steps_[s].back().kind == Step::Complete) return true;  // undoing a complete merge is MG-4371
+        if (steps_[s].empty()) return true;
+        const Step::Kind kind = steps_[s].back().kind;
+        if (kind == Step::Complete || kind == Step::NewTrack) return true;  // MG-4371; a whole track that goes is one question (MG-3557)
         const Step step = steps_[s].back();
         steps_[s].pop_back();
         auto person = bridge(s);
