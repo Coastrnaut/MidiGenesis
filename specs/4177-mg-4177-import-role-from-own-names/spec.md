@@ -29,6 +29,14 @@ names_v2 only for the person's own import in the studio").
 - Q: A name says one role and the song mark says another? → A: The mark is kept and nothing is said.
 - Q: On channel 10? → A: Only the names drums and percussion are used there; any other name leaves the drum track as
   it is read today.
+- Q: What exactly does the import message add? → A: One sentence at the end, only when at least one track took its role
+  from its name: " Roles from track names: <track> (<role>), <track> (<role>)." in track order, with the song's track
+  names (after the import's own " chN" suffix) and role names as the role list writes them.
+- Q: Does the song or its history record which reading was used? → A: No. The song, its saved file and its history hold
+  nothing new; under `program_v1` they are byte for byte today's, and under `names_v2` only the roles differ.
+- Q: Does the import preview (shown before the song opens) read with the same rule? → A: Yes: the preview and the import
+  read the file once with the same options, so the preview shows the roles the import will give; the preview's text
+  gains nothing (its line comes with MG-3974).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -120,8 +128,9 @@ drum track. A track named "percussion" on channel 10 comes back as percussion.
   as today's reading gives it.
 - **FR-006**: The import MUST keep the list of tracks whose role came from their name (empty under `program_v1`), for
   the import message and for MG-3974.
-- **FR-007**: The studio window's import message MUST add, only when that list is not empty, one sentence naming those
-  tracks and their roles.
+- **FR-007**: The studio window's import message MUST add, only when that list is not empty, the sentence
+  " Roles from track names: <track> (<role>), ...." naming those tracks in track order with their roles; otherwise the
+  message is today's.
 - **FR-008**: Under `names_v2`, the assignment of a bass by register MUST NOT change a track whose role came from its
   name.
 - **FR-009**: With `program_v1`, or with `names_v2` when no name says a role, the song and the report MUST be byte for
@@ -130,6 +139,8 @@ drum track. A track named "percussion" on channel 10 comes back as percussion.
   `program_v1`.
 - **FR-011**: Unchanged: export bytes, the empty-lane reading (MG-3581), the instruments chosen for a role, MGL, and
   every recorded result.
+- **FR-012**: The song, its saved file and its history MUST hold no record of the reading.
+- **FR-013**: The studio window's import preview MUST show the roles of the same reading the import uses.
 
 ### Key Entities
 
