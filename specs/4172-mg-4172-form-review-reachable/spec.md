@@ -121,11 +121,18 @@ library's review of the same version and the command's output for it.
 - **FR-004**: Each section in the output MUST carry its label, first bar (1-based) and number of bars.
 - **FR-005**: The review MUST run offline: no provider is consulted, nothing is sent and no cost is recorded.
 - **FR-006**: Both routes MUST read only: the song, its versions, candidates and settings are unchanged.
-- **FR-007**: A song with no sections MUST give `orch.form.no_sections`; an unknown song, project or candidate MUST
-  give the route's usual not-found code; no partial review is returned in either case.
+- **FR-007**: A song with no sections MUST give `orch.form.no_sections` on both routes (exit code 5 on the command
+  line, the validation class). On the command line, a song or branch that cannot be opened gives the studio family's
+  usual codes. Over MCP, an unknown session, project or candidate, a project that is not open, or a candidate of another
+  project gives `mcp.workspace.unknown_session`, `mcp.workspace.unknown_project`, `mcp.workspace.unknown_candidate`,
+  `mcp.inspect.not_open` or `mcp.inspect.candidate_mismatch`, as the other score tools do. No partial review is
+  returned with any failure.
 - **FR-008**: MG-920's `studio analyze form-score` MUST stay unchanged.
 - **FR-009**: The command and the tool MUST appear in the studio command catalogue and the MCP tool list with their
-  input and output descriptions, like the other read-only commands and tools.
+  input and output descriptions, like the other read-only commands and tools. The tool is not added to any role's
+  curated tool subset (the subsets are unchanged).
+- **FR-010**: Names: the MCP answer uses the song's plain names, as every MCP score answer does (MG-3551); the command
+  reports the song's own names, as the other studio analyze commands do (nothing leaves the machine).
 
 ### Key Entities
 
