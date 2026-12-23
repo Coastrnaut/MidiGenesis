@@ -25,3 +25,5 @@ No new setting and no new key. The existing groups:
   the parameter's old value. Reset and Connect AI set all of them.
 - A model or an address belongs to the provider the panel showed when the person typed it.
 - A list entry is found by its host and port, not by its place in the list.
+- The retention is written only by its own control. A stored retention that cannot be read is neither written nor taken as "off".
+- The fields of the price row belong together: while one of them differs from what was last shown as stored, none is replaced.

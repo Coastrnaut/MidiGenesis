@@ -10,7 +10,10 @@ cmake -P cmake/msvc_env.cmake -- cmake -DPOOL=test -P cmake/build_token.cmake --
    `models_panel_keeps_newer`, `host_lists_keep_newer`, `model_for_the_provider_shown`, `newer_account_used`,
    `parameters_shown_in_models_panel`, `parameters_keep_newer`, `provider_studio_keeps_newer`. The controls pass:
    `detected_limit_must_fit`, `last_press_wins`, `reset_sets_all_limits`, `local_values_survive_typing`.
-2. On the fix every test passes.
+2. On the second commit with tests only ("red tests after the independent reading") these fail: `detect_asks_first`,
+   `receiver_follows_the_provider`, `local_address_follows`, `typed_prices_stay`, `typed_model_then_replace_key`. The controls pass:
+   `other_press_keeps_retention`, `applied_prices_as_a_whole`.
+3. On the fix every test passes.
 
 The planted faults are patches in C:/GIT/MidiGenesis-tmp/spec-handover:
 
@@ -22,6 +25,13 @@ The planted faults are patches in C:/GIT/MidiGenesis-tmp/spec-handover:
 | planted-4318-parameters-all-limits.patch | `parameters_keep_newer` |
 | planted-4318-parameters-not-shown.patch | `parameters_shown_in_models_panel` |
 | planted-4318-studio-old-copy.patch | `provider_studio_keeps_newer` |
+| planted-4318-retention-not-stored.patch | `provider_studio_keeps_newer`, row "transcripts" |
+| planted-4318-retention-always-stored.patch | `other_press_keeps_retention` |
+| planted-4318-detect-old-consent.patch | `detect_asks_first` |
+| planted-4318-receiver-not-told.patch | `receiver_follows_the_provider` |
+| planted-4318-local-address-kept.patch | `local_address_follows` |
+| planted-4318-typed-prices-lost.patch | `typed_prices_stay` |
+| planted-4318-model-message-lost.patch | `typed_model_then_replace_key` |
 
 Neighbours that must stay green: `test_ai_settings_page`, `test_provider_studio`, `test_provider_parameters`,
 `test_provider_parameters_panel`, `test_key_file_panel`, `test_settings_window`, `test_dock_consolidation`, `test_ai_connection_*`,

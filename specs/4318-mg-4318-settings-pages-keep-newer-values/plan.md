@@ -8,7 +8,8 @@
 
 Four pages store a whole block of settings from a copy they read earlier: AI settings, the Models panel, the provider parameters and
 the Provider studio. Each gets one small step that all its saves go through: read the stored settings, change the setting the person
-changed, store, show. No new store, no new setting, no new text. The table of all writers is in [research.md](research.md).
+changed, store, show. No new store and no new setting. After the independent reading two lines of text were added: one says that typed
+prices are not applied, one holds the message about the pinned model. The table of all writers is in [research.md](research.md).
 
 ## Technical Context
 
@@ -39,7 +40,7 @@ connections (Settings window, Connect window)
 | II. Offline core | Pass: only the Qt service and window layers change |
 | III. Safe integrations: limits, no hidden change | Pass: this removes a hidden rise of a limit and a hidden return of a provider or network mode |
 | V. Honest verification | Pass: red tests in a commit of their own before the fix, planted faults, results only from logs |
-| VII. Privacy | Pass: no new text, no key in a message or test output |
+| VII. Privacy | Pass: no key in a message or test output; Detect no longer goes past the consent for this computer |
 
 Checked again after the design: no change. No violation to justify.
 
@@ -67,6 +68,7 @@ src/gui/provider_studio.h, .cpp             one change from the stored settings 
 include/midigenesis/qt/provider_parameters.h, src/qt/provider_parameters.cpp   apply only the changed parameters
 src/gui/provider_parameters_panel.h, .cpp   which editors the person changed
 src/gui/settings_window.cpp, src/gui/ai_connection.cpp   the Models panel reads the limits again after Apply or Reset
+src/gui/ai_connection_wiring.cpp, settings_window.cpp   AI settings shows the receiver again when the Models panel changes
 tests/gui/test_mg4318_settings_keep_newer.cpp
 tests/qt/CMakeLists.txt                     named tests backlog.mg_4318.*
 ```

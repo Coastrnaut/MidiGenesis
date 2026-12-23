@@ -52,3 +52,20 @@ panel keeps its values when the stored limit explains why they are missing and t
 
 **D6. A demo mode stored beside a real provider is cleared in the store when the Provider studio opens.**
 Until now only the copy was cleared. With a fresh read at each press the demo mode would come back.
+
+**D7. Detect and "What is sent and to whom" read the store** (after the independent reading of 2026-12-23).
+Both used the page's copy, which lives as long as the window: Detect went past a consent that was asked for in the Models panel. The
+page is told about a change by the Models panel's own signal; a second program's change shows at the next press or when the page is shown.
+
+**D8. The Models panel's second pair of fields follows the store.**
+Address and model for "Test connection" and local planning are fields of their own (MG-117). They now take the stored values when those
+change. A text the person typed only there is replaced then. Alternative: keep it; then a removed address would still be contacted.
+
+**D9. The price row stays as one piece while it is typed.**
+Alternative: keep only the edited field. Then a price typed for one model could stand beside the name of another one.
+
+**D10. `edit` takes a switch for the retention** (merge with MG-4173).
+Off by default, so a new control cannot store it by mistake.
+
+**D11. The message about the pinned model has a line of its own.**
+Alternative: join both messages in one line. Test key and Remove key would have to do the same.

@@ -16,8 +16,18 @@ Everything not named in a row stays as it is stored at the press.
 | Models panel, add or remove a host or server | this entry |
 | Provider parameters, Apply | the changed parameters, and the limits that belong to them |
 | Provider parameters, Reset to automatic | all parameters of this provider and the 3 limits |
-| Provider studio, a limit or a switch | its own setting |
-| Provider studio, Apply prices | the price row: model, the 4 prices, currency |
+| Provider studio, a limit or a switch | its own setting, never the transcript retention |
+| Provider studio, keep transcripts | the retention and the person's agreement to it (MG-4173) |
+| Provider studio, Apply prices | the price row: model, the 4 prices, currency; one refused price stores nothing |
 | Provider studio, provider list | demo mode, and the provider in the Models panel |
 
 Two presses on the same setting: the later one is stored.
+
+## What follows the stored settings without a save
+
+| Place | Uses |
+|---|---|
+| AI settings, Detect | the stored consent for this computer; the typed address, or the stored one where none was typed |
+| AI settings, What is sent and to whom | the stored provider; shown again when the Models panel changes |
+| Models panel, "Test connection" and local planning | the stored local address and model |
+| Provider studio, prices | the stored prices; typed ones only after Apply prices. While they differ the page says: "The typed prices are not applied yet and not used. Press Apply prices to use them." |
