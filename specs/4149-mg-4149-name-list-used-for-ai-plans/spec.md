@@ -73,6 +73,7 @@ A musician has a list, but the program cannot read it: it is a folder, it is far
 2. **Given** the same list, **When** `studio song create` is about to ask an AI, **Then** it ends with an error that names the file and the cause, and 0 requests are made (AC-3).
 3. **Given** the same list, **When** the person checks a repaired plan, **Then** nothing is saved and the cause is shown.
 4. **Given** the same list, **When** a plan is made without an AI, **Then** it is made as before.
+5. **Given** the same list, **When** `studio song create` runs as a dry run, or with the wish to go on without an AI if the AI fails, **Then** it ends with the same error. The offline planner doesn't step in, because it would hide the cause.
 
 ---
 
@@ -99,6 +100,8 @@ The list says something about its owner. It stays in its file.
 - A listed short name inside a longer word: no refusal, also when the letter next to it has an accent.
 - A listed name next to curly quotation marks or a long dash: refused.
 - The name that is refused stands in the plan itself. The reason quotes the plan's own words, as before; that text is stored with the refused plan and returned to the AI that wrote it.
+- No AI is set up in the window: the window offers to go on without an AI, as before, and doesn't look at the list.
+- `studio song create` goes on with a song whose plan is already stored: no AI is asked, so the list isn't read.
 - Long plans that are made in several steps: the finished plan is checked with the list as well.
 
 ## Requirements *(mandatory)*

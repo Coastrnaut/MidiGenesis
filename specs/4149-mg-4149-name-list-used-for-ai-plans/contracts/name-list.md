@@ -9,7 +9,7 @@ status text of the question ends with "N name(s) of your list are checked." The 
 message; a listed name gives `plan.artist_reference (line N)`.
 
 **`studio song create`** with a provider: an unreadable list ends with `studio.validation.name_list` (exit 5) before the request is recorded,
-0 calls. With a list the result, and the error result of a refused plan, hold `names_checked` (a number). Without a list the field is absent.
+0 calls. A dry run ends in the same way, and `--fallback offline` doesn't replace the error. With a list the result, and the error result of a refused plan, hold `names_checked` (a number). Without a list the field is absent.
 Offline the list is not read.
 
 **Never**: a name of the list in a result, record, export, log or request, apart from the plan's own words in the reason of a refusal.
