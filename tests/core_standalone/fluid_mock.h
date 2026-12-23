@@ -24,6 +24,10 @@ struct FluidMockState {
     struct Told { char what; int channel, value; long long frame; };  // what: p program, b bank, t channel type, n key of a note
     std::vector<Told> told;
     int noteOns = 0, noteOffs = 0, ccs = 0, bends = 0;
+    // MG-4125: pressure the synthesizer was told, in call order (key -1 for channel pressure). The signal does not change,
+    // so renders of songs with pressure keep their mock output.
+    struct Pressed { int channel, key, value; long long frame; };
+    std::vector<Pressed> pressure;
     std::set<std::pair<int, int>> sounding;
     std::set<int> channelsWithNotes;
     long long frame = 0;
@@ -68,6 +72,8 @@ inline int noteon(void*, int ch, int key, int vel) {
 inline int noteoff(void*, int ch, int key) { ++mockState().noteOffs; mockState().sounding.erase({ch, key}); return 0; }
 inline int cc(void*, int, int, int) { ++mockState().ccs; return 0; }
 inline int pitchBend(void*, int, int) { ++mockState().bends; return 0; }
+inline int channelPressure(void*, int ch, int v) { mockState().pressure.push_back({ch, -1, v, mockState().frame}); return 0; }
+inline int keyPressure(void*, int ch, int key, int v) { mockState().pressure.push_back({ch, key, v, mockState().frame}); return 0; }
 inline int writeFloat(void*, int len, void* l, int loff, int lincr, void* r, int roff, int rincr) {
     auto* lo = static_cast<float*>(l);
     auto* ro = static_cast<float*>(r);
@@ -108,6 +114,8 @@ inline void* mockResolve(const char* name, const std::string& omit = {}) {
         {"fluid_synth_write_float", reinterpret_cast<void*>(&writeFloat)},
         {"fluid_synth_set_channel_type", reinterpret_cast<void*>(&setChannelType)},
         {"fluid_version_str", reinterpret_cast<void*>(&versionStr)},
+        {"fluid_synth_channel_pressure", reinterpret_cast<void*>(&channelPressure)},
+        {"fluid_synth_key_pressure", reinterpret_cast<void*>(&keyPressure)},
     };
     auto it = table.find(name);
     return it == table.end() ? nullptr : it->second;

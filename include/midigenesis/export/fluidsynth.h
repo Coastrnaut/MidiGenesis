@@ -31,6 +31,10 @@ struct FluidApi {
     int (*pitchBend)(void*, int, int) = nullptr;
     int (*writeFloat)(void*, int, void*, int, int, void*, int, int) = nullptr;
     const char* (*versionStr)() = nullptr;
+    // MG-4125: channel pressure (synth, channel, value) and key pressure (synth, channel, key, value). Required: every
+    // FluidSynth 2 library has them, and a song's pressure is heard rather than dropped without a word.
+    int (*channelPressure)(void*, int, int) = nullptr;
+    int (*keyPressure)(void*, int, int, int) = nullptr;
     // MG-3544, optional: makes a channel a drum channel, so that a kit the SoundFont lacks becomes its standard kit. Without it
     // the drum bank is chosen all the same.
     int (*setChannelType)(void*, int, int) = nullptr;
