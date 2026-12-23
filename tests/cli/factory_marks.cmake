@@ -1,10 +1,10 @@
 cmake_minimum_required(VERSION 3.25)
 # MG-4188 on the user's way, made-up charts (tests/fixtures/factory_marks) in mock song folders of a planted run; nothing is
 # sent, no route is started.
-#   1. `factory post`: a song with marks that have no effect prints one "remark <code>: <count> <unit> on line(s) L" line
+#   1. `factory post`: a song with marks that have no effect prints one "note <code>: <count> <unit> on line(s) L" line
 #      per code, post.json holds the entries, and the exit code and state are those of its twin without the marks;
 #      a song without such a remark prints no remark line and its post.json has no remarks list.
-#   2. `factory rebuild`: prints "warning <code>: ..." per entry and records them in the rebuild event.
+#   2. `factory rebuild`: prints "note <code>: ..." per entry (a note, never a warning) and records them in the rebuild event.
 #   3. `factory status --run`: one "marks with no effect:" line per song and code and one total per code; a run whose
 #      songs have none prints no such line and its --json has no ignored_marks.
 # Planted (PLANT=1): the expectations are checked against the twins without the marks, and every one must miss.
@@ -77,9 +77,9 @@ foreach(pair "001 short" "002 two" "003 plain" "004 twin")
     set(status_${song} "${status}")
     set(posted_${song} "${out}")
 endforeach()
-expect("post 001 prints the remark: ${posted_001}" posted_001 MATCHES "\nremark chart\\.mark\\.short_ignored: 4 notes on line\\(s\\) 7\n")
-expect("post 002 prints both: ${posted_002}" posted_002 MATCHES "remark chart\\.mark\\.short_ignored: 4 notes on line\\(s\\) 7\nremark chart\\.velocity\\.not_carried: 2 notes on line\\(s\\) 10\n")
-must("a song without such a remark prints none: ${posted_003}" NOT posted_003 MATCHES "remark chart\\.(mark|velocity|control)")
+expect("post 001 prints the remark: ${posted_001}" posted_001 MATCHES "\nnote chart\\.mark\\.short_ignored: 4 notes on line\\(s\\) 7\n")
+expect("post 002 prints both: ${posted_002}" posted_002 MATCHES "note chart\\.mark\\.short_ignored: 4 notes on line\\(s\\) 7\nnote chart\\.velocity\\.not_carried: 2 notes on line\\(s\\) 10\n")
+must("a song without such a remark prints none: ${posted_003}" NOT posted_003 MATCHES "(note|remark) chart\\.(mark|velocity|control)")
 # AC-2: the same exit code and first line (state and reasons) as the twin without the marks
 string(REGEX REPLACE "\n.*" "" first_001 "${posted_001}")
 string(REGEX REPLACE "\n.*" "" first_004 "${posted_004}")
@@ -108,11 +108,11 @@ must("no remarks for the plain song: ${plainPost}" NOT plainPost MATCHES "\"rema
 set(rebuild --dialect funk --builder mgchart-timing/1 --author-kind person --author dev --reason "made-up song")
 run(factory rebuild "${run}/songs/001" --chart attempt-1/chart.mgchart --midi again.mid ${rebuild})
 must("rebuild 001: ${status} ${err}" status EQUAL 0)
-expect("rebuild names the mark: ${err}" err MATCHES "warning chart\\.mark\\.short_ignored: 4 notes on line\\(s\\) 7")
+expect("rebuild names the mark: ${err}" err MATCHES "note chart\\.mark\\.short_ignored: 4 notes on line\\(s\\) 7")
 file(READ "${run}/songs/001/events.jsonl" events)
 expect("the rebuild event records it: ${events}" events MATCHES "\"kind\":\"rebuild\"[^\n]*chart\\.mark\\.short_ignored: 4 notes on line\\(s\\) 7")
 run(factory rebuild "${run}/songs/003" --chart attempt-1/chart.mgchart --midi again.mid ${rebuild})
-must("rebuild 003: ${status} ${err}" status EQUAL 0 AND NOT err MATCHES "warning chart\\.(mark|velocity|control)")
+must("rebuild 003: ${status} ${err}" status EQUAL 0 AND NOT err MATCHES "(note|warning) chart\\.(mark|velocity|control)")
 
 # 3. factory status
 run(factory status --run "${run}")

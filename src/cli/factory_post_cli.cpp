@@ -16,6 +16,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/orchestration/factory_parity.h"
 #include "midigenesis/orchestration/factory_post.h"
 #include "midigenesis/orchestration/factory_reprove.h"
@@ -169,9 +170,10 @@ int cmdPost(int argc, char** argv) {
     else {
         std::cout << "factory post " << rec["number"].asString() << " attempt " << r.value().attempt << " " << rec["state"].asString()
                   << (r.value().ready ? "" : " " + codes(rec["reasons"])) << "\n";
-        if (rec["remarks"].isArray())  // MG-4253: a remark holds nothing
+        if (rec["remarks"].isArray())  // MG-4253: a remark holds nothing; MG-4188: a mark with no effect is a note
             for (const auto& m : rec["remarks"].asArray())
-                std::cout << "remark " << m["code"].asString() << ": " << m["message"].asString() << "\n";
+                std::cout << (chart::isUnplayedControlCode(m["code"].asString()) ? "note " : "remark ") << m["code"].asString() << ": "
+                          << m["message"].asString() << "\n";
     }
     return r.value().ready ? 0 : 5;
 }
