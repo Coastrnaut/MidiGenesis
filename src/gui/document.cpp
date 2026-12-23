@@ -1562,6 +1562,7 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
         if (!r.beforeUpgrade)
             if (auto svc = ws::WorkspaceService::open(*store.value()); svc.ok())
                 for (auto& p : ws::historyProblems(svc.value())) r.problems.push_back(std::move(p));
+        if (!r.beforeUpgrade) ws::nameDamageLines(*store.value(), r.problems);  // MG-4114: the window names the version too
         r.ran = true;
         return r;
     });

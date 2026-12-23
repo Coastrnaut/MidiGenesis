@@ -173,23 +173,6 @@ std::string namedDamage(const Ctx& c, const Error& e) {
     return withDamageContext(*store.value(), e.code, e.message);
 }
 
-// MG-4114: the same words on report lines ("ws.blob.corrupt <hash>", "version R: ws.blob.corrupt: blob <hash> ..."); one
-// index per report, built only when a line names damage.
-void nameDamageLines(WorkspaceStore& store, std::vector<std::string>& lines) {
-    std::optional<DamageIndex> index;
-    for (auto& line : lines) {
-        for (const char* prefix : {"ws.blob.", "ws.envelope."}) {
-            const auto at = line.find(prefix);
-            if (at == std::string::npos) continue;
-            if (!firstContentHash(line)) break;
-            if (!index) index = DamageIndex::build(store);
-            const auto end = line.find_first_of(" :", at);
-            line = withDamageContext(*index, line.substr(at, end == std::string::npos ? std::string::npos : end - at), line);
-            break;
-        }
-    }
-}
-
 int refuse(Ctx& c, const Error& e, int code = -1) {
     const int exit = code >= 0 ? code : exitCodeFor(e.code);
     const std::string message = namedDamage(c, e);
