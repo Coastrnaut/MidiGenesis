@@ -133,3 +133,11 @@ What only listening could tell stays open: "the best groove" (e19), "so heavy th
 - Rule 16 was tried on 9 made-up cases first (9 of 9). The repaired copies were exported twice, byte for byte the same.
 - Work folder `C:/GIT/MidiGenesis-tmp/research-r/runs-48/`: songs `new/`, results `run1-new/`, `run2-new/`, older `run2-old/`, `run3-old/`, repaired copies `new-fixed/`. sha256 (first 16): `new.json` e778f786189b2075, `amend48.py` edfe2f923fc4dc6d,
   `read48.py` 17dd6a05311cc214, `fixnew48.py` ad945023dc274459. All scripts named in the plan are unchanged.
+
+## Repeated by the research lead (23:36 EST)
+
+- The 15 texts were taken again from the runs' own reply files and exported: 15 of 15 give a file, each with the same hash as above. The five sure faults stand in the named lines.
+- The five repaired copies were exported again and compared note by note with an own reader. e18 loses 2 closed hits, e19 1 and e20 2; e23 changes no note; e27 keeps all 4,273 notes and 33 of GTL get longer, 22.98 beats in all.
+- **Not said above:** in e18 and e20 the repair also changes other notes a little, 822 and 1,000 of them. With a hit gone the program draws its small differences in time and loudness anew. The most is 6 ticks of 480 to a beat and 6 steps of loudness.
+  No note is lost by it. Whoever has already mixed one of these songs should know that the new file is not the same everywhere.
+- Not repeated by me: the readings of surprises and endings, the table of the older songs, and the softer points.
