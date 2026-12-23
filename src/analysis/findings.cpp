@@ -393,6 +393,29 @@ void formCheck(const FindingRequest& q, const Composition& c, std::vector<Findin
             f.extra["requested_bars"] = Json(want);
             f.extra["actual_bars"] = Json(actual);
             check.push_back(std::move(f));
+        } else {
+            // MG-4163: a note that starts in time but rings past the requested end by more than one bar (the bar after the
+            // end: a held last chord or cymbal is a natural ring-out). Located at the note that ends last (ties: lower track
+            // index, then lower note id).
+            int lt = -1;
+            const Note* last = nullptr;
+            for (std::size_t ti = 0; ti < c.tracks.size(); ++ti)
+                for (const auto& n : c.tracks[ti].notes)
+                    if (!last || n.end() > last->end() || (n.end() == last->end() && static_cast<int>(ti) == lt && n.id < last->id)) {
+                        last = &n;
+                        lt = static_cast<int>(ti);
+                    }
+            if (last && last->end() > c.timeMap.barToTick(want + 1)) {
+                const auto endPos = c.timeMap.tickToBar(last->end());
+                const int endBar = endPos.bar + (endPos.tickInBar > 0 ? 1 : 0);
+                Finding f = make("form.extra_bars", FindingSeverity::Hard, FindingStatus::Violated, std::to_string(want) + " bars", std::to_string(actual) + " bars",
+                                 "notes", noteLocation(c, lt, *last),
+                                 "a note from bar " + std::to_string(c.timeMap.tickToBar(last->start).bar + 1) + " rings to bar " + std::to_string(endBar) +
+                                     ", past the requested " + std::to_string(want) + " bars and the one-bar ring-out");
+                f.extra["requested_bars"] = Json(want);
+                f.extra["actual_bars"] = Json(actual);
+                check.push_back(std::move(f));
+            }
         }
     }
     // Sections laid out by the brief's own bar counts, in order; a section without bars ends the layout.

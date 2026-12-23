@@ -1,0 +1,83 @@
+cmake_minimum_required(VERSION 3.25)
+# MG-4193 cli.midi_value_limits: `midigenesis export` names every value it limits on the way into the MIDI file, and a
+# valid song keeps its bytes. The projects are copied into WORK and exported there with relative names, as in the base run
+# of research.md (fb5dd0b012: bad.mid had no such line; good.mid had the SHA-256 below).
+#   cmake -DMG=<midigenesis> -DSRC=<source root> -DWORK=<dir> -P midi_value_limits.cmake
+# PF-2: each expected line is looked for again in the output with that line taken out, and must be missing there.
+foreach(v MG SRC WORK)
+    if(NOT DEFINED ${v} OR "${${v}}" STREQUAL "")
+        message(FATAL_ERROR "midi_value_limits: -D${v}=... is required")
+    endif()
+endforeach()
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${WORK}")
+file(COPY_FILE "${SRC}/tests/fixtures/midi_export/value-limits-bad.mgproj" "${WORK}/bad.mgproj")
+file(COPY_FILE "${SRC}/tests/fixtures/midi_export/value-limits-good.mgproj" "${WORK}/good.mgproj")
+
+# count(<text> <literal> <outvar>): occurrences of a literal string.
+function(count text literal outvar)
+    string(REPLACE "${literal}" "\n@@@\n" marked "${text}")
+    string(REGEX MATCHALL "\n@@@\n" m "${marked}")
+    list(LENGTH m n)
+    set(${outvar} ${n} PARENT_SCOPE)
+endfunction()
+
+# expect(<label> <text> <literal> <want>): the literal occurs `want` times; PF-2 on the text without it.
+function(expect label text literal want)
+    count("${text}" "${literal}" n)
+    if(NOT n EQUAL want)
+        message(FATAL_ERROR "${label}: expected ${want} x '${literal}', got ${n}\n--- output\n${text}")
+    endif()
+    if(want GREATER 0)
+        string(REPLACE "${literal}" "" planted "${text}")
+        count("${planted}" "${literal}" p)
+        if(NOT p EQUAL 0)
+            message(FATAL_ERROR "${label}: PF-2 the planted copy without the line still matched")
+        endif()
+    endif()
+endfunction()
+
+# export(<name>): runs `midigenesis export <name>.mgproj --out <name>.mid` in WORK; sets <name>_out and <name>_err.
+function(export name)
+    execute_process(COMMAND "${MG}" export "${name}.mgproj" --out "${name}.mid" WORKING_DIRECTORY "${WORK}"
+        RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 300)
+    if(NOT rc EQUAL 0)
+        message(FATAL_ERROR "export ${name}.mgproj ended with ${rc}\n${out}${err}")
+    endif()
+    set(${name}_out "${out}" PARENT_SCOPE)
+    set(${name}_err "${err}" PARENT_SCOPE)
+endfunction()
+
+# US1: the four planted values are limited and named (contracts/report-lines.md), the export still succeeds.
+export(bad)
+expect("bad.mid" "${bad_err}" "export_report: bad.mid items=4" 1)
+expect("bad.mid" "${bad_err}" "midi_value_limited: track 2 'GTR': controller 7 200 at tick 0 (1.1.0) written as 127" 1)
+expect("bad.mid" "${bad_err}" "midi_value_limited: track 2 'GTR': program 130 at tick 240 (1.1.240) written as 127" 1)
+expect("bad.mid" "${bad_err}" "midi_value_limited: track 2 'GTR': pitch bend 9000 at tick 480 (1.2.0) written as 8191" 1)
+expect("bad.mid" "${bad_err}" "midi_value_limited: track 2 'GTR': channel pressure 300 at tick 480 (1.2.0) written as 127" 1)
+expect("bad.mid" "${bad_err}" "midi_value_limited: " 4)
+expect("bad.mid" "${bad_err}" "export_drop: value_limited=4" 1)
+expect("bad.mid" "${bad_out}" "wrote bad.mid sha256=" 1)
+expect("bad.mid" "${bad_out}" "sha256=78bf601062214c9d0ab61f80580722304502055ff46e18e1ef88c1ed2d1bdf0d" 0)  # the base build's wrapped file
+
+# FR-003: the lane export prints the same lines. Its lanes renumber the tracks and may leave out sounds and fixed mix
+# controllers, so the check is on the bend (always written) and on the drop count matching the lines.
+execute_process(COMMAND "${MG}" lanes export bad.mgproj --layout general-14 --out lanes.mid WORKING_DIRECTORY "${WORK}"
+    RESULT_VARIABLE rc OUTPUT_VARIABLE lout ERROR_VARIABLE lerr TIMEOUT 300)
+if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "lanes export bad.mgproj ended with ${rc}\n${lout}${lerr}")
+endif()
+expect("lanes.mid" "${lerr}" "pitch bend 9000 at tick 480 (1.2.0) written as 8191" 1)
+count("${lerr}" "midi_value_limited: " lanesLimited)
+expect("lanes.mid" "${lerr}" "export_drop: value_limited=${lanesLimited}\n" 1)
+
+# US3: the valid twin keeps the bytes of the base build and gives no such line.
+export(good)
+expect("good.mid" "${good_out}" "wrote good.mid sha256=3500eff0a32be7d75180a66b724029e8bb81a60cee1aa3dbfcdf1267abe468c4" 1)
+expect("good.mid" "${good_err}" "midi_value_limited" 0)
+expect("good.mid" "${good_err}" "value_limited" 0)
+file(SHA256 "${WORK}/good.mid" sum)
+if(NOT sum STREQUAL "3500eff0a32be7d75180a66b724029e8bb81a60cee1aa3dbfcdf1267abe468c4")
+    message(FATAL_ERROR "good.mid: the bytes changed (${sum})")
+endif()
+message(STATUS "midi_value_limits: OK")

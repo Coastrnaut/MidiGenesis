@@ -293,8 +293,7 @@ Result<Composition> loadSong(const std::string& path) {
     if (exporter::isScorePath(path)) return exporter::loadScoreFile(path, std::cerr);     // MG-1603
     auto opened = midi::openSongFile(path);  // MG-2234: roles and title as everywhere a person opens a MIDI file
     if (!opened.ok()) return opened.error();
-    for (const auto& w : opened->report.warnings)
-        if (midi::isOpenNote(w.code)) std::cerr << "note: " << w.message << "\n";
+    midi::writeImportLines(opened->report, std::cerr);  // MG-4163: losses as "lost:", tempo notes grouped, as analyze
     return std::move(opened).take().song;
 }
 
