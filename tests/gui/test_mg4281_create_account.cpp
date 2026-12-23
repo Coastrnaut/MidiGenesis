@@ -21,6 +21,7 @@
 #include "ai_song_flow.h"
 #include "brief_panel.h"
 #include "connect_claude_dialog.h"
+#include "context_ai_actions.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/claude_connect.h"
 #include "midigenesis/ai/keyfile.h"
@@ -223,6 +224,13 @@ struct Studio {
         QVERIFY(!said.contains("sk-ant") && !said.contains(d.path()) && !said.contains(QDir::toNativeSeparators(d.path())));
     }
 };
+orch::ContextProviderCall regionCall() {
+    orch::ContextProviderCall call;
+    call.action = "revise";
+    call.role = "melody";
+    call.payload = R"({"schema":"test"})";
+    return call;
+}
 }  // namespace
 
 class TestMg4281CreateAccount : public QObject {
@@ -294,11 +302,7 @@ void TestMg4281CreateAccount::regionActionUsesChosenAccount() {
     Studio s;
     s.open(KeyFile::TwoAccounts, kBob);
     if (QTest::currentTestFailed()) return;
-    orch::ContextProviderCall call;
-    call.action = "revise";
-    call.role = "melody";
-    call.payload = R"({"schema":"test"})";
-    (void)s.conn->contextReply(call);  // the MOCK's answer is no role result; only whose key was used counts here
+    (void)s.conn->contextReply(regionCall());  // the MOCK's answer is no role result; only whose key was used counts here
     QCOMPARE(s.requests.list(), QStringList{kBob});
 }
 
@@ -340,6 +344,16 @@ void TestMg4281CreateAccount::accountNotInFileRefused() {
     s.open(KeyFile::TwoAccounts, QStringLiteral("carol@example.com"));
     if (QTest::currentTestFailed()) return;
     s.askIsRefused(QStringLiteral("carol@example.com"), "not in the key file");
+    if (QTest::currentTestFailed()) return;
+    // Vary, Regenerate and Revise with AI say it too, and work again once a usable account is chosen.
+    auto* actions = s.w->findChild<ContextAiActions*>("contextAiActions");
+    QVERIFY(actions && actions->providerAvailable());
+    const auto refused = s.conn->contextReply(regionCall());
+    QVERIFY(!refused.ok() && QString::fromStdString(refused.error().message).contains("carol@example.com"));
+    QCOMPARE(s.requests.list(), QStringList());
+    QVERIFY(s.w->models()->switchAccount(kAna));
+    (void)s.conn->contextReply(regionCall());
+    QCOMPARE(s.requests.list(), QStringList{kAna});
 }
 
 // Edge case: Compose found every account rejected. A connection and an API session kept from before are not handed out.

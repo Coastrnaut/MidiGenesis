@@ -5,6 +5,7 @@
 #include <QSettings>
 #include <QUrl>
 
+#include "midigenesis/ai/keyfile.h"
 #include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/qt/provider_profiles.h"
 #include "midigenesis/qt/providersettings.h"
@@ -93,6 +94,8 @@ ProviderSettings withModel(ProviderSettings p, const mg::ai::ListedClaudeModel& 
     p.provider = ProviderChoice::Claude;
     p.claudeModel = QString::fromStdString(m.id);
     p.claudeEndpoint.clear();  // the official origin
+    // MG-4281: the key just entered is the person's choice, also where a key file is loaded.
+    if (!p.keyFilePath.isEmpty() || !p.selectedAccount.isEmpty()) p.selectedAccount = QString::fromLatin1(mg::ai::kCredentialManagerAccount);
     return p;
 }
 

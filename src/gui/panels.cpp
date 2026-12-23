@@ -970,12 +970,16 @@ QString ModelManager::testConnection() {
 
 // ---------------- MG-172 provider settings ----------------
 void ModelManager::reloadProviderSettings() {
+    const QString oldFile = prov_.keyFilePath, oldAccount = prov_.selectedAccount;
     {
         std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
         net_ = qt::loadNetworkSettings(*st);
         prov_ = qt::loadProviderSettings(*st);
         modeStored_ = qt::networkModeStored(*st);  // MG-4110
     }
+    // MG-4281: another writer changed the key file or the chosen account (Connect AI with a pasted key).
+    if (prov_.keyFilePath != oldFile) reloadKeyFile();
+    else if (prov_.selectedAccount != oldAccount) applyKeySelection();
     refreshModeNote();
     if (mode_) {
         QSignalBlocker b(mode_);
@@ -1226,6 +1230,37 @@ void ModelManager::applyKeySelection() {
     resolvedIndex_ = sel.index;
     keySource_ = sel.source;
     keySelectionNote_ = QString::fromStdString(sel.note);
+    // MG-4281: what the person chose, without the fall-through of the rule above.
+    const QString& chosen = prov_.selectedAccount;
+    if (chosen == QLatin1String(mg::ai::kCredentialManagerAccount) || (chosen.isEmpty() && prov_.keyFilePath.isEmpty()))
+        *claudeKeyChoice_ = ClaudeKeyChoice::CredentialManager;
+    else if (sel.source == mg::ai::KeySource::ExplicitSelection || (chosen.isEmpty() && sel.source == mg::ai::KeySource::KeyFileFirst))
+        *claudeKeyChoice_ = ClaudeKeyChoice::KeyFile;
+    else *claudeKeyChoice_ = ClaudeKeyChoice::Unusable;
+}
+
+QString ModelManager::chosenAccountProblem() const {
+    const ClaudeKeyChoice choice = *claudeKeyChoice_;
+    if (choice == ClaudeKeyChoice::CredentialManager || (choice == ClaudeKeyChoice::KeyFile && pool_->activeIndex() >= 0)) return QString();
+    QString why;
+    if (choice == ClaudeKeyChoice::KeyFile) why = tr("the provider rejected every account of the key file");
+    else if (prov_.keyFilePath.isEmpty()) why = tr("no key file is loaded");
+    else if (pool_->size() > 0) why = tr("the account is not in the key file");
+    else why = keyFileIssues_.isEmpty() ? tr("the key file holds no account") : QString(keyFileIssues_).replace(QLatin1Char('\n'), QStringLiteral("; "));
+    const QString who = prov_.selectedAccount.isEmpty() ? tr("the first account") : prov_.selectedAccount;
+    const QString file = prov_.keyFilePath.isEmpty() ? tr("none") : QFileInfo(prov_.keyFilePath).fileName();  // never the full path
+    return tr("the Claude account chosen in the Models panel cannot be used: %1, key file %2 (%3); nothing was sent and no other key was "
+              "used. Load the key file again or choose another account there")
+        .arg(who, file, why);
+}
+
+qt::CredentialSource ModelManager::chosenAccountKey(qt::CredentialSource credentialManager) const {
+    return [choice = claudeKeyChoice_, pool = pool_, credentialManager = std::move(credentialManager)]() -> std::optional<QString> {
+        if (*choice == ClaudeKeyChoice::CredentialManager) return credentialManager ? credentialManager() : std::nullopt;
+        if (*choice == ClaudeKeyChoice::KeyFile)
+            if (auto k = pool->activeKey()) return QString::fromStdString(*k);
+        return std::nullopt;  // never another key
+    };
 }
 
 bool ModelManager::reloadKeyFile() {

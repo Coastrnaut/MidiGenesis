@@ -259,6 +259,11 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
         r.unavailable = tr("no model is selected for %1").arg(kindLabel(r.kind));
         return r;
     }
+    // MG-4281: the Claude account chosen in the Models panel, also before a kept chain is handed out. The key source below
+    // follows a later choice, so switching accounts keeps the chain and its counts.
+    ModelManager* accounts = w->models();
+    if (r.kind == mg::ai::ProviderKind::Claude) r.unavailable = accountProblem();
+    if (!r.unavailable.isEmpty()) return r;
     // MG-4071: the stored network settings are part of the key; the adapters judge every request against the copy they were
     // built with, so a chain built with other settings (another mode, a removed host or LAN server) is never reused.
     auto s = openSettings(settingsFile_);
@@ -276,13 +281,15 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
     qt::ProviderChainOptions o;
     o.entry = entry;
     if (r.kind == mg::ai::ProviderKind::Claude) {
-        if (const auto k = qt::readClaudeKey(*store_, QString::fromLatin1(qt::kClaudeCredentialTarget)); !k.ok()) {
+        if (const auto k = qt::readClaudeKey(*store_, QString::fromLatin1(qt::kClaudeCredentialTarget));
+            !k.ok() && (!accounts || accounts->credentialManagerChosen())) {
             r.unavailable = k.error().code == "cred.none"
                                 ? tr("no Claude key is stored; connect Claude with your API key")
                                 : tr("the stored value is not a usable Claude key (%1); connect Claude again").arg(QString::fromStdString(k.error().message));
             return r;
         }
-        o.claude = qt::claudeConfigFrom(ps, net, qt::makeCredentialSource(store_, {}), qt::consentCheckFor(w->consentStore(), req));
+        const qt::CredentialSource stored = qt::makeCredentialSource(store_, {});
+        o.claude = qt::claudeConfigFrom(ps, net, accounts ? accounts->chosenAccountKey(stored) : stored, qt::consentCheckFor(w->consentStore(), req));
         o.consentStore = &w->consentStore();
         o.consentRequest = req;
     } else {
@@ -480,7 +487,9 @@ void StudioAiConnection::bindContextActions(ContextAiActions* actions) {
     actions_ = actions;
     if (!actions_) return;
     const Route r = peek(qt::ProviderEntryPoint::StudioComposeClaude);
-    if (!r.provider) {
+    // MG-4281: with a chosen account that cannot be used the AI stays offered, so the action itself says why (and works again
+    // once the key file is loaded).
+    if (!r.provider && (r.kind != mg::ai::ProviderKind::Claude || accountProblem().isEmpty())) {
         actions_->setProviderSeam({}, {}, {}, false);  // unavailable: the offline engine is offered
         return;
     }
@@ -910,6 +919,7 @@ namespace mg::gui {
 bool StudioAiConnection::claudeApiChosen() const { return providerSettings().provider == qt::ProviderChoice::Claude; }
 
 std::shared_ptr<mg::ai::apiroute::ApiVerbRoute> StudioAiConnection::verbApiRoute() const {
+    if (!accountProblem().isEmpty()) return nullptr;  // MG-4281: a kept session is not handed out either
     // MG-4071, MG-4106: a session built with other network settings or other limits is not handed out (the next click builds a
     // new one).
     return claudeApiChosen() && verbApiRoute_ &&
@@ -918,8 +928,14 @@ std::shared_ptr<mg::ai::apiroute::ApiVerbRoute> StudioAiConnection::verbApiRoute
                : nullptr;
 }
 
+QString StudioAiConnection::accountProblem() const {
+    MainWindow* w = window_.data();
+    return w && w->models() ? w->models()->chosenAccountProblem() : QString();
+}
+
 QString StudioAiConnection::buildVerbApiRoute() {
     if (!claudeApiChosen()) return verbApiProblem_ = tr("the Claude API is not the chosen AI");
+    if (const QString problem = accountProblem(); !problem.isEmpty()) return verbApiProblem_ = problem;  // MG-4281
     if (verbApiRoute_) {
         if (verbApiSessionCurrent(verbApiNetKey_, verbApiLimitsKey_, storedNetworkKey(), storedVerbApiLimitsKey())) return QString();
         verbApiRoute_->retire();  // MG-4071, MG-4105, MG-4106: built with other network settings or limits; replaced below and never
@@ -935,7 +951,7 @@ QString StudioAiConnection::buildVerbApiRoute() {
     const qt::StudioProviderPrefs prefs = qt::loadStudioProviderPrefs(*s);
     mg::ai::apiroute::Options o;
     o.model = r.model.toStdString();
-    o.keyLabel = "studio";  // the studio's one stored Claude credential; the key itself is never written
+    o.keyLabel = "studio";  // the studio's chosen Claude account (MG-4281); the key itself is never written
     o.capMicros = prefs.budgetMaxCost > 0 ? static_cast<std::int64_t>(prefs.budgetMaxCost * 1e6) : 0;
     o.maxOutputTokens = ps.limits.maxOutputTokens > 0 ? ps.limits.maxOutputTokens : 8192;
     o.prices = qt::priceTableFor(prefs);
