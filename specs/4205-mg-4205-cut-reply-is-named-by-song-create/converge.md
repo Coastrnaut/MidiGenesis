@@ -56,3 +56,21 @@ output (studio_song.cpp:1005) name the new fields. Docs: docs/cli/README.md (son
 A new configure is needed: tests/core/CMakeLists.txt and tests/cli/CMakeLists.txt add a test each.
 Records to regenerate (lead): the CLI reference and the command catalog (output schemas of provider send, song create
 and song status).
+
+## Reader's finding 2026-12-23 (FR-007, SC-005)
+
+Read at b12b3fe1cf; not built or run (T029). The line numbers of the table above are those of its own reading; the code of
+FR-001..FR-006 has moved down by up to about 25 lines since and is otherwise unchanged.
+
+| Item | Where it is met | Test (planted fault) |
+|---|---|---|
+| FR-007 without `--json` | src/cli/studio/studio_core.cpp:564-569 (`cutReplyBlock`), :609-610 (`emit`); set at src/cli/studio/studio_song.cpp:566 and src/cli/studio/studio_provider.cpp:642 | song_flow_check.cpp:614-664 [planted-4205-plain-error-silent.patch] |
+| FR-007 with `--json`, and a later error | src/cli/studio/studio_core.cpp:572-577 (`withCutReply`), used at :1198 and :1286 | song_flow_check.cpp:665-680 [planted-4205-later-error-loses-text.patch] |
+| FR-007 never on standard error, never in the song | the block goes to standard output only; the flow record is unchanged (FR-003) | song_flow_check.cpp:614-664; song_launch_check.cpp `cutPrivacy` (:273) |
+| the message names both ways, and `response.truncated` without a text | src/cli/studio/studio_provider.cpp:422-426 (`cutReplyNote`) | song_flow_check.cpp:681-688 |
+| US1/AC4, US2/AC3, SC-005 | as FR-007 | song_flow_check.cpp:614-664 |
+| US1/AC5 | as FR-007, later error | song_flow_check.cpp:665-680 |
+| Edge cases: 0 bytes; another error prints nothing | src/cli/studio/studio_core.cpp:566, :609 | song_flow_check.cpp:614-664 |
+
+Gaps: nothing compiled or run (T026..T029). The album bible refuses a cut through the same dispatch but gives no text back in
+either mode (T030).

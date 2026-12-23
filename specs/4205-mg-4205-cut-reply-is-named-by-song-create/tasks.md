@@ -86,3 +86,14 @@ share one test mode and one product gate.
 - [X] T023 Test that the cut text is found in no stored draft of any branch and not in song status, in tests/cli/studio/song/song_flow_check.cpp, planted fault the first version that stored the text, per FR-003 (missing)
 - [X] T024 Correct the run-file sentence of docs/cli/README.md: mock and replay record the sent text on purpose (MG-1281), and it never left the computer (partial)
 - [X] T025 Prove the privacy promise by bytes: cli.mg4205.cut_privacy searches every file of an on-disk song folder (database, -wal, exports, audit, attempts, run file) for a marker that stands only in the cut reply, in tests/cli/studio/song/song_launch_check.cpp and tests/cli/CMakeLists.txt, per FR-003 (missing)
+
+## Phase 9: Convergence
+
+Written on 2026-12-23 after an independent reader's finding (without `--json` the text was lost); not compiled, so every box
+stays open until the build has run.
+
+- [ ] T026 Print the text of a cut reply between two marker lines on standard output when a command fails without `--json` (`cutReplyBlock` and `emit` in src/cli/studio/studio_core.cpp, `Invocation::cutReply` in src/cli/studio/studio_core.h, set in src/cli/studio/studio_song.cpp and src/cli/studio/studio_provider.cpp) per FR-007 (partial: written)
+- [ ] T027 Return the text also when a later step of the command fails, in both modes (`withCutReply` in src/cli/studio/studio_core.cpp) per FR-007 and US1/AC5 (partial: written)
+- [ ] T028 Tests without `--json` in tests/cli/studio/song/song_flow_check.cpp (song create, provider send, empty cut, malformed reply, offline fallback, later error) and in tests/cli/studio/song/song_launch_check.cpp (no byte in the song folder) per SC-005 (partial: written)
+- [ ] T029 Build, run the regex of converge.md, then apply each patch planted-4205-plain-error-silent.patch and planted-4205-later-error-loses-text.patch (C:/GIT/MidiGenesis-tmp/spec-handover) and see core.mg4205.cut_reply fail per FR-007 (missing)
+- [ ] T030 Decide whether the album bible, which refuses a cut reply through the same dispatch, gives its text back too (mock and replay only today; a lead decision, probably an own id) per the Assumptions (partial)
