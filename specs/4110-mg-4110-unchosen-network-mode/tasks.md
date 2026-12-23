@@ -24,8 +24,8 @@
 ## Phase 6: Tests and close
 
 - [X] T008 Window test tests/gui/test_unchosen_network_mode.cpp: notes shown on a fresh file; pick the shown Offline stores it, the route's offline check refuses `net.offline` with 0 programs started, also after a restart (a second window on the same file); add and remove a host and a LAN server stores no mode; old route goes on (offline check false). Planted faults MG_PLANT_4110_NO_NOTE, MG_PLANT_4110_PICK_NOT_STORED, MG_PLANT_4110_SAVE_ALL as a patch in the scratchpad
-- [ ] T009 Build (re-configure for the new test file), run, run each planted fault, fill plan Results
-- [ ] T010 Run /speckit-converge and record its table in specs/4110-mg-4110-unchosen-network-mode/tasks.md
+- [X] T009 Build (re-configure for the new test file), run, run each planted fault, fill plan Results
+- [X] T010 Run /speckit-converge and record its table in specs/4110-mg-4110-unchosen-network-mode/tasks.md
 
 - [X] T011 Drop the host/LAN clause from MG-4104's refusal and align the three texts with the panel names (FR-007), in src/qt/cli_studio_route.cpp, src/gui/cli_send_preview.cpp, src/gui/panels.cpp
 

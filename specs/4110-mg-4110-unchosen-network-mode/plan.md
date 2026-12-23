@@ -69,4 +69,10 @@ None.
 
 ## Results
 
-(filled after the build and the test run)
+Run 2026-12-22 19:02-19:15 EST in slot-2b, merged with MG-4105/4106 (one configure, targets mg_core_tests, mg_studio_tests,
+mg_qt_tests). test_unchosen_network_mode: 4 cases passed; with the MG-4104, MG-4071 and area tests, 29 of 29 passed at 9d405353d1.
+Planted faults (scratchpad planted-faults-4110.patch, applied, rebuilt, run, reverted, rebuilt clean):
+- MG_PLANT_4110_NO_NOTE: notesWhileUnchosen and listEditsStoreNoMode fail. Caught.
+- MG_PLANT_4110_PICK_NOT_STORED: pickStoresOffline fails (nothing stored). Caught.
+- MG_PLANT_4110_SAVE_ALL: listEditsStoreNoMode fails (the shown Offline stored). Caught.
+The new test needed the fake claude definitions in tests/qt/CMakeLists.txt (c4fecd0c66); the product guards for it run in batch Q.
