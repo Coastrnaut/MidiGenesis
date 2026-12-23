@@ -451,8 +451,37 @@ int checkOlderDraftKept() {
         CHECK(c->onlyLeftOver == accepted);
         CHECK(c->leftOver && c->leftOver->into == "main" && c->leftOver->rest.items == std::vector<std::string>{f.restKey});
         CHECK(c->leftOver->rest.parts.size() == 1 && c->leftOver->rest.parts[0].changes == 1);
-        CHECK(CODE(previewCleanup(*f.store.read().value(), {f.draft->revision}), "ws.cleanup.ineligible"));
+        CHECK(CODE(previewCleanup(*f.store.read().value(), {f.draft->revision}), accepted ? "ws.cleanup.left_over" : "ws.cleanup.ineligible"));
     }
+    return 0;
+}
+// MG-4263 T040 (FR-013): removing such a draft on purpose names what would be lost and needs its own yes, beside the code of
+// the plan. [planted: the plan's code alone is enough: the draft and its note are gone]
+int checkRemovalNeedsItsOwnYes() {
+    OldDraft f(true);
+    CHECK(f.draft);
+    const std::vector<RevisionId> one{f.draft->revision};
+    const auto refused = previewCleanup(*f.store.read().value(), one);
+    CHECK(!refused.ok() && refused.error().code == "ws.cleanup.left_over");
+    CHECK(refused.error().message.find("not in main: track ") != std::string::npos && refused.error().message.find("(Bass) bar 2, 1 change;") != std::string::npos);
+    const auto plan = previewCleanup(*f.store.read().value(), one, true);
+    CHECK(plan.ok() && plan->losses.size() == 1 && plan->losses[0].revision == f.draft->revision);
+    CHECK(plan->losses[0].leftOver.rest.items == std::vector<std::string>{f.restKey});
+    CHECK(cleanupPlanJson(plan.value()).find(f.restKey) != std::string::npos);
+    CHECK(CODE(f.svc->cleanupCandidates(one, plan->code, Actor::user()), "ws.cleanup.left_over"));
+    CHECK(f.svc->snapshotAt(f.draft->revision.str()).ok());
+    CHECK(CODE(f.svc->cleanupCandidates(one, plan->code, Actor::agent("bass"), true), "ws.service.not_permitted"));
+    CHECK(CODE(f.svc->cleanupCandidates(one, std::string(64, '0'), Actor::user(), true), "ws.cleanup.changed"));
+    CHECK(f.svc->cleanupCandidates(one, plan->code, Actor::user(), true).ok());
+    CHECK(!f.svc->snapshotAt(f.draft->revision.str()).ok());
+    // The song goes on without that draft: the record names a version that is gone, and nothing fails over it.
+    CHECK(f.svc->createBranch("next", BranchKind::Draft, "main", Actor::user()).ok());
+    CHECK(edit(*f.svc, "next", [](mg::Composition& c) { c.tracks[0].notes[4].pitch += 1; }).ok());
+    CHECK(stageMerge(*f.svc, "main", "next", MergeScope{}).ok());
+    // An older merge has the draft as a parent: the history needs it, so no yes removes it.
+    OldDraft g(false);
+    CHECK(g.draft);
+    CHECK(CODE(previewCleanup(*g.store.read().value(), {g.draft->revision}, true), "ws.cleanup.ineligible"));
     return 0;
 }
 // MG-4263 T039 (FR-013): rest_not_merged ends once nothing is left over: after a merge of the whole draft (which names the
@@ -503,6 +532,7 @@ MG_TEST_MAIN(workspace_storage_budget_core_check) {
     if (checkPartialMergeKeepsDraft() != 0) return 1;
     if (checkOlderDraftKept() != 0) return 1;
     if (checkRestCleared() != 0) return 1;
+    if (checkRemovalNeedsItsOwnYes() != 0) return 1;
     if (checkUnreadableKept() != 0) return 1;
     std::printf("workspace_storage_budget_check: OK\n");
     return 0;

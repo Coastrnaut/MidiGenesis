@@ -380,6 +380,24 @@ Result<std::vector<CleanupCandidate>> cleanupCandidates(StoreReader& rd) {
     return evaluate(rd, f.value(), true);
 }
 
+std::string leftOverText(const LeftOver& leftOver) {
+    const std::string into = leftOver.into.empty() ? std::string("the song") : leftOver.into;
+    if (!leftOver.rest.unknown.empty())
+        return "it cannot be told whether it holds changes that are not in " + into + " (" + leftOver.rest.unknown + ")";
+    std::string parts;
+    for (const RestPart& p : leftOver.rest.parts) {
+        parts += parts.empty() ? "" : "; ";
+        if (p.track) {
+            parts += "track " + std::to_string(p.track) + (p.trackName.empty() ? std::string() : " (" + p.trackName + ")");
+            parts += p.fromBar == p.toBar ? " bar " + std::to_string(p.fromBar) : " bars " + std::to_string(p.fromBar) + "-" + std::to_string(p.toBar);
+        } else {
+            parts += "tracks, chords, sections or settings";
+        }
+        parts += ", " + std::to_string(p.changes) + (p.changes == 1 ? " change" : " changes");
+    }
+    return "it still holds changes that are not in " + into + ": " + parts;
+}
+
 std::string cleanupPlanJson(const CleanupPlan& plan) {
     Json j = Json::object();
     Json blobs = Json::array(), branches = Json::array(), revisions = Json::array();
@@ -389,12 +407,26 @@ std::string cleanupPlanJson(const CleanupPlan& plan) {
     j["blobs"] = blobs;
     j["branches"] = branches;
     j["freed_bytes"] = Json(static_cast<std::int64_t>(plan.freedBytes));
+    if (!plan.losses.empty()) {  // MG-4263; a plan without losses keeps its code
+        Json losses = Json::array();
+        for (const CleanupLoss& l : plan.losses) {
+            Json items = Json::array();
+            for (const std::string& item : l.leftOver.rest.items) items.push(Json(item));
+            Json o = Json::object();
+            o["into"] = Json(l.leftOver.into);
+            o["items"] = items;
+            o["revision"] = Json(l.revision.str());
+            o["unknown"] = Json(l.leftOver.rest.unknown);
+            losses.push(std::move(o));
+        }
+        j["losses"] = losses;
+    }
     j["revisions"] = revisions;
     j["schema"] = Json(kCleanupSchema);
     return j.dump();
 }
 
-Result<CleanupPlan> previewCleanup(StoreReader& rd, const std::vector<RevisionId>& revisions) {
+Result<CleanupPlan> previewCleanup(StoreReader& rd, const std::vector<RevisionId>& revisions, bool loseLeftOver) {
     using R = Result<CleanupPlan>;
     std::set<RevisionId> wanted(revisions.begin(), revisions.end());
     if (wanted.empty()) return R::fail("ws.cleanup.empty", "choose at least one candidate to remove");
@@ -407,7 +439,11 @@ Result<CleanupPlan> previewCleanup(StoreReader& rd, const std::vector<RevisionId
     for (const auto& id : wanted) {
         auto it = std::find_if(candidates.begin(), candidates.end(), [&](const CleanupCandidate& c) { return c.revision == id; });
         if (it == candidates.end()) return R::fail("ws.cleanup.ineligible", id.str() + " is not an assistant candidate that can be removed");
-        if (!it->eligible) return R::fail("ws.cleanup.ineligible", id.str() + " is still used (" + it->reasons.front() + ")");
+        if (it->onlyLeftOver && !loseLeftOver)
+            return R::fail("ws.cleanup.left_over", id.str() + " on " + it->branchName + ": " + leftOverText(*it->leftOver) +
+                                                       "; removing it needs its own yes, what only it holds is lost for good; nothing was removed");
+        if (!it->eligible && !it->onlyLeftOver) return R::fail("ws.cleanup.ineligible", id.str() + " is still used (" + it->reasons.front() + ")");
+        if (it->onlyLeftOver) plan.losses.push_back({id, it->branchName, *it->leftOver});
         plan.revisions.push_back(id);
         plan.branches.push_back(it->branch);
         plan.branchNames.push_back(it->branchName);

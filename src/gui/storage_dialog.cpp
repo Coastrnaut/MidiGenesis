@@ -46,6 +46,8 @@ QString reasonText(const std::string& r) {
     if (r == "not_alone") return QObject::tr("its branch has more versions");
     if (r == "checkpoint") return QObject::tr("a checkpoint uses its branch");
     if (r == "newest_version") return QObject::tr("it is the newest version");
+    if (r == ws::kReasonRestNotMerged) return QObject::tr("only a part of it was merged");
+    if (r == ws::kReasonRestUnknown) return QObject::tr("it may hold changes that were not merged");
     return q(r);
 }
 }  // namespace
@@ -173,11 +175,14 @@ bool StorageDialog::refresh() {
             QStringList why;
             for (const auto& reason : c.reasons) why << reasonText(reason);
             text += tr(" - kept: %1").arg(why.join(", "));
+            if (c.leftOver) text += tr("; %1").arg(q(ws::leftOverText(*c.leftOver)));  // MG-4263
         }
         auto* item = new QListWidgetItem(text, list_);
         item->setData(Qt::UserRole, q(c.revision.str()));
-        item->setFlags(c.eligible ? (Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsUserCheckable) : Qt::ItemIsEnabled);
-        if (c.eligible) item->setCheckState(Qt::Unchecked);
+        // MG-4263: a draft that is kept only for its left-over changes can be removed on purpose, with a question of its own.
+        const bool checkable = c.eligible || c.onlyLeftOver;
+        item->setFlags(checkable ? (Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsUserCheckable) : Qt::ItemIsEnabled);
+        if (checkable) item->setCheckState(Qt::Unchecked);
     }
     status_->setText(tr("Rejected and other candidates are kept until you remove them here."));
     return true;
@@ -241,7 +246,7 @@ bool StorageDialog::preview() {
     if (!svc) return false;
     auto rd = svc->store().read();
     if (!rd.ok()) return false;
-    auto p = ws::previewCleanup(*rd.value(), checkedRevisions());
+    auto p = ws::previewCleanup(*rd.value(), checkedRevisions(), true);  // names what would be lost; removing asks for it
     if (!p.ok()) {
         status_->setText(tr("Nothing to remove (%1): %2").arg(q(p.error().code), q(p.error().message)));
         return false;
@@ -249,11 +254,19 @@ bool StorageDialog::preview() {
     plan_ = std::move(p).take();
     remove_->setEnabled(!svc->readOnly());
     status_->setText(tr("Would remove %1 candidate(s), their %2 branch(es) and %3 content item(s), freeing %4. Removal cannot be undone.")
-                         .arg(plan_->revisions.size()).arg(plan_->branches.size()).arg(plan_->blobs.size()).arg(byteText(plan_->freedBytes)));
+                         .arg(plan_->revisions.size()).arg(plan_->branches.size()).arg(plan_->blobs.size()).arg(byteText(plan_->freedBytes)) +
+                     lossText());
     return true;
 }
 
-bool StorageDialog::removeNow(bool askConfirmation) {
+QString StorageDialog::lossText() const {
+    QString out;
+    if (plan_)
+        for (const auto& l : plan_->losses) out += tr("\n%1: %2.").arg(q(l.branchName), q(ws::leftOverText(l.leftOver)));
+    return out;
+}
+
+bool StorageDialog::removeNow(bool askConfirmation, bool loseLeftOver) {
     auto* svc = doc_->workspaceService();
     if (!svc || !plan_) return false;
     if (askConfirmation &&
@@ -261,7 +274,16 @@ bool StorageDialog::removeNow(bool askConfirmation) {
                               tr("Remove %1 candidate(s) and free %2? This cannot be undone. Earlier backups may still contain them.")
                                   .arg(plan_->revisions.size()).arg(byteText(plan_->freedBytes))) != QMessageBox::Yes)
         return false;
-    auto done = svc->cleanupCandidates(plan_->revisions, plan_->code, ws::Actor::user());
+    // MG-4263: changes that only these drafts hold: their own question, answered No unless the person says Yes.
+    if (!plan_->losses.empty() && !loseLeftOver && askConfirmation)
+        loseLeftOver = QMessageBox::question(this, tr("Remove candidates"),
+                                             tr("Changes that were never merged would be lost for good:%1\nRemove them all the same?").arg(lossText()),
+                                             QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;
+    if (!plan_->losses.empty() && !loseLeftOver) {
+        status_->setText(tr("Nothing was removed: changes that were never merged would be lost.") + lossText());
+        return false;
+    }
+    auto done = svc->cleanupCandidates(plan_->revisions, plan_->code, ws::Actor::user(), loseLeftOver);
     if (!done.ok()) {
         status_->setText(tr("Not removed (%1): %2").arg(q(done.error().code), q(done.error().message)));
         return false;
