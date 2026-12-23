@@ -54,3 +54,11 @@ directory: import, part alternatives, proposals accept, proposals list, branch m
 - tests/cli/studio/branch/studio_branch_stock_check.cpp:241-243 edits main by hand first to avoid this conflict; it keeps
   passing.
 - tests/r6/e06 plants "plan_not_merged" codes in its own stand-in; not affected.
+
+## R7 Second way confirmed (T001, same drop, 2026-12-22 ~19:18 EST)
+
+On a fresh import (p4112b) the step 4 code at selective_merge.cpp:821-829 is unchanged on this branch, and
+`studio branch merge --branch main --from part-2 --base-revision <head> --dry-run` reports the same single conflict
+(`plan` / `plan_not_merged`, error ws.merge.conflicts). A stale `--base` on `studio proposals accept` gives exit 7,
+ws.service.stale, nothing changed (analysis C1). The part alternative's result names the track (`track`, `name`) and the
+proposal (`versions[0].id`, `candidate_branch`); the test picks the last track with notes from `snapshot.read` (U1).
