@@ -47,7 +47,7 @@ tests/unit/test_audit.cpp                    new test cases (US1-US3)
 
 ## Test regex
 
-`^(test_audit|test_audit_replay|r6_studio_provider_check)$`
+`^(test_audit|test_audit_replay|test_mg3474_redaction_parity|r6_studio_provider_check)$`
 
 ## Complexity Tracking
 
