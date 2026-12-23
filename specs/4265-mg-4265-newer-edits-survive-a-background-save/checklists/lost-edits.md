@@ -10,45 +10,45 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is it defined for every kind of answer (stored, nothing to save, refused, changed elsewhere, failed) what happens to the newer edits? [Completeness, Spec §FR-001..FR-004, data-model table]
-- [ ] CHK002 Is it defined what happens to the refused edit itself when a newer edit exists? [Completeness, Spec §Clarifications, research R2]
-- [ ] CHK003 Is it defined what the save status says in each case, also after a held edit was taken back? [Completeness, Spec §FR-003, FR-004, FR-008, Clarifications]
-- [ ] CHK004 Are the rules for a save the person waits for (undo, export, apply, closing) stated as well as those for the timer? [Coverage, Spec §US1 scenario 3, FR-002, FR-005, FR-009]
+- [x] CHK001 Is it defined for every kind of answer (stored, nothing to save, refused, changed elsewhere, failed) what happens to the newer edits? [Completeness, Spec §FR-001..FR-004, data-model table] (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md)
+- [x] CHK002 Is it defined what happens to the refused edit itself when a newer edit exists? [Completeness, Spec §Clarifications, research R2] (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md)
+- [x] CHK003 Is it defined what the save status says in each case, also after a held edit was taken back? [Completeness, Spec §FR-003, FR-004, FR-008, Clarifications] (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md)
+- [x] CHK004 Are the rules for a save the person waits for (undo, export, apply, closing) stated as well as those for the timer? [Coverage, Spec §US1 scenario 3, FR-002, FR-005, FR-009] (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Are "refused", "failed", "nothing to save", "changed elsewhere" and "held" defined so that no answer belongs to two of them? [Clarity, Spec §Words]
-- [ ] CHK006 Is "saved next" given as a time that can be measured? [Clarity, Spec §FR-002, SC-002]
-- [ ] CHK007 Is it clear how an own save that arrived is told apart from someone else's version? [Clarity, Spec §FR-005, Clarifications, contract "Stored already"]
-- [ ] CHK008 Is it said plainly that a newer edit that still contains the refused change will itself be refused? [Clarity, Spec §Edge Cases]
+- [x] CHK005 Are "refused", "failed", "nothing to save", "changed elsewhere" and "held" defined so that no answer belongs to two of them? [Clarity, Spec §Words] (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md)
+- [x] CHK006 Is "saved next" given as a time that can be measured? [Clarity, Spec §FR-002, SC-002] (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md)
+- [x] CHK007 Is it clear how an own save that arrived is told apart from someone else's version? [Clarity, Spec §FR-005, Clarifications, contract "Stored already"] (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md)
+- [x] CHK008 Is it said plainly that a newer edit that still contains the refused change will itself be refused? [Clarity, Spec §Edge Cases] (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md)
 
 ## Requirement Consistency
 
-- [ ] CHK009 Do "newer edits are saved next" (FR-002) and "nothing is written over a newer version" (FR-007) fit together for a song changed elsewhere? [Consistency, Spec §FR-002, FR-003, FR-007]
-- [ ] CHK010 Do FR-001/FR-002 and the MG-4132 rule in FR-009 fit together for a refusal before an action? [Consistency, Spec §FR-009, US1 scenario 3]
-- [ ] CHK011 Do the data-model table, the contract and the requirements say the same for each case? [Consistency]
-- [ ] CHK012 Is the border to MG-4259 (the refused edit itself, joining changes) drawn without a gap or an overlap? [Consistency, Spec §Assumptions]
+- [x] CHK009 Do "newer edits are saved next" (FR-002) and "nothing is written over a newer version" (FR-007) fit together for a song changed elsewhere? [Consistency, Spec §FR-002, FR-003, FR-007] (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md)
+- [x] CHK010 Do FR-001/FR-002 and the MG-4132 rule in FR-009 fit together for a refusal before an action? [Consistency, Spec §FR-009, US1 scenario 3] (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md)
+- [x] CHK011 Do the data-model table, the contract and the requirements say the same for each case? [Consistency] (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md)
+- [x] CHK012 Is the border to MG-4259 (the refused edit itself, joining changes) drawn without a gap or an overlap? [Consistency, Spec §Assumptions] (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 Does each acceptance criterion of the ledger (AC-1 to AC-4) have a scenario and a countable success criterion? [Traceability, Spec §SC-001..SC-004]
-- [ ] CHK014 Can "0 second versions" and "still the current one" be checked in the stored song, without the window? [Measurability, Spec §SC-003, SC-004]
+- [x] CHK013 Does each acceptance criterion of the ledger (AC-1 to AC-4) have a scenario and a countable success criterion? [Traceability, Spec §SC-001..SC-004] (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md)
+- [x] CHK014 Can "0 second versions" and "still the current one" be checked in the stored song, without the window? [Measurability, Spec §SC-003, SC-004] (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md)
 
 ## Edge Case Coverage
 
-- [ ] CHK015 Are several newer edits, several edits in one save and only partly arrived edits covered? [Coverage, Spec §Edge Cases, FR-006]
-- [ ] CHK016 Is it covered that something was stored on top of the save that arrived, with and without a newer edit? [Coverage, Spec §US3 scenario 3, FR-006]
-- [ ] CHK017 Is it covered that the check itself can't read the song? [Coverage, Spec §Edge Cases]
-- [ ] CHK018 Is a version that someone stores between the check and the next save covered? [Coverage, Spec §FR-007, research R4]
+- [x] CHK015 Are several newer edits, several edits in one save and only partly arrived edits covered? [Coverage, Spec §Edge Cases, FR-006] (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md)
+- [x] CHK016 Is it covered that something was stored on top of the save that arrived, with and without a newer edit? [Coverage, Spec §US3 scenario 3, FR-006] (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md)
+- [x] CHK017 Is it covered that the check itself can't read the song? [Coverage, Spec §Edge Cases] (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md)
+- [x] CHK018 Is a version that someone stores between the check and the next save covered? [Coverage, Spec §FR-007, research R4] (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md)
 
 ## Dependencies & Assumptions
 
-- [ ] CHK019 Are the features this one builds on named, with what each contributes? [Dependency, Spec §Assumptions]
-- [ ] CHK020 Is the remaining loss (an edit refused in its own turn) named openly, with the feature that ends it? [Assumption, Spec §Edge Cases, Assumptions]
+- [x] CHK019 Are the features this one builds on named, with what each contributes? [Dependency, Spec §Assumptions] (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md)
+- [x] CHK020 Is the remaining loss (an edit refused in its own turn) named openly, with the feature that ends it? [Assumption, Spec §Edge Cases, Assumptions] (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md)
 
 ## Public pages
 
-- [ ] CHK021 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-001..FR-004]
+- [ ] CHK021 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-001..FR-004] (wrong, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md: professional.md:160-161 "stays and is saved next" is untrue when another version was stored meanwhile (FR-003), and :173; correction in HH)
 
 ## Notes
 
