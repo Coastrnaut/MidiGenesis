@@ -1383,7 +1383,7 @@ Result<Composition> withoutMutedTracks(const Composition& song) {
 }
 
 // MG-4195: the muted parts named for the output; the written files do not change.
-std::vector<std::string> mutedPartLines(const Composition& song, bool leftOut) {
+std::vector<std::string> mutedPartLines(const Composition& song, bool leftOut, bool optionHint) {
     std::vector<std::string> out;
     for (std::size_t i = 0; i < song.tracks.size(); ++i) {
         const Track& t = song.tracks[i];
@@ -1392,7 +1392,7 @@ std::vector<std::string> mutedPartLines(const Composition& song, bool leftOut) {
         const std::string count = n == 0 ? "no notes" : n == 1 ? "1 note" : std::to_string(n) + " notes";
         std::string line = "track " + std::to_string(i + 1) + " '" + (t.name.empty() ? roleName(t.role) : t.name) + "' is muted in the song ";
         if (leftOut) line += "and is left out of the MIDI files (" + count + ")";
-        else line += "but is in the MIDI files with " + (n == 0 ? count : "its " + count + ", so it plays there") + " (--exclude-muted leaves it out)";
+        else line += "but is in the MIDI files with " + (n == 0 ? count : "its " + count + ", so it plays there") + (optionHint ? " (--exclude-muted leaves it out)" : "");
         out.push_back(std::move(line));
     }
     return out;

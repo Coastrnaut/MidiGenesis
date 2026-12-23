@@ -1389,6 +1389,8 @@ int cmdExportPlanned(const Args& a) {
     }
     for (const auto& line : routingLines) std::cout << line << "\n";
     for (const auto& line : exporter::plannedExportReportLines(planned.value())) std::cout << line << "\n";
+    // MG-4195: each muted part is in the MIDI file; named without the hint to --exclude-muted, which --out refuses.
+    for (const auto& l : exporter::mutedPartLines(song, false, false)) std::cout << "muted_part: " << l << "\n";
     for (const auto& f : planned.value().files) std::cout << "wrote " << f.name << " sha256=" << f.sha256 << "\n";
     return 0;
 }
