@@ -110,3 +110,63 @@ ones were made precise as proposed. No line was added or removed in either paper
 
 The six statements that hold at their commit but no longer on main stay as they are: both papers say which commit they describe.
 What the section "What was not read" names is still open, so RP-735 stays open for that part.
+
+## Third part (2026-12-23)
+
+This part takes up what "What was not read" names: four rows of Table T2, the counts that the source shows, and statements about behaviour that name
+no code. Same method and same verdicts as above; no program was run and nothing was built. The papers were not edited. Script and list are in
+`runs-55/` (`counts.py`, `checked.tsv`) of the research scratch folder. The counting script first got a planted text with one entry, one entry in a
+comment and a group of two; it gave 1 and 2, as planted.
+
+**34 statements were checked: 26 are right, 7 are wrong and 1 is unclear.** No wrong statement changes a measured number.
+
+### Wrong statements
+
+"T" is `technical-report.md`, "M" is `manuscript.md`. The commit is the pin `f30c9b8d` unless the row names another one.
+
+| No. | Where | What the paper says | What the code shows | Proposed text |
+|---|---|---|---|---|
+| W9 | M250, T342-344 | "Every front end acts on one durable song workspace"; T names the command line, the studio, the workspace command line and the MCP server | Only the workspace command line always does. `midigenesis` reads and writes project files (`src/cli/main.cpp:158`, `:519`; `src/cli/mgl_cli.cpp:295`, `:415`). The studio opens a workspace from its start screen, its quick start or `--workspace` (`src/gui/start_screen.cpp:287`; `quick_start_wizard.cpp:278`; `main.cpp:33`), but it can also hold a song without one and then saves a project file (`document.cpp:442-450`). The MCP server opens projects read-only into session memory and writes nothing to disk (`include/midigenesis/mcp/workspace.h:4-7`; `src/mcp/main.cpp:172-178`) | "The workspace command line, and the studio when a workspace is open, act on one durable song workspace, which is then the single authority for the score. The `midigenesis` command line works on project files, and the MCP server on read-only copies in memory." |
+| W10 | M76, T2058 | One workspace is designed to guard "every change"; "Every change goes through one revisioned workspace" | Same cause as W9: `midigenesis mgl patch` changes a project file without the workspace (`mgl_cli.cpp:415`) | M: "one revisioned workspace is designed to guard the changes made in it". T: "Changes made in a workspace are revisioned and checked." |
+| W11 | M1580-1581 | The validator rejects plans with syntax, name or range errors "and checks nothing more" | It checks more. It also rejects contradictions, such as two tempos at one place (`src/mgl/semantic.cpp:117`), cycles (`:357`, `:369`), parameters without an engine (`:249`) and a cadence goal that the chords do not meet (`src/mgl/harmony.cpp:244`). M1584 itself counts "2 other checks" | "... with syntax, name or range errors and some contradictions inside the plan; it does not check musical quality or the brief" |
+| W12 | T391-392 | Cadence goals are validated "against a harmony's last two chords" | The two chords are the last ones up to the bar of the goal, not of the harmony. They are compared only when both are roman numerals; with chord symbols such as `G` and `C` the goal is skipped without a message (`harmony.cpp:236-240`) | "Cadence goals are only validated, against the last two chords up to the goal's bar, and only when both are roman numerals." |
+| W13 | M1790-1794 | "On the pinned and the RC1 build": after re-import every section has the default energy, so the energy-fit metric gives 0.5 instead of unknown | True for RC1, which makes sections from the markers (`src/midi/smf.cpp:514`, `:623` at `3190b5597`). The pinned build skips the markers and makes no sections (`smf.cpp:401`), and with fewer than three sections the metric is unknown (`src/analysis/analysis.cpp:419`) | "On the RC1 build every section then has the default planned energy, so ... On the pinned build a re-imported file has no sections, and the metric is unknown." |
+| W14 | T688 | "the exported MIDI bends each note to it" (MG-1424, on main) | Drum notes are left alone (`src/midi/tuning_table.cpp:109`). A note that finds no free channel keeps the bend its channel has, and the export report counts it (`:308-313`). Compiling a plan that needs more than 15 melodic channels is refused (`src/mgl/compiler.cpp:263-266`) | "the exported MIDI bends each pitched note to it, as far as the 15 melodic channels reach". Name the commit too: on main since 1882d9f309 (2026-12-21) |
+| W15 | M1758-1759 | A later build "can write a tuning table into the MIDI file" | It writes pitch bends and a bend range, no table (`tuning_table.cpp:200-203`, `:294-320`). The table stays in the song's metadata (`compiler.cpp:262`) | "a later build can bend the notes of the MIDI file to a named tuning" |
+
+### Unclear statement
+
+| No. | Where | What the paper says | What was seen | Proposed text |
+|---|---|---|---|---|
+| U5 | M2314 | The program "sends nothing until the person consents" | Opening the AI settings asks 127.0.0.1 for its list of models (`src/gui/ai_settings_page.cpp:308-315`). This stays on the computer and carries no music; the code calls it the person's request. A plain start makes no connection (`include/midigenesis/qt/local_detect.h:9-12`, read as a comment) | "sends nothing to another computer until the person consents" |
+
+### Table T2: the four rows
+
+- **Grammar: right.** The contract names 32 of the 53 keywords, `docs/mgl/grammar.md` at a68a277c names all 53, and the model reference lacks BPM, CLEAR,
+  LOCK and TENSION at a68a277c and none at c68c9b4d. The check was for the words, not for the quality of their description.
+- **Revision loop: right.** 184cb886 changes comments and pages only. At the pin only a test tool starts the workflow (`tests/tools/real_validation.cpp:1446`).
+- **Line endings: right.** The stored bytes at abe6b4e4 give the recorded hashes for 20 of 20 fixtures and 10 of 12 scripts. The other two scripts
+  (`x12_analyze.py`, `posthoc_x3_levels.py`) and `briefs.json` match only after conversion to CRLF, as the row says. A real clone was not made.
+- **Tuning: one part wrong**, see W14.
+
+### Counts
+
+| Count | Read from the source | Result |
+|---|---|---|
+| 52 genre profiles | 10 in `song.cpp` and 42 in `genre_profiles.cpp`, all names different | right |
+| 126 constructs = 101 + 9 + 16 | `coverage.cpp`: 73 single entries, 40 in groups, 13 track roles | right |
+| 110 counted as realised | 101 + 9 | right |
+| 32 of 53 keywords | `lexer.cpp:16-22` and the MG-149 contract | right |
+| 20 roles | `role.cpp:92-225` | right |
+| 5 of 7 lead engines | At 78cd3859a the five place a motif by scale steps, and their chord option is off by default (`melody.cpp:55-56`, `:238`). "Largely" rests on the sweep's numbers | right for the default setting |
+
+These need a running program or its listing and were not checked: 292 strategies, 110 metrics, 66 mutation operators, 5 crossover kinds, 108 arrangement
+templates, 70 MCP tools, and the numbers of registered tests (78, 13, 5).
+
+### What was not read in this part
+
+- In the manuscript, the abstract, Sections 1, 7, 8 and 9, the reproducibility statement and the ethics section were read once for statements about our program. Only those in
+  `checked.tsv` were compared with code. Statements that rest on run records (counts, costs, orders, key switches) were not checked, and Section 8.3 only for item 11.
+  Section 7 was read except for the tables it points to; the manuscript has no section called conclusion. Section 10 was not read.
+- In the technical report only Table T2, the count tables, T336-350 and the conclusion (Section 9.5) were read. Its Sections 9.1 to 9.4 were not.
+- The parser's silent genre fallback, the refusal of cut role answers and the retry rule were not opened again.
