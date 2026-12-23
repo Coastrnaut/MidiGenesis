@@ -189,20 +189,6 @@ std::string ApiVerbRoute::stopReason() const {
     return stopReason_;
 }
 
-// MG-3939: the reply was paid for, so its text is on disk before the panel, the budget or the records can fail over it. It lies
-// outside the song folder (no portable archive holds it). A failed write only leaves replyFile empty.
-void ApiVerbRoute::saveReply(const std::string& projectId, SendOutcome& out) const {
-    if (out.reply.empty()) return;
-    const fs::path file = projectDir(projectId) / "replies" / (out.callRecordId + ".txt");
-    std::error_code ec;
-    fs::create_directories(file.parent_path(), ec);
-    const std::string kept = redactText(out.reply, PrivacyPolicy{});
-    const std::string name = pathToUtf8(file);
-    if (!writeTextAtomic(name, kept, false).ok()) return;
-    out.replyFile = name;
-    out.replyFileComplete = kept == out.reply;
-}
-
 void ApiVerbRoute::cancel() {
     cancelled_ = true;
     provider_->cancel();
@@ -300,8 +286,7 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
     out.callRecordId = id;
     out.providerCalled = true;
     const StructuredResponse r = provider_->send(requestFor(o_, text));  // exactly one call; never repeated here
-    out.reply = r.text;
-    saveReply(projectId, out);
+    out.reply = r.text;  // MG-3939: shown in the window, never stored by this route
     out.usage = r.usage;
     SettleOutcome settle = SettleOutcome::Uncertain;
     std::int64_t charge = 0;

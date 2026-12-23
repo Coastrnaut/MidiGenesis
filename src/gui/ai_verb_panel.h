@@ -52,6 +52,7 @@ public:
     void setReplyQuestionRunner(ReplyQuestionRunner runner) { replyQuestion_ = std::move(runner); }
     // True when nothing would be lost, or the person agrees to lose it. Asked before the next send and before the window closes.
     bool mayLoseReply();
+    bool mayLoseVerbReply();  // the same for this panel's own reply only (before its next send)
     // The last reply was not used after all (the new song could not be stored): keeps it and returns the text that says where.
     QString keepLastReply();
     bool hasKeptReply() const { return kept_.has_value(); }
@@ -109,6 +110,7 @@ private:
         QString text;
         QString file;           // "" when none
         bool complete = false;  // the file equals the text
+        bool onlyHere = false;  // MG-3939: the route stores no text (Claude API): this window holds the only copy
     };
     void notUsed(const QString& reason);  // the status is `reason` and where the kept reply is
     void deleteKeptReply();

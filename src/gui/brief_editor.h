@@ -119,6 +119,10 @@ public:
     QPushButton* applyButton() const { return apply_; }
     QPushButton* sendButton() const { return send_; }
     QPushButton* replyFolderButton() const { return openReplyFolder_; }
+    // MG-3939: an unused reply that no route stored is shown in the result and held only by this window.
+    bool holdsUnsavedReply() const { return unusedHere_; }
+    // Asked before the next send would drop such a reply; false = nothing is sent. Unset: nothing is asked.
+    void setMayLoseReply(std::function<bool()> ask) { mayLoseReply_ = std::move(ask); }
     const orch::sentence::Run* run() const { return run_.get(); }
     bool offlineResult() const { return offline_.has_value(); }
 
@@ -138,10 +142,14 @@ private:
     struct SavedReply {
         QString file;
         bool complete = false;  // the file equals the reply; otherwise private parts were removed
+        QString text;           // MG-3939: the reply itself, shown when the route stores none (onlyHere)
+        bool onlyHere = false;  // the route stores no text by itself (Claude API): this window holds the only copy
     };
     void noteUnusedReplies(const QString& reason, QStringList lines = {});
     void openReplyFolder();
     std::vector<SavedReply> replies_;
+    std::function<bool()> mayLoseReply_;
+    bool unusedHere_ = false;  // MG-3939: an unused reply is shown below and only this window holds it
     QString replyFolder_;
     std::function<bool(const QString&)> openFolder_;
 

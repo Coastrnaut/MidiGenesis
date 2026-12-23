@@ -61,8 +61,7 @@ struct SendOutcome {
     bool ok = false;
     bool cancelled = false;
     std::string reply;  // also set when the call failed but text arrived
-    // MG-3939: the text of the reply on disk, redacted as transcripts are, written before anything checks it (UTF-8 path; "" when
-    // there is none). Complete: the file equals `reply` byte for byte.
+    // MG-3939, MG-4260 FR-010: this route stores no text, so both stay empty; the window keeps the reply and the person saves it.
     std::string replyFile;
     bool replyFileComplete = false;
     std::string outcome;      // ok | failed | cancelled | spend_refused | refused (nothing sent)
@@ -120,7 +119,6 @@ private:
     ApiVerbRoute(std::shared_ptr<ModelProvider> p, Options o) : provider_(std::move(p)), o_(std::move(o)) {}
     std::filesystem::path projectDir(const std::string& projectId) const;
     std::int64_t nextCallNumber() const;
-    void saveReply(const std::string& projectId, SendOutcome& out) const;  // MG-3939
 
     std::shared_ptr<ModelProvider> provider_;
     Options o_;

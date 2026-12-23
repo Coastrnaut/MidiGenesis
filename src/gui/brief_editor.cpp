@@ -678,7 +678,7 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
         }
         const VerbSendResult r = future.result();
         const bool arrived = !r.reply.empty() || !r.replyFile.empty() || r.unusedReply;
-        if (self && arrived) self->replies_.push_back({q(r.replyFile), r.replyFileComplete});  // MG-4046
+        if (self && arrived) self->replies_.push_back({q(r.replyFile), r.replyFileComplete, q(r.reply), r.onlyHere});  // MG-4046, MG-3939
         if (r.cancelled || cancelled) return {cp::DispatchStatus::Cancelled, {}};
         if (!r.ok) return {cp::DispatchStatus::Failed, r.failureText};
         return {cp::DispatchStatus::Ok, r.reply};
@@ -695,6 +695,11 @@ bool ProofEPanel::confirmSend() {
     const std::optional<br::Brief> approved = pendingBrief_;
     const std::string sentence = pendingSentence_;
     const se::Transport dispatch = dispatcher(sentence);
+    if (unusedHere_ && mayLoseReply_ && !mayLoseReply_()) {  // MG-3939: the shown reply would be lost
+        setStatus(tr("Nothing was sent. The earlier reply is kept below."));
+        return false;
+    }
+    unusedHere_ = false;
     clearPreview();
     replies_.clear();
     replyFolder_.clear();
@@ -814,7 +819,13 @@ void ProofEPanel::noteUnusedReplies(const QString& reason, QStringList lines) {
         const bool there = !replies_[i].file.isEmpty() && file.isFile();
         if (there) replyFolder_ = file.absolutePath();
         const QString path = QDir::toNativeSeparators(replies_[i].file);
-        last = !there                 ? tr("The reply could not be saved.")
+        const bool here = !there && replies_[i].onlyHere && !replies_[i].text.isEmpty();  // MG-3939: shown below, kept nowhere else
+        if (here) {
+            unusedHere_ = true;
+            lines << tr("The reply:") << replies_[i].text;
+        }
+        last = here                   ? tr("The reply is only in this window, below. If the window closes, the program stops or the power fails, it is lost.")
+               : !there               ? tr("The reply could not be saved.")
                : replies_[i].complete ? tr("The reply is saved in %1.").arg(path)
                                       : tr("The reply is saved in %1, with private parts removed.").arg(path);
         if (replies_.size() > 1) lines << tr("Reply %1: %2").arg(i + 1).arg(last);
