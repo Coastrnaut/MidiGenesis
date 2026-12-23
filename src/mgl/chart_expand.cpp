@@ -444,7 +444,10 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
         const auto& l = d_.layers[j];
         if (!l.sections || std::find(l.sections->begin(), l.sections->end(), sec.name) != l.sections->end()) {
             jobs.push_back({0, sec.bars - 1, &l.derive, !own.count(l.derive.to), "L" + std::to_string(j)});
-            if (!jobs.back().go) {  // MG-4187: name the LAYER this section leaves out, and the use that cancels it (MG-4268)
+            // MG-4187: name the LAYER this section leaves out, and the use that cancels it (MG-4268); only when its source lane
+            // plays in the section, since otherwise nothing is lost
+            const bool sourcePlays = std::any_of(placed.begin(), placed.end(), [&](const Placed& x) { return x.lane == l.derive.from; });
+            if (!jobs.back().go && sourcePlays) {
                 std::string who, where;
                 for (const auto& x : placed)
                     if (x.lane == l.derive.to) {

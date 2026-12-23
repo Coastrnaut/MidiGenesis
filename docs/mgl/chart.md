@@ -235,8 +235,9 @@ When two directives act on the same notes, these rules decide:
    3. Pattern uses, with their controller events.
    4. Derived lanes (`<lane> from <lane>` lines, in line order).
    5. LAYER lines (in header order). A LAYER is skipped in a section where a pattern use already placed notes on its
-      target lane; the check names each such section, the LAYER's line and the use that leaves it out (`chart.note.layer_skipped`,
-      MG-4187): one use on the lane, even a short one, leaves the layer out of the whole section. A derived lane or layer can
+      target lane; the check names each such section where the LAYER's source lane plays, the LAYER's line and the use that
+      leaves it out (`chart.note.layer_skipped`, MG-4187): one use on the lane, even a short one, leaves the layer out of the
+      whole section. A derived lane or layer can
       copy the output of one written before it.
    6. Mutes, in line order. They remove notes from steps 3 to 5 but no controller events.
    7. Notes are written to the lanes, with looseness, spread and the marks' bends and controllers.

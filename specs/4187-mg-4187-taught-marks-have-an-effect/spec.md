@@ -125,6 +125,8 @@ accepted and the MIDI is unchanged.
    LAYER's line, the section and the use on the lane (its pattern, line and bars), and says that one use leaves the layer out
    of the whole section.
 2. **Given** the same chart without that pattern, **When** it is checked, **Then** there is no such note and the LAYER plays.
+3. **Given** a section that uses a pattern on the LAYER's target lane but none on its source lane, **When** it is checked,
+   **Then** there is no such note.
 
 ---
 
@@ -184,7 +186,8 @@ the test fails.
   before the `@` is not a note), when an earlier `@` of the pattern differs from 100 by 10 or more (as for lines without `@`),
   naming the last `@` before the first such line. `chart.velocity.not_carried` stays as on main (lines without `@`).
 - **FR-007**: The chart check MUST note each section where a LAYER is left out because a pattern plays on its target lane,
-  naming the LAYER's line, the section and the use that leaves it out (pattern, line, bars).
+  naming the LAYER's line, the section and the use that leaves it out (pattern, line, bars). It gives no note when the LAYER's
+  source lane plays nothing in that section, since then nothing is lost.
 - **FR-012**: No remark of FR-001 to FR-007 MAY count as an unplayed authored control (export summary, `chart lint`); that list
   stays as on main.
 - **FR-008**: No remark of this feature MAY change a note, a controller, the MIDI bytes or the chart's acceptance: every remark is a

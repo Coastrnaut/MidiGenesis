@@ -362,6 +362,15 @@ MG_TEST_MAIN_ARGS(chart_marks_check, int argc, char** argv) {
     }
     if (mode == "taught") {
         CK(taughtFails({}, true) == 0);
+        // reader V 4187-8: a LAYER whose source lane is silent in the section loses nothing, so it gets no note; with the
+        // source lane playing, the same section gets it
+        const std::string busy = "PAT alto SAX\nM E4 16\n";
+        const std::string layer = "LAYER SAX from TPT up=-12\n";
+        const ChartCheck silent = checkChart(song(busy + "SECTION \"A\" bars=1\n1 alto\n", "4/4", "50", layer), Dialect::Funk);
+        CK(silent.accepted && !hasCode(silent.findings, "chart.note.layer_skipped"));
+        const ChartCheck plays =
+            checkChart(song("PAT horn TPT\nM C5 4 E5 4 G5 8\n" + busy + "SECTION \"A\" bars=1\n1 horn, alto\n", "4/4", "50", layer), Dialect::Funk);
+        CK(plays.accepted && hasCode(plays.findings, "chart.note.layer_skipped"));
         std::printf("chart_marks_check taught: %zu rows, each changes the MIDI or has its remark\nchart_marks_check taught: OK\n",
                     taughtRows().size());
         return 0;
