@@ -22,7 +22,7 @@ std::string lower(std::string_view s) {
 
 bool has(const std::string& text, std::string_view words) { return text.find(words) != std::string::npos; }
 
-// "claude-fable-5-2" gives fable; "" when the name has no such word.
+// a model name with "fable" in it gives fable; "" when the name has no such word.
 std::string modelFamily(std::string_view model) {
     const std::string m = lower(model);
     std::string word;

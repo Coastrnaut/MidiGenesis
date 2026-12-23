@@ -179,6 +179,9 @@ public:
     // or marked untrusted (<file>.invalid, honoured for 300 s), so no lane sends on the older reading it holds.
     std::optional<mg::ai::UsageReading> shareReplyReading(const std::string& rawStream);
     void setUsageShareFolder(const QString& dir) { shareDir_ = dir; }
+    // Test seam (MG-3908 FR-003): the environment whose API-key variable names are checked when no program is found;
+    // default: this process. Names only; no value is read.
+    void setNoProgramEnvironmentSource(std::function<mg::ai::EnvMap()> f) { noProgramEnv_ = std::move(f); }
     void setUsageFailureHoldSeconds(int s) { holdSeconds_ = s; }  // test seam (default kUsageFailureHoldSeconds)
     // MG-3929: takes the login's failed-read number now as this run's start (readUsage() does so at its first look);
     // a run is charged one try for each failed read of the login after it.
@@ -233,6 +236,7 @@ private:
     bool keepRawUsage_ = false;          // MG-3773
     std::string lastUsageRawFile_;       // MG-3773
     std::int64_t nextUsageReadDue_ = 0;  // MG-3910
+    std::function<mg::ai::EnvMap()> noProgramEnv_;  // test seam, see setNoProgramEnvironmentSource
     std::atomic<bool> sending_{false};
     std::mutex m_;
     std::shared_ptr<mg::ai::ModelProvider> current_;

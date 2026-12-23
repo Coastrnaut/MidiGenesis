@@ -992,9 +992,9 @@ private slots:
         Rig r;
         r.open("usage_ok.txt");
         r.route->setProgram(std::nullopt);
-        qputenv("ANTHROPIC_API_KEY", "planted-not-a-key");
+        // The planted name goes into the route's environment seam, never into this process's environment.
+        r.route->setNoProgramEnvironmentSource([] { return EnvMap{{"ANTHROPIC_API_KEY", "planted-not-a-key"}}; });
         auto u = r.route->readUsage();
-        qunsetenv("ANTHROPIC_API_KEY");
         QVERIFY(!u.ok());
         const QJsonObject line = QJsonDocument::fromJson(r.logLines().last().toUtf8()).object();
         QCOMPARE(line.value("auth_mode").toString(), QString("api_key_set"));
