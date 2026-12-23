@@ -41,6 +41,12 @@ capitals, command, link or quote is missing from its line, when a line is missin
 lists everything that was added. The test uses made-up text: eight planted changes were all reported, and two
 unchanged or reworded texts gave no alarm.
 
+**Change of 20:15 EST, after five documents.** While the literature note was edited, a wrong line number filled some blank
+lines, and the script did not report that part. It now stops when a blank line is filled or a text line is emptied, and two more
+planted changes test this. New sha256: compare.py 74e361872aaf025abab16c3b0923be6ff7e23a376588d1f44f02f80125473c0a,
+try_compare.py c630247cd308141e91b97c27833c2788ab2e09bc46172e49be38eb3fdee1ca97. All documents were compared again with
+the new version, the first five included. No committed text had this fault.
+
 ## Documents and order
 
 Target list: the 22 living documents of rulings section 211, named in
@@ -61,3 +67,55 @@ Target list: the 22 living documents of rulings section 211, named in
 | - | docs/lab/macos.md | left: the message channel to the Mac session, a dated log |
 | - | docs/lab/research-review-audit/x06-research-closeout-checklist.md | left: dated closeout record |
 | - | docs/lab/design/orchestration.md | does not exist yet |
+
+## Result (2026-12-22, 20:23 EST)
+
+Ten documents were changed. "Long" is the number of sentences over 30 words in running text, protected parts included.
+
+| Document | Lines changed | Protected lines | Long, before and after | Numbers, ids, commands, links lost | State |
+|---|---:|---|---|---:|---|
+| docs/lab/README.md | 38 of 123 | none | 8, 0 | 0 | done, second reader owed |
+| docs/lab/paper/README.md | 21 of 293 | 115-293 | 10, 8 (all 8 protected) | 0 | done, second reader owed |
+| docs/lab/songwriter-guide.md | 53 of 317 | 161-317 | 12, 8 (one of 31 words is not protected, line 38) | 0 | done, second reader owed |
+| docs/lab/engine-cookbook.md | 18 of 218 | 49-218 (tables) | 3, 0 | 0 | done, second reader owed |
+| docs/lab/production-strategy.md | 33 of 164 | none | 0, 0 | 0 | done, second reader owed |
+| docs/lab/literature-llm-composition.md | 64 of 372 | none | 16, 1 | 0 | done, second reader owed |
+| docs/lab/history-words/README.md | 2 of 13 | none | 0, 0 | 0 | done, second reader owed |
+| docs/lab/process/speckit.md | 12 of 40 | none | 3, 0 | 0 | done, second reader owed |
+| docs/lab/paper/argument-map.md | 29 of 187 | 16-30 (thesis text), 69-140 (edge tables and change notes) | 15, 8 | 0 | partial: claim table not reworded |
+| docs/lab/paper/experiments.md | 23 of 1423 | 169-1423 | 52, 51 | 0 | partial: sections 1 to 3 and a list of terms only |
+
+Every number or id that was added is a pointer or an example, never a result: C13, E39 and MG-776 as examples of short forms,
+C01 and C20 for "the claims C01 to C20", "section 3", and the folder name `songs2`. The term lists at the end of eight
+documents are new text. All 153 relative links and their heading anchors in the changed documents exist. No search pattern was
+found that a reader must understand; names such as `af_*` are now explained in words.
+
+**Hashes.** The sha256 and git hashes of every earlier version of the 19 candidate documents (for macos.md the last three)
+were looked for in the tracked files, closed folders left out. They occur only in dated inventories, read receipts and notes about a named
+commit. No live check that needs the present bytes of a changed document was found.
+
+## Left alone, and why
+
+| Document | Reason |
+|---|---|
+| manuscript.md, technical-report.md | left out by the brief |
+| SOURCES.md | written by a script; a hand edit would be lost |
+| docs/lab/macos.md | dated log and message channel to the Mac session |
+| docs/lab/agents/README.md | dated state of 2026-12-08 with standing rules for sessions; wording belongs to the leads |
+| docs/lab/paper/protocol.md | fixed method text that was applied as written; not sure, so left |
+| docs/lab/research-review.md | advisory review of 2026-12-07; a reviewer's text is a record |
+| x06-research-closeout-checklist.md | dated closeout record |
+| candidate-studies.md, findings-backlog.md, reviews.md | long lists of records with commit pins (51,000 words); no safe pass in the time left |
+| signed closeout record and copied parts in changed documents | they say that they hold signed or unchanged text |
+
+## What a second reader should check
+
+1. The new explanations. The script cannot tell whether an explanation is right. Start with the term lists of
+   `paper/README.md` (family, MDE, null, contrary, block) and `experiments.md` (p, McNemar b and c, rho).
+2. Lines where one sentence became two: `songwriter-guide.md` 38-40, 58-59, 82-83, 94-96, 124-127, 148-153;
+   `argument-map.md` 44-67; `literature-llm-composition.md` 22-38, 103-112, 151-152, 277-279.
+3. `docs/lab/README.md` lines 52 to 77 against `src/generators/discovery_lab.cpp`, above all the sentence on Pareto fronts.
+4. Whether a newcomer can now follow `paper/README.md` lines 1 to 113 without asking (review form, part A).
+
+Not checked: nobody other than the writer has read the new text, so RP-224 stays open. The documents and governance tests were not run.
+A shared glossary (MG-1169) would replace the eight separate term lists of the same words.
