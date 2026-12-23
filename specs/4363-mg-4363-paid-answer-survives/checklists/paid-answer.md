@@ -49,6 +49,7 @@ once and no resend, exit codes, output format, the `--out` pre-check, a failed s
 
 - [ ] CHK022 Can SC-001 be measured objectively (every write swept, with the count of runs that ended after the send reported)? [Measurability, Spec §SC-001]
 - [ ] CHK023 Does each user story name its independent test, and does each FR map to a test mode with a planted fault? [Traceability, Spec §User Stories]
+- [ ] CHK024 - Which public page names this behaviour, and does it change with this feature? [Completeness, Gap]
 
 ## Notes
 
