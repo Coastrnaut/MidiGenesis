@@ -8,7 +8,8 @@ One Qt-free helper in the workspace library turns a damaged object's hash into w
 (commit sequence number, id, commit date, its names), the damaged part and the number of versions. Four places append those
 words to the message they already show, keeping code, exit value and the existing text: `midigenesis_ws` refusals
 (`refuse()`), the `validate` and `health` problem lines, the studio command core (`studio_core.cpp` `fail`, the path of
-the `studio` command and the MCP studio tools on a stored song), and the studio window's song open
+the `studio` command on a stored song), the MCP song tools of `midigenesis_ws_mcp --workspace DIR`, the answer of
+`midigenesis_ws command`, and the studio window's song open
 (`StudioDocument` attach errors, shown by the start screen and the status bar).
 
 ## Technical Context
@@ -50,13 +51,15 @@ src/cli/studio/studio_core.cpp                      # fail(): append when a proj
 src/gui/document.cpp                                # attachWorkspace: append on damage errors after the store opens
 tests/core_standalone/damage_context_check.cpp      # core.damage_context (backlog.mg_4114.ac02_newest_and_count)
 tests/cli/ws_provider/test_mg4114_damage_cli.cpp    # backlog.mg_4114.ac01_command_line, ac03_codes_and_exits,
-                                                    # ac01_studio_command (MCP studio tools path)
+                                                    # ac01_studio_command (the `studio` command), ac01_mcp (the real
+                                                    # midigenesis_ws_mcp server), fr001_command_route
+src/mcp/tools/song_workspace_tools.cpp              # the song tools' error replies carry the words
 tests/gui/test_damage_names_version.cpp             # backlog.mg_4114.ac01_studio_window
 docs/cli/README.md                                  # validate/health and refusal wording
 ```
 
-**Structure Decision**: the helper sits beside the store in mg_core so the CLI, the studio command core (shared with the
-MCP studio tools) and the studio window call the same function and print the same words.
+**Structure Decision**: the helper sits beside the store in mg_core so the CLI, the studio command core, the MCP song
+tools and the studio window call the same function and print the same words.
 
 ## Complexity Tracking
 

@@ -44,3 +44,9 @@ MVP is US1 on the command line (T001-T005, T008); then the studio command, the w
 ## Phase 6: Convergence
 
 - [X] T014 tests/core_standalone/damage_context_check.cpp: a version without a name, the only one using the damaged music, gives "version #N (rev_...) of <date> UTC, its music" with no name part and no count, per the edge case "A version without a name: no name part; never an invented label" (partial)
+
+## Phase 7: Second reading (2026-12-23, round3-read-i2.md)
+
+- [ ] T015 tests/cli/ws_provider/test_mg4114_damage_cli.cpp slot mcpServerNamesVersion (backlog.mg_4114.ac01_mcp): the real `midigenesis_ws_mcp --workspace DIR` on the planted song, song.read refused with the code, the hash and the words; the words added in src/mcp/tools/song_workspace_tools.cpp (named); planted-4114-mcp-hash-only.patch makes it fail, per AC-1 (MCP) and FR-001
+- [ ] T016 tests/cli/ws_provider/test_mg4114_damage_cli.cpp slot commandRouteNamesVersion (backlog.mg_4114.fr001_command_route): `midigenesis_ws command` with snapshot.read on the planted song answers with the words; src/cli_ws/ws_cli.cpp cmdCommand adds them; `album` sets the song folder so its refusals add them too (album records are events, so no album command today reads a stored object that can be damaged: by reading), per FR-001
+- [ ] T017 src/workspace/damage_context.cpp: a version the history names but the store does not hold makes the list incomplete ("the versions using it could not be listed") instead of a possibly false "no version uses it", per the edge case "The versions cannot be listed" and US2 scenario 2

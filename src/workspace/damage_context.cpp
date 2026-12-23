@@ -66,8 +66,7 @@ DamageIndex DamageIndex::build(WorkspaceStore& store) {
         todo.pop_back();
         if (!seen.insert(id.str()).second) continue;
         auto rev = r.revision(id);
-        if (!rev.ok()) return ix;  // the history cannot be read: listed stays false
-        if (!rev.value()) continue;
+        if (!rev.ok() || !rev.value()) return ix;  // the history cannot be read, or a version is missing: listed stays false
         Entry e{*rev.value(), {}};
         for (const auto& n : named)
             if (n.revision.str() == id.str()) e.names.push_back(n.name);

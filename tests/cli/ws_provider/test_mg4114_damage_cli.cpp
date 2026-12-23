@@ -5,6 +5,7 @@
 // using it, its date, name, part and the count. Planted: hash only (no words); these checks fail.
 #include "mg_test_main.h"
 #include <QDir>
+#include <QProcess>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -12,6 +13,7 @@
 #include <QtTest>
 
 #include <atomic>
+#include <map>
 #include <optional>
 #include <sstream>
 #include <string>
@@ -38,9 +40,9 @@ struct Out {
     }
 };
 
-Out runWs(const std::vector<std::string>& args) {
+Out runWs(const std::vector<std::string>& args, const std::string& input = {}) {
     std::ostringstream o, e;
-    std::istringstream in;
+    std::istringstream in(input);
     Out r;
     r.code = wscli::run(args, o, e, in);
     r.out = o.str();
@@ -162,7 +164,7 @@ private slots:
         QVERIFY2(u.err.find("version #") == std::string::npos, u.err.c_str());
     }
 
-    // AC-1 (MCP): the `studio` command on a stored song, whose core the MCP studio tools share.
+    // AC-1: the `studio` command family on a stored song (the command line; the MCP server is mcpServerNamesVersion).
     void studioCommandNamesVersion() {
         QTemporaryDir d;
         const std::string dir = d.filePath("song").toStdString();
@@ -175,6 +177,57 @@ private slots:
         QVERIFY2(er["code"].asString().rfind("ws.blob.", 0) == 0, s.out.c_str());
         QVERIFY2(er["message"].asString().find(m->music) != std::string::npos && er["message"].asString().find("; " + words(*m)) != std::string::npos,
                  s.out.c_str());
+    }
+
+    // FR-001: `midigenesis_ws command` answers with the contract document; a refused read carries the same words.
+    void commandRouteNamesVersion() {
+        QTemporaryDir d;
+        const std::string dir = d.filePath("song").toStdString();
+        const auto m = makeSong(dir);
+        QVERIFY(m);
+        QVERIFY(damageBlob(dir, m->music));
+        const Out r = runWs({"command", dir, "--request", "-"},
+                            R"({"schema":"mg.workspace.command/1","command":"snapshot.read","params":{"branch":"main"}})");
+        QVERIFY2(r.code != 0, r.out.c_str());
+        const Json er = r.json()["error"];
+        QVERIFY2(er["code"].asString().rfind("ws.blob.", 0) == 0, r.out.c_str());
+        QVERIFY2(er["message"].asString().find(m->music) != std::string::npos && er["message"].asString().find("; " + words(*m)) != std::string::npos,
+                 r.out.c_str());
+    }
+
+    // AC-1 (MCP): the real `midigenesis_ws_mcp --workspace DIR` server over its standard input and output: song.read of
+    // the damaged newest version is refused with the code, the hash and the same words. No provider; no network.
+    void mcpServerNamesVersion() {
+#ifndef MG_WS_MCP_EXE
+        QSKIP("midigenesis_ws_mcp is not built");
+#else
+        QTemporaryDir d;
+        const std::string dir = d.filePath("song").toStdString();
+        const auto m = makeSong(dir);
+        QVERIFY(m);
+        QVERIFY(damageBlob(dir, m->music));
+        QProcess p;
+        p.start(QStringLiteral(MG_WS_MCP_EXE), {QStringLiteral("--workspace"), QString::fromStdString(dir)});
+        QVERIFY2(p.waitForStarted(20000), qPrintable(p.errorString()));
+        for (const char* line : {R"({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"t","version":"1"}}})",
+                                 R"({"jsonrpc":"2.0","method":"notifications/initialized"})",
+                                 R"({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"song.read","arguments":{}}})"})
+            p.write(QByteArray(line) + "\n");
+        p.closeWriteChannel();
+        QVERIFY2(p.waitForFinished(60000), qPrintable(p.errorString()));
+        std::map<std::int64_t, Json> replies;
+        for (const QByteArray& line : p.readAllStandardOutput().split('\n')) {
+            auto j = Json::parse(line.trimmed().toStdString());
+            if (j.ok() && j.value().contains("id")) replies[j.value()["id"].asInt()] = j.value();
+        }
+        QVERIFY(replies.count(2));
+        const Json reply = replies[2];
+        QVERIFY2(reply["result"]["isError"].asBool(false), reply.dump().c_str());
+        const Json content = reply["result"]["content"];  // kept alive for the reads below
+        const std::string text = content.asArray().empty() ? std::string() : content.asArray()[0]["text"].asString();
+        QVERIFY2(text.rfind("ws.blob.", 0) == 0, text.c_str());
+        QVERIFY2(text.find(m->music) != std::string::npos && text.find("; " + words(*m)) != std::string::npos, text.c_str());
+#endif
     }
 };
 

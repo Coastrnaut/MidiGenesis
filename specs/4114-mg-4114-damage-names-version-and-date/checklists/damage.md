@@ -25,7 +25,7 @@ Defaults (no interaction): depth Standard, audience reviewer, focus wording and 
 ## Requirement Consistency
 
 - [x] CHK010 - Do spec, data model and contract give the same word shape? [Consistency] (met: Met: spec, data model and contract share the shape "version #N (rev) of DATE UTC, named ..., its PART; n versions use it".)
-- [x] CHK011 - Is the MCP place consistent with how MCP reaches stored songs (in-memory songs vs studio tools)? [Consistency, Research R6] (met: Met after fix: US1 scenario 3 and the clarification now name the MCP studio tools on a stored song, matching research R6.)
+- [x] CHK011 - Is the MCP place consistent with how MCP reaches stored songs (in-memory songs vs studio tools)? [Consistency, Research R6] (met: Met after the 2026-12-23 correction: the clarification, US1 scenario 3, FR-001 and research R6 name the song tools of `midigenesis_ws_mcp --workspace DIR` on its stored song. The first reason given here, the MCP studio tools, was wrong: no MCP server calls the studio command core.)
 - [x] CHK012 - Does FR-003 (append only) agree with the contract's `; <words>` placement? [Consistency, Spec §FR-003] (met: Met: FR-003 appends; contract places the words after "; ".)
 
 ## Acceptance Criteria Quality

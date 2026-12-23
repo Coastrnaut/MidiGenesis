@@ -1896,7 +1896,12 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     target_link_libraries(mg4114_damage_cli PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core Qt6::Sql)
     set_target_properties(mg4114_damage_cli PROPERTIES AUTOMOC ON)
     mg_apply_flags(mg4114_damage_cli)
-    foreach(_dm "ac01_command_line;commandLineNamesVersion" "ac03_codes_and_exits;codesAndExitsKept" "ac01_studio_command;studioCommandNamesVersion")
+    if(TARGET midigenesis_ws_mcp)  # ac01_mcp starts the real MCP server on a stored song
+        target_compile_definitions(mg4114_damage_cli PRIVATE MG_WS_MCP_EXE="$<TARGET_FILE:midigenesis_ws_mcp>")
+        add_dependencies(mg4114_damage_cli midigenesis_ws_mcp)
+    endif()
+    foreach(_dm "ac01_command_line;commandLineNamesVersion" "ac03_codes_and_exits;codesAndExitsKept" "ac01_studio_command;studioCommandNamesVersion"
+                "ac01_mcp;mcpServerNamesVersion" "fr001_command_route;commandRouteNamesVersion")
         list(GET _dm 0 _dm_name)
         list(GET _dm 1 _dm_slot)
         add_test(NAME backlog.mg_4114.${_dm_name} COMMAND mg_qt_tests mg4114_damage_cli ${_dm_slot})

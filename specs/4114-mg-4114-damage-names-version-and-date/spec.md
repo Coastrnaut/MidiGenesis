@@ -22,7 +22,7 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
 - Q: Which version is "the newest" when several use the object? → A: The one with the highest number (latest commit), whatever its branch.
 - Q: Which date and which name are shown? → A: The commit date in UTC, written `YYYY-MM-DD HH:MM:SS UTC`; every name the person gave that version, in the order given, quoted; no name part when there is none.
 - Q: When does a version "use" an object? → A: When the object is the version record itself or one of the parts it names (music, plan, intent constraints, locks); the part shown is the one that matches.
-- Q: Which MCP replies carry the words? → A: The MCP studio tools working on a stored song (`--project`), whose error code starts with `ws.blob.` or `ws.envelope.`; MCP's in-memory songs cannot hold stored damage. The reply's code and existing text stay; the words are appended to its message.
+- Q: Which MCP replies carry the words? → A: The song tools of `midigenesis_ws_mcp --workspace DIR`, the MCP server bound to one stored song (song.info, song.read, song.history, song.export, song.propose and the granted merge tools), when the error code starts with `ws.blob.` or `ws.envelope.`. The reply's code and existing text stay; the words are appended to its message. (Corrected 2026-12-23 after the independent reading: this answer first said MCP songs are in memory only and reach stored songs through the studio tools; no MCP server calls the studio command core.)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -40,8 +40,8 @@ named it, and what part is damaged (the music, the plan, the intent constraints,
    "version #N (rev_...) of <date UTC>, named '<name>', its <part>" and the exit stays 5.
 2. **Given** that song, **When** the studio window opens it, **Then** the message shown names the same version,
    date, name and part beside the hash.
-3. **Given** that song, **When** an MCP studio tool (or the `studio` command) works on it with `--project`, **Then** its error keeps its code and adds
-   the same words.
+3. **Given** that song, **When** an MCP client reads it through `midigenesis_ws_mcp --workspace DIR` (or the `studio` command works on it with
+   `--project`), **Then** its error keeps its code and adds the same words.
 
 ### User Story 2 - Several versions share the damaged object (Priority: P2)
 
@@ -65,8 +65,8 @@ named it, and what part is damaged (the music, the plan, the intent constraints,
 ### Functional Requirements
 
 - **FR-001**: Every report of a damaged stored object (codes starting `ws.blob.` or `ws.envelope.` whose message names the
-  object's hash) on the command line (`validate`, `health`, and any command refusal carrying such an error), in the studio
-  window (opening a song) and in MCP (the studio tools on a stored song, which share the `studio` command's core) MUST add, next to the hash, the newest version that uses the object:
+  object's hash) on the command line (`validate`, `health`, any command refusal carrying such an error, including the answer of `midigenesis_ws command` and the `album` commands), in the studio
+  window (opening a song) and in MCP (the song tools of `midigenesis_ws_mcp --workspace DIR` on its stored song) MUST add, next to the hash, the newest version that uses the object:
   its number (place in history, from 1), id, commit date (`YYYY-MM-DD HH:MM:SS UTC`), every name it was given, and the
   damaged part (the version record, or the music, plan, intent constraints or locks it names).
 - **FR-002**: When more than one version uses the object, the message MUST name the newest (highest number) and the number of versions; when

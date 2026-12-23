@@ -1836,6 +1836,7 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
     if (!error.empty()) return refuse(c, {"ws.cli.usage", error}, kExitUsage);
     if (a.positional.size() != 1) return albumUsage(c.err);
     const std::string dir = a.positional[0];
+    c.dir = dir;  // MG-4114: a damage refusal names the version
     const bool write = verb == "set" || verb == "add-track" || (verb == "sequence" && a.has("apply"));
     if (verb != "show" && verb != "set" && verb != "add-track" && verb != "sequence" && verb != "check" && verb != "metrics" && verb != "history" &&
         verb != "export")
@@ -2510,7 +2511,10 @@ int cmdCommand(Ctx& c, const Args& a, std::istream& in) {
     auto svc = WorkspaceService::open(*target);
     if (!svc.ok()) return refuse(c, svc.error());
     // RP-179 C07-R3: a lock is cleared only with --allow-lock-override; the version records the override author of the real driver (MG-1226: person, script or agent session).
-    const Json response = executeCommand(svc.value(), req.value(), Actor::cli(a.has("allow-lock-override"), detectedCliDriver()));
+    Json response = executeCommand(svc.value(), req.value(), Actor::cli(a.has("allow-lock-override"), detectedCliDriver()));
+    if (!response["ok"].asBool() && isDamageCode(response["error"]["code"].asString()))  // MG-4114: the words, as `refuse` adds them
+        response["error"]["message"] =
+            Json(withDamageContext(*store, response["error"]["code"].asString(), response["error"]["message"].asString()));
     c.out << response.dump(1) << "\n";
     if (response["ok"].asBool()) return kExitOk;
     return exitCodeFor(response["error"]["code"].asString());
