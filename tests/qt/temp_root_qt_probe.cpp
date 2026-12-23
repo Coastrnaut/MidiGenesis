@@ -6,6 +6,8 @@
 #include <cstdio>
 #include <cstdlib>
 
+#include "mg_test_main.h"
+
 class TempRootQtProbe : public QObject {
     Q_OBJECT
 private slots:

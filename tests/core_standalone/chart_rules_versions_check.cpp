@@ -165,8 +165,8 @@ std::vector<Made> makeSongs(const fs::path& root) {
     check(early.post.find("chart.mark.short_ignored: ") == std::string::npos, "a check that reads no marks writes no entry: " + early.post);
     if (auto parsed = Json::parse(early.post); parsed.ok() && parsed.value().contains("remarks")) {  // as filed before MG-4188
         Json before = Json::object();
-        for (const auto& [k, v] : parsed.value().asObject())
-            if (k != "remarks") before[k] = v;
+        for (const auto& [name, value] : parsed.value().asObject())
+            if (name != "remarks") before[name] = value;
         early.post = before.dump(1) + "\n";
     }
     out.push_back(early);
