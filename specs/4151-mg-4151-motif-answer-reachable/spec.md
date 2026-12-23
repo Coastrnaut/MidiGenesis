@@ -14,6 +14,18 @@ for a chosen track and bars, with the left-key warning for C, F, B in C major fi
 Fault confirmed at fb5dd0b012 (not cured by batch P): the motif answer and its relation report are reached by tests only
 (`git grep` finds no caller outside src/generators/motif_develop.cpp and tests).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: What happens to notes already in the answer bars? → A: Unlocked notes of the part that start there are replaced by
+  the answer (the library's placement); locked ones refuse the answer (FR-004).
+- Q: Which exit codes do refusals use? → A: The ones of `studio part alternatives`: bad input and empty bars exit as
+  validation (`studio.validation.motif`), locks as `ws.service.locked`; nothing is written in either case.
+- Q: Is the warning a refusal? → A: No: a warning only; the proposal is still stored.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Answer a motif from the command line (Priority: P1)
