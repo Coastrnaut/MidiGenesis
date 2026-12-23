@@ -8,7 +8,8 @@
 
 **A box is ticked only from a log; the log's name stands beside it.**
 
-**T010 to T014 are not started before the owner's yes; its date and words are then written into contracts/comments.md.**
+**T010 to T014 change what is sent. They wait for the owner's yes to both: the sentence, and the rule that comments go out of all three actions. The
+date and the words of the yes are then written into contracts/comments.md. The rule itself is the lead's decision of 2026-12-23.**
 
 ## Phase 1: Setup
 
@@ -41,15 +42,15 @@
 
 ## Phase 5: User Story 3 - The AI is told what is song and what is a request (P2, part 2)
 
-**Goal**: the approved sentence, and no comments in Ask and Section edit.
+**Goal**: the approved sentence, and no comments in any request.
 
 **Independent Test**: the requests on both connections with a marked comment.
 
-- [ ] T010 [US3] Test `sentence_in_all_three`: exactly once in Ask, Section edit and Global change on both connections, never in Create (FR-007, SC-004), tests/core/test_ai_verbs.cpp, tests/gui/test_api_verb_route.cpp
-- [ ] T011 [US3] Test `no_comment_in_ask_and_section_edit`: the mark is in none of four requests; in Global change it is; line numbers stay; the stored chart is unchanged after **Apply** (FR-008, FR-009, SC-004), tests/core/test_ai_verbs.cpp, tests/gui/test_ai_verbs_gui.cpp
-- [ ] T012 [US3] Test `approved_plan_same_bytes`: a plan approved before runs with the approved texts (FR-003, SC-005), tests/core/test_ai_verbs.cpp
-- [ ] T013 [US3] The sentence and the left-out comments; answers are checked against the stored chart, src/ai/verbs.cpp, src/ai/verb_reply.cpp
-- [ ] T014 [US3] The note says that comments are not sent; the three stored texts renewed, `create.txt` untouched (FR-010), src/gui/ai_verb_panel.cpp, tests/fixtures/ai_verbs/expected/
+- [ ] T010 [US3] **Waits for the owner's yes to the sentence and the rule.** Test `sentence_in_all_three`: exactly once in Ask, Section edit and Global change on both connections, never in Create (FR-007, SC-004), tests/core/test_ai_verbs.cpp, tests/gui/test_api_verb_route.cpp
+- [ ] T011 [US3] **Waits for the owner's yes to the sentence and the rule.** Test `no_comment_in_any_request`: the mark is in none of the six requests of three actions on two connections; line numbers stay; the stored chart is unchanged by sending; after **Apply** of a Global change every stored comment is in its place, also with an answer that adds one; other lines: the number lost is shown (FR-004, FR-005, FR-008, FR-009, SC-004), tests/core/test_ai_verbs.cpp, tests/gui/test_ai_verbs_gui.cpp
+- [ ] T012 [US3] **Waits for the owner's yes to the sentence and the rule.** Test `approved_plan_same_bytes`: a plan approved before runs with the approved texts (FR-003, SC-005), tests/core/test_ai_verbs.cpp
+- [ ] T013 [US3] **Waits for the owner's yes to the sentence and the rule.** The sentence and the left-out comments in all three; answers are checked against the stored chart, and T009 puts the stored comments back, src/ai/verbs.cpp, src/ai/verb_reply.cpp
+- [ ] T014 [US3] **Waits for the owner's yes to the sentence and the rule.** The note says for all three that comments are not sent, the warning of FR-002 goes; the three stored texts renewed, `create.txt` untouched (FR-010), src/gui/ai_verb_panel.cpp, tests/fixtures/ai_verbs/expected/
 
 ## Phase 6: Polish
 

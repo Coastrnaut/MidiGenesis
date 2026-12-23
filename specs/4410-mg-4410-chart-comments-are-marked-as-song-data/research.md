@@ -36,6 +36,8 @@ comments aside.
   to the notes of the preview.
 - **Rationale**: a wrong place would be worse than a clear word.
 - **Alternatives considered**: refusing the answer: it is paid for, and the notes may be fine.
+- In part 2 the same step puts the comments back that were never sent; the empty lines in the request keep the lines of code countable. So Global
+  change can go without comments too (the lead, 2026-12-23).
 - Section edit: `copyPatternForPlacement` (`src/workspace/chart_project.cpp:195`) puts a copy behind the old pattern and leaves the old one; a test
   holds this fast.
 
@@ -45,7 +47,8 @@ The provider chain refuses an answer with one of 13 fixed orders (`src/ai/provid
 `src/qt/provider_factory.cpp:39`). The route of the AI verbs gets this chain (`src/gui/ai_connection.cpp:1185`). Claude Code has another way and no
 such check that was found.
 
-- **Decision**: the note asks `injectionMarker` for each comment, only for Global change with the Claude API. The refusal itself stays.
+- **Decision**: the note asks `injectionMarker` for each comment, only for Global change with the Claude API. The refusal itself stays. With part 2 no
+  comment is sent, so this note ends.
 - **Alternatives considered**: refusing before **Send**: the AI might leave the comment out, and the person may know the chart.
 
 ## 6. The note

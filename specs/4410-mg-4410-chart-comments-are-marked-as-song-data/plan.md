@@ -6,8 +6,8 @@
 
 ## Summary
 
-Part 1: the tab counts the comments before **Send**, and the program puts them back after Global change. Part 2, only after the owner's yes: one
-sentence in three requests, and no comments in two of them.
+Part 1: the tab counts the comments before **Send**, and the program puts them back after Global change. Part 2, only after the owner's yes to both:
+one sentence in three requests, and no comments in any of them; the program puts them back after Global change.
 
 ## Technical Context
 
