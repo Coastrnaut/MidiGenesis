@@ -120,6 +120,8 @@ can write it, so it is silent; or another engine wrote it. They want to read tha
   second list.
 - **FR-010**: Without a mistake, a missing song and a warning, every reply, song and file MUST be byte for byte the one of before: new fields are
   absent.
+- **FR-011**: The command page (`docs/cli/README.md`) MUST name the refusal, the new outcome and the new fields, and the generated command
+  catalog MUST list them.
 
 ### Key Entities
 
