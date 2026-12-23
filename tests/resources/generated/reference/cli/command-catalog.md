@@ -20696,7 +20696,7 @@ Parameter schema:
       "type": "boolean"
     },
     "key_recheck": {
-      "description": "MG-4237: estimate-v1 or scale-share-v2 (default; else exit 2 studio.usage.key_recheck). scale-share-v2 keeps a repair, with a warning and a key_check in its re-check step, when only the key estimate left the asked key: the declared key is unchanged (or the asked key) and the share of note time inside the asked scale did not fall. estimate-v1 is the old rule (any flipped estimate breaks brief.key)",
+      "description": "MG-4237: scale-share-v2 or estimate-v1 (the default when absent; any other value is exit 2 studio.usage.key_recheck). scale-share-v2 keeps a repair, with a warning and a key_check in its re-check step, when only the key estimate left the asked key: the declared key is unchanged (or the asked key) and the share of note time inside the asked scale did not fall. estimate-v1 is the old rule (any flipped estimate breaks brief.key)",
       "type": "string"
     },
     "mock_script": {
@@ -20884,7 +20884,7 @@ Parameter schema:
       "type": "boolean"
     },
     "key_recheck": {
-      "description": "MG-4237: estimate-v1 or scale-share-v2 (default; else exit 2 studio.usage.key_recheck): the key rule of every track loop re-check, as studio auto run --key-recheck",
+      "description": "MG-4237: scale-share-v2 or estimate-v1 (the default when absent; any other value is exit 2 studio.usage.key_recheck): the key rule of every track loop re-check, as studio auto run --key-recheck",
       "type": "string"
     },
     "passes": {
@@ -21509,7 +21509,7 @@ Parameter schema:
       "type": "string"
     },
     "key_recheck": {
-      "description": "MG-4237: estimate-v1 or scale-share-v2 (default; else exit 2 studio.usage.key_recheck): the key rule of the brief re-check of each round; scale-share-v2 adds key_check and warnings to a round whose estimate left the asked key",
+      "description": "MG-4237: scale-share-v2 or estimate-v1 (the default when absent; any other value is exit 2 studio.usage.key_recheck): the key rule of the brief re-check of each round; scale-share-v2 adds key_check and warnings to a round whose estimate left the asked key",
       "type": "string"
     },
     "plan": {

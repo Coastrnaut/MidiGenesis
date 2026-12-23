@@ -473,6 +473,8 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
         auto r = loop_->run(sid.value(), lo);
         if (!r.ok()) return Status(r.error());
         out = std::move(r).take();
+        for (const auto& st : out.steps)  // MG-4237: never serialised
+            if (!st.hint.empty()) run.keyHints.push_back(o.album.tracks[i].id + ": " + st.hint);
         return okStatus();
     };
     auto scoreOf = [&](const std::string& branch, const orch::LoopRun& lr) -> std::optional<Composition> {

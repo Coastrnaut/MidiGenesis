@@ -882,6 +882,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
                 const LoopCheck* after = candidate.evaluation.check(c.id);
                 if (!after || !after->satisfied) broken.push_back(c.id);
             }
+            if (broken == std::vector<std::string>{"brief.key"}) s.hint = rc.value().hint;  // MG-4237: never serialised
             if (!broken.empty()) {
                 s.code = kRecheckBrokenCode;
                 for (std::size_t k = 0; k < broken.size(); ++k) s.reason += (k ? "," : "") + broken[k];

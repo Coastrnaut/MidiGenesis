@@ -237,17 +237,29 @@ Result<RecheckResult> recheckBriefConstraints(const analysis::AdherenceTargets& 
             const bool was = fb["pass"].asBool(), is = fa["pass"].asBool();
             s.status = was ? (is ? "kept" : "broken") : (is ? "fixed" : "unsatisfied_before");
             // MG-4237: under scale_share_v2 a flipped estimate alone does not break the key field (FR-002..FR-005).
-            if (s.status == "broken" && s.field == "key" && rule == KeyRecheckRule::ScaleShareV2 && brief.key) {
+            // Under estimate_v1 the field stays broken and nothing recorded changes; when scale_share_v2 would have kept
+            // it, the person is told the option (hint, never serialised; FR-012).
+            if (s.status == "broken" && s.field == "key" && brief.key) {
+                Json keyCheck;
                 std::string warning;
-                if (keepFlippedKey(*brief.key, before, after, out.keyCheck, warning)) {
-                    s.status = "kept_estimate_flipped";
-                    out.warnings.push_back(std::move(warning));
+                const bool keep = keepFlippedKey(*brief.key, before, after, keyCheck, warning);
+                if (rule == KeyRecheckRule::ScaleShareV2) {
+                    out.keyCheck = std::move(keyCheck);
+                    if (keep) {
+                        s.status = "kept_estimate_flipped";
+                        out.warnings.push_back(std::move(warning));
+                    }
+                } else if (keep) {
+                    out.hint = "the edit was refused only because the key estimate left " + keyName(*brief.key) +
+                               ", while the declared key held and the share of note time in the asked scale did not fall; "
+                               "--key-recheck scale-share-v2 keeps such an edit with a warning";
                 }
             }
         }
         if (s.status == "broken") out.broken.push_back(s.field);
         out.fields.push_back(std::move(s));
     }
+    if (out.broken != std::vector<std::string>{"key"}) out.hint.clear();  // MG-4237: only when the key alone broke
     return out;
 }
 

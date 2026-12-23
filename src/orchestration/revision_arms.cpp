@@ -263,7 +263,10 @@ Result<ArmRecord> runArm(RevisionArm arm, const std::string& caseId, const mgl::
                 if (!rc.ok()) round.refusal = "recheck:" + rc.error().code;
                 else {
                     round.recheck = rc.value().toJson();
-                    if (rc.value().refused()) round.refusal = "recheck_broken";
+                    if (rc.value().refused()) {
+                        round.refusal = "recheck_broken";
+                        round.hint = rc.value().hint;  // MG-4237: never serialised
+                    }
                 }
             }
             if (round.refusal.empty() && dist.ok() && dist.value() < bestDistance) {

@@ -1,11 +1,17 @@
 # MG-4237 cli.mg4237_key_flip_auto_run: a flipped key estimate alone does not reject a repair, on the person's way:
 # `studio auto run` with the mock script key_flip/flip.json (mock provider, 0 USD), read back with `studio auto log`.
-#   default            the repair keeps KEY C_MAJOR and every note in C major, the estimate leaves C major: the re-check
-#                      step has reason kept, no code, a warning ending "the edit is kept" and key_check outcome warning
-#   --key-recheck estimate-v1   the same run: the re-check step is orch.recheck.broken naming brief.key (the old rule)
+#   --key-recheck scale-share-v2   the repair keeps KEY C_MAJOR and every note in C major, the estimate leaves C major:
+#                      the re-check step has reason kept, no code, a warning ending "the edit is kept" and key_check
+#                      outcome warning
+#   --key-recheck estimate-v1   the same run: the re-check step is orch.recheck.broken naming brief.key (the old rule),
+#                      and the person's message (the envelope's warnings) names --key-recheck scale-share-v2
+#   no option          the default is estimate-v1 (research and lead 2026-12-22, so E29/E31/E32 scripts are unchanged):
+#                      on two fresh copies, the steps of a run without the option equal those with estimate-v1, byte
+#                      for byte, and no step names the option
 #   --key-recheck maybe         exit 2 studio.usage.key_recheck, and no run 3 is written
-# judge_kept() is the acceptance of the default run. Two planted logs made from the real one must fail it: the warning
-# removed, and the step refused as today's rule does. Inputs: -DWS= -DROOT= -DWORK=
+# judge_kept() is the acceptance of the scale-share-v2 run. Two planted logs made from the real one must fail it: the
+# warning removed, and the step refused as today's rule does. hint_named() is the acceptance of the message; a planted
+# envelope without the warnings must fail it. Inputs: -DWS= -DROOT= -DWORK=
 cmake_minimum_required(VERSION 3.25)
 
 set(_failures 0)
@@ -101,6 +107,34 @@ function(expect_rejected records what)
     endif()
 endfunction()
 
+# The person's message names the option ("" when it holds).
+function(hint_named envelope why_out)
+    set(_why "the warnings do not name --key-recheck scale-share-v2")
+    string(JSON _n ERROR_VARIABLE _e LENGTH "${envelope}" warnings)
+    if(NOT _e AND _n GREATER 0)
+        math(EXPR _last "${_n} - 1")
+        foreach(_i RANGE ${_last})
+            string(JSON _w GET "${envelope}" warnings ${_i})
+            if(_w MATCHES "--key-recheck scale-share-v2" AND _w MATCHES "refused only because the key estimate")
+                set(_why "")
+            endif()
+        endforeach()
+    endif()
+    set(${why_out} "${_why}" PARENT_SCOPE)
+endfunction()
+
+# The step objects of a run's log, one JSON text per line.
+function(steps_of records out)
+    set(_all "")
+    string(JSON _n LENGTH "${records}")
+    math(EXPR _last "${_n} - 1")
+    foreach(_i RANGE ${_last})
+        string(JSON _s GET "${records}" ${_i} step)
+        string(APPEND _all "${_s}\n")
+    endforeach()
+    set(${out} "${_all}" PARENT_SCOPE)
+endfunction()
+
 set(_script "${ROOT}/tests/orchestration/recheck/key_flip/flip.json")
 set(_p "${WORK}/p")
 run(_o _rc import "${ROOT}/tests/fixtures/album/01_ignition.mgl" --into "${_p}" --json)
@@ -108,8 +142,9 @@ if(NOT _rc EQUAL 0)
     message(FATAL_ERROR "import: exit ${_rc}: ${_o}")
 endif()
 
-# ---- run 1: the default rule ----
-run(_o _rc studio auto run --project "${_p}" --provider mock --mock-script "${_script}" --seed 1 --clock 2026-01-01T00:00:00Z --json)
+# ---- run 1: the new rule by name ----
+run(_o _rc studio auto run --project "${_p}" --provider mock --mock-script "${_script}" --seed 1 --clock 2026-01-01T00:00:00Z
+    --key-recheck scale-share-v2 --json)
 if(NOT _rc EQUAL 0)
     fail("default: auto run exit ${_rc}: ${_o}")
 else()
@@ -151,6 +186,15 @@ run(_o _rc studio auto run --project "${_p}" --provider mock --mock-script "${_s
 if(NOT _rc EQUAL 0)
     fail("estimate-v1: auto run exit ${_rc}: ${_o}")
 else()
+    hint_named("${_o}" _why)
+    if(NOT _why STREQUAL "")
+        fail("estimate-v1: ${_why}: ${_o}")
+    endif()
+    string(JSON _planted REMOVE "${_o}" warnings)
+    hint_named("${_planted}" _why)
+    if(_why STREQUAL "")
+        fail("planted envelope without warnings accepted")
+    endif()
     run(_o _rc studio auto log --project "${_p}" --run 2 --json)
     if(NOT _rc EQUAL 0)
         fail("estimate-v1: auto log exit ${_rc}: ${_o}")
@@ -171,6 +215,33 @@ else()
     endif()
 endif()
 
+# ---- no option = estimate-v1, byte for byte (two fresh copies) ----
+foreach(_c none v1)
+    set(_dir "${WORK}/${_c}")
+    run(_o _rc import "${ROOT}/tests/fixtures/album/01_ignition.mgl" --into "${_dir}" --json)
+    set(_opt "")
+    if(_c STREQUAL "v1")
+        set(_opt --key-recheck estimate-v1)
+    endif()
+    run(_o _rc studio auto run --project "${_dir}" --provider mock --mock-script "${_script}" --seed 1 --clock 2026-01-01T00:00:00Z ${_opt} --json)
+    if(NOT _rc EQUAL 0)
+        fail("${_c}: auto run exit ${_rc}: ${_o}")
+    endif()
+    hint_named("${_o}" _why)
+    if(NOT _why STREQUAL "")
+        fail("${_c}: ${_why}")
+    endif()
+    run(_o _rc studio auto log --project "${_dir}" --run 1 --json)
+    string(JSON _records ERROR_VARIABLE _e GET "${_o}" result records)
+    steps_of("${_records}" _steps_${_c})
+endforeach()
+if(_steps_none STREQUAL "" OR NOT _steps_none STREQUAL _steps_v1)
+    fail("a run without --key-recheck differs from --key-recheck estimate-v1:\n${_steps_none}\n---\n${_steps_v1}")
+endif()
+if(_steps_none MATCHES "key_check|key-recheck|scale_share|\"warning\"")
+    fail("a run without --key-recheck records MG-4237 fields: ${_steps_none}")
+endif()
+
 # ---- a bad value is refused before anything is written ----
 run(_o _rc studio auto run --project "${_p}" --provider mock --mock-script "${_script}" --seed 1 --clock 2026-01-01T00:00:00Z
     --key-recheck maybe --json)
@@ -181,6 +252,37 @@ run(_o _rc studio auto log --project "${_p}" --run 3 --json)
 if(_rc EQUAL 0)
     fail("--key-recheck maybe wrote run 3")
 endif()
+
+# ---- studio auto album and studio auto revise take the same option (the core test covers the arm's rule) ----
+set(_a "${WORK}/album")
+run(_o _rc import "${ROOT}/tests/fixtures/r6/main/songs/main-01.mgl" --into "${_a}" --json)
+set(_album studio auto album --project "${_a}" --album-brief "${ROOT}/tests/r6/autonomy/album/albums/clean-4.json" --provider offline
+    --stop "{\"max_iterations\":1}" --seed 1 --clock 2026-01-01T00:00:00Z)
+run(_o _rc ${_album} --key-recheck maybe --json)
+if(NOT _rc EQUAL 2 OR NOT "${_o}${_last_err}" MATCHES "studio\\.usage\\.key_recheck")
+    fail("auto album --key-recheck maybe: exit ${_rc}, want 2 studio.usage.key_recheck: ${_o}${_last_err}")
+endif()
+foreach(_rule estimate-v1 scale-share-v2)
+    run(_o _rc ${_album} --key-recheck ${_rule} --json)
+    if(NOT _rc EQUAL 0)
+        fail("auto album --key-recheck ${_rule}: exit ${_rc}: ${_o}${_last_err}")
+    endif()
+endforeach()
+set(_r "${WORK}/revise")
+run(_o _rc import "${ROOT}/tests/fixtures/r6/main/songs/main-01.mgl" --into "${_r}" --json)
+set(_revise studio auto revise --project "${_r}" --plan "${ROOT}/tests/fixtures/r6/main/songs/main-01.mgl"
+    --constraint "${ROOT}/tests/r6/autonomy/cli/revise/max-pitch.json" --arm resample --rounds 1
+    --brief "${ROOT}/tests/fixtures/r6/main/sidecars/main-01.targets.json" --clock 2026-01-01T00:00:00Z)
+run(_o _rc ${_revise} --key-recheck maybe --json)
+if(NOT _rc EQUAL 2 OR NOT "${_o}${_last_err}" MATCHES "studio\\.usage\\.key_recheck")
+    fail("auto revise --key-recheck maybe: exit ${_rc}, want 2 studio.usage.key_recheck: ${_o}${_last_err}")
+endif()
+foreach(_rule estimate-v1 scale-share-v2)
+    run(_o _rc ${_revise} --key-recheck ${_rule} --json)
+    if(NOT _rc EQUAL 0)
+        fail("auto revise --key-recheck ${_rule}: exit ${_rc}: ${_o}${_last_err}")
+    endif()
+endforeach()
 
 if(_failures GREATER 0)
     message(FATAL_ERROR "mg4237_key_flip_auto_run: ${_failures} failure(s)")
