@@ -478,7 +478,7 @@ void TestMg4318SettingsKeepNewer::modelForTheProviderShown() {
     nothingSentNoKey(s);
 }
 
-// The account another program chose is stored and used after a change of something else.
+// The account and the key file another program chose are stored and used after a change of something else.
 void TestMg4318SettingsKeepNewer::newerAccountUsed() {
     StudioWindow s;
     openStudio(s);
@@ -487,6 +487,17 @@ void TestMg4318SettingsKeepNewer::newerAccountUsed() {
     elsewhere(s, [](qt::ProviderSettings& p) { p.selectedAccount = kBob; });
     toggle(s.w->models(), "providerStreaming");
     QCOMPARE(s.stored().selectedAccount, kBob);
+    QCOMPARE(s.w->models()->activeAccountEmail(), kBob);
+    const QString other = s.d.filePath("other-accounts.txt");
+    {
+        QFile f(other);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write((kBob + "\n" + keyOf(kBob) + "\n").toLatin1());
+    }
+    elsewhere(s, [&](qt::ProviderSettings& p) { p.keyFilePath = other; });
+    toggle(s.w->models(), "providerCachePrompts");
+    QCOMPARE(s.stored().keyFilePath, other);
+    QCOMPARE(int(s.w->models()->accountPool()->size()), 1);
     QCOMPARE(s.w->models()->activeAccountEmail(), kBob);
     nothingSentNoKey(s);
 }
