@@ -36,6 +36,8 @@ No person was asked by this session. Each answer is the careful and reversible d
 - Q: The model was changed in another window after the preview. What is sent? → A: Nothing. The preview showed another model; the person prepares the send again.
 - Q: What if the file cannot be read, or another program holds it, at the moment of a send? → A: Nothing starts. A limit or a consent that is not known is never taken from an old copy.
 - Q: And if a withdrawal cannot be stored? → A: It holds in this window all the same, and the message says that other windows may still send.
+- Q: A withdrawal could not be stored and holds only in this window. The next look at the file still finds the yes. Which counts here? → A: The withdrawal, until it is stored or the person allows it again in this window. The window tries to store it again with each next change.
+- Q: How long does a window wait when another program holds the file? → A: At most 5 seconds; then it refuses. The other one holds it only while it reads and writes.
 - Q: Is the usage hold also asked again directly before each song of a batch? → A: Not here. A batch reads the usage before each song and has another way of ending; the same gap after an update of Claude Code is named for the lead.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -101,7 +103,7 @@ Claude Code has updated itself. The person presses Send; the program asks the ne
 
 - The settings file is missing: Claude Code is not chosen, as today; nothing is sent. The count that this window knows is not lost when the person chooses it again.
 - The settings file is damaged: a send is refused and the file stays as it is.
-- Another program holds the file for longer than a few seconds: a send is refused, a change on the page is not stored, and the page says so.
+- Another program holds the file for longer than 5 seconds: a send is refused, a change on the page is not stored, and the page says so.
 - A program of an older version runs beside the new one: it still writes the whole file. The new one reads what it finds and never lets the count go down.
 - The model, the effort or the proof run was changed elsewhere after the preview: nothing starts; the message says what changed.
 - One window only: the file has the same content as today after each step.
@@ -117,7 +119,7 @@ Claude Code has updated itself. The person presses Send; the program asks the ne
 - **FR-005**: The count MUST NOT go down and no call number may be given twice; the log lines of all programs MUST stay, each once.
 - **FR-006**: If the model, the effort or the proof run in the file is not the one that the preview was made with, nothing may be started, and the message MUST ask for a new preview.
 - **FR-007**: A given consent MUST be stored for the version and the model that the question named, and MUST leave the consents of other songs alone.
-- **FR-008**: If the file cannot be read, stored or held at a send, nothing may be started, and the file MUST stay as it is. A withdrawal and a turning off that cannot be stored MUST hold in this window, and the message MUST say that other windows may still send.
+- **FR-008**: If the file cannot be read, stored or held at a send, nothing may be started, and the file MUST stay as it is. A withdrawal and a turning off that cannot be stored MUST hold in this window, and the message MUST say that other windows may still send. What the file still says does not undo them here.
 - **FR-009**: The settings page MUST show what the file holds when it is opened and after each stored change; fields that the person has touched and not yet stored keep what they typed.
 - **FR-010**: The usage hold MUST be asked at Send as today and again directly before the start. A refusal there starts nothing and counts nothing.
 - **FR-011**: This feature MUST NOT add a question, a request or a start of Claude Code. A usage that is not known stays a reason to refuse, never 0 %.
@@ -137,7 +139,7 @@ Claude Code has updated itself. The person presses Send; the program asks the ne
 | FR-005 (3.2, 3.3, AC-2) | `callsOfBothAreCounted`, `logKeepsBothWindows` | the count of the copy is written; the log of the copy is written |
 | FR-006 | `otherModelNeedsANewPreview` | the model of the file is sent under the old preview |
 | FR-007 (2.3) | `consentsOfTwoSongsStay` | the consents of the copy replace those of the file |
-| FR-008 | `damagedFileStartsNothing`, `heldFileStartsNothing`, `unsavedWithdrawalHoldsHere` | the old copy is used when the file does not read; a file that is held is written all the same; the withdrawal waits for the store |
+| FR-008 | `damagedFileStartsNothing`, `heldFileStartsNothing`, `unsavedWithdrawalHoldsHere` | the old copy is used when the file does not read; a file that is held is written all the same; the next look at the file brings the consent back |
 | FR-009 (2.4) | `openedPageShowsTheFile`, `typedFieldIsKept` | the page is filled once; the page is filled anew over typed fields |
 | FR-010 (4.1, AC-3) | `holdDuringTheProgramCheckStopsTheSend` | the hold is asked only before the program check (today) |
 | FR-010 (4.2) | `holdBeforeSendAsksNoProgram` | the first look is dropped |
