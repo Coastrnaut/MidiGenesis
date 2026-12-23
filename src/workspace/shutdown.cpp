@@ -27,6 +27,15 @@ ShutdownReport gracefulShutdown(const ShutdownInputs& in, std::int64_t nowMs) {
             rep.failures.push_back(*rep.edits->error);  // the workspace refused the edit itself: reported, not blocking
             if (in.stopWhenTakenBack) return rep;
         }
+        // MG-4370: refused edits that stay in the window, or edits whose save failed, must be found by the next open.
+        if (in.autosave->hasPending()) {
+            const Status kept = in.keepUnsaved ? in.keepUnsaved() : Status::fail("ws.kept.write", "nothing keeps them");
+            rep.editsKept = kept.ok();
+            if (!kept.ok()) {
+                ok = false;
+                rep.failures.push_back({"ws.shutdown.unsaved", "edits that were not saved could not be kept: " + kept.error().message});
+            }
+        }
     }
     // 3. running tasks of every session: the MG-357 restart rule, recorded by the session service (never dispatches).
     // Runs even after a failed edit store: marking the tasks only helps recovery.
@@ -66,8 +75,9 @@ ShutdownReport gracefulShutdown(const ShutdownInputs& in, std::int64_t nowMs) {
 std::string describeShutdown(const ShutdownReport& r) {
     if (r.readOnly) return "Closed a read-only view: nothing was written.";
     std::string s;
-    if (r.clean) s = "Closed normally: all edits and drafts are saved.";
+    if (r.clean) s = r.editsKept ? "Closed normally." : "Closed normally: all edits and drafts are saved.";
     else s = "Not closed normally: recovery will be offered when the song is opened again.";
+    if (r.editsKept) s += " Edits that could not be saved are kept and offered when the song is opened again.";
     if (!r.moved.empty()) {
         std::size_t uncertain = 0;
         for (const auto& [id, st] : r.moved)

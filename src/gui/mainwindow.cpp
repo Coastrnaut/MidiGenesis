@@ -364,6 +364,7 @@ MidiDevicesDialog* MainWindow::midiDevicesDialog() {  // MG-521
 void MainWindow::build() {
     doc_ = new StudioDocument(this);
     doc_->setJournalPath(opt_.journalPath);
+    doc_->setSecondKeptEditsFolder(QFileInfo(opt_.journalPath).absolutePath());  // MG-4370: when the song folder takes no file
     // MG-2213: a tempo, metre or key change that reaches locked material asks first (Cancel is the default).
     doc_->setLockWarningConfirm([this](const QString& warning) { return askLockWarning(this, warning); });
     // MG-392: one shared presentation model and command dispatcher per window; it publishes the document's revision.
@@ -694,7 +695,8 @@ void MainWindow::build() {
         statusBar()->showMessage(closing_ ? tr("%1 The window stays open; close it again to leave.").arg(text) : text);
     });
     connect(doc_, &StudioDocument::undoRefused, this, [this](const QString& text) { statusBar()->showMessage(text); });
-    // MG-345: Windows session end (logoff, restart): the same close sequence without any prompt.
+    // MG-345: Windows session end (logoff, restart): the same close sequence without any prompt. MG-4370: edits that the song
+    // still refuses are kept in a file and offered when the song is opened again.
     connect(qApp, &QGuiApplication::commitDataRequest, this, [this](QSessionManager&) {
         (void)doc_->shutdown([this] {
             if (session_ && session_->service()->isRunning()) session_->service()->cancel();
@@ -1770,6 +1772,49 @@ void MainWindow::afterSongAttached() {
     }
     updateSaveBadge();
     startBackups();  // MG-348
+    offerKeptEdits();
+}
+
+void MainWindow::offerKeptEdits() {
+    if (const QStringList& damaged = doc_->unreadableKeptEdits(); !damaged.isEmpty())
+        statusBar()->showMessage(tr("A kept edit could not be read and was left where it is: %1.").arg(damaged.join(QStringLiteral(", "))));
+    QList<StudioDocument::KeptEditOffer> waiting = doc_->keptEdits();
+    if (waiting.isEmpty()) return;
+    if (!opt_.workspaceRecoveryPrompt) {  // this window asks no questions
+        statusBar()->showMessage(tr("%n kept edit(s) of an earlier session wait; they are offered when the song is opened in the studio.", nullptr,
+                                    static_cast<int>(waiting.size())));
+        return;
+    }
+    for (qsizetype i = 0; i < waiting.size();) {
+        const QString id = waiting[i].id;
+        const auto now = doc_->keptEdits();  // an edit put back before this one has made a new version
+        const auto offer = std::find_if(now.begin(), now.end(), [&](const auto& k) { return k.id == id; });
+        if (offer == now.end()) {
+            ++i;
+            continue;
+        }
+        switch (askKeptEdit(this, offer->names, QLocale().toString(offer->when, QLocale::ShortFormat), offer->reason, offer->onShownVersion)) {
+            case KeptEditAnswer::PutBack: {
+                QString said;
+                (void)doc_->putBackKeptEdit(id, &said);
+                statusBar()->showMessage(said);
+                ++i;
+                break;
+            }
+            case KeptEditAnswer::SaveFile: (void)saveRecoveryCopyInteractive(nullptr, id); break;  // the same offer again
+            case KeptEditAnswer::Later:
+                statusBar()->showMessage(tr("The edits are kept and offered again when this song is opened."));
+                ++i;
+                break;
+            case KeptEditAnswer::Discard:
+                if (!confirmKeptEditDiscard(this, offer->names)) break;  // the same offer again
+                statusBar()->showMessage(doc_->discardKeptEdit(id) ? tr("The unsaved edits were discarded.")
+                                                                   : tr("The unsaved edits could not be deleted; they are offered again."));
+                ++i;
+                break;
+        }
+    }
+    updateSaveBadge();
 }
 
 // MG-4049: the integrity report of the opened song found damage (or could not run): the song is read-only and nothing is
@@ -3132,7 +3177,7 @@ int MainWindow::askCloseAfterFailedSave() {
     return 2;
 }
 
-bool MainWindow::saveRecoveryCopyInteractive(QString* writtenOut) {
+bool MainWindow::saveRecoveryCopyInteractive(QString* writtenOut, const QString& keptEditId) {
     QString folder;
     if (recoveryFolderChooser_) {
         folder = recoveryFolderChooser_();
@@ -3144,7 +3189,7 @@ bool MainWindow::saveRecoveryCopyInteractive(QString* writtenOut) {
     }
     if (folder.isEmpty()) return false;
     QString written;
-    const Status st = doc_->saveRecoveryCopy(folder, &written);
+    const Status st = keptEditId.isEmpty() ? doc_->saveRecoveryCopy(folder, &written) : doc_->saveKeptEditCopy(keptEditId, folder, &written);
     statusBar()->showMessage(st ? tr("Recovery copy written: %1").arg(QFileInfo(written).fileName())
                                 : tr("Recovery copy not written: %1").arg(QString::fromStdString(st.error().message)));
     if (!st) return false;
@@ -3212,6 +3257,12 @@ void MainWindow::closeEvent(QCloseEvent* e) {
         if (GuidedTourDialog* tour = shell_ ? shell_->guidedTour() : nullptr; tour && tour->isVisible()) tour->close();
     };
     if (shell_) (void)shell_->saveViewSession();  // MG-404: the song's view, before the workspace closes
+    if (doc_->unsavedEditsKeptAtSessionEnd()) {  // MG-4370: Windows ends the session; the edits are kept, nobody is asked
+        endOpenTour();
+        saveLayout();
+        e->accept();
+        return;
+    }
     if (doc_->attached()) {  // MG-345: stop dispatch, store edits, interrupt running tasks, record the close
         const auto stopDispatch = [this] {
             if (session_ && session_->service()->isRunning()) session_->service()->cancel();
@@ -3241,7 +3292,10 @@ void MainWindow::closeEvent(QCloseEvent* e) {
                 return;
             }
             const int d = closeDecider_ ? closeDecider_() : 2;  // 0 retry, 1 close anyway (discard), 2 cancel, 3 recovery copy
-            if (d == 1) break;  // closed without a normal-close record: recovery is offered on reopen
+            if (d == 1) {  // closed without a normal-close record: recovery is offered on reopen
+                doc_->giveUpUnsavedEdits();  // MG-4370: the person gave these edits up; they are not offered again
+                break;
+            }
             if (d == 3) {
                 QString written;
                 if (saveRecoveryCopyInteractive(&written)) closeRecoveryCopy_ = written;

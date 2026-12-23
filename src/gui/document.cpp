@@ -121,6 +121,11 @@ StudioDocument::StudioDocument(QObject* parent) : QObject(parent) {
         followImportMark();  // MG-4036
     });
     songOf_[versionKey(comp_)] = song_;
+    keepTimer_ = new QTimer(this);  // MG-4370
+    keepTimer_->setSingleShot(true);
+    keepTimer_->setInterval(250);
+    connect(keepTimer_, &QTimer::timeout, this, [this] { (void)keepUnsavedEdits(); });
+    connect(this, &StudioDocument::saveStateChanged, this, &StudioDocument::followUnsavedEdits);
     checkpointTimer_ = new QTimer(this);
     checkpointTimer_->setInterval(1000);
     connect(checkpointTimer_, &QTimer::timeout, this, &StudioDocument::onCheckpointTimer);
@@ -192,6 +197,7 @@ private:
 
 bool StudioDocument::commitEdit(const Composition& next, const QString& label, QString* error) {
     if (auto refusal = damageRefusal()) return fail(qs(refusal->code), qs(refusal->message), error);  // MG-4049
+    keptAtSessionEnd_ = false;  // MG-4370: the session goes on
     auto r = ws_->autosave->completed(next, label.toStdString(), clock_.elapsed());
     emit saveStateChanged();
     switch (r.outcome) {
@@ -680,6 +686,7 @@ bool StudioDocument::undoScoped(const roll::UndoScope& scope, QString* message) 
 // whose save was refused before, and shows the newest stored version; nothing further is undone. Edits whose save failed (a
 // full disk) can still be saved, so Undo never costs them: they are saved first, or stay. Redo keeps the edits in every case.
 void StudioDocument::stepHistory(bool redo) {
+    keptAtSessionEnd_ = false;  // MG-4370
     const bool onlyLast = !redo && !ws_->autosave->kept();
     if (!redo && ws_->autosave->keptAfterRefusal()) ws_->autosave->releaseKept();
     ws_->autosave->setKeepWhenStale(onlyLast);
@@ -825,6 +832,9 @@ Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QStri
     saveTimer_->stop();
     checkpointTimer_->stop();
     journalTimer_->stop();
+    // MG-4370: nobody is asked now, so a refused edit is not taken back; the hook below keeps it for the next open.
+    const bool kept = ws_->autosave->keepOnRefusal();
+    if (!stayOpenWhenTakenBack) ws_->autosave->setKeepOnRefusal(true);
     // MG-547: the store in flight is awaited first; the pending rest is then stored by the shutdown sequence itself.
     const auto stayOpen = [this] {  // MG-3934: the person first reads which edits were taken back
         checkpointTimer_->start();
@@ -838,7 +848,10 @@ Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QStri
     in.autosave = &*ws_->autosave;
     in.checkpoints = &*ws_->checkpoints;
     in.stopDispatch = stopDispatch;
+    in.keepUnsaved = [this] { return keepUnsavedEdits(); };
     const auto report = ws::gracefulShutdown(in, clock_.elapsed());
+    ws_->autosave->setKeepOnRefusal(kept);
+    keptAtSessionEnd_ = report.editsKept && !stayOpenWhenTakenBack;
     if (summary) *summary = qs(ws::describeShutdown(report));
     emit saveStateChanged();
     if (report.edits && !report.edits->takenBack.empty()) {
@@ -1436,9 +1449,13 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
         recoveryTake_.clear();
         recoveryTakeNotes_.clear();
     }
+    readKeptEdits(*link, QDir(dir).absolutePath());  // MG-4370
     // MG-551 follow-up: the head the bridge just read and verified is reused (one head read per open, not two).
     if (auto scan = ws::scanRecovery(*link->service, link->bridge->branch(), &link->bridge->head()); scan.ok()) {
-        scan_ = std::make_shared<const ws::RecoveryScan>(std::move(scan).take());
+        ws::RecoveryScan found = std::move(scan).take();
+        if (found.needsAttention())
+            for (const auto& k : keptEdits_) found.reasons.push_back("edits were not saved and are kept: " + ws::keptEditNames(k.edit));
+        scan_ = std::make_shared<const ws::RecoveryScan>(std::move(found));
         if (!link->bridge->readOnly() && scan_->needsAttention()) {
             // MG-3816: the music since the last approved take; a failure is said and never blocks the recovery.
             if (auto take = orch::lastApprovedTake(*link->service, scan_->head); take.ok()) {
@@ -1514,6 +1531,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
         if (sched.ok()) link->backups.emplace(std::move(sched).take());
     }
     ws_ = std::move(link);
+    removeStoredKeptEdits();
     if (observer) (void)observer(ws::OpenPhase::Done);
     checkpointTimer_->start();
     if (ws_->journal) journalTimer_->start();
@@ -1619,6 +1637,7 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
         if (!r.beforeUpgrade)
             if (auto svc = ws::WorkspaceService::open(*store.value()); svc.ok())
                 for (auto& p : ws::historyProblems(svc.value())) r.problems.push_back(std::move(p));
+        if (!r.beforeUpgrade) ws::nameDamageLines(*store.value(), r.problems);  // MG-4114: the window names the version too
         r.ran = true;
         return r;
     });
@@ -1714,6 +1733,164 @@ Status StudioDocument::saveRecoveryCopy(const QString& folder, QString* writtenP
     if (!r.ok()) return r.error();
     if (writtenPath) *writtenPath = qs(r.value());
     return okStatus();
+}
+
+// ---------------- MG-4370 edits that could not be saved ----------------
+
+void StudioDocument::followUnsavedEdits() {
+    if (!ws_) return;
+    if (!ws_->autosave->kept()) return removeUnsavedEditsFile();  // stored, or taken out by the person
+    if (!keepTimer_->isActive()) keepTimer_->start();
+}
+
+void StudioDocument::removeUnsavedEditsFile() {
+    keepTimer_->stop();
+    if (!unsavedFile_) return;
+    (void)ws::removeKeptEdit(unsavedFile_->folder, unsavedFile_->edit.id);  // left over: the next open compares it with the song
+    unsavedFile_.reset();
+}
+
+void StudioDocument::giveUpUnsavedEdits() {
+    removeUnsavedEditsFile();
+    givenUpSeq_ = displaySeq_;
+}
+
+Status StudioDocument::keepUnsavedEdits() {
+    keepTimer_->stop();
+    if (!ws_ || ws_->bridge->readOnly() || !ws_->autosave->hasPending() || givenUpSeq_ == displaySeq_) return okStatus();
+    const auto why = ws_->autosave->keptReason();
+    ws::KeptEdit edit;
+    edit.reasonCode = why ? why->code : std::string("ws.autosave.flush");
+    if (unsavedFile_ && unsavedFileSeq_ == displaySeq_ && unsavedFile_->edit.reasonCode == edit.reasonCode) return okStatus();
+    edit.id = unsavedFile_ ? unsavedFile_->edit.id : std::string();
+    edit.created = unsavedFile_ ? unsavedFile_->edit.created : ws::utcNow();
+    edit.refused = why && ws::isRefusal(*why);
+    edit.reasonWords = !why ? std::string("the save did not finish") : edit.refused ? ws::refusalReason(*why) : ws::personFaultText(*why);
+    edit.workspace = ws_->bridge->head().workspace.str();
+    edit.branch = ws_->bridge->branchId().str();
+    edit.baseRevision = ws_->bridge->head().revision.id.str();
+    edit.steps = ws_->autosave->pendingLabels();
+    edit.song = ws_->autosave->working();
+    std::string folder = ws_->dir.toStdString();
+    Status written = ws::writeKeptEdit(folder, edit);
+    if (!written.ok() && !keptSecondFolder_.isEmpty()) {
+        folder = keptSecondFolder_.toStdString();
+        written = ws::writeKeptEdit(folder, edit);
+    }
+    if (!written.ok()) return written;
+    if (unsavedFile_ && unsavedFile_->folder != folder) (void)ws::removeKeptEdit(unsavedFile_->folder, edit.id);
+    edit.song = Composition{};
+    unsavedFile_ = KeptFile{folder, std::move(edit)};
+    unsavedFileSeq_ = displaySeq_;
+    return okStatus();
+}
+
+void StudioDocument::readKeptEdits(WorkspaceLink& link, const QString& folder) {
+    keptEdits_.clear();
+    unreadableKept_.clear();
+    unsavedFile_.reset();
+    givenUpSeq_.reset();
+    keptAtSessionEnd_ = false;
+    if (link.bridge->readOnly()) return;  // asked at the next open that can write
+    const std::string song = link.bridge->head().workspace.str();
+    for (const QString& place : {folder, keptSecondFolder_}) {
+        if (place.isEmpty()) continue;
+        ws::KeptEdits found = ws::readKeptEdits(place.toStdString(), song);
+        for (const auto& name : found.unreadable) unreadableKept_ << qs(name);
+        for (auto& e : found.edits) keptEdits_.push_back({place.toStdString(), std::move(e)});
+    }
+    std::stable_sort(keptEdits_.begin(), keptEdits_.end(),
+                     [](const KeptFile& a, const KeptFile& b) { return a.edit.created < b.edit.created; });
+}
+
+// The program can end between the save and the removal of the file.
+void StudioDocument::removeStoredKeptEdits() {
+    std::erase_if(keptEdits_, [&](const KeptFile& k) {
+        auto newest = ws_->service->snapshot(k.edit.branch);
+        return newest.ok() && toJson(newest->envelope.score).dump() == toJson(k.edit.song).dump() &&
+               ws::removeKeptEdit(k.folder, k.edit.id).ok();
+    });
+}
+
+namespace {
+bool madeOn(const ws::KeptEdit& edit, const ws::Snapshot& shown) {
+    return edit.branch == shown.branch.id.str() && edit.baseRevision == shown.revision.id.str();
+}
+}  // namespace
+
+QList<StudioDocument::KeptEditOffer> StudioDocument::keptEdits() const {
+    QList<KeptEditOffer> out;
+    if (!ws_) return out;
+    for (const auto& k : keptEdits_)
+        out << KeptEditOffer{qs(k.edit.id), qs(ws::keptEditNames(k.edit)), qs(k.edit.reasonWords),
+                             QDateTime::fromMSecsSinceEpoch(k.edit.created.ms), madeOn(k.edit, ws_->bridge->head())};
+    return out;
+}
+
+bool StudioDocument::putBackKeptEdit(const QString& id, QString* message) {
+    const auto it = std::find_if(keptEdits_.begin(), keptEdits_.end(), [&](const KeptFile& k) { return qs(k.edit.id) == id; });
+    if (!ws_ || ws_->bridge->readOnly() || it == keptEdits_.end())
+        return fail(QStringLiteral("ws.kept.unknown"), tr("These edits are not waiting any more."), message);
+    const auto refused = [&](const Error& e) {
+        const QString why = qs(ws::isRefusal(e) ? ws::refusalReason(e) : ws::personFaultText(e));
+        return fail(qs(e.code), tr("The edits were not put back: %1. They are kept and offered again when this song is opened.").arg(why), message);
+    };
+    if (QString why; !flushKeeping(&why)) return fail(lastErrorCode_, why, message);  // the window's own edits first
+    const ws::KeptEdit& edit = it->edit;
+    const std::string names = ws::keptEditNames(edit);
+    QString said;
+    if (madeOn(edit, ws_->bridge->head())) {
+        auto r = ws_->bridge->edit(edit.song, names);
+        if (!r.ok() && r.error().code != "ws.bridge.noop") return refused(r.error());
+        said = tr("The edits are back: %1.").arg(qs(names));
+    } else {  // other versions came since then: they stay as they are
+        auto base = ws_->service->snapshotAt(edit.baseRevision);
+        if (!base.ok()) return refused(base.error());
+        auto envelope = ws::envelopeWithScore(base->envelope, edit.song, "manual edit: " + names);
+        if (!envelope.ok()) return refused(envelope.error());
+        auto branches = ws_->service->branches();
+        if (!branches.ok()) return refused(branches.error());
+        const QString stem = tr("Unsaved edits %1").arg(QDateTime::fromMSecsSinceEpoch(edit.created.ms).toString(QStringLiteral("yyyy-MM-dd HH:mm")));
+        QString name = stem;
+        const auto taken = [&] {
+            return std::any_of(branches->begin(), branches->end(), [&](const ws::BranchRecord& b) { return qs(b.name) == name; });
+        };
+        for (int n = 2; taken(); ++n) name = QStringLiteral("%1 (%2)").arg(stem).arg(n);
+        ws::ChangeRequest req;
+        req.baseToken = base->token.str();
+        req.kind = ws::gestureKind(base->envelope, edit.song);
+        req.proposed = std::move(envelope).take();
+        req.reason = names;
+        req.listeningAids = ws::ListeningAids::Allowed;
+        auto r = ws_->service->commitOnNewBranch(name.toStdString(), ws::BranchKind::Alternative, edit.baseRevision, std::move(req), ws::Actor::user());
+        if (!r.ok()) return refused(r.error());
+        said = tr("The edits are on the new branch %1. The song shown did not change; Edit > Switch branch... shows them.").arg(name);
+    }
+    (void)ws::removeKeptEdit(it->folder, edit.id);
+    keptEdits_.erase(it);
+    ok();
+    EditScope editing(editing_);
+    emit changed();
+    if (message) *message = said;
+    return true;
+}
+
+Status StudioDocument::saveKeptEditCopy(const QString& id, const QString& folder, QString* writtenPath) {
+    for (const auto& k : keptEdits_) {
+        if (qs(k.edit.id) != id) continue;
+        auto r = ws::writeRecoveryCopy(folder.toStdString(), k.edit.song, ws::utcNow(), workspaceFolder().toStdString());
+        if (!r.ok()) return r.error();
+        if (writtenPath) *writtenPath = qs(r.value());
+        return okStatus();
+    }
+    return Status::fail("ws.kept.unknown", "these edits are not waiting any more");
+}
+
+bool StudioDocument::discardKeptEdit(const QString& id) {
+    const auto it = std::find_if(keptEdits_.begin(), keptEdits_.end(), [&](const KeptFile& k) { return qs(k.edit.id) == id; });
+    if (it == keptEdits_.end() || !ws::removeKeptEdit(it->folder, it->edit.id).ok()) return false;
+    keptEdits_.erase(it);
+    return true;
 }
 
 }  // namespace mg::gui

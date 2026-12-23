@@ -7,7 +7,9 @@
 //      classified on reopen by MG-341 - nothing is resent);
 //   2. the pending manual edit is stored (MG-342 flush); a workspace refusal is reported but does not block the close,
 //      unless the host asks to stop there (MG-3934: the studio's window stays open once, so that the person reads which
-//      edits were taken back; nothing after step 2 has then run, and the next close finds no waiting edit);
+//      edits were taken back; nothing after step 2 has then run, and the next close finds no waiting edit).
+//      MG-4370: edits that are still unsaved after this last try are handed to the hook keepUnsaved. A close is never
+//      recorded as normal while an unsaved edit is kept nowhere;
 //   3. for every orchestration session, the MG-357 restart rule recorded by the MG-359 session service: running tasks
 //      become interrupted, or uncertain when a dispatch intent was recorded; active/paused sessions with moved tasks
 //      become interrupted; queued tasks, finished tasks and received results are untouched;
@@ -36,12 +38,16 @@ struct ShutdownInputs {
     CheckpointScheduler* checkpoints = nullptr;  // optional: without it there is no close checkpoint (never clean)
     std::function<void()> stopDispatch;          // optional; called first
     bool stopWhenTakenBack = false;              // MG-3934: a refused edit ends the sequence after step 2 (not clean)
+    // MG-4370: keeps the edits that are still unsaved (EditAutosave::hasPending) where the next open finds them. Called at
+    // most once, and never when the sequence ended at stopWhenTakenBack. Missing or failed: the close is not recorded.
+    std::function<Status()> keepUnsaved;
 };
 
 struct ShutdownReport {
     bool clean = false;     // every step succeeded and the close checkpoint was written
     bool readOnly = false;  // nothing was written (read-only opener)
     std::optional<FlushResult> edits;
+    bool editsKept = false;  // MG-4370: edits are not saved, but kept for the next open
     std::vector<std::pair<TaskId, orch::TaskState>> moved;
     std::vector<SessionId> sessionsInterrupted;
     std::optional<CheckpointRecord> closeCheckpoint;

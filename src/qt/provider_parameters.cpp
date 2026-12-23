@@ -114,6 +114,7 @@ Status ProviderParameterStore::save(const ModelMetadata& m, const ParameterOverr
     if (claude) {
         p.claudeEffort = QString::fromStdString(d.effort.value);
     } else {
+        const int contextBefore = p.local.contextTokens;
         write(p.local.contextTokens, &ParameterOverrides::contextTokens, [](const mg::ai::DerivedParameters& v) {
             return static_cast<int>(std::clamp<std::int64_t>(v.contextTokens.value, 0, kMaxLocalContextTokens));
         });
@@ -121,8 +122,9 @@ Status ProviderParameterStore::save(const ModelMetadata& m, const ParameterOverr
               [](const mg::ai::DerivedParameters& v) { return std::clamp(v.timeoutSeconds.value, 1, kMaxLocalTimeoutSeconds); });
         p.local.supportsTools = d.toolUse.value;
         p.local.supportsStructuredOutput = d.structuredOutput.value;
-        // Values that do not fit the output limit would not be stored.
-        if (change && selected && !validateLocalModelSettings(p.local, p.limits.maxOutputTokens).ok()) p.limits.maxOutputTokens = output(d);
+        // MG-4430: a new context length brings its own output limit where the stored one does not fit it.
+        if (change && selected && p.local.contextTokens != contextBefore && !validateLocalModelSettings(p.local, p.limits.maxOutputTokens).ok())
+            p.limits.maxOutputTokens = output(d);
     }
     saveProviderSettings(*s, p);
     s->sync();

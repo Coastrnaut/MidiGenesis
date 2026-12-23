@@ -1040,11 +1040,6 @@ qt::ProviderSettings ModelManager::readStored() {
     net_ = qt::loadNetworkSettings(*st);
     prov_ = qt::loadProviderSettings(*st);
     modeStored_ = qt::networkModeStored(*st);  // MG-4110
-    // The local model's values are not stored while they do not fit the output limit (a limit that is being typed): keep them.
-    const auto& l = prov_.local;
-    if (l.contextTokens == 0 && l.timeoutSeconds == 0 && l.supportsTools && l.supportsStructuredOutput && prov_.localModel == before.localModel &&
-        prov_.localEndpoint == before.localEndpoint && !qt::validateLocalModelSettings(before.local, prov_.limits.maxOutputTokens).ok())
-        prov_.local = before.local;
     return before;
 }
 void ModelManager::showStored(const qt::ProviderSettings& before) {
@@ -1129,7 +1124,10 @@ void ModelManager::refreshProvider() {
                                            : tr("The stored value is not a usable Claude key and is never sent: %1").arg(bad));
     refreshAccounts();
     const QString why = providerGateReason();
-    providerStatus_->setText(why.isEmpty() ? tr("Ready: nothing is sent until you start a request (and allow it).") : tr("Not available: %1").arg(why));
+    const QString limit = qt::localLimitProblem(prov_);  // MG-4430
+    providerStatus_->setText(!why.isEmpty()     ? tr("Not available: %1").arg(why)
+                             : !limit.isEmpty() ? limit
+                                                : tr("Ready: nothing is sent until you start a request (and allow it)."));
     emit providerChanged();
 }
 void ModelManager::setProvider(qt::ProviderChoice c) {

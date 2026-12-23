@@ -1862,6 +1862,17 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_door_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4370: edits that could not be saved are offered after the end of the session or a crash
+    # (tests/gui/test_mg4370_unsaved_edit_survives.cpp, offscreen; song folders in a temporary directory; boxes answered by a timer).
+    foreach(_ke "ac01_refused_edit_kept;refusedEditKept" "ac01_waiting_edit_kept;waitingEditKept" "ac01_failed_save_kept;failedSaveKept"
+                "ac01_crash_kept;crashKept" "ac02_offer_every_door;offerEveryDoor" "ac02_newer_version_untouched;newerVersionUntouched"
+                "ac02_choices;choices" "ac03_normal_close;normalClose")
+        list(GET _ke 0 _ke_name)
+        list(GET _ke 1 _ke_slot)
+        add_test(NAME backlog.mg4370.${_ke_name} COMMAND mg_studio_tests test_mg4370_unsaved_edit_survives ${_ke_slot})
+        set_tests_properties(backlog.mg4370.${_ke_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4053: a detached plan stays detached after a kept candidate is applied (tests/gui/test_mg4053_apply_detaches_plan.cpp,
     # offscreen; the song workspace lives in a temporary folder; no provider).
     foreach(_pd "backlog.mg4053.ac01_apply_detaches_plan;applyDetachesPlan"
@@ -1900,6 +1911,15 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _kn 1 _kn_slot)
         add_test(NAME backlog.mg_4318.${_kn_name} COMMAND mg_studio_tests test_mg4318_settings_keep_newer ${_kn_slot})
         set_tests_properties(backlog.mg_4318.${_kn_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4430: an output limit that does not fit the local context changes the limit only
+    # (tests/gui/test_mg4430_limit_keeps_connection.cpp, offscreen, a stand-in server on 127.0.0.1 that gets no request).
+    foreach(_lk "limit_keeps_values;limitKeepsValues" "panel_names_both;panelNamesBoth" "other_fields_saved;otherFieldsSaved" "apply_keeps_limit;applyKeepsLimit")
+        list(GET _lk 0 _lk_name)
+        list(GET _lk 1 _lk_slot)
+        add_test(NAME backlog.mg4430.${_lk_name} COMMAND mg_studio_tests test_mg4430_limit_keeps_connection ${_lk_slot})
+        set_tests_properties(backlog.mg4430.${_lk_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     if(TEST test_mg4318_settings_keep_newer)  # the glob's whole-program test opens every window of the file in one run

@@ -48,6 +48,13 @@ mg_apply_flags(workspace_shutdown_core_check)
 add_test(NAME core.workspace_shutdown_standalone COMMAND mg_core_tests workspace_shutdown_core_check)
 set_tests_properties(core.workspace_shutdown_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_shutdown_check: OK")
 
+# MG-4370: the file that keeps edits the song refused or could not store, and which close is then recorded as normal.
+mg_test_program(mg_core_tests mg4370_kept_edits_core_check core_standalone/mg4370_kept_edits_check.cpp)
+target_link_libraries(mg4370_kept_edits_core_check PRIVATE mg_core)
+mg_apply_flags(mg4370_kept_edits_core_check)
+add_test(NAME core.mg4370_kept_edits COMMAND mg_core_tests mg4370_kept_edits_core_check)
+set_tests_properties(core.mg4370_kept_edits PROPERTIES PASS_REGULAR_EXPRESSION "mg4370_kept_edits_check: OK")
+
 # Integration (MG-340/341 x MG-357/359): the request journal moves orchestration tasks only through lifecycle
 # transitions, so sessions stay loadable through dispatch, receipt, failure, graceful close and crash recovery.
 mg_test_program(mg_core_tests workspace_journal_lifecycle_core_check core_standalone/workspace_journal_lifecycle_check.cpp)

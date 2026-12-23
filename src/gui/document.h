@@ -9,7 +9,9 @@
 //   versions; .mgproj save/open are export/import of the head, never a second master.
 // approve() is the single path for results prepared elsewhere (composer session, workbench): it names the revision
 // token the result was prepared against and is refused when the song changed since (both modes).
+#include <QDateTime>
 #include <QElapsedTimer>
+#include <QList>
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -28,6 +30,7 @@
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/backup_schedule.h"
 #include "midigenesis/workspace/disk_fault.h"
+#include "midigenesis/workspace/kept_edits.h"
 
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/merge_conflicts.h"
@@ -310,9 +313,31 @@ public:
     // close checkpoint - only after everything before it succeeded. Ok when the close was recorded (or nothing had to be
     // written: legacy mode, read-only view). On failure nothing is deleted and recovery stays available. `summary`
     // receives one plain sentence.
+    // MG-4370: without it nobody is asked (the end of the Windows session): a refused edit isn't taken back; it is kept in a
+    // file and offered when the song is opened again.
     // MG-3934: with `stayOpenWhenTakenBack` a close that finds the waiting edits refused stops with
     // "ws.shutdown.taken_back" after editsTakenBack; the next call finds nothing waiting and closes.
     Status shutdown(const std::function<void()>& stopDispatch = {}, QString* summary = nullptr, bool stayOpenWhenTakenBack = false);
+
+    // ---- MG-4370 edits that could not be saved (contract: specs/4370-.../contracts/kept-edits.md) ----
+    // While a refused or failed save leaves edits in the window, they also lie in a file of the song folder, or of the second
+    // folder when that can't be written. The file goes when they are stored or taken out. What is left of an earlier session
+    // is read when the song is opened to write, and stays until the person decides.
+    struct KeptEditOffer {
+        QString id, names, reason;
+        QDateTime when;
+        bool onShownVersion = false;  // put back as the next version of the branch shown; otherwise on a new branch
+    };
+    void setSecondKeptEditsFolder(const QString& folder) { keptSecondFolder_ = folder; }
+    QList<KeptEditOffer> keptEdits() const;  // oldest first
+    const QStringList& unreadableKeptEdits() const { return unreadableKept_; }  // file names
+    // True when the edits are stored; `message` says where they are, or why they were not put back.
+    bool putBackKeptEdit(const QString& id, QString* message);
+    // Writes the music with these edits as a new .mgproj, as saveRecoveryCopy does.
+    Status saveKeptEditCopy(const QString& id, const QString& folder, QString* writtenPath = nullptr);
+    bool discardKeptEdit(const QString& id);
+    void giveUpUnsavedEdits();                 // "Close anyway (discard)": the file of this window's unsaved edits goes
+    bool unsavedEditsKeptAtSessionEnd() const { return keptAtSessionEnd_ && hasPendingEdits(); }  // until the next edit
 
     // ---- MG-346 startup recovery ----
     // attachWorkspace scans the previous session (read-only, no provider) before it writes the new session-start
@@ -465,6 +490,11 @@ private:
     Status storeSong(const Composition& c, const QString& label);  // MG-3935: loadSong in a song folder
     void stepHistory(bool redo);                         // undo or redo in a song folder
     void takeBackLastEdit(const QString& why);           // MG-4132: Undo as the first click after a version of another writer
+    void followUnsavedEdits();    // MG-4370: after each change of the save state
+    Status keepUnsavedEdits();    // MG-4370: writes the file now; ok when nothing is unsaved
+    void removeUnsavedEditsFile();
+    void readKeptEdits(WorkspaceLink& link, const QString& folder);
+    void removeStoredKeptEdits();  // those that the newest version holds already
     void armSaveTimer();
     void onSaveTimer();
     void pumpStore();                              // MG-547: hands a due copy to the writer thread
@@ -505,6 +535,18 @@ private:
     std::shared_ptr<const ws::RecoveryScan> scan_;    // MG-346: the last startup scan
     std::shared_ptr<const mg::tl::CarriedSelection> lastCarry_;  // MG-382: selection carried by the last switch
     QElapsedTimer clock_;           // MG-342: monotonic milliseconds for the autosave deadline
+    struct KeptFile {
+        std::string folder;
+        ws::KeptEdit edit;
+    };
+    std::vector<KeptFile> keptEdits_;    // MG-4370: of earlier sessions
+    QStringList unreadableKept_;
+    std::optional<KeptFile> unsavedFile_;  // of this session, without the song
+    std::uint64_t unsavedFileSeq_ = 0;     // displaySeq_ when it was written
+    std::optional<std::uint64_t> givenUpSeq_;
+    bool keptAtSessionEnd_ = false;
+    QString keptSecondFolder_;
+    QTimer* keepTimer_ = nullptr;
     QTimer* saveTimer_ = nullptr;
     QTimer* checkpointTimer_ = nullptr;  // MG-343: 1 s wake-up; the scheduler decides due-ness
     QTimer* journalTimer_ = nullptr;     // MG-344: 30 s maintenance request

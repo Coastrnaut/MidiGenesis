@@ -135,6 +135,13 @@ std::string EditAutosave::pendingLabel() const {
     return combinedLabel(labels);
 }
 
+std::vector<std::string> EditAutosave::pendingLabels() const {
+    std::vector<std::string> labels;
+    addLabels(labels, inFlight_);
+    addLabels(labels, pending_);
+    return labels;
+}
+
 void EditAutosave::settle(std::shared_ptr<const Composition> stored) {
     settled_ = std::move(stored);
     settledToken_ = bridge_->head().token;

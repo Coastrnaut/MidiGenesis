@@ -755,6 +755,7 @@ network shares and cloud-sync folders can lose writes or break the lock (ADR
 | `workspace.sqlite-wal`, `workspace.sqlite-shm` | The database engine's write-ahead journal and its index; part of the database while it is open | the database engine |
 | `workspace.lock` | Which program holds the song for writing (`mg.workspace.lock/1`: application, version, start time, session) | the writer that holds the lock |
 | `backups/` | Default folder for verified backups (one subfolder per backup) | File menu backup commands |
+| `kept-edits/` | Edits that could not be saved, one JSON file per session (`mg.ws.kept_edit/1`); there only until they are stored or discarded | the studio |
 | `migration-backups/` | Safety copies made before a schema upgrade (one subfolder per upgrade) | opening an older workspace |
 
 Never copy `workspace.sqlite` alone while the song is open: recent versions can still be in the `-wal` file. Make a
@@ -832,7 +833,8 @@ oracle.
 When a song was not closed normally, the studio checks it before anything is written. It reports the stored head,
 the latest checkpoint and its drafts, tasks that were running and proposals waiting for you, and offers Recover, Open
 read-only or Export. Recover marks requests that may have been sent as uncertain and tasks that were running as
-interrupted; it never resends a request, resumes a task or deletes anything (`core.workspace_recovery_standalone`,
+interrupted; it never resends a request, resumes a task or deletes anything. Edits that could not be saved are then offered
+from `kept-edits/` (`core.mg4370_kept_edits`, `test_mg4370_unsaved_edit_survives`; `core.workspace_recovery_standalone`,
 `test_studio_recovery`; killed child processes in `test_workspace_crash`). Process
 termination at every commit step is tested (`test_workspace_powerloss` simulates the abrupt stop); a real power cut is
 not claimed.
