@@ -1342,7 +1342,7 @@ std::optional<OlderPartial> olderPartial(const VersionReader& read, const Revisi
         for (const std::string& k : changed) {
             if (carries(merged->envelope, n->envelope, base0->envelope, k, toMerged)) continue;
             const bool keptP1 = sameItem(merged->envelope, p1->envelope, k);
-            if (keptP1 && s0Conflicts.count(k)) {
+            if (keptP1 && s0Conflicts.count(k) && s0Conflicts.at(k).reason != "locked") {  // kept because of a lock: no decision
                 out->decided.insert(k);
                 out->decidedAs.emplace(k, s0Conflicts.at(k));
             } else if (keptP1) {
@@ -1379,6 +1379,10 @@ std::optional<OlderPartial> olderPartial(const VersionReader& read, const Revisi
 }
 }  // namespace
 
+namespace {
+constexpr const char* kWholeSong = "whole song";
+}
+
 std::string partialScopeText(const MergeScope& scope) {
     std::string what;
     if (!scope.tracks.empty()) {
@@ -1387,6 +1391,7 @@ std::string partialScopeText(const MergeScope& scope) {
     }
     if (scope.begin && scope.end)
         what += (what.empty() ? "" : "; ") + std::string("ticks ") + std::to_string(*scope.begin) + "-" + std::to_string(*scope.end);
+    if (what.empty()) what = kWholeSong;  // a merge of the whole song that a lock kept something out of
     if (scope.chords) what += "; chords";
     if (scope.sections) what += "; sections";
     if (scope.constraints) what += "; constraints";
@@ -1422,6 +1427,8 @@ std::optional<std::pair<std::string, MergeScope>> parsePartialRecord(std::string
             if (dash == std::string::npos || dash == 0 || range.find_first_not_of("0123456789-") != std::string::npos) return std::nullopt;
             out.second.begin = static_cast<Tick>(std::stoll(range.substr(0, dash)));
             out.second.end = static_cast<Tick>(std::stoll(range.substr(dash + 1)));
+            any = true;
+        } else if (part == kWholeSong) {
             any = true;
         } else if (part == "chords") {
             out.second.chords = true;
@@ -1842,6 +1849,13 @@ Result<StagedMerge> stageVersions(const VersionReader& read, const RevisionGraph
             return a.part != b.part ? a.part < b.part : a.reason < b.reason;
         });
     }
+    // What only a lock of this song keeps out stays in the other version too, so it can be merged after unlocking (FR-010).
+    {
+        std::set<std::string> rest(out.rest.begin(), out.rest.end());
+        for (const MergeLeftOut& l : out.leftOut)
+            if (l.reason == "locked") rest.insert(l.part);
+        out.rest.assign(rest.begin(), rest.end());
+    }
     // The draft was merged before and everything that merge left behind is decided: nothing is left. An item that is only named
     // (left out, unclear) is no decision and keeps the report.
     if (graph.isAncestor(i, c) && older && !out.partial() && out.applied.empty() && out.conflicts.empty() &&
@@ -2073,10 +2087,7 @@ void rememberMerge(Composition& song, const StagedMerge& staged) {
         numbers.emplace(from, ItemNumbers{});
         rememberNumbers(song, numbers);
     } else if (staged.ownRecord) {
-        // Whatever its notes look like, this merge was complete (isComplete), unless a locked item could only be kept.
-        MergeRecord own{into, from, {}, {}, {}, true};
-        if (staged.openQuestion) own = recordOf(staged, items, into, from);
-        add(std::move(own));
+        add(MergeRecord{into, from, {}, {}, {}, true});  // whatever its notes look like, this merge was complete (isComplete)
     }
     setMergeRecords(song, records);
 }

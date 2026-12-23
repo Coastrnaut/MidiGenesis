@@ -99,7 +99,7 @@ mg_test_program(mg_core_tests mg4263_merge_property_core_check core_standalone/m
 target_link_libraries(mg4263_merge_property_core_check PRIVATE mg_core)
 mg_apply_flags(mg4263_merge_property_core_check)
 add_test(NAME core.mg4263.merge_property COMMAND mg_core_tests mg4263_merge_property_core_check)
-set_tests_properties(core.mg4263.merge_property PROPERTIES PASS_REGULAR_EXPRESSION "merge_rest_property_check: OK" TIMEOUT 300)
+set_tests_properties(core.mg4263.merge_property PROPERTIES PASS_REGULAR_EXPRESSION "merge_rest_property_check: OK" TIMEOUT 60)
 
 # MG-390: portable history - the history description lists every branch, version, name, removed sequence and referenced
 # object; deterministic, digest-guarded JSON, objects verified, carried in the backup summary, older manifests parse.

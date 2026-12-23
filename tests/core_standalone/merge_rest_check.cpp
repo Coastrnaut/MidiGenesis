@@ -604,7 +604,7 @@ int checkLockedRest() {
     CHECK(staged->conflicts[0].reason == "locked" && "note:" + staged->conflicts[0].identity == f.restKey);
     CHECK(!resolveConflicts(staged.value(), {ConflictResolution{f.restKey, ConflictChoice::TakeIncoming, std::nullopt}}).ok());
     auto kept = resolveConflicts(staged.value(), {ConflictResolution{f.restKey, ConflictChoice::KeepCurrent, std::nullopt}});
-    CHECK(kept.ok() && kept->openQuestion && kept->answered.empty() && commitMerge(main, kept.value(), "locked: kept").ok());
+    CHECK(kept.ok() && kept->partial() && kept->answered.empty() && commitMerge(main, kept.value(), "locked: kept").ok());
     c = main.score();
     CHECK(c.tracks[0].notes[6].pitch == 46);
     c.tracks[0].locked = false;
@@ -982,6 +982,88 @@ int checkMergeWithoutRecord() {
         CHECK(whole.ok() && whole->clean() && whole->applied == std::vector<std::string>{noteKey(f.songOf("idea"), 0, 6)});
         CHECK(!oldList || named(whole->decidedEarlier, key));
     }
+    {
+        // The song's version before that merge can't be read any more: nobody can tell what the merge took, so it is named.
+        TwoTracks f(draft, [](mg::Composition& c) { c.tracks[1].notes[3].pitch = 91; });
+        CHECK(f.built);
+        const std::string before = f.svc->snapshot("main")->revision.scoreHash;
+        CHECK(f.mergeWithoutRecord(firstBar()));
+        const std::string merge = f.svc->snapshot("main")->revision.id.str();
+        CHECK(f.stage().ok() && f.stage()->unclear.empty());
+        CHECK(f.store.corruptBlobForTest(before, "not the music"));
+        const auto whole = f.stage();
+        CHECK(whole.ok());
+        const StagedMerge::EarlierItem unreadable{"version:" + merge, "unreadable", merge};
+        CHECK(std::find(whole->unclear.begin(), whole->unclear.end(), unreadable) != whole->unclear.end());
+        CHECK(std::any_of(whole->leftOut.begin(), whole->leftOut.end(), [&](const MergeLeftOut& l) { return l.part == unreadable.item && l.reason == "unclear"; }));
+    }
+    return 0;
+}
+
+// MG-4263 (FR-010): a merge of the whole draft while a track of main is locked. What the lock keeps out is no decision: it stays in the
+// draft and is named, and after unlocking the next merge brings it and nothing else. Also when the song lost its record of the merge, and
+// when an older program wrote it with two parents.
+// [planted: a merge with a locked item counts as complete: after unlocking there is "nothing to merge" and the change is lost]
+int checkLockedInWholeMerge() {
+    enum class Written { Now, RecordLost, OlderProgram };
+    for (const Written written : {Written::Now, Written::RecordLost, Written::OlderProgram}) {
+        TwoTracks f(
+            [](mg::Composition& c) {
+                c.tracks[0].notes[0].pitch = 70;
+                c.tracks[1].notes[6].pitch = 80;
+            },
+            [](mg::Composition& c) { c.tracks[1].locked = true; });
+        CHECK(f.built);
+        const std::string locked = noteKey(f.songOf("idea"), 1, 6), taken = noteKey(f.songOf("idea"), 0, 0);
+        const int kept = f.songOf("main").tracks[1].notes[6].pitch;
+        if (written == Written::OlderProgram) {
+            const auto staged = f.stage();
+            CHECK(staged.ok() && staged->conflicts.size() == 1);
+            const auto answered = resolveConflicts(staged.value(), {ConflictResolution{locked, ConflictChoice::KeepCurrent, std::nullopt}});
+            CHECK(answered.ok());
+            auto person = DocumentBridge::attach(*f.svc).take();
+            CHECK(person.merge(answered->proposed, answered->currentToken, {answered->incomingRevision}, "older program", answered->target.id, "merge").ok());
+        } else {
+            CHECK(f.merge({}));
+            CHECK(f.svc->snapshot("main")->revision.parents.size() == 1);
+        }
+        CHECK(f.songOf("main").tracks[0].notes[0].pitch == 70 && f.songOf("main").tracks[1].notes[6].pitch == kept);
+        CHECK(f.leftInDraft() == std::vector<std::string>{locked});  // the cleanup doesn't offer the draft
+        if (written == Written::RecordLost)
+            CHECK(f.edit("main", [](mg::Composition& c) {
+                c.metadata.erase(kMergeDecidedKey);
+                c.title = "Through a file";
+            }));
+        CHECK(f.edit("main", [](mg::Composition& c) { c.tracks[0].notes[0].pitch = 40; }));  // main's own later change stands
+        const auto still = f.stage();
+        CHECK(still.ok() && still->applied.empty() && still->conflicts.size() == 1 && still->conflicts[0].reason == "locked");
+        CHECK(f.edit("main", [](mg::Composition& c) { c.tracks[1].locked = false; }));
+        const auto open = f.stage();
+        CHECK(open.ok() && open->clean() && !open->partial() && open->applied == std::vector<std::string>{locked});
+        CHECK(!has(open->applied, taken) && f.merge({}));
+        CHECK(f.songOf("main").tracks[1].notes[6].pitch == 80 && f.songOf("main").tracks[0].notes[0].pitch == 40);
+        const auto again = f.stage();
+        CHECK(!again.ok() && again.error().code == "ws.merge.nothing");
+    }
+    // The key can't be asked, only named; a locked section keeps it out as well, and it comes after unlocking.
+    TwoTracks f([](mg::Composition& c) { c.tracks[0].notes[0].pitch = 70; },
+                [](mg::Composition& c) {
+                    mg::Section verse;
+                    verse.label = "Verse";
+                    verse.type = "verse";
+                    verse.bars = 2;
+                    c.sections.push_back(verse);
+                });
+    CHECK(f.built && f.merge({}, ConflictChoice::KeepCurrent, std::nullopt, "idea", "main") && f.songOf("idea").sections.size() == 1);
+    CHECK(f.edit("idea", [](mg::Composition& c) { c.key.tonic = 2; }));
+    CHECK(f.edit("main", [](mg::Composition& c) { c.sections[0].locked = true; }));
+    const auto staged = f.stage();
+    CHECK(staged.ok() && staged->clean() && staged->rest == std::vector<std::string>{"key"});
+    CHECK(f.merge({}) && f.songOf("main").key.tonic != 2);
+    CHECK(f.edit("main", [](mg::Composition& c) { c.sections[0].locked = false; }));
+    const auto open = f.stage();
+    CHECK(open.ok() && open->clean() && open->applied == std::vector<std::string>{"key"});
+    CHECK(f.merge({}) && f.songOf("main").key.tonic == 2);
     return 0;
 }
 
@@ -1013,6 +1095,7 @@ MG_TEST_MAIN(mg4263_merge_rest_core_check) {
     fails += checkTrackWithTwoNumbers();
     fails += checkFinishedIsFinished();
     fails += checkMergeWithoutRecord();
+    fails += checkLockedInWholeMerge();
     if (fails) {
         std::fprintf(stderr, "merge_rest_check: %d group(s) failed\n", fails);
         return 1;

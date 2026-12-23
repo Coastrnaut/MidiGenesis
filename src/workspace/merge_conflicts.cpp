@@ -288,8 +288,9 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
     out.conflicts.clear();
     for (const auto& r : resolutions) out.resolved.push_back(r.key + "=" + std::string(conflictChoiceName(r.choice)));
     // MG-4263 (FR-006): every answered question is settled, whatever the answer. Not one that could only be answered with "keep current"
-    // (a locked item): that was no choice, so it is asked again. The answer about a whole track covers all its notes.
-    std::set<std::string> settled(out.settled.begin(), out.settled.end()), answered;
+    // (a locked item): that was no choice. It stays in the other version (FR-010) and is asked again. The answer about a whole track
+    // covers all its notes.
+    std::set<std::string> settled(out.settled.begin(), out.settled.end()), answered, rest(out.rest.begin(), out.rest.end());
     const auto settle = [&](const std::string& item, ConflictChoice choice) {
         settled.insert(item);
         if (choice != ConflictChoice::TakeIncoming) answered.insert(item);
@@ -299,7 +300,10 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
         if (choice == ConflictChoice::TakeBase || choice == ConflictChoice::Manual) out.ownRecord = true;
         if (c.kind == MergeItemKind::Plan) continue;
         if (choice == ConflictChoice::KeepCurrent && (c.reason == "locked" || !c.incomingFits)) {
-            out.openQuestion = true;
+            const std::string item = conflictKey(c);
+            rest.insert(item);
+            if (std::none_of(out.leftOut.begin(), out.leftOut.end(), [&](const MergeLeftOut& l) { return l.part == item; }))
+                out.leftOut.push_back({item, "locked"});
             continue;
         }
         settle(conflictKey(c), choice);
@@ -311,6 +315,9 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
     }
     out.settled.assign(settled.begin(), settled.end());
     out.answered.assign(answered.begin(), answered.end());
+    out.rest.assign(rest.begin(), rest.end());
+    std::sort(out.leftOut.begin(), out.leftOut.end(),
+              [](const MergeLeftOut& a, const MergeLeftOut& b) { return a.part != b.part ? a.part < b.part : a.reason < b.reason; });
     return out;
 }
 

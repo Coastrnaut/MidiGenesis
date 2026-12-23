@@ -102,7 +102,8 @@ struct StagedMerge {
     std::vector<MergeLeftOut> leftOut;
     // MG-4263: for a merge limited to tracks or bars, every "<kind>:<identity>" that a whole-song merge of the same versions
     // takes or asks and this one does not (sorted). Not empty: the merge is recorded with one parent, so the rest of the
-    // other version stays mergeable; each of these is also named in leftOut (outside_scope).
+    // other version stays mergeable; each of these is also named in leftOut (outside_scope). Also, for every merge, what only a
+    // lock of the current version kept out (locked): it can be merged after unlocking.
     std::vector<std::string> rest;
     bool partial() const { return !rest.empty(); }
     // MG-4263 (D4): an earlier merge limited to tracks or bars that an older program recorded as complete. `earlierPartial`:
@@ -127,7 +128,6 @@ struct StagedMerge {
     std::vector<HeldRecord> records;
     // A complete merge needs a record of its own: read from its notes alone, it could look like an older program's limited merge.
     bool ownRecord = false;
-    bool openQuestion = false;  // a question could only be answered with "keep current" (a locked item): it is asked again later
     bool clean() const { return conflicts.empty(); }
 };
 

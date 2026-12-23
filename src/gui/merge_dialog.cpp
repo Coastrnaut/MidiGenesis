@@ -162,14 +162,16 @@ bool MergeDialog::prepare() {
     // MG-4263: before Merge is clicked, the window says what stays in the draft and what an earlier limited merge left.
     if (staged_->partial())
         status_->setText(status_->text() + tr(" %1 change(s) stay in %2 and can be merged later.").arg(staged_->rest.size()).arg(source_->currentText()));
-    std::vector<std::string> earlier, unclearAsked, unclearOnly;
-    for (const auto& e : staged_->earlierPartial) earlier.push_back(e.item);
+    std::vector<std::string> earlier, earlierTracks, unclearAsked, unclearOnly;
+    for (const auto& e : staged_->earlierPartial) (e.item.rfind("track:", 0) == 0 ? earlierTracks : earlier).push_back(e.item);
     for (const auto& e : staged_->unclear) {
         const bool asked = std::any_of(rows_.begin(), rows_.end(), [&](const ws::ConflictRow& row) { return row.key == e.item; });
         (asked ? unclearAsked : unclearOnly).push_back(e.item);
     }
     if (!earlier.empty())
         status_->setText(status_->text() + tr(" Left behind by an earlier merge and taken now, unless you choose Keep current: %1.").arg(places(earlier)));
+    if (!earlierTracks.empty())  // a whole track has no row (askLeftBehind)
+        status_->setText(status_->text() + tr(" Left behind by an earlier merge and taken now as a whole: %1.").arg(places(earlierTracks)));
     if (!unclearAsked.empty())
         status_->setText(status_->text() + tr(" Unclear from an earlier merge, please choose: %1.").arg(places(unclearAsked)));
     if (!unclearOnly.empty())
