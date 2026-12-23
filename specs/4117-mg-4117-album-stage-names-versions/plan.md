@@ -44,7 +44,6 @@ src/composer/album_stage.cpp                writer/reader of version 3; field li
 src/cli/studio/studio_album_stage.cpp       version 3 record, older-revision note, --check FILE; row songless
 src/cli/studio/studio_core.cpp              exit code of album_stage.* refusals: 5 (validation)
 tests/cli/studio/album_versions/album_versions_check.cpp   modes bible | versions | check | old
-tests/fixtures/album_stage/records/v1-hand.json            one hand-made version 1 record (AC-4)
 tests/core/CMakeLists.txt                   registration
 ```
 

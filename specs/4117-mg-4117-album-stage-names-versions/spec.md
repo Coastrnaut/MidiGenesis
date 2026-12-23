@@ -30,8 +30,8 @@ called by tests only; the command has no way to check a file.
   `album_stage.<reason>` (truncated, digest_mismatch, unknown_version, ...) and its message; a file that cannot be read
   is exit 3 (io). A readable file answers outcome "readable" with its schema and exit 0.
 - Q: Where do the version 1 and 2 records of AC-4 come from? → A: The test writes them with the version 1 and 2 writers,
-  which this change leaves as they are (the program keeps writing version 3 only), and also checks one hand-made version
-  1 file committed with the test. No record is rewritten.
+  which this change leaves as they are (the program keeps writing version 3 only). No record is rewritten. A hand-made
+  file was dropped: its sha256 must equal the program's canonical text, which only the program can produce.
 - Q: May a version 3 receipt name a bible other than the record's? → A: Yes: an earlier bible's sha256 or "unknown" is
   accepted for version 3 and reported as such; for versions 1 and 2 the old rule (every receipt names the record's bible,
   else other_bible) stays.
@@ -89,8 +89,8 @@ bible that was in force when its version was stored (or says unknown), not today
 
 ### Edge Cases
 
-- A song that has no version yet: receipt `realised` stays "missing"; no song version and bible unknown is not stated
-  (nothing was made).
+- A song that has no version yet: receipt `realised` stays "missing", it has no song version and keeps the record's
+  bible (as in version 2; nothing was made yet).
 - A song added before MG-4154 (no stored song version): bible unknown.
 - The bible changed twice: the receipt names the bible of the album revision that stored the song's version.
 - A version 3 record whose receipt names a bible that is neither the record's bible nor "unknown" is accepted (an
