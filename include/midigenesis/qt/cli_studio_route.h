@@ -153,6 +153,10 @@ public:
     QString announcement() const;
 
     // ---- consent (per project, CLI version + model; FR-003, FR-015; MG-4374: a changed wording asks again) ----
+    // MG-4398: the end of consentWording, as the owner approved it on 2026-12-23.
+    static constexpr const char* kAnswersKeptText =
+        "MidiGenesis stores each answer as readable text in its own data folder on this computer; it stays there when you delete "
+        "the song. The song itself can also contain parts of an answer, such as the chart, even before you accept them.";
     static QString consentWording(const QString& cliVersion, const QString& model);
     bool hasConsent(const std::string& projectId) const;  // for the current program version, model and consentWording
     Status recordConsent(const std::string& projectId);   // after the person accepted the wording; saved
