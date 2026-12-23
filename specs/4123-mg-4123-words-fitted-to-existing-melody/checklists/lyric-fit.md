@@ -47,6 +47,17 @@ Boxes are left open by the author (lead ruling 2026-12-22).
 - [ ] CHK020 Are offline and no-provider rules stated or inherited? [Non-Functional, Spec §Assumptions]
 - [ ] CHK021 Is keyboard access to the window's controls stated? [Accessibility, Gap]
 
+## Words that a compile or an export loses (US5, added 2026-12-23)
+
+- [ ] CHK022 Is every way that compiles a plan over a song listed, with "asks before" or "says it after" for each, and are the ways left out named? [Completeness, Spec §FR-007, Edge Cases]
+- [ ] CHK023 Is what the message must hold (part, words, where they stay) stated so that a text can be checked against it? [Measurability, Spec §FR-007, contract]
+- [ ] CHK024 Is it defined what the question says when hand edits and words are lost together? [Coverage, Spec §Edge Cases]
+- [ ] CHK025 Is it stated that a song without fitted words sees no other question or message than before? [Consistency, Spec §FR-007, US5 AC4]
+- [ ] CHK026 Are long words, many parts, the words of a removed part and an entry that cannot be read defined? [Edge Case, Spec §Edge Cases]
+- [ ] CHK027 Is "left out of the export" defined (no note of the part starts at the syllable's place), with count, text and bar per part and the limit of named syllables? [Clarity, Spec §FR-008]
+- [ ] CHK028 Is it stated that the message changes no byte of the exported file, and which export gives no report? [Completeness, Spec §FR-008, Edge Cases]
+- [ ] CHK029 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §Assumptions]
+
 ## Notes
 
 - `/speckit-implement` reads these boxes; it does not change them.

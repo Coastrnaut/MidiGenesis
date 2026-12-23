@@ -234,6 +234,14 @@ void exportNamesMovedSyllables() {
            "FR-008: the report file lists both syllables");
     EXPECT(mg::exporter::dropAudibility("lyric_left_out") == "cosmetic", "FR-008: a left-out word is not heard");
 
+    // At most 50 syllables of a part are named, the rest is counted.
+    mg::midi::SmfExportReport many;
+    for (int i = 0; i < 52; ++i) many.lyricsLeftOut.push_back({0, "Lead", i * 10, 1, "s" + std::to_string(i)});
+    const auto manyLines = many.lyricLines();
+    EXPECT(manyLines.size() == 1 && manyLines[0].find(": 52 fitted syllables left out") != std::string::npos &&
+               manyLines[0].find("s49 (bar 1) and 2 more") != std::string::npos && manyLines[0].find("s50") == std::string::npos,
+           "FR-008: more than 50 on one part");
+
     // One syllable: singular. A song file without its muted parts counts the parts as written.
     mg::Composition one = melody(4, 4, 4, 480);
     EXPECT(mg::gen::fitLyricToTrack(one, one.tracks[1].id, "'la").ok(), "FR-008: words on the bass");

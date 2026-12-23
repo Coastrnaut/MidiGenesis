@@ -12,3 +12,11 @@
    - drop the left-out names → report checks fail;
    - skip the lyric events in compositionToSmf → export checks fail;
    - treat every eighth as strong → the 3/4 and 6/8 shares fail.
+3. US5 (2026-12-23): `ctest -R "^core\.mg4123\.fit$|^core\.mgl_compile_guard$|^core\.r6_studio_plan_apply$|^test_mgl_advanced_panel$|^test_workbench_workspace$"`
+   Planted faults, as patches beside the build (C:/GIT/MidiGenesis-tmp/spec-handover/), one at a time:
+   - planted-4123-words-dropped-silent.patch (the guard does not look at the words) → core.mgl_compile_guard,
+     core.r6_studio_plan_apply fittedWordsGuard and test_mgl_advanced_panel fittedWordsNeedSecondApply fail;
+   - planted-4123-load-plan-silent.patch (no sentence after Load MGL plan) → test_workbench_workspace
+     loadPlanNamesTheDroppedWords fails;
+   - planted-4123-left-out-syllable-silent.patch (the export does not name what it leaves out) → core.mg4123.fit
+     exportNamesMovedSyllables fails.

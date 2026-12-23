@@ -66,3 +66,18 @@ MVP: T002-T006 (command and export). Then the window (T007-T008), then the metre
 
 - T001-T010 and T012 were ticked in 3b9f6bd742 and efc4e0f447 for work that is written but not built or run. They are
   open again: a box is ticked only from the combined drop's build and test log.
+
+## Phase 9: User Story 5 - nothing of the words is lost without a word (P2, lead 2026-12-23)
+
+**Goal**: a compile names the fitted words it drops, an export names the syllables it leaves out.
+**Independent test**: quickstart.md step 3. Written on fix/small-ends-before-gate, not built or run: the boxes stay open
+until the build's log shows the tests and the planted faults.
+
+- [ ] T013 [P] [US5] Tests first: tests/core_standalone/mgl_compile_guard_check.cpp (an attached plan with words asks, both losses in one message, texts without words unchanged), tests/cli/studio/plan/studio_plan_core_check.cpp fittedWordsGuard (exit 7 names part and words, nothing written, `--replace` warns, the version before keeps the entry), tests/gui/test_mgl_advanced_panel.cpp fittedWordsNeedSecondApply and fittedWordsWithoutWorkspaceAreNamed, tests/gui/test_workbench_workspace.cpp loadPlanNamesTheDroppedWords (FR-007, SC-005)
+- [ ] T014 [P] [US5] Tests first: tests/core_standalone/mg4123_lyric_fit_check.cpp exportNamesMovedSyllables (2 of 5 named with text and bar, the report lines, the report file, part number without muted parts, same bytes, no line when none is left out) and wordsOfTheSong (part name or role, cut at a character, at most four parts, removed part, unreadable entry) (FR-007, FR-008, SC-006)
+- [ ] T015 [US5] Add fittedWordsText and droppedWordsText to include/midigenesis/midi/lyric_marks.h and src/midi/lyric_marks.cpp; let the compile guard ask for the words (include/midigenesis/workspace/mgl_compile_guard.h, src/workspace/mgl_compile_guard.cpp) and use it in src/gui/mgl_editor.cpp and src/cli/studio/studio_plan.cpp; the sentence after a compile in src/gui/composer_workbench.cpp, in src/gui/mgl_editor.cpp for a document without a workspace and in the `warnings` of `plan apply --replace` (FR-007)
+- [ ] T016 [US5] Add the left-out syllables to SmfExportReport (include/midigenesis/midi/smf.h, src/midi/smf.cpp), print and count them in src/export/package.cpp, number them as written in src/export/production_midi.cpp, and add them to the notes of src/cli/studio/studio_album_export.cpp (FR-008)
+- [ ] T017 [US5] Say both in docs/cli/README.md and docs/guides/professional.md
+- [ ] T018 [US5] Run quickstart.md step 3 in the build with its three planted patches, and regenerate the studio catalog for the `--replace` text of `plan apply` together with the records of T010
+
+Dependencies: T013 and T014 before T015 and T016; T018 after the build.

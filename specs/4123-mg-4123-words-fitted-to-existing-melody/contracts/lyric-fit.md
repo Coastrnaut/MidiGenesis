@@ -24,3 +24,22 @@ A part without notes: "This part has no melody to fit." and Save stays disabled.
 ## Export
 For each track with an entry: one meta event FF 05 `<text>` at each event's tick where the track has a note starting
 there; nothing else changes. Without entries the file is byte-identical to before.
+
+Syllables whose tick no longer starts a note are left out and named in the export report (FR-008):
+- `midi_lyric_left_out: track <N> '<part>': <K> fitted syllables left out, no note starts at their place any more:
+  <text> (bar <B>), ...` on one line per part (one syllable: `1 fitted syllable left out, no note starts at its place any
+  more: ...`); at most 50 named, then ` and <M> more`;
+- `export_drop: lyric_left_out=<K>` after it; both count in `export_report: <file> items=<N>`;
+- in `export_report.json` one item per syllable: kind `lyric_left_out`, disposition `dropped`, class `cosmetic`;
+- in the notes of a production folder the line without its first word.
+
+## A compile over fitted words (FR-007)
+`<words>` is `<part>: "<words as typed>"`, several joined by `; ` (cut at about 60 bytes with `...`; at most four, then
+`<K> more parts`).
+- Before (code `mgl.panel.confirm_replace` in the plan editor; `ws.plan.replace`, exit 7, in `plan apply` without
+  `--replace`): `Compiling drops the words fitted to the melody (<words>). The current version stays in the history with
+  these words (Undo returns to it). Press Apply again to compile.` With hand edits or other music as well: `Compiling
+  replaces ..., and drops the words fitted to the melody (<words>). ...`
+- After (Load MGL plan; Apply in a document without a workspace; `warnings` of `plan apply --replace`): `The words fitted
+  to the melody were dropped (<words>); the version before this one keeps them.`
+- Without fitted words every text and outcome is the one of MG-464 and MG-686.

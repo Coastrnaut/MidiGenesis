@@ -71,6 +71,27 @@ tests/core/CMakeLists.txt, tests/gui/CMakeLists.txt   registration
 **Structure Decision**: the stored entry's format lives in midi (the writer reads it and generators already link with
 it inside mg_core), so the exporter does not depend on generators.
 
+## Amendment 2026-12-23: US5 (FR-007, FR-008), branch `fix/small-ends-before-gate`
+
+No new module, command, window or stored value. The compile guard that already asks before a compile replaces other music
+(MG-464) gets the words as one more loss; the ways without a question add one sentence to the message they already give.
+The left-out syllables become one more kind of line in the export report that already names changed values (MG-4193).
+
+```text
+include/midigenesis/midi/lyric_marks.h, src/midi/lyric_marks.cpp   fittedWordsText, droppedWordsText; the left-out list
+include/midigenesis/midi/smf.h, src/midi/smf.cpp                   SmfLyricGap, SmfExportReport::lyricLines
+src/export/package.cpp, src/export/production_midi.cpp             the lines, the item kind lyric_left_out, part numbers
+include/midigenesis/workspace/mgl_compile_guard.h, src/workspace/mgl_compile_guard.cpp   the words as a loss
+src/gui/mgl_editor.cpp, src/gui/composer_workbench.cpp             the question and the sentence after; plain-text labels
+src/cli/studio/studio_plan.cpp, studio_album_export.cpp            `plan apply`; the notes of an export folder
+docs/cli/README.md, docs/guides/professional.md                    both behaviours
+```
+
+Constitution, again: II offline and deterministic: the texts come from the song only. IV verified MIDI: the bytes of a
+file are the same with and without the report (tested). VII privacy: the words are shown to the person who typed them on
+their own screen and in their own command output; nothing is sent and no log is written. Studio 2.0: nothing is written
+before the confirmation. The MG-464 rule table is unchanged for a song without words. Pass.
+
 ## Complexity Tracking
 
 None.

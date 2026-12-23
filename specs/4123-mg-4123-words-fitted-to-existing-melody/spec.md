@@ -35,6 +35,19 @@ Autonomous run: each question was answered with the recommended default (lead st
   the stored entry keeps the words as typed.
 - Q: Is an MCP tool part of this id? → A: No. The acceptance names the studio and one command; a tool is a later id.
 
+### Session 2026-12-23
+
+The lead asked for US5 (FR-007, FR-008) after an independent reader's report; the open points were answered with the
+recommended default.
+
+- Q: Are the words told before or after a compile? → A: Before, wherever a compile already asks about lost music (the
+  second Apply of the plan editor, `--replace` of `plan apply`); a new question is not added to the ways that have none,
+  they say it right after, because one Undo brings the version with the words back.
+- Q: Should a compile carry the words into the new version instead? → A: No. The new notes are other notes, and words
+  placed on them unseen would be a guess; the person fits them again.
+- Q: Does a left-out syllable make an export fail or ask? → A: No. The file is right without it; the export report names
+  it, as it names other things a file does not hold.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Fit words from the command line (Priority: P1)
@@ -102,6 +115,35 @@ every left-out syllable is named.
    melody allows it (the share counts beat 1 only).
 2. **Given** a 6/8 melody, **When** marked words are fitted, **Then** the strong places are eighths 1 and 4.
 
+---
+
+### User Story 5 - Nothing of the words is lost without a word (Priority: P2)
+
+A person who fitted words compiles the plan again, or moves notes and exports. Both can lose words. The product says
+which, and where they still are.
+
+**Why this priority**: the loss itself is correct, but a silent loss is found only when the singer has no text (added
+2026-12-23 after an independent reader's report).
+
+**Independent Test**: fit words, press Apply in the plan editor, and export after moving a note.
+
+**Acceptance Scenarios**:
+
+1. **Given** a song that follows its plan and has fitted words on the part Lead, **When** the person presses Apply in the
+   plan editor after a dry run, **Then** nothing is compiled yet and the message names the part and its words and says that
+   the current version keeps them in the history; a second Apply compiles, and Undo brings the words back.
+2. **Given** the same song, **When** `plan apply` runs without `--replace`, **Then** it refuses (exit 7) with the same
+   sentence and writes nothing; **When** it runs with `--replace`, **Then** it compiles and its `warnings` name the
+   dropped words and say that the version before keeps them.
+3. **Given** the same song, **When** the person loads a plan with "Load MGL plan" in the composer workbench, or presses
+   Apply in a document without a song workspace (both compile in one step, as today), **Then** the message right after it
+   names the dropped words and says that the version before keeps them.
+4. **Given** a song without fitted words, **When** a plan is compiled in any of these ways, **Then** the questions and
+   messages are the ones of before.
+5. **Given** five fitted syllables of which two no longer have a note starting at their place, **When** the song is
+   exported, **Then** the export says that 2 syllables of that part are left out, and gives each one's text and bar; an
+   export that leaves out none says nothing about words.
+
 ### Edge Cases
 
 - Fitting again replaces the earlier words of that part (one set of words per part).
@@ -111,13 +153,22 @@ every left-out syllable is named.
 - A part whose melody has more than 4,096 note starts is refused, as the setter does.
 - A part without notes is refused by the command ("this part has no melody to fit"); nothing is stored.
 - When the part's notes change after a fit, the stored words keep their ticks; on export a syllable whose tick no longer
-  starts a note of that part is left out (never moved), and a new fit replaces the entry.
+  starts a note of that part is left out (never moved) and named (FR-008), and a new fit replaces the entry.
 - Words given with `--lyrics` on generate keep writing their own notes (MG-1613, unchanged).
 - A fit changes no note, so a song that follows its plan keeps the plan attached (lead correction 2026-12-23; the
   fitted words are left out of the music comparison, as locked bars are by MG-3933). Known limit: the hook mark
   (`studio edit hook`, Edit > Mark selection as hook) is also a stored setting that changes no note, and it still
   detaches an attached plan; it is left as it is here.
-- A plan compiled again writes new notes and a new song, so earlier fitted words are not carried into it (fit again).
+- A plan compiled again writes new notes and a new song, so earlier fitted words are not carried into it (fit again); the
+  person is told which words (FR-007).
+- Hand edits and fitted words in one song: the question before a compile names both losses in one message.
+- Long words are cut in a message (about 60 bytes per part, at a whole character, then "..."), and at most four parts are
+  quoted, then the number of further parts. The words of a part that was removed are named as those of "a removed part".
+  A stored entry that cannot be read holds no words to name and asks nothing.
+- The person's words are shown as typed and never read as formatting.
+- An export that gives no export report today (`studio snapshot --out FILE.mid`) gives none for the words either.
+- Other ways to get a new song from a plan are not part of this id: the approval of a composer session, which starts from
+  its own compile, and the song proposals of the MCP tools.
 
 ## Requirements *(mandatory)*
 
@@ -139,6 +190,16 @@ every left-out syllable is named.
 - **FR-005**: A song without stored words MUST export byte-identically to today.
 - **FR-006**: The strong places MUST be the setter's: 4/4 eighths 1 and 5 (beats 1 and 3), 3/4 eighth 1 (beat 1),
   6/8 eighths 1 and 4; an onset off the eighth grid is never strong.
+- **FR-007**: Compiling a plan over a song with fitted words MUST tell the person which words are dropped (part and words)
+  and that the version before keeps them. Where a compile already has a question for such losses (Apply in the plan
+  editor on a song workspace, `plan apply` with its `--replace`), it MUST ask before anything is written, also when the
+  plan is attached; where it has none (Load MGL plan, Apply in a document without a workspace), the message after it MUST
+  say so. `plan apply --replace` MUST name them in its `warnings`. A song without fitted words MUST see the same questions
+  and messages as before.
+- **FR-008**: A MIDI export that leaves out fitted syllables because no note of the part starts at their place any more
+  MUST name them in its export report: per part how many, and each one's text and bar (at most 50 per part, then the
+  number of the rest). The file's bytes MUST stay the same as without the message, and an export that leaves out none MUST
+  give no such line.
 
 ### Key Entities
 
@@ -155,6 +216,10 @@ every left-out syllable is named.
   taken out it is byte for byte the export of the song before the fit (so a song without words exports as today).
 - **SC-004**: Fixed fixtures, words `'sun-ny 'day` on one bar of 6 eighth notes: in 3/4 sun, ny on one note each and day
   on 4, `1 of 2 stressed syllables on strong beats`; in 6/8 sun on 1, ny on 2 and day on 3 notes, `2 of 2`.
+- **SC-005**: In each of the four ways of US5 AC1-AC3 the fixed fixture's part and words stand in the message, and 0
+  versions are written before the person has confirmed where a question exists.
+- **SC-006**: In the fixture of US5 AC5 the report names exactly the 2 of 5 syllables that are not in the file, and the
+  file has the other 3.
 
 ### Traceability to the ledger acceptance
 
@@ -162,6 +227,7 @@ every left-out syllable is named.
 - AC-2 (stress share shown, left-out syllables named) → FR-002, SC-002, US1 AC1-AC2.
 - AC-3 (words saved and written as lyric events) → FR-004, FR-005, SC-003, US3.
 - AC-4 (3/4 and 6/8) → FR-006, SC-004, US4.
+- Added on the lead's word of 2026-12-23, beyond the ledger text → FR-007, SC-005 and FR-008, SC-006, US5.
 
 ## Assumptions
 
@@ -171,3 +237,5 @@ every left-out syllable is named.
 - Lyric events use the MIDI lyric meta event and hold the syllable's text only (Clarifications).
 - Offline: no provider, no network, no AI step; the words are the person's own text.
 - The fit is a person's own edit, so it is committed directly (like an edit applied by hand), not staged for approval.
+- Public pages: docs/cli/README.md names the fit, its loss on a compile, the left-out syllables of an export and
+  `plan apply --replace`; docs/guides/professional.md lists the lines of the export report. Both change with US5.

@@ -22,8 +22,24 @@ reviewer, as committed.
 | AC-3 saved and written as lyric events | lyric_marks.cpp, smf.cpp:648 | core.mg4123.fit fourFour |
 | AC-4 3/4 and 6/8 | the setter | core.mg4123.fit metresOfThree |
 | Edge: unknown part, bad words, no notes, over 4,096 onsets, locked part, replace, stale tick, stale base | lyric_fit.cpp refusals; appendLyricEvents skips a tick without a note start | core.mg4123.cli refusals, lockedPart; core.mg4123.fit refusals, fourFour (stale tick) |
+| FR-007 in the plan editor: asks first, also with the plan attached | src/workspace/mgl_compile_guard.cpp:23-32; src/gui/mgl_editor.cpp:527 | core.mgl_compile_guard; test_mgl_advanced_panel fittedWordsNeedSecondApply (planted-4123-words-dropped-silent.patch) |
+| FR-007 `plan apply`: exit 7, `--replace`, `warnings` | src/cli/studio/studio_plan.cpp:372, :416 | core.r6_studio_plan_apply fittedWordsGuard (same patch) |
+| FR-007 without a question: said after | src/gui/composer_workbench.cpp:250, :272; src/gui/mgl_editor.cpp:565 | test_workbench_workspace loadPlanNamesTheDroppedWords (planted-4123-load-plan-silent.patch); test_mgl_advanced_panel fittedWordsWithoutWorkspaceAreNamed |
+| FR-008 left-out syllables named | src/midi/smf.cpp:504 lyricLines, :667-677; src/export/package.cpp:1264-1267, :1318; src/export/production_midi.cpp:503 | core.mg4123.fit exportNamesMovedSyllables (planted-4123-left-out-syllable-silent.patch) |
+| SC-005 four ways name part and words, 0 versions before the confirmation | as FR-007 | the four tests above |
+| SC-006 exactly 2 of 5 named, 3 in the file | as FR-008 | core.mg4123.fit exportNamesMovedSyllables |
+| US5 AC4 no words: as before | the guard's texts are untouched without words; droppedWordsText of nothing is empty | core.mgl_compile_guard (48-row table and the fixed text); replaceGuard in core.r6_studio_plan_apply; both window tests |
+| Edge: long words, many parts, removed part, unreadable entry, both losses, no formatting | src/midi/lyric_marks.cpp shortText, :101 fittedWordsText; plain-text status labels | core.mg4123.fit wordsOfTheSong; core.mgl_compile_guard; both window tests (text format) |
+| Edge: more than 50 left-out syllables on a part | src/midi/smf.cpp:504 lyricLines | core.mg4123.fit exportNamesMovedSyllables (52 syllables) |
+| Edge: an export folder without its muted parts; a file per track | src/export/production_midi.cpp:503; src/export/package.cpp:1516 | the first: core.mg4123.fit; the second: gap, no test (LOW) |
 
 ## Notes and known limits
+
+- US5 (2026-12-23) is written on fix/small-ends-before-gate and neither built nor run (T013-T018). The production folder's
+  notes (studio_album_export.cpp:426) have no test of their own.
+- `studio snapshot --out FILE.mid` gives no export report, so it names neither left-out syllables nor limited values
+  (MG-4193); the composer session's approval and the MCP song proposals replace a song without this sentence (spec.md,
+  Edge Cases).
 
 - US2 AC2 "the next version": the window test runs on an unattached document (one undo step); the attached path
   (StudioDocument::apply, then DocumentBridge::edit) is proven by the parity golden case, not by the window test.
@@ -35,6 +51,6 @@ reviewer, as committed.
 
 ## Regex
 
-`^core\.mg4123\.|^test_mg4123_lyric_fit_dialog$|^core\.melody\.lyrics_stress_alignment$|^backlog\.cap_0223\.ac06_lyric_prosody_from_brief$|^core\.r6_studio_catalog_|^governance\.r6_cli_parity|^cli\.r6_parity_golden$|^core\.shell_levels$|^governance\.r8_resources_digests$|^governance\.interface_index$|^governance\.r6_cli_docs$|^(governance|docs)\.r6_studio_action_audit$|^core\.midi_|^core\.r6_studio_edit_ops$|^core\.workspace_(plan|document|workbench)_bridge_standalone$|^test_composer_workbench$`
+`^core\.mg4123\.|^test_mg4123_lyric_fit_dialog$|^core\.melody\.lyrics_stress_alignment$|^backlog\.cap_0223\.ac06_lyric_prosody_from_brief$|^core\.r6_studio_catalog_|^governance\.r6_cli_parity|^cli\.r6_parity_golden$|^core\.shell_levels$|^governance\.r8_resources_digests$|^governance\.interface_index$|^governance\.r6_cli_docs$|^(governance|docs)\.r6_studio_action_audit$|^core\.midi_|^core\.r6_studio_edit_ops$|^core\.workspace_(plan|document|workbench)_bridge_standalone$|^test_composer_workbench$|^core\.mgl_compile_guard$|^core\.r6_studio_plan_apply$|^test_mgl_advanced_panel$|^test_workbench_workspace$|^(core|cli)\.midi_value_limits$`
 
 A new configure is needed (new sources and two tests in tests/core/CMakeLists.txt; the window test is picked up by the glob).
