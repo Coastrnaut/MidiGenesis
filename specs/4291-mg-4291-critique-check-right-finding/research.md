@@ -49,3 +49,10 @@
 - Decision: the facts given to the tool may hold `first_bar`, `last_bar` and `track`.
 - Rationale: the tool refuses unknown members, so the facts printed by the command could no longer be given to it.
 - Consequence: three lists that follow the tool's input change with it. They are ordinary goldens, not frozen records.
+
+## R8: A place without a finding
+
+- Decision (the lead, asked by research): contradicted only when the value belongs to a finding elsewhere; else unsupported. See FR-004 and FR-015.
+- Check on the frozen set before the change: the 600 statements were split and matched with the existing build, and the new rule was applied to its answers. All 50 wrong-bar statements
+  stay contradicted, `locator`: 30 state a value that belongs to a finding of the song, 20 state no value. No other statement changes.
+- A section the song does not have is tested before the value: "in the chorus" with the value of CHORUS_1 would otherwise be called a wrong place.

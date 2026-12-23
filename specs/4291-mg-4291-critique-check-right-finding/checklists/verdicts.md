@@ -42,4 +42,5 @@ the specification judges them. `/speckit-implement` reads the boxes and does not
 
 - [ ] CHK017 Is it written what happens to stored critiques and recorded results? [Assumption, Spec §FR-011]
 - [ ] CHK018 Is the known limit written that a right value for a bar without a finding is still called a wrong place? [Assumption, Spec §Assumptions]
+- [ ] CHK020 Is it unambiguous when a sentence is wrong and when it only cannot be confirmed? [Clarity, Spec §FR-004, §FR-015]
 - [ ] CHK019 Is it written which reports name a version, and what a missing version means? [Clarity, Spec §FR-014]

@@ -1,6 +1,7 @@
 # Contract: located facts (MG-4291)
 
-Extends `specs/747-mg-747-critique-check-studio-command-mcp-tool-and-comme/contracts/critique-check.md`. Labels, reasons, exit codes and form names do not change.
+Extends `specs/747-mg-747-critique-check-studio-command-mcp-tool-and-comme/contracts/critique-check.md`. Labels, exit codes and form names do not change. One reason is new:
+`no_finding_at_place`, with the label `unsupported`. The source of such a sentence has no fact and reads "The critic has no finding at this place, so the value could not be compared."
 
 - `studio critique check --input SONG --json`: every entry of `result.facts.facts` with kind `located` also holds `first_bar`, `last_bar` and, for a track finding, `track`.
 - `studio critique check --facts FILE` and `evaluate.critique_support`: the three members are optional in a given fact. Limits of the tool: bars 1 to 100000, track up to 128

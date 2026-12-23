@@ -23,7 +23,11 @@ No person was asked. Each answer is the careful and reversible default.
   sentence did not say which one it means. If it names the track, only that track's finding counts (FR-003, FR-006).
 - Q: What if the sentence names a track that no finding carries, or a word that only looks like a track name ("the BASS track is ...")? → A: The track is not judged, as
   today, so that no true sentence is lost to a misread word (FR-006).
-- Q: Which mark does a sentence get when no finding of its measure has these bars? → A: "contradicted: locator", as today. The label for this case does not change (FR-004).
+- Q: Which mark does a sentence get when no finding of its measure is at its place? → A (the lead, asked by research; it replaces the first answer, "contradicted" in every case): it
+  depends on the value. If the value belongs to a finding of this measure elsewhere: "contradicted: locator", the typical wrong bar. If it belongs to no finding of this measure:
+  "unsupported: no_finding_at_place", because the check knows nothing about that place. A sentence without a value stays "contradicted: locator" (FR-004, FR-015).
+- Q: What if the sentence names a section that the song does not have, for example "in the chorus" when the sections are called CHORUS_1 and CHORUS_2? → A (the lead): "unsupported",
+  with the same reason. The check cannot know which section is meant (FR-015).
 - Q: How can marks made before this change be told from marks made after it? (added by the lead the same day) → A: A new report with marks names the version of the checker, 2.
   A report without a version was made by version 1. Stored reports are not changed (FR-014).
 
@@ -61,6 +65,8 @@ A comment names the right value but a bar where it was not measured. Today it pa
 2. **Given** findings of one measure in bar 2 and in bar 7, **When** a sentence gives the value of bar 2 for bar 7, **Then** it is contradicted with the reason "number".
 3. **Given** a finding over a whole track, **When** a sentence gives its value for one bar only, **Then** it is not supported.
 4. **Given** findings of two tracks over the same bars, **When** a sentence gives the value of one track and names the other, **Then** it is not supported.
+5. **Given** a bar without a finding, **When** a sentence gives the value that is right for this bar and no finding of the measure has that value, **Then** it is unsupported with the
+   reason "no_finding_at_place" and not contradicted.
 
 ---
 
@@ -102,6 +108,7 @@ A comment says "in the chorus" and gives no bars. Several findings can lie in th
 - A sentence names a section and bars: both must fit the finding.
 - A sentence names a track that no finding carries: the track is not judged, as today.
 - The measured facts that one check prints are given to the next check as its facts: the labels are the same.
+- "In the chorus" for a section called CHORUS_1: a known limit. The sentence is unsupported, not contradicted.
 - A finding across two sections and a sentence that names only one of them: not supported, because the value was measured over both.
 
 ## Requirements *(mandatory)*
@@ -111,7 +118,8 @@ A comment says "in the chorus" and gives no bars. Several findings can lie in th
 - **FR-001**: Every finding used as a fact MUST keep its first bar, its last bar and, when it belongs to one track, the name of that track.
 - **FR-002**: For a sentence with bars, the check MUST look at all findings of its measure and choose one whose first and last bar equal the bars of the sentence.
 - **FR-003**: Only then MUST the value be compared. When several findings fit the place, the sentence is supported when its value fits one of them.
-- **FR-004**: When no finding of the measure fits the place, the sentence MUST be contradicted with the reason `locator`; when a finding fits the place but not the value, with the reason `number`.
+- **FR-004**: When a finding fits the place but not the value, the sentence MUST be contradicted with the reason `number`. When no finding fits the place, but the value belongs to a finding
+  of this measure elsewhere, or the sentence has no value, it MUST be contradicted with the reason `locator`.
 - **FR-005**: A sentence that names only a section MUST be compared with every finding whose bars all lie in a section of that name. A sentence that names a section and bars must fit both.
 - **FR-006**: When a sentence names a track that a finding carries, a finding of another track MUST NOT count as its place.
 - **FR-007**: A fact without bars MUST be judged as before: by its section, or by bars inside that section.
@@ -122,6 +130,8 @@ A comment says "in the chorus" and gives no bars. Several findings can lie in th
 - **FR-012**: The labels and counts on the frozen set of 600 labelled statements MUST stay as recorded.
 - **FR-013**: The command reference (`docs/cli/README.md`, "Evidence behind a critique") MUST say how the place of a sentence is compared.
 - **FR-014**: A new critic report that holds marks or checked claims MUST name the version of the checker (`checker_version`, now 2). A report without it counts as made by version 1.
+- **FR-015**: When no finding fits the place and the value belongs to no finding of this measure, the sentence MUST be unsupported with the reason `no_finding_at_place`. The same holds for a
+  sentence with a value that names a section the song does not have. The command and the MCP tool show the reason.
 
 ### Key Entities
 
@@ -140,6 +150,7 @@ A comment says "in the chorus" and gives no bars. Several findings can lie in th
 ## Assumptions
 
 - "True" means equal to what the critic measured. Whether the critic measures well is not part of this feature.
-- The facts of a song hold only findings, not every bar. A right value for a bar without a finding is therefore still called a wrong place, as before.
+- The facts of a song hold only findings, not every bar. A right value for a bar without a finding can therefore not be confirmed; it is
+  unsupported, not wrong. By chance such a value can equal a finding elsewhere; then it is still called a wrong place.
 - The check had no version number until now. The rules before this change count as version 1. The output forms keep their names, because members are only added.
 - The parent features are MG-741 (matcher), MG-747 (check and marks), MG-749 (consistency) and MG-2705 (sources and rates). All are passed, so this change has its own id.
