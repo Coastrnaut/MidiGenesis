@@ -6,6 +6,7 @@
 #include "mg_test_main.h"
 #include <QComboBox>
 #include <QDoubleSpinBox>
+#include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -224,6 +225,27 @@ private slots:
         int bars = 0;
         for (const auto& s : composer::planDraftFromBrief(cleared).sections) bars += s.bars;
         QCOMPARE(bars, 32);
+    }
+
+    // MG-4134, MG-4136 (the second reader's finding of 22 December): the studio window shows the notes of the text, the
+    // default length kept and a refused part, without counting them as issues.
+    void textNotesShown() {
+        StudioDocument doc;
+        {
+            BriefPanel panel(&doc);
+            QTest::keyClicks(child<QPlainTextEdit>(panel, "briefPrompt"), "Intro: 8 bars, verse: 16 bars");
+            const QString shown = child<QLabel>(panel, "briefIssues")->text();
+            QVERIFY2(shown.contains(QStringLiteral("Note: the plan keeps the default length, as the text gives no length for the whole song: "
+                                                   "\"8 bars\" (a part of the song), \"16 bars\" (a part of the song)")),
+                     qPrintable(shown));
+            QCOMPARE(panel.issueCount(), 0);
+        }
+        BriefPanel panel(&doc);
+        QTest::keyClicks(child<QPlainTextEdit>(panel, "briefPrompt"), "lo-fi beat without drums, not 140 bpm, 90 bpm");
+        const QString shown = child<QLabel>(panel, "briefIssues")->text();
+        QVERIFY2(shown.contains(QStringLiteral("Note: \"without drums\" is not understood")), qPrintable(shown));
+        QVERIFY2(shown.contains(QStringLiteral("Note: \"not 140 bpm\" is refused, so it is not the tempo")), qPrintable(shown));
+        QCOMPARE(panel.issueCount(), 0);
     }
 
     // MG-4135 US1/US3: the brief's genre list is "Not set" and then every style of the program's list, in its order; a

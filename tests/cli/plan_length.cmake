@@ -72,7 +72,8 @@ endmacro()
 
 # US1: the three forms.
 foreach(_case "seconds|a calm piano piece, 90 seconds|90 s" "minutes|a slow jazz tune, 3 minutes|180 s" "bars|a 32 bar song in 4/4|32 bars"
-              "form|a 12-bar blues, 3 minutes|180 s" "only|funk in E minor, 32 bars|32 bars")
+              "form|a 12-bar blues, 3 minutes|180 s" "only|funk in E minor, 32 bars|32 bars" "named|a 32-bar funk song|32 bars"
+              "parts|a 48-bar trance track with a 16-bar breakdown|48 bars")
     string(REPLACE "|" ";" _case "${_case}")
     list(GET _case 0 _name)
     list(GET _case 1 _text)
@@ -112,11 +113,22 @@ foreach(_case "every|change the chord every 4 bars|4 bars" "after|drums enter af
     if(NOT _brief STREQUAL "")
         fail("'${_text}' has a length row '${_brief}'; its bar count is no length of the song")
     endif()
-    string(FIND "${_warn}" "\"${_phrase}\" is not read as the song's length, so the plan keeps the default length" _at)
+    string(FIND "${_warn}" "the plan keeps the default length, as the text gives no length for the whole song: \"${_phrase}\" (a repeat or a form)" _at)
     if(_at LESS 0)
         fail("'${_text}': no warning names the default length; warnings: '${_warn}'")
     endif()
 endforeach()
+
+# the lengths of parts are not the song's: the default length, and the note names each with what it belongs to
+plan_of(parts_only "Intro: 8 bars, verse: 16 bars, chorus: 16 bars")
+row_of(length)
+if(NOT _brief STREQUAL "")
+    fail("'Intro: 8 bars, verse: 16 bars, chorus: 16 bars' has a length row '${_brief}'; those are the parts' lengths")
+endif()
+string(FIND "${_warn}" "\"8 bars\" (a part of the song), \"16 bars\" (a part of the song), \"16 bars\" (a part of the song)" _at)
+if(_at LESS 0)
+    fail("the parts' lengths: no warning names them; warnings: '${_warn}'")
+endif()
 
 # US3: the stored fixture keeps today's plan (its sections are the default ones, no length row).
 file(COPY "${ROOT}/tests/cli/studio/song/briefs/main-08.json" DESTINATION "${WORK}/fixture")

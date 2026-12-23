@@ -123,7 +123,7 @@ int stated(const Drafter& draft) {
     const auto len = composer::lengthFromText("a 12-bar Blues, 12 bars long", ai::kNewestRequestReading);
     check(len.bars == 12 && len.text == "12 bars", "'12 bars long' is the song length, not the form name, got '" + len.text + "'");
     const auto both = composer::lengthFromText("32 bars, about 2 minutes", ai::kNewestRequestReading);
-    check(both.bars == 32 && !both.seconds, "the first of two lengths is used");
+    check(!both.any(), "two lengths for the whole song that differ give none (the default, with the note)");
     return kept;
 }
 
@@ -134,17 +134,37 @@ const LengthReader realLength = [](const std::string& t) { return composer::leng
 void lengthTable(const LengthReader& read) {
     struct Row {
         const char* text;
-        int seconds, bars;  // 0, 0: no length
+        int seconds, bars;  // 0, 0: no length for the whole song
     };
-    for (const Row& r : {Row{"a 12-bar blues, 3 minutes", 180, 0}, Row{"change the chord every 4 bars", 0, 0}, Row{"drums enter after 8 bars", 0, 0},
-                         Row{"a 12-bar blues in A", 0, 0}, Row{"slow blues, a 12 bar shuffle with a 4-bar intro", 0, 0},
-                         Row{"a drum fill every 8 bars, 2 minutes", 120, 0}, Row{"switch to the chorus after 16 bars", 0, 0},
-                         Row{"the bass drops out for 2 bars before the drop", 0, 0}, Row{"repeat the 4-bar riff twice", 0, 0},
-                         Row{"build up over 16 bars into the chorus", 0, 0}, Row{"two 8 bar phrases per verse", 0, 0},
-                         Row{"funk in E minor, 32 bars", 0, 32}, Row{"32 bars long, slow and dark", 0, 32}, Row{"64 bars in total", 0, 64},
-                         Row{"a dark techno track, 48 bars overall", 0, 48}, Row{"the song is 40 bars", 0, 40}, Row{"a 32-bar song in 4/4", 0, 32},
-                         Row{"a groove for 24 bars, drums enter after 8 bars", 0, 24}, Row{"length: 56 bars", 0, 56},
-                         Row{"8 bars of drums, then a 16-bar track", 0, 16}}) {
+    const Row rows[] = {
+        // the first reader's texts and the earlier table
+        {"a 12-bar blues, 3 minutes", 180, 0}, {"change the chord every 4 bars", 0, 0}, {"drums enter after 8 bars", 0, 0},
+        {"a 12-bar blues in A", 0, 0}, {"slow blues, a 12 bar shuffle with a 4-bar intro", 0, 0}, {"a drum fill every 8 bars, 2 minutes", 120, 0},
+        {"switch to the chorus after 16 bars", 0, 0}, {"the bass drops out for 2 bars before the drop", 0, 0}, {"repeat the 4-bar riff twice", 0, 0},
+        {"build up over 16 bars into the chorus", 0, 0}, {"two 8 bar phrases per verse", 0, 0}, {"funk in E minor, 32 bars", 0, 32},
+        {"32 bars long, slow and dark", 0, 32}, {"64 bars in total", 0, 64}, {"a dark techno track, 48 bars overall", 0, 48},
+        {"the song is 40 bars", 0, 40}, {"a 32-bar song in 4/4", 0, 32}, {"a groove for 24 bars, drums enter after 8 bars", 0, 0},
+        {"length: 56 bars", 0, 56}, {"8 bars of drums, then a 16-bar track", 0, 16},
+        // the second reader's texts: the song named after the length, or a request for that many bars
+        {"a 32-bar funk song", 0, 32}, {"a 64 bar techno track", 0, 64}, {"a 16-bar house loop", 0, 16}, {"give me 32 bars", 0, 32},
+        {"make it 32 bars", 0, 32}, {"I want 64 bars", 0, 64},
+        // ... the length of a part is not the song's
+        {"Intro: 8 bars, verse: 16 bars, chorus: 16 bars", 0, 0}, {"intro (8 bars), verse (16 bars)", 0, 0}, {"an intro lasting 8 bars", 0, 0},
+        {"the intro is 8 bars long", 0, 0}, {"an outro that runs 4 bars", 0, 0}, {"built on a 2-bar groove", 0, 0},
+        {"start with a drum groove for 8 bars, then add bass", 0, 0},
+        // ... times
+        {"a 3-minute song", 180, 0}, {"a 90-second jingle", 90, 0}, {"2 minutes 30 seconds", 150, 0}, {"two and a half minutes", 150, 0},
+        {"a 30 second intro", 0, 0},
+        // made up: songs with parts, several lengths, tempo words that are no time
+        {"a 48-bar trance track with a 16-bar breakdown", 0, 48}, {"verse 8 bars, chorus 8 bars, 40 bars in total", 0, 40},
+        {"an 8 bar intro and a 3 minute song", 180, 0}, {"two 16-bar verses and a 4-bar outro", 0, 0}, {"a short jingle, about 30 seconds", 30, 0},
+        {"make the track 64 bars long", 0, 64}, {"fade out over the last 8 bars, 2 minutes", 120, 0}, {"a song of 24 bars with a 4 bar intro", 0, 24},
+        {"the chorus repeats every 8 bars", 0, 0}, {"a three minute ballad", 180, 0},
+        {"drums only for the first 4 bars, then 28 bars of full band", 0, 0}, {"keep it under 2 minutes", 120, 0},
+        {"a 12-bar blues played three times", 0, 0}, {"the bridge, 8 bars", 0, 0}, {"32 bars, about 2 minutes", 0, 0},
+        {"a 32 bar song, 32 bars long", 0, 32}, {"lofi at 90 beats a minute, 2 minutes", 120, 0}, {"the second verse, 8 bars, 52 bars in total", 0, 52},
+    };
+    for (const Row& r : rows) {
         const auto got = read(r.text);
         const bool ok = r.seconds ? got.seconds && *got.seconds == r.seconds && !got.bars
                                   : r.bars ? got.bars && *got.bars == r.bars && !got.seconds : !got.any();
@@ -154,13 +174,19 @@ void lengthTable(const LengthReader& read) {
     }
 }
 void lengthNotes() {
+    const std::string tail = "; write one length for the whole song, such as \"32 bars long\" or \"3 minutes\", to set it";
     const std::string every = composer::lengthNote(newBrief("change the chord every 4 bars"));
-    check(every == "note: \"4 bars\" is not read as the song's length, so the plan keeps the default length; write \"32 bars long\" or a time "
-                   "such as \"3 minutes\" to set it",
+    check(every == "note: the plan keeps the default length, as the text gives no length for the whole song: \"4 bars\" (a repeat or a form)" + tail,
           "the note on 'every 4 bars': " + every);
-    const std::string two = composer::lengthNote(newBrief("an 8-bar intro, a 12-bar blues"));
-    check(two.find("\"8-bar\", \"12-bar\" are not read as the song's length") != std::string::npos, "the note names both phrases: " + two);
-    for (const char* t : {"funk in E minor, 32 bars", "a 12-bar blues, 3 minutes", "a calm piano piece"})
+    const std::string parts = composer::lengthNote(newBrief("Intro: 8 bars, verse: 16 bars, and something open: 28 bars of full band"));
+    check(parts.find(": \"8 bars\" (a part of the song), \"16 bars\" (a part of the song), \"28 bars\" (unclear);") != std::string::npos,
+          "the note names each length with what it belongs to: " + parts);
+    const std::string two = composer::lengthNote(newBrief("32 bars, about 2 minutes"));
+    check(two.find("several lengths for the whole song that differ: \"32 bars\" (the whole song), \"2 minutes\" (the whole song)") != std::string::npos,
+          "the note on two lengths that differ: " + two);
+    check(composer::lengthNote(newBrief("a calm piano piece, 5000 seconds")).find("\"5000 seconds\" (outside 1 to 2048 bars or 1 second to 60 minutes)") != std::string::npos,
+          "a length out of range is named");
+    for (const char* t : {"funk in E minor, 32 bars", "a 12-bar blues, 3 minutes", "a calm piano piece", "a 48-bar trance track with a 16-bar breakdown"})
         check(composer::lengthNote(newBrief(t)).empty(), std::string("'") + t + "' gets no length note");
     auto field = newBrief("change the chord every 4 bars");
     field.durationSeconds = 60;
@@ -171,11 +197,33 @@ void lengthNotes() {
     stored.prompt = "a jazz waltz, running 52 bars";  // the newest reading finds a length: the reading note speaks instead
     check(composer::lengthNote(stored).empty() && composer::readingNote(stored).find("keeps the default length, not \"52 bars\"") != std::string::npos,
           "an unmarked brief with a length gets the reading note, not the length note");
-    // the 12-bar blues with 3 minutes plans 3 minutes
+    const auto m = composer::lengthMentions("a 32-bar song with an 8-bar intro");
+    check(m.size() == 2 && m[0].owner == composer::LengthOwner::Song && m[1].owner == composer::LengthOwner::Part && m[1].text == "8-bar",
+          "lengthMentions: the song's length and the intro's");
     const auto d = composer::planDraftFromBrief(newBrief("a 12-bar blues, 3 minutes"));
     check(d.brief.targetSeconds == 180 && d.defaults.statedBars == 0, "'a 12-bar blues, 3 minutes' plans 180 s, got " + std::to_string(d.brief.targetSeconds));
-    const auto e = composer::planDraftFromBrief(newBrief("change the chord every 4 bars"));
-    check(e.sections == orch::defaultPlanDraft().sections && e.defaults.statedBars == 0, "'every 4 bars' keeps the default sections");
+    const auto e = composer::planDraftFromBrief(newBrief("Intro: 8 bars, verse: 16 bars, chorus: 16 bars"));
+    check(e.sections == orch::defaultPlanDraft().sections && e.defaults.statedBars == 0, "parts' lengths keep the default sections");
+}
+
+// The reader's finding of 22 December: a brief saved with its length field set is marked when its text states a length, so
+// once the field is cleared the text's length is the plan's length, not ignored without a word.
+void fieldMark(const std::function<void(composer::SongBrief&)>& mark) {
+    composer::SongBrief f;
+    f.prompt = "a calm piano piece, 32 bars";
+    f.durationSeconds = 60;
+    mark(f);
+    check(f.reading == static_cast<int>(ai::kNewestRequestReading), "a brief with its length field set is marked when its text states a length");
+    check(composer::planDraftFromBrief(f).brief.targetSeconds == 60, "while the field is set it wins");
+    f.durationSeconds.reset();
+    const auto d = composer::planDraftFromBrief(f);
+    check(sectionBars(d.sections) == 32 && d.defaults.statedBars == 32, "the field cleared: the text's 32 bars are the plan's length, got " +
+                                                                          std::to_string(sectionBars(d.sections)));
+    composer::SongBrief none;  // the field set and no length in the text: nothing to mark
+    none.prompt = "a calm piano piece";
+    none.durationSeconds = 60;
+    mark(none);
+    check(!none.reading, "a brief whose text states no length is not marked for the field");
 }
 
 // US2 (SC-003): without a length, with the field, out of range: today's draft and "default" section rows.
@@ -201,26 +249,6 @@ void defaults() {
     const auto d = composer::planDraftFromBrief(b);
     check(d.brief.targetSeconds == 60 && d.sections == usual.sections && d.defaults.statedBars == 0, "the duration field wins over the text");
     fieldMark([](composer::SongBrief& x) { composer::markNewBrief(x); });
-}
-
-// The reader's finding of 22 December: a brief saved with its length field set is marked when its text states a length, so
-// once the field is cleared the text's length is the plan's length, not ignored without a word.
-void fieldMark(const std::function<void(composer::SongBrief&)>& mark) {
-    composer::SongBrief f;
-    f.prompt = "a calm piano piece, 32 bars";
-    f.durationSeconds = 60;
-    mark(f);
-    check(f.reading == static_cast<int>(ai::kNewestRequestReading), "a brief with its length field set is marked when its text states a length");
-    check(composer::planDraftFromBrief(f).brief.targetSeconds == 60, "while the field is set it wins");
-    f.durationSeconds.reset();
-    const auto d = composer::planDraftFromBrief(f);
-    check(sectionBars(d.sections) == 32 && d.defaults.statedBars == 32, "the field cleared: the text's 32 bars are the plan's length, got " +
-                                                                          std::to_string(sectionBars(d.sections)));
-    composer::SongBrief none;  // the field set and no length in the text: nothing to mark
-    none.prompt = "a calm piano piece";
-    none.durationSeconds = 60;
-    mark(none);
-    check(!none.reading, "a brief whose text states no length is not marked for the field");
 }
 
 // US3 (SC-004): stored briefs keep today's draft; the one without a field gets the note.
