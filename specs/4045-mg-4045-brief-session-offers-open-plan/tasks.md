@@ -26,8 +26,8 @@
 
 **Goal**: the plain refusal, and an offer that ends. **Independent test**: four cases without a plan.
 
-- [ ] T006 [US2] Test `noOfferWithoutThePlanOfTheSong` in `tests/gui/test_composer_session.cpp`: empty, no plan text, plan of another song that fits a chord lock, plan that the lock refuses, a track added by hand; text word for word that of MG-3947, no button (FR-004)
-- [ ] T007 [US2] Test `offerEndsWithTheSong` in `tests/gui/test_composer_session.cpp`: song edited, another song, a session started, plan text changed; an edit that the lock refuses does not end it (FR-005)
+- [ ] T006 [US2] Test `noOfferWithoutThePlanOfTheSong` in `tests/gui/test_composer_session.cpp`: empty, no plan text, plan of another song that fits a chord lock, plan that the lock refuses, a track added by hand, region locks that cannot be read; text word for word that of MG-3947, no button (FR-004)
+- [ ] T007 [US2] Test `offerEndsWithTheSong` in `tests/gui/test_composer_session.cpp`: song edited, another song, a session started, plan text changed; an edit that the lock refuses does not end it; the message never names a button that is gone (FR-005)
 - [ ] T008 [US2] The end of the offer in `src/gui/composer_session.cpp`
 
 ## Phase 5: Polish
