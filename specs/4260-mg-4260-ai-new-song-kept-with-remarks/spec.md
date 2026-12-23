@@ -148,28 +148,29 @@ change can be applied, and the remark is shown first.
 - **FR-001**: A new song from the AI MUST be refused only for an error, for a missing end of the song, or because it can't be built. Other
   remarks MUST NOT refuse it.
 - **FR-002**: The preview MUST list every remark of the answer that isn't an error before the person can apply it, one line each, with the
-  chart line (if it has one) and the same text that `midi-export` prints. For a filled drum row this text MUST give the steps found, the steps of a bar and
-  the rests added.
+  chart line (if it has one) and the same text that `midi-export` prints. For a filled drum row this text MUST give the steps found, the
+  steps of a bar and the rests added.
 - **FR-003**: An applied new song MUST have the same notes as the file of `midi-export` for the same text.
 - **FR-004**: An answer that has a song's first line but no end line MUST be refused as cut off, with that reason, and MUST NOT be reported
   as a decline.
 - **FR-005**: An edit of selected bars or of the whole song MUST be refused for new errors, not for new remarks. New remarks MUST be shown
   as in FR-002. A remark that the song had before MUST NOT be shown as new.
 - **FR-006**: The checks of locks, selection, permitted fields and echoed bars MUST give the same refusals as before.
-- **FR-007**: Whenever an answer with a song or an edit isn't applied, for whatever reason, and also when only a part of it came back, the panel MUST show the whole answer exactly as
-  it came, beside the reasons.
+- **FR-007**: Whenever an answer with a song or an edit isn't applied, for whatever reason, and also when only a part of it came back, the
+  panel MUST show the whole answer as it came, beside the reasons.
 - **FR-008**: The panel MUST offer "Save the answer as a file" for every received answer. The file MUST hold the answer byte for byte. A
   failed save MUST be named and MUST leave the answer shown and unsaved. An existing file MUST NOT be replaced without the person's consent.
 - **FR-009**: Before a paid answer with a song or an edit is dropped, the program MUST ask, unless the answer was applied, was saved, or is
-  stored in a readable file, or its edit stays in the song as a kept candidate. This covers Cancel, the next Prepare, closing the new-song window by any means, and closing the
-  studio. The choices MUST be save, discard and go back; "go back" MUST be the default and the meaning of Escape.
+  stored in a readable file, or its edit stays in the song as a kept candidate. This covers Cancel, the next Prepare, closing the new-song
+  window by any means, and closing the studio. The choices MUST be save, discard and go back; "go back" MUST be the default and the meaning of Escape.
 - **FR-010**: The text of an answer over the Claude API MUST NOT be stored by itself. The panel MUST say that the answer is only in this
   window.
 - **FR-011**: If transcripts are on for the song, the request and the answer over the Claude API MUST be kept in the song's encrypted store,
   under its present rules: known secrets removed first, encrypted before writing, with an expiry date, deleted with the present controls,
   and left out of the portable archive. The panel MUST say whether this copy was kept, and if not, why.
 - **FR-012**: The Claude Code route MUST store its answers as before, and the panel MUST name the file.
-- **FR-013**: None of this may send a request. Each call MUST still have exactly one recorded outcome, with the codes used before.
+- **FR-013**: None of this may send a request. Each call MUST still have exactly one recorded outcome, with the codes
+  used before; a cut-off song now counts as refused (FR-004), no longer as declined.
 - **FR-014**: The request text, the consent, the cost limits and the preview of an answer without remarks MUST stay as they are.
 - **FR-015**: Every new control and text MUST be reachable by keyboard and have a name for screen readers. The guide for people MUST describe
   what happens to an answer on each route.
@@ -186,8 +187,8 @@ change can be applied, and the remark is shown first.
 
 - **SC-001**: Of made-up new songs with a 20-step and with a 36-step row in 4/4 and no error, all can be applied (before: none), each with
   the row named before Apply and with the notes of `midi-export`.
-- **SC-002**: For each kind of refusal (error, cut-off song, broken rule, refused Apply) the shown answer has the
-  received text without a missing or changed word, the saved file equals it byte for byte, and the number of requests sent stays 1.
+- **SC-002**: For each kind of refusal (error, cut-off song, broken rule, refused Apply) the shown answer has the received text without a
+  missing or changed word, the saved file equals it byte for byte, and the number of requests sent stays 1.
 - **SC-003**: In every way of leaving listed in FR-009 an unsaved paid answer is dropped only after the person chose "discard".
 - **SC-004**: With transcripts off, no file and no record of the API route holds any line of the answer.
 - **SC-005**: Answers without remarks give the same preview, the same song and the same recorded outcome as before.
