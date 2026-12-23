@@ -22,7 +22,7 @@ not mean the work is done. `/speckit-implement` reads these boxes and does not c
 ## Requirement Consistency
 
 - [x] CHK006 - Is the row's meaning consistent with a row of a built archive, including the case where the recurrence guard rejects the song? [Consistency, Spec §Clarifications, Edge Cases] (right, rechecks/round3-boxes-m.md: Clarifications Q5, Edge Cases, a song over the ceiling gives no row as in a built archive)
-- [ ] CHK007 - Do the line references in the Background match the revision the Background names, and is the older reference in the Input line marked as the ledger's wording? [Consistency, Spec §Background, Input] (wrong in rechecks/round3-boxes-m.md: the lines fit fb5dd0b012 only; the text names that commit since 2026-12-23; wrong again in its second reading: the question itself still asked for the branch tip; corrected again 2026-12-23, another reader judges it)
+- [x] CHK007 - Do the line references in the Background match the revision the Background names, and is the older reference in the Input line marked as the ledger's wording? [Consistency, Spec §Background, Input] (reader L, right at 02ef6b9b71, 2026-12-23: the lines match at fb5dd0b012, the revision the Background names; wrong twice before in rechecks/round3-boxes-m.md: the commit was not named, then the question itself asked for the branch tip)
 
 ## Acceptance Criteria Quality
 
