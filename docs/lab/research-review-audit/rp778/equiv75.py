@@ -26,7 +26,7 @@ from pathlib import Path
 W = Path("C:/GIT/MidiGenesis-tmp/research-r/chk-r75")
 REPO = Path(__file__).resolve().parents[4]
 BIN = Path("C:/GIT/MidiGenesis-tmp/check-1996e5c352/bin")
-SLICE = 85.0  # seconds of one process before it stops and is started again
+SLICE = 95.0  # seconds of one process before it stops and is started again
 T0 = time.time()
 GENRES = ["lofi_hiphop", "pop", "rnb", "rock", "trap"]
 ALBUM = ["01_ignition", "02_long_watch", "03_squall_line", "04_first_light"]
@@ -49,6 +49,24 @@ def check_slice():
 
 def sha(b):
     return hashlib.sha256(b).hexdigest()
+
+
+def restore(src, dst):
+    """Copy a kept file unless it is there already (same size and time)."""
+    a, b = src.stat(), Path(dst).stat() if Path(dst).is_file() else None
+    if b is None or (a.st_size, a.st_mtime_ns) != (b.st_size, b.st_mtime_ns):
+        shutil.copy2(src, dst)
+
+
+HASHES = {}
+
+
+def file_sha(p):
+    st = p.stat()
+    k = (str(p), st.st_size, st.st_mtime_ns)
+    if k not in HASHES:
+        HASHES[k] = sha(p.read_bytes())
+    return HASHES[k]
 
 
 def put(root, rel, src=None, data=None):
@@ -254,7 +272,7 @@ class Ctx:
             elif a in OUTPUT_FLAGS:
                 skip = True
             elif p.is_absolute() and p.is_file():
-                parts.append(sha(p.read_bytes()))
+                parts.append(file_sha(p))
                 if p.name == "refs.json":
                     parts.append(sha((p.parent / "ref.mgl").read_bytes()))
             elif p.is_absolute() and p.is_dir():
@@ -291,7 +309,7 @@ class Ctx:
         m = json.loads(meta.read_text(encoding="utf-8"))
         for i, o in enumerate(outs):
             if m["made"][i]:
-                shutil.copyfile(d / f"{k}.file{i}", o)
+                restore(d / f"{k}.file{i}", o)
         return m["exit"], (d / f"{k}.out").read_bytes()
 
     def studio(self, config, program, args, request=None, timeout=300, **_):
@@ -308,7 +326,8 @@ class Ctx:
         self.argv.append([self.norm(a) for a in args])
         if self.side in ("new", "plant"):
             rel = f"recorded/call-{self.calls:04d}.json"
-            (self.out_dir / rel).write_bytes(data)
+            if not (self.out_dir / rel).is_file() or (self.out_dir / rel).read_bytes() != data:
+                (self.out_dir / rel).write_bytes(data)
             self.lines.append(json.dumps({"run_id": self.run_id, "call": self.calls, "seq": self.calls, "path": rel,
                                           "sha256": sha(data), "program": program, "config": config,
                                           "argv": [program, "studio", *args], "exit": code}, sort_keys=True))
@@ -572,8 +591,9 @@ def seam():
 
 
 def repeat(case, n):
-    """N kept calls that read only root files, made again: equal bytes?"""
-    metas = []
+    """N kept calls that write no file, made again: the same reply? Some commands give every reply a new
+    revision number (rev_...), which no analysis reads; it is left out."""
+    metas, text = [], lambda b: [x for x in leaves(json.loads(b)) if ".revision" not in x[0]]
     for p in sorted((W / "cache" / case).glob("*.json")):
         m = json.loads(p.read_text(encoding="utf-8"))
         if not any(f in m["args"] for f in OUTPUT_FLAGS):
@@ -585,8 +605,8 @@ def repeat(case, n):
             break
         code, data = ctx.real(m["args"], fresh=True)
         made += 1
-        same += code == m["exit"] and data == p.with_suffix(".out").read_bytes()
-    print(f"repeat {case}: {made} calls made again, {same} with the same exit and bytes")
+        same += code == m["exit"] and text(data) == text(p.with_suffix(".out").read_bytes())
+    print(f"repeat {case}: {made} calls made again, {same} with the same exit and reply")
     return 0
 
 
