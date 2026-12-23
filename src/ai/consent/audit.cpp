@@ -50,10 +50,32 @@ TokenUsage usageFrom(const Json& j) {
     u.reported = j["reported"].asBool();
     return u;
 }
+// MG-4171: every string value of a tool input, at any depth, gets the shared text redaction; keys, numbers, booleans
+// and null stay as sent.
+Json redactJson(const Json& v, const PrivacyPolicy& p) {
+    if (v.isString()) return Json(redactSurfaceText(v.asString(), p));
+    if (v.isArray()) {
+        JsonArray out;
+        for (const auto& e : v.asArray()) out.push_back(redactJson(e, p));
+        return Json(std::move(out));
+    }
+    if (v.isObject()) {
+        JsonObject out;
+        for (const auto& [k, e] : v.asObject()) out.emplace(k, redactJson(e, p));
+        return Json(std::move(out));
+    }
+    return v;
+}
 std::string redactedRequestText(const StructuredRequest& r, const PrivacyPolicy& p) {
-    // MG-3474: the CLI transcript's free text is the one shared surface redaction.
+    // MG-3474: the CLI transcript's free text is the one shared surface redaction. MG-4171: a turn's tool calls and tool
+    // results follow its line, redacted the same way; thinking blocks are never written (MG-1214).
     std::string s = "system: " + redactSurfaceText(r.system, p) + "\n";
-    for (const auto& t : r.turns) s += t.role + ": " + redactSurfaceText(t.text, p) + "\n";
+    for (const auto& t : r.turns) {
+        s += t.role + ": " + redactSurfaceText(t.text, p) + "\n";
+        for (const auto& c : t.toolCalls) s += "  tool_call " + c.name + " " + c.id + ": " + redactJson(c.input, p).dump() + "\n";
+        for (const auto& tr : t.toolResults)
+            s += "  tool_result " + tr.toolUseId + (tr.isError ? " (error)" : "") + ": " + redactSurfaceText(tr.content, p) + "\n";
+    }
     return s;
 }
 
@@ -386,10 +408,17 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
         AuditTranscript t;
         t.request = redactedRequestText(req, policy_);
         t.responseText = redactSurfaceText(r.text, policy_);
-        t.toolCalls = r.toolCalls;
+        // MG-4171: tool calls are redacted like the text, and the flag covers everything a replay serves back (the
+        // text and the tool calls). Request redaction shows by its markers in `request` and does not set it.
+        bool callsAltered = false;
+        for (const auto& c : r.toolCalls) {
+            ToolCall kept{c.id, c.name, redactJson(c.input, policy_)};
+            callsAltered = callsAltered || kept.input.dump() != c.input.dump();
+            t.toolCalls.push_back(std::move(kept));
+        }
         t.stopReason = rec.stopReason;
         t.usage = r.usage;
-        t.redactionAltered = t.responseText != r.text;
+        t.redactionAltered = t.responseText != r.text || callsAltered;
         rec.transcript = std::move(t);
     }
     audit_.records.push_back(std::move(rec));

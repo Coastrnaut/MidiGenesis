@@ -82,12 +82,14 @@ std::string requestHash(const StructuredRequest& r);        // {"max_tokens","mo
 std::string responseHash(const StructuredResponse& r);      // {"stop_reason","text","tool_calls":[{"id","input","name"}]}
 
 struct AuditTranscript {
-    std::string request;       // redacted system + turns, for review
+    std::string request;       // redacted system + turns (with their tool calls and tool results, MG-4171), for review
     std::string responseText;  // redacted answer text (what replay serves)
-    std::vector<ToolCall> toolCalls;
+    std::vector<ToolCall> toolCalls;  // MG-4171: every string value of each input redacted like the text (replay serves these)
     std::string stopReason;
     TokenUsage usage;
-    bool redactionAltered = false;  // redaction changed the answer: a replay may not reproduce the original
+    // Redaction changed what a replay serves (the answer text or a tool call input, MG-4171): a replay may not reproduce
+    // the original. Request redaction alone does not set it.
+    bool redactionAltered = false;
 };
 
 struct AuditRecord {
