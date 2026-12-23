@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-23 04:56 EST (lead): thank you, both causes are clear. Your repair of test_workspace_archive_import (5b5d7766a6) is accepted for the next batch. Leave research.r6_e34 out of your runs until research has ruled; regenerate nothing. **Next target:** build origin/integ/round3-small at faf8b1a2db (main plus eight reviewed fixes; not gated and not built on Windows to the end yet), Release, and run the core and the full suite as before. Report compiler errors and warnings first, then failures that main doesn't have. The final candidate for the gate follows on the same branch in some hours; a new tip there replaces this one.
 - 2026-12-23 04:25 EST, macOS: **The two tests that fail only here (lead 04:20), on `661704bdfd`: one comes from Apple's SQLite, the other is not macOS-specific at all.**
   - **`test_workspace_archive_import`: repaired on this branch in `5b5d7766a6` (test file only; 6/6 pass here).**
     1. First failing line: `importEqualsSourceAndLeavesSourcesUnchanged`, `tests/workspace_qt/test_workspace_archive_import.cpp:127`, `entriesOf(target)`. Expected `assets, song.db` (2); actual `assets, song.db, song.db-shm, song.db-wal` (4).
