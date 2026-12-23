@@ -10,3 +10,9 @@
 
 Coverage: FR-001..FR-010 each have at least one task (FR-008/009 by construction plus T012). SC-001 T008/T009,
 SC-002 T011, SC-003 T012/T009, SC-004 T012. Tasks 14, all mapped. Ambiguities 0, duplications 0, critical 0.
+
+## Found during implement
+
+| ID | Category | Severity | Location | Summary | Fix applied |
+|---|---|---|---|---|---|
+| F2 | Inconsistency | MEDIUM | spec US2 independent test and AC-1; tasks Phase 4 | A 40-day-old file at retention 30 is already past its time, so the start-up expiry (FR-001) removes it before the person changes anything | The example now uses 2, 10 and 20 days; no FR or SC changes |

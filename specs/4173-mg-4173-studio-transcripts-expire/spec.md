@@ -61,12 +61,12 @@ deleted.
 **Why this priority**: Ledger AC-2. Switching off today leaves every file in place, against the "nothing is written"
 promise.
 
-**Independent Test**: With three files (2, 10 and 40 days old) at retention 30, lower the retention to 3: the question
+**Independent Test**: With three files (2, 10 and 20 days old) at retention 30, lower the retention to 3: the question
 names 2 files; agreeing deletes them. Then set 0: the question names 1 file; agreeing deletes it.
 
 **Acceptance Scenarios**:
 
-1. **Given** retention 30 and files 2, 10 and 40 days old, **When** the person sets 3 days, **Then** the question says
+1. **Given** retention 30 and files 2, 10 and 20 days old, **When** the person sets 3 days, **Then** the question says
    that 2 transcript files would be deleted, and agreeing deletes exactly those two.
 2. **Given** the same files, **When** the person sets 3 days and declines, **Then** the retention stays 30 and all
    three files remain.

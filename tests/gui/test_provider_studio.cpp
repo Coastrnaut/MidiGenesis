@@ -4,6 +4,8 @@
 // only, accounts are never switched on usage limits, cost/transcript settings persist without secrets, and mock mode
 // is labelled as a mock. Fake keys and example.com addresses only; the only server contacted is a 127.0.0.1 mock and
 // its replies are never a real model result.
+// MG-4173: transcripts past their time go at start, after a write and on a folder change; a lower retention asks first
+// with the counts and deletes nothing when declined; files that are not studio transcripts stay and are named.
 #include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QComboBox>
@@ -15,6 +17,8 @@
 #include <QNetworkAccessManager>
 #include <QPlainTextEdit>
 #include <QSettings>
+#include <QSpinBox>
+#include <QTimer>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -135,6 +139,8 @@ private slots:
     void costAndTranscriptSettingsPersistWithoutSecrets();
     void transcriptsOffByDefaultAndRedactedWhenEnabled();
     void unwritableTranscriptLocationIsReportedNotFatal();
+    void expiredTranscriptsGoAtStartAfterWriteAndOnFolderChange();  // MG-4173 US1
+    void lowerRetentionAsksFirstAndDeclineKeepsAll();               // MG-4173 US2
     void budgetFailsClosedWithoutApproval();
     void mockModeIsLabelledAndOffline();
     void controlsHaveAccessibleNames();
@@ -482,6 +488,119 @@ void TestProviderStudio::unwritableTranscriptLocationIsReportedNotFatal() {
     auto* note = ps->findChild<QLabel*>("studioTranscriptNote");
     QVERIFY(note);
     QVERIFY2(note->text().contains("not written", Qt::CaseInsensitive), qPrintable(note->text()));
+}
+
+namespace {
+// Whole seconds, so that entries written now (stored without milliseconds) are never before it.
+QDateTime wholeSecondNow() {
+    QDateTime t = QDateTime::currentDateTimeUtc();
+    t.setTime(QTime(t.time().hour(), t.time().minute(), t.time().second()));
+    return t;
+}
+void plantRetention(QTemporaryDir& d, int days) {
+    QSettings s(d.filePath("settings.ini"), QSettings::IniFormat);
+    s.setValue("studio/version", 1);
+    s.setValue("studio/transcriptRetentionDays", days);
+}
+void plantEntry(const QString& dir, const QString& session, const QDateTime& at) {
+    qt::TranscriptStore planter(dir, 365, qt::defaultPrivacyPolicy());
+    QVERIFY(planter.append({session, at, "p", "m", "q", "a"}).value());
+}
+}  // namespace
+
+void TestProviderStudio::expiredTranscriptsGoAtStartAfterWriteAndOnFolderChange() {
+    QTemporaryDir d;
+    const QDateTime base = wholeSecondNow();
+    const QString dir = d.filePath("transcripts");
+    plantRetention(d, 7);
+    plantEntry(dir, "old", base.addDays(-8));
+    plantEntry(dir, "recent", base.addDays(-1));
+    const QByteArray notes = R"({"title":"mine"})";
+    {
+        QFile f(QDir(dir).filePath("notes.json"));
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(notes);
+    }
+    MockHttpServer srv;
+    srv.body = claudeReply();
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));  // the studio starts: the planted fault had no caller here
+    auto* ps = w.providerStudio();
+    QCOMPARE(ps->transcriptDirectory(), dir);
+    qt::TranscriptStore reader(dir, 7, qt::defaultPrivacyPolicy());
+    QCOMPARE(reader.sessions(), QStringList{"recent"});
+    QVERIFY2(ps->transcriptNoteText().contains("1 expired transcript entry removed"), qPrintable(ps->transcriptNoteText()));
+    QVERIFY2(ps->transcriptNoteText().contains("notes.json"), qPrintable(ps->transcriptNoteText()));
+    QCOMPARE(fileBytes(QDir(dir).filePath("notes.json")), notes);
+    QVERIFY(w.findChild<QTimer*>("studioTranscriptExpiryTimer"));
+    QCOMPARE(w.findChild<QTimer*>("studioTranscriptExpiryTimer")->interval(), 60 * 60 * 1000);
+
+    // After a write: a week later "recent" has passed its time; the new entry has not.
+    ps->setTranscriptClock([base] { return base.addDays(7); });
+    readyForClaude(w.models(), srv);
+    QVERIFY(w.models()->saveApiKey(kCmKey));
+    ps->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    QCOMPARE(ps->checkStatus(), Outcome::Done);
+    const auto sessions = reader.sessions();
+    QCOMPARE(sessions.size(), 1);
+    QVERIFY(sessions.front() != "recent");
+    QCOMPARE(int(reader.load(sessions.front()).size()), 1);
+    QCOMPARE(fileBytes(QDir(dir).filePath("notes.json")), notes);
+
+    // Another folder: its expired transcript goes when the studio is pointed at it.
+    const QString other = d.filePath("other");
+    plantEntry(other, "elsewhere", base.addDays(-1));
+    ps->setTranscriptDirectory(other);
+    QVERIFY(qt::TranscriptStore(other, 7, qt::defaultPrivacyPolicy()).sessions().isEmpty());
+    QVERIFY2(ps->transcriptNoteText().contains("1 expired transcript entry removed"), qPrintable(ps->transcriptNoteText()));
+}
+
+void TestProviderStudio::lowerRetentionAsksFirstAndDeclineKeepsAll() {
+    QTemporaryDir d;
+    const QDateTime base = wholeSecondNow();
+    const QString dir = d.filePath("transcripts");
+    plantRetention(d, 30);
+    plantEntry(dir, "two", base.addDays(-2));
+    plantEntry(dir, "ten", base.addDays(-10));
+    plantEntry(dir, "twenty", base.addDays(-20));
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    auto* ps = w.providerStudio();
+    ps->setTranscriptClock([base] { return base; });
+    qt::TranscriptStore reader(dir, 30, qt::defaultPrivacyPolicy());
+    QCOMPARE(reader.sessions().size(), 3);  // all within 30 days
+    QStringList asked;
+    bool agree = false;
+    ps->setTranscriptDeleteConfirmation([&](const QString& q) {
+        asked << q;
+        return agree;
+    });
+    auto* box = ps->findChild<QSpinBox*>("studioRetention");
+    QVERIFY(box);
+    QVERIFY(!box->keyboardTracking());
+
+    QVERIFY(!ps->setTranscriptRetention(3));  // declined: nothing deleted, the old value stays
+    QCOMPARE(asked.size(), 1);
+    QVERIFY2(asked.back().contains("deletes 2 transcript file(s)"), qPrintable(asked.back()));
+    QVERIFY2(asked.back().contains("removing 2 entr"), qPrintable(asked.back()));
+    QCOMPARE(ps->prefs().transcriptRetentionDays, 30);
+    QCOMPARE(box->value(), 30);
+    QCOMPARE(reader.sessions().size(), 3);
+
+    agree = true;
+    QVERIFY(ps->setTranscriptRetention(3));
+    QCOMPARE(asked.size(), 2);
+    QCOMPARE(reader.sessions(), QStringList{"two"});
+    QCOMPARE(ps->prefs().transcriptRetentionDays, 3);
+    QVERIFY2(ps->transcriptNoteText().contains("2 expired transcript entries removed"), qPrintable(ps->transcriptNoteText()));
+
+    QVERIFY(ps->setTranscriptRetention(2));   // lower, but "two" is exactly at the cut-off: nothing to delete, no question
+    QVERIFY(ps->setTranscriptRetention(5));   // higher: no question
+    QCOMPARE(asked.size(), 2);
+    QCOMPARE(reader.sessions(), QStringList{"two"});
+
+    QVERIFY(ps->setTranscriptRetention(0));   // off: asks, then deletes every studio transcript
+    QCOMPARE(asked.size(), 3);
+    QVERIFY2(asked.back().contains("deletes 1 transcript file(s)"), qPrintable(asked.back()));
+    QVERIFY(reader.sessions().isEmpty());
 }
 
 void TestProviderStudio::budgetFailsClosedWithoutApproval() {
