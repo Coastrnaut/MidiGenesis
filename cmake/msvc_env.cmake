@@ -26,12 +26,16 @@
 
 cmake_minimum_required(VERSION 3.29)
 
+# _args is only for looking at the command. As a list it splits an argument that contains a semicolon and drops an empty
+# one, so the command itself runs from _quoted: one quoted "${CMAKE_ARGVn}" per argument, which arrives unchanged.
 set(_args "")
+set(_quoted "")
 set(_seen FALSE)
 math(EXPR _last "${CMAKE_ARGC} - 1")
 foreach(i RANGE 0 ${_last})
     if(_seen)
         list(APPEND _args "${CMAKE_ARGV${i}}")
+        string(APPEND _quoted " \"\${CMAKE_ARGV${i}}\"")
     elseif("${CMAKE_ARGV${i}}" STREQUAL "--")
         set(_seen TRUE)
     endif()
@@ -153,7 +157,7 @@ if(MG_HOST_WINDOWS AND NOT "$ENV{VSINSTALLDIR}" STREQUAL "" AND EXISTS "${_vsnin
     set(ENV{PATH} "${_vsninja_native};$ENV{PATH}")
 endif()
 
-execute_process(COMMAND ${_args} RESULT_VARIABLE _rc)
+cmake_language(EVAL CODE "execute_process(COMMAND ${_quoted} RESULT_VARIABLE _rc)")
 if(NOT _rc MATCHES "^[0-9]+$")
     message(STATUS "msvc_env: command did not run: ${_rc}")
     cmake_language(EXIT 1)

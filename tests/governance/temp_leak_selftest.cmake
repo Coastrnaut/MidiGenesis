@@ -9,6 +9,8 @@
 #   planted_held   current stamp, held.txt held open in it (file lock)         -> the check fails naming held.txt
 #   planted_clean  current stamp, empty root                                    -> judged from its first run, OK
 #   planted_stale  stamp older than the marker (another invocation)             -> re-run by the check, OK
+# The stamp runner itself (tests/cmake/mg_test_stamp_run.cmake) is run once with a command that prints its arguments:
+# each must arrive unchanged, also with a semicolon, empty or with a backslash at its end.
 # Prints `temp_leak_selftest: OK` when every case behaves as listed.
 cmake_minimum_required(VERSION 3.28)
 foreach(_v CTEST WORK ROOT CHECK)
@@ -82,6 +84,26 @@ endif()
 if(NOT text MATCHES "\\[first\\] planted_clean \\(0 leftovers\\)" OR NOT text MATCHES "\\[run \\] planted_stale"
    OR NOT text MATCHES "first-run 1, re-run 1")
     list(APPEND failures "clean/stale: want planted_clean judged from its first run and planted_stale re-run")
+endif()
+
+# Case 4: the stamp runner passes every argument on whole (it needs CMake 3.29, as in MidiGenesisParamTests.cmake)
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.29)
+    file(WRITE "${WORK}/args.cmake" [=[
+math(EXPR last "${CMAKE_ARGC} - 1")
+foreach(i RANGE 4 ${last})
+    message("arg <${CMAKE_ARGV${i}}>")
+endforeach()
+]=])
+    execute_process(COMMAND "${CMAKE_COMMAND}" "-DSTAMP_DIR=${WORK}/stamps" -DTEST=planted_args
+                            -P "${ROOT}/tests/cmake/mg_test_stamp_run.cmake" --
+                            "${CMAKE_COMMAND}" -P "${WORK}/args.cmake" -- "-DLIST=a;b" "" "C:\\dir\\" "last one"
+                    OUTPUT_VARIABLE text ERROR_VARIABLE e RESULT_VARIABLE rc)
+    string(REPLACE "\r" "" text "${text}")
+    message("---- case arguments (exit ${rc})\n${text}${e}")
+    string(FIND "${text}" "arg <-DLIST=a;b>\narg <>\narg <C:\\dir\\>\narg <last one>\n" at)
+    if(NOT rc EQUAL 0 OR at EQUAL -1)
+        list(APPEND failures "arguments: want the four arguments unchanged through the stamp runner")
+    endif()
 endif()
 
 if(failures)
