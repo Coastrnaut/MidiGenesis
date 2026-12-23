@@ -8,7 +8,14 @@
 //     --smoke   any subset of cases (default)
 // v2 adds store_ui_block (the longest UI-thread stretch between the release and the durable commit; the 100 ms target
 // applies) and metadata autosave_debounce_ms / store_off_ui_thread.
+// v3 (MG-2563, specs/2563-mg-2563-extends-mg-545-interaction-latency/contracts/latency-report-v3.md) keeps the v2 row
+// fields and adds: `kind` on every row (feedback | durable | core, fixed per interaction: the 100 ms verdict only ever on
+// feedback rows), `backend` (software | accelerated), a zoom row per case (`no_effect` samples at a zoom limit are left
+// out: effects_verified + no_effect = samples x runs), `backends[]` (both paths, measured or a reason), one undock and
+// one redock row per measured backend, and `parity` (probes, matches, backends_compared; matches = probes when compared).
+// The checker judges structure and effects, never speed: a missed target is reported (meets_100 false), never refused.
 // Exit 0 valid ("interaction_latency_check: OK rows=<n>"), 1 violations (one "ERROR ..." line each), 2 unreadable.
+#include <map>
 #include <set>
 
 #include "perf_report.h"
@@ -20,20 +27,86 @@ using namespace perf;
 
 constexpr const char* kSchema = "mg.interaction.latency.v1";
 constexpr const char* kSchemaV2 = "mg.interaction.latency.v2";
+constexpr const char* kSchemaV3 = "mg.interaction.latency.v3";
 const std::vector<std::string> kCases = {"song160", "notes100k", "notes1m"};
 const std::vector<std::string> kInteractions = {"hit_test_core", "click_select", "drag_preview", "commit", "durable_flush"};
 const std::vector<std::string> kInteractionsV2 = {"hit_test_core", "click_select", "drag_preview",
                                                   "commit",        "durable_flush", "store_ui_block"};
-const std::vector<std::string> kTargeted = {"click_select", "drag_preview", "commit", "store_ui_block"};
+const std::vector<std::string> kInteractionsV3 = {"hit_test_core", "click_select", "drag_preview", "commit",
+                                                  "durable_flush", "store_ui_block", "zoom"};
+const std::vector<std::string> kPerBackend = {"undock", "redock"};  // v3: one row each per measured backend
+const std::vector<std::string> kBackends = {"software", "accelerated"};
+const std::vector<std::string> kTargeted = {"click_select", "drag_preview", "commit", "store_ui_block", "zoom", "undock", "redock"};
+
+// v3: the kind each interaction must carry.
+std::string kindOf(const std::string& interaction) {
+    if (interaction == "durable_flush") return "durable";
+    if (interaction == "hit_test_core") return "core";
+    return "feedback";
+}
+
+// v3 additions: kind, backend, no_effect, backends[], per-backend undock/redock rows, parity.
+void checkV3(const Value& data, const Value& rows, std::optional<Value> runs, std::vector<std::string>& errs) {
+    std::set<std::string> measured;
+    const Value& backends = listOrEmpty(get(data, "backends"));
+    for (const auto& b : kBackends) {
+        int n = 0;
+        for (const auto& e : backends.items()) {
+            if (!e.isObj() || !py::eq(get(e, "backend"), S(b))) continue;
+            ++n;
+            if (!get(e, "measured").isBool()) errs.push_back("backend " + b + ": measured must be a boolean");
+            else if (get(e, "measured").boolean()) measured.insert(b);
+            else if (!nonEmptyStr(get(e, "reason"))) errs.push_back("backend " + b + ": not measured needs a reason");
+        }
+        if (n != 1) errs.push_back("backend " + b + " must be listed exactly once in backends (found " + std::to_string(n) + ")");
+    }
+    std::map<std::string, int> perBackend;  // "<interaction>/<backend>" -> rows
+    for (const auto& r : rows.items()) {
+        if (!r.isObj()) continue;
+        const std::string interaction = py::str(get(r, "interaction"));
+        const std::string name = py::str(get(r, "case")) + "/" + interaction;
+        if (!py::eq(get(r, "kind"), S(kindOf(interaction))))
+            errs.push_back(name + ": kind must be " + kindOf(interaction) + " (feedback and durable time are separate rows)");
+        if (!inStrs(get(r, "backend"), kBackends)) errs.push_back(name + ": backend must be software or accelerated");
+        const Value& ne = getOr(r, "no_effect", I(0));
+        if (!isStrictInt(ne) || ne.integer() < 0) errs.push_back(name + ": no_effect must be an integer >= 0");
+        else if (interaction != "zoom" && ne.integer() != 0) errs.push_back(name + ": only zoom samples may have no effect");
+        if (inStrs(get(r, "interaction"), kPerBackend)) {
+            const std::string backend = py::str(get(r, "backend"));
+            ++perBackend[interaction + "/" + backend];
+            if (!measured.count(backend)) errs.push_back(name + ": backend " + backend + " is not measured, so it has no rows");
+        }
+    }
+    for (const auto& b : measured)
+        for (const auto& i : kPerBackend)
+            if (perBackend[i + "/" + b] != 1)
+                errs.push_back("backend " + b + ": row " + i + " must appear exactly once (found " + std::to_string(perBackend[i + "/" + b]) + ")");
+    const Value& parity = get(data, "parity");
+    if (!parity.isObj()) {
+        errs.push_back("parity missing");
+    } else {
+        const Value &probes = get(parity, "probes"), &matches = get(parity, "matches");
+        if (!isStrictInt(probes) || probes.integer() < 1) errs.push_back("parity.probes must be >= 1");
+        if (!isStrictInt(matches) || matches.integer() < 0) errs.push_back("parity.matches must be >= 0");
+        const Value& compared = get(parity, "backends_compared");
+        if (!compared.isArr() || compared.items().empty()) {
+            errs.push_back("parity.backends_compared must name the paths compared with the core hit test");
+        } else if (isStrictInt(probes) && isStrictInt(matches) && matches.integer() != probes.integer()) {
+            errs.push_back("parity: " + std::to_string(matches.integer()) + " of " + std::to_string(probes.integer()) + " probes match");
+        }
+    }
+    (void)runs;
+}
 constexpr double kTargetMs = 100.0;
 const std::vector<std::string> kMetaStr = {"cpu", "os", "compiler", "qt", "build_config", "platform", "timestamp_utc"};
 
 std::vector<std::string> checkReport(const Value& data, bool record) {
     std::vector<std::string> errs;
-    if (!data.isObj() || !inStrs(get(data, "schema"), {kSchema, kSchemaV2}))
-        return {std::string("schema must be ") + kSchema + " or " + kSchemaV2};
-    const bool v2 = data["schema"].str() == kSchemaV2;
-    const auto& interactions = v2 ? kInteractionsV2 : kInteractions;
+    if (!data.isObj() || !inStrs(get(data, "schema"), {kSchema, kSchemaV2, kSchemaV3}))
+        return {std::string("schema must be ") + kSchema + ", " + kSchemaV2 + " or " + kSchemaV3};
+    const bool v3 = data["schema"].str() == kSchemaV3;
+    const bool v2 = v3 || data["schema"].str() == kSchemaV2;  // v3 keeps every v2 rule
+    const auto& interactions = v3 ? kInteractionsV3 : v2 ? kInteractionsV2 : kInteractions;
     const Value& meta = dictOrEmpty(get(data, "metadata"));
     if (v2) {
         const Value& d = get(meta, "autosave_debounce_ms");
@@ -80,7 +153,7 @@ std::vector<std::string> checkReport(const Value& data, bool record) {
             continue;
         }
         const std::string name = py::str(get(r, "case")) + "/" + py::str(get(r, "interaction"));
-        if (!inStrs(get(r, "case"), kCases) || !inStrs(get(r, "interaction"), interactions)) {
+        if (!inStrs(get(r, "case"), kCases) || !(inStrs(get(r, "interaction"), interactions) || (v3 && inStrs(get(r, "interaction"), kPerBackend)))) {
             errs.push_back("unknown row " + name);
             continue;
         }
@@ -102,7 +175,7 @@ std::vector<std::string> checkReport(const Value& data, bool record) {
             }
             if (!ok) errs.push_back(name + ": run " + std::to_string(k + 1) + " needs 0 <= p50 <= p95 <= max");
         }
-        const bool applies = inStrs(get(r, "interaction"), kTargeted);
+        const bool applies = inStrs(get(r, "interaction"), kTargeted) && (v3 || !inStrs(get(r, "interaction"), {"zoom", "undock", "redock"}));
         if (!isBoolValue(get(r, "target_applies"), applies))
             errs.push_back(name + ": target_applies must be " + pyBool(applies));
         if (!p95s.empty() && p95s.size() == rr.items().size()) {
@@ -125,10 +198,14 @@ std::vector<std::string> checkReport(const Value& data, bool record) {
         }
         if (isPyInt(samples) && runs) {
             const long long want = samples.integer() * runs->integer();
-            if (!py::eq(get(r, "effects_verified"), I(want)))
-                errs.push_back(name + ": effects_verified must equal samples x runs (" + std::to_string(want) + ")");
+            // v3: zoom samples at a limit are counted apart (no_effect) and left out of the figures.
+            const long long none = v3 && isStrictInt(get(r, "no_effect")) ? get(r, "no_effect").integer() : 0;
+            if (!py::eq(get(r, "effects_verified"), I(want - none)))
+                errs.push_back(name + ": effects_verified must equal samples x runs" + (none ? " - no_effect" : "") + " (" +
+                               std::to_string(want - none) + ")");
         }
     }
+    if (v3) checkV3(data, rows, runs, errs);
     if (anyPersonal(data)) errs.push_back("report contains a personal path or e-mail address");
     return errs;
 }
@@ -145,7 +222,14 @@ const ReportSpec& spec() {
          {"interaction_latency_v2_valid.json", true, true},
          {"interaction_latency_v2_missing_store_row.json", false, false},
          {"interaction_latency_v2_bad_store_label.json", false, false},
-         {"interaction_latency_v2_no_store_mode.json", false, false}},
+         {"interaction_latency_v2_no_store_mode.json", false, false},
+         // MG-2563 (schema v3: zoom, feedback and durable rows apart, backends, undock/redock, hit-test parity)
+         {"interaction_latency_v3_valid.json", true, true},
+         {"interaction_latency_v3_missing_zoom.json", false, false},
+         {"interaction_latency_v3_verdict_on_durable.json", false, false},
+         {"interaction_latency_v3_merged_commit.json", false, false},
+         {"interaction_latency_v3_backend_missing.json", false, false},
+         {"interaction_latency_v3_parity_mismatch.json", false, false}},
         [](const std::vector<Value>& r) { return "interaction_latency_check: OK rows=" + lenOf(r.front(), "rows"); },
         nullptr, 0};
     return s;
@@ -194,6 +278,6 @@ void selfTest(Cases& c, const Context& ctx) {
 }  // namespace
 
 MG_REPO_CHECK(interaction_latency, "interaction-latency",
-              "MG-545/547 interaction-latency reports (schemas mg.interaction.latency.v1 and v2)", run, selfTest);
+              "MG-545/547/2563 interaction-latency reports (schemas mg.interaction.latency.v1, v2 and v3)", run, selfTest);
 
 }  // namespace mg::repo_check
