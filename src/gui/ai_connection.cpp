@@ -23,6 +23,7 @@
 #include "consentdialog.h"
 #include "context_ai_actions.h"
 #include "mainwindow.h"
+#include "provider_parameters_panel.h"
 #include "provider_studio.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/consent_policy.h"
@@ -260,6 +261,8 @@ ConnectClaudeDialog* StudioAiConnection::createConnectDialog(QWidget* parent) {
     d->setAttribute(Qt::WA_DeleteOnClose);
     d->setParameterStore(std::make_shared<qt::ProviderParameterStore>(settingsFile_));
     connect(d, &ConnectClaudeDialog::connected, this, [this] { configurationChanged(); });
+    if (ModelManager* m = w ? w->models() : nullptr)  // MG-4318: the Models panel shows and uses the new limits at once
+        connect(d->parametersPanel(), &ProviderParametersPanel::applied, m, &ModelManager::reloadProviderSettings);
     return d;
 }
 

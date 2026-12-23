@@ -335,15 +335,20 @@ SettingsWindow* installSettingsWindow(MainWindow* window) {
         AiSettingsDeps deps;  // classic shell: no status wiring; same per-user settings file
         deps.settingsFile = w->settingsFile();
         auto* page = new AiSettingsPage(std::move(deps), parent);
-        if (ModelManager* m = w->models())  // MG-4286: a replaced key or another change is used at once
+        if (ModelManager* m = w->models()) {  // MG-4286: a replaced key or another change is used at once
             QObject::connect(page, &AiSettingsPage::settingsChanged, m, &ModelManager::reloadProviderSettings);
+            QObject::connect(m, &ModelManager::providerChanged, page, &AiSettingsPage::refreshPrivacy);  // MG-4318
+        }
         return page;
     });
     // MG-588 provider parameters (Claude), per-user store of this window.
     sw->setPageFactory(QStringLiteral("providerParameters"), [w](QWidget* parent) -> QWidget* {
         if (!w) return nullptr;
         auto store = std::make_shared<qt::ProviderParameterStore>(w->settingsFile());
-        return new ProviderParametersPanel(store, mg::ai::ProviderKind::Claude, parent);
+        auto* page = new ProviderParametersPanel(store, mg::ai::ProviderKind::Claude, parent);
+        if (ModelManager* m = w->models())  // MG-4318: the Models panel shows and uses the new limits at once
+            QObject::connect(page, &ProviderParametersPanel::applied, m, &ModelManager::reloadProviderSettings);
+        return page;
     });
     // Providers: the AI providers dock content (Setup and Provider studio) moves into Settings on first show; the dock
     // keeps a placeholder (MG-399 pattern). Classic shell: the Models and Provider studio docks are linked instead.
