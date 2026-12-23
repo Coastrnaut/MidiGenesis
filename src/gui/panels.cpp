@@ -258,6 +258,9 @@ Status VariationBrowser::useCandidate(std::size_t i) {
     const auto stale = [] {
         return Status::fail("variant.stale", "the song changed after these variations were made; nothing was changed. Make variations again.");
     };
+    // MG-4132: an edit that can't be saved is never written along with the variant.
+    if (const QString why = doc_->storePendingEdits(); !why.isEmpty())
+        return refuse(Status::fail("variant.unsaved_edits", why.toStdString() + " Nothing was changed."));
     if (doc_->revisionToken() != baseToken_) return refuse(stale());
     auto p = edit::adoptVariant(doc_->comp(), baseToken_.toStdString(), cands_[i].comp);
     if (!p) return refuse(p.error());

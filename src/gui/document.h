@@ -283,7 +283,8 @@ public:
     // legacy mode.
     Status setAutosaveOptions(const ws::AutosaveOptions& options);
     bool hasPendingEdits() const;
-    // Stores the pending copy now. False (with lastErrorCode) when the store failed or was refused.
+    // Stores the pending copy now. False (with lastErrorCode) when the store failed or was refused; the edits then stay
+    // in the window (MG-4132).
     bool flushAutosave(QString* error = nullptr);
     // MG-4132 FR-007: the one step every action of the person outside the editor runs before it writes the song (kept
     // candidates, AI verbs and the brief editor, approvals, compare, Run controls Promote, candidate decisions): stores
@@ -373,6 +374,11 @@ private:
     bool commitEdit(const Composition& next, const QString& label, QString* error);
     Status attachImpl(const QString& dir, const QString& title, bool forceReadOnly, const ws::OpenObserver& observer);  // MG-346, MG-550
     bool flushPending(QString* error);  // MG-342: stores pending edits before an action that needs the head
+    // MG-4132 FR-007: flushPending for everything the person clicks: refused edits stay pending and shown, and `error`
+    // names them and the ways out (notSavedWords). Only undo() uses flushPending itself, to take kept edits out, and
+    // load() for the song it just read.
+    bool flushKeeping(QString* error);
+    QString notSavedWords(const QString& why) const;
     void armSaveTimer();
     void onSaveTimer();
     void pumpStore();                              // MG-547: hands a due copy to the writer thread
