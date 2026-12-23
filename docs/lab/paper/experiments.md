@@ -127,20 +127,20 @@ disk, because `out/` was not opened.
 
 | Field | Value | Class |
 |---|---|---|
-| Source pin | f30c9b8df05c47f5569f60d12fd0d29c05294b0a; source diff against the pin empty (deviation item 4) | G |
+| Source pin | f30c9b8df05c47f5569f60d12fd0d29c05294b0a; the source code did not differ from the pin (deviation item 4) | G |
 | Binaries | `midigenesis.exe` d5590d71cc7a0a892859617780ce7884d2b655ed5f3c4d27b0dcfc7dbe5f67b7; `midigenesis_ws.exe` 69333a7542cf4e28f24ae5fbb7b989f1f5e6beee280eb569f89e361be0e83371; Release, MSVC (version not recorded, item 18; recovered post hoc as 19.51.36260.0), Qt 6.11.1, Windows 11 x64 | H (manifest) |
-| Network, provider, spend | None in any X experiment | G (scripts have no provider path) |
+| Network, provider, spend | None in any X experiment | G (the scripts contain no call to a provider) |
 | Briefs | 24, `exp/briefs.json`, generator `exp/briefs.py`, seed 20261203, frozen before the first run | H |
 | Fixtures | 20 MGL fixtures (4 EP pilot, 16 song trials), each hashed in the manifest | H |
 | Logged commands | 1,096 (336 for X1/X2, 144 for X3, 616 for X5-X7), all exit 0, 26.8 s logged wall time | H |
-| Unlogged commands | 360 second `analyze` runs in X5-X7, return code unchecked; all X6/X7 values come from them (item 9) | T |
+| Unlogged commands | 360 repeat runs of `analyze` in X5-X7 (each call was made a second time, outside the log), return code unchecked; all X6/X7 values come from them (item 9) | T |
 | X4 requests | 2,387 logged workspace requests, 132 s | H |
 
 Note on line endings (checked 2026-12-09, see [../research-review-audit/experiments-discrepancies.md](../research-review-audit/experiments-discrepancies.md) item 3): the
-committed blob of `exp/briefs.json` hashes to the manifest value 3b1a61af... (`git show HEAD:docs/lab/paper/exp/briefs.json
+hash of the committed copy (the blob) of `exp/briefs.json` is the manifest value 3b1a61af... (`git show HEAD:docs/lab/paper/exp/briefs.json
 | sha256sum`). `.gitattributes` line "docs/lab/paper/exp/briefs.json text eol=lf" (commit f6e5d9cb1, 2026-12-05) makes
-every fresh checkout LF. Only a working copy written before that rule and never re-checked-out is CRLF; it hashes to
-6e44663c.... `exp/x12_analyze.py` is in the same state (blob 909c6c01..., the manifest value). A re-check hashes the
+every fresh checkout LF. Only a working copy that was written before that rule and never checked out again is CRLF; its hash is
+6e44663c.... `exp/x12_analyze.py` is in the same state (blob 909c6c01..., the manifest value). A new check must use the
 committed blob or a fresh checkout.
 
 ### 4.2 Registration chronology
@@ -172,10 +172,10 @@ committed blob or a fresh checkout.
 
 **X2 Prose vs structured**
 - Tempo, key, metre at seed 1: 24 of 24 per arm. Duration (prose, all seeds): 72 of 72. H.
-- Paired difference 0 for every brief (ceiling, item 6). H.
+- Paired difference 0 for every brief (a ceiling: both arms met every scored constraint, item 6). H.
 - Post hoc: requested genre preset in 6 of 24 (prose) vs 24 of 24 (structured); McNemar b = 18, c = 0, p = 7.6e-6;
   Newcombe paired 95% 0.51-0.88 (item 12). S.
-- Post hoc: 5 of the 23 non-default genre names recognised. One of the 6 hits is B12, which asked for the default
+- Post hoc: 5 of the 23 non-default genre names were recognised. One of the 6 hits is B12, which asked for the default
   `progressive_trance` (`exp/briefs.json` line 118, the only brief with that preset), so 6 - 1 = 5 of 24 - 1 = 23. S
   (arithmetic on item 12 and the committed briefs).
 - Post hoc Newcombe intervals for tempo, key, metre: difference 0, 95% -0.138 to 0.138 (item 11). S.
@@ -190,11 +190,11 @@ committed blob or a fresh checkout.
 - Stale 80 of 80, locked 80 of 80, invalid 80 of 80 refused with state unchanged; control 80 of 80 accepted. H.
 - Invalid refusals: 56 exit 4 (range checks), 24 exit 5 (id checks). H.
 - Workspace level: 8 of 8 with every case refused (Wilson 0.68-1.00, item 15). H.
-- Edit operation: control, stale and locked cases change one note's velocity by a delta drawn per case from the
+- Edit operation: control, stale and locked cases change one note's velocity. The amount is drawn for each case from the
   non-zero integers in -20..+20 that keep the velocity in 1-127 (`exp/x4_run.py` lines 123-129, `velocity_edit`;
-  called at lines 204, 218, 256). Invalid cases make no velocity change; each injects one of the 10 field or id faults
-  (lines 132-165, `apply_invalid`, called at line 233). The harness docstring (lines 10-11) says "the same operation"
-  for all classes; the code shows that holds for three classes only. G.
+  called at lines 204, 218, 256). Invalid cases do not change the velocity. Each puts in one of the 10 field or id faults
+  (lines 132-165, `apply_invalid`, called at line 233). The comment at the top of the script (lines 10-11) says "the same operation"
+  for all classes. The code shows that this holds for three classes only. G.
 - `x4_results.json` 30bc39ee...1a27cb; `attempts_x4.jsonl` f92e4a08...aa91d; `x4_cases.jsonl` 3e2406e5...7fdc (manifest).
 
 **X5 Roundtrip**
@@ -208,14 +208,14 @@ committed blob or a fresh checkout.
   lost minus 16 in the fixture `02_long_watch` (section 4.7, X5) = 2,505. H.
 
 **X6 Metric behaviour**
-- 5 of 5 testable pitch metrics passed known groups; 2 misassigned (interval entropy, accent alignment); 1 missing. H.
+- 5 of 5 testable pitch metrics passed the known-groups test (they fall in most pieces when the pitches are shuffled, as they should); 2 misassigned (interval entropy, accent alignment); 1 missing. H.
 - Accent alignment under velocity scaling: 11 of 24 within 0.05 (13 of 24 moved more). H.
 
 **X7 Pareto vs composite**
-- Non-dominated per brief: median 8 of 10 (range 5-10). H.
-- ND fraction outside the composite top 3: mean 0.68 (cluster bootstrap 0.64-0.71). H.
+- Non-dominated (ND) candidates per brief: median 8 of 10 (range 5-10). H.
+- Share of the ND candidates outside the composite top 3: mean 0.68 (cluster bootstrap 0.64-0.71). H.
 - Median Kendall tau 0.42 against 200 random weightings. H.
-- Post hoc null: 0.70 expected; permutation 95% 0.663-0.737; P = 0.15; floor 0.59 (item 16). S.
+- Post hoc null (a random ranking): 0.70 expected; permutation 95% 0.663-0.737; P = 0.15; floor 0.59 (item 16). S.
 
 **X8 Recorded LLM plans on the pinned build** (row numbers from REV-04 section 2)
 
@@ -265,8 +265,8 @@ From REV-04 section 3. The Claude part of the repair-turn split was re-checked f
 | Scored in measure 5 (seeds 2026 and 7) | 176 | 54 / 55 / 42 / 25 | C |
 | Seed 99, measures 1-4 and 6 only | 7 | 0 / 0 / 4 / 3 | C |
 
-Checks: 56 + 55 + 59 + 59 = 229; 229 - 183 = 46; 37 + 9 = 46; 176 + 7 = 183. The 48 + 77 + 58 = 183 check only shows
-the lost figures are consistent with each other.
+Checks: 56 + 55 + 59 + 59 = 229; 229 - 183 = 46; 37 + 9 = 46; 176 + 7 = 183. The check 48 + 77 + 58 = 183 shows only that
+the lost figures agree with each other.
 
 ### 4.6 Methods audit, X1-X8 (from the deviations file; nothing new)
 
@@ -294,12 +294,12 @@ number is in section 4.4. The metric registry and its tests cite "experiments.md
 - `mgl compile` of 20 lab MGL fixtures at seeds 1-3 was identical in **60 of 60** pairs (0.94-1.00).
 - The canonical note events were identical in all of these pairs.
 - Seed sensitivity: all 24 briefs gave 3 distinct outputs for seeds 1-3.
-- **Scope:** this is determinism for a fixed build, input and seed on one machine. It says nothing about cross-machine,
-  cross-compiler or LLM-dependent outputs. No environment perturbation was tried. LLM results are recorded, not
+- **Scope:** this is determinism for a fixed build, input and seed on one machine. It says nothing about outputs from other machines,
+  from other compilers or from an LLM. No change of the environment was tried. LLM results are recorded, not
   reproducible, and repetition on one machine is not replication, robustness or correctness. <!-- node: C20 -->
 - **Planned RC1 reproduction:** the order is Linux (Track A), then Windows (step W), then macOS (A-ind), as changed by the owner on
   2026-12-12 (deviation item 70); see section 5.4. Only the macOS step uses an independent host. The Linux step was reviewed on 2026-12-15 (rulings §257); its outcome is in the manuscript's reproducibility statement. The Windows and macOS steps have not started. The macOS step reruns RC1 offline entries, not X1
-  or X8, on another build and CPU architecture, under tolerances, not byte identity, so it would not test this
+  or X8, on another build and CPU architecture. It uses tolerances, not byte identity. So it would not test this
   single-machine scope.
 
 #### X2 Brief-constraint adherence, prose vs structured (RQ01 and RQ17, offline path)
@@ -307,7 +307,7 @@ number is in section 4.4. The metric registry and its tests cite "experiments.md
   - Tempo, key and metre: 24 of 24 per arm at seed 1 (Wilson 0.86-1.00).
   - Prose arm across all seeds: metre and duration within ±10% in 72 of 72.
 - Paired difference: 0 for every brief (Wilcoxon: no non-zero differences, p = 1).
-- **Interpretation:** a ceiling effect (deviations.md item 6), partly by design: the brief metre is the preset metre,
+- **Interpretation:** a ceiling effect: both arms met every scored constraint, so no difference could show (deviations.md item 6). This is partly by design: the brief metre is the preset metre,
   and tempo and key reach the structured arm as flags. The arms are tied on the scored attributes.
 - **Post hoc (exploratory; `posthoc_genre.py`, deviations.md item 12):** genre was not scored. The prose arm produced
   the requested preset in 6 of 24 briefs at seed 1 (Wilson 0.12-0.45; 18 of 72 over seeds 1-3); the other 18 fell back
@@ -328,27 +328,27 @@ number is in section 4.4. The metric registry and its tests cite "experiments.md
   - `density` is an integer parameter (min 1, max 4). The mapped levels 1.6, 2.2, 2.8 and 3.4 were truncated to 1, 2,
     2 and 3, so levels 0.4 and 0.6 produce identical output, and level 4 was never sampled (deviations.md item 13).
     Means over strategies: about 3.3, 6.3 and 9.35 notes per bar.
-  - The earlier "step function" reading was an artefact of this truncation. The test does not establish whether
+  - The earlier "step function" reading came only from this truncation. The test does not establish whether
     `density` is a fine-grained control.
   - **Post hoc (`posthoc_x3_levels.py`, pinned binary, offline):** integer levels 1-4 give 4 distinct outputs per
     strategy (about 3.2-3.5, 6.1-6.6, 9.2-9.5 and 12.0-13.0 notes per bar; ρ 0.97-0.98). The change over the sampled
-    levels is 12-51 times the pooled between-seed SD.
+    levels is 12-51 times the pooled standard deviation (SD) between seeds.
 - **`energy` (6 drum strategies; exploratory, deviations.md item 2):**
   - Notes per bar: ρ ≥ 0.8 in only 1 of 6 (ρ 0.26-0.89). The changes are small (1-19% of the starting density), for
-    example `drums_rock` goes from 13.6 to 14.6 notes per bar. The ρ endpoint ignores magnitude: the one "passing"
+    example `drums_rock` goes from 13.6 to 14.6 notes per bar. The ρ endpoint does not show how large a change is: the one "passing"
     strategy, `drums_ambient_pulse`, changes by 0.125 notes per bar (2%), while `drums_four_on_floor` changes by 2.2
     (19%) and "fails".
   - Mean velocity: ρ ≥ 0.8 in 0 of 6.
   - **Post hoc:** every energy value from 0 to 0.5 gives identical output in all six strategies; 11 values from 0 to
     1 give 2-4 distinct outputs per strategy.
-  - Measured in isolated 8-bar previews, `energy` is a weak, thresholded control of density and does not control
+  - Measured in isolated 8-bar previews, `energy` is a weak control of density that works only above a threshold. It does not control
     velocity.
 
 #### X4 Transactional edit safety (RQ07)
-Scripted through the shipped `midigenesis_ws command` (`exp/x4_run.py`) on 8 workspaces (B01-B08 prose, seed 1),
+A script (`exp/x4_run.py`) sent the edits through the shipped `midigenesis_ws command` on 8 workspaces (B01-B08 prose, seed 1),
 10 cases per class per workspace. Control, stale and locked edits each change one note's velocity by a random non-zero
-amount from -20 to +20, drawn per case and kept within 1-127 (`exp/x4_run.py` lines 123-129). Invalid edits make no
-velocity change; each injects one of 10 field or id faults instead (lines 132-165). So the stale and locked classes
+amount from -20 to +20, drawn per case and kept within 1-127 (`exp/x4_run.py` lines 123-129). Invalid edits do not change
+the velocity. Each puts in one of 10 field or id faults instead (lines 132-165). So the stale and locked classes
 differ from the controls only in the fault.
 
 | Class | n | Refused, state unchanged | Wilson 95% | Refusal |
@@ -359,17 +359,17 @@ differ from the controls only in the fault.
 | Control (valid edit) | 80 | 80 accepted, state changed | 0.95-1.00 | - |
 
 - All 41 lock-setup steps succeeded, and `validate` returned 0 for every workspace at the end.
-- No AI actor or actor distinction; one command-line principal. Fixed class order (control, stale, invalid, locked), so
-  all controls ran before any lock existed and false refusals under locks are untested. `x4_run.py` was committed
+- There was no AI actor, and actors were not told apart: all edits came from one command-line user. The order of the classes was fixed (control, stale, invalid, locked). So
+  all controls ran before any lock existed, and false refusals under locks are untested. `x4_run.py` was committed
   after the run (deviations.md item 8).
-- Stale edits are whole older scores plus one change, so any check refuses them; locks are a flag inside the
+- A stale edit is a whole older score plus one change, so any check refuses it. A lock is a flag inside the
   submitted score.
 - Cluster-level result: 8 of 8 workspaces with every case refused, Wilson 0.68-1.00 (the Wilson 0.95-1.00 above
   treats 80 sequential cases as independent; deviations.md item 15).
-- Deviation 7: dangling track or note references cannot be written, because an edit replaces the whole score. The
-  invalid class therefore uses unallocated note ids, duplicate note ids and duplicate track ids (10 types, fixed from
-  the validator code before the run, by the agent that ran it; the harness itself was committed only after the run,
-  deviation 8, so this is not externally verifiable). If only exit codes 5 and 7 counted as refusals, the invalid class would be 24 of
+- Deviation 7: references to a track or note that does not exist cannot be written, because an edit replaces the whole score. The
+  invalid class therefore uses unallocated note ids, duplicate note ids and duplicate track ids. (These are 10 types, fixed from
+  the validator code before the run, by the agent that ran it. The harness itself was committed only after the run,
+  deviation 8, so an outside reader cannot verify this.) If only exit codes 5 and 7 counted as refusals, the invalid class would be 24 of
   80. The 56 exit-4 cases are out-of-range field values (schema or range checks, not semantic faults); they return
   `ok: false` with an explicit code, which meets the preregistered rule.
 - **Scope:** single-process, sequential commands on one machine. Concurrent writers, crash recovery and the GUI and
@@ -378,21 +378,21 @@ differ from the controls only in the fault.
 
 #### X5 Roundtrip compile → decompile → compile (RQ08)
 - **MGL-authored fixtures:** identical canonical note events in 19 of 20 (median preserved fraction 1.0, minimum
-  0.993). The decompiler writes recorded engine output back as explicit notes, so this mostly tests explicit-note
-  serialisation.
+  0.993). The decompiler writes recorded engine output back as explicit notes, so this mostly tests how explicit notes
+  are written and read back.
 - **Projects made by `generate` (not MGL-authored):** identical in only 2 of 24 (median preserved 0.954, minimum
   0.938).
 - **Overall:** 21 of 44 identical (Wilson 0.34-0.62).
 - **Post hoc (`posthoc_x5_losses.py`, deviations.md item 14):** across the 23 non-identical roundtrips, 2,521 note
   events were lost and none added. All 2,521 overlap another note of the same pitch on the same track (16 in
   `02_long_watch`; 302 in B01). The decompiler drops them with a warning `mgl.decompile.overlap` whose counts sum to
-  exactly 2,521. The run log kept only 300-character tails, which cut that warning off; the earlier explanation
+  exactly 2,521. The run log kept only 300-character tails (the ends of the messages), which cut that warning off. The earlier explanation
   (recorded engine tracks, metadata, chord splits) was wrong. Full messages were re-captured with the pinned binary
   (decompiled files byte-identical to the run's in 44 of 44).
   - In the generated projects, 22 of 24 have such overlaps: 2,505 of the 57,529 canonical note events of all 24
     projects (4.4%), 24 to 302 per affected piece.
 - **Not run:** the preregistered MIDI export and re-import roundtrip and the tempo and metre map comparisons.
-- **Scope:** differences are enumerable for this decompiler and metric; a deterministic or lossless roundtrip is not
+- **Scope:** the differences can be listed one by one for this decompiler and metric. A deterministic or lossless roundtrip is not
   claimed. <!-- node: C08 -->
 
 #### X6 Metric behaviour under predeclared perturbations (RQ13; replication of MG-287 tests on new material)
@@ -437,11 +437,11 @@ Readings:
   ratio and groove consistency (median ρ -0.22; post hoc bootstrap 95% of the median -0.29 to -0.13).
 - The composite is the `analyze` composite with a fixed genre weight profile; 190 of 240 used `progressive_trance`.
 - **Post hoc references (`posthoc_x7_null.py`, deviations.md item 16):**
-  - Random-ranking expectation for the ND fraction outside a top 3 of 10: 0.70. Permutation null (20,000 draws, seed
+  - Expected with a random ranking, for the share of ND candidates outside a top 3 of 10: 0.70. Permutation null (20,000 draws, seed
     1): mean 0.700, 95% 0.663-0.737, P(null ≤ 0.680) = 0.15. Floor (top 3 all ND): 0.59.
   - τ of two random weightings of the five objectives: median 0.56. Composite vs equal weights: median 0.47.
 - **Interpretation:** nearly every candidate is non-dominated. The composite's top 3 keeps ND candidates at the rate
-  of a random ranking, so the 0.68 endpoint does not show that the scalar discards trade-offs. The τ endpoint compares
+  of a random ranking. So the 0.68 endpoint does not show that the single score discards trade-offs. The τ endpoint compares
   a fixed composite with weighted sums of five other objectives (moderate agreement), not the composite's dependence on
   its own weights, which were never varied.
   - It does **not** show that Pareto search finds better music. <!-- node: C14 -->
