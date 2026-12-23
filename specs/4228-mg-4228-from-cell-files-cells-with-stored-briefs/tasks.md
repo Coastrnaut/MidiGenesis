@@ -10,35 +10,35 @@ A task is ticked only when a test result shows it.
 
 ## Phase 2: Foundation
 
-- [ ] T002 Give the reader of the list a name of its own, `readStoredBriefs(file, only)`, in include/midigenesis/orchestration/factory_cells.h and src/orchestration/factory_cells.cpp; with `only` it opens one brief file (FR-007); a changed brief's message names both hashes (FR-005)
-- [ ] T003 [P] Test the reader in tests/core_standalone/factory_sent_brief_check.cpp: with `only` another cell's changed brief does not matter, the own changed brief is refused with both hashes; every older case stays
+- [X] T002 Give the reader of the list a name of its own, `readStoredBriefs(file, only)`, in include/midigenesis/orchestration/factory_cells.h and src/orchestration/factory_cells.cpp; with `only` it opens one brief file (FR-007); a changed brief's message names both hashes (FR-005)
+- [X] T003 [P] Test the reader in tests/core_standalone/factory_sent_brief_check.cpp: with `only` another cell's changed brief does not matter, the own changed brief is refused with both hashes; every older case stays
 
 ## Phase 3: User Story 1 - A song with a stored brief gets its record (P1)
 
 **Goal**: the record names the brief that was sent. **Independent test**: a made-up run folder with one finished song.
 
-- [ ] T004 [US1] Test first in tests/cli/factory_from_cell.cmake: a planted cell with a stored brief is filed; `brief.txt` has the stored bytes; `brief.sha256`, `from_cell.brief.source` = `plan`, `from_cell.brief.sent_briefs_sha256` and `from_cell.brief.pool_brief_sha256`; the send event lists `brief.txt`; `record check` and `post` work; with the default place and with `--sent-briefs` (AC-1; FR-001 to FR-004); a brief with CRLF line ends and no last line end keeps its bytes; a pool brief outside the ranges for new briefs; a twist other than 0 is named; made-up texts only and no program but midigenesis (FR-011, FR-013)
-- [ ] T005 [US1] Build the request from the stored brief and write the new fields in src/orchestration/factory_from_cell.cpp and include/midigenesis/orchestration/factory_from_cell.h
-- [ ] T006 [US1] The option `--sent-briefs` and the usage text in src/cli/factory_cli.cpp
+- [X] T004 [US1] Test first in tests/cli/factory_from_cell.cmake: a planted cell with a stored brief is filed; `brief.txt` has the stored bytes; `brief.sha256`, `from_cell.brief.source` = `plan`, `from_cell.brief.sent_briefs_sha256` and `from_cell.brief.pool_brief_sha256`; the send event lists `brief.txt`; `record check` and `post` work; with the default place and with `--sent-briefs` (AC-1; FR-001 to FR-004); a brief with CRLF line ends and no last line end keeps its bytes; a pool brief outside the ranges for new briefs; a twist other than 0 is named; made-up texts only and no program but midigenesis (FR-011, FR-013)
+- [X] T005 [US1] Build the request from the stored brief and write the new fields in src/orchestration/factory_from_cell.cpp and include/midigenesis/orchestration/factory_from_cell.h
+- [X] T006 [US1] The option `--sent-briefs` and the usage text in src/cli/factory_cli.cpp
 
 ## Phase 4: User Story 2 - A brief that is not the plan's is refused (P1)
 
 **Goal**: no wrong record. **Independent test**: change the brief or the list and look for written files.
 
-- [ ] T007 [US2] Tests in tests/cli/factory_from_cell.cmake: a changed brief and a changed list are refused with the cell and both hashes; a missing list, a list without the cell and a request that differs are refused; no song folder exists after each and the run folder's files are the same (AC-2; FR-005, FR-006, FR-008, FR-009)
-- [ ] T008 [US2] The refusals with `factory.from_cell_brief` in src/orchestration/factory_from_cell.cpp
+- [X] T007 [US2] Tests in tests/cli/factory_from_cell.cmake: a changed brief and a changed list are refused with the cell and both hashes; a missing list, a list without the cell and a request that differs are refused; no song folder exists after each and the run folder's files are the same (AC-2; FR-005, FR-006, FR-008, FR-009)
+- [X] T008 [US2] The refusals with `factory.from_cell_brief` in src/orchestration/factory_from_cell.cpp
 
 ## Phase 5: User Story 3 - Songs with pool briefs stay as they are (P1)
 
 **Goal**: 0 changed bytes. **Independent test**: the same planted cell with the program before and after.
 
-- [ ] T009 [US3] Tests in tests/cli/factory_from_cell.cmake: a cell with a pool brief has no `from_cell.brief` and no `brief.txt`; `--sent-briefs` for such a plan is refused (FR-006, FR-010)
+- [X] T009 [US3] Tests in tests/cli/factory_from_cell.cmake: a cell with a pool brief has no `from_cell.brief` and no `brief.txt`; `--sent-briefs` for such a plan is refused (FR-006, FR-010)
 - [x] T010 [US3] File the same planted cell with the program of 654f8d38ed and with this one and compare every file of the song folder byte for byte (AC-3, SC-004); write the result into this file
 
 ## Phase 6: Polish
 
-- [ ] T011 [P] Describe the option, the new fields and the refusals in docs/cli/README.md (FR-012)
-- [ ] T012 Planted fault: `recordFromCell` takes the pool's brief for a plan with stored briefs, in src/orchestration/factory_from_cell.cpp; cli.factory_from_cell must fail; revert after
+- [X] T011 [P] Describe the option, the new fields and the refusals in docs/cli/README.md (FR-012)
+- [X] T012 Planted fault: `recordFromCell` takes the pool's brief for a plan with stored briefs, in src/orchestration/factory_from_cell.cpp; cli.factory_from_cell must fail; revert after
 - [ ] T013 The product guards (`ctest --preset agent-ninja-product`) on the final commit
 
 ## Dependencies
@@ -56,3 +56,40 @@ User Stories 1 and 2 belong together: a record from a stored brief is only right
 - First test run of the joint tip 45f754ec7a: every refusal case of cli.factory_from_cell passed up to the twist case, which asked for a
   profile that doesn't exist (`industrial`; it is `industrial_metal`). Changed in the test; the run after the change is still open.
 - Next: that run, the planted fault, then the ticks and the converge table.
+
+## Converge
+
+Read against commit 2686d67ed9. File names: cell = tests/cli/factory_from_cell.cmake, brief = tests/core_standalone/factory_sent_brief_check.cpp, factory_from_cell.cpp = src/orchestration/factory_from_cell.cpp, plan_cells.cpp = src/orchestration/factory_cells.cpp, guide = docs/cli/README.md.
+
+| Item | Met by | Gap |
+|---|---|---|
+| FR-001 | factory_from_cell.cpp:196, factory_from_cell.cpp:202; test cell:441 to cell:450 | none |
+| FR-002 | factory_from_cell.cpp:381; test cell:463 | none |
+| FR-003 | factory_from_cell.cpp:283, factory_from_cell.cpp:321; test cell:450; with a twist cell:505 | none |
+| FR-004 | factory_from_cell.cpp:179; test: named cell:442, beside the run folder cell:470, not found cell:441 | none |
+| FR-005 | factory_from_cell.cpp:188, factory_from_cell.cpp:190; test cell:480 and cell:484 | none |
+| FR-006 | factory_from_cell.cpp:180, factory_from_cell.cpp:186, factory_from_cell.cpp:192; test cell:510, cell:441, cell:486 | none |
+| FR-007 | plan_cells.cpp:68; test brief:240 | none |
+| FR-008 | factory_from_cell.cpp:210; test cell:486 | none |
+| FR-009 | test cell:430: the hash of every file before and after, and no song folder | none |
+| FR-010 | test cell:514; the comparison under T010 | none |
+| FR-011 | factory_from_cell.cpp:174: the file has no sender and starts no process | read; no test of its own |
+| FR-012 | guide:2800 | none |
+| FR-013 | test cell:385; brief:240 (made-up briefs) | none |
+| SC-001 | as FR-001 (a plain list) and FR-003 (a list with a twist) | none |
+| SC-002 | as FR-002 and FR-003: the hash in the header is the hash of the sent bytes | none |
+| SC-003 | as FR-009, for every refusal | none |
+| SC-004 | the comparison under T010 | none |
+| US1 scenarios 1 to 3 | as FR-001 to FR-003; check and post in cell:442 and the lines after it | none |
+| US2 scenarios 1 to 3 | as FR-005 and FR-006 | none |
+| US3 scenarios 1, 2 | as FR-010 and FR-006 | none |
+
+Results (logs and patches are kept outside the repository, in MidiGenesis-tmp/mg4119-logs and MidiGenesis-tmp/spec-handover):
+
+- 2026-12-23, commit 751711186f: 160 of 163 tests passed in the first run, among them all that this feature names
+  (joint-tip-751711186f-ctest.log). The three others were not about this feature: two needed a helper program that was not built and passed
+  after it was (joint-tip-751711186f-ledger-rerun.log); docs.jargon_check was corrected in e8b0e48820.
+- 2026-12-23, commit cb73a28c24 (adds two test cases of MG-4210 and MG-4250): all 49 factory and docs.jargon tests pass (try-cb73a28c24-ctest.log).
+- Planted fault of T012, the pool's brief taken for a plan with stored briefs: cli.factory_from_cell fails, the request differs from the plan and
+  nothing is written (planted-five-together.log, lines 41-57).
+- Open: the product guards.
