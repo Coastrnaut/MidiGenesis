@@ -32,7 +32,7 @@ Serves user story 1: the block reaches the person.
 ## Phase 5: Polish
 
 - [x] T008 Compile mg_core, the test program and the command-line programs; record it in evidence/build.txt
-- [X] T009 Run `core.theme_check` and `cli.studio_analyze_reports` (both passed in the full gate run 20261222T152728Z (evidence of MG-1807, revision c80b3955bc, Release, 3856 tests, 0 failed, 8 skipped))
+- [X] T009 Run `core.theme_check` and `cli.studio_analyze_reports` (run deferred to the final test run) (met: both passed in the gate on 2545c2dbc6, judged by the independent reader 2026-12-23)
 
 ## Dependencies
 

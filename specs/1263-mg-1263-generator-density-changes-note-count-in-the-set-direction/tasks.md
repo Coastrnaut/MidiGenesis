@@ -21,11 +21,11 @@
 
 **Independent test**: X1 census, golden tests, MG-653/MG-621 tests pass unchanged.
 
-- [X] T005 [US2] Build; run regression.x1_census, golden, discovery-lab and param tests; confirm byte-identical output with the default (passed on the merged tree in the full gate run 20261222T152728Z (evidence of MG-1807, revision c80b3955bc, Release, 3856 tests, 0 failed, 8 skipped): `regression.x1_census`, `cli.r6_parity_golden`, `catalog.discovery_lab`, `cli.r6_param_integrity`, `gen.census_digests`)
+- [X] T005 [US2] Build; run regression.x1_census, golden, discovery-lab and param tests; confirm byte-identical output with the default (run deferred to the final test run: the feature's own tests passed on 2026-12-12 before main and integ/build-1000 were merged in; not run on the merged tree) (met: regression.x1_census with its recorded hashes, regression.x1_census_negative, cli.r6_parity_golden, core.secret_scan_golden, catalog.discovery_lab, catalog.f08_params, catalog.mg3645_params, cli.r6_param_integrity, core.chord_aware_engines, cli.density_level_direction passed in the gate on 2545c2dbc6, judged by the independent reader 2026-12-23)
 
 ## Phase 5: Polish
 
-- [X] T006 Add the audit row for `cli.density_level_direction` to tests/test-audit.tsv; run `^(governance|docs)\.` (the row is AUDIT-02508; the checks passed in the full gate run 20261222T152728Z (evidence of MG-1807, revision c80b3955bc, Release, 3856 tests, 0 failed, 8 skipped); only `governance.r6_corpus_census` was skipped, because its input is not there)
+- [X] T006 Add the audit row for `cli.density_level_direction` to tests/test-audit.tsv; run `^(governance|docs)\.` (run deferred to the final test run: audit row not written (it needs the ctest listing) and checks not run) (met: tests/test-audit.tsv:2512; all 322 governance and docs tests of the gate on 2545c2dbc6 passed, judged by the independent reader 2026-12-23)
 
 ## Phase 6: Review follow-up
 
