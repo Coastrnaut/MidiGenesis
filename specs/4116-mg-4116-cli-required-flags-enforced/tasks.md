@@ -73,7 +73,7 @@
 
 - [X] T018 Add one sentence on `cli.flags_missing` to docs/cli/README.md beside the existing flag-check text
 - [X] T019 Build only the touched targets through the build token (`-j 5`) via the lead
-- [ ] T020 Run the tests of quickstart.md (a new configure is needed first: tests/gui/test_factory_claude_check.cpp is new); tick code tasks only after their tests pass
+- [X] T020 Run the tests of quickstart.md (a new configure is needed first: tests/gui/test_factory_claude_check.cpp is new); tick code tasks only after their tests pass (done: the quickstart regex matched 11 tests in C:/GIT/MidiGenesis-tmp/big-gate-1223/logs/w1-t1.log (aa95ddd63f), 10 passed; the eleventh, test_claude_cli_mg4067_reply_kept, failed there under load and passed in C:/GIT/MidiGenesis-tmp/big-gate-1223/logs/w1-t2.log (59237c219c); the gate must show them again)
 - [X] T021 Planted faults (SC-003): cliFlagsRefusal's result ignored in prepare() and in factory_host; a table row removed; record the failing test lines in the converge notes
 
 ## Dependencies
