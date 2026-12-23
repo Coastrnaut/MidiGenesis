@@ -1901,11 +1901,16 @@ END OF SONG
             {"3 bars on 4 and on 6 bars", sheet(bass + b1 + b2 + b3, "1-4 bassA\n5-10 bassA", 10), "BAR 2", 0, ""},
             {"3 bars with BARS", sheet(bass + "BARS 3\n" + b1 + b2 + b3, "1-4 bassA"), "BAR 2", 0, ""},
             {"3 bars, only a loop", sheet(bass + b1 + b2 + b3, "1-4 bassA loop"), "BAR 2", 0, ""},
+            {"3 bars with a metre of its own", sheet("PAT bassA BASS metre=4/4\n" + b1 + b2 + b3, "1-4 bassA"), "BAR 2", 0, ""},
+            {"3 bars, placed once", sheet(bass + b1 + b2 + b3, "1-4 bassA once"), "BAR 2", 0, ""},
+            {"3 bars, placed from bar 2", sheet(bass + b1 + b2 + b3, "1-4 bassA from=2"), "BAR 2", 0, ""},
+            {"3 bars, placed without bar 2", sheet(bass + b1 + b2 + b3, "1-4 bassA skip=2"), "BAR 2", 0, ""},
             {"3 bars that another part copies", sheet(bass + b1 + b2 + b3 + "\nPAT copy = bassA\n", "1-4 bassA\n5-8 copy", 8), "BAR 2", 0, ""},
             {"3 bars away from the cut", sheet(bass + b1 + b2 + b3 + "\nPAT kitA KIT\n" + kick + snare, "1-4 bassA, kitA"), "snare", 0, ""},
             {"the part at the cut is never placed", neverPlaced, "PAT spare BASS\nBAR 1", 21, ""},
             {"the part that is never placed is copied", sheet(bass + b1 + b2 + "\nPAT spare BASS\n" + b1 + "\nPAT copy = spare\n", "1-4 bassA\n5-8 copy", 8), "BAR 2", 0, ""},
             {"rows of the same length", sheet("PAT kitA KIT\n" + kick + snare, "1-4 kitA"), "snare", 0, ""},
+            {"a row with a repeat in brackets", sheet("PAT kitA KIT\nkick  X... .... ..x. ....\nhat   (x.x.)x4\nsnare .... x... .... x...\n", "1-4 kitA"), "snare", 0, ""},
             {"rows of other bars", sheet("PAT kitA KIT\nBAR 1\nkick X... .... ..x. ....\nBAR 2\n" + kick + "BAR 4\nkick X... .... ..x. ....\n", "1-4 kitA"), "BAR 2", 0, ""},
             {"a comment, then the bar", sheet(bass + b1 + "BAR 2\n# lower\nM @88 C2 16\n" + b3 + b4, "1-4 bassA"), "BAR 4", 0, ""},
             {"the empty BAR line twice at the cut", sheet(bass + b1 + "BAR 2\nBAR 2\nM @88 C2 16\n", "1-4 bassA"), "BAR 2\nBAR 2", 8, ""},
@@ -1932,6 +1937,22 @@ END OF SONG
             const Signs& w = alone[static_cast<std::size_t>(i)];
             const JoinSigns s = joinSigns(joinContinued(pieces(w.song, w.marker, 0, false), "funk"), "funk");
             check(s.signs.size() == 1 && s.signs[0].line == lineOf(w.song, at), std::string("the sign names the line of ") + at);
+        }
+        {  // the same sign twice in one part: the first place and the number of the others
+            const JoinSigns s = joinSigns(joinContinued(pieces(sheet(bass + b1 + "BAR 2\nBAR 3\n" + b4, "1-4 bassA"), "BAR 4", 0, false), "funk"), "funk");
+            check(s.signs.size() == 1 && s.signs[0].check == "empty_bar" && s.signs[0].note == "BAR 2 of part bassA has nothing under it; 1 more in this part",
+                  "two empty bars are one sign: " + (s.signs.empty() ? found(s) : s.signs[0].note));
+        }
+        {  // three answers: every cut is looked at, not only the first or the last
+            const std::string both = sheet(bass + b1 + b2 + b3 + "\nPAT kitA KIT\n" + kick + "snare .... x... .... x...\n", "1-4 bassA, kitA");
+            std::vector<StreamReply> three(3);
+            const std::size_t one = both.find("BAR 2"), other = both.find("snare");
+            three[0].text = both.substr(0, one);
+            three[1].text = both.substr(one, other - one);
+            three[2].text = both.substr(other);
+            const Join cut = joinContinued(three, "funk");
+            const JoinSigns s = joinSigns(cut, "funk");
+            check(cut.resolved && cut.seams.size() == 2 && found(s) == "part_length drum_rows", "a sign at each of two cuts: " + found(s) + " " + cut.unresolvedNote);
         }
         {
             Join broken = joinContinued(pieces(threeBars, "BAR 2", 0, false), "funk");
