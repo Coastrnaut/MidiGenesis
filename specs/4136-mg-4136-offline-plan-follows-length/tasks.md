@@ -41,3 +41,8 @@ T002 and T003 first; the stories share src/composer/brief.cpp and the check file
 ## Implementation strategy
 
 First delivery: US1. Then the default check, then replay.
+
+## Phase 7: Convergence
+
+- [ ] T014 Add the rows of composer.plan_length_*, cli.plan_length and cli.plan_length_planted to tests/test-audit.tsv (test_audit.cmake -DBLESS=ON after the build) per plan: Testing (partial)
+- [ ] T015 Run the targeted tests and the planted runs from the batch Q try build and record their summary lines per SC-001..SC-005 (partial)
