@@ -9,7 +9,7 @@ work is done.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all pages that must follow the choice listed, and are those left out named with a reason? [Completeness, Spec FR-001, FR-005, Edge Cases, Assumptions]
+- [x] CHK001 Are all pages that must follow the choice listed, and are those left out named with a reason? [Completeness, Spec FR-001, FR-005, Edge Cases, Assumptions] (right, C:/GIT/MidiGenesis-tmp/rechecks/round2-read-g.md re-check of reader G at a1920f44bd: "4286 CHK001 right"; spec unchanged since)
 - [ ] CHK002 Is every reason why the chosen account cannot be used listed? [Completeness, Spec FR-002]
 - [ ] CHK003 Is it stated for each page where the person reads the refusal? [Completeness, Spec FR-003, User Story 1]
 - [ ] CHK004 Is the choice after Replace key specified for success and for failure? [Completeness, Spec FR-006]
@@ -30,7 +30,7 @@ work is done.
 ## Acceptance Criteria Quality
 
 - [ ] CHK012 Can every success criterion be decided by a count? [Measurability, Spec SC-001 to SC-005]
-- [ ] CHK013 Does every requirement have an acceptance scenario or an edge case? [Coverage, Spec FR-001 to FR-010]
+- [x] CHK013 Does every requirement have an acceptance scenario or an edge case? [Coverage, Spec FR-001 to FR-010] (right, C:/GIT/MidiGenesis-tmp/rechecks/round2-read-g.md re-check of reader G at a1920f44bd: "CHK013 right (US scenario 8 for FR-008)"; spec unchanged since)
 
 ## Edge Case Coverage
 
