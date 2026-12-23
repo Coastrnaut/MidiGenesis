@@ -44,7 +44,7 @@
 
 **Independent Test**: a stand-in for the model.
 
-- [ ] T011 [US3] Test: the critic with a scripted model: true sentences without marks, one moved sentence with its mark, no text removed; the claims of a proposed change follow the same rule, tests/r6/critique/check/right_finding_check.cpp
+- [ ] T011 [US3] Test: the critic with a scripted model: true sentences without marks, one moved sentence with its mark, no text removed; the claims of a proposed change and the consistency check's own sentences follow the same rule (FR-010), tests/r6/critique/check/right_finding_check.cpp
 - [ ] T012 [US3] Test on the person's way: `studio critique run --provider local:qwen` with the stand-in: the recorded report holds a comment with all findings and no mark, tests/cli/studio/critique/critique_check.cpp
 - [ ] T013 [US3] Test: `studio critique check --project` through the command: 0 contradicted; the printed facts given back with --facts give the same labels (FR-008), tests/r6/critique/check/right_finding_check.cpp
 
@@ -65,7 +65,7 @@
 - [ ] T019 Facts with bars through the executable, tests/r6/critique/check/critique_sources.cmake
 - [ ] T020 [P] How the place of a sentence is compared (FR-013), docs/cli/README.md
 - [ ] T021 Planted faults as patches, each with the test that must fail: section instead of bars, first fact instead of the fitting one, track ignored, bars dropped from the printed facts, C:/GIT/MidiGenesis-tmp/spec-handover/planted-4291-*.patch
-- [ ] T022 Old tests of the area stay green, the frozen 600 statements among them (FR-012), tests/r6/critique/matcher/matcher_check.cpp and tests/r6/critique/check/critique_evidence_check.cpp
+- [ ] T022 Old tests of the area stay green, the frozen 600 statements among them (FR-012) and the ones that list and show stored critiques (FR-011), tests/r6/critique/matcher/matcher_check.cpp and tests/r6/critique/check/critique_evidence_check.cpp
 - [ ] T023 Product guards with `ctest --preset agent-ninja-product`, tests/gate_scope.cmake
 
 ## Dependencies & Execution Order
