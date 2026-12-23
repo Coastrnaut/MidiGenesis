@@ -3,6 +3,7 @@
 // session budget limits (MG-176), transcript retention (off by default, MG-179), what may be shared with a provider
 // and the studio-only mock mode. Stored per user in QSettings group studio/ with a version marker. Never stores keys,
 // tokens, prompts or e-mail addresses. Invalid stored values load as defaults; a future version loads all defaults.
+#include <QDateTime>
 #include <QSettings>
 #include <QString>
 #include <optional>
@@ -45,7 +46,30 @@ Result<std::optional<double>> parsePrice(const QString& text);
 Result<bool> validateStudioProviderPrefs(const StudioProviderPrefs& p);
 
 StudioProviderPrefs loadStudioProviderPrefs(QSettings& s);
-void saveStudioProviderPrefs(QSettings& s, const StudioProviderPrefs& p);  // never writes secrets
+// Never writes secrets. MG-4173: writeRetention false keeps the stored transcript retention as it is (another window may
+// have changed it); the person's confirm and decline answers (saveRetentionAnswer) are never touched here.
+void saveStudioProviderPrefs(QSettings& s, const StudioProviderPrefs& p, bool writeRetention = true);
+
+// MG-4173: the transcript retention exactly as stored, for deleting. loadStudioProviderPrefs falls back to 0 ("off") for
+// anything it cannot use, and 0 deletes every transcript; expiry therefore reads with readStoredRetention and deletes
+// only when stored() is true: the file was read without error, a known version is stored, and the retention key holds
+// a whole number of days in 0..365.
+enum class RetentionState { Stored, NotStored, UnknownVersion, Damaged, OutOfRange, Unreadable };
+struct StoredRetention {
+    RetentionState state = RetentionState::NotStored;
+    int days = 0;                      // only when stored()
+    std::optional<int> confirmedDays;  // the setting under which the person agreed that transcripts are deleted
+    std::optional<int> declinedDays;   // the setting for which the person said no; not asked again for it
+    // When the person said no (UTC). Only the entries the question named are held back: those dated at or before
+    // declinedAt minus declinedDays. nullopt while declinedDays is set = the time cannot be read: delete nothing.
+    std::optional<QDateTime> declinedAt;
+    bool stored() const { return state == RetentionState::Stored; }
+    QString reason() const;            // person-facing; empty when stored()
+};
+StoredRetention readStoredRetention(QSettings& s);
+// Records the person's answer for `days`: yes confirms it and clears an earlier no; no is kept for that setting only,
+// with its time `at`.
+void saveRetentionAnswer(QSettings& s, int days, bool agreed, const QDateTime& at = {});
 
 mg::ai::PriceTable priceTableFor(const StudioProviderPrefs& p);   // empty unless a model and a price are set
 mg::ai::BudgetLimits budgetLimitsFor(const StudioProviderPrefs& p);
