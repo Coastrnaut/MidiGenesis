@@ -143,6 +143,8 @@ A person compares songs of two builds and wants to know whether the same rule ju
 
 - Research's proposal B5 is the base. It differs in one point on purpose: a line that doesn't fill whole bars counts as the program places it
   (rounded up), where research's script rounds down. The lead asked for the program's own count.
+- The new count holds a little less than the old one. In research's test 61 damaged cuts were held by the bar rule alone; the new count keeps 53 of
+  them (87%). The five further checks of the next ledger item find 6 of the other 8. This is the price of joining the 3 complete songs.
 - The version in the record is a new field; readers that don't know it are not affected.
 - The rule before this change is called version 1 in the guide, although it had smaller changes under MG-3912, MG-4182 and MG-4199.
 
