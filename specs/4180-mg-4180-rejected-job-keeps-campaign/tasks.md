@@ -18,7 +18,7 @@
 
 - [ ] T003 [US1] In execute (src/evolution/campaign.cpp) on a guard rejection write jobs/<id>/result.json (schema midigenesis.campaign-job, status rejected, codes, flagged, guard block, request, evolutionSeed, weightProfile; no best.mid), push the entry to cp.completed, count the job in session.jobsRun, persist, call onJobDone, and go on
 - [ ] T004 [US1] Report: jobsCompleted counts done jobs, jobsRejected and rejected (id, codes, in job order) set from the checkpoint, bestJob among done jobs; reportToJson writes `jobsRejected` and `rejected` only when > 0
-- [ ] T005 [US1] cmdCampaign (src/cli/main.cpp): summary gains ` rejected=N` before ` guard=` when N > 0; one stderr line `campaign: job '<id>' rejected: <codes>` per rejected job; exit 6 when N > 0
+- [ ] T005 [US1] cmdCampaign (src/cli/main.cpp): summary gains ` rejected=N` before ` guard=` when N > 0; one stderr line `campaign: job '<id>' rejected: <codes>` per rejected job; exit 6 when N > 0; the progress callback prints `job <id> rejected k/N flagged=<n> codes=<codes>` for a rejected job
 - [ ] T006 [US1] tests/cli/mg4180_rejected_job.cmake mode `run`: the fixture -> exit 6; output names experimental-0 rejected with at least one code; best.mid of synthwave-a and synthwave-b; experimental-0/result.json status rejected and no best.mid; campaign_report.json jobsRejected 1, jobsCompleted 2
 - [ ] T007 [US1] Update tests/core_standalone/r6_campaign_guards_check.cpp: the zero-ceiling plain job now returns ok with jobsRejected 1, rejected[0].codes not empty, no best.mid (SC-004, the one changed expectation; header comment says so)
 
