@@ -8,7 +8,8 @@
 //   prompt_words_check metre     MG-3952 US1 + US2: note values are no metre; 0/4 and 33/4 give no metre and one conflict
 //   prompt_words_check metre-agree   MG-3952 US3: the studio's and the command line's reader agree on 20 made-up requests
 //   prompt_words_check metre-replay  MG-3952 US4: an unmarked or 2-marked brief keeps 1/16 as its metre and gets the note
-//   prompt_words_check tempo / refusal / correction   MG-4134 US1-US3 (and AC-4 in the tempo table)
+//   prompt_words_check tempo / refusal / correction   MG-4134 US1-US3 (and AC-4 in the tempo table); refusal also: a brief
+//                                names its refusals and corrections (composer::requestNotes)
 //   prompt_words_check tempo-agree   MG-4134 FR-004: the studio's and the command line's tempo of 20 new briefs
 //   prompt_words_check tempo-replay  MG-4134 US5: unmarked and 2-marked briefs keep the earlier tempo and refusal rules
 //   prompt_words_check planted   each planted fault (substring search restored, plurals dropped, mood as a substring, only
@@ -492,6 +493,37 @@ ai::ConstraintSet moodInside(const std::string& text) {
     return c;
 }
 
+// The reader's finding of 22 December: a brief says its refusals and corrections too (studio song create --brief, compose).
+using BriefNotes = std::function<std::vector<std::string>(const composer::SongBrief&)>;
+void briefNotes(const BriefNotes& notesOf) {
+    const auto has = [](const std::vector<std::string>& ns, const std::string& part) {
+        return std::count_if(ns.begin(), ns.end(), [&](const std::string& n) { return n.find(part) != std::string::npos; });
+    };
+    composer::SongBrief b;
+    b.prompt = "lo-fi beat without drums, 90 bpm, no, 96";
+    composer::markNewBrief(b);
+    const auto ns = notesOf(b);
+    check(ns.size() == 2 && has(ns, "\"without drums\" is not understood: the text cannot leave a part out, so drums may still play") == 1 &&
+              has(ns, "tempo 90 corrected to 96") == 1,
+          "a new brief names its refusal and its correction: " + std::to_string(ns.size()) + " notes");
+    check(ns == ai::requestNoteLines(ai::compileNewPrompt(b.prompt)), "the brief's notes are the read-back's notes");
+    auto fixed = b;
+    fixed.tempo = 100;  // the tempo field wins, so a correction in the text is no news
+    const auto fs = notesOf(fixed);
+    check(fs.size() == 1 && has(fs, "without drums") == 1, "with a tempo field only the refusal is named");
+    composer::SongBrief stored;  // no reading field: the earlier reading reads no refusal; its reading note speaks instead
+    stored.prompt = b.prompt;
+    check(notesOf(stored).empty(), "a stored brief without a reading gets no request note");
+    composer::SongBrief plain;
+    plain.prompt = "jazz in D minor at 90 bpm";
+    composer::markNewBrief(plain);
+    check(notesOf(plain).empty(), "a plain brief gets no request note");
+    composer::SongBrief techno;
+    techno.prompt = "techno at 130 BPM, no 808 drums";
+    composer::markNewBrief(techno);
+    check(has(notesOf(techno), "corrected") == 0, "'no 808 drums' corrects nothing in a brief either");
+}
+
 int runPlanted() {
     struct Plant { const char* name; std::function<void()> run; };
     const Reader substring = [](const std::string& t) { return ai::compilePrompt(t); };  // the substring search restored
@@ -500,6 +532,7 @@ int runPlanted() {
         {"substring search restored (US2)", [&] { wordTable(substring); }},
         {"plurals dropped", [&] { wordTable(noPlurals); }},
         {"mood as a substring", [&] { wordTable(moodInside); }},
+        {"a brief says nothing (the reader's finding)", [&] { briefNotes([](const composer::SongBrief&) { return std::vector<std::string>{}; }); }},
         {"only the planner corrected", [&] { readBackSame([](const std::string& t) { return ai::statedInstrumentWords(t, ai::RequestReading::Earlier); }); }},
         {"the new reading for a stored brief", [&] {
              replay([](const composer::SongBrief& b) {
@@ -608,6 +641,7 @@ MG_TEST_MAIN_ARGS(prompt_words_check, int argc, char** argv) {
         tempoTable(newest);
     } else if (mode == "refusal") {
         refusalTable(newest);
+        briefNotes([](const composer::SongBrief& b) { return composer::requestNotes(b); });
     } else if (mode == "correction") {
         correctionTable(newest);
     } else if (mode == "tempo-agree") {
