@@ -175,6 +175,7 @@ private slots:
     void runPlanApproveStartRerun();
     void runRouteUnavailableAndFlags();
     void runPageTypedFiguresHonourTheStoredHold();
+    void runPageUsesThePlannedDialect();
 };
 
 void TestFactoryPanel::briefsBuildCheckSave() {
@@ -721,6 +722,87 @@ void TestFactoryPanel::runPageTypedFiguresHonourTheStoredHold() {
     QVERIFY(!fs::exists(fac::attemptFolder(run, 1, 1)));  // nothing was sent
     QVERIFY2(page->lastCode() == QStringLiteral("cli.usage.extra_usage") || page->runStateText().contains(QStringLiteral("extra usage")),
              qPrintable(page->lastCode() + " / " + page->runStateText()));
+}
+
+// MG-4210 FR-002, on a person's way: a run planned with `factory plan --dialect funk` is started on the studio's page, which has no
+// field for a dialect. A song that is cut inside a line is joined as funk. Planted: the plan's dialect is not read.
+namespace {
+const std::string kCutSong = "SONG \"Cut\"\nTEMPO 100\nMETRE 4/4\n\nPAT bassA BASS\nM @90 A1 4 C2 4 E2 8\n\nSECTION \"A\" bars=2\n1-2 bassA\n\nEND OF SONG\n";
+class CutRoute : public fac::Route {
+public:
+    std::string name() const override { return "mock"; }
+    bool isMock() const override { return true; }
+    bool usesSubscriptionGuard() const override { return false; }
+    Json identity() const override { return Json(JsonObject{{"route", Json("planted")}}); }
+    std::unique_ptr<fac::RouteSender> makeSender() override {
+        struct Sender : fac::RouteSender {
+            fac::SendOutcome send(const mg::ai::StructuredRequest&, const fs::path&) override {
+                const std::size_t cut = kCutSong.find("C2 4") + 1;  // "C" and "2 4 E2 8"
+                fac::StreamFacts facts;
+                facts.synthetic = true;
+                facts.numTurns = 2;
+                facts.replies.resize(2);
+                facts.replies[0].id = "a";
+                facts.replies[0].text = kCutSong.substr(0, cut);
+                facts.replies[0].cutOff = true;
+                facts.replies[1].id = "b";
+                facts.replies[1].text = kCutSong.substr(cut);
+                fac::SendOutcome o;
+                o.response.ok = true;
+                o.response.isMock = true;
+                o.response.text = facts.replies[1].text;
+                o.response.stopReason = mg::ai::StopReason::EndTurn;
+                o.facts = facts;
+                return o;
+            }
+        };
+        return std::make_unique<Sender>();
+    }
+};
+}  // namespace
+void TestFactoryPanel::runPageUsesThePlannedDialect() {
+    QTemporaryDir tmp;
+    const fs::path root(tmp.path().toStdString());
+    runFixtures(root);
+    put(root / "arm.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"m","cli_version":"9.9.9","allow_continuation":true})");  // served by the planted route below
+    put(root / "cells.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a fast funk song","seed":1}]})");
+    const fac::RouteResolver routes = [](const fac::Arm&, const fs::path&) -> Result<std::unique_ptr<fac::Route>> {
+        return std::unique_ptr<fac::Route>(std::make_unique<CutRoute>());
+    };
+    for (const bool withDialect : {true, false}) {
+        const fs::path run = root / (withDialect ? "funk" : "none");
+        {  // factory plan, with and without --dialect funk
+            const auto arm = fac::readArm(root / "arm.json");
+            QVERIFY(arm.ok());
+            std::string sha, schema, poolDialect = "unknown";
+            const auto cells = mg::factory::readArmCells(arm.value(), root / "arm.json", root / "cells.json", sha, schema, poolDialect);
+            QVERIFY(cells.ok());
+            fac::RunOptions ro;
+            ro.runDir = run;
+            ro.dryRun = ro.replanCaps = true;
+            ro.poolSchema = schema;
+            ro.planDialect = withDialect ? "funk" : "";
+            QVERIFY(fac::runFactory(arm.value(), cells.value(), sha, routes, ro).ok());
+        }
+        FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+        auto* page = new FactoryRunPage(routes, &panel);
+        page->setSynchronous(true);
+        panel.setRunPage(page);
+        panel.setRunDir(QString::fromStdString(run.string()));
+        child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "arm.json").string()));
+        child<QLineEdit>(page, "factoryPoolFile")->setText(QString::fromStdString((root / "cells.json").string()));
+        QVERIFY2(page->plan(), qPrintable(page->runStateText()));
+        QVERIFY2(page->start(), qPrintable(page->runStateText()));
+        const auto states = fac::cellStates(run);
+        QVERIFY(states.ok());
+        const fs::path attempt = fac::attemptFolder(run, 1, 1);
+        const QByteArray record = readAll(QString::fromStdString((attempt / "record.json").string()));
+        QVERIFY2(states.value()[0].state == (withDialect ? "replied" : "held"), record.constData());
+        if (withDialect) QCOMPARE(readAll(QString::fromStdString((attempt / "joined.txt").string())), QByteArray::fromStdString(kCutSong));
+        else QVERIFY2(record.contains("no dialect was given"), record.constData());
+        const QByteArray label = withDialect ? "\"dialect\":\"funk\"" : "\"dialect\":\"unknown\"";
+        QVERIFY2(readAll(QString::fromStdString((run / "envelope.json").string())).replace(": ", ":").contains(label), "the summary file names the dialect");
+    }
 }
 
 #include "test_factory_panel.moc"

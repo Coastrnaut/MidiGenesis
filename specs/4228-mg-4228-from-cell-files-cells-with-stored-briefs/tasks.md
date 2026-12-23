@@ -67,7 +67,7 @@ User Stories 1 and 2 belong together: a record from a stored brief is only right
 
 ## Converge
 
-Read against commit 699e55b8f9, built and run (see the results). File names: cell = tests/cli/factory_from_cell.cmake, brief = tests/core_standalone/factory_sent_brief_check.cpp, factory_from_cell.cpp = src/orchestration/factory_from_cell.cpp, plan_cells.cpp = src/orchestration/factory_cells.cpp, guide = docs/cli/README.md.
+Read against commit ca46a299a6, built and run (see the results). File names: cell = tests/cli/factory_from_cell.cmake, brief = tests/core_standalone/factory_sent_brief_check.cpp, factory_from_cell.cpp = src/orchestration/factory_from_cell.cpp, plan_cells.cpp = src/orchestration/factory_cells.cpp, guide = docs/cli/README.md.
 
 | Item | Met by | Gap |
 |---|---|---|
@@ -106,8 +106,9 @@ Results (logs and patches are kept outside the repository, in MidiGenesis-tmp/mg
 - Open: the product guards.
 - 2026-12-23, an independent reader of 796d2b4f32 found that another pool than the plan's was taken for a cell with a stored brief. The results above
   are for the code of before that point; FR-014, the longer message of FR-006 and the comparison of T010 have their results below.
-- 2026-12-23, commit 699e55b8f9: all 62 factory and docs.jargon tests pass (tip-699e55b8f9-ctest.log).
+- 2026-12-23, commit 699e55b8f9: all 62 factory and docs.jargon tests pass (tip-699e55b8f9-ctest.log). The lines of test_factory_ask and test_factory_panel in this log don't count: their program was older than the code.
 - T010: the same planted cell without stored briefs, filed by the shared build of 1996e5c352 (older than 654f8d38ed and than this feature) and by the build of 699e55b8f9: the
   same 5 files, byte for byte, `diff -r` empty (mg4228-t010-699e55b8f9.log).
 - Planted fault of T016 on 699e55b8f9, the pool file not compared, which is the code of before: cli.factory_from_cell fails, the song with another pool is filed
   (planted-MG_PLANT_FACTORY2-pool.log, lines 14-22). The longer message of FR-006 (T014) was run only with the new code.
+

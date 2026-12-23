@@ -134,6 +134,8 @@ const Table kExpected = {
     {"inside, repeated, header", {135, 593, 81, 44}},
     {"inside, repeated, note line", {67, 625, 0, 4}},
     {"inside, repeated, other", {96, 1691, 0, 43}},
+    {"PAT line again, BAR 1 lost, PAT line", {0, 9, 0, 0}},
+    {"PAT line again, no damage, PAT line", {69, 21, 0, 0}},
     {"line end, BAR 1 lost, PAT line", {0, 3, 0, 0}},
     {"line end, break lost, chord line", {3, 3, 0, 0}},
     {"line end, break lost, comment", {13, 1, 0, 0}},
@@ -250,7 +252,14 @@ MG_TEST_MAIN_ARGS(factory_seam_damage_check, int argc, char** argv) {
         for (std::size_t pat = whole.find("\nPAT "); pat != std::string::npos; pat = whole.find("\nPAT ", pat + 1)) {
             const std::size_t end = whole.find('\n', pat + 1), part = std::min(whole.find("\n\n", end), whole.size());
             const std::size_t first = whole.find("\nBAR 1\n", end), second = whole.find("\nBAR 2\n", end);
-            if (first < second && second < part) one(whole.substr(0, end), whole.substr(second), "line end, BAR 1 lost, PAT line", 0);
+            const bool barOne = first < second && second < part;
+            if (barOne) one(whole.substr(0, end), whole.substr(second), "line end, BAR 1 lost, PAT line", 0);
+            // The next reply writes the PAT line again; the first text ends behind the line, behind its line break, or one character earlier.
+            const std::string line = whole.substr(pat + 1, end - pat);
+            for (const std::size_t stop : {end + 1, end, end - 1}) {
+                one(whole.substr(0, stop), line + whole.substr(end + 1), "PAT line again, no damage, PAT line", 0);
+                if (barOne) one(whole.substr(0, stop), line + whole.substr(second + 1), "PAT line again, BAR 1 lost, PAT line", 0);
+            }
         }
     }
 

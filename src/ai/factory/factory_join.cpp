@@ -376,13 +376,22 @@ bool fillsItsPlaces(const std::string& text, const std::string& pattern, int bar
     return false;
 }
 
+// MG-4250 FR-015: the lines at a seam that the text before the cut had already begun: the line that the cut goes through or follows, and
+// every line that the next text wrote again (the second copy stands in the song, from the seam's line on).
+void addCutLines(const Seam& s, std::set<int>& cutLines) {
+    if (s.reading == "as_sent") cutLines.insert(s.line);
+    if (s.kind != "repeat") return;
+    const int lines = 1 + static_cast<int>(std::count(s.removed.begin(), s.removed.end(), '\n'));
+    for (int k = 0; k < lines; ++k) cutLines.insert(s.line + k);
+}
+
 // What the BAR lines say against a join; "" when nothing does. A PAT copied from another one may leave bars out.
 // Version 2 (MG-4250): bars count as the chart reader counts them, and the same BAR line may stand twice at the seam when
 // nothing is on it or between the two and the pattern has all its bars: no gap, no bar too many, the length it promises.
 // MG-4208: `twiceAt` (optional) gets, for each BAR line that stood twice and was let stand, the line of the empty first
 // one and the line of the second.
-// `cutLines`: the seam lines that the text before the cut began. A PAT line among them is a cut in its pattern; a PAT line that
-// begins the next text is not, since a line lost at that cut stood before it.
+// `cutLines`: the lines at a seam that the text before the cut had already begun (addCutLines). A PAT line among them is a cut in its
+// pattern; a PAT line that only the next text has is not, since a line lost at that cut stood before it.
 std::string barProblem(const std::string& text, const std::set<int>& seamLines, const std::set<int>& cutLines, std::string_view dialect,
                        std::vector<std::pair<int, int>>* twiceAt = nullptr) {
     const std::string rule = "bar rule " + std::to_string(kBarRuleVersion) + ": ";
@@ -536,7 +545,7 @@ Join joinContinued(const std::vector<StreamReply>& replies, std::string_view dia
         } else {
             const std::string shown = "the replies meet inside line " + std::to_string(line) + ": " + seamShown(out, r.text);
             if (dialect != "funk" && dialect != "industrial" && dialect != "mixed")
-                return hold(shown + "; no dialect was given to read the cut against (funk, industrial or mixed)");  // MG-4210
+                return hold(shown + "; no dialect was given to read the cut against (funk, industrial or mixed); give --dialect at the next factory run or factory rerun, for the songs sent from then on");  // MG-4210
             // research's ruling of 2026-12-22: digits directly on both sides of the cut hold the cell (a number may be cut in two)
             if (std::isdigit(static_cast<unsigned char>(out.back())) && std::isdigit(static_cast<unsigned char>(r.text.front())))
                 return hold(shown + "; digits stand on both sides of the cut, so a number may be cut in two");
@@ -557,7 +566,7 @@ Join joinContinued(const std::vector<StreamReply>& replies, std::string_view dia
                 if (breakRule) { x.why = "a whole drum line meets the next lane (FR-029)"; return x; }
                 for (const auto& s : j.seams) {
                     at.insert(s.line);
-                    if (s.reading == "as_sent") in.insert(s.line);
+                    addCutLines(s, in);
                 }
                 j.barRuleVersion = kBarRuleVersion;
                 if (std::string bars = barProblem(text + rest, at, in, dialect); !bars.empty()) { x.why = bars; return x; }
@@ -596,7 +605,7 @@ Join joinContinued(const std::vector<StreamReply>& replies, std::string_view dia
         std::set<int> seamLines, cutLines;
         for (const auto& s : j.seams) {
             seamLines.insert(s.line);
-            if (s.reading == "as_sent") cutLines.insert(s.line);
+            addCutLines(s, cutLines);
         }
         j.barRuleVersion = kBarRuleVersion;
         std::vector<std::pair<int, int>> twiceAt;

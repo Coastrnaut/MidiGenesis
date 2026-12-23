@@ -374,6 +374,9 @@ struct RunResult {
     std::string errorKey;   // MG-4047: the unknown error with which the last cell ended; "" when it ended otherwise
 };
 
+// MG-4210 FR-010: keeps the dialect that a run was given when its plan names none; later runs use it, another one is refused.
+inline constexpr const char* kRunDialectFile = "dialect.json";  // {schema: mg.factory.run_dialect/1, dialect, kept_at_utc}
+
 // Plans (when new) or checks the pin of a run folder. Errors: factory.mixed, study.unpinned (MG-3679), io.*.
 // MG-3690 amendment 001: purposeGiven (the caller named --purpose) on an interleaved folder with another planned purpose
 // is refused with factory.purpose_changed.
