@@ -56,3 +56,11 @@ T004, T007, T010 are in one file (serial among them) but parallel with T005/T008
 ## Implementation strategy
 
 MVP: US1 (no work lost on Undo). US2 and US3 follow in the same build.
+
+## Phase 7: Reader's findings (2026-12-22, MidiGenesis-tmp/rechecks, by reading)
+
+- [ ] T018 Test on the person's way first: the studio window (MainWindow, 2 s save pause), Apply in the Kept candidates tab, edit a note, press Undo at once; then Apply with an edit pending, and Discard with an edit pending (tests/gui/test_candidate_every_change_gui.cpp editJustBeforeTheClickIsKept), per FR-007, SC-005
+- [ ] T019 CandidateFlowPanel::setBeforeWrite, called before confirmApply and undoSelected; not run when the edits cannot be stored (src/gui/candidate_flow_panel.*); wired in the studio shell as the compare dock (src/gui/studio_shell.cpp); panel case notRunWhenEditsCannotBeStored, per FR-007
+- [ ] T020 CandidateFlow::undo refuses and names a later change of the plan or intent constraints, comparing the head with what Apply wrote (src/orchestration/candidates/candidate_flow.cpp); cases in tests/core/test_candidate_flow.cpp beyondTheScore (with a change taken back before Undo) and the GUI case undoSeesConstraints, per FR-001, FR-002
+- [ ] T021 Planted faults P6 (the tab does not store pending edits first) and P7 (Undo compares only the score): each makes its tests fail; reverted; recorded in research.md
+- [ ] T022 Build mg_core_tests and mg_studio_tests, run `candidate|chart_patch|ai_verb|verbs`, update analysis.md's table for FR-007 and SC-005
