@@ -272,6 +272,6 @@ Two planted changes in the claim table, a wrong claim id and a wrong count, were
 | thesis text, edge tables, change notes of phase 11 and earlier | fixed text, data and dated records |
 | run inventory, section 7 and the merged parts | pointers; copied text |
 
-**Second reading (research lead, 2026-12-23, 01:25 EST).** All changed lines were read, old text beside new text. The cells of C01, C06, C07, C11, C12, C16
+**Second reading (research lead, 2026-12-23, 01:23 EST).** All changed lines were read, old text beside new text. The cells of C01, C06, C07, C11, C12, C16
 and C19 were compared with the final wording of their nodes. Six agree. C11 did not, before this pass either: the cell said more than the node. It now
 follows the node ("can make comparisons more interpretable", untested), as does the technical report (section 3.3). The papers needed no change.
