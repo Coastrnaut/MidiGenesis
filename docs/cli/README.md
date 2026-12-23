@@ -4309,11 +4309,20 @@ the options above win over it. What to expect:
   stated. A fraction outside 1 to 32 beats gives no metre: `generate` prints "metre 0/4 in the text is not used: a metre
   has 1 to 32 beats" and `compose` lists it among the words with no effect. The studio's brief reads the metre by the
   same rule.
+- Tempo words, refusals and corrections (MG-4134): "one forty BPM" is 140, "one seventy-four beats per minute" 174
+  (a ones word, then a number from ten to ninety-nine, before a tempo unit); "forty BPM" stays 40. A correction after a
+  tempo wins: "120 bpm, no, 126" is 126 (correction words: no, sorry, actually, I mean, make that, or rather, rather),
+  with the line "tempo 120 corrected to 126". "without", "no", "minus" or "except" before an instrument word ("without
+  drums", "no bass", "minus the strings") does not ask for that part; the text cannot leave a part out, so a line says
+  so ("\"without drums\" is not understood: the text cannot leave a part out, so drums may still play"). `generate`
+  prints these lines with its conflicts, and `generate --read-back` lists them as "read-back note:" lines (`notes`
+  with `--json`, absent when there is none). The studio's brief reads the tempo by the same rule.
 - A typed `--brief TEXT` is always read this way. A brief file is read the way it was stored: without the field
-  `"reading"` words inside other words still count and every fraction is a metre, and when that changes the song a note
+  `"reading"` words inside other words still count, every fraction is a metre and the tempo words, refusals and
+  corrections are read the earlier way, and when that changes the song a note
   says so ("note: this brief file has no "reading" field, so it is read as when it was stored: "arp" counts inside
   "sharp"; add "reading": 3 to read it as a new request"; `reading_note` with `--json`). `"reading": 2` reads whole words
-  with the earlier metre rule, `"reading": 3` both rules. The studio writes the field only when it reads a new or changed
+  with the earlier metre and tempo rules, `"reading": 3` all of them. The studio writes the field only when it reads a new or changed
   text differently. Any other value of `reading` is refused (`composer.brief.reading`).
 
 Without `--title` the song is named after the brief, else after its preset. `compose`
