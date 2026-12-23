@@ -223,3 +223,70 @@ RP-735, group R67. Plan committed 2026-12-23, before the results. By reading onl
   209 lines later at 496b67fb6a); the MGL page; the engines page; the architecture page. Read in full, every sentence that says what the program does.
 - **Planted check.** P5 (true) "`midigenesis_mcp --name X` without `--print-config` stops with exit code 2"; P6 (false) "`midigenesis_mcp --print-config claude-code` writes
   the entry into the configuration file of Claude Code".
+
+### Result, MCP page from line 460 to its end (line 1070)
+
+**Planted check.** P5 came out right: a host-only option without `--print-config` ends with 2 (`src/mcp/main.cpp`, `hostOnlyOption && !printConfig`). P6 came out wrong, as it
+should: the entry is only printed; the program never writes that file.
+
+**Rank A: work can be lost.**
+
+| No. | The document says | The program does | Verdict | Proposed sentence |
+|---|---|---|---|---|
+| A12 | MCP:853-854 (`edit.apply`) "applying a candidate to the project is a user action in the studio". The tool gives the same sentence to the model (`src/mcp/tools/edit_tools.cpp:24`). | The studio cannot see these candidates. They exist only in the memory of the running `midigenesis_mcp` and are gone when the session closes (MCP:640 says so). The class that holds them (`WorkspaceSessions`) is used in `src/mcp` only, not in the studio. The only way out is `export.midi`, with `--grant export.render` (MCP:1023-1024 has it right). A reader who closes the session and opens the studio finds nothing. | wrong, and was never right | "The candidate stays in this session and is gone when the session closes. To keep it, start the server with `--grant export.render`, call `export.midi` and save the file. To work on a song of the studio, use `midigenesis_ws_mcp`." The tool's own sentence needs the same change (product). |
+
+**Missing.**
+
+| No. | Where | What is not said | Proposed sentence |
+|---|---|---|---|
+| M6 | MCP:613-615 (time budget), MCP:829-832 (`evolve.search`: stop reason `deadline`; "`replay.deterministic` false only after a deadline stop") | The time budget is checked once more after the tool has finished, and then the whole answer is replaced by `mcp.tool.timeout` (`src/mcp/tool_registry.cpp:283`). `evolve.search` that stops at its deadline (`src/mcp/tools/evolution_tools.cpp:454`) first stores its best candidates (`:538`) and then loses its answer. So the client never sees the stop reason `deadline`; it sees an error, while up to 4 candidates were stored and count towards the 32. The same holds for any writing tool that ends too late. | "A call that runs over its time ends with `mcp.tool.timeout`, also when it had already stored a candidate: look with `candidate.list` before you repeat it." Better: let `evolve.search` give its answer after a deadline stop (product). |
+| M7 | MCP:647-649 (`workspace.create_song`) and MCP:1003 (`mgl.compile_candidate`) | Both have `guard_pad_bass`, **on by default** for a new song: a pad or bass line that stays on one pitch is changed (`src/mcp/tools/workspace_tools.cpp:232`, `378`; `authoring_tools.cpp:126`, `232`; `src/mcp/workspace.cpp:425`; since `b7bed1629c`, 2026-12-21). The answer of `workspace.create_song` does not say that notes were changed. The page never names the option. | "A new song gets the pad and bass guard: a line that stays on one pitch is repaired. Send `guard_pad_bass: false` to keep the notes as the plan gives them." |
+| M8 | MCP:657 "proposals [count] with candidates (32 per session)" | A proposal of `workspace.revise_song` that is not committed cannot be removed: only `workspace.commit_song` takes it away (`src/mcp/workspace.cpp:509`, `533`), and no tool discards one. After 32 open proposals and candidates the refusal says "discard candidates first" (`:472`), which does not help here. Closing the session frees the places, and the songs with them. | "A proposal that you do not commit keeps its place until the session closes." |
+| M9 | MCP:862-880 (export tools) | `export.lanes` (one track for each lane of a DAW layout; `src/mcp/tools/export_tools.cpp:342`; since `99ed6da155`, 2026-12-12) is on no page under docs. | Add one line for it. |
+
+**Rank C.**
+
+| No. | The document says | The program does | Verdict | Proposed sentence |
+|---|---|---|---|---|
+| C24 | MCP:931-932 "Open item: `server/discover` and `tools/list` do not yet carry the 2026-07-28 caching hints" | They do (`src/mcp/protocol/server.cpp:55-64`, `184`, `200`). | was right before (`8d7fb531c8`, 2026-12-22) | Delete, or "carry the caching hints for clients of version 2026-07-28". |
+| C25 | MCP:868-870: the studio sets `ServerOptions::grantExport`; without the grant "every export tool returns `mcp.export.not_confirmed`" | That option no longer exists (`include/midigenesis/mcp/server.h:40`), and the studio embeds no MCP server. The server refuses first, with `mcp.permission.denied` (`src/mcp/protocol/server.cpp:314`). MCP:894 has it right. | was right before (`71ff2717ca`, 2026-11-30) | "Without it every export tool is refused with `mcp.permission.denied`." |
+| C26 | MCP:647 the plan of `workspace.create_song` has the "same limits as `workspace.open_project`" (1 MiB) | The arguments of one call may hold 524288 bytes (`include/midigenesis/mcp/quotas.h:25`); a longer plan is refused with `mcp.quota.arguments_too_large`. `mgl.compile_candidate` takes 262144 characters (`authoring_tools.cpp:227`). | wrong | "A plan sent as an argument may be about 500 KB (`mgl.compile_candidate`: 262144 characters)." |
+| C27 | MCP:799 (`evaluate.gate`) "Never refuses" | It refuses an unknown session, project or candidate, and a target given twice or not at all (`mcp.evaluate.target`, `src/mcp/tools/evaluation_tools.cpp:237-239`). It can also take `branch` of a bound song instead of a project, which is not said. | wrong (too broad) | "Never refuses a song because of its content; ..." and name `branch`. |
+| C28 | MCP:827 "Selection ... on `objectives`"; MCP:834-835 `evolve.rank` "on the stated objectives only" | The melody guards are on unless `guards: false` is sent (`src/mcp/tools/evolution_tools.cpp:142-147`): they add objectives of their own and reject or put last a version that falls outside their limits. `guards` is not named on the page. | was right before (`9a86a55975`, 2026-12-03) | "... on `objectives` and, unless you send `guards: false`, on the melody guards; the answer lists them under `guards`." |
+| C29 | MCP:1047-1050 "35 of 94 ... 43 of 95 ... 25 of 95 ... bands are degenerate"; "The calibration data is unchanged; a richer calibration set is a follow-up" | The tools read the richer set (`evaluation_tools.cpp:87`). The three counts belong to the old set; the new ones were not counted here (no program was run). | was right before (`03a51e99ce`, 2026-12-19) | Delete the counts and the last sentence; "`metrics.styles` lists the ids". |
+| C30 | MCP:890-891: what `--grant candidate.write` opens | The list leaves out `mgl.compile_candidate`, `evolve.refine_keep`, `melody.harmonize` and `workspace.create_song`, `revise_song` and `commit_song`, which need it too. | wrong (not complete) | "... and every tool of class `candidate_write` in the catalog". |
+
+**Checked and right.** The order of checks and the quotas (600 and 120 calls, 240 and 60 writes, 5000 a session, 512 KiB); 8 sessions, 16 projects, 32 candidates, 500 folder entries,
+1 MiB a project file; error results without structured content; the 256 entries of the call list; capabilities and the names that are refused at launch; the convenience tools and their defaults;
+`generator.apply`, `melody.*`, `rhythm.*`, `arrangement.*` and `edit.*`; the limits of `evolve.search`; 180000 bytes and 3 s of WAV for exports; the songs written by id (branch
+`writing`, `propose_only`).
+
+**Not read for the MCP page.** The tools of the song workspace (`song_workspace_tools.cpp`), `mgl_tools.cpp`, `role_tools.cpp`, `evaluation_tools.cpp` after line 620 except the
+registration of `evaluate.gate`, and the bodies of `evolve.refine` and `evolve.recombine`. Rows about past sessions with other clients were not repeated.
+
+### Result, the four passages of the command-line page
+
+At 496b67fb6a these are the lines 1685-1848, 1900-2173, 2280-2318 and 2350-2403. All four are about editing a song chart with `chart-morph`, `morph.py` and `chart_review.py`.
+
+**Rank B: a command that fails.**
+
+| No. | The document says | The program does | Verdict | Proposed sentence |
+|---|---|---|---|---|
+| B2 | CLI:1741-1742, 1838-1839, 1889-1890, 1972 and 2006: eight PowerShell examples with `--policy '{"match":...}'` or `--input-policy '{...}'` | Windows PowerShell 5.1, which comes with Windows, takes the inner quotation marks away before the program starts. Tried here with a small Python script in 5.1 instead of the program: `{"match":{"fragment":[2,3]}}` arrives as `{match:{fragment:[2,3]}}`. That is not JSON (`src/core/json.cpp:355`), so the command ends with 2 and "Invalid --policy" (`src/cli/main.cpp:2640`). With `\"` for each inner mark it arrives whole. PowerShell 7.3 and newer pass the text as written. The page names no version. | wrong for the PowerShell of Windows; it was never right there | Above the first example: "These lines are for PowerShell 7.3 or newer. In Windows PowerShell 5.1 write `\"` for each quotation mark inside the single quotes, or put the edit in a request file." |
+
+**Rank C.**
+
+| No. | The document says | The program does | Verdict | Proposed sentence |
+|---|---|---|---|---|
+| C31 | CLI:1960 "A strategy alone preserves pitches and the number of attacks." The same idea at 1803-1804 | 29 strategies change pitches on purpose and may shorten notes (`repitchIds`, `src/generators/inplace_repitch.cpp:14-26`; `performance_edit.cpp`, `repitchEditor`), among them all `vl_*`, `search_*` and `expect_*` that have an editor and most `motif_*`. In `chart-morph --catalog` their `edit_fields` is `pitch`. No page under docs names them. | was right before (`f5a0f69077`, 2026-12-17) | "A strategy keeps the number of attacks. It keeps the pitches too, except the strategies whose `edit_fields` in `chart-morph --catalog` is `pitch`: these move notes to other pitches in the key and may shorten them." |
+| C32 | CLI:1709-1710 and 1771 "175 direct performance editors"; 1917 "144"; 2078 "115 existing-event profiles" | Three totals on one page, each from its day; none counts the 29 of C31. | was right before | Leave the totals out: "`chart-morph --catalog` lists the editors". |
+| C33 | CLI:1757-1758 "Both the bundle length and the expanded count ... are limited to 512"; 1798 "The 512-change limit per bundle still applies" | Both limits are 4096 (`MUTATION_CAP`, `scripts/experiments/review/chart_review.py:349`; 512 is only the size of a part in the record). | was right before (`c194d5ec12`, 2026-12-17) | "... are limited to 4096". |
+| C34 | CLI:1929 "Linked comparisons default to 30 seconds. Set `--seconds 90` or MCP `seconds` up to 90." | True for `chart_review.py` and the MCP tool. `morph.py --edits` takes 90 without the option (`morph.py:586`). | was right before (`ad8d53d8d8`, 2026-12-17) | "`chart_review.py` and the MCP tool take 30 seconds unless told otherwise, `morph.py` 90." |
+| C35 | CLI:1978 "The optional `--strength` in (0,1]" | 0 is allowed too and means: the input rule only, without the editor (`src/mgl/chart_writer.cpp:523`). `--input-policy` without a strategy does the same. | was right before (`f5a0f69077`) | "`--strength` from 0 to 1; 0 applies the rule alone". |
+| M10 | the tables of `match` fields | `match.indices` (a list of note numbers) limits a rule to chosen notes on the command line (`performance_edit.cpp:203`; `ad8d53d8d8`). The page does not name it, and the MCP tool refuses it, because its schema has no such field (`performance_policy_schema.h`). | missing | Add a row, with "command line only". |
+
+**Checked and right.** The eleven filters of `match.catalogue` with their limits, one by one; `join_touching`, `fragment`, `outside_fragment`, `xenakis_sieve`, the voice tests; every row of the table of
+rules (ranges, the 12 keys of `clamp_range`, one pitch rule at a time, no drums); refusing to empty a lane; the order of editor, pitch rule, filter and duplicates; approval by hash and an unused
+output path; the timing, passage and window editors by name.
+
+**Not checked in these passages.** The numbers inside the single editors (for example "one eighth of its duration", "at most 20 ticks"), the audio comparison and the fields of the review reports.
