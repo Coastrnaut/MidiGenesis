@@ -193,7 +193,7 @@ private:
     QLabel* transcriptNote_ = nullptr;
 
     void build();
-    void persist();
+    void edit(const std::function<void(qt::StudioProviderPrefs&)>& change);  // MG-4318: starts from the stored settings
     void setLastCheck(const QString& text);
     QString currentModel() const;
     std::optional<qt::ConsentRequest> currentConsentRequest() const;

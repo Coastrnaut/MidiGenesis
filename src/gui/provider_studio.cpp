@@ -86,7 +86,8 @@ ProviderStudio::ProviderStudio(ModelManager* models, qt::ConsentStore* consent, 
     sessionId_ = "studio_" + QDateTime::currentDateTimeUtc().toString("yyyyMMdd_HHmmss");
     lastCheck_ = tr("Status: not checked. The studio never checks in the background; press Check status.");
     // A mock mode stored next to a real provider choice is not honoured: the explicit provider choice wins.
-    if (prefs_.mockMode && models_->providerSettings().provider != qt::ProviderChoice::Offline) prefs_.mockMode = false;
+    if (prefs_.mockMode && models_->providerSettings().provider != qt::ProviderChoice::Offline)
+        edit([](qt::StudioProviderPrefs& p) { p.mockMode = false; });
     build();
     connect(models_, &ModelManager::providerChanged, this, &ProviderStudio::refresh);
     refresh();
@@ -112,8 +113,7 @@ ProviderStudio::Mode ProviderStudio::mode() const {
 }
 
 void ProviderStudio::setMode(Mode m) {
-    prefs_.mockMode = m == Mode::Mock;
-    persist();
+    edit([m](qt::StudioProviderPrefs& p) { p.mockMode = m == Mode::Mock; });
     switch (m) {
         case Mode::Claude: models_->setProvider(qt::ProviderChoice::Claude); break;
         case Mode::Local: models_->setProvider(qt::ProviderChoice::LocalCompatible); break;
@@ -309,20 +309,21 @@ void ProviderStudio::build() {
         connect(stopKey, &QShortcut::activated, batchStop_, [this] { if (batchStop_->isEnabled()) batchStop_->click(); });
         setTabOrder(batchCollect_, batchStop_);
     }
-    auto applyBudget = [this] { setBudget(maxRequests_->value(), maxTokens_->value(), maxCost_->value()); };
-    connect(maxRequests_, &QSpinBox::valueChanged, this, applyBudget);
-    connect(maxTokens_, &QSpinBox::valueChanged, this, applyBudget);
-    connect(maxCost_, &QDoubleSpinBox::valueChanged, this, applyBudget);
+    connect(maxRequests_, &QSpinBox::valueChanged, this, [this](int v) { setBudget(v, prefs_.budgetMaxTotalTokens, prefs_.budgetMaxCost); });
+    connect(maxTokens_, &QSpinBox::valueChanged, this, [this](int v) { setBudget(prefs_.budgetMaxRequests, v, prefs_.budgetMaxCost); });
+    connect(maxCost_, &QDoubleSpinBox::valueChanged, this, [this](double v) { setBudget(prefs_.budgetMaxRequests, prefs_.budgetMaxTotalTokens, v); });
     connect(retention_, &QSpinBox::valueChanged, this, [this](int d) { setTranscriptRetention(d); });
-    connect(shareTitle_, &QCheckBox::toggled, this, [this](bool on) { setSharing(on, shareTracks_->isChecked()); });
-    connect(shareTracks_, &QCheckBox::toggled, this, [this](bool on) { setSharing(shareTitle_->isChecked(), on); });
+    connect(shareTitle_, &QCheckBox::toggled, this, [this](bool on) { setSharing(on, prefs_.shareTrackNames); });
+    connect(shareTracks_, &QCheckBox::toggled, this, [this](bool on) { setSharing(prefs_.shareTitle, on); });
     connect(inspectPayload_, &QCheckBox::toggled, this, [this](bool on) { setInspectPayload(on); });
     connect(allowUnpriced_, &QCheckBox::toggled, this, [this](bool on) { setAllowUnpricedBillable(on); });
     connect(deleteTranscripts_, &QPushButton::clicked, this, [this] { deleteAllTranscripts(); });
 }
 
-void ProviderStudio::persist() {
+void ProviderStudio::edit(const std::function<void(qt::StudioProviderPrefs&)>& change) {
     auto st = openSettings(settingsFile_);
+    prefs_ = qt::loadStudioProviderPrefs(*st);  // another program may have changed them
+    change(prefs_);
     qt::saveStudioProviderPrefs(*st, prefs_);
     st->sync();
     emit prefsChanged();
@@ -790,8 +791,12 @@ bool ProviderStudio::setPrices(const QString& model, const QString& inputPerMTok
         capLabelName(cost_, tr("Cost estimate and session usage"));  // MG-2787
         return false;
     }
-    prefs_ = next;
-    persist();
+    edit([&next](qt::StudioProviderPrefs& p) {
+        p.priceModel = next.priceModel;
+        p.currency = next.currency;
+        p.inputPerMTok = next.inputPerMTok;
+        p.outputPerMTok = next.outputPerMTok;
+    });
     refresh();
     return true;
 }
@@ -806,9 +811,10 @@ bool ProviderStudio::setCachePrices(const QString& writePerMTok, const QString& 
         capLabelName(cost_, tr("Cost estimate and session usage"));  // MG-2787
         return false;
     }
-    prefs_.cacheWritePerMTok = write.value();
-    prefs_.cacheReadPerMTok = read.value();
-    persist();
+    edit([&](qt::StudioProviderPrefs& p) {
+        p.cacheWritePerMTok = write.value();
+        p.cacheReadPerMTok = read.value();
+    });
     refresh();
     return true;
 }
@@ -822,8 +828,11 @@ bool ProviderStudio::setBudget(int maxRequests, qint64 maxTotalTokens, double ma
         refresh();
         return false;
     }
-    prefs_ = next;
-    persist();
+    edit([shown = prefs_, &next](qt::StudioProviderPrefs& p) {  // MG-4318: a limit still as shown was not changed here
+        if (next.budgetMaxRequests != shown.budgetMaxRequests) p.budgetMaxRequests = next.budgetMaxRequests;
+        if (next.budgetMaxTotalTokens != shown.budgetMaxTotalTokens) p.budgetMaxTotalTokens = next.budgetMaxTotalTokens;
+        if (next.budgetMaxCost != shown.budgetMaxCost) p.budgetMaxCost = next.budgetMaxCost;
+    });
     refresh();
     return true;
 }
@@ -833,28 +842,26 @@ bool ProviderStudio::setTranscriptRetention(int days) {
         refresh();
         return false;
     }
-    prefs_.transcriptRetentionDays = days;
-    persist();
+    edit([days](qt::StudioProviderPrefs& p) { p.transcriptRetentionDays = days; });
     refresh();
     return true;
 }
 
 void ProviderStudio::setSharing(bool title, bool trackNames) {
-    prefs_.shareTitle = title;
-    prefs_.shareTrackNames = trackNames;
-    persist();
+    edit([shown = prefs_, title, trackNames](qt::StudioProviderPrefs& p) {
+        if (title != shown.shareTitle) p.shareTitle = title;
+        if (trackNames != shown.shareTrackNames) p.shareTrackNames = trackNames;
+    });
     refresh();
 }
 
 void ProviderStudio::setAllowUnpricedBillable(bool on) {
-    prefs_.allowUnpricedBillable = on;
-    persist();
+    edit([on](qt::StudioProviderPrefs& p) { p.allowUnpricedBillable = on; });
     refresh();
 }
 
 void ProviderStudio::setInspectPayload(bool on) {
-    prefs_.inspectPayload = on;
-    persist();
+    edit([on](qt::StudioProviderPrefs& p) { p.inspectPayload = on; });
     refresh();
 }
 
