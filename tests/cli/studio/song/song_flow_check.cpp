@@ -137,6 +137,12 @@ struct RunOut {
     std::string errCode() const { return env["error"]["code"].asString(); }
 };
 
+// Entry i of a JSON array; null when it is absent (Json's own [] takes a name).
+const Json& item(const Json& list, std::size_t i) {
+    static const Json none;
+    return list.isArray() && i < list.asArray().size() ? list.asArray()[i] : none;
+}
+
 RunOut run(std::vector<std::string> args) {
     args.insert(args.begin(), "studio");
     args.push_back("--json");
@@ -587,7 +593,7 @@ void cutMode() {
                    got["sha256"].asString() == mg::sha256Hex(cutText) && got["stop_reason"].asString() == "max_tokens" && got["turn"].asInt() == 0,
                "cut plan: the received text is returned once and named: " + got.dump());
         const Json& rs = r.result()["replies"];
-        EXPECT(rs.isArray() && rs.asArray().size() == 1 && rs[0]["stop_reason"].asString() == "max_tokens" && rs[0]["turn"].asInt() == 0,
+        EXPECT(rs.isArray() && rs.asArray().size() == 1 && item(rs, 0)["stop_reason"].asString() == "max_tokens" && item(rs, 0)["turn"].asInt() == 0,
                "cut plan: the reply's stop reason is listed: " + rs.dump());
         EXPECT(r.result()["calls"].asInt() == 1 && !r.result()["fallback"]["used"].asBool(), "cut plan: one call, no fallback");
         EXPECT(mainHead("cut") == before, "cut plan: main unchanged");
@@ -725,7 +731,7 @@ void cutMode() {
         auto m = run(create("end-turn", brief("01"), "plan", {"--provider", "mock:" + script}));
         const Json& rs = m.result()["plan"]["replies"];
         EXPECT(m.code == 0 && m.result()["plan"]["source"].asString() == "model" && rs.isArray() && rs.asArray().size() == 1 &&
-                   rs[0]["stop_reason"].asString() == "end_turn" && rs[0]["turn"].asInt() == 0 && !rs[0]["fence_removed"].asBool(),
+                   item(rs, 0)["stop_reason"].asString() == "end_turn" && item(rs, 0)["turn"].asInt() == 0 && !item(rs, 0)["fence_removed"].asBool(),
                "end_turn: plan.replies names the reply: " + describe(m) + " " + rs.dump());
     }
     // Edge cases: an empty cut reply (0 bytes), a cut reply that is not JSON (the cut is named first), missing and unknown
@@ -743,7 +749,7 @@ void cutMode() {
             project("stop-" + name);
             consentAndBudget("stop-" + name);
             auto k = run(create("stop-" + name, brief("01"), "plan", {"--provider", "mock:" + mockScript("stop-" + name, {whole}, "", {raw})}));
-            EXPECT(k.code == 0 && k.result()["plan"]["replies"][0]["stop_reason"].asString() == name, name + " stop reason named: " + describe(k));
+            EXPECT(k.code == 0 && item(k.result()["plan"]["replies"], 0)["stop_reason"].asString() == name, name + " stop reason named: " + describe(k));
         }
     }
     // A cut repair reply ends the request like a cut first reply; both turns are named.
@@ -754,8 +760,8 @@ void cutMode() {
                             {"--provider", "mock:" + mockScript("cut-repair", {broken.dump(), whole}, "", {"end_turn", "max_tokens"})}));
         const Json& rs = r.result()["replies"];
         EXPECT(r.code == 10 && r.errCode() == "studio.provider.reply_cut" && r.result()["calls"].asInt() == 2, "cut repair reply: " + describe(r));
-        EXPECT(rs.isArray() && rs.asArray().size() == 2 && rs[0]["stop_reason"].asString() == "end_turn" && rs[1]["stop_reason"].asString() == "max_tokens" &&
-                   rs[1]["turn"].asInt() == 1 && r.result()["received"]["turn"].asInt() == 1,
+        EXPECT(rs.isArray() && rs.asArray().size() == 2 && item(rs, 0)["stop_reason"].asString() == "end_turn" && item(rs, 1)["stop_reason"].asString() == "max_tokens" &&
+                   item(rs, 1)["turn"].asInt() == 1 && r.result()["received"]["turn"].asInt() == 1,
                "cut repair reply: both turns named, received turn 1: " + rs.dump());
     }
     // AC-4: one code fence around a correct plan is taken off and named. [planted: no fence step -> malformed_reply]
@@ -765,7 +771,7 @@ void cutMode() {
         project("fenced");
         consentAndBudget("fenced");
         auto m = run(create("fenced", brief("01"), "plan", {"--provider", "mock:" + mockScript("fenced", {fenced}, "", {"end_turn"})}));
-        EXPECT(m.code == 0 && m.result()["plan"]["source"].asString() == "model" && m.result()["plan"]["replies"][0]["fence_removed"].asBool(),
+        EXPECT(m.code == 0 && m.result()["plan"]["source"].asString() == "model" && item(m.result()["plan"]["replies"], 0)["fence_removed"].asBool(),
                "one fence: read and named: " + describe(m));
         project("bare");
         consentAndBudget("bare");
