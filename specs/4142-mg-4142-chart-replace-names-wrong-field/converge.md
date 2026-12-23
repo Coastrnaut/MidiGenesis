@@ -1,36 +1,4 @@
-# Specification Analysis: MG-4142 (speckit-analyze, 2026-12-22)
-
-| ID | Category | Severity | Location | Summary | Fix |
-|----|----------|----------|----------|---------|-----|
-| F1 | Inconsistency | MEDIUM | tasks T009 | named a task of another id's tasks.md that does not exist yet | fixed: "the one build of the branch, once all five ids are implemented" |
-| F2 | Inconsistency | LOW | spec Edge Cases vs research R4 | order of checks left out the non-string lane step | fixed: order now matches R4 |
-| U1 | Underspecification | LOW | tasks T004 | a fixed line number tied the test to one file layout | fixed: N is the line where the entry starts |
-
-## Coverage
-
-| Requirement | Tasks |
-|-------------|-------|
-| FR-001, FR-002, FR-003 | T004-T006 |
-| FR-004 | T006, T007 |
-| FR-005 | T008 |
-| FR-006 | T001-T003, T009 |
-| SC-001 | T004 | SC-002 | T007 | SC-003 | T008 | SC-004 | T001-T003, T009 |
-
-Unmapped tasks: none (T010 is the converge record).
-
-## Constitution
-
-No conflict: the change stays in the Qt-free core, tests are planted and offline, no frozen hash or holdout touched.
-
-## Metrics
-
-Requirements 6 FR + 4 SC; tasks 10; coverage 100%; ambiguities 1 (fixed); duplications 0; critical 0; high 0.
-
-## Next action
-
-Implement T001-T008 (code and tests, no build) while the gate runs; T003 and T009 after the gate.
-
-## Converge (speckit-converge, 2026-12-22, on 4d3594c78a)
+# MG-4142: Converge (speckit-converge, 2026-12-22, on 4d3594c78a)
 
 Code read: src/mgl/chart_writer.cpp `replaceChart`; tests read: tests/cli/replace_errors.cmake, tests/cli/cli_faults_bytes.cmake.
 
@@ -54,3 +22,5 @@ Edge cases: `generated` allowed in both kinds (1468); `--out` never written on a
 Outcome: converged for code and tests; no task appended. Still open by instruction (no builds or test runs now): T003
 (record tests/cli/expected/cli_faults_bytes.tsv with the base binary) and T009 (run the targeted regex). Runtime risk to
 watch in T009: (l1) assumes funk-002 section 1 ends at tick 7680, and (m3)/(m4) assume KICK has no crossing notes.
+
+The analysis (findings and coverage) that held this table moved out of the repository to C:/GIT/MidiGenesis-tmp/spec6-logs/gate-1-clean/MG-4142/analysis.md.

@@ -46,8 +46,7 @@ specs/3543-mg-3543-song-clips-into-live-set/
 ├── data-model.md      # template set, song copy, lane table, trial file
 ├── quickstart.md      # optional owner trial and decision rule
 ├── checklists/
-├── tasks.md
-└── analysis.md
+└── tasks.md
 ```
 
 **Structure Decision**: spec folder only; no source tree change.

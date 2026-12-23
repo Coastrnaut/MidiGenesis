@@ -72,7 +72,7 @@ Post-design re-check: PASS.
 
 ```text
 specs/1338-mg-1338-privacy-provider-spend-ledger-operator-present/
-├── spec.md  plan.md  research.md  data-model.md  quickstart.md  tasks.md  analysis.md
+├── spec.md  plan.md  research.md  data-model.md  quickstart.md  tasks.md
 ├── contracts/spend-views.md
 └── checklists/requirements.md, checklists/spend-views.md
 ```

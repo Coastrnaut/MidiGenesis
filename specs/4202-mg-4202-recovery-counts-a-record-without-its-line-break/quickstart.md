@@ -14,4 +14,4 @@ Planted faults, taken back afterwards:
 4. A header text looks for its line break past the next header text: `longDamagedJournalIsReadQuickly` fails.
 5. The check sum is not compared: `journalReadsPastDamagedRecords` fails.
 
-The results go to `evidence/results.md`.
+The results go to `C:/GIT/MidiGenesis-tmp/spec6-logs/gate-1-clean/MG-4202/results.md`.

@@ -62,7 +62,7 @@ Post-design re-check: PASS (no Qt, no network, no change to the journal format, 
 
 ```text
 specs/1336-mg-1336-privacy-provider-spend-ledger-operator-interact/
-├── spec.md  plan.md  research.md  data-model.md  quickstart.md  tasks.md  analysis.md
+├── spec.md  plan.md  research.md  data-model.md  quickstart.md  tasks.md
 ├── contracts/spend-reconcile.md
 └── checklists/requirements.md, checklists/reconciliation.md
 ```

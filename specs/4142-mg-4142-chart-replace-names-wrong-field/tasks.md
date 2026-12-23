@@ -30,7 +30,7 @@
 ## Phase 5: Polish
 
 - [ ] T009 Run the targeted regex through the test token after the one build of the branch, made once all five ids are implemented; record per test
-- [ ] T010 Converge table in analysis.md: each FR, SC and AC with the code line and the assertion read
+- [ ] T010 Converge table in converge.md: each FR, SC and AC with the code line and the assertion read
 
 ## Dependencies
 

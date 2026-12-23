@@ -61,7 +61,7 @@ Post-design re-check: PASS (no migration, no golden rewritten; one new CLI name 
 
 ```text
 specs/1375-mg-1375-privacy-provider-spend-ledger-system-guard/
-├── spec.md  plan.md  research.md  data-model.md  quickstart.md  tasks.md  analysis.md
+├── spec.md  plan.md  research.md  data-model.md  quickstart.md  tasks.md
 ├── contracts/spend-guards.md
 └── checklists/requirements.md, checklists/spend-guards.md
 ```
