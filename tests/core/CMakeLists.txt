@@ -911,8 +911,15 @@ add_test(NAME ai.prompt_words_planted COMMAND mg_core_tests prompt_words_check p
 add_test(NAME ai.prompt_meter_note_words COMMAND mg_core_tests prompt_words_check metre)
 add_test(NAME ai.prompt_meter_readers_agree COMMAND mg_core_tests prompt_words_check metre-agree)
 add_test(NAME ai.prompt_meter_replay COMMAND mg_core_tests prompt_words_check metre-replay)
+# MG-4134: tempo words, refusals and corrections of a request (same program).
+add_test(NAME ai.prompt_spoken_tempo COMMAND mg_core_tests prompt_words_check tempo)
+add_test(NAME ai.prompt_refusals COMMAND mg_core_tests prompt_words_check refusal)
+add_test(NAME ai.prompt_tempo_corrections COMMAND mg_core_tests prompt_words_check correction)
+add_test(NAME ai.prompt_tempo_readers_agree COMMAND mg_core_tests prompt_words_check tempo-agree)
+add_test(NAME ai.prompt_tempo_replay COMMAND mg_core_tests prompt_words_check tempo-replay)
 set_tests_properties(ai.prompt_whole_words ai.prompt_readback_same_words ai.prompt_whole_words_replay ai.prompt_words_planted
-                     ai.prompt_meter_note_words ai.prompt_meter_readers_agree ai.prompt_meter_replay
+                     ai.prompt_meter_note_words ai.prompt_meter_readers_agree ai.prompt_meter_replay ai.prompt_spoken_tempo
+                     ai.prompt_refusals ai.prompt_tempo_corrections ai.prompt_tempo_readers_agree ai.prompt_tempo_replay
                      PROPERTIES PASS_REGULAR_EXPRESSION "prompt_words_check: OK" TIMEOUT 300)
 # MG-3841: hand-worked calibration examples for the derived and neutral analysis profiles, with a planted weight change.
 mg_test_program(mg_core_tests profile_calibration_examples_check core_standalone/profile_calibration_examples_check.cpp)

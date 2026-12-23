@@ -8,6 +8,9 @@
 //   prompt_words_check metre     MG-3952 US1 + US2: note values are no metre; 0/4 and 33/4 give no metre and one conflict
 //   prompt_words_check metre-agree   MG-3952 US3: the studio's and the command line's reader agree on 20 made-up requests
 //   prompt_words_check metre-replay  MG-3952 US4: an unmarked or 2-marked brief keeps 1/16 as its metre and gets the note
+//   prompt_words_check tempo / refusal / correction   MG-4134 US1-US3 (and AC-4 in the tempo table)
+//   prompt_words_check tempo-agree   MG-4134 FR-004: the studio's and the command line's tempo of 20 new briefs
+//   prompt_words_check tempo-replay  MG-4134 US5: unmarked and 2-marked briefs keep the earlier tempo and refusal rules
 //   prompt_words_check planted   each planted fault (substring search restored, plurals dropped, mood as a substring, only
 //                                the planner corrected, the new reading for a stored brief) makes its check fail
 #include "mg_test_main.h"
@@ -16,7 +19,9 @@
 #include <cctype>
 #include <cstdio>
 #include <functional>
+#include <cmath>
 #include <set>
+#include <tuple>
 #include <string>
 #include <vector>
 
@@ -302,6 +307,146 @@ void meterReplay(const std::function<std::string(const composer::SongBrief&)>& r
     check(studioOnly.reading == 3, "a text that only the studio's earlier reader reads differently is marked");
 }
 
+// ---------------- MG-4134: tempo words, refusals, corrections ----------------
+std::string tempoOf(const ai::ConstraintSet& c) { return c.tempo ? ai::formatBpm(*c.tempo) : "none"; }
+int linesWith(const ai::ConstraintSet& c, const std::string& part) {
+    int n = 0;
+    for (const auto& x : c.conflicts) n += x.find(part) != std::string::npos ? 1 : 0;
+    return n;
+}
+
+// US1: the spoken tempo form.
+void tempoTable(const Reader& read) {
+    const std::vector<std::pair<const char*, const char*>> rows = {
+        {"funk at one forty BPM", "140"}, {"one eighty bpm drum and bass", "180"}, {"one seventy-four beats per minute", "174"},
+        {"forty BPM", "40"}, {"one hundred forty bpm", "140"}, {"ninety bpm", "90"}, {"one forty-five bpm", "145"}, {"two ten bpm", "210"},
+        {"one forty", "none"}, {"one-twenty bpm house", "120"}, {"one hundred and forty bpm", "140"}, {"Funk at 100 BPM with 1/16 hats", "100"}};
+    for (const auto& [text, want] : rows) {
+        const auto c = read(text);
+        check(tempoOf(c) == want, std::string("'") + text + "' tempo " + tempoOf(c) + ", want " + want);
+    }
+    const auto funk = read("Funk at 100 BPM with 1/16 hats");  // AC-4 (MG-3952)
+    auto plan = ai::planFromConstraints(funk, 1);
+    check(plan.ok() && plan.value().meterNumerator == 4 && plan.value().meterDenominator == 4 && plan.value().tempo == 100.0,
+          "'Funk at 100 BPM with 1/16 hats' is planned in 4/4 at 100 BPM");
+}
+
+// US2: refusals.
+void refusalTable(const Reader& read) {
+    struct RefusalRow { const char* text; std::vector<TrackRole> stated, refused; const char* named; };
+    const std::vector<RefusalRow> rows = {
+        {"ambient without an arpeggio", {}, {TrackRole::Arpeggio}, "\"without an arpeggio\""},
+        {"lo-fi beat without drums", {}, {TrackRole::Drums}, "\"without drums\""},
+        {"drums and no bass", {TrackRole::Drums}, {TrackRole::Bass}, "\"no bass\""},
+        {"minus the strings, more piano", {TrackRole::Piano}, {TrackRole::Strings}, "\"minus the strings\""},
+        {"without a doubt, heavy drums", {TrackRole::Drums}, {}, ""},
+        {"not too much bass", {TrackRole::Bass}, {}, ""},
+        {"no drums at first, drums later", {TrackRole::Drums}, {}, ""},
+    };
+    for (const auto& row : rows) {
+        const auto c = read(row.text);
+        const std::set<TrackRole> got(c.instruments.begin(), c.instruments.end());
+        for (auto role : row.stated) check(got.count(role) == 1, std::string("'") + row.text + "' states " + roleName(role));
+        for (auto role : row.refused) check(got.count(role) == 0, std::string("'") + row.text + "' does not state " + roleName(role));
+        const int lines = linesWith(c, "is not understood: the text cannot leave a part out");
+        const int named = *row.named ? linesWith(c, row.named) : 0;
+        check(lines == (*row.named ? 1 : 0) && named == (*row.named ? 1 : 0),
+              std::string("'") + row.text + "': " + std::to_string(lines) + " refusal line(s), " + std::to_string(named) + " naming it");
+    }
+    auto plan = ai::planFromConstraints(read("ambient without an arpeggio"), 1);
+    check(plan.ok() && std::none_of(plan.value().tracks.begin(), plan.value().tracks.end(), [](const ai::TrackPlan& t) { return t.notes == "added from prompt"; }),
+          "no part is added from the text for 'without an arpeggio'");
+}
+
+// US3: corrections.
+void correctionTable(const Reader& read) {
+    const std::vector<std::tuple<const char*, const char*, const char*>> rows = {
+        {"house at 120 bpm, no, 126", "126", "tempo 120 corrected to 126"},
+        {"at 100 bpm, sorry, 104 bpm", "104", "tempo 100 corrected to 104"},
+        {"90 bpm, I mean 96", "96", "tempo 90 corrected to 96"},
+        {"120 bpm, no, 126, no, 128", "128", "tempo 120 corrected to 128"},
+        {"100 bpm then 120 bpm", "100", ""},
+        {"120 bpm, no drums", "120", ""},
+        {"tempo 80, actually 84", "84", "tempo 80 corrected to 84"}};
+    for (const auto& [text, want, line] : rows) {
+        const auto c = read(text);
+        const int corrected = linesWith(c, " corrected to ");
+        check(tempoOf(c) == want, std::string("'") + text + "' tempo " + tempoOf(c) + ", want " + want);
+        check(*line ? linesWith(c, line) == 1 && corrected == 1 : corrected == 0, std::string("'") + text + "': the correction line");
+        if (*line) check(linesWith(c, "several tempi") == 0, std::string("'") + text + "': a correction is not several tempi");
+    }
+    check(linesWith(read("100 bpm then 120 bpm"), "several tempi") == 1, "'100 bpm then 120 bpm' keeps the several-tempi line");
+}
+
+const std::vector<std::string>& tempoRequests() {
+    static const std::vector<std::string> texts = {
+        "funk at one forty BPM", "one eighty bpm", "one seventy-four beats per minute", "forty BPM", "ninety bpm", "120 bpm, no, 126",
+        "at 100 bpm, sorry, 104 bpm", "90 bpm, I mean 96", "tempo 92", "BPM: 128 house", "lofi beat around 92bpm", "100 bpm then 120 bpm",
+        "dotted quarter = 60", "two ten bpm", "a 1990s pop song", "plain pop", "one hundred twenty bpm", "Tempo 100.5 BPM", "84 beats a minute",
+        "one forty-five bpm"};
+    return texts;
+}
+
+// US5 / FR-004: the studio's reader and the command line agree on the tempo of a new brief.
+void tempoReadersAgree(const std::function<std::optional<double>(const std::string&)>& studio) {
+    int n = 0;
+    for (const auto& t : tempoRequests()) {
+        const auto c = ai::compileNewPrompt(t);
+        const std::optional<double> cli = c.tempo && *c.tempo >= 20 && *c.tempo <= 300 ? c.tempo : std::nullopt;
+        const auto got = studio(t);
+        check(cli == got, "'" + t + "': command line " + (cli ? ai::formatBpm(*cli) : "none") + ", studio " + (got ? ai::formatBpm(*got) : "none"));
+        ++n;
+    }
+    check(n == 20, "20 made-up requests");
+    // C1 (analyze): the studio's planner reads the refusal by the brief's reading too
+    composer::SongBrief b;
+    b.prompt = "lo-fi beat without drums";
+    composer::markNewBrief(b);
+    const auto lead = ai::compilePrompt(b.prompt, ai::PromptKeyGrammar::Current, ai::PromptTempoGrammar::Current,
+                                        static_cast<ai::RequestReading>(composer::toCompositionBrief(b).reading));
+    check(std::find(lead.instruments.begin(), lead.instruments.end(), TrackRole::Drums) == lead.instruments.end(),
+          "the studio's planner does not state refused drums");
+}
+
+std::optional<double> studioTempo(const std::string& t) {
+    composer::SongBrief b;
+    b.prompt = t;
+    composer::markNewBrief(b);  // what the brief panel does with a typed text
+    const auto c = composer::toCompositionBrief(b);
+    const auto pb = composer::toPlanBrief(b);
+    check(!c.tempo || pb.tempoBpm == static_cast<int>(std::lround(*c.tempo)), "'" + t + "': the composition brief and the plan brief agree");
+    return c.tempo;
+}
+
+// US5: stored briefs keep the tempo and refusal rules they were stored with.
+void tempoReplay(const std::function<std::string(const composer::SongBrief&)>& replayed) {
+    struct StoredRow { const char* text; const char* tempo; const char* note; };
+    const std::vector<StoredRow> rows = {
+        {"funk at one forty BPM", "40", "\"forty BPM\" is 40 BPM"},
+        {"house at 120 bpm, no, 126", "120", "\"120 bpm\" is 120 BPM"},
+        {"lo-fi beat without drums", "", "\"without drums\" asks for drums"}};
+    for (const auto& row : rows) {
+        composer::SongBrief stored;
+        stored.prompt = row.text;
+        check(replayed(stored) == requestText(stored), std::string("'") + row.text + "': the unmarked brief replays as made");
+        auto r = composer::requestFromBrief(stored, 1);
+        if (*row.tempo) check(r.ok() && r.value().tempo && ai::formatBpm(*r.value().tempo) == row.tempo, std::string("'") + row.text + "' keeps " + row.tempo + " BPM");
+        else check(r.ok() && std::find(r.value().roles.begin(), r.value().roles.end(), TrackRole::Drums) != r.value().roles.end(), std::string("'") + row.text + "' keeps its drums");
+        const std::string note = composer::readingNote(stored);
+        check(note.find(row.note) != std::string::npos, std::string("'") + row.text + "': the note names " + row.note + ": '" + note + "'");
+        composer::SongBrief two = stored;
+        two.reading = 2;
+        check(requestText(two) == requestText(stored) || std::string(row.text).find("sharp") != std::string::npos,
+              std::string("'") + row.text + "': a brief marked 2 keeps the earlier tempo and refusal rules");
+        composer::SongBrief fresh = stored;
+        composer::markNewBrief(fresh);
+        check(fresh.reading == 3, std::string("'") + row.text + "': a new text is marked 3");
+    }
+    composer::SongBrief studio;
+    studio.prompt = "funk at one forty BPM";
+    check(composer::toCompositionBrief(studio).tempo == std::optional<double>(40.0), "an unmarked studio brief keeps the studio's earlier tempo");
+}
+
 // A planted reader: whole words as the new reading, but without plurals or joined forms.
 ai::ConstraintSet noPlurals(const std::string& text) {
     auto c = ai::compileNewPrompt(text);
@@ -359,6 +504,22 @@ int runPlanted() {
                            return requestText(newer);
                        });
                    }});
+    const Reader readingTwo = [](const std::string& t) {  // today's reading of tempo words, refusals and corrections
+        return ai::compilePrompt(t, ai::PromptKeyGrammar::Current, ai::PromptTempoGrammar::Current, ai::RequestReading::WholeWords);
+    };
+    all.push_back({"today's tempo words (MG-4134 US1)", [&] { tempoTable(readingTwo); }});
+    all.push_back({"the refusal word ignored (MG-4134 US2)", [&] { refusalTable(readingTwo); }});
+    all.push_back({"the first value wins (MG-4134 US3)", [&] { correctionTable(readingTwo); }});
+    all.push_back({"only one tempo reader corrected (MG-4134 FR-004)", [&] {
+                       tempoReadersAgree([](const std::string& t) { return composer::tempoFromText(t); });
+                   }});
+    all.push_back({"the new reading for a stored brief (MG-4134 US5)", [&] {
+                       tempoReplay([](const composer::SongBrief& b) {
+                           composer::SongBrief newer = b;
+                           newer.reading = static_cast<int>(ai::kNewestRequestReading);
+                           return requestText(newer);
+                       });
+                   }});
     int missed = 0;
     for (const auto& p : all) {
         failures = 0;
@@ -408,6 +569,16 @@ MG_TEST_MAIN_ARGS(prompt_words_check, int argc, char** argv) {
         readersAgree(studioMeter);
     } else if (mode == "metre-replay") {
         meterReplay(requestText);
+    } else if (mode == "tempo") {
+        tempoTable(newest);
+    } else if (mode == "refusal") {
+        refusalTable(newest);
+    } else if (mode == "correction") {
+        correctionTable(newest);
+    } else if (mode == "tempo-agree") {
+        tempoReadersAgree(studioTempo);
+    } else if (mode == "tempo-replay") {
+        tempoReplay(requestText);
     } else if (mode == "planted") {
         runPlanted();
     } else {

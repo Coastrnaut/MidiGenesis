@@ -959,7 +959,7 @@ endif()
 # MG-3948: request words on the person's way (generate --read-back, compose --brief with a stored and a marked brief); the
 # planted runs must fail.
 if(TARGET midigenesis_ws AND TARGET midigenesis)
-    foreach(_case whole_words brief_mark)
+    foreach(_case whole_words brief_mark spoken_tempo)  # MG-4134: spoken_tempo
         foreach(_plant OFF ON)
             set(_name "cli.request_reading_${_case}")
             set(_pass "request_reading: OK")

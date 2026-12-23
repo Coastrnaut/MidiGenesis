@@ -21,6 +21,11 @@ ai.prompt_meter_note_words	same test, same sources, runs in test-release	yes
 ai.prompt_meter_readers_agree	same test, same sources, runs in test-release	yes
 ai.prompt_meter_replay	same test, same sources, runs in test-release	yes
 ai.prompt_readback_same_words	same test, same sources, runs in test-release	yes
+ai.prompt_refusals	same test, same sources, runs in test-release	yes
+ai.prompt_spoken_tempo	same test, same sources, runs in test-release	yes
+ai.prompt_tempo_corrections	same test, same sources, runs in test-release	yes
+ai.prompt_tempo_readers_agree	same test, same sources, runs in test-release	yes
+ai.prompt_tempo_replay	same test, same sources, runs in test-release	yes
 ai.prompt_whole_words	same test, same sources, runs in test-release	yes
 ai.prompt_whole_words_replay	same test, same sources, runs in test-release	yes
 ai.prompt_words_planted	same test, same sources, runs in test-release	yes
