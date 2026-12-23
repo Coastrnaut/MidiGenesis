@@ -208,7 +208,8 @@ When the last session of a song did not close normally, the studio checks it bef
 Recovery is tested by stopping the process abruptly (killing it), not with a real power cut.
 
 If the song file is damaged, the song opens read-only and nothing is stored into it. The message names the damage and the
-ways on: look at it here, restore a backup as a new workspace, or save a recovery copy. If the newest version is damaged,
+ways on: look at it here, restore a backup as a new workspace, or save a recovery copy. A damaged song that an older
+version wrote is not opened and not changed; restore a backup as a new workspace. If the newest version is damaged,
 the newest readable one is shown and named.
 
 Classic `.mgproj` projects use a recovery journal instead: on start the studio asks *A recovery journal was found.
