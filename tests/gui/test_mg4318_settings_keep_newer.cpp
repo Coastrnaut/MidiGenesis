@@ -15,6 +15,7 @@
 #include <QSettings>
 #include <QSpinBox>
 #include <QtTest>
+#include <atomic>
 #include <functional>
 #include <map>
 #include <memory>
@@ -25,6 +26,7 @@
 #include "ai_settings_page.h"
 #include "connect_claude_dialog.h"
 #include "midigenesis/ai/model_parameters.h"
+#include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/local_detect.h"
 #include "midigenesis/qt/provider_parameters.h"
 #include "provider_parameters_panel.h"
@@ -256,7 +258,9 @@ const std::vector<Press>& studioPresses() {
         {"share the track names", [](StudioWindow& s) { toggle(page(s), "studioShareTracks"); }, {"studio/shareTrackNames"}},
         {"payload view", [](StudioWindow& s) { toggle(page(s), "providerStudioInspectPayload"); }, {"studio/inspectPayload"}},
         {"unpriced model", [](StudioWindow& s) { toggle(page(s), "studioAllowUnpriced"); }, {"studio/allowUnpricedBillable"}},
-        {"transcripts", [](StudioWindow& s) { set(page(s), "studioRetention", 7); }, {"studio/transcriptRetentionDays"}},
+        {"transcripts",  // MG-4173: the person's choice is also their agreement
+         [](StudioWindow& s) { set(page(s), "studioRetention", 7); },
+         {"studio/transcriptRetentionConfirmedDays", "studio/transcriptRetentionDays"}},
         {"request limit", [](StudioWindow& s) { set(page(s), "studioMaxRequests", 4); }, {"studio/budgetMaxRequests"}},
         {"token limit", [](StudioWindow& s) { set(page(s), "studioMaxTokens", 900); }, {"studio/budgetMaxTotalTokens"}},
         {"cost limit", [](StudioWindow& s) { in<QDoubleSpinBox>(page(s), "studioMaxCost")->setValue(0.25); }, {"studio/budgetMaxCost"}},
@@ -315,6 +319,13 @@ private slots:
     void providerStudioKeepsNewer_data() { addRows(studioPresses()); }
     void providerStudioKeepsNewer();
     void lastPressWins();
+    void otherPressKeepsRetention();
+    void appliedPricesAsAWhole();
+    void typedPricesStay();
+    void detectAsksFirst();
+    void receiverFollowsTheProvider();
+    void typedModelThenReplaceKey();
+    void localAddressFollows();
 };
 
 // AI settings is open; in the Models panel the person lowers two limits and types another model. Then a save in AI settings.
@@ -630,6 +641,222 @@ void TestMg4318SettingsKeepNewer::lastPressWins() {
     QCOMPARE(s.stored().limits.maxRequestsPerSession, 20);
     in<QDoubleSpinBox>(s.w->providerStudio(), "studioMaxCost")->setValue(0.75);
     QCOMPARE(storedStudio(s).budgetMaxCost, 0.75);
+    nothingSentNoKey(s);
+}
+
+// Control: only the retention control stores the retention. One stored by another program stays, and so does one that cannot be
+// read: it is never turned into "off", which would delete transcripts.
+void TestMg4318SettingsKeepNewer::otherPressKeepsRetention() {
+    StudioWindow s;
+    openStudio(s);
+    if (QTest::currentTestFailed()) return;
+    elsewhereStudio(s, [](qt::StudioProviderPrefs& p) { p.transcriptRetentionDays = 30; });
+    toggle(s.w->providerStudio(), "studioShareTitle");
+    QCOMPARE(storedStudio(s).transcriptRetentionDays, 30);
+    QCOMPARE(shown(s.w->providerStudio(), "studioRetention"), 30);
+    {
+        QSettings file(s.ini(), QSettings::IniFormat);
+        file.setValue("studio/transcriptRetentionDays", "seven");
+        file.sync();
+    }
+    const Stored before = snapshot(s);
+    toggle(s.w->providerStudio(), "studioShareTracks");
+    QCOMPARE(changed(before, snapshot(s)), QStringList{"studio/shareTrackNames"});
+    QCOMPARE(snapshot(s)["studio/transcriptRetentionDays"], QString("seven"));
+    nothingSentNoKey(s);
+}
+
+// Control: another program stored other prices. The row applied here is stored as the page shows it, and the limits stay.
+void TestMg4318SettingsKeepNewer::appliedPricesAsAWhole() {
+    StudioWindow s;
+    openStudio(s);
+    if (QTest::currentTestFailed()) return;
+    elsewhereStudio(s, [](qt::StudioProviderPrefs& p) {
+        p.priceModel = "other-model";
+        p.inputPerMTok = 1.0;
+        p.outputPerMTok = 2.0;
+        p.cacheWritePerMTok = 1.5;
+        p.cacheReadPerMTok = 0.5;
+        p.currency = "EUR";
+        p.budgetMaxCost = 0.5;
+    });
+    in<QLineEdit>(s.w->providerStudio(), "studioInputPrice")->setText("4");
+    click(s.w->providerStudio(), "studioApplyPrices");
+    const auto now = storedStudio(s);
+    QCOMPARE(now.priceModel, QString(kStudioModel));
+    QCOMPARE(now.inputPerMTok.value_or(-1), 4.0);
+    QCOMPARE(now.outputPerMTok.value_or(-1), 15.0);
+    QVERIFY(!now.cacheWritePerMTok.has_value() && !now.cacheReadPerMTok.has_value());
+    QCOMPARE(now.currency, QString("USD"));
+    QCOMPARE(now.budgetMaxCost, 0.5);
+    nothingSentNoKey(s);
+}
+
+// Prices that are typed and not applied stay when something else is pressed, here or in the Models panel. They are not used, and
+// the page says so. A refused price stores nothing and stays in its field.
+void TestMg4318SettingsKeepNewer::typedPricesStay() {
+    StudioWindow s;
+    openStudio(s);
+    if (QTest::currentTestFailed()) return;
+    QWidget* page = s.w->providerStudio();
+    auto* input = in<QLineEdit>(page, "studioInputPrice");
+    auto* output = in<QLineEdit>(page, "studioOutputPrice");
+    auto* note = page->findChild<QLabel*>("studioPricesNote");
+    QVERIFY2(note, "the page has no line for prices that are not applied");
+    QVERIFY(note->isHidden());
+    input->setText("4");
+    QVERIFY(!note->isHidden());
+    toggle(page, "studioShareTitle");
+    QCOMPARE(input->text(), QString("4"));
+    elsewhereStudio(s, [](qt::StudioProviderPrefs& p) { p.outputPerMTok = 20.0; });
+    set(page, "studioMaxRequests", 4);
+    set(s.w->models(), "providerMaxRequests", 20);
+    QCOMPARE(input->text(), QString("4"));
+    QCOMPARE(output->text(), QString("15"));  // the row stays as one piece
+    QCOMPARE(storedStudio(s).inputPerMTok.value_or(-1), 3.0);
+    QCOMPARE(s.w->providerStudio()->prefs().inputPerMTok.value_or(-1), 3.0);
+    QVERIFY(!note->isHidden());
+    QVERIFY2(note->text().contains("not applied"), qPrintable(note->text()));
+
+    click(page, "studioApplyPrices");
+    QCOMPARE(storedStudio(s).inputPerMTok.value_or(-1), 4.0);
+    QCOMPARE(storedStudio(s).outputPerMTok.value_or(-1), 15.0);
+    QVERIFY(note->isHidden());
+
+    const Stored before = snapshot(s);
+    input->setText("5");
+    in<QLineEdit>(page, "studioCacheReadPrice")->setText("cheap");
+    click(page, "studioApplyPrices");
+    QCOMPARE(changed(before, snapshot(s)), QStringList());
+    QCOMPARE(input->text(), QString("5"));
+    QCOMPARE(in<QLineEdit>(page, "studioCacheReadPrice")->text(), QString("cheap"));
+    QVERIFY(!note->isHidden());
+    QVERIFY(in<QLabel>(page, "studioCost")->text().startsWith("Rejected"));
+    nothingSentNoKey(s);
+}
+
+// The person ticks "Ask before contacting model servers on this computer" in the Models panel while AI settings is open. Detect
+// then contacts nothing. With that consent asked for, the real detection runs: it stops before any contact.
+void TestMg4318SettingsKeepNewer::detectAsksFirst() {
+    StudioWindow s;
+    openStudio(s);
+    if (QTest::currentTestFailed()) return;
+    auto* wiring = s.w->findChild<AiConnectionWiring*>("aiConnectionWiring");
+    QVERIFY(wiring);
+    auto runs = std::make_shared<std::atomic<int>>(0);
+    auto contacts = std::make_shared<std::atomic<int>>(0);
+    wiring->setDetectRunner([runs, contacts](const qt::LocalDetectOptions& o, const std::atomic<bool>& cancel) {
+        ++*runs;
+        if (o.consentPolicy.loopback == ai::LoopbackConsent::Require) return qt::detectLocalModels(o, cancel);
+        ++*contacts;
+        return scriptedModel(o, cancel);
+    });
+    auto* page = wiring->openAiSettings();
+    QVERIFY(page);
+    QTRY_VERIFY_WITH_TIMEOUT(in<QPushButton>(page, "aiLocalUseDetected")->isEnabled(), 20000);
+    toggle(s.w->models(), "loopbackConsentRequired");
+    QCOMPARE(int(s.stored().loopbackConsent), int(ai::LoopbackConsent::Require));
+    const int runsBefore = runs->load(), contactsBefore = contacts->load();
+    click(page, "aiLocalDetect");
+    QTRY_COMPARE_WITH_TIMEOUT(page->localStatus(), qt::detectStateText(qt::DetectState::ConsentRequired), 20000);
+    QCOMPARE(runs->load(), runsBefore + 1);
+    QCOMPARE(contacts->load(), contactsBefore);
+    QVERIFY(!in<QPushButton>(page, "aiLocalUseDetected")->isEnabled());
+    nothingSentNoKey(s);
+}
+
+// "What is sent and to whom" names the receiver in use at once after a change in the Models panel.
+void TestMg4318SettingsKeepNewer::receiverFollowsTheProvider() {
+    StudioWindow s;
+    openStudio(s);
+    if (QTest::currentTestFailed()) return;
+    auto* page = aiSettings(s);
+    QVERIFY(page);
+    auto* provider = in<QComboBox>(s.w->models(), "providerKind");
+    QVERIFY2(page->privacyText().contains(kStudioModel), qPrintable(page->privacyText()));
+    provider->setCurrentIndex(provider->findData(int(qt::ProviderChoice::Offline)));
+    QVERIFY2(page->privacyText().contains("Nothing is sent"), qPrintable(page->privacyText()));
+    provider->setCurrentIndex(provider->findData(int(qt::ProviderChoice::LocalCompatible)));
+    type(s.w->models(), "providerModel", "local-typed-model");
+    QVERIFY2(page->privacyText().contains("local-typed-model"), qPrintable(page->privacyText()));
+    nothingSentNoKey(s);
+}
+
+// A pasted key, then a model id is typed, then Replace key is pressed with the mouse: leaving the field stores the model, the press
+// stores the key, and both messages can be read. A model id that is not valid is refused, with the reason still on the page.
+void TestMg4318SettingsKeepNewer::typedModelThenReplaceKey() {
+    StudioWindow s;
+    openStudio(s);
+    if (QTest::currentTestFailed()) return;
+    auto* page = aiSettings(s);
+    QVERIFY(page);
+    set(s.w->models(), "providerMaxRequests", 5);
+    page->window()->show();
+    page->window()->activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(page->window()));
+    auto* key = in<QLineEdit>(page, "aiKeyInput");
+    auto* pin = in<QLineEdit>(page, "aiClaudePinnedModel");
+    const auto pasteTypePress = [&](const QString& model) {
+        key->setFocus();
+        QTest::keyClicks(key, keyOf(kPasted));
+        pin->setFocus();
+        pin->selectAll();
+        QTest::keyClicks(pin, model);
+#ifdef Q_OS_MACOS
+        QTest::keyClick(pin, Qt::Key_Tab);  // a press does not take the focus there
+#endif
+        QTest::mouseClick(in<QPushButton>(page, "aiKeyReplace"), Qt::LeftButton);
+    };
+    const QString target = QString::fromLatin1(qt::kClaudeCredentialTarget);
+    pasteTypePress("claude-typed-pin");
+    QCOMPARE(s.stored().claudePinnedModel, QString("claude-typed-pin"));
+    QVERIFY2(s.keys->items[target] == keyOf(kPasted), "the pasted key is not the stored one");
+    QCOMPARE(s.stored().selectedAccount, kCredentialManager);
+    QCOMPARE(s.stored().limits.maxRequestsPerSession, 5);
+    auto* said = page->findChild<QLabel*>("aiPinnedModelStatus");
+    QVERIFY2(said, "the page has no line for the pinned model");
+    QVERIFY2(said->text().contains("claude-typed-pin"), qPrintable(said->text()));
+    QVERIFY2(page->keyStatus().startsWith("The new key is stored"), qPrintable(page->keyStatus()));
+
+    s.keys->items[target] = keyOf(kStored);
+    pasteTypePress("not a model id");
+    QCOMPARE(s.stored().claudePinnedModel, QString("claude-typed-pin"));
+    QVERIFY2(s.keys->items[target] == keyOf(kPasted), "the pasted key is not the stored one");
+    QVERIFY2(said->text().startsWith("The pinned model was not changed"), qPrintable(said->text()));
+    QVERIFY2(page->keyStatus().startsWith("The new key is stored"), qPrintable(page->keyStatus()));
+    nothingSentNoKey(s);
+}
+
+// "Test connection" and local planning use the stored local address and model after each step in AI settings, and none after the
+// removal; also when another program made the local server the provider.
+void TestMg4318SettingsKeepNewer::localAddressFollows() {
+    StudioWindow s;
+    openStudio(s);
+    if (QTest::currentTestFailed()) return;
+    auto* models = s.w->models();
+    QVERIFY(!models->approvedLlm().has_value());  // Claude is in use
+    elsewhere(s, [](qt::ProviderSettings& p) { p.provider = qt::ProviderChoice::LocalCompatible; });
+    toggle(models, "loopbackConsentRequired");
+    QVERIFY2(models->approvedLlm().has_value(), qPrintable(models->llmGateReason()));
+    QCOMPARE(models->approvedLlm()->baseUrl, s.stored().localEndpoint);
+
+    auto* page = aiSettings(s);
+    QVERIFY(page);
+    in<QLineEdit>(page, "aiLocalEndpoint")->setText("http://127.0.0.1:5677/v1");
+    in<QLineEdit>(page, "aiLocalModel")->setText("local-saved");
+    click(page, "aiLocalSave");
+    QVERIFY2(models->approvedLlm().has_value(), qPrintable(models->llmGateReason()));
+    QCOMPARE(models->approvedLlm()->baseUrl, QString("http://127.0.0.1:5677/v1"));
+    QCOMPARE(models->approvedLlm()->model, QString("local-saved"));
+
+    click(page, "aiLocalUseDetected");
+    QVERIFY2(models->approvedLlm().has_value(), qPrintable(models->llmGateReason()));
+    QCOMPARE(models->approvedLlm()->baseUrl, QString("http://127.0.0.1:5678/v1"));
+    QCOMPARE(models->approvedLlm()->model, QString("local-detected"));
+
+    click(page, "aiLocalRemove");
+    QVERIFY(!models->approvedLlm().has_value());
+    QVERIFY2(models->endpointStatus().startsWith("No endpoint configured"), qPrintable(models->endpointStatus()));
     nothingSentNoKey(s);
 }
 
