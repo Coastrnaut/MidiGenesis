@@ -549,10 +549,18 @@ MG_TEST_MAIN(factory_run_check) {
               "before the reset nothing is sent");
         h.clock += 1;
         check(h.go(arm, pool(3), o).ok() && h.planted.sends == 3, "after the reset the cells that were not sent go on");
-        Runner odd;
-        odd.run = root / "limit-odd";
-        odd.planted.answer = [&](int n) { return n == 1 ? limited("session", 1800000000 + 7 * 86400) : ok("x"); };
-        check(odd.go(arm, pool(2), o).ok() && sessionLimitUntil(odd.run, odd.clock) == 0, "a session limit never holds for days");
+        for (const std::int64_t after : {std::int64_t{6 * 3600 - 1}, std::int64_t{6 * 3600 + 1}}) {  // MG-4047 T009: at most six hours after the attempt
+            const bool holds = after < 6 * 3600;
+            Runner odd;
+            odd.run = root / ("limit-odd-" + std::to_string(after));
+            odd.planted.answer = [&](int n) { return n == 1 ? limited("session", 1800000000 + after) : ok("x"); };
+            const auto first = odd.go(arm, pool(2), o);
+            check(first.ok() && sessionLimitUntil(odd.run, odd.clock) == (holds ? 1800000000 + after : 0),
+                  std::to_string(after) + " s after the attempt: " + (holds ? "the reset time holds" : "no session ends so late, nothing holds"));
+            const auto next = odd.go(arm, pool(2), o);
+            check(next.ok() && odd.planted.sends == (holds ? 1 : 2) && (next.value().code == "factory.session_limit") == holds,
+                  std::to_string(after) + " s after the attempt: " + (holds ? "the next start sends nothing" : "the next start sends the open song"));
+        }
     }
 
     // --- MG-4047: an ended login stops, an overload pauses; the same unknown error twice in a row stops, another one does not
@@ -1575,6 +1583,12 @@ END OF SONG
             check(first.resolved && first.text == implicit, "note lines before the first BAR line are bar 1: no gap before BAR 2: " + first.unresolvedNote);
             const Join atSeam = joinContinued(pieces(again, "BAR 1\nM @84", 3, false), "funk");
             check(!atSeam.resolved, "a BAR that goes back at the seam still holds the song");
+            const std::string stutter = swap(base, "BAR 2\nM @84", "BAR 2\nBAR 2\nM @84");  // the BAR line written twice at the seam
+            check(!joinContinued(pieces(stutter, "BAR 2\nBAR 2", 3, false), "funk").resolved, "a BAR line on the seam and the same BAR right after it hold the song");
+            std::vector<StreamReply> plan(2);
+            plan[0].text = "# the plan, written first\n# then the chart";
+            plan[1].text = base;
+            check(joinContinued(plan, "funk").rule == "last_alone", "a first reply with no CHART and no SONG line, then the whole song: the song alone");
             // a cut between the CHART line and SONG is a seam, not a restart (the damage check found it)
             const std::string chart = "CHART 2\n" + base;
             const Join between = joinContinued(pieces(chart, "SONG ", 0, false), "funk");

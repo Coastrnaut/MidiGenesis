@@ -54,9 +54,9 @@ M @84 B4 4 A4 12
 PAT low BASS len=0.9
 BARS 2
 BAR 1
-G x... x.x. x... x... : A1 A1 E2 A1
+G x... x.x. x... x... : A1 A1 E2 A1 A1
 BAR 2
-G x... ..x. x... x.x. : D2 D2 E2 G1
+G x... ..x. x... x.x. : D2 D2 E2 E2 G1
 
 PAT comp CLAV len=0.5
 G .x.. .x.. .x.x .x.. : [A3 C#4 E4]
