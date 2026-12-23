@@ -261,6 +261,17 @@ int checkTakenStaysTaken() {
         CHECK(asked.ok() && std::any_of(asked->conflicts.begin(), asked->conflicts.end(),
                                         [&](const MergeConflict& c) { return c.identity == std::to_string(f.a); }));
     }
+    {  // the same with an older workspace: the old bar-1 merge took note 0; main sets it back; the whole merge keeps that
+        OldStyle f(false, false);
+        CHECK(f.built);
+        auto main = DocumentBridge::attach(*f.svc).take();
+        mg::Composition c = main.score();
+        c.tracks[0].notes[0].pitch = 40;
+        CHECK(main.edit(c, "main by hand").ok());
+        auto whole = stageMerge(*f.svc, "main", "idea", MergeScope{});
+        CHECK(whole.ok() && whole->clean() && !has(whole->applied, f.firstKey) && has(whole->applied, f.restKey));
+        CHECK(whole->proposed.score.tracks[0].notes[0].pitch == 40);
+    }
     return 0;
 }
 
