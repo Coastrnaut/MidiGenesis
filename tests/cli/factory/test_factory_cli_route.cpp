@@ -146,6 +146,12 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     check(one.code == 4 && (one.out.contains("factory.usage_stale") || one.out.contains("factory.usage_unsettled")),
           "one typed-in reading, one send; the parallel start is refused stale (MG-3675: by send count)");
     check(!r1.value("budget").toObject().value("settled").toBool(true), "the receipt records settled false");
+    {  // a normal record has no empty keys for a limit, an error or a safety stop that never came
+        const QJsonObject cell = r1.value("send_identity").toObject().value("cell").toObject(), stream = cell.value("stream").toObject();
+        check(!stream.isEmpty() && stream.contains("cost_estimate_usd") && !cell.contains("cost_estimate_usd") && !stream.contains("limit") && !stream.contains("error_key") &&
+                  !r1.contains("limit_text") && !r1.contains("safety_stop") && !r1.contains("limit"),
+              "the record of a normal song names no limit, no error and no safety stop: " + QJsonDocument(r1).toJson(QJsonDocument::Compact).toStdString());
+    }
     check(r1.value("state").toString() == "replied" && r1.value("mock").toBool() && r1.value("route_actual").toString() == "cli",
           "cell 1 replied through the cli route, recorded as a mock");
     check(!QDir(run1 + "/cells/002/attempt-1").exists(), "cell 2 not started on the stale reading");
@@ -395,7 +401,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
           "allowed: a first reply with thinking only, then the song: replied");
     const QJsonObject lineEnd = oneSong("runMoreLineEnd", "factory_continued_line_end.jsonl", more);
     check(lineEnd.value("state").toString() == "replied" && lineEnd.value("joined").toObject().value("resolved").toBool() &&
-              lineEnd.value("joined").toObject().value("bar_rule").toBool() &&
+              lineEnd.value("joined").toObject().value("bar_rule").toBool() && lineEnd.value("joined").toObject().value("bar_rule_version").toInt() == 2 &&
               read(attempt("runMoreLineEnd") + "/joined.txt") == "SONG \"Planted\"\nTEMPO 100\nSECTION A\nEND OF SONG\n",
           "allowed: a song split at a line end is joined");
     check(read(d + "/runMoreLineEnd/events.log").count("\tcontinuation\t1\t1\tsending\tcontinuation 1") == 1 &&
@@ -762,7 +768,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             const QJsonObject from = QJsonDocument::fromJson(read(song + "/record.json")).object().value("from_cell").toObject();
             const QString kept = from.value("text").toObject().value("warnings").toArray().at(0).toString();
             check(from.value("joined_reply").toBool() == (c.cut > 0) && kept.contains(c.warning) && kept.isEmpty() == (c.cut == 0) &&
-                      kept.contains("accepted by the BAR rule, not by a person") == (c.cut > 0) && taken.err.contains("warning: joined") == (c.cut > 0),
+                      kept.contains("accepted by the BAR rule, version 2, not by a person") == (c.cut > 0) && taken.err.contains("warning: joined") == (c.cut > 0),
                   name + ": the song's header says how it was joined: " + kept.toStdString());
             check(QJsonDocument::fromJson(read(song + "/record.json")).object().value("schema").toString() == "mg.factory.song/2" &&
                       read(song + "/events.jsonl").contains("\"joined_reply\":true") == (c.cut > 0),
@@ -807,6 +813,32 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
                   name + ": an accepted join names the person at the import: " + (yes.err + accepted.err).toStdString());
             check(read(folder + "/cells/001/attempt-1/record.json") == untouched, name + ": the acceptance leaves the attempt's record as it was");
         }
+
+        // MG-4210: a cell list, the dialect given once at factory plan, and a song that is cut inside a line
+        write(p + "/list-arm.json", R"J({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","effort":"high","max_tokens":8192,)J"
+                                    R"J("cli_version":"0.0.0-fake (Claude Code)","allow_continuation":true})J");
+        write(p + "/list.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1}]})");
+        const QString plannedRun = p + "/planned";
+        const QStringList list = {"--arm", p + "/list-arm.json", "--pool", p + "/list.json", "--run", plannedRun};
+        const Out planFunk = run(ws, QStringList{"factory", "plan"} + list + QStringList{"--dialect", "funk"});
+        check(planFunk.code == 0 && planFunk.out.contains("\ndialect funk\n") &&
+                  QJsonDocument::fromJson(read(plannedRun + "/run.json")).object().value("dialect").toString() == "funk",
+              "factory plan writes the dialect into the plan and prints it: " + planFunk.err.toStdString());
+        (void)run(ws, {"factory", "consent", "--run", plannedRun, "--plan-sha256", planSha(planFunk.out)});
+        (void)run(ws, {"factory", "usage", "--run", plannedRun, "--five-hour", "10", "--weekly", "20"});
+        const QStringList go = QStringList{"factory", "run"} + list + QStringList{"--fake-claude", fake};
+        for (const QStringList& extra : {QStringList{}, QStringList{"--detach"}}) {
+            const Out other = run(ws, go + QStringList{"--dialect", "industrial"} + extra, "factory_one_reply.jsonl", {}, {},
+                                  {"FAKE_CLAUDE_FIXTURE=" + p + "/inside_line.jsonl"});
+            check(other.code == 2 && other.err.contains("factory.dialect_changed") && other.err.contains("dialect funk, not industrial") &&
+                      !QDir(plannedRun + "/cells/001/attempt-1").exists(),
+                  "another dialect than the approved one is refused before anything is sent: " + (other.out + other.err).toStdString());
+        }
+        const Out joinedRun = run(ws, go, "factory_one_reply.jsonl", {}, {}, {"FAKE_CLAUDE_FIXTURE=" + p + "/inside_line.jsonl"});
+        const QJsonObject listRec = record(plannedRun, 1, 1);
+        check(joinedRun.code == 4 && joinedRun.out.contains("factory.usage_unsettled") && listRec.value("state").toString() == "replied" && read(plannedRun + "/cells/001/attempt-1/joined.txt") == chart.toUtf8(),
+              "factory run without --dialect joins the cut song in the planned dialect: " + (joinedRun.out + joinedRun.err).left(600).toStdString() +
+                  QJsonDocument(listRec.value("joined").toObject()).toJson().left(600).toStdString());
 
         // MG-4119 FR-016: an answer of Claude Code's own second try becomes a song only after a person accepts it, and keeps its mark.
         {

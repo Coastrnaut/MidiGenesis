@@ -271,7 +271,8 @@ directive entries name.
 | `chart.lane.unknown`, `chart.lane.line_kind`, `chart.lane.copy_kind` | error | an unknown lane; a line the pattern's kind does not take; a copy to a lane of another kind |
 | `chart.reference.unknown_pattern`, `chart.reference.duplicate_pattern`, `chart.reference.key_missing` | error | a missing or repeated pattern name; `steps=` before any KEY |
 | `chart.reference.unknown_section` | error | a LAYER names a section that does not exist (found while building) |
-| `chart.count.hits_notes`, `chart.count.bar_steps`, `chart.count.bar_fill` | error | grid hits and notes differ; a drum row longer than a bar but not whole bars; a G, M, S or A line not filling whole bars. The line's notes are still kept |
+| `chart.count.hits_notes`, `chart.count.bar_fill` | error | grid hits and notes differ; a G, M, S or A line not filling whole bars. The line's notes are still kept |
+| `chart.count.bar_steps` | warning | a drum row longer than a bar that stops inside a bar; it is read as if dots followed to the end of that bar (MG-4253). When several replies are joined to one song it is still an error, because text may be lost there |
 | `chart.version.unknown` | error | a CHART line other than 2 or 3; the chart is never built |
 | `chart.chords.bars`, `chart.chords.symbol`, `chart.chords.overlap` | error | CHORDS shape, symbol and overlap errors |
 | `chart.dialect.part_line` | error | PART in a funk chart |
@@ -547,7 +548,10 @@ replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.synt
   - A letter the dialect does not take gives `chart.syntax.grid_char` (error). In industrial charts before
     CHART 3, `O` gives `chart.dialect.funk_only` (error) instead.
   - More than 64 bars gives `chart.range.length` (error).
-  - A row longer than one bar that is not whole bars gives `chart.count.bar_steps` (error); its hits are kept.
+- **Rows that stop inside a bar** (MG-4253): a row longer than one bar that is not whole bars is filled with rests to the end of its
+  last bar, as a row shorter than a bar always was. It gives `chart.count.bar_steps` (warning) with the steps found and the
+  steps of a bar. "1 step over (maybe a miscount)" means that the row has one step more than whole bars: then a step too many
+  may have moved the hits after it, so look at the row.
 
 ### `pattern.bar`
 

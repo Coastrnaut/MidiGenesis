@@ -1174,6 +1174,13 @@
       "reason": "MG-1717 the 14 PLAN-reading `midigenesis mgl` commands on a plan that fails to lex (exit 4 and the mgl.lex code required) and on the valid plan (no lex code), and the offline prompt reader's preset or fallback notice. Every wrong exit code or missing text is collected and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every check, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "chart-filled-row-mg4253",
+      "programs": [
+        "chart_filled_row.cmake"
+      ],
+      "reason": "MG-4253 a drum row that stops inside a bar, through midi-export, factory post, rebuild and reprove, and the chart commands that name it. A wrong exit code, a missing or second warning, a MIDI that differs from that of the row written out, a wrong record or index note, or a file written by a refusal ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "auto-revise-start-mg4158",
       "programs": [
         "auto_revise_start.cmake"

@@ -282,8 +282,9 @@ Result<SongText> songText(const fs::path& dir, const Json& record) {
                                  : R::fail("factory.reply_mismatch", "reply.txt does not hash to the attempt's reply_sha256");
     if (joined.isObject()) {
         const std::string person = joined["accepted_by"].asString();
+        const auto version = joined["bar_rule_version"].asInt();  // MG-4250; not in older records
         const std::string who = " of joined.txt, " + (!person.empty() ? "accepted by " + person
-                                                      : joined["bar_rule"].asBool(false) ? std::string("accepted by the BAR rule, not by a person")
+                                                      : joined["bar_rule"].asBool(false) ? "accepted by the BAR rule, " + (version > 0 ? "version " + std::to_string(version) + ", " : std::string()) + "not by a person"
                                                                                          : std::string("not yet accepted by a person"));
         for (const auto& seam : joined["seams"].asArray()) {
             const std::string note = seam["note"].asString();
@@ -326,6 +327,18 @@ std::string benchState(const std::string& recordState, const std::string& cls) {
                : cls == "truncated" || cls == "continued" || cls == "safety_retried" || cls == "safety_retry_limit_reached" ? "stopped" : "done";
     if (recordState == "refused") return "refused";
     return "stopped";  // failed, sending, uncertain and anything unknown: started and not finished
+}
+
+CliCellFacts cliCellFacts(const Json& cell) {
+    CliCellFacts f;
+    if (!cell.isObject()) return f;
+    const Json& stream = cell["stream"];
+    // MG-3656 amendment 002: the stream's total_cost_usd (an estimate on a subscription, never booked) is the send's cost
+    if (cell["cost_estimate_usd"].isNumber()) f.costUsdEq = cell["cost_estimate_usd"].asDouble();
+    else if (stream["cost_estimate_usd"].isNumber()) f.costUsdEq = stream["cost_estimate_usd"].asDouble();
+    if (stream["limit"].isObject()) f.limit = stream["limit"];  // MG-4047
+    f.errorKey = stream["error_key"].asString();
+    return f;
 }
 
 Json benchPart(const Arm& arm, const std::string& routeName, const std::string& cliVersion, const std::string& binarySha256,

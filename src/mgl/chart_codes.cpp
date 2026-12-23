@@ -108,6 +108,8 @@ constexpr Rule kRead[] = {
     {Match::Prefix, "nothing to play", "chart.syntax.use", E},
     {Match::Prefix, "fade should look like", "chart.syntax.fade", E},
     // C4 bookkeeping: the written chart and the built music disagree.
+    // MG-4253: the one code with two severities: filled with rests, or refused (ReadOptions::wholeDrumRows).
+    {Match::Prefix, "the drum row stops inside a bar: ", "chart.count.bar_steps", W},
     {Match::Contains, " hits but ", "chart.count.hits_notes", E},
     {Match::Prefix, "drum row has ", "chart.count.bar_steps", E},
     {Match::Contains, " steps long, bars here have ", "chart.count.bar_fill", E},

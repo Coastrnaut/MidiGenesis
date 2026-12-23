@@ -65,9 +65,13 @@ MVP: phases 1 to 5 together (a wait without its safety rules is never delivered)
 ## Phase 9: Follow-up of the lead's review
 
 - [ ] T017 Ask again at the time that the reader names (`cli.usage.folder_limit`), else one interval later (`cli.usage.start_record_unwritable`), in src/qt/cli_studio_route.cpp, src/cli_ws/factory_host.cpp and src/ai/factory/factory_run.cpp; tests in tests/core_standalone/factory_reset_wait_check.cpp and tests/cli/factory/test_factory_reset_wait.cpp; one planted build that ignores the time (FR-015)
-- [ ] T018 core.factory_reset_wait names a refusal of the reader that is asked again, and does not run into its time limit (FR-006)
+- [x] T018 core.factory_reset_wait names a refusal of the reader that is asked again, and does not run into its time limit (FR-006)
 
 ## Phase 10: An unknown weekly figure (independent reader, lead 2026-12-22)
 
-- [ ] T019 `weeklyReported` of a usage reading: include/midigenesis/ai/cli_send_guard.h, src/ai/cli_send_guard.cpp, src/ai/cli_usage_reader.cpp, src/qt/cli_studio_route.cpp, src/ai/factory/factory_run.cpp, src/gui/factory_run_page.cpp (FR-015)
-- [ ] T020 Tests of FR-015 for a rejection without a weekly figure: tests/core_standalone/factory_reset_wait_check.cpp, tests/ai/cli_usage_reader_check.cpp, tests/qt/test_claude_cli_usage_reader.cpp, tests/cli/factory/test_factory_reset_wait.cpp (the real command) and tests/gui/test_factory_panel.cpp; planted fault: `figures()` prints the number again
+- [x] T019 `weeklyReported` of a usage reading: include/midigenesis/ai/cli_send_guard.h, src/ai/cli_send_guard.cpp, src/ai/cli_usage_reader.cpp, src/qt/cli_studio_route.cpp, src/ai/factory/factory_run.cpp, src/gui/factory_run_page.cpp (FR-015)
+- [x] T020 Tests of FR-015 for a rejection without a weekly figure: tests/core_standalone/factory_reset_wait_check.cpp, tests/ai/cli_usage_reader_check.cpp, tests/qt/test_claude_cli_usage_reader.cpp, tests/cli/factory/test_factory_reset_wait.cpp (the real command) and tests/gui/test_factory_panel.cpp; planted fault: `figures()` prints the number again
+
+## Results
+
+Ticked on 2026-12-22 after these results: the 44 tests of 79b9c75c26 (among them core.factory_run, core.factory_interleave, core.factory_reset_wait, cli.factory_reset_wait, test_claude_cli_stream, test_claude_cli_usage_reader, test_factory_panel, test_ai_verbs_gui, cli.factory_post, cli.factory_from_cell) and cli.factory_cli_route on 7b7ccd80e2 (538.48 s). The planted faults were built together on 7b7ccd80e2: with a weekly number printed that nobody reported, core.factory_reset_wait failed as it should (T020). T014 and T017 stay open: the two governance checks and the planted build that ignores the time have not run yet.
