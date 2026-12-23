@@ -57,8 +57,10 @@ void addSong(const fs::path& dir, const fs::path& root, std::vector<SongRow>& ro
             auto e = Json::parse(line);
             if (e && e.value()["data"]["joined_reply"].asBool(false)) row.severalReplies = true;
             // MG-4253: the newest scores, or a later rebuild that filled rows.
+            // A rebuild replaces the chart, so every rebuild clears both lists, also one whose chart has no remarks left
+            // (reader V 4188-6).
             if (e && ((e.value()["kind"].asString() == "step" && e.value()["data"]["name"].asString() == "scores") ||
-                      (e.value()["kind"].asString() == "rebuild" && e.value()["data"]["remarks"].isArray()))) {
+                      e.value()["kind"].asString() == "rebuild")) {
                 row.filledRows.clear();
                 row.ignoredMarks.clear();
                 if (e.value()["data"]["remarks"].isArray())

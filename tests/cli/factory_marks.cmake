@@ -5,8 +5,9 @@ cmake_minimum_required(VERSION 3.25)
 #      per code, post.json holds the entries, and the exit code and state are those of its twin without the marks;
 #      a song without such a remark prints no remark line and its post.json has no remarks list.
 #   2. `factory rebuild`: prints "note <code>: ..." per entry (a note, never a warning) and records them in the rebuild event.
-#   3. `factory status --run`: one "marks with no effect:" line per song and code and one total per code; a run whose
-#      songs have none prints no such line and its --json has no ignored_marks.
+#   3. `factory status --run`: one "marks with no effect:" line per song and code and one total per code; a rebuild from
+#      a chart without the marks clears the song's lines; a run whose songs have none prints no such line and its --json
+#      has no ignored_marks.
 # Planted (PLANT=1): the expectations are checked against the twins without the marks, and every one must miss.
 if(NOT EXE OR NOT DIR OR NOT FIXTURES)
     message(FATAL_ERROR "EXE, DIR and FIXTURES are required")
@@ -124,6 +125,13 @@ run(factory status --run "${run}" --json)
 must("status --json: ${status}" status EQUAL 0)
 string(JSON totals ERROR_VARIABLE noMarks LENGTH "${out}" ignored_marks totals)
 expect("status --json lists the totals: ${out}" NOT noMarks AND totals EQUAL 2)
+
+# A rebuild from the twin without the marks clears the song's entries (reader V 4188-6): status names none for 002.
+file(WRITE "${run}/songs/002/attempt-1/twin.mgchart" "${twoTwin}")
+run(factory rebuild "${run}/songs/002" --chart attempt-1/twin.mgchart --midi twin.mid ${rebuild})
+must("rebuild 002 from its twin: ${status} ${err}" status EQUAL 0)
+run(factory status --run "${run}")
+must("status after the rebuild: ${status} ${err}" status EQUAL 0 AND NOT out MATCHES "marks with no effect: songs/002 ")
 
 # A run whose songs have no such remark: the status prints no such line and its JSON has no ignored_marks.
 set(quiet "${DIR}/quiet")
