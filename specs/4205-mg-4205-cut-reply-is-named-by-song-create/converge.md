@@ -37,7 +37,7 @@ output (studio_song.cpp:1005) name the new fields. Docs: docs/cli/README.md (son
 
 ## Regex for the second shared round
 
-`^core\.mg4205\.cut_reply$|^core\.r6_studio_song_|^core\.r6_studio_(provider_select|consent_flag|no_fallback)$|^core\.studio_mock_categories$|^cli\.r6_studio_provider|^core\.studio_provider_exit_table_|^core\.studio_budget_refused_proposals$|^backlog\.r8_326\.ac02$|^core\.r6_studio_catalog_|^studio_song_launch$`
+`^core\.mg4205\.cut_reply$|^core\.r6_studio_song_|^core\.r6_studio_(provider_select|consent_flag|no_fallback)$|^core\.studio_mock_categories$|^cli\.r6_studio_provider|^core\.studio_provider_exit_table_|^core\.studio_budget_refused_proposals$|^backlog\.r8_326\.ac02$|^core\.r6_studio_catalog_|^cli\.studio_song_launch$`
 
 A new configure is needed: tests/core/CMakeLists.txt adds a test.
 Records to regenerate (lead): the CLI reference and the command catalog (output schemas of provider send, song create
