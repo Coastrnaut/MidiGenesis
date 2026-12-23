@@ -18,7 +18,7 @@ then one shared build (lead) with the regex of T021.
 
 **Independent test**: post step on a mock song with 4 short marks on one G line; post.json and the warning lines name `chart.mark.short_ignored`, its line and 4 notes.
 
-- [ ] T005 [P] [US1] Red core test tests/core_standalone/factory_marks_check.cpp (modes record, rebuild, songs, planted) over tests/fixtures/factory_marks/
+- [ ] T005 [P] [US1] Red core test tests/core_standalone/factory_marks_check.cpp (modes record, rebuild, songs, planted) over tests/fixtures/factory_marks/; it also asserts that an entry's message holds only the code, count, unit and line numbers (FR-008)
 - [ ] T006 [P] [US1] Red CLI driver tests/cli/factory_marks.cmake: factory post and rebuild print `warning <message>` per entry after MG-4253's lines; the run listing prints `<code>: <count> <unit> in <n> song(s)`
 - [ ] T007 [US1] post.json: append the entries after filledRowRemarks in src/orchestration/factory_post.cpp; no reason is added
 - [ ] T008 [US1] Rebuild event "remarks": append the entry messages after MG-4253's strings in src/orchestration/factory_rebuild.cpp; RebuildResult gains the entries (include/midigenesis/orchestration/factory_record.h)

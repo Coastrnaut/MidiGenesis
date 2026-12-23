@@ -23,7 +23,8 @@ Autonomous run (no one to ask): each answer is the recommended default, recorded
   prints each remark as a "warning ..." line. A per-code run total is added to that listing; no new file.
 - Q: What does the count mean for each code? → A: The number of written notes the remark concerns: notes carrying the
   ignored mark (short_ignored, exact_ignored), notes on the listed lines that play at 100 (not_carried), the pattern's
-  notes (len_unused, copy_unused, compound_metre), controls for the control codes (outside, ramp_past_end), counted
+  notes (len_unused, copy_unused, compound_metre), controls for the control codes (outside, ramp_past_end, and each
+  `@` of rest_only), counted
   as notes or controls and labelled with the unit.
 - Q: How do the new entries relate to the post step's state and reasons? → A: They never add a reason, so a post step
   that was "ready" stays "ready" and a held one stays held for its own reasons; the song's later states are unchanged.
@@ -94,9 +95,9 @@ test fixes).
 
 ### Edge Cases
 
-- A remark without a note count (for example `chart.velocity.not_carried`, which names lines): the count is the number
-  of notes on the listed lines that play at 100; where the check cannot count notes, the entry says "lines" with the
-  line count instead of inventing a note count.
+- A remark that names lines (for example `chart.velocity.not_carried`): the count is the number of notes on the listed
+  lines that play at 100. `chart.velocity.rest_only` counts each `@` on a line of rests as one control. The unit is
+  always `notes` or `controls`; no count is invented.
 - The same code on several lines: one entry per code per song, with the sum of notes and the list of lines.
 - A song whose chart is refused (an error): it is not finished, so this feature adds nothing; its refusal is recorded
   as today.
@@ -105,8 +106,7 @@ test fixes).
   event's "remarks", not by rewriting record.json or post.json.
 - Notes (`chart.note.over_kit`, `chart.note.layer_skipped`) are not unplayed controls; they are not listed by this
   feature (a later entry may add them).
-- More than 20 remark entries for one song: all are kept in the record; the summary shows the first 20 and the number
-  left out.
+- At most one entry per code, so a song has at most 9 entries; all are kept and all are shown.
 
 ## Requirements *(mandatory)*
 
@@ -131,12 +131,13 @@ test fixes).
 - **FR-007**: Records and run folders written before this feature MUST check clean and read as having no remarks.
 - **FR-008**: The entries MUST hold no chart text beyond the code, line numbers and counts (no lyrics, prompt or
   model reply), so a record stays free of outbound content and secrets.
-- **FR-009**: The run's summary MUST show the remark lines in the same text and JSON forms it already has, with the
+- **FR-009**: The factory command's `warning ...` lines and the run's song list (the studio's Song factory panel)
+  MUST show the entries, with the
   codes spelled exactly as the chart check spells them.
 
 ### Key Entities
 
-- **Ignored-mark entry**: code, lines (sorted, unique), count, count unit (`notes` or `lines`); one per code per song.
+- **Ignored-mark entry**: code, lines (sorted, unique), count, count unit (`notes` or `controls`); one per code per song.
 - **Song record**: the existing record.json, events.jsonl and post.json; post.json's "remarks" list (and a rebuild
   event's "remarks") gains the entries.
 - **Run summary**: the run folder's song list and the factory command's warning lines; gains per-song remark lines and
