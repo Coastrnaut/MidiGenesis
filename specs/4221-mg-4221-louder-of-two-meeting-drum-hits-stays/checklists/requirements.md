@@ -31,6 +31,6 @@
 
 ## Notes
 
-- Boxes stay open (the lead, 2026-12-23). Open for research's ruling, stated in the spec's Blocker: whether the remark
-  (FR-003) may reach records the CHART reads under lock r2, whether the setting is a chart version or a build option,
-  and how a literal note meeting a shifted one is treated. No plan before that ruling.
+- The boxes stay open for a reader who did not write the spec (the lead, 2026-12-23). Research's ruling (3c17bc53e8) answered the three
+  points that were open here: the remark is a note that the CHART never reads, the setting is a header line of its own, and a TAKE
+  note always stays.
