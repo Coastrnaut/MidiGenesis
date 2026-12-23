@@ -46,7 +46,7 @@ imported song that is open is not part of this gap: it keeps its origin (FR-015)
   an imported open song); a session that sends nothing asks nothing.
 - Q: Where is the GUI's confirmation line written? → A: In the studio's per-user data folder (the folder that holds its
   provider records), file `send-rights.jsonl`, before the first send.
-- Q: Where do the command line (W4, W5) and the MCP host (W6) record the confirmation? → A: One `mg.send_rights/1` line
+- Q: Where do the command line (W4) and the MCP host (W6) record the confirmation? → A: One `mg.send_rights/1` line
   on standard error before the first send (the command's log); the command's JSON result also names it.
 - Q: Does the common check refuse a request whose song material is missing altogether? → A: No. A request without
   material is one of the declared ways that send no opened song (W7..W9); the source check (FR-011) proves that every

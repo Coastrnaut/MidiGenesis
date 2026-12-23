@@ -51,6 +51,15 @@ Ownership: `[x]` means a reviewer who did not write the spec judged the item met
 - [ ] CHK022 Are the dependencies on MG-3449, MG-2530 and MG-2356 named with what this feature changes in each? [Dependency, Spec §header, FR-005, FR-012]
 - [ ] CHK023 Is the per-run lifetime recorded as an assumption that a later owner decision may change? [Assumption, Spec §Assumptions]
 
+## Reader round 3 (2026-12-23)
+
+- [ ] CHK024 Are the last sentences of the question given word for word per way, and do they agree with how long that way's Yes lasts and with which ways still ask? [Consistency, Spec §FR-006, Edge Cases, Contract]
+- [ ] CHK025 Does the spec name every way that builds a song from another one and keeps its notes, and say what origin the result has when the song it was built from is imported and when it is own? [Completeness, Spec §FR-015]
+- [ ] CHK026 Is the case of a plan applied without locks (none of the old notes kept) told apart from a plan applied over locks? [Clarity, Spec §FR-015, Clarifications]
+- [ ] CHK027 Is the origin of a song defined when its `source` is empty or cannot be read? [Edge Case, Spec §FR-002]
+- [ ] CHK028 Is the gap of decompiled plans and imported charts stated the same way in the table, FR-012 and the Assumptions, each with the id that closes it? [Consistency, Spec §Ways, FR-012, Assumptions]
+- [ ] CHK029 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-012]
+
 ## Notes
 
 - The author re-read each item against the committed spec and fixed the spec where an item was not met; the boxes stay
