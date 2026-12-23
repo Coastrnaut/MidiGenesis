@@ -1,0 +1,175 @@
+id	kind	group by state	ids in outcome	ids in tables	ids whose text names the item	other ids on its pages
+RP-190	covered	waiting			MG-1152:pending MG-3206:pending MG-3387:pending MG-4212:pending	
+RP-194	covered	waiting		MG-1125:pending MG-1123:pending MG-1124:pending MG-1126:pending MG-3896:pending		
+RP-196	covered	no id				
+RP-197	covered	waiting		MG-1145:pending		
+RP-198	covered	waiting		MG-1134:pending MG-1149:pending		
+RP-199	covered	waiting		MG-1134:pending		
+RP-200	covered	waiting		MG-2134:pass MG-1096:pending MG-1134:pending MG-1145:pending MG-1146:pending MG-1147:pending MG-1148:pending MG-1149:pending MG-1150:pending MG-1152:pending MG-1153:pending MG-1079:pass MG-1101:pass MG-1127:pass MG-1133:pass MG-1151:pass		
+RP-201	covered	waiting		MG-1147:pending MG-1152:pending		
+RP-202	covered	all passed		MG-1079:pass MG-1127:pass		
+RP-203	covered	waiting			MG-4212:pending	
+RP-222	covered	waiting		MG-1162:pass MG-3859:pending	MG-2827:pending	
+RP-223	covered	waiting		MG-1121:pending MG-1122:pending	MG-1195:pending	
+RP-228	covered	waiting		MG-1174:pending		
+RP-229	covered	waiting		MG-1174:pending		
+RP-230	covered	waiting		MG-1176:pending MG-1177:pending		
+RP-231	covered	waiting		MG-1175:pending MG-1182:pending		
+RP-232	covered	waiting		MG-1180:pending MG-1181:pending		
+RP-234	covered	waiting		MG-1195:pending		
+RP-235	covered	waiting		MG-1193:pending MG-1194:pending MG-3254:pending MG-3893:pending MG-1185:pass	MG-1165:pending	
+RP-295	needs-engineering	waiting		MG-1126:pending		
+RP-297	covered	waiting				MG-1812:pending
+RP-298	covered	waiting		MG-1109:pass		MG-1812:pending
+RP-306	covered	no id				
+RP-312	covered	waiting	MG-1812:pending			
+RP-327	covered	waiting		MG-1181:pending MG-1086:pass		
+RP-356	covered	waiting		MG-2030:pending MG-2047:pending MG-1250:pass		
+RP-358	covered	waiting		MG-1891:pending MG-2068:pending MG-1233:pass		
+RP-361	needs-engineering	waiting		MG-2610:pending MG-807:pending MG-1104:pending		
+RP-362	covered	waiting		MG-1869:pending MG-1890:pending MG-2625:pending MG-1888:pass		
+RP-364	needs-engineering	waiting		MG-1049:pass MG-1058:pass MG-2074:pass MG-2078:pending		
+RP-377	needs-engineering	waiting		MG-2314:pending MG-3740:pending MG-1140:pending	MG-3979:pending	
+RP-378	needs-engineering	waiting		MG-1140:pending	MG-3980:pending	
+RP-398	covered	waiting	MG-3934:pending	MG-1237:pending MG-1240:pass MG-2182:pending MG-1239:pass MG-1633:pass		
+RP-400	covered	waiting		MG-3920:pending MG-2273:pending		
+RP-407	needs-engineering	waiting	MG-3981:pending	MG-2248:pending		
+RP-420	covered	waiting		MG-2103:pending MG-2110:pending MG-1784:pending MG-1353:pending MG-1352:pending MG-1351:pending MG-2109:pending MG-2108:pending MG-1379:pending MG-1729:pending MG-1839:pending MG-2092:pass MG-1325:pass		
+RP-421	covered	waiting		MG-2174:pending MG-1329:pending		
+RP-422	needs-engineering	waiting		MG-2101:pending MG-1506:pending		
+RP-426	covered	waiting		MG-1351:pending MG-1352:pending MG-1369:pending MG-1370:pending MG-1769:pending MG-1905:pending MG-1128:pass		MG-1812:pending
+RP-427	needs-engineering	waiting		MG-1232:pass MG-1803:pending MG-1272:pass		
+RP-429	covered	waiting		MG-2091:pending MG-2680:pending MG-1083:pending MG-1085:pending MG-1129:pass MG-962:pass		
+RP-432	needs-engineering	all passed		MG-1418:pass		
+RP-434	needs-engineering	waiting	MG-3995:pending			
+RP-441	covered	waiting		MG-1164:pending		
+RP-447	covered	waiting		MG-3920:pending		
+RP-448	needs-engineering	waiting		MG-626:pass	MG-3953:pending	
+RP-456	covered	waiting	MG-2642:pending			
+RP-459	needs-engineering	waiting		MG-671:pass MG-2611:pending MG-2636:pending	MG-3956:pending MG-3975:pending	
+RP-460	needs-engineering	waiting	MG-3985:pending MG-3986:pending MG-3987:pending MG-3988:pending			
+RP-463	covered	waiting		MG-1794:pending MG-2093:pending MG-1151:pass		
+RP-464	covered	waiting		MG-1113:pending MG-1114:pending MG-3459:pending MG-1022:pass		
+RP-468	needs-engineering	waiting		MG-1128:pass		MG-2979:pending
+RP-469	covered	waiting	MG-3516:pending	MG-1101:pass		
+RP-470	needs-engineering	waiting	MG-4002:pending	MG-3475:pass MG-2826:pass		
+RP-474	needs-engineering	waiting	MG-3961:pending	MG-1104:pending MG-1105:pending MG-1106:pending		
+RP-475	covered	waiting		MG-1107:pending MG-2625:pending MG-890:pass		
+RP-479	covered	waiting		MG-1329:pending MG-1331:pending MG-1364:pending MG-2539:pending MG-2623:pass MG-3798:pass		
+RP-480	covered	waiting		MG-567:pass MG-3931:pending MG-3933:pending MG-3934:pending MG-2272:pending MG-2823:pending MG-2834:pending MG-655:pass MG-1633:pass MG-351:pass MG-1282:pass		
+RP-481	needs-engineering	waiting		MG-1115:pass MG-1747:pending		
+RP-482	covered	waiting		MG-1140:pending		
+RP-504	covered	waiting		MG-1405:pass MG-4022:pending MG-2642:pending MG-1408:pass		
+RP-507	covered	waiting		MG-1240:pass MG-2703:pending MG-3055:pass MG-745:pass MG-1238:pass		
+RP-509	covered	waiting		MG-2506:pending MG-2619:pending MG-3022:pending		
+RP-510	covered	waiting	MG-2020:pending	MG-1966:pending		
+RP-512	needs-engineering	waiting	MG-3957:pending	MG-2016:pending MG-2019:pending MG-2715:pending MG-3862:pending MG-2643:pending MG-2379:pending		
+RP-514	needs-engineering	waiting		MG-1980:pending MG-1513:pending MG-763:pass MG-2649:pending	MG-3958:pending MG-3959:pending	
+RP-515	needs-engineering	waiting			MG-3978:pending	
+RP-516	needs-engineering	waiting		MG-3521:pass MG-2582:pass MG-1496:pass MG-1457:pending		
+RP-517	covered	waiting		MG-3885:pending MG-2069:pending MG-622:pass MG-671:pass		
+RP-519	covered	waiting		MG-350:pass MG-2459:pass MG-2460:pending MG-351:pass MG-2181:pass MG-565:pass		
+RP-520	covered	waiting		MG-2273:pending MG-2728:pending MG-2237:pending MG-2525:pending MG-2004:pending MG-2609:pass		
+RP-521	covered	waiting		MG-2461:pending		
+RP-522	needs-engineering	waiting	MG-4003:pending MG-4004:pending MG-4005:pending	MG-3920:pending		
+RP-523	covered	waiting		MG-1229:pending MG-1916:pending MG-1090:pending MG-1392:pending MG-3480:pending		
+RP-524	needs-engineering	waiting	MG-4000:pending	MG-1225:pass MG-1532:pass MG-2120:pass MG-1637:pass MG-1247:pass MG-2332:pending	MG-3522:pass	
+RP-525	covered	waiting		MG-1343:pending MG-1367:pending MG-1361:pending MG-779:pending MG-1364:pending MG-2624:pending		
+RP-526	needs-engineering	waiting		MG-3449:pass MG-1306:pending		
+RP-527	covered	waiting		MG-1361:pending MG-1354:pending MG-1228:pending MG-2237:pending MG-1366:pending		
+RP-529	needs-engineering	waiting		MG-286:pass MG-1374:pending MG-1153:pending MG-3515:pending		
+RP-533	needs-engineering	waiting		MG-2625:pending MG-2049:pending MG-1889:pending MG-2043:pending		MG-2746:pending
+RP-534	needs-engineering	waiting	MG-3964:pending	MG-3831:pass MG-2292:pending		MG-4041:pending
+RP-535	needs-engineering	waiting		MG-1466:pending MG-2047:pending MG-2636:pending MG-2637:pending MG-2030:pending	MG-3963:pending	
+RP-536	needs-engineering	waiting		MG-3027:pending MG-2640:pending		
+RP-537	covered	waiting		MG-2023:pending MG-2031:pending MG-2746:pending MG-3833:pass MG-894:pass MG-3756:pass		
+RP-538	covered	waiting		MG-2290:pending MG-2157:pending MG-2625:pending MG-1881:pending MG-661:pass		MG-2746:pending
+RP-540	covered	waiting		MG-1242:pass MG-3807:pass MG-1721:pending MG-2155:pending MG-2634:pending MG-2154:pending MG-3808:pass MG-1241:pass		
+RP-548	covered	waiting		MG-2113:pending MG-3920:pending MG-1266:pass MG-1267:pass MG-1268:pass MG-1269:pass		
+RP-551	covered	waiting		MG-1228:pending MG-2237:pending MG-1782:pending MG-2109:pending MG-1329:pending		MG-3528:pass
+RP-553	needs-engineering	waiting		MG-2109:pending MG-2717:pending MG-1769:pending MG-2595:pending MG-1255:pass	MG-3966:pending	
+RP-558	covered	waiting		MG-3866:pending		
+RP-563	covered	waiting		MG-2016:pending MG-2015:pending MG-2017:pending MG-2019:pending		
+RP-569	covered	waiting		MG-2612:pending MG-2701:pending		
+RP-571	needs-engineering	waiting	MG-3965:pending	MG-1234:pass	MG-3964:pending	
+RP-573	covered	waiting	MG-2711:pending MG-3027:pending	MG-2640:pending		
+RP-574	covered	waiting	MG-2031:pending	MG-2640:pending MG-2028:pending		
+RP-575	covered	waiting		MG-1263:pass MG-2616:pending MG-2617:pending MG-2746:pending MG-653:pass		
+RP-576	covered	waiting		MG-1890:pending MG-2694:pending MG-2297:pending MG-1869:pending MG-3743:pass MG-1424:pass		
+RP-577	needs-engineering	waiting		MG-1258:pass MG-621:pass MG-1271:pass MG-3436:pass MG-1254:pending MG-2128:pass	MG-3971:pending	
+RP-580	covered	waiting		MG-1880:pass MG-2270:pending MG-3880:pending		
+RP-593	needs-engineering	waiting	MG-3996:pending	MG-3939:pending MG-2979:pending		
+RP-594	needs-engineering	waiting		MG-833:pass MG-2237:pending MG-1361:pending MG-1814:pass		
+RP-596	needs-engineering	waiting		MG-1154:pending MG-2539:pending		
+RP-597	needs-engineering	waiting		MG-341:pass MG-372:pass MG-2538:pass MG-2119:pending	MG-3524:pass	
+RP-598	needs-engineering	waiting		MG-1631:pass MG-2519:pass MG-370:pass MG-494:pass MG-2788:pass MG-1096:pending MG-1595:pending MG-2563:pending		
+RP-599	covered	waiting		MG-2140:pending MG-1231:pass MG-2127:pending		
+RP-600	covered	waiting		MG-2612:pending		
+RP-602	needs-engineering	waiting		MG-1248:pass	MG-3976:pending	
+RP-605	needs-engineering	waiting	MG-3951:pending	MG-2616:pending MG-3332:pending		MG-2746:pending
+RP-609	needs-engineering	waiting		MG-3875:pending MG-2292:pending	MG-3970:pending	
+RP-611	needs-engineering	waiting		MG-1243:pass MG-1244:pass MG-1721:pending MG-2155:pending		
+RP-612	covered	waiting		MG-3048:pass MG-3031:pass MG-3059:pending MG-2525:pending MG-1637:pass MG-3522:pass MG-3701:pass MG-378:pass		
+RP-613	needs-engineering	waiting		MG-1235:pending MG-1994:pending		
+RP-616	covered	waiting		MG-3051:pending MG-2168:pending MG-2183:pending MG-2803:pending MG-3687:pass MG-3748:pass		
+RP-617	covered	waiting		MG-2661:pending MG-2595:pending		
+RP-618	needs-engineering	waiting		MG-3928:pending	MG-3955:pending MG-3982:pending	
+RP-620	covered	waiting	MG-3889:pending MG-2792:pending	MG-2717:pending MG-3492:pending MG-1254:pending		
+RP-621	covered	waiting		MG-2042:pending MG-2049:pending MG-3380:pending MG-2165:pending MG-2710:pending MG-753:pass		
+RP-622	needs-engineering	waiting		MG-2062:pending	MG-3972:pending	
+RP-623	covered	waiting		MG-2113:pending MG-1229:pending MG-1916:pending MG-3917:pending MG-3918:pending		
+RP-624	covered	waiting		MG-2461:pending MG-1639:pending MG-3011:pending MG-2572:pending MG-380:pass		
+RP-626	covered	waiting		MG-3832:pass MG-1979:pending MG-1920:pending		
+RP-631	needs-engineering	waiting		MG-2182:pending	MG-3954:pending	
+RP-632	covered	waiting		MG-1949:pending MG-1229:pending MG-1916:pending		
+RP-633	covered	waiting		MG-2551:pending MG-2572:pending MG-2456:pending MG-2273:pending MG-2460:pending MG-2181:pass MG-1834:pass		
+RP-635	covered	waiting		MG-2229:pending MG-2984:pass MG-1366:pending MG-2871:pending MG-1779:pending MG-2237:pending		
+RP-637	covered	waiting		MG-2625:pending MG-1902:pending MG-1105:pending		
+RP-639	needs-engineering	waiting		MG-3046:pass MG-1885:pending MG-3027:pending MG-2055:pending MG-2042:pending		
+RP-644	covered	waiting		MG-3832:pass MG-1920:pending		
+RP-652	covered	waiting	MG-1966:pending	MG-3862:pending		
+RP-654	covered	waiting		MG-3912:pass MG-3930:pass MG-3866:pending MG-2649:pending MG-1352:pending MG-1370:pending MG-1134:pending MG-772:pending		
+RP-655	needs-engineering	waiting		MG-1886:pending MG-1880:pass MG-1891:pending MG-2068:pending	MG-3976:pending	
+RP-656	covered	waiting	MG-2733:pending			
+RP-657	covered	waiting		MG-1254:pending MG-2719:pass MG-3868:pending MG-1883:pending MG-3972:pending		
+RP-658	needs-engineering	waiting	MG-2128:pass MG-1869:pending		MG-3971:pending	
+RP-663	needs-engineering	waiting		MG-1959:pass MG-2642:pending MG-1396:pass	MG-3949:pending MG-3960:pending	
+RP-665	needs-engineering	waiting	MG-3967:pending	MG-813:pending		
+RP-670	covered	waiting		MG-2290:pending MG-3496:pending MG-2078:pending MG-2041:pending		
+RP-672	needs-engineering	all passed		MG-3525:pass		
+RP-678	needs-engineering	waiting		MG-2996:pending	MG-3949:pending MG-3958:pending MG-3959:pending	
+RP-680	covered	waiting		MG-1533:pass MG-3296:pending MG-3096:pending MG-3097:pending		
+RP-681	needs-engineering	waiting	MG-3991:pending MG-3993:pending	MG-1227:pending		
+RP-682	covered	waiting		MG-1270:pass MG-1886:pending MG-1072:pass MG-1073:pass MG-3806:pass		
+RP-697	covered	waiting		MG-2759:pending MG-2084:pass		
+RP-710	covered	waiting		MG-3136:pending		
+RP-713	needs-engineering	waiting	MG-3962:pending MG-1105:pending	MG-3527:pass MG-2065:pending MG-2063:pass MG-3831:pass		
+RP-714	covered	waiting		MG-2043:pending MG-2052:pending MG-2078:pending MG-2061:pending MG-2039:pass		
+RP-715	covered	waiting		MG-2110:pending MG-1798:pending MG-2108:pending MG-2093:pending MG-1782:pending MG-1769:pending MG-2103:pending MG-1335:pending MG-2092:pass MG-1325:pass MG-3800:pass		
+RP-716	covered	waiting		MG-2103:pending MG-2093:pending MG-2110:pending MG-1905:pending MG-2099:pending MG-1782:pending	MG-3526:pass	
+RP-718	covered	waiting		MG-2141:pending MG-2101:pending MG-2009:pass MG-1139:pass MG-1282:pass		
+RP-720	needs-engineering	waiting		MG-1979:pending		
+RP-721	covered	waiting		MG-2148:pending MG-1959:pass MG-3763:pass MG-3743:pass		
+RP-722	covered	waiting		MG-1890:pending MG-1869:pending MG-2625:pending MG-2047:pending MG-2604:pending MG-2290:pending MG-2270:pending MG-2694:pending		
+RP-724	covered	waiting	MG-1588:pending			
+RP-726	covered	waiting		MG-3242:pending MG-1759:pending MG-1115:pass		
+RP-728	covered	waiting		MG-1884:pending MG-1885:pending MG-2637:pending MG-1234:pass MG-2024:pass MG-1409:pass MG-1400:pass	MG-3964:pending	
+RP-730	covered	waiting		MG-2711:pending MG-2027:pending		
+RP-731	covered	waiting	MG-1980:pending	MG-1961:pass MG-2111:pending MG-2105:pending MG-750:pass MG-1255:pass		
+RP-733	needs-engineering	waiting	MG-3948:pending	MG-3329:pass MG-1402:pending MG-1405:pass MG-1843:pending	MG-3952:pending	
+RP-734	covered	waiting		MG-1528:pass MG-1751:pending MG-2179:pending MG-1301:pending MG-1661:pending MG-1750:pending MG-1786:pending MG-2246:pass MG-1520:pass MG-1642:pending MG-1703:pending MG-2446:pass MG-1725:pass		
+RP-736	covered	waiting	MG-2016:pending	MG-2015:pending MG-3889:pending MG-2182:pending		
+RP-740	needs-engineering	waiting		MG-1361:pending	MG-3529:pass	
+RP-742	needs-engineering	waiting	MG-3997:pending	MG-2187:pending MG-2525:pending MG-2727:pending MG-2273:pending MG-1617:pending MG-1939:pending		MG-4112:pending MG-3998:pending MG-4146:pending
+RP-744	covered	waiting		MG-1721:pending MG-2155:pending MG-2634:pending		
+RP-746	covered	waiting		MG-2460:pending MG-2461:pending MG-1838:pending MG-2181:pass		
+RP-748	covered	waiting		MG-3711:pending MG-3923:pending		
+RP-749	needs-engineering	waiting	MG-1883:pending	MG-2128:pass MG-1649:pass MG-2047:pending	MG-3970:pending	
+RP-750	covered	waiting		MG-2068:pending MG-1880:pass MG-1994:pending		
+RP-752	covered	waiting		MG-1351:pending MG-1769:pending MG-2677:pending		
+RP-753	needs-engineering	waiting		MG-1140:pending	MG-3979:pending	
+RP-759	covered	waiting		MG-3840:pass MG-3531:pass MG-3860:pending MG-3861:blocked MG-2199:pending MG-1355:pending		
+RP-765	covered	waiting		MG-2094:pending		
+RP-769	covered	waiting		MG-2061:pending MG-3041:pending MG-2401:pending MG-1272:pass		
+RP-770	needs-engineering	waiting		MG-2138:pass MG-2401:pending	MG-3981:pending	
+RP-771	needs-engineering	waiting		MG-1265:pass	MG-3981:pending	
