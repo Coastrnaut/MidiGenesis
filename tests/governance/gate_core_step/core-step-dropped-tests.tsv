@@ -1188,6 +1188,10 @@ cli.unknown_option	same test, same sources, runs in test-release	yes
 cli.usage_exit_code	same test, same sources, runs in test-release	yes
 cli.validate_generated	same test, same sources, runs in test-release	yes
 cli.write_noop_overlap	same test, same sources, runs in test-release	yes
+composer.brief_genre_accepted	same test, same sources, runs in test-release	yes
+composer.brief_genre_one_list	same test, same sources, runs in test-release	yes
+composer.brief_genre_planted	same test, same sources, runs in test-release	yes
+composer.brief_genre_unknown	same test, same sources, runs in test-release	yes
 daw.calibration_evidence	same test, same sources, runs in test-release	yes
 daw.calibration_selftest	same test, same sources, runs in test-release	yes
 daw.edit_delta	same test, same sources, runs in test-release	yes

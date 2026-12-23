@@ -921,6 +921,17 @@ set_tests_properties(ai.prompt_whole_words ai.prompt_readback_same_words ai.prom
                      ai.prompt_meter_note_words ai.prompt_meter_readers_agree ai.prompt_meter_replay ai.prompt_spoken_tempo
                      ai.prompt_refusals ai.prompt_tempo_corrections ai.prompt_tempo_readers_agree ai.prompt_tempo_replay
                      PROPERTIES PASS_REGULAR_EXPRESSION "prompt_words_check: OK" TIMEOUT 300)
+# MG-4135: the genre field of a brief accepts every style of the program's list; the planted mode proves each planted
+# fault is caught.
+mg_test_program(mg_core_tests brief_genre_check core_standalone/brief_genre_check.cpp)
+target_link_libraries(brief_genre_check PRIVATE mg_core)
+mg_apply_flags(brief_genre_check)
+add_test(NAME composer.brief_genre_accepted COMMAND mg_core_tests brief_genre_check accepted)
+add_test(NAME composer.brief_genre_unknown COMMAND mg_core_tests brief_genre_check unknown)
+add_test(NAME composer.brief_genre_one_list COMMAND mg_core_tests brief_genre_check one-list)
+add_test(NAME composer.brief_genre_planted COMMAND mg_core_tests brief_genre_check planted)
+set_tests_properties(composer.brief_genre_accepted composer.brief_genre_unknown composer.brief_genre_one_list composer.brief_genre_planted
+                     PROPERTIES PASS_REGULAR_EXPRESSION "brief_genre_check: OK" TIMEOUT 300)
 # MG-3841: hand-worked calibration examples for the derived and neutral analysis profiles, with a planted weight change.
 mg_test_program(mg_core_tests profile_calibration_examples_check core_standalone/profile_calibration_examples_check.cpp)
 target_link_libraries(profile_calibration_examples_check PRIVATE mg_core)
