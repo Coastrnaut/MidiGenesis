@@ -652,8 +652,8 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             }
             write(stream, lines);
             const QStringList planned = {"--arm", p + "/arm.json", "--pool", p + "/pool.json", "--run", folder};
-            const Out plan = run(ws, QStringList{"factory", "plan"} + planned);
-            (void)run(ws, {"factory", "consent", "--run", folder, "--plan-sha256", planSha(plan.out)});
+            const Out planOut = run(ws, QStringList{"factory", "plan"} + planned);
+            (void)run(ws, {"factory", "consent", "--run", folder, "--plan-sha256", planSha(planOut.out)});
             (void)run(ws, {"factory", "usage", "--run", folder, "--five-hour", "10", "--weekly", "20"});
             const Out sent = run(ws, QStringList{"factory", "run"} + planned + QStringList{"--fake-claude", fake}, "factory_one_reply.jsonl", {}, {},
                                  {"FAKE_CLAUDE_FIXTURE=" + stream});
@@ -716,12 +716,12 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
                   "another sha256 accepts nothing");
             const Out yes = run(cli, accept + QStringList{"--author", "Person", "--joined-sha256", joinedSha});
             const QString second = folder + "/songs/002";
-            const Out again = run(cli, {"factory", "record", "from-cell", "--run", folder, "--cell", "1", "--song", second});
+            const Out accepted = run(cli, {"factory", "record", "from-cell", "--run", folder, "--cell", "1", "--song", second});
             const QJsonObject text = QJsonDocument::fromJson(read(second + "/record.json")).object().value("from_cell").toObject().value("text").toObject();
             const QString want = QStringLiteral("joined at line %1 of joined.txt, accepted by Person").arg(chart.left(c.cut).count('\n') + 1);
-            check(yes.code == 0 && again.code == 0 && text.value("accepted_by").toString() == "Person" && text.value("sha256").toString() == joinedSha &&
-                      text.value("warnings").toArray().at(0).toString() == want && again.err.contains(want) && !again.err.contains("not yet accepted"),
-                  "an accepted join at a line end names the person at the import: " + (yes.err + again.err).toStdString());
+            check(yes.code == 0 && accepted.code == 0 && text.value("accepted_by").toString() == "Person" && text.value("sha256").toString() == joinedSha &&
+                      text.value("warnings").toArray().at(0).toString() == want && accepted.err.contains(want) && !accepted.err.contains("not yet accepted"),
+                  "an accepted join at a line end names the person at the import: " + (yes.err + accepted.err).toStdString());
             check(read(folder + "/cells/001/attempt-1/record.json") == untouched, "the acceptance leaves the attempt's record as it was");
         }
     }
