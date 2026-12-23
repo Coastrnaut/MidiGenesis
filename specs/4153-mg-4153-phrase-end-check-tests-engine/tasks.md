@@ -39,3 +39,11 @@ T001 -> T002 -> T003 -> US1 (T004, T005) and US2 (T006, T007) -> T008 -> T009. A
 
 US1 is the fault's fix (the engine is read, not the compiled notes); US2 proves the check sees an ignoring engine.
 Both P1, landed together.
+
+## Phase 5: Lead ruling 2026-12-22 (research read, round 2)
+
+- [X] T010 [US3] Spec: which engines (the eight with a phrase-end rule; call_response, antecedent_consequent and question_answer close by their own form), the target rule per cadence type, US3, FR-007, FR-008, SC-004, SC-005 in specs/4153-mg-4153-phrase-end-check-tests-engine/spec.md
+- [X] T011 [US3] Case `half` in tests/core_standalone/phrase_end_engine_check.cpp: plan `I | IV | I | V; CADENCE HALF`, expected targets {G, D} from the rule (and the handed-over targets must equal them); planted engine mg4153_tonic (real engine, then the latest note of each cadence chord moved to the nearest C and held) reported at 4 of 4 ends per seed
+- [X] T012 [US3] Case `lastbar` in tests/core_standalone/phrase_end_engine_check.cpp: plan `I | IV | I | V I; CADENCE AUTHENTIC`; 8 x 5 close 4 of 4; at least one end closed only by the lengthening of src/generators/phrase_architecture.cpp:546 (planted: the closed note read with the engine's own duration)
+- [X] T013 Register `half` and `lastbar` in the core.mg4153_phrase_end_engine foreach in tests/generators/CMakeLists.txt
+- [ ] T014 Build and run with T009 (`-R "mg4153|r8_441"`)

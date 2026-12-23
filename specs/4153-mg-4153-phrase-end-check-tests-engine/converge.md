@@ -20,7 +20,18 @@ tests/core_standalone/phrase_end_engine_check.cpp.
 | Analysis U1 (target list) | notClosed reads the targets the compiler hands over (cadenceTargets: the tonic for authentic) | :98 |
 | Analysis U2 (compiled reading) | restated in ignoring, not linked | :196-201 |
 
+Lead ruling 2026-12-22 (research read, round 2): added rows.
+
+| Item | Code | Assertion |
+|---|---|---|
+| Which engines (spec ruling) | kEngines (8) | all cases loop over the 8 |
+| Target rule, not program output | Harmony targets (kAuthentic {C}, kHalf {G, D}, kHalfBar {C}); notClosed uses them | readDirect: handed-over targets equal the rule's set |
+| FR-007, SC-004 half cadence | half() | closesAll(kHalf); planted tonic engine 0 of 4 closed per seed |
+| FR-008, SC-005 last bar not filled | lastbar() | closesAll(kHalfBar); lengthened >= 1 (planted: line 546 deleted) |
+
 Open points:
 - Nothing is built or run. If an engine fails `direct` at the build (for example elision or truncation with no note in a
   cadence chord), that is an engine fault for the lead (spec clarification); the check is not loosened.
-- Outcome: converged by reading; no convergence tasks appended. T009 stays open.
+- lastbar relies on at least one engine leaving its last note short of the phrase end in a half-bar cadence chord; if
+  the build shows 0, the plan is changed (not the threshold) and reported.
+- Outcome: converged by reading; no convergence tasks appended. T009 and T014 stay open.

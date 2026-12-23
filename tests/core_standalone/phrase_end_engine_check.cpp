@@ -7,11 +7,21 @@
 //   planted:  the same inputs with the phrase ends removed (the rule switched off): each engine misses at least one of its
 //             20 ends (SC-002);
 //   ignoring: an engine told the ends that plays the same notes everywhere is reported by the direct reading, while its
-//             compiled notes close at the ends, which is the compiler's closing (SC-003, the compiled case).
+//             compiled notes close at the ends, which is the compiler's closing (SC-003, the compiled case);
+//   half:     a half cadence (I | IV | I | V), whose targets are G and D, not the tonic: 8 engines x 5 seeds close at 4 of 4
+//             ends; planted: an engine that always ends on the tonic is reported at every end (SC-004);
+//   lastbar:  the cadence chord fills only the second half of the phrase's last bar (I | IV | I | V I): 8 engines x 5 seeds
+//             close at 4 of 4 ends, and at least one end is closed only because the rule holds the note to the end
+//             (phrase_architecture.cpp:546); planted: that line deleted, read as the duration without it (SC-005).
+// The targets come from the spec's rule (specs/4153-.../spec.md, Key Entities), not from the program: an authentic
+// cadence targets the root of the cadence chord, a half cadence its root and fifth; the targets the compiler hands over
+// must be the same set.
 // Spec: specs/4153-mg-4153-phrase-end-check-tests-engine. No product code changes; offline, no provider.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <string>
 #include <vector>
@@ -37,9 +47,18 @@ const char* kEngines[] = {"phrase_sentence",          "phrase_contrasting_period
                           "phrase_elision",           "phrase_truncation"};
 constexpr std::uint64_t kSeeds[] = {1, 2, 3, 4, 5};
 
+// A harmony line and the targets the spec's rule gives its phrase end, in C major.
+struct Harmony {
+    const char* line;
+    std::vector<int> targets;
+};
+const Harmony kAuthentic = {"I | IV | V | I; CADENCE AUTHENTIC", {0}};    // root of I: C
+const Harmony kHalf = {"I | IV | I | V; CADENCE HALF", {7, 2}};           // root and fifth of V: G, D
+const Harmony kHalfBar = {"I | IV | I | V I; CADENCE AUTHENTIC", {0}};    // I on beats 3-4 of the last bar: C
+
 // MG-2714's plan: two sections of eight bars in C major with one lead; the harmony repeats with a cadence every 4 bars.
-std::string plan(const std::string& engine) {
-    return "MGL 1\nKEY C_MAJOR\nTEMPO 100\nSECTION A 8 BARS\nSECTION B 8 BARS\nHARMONY { I | IV | V | I; CADENCE AUTHENTIC }\n"
+std::string plan(const std::string& engine, const Harmony& h = kAuthentic) {
+    return "MGL 1\nKEY C_MAJOR\nTEMPO 100\nSECTION A 8 BARS\nSECTION B 8 BARS\nHARMONY { " + std::string(h.line) + " }\n"
            "TRACK LEAD { ENGINE " + engine + "; ROLE LEAD; REGISTER G3..C6 }\n";
 }
 
@@ -73,14 +92,14 @@ gen::GeneratorRegistry withEngine(const std::string& id, const std::string& like
 
 // The inputs the compiler hands `engine` for one seed, one per section (by section index), recorded through a wrapper
 // that runs the real engine.
-std::map<int, gen::StrategyInput> recordedInputs(const std::string& engine, std::uint64_t seed) {
+std::map<int, gen::StrategyInput> recordedInputs(const std::string& engine, std::uint64_t seed, const Harmony& h = kAuthentic) {
     std::map<int, gen::StrategyInput> seen;
     const auto& builtin = gen::GeneratorRegistry::builtin();
     const auto reg = withEngine("mg4153_" + engine, engine, [&](const gen::StrategyInput& in, RandomStream& rng) -> Result<std::vector<Note>> {
         seen[in.form.sectionIndex] = in;
         return builtin.run(engine, in, rng, false);
     });
-    compileLead(plan("mg4153_" + engine), seed, reg);
+    compileLead(plan("mg4153_" + engine, h), seed, reg);
     return seen;
 }
 
@@ -93,13 +112,13 @@ const Note* lastIn(const std::vector<Note>& notes, Tick from, Tick to) {
 }
 
 // Closed end (spec §Key Entities): the latest note starting in the cadence chord has one of the end's target pitch
-// classes (the list the compiler hands over; an octave move keeps the pitch class) and sounds until the end. Empty
-// string when closed, else the reason.
-std::string notClosed(const std::vector<Note>& notes, const gen::CadenceCue& cue) {
+// classes (the spec's rule; an octave move keeps the pitch class) and sounds until the end. Empty string when closed,
+// else the reason.
+std::string notClosed(const std::vector<Note>& notes, const gen::CadenceCue& cue, const std::vector<int>& targets) {
     const Note* n = lastIn(notes, cue.start, cue.end);
     if (!n) return "no note in the cadence chord";
     bool target = false;
-    for (int t : cue.targets) target = target || n->pitch % 12 == t;
+    for (int t : targets) target = target || n->pitch % 12 == t;
     if (!target) return "pitch class " + std::to_string(n->pitch % 12) + " is not a target";
     if (n->end() < cue.end) return "ends at " + std::to_string(n->end()) + ", not at " + std::to_string(cue.end);
     return {};
@@ -113,7 +132,7 @@ struct Count {
 // Runs `engine` directly through the registry on each recorded input (optionally with the phrase ends removed) and reads
 // every declared end of the recorded input.
 Count readDirect(const gen::GeneratorRegistry& reg, const std::string& engine, std::uint64_t seed,
-                 const std::map<int, gen::StrategyInput>& inputs, bool removeEnds) {
+                 const std::map<int, gen::StrategyInput>& inputs, bool removeEnds, const Harmony& h = kAuthentic) {
     Count c;
     for (const auto& [section, recorded] : inputs) {
         gen::StrategyInput in = recorded;
@@ -123,7 +142,13 @@ Count readDirect(const gen::GeneratorRegistry& reg, const std::string& engine, s
         if (!out.ok()) continue;
         for (const auto& cue : recorded.form.cadences) {
             ++c.ends;
-            const std::string why = notClosed(out.value(), cue);
+            std::vector<int> handed = cue.targets;
+            std::sort(handed.begin(), handed.end());
+            std::vector<int> want = h.targets;
+            std::sort(want.begin(), want.end());
+            expect(handed == want, engine + " seed " + std::to_string(seed) + " end " + std::to_string(cue.end) +
+                                       ": the compiler hands targets other than the spec's rule gives");
+            const std::string why = notClosed(out.value(), cue, h.targets);
             if (why.empty()) ++c.closed;
             else c.misses.push_back(engine + " seed " + std::to_string(seed) + " section " + std::to_string(section) + " end " +
                                     std::to_string(cue.end) + ": " + why);
@@ -132,20 +157,23 @@ Count readDirect(const gen::GeneratorRegistry& reg, const std::string& engine, s
     return c;
 }
 
-void direct() {
+// Every engine and seed closes at 4 of 4 ends of the plan with harmony `h`.
+void closesAll(const Harmony& h) {
     for (const char* engine : kEngines)
         for (std::uint64_t seed : kSeeds) {
-            const auto inputs = recordedInputs(engine, seed);
+            const auto inputs = recordedInputs(engine, seed, h);
             expect(inputs.size() == 2, std::string(engine) + ": the compiler did not hand over both sections");
             int told = 0;
             for (const auto& [s, in] : inputs) told += static_cast<int>(in.form.cadences.size());
             expect(told == 4, std::string(engine) + " seed " + std::to_string(seed) + ": " + std::to_string(told) + " phrase ends told, not 4");
-            const Count c = readDirect(gen::GeneratorRegistry::builtin(), engine, seed, inputs, false);
+            const Count c = readDirect(gen::GeneratorRegistry::builtin(), engine, seed, inputs, false, h);
             expect(c.ends == 4 && c.closed == 4, std::string(engine) + " seed " + std::to_string(seed) + ": " + std::to_string(c.closed) +
                                                      " of " + std::to_string(c.ends) + " ends closed");
             for (const auto& m : c.misses) std::printf("  not closed: %s\n", m.c_str());
         }
 }
+
+void direct() { closesAll(kAuthentic); }
 
 void planted() {
     for (const char* engine : kEngines) {
@@ -201,6 +229,73 @@ void ignoring() {
     expect(compiledClosed == 4, "compiled case: " + std::to_string(compiledClosed) +
                                     " of 4 ends close in the compiled notes; the compiler's closing is no longer what MG-2714 reads");
 }
+
+// SC-004: a half cadence targets G and D. The real engines close there; an engine that always ends on the tonic (the real
+// engine, then its latest note in each cadence chord moved to the nearest C in the register and held) is reported.
+void half() {
+    closesAll(kHalf);
+    const auto& builtin = gen::GeneratorRegistry::builtin();
+    for (std::uint64_t seed : kSeeds) {
+        std::map<int, gen::StrategyInput> seen;
+        const auto reg = withEngine("mg4153_tonic", "phrase_sentence", [&](const gen::StrategyInput& in, RandomStream& rng) -> Result<std::vector<Note>> {
+            seen[in.form.sectionIndex] = in;
+            auto out = builtin.run("phrase_sentence", in, rng, false);
+            if (!out.ok()) return out;
+            auto notes = out.value();
+            for (const auto& cue : in.form.cadences) {
+                Note* last = nullptr;
+                for (auto& n : notes)
+                    if (n.start >= cue.start && n.start < cue.end && (!last || n.start > last->start || (n.start == last->start && n.pitch > last->pitch))) last = &n;
+                if (!last) continue;
+                int best = -1;
+                for (int q = in.low; q <= in.high; ++q)
+                    if (q % 12 == 0 && (best < 0 || std::abs(q - last->pitch) < std::abs(best - last->pitch))) best = q;
+                if (best >= 0) last->pitch = best;
+                if (last->end() < cue.end) last->duration = cue.end - last->start;
+            }
+            return notes;
+        });
+        compileLead(plan("mg4153_tonic", kHalf), seed, reg);
+        const Count c = readDirect(reg, "mg4153_tonic", seed, seen, false, kHalf);
+        expect(c.ends == 4 && c.closed == 0, "planted tonic engine seed " + std::to_string(seed) + ": " + std::to_string(c.closed) +
+                                                 " of " + std::to_string(c.ends) + " ends read as closed at a half cadence");
+    }
+}
+
+// SC-005: the cadence chord fills only the second half of the last bar. Every engine closes; and at least one end of the
+// 160 is closed only by the rule's lengthening: run with the phrase ends removed (the engine's own note, before the rule),
+// the same note ends before the phrase end. With phrase_architecture.cpp:546 deleted that note keeps that duration, so
+// the end would read as not closed: the planted fault.
+void lastbar() {
+    closesAll(kHalfBar);
+    int lengthened = 0;
+    for (const char* engine : kEngines) {
+        int mine = 0;
+        for (std::uint64_t seed : kSeeds) {
+            const auto inputs = recordedInputs(engine, seed, kHalfBar);
+            for (const auto& [section, recorded] : inputs) {
+                auto on = gen::GeneratorRegistry::builtin().run(engine, recorded, RandomStream(seed));
+                gen::StrategyInput bare = recorded;
+                bare.form.cadences.clear();
+                auto off = gen::GeneratorRegistry::builtin().run(engine, bare, RandomStream(seed));
+                if (!on.ok() || !off.ok()) continue;
+                for (const auto& cue : recorded.form.cadences) {
+                    const Note* a = lastIn(on.value(), cue.start, cue.end);
+                    const Note* b = lastIn(off.value(), cue.start, cue.end);
+                    if (!a || !b) continue;
+                    expect(a->start == b->start, std::string(engine) + ": the rule picked another note than the engine played");
+                    // Planted: line 546 deleted = the closed note with the engine's own duration.
+                    Note planted = *a;
+                    planted.duration = b->duration;
+                    if (a->end() >= cue.end && planted.end() < cue.end) ++mine;
+                }
+            }
+        }
+        std::printf("  %s: %d end(s) closed only by the lengthening\n", engine, mine);
+        lengthened += mine;
+    }
+    expect(lengthened >= 1, "no end needs the lengthening, so deleting phrase_architecture.cpp:546 would not be caught");
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(phrase_end_engine_check, int argc, char** argv) {
@@ -208,6 +303,8 @@ MG_TEST_MAIN_ARGS(phrase_end_engine_check, int argc, char** argv) {
     if (name == "direct") direct();
     else if (name == "planted") planted();
     else if (name == "ignoring") ignoring();
+    else if (name == "half") half();
+    else if (name == "lastbar") lastbar();
     else {
         std::printf("unknown case %s\n", name.c_str());
         return 1;

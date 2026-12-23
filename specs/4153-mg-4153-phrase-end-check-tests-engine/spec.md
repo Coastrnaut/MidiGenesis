@@ -29,6 +29,10 @@ Autonomous run: recommended, reversible defaults.
 - Q: When is the rule "switched off" in the planted run? → A: The recorded facts are reused with the phrase ends
   removed, so the engine runs exactly as without its rule.
 
+**Which engines** (lead ruling 2026-12-22, on research's advice, C:/GIT/MidiGenesis-tmp/rechecks/round2-read-research.md):
+"each phrase engine" means the eight engines that have a rule for declared phrase ends; `call_response`,
+`antecedent_consequent` and `question_answer` close by their own form, and the compiler closes the finished song.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each phrase engine closes at the declared ends by itself (Priority: P1)
@@ -68,6 +72,23 @@ A maintainer wants the check to report an engine that is told the phrase ends an
    notes are read as MG-2714 reads them, **Then** they close at the ends: the compiler closes the phrase even when the
    engine ignores the ends.
 
+### User Story 3 - A phrase end whose target is not the tonic, and a last bar the cadence chord does not fill (Priority: P1)
+
+A maintainer wants the check to see an engine that always ends on the tonic, and to see the rule that holds the last note
+to the end.
+
+**Acceptance Scenarios**:
+
+1. **Given** the plan with `I | IV | I | V; CADENCE HALF` (targets G and D by the rule), **When** each of the 8 engines is
+   run directly for 5 seeds, **Then** it closes at 4 of 4 ends.
+2. **Given** a planted engine that always ends each phrase on the tonic (held to the end), **When** the direct check
+   reads it on that plan, **Then** it reports 4 of 4 ends not closed, for each of 5 seeds.
+3. **Given** the plan with `I | IV | I | V I; CADENCE AUTHENTIC` (the cadence chord fills only the second half of the
+   phrase's last bar), **When** each engine is run directly for 5 seeds, **Then** it closes at 4 of 4 ends, and at least
+   one end is closed only because the rule holds the note to the end.
+4. **Given** that lengthening deleted (planted: the closed note read with the duration the engine gave it),
+   **When** read, **Then** at least one end is not closed.
+
 ### Edge Cases
 
 - A declared end where the engine plays no note in the cadence chord counts as not closed and is named.
@@ -90,14 +111,19 @@ A maintainer wants the check to report an engine that is told the phrase ends an
 - **FR-005**: One compiled case MUST stay beside the direct check and show that the compiled notes of the ignoring
   engine close at the ends.
 - **FR-006**: No engine, compiler step or musical output changes; MG-2714's tests stay as they are.
+- **FR-007**: The check MUST cover a half cadence (targets G and D) and report an engine that always ends on the tonic.
+- **FR-008**: The check MUST cover a phrase whose cadence chord does not fill the last bar, with at least one end that
+  closes only because the note is held to the end, so deleting that lengthening is caught.
 
 ### Key Entities
 
 - **Engine facts**: everything the compiler hands an engine for one section, recorded as it is handed over: the
   section's first bar and length, its place in the form, the register, the chords and the declared phrase ends.
 - **Phrase end**: a declared cadence, with its cadence chord (from the start of the cadence's last chord to the end of
-  the phrase) and its target notes, the pitch classes the compiler hands over with the end (for an authentic cadence
-  the tonic: C in C major).
+  the phrase) and its target notes. Rule: an authentic cadence targets the root of its cadence chord (C in C major,
+  chord I); a half cadence targets the root and the fifth of its cadence chord (G and D in C major, chord V). The
+  targets the compiler hands over must be this set; the check takes the expected notes from this rule, not from the
+  program's output.
 - **Closed end**: a phrase end where the latest engine note starting in the cadence chord has a target pitch class and
   sounds until the end of the phrase.
 
@@ -108,6 +134,10 @@ A maintainer wants the check to report an engine that is told the phrase ends an
   closed.
 - **SC-003**: 1 of 1 engine that ignores the phrase ends is reported by the direct check, while its compiled notes close
   at the ends.
+- **SC-004**: half cadence: 8 of 8 engines close at 4 of 4 ends for 5 of 5 seeds; the planted tonic engine has 0 of 4
+  ends closed for 5 of 5 seeds.
+- **SC-005**: half-bar cadence chord: 8 of 8 engines close at 4 of 4 ends for 5 of 5 seeds; at least 1 of the 160 ends
+  needs the lengthening (and is read as not closed without it).
 - **SC-004**: 0 product files change.
 
 ## Assumptions
