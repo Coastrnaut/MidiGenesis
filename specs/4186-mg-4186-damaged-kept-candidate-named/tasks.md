@@ -38,3 +38,8 @@ MVP: T001-T006.
 
 - [X] T012 Test `midigenesis_ws candidates DIR --branch B --json` on a song whose damaged record is on a second branch: only that branch's candidates and damaged entries are listed, exit 0, in tests/cli/ws_provider/test_mg4186_candidates_cli.cpp per FR-007 (partial: only the default branch is tested) (done 2026-12-23: slot branchScoped passes in C:/GIT/MidiGenesis-tmp/spec6-logs/studio-faults-2/sf2-verbose.log; the old-stop plant fails it, C:/GIT/MidiGenesis-tmp/spec6-logs/studio-faults-2/sf2-plant3.log)
 - [X] T013 Test that a failure to read the store as a whole (not one record) still fails CandidateFlow::open and `midigenesis_ws candidates` with its code and exit value, in tests/core_standalone/damaged_candidate_check.cpp and the command-line test, per FR-008 (missing: no test) (done 2026-12-23: core storeWideFailure (damaged_candidate_check: OK) and slot storeUnreadable pass in C:/GIT/MidiGenesis-tmp/spec6-logs/studio-faults-2/sf2-verbose.log)
+
+## Phase 7: Reader W (2026-12-23, rechecks/read-w-studio.md)
+
+- [ ] T016 planted-4186-old-stop.patch also stops at a record that is valid JSON but no candidate (flowCandidateFromJson fails), so ac01_tab_names_damaged can fail; run it once and name the log, per US1/AC1 and SC-005
+- [ ] T017 contract sample: the summary line says "(they stay stored and cannot be applied)" as the code does; Assumptions without internal names and with the wording note on "listened to, compared"; two requirements boxes reopened for the reader; CHK018 public page (open)
