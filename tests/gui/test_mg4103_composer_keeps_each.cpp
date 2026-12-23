@@ -24,6 +24,7 @@
 #include "midigenesis/workspace/session_record.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
+#include "midigenesis/workspace_qt/project_lock.h"
 
 using namespace mg;
 using namespace mg::gui;

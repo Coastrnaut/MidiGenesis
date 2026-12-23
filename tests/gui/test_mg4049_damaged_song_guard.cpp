@@ -10,6 +10,7 @@
 #include "mg_test_main.h"
 #include <QDir>
 #include <QFile>
+#include <QListWidget>
 #include <QSqlDatabase>
 #include <QSettings>
 #include <QSqlQuery>
