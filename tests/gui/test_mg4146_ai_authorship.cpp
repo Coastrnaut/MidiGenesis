@@ -565,11 +565,13 @@ private slots:
         const auto who = s.marks();
         QVERIFY(who.known);
         for (std::size_t t = 0; t < 3; ++t) QVERIFY(!s.score().tracks[t].notes.empty());
+        const Composition now = s.score();  // kept: a loop over s.score().tracks[...] would read a song already gone
         const auto ids = [&](std::size_t track) {
             std::vector<StableId> out;
-            for (const auto& n : s.score().tracks[track].notes) out.push_back(n.id);
+            for (const auto& n : now.tracks[track].notes) out.push_back(n.id);
             return out;
         };
+        for (std::size_t t = 0; t < 3; ++t) QVERIFY(!ids(t).empty());  // a loop over nothing would pass
         for (const StableId id : ids(0)) QVERIFY2(who.of(id) == roll::NoteAuthor::Model, "an old AI approval reads as the person's");
         for (const StableId id : ids(1)) QVERIFY2(who.of(id) == roll::NoteAuthor::Person, "an old variant approval is not the person's");
         for (const StableId id : ids(2)) QVERIFY2(who.of(id) == roll::NoteAuthor::Unknown, "an approval without its candidate is not unknown");
@@ -584,7 +586,9 @@ private slots:
         for (auto& n : r4.tracks[0].notes) n.pitch += 1;
         QVERIFY(!oldApproval(u, r4, "cand_not_kept_anywhere").empty());
         const auto whoU = u.marks();
-        for (const auto& n : u.score().tracks[0].notes) QVERIFY(whoU.of(n.id) == roll::NoteAuthor::Unknown);
+        const Composition nowU = u.score();  // kept, as above
+        QVERIFY(!nowU.tracks.empty() && !nowU.tracks[0].notes.empty());
+        for (const auto& n : nowU.tracks[0].notes) QVERIFY(whoU.of(n.id) == roll::NoteAuthor::Unknown);
         const Json markU = u.exportMid(u.dir.filePath(QStringLiteral("out")));
         QVERIFY(markU.isObject() && !markU["marked"].asBool());
     }
