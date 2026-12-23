@@ -12,9 +12,10 @@
 //   planted  each check above catches its planted fault;
 //   mcp      the real MCP answer (tools/list of the built-in server) lists evaluate.adherence's brief field `reading` as an
 //            integer from 2 to the newest, and evaluate.adherence with "jazz in C sharp minor" and the newest mark asks
-//            for no arpeggio part and names the reading, while a mark of 4 is refused (by the listed bound) (T012);
-//   mcp_planted  the mcp check catches its planted faults: the field left out of the answer, a wrong upper bound, and
-//            the brief sent without the mark.
+//            for no arpeggio part and names the reading, without the mark it names reading 1 and carries the note (T016),
+//            while a mark of 4 is refused (by the listed bound) (T012);
+//   mcp_planted  the mcp check catches its planted faults: the field left out of the answer, a wrong upper bound, the
+//            brief sent without the mark, and the note left out of the unmarked brief's report (T016).
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -213,7 +214,8 @@ std::string reportProblem(const fs::path& fixtures, const Composition& c, const 
 
 // T012: the brief schema in the real tools/list answer, then a call of the tool. `tamper` changes the answer before it is
 // read; `mark` is the brief's reading (0: no mark).
-std::string mcpProblem(const fs::path& fixtures, const std::function<void(Json&)>& tamper, int mark) {
+std::string mcpProblem(const fs::path& fixtures, const std::function<void(Json&)>& tamper, int mark,
+                       const std::function<void(Json&)>& tamperUnmarked = {}) {
     const int newest = static_cast<int>(ai::kNewestRequestReading);
     mcp::McpServer server(mcp::builtinRegistry());
     Json params = Json::object();
@@ -257,6 +259,14 @@ std::string mcpProblem(const fs::path& fixtures, const std::function<void(Json&)
     if (r.isError) return "evaluate.adherence refused the brief: " + r.text;
     if (dump.find("instrument:arpeggio") != std::string::npos) return "evaluate.adherence asks for an arpeggio part: " + dump.substr(0, 400);
     if (dump.find("\"reading\":" + std::to_string(newest)) == std::string::npos) return "evaluate.adherence names no reading " + std::to_string(newest);
+    // T016: without the mark the tool reads as a stored brief: reading 1 and the note naming arp inside sharp.
+    auto unmarked = call(0);
+    if (unmarked.isError) return "evaluate.adherence refused the unmarked brief: " + unmarked.text;
+    if (tamperUnmarked) tamperUnmarked(unmarked.structured);
+    const std::string plain = unmarked.structured.dump();
+    if (plain.find("\"reading\":1") == std::string::npos || plain.find("reading_note") == std::string::npos ||
+        plain.find("counts inside") == std::string::npos)
+        return "evaluate.adherence without the mark: no reading 1 or no note: " + plain.substr(0, 400);
     const auto bad = call(newest + 1);
     // The server refuses it against the listed bound before the tool runs (mcp.tool.invalid_arguments); the tool's own
     // refusal (adherence.brief.value) counts too.
@@ -328,6 +338,17 @@ MG_TEST_MAIN_ARGS(adherence_reading_check, int argc, char** argv) {
         expectFail("the field left out of tools/list", mcpProblem(fixtures, [&](Json& l) { reading(l, [](Json& p) { p.mutObject().erase("reading"); }); }, newest));
         expectFail("a wrong upper bound", mcpProblem(fixtures, [&](Json& l) { reading(l, [](Json& p) { p["reading"]["maximum"] = Json(4); }); }, newest));
         expectFail("the brief sent without the mark", mcpProblem(fixtures, {}, 0));
+        expectFail("the note left out without the mark", mcpProblem(fixtures, {}, newest, [](Json& s) {
+                       const std::function<void(Json&)> drop = [&](Json& j) {
+                           if (j.isObject()) {
+                               j.mutObject().erase("reading_note");
+                               for (auto& kv : j.mutObject()) drop(kv.second);
+                           } else if (j.isArray()) {
+                               for (auto& x : j.mutArray()) drop(x);
+                           }
+                       };
+                       drop(s);
+                   }));
         if (caught != planted) return 1;
         std::printf("adherence_reading_check mcp_planted: %d of %d planted faults caught\nadherence_reading_check mcp_planted: OK\n", caught, planted);
         return 0;
