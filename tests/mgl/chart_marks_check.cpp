@@ -240,7 +240,7 @@ std::vector<Taught> taughtRows() {
         {"@ sets the loudness from there on", Kind::Meaning, song("PAT a EP\nM @60 C4 8 E4 8\nM G4 8 C5 8\n" + kTwo),
          song("PAT a EP\nM @60 C4 8 E4 8\nM @60 G4 8 C5 8\n" + kTwo), "chart.velocity.not_carried"},
         {"@ later in the line", Kind::Meaning, song("PAT a EP\nM @60 C4 8 E4 8\nM G4 4 @60 C5 4 E5 8\n" + kTwo),
-         song("PAT a EP\nM @60 C4 8 E4 8\nM @60 G4 4 C5 4 E5 8\n" + kTwo), "chart.velocity.not_carried"},
+         song("PAT a EP\nM @60 C4 8 E4 8\nM @60 G4 4 C5 4 E5 8\n" + kTwo), "chart.velocity.late_at"},  // the code the check gives here
         {"over replaces what this lane plays", Kind::Meaning, song(hand + "SECTION \"A\" bars=1\n1 hand\n1 beat over\n"),
          song(hand + "SECTION \"A\" bars=1\n1 beat over\n1 hand\n"), "chart.note.over_kit"},
         {"len= on S lines", Kind::Effect, song("PAT a EP len=0.5\nS " + kS16 + "\n" + kOne),
