@@ -25,7 +25,7 @@ No later feature makes the session audit reachable for the person:
 **Split (proposed, reversible lead decision under the standing rule)**: this part A carries AC-1 (this section), AC-3 and
 AC-4. Part B carries AC-2 and the accepted score hash, because it needs a ruling on which store the person's audit lives
 in, given by the lead: the MG-490 workspace rows (one durable store for the song, Round 3 rule) or the MG-180 audit files. Part B is not
-built here.
+built here. The lead has ruled since: the store is MG-490's workspace rows, and part B is MG-4207.
 
 ## Clarifications
 
