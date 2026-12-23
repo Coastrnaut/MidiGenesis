@@ -74,4 +74,5 @@ code and the report.
 - "Compared entry" means what the report already counts in `compared.entries`: an entry with a result on at least one
   side.
 - Readers of the outcome that accept only `reproduced` (release assembly, the track labels) treat `nothing_compared` as
-  not reproduced; no reader needs a change.
+  not reproduced; no reader needs a change; `release check` reports a differing comparison as a defect only when the
+  release is of record (tools/evidence/release.cpp:970).
