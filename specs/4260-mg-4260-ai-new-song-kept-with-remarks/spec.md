@@ -21,7 +21,9 @@ Answered by the author from the lead's rulings and the present code; each can be
 - Q: Two places can hold transcripts. Which one is used? → A: The song's own encrypted store (Tools > Transcripts). The other one, in the AI settings, isn't encrypted and stays as it is.
 - Q: Does the program ask when an edit was already kept as a candidate in the song? → A: Not on closing, because the candidate stays in the song. Cancel and the next Prepare discard the candidate, so they ask.
 - Q: What happens with a part of an answer, when the call failed on the way? → A: It is a refused answer: shown with the reason, and it can be saved. It is never applied.
-- Q: Does the program ask while a request is still running? → A: No. Closing cancels the request, as before.
+- Q: Does the program ask while a request is still running? → A: Yes, if it is a paid one (lead, 2026-12-23): stop it and close, or keep the window open. Stopping may still cost money.
+- Q: Does an answer to a question ("Ask") count? → A: Yes (lead, 2026-12-23). Every paid answer counts, with music or without.
+- Q: The brief part puts the AI's song on a draft line of the open song before the person decides. Is that allowed? → A: Yes, if it is said (lead's second option, 2026-12-23). The check, the repair and the record of the sends all work on that line, so writing it only on the person's word would be a large change.
 - Q: Is a remark shown that belongs to the whole song and has no line? → A: Yes, without a line number, as `midi-export` prints it.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -90,6 +92,7 @@ the Claude Code route, receive the same song: the panel names the file.
 1. **Given** an unsaved paid answer that wasn't applied, **When** the person presses Cancel, closes the new-song window, sends another
    request, prepares one while a song or an edit could still be applied, or closes the studio, **Then** the program asks: save the answer, discard it, or go back. "Go back" is the
    default.
+   This also holds for an answer to a question and for a refusal by the AI ("declined"), and for every answer of the brief part.
 2. **Given** that question, **When** the person goes back, **Then** nothing is closed and the answer is still shown.
 3. **Given** that question, **When** the person chooses to save and the file is written, **Then** the action goes on; **When** the person
    doesn't choose a file or it can't be written, **Then** nothing is closed.
@@ -100,6 +103,15 @@ the Claude Code route, receive the same song: the panel names the file.
    in the song's encrypted store, and the panel says so. The question of scenario 1 still comes, because the studio can't show the text of
    an encrypted transcript.
 7. **Given** an answer over Claude Code, **When** it arrives, **Then** the panel names the file that holds it, and closing needs no question.
+8. **Given** a paid request that is still running, **When** the person closes the window or the studio, **Then** the program asks: stop the
+   request and close, or keep the window open. Keeping it open is the default, and the request runs on. After "stop", the window closes by
+   itself when the request has ended; an answer that arrived is asked about first.
+9. **Given** the new-song window with an unsaved answer in its brief part, **When** the person applies a new song and it is stored, **Then**
+   the window names the folder, stays open and still shows the other answer.
+10. **Given** a song that the brief part wrote in the new-song window, **When** the person presses Apply there, **Then** the song gets its
+    folder like any new song; **When** the person closes instead, **Then** the program asks.
+11. **Given** an answer of Claude Code that was complete when the person stopped the request, **When** its file can't be written, **Then** the
+    panel shows the answer and says that it arrived whole but could not be saved, and closing asks.
 
 ---
 
@@ -125,21 +137,30 @@ change can be applied, and the remark is shown first.
 ### Edge Cases
 
 - The answer holds an error and a short row: it is refused; both the error and the row are listed, so the person sees all that was found.
-- A question about the song ("Ask") and a plain refusal by the AI ("The AI declined") are shown in full as before. They can be saved, but
-  closing doesn't ask, because they hold no music.
+- A question about the song ("Ask") and a plain refusal by the AI ("The AI declined") are shown in full as before. They can be saved. They
+  cost money too, so the next Send, Cancel and closing ask while they aren't saved.
 - An answer from a practice stand-in ("mock") costs nothing, so closing doesn't ask.
 - The request was cancelled or failed and no text came back: nothing is shown, saved or asked. If a part of the text came back, it is
   treated as a refused answer. If the Claude Code route kept a file, the panel names it.
-- A request is still running when the window closes: it is cancelled, as before, without this question.
-- The person changes the kind of request or the selection while an answer is shown: the answer stays readable until the next Send, which
-  asks first.
+- A paid request is still running when the window closes: the program asks (US3 8). It ends while the question is open: its answer is asked
+  about like any other. A stand-in's request is cancelled without a question.
+- The request was stopped for closing, and the answer arrives whole all the same: it isn't applied or repaired by itself; it is asked about.
+- The person changes the kind of request or the selection while a paid answer is shown, also one to a question: the answer stays readable
+  until the next Send, which asks first. A stand-in's usable answer is emptied.
 - The answer was refused and the person prepares another request: nothing is lost, so there is no question. The answer stays until Send.
 - The answer belongs to the brief part of the panel (sentence, brief, song): if it can't be used and no file holds it, it is offered there
-  in the same way, one box for each answer, and closing asks.
-- The file that Claude Code wrote was removed since: the window holds the only copy again, so the question comes.
+  in the same way, one box for each answer, and closing asks. An answer that became the brief in the editor counts too, until a song's
+  record holds that brief.
+- The brief part wrote a song in the open song: the song is on a draft line of that song, whether it can be applied or not, and also after
+  Discard. The panel names the line and says that a portable archive holds it too. If the rest of the answer isn't in a file, closing asks
+  only when the song can't be applied; the question names the draft line. In the new-song window there is no such line, because its song is
+  only in memory: there every answer of the brief part is asked about until the song has a folder.
+- A new song was stored, and another paid answer in the window isn't saved, or another paid request runs: the window stays open (US3 9).
+- The file that Claude Code wrote was removed or changed since: the window holds the only copy again, so the question comes.
 - Transcripts are on, but the encryption fails or this computer has none: nothing is stored, and the panel says that the answer is only in
   this window, with the reason.
 - The answer file of Claude Code couldn't be written: the panel treats the answer like one of the API: only in this window, with a question.
+  This also holds for an answer that was complete when the person stopped the request.
 - The new-song window's own song isn't a song folder yet and has no transcript setting. If the studio has a song folder open with transcripts
   on, the call belongs to that song's record (MG-4207), and the encrypted copy is kept there. The preview says so before anything is sent
   and names that song (FR-021).
@@ -174,16 +195,21 @@ change can be applied, and the remark is shown first.
   failed save MUST be named and MUST leave the answer shown and unsaved. An existing file MUST NOT be replaced without the person's consent.
   Before a file is written the panel MUST say whether e-mail addresses, file paths or keys were found in the answer, and that the file will
   hold them.
-- **FR-009**: Before a paid answer with a song or an edit is dropped, the program MUST ask, unless the answer was applied, was saved, or is
-  stored in a readable file, or its edit stays in the song as a kept candidate. This covers Cancel, the next Send, a Prepare that drops a
-  result that could be applied, closing the new-song window by any means, and closing the studio. The choices MUST be save, discard and go back; "go back" MUST be the default and the meaning of Escape.
+- **FR-009**: Before a paid answer of any kind is dropped, the program MUST ask, unless the answer was applied to a stored song, was saved, or
+  is stored in a readable file, or its edit stays in the stored song as a kept candidate, or the brief part's song that can be applied stays
+  there on a draft line. An answer of the brief part that became a brief is safe when a stored song's record holds that brief. This covers
+  Cancel, the next Send, a Prepare that drops a result that could be applied, Discard in the brief part, closing the new-song window by any
+  means and its closing by itself after a stored song, and closing the studio. Another kind of request, another selection and a Prepare after
+  a refusal don't drop a paid answer. The choices MUST be save, discard and go back; "go back" MUST be the default and the meaning of Escape.
 - **FR-010**: The text of an answer over the Claude API MUST NOT be stored by itself. The panel MUST say that the answer is only in this
-  window and is lost if the window closes, the program stops or the power fails.
+  window and is lost if the window closes, the program stops or the power fails. The one exception is the song (not the rest of the answer)
+  that the brief part puts on a draft line of the open song: FR-027.
 - **FR-011**: If transcripts are on for the song, the request and the answer over the Claude API MUST be kept in the song's encrypted store,
   under its present rules: known secrets removed first, encrypted before writing, with an expiry date, deleted with the present controls,
   and left out of the portable archive. The panel MUST say whether this copy was kept.
   If it wasn't, the studio MUST name the reason: a failed write in the status bar, a computer that can't encrypt in Tools > Transcripts.
-- **FR-012**: The Claude Code route MUST store its answers as before, and the panel MUST name the file.
+- **FR-012**: The Claude Code route MUST store its answers as before, and the panel MUST name the file. An answer that arrived whole before
+  the person stopped the request, and whose file can't be written, MUST be shown with that reason, in both parts of the panel.
 - **FR-013**: None of this may send a request. Each call MUST still have exactly one recorded outcome, with the codes
   used before; a cut-off song now counts as refused (FR-004), no longer as declined.
 - **FR-014**: The request text, the consent, the cost limits and the preview of an answer without remarks MUST stay as they are.
@@ -202,8 +228,9 @@ MG-3939 keeps a paid reply that could not be used. Both features meet in the AI 
 
 - **FR-016**: There MUST be one place for an answer (the answer box), one saving action ("Save the answer as a file") and one question before
   an answer is lost. An answer that was not used can also be hidden, shown, copied and, after a question, deleted with its file (MG-3939).
-- **FR-017**: An answer that was not used MUST be asked about before the next Send and before closing, even if it is not a song or an edit.
-- **FR-018**: A file MUST count only while it exists and holds the whole answer. The API route writes no such file; this replaces FR-001 and
+- **FR-017**: An answer that was not used MUST be asked about before the next Send and before closing, even if it is not a song or an edit,
+  and, for a stand-in's answer, even though it cost nothing.
+- **FR-018**: A file MUST count only while it exists and holds the whole answer; its content is compared, not only its name. The API route writes no such file; this replaces FR-001 and
   FR-006 of MG-3939 for that route. For Claude Code both stay as they are.
 - **FR-019**: If the song's store can't be opened, an edit MUST NOT be offered for Apply, and its answer is treated as not used (MG-3939).
 
@@ -221,6 +248,22 @@ words. This feature shows the person every paid answer. Both hold together: the 
   program reads them as an answer. They are shown as plain text.
 - An answer to a question ("Ask") that was cut at the output limit is an answer that was not used, too: it is shown with the
   reason, not as if it were whole.
+
+### Closing, the brief part and the new-song window
+
+Decided by the lead on 2026-12-23, after an independent reader found five gaps.
+
+- **FR-026**: While a paid request runs, closing the new-song window or the studio MUST ask whether to stop it or to keep the window open.
+  The question MUST say that a stopped request may be charged. "Keep the window open" MUST be the default and the meaning of Escape, and
+  MUST leave the request running. After "stop" the program MUST NOT send, repair or apply anything more, and the window MUST close by itself
+  when the request has ended, after the question of FR-009 for what arrived.
+- **FR-027**: When the brief part has put the AI's song on a draft line of the open song, the panel MUST say so, name the line and say that a
+  portable archive of the song holds it too, for a song that can be applied, for one that can't, and after Discard. It MUST NOT say that
+  nothing was kept. For a song that is only in memory it MUST NOT name a line.
+- **FR-028**: Every Apply in the new-song window MUST store the song in a folder: a new song, a song of the brief part, the offline song, and
+  an edit of a song that has no folder because an earlier try failed. If the folder can't be made, the answers count as unsaved again.
+- **FR-029**: After a song was stored, the new-song window MUST close by itself only if no other paid answer in it is unsaved and no other
+  paid request runs. Otherwise it MUST stay open, name the song's folder and say why it stays.
 
 ### Who writes to the song's encrypted transcripts
 
@@ -291,6 +334,15 @@ for the AI.
 | `test_mg4048_verb_reply_refused`, both rows (`cutOffReplyNotUsed`, `chainRefusedReplyKept`) | the panel says "not resent"; nothing is said about the text | the panel says "nothing is resent" and ends with "only here"; the box shows the whole reply, also the refused one with the hidden character |
 | the same, record | the route's records hold none of the words | no file under the studio's test folder holds them, the song's database included; the code, usage and served model are recorded as before |
 
+With FR-009, FR-018 and FR-027 (lead, 2026-12-23) four more expectations changed:
+
+| Test | Before | Now |
+|---|---|---|
+| `droppingAsksBeforePaidAnswerIsLost`, a paid decline | closing asks nothing | closing asks |
+| `routeFileIsNamed` | any file with the name counts | the file holds the answer |
+| `everyReplyOfASendIsListed` | "Nothing was kept (CODE)" | "The song cannot be applied (CODE)", with the draft line and the archive |
+| `briefReplyIsNamed`, Claude Code row | no answer box | the box is there and hidden; it shows itself when the file is gone and the person goes back |
+
 Unchanged: `mainWindowAsksBeforeClosing`, `stoppedCodeSendKeepsThePlace`, and every Claude Code row except for the text being shown at once.
 
 ## Success Criteria *(mandatory)*
@@ -308,6 +360,12 @@ Unchanged: `mainWindowAsksBeforeClosing`, `stoppedCodeSendKeepsThePlace`, and ev
 - **SC-007**: For a reply cut at the output limit and for one refused by the connection's checks, the box holds every received
   character, one request was sent, and no file of the program holds a word of it while transcripts are off.
 
+- **SC-008**: In each way of closing while a paid request runs, "keep the window open" leaves the request running, and "stop" closes the
+  window without a further action of the person when nothing arrived.
+- **SC-009**: Every song that the brief part wrote is found where the panel says it is: on the named draft line, and on the same line of a
+  song that was made from a portable archive.
+- **SC-010**: In the new-song window no paid answer is lost without a "discard" of the person, whichever part of the window it came from.
+
 ### Coverage of the ledger's acceptance
 
 | Acceptance | Scenarios | Planted fault that a test has to notice |
@@ -316,6 +374,7 @@ Unchanged: `mainWindowAsksBeforeClosing`, `stoppedCodeSendKeepsThePlace`, and ev
 | AC-2 refused answer shown and saved | US2 1 to 6 | only the reasons are shown |
 | AC-3 nothing lost on closing | US3 1 to 7 | the window closes without asking; the file isn't named |
 | AC-4 edits with only remarks | US4 1 to 4 | the number of remarks is compared |
+| Reader's faults of 2026-12-23, decided by the lead | US3 1, 8 to 11; FR-026 to FR-029 | see the second table of quickstart.md |
 | Lead's decision of 2026-12-23: the copy in the open song is announced | FR-021 | the panel isn't told which song is open |
 | Found with it: calls were in no song's record | FR-022 | the API session that was made before a song was opened stays in use after it was opened |
 
@@ -334,6 +393,6 @@ Unchanged: `mainWindowAsksBeforeClosing`, `stoppedCodeSendKeepsThePlace`, and ev
   so the preview doesn't list them.
 - A layer that names an unknown section is an error for `midi-export`, but the song's import has always accepted it. The panel goes on
   accepting it and now names it among the remarks.
-- The song from one sentence keeps its answers in the run's own record and has its own window; it isn't changed here. The song factory
-  isn't changed either.
+- The brief part of the panel (sentence, brief, song) goes on writing the AI's song to a draft line of the open song before the check. This
+  feature says it and doesn't change it. The song factory isn't changed.
 - Tests use stand-in answers and made-up songs. No test contacts an AI.

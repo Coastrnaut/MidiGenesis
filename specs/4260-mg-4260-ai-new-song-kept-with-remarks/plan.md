@@ -50,8 +50,7 @@ Claude Code route passes on the file it already writes. The API route passes on 
    baseline is the chart with the same pattern copies but without the reply's rows, so a copied old remark isn't new. For errors the
    baseline is the chart of the request, so nothing that was refused for an error passes now.
 3. **Cut-off song** (`holdsChartText`): a line that starts with `SONG ` or `PAT ` makes the text a chart. A new song like that without its
-   markers and without the end line is now read, and refused as cut off. The panel uses the same function: a "decline" that holds chart
-   lines counts as music, so closing asks.
+   markers and without the end line is now read, and refused as cut off. A paid "decline" is asked about in any case (design point 12).
 4. **Preview** (`ai_verb_preview.*`): lists `warnings` right after the headline for an answer that can be applied, and after the errors for a refused
    one. `showRefused(reason)` shows a refusal without a checked reply. Without remarks the text is the same as before.
 5. **Answer box** (new `src/gui/ai_answer_box.h/.cpp`): the text in a read-only field, the line that says where it is stored, the button
@@ -73,7 +72,18 @@ Claude Code route passes on the file it already writes. The API route passes on 
     whether its connection has the record layer, then the open song's transcript setting, then the computer's cipher: the three conditions of
     the writer in `MainWindow::applySessionRecord`. `StudioAiConnection` remembers the open song a session was built for; with another song
     the session is replaced (`ApiVerbRoute::refuseNewSends`, which doesn't cancel a running send).
-12. **Guide**: `docs/guides/` gets a short part on what happens to an answer on each route.
+12. **One rule for dropping** (`AiAnswerBox::mayDrop`): paid and not safe means a question, whatever the answer is for. The new-song window
+    tells the panel that its song is only in memory, so nothing in it is safe before it has a folder.
+13. **Closing while a paid request runs**: `AiVerbPanel::mayLoseReply` asks first. "Stop" cancels the request and answers "not now"; when the
+    request has ended the panel signals `readyToClose`, and the window that wanted to close tries again. Nobody waits for the call in the
+    window's thread, because the brief part's own waiting loop may be below on the stack.
+14. **Brief part**: a box for each answer (`addBoxes`), hidden while a file holds it. `orch::sentence::Run` tells whether the draft line holds
+    the song and whether its record holds the brief; neither goes into the run's recorded form. The alternative, a draft line only on the
+    person's word, would need a repair and a send record without a line in the song.
+15. **New-song window**: one signal `resultApplied` for every Apply in the panel; the window stores a chart song as before and any other song
+    as it stands. It writes the brief to the new song's record (`recordBrief`).
+16. **Claude Code, stopped but whole**: `CliSendOutcome::keptReply` carries the text to the window only.
+17. **Guide**: `docs/guides/` gets a short part on what happens to an answer on each route.
 
 ## Project Structure
 
@@ -86,6 +96,9 @@ src/gui/ai_answer_box.h, .cpp                  new
 src/gui/ai_verb_preview.*, ai_verb_panel.*, ai_verb_transport.h
 src/gui/api_verb_transport.cpp, cli_verb_transport.cpp
 src/gui/ai_new_song_window.*, mainwindow.cpp
+src/gui/brief_editor.*                         the brief part
+include/midigenesis/orchestration/sentence_song.h, src/orchestration/sentence_song.cpp
+include/midigenesis/qt/cli_studio_route.h, src/qt/cli_studio_route.cpp
 tests/core/test_ai_verbs.cpp, tests/gui/test_ai_verbs_gui.cpp, test_api_verb_route.cpp, test_simple_mode.cpp
 ```
 

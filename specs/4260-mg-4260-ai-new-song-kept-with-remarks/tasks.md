@@ -102,3 +102,15 @@ First User Story 1: paid songs stop being refused for a short row. Then 2 and 3 
 
 - [ ] T037 `StructuredResponse::refusedText` (`include/midigenesis/ai/provider.h`), filled by the outermost checks in `src/qt/provider_factory.cpp` together with the row number, read by `src/ai/api_verb_route.cpp`; case in `tests/ai/budget/api_verb_route_check.cpp`; planted fault: the words are dropped (FR-023, FR-025)
 - [ ] T038 Merge 717cfd14e8 and bring `tests/gui/test_mg4048_verb_reply_refused.cpp` up to FR-023 and FR-024; planted faults: the box stays empty; the words are written to a record
+
+## Phase 10: The reader's five gaps (lead's decisions of 2026-12-23)
+
+- [ ] T039 Ask about every paid answer, also one to a question and a decline, and keep it through another kind of request and Prepare (`src/gui/ai_answer_box.*`, `src/gui/ai_verb_panel.cpp`; FR-009, FR-018); test `paidQuestionAnswerStays`
+- [ ] T040 Ask while a paid request runs, and close when it has stopped (`src/gui/ai_verb_panel.*`, `src/gui/brief_editor.*`, `src/gui/ai_new_song_window.*`, `src/gui/mainwindow.cpp`; FR-026); tests `runningPaidRequestIsAskedAbout`, `newSongWindowClosesAfterTheStop`, `mainWindowClosesAfterTheStop`
+- [ ] T041 Say where the brief part's song is, and that an archive holds it (`src/gui/brief_editor.cpp`, `src/orchestration/sentence_song.*`; FR-027); test `briefPartSaysWhereTheSongIs`
+- [ ] T042 Store every applied song of the new-song window (`src/gui/ai_new_song_window.*`, `src/gui/ai_verb_panel.*`, `src/gui/brief_editor.*`; FR-028); test `briefPartStoresTheNewSong`
+- [ ] T043 Keep the new-song window open while another answer or request is unsettled (`src/gui/ai_new_song_window.cpp`; FR-029); test `storedSongKeepsTheWindowForOtherAnswers`
+- [ ] T044 Show a Claude Code answer that was whole when it was stopped and couldn't be saved (`src/qt/cli_studio_route.cpp`, `src/gui/cli_verb_transport.cpp`, both parts of the panel; FR-012); tests `stoppedWholeAnswerThatWasNotSaved`, `test_claude_cli_mg4067_reply_kept`
+- [ ] T045 Bring `test_ai_verbs_gui`, `test_proof_e_gui` and the Claude Code row of `briefReplyIsNamed` up to the table in spec.md
+- [ ] T046 Guide: the question about a running request, answers to questions, the draft line (`docs/guides/ai-composer.md`)
+- [ ] T047 Run the second table of planted faults in quickstart.md and note the failing tests in this folder

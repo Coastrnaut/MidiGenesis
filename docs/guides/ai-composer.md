@@ -171,13 +171,20 @@ Deleting transcripts never deletes musical work, versions, candidates or the aud
   Above that button the panel says whether it found e-mail addresses, file paths or keys in the answer. The file holds
   them too.
 - **Claude API:** the answer is only in this window until you apply or save it. **Cancel result**, the next **Send**,
-  closing the window and closing the studio ask first while a paid answer is unsaved. If the program crashes or the power
+  closing the window and closing the studio ask first while a paid answer is unsaved, also an answer to a question. If the program crashes or the power
   fails, nobody can ask: the answer is lost, although you paid for it. So save an answer that you want to keep.
   If transcripts are on for the open song, one encrypted copy is kept as well. The studio can't show its text, so it
   still asks. This is also true for the **New song with AI** window while another song is open: the copy is kept in that
   open song, and a line above **Send** says so and names the song.
 - **Claude Code:** the answer is stored in a file on this computer, and the panel names that file.
 - An answer that was not used can be hidden, copied, and deleted together with its file.
+- **Closing while a request runs:** the program asks. If you stop the request, it may still be charged; the window closes
+  when it has stopped. Or keep the window open, and the request goes on.
+- **A song from a brief** (sentence, brief, **Write**): the studio puts the AI's song on a draft line of the open song
+  before it checks it. The panel names that line. The line stays when you press **Discard** and when the song can't be
+  applied, and a portable archive of the song holds it too. The main line changes only when you press **Apply**.
+- **The window for a new song** stores the song in its folder on every **Apply**. It stays open while another paid answer in
+  it isn't saved.
 
 ## Interrupted work
 

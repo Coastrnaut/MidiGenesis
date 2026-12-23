@@ -23,4 +23,16 @@ No step contacts an AI. All answers come from stand-ins in the tests.
 | in the new-song window, don't tell the panel which song is open (`setRecordSong`) | `newSongWindowNamesTheSongThatKeepsACopy` |
 | the API session that was made before a song was opened stays in use (in `StudioAiConnection`, don't compare the open song) | the same test, at the send after the song was opened: the call is in no song's record |
 
+   The five gaps that the reader found, all in `test_verb_reply_kept`:
+
+| Fault | Test |
+|---|---|
+| in the answer box, treat a paid answer to a question like a stand-in's | `paidQuestionAnswerStays` |
+| in the panel, let `resultGone` empty such an answer | the same test |
+| in the panel, leave out the question about a running request | `runningPaidRequestIsAskedAbout`, `newSongWindowClosesAfterTheStop`, `mainWindowClosesAfterTheStop` |
+| in the brief part, say "Nothing was kept" for a song on the draft line | `briefPartSaysWhereTheSongIs`; `everyReplyOfASendIsListed` in `test_proof_e_gui` |
+| in the new-song window, don't connect the Apply of the brief part | `briefPartStoresTheNewSong` |
+| in the new-song window, close after every stored song | `storedSongKeepsTheWindowForOtherAnswers` |
+| in the Claude Code transport, don't hand over the text of a stopped answer | `stoppedWholeAnswerThatWasNotSaved` |
+
 4. By hand, optional: studio with Claude Code as the AI, make a new song, look for the line that names the file.

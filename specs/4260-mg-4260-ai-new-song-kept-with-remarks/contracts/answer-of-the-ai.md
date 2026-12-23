@@ -21,6 +21,13 @@
 | another song was opened since the preview | `route.api.retired`: `the AI settings or the open song changed after this preview was made; nothing was sent; prepare the change again` |
 | above Save, private parts found | `This answer holds private parts (e-mail addresses: N, file paths: N, keys or passwords: N). A file that you save will hold them too.` (only the kinds that were found) |
 | above Save, none found | `No e-mail address, file path or key was found in this answer.` |
+| brief part, the song is on a draft line | `The AI's song is stored on the draft line LINE of the open song. A portable archive of the song holds it too.` (after the reason, in the result, and after `Discarded. The main line is unchanged.`) |
+| brief part, that song can't be applied | `The song cannot be applied (CODE). It is not resent; Write again for a new run.` |
+| the same, no file holds the answer | `The song of this answer is the draft line LINE of the open song. The full text of the answer is only in this window. If the window closes, the program stops or the power fails, the text is lost. Save it as a file to keep it.` |
+| Claude Code, whole when the person stopped the request, not saved | verbs: `Cancelled. Nothing was written and nothing will be resent. The answer had arrived whole, but it could not be saved on this computer.`; brief part: `The reply could not be saved.`; then the line "not stored" |
+| new-song window, stored, something else is open | `The song is stored in FOLDER. This window stays open because of another answer or request of the AI.` |
+| new-song window, not stored | `The new song was not stored: REASON`, then the line "not stored" |
+| closing after "stop" | `This window closes when the AI request has stopped.`; studio: `The studio closes when the AI request has stopped.` |
 | save failed | `The answer was not saved: REASON. It is still here.` |
 
 ## The question
@@ -28,10 +35,19 @@
 Title `The AI's answer isn't saved`. Text: `This answer was paid for and is only in this window. If you go on, it is lost.`, then the line about private parts. Buttons:
 `Save as a file...`, `Discard the answer`, `Go back` (default, Escape and the window's X).
 
+If the answer's song is on a draft line, the text is: `The full text of this answer was paid for and is only in this window. If you go on, it
+is lost. Its song stays on the draft line LINE.`
+
+## The question while a paid request runs
+
+Title `The AI is still working`. Text: `A paid request to the AI is still running. If you stop it, it may be charged all the same, and its
+answer may not arrive. You will be asked about every answer that has arrived.` Buttons: `Stop the request and close`, `Keep the window open`
+(default, Escape and the window's X).
+
 ## Names of the controls
 
 `aiVerbReplyText`, `aiVerbReplyPlace`, `aiVerbReplyShow`, `aiVerbReplyCopy`, `aiVerbReplyDelete` (names of MG-3939), `aiAnswerPrivate`, `aiAnswerSave`,
-`aiAnswerDropBox`, `aiVerbCopyNotice`, `proofECopyNotice`. Each has a name for screen readers and is in the tab order after Apply
+`aiAnswerDropBox`, `aiRequestRunsBox`, `aiVerbCopyNotice`, `proofECopyNotice`. Each has a name for screen readers and is in the tab order after Apply
 and Cancel.
 
 ## Files
