@@ -111,7 +111,7 @@ run(factory rebuild "${run}/songs/001" --chart attempt-1/chart.mgchart --midi ag
 must("rebuild 001: ${status} ${err}" status EQUAL 0)
 expect("rebuild names the mark: ${err}" err MATCHES "note chart[.]mark[.]short_ignored: 4 notes on line[(]s[)] 7")
 file(READ "${run}/songs/001/events.jsonl" events)
-expect("the rebuild event records it: ${events}" events MATCHES "\"kind\":\"rebuild\"[^\n]*chart[.]mark[.]short_ignored: 4 notes on line[(]s[)] 7")
+expect("the rebuild event records it: ${events}" events MATCHES "chart[.]mark[.]short_ignored: 4 notes on line[(]s[)] 7[^\n]*\"kind\":\"rebuild\"")  # keys sorted: data before kind
 run(factory rebuild "${run}/songs/003" --chart attempt-1/chart.mgchart --midi again.mid ${rebuild})
 must("rebuild 003: ${status} ${err}" status EQUAL 0 AND NOT err MATCHES "(note|warning) chart[.](mark|velocity|control)")
 
