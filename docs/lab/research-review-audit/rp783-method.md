@@ -1,6 +1,6 @@
 # RP-783: how to test two ideas before anything is built
 
-Research lead, 2026-12-23. Plan written 05:40 EST, before any run. The two ideas are OPP-02 (a melody written relative to the
+Research lead, 2026-12-23. Plan written 05:34 EST, before any run. The two ideas are OPP-02 (a melody written relative to the
 chords) and OPP-06 (finding phrases and sections by the shortest description), both in `docs/lab/eng-support/opportunities.md`.
 Scripts: `rp783/phrases.py` and `rp783/melody.py`. The last section is about RP-780 (reviewer remarks that are cut).
 Product facts are read on `main` at c5a5429958. The product is not run.

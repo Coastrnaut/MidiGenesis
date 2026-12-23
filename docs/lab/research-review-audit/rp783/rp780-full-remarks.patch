@@ -1,0 +1,11 @@
+--- a/docs/lab/paper/tools/integrate.py
++++ b/docs/lab/paper/tools/integrate.py
+@@ -473,7 +473,7 @@
+                 lines.append(f"- {r['id']} contrary: {x.get('title') or x.get('work_key')} ({x.get('locator', '')}): "
+                              f"{x.get('finding', '')} Bearing: {x.get('bearing', '')}")
+         for m in missed.get(c["id"], []):
+-            lines.append(f"- Missed by worker (reviewer): {json.dumps(m, ensure_ascii=False)[:400]}")
++            lines.append(f"- Missed by worker (reviewer): {json.dumps(m, ensure_ascii=False)}")
+         lines.append("")
+     lines += write_redteam_outputs(sides)
+     open("counterarguments.md", "w", encoding="utf-8").write("\n".join(lines))
