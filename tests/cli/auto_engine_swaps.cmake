@@ -1,7 +1,7 @@
 # MG-4274 cli.auto_engine_swaps: best of n names the engine that played (midigenesis_ws, offline).
 # The bass of the planted plan has seven semitones and bass_walking needs an octave, so another engine writes it in every version.
-# Every version, the winner and the status of the run say so; with a register of two octaves the number is 0. Another kind of run looks for
-# no swap and gives no number. Of two more songs one has a swap in section B only: both keep the revision of the program before MG-4274.
+# Every version, the winner and the status of the run say so; with a register of two octaves the number is 0. Another kind of run gives
+# no number, because the experiment E29 records its answer. Of two more songs one has a swap in section B only: both keep the revision of the program before MG-4274.
 # Inputs: -DWS= -DWORK=
 cmake_minimum_required(VERSION 3.25)
 
@@ -78,9 +78,8 @@ expect("${_n}" 0 "wide version 2: number")
 
 run_arm(other single "Narrow" bass_walking C2..G2 4 4)
 foreach(_answer run status)
-    string(JSON _n ERROR_VARIABLE _e GET "${${_answer}}" result engine_swap_count)
-    if("${_n}" STREQUAL "0")
-        expect("0 swaps" "no number" "single ${_answer}: nobody looked")
+    if("${${_answer}}" MATCHES "engine_swap_count")
+        expect("a number" "no number" "single ${_answer}: E29 records this answer")
     endif()
 endforeach()
 
