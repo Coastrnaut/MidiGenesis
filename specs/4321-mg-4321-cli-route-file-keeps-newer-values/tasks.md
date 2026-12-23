@@ -4,6 +4,8 @@
 
 **Prerequisites**: plan.md, spec.md
 
+**Predecessor**: MG-4365 (branch `spec/next-consent`), whose code stores and asks the withdrawals. Do not start before it is merged; read its version of `src/qt/cli_studio_route.cpp` first.
+
 **Tests**: requested; written first and red for the right reason on today's code. `holdBeforeSendAsksNoProgram`, `nothingNewIsStarted` and `oneWindowWritesTheSameFile` are green on today's code and red with their planted fault.
 
 **Organization**: by user story. A box is ticked only from a build and a log.
@@ -20,7 +22,7 @@
 
 - [ ] T002 tests/qt/test_claude_cli_studio_route.cpp: `oneWindowWritesTheSameFile`, `damagedFileStartsNothing`, `heldFileStartsNothing` (the lock is held by a second process or a lock object of the test) (FR-008, FR-012)
 - [ ] T003 include/midigenesis/qt/cli_studio_route.h, src/qt/cli_studio_route.cpp: the changing way with `cli-route.lock` (at most 5 seconds, a refusal when it is not obtained); reading replaces the state and the log only after the values were checked; unknown fields stay; the state is guarded and `state()` gives a copy; its callers in src/gui/cli_route_settings_panel.cpp and src/gui/factory_ask_view.cpp are adapted
-- [ ] T004 src/qt/cli_studio_route.cpp: `choose`, `setSettings` (with the set of touched fields), `setProgram`, `recordConsent` (version and model of the question), `withdrawAllConsent` go this way; a withdrawal and a turning off that were not stored are laid over every later look
+- [ ] T004 src/qt/cli_studio_route.cpp: `choose`, `setSettings` (with the set of touched fields), `setProgram`, `recordConsent` (version and model of the question), and what MG-4365 marks in this file, go this way; a turning off that was not stored is laid over every later look
 
 ## Phase 3: User Story 1 - What I forbid in one window holds in the other (P1)
 
@@ -28,9 +30,9 @@
 
 **Independent Test**: two routes, starts of the stand-in.
 
-- [ ] T005 [US1] tests/gui/test_cli_send_preview.cpp: `withdrawnConsentAsksInTheOtherWindow`, `lowerLimitHoldsInTheOtherWindow`, `turnedOffHoldsInTheOtherWindow`, `otherModelNeedsANewPreview` (FR-003, FR-006)
-- [ ] T006 [US1] tests/qt/test_claude_cli_studio_route.cpp: `runningSendBringsNoConsentBack`, `unsavedWithdrawalHoldsHere` (FR-001, FR-008)
-- [ ] T007 [US1] src/qt/cli_studio_route.cpp: `prepare`, `check`, `send` and `beforeStart` read anew; `cli.settings.changed`; src/gui/cli_send_preview.cpp: the consent question and the pause limit in the text go by what was read
+- [ ] T005 [US1] tests/gui/test_cli_send_preview.cpp: `lowerLimitHoldsInTheOtherWindow`, `turnedOffHoldsInTheOtherWindow`, `otherModelNeedsANewPreview` (FR-003, FR-006)
+- [ ] T006 [US1] tests/qt/test_claude_cli_studio_route.cpp: `runningSendBringsNoLimitBack`, `unsavedTurningOffHoldsHere` (FR-001, FR-008)
+- [ ] T007 [US1] src/qt/cli_studio_route.cpp: `prepare`, `check`, `send` and `beforeStart` read anew; `cli.settings.changed`; src/gui/cli_send_preview.cpp: the pause limit in the text goes by what was read
 
 ## Phase 4: User Story 2 - A change in one window leaves the rest alone (P1)
 

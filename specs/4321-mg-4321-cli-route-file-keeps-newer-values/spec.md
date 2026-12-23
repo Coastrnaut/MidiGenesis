@@ -23,39 +23,39 @@ check, which can take up to 60 seconds after an update."
 For its other AI settings the studio already follows a better rule, written in `docs/guides/ai-composer.md` ("Two windows or programs"): only the setting that you changed is stored, and the last change of the same setting counts. This feature brings the
 Claude Code settings under the same rule.
 
+**Decided by the lead, 2026-12-23**: the withdrawn consent itself is carried by **MG-4365**, which stores each withdrawal in a file of its own that nobody overwrites and asks it before each send. MG-4365 is the
+predecessor of this feature. Row 3 stays here only for "turned off", the pause limit and the call cap. The same gap of the hold in a batch has its own id, **MG-4462**.
+
 ## Clarifications
 
 ### Session 2026-12-23
 
-No person was asked by this session. Each answer is the careful and reversible default.
+The careful and reversible default of this session, unless the lead's decision is named.
 
 - Q: Both windows change the same limit. Which counts? → A: The last change, as for the other AI settings. The page then says which value it replaced, so a raised limit is never a surprise.
 - Q: What is "a change" on the settings page? → A: A field that the person touched since the page showed it, also if the value is the same again (the studio's present rule).
-- Q: A consent is withdrawn in one window and given again in the other afterwards. Does it count? → A: Yes; it is the person's later word. The question is the same as today, word for word.
-- Q: Does a withdrawal stop a send that is running in the other window? → A: No, as in one window today. It holds from the next start on.
+- Q: What about a consent that the person withdraws in one window? → A: MG-4365 (lead's decision). Here a consent is only one part of the file that a change of something else must leave alone.
 - Q: The model was changed in another window after the preview. What is sent? → A: Nothing. The preview showed another model; the person prepares the send again.
 - Q: What if the file cannot be read, or another program holds it, at the moment of a send? → A: Nothing starts. A limit or a consent that is not known is never taken from an old copy.
-- Q: And if a withdrawal cannot be stored? → A: It holds in this window all the same, and the message says that other windows may still send.
-- Q: A withdrawal could not be stored and holds only in this window. The next look at the file still finds the yes. Which counts here? → A: The withdrawal, until it is stored or the person allows it again in this window. The window tries to store it again with each next change.
+- Q: And if turning Claude Code off cannot be stored? → A: It is off in this window all the same, and the message says that other windows may still use it. That holds until it is stored or the person turns it on again here; the window tries again with each next change. A withdrawal that cannot be stored is MG-4365's.
 - Q: How long does a window wait when another program holds the file? → A: At most 5 seconds; then it refuses. The other one holds it only while it reads and writes.
-- Q: Is the usage hold also asked again directly before each song of a batch? → A: Not here. A batch reads the usage before each song and has another way of ending; the same gap after an update of Claude Code is named for the lead.
+- Q: Is the usage hold also asked again directly before each song of a batch? → A: Not here. A batch reads the usage before each song and has another way of ending; that is MG-4462 (lead's decision).
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - What I forbid in one window holds in the other (Priority: P1)
 
-A person has the studio open twice. In one window they withdraw the consent for Claude Code, turn it off, or lower the pause limit or the call cap. In the other window they press Send on a preview that is open there.
+A person has the studio open twice. In one window they turn Claude Code off, or lower the pause limit or the call cap. In the other window they press Send on a preview that is open there.
 
-**Why this priority**: consent and spending. A withdrawn yes that still sends is the worst case.
+**Why this priority**: spending. A limit that holds in one window only is no limit.
 
 **Independent Test**: two windows on one settings file and a stand-in for Claude Code that counts its starts.
 
 **Acceptance Scenarios**:
 
-1. **Given** both windows have the consent for a song, **When** it is withdrawn in the first and Send is pressed in the second, **Then** the second asks for the consent again; after "no" 0 programs were started.
-2. **Given** a preview in the second window, **When** the pause limit is lowered in the first to a value under the shown usage, **Then** Send is refused with the new limit named and 0 starts.
-3. **Given** the same, **When** Claude Code is turned off in the first window, **Then** Send is refused as "not the chosen AI" and 0 starts.
-4. **Given** a send has started in the second window, **When** the consent is withdrawn in the first, **Then** the running send ends as today, its answer is kept, and it does not bring the consent back into the file.
+1. **Given** a preview in the second window, **When** the pause limit is lowered in the first to a value under the shown usage, **Then** Send is refused with the new limit named and 0 starts.
+2. **Given** the same, **When** Claude Code is turned off in the first window, **Then** Send is refused as "not the chosen AI" and 0 starts.
+3. **Given** a send has started in the second window, **When** a limit is lowered in the first, **Then** the running send ends as today, its answer is kept, and it does not bring the old limit back into the file.
 
 ### User Story 2 - A change in one window leaves the rest alone (Priority: P1)
 
@@ -114,12 +114,12 @@ Claude Code has updated itself. The person presses Send; the program asks the ne
 
 - **FR-001**: A change MUST store only what the person changed with it; everything else in the file MUST stay as the file holds it at that moment.
 - **FR-002**: When both programs change the same setting, the last change MUST count, and the page MUST name the value of the other window that it replaced.
-- **FR-003**: The choice of Claude Code, the consent, the limits, the cap and the count MUST be taken from the file for each preview, at Send and directly before the program starts.
+- **FR-003**: The choice of Claude Code, the limits, the cap and the count MUST be taken from the file for each preview, at Send and directly before the program starts.
 - **FR-004**: The last check of the cap and the counting MUST be one step for all programs, so that they never start more calls than the cap allows.
 - **FR-005**: The count MUST NOT go down and no call number may be given twice; the log lines of all programs MUST stay, each once.
 - **FR-006**: If the model, the effort or the proof run in the file is not the one that the preview was made with, nothing may be started, and the message MUST ask for a new preview.
 - **FR-007**: A given consent MUST be stored for the version and the model that the question named, and MUST leave the consents of other songs alone.
-- **FR-008**: If the file cannot be read, stored or held at a send, nothing may be started, and the file MUST stay as it is. A withdrawal and a turning off that cannot be stored MUST hold in this window, and the message MUST say that other windows may still send. What the file still says does not undo them here.
+- **FR-008**: If the file cannot be read, stored or held at a send, nothing may be started, and the file MUST stay as it is. A turning off that cannot be stored MUST hold in this window, and the message MUST say that other windows may still use Claude Code. What the file still says does not undo it here.
 - **FR-009**: The settings page MUST show what the file holds when it is opened and after each stored change; fields that the person has touched and not yet stored keep what they typed.
 - **FR-010**: The usage hold MUST be asked at Send as today and again directly before the start. A refusal there starts nothing and counts nothing.
 - **FR-011**: This feature MUST NOT add a question, a request or a start of Claude Code. A usage that is not known stays a reason to refuse, never 0 %.
@@ -130,16 +130,15 @@ Claude Code has updated itself. The person presses Send; the program asks the ne
 | Requirement | Test on the person's way | Planted fault that turns exactly this test red |
 |---|---|---|
 | FR-001 (2.1, AC-1) | `otherLimitStaysWhenIStoreTheModel`: two settings pages, Apply in both | the whole copy is written (today) |
-| FR-001 (1.4) | `runningSendBringsNoConsentBack`: withdrawn while the other window's send runs; the file is read afterwards | the count is stored with the old consents |
+| FR-001 (1.3) | `runningSendBringsNoLimitBack`: the pause limit is lowered while the other window's send runs; the file is read afterwards | the count is stored with the old limits |
 | FR-002 (2.2) | `replacedValueIsNamed` | the message leaves the other value out |
-| FR-003 (1.1, AC-1) | `withdrawnConsentAsksInTheOtherWindow`: the preview dialog of the second window | the consent is taken from the copy (today) |
-| FR-003 (1.2) | `lowerLimitHoldsInTheOtherWindow` | the limit is taken from the copy at Send and before the start |
-| FR-003 (1.3) | `turnedOffHoldsInTheOtherWindow` | the choice is taken from the copy |
+| FR-003 (1.1, AC-1) | `lowerLimitHoldsInTheOtherWindow` | the limit is taken from the copy at Send and before the start |
+| FR-003 (1.2) | `turnedOffHoldsInTheOtherWindow` | the choice is taken from the copy |
 | FR-004 (3.1) | `lastCallStartsOnce`: two routes at the same moment, 50 rounds, starts of the stand-in counted | the count is read before the file is held |
 | FR-005 (3.2, 3.3, AC-2) | `callsOfBothAreCounted`, `logKeepsBothWindows` | the count of the copy is written; the log of the copy is written |
 | FR-006 | `otherModelNeedsANewPreview` | the model of the file is sent under the old preview |
 | FR-007 (2.3) | `consentsOfTwoSongsStay` | the consents of the copy replace those of the file |
-| FR-008 | `damagedFileStartsNothing`, `heldFileStartsNothing`, `unsavedWithdrawalHoldsHere` | the old copy is used when the file does not read; a file that is held is written all the same; the next look at the file brings the consent back |
+| FR-008 | `damagedFileStartsNothing`, `heldFileStartsNothing`, `unsavedTurningOffHoldsHere` | the old copy is used when the file does not read; a file that is held is written all the same; the next look at the file turns Claude Code on again |
 | FR-009 (2.4) | `openedPageShowsTheFile`, `typedFieldIsKept` | the page is filled once; the page is filled anew over typed fields |
 | FR-010 (4.1, AC-3) | `holdDuringTheProgramCheckStopsTheSend` | the hold is asked only before the program check (today) |
 | FR-010 (4.2) | `holdBeforeSendAsksNoProgram` | the first look is dropped |
@@ -149,14 +148,14 @@ Claude Code has updated itself. The person presses Send; the program asks the ne
 ### Key Entities
 
 - **Settings file of Claude Code**: choice, program, model, effort, pause limit, call cap, size limit, proof run, count of started calls, consents by song, log. One file for all programs of the person.
-- **Change**: what the person did in one step (one or more touched settings, a consent, a withdrawal, a turning on or off, a counted call).
+- **Change**: what the person did in one step (one or more touched settings, a consent, a turning on or off, a counted call).
 - **Usage hold**: the stored word of this login that further sends could cost money.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: After a withdrawal, a turning off or a lowered limit in one window, 0 programs are started by the other window against it.
+- **SC-001**: After a turning off or a lowered limit in one window, 0 programs are started by the other window against it.
 - **SC-002**: In 50 of 50 rounds with one call left exactly 1 program starts.
 - **SC-003**: After any order of changes in two windows no value is lost that only one of them had changed.
 - **SC-004**: A hold that is stored during the program check stops 1 of 1 sends.
@@ -173,6 +172,8 @@ Claude Code has updated itself. The person presses Send; the program asks the ne
 - **MG-4354** makes changed limits reach a running connection with an API key. Claude Code's limits belong to this feature; neither builds the other's.
 - **MG-4316**, **MG-4307** and **MG-4409** don't touch this file.
 - **MG-4439** reads the usage when the preview opens; the order of that reading and the consent question stays.
-- **For the lead**: a batch (`src/qt/factory_cli_route.cpp`) reads the usage before each song and then checks the program, so it has the gap of row 6 for one song. A hold found there must end the batch as a pause; that is a change of its own.
+- **MG-4365** (branch `spec/next-consent`) is the predecessor: withdrawals in files that are only added to, asked before each send, also with Claude Code. This feature is built on its code and does not change it; the marks in the consents
+  of this file ("withdrawn", the number of the withdrawal) are kept as found.
+- **MG-4462**: a batch (`src/qt/factory_cli_route.cpp`) reads the usage before each song and then checks the program, so it has the gap of row 6 for one song. A hold found there must end the batch as a pause; that is its own feature.
 - **Public page**: `docs/guides/ai-composer.md`, "Two windows or programs", gets one sentence that names the Claude Code settings.
 - The specifications of MG-4108 and MG-4198 are not edited; the usage state of a login has its own file and its own lock.

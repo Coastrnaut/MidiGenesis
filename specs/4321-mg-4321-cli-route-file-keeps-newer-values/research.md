@@ -4,9 +4,11 @@
 state in the same source file. Unlike there, a lock that is not obtained is a refusal, never a reason to go on. *Alternatives*: compare the file before storing and try again (two programs can still both pass the check of the cap); one file per setting (another form of
 the stored data, unreadable for older programs).
 
-**R2. What is stored?** Decision: each change is a small function on the state that was just read: "set the pause limit", "withdraw all", "count one". The present copy is replaced by the result. Nothing outside the change can be carried over from an old copy, because
+**R2. What is stored?** Decision: each change is a small function on the state that was just read: "set the pause limit", "turn off", "count one". The present copy is replaced by the result. Nothing outside the change can be carried over from an old copy, because
 the old copy is not an input. Fields of the file that this version does not know are kept as they are.
 Read: `load` adds the log of the file to the log in memory (`:172-173`), before the check of the values that can still refuse the file (`:174`). When the file is read more than once, the log must be replaced, and only after that check; else each look doubles it.
+
+The withdrawal of consents is not among them: MG-4365 stores it in files of its own (lead's decision, 2026-12-23), and its marks in this file are kept as found.
 
 **R3. Which fields did the person touch?** The settings page fills its fields itself, so "differs from the file" is not enough: another window may have changed the file since. Decision: the page marks a field when the person edits it, also back to the same value (the rule
 of `docs/guides/ai-composer.md`, "Two windows or programs"), and gives the set of marked fields to the route. Other callers of `setSettings` (tests, the first set-up) name the fields that differ from the state they read. *Alternative*: compare with what the page showed. That

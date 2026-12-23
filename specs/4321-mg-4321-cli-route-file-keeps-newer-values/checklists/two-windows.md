@@ -25,7 +25,7 @@
 ## Requirement Consistency
 
 - [ ] CHK008 Does the rule agree with the one that the guide already gives for the other AI settings? [Consistency, Spec §Fault]
-- [ ] CHK009 Does "a later yes counts" agree with "a withdrawal is never undone by an old copy"? [Consistency, Clarifications, Spec §Story 1]
+- [ ] CHK009 Is it clear which part of a withdrawn consent MG-4365 carries and which part of the file stays here? [Consistency, Clarifications, Spec §Story 1]
 - [ ] CHK010 Do the order of the last looks and the two locks fit together, so that no two programs wait for each other? [Consistency, research R5]
 
 ## Acceptance Criteria Quality
@@ -36,12 +36,12 @@
 ## Scenario and Edge Case Coverage
 
 - [ ] CHK013 Are a missing, a damaged and a held file each covered, at a send and at a change? [Coverage, Spec §FR-008, §Edge Cases]
-- [ ] CHK014 Is a withdrawal that cannot be stored covered until its end? [Coverage, Clarifications, Spec §FR-008]
+- [ ] CHK014 Is a turning off that cannot be stored covered until its end? [Coverage, Clarifications, Spec §FR-008]
 - [ ] CHK015 Is the limit named that an older program beside the new one brings? [Edge Case, Spec §Edge Cases, research R10]
-- [ ] CHK016 Is a send that runs during the change covered? [Coverage, Spec §Story 1, scenario 4]
+- [ ] CHK016 Is a send that runs during the change covered? [Coverage, Spec §Story 1, scenario 3]
 
 ## Non-Functional, Dependencies
 
 - [ ] CHK017 Is it stated that no question, no request and no start of Claude Code is added, and that an unknown usage never counts as 0 %? [Completeness, Spec §FR-011]
-- [ ] CHK018 Is the gap of the batches named and left to the lead? [Dependency, Spec §Neighbours]
+- [ ] CHK018 Is the gap of the batches named with its own id (MG-4462)? [Dependency, Spec §Neighbours]
 - [ ] CHK019 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §Neighbours, contract]

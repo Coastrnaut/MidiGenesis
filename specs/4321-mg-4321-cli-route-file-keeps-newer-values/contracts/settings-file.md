@@ -9,7 +9,7 @@
 | The file does not read | `cli.settings.unreadable: the Claude Code settings in <file> cannot be read, so your limits and your consent are not known; nothing was started and the file was left as it is` |
 | The file is held | `cli.settings.busy: another MidiGenesis is using the Claude Code settings; nothing was started. Try again` |
 | A change cannot be stored | today's text of `cli.settings.write`, with the file's name |
-| A withdrawal cannot be stored | `The consent is withdrawn in this window, but it could not be stored (<reason>). Another window may still send. Press "Withdraw" again` (the label of the page's button is used) |
+| A withdrawal cannot be stored | the text of MG-4365 |
 | Turning off cannot be stored | `Claude Code is off in this window, but this could not be stored (<reason>). Another window may still use it` |
 | Limit, cap, consent, turned off, usage hold | today's texts |
 
@@ -23,4 +23,4 @@ The consent question keeps its words. The texts that Claude Code receives keep t
 
 ## Guide (`docs/guides/ai-composer.md`, "Two windows or programs")
 
-One sentence is added: "The same holds for Claude Code: its limits, your consent and the call count are read again before every preview and every start, so what you withdraw or lower in one window holds in the other from its next send on."
+One sentence is added: "The same holds for Claude Code: whether it is on, its limits and the call count are read again before every preview and every start, so what you turn off or lower in one window holds in the other from its next send on."
