@@ -6,13 +6,13 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 With a build from before this change, confirm the refusal and record the MIDI hashes of made-up rows filled with dots (36 and 33 steps in 4/4, 46 in 7/8, both dialects)
+- [X] T001 With a build from before this change, confirm the refusal and record the MIDI hashes of made-up rows filled with dots (36 and 33 steps in 4/4, 46 in 7/8, both dialects)
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add `ReadOptions::wholeDrumRows` and `ExpandOptions::wholeDrumRows` in `include/midigenesis/mgl/chart.h`; read the row, count its bars and give the finding in `src/mgl/chart_reader.cpp`; pass the option on in `src/mgl/chart_smf.cpp` (FR-001 to FR-005)
-- [ ] T003 Give the new wording the code `chart.count.bar_steps` as a warning in `src/mgl/chart_codes.cpp`; the old wording stays an error
-- [ ] T004 Add `CheckOptions::wholeDrumRows` and `ChartCheck::rules()` in `include/midigenesis/mgl/chart_check.h` and `src/mgl/chart_check.cpp`; use the version in the check's JSON and the corpus table (FR-006)
+- [X] T002 Add `ReadOptions::wholeDrumRows` and `ExpandOptions::wholeDrumRows` in `include/midigenesis/mgl/chart.h`; read the row, count its bars and give the finding in `src/mgl/chart_reader.cpp`; pass the option on in `src/mgl/chart_smf.cpp` (FR-001 to FR-005)
+- [X] T003 Give the new wording the code `chart.count.bar_steps` as a warning in `src/mgl/chart_codes.cpp`; the old wording stays an error
+- [X] T004 Add `CheckOptions::wholeDrumRows` and `ChartCheck::rules()` in `include/midigenesis/mgl/chart_check.h` and `src/mgl/chart_check.cpp`; use the version in the check's JSON and the corpus table (FR-006)
 
 ## Phase 3: User Story 4 - What was decided before stays decided (P1)
 
@@ -20,39 +20,39 @@
 
 **Independent test**: join cases and re-proofs with such a row, compared with results recorded before the change.
 
-- [ ] T005 [US4] Both readers in `src/ai/factory/factory_join.cpp` read with `wholeDrumRows` through one named constant; a commit of its own (FR-012)
-- [ ] T006 [US4] Extend `tests/core_standalone/factory_run_check.cpp`: a joined song with such a row is held with today's words; two readings of which one has such a row are decided as today; planted fault: T005 left out
-- [ ] T007 [US4] Add `PostOptions::wholeDrumRows` in `include/midigenesis/orchestration/factory_post.h` and use it in `src/orchestration/factory_post.cpp`; set it in `src/orchestration/factory_reprove.cpp` from the archived rules version, and for the archived judgement of a harness song (FR-013)
+- [X] T005 [US4] Both readers in `src/ai/factory/factory_join.cpp` read with `wholeDrumRows` through one named constant; a commit of its own (FR-012)
+- [X] T006 [US4] Write `tests/core_standalone/factory_filled_row_check.cpp` and register `core.factory_filled_row` in `tests/core/CMakeLists.txt`: a joined song with such a row is held with today's words; two readings of which one has such a row are decided as today; planted fault: T005 left out
+- [X] T007 [US4] Add `PostOptions::wholeDrumRows` in `include/midigenesis/orchestration/factory_post.h` and use it in `src/orchestration/factory_post.cpp`; set it in `src/orchestration/factory_reprove.cpp` from the archived rules version, and for the archived judgement of a harness song (FR-013)
 
 ## Phase 4: User Story 1 - One short drum row doesn't cost the whole song (P1)
 
 **Independent test**: export the row and the filled row, compare the MIDI.
 
-- [ ] T008 [US1] Print the warning with severity and code in `src/cli/main.cpp` (`midi-export`) (FR-003, FR-007)
-- [ ] T009 [US1] Write `tests/mgl/chart_filled_row_check.cpp` and register `mgl.chart_filled_row` in `tests/mgl/CMakeLists.txt`: both dialects, chart versions 1 to 3, 4/4 and 7/8, step sizes 0.5 and 1.3333, extra steps that are rests, several rows, over 64 bars, G line still refused, rules version, old reading with the option
-- [ ] T010 [US1] Write `tests/cli/chart_filled_row.cmake` part 1 and register `cli.chart_filled_row` in `tests/cli/CMakeLists.txt`: exports with the recorded hashes, `--strict-warnings`, a song without such a row unchanged
+- [X] T008 [US1] Print the warning with severity and code in `src/cli/main.cpp` (`midi-export`) (FR-003, FR-007)
+- [X] T009 [US1] Write `tests/mgl/chart_filled_row_check.cpp` and register `core.chart_filled_row` in `tests/mgl/CMakeLists.txt`: both dialects, chart versions 1 to 3, 4/4 and 7/8, step sizes 0.5 and 1.3333, extra steps that are rests, several rows, over 64 bars, G line still refused, rules version, old reading with the option
+- [X] T010 [US1] Write `tests/cli/chart_filled_row.cmake` part 1 and register `cli.chart_filled_row` in `tests/cli/CMakeLists.txt`: exports with the recorded hashes, `--strict-warnings`, a song without such a row unchanged
 
-- [ ] T018 [US1] Extend the existing test of the AI clients' tools `chart.export_midi` and `chart.check`: a made-up row of 36 steps exports with the warning and is accepted (FR-006)
+- [X] T018 [US1] Extend the existing test of the AI clients' tools `chart.export_midi` and `chart.check`: a made-up row of 36 steps exports with the warning and is accepted (FR-006)
 
 ## Phase 5: User Story 2 - A possible miscount is pointed out (P1)
 
 **Independent test**: export a row of 33 steps and read the warning.
 
-- [ ] T011 [US2] "1 step over (maybe a miscount)" in `src/mgl/chart_reader.cpp`, checked in `tests/mgl/chart_filled_row_check.cpp` and `tests/cli/chart_filled_row.cmake`: 33 steps have it, 36 and 47 don't (FR-004)
+- [X] T011 [US2] "1 step over (maybe a miscount)" in `src/mgl/chart_reader.cpp`, checked in `tests/mgl/chart_filled_row_check.cpp` and `tests/cli/chart_filled_row.cmake`: 33 steps have it, 36 and 47 don't (FR-004)
 
 ## Phase 6: User Story 3 - The warning stays with the song (P2)
 
 **Independent test**: post, deliver and list a made-up song.
 
-- [ ] T012 [US3] Write `remarks` in `post.json` and in the `scores` event, and the index note, in `src/orchestration/factory_post.cpp`; print the remarks in `src/cli/factory_post_cli.cpp` (FR-008, FR-009)
-- [ ] T013 [US3] Give `SongRow` the remarks in `include/midigenesis/orchestration/factory_songs.h` and `src/orchestration/factory_songs.cpp`; show count and texts in `src/gui/factory_panel.cpp` (FR-010)
-- [ ] T014 [US3] `tests/cli/chart_filled_row.cmake` part 2: post, record, event log, stored reply equal to the reply, deliver with an index, a song without such a row unchanged; re-proof of a song posted now and of an archived record from before (US4)
-- [ ] T015 [US3] Extend `tests/gui/test_factory_panel.cpp`: the row's text and the notes for a ready song with filled rows; planted fault: the remarks left out of the event
+- [X] T012 [US3] Write `remarks` in `post.json` and in the `scores` event, and the index note, in `src/orchestration/factory_post.cpp`; print the remarks in `src/cli/factory_post_cli.cpp` (FR-008, FR-009)
+- [X] T013 [US3] Give `SongRow` the remarks in `include/midigenesis/orchestration/factory_songs.h` and `src/orchestration/factory_songs.cpp`; show count and texts in `src/gui/factory_panel.cpp` (FR-010)
+- [X] T014 [US3] `tests/cli/chart_filled_row.cmake` part 2: post, record, event log, stored reply equal to the reply, deliver with an index, a song without such a row unchanged; re-proof of a song posted now; the archived record from before and the harness song (US4) are in `tests/core_standalone/factory_filled_row_check.cpp`
+- [X] T015 [US3] Extend `tests/gui/test_factory_panel.cpp`: the row's text and the notes for a ready song with filled rows; planted fault: the remarks left out of the event
 
 ## Phase 7: Polish
 
-- [ ] T016 [P] Describe the filling and the warning in `docs/mgl/chart.md` and the output, record, index and studio in `docs/cli/README.md` (FR-014)
-- [ ] T017 In the shared build: configure (two new test entries), build, bless the test audit rows, add the core-step rows if the tests run there, regenerate the interface index if it changed, run the tests and the planted faults
+- [X] T016 [P] Describe the filling and the warning in `docs/mgl/chart.md` and the output, record, index and studio in `docs/cli/README.md` (FR-014)
+- [ ] T017 In the shared build: configure (three new test entries), build, bless the test audit rows, add the core-step rows if the tests run there, regenerate the interface index if it changed, run the tests and the planted faults
 
 ## Dependencies & Execution Order
 

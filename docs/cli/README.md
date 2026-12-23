@@ -264,7 +264,9 @@ earlier section (`notes_cross_section`), and markers on one bar line merge into 
 `midi-export FILE.mgchart --dialect ...` prints `midi-export: warnings=W unplayed_controls=U programs=N` on standard
 output (MG-3742): U counts the authored controls the export cannot play (`chart.control.outside`,
 `chart.control.ramp_past_end`, `chart.velocity.not_carried`, `chart.velocity.rest_only`, `chart.mark.short_ignored`).
-`--strict-warnings` makes any warning exit 5 before a file is written. `midigenesis chart lint FILE --dialect
+`--strict-warnings` makes any warning exit 5 before a file is written. A drum row longer than one bar that stops inside a
+bar is filled with rests and named on standard error with its line, its steps and the steps of a bar
+(`warning chart.count.bar_steps: line 10: ...`, MG-4253). `midigenesis chart lint FILE --dialect
 funk|industrial [--json]` lists the same unplayed-control findings (`mg.chart.lint/1` with `--json`; exit 0 clean,
 5 findings, 4 a broken chart). `--sound-programs` (MG-3747) writes each lane's `SOUND` program as one program change at
 tick 0 (the `LANE` line, then the lane's own `SOUND`, then `SOUND KIT` for drum lanes) and lists them on standard error; without
@@ -3664,6 +3666,11 @@ midigenesis factory takes DIR [--json]
   `built_with_errors`). Checker warnings never hold under either set. The record names the rule set, the rule id of every
   guard, the judge constants hash and the song's facts (bars, seconds, lanes, own parts, doubles, track roles, industrial
   tuning) (MG-3670).
+- A drum row that stops inside a bar is filled with rests and never holds the song (MG-4253). `post` prints
+  `remark chart.count.bar_steps: line L: ...`; `post.json` lists it under `remarks` {code, line, message, steps, bar}, and
+  `factory notes` and the studio's song list show it. reply.txt keeps the row as it came. A reply joined from several parts is
+  held for such a row (`factory.check.error`), because text may be lost at the join. `factory reprove` reads an older record
+  by the rule it was made with.
 - `--keymap KIT.json` (the render setup's `mg.kit.keymap/1`, MG-3678) checks each note's own key state, as
   `studio sound check` does without a parent: `post.json` and the `scores` step event carry `sound` {status
   pass|fail|pending, keymap_sha256, silent, unknown, lanes}. A note the kit does not sound holds the song
@@ -3690,7 +3697,8 @@ midigenesis factory takes DIR [--json]
   "Title - version N.mid" beside it. A held or hand-changed song, a folder of the same number the factory did not create
   (`factory.folder_foreign`) and a different print under the same number (`factory.prints.duplicate`) are refused. The
   index row uses the index's own header, line endings and BOM, never twice for one path, with the note "not listened to"
-  plus every likeness exemption. `--prompt` adds prompt.txt when its hash is the post's `pin:prompt`. The delivery is a
+  plus every likeness exemption and the number of drum rows filled with rests (with line, steps and bar length of the first).
+  `--prompt` adds prompt.txt when its hash is the post's `pin:prompt`. The delivery is a
   record `state` event `delivered`. Delivery writes only inside the arm's run folder `--run` (owner decision 208): a song,
   album, index or print store outside it is refused (`factory.deliver.outside_run`), and nothing is ever written into
   `MidiGenesis-out` (`factory.deliver.out_repo`); copying and pushing there stays outside the app. No preview is rendered;

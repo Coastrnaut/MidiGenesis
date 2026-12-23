@@ -83,7 +83,7 @@ src/orchestration/factory_post.cpp, factory_songs.cpp, factory_reprove.cpp
 src/gui/factory_panel.cpp
 docs/mgl/chart.md, docs/cli/README.md
 tests/mgl/chart_filled_row_check.cpp, tests/cli/chart_filled_row.cmake
-tests/core_standalone/factory_run_check.cpp, tests/qt/ (song page)
+tests/core_standalone/factory_filled_row_check.cpp, tests/gui/test_factory_panel.cpp, tests/mcp/chart_cli_parity_check.cpp
 ```
 
 **Structure Decision**: existing layers; no new module.

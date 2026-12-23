@@ -32,6 +32,8 @@ All measurements: build 9ad061f557 (before this feature), made-up songs, both di
 
 - Joins (MG-3912, MG-4182): the error is evidence that text was lost at a seam. They keep the old reading, and with it the exact reason.
 - Re-proof: see R4. The version in the archived record tells which reading made it.
+- Steps and harness re-exports of a re-proof keep the new reading: they compare a MIDI file with its chart, and the MIDI of such a row is
+  the same under both readings. A chart that could not be exported before is then confirmed, not refused.
 - Charts edited by hand or by an AI: the check for new problems counts problems of any severity, so an edit that makes a row uneven is
   still refused there.
 - The song sheet format of the import already accepts such a row with a remark.

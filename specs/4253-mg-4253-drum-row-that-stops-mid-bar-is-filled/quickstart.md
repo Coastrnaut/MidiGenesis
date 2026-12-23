@@ -9,4 +9,4 @@ Needs a Release build. No provider and no key.
 4. `midigenesis factory record init S --header H.json`, then `factory post row36.mgchart --dialect funk --song S --number 001` prints the
    remark. `S/attempt-1/post.json` has `remarks`.
 5. `midigenesis factory reprove` over that folder reports `reproved`.
-6. Tests: `ctest -R "^mgl\.chart_filled_row$|^cli\.chart_filled_row$|^core\.factory_run|^core\.factory_songs$|filled_row"`.
+6. Tests: `ctest -R "filled_row|^core\.factory_|factory_panel|chart_cli_parity"`.
