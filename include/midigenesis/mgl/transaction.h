@@ -13,6 +13,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/diagnostic.h"
