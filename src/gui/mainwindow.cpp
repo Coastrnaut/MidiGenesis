@@ -31,7 +31,6 @@
 #include "shortcut_help.h"
 #include "context_ai_actions.h"
 #include "ai_activity_view.h"
-#include "ai_verb_panel.h"
 #include "notification_area.h"  // MG-1696
 #include "ai_connection.h"       // MG-4105: networkSettingsKey
 #include "ai_verb_panel.h"       // MG-4260: a paid answer is asked about before the studio closes

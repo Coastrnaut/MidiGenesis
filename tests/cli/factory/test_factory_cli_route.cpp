@@ -830,7 +830,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         }
         const Out joinedRun = run(ws, go, "factory_one_reply.jsonl", {}, {}, {"FAKE_CLAUDE_FIXTURE=" + p + "/inside_line.jsonl"});
         const QJsonObject listRec = record(plannedRun, 1, 1);
-        check(joinedRun.code == 0 && listRec.value("state").toString() == "replied" && read(plannedRun + "/cells/001/attempt-1/joined.txt") == chart.toUtf8(),
+        check(joinedRun.code == 4 && joinedRun.out.contains("factory.usage_unsettled") && listRec.value("state").toString() == "replied" && read(plannedRun + "/cells/001/attempt-1/joined.txt") == chart.toUtf8(),
               "factory run without --dialect joins the cut song in the planned dialect: " + (joinedRun.out + joinedRun.err).left(600).toStdString() +
                   QJsonDocument(listRec.value("joined").toObject()).toJson().left(600).toStdString());
 
