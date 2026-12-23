@@ -54,7 +54,7 @@ A task is ticked only when a test result or a named record shows it.
 
 ## Phase 6: Polish
 
-- [ ] T016 Planted faults in src/ai/factory/factory_join.cpp, one build for each: `part_length` off, `unplaced_part` off, `drum_rows` off, `empty_bar` off,
+- [ ] T016 Planted faults in src/ai/factory/factory_join.cpp, one build with five switches and one test run for each: `part_length` off, `unplaced_part` off, `drum_rows` off, `empty_bar` off,
   `line_twice` off; core.factory_run must fail with the cases of exactly that check (SC-002)
 - [ ] T017 Run core.factory_run, core.factory_seam_damage, core.factory_interleave, cli.factory_from_cell and cli.factory_cli_route on the final commit
 - [ ] T018 Run the product guards (`ctest --preset agent-ninja-product`), or name the gate run that did
@@ -74,10 +74,76 @@ All code tasks touch few and partly the same files, so one person does them in o
 
 User Story 1 alone is already useful: it names signs, holds nothing, and gives research its measurement.
 
-## Where this stands (2026-12-23, 01:40 EST)
+## Phase 7: Convergence
 
-Code, tests and guide are written on feat/mg-4251-lost-lines, on top of the joint tip 45f754ec7a, the fix for empty keys in records (0386191dc2)
-and the test fixes of the joint tip (fix/joint-tip-tests). Nothing of it is compiled yet, so no task but T001 is ticked.
+- [ ] T020 [US1] Add made-up songs to tests/core_standalone/factory_run_check.cpp: a metre of its own, `once`, `from=` and `skip=`, a repeat in brackets, two findings of one check, three
+  answers, the same place twice at the cut, a cut inside a section and a copied part at the cut, per FR-006 and the edge cases (partial)
+- [ ] T021 [US2] Find the warning in the output of `factory post` after a person accepted the song, in tests/cli/factory/test_factory_cli_route.cpp, per FR-008 (partial)
+- [ ] T022 [US1] Test in tests/core_standalone/factory_run_check.cpp that a song whose last answer stands alone gets no `checks`, per FR-012 (partial)
+- [ ] T023 [US1] Test in tests/core_standalone/factory_run_check.cpp a mixed run with a chart that only industrial reads, per FR-017 (partial)
 
-Next, in this order: build this branch; core.factory_run, core.factory_seam_damage, core.factory_interleave, cli.factory_from_cell and
-cli.factory_cli_route; the five planted faults, one build each (T016); the converge table; the product guards. T019 stays open for research.
+## Where this stands (2026-12-23)
+
+Code, tests and guide are written on feat/mg-4251-lost-lines, on top of round2/factory-2 (2cbaf017ef). Nothing of it is compiled yet, so no task but T001 is ticked.
+
+T020 to T023 are written too. Next, in this order: build this branch; the tests of T017; the five planted faults with one build
+(C:/GIT/MidiGenesis-tmp/spec-handover/planted-4251-switches.patch and run-planted-switches.sh, variable `MG_PLANT_4251`); the product guards. T019 stays open for research.
+
+## Which lost lines the checks can see, by kind
+
+By reading the code, not by running real songs. Research counted 11 lost lines of 18 that slip through on newly joined songs; those 18 songs were not looked at one by one here.
+
+| Lost at the cut | Seen? |
+|---|---|
+| an `M` or `G` line | only when the part then has a length that isn't usual (not 1, 2, 4, 8, 12, 16, 24 or 32 bars) and fits none of its places; 4 bars that become 3 are seen, 5 that become 4 are not; never with `BARS`, a metre or unit of its own, or a copy |
+| all lines under a `BAR` line that still stands | yes, `empty_bar` |
+| one of several lines under a `BAR` line | no |
+| a `BAR` line with its notes | by the bar rule (MG-4250), as before |
+| the line that places a part | only when that part isn't at the cut and is placed nowhere else |
+| the end of a drum row | when another row of the same bars is still whole |
+| a whole drum row | no |
+| a `TEMPO`, `CHORDS`, `mute` or `SWING` line | no |
+
+## Converge
+
+Read against commit dbd20ab317, by reading only: this commit has not been compiled. File names: run = tests/core_standalone/factory_run_check.cpp, route = tests/cli/factory/test_factory_cli_route.cpp, factory_join.cpp = src/ai/factory/factory_join.cpp, factory_run.cpp = src/ai/factory/factory_run.cpp, factory_cells.cpp = src/ai/factory/factory_cells.cpp, factory_spec.cpp = src/ai/factory/factory_spec.cpp, factory_batch_cli.cpp = src/cli/factory_batch_cli.cpp, factory.h = include/midigenesis/ai/factory.h, guide = docs/cli/README.md.
+
+| Item | Met by | Gap |
+|---|---|---|
+| FR-001 | factory.h:154, factory_run.cpp:1182; test run:1894 | none in the code |
+| FR-002 | factory_join.cpp:810; test run:1894; near misses run:1900, run:1901 | none in the code |
+| FR-003 | factory_join.cpp:819; test run:1895; near misses run:1910, run:1911 | none in the code |
+| FR-004 | factory_join.cpp:728; test run:1896; near misses run:1912, run:1914 | none in the code |
+| FR-005 | factory_join.cpp:698; test run:1897; near misses run:1915, run:1916 | none in the code |
+| FR-006 | factory_join.cpp:719, factory_join.cpp:722, factory_join.cpp:827; test run:1898, run:1919, run:1923; near misses run:1917, run:1918 | none in the code. Two equal lines of 12 or more characters are taken for a repeat and joined once before the checks, so the last sign is for short lines |
+| FR-007 | factory_run.cpp:1190, factory_run.cpp:1187; test run:2082, run:2058 | none in the code |
+| FR-008 | factory_cells.cpp:330; test run:2091, route:936 | none in the code; `factory record from-cell` and the studio take the warnings from the same function and have no test of their own for a sign |
+| FR-009 | factory.h:68, factory_spec.cpp:89, factory_batch_cli.cpp:98; test run:1277, route:919 | none in the code |
+| FR-010 | factory_run.cpp:1214; test run:2085, run:2096, run:2099 | none in the code |
+| FR-011 | factory_cells.cpp:137, factory_cells.cpp:267; test run:2105, run:2109, route:937 | none in the code |
+| FR-012 | factory_run.cpp:1181; test run:2126, run:2143 | none in the code |
+| FR-013 | guide:1012, factory_run.cpp:1189; test run:2058 | the texts of the commands are read, not tested, for the word complete |
+| FR-014 | factory_join.cpp:740 takes the join read only; test run:2085 | none in the code; the request text is not touched by any change of this branch |
+| FR-015 | factory_spec.cpp:89: without the field nothing holds; test run:2085 | open for research (T019) |
+| FR-016 | factory_spec.cpp:92, factory_spec.cpp:97; test run:1282, run:1286 | none in the code |
+| FR-017 | factory_join.cpp:746; test run:1936, run:1964, run:1970 | none in the code |
+| SC-001 | as FR-002 to FR-006 | no result yet (T017) |
+| SC-002 | five switches in one patch, planted-4251-switches.patch | no result yet (T016) |
+| SC-003 | test {run/std::string setting : {"none", "all", "others"}} | no result yet (T017) |
+| SC-004 | all older joins of core.factory_run, core.factory_interleave and core.factory_seam_damage run without the setting | no result yet (T017) |
+| SC-005 | as FR-011 | no result yet (T017) |
+| SC-006 | none here | research repeats its test (T019) |
+| US1 scenarios 1 to 6 | as FR-002 to FR-007 | as there |
+| US2 scenarios 1 to 4 | as FR-009 to FR-011 and SC-003 | as there |
+| US3 scenarios 1, 2 | as FR-013 | as there |
+| Edge: one piece, or the last answer is the whole song | as FR-012 | as FR-012 |
+| Edge: which part is at the cut | factory_join.cpp:780; test run:1909 | none in the code |
+| Edge: a cut in the header | test run:1920, run:1924, run:1921 | none in the code |
+| Edge: BARS, own metre or unit, a copy | factory_join.cpp:758; test run:1902, run:1904, run:1922 | `unit=` has no test of its own; it is read in the same line as `metre=` |
+| Edge: other parts copy the part | test run:1908 | none in the code |
+| Edge: once, loop, from=, skip= | factory_join.cpp:806; test run:1903, run:1905, run:1906, run:1907 | none in the code |
+| Edge: a repeat in brackets | factory_join.cpp:723; test run:1913 | none in the code |
+| Edge: a drum row that stops inside a bar | the rule of MG-4253, unchanged: factory_join.cpp:25; test run:1799 | none |
+| Edge: the text doesn't read as a chart | factory_run.cpp:1174, before the checks | none in the code |
+| Edge: several cuts | factory_join.cpp:783; test run:1958 | none in the code |
+| Edge: the same thing several times | factory_join.cpp:679; test run:1947 | none in the code |
