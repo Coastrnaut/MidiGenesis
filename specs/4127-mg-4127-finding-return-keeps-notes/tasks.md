@@ -50,3 +50,10 @@ US1 first (the reported fault), US2 next; both in one build.
 
 - [ ] T014 src/shell/view_history.cpp, include/midigenesis/shell/view_history.h, src/gui/studio_shell.cpp showPlace: a finding opened again from the same place replaces the remembered notes, also with nothing selected (`visit(place, true)`); tests/core_standalone/view_history_check.cpp (core.view_history) checks it; planted-4127-old-notes-kept.patch makes it fail, per FR-001 and the first edge case
 - [ ] T015 spec: the first and last edge cases made consistent, FR-001 says the notes are replaced, Assumptions say MG-4126 is passed; requirements counts; CHK016 note; CHK018 public page (open)
+
+## Phase 8: Convergence
+
+- [ ] T016 Build `--target mg_core_tests mg_studio_tests` and run `^core\.view_history$|^backlog\.mg_4127\.` through the test pool, then planted-4127-old-notes-kept.patch (core.view_history fails), and name both logs in converge.md, per FR-001 and edge case 1 (partial)
+- [ ] T017 Name a log of core.view_history on this branch for the rested-place and forward-and-back checks (view_history_check.cpp:56-58), per FR-007 and edge case 2 (partial)
+- [ ] T018 tests/gui/test_finding_audition.cpp: a second finding opened from the first, then Alt+Left twice: each return selects what was selected before that step, per edge case 3 (partial)
+- [ ] T019 tests/gui/test_finding_audition.cpp: the track of the remembered notes deleted while the finding is shown: Alt+Left selects none of them, the view returns as MG-3113 says, per edge case 4 (partial)
