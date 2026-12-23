@@ -149,6 +149,9 @@ public:
         Status cleared = okStatus();
     };
     Withdrawn withdraw(const Withdrawal& w);
+    // The highest note of the grants in the file, read once without waiting; 0 when it can't be read. For the numbers of
+    // the record of withdrawals.
+    std::int64_t highestNote() const;
     // The record of withdrawals of this consent place, one object for the whole program.
     ConsentWithdrawals& withdrawals() const { return *withdrawals_; }
 

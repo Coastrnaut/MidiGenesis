@@ -205,7 +205,7 @@ std::vector<std::string> StudioConnectCommitPort::notices() const {
 
 void StudioConnectCommitPort::rollback() {
     if (!snapshotTaken_) return;
-    if (grantedConsent_ && consent_) consent_->revoke(*grantedConsent_);
+    if (grantedConsent_ && consent_) consent_->undoGrant(*grantedConsent_);  // MG-4365: the program's own undo is no withdrawal
     grantedConsent_.reset();
     if (settingsWritten_) {
         auto s = open();

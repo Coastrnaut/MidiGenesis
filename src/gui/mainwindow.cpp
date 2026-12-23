@@ -2233,10 +2233,9 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     }
     // The job's consent check fails after any revocation (epoch) or once the consented per-session request limit
     // is used up; the adapter then refuses with consent_required and sends nothing more.
-    const int epoch = consentEpoch_->load();
     const int limit = ps.limits.maxRequestsPerSession;
-    qt::ConsentCheck check = [e = consentEpoch_, epoch, n = providerRequests_, limit] {
-        if (e->load() != epoch) return false;
+    qt::ConsentCheck check = [stands = consentOfJob(request), n = providerRequests_, limit] {
+        if (!stands()) return false;
         return limit <= 0 || n->fetch_add(1) < limit;
     };
     auto cfg = models_->claudeConfig(std::move(check));
@@ -2306,6 +2305,12 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     }, lines, repairs);
 }
 
+// The consent check of one job or one connection, safe in every thread: it ends with any withdrawal in this window, and with one
+// that another program made (MG-4365).
+qt::ConsentCheck MainWindow::consentOfJob(const qt::ConsentRequest& request) const {
+    return [e = consentEpoch_, epoch = consentEpoch_->load(), stands = consent_->standaloneCheck(request)] { return e->load() == epoch && stands(); };
+}
+
 bool MainWindow::ensureConsent(const qt::ConsentRequest& request, bool needed) {
     return confirmRecipient(*consent_, request, needed, tr("planning a song"), consentPrompter_, this) != qt::ConsentScope::None;
 }
@@ -2340,7 +2345,7 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         return -1;
     }
     if (consentNeeded) {
-        cfg->consent = [e = consentEpoch_, epoch = consentEpoch_->load()] { return e->load() == epoch; };
+        cfg->consent = consentOfJob(localConsentRequest(*cfg));
     }
     const std::string p = prompt.toStdString(), t = title.toStdString();
     qt::ProviderChainOptions pricing;

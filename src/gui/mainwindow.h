@@ -449,6 +449,7 @@ private:
     // prompt). The only place this window writes consent grants; never called on reopen or resume.
     bool ensureConsent(const qt::ConsentRequest& request, bool needed = true);  // MG-1291: also asks on another recipient
     // MG-486: the consent request for the Models panel's local endpoint and model (destination and model as sent).
+    qt::ConsentCheck consentOfJob(const qt::ConsentRequest& request) const;  // MG-4365; after the question was answered
     qt::ConsentRequest localConsentRequest(const qt::LlmEndpointConfig& cfg) const;
     Options opt_;
     std::shared_ptr<mg::ws::TranscriptPort> transcriptPort_;  // MG-492

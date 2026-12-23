@@ -5,11 +5,15 @@
 // queued request. Consent records hold no secrets and no prompt text.
 #include <QString>
 #include <QStringList>
+#include <atomic>
+#include <cstdint>
 #include <deque>
 #include <functional>
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
+#include <vector>
 
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/workspace/consent_store.h"
@@ -53,18 +57,37 @@ QString consentKey(const ConsentRequest& r);
 // Human-readable summary used by the consent dialog and logs (no secrets).
 QString describeConsentRequest(const ConsentRequest& r);
 
+// MG-4353: what a withdrawal in this window did. `notStored`: it could not be stored, so it holds in this program only (the
+// reason names a file, never a full path). `leftover`: the withdrawal is stored, but this file kept an old entry, which an
+// older version of the program could still read. `hadConsent`: there was a consent that it took back.
+struct WithdrawalResult {
+    std::optional<mg::Error> notStored;
+    QString leftover;
+    bool hadConsent = false;
+};
+
 // MG-896: a facade over the one per-user consent store shared with the studio CLI (midigenesis/workspace/consent_store.h).
 // Session grants stay in this object's memory; persistent grants live in the shared store (consent-store.json beside an
 // explicit settings file, else MIDIGENESIS_CONSENT_STORE, else the per-user default). The legacy settings keys consent/...
 // of older builds are imported once on construction (an import marker keeps a revoked grant revoked) and are removed
 // on revoke. A damaged or busy store is not consent (fail closed).
+// MG-4365: a consent, also one for this session, counts only while no later withdrawal covers it; the record of withdrawals
+// is read at every check, so an open window obeys a withdrawal that another program made.
 class ConsentStore {
 public:
     explicit ConsentStore(QString settingsFile = {});  // empty: per-user default settings
     ConsentScope grantFor(const ConsentRequest& r) const;
     void grant(const ConsentRequest& r, ConsentScope scope);  // Session: memory only; Persistent: the shared store
-    void revoke(const ConsentRequest& r);                      // removes session and persistent grants, notifies listeners
-    void revokeAll();
+    // Stores the withdrawal, removes session and persistent grants, notifies the listeners.
+    WithdrawalResult revoke(const ConsentRequest& r);
+    WithdrawalResult revokeAll();
+    // The undo of a grant that this program has just stored (connecting failed half-way): no withdrawal by the person, so
+    // no entry in the record. It takes only this grant away, and notifies the listeners as revoke does.
+    void undoGrant(const ConsentRequest& r);
+    // A check of its own for a job that outlives this object: true while the consent that counts now was not taken back.
+    ConsentCheck standaloneCheck(const ConsentRequest& r) const;
+    // Why no consent counts at all: the record of withdrawals can't be read. nullopt: it can.
+    std::optional<mg::Error> withdrawalsProblem() const;
     // MG-1291: the recipient (provider, destination, model) this window used or confirmed last; in memory only. isSwitch is
     // true when `r` is another one: it is shown to the person before anything goes there, also when a grant exists.
     bool isSwitch(const ConsentRequest& r) const { return !lastRecipient_.isEmpty() && lastRecipient_ != consentKey(r); }
@@ -83,20 +106,36 @@ public:
     QString storePath() const;
     // The last store error ("" when none): a failed persistent write leaves no grant.
     QString lastError() const { return lastError_; }
-    int addRevocationListener(std::function<void(const QString& key)> fn);
-    void removeRevocationListener(int id);
+    // Listeners run on the thread that revokes. `key` (optional): the consent this listener is about; Revoke all then names
+    // it also when no stored consent does.
+    int addRevocationListener(std::function<void(const QString& key)> fn, const QString& key = {});
+    // MG-4353: called once, after every other listener has heard of a withdrawal. Here a listener may let go of providers
+    // that listen themselves.
+    int addWithdrawalOverListener(std::function<void()> fn);
+    void removeRevocationListener(int id);  // either kind; a removed listener is not called any more
 
 private:
     QString lastRecipient_;  // MG-1291: consentKey, "" before the first request of this window
     QString settingsFile_;
-    std::unique_ptr<mg::ws::ConsentStoreFile> shared_;
+    std::shared_ptr<mg::ws::ConsentStoreFile> shared_;
     QString lastError_;
-    std::map<QString, ConsentScope> session_;
-    std::map<QString, bool> sessionRights_;  // MG-2530: the session grant carries the rights confirmation
-    std::map<int, std::function<void(const QString&)>> listeners_;
+    struct SessionGrant {
+        bool rights = false;     // MG-2530: carries the rights confirmation
+        std::int64_t after = 0;  // MG-4365: the last withdrawal known when it was given
+    };
+    mutable std::mutex sessionMutex_;  // the checks run in the threads of the jobs
+    std::map<QString, SessionGrant> session_;
+    struct Listener {
+        std::function<void(const QString&)> revoked;
+        std::function<void()> over;
+        QString key;
+    };
+    std::recursive_mutex listenersMutex_;  // held during a call: a listener is never gone while it runs
+    std::map<int, Listener> listeners_;
     int nextListener_ = 1;
-    void notify(const QString& key);
+    void notify(const std::vector<QString>& keys);
     void importLegacy();
+    std::optional<SessionGrant> sessionGrant(const QString& key) const;
 };
 
 // The consent check to put into ClaudeConfig::consent / LlmEndpointConfig::consent: true only while a session or
@@ -132,7 +171,7 @@ private:
     ConsentRequest request_;
     int listener_ = 0;
     bool alwaysRequire_ = false;
-    bool revoked_ = false;
+    std::atomic<bool> revoked_{false};  // written where the person revokes, read where the request runs
     int sent_ = 0;
 };
 

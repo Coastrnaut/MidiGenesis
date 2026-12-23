@@ -407,11 +407,14 @@ Status ConsentStoreFile::update(const std::function<Status(ConsentSnapshot&)>& c
     return okStatus();
 }
 
+std::int64_t ConsentStoreFile::highestNote() const {
+    const auto s = readFile(std::chrono::milliseconds(0));
+    return s.ok() ? highestNoteOf(s.value().grants) : 0;
+}
+
 ConsentStoreFile::Withdrawn ConsentStoreFile::withdraw(const Withdrawal& w) {
     Withdrawn out;
-    std::int64_t highest = 0;
-    if (const auto s = readFile(std::chrono::milliseconds(0)); s.ok()) highest = highestNoteOf(s.value().grants);
-    if (auto n = withdrawals_->withdraw(w, highest); !n.ok()) {
+    if (auto n = withdrawals_->withdraw(w, highestNote()); !n.ok()) {
         out.stored = n.error();
         return out;
     }
