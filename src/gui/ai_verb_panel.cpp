@@ -429,6 +429,11 @@ QString AiVerbPanel::outboundText() const { return outbound_->toPlainText(); }
 // Busy until the result is handled, not only until the call ends: between the two the request is still set, and a Send
 // would send it a second time.
 bool AiVerbPanel::busy() const { return awaitingReply_; }
+void AiVerbPanel::settingsChanged() {
+    const QString note = tr("The AI settings have changed. This request finishes under the settings it was sent with; the new ones count from the next request.");
+    if (busy() && transport_ && transport_->replaced()) setStatus(note);
+    proofE_->settingsChanged(note);
+}
 QString AiVerbPanel::busyText() {
     return tr("The AI is still working on the request before this one. Nothing new was prepared; its answer comes into the AI panel.");
 }

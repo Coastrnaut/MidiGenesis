@@ -81,6 +81,8 @@ public:
     bool confirmSend();               // starts the one send; false when nothing is prepared or no backend
     void cancel();                    // stops a running send; nothing is written or resent
     bool busy() const;
+    // MG-4260 FR-032: the AI settings changed. A request that still runs on the old ones says so.
+    void settingsChanged();
     static QString busyText();        // why nothing new is prepared while busy
 
     QString statusText() const;

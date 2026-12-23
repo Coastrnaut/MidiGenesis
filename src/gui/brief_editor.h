@@ -131,6 +131,7 @@ public:
     void setReplyQuestionRunner(std::function<bool(const QString&)> runner);
     void setSongInMemory(bool on) { songInMemory_ = on; }  // the new-song window: only a stored folder makes a reply safe
     bool sending() const { return sending_; }
+    void settingsChanged(const QString& note);  // MG-4260 FR-032: a send that still runs on the old AI settings says so
     bool paidSend() const { return sending_ && runTransport_ && !runTransport_->isMock(); }
     void resultStored(bool briefToo);            // the window stored the applied song in a folder, with its brief or without
     void resultNotStored(const QString& reason);  // it could not

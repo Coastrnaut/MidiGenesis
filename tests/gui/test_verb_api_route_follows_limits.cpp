@@ -14,7 +14,9 @@
 #include <QPlainTextEdit>
 #include <QSettings>
 #include <QTemporaryDir>
+#include <QThread>
 #include <QtTest>
+#include <atomic>
 #include <filesystem>
 #include <functional>
 #include <map>
@@ -123,11 +125,18 @@ public:
     bool isMock() const override { return true; }
     ai::ProviderCapabilities capabilities() const override { return ai::claudeCapabilities(); }
     ai::StructuredResponse send(const ai::StructuredRequest& r) override {
-        std::lock_guard<std::mutex> l(m_);
-        ++calls_;
+        {
+            std::lock_guard<std::mutex> l(m_);
+            ++calls_;
+        }
+        for (int i = 0; i < 2000 && hold && !stopped; ++i) QThread::msleep(10);
         ai::StructuredResponse out;
-        out.ok = true;
         out.isMock = true;
+        if (stopped) {
+            out.failure = ai::makeFailure(ai::FailureKind::Cancelled, "provider.cancelled", "cancelled");
+            return out;
+        }
+        out.ok = true;
         out.model = r.model;
         out.text = "CHART (mock)";
         out.stopReason = ai::StopReason::EndTurn;
@@ -140,6 +149,13 @@ public:
         std::lock_guard<std::mutex> l(m_);
         return calls_;
     }
+    void cancel() override {
+        ++cancels;
+        stopped = true;
+    }
+    void resetCancel() override { stopped = false; }
+    std::atomic<bool> hold{false}, stopped{false};  // hold: the answer waits until it is let go, or stopped
+    std::atomic<int> cancels{0};
 
 private:
     mutable std::mutex m_;
@@ -153,6 +169,7 @@ public:
     ai::ProviderCapabilities capabilities() const override { return p_->capabilities(); }
     ai::StructuredResponse send(const ai::StructuredRequest& r) override { return p_->send(r); }
     void cancel() override { p_->cancel(); }
+    void resetCancel() override { p_->resetCancel(); }
 
 private:
     std::shared_ptr<ai::ModelProvider> p_;
@@ -298,6 +315,8 @@ private slots:
     void oneAnswerGivesOneRowAndOneTranscript();  // MG-4260 FR-020
     void newSongWindowNamesTheSongThatKeepsACopy();  // MG-4260 FR-021
     void openSongPanelSaysTheCopyBeforeSending();    // MG-4260 FR-021
+    void changedSettingsLeaveTheRunningRequest_data();  // MG-4260 FR-032
+    void changedSettingsLeaveTheRunningRequest();
     void windowNetworkChangeRetiresPreview();  // MG-4105 FR-001: another network mode (not Offline) in the Models panel
 };
 
@@ -747,6 +766,80 @@ void TestVerbApiRouteFollowsLimits::windowOtherWriterRefusedAtSend() {
     storePrefs(st.ini(), lower);
     QVERIFY2(st.sendRefusedAsRetired(0), qPrintable(st.panel->statusText()));
     QVERIFY(st.session->retired());
+}
+
+// MG-4260 FR-032: a request of the AI panel runs, and the person changes a setting. A cap, a price, the model, the connection or
+// a host more: it finishes, the panel says under which settings, and its session sends nothing more. Offline, Local only, its own
+// host taken off the list or a withdrawn consent: it is stopped at once, also when another change came first. Planted faults:
+// the change cancels it; Offline after another change doesn't reach it any more.
+void TestVerbApiRouteFollowsLimits::changedSettingsLeaveTheRunningRequest_data() {
+    QTest::addColumn<QStringList>("changes");
+    QTest::addColumn<bool>("stops");
+    for (const char* c : {"cap", "price", "model", "connection", "another writer", "host added"}) QTest::newRow(c) << QStringList{c} << false;
+    for (const char* c : {"offline", "local only", "host removed", "consent"}) QTest::newRow(c) << QStringList{c} << true;
+    QTest::newRow("cap, then offline") << QStringList{"cap", "offline"} << true;
+}
+
+void TestVerbApiRouteFollowsLimits::changedSettingsLeaveTheRunningRequest() {
+    QFETCH(QStringList, changes);
+    QFETCH(bool, stops);
+    Studio st;
+    QVERIFY(st.open());
+    QVERIFY(st.conn->buildVerbApiRoute().isEmpty());
+    const auto session = st.conn->verbApiRoute();
+    auto* page = st.w->studioShell()->composePage();
+    page->promptEdit()->setPlainText(QStringLiteral("a funk song at 100 BPM"));
+    QVERIFY(page->create());
+    auto* panel = st.w->findChild<AiVerbPanel*>();
+    QVERIFY(panel);
+    panel->answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
+    st.adapter->hold = true;
+    QVERIFY2(panel->confirmSend(), qPrintable(panel->statusText()));
+    QTRY_COMPARE_WITH_TIMEOUT(st.adapter->calls(), 1, 10000);
+
+    const auto p = prefs();
+    for (const QString& c : changes) {
+        QCOMPARE(st.adapter->cancels, 0);
+        if (c == "cap") QVERIFY(st.w->providerStudio()->setBudget(p.budgetMaxRequests, p.budgetMaxTotalTokens, 4.0));
+        if (c == "price") QVERIFY(st.w->providerStudio()->setPrices(p.priceModel, QStringLiteral("10"), QStringLiteral("75"), p.currency));
+        if (c == "model") QVERIFY(st.w->models()->setProviderModel(QStringLiteral("claude-test-model-2")));
+        if (c == "connection") st.conn->configurationChanged();
+        if (c == "another writer") {
+            auto lower = p;
+            lower.budgetMaxCost = 4.0;
+            storePrefs(st.ini(), lower);
+            (void)currentVerbTransport();  // any look at the AI finds the session old
+        }
+        if (c.startsWith("host")) {
+            QSettings s(st.ini(), QSettings::IniFormat);
+            auto n = qt::loadNetworkSettings(s);
+            if (c == "host removed") n.allowlist.clear();
+            else n.allowlist.push_back({QStringLiteral("api.example.com"), 443, QStringLiteral("another host"), true});
+            qt::saveNetworkSettings(s, n);
+            s.sync();
+            st.conn->networkSettingsChanged();
+        }
+        if (c == "offline") st.w->models()->setNetworkMode(qt::NetworkMode::Offline);
+        if (c == "local only") st.w->models()->setNetworkMode(qt::NetworkMode::LocalOnly);
+        if (c == "consent") st.w->consentStore().revokeAll();
+    }
+    const QString finishes = QStringLiteral("This request finishes under the settings it was sent with; the new ones count from the next request.");
+    if (stops) {
+        QTRY_VERIFY_WITH_TIMEOUT(!panel->busy(), 10000);
+        QVERIFY(st.adapter->cancels > 0);
+        QVERIFY2(!panel->statusText().contains(finishes), qPrintable(panel->statusText()));
+        QVERIFY(panel->answerBox()->bytes().empty());
+    } else {
+        QTest::qWait(100);
+        QVERIFY(panel->busy() && st.adapter->cancels == 0);
+        QVERIFY2(panel->statusText().endsWith(finishes), qPrintable(panel->statusText()));
+        st.adapter->hold = false;
+        QTRY_VERIFY_WITH_TIMEOUT(!panel->busy(), 10000);
+        QCOMPARE(panel->answerBox()->bytes(), std::string("CHART (mock)"));
+        QVERIFY(session->retired());
+        QCOMPARE(QString::fromStdString(session->send(kProject, kText).failureCode), QString("route.api.retired"));
+    }
+    QCOMPARE(st.adapter->calls(), 1);
 }
 
 // MG-4105 FR-001, FR-002: Approved remote changed to Local only in the Models panel after the preview: the kept Claude API

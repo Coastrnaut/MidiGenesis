@@ -18,6 +18,7 @@
 
 #include "accessible_alerts.h"
 #include "accessible_naming.h"
+#include "ai_verb_panel.h"
 #include "connect_claude_dialog.h"
 #include "connection_status_indicator.h"
 #include "consentdialog.h"
@@ -577,31 +578,50 @@ QString StudioAiConnection::storedNetworkKey() const {
 void StudioAiConnection::networkSettingsChanged() {
     const QString now = storedNetworkKey();
     bool stale = false;
-    // A request still running on a provider built with other network settings is cancelled: what arrived is kept by its
+    // A request still running on the compose chain built with other network settings is cancelled: what arrived is kept by its
     // caller, and nothing is resent (MG-585).
     if (chain_ && chainNetKey_ != now) {
         chain_->cancel();
         stale = true;
     }
-    if (verbChain_ && verbChainNetKey_ != now) {
-        verbChain_->cancel();
-        stale = true;
-    }
+    if (verbChain_ && verbChainNetKey_ != now) stale = true;
     // MG-4105, MG-4106: other network settings, or another model or output limit chosen in the Models panel: a preview or
     // Proof E run still holding the session can never send through it again.
-    if (verbApiRoute_ && !verbApiSessionCurrent(verbApiNetKey_, verbApiLimitsKey_, now, storedVerbApiLimitsKey())) {
-        verbApiRoute_->retire();
-        stale = true;
-    }
+    if (verbApiRoute_ && !verbApiSessionCurrent(verbApiNetKey_, verbApiLimitsKey_, now, storedVerbApiLimitsKey())) stale = true;
     if (stale) configurationChanged();
+    else stopForbiddenVerbApiSends();  // no kept session is old, but one that was left before may still be sending
+}
+
+void StudioAiConnection::leaveVerbApiRoute() {
+    if (!verbApiRoute_) return;
+    verbApiRoute_->refuseNewSends();
+    leftVerbApiRoutes_.push_back({verbApiRoute_, verbApiEndpoint_});
+    verbApiRoute_.reset();
+}
+
+void StudioAiConnection::stopForbiddenVerbApiSends() {
+    std::erase_if(leftVerbApiRoutes_, [](const LeftSession& l) { return l.route.expired(); });
+    if (leftVerbApiRoutes_.empty()) return;
+    auto s = openSettings(settingsFile_);
+    const qt::NetworkSettings net = qt::loadNetworkSettings(*s);
+    const bool offline = providerSettings().provider == qt::ProviderChoice::Offline;
+    for (const LeftSession& l : leftVerbApiRoutes_)
+        if (offline || !qt::evaluateEndpoint(l.endpoint, net).allowed)
+            if (const auto route = l.route.lock()) route->retire();
+}
+
+void StudioAiConnection::tellSendsAboutNewSettings() const {
+    if (!window_) return;
+    for (AiVerbPanel* panel : window_->findChildren<AiVerbPanel*>()) panel->settingsChanged();
 }
 
 bool StudioAiConnection::retireStaleVerbApiRoute() {
     if (!verbApiRoute_) return false;
-    if (!verbApiSettingsCurrent()) verbApiRoute_->retire();
-    else if (verbApiSongKey_ != openSongKey()) verbApiRoute_->refuseNewSends();  // MG-4260: its calls go to the record of the other song
-    else return false;
-    verbApiRoute_.reset();
+    const bool settings = !verbApiSettingsCurrent();
+    if (!settings && verbApiSongKey_ == openSongKey()) return false;  // MG-4260 FR-022: its calls go to the record of the song of then
+    leaveVerbApiRoute();
+    stopForbiddenVerbApiSends();
+    if (settings) tellSendsAboutNewSettings();
     return true;
 }
 
@@ -618,8 +638,9 @@ void StudioAiConnection::configurationChanged() {
     verbChainKey_.clear();
     verbChainRoute_ = {};
     // MG-4106: a preview still holding the old session can never send through it (the next click builds a new one).
-    if (verbApiRoute_) verbApiRoute_->retire();
-    verbApiRoute_.reset();
+    leaveVerbApiRoute();
+    stopForbiddenVerbApiSends();
+    tellSendsAboutNewSettings();
     verbApiProblem_.clear();
     if (MainWindow* w = window_.data())
         if (ModelManager* m = w->models()) m->reloadProviderSettings();  // the Models panel shows what was connected
@@ -958,6 +979,7 @@ QString StudioAiConnection::buildVerbApiRoute() {
     auto made = mg::ai::apiroute::ApiVerbRoute::create(r.provider, std::move(o));
     if (!made.ok()) return verbApiProblem_ = QString::fromStdString(made.error().message);
     verbApiRoute_ = made.value();
+    verbApiEndpoint_ = qt::claudeConfigFrom(ps, {}, {}, {}).baseUrl;
     verbApiNetKey_ = storedNetworkKey();
     verbApiSongKey_ = openSongKey();
     verbApiLimitsKey_ = verbApiLimitsKey(prefs, ps);  // the values `o` was just built from

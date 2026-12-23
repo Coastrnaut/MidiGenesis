@@ -859,6 +859,10 @@ void ProofEPanel::resultStored(bool briefToo) {
 
 void ProofEPanel::resultNotStored(const QString& reason) { notStored_ = reason; }
 
+void ProofEPanel::settingsChanged(const QString& note) {
+    if (sending_ && !stopped_ && runTransport_ && runTransport_->replaced()) setStatus(note);
+}
+
 void ProofEPanel::cancelSend() {
     if (!sending_ || !runTransport_) return;
     stopped_ = true;  // a reply that arrived all the same starts no repair

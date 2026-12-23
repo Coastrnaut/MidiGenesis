@@ -29,6 +29,7 @@ QString ApiRouteVerbTransport::label() const {
 }
 
 bool ApiRouteVerbTransport::isMock() const { return route_->isMock(); }
+bool ApiRouteVerbTransport::replaced() const { return route_->retired() && !route_->stopping(); }
 
 bool ApiRouteVerbTransport::keptInSongRecord() const {
     const auto& layers = route_->options().chainLayers;

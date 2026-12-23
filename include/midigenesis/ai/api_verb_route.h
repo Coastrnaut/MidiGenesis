@@ -104,12 +104,14 @@ public:
     // One attempt; blocking; may run off the GUI thread. Every refusal sends nothing (providerCalled false).
     SendOutcome send(const std::string& projectId, const std::string& text);
     void cancel();
-    // MG-4105: the studio dropped this route session (its network settings changed). A running send is cancelled and every
+    // MG-4105: the studio may not use this route session any more (Offline, for example). A running send is cancelled and every
     // later send is refused route.api.retired with nothing sent; final for this object.
     void retire();
-    // MG-4260: every later send is refused as after retire(), but a running send goes on: its answer is paid and still wanted.
+    // MG-4260: every later send is refused as after retire(), but a running send goes on: its answer is paid and still wanted
+    // (the settings changed, or another song was opened).
     void refuseNewSends();
     bool retired() const;
+    bool stopping() const { return cancelled_; }  // cancel() or retire() was called since the last send began
 
     bool stopped() const;
     std::string stopReason() const;
