@@ -268,9 +268,9 @@ std::string mcpProblem(const fs::path& fixtures, const std::function<void(Json&)
         plain.find("counts inside") == std::string::npos)
         return "evaluate.adherence without the mark: no reading 1 or no note: " + plain.substr(0, 400);
     const auto bad = call(newest + 1);
-    // The server refuses it against the listed bound before the tool runs (mcp.tool.invalid_arguments); the tool's own
-    // refusal (adherence.brief.value) counts too.
-    if (!bad.isError || (bad.text.find("mcp.tool.invalid_arguments") == std::string::npos && bad.text.find("adherence.brief.value") == std::string::npos)) return "a mark of " + std::to_string(newest + 1) + " was not refused: " + bad.text;
+    // The server refuses it against the listed bound before the tool runs (FR-001): the bound check, not the brief reader.
+    if (!bad.isError || bad.text.find("mcp.tool.invalid_arguments") == std::string::npos ||
+        bad.text.find("value above maximum " + std::to_string(newest)) == std::string::npos) return "a mark of " + std::to_string(newest + 1) + " was not refused: " + bad.text;
     return {};
 }
 

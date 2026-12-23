@@ -808,7 +808,8 @@ or candidate; nothing in the session changes.
   classes), each hard or soft with requested and actual values and, for structure items, the region (section, bars, ticks,
   track, note ids). Exactly one of `brief` (closed object: `prompt` compiled offline by the deterministic prompt compiler,
   `tempo`, `key`, `meter`, `duration_seconds`, `genre`, `instruments`, `sections`, `required_roles`, `excluded_roles`,
-  `excluded_pitch_classes`, `energy_tolerance`) or `mgl` (an MGL plan: KEY, TEMPO, METER, SECTIONs, track ROLEs); otherwise
+  `excluded_pitch_classes`, `energy_tolerance`, `reading`: how the prompt is read, a whole number from 2 to 3, absent = 1
+  as a stored brief, MG-4254; another value is refused by the schema with `mcp.tool.invalid_arguments`) or `mgl` (an MGL plan: KEY, TEMPO, METER, SECTIONs, track ROLEs); otherwise
   `mcp.evaluate.brief`. Result `adherence` is the `midigenesis.adherence/1` document the CLI verb `midigenesis adherence`
   prints; bad brief values are refused with `adherence.brief.*`.
 - Reject invalid score: measuring tools validate the score first and refuse a score with structural errors

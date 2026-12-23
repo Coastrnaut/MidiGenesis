@@ -560,7 +560,8 @@ hard or soft, with requested and actual values and, for structure items, the exa
 (`schema` `midigenesis.brief/1`, all fields optional: `prompt`, `tempo`, `key` such as `"D minor"`, `meter` such as
 `"3/4"`, `duration_seconds`, `genre`, `instruments`, `plan` (a song plan object), `sections` (`label`, `bars`, `energy`,
 `required_roles`, `excluded_roles`, `motif_return`, `key`), `required_roles`, `excluded_roles`,
-`excluded_pitch_classes`, `energy_tolerance`) or an MGL plan file (its KEY, TEMPO, METER, SECTIONs and track ROLEs);
+`excluded_pitch_classes`, `energy_tolerance`, `reading` (how the prompt is read: 2 or 3; without it, as when the brief
+was stored)) or an MGL plan file (its KEY, TEMPO, METER, SECTIONs and track ROLEs);
 `--prompt TEXT` checks a prompt alone. A prompt is compiled offline; nothing contacts a model. Violations are reported
 in the JSON (exit 0); exit 2 usage, 3 unreadable file, 4 malformed brief, 5 an invalid brief value (for example an
 unknown field, `adherence.brief.field`). The key item compares the requested key with the declared key and shows the

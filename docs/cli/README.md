@@ -3087,7 +3087,8 @@ track ROLEs). `--prompt TEXT` checks a prompt alone; the prompt is compiled offl
 The prompt is read as a song brief's prompt is (MG-4254). `--prompt TEXT` and the studio's adherence card take a text
 typed now and read it with the newest reading, as a new brief is planned: whole words only, so "jazz in C sharp minor"
 asks for no arpeggio part. A brief file or MCP brief object is read with its `reading` field, a whole number from 2 to 3
-(other values are refused with `adherence.brief.value`); without it the brief is read with reading 1, as when it was
+(other values are refused with `adherence.brief.value` on the command line, and by the listed schema with
+`mcp.tool.invalid_arguments` over MCP; neither gives a reading); without it the brief is read with reading 1, as when it was
 stored, so its recorded result stays. The `prompt` member names the reading (`"reading": 1`, `2` or `3`), and an
 unmarked brief that the newest reading reads differently gets a `reading_note` naming each difference (for example
 `"arp" counts inside "sharp"`) and saying to add `"reading": 3`. `studio adherence` names the reading of a prompt brief
