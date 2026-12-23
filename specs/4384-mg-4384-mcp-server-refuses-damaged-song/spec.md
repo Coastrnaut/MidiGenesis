@@ -18,6 +18,22 @@ fixed words that say what is safe and what to do. The MCP server for one stored 
 opens the song for writing when it is started with `--grant-propose` or `--grant-merge` (mcp_main.cpp:151-166) and never
 runs that check. A client can then store proposals in, or merge into, a song that the command line refuses to touch.
 
+## Clarifications
+
+### Session 2026-12-23
+
+Autonomous run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), lead
+decisions that can be reversed, not owner approvals.
+
+- Q: Should the server refuse to start when it is given a grant on a damaged song, or start and refuse only the writing
+  tools? → A: It starts and refuses the writing tools; reading keeps working so the person can get the music out (AC-2).
+  The grants are not given while the check fails.
+- Q: Where does a refused writing tool show the code and the words? → A: In the tool's error reply, as the server's other
+  refusals: an error result whose text starts with `ws.health.corrupt: ` (or the code found) followed by the words
+  `midigenesis_ws` gives, and "Nothing was run."
+- Q: What does the start-up line say then? → A: `read-only (saving stopped: CODE: words)` in place of `writer, proposals
+  granted` or `writer`; with an undamaged song it is unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A damaged song is not written through MCP (Priority: P1)
@@ -83,14 +99,16 @@ an older version answer as without damage, and `song.info` names the damage.
 
 - **FR-001**: When started with `--grant-propose` or `--grant-merge`, the server MUST run the same check of the song's
   stored data that `midigenesis_ws` runs before a write, once at start, before any tool can be called.
-- **FR-002**: When that check fails, every tool that would write to the song (`song.propose`, `song.propose_change`,
-  `song.merge`, `song.promote` and any other tool of the write class) MUST be refused with the code and the words that `midigenesis_ws` gives for the same song;
-  nothing is stored, merged or deleted.
+- **FR-002**: When that check fails, the server MUST still start, and every tool that would write to the song
+  (`song.propose`, `song.propose_change`, `song.merge`, `song.promote` and any other tool of the write class) MUST be
+  refused with an error reply whose text is the code and the words that `midigenesis_ws` gives for the same song, then
+  "Nothing was run."; nothing is stored, merged or deleted.
 - **FR-003**: Each writing tool MUST recheck before it writes, so that damage found after start refuses from then on.
 - **FR-004**: Reading tools (`song.info`, `song.read`, `song.history`, `song.export` and the other read-class tools) MUST
   keep working on a damaged song with or without a grant.
 - **FR-005**: `song.info` and the server's start-up line on the error stream MUST say, when the check fails, the code, the
-  words and that the song is open read-only; with an undamaged song they say nothing new.
+  words and that the song is open read-only (start-up line: `read-only (saving stopped: CODE: words)`); with an undamaged
+  song they say nothing new.
 - **FR-006**: The server MUST NOT change any byte of the song's stored files when the check fails (the database and its
   side files); the project lock is taken and released as today.
 - **FR-007**: An undamaged song MUST behave exactly as before with either grant.
