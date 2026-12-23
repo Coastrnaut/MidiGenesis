@@ -8,6 +8,22 @@
 CX015-0020, CX016-0032, CX016-0245. Cluster draft DRAFT-07c "Local and transformed copies detected under the global
 threshold" (docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered by the agent with the recommended option under the owner's standing rule for routine, reversible choices.
+
+- Q: Where does the summary go in the report? → A: One new top-level list `local_summary` in the combined-mode report
+  only (one entry per reference, source order); no other key changes.
+- Q: How are places beyond the 64-entry cap counted? → A: `places` and `total_equal_notes` count every passage found
+  for that reference before the cap; `places_listed` holds only the ones kept in `spans.entries`, and `places_dropped`
+  says how many were left out.
+- Q: What is the global value of a reference without top-line match rows? → A: 0 with the note "no top-line rows";
+  the status then follows from the passages alone.
+- Q: Which planted material shows "disjoint 8-note matches"? → A: Eight passages of 8 quarter notes each (8 beats,
+  so each reaches the minimum), separated by 4 unrelated notes, so no two merge into one passage.
+
 ## Background: what exists on main
 
 - `studio screen` (MG-669) gives a global number per reference: the share of the song's top-line 6-note sequences
@@ -71,8 +87,7 @@ unrelated notes) and R2 one contiguous 64-note passage. R1: maximum run 8, 8 pla
 - No passage for a reference: summary status `no_local_match`, maximum run absent, places empty.
 - Global value at or over the threshold and passages too: status `global_and_local`.
 - Global value over the threshold without a passage: status `global_only`.
-- More than 64 passages: the summary counts all of them (total and places count), lists the places kept in
-  `spans.entries` and says how many were dropped.
+- More than 64 passages: see FR-003 (`places` counts all, `places_listed` the kept ones, `places_dropped` the rest).
 - Modes `top` and `all_voice`: unchanged (no summary).
 
 ## Requirements *(mandatory)*
@@ -84,8 +99,9 @@ unrelated notes) and R2 one contiguous 64-note passage. R1: maximum run 8, 8 pla
   reference's match rows) and the threshold with its status, and a status: `local_under_global`, `global_and_local`,
   `global_only` or `no_local_match`.
 - **FR-003**: Each summary with passages MUST give the maximum run (equal notes, beats and the bars in both songs of
-  the passage with the most equal notes), the number of places, the total equal notes over all places, and every place
-  (song bars, reference bars, equal notes), in the order of `spans.entries`.
+  the passage with the most equal notes), `places` (every passage found for that reference), `total_equal_notes` (over
+  all of them), `places_listed` (song bars, reference bars, equal notes of the passages kept in `spans.entries`, in
+  that order) and `places_dropped`.
 - **FR-004**: Each summary MUST carry one plain-English line, for example "local match under the global threshold:
   longest 8 notes (8 beats) in 8 places, 64 notes in all".
 - **FR-005**: The outcome rule of the combined mode MUST NOT change (a hit only when a passage reaches the minimum).
