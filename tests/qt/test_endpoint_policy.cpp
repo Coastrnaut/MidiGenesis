@@ -11,6 +11,7 @@
 #include "../support/mock_http_server.h"
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/llm.h"
+#include "midigenesis/qt/transport_counters.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -43,6 +44,8 @@ private slots:
     void tlsVerificationEnforced();
     void noTlsBypassInSource();
     void historicalTableUnchanged();
+    void reservedRangesAreRefused();   // MG-4072 AC-2
+    void dnsFailedThroughTransport();  // MG-4072 FR-006
 };
 
 void TestEndpointPolicy::surprisesAreRefused_data() {
@@ -55,11 +58,12 @@ void TestEndpointPolicy::surprisesAreRefused_data() {
     QTest::newRow("octal-loopback") << "http://0177.0.0.1:1234/v1" << 1 << false << "net.noncanonical_address";
     QTest::newRow("short-loopback") << "http://127.1:1234/v1" << 1 << false << "net.noncanonical_address";
     QTest::newRow("padded-ipv6") << "http://[0:0:0:0:0:0:0:1]:1234/v1" << 1 << false << "net.noncanonical_address";
-    QTest::newRow("mapped-loopback") << "http://[::ffff:127.0.0.1]:1234/v1" << 1 << false << "";
-    QTest::newRow("mapped-private-remote") << "https://[::ffff:10.0.0.1]/v1" << 2 << false << "";
-    QTest::newRow("hex-private-remote") << "https://0x0a000001/v1" << 2 << false << "";
+    QTest::newRow("mapped-loopback") << "http://[::ffff:127.0.0.1]:1234/v1" << 1 << false << "net.mapped_address";
+    QTest::newRow("mapped-private-remote") << "https://[::ffff:10.0.0.1]/v1" << 2 << false << "net.mapped_address";
+    QTest::newRow("hex-private-remote") << "https://0x0a000001/v1" << 2 << false << "net.noncanonical_address";
     QTest::newRow("idn-lookalike") << QString::fromUtf8("https://\xd0\xb0pi.anthropic.com/v1/messages") << 2 << false << "net.not_allowlisted";
-    QTest::newRow("percent-host") << "https://api%2eanthropic.com/v1" << 2 << false << "";
+    QTest::newRow("percent-host") << "https://api%2eanthropic.com/v1" << 2 << false << "net.bad_url";
+    QTest::newRow("benchmark-literal-remote") << "https://198.18.0.1/v1" << 2 << false << "net.private_address";  // MG-4072
     QTest::newRow("lan-without-profile-local") << "http://192.168.1.20:1234/v1" << 1 << false << "net.local_only";
     QTest::newRow("lan-without-profile-remote") << "https://192.168.1.20:1234/v1" << 2 << false << "net.private_address";
     QTest::newRow("userinfo-local") << "http://user@127.0.0.1:1234/v1" << 1 << false << "net.userinfo";
@@ -77,7 +81,7 @@ void TestEndpointPolicy::surprisesAreRefused() {
     const auto d = evaluateEndpoint(url, modeIndex == 1 ? mode(NetworkMode::LocalOnly) : remote());
     QVERIFY2(d.allowed == allowed, qPrintable(d.code + " " + d.reason));
     QFETCH(QString, code);
-    if (!code.isEmpty()) QCOMPARE(d.code, code);  // empty: any refusal code is acceptable (several rules apply)
+    QCOMPARE(d.code, code);  // MG-4072 AC-3: every row names its one reason
 }
 
 void TestEndpointPolicy::approvedLocalProfile() {
@@ -206,6 +210,50 @@ void TestEndpointPolicy::historicalTableUnchanged() {
     QCOMPARE(evaluateEndpoint("https://api.anthropic.com:8443/v1/messages", remote()).code, QString("net.port"));
     QCOMPARE(evaluateEndpoint("https://10.0.0.5/v1", remote()).code, QString("net.private_address"));
     QCOMPARE(evaluateEndpoint("http://127.0.0.1.evil.example/v1", mode(NetworkMode::LocalOnly)).code, QString("net.local_only"));
+}
+
+// MG-4072 AC-2: one resolved address per special-purpose range and per carried-IPv4 form gives net.resolved_private; a
+// public address carried by NAT64 or 6to4 still passes; the same ranges written as the remote host are net.private_address.
+void TestEndpointPolicy::reservedRangesAreRefused() {
+    const auto ok = evaluateEndpoint("https://llm.example.org/v1", remote());
+    QVERIFY(ok.allowed);
+    const char* refused[] = {"0.1.2.3",          // 0.0.0.0/8
+                             "192.0.0.8",        // 192.0.0.0/24
+                             "198.18.0.1",       // 198.18.0.0/15
+                             "198.19.255.254",   // 198.18.0.0/15, upper half
+                             "240.0.0.1",        // 240.0.0.0/4
+                             "255.255.255.255",  // broadcast
+                             "fec0::1",          // fec0::/10
+                             "64:ff9b::a00:1",   // NAT64 carrying 10.0.0.1
+                             "64:ff9b::7f00:1",  // NAT64 carrying 127.0.0.1
+                             "2002:c0a8:101::1"}; // 6to4 carrying 192.168.1.1
+    for (const char* a : refused)
+        QVERIFY2(checkResolvedAddresses(ok, {QHostAddress(QString::fromLatin1(a))}).code == QLatin1String("net.resolved_private"), a);
+    const char* allowed[] = {"64:ff9b::5db8:d822", "2002:5db8:d822::1", "198.20.0.1", "192.0.1.1", "93.184.216.34"};
+    for (const char* a : allowed) QVERIFY2(checkResolvedAddresses(ok, {QHostAddress(QString::fromLatin1(a))}).allowed, a);
+    for (const char* url : {"https://0.1.2.3/v1", "https://240.0.0.1/v1", "https://[fec0::1]/v1", "https://[64:ff9b::a00:1]/v1",
+                            "https://[2002:c0a8:101::1]/v1"})
+        QVERIFY2(evaluateEndpoint(QString::fromLatin1(url), remote()).code == QLatin1String("net.private_address"), url);
+}
+
+// MG-4072 FR-006: a transport call whose name lookup returns nothing is refused net.dns_failed and makes no network object.
+void TestEndpointPolicy::dnsFailedThroughTransport() {
+    GuardedHttpRequest r;
+    r.url = "https://llm.example.org/v1/chat/completions";
+    r.network = remote();
+    r.timeoutMs = 2000;
+    int lookups = 0;
+    r.resolver = [&](const QString&) {
+        ++lookups;
+        return QList<QHostAddress>{};
+    };
+    std::atomic<bool> cancel{false};
+    const auto before = transportCounters();
+    const auto res = guardedPostJson(r, cancel);
+    QCOMPARE(lookups, 1);
+    QVERIFY(!res.decision.allowed);
+    QCOMPARE(res.decision.code, QString("net.dns_failed"));
+    QCOMPARE(transportCounters().networkObjects, before.networkObjects);
 }
 
 MG_QTEST_GUILESS_MAIN(test_endpoint_policy, TestEndpointPolicy)
