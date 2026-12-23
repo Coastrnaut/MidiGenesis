@@ -6,6 +6,7 @@
 #include <QRegularExpression>
 #include <QUrl>
 
+#include "midigenesis/ai/grammar_decoding.h"
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/outbound_summary.h"
@@ -36,6 +37,8 @@ constexpr const char* kLocalContext = "providers/local/contextTokens";
 constexpr const char* kLocalTimeout = "providers/local/timeoutSeconds";
 constexpr const char* kLocalTools = "providers/local/supportsTools";
 constexpr const char* kLocalStructured = "providers/local/supportsStructuredOutput";
+constexpr const char* kLocalGrammar = "providers/local/supportsGrammar";        // MG-1254
+constexpr const char* kLocalConstrainPlans = "providers/local/constrainPlans";  // MG-1254
 // MG-169/MG-172 amendment: key-file path and selected account (e-mail); never a key.
 constexpr const char* kClaudeKeyFile = "providers/claude/keyFile";
 constexpr const char* kClaudeAccount = "providers/claude/account";
@@ -82,7 +85,8 @@ bool secretKeyName(const QString& key) {
     // Known schema keys are never secrets by name (e.g. maxOutputTokens); their values are still checked.
     for (const char* known : {kVersionKey, kKindKey, kClaudeModel, kClaudeEndpoint, kClaudeWorkspace, kLocalModel, kLocalEndpoint,
                               kLimitTokens, kLimitTimeout, kLimitRequests, kClaudeStream, kClaudeCache, kClaudeBatch, kLocalContext, kLocalTimeout, kLocalTools,
-                              kLocalStructured, kClaudeKeyFile, kClaudeAccount, kLoopbackConsent, kClaudePinned, kClaudeRingLabel})
+                              kLocalStructured, kClaudeKeyFile, kClaudeAccount, kLoopbackConsent, kClaudePinned, kClaudeRingLabel,
+                              kLocalGrammar, kLocalConstrainPlans})
         if (key == QLatin1String(known)) return false;
     const QString leaf = key.section('/', -1).toLower();
     return leaf.contains("key") || leaf.contains("token") || leaf.contains("secret") || leaf.contains("password");
@@ -164,6 +168,8 @@ ProviderSettings loadProviderSettings(QSettings& s) {
     local.timeoutSeconds = intOr(s, kLocalTimeout, 0, 0, kMaxLocalTimeoutSeconds);
     local.supportsTools = s.value(kLocalTools).toString() != "false";
     local.supportsStructuredOutput = s.value(kLocalStructured).toString() != "false";
+    local.supportsGrammar = s.value(kLocalGrammar).toString() == "true";
+    local.constrainPlans = s.value(kLocalConstrainPlans).toString() == "true";
     if (validateLocalModelSettings(local, p.limits.maxOutputTokens)) p.local = local;  // inconsistent -> defaults
     p.keyFilePath = sanitizeKeyFilePath(s.value(kClaudeKeyFile).toString());
     p.selectedAccount = sanitizeAccountSelection(s.value(kClaudeAccount).toString());
@@ -200,6 +206,10 @@ void saveProviderSettings(QSettings& s, const ProviderSettings& p) {
     s.setValue(kLocalTimeout, lv.timeoutSeconds);
     s.setValue(kLocalTools, lv.supportsTools ? "true" : "false");
     s.setValue(kLocalStructured, lv.supportsStructuredOutput ? "true" : "false");
+    for (const auto& [key, on] : {std::pair{kLocalGrammar, lv.supportsGrammar}, std::pair{kLocalConstrainPlans, lv.constrainPlans}}) {
+        if (on) s.setValue(key, "true");
+        else s.remove(key);
+    }
     s.setValue(kClaudeKeyFile, sanitizeKeyFilePath(p.keyFilePath));
     s.setValue(kClaudeAccount, sanitizeAccountSelection(p.selectedAccount));
     s.setValue(kLoopbackConsent, QString::fromStdString(mg::ai::loopbackConsentName(p.loopbackConsent)));
@@ -268,6 +278,8 @@ mg::ai::ProviderCapabilities capabilitiesFor(const ProviderSettings& p) {
     if (p.provider == ProviderChoice::LocalCompatible) {  // MG-178: what the user says the loaded model supports
         c.toolUse = c.toolUse && p.local.supportsTools;
         c.structuredOutput = c.structuredOutput && p.local.supportsStructuredOutput;
+        c.grammarConstrained = p.local.supportsGrammar;  // MG-1254
+        if (c.grammarConstrained) c.grammarFormat = mg::ai::kGrammarFormatGbnf;
     }
     return c;
 }
@@ -278,6 +290,7 @@ QString describeCapabilities(const mg::ai::ProviderCapabilities& c) {
     parts << (c.remote ? QStringLiteral("remote (data leaves this computer)") : QStringLiteral("this computer only"));
     if (c.toolUse) parts << QStringLiteral("tool use");
     if (c.structuredOutput) parts << QStringLiteral("structured output");
+    if (c.grammarConstrained) parts << QStringLiteral("accepts a grammar");
     if (c.streaming) parts << QStringLiteral("streaming");
     if (c.requiresCredential) parts << QStringLiteral("needs an API key");
     if (c.requiresConsent) parts << QStringLiteral("asks for your consent before sending");
@@ -317,6 +330,7 @@ LlmEndpointConfig localConfigFrom(const ProviderSettings& p, const NetworkSettin
     c.contextTokens = l.contextTokens;
     c.supportsTools = l.supportsTools;
     c.supportsStructuredOutput = l.supportsStructuredOutput;
+    c.supportsGrammar = l.supportsGrammar;
     c.apiToken = std::move(apiToken);
     c.consentPolicy.loopback = p.loopbackConsent;  // MG-486
     return c;

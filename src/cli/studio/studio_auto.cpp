@@ -24,6 +24,7 @@
 
 #include "midigenesis/analysis/auto_trace.h"
 #include "midigenesis/analysis/brief_adherence.h"
+#include "midigenesis/composer/album_bible_arm.h"
 #include "midigenesis/composer/album_loop_view.h"
 #include "midigenesis/composer/autonomous_album.h"
 #include "midigenesis/core/project.h"
@@ -872,9 +873,47 @@ R cmdAutoRevise(Invocation& inv) {
 
 // ---------------- auto album (MG-768) ----------------
 
+// MG-1235: `auto album --arm shared-bible|independent`, the two experiment arms beside the album loop. Every song is the
+// brief's own plan, so nothing is sent; nothing is written to the project.
+bool isBibleArm(const Json& p) { return p["arm"].asString() == "shared-bible" || p["arm"].asString() == "independent"; }
+
+class BriefPlanProvider : public ai::ModelProvider {  // answers nothing, so the arm takes the brief's plan
+public:
+    std::string name() const override { return "offline-brief"; }
+    bool isMock() const override { return false; }
+    ai::ProviderCapabilities capabilities() const override { return ai::offlineCapabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest&) override {
+        ai::StructuredResponse r;
+        r.ok = true;
+        r.providerName = name();
+        return r;
+    }
+};
+
+R runBibleArm(const Invocation& inv, const composer::AlbumRunOptions& brief) {
+    album::BibleArmOptions o;
+    for (std::size_t i = 0; i < brief.album.tracks.size(); ++i) o.songs.push_back({brief.album.tracks[i].id, brief.trackPlans[i]});
+    if (inv.params["arm"].asString() == "shared-bible") o.bible = brief.album.bible;
+    o.seed = inv.seed.value_or(1);
+    o.model = "offline";
+    BriefPlanProvider provider;
+    auto run = album::realiseBibleArm(o, provider);
+    if (!run.ok()) return R::fail("studio.validation." + run.error().code, run.error().message);
+    Json j = run.value().toJson();
+    j["provider"] = "offline";
+    return j;
+}
+
 R cmdAutoAlbum(Invocation& inv) {
     const Json& p = inv.params;
     // flags (exit 2), files and JSON (3/4), provider (7), budget (9); nothing is written before the album loop starts.
+    if (p.contains("arm")) {
+        if (!isBibleArm(p) && p["arm"].asString() != "loop")
+            return R::fail("studio.usage.arm", "--arm must be loop, shared-bible or independent");
+        if (isBibleArm(p))
+            for (const char* k : {"scripts", "budget", "stop", "passes", "album_patience", "guard"})
+                if (p.contains(k)) return R::fail("studio.usage.arm", "only the album loop (--arm loop) takes --" + std::string(k == std::string("album_patience") ? "album-patience" : k));
+    }
     auto passes = intParam(p, "passes", 3, 1, 10, "--passes must be a whole number from 1 to 10");
     if (!passes.ok()) return R(passes.error());
     auto patience = intParam(p, "album_patience", 1, 1, 10, "--album-patience must be a whole number from 1 to 10");
@@ -904,6 +943,7 @@ R cmdAutoAlbum(Invocation& inv) {
         return R::fail("orch.auto.provider_refused", "provider '" + provider + "' is refused: the auto group runs offline or on the mock only; nothing was sent or written");
     if ((provider == "mock") != p.contains("scripts"))
         return R::fail("studio.usage.provider", "--provider mock goes with --scripts, --provider offline without");
+    if (isBibleArm(p)) return runBibleArm(inv, o);
     auto budget = budgetFrom(budgetJson.value());
     if (!budget.ok()) return R(budget.error());
     const Json& bj = budgetJson.value();
@@ -959,11 +999,16 @@ const char* kAlbumParams = R"js({"type": "object", "additionalProperties": false
     "guard_pad_bass": {"type": "boolean", "description": "MG-1544: repair a stuck pad or bass line of each track; stored with it (default true, --guard-pad-bass false turns it off)"},
     "album_patience": {"type": "integer", "description": "passes without album improvement before stopping, 1..10 (default 1)"},
     "guard": {"type": "string", "enum": ["off", "on"], "description": "the MG-746 near-duplicate guard in the album loop: on checks and repairs duplicates, off skips it; absent = on (recorded only when given)"},
+    "arm": {"type": "string", "enum": ["loop", "shared-bible", "independent"], "description": "MG-1235 experiment arm: loop (default) runs the album loop; shared-bible and independent realise each song of the brief alone, with or without the album bible, write nothing and take no loop option"},
     "key_recheck": {"type": "string", "description": "MG-4237: scale-share-v2 or estimate-v1 (the default when absent; any other value is exit 2 studio.usage.key_recheck): the key rule of every track loop re-check, as studio auto run --key-recheck"}}})js";
 
-const char* kAlbumOutput = R"js({"type": "object", "required": ["schema", "outcome", "passes", "track_runs", "track_branches", "budget_split", "checks",
-    "held", "repairs", "branch", "final_revision", "run", "log_run", "evaluations", "provider_requests", "cost_micros"], "properties": {
-    "schema": {"type": "string", "enum": ["mg.auto.album_run/1"]}, "outcome": {"type": "string"}, "passes": {"type": "integer", "minimum": 0},
+const char* kAlbumOutput = R"js({"type": "object", "required": ["schema"], "anyOf": [{"required": ["arm", "bible_id", "songs"]}, {"required": ["outcome", "passes", "track_runs", "track_branches", "budget_split", "checks",
+    "held", "repairs", "branch", "final_revision", "run", "log_run", "evaluations", "provider_requests", "cost_micros"]}], "properties": {
+    "schema": {"type": "string", "enum": ["mg.auto.album_run/1", "mg.album_bible_arm/1"]},
+    "arm": {"type": "string", "enum": ["shared_bible", "no_bible"], "description": "MG-1235: only with --arm shared-bible or independent, with bible_id and songs instead of the loop's fields"},
+    "bible_id": {"type": ["string", "null"]},
+    "songs": {"type": "array", "items": {"type": "object"}, "description": "per song: track, bible_id, request_hash, song_sha256, applied (key, tempo), key, tempos"},
+    "outcome": {"type": "string"}, "passes": {"type": "integer", "minimum": 0},
     "track_runs": {"type": "array", "items": {"type": "integer"}}, "track_branches": {"type": "array", "items": {"type": "string"}},
     "missing_tracks": {"type": "array", "items": {"type": "object"}, "description": "when a track got no song: track, title and code (why); track_branches has an empty text there, and the saved album has the track without a song"},
     "track_warnings": {"type": "array", "items": {"type": "object"}, "description": "when the compiler warned about a song: track, warnings, and engine_swaps when another engine wrote a part or it is silent"},
@@ -1065,7 +1110,7 @@ void addAutoCommands(Registry& r) {
                 0, "run the check-repair-select loop on the frozen plan offline"},
                {{"studio", "auto", "run", "--project", "{project}", "--provider", "claude", "--plan", "{song}", "--json"}, 7,
                 "any provider but offline and mock is refused before anything is written"}}));
-    r.add(row("auto album", "autonomous album run on draft branches auto-album/run-N (offline or mock only; verdict in result.outcome)", true,
+    CommandRow album = row("auto album", "autonomous album run on draft branches auto-album/run-N (offline or mock only; verdict in result.outcome)", true,
               {0, 1, 2, 3, 4, 5, 7, 9}, cmdAutoAlbum, kAlbumParams, kAlbumOutput,
               {"satisfied", "tracks_missing", "patience", "max_album_passes", "budget_requests", "budget_seconds", "budget_cost", "budget_evaluations", "cancelled",
                "no_tracks"},
@@ -1077,7 +1122,11 @@ void addAutoCommands(Registry& r) {
                {{"studio", "auto", "album", "--project", "{project}", "--album-brief", "{song}", "--provider", "offline", "--seed", "1", "--guard", "off", "--json"},
                 4, "--guard off skips the MG-746 duplicate guard in the album loop (the brief is still checked first)"},
                {{"studio", "auto", "album", "--project", "{project}", "--album-brief", "{song}", "--provider", "offline", "--guard", "maybe", "--json"},
-                2, "--guard takes on or off only"}}));
+                2, "--guard takes on or off only"},
+               {{"studio", "auto", "album", "--project", "{project}", "--album-brief", "{song}", "--arm", "shared-bible", "--guard", "on", "--json"},
+                2, "the two bible arms take no option of the album loop"}});
+    album.writes = [](const Json& p) { return !isBibleArm(p); };
+    r.add(std::move(album));
     r.add(row("auto status", "outcome, counters, branch and state check of autonomous run N", false, {0, 1, 2, 3, 4, 5, 7}, cmdAutoStatus,
               kRunOnlyParams, kRunOutput, runOutcomes(), "read",
               {{{"studio", "auto", "status", "--project", "{project}", "--run", "1", "--json"}, 5, "an unknown run number is refused"}}));

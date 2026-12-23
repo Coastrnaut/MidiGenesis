@@ -502,6 +502,7 @@ AiSongFlow::Connection StudioAiConnection::songConnection() {
     // The plan request uses the derived output limit (MG-588; also the consented per-request limit), not the planner's
     // fixed 4096, so a local reasoning model is not cut off by its reasoning.
     if (r.provider) c.maxTokens = std::max(1, providerSettings().limits.maxOutputTokens);
+    c.constrainToGrammar = providerSettings().local.constrainPlans;  // MG-1254
     return c;
 }
 

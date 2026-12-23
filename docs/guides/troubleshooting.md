@@ -87,7 +87,8 @@ In the studio, see [Recovery](professional.md#recovery) in the professional guid
 
 - Location: `%LOCALAPPDATA%\MidiGenesis\MidiGenesis Studio\provider-calls.jsonl`, one line per AI request.
 - Each line holds the model, the sampling settings that were sent and what is known about the server that ran the
-  model. It holds no prompt, answer, key or file path.
+  model. It holds no prompt, answer, key or file path, and no server address: only the kind of provider is named.
+- The file can be moved, renamed or copied while the studio is closed. The studio starts a new file on the next request.
 - The line is written before the request is sent. If it cannot be written (full disk, read-only folder), the request
   is not sent and the message names `identity.write_failed`. Free some space or fix the folder and try again.
 - A damaged line does no harm: the other lines stay readable and new ones are added after it.

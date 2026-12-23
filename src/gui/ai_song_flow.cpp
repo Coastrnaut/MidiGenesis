@@ -3,6 +3,8 @@
 
 #include <algorithm>
 
+#include "midigenesis/ai/grammar_decoding.h"
+
 #include <QCheckBox>
 #include <QGridLayout>
 #include <QHBoxLayout>
@@ -215,6 +217,15 @@ bool AiSongFlow::askForPlan() {
         announceFallback(c.unavailable);
         return false;
     }
+    const ai::ProviderCapabilities caps = c.provider->capabilities();
+    const ai::GrammarOption grammar{c.constrainToGrammar};
+    if (const auto refusal = ai::grammarRefusal(caps, grammar)) {  // MG-1254: never sent without the grammar instead
+        announceFallback(qs(*refusal));
+        return false;
+    }
+    orch::PlanPromptOptions options = planner_->promptOptions();
+    options.grammarFormat = !grammar.enabled ? std::string() : caps.grammarFormat.empty() ? std::string(ai::kGrammarFormatEbnf) : caps.grammarFormat;
+    planner_->setPromptOptions(options);
     auto ask = planner_->begin(*base_, briefHash_, orch::labelOf(*c.provider, c.model.toStdString()), c.maxTokens);
     if (!ask.ok()) {
         setStatus(tr("Nothing was sent: the request could not be recorded (%1).").arg(qs(ask.error().message)));

@@ -32,9 +32,10 @@ struct ProviderCapabilities {
     bool requiresCredential = false;
     bool requiresConsent = false;
     int maxOutputTokens = 0;         // 0 = unknown / not applicable
-    // MG-1254: the backend can restrict decoding to an attached grammar. No shipped factory sets it (mock backends only
-    // until a real server's grammar format is verified).
+    // MG-1254: the backend can restrict decoding to an attached grammar of this format ("" = iso-14977-ebnf). Only the
+    // OpenAI-compatible adapter sets it, when the person states that their local server accepts GBNF grammars.
     bool grammarConstrained = false;
+    std::string grammarFormat;
 };
 ProviderCapabilities offlineCapabilities();
 ProviderCapabilities localCompatibleCapabilities(bool remote);
@@ -91,11 +92,11 @@ struct StructuredRequest {
     // workspace provider ledger and audit only: never serialised to a provider and never hashed.
     std::string role;
     // MG-1254: optional decoding grammar (ai/grammar_decoding.h attaches it only when the person's option is on and the
-    // backend advertises grammarConstrained). Absent: nothing changes (not serialised by the shipped adapters; hashed
-    // only when present).
+    // backend advertises grammarConstrained). Absent: nothing changes (serialised and hashed only when present); a
+    // provider that does not accept its format refuses the request before sending (validateRequest).
     struct Grammar {
         std::string id;      // midigenesis.mgl.grammar.v1
-        std::string format;  // iso-14977-ebnf
+        std::string format;  // iso-14977-ebnf | gbnf
         std::string text;
         std::string sha256;  // 64 lowercase hex of text
     };

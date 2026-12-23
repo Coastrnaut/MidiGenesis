@@ -2682,6 +2682,14 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     set_tests_properties(cli.r7_lab_control PROPERTIES PASS_REGULAR_EXPRESSION "r7_lab_cli: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-1235: the shared-bible and the independent experiment arm of `studio auto album`.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.auto_album_bible_arm
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/auto_album_bible_arm" -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album/auto_album_bible_arm.cmake")
+    set_tests_properties(cli.auto_album_bible_arm PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-2072 (AC-4): `--drum-feel` on `mgl compile` (cmake -P; exit code). Written and compiled, not run.
 if(TARGET midigenesis)
     add_test(NAME cli.mgl_drum_feel_flag

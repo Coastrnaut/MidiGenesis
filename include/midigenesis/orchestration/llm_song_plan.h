@@ -144,6 +144,8 @@ struct PlanPromptOptions {
     // MG-1965: send a tempo or metre nobody chose as a marked default line (planRequestBriefText) and record
     // `defaultsMarked: true` on the request event (not v1). Off: every request is byte-identical to before.
     bool markDefaults = false;
+    // MG-1254: attach the MGL grammar in this format to the plan and the repair request ("" = none, the default).
+    std::string grammarFormat = {};
 };
 struct PlanCheckOptions {
     bool lintErrorsRefuse = false;  // MG-619 lint errors become refusal reasons (the planner sets this for model replies)

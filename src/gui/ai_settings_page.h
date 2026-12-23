@@ -24,6 +24,7 @@
 class QLabel;
 class QTimer;
 class QLineEdit;
+class QCheckBox;
 class QPushButton;
 class QSpinBox;
 class QPlainTextEdit;
@@ -63,6 +64,8 @@ public:
     // Fix 2026-12-03: pins a Claude model id for the next Connect (empty = the newest Opus available to the key).
     // Returns the status text it showed; an invalid id is refused and the stored pin is unchanged.
     QString setPinnedModel(const QString& id);
+    // MG-1254: "this server accepts a GBNF grammar" and "constrain plans to the MGL grammar", saved at once.
+    QString setGrammarOptions(bool serverAccepts, bool constrainPlans);
 
     QString keyStatus() const;
     QString localStatus() const;
@@ -120,6 +123,9 @@ private:
     QLabel* noticeMark_ = nullptr;
     QPushButton* refreshNotice_ = nullptr;
     QTimer* noticeTimer_ = nullptr;
+    QCheckBox* grammarServer_ = nullptr;   // MG-1254
+    QCheckBox* grammarPlans_ = nullptr;    // MG-1254
+    void showGrammarOptions();
     CliRouteSettingsPanel* cli_ = nullptr;  // MG-3588; null without deps.cliRoute
 
 public:

@@ -2,6 +2,7 @@
 #include "midigenesis/qt/llm.h"
 
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/grammar_decoding.h"
 #include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/jobs.h"
 #include "midigenesis/ai/resilience.h"
@@ -607,6 +608,7 @@ QByteArray buildChatCompletionsBody(const mg::ai::StructuredRequest& req, const 
     if (req.outputSchema)
         body["response_format"] = QJsonObject{{"type", "json_schema"},
                                               {"json_schema", QJsonObject{{"name", "output"}, {"strict", true}, {"schema", toQJson(*req.outputSchema)}}}};
+    if (req.grammar) body["grammar"] = QString::fromStdString(req.grammar->text);  // MG-1254: only when the option attached one
     return QJsonDocument(body).toJson(QJsonDocument::Compact);
 }
 
@@ -616,6 +618,8 @@ mg::ai::ProviderCapabilities OpenAiCompatibleProvider::capabilities() const {
     c.maxOutputTokens = cfg_.maxTokens > 0 ? cfg_.maxTokens : 0;
     c.toolUse = cfg_.supportsTools;                    // MG-178
     c.structuredOutput = cfg_.supportsStructuredOutput;  // MG-178
+    c.grammarConstrained = cfg_.supportsGrammar;         // MG-1254
+    if (cfg_.supportsGrammar) c.grammarFormat = mg::ai::kGrammarFormatGbnf;
     return c;
 }
 

@@ -60,6 +60,9 @@ std::string grammarSentenceText(const GrammarProduction& p, const std::string& s
 Json mglGrammarJson();             // the JSON grammar including table_sha256
 std::string mglGrammarJsonText();  // mglGrammarJson().dump(2) + "\n"
 std::string mglGrammarEbnf();      // EBNF text, LF line ends
+// MG-1254: the same table as GBNF, the grammar text llama.cpp's server takes (grammar_gbnf.cpp). It accepts slightly more
+// than the parser, so a constrained reply is still parsed and validated.
+std::string mglGrammarGbnf();
 Json mglGrammarJsonSchema();       // JSON Schema (subset of validateJsonSchema) of the grammar format
 std::string mglGrammarSchemaText();
 std::string mglGrammarTableSha256();  // sha256 of the compact dump of the grammar JSON without table_sha256

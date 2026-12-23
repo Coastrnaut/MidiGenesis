@@ -49,6 +49,9 @@ struct LlmEndpointConfig {
     // adapter's capabilities, its send check and model listing all apply mg::ai::consentRequired.
     mg::ai::ConsentPolicy consentPolicy;
     PayloadGate payloadGate;  // MG-487
+    // MG-1254: the person states that this server takes a GBNF grammar in the request field "grammar" (llama.cpp's server
+    // documents it). Nothing is probed. false: a request with a grammar is refused before sending.
+    bool supportsGrammar = false;
     // MG-1196: called once after the transport ran, with the exact body bytes and whether any of the request left this
     // program. Not called when the request was refused before the transport (nothing was sent). Never logged here.
     std::function<void(const QByteArray& body, bool requestSent)> onTransport;

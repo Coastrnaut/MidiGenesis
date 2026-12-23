@@ -41,6 +41,10 @@ struct LocalModelSettings {
     int timeoutSeconds = 0;              // 0 = use limits.timeoutSeconds; otherwise 1..kMaxLocalTimeoutSeconds
     bool supportsTools = true;           // false: requests with tools are refused before sending
     bool supportsStructuredOutput = true;// false: requests with an output schema are refused before sending
+    // MG-1254, both off by default and stored only while on. The first is the person's statement about the server; it is
+    // dropped when the address changes. The second asks for constrained plans; without the first, plan requests are refused.
+    bool supportsGrammar = false;
+    bool constrainPlans = false;
 };
 // Codes: local.context, local.timeout (context must exceed the output limit when set).
 Result<LocalModelSettings> validateLocalModelSettings(const LocalModelSettings& l, int maxOutputTokens);

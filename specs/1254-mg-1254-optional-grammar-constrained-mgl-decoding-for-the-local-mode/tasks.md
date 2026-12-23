@@ -29,7 +29,11 @@
 
 ## Phase 6: Polish
 
-- [ ] T012 Connect the option to a product route. Not met: no studio or command-line setting offers it and no shipped server route advertises grammar support (FR-007), so today it is library code only
+- [x] T012 Connect the option to the studio's local plan route, in these steps:
+- [x] T013 [US1] Generate the GBNF text from the production table (src/mgl/grammar_gbnf.cpp) and pick the format by the backend's capability; a provider refuses a format it does not take (FR-011, FR-012)
+- [x] T014 [US1] Two saved local settings and the request field `grammar`: src/qt/{providersettings,llm,ai_account,local_detect}.cpp, src/gui/{ai_settings_page,panels}.cpp (FR-007, FR-009)
+- [x] T015 [US3] The plan route attaches the grammar to the plan and repair request and records it, or refuses: src/orchestration/llm_song_plan.cpp, src/gui/{ai_song_flow,ai_connection}.cpp (FR-010, FR-013)
+- [x] T016 Tests for T013..T015 (written and compiled, not run): ai.grammar_decoding AC-4 and AC-5, test_provider_settings, test_local_compatible, test_ai_settings_page, test_ai_song_flow
 - [ ] T011 Build Release through the build token and run `ai.grammar_decoding` plus the unchanged request body/digest tests (`request_body`, `prompt_kit_plan`, `api_thinking_roundtrip`) and `^(governance|docs)\.` (run deferred to the final test run)
 
 ## Dependencies

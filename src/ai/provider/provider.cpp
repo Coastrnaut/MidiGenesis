@@ -187,6 +187,8 @@ std::optional<ProviderFailure> validateRequest(const StructuredRequest& r, const
     // Declared capabilities (fix 2026-12-03): the adapter's own statement, never measured by a probe request.
     if (!r.tools.empty() && !c.toolUse) return unsupported("this provider does not declare tool use support");
     if (r.outputSchema && !c.structuredOutput) return unsupported("this provider does not declare structured output support");
+    if (r.grammar && (!c.grammarConstrained || r.grammar->format != (c.grammarFormat.empty() ? "iso-14977-ebnf" : c.grammarFormat)))  // MG-1254
+        return unsupported("this provider does not accept a decoding grammar of format " + r.grammar->format);
     if (!r.system.empty() && !c.systemPrompt && c.kind != ProviderKind::Offline)
         return unsupported("this provider does not declare system prompt support");
     if (c.maxOutputTokens > 0 && r.maxTokens > c.maxOutputTokens) return invalid("maximum output tokens exceed the provider limit");

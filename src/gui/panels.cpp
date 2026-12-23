@@ -1159,6 +1159,7 @@ void ModelManager::setProviderEndpoint(const QString& url) {
     const auto shown = prov_.provider;
     if (shown == qt::ProviderChoice::Offline) return;
     editProvider([&](qt::ProviderSettings& p) {
+        if (shown == qt::ProviderChoice::LocalCompatible && p.localEndpoint != u) p.local.supportsGrammar = false;  // MG-1254: stated about the old server
         (shown == qt::ProviderChoice::Claude ? p.claudeEndpoint : p.localEndpoint) = u;
         if (shown == qt::ProviderChoice::LocalCompatible) setEndpoint(u);
     });

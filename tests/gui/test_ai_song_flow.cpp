@@ -31,6 +31,7 @@
 #include "composer_session.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "midigenesis/ai/grammar_decoding.h"
 #include "midigenesis/composer/ai_song_flow.h"
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/core/region_locks.h"
@@ -194,6 +195,7 @@ class TestAiSongFlow : public QObject {
 private slots:
     void journey();
     void fallbackIsAnnouncedBeforeOffline();
+    void grammarOptionConstrainsOrRefuses();
     void planWithoutNotesIsExplained();
     void layersAreChosenBeforeAsking();
     void lockedSongIsNotAsked();
@@ -520,6 +522,61 @@ void TestAiSongFlow::fallbackIsAnnouncedBeforeOffline() {
     auto* card = qobject_cast<PlanCardPanel*>(tab(*w, "plan_card"));
     QVERIFY(card->sourceText().contains(QStringLiteral("offline")));
     QCOMPARE(events(*svc, orch::kLlmPlanRequestEvent), std::size_t(0));  // the offline plan sends nothing
+}
+
+// MG-1254: with the option on, a server that takes a grammar gets it and the request record names it; any other provider
+// is refused with the reason, nothing is recorded or sent, and no other provider is tried.
+void TestAiSongFlow::grammarOptionConstrainsOrRefuses() {
+    QTemporaryDir d;
+    QVERIFY(d.isValid());
+    auto w = std::make_unique<MainWindow>(opts(d, "grammar.mgworkspace"));
+    w->show();
+    QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+    ws::WorkspaceService* svc = w->document()->workspaceService();
+    AiSongFlow* flow = w->studioShell()->aiSongFlow();
+    const auto connection = [](std::shared_ptr<ai::ModelProvider> p) {
+        AiSongFlow::Connection c{std::move(p), {}, {}};
+        c.constrainToGrammar = true;
+        return c;
+    };
+    auto plain = mockProvider(exampleMgl());
+    flow->setProviderSource([plain, connection] { return connection(plain); });
+    QVERIFY(w->composeWithAi());
+    settle();
+    composer::SongBrief brief;
+    brief.prompt = "A short calm piano piece.";
+    qobject_cast<BriefPanel*>(tab(*w, "brief"))->setBrief(brief);
+    auto* panel = qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"));
+    QVERIFY(!panel->triggerPrimary());
+    settle();
+    QVERIFY2(flow->fallbackReason().contains("Nothing was sent"), qPrintable(flow->fallbackReason()));
+    QCOMPARE(plain->calls(), 0);
+    QCOMPARE(events(*svc, orch::kLlmPlanRequestEvent), std::size_t(0));
+
+    auto caps = ai::localCompatibleCapabilities(false);
+    caps.grammarConstrained = true;
+    caps.grammarFormat = ai::kGrammarFormatGbnf;
+    ai::StructuredResponse reply;
+    reply.ok = true;
+    reply.text = exampleMgl();
+    reply.stopReason = ai::StopReason::EndTurn;
+    auto server = std::make_shared<ai::ScriptedModelProvider>("scripted-grammar-mock", caps, std::vector<ai::StructuredResponse>{reply});
+    flow->setProviderSource([server, connection] { return connection(server); });
+    QVERIFY2(flow->askForPlan(), qPrintable(flow->statusText()));
+    flow->waitForIdle();
+    settle();
+    QCOMPARE(server->calls(), 1);
+    QVERIFY(server->lastRequest().grammar.has_value());
+    QCOMPARE(server->lastRequest().grammar->format, std::string("gbnf"));
+    auto rd = std::move(svc->store().read()).take();
+    bool recorded = false;
+    for (const auto& e : rd->events(100000).value())
+        if (e.kind == orch::kLlmPlanRequestEvent) {
+            const Json p = Json::parse(e.payload).value();
+            recorded = p["grammarDecoding"]["constrained"].asString() == "on" &&
+                       p["grammarDecoding"]["grammar_sha256"].asString() == server->lastRequest().grammar->sha256;
+        }
+    QVERIFY(recorded);
 }
 
 void TestAiSongFlow::planWithoutNotesIsExplained() {

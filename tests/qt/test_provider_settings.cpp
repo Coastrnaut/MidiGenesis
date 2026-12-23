@@ -66,6 +66,7 @@ private slots:
     void invalidWorkspaceRefusedBeforeConnection();
     void noHardcodedModelIdInProductSources();
     void localModelSettingsForLargeModels();
+    void grammarOptionsAreOffAndLocalOnly();
 };
 
 void TestProviderSettings::defaultsAreOffline() {
@@ -544,6 +545,31 @@ void TestProviderSettings::localModelSettingsForLargeModels() {
     QCOMPARE(r.failure.kind, FailureKind::ContextExhausted);
     QTest::qWait(50);
     QCOMPARE(srv.connections, 0);
+}
+
+// MG-1254: both off by default; stored only while on; only the local server gets the capability.
+void TestProviderSettings::grammarOptionsAreOffAndLocalOnly() {
+    QTemporaryDir d;
+    QSettings s(d.filePath("grammar.ini"), QSettings::IniFormat);
+    ProviderSettings p;
+    p.provider = ProviderChoice::LocalCompatible;
+    p.localEndpoint = "http://127.0.0.1:8080/v1";
+    p.localModel = "test-model";
+    saveProviderSettings(s, p);
+    QVERIFY(!s.contains("providers/local/supportsGrammar") && !s.contains("providers/local/constrainPlans"));
+    QVERIFY(!capabilitiesFor(p).grammarConstrained);
+    QVERIFY(!localConfigFrom(p, {}, {}).supportsGrammar);
+    p.local.supportsGrammar = true;
+    p.local.constrainPlans = true;
+    saveProviderSettings(s, p);
+    const auto q = loadProviderSettings(s);
+    QVERIFY(q.local.supportsGrammar && q.local.constrainPlans);
+    QVERIFY(capabilitiesFor(q).grammarConstrained);
+    QCOMPARE(capabilitiesFor(q).grammarFormat, std::string("gbnf"));
+    QVERIFY(localConfigFrom(q, {}, {}).supportsGrammar);
+    auto claude = q;
+    claude.provider = ProviderChoice::Claude;
+    QVERIFY(!capabilitiesFor(claude).grammarConstrained);
 }
 
 MG_QTEST_GUILESS_MAIN(test_provider_settings, TestProviderSettings)

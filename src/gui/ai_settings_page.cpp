@@ -2,6 +2,7 @@
 #include "ai_settings_page.h"
 #include "cli_route_settings_panel.h"
 
+#include <QCheckBox>
 #include <QFileInfo>
 #include <QFormLayout>
 #include <QFutureWatcher>
@@ -13,6 +14,7 @@
 #include <QPointer>
 #include <QPushButton>
 #include <QSettings>
+#include <QSignalBlocker>
 #include <QSpinBox>
 #include <QTimer>
 #include <QVBoxLayout>
@@ -117,6 +119,19 @@ AiSettingsPage::AiSettingsPage(AiSettingsDeps deps, QWidget* parent) : QWidget(p
     lform->addRow(tr("&Model:"), model_);
     lform->addRow(tr("&Context length:"), context_);
     lcol->addLayout(lform);
+    grammarServer_ = new QCheckBox(tr("This server accepts a GBNF &grammar (llama.cpp server)"), local);
+    grammarServer_->setObjectName(QStringLiteral("aiLocalGrammarServer"));
+    grammarServer_->setAccessibleName(tr("This server accepts a GBNF grammar"));
+    grammarServer_->setAccessibleDescription(tr("Tick this only if your server's documentation says so; MidiGenesis does not test it."));
+    grammarPlans_ = new QCheckBox(tr("&Constrain plans to the MGL grammar"), local);
+    grammarPlans_->setObjectName(QStringLiteral("aiLocalGrammarPlans"));
+    grammarPlans_->setAccessibleName(tr("Constrain plans to the MGL grammar"));
+    grammarPlans_->setAccessibleDescription(
+        tr("The local model can then only write text that follows the MGL grammar. A model that takes no grammar is refused, not used without it."));
+    for (auto* box : {grammarServer_, grammarPlans_}) {
+        connect(box, &QCheckBox::toggled, this, [this] { setGrammarOptions(grammarServer_->isChecked(), grammarPlans_->isChecked()); });
+        lcol->addWidget(box);
+    }
     auto* lrow = new QHBoxLayout();
     auto* detect = button(local, tr("Detect"), tr("Look for a running LM Studio on this computer"));
     detect->setObjectName(QStringLiteral("aiLocalDetect"));
@@ -215,6 +230,7 @@ void AiSettingsPage::save(const qt::ProviderSettings& now) {
     if (!model_->isModified() && model_->text().trimmed() == settings_.localModel) model_->setText(now.localModel);
     if (!contextTyped_ && context_->value() == settings_.local.contextTokens) context_->setValue(now.local.contextTokens);
     settings_ = now;
+    showGrammarOptions();  // MG-1254: a new server address drops what was said about the old one
     refreshPrivacy();
     emit settingsChanged();
 }
@@ -224,6 +240,7 @@ void AiSettingsPage::showLocalConnection() {
     model_->setText(settings_.localModel);
     context_->setValue(settings_.local.contextTokens);
     contextTyped_ = false;
+    showGrammarOptions();
 }
 
 void AiSettingsPage::refreshKeyState() {
@@ -253,6 +270,27 @@ QString AiSettingsPage::setPinnedModel(const QString& id) {
     pin_->setText(settings_.claudePinnedModel);
     pinStatus_->setText(text);
     pinStatus_->setVisible(true);
+    post(text, false);
+    return text;
+}
+
+void AiSettingsPage::showGrammarOptions() {
+    const QSignalBlocker server(grammarServer_), plans(grammarPlans_);
+    grammarServer_->setChecked(settings_.local.supportsGrammar);
+    grammarPlans_->setChecked(settings_.local.constrainPlans);
+}
+
+QString AiSettingsPage::setGrammarOptions(bool serverAccepts, bool constrainPlans) {
+    auto now = stored();  // MG-4318: only the box that was changed here
+    if (serverAccepts != settings_.local.supportsGrammar) now.local.supportsGrammar = serverAccepts;
+    if (constrainPlans != settings_.local.constrainPlans) now.local.constrainPlans = constrainPlans;
+    save(now);
+    serverAccepts = now.local.supportsGrammar;
+    constrainPlans = now.local.constrainPlans;
+    const QString text = !constrainPlans ? tr("Plans are not constrained to the grammar.")
+                         : serverAccepts ? tr("Plans from the local model are constrained to the MGL grammar.")
+                                         : tr("Plans will be refused until the connected server is ticked as accepting a grammar.");
+    localStatus_->setText(text);
     post(text, false);
     return text;
 }
