@@ -8,6 +8,16 @@ text of its turns only. The tool calls an answer made and the tool results sent 
 carries tool results has no text. So a replay in which a tool returned something else still matches the recording and
 serves the recorded answer instead of stopping, and two different requests can carry the same fingerprint.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a reversible lead default, not an owner approval.
+
+- Q: Does the version-2 fingerprint include the id of a tool call, which the provider chooses? → A: Yes. On a replay the ids come from the recorded answers, so they match; a different id means a different conversation.
+- Q: Do the other users of the request fingerprint (provider-run manifests, album bible records, the batch fingerprint) move to version 2? → A: No. They keep version 1 so their recorded values stay comparable (FR-006); only the session audit and its replay use version 2.
+- Q: Is a person warned when a version-1 record with tool results is replayed? → A: No separate warning; the record says version 1 and a divergence message names the version (FR-005). Re-recording gives version 2.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A replay stops when a tool returned something else (Priority: P1)
