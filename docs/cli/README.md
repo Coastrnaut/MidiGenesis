@@ -4238,6 +4238,10 @@ midigenesis_ws health DIR [--min-free-mb N] [--json]
   or failed save never changes the versions already saved. `--min-free-mb N` sets the margin for these commands.
   Each `midigenesis_ws` run checks the workspace again when it opens it, so after fixing the cause you simply run the
   command again.
+- MG-4113: `midigenesis_ws studio` write commands check only the current version of every branch (and any older
+  version or stored object the write itself uses) before they write; `health`, backup and opening the song in the
+  studio check the whole history. So with only an older version damaged, `health` says saving is not allowed (exit 5)
+  and the studio window refuses every edit, while a `studio` command that does not use that version still writes.
 - Disk-full behaviour is tested by simulation (a margin above the drive's free space, and an injected store failure),
   not by filling a real drive.
 
