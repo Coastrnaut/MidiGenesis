@@ -9,7 +9,7 @@ the specification judges them.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Does each of the 7 texts have a requirement, a new wording and a check? [Completeness, Spec §FR-001..007, contracts/texts.md]
+- [ ] CHK001 Does each of the 10 texts have a requirement, a new wording and a check? [Completeness, Spec §FR-001..007, §FR-009..011, contracts/texts.md]
 - [ ] CHK002 Is the evidence for each fault given with its place? [Completeness, research.md §R1]
 - [ ] CHK003 Which public page names this behaviour, and does it change with this feature? [Completeness, research.md §R3, §R4]
 
@@ -27,7 +27,7 @@ the specification judges them.
 ## Acceptance Criteria Quality
 
 - [ ] CHK009 Can each text be judged by comparing it with what the program does? [Measurability, Spec §SC-001, §SC-002]
-- [ ] CHK010 Does each requirement have a scenario or a criterion? [Measurability, Spec §FR-001..008]
+- [ ] CHK010 Does each requirement have a scenario or a criterion? [Measurability, Spec §FR-001..011]
 
 ## Edge Cases and Scope
 

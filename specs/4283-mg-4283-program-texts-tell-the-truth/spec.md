@@ -20,6 +20,11 @@ Checked on main 8e4407646f; what was run is in [research.md](research.md).
 | 5 | Tools > Transcripts | says that no workspace project is open, as if one could be opened; the studio never connects one |
 | 6 | the `approval` sentence in the answer of `edit.apply` | says the person applies the candidate in the studio; the studio cannot see it |
 | 7 | the warning about a SOUND line in a CHART 3 chart | says that SOUND writes nothing; with `--sound-programs` its program number is written |
+| 8 | usage of `midigenesis mgl` | leaves out three options of `compile`: `--guard-pad-bass`, `--no-guard-pad-bass` and `--one-note-riff` |
+| 9 | refusal of an archive entry with another compression | says that only stored entries are imported; DEFLATE entries are imported too |
+| 10 | refusal when the storage of an MCP session is full | says "discard candidates first"; proposals count too, and no tool discards a proposal |
+
+Rows 8 to 10 were added by the lead while the feature was being built.
 
 ## Clarifications
 
@@ -33,8 +38,9 @@ No person was asked. Each answer is the careful and reversible default.
 - Q: Does `export.midi` save a file? → A: no; it returns the MIDI content to the AI client, so the sentence says "returns" (FR-006).
 - Q: What does the SOUND warning say when the option is on and another line gives the track's program? → A: that this line's program number is
   not used, without advice to use the option (FR-007).
-- Q: Are the same wrong claims in tool descriptions and guides for AI clients changed? → A: no; they are texts sent to an AI and are listed for
-  the lead (FR-008).
+- Q: Are the same wrong claims in tool descriptions and guides for AI clients changed? → A: no; recorded answers of the server pin them, so
+  they are listed for the lead (FR-008, research.md R4).
+- Q: May the README of MGL change? → A: only its copy of the usage of `midigenesis mgl`; a check keeps the two equal (FR-009).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -54,6 +60,8 @@ A person or a script relies on the exit codes, the word "offline" and the list o
    commands that can contact a model, and its exit codes include 9.
 3. **Given** the help of `midigenesis_ws_mcp`, **When** it is compared with the server's list of song tools, **Then** each song tool is named
    with the option it needs.
+4. **Given** the usage of `midigenesis mgl`, **When** a person reads the lines of `compile`, **Then** the three options for the pad and bass
+   guard are there, and the README shows the same lines.
 
 ---
 
@@ -70,6 +78,10 @@ A person or a script relies on the exit codes, the word "offline" and the list o
 2. **Given** an AI client that called `edit.apply`, **When** it reads `approval`, **Then** it learns that the candidate is gone when the session
    closes, that the studio cannot see it, and how it can be kept.
 3. **Given** a rate-limit failure, **When** the advice is shown, **Then** it does not claim that MidiGenesis waits or retries.
+4. **Given** an archive with an entry in a compression that is not read, **When** it is imported, **Then** the refusal names stored and DEFLATE
+   entries as the ones that are.
+5. **Given** a session whose storage is full of proposals, **When** the AI client makes one more, **Then** the refusal names discarding a
+   candidate and committing a proposal, says that a proposal cannot be discarded, and following it makes room.
 
 ---
 
@@ -109,14 +121,19 @@ A person or a script relies on the exit codes, the word "offline" and the list o
 - **FR-006**: The `approval` sentence of `edit.apply` MUST say that the candidate ends with the session, that the studio cannot see it, that
   `export.midi` returns its MIDI content when the person granted `export.render`, and that the project and its file are unchanged.
 - **FR-007**: The SOUND warning MUST say both cases of User Story 3 and MUST keep its beginning and its code `chart.directive.no_effect`.
-- **FR-008**: The consent wording, the texts sent to an AI and the documents under `docs/` MUST NOT change. Wrong copies found there are listed
-  in [research.md](research.md) for the lead.
+- **FR-008**: The consent wording, the texts sent to an AI and the documents under `docs/` MUST NOT change, except the block of FR-009. Wrong
+  copies found there are listed in [research.md](research.md) for the lead.
+- **FR-009**: The usage of `midigenesis mgl` MUST name the three options for the pad and bass guard, and its copy in the README of MGL MUST
+  stay equal.
+- **FR-010**: The refusal of an archive entry with another compression MUST name stored and DEFLATE entries as the ones that are read.
+- **FR-011**: The refusal for full storage MUST name what an AI client can do: discard a candidate or commit a proposal. It MUST say that a
+  proposal cannot be discarded and ends with the session.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: Each of the 7 texts has a check that fails with the old text and passes with the new one.
+- **SC-001**: Each of the 10 texts has a check that fails with the old text and passes with the new one.
 - **SC-002**: The 5 unknown names of FR-001 end with the code that the help names, 5 of 5.
 - **SC-003**: No byte of an exported MIDI file and no exit code changes.
 

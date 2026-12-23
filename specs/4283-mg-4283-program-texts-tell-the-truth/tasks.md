@@ -47,9 +47,20 @@
 - [ ] T014 [US3] The two wordings of the reader, src/mgl/chart_reader.cpp
 - [ ] T015 [US3] The wording for a program number that is not used in an export with the option, src/mgl/chart_expand.cpp and include/midigenesis/mgl/chart.h
 
-## Phase 5: Polish
+## Phase 5: Texts 8 to 10, added by the lead
 
-- [ ] T016 Planted fault: the seven old texts as a patch in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4283-old-texts.patch; T002, T003, T007 to T009 and T013 must fail with it
+**Independent Test**: `cli.exit_codes`, `backlog.cap_0262.ac02_mgl_usage_equals_readme`, `core.workspace_archive_import_standalone`, `mcp.mg4283.full_storage`.
+
+- [ ] T018 [US1] Test: the usage of `midigenesis mgl` names the three options of `compile`, tests/cli/exit_codes.cmake
+- [ ] T019 [US1] Text 8 in both places, src/cli/mgl_cli.cpp and docs/mgl/README.md
+- [ ] T020 [P] [US2] Test: the refusal of a bzip2 entry names stored and DEFLATE entries, tests/core_standalone/workspace_archive_import_check.cpp
+- [ ] T021 [P] [US2] Text 9, src/workspace/archive_import.cpp and src/workspace/archive_container.cpp
+- [ ] T022 [P] [US2] Test: fill a session with proposals, read the refusal and follow it, tests/core_standalone/mcp_late_answer_check.cpp and tests/mcp/CMakeLists.txt
+- [ ] T023 [P] [US2] Text 10, src/mcp/workspace.cpp
+
+## Phase 6: Polish
+
+- [ ] T016 Planted fault: the ten old texts as a patch in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4283-old-texts.patch; T002, T003, T007 to T009, T013, T018, T020 and T022 must fail with it
 - [ ] T017 Run the tests of quickstart.md, specs/4283-mg-4283-program-texts-tell-the-truth/quickstart.md
 
 ## Dependencies & Execution Order

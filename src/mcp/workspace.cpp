@@ -32,6 +32,13 @@ std::size_t proposalCount(const Session& s) {
     return n;
 }
 
+// MG-4283: names what an AI client can really do; no tool discards a proposal.
+Error storageFull() {
+    return Error{"mcp.workspace.too_many_candidates",
+                 "storage for candidates and proposals is full; remove a candidate with candidate.discard or commit a proposal with "
+                 "workspace.commit_song; a proposal cannot be discarded, it ends with the session"};
+}
+
 // Component-wise "child is inside (or equal to) parent", case-insensitive on Windows.
 bool within(const fs::path& parent, const fs::path& child) {
     auto p = parent.begin(), c = child.begin();
@@ -253,7 +260,7 @@ Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& s
     if (!s) return Error{"mcp.workspace.unknown_session", "unknown or closed session"};
     auto op = s->open.find(projectId);
     if (op == s->open.end()) return Error{"mcp.workspace.not_open", "open the project in this session first"};
-    if (s->candidates.size() + proposalCount(*s) >= limits_.maxCandidates) return Error{"mcp.workspace.too_many_candidates", "candidate storage is full; discard candidates first"};
+    if (s->candidates.size() + proposalCount(*s) >= limits_.maxCandidates) return storageFull();
     mgl::Project work = op->second.project;
     if (!fromCandidate.empty()) {
         auto c = s->candidates.find(fromCandidate);
@@ -359,7 +366,7 @@ Result<const Candidate*> WorkspaceSessions::storeCandidate(const std::string& se
     if (!s) return Error{"mcp.workspace.unknown_session", "unknown or closed session"};
     auto op = s->open.find(projectId);
     if (op == s->open.end()) return Error{"mcp.workspace.not_open", "open the project in this session first"};
-    if (s->candidates.size() + proposalCount(*s) >= limits_.maxCandidates) return Error{"mcp.workspace.too_many_candidates", "candidate storage is full; discard candidates first"};
+    if (s->candidates.size() + proposalCount(*s) >= limits_.maxCandidates) return storageFull();
     const mgl::Project* base = &op->second.project;
     std::string baseRevision = op->second.revision;
     if (!fromCandidate.empty()) {
@@ -469,7 +476,7 @@ Result<const SongProposal*> WorkspaceSessions::reviseSong(const std::string& ses
     auto it = s->songs.find(songId);
     if (it == s->songs.end()) return Error{"mcp.workspace.unknown_song", "unknown song id in this session"};
     if (s->candidates.size() + proposalCount(*s) >= limits_.maxCandidates)
-        return Error{"mcp.workspace.too_many_candidates", "candidate storage is full; discard candidates first"};
+        return storageFull();
     SessionSong& song = it->second;
     auto head = song.service->snapshot(kSongBranch);
     if (!head.ok()) return head.error();

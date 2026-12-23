@@ -13,6 +13,9 @@ Read on main 8e4407646f. "Run" means tried with a build of commit 62e1f66360, wh
 | 5 | `src/gui/mainwindow.cpp:2949`. Nothing in `src/` ever connects the dialog to a song |
 | 6 | `src/mcp/tools/edit_tools.cpp:24`. The candidate lives in the memory of the server's session |
 | 7 | `src/mgl/chart_reader.cpp:812` says it for every SOUND line; `src/mgl/chart_expand.cpp` writes the program with `--sound-programs` |
+| 8 | `src/cli/mgl_cli.cpp:66` leaves them out; `compile` reads them at :593 to :604. Run: the old usage has none of the three |
+| 9 | `src/workspace/archive_import.cpp:128`, one line after the check that lets DEFLATE (method 8) pass; the same words in `src/workspace/archive_container.cpp:462` and :507 |
+| 10 | `src/mcp/workspace.cpp:256`, :362 and :472; proposals count at each place, and only `workspace.commit_song` or the end of the session removes one |
 
 ## R2: the exit codes
 
@@ -28,9 +31,13 @@ Read on main 8e4407646f. "Run" means tried with a build of commit 62e1f66360, wh
 
 ## R4: other copies of the same wrong claims, for the lead
 
-- "Applying is a user action in the studio": the description of `edit.apply` (`src/mcp/tools/edit_tools.cpp`, near :254), the description of
-  `export.midi` (`src/mcp/tools/export_tools.cpp:318`), the composer guide and a prompt (`src/mcp/resources.cpp`). These are texts for an AI, and
-  recorded answers pin them. Also `docs/mcp/README.md:854`.
+- "Applying is a user action in the studio", pinned and therefore not changed:
+  - the description of `edit.apply` (`src/mcp/tools/edit_tools.cpp:258`) and of `export.midi` (`src/mcp/tools/export_tools.cpp:318`): a hash for
+    each tool in `tests/fixtures/mcp/interop/tools.catalog.txt`;
+  - the composer guide (`src/mcp/resources.cpp:49`) and the prompt `compose_with_midigenesis` (:426): their full text in
+    `tests/fixtures/mcp/interop/resources_2026-07-28.expected.jsonl`.
+- The same claim in documents: `docs/mcp/README.md:854` and `docs/architecture/threat-register.json:55`, with its generated copy
+  `tests/resources/generated/engineering/security/threat-model.md:102`.
 - "SOUND writes nothing": `docs/mgl/chart.md:286`. No song sheet or request text holds the sentence. The program's warnings can reach an AI in one
   way: a check of its reply lists the problems of the chart it wrote (`src/ai/verb_reply.cpp:280`, `src/mcp/tools/mgl_tools.cpp:1073`).
 - The search text of the settings page for Tools > Transcripts (`src/shell/settings_catalog.cpp:52`) promises that transcripts can be kept and

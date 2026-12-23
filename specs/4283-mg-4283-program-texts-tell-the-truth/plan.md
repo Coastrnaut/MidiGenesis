@@ -6,7 +6,7 @@
 
 ## Summary
 
-Seven texts are corrected where they are written. No behaviour changes. The new wordings are in [contracts/texts.md](contracts/texts.md).
+Ten texts are corrected where they are written. No behaviour changes. The new wordings are in [contracts/texts.md](contracts/texts.md).
 
 ## Technical Context
 
@@ -26,9 +26,9 @@ offscreen window for the menu, the existing advice check
 **Performance Goals**: unchanged
 
 **Constraints**: the beginnings "exit codes: 0 ok, 2 bad argument" and "warning: SOUND writes nothing" stay; no exit code, no MIDI byte and no
-text for an AI changes; `docs/` stays
+request text for an AI changes; `docs/` stays, except the usage block of `docs/mgl/README.md`
 
-**Scale/Scope**: 8 source files, 5 changed test files, 2 new test files, registrations
+**Scale/Scope**: 12 source files, 5 changed test files, 2 new test files, registrations
 
 ## Constitution Check
 
@@ -62,6 +62,10 @@ src/ai/provider/resilience.cpp            text 4
 src/gui/mainwindow.cpp                    text 5
 src/mcp/tools/edit_tools.cpp              text 6
 src/mgl/chart_reader.cpp, chart_expand.cpp  text 7
+src/cli/mgl_cli.cpp, docs/mgl/README.md   text 8 (a check keeps both equal)
+src/workspace/archive_import.cpp, archive_container.cpp  text 9
+src/mcp/workspace.cpp                     text 10
+tests/core_standalone/workspace_archive_import_check.cpp  changed
 tests/cli/exit_codes.cmake, tests/cli/chart_sound_programs.cmake, tests/unit/test_resilience.cpp   changed
 tests/cli/ws_usage_truth.cmake, tests/gui/test_transcripts_message.cpp                            new
 tests/core_standalone/mcp_late_answer_check.cpp   a mode for the answer of edit.apply (the server is already set up there for MG-4285)
