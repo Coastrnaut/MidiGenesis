@@ -16,7 +16,7 @@ a `limit_stop` record in the report (beside MG-1631's `time_stop`), stored as a 
 lines ~736-766 on main; FullSongReport::toJson ~287), include/midigenesis/workspace/service.h and
 src/workspace/service.cpp (an event writer like the MG-380 named-version events), src/cli_ws/ws_cli.cpp (cmdHistory
 line 360; compose output ~2090)
-**Testing**: new `core.limit_stop` (tests/core_standalone/limit_stop_check.cpp, registered in tests/workspace/CMakeLists.txt
+**Testing**: new `core.limit_stop` and `cli.ws_history_limit_stop`; `core.limit_stop` (tests/core_standalone/limit_stop_check.cpp, registered in tests/workspace/CMakeLists.txt
 beside MG-1631's time_stop_check), mock providers through `toolLoopRunner`, one worker; existing MG-1631 and history tests
 **Constraints**: mg_core stays Qt-free; no provider is contacted (mocks); bytes unchanged without a limit stop
 
@@ -36,9 +36,10 @@ beside MG-1631's time_stop_check), mock providers through `toolLoopRunner`, one 
 | Event | service.h/.cpp | `recordComposeLimitStop(revision, payload)`: one event `compose.limit_stop`, subject the final revision, payload the record JSON (<= 16 KiB; the unfinished list is cut to fit with `unfinished_dropped`); called before the report is returned; its error is returned |
 | History | ws_cli.cpp cmdHistory | JSON: `limit_stop` on the entry whose revision is the subject of such an event (newest event); text: one extra line "  stopped: <reasons> (<n> unfinished parts); last verified draft <hash12>" |
 | Compose output | ws_cli.cpp | JSON `limit_stop: true` like `time_stop`; text: the record's message and the unfinished list; exit codes unchanged |
-| Test | tests/core_standalone/limit_stop_check.cpp, tests/workspace/CMakeLists.txt | output-limit window (record, reopen, history), two kept windows then the tool-step limit (notes kept, third listed), no-limit run byte-identical, planted faults "no draft" and "edits lost" |
+| Test | tests/core_standalone/limit_stop_check.cpp, tests/workspace/CMakeLists.txt | `core.limit_stop`: output-limit window (record, reopen through a new service on the same folder), two kept windows then the tool-step limit (notes kept, third listed), no-limit run byte-identical, planted faults "no draft" and "edits lost"; it leaves its workspace folder as a CTest fixture |
+| CLI test | tests/cli/CMakeLists.txt | `cli.ws_history_limit_stop` (FIXTURES_REQUIRED on `core.limit_stop`): `midigenesis_ws history DIR --branch <final> --json` shows `limit_stop`; the text form shows the "stopped:" line; the history of a branch without the event is byte-identical to a stored expectation |
 
-Test regex: `^(backlog\.cap_0228\.ac02_time_stop_keeps_last_section|core\.limit_stop|core\.stage_progress.*|cli\.ws_history.*|cli\.ws_compose.*)$`.
+Test regex: `^(core\.limit_stop|cli\.ws_history_limit_stop|backlog\.cap_0228\.ac02_time_stop_keeps_last_section|backlog\.cx016_0216\.ac01_stage_progress_and_time|cli\.compose_locked|regress\..*)$`.
 
 ## Complexity Tracking
 
