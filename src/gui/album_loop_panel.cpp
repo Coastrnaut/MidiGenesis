@@ -11,6 +11,8 @@
 #include <QFile>
 #include <algorithm>
 #include <exception>
+#include <memory>
+#include <utility>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -107,6 +109,7 @@ bool AlbumLoopPanel::start() {
     opts.provider = "offline";        // offline only: nothing is sent
     opts.stop.maxIterations = 2;      // song-loop iterations per track (spec clarification)
     opts.guardPadBass = !padBassGuard_ || padBassGuard_();  // MG-1544
+    opts.keyRecheck = orch::KeyRecheckRule::ScaleShareV2;  // MG-4237: the studio window names the new key rule
     if (auto v = composer::validateAlbumRunOptions(opts); !v.ok())
         return refuse(tr("the album brief is refused (%1: %2)").arg(q(v.error().code), q(v.error().message)));
 
@@ -121,7 +124,9 @@ bool AlbumLoopPanel::start() {
     runButton_->setEnabled(false);
     status_->setText(tr("Running the album loop offline on draft branches..."));
     StoreFactory factory = workerStore_;
-    thread_ = QThread::create([this, factory, opts] {
+    const auto given = std::make_shared<const composer::AlbumRunOptions>(std::move(opts));
+    runOptions_ = given;
+    thread_ = QThread::create([this, factory, given] {
         bool ok = false;
         int run = 0;
         QString outcome, error;
@@ -130,7 +135,7 @@ bool AlbumLoopPanel::start() {
             if (!st.ok()) {
                 error = q(st.error().code + ": " + st.error().message);
             } else {
-                auto r = composer::runAlbumOnStore(*st.value(), opts);
+                auto r = composer::runAlbumOnStore(*st.value(), *given);
                 if (r.ok()) {
                     ok = true;
                     run = r.value().run;

@@ -245,6 +245,8 @@ struct LoopOptions {
     // MG-1958: the caller's label of the brief this run is for (studio auto run: the SHA-256 of the brief, plan or
     // mock-script file); recorded in the run's counts and used to sum counts per brief. "" when none.
     std::string briefId;
+    // MG-4237: the key rule of the re-check step (default estimate_v1, the MG-758 behaviour; new callers name scale_share_v2).
+    KeyRecheckRule keyRecheck = KeyRecheckRule::EstimateV1;
 };
 std::optional<std::string> validateLoopOptions(const LoopOptions& o);  // reason, or nullopt
 
@@ -259,6 +261,12 @@ struct LoopStep {
     std::uint64_t seed = 0;
     std::string reason;
     std::string code;  // refusal code ("" when none)
+    // MG-4237, recheck steps only: the warning of a flipped key estimate that was kept, and the key detail
+    // (RecheckResult::keyCheck); written as "warning" and "key_check" only when set.
+    std::string warning;
+    Json keyCheck;
+    // MG-4237, never serialised: RecheckResult::hint when the step was refused only for brief.key under estimate_v1.
+    std::string hint;
     Json toJson() const;
 };
 

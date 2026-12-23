@@ -871,6 +871,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k == std::string("album-brief") ? "album_brief" : "scripts"] = p.get(k);
             if (row->name == "auto album" && p.has("guard")) params["guard"] = p.get("guard");  // chore C57
             if (row->name == "auto run" && p.has("novelty-guard")) params["novelty_guard"] = p.get("novelty-guard");  // MG-1256
+            if ((row->name == "auto run" || row->name == "auto album" || row->name == "auto revise") && p.has("key-recheck"))
+                params["key_recheck"] = p.get("key-recheck");  // MG-4237
             if (row->name == "role run" && p.has("content-scope")) params["content_scope"] = p.get("content-scope");  // MG-1227
             if (row->name.rfind("auto ", 0) == 0)
                 for (const auto& [opt, key] : {std::pair<const char*, const char*>{"n", "n"}, {"run", "run"}, {"continue-run", "continue_run"}, {"passes", "passes"},

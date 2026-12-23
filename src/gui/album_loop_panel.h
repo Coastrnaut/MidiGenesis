@@ -19,6 +19,10 @@ class QPushButton;
 class QThread;
 class QTimer;
 
+namespace mg::composer {
+struct AlbumRunOptions;
+}
+
 namespace mg::gui {
 
 class AlbumLoopPanel : public QWidget {
@@ -43,6 +47,9 @@ public:
     const Json& view() const { return view_; }        // the last view shown
     QString statusText() const;
     QString outcome() const { return outcome_; }
+    // MG-4237: exactly the options the last started run was given (null before the first), so that a check can judge a run
+    // by the rules a person gets in this window.
+    std::shared_ptr<const composer::AlbumRunOptions> runOptions() const { return runOptions_; }
 
     QListWidget* curveList() const { return curve_; }
     QListWidget* decisionList() const { return decisions_; }
@@ -73,6 +80,7 @@ private:
     int refreshes_ = 0;
     Json view_;
     QString outcome_;
+    std::shared_ptr<const composer::AlbumRunOptions> runOptions_;
 };
 
 }  // namespace mg::gui
