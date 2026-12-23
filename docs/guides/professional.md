@@ -293,6 +293,10 @@ raw reports stay local. The 2026-12-01 REAPER run (SMF export version 2) is reco
   stay version 2 evidence):
   - A modal key is written with its parent scale's key signature (D dorian: no sharps or flats, minor flag) instead of
     the tonic's major signature, plus a text event `mg:key D dorian` that `midigenesis_ws import` reads back.
+  - MG-4194: any other key that has no exact signature is written with the signature of the major or minor key on its
+    root with the same third: a scale with a minor third and no major third (minor pentatonic, blues, hungarian minor,
+    hirajoshi, octatonic whole-half) gets the root's minor signature (A minor pentatonic: no sharps or flats), the rest
+    the root's major one; the `mg:key` text is written as before, and files written earlier still read back.
   - Bank select (controllers 0 and 32) is written before the program change at the same tick, and import keeps the first tick-0
     program as the track program, so no extra `program 0` is written.
   - A song that declares no key or tempo (an imported file without those events) is written without a key signature
