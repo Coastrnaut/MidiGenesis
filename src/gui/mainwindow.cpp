@@ -2227,12 +2227,34 @@ bool MainWindow::saveCommand() {
             tr("Saved: every change is stored as a version in the song workspace (revision %1).").arg(doc_->committedRevisionToken()));
         return true;
     }
-    const QString p = doc_->path().isEmpty() ? askSavePath() : doc_->path();
-    if (p.isEmpty()) {
-        statusBar()->showMessage(tr("Not saved: no file was chosen."));
-        return false;
+    return saveSongAskedAbout(doc_->revisionToken()).ok();
+}
+
+Status MainWindow::saveSongAskedAbout(const QString& asked) {
+    // The program goes on while the file is chosen, so a Compose job may put its song here; that one is not saved under a
+    // name meant for the song before it.
+    const QString file = doc_->path().isEmpty() ? askSavePath() : doc_->path();
+    const bool songChanged = doc_->revisionToken() != asked;
+    if (!songChanged && !file.isEmpty()) return saveProjectAs(file);
+    const QString why = songChanged ? tr("Not saved: the song changed while you chose the file.") : tr("Not saved: no file was chosen.");
+    statusBar()->showMessage(why);
+    return Status::fail(songChanged ? "save.song_changed" : "save.no_file", why.toStdString());
+}
+
+int MainWindow::askAboutShownSong(const std::function<int()>& question, QString& asked) {
+    for (;;) {
+        asked = doc_->revisionToken();
+        const int answer = question();
+        if (answer != 0 && answer != 1) return 2;
+        if (doc_->revisionToken() == asked) return answer;
     }
-    return static_cast<bool>(saveProjectAs(p));
+}
+
+QString MainWindow::notSavedText(const Error& why, const QString& then) const {
+    QString reason = QString::fromStdString(why.message);
+    if (!reason.startsWith(tr("Not saved"))) reason = tr("Not saved: %1").arg(reason);
+    if (!reason.endsWith(QLatin1Char('.'))) reason += QLatin1Char('.');
+    return reason + QLatin1Char(' ') + then;
 }
 
 Status MainWindow::saveProjectAs(const QString& path) {
@@ -2402,17 +2424,8 @@ Status MainWindow::askBeforeOtherSong(const QString& title, bool undoBringsItBac
         // about that one (as in MG-4077).
         if (doc_->revisionToken() != asked) continue;
         if (answer == QMessageBox::Discard) return okStatus();
-        // The file is chosen first and the song compared before anything is written: a song that came meanwhile is not saved by
-        // this answer and keeps its star, so the next way asks again.
-        const QString file = doc_->path().isEmpty() ? askSavePath() : doc_->path();
-        QString reason;
-        if (doc_->revisionToken() != asked) reason = tr("Not saved: the song changed while you chose the file.");
-        else if (file.isEmpty()) reason = tr("Not saved: no file was chosen.");
-        else if (saveProjectAs(file).ok()) return okStatus();
-        else reason = statusBar()->currentMessage();
-        if (!reason.startsWith(tr("Not saved"))) reason = tr("Not saved: %1").arg(reason);
-        if (!reason.endsWith(QLatin1Char('.'))) reason += QLatin1Char('.');
-        return keep("doc.open.not_saved", tr("%1 Nothing was opened.").arg(reason));
+        const Status saved = saveSongAskedAbout(asked);
+        return saved.ok() ? saved : keep("doc.open.not_saved", notSavedText(saved.error(), tr("Nothing was opened.")));
     }
     return okStatus();
 }
@@ -3226,9 +3239,12 @@ Status MainWindow::newSongCommand() {
         }
     }
     if (!doc_->attached() && doc_->dirty()) {  // MG-1672: never replace unsaved changes without an answer
-        const int answer = newSongDecider_ ? newSongDecider_() : 2;
-        if ((answer == 0 && !saveCommand()) || (answer != 0 && answer != 1)) {
-            statusBar()->showMessage(tr("Nothing changed: the song is as it was."));
+        QString asked;
+        const int answer = newSongDecider_ ? askAboutShownSong(newSongDecider_, asked) : 2;
+        const Status saved = answer == 0 ? saveSongAskedAbout(asked) : okStatus();
+        if (answer == 2 || !saved.ok()) {
+            const bool songChanged = !saved.ok() && saved.error().code == "save.song_changed";  // MG-4434: then it is not as it was
+            statusBar()->showMessage(songChanged ? notSavedText(saved.error(), tr("Nothing was replaced.")) : tr("Nothing changed: the song is as it was."));
             return Status::fail("new.cancelled", "the song was not emptied");
         }
     }
@@ -3302,12 +3318,13 @@ void MainWindow::closeEvent(QCloseEvent* e) {
         return;
     }
     if (doc_->dirty() && closeDecider_) {
-        int d = closeDecider_();
-        if (d == 2) { e->ignore(); return; }
-        if (d == 0) {
-            QString p = doc_->path();
-            if (p.isEmpty()) p = askSavePath();
-            if (p.isEmpty() || !doc_->save(p)) { e->ignore(); return; }
+        QString asked;
+        const int answer = askAboutShownSong(closeDecider_, asked);
+        const Status saved = answer == 0 ? saveSongAskedAbout(asked) : okStatus();
+        if (!saved.ok()) statusBar()->showMessage(notSavedText(saved.error(), tr("The studio stays open.")));
+        if (answer == 2 || !saved.ok()) {
+            e->ignore();
+            return;
         }
     }
     doc_->clearJournal();  // clean shutdown; MG-345: only the journal this window wrote

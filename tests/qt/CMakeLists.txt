@@ -948,6 +948,20 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_4349.${_mg4349_ac} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4434: a song that comes in while the file is chosen is not saved in place of the first one (offscreen, offline Compose job).
+    foreach(_mg4434 IN ITEMS "ac01:closingKeepsTheSong closingWithoutAChangeSaves closingWithoutAFileSaysWhy chosenFileIsNotTouched questionComesAgain"
+                             "ac02:newKeepsTheSong newWithoutAChangeSaves"
+                             "ac03:firstSaveKeepsTheSong songWithAFileIsWrittenThere"
+                             "ac04:exportsLeaveTheSongUnsaved")
+        string(FIND "${_mg4434}" ":" _mg4434_at)
+        string(SUBSTRING "${_mg4434}" 0 ${_mg4434_at} _mg4434_ac)
+        math(EXPR _mg4434_at "${_mg4434_at} + 1")
+        string(SUBSTRING "${_mg4434}" ${_mg4434_at} -1 _mg4434_slots)
+        separate_arguments(_mg4434_slots)
+        add_test(NAME backlog.mg_4434.${_mg4434_ac} COMMAND mg_studio_tests test_save_keeps_the_song ${_mg4434_slots})
+        set_tests_properties(backlog.mg_4434.${_mg4434_ac} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-3795 (CAP-0247 AC-5): the summary before Apply lists changes outside the part the sentence names (mock provider).
     add_test(NAME backlog.cap_0247.ac05_changes_outside_part_listed COMMAND mg_studio_tests test_ai_verbs_gui changesOutsidePartListed)
     set_tests_properties(backlog.cap_0247.ac05_changes_outside_part_listed PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
