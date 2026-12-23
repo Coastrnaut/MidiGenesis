@@ -38,11 +38,11 @@ A task is ticked only when a test result shows it.
   from a run and changed only with a reason (FR-015, FR-004, FR-006)
 - [x] T018 [US2] Planted fault: the `PAT` line at the cut is forgotten, in src/ai/factory/factory_join.cpp; the tests of T016 fail; put back
 
-- [ ] T026 [US2] Tests first: the next piece writes the `PAT` line again (whole, without its line break, cut inside, with `BARS`, with a drum line above
+- [x] T026 [US2] Tests first: the next piece writes the `PAT` line again (whole, without its line break, cut inside, with `BARS`, with a drum line above
   it, in three pieces), with bar 1 and without it; two names that differ only in case; the whole song again; in
   tests/core_standalone/factory_run_check.cpp, and two rows in tests/core_standalone/factory_seam_damage_check.cpp (FR-015, SC-007)
-- [ ] T027 [US2] Every line that is written again counts as a line at the cut in src/ai/factory/factory_join.cpp (FR-015)
-- [ ] T028 [US2] Planted faults, each alone: the lines written again don't count (the code before T027); lines are compared without regard to case; the
+- [x] T027 [US2] Every line that is written again counts as a line at the cut in src/ai/factory/factory_join.cpp (FR-015)
+- [x] T028 [US2] Planted faults, each alone: the lines written again don't count (the code before T027); lines are compared without regard to case; the
   tests of T026 fail; put back
 
 ## Phase 5: User Story 3 - The record says which rule decided (P2)
@@ -88,27 +88,27 @@ User Stories 1 and 2 go together: the new count without the tests of the damaged
 
 ## Converge
 
-Read against commit 699e55b8f9, built and run (see the results). File names: run = tests/core_standalone/factory_run_check.cpp, route = tests/cli/factory/test_factory_cli_route.cpp, factory_run.cpp = src/ai/factory/factory_run.cpp, factory_join.cpp = src/ai/factory/factory_join.cpp, factory_cells.cpp = src/ai/factory/factory_cells.cpp, factory.h = include/midigenesis/ai/factory.h, guide = docs/cli/README.md, watch = tests/core_standalone/factory_watch_check.cpp, damage = tests/core_standalone/factory_seam_damage_check.cpp, reprove = tests/core_standalone/factory_reprove_check.cpp, factory_watch.cpp = src/ai/factory/factory_watch.cpp, factory_batch_cli.cpp = src/cli/factory_batch_cli.cpp, factory_reprove.cpp = src/orchestration/factory_reprove.cpp.
+Read against commit ca46a299a6, built and run (see the results). File names: run = tests/core_standalone/factory_run_check.cpp, route = tests/cli/factory/test_factory_cli_route.cpp, factory_run.cpp = src/ai/factory/factory_run.cpp, factory_join.cpp = src/ai/factory/factory_join.cpp, factory_cells.cpp = src/ai/factory/factory_cells.cpp, factory.h = include/midigenesis/ai/factory.h, guide = docs/cli/README.md, watch = tests/core_standalone/factory_watch_check.cpp, damage = tests/core_standalone/factory_seam_damage_check.cpp, reprove = tests/core_standalone/factory_reprove_check.cpp, factory_watch.cpp = src/ai/factory/factory_watch.cpp, factory_batch_cli.cpp = src/cli/factory_batch_cli.cpp, factory_reprove.cpp = src/orchestration/factory_reprove.cpp.
 
 | Item | Met by | Gap |
 |---|---|---|
-| FR-001 | factory_join.cpp:431; test run:1701 | none |
+| FR-001 | factory_join.cpp:440; test run:1701 | none |
 | FR-002 | factory_join.cpp:338; test run:1745 (`M` lines), run:1768 (`N` lines, repeats), run:1796 (drum rows) | none |
 | FR-002, `G`, `S` and `A` lines | test run:1763, run:1764, run:1775 | none |
 | FR-003 | factory_join.cpp:350: the chart reader's own count; test run:1768 (own metre, sum of metres, unit, repeat), run:1740 | none |
-| FR-004 | factory_join.cpp:440; test run:1807, run:1809, run:1810; at a `PAT` line factory_join.cpp:421; test run:1811, damage:253 | a cut right after a `PAT` line was forgotten until commit d253f753f0 and a lost bar 1 was taken |
-| FR-005 | factory_join.cpp:433; test run:1813, run:1843 | none |
-| FR-006 | factory_join.cpp:396; test run:1814 | none for the older cuts; at a `PAT` line as FR-015 |
+| FR-004 | factory_join.cpp:449; test run:1807, run:1809, run:1810; at a `PAT` line factory_join.cpp:430; test run:1811, damage:256 | a cut right after a `PAT` line was forgotten until commit d253f753f0 and a lost bar 1 was taken |
+| FR-005 | factory_join.cpp:442; test run:1813, run:1912 | none |
+| FR-006 | factory_join.cpp:405; test run:1814 | none for the older cuts; at a `PAT` line as FR-015 |
 | FR-007 | test run:1745: the joined text equals the song | none |
-| FR-008 | factory.h:135, factory_run.cpp:1204; test run:1891, run:1927, route:404 | none; the number is 3 since commit af2d608c8d |
+| FR-008 | factory.h:135, factory_run.cpp:1241; test run:1960, run:1996, route:404 | none; the number is 3 since commit af2d608c8d |
 | FR-009 | factory_cells.cpp:285; test run:779 and the lines after it | none |
 | FR-010 | the rule runs on stored replies only; no request text changed | read; no test of its own |
 | FR-011 | guide:953, guide:1007 | none |
 | FR-012 | test run:1723 | none |
-| FR-013 | factory_join.cpp:397, factory_join.cpp:433; test run:1839, run:1854, run:1857 | none |
-| FR-014 | factory_run.cpp:569, factory_run.cpp:660, factory_watch.cpp:267; test run:1938, run:1941, watch:182 | none |
-| FR-015 | as FR-004, at a `PAT` line; test run:1824, run:1831 | A part that left bars out on purpose right after the cut is held needlessly; none of the 204 real joined songs that were read has this shape |
-| FR-016 | factory_run.cpp:567, factory_run.cpp:635, factory_batch_cli.cpp:421, factory_cells.cpp:285, factory_reprove.cpp:437; test run:1905, run:1911, route:409, reprove:182 | The re-proof reads the number from the song's warnings, so it names none for a song that a person accepted |
+| FR-013 | factory_join.cpp:406, factory_join.cpp:442; test run:1908, run:1923, run:1926 | none |
+| FR-014 | factory_run.cpp:604, factory_run.cpp:695, factory_watch.cpp:267; test run:2007, run:2010, watch:182 | none |
+| FR-015 | as FR-004, at a `PAT` line; test run:1824, run:1900; lines written again: factory_join.cpp:378, test run:1855, run:1872, run:1884, run:1893, damage:261 | A part that left bars out on purpose right after the cut is held needlessly; none of the 204 real joined songs that were read has this shape |
+| FR-016 | factory_run.cpp:602, factory_run.cpp:670, factory_batch_cli.cpp:421, factory_cells.cpp:285, factory_reprove.cpp:437; test run:1974, run:1980, route:409, reprove:182 | The re-proof reads the number from the song's warnings, so it names none for a song that a person accepted |
 | SC-001 | as FR-002: `fourBars`, `sevenEight` and `twice` in run:1730 | none |
 | SC-002 | test run:1819 and the unchanged older cases of core.factory_run and core.factory_seam_damage | none; FR-015 changed no older count of core.factory_seam_damage |
 | SC-003 | the planted faults under T007 and T015 | none |
@@ -120,6 +120,8 @@ Read against commit 699e55b8f9, built and run (see the results). File names: run
 | US1 scenarios 1 to 3 | as FR-002 and FR-013 | none |
 | US2 scenarios 1 to 5 | as FR-004, FR-005, FR-013 and SC-002 | none |
 | US2 scenario 6 | as FR-015 | none |
+| US2 scenario 7 | as FR-015, lines written again | none |
+| Edge: the last bars of a pattern without `BARS` | named in the spec, the contract and guide:1008 | not noticed; belongs to MG-4251 |
 | US3 scenarios 1, 2 | as FR-008 and FR-009 | none |
 | US3 scenario 3 | as FR-016 | none |
 | US4 scenarios 1, 2 | as FR-014 | none |
@@ -140,12 +142,19 @@ Results (logs and patches are kept outside the repository, in MidiGenesis-tmp/mg
 - 2026-12-23, an independent reader of 796d2b4f32 found that a bar lost right after a `PAT` line was taken. The tests above pass for the code of
   before that point; FR-014 and FR-015 have their results below. Of the 204 real joined songs that were read, 17 have a first reply that
   ends in a `PAT` line; none of them lost a bar there.
-- 2026-12-23, commit 2cbaf017ef: 60 of 62 factory and docs.jargon tests pass (tip-2cbaf017ef-ctest.log). core.factory_run found that the first form of
+- 2026-12-23, commit 2cbaf017ef: 60 of 62 factory and docs.jargon tests pass (tip-2cbaf017ef-ctest.log). The lines of test_factory_ask and test_factory_panel in this log don't count: their program was older than the code. core.factory_run found that the first form of
   FR-015 also judged a `PAT` line that begins the text after the cut (corrected, with a test of its own); docs.jargon_check found an abbreviation in
   the text of MG-4200.
-- 2026-12-23, commit 699e55b8f9: all 62 pass (tip-699e55b8f9-ctest.log). No older count of core.factory_seam_damage changed; the new row "line end, BAR 1 lost, PAT
+- 2026-12-23, commit 699e55b8f9: all 62 pass (tip-699e55b8f9-ctest.log). The lines of test_factory_ask and test_factory_panel in this log don't count: their program was older than the code. No older count of core.factory_seam_damage changed; the new row "line end, BAR 1 lost, PAT
   line" has 3 cuts, all held.
 - Planted faults on 699e55b8f9, one build, each switched on alone (6 of 6 tests pass with none, planted-MG_PLANT_FACTORY2-none.log): T018, the `PAT` line forgotten, which is
   the code of before: core.factory_run and core.factory_seam_damage fail, the 3 cuts give 3 wrong songs (planted-MG_PLANT_FACTORY2-pat_line.log, lines 36, 142 and 170); T021, the
   joined songs not counted: core.factory_run fails (planted-MG_PLANT_FACTORY2-not_counted.log, line 17), while core.factory_watch tests only the words of the line and passes;
   T025, today's number shown: core.factory_run fails (planted-MG_PLANT_FACTORY2-todays_number.log, line 17).
+- 2026-12-23, a third reader of 699e55b8f9 found that a lost bar was still taken when the next piece writes the `PAT` line again. Shown by tests on 3f19a7fc5c
+  (red-4250-pat-again-3f19a7fc5c.log): seven cases of core.factory_run are taken, and in core.factory_seam_damage 6 of 9 such cuts give a wrong song. Repaired in 4df226ef4a
+  (green-4250-pat-again-4df226ef4a.log): all 9 are held, "PAT line again, no damage" has 69 right, 21 held and 0 wrong, and no older count changed.
+- A check of all 923 replies made so far (by the songs' lane): of 267 cuts 19 end in a `PAT` line, none goes on with `BAR 2` or later. So no song is known to have lost a bar this way.
+- Planted faults of T028 on ca46a299a6, one build, each switched on alone (3 of 3 tests pass with none, planted-MG_PLANT_FACTORY3-none.log): lines written again don't count:
+  core.factory_run and core.factory_seam_damage fail (planted-MG_PLANT_FACTORY3-pat_again.log, lines 13-19 and 134); case not regarded: core.factory_run fails
+  (planted-MG_PLANT_FACTORY3-name_case.log, line 13).

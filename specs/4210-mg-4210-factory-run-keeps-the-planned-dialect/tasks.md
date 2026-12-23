@@ -54,12 +54,12 @@
 
 - [X] T014 The four rules in docs/cli/README.md (FR-009)
 - [X] T015 core.factory_run, core.factory_interleave, core.factory_songs, core.factory_seam_damage and cli.factory_cli_route pass (FR-007)
-- [ ] T017 [US1] Test in tests/gui/test_factory_panel.cpp: a run planned with funk is started on the studio's page, and a song cut inside a line is joined; the same
+- [x] T017 [US1] Test in tests/gui/test_factory_panel.cpp: a run planned with funk is started on the studio's page, and a song cut inside a line is joined; the same
   without a dialect is held (FR-002, FR-006)
-- [ ] T018 [US3] Tests in tests/core_standalone/factory_run_check.cpp: after a run with funk of a plan without a dialect, industrial is refused at a run and a
+- [x] T018 [US3] Tests in tests/core_standalone/factory_run_check.cpp: after a run with funk of a plan without a dialect, industrial is refused at a run and a
   rerun, a run without a word uses funk, the summary file counts for an older folder, a damaged file is refused (FR-010, SC-006)
-- [ ] T019 [US3] Keep and compare the dialect in src/ai/factory/factory_run.cpp; the file's name in include/midigenesis/ai/factory.h (FR-010)
-- [ ] T020 [US3] Planted faults, each alone: the kept dialect isn't compared; the plan's dialect isn't read; the tests of T017 and T018 fail; put back
+- [x] T019 [US3] Keep and compare the dialect in src/ai/factory/factory_run.cpp; the file's name in include/midigenesis/ai/factory.h (FR-010)
+- [x] T020 [US3] Planted faults, each alone: the kept dialect isn't compared; the plan's dialect isn't read; the tests of T017 and T018 fail; put back
 - [ ] T016 The product guards pass on the branch or on the batch that takes it
 
 ## Dependencies
@@ -74,28 +74,31 @@ swapped silently would weaken the approval.
 
 ## Converge
 
-Read against commit 2686d67ed9. File names: run = tests/core_standalone/factory_run_check.cpp, route = tests/cli/factory/test_factory_cli_route.cpp, factory_run.cpp = src/ai/factory/factory_run.cpp, factory_join.cpp = src/ai/factory/factory_join.cpp, factory_batch_cli.cpp = src/cli/factory_batch_cli.cpp, guide = docs/cli/README.md.
+Read against commit ca46a299a6, built and run (see the results). File names: run = tests/core_standalone/factory_run_check.cpp, route = tests/cli/factory/test_factory_cli_route.cpp, factory_run.cpp = src/ai/factory/factory_run.cpp, factory_join.cpp = src/ai/factory/factory_join.cpp, factory_batch_cli.cpp = src/cli/factory_batch_cli.cpp, guide = docs/cli/README.md, panel = tests/gui/test_factory_panel.cpp.
 
 | Item | Met by | Gap |
 |---|---|---|
-| FR-001 | factory_run.cpp:377, factory_batch_cli.cpp:535; test run:1939, route:873 | none |
-| FR-002 | factory_run.cpp:269; test run:1963, run:1974, run:1965, route:887 | none |
-| FR-003 | factory_run.cpp:328; test run:1957 (plan, run and rerun, every file compared), route:882 (with and without `--detach`) | none |
-| FR-004 | test run:1980, run:1989, run:1994, run:2010 | none |
-| FR-005 | factory_run.cpp:331; test run:1984 | none |
-| FR-006 | factory_join.cpp:533; test run:1663, run:1989 | none |
+| FR-001 | factory_run.cpp:412, factory_batch_cli.cpp:538; test run:2047, route:876 | none |
+| FR-002 | factory_run.cpp:288; test run:2071, run:2082, run:2073, route:890, panel:763 | none |
+| FR-003 | factory_run.cpp:361; test run:2065 (plan, run and rerun, every file compared), route:885 (with and without `--detach`) | none |
+| FR-004 | test run:2088, run:2097, run:2102, run:2151 | none |
+| FR-005 | factory_run.cpp:364; test run:2092 | none |
+| FR-006 | factory_join.cpp:545; test run:1663, run:2097, run:2096 | none |
 | FR-007 | only the plan, the refusal and the reading of replies changed; the request, approval and guard tests of core.factory_run are unchanged and pass | read and by unchanged tests; no test of its own |
-| FR-008 | test run:1918 | none |
-| FR-009 | guide:2964 | none |
+| FR-008 | test run:2026 | none |
+| FR-009 | guide:2977 | none |
+| FR-010 | factory_run.cpp:269, factory_run.cpp:296, factory_run.cpp:367, factory_run.cpp:830; test run:2112, run:2118, run:2122, run:2132 | none |
 | SC-001 | as FR-002: the joined text is the same as in the run with the dialect | none |
 | SC-002 | as FR-003: 0 sends and every file as before | none |
 | SC-003 | as FR-006 | none |
 | SC-004 | as FR-004: run.json byte for byte | none |
 | SC-005 | the planted fault under T013 | none |
+| SC-006 | as FR-010: 0 sends and every file as before | none |
 | US1 scenarios 1 to 3 | as FR-002 | none |
-| Edge: planned again without a dialect | test run:1945 | none |
-| US2 scenarios 1, 2 | as FR-003; run:1974 | none |
+| Edge: planned again without a dialect | test run:2053 | none |
+| US2 scenarios 1, 2 | as FR-003; run:2082 | none |
 | US3 scenarios 1 to 3 | as FR-004 and FR-006 | none |
+| US3 scenario 4 | as FR-010 | none |
 
 Results (logs and patches are kept outside the repository, in MidiGenesis-tmp/mg4119-logs and MidiGenesis-tmp/spec-handover):
 
@@ -108,3 +111,10 @@ Results (logs and patches are kept outside the repository, in MidiGenesis-tmp/mg
   (planted-4210-dialect-key.log). So that line was the cause of those failures in the red run of 2026-12-22 on 1b3d314490
   (joint-try-1b3d314490-ctest.log); cli.factory_from_cell and governance.r6_test_honesty, red there too, are not part of this proof.
 - Open: the product guards.
+- 2026-12-23, T017 to T019: core.factory_run, core.factory_seam_damage, core.factory_watch, core.factory_filled_row, cli.factory_from_cell and cli.factory_cli_route pass on 011b215ad2
+  (green-4210-one-dialect-011b215ad2.log). The line of test_factory_panel in that log doesn't count: its program was older than the code. With the
+  current program the new studio test first failed on f589c95775 because of its own arm file (green-4210-studio-f589c95775.log, line 36) and passes on ca46a299a6
+  (green-4210-studio-ca46a299a6.log).
+- Planted faults of T020 on ca46a299a6, each switched on alone (3 of 3 tests pass with none, planted-MG_PLANT_FACTORY3-none.log): the kept dialect not compared:
+  core.factory_run fails (planted-MG_PLANT_FACTORY3-two_dialects.log, lines 13-15); the plan's dialect not read: test_factory_panel and core.factory_run fail
+  (planted-MG_PLANT_FACTORY3-plan_unread.log, lines 32, 150 and 151).

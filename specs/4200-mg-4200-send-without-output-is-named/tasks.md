@@ -74,23 +74,23 @@ User Story 1 alone already shows the silent send. User Story 2 must come in the 
 
 ## Converge
 
-Read against commit 2686d67ed9. File names: run = tests/core_standalone/factory_run_check.cpp, route = tests/cli/factory/test_factory_cli_route.cpp, fake = tests/tools/fake_claude_cli.cpp, factory_run.cpp = src/ai/factory/factory_run.cpp, factory_watch.cpp = src/ai/factory/factory_watch.cpp, claude_cli.cpp = src/qt/claude_cli.cpp, factory_cli_route.cpp = src/qt/factory_cli_route.cpp, guide = docs/cli/README.md.
+Read against commit ca46a299a6, built and run (see the results). File names: run = tests/core_standalone/factory_run_check.cpp, route = tests/cli/factory/test_factory_cli_route.cpp, fake = tests/tools/fake_claude_cli.cpp, factory_run.cpp = src/ai/factory/factory_run.cpp, factory_watch.cpp = src/ai/factory/factory_watch.cpp, claude_cli.cpp = src/qt/claude_cli.cpp, factory_cli_route.cpp = src/qt/factory_cli_route.cpp, guide = docs/cli/README.md.
 
 | Item | Met by | Gap |
 |---|---|---|
-| FR-001 | factory_run.cpp:632; test run:448, route:985 | none |
-| FR-002 | factory_run.cpp:640; test run:450, route:984 | none |
-| FR-003 | claude_cli.cpp:310, factory_run.cpp:998; test route:567, run:462 | none |
-| FR-004 | claude_cli.cpp:330 (standard output only); test route:561, route:584 | none |
-| FR-005 | test run:458, run:483, route:571, route:985, route:970 | none |
-| FR-006 | test run:470, route:579 | none |
-| FR-007 | factory_run.cpp:642; test run:483; guide:1030 | none |
+| FR-001 | factory_run.cpp:671; test run:448, route:988 | none |
+| FR-002 | factory_run.cpp:679; test run:450, route:987 | none |
+| FR-003 | claude_cli.cpp:310, factory_run.cpp:1040; test route:570, run:462 | none |
+| FR-004 | claude_cli.cpp:330 (standard output only); test route:564, route:587 | none |
+| FR-005 | test run:458, run:483, route:574, route:988, route:973 | none |
+| FR-006 | test run:470, route:582 | none |
+| FR-007 | factory_run.cpp:681; test run:483; guide:1030 | none |
 | FR-008 | factory_cli_route.cpp:38: only this route passes the limit; test run:442 | none |
-| FR-009 | the texts are compared word for word, so nothing else can stand in them: note run:447, log entry run:460, printed lines run:481; the whole output without the prompt route:572 | none |
-| FR-010 | test route:591 | none |
+| FR-009 | the texts are compared word for word, so nothing else can stand in them: note run:447, log entry run:460, printed lines run:481; the whole output without the prompt route:575 | none |
+| FR-010 | test route:594 | none |
 | FR-011 | guide:1030 | none |
-| FR-012 | test route:550 (the stand-in, limits of a test) and run:423 | none |
-| FR-013 | factory_run.cpp:636, factory_run.cpp:754, factory_watch.cpp:222; test run:465, run:454, run:456, run:500 | none |
+| FR-012 | test route:553 (the stand-in, limits of a test) and run:423 | none |
+| FR-013 | factory_run.cpp:675, factory_run.cpp:794, factory_watch.cpp:222; test run:465, run:454, run:456, run:500 | none |
 | SC-001 | as FR-001: the message at 300 s | none |
 | SC-002 | as FR-004 | none |
 | SC-003 | as FR-005 | none |
@@ -109,5 +109,5 @@ Results (logs and patches are kept outside the repository, in MidiGenesis-tmp/mg
 - Planted fault of T018, no call for a silent send: cli.factory_cli_route fails in four checks (planted-five-together.log, lines 267-279).
 - In the same build a second change, the status naming a silent send without the entry in the run's notes: core.factory_run fails (line 61).
 - Different from the words of T003: the callback says only whether output came; `factory status` works out the seconds since the start itself.
-- 2026-12-23, commit 699e55b8f9, with the longer text of the guide: all 62 factory and docs.jargon tests pass (tip-699e55b8f9-ctest.log).
+- 2026-12-23, commit 699e55b8f9, with the longer text of the guide: all 62 factory and docs.jargon tests pass (tip-699e55b8f9-ctest.log). The lines of test_factory_ask and test_factory_panel in this log don't count: their program was older than the code.
 - Open: the product guards.
