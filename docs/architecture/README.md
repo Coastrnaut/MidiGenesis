@@ -821,7 +821,10 @@ oracle.
   of a burst (MG-342). Drafts that are not versions yet (for example the MGL editor text) are checkpointed every
   10 seconds while they change (MG-343). Results that cost money are stored the moment they arrive (MG-339).
 - A save that fails (disk full, permission, input/output or corruption error) is sticky: the song is not marked
-  saved, paid work pauses, and **Edit > Retry save** tries again (`test_workspace_disk_faults`).
+  saved, paid work pauses, and **Edit > Retry save** tries again (`test_workspace_disk_faults`). The edits stay in the window.
+- A save that is refused, for example because the song has a newer version, never overwrites that version. Edits stay in the window
+  when something the person clicked started the save (`test_refused_edit_stays`); the automatic save takes them back and names
+  them (`test_refused_edit_told`). The [professional guide](../guides/professional.md#versions-and-branches) has the details.
 
 ### After a crash
 
