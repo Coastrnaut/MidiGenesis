@@ -970,7 +970,7 @@ no guess (`continuation.rule`):
   `reading` (`as_sent` or `with_break`), the `reason` and 60 characters on each side (`before`, `after`); `factory status`
   counts these songs as `joined_inside_line`, so a person can listen to them first. The rule chooses between two readings; it
   does not show that nothing is missing. In a drum pattern the bars that its grid lines cover count as present for the `BAR` rule.
-`BAR` lines are judged only at a seam (and the `BAR` line right after a `BAR` line on the seam), so a bar written twice across the
+`BAR` lines are judged only at a seam (and the next `BAR` line after a `BAR` or `PAT` line on the seam), so a bar written twice across the
 cut is held while `BAR` numbers elsewhere are the model's own. A
 cut between the CHART line and the SONG line is a seam only when the earlier replies hold a CHART line and no SONG line;
 otherwise a last reply with the whole song is taken alone (`last_alone`).
@@ -1001,8 +1001,9 @@ version imported from such a cell can hold only the last part: import them again
 inside a line or at a line end gives a warning that names the line: nobody has accepted that seam yet, and a line that is lost at
 a line end shows in no count. `factory post` on the imported text repeats the warning. The words tell who accepted the join:
 `not yet accepted by a person`, `accepted by the BAR rule, version 2, not by a person` (no version in older records), or
-`accepted by NAME` after `factory accept-join`. The `BAR` rule sees a lost bar, but no other lost line, and it doesn't notice a bar written as an `M` or `G`
-line that comes twice before the `BAR` line.
+`accepted by NAME` after `factory accept-join`. The `BAR` rule sees a lost bar only when its `BAR` line is lost too. When the `BAR` line still stands and
+only the notes under it were lost, it notices nothing. It sees no other lost line either, and it doesn't notice a bar written as an `M` or `G` line that
+comes twice before the `BAR` line.
 
 An answer that ends with Claude Code's output limit error is `failed`, class `limit_reached`, code
 `factory.reply_limit_reached`. The record names the number of replies, the output tokens and whether text came
@@ -1057,7 +1058,9 @@ are logged (`quiet_wait`, `quiet_end`, in US Eastern time). Known limitation: on
 in the moment before the call joins its job object may outlive the call; the hung-call drill shows the tree still ends.
 
 Completion (owner decision 207): `run`, `watch` and `status --json` report delivered cells (state `replied`) of all
-cells per batch: `completion: delivered D of N (P%); target T% attended|unattended: met|below`. A `--detach` runner is
+cells per batch: `completion: delivered D of N (P%); target T% attended|unattended: met|below`. When the program itself joined some
+of these songs from several replies, the line goes on with `; J of them were joined from several replies and not yet accepted by a person`;
+`status --json` has the number as `completion.joined_not_accepted` (0 without such songs). `factory accept-join` takes a song out of this count. A `--detach` runner is
 unattended (target 80%); any other run is attended (95%). One run folder holds one arm and never mixes arms (decision
 208); a run folder inside `MidiGenesis-out` is refused (`factory.out_repo`) before anything is written. `--detach` plans
 or checks the folder first, so a wrong folder is refused at once.
