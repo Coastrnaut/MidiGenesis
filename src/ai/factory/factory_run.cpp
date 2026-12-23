@@ -1193,15 +1193,16 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             rec["class"] = Json(oc.cls);
             // MG-4369: Claude Code's own repeats, on every route with a stream (absent = not measured); the names of the
             // person's own repeat variables that were not passed come from the route's cell record.
+            const Json& sentIdentity = out.identity;  // read only: never adds a key to the identity
             if (out.facts || !out.rawStream.empty()) {
-                const Json& cellRepeats = out.identity["cell"]["repeats"];
+                const Json& cellRepeats = sentIdentity["cell"]["repeats"];
                 std::vector<std::string> notPassed;
                 if (cellRepeats["not_passed"].isArray())
                     for (const auto& n : cellRepeats["not_passed"].asArray()) notPassed.push_back(n.asString());
                 rec["repeats"] = cliRepeatsJson(facts.repeatLines, notPassed);
             }
             if (resp.failure.code == "cli.network") {  // MG-4369: what had come back; whether it was processed is unknown
-                const Json& n = out.identity["cell"]["stream"]["network"];
+                const Json& n = sentIdentity["cell"]["stream"]["network"];
                 rec["network"] = n.isObject() ? n : Json(JsonObject{{"processed", Json("unknown")}});
             }
             if (!out.limit.isNull()) rec["limit"] = out.limit;  // MG-4047: which limit, and when it resets

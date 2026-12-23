@@ -2,6 +2,8 @@
 #include "cli_tool_loop.h"
 
 #include <algorithm>
+#include <cctype>
+#include <iterator>
 #include <set>
 
 #include <QDir>
@@ -15,6 +17,7 @@
 
 #include "bridge_host.h"
 #include "cli_tool_census.h"
+#include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/project.h"
 
@@ -167,6 +170,16 @@ std::map<std::string, std::string> allowListedEnvironment(const std::map<std::st
     env["CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"] = "1";
     for (const auto& [k, v] : extra)
         if (!isKeyVariable(k)) env[k] = v;
+    // MG-4369: no repeat by Claude Code itself, from the same function as every other start; set last, so `extra` cannot
+    // change it (names compared without case)
+    const auto upper = [](std::string t) {
+        for (auto& c : t) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+        return t;
+    };
+    for (const auto& [name, value] : ai::cliRepeatVariables()) {
+        for (auto it = env.begin(); it != env.end();) it = upper(it->first) == name ? env.erase(it) : std::next(it);
+        env[name] = value;
+    }
     return env;
 }
 
