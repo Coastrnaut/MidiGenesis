@@ -23,6 +23,7 @@
 #include "consentdialog.h"
 #include "context_ai_actions.h"
 #include "mainwindow.h"
+#include "provider_studio.h"
 #include "midigenesis/ai/consent_policy.h"
 #include "midigenesis/ai/model_parameters.h"
 #include "midigenesis/orchestration/result_ingestion.h"
@@ -569,11 +570,24 @@ void StudioAiConnection::networkSettingsChanged() {
         verbChain_->cancel();
         stale = true;
     }
-    if (verbApiRoute_ && verbApiNetKey_ != now) {
-        verbApiRoute_->retire();  // MG-4105: a preview or Proof E run still holding it can never send through it again
+    // MG-4105, MG-4106: other network settings, or another model or output limit chosen in the Models panel: a preview or
+    // Proof E run still holding the session can never send through it again.
+    if (verbApiRoute_ && !verbApiSessionCurrent(verbApiNetKey_, verbApiLimitsKey_, now, storedVerbApiLimitsKey())) {
+        verbApiRoute_->retire();
         stale = true;
     }
     if (stale) configurationChanged();
+}
+
+bool StudioAiConnection::retireStaleVerbApiRoute() {
+    if (!verbApiRoute_ || verbApiSessionCurrent(verbApiNetKey_, verbApiLimitsKey_, storedNetworkKey(), storedVerbApiLimitsKey())) return false;
+    verbApiRoute_->retire();
+    verbApiRoute_.reset();
+    return true;
+}
+
+void StudioAiConnection::verbApiLimitsChanged() {
+    if (retireStaleVerbApiRoute()) emit connectionChanged();
 }
 
 void StudioAiConnection::configurationChanged() {
@@ -584,6 +598,8 @@ void StudioAiConnection::configurationChanged() {
     verbChain_.reset();
     verbChainKey_.clear();
     verbChainRoute_ = {};
+    // MG-4106: a preview still holding the old session can never send through it (the next click builds a new one).
+    if (verbApiRoute_) verbApiRoute_->retire();
     verbApiRoute_.reset();
     verbApiProblem_.clear();
     if (MainWindow* w = window_.data())
@@ -878,6 +894,8 @@ StudioAiConnection* installStudioAiConnection(MainWindow* window, mg::ai::Online
     }
     // MG-4071: the Models panel's network mode, hosts and LAN servers reach the kept providers.
     if (ModelManager* m = window->models()) QObject::connect(m, &ModelManager::providerChanged, c, &StudioAiConnection::networkSettingsChanged);
+    // MG-4106: a cap or price saved in the Provider Studio retires a kept API route session built with the old figures.
+    if (ProviderStudio* ps = window->providerStudio()) QObject::connect(ps, &ProviderStudio::prefsChanged, c, &StudioAiConnection::verbApiLimitsChanged);
     // MG-594: the contextual AI actions route through this connection (installed before or after the shell).
     if (auto* acts = window->findChild<ContextAiActions*>(QStringLiteral("contextAiActions"))) c->bindContextActions(acts);
     return c;
@@ -955,7 +973,11 @@ void StudioAiConnection::installVerbApiRoute() {
     QPointer<StudioAiConnection> self(this);
     verbApiOwner() = this;
     installApiVerbTransport([self] { return self && self->claudeApiChosen(); },
-                            [self]() -> std::shared_ptr<mg::ai::apiroute::ApiVerbRoute> { return self ? self->verbApiRoute() : nullptr; },
+                            [self]() -> std::shared_ptr<mg::ai::apiroute::ApiVerbRoute> {
+                                if (!self) return nullptr;
+                                (void)self->retireStaleVerbApiRoute();  // MG-4106: settings written by another writer
+                                return self->verbApiRoute();
+                            },
                             [self] {
                                 if (self) (void)self->buildVerbApiRoute();
                             },
