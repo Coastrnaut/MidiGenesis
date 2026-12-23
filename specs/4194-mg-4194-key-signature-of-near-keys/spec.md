@@ -17,6 +17,22 @@ a scale as minor only when its name is minor, aeolian, harmonic_minor or melodic
 rule (F3-03). Every other scale gets the major signature of its root, so A minor_pentatonic and A blues are written as
 A major (three sharps) and the export remark says "written as a major key signature (A major, 3 sharps)".
 
+## Clarifications
+
+### Session 2026-12-23
+
+Autonomous run: each question was answered with the recommended default (lead standing rule), recorded here.
+
+- Q: Do the church modes change to the root's minor or major signature too? → A: No. They keep F3-03's parent-scale
+  signature, which holds all seven notes of the mode (FR-003); AC-1 is read for the scales that no signature can hold.
+- Q: Which export versions change? → A: Version 3 only, the current writer; versions 1 and 2 keep their bytes (FR-007).
+- Q: Is a minor pentatonic key still reported as written with a nearby signature? → A: Yes. It has no exact signature,
+  so the remark and the export report's key_change item stay; they now name the minor key (FR-004).
+- Q: Does the MG Chart MIDI writer follow the same rule? → A: Yes. It writes its declared key through the same signature
+  writer, so a chart in a minor pentatonic key gets the same minor signature (FR-001).
+- Q: How is a file written before this change read? → A: Its three-sharp signature beside "mg:key A minor_pentatonic"
+  is still matched with the text, so the exact key comes back (FR-006).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A minor-type scale is written with the minor signature of its root (Priority: P1)
@@ -58,7 +74,7 @@ gets the root's major signature.
 
 - A scale with no third at all (in_sen: 0 1 5 7 10) or with both thirds (chromatic, octatonic_hw): the root's major
   signature, as today.
-- Key changes inside the song follow the same rule as the song's key.
+- Key changes inside the song follow the same rule as the song's key, and so does the declared key of an MG Chart.
 - Files written before this change (three sharps beside "mg:key A minor_pentatonic") still read back as A
   minor_pentatonic.
 - Export versions 1 and 2 (kept for reproducing earlier runs) write the same bytes as before.
