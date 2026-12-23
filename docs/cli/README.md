@@ -2558,7 +2558,7 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 | `export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--format-0] [--chord-symbols] [--exclude-muted] [--song-marks] [--text-notation]` | Writes an export bundle; `--format-0` adds `full_composition_format0.mid`, the song in one track for players that read nothing else; `--chord-symbols` writes the chords above the score; `--exclude-muted` leaves muted tracks out of the MIDI files, the score and the audio; `--song-marks` writes the chords and the role of each part into the song file, so that a later import has them again; `--text-notation` also writes `score.abc` and `score.ly` (pitches and rhythm on a sixteenth grid, drums left out; a `text_notation:` line gives the counts). Mistakes in the notation are printed as `score_notation:` lines. More: [what survives an export](../guides/professional.md#what-survives-an-export-and-an-import) |
 | `score-check FILE [--json]` | Lists what the score (MusicXML) of a song does not say, and mistakes in its notation. For a `.musicxml` file: the mistakes and what is not read |
 | `av FILE.mid\|FILE.mgproj --dir DIR [--name NAME] [--fps N]` | Audiovisual package and visual feed |
-| `export FILE --out OUT.mid [--ports N] [--no-source-routes]` | Writes the song as MIDI with every lane on a port and channel that keeps its sound: lanes share a channel only when that changes nothing, and a song that needs more than 16 channels is refused unless `--ports` allows more files (`OUT-port1.mid`, `OUT-port2.mid`, ...). An imported MIDI file goes back to the ports and channels it came from unless `--no-source-routes` is given. Prints the port and channel of every lane. |
+| `export FILE --out OUT.mid [--ports N] [--no-source-routes]` | Writes the song as MIDI with every lane on a port and channel that keeps its sound: lanes share a channel only when that changes nothing, and a song that needs more than 16 channels is refused unless `--ports` allows more files (`OUT-port1.mid`, `OUT-port2.mid`, ...). An imported MIDI file goes back to the ports and channels it came from unless `--no-source-routes` is given. Prints the port and channel of every lane. A value outside its MIDI range (controller number and value, program, channel and poly pressure 0..127, pitch bend -8192..8191, velocity 1..127, release velocity 1..127) is written as the nearest value in range and named on standard error, for example `midi_value_limited: track 2 'GTR': controller 7 200 at tick 0 (1.1.0) written as 127`, with `export_drop: value_limited=N` (at most 100 lines, then `N more values limited`; MG-4193). Songs whose values are all in range are written as before. |
 | `export FILE --out OUT.mid --routing R.json` | Exports through a routing file that maps each track role to a DAW instrument name, a MIDI channel (1..16) and a program (1..128). When `R.json` does not exist it is written from the song and the MIDI file is the same as without it; an existing file is only read, so your edits are used for every track of each role. A file with a bad entry, a role the song has but the file lacks, or two roles on one channel that cannot share it is refused and nothing is written. Prints one `routing_change` line per track it changed. |
 | `midi-export ...` | Production MIDI folder for a DAW ([below](#production-midi-export)) |
 | `export-guided FILE --dir DIR` | The studio's guided export (File > Guided export) as questions in the terminal (MG-1528): the seven yes/no questions of the dialog in its order, each shown as `QUESTION? [Y/n]` or `[y/N]` with its default, then `Name [TITLE]:`. Answers are read from standard input only (`y`, `yes`, `n`, `no`, or empty for the default; three wrong answers exit 2). It lists the files (`will write` or `will replace`), asks `Replace N existing files? [y/N]` before replacing any, and writes `DIR/NAME/` with the same files and bytes as the studio for the same answers. DIR must exist. Audio previews use the built-in sounds. Exit 0 written, 1 cancelled or nothing selected, 2 usage, 3 or 4 the song cannot be read. |
@@ -2598,6 +2598,37 @@ program change before the locked bars that still holds when they begin is refuse
 writes, so it refuses a song with a locked section that other controllers reach; unlock it or use `mgl patch`. They do not keep the settings of a
 track that is not locked itself (instrument, channel, mute); lock the track for that. Importing, converting and exporting an
 unchanged song is never refused for its locks.
+
+### Words fitted to a melody (`studio lyric fit`, MG-4123)
+
+```text
+midigenesis_ws studio lyric fit --project DIR --track ID --lyrics TEXT [--base-revision ID | --dry-run] [--json]
+```
+
+Fits your own words to the notes a part already has. Split the syllables with `-` and lead a stressed one with an
+apostrophe: `'ev-ery 'night I 'call`. Each syllable gets one or more notes in a row, from the part's first note on; a
+stressed syllable goes to a strong beat where the melody allows it (4/4: beats 1 and 3; 3/4: beat 1; 6/8: eighths 1
+and 4). No note changes. The words are kept in the song as one version (needs `--base-revision`, the head you reviewed,
+unless `--dry-run`, which only prints the report); a new fit of the same part replaces its words. On MIDI export the
+part's track gets one lyric event per set syllable at its first note; a song without fitted words exports as before.
+The window offers the same as Edit > Fit words to melody....
+
+The report shows each set syllable with its first bar and number of notes, `stress: N of M stressed syllables on strong
+beats` (or `no stress marks were given`), and the syllables that found no note: `left out: call`. An unknown part, a
+part without notes, words that cannot be read or a melody of more than 4,096 note starts exit 5 with
+`studio.validation.lyric`, and nothing is written. A fit changes no note, so a plan the song follows stays attached and its proposals stay available; a later note edit detaches it as usual.
+
+Compiling a plan writes a new song without the fitted words. The studio's plan editor says so before: the first Apply
+names the words, for example `Compiling drops the words fitted to the melody (Lead: "'ev-ery 'night"). The current
+version stays in the history with these words (Undo returns to it).`, and only a second Apply compiles. `plan apply`
+refuses with the same sentence (`ws.plan.replace`, exit 7) until you add `--replace`, and then names the dropped words in
+`warnings`. "Load MGL plan" in the composer workbench names them in its message after loading. The version before keeps
+the words in every case; to have them in the new version, fit them again.
+
+When a note moves after a fit, its syllable is left out of the exported file, never moved to another note. The export
+names it on standard error, for example `midi_lyric_left_out: track 1 'Lead': 2 fitted syllables left out, no note starts
+at their place any more: ery (bar 1), call (bar 2)`, with `export_drop: lyric_left_out=2`; fit the words again to place
+them on the new notes.
 
 ### Generator strategies
 
@@ -3063,6 +3094,18 @@ import):
 - **Sections and chords** (MG-1602): markers become sections. When a file names none, `midigenesis_ws import --estimate` and the check box
   "Estimate sections and chords" in the Studio's "Develop an idea" panel fill in a guess. Guessed chords are marked as estimated until you set
   their symbol. When nothing can be guessed, `import.not_estimated` says why. The guess is a starting point; how often it is right has not been measured.
+- **Checks you can see** (MG-4163): `midigenesis validate` prints two import notes as `note [code] message`, because nothing was
+  lost: `import.track_split_by_channel` when one track of a format 1 or 2 file plays on more than one channel and became one part per
+  channel, and `import.tempo_inside_bar` when a tempo change is not on a bar line (it stays at its tick). Every other line keeps its
+  `warning` label, also `import.tracks_left_out`, `import.bytes_left_out` and `import.release_velocity`, which report a loss. Losses come
+  first, and several tempo notes are one line with their number and the first place (`40 tempo changes are inside a bar and kept at
+  their ticks; the first: ...`); the full list stays in the report. `analyze`, `lanes export` and the other commands that open a MIDI
+  file print the same lines on the error output, a loss as `lost: <message>` (before MG-4163 it said `note:`) and another note as
+  `note: <message>`. The Studio's import message counts only warnings, names the losses first and the tempo notes in one sentence.
+  `validate` also warns `score.overlap_across_tracks` when two tracks on one channel of one port (not channel 10, not muted) hold the
+  same key at once: in the file the first note-off ends both. A part is on the port it came from while it keeps its channel; every
+  other part is on the first port, and a warning on another port names it (`on channel 1 of port 2`). `midigenesis adherence --findings` reports `form.extra_bars` also for a note that starts in time but rings
+  more than one bar past the requested length.
 
 ## Adherence
 
@@ -3249,8 +3292,8 @@ person's explicit action (`branch promote --branch NAME --promote ...`); `branch
 `--base-revision` (the target head you read) unless `--dry-run`, and a merge with conflicts commits nothing and prints
 the conflict report as `result` beside the error (`ws.merge.conflicts`, exit 7). `plan apply --mgl FILE [--seed N]` checks the
 plan (parse 4, validation or lint error 5, located diagnostics in `result`), compiles it through the studio compile
-path and commits it against `--base-revision`; music that did not come from the current plan is replaced only with
-`--replace` (`ws.plan.replace`, exit 7); the pad and bass guard repairs a stuck pad or bass line, lists each repair
+path and commits it against `--base-revision`; music that did not come from the current plan is replaced, and words
+fitted to the melody are dropped, only with `--replace` (`ws.plan.replace`, exit 7); the pad and bass guard repairs a stuck pad or bass line, lists each repair
 in `pad_bass_repairs` and is stored with the song. It is on for a plan in an empty song and for the other commands that make a new
 song (`auto run`, `auto album`, `song create`); a song that has notes keeps its own setting, and `--guard-pad-bass true` or `false`
 decides otherwise; `--plan-audit-id N` names the provider audit row of the exchange that wrote
@@ -3562,6 +3605,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio lock list` | locked tracks, sections, notes, chords and region locks of the head or --revision | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lock-list) |
 | `studio lock add` | lock a track (--track ID), section (--section LABEL), region (--kind region [--scope section, track, chord, note or range] with --section LABEL or --start-bar A --end-bar B [--tracks IDS], --reason TEXT, as the Region Lock panel), notes (--notes IDS) or chord (--chord INDEX) as one lock_change version (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lock-add) |
 | `studio lock remove` | unlock a track, section, region lock (--lock ID), notes or chord as one lock_change version; a command line clears a lock only with --allow-lock-override | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lock-remove) |
+| `studio lyric fit` | fit marked words (--lyrics TEXT) to the notes of one part (--track ID) and keep them as one version; no note changes; shows the stress share and the left-out syllables (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lyric-fit) |
 | `studio reproduce` | re-realise a recorded MGL plan (--mgl FILE --seed, or the song's attached plan) and compare the SMF with --recorded FILE.mid and/or --expect-sha256 per track | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-reproduce) |
 | `studio lab arm` | experimental research command: an MG-286 offline arm (A0-A3) or a parser-only stand-in (P-text, P-hint) for a prompt and seed, or --replay of a recorded report's A0 cells | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lab-arm) |
 | `studio lab plant` | experimental research command: plant one R6-018 transform into a song (--song F --transform T --level L --seed N) and print its labels | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lab-plant) |

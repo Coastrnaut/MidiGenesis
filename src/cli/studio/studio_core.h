@@ -254,6 +254,7 @@ void addBranchCommands(Registry& r);
 void addPlanCommands(Registry& r);
 void addPartCommands(Registry& r);  // MG-3521, MG-1663: part add, part alternatives (studio_part.cpp)
 void addEditCommands(Registry& r);  // MG-689: edit apply, lock add/remove/list (studio_edit.cpp)
+void addLyricCommands(Registry& r);  // MG-4123: lyric fit (studio_lyric.cpp)
 void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.cpp)
 // MG-720 (R6-011): lab arm|plant|detect|rank|critic-ablation|critique-loop|qd|retry (src/cli/studio/studio_lab.cpp).
 void addLabCommand(Registry& r);

@@ -4,7 +4,9 @@
 // edits). A compile replaces the score with the plan's output, so it needs a current dry run, and - when the song holds
 // music that did not come from the current plan (the plan is detached after hand edits, or there is no accepted plan but
 // the song has notes) - an explicit second confirmation bound to exactly what was dry-run (confirmationKey). An attached
-// plan (the score is its own output) or an empty song compiles in one step. Pure function: no Qt, no I/O, no network.
+// plan (the score is its own output) or an empty song compiles in one step. MG-4123: words fitted to the melody do not
+// detach the plan and are lost by any compile, so a song that has some always asks first, naming them.
+// Pure function: no Qt, no I/O, no network.
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -22,12 +24,13 @@ struct CompileGuardInput {
     bool planValid = false;
     bool dryRunCurrent = false;
     bool confirmed = false;  // an armed confirmation equals the current confirmation key
+    std::string fittedWords = {};  // midi::fittedWordsText of the song: the words this compile drops; empty: none
 };
 
 struct CompileGuardDecision {
     CompileGuardOutcome outcome = CompileGuardOutcome::Refused;
     std::string code;     // mgl.panel.invalid | mgl.panel.dry_run_needed | mgl.panel.confirm_replace | ""
-    std::string message;  // fixed text
+    std::string message;  // fixed text, with the fitted words in it
 };
 
 CompileGuardDecision compileGuard(const CompileGuardInput& in);

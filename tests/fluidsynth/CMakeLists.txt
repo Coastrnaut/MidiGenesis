@@ -27,7 +27,9 @@ if(MIDIGENESIS_BUILD_QT)
     target_compile_definitions(fake_fluidsynth_incomplete PRIVATE MG_FAKE_INCOMPLETE)
     add_library(fake_fluidsynth_old SHARED tools/fake_fluidsynth.cpp)
     target_compile_definitions(fake_fluidsynth_old PRIVATE MG_FAKE_OLD)
-    foreach(_fake fake_fluidsynth fake_fluidsynth_incomplete fake_fluidsynth_old)
+    add_library(fake_fluidsynth_no_pressure SHARED tools/fake_fluidsynth.cpp)  # MG-4125: without the two pressure calls
+    target_compile_definitions(fake_fluidsynth_no_pressure PRIVATE MG_FAKE_NO_PRESSURE)
+    foreach(_fake fake_fluidsynth fake_fluidsynth_incomplete fake_fluidsynth_old fake_fluidsynth_no_pressure)
         mg_apply_flags(${_fake})
         # Chore F6-7: GCC emits STB_GNU_UNIQUE symbols (std::piecewise_construct from std::map), and glibc never unloads
         # a library that has one, so libraryReleasedWhenUnreferenced would fail on GCC builds only. The substitute is
@@ -38,11 +40,12 @@ if(MIDIGENESIS_BUILD_QT)
         set_target_properties(${_fake} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/fake_fluidsynth/$<CONFIG>/${_fake}")
     endforeach()
     set(_mg_fake_defs MG_FAKE_FLUIDSYNTH="$<TARGET_FILE:fake_fluidsynth>"
-        MG_FAKE_FLUIDSYNTH_INCOMPLETE="$<TARGET_FILE:fake_fluidsynth_incomplete>" MG_FAKE_FLUIDSYNTH_OLD="$<TARGET_FILE:fake_fluidsynth_old>")
+        MG_FAKE_FLUIDSYNTH_INCOMPLETE="$<TARGET_FILE:fake_fluidsynth_incomplete>" MG_FAKE_FLUIDSYNTH_OLD="$<TARGET_FILE:fake_fluidsynth_old>"
+        MG_FAKE_FLUIDSYNTH_NO_PRESSURE="$<TARGET_FILE:fake_fluidsynth_no_pressure>")
     foreach(_t test_fluidsynth_loader test_instrument_preview test_soundfont_check_at_use)
         if(TARGET ${_t})
             target_compile_definitions(${_t} PRIVATE ${_mg_fake_defs})
-            add_dependencies(${_t} fake_fluidsynth fake_fluidsynth_incomplete fake_fluidsynth_old)
+            add_dependencies(${_t} fake_fluidsynth fake_fluidsynth_incomplete fake_fluidsynth_old fake_fluidsynth_no_pressure)
         endif()
     endforeach()
     # test_fluidsynth_loader times library loads (no blocking system dialog) and failed under parallel load, passing on
@@ -57,6 +60,10 @@ if(MIDIGENESIS_BUILD_QT)
         # MG-1429: a SoundFont under a non-ASCII folder loads and plays; the load diagnostic names an encoding cause.
         add_test(NAME qt.fluidsynth.non_ascii_soundfont_path COMMAND mg_qt_tests test_fluidsynth_loader nonAsciiSoundFontPath)
         set_tests_properties(qt.fluidsynth.non_ascii_soundfont_path PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        # MG-4125: channel and key pressure are heard through the Studio's loader (substitute library, planted skip PF-1).
+        add_test(NAME qt.fluidsynth.pressure_is_heard COMMAND mg_qt_tests test_fluidsynth_loader pressureIsHeard)
+        set_tests_properties(qt.fluidsynth.pressure_is_heard PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
 

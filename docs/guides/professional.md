@@ -286,7 +286,8 @@ raw reports stay local. The 2026-12-01 REAPER run (SMF export version 2) is reco
     one and `midigenesis export` prints a `midi_rewritten:` line per rewrite (research mismatch item 10). Since MG-830
     every MIDI export path reports it the same way: `midigenesis generate --out`, `midi-export`, `mgl compile --out`,
     `midigenesis_ws export` and `album export` print an `export_report: <file> items=N` block on standard error
-    (`midi_rewritten:`, `midi_key_approximated:` and `export_drop:` lines; nothing when the file changed nothing), and
+    (`midi_rewritten:`, `midi_key_approximated:`, `midi_value_limited:` (MG-4193, a value outside its MIDI range written
+    as the nearest one), `midi_lyric_left_out:` (MG-4123, fitted syllables whose note has moved) and `export_drop:` lines; nothing when the file changed nothing), and
     the MCP tools `export.midi` and `song.export` return the same lines in the result field `export_report`.
 - SMF export version 3 (chore RP-178, 2026-12-04; current; files that differ from version 2 only, the REAPER runs above
   stay version 2 evidence):

@@ -105,6 +105,7 @@
 #include "history_search_dialog.h"
 #include "archive_import_progress.h"
 #include "storage_dialog.h"
+#include "lyric_fit_dialog.h"
 #include "merge_dialog.h"
 #include "studio_shell.h"
 #include "semantic_icons.h"
@@ -1032,6 +1033,11 @@ void MainWindow::buildMenus() {
         }
         unmark->setText(text);
     });
+    // MG-4123: fit the person's marked words to the notes a part already has; no note changes.
+    act(edit, tr("Fit &words to melody..."), "actionFitLyric", QKeySequence(), [this] {
+        LyricFitDialog dlg(doc_, this);
+        if (dlg.exec() == QDialog::Accepted) statusBar()->showMessage(dlg.statusText());
+    })->setStatusTip(tr("Fit your words to the notes of one part and keep them with the song; no note changes"));
     auto* gen = menuBar()->addMenu(tr("&Generate"));
     act(gen, tr("&Compose..."), "actionCompose", QKeySequence(Qt::CTRL | Qt::Key_G), [this] {
         CompositionWizard w(this);
@@ -2323,10 +2329,14 @@ Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options
     if (const Status st = replaceSong(song, tr("Import MIDI"), std::make_shared<const midi::ImportReport>(report)); !st.ok())  // MG-3794
         return st;
     doc_->detachPath();  // as for a song text
-    QString message = tr("Imported %1: %2 tracks, %3 notes, %4 import warnings.").arg(name).arg(tracks).arg(notes).arg(report.warnings.size());
-    for (const auto& w : report.warnings)  // MG-2234, MG-1602
-        if (midi::isOpenNote(w.code)) message += QStringLiteral(" ") + tr("Note: %1.").arg(QString::fromStdString(w.message));
+    // MG-4163: only warnings are counted; real losses come first (damage, then what was read past or not kept); the tempo
+    // notes are one line with their number and the first place. The full list stays in the report.
+    QString message = tr("Imported %1: %2 tracks, %3 notes, %4 import warnings.").arg(name).arg(tracks).arg(notes).arg(midi::importWarningCount(report));
     if (!opened->losses.empty()) message += QStringLiteral(" ") + tr("The file was damaged; losses and repairs: %1.").arg(opened->losses.size());
+    for (const auto& w : midi::importLinesForPeople(report)) {  // MG-2234, MG-1602
+        if (midi::isImportLoss(w.code)) message += QStringLiteral(" ") + tr("Lost: %1.").arg(QString::fromStdString(w.message));
+        else if (midi::isOpenNote(w.code)) message += QStringLiteral(" ") + tr("Note: %1.").arg(QString::fromStdString(w.message));
+    }
     if (!remarks.isEmpty()) message += tr(" Remark: %1.").arg(remarks.join(QStringLiteral("; ")));
     statusBar()->showMessage(message);
     statusBar()->setToolTip(remarks.join(QLatin1Char('\n')));

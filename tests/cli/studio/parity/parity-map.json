@@ -1496,6 +1496,27 @@
       ],
       "golden": true
     },
+    "lyric fit": {
+      "kind": "seam",
+      "seam": "gen::fitLyricToTrack on the head song, committed as one manual-edit envelope (ws::envelopeWithScore): the CLI in studio_lyric.cpp, the studio window through StudioDocument::apply and the autosave's DocumentBridge::edit (MG-4123)",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_lyric.cpp",
+          "calls": [
+            "gen::fitLyricToTrack("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/lyric_fit_dialog.cpp",
+          "calls": [
+            "gen::fitLyricToTrack("
+          ]
+        }
+      ],
+      "golden": true
+    },
     "part add": {
       "kind": "cli_only",
       "cli": [
@@ -2860,6 +2881,10 @@
       "kind": "seam",
       "command": "edit hook"
     },
+    "action:actionFitLyric": {
+      "kind": "seam",
+      "command": "lyric fit"
+    },
     "action:actionPadBassGuard": {
       "kind": "exempt",
       "class": "settings"
@@ -2998,6 +3023,10 @@
     "dialog:KeyboardShortcutsDialog": {
       "kind": "exempt",
       "class": "settings"
+    },
+    "dialog:LyricFitDialog": {
+      "kind": "seam",
+      "command": "lyric fit"
     },
     "dialog:MergeDialog": {
       "kind": "seam",

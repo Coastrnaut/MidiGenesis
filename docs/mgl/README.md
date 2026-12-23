@@ -384,6 +384,10 @@ PATCH TRACK VOICE_2 BARS 1..2 { NOTE E4 AT BAR 1 LENGTH 2/1; PRESSURE 20 AT BAR 
 `midigenesis analyze` counts these events and lists each MPE zone under `expression`. A song without them has no such
 entry.
 
+The FluidSynth sound (with an approved SoundFont) plays channel and key pressure on the channel of their track, so a
+swell is heard as the SoundFont maps it; a FluidSynth library without the two pressure calls is refused by name. The
+built-in sketch sound plays the notes with the sound of each track and no controller, bend or pressure.
+
 ### Engine parameters (MG-621)
 
 - Whole-number parameters (`length`, `unit_bars`, `phrase_bars`, `chord_snap`, `span` and others) refuse fractions:

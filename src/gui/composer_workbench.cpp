@@ -24,6 +24,7 @@
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/harmony.h"
+#include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/qt/transport.h"
 #include "midigenesis/orchestration/candidate_rejection.h"
 #include "midigenesis/orchestration/lock_check.h"
@@ -93,6 +94,7 @@ ComposerWorkbench::ComposerWorkbench(StudioDocument* doc, qt::TransportService* 
     status_->setObjectName("wbStatus");
     status_->setAccessibleName(tr("Workbench status"));
     status_->setWordWrap(true);
+    status_->setTextFormat(Qt::PlainText);  // MG-4123: it can quote the person's own words
     root->addWidget(status_);
 
     // ---- Plan tab
@@ -246,6 +248,7 @@ bool ComposerWorkbench::loadPlanText(const QString& text, std::uint64_t seed) {
         refuse("workbench.bad_plan", tr("The plan was not loaded; see the diagnostics."));
         return false;
     }
+    const std::string droppedWords = midi::droppedWordsText(midi::fittedWordsText(doc_->comp()));  // MG-4123
     const Composition next = *r.composition;
     // MG-3933: a plan that would change locked bars is refused here, with the lock named, before anything changes
     if (const auto kept = orch::checkLocksBeforeSaving(doc_->comp(), next, orch::ControllerSource::PlanOnly); !kept.ok()) {
@@ -274,6 +277,7 @@ bool ComposerWorkbench::loadPlanText(const QString& text, std::uint64_t seed) {
     opsView_->clear();
     lastError_.clear();
     QString loaded = tr("Plan loaded (one undo step).");
+    if (!droppedWords.empty()) loaded += QLatin1Char(' ') + qs(droppedWords);
     if (const std::string shared = exporter::channelConflictText(doc_->comp()); !shared.empty()) loaded += QLatin1Char(' ') + qs(shared);  // MG-3546 amendment 001
     setStatus(loaded);
     refreshButtons();

@@ -767,6 +767,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("start-bar")) params["start_bar"] = p.get("start-bar");
             if (p.has("end-bar")) params["end_bar"] = p.get("end-bar");
+            if (p.has("lyrics")) params["lyrics"] = p.get("lyrics");  // MG-4123: lyric fit
             if (p.has("context")) params["context"] = true;                                // MG-3852: part alternatives
             if (p.has("context-section")) params["context_section"] = p.get("context-section");
             if (p.has("recorded")) params["recorded"] = p.get("recorded");  // MG-670: reproduce

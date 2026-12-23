@@ -1599,6 +1599,13 @@ mg_apply_flags(r6_studio_edit_check)
 add_test(NAME core.r6_studio_edit_ops COMMAND mg_core_tests r6_studio_edit_check ops "${PROJECT_SOURCE_DIR}/docs/cli/schema/edit-ops.schema.json")
 add_test(NAME core.r6_studio_locks COMMAND mg_core_tests r6_studio_edit_check locks "${PROJECT_SOURCE_DIR}/docs/cli/schema/edit-ops.schema.json")
 set_tests_properties(core.r6_studio_edit_ops core.r6_studio_locks PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_edit_check: OK" TIMEOUT 300)
+# MG-4123 core.mg4123.cli: `studio lyric fit` on MemoryWorkspaceStore (report texts, one version, notes unchanged, dry run,
+# refusals, stale base, locked part, replacement; the --lyrics note replacement planted and caught).
+mg_test_program(mg_core_tests mg4123_lyric_fit_cli_check cli/studio/lyric/mg4123_lyric_fit_cli_check.cpp)
+target_link_libraries(mg4123_lyric_fit_cli_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(mg4123_lyric_fit_cli_check)
+add_test(NAME core.mg4123.cli COMMAND mg_core_tests mg4123_lyric_fit_cli_check)
+set_tests_properties(core.mg4123.cli PROPERTIES PASS_REGULAR_EXPRESSION "mg4123_lyric_fit_cli_check: OK" TIMEOUT 300)
 # MG-2662 (extends MG-689): both routes (CLI and the studio piano-roll edit path) refuse the same invalid examples with no
 # change; look-alike sibling notes keep their identity and a stale base is refused. AC-3/AC-4 are proven by the two above
 # and cli.r6_studio_edit.
@@ -2789,6 +2796,27 @@ set_tests_properties(backlog.cap_0173.ac04_drop_report_per_file PROPERTIES PASS_
 mg_test_program(mg_core_tests mg2742_import_warnings_check core_standalone/mg2742_import_warnings_check.cpp)
 target_link_libraries(mg2742_import_warnings_check PRIVATE mg_core)
 mg_apply_flags(mg2742_import_warnings_check)
+# MG-4163 core.midi_checks_seen: overlaps across tracks, a note ringing past the end, a track split by channel and a tempo
+# change inside a bar (PF-1 per-track memory, PF-2 start-only rule); also writes the planted files of cli.midi_checks_seen.
+mg_test_program(mg_core_tests midi_checks_seen_check core_standalone/midi_checks_seen_check.cpp)
+target_link_libraries(midi_checks_seen_check PRIVATE mg_core)
+mg_apply_flags(midi_checks_seen_check)
+add_test(NAME core.midi_checks_seen COMMAND mg_core_tests midi_checks_seen_check)
+set_tests_properties(core.midi_checks_seen PROPERTIES PASS_REGULAR_EXPRESSION "midi_checks_seen_check: OK" TIMEOUT 300)
+# MG-4193 core.midi_value_limits: the MIDI writer limits every value to its range and names it (PF-1 the seven-bit cut);
+# valid songs give the same events and no record.
+mg_test_program(mg_core_tests midi_value_limits_check core_standalone/midi_value_limits_check.cpp)
+target_link_libraries(midi_value_limits_check PRIVATE mg_core)
+mg_apply_flags(midi_value_limits_check)
+add_test(NAME core.midi_value_limits COMMAND mg_core_tests midi_value_limits_check)
+set_tests_properties(core.midi_value_limits PROPERTIES PASS_REGULAR_EXPRESSION "midi_value_limits_check: OK" TIMEOUT 300)
+# MG-4123 core.mg4123.fit: words fitted to a part's notes in 4/4, 3/4 and 6/8 (groups, shares, left-out names), no note
+# changed, the entry kept across save and load, one lyric event per set syllable on export and otherwise the same bytes.
+mg_test_program(mg_core_tests mg4123_lyric_fit_check core_standalone/mg4123_lyric_fit_check.cpp)
+target_link_libraries(mg4123_lyric_fit_check PRIVATE mg_core)
+mg_apply_flags(mg4123_lyric_fit_check)
+add_test(NAME core.mg4123.fit COMMAND mg_core_tests mg4123_lyric_fit_check)
+set_tests_properties(core.mg4123.fit PROPERTIES PASS_REGULAR_EXPRESSION "mg4123_lyric_fit_check: OK" TIMEOUT 300)
 # MG-2722 backlog.r8_449.ac03..ac06 (extends MG-830): import.key_untrusted and import.duplicate_note on import, with proofs of
 # the key approximation report, the provenance mark and plan fields. ac01..ac02 are in the proposed split.
 mg_test_program(mg_core_tests mg2722_import_trust_check core_standalone/mg2722_import_trust_check.cpp)

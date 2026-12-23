@@ -951,8 +951,11 @@ int cmdValidate(const Args& a) {
     if (!opened) return fail(4, "[" + opened.error().code + "] " + opened.error().message);
     const Composition& song = opened->song;
     for (const auto& loss : opened->losses) std::cout << "loss [" << loss.code << "] " << loss.message << "\n";  // MG-1604
-    for (const auto& w : opened->report.warnings) {
+    // MG-4163: loss lines first; the tempo notes as one line when there are several; only the two MG-4163 notes print as
+    // notes (nothing was lost), every other line as a warning, as before.
+    for (const auto& w : midi::importLinesForPeople(opened->report)) {
         if (midi::isPlausibilityWarning(w.code)) std::cout << "warning " << midi::describeImportWarning(w) << "\n";  // MG-879
+        else if (midi::isNothingLostNote(w.code)) std::cout << "note [" << w.code << "] " << w.message << "\n";
         else std::cout << "warning [" << w.code << "] " << w.message << "\n";
     }
     auto diags = validateComposition(song);
