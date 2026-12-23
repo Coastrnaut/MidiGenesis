@@ -44,6 +44,16 @@ Autonomous run; each answer is the recommended option, recorded as a reversible 
 - Q: Where does a person see the pause? → A: In the run's pause line and usage log (factory) and in the studio's
   existing usage-failure text, which shows the code and message; no new screen.
 
+### Session 2026-12-23
+
+Wording after the reader's check of round 2 (lead decision); the behaviour is the one already in the code.
+
+- Q: Where does a folder stop go when the login's state file cannot take it? → A: Into a small file beside it (the state
+  file's name plus `.stop`), which every lane of the login reads with the state. If that file cannot be written either,
+  the run that saw the suspected reply stops its own usage reads and says that other runs may go on until a person acts.
+- Q: Is a damaged state file still ignored, with a fresh read allowed? → A: No. MG-4198 FR-005 replaced that: no read
+  starts, and the pause names the file.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Failing reads stop after eight (Priority: P1)
@@ -122,8 +132,10 @@ without an end, older than the read limit: the count goes up by one and the next
 
 ### Edge Cases
 
-- The shared file is damaged or of another schema: it is ignored as in MG-3929 (a fresh read is allowed, after a start
-  record can be written).
+- The login's state file exists but is damaged, of another schema or cannot be opened: no usage read starts and the pause
+  names the file (MG-4198 FR-005). A missing file is a login with no state yet: a read may start once its start record
+  is written.
+- A folder stop cannot be written into the state file, or the state file cannot be read when the read ends: FR-019.
 - A start record dated in the future (more than 60 s): treated as untrusted and ignored; a fresh start record replaces it.
 - A failure and a successful read both written in the same second: the later write decides; the count and the start
   record number keep them apart.
@@ -177,6 +189,11 @@ without an end, older than the read limit: the count goes up by one and the next
   NOT drop a note that stops sends or reads (extra usage, a rejecting reading, a failure, a start record, a due time):
   it counts from the reader's clock; only an allowed reading dated ahead is dropped. Such a file MUST be written back
   once with the shortened times, so a due time far ahead runs out 30 minutes later instead of moving with every look.
+- **FR-019** (reader's check of round 2): A folder stop that the state file cannot take MUST be written into the file
+  beside it, `<state file>.stop` (one line: the time and the lane number). While that file exists it MUST count as the
+  folder stop for every lane of the login, also for a lane whose own usage read is under way, and only the clearing
+  command removes it. If neither file can be written, the run MUST start no further usage read, and its pause MUST name
+  both files, the failures in a row and that other runs of the login may go on reading until a person acts.
 - **FR-010**: The real program is never run by the tests; all tests use the planted stand-in and a made-up clock.
 
 ### Key Entities
@@ -184,6 +201,8 @@ without an end, older than the read limit: the count goes up by one and the next
 - **Shared reading file** (MG-3929, new schema version): the reading, the failures in a row, the last good read, the
   open start record (number, time, lane), the folder stop for a suspected model reply (time, lane), the time the next
   read is due.
+- **Stop file**: `<state file>.stop`, only there while a folder stop could not be written into the state file; the time and
+  the lane of the suspected reply. Extra usage has a file of its own beside the state file (MG-4198 FR-010).
 - **Start record**: "read N started at T" by one lane; closed by that lane's result, or counted as a failure once its
   read limit has passed.
 
@@ -201,6 +220,9 @@ without an end, older than the read limit: the count goes up by one and the next
 - **SC-007**: A read that takes 66 s, with another lane writing extra usage or a five-hour rejection 63 s in: that lane
   and every later lane refuse the send, and no later lane starts a read. A due time ten days ahead runs out 30 minutes
   after the first look.
+- **SC-008**: With a state file that cannot be written at the end of a suspected read, a second lane an hour later starts 0
+  reads; after the clearing command the stop file is gone. With the stop file blocked too, the same run starts 0 further
+  reads.
 - **SC-006**: Every pause line names its code, the failures in a row, the due time or the clearing step, and an action.
 
 ## Assumptions

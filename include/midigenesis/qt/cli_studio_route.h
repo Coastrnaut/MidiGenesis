@@ -247,6 +247,7 @@ private:
     std::string lastUsageRawFile_;       // MG-3773
     std::int64_t nextUsageReadDue_ = 0;  // MG-3910
     std::function<mg::ai::EnvMap()> noProgramEnv_;  // test seam, see setNoProgramEnvironmentSource
+    std::optional<Error> selfStop_;      // MG-4108: this run stopped its own reads (its folder stop could not be written)
     std::atomic<bool> sending_{false};
     std::atomic<NetworkHold::Reason> stoppedBy_{NetworkHold::None};  // MG-4227: the mode that stopped the running send
     std::mutex m_;
