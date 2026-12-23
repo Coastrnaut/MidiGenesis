@@ -454,6 +454,9 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
         req.turns.push_back(mg::ai::ChatTurn{"user", call.payload, {}, {}});
         req.outputSchema = orch::roleResultSchema();
         req.maxTokens = std::max(1, ps.limits.maxOutputTokens);
+        // MG-4036 send-rights: material: the region's song travels with each request; the provider chain refuses an
+        // imported song the person has not confirmed (ContextActionDialog asks first). Never sent.
+        if (call.material.imported()) req.material = call.material;
         const mg::ai::StructuredResponse resp = r.provider->send(req);
         ++reply.requests;
         if (resp.usage.reported) tokens += resp.usage.inputTokens + resp.usage.outputTokens;
