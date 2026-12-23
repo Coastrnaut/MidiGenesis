@@ -243,7 +243,7 @@ void TestMg4048VerbReplyRefused::sendOnce(Reply kind, const char* code) {
     QTest::qWait(200);  // nothing more is sent later either
     QCOMPARE(s.adapter->calls(), 1);
     const QString status = s.panel->statusText();
-    QVERIFY2(status.contains(QString::fromLatin1(code)) && status.contains(QStringLiteral("not resent")), qPrintable(status));
+    QVERIFY2(status.contains(QString::fromLatin1(code)) && status.contains(QStringLiteral("nothing is resent")), qPrintable(status));
     QCOMPARE(s.svc->snapshot("main").value().revision.id.str(), head);  // the reply was not applied
     const Json close = lastClose(s.d.path());
     QVERIFY2(close.isObject(), "the call record has a closing line");

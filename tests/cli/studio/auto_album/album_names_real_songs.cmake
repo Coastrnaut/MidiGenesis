@@ -121,7 +121,7 @@ function(refusal what first second pattern)
 endfunction()
 refusal(second good bad "^track t2 \"Second\" [(]line 5[)]: .mgl[.]parse[.]bad_chord. .*H7")
 refusal(both bad bad "^track t1 \"First\" [(]line 5[)]: .*; track t2 \"Second\" [(]line 5[)]: ")
-refusal(no_part no_part good "^track t1 \"First\".*: .(mgl|lint)[.]")
+refusal(no_part no_part good "^track t1 \"First\": .orch[.]auto[.]loop[.]no_part. ")
 refusal(dry good bad "^track t2 \"Second\" " --dry-run)
 
 # ---- warned and quiet ----
