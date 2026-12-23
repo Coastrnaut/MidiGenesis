@@ -13,6 +13,16 @@ channel pressure 300 exports with exit 0 and no line, and the file holds volume 
 The song check refuses them, so the workspace and the studio never store them; the export command and other readers of
 project files do not run that check first.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Should the export limit a value out of range or refuse the song? → A: Limit and name it (lead decision under the standing rule, reversible): a file from another program still exports, and the song check already refuses such values where songs are stored.
+- Q: What does a line look like? → A: `midi_value_limited: track 2 'GTR': controller 7 200 at tick 0 (1.1.0) written as 127`; for a note, `note <id> key <k> velocity 200 at tick T (b.b.t) written as 127`; under the file's `export_report:` header, with `export_drop: value_limited=N` (FR-002, FR-003).
+- Q: Does a valid song's export report change? → A: No: no line, no count and the same item count (FR-004).
+- Q: How many lines for a file with many limited values? → A: 100, then `midi_value_limited: N more values limited` (FR-005).
+- Q: Are note keys out of range in scope? → A: No; a project file refuses them on load, and they stay an open point for the lead.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A value out of range is limited and named (Priority: P1)
