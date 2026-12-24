@@ -13,18 +13,18 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge main into the slot branch; build Release (midigenesis_ws, midigenesis) with the build token
+- [X] T001 Merge main into the slot branch; build Release (midigenesis_ws, midigenesis) with the build token (2026-12-24: main merged at c19db16304; C:/GIT/MidiGenesis-tmp/group-logs/g2/build-1.log)
 
 ## Phase 2: User Story 1 - Start over after a compose in the wrong folder (P1)
 
 **Independent test**: the AC name runs the MG-878 script in its own work folder and passes with "refusals=6".
 
-- [ ] T002 [US1] tests/cli/ws_paths/compose_empty_folder.cmake: after the listing comparison add
+- [X] T002 [US1] tests/cli/ws_paths/compose_empty_folder.cmake: after the listing comparison add
   `foreach(f workspace.sqlite workspace.lock)` `if(EXISTS "${dir}/${f}") message(FATAL_ERROR "${kind} ${cmd}: ${f} was
   left in the folder")` (kDatabaseFileName and kLockFileName, include/midigenesis/workspace_qt/project_lock.h:21-22);
   accept optional `-DNAME=` (default `cli.r6_compose_empty_folder`) and print `"${NAME}: OK refusals=${cases} ..."`;
   update the header comment (MG-1630 backlog.cap_0228.ac01_failed_compose_leaves_no_files)
-- [ ] T003 [US1] tests/cli/CMakeLists.txt after line 950: `add_test(NAME backlog.cap_0228.ac01_failed_compose_leaves_no_files
+- [X] T003 [US1] tests/cli/CMakeLists.txt after line 950: `add_test(NAME backlog.cap_0228.ac01_failed_compose_leaves_no_files
   COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/cap0228_ac01_compose"
   "-DNAME=backlog.cap_0228.ac01_failed_compose_leaves_no_files" -P "${PROJECT_SOURCE_DIR}/tests/cli/ws_paths/compose_empty_folder.cmake")`;
   add it to the `set_tests_properties(...)` at :955 (TIMEOUT 900, the same ENVIRONMENT), and set PASS_REGULAR_EXPRESSION
