@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <fstream>
 #include <iomanip>
 #include <locale>
@@ -64,7 +65,7 @@ std::string usd(std::int64_t micros) {
 }
 
 // MG-4437: the fingerprint of the question for this model, key and cost limit.
-std::string wordingOf(const Options& o) { return sha256Hex(consentText(Preview{o.model, o.keyLabel, {}, 0, o.capMicros}, {})); }
+std::string wordingOf(const Options& o) { return sha256Hex(consentText(Preview{o.model, o.keyLabel, {}, 0, o.capMicros, {}}, {})); }
 
 fs::path consentPlaceOf(const fs::path& folder, const fs::path& given) { return given.empty() ? folder.parent_path() / "consent-store.json" : given; }
 

@@ -636,6 +636,9 @@ if(MIDIGENESIS_BUILD_QT)
             target_link_libraries(${n} PRIVATE mg_ws_cli mg_workspace_qt)
             target_compile_definitions(${n} PRIVATE MG_4112_SONG="${PROJECT_SOURCE_DIR}/examples/morning_canon.mgl")
         endif()
+        if(n STREQUAL "test_mg4337_account_consent")  # MG-4337: each case opens a window
+            set_tests_properties(${n} PROPERTIES TIMEOUT 900)
+        endif()
         if(n STREQUAL "test_candidate_flow_gui")  # MG-3590 T001
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
@@ -731,6 +734,16 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0044.ac09_studio_control_uses_live_route COMMAND mg_studio_tests test_batch_control)
     set_tests_properties(backlog.cap_0044.ac09_studio_control_uses_live_route PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4337: a song's consent for the Claude API belongs to one account and key (invented keys, MOCK behind the real chain; offscreen).
+    foreach(_mg4337 IN ITEMS "another_account_asks|anotherAccountAsks" "compared_key_is_the_sent_key|changedWhileAsked|changedDuringTheSend"
+                             "question_names_the_account|questionNamesTheAccount" "no_key_and_no_name_stored|noKeyAndNoNameStored"
+                             "same_account_not_asked|sameAccountNotAsked")
+        string(REPLACE "|" ";" _mg4337 "${_mg4337}")
+        list(POP_FRONT _mg4337 _name)
+        add_test(NAME backlog.mg_4337.${_name} COMMAND mg_studio_tests test_mg4337_account_consent ${_mg4337})
+        set_tests_properties(backlog.mg_4337.${_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4353: a person takes consents back in the window (scripted MOCK, loopback stand-in, planted Claude Code; offscreen).
     foreach(_mg4353 IN ITEMS "revoke_all_means_all|revokeAllMeansAll" "revoke_one_takes_what_builds_on_it|revokeOneTakesWhatBuildsOnIt"
                              "running_requests_stop|runningRequestsStop|planningJobStops|songBatchStops" "not_stored_is_said|notStoredIsSaid"

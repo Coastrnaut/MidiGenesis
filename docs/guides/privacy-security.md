@@ -351,9 +351,12 @@ these files.
 
 This tab has its own consent and its own cost limit.
 
-- **Consent.** You are asked once for each song. The question names the model, the cost limit and the highest possible cost of
-  this request. It comes again when you change the model or the limit, and when an update of the studio changes the text
-  of the question. It does not come again when you change the account or the key: the question calls every key "studio".
+- **Consent.** You are asked once for each song. The question names the model, the account that pays, the cost limit and the
+  highest possible cost of this request. The account has the name you see in the provider studio: its e-mail address from
+  the key file, or "Windows Credential Manager key". The question comes again when you change the model, the limit, the
+  account or the key, and when an update of the studio changes its text. A new key for the same address counts as another
+  account. Each song keeps one consent: after you allow a second account, the question comes again for the first one. The
+  cost limit counts for all accounts together.
 - **Cost limit.** It is **Max cost** in the provider studio. The label there says "Session cost limit (0 = unlimited)", but for
   this tab that is not right: everything the tab ever sent through the Claude API counts, for all songs and all sessions, and
   with 0 it sends nothing. Raise the number to go on. It also sends nothing when the model has no price, and it stops after
