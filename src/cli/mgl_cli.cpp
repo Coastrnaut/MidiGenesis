@@ -3,6 +3,7 @@
 // Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation/refusal, 6 generation/export (mg::mgl::cliExitCode).
 #include <algorithm>
 #include <charconv>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <filesystem>

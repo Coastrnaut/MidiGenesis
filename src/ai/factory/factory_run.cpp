@@ -1457,7 +1457,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     } else if (current != resp.model) {
                         rec["model_boundary"] = Json(JsonObject{{"from", Json(current)}, {"to", Json(resp.model)}});
                         bool known = false;
-                        for (const auto& b : pendingOf(modelState).asArray()) known = known || b["to"].asString() == resp.model;
+                        const Json pending = pendingOf(modelState);
+                        for (const auto& b : pending.asArray()) known = known || b["to"].asString() == resp.model;
                         if (!known) {
                             const std::int64_t at = now();
                             JsonArray bs = modelState["boundaries"].asArray();
