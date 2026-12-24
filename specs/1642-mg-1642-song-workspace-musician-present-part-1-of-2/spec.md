@@ -40,6 +40,11 @@ Decided with documented defaults under the standing rule for autonomous work (no
 - Q: Which window commands are left to the GUI split? → A: Showing the merge link and the label, the history comparison
   view, and choosing two versions to compare; naming and listing branches already exist in the window.
 
+### Session 2026-12-23
+
+- Q: Which acceptance items does MG-1642 build (independent reader aa4d)? → A: Scope: MG-1642 builds AC-1, AC-2, AC-3
+  and AC-5; the proposed size split into MG-1642b is withdrawn (the window commands stay the GUI split MG-1642-gui).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Search tells where a change came from (Priority: P1)
@@ -172,6 +177,5 @@ versions 3 and 5, and differ from version 7's.
 
 - The window's merge-link and label display, the history comparison view and the two-version chooser are the GUI
   split MG-1642-gui (studio window slot).
-- Proposed split (over 3 hours): MG-1642 = AC-3 and AC-5 (merge bases, compare by id); MG-1642b = AC-1 and AC-2
-  (search merge link, restored-copy label and history comparison). The tests keep their ledger names.
+- Scope: MG-1642 builds AC-1, AC-2, AC-3 and AC-5 (no size split; Clarifications 2026-12-23). The tests keep their ledger names.
 - Changes since a base are the existing version diff between the base and each side.

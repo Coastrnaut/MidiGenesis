@@ -10,7 +10,7 @@ Reruns: `^core\.workspace_history_search_standalone$|^core\.workspace_version_di
 build is missing (ac01); (d) the label ignores the restored event → both "Original" (ac02); (e) `mergeBases` returns
 only `nearestCommonAncestor` → 1 base on the criss-cross (ac03); (f) the incoming side's diff dropped → ac03; (g) the
 `to` side resolved to the branch head instead of the given id → ac05.
-**Split** (proposed in the spec): MG-1642 = T001, T005-T009 (AC-3, AC-5); MG-1642b = T002-T004 (AC-1, AC-2);
+**Split** (withdrawn 2026-12-23, reader aa4d: one id builds all; MG-1642b below means MG-1642, MG-1643b means MG-1643; was): MG-1642 = T001, T005-T009 (AC-3, AC-5); MG-1642b = T002-T004 (AC-1, AC-2);
 MG-1642-gui (studio window slot) for the display. **Song kinds**: workspace songs only.
 
 ## Phase 1: Setup
