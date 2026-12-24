@@ -47,3 +47,7 @@ fixed (one file, written in one pass); T012 last.
 
 MVP is US1 (T001-T006). US2 and US3 are small additions in the same render function. All code is written first and
 built once with the other studio parts (T012).
+
+## Phase 7: Convergence
+
+- [ ] T013 Reach the section from a studio window action: no product route gives the inspector a listing (`setExcludedBarsSource` has no caller in src/; ProviderStudio::inspectPayload, the only product inspector, carries no bar-scoped context), so FR-001..FR-012 are met only in tests; a window route with a bar-scoped request is owned by MG-4550 (built but never reached), not built here, per FR-001, US1/AC1 (missing)

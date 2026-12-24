@@ -45,3 +45,7 @@ T004 (test file) beside T003 (panel). T007 follows T004 in the same file.
 ## Implementation strategy
 
 MVP is US1 (T001-T004). Build and test are left for T009, the combined build (lead ruling).
+
+## Phase 6: Convergence
+
+- [ ] T010 Reach the send refusal from the studio window: the studio's Revision tab (src/gui/compare_dock.cpp) creates the panel without a sender, so a provider request is refused "no provider is set up" before the model-change check; FR-001/FR-002 (the line) are reached when the person picks the provider route and types a profile and model, FR-003/FR-004 and SC-002/SC-003 only in tests. Giving the panel the studio's provider sender is MG-505's route and needs a new id; not built here, per FR-003, SC-002 (missing)
