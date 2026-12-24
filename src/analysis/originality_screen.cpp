@@ -725,7 +725,7 @@ static Result<Json> screenReport(const Composition& candidate, const std::vector
         r["spans"] = std::move(spans.spans);
         r["within_song_reuse"] = std::move(spans.reuse);
     }
-    r["error_rates"] = errorRatesJson(options.mode, threshold);
+    r["error_rates"] = errorRatesJson(options.mode, threshold, options.uncertainty);
     if (combined || options.baseline) r["baseline"] = pianoRollBaseline(candidate, spanRefs);
     if (options.recordReferenceSet) {  // MG-2417: the reference set behind this report, with one digest over it
         std::vector<std::array<std::string, 3>> setRows;
@@ -755,6 +755,39 @@ static Result<Json> screenReport(const Composition& candidate, const std::vector
 
 Result<Json> originalityScreenJson(const Composition& candidate, const std::vector<ScreenSource>& sources, double threshold,
                                    bool callerThreshold, const ScreenOptions& options) {
+    if (options.firstBar != 0 || options.lastBar != 0) {  // MG-2634: the screen of a chosen part of the song
+        const int bars = candidate.endTick() > 0 ? candidate.timeMap.tickToBar(candidate.endTick() - 1).bar + 1 : 0;
+        if (options.firstBar < 1 || options.lastBar < options.firstBar)
+            return Result<Json>::fail("screen.scope", "bars " + std::to_string(options.firstBar) + "-" + std::to_string(options.lastBar) +
+                                                          ": the first bar must be at least 1 and not after the last; nothing was screened");
+        if (options.lastBar > bars)
+            return Result<Json>::fail("screen.scope", "bars " + std::to_string(options.firstBar) + "-" + std::to_string(options.lastBar) +
+                                                          " are outside the song (" + std::to_string(bars) + " bars); nothing was screened");
+        const Tick from = candidate.timeMap.barToTick(options.firstBar - 1), to = candidate.timeMap.barToTick(options.lastBar);
+        Composition part = candidate;
+        std::size_t inside = 0;
+        for (auto& t : part.tracks) {
+            std::erase_if(t.notes, [&](const Note& n) { return n.start < from || n.start >= to; });
+            const bool screened = pitchedTrack(t) && (options.tracks.empty() || std::find(options.tracks.begin(), options.tracks.end(), t.name) != options.tracks.end());
+            if (screened) inside += t.notes.size();
+        }
+        ScreenOptions whole = options;
+        whole.firstBar = whole.lastBar = 0;
+        auto r = originalityScreenJson(part, sources, threshold, callerThreshold, whole);
+        if (!r.ok()) return r;
+        Json out = std::move(r).take();
+        Json scope = Json::object();
+        Json tracks = Json::array();
+        for (const auto& n : options.tracks) tracks.push(n);
+        scope["tracks"] = std::move(tracks);
+        scope["bars"] = Json(JsonArray{Json(static_cast<std::int64_t>(options.firstBar)), Json(static_cast<std::int64_t>(options.lastBar))});
+        if (inside == 0) {
+            out["outcome"] = "not_screened";
+            scope["reason"] = "no notes of the screened tracks start in these bars";
+        }
+        out["scope"] = std::move(scope);
+        return out;
+    }
     if (options.tracks.empty() && options.features.empty()) return screenReport(candidate, sources, threshold, callerThreshold, options);
     // MG-2304: a restriction screens only the named candidate tracks (the references stay whole) and, in all_voice,
     // only the named representations.
