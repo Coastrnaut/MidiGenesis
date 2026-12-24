@@ -53,7 +53,7 @@ MVP is US1 on the command line (T001-T005, T008); then the studio command, the w
 
 ## Phase 8: Reader W (2026-12-23, rechecks/read-w-studio.md)
 
-- [ ] T018 Spec FR-001, SC-001 and Assumptions: the studio part covers opening a song only; restore, compare and branch switch are MG-4386 (reserved, the lead's decision); "its whole version record" everywhere; the MCP place named as the song tools of midigenesis_ws_mcp --workspace DIR in the contract, quickstart and analysis; converge.md names ws_cli.cpp:178 for nameDamageLines; CHK001, CHK010 and the acceptance-criteria box reopened for the reader; CHK019 public page (open). No code change.
+- [X] T018 (2026-12-24, group 2, by reading: spec, plan, quickstart and contract already say it, see the note below; converge.md gets the current lines in its 2026-12-24 section) Spec FR-001, SC-001 and Assumptions: the studio part covers opening a song only; restore, compare and branch switch are MG-4386 (reserved, the lead's decision); "its whole version record" everywhere; the MCP place named as the song tools of midigenesis_ws_mcp --workspace DIR in the contract, quickstart and analysis; converge.md names ws_cli.cpp:178 for nameDamageLines; CHK001, CHK010 and the acceptance-criteria box reopened for the reader; CHK019 public page (open). No code change.
 
 ## Phase 9: After the merge with MG-4036 (2026-12-23)
 
