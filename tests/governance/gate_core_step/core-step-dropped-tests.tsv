@@ -278,6 +278,7 @@ backlog.cap_0223.ac02_clips_arranged_into_form	same test, same sources, runs in 
 backlog.cap_0223.ac04_comp_takes_then_accept	same test, same sources, runs in test-release	yes
 backlog.cap_0223.ac05_branch_create_keeps_playing_take	same test, same sources, runs in test-release	yes
 backlog.cap_0223.ac06_lyric_prosody_from_brief	same test, same sources, runs in test-release	yes
+backlog.cap_0225.ac03_merge_waits_for_finding_approval	same test, same sources, runs in test-release	yes
 backlog.cap_0225.ac05_stale_harmony_warning	same test, same sources, runs in test-release	yes
 backlog.cap_0228.ac02_time_stop_keeps_last_section	same test, same sources, runs in test-release	yes
 backlog.cap_0228.ac04_disjoint_stale_edit_rebased	same test, same sources, runs in test-release	yes
