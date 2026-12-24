@@ -63,7 +63,7 @@ std::string referenceDefects(const BatchDiversityReport& r) {
 }
 }  // namespace
 
-MG_TEST_MAIN(diversity_reference_check) {
+MG_TEST_MAIN_ARGS(diversity_reference_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     auto rep = analyzeBatchDiversity(batch(), refs(), options());
     CHECK(rep.ok());
