@@ -36,6 +36,8 @@ Lead decisions, reversible; the shown text waits for the owner's yes.
   because it is where the next AI action goes (FR-001).
 - Q: The route is chosen but "Offline" or "Local only" network mode stops it (it refuses to start then)? → A: The header names it as
   stopped, not as Offline-and-nothing-sent; the words say why (FR-003).
+- Q: Does a song batch started from the command line (factory) count? → A: No. The header shows the studio's own routes; a command-line
+  batch is outside the studio window and has its own plan approval (out of scope, stated so the test does not expect it).
 - Q: Does the header change at once when the box changes? → A: Yes, on the same refresh as a Models-panel change (FR-002).
 
 ## User Scenarios & Testing *(mandatory)*
