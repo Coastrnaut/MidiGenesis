@@ -19,7 +19,7 @@
 - [X] T005 [P] [US1] Convert sin/cos/log/log2/sqrt in src/generators/melody.cpp, catalog.cpp, melodic_expectation.cpp, rhythm_arrangement.cpp, arrangement_templates.cpp
 - [X] T006 [P] [US1] Convert src/generators/engines/{math_engines,spectral_mappings,integer_sequences}.cpp and src/generators/textures/groove_algorithms.cpp
 - [X] T007 [P] [US1] Convert src/orchestration/specialists/{expression_specialist,specialist_stage}.cpp
-- [ ] T008 [US1] Build; run regression.x1_census, regression.x8_contour_wave_census, golden and core.portable_math tests; any moved hash: revert that call site and list it as a follow-up (spec Clarifications) (run deferred to the final test run: the feature's own tests passed on 2026-12-12 before main and integ/build-1000 were merged in; not run on the merged tree)
+- [X] T008 [US1] Build; run regression.x1_census, regression.x8_contour_wave_census, golden and core.portable_math tests; any moved hash: revert that call site and list it as a follow-up (spec Clarifications) (run deferred to the final test run: the feature's own tests passed on 2026-12-12 before main and integ/build-1000 were merged in; not run on the merged tree). Run 2026-12-24 in slot-6 on the merged tree (c93af93fd8 with integ/rolling 8d6b3e0d23): regression.x1_census, x1_census_negative, x8_contour_wave_census, core.portable_math, governance.portable_math_calls(_selftest) Passed (C:/GIT/MidiGenesis-tmp/group-logs/g5/t2.log); the -R golden tests Passed (t4.log); no hash moved
 
 ## Phase 4: User Story 2 - A new platform-dependent call is caught (P2)
 

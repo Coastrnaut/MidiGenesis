@@ -89,7 +89,7 @@ set(MG_GATE_FULL_TESTS
 # --- gate: governance.* and docs.* product guards (exact names; every other governance/docs name is refused) ---
 set(MG_GATE_GOVERNANCE
     accessibility_claims accessibility_claims_negative accessibility_review accessibility_review_negative
-    frozen_files frozen_files_selftest interface_index interface_index_selftest architecture architecture_indirect architecture_negative hashed_files_lf cli_auth cli_auth_selftest connection_sites dispositions_note
+    daw_checklist_record frozen_files frozen_files_selftest interface_index interface_index_selftest architecture architecture_indirect architecture_negative hashed_files_lf cli_auth cli_auth_selftest connection_sites dispositions_note
     edit_paths edit_paths_negative generated_staleness_labels handoff handoff_negative ia_catalogue
     ia_catalogue_negative keyboard_journey keyboard_journey_negative msvc_flags_guard
     network_census network_census_plant_file network_census_plant_policy

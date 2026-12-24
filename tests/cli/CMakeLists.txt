@@ -621,6 +621,24 @@ add_test(NAME cli.preview_fit
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/preview_fit"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/preview_fit.cmake")
 set_tests_properties(cli.preview_fit PROPERTIES PASS_REGULAR_EXPRESSION "cli.preview_fit: OK" TIMEOUT 600)
+# MG-3024: preview --response and --response-role (strategy response, flat flag); BASE_SHA is the MIDI file of
+# `preview contour_arch --seed 1` written by the build before MG-3024 (FR-006).
+add_test(NAME cli.preview_response
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/preview_response"
+            "-DBASE_SHA=6ce18427dab80b4e2e69abab4ae8d51c081f2caa9bb19c2381b9a1496843e0f3"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/preview_response.cmake")
+set_tests_properties(cli.preview_response PROPERTIES PASS_REGULAR_EXPRESSION "cli.preview_response: OK" TIMEOUT 600)
+# Group 5 end-to-end (MG-4063 import, MG-3335 layer comparison, MG-3024 strategy response) through the real binaries.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.group5_midi_export_e2e
+        COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                "-DSONG=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
+                "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/group5_midi_export_e2e"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/group5_midi_export_e2e.cmake")
+    set_tests_properties(cli.group5_midi_export_e2e PROPERTIES PASS_REGULAR_EXPRESSION "group5_midi_export_e2e: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-3462: absolute paths whose folder name holds Polish and Japanese letters work in midigenesis, midigenesis_mcp,
 # midigenesis_visualhost (Qt build only) and mg_repo_check; ASCII output unchanged. Judged by exit code.
 if(TARGET midigenesis_visualhost)
@@ -946,6 +964,11 @@ add_test(NAME cli.beat_feel COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigen
     "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/beat_feel" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/beat_feel.cmake")
 set_tests_properties(cli.beat_feel PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "beat_feel: OK")
+# MG-3482: midigenesis part-clip writes one part of one section as a named clip and an audition; refusals write nothing.
+add_test(NAME cli.part_clip COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/part_clip" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/part_clip.cmake")
+set_tests_properties(cli.part_clip PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "part_clip: OK")
 # MG-3562: a compile over a base song names the controllers of unlocked tracks that it leaves out.
 mg_test_program(mg_core_tests compile_base_controllers_check "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/compile_base_controllers_check.cpp")
 target_link_libraries(compile_base_controllers_check PRIVATE mg_core mg_test_harness)

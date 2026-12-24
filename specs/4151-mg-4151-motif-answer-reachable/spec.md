@@ -26,6 +26,10 @@ Decided with documented defaults under the standing rule for autonomous work (no
   validation (`studio.validation.motif`), locks as `ws.service.locked`; nothing is written in either case.
 - Q: Is the warning a refusal? → A: No: a warning only; the proposal is still stored.
 
+### Session 2026-12-23
+
+- Q: Does the window offer scale-step answers as well as semitones? → A: (reader acac, requirements.md #6) no; the window offers the interval in semitones only, and scale-step answers are a command-line option.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Answer a motif from the command line (Priority: P1)
@@ -87,7 +91,8 @@ the report label holds the warning, the song is unchanged; Accept adds the answe
 - **FR-002**: Its output MUST hold the relation report text (one line per note pair, `holds:` and `warning:` lines) and the
   left-key warnings in the command's warnings.
 - **FR-003**: The window MUST offer the same answer on the Develop idea panel, as a pending proposal with Accept and Reject,
-  showing the same report text.
+  showing the same report text. The window offers the interval in semitones only; scale-step answers are a command-line
+  option.
 - **FR-004**: Source bars without notes of the part MUST be refused naming bars and part; answer bars covered by a lock MUST
   be refused naming the lock; nothing is stored or changed.
 - **FR-005**: Every new control MUST have an accessible name and be reachable by keyboard.

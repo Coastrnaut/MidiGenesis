@@ -8,3 +8,6 @@ GuidedBassControls::maxNotes + GuidedBassReport, mergeScoped, swingRegions, meas
 package keys in `src/export/package.cpp`. CLI `src/cli/main.cpp`: beat-feel, bass-lag, generate --kick-bass/--bass-budget;
 README rows. Order sites: two sort rows. Tests: `tests/core_standalone/rhythm_guide_clauses_check.cpp` (six parts,
 `tests/rhythm_guide.cmake`), `tests/cli/beat_feel.cmake`.
+
+Requirement to code (moved from spec.md, reader acac 2026-12-23): FR-001 applyBeatFeel; FR-002 GuidedBassControls::maxNotes
+and GuidedBassReport; FR-003 mergeScoped; FR-004 swingRegions; FR-005 measureBassLag.

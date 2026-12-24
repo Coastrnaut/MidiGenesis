@@ -25390,7 +25390,7 @@ Output schema (`result`):
 
 ## studio smf diff
 
-compare two Standard MIDI Files: the first differing event (--what events), the e07 note multiset and onset/pitch F1 (notes), or the tempo and metre maps (maps)
+compare two Standard MIDI Files: the first differing event (--what events), the e07 note multiset and onset/pitch F1 (notes), the tempo and metre maps (maps), or every change by layer, seen (metadata, notation) or heard (notes, timing, programs, controllers) (layers, MG-3335)
 
 - Side effect: read
 - Needs: consent no, budget no, base revision none, persistent project no
@@ -25447,7 +25447,8 @@ Parameter schema:
       "enum": [
         "events",
         "notes",
-        "maps"
+        "maps",
+        "layers"
       ],
       "type": "string"
     }
@@ -25498,6 +25499,10 @@ Output schema (`result`):
       "type": "integer"
     },
     "inputs": {
+      "type": "object"
+    },
+    "layers": {
+      "description": "MG-3335, --what layers: mg.smf.layers/1 with layer_outcome (identical, metadata_only, structure_only, sounding), bytes_identical and per layer heard, count and changes",
       "type": "object"
     },
     "lost": {

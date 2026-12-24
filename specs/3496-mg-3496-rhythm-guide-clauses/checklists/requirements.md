@@ -2,7 +2,7 @@
 
 **Created**: 2026-12-12 · **Feature**: [spec.md](../spec.md)
 
-- [x] No implementation details beyond product-facing names (MCP tool and field names, diagnostic codes, test names)
+- [ ] (reader acac, 2026-12-23: wrong, FR-001..FR-005 named internal functions and types; names moved to plan.md, awaits a new reading) No implementation details beyond product-facing names (MCP tool and field names, diagnostic codes, test names)
 - [x] Focused on user value
 - [x] All mandatory sections completed
 - [x] No [NEEDS CLARIFICATION] markers remain
