@@ -62,4 +62,4 @@ MVP = US1 (version 1 note). US2 adds version 2 in the same parser.
 
 ## Phase 8: Convergence
 
-- [ ] T018 Turn cli.campaign_seed red with the code plants planted-4138-v2-accepts.patch and planted-4138-v1-silent.patch (outside the repository), beside its in-test answer plants, per SC-004, FR-007 and group brief rule 4 (missing)
+- [x] T018 Turn cli.campaign_seed red with the code plants planted-4138-v2-accepts.patch and planted-4138-v1-silent.patch (outside the repository), beside its in-test answer plants, per SC-004, FR-007 and group brief rule 4 (missing)
