@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f) -> reopened: the spec texts it rests on were changed on fix/mg-4190-4156-reader-ii feaf0af515 after reader II judged them (US1 scenario 5, FR-002, FR-009, SC-001, SC-005, edge cases, research R1, quickstart); open for a second look -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-001, 007 US3; FR-002, 003, 006 US1 and edge cases; FR-004, 005 US2 and US1/2; FR-008 and FR-009 are checked in the plan and quickstart; FR-010 is one yes/no look at the text output.
 - [x] User scenarios cover primary flows (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): SC-001..004 met by nine backlog.mg_4190.* tests passed in gate 1; SC-005 (planted builds caught) in no readable log, T015 open
 - [x] No implementation details leak into specification (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
 
 ## Notes
