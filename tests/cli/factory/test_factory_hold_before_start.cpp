@@ -156,7 +156,7 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
     auto started = [&](const Case& c, int number, int attempt = 1) { return QFileInfo::exists(cell(c, number, attempt) + "/stream.jsonl"); };
     auto refusedWith = [&](const Case& c, int number, const QString& code) {
         const QByteArray rec = read(cell(c, number) + "/record.json");
-        return rec.contains("\"state\":\"refused\"") && rec.contains(code.toUtf8()) && !started(c, number);
+        return rec.contains("\"state\": \"refused\"") && rec.contains(code.toUtf8()) && !started(c, number);
     };
     auto withFake = [&](QStringList a, const QString& program) { return a << "--fake-claude" << program; };
 

@@ -419,9 +419,13 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
         if (!c.anchor.isNull()) row["anchor"] = c.anchor;  // MG-3686: part of the plan the person approves
         if (arm.route == "cli") {  // MG-4574: the command line is part of the plan the person approves
             auto a = plannedCliArgs(arm, c.system);
-            if (!a.ok()) return Result<Json>(a.error());
-            row["argv_sha256"] = Json(cliArgvSha256(a.value()));
-            if (rows.empty()) {
+            if (!a.ok()) {  // no command line can be made (an unknown model): the route refuses the send as before; nothing is pinned
+                row["argv_sha256"] = Json("");
+                row["argv_error"] = Json(a.error().code);
+            } else {
+                row["argv_sha256"] = Json(cliArgvSha256(a.value()));
+            }
+            if (a.ok() && rows.empty()) {
                 JsonArray argv;
                 for (const auto& x : a.value()) argv.push_back(Json(x));
                 row["argv"] = Json(std::move(argv));

@@ -841,7 +841,7 @@ void TestFactoryPanel::runPageTypedFiguresHonourTheStoredHold() {
     // nothing was sent; MG-4462 FR-007: the held song has a refused attempt with the hold's code
     std::ifstream heldFile(fac::attemptFolder(run, 1, 1) / "record.json", std::ios::binary);
     const std::string held((std::istreambuf_iterator<char>(heldFile)), std::istreambuf_iterator<char>());
-    QVERIFY2(held.find("\"state\":\"refused\"") != std::string::npos && !fs::exists(fac::attemptFolder(run, 1, 1) / "stream.jsonl"), held.c_str());
+    QVERIFY2(held.find("\"state\": \"refused\"") != std::string::npos && !fs::exists(fac::attemptFolder(run, 1, 1) / "stream.jsonl"), held.c_str());
     QVERIFY2(page->lastCode() == QStringLiteral("cli.usage.extra_usage") || page->runStateText().contains(QStringLiteral("extra usage")),
              qPrintable(page->lastCode() + " / " + page->runStateText()));
 }
