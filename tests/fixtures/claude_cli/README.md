@@ -61,3 +61,7 @@ environment.
 `FAKE_CLAUDE_HELP_FILE=<file>` (MG-4369): while the file exists, its first line is the `FAKE_CLAUDE_HELP` value. The
 studio starts `--version` and `--help` with the child environment of a send, so a variable of the test's own process does
 not reach them; a test that changes the help in mid-run (Claude Code updated itself) writes this file instead.
+
+MG-4619 (synthetic, written by hand for MG-4619; copies of `success.jsonl`): `max_tokens.jsonl` (stop reason `max_tokens` on the
+assistant and the result line, the placeholder text kept), `empty_result.jsonl` (no assistant content, an empty result, stop reason
+`end_turn`), `no_stop_success.jsonl` (no stop reason on any line, the placeholder text kept).
