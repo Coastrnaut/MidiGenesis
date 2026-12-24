@@ -19,20 +19,11 @@ says so and names the way on. (d) A failed or closed standard output gives a non
 standard error; if the answer can't be shown anywhere, that sentence says so. No new file is written unasked. With
 `--json` the text sits in one named field of the answer, never as loose text beside it.
 
-Faults confirmed by reading integ/round3-small at acc3e44409 (15 paths, each with file:line, in
-C:/GIT/MidiGenesis-tmp/agent-alias-scratch/mg4363-paths.md):
-
-- An exception after the send ends in the catch of the studio command runner, where the received answer is out of reach
-  (src/cli/studio/studio_core.cpp:1212-1215; the same in the request runner of studio script and the album panel,
-  :1295-1297). The message then says "nothing further was written", which is false after a send.
-- `provider send --out` checks the output folder only after the send; when the run file can't be written, the whole
-  reply is dropped with the result (src/cli/studio/studio_provider.cpp:651-653).
-- A reply that is not a JSON object is dropped by provider send (:647) and song create (studio_song.cpp:566, :609-626);
-  MG-4205's test asserts that this stays so (tests/cli/studio/song/song_flow_check.cpp:660-661).
-- When song create can't store what the planner made of the reply (a full disk), the paid plan is lost and nothing names
-  it (studio_song.cpp:592, :638); when the plan is stored but the flow record is not, a rerun asks the provider again.
-- The output of a command is never checked: with a closed or full standard output the command ends with exit 0 or 10 and
-  nobody learns that the answer was not shown (studio_core.cpp:583-616).
+Faults confirmed by reading integ/round3-small at acc3e44409, in five groups (the places, file and line, are in research.md,
+"Places of the faults"): an exception after the send ends where the received answer is out of reach and says that nothing
+further was written; `provider send --out` checks the output folder only after the send; a reply that is not a JSON object is
+dropped; song create loses a paid plan when it can't store it, or asks again when the flow record is missing; the output of a
+command is never checked.
 
 ## Clarifications
 
@@ -45,7 +36,8 @@ under the lead's standing rule and are recorded here.
   `studio provider send`, whichever way the command was run (the command line, studio script, the album panel), from the
   moment it arrived. Replies of other commands (album bible, critique, auto) are not changed by this feature.
 - Q: When does an answer count as seen or kept? → A: Seen: the command's own result holds it (provider send: `reply`;
-  an error: `received`) and that result reached standard output. Kept: song create stored the plan made from it and the
+  an error: `received`) and that result reached standard output; in the request runner (studio script, the album panel), which has no standard
+  output of its own: that result was handed to the caller. Kept: song create stored the plan made from it and the
   draft's flow record has reached the plan step (`studio song status` shows it, source model). A plan the planner refused
   and that a repair reply replaced counts as answered: once the flow has reached the plan step, it is not shown. Every
   other ending shows it.
@@ -89,6 +81,8 @@ each store write of the command fail from that write on, or throw at it.
    the answer is shown, or song status shows the plan made from it, and the exit code is not 0.
 3. **Given** a song create that ended this way, **When** the person runs the same command again, **Then** nothing is
    sent: it is refused as uncertain (exit 7), says why, and names `--abandon-uncertain`, or it goes on from the kept plan.
+4. **Given** the flow has kept the plan, **When** a later step fails, **Then** the answer is not printed again and the error names the
+   draft branch (FR-013).
 
 ---
 
@@ -175,7 +169,7 @@ SHA-256.
 When song create stored the planner's plan but could not write the flow record, the plan is in the song and was paid
 for, yet a rerun can only refuse it as uncertain (FR-010) and name `--abandon-uncertain`, which asks again and is paid
 again. Taking the stored plan up would cost nothing. This feature does not do that: it is a separate item, with its own
-MG id from the lead (reader AA fault 5, 2026-12-23). Until then the error and docs/cli/README.md say plainly that
+MG id from the lead (reader AA fault 5, 2026-12-23): MG-4416. Until then the error and docs/cli/README.md say plainly that
 `--abandon-uncertain` asks and pays again.
 
 ## Requirements *(mandatory)*
@@ -185,7 +179,7 @@ MG id from the lead (reader AA fault 5, 2026-12-23). Until then the error and do
 - **FR-001**: From the moment a provider reply with text has arrived in song create or provider send, the command MUST
   hold the reply and its facts (stop reason, bytes, SHA-256, turn) until it ends. It holds them outside anything that can
   fail or throw, in the command-line runner and in the request runner (studio script, the album panel).
-  The part of an answer that came with a call that failed (MG-4260's `refusedText`: a broken stream, a body read only as
+  The part of an answer that came with a call that failed (MG-4260: a broken stream, a body read only as
   far as it came) is such a reply too, held as cut (`usable: false`).
 - **FR-002**: Every way such a command ends in an error MUST show each reply that is neither seen nor kept. With `--json`
   it goes in the error result's one field `received` {`text`, `bytes`, `sha256`, `stop_reason`, `turn`, `usable`}, plus
@@ -247,7 +241,8 @@ MG id from the lead (reader AA fault 5, 2026-12-23). Until then the error and do
 - **FR-013**: When song create fails after the flow reached the plan step with a model plan, the error MUST name the
   draft: `draft` in the result, or without `--json` one sentence on standard error that names the draft branch.
 - **FR-014**: docs/cli/README.md MUST say what is shown after an arrived reply, the check of `--out` and the failed
-  standard output. It MUST NOT say any more that the text is lost after an unexpected internal error.
+  standard output. It MUST NOT say any more that the text is lost after an unexpected internal error. This is checked by reading; it has no
+  test mode.
 
 ### Key Entities
 
@@ -272,8 +267,9 @@ MG id from the lead (reader AA fault 5, 2026-12-23). Until then the error and do
 
 - The person keeps the shown text by saving the output; the studio command line has no transcript store (MG-4205).
 - The mock provider stands in for a paid one; no provider is called in the tests.
-- No registered experiment reads the error output of these two commands, or their exit code on a failed standard output.
-  If one does, that part stops and goes to the lead.
+- One registered experiment (e14) reads the run manifest, the error code and the exit code of a provider command; none of the
+  three changes. No other reads the error output of these two commands, or their exit code on a failed standard output. If one
+  does, that part stops and goes to the lead.
 - The `--out` checks before the send are the ones the command makes today (folder, inside the project, existing file),
   plus the probe of FR-006. The probe is the only file written before the send. It sits in the folder the person named
   and is removed at once, so it is not a new file left unasked.
