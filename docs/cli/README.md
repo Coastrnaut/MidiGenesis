@@ -873,8 +873,11 @@ Each attempt's record
 printed; an attempt with no outcome is `uncertain` and is sent again only by `factory rerun`, which makes attempt K+1 of
 the same request. A reply in several turns is flagged; `joined.txt` joins it by the seam rule (`repeat`, `line_end`,
 `cut_line`, each recorded; a turn with no text is no seam) and a seam the rule cannot read holds the cell
-(`factory.seam_unresolved`). With `--pilot N` only the first N cells run until `factory release --author NAME`. Exit 0
-every cell has an outcome, 3 a cell is uncertain, refused or failed, 4 paused (also waiting for release), 5 stopped, 2 refused, 7
+(`factory.seam_unresolved`). A replied or held cell whose `reply.txt` is gone or no longer matches its recorded sha256 is
+`incomplete` (`factory.reply_missing` or `factory.reply_differs`) in the status, the cells list and the watch; it is
+open, nothing is resent, and `factory rerun --cell N` makes a new attempt (MG-3386). With `--pilot N` only the first N
+cells run until `factory release --author NAME`. Exit 0
+every cell has an outcome, 3 a cell is uncertain, refused, failed or incomplete, 4 paused (also waiting for release), 5 stopped, 2 refused, 7
 the route is not in this program.
 
 #### Song factory: automatic usage readings (MG-3769)

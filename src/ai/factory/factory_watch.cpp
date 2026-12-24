@@ -88,7 +88,7 @@ std::int64_t lastProgress(const fs::path& run, const std::vector<CellState>& cel
 }
 
 bool needsPerson(const std::string& state) {
-    return state == "held" || state == "uncertain" || state == "refused" || state == "failed";
+    return state == "held" || state == "uncertain" || state == "refused" || state == "failed" || state == "incomplete";  // MG-3386
 }
 
 }  // namespace

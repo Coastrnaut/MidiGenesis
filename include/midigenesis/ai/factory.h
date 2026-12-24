@@ -474,7 +474,8 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation = 
 inline constexpr std::int64_t kSessionLimitMaxSeconds = 6 * 3600;  // a session window is five hours long
 std::int64_t sessionLimitUntil(const std::filesystem::path& runDir, std::int64_t now);
 
-// Latest state per cell: pending | sending (uncertain) | replied | held | refused | failed.
+// Latest state per cell: pending | sending (uncertain) | replied | held | refused | failed | incomplete (MG-3386: a reply on record
+// whose reply.txt is missing or changed).
 struct CellState {
     int number = 0;
     std::string title;
