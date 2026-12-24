@@ -8,7 +8,8 @@
 // declared motif used 4 times each: removed == inside == 20, mask_exact; the unrelated-copy control is caught.
 // Planted faults, each rejected: an identity probe (probe_unchanged, counted missed); a flagged pair counted in the
 // baseline (a whole flag margin drops to 0 or below); a mask that removes one note outside a use (mask_exact false); a
-// copy whose notes are masked away by declaring them a motif (unrelated copy not caught when masked; caught otherwise).
+// copy masked away (declaring the copied notes a motif) is the code plant planted-2704-unrelated-masked.patch outside the
+// repository, rejected by the unrelated_copy == caught check below.
 // Edge cases: a one-song album (probes run, palette and baseline empty, unrelated copy not_applicable); a drums-only
 // song (probes not_applicable). Rerun byte-identical; the four-song album under 60 s.
 // Usage: album_dup_controls_check <tests/fixtures>
