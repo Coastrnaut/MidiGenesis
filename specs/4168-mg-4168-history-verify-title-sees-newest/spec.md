@@ -48,6 +48,10 @@ revision. Planted: the present filter (record title only) reports verified for a
    check, **Then** it fails and the row names that revision and the title it holds (AC-1).
 3. **Given** a title whose pointer, or the pointer's prior, or the title's trusted original names a revision that is
    not stored, **When** the person runs the check, **Then** it fails and names that revision (AC-1).
+4. **Given** a title whose pointer file is not a JSON object, **When** the person runs the check, **Then** it fails and a row names
+   that file (FR-005).
+5. **Given** a title such as `../001`, **When** the person runs verify or prov, **Then** it ends with exit 2 and
+   `evidence.usage.argument`, and the store is unchanged (FR-008, FR-009).
 
 ---
 
@@ -88,7 +92,7 @@ byte for byte (AC-3).
 - The pointer or the trusted file of the title exists but is not a valid JSON object: the check fails with a broken row
   for that file (the run can no longer say which revision is newest).
 - The pointer has an empty revision (a pointer marked unavailable after a failed recovery) or an empty prior: an empty
-  field names nothing; the records of the title are checked as today.
+  field names nothing; the records of the title are checked as today. A field that is missing or is not text counts as empty.
 - The title has no pointer and no trusted file (a store written before selections existed): checked as today.
 - The named revision is intact and of the title: it is already one of the rows; nothing is added or doubled.
 - The same revision is named twice (pointer and trusted): one row, the first problem found.
@@ -104,11 +108,11 @@ byte for byte (AC-3).
 - **FR-002**: A named revision with no stored record MUST give a broken row for that id (file `<id>.json`; title, kind,
   parent and status null; intact false) with problem `anchor_missing`, whose detail is "named by <file> <field>" (for
   example "named by pointers/T.json revision").
-- **FR-003**: A named revision whose record is broken (cannot be read, or fails its own MG-2082 checks) MUST give a
+- **FR-003**: A named revision of this title, or one that cannot be read, whose record is broken (cannot be read, or fails its own MG-2082 checks) MUST give a
   broken row with its existing record problems plus one problem `anchor` whose detail names the file and field
   ("named by pointers/T.json revision"). An intact named row gets no extra problem.
 - **FR-004**: A named revision whose record holds another title MUST give a broken row with problem `title_mismatch`
-  whose detail is "holds title <X>; named by <file> <field>".
+  whose detail is "holds title <X>; named by <file> <field>", after the record's own problems, if it has any.
 - **FR-005**: A title file that exists but is not a valid JSON object MUST give a broken row for that file (id = the
   file's store-relative path, problem `anchor_unreadable`), and the outcome is failed.
 - **FR-006**: `history prov --title T` MUST refuse with exit 5 (`evidence.validation.history`) in every case of
