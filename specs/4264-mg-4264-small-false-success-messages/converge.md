@@ -1,7 +1,7 @@
 # Converge: MG-4264
 
-By reading, on 2026-12-23, on branch feat/mg-4262-4278-together at 7bd3c24eca. **Nothing here was built or run.** "Met" means that the code does it and
-a named test asks for it; the first green run is still owed for every row. "Open" rows cannot be decided by reading.
+By reading, on 2026-12-23, on branch feat/mg-4262-4278-together at 7bd3c24eca. "Met" means that the code does it and a named test asks for it. Gate 1 (336579c95f, 4,764 of 4,764 passed) has since run the named tests of this feature, all green (ticks in tasks.md); what is still open stands open in tasks.md with its reason.
+ "Open" rows cannot be decided by reading.
 
 Short names: `script` = tests/cli/small_messages.cmake (`cli.small_messages`); `midi check` = tests/core_standalone/song_open_check.cpp, `leftOut` :651
 (`backlog.mg_4264.left_out_tracks_are_named`); `song check` = tests/cli/studio/song/song_flow_check.cpp (`core.r6_studio_song_flow`). Planted faults
