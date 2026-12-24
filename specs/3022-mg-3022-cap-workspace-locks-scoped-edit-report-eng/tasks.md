@@ -34,7 +34,7 @@
 ## Phase 5: Polish
 
 - [X] T010 (index regenerated with the new schema row, ee97214ea1; governance.interface_index 0 defects, g7-gov.log; mg_core_tests already has its honesty entry; no core-step row needed) Regenerate and check the interface index for the new schema literal "mg.ws.scoped_edit_report/1" (MODE=write then MODE=check, "0 defects"); add core-step-dropped rows if the core filter drops the tests; add an honesty-reasons entry for the new driver program
-- [ ] T011 Build `mg_core_tests` through the build token; run `ctest -R "^backlog\.mg_3022\.|^core\.regen_scope"` and `^governance\.(interface_index|r6_test_honesty)$`
+- [X] T011 (built mg_core_tests and mg_oracle_smf, g7-build10.log; the three feature tests, core.regen_scope_standalone, core.regen_scope_oracle and governance.interface_index passed, g7-3022.log; governance.r6_test_honesty lists only programs this slot does not build, none of this feature) Build `mg_core_tests` through the build token; run `ctest -R "^backlog\.mg_3022\.|^core\.regen_scope"` and `^governance\.(interface_index|r6_test_honesty)$`
 
 ## Dependencies
 
