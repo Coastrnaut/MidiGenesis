@@ -6,7 +6,7 @@
 RC1 exploratory research. It was not submitted and not peer reviewed; every review was a simulated, AI-assisted pass.
 One team worked on one Windows host, with no human participants. The planned blind session was not held, and no listening
 result is reported. None is planned before the 400 USD study; a later one would be a private check and is not cited
-(manuscript Section 6.4, Slot L). Everything from runs is exploratory and descriptive. The split moved the detail out of the manuscript into this report. The report now holds the full
+(Section 7.4, Slot L). Everything from runs is exploratory and descriptive. The split moved the detail out of the manuscript into this report. The report now holds the full
 related work, system details, design rationale, post-pin changes, method and results detail, blocked arms, threats,
 limitations and claims in full, the simulated review record, reproducibility detail and verification notes. It is the
 only copy of that moved text. The REV-16 split map (`docs/lab/research-review-audit/rev16-split-map.md`) assembled it
@@ -43,7 +43,7 @@ first; this report holds the detail.
   literature work that passed the link review (Section 10).
 - O-, M-, RL- and G- rules: the outcome, modifier, round-level and grade rules of `docs/lab/paper/v2/decision-rules.md`.
 - X1-X8: the first-revision experiments (Sections 5-6); En: an RC1 entry of `docs/lab/paper/experiments.md`.
-- P1a: the earlier pilot P1 (`docs/lab/p1`), not the P1 production lane of manuscript Section 6.4, whose first part is written P1-a there.
+- P1a: the earlier pilot P1 (`docs/lab/p1`), not the P1 production lane of Section 7.4, whose first part is written P1-a there.
 - bin-root: the folder of frozen RC1 binaries listed in manifest `cddd8b152` (Section 11).
 - Track A, A-L1..A-L3, A-ind: legs of the planned RC1 reproduction (Section 11).
 - XC-NN: a step of the RC1 closeout checklist.
@@ -1489,7 +1489,7 @@ the builds of their time. We therefore report them as a catalogue of failure mod
 cut and discarded in these runs too; that was not counted (Section 9.2a, limitation 14); X1-X8 are unaffected. The counts are below
 (Table T10). The cells differ in model, settings, prompt version and build. So the counts must not be read as
 Claude-vs-Qwen, plan-vs-notes or tools-vs-no-tools comparisons. The runs come from two sources. One is the P1a pilot (the earlier pilot P1, `docs/lab/p1`, before RC1; not the P1
-production lane of manuscript Section 6.4):
+production lane of Section 7.4):
 the product's AI song flow on four briefs from the earlier lab EP pilot. The other is earlier owner-approved
 engineering runs: MG-286 real arms, MG-375 full-song windows, and MG-607 connect plus one song each. Claude spend
 booked by the harness over the earlier engineering runs was about 62.24 USD (worst case for dispatches without a
@@ -1831,7 +1831,7 @@ that sentence. The frozen claim table gives the same count, 6 against a threshol
 all 17 tests, which is the preregistered count. The seventh, C05-R3 (E50), does not (0.0416 against 0.416), and its
 registered falsifier was met as well; it is not counted. C05-R3 gets only the narrow claim of note 4.
 
-Later exploratory studies and the production and cost lanes (P1, P2, P3, P5) are described in manuscript Section 6.4;
+Later exploratory studies and the production and cost lanes (P1, P2, P3, P5) are described in Section 7.4;
 none is an RC1 entry, none is pooled with RC1, and none enters a grade here. P2 (protocol O's arms on new briefs) is
 reported apart from O and never pooled into O's primary, except one labelled pooled sensitivity row (rulings §99). P3 has
 one such row with RR-1. The estimates are in Slot K, Section 7.3 (rulings §246, §248).
@@ -1903,6 +1903,65 @@ How to read the table:
 
 The closeout records count the role answers that were cut at the token limit (for example 89 in RR-3 and 84 in RR-5). Which
 of them were lost, and from which songs, was not traced in these studies (Section 8.2, item 19; rulings §186).
+
+### 7.4 The later exploratory studies: plans and rules
+
+Moved word for word from the manuscript on 2026-12-23. Unprefixed section, slot, table, item and limitation numbers in it are the manuscript's.
+
+Studies started after the freeze are not RC1. Each was fixed in its own protocol, deviation entry or research ruling
+before its first send, runs on development briefs, has its own table and labels, and is never pooled with RC1 or used as an RC1 estimate.
+None is confirmatory. Their data are never a test set for the 400 USD study, which uses fresh briefs and seeds and
+cites them as design input only (Section 10.3). Paired intervals printed by the RC1 code are Newcombe's method 8
+(plain phi), whatever label the output carries, and are reported as method 8. Where a method-10 interval (corrected
+phi numerator; Newcombe 1998) is given, it is recomputed from the same counts outside the RC1 code, labelled as that
+recomputation and placed beside the method-8 row; it does not replace it. Bootstrap intervals of shifts, medians, AUC and ICC use the same code as those of means, but their coverage was not checked. With few briefs, percentile intervals can cover less often than they state; this was seen in simulations of regression with as few as ten groups (Sherman and le Cessie 1997, as reported by Cameron et al. 2008). Cost is billed USD from the wire logs, with booked but not
+billed USD beside it.
+
+The list below gives each study's plan. Slot K gives the estimates: T1 and T2 (rulings §205), and since 2026-12-13 also
+T1b, RR-1, P3, protocol O and P2 (rulings §246, §248).
+
+- **T1** (protocol `research-review-audit/midi-lane-studies-protocol.md` Section 2, frozen at 0568fe356 on 2026-12-09
+  with amendments A1 and A2 before the first T1 send; the same file holds T2's protocol, which item 43 cites; T1 has
+  no deviation item): frozen bench, claude-tools at 6 tool
+  iterations against claude-direct-mgl on the tuning prompts. MIDI lane; not evidence. Its first report printed a
+  method-8 interval under the method-10 label; it is re-reported under its true label, method 8, with a method-10
+  interval recomputed from the same counts beside it, as a disclosed correction.
+- **T1b** (items 44 and 50): frozen bench, claude-tools at 6 against 12 tool iterations. MIDI lane; not evidence.
+- **T2** (item 43): the unfrozen reserve build 8555d5e46, a 2 x 2 song design. MIDI lane; not evidence.
+- **RR** (items 45 and 47): a replication supplement on the frozen bench and the RC1 tuning briefs; RR-1 repeats T1.
+  Exploratory; not RC1. By its protocol RR-1 gets a verdict on its replication criterion only, and T1 and RR-1 pooled get an
+  interval and no verdict. Both are in Slot K. RR's A, B, C and D lines are post-RC1 samples. They are reported only in Slot K, never added to Slot G's arm rows or to item 36's supplement rows, and never pooled with either.
+- **Protocol O** (item 48): the frozen-build songs (F) against an optimised build (O), paired completion as its
+  primary, with an O-min arm in which the roles are offered no tools (`--role-tools off`), chosen and recorded before
+  the first O send. O-min against O is labelled "exploratory tools-off pilot on development briefs", is reported with
+  calls per song beside it, and is not pooled with F against O. Production batches are reported as production, never
+  as a comparison.
+- **plan16k** (fixed in research rulings 2026-12-10 §1 and §27 before its first send; the first song under §1 was
+  refused at its dry run with nothing sent): frozen-build songs at a 16000-token plan limit, labelled and never
+  pooled with the 8192-token songs. MIDI lane; not evidence.
+- **P1, P2, P3 and P5** (owner-approved surplus and cost lanes, research rulings 2026-12-10 §80-§87, §89-§92 and §99;
+  deviation items 51, 53 and 55-64; not the earlier pilot P1 of Section 5.8): P1 made songs on key 4 with the optimised build
+  (65bcd68d7 with the p1-stream patch 0a05f7f21; rulings §89-§92). Its cap was 195 USD, later 200 USD (items 51, 53 and 64), and a song was sent only while at least 2 USD was left. The owner
+  raised its token limit partway (2026-12-10, about 17:41 EST), so it is reported as two parts, P1-a and P1-b, never as one rate. P2 extends protocol O (O/O-min pairs, batches 01-03, 75 pairs; key 5; line cap 90.00 USD, item 58, which replaces the two batches and 60 USD first set in rulings §99); it is reported
+  apart from O and never pooled into O's primary (one labelled pooled sensitivity row only, §99). P3 ran RR with more seeds, on key 3 until a credit refusal moved one line to key 5 (cap 60 USD). P5 is a 5 USD cost and API
+  pilot on key 5, a pricing input only, on the optimised build, so its costs may not hold for the frozen build. All
+  four are exploratory production and cost records, not evidence and not RC1; they set no verdict and are never
+  pooled with RC1 or with each other, and never with any study above except one labelled pooled sensitivity row each
+  for P2 (with O, rulings §99) and P3 (with RR-1). Slot K reports per lane intended, attempted, completed
+  and missing songs with reasons, and cost, and for P2 and P3 also the paired estimate; songs not sent after a lane's key refusal are "not run (funds)".
+
+**Slot K. Post-RC1 studies.** The table of these studies, with its notes, is in technical report Section 7.3.
+
+**Owner listening (planned, not held).** This is the plan as written; Slot L below says what became of it. The project owner was to listen blind in one session of at most 60 minutes
+(protocol O amendments O4 and O8; gated on the packet tool, Section 8.3 item 9): 20 frozen-against-optimised pairs of fixed 45 s excerpts, then a 10-excerpt garbage
+screen. Loudness is matched by RMS; integrated loudness is logged as a check only. One recorded seed draws the songs and
+a second sets the side, the order and the blind file codes. The answer key stays outside the listening folder until
+every rating is recorded. It is one listener, not a participant study. It is reported as counts only, in its own table,
+never pooled with metrics, never as a primary outcome and never as general listener evidence or a quality judgement.
+Agreement with metrics is described only.
+
+**Slot L.** No session has been held, so there are no counts. On 2026-12-12 the owner decided to hold none before the 400 USD study;
+a later one is a private check and is not cited.
 
 ---
 
@@ -2141,7 +2200,7 @@ The notes below give the evidence behind some of these items. They are kept from
 - **Not that "compiles" means correct, or that models write valid MGL unaided.** MGL validation is an admission check
   (compare StruSpec's 81.03% compiled and 15.98% correct; Ding 2026); X8's 79 plans with unrealised constructs show
   that accepted is not realised, and its inputs were accepted after up to two repair turns.
-- **Not that roles or tools help, or how models compare.** The registered arms are blocked; later exploratory studies tested only whether the validator accepts more plans with tools (manuscript Section 6.4). X8 contrasts no models.
+- **Not that roles or tools help, or how models compare.** The registered arms are blocked; later exploratory studies tested only whether the validator accepts more plans with tools (Sections 7.3 and 7.4). X8 contrasts no models.
 - **Not that metrics measure quality,** or that Pareto selection picks better pieces (X6, X7, the earlier metric
   study).
 - **Not cross-machine or LLM-level determinism** (X1, X8: one machine).
@@ -2203,7 +2262,7 @@ hypothesis (MG-286). An adversarial review found several of these points after o
 corrections.
 
 The paper does not test the questions that matter most for an LLM-first composition tool: whether plans beat notes,
-whether roles or tools help, and how models compare. Those registered arms are blocked; later exploratory tool studies covered plan acceptance only (manuscript Section 6.4). When they run, replay
+whether roles or tools help, and how models compare. Those registered arms are blocked; later exploratory tool studies covered plan acceptance only (Sections 7.3 and 7.4). When they run, replay
 can remove engine variance from those comparisons on the same build and machine. The compile step after an accepted plan can be re-executed on the same
 build and machine (X1, X8). Pinning and archiving a complete environment is expected to address a leading cause of failed
 re-execution. It is not expected to address data, path or nondeterminism failures (Trisovic et al. 2022; Pimentel et

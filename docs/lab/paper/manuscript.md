@@ -1364,48 +1364,7 @@ phi numerator; Newcombe 1998) is given, it is recomputed from the same counts ou
 recomputation and placed beside the method-8 row; it does not replace it. Bootstrap intervals of shifts, medians, AUC and ICC use the same code as those of means, but their coverage was not checked. With few briefs, percentile intervals can cover less often than they state; this was seen in simulations of regression with as few as ten groups (Sherman and le Cessie 1997, as reported by Cameron et al. 2008). Cost is billed USD from the wire logs, with booked but not
 billed USD beside it.
 
-The list below gives each study's plan. Slot K gives the estimates: T1 and T2 (rulings §205), and since 2026-12-13 also
-T1b, RR-1, P3, protocol O and P2 (rulings §246, §248).
-
-- **T1** (protocol `research-review-audit/midi-lane-studies-protocol.md` Section 2, frozen at 0568fe356 on 2026-12-09
-  with amendments A1 and A2 before the first T1 send; the same file holds T2's protocol, which item 43 cites; T1 has
-  no deviation item): frozen bench, claude-tools at 6 tool
-  iterations against claude-direct-mgl on the tuning prompts. MIDI lane; not evidence. Its first report printed a
-  method-8 interval under the method-10 label; it is re-reported under its true label, method 8, with a method-10
-  interval recomputed from the same counts beside it, as a disclosed correction.
-- **T1b** (items 44 and 50): frozen bench, claude-tools at 6 against 12 tool iterations. MIDI lane; not evidence.
-- **T2** (item 43): the unfrozen reserve build 8555d5e46, a 2 x 2 song design. MIDI lane; not evidence.
-- **RR** (items 45 and 47): a replication supplement on the frozen bench and the RC1 tuning briefs; RR-1 repeats T1.
-  Exploratory; not RC1. By its protocol RR-1 gets a verdict on its replication criterion only, and T1 and RR-1 pooled get an
-  interval and no verdict. Both are in Slot K. RR's A, B, C and D lines are post-RC1 samples. They are reported only in Slot K, never added to Slot G's arm rows or to item 36's supplement rows, and never pooled with either.
-- **Protocol O** (item 48): the frozen-build songs (F) against an optimised build (O), paired completion as its
-  primary, with an O-min arm in which the roles are offered no tools (`--role-tools off`), chosen and recorded before
-  the first O send. O-min against O is labelled "exploratory tools-off pilot on development briefs", is reported with
-  calls per song beside it, and is not pooled with F against O. Production batches are reported as production, never
-  as a comparison.
-- **plan16k** (fixed in research rulings 2026-12-10 §1 and §27 before its first send; the first song under §1 was
-  refused at its dry run with nothing sent): frozen-build songs at a 16000-token plan limit, labelled and never
-  pooled with the 8192-token songs. MIDI lane; not evidence.
-- **P1, P2, P3 and P5** (owner-approved surplus and cost lanes, research rulings 2026-12-10 §80-§87, §89-§92 and §99;
-  deviation items 51, 53 and 55-64; not the earlier pilot P1 of Section 5.8): P1 made songs on key 4 with the optimised build
-  (65bcd68d7 with the p1-stream patch 0a05f7f21; rulings §89-§92). Its cap was 195 USD, later 200 USD (items 51, 53 and 64), and a song was sent only while at least 2 USD was left. The owner
-  raised its token limit partway (2026-12-10, about 17:41 EST), so it is reported as two parts, P1-a and P1-b, never as one rate. P2 extends protocol O (O/O-min pairs, batches 01-03, 75 pairs; key 5; line cap 90.00 USD, item 58, which replaces the two batches and 60 USD first set in rulings §99); it is reported
-  apart from O and never pooled into O's primary (one labelled pooled sensitivity row only, §99). P3 ran RR with more seeds, on key 3 until a credit refusal moved one line to key 5 (cap 60 USD). P5 is a 5 USD cost and API
-  pilot on key 5, a pricing input only, on the optimised build, so its costs may not hold for the frozen build. All
-  four are exploratory production and cost records, not evidence and not RC1; they set no verdict and are never
-  pooled with RC1 or with each other, and never with any study above except one labelled pooled sensitivity row each
-  for P2 (with O, rulings §99) and P3 (with RR-1). Slot K reports per lane intended, attempted, completed
-  and missing songs with reasons, and cost, and for P2 and P3 also the paired estimate; songs not sent after a lane's key refusal are "not run (funds)".
-
-**Slot K. Post-RC1 studies.** The table of these studies, with its notes, is in technical report Section 7.3.
-
-**Owner listening (planned, not held).** This is the plan as written; Slot L below says what became of it. The project owner was to listen blind in one session of at most 60 minutes
-(protocol O amendments O4 and O8; gated on the packet tool, Section 8.3 item 9): 20 frozen-against-optimised pairs of fixed 45 s excerpts, then a 10-excerpt garbage
-screen. Loudness is matched by RMS; integrated loudness is logged as a check only. One recorded seed draws the songs and
-a second sets the side, the order and the blind file codes. The answer key stays outside the listening folder until
-every rating is recorded. It is one listener, not a participant study. It is reported as counts only, in its own table,
-never pooled with metrics, never as a primary outcome and never as general listener evidence or a quality judgement.
-Agreement with metrics is described only.
+The plan of each study (T1, T1b, T2, RR, protocol O, plan16k, P1, P2, P3 and P5) and the plan of the owner's listening session are in technical report Section 7.4. The estimates, Slot K, are in its Section 7.3.
 
 **Slot L.** No session has been held, so there are no counts. On 2026-12-12 the owner decided to hold none before the 400 USD study;
 a later one is a private check and is not cited.
