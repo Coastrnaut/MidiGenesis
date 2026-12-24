@@ -90,7 +90,7 @@ Whoever changes the text of a provider consent learns at once that its number mu
   approved remote server, for an approved server on another computer of the local network and for a server on this computer, and the statement in the window that connects the Claude API.
 - **FR-007**: A stored provider yes without a number, also an imported one, MUST be read as given for text number 1, whatever today's number is.
 - **FR-008**: What is stored today for a provider yes MUST stay byte for byte the same, and today's provider consents MUST keep counting.
-- **FR-009**: No wording of any consent may change.
+- **FR-009**: This feature changes no wording of any consent; a wording changed elsewhere gets a higher number.
 - **FR-010**: The privacy guide MUST say that a changed text asks again also for the AI verbs with the Claude API.
 - **FR-011**: The tests MUST contact no provider.
 
