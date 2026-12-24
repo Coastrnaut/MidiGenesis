@@ -56,12 +56,17 @@ Result<PatternCopy> copyPatternForPlacement(std::string_view text, chart::Dialec
 Result<CommitResult> commitChartEdit(WorkspaceService& service, std::string_view branch, std::string_view newText, const Actor& caller,
                                      std::string reason = "MG Chart edit");
 
+// MG-4378: true for a song whose AI writer is recorded: the notes the AI wrote are protected in it (checkAiChartNotes).
+bool holdsAiNotes(const Composition& song);
+
 // The owner's rule: ok, or ws.service.ai_notes_protected when the change alters, moves or removes a note the AI wrote
-// (motif id "chart:..." in a score with mgchart.writer) and is none of: the person's approval or merge; undo, redo or
+// (motif id "chart:..." in a score with mgchart.writer; every note when that score has no chart text, as after an accepted
+// plan) and is none of: the person's approval or merge; undo, redo or
 // restore; the person's chart edit (the new score keeps chart provenance with a different source hash); an
 // interactive person's manual or lock edit; MG-4447: the agent_patch of the run writer that stores its first song on the
-// person's run's own draft line (`ownRunsFirstSong`, decided by the workspace service).
+// person's run's own draft line (`ownRunsFirstSong`, decided by the workspace service); MG-4378: the plan that the person
+// applied in the studio (`personAccepts`: mgl_compile by an interactive person, the writer's name kept).
 Status checkAiChartNotes(const Composition& base, const Composition& proposed, ChangeKind kind, const Actor& caller,
-                         bool ownRunsFirstSong = false);
+                         bool ownRunsFirstSong = false, bool personAccepts = false);
 
 }  // namespace mg::ws::chartproj

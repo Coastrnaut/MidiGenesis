@@ -111,6 +111,10 @@ struct ContextActionRequest {
     std::string providerProfile = "offline";  // provider: "pp_" + 16 hex
     std::string model;                        // provider: display label (<= 128 bytes)
     bool mock = false;                        // provider: the host's adapter is a scripted mock
+    // MG-4378: set by the studio's window when the person presses its button: the answers are then proposals of this action
+    // and may change notes that an AI wrote. A program that calls the service leaves it out, and the song refuses such an
+    // answer. Not part of the record, the payload or the digest.
+    std::optional<ws::Actor> person{};
 };
 // MG-1581 AC-3: the one request builder of the editor menu and the toolbar (vary: 3 alternatives, otherwise 1; revise
 // offline: transpose up 2 semitones), and the toolbar's target: the first available target in the menu's order
@@ -281,6 +285,7 @@ struct UnfinishedAction {
     std::string branch;
     std::uint64_t seed = 0;
     std::optional<ws::Snapshot> base;
+    std::optional<ws::PersonsStep> step;  // MG-4378: whose proposals the late answers are, as for those stored at once
     std::string refusedText() const;      // where its refused answers are kept, for the window that still holds another answer; "" for none
 };
 

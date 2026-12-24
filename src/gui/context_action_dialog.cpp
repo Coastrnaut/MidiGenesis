@@ -682,7 +682,8 @@ bool ContextActionDialog::storeCandidates(const ContextProviderSeam& seam) {
         const auto ended = qScopeGuard([this] {
             if (asking_) stopAsking();
         });
-        const ContextActionPreview p = *preview_;  // a copy: the window handles events meanwhile
+        ContextActionPreview p = *preview_;  // a copy: the window handles events meanwhile
+        p.request.person = ws::Actor::user();  // MG-4378: the person pressed the button, so the answers are proposals of this action
         return svc.create(branch_.toStdString(), p.request, p.digest, TaskActor::user(), seam, &unfinished_);
     }();
     // An answer that arrived and is nowhere in the song: the window stays open and says so (MG-4443).

@@ -175,6 +175,7 @@ struct VariantWork {
     edit::Steering steering;  // MG-2582: the job's
     std::int64_t remainingRequests = 0;  // provider-backed only
     std::int64_t remainingTokens = -1;   // -1 = no token limit
+    std::optional<ws::Actor> person{};   // MG-4378: as VariantRunOptions::person
 };
 
 struct VariantProduct {
@@ -208,6 +209,9 @@ VariantGenerator nativeVariantGenerator(const NativeVariantOptions& options);
 struct VariantRunOptions {
     bool acknowledgeCharged = false;  // provider-backed: rerun interrupted variants although they may have been charged
     std::function<bool()> cancelled;  // checked before each variant
+    // MG-4378: set by the studio's windows for a job that the person started: its variants are proposals of this job and may
+    // change notes that an AI wrote. Left out by a program.
+    std::optional<ws::Actor> person{};
 };
 
 class VariantJobService {
@@ -226,6 +230,8 @@ public:
     // orch.variant.unknown_job, orch.variant.record, checkAllowed errors, ws.*.
     Result<std::optional<VariantWork>> next(const ws::EventId& job, const TaskActor& actor, const VariantRunOptions& options = {});
     // Checks and stores the outcome of one variant. A storage failure records nothing (the row stays interrupted).
+    // MG-4378: a variant that the song refuses is a result (Refused, with the code and the words); a model's answer is then
+    // also kept as a refused answer (refused_answer.h), so it is neither lost nor asked for again.
     Result<VariantResult> finish(const VariantWork& work, const Result<VariantProduct>& product, std::int64_t elapsedMs);
     // next / generator / finish on the calling thread until nothing is left.
     Result<VariantJobView> run(const ws::EventId& job, const VariantGenerator& generator, const TaskActor& actor,
@@ -248,6 +254,7 @@ private:
     Result<ws::TaskId> taskOfJob(const ws::EventId& job);
     Status append(const ws::TaskId& task, const char* kind, const Json& payload);
     Status writeNotRun(const VariantJobView& job, const std::string& code);
+    Status keepRefusedVariant(const VariantWork& work, const VariantJobSpec& spec, const VariantProduct& product, const Error& why);
     ws::WorkspaceService* song_;
     SessionService* sessions_;
     ws::IdGenerator* ids_;

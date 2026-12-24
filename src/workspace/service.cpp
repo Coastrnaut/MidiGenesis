@@ -157,6 +157,15 @@ Result<std::string> runMarkOf(StoreReader& rd, const BranchRecord& b) {
     return std::string();
 }
 
+// MG-4447: only the person's own run marks a line; a script, an agent, the system or a file import never does.
+Status checkRunMark(const Actor& caller, const std::string& runId) {
+    if (caller.kind != ActorKind::User || caller.nonInteractive || caller.fileImport)
+        return Status::fail("ws.service.not_permitted", "only the person's run in the studio makes its own draft line");
+    if (runId.empty() || runId.size() > 64 || hasControl(runId))
+        return Status::fail("ws.service.own_run", "a run id is 1..64 bytes without control characters");
+    return okStatus();
+}
+
 Result<UndoHistory> historyOf(StoreReader& rd, const RevisionId& id) {
     using R = Result<UndoHistory>;
     auto rec = commitRecord(rd, id);
@@ -713,7 +722,7 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
         if (!marked.ok()) return marked.error();
         ownRunsFirstSong = marked.value() == *req.ownRun;
     }
-    if (auto st = chartproj::checkAiChartNotes(base->score, req.proposed.score, req.kind, caller, ownRunsFirstSong); !st.ok()) return st.error();
+    if (auto st = chartproj::checkAiChartNotes(base->score, req.proposed.score, req.kind, caller, ownRunsFirstSong, req.personAccepts); !st.ok()) return st.error();
     std::vector<RevisionRecord> parents;
     for (const auto& p : req.mergeParents) {
         if (p == head->id) return R::fail("ws.service.merge", "the branch head is already the first parent");
@@ -1015,11 +1024,7 @@ Result<BranchRecord> WorkspaceService::createBranchFromVersion(std::string name,
 }
 
 Result<BranchRecord> WorkspaceService::createRunBranch(std::string name, std::string_view from, std::string runId, const Actor& caller) {
-    // MG-4447: only the person's own run marks a line; a script, an agent, the system or a file import never does.
-    if (caller.kind != ActorKind::User || caller.nonInteractive || caller.fileImport)
-        return Result<BranchRecord>::fail("ws.service.not_permitted", "only the person's run in the studio makes its own draft line");
-    if (runId.empty() || runId.size() > 64 || hasControl(runId))
-        return Result<BranchRecord>::fail("ws.service.own_run", "a run id is 1..64 bytes without control characters");
+    if (auto s = checkRunMark(caller, runId); !s.ok()) return s.error();
     return branchAt(std::move(name), BranchKind::Draft, from, std::nullopt, caller, runId);
 }
 
@@ -1044,8 +1049,13 @@ Result<BranchRecord> WorkspaceService::branchAt(std::string name, BranchKind kin
 // MG-4109: a new draft branch and its first version in one transaction, so a refused or failed version leaves no branch and
 // no branch.created event behind, and no reader sees the branch without the version.
 Result<CommitResult> WorkspaceService::commitOnNewBranch(std::string name, BranchKind kind, std::string_view from, ChangeRequest request,
-                                                         const Actor& caller) {
+                                                         const Actor& caller, const std::optional<PersonsStep>& step) {
     using R = Result<CommitResult>;
+    if (step) {  // MG-4378: the line is the person's, its first version the agent's
+        if (kind != BranchKind::Draft) return R::fail("ws.service.kind", "a proposal has a draft line");
+        if (auto s = checkRunMark(step->person, step->id); !s.ok()) return s.error();
+        request.ownRun = step->id;
+    }
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
     auto tx = store_->write();
     if (!tx.ok()) {
@@ -1053,7 +1063,7 @@ Result<CommitResult> WorkspaceService::commitOnNewBranch(std::string name, Branc
         return tx.error();
     }
     auto& w = *tx.value();
-    auto rec = writeBranch(w, std::move(name), kind, from, std::nullopt, caller);
+    auto rec = writeBranch(w, std::move(name), kind, from, std::nullopt, step ? step->person : caller, step ? step->id : std::string());
     if (!rec.ok()) return rec.error();
     request.branch = rec->name;
     auto c = writeCommit(w, request, caller);

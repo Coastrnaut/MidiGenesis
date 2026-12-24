@@ -263,8 +263,13 @@ Result<CommitResult> commitChartEdit(WorkspaceService& service, std::string_view
     return service.commit(req, caller);
 }
 
-Status checkAiChartNotes(const Composition& base, const Composition& proposed, ChangeKind kind, const Actor& caller, bool ownRunsFirstSong) {
-    if (!base.metadata.count(kWriterKey)) return okStatus();
+bool holdsAiNotes(const Composition& song) { return song.metadata.count(kWriterKey) > 0; }
+
+Status checkAiChartNotes(const Composition& base, const Composition& proposed, ChangeKind kind, const Actor& caller, bool ownRunsFirstSong,
+                         bool personAccepts) {
+    if (!holdsAiNotes(base)) return okStatus();
+    // MG-4378: after an accepted plan the song names its writer but has no chart text, so no note names a chart line.
+    const bool chartLines = base.metadata.count(kSourceKey) > 0;
     std::map<StableId, std::pair<StableId, const Note*>> next;  // note id -> (track id, note)
     for (const auto& t : proposed.tracks)
         for (const auto& n : t.notes) next[n.id] = {t.id, &n};
@@ -272,14 +277,15 @@ Status checkAiChartNotes(const Composition& base, const Composition& proposed, C
     std::string first;
     for (const auto& t : base.tracks)
         for (const auto& n : t.notes) {
-            if (n.motifId.rfind("chart:", 0) != 0) continue;
+            const bool ofChart = n.motifId.rfind("chart:", 0) == 0;
+            if (chartLines && !ofChart) continue;
             ++aiNotes;
             auto it = next.find(n.id);
             const Note* q = it == next.end() ? nullptr : it->second.second;
             const bool same = q && it->second.first == t.id && q->start == n.start && q->duration == n.duration && q->pitch == n.pitch &&
                               q->velocity == n.velocity && q->motifId == n.motifId;  // a note moved to another track is altered
             if (same) continue;
-            if (altered++ == 0) first = n.motifId.substr(6);
+            if (altered++ == 0) first = ofChart ? n.motifId.substr(6) : "note " + std::to_string(n.id);
         }
     // Removing or changing the writer provenance would leave the notes unprotected for the next change: it alters them all.
     const auto keptWriter = proposed.metadata.find(kWriterKey);
@@ -299,6 +305,10 @@ Status checkAiChartNotes(const Composition& base, const Composition& proposed, C
         (oldSha == base.metadata.end() || oldSha->second != newSha->second))
         return okStatus();  // the person's chart edit: re-expanded edited text, provenance kept
     if (person && !caller.nonInteractive && (kind == ChangeKind::ManualEdit || kind == ChangeKind::LockChange)) return okStatus();
+    // MG-4378: the person pressed Apply MGL plan. The writer's name stays, so the notes are protected again afterwards.
+    if (personAccepts && person && !caller.nonInteractive && !caller.fileImport && kind == ChangeKind::MglCompile && keep != proposed.metadata.end() &&
+        keep->second == base.metadata.at(kWriterKey))
+        return okStatus();
     // MG-4447: the run's own draft line is the proposal for the person to accept; the main line changes only at Apply.
     if (ownRunsFirstSong && kind == ChangeKind::AgentPatch && caller.kind == ActorKind::Agent) return okStatus();
     return Status::fail(kProtectedCode, "change would overwrite " + std::to_string(altered) + " AI-written note(s) (first: " + first +

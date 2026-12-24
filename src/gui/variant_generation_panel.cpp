@@ -701,6 +701,7 @@ void VariantGenerationPanel::startRun(const mg::ws::EventId& job) {
 void VariantGenerationPanel::step() {
     mg::orch::VariantRunOptions o;
     o.acknowledgeCharged = acknowledge_->isChecked();
+    o.person = mg::ws::Actor::user();  // MG-4378: the person started this job here, so its variants are proposals
     const bool cancelNow = cancelRequested_;
     o.cancelled = [cancelNow] { return cancelNow; };
     auto w = jobs_.next(*running_, mg::orch::TaskActor::user(), o);

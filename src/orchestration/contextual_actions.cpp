@@ -749,6 +749,8 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
     std::int64_t tokens = 0;
     bool tokensKnown = true;
     const IngestScope scope = scopeFor(p.target, p.role);
+    std::optional<ws::PersonsStep> step;  // MG-4378: the answers are proposals of this action, when a person started it
+    if (req.person) step = ws::PersonsStep{*req.person, actionId};
     auto keep = [&](const std::string& hash) {
         if (std::find(stored.begin(), stored.end(), hash) == stored.end()) stored.push_back(hash);
     };
@@ -762,7 +764,9 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
         spec.steering = req.steering;
         auto job = jobs.request(spec, actor);
         if (!job.ok()) return job.error();
-        auto ran = jobs.run(job.value().id, nativeVariantGenerator(), actor);
+        VariantRunOptions run;
+        run.person = req.person;  // MG-4378
+        auto ran = jobs.run(job.value().id, nativeVariantGenerator(), actor, run);
         if (!ran.ok()) return ran.error();
         for (const auto& row : ran.value().rows) {
             if (!row.result) continue;
@@ -785,9 +789,15 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
             } else {
                 CandidateStoreOptions o;
                 o.requireTaskRow = true;
+                o.step = step;
                 auto c = storeIngestedCandidate(*song_, *ids_, tid, CandidateProvenance{p.role, "offline", "native", false}, snap.value(), accepted, now(), o);
-                if (!c.ok()) return c.error();
-                keep(c.value().recordHash);
+                if (c.ok()) {
+                    keep(c.value().recordHash);
+                } else {
+                    if (isStoringTrouble(c.error())) return c.error();
+                    code = c.error().code;  // MG-4378: the song refused it; the same edit can be made again for nothing
+                    reason = c.error().message;
+                }
             }
         }
     } else {
@@ -846,11 +856,16 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
             const CandidateProvenance from = withServedModel({p.role, req.providerProfile, req.model, req.mock}, served);
             CandidateStoreOptions o;
             o.requireTaskRow = true;
+            o.step = step;
             if (!storeError) {
                 auto stored1 = storeIngestedCandidate(*song_, *ids_, tid, from, snap.value(), r, now(), o);
                 if (stored1.ok()) {
                     keep(stored1.value().recordHash);
                     return okStatus();
+                }
+                if (!isStoringTrouble(stored1.error())) {  // MG-4378: refused by the song: answered and paid for, so it is kept
+                    if (code.empty()) code = stored1.error().code;
+                    return keepRefused(describeRefusedAnswer(base, answer, {IngestIssue{stored1.error().code, "", stored1.error().message}}), served, rr.dump(2));
                 }
                 storeError = stored1.error();
             }
@@ -952,6 +967,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
     end.branch = branch;
     end.seed = req.seed;
     end.base = std::move(snap).take();
+    end.step = step;
     const bool handOver = unfinished && !waiting.empty();  // MG-4448
     if (handOver) end.unstored = std::move(waiting);
     if (handOver && stored.empty()) {
@@ -1053,6 +1069,7 @@ Status ContextActionService::storeLate(UnfinishedAction& a, const UnstoredAnswer
     if (auto s = openTaskFor(a); !s.ok()) return s;
     CandidateStoreOptions o;
     o.requireTaskRow = true;
+    o.step = a.step;  // MG-4378
     auto stored = storeIngestedCandidate(*song_, *ids_, a.task, answer.provenance, *a.base, answer.accepted, now(), o);
     if (!stored.ok()) return stored.error();
     const std::string& hash = stored.value().recordHash;
