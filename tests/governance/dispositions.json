@@ -4105,8 +4105,8 @@
         "ci"
       ],
       "mutation_group": "governance.r8_python_census_selftest",
-      "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+      "disposition": "retire-candidate",
+      "reason": "not run since 2026-12-15: retired on purpose by commit cf1b87619f (historical checks), nothing replaced it; its planted cases run in the gate again (MG-1083, 2026-12-24)"
     },
     {
       "test": "governance.r8_python_census_selftest",
@@ -5116,8 +5116,8 @@
         "label:governance"
       ],
       "mutation_group": "16 planted cases in tests/governance/repo_structure/test_audit/ (missing and duplicate pair, duplicate id, empty column, unsigned, bad disposition and sign-off, missing dispositions row, unknown tier id)",
-      "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+      "disposition": "retire-candidate",
+      "reason": "not run since 2026-12-15: retired on purpose by commit cf1b87619f (historical checks), nothing replaced it; its planted cases run in the gate again (MG-1163, 2026-12-24)"
     },
     {
       "test": "governance.test_audit_selftest",
