@@ -325,7 +325,7 @@ oitem = "ENGINE" Identifier | "THEME" name | "DENSITY" number | "VARIATION" numb
   notes that are not in the new key (`lint.theme.key_mismatch`). Engine tracks already follow the key; plans without a modulation are
   unchanged.
 - `FOLLOW HARMONY [name [SNAP|TRANSPOSE|RELATIVE]]` on a theme track bends the theme to the chords (SNAP moves strong-beat
-  notes to chord tones, TRANSPOSE moves the theme with each chord root; RELATIVE (MG-2592) reads the theme against the
+  notes to chord tones, TRANSPOSE moves the theme with each chord root; `RELATIVE` (MG-2592) reads the theme against the
   key's tonic triad and its diatonic seventh and keeps each such note's role in the sounding chord, so C E G over A major
   is A C# E, while other notes keep their scale steps, or chromatic semitones, from the preceding role note). `FOLLOW TRACK t`, and FOLLOW HARMONY on an
   engine track that names another harmony than its sections play or a mode, change no note and warn `mgl.compile.no_effect` (MG-1401).
@@ -335,8 +335,8 @@ oitem = "ENGINE" Identifier | "THEME" name | "DENSITY" number | "VARIATION" numb
   variation or parameters in one section, or silences it with `MUTE`. `ANCHOR` (repeatable, MG-3812) fixes a note of the section,
   counted from its first bar; a melody is made around the anchors instead of the engine or theme
   ([Anchor notes](README.md#anchor-notes-mg-3812)). `IN` and `PARAM` are repeatable; every other item may appear once.
-  The override `THEME name` may be followed by transform words as in a phrase item (MG-2370): `IN CHORUS { THEME MAIN
-  TRANSPOSE 5 }` plays MAIN five semitones up in CHORUS only. The motif keeps its identity, and MGL JSON writes the list as
+  The override `THEME name` may be followed by transform words as in a phrase item (MG-2370):
+  `IN CHORUS { THEME MAIN TRANSPOSE 5 }` plays `MAIN` five semitones up in `CHORUS` only. The motif keeps its identity, and MGL JSON writes the list as
   `theme_transforms` (only with `theme`).
 
 ```mgl

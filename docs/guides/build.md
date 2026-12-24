@@ -413,7 +413,7 @@ test steps through the runner too, without a token. While a gate runs, agents ge
 Build trees of finished or idle work folders take most of the disk space. One command lists them, each with its size and
 the reason, and changes nothing:
 
-```powershell
+```powershell host=windows
 cmake -DACTION=builds -P cmake/agent_slot.cmake                # what would go and what stays
 cmake -DACTION=builds -DDELETE=ON -P cmake/agent_slot.cmake    # remove the trees marked "would go"
 ```

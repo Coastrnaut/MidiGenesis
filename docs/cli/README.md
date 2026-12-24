@@ -3827,7 +3827,8 @@ still report. `--voice-separation sep/1` reads each part that plays several note
 `--audition` adds `cadence_audition` to the cadence family: one row per phrase end with the subtype each mode found,
 whether they agree, the reason they differ (checked in this order: the realised span was unlabelled, had low coverage or
 an unknown chord, the keys differ, there is no chord map, one mode did not apply, or the classification differs), the
-coverage of the two realised spans and whether each cadence closes (PAC, IAC and PC closed; HC and DC open). These
+coverage of the two realised spans and whether each cadence closes: the perfect (`PAC`), imperfect (`IAC`) and plagal (`PC`)
+cadence do, the half (`HC`) and deceptive cadence (`DC`) stay open. These
 options without `cad.type`, or `--preprocessing` without version 2, are refused with `studio.usage.cadence_options`
 (exit 2), an unknown value with `studio.usage.params` (exit 2). Without them the output is unchanged.
 

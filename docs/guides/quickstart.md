@@ -199,7 +199,7 @@ midigenesis 0.1.0
 
 ```console mg-verify host=windows,linux,macos
 $ midigenesis generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out ref.mid --project ref.mgproj
-wrote ref.mid bars=160 tracks=7 notes=6970 seconds=300 engine=algorithmic
+wrote ref.mid bars=160 tracks=7 notes=6964 seconds=300 engine=algorithmic
 ```
 
 - `--preset` picks one of the <!--count:presets-->59 genre profiles (`midigenesis presets` lists them; see the
@@ -216,7 +216,7 @@ $ midigenesis generate --prompt "calm ambient piece at 70 bpm in C major, 1 minu
 prompt key: C major (stated "in C major")
 prompt tempo: 70 BPM (stated "70 bpm")
 prompt preset: ambient (matched "ambient")
-wrote prompt.mid bars=18 tracks=5 notes=145 seconds=61.7143 engine=algorithmic
+wrote prompt.mid bars=18 tracks=5 notes=133 seconds=61.7143 engine=algorithmic
 ```
 
 ### Validate, analyze, render
@@ -558,7 +558,7 @@ midigenesis 0.1.0
 
 ```console mg-verify host=windows,linux,macos
 $ midigenesis generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out ref.mid --project ref.mgproj
-wrote ref.mid bars=160 tracks=7 notes=6970 seconds=300 engine=algorithmic
+wrote ref.mid bars=160 tracks=7 notes=6964 seconds=300 engine=algorithmic
 ```
 
 - `--preset` picks one of the <!--count:presets-->59 genre profiles (`midigenesis presets` lists them; see the
@@ -578,7 +578,7 @@ $ midigenesis generate --prompt "calm ambient piece at 70 bpm in C major, 1 minu
 prompt key: C major (stated "in C major")
 prompt tempo: 70 BPM (stated "70 bpm")
 prompt preset: ambient (matched "ambient")
-wrote prompt.mid bars=18 tracks=5 notes=145 seconds=61.7143 engine=algorithmic
+wrote prompt.mid bars=18 tracks=5 notes=133 seconds=61.7143 engine=algorithmic
 ```
 
 #### 2. Validate, analyze, render

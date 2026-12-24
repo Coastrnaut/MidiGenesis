@@ -29,7 +29,7 @@ your own subscription, that separate program makes its own connection to Anthrop
 - **Engines.** <!--count:strategies-->299 catalog strategies and <!--count:presets-->59 genre profiles
   ([engines guide](docs/guides/engines.md)).
 - **MGL.** A plan language with validator, formatter, compiler and decompiler ([MGL reference](docs/mgl/README.md));
-  MGL 1 has <!--count:mgl-constructs-->159 constructs.
+  MGL 1 has <!--count:mgl-constructs-->162 constructs.
 - **Evaluation.** <!--count:metrics-->153 explained metrics, ranking and evolutionary refinement.
 - **Studio.** Song workspaces with versions, branches and crash recovery, a multi-track piano roll, and an AI composer
   with guided, collaborative and autonomous modes that asks before any change to the accepted song
@@ -81,7 +81,7 @@ runs these commands against every build, so the output shown is what you should 
 
 ```console mg-verify host=windows,linux,macos
 $ midigenesis generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out song.mid --project song.mgproj
-wrote song.mid bars=160 tracks=7 notes=6970 seconds=300 engine=algorithmic
+wrote song.mid bars=160 tracks=7 notes=6964 seconds=300 engine=algorithmic
 $ midigenesis validate song.mid
 ...
 $ midigenesis export song.mgproj --dir out --name MySong
