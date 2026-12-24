@@ -14,6 +14,12 @@ target_link_libraries(shell_switcher_check PRIVATE mg_core)
 mg_apply_flags(shell_switcher_check)
 add_test(NAME core.shell_switcher COMMAND mg_core_tests shell_switcher_check)
 set_tests_properties(core.shell_switcher PROPERTIES PASS_REGULAR_EXPRESSION "shell_switcher_check: OK" TIMEOUT 300)
+# MG-2483 (R8-210): a damaged saved workspace or level with no open song yet; the song opens afterwards (Qt-free).
+mg_test_program(mg_core_tests shell_switcher_pending_check core_standalone/shell_switcher_pending_check.cpp)
+target_link_libraries(shell_switcher_pending_check PRIVATE mg_core)
+mg_apply_flags(shell_switcher_pending_check)
+add_test(NAME backlog.r8_210.ac01_corrupt_preference_pending_project COMMAND mg_core_tests shell_switcher_pending_check)
+set_tests_properties(backlog.r8_210.ac01_corrupt_preference_pending_project PROPERTIES PASS_REGULAR_EXPRESSION "shell_switcher_pending_check: OK" TIMEOUT 300)
 
 # MG-2211: back and forward view history (visited places, limit, drift, clear).
 mg_test_program(mg_core_tests view_history_check core_standalone/view_history_check.cpp)
