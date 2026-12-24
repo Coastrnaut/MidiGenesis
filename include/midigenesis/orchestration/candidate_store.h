@@ -132,6 +132,16 @@ Result<StoredCandidate> storeEditedCandidate(ws::WorkspaceService& service, ws::
                                              std::string_view originalRecordHash, const Composition& edited, ws::UtcTime at);
 // The task's candidates in storage order (oldest first), records hash-verified.
 Result<std::vector<StoredCandidate>> listCandidates(ws::WorkspaceService& service, const ws::TaskId& task);
+// MG-2524: the same records one by one, so one unreadable record does not hide the others. Each entry names the record
+// hash its candidate event points to ("" when the event itself is malformed) and holds the verified candidate or the
+// error that reading it gave (cand.record, cand.integrity, ws.blob.*). Errors of the whole call: reading the store or
+// its events (ws.store.*).
+struct CandidateRead {
+    std::string recordHash;
+    std::optional<StoredCandidate> candidate;
+    std::optional<Error> error;
+};
+Result<std::vector<CandidateRead>> listCandidatesEach(ws::WorkspaceService& service, const ws::TaskId& task);
 // Record, patch (blob hash and result hash) and candidate version, all verified. Errors: cand.integrity, cand.record,
 // ws.blob.*, ws.workbench.hash, ws.service.*.
 Result<LoadedCandidate> loadCandidate(ws::WorkspaceService& service, std::string_view recordHash);

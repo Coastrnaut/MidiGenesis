@@ -40,8 +40,14 @@ struct TaskBudgetView {
     std::string text() const;  // "calls 1 of 2 allowed; reserved 0.002 USD; usage: 120 in / 300 out tokens (1 attempt), 1 attempt unknown"
 };
 
+// MG-2524: a stored result whose record could not be read: the reason code and the record it names.
+struct TaskResultUnreadable {
+    std::string code, record;
+};
+
 struct TaskLastResult {
     bool present = false;
+    std::optional<TaskResultUnreadable> unreadable;  // MG-2524: set when this stored result could not be read
     std::string recordHash, candidateRevision, candidateBranch;
     std::size_t added = 0, removed = 0, modified = 0;
     std::string provenance;  // "offline algorithmic (no model)" | "mock provider (protocol test, not a real model)" | "model <label> via <profile>" | "provider <profile>, model not recorded"
@@ -50,7 +56,7 @@ struct TaskLastResult {
     std::string decision;                // the person's newest patch decision (MG-473 handoff view), "" when not read
     std::string badge;                   // MG-471 provenance badge text of this candidate (last result only), "" when not read
     ws::UtcTime at;
-    std::string text() const;
+    std::string text() const;  // MG-2524: "unreadable (<code>) <record>" for an unreadable result
 };
 
 struct TaskCard {
@@ -97,7 +103,26 @@ struct TaskCardSet {
 };
 // Loads the session, each task's attempts (journal and provider ledger links) and candidates, one snapshot at a time.
 // Errors: orch.session.not_found, orch.session.corrupt, cand.*, ws.store.*.
+// MG-2524: a task whose stored candidates cannot all be read keeps its card: every readable result as before, one
+// unreadable result per record that could not be read (stored order), and the last result marked unreadable when the
+// newest record is one of them. Cards whose records read correctly are byte-identical to MG-468's.
 Result<TaskCardSet> roleTaskCardsFor(ws::WorkspaceService& service, const ws::SessionId& session,
                                      const ai::ProviderProfileRegistry* profiles = nullptr);
+
+// MG-2524: the task screen's grouped view. Groups in song order: "Whole song" first, then the song's sections by start
+// bar ("<label>, bars <a>-<b>", 1-based inclusive), then "Other regions"; a task goes to the section in which its region
+// starts; cards in queue order inside a group; a group counts its tasks and the done ones (state succeeded); empty
+// groups are left out. Computed when shown: nothing is stored.
+struct TaskCardGroup {
+    std::string heading;
+    std::vector<const TaskCard*> cards;
+    std::size_t done = 0;
+};
+struct TaskCardGroups {
+    std::vector<TaskCardGroup> groups;
+    // "<heading> (<n> task(s), <d> done)" then "  <card title>" per card; "No tasks in this session" when empty.
+    std::string text() const;
+};
+TaskCardGroups groupTaskCards(const TaskCardSet& set, const std::vector<Section>& sections);
 
 }  // namespace mg::orch

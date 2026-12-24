@@ -76,6 +76,7 @@ std::string TaskBudgetView::text() const {
 
 std::string TaskLastResult::text() const {
     if (!present) return "no stored result yet";
+    if (unreadable) return "unreadable (" + unreadable->code + ") " + unreadable->record;  // MG-2524
     return "candidate " + candidateRevision + " on " + candidateBranch + ": +" + std::to_string(added) + " -" + std::to_string(removed) +
            " ~" + std::to_string(modified) + " notes; " + provenance + (badge.empty() ? std::string() : "; authorship: " + badge) +
            (decision.empty() ? std::string() : "; decision: " + decision) +
@@ -212,6 +213,51 @@ std::string TaskCardSet::text() const {
     return s;
 }
 
+std::string TaskCardGroups::text() const {
+    if (groups.empty()) return "No tasks in this session";
+    std::string s;
+    for (const auto& g : groups) {
+        s += g.heading + " (" + plural(g.cards.size(), "task") + ", " + std::to_string(g.done) + " done)\n";
+        for (const TaskCard* c : g.cards) s += "  " + c->title() + "\n";
+    }
+    return s;
+}
+
+TaskCardGroups groupTaskCards(const TaskCardSet& set, const std::vector<Section>& sections) {
+    // Song order: sections by start bar (stable for equal starts).
+    std::vector<std::size_t> order(sections.size());
+    for (std::size_t i = 0; i < order.size(); ++i) order[i] = i;
+    std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return sections[a].startBar < sections[b].startBar; });
+    TaskCardGroup whole{"Whole song", {}, 0}, other{"Other regions", {}, 0};
+    std::vector<TaskCardGroup> bySection(order.size());
+    for (std::size_t k = 0; k < order.size(); ++k) {
+        const Section& sec = sections[order[k]];
+        bySection[k].heading = sec.label + ", bars " + std::to_string(sec.startBar + 1) + "-" + std::to_string(sec.startBar + sec.bars);
+    }
+    for (const auto& c : set.cards) {
+        TaskCardGroup* g = &other;
+        if (c.regionScope.song) {
+            g = &whole;
+        } else {
+            for (std::size_t k = 0; k < order.size(); ++k) {
+                const Section& sec = sections[order[k]];
+                if (c.regionScope.fromBar >= sec.startBar + 1 && c.regionScope.fromBar <= sec.startBar + sec.bars) {
+                    g = &bySection[k];
+                    break;
+                }
+            }
+        }
+        g->cards.push_back(&c);
+        if (c.state == TaskState::Succeeded) ++g->done;
+    }
+    TaskCardGroups out;
+    if (!whole.cards.empty()) out.groups.push_back(std::move(whole));
+    for (auto& g : bySection)
+        if (!g.cards.empty()) out.groups.push_back(std::move(g));
+    if (!other.cards.empty()) out.groups.push_back(std::move(other));
+    return out;
+}
+
 Result<TaskCardSet> roleTaskCardsFor(ws::WorkspaceService& service, const ws::SessionId& session, const ai::ProviderProfileRegistry* profiles) {
     TaskCardSet set;
     set.session = session;
@@ -245,10 +291,38 @@ Result<TaskCardSet> roleTaskCardsFor(ws::WorkspaceService& service, const ws::Se
         }
     }  // reader released before the candidate reads (an adapter allows one open transaction)
     for (const auto& t : view.tasks) {
-        auto cands = listCandidates(service, t.record.id);
-        if (!cands.ok()) return cands.error();
         const auto it = attemptsByTask.find(t.record.id.str());
         static const std::vector<TaskAttemptView> none;
+        auto cands = listCandidates(service, t.record.id);
+        if (!cands.ok()) {
+            // MG-2524: one task's unreadable candidate record stays on that task's card. Readable results as before, one
+            // unreadable result per record that failed (stored order); the last result is the newest record's.
+            auto each = listCandidatesEach(service, t.record.id);
+            if (!each.ok()) return each.error();
+            std::vector<StoredCandidate> readable;
+            for (const auto& r : each.value())
+                if (r.candidate) readable.push_back(*r.candidate);
+            TaskCard card = buildTaskCard(t, it == attemptsByTask.end() ? none : it->second, readable, profiles);
+            std::vector<TaskLastResult> results;
+            std::size_t next = 0;
+            for (const auto& r : each.value()) {
+                if (r.candidate && next < card.results.size()) {
+                    results.push_back(card.results[next++]);
+                    continue;
+                }
+                TaskLastResult u;
+                u.present = true;
+                u.recordHash = r.recordHash;
+                u.provenance = "result unreadable";
+                u.unreadable = TaskResultUnreadable{r.error ? r.error->code : std::string("cand.record"), r.recordHash};
+                results.push_back(std::move(u));
+            }
+            card.results = std::move(results);
+            if (!card.results.empty()) card.lastResult = card.results.back();
+            if (auto cur = currencyOf.find(t.record.id.str()); cur != currencyOf.end()) card.budget.currency = cur->second;
+            set.cards.push_back(std::move(card));
+            continue;
+        }
         TaskCard card = buildTaskCard(t, it == attemptsByTask.end() ? none : it->second, cands.value(), profiles);
         if (auto cur = currencyOf.find(t.record.id.str()); cur != currencyOf.end()) card.budget.currency = cur->second;
         set.cards.push_back(std::move(card));
@@ -270,7 +344,7 @@ Result<TaskCardSet> roleTaskCardsFor(ws::WorkspaceService& service, const ws::Se
     }
     // MG-471: the authorship badge of each last result, from the shared proposal-detail provenance.
     for (auto& c : set.cards) {
-        if (!c.lastResult.present) continue;
+        if (!c.lastResult.present || c.lastResult.unreadable) continue;  // MG-2524: an unreadable record has no badge
         auto b = candidateBadge(service, c.lastResult.recordHash);
         if (!b.ok()) return b.error();
         c.lastResult.badge = b.value().text();
