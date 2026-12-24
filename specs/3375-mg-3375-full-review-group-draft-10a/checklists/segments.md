@@ -8,33 +8,33 @@
 
 ## Segment rules
 
-- [ ] CHK001 Are the cut points of a note and the chord sounding over each part defined, and tied to MG-2039's rules? [Clarity, Spec §FR-001, Assumptions]
-- [ ] CHK002 Are all segment fields named with their null rules and the order of the list? [Completeness, Spec §FR-001, data-model, Clarifications Q5]
-- [ ] CHK003 Is the treatment of abutting same-pitch notes and zero-length notes stated? [Edge Case, Clarifications Q1, Edge Cases]
-- [ ] CHK004 Is the chord-tone rule's dependence on planned tensions stated so the fixtures' verdicts are fixed? [Clarity, Gap]
+- [x] CHK001 Are the cut points of a note and the chord sounding over each part defined, and tied to MG-2039's rules? [Clarity, Spec §FR-001, Assumptions] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-001 (spec.md:111) and spec.md:142-143
+- [x] CHK002 Are all segment fields named with their null rules and the order of the list? [Completeness, Spec §FR-001, data-model, Clarifications Q5] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-001 (spec.md:111), data-model.md, spec.md:47
+- [x] CHK003 Is the treatment of abutting same-pitch notes and zero-length notes stated? [Edge Case, Clarifications Q1, Edge Cases] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): spec.md:25-26 and :96
+- [x] CHK004 Is the chord-tone rule's dependence on planned tensions stated so the fixtures' verdicts are fixed? [Clarity, Gap] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): spec.md:142-143: the fixtures declare no tensions
 
 ## Count and duration
 
 - [ ] CHK005 Are the count share and the duration share defined with their denominators and null cases? [Clarity, Spec §FR-002, Clarifications Q2]
-- [ ] CHK006 Is it stated that the segments add up to the existing totals? [Consistency, Spec §FR-003]
+- [x] CHK006 Is it stated that the segments add up to the existing totals? [Consistency, Spec §FR-003] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-003 (spec.md:118), SC-004 (spec.md:138)
 
 ## Unchanged outputs
 
-- [ ] CHK007 Is byte identity without the flag stated for both the CLI and MCP, and are the protected fixtures named? [Completeness, Spec §FR-004, SC-003]
-- [ ] CHK008 Is it stated that the onset values, the 0.5 line and E29 do not change, and that no metric row is added? [Consistency, Spec §FR-004, §FR-006]
+- [x] CHK007 Is byte identity without the flag stated for both the CLI and MCP, and are the protected fixtures named? [Completeness, Spec §FR-004, SC-003] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-004 (spec.md:120), SC-003 (tests/fixtures/r6_adherence)
+- [x] CHK008 Is it stated that the onset values, the 0.5 line and E29 do not change, and that no metric row is added? [Consistency, Spec §FR-004, §FR-006] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-004 (spec.md:120), FR-006 (spec.md:124)
 
 ## Coverage
 
-- [ ] CHK009 Are the uncovered and no-chord-map cases defined for both segments and the count share? [Edge Case, US1 scenario 2, Edge Cases]
-- [ ] CHK010 Is MCP parity defined (input name, default, where the keys go)? [Consistency, Spec §FR-005, contract]
-- [ ] CHK011 Is the text output defined? [Completeness, Clarifications Q4, contract]
-- [ ] CHK012 Is the size of the output addressed for long songs? [Edge Case, Edge Cases]
+- [x] CHK009 Are the uncovered and no-chord-map cases defined for both segments and the count share? [Edge Case, US1 scenario 2, Edge Cases] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): US1/AC2, edges spec.md:98,101-102
+- [x] CHK010 Is MCP parity defined (input name, default, where the keys go)? [Consistency, Spec §FR-005, contract] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-005 (spec.md:122) and the contract
+- [x] CHK011 Is the text output defined? [Completeness, Clarifications Q4, contract] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): spec.md:30-31,37-39 and the contract
+- [x] CHK012 Is the size of the output addressed for long songs? [Edge Case, Edge Cases] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): edge spec.md:103-104
 
 ## Fixtures and traceability
 
-- [ ] CHK013 Are the held-E and count fixtures exact enough to give one expected answer? [Measurability, US1, US2]
-- [ ] CHK014 Are the three planted faults named with the observable that catches each? [Measurability, plan Tests]
-- [ ] CHK015 Is each source ask traced, and is what already exists on main stated with file and test? [Traceability, AC table, What exists on main]
+- [x] CHK013 Are the held-E and count fixtures exact enough to give one expected answer? [Measurability, US1, US2] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): US1 (spec.md:67-70) and US2 (:84-85) give one answer each
+- [x] CHK014 Are the three planted faults named with the observable that catches each? [Measurability, plan Tests] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): plan Tests: three faults, each with the value that gives it away
+- [x] CHK015 Is each source ask traced, and is what already exists on main stated with file and test? [Traceability, AC table, What exists on main] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): table spec.md:51-56; spec.md:12-17 name file and test
 
 ## Notes
 
