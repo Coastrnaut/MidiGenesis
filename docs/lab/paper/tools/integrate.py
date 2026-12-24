@@ -10,7 +10,9 @@ usage, from docs/lab/paper:
   python -I tools/integrate.py --accept-lost            build them even if a link that counted before does not count now;
                                                         without this option such a build stops and writes nothing
   python -I tools/integrate.py --check-papers [LEDGER]  write nothing; say where a paper calls an item open that a ledger
-                                                        records as done, or the other way round (exit 1 if there is any)
+                                                        records as done, or the other way round; also list screening rows
+                                                        of the opposing case that call an evidence work irrelevant (exit 1
+                                                        if there is any)
 
 pages built, all in docs/lab/paper:
   evidence-register.json, claim-evidence-matrix.csv     every link, and whether it counts
@@ -568,6 +570,67 @@ def screening_contradictions(tables, links):
     return problems
 
 
+def loose_key(k):
+    """A work key in the loosest form: no doi.org address, no "doi:", an arXiv DOI as "arxiv:", no arXiv version."""
+    k = norm_key(k).removeprefix("https://doi.org/").removeprefix("doi:").replace("10.48550/arxiv.", "arxiv:")
+    if k.startswith("arxiv:") and "v" in k:
+        number, _, version = k.rpartition("v")
+        k = number if version.isdigit() else k
+    return k
+
+
+def title_letters(title):
+    """A title in the form it is compared: only its lower-case letters and digits."""
+    return "".join(c for c in (title or "").lower() if c in string.ascii_lowercase + string.digits)
+
+
+def irrelevant_evidence(tables, register):
+    """The wider form of screening_contradictions (RP-649, from R187): all screening tables of the opposing case (also
+    -R2, -R3 and -R3R4), a work matched by its key with or without "doi:" or by its title. The tables are (file name,
+    claim, rows); the register is evidence-register.json. Returns one line per row found."""
+    titles = {loose_key(w["work_key"]): title_letters(w.get("title")) for w in register["works"]}
+    for w in register["works"]:
+        for field, prefix in (("doi", ""), ("arxiv", "arxiv:")):
+            if w.get(field):
+                titles.setdefault(loose_key(prefix + w[field]), title_letters(w.get("title")))
+    by_key, by_title = {}, {}
+    for link in register["links"]:
+        k = loose_key(link["work_key"])
+        by_key[(link["reason"], k)] = link["work_key"]
+        t = titles.get(k)
+        if t and len(t) > 15:  # a short title could match another work
+            by_title[(link["reason"], t)] = link["work_key"]
+    found = []
+    for name, claim, rows in tables:
+        for number, row in enumerate(rows, 2):  # row 1 of the file is its heading
+            if row["stance"] != "irrelevant":
+                continue
+            for reason in screened_reasons_in(row["reason"]):
+                full = reason if reason.startswith("C") else f"{claim}-{reason}"
+                hit = by_key.get((full, loose_key(row["work_key"]))) or by_title.get((full, title_letters(row["title"])))
+                if hit:
+                    found.append(f"{name} row {number}: {row['work_key']} | {row['title'][:60]} | evidence for {full} as "
+                                 f"{hit} | {row['decision']} | {row['exclusion_reason']}")
+    return found
+
+
+def all_opposing_screening():
+    """Every screening table of the opposing case, -R2, -R3 and -R3R4 included, as (file name, claim, rows)."""
+    tables = []
+    for path in literature_files("screening-redteam-C*.csv"):
+        name = os.path.basename(path)
+        with open(path, encoding="utf-8", newline="") as f:
+            tables.append((name, name.removeprefix("screening-redteam-")[:3], list(csv.DictReader(f))))
+    return tables
+
+
+def check_irrelevant_evidence():
+    """Print the rows found by irrelevant_evidence on the current tables and register; returns their count."""
+    found = irrelevant_evidence(all_opposing_screening(), read_json("evidence-register.json"))
+    print("\n".join(found + [f"found {len(found)}"]))
+    return len(found)
+
+
 def no_longer_counted(old_links, links):
     """Links that counted in the last build and do not count now, as (reason, work)."""
     def counted(some):
@@ -1011,5 +1074,7 @@ def main():
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--check-papers"]:
         ledger = sys.argv[2] if len(sys.argv) > 2 else ENGINEERING_LEDGER
-        sys.exit(1 if check_papers(ledger) else 0)
+        problems = check_papers(ledger)
+        problems += check_irrelevant_evidence()
+        sys.exit(1 if problems else 0)
     main()
