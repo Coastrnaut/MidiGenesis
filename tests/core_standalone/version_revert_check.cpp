@@ -236,11 +236,12 @@ int run() {
         CHECK(!change(person, [&](Composition& c) {
             RegionLock l;
             l.id = "rl1";
-            l.start = 6 * kBar;
-            l.end = 7 * kBar;
+            // Over the note vBass2 changed (index 6 of Bass; earlier cases removed a note, so it is not at bar 7).
+            l.start = track(c, "Bass").notes[6].start;
+            l.end = l.start + kBar;
             l.tracks = {track(c, "Bass").id};
             l.kinds = kRegionNotes;
-            l.reason = "keep bar 7";
+            l.reason = "keep this bar";
             (void)setRegionLocks(c, {l});
         }, "region lock").empty());
         CHECK(refused(s, person, vBass2, "ws.service.locked"));
