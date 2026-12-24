@@ -50,8 +50,8 @@
 
 - [ ] T012 [P] The guides name the three cases, docs/cli/README.md, docs/guides/ai-composer.md, docs/guides/privacy-security.md
 - [ ] T013 Planted fault `planted-4397-text-missing.patch`: exactly T003 to T005 fail, include/midigenesis/ai/factory.h
-- [ ] T014 Planted fault `planted-4397-restart-sends-failed.patch`: T009 fails, src/ai/factory/factory_run.cpp
-- [ ] T015 Planted fault `planted-4397-text-in-plan.patch`: T011 fails, src/ai/factory/factory_run.cpp
+- [X] T014 Planted fault `planted-4397-restart-sends-failed.patch`: T009 fails, src/ai/factory/factory_run.cpp (reader PL, 2026-12-24: plant log spec-handover/MG-4397-plants-run-2026-12-24/planted-4397-restart-sends-failed.log: only cli.factory_ask fails, at factory_ask.cmake:164; baseline-67d7c515.log 3 of 3 passed)
+- [X] T015 Planted fault `planted-4397-text-in-plan.patch`: T011 fails, src/ai/factory/factory_run.cpp (reader PL, 2026-12-24: plant log spec-handover/MG-4397-plants-run-2026-12-24/planted-4397-text-in-plan.log: only cli.factory_ask fails, at factory_ask.cmake:124; baseline-67d7c515.log 3 of 3 passed)
 - [ ] T016 The tests of the changed areas and of lists, guides and rules pass with current programs, tests/cli/CMakeLists.txt
 
 ## Dependencies & Execution Order
