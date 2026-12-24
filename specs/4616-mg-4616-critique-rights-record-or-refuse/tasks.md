@@ -12,9 +12,13 @@ ticked by hand from the implementer's own logs.
 
 - [ ] T002 [US1] Extend case 9 of tests/cli/studio/critique/critique_local_ws_check.cpp: with `--send-rights-confirmed`, the folder of
   the scratch `MIDIGENESIS_CONSENT_STORE` holds send-rights.jsonl with one new line naming this song (`song_key`) and route
-  `local:qwen`, written before the stand-in counted its request; see it red (FR-001, SC-001)
-- [ ] T003 [US1] Add a case: the scratch folder made unwritable (a file where send-rights.jsonl's folder would be) gives
-  `send.rights_record_failed`, zero stand-in requests and no `send_rights` in any result (FR-002, SC-002)
+  `local:qwen`. "Before" is measured when the request arrives: a slot on the stand-in's `QTcpServer::newConnection`
+  (tests/support/mock_http_server.h:48), run in the test's event loop while the command runs, reads send-rights.jsonl at that moment
+  and keeps the line count it saw; the test needs that count to be 1, not only a line after the run. See it red (FR-001, SC-001)
+- [ ] T003 [US1] Add a case: a directory named send-rights.jsonl in the scratch folder, so the append fails on every platform
+  (`create_directories` of the folder still succeeds, send_rights.cpp:149-151; an unwritable folder is not used, since Windows
+  permissions and an elevated run make it unreliable), gives `send.rights_record_failed`, zero stand-in requests and connections, and
+  no `send_rights` in any result (FR-002, SC-002)
 - [ ] T004 [US1] Add cases: a dry run writes no line; an own (not imported) song writes no line; two confirmed runs give two lines
   (FR-003, spec Edge Cases)
 - [ ] T005 [US1] In src/cli/studio/studio_critique.cpp (:221-229), call `ai::sendrights::appendSongRecord(
@@ -23,7 +27,10 @@ ticked by hand from the implementer's own logs.
 
 ## Phase 3: Polish
 
-- [ ] T006 Plant C:/GIT/MidiGenesis-tmp/spec-handover/planted-4616-no-record.patch (the T005 call removed): T002 turns red (SC-003)
+- [ ] T006 Plant C:/GIT/MidiGenesis-tmp/spec-handover/planted-4616-no-record.patch (the T005 call removed): T002 turns red and no other
+  test (SC-003). Also, each with its CTest log beside it: planted-4616-write-after-send.patch (the T005 call moved after the critic's
+  send: the line exists after the run, but the T002 count at the request is 0, so T002 red), planted-4616-error-ignored.patch (the
+  T005 call's failure ignored; T003 red); never in the repository
 - [ ] T007 docs/cli/README.md:3812-3814: apply the proposed sentence only after the owner's yes (FR-005); record which in the converge
   table
 - [ ] T008 Run `ctest --preset agent-ninja-release -R "critique_local" -j 8` and the CLI suite through the test token; tick from that
