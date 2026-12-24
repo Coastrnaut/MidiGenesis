@@ -1,113 +1,44 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: A role's tool loop starts no tool round it cannot afford (MG-4554)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `spec/t1-parts` (part M) | **Date**: 2026-12-24 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+In the role tool path (`src/orchestration/roles/role.cpp:475-482`) set `opts.outputBudgetTokens = tokens` and `opts.minToolCallTokens = req.maxTokens`
+(the turn allowance after the provider's cap), so MG-1954's rule withholds tools below one turn. Map the loop's `tool.budget_exhausted` to the role's
+`budget.tokens` failure and record `toolsWithheld` in the role's provenance.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20, mg_core (orchestration), Qt-free. **Dependencies**: none new. **Storage**: none new (provenance gains one flag).
+**Testing**: `core.role_tool_use` new rows (scripted provider); `backlog.mg_4554.ac01` (test_composer_session, offscreen, MockRemote).
+**Constraints**: byte-identical requests when the budget is ample; no paid route touched.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Money: fewer paid tokens wasted, no new spend. PASS. Qt-free core: role.cpp is mg_core; no Qt. PASS. No resend or switch. PASS.
 
-[Gates determined based on constitution file]
+## Design
+
+1. role.cpp after `LoopBudgetGuard guard(...)`: `opts.outputBudgetTokens = tokens; opts.minToolCallTokens = req.maxTokens;`.
+2. The guard stays as the second line of defence (its refusal and cap are unchanged).
+3. After `tools->run(...)`: if `r.toolsWithheld`, set `prov.toolsWithheld = true` (new field in `Provenance`, include/midigenesis/orchestration/role.h);
+   if the loop's failure code is `tool.budget_exhausted`, the role fails with `budget.tokens` and the guard's message.
+4. `RoleToolSession::run` passes `opts` through unchanged (role_tool_session.h:77); the durable loop keeps `loop` as given (durable_tool_loop.h:60).
+
+## Same place, other ids
+
+MG-611, MG-1954, MG-1101, MG-1141, MG-832, MG-4207.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+src/orchestration/roles/role.cpp                     options set, code mapped, provenance flag
+include/midigenesis/orchestration/role.h             Provenance::toolsWithheld
+tests/core_standalone/role_tool_use_check.cpp        new rows (40 left; run out after one round; unreported usage)
+tests/gui/test_composer_session.cpp, tests/qt/CMakeLists.txt   roleWithLittleBudgetAnswersWithoutTools, backlog.mg_4554.ac01
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
