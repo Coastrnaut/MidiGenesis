@@ -1,40 +1,41 @@
-# Converge: MG-4194 (fix/export-key-muted, written 2026-12-23, not yet built or run)
+# Outside converge: MG-4194
+Date: 2026-12-24. Commit: fc642405e1. Batch: batch-03 (outside reader, decision 446, dialogue A, A3; group-brief 5b).
+Outcome: converged
+Skill result: converged (tasks.md unchanged)
+Replaces the author's converge.md of 2026-12-23 (written before any build); that one stays in Git history.
 
-Outcome: converged on the written code; no task appended. Updated 2026-12-23 after the independent reading (the score,
-T011-T013). Open: T001-T008 and T011-T012 stay unticked until the combined drop has built and passed them; T009 (the run
-from the drop and the list of changed files), T010 and T013 (red with the planted patch). Checklists midi-key.md (16)
-and requirements.md (16) are open for the reviewer.
+Chains used below:
+- CLI `midigenesis midi-export`: src/cli/main.cpp:3843 -> `cmdMidiExport` :3160 -> `midi::compositionToSmf(..., V3, &midiReport)`
+  :3329 -> src/midi/smf.cpp:658 -> `appendKeySignature` :680 (song key), :681 (key changes) -> :649-651 `v3KeySignature` :428
+  -> `theory::minorThirdOnly` :440 (src/theory/scales_chords.cpp:45); remark `keyApproxDetail` src/export/package.cpp:1327,
+  line "midi_key_approximated: ..." :1384.
+- CLI `midigenesis export --dir` (bundle): main.cpp:3840 -> `cmdExport` -> package: MIDI via `compositionToSmf` package.cpp:1540;
+  score.musicxml key `fifthsFor` package.cpp:238-249 (`minorThirdOnly` :245, church modes kept); score.abc
+  src/export/notation_text.cpp:68-72.
+- Import (read back): smf.cpp:948 (mg:key text matched under the new and the before-MG-4194 signature, `v3KeySignatureBefore4194` :447).
+- MG Chart declared key: shares `appendKeySignature` smf.cpp:649.
 
-What changes for a person: songs exported in minor_pentatonic, blues, hungarian_minor, hirajoshi or octatonic_wh (song
-key, key change or MG Chart declared key) get a different key signature; their notes do not change. AC-1 waits for the
-lead's ledger amendment (church modes keep their parent signature), see spec.md.
+Gate tests (tier_gate, Passed in gate 2): core.mg4194.key_signature (tests/core_standalone/mg4194_key_signature_check.cpp),
+cli.mg4194.key_signature (tests/cmake/mg4194_key_signature_cli.cmake, the real `midigenesis`).
 
-| Item | Where it is met | Test (planted fault) |
-|---|---|---|
-| FR-001 minor third only: root's minor signature; major third: root's major | src/midi/smf.cpp:391 minorThirdOnly, :417 | core.mg4194.key_signature rule() (PF-1: the rule before fails on exactly the five scales, :133) |
-| FR-002 neither or both thirds: major | src/midi/smf.cpp:418 | rule() (chromatic, octatonic_hw, in_sen among the 276 keys) |
-| FR-003 church modes keep F3-03 | src/midi/smf.cpp v3KeySignature offsets (unchanged) | rule() expected() mode branch |
-| FR-004 remark names the written key; mg:key text kept | src/export/package.cpp keyApproxDetail (unchanged; reads the new fields) | remark() exact lines for A minor_pentatonic and A blues; cli.mg4194.key_signature (stderr, key text bytes) |
-| FR-005 no other event changes | only the FF 59 choice changed | rule() part tracks equal those of the C major song for all 276 keys (PF-2 a moved note, :134) |
-| FR-006 old and new files read back | src/midi/smf.cpp:424 v3KeySignatureBefore4194, :863 two queues, used texts skipped | oldFile() (PF-3 without the text: A major, :200); cli.mg4194.key_signature second midi-export |
-| FR-007 versions 1 and 2 unchanged | legacyKeySignature (unchanged) | rule() V1/V2 signatures equal the rule before |
-| FR-008 changed files listed, recorded-run goldens untouched | research.md R3 (search at f3f04ea67e: none) | T009 from the drop (open) |
-| FR-009 score.musicxml by the same rule, church modes as before | src/export/package.cpp:238-246 fifthsFor with theory::minorThirdOnly (include/midigenesis/theory/theory.h, src/theory/scales_chords.cpp); also src/midi/smf.cpp:410 and src/export/notation_text.cpp | core score() over 276 keys (PF-4 :180); cli.mg4194.key_signature bundle: full_composition.mid, score.musicxml, score.abc (PF-4 old score refused); planted patch planted-4194-score-four-names.patch |
-| SC-001 A minor_pentatonic, A blues: 0, minor | as FR-001 | cli.mg4194.key_signature (FF 59 02 00 01; PF-1 FF 59 02 03 00 refused) |
-| SC-002 276 keys follow the rule | as FR-001..003 | rule() keys == 276 |
-| SC-003 notes identical | as FR-005 | rule() |
-| SC-004 old file reads back | as FR-006 | oldFile() |
-| SC-005 no recorded-run golden changes | research.md R3 | T009 (open) |
-| SC-006 the score for 276 keys; one bundle names one key | as FR-009 | score(); cli bundle check |
-| AC-1 rule for each scale, remark names it [planted: the present choice] | as FR-001..004, FR-009 | rule() PF-1, score() PF-4, remark(), cli PF-1 and PF-4 |
-| AC-2 no note changes | as FR-005 | rule() PF-2; cli.mg4194.key_signature: song.mid's part track equals the one of the A minor song (PF-2, planted-4194-notes-moved) |
-| AC-3 changed files listed; recorded-run goldens untouched | research.md R3 | T009 (open) |
-| Edge: key changes, MG Chart declared key | appendKeySignature (shared) | changesAndChart(): E hirajoshi at bar 2 is 1 sharp, minor; appendKeySignature bytes 00 01 |
+| Req | Entry point and caller chain (file:line) | Reached | Gate test (labels) | Gate result | User-visible promise | Promise tested by | Gap |
+|-----|------|-----|-----|-----|-----|-----|-----|
+| FR-001 | midi-export chain; smf.cpp:440 | yes | core.mg4194.key_signature `rule()` (276 keys, PF-1 :136 exactly five scales); cli.mg4194.key_signature (FF 59 02 00 01, PF-1 FF 59 02 03 00 refused) (tier_gate) | Passed | the file's key signature | both | - |
+| FR-002 | smf.cpp:428-445 (major of root otherwise) | yes | core `rule()` (in_sen, chromatic, octatonic_hw among the 276) | Passed | n/a | n/a | - |
+| FR-003 | `v3KeySignature` mode offsets, smf.cpp:428-439 | yes | core `rule()` mode branch | Passed | n/a | n/a | - |
+| FR-004 | package.cpp:1327, :1384 | yes | core `remark()`; cli (stderr "key A <scale> at bar 1 written as a minor key signature (A minor, no sharps or flats)") | Passed | "midi_key_approximated: key A minor_pentatonic at bar 1 written as a minor key signature (A minor, no sharps or flats); ..." | cli.mg4194.key_signature, core `remark()` | - |
+| FR-005 | only the FF 59 choice changes | yes | core `rule()` part tracks equal those of the C major song (PF-2 :137); cli part track equals the A minor song's (PF-2) | Passed | n/a | n/a | - |
+| FR-006 | import smf.cpp:948, :447 | yes | core `oldFile()` (three sharps + mg:key reads back; PF-3 without the text A major); cli second midi-export of the written .mid names the key | Passed | "key A minor_pentatonic" on the re-export | cli | - |
+| FR-007 | `legacyKeySignature` for V1/V2, smf.cpp:651 | yes | core `rule()` V1/V2 equal the rule before | Passed | n/a | n/a | - |
+| FR-008 | research.md R3 (search: no fixture, golden or preset uses the five scales) | n/a (process) | n/a | n/a | n/a | n/a | - |
+| FR-009 | bundle chain: package.cpp:238-249, notation_text.cpp:68-72 | yes | core `score()` 276 keys (PF-4 :180); cli bundle: full_composition.mid, score.musicxml `<fifths>0</fifths><mode>minor</mode>`, score.abc K:Am | Passed | the score's key | both | - |
+| SC-001 | as FR-001 | yes | cli.mg4194.key_signature | Passed | as FR-004 | cli | - |
+| SC-002 | as FR-001..003 | yes | core `rule()` (keys == 276) | Passed | n/a | n/a | - |
+| SC-003 | as FR-005 | yes | core `rule()` | Passed | n/a | n/a | - |
+| SC-004 | as FR-006 | yes | core `oldFile()` | Passed | n/a | n/a | - |
+| SC-005 | research.md R3; no golden in the gated tree changed for the five scales | n/a (process) | the gate's golden tests passed unchanged | Passed | n/a | n/a | - |
+| SC-006 | as FR-009 | yes | core `score()`; cli bundle check | Passed | n/a | n/a | - |
 
-## Regex
-
-`^core\.mg4194\.|^cli\.mg4194\.|^core\.midi_|^cli\.midi_export|^cli\.export|^core\.musicxml|^core\.smf_modal_key_signature$|^export\.musicxml_xsd$|^backlog\.cap_0173\.ac03_|^backlog\.cap_0220\.ac04_|^backlog\.cap_0174\.ac02_|^backlog\.cap_0500b\.ac01_|^governance\.r6_test_honesty$|^docs\.jargon_check$|^docs\.soundfont_limits`
-
-Other writers that still differ (church modes in the score, unknown scale names): research.md R4.
-
-A new configure is needed (two new tests in tests/core/CMakeLists.txt and tests/generators/CMakeLists.txt).
+## Gaps
+None. Note (not a gap of the code): every box of tasks.md is still open; the gate run above is the evidence those boxes
+waited for, and ticking them is the batch reader's or lead's step, not this reader's.
