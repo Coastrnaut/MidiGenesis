@@ -145,7 +145,7 @@ static int run() {
         okReply.text = "x";
         CHECK(finishRevisionDispatchFailed(song, ids, d2, okReply, clock.now()).error().code == "orch.revision.reply");
         auto f2 = finishRevisionDispatchFailed(song, ids, d2, ai::normalizeResponse(lengthStop(false)), clock.now()).take();
-        CHECK(has(f2.reason, "did not report") && !has(f2.reason, "were reasoning tokens") && !f2.reasoningTokens);
+        CHECK(has(f2.reason, "did not report how many were reasoning tokens") && !has(f2.reason, "of the 8192 output tokens were") && !f2.reasoningTokens);
     }
 
     // ---- US2: zero sends until the click, one after ---------------------------------------------------------------------
