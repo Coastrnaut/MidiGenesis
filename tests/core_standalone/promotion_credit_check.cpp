@@ -85,7 +85,6 @@ std::string creditProblem(WorkspaceService& s, const RevisionId& promoted, const
     if (!snap.ok()) return "promoted version unreadable";
     if (snap->revision.parents.size() != 2 || snap->revision.parents[0] != oldHead || snap->revision.parents[1] != cand.revision)
         return "parents are not {old head, candidate}";
-    if (meta->rationale.find(cand.hash) == std::string::npos) return "decision does not name the candidate hash";
     const auto& song = snap->envelope.score;
     auto lineage = phraseLineage(s, snap.value(), song.tracks[0].id, 1, song.totalBars());
     if (!lineage.ok()) return "no phrase lineage: " + lineage.error().code;
@@ -95,11 +94,13 @@ std::string creditProblem(WorkspaceService& s, const RevisionId& promoted, const
     return "the lineage has no promotion step";
 }
 
-bool decisionIsPromote(MemoryWorkspaceStore& store, const RevisionId& promoted) {
+// The decision (not the version's reason) names the candidate and its content hash, as today (FR-005).
+bool decisionIsPromote(MemoryWorkspaceStore& store, const RevisionId& promoted, const std::string& candidateHash) {
     auto rd = store.read();
     if (!rd.ok()) return false;
     auto d = rd.value()->decisions(1);
-    return d.ok() && !d->empty() && d->front().kind == DecisionKind::Promote && d->front().resultRevision == promoted;
+    return d.ok() && !d->empty() && d->front().kind == DecisionKind::Promote && d->front().resultRevision == promoted &&
+           d->front().rationale.find(candidateHash) != std::string::npos;
 }
 
 int run() {
@@ -124,7 +125,7 @@ int run() {
         if (!p.empty()) std::fprintf(stderr, "credit: %s\n", p.c_str());
         CHECK(p.empty());
     }
-    CHECK(decisionIsPromote(store, promoted->revision));
+    CHECK(decisionIsPromote(store, promoted->revision, cand->hash));
     {
         auto report = s.verifyGraph(true);
         CHECK(report.ok() && report->ok() && report->findings.empty());
