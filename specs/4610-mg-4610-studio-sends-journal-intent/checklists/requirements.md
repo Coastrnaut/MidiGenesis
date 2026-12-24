@@ -6,28 +6,28 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs)
-- [ ] Focused on user value and business needs
-- [ ] Written for non-technical stakeholders
-- [ ] All mandatory sections completed
+- [x] No implementation details (languages, frameworks, APIs) (reader T1R, 2026-12-24: right; journal calls are named as evidence of today's code, per the Notes)
+- [x] Focused on user value and business needs (reader T1R, 2026-12-24: right)
+- [x] Written for non-technical stakeholders (reader T1R, 2026-12-24: right; the stories and Words are plain)
+- [x] All mandatory sections completed (reader T1R, 2026-12-24: right)
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
-- [ ] Success criteria are measurable
-- [ ] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined
-- [ ] Edge cases are identified
-- [ ] Scope is clearly bounded
-- [ ] Dependencies and assumptions identified
+- [x] No [NEEDS CLARIFICATION] markers remain (reader T1R, 2026-12-24: right, none found)
+- [x] Requirements are testable and unambiguous (reader T1R, 2026-12-24: right, after the fixes: the digest is named, FR-006 is per route, FR-008 names every task path)
+- [x] Success criteria are measurable (reader T1R, 2026-12-24: right; SC-003 now names each plant's red test and its log)
+- [x] Success criteria are technology-agnostic (no implementation details) (reader T1R, 2026-12-24: right; test and log names are product-facing evidence)
+- [x] All acceptance scenarios are defined (reader T1R, 2026-12-24: right; Given/When/Then for both stories)
+- [x] Edge cases are identified (reader T1R, 2026-12-24: right)
+- [x] Scope is clearly bounded (reader T1R, 2026-12-24: right; FR-009 adds that nothing sent, resent or switched changes and no text is stored)
+- [x] Dependencies and assumptions identified (reader T1R, 2026-12-24: right)
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
-- [ ] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
-- [ ] No implementation details leak into specification
+- [x] All functional requirements have clear acceptance criteria (reader T1R, 2026-12-24: right; FR-008 has the T014 path tests)
+- [x] User scenarios cover primary flows (reader T1R, 2026-12-24: right)
+- [x] Feature meets measurable outcomes defined in Success Criteria (reader T1R, 2026-12-24: right, as written; the code is not built yet)
+- [x] No implementation details leak into specification (reader T1R, 2026-12-24: right)
 
 ## Notes
 

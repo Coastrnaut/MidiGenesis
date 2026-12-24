@@ -17,7 +17,9 @@ and does not resend it [planted: recordIntent skipped].
 - **Studio send**: a request the studio window sends through its provider chain with the persistent budget layer (src/gui/mainwindow.cpp:258-263).
 - **Task send**: a studio send made for a task of the song session (the table at ai-composer.md:497-512 starts with "You assign a task to
   a role and provider"). **Verb send**: an AI verb (Vary, Regenerate, Revise with AI) that runs without a session task.
-- **Request intent**: a journal entry (MG-340) with the task, the SHA-256 of the exact request bytes and a link to the provider-ledger
+- **Request intent**: a journal entry (MG-340) with the task, the SHA-256 of the exact request bytes (`IntentInput.requestDigest`,
+  include/midigenesis/workspace/request_journal.h:91; here the audit's version-2 request hash of the request as the budget layer
+  forwards it, include/midigenesis/ai/audit.h:97, so the intent and the audit row can be matched) and a link to the provider-ledger
   attempt that holds the money (`recordLinkedIntent`, src/workspace/provider_budget.cpp:922-935).
 - **Uncertain**: dispatched with no recorded outcome; shown, charged at its reservation, never resent.
 
@@ -38,8 +40,7 @@ and does not resend it [planted: recordIntent skipped].
 Lead decisions, reversible.
 
 - Q: Fix the code or the guide? → A: The code for task sends (the guide's table is about them and the ledger's acceptance asks for it).
-  For verb sends the guide row gets one sentence: an AI verb's request keeps its budget reservation and dispatch mark, not a journal
-  entry. The other way round (only fix the guide for both) is the owner's.
+  For verb sends the guide row gets one sentence saying what each route keeps and that there is no journal entry (FR-006). The other way round (only fix the guide for both) is the owner's.
 - Q: How is a task send closed? → A: A valid answer that is saved as a candidate records a journal receipt; an answer that fails, or
   fails validation, records a journal failure with its code and usage only (no answer text). Otherwise the attempt stays dispatched and
   becomes uncertain at the next open.
@@ -74,8 +75,8 @@ Lead decisions, reversible.
 
 **Acceptance Scenarios**:
 
-1. **Given** ai-composer.md's "What is saved and when" table, **When** read, **Then** it says a verb send keeps its budget reservation
-   and dispatch mark, not a journal entry.
+1. **Given** ai-composer.md's "What is saved and when" table, **When** read, **Then** it says a verb send keeps, on the Claude API route, its
+   budget reservation and dispatch mark, and on the Claude Code route its `calls.jsonl` line, and no journal entry.
 
 ### Edge Cases
 
@@ -92,14 +93,24 @@ Lead decisions, reversible.
 - **FR-003**: The send MUST be marked dispatched in the journal before it leaves (`beginDispatch`).
 - **FR-004**: A valid saved answer MUST record a receipt; a failed or invalid answer MUST record a failure with code and usage only.
 - **FR-005**: After a crash, an attempt left dispatched MUST be shown as uncertain and MUST NOT be resent.
-- **FR-006**: Verb sends MUST stay as today, and the guide MUST say what they keep.
+- **FR-006**: Verb sends MUST stay as today, and the guide MUST say what they keep, per route: on the Claude API route the budget
+  reservation and dispatch mark of the studio's spend safety (src/gui/ai_connection.cpp:349); on the Claude Code route one line in
+  the song folder's `calls.jsonl` (src/qt/cli_studio_route.cpp:839; no provider-ledger reservation). T010 re-reads both before writing the sentence. (Reader T1R, 2026-12-24: the
+  Clarification's one sentence for all verb sends did not hold for the Claude Code route.)
+- **FR-008**: Every studio task send path (tasks.md T001 list, `VariantGenerationPanel` at src/gui/variant_generation_panel.cpp:287
+  included) MUST set the journal binding; a test per path checks the intent exists before the stand-in is called.
+- **FR-009**: The journal intent holds the request digest only, never request or answer text; nothing sent to an AI changes, nothing is
+  resent and no route or provider is switched.
 - **FR-007**: A test with the stand-in provider MUST cover FR-001..FR-005.
 
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: 100% of task sends in the test have a journal intent saved before the stand-in sees the request (today 0%).
 - **SC-002**: After a kill, 0 requests are resent and 100% are listed as uncertain.
-- **SC-003**: The planted fault (intent skipped) turns the FR-007 test red.
+- **SC-003**: Each planted fault turns red exactly the test named for it (tasks T011, T014) and no other test: intent skipped (T003);
+  the binding left out of the variant job panel (its FR-008 path test); a failed intent save that still sends (T004); no receipt
+  recorded, or answer text in a failure (T006); a resend on reopen (T005). Each CTest log is kept outside the repository
+  (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4610-<plant>.log).
 
 ## Assumptions
 
