@@ -216,7 +216,7 @@ int run() {
         auto other = DocumentBridge::attach(s, "main");
         CHECK(other.ok());
         Composition o = other->score();
-        track(o, "Drums").notes[12].velocity = 90;
+        track(o, "Drums").notes[12].velocity = 55;  // not the default 90: a real change by the other writer
         CHECK(other->edit(o, "someone else").ok());
         CHECK(person.refresh().ok());
         CHECK(refused(s, person, vBass2, "ws.service.stale", "", Actor::user(), old));
