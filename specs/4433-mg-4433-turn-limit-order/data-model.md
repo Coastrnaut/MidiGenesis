@@ -17,7 +17,7 @@
 States of a bridge call:
 
 ```text
-arrived --(shown tool uses >= n)--> served (answered once, run once if op call)
+arrived --(a free tool use of the same name was shown within the budget)--> served (answered once, run once if op call)
 arrived --(not yet shown)--------> held --(shown later)--> served
                                    held --(the runner ends the program)--> never answered, never run
                                    held --(wall-clock limit)-------------> never answered, never run (cli.timeout)
