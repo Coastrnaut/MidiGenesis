@@ -15,13 +15,13 @@
 
 ## Phase 3: User Story 2 - A role's model change is shown before its send (P1)
 
-- [ ] T005 [US2] Red test modelChangeShownBeforeSend in tests/gui/test_composer_session.cpp (MockRemote :57): a song whose latest harmony proposal was made by model X, the role configured to model Y: pressing Start shows the `RoleModelChange::text` line (compared with `orch::roleModelChange(...)->text`) before MockRemote receives any request; the session record's `modelChanges` holds it; same model: no line; a role without a proposal: no line; offline route: no line; two changed roles: two lines in role order; a change only of the mock flag: a line; closing before Start: nothing sent and nothing recorded (user path KILL)
+- [ ] T005 [US2] Red test modelChangeShownBeforeSend in tests/gui/test_composer_session.cpp (MockRemote :57): a song whose latest harmony proposal was made by model X, the role configured to model Y: pressing Start shows the `RoleModelChange::text` line (compared with `orch::roleModelChange(...)->text`) before MockRemote receives any request; the session record's `modelChanges` holds it; same model: no line; a role without a proposal: no line; offline route: no line; two changed roles: two lines in role order; a change only between the mock and a real model with the same names: no line; the record holds the line before MockRemote receives request 1 (order asserted); close while request 1 is held: the line is recorded, request 1 is uncertain on reopen and not resent (user path KILL)
 - [ ] T006 [US2] In src/gui/composer_session.cpp (start path near :640) call `orch::announceRoleModelChanges(roles, proposals, configured)` before the coordinator's first send; add the lines to the start status and write "`modelChanges` (list of strings, each a `RoleModelChange::text`), absent when empty" into the session record
-- [ ] T007 [US2] The same lines in the workbench run's start summary (its start file in src/gui, found by the caller of the run coordinator), with a row in that run's existing test
+- [ ] T007 [US2] The same lines in the workbench run's start summary (its start file in src/gui, found by the caller of the run coordinator), with a row in that run's existing test, registered as `backlog.mg_4558.ac03` (offscreen): the line shown and recorded in the run summary before request 1; no change: no line
 
 ## Phase 4: Polish
 
-- [ ] T008 [P] The user guide's AI page says that requests with no known outcome are counted in the status bar and never resent, and that a role's model change is named before its send (promise text, A8, backlog.mg_4558.ac01|ac02)
+- [ ] T008 [P] docs/guides/ai-composer.md opening paragraph (:10-14): the sentence of spec FR-008; new CI docs test `docs.mg_4558_ai_guide_text` (promise text, A8)
 - [ ] T009 Run `backlog.mg_4558.*`, the existing indicator, composer session, revision panel and core connection-status and role-model-change tests (unchanged texts with 0 and no change, FR-006)
 
 ## Dependencies

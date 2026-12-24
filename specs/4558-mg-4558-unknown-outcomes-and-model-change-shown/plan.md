@@ -29,6 +29,15 @@ composer session (and the workbench run) calls `announceRoleModelChanges` before
    (`modelChanges` list).
 4. The workbench run does the same in its run summary line (its start path; file named in tasks).
 
+## Code places (from the spec's gap)
+
+`uncertainRequestsNote` and `connectionStatusText(status, n)` (src/ai/provider/connection_status.cpp:113-120): the two-argument form has no caller; the indicator
+uses the one-argument form (src/gui/connection_status_indicator.cpp:40). The count: `ProviderUsage::uncertainAttempts` (src/workspace/provider_budget.cpp:252),
+printed only by cost_token_view.cpp:145. The journal marks attempts uncertain at src/workspace/request_journal.cpp:373-385. `announceRoleModelChanges`
+(include/midigenesis/orchestration/role_model_change.h:47-50, src/orchestration/role_model_change.cpp:43) has no caller; it compares profile and model only
+(:56), and `RoleConfiguration` has no mock flag, so a mock-only switch gives no line (spec Edge Cases). The revision panel's own comparison:
+src/gui/revision_request_panel.cpp:205-220. The workbench run's line is tested by `backlog.mg_4558.ac03` (new).
+
 ## Same place, other ids
 
 MG-536, MG-494, MG-4207, MG-4535, MG-4554; revision panel gate (src/gui/revision_request_panel.cpp:205-220) unchanged.
