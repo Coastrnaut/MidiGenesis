@@ -11,7 +11,7 @@
 - [x] CHK001 Are "step", "strong", "prepared", "previous note" and "next note" defined in measurable terms? [Clarity, Spec §FR-002, Clarifications Q1, Q3] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-002 (step 1 or 2 semitones, strong beat), spec.md:25-26,30
 - [x] CHK002 Is the rule order stated so each segment gets exactly one class? [Completeness, Spec §FR-002, research R2] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-002 (spec.md:118): fixed order, first match counts; the one exception is the fault at CHK004
 - [x] CHK003 Is it defined which chord a resolution note is judged against? [Clarity, Spec §FR-002 item 1, Gap] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-002 (spec.md:118) items 1 and 4, spec.md:38-39
-- [ ] CHK004 Is the later-segment rule (only suspension or unexplained) stated? [Clarity, Clarifications Q2]
+- [ ] CHK004 Is the later-segment rule (only suspension or unexplained) stated? [Clarity, Clarifications Q2] -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-002 and the clarification said a later part is a suspension or unexplained, the edge case let it take the class before when the chord is only written again; now one rule (lead 2026-12-23: the same chord written again is no change; one class only) at the head of FR-002 and "under a new harmony" in the clarification; open for a second look
 
 ## Classes and flags
 
@@ -27,7 +27,7 @@
 
 ## Fixtures and scope
 
-- [ ] CHK011 Are fixtures A, B, the walking bass and the root-fifth bass exact (chords, metre, pitches, beats, tensions)? [Measurability, US1, US2]
+- [ ] CHK011 Are fixtures A, B, the walking bass and the root-fifth bass exact (chords, metre, pitches, beats, tensions)? [Measurability, US1, US2] -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): fixtures A and B named no metre; "4/4" added; open for a second look
 - [x] CHK012 Are the plan's extra cases (accented, neighbour, appoggiatura, unresolved) exact enough to have one answer? [Measurability, plan Tests] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): plan Tests: each case gives one class
 - [x] CHK013 Are the three planted faults named with the observable that catches each? [Measurability, plan Tests] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): plan Tests: three faults, each with its result
 - [x] CHK014 Are the dependency on MG-3375, the relation to MG-1054, the no-metric-row rule and the split traced? [Dependency, Traceability, Assumptions, FR-007, plan Complexity] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): spec.md:159,163,164, FR-007 (spec.md:140), plan Complexity Tracking

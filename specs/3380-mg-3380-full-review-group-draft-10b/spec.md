@@ -26,7 +26,7 @@ Autonomous run; each answer is the recorded default (reversible lead-level choic
   lower pitch); "next" is the first that starts after it (ties by lower pitch).
 - Q: Can a segment that starts inside a note (after a chord change) be passing, neighbour or appoggiatura? → A: no;
   those describe how a note is approached, so only the note's first segment can take them; a later non-chord segment
-  is a suspension or unexplained.
+  under a new harmony is a suspension or unexplained.
 - Q: Must a suspension's earlier part be a chord tone? → A: yes (prepared); an unprepared held note over a new chord is
   unexplained.
 - Q: What does a passing or neighbour tone need from its neighbours? → A: the previous and next notes are chord tones
@@ -67,8 +67,8 @@ bar a melody note that is neither approached nor left by step and is not a chord
 
 **Why this priority**: counting every non-chord tone as wrong punishes ordinary voice leading.
 
-**Independent Test**: fixture A (bar 1 C major, bar 2 G major, no planned tensions; melody C held from the start of
-bar 1 to beat 2 of bar 2, then B to the end of bar 2) and fixture B (bar 1 C major, no planned tensions; melody quarter notes C, F sharp, C, E: the F sharp on beat 2
+**Independent Test**: fixture A (4/4; bar 1 C major, bar 2 G major, no planned tensions; melody C held from the start of
+bar 1 to beat 2 of bar 2, then B to the end of bar 2) and fixture B (4/4; bar 1 C major, no planned tensions; melody quarter notes C, F sharp, C, E: the F sharp on beat 2
 is approached and left by a leap of six semitones).
 
 **Acceptance Scenarios**:
@@ -80,6 +80,11 @@ is approached and left by a leap of six semitones).
 2. **Given** fixture B, **When** run with `--segments`, **Then** the F sharp segment has `class` "unexplained",
    `flag` "flagged", and the track counts 1 flagged tone.
 3. **Given** fixture A, **When** run without `--segments`, **Then** the output is unchanged (as MG-3375 FR-004).
+4. **Given** one bar of C major (4/4, no planned tensions) with melody quarter notes E, G, D, C, **When** run with
+   `--segments`, **Then** the D on beat 3 (reached by a leap up from G, left by a step down) has `class` "appoggiatura" and
+   `resolves_to` {pitch C, start}.
+5. **Given** one bar of C major (4/4, no planned tensions) with melody quarter notes C, D, C, E, **When** run with
+   `--segments`, **Then** the D on beat 2 has `class` "neighbour" and its reason does not say "accented".
 
 ### User Story 2 - Walking-bass passing tones are classified (Priority: P1)
 
@@ -117,7 +122,8 @@ quarter notes (C D E G | F G A C | G A B D | C D E C), whose beat-2 notes D, G, 
   where the class has one, `resolves_to` {pitch, start}.
 - **FR-002**: The classes MUST be decided in this order, using the note's previous and next note in the same track,
   "step" meaning 1 or 2 semitones and "strong" meaning the onset reading's strong-beat rule (bar start, or beat 3 in a
-  bar of 4):
+  bar of 4). A chord written again with the same pitch classes is no change of harmony: a later part under it takes the class
+  of the part before it, so the note keeps one class. Otherwise:
   1. `suspension`: the segment starts at a chord change inside the note, the note was a chord tone of the chord before
      (prepared), and the next note is a step down or up to a tone of the chord sounding at that next note's onset
      (`resolves_to`; the reason says "down" or "up").
