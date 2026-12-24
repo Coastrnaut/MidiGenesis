@@ -55,6 +55,9 @@ struct ResumeReport {
     std::size_t kept = 0;               // succeeded tasks (unchanged)
     std::vector<std::string> untouched;  // uncertain tasks (plan keys)
     std::vector<ws::AttemptId> pendingRequests;  // unresolved requests left for the person
+    // MG-2454: the stage checkpoint the resume wrote on the session's branch (carries the latest drafts forward), so the
+    // recovery point is after the resume. Set on every successful resume.
+    std::optional<ws::CheckpointId> checkpoint;
 };
 
 class PauseControl {
