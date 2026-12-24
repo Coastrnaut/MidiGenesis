@@ -99,6 +99,12 @@ transcript.
   and a clean one kept byte-identically.
 - **FR-008**: A request refused by validation before it is sent MUST be recorded as a failed call (code, kind, no response hash) and MUST
   NOT produce a kept transcript, chain or song (Edge Cases).
+- **FR-010**: The command-line studio holds a refused answer's text in memory to show it (src/cli/studio/studio_provider.cpp:532-533,
+  MG-4363; studio_core.h:325-326 "shown, never stored"). For an isolation-denied answer it MUST NOT write that text into any file the
+  command writes (the run manifest, the `--out` result or a script's run files); it may still show it, as the AI panel does.
+- **FR-011**: The raw body of a `response.malformed` answer that the Claude adapter hands over as part text (src/qt/claude.cpp:397-399,
+  MG-4260 FR-007) is not an isolation denial: it stays kept as part text only with transcripts on, redacted, as today (FR-004), and a
+  test pins that it is absent with transcripts off.
 - **FR-009**: Nothing sent to an AI changes, nothing is resent, and no route or provider is switched; this feature changes only what is
   recorded.
 
@@ -111,9 +117,12 @@ transcript.
 
 - **SC-001**: With transcripts on, 0 of the seven denial codes (six `response.*` and `provider.malformed`) leave answer text in any kept transcript (today all seven do).
 - **SC-002**: Clean-answer transcripts are byte-identical before and after on the existing fixtures.
+- **SC-004**: The persistent audit row (`provider_audit`) of a denied call holds its failure code and no response hash, read back from the
+  song's store (tasks T015).
 - **SC-003**: The planted "part text kept for a denial" fault turns exactly the FR-007 test red. The planted "old layer order" fault
   turns the FR-007 test red and, as expected, the layer-order tests of FR-005 (tests/qt/test_provider_factory.cpp,
-  test_claude_cli_provider.cpp, test_pairwise_judge_chain.cpp), and no other test. Both CTest logs are kept outside the repository
+  test_claude_cli_provider.cpp, test_pairwise_judge_chain.cpp), and no other test. The plants of tasks T012 for FR-010 and SC-004
+  turn T016 and T015 red. All CTest logs are kept outside the repository
   (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4612-*.log).
 
 ## Assumptions

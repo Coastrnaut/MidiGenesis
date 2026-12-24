@@ -16,9 +16,12 @@ implementer's own logs.
 **Independent Test**: the chain with transcripts on, read the audit record and the song transcript hook's input.
 
 - [ ] T003 [US1] Test: with the chain audit transcript on, every denial case gives a record with its `failureCode`, usage, model, request id and stop reason, and a transcript with empty answer text, empty part text and no tool calls; see it red (FR-002, FR-003, SC-001)
-- [ ] T004 [US1] Test: with a persistent audit and an `onRecorded` hook, the hook's `keptTranscript` result for every denial case holds no answer text, part text or tool-call arguments; see it red (FR-002)
+- [ ] T004 [US1] Test: with a persistent audit and the studio's own `onRecorded` hook (MainWindow's lambda, src/gui/mainwindow.cpp:310-321, not a test hook: an offscreen MainWindow on a song open for writing with a test cipher), the song's kept transcript for every denial case holds no answer text, part text or tool-call arguments; see it red (FR-002)
+- [ ] T015 [US1] Test: after a denied call through the studio chain, read the song's `provider_audit` row back from the store: it holds the failure code and kind and no response hash (FR-003, SC-004); see it red
+- [ ] T016 [US1] Test (tests/cli/studio, beside the MG-4363 held-reply tests): `studio provider send` with a scripted mock whose answer isolation denies writes no part of the denied text into the run manifest, the `--out` result or a script's run files; it may print it (FR-010); see it red, then make the CLI studio skip writing a held reply whose response is `isolationDenied`
+- [ ] T017 [US1] Test row in T005: a `response.malformed` body handed over by the Claude adapter (src/qt/claude.cpp:397-399, scripted) is kept as part text with transcripts on, redacted, and absent with transcripts off (FR-011)
 - [ ] T005 [US1] Test: the clean answer's kept transcript and the cut stream's part text are byte-identical to the values before the change (fixtures captured first) (FR-004, SC-002)
-- [ ] T006 [US1] Test: transcripts off and a request refused before sending give the same records as before (Edge Cases)
+- [ ] T006 [US1] Test: transcripts off gives the same records as before; a request refused before sending (`validateRequest`) gives a failed record with its code, no response hash and no kept transcript, chain or song (Edge Cases, FR-008)
 - [ ] T007 [US1] Add `bool isolationDenied = false;` to `StructuredResponse` in include/midigenesis/ai/structured.h with a one-line comment (MG-4612)
 - [ ] T008 [US1] In src/qt/provider_factory.cpp set `bad.isolationDenied = true` in `ValidatingProvider::send` (:41-50), and push `validation` before `persistent_audit` (:477) and `audit` (:500); budget layers stay below it (FR-001)
 - [ ] T009 [US1] In src/ai/consent/audit.cpp `keptTranscript` (:457) leave `responseText`, `partText` and `toolCalls` empty when `r.isolationDenied` is set; keep request, stop reason and usage (FR-002, FR-003)
@@ -27,13 +30,13 @@ implementer's own logs.
 ## Phase 4: Polish
 
 - [ ] T011 Change docs/guides/ai-composer.md:1236 to say the checking layer sits just inside the audit, and keep :1246 "A denied response's content is not used, sent on or recorded" (FR-006)
-- [ ] T012 Plants in C:/GIT/MidiGenesis-tmp/spec-handover/: planted-4612-old-order.patch (validation pushed last again) and planted-4612-part-text-kept.patch (builder keeps `partText` for a denial); each turns T003 or T004 red (SC-003)
+- [ ] T012 Plants in C:/GIT/MidiGenesis-tmp/spec-handover/: planted-4612-old-order.patch (validation pushed last again) and planted-4612-part-text-kept.patch (builder keeps `partText` for a denial; T003 and T004 red, no other test), and the old-order plant turns T003 and T004 plus the T010 layer-order tests red; also planted-4612-cli-writes-denied.patch (the CLI studio writes the held denied text into `--out`; T016 red) and planted-4612-row-hash.patch (a response hash recorded for a denied call; T015 red); keep each CTest log beside its plant (SC-003)
 - [ ] T013 Run `ctest --preset agent-ninja-release -R "response_isolation|provider_factory|claude_cli_provider|pairwise_judge|transcript|audit" -j 8` through the test token, and the product guards since tests/ changed; tick from that log only
 - [ ] T014 Converge table (FR/SC to file:line and registered test) for the outside converge
 
 ## Dependencies
 
-T001-T002 before T003-T006; tests red before T007-T010; T011-T014 last. T010 goes in the same commit as T008.
+T001-T002 before T003-T006 and T015-T017; tests red before T007-T010; T011-T014 last. T010 goes in the same commit as T008.
 
 ## Parallel examples
 
