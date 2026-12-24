@@ -44,7 +44,12 @@ function(stage name overlay)
     file(MAKE_DIRECTORY "${dir}")
     file(COPY "${FX}/match/" DESTINATION "${dir}")
     if(NOT "${overlay}" STREQUAL "" AND IS_DIRECTORY "${FX}/${overlay}")
-        file(COPY "${FX}/${overlay}/" DESTINATION "${dir}")
+        # COPY_FILE, not file(COPY): file(COPY) skips a file whose copy has the same time stamp, and a checkout can
+        # give match/ and the overlay the same second, so the drifted file would silently stay the match/ one
+        file(GLOB over RELATIVE "${FX}/${overlay}" "${FX}/${overlay}/*")
+        foreach(f IN LISTS over)
+            file(COPY_FILE "${FX}/${overlay}/${f}" "${dir}/${f}")
+        endforeach()
     endif()
 endfunction()
 # Runs the check on WORK/<name>/in. WIRE OFF leaves out --wire-log. Sets <name>_RC, _OUT (the --json envelope),
