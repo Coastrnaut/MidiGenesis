@@ -92,9 +92,13 @@ struct RecordSnapshot {
 };
 
 bool recordOf(WorkspaceStore& store, RecordSnapshot& out) {
-    auto w = store.workspace();
-    if (!w.ok() || !w.value()) return false;
-    out.titleBytes = w.value()->title;
+    {
+        auto reader = store.read();
+        if (!reader.ok()) return false;
+        auto w = reader.value()->workspace();
+        if (!w.ok() || !w.value()) return false;
+        out.titleBytes = w.value()->title;
+    }
     auto svc = WorkspaceService::open(store);
     if (!svc.ok()) return false;
     auto head = svc->snapshot("main");
