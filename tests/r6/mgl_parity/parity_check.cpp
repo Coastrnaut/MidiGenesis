@@ -146,6 +146,16 @@ mg::mgl::Severity severityOf(const std::string& s) {
     return mg::mgl::Severity::Error;
 }
 
+// The byte at a line and column; the lexer counts characters (UTF-8), the tools' answers have no byte position.
+std::size_t byteOffset(const std::string& s, int line, int column) {
+    std::size_t at = 0;
+    for (; line > 1 && at < s.size(); ++at) line -= s[at] == '\n' || (s[at] == '\r' && s.substr(at + 1, 1) != "\n");
+    for (; column > 1 && at < s.size(); --column)
+        do ++at;
+        while (at < s.size() && (static_cast<unsigned char>(s[at]) & 0xC0) == 0x80);
+    return at;
+}
+
 std::vector<std::string> mcpDiags(const Json& structured, const std::string& source) {
     std::vector<std::string> out;
     for (const auto& d : structured["diagnostics"].isArray() ? structured["diagnostics"].asArray() : mg::JsonArray{}) {
@@ -158,6 +168,7 @@ std::vector<std::string> mcpDiags(const Json& structured, const std::string& sou
         x.location.column = static_cast<int>(d["column"].asInt());
         x.hint = d["hint"].asString();
         std::string line = mg::mgl::formatDiagnostic(x);
+        x.location.offset = byteOffset(source, x.location.line, x.location.column);
         const std::string at = x.location.known() ? std::to_string(x.location.line) + ":" + std::to_string(x.location.column) : mg::mgl::sanitizeText(x.path);
         if (const std::string q = mg::mgl::diagnosticQuote(x, source); !q.empty() && !at.empty() && line.rfind(at + ": ", 0) == 0)
             line.insert(at.size(), " \"" + q + "\"");
