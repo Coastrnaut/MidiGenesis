@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <string>
 
 #include "midigenesis/ai/factory.h"
@@ -61,9 +62,16 @@ MG_TEST_MAIN(factory_usage_estimate_check) {
         record(run, 3, a.label, false, 17, 40, 23, 40);  // unsettled, with a reading of 23 points: left out
         record(run, 4, a.label, true, 30, 2, 40, 40);    // a reset (negative) and 0: left out
         record(run, 5, "other-arm", true, 0, 50, 0, 50); // another arm: left out
+        {  // a song refused at the limit: its reading after it is the limit, not one song's use (core.factory_reset_wait)
+            record(run, 6, a.label, true, 3, 100, 3, 100);
+            const fs::path p = run / "cells" / "006" / "attempt-1" / "record.json";
+            Json rec = Json::parse([&] { std::ifstream i(p, std::ios::binary); return std::string(std::istreambuf_iterator<char>(i), {}); }()).value();
+            rec["state"] = Json("refused");
+            writeFile(p, rec.dump());
+        }
         const UsageEstimate e = usageEstimate(run, a);
         check(e.from == "records" && e.fiveHour && *e.fiveHour == 4 && e.weekly && *e.weekly == 2 && e.songs == 2,
-              "settled records of 4 and 3 points give 4 (weekly 2); unsettled, 0/negative and other arms left out (songs " +
+              "settled records of 4 and 3 points give 4 (weekly 2); unsettled, 0/negative, refused and other arms left out (songs " +
                   std::to_string(e.songs) + ")");
     }
     {

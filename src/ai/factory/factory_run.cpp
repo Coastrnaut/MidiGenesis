@@ -590,6 +590,9 @@ UsageEstimate usageEstimate(const fs::path& runDir, const Arm& arm) {
             for (const auto& a : fs::directory_iterator(c.path(), ec)) {
                 const auto rec = loadJson(a.path() / "record.json");
                 if (!rec || (*rec)["label"].asString() != arm.label) continue;
+                // a refused song made no song (a limit refusal reads the limit after it, not one song's use); failed and
+                // uncertain songs may have used the model and still count (the careful side)
+                if ((*rec)["state"].asString() == "refused") continue;
                 const Json& b = (*rec)["budget"];
                 if (!b.isObject() || !b["settled"].isBool() || !b["settled"].asBool(false)) continue;
                 const Json &before = b["usage_before"], &after = b["usage_after"];
