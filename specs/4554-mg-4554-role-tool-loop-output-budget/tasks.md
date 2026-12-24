@@ -31,3 +31,8 @@ T001 first; T002 red before T003-T004; T005 after T004; T006 any time after T004
 ## Implementation strategy
 
 MVP: US1 in core. Lands with part M on one gate.
+
+## Phase 5: Convergence
+
+- [ ] T008 Close and reopen the composer session in roleWithLittleBudgetAnswersWithoutTools after the role answers: the stored record keeps tools_withheld and nothing is resent, per US1 KILL / T005 (partial)
+- [ ] T009 Decide with the lead whether the changed fixture of the "token budget refusal mid-loop" row (5 -> 400 tokens) is accepted under SC-002 or the criterion is reworded, per SC-002 (contradicts)

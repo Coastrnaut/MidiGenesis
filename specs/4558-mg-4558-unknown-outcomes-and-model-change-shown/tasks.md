@@ -31,3 +31,9 @@ T001 first; T002 red before T003-T004; T005 red before T006-T007. US1 and US2 ar
 ## Implementation strategy
 
 MVP: US1 (money: uncertain requests visible). Lands with part M on one gate.
+
+## Phase 5: Convergence
+
+- [ ] T010 Add a fixture with request-journal proof so the settle action lowers the count from 2 to 1 in uncertainCountShown, per US1/AC3 and FR-002 (partial)
+- [ ] T011 Hold request 1 in modelChangeShownBeforeSend, close the window and reopen: request 1 uncertain, not resent, the lines still in the record, per US2 KILL / T005 (partial)
+- [ ] T012 Decide with the lead whether the workbench case of T007 is dropped (the workbench sends nothing) or names another run, per FR-003 / T007 (missing)
