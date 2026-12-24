@@ -164,6 +164,7 @@ backlog.cap_0062.ac01_price_role_call_real_limit_dry_run	same test, same sources
 backlog.cap_0066.ac01_classify_content_refusal_api_stop_re	same test, same sources, runs in test-release	yes
 backlog.cap_0068.ac01_mark_compatible_endpoint_model_unver	same test, same sources, runs in test-release	yes
 backlog.cap_0068.ac02_mark_replayed_cell_bench_record	same test, same sources, runs in test-release	yes
+backlog.cap_0076.ac02_core_retirement_metadata	same test, same sources, runs in test-release	yes
 backlog.cap_0084.ac01_full_song	same test, same sources, runs in test-release	yes
 backlog.cap_0099.ac01_show_judge_order_disagreement_tie	same test, same sources, runs in test-release	yes
 backlog.cap_0099.ac01_show_judge_order_disagreement_tie_planted	same test, same sources, runs in test-release	yes

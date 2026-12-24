@@ -115,6 +115,67 @@ int ac02() {
     return 0;
 }
 
+// MG-1362 (backlog.cap_0076.ac02_core_retirement_metadata): the retirement date is read from the model list, kept in the
+// saved metadata only when stated, and shown by the six rules of contracts/retirement-view.md.
+int cap0076Ac02() {
+    const auto page = parseModelsPage(R"({"data":[
+        {"id":"m-dated","display_name":"Claude Test","created_at":"2026-01-01T00:00:00Z","lifecycle":"deprecated","retires_at":"2027-03-01T00:00:00Z"},
+        {"id":"m-null","display_name":"Claude Test","created_at":"2026-01-01T00:00:00Z","retires_at":null},
+        {"id":"m-bad","display_name":"Claude Test","created_at":"2026-01-01T00:00:00Z","retires_at":"not-a-date"},
+        {"id":"m-offset","display_name":"Claude Test","created_at":"2026-01-01T00:00:00Z","retires_at":"2027-03-01T23:30:00-02:00"}],
+        "has_more":false})", 0);
+    CHECK(page.ok() && page.value().models.size() == 4);
+    const auto& ms = page.value().models;
+    CHECK(ms[0].retiresAt == "2027-03-01T00:00:00Z" && ms[0].retiresEpoch > 0);
+    const ModelMetadata dated = metadataFromListedModel(ms[0]);
+    CHECK(dated.retiresOn == "2027-03-01" && dated.lifecycle == "deprecated");
+    CHECK(metadataFromListedModel(ms[1]).retiresOn.empty() && metadataFromListedModel(ms[2]).retiresOn.empty());
+    CHECK(ms[2].retiresAt == "not-a-date" && ms[2].retiresEpoch == 0);  // kept as text, never a guessed date
+    CHECK(metadataFromListedModel(ms[3]).retiresOn == "2027-03-02");    // the UTC calendar date
+    CHECK(metadataFromListedModel(ms[1]).lifecycle.empty());            // active reads as empty
+
+    // Snapshots: the new keys are written only when set; an older snapshot reads and writes back byte for byte.
+    const Json old = metadataToJson(metadataFromLocalModel("local-test-model", 8192));
+    CHECK(!old.contains("retires_on") && !old.contains("lifecycle") && !old.contains("previous_retires_on"));
+    const auto back = metadataFromJson(old);
+    CHECK(back.ok() && metadataToJson(back.value()).dump() == old.dump());
+    ModelMetadata saved = dated;
+    saved.previousRetiresOn = "2027-01-15";
+    const auto round = metadataFromJson(metadataToJson(saved));
+    CHECK(round.ok() && round.value().retiresOn == "2027-03-01" && round.value().previousRetiresOn == "2027-01-15" &&
+          round.value().lifecycle == "deprecated");
+    Json odd = metadataToJson(saved);
+    odd["retires_on"] = Json(20270301);
+    odd["previous_retires_on"] = Json("next spring");
+    odd["lifecycle"] = Json("sunset");
+    const auto ignored = metadataFromJson(odd);
+    CHECK(ignored.ok() && ignored.value().retiresOn.empty() && ignored.value().previousRetiresOn.empty() && ignored.value().lifecycle.empty());
+
+    // The six rows of the contract, today 2026-12-22.
+    const std::string_view today = "2026-12-22";
+    ModelMetadata v = dated;
+    CHECK(retirementView(v, today).state == "scheduled" && retirementView(v, today).text == "Retires on 2027-03-01 (deprecated)");
+    v.lifecycle.clear();
+    CHECK(retirementView(v, today).text == "Retires on 2027-03-01");
+    v.previousRetiresOn = "2027-01-15";
+    CHECK(retirementView(v, today).state == "changed" && retirementView(v, today).text == "Retires on 2027-03-01, changed from 2027-01-15" &&
+          retirementView(v, today).previous == "2027-01-15");
+    v.previousRetiresOn = "2027-03-01";
+    CHECK(retirementView(v, today).state == "scheduled");  // the same date again: no change note
+    v.previousRetiresOn.clear();
+    v.retiresOn = "2026-11-01";
+    v.lifecycle = "deprecated";
+    CHECK(retirementView(v, today).state == "overdue" && retirementView(v, today).text == "Retirement scheduled for 2026-11-01 is overdue (deprecated)");
+    v.lifecycle = "retired";
+    CHECK(retirementView(v, today).state == "retired" && retirementView(v, today).text == "Retired: requests to this model fail");
+    v.lifecycle.clear();
+    v.retiresOn.clear();
+    CHECK(retirementView(v, today).state == "not_stated" && retirementView(v, today).text == "No retirement date stated by the provider");
+    CHECK(retirementView(metadataFromLocalModel("local-test-model", 8192), today).text == "No retirement date stated by the local server");
+    CHECK(utcDateOf(0).empty() && utcDateOf(951782400) == "2000-02-29");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(provider_limits_check, int argc, char** argv) {
@@ -124,8 +185,10 @@ MG_TEST_MAIN_ARGS(provider_limits_check, int argc, char** argv) {
             if (ac01()) return 1;
         } else if (part == "ac02") {
             if (ac02()) return 1;
+        } else if (part == "cap0076_ac02") {
+            if (cap0076Ac02()) return 1;
         } else {
-            std::fprintf(stderr, "usage: provider_limits_check ac01|ac02\n");
+            std::fprintf(stderr, "usage: provider_limits_check ac01|ac02|cap0076_ac02\n");
             return 2;
         }
     } catch (const std::exception& e) {

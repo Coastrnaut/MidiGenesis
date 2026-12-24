@@ -85,6 +85,9 @@ mg_apply_flags(provider_limits_check)
 add_test(NAME backlog.r8_304.ac01 COMMAND mg_core_tests provider_limits_check ac01)
 add_test(NAME backlog.r8_304.ac02 COMMAND mg_core_tests provider_limits_check ac02)
 set_tests_properties(backlog.r8_304.ac01 backlog.r8_304.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "provider_limits_check: OK" TIMEOUT 300)
+# MG-1362 (CAP-0076 AC-2 core): the retirement date from the model list, kept only when stated, and its six screen lines.
+add_test(NAME backlog.cap_0076.ac02_core_retirement_metadata COMMAND mg_core_tests provider_limits_check cap0076_ac02)
+set_tests_properties(backlog.cap_0076.ac02_core_retirement_metadata PROPERTIES PASS_REGULAR_EXPRESSION "provider_limits_check: OK" TIMEOUT 300)
 # MG-2641 part 1 (extends MG-674): the brief re-check on the delivered MIDI files read back refuses a moved key whatever
 # the revision asserts, with a planted declared-key rule refused (ac01); the MG-1279 command-line check of
 # `studio song create --accept-plan-value` is the AC-5 proof, run on its own work folder (ac05)

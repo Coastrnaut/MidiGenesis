@@ -1844,6 +1844,16 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_fb_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-1362: the parameters screen labels unstated limits assumed and shows the model's retirement date
+    # (tests/gui/test_provider_parameters_panel.cpp, offscreen, planted model lists; no network).
+    foreach(_ret "backlog.cap_0076.ac01_mark_model_limit_assumed_unknown_fam;assumedLimitsLabelled"
+                 "backlog.cap_0076.ac02_show_model_retirement_date_provider_;retirementDateShownAndChanged")
+        list(GET _ret 0 _ret_name)
+        list(GET _ret 1 _ret_slot)
+        add_test(NAME ${_ret_name} COMMAND mg_studio_tests test_provider_parameters_panel ${_ret_slot})
+        set_tests_properties(${_ret_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4280: Generate > Compose keeps the Provider studio limits and enters each request in the song's cost record
     # (tests/gui/test_mg4280_compose_limits.cpp, offscreen, MOCK adapter behind the real chain; no network).
     foreach(_cl "token_limit;tokenLimit" "cost_limit;costLimit" "cost_limit_without_price;costLimitWithoutPrice" "token_limit_without_workspace;tokenLimitWithoutWorkspace"

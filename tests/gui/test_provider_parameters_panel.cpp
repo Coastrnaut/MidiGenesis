@@ -3,6 +3,9 @@
 #include "mg_test_main.h"
 #include <QCheckBox>
 #include <QComboBox>
+#include <QDir>
+#include <QDirIterator>
+#include <QFile>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
@@ -79,7 +82,32 @@ private slots:
     void noModelYet();
     void dialogShowsAdvancedAfterConnect();
     void warnsWhenLocalContextTooSmall();  // MG-2577 AC-1
+    void assumedLimitsLabelled();          // MG-1362 AC-1
+    void retirementDateShownAndChanged();  // MG-1362 AC-2
 };
+
+namespace {
+// MG-1362: one model list entry, the way a connect or a refresh hands it to the store.
+void connectEntry(qt::ProviderParameterStore& store, const std::string& entry) {
+    auto page = parseModelsPage("{\"data\":[" + entry + "],\"has_more\":false,\"last_id\":null}", 0);
+    QVERIFY(page.ok() && page.value().models.size() == 1);
+    QVERIFY(store.deriveAndApply(metadataFromListedModel(page.value().models[0])).ok());
+}
+std::string entryWith(const std::string& id, const std::string& name, const std::string& extra) {
+    return "{\"id\":\"" + id + "\",\"display_name\":\"" + name + "\",\"created_at\":\"2026-09-21T00:00:00Z\"" + extra + "}";
+}
+// Every file under a folder with its bytes, to show that nothing in it changed.
+std::map<QString, QByteArray> filesUnder(const QString& root) {
+    std::map<QString, QByteArray> out;
+    QDirIterator it(root, QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QString path = it.next();
+        QFile f(path);
+        out[QDir(root).relativeFilePath(path)] = f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray("unreadable");
+    }
+    return out;
+}
+}  // namespace
 
 void TestProviderParametersPanel::everyValueVisibleWithSource() {
     QTemporaryDir dir;
@@ -218,6 +246,84 @@ void TestProviderParametersPanel::warnsWhenLocalContextTooSmall() {
             QVERIFY(!panel.message().contains("too small"));
         }
     }
+}
+
+// MG-1362 AC-1: a limit nobody stated is labelled assumed, in words, with the working value's source.
+void TestProviderParametersPanel::assumedLimitsLabelled() {
+    struct Case { const char* name; std::string entry; int assumed; };
+    const std::vector<Case> cases = {
+        {"unknown family, no limits", entryWith("model-x-1", "Mystery Model X", ""), 2},
+        {"fully listed", kOpus, 0},
+        {"table family, no limits", entryWith("claude-opus-5-5", "Claude Opus 4.5", ""), 2},
+    };
+    for (const auto& c : cases) {
+        QTemporaryDir dir;
+        auto store = std::make_shared<qt::ProviderParameterStore>(dir.filePath("s.ini"));
+        connectEntry(*store, c.entry);
+        ProviderParametersPanel panel(store, ProviderKind::Claude);
+        int assumed = 0;
+        for (const char* k : {"context_tokens", "model_max_output_tokens"}) {
+            const QString text = panel.sourceText(k);
+            const auto* label = panel.findChild<QLabel*>(QString("paramsSource_%1").arg(k));
+            QVERIFY(label);
+            if (text.startsWith("assumed: ")) {
+                ++assumed;
+                QVERIFY2(text.size() > 9, qPrintable(text));  // the working value's source follows the word
+                QCOMPARE(label->accessibleDescription(), QString("assumed, not stated by the provider"));
+            } else {
+                QVERIFY2(!text.contains("assumed"), qPrintable(text));
+            }
+        }
+        QVERIFY2(assumed == c.assumed, qPrintable(QString("%1: %2 assumed").arg(c.name).arg(assumed)));
+        if (c.assumed == 0) QCOMPARE(panel.sourceText("context_tokens"), QString("from the Claude model list"));
+    }
+    // The person's own context window reads as their setting, not assumed.
+    QTemporaryDir dir;
+    auto store = std::make_shared<qt::ProviderParameterStore>(dir.filePath("s.ini"));
+    connectEntry(*store, entryWith("model-x-1", "Mystery Model X", ""));
+    ProviderParametersPanel panel(store, ProviderKind::Claude);
+    panel.findChild<QSpinBox*>("paramsEdit_context_tokens")->setValue(200000);
+    QVERIFY(panel.apply());
+    QCOMPARE(panel.sourceText("context_tokens"), QString("your setting"));
+    QVERIFY(panel.sourceText("model_max_output_tokens").startsWith("assumed: "));
+}
+
+// MG-1362 AC-2: the retirement date is shown; a moved date is pointed out until a refresh gives the same date again;
+// another model starts clean; nothing outside the provider settings file is written.
+void TestProviderParametersPanel::retirementDateShownAndChanged() {
+    QTemporaryDir dir;
+    const QString project = dir.filePath("project");
+    QVERIFY(QDir().mkpath(project + "/songs"));
+    {
+        QFile f(project + "/songs/song-1.json");
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("{\"revision\":\"r1\",\"notes\":[60,62,64]}");
+    }
+    const auto projectBefore = filesUnder(project);
+    auto store = std::make_shared<qt::ProviderParameterStore>(dir.filePath("s.ini"));
+    ProviderParametersPanel panel(store, ProviderKind::Claude);
+    QCOMPARE(panel.valueText("retirement"), QString());  // no model yet: empty, as the other rows
+    const auto at = [](const char* date) { return std::string(",\"lifecycle\":\"deprecated\",\"retires_at\":\"") + date + "T00:00:00Z\""; };
+    connectEntry(*store, entryWith("claude-opus-5-5", "Claude Opus 5.5", at("2099-01-15")));
+    panel.refresh();
+    QCOMPARE(panel.valueText("retirement"), QString("Retires on 2099-01-15 (deprecated)"));
+    connectEntry(*store, entryWith("claude-opus-5-5", "Claude Opus 5.5", at("2099-03-01")));
+    panel.refresh();
+    QCOMPARE(panel.valueText("retirement"), QString("Retires on 2099-03-01, changed from 2099-01-15"));
+    connectEntry(*store, entryWith("claude-opus-5-5", "Claude Opus 5.5", at("2099-03-01")));
+    panel.refresh();
+    QCOMPARE(panel.valueText("retirement"), QString("Retires on 2099-03-01 (deprecated)"));  // the same date again: no note
+    connectEntry(*store, entryWith("claude-sonnet-5-6", "Claude Sonnet 5.6", at("2099-06-01")));
+    panel.refresh();
+    QCOMPARE(panel.valueText("retirement"), QString("Retires on 2099-06-01 (deprecated)"));  // another model: no change note
+    connectEntry(*store, entryWith("claude-sonnet-5-6", "Claude Sonnet 5.6", ",\"retires_at\":null"));
+    panel.refresh();
+    QCOMPARE(panel.valueText("retirement"), QString("No retirement date stated by the provider"));
+    const auto* row = panel.findChild<QLabel*>("paramsRetirement");
+    QVERIFY(row && row->accessibleName() == "Retirement");
+    QVERIFY(filesUnder(project) == projectBefore);  // songs and revisions untouched
+    const auto all = filesUnder(dir.path());
+    for (const auto& [name, bytes] : all) QVERIFY2(name == "s.ini" || name.startsWith("project/"), qPrintable(name));
 }
 
 MG_QTEST_MAIN(test_provider_parameters_panel, TestProviderParametersPanel)
