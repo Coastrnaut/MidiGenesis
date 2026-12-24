@@ -99,3 +99,11 @@ its existing `sender_` path, which the split's tests cover.
 ## Complexity Tracking
 
 None.
+
+## Results
+
+2026-12-24 (group 4 builder): mg_core_tests built at 5ae0ef074e; the test regex above passed 4 of 4
+(MidiGenesis-tmp/group-logs/g4/test-all-1.log). The first run (test-partA-2.log) failed on a test assertion: "were reasoning
+tokens" also matched the no-breakdown message; the assertion now names the breakdown sentence (78b9d2742b). Planted faults:
+MidiGenesis-tmp/spec-handover/1299-plants-run-2026-12-24/. Not reached from the studio: no revision sender is installed and
+there is no Retry button (converge.md); a host sender would be a provider path, left out.

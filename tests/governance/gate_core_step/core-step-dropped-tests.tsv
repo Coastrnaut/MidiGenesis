@@ -140,6 +140,7 @@ backlog.cap_0010.ac01_whole_song_zoom_hits	same test, same sources, runs in test
 backlog.cap_0010.ac02_stress_scene_p95	same test, same sources, runs in test-release	yes
 backlog.cap_0010.ac03_forced_raster_click_identity	same test, same sources, runs in test-release	yes
 backlog.cap_0011.ac01_revise_failed_proposal_no_dispatch	same test, same sources, runs in test-release	yes
+backlog.cap_0013.ac01_length_stop_retry_on_click	same test, same sources, runs in test-release	yes
 backlog.cap_0014.ac02_wrong_value_zero_calls	same test, same sources, runs in test-release	yes
 backlog.cap_0014.ac03_statuses_apart	same test, same sources, runs in test-release	yes
 backlog.cap_0020.ac01_private_harmony_said_unknown	same test, same sources, runs in test-release	yes
@@ -171,6 +172,7 @@ backlog.cap_0050.ac04_per_lane_sets_subtotals	same test, same sources, runs in t
 backlog.cap_0054.ac01_check_paid_arm_d_registration	same test, same sources, runs in test-release	yes
 backlog.cap_0056.ac02_accept_on_check_harness_takes_the_ch	same test, same sources, runs in test-release	yes
 backlog.cap_0062.ac01_price_role_call_real_limit_dry_run	same test, same sources, runs in test-release	yes
+backlog.cap_0063.ac01_keep_critic_schema_within_provider_l	same test, same sources, runs in test-release	yes
 backlog.cap_0064.ac01_check_capped_run_equal_uncapped_pref	same test, same sources, runs in test-release	yes
 backlog.cap_0066.ac01_classify_content_refusal_api_stop_re	same test, same sources, runs in test-release	yes
 backlog.cap_0068.ac01_mark_compatible_endpoint_model_unver	same test, same sources, runs in test-release	yes
@@ -819,6 +821,9 @@ backlog.r8_433.ac04	same test, same sources, runs in test-release	yes
 backlog.r8_434.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_441.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_441.ac03	same test, same sources, runs in test-release	yes
+backlog.r8_442.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_442.ac02	same test, same sources, runs in test-release	yes
+backlog.r8_442.ac03	same test, same sources, runs in test-release	yes
 backlog.r8_446.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_446.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_446.ac03	same test, same sources, runs in test-release	yes

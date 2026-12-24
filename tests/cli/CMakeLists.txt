@@ -2629,6 +2629,15 @@ if(TARGET midigenesis_ws)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# MG-2715 (group 4 end-to-end, brief 3b): `studio auto run --stop {revision_cap, fresh_samples}` through the binary, the
+# stored log read back by a new process, a restart and a refused setting.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.group4.auto_fresh_end_to_end
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DSCRIPTS=${MG_AUTONOMY_TEST_DIR}/scripts"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/group4_auto_fresh" -P "${PROJECT_SOURCE_DIR}/tests/cli/group4/auto_fresh_end_to_end.cmake")
+    set_tests_properties(cli.group4.auto_fresh_end_to_end PROPERTIES PASS_REGULAR_EXPRESSION "auto_fresh_end_to_end: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-4274: best of n names the engine that played, for each version and for the winner.
 if(TARGET midigenesis_ws)
     add_test(NAME cli.auto_engine_swaps

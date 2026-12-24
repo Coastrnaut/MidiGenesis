@@ -25,6 +25,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/ai/provider.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/orchestration/inline_correction.h"
@@ -40,6 +41,10 @@ inline constexpr const char* kRevisionDispatchSchema = "mg.revision.dispatch/1";
 inline constexpr const char* kRevisionResultSchema = "mg.revision.result/1";
 inline constexpr const char* kRevisionPayloadSchema = "mg.revision.payload/1";
 inline constexpr std::size_t kMaxRevisionTextBytes = 2000;
+// MG-1299: a failed provider request may be retried by the person at most 3 times; a stored failure reason is at most
+// 500 bytes (redacted, cut between letters).
+inline constexpr int kMaxRevisionRetries = 3;
+inline constexpr std::size_t kMaxRevisionReasonBytes = 500;
 
 enum class RevisionRoute { Offline, Provider };
 std::string_view revisionRouteName(RevisionRoute r);  // offline | provider
@@ -94,8 +99,15 @@ struct RevisionRequestView {
     std::string reason;  // MG-4131: refused: why, in words ("" in older records)
     bool kept = false, keptNotes = false;  // MG-4131: the received answer is kept (refused_answer.h), with readable notes
     std::string revises;  // MG-1297: the request this one revises; empty for every other request
+    // MG-1299, failed provider requests recorded by finishRevisionDispatchFailed (empty in older records): `reason` above
+    // holds the failure's words; the stop facts of the reply; the person's retries made so far.
+    std::string stopReason;
+    std::optional<std::int64_t> outputTokens, reasoningTokens;
+    int retries = 0;
     ws::UtcTime at;
     std::string stateText() const;
+    // MG-1299: failed, provider route and fewer than kMaxRevisionRetries retries. Read from records only.
+    bool retryAvailable() const;
 };
 
 // The person saves the request first. Errors: orch.revision.not_permitted, ws.service.read_only, orch.revision.text,
@@ -133,6 +145,23 @@ struct RevisionReply {
 // orch.revision.dispatch (not the open dispatch), ws.service.read_only, ws.store.*.
 Result<RevisionRequestView> finishRevisionDispatch(ws::WorkspaceService& song, ws::IdGenerator& ids, const RevisionDispatch& dispatch,
                                                    const Result<RevisionReply>& reply, ws::UtcTime at);
+
+// MG-1299: records the failed outcome of the open dispatch from a normalized provider response (resp.ok == false, for
+// example a length stop with no answer): code = resp.failure.code, reason = the redacted failure message (<= 500 bytes),
+// the stop facts from resp.stopReason and resp.usage (reasoning tokens only when usage.reasoningReported). Nothing is
+// resent. Errors: orch.revision.unknown, orch.revision.dispatch, orch.revision.reply (resp.ok is true),
+// ws.service.read_only, ws.store.*.
+Result<RevisionRequestView> finishRevisionDispatchFailed(ws::WorkspaceService& song, ws::IdGenerator& ids, const RevisionDispatch& dispatch,
+                                                         const ai::StructuredResponse& normalized, ws::UtcTime at);
+
+// MG-1299: the person's Retry of a failed provider request. Records revision.dispatch {retryOf: <failed result id>}
+// BEFORE returning the work; the host sends it through its usual consent, budget, audit and guarded transport and
+// stores the outcome with finishRevisionDispatch or finishRevisionDispatchFailed. Nothing ever calls this by itself.
+// Errors: orch.revision.not_permitted (agent), ws.service.read_only, orch.revision.unknown, orch.revision.route
+// (offline), orch.revision.not_failed (any state but failed), orch.revision.retry_limit (3 retries made),
+// orch.revision.consent, orch.revision.session, orch.revision.payload, ws.store.*.
+Result<RevisionDispatch> beginRevisionRetry(ws::WorkspaceService& song, ws::IdGenerator& ids, std::string_view requestId, bool consentConfirmed,
+                                            const TaskActor& actor, ws::UtcTime at);
 
 // MG-1297: the person revises a request whose outcome was failed or refused (opened from the history). A NEW request is
 // saved through saveRevisionRequest with every saved field of the original (candidate, region, tracks, chosen notes,

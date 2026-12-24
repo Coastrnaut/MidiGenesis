@@ -120,6 +120,8 @@ struct LoopProgress {
     // MG-1958: the most recent iterations in a row that located the same fault (check id, track, bars) and kept no
     // candidate (refused or not better); a kept candidate or another fault restarts the count. Read by repeat_fail.
     int repeatFailures = 0;
+    // MG-2715: the previous iteration's repair gave a song whose revision was already evaluated in this run.
+    bool repeatedRevision = false;
 };
 
 // MG-761 (R6-092): the lexicographic objective of a song for patience: more satisfied hard checks, then fewer guard
@@ -153,6 +155,10 @@ struct AnytimeRecord {
     // MG-1257: candidates of this iteration refused by the MG-758 re-check (code orch.recheck.broken) for breaking a
     // previously satisfied constraint; one per refused candidate, 0 for iteration 0. JSON regressions_refused.
     int regressionsRefused = 0;
+    // MG-2715, written only when the run turned on fixed_point, revision_cap or fresh_samples: "repair" | "fresh", and
+    // the seed of a fresh sample (the record's objective is then that sample's own).
+    std::string phase;
+    std::optional<std::uint64_t> seed;
     Json toJson() const;
 };
 
@@ -204,6 +210,12 @@ public:
     virtual std::optional<std::string> invalid() const { return std::nullopt; }
     // MG-1958: the repeat-fail option of the policy (nullopt: off), recorded in the run's counts.
     virtual std::optional<int> repeatFailOption() const { return std::nullopt; }
+    // MG-2715: the evaluation budget the fresh-samples phase may fill (nullopt: no fresh phase), and whether the anytime
+    // records carry their phase.
+    virtual std::optional<int> freshSampleBudget() const { return std::nullopt; }
+    virtual bool marksPhases() const { return false; }
+    // MG-2715: checked before each fresh sample: budget_seconds or cancelled end the fresh phase (nullopt: go on).
+    virtual std::optional<std::string> freshEnd(const LoopProgress& p) { (void)p; return std::nullopt; }
 };
 
 // a strictly better than b: more satisfied hard checks, then a smaller failed distance.
@@ -267,7 +279,7 @@ std::optional<PlanTextError> checkPlanText(const std::string& text, std::uint64_
 struct LoopStep {
     int index = 0;
     int iteration = 0;
-    std::string kind;  // plan | realise | check | stage | locate | repair | recheck | select | stop
+    std::string kind;  // plan | realise | check | stage | locate | repair | recheck | select | stop | fresh (MG-2715)
     std::string revisionIn, revisionOut;
     Json evaluation;  // check steps
     Json fault;       // locate steps
@@ -298,7 +310,8 @@ struct LoopCounts {
 bool isLimitStopOutcome(const std::string& outcome);
 
 struct LoopRun {
-    std::string outcome;
+    std::string outcome;       // MG-2715: "<repair rule>+<fresh end>" when the fresh-samples phase ran
+    std::string freshOutcome;  // MG-2715: budget_evaluations | satisfied | budget_seconds | cancelled; empty when none ran
     int iterations = 0;  // repair iterations run
     int evaluations = 0;
     int providerRequests = 0;

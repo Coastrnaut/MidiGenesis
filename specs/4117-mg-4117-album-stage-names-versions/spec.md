@@ -16,11 +16,8 @@ can check a record (album_stage.cpp:313)". Acceptance (ledger):
 - AC-3: `studio album stage --check FILE` accepts a good file and refuses a cut and a changed one, each with its reason.
 - AC-4: records of versions 1 and 2 stay readable.
 
-**Fault re-read on fb5dd0b012 (batch P)**: all three still present. `buildStageRecord` (src/composer/album_stage.cpp:203-205)
-computes one bible hash from the album as it is now and writes it into every receipt. `AlbumService::trackSources`
-(src/workspace/album_store.cpp:252) reads each branch's newest version also for an older album revision, and the version
-id that `exportInputs` returns (:290) is dropped by `studio album stage`. `readStageRecord` (album_stage.cpp:313) is
-called by tests only; the command has no way to check a file.
+All three faults are still present: every receipt names today's bible, no receipt names a song version, and no command
+checks a file.
 
 ## Clarifications
 
@@ -38,6 +35,13 @@ called by tests only; the command has no way to check a file.
 - Q: What does `--album OLDER` write? → A: The same newest song versions as today, plus `album_head` (the head token) and
   `songs_read` = "newest version of each song"; the answer's note says "the songs are today's newest versions, not those
   of album revision OLDER" whenever OLDER is not the head.
+
+### Session 2026-12-23
+
+Answers are the independent reader's repair sentences (reader ae11, 2026-12-23).
+
+- Q: Where are the source names of the fault re-read kept? → A: In plan.md; the spec says: all three faults are still present: every receipt names today's bible, no receipt names a song version, and no command checks a file.
+- Q: Are the old version 1 and 2 records kept as files? → A: No: given records of versions 1 and 2, written by the test with the unchanged version 1 and 2 writers, when they are checked, then both are accepted with their version (US4).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -84,8 +88,8 @@ bible that was in force when its version was stored (or says unknown), not today
 
 **Acceptance Scenarios**:
 
-1. **Given** records of versions 1 and 2 (written by the code before this change, kept as test files), **When** they are
-   checked, **Then** both are accepted with their version.
+1. **Given** records of versions 1 and 2, written by the test with the unchanged version 1 and 2 writers, **When** they
+   are checked, **Then** both are accepted with their version.
 
 ### Edge Cases
 
