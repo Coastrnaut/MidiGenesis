@@ -41,9 +41,18 @@ Lead decisions, reversible.
   (the brief's rule); the text itself is unchanged.
 - Q: Where does the person learn what is damaged? → A: The server's log (standard error) names the damage with the code, the hash and the
   MG-4114 words, as the amendment says for the other cases.
-- Q: Which tools? → A: Every song workspace tool that answers through `named()`, for head and non-head damage alike, so no path is left.
+- Q: Which tools? → A: Every song workspace tool that answers through `named()` (16 call sites at the copy's commit), for any damage a tool
+  meets (non-head objects, and head damage that the checks did not catch), so no path is left.
 - Q: Does it depend on how the server was started? → A: No. It holds for every song-bound server, with or without
   `--send-rights-confirmed`, since damage hides the marks either way.
+- Q: How does this sit with MG-4114 amendment 001? → A: (Reader T1R, 2026-12-24.) Damage the checks find before a tool runs keeps the
+  amendment's answers unchanged: a server started with `--send-rights-confirmed` on a damaged head answers `private.refused`, and head
+  damage that comes while the server runs is refused by the host's head check with `send.rights_unconfirmed` and its words
+  (src/cli_ws/mcp_main.cpp:259-291). This feature covers only damage found inside a tool after those checks passed; its answer is
+  `private.refused`, as the amendment's rule "the client is told nothing about the damage" asks.
+- Q: How often is a damage logged? → A: Each damaged object once per server run, at the first request refused because of it (the
+  amendment's "at each request it refuses because of new damage"); later requests refused for the same object log one line with the
+  tool and the code only.
 - Q: Do the command line and the studio change? → A: No (amendment: unchanged).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -77,11 +86,16 @@ and the log.
 ### Functional Requirements
 
 - **FR-001**: A song workspace tool error with a damage code MUST be answered to the MCP client as `private.refused` with its existing
-  text, with no code, hash, version, date or name of the damage. (MCP tool text: WAITING FOR OWNER.)
-- **FR-002**: The server log MUST name each such damage once with the code, the hash and the MG-4114 words.
+  text, with no code, hash, version, date, name or part of the damage. (MCP tool text: WAITING FOR OWNER; the yes is recorded in an
+  "Owner decisions" section at the end of this spec.md, with date, time in EST, the owner's words verbatim and the relaying session,
+  and named in the ledger notes; until then nothing of this feature is built.)
+- **FR-002**: The server log MUST name each damaged object once per server run with the code, the hash and the MG-4114 words
+  (Clarifications).
 - **FR-003**: Errors that are not damage MUST be answered as today.
 - **FR-004**: The command line and the studio MUST be unchanged.
-- **FR-005**: A test MUST plant damage in a non-head object (merge base, and an older revision) and check the answer and the log.
+- **FR-005**: A test MUST plant damage in a non-head object (merge base, and an older revision) and check the answer and the log. Its
+  slots are added to tests/cli/ws_provider/test_mg4114_damage_cli.cpp beside `backlog.mg_4114.*`.
+- **FR-006**: The answer to a refused call MUST NOT be resent or retried by the server, and no other tool runs in its place.
 
 ### Key Entities
 
@@ -91,9 +105,12 @@ and the log.
 
 - **SC-001**: In the planted cases, 0 answers to the client hold the damaged version's id, date, names or part (today every one does).
 - **SC-002**: 100% of the planted cases are named in the log.
-- **SC-003**: The planted fault (the damage context added again) turns exactly the FR-005 test red.
+- **SC-003**: The planted fault (the damage context added again) turns exactly the FR-005 test's new slots red and no other test; the
+  CTest log is kept outside the repository (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4615-ctest.log).
 
 ## Assumptions
 
 - The audit record of the refused call records the decision as for other private refusals.
 - Depends on MG-4114 and MG-4303.
+- The MCP server sends nothing to an AI itself and stores no AI reply text; this feature changes only the answer to the client and the
+  server's own log.
