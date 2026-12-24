@@ -1,14 +1,24 @@
 // MG-590 persistent AI connection status widget: text for every state (never colour alone), Retry visibility and
 // keyboard reachability, alert-center posts for every announced transition (assertive for failures), Retry emits a
 // check of the SAME provider and never twice in a row. No provider, no network: failures are typed values.
+// MG-4558 (uncertainCountShown): in a real studio window the status names the open song folder's requests with no known
+// outcome, after open, reopen and a settle; nothing is sent or resent.
 #include "mg_test_main.h"
 #include <QLabel>
 #include <QSignalSpy>
+#include <QStatusBar>
+#include <QTemporaryDir>
 #include <QToolButton>
 #include <QtTest>
 #include <vector>
 
+#include "ai_connection_wiring.h"
 #include "connection_status_indicator.h"
+#include "document.h"
+#include "mainwindow.h"
+#include "midigenesis/qt/midi_devices.h"
+#include "midigenesis/workspace/provider_budget.h"
+#include "midigenesis/workspace/store.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -23,6 +33,7 @@ private slots:
     void retryChecksSameProviderOnce();
     void budgetStopAndGoingOffline();
     void requestLevelFailureIsSilent();
+    void uncertainCountShown();  // MG-4558
 };
 
 namespace {
@@ -122,6 +133,99 @@ void TestConnectionStatusIndicator::requestLevelFailureIsSilent() {
     w.onFailure(makeFailure(FailureKind::InvalidRequest, "provider.invalid_request", "x", 400));
     QCOMPARE(w.text(), QString("AI: connected, Claude, m"));
     QVERIFY(posts.empty());
+}
+
+namespace {
+mg::gui::MainWindow::Options windowOptions(QTemporaryDir& d) {
+    mg::gui::MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.midiInputPortFactory = [] { return std::unique_ptr<qt::MidiInputPort>(new qt::MockMidiInputPort()); };
+    o.midiOutputPortFactory = [] { return std::unique_ptr<qt::MidiOutputPort>(new qt::MockMidiOutputPort()); };
+    o.shell = "studio2";
+    return o;
+}
+ws::ReservationRequest reservation(const std::string& label) {
+    ws::ReservationRequest r;
+    r.sessionLabel = label;
+    r.role = "harmony_specialist";
+    r.providerProfile = "claude";
+    r.model = "model-label";
+    r.inputTokens = 100;
+    r.outputTokens = 200;
+    r.costMicros = 50;
+    return r;
+}
+// Every attempt of the two studio periods, in their stored state.
+std::vector<ws::ProviderAttemptRecord> attemptsOf(mg::gui::StudioDocument& doc) {
+    std::vector<ws::ProviderAttemptRecord> all;
+    auto store = doc.workerStoreFactory()();
+    if (!store.ok() || !store.value()) return all;
+    ws::ProviderBudgetLedger ledger(*store.value());
+    for (const char* label : {"studio 2026-12-24T10:00:00Z", "studio 2026-12-24T11:00:00Z"})
+        if (auto a = ledger.attempts(label); a.ok()) all.insert(all.end(), a.value().begin(), a.value().end());
+    return all;
+}
+}  // namespace
+
+// MG-4558 US1: two studio periods of one song folder each hold an attempt dispatched without a result (the studio
+// stopped). Reopening marks them uncertain; the status's full text, tooltip and accessible description name 2, the
+// compact text is the state only; reopening again names 2 again; settling one names 1; another folder without such
+// attempts shows today's text. No provider is set: nothing is sent, and no attempt is added.
+void TestConnectionStatusIndicator::uncertainCountShown() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song");
+    const QString two = QString::fromStdString(uncertainRequestsNote(2));
+    {
+        mg::gui::MainWindow w(windowOptions(dir));
+        QVERIFY(w.document()->attachWorkspace(song, QStringLiteral("Uncertain requests")).ok());
+        auto* ind = w.statusBar()->findChild<ConnectionStatusIndicator*>("aiConnectionStatus");
+        QVERIFY(ind);
+        QCOMPARE(ind->text(), QString("AI: offline"));  // FR-006: no uncertain request, today's text
+        auto store = w.document()->workerStoreFactory()();
+        QVERIFY(store.ok() && store.value());
+        ws::ProviderBudgetLedger ledger(*store.value());
+        ws::BudgetLimitValues limits;
+        limits.maxRequests = 10;
+        for (const char* label : {"studio 2026-12-24T10:00:00Z", "studio 2026-12-24T11:00:00Z"}) {
+            QVERIFY(ledger.openSession(label, limits).ok());
+            auto a = ledger.reserve(reservation(label));
+            QVERIFY(a.ok());
+            QVERIFY(ledger.markDispatched(a.value().id).ok());
+        }
+    }  // the studio stops with both requests dispatched and no result
+    for (int opening = 1; opening <= 2; ++opening) {  // open, then close and reopen (KILL): the same text
+        mg::gui::MainWindow w(windowOptions(dir));
+        QVERIFY(w.document()->attachWorkspace(song, QStringLiteral("Uncertain requests")).ok());
+        auto* ind = w.statusBar()->findChild<ConnectionStatusIndicator*>("aiConnectionStatus");
+        QVERIFY(ind);
+        QVERIFY2(ind->text().endsWith(two), qPrintable(ind->text()));
+        QCOMPARE(ind->text(), QString("AI: offline") + two);
+        QCOMPARE(ind->toolTip(), ind->text());
+        QCOMPARE(ind->accessibleDescription(), ind->text());
+        QCOMPARE(ind->label()->property("mgStatusCompactText").toString(), QString("AI: offline"));  // the compact text: the state only
+        const auto attempts = attemptsOf(*w.document());
+        QCOMPARE(int(attempts.size()), 2);  // FR-005: nothing resent, no attempt added
+        for (const auto& a : attempts) QVERIFY(a.state == ws::AttemptState::Uncertain);
+        if (opening == 2) {  // the person settles one: the next update names 1
+            auto store = w.document()->workerStoreFactory()();
+            QVERIFY(store.ok() && store.value());
+            ws::Settlement failed;
+            failed.outcome = ws::SettleOutcome::FailedSent;
+            QVERIFY(ws::ProviderBudgetLedger(*store.value()).settle(attempts.front().id, failed).ok());
+            auto* wiring = w.findChild<mg::gui::AiConnectionWiring*>("aiConnectionWiring");
+            QVERIFY(wiring);
+            wiring->refreshUncertainCount();
+            QCOMPARE(ind->text(), QString("AI: offline") + QString::fromStdString(uncertainRequestsNote(1)));
+            QCOMPARE(int(attemptsOf(*w.document()).size()), 2);
+            // FR-002: another song folder without uncertain attempts: today's text
+            QVERIFY(w.document()->attachWorkspace(dir.filePath("other"), QStringLiteral("Other")).ok());
+            QCOMPARE(ind->text(), QString("AI: offline"));
+        }
+    }
 }
 
 MG_QTEST_MAIN(test_connection_status_indicator, TestConnectionStatusIndicator)

@@ -86,6 +86,35 @@ public:
         return r;
     }
 };
+// MG-4554: a mock remote whose first request with tools is answered by one tool round that reports most of the session's
+// output tokens; every later request gets the plain answer. Keeps every request (read them when the run has ended).
+class ToolRoundRemote : public MockRemote {
+public:
+    std::int64_t firstRoundTokens = 7900;
+    std::vector<ai::StructuredRequest> seen;
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        seen.push_back(req);
+        const bool offersSummary =
+            std::any_of(req.tools.begin(), req.tools.end(), [](const ai::ToolDefinition& t) { return t.name == "song_summary"; });
+        if (!roundSent_ && offersSummary) {
+            roundSent_ = true;
+            ++*requests;
+            ai::StructuredResponse r;
+            r.ok = true;
+            r.isMock = true;
+            r.toolCalls = {{"round-1", "song_summary", Json::object()}};
+            r.stopReason = ai::StopReason::ToolUse;
+            r.stopReasonRaw = "tool_use";
+            r.usage.reported = true;
+            r.usage.outputTokens = firstRoundTokens;
+            return r;
+        }
+        return MockRemote::send(req);
+    }
+
+private:
+    bool roundSent_ = false;
+};
 qt::ConsentRequest consentRequest() {
     qt::ConsentRequest r;
     r.providerName = "mock-remote";
@@ -179,6 +208,7 @@ private slots:
     void staleApprovalAndUndo();
     void approveStopsWhenAnEditIsRefused_data();
     void approveStopsWhenAnEditIsRefused();
+    void roleWithLittleBudgetAnswersWithoutTools();  // MG-4554
 };
 
 // MG-4132 FR-007: the person's edit waits, another writer stores a version, and the edit's save is refused. Approve writes
@@ -1111,6 +1141,49 @@ void TestComposerSession::dockInStudio() {
     QVERIFY(!dock->accessibleName().isEmpty());
     QVERIFY(w.composerSession());
     QVERIFY(!w.composerSession()->providerCheck()->isChecked());
+}
+
+// MG-4554 (backlog.mg_4554.ac01): the first tool round of a role reports 7900 of the session's 8192 output tokens, so 292 are
+// left, less than one turn (1024): the role's next request goes without tools and with the 292 as its limit, the role's answer
+// comes from it, nothing is cut off, and the session's role record and log say tools were withheld. Nothing is resent.
+void TestComposerSession::roleWithLittleBudgetAnswersWithoutTools() {
+    QTemporaryDir dir;
+    qt::ConsentStore store(dir.filePath("consent.ini"));
+    StudioDocument doc;
+    ComposerSessionPanel p(&doc);
+    auto mock = std::make_shared<ToolRoundRemote>();
+    p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+    p.setProviderSupplier([mock] { return ComposerSessionPanel::ProviderAccess{mock, consentRequest(), {}}; });
+    p.setConsent(&store, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    p.providerCheck()->setChecked(true);
+    p.toolsCheck()->setChecked(true);
+    p.callsBox()->setValue(8);
+    QVERIFY(p.startFromPlan());
+    WAIT_IDLE(p);
+    const auto& seen = mock->seen;
+    std::size_t round = seen.size();
+    for (std::size_t i = 0; i < seen.size(); ++i)
+        if (!seen[i].tools.empty() && std::any_of(seen[i].tools.begin(), seen[i].tools.end(), [](const auto& t) { return t.name == "song_summary"; })) {
+            round = i;
+            break;
+        }
+    QVERIFY2(round + 1 < seen.size(), "a tool round and a request after it were sent");
+    const auto& next = seen[round + 1];
+    QVERIFY2(next.tools.empty(), "the request after the round goes without tools");
+    QVERIFY2(next.maxTokens > 0 && next.maxTokens <= 8192 - mock->firstRoundTokens, qPrintable(QString::number(next.maxTokens)));
+    QCOMPARE(next.role, seen[round].role);  // the same role, not a resend by another one
+    bool withheld = false, cut = false;
+    for (const auto& o : p.coordinator()->roleOutcomes()) {
+        withheld = withheld || (o.role == seen[round].role && o.toolsWithheld && !o.fallback);
+        cut = cut || o.truncatedResponses > 0;
+    }
+    QVERIFY2(withheld, "the role's outcome records tools withheld and its answer was used");
+    QVERIFY(!cut);
+    bool inRecord = false;
+    for (const auto& o : p.coordinator()->roleOutcomes()) inRecord = inRecord || orch::roleOutcomeToJson(o).contains("tools_withheld");
+    QVERIFY(inRecord);
+    QVERIFY(p.logView()->toPlainText().contains("tools withheld"));
+    QCOMPARE(p.coordinator()->usage().providerCalls, mock->requests->load());
 }
 
 MG_QTEST_MAIN(test_composer_session, TestComposerSession)
