@@ -9,10 +9,12 @@
 // followed, one request only, reported as sent; (5) a server error: never retried; (6) a truncated reply: marked; (7) a
 // server that is not running: reported as not sent; (8) a plan with an e-mail address: replaced in the request, and the
 // result says the sent text differs from prompt.json; (9) a grant given under the earlier consent text: asked for again;
-// (10) MG-4227: Offline stored in the studio (a scratch settings file, MIDIGENESIS_STUDIO_SETTINGS): refused, not sent. Prints "studio_critique_s5a_ws_check: OK" on success.
+// (10) MG-4227: Offline stored in the studio (a scratch settings file, MIDIGENESIS_STUDIO_SETTINGS): refused, not sent;
+// (11) MG-4307, s5aStoppedByOffline: Offline stored while the command waits for the answer ends it. Prints "studio_critique_s5a_ws_check: OK" on success.
 #include "mg_test_main.h"
 
 #include <QCoreApplication>
+#include <QElapsedTimer>
 #include <QEventLoop>
 #include <QProcess>
 #include <QSettings>
@@ -312,6 +314,41 @@ MG_TEST_MAIN_ARGS(studio_critique_s5a_ws_check, int argc, char** argv) {
         EXPECT(server.connections == before && r.env["result"]["sent"].isBool() && !r.env["result"]["sent"].asBool() && h.ok() &&
                    !h.value()["sent"].asBool() && !fs::exists(out / "reply.txt"),
                "stored Offline: zero connections, not sent");
+    }
+
+    // (11) MG-4307 FR-008, s5aStoppedByOffline: the stand-in holds the request; Offline is stored in the studio: the command ends by it, long
+    // before its time limit, says that the request had been sent, and records no answer.
+    {
+        const auto store4307 = [](const char* mode) {
+            QSettings s(g_studioSettings, QSettings::IniFormat);
+            s.setValue(QStringLiteral("network/mode"), QString::fromUtf8(mode));
+            s.sync();
+        };
+        store4307("local");
+        server.silent = true;
+        const auto before = server.requests.size();
+        bool stored = false;
+        QElapsedTimer sinceOffline;
+        QTimer watch;
+        QObject::connect(&watch, &QTimer::timeout, &watch, [&] {
+            if (stored || server.requests.size() == before) return;
+            stored = true;
+            store4307("offline");
+            sinceOffline.start();
+        });
+        watch.start(20);
+        const fs::path out = scratch / "offline-while-running";
+        fs::create_directories(out);
+        const auto r = runWs(exe, args(origin, out), store);
+        watch.stop();
+        EXPECT(stored && sinceOffline.elapsed() < 20000, "s5aStoppedByOffline: ended by Offline, not by its time limit " + describe(r));
+        EXPECT(r.code == 10 && errCode(r) == "studio.provider.failed", "s5aStoppedByOffline: a provider error " + describe(r));
+        const std::string said = r.env["error"]["message"].isString() ? r.env["error"]["message"].asString() : std::string();
+        EXPECT(said.find("net.offline") != std::string::npos && said.find("the request had been sent") != std::string::npos, "s5aStoppedByOffline: said so: " + said);
+        const auto h = Json::parse(readFile(out / "hashes.json"));
+        EXPECT(r.env["result"]["sent"].asBool() && h.ok() && h.value()["sent"].asBool() && !fs::exists(out / "reply.txt"), "s5aStoppedByOffline: sent, and no answer is recorded");
+        EXPECT(server.requests.size() == before + 1, "s5aStoppedByOffline: one request");
+        server.silent = false;
     }
 
     if (g_failures) {

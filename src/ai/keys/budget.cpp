@@ -575,6 +575,15 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
     return std::nullopt;
 }
 
+ProviderFailure BudgetedProvider::waitEnded(const std::string& waitedFor, const std::string& cancelled) const {
+    if (networkRefusal_)
+        if (auto refused = networkRefusal_()) {
+            refused->message += "; " + waitedFor;
+            return *refused;
+        }
+    return makeFailure(FailureKind::Cancelled, "budget.cancelled", cancelled);
+}
+
 std::optional<ProviderFailure> BudgetedProvider::pace(std::int64_t* waited) {
     *waited = 0;
     if (limits_.requestsPerMinute <= 0) return std::nullopt;
@@ -585,7 +594,8 @@ std::optional<ProviderFailure> BudgetedProvider::pace(std::int64_t* waited) {
     if (limits_.maxDurationMs > 0 && now - startMs_ + wait > limits_.maxDurationMs)
         return makeFailure(FailureKind::LimitExceeded, "budget.pace",
                            "the requests-per-minute pace needs a wait of " + seconds(wait) + ", longer than the remaining session time; nothing was sent");
-    if (!clock_.sleepMs(wait, cancelled_)) return makeFailure(FailureKind::Cancelled, "budget.cancelled", "cancelled while pacing; nothing was sent");
+    if (!clock_.sleepMs(wait, cancelled_))
+        return waitEnded("the program was waiting for the pace of requests; nothing was sent", "cancelled while pacing; nothing was sent");
     *waited = wait;
     return std::nullopt;
 }
@@ -680,7 +690,10 @@ StructuredResponse BudgetedProvider::sendOnce(const StructuredRequest& req) {
         retryWaited += decision.waitMs;
         waitBefore = decision.waitMs;
         if (!clock_.sleepMs(decision.waitMs, cancelled_))
-            return refuse(makeFailure(FailureKind::Cancelled, "budget.cancelled", "cancelled while waiting to retry a rate limit; nothing more was sent"));
+            return refuse(waitEnded(r.failure.kind == FailureKind::RateLimited
+                                        ? "the provider had refused the request because of its rate limit, and the program was waiting to repeat it; nothing more was sent"
+                                        : "the request had failed (" + r.failure.code + "), and the program was waiting to repeat it; nothing more was sent",
+                                    "cancelled while waiting to retry a rate limit; nothing more was sent"));
     }
 }
 

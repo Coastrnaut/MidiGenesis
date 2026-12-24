@@ -442,6 +442,14 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         // MG-1208 (owner Q3): the CLI backend runs on the person's Claude Code subscription; not billable per token.
         b->setUnpricedAdmission({paidDestination && !mockAdapter, o.unpricedApproved});
         if (o.accountLabel) b->setAccountLabel(std::move(o.accountLabel));
+        // MG-4307: a wait that Offline or "Local only" ended names that mode. Asked anew at that moment, as before each request.
+        if (const NetworkSettingsSource live = o.claude ? o.claude->liveNetwork : o.local ? o.local->liveNetwork : NetworkSettingsSource())
+            b->setNetworkRefusal([url = o.claude ? o.claude->baseUrl : o.local->baseUrl, setup = o.claude ? o.claude->network : o.local->network,
+                                  live]() -> std::optional<ProviderFailure> {
+                const PolicyDecision d = evaluateAtSendTime(url, setup, live);
+                if (d.allowed) return std::nullopt;
+                return makeFailure(d.code == "net.offline" ? FailureKind::Offline : FailureKind::PolicyRefused, d.code.toStdString(), d.reason.toStdString());
+            });
         if (o.retryOwner == RetryOwner::DurablePolicy) {
             RetryPolicy none;  // MG-177 loop disabled: one call per send
             none.retryOn.clear();

@@ -15,7 +15,8 @@ and a request whose outcome is uncertain is never resent by itself.
 
 **Offline.** When you choose Offline in the Models panel, the studio sends nothing, and work that is already running in it is
 stopped (a request that had already been sent is shown as possibly charged and is never resent). A model on this computer can
-still be found when you look for it.
+still be found when you look for it. A song batch that you started in the studio pauses. If you choose it while the last song
+is being made, the finished song is kept and the batch still shows as paused; **Resume** ends it without sending anything.
 
 **Local only.** When you choose Local only in the Models panel, only a model on this computer, or on a local server you approved,
 is used. Claude Code runs on this computer but sends your request to Anthropic, so Local only refuses it like every other

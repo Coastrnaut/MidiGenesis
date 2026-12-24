@@ -463,6 +463,69 @@ private slots:
             }
         }
     }
+
+    // MG-4307 FR-006, FR-007: Offline is chosen in the Models panel while a chain that may repeat waits a rate limit out, and the
+    // cancel that follows ends the wait. The answer names Offline and why it had waited; the server saw one request.
+    void offlineDuringTheRetryWait() {
+        QTemporaryDir d;
+        MockHttpServer lm;
+        lm.script = {MockHttpServer::Reply{429, "Too Many Requests", R"({"error":{"message":"slow down","type":"rate_limit_error"}})", "retry-after: 30\r\n"}};
+        lm.body = chatReply("mock reply");
+        const QString file = d.filePath("settings.ini");
+        storeSettings(file, int(lm.server.serverPort()), qt::NetworkMode::LocalOnly);
+        MainWindow w(opts(d));
+        QVERIFY(w.models());
+        qt::ProviderChainOptions o;
+        {
+            QSettings s(file, QSettings::IniFormat);
+            o.local = qt::localConfigFrom(qt::loadProviderSettings(s), qt::loadNetworkSettings(s), [] { return true; });
+        }
+        o.liveNetwork = qt::perUserNetworkSettingsSource(file);
+        o.budget = ai::BudgetLimits{};
+        o.budget->maxRateLimitRetries = 1;
+        auto chain = qt::ProviderFactory().build(std::move(o));
+        QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
+        ai::StructuredResponse out;
+        std::atomic<bool> done{false};
+        std::thread sending([&] {
+            out = chain.value()->send(request());
+            done = true;
+        });
+        const bool first = QTest::qWaitFor([&] { return lm.requests.size() == 1; }, 10000);
+        QTest::qWait(500);  // the 429 has arrived; the 30 seconds of waiting have begun
+        QElapsedTimer t;
+        t.start();
+        w.models()->setNetworkMode(qt::NetworkMode::Offline);
+        chain.value()->cancel();
+        (void)QTest::qWaitFor([&] { return done.load(); }, 40000);
+        sending.join();
+        const QString said = QString::fromStdString(out.failure.code + ": " + out.failure.message);
+        QVERIFY(first);
+        QVERIFY(!out.ok);
+        QVERIFY2(t.elapsed() < 10000, "the wait went on");
+        QVERIFY2(out.failure.code == "net.offline", qPrintable(said));
+        QVERIFY2(said.contains("because of its rate limit") && said.endsWith("nothing more was sent"), qPrintable(said));
+        QCOMPARE(lm.requests.size(), 1);
+        QCOMPARE(chain.value()->budgetLedger().totals().requestsSent, 1);
+    }
+
+    // MG-4307 FR-007: the studio's own connection repeats nothing by itself: "too many requests" is the answer, one request.
+    void studioStillRepeatsNothing() {
+        QTemporaryDir d;
+        MockHttpServer lm;
+        lm.script = {MockHttpServer::Reply{429, "Too Many Requests", R"({"error":{"message":"slow down","type":"rate_limit_error"}})", "retry-after: 0\r\n"}};
+        lm.body = chatReply("mock reply");
+        storeSettings(d.filePath("settings.ini"), int(lm.server.serverPort()), qt::NetworkMode::LocalOnly);
+        MainWindow w(opts(d));
+        StudioAiConnection* conn = findStudioAiConnection(&w);
+        QVERIFY(conn);
+        const auto r = conn->route(qt::ProviderEntryPoint::StudioComposeClaude, QStringLiteral("planning a song"));
+        QVERIFY2(r.provider, qPrintable(r.unavailable));
+        const auto out = r.provider->send(request());
+        QVERIFY(!out.ok);
+        QVERIFY2(out.failure.kind == ai::FailureKind::RateLimited, out.failure.message.c_str());
+        QCOMPARE(lm.requests.size(), 1);
+    }
 };
 
 MG_QTEST_MAIN(test_studio_chain_live_network, TestStudioChainLiveNetwork)

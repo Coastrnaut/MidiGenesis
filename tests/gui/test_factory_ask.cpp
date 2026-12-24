@@ -66,9 +66,9 @@ int attemptCount(const QString& run) {
 
 // The fake Claude Code route; `weekly` is the planted weekly usage percent of every reading.
 // `stream`: a file with the fake program's answer in several replies, for an arm that allows them (MG-3912).
-// `offline`: the studio's Offline check (MG-4227); empty: no check.
+// `offline`: the studio's network mode check (MG-4227, MG-4279); empty: no check.
 FactoryAskView::Env fakeEnv(const QString& runs, double weekly = 10.0, bool fiveHourReported = true, const std::string& stream = {},
-                            std::function<bool()> offline = {}) {
+                            qt::NetworkCheck offline = {}) {
     FactoryAskView::Env env;
     env.runsFolder = runs;
     env.arm = [several = !stream.empty()]() -> Result<fac::Arm> {
@@ -125,6 +125,24 @@ mg::ai::BatchRequest ask(const char* sentence) {
     return *r.value();
 }
 
+// MG-4307: a batch whose last `songs`-th song of this start arrives while `mode` is chosen: the usage reading after it is the first one
+// that is missing. Each song is read twice (before and after), so the reading after the last one is number 2 x songs.
+struct LastSong {
+    std::shared_ptr<std::atomic<int>> mode = std::make_shared<std::atomic<int>>(qt::NetworkHold::None);
+    std::shared_ptr<std::atomic<int>> readings = std::make_shared<std::atomic<int>>(0);
+    FactoryAskView::Env env(const QString& runs, int songs, qt::NetworkHold::Reason chosen) const {
+        FactoryAskView::Env e = fakeEnv(runs, 10.0, true, {}, [m = mode] { return qt::NetworkHold(static_cast<qt::NetworkHold::Reason>(m->load())); });
+        e.usage = [read = e.usage, m = mode, n = readings, songs, chosen]() -> std::optional<mg::ai::UsageReading> {
+            if (n->fetch_add(1) + 1 == 2 * songs) {
+                *m = chosen;
+                return std::nullopt;
+            }
+            return m->load() == qt::NetworkHold::None ? read() : std::nullopt;  // as the studio's reader: refused while the mode holds
+        };
+        return e;
+    }
+};
+
 std::string fixtureText(const std::string& rel) {
     std::ifstream f(std::string(MG_FIXTURE_DIR) + "/ai_verbs/" + rel, std::ios::binary);
     std::ostringstream s;
@@ -172,6 +190,12 @@ private slots:
     void liveCellReadsSending();
     void acceptedJoinOpens();
     void offlinePausesResumeGoesOn();
+    void lastSongNamesOffline();
+    void lastSongNamesLocalOnly();
+    void lastPilotSongNamesOffline();
+    void nothingLeftIsSaid();
+    void resumeAfterTheLastSongSendsNothing();
+    void missingReadingStaysUnsettled();
     void approvalNamesThisProgram();
     void anotherOrEmptyProgramSumIsStale();
 };
@@ -294,6 +318,77 @@ void TestFactoryAsk::offlinePausesResumeGoesOn() {
     QVERIFY(v.waitIdle(120000));
     QVERIFY2(v.runState() == "done", qPrintable(v.statusText() + "\n" + firstRecord(v.runDir())));
     QCOMPARE(v.sendsTotal(), 3);
+}
+
+// MG-4307 FR-001: Offline chosen while the last song is made: the song arrives, the usage cannot be read, and the page names Offline.
+void TestFactoryAsk::lastSongNamesOffline() {
+    QTemporaryDir d;
+    LastSong last;
+    FactoryAskView v(last.env(d.filePath("runs"), 3, qt::NetworkHold::Offline));
+    QVERIFY(v.plan(ask("make 3 funk songs")) && v.approve() && v.waitIdle(120000));
+    QCOMPARE(last.readings->load(), 6);
+    QCOMPARE(v.sendsTotal(), 3);
+    QVERIFY2(v.runState() == "paused" && v.runCode() == "net.offline", qPrintable(v.statusText()));
+}
+
+void TestFactoryAsk::lastSongNamesLocalOnly() {
+    QTemporaryDir d;
+    LastSong last;
+    FactoryAskView v(last.env(d.filePath("runs"), 3, qt::NetworkHold::LocalOnly));
+    QVERIFY(v.plan(ask("make 3 funk songs")) && v.approve() && v.waitIdle(120000));
+    QCOMPARE(v.sendsTotal(), 3);
+    QVERIFY2(v.runState() == "paused" && v.runCode() == "net.local_only", qPrintable(v.statusText()));
+}
+
+// MG-4307 FR-001: the last song of the first group (4 of 12). Resume ends the pause and the group waits for Release, as always.
+void TestFactoryAsk::lastPilotSongNamesOffline() {
+    QTemporaryDir d;
+    LastSong last;
+    FactoryAskView v(last.env(d.filePath("runs"), 4, qt::NetworkHold::Offline));
+    QVERIFY(v.plan(ask("make 12 funk songs")) && v.approve() && v.waitIdle(120000));
+    QCOMPARE(v.sendsTotal(), 4);
+    QVERIFY2(v.runState() == "paused" && v.runCode() == "net.offline", qPrintable(v.statusText()));
+    *last.mode = qt::NetworkHold::None;
+    QVERIFY(v.resume() && v.waitIdle(120000));
+    QVERIFY2(v.runState() == "waiting_for_release", qPrintable(v.statusText()));
+    QCOMPARE(v.sendsTotal(), 4);
+    QVERIFY(v.release() && v.waitIdle(120000));
+    QVERIFY2(v.runState() == "done", qPrintable(v.statusText()));
+    QCOMPARE(v.sendsTotal(), 12);
+}
+
+// MG-4307 FR-002: with no song left the page says so and promises none.
+void TestFactoryAsk::nothingLeftIsSaid() {
+    QTemporaryDir d;
+    LastSong last;
+    FactoryAskView v(last.env(d.filePath("runs"), 3, qt::NetworkHold::Offline));
+    QVERIFY(v.plan(ask("make 3 funk songs")) && v.approve() && v.waitIdle(120000));
+    QVERIFY2(v.statusText().contains("nothing is left to send. Start it again to finish the batch; that sends nothing"), qPrintable(v.statusText()));
+    QVERIFY2(!v.statusText().contains("no further song was touched") && !v.statusText().contains("factory usage"), qPrintable(v.statusText()));
+}
+
+// MG-4307 FR-004: Resume after such a pause sends nothing and ends the batch.
+void TestFactoryAsk::resumeAfterTheLastSongSendsNothing() {
+    QTemporaryDir d;
+    LastSong last;
+    FactoryAskView v(last.env(d.filePath("runs"), 3, qt::NetworkHold::Offline));
+    QVERIFY(v.plan(ask("make 3 funk songs")) && v.approve() && v.waitIdle(120000));
+    QVERIFY2(v.runState() == "paused", qPrintable(v.statusText()));
+    *last.mode = qt::NetworkHold::None;
+    QVERIFY(v.resume() && v.waitIdle(120000));
+    QVERIFY2(v.runState() == "done", qPrintable(v.statusText()));
+    QCOMPARE(v.sendsTotal(), 3);
+    QCOMPARE(attemptCount(v.runDir()), 3);
+}
+
+// MG-4307 FR-005: with networking on, a missing reading after the last song is what it was.
+void TestFactoryAsk::missingReadingStaysUnsettled() {
+    QTemporaryDir d;
+    LastSong last;
+    FactoryAskView v(last.env(d.filePath("runs"), 3, qt::NetworkHold::None));
+    QVERIFY(v.plan(ask("make 3 funk songs")) && v.approve() && v.waitIdle(120000));
+    QCOMPARE(v.sendsTotal(), 3);
+    QVERIFY2(v.runState() == "paused" && v.runCode() == "factory.usage_unsettled", qPrintable(v.statusText()));
 }
 
 void TestFactoryAsk::threeSongsNoRelease() {

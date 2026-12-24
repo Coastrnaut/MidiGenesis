@@ -2356,6 +2356,121 @@ END OF SONG
         check(on.ok() && r.planted.sends >= 2 && cellStates(r.run).value()[1].state == "replied", "MG-4227: online again, a new start goes on");
     }
 
+    // --- MG-4307: the last song of a start and a network mode that sends nothing. Every song arrives whole; the account's usage cannot be read
+    // after the last one. `mode` is stored while that song is written.
+    {
+        const auto lastSong = [&](Runner& r, const std::string& name, int songs, RunOptions o, const std::string& mode, std::function<SendOutcome(int)> answer) {
+            r.run = root / name;
+            r.planted.subscription = true;
+            auto tick = std::make_shared<std::atomic<std::int64_t>>(r.clock);
+            auto off = std::make_shared<std::atomic<bool>>(false);
+            auto missing = std::make_shared<std::atomic<bool>>(false);
+            r.planted.answer = [=](int n) {
+                if (n == songs) {
+                    *missing = true;
+                    *off = !mode.empty();
+                }
+                return answer(n);
+            };
+            r.planted.hold = [=]() -> std::optional<Error> {
+                if (!*off) return std::nullopt;
+                return Error{mode, mode == "net.offline" ? "networking is off" : "the network mode is Local only"};
+            };
+            o.clock = [tick] { return tick->fetch_add(1); };
+            o.usage = [=]() -> std::optional<UsageReading> {
+                if (*missing) return std::nullopt;
+                return UsageReading{10, 20, tick->fetch_add(1), "reader"};
+            };
+            RunOptions plan;
+            plan.dryRun = true;
+            auto planned = r.go(arm, pool(songs), plan);
+            check(planned.ok() && writeConsent(r.run, planned.value().planSha256, tick->load(), kTestProgramSha256).ok(), name + ": consent");
+            return r.go(arm, pool(songs), o);
+        };
+        const auto whole = [](int) { return ok("SONG \"x\"\n"); };
+        const auto text = [](const Result<RunResult>& res) { return res.ok() ? res.value().state + " " + res.value().code + ": " + res.value().message : res.error().code; };
+        RunOptions one;
+        one.jobs = 1;
+        {  // FR-003: the mode names the pause; the song's own record says that its usage is not settled, and has no figure
+            Runner r;
+            (void)lastSong(r, "last_unsettled", 2, one, "net.offline", whole);
+            const Json rec = readJson(r.run / "cells" / "002" / "attempt-1" / "record.json");
+            check(rec["state"].asString() == "replied" && rec["budget"]["settled"].isBool() && !rec["budget"]["settled"].asBool() &&
+                      rec["budget"]["usage_after"].isNull(),
+                  "MG-4307 unsettledStaysUnsettled: the last song is kept and stays unsettled: " + rec["budget"].dump());
+            check(readFile(r.run / "events.log").find("unsettled") != std::string::npos, "MG-4307 unsettledStaysUnsettled: the event is written");
+        }
+        for (const char* mode : {"net.offline", "net.local_only"}) {  // FR-001, FR-002, FR-004
+            Runner r;
+            auto res = lastSong(r, std::string("last_named_") + (mode[4] == 'o' ? "offline" : "local"), 2, one, mode, whole);
+            check(res.ok() && res.value().state == "paused" && res.value().code == mode && res.value().exitCode == 4 && r.planted.sends == 2,
+                  "MG-4307: after the last song the pause names the mode: " + text(res));
+            check(res.ok() && res.value().message.find("nothing is left to send") != std::string::npos &&
+                      res.value().message.find("no further song was touched") == std::string::npos,
+                  "MG-4307: with no song left the text says so: " + text(res));
+            check(readJson(r.run / "status.json")["code"].asString() == mode, "MG-4307: the status file names the mode");
+            r.planted.hold = {};
+            auto again = r.go(arm, pool(2), one);
+            check(again.ok() && again.value().state == "done" && again.value().exitCode == 0 && r.planted.sends == 2,
+                  "MG-4307: started again it sends nothing and is done: " + text(again));
+        }
+        {  // FR-005: without such a mode a missing reading is what it was
+            Runner r;
+            auto res = lastSong(r, "last_no_mode", 2, one, "", whole);
+            check(res.ok() && res.value().state == "paused" && res.value().code == "factory.usage_unsettled",
+                  "MG-4307: networking on, no reading: unsettled as before: " + text(res));
+        }
+        {  // two last songs at the same time: one pause, with the mode named
+            Runner r;
+            r.planted.gather = 2;
+            RunOptions two;
+            two.jobs = 2;
+            auto res = lastSong(r, "last_two", 2, two, "net.offline", whole);
+            const auto s = cellStates(r.run).value();
+            check(res.ok() && res.value().code == "net.offline" && r.planted.sends == 2 && s[0].state == "replied" && s[1].state == "replied",
+                  "MG-4307: two last songs at once: " + text(res));
+        }
+        {  // a last song that is held for a person stays held
+            Runner r;
+            auto res = lastSong(r, "last_held", 2, one, "net.offline", [](int n) {
+                SendOutcome o = ok("SONG \"x\"\n");
+                if (n == 2) o.response.stopReason = StopReason::MaxTokens;
+                return o;
+            });
+            check(res.ok() && res.value().code == "net.offline" && cellStates(r.run).value()[1].state == "held",
+                  "MG-4307: a held last song stays held, the pause names the mode: " + text(res) + " " + cellStates(r.run).value()[1].state);
+        }
+        {  // a stronger ending stays
+            Runner r;
+            auto res = lastSong(r, "last_spend", 2, one, "net.offline", [](int n) {
+                return n == 2 ? failed(FailureKind::SpendLimit, "cli.usage_limit", "the subscription usage limit was reached") : ok("x");
+            });
+            check(res.ok() && res.value().state == "stopped" && res.value().code == "factory.spend_refusal", "MG-4307: a stronger ending stays: " + text(res));
+        }
+        {  // a rerun of one song
+            Runner r;
+            check(lastSong(r, "last_rerun", 1, one, "", whole).ok(), "MG-4307: the song to rerun");
+            r.clock += 1000;
+            RunOptions rerun = one;
+            rerun.rerunCell = 1;
+            auto res = lastSong(r, "last_rerun", 1, rerun, "net.offline", whole);
+            check(res.ok() && res.value().code == "net.offline" && r.planted.sends == 2 && res.value().message.find("nothing is left to send") != std::string::npos,
+                  "MG-4307: a rerun names the mode: " + text(res));
+        }
+        for (const int stopped : {1, 2}) {  // FR-002: the song itself was stopped; only with a song left does the text speak of songs that go on
+            Runner r;
+            r.run = root / ("stopped_" + std::to_string(stopped));
+            r.planted.answer = [&](int n) { return n == stopped ? offline(true) : ok("x"); };
+            auto res = r.go(arm, pool(2), one);
+            const std::string said = text(res);
+            check(res.ok() && res.value().code == "net.offline" && said.find("only by factory rerun") != std::string::npos,
+                  "MG-4307: the stopped song pauses by name: " + said);
+            check((said.find("songs that were not sent") != std::string::npos) == (stopped == 1) &&
+                      (said.find("No other song is left to send") != std::string::npos) == (stopped == 2),
+                  "MG-4307 stoppedLastSongPromisesNoSong: song " + std::to_string(stopped) + " of 2: " + said);
+        }
+    }
+
     // --- join_turns
     {
         Join rep = joinTurns({"SONG \"a\"\nTEMPO 100\nG A1 B1 C", "TEMPO 100\nG A1 B1 C2 D2\nEND OF SONG"});

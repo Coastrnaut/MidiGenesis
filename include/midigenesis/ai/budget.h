@@ -325,6 +325,9 @@ public:
     void setRetryPolicy(RetryPolicy p) { policy_ = std::move(p); }
     // Key-file amendment: called for every attempt to attribute it to the active account (e.g. AccountPool::activeEmail).
     void setAccountLabel(std::function<std::string()> label) { accountLabel_ = std::move(label); }
+    // MG-4307: asked when a wait before a request (the pace, a repeat) was ended by a cancel: does the network mode refuse
+    // the destination now? Its refusal then names the mode instead of "cancelled". Empty, or no refusal: "cancelled".
+    void setNetworkRefusal(std::function<std::optional<ProviderFailure>()> refusal) { networkRefusal_ = std::move(refusal); }
     // RP-179 C12-R1: see UnpricedAdmission (refusal code kPriceMissingCode).
     void setUnpricedAdmission(UnpricedAdmission a) { unpriced_ = a; }
     const UnpricedAdmission& unpricedAdmission() const { return unpriced_; }
@@ -336,6 +339,7 @@ public:
 private:
     UnpricedAdmission unpriced_;
     std::function<std::string()> accountLabel_;
+    std::function<std::optional<ProviderFailure>()> networkRefusal_;  // MG-4307
     std::optional<RetryPolicy> policy_;
     std::string defaultModel_;
     std::string learnedModel_;
@@ -354,6 +358,7 @@ private:
     std::optional<ProviderFailure> preflight(const StructuredRequest& req, const std::string& model, int retryIndex, bool* approved,
                                              bool* approvedUnpriced);
     std::optional<ProviderFailure> pace(std::int64_t* waited);
+    ProviderFailure waitEnded(const std::string& waitedFor, const std::string& cancelled) const;  // MG-4307
     void recordResult(const StructuredRequest& req, const std::string& model, int retryIndex, bool approved, std::int64_t waited,
                       const StructuredResponse& r, bool approvedUnpriced = false);
 };

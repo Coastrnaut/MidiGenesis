@@ -968,7 +968,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         const auto hold = rt.sendHold();
         if (!hold) return false;
         halt = "paused"; haltCode = hold->code;
-        haltMessage = hold->message + "; the batch is paused and no further song was touched; start it again to go on";
+        haltMessage = hold->message +
+                      (next < work.size() ? "; the batch is paused and no further song was touched; start it again to go on"
+                                          // MG-4307: every song of this start was taken, so nothing goes on
+                                          : "; the account's usage after the last song could not be read, so the batch is paused. Every song of this "
+                                            "start was sent; nothing is left to send. Start it again to finish the batch; that sends nothing");
         return true;
     };
     // MG-3909: an alias arm keeps the folder's resolved model and its boundaries (model-resolved.json, under m).
@@ -1484,8 +1488,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     if (halt.empty()) figuresMissing(after);
                 } else if (networkHolds(code)) {  // MG-4227, MG-4279
                     halt = "paused"; haltCode = code;
-                    haltMessage = at + "; the batch is paused and no further song was touched; start it again to go on with the songs that "
-                                       "were not sent; this one is sent again only by factory rerun";
+                    haltMessage = at + (more ? "; the batch is paused and no further song was touched; start it again to go on with the songs that "
+                                               "were not sent; this one is sent again only by factory rerun"
+                                             // MG-4307: the last song of this start
+                                             : "; the batch is paused. No other song is left to send; this one is sent again only by factory rerun");
                 } else if (code == "cli.session_limit") {  // MG-4047: the halt names the limit
                     halt = "paused"; haltCode = "factory.session_limit";
                     haltMessage = at + "; the run pauses" + stays;
@@ -1537,7 +1543,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             res.errorKey = errorKey;
             if (!settled) {
                 appendEvent(run, now(), "unsettled", cell->number, attempt, "paused", "factory.usage_unsettled");
-                if (halt.empty() && next < work.size() && routeHolds()) {  // MG-4227: Offline, so no reading could be taken
+                if (halt.empty() && routeHolds()) {  // MG-4227: Offline, so no reading could be taken; MG-4307: also after the last song
                 } else if (canWait && next < work.size() && !(after && after->neverAskAgain)) {  // MG-3910: the run waits until the figures are back
                     if (halt.empty()) figuresMissing(after);
                 } else if (halt.empty() || shouldWait()) {

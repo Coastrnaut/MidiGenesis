@@ -10,6 +10,7 @@
 #include <thread>
 #include <vector>
 
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/writer_queue.h"
@@ -402,6 +403,94 @@ int checkUnsettledAttempt() {
     return 0;
 }
 
+// MG-4307 FR-006: a clock of the test; `during` runs inside a wait.
+class WaitClock : public ai::BudgetClock {
+public:
+    std::int64_t nowMs() override { return now; }
+    bool sleepMs(std::int64_t ms, const std::atomic<bool>& cancel) override {
+        ++waits;
+        if (during) during();
+        if (cancel) return false;
+        now += ms;
+        return true;
+    }
+    std::int64_t now = 1000;
+    int waits = 0;
+    std::function<void()> during;
+};
+class WaitInner : public ai::ModelProvider {  // answers, or refuses with "too many requests"; nothing leaves the test
+public:
+    std::string name() const override { return "stand-in"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return {}; }
+    ai::StructuredResponse send(const ai::StructuredRequest&) override {
+        ++calls;
+        ai::StructuredResponse r;
+        r.ok = !refuse;
+        if (refuse) {
+            r.failure = ai::makeFailure(ai::FailureKind::RateLimited, "http.429", "slow down", 429);
+            r.failure.retryable = true;
+            r.failure.retryAfterMs = 2000;
+        }
+        return r;
+    }
+    int calls = 0;
+    bool refuse = false;
+};
+ai::StructuredRequest waitRequest() {
+    ai::StructuredRequest r;
+    r.model = "m";
+    r.turns = {{"user", "x"}};
+    r.maxTokens = 10;
+    return r;
+}
+ai::ProviderFailure localOnlyNow() { return ai::makeFailure(ai::FailureKind::PolicyRefused, "net.local_only", "the network mode is Local only"); }
+
+// localOnlyDuringThePaceWait: the wait for the pace is ended by the cancel that follows "Local only": the answer names the mode.
+int checkLocalOnlyDuringThePaceWait() {
+    WaitClock clock;
+    WaitInner inner;
+    ai::BudgetLimits l;
+    l.requestsPerMinute = 1;
+    ai::BudgetedProvider p(inner, l, {}, {}, &clock);
+    bool localOnly = false;
+    p.setNetworkRefusal([&]() -> std::optional<ai::ProviderFailure> { return localOnly ? std::optional(localOnlyNow()) : std::nullopt; });
+    CHECK(p.send(waitRequest()).ok && inner.calls == 1);
+    clock.during = [&] {
+        localOnly = true;
+        p.cancel();
+    };
+    const auto r = p.send(waitRequest());
+    CHECK(clock.waits == 1 && !r.ok);
+    CHECK(r.failure.code == "net.local_only" && r.failure.httpStatus == 0);
+    CHECK(r.failure.message == "the network mode is Local only; the program was waiting for the pace of requests; nothing was sent");
+    CHECK(inner.calls == 1 && p.ledger().totals().requestsSent == 1);  // no request after the wait, and none is booked
+    return 0;
+}
+
+// cancelDuringTheWaitStaysCancelled: with a mode that sends, and without the question, a cancel is a cancel, in both waits.
+int checkCancelDuringTheWaitStaysCancelled() {
+    for (const bool asked : {true, false}) {
+        for (const bool retry : {false, true}) {
+            WaitClock clock;
+            WaitInner inner;
+            ai::BudgetLimits l;
+            l.requestsPerMinute = retry ? 0 : 1;
+            l.maxRateLimitRetries = 1;
+            ai::BudgetedProvider p(inner, l, {}, {}, &clock);
+            if (asked) p.setNetworkRefusal([]() -> std::optional<ai::ProviderFailure> { return std::nullopt; });
+            if (!retry) CHECK(p.send(waitRequest()).ok);
+            inner.refuse = retry;
+            clock.during = [&] { p.cancel(); };
+            const auto r = p.send(waitRequest());
+            CHECK(clock.waits == 1 && !r.ok && r.failure.code == "budget.cancelled" && r.failure.kind == ai::FailureKind::Cancelled);
+            CHECK(r.failure.message == (retry ? "cancelled while waiting to retry a rate limit; nothing more was sent" : "cancelled while pacing; nothing was sent"));
+            CHECK(inner.calls == 1);
+        }
+    }
+    return 0;
+}
+
 int runAll() {
     if (checkUnsettledAttempt()) return 1;
     if (checkConcurrentSessionLimit()) return 1;
@@ -410,6 +499,8 @@ int runAll() {
     if (checkUsageBeforeNotSent()) return 1;
     if (checkRecovery()) return 1;
     if (checkDecorator()) return 1;
+    if (checkLocalOnlyDuringThePaceWait()) return 1;
+    if (checkCancelDuringTheWaitStaysCancelled()) return 1;
     return 0;
 }
 
