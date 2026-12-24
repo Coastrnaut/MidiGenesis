@@ -4,7 +4,9 @@
 About 13,000 words can go because the technical report or `deviations.md` already says the same. About 20,000 words stand only in the main paper (or fuller there) and must be copied before they are cut. Both are estimates from the ranges below.
 Neither paper was edited. P = `paper/manuscript.md`, T = `paper/technical-report.md`, both at 7d02e50b67; the number is the line. Counts and overlap tables: `C:/GIT/MidiGenesis-tmp/research-r/R135/`.
 
-**Four decisions for the research lead, before step 1**
+**Decided by the lead, 2026-12-23: all four as proposed.** Text is copied to the technical report word for word before it is cut; every step is one commit and can be taken back.
+
+**The four decisions, as they were put**
 1. **Two papers would claim the same thing.** `mgchart-manuscript.md` 82-93 already has "Translation fidelity" and "Metric audit" as its primary claim. The owner's words of 2026-12-17 (`reframe-mgchart-study2.md` 1135) were about that work. Proposal: this paper says "recorded MGL plans" and "the metrics of the RC1 program", never "translation fidelity" alone, and cites the other paper once.
 2. **Slot A** (P54-58, 198 words) stays word for word. Proposal: move it to the start of the new 5.5; the abstract keeps four numbers (42, 7, 10, 25). If it must stay in the abstract, the abstract needs 550 words, not 400.
 3. **Slots D and G were worded by rulings.** Proposal: copy both whole into T; the short paper quotes only sentences that stand there.
