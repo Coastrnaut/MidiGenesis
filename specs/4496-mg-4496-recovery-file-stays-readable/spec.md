@@ -20,6 +20,11 @@ and a normal close deletes that file. (The size border was run; the silence and 
 
 Unattended run: each question was answered with the careful default; all are reversible.
 
+- Q: At which size is the file cut? → A: 64 MiB, a quarter of the reading limit (FR-002).
+- Q: How many songs stay? → A: Two. If the end is torn later, a whole song is still there (FR-002).
+- Q: Does a file that gives no song open a question at the start? → A: No, a line in the status bar; there is nothing to choose (FR-006).
+- Q: Is a file kept that holds only a torn first record? → A: Yes. The program can't know its worth; the line says that the person can delete it (FR-006).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The newest song comes back, however long I worked (Priority: P1)
