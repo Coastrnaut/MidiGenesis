@@ -27,7 +27,7 @@ the specification judges them.
 ## Acceptance Criteria Quality
 
 - [x] CHK009 Can every criterion be counted without judgement? [Measurability, Spec §SC-001..003] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): SC-001 (spec.md:113) to SC-003 (spec.md:115) are counts (0, 3 of 3, 0)
-- [ ] CHK010 Does each requirement have a scenario, a criterion or a named document? [Measurability, Spec §FR-001..009]
+- [ ] CHK010 Does each requirement have a scenario, a criterion or a named document? [Measurability, Spec §FR-001..009] -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-009 (no provider, no real program in the tests) had no criterion; SC-004 added; open for a second look
 
 ## Edge Case Coverage
 

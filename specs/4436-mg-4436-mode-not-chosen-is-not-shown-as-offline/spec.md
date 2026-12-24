@@ -113,6 +113,7 @@ The person opens the list and picks **Offline**. From then on it is shown and it
 - **SC-001**: With new settings 0 texts of the Models panel say that the mode is Offline.
 - **SC-002**: 3 of 3 modes can be chosen in one step from "Not chosen yet" and are shown after a restart.
 - **SC-003**: 0 changes in what Claude Code and the other providers may do before and after a choice.
+- **SC-004**: 0 provider contacts and 0 real program starts in the tests (FR-009).
 
 ## Assumptions
 
