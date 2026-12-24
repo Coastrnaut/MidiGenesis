@@ -178,7 +178,7 @@ Owner texts: every new or changed sentence a person sees is marked **(waits for 
   it as `tool.protocol` when it has tool calls. Plant P11: remove the case → new no-stop-reason case in `role_tool_use_check` red.
 - **FR-012**: None of the outcomes above MAY lead to an automatic resend or a switch to another provider or route: each refused
   reply is followed by no send that the person did not confirm. Plant P12: make the Proof E dispatcher resend once on
-  `route.cli.reply_cut_off` → the fake Claude Code call count in `cutOffWriteNeverOnDraft` and `cliCutOffReplyNotUsed` red.
+  `route.cli.reply_cut_off` → new `cutOffWriteNotResent` (test_proof_e_gui, counts fake Claude Code starts: 1) red.
 - **FR-013**: No new copy of reply text MAY be stored: the call record and run records hold only hashes and codes for a cut or
   empty reply; the existing reply file stays the only stored text (raw transcripts stay opt-in). Plant P13: write the reply text
   into the call record → the record check in test_claude_cli_studio_route red.

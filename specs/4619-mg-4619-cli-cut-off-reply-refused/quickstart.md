@@ -11,7 +11,7 @@ Prerequisites: the slot's Release build (`agent-ninja-release`) through the buil
    `askNoStopReasonMarked`; each counts one fake CLI start.
 3. Call record: `-R "claude_cli_studio_route"`. Record checks for `stop_reason`, `stop_reason_inferred`, `failure_code`, and no
    reply text in the record.
-4. Proof E: `-R "proof_e_flow"`. `cutOffWriteNeverOnDraft` (no stop reason, cut chart; and max_tokens) and
+4. Proof E: `-R "proof_e_flow|proof_e_gui"`; `cutOffWriteNotResent` in proof_e_gui. `cutOffWriteNeverOnDraft` (no stop reason, cut chart; and max_tokens) and
    `cutRepairBlockRefused`; the industrial repair case stays green.
 5. Factory and roles: `-R "factory_run_check|role_tool_use_check"`.
 6. Regression: `-R "mg4048_verb_reply_refused|claude_cli_flags|claude_cli_invoker|proof_e_gui"`.
@@ -31,5 +31,5 @@ Prerequisites: the slot's Release build (`agent-ninja-release`) through the buil
 | P9 | FR-009 | drop the Ask notice | `test_verb_reply_kept` `askNoStopReasonMarked` |
 | P10 | FR-010 | drop the factory no-stop/no-end rule | `factory_run_check` no-stop-reason cut chart |
 | P11 | FR-011 | remove `case StopReason::None` in the tool loop | `role_tool_use_check` no-stop-reason answer |
-| P12 | FR-012 | resend once on `route.cli.reply_cut_off` in the Proof E dispatcher | fake CLI start counts in `cutOffWriteNeverOnDraft` and `cliCutOffReplyNotUsed` |
+| P12 | FR-012 | resend once on `route.cli.reply_cut_off` in the Proof E dispatcher | `test_proof_e_gui` `cutOffWriteNotResent` (fake CLI starts must be 1) |
 | P13 | FR-013 | write the reply text into the call record | `test_claude_cli_studio_route` no-text record check |

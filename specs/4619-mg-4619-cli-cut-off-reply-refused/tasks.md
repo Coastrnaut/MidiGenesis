@@ -1,0 +1,113 @@
+---
+description: "Task list for MG-4619: a cut-off or empty Claude Code reply is a typed failure"
+---
+
+# Tasks: A cut-off or empty Claude Code reply is a typed failure, never a complete answer
+
+**Input**: `specs/4619-mg-4619-cli-cut-off-reply-refused/` (spec.md, plan.md, research.md, data-model.md, contracts/cli-cut-off.md, quickstart.md)
+
+**Tests**: required. Each FR's test comes first and must fail before its change. Each FR has a plant: a patch that undoes
+the change and must turn the named test red. Plant patches are stored as `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4619/P<n>.patch`
+(described here and in quickstart.md). Each plant is applied, run red, and reverted. A plant is never committed.
+
+**Rules for every task**: no automatic resend, no silent switch, no new raw-text storage. Changed user-visible text must be
+one of T1-T6 in spec.md (each waits for the owner's yes). No text sent to the AI changes. mg_core stays Qt-free. Builds and
+tests go through the build/test token (`cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -- …`), Release only,
+Qt tests with `QT_QPA_PLATFORM=offscreen`.
+
+## Phase 1: Setup
+
+- [ ] T001 Write the synthetic fixture `tests/fixtures/claude_cli/max_tokens.jsonl`: an init line as in `no_stop_reason.jsonl`, an assistant line with half of `tests/fixtures/proof_e/write_funk_clean.txt` (cut before END OF SONG) and `"stop_reason":"max_tokens"`, and a success result line with the same text and `"stop_reason":"max_tokens"`
+- [ ] T002 [P] Write the synthetic fixture `tests/fixtures/claude_cli/empty_result.jsonl`: init line, success result with `"result":""`, no assistant text, `"stop_reason":"end_turn"`
+- [ ] T003 [P] Write the synthetic fixture `tests/fixtures/claude_cli/no_stop_cut_chart.jsonl`: like `no_stop_reason.jsonl`, but the text is `write_funk_clean.txt` with its END OF SONG line removed and there is no stop_reason on any line
+- [ ] T004 Add one line per new fixture to `tests/fixtures/claude_cli/README.md` ("synthetic, written by hand for MG-4619") and register them in the fixture lists or CMake copy step if the README or CMake names each file
+
+## Phase 2: Foundational (stream reader and verb result; blocks every story)
+
+- [ ] T005 Before any code change, grep `tests/` for tests that parse `malformed.jsonl`, `no_stop_reason.jsonl` or `two_lines.jsonl` and assert a stop reason (research.md fixture count). List them in the task note. Expected: only `inferredStopReason` in `tests/qt/test_claude_cli_stream.cpp:76-85`
+- [ ] T006 Test first, FR-001: change `inferredStopReason` in `tests/qt/test_claude_cli_stream.cpp` to expect `StopReason::None`, `stopReasonRaw` "" and `stopReasonInferred` true. Plant P1: in `src/ai/provider/claude_cli_stream.cpp` put back `stop = "end_turn"` when no stop was reported → `inferredStopReason` red
+- [ ] T007 Test first, FR-002: add `emptyResult` in `tests/qt/test_claude_cli_stream.cpp` (parse `empty_result.jsonl`: not ok, code `cli.empty_reply`, kind MalformedResponse, `retryable` false, usage kept). Plant P2: remove the empty-text failure → `emptyResult` red
+- [ ] T008 Test first, FR-003: add `maxTokensKept` in `tests/qt/test_claude_cli_stream.cpp` (parse `max_tokens.jsonl`: ok, `StopReason::MaxTokens`, raw `max_tokens`, inferred false). Plant P3: in the reader, turn an ok MaxTokens reply into a failure → `maxTokensKept` red
+- [ ] T009 Implement FR-001 and FR-002 in `src/ai/provider/claude_cli_stream.cpp:485-496`. With no stop reported, keep `stop` "" (`parseStopReason("")` is `None`) and set `rec.stopReasonInferred = true`. Then, if `resp.text` has only spaces or line ends and `resp.toolCalls` is empty, `fail(FailureKind::MalformedResponse, "cli.empty_reply", "the CLI result held no text")`, set `retryable=false`, and keep usage. MaxTokens and ContextWindowExceeded stay ok (FR-003). No `normalizeResponse` call in `src/qt/claude_cli_provider.cpp`
+- [ ] T010 Add the fields `std::string stopReasonRaw;  // "" when Claude Code reported none` and `bool stopReasonInferred = false;` to `VerbSendResult` in `src/gui/ai_verb_transport.h`. Fill them in `src/gui/cli_verb_transport.cpp` from `r.response.stopReasonRaw` and the cell's `stop_reason_inferred`, or a route field added in T021 if the cell is not reachable
+- [ ] T011 Test first, FR-011: add a no-stop-reason case to `tests/core_standalone/role_tool_use_check.cpp`. A turn with raw stop "" and a JSON answer but no tool calls is accepted as the answer. The same turn with tool calls fails as `tool.protocol`. Plant P11: remove `case StopReason::None` → red
+- [ ] T012 Implement FR-011 in `src/ai/provider/toolloop.cpp:162`: add `case StopReason::None:` beside EndTurn/StopSequence
+
+**Checkpoint**: the stream reader and the tool loop are done. Run `ctest -R "claude_cli_stream|role_tool_use_check|claude_cli_flags|claude_cli_invoker"`
+
+## Phase 3: User Story 2 - every studio verb over Claude Code knows a cut or empty reply (P1)
+
+Goal: FR-004, FR-005, FR-009 (US1's max_tokens path depends on this phase). Independent test: `ctest -R verb_reply_kept`.
+
+- [ ] T013 [US2] Test first, FR-004: add `cliCutOffReplyNotUsed` in `tests/gui/test_verb_reply_kept.cpp`. Create over the fake CLI with `max_tokens.jsonl` gives `ok` false, `failureCode` `route.cli.reply_cut_off`, failure text T1, `stopReasonRaw` `max_tokens`, Apply disabled, the text shown as not used, and one fake CLI start. Repeat with a whole chart ending in END OF SONG (Create, GlobalChange, SectionEdit regression from R174). Plant P4: remove the mapping in `src/gui/cli_verb_transport.cpp` → red
+- [ ] T014 [US2] Test first, FR-005: add `cliEmptyReplyNotDeclined` in `tests/gui/test_verb_reply_kept.cpp`. `empty_result.jsonl` gives code `route.cli.reply_empty` and text T2. The answer label holds no text starting "The AI declined", and the outcome is recorded as refused, not declined. Plant P5: map `cli.empty_reply` to ok with "" → red
+- [ ] T015 [US2] Test first, FR-009: add `askNoStopReasonMarked` in `tests/gui/test_verb_reply_kept.cpp`. Ask with `no_stop_reason.jsonl` shows the answer and the notice T5. Ask with `max_tokens.jsonl` is not ok and shows the "did not complete" message. Plant P9: drop the notice → red
+- [ ] T016 [US2] Implement FR-004 and FR-005 in `src/gui/cli_verb_transport.cpp:121-130`. An ok reply with MaxTokens or ContextWindowExceeded gets `out.ok=false`, `failureCode="route.cli.reply_cut_off"`, `failureText`=T1 and `out.reply` kept (shown, never applied, MG-4260). A failure with code `cli.empty_reply` gets `failureCode="route.cli.reply_empty"` and `failureText`=T2. Add no send call
+- [ ] T017 [US2] Implement FR-009 in `src/gui/ai_verb_panel.cpp` (Ask branch after `c.kind == v::ReplyKind::Text`): when the send result's `stopReasonInferred` is true, show T5 under the answer
+- [ ] T018 [US2] Regression: `tests/gui/test_mg4048_verb_reply_refused.cpp` (API route `route.api.reply_cut_off`) stays green and unchanged
+
+## Phase 4: User Story 1 - a cut-off Proof E song never reaches the draft (P1, MVP)
+
+Goal: FR-007, FR-012. Independent test: `ctest -R proof_e_flow`.
+
+- [ ] T019 [US1] Test first, FR-007 and FR-012: add `cutOffWriteNeverOnDraft` in `tests/core/test_proof_e_flow.cpp`. Use the `cap.replies` pattern at :210. Case (a): the write reply is `write_funk_clean.txt` with END OF SONG removed and no stop reason. The run outcome is `cut_off`, the code `proof_e.reply_cut_off`, the message T3, `songOnDraft` false, the draft head equal to before, `run.sends` 1 and no repair attempt. Case (b): the write send fails as `route.cli.reply_cut_off` (Dispatch Failed): no commit and `run.sends` 1. Case (c): the industrial case at :271 (reader error with END OF SONG) still repairs. Plant P7: remove the `cutOff` refusal in `src/orchestration/sentence_song.cpp` → case (a) red. Then add `cutOffWriteNotResent` in `tests/gui/test_proof_e_gui.cpp`: Proof E over the fake CLI with `max_tokens.jsonl` as the write reply shows no draft commit, the "did not complete" message and exactly 1 fake CLI start. Plant P12: in the dispatcher `src/gui/brief_editor.cpp:700-730`, resend once on `route.cli.reply_cut_off` → `cutOffWriteNotResent` red
+- [ ] T020 [US1] Implement FR-007. Add `bool cutOff = false;  // MG-4619: no END OF SONG line, or a fatal reading` to `VerbCheck` in `include/midigenesis/ai/verbs.h`, and set it in `src/ai/verb_reply.cpp` Create from `!doc.finished || !doc.fatal.empty()`. In `src/orchestration/sentence_song.cpp:262`, after the ChartSong check and before the commit lambda: if `chk.value().cutOff`, set `run.outcome="cut_off"`, `run.code="proof_e.reply_cut_off"`, `endRun`, and return failure with T3. Record no reply text (FR-013)
+
+## Phase 5: User Story 3 - the call record says how a reply ended (P2)
+
+Goal: FR-006, FR-013. Independent test: `ctest -R claude_cli_studio_route`.
+
+- [ ] T021 [US3] Test first, FR-006 and FR-013: add record checks in `tests/qt/test_claude_cli_studio_route.cpp` near the record checks at :383. `max_tokens.jsonl` gives `stop_reason` `max_tokens`, `stop_reason_inferred` false and `failure_code` `route.cli.reply_cut_off`. `no_stop_reason.jsonl` gives `stop_reason` "" and `stop_reason_inferred` true. `empty_result.jsonl` gives `failure_code` `cli.empty_reply`. In all three, the record holds no reply text, only `reply_sha256`. Plant P6: drop the two keys → red. Plant P13: add `"reply_text"` to the record → red
+- [ ] T022 [US3] Implement FR-006 in `src/qt/cli_studio_route.cpp`. Extend `studioCliCallRecord` (:848) with `stop_reason` (raw, "" when not reported) and `stop_reason_inferred` (bool), with values from the stream record `cell` or the response. At :819-822, set the failure code for an ok MaxTokens/ContextWindowExceeded reply to `route.cli.reply_cut_off`. Keep the reply `.txt` file as now. Keep the schema `mg.studio_cli_call/1` (keys added only)
+
+## Phase 6: User Story 4 - repair, factory and role loops (P2)
+
+Goal: FR-008, FR-010 (FR-011 is in Phase 2). Independent test: `ctest -R "proof_e_flow|factory_run_check"`.
+
+- [ ] T023 [P] [US4] Test first, FR-008: add `cutRepairBlockRefused` in `tests/core/test_proof_e_flow.cpp`. Use the three-reply script at :271. The repair reply is `repair_industrial.txt` cut after its first row, and the Dispatch has `stopReported=false`. The attempt is refused with code `chart.repair.reply_cut_off` and message T4, and the draft head is unchanged. The same block with `stopReported=true` is handled as today. Plant P8: skip the length check → red
+- [ ] T024 [US4] Implement FR-008. Add `bool stopReported = true;  // MG-4619: false when the reply came with no stop reason` to `Dispatch` in `include/midigenesis/orchestration/chart_patch.h`, and set it in `src/gui/brief_editor.cpp:727-731` from `VerbSendResult.stopReasonRaw.empty()`. In `src/orchestration/chart_repair.cpp`, once the reply block is parsed and before the patch is staged: when `!dispatch.stopReported` and the reply block's length in ticks (read in the run's dialect) is shorter than the sent block's, call `refuseAttempt("chart.repair.reply_cut_off", T4)`
+- [ ] T025 [P] [US4] Test first, FR-010: in `tests/core_standalone/factory_run_check.cpp` (planted answers :211, truncated run :986-1003), add a planted ok answer with `stopReasonRaw` "" whose chart has no END OF SONG line. Its class is `truncated`, its state `held` and its next text T6. Add a twin with END OF SONG, which stays `ok` / `replied`. Plant P10: drop the rule → red
+- [ ] T026 [US4] Implement FR-010 in `src/ai/factory/factory_run.cpp` `classify` (:270-280): before `if (r.ok && !r.text.empty())`, add `if (r.ok && r.stopReasonRaw.empty() && no line equal to "END OF SONG") return {"truncated", "held", "", T6 with the cell number};`
+
+## Phase 7: Polish and cross-cutting
+
+- [ ] T027 Owner-text gate: list every changed user-visible sentence in the diff (`git diff main -- src`) and match it to T1-T6 in spec.md. Any other sentence is removed or gets an FR. Report T1-T6 as "waits for the owner's yes" in the hand-off. No AI-sent text changed
+- [ ] T028 [P] Regression of R174's "none needed" rows: `ctest -R "proof_e_flow|factory_run_check|role_output_budget_check|role_fallback_check|role_loop_resume_check|mg4048_verb_reply_refused|proof_e_gui|claude_cli_flags|claude_cli_invoker|claude_cli_mg4067_reply_kept"` green
+- [ ] T029 Plant run: apply each of P1-P13 from `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4619/` in turn, run its named test, record red (test name and failing line), and revert. Save the results beside the patches. All 13 must go red
+- [ ] T030 Final targeted run (cycle-time rule 2) after the last `git merge main`: (a) this feature's tests `ctest --preset agent-ninja-release -R "claude_cli_stream|verb_reply_kept|claude_cli_studio_route|proof_e_flow|factory_run_check|role_tool_use_check"`, (b) the touched areas' suites (src/gui, src/qt, src/orchestration, src/ai tests and the studio suite), (c) `ctest --preset agent-ninja-product`, because tests/ and the fixtures change
+- [ ] T031 Ledger: a wording note on MG-4619's acceptance ("same normalizeResponse" → the API route's refusal at the verb route; research.md D3), through `mg_ledger wording`
+
+## Dependencies and execution order
+
+- Phase 1 → Phase 2 → Phase 3 (US2) → Phase 4 (US1; its case (b) and P12 use the transport mapping from T016) → Phases 5 and 6
+  (independent of each other) → Phase 7.
+- US3 (T021-T022) and US4 (T023-T026) touch disjoint files and can run in parallel after Phase 2. T024 needs T010.
+- Within a story: the test task, then its plant described, then the implementation; each test must be red before the change.
+
+## Parallel examples
+
+- T002 and T003 beside T001.
+- T023 and T025 together (different test files); T021 beside them.
+
+## Implementation strategy
+
+MVP is US1 together with the transport part of US2 (T013, T016, T019, T020): it stops the live harm. Then US3 and US4,
+then the polish phase. One commit per logical step.
+
+## Plant list (patch descriptions; files P1.patch..P13.patch in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4619/)
+
+| Plant | FR | Patch | Red test |
+|---|---|---|---|
+| P1 | FR-001 | put back `stop = "end_turn"` when no stop was reported (claude_cli_stream.cpp) | test_claude_cli_stream `inferredStopReason` (missing stop_reason) |
+| P2 | FR-002 | remove the `cli.empty_reply` failure | test_claude_cli_stream `emptyResult` |
+| P3 | FR-003 | fail an ok MaxTokens reply in the reader | test_claude_cli_stream `maxTokensKept` |
+| P4 | FR-004 | remove the MaxTokens/context mapping (cli_verb_transport.cpp) | test_verb_reply_kept `cliCutOffReplyNotUsed` |
+| P5 | FR-005 | pass `cli.empty_reply` as ok "" | test_verb_reply_kept `cliEmptyReplyNotDeclined` |
+| P6 | FR-006 | drop `stop_reason` / `stop_reason_inferred` from studioCliCallRecord | test_claude_cli_studio_route record checks |
+| P7 | FR-007 | remove the `cutOff` refusal (sentence_song.cpp) | test_proof_e_flow `cutOffWriteNeverOnDraft` case (a), no stop_reason |
+| P8 | FR-008 | skip the repair length check (chart_repair.cpp) | test_proof_e_flow `cutRepairBlockRefused` |
+| P9 | FR-009 | drop the Ask notice (ai_verb_panel.cpp) | test_verb_reply_kept `askNoStopReasonMarked` |
+| P10 | FR-010 | drop the no-stop/no-end classify rule (factory_run.cpp) | factory_run_check no-stop cut chart |
+| P11 | FR-011 | remove `case StopReason::None` (toolloop.cpp) | role_tool_use_check no-stop answer |
+| P12 | FR-012 | resend once on `route.cli.reply_cut_off` (brief_editor.cpp dispatcher) | test_proof_e_gui `cutOffWriteNotResent` (1 fake CLI start) |
+| P13 | FR-013 | write the reply text into the call record | test_claude_cli_studio_route no-text record check |
