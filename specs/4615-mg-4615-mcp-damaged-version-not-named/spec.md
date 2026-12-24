@@ -42,6 +42,8 @@ Lead decisions, reversible.
 - Q: Where does the person learn what is damaged? → A: The server's log (standard error) names the damage with the code, the hash and the
   MG-4114 words, as the amendment says for the other cases.
 - Q: Which tools? → A: Every song workspace tool that answers through `named()`, for head and non-head damage alike, so no path is left.
+- Q: Does it depend on how the server was started? → A: No. It holds for every song-bound server, with or without
+  `--send-rights-confirmed`, since damage hides the marks either way.
 - Q: Do the command line and the studio change? → A: No (amendment: unchanged).
 
 ## User Scenarios & Testing *(mandatory)*
