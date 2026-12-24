@@ -1,6 +1,6 @@
 # MG-1012 (Round 8 F27-B): planted-folder test of cmake/repro_manifest.cmake (contract:
 # specs/1012-mg-1012-byte-equal-release-folder-manifest/contracts/repro-manifest.md, cases T1..T11;
-# T2-same-size and T12 were added with RP-438).
+# T2-same-size, T12 and T13 were added with RP-438).
 #   cmake -DWORK=<scratch dir> -P repro_manifest_test.cmake
 # Every folder is created under WORK. T9 passes a path string under out/r6-evidence that is never created or read.
 # No compiler, no Qt, no Python.
@@ -150,6 +150,19 @@ _expect(T9-custody 2 "refused" "${rc}" "${out}")
 if(EXISTS "${WORK}/n.txt")
     _t_fail("T9 wrote a manifest for a refused folder")
 endif()
+
+# T13 a relative folder, as windows-ci passes it, is listed and scanned; a scan of nothing is refused, not "0 findings"
+execute_process(COMMAND "${CMAKE_COMMAND}" -DMODE=write -DDIR=a -DOUT=relative.txt -P "${_tool}" WORKING_DIRECTORY "${WORK}"
+                RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+_expect(T13-write-relative 0 "wrote 4 files, qt 6[.]11[.]1" "${rc}" "${out}${err}")
+_run(rc out -DMODE=compare "-DA=${WORK}/a.txt" "-DB=${WORK}/relative.txt")
+_expect(T13-same-as-full-path 0 "EQUAL 4 files" "${rc}" "${out}")
+file(WRITE "${WORK}/leak/inner/y.exe" "MZ X:/planted/root/file.cpp\n")
+execute_process(COMMAND "${CMAKE_COMMAND}" -DMODE=scan -DDIR=leak/inner -DROOTS=X:/planted/root -P "${_tool}"
+                WORKING_DIRECTORY "${WORK}" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+_expect(T13-scan-relative 0 "scan: [1-9][0-9]* finding" "${rc}" "${out}${err}")
+_run(rc out -DMODE=scan "-DDIR=${WORK}/empty-folder" "-DROOTS=X:/planted/root")
+_expect(T13-scan-nothing 2 "no files to scan" "${rc}" "${out}")
 
 # T11 source check: option declared OFF; the repro block adds no optimisation, /fp or warning flag
 get_property(_before GLOBAL PROPERTY MG_REPRO_TEST_FAILS)
