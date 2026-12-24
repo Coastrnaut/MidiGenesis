@@ -2724,7 +2724,8 @@ public:
         rec["ok"] = r.ok;
         rec["failure_code"] = r.ok ? std::string() : r.failure.code;
         rec["started"] = r.ok || !ai::failedBeforeSending(r.failure);
-        if (auto* cli = dynamic_cast<qt::ClaudeCodeCliProvider*>(&adapter_); cli && rec["started"].asBool()) rec["cell"] = cli->lastCellRecord();
+        auto* check = dynamic_cast<ai::PrivateGateProvider*>(&adapter_);  // MG-4338: the private check sits around the adapter
+        if (auto* cli = dynamic_cast<qt::ClaudeCodeCliProvider*>(check ? &check->inner() : &adapter_); cli && rec["started"].asBool()) rec["cell"] = cli->lastCellRecord();
         rec["caps"] = cliCaps(1, capTimeout_, req.maxTokens);
         rec["cli_divergences"] = cliDivergences(false);
         appendCliCell(rec);
