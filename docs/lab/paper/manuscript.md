@@ -570,7 +570,7 @@ restore. Items 26-31 (2026-12-08) and 32-35 (2026-12-09, on the main branch) con
 names each one beside the slot it touches. Table 11 also lists items 22, 23 and 25 beside the RC1 entries that cite them.
 
 **Summary of items 26-75.** Item 26: the move of the analyses from Python to C++ was compared old against new on
-development, synthetic, planted and intermediate inputs only; its open comparisons are deviations for 13 entries. Items
+development, synthetic, planted and intermediate inputs only; its open comparisons are deviations for 13 entries. A later reading (`research-review-audit/equivalence-empty-check.md`, 2026-12-23) found that the comparison tool also answers "identical" when both sides lack the files it reads, so for E06, E09, E10, E11, E26, E31 and E32 the old and new code may have agreed only because both failed alike, and for E56 and E58 it cannot be told. E31 stays a possible shared failure that is not checked again; the other eight are to be rerun after the tool is fixed. No result here changes. Items
 27, 28, 30 and 31 record contact with registered material before the runs. The album near-duplicate guard was run once
 by hand on one registered song, with no statistic computed (E32). A product test planted one registered positive, one of
 672, and its pass or fail was checked on every test run, with no statistic kept (E04). The album loop ran 30 times on

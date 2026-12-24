@@ -1415,7 +1415,7 @@ Result: **pass**. Item 26 describes what the log and the report show.
 | Equivalence report against the log | Pass. 59 of 59 named tests passed; report unchanged since the freeze |
 | Deviation item 26 | Pass. 13 open items match the report and the plan |
 
-**Overall C1 verdict: pass.** No hash differs, so there is no custody finding for the PM. Two gaps remain:
+**Overall C1 verdict: pass.** A later reading (`research-review-audit/equivalence-empty-check.md`, 2026-12-23) found that the comparison tool also answers "identical" when both sides lack the files it reads, so for E06, E09, E10, E11, E26, E31 and E32 the old and new code may have agreed only because both failed alike, and for E56 and E58 it cannot be told. E31 stays a possible shared failure that is not checked again; the other eight are to be rerun after the tool is fixed. This changes no verdict above.  No hash differs, so there is no custody finding for the PM. Two gaps remain:
 
 1. The MG-963 ledger entry records run 20261209T185826Z on d477a5040, not the gate on the freeze commit. The
    200610Z run and its hashes are cited only in research docs. Both runs were hashed and both are consistent.
