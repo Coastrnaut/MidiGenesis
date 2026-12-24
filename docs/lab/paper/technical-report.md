@@ -3941,7 +3941,7 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
     driver process checks.
 25. **Readiness gaps known before the freeze.** E31's `auto log` fault was on record in a fixture and an equivalence
     note before the freeze but was not carried into the entry text or the readiness matrix. No readiness step ran
-    every arm end to end or checked that registered arms differ on the build.
+    every arm end to end or checked that registered arms differ on the build. A later reading (`research-review-audit/equivalence-empty-check.md`, 2026-12-23) found that the comparison tool also answers "identical" when both sides lack the files it reads. E31 stays a possible shared failure that is not checked again; E06, E09, E10, E11, E26 and E32, and E56 and E58, are to be rerun after the tool's repair (MG-4537). No result here changes.
 26. **T2 closed at 6 of 24 blocks.** The launch command set blocks 1-6, so 24 of the 96 planned rows ran; no cap, time
     stop or alarm cut it short. The range was set before any T2 result existed, but research learned that the range
     was short only after a "complete" report and after reading the result. Blocks 7-24 had not started when the
