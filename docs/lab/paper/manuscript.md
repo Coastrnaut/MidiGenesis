@@ -636,24 +636,27 @@ unexplained part of the ledger gap is stated there beside every cost total, neve
 units that had never started are not run for that reason: T2 blocks 7-24 (72 songs; a second reason is on record, Section 8.3, item 26) and the 400 USD study (called H1 in the records; not the hypothesis H1 of Section 10.3). Neither
 is RC1 (item 66; rulings §174-§175).
 
----
+### 5.7 Arms C, A, D and B of the paid runs
 
-## 6. Results: RC1 exploratory runs
+The paid supplement registered three comparisons of arm C (model-written plan with model comments, edited by offline
+rules) with arms A, D and B. Adherence checks the key, mode and metre that the brief names against the song; in all
+three comparisons a failed cell counts 0. Technical report Sections 7.5 and 7.6 give the method, the medians per arm,
+the repeat samples and the supplement blocks R-1 to R-6.
 
-**Slot G. Paid supplement and RP-031.** Arms A+B, D and C as run under items 32-35;
-cost per arm; failures. Exploratory; RP-031 has no significance test by its protocol. The three tests below are those registered in the paid supplement. The RR replication supplement
-(items 45 and 47) and the MIDI-lane studies are not part of this slot; they are in Section 6.4. RR lines: Slot K
-only (Section 6.4). Cost is billed USD from the wire logs, with booked but not billed USD beside it. The unexplained part of the ledger gap
-(Section 8.3, item 23) is stated beside every cost total, never as zero.
+**Table 6.** The three registered comparisons, counting every brief (30 briefs; exploratory; one-sided exact Wilcoxon,
+Holm over the three, m = 3).
 
-The method of Slot G, the attributes scored and the table of medians per arm are in technical report Section 7.5. In all three comparisons below a failed cell counts 0.
+| Comparison | Shift [95% bootstrap interval] | Briefs with no difference | Raw p | Holm-adjusted p | Briefs with no accepted plan |
+|---|---|---|---|---|---|
+| C against A (one plan, at most one repair call) | 0.500 [0.100, 0.500] | 12 | 0.0003 | 0.0006 | A 17, C 2 |
+| C against D (the highest ranked of ten plans) | 0.000 [0.000, 0.500] | 20 | 0.1172 | 0.1172 | D 7, C 2 |
+| C against B (tool loop, at most two tool turns) | 1.000 [0.600, 1.000] | 4 | < 0.0001 | < 0.0001 | B 30, C 2 |
 
-**C against A (one plan, at most one repair call).** *Exploratory association.* Counting every brief, adherence was higher for arm C's plans than for arm A's
-(Hodges-Lehmann shift 0.500, 95% bootstrap interval 0.100 to 0.500; one-sided exact Wilcoxon W+ = 157, raw p = 0.0003, Holm-adjusted p = 0.0006, m = 3; 30 briefs, of which 12 had no difference; the test drops them, the shift keeps them). Arm A had no accepted plan in 17 of 30 briefs and arm C in 2. After the five engine seeds, 17 cells of arm A
-and 2 of arm C count as failed. In the 11 briefs where both arms have a value, the shift was 0.000 (95% interval 0.000
-to 0.000; raw p = 1.0000, a sensitivity row outside the Holm family). Where both arms have a value, arm C's shift was not above 0. The difference
-over all briefs therefore comes from failed cells. Closer following could hardly have shown: 84 of the 90 values from accepted plans in arms A, C, C2 and D are 0 or 1. **The arms also got different instructions.** All arms got the same language reference (7,376 characters), but the rules before it were 786 characters long in arms A, B and D and 2,267 in arm C. Arm C's rules told the model not to use `FOLLOW` and `DEVELOPMENT`; by their error messages, 14 of arm A's 17 failed cells ended on `FOLLOW HARMONY` or on a harmony name that the plan does not define. So the higher share of accepted plans may come from our wording and not from the route.
-Post hoc and descriptive: arm C scored higher in 16 briefs, lower in 2 and the same in 12, and in all 16 arm A had no accepted plan.
+*C against A.* In the 11 briefs where both arms have a value, the shift was 0.000, so the difference over all briefs
+comes from failed cells. The arms also got different instructions (Section 4.5): arm C's rules told the model not to
+use `FOLLOW` and `DEVELOPMENT`, and by their error messages 14 of arm A's 17 failed cells ended on `FOLLOW HARMONY` or
+on a harmony name that the plan does not define. So the higher share of accepted plans may come from our wording and
+not from the route.
 
 **C against D (the highest ranked of ten plans, designed to match arm C's median cost).** *Exploratory association.* Counting every brief, the test did not show higher adherence for arm C's plans than for the plan ranked first of
 ten in arm D (Hodges-Lehmann shift 0.000, 95% bootstrap interval 0.000 to 0.500; one-sided exact Wilcoxon W+ = 40.5, raw p = 0.1172, Holm-adjusted p = 0.1172, m = 3; 30 briefs, of which 20 had no difference; the test drops them, the shift keeps them). This does not show that the arms are equal. For 30 briefs the detectable standardised shift was about 0.48 (80% power, one-sided alpha 0.05 before the Holm step).
@@ -668,39 +671,13 @@ Post hoc and descriptive: arm C scored higher in 7 briefs, lower in 3 and the sa
 arm C's songs were read as the major key three semitones above the named tonic, which can be an error of the key estimate or of the plan.
 The p rests on few cells: if one more arm D value were 0, the raw p would lie between 0.049 and 0.090, depending on the brief.
 
-**C against B (tool loop, at most two tool turns).** *Exploratory association.* Counting every brief, adherence was higher for arm C's plans than for arm B (Hodges-Lehmann shift 1.000, 95% bootstrap interval 0.600 to 1.000; one-sided exact Wilcoxon W+ = 351, raw p < 0.0001, Holm-adjusted p < 0.0001, m = 3; 30 briefs, of which 4 had no difference; the test drops them, the shift keeps them). Arm B gave no accepted plan in any of
-its 30 cells, because each one stopped at the registered limit of two tool turns. Every arm B value is therefore 0, and the
-result shows only that arm B failed at that limit. It is no evidence against tools in general. There is no per-protocol row, because arm B has no value (rulings §20.7).
+*C against B.* Arm B gave no accepted plan in any of its 30 cells, because each one stopped at the registered limit
+of two tool turns. Every arm B value is therefore 0, and the result shows only that arm B failed at that limit. It is
+no evidence against tools in general.
 
-Adding the tempo hint and scoring the key as one attribute does not change the order of the
-medians of arms A to D (arm R falls from 1.000 to 0.500). No test was run on that row. No scored song had an undefined key, so counting such keys as not met
-changes nothing.
-
-In a second sample of arm C, run after all other arms, the median change per brief was 0.000 (range -1.000 to 1.000), and 4 of 30 briefs had a
-valid plan in only one of the two samples. A median change of 0 does not mean that the samples agree; the range and the 4 briefs show how much they differ.
-
-Over four samples of arm A, the adherence of one brief varied by a median range of 1.000 (SD 0.500). In 23 of 30 briefs some samples gave a
-valid plan and others did not, and a failed sample counts 0. So the spread includes whether a plan was accepted
-at all. One sample per brief is a noisy measure of an arm.
-
-*Supplement blocks R-1 to R-6 (descriptive only; no test, and never joined with the arms above).* Adherence as above; in R-5 the plan is the one
-ranked first in that line's own stored ranking.
-
-| Block | Cells | With a value | Median, all cells (a failed cell is 0) | Median, cells with a value | Range, cells with a value | Cells at 1 |
-|---|---|---|---|---|---|---|
-| R-1, arm B, samples 2 to 4 | 89 (1 more excluded) | 0 | 0.000 | none | none | 0 |
-| R-2, arm A, low effort | 30 | 6 | 0.000 | 1.000 | 0.600 to 1.000 | 5 |
-| R-2, arm A, high effort | 30 | 17 | 0.500 | 1.000 | 0.000 to 1.000 | 15 |
-| R-3, arm C, sample 3 | 30 | 29 | 1.000 | 1.000 | 0.000 to 1.000 | 24 |
-| R-4, arm C, low effort | 30 | 19 | 1.000 | 1.000 | 1.000 to 1.000 | 19 |
-| R-4, arm C, high effort | 30 | 30 | 1.000 | 1.000 | 0.000 to 1.000 | 24 |
-| R-5, arm D, second draw | 30 | 20 | 1.000 | 1.000 | 1.000 to 1.000 | 20 |
-| R-6, arm C, sample 4, P001 to P015 | 15 | 14 | 1.000 | 1.000 | 0.400 to 1.000 | 13 |
-
-The cells with a value hold different briefs in each row, so the rows are not compared. Over three samples of arm C the adherence of one brief had a
-median range of 0.000, but in 9 of 30 briefs the samples differed, by up to 1.000. Over arm D's two draws they differed in 11 of 30 briefs. In R-2
-and R-4 the low and high effort cells ran after the medium cells, so a change at the provider over those hours cannot be told apart from an
-effect of effort (next paragraph). Sources: `research-review-audit/rp-paid-items.md` Section 2.
+*Repeats.* In a second sample of arm C, run after all other arms, 4 of 30 briefs had a valid plan in only one of the
+two samples, and over four samples of arm A, in 23 of 30 briefs some samples gave a valid plan and others did not. One
+sample per brief is a noisy measure of an arm.
 
 **Limits of all three comparisons.** These results are exploratory, and the Holm correction does not make them confirmatory. In RP-031 arm C ran after arms A, B and D
 in every block, and the repeat samples C2 and var-A ran last. In R-2 and R-4 the low and high effort cells ran after the medium
@@ -712,30 +689,27 @@ For the one mixolydian brief (P021, D mixolydian) the rule counts G major as rig
 plans were accepted as well as from how well the songs follow the brief. Adherence checks the key, mode and metre that the brief names against the song.
 It does not measure musical quality, and nobody listened to the songs for it.
 
-**Slot H. Not run or not estimable.** 17 of the 42 entries have no result: 7 not run and 10 not estimable. None of
-them is counted as zero, as a pass or as "no effect".
+### 5.8 Later tool studies
 
-Not run: E15, E26, E32, E44 and E52, and E43 and E63 (`holdout_sealed`). Not estimable: E13, E14, E29, E31, E35, E46, E51, E56, E57 and E58. The reason for each, and the parts of other entries that have no result, are in technical report Section 7.9.
+Studies started after the freeze are not RC1. Each was fixed in its own protocol before its first send, ran on the same
+30 development prompts and one model, and is never pooled with RC1. Technical report Sections 7.3 and 7.4 give their
+plans, rules and every estimate (Slot K).
 
-### 6.3 Disclosures
+With the plan checker and the engine list as tools and at most 6 model calls, more plans were accepted than by direct
+writing with one repair call: +0.317 over 60 pairs in T1 (90% interval 0.207 to 0.420 by method 8), +0.300 over 60
+pairs in RR-1 (0.158 to 0.426) and +0.333 over 120 pairs in P3 (0.239 to 0.419 by method 10). RR-1 is "T1
+replicated" by its protocol's criterion: the same team, model and 30 prompts, not an independent replication. The
+pairs of one prompt are not independent, so the intervals may be too narrow. Part of the gain is built into the
+comparison, because the checker is also the rule for acceptance and the tool arm could call it while it wrote, and in
+RR-1 and P3 the messages of 66 of the direct arm's 89 failed cells point to `FOLLOW HARMONY` without a harmony name,
+which our reference shows in no example. A tool attempt cost about three times a direct attempt. *Post hoc, P3 only:*
+up to three direct attempts, stopped at the first accepted plan, would have reached 0.875 at about 0.20 USD per brief,
+against 0.833 at about 0.36 USD for one tool attempt. So these studies do not show that tools beat more direct
+attempts at equal cost, and they say which plans the validator accepts, not how the music sounds.
 
-Table 11, the list of deviation items 22-75 with the results they touch, is in technical report Section 5.2a. The full text of every item is in `deviations.md`.
-
-### 6.4 Separate prospective exploratory studies (not RC1)
-
-Studies started after the freeze are not RC1. Each was fixed in its own protocol, deviation entry or research ruling
-before its first send, runs on development briefs, has its own table and labels, and is never pooled with RC1 or used as an RC1 estimate.
-None is confirmatory. Their data are never a test set for the 400 USD study, which uses fresh briefs and seeds and
-cites them as design input only (Section 10.3). Paired intervals printed by the RC1 code are Newcombe's method 8
-(plain phi), whatever label the output carries, and are reported as method 8. Where a method-10 interval (corrected
-phi numerator; Newcombe 1998) is given, it is recomputed from the same counts outside the RC1 code, labelled as that
-recomputation and placed beside the method-8 row; it does not replace it. Bootstrap intervals of shifts, medians, AUC and ICC use the same code as those of means, but their coverage was not checked. With few briefs, percentile intervals can cover less often than they state; this was seen in simulations of regression with as few as ten groups (Sherman and le Cessie 1997, as reported by Cameron et al. 2008). Cost is billed USD from the wire logs, with booked but not
-billed USD beside it.
-
-The plan of each study (T1, T1b, T2, RR, protocol O, plan16k, P1, P2, P3 and P5) and the plan of the owner's listening session are in technical report Section 7.4. The estimates, Slot K, are in its Section 7.3.
-
-**Slot L.** No session has been held, so there are no counts. On 2026-12-12 the owner decided to hold none before the 400 USD study;
-a later one is a private check and is not cited.
+Paired intervals printed by the RC1 code are Newcombe's method 8, whatever label the output carries. A method-10
+interval is recomputed from the same counts and placed beside it; it does not replace it. No listening session has been
+held (Slot L), so there are no listening counts.
 
 ---
 

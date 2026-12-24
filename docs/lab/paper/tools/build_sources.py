@@ -726,7 +726,7 @@ DATA_CREDITS = {
 CITED_ONLY = [
     {"key": "Cameron2008bootstrap", "id": "doi:10.1162/rest.90.3.414", "file": "ucdavis-wp-06-21-cameron-gelbach-miller.pdf",
      "sha256": "4e9a4ec517b2b12bd7dc28450f1451aa6ecb85e18115a814e898090921caa77f",
-     "paper": "manuscript.md", "cited_as": "Cameron et al. 2008",
+     "paper": "technical-report.md", "cited_as": "Cameron et al. 2008",
      "licence": "not stated", "license_from": "Crossref", "read_on": "2026-12-23"},
     {"key": "FielPeres2026effect", "id": "doi:10.11613/bm.2026.010101", "file": "doi-10.11613_bm.2026.010101-fiel-peres.pdf",
      "sha256": "91b78b40ace5ae1f63a8016bb2eaa78c3bdd51d091eab7bb2e44e2e32465c255",
