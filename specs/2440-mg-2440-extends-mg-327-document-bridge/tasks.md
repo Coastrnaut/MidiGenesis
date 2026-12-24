@@ -57,3 +57,7 @@ MVP: US1 + US2 (AC-1). US3 (AC-2) is a test addition.
 ## Phase 7: Convergence
 
 - [X] T010 Add a check that more than 1000 versions after the base give `truncated` with 1000 listed versions, and that the reapply still stores on the head, in tests/core_standalone/gesture_reapply_check.cpp per FR-001 (partial)
+
+## Phase 8: Convergence
+
+- [ ] T011 Reach interveningChange, reapplyPreview and reapplyGesture from a product entry point (the studio piano-roll stale-gesture notice with Reapply, or a CLI/MCP command) with a registered tier_gate test that drives that entry point, or bind the proposed split id named in spec Scope and record it in the ledger notes, per FR-001/FR-002/FR-003/FR-004 (partial)
