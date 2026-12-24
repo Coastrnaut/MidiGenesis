@@ -8,16 +8,16 @@
 
 ## Requirements quality
 
-- [X] CHK001 Is it defined what happens to each kind of material that starts inside the deleted bars? [Completeness, Spec §FR-002]
-- [X] CHK002 Is material that crosses either edge of the deleted bars covered? [Edge Case, Spec §Edge Cases]
-- [X] CHK003 Is "settings" defined by a closed list? [Clarity, Spec §FR-011]
-- [X] CHK004 Is "restores exactly" measurable? [Measurability, Spec §FR-004, §FR-009]
-- [X] CHK005 Are all lock kinds named for delete? [Coverage, Spec §FR-005]
-- [X] CHK006 Is the only-section case defined? [Edge Case, Spec §FR-006]
-- [X] CHK007 Is the changed-since-preview case defined? [Exception, Spec §FR-001]
-- [X] CHK008 Do the scope statements agree on where delete is offered? [Consistency, Spec §FR-007, §Clarifications]
-- [X] CHK009 Is the metre limit of move and duplicate stated with its message? [Clarity, Spec §FR-012]
-- [X] CHK010 Are lyrics and markers answered? [Completeness, Spec §Clarifications]
+- [x] CHK001 Is it defined what happens to each kind of material that starts inside the deleted bars? [Completeness, Spec §FR-002] (reader ae11, 2026-12-23: right)
+- [x] CHK002 Is material that crosses either edge of the deleted bars covered? [Edge Case, Spec §Edge Cases] (reader ae11, 2026-12-23: right)
+- [x] CHK003 Is "settings" defined by a closed list? [Clarity, Spec §FR-011] (reader ae11, 2026-12-23: right)
+- [x] CHK004 Is "restores exactly" measurable? [Measurability, Spec §FR-004, §FR-009] (reader ae11, 2026-12-23: right)
+- [x] CHK005 Are all lock kinds named for delete? [Coverage, Spec §FR-005] (reader ae11, 2026-12-23: right)
+- [x] CHK006 Is the only-section case defined? [Edge Case, Spec §FR-006] (reader ae11, 2026-12-23: right)
+- [x] CHK007 Is the changed-since-preview case defined? [Exception, Spec §FR-001] (reader ae11, 2026-12-23: right)
+- [x] CHK008 Do the scope statements agree on where delete is offered? [Consistency, Spec §FR-007, §Clarifications] (reader ae11, 2026-12-23: right)
+- [x] CHK009 Is the metre limit of move and duplicate stated with its message? [Clarity, Spec §FR-012] (reader ae11, 2026-12-23: right)
+- [x] CHK010 Are lyrics and markers answered? [Completeness, Spec §Clarifications] (reader ae11, 2026-12-23: right)
 
 ## Review 2026-12-12
 
