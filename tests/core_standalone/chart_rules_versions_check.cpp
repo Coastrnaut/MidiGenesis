@@ -162,8 +162,12 @@ std::vector<Made> makeSongs(const fs::path& root) {
                                   "G x.x.x.x.x.x.x.x. : E2 E2' E2 E2 E2 E2 E2 E2\nSECTION \"Groove\" bars=4\n1-4 low\nEND OF SONG\n";
     Made early = post("short-before", shortMark, true, false, false, false);
     check(early.id == "mgchart-check/3", "the short mark is posted under " + early.id);
-    check(early.post.find("chart.mark.short_ignored: ") == std::string::npos, "a check that reads no marks writes no entry: " + early.post);
-    if (auto parsed = Json::parse(early.post); parsed.ok() && parsed.value().contains("remarks")) {  // as filed before MG-4188
+    // The judge's own count of checker warnings (MG-3670) names the mark in every version; the entries are the remarks.
+    auto parsed = Json::parse(early.post);
+    const bool entries = parsed.ok() && parsed.value().contains("remarks") &&
+                         parsed.value()["remarks"].dump().find("chart.mark.short_ignored") != std::string::npos;
+    check(parsed.ok() && !entries, "a check that reads no marks writes no entry: " + early.post);
+    if (parsed.ok() && parsed.value().contains("remarks")) {  // as filed before MG-4188
         Json before = Json::object();
         for (const auto& [name, value] : parsed.value().asObject())
             if (name != "remarks") before[name] = value;

@@ -18,8 +18,8 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Group | Purpose | Panels |
 |---|---|---|
 | Create and AI composer | Brief, plan, run and advanced creation tools. | MGL plan, Generators, AI composer, Composer session, Compose with AI steps, Brief, Templates, Prompt history, Plan card, Plan editor, Region instructions, Inline correction, Run policy, Run controls, Next step, Offline fallback, AI verbs, Kept candidates, Song factory |
-| Edit | Note, chord and track editing panels. | Tracks, Chords, Context inspector, Finding audition, Region locks |
-| Arrange and sound | Sections, tracks, lanes, instruments and mixing. | Sound (instrument preview), Instrument browser, Track mixer, Energy curve, Harmony lane, Motif lane, Album, Section inspector, Track manager, Arrangement templates |
+| Edit | Note, chord and track editing panels. | Tracks, Chords, Punch joins, Context inspector, Finding audition, Region locks |
+| Arrange and sound | Sections, tracks, lanes, instruments and mixing. | Sound (instrument preview), Instrument browser, Track mixer, Energy curve, Harmony lane, Motif lane, Album, Boundary cadences, Section inspector, Track manager, Arrangement templates |
 | Review and compare | Proposals, candidates, quality and alternatives. | Quality, Alternatives (Variations), Evaluation, Compare candidates, Composer workbench, Approvals, Proposal details, Variant generation, Candidates, Differences, Side by side, A/B listening, Metric comparison, Candidate notes, Preferences, Revision requests, Ranking, Timeline comparison |
 | AI roles | What each AI role is doing and did. | Roles, Role catalogue, Task cards, Progress map, Filters, Role settings, Review coverage, Queue, Findings, Hand-offs, Conflicts, Results, Stage history, Album loop, AI work overlay |
 | AI setup and cost | Providers, consent, budgets and cost. | AI providers, AI setup (Models), Provider studio, Cost and tokens |
@@ -31,10 +31,10 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Home | Items |
 |---|---|
 | Command palette only | 15 |
-| In Arrange:  | 15 |
+| In Arrange:  | 16 |
 | In Create:  | 28 |
-| In Edit:  | 12 |
-| In Header:  | 74 |
+| In Edit:  | 13 |
+| In Header:  | 76 |
 | In Review:  | 42 |
 | In Start:  | 23 |
 | Panels > AI roles | 7 |
@@ -75,7 +75,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Task event strip (`area:taskStrip`) | AI task events on the arrangement bar axis. | composer, reviewer | sometimes | review | no | Under the Arrange timeline | In Arrange: below timeline | - | Tab from the timeline | MG-595 | Shows where stored AI tasks touched the song, bar by bar. Select an event to see its details. |
 | AI action keys (`area:aiActionKeys`) | Window-wide keys for the AI actions on the current selection, section or track. | composer, producer | sometimes | edit | no | AI actions toolbar and editor context menus | In Edit: selection actions | - | Ctrl+Alt+G, Ctrl+Alt+Y, Ctrl+Alt+E | MG-594 | Regenerate, vary or revise the selection with AI. You see a preview first and approve every change. |
 
-## Docks (26)
+## Docks (28)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -98,6 +98,8 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Harmony lane (`dock:dockHarmonyLane`) | Chords per bar, aligned to the timeline. | composer, producer | sometimes | arrange | no | Shown on the Arrange page (professional level) (MG-596) | In Arrange: lanes | Arrange and sound | Ctrl+3, then F6 | MG-596 | See the chords under the timeline, bar by bar. |
 | Motif lane (`dock:dockMotifLane`) | Where motifs return, aligned to the timeline. | composer, producer | rare | arrange | no | Shown on the Arrange page (professional level) (MG-596) | In Arrange: lanes | Arrange and sound | Ctrl+3, then F6 | MG-596 | See where melodic ideas come back in the song. |
 | Album (`dock:dockAlbum`) | The album's tracks in order, with create, add track, order, check and export (the studio album commands). | composer, producer | rare | arrange | no | Shown on the Arrange page (professional level) (MG-1414) | In Arrange: lanes | Arrange and sound | Ctrl+3, then F6 | MG-596 | Plan an album, add songs as tracks, order and check it, and export the album bundle. |
+| Boundary cadences (`dock:dockBoundaryCadences`) | Every section end of the song with its cadence (closing, open or unknown) and key. | composer, producer | rare | arrange | no | Shown on the Arrange page (professional level) (MG-3030) | In Arrange: lanes | Arrange and sound | Ctrl+3, then F6 | MG-596 | See how each section ends; choose one to move the song position to its bar. The song is not changed. |
+| Punch joins (`dock:dockPunchJoins`) | The pitches and leaps at the in and out joins of a range on one track. | composer, producer | rare | edit | no | Shown on the Edit page (professional level) (MG-3030) | In Edit: right | Edit | Ctrl+2, then F6 | MG-596 | Select a range on one track to see how it joins the notes before and after it. The song is not changed. |
 | Context inspector (`dock:dockInspector`) | Properties of the selected track, bars, notes or chord. | composer, producer | sometimes | edit | no | Shown on the Edit page (professional level); Arrange page (professional level) (MG-596) | In Edit: right | Edit | Ctrl+2, then F6 | MG-596 | Shows and edits the properties of what you selected: track, bars, notes or chord. |
 | Finding audition (`dock:dockFindingAudition`) | The findings of the song shown now, each heard before and after its repair at its place. | composer, reviewer | sometimes | edit | no | Panels tab > Edit (Ctrl+Tab); View > Panels mirror and Ctrl+Alt+F; no page shows it by default (MG-3794) | Panels > Edit | Edit | Ctrl+Alt+F | MG-596 | Choose a finding, such as a note that never ends, and hear its place before and after the repair. The song is not changed. |
 | Notifications (`dock:dockNotifications`) | Messages about saves, tasks and providers, newest first. | new_user, composer, reviewer | sometimes | status | no | Shown on the Create page (professional level); Review > History page (professional level) (MG-596) | In Header: notifications | Status and tasks | Click the bell in the header | MG-595 | Messages from the studio: saves, finished tasks, problems. Read them later; nothing is lost. |
@@ -183,7 +185,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | View > Go submenu (`menu:View/Go`) | Go back and forward through the views of the piano roll. | composer, producer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, G | MG-596 | Return to a place you looked at before, or go forward again. |
 | Transport > Count-in submenu (`menu:Transport/Count-in`) | Count-in before recording: off, 1 bar or 2 bars, with drums optional. | composer, producer | rare | edit | no | Transport > Count-in | In Header: transport | - | Alt+N, C | MG-596 | Hear a click for one or two bars before the recording starts. |
 
-## Menu commands (80)
+## Menu commands (81)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -218,6 +220,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Mark selection as hook (`action:actionMarkHook`) | Say which bars are the hook of the song. | composer, producer | rare | song | no | Edit > Mark selection as hook | In Header: song menu | - | Alt+E, K | MG-596 | The selected bars of the selected track become the hook; the recurrence report measures it. One undo step, no note changes. |
 | Remove hook mark (`action:actionRemoveHookMark`) | Forget which bars are the hook of the song. | composer, producer | rare | song | no | Edit > Remove hook mark | In Header: song menu | - | Alt+E, E | MG-596 | The song has no marked hook again. One undo step, no note changes. |
 | Fit words to melody (`action:actionFitLyric`) | Fit your own words to a melody the song already has. | composer, producer | rare | song | no | Edit > Fit words to melody | In Header: song menu | - | Alt+E, W | MG-596 | Marked words (syllables split by -, a stressed one led by ') are fitted to one part's notes; the stress share and the left-out syllables are shown; Save keeps them as one undo step, no note changes. |
+| Private parts (`action:actionPrivateParts`) | Mark tracks, bars, a section or the whole song private, so that no AI feature gets the song. | composer, producer | rare | song | no | Edit > Private parts | In Header: song menu | - | Alt+E, I | MG-596 | A song with a private mark is not sent to any AI model or connected assistant. The file is not encrypted, and exports hold everything. |
 | Pad and bass guard (`action:actionPadBassGuard`) | Let new music repair pad and bass lines that hold one pitch too long. | composer, producer | rare | song | no | Generate > Pad and bass guard | In Header: song menu | - | Alt+G, P | MG-596 | Off by default. When on, a song made or changed here keeps the setting and each repaired line is named in a notice. |
 | Compose (all options) (`action:actionCompose`) | Composition wizard with every setting, including planning with a configured model. | composer, producer | sometimes | create | no | Generate > Compose... | In Create: more options | - | Ctrl+G | MG-592 | Compose with every setting: genre, key, tempo, instruments, seed, and planning with a model you set up. |
 | Regenerate selection (`action:actionRegenerate`) | Regenerate the selected bars or track. | composer, producer | sometimes | edit | no | Generate > Regenerate selection | In Edit: selection actions | - | Ctrl+R | MG-594 | Make new music for the selected bars. Locked notes stay. |
@@ -268,7 +271,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Connect AI (`action:actionConnectAi`) | Connect Claude with an API key or use a model running on this computer. | new_user, composer | rare | ai_setup | no | File > Connect AI... | In Header: connection | - | Alt+F, E | MG-586 | Connect Claude with your API key, or use a model on this computer. Nothing is sent until you agree. |
 | Settings (`action:actionSettings`) | Opens the one Settings window: AI, audio and MIDI, appearance, keyboard and advanced. | new_user, composer, producer, reviewer, developer | sometimes | settings | no | Tools > Settings... (MG-601) | In Header: menu bar | - | Ctrl+, | MG-601 | Opens all settings in one window. Search with Ctrl+F to find any setting by name. |
 
-## Dialogs (80)
+## Dialogs (81)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -294,6 +297,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Export evaluation (`dialog:QFileDialog:Export evaluation`) | Where to save evaluation tables. | reviewer, developer | rare | review | no | Evaluation > Export | In Review: evaluation | - | Ctrl+4, then Export | MG-600 | Choose where to save the evaluation figures. |
 | Export into (`dialog:QFileDialog:Export into`) | Folder for the guided export. | new_user, composer, producer | sometimes | song | no | Guided export > Folder | In Header: song menu | - | Alt+F, G, then Folder | MG-596 | Choose the folder for the exported files. |
 | Export MIDI file (file) (`dialog:QFileDialog:Export MIDI file`) | Where to save the MIDI file. | producer | rare | song | no | File > Export MIDI file... > Save as | In Header: song menu | - | Alt+F, F | MG-598 | Choose the file name for the MIDI export. |
+| Private parts (`dialog:PrivateMarksDialog`) | Set, see and remove the private marks of the song. | composer, producer | rare | song | no | Edit > Private parts | In Header: song menu | - | Alt+E, I | MG-596 | Choose what to mark and press Mark private. The list names every mark. Removing one asks first and says what AI features can see afterwards. |
 | Export MIDI file (choices) (`dialog:QDialog`) | Choose whether to split across files per port and whether to keep source routes. | producer | rare | song | no | File > Export MIDI file... > Choices | In Header: song menu | - | Alt+F, F, then the choices | MG-598 | Split across files when the lanes need more than 16 channels, or keep the port and channel each imported track came from. |
 | Export portable archive (file) (`dialog:QFileDialog:Export portable archive`) | Where to save the archive. | composer, producer | rare | song | no | File > Export Portable Archive | In Header: song menu | - | Alt+F, A | MG-596 | Choose where to save the archive. |
 | Export preview as MIDI (`dialog:QFileDialog:Export preview as MIDI`) | Save a generator preview as a MIDI file. | composer, producer | rare | create | no | Generators > Export preview | Panels > Create and AI composer | - | Ctrl+Tab, Generators, Export | MG-597 | Save the generator preview as a MIDI file. |

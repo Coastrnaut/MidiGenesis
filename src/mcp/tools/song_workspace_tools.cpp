@@ -489,7 +489,7 @@ void registerSongWorkspaceTools(ToolRegistry& r, ProposeInput proposeInput) {
               "title":{"type":"string"},"proposal_branch":{"type":"string"},"proposal_hash":{"type":"string"},"composed_branch":{"type":"string"},
               "critique_stop":{"type":"string"},"stages":{"type":"integer"},"tracks":{"type":"integer"},"bars":{"type":"integer"},"notes":{"type":"integer"},
               "provider_calls":{"type":"integer","enum":[0]},"note":{"type":"string"},
-              "outcome":{"type":"string","enum":["complete","incomplete","paused","stopped"]},"complete":{"type":"boolean","description":"false: planned bars have no notes; tell the person which"},
+              "outcome":{"type":"string","enum":["complete","incomplete","paused","stopped"]},"complete":{"type":"boolean"},
               "missing_parts":{"type":"array","items":{"type":"object"}},"left_empty":{"type":"array","items":{"type":"object"}},
               "sections":{"type":"array","items":{"type":"object"}}}})J")),
             {"candidate.write"}, SideEffect::CandidateWrite, composeDraft);

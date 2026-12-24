@@ -144,6 +144,17 @@ private slots:
                          std::count(layers.begin(), layers.end(), std::string("private_check")) == 1, name);
         }
         QVERIFY2(built >= 10, qPrintable(QString::number(built)));
+        // The second check sits directly around the adapter: a guard put in between by a tool gets the check, not the adapter.
+        Chain c;
+        ModelProvider* given = nullptr;
+        c.options.innerGuard = [&given](ModelProvider& inner) -> std::unique_ptr<ModelProvider> {
+            given = &inner;
+            return std::make_unique<PrivateGateProvider>(inner);
+        };
+        QCOMPARE(c.build(), QString());
+        auto* check = dynamic_cast<PrivateGateProvider*>(given);
+        QVERIFY(check);
+        QVERIFY(&check->inner() == &c.chain->adapter());
     }
 
     // A test of the connection holds no song, so it works while a marked song is open; a request without a statement doesn't.

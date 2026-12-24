@@ -371,6 +371,7 @@ Result<std::optional<Composition>> keepMarks(StoreReader& rd, const WorkspaceId&
     KeepPrivateMarks options;
     if (fromAi) {
         const PresentPrivateMarks present = presentPrivateMarks(rd, workspace);
+        if (present.fault) return *present.fault;
         options.removed = present.removed;
         options.usedNumbers = present.highestNumber;
         PrivateMarks guarded = joinPrivateMarks(privateMarksOf(base), present.marks);

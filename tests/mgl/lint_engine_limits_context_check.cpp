@@ -6,6 +6,7 @@
 #include "mg_test_main.h"
 
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <fstream>
 #include <optional>
@@ -109,7 +110,8 @@ void caseDefaultUnchanged(const std::string& fx) {
         check(c.reg
                   .add(info.value(),
                        [id, counted](const gen::StrategyInput& in, RandomStream& rs) -> Result<std::vector<Note>> {
-                           if (counted) ++c.runs;
+                           // the plan's own input only (its 100 BPM): the hint of MG-3790 measures the engine's limits on a catalogue song
+                           if (counted && std::abs(in.ctx.timeMap.bpmAt(0) - 100.0) < 0.01) ++c.runs;
                            return gen::GeneratorRegistry::builtin().run(id, in, rs, false);
                        })
                   .ok(),

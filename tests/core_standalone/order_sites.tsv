@@ -22,6 +22,7 @@ src/analysis/auto_trace.cpp	1	values	names or ids (text)	std::sort(failed.begin(
 src/analysis/auto_trace.cpp	1	values	names or ids (text)	std::sort(noteFailed.begin(), noteFailed.end());
 src/analysis/calibration.cpp	1	values	whole numbers	std::sort(up.begin(), up.end());
 src/analysis/calibration.cpp	1	values	numbers; 0.0 and -0.0 count as one value	std::sort(v.begin(), v.end());
+src/analysis/chord_beat_fit.cpp	1	values	whole numbers	std::sort(v.begin(), v.end());
 src/analysis/corpus.cpp	1	values	names or ids (text)	std::sort(dups.begin(), dups.end());
 src/analysis/corpus.cpp	1	values	names or ids (text)	std::sort(notSharing.begin(), notSharing.end());
 src/analysis/corpus.cpp	1	values	compares every part of the path	std::sort(paths.begin(), paths.end(), [](const fs::path& a, const fs::path& b) { return partsOf(a) < partsOf(b); });
@@ -48,6 +49,7 @@ src/analysis/fault_suite.cpp	1	values	every field of the note: start, duration, 
 src/analysis/findings.cpp	1	values	whole numbers	std::sort(ids.begin(), ids.end());
 src/analysis/findings.cpp	1	values	whole numbers	std::sort(pcs.begin(), pcs.end());
 src/analysis/groove_baseline.cpp	1	values	numbers; 0.0 and -0.0 count as one value	std::sort(draws.begin(), draws.end());
+src/analysis/harmony_cadence_rows.cpp	1	values	the whole note: track name, start, pitch, length, velocity	std::sort(v.begin(), v.end());
 src/analysis/hook_checks.cpp	1	values	whole numbers	std::sort(durs.begin(), durs.end());
 src/analysis/hook_recurrence.cpp	1	total	MG-3831: the start, then the track line, then the place in the line; no two entries share all three	std::sort(at.begin(), at.end(), [&](const auto& a, const auto& b) { return std::tuple(startOf(a), a.first, a.second) < std::tuple(startOf(b), b.first, b.second); });
 src/analysis/hook_recurrence.cpp	1	values	lists of whole numbers	std::sort(groups.begin(), groups.end());
@@ -77,7 +79,9 @@ src/analysis/metric_voice.cpp	1	values	whole numbers	std::sort(out.begin(), out.
 src/analysis/metric_voice.cpp	1	values	whole numbers	std::sort(p.begin(), p.end());
 src/analysis/metric_voice.cpp	1	values	whole numbers	std::sort(ps.begin(), ps.end());
 src/analysis/metric_voice_findings.cpp	1	values	whole numbers	std::sort(ps.begin(), ps.end());
+src/analysis/originality_screen.cpp	1	values	the whole pair: shared cells and label	std::sort(holders.begin(), holders.end(), [](const auto& a, const auto& b) { return std::tie(b.second, a.first) < std::tie(a.second, b.first); });
 src/analysis/originality_screen.cpp	1	total	MG-3466: overlap, source, reference track, song track, then source position and reference line; one row per source line and song track	std::sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) {
+src/analysis/originality_screen.cpp	1	values	the whole row: label, provenance, version	std::sort(setRows.begin(), setRows.end());
 src/analysis/originality_screen.cpp	1	not-output	looked up by key only, never walked; each list is filled in index order	std::unordered_map<std::string, std::vector<std::size_t>> index;
 src/analysis/paraphrase_audit.cpp	1	values	names or ids (text)	std::sort(out.begin(), out.end());
 src/analysis/playing_report.cpp	1	values	numbers above 0	std::sort(gates.begin(), gates.end());
@@ -113,6 +117,12 @@ src/analysis/v4_target.cpp	1	total	(score, term index) pairs; the index never ti
 src/composer/song_text.cpp	1	values	whole numbers	std::sort(above.begin(), above.end());
 src/composer/song_text_play.cpp	1	values	compares both members of a start (written, real)	std::sort(begins.begin(), begins.end(), [](const Begin& a, const Begin& b) { return std::tie(a.written, a.real) < std::tie(b.written, b.real); });
 src/composer/song_text_play.cpp	1	values	key, start, length and loudness; nothing else of a note is set here	std::sort(lane.notes.begin(), lane.notes.end(), [](const Note& a, const Note& b) {
+src/core/private_marks.cpp	2	values	track ids	std::sort(m.tracks.begin(), m.tracks.end());
+src/core/private_marks.cpp	1	total	the number in the mark id is unique; a repeated id is refused above	std::sort(marks.begin(), marks.end(), [](const PrivateMark& a, const PrivateMark& b) { return markNumber(a.id) < markNumber(b.id); });
+src/core/private_marks.cpp	1	total	the number in the mark id is unique; a mark with a known id is not added	std::sort(out.marks.begin(), out.marks.end(), [](const PrivateMark& x, const PrivateMark& y) { return markNumber(x.id) < markNumber(y.id); });
+src/core/private_marks_follow.cpp	1	values	mark ids (text)	std::sort(lost.begin(), lost.end());
+src/core/private_marks_follow.cpp	1	values	track ids	std::sort(next.tracks.begin(), next.tracks.end());
+src/core/private_marks_follow.cpp	1	not-output	start, pitch and length decide; only these three are read from the sorted notes	std::sort(notes.begin(), notes.end(), [](const Note* a, const Note* b) { return std::tie(a->start, a->pitch, a->duration) < std::tie(b->start, b->pitch, b->duration); });
 src/core/region_locks.cpp	1	total	the number in the lock id is unique; a duplicate id is refused	std::sort(locks.begin(), locks.end(), [](const RegionLock& a, const RegionLock& b) {
 src/core/validate.cpp	1	values	whole numbers	std::sort(all.begin(), all.end());
 src/evolution/diversity_search.cpp	1	values	numbers; 0.0 and -0.0 count as one value	std::partial_sort(dist.begin(), dist.begin() + static_cast<std::ptrdiff_t>(k), dist.end());
@@ -220,6 +230,7 @@ src/mgl/occurrences.cpp	1	total	(before index, after index) pairs; each before i
 src/mgl/roundtrip_check.cpp	1	total	one counterexample per set, property and input hash	std::sort(rep.counterexamples.begin(), rep.counterexamples.end(), [](const Counterexample& a, const Counterexample& b) {
 src/mgl/roundtrip_check.cpp	1	total	one entry per set name	std::sort(rep.sets.begin(), rep.sets.end(), [](const auto& a, const auto& b) { return a.name < b.name; });
 src/mgl/semantic.cpp	1	values	declaration indexes	std::priority_queue<std::size_t, std::vector<std::size_t>, std::greater<>> ready;
+src/mgl/song_flags.cpp	1	values	ticks	std::sort(onsets.begin(), onsets.end());
 src/mgl/timeline.cpp	1	total	a second meter at one bar is refused	std::sort(segs.begin(), segs.end(), [](const MeterSegment& a, const MeterSegment& b) { return a.startBar < b.startBar; });
 src/mgl/timeline.cpp	1	values	pairs compared by both members	std::sort(tempos.begin(), tempos.end());
 src/midi/loopback_check.cpp	1	values	whole numbers	std::sort(delays.begin(), delays.end());

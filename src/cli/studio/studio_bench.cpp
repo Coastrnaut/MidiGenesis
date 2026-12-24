@@ -307,7 +307,7 @@ Json activeTrackEditJson(bool comparable) {
     a["warmups"] = Json(static_cast<std::int64_t>(3));
     a["edits"] = Json(static_cast<std::int64_t>(20));
     a["tracks"] = Json(static_cast<std::int64_t>(r.tracks));
-    a["error"] = error.empty() ? Json() : Json(error);
+    if (!error.empty()) a["error"] = error;  // absent when the timings were taken
     if (error.empty()) {
         auto stats = [](const roll::EditTimingStats& s) {
             Json x = Json::object();
@@ -835,7 +835,7 @@ Result<Json> cmdBenchRun(Invocation& inv) {
         r["edit_latency"] = editLatencyJson(warmup, iterations, inv.params["active_track_edit"].asBool(true), comparable);
         for (const char* k : {"completion", "edit", "first_playable"})
             if (!r["edit_latency"][k]["ok"].asBool()) failed.push(std::string("edit_latency/") + k);
-        if (r["edit_latency"].contains("active_track_edit") && !r["edit_latency"]["active_track_edit"]["error"].isNull())
+        if (r["edit_latency"].contains("active_track_edit") && r["edit_latency"]["active_track_edit"].contains("error"))
             failed.push(std::string("edit_latency/active_track_edit"));  // MG-2500
     }
     if (wants("fixtures")) {

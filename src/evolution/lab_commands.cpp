@@ -152,6 +152,8 @@ Result<Composition> generateLikeCli(const std::string& prompt, std::uint64_t see
     }
     if (tempo) r.tempo = *tempo;
     r.seed = seed;
+    // MG-3844 FR-004: a stored request without tempo_words is older than the theme entry rule, so it replays the earlier route.
+    r.themeBelowEntryEnergy = route == ai::TempoWordRoute::PresetBand;
     return gen::composeSong(r, made);
 }
 

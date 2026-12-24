@@ -93,7 +93,20 @@ struct Change {
 
 }  // namespace
 
-MG_TEST_MAIN(theme_entry_energy_check) {
+MG_TEST_MAIN_ARGS(theme_entry_energy_check, int argc, char** argv) {
+    // `earlier PRESET SEED OUT.mgproj`: the project `midigenesis generate --preset PRESET --seed SEED --project OUT` wrote
+    // before MG-3844, by the earlier rule asked for by name (FR-004). Used by r6_studio_analyze_composite.cmake.
+    if (argc == 5 && std::string(argv[1]) == "earlier") {
+        gen::ComposeRequest req;
+        req.preset = argv[2];
+        req.seed = std::stoull(argv[3]);
+        req.themeBelowEntryEnergy = true;
+        auto song = gen::composeSong(req);
+        if (!song) return 1;
+        Composition c = std::move(song).take();
+        c.metadata["request"] = exporter::requestToJson(req).dump();
+        return saveProject(argv[4], c).ok() ? 0 : 1;
+    }
     const auto& profiles = gen::genreProfiles();
     std::vector<Change> changes;
     int expectedChanged = 0, planted = 0;

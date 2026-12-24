@@ -32,6 +32,7 @@
       "line": 3,
       "message": "instrument 'electric_bass' is a bass instrument but the track role is lead",
       "path": "/tracks/0/instrument",
+      "quote": "electric_bass",
       "severity": "warning"
     }
   ],

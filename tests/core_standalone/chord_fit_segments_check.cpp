@@ -201,8 +201,9 @@ int run(const fs::path& source, const fs::path& scratch) {
     CHECK(plain.code == 0);
     Json stripped = h.result;
     stripped.mutObject().erase("text");
-    stripped["chord_fit"].mutObject().erase("segments");
+    for (const char* key : {"segments", "groups", "sections"}) stripped["chord_fit"].mutObject().erase(key);  // MG-2303, MG-2592: also only with the flag
     for (Json& t : stripped["chord_fit"]["tracks"].mutArray()) {
+        for (const char* key : {"chord_beat_chord_tones", "chord_beat_changes", "chord_beat_reason"}) t.mutObject().erase(key);
         t.mutObject().erase("track_index");
         t.mutObject().erase("span_chord_tone_count");
         t.mutObject().erase("non_chord");
