@@ -106,8 +106,9 @@ Whoever changes the text of a provider consent learns at once that its number mu
 - **SC-001**: After a change of the text, 100% of the first sends for each song ask; 0 requests are sent on an old yes.
 - **SC-002**: With an unchanged text, 0 further questions after the first yes, also after a restart.
 - **SC-003**: 5 of 5 provider consent texts are watched; a changed word in any of them makes a test fail.
-- **SC-004**: 0 changed words in the consent texts.
+- **SC-004**: This feature changes 0 words of the consent texts; a sentence that another feature adds (MG-4342) comes with a higher number.
 - **SC-005**: The question and the check inside the send read one text (FR-004); 0 provider contacts in the tests (FR-011).
+- **SC-006**: docs/guides/privacy-security.md says that a changed text asks again also for the AI verbs with the Claude API (FR-010).
 
 ## Assumptions
 

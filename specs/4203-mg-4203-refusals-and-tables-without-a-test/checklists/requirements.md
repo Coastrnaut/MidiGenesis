@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain -> right, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): None in spec.md.
-- [ ] Requirements are testable and unambiguous -> wrong, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): a read-only song with a broken lock of an accepted part got two codes (FR-002 and FR-003); FR-003 now says the lock is reported first, as change_walk.cpp:194-199 does; open for a second look
+- [x] Requirements are testable and unambiguous -> wrong, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): a read-only song with a broken lock of an accepted part got two codes (FR-002 and FR-003); FR-003 now says the lock is reported first, as change_walk.cpp:194-199 does; open for a second look -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): FR-003 (:96-97) settles the order of the two codes, as change_walk.cpp does (checkNotePatch before approve); FR-001, 002 and 004 each have one state and one code. The missing exception in the scenario and the contract is counted in CHK008.
 - [x] Success criteria are measurable -> right, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): spec.md:112-116, all countable.
 - [x] Success criteria are technology-agnostic (no implementation details) -> right, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): spec.md:112-116 speaks of scenarios, songs, rows and events.
 - [x] All acceptance scenarios are defined -> right, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): Every requirement has a scenario (spec.md:53-62, 76-79).

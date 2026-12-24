@@ -16,7 +16,7 @@ The shared rules, words, codes and the list of routes R1 to R12 are in [MG-4303]
 
 - Q: Which song's marks count when the person opens another song before a prepared request is sent? → A: Those of the song the request was made from.
 - Q: What is a request made in a test or by a future route that says nothing? → A: Refused. There is no exception for tests, because a route that is forgotten looks exactly like that.
-- Q: May a request without any song content go out while a song with marks is open? → A: Yes for a connection check (R11) and a batch of new songs (R10): they send nothing of the open song. R3 to R5 (New song with AI, Compose with AI, *Generate > Compose*) are refused in stage 1 when asked from inside a marked song, because their brief is stored in it (MG-4303). New song with AI started for a new song beside the marked one sends only what is typed there and is not refused.
+- Q: May a request without any song content go out while a song with marks is open? → A: Yes for a connection check (R11) and a batch of new songs (R10): they send nothing of the open song. R3 to R5 (New song with AI, Compose with AI, *Generate > Compose*) are refused in stage 1 when asked from inside a marked song, because their brief is stored in it (MG-4303). New song with AI started for a new song beside the marked one sends only what is typed there and is not refused. A batch whose brief or example comes from a marked song is refused (MG-4303, R10).
 - Q: Is a model on this computer an AI here? → A: Yes (owner question O2, recommended answer).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -90,7 +90,8 @@ A person prepares a request, sets a mark, and then sends.
 
 ### Measurable Outcomes
 
-- **SC-001**: 0 requests of a marked song on each of R1, R2 and R6 to R9, in tests of the person's way.
+- **SC-001**: 0 requests of a marked song on each of R1, R2 and R6 to R9, and on R3 to R5 when asked from inside a marked song, in tests of
+  the person's way.
 - **SC-002**: Every value in the program's list of places that can send is covered by a test that a missing statement is refused.
 - **SC-003**: For a song without marks, 100% of the compared request texts are unchanged.
 - **SC-004**: Each planted fault in the contract's table for R1 to R11 makes its test fail.

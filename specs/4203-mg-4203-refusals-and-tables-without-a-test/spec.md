@@ -57,7 +57,7 @@ A person applies a walk. The part it changes is locked, or the song is open for 
    `review.walk.revalidate`, the message names the lock, and nothing is written.
 3. **Given** a walk that was started before the lock was set, **When** the person applies it, **Then** it is refused with `ws.service.stale` and
    nothing is written, with every change accepted and with some.
-4. **Given** a song that is open for reading only, **When** the person applies a walk, **Then** it is refused with `ws.service.read_only` and nothing is
+4. **Given** a song without a lock on the accepted part that is open for reading only, **When** the person applies a walk, **Then** it is refused with `ws.service.read_only` and nothing is
    written, with every change accepted and with some.
 5. **Given** the song of scenario 4 is open for writing again, **When** the person applies the same walk, **Then** it is applied.
 

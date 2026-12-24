@@ -14,7 +14,7 @@ Words, codes and rules are in [MG-4303](../4303-mg-4303-private-marks/spec.md).
 
 ### Session 2026-12-23
 
-- Q: How is a copy recognised? → A: By the music: new notes that repeat at least three notes of a marked part with the same steps and rhythm, also at another pitch. A whole marked part with fewer than three notes is recognised as well, and so is every result of an offline variation of marked music, whatever it changed.
+- Q: How is a copy recognised? → A: By the music: new notes that repeat at least three notes of a marked part one after another in a track, with the same steps, distances and lengths, also at another pitch. A marked part of one or two notes is recognised at the same pitch or octaves of it. Every result of an offline variation counts. When a plan or chart is read again, a repeated figure is no copy (MG-4303 FR-015 holds there).
 - Q: What happens when it isn't certain whether something is a copy? → A: It is marked. A mark too many can be removed; a mark too few can't be taken back.
 - Q: Does an export leave anything out? → A: No. MIDI, sheet music and audio are complete and a message says that they hold private parts. Chart and plan text also gets a fixed line that MidiGenesis recognises.
 - Q: What about a MIDI file made from a marked song that comes back in? → A: A MIDI file can't carry the mark. An import over a song with marks asks; a new song from a MIDI file has no mark, and the guide says so.
@@ -73,11 +73,12 @@ An answer arrives for a request that was sent before the mark was set.
 ### Functional Requirements
 
 - **FR-001**: A marked range MUST follow its music when bars are inserted or deleted or a section is moved (MG-4303 FR-014).
-- **FR-002**: Every step that stores a version MUST mark copies of marked music, whichever tool made them.
+- **FR-002**: Every step that stores a version MUST mark copies of marked music (Clarifications), whichever tool made them; reading a plan
+  or chart again follows MG-4303 FR-015.
 - **FR-003**: Copies into another song and new songs made from a marked song MUST carry a mark there.
 - **FR-004**: Chart and plan text from a marked song MUST carry the fixed line, and reading and formatting it again MUST keep the line (MG-4303 FR-016).
 - **FR-005**: Every export of a song, version, draft or candidate with marks MUST tell the person that it holds private parts, in the window and on the command line.
-- **FR-006**: An import over a song with marks MUST ask whether the result is private as a whole; without an answer it MUST stop.
+- **FR-006**: An import over a song with marks MUST offer two answers: import as private as a whole, or stop. Without an answer it MUST stop.
 - **FR-007**: A version made by an AI, a role or an assistant MUST NOT change a marked part (MG-4303 FR-027).
 - **FR-008**: Songs without marks MUST be stored and exported byte for byte as before.
 

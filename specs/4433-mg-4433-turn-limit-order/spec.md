@@ -29,9 +29,8 @@ limit. The API tool loop, which the CLI loop must match, never runs that call.
 
 Autonomous run (lead's standing rule): each answer is the recommended default, recorded here.
 
-- Q: How does the runner know which tool call the stream has shown? → A: By count, in order. The n-th tool call (or
-  refused tool) on the bridge belongs to the n-th tool use the stream has shown within the budget. The bridge carries no
-  id of the stream's tool use, so the count is the only link. Claude Code's print mode shows a tool use in the stream
+- Q: How does the runner know which tool call the stream has shown? → A: By name and order: a call belongs to a tool use of the bridge with the same name that has no result and no
+  call yet (amendment 001). The bridge carries no id of the stream's tool use. Claude Code's print mode shows a tool use in the stream
   before it runs it (assumption, below).
 - Q: What happens to a tool call that the stream has not shown yet? → A: It is held: not answered, not run, and not
   dropped. The runner keeps reading the stream. When the stream shows the tool use within the budget, the call is served;
@@ -159,8 +158,8 @@ before: the same tool calls, the same records.
 - Claude Code's print mode writes each assistant message with its tool uses into the stream before it runs those tools.
   If a version does not, its calls are held until the wall-clock limit and the loop fails safely (nothing is run past
   the limit); that is a finding for the next round, not a silent change.
-- Only the bridge's tools run in a tool loop (Claude Code's own tools are off), so every tool use of the stream belongs to
-  a bridge call or a refused tool.
+- Only the bridge's tools run in a tool loop (Claude Code's own tools are off). A tool use that Claude Code answers itself runs nothing and
+  lets no call through (FR-001).
 - The tool loop runs only in mg_real_run's lanes and their tests; the studio and the factory have no tool loop on this path.
 - Public page: none of the guides names how the runner keeps the turn limit, so no guide changes (checked 2026-12-23 with
   `git grep -n -i "max-turns\|enforced_by_parent\|turn budget\|loop_turn_budget" HEAD -- docs/cli docs/guides docs/mcp

@@ -8,8 +8,8 @@
 ## What is there at 5a4c65af3e
 
 - MG-311 drew the five workspaces at a compact (1280x720) and a wide (1920x1080) size; its wireframes are drawings, and nothing checks the built studio against them at the compact size.
-- The track header is the Tracks dock (lead ruling 2026-12-22): one row per track with the columns Track, Role, Mute, Solo, Lock, Program, Channel (src/gui/editors.cpp:340-420). The dock sits in a scroll area (src/gui/mainwindow.cpp:447-480). MG-534's clip scan skips controls inside item views (src/gui/clip_scan.h:5), so no check sees whether the Solo control of a row can be seen and used at the compact size without scrolling sideways.
-- Every song change, also one on a track the person is not editing, rebuilds the piano roll (src/gui/pianoroll_edit.cpp:339). The rebuild hands the roll its scene and edit scope again, and both end a held drag (src/gui/pianoroll_raster.cpp:322 and 845, "MG-421: a song change ends a drag"). MG-2161 already refuses a drag that would land on another track.
+- The track header is the Tracks dock (lead ruling 2026-12-22): one row per track with the columns Track, Role, Mute, Solo, Lock, Program, Channel. The dock sits in a scroll area. MG-534's clip scan skips controls inside item views, so no check sees whether the Solo control of a row can be seen and used at the compact size without scrolling sideways.
+- Every song change, also one on a track the person is not editing, redraws the piano roll and ends a held drag (MG-421). MG-2161 already refuses a drag that would land on another track.
 
 ## Clarifications
 
@@ -17,7 +17,7 @@
 
 - Q: What is "the track header"? → A: The Tracks dock rows (lead ruling 2026-12-22). The Arrange timeline's lane header is not part of this feature.
 - Q: What is "compact width"? → A: MG-311's laptop size: the main window at 1280x720 logical pixels with the default layout. The wide size 1920x1080 is checked too, since a fix for one must not hide Solo at the other.
-- Q: What does "shown" mean for a Solo control? → A: For every track row, the whole Solo control lies inside the visible part of the Tracks dock with its horizontal scroll at the start, it is enabled, and pressing it (pointer or keyboard) solos that track.
+- Q: What does "shown" mean for a Solo control? → A: For every track row, once the list is scrolled up or down to that row, the whole Solo control lies inside the visible part of the Tracks dock with its horizontal scroll at the start, it is enabled, and pressing it (pointer or keyboard) solos that track.
 - Q: Which song changes keep a held drag? → A: Lead ruling 2026-12-22: a change that leaves the edit scope's identity (focus or multi-track, and its tracks), the notes and lock state of every track in scope unchanged keeps the drag. Our addition, not the source's (kept by the lead 2026-12-23): a change of the tempo or metre map also ends the drag, since it moves where the notes are drawn. Every other change ends it as MG-421 says.
 - Q: Does a change of an in-scope track's other settings (mute, solo, name, program, channel) end the drag? → A: No. Only its notes and its lock state count, with the scope and the tempo and metre map; hiding the track or making it not editable changes the scope and so ends the drag.
 - Q: Which values of a note count as "its notes changed"? → A: Those the roll draws and the drag uses: start, length, pitch, velocity and lock, and which notes there are. A change of articulation only keeps the drag. (Builder's choice 2026-12-23, open to the lead.)
@@ -29,6 +29,8 @@
 ### User Story 1 - Solo is at hand on a laptop screen (Priority: P1)
 
 On a 1280x720 window a musician solos a track straight from the Tracks dock, without scrolling the dock sideways.
+
+**Why this priority**: Solo is the first thing a musician uses to check a part, and a laptop is the usual screen.
 
 **Independent Test**: the studio started offscreen at 1280x720 with a song of 13 tracks; each row's Solo control is inside the dock's visible area and soloing works by pointer and by keyboard.
 
@@ -43,13 +45,16 @@ On a 1280x720 window a musician solos a track straight from the Tracks dock, wit
 
 A musician holds a note drag on the active track while another track changes (for example an approved proposal for the drums). The drag goes on and lands where the musician releases it.
 
+**Why this priority**: the work of the hand is lost through a change the person did not make.
+
 **Independent Test**: the studio offscreen; a drag held on track A while track B (outside the scope) changes; then while track A changes.
 
 **Acceptance Scenarios**:
 
 1. **Given** a held drag of a note on track A in focus mode, **When** a note on track B (not in scope) is changed, **Then** the drag is still held, its preview stays where it was, and releasing it moves the note as one edit and one undo step.
 2. **Given** a held drag on track A, **When** a note on track A changes, or track A is locked, or the scope changes (another active track, multi-track mode), **Then** the drag ends, the selection from before the press is restored and nothing is applied (MG-421).
-3. **Given** a held drag on track A, **When** the tempo or metre map or the set of isolated bars (MG-1562) changes, **Then** the drag ends as in scenario 2.
+3. **Given** a held drag on track A, **When** the tempo or metre map, the set of isolated bars (MG-1562) or the rows of the folded drum view
+   (MG-1503) change, **Then** the drag ends as in scenario 2.
 4. **Given** a planted fault where every song change ends the drag (MG-421 behaviour as passed), **When** the test runs, **Then** scenario 1 fails.
 
 ### Edge Cases
@@ -83,7 +88,7 @@ A musician holds a note drag on the active track while another track changes (fo
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: 13 of 13 rows show a usable Solo control at each of the two sizes.
-- **SC-002**: 1 of 1 kept-drag case lands as one undo step; 6 of 6 ending cases (track A note, track A locked, other active track, multi-track mode, tempo change, isolated bars) end the drag with nothing applied.
+- **SC-002**: 1 of 1 kept-drag case lands as one undo step; 7 of 7 ending cases (track A note, track A locked, other active track, multi-track mode, tempo change, isolated bars, new drum row) end the drag with nothing applied.
 - **SC-003**: each of the two planted faults fails its test.
 
 ## Assumptions

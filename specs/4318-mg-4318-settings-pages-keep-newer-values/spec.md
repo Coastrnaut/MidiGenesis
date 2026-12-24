@@ -146,7 +146,7 @@ the title". The lower cost limit stays.
 - The person goes through the fields with the Tab key and types nothing: nothing is stored.
 - The person empties a limit field and leaves it: the field shows its value again, and nothing is stored.
 - A field in AI settings holds text that is not saved yet, and another step on that page is saved: the text stays in the field.
-  Remove local connection and Use detected model are the exception for the fields of the local connection.
+  FR-007 names the exceptions.
 - The stored key file or the chosen account was changed elsewhere: a change in the Models panel keeps it, and the panel uses it from
   then on.
 - An entry is removed from a list of hosts that another program has changed: the entry the person selected is removed, no other.
@@ -170,7 +170,8 @@ the title". The lower cost limit stays.
   settings stored at that moment and MUST change only the settings the person changed with that step.
   Connect AI and "use the local model" also set the limits of the model they connect.
 - **FR-002**: In AI settings this MUST hold for the pinned model, Save local connection, Remove local connection and Use detected
-  model. Of the local connection only the fields that the person changed on the page MUST be stored. Use detected model MUST keep an
+  model. Of the local connection only the fields that the person changed on the page MUST be stored; a changed address also takes the tick from
+  "This server accepts a GBNF grammar". Use detected model MUST keep an
   output limit that was changed elsewhere since the page was opened, if it fits the model's context. Replace key changes only the key
   and the choice of it, as since MG-4286. The two boxes "This server accepts a GBNF grammar" and "Constrain plans to the MGL grammar"
   store at once, each only itself.
@@ -188,7 +189,7 @@ the title". The lower cost limit stays.
 - **FR-006**: When two places change the same setting, the last press MUST win, for that setting only.
 - **FR-007**: After a save the page MUST show its settings as they are stored now (the provider parameters show the parameters, not the
   Models panel's limits). Text the person has not saved yet in AI settings MUST stay, except that Remove local connection and Use detected model show the stored
-  address, model and context length, a refused model id is replaced by the stored one, the key field is always emptied (known limits,
+  address, model and context length, a refused model id is replaced by the stored one, a press of Replace key empties the key field, also when the key is refused (known limits,
   see Assumptions), and after a refused Apply the provider parameters show the values in effect. In the Models panel a text is stored when the
   field is left; the address and model for "Test connection" and local planning are not stored there and follow FR-012. Prices that are typed and not applied MUST stay as typed, MUST NOT be used, and the page MUST say that they are not
   applied.

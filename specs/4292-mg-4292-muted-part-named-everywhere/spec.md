@@ -109,7 +109,7 @@ prints the `muted_part:` line before its `wrote` line. The commands of `midigene
 and write it as MIDI do the same: `shape`, `beat-feel`, `kick-lock`, `harmonize`, `restyle`, `pipeline --project --out`,
 `song-from-source` and `av`.
 
-**Why this priority**: an assistant's reply is the only place the person can read it.
+**Why this priority**: these commands are used less often, and the person reads their output on the screen.
 
 **Independent Test**: run each command over a project with a muted part and read its output.
 

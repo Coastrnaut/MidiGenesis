@@ -86,7 +86,8 @@ song again.
 - **FR-002**: The record of a normal close MUST be written only by the closing of the window. Run controls MUST NOT write it.
 - **FR-003**: Run controls MUST still pause an active run first and record what was still open (running tasks, open decisions, counts).
 - **FR-004**: What Run controls write MUST NOT hide typed text that an earlier automatic record of the same version keeps.
-- **FR-005**: When the window stays open, Run controls MUST say so. They MUST say that the run is paused when it is, and only then.
+- **FR-005**: When the window stays open, Run controls MUST say so; while it only waits for a stopped AI request to end, they MUST say that
+  the studio closes when the request has ended. They MUST say that the run is paused when it is, and only then.
 - **FR-006**: When pausing or recording fails, the window MUST stay open and the reason MUST be shown.
 - **FR-007**: The button MUST send nothing to a model.
 - **FR-008**: The user guide MUST say that the button closes the studio, and what happens when it can't.

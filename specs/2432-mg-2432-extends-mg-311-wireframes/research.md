@@ -17,3 +17,8 @@
 ## R4. Where the decision lives
 - Decision: the editor (`LayeredRollEditor::refresh`) decides; the widget only obeys a flag.
 - Rationale: the editor has the old and new song; the widget has only scenes. MG-2161 stays where it is.
+
+## Places (moved from spec.md)
+
+- Tracks dock rows: src/gui/editors.cpp:340-420; its scroll area: src/gui/mainwindow.cpp:447-480; the clip scan skips item views: src/gui/clip_scan.h:5.
+- The roll is rebuilt on every song change (src/gui/pianoroll_edit.cpp:339); scene and edit scope end a held drag (src/gui/pianoroll_raster.cpp:322 and 845, "MG-421: a song change ends a drag").

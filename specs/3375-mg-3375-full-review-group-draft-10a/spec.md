@@ -11,7 +11,7 @@ every chord it sounds over, weighted by duration, and the person can see each se
 
 - MG-2039 (pass): each note is followed over its whole sounding span and judged against every chord under it, as one
   time-weighted share per track (`span_chord_tone_time` in `studio adherence`, beside the onset reading
-  `chord_tone_time`; src/analysis/chord_fit_span.cpp, test `evaluation.chord_fit_span`).
+  `chord_tone_time`; test `evaluation.chord_fit_span`).
 - Missing: (a) the segments themselves, so a person can see that a held E over C then G was judged twice, against C
   and against G; (b) a count reading beside the duration one, so a long suspension against many short chord tones
   shows both views (DRAFT-10a AC-2).
@@ -82,6 +82,10 @@ false, each one bar long.
    `mcp.evaluate.brief` (FR-005).
 
 ### User Story 2 - Count and duration side by side (Priority: P1)
+
+A person compares how many parts of the notes fit with how much of their time fits.
+
+**Why this priority**: one long suspension and many short chord tones look the same in a single number.
 
 **Independent Test**: a fixture with a C major chord over two bars and no planned tensions, one whole-bar melody F
 (not a chord tone) and eight eighth-note chord tones in the next bar, gives a duration share of 0.5 and a count share of 8/9.

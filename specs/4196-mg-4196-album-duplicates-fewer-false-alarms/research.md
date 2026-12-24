@@ -36,3 +36,8 @@
 | scripts/experiments/e32/analysis.py | calls `album duplicates`, reads no verdict word | unchanged |
 | tests/evidence/entries/e31, e32, m9 help.json | recorded runs | unchanged |
 | tests/fixtures/album_duplicates/album-dup-report.txt + checksum | the recorded report of the guard test album | unchanged bytes (no contour-only pair there) |
+
+## Places
+
+- The guard masks every declared use except fragmented ones: src/analysis/album/album_duplicates.cpp:146.
+- The guard's own test album: tests/fixtures/album_duplicates/album-dup-report.txt, its Windows checksum in r6_album_duplicates.cmake.

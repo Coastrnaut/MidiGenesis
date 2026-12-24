@@ -63,7 +63,8 @@ The ruling of the research session (2026-12-23) keeps both fields. These places 
 | mgl/preview.cpp, shown by mgl_editor.cpp | engine of a part that is kept, changed or removed | "engine=": the stored or planned engine; no wording says that it played |
 | album_cues.cpp, chart_patch.cpp, full_song_workflow.cpp, evolution.cpp, metamorphic_relations.cpp, memory_budget.cpp | copy, compare, count or ask it again | no wording |
 | `studio_part.cpp` | an engine that the command runs itself | it did play |
-| `decompiler.cpp:386` | counts the stored engine ("{n} recorded engine(s) are not re-run; their notes are kept exactly", :65) | changed: "asked" |
+| `decompiler.cpp:386` | counts the stored engine ("{n} recorded engine(s) are not re-run; their notes are kept exactly", :65) | unchanged; no wording says that it played |
+| `mgl/transaction.cpp:380`, `:419` | carries the bars along when a section is written again (engineBars) | no wording |
 | `core/score.h:58` | the field's own comment, "generator/engine that produced this track" | to be changed: "the engine that was asked for" (FR-015; not done yet) |
 | `hook_checks.cpp`, `listening.cpp` | slot of an experiment, file of a blind session | no wording |
 

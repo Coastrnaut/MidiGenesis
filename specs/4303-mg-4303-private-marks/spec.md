@@ -117,6 +117,8 @@ a refusal without a reason looks like a fault.
    name and asks first (AC-21).
 5. **Given** a stored critique that was made before the mark, **When** a request would use it, **Then** it is left out and
    the person is told (AC-22).
+6. **Given** a marked song is open, **When** the person starts New song with AI for a new song, **Then** it isn't refused and only
+   what is typed there is sent.
 
 ---
 
@@ -142,10 +144,13 @@ are compared, and the canary test of story 1 is repeated.
 4. **Given** a marked track, **When** the person duplicates it, copies notes from it, or makes an offline variation of it,
    **Then** the new place is marked in the same step and the person is told (AC-18).
 5. **Given** a change that rebuilds the song and loses the place of a mark, **When** any AI feature is used, **Then** it is
-   refused until the person has placed or removed that mark (AC-19).
+   refused; settling gives the song one mark on the whole song, and AI features work again only after the person has removed that
+   mark (AC-19).
 6. **Given** a song with marks, **When** the person exports MIDI, sheet music, audio, chart or plan text, **Then** the file is
    complete and the program says that it has no protection; a chart or plan text with the fixed line is private as a whole
    when a program or server of MidiGenesis reads it (AC-20).
+7. **Given** a song with marks, **When** a MIDI file is imported over it, **Then** the program asks: mark the new version private as a
+   whole, or stop (FR-016).
 
 ---
 
@@ -176,6 +181,8 @@ answers, error texts included.
 A request was saved yesterday, or a run waits for the usage limit to reset. Today the person marks a part private. The
 saved request must not go out as it was written.
 
+**Why this priority**: a request written before the mark would send the part although the person has marked it.
+
 **Independent Test**: save each kind of unsent request, set a mark, continue. No request with the canary reaches the
 stand-in model.
 
@@ -193,6 +200,8 @@ stand-in model.
 ### User Story 6 - Songs from before (Priority: P2)
 
 A person with hundreds of songs updates the program. Nothing changes until they set a mark.
+
+**Why this priority**: most songs have no mark, and nothing may change for them; but no private part is at risk there.
 
 **Independent Test**: open, use and save songs of every stored form; compare files and requests with those of today.
 
@@ -212,7 +221,7 @@ A person with hundreds of songs updates the program. Nothing changes until they 
 - Bars are inserted or deleted before a marked range: the range moves with the music. Bars inserted inside it are marked.
 - A marked track is deleted by the person: the mark goes with it. Undo brings both back.
 - A song is rebuilt (plan compiled again, chart refreshed, MIDI file imported again, merge) and the marked track can't be
-  found again: the whole song counts as private until the person has settled it.
+  found again: the whole song counts as private; settling gives it one mark on the whole song, which only the person removes.
 - Two branches marked different ranges with the same mark: both ranges are kept after a merge.
 - A motif, a chord guessed from the notes, a tempo change or a text event comes from a marked part: it is left out too.
 - The remaining material is empty, for example because all tracks are marked: the route refuses.
@@ -279,7 +288,7 @@ joined from several AI answers, AI answers kept in a file and the roles of the C
 
 In stage 1 a sentence of the person can't leak a marked name, because a song with a mark sends no sentence either. FR-026 and AC-21 therefore belong to stage 2.
 
-Stages of the criteria: AC-4, the second half of SC-007 (the tracks and bars left out) and SC-008's same request text belong to stage 2;
+Stages of the criteria: AC-4, AC-21, the second half of SC-007 (the tracks and bars left out) and SC-008's same request text belong to stage 2;
 in stage 1 SC-008 holds because both songs are refused with the same sentence. Every other SC and AC belongs to stage 1, where a refusal sends
 nothing.
 
@@ -290,7 +299,7 @@ nothing.
 **Setting and showing marks**
 
 - **FR-001**: A person MUST be able to mark as private: one or more tracks, a section, a range of bars on all or on chosen
-  tracks, and the whole song. In the window by mouse and by keyboard, and on the command line. Every mark is listed in
+  tracks, and the whole song. This MUST work in the window by mouse and by keyboard, and on the command line. Every mark is listed in
   plain words with its bars and tracks.
 - **FR-002**: Marks MUST be visible in the track list, the section view, the piano roll and the list of private parts, with a
   sign and a text for screen readers, not by colour alone.
@@ -307,7 +316,8 @@ nothing.
 
 - **FR-005**: A mark covers:
   - all notes that sound in its place, also partly, and the controller and text events in it;
-  - the name and the settings of a marked track; the name, kind, energy and tension of a marked section;
+  - the name and the settings of a marked track; the name, kind, energy and tension of a marked section, and of every section
+    that touches bars marked on all tracks;
   - tempo changes and text in bars marked on all tracks; chord symbols in every bar marked on any track, and wherever a
     marked track sounds;
   - everything worked out from these: note counts, ranges, measured values, findings, motifs, guessed chords, chart and
@@ -322,7 +332,8 @@ nothing.
   tempo, metre and key of the parts that aren't marked; the metre of marked bars when later bar numbers need it; and,
   for bars marked on all tracks, that these bar numbers are missing. The AI gets one fixed sentence: "Parts of this song
   are private and are not shown. Do not ask for them, and do not take a gap as silence." It has no name, number or place. If stage 2 gives an assistant the neutral version handles and
-  times of FR-032, they join this list then; stage 1 sends neither.
+  times of FR-032, they join this list then; stage 1 sends neither. Last item: for an assistant or role that tries to change a
+  place, that this place is private (FR-032).
 - **FR-009**: A song-wide mark also covers the title, the file name, the brief and everything stored about the song.
 
 **Storage and life of a mark**
@@ -342,7 +353,8 @@ nothing.
   offline variations of a marked part are marked in the same step, and the person is told. This holds for a copy into
   another song and for a new song made from this one too.
 - **FR-015**: If a change that rebuilds the song (compile, chart refresh, file import, merge) can't find a marked place again,
-  the whole song MUST count as private until the person has settled it. The deletion of a marked track by the person isn't such a case.
+  the whole song MUST count as private. When the person settles it (FR-017), it gets one mark on the whole song; AI features
+  work again only after the person has removed that mark. The deletion of a marked track by the person isn't such a case.
 - **FR-016**: Files that can't hold marks (MIDI, sheet music, audio, chart and plan text) are still exported in full, because
   the person asked for them. The export MUST say that the file has no protection, and chart and plan text MUST carry one
   fixed line "from a song with private parts". The program and its MCP servers treat a text with this line as private as a
@@ -446,7 +458,9 @@ nothing.
   names 100% of the tracks and bars that are left out.
 - **SC-008**: Two songs that differ only inside their marked parts give the same request text and the same tool answers on every
   route (apart from times and neutral version handles, which only stage 2 gives).
-- **SC-009**: The check before a send adds at most 50 ms for a song of 10,000 notes.
+- **SC-009**: The check before a send adds at most 50 ms for a song of 10,000 notes.
+- **SC-010**: For 100% of the refused sends the local record says that marks were the reason and holds nothing of their content (FR-029).
+- **SC-011**: The pages of the table Public texts and the place where marks are set say what FR-034 and FR-036 ask (checked by reading).
 
 ## Assumptions
 
@@ -458,7 +472,8 @@ nothing.
   MCP), MG-4323 (shown text is the sent text) and MG-4324 (settings text) have ids of their own. Stage 2 needs MG-4314, MG-4315 and
   MG-4323, and for assistants MG-4322; this feature doesn't repeat them.
 - The existing unused functions for a limited context and its list of excluded bars aren't used. They look only at where a note
-  starts, and they send chords and section names of marked bars. They go when the public texts change.
+  starts, and they send chords and section names of marked bars. They stay in the library, because the open item MG-3941 names them;
+  no page or text calls them the protection of private parts (MG-4342).
 - Single notes can't be marked; a range of bars on one track is the smallest part.
 - Offline composing, analysis, playing and rendering on this computer use the full song, as today.
 - Marks don't follow a song into programs of others, for example a DAW.

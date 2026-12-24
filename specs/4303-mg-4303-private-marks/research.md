@@ -73,11 +73,13 @@ MCP tool gives" (branch `research/paper`, 2026-12-23).
   For the same reason research forbids placeholders in the score of `song.read` (ruling on MG-4322).
 - **Alternatives**: rewrite the chart without the part (needs its own id: writer, reader and putting the part back must be proven); let the person send the part
   "just this once" (a mark that can be passed by one click isn't a promise; the person can remove the mark).
+- **Other refusals of the route table**: if the chosen section or part is itself marked, nothing is left that the request could be about. A brief
+  or example taken from such a song can hold the part in words that the program can't find. A route that doesn't say what it sends can't be checked.
 
 ## D10. What a cleaned copy holds
 
-- **Decision**: marked tracks are gone. In marked ranges notes (also those that only sound into them), controllers and text events are gone. Chord symbols that overlap a
-  range marked on all tracks, or a bar in which a marked track sounds, are gone. A section that touches a range marked on all tracks is gone. A motif is
+- **Decision**: marked tracks are gone. In marked ranges notes (also those that only sound into them), controllers and text events are gone. Chord symbols in every bar
+  marked on any track, or in which a marked track sounds, are gone. A section that touches a range marked on all tracks is gone. A motif is
   gone if any of its notes is marked. Tempo changes inside a range marked on all tracks are gone; metre changes stay. Metadata: only keys of an
   allowed list stay; chart text, comments, author, engine records and lock reasons go. Track and note numbers and seed are given anew.
 - **Rationale**: an allowed list can't forget a new metadata key. New numbers hide gaps (FR-007).

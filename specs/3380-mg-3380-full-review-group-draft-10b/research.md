@@ -13,3 +13,7 @@
 ## R3 Same-track neighbours
 - Decision: previous and next note in the same track only.
 - Rationale: the track is the voice in these songs; cross-voice analysis needs voice separation, not in scope.
+
+## Places (moved from spec.md)
+
+- Searched for a classifier in src/analysis: suspension, passing, neighbour; none found.

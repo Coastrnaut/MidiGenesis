@@ -31,7 +31,8 @@ not fit is refused before anything is sent.
 - Q: Where is the note shown? → A: in the status line of the Models panel, instead of "Ready". When requests are not possible for another reason,
   that reason stays there: it comes first.
 - Q: Is the output limit lowered by itself when it does not fit? → A: no, except where it is today: when the person changes the context length
-  in the provider parameters, uses a detected model, or presses Reset to automatic in the provider parameters.
+  in the provider parameters, uses a detected model, connects Claude with a key (it lowers the output limit too, MG-4472), or presses Reset to automatic
+  in the provider parameters.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -120,7 +121,7 @@ provider parameters.
   work while the numbers do not fit.
 - **FR-007**: Apply in the provider parameters MUST lower a limit that does not fit only when this Apply changed the context length.
 - **FR-008**: Nothing else of the settings MUST change: the ranges, the names under which they are stored, and what each control changes
-  (contract of MG-4318). That contract's paragraph on the reset (MG-4430) no longer holds; every row of its table does.
+  (contract of MG-4318, whose paragraph on a limit that doesn't fit was corrected with this feature; it and every row of the table hold).
 - **FR-009**: The public page that names this behaviour, `docs/guides/ai-composer.md` (setting up a local model, step 4), MUST say what
   happens when the limit does not fit.
 
@@ -150,4 +151,5 @@ provider parameters.
 
 ## Dependencies
 
-- MG-4318 (what a save changes) and MG-178 (local model values and the check before sending). Neither spec is edited.
+- MG-4318 (what a save changes) and MG-178 (local model values and the check before sending). Only that paragraph of MG-4318's contract is
+  edited.

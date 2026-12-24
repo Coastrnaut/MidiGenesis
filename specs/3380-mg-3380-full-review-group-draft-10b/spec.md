@@ -13,8 +13,7 @@ classified with the reason, not flagged as wrong.
   does not say why the note is there.
 - MG-2039 judges each note over every chord under it; MG-3375 (spec ahead) lists those parts as segments with
   `chord_tone` true or false (`studio adherence --segments`).
-- No classifier of passing, neighbour or suspended notes exists in src/analysis (searched: suspension, passing,
-  neighbour). The counterpoint specialist checks prepared suspensions only while generating.
+- Nothing on main classifies passing, neighbour or suspended notes. The counterpoint specialist checks prepared suspensions only while generating.
 
 ## Clarifications
 
@@ -85,8 +84,14 @@ is approached and left by a leap of six semitones).
    `resolves_to` {pitch C, start}.
 5. **Given** one bar of C major (4/4, no planned tensions) with melody quarter notes C, D, C, E, **When** run with
    `--segments`, **Then** the D on beat 2 has `class` "neighbour" and its reason does not say "accented".
+6. **Given** fixture A, **When** an assistant calls evaluate.adherence with its plan and segments true, **Then** instrument holds the same
+   class, reason, resolves_to and flag as the command (FR-006).
 
 ### User Story 2 - Walking-bass passing tones are classified (Priority: P1)
+
+A bass player reads the segments of a walking bass and sees its passing notes explained, not counted as mistakes.
+
+**Why this priority**: without it every walking bass looks worse than a plain one.
 
 **Independent Test**: two bass lines over the same harmony (four bars, C major, F major, G major, C major, one chord
 per bar, no planned tensions, 4/4): a root-fifth bass in half notes (C G | F C | G D | C G) and a walking bass in

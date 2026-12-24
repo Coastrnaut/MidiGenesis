@@ -69,6 +69,8 @@ and every file before and after.
 The lead runs the same command with the option to delete. The build trees that the list called "would go" are removed;
 all others stay. The last line says how many GB came free.
 
+**Why this priority**: a list alone frees no disk space.
+
 **Independent Test**: the same made-up repository, run with the option; compare what is left with the list before.
 
 **Acceptance Scenarios**:
@@ -82,6 +84,8 @@ all others stay. The last line says how many GB came free.
 ### User Story 3 - Work and protected things are never lost (Priority: P1)
 
 Whatever else is true, the command leaves alone what somebody still needs and says so in the list.
+
+**Why this priority**: one lost piece of work costs more than all the space gained.
 
 **Independent Test**: one planted case for each rule, each of which would be deleted if that rule were missing.
 
@@ -160,6 +164,7 @@ Whatever else is true, the command leaves alone what somebody still needs and sa
   fails without the rule.
 - **SC-003**: The list and the removal agree: every tree listed as going is gone after the removal, and no other.
 - **SC-004**: One command answers which build output can go; no path has to be typed by hand.
+- **SC-005**: docs/guides/build.md names the command, both times, the delete option and what is never removed (FR-015).
 
 ## Assumptions
 

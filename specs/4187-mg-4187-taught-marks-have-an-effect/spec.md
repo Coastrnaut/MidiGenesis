@@ -135,11 +135,11 @@ accepted and the MIDI is unchanged.
 
 ### User Story 4 - Each taught mark is compared with and without it (Priority: P3)
 
-A test holds, for every mark and option the song sheet teaches (as listed in R30's table), a small chart with it and one without
+A test holds, for each mark and option that SC-003 lists, a small chart with it and one without
 it in the format the sheet asks for (no version line today). It fails when the two give the same MIDI and the check gives no
 remark for the mark. The marks that work only with `CHART 3` (`'` on G and S lines, an `@` that should last) already have the
 warnings `chart.mark.short_ignored` and `chart.velocity.not_carried`, so they pass by their remark until research changes the
-sheet (ledger AC-2).
+sheet (ledger AC-2). The ten marks that SC-003 leaves out are named there with the reason.
 
 **Why this priority**: it keeps every future mark honest, but it needs the remarks of stories 1 to 3 first.
 

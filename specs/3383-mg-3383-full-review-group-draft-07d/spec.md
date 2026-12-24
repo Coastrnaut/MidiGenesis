@@ -44,6 +44,8 @@ Answered by the agent with the recommended option under the owner's standing rul
 
 ### User Story 1 - A common pattern is labelled common with its source (Priority: P1)
 
+**Why this priority**: a blues bass that everybody plays looks like a copy today.
+
 A musician screens a song whose bass walks a twelve-bar blues pattern that the reference also uses. With a background
 corpus of other pieces that use the same pattern, the hit row says "common pattern" and names the background pieces
 that hold it.
@@ -66,6 +68,10 @@ three pieces, each holding all the row's shared sequences.
 ---
 
 ### User Story 2 - A near-copy is never hidden as common (Priority: P1)
+
+A musician whose song repeats a distinctive motif is told so, even when one bar of it is common.
+
+**Why this priority**: a copy called common would be worse than no label.
 
 **Independent Test**: a distinctive 16-note motif copied from the reference; only its first 6-note sequence is held by
 two background pieces, and none of its other sequences by any piece, so the share is far under 0.8. The row is labelled
@@ -126,6 +132,8 @@ labels this row common, and the test rejects it.
 - **SC-003**: Hit flags and outcome are equal with and without the background for every fixture row.
 - **SC-005**: `studio screen` with a manifest that declares a background gives the labels on the person's way.
 - **SC-004**: The golden_screen.json run is byte-identical.
+- **SC-006**: The description of the command's output and docs/cli/README.md (studio screen) name the background list, the three labels
+  and that 2 and 0.8 are not calibrated (FR-008).
 
 ## Assumptions
 

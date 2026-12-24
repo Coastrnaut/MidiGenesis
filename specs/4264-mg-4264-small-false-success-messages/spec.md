@@ -143,7 +143,8 @@ A score file lists three parts and holds the music of two. The person reads, exp
 - **FR-003**: Building a song from a source MUST name every part that a section lists and that has no note there, with the code
   `arrangement.role_missing`, the section, the part and the reason.
 - **FR-004**: `studio song create` MUST list the words of the request that had no effect, when the built-in planner made the plan (a word has no effect when the planner reads the same
-  request without it). It uses the same rule as the two commands that already do this.
+  request without it; common words such as `a`, `song` or `with` and words that the planner understands when they stand alone are not
+  listed, and each word is listed once). It uses the same rule as the two commands that already do this.
 - **FR-005**: `mgl fill` MUST say, when it wrote a plan file that does not hold the fill, that this is so and where the fill is. Its help says it too.
 - **FR-006**: Reading a score MUST list every part that the score names and that has no music (it is not in the file, or it has no bar), as something
   that was not read.

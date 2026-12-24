@@ -55,7 +55,7 @@ musician chose is applied, and the window says nothing.
    that the session starts from.
 4. **Given** a running session, **When** a role proposes a change whose new notes come from another engine than the one it asks for, **Then** the
    line of that proposal says so before the person decides.
-5. **Given** a set of songs made in one go from the window, **When** it ends, **Then** each song with a swap has it beside its result.
+5. **Given** a set of songs made in one go by the program's batch function (no window calls it so far, FR-007), **When** it ends, **Then** each song with a swap has it beside its result.
 6. **Given** a plan without a swap, **When** any of this is done, **Then** the messages are the ones of before, letter for letter.
 
 ---

@@ -83,6 +83,8 @@ killed run, of another program and of a run that is still going on.
    stays until that child has ended.
 4. **Given** a left-over of another program, or a folder that merely looks like one, **When** the program starts, **Then**
    it is untouched.
+5. **Given** a killed test of the studio that left settings folders in the user's data, **When** the same program starts again, **Then**
+   the settings folders with the name of that run are gone and all others are untouched (FR-009).
 
 ---
 
@@ -183,11 +185,13 @@ every run (117 folders named `r7_e04_old_...` and alike on 2026-12-23).
   name, younger than its limit) has a planted folder that would be removed if the rule were taken out.
 - **SC-004**: A passed gate leaves no entry in the shared temporary folder.
 - **SC-005**: No single test had to be changed for stories 1 and 2.
+- **SC-006**: docs/guides/build.md describes the run folders, what is removed when, and how to keep a folder (FR-016).
 
 ## Assumptions
 
 - All programs of the three test runners share one start routine, so one place is enough. C++ tests with a main of their own
-  (tests/evidence, for example tests/evidence/harmonise/test_harmonise.cpp) are not covered and stay as today.
+  (in tests/evidence, tests/oracles, tests/daw and tests/ledger_cpp) are not covered and stay as today; inside a gate the gate's run
+  folder covers them.
 - Python tests that are killed are covered by the gate's run folder; outside a gate they stay as today.
 - Folders made before this feature are not touched by it: the old entries that begin with `mg` go with the gate's 24 hour
   rule, the 117 old `r7_...` folders need one removal by hand, which the report names.
