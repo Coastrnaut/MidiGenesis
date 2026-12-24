@@ -33,7 +33,7 @@ description: "Task list for MG-2011 A rejected candidate cannot be promoted"
 
 ## Phase 4: Polish
 
-- [ ] T008 Run the feature regex through the test token; the three existing promotion and rejection tests pass unchanged
+- [X] T008 (feature test passed, g7-final-2.log; core.candidate_rejection_standalone, core.candidate_branch_promotion_standalone and core.workspace_candidate_promotion_standalone passed, g7-regress.log; both guard plants turned it red, g7-plants.tsv) Run the feature regex through the test token; the three existing promotion and rejection tests pass unchanged
 - [ ] T009 Split MG-2011 part 2 (studio window slot): disable Promote/Keep for rejected candidates in the candidate browser (src/gui) with the same message; proposed in plan.md for the lead
 
 ## Dependencies

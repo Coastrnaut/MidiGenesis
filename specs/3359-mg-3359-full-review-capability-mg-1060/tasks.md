@@ -25,7 +25,7 @@
 
 ## Phase 4: Polish
 
-- [ ] T009 Re-configure; build through the build token; run `^backlog\.mg_3359\.` and `^core\.selective_acceptance`; confirm no existing decision text or preview hash changed
+- [X] T009 (built, g7-build7.log; backlog.mg_3359.ac01 passed, g7-final-2.log; core.selective_acceptance_standalone passed unchanged, g7-regress.log; both plants turned the feature test red, g7-plants.tsv) Re-configure; build through the build token; run `^backlog\.mg_3359\.` and `^core\.selective_acceptance`; confirm no existing decision text or preview hash changed
 
 ## Dependencies
 

@@ -30,7 +30,7 @@ Planted: `planted-earlier-rival` (ac01), `planted-changed-content` (ac02), `plan
 
 ## Phase 5: Polish
 
-- [ ] T009 Run the feature and regression regexes through the test pool (quickstart.md)
+- [X] T009 (feature tests passed, g7-final-2.log; core.workspace_revision_graph_standalone, backlog.cap_0223.ac04_comp_takes_then_accept and core.orchestration_tasks passed, g7-regress.log; each of the three plants turned its mode red, g7-plants.tsv) Run the feature and regression regexes through the test pool (quickstart.md)
 
 ## Dependencies
 

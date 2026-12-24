@@ -24,7 +24,7 @@ Planted: `planted-passed-promotion`.
 
 ## Phase 3: Polish
 
-- [ ] T008 Run the feature and regression regexes through the test pool (quickstart.md); the interface index needs no regeneration (no new schema literal)
+- [X] T008 (feature test passed, g7-final-2.log; core.workspace_candidate_promotion_standalone, core.workspace_revision_metadata_standalone and the four backlog.mg_3048 tests passed, g7-regress.log; the passed-promotion plant turned the feature test red, g7-plants.tsv) Run the feature and regression regexes through the test pool (quickstart.md); the interface index needs no regeneration (no new schema literal)
 
 ## Dependencies
 

@@ -50,7 +50,7 @@ the first bar and inside the proposal's bars; the test prints "PF-1 today's rule
 ## Phase 7: Polish
 
 - [X] T016 (built, g7-build7.log; ws.mg4156_stale_tempo and both backlog.cap_0534.ac02 tests passed, g7-final-1/3.log) Build (after the gate) only `mg_core_tests` and `midigenesis_ws` through the build token, run the regex above with -DPOOL=test
-- [ ] T017 Check the generated command catalog/schema references (tests/resources/generated/reference/cli/command-catalog.md) for the stale_check enum; regenerate only if a check requires it
+- [X] T017 (checked: the cli.catalog tests passed, g7-regress.log, and the catalog regenerated for this group at 7b36533c70 has no MG-4156 change, so no check required it) Check the generated command catalog/schema references (tests/resources/generated/reference/cli/command-catalog.md) for the stale_check enum; regenerate only if a check requires it
 
 ## Dependencies
 

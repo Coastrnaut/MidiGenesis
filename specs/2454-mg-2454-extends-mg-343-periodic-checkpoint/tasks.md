@@ -14,7 +14,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the program `checkpoint_residual_check` (mg_test_program, mg_core link, mg_apply_flags) and the tests `backlog.r8_181.ac01`, `backlog.r8_181.ac02`, `backlog.r8_181.ac03` (args `ac01`/`ac02`/`ac03`, PASS_REGULAR_EXPRESSION `checkpoint_residual_check: OK`, TIMEOUT 300) in tests/workspace_saving.cmake after the MG-346 block; add rows for the three names to tests/governance/gate_core_step/core-step-dropped-tests.tsv only if the gate core filter drops them, and an entry in tests/r6/end_user_paths/honesty-reasons.json for the new driver program
+- [X] T001 (registered and ran, g7-final-2.log; the program key mg_core_tests already has its honesty entry, so governance.r6_test_honesty lists no group 7 defect; no core-step row needed by the gate filter) Register the program `checkpoint_residual_check` (mg_test_program, mg_core link, mg_apply_flags) and the tests `backlog.r8_181.ac01`, `backlog.r8_181.ac02`, `backlog.r8_181.ac03` (args `ac01`/`ac02`/`ac03`, PASS_REGULAR_EXPRESSION `checkpoint_residual_check: OK`, TIMEOUT 300) in tests/workspace_saving.cmake after the MG-346 block; add rows for the three names to tests/governance/gate_core_step/core-step-dropped-tests.tsv only if the gate core filter drops them, and an entry in tests/r6/end_user_paths/honesty-reasons.json for the new driver program
 - [X] T002 (built, g7-build7.log; the three modes print OK, g7-final-2.log) Create tests/core_standalone/checkpoint_residual_check.cpp with the mode dispatch, the in-memory workspace setup used by tests/core_standalone/workspace_recovery_check.cpp, an injected clock and the `checkpoint_residual_check: OK` line
 
 ## Phase 2: Foundational
@@ -45,7 +45,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T011 Run the feature and regression regexes through the test token (quickstart.md); run `^governance\.(interface_index|r6_test_honesty)$`; confirm existing MG-343, MG-346 and MG-370 checks pass unchanged
+- [X] T011 (feature tests passed, g7-final-2.log; core.workspace_checkpoint_standalone, core.workspace_recovery_standalone, core.pause_resume, test_pause_resume and test_pause_resume_sqlite passed, g7-regress.log; governance.interface_index passed after ee97214ea1, g7-gov.log; the three plants turned their tests red, g7-plants.tsv) Run the feature and regression regexes through the test token (quickstart.md); run `^governance\.(interface_index|r6_test_honesty)$`; confirm existing MG-343, MG-346 and MG-370 checks pass unchanged
 - [ ] T012 [P] Record the studio display split (two times, age sentence, per-item times in src/gui) in the hand-back for the studio window slot
 
 ## Dependencies

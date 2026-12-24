@@ -70,7 +70,7 @@ MG-1643-gui (studio window slot), which also calls `recordLastBranch` when the p
 
 ## Phase 6: Polish
 
-- [ ] T008 Re-configure, build `mg_core_tests` and `mg_qt_tests`, run the feature regex and the reruns; apply planted
+- [X] T008 (built, g7-build7.log; four feature tests passed, g7-final-2/3.log; core.workspace_history_search_standalone, test_mgl_transaction and test_workspace_restore passed, g7-regress.log; plants (a)-(g) each turned a test red, g7-plants.tsv; honesty list covers the programs; governance.interface_index passed, g7-gov.log) Re-configure, build `mg_core_tests` and `mg_qt_tests`, run the feature regex and the reruns; apply planted
   faults (a)-(g) one at a time and confirm each fails; add the honesty-reasons entries
   (`tests/r6/end_user_paths/honesty-reasons.json`) and run `^governance\.(interface_index|r6_test_honesty)$`.
 

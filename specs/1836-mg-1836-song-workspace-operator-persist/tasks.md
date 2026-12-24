@@ -48,7 +48,7 @@ first missing song → the several-problems case names one; (d) the script uses 
 
 ## Phase 5: Polish
 
-- [ ] T008 Build `mg_repo_check`; run the feature regex and the reruns; apply planted faults (a)-(e) one at a time in a
+- [X] T008 (built, g7-build7.log; both feature tests passed, g7-final-2.log; build.song_index and governance.r8_repo_check_subcommands passed, g7-regress.log; plants (a)-(e) each turned a test red, g7-plants.tsv; usage line at cmake/agent_slot.cmake:15; honesty entry song_backup.cmake present, the self-test is covered by its repo-check program; temp_cleanup and cmake_script_policy checks passed, g7-1836-gov.log) Build `mg_repo_check`; run the feature regex and the reruns; apply planted faults (a)-(e) one at a time in a
   scratch copy and confirm each fails; add the usage line to the `cmake/agent_slot.cmake` header comment ("agent-*
   worktrees: remove with cmake/worktree_cleanup.cmake") add both tests to `tests/r6/end_user_paths/honesty-reasons.json`;
   run `^governance\.(temp_cleanup|cmake_script_policy|r6_test_honesty)$`.

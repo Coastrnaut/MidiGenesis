@@ -51,7 +51,7 @@ tempo change is half reverted; (d) the base-token check skipped and the head tok
 
 ## Phase 5: Polish
 
-- [ ] T007 Re-configure, build `mg_core_tests`, run `^backlog\.cap_0229\.ac05_` and the reruns; apply planted faults
+- [X] T007 (built, g7-build7.log; feature test passed, g7-final-1.log; backlog.cap_0204.ac04 and core.workspace_service_standalone passed, g7-regress.log; plants (a)-(d) each turned it red, g7-plants.tsv; mg_core_tests is already covered in the honesty list; governance.interface_index passed, g7-gov.log) Re-configure, build `mg_core_tests`, run `^backlog\.cap_0229\.ac05_` and the reruns; apply planted faults
   (a)-(d) one at a time and confirm each fails; add the honesty-reasons entry (`tests/r6/end_user_paths/honesty-reasons.json`)
   and run `^governance\.(interface_index|r6_test_honesty)$`.
 

@@ -37,7 +37,7 @@ contacts a provider or model: every model is `ai::ScriptedModelProvider`.
 
 ## Phase 5: Polish
 
-- [ ] T012 Run `governance.interface_index` (MODE=check); on a defect regenerate tests/resources/generated/reference/interfaces/interface-index.json for the new CLI command `studio lab propose-fuzz`; run `governance.r6_test_honesty`
+- [X] T012 (governance.interface_index listed `studio lab propose-fuzz` missing, g7-regress.log; regenerated, ee97214ea1, and passed, g7-gov.log; honesty entry for cli.lab_propose_fuzz added, 1d93587cab, no group defect left) Run `governance.interface_index` (MODE=check); on a defect regenerate tests/resources/generated/reference/interfaces/interface-index.json for the new CLI command `studio lab propose-fuzz`; run `governance.r6_test_honesty`
 - [ ] T013 Confirm tests/r6/toolsafety/fuzz/fuzz-summary.golden.json and tests/core_standalone/propose_change_fuzz_check.cpp are unchanged (`git diff --stat main -- <both paths>` empty) and record the targeted-regex result in specs/1355-mg-1355-privacy-provider-lab-tool-studio-lab-system-guard/RESUME.md
 
 ## Dependencies

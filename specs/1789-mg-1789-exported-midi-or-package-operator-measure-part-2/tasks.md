@@ -35,7 +35,7 @@ plus `ctest --preset agent-ninja-product` (tests/ and CMake files change).
 
 ## Phase 5: Polish
 
-- [ ] T009 [P] tests/cli/studio/parity/parity-map.json "branch diff" (line 1182): add "resolveVersionRef(" and "barMatches(" to `calls`; regenerate tests/resources/generated/reference/cli/parity-report.md and command-catalog.md
+- [X] T009 [P] (parity map row present; parity-report.md regenerated, ee97214ea1, governance.r6_cli_parity and _planted passed, g7-gov.log; command-catalog.md and cli-reference.md regenerated, 7b36533c70, both catalog checks OK) tests/cli/studio/parity/parity-map.json "branch diff" (line 1182): add "resolveVersionRef(" and "barMatches(" to `calls`; regenerate tests/resources/generated/reference/cli/parity-report.md and command-catalog.md
 - [ ] T010 Run the feature regex, the touched-area regex and `agent-ninja-product` through the test token; add the new test to tests/governance/gate_core_step/core-step-dropped-tests.tsv if the core filter drops it
 
 ## Dependencies
