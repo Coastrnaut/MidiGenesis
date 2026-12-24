@@ -22,7 +22,7 @@ Prerequisites: the slot's Release build (`agent-ninja-release`) through the buil
 |---|---|---|---|
 | P1 | FR-001 | restore `stop = "end_turn"` when no stop is reported | `test_claude_cli_stream` `inferredStopReason` (missing-stop-reason case) |
 | P2 | FR-002 | remove the empty-text failure | `test_claude_cli_stream` `emptyResult` |
-| P3 | FR-003 | fail max_tokens in the stream reader | `factory_run_check` truncated run; `test_claude_cli_stream` `maxTokensKept` |
+| P3 | FR-003 | fail max_tokens in the stream reader | `test_claude_cli_stream` `maxTokensKept` |
 | P4 | FR-004 | remove the max_tokens/context mapping in the CLI verb transport | `test_verb_reply_kept` `cliCutOffReplyNotUsed` |
 | P5 | FR-005 | map `cli.empty_reply` to ok "" in the transport | `test_verb_reply_kept` `cliEmptyReplyNotDeclined` |
 | P6 | FR-006 | drop `stop_reason`/`stop_reason_inferred` from the call record | `test_claude_cli_studio_route` record checks |

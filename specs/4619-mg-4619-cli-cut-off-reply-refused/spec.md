@@ -147,7 +147,7 @@ Owner texts: every new or changed sentence a person sees is marked **(waits for 
   `cli.empty_reply`, not retryable, its usage kept. Plant P2: drop the empty check → new `emptyResult` (test_claude_cli_stream) red.
 - **FR-003**: The stream reader MUST keep a max_tokens or context-window stop as a stop reason on an ok reply (no provider-level
   failure), so the factory and role classifications stay as they are. Plant P3: turn max_tokens into a provider failure in the
-  reader → the factory truncated-run case in `factory_run_check` red.
+  reader → new `maxTokensKept` (test_claude_cli_stream: `max_tokens.jsonl` parses ok with stop reason max_tokens) red.
 - **FR-004**: The Claude Code verb transport MUST refuse an ok reply stopped at max_tokens or at the context window: not ok,
   code `route.cli.reply_cut_off`, failure text the API route's sentence **(reused sentence in a new place; waits for the owner's
   yes)**, the text kept only as text that came with a failed call (shown, never applied). The verb result MUST carry the raw
@@ -195,7 +195,7 @@ Owner texts: every new or changed sentence a person sees is marked **(waits for 
 
 - T1 (FR-004, reused from the API route): "the AI reply was cut at the output limit and was not used; nothing was sent again"
 - T2 (FR-005): "the AI reply was empty; nothing was used and nothing was sent again"
-- T3 (FR-007): "the reply's song is cut off (no END OF SONG line); nothing was kept on the draft and nothing was sent again"
+- T3 (FR-007): "the reply's song is cut off (no END OF SONG line, or its reading stopped); nothing was kept on the draft and nothing was sent again"
 - T4 (FR-008): "the repair block is shorter than the block sent and Claude Code did not report how the reply ended; it was not applied"
 - T5 (FR-009): "Claude Code did not report whether this answer is complete."
 - T6 (FR-010): "Claude Code did not report how the reply ended and the song has no END OF SONG line; read what came, then factory rerun --cell N"
