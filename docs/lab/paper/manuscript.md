@@ -417,7 +417,7 @@ tests went against their registered criterion, and each narrows the wording of a
 |---|---|---|---|---|---|
 | E41 | Observed | Of 898 declared metric relations, 817 held, **8 were violated and 73 were not checked** (817 of the 825 checked, 0.990; 0.910 of all declared). 7 engine components also fail the transposition relation; this was read from the stored tables of the program's own tests (a test keeps them equal to computed ones), not measured in the run | **not met** | 113 of the 817 compared a song with itself, because respelling does not change a score; without them 704 of 712 held (0.989). The planned part on 24 songs x 3 seeds was not run, because the command takes no song. Velocity scaling is not in the registered list of relations; 114 of the 898 relations and 6 of the 8 violations come from it. Without it 713 of 715 checked relations held and 2 were violated, so the criterion is still not met. The 73 are all 44 relations on section order (no generated case could be reordered) and 29 relations of four metrics that never had a value. 1,000 generated cases per relation for the metrics, in 3/4 and 4/4 only, fewer where a relation did not apply (detectable rate up to 0.27); the seven engine failures rest on 2 cases each; the accent-alignment cell was known to be wrong before the run | bc006166 |
 | E49 | Observed | 0 crashes and 0 timeouts (only cases over 10 s count; the registered limit was 2 s) in 40,010 cases (rule-of-three upper bound 0.000075), but **4 sentences the grammar allows were rejected by the parser** | **not met** | Of 80,000 cases registered over four arms, 40,010 are counted. Wrong texts were tested much less than planned: 2,110 of 20,000, because the tool fixes its own mix. The four rejected sentences come from the third arm (20,010 texts), which ran but is not in the 40,010. The tool does not shrink failing inputs and did not save the four texts. Written again on 2026-12-23, all four set one parameter twice, which the language description forbids: the parser is right, and our machine-readable grammar lacks the rule. The narrowing of C01-R2 stays as registered; some seeds were used in development (item 26) | 2c84a74a |
-| E64 | Observed | **39 registry metrics moved under a control that should not move them**, on at least one of 24 songs (240 cells: each song under the control and nine other conditions; these are not the 39 metrics that `analyze` reported on the pinned build, Section 3.7); 29 metrics, 3 of them among the 39, also changed through format loss | **not met** | All 206 moves came from the first export of a plan to MIDI, in 10 of the 24 songs; saving a MIDI file again gave the same bytes in 24 of 24 songs, so nothing could move there; saving a project again moved nothing. In 9 of the 10 the imported file was scored on a different set of melody tracks, because the file did not keep track roles. A later check (`e64-cause-check.md`, 2026-12-22, newer build) kept the roles in the file: none of the 39 moved in the 22 songs without overlapping notes of one pitch, although its own pass rule failed on two other metrics. On four of the songs, a later build gave the file's values exactly once roles, theme tags and overlapping notes were changed in the plan as the export changes them (`lifting-the-e64-marks.md`) | 3d1f30a5 |
+| E64 | Observed | **39 registry metrics moved under a control that should not move them**, on at least one of 24 songs (240 cells: each song under the control and nine other conditions; these are not the 39 metrics that `analyze` reported on the pinned build, Section 3.5); 29 metrics, 3 of them among the 39, also changed through format loss | **not met** | All 206 moves came from the first export of a plan to MIDI, in 10 of the 24 songs; saving a MIDI file again gave the same bytes in 24 of 24 songs, so nothing could move there; saving a project again moved nothing. In 9 of the 10 the imported file was scored on a different set of melody tracks, because the file did not keep track roles. A later check (`e64-cause-check.md`, 2026-12-22, newer build) kept the roles in the file: none of the 39 moved in the 22 songs without overlapping notes of one pitch, although its own pass rule failed on two other metrics. On four of the songs, a later build gave the file's values exactly once roles, theme tags and overlapping notes were changed in the plan as the export changes them (`lifting-the-e64-marks.md`) | 3d1f30a5 |
 
 *Consequences fixed before the runs.* E41: the eight violating pairs are six metrics under velocity scaling
 (`rhythm.accent_alignment`, `rhythm.metric_accent_alignment`, `expression.dynamic_arc_fit`,
@@ -467,7 +467,7 @@ earlier version.
 **RC1 counts (Slot A).** Of the 42 entries, 39 were attempted; 35 attempts completed with a valid outcome and 4
 failed, so 7 entries are not run (E15, E26, E32, E44 and E52; E43 and E63, holdout sealed). Of the 35, 25 gave a result and 10 were not estimable. Of the 25, 18 are recorded as support; 15 of them met a registered
 criterion and three had none (E11, E39, E60). Another 3 did not meet their criterion (outcome `null`: E03 has dead zones in swing; in E10 and E17 almost no song differed, so they say little either way) and 4 went
-against their criterion (E41, E49, E59, E64). Most of the 15 carry less than their names suggest (Section 6.2); one, E50, also meets the rule registered to count against it, and only 3 of its 83 error codes could
+against their criterion (E41, E49, E59, E64). Most of the 15 carry less than their names suggest (this section); one, E50, also meets the rule registered to count against it, and only 3 of its 83 error codes could
 show a difference in its main comparison.
 
 **Table 5.** The 42 entries by outcome. None of the 17 without a result is counted as zero, as a pass or as "no effect".
@@ -508,7 +508,7 @@ counted below.
 
 *Count of newly backed reasons.* The preregistration sets a threshold of six reasons newly backed, counted with Holm
 across all 17 primaries (`paper/v2/decision-rules.md` rule RL-1). The registered count is six: C02-R1, C04-R3,
-C05-R2, C07-R3, C09-R1 and C15-R2. That meets the threshold exactly, by its main tests alone: E02 (C02-R1) and E47 (C04-R3) also gave results that their registrations list as contrary (Section 8.2, item 20). The results are exploratory, the count has no
+C05-R2, C07-R3, C09-R1 and C15-R2. That meets the threshold exactly, by its main tests alone: E02 (C02-R1) and E47 (C04-R3) also gave results that their registrations list as contrary (technical report Section 9.8, item 20). The results are exploratory, the count has no
 margin, and most of the six are narrow (rulings §184). The frozen claim table gives the same count. Seven reasons
 hold in their own family. Six of them also hold across all 17 tests, which is the preregistered count. The seventh,
 C05-R3 (E50), does not (0.0416 against 0.416), and its registered falsifier was met as well; it is not counted. For
@@ -537,13 +537,13 @@ briefs forward without resending them.
 | R-6, fourth arm C sample, P001-P015 | 15 | 14 | 1 |
 | **Total** | **1,065** | **328** | **736**, and 1 excluded |
 
-These are process counts. Comparisons between arms belong to Slot G and are not made here. The song indexes list 501
+These are process counts. Comparisons between arms belong to Section 5.7 and are not made here. The song indexes list 501
 rows for these lines: 328 unique MIDI files, one per accepted cell, and 173 rows that repeat a file carried forward.
 Failures stay in the denominators. *Why cells failed.* Of the 736, 119 stopped at our own limit of two tool turns, 19 belong to arm C and its repeats, and 598 are single plans (arms A and D, var-A, R-2, R-5). By the first error message, 459 of these 598 (77%) are of three kinds: a bare name inside a track, which fits section names listed without commas (230), `FOLLOW HARMONY` or a harmony name that the plan does not define (194), and `DEVELOPMENT` where it is not allowed (35). The language reference that we sent shows `SECTIONS` only with a single name and does not mention commas, gives the form of `FOLLOW HARMONY` in one line and in no example, and does not say where `DEVELOPMENT` may stand. So a large part of this count may measure our reference, not the model or the language. The saved replies were not read for this. The lines sent 4,600 requests: RP-031 1,878 and the supplement 2,722. RP-031 cost
 71.075888 USD, all billed. The supplement cost 88.974656 USD, of which 0.209640 USD was booked but not billed (2
 requests with no usage report). In the lines with several roles (C, C2, R-3,
 R-4 and R-6), 462 role answers were cut at the token limit and discarded: C 90, C2 85, R-3 88, R-4 2 at low and 149 at
-high effort, R-6 48. These are comments. All note edits after the plan came from offline rules (Section 8.2, item 19). RP-031's arm R is an offline reference for context only. It is no
+high effort, R-6 48. These are comments. All note edits after the plan came from offline rules (Section 7, item 10). RP-031's arm R is an offline reference for context only. It is no
 part of any analysis and is counted nowhere (item 68; rulings §177). Sources: `rp031/stage1` and `rp031/stage2` cell
 files, `rc1-supp/songs/index.csv`, `paper/experiments.md` Sections 6.3 and 6.5.
 
@@ -551,7 +551,7 @@ The cost per accepted plan, the use of tools and the spend over all lanes are in
 unexplained part of the ledger gap is stated there beside every cost total, never as zero.
 
 *Early end.* The owner ended the experiments on 2026-12-12 at about 13:20 EST. No RC1 cell was cut off by it. Only
-units that had never started are not run for that reason: T2 blocks 7-24 (72 songs; a second reason is on record, Section 8.3, item 26) and the 400 USD study (called H1 in the records; not the hypothesis H1 of Section 10.3). Neither
+units that had never started are not run for that reason: T2 blocks 7-24 (72 songs; a second reason is on record, technical report Section 9.9, item 26) and the 400 USD study (called H1 in the records; not the hypothesis H1 of `candidate-studies.md`). Neither
 is RC1 (item 66; rulings §174-§175).
 
 ### 5.7 Arms C, A, D and B of the paid runs
@@ -601,7 +601,7 @@ sample per brief is a noisy measure of an arm.
 in every block, and the repeat samples C2 and var-A ran last. In R-2 and R-4 the low and high effort cells ran after the medium
 cells. A change at the provider over those hours cannot be told apart from a difference between arms. Arm C's value comes from the
 plan its route kept, so the comparison measures arm C's planning step, not the route with several roles. Each brief has few
-scored attributes: one in 7 briefs, two in 21 and three in 2. In every scored song, tonic and mode got the same verdict, because both come from one key estimate. On other songs this estimate often named another key than the asked one; whether the estimate or the song was at fault was not decided (Section 7.2).
+scored attributes: one in 7 briefs, two in 21 and three in 2. In every scored song, tonic and mode got the same verdict, because both come from one key estimate. On other songs this estimate often named another key than the asked one; whether the estimate or the song was at fault was not decided (technical report Section 9.6).
 So in 28 of the 30 briefs the score is in effect one check, whether the song is in the named key. The estimate is only ever major or minor.
 For the one mixolydian brief (P021, D mixolydian) the rule counts G major as right, because it has the same notes, and D major as wrong; every scored RP-031 song of that brief was read as D major and got 1/3. A failed cell counts 0, so a difference can come from how many
 plans were accepted as well as from how well the songs follow the brief. Adherence checks the key, mode and metre that the brief names against the song.
@@ -759,7 +759,7 @@ work under a separate approval. The planned 400 USD study does not run them. Its
 The product source is in the project repository (public on GitHub, read on 2026-12-22; there is no release, and this report has no public URL of its own) at pinned commit `f30c9b8d`, under the MIT licence.
 The scripts, briefs, both analysis plans, the deviations file and the manifest were added later; at commit `8bd57d25e5` all 12 scripts match the manifest. The
 run logs are in the private results repository; executables are identified
-in Section 4.2, and run outputs, kept in the same private repository since 2026-12-12, by the hashes in `artifact-manifest.json`. Commit ids in this paper were re-pointed on 2026-12-05 after a rewrite of the
+in technical report Section 5.6, and run outputs, kept in the same private repository since 2026-12-12, by the hashes in `artifact-manifest.json`. Commit ids in this paper were re-pointed on 2026-12-05 after a rewrite of the
 repository history that gave every commit a new id with source content unchanged; the frozen preregistration and
 X8 analysis plan cite the new id of the same pinned build as well. X8's 187
 inputs are hashed in `paper/exp/x8-results.json`; `x8_run.py` and `x8_analyze.py` regenerated its results until the inputs were lost (deviation 23); the hashes remain
@@ -771,7 +771,7 @@ same-machine repeatability. Technical report Section 11 gives the continuous-int
 the source of every counted link in the hashed working cache. The review and audit records cited here are named by commit. The planned documentation cut may remove them from
 the working tree; Git keeps them.
 
-**What is stored for RC1.** The private results repository holds, with sha256 lists that were checked at commit 7f0a854c2, the 46 frozen release files, the build record, the recorded calls and songs of the 35 offline entries that ended with a valid outcome (Slot C), the scripts that ran them, and the request logs, scores and statistics of RP-031. Two things are missing. For 29 offline entries the log does not name the outer script. The 71 paid lines of RP-031 have no program hash or key label per call; the program is known from its fixed path and from equal file checks before and after. The two scripts that ran stage 1's arm C are stored at commit 030eb1f09. From these files one number was derived again for each of 11 reason families, and the three RP-031 tests; all equal the stored results (`research-review-audit/record-trace.md`). The record lets the authors run each step again. It is not yet enough for an outsider, who has no access to it.
+**What is stored for RC1.** The private results repository holds, with sha256 lists that were checked at commit 7f0a854c2, the 46 frozen release files, the build record, the recorded calls and songs of the 35 offline entries that ended with a valid outcome (technical report Section 7.10), the scripts that ran them, and the request logs, scores and statistics of RP-031. Two things are missing. For 29 offline entries the log does not name the outer script. The 71 paid lines of RP-031 have no program hash or key label per call; the program is known from its fixed path and from equal file checks before and after. The two scripts that ran stage 1's arm C are stored at commit 030eb1f09. From these files one number was derived again for each of 11 reason families, and the three RP-031 tests; all equal the stored results (`research-review-audit/record-trace.md`). The record lets the authors run each step again. It is not yet enough for an outsider, who has no access to it.
 
 **Where to check the RC1 results.** The result records (one `result.json` and one `manifest.json` per entry) are in
 `docs/lab/engineering/rounds/round6/results/` on the branch `research/paper` and at commit 6486ee3b9. Since 2026-12-12 the main branch
@@ -801,28 +801,28 @@ independent host, cross-platform, same project team: the first independent-host 
 use an unpatched build; a build that needs a platform patch would be reported as "not reproduced (platform patch
 needed)", and its cross-architecture tolerances are fixed before any output is produced. Only the macOS leg would run on
 a second machine. It changes the build and architecture too, and it does not rerun X1 or X8, so it would not settle the
-single-machine limit of Section 9, item 10. None of the three is an independent-group reproduction (item 11). Some things no step can reproduce. Paid model calls are recomputed from the stored logs, plans and songs, never
+single-machine limit of Section 8, item 9. None of the three is an independent-group reproduction (Section 8, item 10). Some things no step can reproduce. Paid model calls are recomputed from the stored logs, plans and songs, never
 sent again. Wall times are reported, never compared. The disclosed pre-run looks at registered material
 (deviation items 27, 28, 30 and 31) and the seed overlap of item 26 stay. E26, the registered reproduction check,
 was not run: the frozen runner needs live sub-runs over a set that includes sealed entries (rulings §97, §98). This
 report makes no reproducibility claim from E26, and no reproduction leg recomputes or re-executes it. E26 is in the
-backlog as a post-release reproduction run (Section 10.2). On the planned Windows and macOS legs and on the finished Linux step, a call that
+backlog as a post-release reproduction run (Section 9). On the planned Windows and macOS legs and on the finished Linux step, a call that
 hits an analysis timeout the record did not hit counts as a mismatch and is not rerun. The frozen build stores no
 field for the 600 s request timeout, so that part of the paid provenance check rests on the run notes.
 
 ## Ethical considerations
 
 MidiGenesis is meant for people who write music and want a model to draft or revise a symbolic plan that they then
-edit; by design and in repository tests it is offline by default (no traffic was captured; Section 3.4), sends nothing to another computer until the person consents, and keeps the person's edits and locks
-authoritative over model proposals, though locks bind roles, not callers (Section 3.6). Three effects lie outside what we tested. First, a studio that
+edit; by design and in repository tests it is offline by default (no traffic was captured; technical report Section 2.9), sends nothing to another computer until the person consents, and keeps the person's edits and locks
+authoritative over model proposals, though locks bind roles, not callers (Section 3.4). Three effects lie outside what we tested. First, a studio that
 drafts whole songs and albums can substitute for paid arranging and composing work as well as assist it; we measured
 neither. Second, exported MIDI and MusicXML carry no mark that a model took part, so labelling AI involvement for
 listeners and collaborators is left to the person; the project record keeps it. Whether transparency duties for
 generated content, such as Article 50 of the EU AI Act, apply to plans and MIDI made this way is an open question on
 which we give no legal view. Third, model-written motifs can carry
-melodies from the models' training data (Section 9). The genre profiles and metrics encode Western tonal idioms
-(Section 8), so defaults and metric guards can steer revisions toward them. We ran no study with participants. The
-project owner's own blind listening session was not held (Section 6.4, Slot L).
+melodies from the models' training data (Section 8). The genre profiles and metrics encode Western tonal idioms
+(Section 7), so defaults and metric guards can steer revisions toward them. We ran no study with participants. The
+project owner's own blind listening session was not held (Section 5.8).
 
 ## Statement on AI assistance
 
@@ -832,7 +832,7 @@ the authors; most of the audited product code was also written by LLM coding age
 literature reviews, red teams, review rounds, the claims-versus-code audit and the simulated review panel of technical report
 Section 10 were agent work, and X8's repetition check was a second agent session of the same team, not a person; X8's plans were
 written by Claude and Qwen; no X1-X8 experiment called a model. The RC1 paid lines and the later exploratory studies
-called Claude through the product's provider path (Section 6).
+called Claude through the product's provider path (Sections 5.6-5.8).
 
 ---
 
