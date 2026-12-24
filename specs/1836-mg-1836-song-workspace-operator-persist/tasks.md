@@ -12,35 +12,35 @@ first missing song → the several-problems case names one; (d) the script uses 
 
 ## Phase 1: Setup
 
-- [ ] T001 Re-read `tools/repo_check/checks/temp_cleanup.cpp` (MG_REPO_CHECK registration and self-test), the MG-3456
+- [X] T001 (the code written from it builds, g7-build7.log) Re-read `tools/repo_check/checks/temp_cleanup.cpp` (MG_REPO_CHECK registration and self-test), the MG-3456
   index format in `cmake/song_index.cmake:1-12` and `tests/repo_check/batches/c11.cmake` (`mg_add_repo_check`); no changes.
 
 ## Phase 2: Foundational
 
-- [ ] T002 Create `tools/repo_check/checks/song_backup_guard.cpp`: options `--worktree`, `--backup`, `--self-test`;
+- [X] T002 (built, g7-build7.log; governance.song_backup_guard_selftest passed after its temporary root lost the closed word, 3a00383219; g7-final-2.log) Create `tools/repo_check/checks/song_backup_guard.cpp`: options `--worktree`, `--backup`, `--self-test`;
   refusals (exit 2: `bad_args`, `holdout_path`, `missing_backup`, `overlap`, `malformed_index <rel>`); walk deciding on
   each folder's path before entering it (skip "holdout" in any case and `.git`); add `song-backup-guard` to
   `tests/governance/repo_structure/repo_check_subcommands.txt`.
 
 ## Phase 3: User Story 1 - stop when a song is not backed up (P1)
 
-- [ ] T003 [US1] In `song_backup_guard.cpp`: read each `songs/index.csv` (header `path,sha256,bytes`), check
+- [X] T003 [US1] (governance.song_backup_guard_selftest passed, 17 cases, g7-final-2.log) In `song_backup_guard.cpp`: read each `songs/index.csv` (header `path,sha256,bytes`), check
   `<backup>/<entry rel>/<path>` size then SHA-256 (a row path that contains "holdout" in any case or `..` is a
   `malformed_index`, never opened); print `MISSING <rel> absent` or `MISSING <rel> sha256 differs` for
   every problem, exit 1; self-test cases for absent, differing, several, malformed and holdout.
-- [ ] T004 [US1] Create `cmake/worktree_cleanup.cmake` (`-DWORKTREE`, `-DBACKUP`, `-DCHECK`): run the guard; on a
+- [X] T004 [US1] (repo_check.cleanup_requires_song_backup passed, g7-final-2.log) Create `cmake/worktree_cleanup.cmake` (`-DWORKTREE`, `-DBACKUP`, `-DCHECK`): run the guard; on a
   non-zero exit print its lines and fail with that exit, removing nothing; never pass `--force`.
 
 ## Phase 4: User Story 2 - proceed when all are backed up (P1)
 
-- [ ] T005 [US2] In `cmake/worktree_cleanup.cmake`: on guard exit 0 run `git worktree remove <WORKTREE>` from the main
+- [X] T005 [US2] (repo_check.cleanup_requires_song_backup passed, g7-final-2.log) In `cmake/worktree_cleanup.cmake`: on guard exit 0 run `git worktree remove <WORKTREE>` from the main
   checkout; a refusal by git is reported as `REFUSED remove_refused` exit 2; print the guard's OK line.
-- [ ] T006 [US2] Create `tests/repo_check/song_backup/song_backup.cmake`: in a temporary folder (removed at the end) a
+- [X] T006 [US2] (repo_check.cleanup_requires_song_backup passed, g7-final-2.log) Create `tests/repo_check/song_backup/song_backup.cmake`: in a temporary folder (removed at the end) a
   git repository (commits with `-c user.name=test -c user.email=test@invalid`, no global config read) with a worktree holding `out/experiments/E01/songs/index.csv` and 3 synthetic `.mid` files; cases: 1
   absent (exit 1, named, worktree byte-identical), 1 changed (sha256 differs), 2 problems (both named), all backed up
   (removed, "3 songs"), no index (removed, "0 songs"), uncommitted change (exit 2 `remove_refused`, worktree kept);
   the backup's file hashes identical before and after every case; prints `cleanup_requires_song_backup: OK`.
-- [ ] T007 Register in `tests/repo_check/CMakeLists.txt`: `add_test(NAME repo_check.cleanup_requires_song_backup COMMAND
+- [X] T007 (registered in tests/repo_check/batches/song-backup-guard.cmake; both tests ran, g7-final-2.log) Register in `tests/repo_check/CMakeLists.txt`: `add_test(NAME repo_check.cleanup_requires_song_backup COMMAND
   ${CMAKE_COMMAND} -DCHECK=$<TARGET_FILE:mg_repo_check> -DROOT=${PROJECT_SOURCE_DIR} -DWORK=... -P
   .../song_backup/song_backup.cmake)` with PASS_REGULAR_EXPRESSION "cleanup_requires_song_backup: OK", RUN_SERIAL TRUE,
   TIMEOUT 300; `mg_add_repo_check(NAME governance.song_backup_guard_selftest CHECK song-backup-guard ARGS --self-test
