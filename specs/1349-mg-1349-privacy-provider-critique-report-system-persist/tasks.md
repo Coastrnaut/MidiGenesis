@@ -35,8 +35,8 @@
 ## Phase 6: Polish
 
 - [X] T008 Register in tests/privacy_provider.cmake: `mg_test_program(mg_core_tests critic_schema_limit_check core_standalone/critic_schema_limit_check.cpp)` linked to mg_core, `add_test(NAME backlog.cap_0063.ac01_keep_critic_schema_within_provider_l COMMAND mg_core_tests critic_schema_limit_check)` with PASS_REGULAR_EXPRESSION "critic_schema_limit_check: OK" and TIMEOUT 300; a row in tests/governance/gate_core_step/core-step-dropped-tests.tsv only if the core filter drops it (done 2026-12-24: test #5037 registered and Passed with label tier_gate, test-partA-2.log)
-- [ ] T009 Confirm no send path changed (git diff of src/ai/provider/structured.cpp, src/ai/provider/toolloop.cpp, src/orchestration/prompt_kit.cpp, src/orchestration/durable_critique.cpp is empty); run `mg_repo_check test-honesty` (existing runner, no new driver) and the interface index check (`-DMODE=check`, 0 defects, nothing new)
-- [ ] T010 Build mg_core_tests through the build token, run the test regex above, fill plan Results in specs/1349-mg-1349-privacy-provider-critique-report-system-persist/plan.md, delete RESUME.md
+- [X] T009 (2026-12-24: empty diff of the four files from b30807fb8f; group-logs/g4/test-lists-2.log: governance.interface_index passed, governance.r6_test_honesty names no test of this feature) Confirm no send path changed (git diff of src/ai/provider/structured.cpp, src/ai/provider/toolloop.cpp, src/orchestration/prompt_kit.cpp, src/orchestration/durable_critique.cpp is empty); run `mg_repo_check test-honesty` (existing runner, no new driver) and the interface index check (`-DMODE=check`, 0 defects, nothing new)
+- [X] T010 (2026-12-24, build-4.log, test-all-1.log; Results in plan.md; no RESUME.md existed) Build mg_core_tests through the build token, run the test regex above, fill plan Results in specs/1349-mg-1349-privacy-provider-critique-report-system-persist/plan.md, delete RESUME.md
 
 ## Dependencies
 

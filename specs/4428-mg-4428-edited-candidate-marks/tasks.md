@@ -46,7 +46,7 @@ repository.
 
 - [X] T012 (2026-12-24, group-logs/g4/mg4428-t012-docs.log) One paragraph each in docs/cli/README.md and docs/guides/professional.md
 - [X] T013 (2026-12-24, all ten planted-4428-*.patch red against their tests, MidiGenesis-tmp/spec-handover/4428-plants-run-2026-12-24/: B01, B05-B13, B23) Planted faults as patches in MidiGenesis-tmp/spec-handover (planted-4428-*.patch), each run against its test: model not recorded; all changed notes the model's; the first edit's notes forgotten; approval without the model; an offline variant's child names a model; unknown shown as the model's; discarded children not read; malformed field accepted
-- [ ] T014 Tests of the changed areas and all list, guide and rule tests on the last commit
+- [X] T014 (2026-12-24: backlog.mg_4428.* passed at 5ae0ef074e, test-all-1.log, and no later commit touches this feature's code; list, guide and rule tests on e3f1de2194, test-lists-2.log) Tests of the changed areas and all list, guide and rule tests on the last commit
 
 ## Dependencies
 

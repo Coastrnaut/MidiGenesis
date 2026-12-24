@@ -46,9 +46,9 @@ batch gate's `gate.lock` is gone; one build for the branch (shared with MG-4154)
 ## Phase 7: Polish
 
 - [X] T014 Register album_versions_check (mg_core_tests, link mg_studio_cli mg_core) and cli.studio.album_versions_{bible,versions,check,old} in tests/core/CMakeLists.txt
-- [ ] T015 Update the help text of album stage (v3 fields and the sentence on song_version and bible_sha256) in src/cli/studio/studio_album_stage.cpp; regenerate the catalog pages with the MG-4154 T015 build
+- [X] T015 (2026-12-24: the help text is at studio_album_stage.cpp:146; the catalog renewed in e3f1de2194 and governance.r6_studio_catalog_docs passed, test-lists-2.log) Update the help text of album stage (v3 fields and the sentence on song_version and bible_sha256) in src/cli/studio/studio_album_stage.cpp; regenerate the catalog pages with the MG-4154 T015 build
 - [X] T016 Update MG-3823's test to the new version, in tests/cli/studio/reports/album_stage_command_check.cpp: the written record is version 3 (line 119 `read->version == 2`), and fullRecord() also gets addStageVersions so help and record agree field by field (helpDefect)
-- [ ] T017 After gate.lock is gone (also regenerate tests/resources/generated/reference/interfaces/interface-index.json with `cmake -DMODE=write -P tests/governance/interface_index/interface_index.cmake`): the shared build (MG-4154 T015), then `ctest -R "album_versions|album_stage|album_planned|catalog"` through the test pool; record results in specs/4117-mg-4117-album-stage-names-versions/quickstart.md
+- [X] T017 (2026-12-24, results in quickstart.md; evidence.r8_kit_ops_catalog not run here: its program is not built in the slot) After gate.lock is gone (also regenerate tests/resources/generated/reference/interfaces/interface-index.json with `cmake -DMODE=write -P tests/governance/interface_index/interface_index.cmake`): the shared build (MG-4154 T015), then `ctest -R "album_versions|album_stage|album_planned|catalog"` through the test pool; record results in specs/4117-mg-4117-album-stage-names-versions/quickstart.md
 
 ## Dependencies
 
