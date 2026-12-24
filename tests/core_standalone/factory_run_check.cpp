@@ -1020,6 +1020,32 @@ MG_TEST_MAIN(factory_run_check) {
         check(r.planted.sends == 1, "factory rerun sends it once");
     }
 
+    // --- MG-4619 FR-010: Claude Code reported no stop reason on any line and the song has no END OF SONG line: held as truncated;
+    // its twin with the end line is a reply as before. Planted fault P10: the rule dropped.
+    {
+        Runner r;
+        r.run = root / "no-stop";
+        const std::string cut = "SONG \"cut\"\nTEMPO 100\n", whole = "SONG \"whole\"\nTEMPO 100\nEND OF SONG\n";
+        r.planted.answer = [&](int n) {
+            const std::string& text = n == 1 ? cut : whole;
+            SendOutcome o = ok(text);
+            o.rawStream = R"({"type":"system","subtype":"init","session_id":"s","model":"claude-opus-5-5","tools":[],"mcp_servers":[],"plugins":[],"apiKeySource":"none"})" "\n" +
+                          R"({"type":"assistant","message":{"id":"m1","model":"claude-opus-5-5","content":[)" + Json(JsonObject{{"type", Json("text")}, {"text", Json(text)}}).dump() + "]}}\n" +
+                          R"({"type":"result","subtype":"success","is_error":false,"num_turns":1,"result":)" + Json(text).dump() + R"(,"usage":{"output_tokens":9}})" "\n";
+            return o;
+        };
+        RunOptions o;
+        o.jobs = 1;
+        auto res = r.go(arm, pool(2), o);
+        check(res.ok() && r.planted.sends == 2, "MG-4619: the run sends both cells");
+        const Json held = readJson(r.run / "cells" / "001" / "attempt-1" / "record.json");
+        check(held["class"].asString() == "truncated" && held["state"].asString() == "held" &&
+                  held["next_action"].asString() == "Claude Code did not report how the reply ended and the song has no END OF SONG line; read what came, then factory rerun --cell 1",
+              "MG-4619: no stop reported and no END OF SONG: held as truncated (" + held["class"].asString() + ", " + held["next_action"].asString() + ")");
+        const Json kept = readJson(r.run / "cells" / "002" / "attempt-1" / "record.json");
+        check(kept["class"].asString() == "ok" && kept["state"].asString() == "replied", "MG-4619: no stop reported with END OF SONG: a reply as before");
+    }
+
     // --- MG-3912, MG-3930: a file of a paid reply cannot be stored (a folder stands where the file must go)
     for (const std::string blocked : {"reply.txt", "joined.txt", "stream.jsonl"}) {
         Runner r;

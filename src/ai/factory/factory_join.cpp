@@ -928,6 +928,8 @@ StreamFacts streamFacts(std::string_view stream) {
             }
         } else if (type == "result" && !result) {
             result = true;
+            // MG-4619: neither the result line nor the last reply reported how the reply ended
+            f.stopReasonInferred = ev["stop_reason"].asString().empty() && (f.replies.empty() || f.replies.back().stopReason.empty());
             f.errorText = ev["result"].asString();
             if (ev["is_error"].asBool(false) && ev["stop_reason"].asString() == "refusal") {  // MG-4119
                 f.safetyStop = true;
