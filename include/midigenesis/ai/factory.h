@@ -300,6 +300,9 @@ public:
     // MG-4227: why this route may send nothing now (the studio's stored network mode), asked before every send and before
     // the usage reading of that send: the batch then pauses with this error and touches no further song. Default: never.
     virtual std::optional<Error> sendHold() const { return std::nullopt; }
+    // MG-4462: the login's stored usage hold (extra usage, an unreadable usage state), asked by the runner before each song
+    // when RunOptions::usageHold is unset; the Claude Code route asks it again right before its program starts. Default: none.
+    virtual std::optional<Error> usageHold() const { return std::nullopt; }
     // One sender per worker thread (providers are not shared between threads).
     virtual std::unique_ptr<RouteSender> makeSender() = 0;
 };
@@ -331,8 +334,8 @@ struct RunOptions {
     // MG-3929: a finished reply's own rate-limit event as the after-send reading (also written to the login's shared
     // reading), so no usage read follows each send; nullopt (no usable event) falls back to `usage`.
     std::function<std::optional<UsageReading>(const std::string& rawStream)> usageFromReply;
-    // MG-3929 amendment 001: with typed-in figures (no `usage`), a refusal here holds the run before the send (the
-    // login's stored extra-usage hold, or a state file that cannot be read). The command line never sets it.
+    // MG-3929 amendment 001, MG-4462: a refusal here holds the run before the send (the login's stored extra-usage hold, or a
+    // state file that cannot be read), with typed-in figures and with `usage` alike. Unset: the route's own hold (Route::usageHold).
     std::function<std::optional<Error>()> usageHold;
     // MG-3669: heartbeat interval in seconds (test seam) and the liveness used for the lock.
     int heartbeatSeconds = static_cast<int>(kHeartbeatSeconds);

@@ -2,12 +2,14 @@
 #   docs.mg_4465_quickstart_text   docs/guides/quickstart.md, "Compose and the file of your song", in both parts of the page
 #   docs.factory_usage_headroom_text  docs/cli/README.md, "Song factory: automatic usage readings (MG-3769)" (MG-4573)
 #   docs.factory_plan_argv_text    docs/cli/README.md, section "Song factory (MG-3656)" (MG-4574)
+#   docs.factory_hold_before_start_text  docs/cli/README.md, the extra-usage line of "automatic usage readings" (MG-4462)
 #   docs.mg_4535_keys_text         docs/cli/README.md (the studio keys import row) and the generated command catalog
 # Script mode: cmake -DSRC=<repo root> -DCHECK=<name> -P promise_texts.cmake
 cmake_minimum_required(VERSION 3.25)
 
 if(NOT CMAKE_SCRIPT_MODE_FILE)
-    foreach(_check IN ITEMS mg_4465_quickstart_text factory_usage_headroom_text mg_4535_keys_text factory_plan_argv_text)
+    foreach(_check IN ITEMS mg_4465_quickstart_text factory_usage_headroom_text mg_4535_keys_text factory_plan_argv_text
+                            factory_hold_before_start_text)
         add_test(NAME docs.${_check} COMMAND ${CMAKE_COMMAND} "-DSRC=${PROJECT_SOURCE_DIR}" "-DCHECK=${_check}" -P "${CMAKE_CURRENT_LIST_FILE}")
         set_tests_properties(docs.${_check} PROPERTIES LABELS docs TIMEOUT 60 PASS_REGULAR_EXPRESSION "promise_texts ${_check}: OK")
     endforeach()
@@ -56,6 +58,10 @@ elseif(CHECK STREQUAL "mg_4535_keys_text")
 elseif(CHECK STREQUAL "factory_plan_argv_text")
     expect("docs/cli/README.md" "The plan shows the command-line hash of every call" 1)
     expect("docs/cli/README.md" "A send with another command line is refused with `factory.argv_mismatch` (exit 4)" 1)
+elseif(CHECK STREQUAL "factory_hold_before_start_text")
+    expect("docs/cli/README.md" "usage hold (an extra-usage note or a usage state that cannot be read) is asked again right before each song starts" 1)
+    expect("docs/cli/README.md" "`--auto-usage` and with typed figures alike" 1)
+    expect("docs/cli/README.md" "an unreadable usage state pauses it" 1)
 else()
     message(FATAL_ERROR "unknown CHECK ${CHECK}")
 endif()

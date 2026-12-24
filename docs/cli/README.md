@@ -1029,7 +1029,11 @@ Without it a run ends when weekly usage is at 100% (`cli.usage.weekly_stop`) or 
   reached limit or no figures. A session limit's own reset time (`resets_at`) is waited for before the next reading; a new
   command that finds such a time in the records waits with `factory.session_limit`. In an
   interleave such a reply still ends the command; start it again with the same options, and it waits.
-- When a reading says that the login uses extra usage, the run stops (`cli.usage.extra_usage`, exit 5).
+- When a reading says that the login uses extra usage, the run stops (`cli.usage.extra_usage`, exit 5). The login's stored
+  usage hold (an extra-usage note or a usage state that cannot be read) is asked again right before each song starts, with
+  `--auto-usage` and with typed figures alike, after the check of the program: the song gets a refused attempt with the
+  hold's code and nothing is started. Extra usage stops the run (exit 5); an unreadable usage state pauses it
+  (`cli.usage.state_unreadable`, exit 4) (MG-4462, tested by `cli.factory_hold_before_start`).
 - When both figures are under their limits, the plan and the consent are checked again. A changed plan ends the run with
   `factory.plan_changed`, a consent that no longer holds with `consent.stale`; both exit 4 and nothing is sent. A consent
   holds for 24 hours: approve the same plan again with `factory consent` during a longer wait.

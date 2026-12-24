@@ -260,6 +260,8 @@ static Json continuationJson(const StreamFacts& f, const std::vector<std::string
 constexpr const char* kDeclinedNext = "write the brief differently in a new plan, or leave this song out";
 
 bool networkHolds(const std::string& code) { return code == "net.offline" || code == "net.local_only"; }
+// MG-4462: the codes of the login's stored usage hold (CliStudioRoute::storedUsageHold): extra usage stops, the rest pause.
+bool usageHoldCode(const std::string& code) { return code == "cli.usage.extra_usage" || code == kUsageStateUnreadableCode; }
 
 // MG-4116: the codes of qt::factoryProgramRefusal, the check of the Claude Code program before every song.
 static bool claudeCheckRefused(const std::string& code) {
@@ -300,6 +302,9 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
     // refusal, so the run stops with the songs that are left untouched.
     // MG-4574: the command line differs from the approved plan; nothing started, the person approves the plan again.
     if (f.code == "factory.argv_mismatch") return {"argv_mismatch", "refused", "pause", "read the plan and approve it again, " + again};
+    // MG-4462: the stored usage hold, at the runner's look before the song or the route's last look before the start: one mapping.
+    if (usageHoldCode(f.code))
+        return {"usage_hold", "refused", f.code == "cli.usage.extra_usage" ? "stop" : "pause", "wait until the usage hold ends, " + again};
     if (claudeCheckRefused(f.code))
         return {"other", "refused", "stop", "read the message (a new Claude Code version is a new plan), " + again};
     if (f.code == "cli.login") return {"spend", "refused", "stop", "log in to Claude Code again, " + again};
@@ -1070,6 +1075,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     std::string consentReceipt = "none";  // §3: consent.receipt_id = sha256 of the consent.json bytes the run checked
     if (auto c = platform::readLimited(run / "consent.json", std::size_t{1} << 20); c.ok()) consentReceipt = "consent:" + sha256Hex(c.value());
     Json budget(JsonObject{{"receipt_id", Json("none")}, {"usage_source", Json("none")}});
+    std::optional<Error> gateHold;  // MG-4462: the stored hold the gate found for the song it lets through (under m); refused unsent
     const std::int64_t limitHold = std::max(opt.holdUntil, sessionLimitUntil(run, now()));  // MG-4047
 
     // MG-4227: the route may send nothing now (Offline or "Local only" in the studio): the batch pauses by that name, never by a missing
@@ -1168,10 +1174,20 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             }
             if (!reading && routeHolds()) return kStop;  // MG-4227: Offline came while the usage was read
             auto u = checkUsage(reading, arm, now(), lastSend, seq);
-            if (!opt.usage && opt.usageHold) {  // MG-3929 amendment 001: typed figures never get past the stored hold
+            // MG-3929 amendment 001, MG-4462 FR-003, FR-007: typed figures and the usage report alike never get past the stored
+            // hold. A hold refuses this song before the program check: it gets an attempt with state refused and the hold's code,
+            // and the run stops (extra usage) or pauses (every other hold code) as at the route's last look.
+            {
                 std::optional<Error> hold;
-                try { hold = opt.usageHold(); } catch (...) { hold = Error{"factory.usage_unknown", "the usage hold could not be checked; nothing was sent"}; }
-                if (hold) u = {hold->code == "cli.usage.extra_usage" ? "stopped" : "paused", hold->code, hold->message, UsageReading{}};
+                try { hold = opt.usageHold ? opt.usageHold() : rt.usageHold(); } catch (...) {
+                    halt = "paused"; haltCode = "factory.usage_unknown"; haltMessage = "the usage hold could not be checked; nothing was sent";
+                    return kStop;
+                }
+                if (hold) {
+                    gateHold = std::move(hold);
+                    budget = Json(JsonObject{{"receipt_id", Json("none")}, {"usage_source", Json("none")}});
+                    return kGo;
+                }
             }
             // MG-4573 (spec US2 scenario 2): a figure at the limit before any estimate exists says so.
             const bool figureLimit = u.code == "cli.usage.weekly_stop" || u.code == "cli.usage.five_hour_pause";
@@ -1216,6 +1232,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             const Cell* cell = nullptr;
             int attempt = 0;
             std::int64_t started = 0;
+            std::optional<Error> heldBefore;  // MG-4462: refused by the stored hold at the gate; nothing is started
             Json rec;
             fs::path dir;
             bool waitQuiet = false;
@@ -1226,6 +1243,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 waitQuiet = g == kWait;
                 if (!waitQuiet) {
                 cell = work[next++];
+                heldBefore = std::exchange(gateHold, std::nullopt);
                 attempt = lastAttempt(run, cell->number) + 1;
                 dir = attemptDir(run, cell->number, attempt);
                 started = now();
@@ -1284,7 +1302,13 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             sender->plannedArgvSha256.clear();  // MG-4574: the route compares it with the command line before the start
             for (const auto& row : pin.value()["cells"].asArray())
                 if (row["number"].asInt() == cell->number && arm.route == "cli") sender->plannedArgvSha256 = row["argv_sha256"].asString();
-            SendOutcome out = sender->send(requestFor(arm, texts[cell->number], systems.count(cell->number) ? systems.at(cell->number) : std::string()), dir);
+            SendOutcome out;
+            if (heldBefore) {  // MG-4462: as the route's refusal before the start, with the same code and text
+                out.response.failure = makeFailure(FailureKind::PolicyRefused, heldBefore->code, heldBefore->message);
+                out.reachedModel = false;
+            } else {
+                out = sender->send(requestFor(arm, texts[cell->number], systems.count(cell->number) ? systems.at(cell->number) : std::string()), dir);
+            }
             const StreamFacts facts = out.facts ? *out.facts : streamFacts(out.rawStream);  // MG-3912
             JsonArray unsaved;  // MG-3930: the files that could not be stored, with their text
             const auto store = [&](const std::string& file, const std::string& bytes) {
@@ -1609,7 +1633,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             stopUnsavedNow();  // MG-4562 FR-007: every file of the reply is stored by now; before the after-send reading
             bool settled = true;
             std::optional<UsageReading> after;
-            if (rt.usesSubscriptionGuard()) {  // MG-3675 FR-004: settle the budget receipt with an after-send reading
+            // MG-3675 FR-004: settle the budget receipt with an after-send reading. MG-4462: a song held by the stored usage hold
+            // started nothing, so no reading follows it.
+            if (rt.usesSubscriptionGuard() && !usageHoldCode(resp.failure.code)) {
                 // MG-3929: the reply's own rate-limit event first (no usage read), else a reading as before.
                 // The Claude Code route writes the stream itself (stream.jsonl in the attempt folder) and leaves rawStream empty.
                 if (opt.usageFromReply) {
@@ -1657,6 +1683,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     if (halt.empty()) reachLimit(*after);  // MG-3910: this cell stays refused; the wait is for the others
                 } else if (canWait && more && loginLimit && !settled && !(after && after->neverAskAgain)) {
                     if (halt.empty()) figuresMissing(after);
+                } else if (usageHoldCode(code)) {  // MG-4462: the stored usage hold, at either look; nothing was started
+                    halt = code == "cli.usage.extra_usage" ? "stopped" : "paused"; haltCode = code;
+                    haltMessage = at + stays;
                 } else if (networkHolds(code)) {  // MG-4227, MG-4279
                     halt = "paused"; haltCode = code;
                     haltMessage = at + "; the batch is paused and no further song was touched; start it again to go on with the songs that "

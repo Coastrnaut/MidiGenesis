@@ -52,7 +52,7 @@ set(MG_GATE_RESERVED_DOCS "")
 
 # --- full: governance.* that test the process and experiment tools (exact names after "governance.") --------
 # MG-4465, MG-4573, MG-4535, MG-4574: page promise texts, CI docs only (their specs: "new CI docs test").
-set(MG_GATE_FULL_DOCS mg_4465_quickstart_text factory_usage_headroom_text mg_4535_keys_text factory_plan_argv_text)
+set(MG_GATE_FULL_DOCS mg_4465_quickstart_text factory_usage_headroom_text mg_4535_keys_text factory_plan_argv_text factory_hold_before_start_text)
 set(MG_GATE_FULL_GOVERNANCE
     build_token cmake_script_policy cmake_script_policy_selftest distribution gate_core_step_dropped_list
     gate_build_manifest gate_core_step_dropped_list_selftest gate_family_parity gate_pinned_script
