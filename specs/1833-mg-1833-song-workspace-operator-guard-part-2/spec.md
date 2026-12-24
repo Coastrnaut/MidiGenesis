@@ -38,6 +38,16 @@ Decided with documented defaults under the standing rule for autonomous work (no
   expected exits is a mismatch of kind `exit`.
 - Q: Where is the report written? → A: Only to the `--out` file the caller names; nothing in the run folder changes.
 
+### Session 2026-12-23
+
+- Q: Which acceptance scenario proves the `exit` mismatch that SC-002 counts? → A: The independent reader's repair
+  (reader aa4d, requirements.md R09): User Story 2 scenario 6 (a recorded exit not among the step's expected exits).
+- Q: Which choices did the implementation make where this spec was silent? → A: Reversible defaults of the build
+  agent: an empty wire log counts as missing (`not_checked`, never a pass); when the plan step has a `config`, a config
+  difference is reported as kind `argv`; an argv mismatch names the first differing index (for example `argv[4]`).
+  The wire-log field names `model_requested`, `model_served` and `effort` (research R1) wait for research's
+  confirmation against a real wire log.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A run that followed its plan passes (Priority: P1)
@@ -77,6 +87,8 @@ A run whose calls, models, effort or timeout drifted from the plan is marked `no
    and both model ids are named; the same for the requested model and for effort.
 5. **Given** a command line whose timeout differs from the registration (or has none), **When** checked, **Then** the
    step and both values are named.
+6. **Given** a recorded call whose exit is not among its plan step's expected exits, **When** checked, **Then** the
+   report names the step, the expected exits and the recorded exit (kind `exit`).
 
 ### Edge Cases
 
