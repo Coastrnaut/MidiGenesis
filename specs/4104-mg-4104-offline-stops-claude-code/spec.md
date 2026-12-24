@@ -112,7 +112,7 @@ chose.
 
 ## Assumptions
 
-- The Models panel's change signal is the one that already reaches ProjectHeaderBar and Provider Studio (MG-4071 uses it too).
+- The studio's other views already follow a change of the network mode in the Models panel (MG-4071); this feature uses the same notice.
 - Open point, MG-4110 network-mode-shown-as-it-works (lead, 2026-12-22): with nothing stored and Claude Code chosen the panel
   shows Offline although Claude Code still sends; what the panel shows then is MG-4110's. The send preview does not yet say
   that no network mode is chosen (it is not a one- or two-line change in the preview).
