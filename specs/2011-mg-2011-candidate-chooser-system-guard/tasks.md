@@ -15,21 +15,21 @@ description: "Task list for MG-2011 A rejected candidate cannot be promoted"
 
 ## Phase 1: Setup
 
-- [ ] T001 Create tests/core_standalone/rejected_promotion_check.cpp printing `rejected_promotion_check: OK`, modelled on the candidate_rejection_core_check driver (memory workspace, main with one note, one assistant candidate version on a draft branch authored `agent:<role>`)
-- [ ] T002 Register `backlog.cap_0436.ac01_refuse_promotion_disabled_rejected_o` in tests/candidate_decisions.cmake after `core.candidate_rejection_standalone` (mg_test_program mg_core_tests rejected_promotion_check, link mg_core, mg_apply_flags, PASS_REGULAR_EXPRESSION "rejected_promotion_check: OK", TIMEOUT 300)
+- [X] T001 (built, g7-build7.log; prints OK, g7-final-2.log) Create tests/core_standalone/rejected_promotion_check.cpp printing `rejected_promotion_check: OK`, modelled on the candidate_rejection_core_check driver (memory workspace, main with one note, one assistant candidate version on a draft branch authored `agent:<role>`)
+- [X] T002 (registered; ctest ran it and it passed, g7-final-2.log) Register `backlog.cap_0436.ac01_refuse_promotion_disabled_rejected_o` in tests/candidate_decisions.cmake after `core.candidate_rejection_standalone` (mg_test_program mg_core_tests rejected_promotion_check, link mg_core, mg_apply_flags, PASS_REGULAR_EXPRESSION "rejected_promotion_check: OK", TIMEOUT 300)
 
 ## Phase 2: Foundational
 
-- [ ] T003 Declare `Status refuseRejectedCandidate(StoreReader& reader, const RevisionId& candidate);` in include/midigenesis/workspace/storage_budget.h beside `currentlyRejectedCandidates` and define it in src/workspace/storage_budget.cpp over the same newest-record-wins fold; error `ws.promote.rejected`, message "version <id> was rejected; reinstate it before promoting it"
+- [X] T003 (built, g7-build7.log; code and message checked in the feature test, g7-final-2.log) Declare `Status refuseRejectedCandidate(StoreReader& reader, const RevisionId& candidate);` in include/midigenesis/workspace/storage_budget.h beside `currentlyRejectedCandidates` and define it in src/workspace/storage_budget.cpp over the same newest-record-wins fold; error `ws.promote.rejected`, message "version <id> was rejected; reinstate it before promoting it"
 
 ## Phase 3: User Story 1 - promotion of a rejected candidate refused (P1)
 
 **Goal**: no path promotes a rejected candidate. **Independent test**: the feature test.
 
-- [ ] T004 [US1] Leave `WorkspaceService::promoteCandidate` (keep as alternative) unchanged (MG-509 contract); add a one-line comment in src/workspace/service.cpp naming MG-2011 and why it is not guarded
-- [ ] T005 [US1] In src/workspace/service.cpp `WorkspaceService::prepare`, in the `req.mergeParents` loop, when `req.decision && req.decision->kind == DecisionKind::Promote`, call `refuseRejectedCandidate(rd, p)` after the existence check
-- [ ] T006 [US1] In src/workspace/candidate_promotion.cpp `verifyCandidate`, after the hash check, take `auto rd = service.store().read();` (WorkspaceStore::read returns `Result<std::unique_ptr<StoreReader>>`) and call `refuseRejectedCandidate(*rd.value(), snap->revision.id)`; `stagePromotion` inherits it
-- [ ] T007 [US1] Driver: reject the candidate with `orch::rejectCandidate`; then (a) `ws::stagePromotion` into main refused with `ws.promote.rejected`, (b) `orch::keepAsAlternative` still succeeds and main is unchanged (MG-509); record before/after main token, branch records and event count and assert equal; then F1-F3
+- [X] T004 [US1] (comment at service.cpp:1502; keep-as-alternative step passes in the feature test, g7-final-2.log) Leave `WorkspaceService::promoteCandidate` (keep as alternative) unchanged (MG-509 contract); add a one-line comment in src/workspace/service.cpp naming MG-2011 and why it is not guarded
+- [X] T005 [US1] (service.cpp:681; the feature test passed, g7-final-2.log) In src/workspace/service.cpp `WorkspaceService::prepare`, in the `req.mergeParents` loop, when `req.decision && req.decision->kind == DecisionKind::Promote`, call `refuseRejectedCandidate(rd, p)` after the existence check
+- [X] T006 [US1] (done in stagePromotion at candidate_promotion.cpp:65, not in verifyCandidate, which rejecting itself also calls; the feature test passed, g7-final-2.log) In src/workspace/candidate_promotion.cpp `verifyCandidate`, after the hash check, take `auto rd = service.store().read();` (WorkspaceStore::read returns `Result<std::unique_ptr<StoreReader>>`) and call `refuseRejectedCandidate(*rd.value(), snap->revision.id)`; `stagePromotion` inherits it
+- [X] T007 [US1] (backlog.cap_0436.ac01_refuse_promotion_disabled_rejected_o passed, g7-final-2.log) Driver: reject the candidate with `orch::rejectCandidate`; then (a) `ws::stagePromotion` into main refused with `ws.promote.rejected`, (b) `orch::keepAsAlternative` still succeeds and main is unchanged (MG-509); record before/after main token, branch records and event count and assert equal; then F1-F3
 
 ## Phase 4: Polish
 
