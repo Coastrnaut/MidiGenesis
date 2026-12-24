@@ -43,6 +43,14 @@ rule. `--help` may be given more than once. Only these options are repeatable, a
 - `midigenesis factory parity`: `--catalogue` starts a group, and `--status`, `--profile`, `--overrides`, `--reason-map`
   and `--prints` belong to the group they follow.
 
+## Importing a plan with no sections (MG-1830)
+
+`midigenesis_ws import PLAN.mgl --into DIR` refuses a plan that has no `SECTION` line (only its header lines), because it
+would make an empty song: it exits 5 with `ws.import.plan` and the sentence "the plan has no sections and was not imported
+(mgl.compile.no_sections): add at least one SECTION line". The refusal comes before anything else is read or written:
+an absent `DIR` is not created, an existing empty one stays empty and a `--journal` beside it is not read. Plans with
+sections import as before. Test: `backlog.cap_0326.ac01_refuse_header_only_plan`.
+
 ## Read-only song measures (MG-1647, MG-1648, MG-1649, MG-3831)
 
 Four studio commands describe a song's notes and change nothing (`--project DIR [--branch B]` or `--input SONG.mid`):

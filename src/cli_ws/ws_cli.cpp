@@ -1492,6 +1492,10 @@ int cmdImport(Ctx& c, const Args& a) {
                             !a.has("no-guard-pad-bass"));  // MG-1544: the notes of a plan are made here
         if (!r.ok()) return refuse(c, r.error());
         primary = std::move(r).take();
+        // MG-1830: a header-only plan would make an empty song silently; refused before the journal and the target are touched.
+        if (primary->planHasNoSections)
+            return refuse(c, Error{"ws.import.plan", "the plan has no sections and was not imported (mgl.compile.no_sections): add "
+                                                     "at least one SECTION line"});
     }
     if (a.has("journal")) {
         auto r = readLegacy(a.get("journal"), LegacyFormat::Journal, seed);

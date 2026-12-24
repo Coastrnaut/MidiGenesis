@@ -50,6 +50,7 @@ struct LegacyRead {
     std::vector<std::string> warnings;
     mgl::FamilyCounts familyCounts;  // MG-897: MGL plans only (zero otherwise)
     std::vector<gen::EngineSwap> engineSwaps;  // MG-4262: MGL plans only; `warnings` has a sentence about each
+    bool planHasNoSections = false;  // MG-1830: the plan compiled with mgl.compile.no_sections (MGL only); in memory only, never stored
 };
 
 // Errors: ws.import.format, ws.import.read (legacy reader error passed through), ws.import.plan (MGL errors, with the
