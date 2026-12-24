@@ -6,10 +6,14 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <memory>
 #include <sstream>
 #include <string>
 #include <vector>
+#ifndef _WIN32
+#include <sys/wait.h>
+#endif
 
 #include "../../core_standalone/private_canary.h"
 #include "midigenesis/core/fs.h"
@@ -202,8 +206,43 @@ int planFile(const fs::path& dir) {
     return 0;
 }
 
+// MG-4340: the built `midigenesis` program, run as a person runs it (exit code and standard error; standard output is dropped).
+struct Exe {
+    int code = -1;
+    std::string err;
+};
+std::string quoted(const std::string& s) {
+    std::string o = "\"";
+    for (char c : s) o += c == '"' ? std::string("\\\"") : std::string(1, c);
+    return o + "\"";
+}
+Exe runExe(const std::string& exe, const std::vector<std::string>& args, const fs::path& errFile) {
+    std::string cmd = quoted(exe);
+    for (const auto& a : args) cmd += " " + quoted(a);
+    cmd += " 2> " + quoted(mg::pathToUtf8(errFile));
+    Exe r;
+#ifdef _WIN32
+    FILE* p = _popen(("\"" + cmd + "\"").c_str(), "rb");
+#else
+    FILE* p = popen(cmd.c_str(), "r");
+#endif
+    if (!p) return r;
+    char buf[4096];
+    while (std::fread(buf, 1, sizeof buf, p) > 0) {}
+#ifdef _WIN32
+    r.code = _pclose(p);
+#else
+    const int status = pclose(p);
+    r.code = status == -1 ? -1 : WIFEXITED(status) ? WEXITSTATUS(status) : 128;
+#endif
+    std::ifstream in(errFile, std::ios::binary);
+    r.err.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+    return r;
+}
+
 // MG-4340: every file that a command writes from a marked song comes with a warning, and carries the marks where it can.
-int exported(const fs::path& dir) {
+// `exe` (optional): the built midigenesis program; `midigenesis export SONG.mgproj --out OUT.mid` warns too (src/cli/main.cpp main).
+int exported(const fs::path& dir, const std::string& exe) {
     for (const auto& s : states()) {
         Yard y(s.song);
         for (const char* name : {"song.mid", "song.mgproj", "song.json"}) {
@@ -216,6 +255,15 @@ int exported(const fs::path& dir) {
         }
         auto back = mg::loadProject(mg::pathToUtf8(dir / s.name / "song.mgproj"));
         CHECK(back.ok() && mg::hasPrivateMarks(back.value()));
+        if (!exe.empty()) {
+            const auto out = dir / s.name / "by-program.mid";
+            fs::remove(out);
+            const auto e = runExe(exe, {"export", mg::pathToUtf8(dir / s.name / "song.mgproj"), "--out", mg::pathToUtf8(out)}, dir / s.name / "by-program.err");
+            if (e.code != 0 || !fs::exists(out) || e.err.find("private_parts: song.mgproj") == std::string::npos)
+                std::fprintf(stderr, "midigenesis export (%s): exit %d, file %d, stderr: %s\n", s.name, e.code, fs::exists(out) ? 1 : 0, e.err.substr(0, 400).c_str());
+            CHECK(e.code == 0 && fs::exists(out));
+            CHECK(e.err.find("private_parts: song.mgproj") != std::string::npos);
+        }
         const auto looked = y.run({"studio", "snapshot", "--project", "p"});  // no file, no warning
         SAYS(looked.code == 0 && looked.out.find("private_parts: ") == std::string::npos, looked);
     }
@@ -223,6 +271,14 @@ int exported(const fs::path& dir) {
     fs::remove(dir / "open.mid");
     const auto r = y.run({"studio", "snapshot", "--project", "p", "--out", mg::pathToUtf8(dir / "open.mid")});
     SAYS(r.code == 0 && r.out.find("private_parts") == std::string::npos, r);
+    if (!exe.empty()) {  // an unmarked song: the program says nothing
+        const auto open = dir / "open.mgproj";
+        fs::remove(open);
+        const auto saved = y.run({"studio", "snapshot", "--project", "p", "--out", mg::pathToUtf8(open)});
+        SAYS(saved.code == 0 && fs::exists(open), saved);
+        const auto e = runExe(exe, {"export", mg::pathToUtf8(open), "--out", mg::pathToUtf8(dir / "open-by-program.mid")}, dir / "open-by-program.err");
+        CHECK(e.code == 0 && e.err.find("private_parts") == std::string::npos);
+    }
     return 0;
 }
 
@@ -231,14 +287,15 @@ int exported(const fs::path& dir) {
 MG_TEST_MAIN_ARGS(private_routes_cli_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "";
     if (argc < 3 || (which != "r8_critique" && which != "r9_plan_file" && which != "export")) {
-        std::fprintf(stderr, "usage: private_routes_cli_check r8_critique|r9_plan_file|export FOLDER\n");
+        std::fprintf(stderr, "usage: private_routes_cli_check r8_critique|r9_plan_file|export FOLDER [MIDIGENESIS]\n");
         return 2;
     }
     const fs::path dir = mg::pathFromUtf8(argv[2]);
     std::error_code ec;
     fs::remove_all(dir, ec);
     fs::create_directories(dir);
-    if (which == "r8_critique" ? critique(dir) : which == "export" ? exported(dir) : planFile(dir)) return 1;
+    const std::string exe = argc > 3 ? argv[3] : "";
+    if (which == "r8_critique" ? critique(dir) : which == "export" ? exported(dir, exe) : planFile(dir)) return 1;
     std::printf("private_routes_cli_check %s: OK\n", which.c_str());
     return 0;
 }
