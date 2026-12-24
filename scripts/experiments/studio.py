@@ -962,7 +962,8 @@ class api:
         return client.call("branch create", *words, **given(locals()))
 
     @staticmethod
-    def branch_diff(client, *words, branch: str = None, from_: str = None, to: str = None, **host) -> Result:
+    def branch_diff(client, *words, branch: str = None, from_: str = None, notes: bool = None, to: str = None,
+                    **host) -> Result:
         return client.call("branch diff", *words, **given(locals()))
 
     @staticmethod
@@ -1274,6 +1275,10 @@ class api:
                   level: str = None, out: str = None, overwrite: bool = None, song: str = None, song_id: str = None,
                   transform: str = None, **host) -> Result:
         return client.call("lab plant", *words, **given(locals()))
+
+    @staticmethod
+    def lab_propose_fuzz(client, *words, count: str = None, **host) -> Result:
+        return client.call("lab propose-fuzz", *words, **given(locals()))
 
     @staticmethod
     def lab_qd(client, *words, branch: str = None, compile_seed: str = None, evaluations: str = None,
