@@ -18,6 +18,7 @@
 #include "midigenesis/orchestration/candidate_rejection.h"
 #include "midigenesis/workspace/decided_drafts.h"
 #include "midigenesis/workspace/merge_action.h"
+#include "midigenesis/workspace/proposal_change.h"
 #include "midigenesis/workspace/stale_edit.h"
 #include "midigenesis/workspace/stale_parts.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -117,13 +118,21 @@ Result<ProposalRecord> findToDecide(Invocation& inv) {
 }
 
 // ---------------- list / show ----------------
+// MG-3014: the one report both list and show give: the record (its decision in `state`, as before) and, apart from it, what
+// the candidate changes against its base. Computed on read, never stored (the event payload stays proposalJson).
+Json proposalReport(Invocation& inv, const ProposalRecord& p) {
+    Json j = proposalJson(p);
+    j["change"] = ws::proposalChangeJson(ws::proposalChange(inv.service, p.baseRevision, p.id));
+    return j;
+}
+
 R cmdProposalsList(Invocation& inv) {
     auto all = listedProposals(inv);
     if (!all.ok()) return all.error();
     const std::string state = str(inv.params, "state");
     Json list = Json::array();
     for (const auto& p : all.value())
-        if (state.empty() || p.state == state) list.push(proposalJson(p));
+        if (state.empty() || p.state == state) list.push(proposalReport(inv, p));
     Json out = Json::object();
     out["count"] = Json(static_cast<std::uint64_t>(list.size()));
     out["proposals"] = list;
@@ -133,7 +142,7 @@ R cmdProposalsList(Invocation& inv) {
 R cmdProposalsShow(Invocation& inv) {
     auto p = findProposal(inv);
     if (!p.ok()) return p.error();
-    return proposalJson(p.value());
+    return proposalReport(inv, p.value());
 }
 
 // ---------------- check (MG-3050) ----------------
@@ -342,7 +351,8 @@ constexpr const char* kProposalItem =
         "candidate_branch": {"type": "string"}, "candidate_hash": {"type": "string"}, "tool": {"type": "string"},
         "state": {"type": "string", "enum": ["staged", "accepted", "rejected"]}, "at": {"type": "string"}, "reason": {"type": "string"},
         "accepted_revision": {"type": "string"}, "budget_session": {"type": "string"},
-        "provider_attempts": {"type": "array", "items": {"type": "string"}}}})J";
+        "provider_attempts": {"type": "array", "items": {"type": "string"}},
+        "change": {"type": "object", "description": "MG-3014 (list and show only): what the candidate changes against its base, apart from the decision: kind (notes, sound, both, other, nothing, unknown), base, notes, sound_tracks (track, fields), other, reason (unknown only)"}}})J";
 
 std::string closed(const std::string& props, const char* required = nullptr) {
     std::string s = R"J({"type": "object", "additionalProperties": false, )J";

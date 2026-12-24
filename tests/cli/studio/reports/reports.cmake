@@ -1,4 +1,4 @@
-# Song and album reports that check themselves (MG-2609, 2802, 2992, 3038, 3039, 3048, 3050, 3823, 3825, 3826, 3017). Included by tests/CMakeLists.txt. The studio commands run
+# Song and album reports that check themselves (MG-2609, 2802, 2992, 3014, 3038, 3039, 3048, 3050, 3823, 3825, 3826, 3017). Included by tests/CMakeLists.txt. The studio commands run
 # in the test process on songs in memory: offline, no provider, 0 USD.
 function(mg_reports_program name)
     mg_test_program(mg_core_tests ${name} "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/reports/${name}.cpp")
@@ -13,6 +13,7 @@ endfunction()
 mg_reports_program(song_plan_reports_check)
 mg_reports_program(song_lineage_check)
 mg_reports_program(stale_parts_check)
+mg_reports_program(proposal_change_check)  # MG-3014
 mg_reports_program(album_record_check)
 mg_reports_program(album_stage_command_check)
 mg_reports_program(album_slot_fields_check)
@@ -34,6 +35,9 @@ mg_reports_test(backlog.mg_3048.ac01_phrase_lineage song_lineage_check lineage)
 mg_reports_test(backlog.mg_3048.ac01_lineage_in_export song_lineage_check lineage_export "${CMAKE_CURRENT_BINARY_DIR}/song_lineage_export")
 mg_reports_test(backlog.mg_3048.ac02_history_closed song_lineage_check history)
 mg_reports_test(backlog.mg_3048.ac02_false_lineage_refused song_lineage_check lineage_false)
+mg_reports_test(backlog.mg_3014.ac01_decision_and_change_apart proposal_change_check pairs)
+mg_reports_test(backlog.mg_3014.ac02_planted_collapse_rejected proposal_change_check planted)
+mg_reports_test(backlog.mg_3014.ac03_surfaces_agree proposal_change_check surfaces)
 mg_reports_test(backlog.mg_3050.ac01_proposal_states stale_parts_check proposals)
 mg_reports_test(backlog.mg_3050.ac02_conflicting_stale_refused stale_parts_check accept)
 mg_reports_test(backlog.mg_3050.ac03_merge_flags_dependent_parts stale_parts_check merge_flags)
