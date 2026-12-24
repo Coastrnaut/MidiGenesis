@@ -6,10 +6,10 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs)
+- [ ] No implementation details (languages, frameworks, APIs) -> wrong, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv row 85): repaired with its sentence; open until a reader has seen the repair
 - [x] Focused on user value and business needs -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): :64-68: ordinary voice leading isn't called wrong, a really wrong note is.
 - [x] Written for non-technical stakeholders -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): US1 (:64-66) tells the held C over G in words; each class is defined in :124-138 with "step" and "strong" explained.
-- [ ] All mandatory sections completed
+- [ ] All mandatory sections completed -> wrong, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv row 89): repaired with its sentence; open until a reader has seen the repair
 
 ## Requirement Completeness
 
@@ -24,10 +24,10 @@
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
+- [ ] All functional requirements have clear acceptance criteria -> wrong, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv row 98): repaired with its sentence; open until a reader has seen the repair
 - [x] User scenarios cover primary flows -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): A held melody note, a wrong note, a returning note, a leap and step, a walking bass.
 - [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): after gate 2; evaluation.non_chord_class not in gate 1's log
-- [ ] No implementation details leak into specification
+- [ ] No implementation details leak into specification -> wrong, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv row 86): repaired with its sentence; open until a reader has seen the repair
 
 ## Notes
 
