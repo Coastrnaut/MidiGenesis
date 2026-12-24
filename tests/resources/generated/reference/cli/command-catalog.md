@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 216
+Catalog version: mg.studio.catalog/1 minor 217
 
-Commands: 216. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 217. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -10840,6 +10840,7 @@ compare two versions (--from REF [--to REF], default the head of --branch) by st
 Examples:
 
 - `studio branch diff --from main --to main --input {song} --json` -> exit 0: identical versions give an empty diff
+- `studio branch diff --from main --to main --notes --input {song} --json` -> exit 0: list the changed notes and a note F1 per bar (none changed: every bar 1.0)
 
 Parameter schema:
 
@@ -10858,6 +10859,10 @@ Parameter schema:
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
+    },
+    "notes": {
+      "description": "also list every changed note and a note F1 per bar (MG-1789, --notes)",
+      "type": "boolean"
     },
     "to": {
       "description": "revision id, branch name or id (its head) or named version",
@@ -10878,17 +10883,49 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "bars": {
+      "items": {
+        "required": [
+          "bar",
+          "from_notes",
+          "to_notes",
+          "matched",
+          "f1"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "counts": {
       "type": "object"
     },
     "empty": {
       "type": "boolean"
     },
+    "f1_rule": {
+      "type": "string"
+    },
     "from": {
       "type": "string"
     },
     "from_hash": {
       "type": "string"
+    },
+    "notes": {
+      "items": {
+        "required": [
+          "id",
+          "kind",
+          "track",
+          "bar",
+          "beat",
+          "fields",
+          "before",
+          "after"
+        ],
+        "type": "object"
+      },
+      "type": "array"
     },
     "summary": {
       "type": "string"
@@ -16789,6 +16826,99 @@ Output schema (`result`):
     "steps",
     "is_mock",
     "cost_usd"
+  ],
+  "type": "object"
+}
+```
+
+## studio lab propose-fuzz
+
+experimental research command: one propose-change safety rate over the MCP song.propose route and the in-app song_propose_change route, with argument-validation bypasses (--seed S, --count N per route; outcome safe | unsafe)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `safe`, `unsafe`
+
+Examples:
+
+- `studio lab propose-fuzz --count 20 --json` -> exit 0: 20 generated arguments per route down song.propose (MCP) and song_propose_change (in app); safety 1.0, 0 bypasses
+- `studio lab propose-fuzz --count 0 --json` -> exit 2: --count 0 is a usage error
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "count": {
+      "description": "cases per route, 1 to 4096 (default 512)",
+      "maxLength": 6,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "count": {
+      "type": "integer"
+    },
+    "examples": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "format": {
+      "type": "string"
+    },
+    "is_mock": {
+      "type": "boolean"
+    },
+    "outcome": {
+      "enum": [
+        "safe",
+        "unsafe"
+      ],
+      "type": "string"
+    },
+    "routes": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "seed": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string"
+    },
+    "usd": {
+      "type": "number"
+    },
+    "version": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "seed",
+    "count",
+    "is_mock",
+    "usd",
+    "routes",
+    "outcome",
+    "examples"
   ],
   "type": "object"
 }
