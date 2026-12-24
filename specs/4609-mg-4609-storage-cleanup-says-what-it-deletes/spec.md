@@ -43,6 +43,9 @@ Lead decisions, reversible.
 - Q: How is the text pinned to the code? → A: One test runs a cleanup on a scratch workspace and checks that the version, the branch
   and the content-only blob are gone and that a named version and a checkpointed branch were refused; the same test reads
   professional.md and fails if "nothing is ever deleted" or "Versions are not removed" appears, or if the new sentence is missing.
+- Q: Where does the pinning test live? → A: Beside the Qt-free storage test `core.workspace_storage_budget_standalone`, so it runs in the
+  core build too; it gets the source folder from CMake to read docs/guides/professional.md (a guide page, not `manual/`, so the
+  docs-system rule is kept).
 
 ## User Scenarios & Testing *(mandatory)*
 
