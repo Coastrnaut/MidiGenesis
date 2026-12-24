@@ -401,11 +401,11 @@ Status saveKeyRingLedger(const std::string& pathUtf8, const KeyRingLedger& l) {
 // ---------------- hard stop (chore C32) ----------------
 bool keyRingHardStopReached(std::string_view t) { return keyRingHardStopReached(t, kKeyRingHardStopUtc); }
 
-KeyRingGovernance keyRingGovernance(const KeyRingLedger& ledger, std::string_view utcNow) {
+KeyRingGovernance keyRingGovernanceFacts(const KeyRingLedger& ledger, std::string_view utcNow, std::string_view stopUtc, std::string_view stopText) {
     KeyRingGovernance g;
     g.empty = std::none_of(ledger.keys.begin(), ledger.keys.end(), [](const RingKey& k) { return !k.removed; });
-    g.stopped = keyRingHardStopReached(utcNow);
-    g.stopText = kKeyRingHardStopText;
+    g.stopped = keyRingHardStopReached(utcNow, stopUtc);
+    g.stopText = std::string(stopText);
     return g;
 }
 

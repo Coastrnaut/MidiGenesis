@@ -132,7 +132,7 @@ void KeysPanel::refresh() {
     const std::int64_t spent = led.combinedSpentMicros(), reserved = led.combinedReservedMicros();
     // Chore C32 (owner 2026-12-07): the combined cap counts the key ring only. MG-4535: the ring governs only the lanes that take
     // their keys from it; the studio's own sends use the Claude account key and the studio's budget, and a past stop is said as past.
-    const auto g = mg::ai::keyRingGovernance(led, now_().toUTC().toString(QStringLiteral("yyyy-MM-ddTHH:mm:ss.zzzZ")).toStdString());
+    const auto g = mg::ai::keyRingGovernanceFacts(led, now_().toUTC().toString(QStringLiteral("yyyy-MM-ddTHH:mm:ss.zzzZ")).toStdString());
     const QString stop = QString::fromStdString(g.stopText);
     const QString ring = g.empty ? tr("The key ring is empty and governs no sends.")
                                  : tr("Key ring (for the lanes that use it): combined cap %1, spent %2, reserved %3, remaining %4. Active key: %5. %6")

@@ -63,7 +63,9 @@ struct KeyRingGovernance {
     bool stopped = false;
     std::string stopText;  // the hard stop as a person reads it
 };
-KeyRingGovernance keyRingGovernance(const struct KeyRingLedger& ledger, std::string_view utcNow);
+// `stopUtc` and `stopText` default to the compiled hard stop (kKeyRingHardStopUtc, kKeyRingHardStopText).
+KeyRingGovernance keyRingGovernanceFacts(const struct KeyRingLedger& ledger, std::string_view utcNow,
+                                         std::string_view stopUtc = kKeyRingHardStopUtc, std::string_view stopText = kKeyRingHardStopText);
 
 // "12.345678 USD" (six decimals, never rounded up or down beyond the micro unit).
 std::string formatMicrosUsd(std::int64_t micros);
