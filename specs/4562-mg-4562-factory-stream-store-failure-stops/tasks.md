@@ -1,0 +1,35 @@
+# Tasks: A factory run whose stream cannot be stored sends nothing more (MG-4562)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/unsaved-stop-order.md, quickstart.md
+**Tests**: required; each red test is seen failing on today's late stop first.
+
+## Phase 1: Setup
+
+- [ ] T001 Add a test-only delay to the fake Claude program's planted usage report (tests/fixtures/claude_cli/ and the fake in mg_core_tests); no product option
+- [ ] T002 Register `cli.factory_unsaved_two_jobs` in tests/cli/CMakeLists.txt beside `cli.factory_auto_usage` (MG_WS_EXE, MG_FAKE_CLAUDE, offscreen, TIMEOUT 600)
+
+## Phase 2: User Story 1 - No paid send after a reply that could not be stored (P1)
+
+**Independent test**: two jobs, cell 1's stream blocked, a 5 s after-send read: 2 sends, cell 3 never started, exit 5.
+
+- [ ] T003 [US1] Red test in tests/core_standalone/factory_run_check.cpp: a planted route with `usesSubscriptionGuard()` true, jobs 2, cell 1 `streamUnsaved`, `opt.usage` for cell 1's after-send read held until cell 2's gate has asked; expects `factory.reply_unsaved`, exit 5, planted sends 2, no cells/003/attempt-1
+- [ ] T004 [US1] Red test tests/cli/factory/test_factory_unsaved_two_jobs.cpp over `midigenesis_ws factory run --auto-usage --jobs 2` with the fake program and the 5 s delay (T001); NOT case without the blocking folder: 4 sends; kill during the delay and run again: cell 1 held, not resent
+- [ ] T005 [US1] In src/ai/factory/factory_run.cpp right after the store (:1168) take the lock and apply MG-3930's rule (halt empty, paused or model_limit -> stopped, `factory.reply_unsaved`) for every unsaved file of the reply; keep the block at :1548-1551 as a guard
+- [ ] T006 [US1] Same test (T003): a weekly stop reached at the same time keeps its code (FR-005); the going cell 2 is stored with state replied (FR-003)
+
+## Phase 3: User Story 2 - The stop is said at once (P2)
+
+- [ ] T007 [US2] Write the `reply_unsaved` event in the same locked block as T005, before the after-send read; assert the order in tests/core_standalone/factory_run_check.cpp (event before the reading's end) and the printed line in tests/cli/factory/test_factory_unsaved_two_jobs.cpp
+
+## Phase 4: Polish
+
+- [ ] T008 Run the targeted tests and the existing MG-3930 cases of `core.factory_run` (one job unchanged except the event's place, FR-006), `cli.factory_auto_usage`, `cli.factory_cli_route`
+- [ ] T009 [P] The factory guide's sentence that a run stops when a file cannot be stored names `cli.factory_unsaved_two_jobs` in the promise list (A8); no new page text
+
+## Dependencies
+
+T001-T002, then the red tests T003-T004 before T005; T006 and T007 after T005.
+
+## Implementation strategy
+
+MVP: US1. Lands with part F (MG-4573, MG-4574, MG-4462) on one gate.
