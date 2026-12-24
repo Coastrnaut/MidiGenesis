@@ -22,3 +22,7 @@
 T001-T005 in one file in order; T006 last.
 
 Converge 2026-12-18: all tasks done; targeted tests passed in the slot (build/t3.log: 461 of 461, including this feature's tests).
+
+## Phase 4: Convergence
+
+- [ ] T007 Add a slot to tests/qt/test_real_validation_connect.cpp: `connect --share research --mock yes` with a key-ring ledger that has no usable key (no active label) ends non-zero, result.json records `keyring.no_usable_key`, requests 0, and no key file is read per FR-005 (missing)
