@@ -10,48 +10,48 @@
 
 ## Requirement Completeness
 
-- [x] CHK001 Is the full order of rejection reasons stated, including where patch-apply failure and the brief re-check sit? [Completeness, Spec §FR-009]
-- [x] CHK002 Are the exact rejection reason texts (or their stable prefixes) specified for collateral, new finding and prior obligation? [Completeness, Spec §US1-US3]
-- [x] CHK003 Are the valid ranges and the off value of every policy option documented? [Completeness, Spec §FR-008]
-- [x] CHK004 Is the content of the obligation list (finding key and resolving round, in round order) specified? [Completeness, Spec §FR-004]
-- [x] CHK005 Is the behaviour when no accepted round exists specified for the minimal candidate? [Completeness, Spec §US1 AS4]
+- [x] CHK001 Is the full order of rejection reasons stated, including where patch-apply failure and the brief re-check sit? [Completeness, Spec §FR-009] (reader ae11, 2026-12-23)
+- [x] CHK002 Are the exact rejection reason texts (or their stable prefixes) specified for collateral, new finding and prior obligation? [Completeness, Spec §US1-US3] (reader ae11, 2026-12-23)
+- [x] CHK003 Are the valid ranges and the off value of every policy option documented? [Completeness, Spec §FR-008] (reader ae11, 2026-12-23)
+- [x] CHK004 Is the content of the obligation list (finding key and resolving round, in round order) specified? [Completeness, Spec §FR-004] (reader ae11, 2026-12-23)
+- [x] CHK005 Is the behaviour when no accepted round exists specified for the minimal candidate? [Completeness, Spec §US1 AS4] (reader ae11, 2026-12-23)
 
 ## Requirement Clarity
 
-- [x] CHK006 Is "outside the finding" defined for bar findings and track findings alike? [Clarity, Spec §Clarifications]
-- [x] CHK007 Is finding identity defined without depending on severity? [Clarity, Spec §Clarifications]
-- [x] CHK008 Is "equals the final load" quantified with a tolerance? [Clarity, Spec §FR-002]
-- [x] CHK009 Is the Pareto direction (lower is better) and the comparable-objective set stated? [Clarity, Spec §FR-006]
-- [x] CHK010 Is "severity" tied to a named, bounded quantity (flag confidence 0..1)? [Clarity, Spec §Edge Cases]
+- [x] CHK006 Is "outside the finding" defined for bar findings and track findings alike? [Clarity, Spec §Clarifications] (reader ae11, 2026-12-23)
+- [x] CHK007 Is finding identity defined without depending on severity? [Clarity, Spec §Clarifications] (reader ae11, 2026-12-23)
+- [x] CHK008 Is "equals the final load" quantified with a tolerance? [Clarity, Spec §FR-002] (reader ae11, 2026-12-23)
+- [x] CHK009 Is the Pareto direction (lower is better) and the comparable-objective set stated? [Clarity, Spec §FR-006] (reader ae11, 2026-12-23)
+- [x] CHK010 Is "severity" tied to a named, bounded quantity (flag confidence 0..1)? [Clarity, Spec §Edge Cases] (reader ae11, 2026-12-23)
 
 ## Requirement Consistency
 
-- [x] CHK011 Do the reason order in Clarifications and FR-009 agree? [Consistency, Spec §FR-009]
-- [x] CHK012 Is "JSON fields only when the policy is on" consistent between Clarifications, FR-008 and FR-009? [Consistency]
-- [x] CHK013 Is the edge case "no common objective means non-dominated" consistent with FR-006? [Consistency, Spec §Edge Cases]
+- [x] CHK011 Do the reason order in Clarifications and FR-009 agree? [Consistency, Spec §FR-009] (reader ae11, 2026-12-23)
+- [x] CHK012 Is "JSON fields only when the policy is on" consistent between Clarifications, FR-008 and FR-009? [Consistency] (reader ae11, 2026-12-23)
+- [x] CHK013 Is the edge case "no common objective means non-dominated" consistent with FR-006? [Consistency, Spec §Edge Cases] (reader ae11, 2026-12-23)
 
 ## Acceptance Criteria Quality
 
-- [x] CHK014 Does each P1/P2 story name its test id (backlog.r8_106.acNN) and an independent test? [Measurability, Spec §US1-US4]
-- [x] CHK015 Are planted faults defined so each policy's removal is caught by its test? [Measurability, Spec §SC-002]
-- [x] CHK016 Is the byte-identical default measurable against a named existing test? [Measurability, Spec §SC-001, §SC-003]
+- [x] CHK014 Does each P1/P2 story name its test id (backlog.r8_106.acNN) and an independent test? [Measurability, Spec §US1-US4] (reader ae11, 2026-12-23)
+- [x] CHK015 Are planted faults defined so each policy's removal is caught by its test? [Measurability, Spec §SC-002] (reader ae11, 2026-12-23)
+- [x] CHK016 Is the byte-identical default measurable against a named existing test? [Measurability, Spec §SC-001, §SC-003] (reader ae11, 2026-12-23)
 
 ## Scenario and Edge Case Coverage
 
-- [x] CHK017 Are requirements stated for a round that both lowers the load and adds a severe finding? [Coverage, Spec §US2]
-- [x] CHK018 Is the new finding below the severity threshold covered? [Edge Case, Spec §US2 AS2]
-- [x] CHK019 Are added, removed and modified notes all counted as collateral? [Edge Case, Spec §Edge Cases]
+- [x] CHK017 Are requirements stated for a round that both lowers the load and adds a severe finding? [Coverage, Spec §US2] (reader ae11, 2026-12-23)
+- [x] CHK018 Is the new finding below the severity threshold covered? [Edge Case, Spec §US2 AS2] (reader ae11, 2026-12-23)
+- [x] CHK019 Are added, removed and modified notes all counted as collateral? [Edge Case, Spec §Edge Cases] (reader ae11, 2026-12-23)
 
 ## Non-Functional Requirements
 
-- [x] CHK020 Is determinism independent of provider commentary stated as a requirement with a test? [Non-Functional, Spec §FR-005, §US3 AS3]
-- [x] CHK021 Are the Qt-free, offline, 0 USD constraints stated? [Non-Functional, Spec §FR-008, §SC-003]
-- [x] CHK022 Is the rule that no metric, CHART input or stored request changes stated? [Non-Functional, Spec §FR-008]
+- [x] CHK020 Is determinism independent of provider commentary stated as a requirement with a test? [Non-Functional, Spec §FR-005, §US3 AS3] (reader ae11, 2026-12-23)
+- [x] CHK021 Are the Qt-free, offline, 0 USD constraints stated? [Non-Functional, Spec §FR-008, §SC-003] (reader ae11, 2026-12-23)
+- [x] CHK022 Is the rule that no metric, CHART input or stored request changes stated? [Non-Functional, Spec §FR-008] (reader ae11, 2026-12-23)
 
 ## Dependencies and Assumptions
 
-- [x] CHK023 Is the split of AC-4 recorded with its reason? [Assumption, Spec §Assumptions]
-- [x] CHK024 Is the dependency on the passed MG-219 loop and MG-674 re-check named? [Dependency, Spec §Input]
+- [x] CHK023 Is the split of AC-4 recorded with its reason? [Assumption, Spec §Assumptions] (reader ae11, 2026-12-23)
+- [x] CHK024 Is the dependency on the passed MG-219 loop and MG-674 re-check named? [Dependency, Spec §Input] (reader ae11, 2026-12-23)
 
 ## Notes
 

@@ -34,6 +34,12 @@ Autonomous run (owner's standing rule: routine reversible choices take the recom
 - Q: Is "absent" a value of an optional parameter in the pairwise design too? → A: Yes; it is one more value of that
   parameter in both the product and the design.
 
+### Session 2026-12-23
+
+Answers are the independent reader's repair sentences (reader ae11, 2026-12-23).
+
+- Q: Is the limit for a stepped range 128 steps or 128 values? → A: 128 values: a wider integer or real with a declared step and at most 128 values on that step gives every value on the step (FR-001).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each offered tool's declared domain is enumerated by the table (Priority: P1)
@@ -120,7 +126,7 @@ screen that keeps only the first collision is caught.
 
 - **FR-001**: The system MUST derive each parameter's domain from the tool's schema as a role is offered it, by the
   section 9 table: boolean or enum -> every value; integer range of width <= 128 -> every value; wider integer or real
-  with a declared step and at most 128 steps -> every step value; otherwise min, max, default, 16 evenly spaced and 16
+  with a declared step and at most 128 values on that step -> every value on the step; otherwise min, max, default, 16 evenly spaced and 16
   seeded points; seed -> 32 declared plus 32 disjoint control seeds.
 - **FR-002**: Each domain MUST state whether it is exhaustive; a parameter of an uncovered kind MUST be reported as not
   covered.
