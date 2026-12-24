@@ -14,6 +14,8 @@
 - Decision: X8 census as a CMake script like X1 (standard CMake only, portable). Presets progressive_trance,
   synthwave, ambient; seeds 1-3; any preset that has no lead role is replaced by the next preset that has one
   (recorded in the driver header).
+- Decision: exp and pow stay direct calls in MG-1246 (outside the acceptance names sin, cos, log and sqrt) and are a
+  follow-up. Rationale: the acceptance names only those four; converting more would widen the census for no claim.
 
 ## Engines changed and why Windows output should stay the same
 

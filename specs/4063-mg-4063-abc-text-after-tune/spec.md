@@ -20,6 +20,10 @@ tune adds ten notes (its letters a to g) and the only sign is "decoration(s) lef
 - Q: Which lines count as empty? → A: A line with nothing but spaces or tabs. A line that holds only a `%` comment or is a
   `%%` formatting line is not empty and does not end the tune (recommended: the standard counts a comment as a line).
 
+### Session 2026-12-23
+
+- Q: What exact text does the import report print for lines after the tune? → A: (reader acac, import.md CHK006/CHK008) mgl.import.left_out: <n> line(s) of text after the tune left out, first in line <L>; the spec and contracts/abc-tune-end.md now say the same.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Notes after a tune's end are never imported (Priority: P1)
@@ -84,8 +88,8 @@ second `X:` and nothing is written.
   nothing after it is read as notes, rests, bar lines, decorations or fields. A tune that ends before any music is refused
   as a tune without notes, with the line of the empty line.
 - **FR-002**: Each non-empty line after the end of the tune, other than comment or formatting lines and other than `X:`,
-  MUST be left out and counted; the import report MUST say "<n> line(s) of text after the tune left out" with the number of
-  the first such line.
+  MUST be left out and counted; the report MUST print `mgl.import.left_out: <n> line(s) of text after the tune left out,
+  first in line <L>`.
 - **FR-003**: An `X:` line after the end of the tune MUST be refused as a second tune, with its line, as today; nothing is
   written.
 - **FR-004**: A line that is empty only because it is a comment (`% ...`) MUST NOT end the tune.

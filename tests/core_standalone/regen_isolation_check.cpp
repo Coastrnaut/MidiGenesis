@@ -113,7 +113,7 @@ int renameMode() {
     // Two tracks in one request, only the bass renamed: both tracks keep their fresh notes.
     const Composition both = regen(c, {bass, drums}, 7), bothRenamed = regen(renamed(c, bass, "Low end"), {bass, drums}, 7);
     CHECK(freshNotes(both, bass) == freshNotes(bothRenamed, bass) && freshNotes(both, drums) == freshNotes(bothRenamed, drums));
-    std::printf("rename: 4 of 4 rename cases and the two-track request give identical notes (%zu fresh bass notes)\n", first.size());
+    std::printf("rename: 5 of 5 rename cases give identical notes (%zu fresh bass notes)\n", first.size());
     std::printf("regen_isolation_check: OK rename\n");
     return 0;
 }
