@@ -108233,14 +108233,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-11T01:41:44+00:00",
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-24T23:31:19+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Allocated from the engineering allocation draft alloc-eng.md (steer.md 844e3741f + a6314cbee) for the owner, PM session 18:48 EST: 'both research and engineering needs to put all these features on the ledger'. Priority P2. Kind: new. Predecessors as drafted: MG-1029, MG-1030",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Lead correction under the owner's standing rule of 2026-12-06: the gate-3 note \"built and gated at 8d6b3e0d23\" was wrong; an outside converge (conv-r, decision 450) found no code and no registered test for this id at 8d6b3e0d23. Not built; back in the build ready queue."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -117442,7 +117443,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-24T23:31:19+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -117451,7 +117452,8 @@
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0035 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Full review: fix_ac (codex-pcps-full-review:36)",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G014 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-1 (5a67d3aee9), merged with integ/specs-only. The feature stays open: nothing is built.",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Lead correction under the owner's standing rule of 2026-12-06: the gate-3 note \"built and gated at 8d6b3e0d23\" was wrong; an outside converge (conv-r, decision 450) found no code and no registered test for this id at 8d6b3e0d23. Not built; back in the build ready queue."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -155377,7 +155379,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-24T23:31:19+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -155387,7 +155389,8 @@
         "[on MG-123] full review 2026-12-12: full review r8_covered R-IDEA-6154 (codex-handoff-2-review:58): partial; residual allocated as a new id: Install attribution policy and GUI smoke are distinct witnesses. ZIP contents and unmapped-failure path not jointly established",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G118 (studio window and piano roll) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "no code at fc642405e1 (gate 2): outside converge 2026-12-24 found nothing built; back to building (decision 446)",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Lead correction under the owner's standing rule of 2026-12-06: the gate-3 note \"built and gated at 8d6b3e0d23\" was wrong; an outside converge (conv-r, decision 450) found no code and no registered test for this id at 8d6b3e0d23. Not built; back in the build ready queue."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -161018,7 +161021,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-24T23:31:19+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -161028,7 +161031,8 @@
         "[on MG-385] full review 2026-12-12: full review covered RR03-0010 (full-review-a:53): delivered; covered by MG-385 tests/gui/test_studio_merge.cpp:47 via tests/qt/CMakeLists.txt:313; core check via tests/workspace_alternatives.cmake:46",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G118 (studio window and piano roll) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "no code at fc642405e1 (gate 2): outside converge 2026-12-24 found nothing built; back to building (decision 446)",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Lead correction under the owner's standing rule of 2026-12-06: the gate-3 note \"built and gated at 8d6b3e0d23\" was wrong; an outside converge (conv-r, decision 450) found no code and no registered test for this id at 8d6b3e0d23. Not built; back in the build ready queue."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -161713,7 +161717,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-24T23:31:19+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -161723,7 +161727,8 @@
         "[on MG-425] full review 2026-12-12: full review covered RR03-0020 (full-review-a:60): partial; residual allocated as a new id: live chord-lane edit triggering guide update in the roll || full review covered CX014-0083 (a-review-l2:109): delivered; covered by MG-425 tests/core_standalone/pianoroll_guides_check.cpp",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G117 (studio window and piano roll) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "no code at fc642405e1 (gate 2): outside converge 2026-12-24 found nothing built; back to building (decision 446)",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Lead correction under the owner's standing rule of 2026-12-06: the gate-3 note \"built and gated at 8d6b3e0d23\" was wrong; an outside converge (conv-r, decision 450) found no code and no registered test for this id at 8d6b3e0d23. Not built; back in the build ready queue."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -161872,7 +161877,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-24T23:31:19+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -161881,7 +161886,8 @@
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-228 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-431 (pass). Full review: AC-1 not_covered",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G117 (studio window and piano roll) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "no code at fc642405e1 (gate 2): outside converge 2026-12-24 found nothing built; back to building (decision 446)",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Lead correction under the owner's standing rule of 2026-12-06: the gate-3 note \"built and gated at 8d6b3e0d23\" was wrong; an outside converge (conv-r, decision 450) found no code and no registered test for this id at 8d6b3e0d23. Not built; back in the build ready queue."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -163693,7 +163699,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-24T23:31:19+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -163702,7 +163708,8 @@
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-271 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-499 (pass). Full review: not_covered (r8-full-review-2:8)",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G118 (studio window and piano roll) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "no code at fc642405e1 (gate 2): outside converge 2026-12-24 found nothing built; back to building (decision 446)",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Lead correction under the owner's standing rule of 2026-12-06: the gate-3 note \"built and gated at 8d6b3e0d23\" was wrong; an outside converge (conv-r, decision 450) found no code and no registered test for this id at 8d6b3e0d23. Not built; back in the build ready queue."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -164332,7 +164339,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-24T23:31:19+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -164342,7 +164349,8 @@
         "[on MG-538] full review 2026-12-12: full review covered CX014-0039 (a-review-l2:95): partial; residual allocated as a new id: localized keyboard; physical layout usability (e.g. non-US layouts) not covered; usability of listed keys on a localized keyboard layout (e.g. AZERTY/QWERTZ)",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G117 (studio window and piano roll) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "no code at fc642405e1 (gate 2): outside converge 2026-12-24 found nothing built; back to building (decision 446)",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Lead correction under the owner's standing rule of 2026-12-06: the gate-3 note \"built and gated at 8d6b3e0d23\" was wrong; an outside converge (conv-r, decision 450) found no code and no registered test for this id at 8d6b3e0d23. Not built; back in the build ready queue."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -164364,7 +164372,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-24T23:31:19+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -164373,7 +164381,8 @@
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-287 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-540 (pass). Full review: not_covered (r8-full-review-2:24)",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G115 (studio window and piano roll) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "no code at fc642405e1 (gate 2): outside converge 2026-12-24 found nothing built; back to building (decision 446)",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Lead correction under the owner's standing rule of 2026-12-06: the gate-3 note \"built and gated at 8d6b3e0d23\" was wrong; an outside converge (conv-r, decision 450) found no code and no registered test for this id at 8d6b3e0d23. Not built; back in the build ready queue."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -165407,7 +165416,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-24T23:31:19+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -165417,7 +165426,8 @@
         "[on MG-596] full review 2026-12-12: full review r8_covered R-IDEA-6221 (r8-full-review-2:282): partial; residual allocated as a new id: saved or reset layouts per page and level; Panels tab listing every panel (MG-597); saved or reset layouts per page and level not asserted; Panels tab is MG-597 || full review research_a R-IDEA-6231 (research-a-review-10:25): partial; residual allocated as a new id: region locks, arrangement templates, AI overlay and compare/timeline docks are named; candidate browser/diff, A/B and loop audition, metric compare, annotations, preferences, ranking and revision requests are covered only by the generic every-catalogued-panel-resolves rule, not named",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G115 (studio window and piano roll) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "no code at fc642405e1 (gate 2): outside converge 2026-12-24 found nothing built; back to building (decision 446)",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Lead correction under the owner's standing rule of 2026-12-06: the gate-3 note \"built and gated at 8d6b3e0d23\" was wrong; an outside converge (conv-r, decision 450) found no code and no registered test for this id at 8d6b3e0d23. Not built; back in the build ready queue."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -165439,7 +165449,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-24T23:31:19+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -165449,7 +165459,8 @@
         "[on MG-599] full review 2026-12-12: full review r8_covered NA-0830 (codex-handoff-2-review:123): partial; residual allocated as a new id: Registry explicitly assigns Jobs Never. Presence of an empty-state rule is insufficient to prove actual guidance. || full review r8_covered NA-0831 (codex-handoff-2-review:124): partial; residual allocated as a new id: Direct implementation handles zero rows with reason/action; all-panels registry assertion does not check rendered empty library",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G116 (studio window and piano roll) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "no code at fc642405e1 (gate 2): outside converge 2026-12-24 found nothing built; back to building (decision 446)",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Lead correction under the owner's standing rule of 2026-12-06: the gate-3 note \"built and gated at 8d6b3e0d23\" was wrong; an outside converge (conv-r, decision 450) found no code and no registered test for this id at 8d6b3e0d23. Not built; back in the build ready queue."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -165499,7 +165510,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-24T23:31:19+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -165510,7 +165521,8 @@
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G117 (studio window and piano roll) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge on fc642405e1, 2026-12-24: 9 gaps (report-01.tsv); records after its gaps are closed",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Lead correction under the owner's standing rule of 2026-12-06: the gate-3 note \"built and gated at 8d6b3e0d23\" was wrong; an outside converge (conv-r, decision 450) found no code and no registered test for this id at 8d6b3e0d23. Not built; back in the build ready queue."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -172898,7 +172910,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-24T23:31:19+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -172909,7 +172921,8 @@
         "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: AC-2 and AC-4 (move the macOS CI Qt pin to an AGL-free release) are allocated as MG-3891, blocked under owner decision 324 (a new download) until the owner chooses the Qt version; amend this record's acceptance before it is recorded",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge clean on fc642405e1 (batch 01, 2026-12-24); records from gate 3 once its boxes are judged",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Lead correction: acceptance AC-2 and AC-4 moved to MG-3891; this id's acceptance is AC-1 and AC-3 only (research CONV-04)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -180337,7 +180350,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-24T23:31:19+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -180346,7 +180359,8 @@
         "full review bundle: pending_amend CX011-0030",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G116 (studio window and piano roll) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "no code at fc642405e1 (gate 2): outside converge 2026-12-24 found nothing built; back to building (decision 446)",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Lead correction under the owner's standing rule of 2026-12-06: the gate-3 note \"built and gated at 8d6b3e0d23\" was wrong; an outside converge (conv-r, decision 450) found no code and no registered test for this id at 8d6b3e0d23. Not built; back in the build ready queue."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -181051,7 +181065,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-24T23:31:19+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -181060,7 +181074,8 @@
         "full review bundle: pending_amend CX014-0194",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G115 (studio window and piano roll) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "no code at fc642405e1 (gate 2): outside converge 2026-12-24 found nothing built; back to building (decision 446)",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Lead correction under the owner's standing rule of 2026-12-06: the gate-3 note \"built and gated at 8d6b3e0d23\" was wrong; an outside converge (conv-r, decision 450) found no code and no registered test for this id at 8d6b3e0d23. Not built; back in the build ready queue."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -181652,7 +181667,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-24T23:31:19+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -181661,7 +181676,8 @@
         "full review bundle: pending_amend CX016-0251",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G116 (studio window and piano roll) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "no code at fc642405e1 (gate 2): outside converge 2026-12-24 found nothing built; back to building (decision 446)",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Lead correction under the owner's standing rule of 2026-12-06: the gate-3 note \"built and gated at 8d6b3e0d23\" was wrong; an outside converge (conv-r, decision 450) found no code and no registered test for this id at 8d6b3e0d23. Not built; back in the build ready queue."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -181737,7 +181753,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-24T23:31:19+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -181746,7 +181762,8 @@
         "full review bundle: pending_amend codex-wave-019:74",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G116 (studio window and piano roll) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "no code at fc642405e1 (gate 2): outside converge 2026-12-24 found nothing built; back to building (decision 446)",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Lead correction under the owner's standing rule of 2026-12-06: the gate-3 note \"built and gated at 8d6b3e0d23\" was wrong; an outside converge (conv-r, decision 450) found no code and no registered test for this id at 8d6b3e0d23. Not built; back in the build ready queue."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -194808,13 +194825,46 @@
       "spec_path": "specs/3437-mg-3437-smf-diff-target-scope",
       "scope": "src/cli smf diff",
       "acceptance": "AC-1: smf diff --target TRACK:BARS reports the number of note changes outside the edited bars. | AC-2: 0 on a scoped edit fixture; greater than 0 on a planted out-of-scope change",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "8d6b3e0d23a2a492a2c3dd382337f9784de6e164",
       "started_utc": "2026-12-18T14:56:54+00:00",
-      "updated_utc": "2026-12-24T17:24:24+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-24T23:31:19+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/configure.log",
+          "log_sha256": "1961ea20975fd14e0bff28b4c96f803ae9dc0288f8f171c947b85d47a4138687",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(cli\\.mg_3437\\.smf_diff_target|cli\\.r6_studio_help_json|cli\\.r7_smf|core\\.mgl_cell_isolation|governance\\.r6_studio_catalog_docs)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/build-release.log",
+          "log_sha256": "09d77d494838b87fc505c11efb21b7b247106dd9da7537f7cdb1c969ee825a20",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(cli\\.mg_3437\\.smf_diff_target|cli\\.r6_studio_help_json|cli\\.r7_smf|core\\.mgl_cell_isolation|governance\\.r6_studio_catalog_docs)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/test-product.log",
+          "log_sha256": "77660765332b1aecaac0925e079896b78050aa0571256b82c692a939098e8e40",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(cli\\.mg_3437\\.smf_diff_target|cli\\.r6_studio_help_json|cli\\.r7_smf|core\\.mgl_cell_isolation|governance\\.r6_studio_catalog_docs)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261224T145510Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -194822,7 +194872,8 @@
         "Lead note 2026-12-23: its finished code was forgotten on a branch: feat/mg-3437-3462-cli-messages (f77eb68ffd). All its tasks are done and its targeted tests were green on 18 December.",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge clean on fc642405e1 (batch 01, 2026-12-24); records from gate 3 once its boxes are judged",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Outside converge on 8d6b3e0d23 (research CONV-05, conv-r/outcome-05.tsv): CONVERGED; 0 open checklist and task boxes (judge A); recorded pass from gate 3 20261224T145510Z."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -194842,14 +194893,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-24T23:31:19+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "research ask RP-336 (manual reading, unverified)",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Outside converge CONV-05 says converged, but converge-1378 found the shipped MGL schema fails checkProviderSchema with 140 problems; held until the two are reconciled."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -216899,13 +216951,46 @@
       "spec_path": "specs/3843-mg-3843-specialist-requests-role-label",
       "scope": "The form, melody, bass, rhythm and orchestrator specialists send provider requests with an empty MG-833 role label. Fill the label so records and summaries can name the role",
       "acceptance": "AC-1: each specialist's mock request carries its role label; records and the role summary find the request by label; a planted empty label is caught",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "8d6b3e0d23a2a492a2c3dd382337f9784de6e164",
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-24T23:31:19+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/configure.log",
+          "log_sha256": "1961ea20975fd14e0bff28b4c96f803ae9dc0288f8f171c947b85d47a4138687",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(core\\.mg3843_specialist_role_label|core\\.r6_role_request_journalled|core\\.role_run_report)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/build-release.log",
+          "log_sha256": "09d77d494838b87fc505c11efb21b7b247106dd9da7537f7cdb1c969ee825a20",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(core\\.mg3843_specialist_role_label|core\\.r6_role_request_journalled|core\\.role_run_report)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/test-product.log",
+          "log_sha256": "77660765332b1aecaac0925e079896b78050aa0571256b82c692a939098e8e40",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(core\\.mg3843_specialist_role_label|core\\.r6_role_request_journalled|core\\.role_run_report)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261224T145510Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -216913,7 +216998,8 @@
         "Lead note 2026-12-23: its finished code was forgotten on a branch: feat/g-theme-findings (03901461ef). Done and green on 22 December. The changed metric report must be recorded again on Linux and macOS, so merge it alone, after the big gate.",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge clean on fc642405e1 (batch 04, 2026-12-24); records from gate 3 once its boxes are judged",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Outside converge on 8d6b3e0d23 (research CONV-05, conv-r/outcome-05.tsv): CONVERGED; 0 open checklist and task boxes (judge A); recorded pass from gate 3 20261224T145510Z."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -219797,13 +219883,46 @@
       "spec_path": "specs/3926-mg-3926-studio-factory-effort-refusal",
       "scope": "src/gui/factory_ask_view.cpp and src/gui/studio_shell.cpp build the factory CLI route without checking the arm's effort against the CLI's --help; they now refuse before any send with factory.cli_effort_unavailable and the factory's wording when the arm names an effort and the help could not be read, does not list --effort or does not list the level; one shared function serves the factory host and both views (no copy); an arm without effort and a listed level behave as before",
       "acceptance": "AC-1: planted help without --effort, without the level, empty or failing: the ask view and the run page refuse with factory.cli_effort_unavailable and the factory's wording, zero sends | AC-2: a listed level is sent with --effort once | AC-3: an arm without effort is never refused | AC-4: the factory host and the views call the same function",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "8d6b3e0d23a2a492a2c3dd382337f9784de6e164",
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-24T23:31:19+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/configure.log",
+          "log_sha256": "1961ea20975fd14e0bff28b4c96f803ae9dc0288f8f171c947b85d47a4138687",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(cli\\.factory_cli_effort)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/build-release.log",
+          "log_sha256": "09d77d494838b87fc505c11efb21b7b247106dd9da7537f7cdb1c969ee825a20",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(cli\\.factory_cli_effort)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/test-product.log",
+          "log_sha256": "77660765332b1aecaac0925e079896b78050aa0571256b82c692a939098e8e40",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(cli\\.factory_cli_effort)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261224T145510Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -219811,7 +219930,8 @@
         "Lead note 2026-12-23: its code was forgotten on a branch: feat/reproduce-and-studio-effort (9687433dd3). Code and tests are written, never built; the last commit holds a local compile workaround in a window test, take it out. Merge after round2/factory-2.",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge clean on fc642405e1 (batch 03, 2026-12-24); records from gate 3 once its boxes are judged",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Outside converge on 8d6b3e0d23 (research CONV-05, conv-r/outcome-05.tsv): CONVERGED; 0 open checklist and task boxes (judge A); recorded pass from gate 3 20261224T145510Z."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -241133,7 +241253,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-24T17:30:02+00:00",
+  "updated_utc": "2026-12-24T23:31:43+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
