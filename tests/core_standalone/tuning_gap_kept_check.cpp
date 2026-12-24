@@ -22,6 +22,10 @@ namespace {
 using namespace mg;
 using Bytes = std::vector<std::uint8_t>;
 
+// MG-3916 SC-003: sha256 of the V3 file of the test song with its tuning record removed (recorded from this test's
+// first run on integ/rolling 8d6b3e0d23; the bytes before MG-3916 are pinned by tuning_table_check's same_bytes corpus).
+constexpr const char* kPlainSongSha256 = "552658fa1fa4cb1a7f4a49ab87f5900809c1f006e944f39e63eb10d3523e78a1";
+
 midi::SongTuning tuning() {
     midi::SongTuning t;
     t.name = "planted";
@@ -183,7 +187,12 @@ MG_TEST_MAIN(tuning_gap_kept_check) {
     Composition plain = kept;
     plain.metadata.erase(midi::kTuningMetadata);
     midi::SmfExportReport plainReport;
-    CHECK(!hasKeyTuning(midi::writeSmf(midi::compositionToSmf(plain, midi::SmfExportVersion::V3, &plainReport))) && plainReport.tuningGaps.empty());
+    const Bytes plainBytes = midi::writeSmf(midi::compositionToSmf(plain, midi::SmfExportVersion::V3, &plainReport));
+    CHECK(!hasKeyTuning(plainBytes) && plainReport.tuningGaps.empty());
+    // SC-003: the song without tuning exports byte-identically; its file hash is recorded here.
+    const std::string plainHash = sha256Hex(std::string(plainBytes.begin(), plainBytes.end()));
+    std::printf("song without tuning: %zu bytes, sha256 %s\n", plainBytes.size(), plainHash.c_str());
+    CHECK(plainHash == kPlainSongSha256);
     Composition roomy = kept;
     roomy.tracks.resize(3);
     midi::SmfExportReport roomyReport;
