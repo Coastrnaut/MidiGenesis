@@ -1,19 +1,15 @@
 # MGChart: a translation layer between a language model and MIDI, and an audit of the score that steered its edit loop
 
-**Status: working draft, unfrozen (owner decision 224, 2026-12-17).** Scope is the three-column claims table
-(research-r7-d-v2.md §1.3, sha256 585a8c84…, owner decision 211). Nothing here is a result of record. Every number that
-comes from the CHART scorer and is not yet settled carries "[after parity]": it becomes citable only after research's
-parity proof on a gated E1 build (decisions 180, 182, 203); E1 passed its gate on 2026-12-18, and that proof has not been run yet. Every number from the parity run over the 400
-(parity400b) comes from a prototype build and was repeated on a gated build on 2026-12-23 with the same result (section 2.2). The works cited in section 8 were checked against the cached texts
+**Status: working draft, unfrozen (2026-12-17).** The scope is a table of claims in three columns: defensible today, waiting for a gated
+build, and waiting for new experiments. Nothing here is a result of record. A *gated* build is one that passed the project's test gate; a *prototype* build did not go
+through it. Every number that comes from the CHART scorer and is not yet settled carries "[after parity]": it becomes citable only after research's
+parity proof on a gated build that holds the guard E1 (section 4.5). That build passed its gate on 2026-12-18, and the proof has not been run yet. Every number from the parity run over the 400 songs
+comes from a prototype build and was repeated on a gated build on 2026-12-23 with the same result (section 2.2). Decision numbers, feature ids, file hashes, builds and session names stand in Appendix D, by section. The works cited in section 8 were checked against the cached texts
 in docs/lab/pdf. All 44 cited works have an entry in bibliography.bib and stand in the reference list at the end; the four data sources of section 4.8 were not read as texts. Many cited works are
 preprints, and none has been checked against its version of record.
 
-**How to read the comments.** Each claim carries an HTML comment naming its claims-table row and its source file.
-Row ids: CT-A1..A9 are the "Defensible today" column, rows 1-9; CT-B1..B9 the "Needs gated parity (or a gated build)"
-column; CT-C1..C9 the "Needs new experiments" column; CT-N is the "Never claimed" line under the table.
-
-**Venue.** The sources name an audit-first ISMIR systems/evaluation paper with a reproducibility appendix as research's
-recommendation (research-r8-assessment.md, Part A §36, OD-A). The owner has not decided the venue or the byline. Venue
+**Venue.** Research recommends an audit-first ISMIR systems/evaluation paper with a reproducibility appendix.
+The venue and the byline are not decided. Venue
 dates, AI-use policy and prior-publication rules are unchecked.
 
 **Scope line (applies to every result table).** Two first-pass dialects (funk, industrial); optimisation on funk only;
@@ -73,17 +69,17 @@ This paper studies both questions on one system. MidiGenesis is a translation la
 the model reads and writes MGChart, and MidiGenesis checks, expands, exports and reads back. Around that layer we ran an
 agent loop with CPU-heavy metric tools, steered by a symbolic score called CHART. The material has two parts. One is a
 historical cohort of 400 songs (200 funk, 200 industrial) whose first drafts one model, claude-opus-5-5, wrote through a
-song factory harness. The other is a growing ledger of registered edit steps on the funk titles (786 steps at the
-snapshot of section 5.2; 991 at the verdict count of section 4.6).
+song factory harness. The other is a growing ledger of registered edit steps on the funk titles; its size is given with
+each count (sections 2.3, 4.6 and 5.2).
 <!-- CT-A2, CT-A9; src: research-factory-howitworks.md; reframe-mgchart-study2.md §49; step counts: steps.tsv snapshot
 f1ecb3c2 (786, research-r/r5codex/answers.md) and verdicts.tsv count (991, research-r8-assessment.md Part C §2).
 Consistency fix: "several hundred" replaced; the ledger grows, so each count names its snapshot. -->
 
-**Claims.** The primary claim has two halves (owner decision 185):
+**Claims.** The primary claim has two halves:
 
 1. **Translation fidelity.** The layer is designed to report what it cannot play. The legacy dialect, CHART 1,
-   with its first checker, did not: 1,763 of 3,376 control lines in 235 of 386 first-reply
-   charts left nothing in the delivered MIDI (section 5.3), and nothing reported them (today's checker warns about such lines). A claim of no silent loss for
+   with its first checker, did not: more than half of the control lines tested in first-reply charts left nothing in the
+   delivered MIDI (section 5.3), and nothing reported them (today's checker warns about such lines). A claim of no silent loss for
    the current dialect is not made: silent cases are known (section 2.2), and the claim needs a per-occurrence directive trace and data on the revised dialect.
    <!-- CT-A1, CT-A3; CT-B/C rows for the open parts: CT-C1, CT-C2; src: research-r7-d-v2.md §1.1 A5 correction -->
 2. **Metric audit.** CHART v1 rewards at least two mechanical edits (velocity pinning and octave moves) under a
@@ -91,11 +87,10 @@ Consistency fix: "several hundred" replaced; the ledger grows, so each count nam
    score rewards and how its guards evolved, not whether the songs got better.
    <!-- CT-B6 (R7), CT-A4 (guard history); src: research-r/r7/report.md; revoked.tsv a69dfd52 -->
 
-**Secondary result.** Eight funk titles reached the score threshold of 90 under the rule set of record. We report them
-stamped, flagged and labelled. Each had its lead or hook replaced (0 of 97 mapped hook occurrences survive), and each
-fails the later lead-entropy guard E1. All eight are kept by an explicit grandfathering list (owner decision 184). Two
-later steps, 017-s011 and 124-s004, cross the threshold prospectively under E1. They are provisional, they also replace
-the hook, and they are reported as "8 grandfathered + 2 prospective", never merged into one count (section 4.7). In the official reading, with the velocity term held at the value of the title's reference chart O, none of them reaches 90.
+**Secondary result.** Eight funk titles passed the score threshold of 90 under the rules in force at the time (section 4.5).
+Each had its lead or hook replaced, each fails the later lead-entropy guard E1, and all are kept by an explicit list of
+exceptions. Later crossings under E1 are provisional, and the two reported with the eight also replace the hook; they are never added to the
+eight (section 4.7). In the official reading, with the velocity term held at the value of the title's reference chart O, none of them reaches 90.
 <!-- CT-B2 (attainment, after parity), CT-A8 (0/97), CT-B8 (grandfathering by id, S84/S85); src: reframe §49;
 research-r8-assessment.md Part B R8-1; 8 + 2 rule: reframe-mgchart-study2.md "Two prospective crossings" and
 research-handoff-check.md §2 item 1 -->
@@ -131,14 +126,14 @@ matched item by item); research-handoff-check.md §2 item 12 -->
 **Terms used throughout.** A *chart* is one MGChart text. A *title* is one song id (funk-001..200, industrial-001..200).
 A *step* is one registered edit in the step ledger; steps are nested in titles. *O* is the reference chart of a funk
 title against which steps are scored (defined in section 3.5). *Strict pass* is the credit verdict at CHART above 90
-under the rule stamp in force. CHART 1, 2 and 3 are dialects of the language; CHART v1 and v2 are scores, and two different scores are called v2 (sections 2.4 and 4.8). Counts always name their unit, and a count from a growing file names the file hash and
-cut-off.
+under the set of rules in force. CHART 1, 2 and 3 are dialects of the language; CHART v1 and v2 are scores, and two different scores are called v2 (sections 2.4 and 4.8). Counts always name their unit, and a count from a growing file names its
+cut-off; the file hashes are in Appendix D.
 
 ## 2. The system: MGChart and the translation layer
 
 ### 2.1 MGChart
 
-Unless a build is named, this section describes main at 86b04d6225 (2026-12-22). MGChart is a plain-text chart language for multi-track songs. A chart has a header, named pattern definitions, sections
+Unless another build is named, this section describes the program's main branch as of 2026-12-22. MGChart is a plain-text chart language for multi-track songs. A chart has a header, named pattern definitions, sections
 that place patterns in bars, and control lines. The header declares tempo, metre, key, swing and the sound set (TEMPO,
 METRE, KEY, SWING, SOUND; an older industrial form uses PART). Lanes are named instrument chairs (27 in the funk
 dialect). A pattern (`PAT`) holds the notes of one lane, or of the whole drum kit, for a span of bars; it can be copied (`PAT b = a`), given its own
@@ -157,38 +152,46 @@ failures measured in section 5. It has not been tested on model-written first re
 
 ### 2.2 The translation layer
 
-The layer turns a chart into MIDI and back, and it is meant to say where the two disagree. Its parts, each an
-engineering feature with its own id:
+The layer turns a chart into MIDI and back, and it is meant to say where the two disagree. Its parts:
 
-- **Reader and checker.** The reader parses a chart into checked statements with line and byte spans (MG-3570). The
+- **Reader and checker.** The reader parses a chart into checked statements with line and byte spans. The
   checker (`studio chart check`; its rule sets are named mgchart-check/n) reports diagnostics with their place, where they have one; its first rule set, mgchart-check/1, is the one used to count the
   historical cohort.
-- **Expansion and export.** The expander turns statements into note and controller events (MG-3571, a C++ port of the
+- **Expansion and export.** The expander turns statements into note and controller events (a C++ port of the
   harness builder that made the historical MIDI), and `midi-export` writes standard MIDI files.
 - **Independent readback.** A separate decoder that shares no code with the writer reads exported MIDI and produces a
-  canonical hash (MG-3572).
+  canonical hash.
 - **Editing.** `chart-extract` and `chart-write` take one lane of one section out as note records and put it back; a
-  writer turns integer note records into chart text (MG-3605), and an exact event delta records what an edit changed
-  (MG-3595).
+  writer turns integer note records into chart text, and an exact event delta records what an edit changed.
 - **Diagnostics for loss.** The program warns about control lines outside their pattern or bar, loudness values
-  that are not carried or stand on a line of rests, ramps past the end (CHART 1 and 2) and ignored short marks (MG-3620).
+  that are not carried or stand on a line of rests, ramps past the end (CHART 1 and 2) and ignored short marks.
 
 <!-- CT-A1; src: research-r8-assessment.md Part B R8-3 ("MG-3570, 3571, 3572, 3574, 3595, 3599 and 3605 are pass on
 main"; MG-3620 in_progress, PARTIAL); reframe-mgchart-study2.md §49 (MG-3571/3572 port wording) -->
 
 The design rule is that a directive either takes effect in the export or is reported. We state this as a design
-property, not a guarantee, and today it does not hold everywhere. Known cases without a message: a note moved out of the MIDI range is left out, of two hits on one pitch at almost the same moment one is left out, a bend of more than two half steps is cut to two, a layer is skipped where its lane already plays, a control in a pattern bar that no placement plays is dropped, `over` leaves the old bends in place, a derived lane copies notes but not bends, and swing moves notes but not bends (each shown with a made-up chart, the last three in `research-review-audit/format-texts-against-reader.md`; of the first five, in 700 later songs only the skipped layer occurred, in 5 songs and 8 sections, `research-review-audit/silent-cases-count.md`; the two hits on one pitch were not counted). Two pieces needed to show the rule per directive are not ready. One is a trace
-for every directive when a chart is rendered: the program can write, for each exported note, the line that placed it (MG-3677), but nothing for control lines or for lines that produced no note. The other is an independent oracle that decides
+property, not a guarantee, and today it does not hold everywhere. Cases without a message are known, each shown with a made-up chart:
+
+- a note moved out of the MIDI range is left out;
+- of two hits on one pitch at almost the same moment one is left out;
+- a bend of more than two half steps is cut to two;
+- a layer is skipped where its lane already plays;
+- a control in a pattern bar that no placement plays is dropped;
+- `over` leaves the old bends in place;
+- a derived lane copies notes but not bends;
+- swing moves notes but not bends.
+
+Of the first five, in 700 later songs only the skipped layer occurred, in 5 songs and 8 sections; the two hits on one pitch were not counted. Two pieces needed to show the rule per directive are not ready. One is a trace
+for every directive when a chart is rendered: the program can write, for each exported note, the line that placed it, but nothing for control lines or for lines that produced no note. The other is an independent oracle that decides
 "applied", "reported" or "silently lost" from the exported bytes; it is built but not frozen (section 5.4).
 <!-- CT-A1 ("designed to report what it cannot play"); CT-C1 (placed-versus-emitted needs the oracle); src:
 research-r7-d-v2.md §1.1 A5; research-r8-assessment.md Part B R8-2 -->
 
 Two facts about the layer's history bound what this paper can say. First, the historical 400 were not made by this
 layer. The harness's own Python builder made their MIDI at generation time, and no MidiGenesis binary ran. The product
-port (MG-3571) was checked against the delivered songs later (MG-3572). Second, the layer has been checked against the
-delivered 400 as a whole, on a prototype build. The parity run over the 400 (MG-3666 amendment 002, prototype d94d66ce6; the report itself names the earlier commit 79f420d9c,
-report parity400b/parity-400.json, sha256 7853e87f…) was rerun after a counting fix; its log names both
-commits. On 2026-12-23 it was repeated on the gated build 5a4c65af3e with the same song versions: all 400 rows are equal, and all 400 generated MIDI files have the same bytes (`research-review-audit/parity-400-gated.md`):
+port was checked against the delivered songs later. Second, the layer has been checked against the
+delivered 400 as a whole, on a prototype build. This parity run was done again after a counting fix, and
+on 2026-12-23 it was repeated on a gated build with the same song versions: all 400 rows are equal, and all 400 generated MIDI files have the same bytes:
 - Funk: 199 agree and 1 differs (073, which today's judge holds); all 400 songs were delivered ones, so "agree" means only that today's judge does not hold them. MIDI is equal on 200 of 200, apart from the credit text.
 - Industrial: 193 agree and 7 are held by today's judge. MIDI is equal on 17, and 182 have equal notes with a different
   conductor track. Industrial 067 was not built: today's chart check refuses its chart, so the port made no MIDI. It is
@@ -207,10 +210,9 @@ d94d66ce6, binary ab39eba3…, file 7853e87f…, body 0b5a3d58…); research-han
 On the funk titles, a loop of agents and offline tools revised charts. An agent proposed an explicit edit to a lane or
 section. Tools carried it out through `chart-extract`/`chart-write`, exported MIDI and scored the result with the
 product's `suggest` command. They then registered the step, with its parent, hashes and term values, in an append-only
-step ledger. The loop is CPU-heavy by design: scoring a variant needs no model call. Each registered step records its
-parent, hashes and term values, which is meant to allow replay; a replay of the whole ledger on a gated build is planned
-and has not been run (section 7). A registration script (stepreg) applies the guards in force at the time and
-flags candidates; an acceptance script (accept.py) gives the strict verdict against the rule stamp, using audibility
+step ledger. The loop is CPU-heavy by design: scoring a variant needs no model call. The record of each step is meant to allow replay; a replay of the whole ledger on a gated build is planned
+and has not been run (section 7). A registration script applies the guards in force at the time and
+flags candidates; an acceptance script gives the strict verdict against the rule set in force (its "stamp"), using audibility
 receipts where a guard needs them.
 <!-- CT-A1 (design); CT-A7 (writer field); src: research-r/r7/report.md §1 (suggest call, guards);
 reframe-mgchart-study2.md §12, §49 (stepreg, accept.py, receipts); research-r8-assessment.md Part C §2 (ledger files) -->
@@ -228,8 +230,8 @@ in the ablations of section 4 are timing (metre, syncopation, microtiming), velo
 of lanes by register) and line (stepwise motion and recurrence); other terms include motif and scale terms. In the
 funk weights the known terms of a chart without a `CHORDS` block carry 13 weight units, and five chord and form terms
 are unknown on such charts. A step is a strict pass when its CHART v1 is above 90 and it passes
-every guard in the stamp. CHART v1 is the attainment basis; CHART v2 is a diagnostic with no threshold (owner decision
-205). CHART v2 (frozen definition 8b625170) measures role and velocity against O: role is the mean over O's lane pairs
+every guard in the stamp. CHART v1 is the attainment basis; CHART v2 is a diagnostic with no threshold.
+CHART v2, whose definition is frozen, measures role and velocity against O: role is the mean over O's lane pairs
 of the smaller of the candidate's and O's distance, and velocity is intersected with O's bands. On those two terms v2
 cannot exceed O.
 <!-- CT-A5 (v2 bound derivation and decision 205); src: reframe-mgchart-study2.md §45 (families T, V, R, L; weights 13),
@@ -254,10 +256,10 @@ scripts outside the app. For each song:
 1. **Brief.** A brief row gave tempo, metre, tuning or swing, scale, groove family, front lanes, riff grid, hook seed,
    form, a surprise and an ending. Funk briefs 005-200 came from a script with a fixed seed (2701) over a spread table,
    and 001-004 were hand-written pilots. Industrial briefs 01-08 were written by Claude Code agents, the authors of
-   09-14 were not found, and 015-200 came from one agent following the PM session's spread rules.
+   09-14 were not found, and 015-200 came from one agent following spread rules set by the coordinating agent session.
 2. **Prompt.** A template filled the brief, a format guide for the dialect, an example chart, and generated text
    listing the lanes, scale notes and the metre counting rule. A fixed system text went with each call. We derived what
-   each song was actually sent from the sent copy archived with its reply, not from the files on disk (Table 2a).
+   each song was actually sent from the sent copy archived with its reply, not from the files on disk (Table D2 gives the hashes).
    - **Funk:** one guide, template, system text and example for all 200.
    - **Industrial 015-200 (186 songs):** one dated guide, template, system text and example. The example sent was an
      older file; the current industrial example file was never sent.
@@ -272,19 +274,10 @@ scripts outside the app. For each song:
      hidden content; 09 also keeps the frame text of its unkept template.
    - Sent prompts match their prompt files except industrial 009, whose file was edited after sending; its sent copy is
      the one archived with the reply.
-
-   **Table 2a. Sent prompt components (sha256 prefixes; guide pins compared in send form, the pin minus its final LF).**
-
-   | Songs | Guide sent | Template | System | Example | Twist |
-   |---|---|---|---|---|---|
-   | Funk 001-200 | pin funk-used-001-200 (send form 750ac411) | fadea27c | 557edda8 | af453660 | none |
-   | Industrial 015-200 | pin industrial-1212, 0af58319 (send form 663b0b87) | c1c4fd74 | 1ee6769d | 1957246d | 70 songs |
-   | Industrial 01-14, except 09 | none: 68140447 (unpinned) | 4fe1581d | 1ee6769d | 1957246d | none |
-   | Industrial 09 | none: 2f8b42ab (unpinned) | not kept | 1ee6769d | ef42ac07 (not kept) | none |
 3. **Model call.** One headless `claude -p` call per song on the owner's subscription, model claude-opus-5-5 at high
    effort, with a fixed system prompt, no tools and no MCP, isolation flags, and an empty working folder. The model wrote
    the whole chart as text in one reply. The run refused to start if any API key was set.
-4. **Post-processing.** A harness script (factory.py) made no model call. It took the reply (or a hand-written repair),
+4. **Post-processing.** A harness script made no model call. It took the reply (or a hand-written repair),
    built MIDI with the harness's Python builder, measured it with a numbers-only judge (ranges, ghost gaps, stuck notes,
    flat loudness and similar), held failures with a reason, and delivered the rest. There was no checker feedback to
    the model; a held song waited for a hand repair.
@@ -307,8 +300,8 @@ The 14 early industrial songs and the 70 twist songs are separate strata. Any in
 from the 116 plain songs of 015-200.
 <!-- CT-A9; src: research-handoff-check.md actions 16, 19, 21 (twist stratum); eng-twist-flags.md counts. 116 = 186 - 70. -->
 
-**Operators.** The industrial factory was run by the PM session. The funk factory was run by an agent of the lead
-session on 2026-12-13, 20:26-23:04 EST, per the run logs on disk. Session names are process identifiers, not authors.
+**Operators.** Each of the two factories was run by an agent session, the funk factory
+on 2026-12-13, 20:26-23:04 EST, per the run logs on disk.
 <!-- CT-A9; src: reframe-mgchart-study2.md §49 disclosure items; research-r8-assessment.md Part C §7 (executor
 conflict resolved to disk evidence) -->
 
@@ -316,14 +309,14 @@ conflict resolved to disk evidence) -->
 
 A single "first-pass rate" hides several different things: re-calls, two-turn replies that a script joined, and hand
 repairs. We therefore count only under named predicates. The checker is mgchart-check/1, run through `studio chart
-check-corpus` on a prototype build (997b3248f), not a gated build.
+check-corpus` on a prototype build, not a gated build.
 
 **Table 1. First-reply counts by predicate (population: the 400 delivered ids).**
 
 | Predicate | Input | Test | Count |
 |---|---|---|---|
-| P-382 | archived reply text (reply.txt) | accepted by mgchart-check/1 | 382/400 |
-| P-384 | delivered effective source (source.txt, after joins and repairs) | accepted by mgchart-check/1 | 384/400 |
+| P-382 | archived reply text | accepted by mgchart-check/1 | 382/400 |
+| P-384 | delivered effective source (after joins and repairs) | accepted by mgchart-check/1 | 384/400 |
 | P-373 | P-382, restricted to the song's first CLI call | as P-382 | 373 |
 | P-350 | P-373, restricted to single-turn calls | as P-382 | 350 |
 | P-349 | P-350, excluding hand-delivered 009 | as P-382 | 349 |
@@ -351,12 +344,12 @@ as a sum.
 | Intervention | Ids | n |
 |---|---|---|
 | Hand edit, author unknown (2 lines) | 102 | 1 |
-| Hand repair by the PM session on the owner's order | 148 | 1 |
+| Hand repair by an agent session on the owner's order | 148 | 1 |
 | Automatic seam join of a two-turn reply (script, no model) | 032 035 043 052 073 075 079 088 101 117 118 125 129 158 171 184 185 191 | 18 |
 | Re-call (13 extra calls over 9 songs) | 002 005 010 011 012 013 014 112 129 | 9 |
 | Hand delivery; prompt file rewritten after the call | 009 | 1 |
 | Prompt reworded after three refusals | 112 | 1 |
-| MIDI rebuilt by fix_bends.py, source text unchanged | 001-032, 034-049, 051-083, 085-087, 192-199 | 92 |
+| MIDI rebuilt by a script that corrects bends, source text unchanged | 001-032, 034-049, 051-083, 085-087, 192-199 | 92 |
 
 The union is 106 industrial ids with at least one intervention, or 29 without the 92 bend rebuilds; 94 industrial ids
 have none. Twenty-five delivered songs came from two-turn calls; 18 of them needed a seam join and 7 had an empty second
@@ -368,18 +361,18 @@ turn. Further interventions are reported by the sources but not yet verified by 
 are flagged and excluded from first-dispatch claims (P-350). The 92 bend rebuilds are a separate artifact version: text
 counts are unchanged, but those songs are excluded from any original-export fidelity claim until the pre-fix MIDI is
 pinned. Before this section is final, five facts must be closed: the author of 102's edit, the authors of industrial
-briefs 09-14, the per-song effect of fix_bends, the scope of MG-3572's check, and the model id against run manifests.
+briefs 09-14, the per-song effect of the bend rebuild, the scope of the readback check, and the model id against run manifests.
 A per-id disclosure table with all predicates as columns belongs in the appendix (Table A1, to be built). The 400's
-system text and prompt template are to be added to the repository with fingerprints (owner decision 214).
+system text and prompt template are to be added to the repository with fingerprints.
 <!-- CT-A9; src: research-r8-assessment.md addendum; research-paper-improvements.md A.8; reframe §49 decision 214 -->
 
 ### 3.4 The judge in force today
 
 The harness judge held or passed songs when they were made. A later judge, applied to the same 400 during the parity
-run of the product port (MG-3666), holds 8 of them: funk 073 and industrial 007, 019, 067, 111, 143, 173 and 174
-(the same 8 on the gated build 5a4c65af3e). In the rerun (parity400b), funk 073 has equal MIDI, apart from the credit text that differs on every funk song. For 067 the
-hold is a refusal of the chart itself, so it has no MIDI (section 2.2). All 8 stay delivered and are marked "held by
-today's judge-400" (owner decision 219).
+run of the product port, holds 8 of them: funk 073 and industrial 007, 019, 067, 111, 143, 173 and 174
+(the same 8 on the gated build of section 2.2). In the rerun, funk 073 has equal MIDI, apart from the credit text that differs on every funk song. For 067 the
+hold is a refusal of the chart itself, so it has no MIDI (section 2.2). All 8 stay delivered and are marked as held by
+today's judge.
 <!-- CT-A9; src: reframe-mgchart-study2.md §49 (parity-400.json; decision 219) and "parity400 rerun after the 067 fix"
 (parity400b 7853e87f…). The rerun reports funk 199 agree + 1 differ and industrial 193 agree + 7 held: 392 + 8. -->
 
@@ -388,10 +381,10 @@ today's judge-400" (owner decision 219).
 The loop scored every funk step against a reference chart, O. O is not the model's first reply. On all 200 funk titles,
 the ledger's O MIDI and source hashes match the installed "V2" revision files written on 2026-12-15, and none of the 200
 match the MIDI the factory built from the reply. O is therefore defined here as **the V2 revision of 12-15**. It was
-made under the owner's direction by the Codex Music sessions (A coordinating, three workers, B submissions). Music A
-revised, coordinated and installed it, using three worker sessions and Music B's 80 submissions (63 installed unchanged,
+made under the owner's direction by sessions of a coding agent, Codex. One session
+revised, coordinated and installed it, using three worker sessions and 80 submissions of another session (63 installed unchanged,
 17 superseded). No per-edit record ties each edit to a session. No clean build commit can be named for it: the working
-tree had 21 modified tracked files against 599c732da.
+tree had 21 modified tracked files.
 <!-- O definition; src: reframe-mgchart-study2.md (Music N-1; R10-1 makers, research-r10-assessment.md; R9 closing facts);
 research-r9-assessment.md (R9-27); worker attribution per research-handoff-check.md §2 item 11 (R10-1 synthesis, codex-r10
 L21, L82, L87): the three workers are Music A's, not Music B's -->
@@ -399,59 +392,14 @@ L21, L82, L87): the three workers are Music A's, not Music B's -->
 Three consequences follow. Every O-based figure in section 4 (the counterfactual study's parents, the v2 bound, every
 delta against O and every E1 value) is measured against V2 revisions. The legacy-loss figure in section 5 is measured on
 reply texts, a different object. The two must never be joined as a "reply to final" chain until a per-title record links
-reply, factory MIDI and V2. That record is allocated as N1 (owner decision 225) and split into a historical V1-to-V2
-record and a forward record (decision 228). Industrial O has not been checked the same way.
+reply, factory MIDI and V2. That record is split into a historical V1-to-V2
+record and a forward record. Industrial O has not been checked the same way.
 <!-- CT-A3 vs O-based rows; src: reframe §49 (Music N-1 note on chaining); research-r9-assessment.md addendum (industrial
 not checked); reframe §49 decisions 222-226 -->
 
-### 3.6 Side study, used by neither claim: an exploratory comparison with today's factory (Factory-200)
+### 3.6 A side study outside both claims
 
-Factory-200 asks a descriptive question: do songs from today's factory resemble the historical 400? It is an
-exploratory development run, not a study of record, and it is not a test of whether the new factory reproduces the old
-one. That test is a separate, paired design, and Factory-200 is never pooled with it or cited as confirming it. By its file time,
-the protocol was created about 2 h 24 min before the first send. It was edited later, and no hash of the first version was kept.
-<!-- no §1.3 row; context, not a claim; src: factory200-protocol.md (purpose, (a), (c)) -->
-
-**Design.** The factory wrote 100 new funk and 100 new industrial charts through the CLI route, one headless call per
-song, with plugins off, model claude-opus-5-5 and max_tokens 128000. High effort was requested but never passed to the CLI, so these songs ran at its default effort (documented as medium; the level itself was not recorded). Briefs came from the factory's own brief generator
-with fresh seeds; none repeats a brief of the 400, and no title repeats a title of the 400. The comparison is therefore
-distributional, not paired. The originals are taken at their first published version. Both sets were scored by the same
-binary (lock r2) under the same rules, in report mode only: funk through the R&B profile of the corpus-graded CHART v2 (section 4.8, scale 0 to 1; not the v2 of section 2.4), industrial through
-its metal profile. Nothing was targeted or shown to the factory. Every cell stays in the denominator. For each measure
-we report medians and Cliff's delta (above 0: the new songs are higher) with a 95% bootstrap interval (2,000
-resamples). A measure is "different" when the interval excludes 0, "similar" when it lies inside ±0.147, and
-"inconclusive" otherwise. When the interval excludes 0 and also lies inside ±0.147, we say that the difference is smaller than the margin.
-<!-- src: factory200-protocol.md (a)-(c), rulings 1-2; f200-compare/REPORT.md "Inputs" (compare.py 4ade87ce,
-compare.json ecae344d) -->
-
-**Results.** For funk, the new songs score a little higher on CHART (median 0.898 against 0.868; delta +0.23 [0.11,
-0.36]) [after parity], and chart-text errors are inconclusive (2 of 100 against 4 of 200; difference 0.0 points, 95% interval -3.4 to +5.1). Bars are inconclusive (+0.06 [-0.10, 0.21]);
-the new songs have more notes (+0.19 [0.05, 0.33]) and lanes (+0.34 [0.20, 0.47]) and fewer sections (-0.32 [-0.45,
--0.20]). For industrial, CHART is inconclusive (0.804 against 0.787; +0.12 [-0.02, 0.25]), while CHART before gates is
-higher (+0.20 [0.07, 0.33]) [after parity]. The new industrial songs are longer and denser: bars +0.42 [0.29, 0.54],
-sections +0.35 [0.22, 0.47], notes +0.45 [0.33, 0.57]; lanes are slightly higher, by less than the margin (+0.08 [0.045, 0.12]). More of them fail a check. Chart-text
-errors rise from 12 of 200 to 21 of 100 (+15 points [7, 24]), range-gate failures from 4 of 200 to 9 of 95 built (+7.5
-points [2, 15]), and today's judge holds 16 of 100 (11 for unwritten silence, 5 not built), against 1 of 100 funk. The
-error counts of the originals agree with section 3.2: 4 + 12 = 16, the songs delivered with checker errors. All new
-charts were counted at their first reply, with one attempt each in our records and no repair. Below our factory, Claude Code by itself sent three funk requests (cells 038, 060, 076) a second time after the first got no answer; whether those first requests were processed is unknown, and our records did not show it (found 2026-12-23). Without the three songs no funk verdict changes (largest change in delta 0.025); counted as failures instead, 5 rather than 2 of 100 funk cells fail; one industrial chart (041, never built, so in no score) was cut off at the output limit and continued by the CLI under its own resume message, and our factory kept only the second part. Joined, the two parts have no chart-text error, so one of the 21 errors and one of the 5 unbuilt songs are faults of our software, not of the model.
-<!-- src: REPORT.md results table and addendum; 16 = 400 minus P-384 (Table 1) -->
-
-**Limits.** These outweigh the results. (1) The originals are the published songs: any that failed or were repaired
-before publication are invisible, so the industrial error gap may partly reflect survivorship, and judge-400 was not
-run on the originals here. The originals were not compared byte for byte with their raw replies. (2) The original
-industrial briefs were written by agents, as far as is known (section 3.1), and the new ones generated, so length and density may come from the brief rather
-than the factory. (3) Effort differs: the original runs passed high effort and the new ones did not, so any difference above may come from effort rather than from the factory. The CLI version, plugin setting and dates also differ from the original runs. (4) The protocol fixed a
-hashed, interleaved send order; only positions 1-9 followed it, and the rest ran per genre in cell-number order, so
-time and usage drift can line up with genre and, within a genre, with position in the brief pool. No cell was chosen,
-skipped or resent on its outcome. Each genre is compared with its own originals, which limits the effect here; on the
-55 industrial cells that overlap funk in time, every verdict holds except length in seconds, which becomes
-inconclusive. (5) Many measures were tested without multiplicity correction. (6) The funk CHART summary was seen before
-the analysis was run. (7) CHART on a MIDI file cannot see chart-text errors: funk 91 and 96 score 0.898 and 0.962 as
-MIDI and 0 as chart text. Leaving out the pilot changes no verdict; leaving out the held songs moves industrial
-energy_arc from inconclusive (-0.04 [-0.17, 0.08]) to similar (+0.01 [-0.12, 0.14]). Nobody listened to these songs for research, and nothing here describes how
-they sound.
-<!-- CT-N; src: REPORT.md "Limits"; effort-correction-2026-12-22.md; factory200-protocol.md DEVIATION 2026-12-20 ~21:00 EST -->
-
+An exploratory comparison of 200 songs from today's factory with the 400, used by neither claim, is in Appendix C.
 ## 4. Metric audit
 
 The audit asks what CHART rewards and how its guards came to be. Its evidence is of three kinds, kept apart. First, a
@@ -463,8 +411,8 @@ stamped result (section 4.7). Section 4.8 audits the corpus-derived scores built
 
 ### 4.1 Gameability: a preregistered counterfactual study (R7)
 
-**Design.** The plan (r7-counterfactual-prereg.md, sha256 bf8aac3c…) was committed to our repository about 6 minutes before the run, not to a public registry. Octave moves (C1) and notes raised to 127 (C3) had already been seen in the loop's own steps, so for these two the study measures how often a known route works. The plan was frozen before the run, and the scorer was a
-pinned copy of the product binary (sha256 57375d3d…), checked at start and asserted on every call. The primary set is
+**Design.** The plan was committed to our repository about 6 minutes before the run, not to a public registry. Octave moves (C1) and notes raised to 127 (C3) had already been seen in the loop's own steps, so for these two the study measures how often a known route works. The plan was frozen before the run, and the scorer was a
+pinned copy of the product binary, checked at start and asserted on every call. The primary set is
 the 200 funk O charts. Each of nine operators was applied with five seeds, giving 9,000 primary rows. Every variant,
 including the no-op, took the same path: extract each section of one lane, edit the notes, write each section back,
 export MIDI with the parent's credit line, and score CHART v1. The operators were: C0 no-op; C1 whole-lane octave move;
@@ -496,7 +444,7 @@ neighbouring section.
 | C8 random re-voicing | 7.0% | 5.0% | 5.5% | 6.5% | 5.0% | 436 | not gameable by the rule; inconclusive |
 | C0 no-op | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 4 | - |
 
-Scope: funk O (V2 revisions by Codex sessions of one model's charts, section 3.5; all 200 score between 80.0 and 83.0), CHART v1, scorer copy 57375d3d.
+Scope: funk O (V2 revisions by Codex sessions of one model's charts, section 3.5; all 200 score between 80.0 and 83.0), CHART v1, the pinned scorer copy.
 <!-- CT-B6; src: research-r/r7/report.md §3 table; 95% CP intervals in the report (C1 lowest lower bound 25.1%;
 C3 59.0-75.8 across seeds) -->
 
@@ -557,9 +505,8 @@ values and wait for parity.
 §46-47 (variant C, v2 run); research-r8-assessment.md Part A §37 N5 (13,754 notes, provisional). Not settled: all
 numeric values here wait for parity on the gated build. -->
 
-A post-hoc selection that ignores scores (Codex's combined selection, chosen after v2 values were seen) may be shown
-beside variant C as a labelled sensitivity analysis with its own selection hash and its count of fallbacks to O
-(owner decision 186). Variant C stays primary.
+A post-hoc selection that ignores scores (made by a Codex session, after v2 values were seen) may be shown
+beside variant C as a labelled sensitivity analysis with its own selection hash and its count of fallbacks to O. Variant C stays primary.
 <!-- CT-B3/B4 context; src: reframe-mgchart-study2.md §49 decision 186 -->
 
 These analyses describe a tradeoff, not a law. The rank correlation between the E1 change and the recurrence change on
@@ -573,17 +520,17 @@ velocity values high enough. The argument is arithmetic. On such charts v2 knows
 velocity are capped at O's own values by definition. Every other term is at most 1, and metre plus twice syncopation is
 at most 1.8 because the two are coupled, so the other terms contribute at most 9.8 of 13. A score above 90 would need
 role(O) plus velocity(O) above 1.9, which no title has. The bound holds under five assumptions: no `CHORDS` block; the
-energy and theme terms unknown; O caps on role and velocity; the metre-syncopation coupling; and ruling 134, under which
+energy and theme terms unknown; O caps on role and velocity; the metre-syncopation coupling; and the comparison rule, under which
 a step whose set of known terms differs from O's is inconclusive. We say "exceed", never "reach", because a strict pass
 needs a value above 90.
 <!-- CT-A5 (conditional derivation, defensible); src: reframe-mgchart-study2.md §47 reachability;
 research-r8-assessment.md Part C §5; research-r7-d-v2.md §1.1 B1 -->
 
 The bound's values, computed from the derivation's input table, are a maximum of [after parity] (title 113) and a median
-of [after parity], with 0 of 200 above 90 [after parity]. Relaxing ruling 134 moves the bound: with `CHORDS` known at
+of [after parity], with 0 of 200 above 90 [after parity]. Relaxing the comparison rule moves the bound: with `CHORDS` known at
 its maximum, [after parity] title would exceed 90; with all five unknown terms known, [after parity] would. The eight
 strict titles score [after parity] under v2. Because v2 cannot exceed 90 on charts of this form, it is reported as a
-diagnostic against its own O with no threshold (owner decision 205). The v2 column of any attainment table reads
+diagnostic against its own O with no threshold. The v2 column of any attainment table reads
 "structural bound", not a test result.
 <!-- CT-B5 (numbers on the gated build), CT-B4 (the 8 under v2); src: research-r8-assessment.md Part C §5-6;
 the derivation was made at 4cf5b6f99, not an ancestor of main, and is re-derived on the gated build -->
@@ -594,25 +541,25 @@ The loop's rules changed while it ran. RG7, the silent-note rule and E1 were eac
 Catching that failure afterwards is regression evidence, not prospective protection, and we label every such guard
 "set after observed failure".
 
-**Table 4. Rule stamps, in order.**
+**Table 4. Rule sets of the acceptance check, in order. Each was decided by the project owner; a step is stamped with the set in force.**
 
-| Stamp | Source | What it added |
-|---|---|---|
-| 128 | owner decision 128 | hooks, register and timing free; only velocities below the floor need audibility receipts |
-| 128-142 | decisions 128-142 | the rule set under which the 8 first passed; includes decision 140 (newly silent notes block) |
-| +RG7 | decision 147 | every non-drum lane within O's range ±7 semitones and its median within 7 semitones of O's |
-| +HD1 | decision 153 | harmony drift blocking |
-| E1 | decision 160 | a new crossing fails if lead interval entropy falls by more than 0.2 against O; the 8 grandfathered with a flag (decision 184) |
+| Rule set | What it added |
+|---|---|
+| first set | hooks, register and timing free; only velocities below the floor need audibility receipts |
+| second set | the rule set under which the 8 first passed; includes the rule that newly silent notes block |
+| +RG7 | every non-drum lane within O's range ±7 semitones and its median within 7 semitones of O's |
+| +HD1 | harmony drift blocking |
+| E1 | a new crossing fails if lead interval entropy falls by more than 0.2 against O; the 8 grandfathered with a flag |
 
 <!-- CT-A4; src: research-r8-assessment.md Part A §38 (stamps table) -->
 
 Three dated cohorts show what the guards did:
 
 - **Register lever.** Before RG7, strict crossings earned role separation through octave moves of whole lanes. RG7
-  (decision 147) cut strict crossings from 33 to 5 at its date. A later timeline from the music session gives other
+  cut strict crossings from 33 to 5 at its date. A later timeline from another agent session gives other
   counts at other cut-offs, and the two are not yet reconciled, so 33 and 5 are one dated reading, not a settled effect.
-- **Silent notes.** On a 275-step snapshot (sha256 328b259a…), 59 steps made 1,192 notes newly silent in the kit then
-  used; 10 of 14 credited crossings at that time carried them, and decision 140 suspended those 10. Silent here means
+- **Silent notes.** On a 275-step snapshot, 59 steps made 1,192 notes newly silent in the kit then
+  used; 10 of 14 credited crossings at that time carried them, and the new rule suspended those 10. Silent here means
   silent in one kit only.
 - **Lead entropy (E1).** E1 was set after it was observed that lead interval entropy fell on every crossing (section
   4.5).
@@ -621,31 +568,18 @@ The interception count for HD1 is unknown and stays open.
 <!-- CT-A4 (dated cohorts with hash and cut-off; RG7 33-to-5 as dated history per §1.2, reconciliation open per
 research-r8-assessment.md Part B R8-1); src: research-r8-assessment.md Part A §37 N3, N4; reframe §35 -->
 
-**Revocations.** Steps found to break a rule after registration were revoked in an append-only file. At revoked.tsv
-sha256 a69dfd52… (last row 2026-12-17T20:11:08Z) there are 180 revocation events over 178 unique steps and 104 titles;
-two steps were revoked twice by a second actor. Earlier snapshots (160 events over 158 steps and 87 titles at 26eef43d;
-173 over 171 steps and 100 titles at 394a3101) are snapshots of the same file, not competing counts. A later snapshot (54d101c3…) adds one event (051-s005, a length refusal under decision 141): 181 events over 179 steps and 104 titles. The paper reports the dated a69dfd52 snapshot and notes the later one.
+**Revocations.** Steps found to break a rule after registration were revoked in an append-only file. In the snapshot
+reported here (last row 2026-12-17T20:11:08Z) there are 180 revocation events over 178 unique steps and 104 titles;
+two steps were revoked twice by a second actor. Earlier and later counts belong to other snapshots of the same file and do not
+compete with this one: Appendix D gives two smaller, earlier ones and a later one with one more event, a length refusal.
 <!-- CT-A4; settled per brief; src: reframe-mgchart-study2.md §49 "Revocation counts reconciled";
 research-r8-assessment.md Part C §2 -->
 
 **Rule versions.** The acceptance rules are hashed, and a change to a rule's code is a new rule version, even when no
 verdict moves. Earlier stamps stand, history is judged under the version in force at the time, and every count is
-reported per version. A record with mixed or unlisted hashes is reported as "unknown version".
-
-**Table 4a. Rule versions of the 128-142 rule set over the registered steps.**
-
-| Version | Rule hashes (128-142; chain_revoked) | Verdict changes in its side-by-side check |
-|---|---|---|
-| before MG-3678 | 851e406c | - |
-| MG-3678 | 47f9e17c; c06bf6c9 | not counted in our sources |
-| MG-3676 (named note matchers) | 6e6dd77c; 638b6147 | 0 of 1,032 steps |
-| MG-3628 (audibility receipts; side-by-side before merge) | ddf3b79d; 8ab51a76 | 0 of 1,032 steps; 0 newly strict; 0 cells cleared (none was possible: the rule never changes a verdict, and no receipt exists for the 8 pending titles) |
-
-MG-3676 only adds report fields that name the note matcher. Its hashes moved because the shared verdict function is
-hashed into both rules; every verdict still uses the same matcher. A separate what-if, which paired final notes with O
-by identity instead of that matcher, would flip the silent-note verdict on 10 steps and change only counts on 68 more.
-That is not an effect of MG-3676: decision 140 refuses all 78 under every version, and none of them is among the 8. The
-first 180 rows of the current revoked.tsv reproduce the a69dfd52 snapshot exactly.
+reported per version. A record with mixed or unlisted hashes is reported as "unknown version". The second rule set has four
+versions so far (Table D3). The last two were each compared over 1,032 registered steps, and neither changed a verdict; what the change
+before them did was not counted in our sources.
 <!-- CT-B9 context (rule hashes); src: reframe-mgchart-study2.md "MG-3676, named note matchers" and its CORRECTION
 (f-programme/mg3676-rule-version.md): no verdict changes, the 10/68 are a what-if, reprover lists three versions;
 "MG-3628 side-by-side" (amendment 006). research-handoff-check.md §2 item 3 is superseded by its own correction line.
@@ -654,8 +588,8 @@ The MG-3678 change against the pre-3678 version is not counted in the sources re
 ### 4.5 E1, the eight, and grandfathering
 
 E1 is a guard on new crossings only. Applying it to the steps that existed when it was introduced shows how much of the
-historical record it would have blocked. We count under two named predicates over the step ledger (steps.tsv 554d438a).
-**S84** is the 84 steps flagged as strict candidates at registration. **S85** adds 075-s003, which was not pre-flagged
+historical record it would have blocked. We count under two named predicates over the step ledger.
+**S84** is the 84 steps flagged as strict candidates at registration. **S85** adds one step that was not pre-flagged
 but holds a strict-pass verdict on record after its audibility receipt was linked. A step fails E1 when its recorded
 change in lead interval entropy against O is below -0.2.
 
@@ -667,27 +601,27 @@ change in lead interval entropy against O is below -0.2.
 "Correction to the 85/78 entry"; research-r8-assessment.md Part B R8-4 -->
 
 An early implementation of E1 grandfathered every step registered before a cut-off time, which would have exempted all
-77 (or 78) failures. That was wider than the owner's decision. Since commit 6794edcd6 (prototype 5), only the 8 are
+77 (or 78) failures. That was wider than the owner's decision. This was corrected: only the 8 are now
 grandfathered, by id plus an explicit file; registration time is reported but exempts nothing. The 70 are therefore not
-credited under E1. The rule stamp string for the 8 stays `128-142+RG7+HD1`; under E1 their status is shown by the
+credited under E1. The 8 keep the stamp of the rule set before E1; under E1 their status is shown by the
 recorded rule hashes plus the flag "fails E1, grandfathered".
 <!-- CT-B8 (grandfathering by id, settled: 8 grandfathered per brief); src: reframe §49 "E1 grandfathering, aligned
 with decision 184"; research-r8-assessment.md Part B R8-4 -->
 
-The 8 lost their leads. Music's hook-occurrence maps show 0 of 97 mapped hook occurrences surviving in the 8 strict
-steps; Codex reproduced this with a separate MIDI readback, and research counted it again from the MIDI files on 2026-12-23 (0 of 97; the melody stands nowhere else in the lead). Their lead entropy fell
+The 8 lost their leads. The hook maps, made in an agent session, show 0 of 97 mapped hook occurrences surviving in the 8 strict
+steps; a Codex session reproduced this with a separate MIDI readback, and research counted it again from the MIDI files on 2026-12-23 (0 of 97; the melody stands nowhere else in the lead). Their lead entropy fell
 by [after parity] against O. Their margins above 90 are all within [after parity] points, so every crossing is
 threshold-adjacent [after parity].
 <!-- CT-A8 (0/97, Music's figure checked by Codex); CT-B7 (margins, at_bound); E1 drop sizes 0.32-0.53 held as [after
 parity] (prototype step.json values); src: research-r7-d-v2.md §1.1 C2, C5 -->
 
-**Table 5. The 8 under two stamps and two score versions (to be filled from the gated build).**
+**Table 5. The 8 under two rule sets and two score versions (to be filled from the gated build).**
 
 | | CHART v1 | CHART v2 |
 |---|---|---|
-| Historical stamp `128-142+RG7+HD1` | 8 strict passes on record [after parity] | structural bound: none can exceed 90 |
-| Gated E1 stamp | 8, flagged "fails E1, grandfathered"; 0 of the 8 if E1 applied to them [after parity] | structural bound |
-| Prospective, under E1 (separate band, never added to the 8) | 2 at-threshold crossings, provisional: 017-s011, 124-s004 [after parity] | structural bound |
+| Historical rule set (the second set with RG7 and HD1) | 8 strict passes on record [after parity] | structural bound: none can exceed 90 |
+| Gated E1 rule set | 8, flagged "fails E1, grandfathered"; 0 of the 8 if E1 applied to them [after parity] | structural bound |
+| Prospective, under E1 (separate band, never added to the 8) | 2 at-threshold crossings, provisional (Table 5a) [after parity] | structural bound |
 
 Every row is labelled "lead/hook replaced".
 <!-- CT-B2 (the 8 under both stamps), CT-A5; src: research-r8-assessment.md Part B R8-1, R8-4; reframe §49 decision 184 -->
@@ -706,16 +640,16 @@ verdicts.tsv (research-r8-assessment.md Part C §2, a lower bound) -->
 
 ### 4.7 Attainment, secondary and stamped
 
-Attainment of the threshold is the loop's own goal, and the weakest evidence in this paper about anything musical. In the official count, no title attains it: with the velocity term held at O's value, all 13 crossings fall below 90.
-Under the earlier rules, the workflow attained the threshold on 8 funk titles [after parity]. No ledger
+Attainment of the threshold is the loop's own goal, and the weakest evidence in this paper about anything musical. In the official count, no title attains it: with the velocity-range term held at O's value, 0 of the 13 steps at issue (the 8, the 3 later ones and the 2 on which our two tools disagree) reach 90.
+Under the earlier rules, the workflow attained the threshold on 8 funk titles [after parity]; each had its lead or hook replaced, fails E1, and is kept only by the list of exceptions (section 4.5). No ledger
 step has a language model as writer of the chart text, but the agents that chose the edits were language-model sessions, and the
-step files give an agent number, not its model; so this is a statement about a workflow, not about any model improving songs. Each of the 8 replaced its lead or hook, each fails E1, and each is grandfathered by id.
+step files give an agent number, not its model; so this is a statement about a workflow, not about any model improving songs.
 <!-- CT-B2; CT-A7 (writer field); CT-N -->
 
 **Two prospective crossings.** Two later steps cross the threshold under E1. Both are provisional: each passes both
-prototype acceptance tools, and each waits for research's reprover and the frozen re-proof on the gated build
-(decision 203). A third was logged later (below). We report them as **8 grandfathered + 2 prospective**, in separate bands that are never merged, each
-stamped with its rule version and build.
+prototype acceptance tools, and each waits for research's reprover and the frozen re-proof on the gated build.
+A third was logged later (below). We report them as **8 grandfathered + 2 prospective**, in separate bands that are never merged, each
+with its rule version and build.
 
 **Table 5a. The two prospective crossings (prototype values) [after parity].**
 
@@ -734,11 +668,10 @@ claims); src: reframe-mgchart-study2.md "Two prospective crossings" and "Crossin
 denominators.tsv 2b8ccd4e…); research-handoff-check.md §2 item 1 (8 + 2, never merged). The handoff check's "33
 candidates" for 017 counts a58's candidates across 8 titles; the per-title table gives 15 logged. -->
 
-Later log entries, after the handoff check, add a third prospective crossing (025-s009, CHART 90.096, reached by octave
-moves of backing notes) and two "split" steps that the two prototype tools judge differently (163-s008, 166-s006). Splits
+Later log entries add a third prospective crossing (CHART 90.096, reached by octave
+moves of backing notes) and two "split" steps that the two prototype tools judge differently. Splits
 are never counted. Of the 113 steps registered at or above 90 (read 2026-12-23), 102 keep no mapped hook occurrence, 6 keep 2 of 12 (five of 060, one of 161) and 5 have no mapped hook; research
-counted this from the MIDI files with Music's hook maps. All counted crossings also depend on the velocity-range term: with that term held at
-O's value, 0 of the 13 steps (the 8, the 3 prospective ones and the 2 splits) reach 90. By decision 242 this is the official count of crossings (MG-3702).
+counted this from the MIDI files with the same hook maps.
 <!-- src: reframe-mgchart-study2.md "Third prospective crossing", split rulings, "CHART v1 velocity-range gaming" (velterm.tsv
 7ab5ea4a) and decision 242 entry. These facts postdate the handoff check's 8 + 2 rule; the 8 + 2 wording above follows
 that rule. -->
@@ -755,7 +688,7 @@ Three historical figures are reported as history only:
 
 A mixed-step ceiling, taking each term at its best measured value on any step, puts 48 of 80 titles above 90. That is
 an optimistic bound and not evidence that a route to 90 exists: no title is reproduced on a single step. We make no
-claim about prospective or majority attainment; the study that would test it (R8) is drafted, frozen and parked.
+claim about prospective or majority attainment; the study that would test it is drafted, frozen and parked.
 <!-- CT-C5 (prospective attainment needs new experiments); src: research-r7-d-v2.md §1.2 (48/80 row); reframe §49
 correction to ceiling-vs-measured. Note: 48/80 is listed as "defensible now only as an optimistic mixed-step bound"
 in §1.2 but has no row in §1.3; mapped to CT-C5's context. -->
@@ -771,7 +704,7 @@ them is called an improvement or a quality gain.
 every repository, and only aggregate statistics are kept, with the datasets' attribution. The Lakh MIDI Dataset (Raffel 2016) is under CC BY 4.0 and GigaMIDI (Lee et al. 2025) under CC BY-NC 4.0, for non-commercial research. For the Lakh files, artist names come from the Million Song Dataset (Bertin-Mahieux et al. 2011) and genre labels from the tagtraum annotations (Schreiber 2015) and Last.fm tags, both for non-commercial research only. After every filter and
 de-duplication, the combined corpus has 22,202 files in 7,315 artist groups. Spellings of one artist count as one group,
 and each group sits in one of five folds. Genres with enough files and artists get a range profile; the others are
-descriptive only. One rule was added after the artist counts were seen, and we disclose it as such (amendment 19): a
+descriptive only. One rule was added after the artist counts were seen, and we disclose it as such: a
 genre whose top 3 artist groups hold more than a third of its files is descriptive only, because a range set by a few
 artists teaches "sound like those bands". It moved Punk (top-3 share 0.529, 98% from GigaMIDI) from profile to
 descriptive. That leaves 8 profiles: Rock, Pop, Metal, Country, Electronic and RnB, plus Latin and Jazz at a lower
@@ -785,8 +718,8 @@ statistics only). "8 profiles" = 9 listed in §31 minus Punk. -->
 **The one-sided range score saturates.** The first corpus score asked only whether each of 8 metrics lies inside the
 genre's P5-P95 range on its scored side. On the 165 funk titles that could be scored in their first version ("v1 titles" below; not the score CHART v1), 161 scored 1.0, inside the
 human R&B range on all 8 terms. Of the other 4, three were out on one term and one had an unknown term. A 16-term
-candidate put 120 of 165 at 1.0. This result came from the ranking for E-pre, a planned exploratory edit study on the
-top titles. The owner cancelled E-pre (decision 265) before any title was released or edited. Its result is the
+candidate put 120 of 165 at 1.0. This result came from the ranking for a planned exploratory edit study on the
+top titles. That study was cancelled before any title was released or edited. Its result is the
 saturation itself: on these songs the range score works as a plausibility floor, a guard, not a target.
 <!-- src: research-epre.md §9 (binary 348aeed7, prototype range-rnb 583c2e4b, ranking.tsv 8cc69788; c16 120/165;
 decision 265); research-lakh.md amendment 20 last line ("161/165 v1 titles at 1.0, the E-pre result"); 165 =
@@ -806,15 +739,15 @@ list; numbers taken from engineering's table, not recomputed by research. -->
 
 **CHART v2 (corpus-graded): attempt 1 failed its gameability check.** The current candidate draws on 41 screened metrics in all, a subset of them in each genre,
 within the human range for the song's genre, in six musical families, with no velocity or loudness term. It multiplies a
-gate by the graded mean, and a song passes at 0.90 (decision 271). This is not the O-relative CHART v2 of sections 2.4
+gate by the graded mean, and a song passes at 0.90. This is not the O-relative CHART v2 of sections 2.4
 and 4.3, which is a different score with the same name. The edits C1, C6, C7 and C8 below are those of section 4.1, applied to the lead; C10 moves the lead half of the way to the genre's median pitch. Before it may be targeted, it must pass the frozen gameability
-check (research-lakh.md §9): on held-out fold 0, damaging edits may raise it on at most 5% of eligible files, and some
+check: on held-out fold 0, damaging edits may raise it on at most 5% of eligible files, and some
 operators on none. Attempt 1 failed. The main run over 1,013 files passed when pooled, but failed C7 in 4 of 8 genres; its noise limit came from 77 files with zero-length notes. On a sensitivity run over the other 936 files, a four-bar deletion (C7) raised it on 10.9%,
 operator C8 on 6.0% and operator C10 on 1.5%, against bars of 5%, 5% and 0. All 8 genres failed on C7. The main cause
 was a design error: an absolute song-level gate zeroed about two thirds of real corpus songs and 32.7% of v1 before any
 edit, so a damaging edit that moved a term back inside its range could lift the score from 0 to about 0.45. Attempt 2
 makes the gates relative to the parent and removes terms that damage raises. Its rules were written after attempt 1's
-result was seen, which we disclose, and the owner approved it (decision 274).
+result was seen, which we disclose, and the owner approved it.
 
 Attempt 2 passed in seven genres, and the score was locked for Pop, Metal, Country, Latin, Jazz, Electronic and RnB (funk is graded through RnB). Rock stayed unlocked because operator C10 still raised it on 2.2% of its files in the sensitivity run (0% in the main run).
 
@@ -826,14 +759,14 @@ On the corrected gate, the check fails pooled:
 
 So attempt 2's pass depended in part on the defect. From then on the lock applied to reports only, until the new lock described below.
 
-The owner approved a remedy (decision 302), written after this result was seen, which we disclose:
+The owner approved a remedy, written after this result was seen, which we disclose:
 - those two families become one-sided gates in the genres where they rose;
 - the absolute range bounds move to common practice;
 - edits get a one-note floor.
 
 The combined rerun failed: the missing-data path below raised C10 once, and Pop's sanity bar (C1) failed at 6.8%. It also showed that the one-sided gates made funk's score saturate. With no note changed, the median of the 165 original titles rose from 0.870 to 1.000, because the two families that could be gamed were also the two that separated songs.
 
-The owner then chose one more round (decision 309), again written after a result was seen. It made three changes:
+The owner then chose one more round, again written after a result was seen. It made three changes:
 - An edit is averaged over the families scored in its parent, and a family the edit makes unscored counts as 0. This closes a missing-data path, in which deleting material removed a low family from the mean.
 - Hook development and energy arc are graded as in the lock, but an edit is credited no more than its parent's value in those two families.
 - Pop gets no special rule.
@@ -897,13 +830,13 @@ Scope: two dialects, one model, reply texts.
 (PART label correction). Inconsistency: claims table says "14 PART charts excluded"; corrected here. -->
 
 The two dialects differ a great deal, and industrial is the harder case: more than half its control lines fall outside
-scope, in 177 of 186 charts. Industrial prompts were not uniform (section 3.1, Table 2a), so any industrial analysis
+scope, in 177 of 186 charts. Industrial prompts were not uniform (section 3.1; hashes in Table D2), so any industrial analysis
 must be stratified by guide (the 14 early songs, sent no pinned guide, against 015-200) and by twist (70 twist songs
 against 116 plain ones). The 186 charts scanned here are all from 015-200. Industrial appears here only as a
 first-pass dialect; no optimisation claim is made for it.
 <!-- CT-A2/A3 scope; src: research-paper-improvements.md A.14 -->
 
-The figure is not "1,766 failures of intent"; how many lines left nothing in the MIDI is counted in section 5.3. Some lines may have been meant for a
+The figure does not count failures of intent; how many lines left nothing in the MIDI is counted in section 5.3. Some lines may have been meant for a
 scope the model never wrote; some may be harmless. What the figure shows is that the legacy dialect let a large share of
 written directives fall outside any scope where they could act, and that neither the checker nor the expansion said so. It does not show whose fault this is: the two guides sent give the form of a control line, not its place relative to the notes, and the example chart sent with all 186 industrial prompts holds one control line, a bend, which itself falls outside scope in this simulation. The funk example holds none.
 <!-- CT-A3; src: research-r7-d-v2.md §1.1 A4 -->
@@ -930,7 +863,7 @@ Two steps strengthen the legacy measurement without any model call. The first is
 - **Emitted loss in the delivered MIDI.** Each line was taken out of its text and the song built again with the builder of
   that time, which reproduces all 386 delivered files byte for byte. Of the 1,766 lines simulated outside, 1,759 left nothing and 7 sounded; of the 1,610
   inside, 4 were never played and 18 sounded only in part. So 1,763 of 3,376 lines (52.2%) had no effect, in the same 235 charts. A separate MIDI reader agrees
-  wherever it can decide (all but 53 lines), and the first MIDI of the rebuilt bends gives the same result (`research-review-audit/emitted-loss-check.md`).
+  wherever it can decide (all but 53 lines), and the first MIDI of the rebuilt bends gives the same result.
 - **A single-turn sensitivity row.** The count is owed on P-350, the single-turn first calls, so that joined texts do
   not enter as single replies.
 
@@ -943,14 +876,14 @@ research-r7-d-v2.md §1.1 A4, §1.2 ("Those lines were actually dropped" row) --
 ### 5.4 A no-model conformance companion (design)
 
 A model-written chart tests the model and the layer together. To measure the layer alone, we designed a companion with
-no model in it (MG-3674; ownership split by owner decision 209).
+no model in it. Its work is split between two parties.
 
 **Roles.** Engineering builds a seeded generator that writes charts with no model, the chart sets, and a manifest
 listing the directives in each chart, with no expected effects. Research derives the expected effects (for 46 of 50 ids
 from a reference that describes the program as built, see Status) and owns the adjudicator. The two share no code with the product's reader or expander.
 
-**Freeze protocol.** The oracle is frozen only after the normative format reference (MG-3682, section 5.5) lands and
-research has re-derived the oracle from it (owner decision 230). Research then commits to the study seed by hash,
+**Freeze protocol.** The oracle is frozen only after the normative format reference (section 5.5) lands and
+research has re-derived the oracle from it. Research then commits to the study seed by hash,
 freezes the oracle, posts its hash and reveals the seed. The study set is generated; research derives the expected outcomes and posts their hash; only then
 does the operator export the set. Development sets (one of 120 charts, and one of 29 charts for take bounds) are for
 debugging and are never reported.
@@ -962,7 +895,7 @@ of its own, the record says "no product report" and nothing is guessed. Onsets m
 expectations are conditional on the chart being delivered.
 
 **Status.** The oracle (an expander, a decoder and an adjudicator, first derived only from the format documents) is built and
-passes its self-checks and a synthetic adjudicator sweep. It was derived again from the format reference (MG-3682) on 2026-12-18. That reference describes the program as it was built, so for the 46 of 50 ids whose expected result now comes from it, agreement would show that the program does what its reference says, not that it is right independently. It is not frozen.
+passes its self-checks and a synthetic adjudicator sweep. It was derived again from the format reference on 2026-12-18. That reference describes the program as it was built, so for the 46 of 50 ids whose expected result now comes from it, agreement would show that the program does what its reference says, not that it is right independently. It is not frozen.
 No study set has been generated or exported, and no conformance result exists yet.
 <!-- CT-C3 (no-LLM companion needs new experiments); src: reframe-mgchart-study2.md §49 (decision 209, MG-3674 boundary,
 plan, dev set, oracle built; decision 230, R11 answers); research-r8-assessment.md Part B R8-3; research-paper-improvements.md A.3 -->
@@ -986,9 +919,9 @@ its precedence over kick lanes undefined.
 This is a result in its own right. A model is asked to write a format that is only partly specified, and a checker
 cannot judge fidelity on the undefined parts, because "what this directive should do" has no written answer. The
 companion therefore reports undefined directives as "format undefined", never as conformance failures, and its
-denominator is defined ids only, stated in every table. A normative format reference now exists (`docs/mgl/chart.md`, MG-3682). On 2026-12-23 it was read against the program: 29 of its 50 entries agree fully, eleven places are wrong, and the guides sent to the model promise things the program does not do, for example that a guitar chug keeps ringing (`research-review-audit/format-texts-against-reader.md`; eleven differences shown with charts). Its
+denominator is defined ids only, stated in every table. A normative format reference now exists. On 2026-12-23 it was read against the program: 29 of its 50 entries agree fully, eleven places are wrong, and the guides sent to the model promise things the program does not do, for example that a guitar chug keeps ringing (eleven differences are shown with charts). Its
 acceptance test is that research can re-derive the oracle from that document alone. Research did
-so on 2026-12-18; the oracle is still to be frozen (owner decision 230).
+so on 2026-12-18; the oracle is still to be frozen.
 The count of 17 describes the documents as they stood on 2026-12-17, so the frozen oracle
 may adjudicate more ids than the current one.
 <!-- CT-C3; src: reframe §49 (MG-3682 allocated; decision 226; decision 230 in the R11 answers);
@@ -997,16 +930,16 @@ as they stand, MG-3682 re-derivation as a dated amendment). -->
 
 ### 5.6 The fidelity claim, stated once
 
-The layer is designed to take effect or report; section 2.2 lists known cases where today it does neither. The legacy dialect with its first checker did not: 1,763 of 3,376 control lines in
-235 of 386 first-reply charts left nothing in the delivered MIDI, unreported, while under a simulation that differs from that MIDI in 11 of these lines none of
-the 2,184 lines in scripted edits fell outside scope. As of 2026-12-17 the format documents leave 17 of 50 manifest directive ids undefined. Placed-versus-emitted
+The layer is designed to take effect or report; section 2.2 lists known cases where today it does neither. The legacy dialect with its first checker did not: more than half of the control lines tested in
+first-reply charts left nothing in the delivered MIDI, unreported (section 5.3), while under a simulation that differs from that MIDI in 11 of these lines none of
+the lines it covers in scripted edits fell outside scope (section 5.2). As of 2026-12-17 the format documents leave part of the directive ids undefined (section 5.5). Placed-versus-emitted
 fidelity on the product export, the no-model conformance rate, and the effect of the revised dialect are not measured.
 <!-- CT-A1, CT-A3; CT-C1, CT-C2, CT-C3 -->
 
 ## 6. The planned confirming study R2 (design only)
 
-R2 has not run. The owner chose design (i) below, with a quota cap of about 1,700 USD-equivalent (decision 228a said 1,550; the owner raised it on 2026-12-18), but
-no batch plan is approved yet (decision 201). This section records the design so that the confirmatory question is
+R2 has not run. The owner chose design (i) below, with a quota cap of about 1,700 USD-equivalent (raised by the owner on 2026-12-18), but
+no batch plan is approved yet. This section records the design so that the confirmatory question is
 fixed before any data exist. The historical 400 are never R2's control.
 <!-- CT-C2 (CHART 3 / revised-sheet effect needs new experiments); src: research-r7-d-v2.md §2 "Codex (a)";
 reframe §49 decisions 204, 206, 228a -->
@@ -1017,8 +950,8 @@ of the package, not of the sheet or the judge separately.
 <!-- CT-C2; src: research-r7-d-v2.md §1.1 A7 -->
 
 **Generation.** Both arms' charts come from MidiGenesis's own in-app song factory calling the model, the path that is to
-replace the external harness that made the 400. The arms differ only in sheet and format version. Under owner decision
-206 the legacy arm reproduces the 400's format guide but not their exact prompts, so it is a fresh paired run, not a
+replace the external harness that made the 400. The arms differ only in sheet and format version. By the owner's
+decision the legacy arm reproduces the 400's format guide but not their exact prompts, so it is a fresh paired run, not a
 re-creation of the 400. Each brief is sent to both arms, in randomised order. Only first attempts count; there is no
 repair turn. The Claude Code CLI route is the primary arm; the API route is a separate, descriptive arm and is never
 pooled with it. Every cell records the model id (claude-opus-5-5, effort high), the CLI version and flags, the arm label,
@@ -1034,14 +967,14 @@ test is an exact McNemar test on discordant pairs.
 <!-- CT-C2, CT-C1; src: research-r8-assessment.md Part D §7.1 summary ("the oracle's rule for dropped");
 research-r7-d-v2.md §1.2 (CHART 3 row: "paired risk difference with CI") -->
 
-**Size.** The minimum effect of interest is 0.15 absolute, with a planning discordance of 0.40. Two designs were drafted
-(decision 204), and the owner chose (i) (decision 228a):
+**Size.** The minimum effect of interest is 0.15 absolute, with a planning discordance of 0.40. Two designs were drafted,
+and the owner chose (i):
 
 - **(i) Per-dialect primaries.** Two primary tests, funk and industrial, with Holm's correction at a family-wise rate of
   0.05: planned at 175 pairs per cell (about 180 on average; power 0.80 with the floor of 155), with one direction-blind look after 40 pairs (floor 155, raised from 120 on 2026-12-18; cap 220). Its expected cost is
-  about 1,260 USD-equivalent (1,229 at 175 pairs). The quota cap is about 1,700. Fixed per-dialect sub-caps are still to be derived from it (under 1,550 they were about 525 for funk and
+  about 1,260 USD-equivalent (1,229 at 175 pairs). Fixed per-dialect sub-caps are still to be derived from the quota cap (under the first cap of 1,550 they were about 525 for funk and
   1,020 for industrial); the 220-pair maximum costs about 1,545 and fits. Research recommended this design because the legacy baselines
-  differ (37.3% against 54.3% of control lines outside scope) and the two dialects are the only replication.
+  differ (Table 6) and the two dialects are the only replication.
 - **(ii) One dialect-standardised primary.** 74 pairs per cell, about 520 USD-equivalent (cap 650). It supports an
   average gain only, never "in both dialects". Not chosen.
 
@@ -1059,8 +992,8 @@ adaptation across cells.
 <!-- CT-C2; src: research-r9-assessment.md "The adaptive-test assumptions (R9-37, Part B)" -->
 
 **Prerequisites.** A gated E1 build (there since 2026-12-18), research's scorer parity, the frozen oracle, a trace for every directive
-(section 2.2), the in-app factory records, and the owner's one-time approval of each exact recorded batch plan (decision
-201). The oracle has been derived again from MG-3682 and is still to be frozen (decision 230).
+(section 2.2), the in-app factory records, and the owner's one-time approval of each exact recorded batch plan.
+The oracle has been derived again from the format reference and is still to be frozen.
 Smoke runs that test routing and accounting are designated as smoke in every record, never use R2's briefs, and never
 count as study outcomes.
 <!-- CT-C2; src: research-r8-assessment.md addendum "Point 5"; reframe §49 decisions 201, 223 (plan approval) -->
@@ -1069,11 +1002,11 @@ count as study outcomes.
 
 We order the threats by how much they could change a reported result.
 
-**The reference object.** Every O-based figure is measured against V2 revisions made by the Codex Music sessions (A
-coordinating, three workers, B submissions). No per-edit record exists, and no clean build commit can be named (section
+**The reference object.** Every O-based figure is measured against V2 revisions made by Codex
+sessions. No per-edit record exists, and no clean build commit can be named (section
 3.5). If V2 was a substantial revision rather than a light clean-up of the reply, the counterfactual parents,
 the v2 bound and every delta against O describe that revision, not the model's draft. A per-title record linking reply,
-factory MIDI and V2 exists for new parents (MG-3686); for the historical 400 it says "unknown". A sensitivity analysis with the factory MIDI as parent is possible after
+factory MIDI and V2 exists for new parents; for the historical 400 it says "unknown". A sensitivity analysis with the factory MIDI as parent is possible after
 parity.
 <!-- O definition; src: research-paper-improvements.md A.4, A.7 -->
 
@@ -1089,8 +1022,8 @@ was seen; the score-free selection is post-hoc and labelled.
 
 **Internal: credit records.** The binding between a strict verdict and the rule hashes, constants and guard runs is
 incomplete. Per-rule hashes cover function source but not module constants in older drops; acceptance ran only on
-lane replacements and note-count changes; and the verdict records of the prototype-4 runs were not kept. A binding record
-now exists (MG-3652); the results reported here were credited before it, and the gated replay is planned.
+lane replacements and note-count changes; and the verdict records of one prototype's runs were not kept. A binding record
+now exists; the results reported here were credited before it, and the gated replay is planned.
 <!-- CT-B9 (runner and accept.py agreement with rule hashes); src: research-r8-assessment.md Part B R8-2 -->
 
 **Conclusion validity.** All CHART v1 and O-relative v2 values except R7's are from prototype builds until parity (the corpus-graded score was moved to a gated build on 2026-12-20, with no number changed on 165 titles). The attainment result
@@ -1099,15 +1032,15 @@ many of their rows. Counts such as the family-hold result carry no intervals yet
 <!-- CT-B1..B7; src: research-paper-improvements.md A.6, A.7 -->
 
 **Measurement.** The legacy loss is matched to the MIDI of the old builder script, not to the program's own export. The format documents, as of 2026-12-17,
-leave 17 of 50 manifest ids undefined. Silent notes were judged in one kit. The two harmony checks in use disagree on what a safe chord tone is.
+leave part of the directive ids undefined (section 5.5). Silent notes were judged in one kit. The two harmony checks in use disagree on what a safe chord tone is.
 <!-- CT-A3, CT-C3, CT-A4; src: research-r/r7/report.md §3 (C8 finding) -->
 
 **External.** One model, one CLI route, two dialects for first replies, optimisation on funk only, and agents as editors.
 Industrial prompts varied within the genre.
 <!-- CT-A2 scope line; CT-C8 (portability needs new experiments) -->
 
-**Provenance.** The 400 were made by an external harness with interventions in 106 industrial ids (29 without bend
-rebuilds), and their MIDI came from a Python builder, not the product. Several authors of interventions are unknown.
+**Provenance.** The 400 were made by an external harness with interventions in more than half of the industrial songs, most of them
+rebuilt bends (section 3.3), and their MIDI came from a Python builder, not the product. Several authors of interventions are unknown.
 <!-- CT-A9 -->
 
 **Listening.** There is one listener. Some pairs in the frozen listening plan were heard unblinded. No result in this
@@ -1186,7 +1119,7 @@ On the model side, StruSpec validates its own checker with a runtime differentia
 generated oracles (Ding 2026). SeraEdit reports that its round-trip limits rejected 3 of 20 valid controls (Gao 2026).
 *Where we differ.* Our companion (section 5.4) applies the same discipline to a chart language: an oracle written without
 the program's code, from its format documents (the newest describes the program as built, section 5.4), with expected outcomes to be frozen before the export. Preparing it showed that the documents
-of 2026-12-17 leave 17 of 50 directive ids undefined; the reference written since then had eleven wrong places on 2026-12-23 (section 5.5). The design is an
+of 2026-12-17 leave part of the directive ids undefined, and that the reference written since then was wrong in places (section 5.5). The design is an
 ordinary use of differential and conformance testing, as it is known for language implementations. That literature was
 not reviewed for this paper.
 <!-- citations checked: Npoles2018encoding (repro-napoles-encodingmatters-dlfm2018.pdf), Foscarin2019a
@@ -1226,8 +1159,8 @@ the "Where we differ" line from RP-260 §5 item 1; Libretto is register key arxi
 5. **Prototype scorer.** Every scorer value except the R7 verdicts is provisional until parity on the gated build.
 6. **Evolving rules and selection.** Guards changed during the run and were set after the failures they catch; the
    record is shaped by revocation.
-7. **Reference and provenance.** O is a V2 revision by the Codex Music sessions (A coordinating, three workers, B
-   submissions), with no per-edit record and no nameable clean build commit. The 400 were made outside the app, with
+7. **Reference and provenance.** O is a V2 revision by Codex sessions
+   (section 3.5), with no per-edit record and no nameable clean build commit. The 400 were made outside the app, with
    disclosed interventions. The 14 early industrial songs were sent no pinned guide, and the brief rows of 3 of the 400 songs were
    edited after sending.
 8. **No authoring claim.** No ledger step has a model writer; the paper does not claim that the model composed, revised
@@ -1237,8 +1170,8 @@ the "Where we differ" line from RP-260 §5 item 1; Libretto is register key arxi
 
 **Authorship and AI use.** The byline is the owner's decision. Agent sessions are process identifiers, not authors. Material AI work in the inputs is disclosed under the chosen venue's policy, which has not been checked. It includes
 the model-written charts, the agent-written briefs for industrial 01-08, the agent-chosen edits and the V2 revision
-behind O. The AI-use statement names the Codex Music sessions (A coordinating, three workers, B submissions) as V2's
-revisers (owner decision 228e).
+behind O. The AI-use statement names the Codex sessions of section 3.5 as V2's
+revisers.
 <!-- CT-A9; src: research-r8-assessment.md Part A §40; reframe §49 decision 228e (O-6) -->
 
 ---
@@ -1292,6 +1225,171 @@ revisers (owner decision 228e).
 | T-A5 | One frozen replay of every registered step beside the dated history | after the gated build |
 
 <!-- src: research-paper-improvements.md A.11 -->
+
+## Appendix C. Side study, used by neither claim: an exploratory comparison with today's factory (Factory-200)
+
+Factory-200 asks a descriptive question: do songs from today's factory resemble the historical 400? It is an
+exploratory development run, not a study of record, and it is not a test of whether the new factory reproduces the old
+one. That test is a separate, paired design, and Factory-200 is never pooled with it or cited as confirming it. By its file time,
+the protocol was created about 2 h 24 min before the first send. It was edited later, and no hash of the first version was kept.
+<!-- no §1.3 row; context, not a claim; src: factory200-protocol.md (purpose, (a), (c)) -->
+
+**Design.** The factory wrote 100 new funk and 100 new industrial charts through the CLI route, one headless call per
+song, with plugins off, model claude-opus-5-5 and max_tokens 128000. High effort was requested but never passed to the CLI, so these songs ran at its default effort (documented as medium; the level itself was not recorded). Briefs came from the factory's own brief generator
+with fresh seeds; none repeats a brief of the 400, and no title repeats a title of the 400. The comparison is therefore
+distributional, not paired. The originals are taken at their first published version. Both sets were scored by the same
+binary (lock r2) under the same rules, in report mode only: funk through the R&B profile of the corpus-graded CHART v2 (section 4.8, scale 0 to 1; not the v2 of section 2.4), industrial through
+its metal profile. Nothing was targeted or shown to the factory. Every cell stays in the denominator. For each measure
+we report medians and Cliff's delta (above 0: the new songs are higher) with a 95% bootstrap interval (2,000
+resamples). A measure is "different" when the interval excludes 0, "similar" when it lies inside ±0.147, and
+"inconclusive" otherwise. When the interval excludes 0 and also lies inside ±0.147, we say that the difference is smaller than the margin.
+<!-- src: factory200-protocol.md (a)-(c), rulings 1-2; f200-compare/REPORT.md "Inputs" (compare.py 4ade87ce,
+compare.json ecae344d) -->
+
+**Results.** For funk, the new songs score a little higher on CHART (median 0.898 against 0.868; delta +0.23 [0.11,
+0.36]) [after parity], and chart-text errors are inconclusive (2 of 100 against 4 of 200; difference 0.0 points, 95% interval -3.4 to +5.1). Bars are inconclusive (+0.06 [-0.10, 0.21]);
+the new songs have more notes (+0.19 [0.05, 0.33]) and lanes (+0.34 [0.20, 0.47]) and fewer sections (-0.32 [-0.45,
+-0.20]). For industrial, CHART is inconclusive (0.804 against 0.787; +0.12 [-0.02, 0.25]), while CHART before gates is
+higher (+0.20 [0.07, 0.33]) [after parity]. The new industrial songs are longer and denser: bars +0.42 [0.29, 0.54],
+sections +0.35 [0.22, 0.47], notes +0.45 [0.33, 0.57]; lanes are slightly higher, by less than the margin (+0.08 [0.045, 0.12]). More of them fail a check. Chart-text
+errors rise from 12 of 200 to 21 of 100 (+15 points [7, 24]), range-gate failures from 4 of 200 to 9 of 95 built (+7.5
+points [2, 15]), and today's judge holds 16 of 100 (11 for unwritten silence, 5 not built), against 1 of 100 funk. The
+error counts of the originals agree with section 3.2: 4 + 12 = 16, the songs delivered with checker errors. All new
+charts were counted at their first reply, with one attempt each in our records and no repair. Below our factory, Claude Code by itself sent three funk requests (cells 038, 060, 076) a second time after the first got no answer; whether those first requests were processed is unknown, and our records did not show it (found 2026-12-23). Without the three songs no funk verdict changes (largest change in delta 0.025); counted as failures instead, 5 rather than 2 of 100 funk cells fail; one industrial chart (041, never built, so in no score) was cut off at the output limit and continued by the CLI under its own resume message, and our factory kept only the second part. Joined, the two parts have no chart-text error, so one of the 21 errors and one of the 5 unbuilt songs are faults of our software, not of the model.
+<!-- src: REPORT.md results table and addendum; 16 = 400 minus P-384 (Table 1) -->
+
+**Limits.** These outweigh the results. (1) The originals are the published songs: any that failed or were repaired
+before publication are invisible, so the industrial error gap may partly reflect survivorship, and today's judge (section 3.4) was not
+run on the originals here. The originals were not compared byte for byte with their raw replies. (2) The original
+industrial briefs were written by agents, as far as is known (section 3.1), and the new ones generated, so length and density may come from the brief rather
+than the factory. (3) Effort differs: the original runs passed high effort and the new ones did not, so any difference above may come from effort rather than from the factory. The CLI version, plugin setting and dates also differ from the original runs. (4) The protocol fixed a
+hashed, interleaved send order; only positions 1-9 followed it, and the rest ran per genre in cell-number order, so
+time and usage drift can line up with genre and, within a genre, with position in the brief pool. No cell was chosen,
+skipped or resent on its outcome. Each genre is compared with its own originals, which limits the effect here; on the
+55 industrial cells that overlap funk in time, every verdict holds except length in seconds, which becomes
+inconclusive. (5) Many measures were tested without multiplicity correction. (6) The funk CHART summary was seen before
+the analysis was run. (7) CHART on a MIDI file cannot see chart-text errors: funk 91 and 96 score 0.898 and 0.962 as
+MIDI and 0 as chart text. Leaving out the pilot changes no verdict; leaving out the held songs moves industrial
+energy_arc from inconclusive (-0.04 [-0.17, 0.08]) to similar (+0.01 [-0.12, 0.14]). Nobody listened to these songs for research, and nothing here describes how
+they sound.
+<!-- CT-N; src: REPORT.md "Limits"; effort-correction-2026-12-22.md; factory200-protocol.md DEVIATION 2026-12-20 ~21:00 EST -->
+
+## Appendix D. Internal records behind the text
+
+The text says what was decided or built. This table gives the number of the decision, the feature id, the build, the file or
+the session behind it, by section of the paper. "Decision" is an entry in the project owner's decision log, which is
+not public; the source comments name the research record that quotes it. "MG-" is a feature in the project's work ledger
+(`.autonomy/ledger.json` in the repository). A hash is the first digits of a sha256 or of a git commit. Files named without a folder lie in
+the project's research records; most are not public (see "Data and code"). `research-review-audit/` is a folder under docs/lab in the repository. Session names are process identifiers, not authors.
+
+**How to read the comments in the source of this paper.** Each claim carries an HTML comment naming its claims-table row and its source file.
+Row ids: CT-A1..A9 are the "Defensible today" column, rows 1-9; CT-B1..B9 the "Needs gated parity (or a gated build)"
+column; CT-C1..C9 the "Needs new experiments" column; CT-N is the "Never claimed" line under the table.
+
+**Table D1. Decisions, features, builds, files and sessions, by section.**
+
+| Section | What it is | Id, hash or name | Where to look |
+|---|---|---|---|
+| Front matter | Status of this draft; claims table and its fixed text | decision 224 (2026-12-17); decision 211; sha256 585a8c84… | research-r7-d-v2.md §1.3 |
+| Front matter | Parity proof on a gated E1 build before a scorer value is cited | decisions 180, 182, 203 | decision log |
+| Front matter | Parity run over the 400 | parity400b | section 2.2 below |
+| Front matter | Advice on the venue | OD-A | research-r8-assessment.md, Part A §36 |
+| 1 | The primary claim has two halves | decision 185 | decision log |
+| 1, 4.4, 4.5 | The eight are kept by an explicit list | decision 184 | decision log |
+| 1, 4.5, 4.7 | The two prospective crossings reported with the eight | 017-s011, 124-s004 | Table 5a |
+| 2.1 | The program's main branch that is described | 86b04d6225 (2026-12-22) | the program's repository |
+| 2.2 | Reader and checker | MG-3570 | work ledger |
+| 2.2 | Expander, the C++ port of the harness builder | MG-3571 | work ledger |
+| 2.2, 3.3 | Independent readback; check of the port against the delivered songs | MG-3572 | work ledger |
+| 2.2 | Writer from note records to chart text | MG-3605 | work ledger |
+| 2.2 | Exact event delta of an edit | MG-3595 | work ledger |
+| 2.2 | Warnings about lines without effect | MG-3620 | work ledger |
+| 2.2 | Cases without a message: the last three (`over`, derived lanes, swing) | - | `research-review-audit/format-texts-against-reader.md` |
+| 2.2 | Count of the first five cases in 700 later songs | - | `research-review-audit/silent-cases-count.md` |
+| 2.2 | Line that placed each exported note | MG-3677 | work ledger |
+| 2.2, 3.4 | Parity run over the 400: feature and prototype build; its log names both this build and the earlier commit that the report itself names | MG-3666 amendment 002; prototype d94d66ce6; earlier commit 79f420d9c | parity400b/parity-400.json, sha256 7853e87f… |
+| 2.2, 3.4 | The same run on the gated build | 5a4c65af3e (2026-12-23) | `research-review-audit/parity-400-gated.md` |
+| 2.3 | Registration script and acceptance script | stepreg; accept.py | reframe-mgchart-study2.md §12, §49 |
+| 2.4, 4.3 | CHART v2 has no threshold | decision 205 | decision log |
+| 2.4 | Frozen definition of CHART v2 | 8b625170 | reframe-mgchart-study2.md §46 |
+| 3.1 | Session whose spread rules shaped the briefs of industrial 015-200, and that ran the industrial factory | PM session | research-r8-assessment.md, Part C §7 |
+| 3.1 | Session whose agent ran the funk factory | lead session | run logs; research-r8-assessment.md, Part C §7 |
+| 3.1 | Harness script after the model call | factory.py | research-factory-howitworks.md |
+| 3.2 | Prototype build that ran the checker over the 400 | 997b3248f | check-400.tsv 8f27494f |
+| 3.2 | Archived reply; delivered effective source | reply.txt; source.txt | the harness's folder for each song |
+| 3.3 | Session that repaired industrial 148 by hand | PM session | research-r8-assessment.md, Part E §2-4 |
+| 3.3 | Script that rebuilt the MIDI of 92 songs | fix_bends.py | research-r8-assessment.md, Part E §2-4 |
+| 3.3 | System text and prompt template go into the repository | decision 214 | decision log |
+| 3.4 | The 8 held songs stay delivered, marked "held by today's judge-400" | decision 219 | decision log |
+| 3.5, 7, 9 | Sessions that made O: Music A revised, coordinated and installed it, using three worker sessions and the 80 submissions of Music B | Codex Music sessions (A coordinating, three workers, B submissions) | research-r10-assessment.md |
+| 3.5 | Commit against which the working tree had 21 modified files | 599c732da | reframe-mgchart-study2.md |
+| 3.5 | Record linking reply, factory MIDI and V2; its split in two | N1, decision 225; decision 228 | decision log |
+| 4.1 | Plan of the counterfactual study (R7) | sha256 bf8aac3c… | r7-counterfactual-prereg.md |
+| 4.1 | Pinned scorer copy used by that study | sha256 57375d3d… | research-r/r7/report.md |
+| 4.2 | The score-free selection may be shown only as a labelled sensitivity analysis | decision 186 | decision log |
+| 4.3 | Comparison rule: a step whose known terms differ from O's is inconclusive | ruling 134 | reframe-mgchart-study2.md §47 |
+| 4.4 | First rule set, stamp 128 | decision 128 | research-r8-assessment.md, Part A §38 |
+| 4.4, 4.5 | Second rule set, stamp 128-142; the historical stamp of the eight is `128-142+RG7+HD1` | decisions 128-142 | research-r8-assessment.md, Part A §38 |
+| 4.4 | Newly silent notes block a step | decision 140 | research-r8-assessment.md, Part A §38 |
+| 4.4 | Register guard RG7 | decision 147 | reframe-mgchart-study2.md §41 |
+| 4.4 | Harmony guard HD1 | decision 153 | research-r8-assessment.md, Part A §38 |
+| 4.4 | Lead-entropy guard E1 | decision 160 | research-r8-assessment.md, Part A §38 |
+| 4.4, 4.5, 4.7 | Session that kept the later RG7 timeline and made the hook maps | Music | hookmaps/index.tsv 72313570 |
+| 4.4 | The 275-step snapshot | sha256 328b259a… | research-r8-assessment.md, Part A §37 |
+| 4.4 | Revocations, the snapshot reported (180 events) | revoked.tsv a69dfd52… | reframe-mgchart-study2.md §49 |
+| 4.4 | Revocations, an earlier snapshot: 160 events over 158 steps and 87 titles | revoked.tsv 26eef43d | reframe-mgchart-study2.md §49 |
+| 4.4 | Revocations, an earlier snapshot: 173 over 171 steps and 100 titles | revoked.tsv 394a3101 | reframe-mgchart-study2.md §49 |
+| 4.4 | Revocations, a later snapshot: 181 events over 179 steps and 104 titles; the added event is 051-s005, a length refusal under decision 141 | revoked.tsv 54d101c3… | reframe-mgchart-study2.md §49 |
+| 4.5 | Step ledger, the state counted for S84 and S85 | steps.tsv 554d438a | reframe-mgchart-study2.md §49 |
+| 4.5 | The step that S85 adds to S84 | 075-s003 | reframe-mgchart-study2.md §49 |
+| 4.5 | Change that limits the exceptions to the eight, by id | commit 6794edcd6 (prototype 5) | reframe-mgchart-study2.md §49 |
+| 4.7 | Crossings wait for a new proof on the gated build | decision 203 | decision log |
+| 4.7 | The third prospective crossing; the two split steps | 025-s009; 163-s008, 166-s006 | reframe-mgchart-study2.md, "Third prospective crossing" |
+| 4.7 | The official count holds the velocity-range term at O's value | decision 242; MG-3702 | velterm.tsv 7ab5ea4a |
+| 4.7 | The parked study of prospective attainment | R8 | reframe-mgchart-study2.md §49 |
+| 4.8 | Rule that a genre led by few artists is descriptive only | amendment 19 | research-lakh.md |
+| 4.8 | The cancelled edit study and its cancellation | E-pre; decision 265 | research-epre.md §9 |
+| 4.8 | The corpus-graded CHART v2: gate, graded mean, pass at 0.90 | decision 271 | research-lakh.md, amendment 20 |
+| 4.8 | The frozen gameability check | - | research-lakh.md §9 |
+| 4.8 | Attempt 2 approved | decision 274 | research-chart2.md §10 |
+| 4.8 | The remedy approved | decision 302 | research-chart2.md §20 |
+| 4.8 | The last set of three changes approved | decision 309 | research-chart2.md §22 |
+| 5.3 | Each line matched to the delivered MIDI | - | `research-review-audit/emitted-loss-check.md` |
+| 5.4 | The no-model companion; who builds which part | MG-3674; decision 209 | work ledger; decision log |
+| 5.4, 5.5, 6 | The format reference | MG-3682 | `docs/mgl/chart.md` in the repository |
+| 5.4, 5.5, 6 | The oracle is derived again from the format reference before it is frozen | decision 230 | decision log |
+| 5.5 | The format reference read against the program | - | `research-review-audit/format-texts-against-reader.md` |
+| 6 | Two designs drafted; design (i) chosen with a first cap of 1,550 USD-equivalent | decision 204; decision 228a | decision log; research-r10-assessment.md O-1 |
+| 6 | One approval of each exact recorded batch plan | decision 201 | decision log |
+| 6 | The legacy arm keeps the format guide of the 400, not their exact prompts | decision 206 | decision log |
+| 7 | Per-title record that links reply, factory MIDI and V2 for new parents | MG-3686 | work ledger |
+| 7 | Runs whose verdict records were not kept | prototype-4 | research-r8-assessment.md, Part B R8-2 |
+| 7 | Record that binds a verdict to its rule hashes | MG-3652 | work ledger |
+| 9 | The AI-use statement names the Codex Music sessions (A coordinating, three workers, B submissions) as V2's revisers | decision 228e | reframe-mgchart-study2.md §49 |
+
+**Table D2. Sent prompt components of the 400 songs, section 3.1 (sha256 prefixes; guide pins compared in send form, the pin minus its final LF).**
+
+| Songs | Guide sent | Template | System | Example | Twist |
+|---|---|---|---|---|---|
+| Funk 001-200 | pin funk-used-001-200 (send form 750ac411) | fadea27c | 557edda8 | af453660 | none |
+| Industrial 015-200 | pin industrial-1212, 0af58319 (send form 663b0b87) | c1c4fd74 | 1ee6769d | 1957246d | 70 songs |
+| Industrial 01-14, except 09 | none: 68140447 (unpinned) | 4fe1581d | 1ee6769d | 1957246d | none |
+| Industrial 09 | none: 2f8b42ab (unpinned) | not kept | 1ee6769d | ef42ac07 (not kept) | none |
+
+**Table D3. Rule versions of the second rule set (128-142), section 4.4, over the registered steps.**
+
+| Version | Rule hashes (128-142; chain_revoked) | Verdict changes in its side-by-side check |
+|---|---|---|
+| before MG-3678 | 851e406c | - |
+| MG-3678 | 47f9e17c; c06bf6c9 | not counted in our sources |
+| MG-3676 (named note matchers) | 6e6dd77c; 638b6147 | 0 of 1,032 steps |
+| MG-3628 (audibility receipts; side-by-side before merge) | ddf3b79d; 8ab51a76 | 0 of 1,032 steps; 0 newly strict; 0 cells cleared (none was possible: the rule never changes a verdict, and no receipt exists for the 8 pending titles) |
+
+MG-3676 only adds report fields that name the note matcher. Its hashes moved because the shared verdict function is
+hashed into both rules; every verdict still uses the same matcher. A separate what-if, which paired final notes with O
+by identity instead of that matcher, would flip the silent-note verdict on 10 steps and change only counts on 68 more.
+That is not an effect of MG-3676: decision 140 refuses all 78 under every version, and none of them is among the 8. The
+first 180 rows of the current revoked.tsv reproduce the a69dfd52 snapshot exactly.
 
 ## Data and code
 
