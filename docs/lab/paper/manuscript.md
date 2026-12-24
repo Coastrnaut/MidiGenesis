@@ -477,7 +477,7 @@ show a difference in its main comparison.
 | Met a registered criterion (15) | E01, E07, E09, E34, E36, E42, E48, E65 (product tests); E02, E04, E05, E06, E08, E47, E50 (registered contrasts) |
 | Completed, no pass rule (3) | E11, E39, E60 |
 | Did not meet the criterion, outcome `null` (3) | E03, E10, E17 |
-| Went against the criterion (4) | E41, E49, E64 (Section 5.4); E59 (Section 5.4) |
+| Went against the criterion (4) | E41, E49, E59, E64 (Section 5.4) |
 | Not estimable (10) | E13, E14, E29, E31, E35, E46, E51; E56, E57 and E58, which needed recorded source files lost on 2026-12-07 |
 | Not run (7) | E15, E26, E32, E44, E52; E43 and E63 (holdout sealed) |
 
@@ -801,7 +801,7 @@ independent host, cross-platform, same project team: the first independent-host 
 use an unpatched build; a build that needs a platform patch would be reported as "not reproduced (platform patch
 needed)", and its cross-architecture tolerances are fixed before any output is produced. Only the macOS leg would run on
 a second machine. It changes the build and architecture too, and it does not rerun X1 or X8, so it would not settle the
-single-machine limit of Section 8, item 9. None of the three is an independent-group reproduction (Section 8, item 10). Some things no step can reproduce. Paid model calls are recomputed from the stored logs, plans and songs, never
+single-machine limit of Section 7, item 1. None of the three is an independent-group reproduction (Section 8, item 10). Some things no step can reproduce. Paid model calls are recomputed from the stored logs, plans and songs, never
 sent again. Wall times are reported, never compared. The disclosed pre-run looks at registered material
 (deviation items 27, 28, 30 and 31) and the seed overlap of item 26 stay. E26, the registered reproduction check,
 was not run: the frozen runner needs live sub-runs over a set that includes sealed entries (rulings §97, §98). This
