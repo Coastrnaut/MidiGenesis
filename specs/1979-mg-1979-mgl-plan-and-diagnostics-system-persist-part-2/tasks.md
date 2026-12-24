@@ -53,7 +53,7 @@ touched areas: the MGL suite (src/mgl/fixits.cpp changed) and `ctest --preset ag
 
 ## Phase 5: Polish
 
-- [ ] T011 Run the existing fix tests (`mgl\.fix_.*`, `cli\.r6_mgl_validate_fix_json`) and the version corpus to show LF
+- [X] T011 Run the existing fix tests (`mgl\.fix_.*`, `cli\.r6_mgl_validate_fix_json`) and the version corpus to show LF (reader PL, 2026-12-24: plant log spec-handover/MG-1979-plants-run-2026-12-24/baseline-254c62c5.log: fix tests, version corpus and mgl.crlf_compile_equal, 8 of 8 passed)
   results unchanged (SC-003); planted faults F1-F3, recorded and reverted
 - [ ] T012 Run the feature regex and touched-area tests through the test token
 
