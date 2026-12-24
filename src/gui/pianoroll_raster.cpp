@@ -314,16 +314,15 @@ void LayeredRollWidget::simulateContextLossForTest() {
     applyRenderDecision();
 }
 
-void LayeredRollWidget::setScene(std::shared_ptr<const Scene> scene, const mg::TimeMap* tm, std::shared_ptr<const Scene> whole, bool keepDrag) {
+void LayeredRollWidget::setScene(std::shared_ptr<const Scene> scene, const mg::TimeMap* tm, std::shared_ptr<const Scene> whole) {
     scene_ = std::move(scene);
     wholeScene_ = std::move(whole);
     timeMap_ = tm;
     order_ = scene_ ? LayerOrder::fromScene(*scene_) : LayerOrder{};
-    // MG-421: a song change ends a drag (pre-press selection restored). MG-2432: not one that leaves the dragged notes alone.
-    if (!keepDrag) cancelGesture();
+    cancelGesture();  // MG-421: a song change ends a drag (pre-press selection restored)
     gesture_.setSnap(snap_, timeMap_);
     // MG-1503: without the folded rows, which may gain one from this song; refreshDrumRows hands over the new ones.
-    if (!keepDrag) (void)gesture_.setShownRows(scene_.get(), {});
+    (void)gesture_.setShownRows(scene_.get(), {});
     quantizePreview_.clear();  // MG-417: a preview never survives a song change
     reasons_->hide();
     quantizeText_.clear();
@@ -392,10 +391,10 @@ void LayeredRollWidget::setTheme(const RenderTheme& theme) {
     update();
 }
 
-void LayeredRollWidget::setLayerModel(const TrackLayerModel& model, bool keepDrag) {
+void LayeredRollWidget::setLayerModel(const TrackLayerModel& model) {
     order_ = model.renderOrder();
     refreshLanes();
-    refreshDrumRows(keepDrag);  // here and not in setScene, whose order shows every track until this call
+    refreshDrumRows();  // here and not in setScene, whose order shows every track until this call
     refreshRollAccessibility(*this, a11y_, true);  // MG-530
     update();
 }
@@ -523,16 +522,14 @@ QString LayeredRollWidget::modeText() const {
 
 // MG-1503 folded drum view -------------------------------------------------------------------------------------------
 
-void LayeredRollWidget::refreshDrumRows(bool keepDrag) {
+void LayeredRollWidget::refreshDrumRows() {
     std::vector<int> rows;
     if (drumFold_ && scene_ && lanePresentation().kind == LaneMode::DrumLanes)
         rows = usedDrumRows(wholeScene_ ? *wholeScene_ : *scene_, order_, addedDrumRows_);
     if (rows == vp_.rows) {
-        if (keepDrag) return;  // MG-2432: the gesture holds these rows already
         if (gesture_.setShownRows(scene_.get(), rows)) emit selectionChanged();
         return;
     }
-    if (keepDrag) cancelGesture();  // MG-2432: other rows move the notes under the pointer
     if (vp_.rows.empty()) unfolded_ = vp_;
     Viewport v = vp_;
     if (rows.empty() && unfolded_) {
@@ -853,12 +850,10 @@ QString LayeredRollWidget::guideText() const {
     return QString::fromStdString(describeGuides(harmonyRegions(*song_), guides_, at));
 }
 
-void LayeredRollWidget::setEditScope(const EditScope& scope, bool keepDrag) {
+void LayeredRollWidget::setEditScope(const EditScope& scope) {
+    cancelGesture();  // MG-421: a scope change ends a drag (pre-press selection restored, selectionChanged emitted)
     const std::vector<StableId> before = gesture_.selectedIds();
-    if (!keepDrag) {  // MG-2432: kept only when it is the scope the drag began in
-        cancelGesture();  // MG-421: a scope change ends a drag (pre-press selection restored, selectionChanged emitted)
-        gesture_.setScope(scope);
-    }
+    gesture_.setScope(scope);
     syncPickList();
     // MG-4127: notes outside the new scope were dropped; say so, so the shared selection and the inspector follow.
     const bool dropped = gesture_.selectedIds() != before;
