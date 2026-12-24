@@ -9,6 +9,9 @@
 #                                              without --overwrite is refused (exit 7) and leaves both files byte-identical
 # Inputs: -DWS=midigenesis_ws -DANALYZE=midigenesis -DWORK=<folder>. Prints "group6_evaluation_e2e: OK".
 cmake_minimum_required(VERSION 3.25)
+if(NOT WORK OR NOT WS OR NOT ANALYZE)
+    message(FATAL_ERROR "group6_evaluation_e2e: give -DWS= -DANALYZE= -DWORK=")
+endif()
 set(_failures 0)
 macro(fail msg)
     message(STATUS "FAIL: ${msg}")
@@ -33,7 +36,7 @@ function(run out rc)
     set(${rc} "${_rc}" PARENT_SCOPE)
 endfunction()
 
-run(_o _rc "${ANALYZE}" mgl compile "${WORK}/song.mgl" --out "${WORK}/song.mid")
+run(_o _rc "${ANALYZE}" mgl compile "${WORK}/song.mgl" --out "${WORK}/song.mid" --project "${WORK}/song.mgproj" --seed 1)
 if(NOT _rc EQUAL 0)
     message(FATAL_ERROR "group6_evaluation_e2e: compile failed (exit ${_rc}): ${_o}")
 endif()
