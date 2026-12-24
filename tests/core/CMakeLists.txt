@@ -613,6 +613,13 @@ target_link_libraries(r6_semantic_merge_approval_check PRIVATE mg_core)
 mg_apply_flags(r6_semantic_merge_approval_check)
 add_test(NAME core.r6_semantic_merge_scripted_approval COMMAND mg_core_tests r6_semantic_merge_approval_check)
 set_tests_properties(core.r6_semantic_merge_scripted_approval PROPERTIES PASS_REGULAR_EXPRESSION "r6_semantic_merge_approval_check: OK" TIMEOUT 300)
+# MG-1621 (CAP-0225 AC-3): a merge with a theory finding lists it, waits for approval and records it in whole keys.
+mg_test_program(mg_core_tests merge_finding_approval_check ${PROJECT_SOURCE_DIR}/tests/workspace/semantic_merge/merge_finding_approval_check.cpp)
+target_link_libraries(merge_finding_approval_check PRIVATE mg_core)
+mg_apply_flags(merge_finding_approval_check)
+add_test(NAME backlog.cap_0225.ac03_merge_waits_for_finding_approval COMMAND mg_core_tests merge_finding_approval_check)
+set_tests_properties(backlog.cap_0225.ac03_merge_waits_for_finding_approval PROPERTIES
+    PASS_REGULAR_EXPRESSION "merge_finding_approval_check: OK" TIMEOUT 300)
 # MG-757 (R6-218): the mg_core oracle of the studio theory CLI tests (cli.r6_theory_*); no test of its own.
 mg_test_program(mg_core_tests r6_theory_cli_oracle ${PROJECT_SOURCE_DIR}/tests/r6/theory/cli/theory_cli_oracle.cpp)
 target_link_libraries(r6_theory_cli_oracle PRIVATE mg_core)
