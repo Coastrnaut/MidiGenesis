@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md)
 - [x] User scenarios cover primary flows (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md)
-- [ ] Feature meets measurable outcomes defined in Success Criteria (reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md: SC-001 to SC-004 have tests, SC-005 shown (slot6-4265-red.log); needs a run on the merged code) (reader acc0, 2026-12-23: undecidable until the build and test log of the group-2 branch)
+- [ ] Feature meets measurable outcomes defined in Success Criteria (reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md: SC-001 to SC-004 have tests, SC-005 shown (slot6-4265-red.log); needs a run on the merged code)
 - [x] No implementation details leak into specification (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md)
 - [x] Which public page names this behaviour, and does it change with this feature? (wrong, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md: as CHK021) -> repaired as reader HH wrote (5a9a1d3e3d); open for a second look -> as CHK021 (GG round 2): the automatic-save line corrected with GG's words; open for a further look -> right on reader GG round 2 at 598f8f157d, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs-2.md; I read professional.md:159-174, spec.md:100-102 and autosave.cpp:366-390 myself
 

@@ -6,28 +6,28 @@
 
 ## Content Quality
 
-- [x] No implementation details (languages, frameworks, APIs) (reader acc0, 2026-12-23: right)
-- [x] Focused on user value and business needs (reader acc0, 2026-12-23: right)
-- [x] Written for non-technical stakeholders (reader acc0, 2026-12-23: right)
-- [x] All mandatory sections completed (reader acc0, 2026-12-23: right)
+- [ ] No implementation details (languages, frameworks, APIs)
+- [ ] Focused on user value and business needs
+- [ ] Written for non-technical stakeholders
+- [ ] All mandatory sections completed
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain (reader acc0, 2026-12-23: right)
-- [x] Requirements are testable and unambiguous (reader acc0, 2026-12-23: right)
-- [x] Success criteria are measurable (reader acc0, 2026-12-23: right)
-- [x] Success criteria are technology-agnostic (no implementation details) (reader acc0, 2026-12-23: right)
-- [x] All acceptance scenarios are defined (reader acc0, 2026-12-23: right)
-- [x] Edge cases are identified (reader acc0, 2026-12-23: right)
-- [x] Scope is clearly bounded (reader acc0, 2026-12-23: right)
-- [x] Dependencies and assumptions identified (reader acc0, 2026-12-23: right)
+- [ ] No [NEEDS CLARIFICATION] markers remain
+- [ ] Requirements are testable and unambiguous
+- [ ] Success criteria are measurable
+- [ ] Success criteria are technology-agnostic (no implementation details)
+- [ ] All acceptance scenarios are defined
+- [ ] Edge cases are identified
+- [ ] Scope is clearly bounded
+- [ ] Dependencies and assumptions identified
 
 ## Feature Readiness
 
-- [x] All functional requirements have clear acceptance criteria (reader acc0, 2026-12-23: right)
-- [x] User scenarios cover primary flows (reader acc0, 2026-12-23: right)
-- [x] Feature meets measurable outcomes defined in Success Criteria (reader acc0, 2026-12-23: right)
-- [x] No implementation details leak into specification (reader acc0, 2026-12-23: right)
+- [ ] All functional requirements have clear acceptance criteria
+- [ ] User scenarios cover primary flows
+- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [ ] No implementation details leak into specification
 
 ## Notes
 

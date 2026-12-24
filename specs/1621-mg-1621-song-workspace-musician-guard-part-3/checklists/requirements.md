@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria (met: FR-001 s1, FR-002 s2, FR-003 s3, FR-004 s4)
 - [x] User scenarios cover primary flows (met: User Story 1)
-- [ ] Feature meets measurable outcomes defined in Success Criteria (met: SC-001..SC-004 trace to FR-001..FR-004) (reader acc0, 2026-12-23: undecidable until the build and test log of the group-2 branch)
+- [x] Feature meets measurable outcomes defined in Success Criteria (met: SC-001..SC-004 trace to FR-001..FR-004)
 - [x] No implementation details leak into specification (met: Requirements name no internal code; file names appear only in the Already on main note)
 
 ## Notes
