@@ -52,3 +52,7 @@ T001-T002 -> T003-T004 -> US1 (T005-T007) -> US2 (T008) and US3 (T009) -> Polish
 ## Implementation strategy
 
 MVP is US1 with the fixture comparisons; US2 adds the change section; US3 is a small exit-code and wording guard.
+
+## Phase 7: Convergence
+
+- [ ] T012 Record in an amendment that the exclusion rules are the report's own named list (fixtures/, planted/, generated/, third-party, holdout names counted only) and not MG-1006's table, or read MG-1006's rules, per FR-006 and the spec's MG-1006 assumption (partial)
