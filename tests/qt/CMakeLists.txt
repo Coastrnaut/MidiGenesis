@@ -1268,6 +1268,10 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_4060.${_mg4060_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4535: the Claude keys window says what governs the studio's sends (empty, past stop, coming stop through the window's clock).
+    add_test(NAME backlog.mg_4535.ac01 COMMAND mg_studio_tests claude_key_routes_check keysPanelSaysWhatGoverns)
+    set_tests_properties(backlog.mg_4535.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     mg_apply_flags(claude_key_writes_check)
     mg_apply_flags(claude_key_routes_check)
     # MG-730 (R6-199) ux.r6_metric_tooltip: the Compare metrics view shows each metric's registry card text as the first
