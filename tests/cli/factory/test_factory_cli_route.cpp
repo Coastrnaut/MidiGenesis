@@ -936,7 +936,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             check(post.err.contains("warning: join check part_length, line 5") && post.err.contains("accepted by Person"),
                   "factory post still names the sign, beside the person: " + (post.out + post.err).left(600).toStdString());
             check(yes.code == 0 && read(dir + "/joined.txt") == whole && !QDir(folder + "/cells/001/attempt-2").exists(), "accepted as shown, nothing is sent again: " + yes.err.toStdString());
-            for (const Out* o : {&planOut, &consent, &sent, &seen, &yes, &post})
+            for (const Out* o : {&consent, &sent, &seen, &yes, &post})  // the plan prints the request itself, which may use the word
                 check(!(o->out + o->err).contains("complete"), "no command says that a joined song is complete: " + (o->out + o->err).left(900).toStdString());
         }
 
@@ -1105,6 +1105,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         mg::ai::StructuredRequest planned;
         planned.model = "claude-opus-5-5";
         planned.system = "SYSTEM S\n";
+        planned.content = mg::ai::SongContent::noSong();  // MG-4338: words of this test
         planned.turns.push_back(mg::ai::ChatTurn{"user", "USER U", {}, {}, {}});
         mg::qt::ClaudeCliConfig cliBase;
         cliBase.program = fakeProgram();
