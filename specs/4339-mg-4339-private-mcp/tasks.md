@@ -15,7 +15,7 @@
 
 ## Phase 2: User Story 2 - a plan file from a marked song isn't offered (P2)
 
-- [ ] T005 [US2] Test `private.route.r12_files` in `tests/mcp/private_marks_mcp_check.cpp`; PF: the list names the file
+- [X] T005 [US2] Test `private.route.r12_files` in `tests/mcp/private_marks_mcp_check.cpp`; PF: the list names the file (reader PL, 2026-12-24: plant log spec-handover/MG-4339-plants-run-2026-12-24/planted-4303-route-r12-files.log: only private.route.r12_files fails; baseline-09372f2d.log 3 of 3 passed)
 - [ ] T006 [US2] The fixed line in `src/mcp/workspace.cpp` and `src/mcp/tools/workspace_tools.cpp`
 
 ## Phase 3: Closing
