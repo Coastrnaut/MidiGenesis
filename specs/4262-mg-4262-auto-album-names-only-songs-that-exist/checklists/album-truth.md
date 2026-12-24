@@ -33,7 +33,7 @@
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 Are several mistakes, mistakes in every text, and an empty text covered? [Coverage, Spec §Edge Cases] -> wrong on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md): an empty text is refused by the brief reader first (autonomous_album.cpp:257, studio_auto.cpp:892, exit 4); first edge case in NN's words; open for a second look
+- [x] CHK014 Are several mistakes, mistakes in every text, and an empty text covered? [Coverage, Spec §Edge Cases] -> wrong on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md): an empty text is refused by the brief reader first (autonomous_album.cpp:257, studio_auto.cpp:892, exit 4); first edge case in NN's words; open for a second look -> right, reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv): US1 sc. 3, the edge case "Every text has a mistake", the empty text refused with exit 4 (`studio.parse.album_brief`); autonomous_album.cpp:257 and studio_auto.cpp:936 do it
 - [x] CHK015 Is the case covered where the brief named an older song for a track that then failed? [Edge Case, Spec §Edge Cases] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 - [x] CHK016 Is it stated what happens to a warning when a repair removes its cause? [Edge Case, Spec §FR-008, §Edge Cases] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 - [x] CHK017 Is the good case, without any of this, protected by a requirement? [Coverage, Spec §FR-010] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
