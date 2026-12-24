@@ -15,7 +15,11 @@ so every transcript counts as protected." Repairs the archive-open report of MG-
 - **Archive-open report**: the lines "transcripts unavailable: N (excluded by the archive: a, protected, cannot be opened here: b, never
   recorded: c)" and the JSON field `archive_open_report`.
 - **Kept transcript**: an opted-in, encrypted transcript (MG-491) inside the restored copy.
-- **Openable here**: the transcript's cipher scheme is this computer's, and this account can decrypt it.
+- **Openable here**: the transcript's cipher scheme is this computer's, its stored hash matches its ciphertext, this account can
+  decrypt it, and the decrypted bytes start with the transcript header `MGTX1` (the report's own test,
+  src/workspace/archive_open_report.cpp:43-49). A test sets this up by keeping one transcript with the test cipher of the same scheme and
+  one with a stand-in of another scheme.
+- **Never recorded**: an exchange in a copy whose transcripts were not excluded, but which has no transcript (transcripts were off).
 
 ## Facts at the copy's commit (integ/rolling, read 2026-12-24)
 
@@ -63,6 +67,8 @@ archive holds.
 2. **Given** a backup folder of the same song, **When** it is restored with `--into NEWDIR`, **Then** the counts are the same.
 3. **Given** an archive made without transcripts, **When** it is restored, **Then** the report says "excluded by the archive" as today.
 4. **Given** a platform without a cipher, **When** the archive is restored, **Then** both transcripts count as protected.
+5. **Given** a backup folder (transcripts not excluded) with one AI exchange that has no transcript, **When** it is restored, **Then** the
+   report says "never recorded: 1" as today.
 
 ### Edge Cases
 
@@ -74,7 +80,8 @@ archive holds.
 
 ### Functional Requirements
 
-- **FR-001**: The restore command MUST build the archive-open report with this platform's transcript cipher.
+- **FR-001**: The restore command MUST build the archive-open report with this platform's transcript cipher, for both sources (a
+  backup folder and an `.mgarchive` file).
 - **FR-002**: The counts in the text lines and the JSON field MUST match what the copy holds: openable ones are not counted as unavailable.
 - **FR-003**: Without a usable cipher, transcripts MUST count as protected (never as openable).
 - **FR-004**: The report MUST NOT print, log or write any transcript text; decrypted text lives only in memory for the count.
@@ -89,9 +96,14 @@ archive holds.
 
 - **SC-001**: For the two-transcript archive, the command line reports exactly 1 protected transcript (today 2).
 - **SC-002**: The counts are right on 100% of the test archives (with transcripts, without, foreign scheme), for both restore sources.
-- **SC-003**: A planted fault (cipher left out again) turns exactly the FR-006 test red.
+- **SC-003**: A planted fault (cipher left out again) turns exactly the FR-006 test red; the core counting test
+  (tests/core_standalone/archive_open_report_check.cpp) passes its own cipher and stays green. The CTest log is kept outside the
+  repository (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4608-ctest.log).
 
 ## Assumptions
 
 - The test suite can make a transcript under this account's cipher and one under a stand-in scheme without network.
 - The output wording is unchanged; only the counts change (no new shown text, so no owner text gate).
+- Nothing is sent to any AI or network and no AI reply text is stored; the restore stays fully offline.
+- Dependencies: the archive-open report of MG-2535 (MG-490) and the transcript cipher scheme of MG-491 (`dpapi-user-v1` on Windows,
+  include/midigenesis/qt/transcript_cipher.h:41-42), both on main at the copy's commit.
