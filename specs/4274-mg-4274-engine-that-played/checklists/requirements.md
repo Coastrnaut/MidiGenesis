@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 - [x] User scenarios cover primary flows -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
-- [ ] Feature meets measurable outcomes defined in Success Criteria -> reader NN: leave open; SC-002 has no comparison of whole answers with the program of before (T022 open); song_report and evolution were red in t1, green in t2
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> reader NN: leave open; SC-002 has no comparison of whole answers with the program of before (T022 open); song_report and evolution were red in t1, green in t2 -> undecidable, reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv): SC-001, 003, 005 shown (#4285-#4297, #3208); the red run, SC-002 (T022) and SC-004 (T019 MIDI bytes) have no log
 - [x] No implementation details leak into specification -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 
 ## Notes
