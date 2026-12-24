@@ -2194,6 +2194,10 @@ END OF SONG
         check(looked["version"].asInt() == kJoinChecksVersion && looked["checked"].asBool() && looked["signs"].isArray() && looked["signs"].size() == 0 &&
                   looked["note"].asString().rfind("no sign of a lost line was found", 0) == 0 && rec["joined"].dump().find("complete") == std::string::npos,
               "a song without a sign: an empty list, and nothing says that it is complete: " + looked.dump());
+        const auto noSign = songText(run.run / "cells" / "001" / "attempt-1", rec);
+        check(noSign.ok() && !noSign.value().warnings.empty() &&
+                  std::none_of(noSign.value().warnings.begin(), noSign.value().warnings.end(), [](const std::string& w) { return w.find("complete") != std::string::npos; }),
+              "no warning of a joined song without a sign says that it is complete");
         const std::vector<std::string> allChecks(std::begin(kJoinChecks), std::end(kJoinChecks));
         for (std::size_t i = 0; i < alone.size(); ++i) {
             const std::string name = alone[i].want, song = alone[i].song;

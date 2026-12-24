@@ -936,6 +936,8 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             check(post.err.contains("warning: join check part_length, line 5") && post.err.contains("accepted by Person"),
                   "factory post still names the sign, beside the person: " + (post.out + post.err).left(600).toStdString());
             check(yes.code == 0 && read(dir + "/joined.txt") == whole && !QDir(folder + "/cells/001/attempt-2").exists(), "accepted as shown, nothing is sent again: " + yes.err.toStdString());
+            for (const Out* o : {&planOut, &consent, &sent, &seen, &yes, &post})
+                check(!(o->out + o->err).contains("complete"), "no command says that a joined song is complete: " + (o->out + o->err).left(900).toStdString());
         }
 
         // MG-4119 FR-016: an answer of Claude Code's own second try becomes a song only after a person accepts it, and keeps its mark.
