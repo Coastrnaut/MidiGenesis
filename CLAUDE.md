@@ -166,9 +166,17 @@ Engineering plans, round folders, release, security, research register and repor
   B6 (owner, 2026-12-03): agents never build or test the `windows-msvc-core*` presets; gates build and test the
   Release core and CI keeps the Debug core. The Qt-free rule stays guarded by the configure-time mg_core link check
   and CTest `governance.qt_free_core`.
-- **Feature groups per agent (owner 2026-12-05, lesson)**: each build-slot agent works a group of about 5 related
-  features at once, as in Round 5, not one feature per agent. A group shares one subsystem and has files disjoint from
-  the other slots' groups, and no feature in it waits on another slot. Features that need a spec (see the working rule
+- **Feature groups per agent (owner 2026-12-05, lesson; resized by decisions 438 and 446, 2026-12-23; owner's yes in
+  the lead session 2026-12-24, "Yes, update it")**: each build-slot agent works a group of up to 20 features with
+  finished specs, from one area and at most two user paths. The group joins in parts that share one path: 5-7 features
+  per part, or 3-5 per part for Music's chart and factory paths (a chart-language change, its warnings, golden lines
+  and test charts stay in one part). After each feature: an incremental build of the touched targets and that
+  feature's own tests. Once per part: first merge the current integ/rolling tip into the part's branch, then run the
+  part's user-path test and the area tests, then renew the generated lists in a separate last commit. Another agent
+  converges the part on that final commit (the lists commit). Before the part joins, it names every golden-song or
+  golden-state change it intends (song or file, and line). A golden change that no part named is red (decision 446,
+  A9). A group shares one subsystem and has files disjoint from the other slots' groups, and no feature in it waits
+  on another slot. Features that need a spec (see the working rule
   above) get the Spec Kit skills, one specs/ directory each and the checklist review; commit after every logical step.
   It works on one group branch (`feat/mg-AAA-BBB-<area>`) and builds and tests incrementally. It runs the targeted
   tests of cycle-time rule 2 after its final `git merge main` and reports per feature. The lead merges the group once and records every id
@@ -178,6 +186,13 @@ Engineering plans, round folders, release, security, research register and repor
 - **Cycle-time rules (owner, 2026-12-04; items 1-5 and 7-9 approved, item 6 rejected)**:
   1. The batch gate runs in its own worktree on a pinned commit (`cmake -P cmake/gate.cmake` with `-DGATE_WORKTREE=ON -DGATE_COMMIT=<rev>`); merges to main
      continue while it runs.
+  1a. Rolling joins (decision 446): parts join integ/rolling one at a time. Before each join, a merge-tree check runs
+     the part against the tip and against every other queued part. After each join, the pre-gate check runs in a
+     second build tree. If a part turns the check red (red after its merge, green at the merge's parent), a revert
+     commit on the integration branch takes it out, naming the part, the red test and the merge. The group's agent
+     fixes the part on the part's own branch, and the part rejoins with a fresh merge within 24 h of the revert
+     commit. Otherwise its ids go back to the ready queue with the revert named in their ledger notes. main moves
+     only to a gated commit.
   2. Owner 2026-12-07 ("Yes, targeted tests"), amended by owner decision 96 (2026-12-14): after their final
      `git merge main` agents run targeted tests through the test pool: (a) each feature's own tests (the feature
      regexes), (b) the tests of every area they changed (tests registered from the touched tests/ subfolders, plus
@@ -185,7 +200,13 @@ Engineering plans, round folders, release, security, research register and repor
      cmake/ or CMake files, they also run (c) `ctest --preset agent-ninja-product`, the gate's product guards. They
      no longer run `^(governance|docs)\.`. The gate runs the product guards; CI runs the whole suite, `history` and
      `full` included, until phase 2. If gate failures rise clearly above about 20% over the next two days, go back
-     to the full agent run.
+     to the full agent run. Also (d) the part's user-path test, through the real binary or the offscreen window
+     action, checking the text the person sees, and, where the part books a send or writes stored state, killing
+     after that step and restarting (nothing sent twice, the answer back or named, nothing older written back). It
+     runs once per part before the part joins and then stays in the gate tier, so every later gate runs it. A slow
+     one is split or made faster. A flaky one becomes a fix item. A part may join with it quarantined (known-flaky
+     line plus fix id), but no feature of that part is recorded as passed until the test is fixed and green in a gate
+     (decision 446).
   3. The lead skips local re-verification when a branch already contains current main and has a green full-suite
      log; the gate is the backstop.
   4. A spec or plan edit that changes no FR/SC id gets a wording note (`mg_ledger wording`) instead of a re-gate.
@@ -220,7 +241,7 @@ Engineering plans, round folders, release, security, research register and repor
   ("approved", build engineer's test-token proposal): once `build/test-token-pool` is merged and gated, the token
   folder has two pools: 4 build tokens for `cmake --build` (including scripts that build before testing) and 3 test
   tokens for `ctest` runs (`-DPOOL=test`); while a gate holds `gate.lock`, builds get 3 and tests 2; holders are not
-  preempted. Until then the 5-token rule above applies. Owner 2026-12-20 (lead session, "6 tokens at -j 5 (Recommended)", build engineer's measurement: 24 cores, 32 threads, 64 GB): the build pool has 6 tokens and agent builds use `-j 5` (30 compilers, the same CPU as 4 x `-j 8`); while a gate holds `gate.lock`, builds get 4 of the 6; the reserved critical-path token is the 6th, so other agents use at most 5. This replaces the 4-token and `-j 8` build figures above; ctest keeps `-j 8` and the 3-token test pool. Reserved critical-path slot (owner 2026-12-18, lead session: "yes, add the reserved critical path slot"; lesson: the MG-3709 selection run waited about 20 minutes behind four full rebuilds started after a gate merge): one of the 4 build tokens is reserved for the critical-path agent the lead names; other agents use at most 3. A critical-path agent builds only the targets it needs (`--target ...`), not the whole preset. Agents off the critical path do not merge main mid-chain; they merge just before their gate. Agent builds and tests (owner 2026-12-05, Ninja + sccache), from the
+  preempted. Until then the 5-token rule above applies. Owner 2026-12-20 (lead session, "6 tokens at -j 5 (Recommended)", build engineer's measurement: 24 cores, 32 threads, 64 GB): the build pool has 6 tokens and agent builds use `-j 5` (30 compilers, the same CPU as 4 x `-j 8`); while a gate holds `gate.lock`, builds get 4 of the 6; the reserved critical-path token is the 6th, so other agents use at most 5. This replaces the 4-token and `-j 8` build figures above; ctest keeps `-j 8` and the 3-token test pool. Reserved critical-path slot (owner 2026-12-18, lead session: "yes, add the reserved critical path slot"; lesson: the MG-3709 selection run waited about 20 minutes behind four full rebuilds started after a gate merge): one of the 4 build tokens is reserved for the critical-path agent the lead names; other agents use at most 3. Under rolling joins it is held by the integration builder's check after each join (decision 446). A critical-path agent builds only the targets it needs (`--target ...`), not the whole preset. Agents off the critical path do not merge main mid-chain; they merge just before their gate. Agent builds and tests (owner 2026-12-05, Ninja + sccache), from the
   slot root: `cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -- cmake --build --preset
   agent-ninja-release` and the same wrapper for `ctest --preset
   agent-ninja-release` (outputs in build/windows-msvc-ninja/Release; msvc_env loads the developer environment).
@@ -230,7 +251,7 @@ Engineering plans, round folders, release, security, research register and repor
   One integration builder per batch (owner decision 216, 2026-12-17, R9-39: "Yes, change the slot rules"; confirmed in
   the lead session, "yes approved"): each batch has one integration build agent (the lead's integration slot, or one
   agent the lead names). Only it merges the batch's branches into the integration branch, builds it, runs the targeted
-  tests and publishes the drop. Each drop is a read-only folder per commit (`MidiGenesis-tmp/build-proto-<sha>/` with
+  tests and publishes the drop; it also does the rolling joins of cycle-time rule 1a, the check after each merge and any revert commits (decision 446). Each drop is a read-only folder per commit (`MidiGenesis-tmp/build-proto-<sha>/` with
   SHA256SUMS); `build-proto-LATEST.txt` is updated only after its sums are written and checked. The other agents never
   build the integration branch: they use a drop's binaries read-only and build only their own branch in their own slot
   (a private build tree that no other agent, gate or drop reads). Build and test tokens and their counts are unchanged.
@@ -297,6 +318,9 @@ Engineering plans, round folders, release, security, research register and repor
 - **Keep CI green**: GitHub Actions (`windows-ci`) must keep building and passing on main. After pushes, check
   `gh run list --branch main` at the next natural checkpoint and fix failures in a scoped commit; never wait or
   block on CI before continuing work.
+  A test that passes locally and fails in CI is first recorded as a CI fault. If the fault isn't explained within
+  24 h, it becomes a code-fault item. Each repair names the finished feature and the audit line it closes (decision
+  446, A11).
 - **Clean up after agents**: once an agent's branch is merged into main, remove its worktree
   (`git worktree remove`) and delete its branch (`git branch -d`), after verifying it is merged and clean.
   Owner 2026-12-05: keep `.claude/worktrees` cleaned up continuously, not in batches. After every merge, release
