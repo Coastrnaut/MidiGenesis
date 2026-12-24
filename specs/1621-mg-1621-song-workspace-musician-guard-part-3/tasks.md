@@ -36,6 +36,10 @@
 
 ## Phase 3: Polish
 
+  Note (2026-12-23, group 2): T002-T004 written in the code copy (joinKeysWithin in selective_merge.cpp, the new check and its
+  registration), not yet built or run, so the boxes stay open. Planted faults as patches:
+  C:/GIT/MidiGenesis-tmp/spec-handover/planted-1621-{unlisted,missing-key,half-key,wrong-more}.patch. mg_core_tests is
+  already covered by an honesty entry; the gate core filter keeps core tests (no dropped-tests row).
 - [ ] T005 Run the CTest regex and the area regex through the test token; apply each planted fault, confirm failure, revert
 - [ ] T006 Report
 
