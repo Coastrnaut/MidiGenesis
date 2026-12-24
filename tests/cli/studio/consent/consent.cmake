@@ -8,12 +8,11 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_qtsupport)
     add_test(NAME cli.r6_consent_single_store COMMAND mg_qt_tests r6_consent_single_store all
              "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/fixtures" "${CMAKE_CURRENT_BINARY_DIR}/r6_consent_single_store")
     set_tests_properties(cli.r6_consent_single_store PROPERTIES PASS_REGULAR_EXPRESSION "r6_consent_single_store: OK all")
-    # MG-4201: 8 programs at once record consent in ONE store file, 2 rounds here. The proof run of the spec takes 12:
-    #   mg_qt_tests r6_consent_single_store many <fixtures> <scratch> 12
+    # MG-4201 (T009): 8 programs at once record consent in ONE store file, 12 rounds, as the proof run of the spec.
     add_test(NAME backlog.mg4201.ac01_programs_share_one_store COMMAND mg_qt_tests r6_consent_single_store many
-             "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/fixtures" "${CMAKE_CURRENT_BINARY_DIR}/mg4201_shared_store")
+             "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/fixtures" "${CMAKE_CURRENT_BINARY_DIR}/mg4201_shared_store" 12)
     set_tests_properties(backlog.mg4201.ac01_programs_share_one_store PROPERTIES PASS_REGULAR_EXPRESSION "r6_consent_single_store: OK many"
-                         RUN_SERIAL TRUE TIMEOUT 300)
+                         RUN_SERIAL TRUE TIMEOUT 900)
     # MG-1290: the rights answer of imported material, apart from the send consent (scratch store, in-memory songs).
     mg_test_program(mg_qt_tests rights_answer_check "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/consent/rights_answer_check.cpp")
     target_link_libraries(rights_answer_check PRIVATE mg_studio_cli mg_core)

@@ -46,3 +46,9 @@
 ## Implementation strategy
 
 US1 (T002 and T003) is the fix. US2 and US3 guard it. Everything is on one branch, with one commit per step.
+
+Note (2026-12-23, group 2): T007's plant is C:/GIT/MidiGenesis-tmp/spec-handover/planted-4201-single-attempt.patch (load()
+opens once); its failure line goes into plan.md after the joint build. T009: the `many` mode of
+tests/cli/studio/consent/consent_single_store.cpp already runs 8 programs on ONE store path and checks that none is refused
+and every recorded consent is in the store; its registration backlog.mg4201.ac01_programs_share_one_store now runs 12 rounds
+(TIMEOUT 900). Both boxes stay open until the run. MG-4365 (a withdrawal overwritten by an older write) is not this feature.
