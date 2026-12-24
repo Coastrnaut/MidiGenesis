@@ -38,25 +38,28 @@ resume.json and the summary.
 
 ---
 
-### User Story 2 - A resume that cannot keep its plan deletes nothing (Priority: P2)
+### User Story 2 - A resume that cannot read its plan's choice deletes nothing (Priority: P2)
 
-The run folder's plan no longer matches what a resume would plan for another reason (the experiment registry or the
-entry list changed since the run started). The resume says so and stops, and every finished entry's folder stays on
-disk unchanged.
+The run folder's plan.json is missing, cannot be read, or holds a `rerun_all` that is neither true nor false, so the
+resume cannot know which plan the stopped run used. The resume says so and stops before anything is removed, and every
+finished entry's folder stays on disk unchanged.
 
-**Why this priority**: the repair must not trade one silent loss for another; a changed plan is the case where the
-old code deleted folders.
+**Why this priority**: the repair must not trade one silent loss for another: guessing the choice would again re-plan
+differently and delete finished folders.
 
-**Independent Test**: the stopped run of Story 1, then a change to the planted registry, then `--resume`; the test
-checks the exit, the message and that the first entry's files are all still there with the same sha256.
+**Independent Test**: the stopped run of Story 1 with its plan.json damaged, then `--resume`; the test checks the exit,
+the message and that the first entry's files are all still there with the same sha256.
 
 **Acceptance Scenarios**:
 
-1. **Given** a stopped `--rerun-all` run whose registry was changed afterwards, **When** the operator resumes it,
-   **Then** the resume is refused with exit 7 and a message naming the changed plan, and no E-NN folder is removed or
-   changed (every file keeps its sha256, resume.json lists nothing removed).
-2. **Given** a run folder whose plan.json is missing or cannot be read, **When** the operator resumes it, **Then** the
-   resume is refused with exit 7 naming plan.json and nothing is removed.
+1. **Given** a stopped `--rerun-all` run whose plan.json `rerun_all` was changed to a text value, **When** the operator
+   resumes it, **Then** the resume is refused with exit 7, code `evidence.refused.plan_unreadable` and a message naming
+   plan.json, and no E-NN folder is removed or changed (every file keeps its sha256; no resume.json lists a removal).
+2. **Given** a run folder whose plan.json is missing or is not JSON, **When** the operator resumes it, **Then** the
+   resume is refused the same way and nothing is removed.
+3. **Given** a stopped run whose experiment registry changed afterwards, **When** it is resumed, **Then** the resume
+   follows MG-971's existing contract (governance.r6_journal_resume, JRS-013): the plan stage's inputs differ, every
+   stage runs again and resume.json names them; MG-4536 does not change this.
 
 ### Edge Cases
 
@@ -76,11 +79,13 @@ checks the exit, the message and that the first entry's files are all still ther
 - **FR-002**: An entry the stopped run had finished (a `done` journal record whose outputs are on disk unchanged) MUST
   be reused on resume: its folder is not removed, its files are not rewritten, and it is not started again.
 - **FR-003**: The resumed run's summary MUST report the `rerun_all` value read from plan.json.
-- **FR-004**: When the resumed plan differs from the run folder's plan for any reason, the resume MUST be refused
-  with exit 7 and code `evidence.refused.plan_changed`, naming plan.json, before any entry folder is removed; the
-  folder stays as the stopped run left it (apart from the `.tmp` files the resume already removes).
-- **FR-005**: A missing or unreadable plan.json, or a `rerun_all` that is not a boolean, MUST be refused with exit 7
-  before anything is removed; a missing `rerun_all` field means false.
+- **FR-004**: A missing plan.json, a plan.json that is not a JSON object, or a `rerun_all` that is not a boolean MUST
+  be refused with exit 7 and code `evidence.refused.plan_unreadable`, naming plan.json, before anything in the run
+  folder is removed or written (no `.tmp` removal, no journal or resume.json write); a missing `rerun_all` field means
+  false.
+- **FR-005**: A resume whose other inputs changed (registry, entry list, fixture manifest) MUST keep MG-971's
+  existing behaviour (JRS-013: every stage runs again and resume.json names them); MG-4536 changes only where the
+  `rerun_all` choice comes from.
 - **FR-006**: `--resume` with `--rerun-all` MUST remain a usage error (exit 2) with the existing message.
 - **FR-007**: Runs that are not resumed, and resumes of runs started without `--rerun-all`, MUST behave exactly as
   before (same plan bytes, same journal records, same summary).
@@ -99,7 +104,7 @@ checks the exit, the message and that the first entry's files are all still ther
 
 - **SC-001**: In the stop-and-resume test, 1 of 1 finished entries is reused with 0 files changed (sha256 equal) and
   the summary says `rerun_all: true`.
-- **SC-002**: In the changed-plan test, the resume exits 7 and 0 files of the finished entry are removed or changed.
+- **SC-002**: In the damaged-plan test, the resume exits 7 and 0 files of the finished entry are removed or changed.
 - **SC-003**: With the old behaviour planted back (the resume plans with `rerun_all` false), the test fails on
   SC-001's checks.
 - **SC-004**: The existing run-all resume and kill-point tests pass unchanged.
@@ -109,6 +114,10 @@ checks the exit, the message and that the first entry's files are all still ther
 - The test uses the planted pipeline root and the existing test pause point (`--test-pause-file`, `--test-pause-at`)
   to stop the run after the first entry's `done` record; no registered entry of the repository runs, and no provider
   is called.
-- "The plan changed for another reason" is tested with a registry change, the most common real cause.
+- Lead decision 2026-12-23 (reversible, recorded here): the lead asked for a refused resume when "the plan changed for
+  another reason". A refusal on every plan change would break MG-971's gated contract (JRS-013: a registry change
+  re-runs every stage with exit 0), which belongs to another feature. So the refusal covers the case where the resume
+  cannot read the stopped run's choice (FR-004); a changed registry keeps JRS-013's behaviour (FR-005). Reported to the
+  lead.
 - A resume of a run folder written before MG-4536 keeps working (missing field means false, the value it was written
   with in practice, because such runs refused `--rerun-all` on resume anyway).
