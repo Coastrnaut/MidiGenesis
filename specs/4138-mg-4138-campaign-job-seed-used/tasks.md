@@ -40,7 +40,7 @@
 ## Phase 7: Polish
 
 - [X] T013 Header comments naming MG-4138 in src/evolution/campaign.cpp and tests/cli/campaign_seed.cmake; the exit-code line in build.md lists campaign.seed_ignored under 5
-- [ ] T014 Build `midigenesis` and `mg_core_tests` through the integration drop (a77) and run `ctest -R "^cli\.campaign_seed$|^cli\.campaign_|^core\.r7_campaign_identity$|campaign"`; core.r7_campaign_identity must pass unchanged
+- [x] T014 Build `midigenesis` and `mg_core_tests` through the integration drop (a77) and run `ctest -R "^cli\.campaign_seed$|^cli\.campaign_|^core\.r7_campaign_identity$|campaign"`; core.r7_campaign_identity must pass unchanged
 
 ## Dependencies
 
