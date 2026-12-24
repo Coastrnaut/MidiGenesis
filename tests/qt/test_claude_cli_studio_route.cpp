@@ -689,6 +689,44 @@ private slots:
         QVERIFY(failed.started);
         QCOMPARE(f.route->programStarts(), 1);
     }
+    // MG-4353 US1, FR-007: the consent is taken back while Claude Code runs. The program ends, the send says why and that it may be
+    // charged, and it is not started again. After the same withdrawal the settings of the route are as they were.
+    void withdrawalEndsTheRunningProgram() {
+        for (const bool everything : {false, true}) {
+            Rig r;
+            r.open(true, "truncated.jsonl", "hang");
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            QVERIFY(!r.route->stopForWithdrawal());  // nothing runs
+            const auto p = r.prepare();
+            const std::string settings = r.route->state().settings.model;
+            CliSendOutcome out;
+            std::thread sender([&] { out = r.route->send(p, r.reading()); });
+            for (int i = 0; i < 400 && !QFileInfo::exists(r.record()); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(25));
+            CliStudioRoute::ConsentWithdrawal done;
+            bool stored = true;
+            if (everything) {  // "Revoke all" has put its entry into the record; the route obeys it
+                stored = ws::ConsentStoreFile(r.route->consentPlace()).withdraw(ws::Withdrawal::all("studio")).stored.ok();
+                done = r.route->obeyWithdrawal();
+            } else {
+                done = r.route->withdrawConsents();
+            }
+            sender.join();
+            QVERIFY(stored && done.stopped && done.stored.ok() && done.cleared.ok());
+            QVERIFY(out.started && !out.response.ok);
+            QCOMPARE(QString::fromStdString(out.response.failure.code), QString("consent.revoked"));
+            QVERIFY2(out.response.failure.message.find("may be charged") != std::string::npos, out.response.failure.message.c_str());
+            QCOMPARE(r.route->programStarts(), 1);
+            r.t += 10;
+            QCOMPARE(QString::fromStdString(r.route->send(p, r.reading()).decision.code), QString("consent.required"));
+            QCOMPARE(r.route->programStarts(), 1);
+            QVERIFY(r.route->state().chosen && r.route->state().settings.model == settings);
+            // A new yes works at once.
+            r.t += 10;
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            r.route->setProgram(r.program());
+            QVERIFY(r.route->send(r.prepare(), r.reading()).response.ok);
+        }
+    }
     // MG-1031 FR-015 / SC-007 (review residual RR15-0005, CX012-0163): one text with planted fake values gets the same
     // free-text redaction on the CLI route preview, the desktop consent preview and the record text, and no planted value
     // survives there or on the key-masking surfaces. Previews only: no program starts and nothing is sent.

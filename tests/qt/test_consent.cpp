@@ -56,6 +56,7 @@ private slots:
     void persistentGrantSurvivesAndRevokes();
     void oldStateBringsNoConsentBack();
     void undoOfAConnectionIsNoWithdrawal();
+    void listenersMayLetGoWhenTheWithdrawalIsOver();
     void consentIsPerDestinationAndModel();
     void limitsAreEnforced();
     void revokeCancelsInFlightAndQueuedWork();
@@ -213,6 +214,43 @@ void TestConsent::undoOfAConnectionIsNoWithdrawal() {
     }
     QCOMPARE(store.grantFor(other), ConsentScope::Persistent);
     QVERIFY(!QFile::exists(d.filePath("consent-withdrawals")));
+}
+
+// MG-4353 T003: the listener for "the withdrawal is over" comes once, after all others, and may let go of a provider that listens
+// itself. A listener that is removed meanwhile is not called any more.
+void TestConsent::listenersMayLetGoWhenTheWithdrawalIsOver() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    ClaudeMessagesProvider claude(claudeFor(srv));
+    const auto cr = consentFor(claude, srv);
+    ConsentStore store(d.filePath("s.ini"));
+    auto other = cr;
+    other.model = "another-model";
+    QStringList heard;
+    int second = 0;
+    auto gated = std::make_unique<ConsentGatedProvider>(claude, store, cr);
+    store.addWithdrawalOverListener([&] {
+        heard << "over";
+        gated.reset();
+    });
+    store.addRevocationListener([&](const QString&) {
+        heard << "first";
+        store.removeRevocationListener(second);
+    });
+    second = store.addRevocationListener([&](const QString&) { heard << "removed"; });
+    store.addRevocationListener([&](const QString&) { heard << "last"; });
+    store.grant(cr, ConsentScope::Session);
+    QVERIFY(store.revoke(cr).hadConsent);
+    QCOMPARE(heard, (QStringList{"first", "last", "over"}));
+    QVERIFY(!gated);
+    // Several consents are taken back at once: still one end.
+    store.grant(cr, ConsentScope::Session);
+    store.grant(other, ConsentScope::Persistent);
+    heard.clear();
+    QVERIFY(store.revokeAll().hadConsent);
+    QCOMPARE(heard.count("over"), 1);
+    QCOMPARE(heard.last(), QString("over"));
+    QVERIFY(heard.count("last") >= 2 && !heard.contains("removed"));
 }
 
 void TestConsent::consentIsPerDestinationAndModel() {
