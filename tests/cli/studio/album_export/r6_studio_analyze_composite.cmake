@@ -14,7 +14,10 @@
 # the hash pin on the runtime it was recorded on; -DRECORD_SET=<set folder> records a differing report there.
 cmake_minimum_required(VERSION 3.25)
 include("${CMAKE_CURRENT_LIST_DIR}/../../../fixtures/runtime-pins/runtime_pins.cmake")
-foreach(_v LEGACY WS CORE FIXTURES WORK)
+if(NOT DEFINED SONG_MAKER AND DEFINED CORE_TESTS)
+    set(SONG_MAKER "${CORE_TESTS}")
+endif()
+foreach(_v LEGACY WS CORE SONG_MAKER FIXTURES WORK)
     if(NOT DEFINED ${_v})
         message(FATAL_ERROR "cli.r6_studio_analyze_composite: -D${_v}= is required")
     endif()
@@ -77,12 +80,13 @@ set(_pin_all_v5 "e98fffbb29e9584d569bab03fab89d53a46d4d0c86a0071b9ed9286e5f33a05
 set(_pin_all_v6 "e202d697bc61c1bb9ee8feedc3fe2cbd45fb604363e8e281f175ea1a3e501fac")
 # Version 7: MG-1687 appends groove.kick_bass_alignment_v2 after the 152 earlier entries (count and registry_size 153);
 # the 152 earlier entries, their order and values are unchanged (checked against the version 6 golden with the new row
-# and the counts taken out). The Linux and macOS runtime pin sets still need recording on those runtimes.
-set(_pin_all_v7 "ef8983b51a25ff13915bb94833c6d60a080e3b82805d3eb90a4428fdf94529e4")
-# Version 8: MG-3844 changes fixture a (the theme track's quiet-section notes are left out). The value is the MG-3844 report
-# plus the MG-1687 row, whose kicks and bass onsets that rule does not touch. The Linux and macOS runtime pin sets are to be
-# recorded on those runtimes.
-set(_pin_all "096a9c0e91b6588e191f69cfea3a47c80b093eff52737658267e0f4b9e645402")
+# and the counts taken out). The Linux and macOS runtime pin sets hold this version.
+set(_pin_all "ef8983b51a25ff13915bb94833c6d60a080e3b82805d3eb90a4428fdf94529e4")
+# MG-3844 (a new song leaves out the theme track's quiet-section notes) changes fixture a. Version 7 stays the pinned report
+# of every runtime set: it is read from song a-earlier, the same song by the earlier theme rule, asked for by name. The
+# report of the new song a is pinned on Windows only: the MG-3844 report plus the MG-1687 row, whose kicks and bass onsets
+# that rule does not touch. Its glibc and macOS values come from the next CI runs on those systems.
+set(_pin_all_new_rule_windows "096a9c0e91b6588e191f69cfea3a47c80b093eff52737658267e0f4b9e645402")
 # sha256 of the whole legacy `midigenesis analyze a.mgproj [--weights jazz]` output before MG-895.
 set(_pin_legacy_v1 "376f3659aeda87fa02772766a17c8ba190a806aa66f0ce73f7907d2a3f4ff591")
 set(_pin_legacy_jazz_v1 "c3c6fe46b7158aacfb77c5410ea7081be1194f8e76efaadffdf8492bc28028c8")
@@ -90,7 +94,7 @@ set(_pin_legacy_jazz_v1 "c3c6fe46b7158aacfb77c5410ea7081be1194f8e76efaadffdf8492
 # removing that key gives version 1 exactly, with and without --weights jazz).
 set(_pin_legacy_v2 "0875593e7561f22de9a37036d4aa2baa547f754d5217e0e70e09ba6df6c9a4f3")
 set(_pin_legacy_jazz_v2 "0ad0c59ec3cf1be09b242f793b1cc29fe5a0e62189e88315aa7a769987df579e")
-# Version 3: MG-3844 changes fixture a (see the --all version 8 note).
+# Version 3: MG-3844 changes fixture a (see the --all note above).
 set(_pin_legacy "883935806df7fef1eff7e8caab465894ffc7114974d0ff8e59bf681bbeed27bb")
 set(_pin_legacy_jazz "dfd536d563392255cd54a052499153ff22f3cda089edcb0d797bf6be762fdea8")
 
@@ -98,6 +102,10 @@ set(_pin_legacy_jazz "dfd536d563392255cd54a052499153ff22f3cda089edcb0d797bf6be76
 run("${LEGACY}" o rc generate --preset techno --seed 7 --project "${WORK}/a.mgproj" --out "${WORK}/a.mid")
 if(NOT rc EQUAL 0)
     message(FATAL_ERROR "cli.r6_studio_analyze_composite: generate fixture a failed (exit ${rc}): ${o}")
+endif()
+run("${SONG_MAKER}" o rc theme_entry_energy_check earlier techno 7 "${WORK}/a-earlier.mgproj")
+if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "cli.r6_studio_analyze_composite: fixture a-earlier failed (exit ${rc}): ${o}")
 endif()
 run("${LEGACY}" o rc mgl compile "${FIXTURES}/mgl/compile/reference.mgl" --out "${WORK}/b.mid" --project "${WORK}/b.mgproj")
 if(NOT rc EQUAL 0)
@@ -117,10 +125,12 @@ mg_runtime_golden("${CORE_TESTS}" "${_report_rel}" _report_golden)
 foreach(_mode base all)
     if(_mode STREQUAL "all")
         set(_extra --all)
+        set(_song a-earlier)
     else()
         set(_extra)
+        set(_song a)
     endif()
-    run("${WS}" out rc studio analyze ${_extra} --input "${WORK}/a.mgproj" --json)
+    run("${WS}" out rc studio analyze ${_extra} --input "${WORK}/${_song}.mgproj" --json)
     string(JSON _rep ERROR_VARIABLE _e GET "${out}" result report)
     string(SHA256 _h "${_rep}")
     if(PRINT_PINS)
@@ -143,6 +153,17 @@ foreach(_mode base all)
         fail("studio analyze ${_extra} without --composite has a composite key")
     endif()
 endforeach()
+if(_report_golden STREQUAL "${MG_RUNTIME_PINS_ROOT}/${_report_rel}")  # Windows: the new song's report
+    run("${WS}" out rc studio analyze --all --input "${WORK}/a.mgproj" --json)
+    string(JSON _rep ERROR_VARIABLE _e GET "${out}" result report)
+    string(SHA256 _h "${_rep}")
+    if(PRINT_PINS)
+        message(STATUS "pin all_new_rule_windows ${_h}")
+    endif()
+    if(NOT _h STREQUAL _pin_all_new_rule_windows)
+        fail("studio analyze --all report of the new song changed: ${_h}")
+    endif()
+endif()
 # Legacy `midigenesis analyze` output stays byte-identical (it now takes its profile from the shared core rule).
 foreach(_mode legacy legacy_jazz)
     if(_mode STREQUAL "legacy_jazz")

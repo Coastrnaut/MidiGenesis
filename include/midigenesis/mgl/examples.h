@@ -47,6 +47,10 @@ inline constexpr const char* kModelReferenceSha256 = "f890b7dbf675cb3145c3992c7e
 const std::vector<ModelExample>& modelExamples();
 std::string modelReference();
 
+// The reference as it was with schema revision 10, for requests that were registered with it: the scoped-request arms (evolution/scoped_request.h),
+// whose registered template hashes hold the system prompt's SHA-256. SHA-256 fa8d3bb754673c326373dd06a386cfddd15bdeed1383cbd42e626d2ac6b0fda4.
+std::string modelReferenceRevision10();
+
 // MG-3792: the same reference (rules unchanged) with every example clean under the plan check and the lint. It is the text people and
 // MCP clients get (`midigenesis mgl examples`, midigenesis://guide/mgl/v1; MG-3809) and plan prompt versions 4 (MG-3793) and 7 embed it.
 // MG-1424: schema revision 9 and its SHA-256 (rules unchanged); replaced

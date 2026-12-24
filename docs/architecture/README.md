@@ -780,7 +780,7 @@ connection sets and reads these back before use. Identifiers are typed ids (`wsp
 `att_`, `cnd_`, `prp_`, `dec_`, `evt_`, `chk_` followed by a UUID (universally unique identifier) version 7, 40 characters); content is stored once in
 `blobs` under its SHA-256 hash. History is never deleted by cascade (`ON DELETE RESTRICT` everywhere). The migration
 files in `src/workspace/schema/` are applied in order inside one transaction and each one's SHA-256 is pinned in the
-program; a file is never edited, a change is always a new file. The current schema version is **11**.
+program; a file is never edited, a change is always a new file. The current schema version is **12**.
 
 | Migration | File | Tables created (or `table.column` added) | Purpose |
 |---|---|---|---|
@@ -795,6 +795,7 @@ program; a file is never edited, a change is always a new file. The current sche
 | 0009 | `0009_revision_engine_version.sql` | `revisions.engine_version` | The engine version (`midigenesis <version>`) that produced each version; versions saved before it read as unknown |
 | 0010 | `0010_revision_build_provenance.sql` | `revisions.build_compiler`, `revisions.build_fp_mode`, `revisions.build_type` | The build that produced each version: compiler and its full version, floating-point mode and build type; versions saved before it read as `unknown` |
 | 0011 | `0011_provider_audit_chain.sql` | `provider_audit.chain_hash`, `provider_audit.link_hash` | A hash chain over the provider audit rows, so an edited, removed or reordered row shows in `midigenesis_ws validate`; rows saved before it stay unchained |
+| 0012 | `0012_provider_budget_guards.sql` | `provider_budgets.max_call_cost_micros`, `provider_budgets.breaker_threshold`, `provider_attempts.retained_context_tokens` | The highest worst-case cost of one call and the number of failed or uncertain calls in a row after which a budget session sends nothing more, and the context tokens carried into a call; rows saved before it stay empty and are counted as before |
 
 What the main tables hold:
 

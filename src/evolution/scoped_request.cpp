@@ -38,7 +38,7 @@ std::string requestBytes(const std::string& system, const Json& user) {
     return r.dump();
 }
 
-// Template framing: the system turn by its sha256 (the text itself carries mgl::modelReference(), whose schema hash
+// Template framing: the system turn by its sha256 (the text itself carries mgl::modelReferenceRevision10(), whose schema hash
 // has one source, include/midigenesis/mgl/schema.h; governance.r6_model_ref_single_source), the user turn blanked.
 std::string templateRequestBytes(const std::string& system, const Json& blankUser) {
     Json r = Json::object();
@@ -66,7 +66,7 @@ std::string scopedArmSystemPrompt() {
         "change request does not ask to change the same. Your final answer must be exactly one complete MGL 1 document as plain "
         "text starting with the line `MGL 1`, with no prose and no code fences. Do not imitate any artist and do not copy "
         "existing music.\n\n";
-    s += mgl::modelReference();
+    s += mgl::modelReferenceRevision10();  // the text these arms were registered with (T_S.v7, T_W.v7); a later schema revision does not change it
     return s;
 }
 

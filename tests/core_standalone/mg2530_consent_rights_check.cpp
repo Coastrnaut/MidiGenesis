@@ -107,7 +107,7 @@ MG_TEST_MAIN_ARGS(mg2530_consent_rights_check, int argc, char** argv) {
         const mg::Json& first = grants.asArray()[0];
         std::string keys;
         for (const auto& [k, v] : first.asObject()) keys += k + ",";
-        CHECK(keys == "actor,destination,kind,model,provider,recorded_at,rights,source,");  // no notes, prompt, path or key
+        CHECK(keys == "actor,destination,kind,model,provider,recorded_at,rights,source,text_version,");  // no notes, prompt, path or key
         CHECK(first["rights"].asString() == "send-rights-v1");
         // A later plain grant for the same destination replaces it whole (fail closed).
         CHECK(store.recordProvider("claude@api.anthropic.com", "https://api.anthropic.com:443", "m1", "studio", at).ok());

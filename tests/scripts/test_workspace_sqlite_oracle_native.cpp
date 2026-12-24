@@ -55,6 +55,7 @@ const std::vector<std::pair<int, std::string>> kMigrations = {
     {9, "e95805643ac5e1fa84f872ae57c22db08a7625cf0ec156a224db388a901f5d63"},
     {10, "bbfc3fd60f435947e5a91fa46324de402f25d598a40bff345186e0e711dcf31b"},
     {11, "cfa3ae155cdeeeea7a6d25b46d4b52979cc1640d22ae8146edf65ced0f46eb02"},  // MG-1718 provider audit hash chain
+    {12, "ef394a19d312a732d2bf6daa7b6978d15db7913d4c1ff855f5b278bbf9a253f7"},  // MG-2529 concurrent budget guards
 };
 const std::set<std::string> kTables = {
     "schema_migrations", "workspace", "blobs", "branches", "revisions", "revision_parents", "sessions", "tasks",

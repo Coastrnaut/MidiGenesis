@@ -23,7 +23,11 @@ PrivateMarks unreadable() { return PrivateMarks{PrivateState::Unreadable, {}}; }
 struct StoredMarks {
     PrivateMarks marks;
     std::string raw;  // the text of an unreadable list
+    std::optional<Error> fault;
 };
+
+// Only a failing database; a damaged or missing song stays "can't be read", which the person can settle.
+std::optional<Error> ioFault(const Error& e) { return e.code == "ws.store.io" ? std::optional<Error>(e) : std::nullopt; }
 
 StoredMarks marksOfScore(StoreReader& reader, const std::string& scoreHash) {
     static std::mutex mutex;
@@ -33,7 +37,7 @@ StoredMarks marksOfScore(StoreReader& reader, const std::string& scoreHash) {
         if (const auto it = known.find(scoreHash); it != known.end()) return it->second;
     }
     auto bytes = reader.blobs().get(scoreHash);
-    if (!bytes.ok()) return {unreadable(), {}};  // not kept: the next read may succeed
+    if (!bytes.ok()) return {unreadable(), {}, ioFault(bytes.error())};  // not kept: the next read may succeed
     StoredMarks out;
     // Most songs have no marks; then the text alone tells it, without reading a million notes.
     if (bytes->find(kPrivateMarksKey) != std::string::npos || bytes->find("\"schemaVersion\":1") == std::string::npos) {
@@ -57,12 +61,13 @@ struct Removals {
     std::set<std::string> unreadableLists;  // hashes of unreadable lists that a person has settled
     int highest = 0;
     bool readable = true;
+    std::optional<Error> fault;
 };
 
 Removals removalsOf(StoreReader& reader, const WorkspaceId& workspace) {
     Removals out;
     auto events = reader.eventsFor(workspace.str());
-    if (!events.ok()) return Removals{{}, {}, 0, false};
+    if (!events.ok()) return Removals{{}, {}, 0, false, ioFault(events.error())};
     for (const auto& e : events.value()) {
         if (e.kind != kPrivateMarksRemovedEvent) continue;
         auto j = Json::parse(e.payload);
@@ -84,29 +89,33 @@ bool isAgents(const RevisionRecord& r) { return r.author.rfind("agent:", 0) == 0
 
 PresentPrivateMarks presentPrivateMarks(StoreReader& reader, const WorkspaceId& workspace) {
     PresentPrivateMarks out;
-    const auto failed = [&] {
+    const auto failed = [&](std::optional<Error> fault) {
         out.marks = unreadable();
+        out.fault = std::move(fault);
         return out;
     };
     auto branches = reader.branches();
-    if (!branches.ok()) return failed();
+    if (!branches.ok()) return failed(ioFault(branches.error()));
     struct Head { bool agent; StoredMarks stored; };
     std::vector<Head> heads;
     for (const auto& b : branches.value()) {
         if (!b.head) continue;
         auto r = reader.revision(*b.head);
-        if (!r.ok() || !r.value()) return failed();
+        if (!r.ok()) return failed(ioFault(r.error()));
+        if (!r.value()) return failed(std::nullopt);
         heads.push_back({isAgents(*r.value()), marksOfScore(reader, r.value()->scoreHash)});
+        if (heads.back().stored.fault) return failed(heads.back().stored.fault);
     }
     if (std::none_of(heads.begin(), heads.end(), [](const Head& h) { return h.stored.marks.any(); })) {
         // Numbers and removals matter only to the callers that change marks; they ask again below.
         const Removals removed = removalsOf(reader, workspace);
         out.removed.assign(removed.ids.begin(), removed.ids.end());
         out.highestNumber = removed.highest;
+        out.fault = removed.fault;
         return out;
     }
     const Removals removed = removalsOf(reader, workspace);
-    if (!removed.readable) return failed();
+    if (!removed.readable) return failed(removed.fault);
     out.highestNumber = removed.highest;
     std::set<std::string> persons;
     for (const auto& h : heads) {
@@ -235,7 +244,7 @@ Result<Composition> changedPrivateMarks(const Composition& song, const PrivateMa
 
 PresentPrivateMarks WorkspaceService::presentPrivateMarks() {
     auto rd = store_->read();
-    if (!rd.ok()) return PresentPrivateMarks{unreadable(), {}, 0};
+    if (!rd.ok()) return PresentPrivateMarks{unreadable(), {}, 0, ioFault(rd.error())};
     return ws::presentPrivateMarks(*rd.value(), info_.id);
 }
 
@@ -260,6 +269,7 @@ Result<PrivateMarksChanged> WorkspaceService::changePrivateMarks(const PrivateMa
     }
     auto& w = *tx.value();
     const PresentPrivateMarks present = ws::presentPrivateMarks(w, info_.id);
+    if (present.fault) return *present.fault;
     if (!change.settle && present.marks.state == PrivateState::Unreadable)
         return R::fail("private.unreadable", "the private marks of this song can't be read; settle them first (the whole song then is private)");
     if (!adds && !change.settle) {

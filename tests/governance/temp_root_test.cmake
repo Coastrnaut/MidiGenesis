@@ -108,10 +108,11 @@ file(MAKE_DIRECTORY "${T}/${prefix}nonote")
 file(WRITE "${T}/${prefix}nonote/keep.txt" "no note\n")
 string(REPLACE "temp_root_probe" "another_program" other "${note}")
 file(WRITE "${T}/${prefix}other/mg-run" "${other}")
-file(WRITE "${T}/mgt-000000-zz/mg-run" "${note}")  # this program's note under the name of another program
+file(MAKE_DIRECTORY "${T}/mgt-000000-zz")
+file(COPY_FILE "${killed}/mg-run" "${T}/mgt-000000-zz/mg-run")  # this program's note under the name of another program
 file(WRITE "${T}/mgt-notes/keep.txt" "similar name\n")
 file(WRITE "${T}/${name}x/deep/keep.txt" "a left-over with an entry that is never opened\n")
-file(WRITE "${T}/${name}x/mg-run" "${note}")
+file(COPY_FILE "${killed}/mg-run" "${T}/${name}x/mg-run")  # byte for byte: file(WRITE) ends lines with CRLF on Windows
 string(CONCAT word "hold" "out")  # put together here: no such path is in the repository
 file(WRITE "${T}/${name}x/deep/r6-${word}/keep.txt" "protected\n")
 

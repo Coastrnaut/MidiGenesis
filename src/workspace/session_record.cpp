@@ -47,7 +47,6 @@ Json sessionRecordToJson(const SessionRecord& r) {
         Json o = Json::object();
         o["role"] = Json(t.role);
         o["status"] = Json(t.status);
-        if (!t.reason.empty()) o["reason"] = Json(t.reason);  // MG-3013: only when present, so finished records keep their bytes
         tasks.push_back(std::move(o));
     }
     j["tasks"] = Json(std::move(tasks));
@@ -89,7 +88,7 @@ Result<SessionRecord> sessionRecordFromJson(const Json& j) {
         if (j["tasks"].asArray().size() > kMaxSessionTasks) return R::fail("ws.session.limit", "too many tasks");
         for (const auto& t : j["tasks"].asArray()) {
             SessionTask st;
-            if (!t.isObject() || !text(t, "role", st.role, 64) || !text(t, "status", st.status, 32) || !text(t, "reason", st.reason, 32))
+            if (!t.isObject() || !text(t, "role", st.role, 64) || !text(t, "status", st.status, 32))
                 return R::fail("ws.session.field", "a task is malformed");
             r.tasks.push_back(std::move(st));
         }

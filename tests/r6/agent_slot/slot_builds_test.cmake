@@ -44,6 +44,7 @@ if(DEFINED WHILE_HELD)
 endif()
 
 include("${CMAKE_CURRENT_LIST_DIR}/slot_common.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../../evidence/folder_link.cmake")
 set(SELF "${CMAKE_CURRENT_LIST_FILE}")
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}/tokens" "${WORK}/outside")
@@ -272,12 +273,7 @@ file(WRITE "${W}/git-broken/.git" "gitdir: ${WORK}/nowhere\n")
 git_in("${R}" worktree lock "${W}/locked")
 # The link is made last, because packing would follow it.
 set(L "${W}/linked/build/ninja/src/a.dir/link")
-file(CREATE_LINK "${WORK}/outside" "${L}" SYMBOLIC RESULT made)
-if(NOT made EQUAL 0 AND CMAKE_HOST_WIN32)
-    file(TO_NATIVE_PATH "${L}" from)
-    file(TO_NATIVE_PATH "${WORK}/outside" to)
-    execute_process(COMMAND cmd /c mklink /J "${from}" "${to}" OUTPUT_QUIET)
-endif()
+make_folder_link("${L}" "${WORK}/outside" made)
 check("EXISTS \"${L}/precious.txt\"" "fixture: the link leads outside")
 
 # judge(<go word>): every remembered tree has its line with the right word and reason.
