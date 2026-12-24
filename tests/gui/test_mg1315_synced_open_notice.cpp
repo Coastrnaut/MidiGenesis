@@ -65,6 +65,12 @@ void TestMg1315SyncedOpenNotice::warnedOncePerSongPerSession() {
     const QString a = d.filePath("OneDrive/Songs/A.mgworkspace");
     const QString b = d.filePath("Dropbox/B.mgworkspace");
     const QString c = d.filePath("Local/C.mgworkspace");
+    QVERIFY(QDir().mkpath(b) && QDir().mkpath(c));  // the song folders exist, as the open dialog gives them
+    const auto attach = [](MainWindow& win, const QString& dir, const QString& title) {
+        const auto st = win.document()->attachWorkspace(dir, title);
+        if (!st.ok()) qWarning("attach %s: %s", qPrintable(title), st.error().message.c_str());
+        return st.ok();
+    };
     MainWindow w(opts(d.path(), a));  // song A is the first song of the window
     w.resize(1200, 800);
     w.show();
@@ -87,15 +93,15 @@ void TestMg1315SyncedOpenNotice::warnedOncePerSongPerSession() {
     QVERIFY(w.studioShell()->notifications()->center().banner().has_value());
 
     // A opened again: no second post (repeat count stays 1).
-    QVERIFY(w.document()->attachWorkspace(c, QStringLiteral("C")).ok());
+    QVERIFY(attach(w, c, QStringLiteral("C")));
     settle();
-    QVERIFY(w.document()->attachWorkspace(a, QStringLiteral("A")).ok());
+    QVERIFY(attach(w, a, QStringLiteral("A")));
     settle();
     notes = locationNotices(w);
     QCOMPARE(int(notes.size()), 1);
     QCOMPARE(notes[0].count, std::uint64_t(1));
     // B gets its own warning; the local song C none.
-    QVERIFY(w.document()->attachWorkspace(b, QStringLiteral("B")).ok());
+    QVERIFY(attach(w, b, QStringLiteral("B")));
     settle();
     notes = locationNotices(w);
     QCOMPARE(int(notes.size()), 2);

@@ -544,10 +544,12 @@ int modeOutputBudget(const fs::path& dir) {
     EXPECT(r.code == 0 && r.err.find("tools withheld") == std::string::npos, "budget 0 is off " + describe(r));
     for (const char* bad : {"70000"}) {
         r = run(std::string("bad") + bad, {"--output-budget", bad});
-        EXPECT(r.code == 2 && r.errCode() == "studio.usage.output_budget", std::string("--output-budget ") + bad + " is refused " + describe(r));
+        EXPECT(r.code == 2 && r.errCode() == "studio.usage.params" && r.err.find("output_budget") != std::string::npos,
+               std::string("--output-budget ") + bad + " is refused by the command's schema " + describe(r));
     }
     r = run("badmin", {"--output-budget", "600", "--min-tool-tokens", "0"});
-    EXPECT(r.code == 2 && r.errCode() == "studio.usage.min_tool_tokens", "--min-tool-tokens 0 is refused " + describe(r));
+    EXPECT(r.code == 2 && r.errCode() == "studio.usage.params" && r.err.find("min_tool_tokens") != std::string::npos,
+           "--min-tool-tokens 0 is refused by the command's schema " + describe(r));
     if (g_failures) return 1;
     std::printf("r6_studio_roles_check: OK output_budget\n");
     return 0;
