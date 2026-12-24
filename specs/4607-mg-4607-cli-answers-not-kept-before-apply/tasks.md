@@ -26,7 +26,7 @@
 ## Phase 4: User Story 2 - Transcripts on keeps answers encrypted (P2)
 
 - [ ] T011 [P] [US2] Write the transcripts-on tests (only ciphertext in the workspace transcript table; cipher missing leaves nothing and tells the person; an answer over 1 MiB is not kept and the window says so, nothing cut) in tests/gui/test_verb_reply_kept.cpp; see them red
-- [ ] T012 [US2] Store the redacted answer with keepExchangeTranscript (include/midigenesis/workspace/transcripts.h:133) and the DPAPI cipher for the call's audit row when transcriptRetentionDays > 0; on failure store nothing and say so (FR-003)
+- [ ] T012 [US2] Store the redacted answer with keepExchangeTranscript (include/midigenesis/workspace/transcripts.h:133) and the DPAPI cipher for the call's audit row when the song's transcripts are on (`TranscriptSettings.enabled`, include/midigenesis/workspace/transcripts.h:41-44, which keepExchangeTranscript checks; not the provider studio's transcriptRetentionDays); on failure store nothing and say so (FR-003)
 
 ## Phase 5: User Story 3 - The texts say what is kept (P1)
 
@@ -35,7 +35,8 @@
 
 ## Phase 6: Polish
 
-- [ ] T015 Plant C:/GIT/MidiGenesis-tmp/spec-handover/planted-4607-answer-file.patch (restore the `.txt` write); only the T003 test turns red
+- [ ] T015 Plant C:/GIT/MidiGenesis-tmp/spec-handover/planted-4607-answer-file.patch (restore the `.txt` write at cli_studio_route.cpp:821-822); T003 and T004 turn red and no other test; keep the CTest log beside it
+- [ ] T019 Write and run the other SC-003 plants beside T015, each with its CTest log: planted-4607-failed-send-files.patch (restore the `.txt`/`.stream.jsonl` writes of keepCliReplyAndStream, :99-108; T005 red), planted-4607-text-in-record.patch (answer text in the call record; T005 red), planted-4607-plaintext-fallback.patch (transcripts on, cipher missing, a plain copy written; T011 red); never in the repository
 - [ ] T016 Check the API route keeps no answer files and name the result in the converge table (spec Assumptions)
 - [ ] T017 Run `ctest --preset agent-ninja-release -R "verb_reply_kept|ai_verbs|mg4048|other_song_asks" -j 8` and the studio suite through the test token; tick from that log only
 - [ ] T018 Converge table (FR/SC to entry point, file:line, registered test) for the outside converge; report the MG-179 store finding (plan) to the lead

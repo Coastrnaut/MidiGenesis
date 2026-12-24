@@ -149,9 +149,11 @@ project folders for a planted phrase from the answer.
   tests/gui/test_verb_reply_kept.cpp, tests/gui/test_ai_verbs_gui.cpp, tests/gui/test_offline_stops_claude_code.cpp,
   tests/gui/test_proof_e_gui.cpp, tests/qt/test_claude_cli_mg4067_reply_kept.cpp and tests/qt/test_claude_cli_studio_route.cpp. Each is
   checked; one that pins only the factory route (tests/core_standalone/factory_provenance_check.cpp) stays unchanged.
-- **FR-010**: The new no-file test MUST be the one test that searches the data and project folders for the planted phrase (it measures
-  SC-001), and its CTest log of the planted run is kept outside the repository
-  (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4607-ctest.log).
+- **FR-010**: The no-file tests (tasks.md T003 for New song with AI and T004 for the AI verbs tab, both in
+  tests/gui/test_verb_reply_kept.cpp) search the data and project folders for the planted phrase and measure SC-001; T005
+  (tests/gui/test_mg4048_verb_reply_refused.cpp) covers the unused and failed sends and the call record; T011 covers transcripts on. Each
+  planted run's CTest log is kept outside the repository (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4607-<plant>.log). (Reader T1R,
+  2026-12-24, after research R171/R172: "the one test" was wrong, as both entry points share the answer write.)
 
 ### Key Entities
 
@@ -162,7 +164,11 @@ project folders for a planted phrase from the answer.
 
 - **SC-001**: In each story 1 scenario, 0 files under the data and project folders hold the planted phrase.
 - **SC-002**: With transcripts on, the only copy of the phrase is ciphertext in the transcript store (0 plain copies).
-- **SC-003**: A planted fault (the answer file written again) turns exactly the FR-001 test (the FR-010 no-file test) red.
+- **SC-003**: Each planted fault turns red exactly the tests named for it and no other test:
+  - the answer `.txt` written again at cli_studio_route.cpp:821-822: T003 and T004;
+  - the failed-send `.txt` or `.stream.jsonl` written again in keepCliReplyAndStream (:99-108): T005;
+  - answer text written into the call record: T005;
+  - with transcripts on, a plaintext copy written when the cipher is missing (a fallback): T011.
 - **SC-004**: After a kill between answer and Apply, the restart shows the stored musical result (when it was stored) and its call record
   as answered, offers no Resend by itself, and the stand-in Claude Code program records 0 new starts.
 
