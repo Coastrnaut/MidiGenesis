@@ -35,7 +35,7 @@ Depends on MG-3375 (segments, `--segments`); build on its branch.
 
 - [ ] T006 Pages docs/cli/README.md (`adherence` row) and docs/mcp/README.md (`evaluate.adherence`): the classes, what is flagged, and the limit in tracks that play chords.
 - [ ] T007 Regenerate tests/resources/generated/reference/cli/command-catalog.md and name it in the commit; confirm tests/fixtures/r6_adherence/*.json and MG-3375's `evaluation.chord_fit_span` cases are unchanged.
-- [ ] T008 `ctest -N -R` with the regex (not empty), then the regex through the test token; record the three planted-fault lines.
+- [X] T008 `ctest -N -R` with the regex (not empty), then the regex through the test token; record the three planted-fault lines. (reader PL, 2026-12-24: plant log spec-handover/MG-3380-plants-run-2026-12-24/planted-3380-every-flagged.log, planted-3380-onset-only.log, planted-3380-suspension-without-resolution.log; baseline-06cbc982.log 5 of 5 passed)
 
 ## Dependencies
 
