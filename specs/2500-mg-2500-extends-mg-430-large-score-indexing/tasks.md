@@ -40,3 +40,8 @@ T003 (test) beside T004 (implementation); T006 beside T005.
 ## Implementation strategy
 
 One story, about 1.5 h; no split. No research ruling needed.
+
+## Phase 5: Convergence
+
+- [ ] T008 Check the `studio bench run` report block itself in a gate test (tests/cli/bench/edit_latency_check.cmake or a new case): `edit_latency.active_track_edit` holds case notes1m, notes 1000000, active_track, warmups 3, edits 20, active and full median_ms/p95_ms/max_ms, reused min = max = 6, and the exact rule text "one note edit on the active track to a rebuilt scene; the scene takes over every untouched track", per FR-001, FR-002, SC-001 (partial)
+- [ ] T009 Add a gate case that runs `studio bench run --params {"large_only":true,"active_track_edit":false}` and asserts `edit_latency` has no `active_track_edit` key and its other keys are unchanged, per FR-006 (missing)

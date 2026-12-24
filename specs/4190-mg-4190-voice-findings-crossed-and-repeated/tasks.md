@@ -65,3 +65,7 @@ T006 and T009 (one test file, written after T005/T008) can be drafted beside T01
 ## Implementation Strategy
 
 US1 first (the reported fault with the planted song), then US2, then US3's invariant and the readers' run; one build.
+
+## Phase 8: Convergence
+
+- [ ] T019 Apply each planted fault once (crossing not told apart, held note taken for a parallel, repeat judged by the next note, counted places dropped) to src/analysis/metric_voice_findings.cpp, record which backlog.mg_4190.* tests fail with a log path, and commit the patches or their text where quickstart.md names them (no planted-4190-*.patch file exists in the tree) per SC-005, FR-009, US1/AC4, US2/AC4 (partial)

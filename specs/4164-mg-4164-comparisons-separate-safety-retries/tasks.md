@@ -58,3 +58,8 @@ and T011. T014 last.
 ## Implementation strategy
 
 MVP is US1 plus US2 (the summaries research reads); US3 follows in the same branch. One combined build and test at the end (T014).
+
+## Phase 7: Convergence
+
+- [ ] T015 Put `evidence.cli_backend_check` and `evidence.cli_backend_fields` (labels `evidence,full,tier_gate`, so they are outside the gate's product suite) into the gate's product guards, or add a gate-scope test that runs the MG-4164 cases of tests/evidence/cli_backend/check.cmake and fields.cmake, so `backend_check.safety_pooled`, the per-unit `safety_stop_groups` report and the refused cell value are proven in the gate per FR-007, FR-008, FR-009, SC-004 (partial)
+- [ ] T016 Add a plan fixture with a unit `"safety_stop_group"` other than `included` (expect `backend_check.plan`) and a mixed unit that also pools API and CLI cells (expect both `pooled` and `safety_pooled`) to tests/evidence/cli_backend/check.cmake per FR-010, FR-008 (missing)
