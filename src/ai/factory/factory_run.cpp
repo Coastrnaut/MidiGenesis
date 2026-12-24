@@ -1194,21 +1194,6 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             }
             if (!reading && routeHolds()) return kStop;  // MG-4227: Offline came while the usage was read
             auto u = checkUsage(reading, arm, now(), lastSend, seq);
-            // MG-3929 amendment 001, MG-4462 FR-003, FR-007: typed figures and the usage report alike never get past the stored
-            // hold. A hold refuses this song before the program check: it gets an attempt with state refused and the hold's code,
-            // and the run stops (extra usage) or pauses (every other hold code) as at the route's last look.
-            {
-                std::optional<Error> hold;
-                try { hold = opt.usageHold ? opt.usageHold() : rt.usageHold(); } catch (...) {
-                    halt = "paused"; haltCode = "factory.usage_unknown"; haltMessage = "the usage hold could not be checked; nothing was sent";
-                    return kStop;
-                }
-                if (hold) {
-                    gateHold = std::move(hold);
-                    budget = Json(JsonObject{{"receipt_id", Json("none")}, {"usage_source", Json("none")}});
-                    return kGo;
-                }
-            }
             // MG-4573 (spec US2 scenario 2): a figure at the limit before any estimate exists says so.
             const bool figureLimit = u.code == "cli.usage.weekly_stop" || u.code == "cli.usage.five_hour_pause";
             const std::string noEstimate = figureLimit && usageEstimate(run, arm).from == "none" ? "; no estimate yet" : "";
@@ -1222,6 +1207,21 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 return kStop;
             }
             if (!u.halt.empty()) { halt = u.halt; haltCode = u.code; haltMessage = u.message + noEstimate; return kStop; }
+            // MG-3929 amendment 001, MG-4462 FR-003, FR-007: typed figures and the usage report alike never get past the stored
+            // hold (after the reading's own stops, which keep their codes and write no attempt). A hold refuses this song before the program check: it gets an attempt with state refused and the hold's code,
+            // and the run stops (extra usage) or pauses (every other hold code) as at the route's last look.
+            {
+                std::optional<Error> hold;
+                try { hold = opt.usageHold ? opt.usageHold() : rt.usageHold(); } catch (...) {
+                    halt = "paused"; haltCode = "factory.usage_unknown"; haltMessage = "the usage hold could not be checked; nothing was sent";
+                    return kStop;
+                }
+                if (hold) {
+                    gateHold = std::move(hold);
+                    budget = Json(JsonObject{{"receipt_id", Json("none")}, {"usage_source", Json("none")}});
+                    return kGo;
+                }
+            }
             // MG-4573: start no song that the usage left cannot finish (this song and every song still going at one estimate each)
             const UsageEstimate est = usageEstimate(run, arm);
             if (const HeadroomRefusal h = usageHeadroom(u.reading, est, arm, going, work[next]->number); !h.code.empty()) {
