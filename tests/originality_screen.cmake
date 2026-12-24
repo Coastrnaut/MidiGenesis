@@ -19,7 +19,7 @@ set_tests_properties(mcp.r6_screen PROPERTIES PASS_REGULAR_EXPRESSION "r6_mcp_sc
 mg_test_program(mg_core_tests screen_part2_check core_standalone/screen_part2_check.cpp)
 target_link_libraries(screen_part2_check PRIVATE mg_studio_cli)
 mg_apply_flags(screen_part2_check)
-foreach(_mg2634 "ac01_conflict_observable;conflict" "ac02_selected_scope;scope" "ac03_surface_terms;terms" "ac05_error_uncertainty;uncertainty"
+foreach(_mg2634 "ac01_conflict_observable;conflict" "ac02_selected_scope;scope" "ac03_surface_terminology;terms" "ac05_error_uncertainty;uncertainty"
                  "ac01_planted;planted")
     list(GET _mg2634 0 _mg2634_name)
     list(GET _mg2634 1 _mg2634_mode)
