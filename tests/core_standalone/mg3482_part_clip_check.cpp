@@ -120,6 +120,8 @@ int ac01() {
     q.section = "bridge";
     auto noSection = exporter::makePartClip(c, q);
     CHECK(!noSection.ok() && noSection.error().code == "export.part_clip.section");
+    // FR-004: the refusals made nothing, so the folder still holds only the two files of the first clip.
+    CHECK(std::distance(fs::directory_iterator(w), fs::directory_iterator{}) == 2);
     // By stable id and by start bar.
     exporter::PartClipRequest byId;
     byId.part = std::to_string(c.tracks[0].id);
