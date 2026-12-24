@@ -1002,11 +1002,11 @@ count as study outcomes.
 
 We order the threats by how much they could change a reported result.
 
-**The reference object.** Every O-based figure is measured against V2 revisions made by the Codex Music sessions (A
-coordinating, three workers, B submissions). No per-edit record exists, and no clean build commit can be named (section
+**The reference object.** Every O-based figure is measured against V2 revisions made by Codex
+sessions. No per-edit record exists, and no clean build commit can be named (section
 3.5). If V2 was a substantial revision rather than a light clean-up of the reply, the counterfactual parents,
 the v2 bound and every delta against O describe that revision, not the model's draft. A per-title record linking reply,
-factory MIDI and V2 exists for new parents (MG-3686); for the historical 400 it says "unknown". A sensitivity analysis with the factory MIDI as parent is possible after
+factory MIDI and V2 exists for new parents; for the historical 400 it says "unknown". A sensitivity analysis with the factory MIDI as parent is possible after
 parity.
 <!-- O definition; src: research-paper-improvements.md A.4, A.7 -->
 
@@ -1022,8 +1022,8 @@ was seen; the score-free selection is post-hoc and labelled.
 
 **Internal: credit records.** The binding between a strict verdict and the rule hashes, constants and guard runs is
 incomplete. Per-rule hashes cover function source but not module constants in older drops; acceptance ran only on
-lane replacements and note-count changes; and the verdict records of the prototype-4 runs were not kept. A binding record
-now exists (MG-3652); the results reported here were credited before it, and the gated replay is planned.
+lane replacements and note-count changes; and the verdict records of one prototype's runs were not kept. A binding record
+now exists; the results reported here were credited before it, and the gated replay is planned.
 <!-- CT-B9 (runner and accept.py agreement with rule hashes); src: research-r8-assessment.md Part B R8-2 -->
 
 **Conclusion validity.** All CHART v1 and O-relative v2 values except R7's are from prototype builds until parity (the corpus-graded score was moved to a gated build on 2026-12-20, with no number changed on 165 titles). The attainment result
@@ -1032,15 +1032,15 @@ many of their rows. Counts such as the family-hold result carry no intervals yet
 <!-- CT-B1..B7; src: research-paper-improvements.md A.6, A.7 -->
 
 **Measurement.** The legacy loss is matched to the MIDI of the old builder script, not to the program's own export. The format documents, as of 2026-12-17,
-leave 17 of 50 manifest ids undefined. Silent notes were judged in one kit. The two harmony checks in use disagree on what a safe chord tone is.
+leave part of the directive ids undefined (section 5.5). Silent notes were judged in one kit. The two harmony checks in use disagree on what a safe chord tone is.
 <!-- CT-A3, CT-C3, CT-A4; src: research-r/r7/report.md §3 (C8 finding) -->
 
 **External.** One model, one CLI route, two dialects for first replies, optimisation on funk only, and agents as editors.
 Industrial prompts varied within the genre.
 <!-- CT-A2 scope line; CT-C8 (portability needs new experiments) -->
 
-**Provenance.** The 400 were made by an external harness with interventions in 106 industrial ids (29 without bend
-rebuilds), and their MIDI came from a Python builder, not the product. Several authors of interventions are unknown.
+**Provenance.** The 400 were made by an external harness with interventions in more than half of the industrial songs, most of them
+rebuilt bends (section 3.3), and their MIDI came from a Python builder, not the product. Several authors of interventions are unknown.
 <!-- CT-A9 -->
 
 **Listening.** There is one listener. Some pairs in the frozen listening plan were heard unblinded. No result in this
@@ -1119,7 +1119,7 @@ On the model side, StruSpec validates its own checker with a runtime differentia
 generated oracles (Ding 2026). SeraEdit reports that its round-trip limits rejected 3 of 20 valid controls (Gao 2026).
 *Where we differ.* Our companion (section 5.4) applies the same discipline to a chart language: an oracle written without
 the program's code, from its format documents (the newest describes the program as built, section 5.4), with expected outcomes to be frozen before the export. Preparing it showed that the documents
-of 2026-12-17 leave 17 of 50 directive ids undefined; the reference written since then had eleven wrong places on 2026-12-23 (section 5.5). The design is an
+of 2026-12-17 leave part of the directive ids undefined, and that the reference written since then was wrong in places (section 5.5). The design is an
 ordinary use of differential and conformance testing, as it is known for language implementations. That literature was
 not reviewed for this paper.
 <!-- citations checked: Npoles2018encoding (repro-napoles-encodingmatters-dlfm2018.pdf), Foscarin2019a
@@ -1159,8 +1159,8 @@ the "Where we differ" line from RP-260 §5 item 1; Libretto is register key arxi
 5. **Prototype scorer.** Every scorer value except the R7 verdicts is provisional until parity on the gated build.
 6. **Evolving rules and selection.** Guards changed during the run and were set after the failures they catch; the
    record is shaped by revocation.
-7. **Reference and provenance.** O is a V2 revision by the Codex Music sessions (A coordinating, three workers, B
-   submissions), with no per-edit record and no nameable clean build commit. The 400 were made outside the app, with
+7. **Reference and provenance.** O is a V2 revision by Codex sessions
+   (section 3.5), with no per-edit record and no nameable clean build commit. The 400 were made outside the app, with
    disclosed interventions. The 14 early industrial songs were sent no pinned guide, and the brief rows of 3 of the 400 songs were
    edited after sending.
 8. **No authoring claim.** No ledger step has a model writer; the paper does not claim that the model composed, revised
@@ -1170,8 +1170,8 @@ the "Where we differ" line from RP-260 §5 item 1; Libretto is register key arxi
 
 **Authorship and AI use.** The byline is the owner's decision. Agent sessions are process identifiers, not authors. Material AI work in the inputs is disclosed under the chosen venue's policy, which has not been checked. It includes
 the model-written charts, the agent-written briefs for industrial 01-08, the agent-chosen edits and the V2 revision
-behind O. The AI-use statement names the Codex Music sessions (A coordinating, three workers, B submissions) as V2's
-revisers (owner decision 228e).
+behind O. The AI-use statement names the Codex sessions of section 3.5 as V2's
+revisers.
 <!-- CT-A9; src: research-r8-assessment.md Part A §40; reframe §49 decision 228e (O-6) -->
 
 ---
@@ -1362,6 +1362,10 @@ column; CT-C1..C9 the "Needs new experiments" column; CT-N is the "Never claimed
 | 6 | Two designs drafted; design (i) chosen with a first cap of 1,550 USD-equivalent | decision 204; decision 228a | decision log; research-r10-assessment.md O-1 |
 | 6 | One approval of each exact recorded batch plan | decision 201 | decision log |
 | 6 | The legacy arm keeps the format guide of the 400, not their exact prompts | decision 206 | decision log |
+| 7 | Per-title record that links reply, factory MIDI and V2 for new parents | MG-3686 | work ledger |
+| 7 | Runs whose verdict records were not kept | prototype-4 | research-r8-assessment.md, Part B R8-2 |
+| 7 | Record that binds a verdict to its rule hashes | MG-3652 | work ledger |
+| 9 | The AI-use statement names the Codex Music sessions (A coordinating, three workers, B submissions) as V2's revisers | decision 228e | reframe-mgchart-study2.md §49 |
 
 **Table D2. Sent prompt components of the 400 songs, section 3.1 (sha256 prefixes; guide pins compared in send form, the pin minus its final LF).**
 
