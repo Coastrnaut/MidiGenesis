@@ -16,6 +16,14 @@ the offline fallback is always announced.
   hint by design (MG-2570)? → A: Nothing was sent again after the failure that ended the plan; the notice also says how many
   requests were sent for the plan, so a deliberate repair retry is visible and never hidden.
 
+### Session 2026-12-23
+
+Independent reader's repair (reader acc0, 2026-12-23), recorded as the answer of this autonomous run.
+
+- Q: How does "exactly one request per failed plan" fit the local route's repair retry? → A: exactly one request reaches
+  the model for a plan that ends on a provider failure; a malformed-reply repair retry (MG-2570) is counted in the notice,
+  not refused (FR-004).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A failed Claude plan is announced (Priority: P1)
@@ -62,8 +70,8 @@ that fails; read the notices and the status bar; count the requests.
   the word "algorithmic").
 - **FR-003**: The fallback reason for a failed Claude plan MUST name the failure code and kind and that the request was not
   sent again.
-- **FR-004**: No request MUST be sent again by itself; exactly one request per failed plan reaches the model on these
-  failures.
+- **FR-004**: No request MUST be sent again by itself: exactly one request reaches the model for a plan that ends on a
+  provider failure; a malformed-reply repair retry (MG-2570) is counted in the notice, not refused.
 - **FR-005**: Every place that writes the fallback reason MUST be listed with file and line and announced the same way.
 - **FR-006**: The acceptance test MUST go the person's way (studio window offscreen, Compose on each route, MOCK behind the
   real provider chain), and a planted fault (only the status word, as before) MUST make it fail.
