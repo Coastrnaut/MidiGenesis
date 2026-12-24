@@ -176,9 +176,13 @@ StudioAiConnection::StudioAiConnection(MainWindow* window, mg::ai::OnlineOfferPo
       ask_(std::move(ask)),
       claudeAccepted_(std::make_shared<std::atomic<bool>>(false)) {
     setObjectName(QStringLiteral("studioAiConnection"));
+    if (window) withdrawalListener_ = window->consentStore().addWithdrawalOverListener([this] { consentWithdrawn(); });
 }
 
 StudioAiConnection::~StudioAiConnection() {
+    // While the window is being destroyed `window_` is empty; its consent store lives until its last child is gone and tells
+    // nobody any more.
+    if (MainWindow* w = window_.data(); w && withdrawalListener_) w->consentStore().removeRevocationListener(withdrawalListener_);
     if (verbApiOwner() == this) {
         clearVerbRoute("api");
         verbApiOwner() = nullptr;
@@ -346,12 +350,18 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
     // MG-833 (RP-178 F5-04/F5-05): the stricter of each Provider Studio limit and the derived one, the person's prices,
     // and every request recorded in the song's provider ledger before it is sent.
     w->applySpendSafety(o, "ai_song_flow", b);
+    Dropped& before = verb ? droppedVerbChain_ : droppedChain_;
+    if (before.chain && before.key == key) {  // MG-4353: the limits go on counting after a withdrawal
+        o.budgetSession = std::make_shared<mg::ai::BudgetSession>();
+        if (auto* old = dynamic_cast<qt::ProviderChain*>(before.chain.get())) o.budgetSession->used = old->budgetLedgerNow();
+    }
     auto chain = w->providerFactory().build(std::move(o));
     if (!chain.ok()) {
         r.unavailable = QString::fromStdString(chain.error().message);
         return r;
     }
     ++built_;
+    if (before.key == key) before = {};
     std::shared_ptr<qt::ProviderChain> c(std::move(chain).take());
     r.mock = c->isMock();
     r.provider = c;
@@ -764,6 +774,22 @@ void StudioAiConnection::verbApiLimitsChanged() {
     if (retireStaleVerbApiRoute()) emit connectionChanged();
 }
 
+void StudioAiConnection::consentWithdrawn() {
+    if (chain_) droppedChain_ = {std::exchange(chain_, nullptr), chainKey_};
+    chainKey_.clear();
+    chainRoute_ = {};
+    if (verbChain_) droppedVerbChain_ = {std::exchange(verbChain_, nullptr), verbChainKey_};
+    verbChainKey_.clear();
+    verbChainRoute_ = {};
+    // The AI verbs' sessions, also those left before: a running request ends and names the reason, a preview sends nothing.
+    leaveVerbApiRoute();
+    for (const LeftSession& l : leftVerbApiRoutes_)
+        if (const auto route = l.route.lock()) route->retire("the consent was withdrawn");
+    leftVerbApiRoutes_.clear();
+    verbApiProblem_.clear();
+    emit connectionChanged();
+}
+
 void StudioAiConnection::configurationChanged() {
     chain_.reset();
     chainKey_.clear();
@@ -1132,7 +1158,31 @@ StudioAiConnection* installStudioAiConnection(MainWindow* window, mg::ai::Online
     // MG-4071: the Models panel's network mode, hosts and LAN servers reach the kept providers.
     if (ModelManager* m = window->models()) QObject::connect(m, &ModelManager::providerChanged, c, &StudioAiConnection::networkSettingsChanged);
     // MG-4106: a cap or price saved in the Provider Studio retires a kept API route session built with the old figures.
-    if (ProviderStudio* ps = window->providerStudio()) QObject::connect(ps, &ProviderStudio::prefsChanged, c, &StudioAiConnection::verbApiLimitsChanged);
+    if (ProviderStudio* ps = window->providerStudio()) {
+        QObject::connect(ps, &ProviderStudio::prefsChanged, c, &StudioAiConnection::verbApiLimitsChanged);
+        // MG-4353: Revoke all means all: the AI verbs and Claude Code too, although that page doesn't know them.
+        const auto claudeCode = [w = QPointer<MainWindow>(window)]() -> std::shared_ptr<qt::CliStudioRoute> {
+            auto* wiring = w ? w->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr;
+            return wiring ? wiring->cliRoute() : nullptr;
+        };
+        ProviderStudio::OtherWays ways;
+        ways.hasConsent = [self = QPointer<StudioAiConnection>(c), claudeCode](const QString& model) {
+            if (self && self->verbsHaveConsent(model)) return true;
+            const auto route = model.isEmpty() ? claudeCode() : nullptr;
+            return route && route->countConsents() > 0;
+        };
+        ways.obey = [self = QPointer<StudioAiConnection>(c), claudeCode](const QString& model) {
+            ProviderStudio::OtherWays::Done done;
+            if (self && !self->clearVerbConsents(model).ok()) done.leftovers << QStringLiteral("consent.json");
+            if (const auto route = model.isEmpty() ? claudeCode() : nullptr) {
+                const auto r = route->obeyWithdrawal();
+                done.stopped = r.stopped;
+                if (!r.cleared.ok()) done.leftovers << QFileInfo(route->settingsFile()).fileName();
+            }
+            return done;
+        };
+        ps->setOtherWays(std::move(ways));
+    }
     // MG-594: the contextual AI actions route through this connection (installed before or after the shell).
     if (auto* acts = window->findChild<ContextAiActions*>(QStringLiteral("contextAiActions"))) c->bindContextActions(acts);
     return c;
@@ -1180,8 +1230,7 @@ QString StudioAiConnection::buildVerbApiRoute() {
     o.capMicros = prefs.budgetMaxCost > 0 ? static_cast<std::int64_t>(prefs.budgetMaxCost * 1e6) : 0;
     o.maxOutputTokens = ps.limits.maxOutputTokens > 0 ? ps.limits.maxOutputTokens : 8192;
     o.prices = qt::priceTableFor(prefs);
-    const QString base = settingsFile_.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) : QFileInfo(settingsFile_).absolutePath();
-    o.folder = std::filesystem::path(QDir(base).filePath(QStringLiteral("claude-api")).toStdWString());
+    o.folder = verbApiFolder();
     o.consentStore = mg::ws::resolveConsentStorePath(settingsFile_.toStdString());  // MG-4365: this window's consent place
     if (auto* chain = dynamic_cast<qt::ProviderChain*>(r.provider.get())) o.chainLayers = chain->layers();
     auto made = mg::ai::apiroute::ApiVerbRoute::create(r.provider, std::move(o));
@@ -1193,6 +1242,20 @@ QString StudioAiConnection::buildVerbApiRoute() {
     verbApiLimitsKey_ = verbApiLimitsKey(prefs, ps);  // the values `o` was just built from
     verbApiProblem_.clear();
     return QString();
+}
+
+std::filesystem::path StudioAiConnection::verbApiFolder() const {
+    const QString base = settingsFile_.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) : QFileInfo(settingsFile_).absolutePath();
+    return std::filesystem::path(QDir(base).filePath(QStringLiteral("claude-api")).toStdWString());
+}
+
+bool StudioAiConnection::verbsHaveConsent(const QString& model) const {
+    const auto n = mg::ai::apiroute::countConsents(verbApiFolder(), mg::ws::resolveConsentStorePath(settingsFile_.toStdString()), model.toStdString());
+    return !n || *n > 0;
+}
+
+Status StudioAiConnection::clearVerbConsents(const QString& model) const {
+    return mg::ai::apiroute::removeConsents(verbApiFolder(), model.toStdString());
 }
 
 QString StudioAiConnection::storedVerbApiLimitsKey() const {

@@ -43,6 +43,7 @@
 #include "reasoning_verdict_text.h"
 #include "typed_again.h"
 #include "typed_limit.h"
+#include "withdrawal_message.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/claude_batch.h"
@@ -185,6 +186,11 @@ void ProviderStudio::build() {
     consentButtons->addWidget(revoke_);
     consentButtons->addWidget(revokeAll_);
     consentLayout->addLayout(consentButtons);
+    revoked_ = named(new QLabel(consentBox), "studioRevoked", tr("Result of taking a consent back"));
+    revoked_->setWordWrap(true);
+    revoked_->setTextFormat(Qt::PlainText);
+    revoked_->setVisible(false);
+    consentLayout->addWidget(revoked_);
     root->addWidget(consentBox);
 
     auto* credBox = new QGroupBox(tr("Credentials and accounts"), this);
@@ -570,6 +576,7 @@ std::optional<qt::ClaudeConfig> ProviderStudio::batchConfig() const {
     if (mode() != Mode::Claude) return std::nullopt;
     auto c = models_->claudeConfig(qt::consentCheckFor(*consent_, *currentConsentRequest()));
     if (c) c->liveNetwork = qt::perUserNetworkSettingsSource(settingsFile_);  // MG-4227: the batch leaves this computer
+    if (c) c->cancelRequested = [stop = stopBatchRequest_] { return stop->load(); };  // MG-4353
     return c;
 }
 
@@ -711,6 +718,7 @@ QString ProviderStudio::sendBatch() {
     }
     b.route.setConfig(*cfg);
     b.sender.accept(offer);
+    *stopBatchRequest_ = false;
     b.busy = true;
     const mg::ai::BatchSendResult r = runOffUiThread<mg::ai::BatchSendResult>([&b, offer] { return b.sender.send(offer, b.items); });
     b.busy = false;
@@ -726,11 +734,15 @@ QString ProviderStudio::sendBatch() {
 QString ProviderStudio::collectBatches() {
     if (!batch_ || batch_->busy || batch_->open.empty()) return tr("There is no open batch.");
     Batch& b = batch();
-    const auto cfg = batchConfig();
+    if (!batchConfig()) return tr("The results were not read: %1. The batch stays open.").arg(noBatchReason());
+    if (!mayAskAboutBatch(tr("the results of an open batch"))) return tr("Nothing was contacted: you did not allow it. The batch stays open.");
+    const auto cfg = batchConfig();  // read after the question: the person may have changed something meanwhile
     if (!cfg) return tr("The results were not read: %1. The batch stays open.").arg(noBatchReason());
+    if (b.busy || b.open.empty()) return tr("There is no open batch.");
     b.route.setConfig(*cfg);
     QStringList said;
     const auto open = b.open;
+    *stopBatchRequest_ = false;
     b.busy = true;
     for (const std::string& id : open) {
         const mg::ai::BatchCollected c = runOffUiThread<mg::ai::BatchCollected>([&b, &id] { return b.sender.collect(id); });
@@ -762,11 +774,15 @@ QString ProviderStudio::collectBatches() {
 QString ProviderStudio::stopBatches() {
     if (!batch_ || batch_->busy || batch_->open.empty()) return tr("There is no open batch.");
     Batch& b = batch();
+    if (!batchConfig()) return tr("The batch was not stopped: %1. The batch stays open.").arg(noBatchReason());
+    if (!mayAskAboutBatch(tr("stopping an open batch"))) return tr("Nothing was contacted: you did not allow it. The batch stays open.");
     const auto cfg = batchConfig();
     if (!cfg) return tr("The batch was not stopped: %1. The batch stays open.").arg(noBatchReason());
+    if (b.busy || b.open.empty()) return tr("There is no open batch.");
     b.route.setConfig(*cfg);
     QStringList said;
     const auto open = b.open;
+    *stopBatchRequest_ = false;
     b.busy = true;
     for (const std::string& id : open) {
         const mg::ai::BatchCollected c = runOffUiThread<mg::ai::BatchCollected>([&b, &id] { return b.sender.cancel(id); });
@@ -1172,12 +1188,51 @@ int ProviderStudio::deleteAllTranscripts() {
 
 // ---------------- consent and credentials ----------------
 void ProviderStudio::revokeConsent() {
-    if (auto req = currentConsentRequest()) consent_->revoke(*req);
-    refresh();
+    const auto req = currentConsentRequest();
+    if (!req) return refresh();
+    const QString model = mode() == Mode::Claude ? req->model : QString();  // the AI verbs build on the Claude consent of their model
+    const bool other = !model.isEmpty() && otherWays_.hasConsent && otherWays_.hasConsent(model);
+    const auto r = consent_->revoke(*req);
+    sayRevoked(r, tr("The consent for %1 (model '%2') was taken back, also for the AI verbs with this model. The next request asks again.")
+                      .arg(req->providerName, req->model),
+               model, other, false);
 }
+
 void ProviderStudio::revokeAllConsent() {
-    consent_->revokeAll();
+    const SongBatches batches = songBatchesHere();
+    const bool other = (otherWays_.hasConsent && otherWays_.hasConsent({})) || batches.approved;
+    const auto r = consent_->revokeAll();
+    sayRevoked(r, tr("All consents were taken back: AI providers, AI verbs, Claude Code and approved song batches. The next request asks again."), {},
+               other, true);
+}
+
+void ProviderStudio::sayRevoked(const qt::WithdrawalResult& r, const QString& taken, const QString& model, bool hadOther, bool all) {
+    OtherWays::Done done;
+    if (otherWays_.obey && (all || !model.isEmpty())) done = otherWays_.obey(model);
+    WithdrawalSaid s;
+    s.taken = taken;
+    if (r.notStored) s.notStored = QString::fromStdString(r.notStored->message);
+    s.hadConsent = r.hadConsent || hadOther;
+    if (!r.leftover.isEmpty()) s.leftovers << r.leftover;
+    s.leftovers << done.leftovers;
+    s.stopped = r.stopped || done.stopped;
+    // This page's own request about a batch. It goes to Claude, so only a withdrawal for Claude, or of everything, stops it.
+    const bool claude = all || !model.isEmpty();
+    if (claude && batch_ && batch_->busy) {
+        *stopBatchRequest_ = true;
+        s.stopped = true;
+    }
+    s.songBatchRuns = all && songBatchesHere().running;  // in the studio a song batch runs over Claude Code only
+    s.batchAtProvider = claude && batch_ && !batch_->open.empty();
     refresh();
+    sayOn(revoked_, withdrawalText(s));
+}
+
+QString ProviderStudio::revokedText() const { return revoked_->text(); }
+
+bool ProviderStudio::mayAskAboutBatch(const QString& feature) {
+    const auto request = currentConsentRequest();
+    return request && ensureConsent(*request, feature);
 }
 
 bool ProviderStudio::loadKeyFile(const QString& path) {
@@ -1196,6 +1251,7 @@ bool ProviderStudio::switchAccount(const QString& selection) {
 }
 
 bool ProviderStudio::ensureConsent(const qt::ConsentRequest& request, const QString& feature) {
+    sayOn(revoked_, {});  // the next action on this page: the line about the last withdrawal has done its work
     const auto ask = [this](const qt::ConsentRequest& r) {
         ++prompts_;
         if (prompter_) return prompter_(r);

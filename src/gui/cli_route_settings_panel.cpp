@@ -21,6 +21,7 @@
 #include <algorithm>
 
 #include "network_mode_link.h"
+#include "withdrawal_message.h"
 
 namespace mg::gui {
 
@@ -99,6 +100,7 @@ CliRouteSettingsPanel::CliRouteSettingsPanel(std::shared_ptr<qt::CliStudioRoute>
     form->addRow(announcement_);
     status_ = new QLabel(box);
     status_->setObjectName(QStringLiteral("cliRouteStatus"));
+    status_->setAccessibleName(tr("Claude Code settings: last result"));
     status_->setWordWrap(true);
     status_->setFocusPolicy(Qt::TabFocus);
     form->addRow(status_);
@@ -130,6 +132,7 @@ void CliRouteSettingsPanel::refresh() {
 
 QString CliRouteSettingsPanel::show(const QString& text) {
     status_->setText(text);
+    status_->setAccessibleDescription(text);
     openNetworkMode_->follow(text);
     refresh();
     emit routeChanged();
@@ -195,8 +198,19 @@ QString CliRouteSettingsPanel::applySettings() {
 }
 
 QString CliRouteSettingsPanel::withdrawConsent() {
-    if (auto r = route_->withdrawAllConsent(); !r) return show(QString::fromStdString(r.error().code + ": " + r.error().message));
-    return show(tr("Claude Code consent withdrawn for every project. The next send asks again."));
+    const SongBatches batches = songBatchesHere();
+    const auto r = route_->withdrawConsents();
+    WithdrawalSaid s;
+    s.taken = tr("Claude Code consent withdrawn for every project. The next send asks again.");
+    s.hadConsent = r.hadConsent || batches.approved;
+    s.stopped = r.stopped;
+    s.songBatchRuns = batches.running;
+    if (!r.stored.ok()) s.notStored = QString::fromStdString(r.stored.error().message);
+    else if (!r.cleared.ok()) s.leftovers << QFileInfo(route_->settingsFile()).fileName();
+    const QString text = withdrawalText(s);
+    (void)show(text);
+    sayOn(status_, text);
+    return text;
 }
 
 QString CliRouteSettingsPanel::statusText() const { return status_->text(); }

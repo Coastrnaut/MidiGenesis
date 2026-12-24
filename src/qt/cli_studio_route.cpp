@@ -504,7 +504,7 @@ Status CliStudioRoute::clearConsents() {
 
 CliStudioRoute::ConsentWithdrawal CliStudioRoute::withdrawConsents() {
     ConsentWithdrawal r;
-    r.hadConsent = countConsents() > 0;
+    r.hadConsent = countConsents() > 0 || withdrawals().holdsUnstored();
     const std::int64_t highest = std::max(highestNote(), ws::ConsentStoreFile(consentPlace_).highestNote());
     if (auto n = withdrawals().withdraw(ws::Withdrawal::claudeCode("studio"), highest); !n.ok()) r.stored = n.error();
     r.cleared = clearConsents();

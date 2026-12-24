@@ -105,6 +105,9 @@ public:
     // covers, until rememberYes() for a way or until it is stored.
     Result<std::int64_t> withdraw(const Withdrawal& w, std::int64_t highestNote = 0);
 
+    // A withdrawal that could not be stored still holds in this program only.
+    bool holdsUnstored() const;
+
     // The note for a consent that is stored next: the highest number there is. When `highestNote` (of the same file) is
     // above it, entries are gone: the gap is closed first with an entry of the program that covers everything before.
     // Errors: ws.consent.withdrawals_unreadable, ws.consent.withdrawal_not_stored; the consent must then not be stored.

@@ -59,8 +59,8 @@ QString describeConsentRequest(const ConsentRequest& r);
 
 // MG-4353: what a withdrawal in this window did. `notStored`: it could not be stored, so it holds in this program only (the
 // reason names a file, never a full path). `leftover`: the withdrawal is stored, but this file kept an old entry, which an
-// older version of the program could still read. `hadConsent`: there was a consent that it took back. `stopped`: a request that
-// was with the provider was cancelled.
+// older version of the program could still read. `hadConsent`: there was a consent that it took back, or an earlier withdrawal
+// that could not be stored. `stopped`: a request that was with the provider was cancelled.
 struct WithdrawalResult {
     std::optional<mg::Error> notStored;
     QString leftover;

@@ -153,6 +153,10 @@ public:
     QString verbApiUnavailable() const { return verbApiProblem_; }
     // Test seam: the consent asked before the first API send of a song (empty: a question box).
     void setVerbApiConsentRunner(std::function<bool(const mg::ai::apiroute::Preview&, const QString&)> r) { verbApiConsent_ = std::move(r); }
+    // MG-4353: the songs' stored consents for the AI verbs over the Claude API, for one model or (empty) for all: is there one
+    // that counts (also when that can't be read), and the tidying away after a withdrawal.
+    bool verbsHaveConsent(const QString& model) const;
+    Status clearVerbConsents(const QString& model) const;
     // Installs the "api" verb route bound to this connection (the studio calls it once per window).
     void installVerbApiRoute();
 
@@ -168,6 +172,10 @@ public slots:
     // MG-4106: the Provider Studio saved its prefs (cap, prices, currency). A kept API route session built with other limits
     // sends nothing more from now on, so a preview prepared before the change can never send with the old cap or prices.
     void verbApiLimitsChanged();
+    // MG-4353: a consent was taken back in this window (the consent store tells it, after every provider has heard of it). The
+    // kept providers refuse for ever now, so they are dropped: the next request asks and gets a new one, which goes on counting
+    // where the old one stopped. Nothing is contacted, and no refused work starts again.
+    void consentWithdrawn();
 
 signals:
     void connectionChanged();
@@ -199,10 +207,18 @@ private:
     QString verbChainKey_;
     Route verbChainRoute_;
     QString verbChainNetKey_;
+    // MG-4353: a dropped chain, until the next one with the same key has taken over what it used.
+    struct Dropped {
+        std::shared_ptr<mg::ai::ModelProvider> chain;
+        QString key;
+    };
+    Dropped droppedChain_, droppedVerbChain_;
+    int withdrawalListener_ = 0;
     std::shared_ptr<mg::ai::apiroute::ApiVerbRoute> verbApiRoute_;
     QString verbApiNetKey_;     // MG-4071: the network settings the API route session was built with
     QString verbApiLimitsKey_;  // MG-4106: the cap, prices, output limit and model it was built with
     QString storedVerbApiLimitsKey() const;
+    std::filesystem::path verbApiFolder() const;  // the records and consents of the AI verbs over the Claude API
     QString openSongKey() const;
     QString verbApiSongKey_;  // MG-4260: the song that was open when the session was built; its calls are kept in that record
     bool verbApiSettingsCurrent() const;  // built with the network settings and limits stored now

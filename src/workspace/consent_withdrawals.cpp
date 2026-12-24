@@ -304,6 +304,11 @@ Result<std::int64_t> ConsentWithdrawals::withdraw(const Withdrawal& w, std::int6
     return n;
 }
 
+bool ConsentWithdrawals::holdsUnstored() const {
+    std::lock_guard<std::mutex> l(m_);
+    return !notStored_.empty();
+}
+
 Result<std::int64_t> ConsentWithdrawals::noteForNewConsent(std::int64_t highestNote) {
     auto view = read();
     if (!view.ok()) return Result<std::int64_t>(view.error());

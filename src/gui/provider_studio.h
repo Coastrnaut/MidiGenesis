@@ -79,8 +79,22 @@ public:
     // The only action that may contact a provider, beside the batch actions below; never called by the panel itself.
     Outcome checkStatus();
     int consentPrompts() const { return prompts_; }
-    void revokeConsent();     // the current provider's destination and model
+    // MG-4353: takes back the consent for the provider, address and model shown, and what builds on it; or every consent of this
+    // person on this computer. Both stop what runs on such a consent, and say on a line below the buttons what happened.
+    void revokeConsent();
     void revokeAllConsent();
+    QString revokedText() const;
+    // MG-4353: the AI ways of this window that this page doesn't know itself (AI verbs, Claude Code); set by the window's AI
+    // connection. `model`: a Claude model whose AI verbs lose their consent; empty: every way.
+    struct OtherWays {
+        std::function<bool(const QString& model)> hasConsent;  // asked before the withdrawal
+        struct Done {
+            QStringList leftovers;  // files that kept an old entry
+            bool stopped = false;   // a running request was stopped
+        };
+        std::function<Done(const QString& model)> obey;  // after it: clears old entries, stops what runs
+    };
+    void setOtherWays(OtherWays ways) { otherWays_ = std::move(ways); }
 
     bool loadKeyFile(const QString& path);
     bool switchAccount(const QString& selection);  // key-file e-mail or mg::ai::kCredentialManagerAccount
@@ -188,6 +202,8 @@ private:
     struct Batch;                          // MG-3801: the session's batch route, sender and offer
     std::unique_ptr<Batch> batch_;
     mg::ai::BatchSave batchSave_;
+    std::shared_ptr<std::atomic<bool>> stopBatchRequest_ = std::make_shared<std::atomic<bool>>(false);  // MG-4353: by a withdrawal
+    OtherWays otherWays_;                  // MG-4353
     QString songFolder_;  // MG-3802
     bool songReadOnly_ = false;
 
@@ -201,6 +217,7 @@ private:
     QLabel* retentionNote_ = nullptr;
     QPushButton* revoke_ = nullptr;
     QPushButton* revokeAll_ = nullptr;
+    QLabel* revoked_ = nullptr;  // MG-4353: what the last withdrawal did
     QLabel* credentials_ = nullptr;
     QComboBox* accounts_ = nullptr;
     QPushButton* switch_ = nullptr;
@@ -250,6 +267,9 @@ private:
     QString currentModel() const;
     std::optional<qt::ConsentRequest> currentConsentRequest() const;
     bool ensureConsent(const qt::ConsentRequest& request, const QString& feature);
+    void sayRevoked(const qt::WithdrawalResult& r, const QString& taken, const QString& model, bool hadOther, bool all);
+    // MG-4353: before the provider is contacted about an open batch: the question, when there is no consent. False: no.
+    bool mayAskAboutBatch(const QString& feature);
     Outcome runMock();
     Outcome runProvider(Mode m);
     InspectorDecision inspectPayload(const PayloadRenderer& render);

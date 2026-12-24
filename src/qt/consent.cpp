@@ -183,7 +183,7 @@ QString errorCodeOf(const mg::ws::ConsentStoreFile::Withdrawn& w) {
 
 WithdrawalResult ConsentStore::revoke(const ConsentRequest& r) {
     const QString key = consentKey(r);
-    const bool had = grantFor(r) != ConsentScope::None;
+    const bool had = grantFor(r) != ConsentScope::None || shared_->withdrawals().holdsUnstored();  // MG-4353: pressed again
     const auto p = partsOf(r);
     const auto w = shared_->withdraw(mg::ws::Withdrawal::of(p.provider, p.destination, p.model, "studio"));  // MG-4365: before anything else
     {
@@ -206,7 +206,7 @@ WithdrawalResult ConsentStore::revokeAll() {
     if (auto pg = shared_->providerGrants(); pg.ok())
         for (const auto& g : pg.value())
             keys.push_back(QString::fromStdString(g.provider + "|" + g.destination + "|" + g.model));
-    bool had = !keys.empty();
+    bool had = !keys.empty() || shared_->withdrawals().holdsUnstored();
     const auto w = shared_->withdraw(mg::ws::Withdrawal::all("studio"));  // MG-4365: before anything else
     {
         std::lock_guard<std::mutex> l(sessionMutex_);
