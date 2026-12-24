@@ -537,15 +537,18 @@ jobs:
           if-no-files-found: ignore
 
   # Lead decision 2026-12-21 (build engineer): GitHub sometimes has no macOS arm64 runner free. The qt job then waits
-  # 15 min, is cancelled with no step run ("not acquired by Runner of type hosted"), and the run has no full-tree check
-  # (runs 50880789044 and 50920130467). This job starts one new run of the same commit for that case only.
+  # 15 min and ends with no step run ("not acquired by Runner of type hosted"), and the run has no full-tree check
+  # (runs 50880789044, 50920130467, 51439354294). This job starts one new run of the same commit for that case only.
+  # The job record says "cancelled", but in run 51439354294 this job was skipped, so needs.qt.result was something else,
+  # most likely "failure" (the run itself ended as failure). Both results are accepted here; the step then reads the job
+  # record and goes on only when it says that no runner ever took the job. A failed test had a runner, so it is never retried.
   # Never for a fork (other repository) or a pull request, never from a retried run (retry_of is set), at most one
   # retry per commit, and not when a newer commit is on the branch. The new run is a workflow_dispatch run, so it has
   # its own concurrency group and is never cancelled. Uses only this workflow's actions: write permission.
   qt-retry:
     name: retry when the full-tree job got no runner
     needs: qt
-    if: ${{ always() && needs.qt.result == 'cancelled' && github.event_name == 'push' && github.repository == 'Coastrnaut/MidiGenesis' && !inputs.retry_of }}
+    if: ${{ always() && (needs.qt.result == 'cancelled' || needs.qt.result == 'failure') && github.event_name == 'push' && github.repository == 'Coastrnaut/MidiGenesis' && !inputs.retry_of }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -561,16 +564,19 @@ jobs:
         run: |
           set -euo pipefail
           note() { echo "$1" | tee -a "$GITHUB_STEP_SUMMARY"; }
-          # The qt job of this attempt: never acquired means no runner name and no step.
+          # The qt job of this attempt. GitHub writes runner_id 0, runner_name "" and no steps for a job that no runner took.
+          # Exactly these values are asked for: a missing or null field is not known, and then there is no retry.
           job=$(gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100" \
                 --jq '[.jobs[] | select(.name | startswith("macOS arm64 full tree"))][0]')
           id=$(jq -r '.id' <<<"$job")
-          if [ "$id" = "null" ]; then
+          if [ -z "$id" ] || [ "$id" = "null" ]; then
             note "qt-retry: no full-tree job found in this run; no retry"
             exit 0
           fi
-          if [ "$(jq -r '.runner_name // ""' <<<"$job")" != "" ] || [ "$(jq '.steps | length' <<<"$job")" != "0" ]; then
-            note "qt-retry: job $id had a runner, so it was cancelled for another reason; no retry"
+          no_runner=$(jq '(.conclusion == "cancelled" or .conclusion == "failure")
+                          and .runner_id == 0 and .runner_name == "" and .steps == []' <<<"$job")
+          if [ "$no_runner" != "true" ]; then
+            note "qt-retry: the record of job $id doesn't say that no runner took it, so it ended for another reason; no retry"
             exit 0
           fi
           # A newer commit on the branch gets its own run; retrying an old one would only use a scarce runner.

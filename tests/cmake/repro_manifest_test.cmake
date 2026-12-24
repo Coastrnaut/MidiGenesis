@@ -1,5 +1,6 @@
 # MG-1012 (Round 8 F27-B): planted-folder test of cmake/repro_manifest.cmake (contract:
-# specs/1012-mg-1012-byte-equal-release-folder-manifest/contracts/repro-manifest.md, cases T1..T11).
+# specs/1012-mg-1012-byte-equal-release-folder-manifest/contracts/repro-manifest.md, cases T1..T11;
+# T2-same-size and T12 were added with RP-438).
 #   cmake -DWORK=<scratch dir> -P repro_manifest_test.cmake
 # Every folder is created under WORK. T9 passes a path string under out/r6-evidence that is never created or read.
 # No compiler, no Qt, no Python.
@@ -80,6 +81,23 @@ file(WRITE "${B}/x.exe" "MZ planted programX\n")
 _run(rc out -DMODE=write "-DDIR=${B}" "-DOUT=${WORK}/b2.txt")
 _run(rc out -DMODE=compare "-DA=${WORK}/a.txt" "-DB=${WORK}/b2.txt")
 _expect(T2-compare 1 "DIFF x[.]exe" "${rc}" "${out}")
+
+# T2 again with one byte changed and the size kept
+file(WRITE "${B}/x.exe" "MZ planted prograM\n")
+_run(rc out -DMODE=write "-DDIR=${B}" "-DOUT=${WORK}/b3.txt" "-DPROGRAMS=x")
+_run(rc out -DMODE=compare "-DA=${WORK}/a.txt" "-DB=${WORK}/b3.txt")
+_expect(T2-same-size 1 "DIFF x[.]exe a=[0-9a-f]+ (19 b=[0-9a-f]+ 19|20 b=[0-9a-f]+ 20)\n" "${rc}" "${out}")
+
+# T12 named programs: all there; one missing in both folders (they would compare as equal); an empty list
+_run(rc out -DMODE=write "-DDIR=${A}" "-DOUT=${WORK}/p.txt" "-DPROGRAMS=x|Qt6Core.dll")
+_expect(T12-there 0 "wrote 4 files" "${rc}" "${out}")
+_run(rc out -DMODE=write "-DDIR=${A}" "-DOUT=${WORK}/p1.txt" "-DPROGRAMS=x|gone|qwindows.dll")
+_expect(T12-missing 1 "MISSING PROGRAM gone\n.*MISSING PROGRAM qwindows[.]dll\n.*2 named program" "${rc}" "${out}")
+_run(rc out -DMODE=write "-DDIR=${A}" "-DOUT=${WORK}/p1.txt" "-DPROGRAMS=")
+_expect(T12-empty 2 "needs -DPROGRAMS" "${rc}" "${out}")
+if(EXISTS "${WORK}/p1.txt")
+    _t_fail("T12 wrote a manifest although a named program is missing")
+endif()
 
 # T3 changed DLL, T4 missing file, T5 extra file (check against a.txt)
 _run(rc out -DMODE=check "-DDIR=${A}" "-DMANIFEST=${WORK}/a.txt")

@@ -151,6 +151,8 @@ if(NOT _job STREQUAL "")
     endif()
     if(NOT _job MATCHES "-DMIDIGENESIS_REPRODUCIBLE_PATHS=ON" OR NOT _job MATCHES "MODE=write" OR NOT _job MATCHES "MODE=compare")
         _fail(job-steps "the repro-release job lacks reproducible paths, the manifests or the compare")
+    elseif(NOT _job MATCHES "--target [$]programs" OR NOT _job MATCHES "-DPROGRAMS=[$]programs")
+        _fail(job-programs "the repro-release job does not build and check the programs by name")
     endif()
 endif()
 
