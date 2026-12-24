@@ -471,7 +471,7 @@ void keyedResendCase() {
     const SendOutcome wrong = r->resend(kProject, first.callRecordId, std::string(32, '0'), kText, mg::ai::SongContent::noSong());
     EXPECT(wrong.failureCode == "route.api.resend_no_key" && p->seen.size() == 1);
     // A resend without consent gets the consent refusal and keeps the key unused.
-    auto other = make(p, options(d));
+    auto other = make(p, options(d, 4'000'000));  // another cap: the song's consent does not cover it
     const SendOutcome noConsent = other->resend(kProject, first.callRecordId, key, kText, mg::ai::SongContent::noSong());
     EXPECT(noConsent.failureCode == "route.api.consent_required" && p->seen.size() == 1);
     // The keyed resend: one request, a resend line before a new open line that names resend_of.

@@ -76,8 +76,12 @@ if(NOT all MATCHES "2 cells are pending, uncertain, refused, failed or incomplet
     message(FATAL_ERROR "step 4: the run must count the two open cells:\n${all}")
 endif()
 
-# 5. Only the person's rerun makes a new attempt: cell 1 attempt 2 replies, attempt 1 is kept.
-run(0 factory rerun ${args} --cell 1)
+# 5. Only the person's rerun makes a new attempt: cell 1 attempt 2 replies, attempt 1 is kept. Cell 3 is still uncertain,
+# so the rerun ends incomplete (exit 3) and counts one open cell; it sent exactly one request.
+run(3 factory rerun ${args} --cell 1)
+if(NOT all MATCHES "1 cells are pending, uncertain, refused, failed or incomplete" OR NOT all MATCHES "sends 1")
+    message(FATAL_ERROR "step 5: the rerun must send one request and leave cell 3 open:\n${all}")
+endif()
 run(0 factory status --run "${DIR}/run" --json)
 string(JSON st GET "${out}" cells 0 state)
 string(JSON at GET "${out}" cells 0 attempt)
