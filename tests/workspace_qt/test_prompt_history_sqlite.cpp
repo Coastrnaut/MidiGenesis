@@ -116,6 +116,9 @@ private slots:
         }
         {  // turn the file back into a schema-7 workspace (test-only tampering through a separate connection)
             Raw raw(dbPath(dir));
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE provider_budgets DROP COLUMN max_call_cost_micros")));  // 0012 (MG-2529)
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE provider_budgets DROP COLUMN breaker_threshold")));  // 0012 (MG-2529)
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE provider_attempts DROP COLUMN retained_context_tokens")));  // 0012 (MG-2529)
             QVERIFY(raw.exec(QStringLiteral("ALTER TABLE provider_audit DROP COLUMN link_hash")));  // 0011 (MG-1718)
             QVERIFY(raw.exec(QStringLiteral("ALTER TABLE provider_audit DROP COLUMN chain_hash")));  // 0011 (MG-1718)
             QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_compiler")));  // 0010 (MG-645)
