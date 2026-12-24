@@ -10,50 +10,50 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Does every one of R30's seven silent cases map to exactly one functional requirement? [Completeness, Spec §FR-001..FR-007]
-- [ ] CHK002 - Is a stable code named for each remark, in the spec or its contract? [Completeness, Spec §FR-009, contracts/check-findings.md]
-- [ ] CHK003 - Is the content of the KIT-over remark fully specified (use line, removed patterns, lanes, note counts)? [Completeness, Spec §FR-001]
-- [ ] CHK004 - Is the content of the LAYER remark specified (LAYER line, section, the pattern that keeps it out)? [Completeness, Spec §FR-007]
-- [ ] CHK005 - Does each note say what to write instead wherever the format has a way? [Completeness, Spec §FR-009]
-- [ ] CHK006 - Are the outputs that show the remarks named (check JSON, export summary, chart lint, the MCP tool `chart.check`, `chart format`, `patch`, `from-score` and `analyze`)? [Completeness, Spec §FR-012, contracts]
+- [x] CHK001 - Does every one of R30's seven silent cases map to exactly one functional requirement? [Completeness, Spec §FR-001..FR-007] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): The seven cases of User Stories 1 to 3 (spec.md:57-60, 80-84, 113-115) map one to one: KIT over FR-001, marks on N FR-002, len= FR-003, copy FR-004, SWING FR-005, late @ FR-006, LAYER FR-007. (R30 itself is not in my reading copy.)
+- [x] CHK002 - Is a stable code named for each remark, in the spec or its contract? [Completeness, Spec §FR-009, contracts/check-findings.md] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): contracts/check-findings.md:14-20 names a code for each of the seven notes.
+- [x] CHK003 - Is the content of the KIT-over remark fully specified (use line, removed patterns, lanes, note counts)? [Completeness, Spec §FR-001] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-001 spec.md:172-175: the use's line, each removed pattern with its lane, the number of its notes; the contract adds the bars.
+- [x] CHK004 - Is the content of the LAYER remark specified (LAYER line, section, the pattern that keeps it out)? [Completeness, Spec §FR-007] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-007 spec.md:191-193: the LAYER's line, the section, the use (pattern, line, bars).
+- [x] CHK005 - Does each note say what to write instead wherever the format has a way? [Completeness, Spec §FR-009] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-009 spec.md:199-200 asks for it, and each of the seven message shapes in contracts/check-findings.md:14-20 ends with what to write instead.
+- [x] CHK006 - Are the outputs that show the remarks named (check JSON, export summary, chart lint, the MCP tool `chart.check`, `chart format`, `patch`, `from-score` and `analyze`)? [Completeness, Spec §FR-012, contracts] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): contracts/check-findings.md:3-8 names all of them: check JSON, export summary, chart lint, chart.check, format, patch, from-score, and the count of analyze.
 
 ## Requirement Clarity
 
-- [ ] CHK007 - Is "a lane of its own" defined so a reader can tell which funk lanes the KIT-over remark covers? [Clarity, Spec §FR-001]
-- [ ] CHK008 - Is "adds no lines of its own" for a copy defined unambiguously (a header option repeated, an empty line)? [Clarity, Spec §FR-004]
-- [ ] CHK009 - Is "only M lines, only drum rows, or both" clear for a pattern that also has N or S lines? [Clarity, Spec §FR-003]
-- [ ] CHK010 - Is "the `@` comes after its first note" defined for lines that start with rests? [Clarity, Spec §FR-006]
-- [ ] CHK011 - Is the SWING condition stated for each place SWING can be written (header, section, `swing=` on a PAT)? [Clarity, Spec §FR-005]
+- [x] CHK007 - Is "a lane of its own" defined so a reader can tell which funk lanes the KIT-over remark covers? [Clarity, Spec §FR-001] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-001 spec.md:172-174 defines it and lists the funk lanes KICK, SNARE, HATS, CYM, TOMS, CONGA, PERC.
+- [x] CHK008 - Is "adds no lines of its own" for a copy defined unambiguously (a header option repeated, an empty line)? [Clarity, Spec §FR-004] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-004 spec.md:180-181 lists the note lines that count (M, G, S, N, A, drum row) and says that CLEAR and comments do not; a header option or an empty line is none of these.
+- [x] CHK009 - Is "only M lines, only drum rows, or both" clear for a pattern that also has N or S lines? [Clarity, Spec §FR-003] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-003 spec.md:177-179: N and A lines belong to the mix that gets the note, one G or S line means no note.
+- [x] CHK010 - Is "the `@` comes after its first note" defined for lines that start with rests? [Clarity, Spec §FR-006] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-006 spec.md:186-187: "a rest before the `@` is not a note".
+- [x] CHK011 - Is the SWING condition stated for each place SWING can be written (header, section, `swing=` on a PAT)? [Clarity, Spec §FR-005] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-005 spec.md:182-185: header, section and swing= on a PAT, each with its reach, and 50 gives no note.
 
 ## Requirement Consistency
 
-- [ ] CHK012 - Are the severities consistent between the clarifications, FR-001/FR-007 and the contract table? [Consistency, Spec §Clarifications]
-- [ ] CHK013 - Is the unplayed-control list consistent between FR-012 and the contract (unchanged from main, none of the seven notes in it)? [Consistency, Spec §FR-012]
-- [ ] CHK014 - Do the rules versions in FR-009 match the contract and the plan (`/10` to `/15`, none reused)? [Consistency, Spec §FR-009]
-- [ ] CHK015 - Is the per-version applicability consistent between the edge cases (CHART 3) and the contract's Versions column? [Consistency, Spec §Edge Cases]
+- [x] CHK012 - Are the severities consistent between the clarifications, FR-001/FR-007 and the contract table? [Consistency, Spec §Clarifications] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): All seven are notes in the clarification (spec.md:20-24), in FR-008 (196-198) and in the contract's table (14-20).
+- [x] CHK013 - Is the unplayed-control list consistent between FR-012 and the contract (unchanged from main, none of the seven notes in it)? [Consistency, Spec §FR-012] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-012 spec.md:194-195 and the contract's column "Unplayed control" (no for all seven, yes only for the old not_carried).
+- [x] CHK014 - Do the rules versions in FR-009 match the contract and the plan (`/10` to `/15`, none reused)? [Consistency, Spec §FR-009] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-009 spec.md:201, contracts/check-findings.md:29-30 and plan.md:14-15 give the same ids; /3 to /9 are not used again (spec.md:27-32).
+- [x] CHK015 - Is the per-version applicability consistent between the edge cases (CHART 3) and the contract's Versions column? [Consistency, Spec §Edge Cases] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:160-161 and 164-166 against the column Versions: late_at in 1 and 2 only, swing in industrial charts in 3 only, the rest in all.
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK016 - Can "no note may change" be measured objectively (byte comparison against a named base revision)? [Measurability, Spec §SC-002]
-- [ ] CHK017 - Is the pass rule of the taught-mark comparison stated as a decidable condition? [Measurability, Spec §FR-010, data-model.md]
-- [ ] CHK018 - Is each ledger AC (AC-1, AC-2, AC-3) traced to a requirement or an explicit open item? [Traceability, Spec §FR-010, FR-011, Assumptions]
+- [x] CHK016 - Can "no note may change" be measured objectively (byte comparison against a named base revision)? [Measurability, Spec §SC-002] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): SC-002 spec.md:238-240: byte comparison with a named revision through a named read-only build.
+- [x] CHK017 - Is the pass rule of the taught-mark comparison stated as a decidable condition? [Measurability, Spec §FR-010, data-model.md] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): data-model.md:23: the MIDI differs, or the check with the mark holds the code and the one without it does not.
+- [x] CHK018 - Is each ledger AC (AC-1, AC-2, AC-3) traced to a requirement or an explicit open item? [Traceability, Spec §FR-010, FR-011, Assumptions] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): AC-1 FR-010 (spec.md:220), AC-3 FR-011 (221), AC-2 open for research (269).
 - [ ] CHK019 - Does each acceptance criterion name a planted fault that its test must catch, or say why it needs none? [Completeness, Spec §User Story 4, Gap]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK020 - Are the negative scenarios (the same chart without the mark gives no remark) stated for every case? [Coverage, Spec §User Story 2 scenario 6]
-- [ ] CHK021 - Are step-limited KIT `over` uses and a KIT pattern that itself plays CONGA addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK022 - Is behaviour for a chart refused for another reason specified (remarks only on read lines)? [Edge Case, Spec §Edge Cases]
-- [ ] CHK023 - Is industrial-chart applicability stated for every case? [Coverage, Spec §Edge Cases]
+- [x] CHK020 - Are the negative scenarios (the same chart without the mark gives no remark) stated for every case? [Coverage, Spec §User Story 2 scenario 6] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): US1/2 and 3, US2/6 ("each case's chart without the mark"), US3/2 and 3 (spec.md:72-74, 106, 127-129).
+- [x] CHK021 - Are step-limited KIT `over` uses and a KIT pattern that itself plays CONGA addressed? [Edge Case, Spec §Edge Cases] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:153-156, both cases.
+- [x] CHK022 - Is behaviour for a chart refused for another reason specified (remarks only on read lines)? [Edge Case, Spec §Edge Cases] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:162-163.
+- [x] CHK023 - Is industrial-chart applicability stated for every case? [Coverage, Spec §Edge Cases] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:164-166 names over, swing and the rest for industrial charts.
 
 ## Non-Functional, Dependencies and Assumptions
 
 - [ ] CHK024 - Is it stated and tested that the notes leave the counts of errors and warnings, every exit code and the `--strict-warnings` result of existing charts unchanged? [Assumption, research.md R5]
-- [ ] CHK025 - Is it stated that stored records keep their old rules version (AC-3)? [Consistency, Spec §FR-011, research.md R6]
-- [ ] CHK026 - Is the base revision for the byte guard named, and is its source read only? [Dependency, research.md R7]
-- [ ] CHK027 - Is the split border (LAYER and late `@` first) stated in case the feature grows too large? [Assumption, Spec §Assumptions]
-- [ ] CHK028 - Is the open format question (should `over` clear hand drums) kept out of the requirements? [Ambiguity, Spec §User Story 1]
-- [ ] CHK029 - Which public page names this behaviour, and does it change with this feature? [Completeness, Gap]
+- [x] CHK025 - Is it stated that stored records keep their old rules version (AC-3)? [Consistency, Spec §FR-011, research.md R6] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-011 spec.md:221-222, FR-013 (re-proved by its own version) and research.md R6 say the same.
+- [x] CHK026 - Is the base revision for the byte guard named, and is its source read only? [Dependency, research.md R7] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): SC-002 spec.md:239 names 4d1ab6e34c and its read-only build; research.md R7 the same.
+- [x] CHK027 - Is the split border (LAYER and late `@` first) stated in case the feature grows too large? [Assumption, Spec §Assumptions] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:279-280.
+- [x] CHK028 - Is the open format question (should `over` clear hand drums) kept out of the requirements? [Ambiguity, Spec §User Story 1] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:59-60 and 268-269: the remark names only what happens; no requirement decides it.
+- [x] CHK029 - Which public page names this behaviour, and does it change with this feature? [Completeness, Gap] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): plan.md:103-104 names them and they say it: docs/mgl/chart.md:297-306 and 308-317, docs/cli/README.md:296-298.
 
 ## Notes
 
