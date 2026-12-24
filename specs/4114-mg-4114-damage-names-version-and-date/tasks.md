@@ -58,3 +58,10 @@ MVP is US1 on the command line (T001-T005, T008); then the studio command, the w
 ## Phase 9: After the merge with MG-4036 (2026-12-23)
 
 - [ ] T019 src/cli_ws/mcp_main.cpp: both refusals of the server because of a version that cannot be read (at the start and before a request) end with the damaged version in the words of FR-001; backlog.mg_4114.ac01_mcp checks the refusal at the start without --send-rights-confirmed (exit 2, nothing on the output), ac01_mcp_confirmed song.read with it, ws_mcp_send_rights_live case E the later refusal (written, one-file checks only; open until the build has run them)
+
+Note (2026-12-23, group 2): T018 read against the spec: FR-001, SC-001 and Assumptions already say "opening a song only" and
+name MG-4386; "its whole version record" and the MCP place (`midigenesis_ws_mcp --workspace DIR`) are in spec, plan,
+quickstart, research, contract and converge.md. CHK001, CHK010, CHK019 and the requirements box "All functional requirements
+have clear acceptance criteria" reopened for the reader. converge.md's line numbers are out of date (nameDamageLines lives at
+src/workspace/damage_context.cpp:124; calls at src/cli_ws/ws_cli.cpp:630, :1118, :1169); the 5b converge table replaces it
+after the build. T019 is written in src/cli_ws/mcp_main.cpp:262-323 (damageText); both boxes stay open until the joint run.
