@@ -23,6 +23,18 @@
   Only the revision panel compares one proposal's model (`src/gui/revision_request_panel.cpp:205-220`). A composer session or workbench run that sends a
   role to another model than its last proposal says nothing before the send. `revisionSendPreviewText` has no src caller either.
 
+## Clarifications
+
+### Session 2026-12-24
+
+Autonomous run: each answer is the writer's careful default, not an answer of the owner.
+
+- Q: Which count is shown: attempts of the whole song folder or of the open session only? → A: The whole open song folder (all its sessions), as `ProviderUsage::uncertainAttempts` counts them; the person settles them per folder.
+- Q: What exact words does the model change line use? → A: `RoleModelChange::text` as built (role_model_change.cpp); this feature adds no new wording, and the test compares with that function's output, not a copied string.
+- Q: Where is the start preview for a composer session? → A: The status text the composer panel shows when Start is pressed, before the coordinator sends; the lines are added there and to the session's record. A workbench run uses its run summary line the same way.
+- Q: Does a shown model change block the start until confirmed? → A: No; it is shown, recorded and the start goes on as today (FR-005: no new question). The revision panel's own gate stays as it is.
+- Q: When is the uncertain count read? → A: When a song folder is opened, after each settle action, and on each connection status change; no timer.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The status bar says how many requests have no known outcome (Priority: P1)
@@ -64,7 +76,7 @@ TEST      backlog.mg_4558.ac01 (test_connection_status_indicator uncertainCountS
 ```
 PATH      window: studio (offscreen) > composer session > Start, MockRemote provider, harmony role configured to another model than its last proposal
 INPUT     the song's latest harmony proposal made by model X; the role now set to model Y
-SEES      before the first send: "harmony: model X -> Y" (the roleModelChange line) in the start preview
+SEES      before the first send: the roleModelChange line for harmony (X to Y) in the start preview
 STORED    the session record holds the shown line; the provider count is 0 before Start is pressed
 KILL      close before Start: nothing sent, nothing recorded
 NOT       the same model: no line
@@ -89,6 +101,7 @@ TEST      backlog.mg_4558.ac02 (test_composer_session modelChangeShownBeforeSend
 - **FR-003**: Before a composer session or workbench run sends a role whose model changed since that role's latest proposal, the start preview MUST show one line
   per such role.
 - **FR-004**: The line MUST be shown before any request is sent and recorded with the session.
+- **FR-007**: The count MUST cover the whole open song folder and be read at open, after each settle and at each connection change; the change lines MUST use `RoleModelChange::text` and not block the start.
 - **FR-005**: Nothing is resent, no provider is switched, and no new question is added.
 - **FR-006**: With no uncertain request and no change, the texts MUST be as today.
 
@@ -113,6 +126,6 @@ TEST      backlog.mg_4558.ac02 (test_composer_session modelChangeShownBeforeSend
 
 ## Assumptions
 
-- The words of MG-4108-era `uncertainRequestsNote` and `RoleModelChange::text` are used as built.
+- The words of `uncertainRequestsNote` and `RoleModelChange::text` are used as built.
 - Same place, other ids: MG-536, MG-494, MG-4207, MG-4535, MG-4554 (part M), the revision panel's own gate (unchanged).
 - Promise texts for converge (A8): the user guide's "Status bar" or AI page says that uncertain requests are counted and never resent; test backlog.mg_4558.ac01.
