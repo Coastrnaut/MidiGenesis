@@ -69,17 +69,17 @@ This paper studies both questions on one system. MidiGenesis is a translation la
 the model reads and writes MGChart, and MidiGenesis checks, expands, exports and reads back. Around that layer we ran an
 agent loop with CPU-heavy metric tools, steered by a symbolic score called CHART. The material has two parts. One is a
 historical cohort of 400 songs (200 funk, 200 industrial) whose first drafts one model, claude-opus-5-5, wrote through a
-song factory harness. The other is a growing ledger of registered edit steps on the funk titles (786 steps at the
-snapshot of section 5.2; 991 at the verdict count of section 4.6).
+song factory harness. The other is a growing ledger of registered edit steps on the funk titles; its size is given with
+each count (sections 2.3, 4.6 and 5.2).
 <!-- CT-A2, CT-A9; src: research-factory-howitworks.md; reframe-mgchart-study2.md §49; step counts: steps.tsv snapshot
 f1ecb3c2 (786, research-r/r5codex/answers.md) and verdicts.tsv count (991, research-r8-assessment.md Part C §2).
 Consistency fix: "several hundred" replaced; the ledger grows, so each count names its snapshot. -->
 
-**Claims.** The primary claim has two halves (owner decision 185):
+**Claims.** The primary claim has two halves:
 
 1. **Translation fidelity.** The layer is designed to report what it cannot play. The legacy dialect, CHART 1,
-   with its first checker, did not: 1,763 of 3,376 control lines in 235 of 386 first-reply
-   charts left nothing in the delivered MIDI (section 5.3), and nothing reported them (today's checker warns about such lines). A claim of no silent loss for
+   with its first checker, did not: more than half of the control lines in the first-reply charts left nothing in the
+   delivered MIDI (section 5.3), and nothing reported them (today's checker warns about such lines). A claim of no silent loss for
    the current dialect is not made: silent cases are known (section 2.2), and the claim needs a per-occurrence directive trace and data on the revised dialect.
    <!-- CT-A1, CT-A3; CT-B/C rows for the open parts: CT-C1, CT-C2; src: research-r7-d-v2.md §1.1 A5 correction -->
 2. **Metric audit.** CHART v1 rewards at least two mechanical edits (velocity pinning and octave moves) under a
@@ -87,11 +87,10 @@ Consistency fix: "several hundred" replaced; the ledger grows, so each count nam
    score rewards and how its guards evolved, not whether the songs got better.
    <!-- CT-B6 (R7), CT-A4 (guard history); src: research-r/r7/report.md; revoked.tsv a69dfd52 -->
 
-**Secondary result.** Eight funk titles reached the score threshold of 90 under the rule set of record. We report them
-stamped, flagged and labelled. Each had its lead or hook replaced (0 of 97 mapped hook occurrences survive), and each
-fails the later lead-entropy guard E1. All eight are kept by an explicit grandfathering list (owner decision 184). Two
-later steps, 017-s011 and 124-s004, cross the threshold prospectively under E1. They are provisional, they also replace
-the hook, and they are reported as "8 grandfathered + 2 prospective", never merged into one count (section 4.7). In the official reading, with the velocity term held at the value of the title's reference chart O, none of them reaches 90.
+**Secondary result.** Eight funk titles passed the score threshold of 90 under the rules in force at the time (section 4.5).
+Each had its lead or hook replaced, each fails the later lead-entropy guard E1, and all are kept by an explicit list of
+exceptions. Later crossings under E1 are provisional, and the two reported with the eight also replace the hook; they are never added to the
+eight (section 4.7). In the official reading, with the velocity term held at the value of the title's reference chart O, none of them reaches 90.
 <!-- CT-B2 (attainment, after parity), CT-A8 (0/97), CT-B8 (grandfathering by id, S84/S85); src: reframe §49;
 research-r8-assessment.md Part B R8-1; 8 + 2 rule: reframe-mgchart-study2.md "Two prospective crossings" and
 research-handoff-check.md §2 item 1 -->
@@ -127,8 +126,8 @@ matched item by item); research-handoff-check.md §2 item 12 -->
 **Terms used throughout.** A *chart* is one MGChart text. A *title* is one song id (funk-001..200, industrial-001..200).
 A *step* is one registered edit in the step ledger; steps are nested in titles. *O* is the reference chart of a funk
 title against which steps are scored (defined in section 3.5). *Strict pass* is the credit verdict at CHART above 90
-under the rule stamp in force. CHART 1, 2 and 3 are dialects of the language; CHART v1 and v2 are scores, and two different scores are called v2 (sections 2.4 and 4.8). Counts always name their unit, and a count from a growing file names the file hash and
-cut-off.
+under the set of rules in force. CHART 1, 2 and 3 are dialects of the language; CHART v1 and v2 are scores, and two different scores are called v2 (sections 2.4 and 4.8). Counts always name their unit, and a count from a growing file names its
+cut-off; the file hashes are in Appendix D.
 
 ## 2. The system: MGChart and the translation layer
 
@@ -1309,6 +1308,9 @@ column; CT-C1..C9 the "Needs new experiments" column; CT-N is the "Never claimed
 | Front matter | Parity proof on a gated E1 build before a scorer value is cited | decisions 180, 182, 203 | decision log |
 | Front matter | Parity run over the 400 | parity400b | section 2.2 below |
 | Front matter | Advice on the venue | OD-A | research-r8-assessment.md, Part A §36 |
+| 1 | The primary claim has two halves | decision 185 | decision log |
+| 1, 4.4, 4.5 | The eight are kept by an explicit list | decision 184 | decision log |
+| 1, 4.5, 4.7 | The two prospective crossings reported with the eight | 017-s011, 124-s004 | Table 5a |
 
 ## Data and code
 
