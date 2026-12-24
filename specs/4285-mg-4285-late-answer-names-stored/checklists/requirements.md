@@ -28,5 +28,5 @@
 
 - [x] All functional requirements have clear acceptance criteria -> right on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md)
 - [x] User scenarios cover primary flows -> right on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md)
-- [ ] Feature meets measurable outcomes defined in Success Criteria -> reader OO: open until a run on the final commit
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> reader OO: open until a run on the final commit -> undecidable, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): SC-001, 002, 004-006 passed in gate 1 (mcp.mg4285.*, mcp.stdio_legacy, mcp.stdio_modern, cli.r6_toolsafety_audit); SC-003 (fault put back, T008, T015, T020) in no readable log
 - [x] No implementation details leak into specification -> right on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md)

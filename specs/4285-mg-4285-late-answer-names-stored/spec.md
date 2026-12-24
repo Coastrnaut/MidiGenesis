@@ -146,6 +146,10 @@ unexpected error (E), or the tool's own refusal after storing (R).
 | `workspace.open_session` | a session | `session_id` | T F E |
 | `edit.undo`, `candidate.discard`, `workspace.close_session` | nothing; they remove | the undone candidate; `discarded`; `closed` | T F E |
 
+R also holds for every tool that writes a version of the song (`song.merge`, `song.promote`, `song.propose`, `song.compose_draft`,
+`mgl.compile_candidate` with a song): the save can be reported as failed although it was stored. This feature does not repair those five
+answers (not done); MG-4300 owns them.
+
 `workspace.open_project` counts as reading: it loads a file into the session, and the same call again gives the same project. So its "retry"
 stays right.
 
