@@ -108,3 +108,5 @@ the two runs of attempts 1 and 2. All agree. D1 to D4 and O1 to O4 are applied, 
 - The design figures of R2 were the old ones. The owner's answers of 2026-12-18 (cap about 1,700, floor 155) are in. The error rates and the cost are calculated again for the floor of 155 (`runs-58/r2_floor.py`, which also gives the earlier values for 120): type I 0.0188, family-wise 0.037, power 0.801, 179.6 pairs on average, about 1,261 USD-equivalent.
 - Not changed: the two uses of the mark "[after parity]", and the four hash prefixes without a file.
 - Still missing: the four places where the guide that the model was sent differs from the reference. Group R60 is reading both texts.
+
+**Note, 2026-12-23 (R138).** The paper was cleared of internal ids for an outside reader. Its old Table 2a is now Table D2, its old Table 4a is Table D3, and section 3.6 is Appendix C. The number table has 867 rows (898 before): 31 rows were repeats that the paper no longer prints. Older pages keep the old names.
