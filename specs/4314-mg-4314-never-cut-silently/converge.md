@@ -1,85 +1,44 @@
-# Converge: MG-4314 (2026-12-23, branch feat/mg-4314-never-cut-silently)
+# Converge MG-4314
+Date: 2026-12-24 · Commit: fc642405e1 · Batch: batch-05 (outside converge, decision 446, dialogue A, A3; 5b)
+Outcome: gaps
+Reader: outside converge reader, batch 05
 
-Judged by reading the code after the merge of the big gate's branch (5133d44f24). A test named here counts only when it ran on
-the built commit; the results stand beside the tasks T029 to T032.
+Paths are under `src/` unless named otherwise. Every test named below is registered with the label `tier_gate` (the
+`governance.architecture*` tests also `tier_fast`) and Passed in `.autonomy/evidence/MG-1807/20261224T082002Z/test-product.log`;
+none is in the gate's skip list.
 
-Result: no requirement is without code, and no route goes around the shared code. What the tests do not show is named at the
-end. No task was added.
+Shared path of every route: the provider chain is built only in `qt/provider_factory.cpp`; it pushes the privacy layer without a condition
+(`qt/provider_factory.cpp:460`), whose `send` measures after the replacement and refuses whole (`ai/consent/privacy.cpp:368-398`, `:437-441`)
+with `textTooLongFailure` (`ai/consent/privacy.cpp:405-413`). `governance.architecture` keeps senders in the factory.
 
-| Item | Met by (code) | Test |
-|---|---|---|
-| FR-001 whole or refused | `src/ai/consent/privacy.cpp:368-402` (measures, never shortens), `:439` (refuses) | `core.never_cut.whole`, `backlog.mg_4314.ac01_chain_whole` |
-| FR-002 code and message | `privacy.cpp:405` | `core.never_cut.refused` (whole message), `ac02_chain_refused` |
-| FR-003 nothing sent, nothing booked | `privacy.cpp:439`, before budget, consent, key and network | `ac02_chain_refused` (0 connections, 0 bookings), `ac02_claude_code_refused`, `core.never_cut.budgets` |
-| FR-004 400,000 bytes; own limits stay | `include/midigenesis/ai/privacy.h` (`kMaxTextBytes`); `src/qt/cli_studio_route.cpp:49`, `src/qt/factory_cli_route.cpp:67` | `core.never_cut.whole`, `core.never_cut.refused`; the own limits by the existing tests of those routes |
-| FR-005 bytes; exactly the limit is sent | `include/midigenesis/ai/privacy.h:47` | `core.never_cut.whole` and `refused` (last letter of 1 to 4 bytes) |
-| FR-006 over 8 MiB | `privacy.cpp:123`, `:405` | `core.never_cut.refused` |
-| FR-007 the same bytes up to 20,000 | `privacy.cpp:368-402` | `core.never_cut.whole`, `ac01_chain_whole` (20,000 bytes); comparison of the factory's requests with main (T032) |
-| FR-008 AI verbs: size first | `src/ai/api_verb_route.cpp:135-140`, `:247`; `src/gui/api_verb_transport.cpp:78` | `core.never_cut.verbs`, `ac03_studio_ai_verb` |
-| FR-009 budgets outside the chain | `src/orchestration/parallel_roles.cpp:234`, `role_output_budget.cpp:131`, `batch_campaign.cpp:806`, `src/workspace/retry_policy.cpp:432`, `src/orchestration/roles/role.cpp:519`, `routing.cpp:223`; passed on in `session_locks.cpp:76`, `roles/role.cpp:57`, `src/gui/composer_session.cpp:150` | `core.never_cut.budgets` |
-| FR-010 the tool loop's own limit | `src/ai/provider/toolloop.cpp:242` | `core.never_cut.later` |
-| FR-011 the person sees the reason | `src/gui/ai_song_flow.cpp:260`, `src/orchestration/contextual_actions.cpp:509`, `:834`, `src/ai/provider/structured.cpp:503`, `resilience.cpp:110`, `connection_status.cpp:49` | `ac03_studio_ai_verb`, `ac03_studio_compose_with_ai`, `ac01_studio_regenerate`, `ac01_studio_vary`, `ac01_studio_revise`, `ac03_compose_note`, `core.never_cut.budgets` (role), the connection status check |
-| FR-012 send report | `src/ai/consent/send_report.cpp:60`, `:106`, `src/qt/provider_factory.cpp:164` | `tests/qt/test_send_report.cpp`, `tests/gui/test_send_report_window.cpp` |
-| FR-013 payload view, privacy summary | `src/qt/payload.cpp:122`, `src/ai/consent/privacy_summary.cpp:69` | `ac03_preview_says_refused`, `core.never_cut.records` |
-| FR-014 audit names no earlier booking | `src/workspace/provider_audit.cpp:219-224` | `core.never_cut.records`, `ac02_chain_refused` |
-| FR-015 consent, usage guard, network rules | no file of theirs is changed | comparison with the big gate's branch: no difference |
-| FR-016 `studio critique s5a` | `src/cli/studio/studio_critique_s5a.cpp:121`, `studio_core.cpp:116`, `:172` | `tests/cli/studio/critique/critique_s5a_check.cpp:255` |
-| FR-017 public pages | `docs/guides/privacy-security.md` (Long texts), `docs/guides/ai-composer.md`, `docs/cli/README.md` | the guide checks; the wording is for a reader |
-| FR-018 the summary says what it shortened | `safeValue` and the constraints in `src/orchestration/context_compression.cpp` | `test_orch_context` (`shortenedConstraintSaysSo`), `core.never_cut.later` |
-| US1/AC1 | as FR-001 | `core.never_cut.whole`, `ac01_chain_whole`, `ac01_every_route_entry`, `ac01_studio_regenerate`, `ac01_studio_vary`, `ac01_studio_revise` |
-| US1/AC2 | as FR-005 | `core.never_cut.whole` |
-| US1/AC3, SC-004 | as FR-007 | `core.never_cut.whole`, T032 |
-| US2/AC1, SC-002 | as FR-003, FR-009 | `core.never_cut.refused`, `budgets`, `verbs`, `ac02_chain_refused`, `ac02_claude_code_refused`, `ac01_every_route_entry` |
-| US2/AC2 | as FR-002 | `core.never_cut.refused` |
-| US2/AC3 | as FR-008 | `core.never_cut.verbs`, `ac03_studio_ai_verb` |
-| US2/AC4 | as FR-006 | `core.never_cut.refused` |
-| US3/AC1 to AC3 | `toolloop.cpp:242`, `privacy.cpp:439` | `core.never_cut.later` |
-| US4/AC1 | as FR-012 | `tests/qt/test_send_report.cpp` |
-| US4/AC2 | as FR-013 | `ac03_preview_says_refused` |
-| US4/AC3, SC-005 | as FR-017 | the guide checks; a reader |
-| SC-001 | as FR-001 | as US1/AC1; each route in the table below |
-| SC-003 | the planted fault (T027) | T030 |
+| ID | Entry-point caller (file:line chain) | Gate test (labels, result) | User-facing promise text (checked by) | Gap |
+|----|----|----|----|----|
+| FR-001 | every studio AI action and `midigenesis_ws` route → provider chain `qt/provider_factory.cpp:460` → `ai/consent/privacy.cpp:440` (refuse) or `:442` (send whole) | `core.never_cut.whole`, `backlog.mg_4314.ac01_chain_whole`, `backlog.mg_4314.ac01_every_route_entry` (tier_gate, Passed) | - | - |
+| FR-002 | as FR-001 → `ai/consent/privacy.cpp:405-413`; own codes: `qt/cli_studio_route.cpp:50` (Claude Code), `cli/studio/studio_critique_s5a.cpp:125-128`, `ai/provider/batch_send.cpp:381` | `core.never_cut.refused`, `backlog.mg_4314.ac02_chain_refused`, `backlog.mg_4314.ac02_claude_code_refused` (tier_gate, Passed) | "the text is too long to send: a message has N bytes, the limit is 400000; it was not cut and nothing was sent; choose fewer tracks or bars, or a shorter text" (`core.never_cut.refused`) | - |
+| FR-003 | `PrivacyFilteredProvider::refusalBeforeSend` `ai/consent/privacy.cpp:430-435`, used before booking: `ai/api_verb_route.cpp:157`, :274; `orchestration/parallel_roles.cpp:234`; `orchestration/role_output_budget.cpp:131`; `orchestration/batch_campaign.cpp:806`; `workspace/retry_policy.cpp:432` | `backlog.mg_4314.ac02_chain_refused` (0 connections, 0 bookings), `core.never_cut.budgets` (tier_gate, Passed) | - | - |
+| FR-004 | `include/midigenesis/ai/privacy.h:22` `kMaxTextBytes = 400000`, :29 default; own limits `qt/cli_studio_route.cpp:50`, `qt/factory_cli_route.cpp:71` (1 MiB), `cli_ws/studio_host.cpp:701` (`kS5aUserTextBound`, `include/midigenesis/orchestration/prompt_kit.h:138`) | `core.never_cut.whole`, `core.never_cut.refused`, `core.studio_critique_s5a` (tier_gate, Passed) | docs/guides/privacy-security.md:139 "up to 400,000 bytes" (reader) | - |
+| FR-005 | `ai/consent/privacy.cpp:374` (`s.size()`, bytes) | `core.never_cut.whole`, `core.never_cut.refused` (tier_gate, Passed) | - | - |
+| FR-006 | `ai/consent/privacy.cpp:407` (withheld over `kMaxRedactBytes`) | `core.never_cut.refused` (tier_gate, Passed) | "it has more than 8388608 bytes and could not be checked for private data; it was not cut ..." (`core.never_cut.refused`) | - |
+| FR-007 | `ai/consent/privacy.cpp:368-398` (no shortening left; no 20,000 limit in `src/ai`, `src/qt`, `src/gui`, `src/orchestration`) | `core.never_cut.whole`, `backlog.mg_4314.ac01_chain_whole` (tier_gate, Passed) | - | - |
+| FR-008 | Studio tab AI verbs → `gui/api_verb_transport.cpp:84` → `ai/api_verb_route.cpp:152-157` before consent/reservation | `core.never_cut.verbs`, `backlog.mg_4314.ac03_studio_ai_verb` (tier_gate, Passed) | - | - |
+| FR-009 | `orchestration/parallel_roles.cpp:234`, `orchestration/role_output_budget.cpp:131`, `orchestration/batch_campaign.cpp:806`, `workspace/retry_policy.cpp:432` | `core.never_cut.budgets` (tier_gate, Passed) | - | - |
+| FR-010 | tool loop of roles → `ai/provider/toolloop.cpp:247` (`shortenedFrom` in the record; bytes sent unchanged) | `core.never_cut.later` (tier_gate, Passed) | - | - |
+| FR-011 | studio: `gui/ai_song_flow.cpp:283`; `orchestration/contextual_actions.cpp:513`, :873 (AI Regenerate/Vary/Revise); connection state kept `ai/provider/connection_status.cpp:49`; CLI `cli/studio/studio_core.cpp:118`, :175 | `backlog.mg_4314.ac03_studio_ai_verb`, `ac03_studio_compose_with_ai`, `ac03_compose_note`, `ac01_studio_regenerate`, `ac01_studio_vary`, `ac01_studio_revise`, `test_mg4314_never_cut_studio`, `core.never_cut.budgets` (tier_gate, Passed) | the refusal message of FR-002 shown in the status (`ac03_*`, `ac01_studio_*`) | - |
+| FR-012 | provider window report → `qt/provider_factory.cpp:175` (`tooLong`) → `ai/consent/send_report.cpp:104-108` | `test_send_report`, `test_send_report_window` (tier_gate, Passed) | "Not sent because a text was too long: <model> N requests." (`test_send_report`) | - |
+| FR-013 | payload view `qt/payload.cpp:123-124`; privacy summary `ai/consent/privacy_summary.cpp:69` | `backlog.mg_4314.ac03_preview_says_refused`, `core.never_cut.records` (tier_gate, Passed) | "a text has N bytes, over the limit of M: this request would be refused, not cut" (`ac03_preview_says_refused`) | - |
+| FR-014 | `workspace/provider_audit.cpp:219-224` | `core.never_cut.records`, `backlog.mg_4314.ac02_chain_refused` (tier_gate, Passed) | - | - |
+| FR-015 | no change in consent, usage guard or network files (read) | no test of this feature; existing consent/network tests (tier_gate) | - | - |
+| FR-016 | `midigenesis_ws studio critique s5a` → `cli/studio/studio_critique_s5a.cpp:121-128` (refused before contact, no file), exit 7 `cli/studio/studio_core.cpp:118` | `core.studio_critique_s5a` (tier_gate, Passed; `tests/cli/studio/critique/critique_s5a_check.cpp` checks `plan_too_long`) | refusal "the plan has N bytes, the limit is 48000; it was not cut and nothing was sent or written; use a shorter plan" (`core.studio_critique_s5a`); program help `cli/studio/studio_critique_s5a.cpp:305-306` says "up to 48000 characters" (not checked) | promise text: help says characters, the limit counts bytes |
+| FR-017 | docs: `docs/guides/privacy-security.md:49`, :115, :139-148; `docs/guides/ai-composer.md:156`; `docs/cli/README.md:3781-3783` | guide checks (governance/docs, run in CI) | "Long texts are not cut. A text goes out whole, or the request is refused before it is sent." (reader) | - |
+| FR-018 | role song summary → `orchestration/context_compression.cpp:249` `shortened_from_bytes` | `test_orch_context`, `core.never_cut.later` (tier_gate, Passed) | `"shortened_from_bytes": N` in the summary sent to a role (`test_orch_context`) | - |
+| SC-001 | as FR-001; each route by `backlog.mg_4314.ac01_every_route_entry` | `ac01_every_route_entry`, `ac01_chain_whole` (tier_gate, Passed) | - | - |
+| SC-002 | as FR-003 | `ac02_chain_refused`, `ac02_claude_code_refused`, `core.never_cut.budgets` (tier_gate, Passed) | - | - |
+| SC-003 | planted fault (old 20,000 limit) | `core.never_cut.whole` fails with it by construction (20,001-byte text) (tier_gate, Passed) | - | - |
+| SC-004 | as FR-007; factory `qt/factory_cli_route.cpp:71` | `core.never_cut.whole`, `test_mg4314_never_cut` (tier_gate, Passed) | - | - |
+| SC-005 | as FR-017 and FR-016 | as there | the program help of `studio critique s5a` still names "48000 characters" | see FR-016 |
 
-## Each route of research.md
-
-`backlog.mg_4314.ac01_every_route_entry` builds the chain of every entry of the factory and names the routes that use it. It
-sends 20,001 bytes and exactly the limit (whole), and one byte more (refused, the adapter is not asked). It fails when an entry
-of the factory has no row.
-
-| Route | Entry of the factory | Test of its own |
-|---|---|---|
-| R1 AI verbs, R2 New song with AI, Claude API | `studio_verb_api` | `core.never_cut.verbs`, `ac03_studio_ai_verb` |
-| R3 the same with Claude Code | `studio_claude_cli` | `ac02_claude_code_refused` |
-| R4 song batches | `experiment_cli` | T032 |
-| R5 Compose with AI | `studio_compose_claude`, `studio_compose_local` | `ac03_studio_compose_with_ai` |
-| R6, R7 Generate > Compose | `studio_compose_claude`, `studio_compose_local` | `ac03_compose_note` |
-| R8 AI Regenerate, AI Vary, AI Revise | `studio_compose_claude`, `studio_compose_local` | `ac01_studio_regenerate`, `ac01_studio_vary`, `ac01_studio_revise` |
-| R9, R10 Composer roles | `composer_session` | `core.never_cut.budgets`, `core.never_cut.later` |
-| R11, R12 `studio critique run`, `s5a` | `studio_cli_critic` | the test of `studio critique s5a` |
-| R13 Check status, test of a local server | `provider_studio_check`, `models_connection_test` | none: two fixed short texts |
-| R14 Claude batch | none; `BatchSender::send` puts each text through the same privacy layer (`src/ai/provider/batch_send.cpp:366`) | `core.never_cut.records` |
-
-Why a route cannot go around it:
-
-- `ProviderFactory::build` puts the privacy layer into every chain, without a condition (`src/qt/provider_factory.cpp:430`).
-- Only `provider_factory.cpp:58-60` creates a sender for Claude, a local server or Claude Code. The check
-  `governance.architecture` (rule `provider-adapter-factory-only`) fails for any other place, and
-  `network-objects-transport-only` for network objects outside the shared transport.
-- The other users of that transport ask for lists of models or of servers (`claude_connect_service.cpp`, `local_detect.cpp`,
-  `localserver.cpp`). They use GET and carry no text of a song.
-- The batch of R14 posts by itself (`src/qt/claude_batch.cpp:124`). Its only caller is `BatchSender`, in the line named above.
-
-## What the tests do not show
-
-1. The table test sets the entry and the limit as the routes do; it does not press each button. The buttons are pressed for AI
-   verbs, Compose with AI and the three actions of R8.
-2. R14 refuses with its own code, as FR-002 says (`kBatchPrivacyRefusedCode`) and the words of this feature's message. Today it sends only
-   fixed short texts.
-3. Consent wording, usage guard and network rules (FR-015) are compared by file, not by a test of this feature.
-
-## Places that do not pass the question on
-
-`RequestModelLabel` and `AttemptCollector` (`src/mcp/studio/studio_roles.cpp`), `IsolationLayer`
-(`studio_toolsafety_propose.cpp`) and `CellCounter` (`src/evolution/comparative_benchmark.cpp`) do not pass on the question
-before the send. They book nothing themselves. The first three serve only mock and recorded answers. Behind the last one the
-send itself refuses, and it does not count that request.
+## Gaps
+1. FR-016 / SC-005 (low): the program help of `studio critique s5a` (`src/cli/studio/studio_critique_s5a.cpp:305-306`) says the plan is
+   sent "up to 48000 characters", while the limit counts bytes (FR-005, FR-016); a plan of fewer than 48,000 characters with letters of
+   more than one byte is refused. `docs/cli/README.md:3781-3782` adds "The limit counts bytes"; the program's own help does not, and no test
+   checks that sentence. Nothing is cut silently; only the wording is off.

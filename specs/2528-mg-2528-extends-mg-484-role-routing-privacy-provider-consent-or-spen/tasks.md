@@ -58,3 +58,10 @@ T005 and T012 touch other files and can run in parallel with the core tasks.
 
 MVP: US1 + US4 (privacy and kept prompt). Then US2, then US3. No product caller uses the dispatcher yet (spec, Assumptions;
 proposed as a new id).
+
+## Phase 8: Convergence
+
+- [ ] T016 Adopt `RoutedDispatcher` in a product route (the studio's role runs, or a CLI/MCP role command) so the suggestion, kept request, next step and per-job outbound summary reach a person, or record the proposed new id for it, per FR-004, FR-005, FR-007, FR-008, FR-012, SC-003, SC-005 (missing)
+- [ ] T017 Check the studio consent line "This job sends: ..." (src/gui/mainwindow.cpp:2229) in a gate test per FR-001 (partial)
+- [ ] T018 Check in a gate test that a declined studio consent sends nothing and shows "Not sent: network use was not allowed." per FR-002 and SC-001 (partial)
+- [ ] T019 Cover the routed local plan's "low" reasoning through a product route once the dispatcher has one per FR-006 (partial)

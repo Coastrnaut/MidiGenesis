@@ -81,3 +81,7 @@ parallel with US1 after Phase 2); Phase 5 last.
 ## Implementation strategy
 
 US1 is the MVP (the ledger's failing case); US2 adds the file check. The studio window display is a split (spec Notes).
+
+## Phase 6: Convergence
+
+- [ ] T017 [US1] Add a case to core.ai_song_flow (tests/core_standalone/ai_song_flow_check.cpp) that reads composer::flowSnapshot for a 1:00 plan against a 3:00 brief and checks snap.note holds the length sentence beside the divergence sentences, and none for a fitting plan; the composer note (src/composer/ai_song_flow.cpp:126) is not checked by any test per FR-003, SC-001 (partial)
