@@ -11,7 +11,7 @@
 //   programs (heard): program change, bank select (controllers 0 and 32)
 //   controllers (heard): every other controller, pitch bend, key and channel pressure, SysEx
 // Events are compared as multisets whatever track holds them, so a track reorder or a format 0/1 re-encoding alone changes
-// nothing heard; track names are compared as the list of named tracks. B's ticks are scaled to A's PPQ (exact false when a
+// nothing heard; track names are compared as the track-name texts in file order. B's ticks are scaled to A's PPQ (exact false when a
 // tick does not scale exactly). Qt-free, no files, no network, no file times. Contract:
 // specs/3335-mg-3335-full-review-group-draft-04b/contracts/smf-layers.md.
 #include <array>
