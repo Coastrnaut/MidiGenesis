@@ -206,7 +206,7 @@ void TestAiSongFlowRoles::offlineRoleSendsNothing() {
         flow->setRoleChosen("lead_composer", true);
         const std::size_t planned = ai->sent().size();
         QVERIFY2(flow->approvePlan(), qPrintable(flow->statusText()));
-        QCOMPARE(flow->statusText().contains(QStringLiteral("Lead Composer (set to offline)")), offline);
+        QCOMPARE(flow->statusText().contains(QStringLiteral("Lead composer (set to offline)")), offline);
         w->composerSession()->service()->waitForRun();
         settle();
         const auto sent = ai->sent();

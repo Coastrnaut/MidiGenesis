@@ -213,7 +213,7 @@ void TestRoleToolOption::offlineRoleSendsNothing() {
         auto ai = std::make_shared<mgtest::RoleRecorder>();
         runWith(w, ai);
         if (QTest::currentTestFailed()) return;
-        const QString named = QStringLiteral("Lead Composer (set to offline)");
+        const QString named = QStringLiteral("Lead composer (set to offline)");
         QCOMPARE(w.composerSession()->findChild<QLabel*>("sessionPlan")->text().contains(named), offline);
         QVERIFY2(offline ? ai->of("lead_composer") == 0 : ai->of("lead_composer") > 0,
                  qPrintable(QStringLiteral("offline %1: %2 request(s) of the lead composer").arg(offline).arg(ai->of("lead_composer"))));

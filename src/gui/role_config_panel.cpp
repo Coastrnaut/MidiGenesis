@@ -148,6 +148,10 @@ RoleConfigPanel::RoleConfigPanel(ws::WorkspaceService& song, orch::SessionServic
             const bool capable = p && p->kind != ai::ProviderKind::Offline && p->caps.toolUse &&
                                  !orch::roleToolNames(role_->currentData().toString().toStdString()).empty();
             tools_->setChecked(capable);
+            // MG-1313: 0 requests now means offline in a run, so choosing an AI doesn't leave the 0 of "offline" behind.
+            const bool ai = p && p->kind != ai::ProviderKind::Offline;
+            if (!ai) requests_->setValue(0), tokens_->setValue(0);
+            else if (requests_->value() == 0) requests_->setValue(orch::kDefaultRoleToolTurns);
         }
         updatePreview();
     });

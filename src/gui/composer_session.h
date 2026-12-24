@@ -269,7 +269,7 @@ public:
     QString providerModeText() const { return providerMode_; }
     // MG-537: why a requested provider is not used in the current session ("Offline: ..."); empty otherwise.
     QString providerNotice() const { return providerNotice_; }
-    // MG-1313: "Offline by the saved settings: Lead Composer (set to offline)." for this session's run with an AI; empty when no
+    // MG-1313: "Offline by the saved settings: Lead composer (set to offline)." for this session's run with an AI; empty when no
     // role stays offline because of what the person saved.
     QString roleNotice() const { return roleNotice_; }
     // Read the coordinator and state only while !isRunning(): a run changes them on its own thread.

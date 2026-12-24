@@ -104,7 +104,7 @@ Status addHandedOffline(ws::WorkspaceStore& store, const ws::SessionId& session,
 RoleRunLimits stricterLimits(RoleRunLimits a, const RoleRunLimits& b);
 // "set to offline" and so on, for the reason of an offline role.
 std::string roleOfflineText(const RoleRunLimit& limit);
-// "Lead Composer (set to offline)", one per offline role among `roles`, in their order; empty when none is.
+// "Lead composer (set to offline)", one per offline role among `roles`, in their order; empty when none is.
 std::string offlineRolesText(const RoleRunLimits& limits, const std::vector<std::string>& roles);
 
 class RoleConfigService {

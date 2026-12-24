@@ -494,6 +494,18 @@ table with the reason for each role is in [Role tool sets](../../tests/resources
   has "Offer the role's curated musical tools (propose only)". It is ticked when you pick a provider that supports
   tools and unticked for offline; the note under it repeats the cost (about 2x). Untick it and choose "Save for this
   song" to switch tools off for that role in every session of the song.
+- **What the saved role settings do in a run (MG-1313).** They hold in every new run of the roles, from the Session tab
+  and from "Compose with AI steps", without "Apply to unfinished tasks":
+  - A role that is saved as offline sends nothing. The same holds for a role with 0 requests, for a role that is saved
+    with another AI than the one of the run, and for a role whose tasks of this session you handed to offline. The run
+    names these roles and the reason when it starts. It never switches to the other AI.
+  - "Requests per task" is the most that the role asks for in one run, tool turns included. "Output tokens per request"
+    is the most for one answer; 0 leaves the role's own length. A saved number never raises a limit of the run or of
+    your connection.
+  - A role for which nothing is saved follows the run.
+  - If the saved settings can't be read, a run with the AI doesn't start and nothing is sent.
+  - A stopped run keeps the settings of its start when you resume it. A role that you have since set or handed to offline
+    stays offline too. An older version of the program doesn't know this record and would resume without the settings.
 - **The draft check.** Before a role gives its answer or stages a change, it is told to check the draft with the draft
   check tool and fix every issue reported. The check runs the same MGL dry run and lock check as the session (and, if
   asked, compares a metric family with and without the change); it stores and changes nothing.

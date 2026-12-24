@@ -61,6 +61,10 @@ private slots:
         QVERIFY(panel.selectRole("bass_specialist"));
         QVERIFY2(panel.statusText().contains("nothing is saved for this role. It follows the run."), qPrintable(panel.statusText()));  // MG-1313
         QVERIFY(panel.selectProvider(QString::fromStdString(claude.id)));
+        QCOMPARE(panel.configuration().budget.maxRequests, 4);  // MG-1313: 0 would keep the role offline
+        QVERIFY(panel.selectProvider(QStringLiteral("offline")));
+        QCOMPARE(panel.configuration().budget.maxRequests, 0);
+        QVERIFY(panel.selectProvider(QString::fromStdString(claude.id)));
         panel.setBudget(2, 1024);
         panel.setToolsEnabled(true);
         QVERIFY(panel.previewText().contains("Only"));
