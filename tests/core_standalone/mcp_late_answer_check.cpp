@@ -265,7 +265,7 @@ int merge() {
         mcp::addBuiltin(s.tools, std::move(spec));
         const auto r = s.call(kPlenty, "test.unreadable", s.mergeArgs(s.token("main"), true));
         std::printf("%s\n", r.text.c_str());
-        CHECK(r.refused && has(r.text, "it is not known whether something was stored") && !has(r.text, "nothing was stored"));
+        CHECK(r.refused && startsWith(r.text, "private.refused: ") && has(r.text, "It is not known whether something was stored") && !has(r.text, "nothing was stored"));
     }
     return 0;
 }

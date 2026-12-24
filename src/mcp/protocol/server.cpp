@@ -305,10 +305,10 @@ std::optional<std::string> McpServer::refusedAsPrivate(const Json& sessionId) co
 }
 
 namespace {
-Json privateAnswer() {
+Json privateAnswer(const char* more = "") {
     Json text = Json::object();
     text["type"] = Json("text");
-    text["text"] = Json(std::string(ai::kPrivateRefusedCode) + ": " + ai::kPrivateRefusedText);
+    text["text"] = Json(std::string(ai::kPrivateRefusedCode) + ": " + ai::kPrivateRefusedText + more);
     Json result = Json::object();
     result["content"] = Json(JsonArray{std::move(text)});
     result["isError"] = Json(true);
@@ -457,7 +457,9 @@ Json McpServer::toolsCall(const Json& params, std::optional<ProtocolError>& erro
             audit.durationMs = static_cast<std::int64_t>(ms);
             audit_.record(std::move(audit));
             log(LogLevel::Info, "answer of " + spec->name + " held back (" + *why + ")");
-            return privateAnswer();
+            // MG-4285: the call has run, so a tool that can store never leaves that open without saying so.
+            const bool stores = spec->sideEffect == SideEffect::CandidateWrite || spec->sideEffect == SideEffect::ProjectMutation;
+            return privateAnswer(stores ? " It is not known whether something was stored: look before you send the call again." : "");
         }
     audit.outcome = outcome->isError ? "error" : "ok";
     audit.durationMs = static_cast<std::int64_t>(ms);

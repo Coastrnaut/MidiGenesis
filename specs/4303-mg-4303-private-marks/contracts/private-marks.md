@@ -70,4 +70,5 @@ Bars count from 0 and the end isn't included, as in `studio lock add`. An option
 
 The fixed line of plan and chart text is a comment: `// midigenesis-private: this text comes from a song with private parts`.
 
-To an AI or assistant every one of these is shown as one code and sentence: `private.refused`, "This isn't available for this song." The person and the local record see the real code.
+To an AI or assistant every one of these is shown as one code and sentence: `private.refused`, "This isn't available for this song." When the marks came, or could no longer be read, while a tool that can store was
+running, the sentence "It is not known whether something was stored: look before you send the call again." follows. The person and the local record see the real code.
