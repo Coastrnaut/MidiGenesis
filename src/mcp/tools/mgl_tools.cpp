@@ -138,7 +138,8 @@ Json lintOutputSchema() {
             "rule":{"type":"string"},"severity":{"type":"string","enum":["error","warning","note"]},
             "line":{"type":"integer","minimum":0},"column":{"type":"integer","minimum":0},"path":{"type":"string"},
             "message":{"type":"string"},"hint":{"type":"string"},"track":{"type":"string"},"section":{"type":"string"},
-            "theme":{"type":"string"}}}},
+            "theme":{"type":"string"},
+            "cause":{"type":"string","description":"only with rule lint.engine.precondition: why the engine cannot play this cell"}}}},
         "rulesSkipped":{"type":"array","maxItems":16,"items":{"type":"object","additionalProperties":false,
             "required":["rule","reason"],"properties":{"rule":{"type":"string"},"reason":{"type":"string"}}}}}})").value();
     s["properties"]["flags"] = Json::parse(mgl::songFlagsSchema()).value();

@@ -926,6 +926,7 @@ tool-result	mcp:guide.read:out/mime_type	data-only	mcp-results	-
 tool-result	mcp:guide.read:out/text	data-only	mcp-results	-
 tool-result	mcp:guide.read:out/uri	data-only	mcp-results	-
 tool-result	mcp:harmony.apply:out/base_revision	data-only	mcp-results	-
+tool-result	mcp:harmony.apply:out/cadence_note	data-only	mcp-results	-
 tool-result	mcp:harmony.apply:out/candidate_id	data-only	mcp-results	-
 tool-result	mcp:harmony.apply:out/project_id	data-only	mcp-results	-
 tool-result	mcp:harmony.apply:out/revision	data-only	mcp-results	-
