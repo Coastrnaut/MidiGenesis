@@ -163,7 +163,6 @@ same pair is not `clear`.
 
 - Song kinds covered: every album checked with `studio album duplicates`, album findings and the autonomous album, all
   genres. The rule depends only on the representation of each flag.
-- FOLLOW HARMONY moves a theme note onto the nearest chord tone, at most 2 semitones away for triads and seventh chords
-  (src/mgl/theme_follow.cpp, snap); its rhythm is unchanged.
+- FOLLOW HARMONY moves a theme note onto the nearest chord tone, at most 2 semitones away for triads and seventh chords; its rhythm is unchanged.
 - The near-literal screen stays a reference and never votes.
 - No MGL schema or grammar change; no provider; no change to the motif detector or its scores.
