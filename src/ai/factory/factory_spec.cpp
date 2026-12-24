@@ -162,7 +162,9 @@ Result<std::vector<Cell>> parsePool(const Json& j) {
         return R::fail("factory.pool_schema", "unknown pool schema \"" + (j.isObject() ? j["schema"].asString() : std::string()) +
                                                   "\"; the factory reads mg.factory.cells/1 or an MG-3653 mg.factory.pool/1");
     std::string unknown;
-    if (!allowedKeys(j, {"schema", "cells"}, unknown)) return fail("unknown field " + unknown);
+    if (!allowedKeys(j, {"schema", "cells", "plan_version"}, unknown)) return fail("unknown field " + unknown);
+    if (j.contains("plan_version") && (!j["plan_version"].isInt() || j["plan_version"].asInt() < 1 || j["plan_version"].asInt() > kPlanVersionArgv))
+        return fail("plan_version is 1 or 2 (MG-4574: 2 hashes the planned command lines)");
     if (!j["cells"].isArray() || j["cells"].size() == 0 || j["cells"].size() > 9999) return fail("1..9999 cells");
     std::vector<Cell> out;
     std::set<std::int64_t> numbers;

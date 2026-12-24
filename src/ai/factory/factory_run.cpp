@@ -399,7 +399,7 @@ Result<std::vector<std::string>> plannedCliArgs(const Arm& arm, const std::strin
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256, const fs::path& runDir,
                      int pilot, const std::string& purpose, const std::string& poolSchema, const std::string& protocolSha256,
                      const std::string& pinLockSha256, const Json& interleave, const Json& caps, bool replanCaps,
-                     bool purposeGiven, const std::string& dialect) {
+                     bool purposeGiven, const std::string& dialect, int planVersion) {
     static const std::set<std::string> kPurposes{"study", "pilot", "smoke", "dev", "conformance"};
     if (!kPurposes.count(purpose))
         return Result<Json>::fail("factory.purpose", "--purpose is study, pilot, smoke, dev or conformance");
@@ -437,6 +437,7 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
                         {"pool_sha256", Json(poolSha256)}, {"pool_schema", Json(poolSchema)}, {"cells", Json(rows)}, {"pilot", Json(pilot)},
                         {"purpose", Json(purpose)}});
     if (!interleave.isNull()) pin["interleave"] = interleave;  // MG-3690: part of the plan consent approves
+    if (planVersion >= kPlanVersionArgv) pin["plan_version"] = Json(kPlanVersionArgv);  // MG-4574: the hash covers the command lines
     // MG-3679: a study names its protocol and pin-lock record, both pinned; nothing is written without them.
     const auto hex64 = [](const std::string& h) {
         return h.size() == 64 && std::all_of(h.begin(), h.end(), [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
@@ -483,6 +484,9 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
         if (!planned.empty()) again["dialect"] = Json(planned);
         again["pilot"] = (*old)["pilot"];  // a later run keeps the planned pilot and purpose
         again["purpose"] = (*old)["purpose"];
+        // MG-4574: a planned folder keeps its plan version (and so its hash rule), whatever the pool or the caller says now
+        if (old->contains("plan_version")) again["plan_version"] = (*old)["plan_version"];
+        else again.mutObject().erase("plan_version");
         // A later run without the hashes keeps the planned study pin; other hashes are another run (factory.mixed).
         if (old->contains("study") && protocolSha256.empty() && pinLockSha256.empty()) again["study"] = (*old)["study"];
         // MG-3690: a later plain run (factory run, rerun) keeps the planned interleave pin; another pin is another run.
@@ -654,7 +658,18 @@ Status writeUsage(const fs::path& runDir, double fiveHour, double weekly, std::i
     return saveJson(runDir / "usage.json", j);
 }
 
-std::string planSha256(const Json& pin) { return sha256Hex(pin.dump()); }
+std::string planSha256(const Json& pin) {
+    if (pin.contains("plan_version") && pin["plan_version"].asInt(1) >= kPlanVersionArgv) return sha256Hex(pin.dump());
+    // MG-4574: a plan without a version hashes as before MG-4574: its pinned command lines are left out of the hash and are
+    // checked at each send instead (factory.argv_mismatch), so a pool recorded before keeps its plan hash and its approval.
+    Json copy = Json::parse(pin.dump()).value();  // a deep copy: Json copies share their object
+    if (copy.contains("cells") && copy["cells"].isArray())
+        for (Json& row : copy.mutObject()["cells"].mutArray())
+            if (row.isObject())
+                for (const char* key : {"argv_sha256", "argv", "argv_error"}) row.mutObject().erase(key);
+    return sha256Hex(copy.dump());
+}
+
 
 std::int64_t startedSends(const fs::path& run) {
     std::int64_t n = 0;
@@ -893,7 +908,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     const auto now = opt.clock ? opt.clock : std::function<std::int64_t()>(systemNow);
     const fs::path& run = opt.runDir;
     auto pin = planRun(arm, cells, poolSha256, run, opt.pilot, opt.purpose, opt.poolSchema, opt.protocolSha256, opt.pinLockSha256,
-                       opt.interleave, opt.caps, opt.replanCaps, opt.purposeGiven, opt.planDialect);
+                       opt.interleave, opt.caps, opt.replanCaps, opt.purposeGiven, opt.planDialect, opt.planVersion);
     if (!pin.ok()) {
         if (pin.error().code == "factory.plan_without_argv") {  // MG-4574: a pause (exit 4), as consent.stale; nothing starts
             RunResult res;

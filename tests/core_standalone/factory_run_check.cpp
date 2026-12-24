@@ -1210,6 +1210,44 @@ MG_TEST_MAIN(factory_run_check) {
         const Json pin = readJson(a.run / "run.json");
         check(!pin["cells"].asArray().front().contains("argv_sha256"), "MG-4574 FR-006: a mock arm pins no command line (its plan hash as before)");
     }
+    {  // MG-4574 plan version (lead decision under decision 449): a pool from before keeps its plan hash; a version-2 plan's hash
+       // covers the command line; a planned folder keeps its version
+        const auto row = [](const char* argv) {
+            return Json(JsonObject{{"number", Json(1)}, {"request_sha256", Json("r")}, {"argv_sha256", Json(argv)}});
+        };
+        const auto pinOf = [&](const char* argv, bool v2) {
+            Json p(JsonObject{{"schema", Json(kRunSchema)}, {"cells", Json(JsonArray{row(argv)})}});
+            if (v2) p["plan_version"] = Json(kPlanVersionArgv);
+            return p;
+        };
+        const Json before(JsonObject{{"schema", Json(kRunSchema)},
+                                     {"cells", Json(JsonArray{Json(JsonObject{{"number", Json(1)}, {"request_sha256", Json("r")}})})}});
+        check(planSha256(pinOf("aaaa", false)) == sha256Hex(before.dump()) && planSha256(pinOf("aaaa", false)) == planSha256(pinOf("bbbb", false)),
+              "MG-4574: a plan without a version hashes exactly as before MG-4574 (its command line is checked at the send)");
+        check(planSha256(pinOf("aaaa", true)) != planSha256(pinOf("bbbb", true)) && planSha256(pinOf("aaaa", true)) == sha256Hex(pinOf("aaaa", true).dump()),
+              "MG-4574: a version-2 plan's hash covers the command line");
+        const Json kept = pinOf("aaaa", false);
+        (void)planSha256(kept);
+        check(kept["cells"].asArray().front().contains("argv_sha256"), "MG-4574: the hash leaves the plan itself untouched");
+        Arm cli = parseArm(Json(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("cli")}, {"model", Json("claude-opus-5-5")},
+                                           {"cli_version", Json("2.0")}}),
+                           root).value();
+        const fs::path v2 = root / "plan-v2", v1 = root / "plan-v1";
+        auto p2 = planRun(cli, pool(2), "pool-sha", v2, 0, "dev", kCellsSchema, "", "", Json(), Json(), false, false, "", kPlanVersionArgv);
+        auto p1 = planRun(cli, pool(2), "pool-sha", v1, 0, "dev", kCellsSchema, "", "", Json(), Json(), false, false, "", 1);
+        check(p2.ok() && p2.value()["plan_version"].asInt() == kPlanVersionArgv && p1.ok() && !p1.value().contains("plan_version") &&
+                  p1.value()["cells"].asArray().front()["argv_sha256"].asString().size() == 64,
+              "MG-4574: a version-2 pool gives a version-2 plan; a pool from before gives a plan without a version that still pins argv_sha256");
+        auto again2 = planRun(cli, pool(2), "pool-sha", v2, 0, "dev", kCellsSchema, "", "", Json(), Json(), false, false, "", 1);
+        auto again1 = planRun(cli, pool(2), "pool-sha", v1, 0, "dev", kCellsSchema, "", "", Json(), Json(), false, false, "", kPlanVersionArgv);
+        check(again2.ok() && again2.value()["plan_version"].asInt() == kPlanVersionArgv && again1.ok() && !again1.value().contains("plan_version") &&
+                  planSha256(again1.value()) == planSha256(p1.value()),
+              "MG-4574: a planned folder keeps its plan version and its hash, whatever the caller gives later");
+        check(!parsePool(Json(JsonObject{{"schema", Json(kCellsSchema)}, {"plan_version", Json(3)},
+                                         {"cells", Json(JsonArray{Json(JsonObject{{"number", Json(1)}, {"title", Json("T")}, {"brief", Json("b")}, {"seed", Json(1)}})})}}))
+                   .ok(),
+              "MG-4574: a pool naming another plan version is refused");
+    }
     {  // MG-4562 FR-005, FR-006: codes after the early stop (one job: the records of MG-3930, one more events.log line)
         auto refusedUnsaved = [](FailureKind k, const std::string& code) {
             SendOutcome o = failed(k, code, "planted " + code);

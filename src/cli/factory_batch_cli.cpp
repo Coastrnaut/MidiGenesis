@@ -512,6 +512,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     fac::RunOptions ro;
     ro.runDir = run;
     ro.poolSchema = poolSchema;
+    ro.planVersion = mg::factory::poolPlanVersion(pathFromUtf8(opt["--pool"]));  // MG-4574: a pool from before hashes as before
     ro.dryRun = sub == "plan" || has("--dry-run");
     if (has("--jobs")) {
         auto j = number(opt["--jobs"]);
@@ -574,7 +575,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
             return refuse(err, "factory.route_unavailable", "--detach runs in midigenesis_ws factory (this program starts no runner)");
         // Plan (or check the pin) here, so a wrong folder is refused to the person and the folder exists for runner.log.
         if (auto pin = fac::planRun(arm.value(), pool.value(), poolSha, run, ro.pilot, ro.purpose, ro.poolSchema, ro.protocolSha256, ro.pinLockSha256,
-                                    Json(), ro.caps, false, false, ro.planDialect); !pin.ok())
+                                    Json(), ro.caps, false, false, ro.planDialect, ro.planVersion); !pin.ok())
             return refuse(err, pin.error().code, pin.error().message);
         if (auto s = fac::checkConfigDir(run, arm.value()); !s.ok()) return refuse(err, s.error().code, s.error().message);  // MG-3911
         std::vector<std::string> again{"factory"};

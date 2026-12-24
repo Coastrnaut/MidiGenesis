@@ -325,6 +325,7 @@ struct RunOptions {
     std::optional<int> rerunCell;         // factory rerun --cell N
     int pilot = 0;                        // plan: the first N cells are the pilot
     std::string poolSchema = kCellsSchema;  // plan: the schema of the pool file (pinned as pool_schema)
+    int planVersion = 1;                  // plan: the pool's plan_version (MG-4574: 2 hashes the command lines); a planned folder keeps its own
     std::string purpose = "dev";          // plan: study | pilot | smoke | dev | conformance (pinned; §3 study.purpose)
     std::function<std::int64_t()> clock;  // seconds since the epoch (test seam; default: system clock)
     std::function<void(const std::string& line)> print;  // one line per finished attempt, after its record
@@ -414,7 +415,8 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
                      const std::filesystem::path& runDir, int pilot = 0, const std::string& purpose = "dev",
                      const std::string& poolSchema = kCellsSchema, const std::string& protocolSha256 = "",
                      const std::string& pinLockSha256 = "", const Json& interleave = Json(), const Json& caps = Json(),
-                     bool replanCaps = false, bool purposeGiven = false, const std::string& dialect = "");
+                     bool replanCaps = false, bool purposeGiven = false, const std::string& dialect = "",
+                     int planVersion = 1);
 // MG-3656 amendment 002: the caps object for --cap-usd-eq X --cell-worst-usd-eq W, or factory.cap_usd (both needed; finite,
 // > 0, <= 100000, W <= X).
 Result<Json> usdCaps(const std::string& capUsdEq, const std::string& cellWorstUsdEq);
@@ -458,6 +460,10 @@ Status writeUsage(const std::filesystem::path& runDir, double fiveHour, double w
                   bool weeklyReported = true);
 // Owner decision 201 ("Approve the plan once"): consent names the sha256 of the recorded plan (run.json: the arm, every
 // cell's brief and request hash, N and the pilot). Errors: factory.run, consent.mismatch.
+// MG-4574 (lead decision under decision 449): a plan of version 2 (`plan_version` 2, from a pool that names plan_version 2)
+// hashes its pinned command lines too; a plan without a version (a pool from before) hashes exactly as before MG-4574, and
+// its pinned command lines are checked at each send (factory.argv_mismatch) instead.
+inline constexpr int kPlanVersionArgv = 2;
 std::string planSha256(const Json& pin);
 Status writeConsent(const std::filesystem::path& runDir, const std::string& planSha, std::int64_t now,
                     const std::string& binarySha256 = "unknown");
