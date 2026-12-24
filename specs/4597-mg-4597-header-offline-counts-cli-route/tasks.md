@@ -14,8 +14,8 @@
 
 **Independent Test**: tests/gui/test_project_header.cpp, offscreen window, settings file with the route chosen.
 
-- [ ] T003 [P] [US1] Write the four story 1 scenarios as tests in tests/gui/test_project_header.cpp (chosen alone, not chosen, chosen with Claude, untick); see them red
-- [ ] T004 [P] [US1] Write a text-builder test that an entry with the new badge never yields "Offline" or "nothing is sent" (the existing header unit test file for src/shell)
+- [ ] T003 [P] [US1] Write the four story 1 scenarios as tests in tests/gui/test_project_header.cpp (chosen alone, not chosen, chosen with Claude, untick; no path, program location or account in text, tooltip or accessible name, FR-005); see them red
+- [ ] T004 [P] [US1] Write a text-builder test that an entry with the new badge never yields "Offline" or "nothing is sent" in tests/core_standalone/shell_header_check.cpp
 - [ ] T005 [US1] In src/gui/project_header_bar.cpp:85-107 add the entry when the studio's Claude Code route is chosen (findStudioAiConnection, AiConnectionWiring::cliRoute())
 - [ ] T006 [US1] Connect the route's settings change (AiSettingsPage::settingsChanged) to ProjectHeaderBar::refresh beside src/gui/project_header_bar.cpp:75-79
 
