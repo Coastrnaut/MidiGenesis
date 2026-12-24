@@ -128,6 +128,12 @@ int ac01() {
     byId.startBar = 3;
     auto viaId = exporter::makePartClip(c, byId);
     CHECK(viaId.ok() && viaId.value().name == p.name);
+    // T010: when the audition cannot be written (a folder already holds its name), the export fails and leaves no .mid.
+    const fs::path blocked = freshWork("mg3482_ac01_blocked");
+    fs::create_directories(blocked / "Night Drive - bass - chorus.wav");
+    auto failed = exporter::writePartClip(p, blocked.string());
+    CHECK(!failed.ok() && failed.error().code == "export.part_clip.write");
+    CHECK(!fs::exists(blocked / "Night Drive - bass - chorus.mid"));
     return 0;
 }
 
