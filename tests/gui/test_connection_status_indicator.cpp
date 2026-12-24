@@ -173,8 +173,8 @@ std::vector<ws::ProviderAttemptRecord> attemptsOf(mg::gui::StudioDocument& doc) 
 
 // MG-4558 US1: two studio periods of one song folder each hold an attempt dispatched without a result (the studio
 // stopped). Reopening marks them uncertain; the status's full text, tooltip and accessible description name 2, the
-// compact text is the state only; reopening again names 2 again; settling one names 1; another folder without such
-// attempts shows today's text. No provider is set: nothing is sent, and no attempt is added.
+// compact text is the state only; reopening again names 2 again; the settle action without proof holds both and the
+// count read again stays 2; another folder without such attempts shows today's text. No provider is set: nothing is sent, and no attempt is added.
 void TestConnectionStatusIndicator::uncertainCountShown() {
     QTemporaryDir dir;
     const QString song = dir.filePath("song");
@@ -210,16 +210,18 @@ void TestConnectionStatusIndicator::uncertainCountShown() {
         const auto attempts = attemptsOf(*w.document());
         QCOMPARE(int(attempts.size()), 2);  // FR-005: nothing resent, no attempt added
         for (const auto& a : attempts) QVERIFY(a.state == ws::AttemptState::Uncertain);
-        if (opening == 2) {  // the person settles one: the next update names 1
+        if (opening == 2) {  // the person's settle action (MG-2725 verify, as `studio provider verify` runs it): without stored
+            // proof both attempts are held, the count is read again and stays 2, and nothing is sent. A settle that lowers the count
+            // needs request-journal proof that this fixture does not have (open item in converge.md).
             auto store = w.document()->workerStoreFactory()();
             QVERIFY(store.ok() && store.value());
-            ws::Settlement failed;
-            failed.outcome = ws::SettleOutcome::FailedSent;
-            QVERIFY(ws::ProviderBudgetLedger(*store.value()).settle(attempts.front().id, failed).ok());
+            ws::ProviderBudgetLedger ledger(*store.value());
+            auto rep = ledger.verifyUncertain("studio 2026-12-24T10:00:00Z", ws::Actor{});
+            QVERIFY(rep.ok() && rep.value().sent == 0 && rep.value().held.size() == 1);
             auto* wiring = w.findChild<mg::gui::AiConnectionWiring*>("aiConnectionWiring");
             QVERIFY(wiring);
             wiring->refreshUncertainCount();
-            QCOMPARE(ind->text(), QString("AI: offline") + QString::fromStdString(uncertainRequestsNote(1)));
+            QCOMPARE(ind->text(), QString("AI: offline") + two);
             QCOMPARE(int(attemptsOf(*w.document()).size()), 2);
             // FR-002: another song folder without uncertain attempts: today's text
             QVERIFY(w.document()->attachWorkspace(dir.filePath("other"), QStringLiteral("Other")).ok());
