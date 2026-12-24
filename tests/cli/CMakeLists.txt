@@ -1094,6 +1094,15 @@ if(TARGET midigenesis_ws AND TARGET midigenesis)
     set_tests_properties(cli.r6_compose_empty_folder cli.r6_migration_note backlog.cap_0228.ac01_failed_compose_leaves_no_files PROPERTIES TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
+# Group 2 of the big gate (MG-1630, MG-1787, MG-1832, MG-4054): one end-to-end run of the song folder commands through
+# midigenesis_ws, with a compose stopped after 0.3 s and the song checked after the restart.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.group2_song_folder_e2e
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/group2_song_folder_e2e"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/ws_paths/group2_song_folder_e2e.cmake")
+    set_tests_properties(cli.group2_song_folder_e2e PROPERTIES PASS_REGULAR_EXPRESSION "group2_song_folder_e2e: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
 # MG-3948: request words on the person's way (generate --read-back, compose --brief with a stored and a marked brief); the
 # planted runs must fail.
 if(TARGET midigenesis_ws AND TARGET midigenesis)
