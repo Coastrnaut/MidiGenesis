@@ -8,7 +8,7 @@ Ownership: `[x]` means that a reader who did not write the specification found t
 
 ## Completeness
 
-- [ ] CHK001 - Is every condition under which a record counts named in the requirements, and none only in the assumptions? [Completeness, Spec §FR-001, §FR-004]
+- [ ] CHK001 - Is every condition under which a record counts named in the requirements, and none only in the assumptions? [Completeness, Spec §FR-001, §FR-004] -> wrong, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): a record with the length 0 never counts (data-model.md:11, project.cpp:308, the test's case) but the spec did not say so; FR-004 now does, with the header-text rule; open for a second look
 - [ ] CHK002 - Is the place where the search goes on given for a record that counts and for one that does not? [Completeness, Spec §FR-002]
 - [ ] CHK003 - Are the ways in which a person reaches recovery named, each with a scenario? [Coverage, Spec §US1]
 
