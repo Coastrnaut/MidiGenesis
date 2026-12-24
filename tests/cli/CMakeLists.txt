@@ -565,6 +565,12 @@ add_test(NAME cli.factory_status_live
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_status_live"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_status_live.cmake")
 set_tests_properties(cli.factory_status_live PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_status_live: OK" TIMEOUT 300)
+# MG-3386 and group 1's end-to-end run: a lost reply and a killed send are open, a restart sends nothing, rerun makes attempt 2.
+add_test(NAME cli.group1_reply_e2e
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/group1_reply_e2e"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/group1_reply_e2e.cmake")
+set_tests_properties(cli.group1_reply_e2e PROPERTIES PASS_REGULAR_EXPRESSION "cli.group1_reply_e2e: OK" TIMEOUT 300)
 # MG-4188: factory post, rebuild and status name the marks that had no effect (specs/4188-*); the planted run uses the twins.
 foreach(_mg4188 0 1)
     set(_mg4188_name cli.factory_marks)
