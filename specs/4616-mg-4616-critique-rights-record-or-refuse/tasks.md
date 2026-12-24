@@ -1,0 +1,42 @@
+# Tasks: Studio critique keeps its send-rights record or refuses (MG-4616)
+
+**Tests**: required (FR-006, SC-001..SC-003), written first and seen red. Loopback stand-in and scratch consent store only. Boxes
+ticked by hand from the implementer's own logs.
+
+## Phase 1: Setup
+
+- [ ] T001 Read how `studio critique` maps an error code to its exit status (src/cli/studio) and note the status
+  `send.rights_record_failed` will get; write it here
+
+## Phase 2: User Story 1 - The record is kept before the send (P1)
+
+- [ ] T002 [US1] Extend case 9 of tests/cli/studio/critique/critique_local_ws_check.cpp: with `--send-rights-confirmed`, the folder of
+  the scratch `MIDIGENESIS_CONSENT_STORE` holds send-rights.jsonl with one new line naming this song (`song_key`) and route
+  `local:qwen`, written before the stand-in counted its request; see it red (FR-001, SC-001)
+- [ ] T003 [US1] Add a case: the scratch folder made unwritable (a file where send-rights.jsonl's folder would be) gives
+  `send.rights_record_failed`, zero stand-in requests and no `send_rights` in any result (FR-002, SC-002)
+- [ ] T004 [US1] Add cases: a dry run writes no line; an own (not imported) song writes no line; two confirmed runs give two lines
+  (FR-003, spec Edge Cases)
+- [ ] T005 [US1] In src/cli/studio/studio_critique.cpp (:221-229), call `ai::sendrights::appendSongRecord(
+  ws::resolveConsentStorePath().parent_path(), material, kLocalProvider, at)` before `songRecordLine`/standard error, the grant and the
+  critic's material; return its error on failure (FR-001, FR-002, FR-004)
+
+## Phase 3: Polish
+
+- [ ] T006 Plant C:/GIT/MidiGenesis-tmp/spec-handover/planted-4616-no-record.patch (the T005 call removed): T002 turns red (SC-003)
+- [ ] T007 docs/cli/README.md:3812-3814: apply the proposed sentence only after the owner's yes (FR-005); record which in the converge
+  table
+- [ ] T008 Run `ctest --preset agent-ninja-release -R "critique_local" -j 8` and the CLI suite through the test token; tick from that
+  log only; confirm nothing of MG-1171..1183, MG-4617 or MG-4618 is touched
+
+## Dependencies
+
+T001 first; T002-T004 red before T005; T006 after T005; T007 independent of the code.
+
+## Parallel examples
+
+T002-T004 are cases in one file; T007 any time.
+
+## Implementation strategy
+
+MVP is the whole feature: T002, T003 and T005.
