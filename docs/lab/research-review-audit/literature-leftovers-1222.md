@@ -217,3 +217,38 @@ on 2026-12-22. No counted claim changes on abstracts alone; the four reads are o
 **Proposed outcome addition for RP-285:** "2026-12-24 (R193): the 33 forward leads screened by abstract (32 abstracts,
 1 title only): none counters a counted claim, 12 support, 6 limit, 15 bear on none; 4 full reads open (incremental ABC
 editing for C01/C07, DAW-bridge verification for C05/C08, Agent-as-a-Verifier for C06, proper scores for C13/C14)."
+
+# R195: proposed dated paragraph for RP-285 (for `research-review-audit/literature-leftovers-1222.md`, after the 2026-12-24 R193 paragraph)
+
+Nothing below was written into the repository. Work files: `C:/GIT/MidiGenesis-tmp/research-r/R195/`
+(`reads.tsv`, the four PDFs and their text extracts, `r195_fetch.py`, `r195_get.py`).
+
+## Full reads of the four forward leads, 2026-12-24 (R195)
+
+The four leads that R193 marked for a full read were fetched as open-access full text (HAL, Zenodo, arXiv twice; one
+request per second, identifiers only) and read in full. None counters a counted claim and no paper sentence must change.
+"Toward Incremental Music Composition with a General-Purpose Instruction LLM" (HAL hal-05883447v1, to appear as an
+ICAART 2027 short paper) is a later version of the counted arXiv 2609.34994 by the same authors, with the same 1,750
+attempts and 29.37% to 99.37% admission. It supports C01's premise (the base model's strict success is 5.73%,
+Table 2) and C07's existing wording that preservation was measured offline (Sec 3.1: checks run after generation;
+committing only verified states is future work). It adds two limits: the base and adapted outputs came from different
+serving paths with unfixed decoding, so the comparison is not paired (Sec 3.3), and fine-tuned inpainting strict
+success is 77.03%. The counted numbers (72.05%, 97.98%, 8,886 of 9,043 bars) come from the arXiv version only.
+"Verification Is the Hard Part" (Zenodo 10.5281/zenodo.25394093; workshop paper, CSCW 2026) is one author's
+account of one FL Studio MCP bridge: read-back against the live DAW caught one silent wrong-units defect. That is weak
+support for C05's observable-facts reason. It has no bearing on C08, because no file is exported or read back, and it
+is not worth counting. Agent-as-a-Verifier (arXiv 2611.34132, NeurIPS 2026 workshop) limits C06 rather than
+countering it. Its verifier is an LLM protocol, not a sound check. In the loop it raised one agent's success on three
+benchmarks, with one run per arm and no resampling baseline, and it both verified failing and refuted passing
+candidates (Sec 4.2, App F). Checking the delivered state rather than the agent's account (30 vs 24 of 36 pools) is
+indirect support for C05. "Program Search Optimizes the Evaluator" (arXiv 2612.35195) supports C13's clause that
+metrics can be exploited under strong optimisation. Five published searches moved toward an improper score's optimum
+and away from the truth, and changing only the reward reversed this (Sec 5-6). It could be cited beside Gao et al.
+2023a at manuscript line 410 (optional). It gives four checks, including a zero-parameter probe, that match the CHART
+gameability check. It tests no Pareto selection, so C14 is context only. R193's C08 and C14 "supports" are corrected
+to none.
+
+**Proposed outcome addition for RP-285:** "2026-12-24 (R195): the 4 forward leads read in full: none counters a
+counted claim, no paper sentence must change; HAL hal-05883447v1 is a later version of counted arXiv 2609.34994 (to
+appear ICAART 2027, short paper; not a paired base/adapted comparison, Sec 3.3), to be noted in the C01/C07 link
+entries; R193's C08 and C14 'supports' corrected to none."
