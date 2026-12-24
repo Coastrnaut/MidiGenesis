@@ -282,7 +282,7 @@ void TestProviderParametersPanel::assumedLimitsLabelled() {
     auto store = std::make_shared<qt::ProviderParameterStore>(dir.filePath("s.ini"));
     connectEntry(*store, entryWith("model-x-1", "Mystery Model X", ""));
     ProviderParametersPanel panel(store, ProviderKind::Claude);
-    panel.findChild<QSpinBox*>("paramsEdit_context_tokens")->setValue(200000);
+    panel.findChild<QSpinBox*>("paramsEdit_context_tokens")->setValue(150000);  // not the default, so it is the person's
     QVERIFY(panel.apply());
     QCOMPARE(panel.sourceText("context_tokens"), QString("your setting"));
     QVERIFY(panel.sourceText("model_max_output_tokens").startsWith("assumed: "));
