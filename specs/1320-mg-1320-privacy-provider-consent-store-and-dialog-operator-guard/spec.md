@@ -54,6 +54,25 @@ approvals.
   compiled consent text constants (`consent_text` or `local_consent_text`) and the guard compares the recorded version
   with the compiled value; command-line entries record their explicit flag (`--i-agree`, `--plan-sha256`) instead.
 
+### Session 2026-12-24 (group 19 converge, from the code)
+
+Lead decisions recorded as reversible defaults; the code moved since the spec-ahead run.
+
+- Q: The dialogs are no longer opened at each window's own `ConsentDialog dlg(` line; what marks a site now? → A: The
+  markers add `confirmRecipient(` (the one helper that opens the network consent dialog, src/gui/consentdialog.cpp:83),
+  `new ConnectClaudeDialog(` (construction; the class declaration does not count) and `apiroute::consentText(` (the Claude
+  API route's box, src/gui/api_verb_transport.cpp:47). src/gui/consentdialog.h and src/ai/api_verb_route.cpp join the
+  `definitions`.
+- Q: Which entry points does the register hold? → A: Eleven: the nine of the contract plus `gui.api_route_consent` (the
+  Claude API box, default No) and `gui.factory_approval` (the factory Ask and Run pages, src/gui/factory_ask_view.cpp:187
+  and src/gui/factory_run_page.cpp:369, where Approve is never the default button). Their text is recorded as
+  `wording_hash` (the route compares a hash of the shown text) and `plan_sha256` (the approval names the exact plan).
+- Q: Which consent text versions does the guard compare with? → A: The compiled ones (today `kConsentTextVersion` 4 and
+  `kLocalConsentTextVersion` 5, include/midigenesis/workspace/consent_store.h:43-44); the register records 4 for the
+  dialog and Connect Claude entries.
+- Q: Does the register change any consent text? → A: No. It copies the shown wording; the product's consent texts are
+  unchanged (a change would need the owner's yes).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One register lists every consent entry point with its flows (Priority: P1)
