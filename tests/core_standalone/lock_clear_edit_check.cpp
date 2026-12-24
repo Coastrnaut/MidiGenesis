@@ -90,6 +90,16 @@ MG_TEST_MAIN(lock_clear_edit_check) {
     auto b2 = s.commit(request(s, ws::ChangeKind::LockChange, clearAndEdit), ws::Actor::agent("arranger"));
     CODE(b2, "ws.service.not_permitted");
     CHECK(same(state(s), start));
+    // ... and an agent's own kind of change (an agent patch) that clears the lock: refused as not the person's (FR-001).
+    // On its own draft branch (an agent never writes main), so only the lock rule can refuse it.
+    CHECK(s.createBranch("agent-draft", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+    auto b3req = request(s, ws::ChangeKind::AgentPatch, clearOnly);
+    b3req.branch = "agent-draft";
+    b3req.baseToken = s.snapshot("agent-draft").take().token.str();
+    auto b3 = s.commit(b3req, ws::Actor::agent("arranger"));
+    CODE(b3, "ws.service.not_permitted");
+    CHECK(s.history("agent-draft", 100).take().size() == s.history("main", 100).take().size());
+    CHECK(same(state(s), start));
     // (c) The person's ordinary edit that clears the lock: refused.
     auto c = s.commit(request(s, ws::ChangeKind::ManualEdit, clearOnly), ws::Actor::user());
     CODE(c, "ws.service.locked");
