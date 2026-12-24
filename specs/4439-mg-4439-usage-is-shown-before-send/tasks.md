@@ -54,14 +54,14 @@ None.
 ## Phase 6: Polish
 
 - [ ] T016 Planted fault `planted-4439-send-on-own-reading.patch` (a press sends on what it just read): exactly T004, T005, T007, T008 (test_cli_send_preview.cpp) and T011 fail, src/gui/cli_send_preview.cpp
-- [ ] T017 Planted fault `planted-4439-send-is-on-while-reading.patch`: exactly T003, T006, T007 and T011 fail (each waits for Send), src/gui/cli_send_preview.cpp
+- [X] T017 Planted fault `planted-4439-send-is-on-while-reading.patch`: exactly T003, T006, T007 and T011 fail (each waits for Send), src/gui/cli_send_preview.cpp (reader PL, 2026-12-24: plant log spec-handover/MG-4439-plants-run-2026-12-24/planted-4439-send-is-on-while-reading.log: only openedWindowShowsUsageBeforeSend, aMissingFigureIsNotReported, personSeesUsageThenSends, anUnreadableUsageIsNamedAndNothingIsSent fail; baseline-5ee0c4c3.log 4 of 4 passed)
 - [ ] T018 Planted fault `planted-4439-read-before-consent.patch`: exactly T004, T007 and two older tests that open the window without a consent fail: `questionSaysWhereAnswersAre` (test_verb_reply_kept) and `refusalLeadsToSetting` (test_local_only_stops_claude_code), src/gui/cli_send_preview.cpp
-- [ ] T019 Planted fault `planted-4439-failure-not-named.patch`: exactly T011 fails, src/gui/cli_send_preview.cpp
-- [ ] T020 Planted fault `planted-4439-close-does-not-stop.patch`: exactly T013 fails, src/gui/cli_send_preview.cpp
-- [ ] T021 Planted fault `planted-4439-late-result-wins.patch`: exactly T014 and `weeklyStopRefusalAsTheOwnerClicks` (test_proof_d_cases) fail, src/gui/cli_send_preview.cpp
-- [ ] T022 Planted fault `planted-4439-missing-figure-is-zero.patch`: exactly T006 fails, src/gui/cli_send_preview.cpp
-- [ ] T023 Planted fault `planted-4439-stop-counts-as-failure.patch`: exactly T001 (the running reading) fails, src/qt/cli_studio_route.cpp
-- [ ] T024 Planted fault `planted-4439-wait-not-stopped.patch`: exactly T001 (the wait for a turn) fails, src/qt/cli_studio_route.cpp
+- [X] T019 Planted fault `planted-4439-failure-not-named.patch`: exactly T011 fails, src/gui/cli_send_preview.cpp (reader PL, 2026-12-24: plant log spec-handover/MG-4439-plants-run-2026-12-24/planted-4439-failure-not-named.log: only anUnreadableUsageIsNamedAndNothingIsSent fails; baseline-5ee0c4c3.log 4 of 4 passed)
+- [X] T020 Planted fault `planted-4439-close-does-not-stop.patch`: exactly T013 fails, src/gui/cli_send_preview.cpp (reader PL, 2026-12-24: plant log spec-handover/MG-4439-plants-run-2026-12-24/planted-4439-close-does-not-stop.log: only closingTheWindowEndsTheReading fails; baseline-5ee0c4c3.log 4 of 4 passed)
+- [X] T021 Planted fault `planted-4439-late-result-wins.patch`: exactly T014 and `weeklyStopRefusalAsTheOwnerClicks` (test_proof_d_cases) fail, src/gui/cli_send_preview.cpp (reader PL, 2026-12-24: plant log spec-handover/MG-4439-plants-run-2026-12-24/planted-4439-late-result-wins.log: only enteredFiguresEndTheReading and weeklyStopRefusalAsTheOwnerClicks fail; baseline-5ee0c4c3.log 4 of 4 passed)
+- [X] T022 Planted fault `planted-4439-missing-figure-is-zero.patch`: exactly T006 fails, src/gui/cli_send_preview.cpp (reader PL, 2026-12-24: plant log spec-handover/MG-4439-plants-run-2026-12-24/planted-4439-missing-figure-is-zero.log: only aMissingFigureIsNotReported fails; baseline-5ee0c4c3.log 4 of 4 passed)
+- [X] T023 Planted fault `planted-4439-stop-counts-as-failure.patch`: exactly T001 (the running reading) fails, src/qt/cli_studio_route.cpp (reader PL, 2026-12-24: plant log spec-handover/MG-4439-plants-run-2026-12-24/planted-4439-stop-counts-as-failure.log: only aPersonStopsARunningReading fails; baseline-1e597fcd.log 5 of 5 passed)
+- [X] T024 Planted fault `planted-4439-wait-not-stopped.patch`: exactly T001 (the wait for a turn) fails, src/qt/cli_studio_route.cpp (reader PL, 2026-12-24: plant log spec-handover/MG-4439-plants-run-2026-12-24/planted-4439-wait-not-stopped.log: only aPersonStopsTheWaitForATurn fails; baseline-1e597fcd.log 5 of 5 passed)
 - [ ] T025 The tests of the changed areas and of lists, guides and rules pass with current programs; the guard's own tests are unchanged (SC-004), tests/core_standalone/cli_send_guard_check.cpp
 
 ## Dependencies & Execution Order
