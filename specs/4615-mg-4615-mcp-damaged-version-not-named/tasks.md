@@ -12,7 +12,7 @@
 
 ## Phase 3: User Story 1 - A client learns nothing from damage (P1)
 
-**Independent Test**: run the MCP server on the planted songs, call `song.merge` and a tool that reads the older revision, read answers and standard error.
+**Independent Test**: run the MCP server on the planted songs, call `song.merge` and `song.diff` against the older revision (or the first tool T001 finds that reads it), read answers and standard error.
 
 - [ ] T003 [US1] New slot `mcpNonHeadDamageWithheld`: `song.merge` on the merge-base case answers `private.refused` with its standard text, `isError` true, and the answer holds no damage code, hash, version id, date, names or part; see it red (FR-001, SC-001)
 - [ ] T004 [US1] Same slot: the server's standard error names the damage once with code, hash and the MG-4114 words (FR-002, SC-002)

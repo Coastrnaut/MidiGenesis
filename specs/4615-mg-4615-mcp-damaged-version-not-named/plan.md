@@ -11,7 +11,7 @@ server answers the client with the standard private refusal and writes the damag
 
 **Language/Version**: C++20
 
-**Primary Dependencies**: `named()` and its callers (src/mcp/tools/song_workspace_tools.cpp:45-48, 17 call sites); `ToolOutcome`
+**Primary Dependencies**: `named()` and its callers (src/mcp/tools/song_workspace_tools.cpp:45-48, every call site (16 at the copy's commit)); `ToolOutcome`
 (include/midigenesis/mcp/tool_registry.h:66-70); `McpServer::toolsCall`, `privateAnswer()` and `log()` (src/mcp/protocol/server.cpp:101,
 :306-314, :345-352); `ws::isDamageCode`, `ws::withDamageContext`
 
@@ -30,7 +30,7 @@ the MCP server's in-process tests for the non-damage cases
 
 - **ToolOutcome**: add `std::optional<mg::Error> withheld;`: an error the client is not told; the server logs it.
 - **Tools**: `named()` becomes `withheldIfDamaged(ctx, e)`: for a damage code it returns an outcome with `withheld = e` and an empty
-  answer; other errors return as today. All 17 `fail(named(...))` and `refusedWith(named(...), ...)` sites go through it. For
+  answer; other errors return as today. All `fail(named(...))` and `refusedWith(named(...), ...)` sites go through it. For
   `refusedWith` (:387) a damage error drops the report too, since the report would name the version.
 - **Server**: after a tool runs, if `withheld` is set, log at Warning: "refused <tool> (" + code + ": " + withDamageContext(...) + ")",
   each damage message once per server run, then answer `privateAnswer()`; the audit row records `decision = "private"`,
