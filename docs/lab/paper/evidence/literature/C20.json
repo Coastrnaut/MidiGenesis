@@ -58,6 +58,7 @@
     },
     {
      "work_key": "doi:10.1007/s10664-021-09961-9",
+     "text_method": "xml_text",
      "title": "Understanding and improving the quality and reproducibility of Jupyter notebooks",
      "authors": "Joao Felipe Pimentel; Leonardo Murta; Vanessa Braganholo; Juliana Freire",
      "year": 2021,
@@ -1585,6 +1586,7 @@
      "music_domain": false,
      "directness": "indirect",
      "work_key": "doi:10.1073/pnas.2304862120",
+     "text_method": "xml_text",
      "title": "Failing to replicate predicts citation declines in psychology",
      "authors": "Cory J. Clark; Paul Connor; Calvin Isch",
      "year": 2023,

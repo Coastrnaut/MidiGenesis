@@ -85,6 +85,7 @@
     },
     {
      "work_key": "doi:10.1016/j.softx.2026.103158",
+     "text_method": "markdown_text",
      "title": "SeraEdit: Scoped and validated language-guided MusicXML editing",
      "authors": "Yuan Gao",
      "year": 2026,
@@ -590,6 +591,7 @@
     },
     {
      "work_key": "doi:10.1016/j.softx.2026.103158",
+     "text_method": "markdown_text",
      "title": "SeraEdit: Scoped and validated language-guided MusicXML editing",
      "authors": "Yuan Gao",
      "year": 2026,
@@ -1222,6 +1224,7 @@
    "links": [
     {
      "work_key": "doi:10.1016/j.softx.2026.103158",
+     "text_method": "markdown_text",
      "title": "SeraEdit: Scoped and validated language-guided MusicXML editing",
      "authors": "Yuan Gao",
      "year": 2026,

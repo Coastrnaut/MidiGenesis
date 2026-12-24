@@ -1964,6 +1964,7 @@
     },
     {
      "work_key": "doi:10.1136/bmj.b2393",
+     "text_method": "xml_text",
      "title": "Multiple imputation for missing data in epidemiological and clinical research: potential and pitfalls",
      "authors": "J. A. C. Sterne; I. R. White; J. B. Carlin; M. Spratt; P. Royston; M. G. Kenward; A. M. Wood; J. R. Carpenter",
      "year": 2009,

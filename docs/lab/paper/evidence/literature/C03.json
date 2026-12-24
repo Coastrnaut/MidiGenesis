@@ -1028,6 +1028,7 @@
     },
     {
      "work_key": "doi:10.3389/fpsyg.2023.1158172",
+     "text_method": "xml_text",
      "title": "AffectMachine-Classical: a novel system for generating affective classical music",
      "authors": "Kat R. Agres; Adyasha Dash; Phoebe Chua",
      "year": 2023,

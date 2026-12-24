@@ -1159,6 +1159,7 @@
    "links": [
     {
      "work_key": "doi:10.1109/proc.1975.9939",
+     "text_method": "html_text",
      "title": "The protection of information in computer systems",
      "authors": "J.H. Saltzer; M.D. Schroeder",
      "year": 1975,
