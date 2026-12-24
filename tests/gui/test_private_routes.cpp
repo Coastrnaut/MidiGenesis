@@ -49,6 +49,7 @@
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/providersettings.h"
+#include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/kept_edits.h"
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/provider_budget.h"
@@ -152,6 +153,20 @@ std::vector<State> states() {
             {"whole", pc::whole(), "private as a whole"},
             {"unreadable", pc::unreadable(), "can't be read"}};
 }
+// The same three on another song: Section edit and Global change work on chart songs only.
+std::vector<State> statesOf(const Composition& base) {
+    std::vector<State> out{{"parts", base, states()[0].words}, {"whole", base, states()[1].words}, {"unreadable", base, states()[2].words}};
+    (void)setPrivateMarks(out[0].song, {pc::trackMark(base, base.tracks.size() - 1)});
+    (void)setPrivateMarks(out[1].song, {pc::songMark()});
+    out[2].song.metadata[kPrivateMarksKey] = pc::unreadable().metadata.at(kPrivateMarksKey);
+    return out;
+}
+Composition chartSong() {
+    QFile f(QStringLiteral(MG_FIXTURE_DIR "/ai_verbs/industrial-small.mgchart"));
+    if (!f.open(QIODevice::ReadOnly)) return {};
+    auto made = ws::chartproj::chartEnvelope(f.readAll().toStdString(), chart::Dialect::Industrial, "claude-test");
+    return made.ok() ? made.value().score : Composition{};
+}
 
 struct Studio {
     QTemporaryDir d;
@@ -228,6 +243,20 @@ struct Studio {
         if (!stored) qWarning("%s", qPrintable(why));
         return stored;
     }
+    // A song keeps its marks whatever is put into it, so the person takes them off first (Settle, Remove).
+    bool unmark(const Composition& c) {
+        auto* doc = w->document();
+        QString why;
+        if (const auto now = doc->presentPrivateMarks(); now.state == PrivateState::Unreadable || now.state == PrivateState::Unsettled) {
+            ws::PrivateMarksChange settle;
+            settle.settle = true;
+            if (!doc->changePrivateMarks(settle, &why)) qWarning("%s", qPrintable(why));
+        }
+        ws::PrivateMarksChange off;
+        for (const auto& m : doc->presentPrivateMarks().marks) off.remove.push_back(m.id);
+        if (!off.remove.empty() && !doc->changePrivateMarks(off, &why)) qWarning("%s", qPrintable(why));
+        return !doc->presentPrivateMarks().any() && set(c) && !doc->presentPrivateMarks().any();
+    }
     // Everything in the song that a booked or recorded request would leave behind.
     std::size_t booked() {
         auto rd = song().store().read();
@@ -241,13 +270,14 @@ struct Studio {
 
 // Runs `attempt` with the unmarked song (the stand-in is reached), then with each marked one (it isn't). `attempt` returns what the
 // person reads.
-#define ROUTE_HOLDS(studio, attempt)                                                                                                   \
+#define ROUTE_HOLDS(studio, attempt) ROUTE_HOLDS_WITH(studio, attempt, pc::song(), states())
+#define ROUTE_HOLDS_WITH(studio, attempt, unmarked, marked)                                                                            \
     do {                                                                                                                               \
-        QVERIFY((studio).set(pc::song()));                                                                                             \
+        QVERIFY((studio).unmark(unmarked));                                                                                            \
         const QString open_ = (attempt)();                                                                                             \
         QVERIFY2((studio).receiver->calls() > 0, qPrintable("the unmarked song doesn't reach the stand-in: " + open_));                \
         QVERIFY2(!open_.contains("private"), qPrintable(open_));                                                                       \
-        for (const auto& state_ : states()) {                                                                                          \
+        for (const auto& state_ : (marked)) {                                                                                          \
             QVERIFY((studio).set(state_.song));                                                                                        \
             const int calls_ = (studio).receiver->calls(), questions_ = (studio).questions;                                            \
             const std::size_t booked_ = (studio).booked();                                                                             \
@@ -301,6 +331,9 @@ void TestPrivateRoutes::overTheApi(ai::verbs::Verb verb, const QString& sentence
         return true;
     });
     s.setLimits();
+    const bool edits = verb == ai::verbs::Verb::SectionEdit || verb == ai::verbs::Verb::GlobalChange;
+    const Composition base = edits ? chartSong() : pc::song();
+    QVERIFY(base.tracks.size() > 1);
     const QString route = s.conn->buildVerbApiRoute();
     QVERIFY2(route.isEmpty(), qPrintable(route));
     auto transport = currentVerbTransport();
@@ -313,10 +346,10 @@ void TestPrivateRoutes::overTheApi(ai::verbs::Verb verb, const QString& sentence
         if (verb == ai::verbs::Verb::SectionEdit) {
             const auto& c = s.w->document()->comp();
             ai::verbs::VerbScope scope;
-            scope.occurrenceId = "s1";
-            scope.lanes = {"BASS"};
-            scope.begin = 0;
-            scope.end = c.timeMap.barToTick(4);
+            scope.occurrenceId = "s2";
+            scope.lanes = {"KICK", "SNARE", "HATS"};
+            scope.begin = c.timeMap.barToTick(4);
+            scope.end = c.timeMap.barToTick(8);
             panel->setSelection(scope);
         } else if (verb == ai::verbs::Verb::GlobalChange) {
             ai::verbs::VerbScope scope;
@@ -332,14 +365,13 @@ void TestPrivateRoutes::overTheApi(ai::verbs::Verb verb, const QString& sentence
         (void)QTest::qWaitFor([&] { return !panel->busy(); }, 10000);
         return panel->statusText();
     };
-    ROUTE_HOLDS(s, attempt);
+    ROUTE_HOLDS_WITH(s, attempt, base, statesOf(base));
     // The mark comes between the preparation and the press on Send.
-    QVERIFY(s.set(pc::song()));
+    QVERIFY(s.unmark(base));
     QVERIFY2(ready(), qPrintable(panel->statusText() + panel->questionText()));
     const int calls = s.receiver->calls(), questions = s.questions;
     ws::PrivateMarksChange change;
-    change.add = pc::trackMark(pc::song(), 2);
-    change.add->tracks = {s.w->document()->comp().tracks[2].id};
+    change.add = pc::trackMark(s.w->document()->comp(), 1);
     QString why;
     QVERIFY2(s.w->document()->changePrivateMarks(change, &why), qPrintable(why));
     panel->confirmSend();
@@ -422,7 +454,7 @@ void TestPrivateRoutes::r2_cli() {
         QCOMPARE(previews, shown);
     }
     // The mark comes while the preview is open: Send doesn't start the program.
-    QVERIFY(s.set(pc::song()));
+    QVERIFY(s.unmark(pc::song()));
     markWhileOpen = true;
     const int started = linesIn(starts), shown = previews;
     const auto late = ask();

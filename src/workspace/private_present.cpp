@@ -145,13 +145,17 @@ Composition withPresentPrivateMarks(Composition song, const PrivateMarks& presen
 
 Result<std::vector<EarlierSend>> earlierSends(WorkspaceStore& store, const std::string& folder) {
     std::vector<EarlierSend> out;
+    const auto toTheSecond = [](std::string at) {  // the two records keep the time with and without a fraction
+        if (const auto dot = at.find('.'); dot != std::string::npos && at.ends_with('Z')) at.replace(dot, std::string::npos, "Z");
+        return at;
+    };
     auto reader = store.read();
     if (!reader.ok()) return reader.error();
     auto rows = reader.value()->providerAuditEntries(1000000);
     if (!rows.ok()) return rows.error();
     for (const auto& r : rows.value()) {
         if (r.mock || r.outcome == AuditOutcome::Refused) continue;
-        out.push_back({formatUtc(r.createdAt), (r.providerName.empty() ? r.providerProfile : r.providerName) + (r.model.empty() ? "" : " " + r.model)});
+        out.push_back({toTheSecond(formatUtc(r.createdAt)), (r.providerName.empty() ? r.providerProfile : r.providerName) + (r.model.empty() ? "" : " " + r.model)});
     }
     const auto calls = pathFromUtf8(folder) / "provider" / "claude-cli" / "calls.jsonl";
     std::error_code ec;
@@ -161,7 +165,7 @@ Result<std::vector<EarlierSend>> earlierSends(WorkspaceStore& store, const std::
         for (std::string line; std::getline(in, line);) {
             const auto j = Json::parse(line);
             if (!j.ok() || !j.value().isObject()) return Error{"ws.store.io", "the record of the Claude Code calls can't be read"};
-            if (!j.value()["mock"].asBool(false)) out.push_back({j.value()["started_at"].asString(), "Claude Code " + j.value()["model"].asString()});
+            if (!j.value()["mock"].asBool(false)) out.push_back({toTheSecond(j.value()["started_at"].asString()), "Claude Code " + j.value()["model"].asString()});
         }
     }
     std::stable_sort(out.begin(), out.end(), [](const EarlierSend& a, const EarlierSend& b) { return a.at < b.at; });
