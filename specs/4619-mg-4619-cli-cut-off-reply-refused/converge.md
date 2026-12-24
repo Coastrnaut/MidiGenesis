@@ -21,5 +21,14 @@ MidiGenesis-tmp/spec-handover/mg-4619/green.log (6/6), P1..P13, P11b logs; MidiG
 
 Open: T005 (grep done, no log: only `inferredStopReason` asserted a stop; T032: no test planted a None stop expecting tool.protocol),
 T019 (the Proof E status shows "Write did not complete (proof_e.send_failed)": the transport's cut reason is not passed through the
-dispatch, and P12's second send starts no program, so P12 does not turn red), T027 (T1-T6 are in the code and wait for the owner's yes),
+dispatch, and P12's second send starts no program, so P12 does not turn red), T027 (T1-T6 wait for the owner's yes and are not in the code:
+the product shows the texts it showed before; see the note below),
 T029 (13 of 14 red), T030 (no final run after a main merge), T031 (ledger, not the builder's).
+
+Owner texts held back (2026-12-24, lead's brief): T1-T6 wait for the owner's yes, so none ships yet. Each place keeps its code
+and logic and has a comment naming its T number. Until the yes: T1 shows the raw stop reason (for example `max_tokens`); T2 shows
+the stream reader's failure message; T3 uses the existing no-whole-song sentence of the same function; T4 names only the refused
+block; T5 adds no notice (askNoStopReasonMarked checks the stop-reason flag the panel receives); T6 is the plain
+`factory rerun --cell N` step. The tests check these texts and the codes. Logs: MidiGenesis-tmp/group-logs/t1fin/cutoff-own3.log
+(6/6, branch alone at 0a760a6cf8), P9v2.log (P9 redone as `P9-v2.patch`, the flag dropped: askNoStopReasonMarked red). P4 and P5
+are redone as `P4-v2.patch` and `P5-v2.patch` beside the old ones and not yet run.
