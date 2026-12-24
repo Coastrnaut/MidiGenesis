@@ -1161,6 +1161,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         f.program.prefixArgs = cliBase.programPrefixArgs;
         f.program.fake = true;
         f.program.cliVersion = "0.0.0-fake (Claude Code)";
+        f.program.support.helpNotAsked = true;  // MG-4116: no help is asked in this test
         f.program.environmentSource = cliBase.environmentSource;
         f.program.extraEnv = cliBase.extraEnv;
         f.program.extraEnv["FAKE_CLAUDE_FIXTURE"] = std::string(MG_CLAUDE_CLI_FIXTURES) + "/factory_continued_line_end.jsonl";
