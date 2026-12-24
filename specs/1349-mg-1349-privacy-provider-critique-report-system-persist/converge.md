@@ -1,6 +1,6 @@
 # Converge (first look, the group 4 builder): MG-1349
 
-Date: 2026-12-24. Commit: COMMIT. Outcome: OUTCOME. The converge that counts is the outside reader's (group brief 5b).
+Date: 2026-12-24. Commit: 5ae0ef074e (build-4.log; tests in group-logs/g4/test-all-1.log, 87 of 87 passed). Outcome: OUTCOME. The converge that counts is the outside reader's (group brief 5b).
 
 The schemas are the ones the product sends: the critic diff reply schema of `studio critique run` (criticDiffRequest
 src/orchestration/prompt_kit.cpp:854, sent by src/orchestration/independent_critic.cpp:189) and the critique tools of the
@@ -12,12 +12,12 @@ backlog.cap_0063.ac01_keep_critic_schema_within_provider_l.
 
 | Item | (a) Code, and the product caller of what it checks | (b) Gate test (result, log) | Gap |
 |---|---|---|---|
-| FR-001 one list | critic_schemas.cpp:12-25 (critic.mgl_diff, critique.tool.*, critique.report.v1 not sent) | backlog.cap_0063.ac01 (T:94) RESULT | none |
-| FR-002 every sent schema through the provider check | critic_schemas.cpp:27-35 with ai::checkProviderSchema | backlog.cap_0063.ac01 (T real part) RESULT | none |
-| FR-003 failure names schema and path | critic_schemas.cpp:32 `<name>:<path>: <reason>` | backlog.cap_0063.ac01 (T:128-131) RESULT | none |
-| FR-004 unlisted tool fails | T compares critiqueClientTools names with the list | backlog.cap_0063.ac01 RESULT; plant planted-1349-tool-unlisted.patch PLANT_UNLISTED | none |
-| FR-005 planted keyword fails | T:97-131 (maxItems, minimum, 25 optional, recursive $ref) | backlog.cap_0063.ac01 RESULT | none |
-| FR-006 step skipped gives no finding | T:136-141 | backlog.cap_0063.ac01 RESULT; plant planted-1349-check-step-skipped.patch PLANT_SKIPPED | none |
-| FR-007 no send path changed | the diff touches no send file (T009) | core.prompt_kit, core.durable_critique_standalone, core.mgl_schema_provider RESULT_OLD | none |
+| FR-001 one list | critic_schemas.cpp:12-25 (critic.mgl_diff, critique.tool.*, critique.report.v1 not sent) | backlog.cap_0063.ac01 (T:94) pass | none |
+| FR-002 every sent schema through the provider check | critic_schemas.cpp:27-35 with ai::checkProviderSchema | backlog.cap_0063.ac01 (T real part) pass | none |
+| FR-003 failure names schema and path | critic_schemas.cpp:32 `<name>:<path>: <reason>` | backlog.cap_0063.ac01 (T:128-131) pass | none |
+| FR-004 unlisted tool fails | T compares critiqueClientTools names with the list | backlog.cap_0063.ac01 pass; plant planted-1349-tool-unlisted.patch PLANT_UNLISTED | none |
+| FR-005 planted keyword fails | T:97-131 (maxItems, minimum, 25 optional, recursive $ref) | backlog.cap_0063.ac01 pass | none |
+| FR-006 step skipped gives no finding | T:136-141 | backlog.cap_0063.ac01 pass; plant planted-1349-check-step-skipped.patch PLANT_SKIPPED | none |
+| FR-007 no send path changed | the diff touches no send file (T009) | core.prompt_kit, core.durable_critique_standalone, core.mgl_schema_provider pass | none |
 | FR-008 no connection, no model | T builds requests and tools only | backlog.cap_0063.ac01 | none |
 | SC-001..SC-004 | as FR-002, FR-005, FR-006, FR-007 | as above | none |
