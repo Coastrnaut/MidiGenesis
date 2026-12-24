@@ -17,7 +17,7 @@
 ## Requirement Clarity
 
 - [x] CHK004 Is "matches" defined for F1 (which note properties, repeated notes)? [Clarity, Spec §FR-003, §Clarifications]
-- [x] CHK005 Is the bar grid defined when the two revisions differ in metre or length? [Clarity, Spec §Edge Cases]
+- [ ] CHK005 Is the bar grid defined when the two revisions differ in metre or length? [Clarity, Spec §Edge Cases]
 - [x] CHK006 Is the F1 value of an empty bar stated for both-empty and one-empty cases? [Clarity, Spec §FR-004, §Edge Cases]
 - [x] CHK007 Is the rounding of F1 stated? [Clarity, Spec §Clarifications]
 

@@ -4,7 +4,7 @@
 // Attached + changed music -> detached, reason recorded, the score's plan text removed; attached + the same music ->
 // attached with its text; detached -> detached with its first reason and no text; no plan -> nothing added. Locks and a
 // stale base are refused as before. An old stored detached version that still holds the plan text reads back unchanged.
-// Planted fault (MG_PLANT_MG4053, scratch patch): the plan text stays and this check fails.
+// Planted fault (the MG-4053 plant, scratch patch): the plan text stays and this check fails.
 #include "mg_test_main.h"
 #include <cstdio>
 #include <map>

@@ -13,19 +13,19 @@ Mock provider only, planted test prices, fresh temporary workspace, 0 outbound c
 
 ## Phase 1: User Story 1 - Worst case from role limits (P1)
 
-- [ ] T001 [US1] Add `kRoleRunUpperBound` (the exact sentence of contracts/worst-case.md) to src/mcp/studio/studio_roles.cpp
-- [ ] T002 [US1] In the dry-run branch of `cmdRoleRun` (studio_roles.cpp:214, after the MG-1319 price) set `price.worst_case`: `calls = maxTurns + 1` (because `opts.finalTurnWithoutTools`, line 233), `input_tokens = calls x price.input_tokens`, `output_tokens = calls x req.maxTokens`, `cost_usd` from `ai::estimateCost` on those tokens with the same prices and model
-- [ ] T003 [US1] With `--session`, set `covered` by comparing each limited dimension (its `limits` entry set and above 0; names as MG-1319's `price.dimension`) by its remaining amount (limits - used, from the MG-1319 block) with the worst case in the order requests, input_tokens, output_tokens, cost; `false` sets `dimension`; without a session `covered: null`; `price.admission` is not changed
+- [x] T001 [US1] Add `kRoleRunUpperBound` (the exact sentence of contracts/worst-case.md) to src/mcp/studio/studio_roles.cpp (slot-6 145e9d7be1, 2026-12-24: built; backlog.cap_0062.ac01 passed; plant W1 red)
+- [x] T002 [US1] In the dry-run branch of `cmdRoleRun` (studio_roles.cpp:214, after the MG-1319 price) set `price.worst_case`: `calls = maxTurns + 1` (because `opts.finalTurnWithoutTools`, line 233), `input_tokens = calls x price.input_tokens`, `output_tokens = calls x req.maxTokens`, `cost_usd` from `ai::estimateCost` on those tokens with the same prices and model (slot-6 145e9d7be1, 2026-12-24: built; backlog.cap_0062.ac01 passed; plant W2 red)
+- [x] T003 [US1] With `--session`, set `covered` by comparing each limited dimension (its `limits` entry set and above 0; names as MG-1319's `price.dimension`) by its remaining amount (limits - used, from the MG-1319 block) with the worst case in the order requests, input_tokens, output_tokens, cost; `false` sets `dimension`; without a session `covered: null`; `price.admission` is not changed (slot-6 145e9d7be1, 2026-12-24: built; backlog.cap_0062.ac01 passed, session case covered false)
 
 ## Phase 2: User Story 2 - Upper-bound line always kept (P1)
 
-- [ ] T004 [US2] Always set `worst_case.upper_bound = kRoleRunUpperBound` (no condition on session or prices)
+- [x] T004 [US2] Always set `worst_case.upper_bound = kRoleRunUpperBound` (no condition on session or prices) (slot-6 145e9d7be1, 2026-12-24: built; backlog.cap_0062.ac01 passed; plant W1 red)
 - [ ] T005 [US2] Add `worst_case` to the `price` output schema of the `role run` row (studio_roles.cpp:379); regenerate tests/resources/generated/reference/interfaces/interface-index.json
 
 ## Phase 3: Tests
 
-- [ ] T006 Add case `worst_case` to tests/cli/studio/roles/roles_check.cpp: max turns 2, 3 and 8 give 3, 4 and 9 calls with calls x 256 output tokens and the matching cost at planted prices; a session with a 500-token remaining output limit gives `covered: false`, `dimension` naming the output-token limit (MG-1319's name) and an unchanged `price.admission`; no session gives `covered: null`; the line is present in the `--json` answer and in the text answer; 0 mock requests; plants W1-W2 (`--plant W1|W2`, modes of the check only)
-- [ ] T007 Register `backlog.cap_0062.ac01_price_role_call_real_limit_dry_run` in tests/cli/studio/roles/roles.cmake next to the MG-1319 entry: `COMMAND mg_core_tests r6_studio_roles_check worst_case "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_roles_worst"`, `PASS_REGULAR_EXPRESSION "r6_studio_roles_check: OK worst_case"`, TIMEOUT 600
+- [x] T006 Add case `worst_case` to tests/cli/studio/roles/roles_check.cpp: max turns 2, 3 and 8 give 3, 4 and 9 calls with calls x 256 output tokens and the matching cost at planted prices; a session with a 500-token remaining output limit gives `covered: false`, `dimension` naming the output-token limit (MG-1319's name) and an unchanged `price.admission`; no session gives `covered: null`; the line is present in the `--json` answer and in the text answer; 0 mock requests; plants W1-W2 (`--plant W1|W2`, modes of the check only) (slot-6 145e9d7be1, 2026-12-24: backlog.cap_0062.ac01 passed, features-final.log)
+- [x] T007 Register `backlog.cap_0062.ac01_price_role_call_real_limit_dry_run` in tests/cli/studio/roles/roles.cmake next to the MG-1319 entry: `COMMAND mg_core_tests r6_studio_roles_check worst_case "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_roles_worst"`, `PASS_REGULAR_EXPRESSION "r6_studio_roles_check: OK worst_case"`, TIMEOUT 600 (slot-6 145e9d7be1, 2026-12-24: registered and run, passed)
 
 ## Dependencies
 

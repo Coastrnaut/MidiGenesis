@@ -22,7 +22,8 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
 
 ### Session 2026-12-23
 
-- Q: What happens to the notice when another song is opened in the same window? → A: That cannot happen (the lead's decision, 2026-12-23): a window belongs to one song folder; the notice names that song's choice and stays with it; opening a second folder in the same window is refused and leaves the notice as it was (FR-009, proved by the test backlog.mg_4128.fr009_one_song_per_window). The line that clears the notice when the opened song needs none is a safety line without a test (converge.md names it); for this reason planted-4128-keep, which removes that line, is not caught and is not counted among the caught plants (11 of 12). If MG-4349 or a later id lets a window change songs, the case comes back and must be tested there.
+- Q: What happens to the notice when another song is opened in the same window? → A: That cannot happen (the lead's decision, 2026-12-23): a window belongs to one song folder; the notice names that song's choice and stays with it; opening a second folder in the same window is refused and leaves the notice as it was (FR-009). If a later id lets a window change songs, the case comes back and must be tested there.
+- Q: How is FR-009 said without code details? → A: In the reader's words (reader ae11, 2026-12-23; decision 446, A3): "A window belongs to one song folder; the notice names that song's choice and stays with it; opening a second folder in the same window is refused and leaves the notice as it was." The safety line, the planted build and the count of caught plants are in plan.md.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -110,9 +111,7 @@ kind, id or address of a recorded provider.
 - **FR-007**: A damaged recorded choice MUST be named as unreadable, with its error code and the action, in all the
   places above, never with its stored text.
 - **FR-009**: A window belongs to one song folder; the notice names that song's choice and stays with it; opening a second
-  folder in the same window is refused and leaves the notice as it was. (Reworded 2026-12-23, lead decision: the earlier
-  wording, removing the notice when another song is opened, cannot happen in one window; the line that would do it
-  is a safety net without a test, see Clarifications.)
+  folder in the same window is refused and leaves the notice as it was.
 - **FR-008**: No refusal of the provider-choice readers may repeat text from a recorded kind, id or origin; notices name
   only fields of a valid reference.
 

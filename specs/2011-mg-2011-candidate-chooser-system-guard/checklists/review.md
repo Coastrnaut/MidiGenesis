@@ -10,7 +10,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item satisfie
 
 - [x] CHK001 Are all promotion paths named, with an acceptance scenario each? [Completeness, Spec §FR-001, §Clarifications, §US1 scenarios 1-3]
 - [x] CHK002 Is "rejected" defined as the current disposition (newest record wins), so reinstatement is covered? [Completeness, Spec §Key Entities, §FR-005]
-- [x] CHK003 Is the refusal's code and message specified? [Completeness, Spec §Clarifications]
+- [ ] CHK003 Is the refusal's code and message specified? [Completeness, Spec §Clarifications]
 
 ## Requirement Clarity
 
@@ -30,7 +30,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item satisfie
 ## Non-Functional and Scope
 
 - [x] CHK010 Is the studio's disabled action assigned to a named split? [Scope, Spec §Assumptions]
-- [x] CHK011 Are no-provider, no-metric and no-new-record rules stated? [Governance, Spec §Assumptions]
+- [ ] CHK011 Are no-provider, no-metric and no-new-record rules stated? [Governance, Spec §Assumptions]
 
 ## Notes
 

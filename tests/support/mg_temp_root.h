@@ -186,6 +186,11 @@ public:
         note_.close();
         const fs::path base = fs::temp_directory_path(ec);
         if (ec) return;
+        // Started by a test program through an environment allow-list that keeps TEMP, TMP and TMPDIR but not
+        // MG_TEST_TEMP_ROOT (the Claude Code runner): its folder is used too. A folder of its own below it would move
+        // the temporary folder, and with it the local socket names of Qt off Windows, away from the parent's.
+        if (note_.join(base / kNote)) return;
+        note_.close();
         owner_ = runner + " " + program;
         const std::string prefix = "mgt-" + shortHash(owner_) + "-";
         if (!keepTemp()) sweep(base, prefix);

@@ -69,3 +69,7 @@ description: "Task list for MG-3909: factory CLI arms may name a model alias"
 ## Implementation strategy
 
 MVP = US1 (alias arm sends and records the model). US2 makes it safe for batches; US3 is the advisory check.
+
+## Phase 7: Convergence
+
+- [ ] T022 Make the interface index (tests/resources/generated/reference/interfaces/interface-index.json, driver tests/mcp/governance/interface_index/interface_index.cmake) name the `factory models` command and the codes `factory.model.resolved_changed` and `cli.model_invalid`/`cli.model_swap` for alias arms, or record in the spec why batch commands and codes are outside the index; today it holds only the two new schemas, per FR-013 (partial)

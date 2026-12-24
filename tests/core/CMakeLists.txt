@@ -1875,6 +1875,15 @@ foreach(_r6 IN ITEMS tool_result_redaction loopback_bind)
 endforeach()
 add_test(NAME core.r6_tool_result_redaction COMMAND mg_core_tests r6_tool_result_redaction_check)
 set_tests_properties(core.r6_tool_result_redaction PROPERTIES PASS_REGULAR_EXPRESSION "r6_tool_result_redaction_check: OK")
+# MG-1364 (CAP-0078): AC-3 is MG-660's check under the ledger's name; AC-4 the tempo and mood words kept by brief redaction.
+add_test(NAME backlog.cap_0078.ac03_redact_cap_tool_result_sent_provider COMMAND mg_core_tests r6_tool_result_redaction_check)
+set_tests_properties(backlog.cap_0078.ac03_redact_cap_tool_result_sent_provider PROPERTIES PASS_REGULAR_EXPRESSION "r6_tool_result_redaction_check: OK")
+mg_test_program(mg_core_tests payload_guard_check ai/privacy/payload_guard_check.cpp)
+target_link_libraries(payload_guard_check PRIVATE mg_core)
+mg_apply_flags(payload_guard_check)
+add_test(NAME backlog.cap_0078.ac04_redact_personal_term_brief_keeping_i COMMAND mg_core_tests payload_guard_check brief)
+set_tests_properties(backlog.cap_0078.ac04_redact_personal_term_brief_keeping_i PROPERTIES
+                     PASS_REGULAR_EXPRESSION "payload_guard_check: OK \\(brief\\)" TIMEOUT 300)
 add_test(NAME core.r6_loopback_bind_check COMMAND mg_core_tests r6_loopback_bind_check)
 set_tests_properties(core.r6_loopback_bind_check PROPERTIES PASS_REGULAR_EXPRESSION "r6_loopback_bind_check: OK")
 
@@ -2457,6 +2466,11 @@ add_test(NAME core.api_verb_route COMMAND mg_core_tests api_verb_route_check all
 set(MG_API_VERB_ROUTE_TEMP "${CMAKE_CURRENT_BINARY_DIR}/api_verb_route_temp")
 file(MAKE_DIRECTORY "${MG_API_VERB_ROUTE_TEMP}")
 set_tests_properties(core.api_verb_route PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK" TIMEOUT 300
+                     ENVIRONMENT "TEMP=${MG_API_VERB_ROUTE_TEMP};TMP=${MG_API_VERB_ROUTE_TEMP};TMPDIR=${MG_API_VERB_ROUTE_TEMP}")
+# MG-1364 (CAP-0078 AC-1): an uncertain call is resent only with its saved key, only while open, only once.
+add_test(NAME backlog.cap_0078.ac01_allow_keyed_resend_only_idempotency COMMAND mg_core_tests api_verb_route_check keyed_resend)
+set_tests_properties(backlog.cap_0078.ac01_allow_keyed_resend_only_idempotency PROPERTIES
+                     PASS_REGULAR_EXPRESSION "api_verb_route_check: OK \\(keyed_resend\\)" TIMEOUT 300
                      ENVIRONMENT "TEMP=${MG_API_VERB_ROUTE_TEMP};TMP=${MG_API_VERB_ROUTE_TEMP};TMPDIR=${MG_API_VERB_ROUTE_TEMP}")
 # MG-3449: the send rights rule (material of a request, the check before any send, the record line, a failed write
 # refused). Qt-free, no provider; its own work folder in the build tree.
@@ -3202,3 +3216,27 @@ add_test(NAME backlog.cap_0417.ac01_guard_album_bible_one_repair_turn COMMAND mg
          "${CMAKE_CURRENT_BINARY_DIR}/backlog_cap_0417_ac01")
 set_tests_properties(backlog.cap_0417.ac01_guard_album_bible_one_repair_turn PROPERTIES
                      PASS_REGULAR_EXPRESSION "album_g147_check: OK bibleguard" TIMEOUT 600)
+# MG-1643 AC-4 (helper block mg1643-ac04): a region replacement reports each new note it drops for a same-pitch overlap
+# with a kept note (MG-159 fixture, Qt-free, every preset).
+mg_test_program(mg_core_tests replace_region_dropped_check "${PROJECT_SOURCE_DIR}/tests/core_standalone/replace_region_dropped_check.cpp")
+target_link_libraries(replace_region_dropped_check PRIVATE mg_core)
+mg_apply_flags(replace_region_dropped_check)
+add_test(NAME backlog.cap_0231.ac04_replace_region_reports_dropped COMMAND mg_core_tests replace_region_dropped_check "${MG_FIXTURE_DIR}")
+set_tests_properties(backlog.cap_0231.ac04_replace_region_reports_dropped PROPERTIES
+                     PASS_REGULAR_EXPRESSION "replace_region_dropped_check: OK" TIMEOUT 300)
+
+# MG-1789: studio branch diff --notes lists exactly the changed notes between two revisions and a note F1 per bar
+# (Qt-free; in-memory workspaces; specs/1789-*).
+mg_test_program(mg_core_tests revision_note_diff_check cli/studio/branch/revision_note_diff_check.cpp)
+target_link_libraries(revision_note_diff_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(revision_note_diff_check)
+add_test(NAME backlog.cap_0301.ac02_revision_note_diff_exact COMMAND mg_core_tests revision_note_diff_check)
+set_tests_properties(backlog.cap_0301.ac02_revision_note_diff_exact PROPERTIES PASS_REGULAR_EXPRESSION "revision_note_diff_check: OK" TIMEOUT 300)
+# MG-1642 AC-5 (helper block mg1642-ac05): name a version, list branches and compare two versions chosen by id or name;
+# the comparison reports exactly those two fingerprints (core and `studio branch diff`), unknown ids refused, no fallback.
+mg_test_program(mg_core_tests compare_by_id_check "${PROJECT_SOURCE_DIR}/tests/core_standalone/compare_by_id_check.cpp")
+target_link_libraries(compare_by_id_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(compare_by_id_check)
+add_test(NAME backlog.cap_0230.ac05_compare_two_versions_by_id COMMAND mg_core_tests compare_by_id_check)
+set_tests_properties(backlog.cap_0230.ac05_compare_two_versions_by_id PROPERTIES
+                     PASS_REGULAR_EXPRESSION "compare_by_id_check: OK" TIMEOUT 300)

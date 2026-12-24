@@ -38,3 +38,7 @@ T001-T005 first (T004, T005 parallel), then T006-T009 (T007, T008, T009 parallel
 ## Implementation strategy
 
 Single story; MVP is the whole feature (about 2.5 h).
+
+## Phase 5: Convergence
+
+- [ ] T013 Add a gated (tier_gate) CLI test that runs `midigenesis mgl inspect` on the cue fixture and checks each section's start_seconds/end_seconds and the `cue` object, and that a plan without CUE has neither, per FR-004 (partial)

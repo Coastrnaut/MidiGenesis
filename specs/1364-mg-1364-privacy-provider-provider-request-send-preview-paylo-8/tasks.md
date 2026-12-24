@@ -28,10 +28,10 @@ Test names (ledger): `backlog.cap_0078.ac01_allow_keyed_resend_only_idempotency`
 
 ## Phase 3: User Story 1 - keyed resend (P1) [split MG-1364a]
 
-- [ ] T003 [US1] Add mode `keyed_resend` to `tests/ai/budget/api_verb_route_check.cpp`: an open line with key -> resend sends 1 request and writes `resend` + new open line with `resend_of`; same key again -> `route.api.resend_used`, 0 sends; no key -> `route.api.resend_no_key`; closed call -> `route.api.resend_not_uncertain`; old open line without `resend_key` -> `route.api.resend_no_key`; resend without consent -> the existing consent refusal; PF-1.
-- [ ] T004 [US1] In `src/ai/api_verb_route.cpp` write `resend_key` ("32 lower-case hex, optional") on the open line before the send; record `resend_of` when set.
-- [ ] T005 [US1] Add `ApiVerbRoute::resend` (`include/midigenesis/ai/api_verb_route.h`, `src/ai/api_verb_route.cpp`): check via `openCalls`, refuse per contract, append the `resend` line durably (`platform::appendDurable`) before calling the existing send path, which applies consent, cap and reservation.
-- [ ] T006 [US1] Register `backlog.cap_0078.ac01_allow_keyed_resend_only_idempotency` (`mg_core_tests api_verb_route_check keyed_resend`) in `tests/core/CMakeLists.txt` next to `core.api_verb_route`.
+- [x] T003 [US1] Add mode `keyed_resend` to `tests/ai/budget/api_verb_route_check.cpp`: an open line with key -> resend sends 1 request and writes `resend` + new open line with `resend_of`; same key again -> `route.api.resend_used`, 0 sends; no key -> `route.api.resend_no_key`; closed call -> `route.api.resend_not_uncertain`; old open line without `resend_key` -> `route.api.resend_no_key`; resend without consent -> the existing consent refusal; PF-1. (slot-6 145e9d7be1, 2026-12-24: backlog.cap_0078.ac01 passed after a test fix; plant PF1 red)
+- [x] T004 [US1] In `src/ai/api_verb_route.cpp` write `resend_key` ("32 lower-case hex, optional") on the open line before the send; record `resend_of` when set. (slot-6 145e9d7be1, 2026-12-24: built; backlog.cap_0078.ac01 and core.api_verb_route passed)
+- [x] T005 [US1] Add `ApiVerbRoute::resend` (`include/midigenesis/ai/api_verb_route.h`, `src/ai/api_verb_route.cpp`): check via `openCalls`, refuse per contract, append the `resend` line durably (`platform::appendDurable`) before calling the existing send path, which applies consent, cap and reservation. (slot-6 145e9d7be1, 2026-12-24: built; backlog.cap_0078.ac01 passed; plant PF1 red; resend takes the song content too)
+- [x] T006 [US1] Register `backlog.cap_0078.ac01_allow_keyed_resend_only_idempotency` (`mg_core_tests api_verb_route_check keyed_resend`) in `tests/core/CMakeLists.txt` next to `core.api_verb_route`. (slot-6 145e9d7be1, 2026-12-24: registered and run, passed)
 
 ## Phase 4: User Story 2 - payload audit, tool results, loopback (P1) [split MG-1364b]
 
@@ -41,10 +41,10 @@ Test names (ledger): `backlog.cap_0078.ac01_allow_keyed_resend_only_idempotency`
 
 ## Phase 5: User Story 3 - brief words, account, relay (P2) [split MG-1364c]
 
-- [ ] T010 [US3] Create `include/midigenesis/ai/intent_words.h` and `src/ai/consent/intent_words.cpp` (fixed list; `intentConflicts`); add `intentConflicts` to `RedactionReport` in `include/midigenesis/ai/privacy.h` ("excluded from total()") and fill it in `redactText`.
-- [ ] T011 [US3] Add mode `brief` to `tests/ai/privacy/payload_guard_check.cpp`: the planted brief keeps every tempo and mood word and loses "Maria" and "Leeds"; PF-4 gives intentConflicts 1.
+- [x] T010 [US3] Create `include/midigenesis/ai/intent_words.h` and `src/ai/consent/intent_words.cpp` (fixed list; `intentConflicts`); add `intentConflicts` to `RedactionReport` in `include/midigenesis/ai/privacy.h` ("excluded from total()") and fill it in `redactText`. (slot-6 145e9d7be1, 2026-12-24: built; backlog.cap_0078.ac04 passed; plant PF4 red)
+- [x] T011 [US3] Add mode `brief` to `tests/ai/privacy/payload_guard_check.cpp`: the planted brief keeps every tempo and mood word and loses "Maria" and "Leeds"; PF-4 gives intentConflicts 1. (slot-6 145e9d7be1, 2026-12-24: backlog.cap_0078.ac04 passed; plant PF4 red)
 - [ ] T012 [US3] Add a case to `tests/core_standalone/failover_policy_check.cpp`: 429, 402, 529, 500 with `keyFileAccountActive` true give `accountSwitchAllowed` false; 401/403 give KeyFailover; PF-5.
-- [ ] T013 [US3] Register `backlog.cap_0078.ac04_redact_personal_term_brief_keeping_i`, `backlog.cap_0078.ac05_refuse_alternate_account_provider_fa` (`tests/core/CMakeLists.txt`, `tests/workspace/CMakeLists.txt`) and `backlog.cap_0078.ac06_refuse_relaying_host_side_channel` as a second name for `mg_qt_tests test_redirect_allowlist` in `tests/qt/CMakeLists.txt` with the same ENVIRONMENT as lines 681-683.
+- [x] T013 [US3] Register `backlog.cap_0078.ac04_redact_personal_term_brief_keeping_i`, `backlog.cap_0078.ac05_refuse_alternate_account_provider_fa` (`tests/core/CMakeLists.txt`, `tests/workspace/CMakeLists.txt`) and `backlog.cap_0078.ac06_refuse_relaying_host_side_channel` as a second name for `mg_qt_tests test_redirect_allowlist` in `tests/qt/CMakeLists.txt` with the same ENVIRONMENT as lines 681-683. (slot-6 145e9d7be1, 2026-12-24: ac04, ac05 and ac06 registered and run, passed; ac04 in tests/core/CMakeLists.txt)
 
 ## Phase 6: Polish
 

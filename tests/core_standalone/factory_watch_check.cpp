@@ -108,6 +108,9 @@ MG_TEST_MAIN(factory_watch_check) {
         Json rec = readJson(d / "cells" / "002" / "attempt-1" / "record.json");
         rec["state"] = Json("sending");
         writeJson(d / "cells" / "002" / "attempt-1" / "record.json", rec);
+        // A runner that dies mid-send has no reply yet, so it has no reply receipt either (MG-1373 writes the receipt only
+        // after a valid reply); the completed first run left one, which recovery would rightly adopt as a saved reply.
+        fs::remove(d / "cells" / "002" / "attempt-1" / "reply-receipt.json");
         writeJson(d / "runner.lock", Json(JsonObject{{"pid", Json(999999)}, {"start_time", Json("x")}, {"host", Json("test-host")},
                                                      {"started_at", Json(t0)}, {"heartbeat_at", Json(t0)}}));
         RunOptions again;

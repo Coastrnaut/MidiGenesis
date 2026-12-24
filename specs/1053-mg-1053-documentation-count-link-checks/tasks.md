@@ -63,3 +63,8 @@ T015 (CMake script) can be written beside T011-T012; all checks share one source
 ## Strategy
 
 MVP = US1-US3 (the count itself); then links, spec absence, native independence.
+
+## Phase 10: Convergence
+
+- [ ] T020 Register a gate-scope test that runs the docs-count planted cases (`governance.r8_docs_count_selftest`, `mg_repo_check docs-count --self-test`) so FR-001..FR-009 and SC-001..SC-003, SC-005 are proven in the gate, not only in the `full` helper shards per FR-010 / SC-006 (missing)
+- [ ] T021 Register `governance.r8_docs_spec_absence_fixture` for tests/governance/repo_structure/docs_spec_absence.cmake, or record its move to MG-1099 per amendment 001, and reconcile tests/governance/dispositions.json and tests/repo_check/parity/r8-g12.json with what is registered per FR-007 / SC-004 (partial)

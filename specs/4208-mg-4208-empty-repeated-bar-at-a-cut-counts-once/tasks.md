@@ -50,3 +50,9 @@ T002..T005 are one file and run in order; T008 may be written beside T006/T007.
 ## Implementation strategy
 
 MVP is US1 (T002..T008); US2 proves it does no harm. Writing only now: T009..T013 wait for the build.
+
+## Phase 5: Convergence
+
+- [ ] T014 Add held cases to tests/core_standalone/factory_run_check.cpp where the first of two equal `BAR` lines at the seam has an overlay or setting line under it (`SWELL`, `CC`) and no note line: held with "repeats a bar or goes back" per FR-003 (partial)
+- [ ] T015 Compare the damage table of core.factory_seam_damage (tests/core_standalone/factory_seam_damage_check.cpp kExpected) row by row with MG-4182's table and make the test fail when any "wrong" count is above MG-4182's (today it pins this rule's own counts only) per FR-006, SC-003 (partial)
+- [ ] T016 Run the replay of w2063:001 and of the 87 continued songs of 2026-12-22 plus w391:001 and w740:001 outside the repository (T012) and record the counts and the MIDI comparison with research's file per SC-001, SC-002 (missing)

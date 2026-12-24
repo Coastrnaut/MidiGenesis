@@ -150,6 +150,27 @@ std::optional<RevisionId> RevisionGraph::nearestCommonAncestor(const RevisionId&
     return best;
 }
 
+std::vector<RevisionId> RevisionGraph::mergeBases(const RevisionId& a, const RevisionId& b) const {
+    if (!nodes_.count(a) || !nodes_.count(b)) return {};
+    const auto left = ancestorsOf(nodes_, a);
+    const auto right = ancestorsOf(nodes_, b);
+    std::vector<RevisionId> common;
+    for (const auto& id : left)
+        if (right.count(id)) common.push_back(id);
+    // A common ancestor reachable from another (different) common ancestor is not a candidate base.
+    std::set<RevisionId> dominated;
+    for (const auto& c : common) {
+        auto below = ancestorsOf(nodes_, c);
+        below.erase(c);
+        for (const auto& d : below) dominated.insert(d);
+    }
+    std::vector<RevisionId> out;
+    for (const auto& c : common)
+        if (!dominated.count(c)) out.push_back(c);
+    std::sort(out.begin(), out.end(), [&](const RevisionId& x, const RevisionId& y) { return nodes_.at(x).sequence < nodes_.at(y).sequence; });
+    return out;
+}
+
 GraphReport RevisionGraph::check() const {
     GraphReport rep;
     rep.nodes = nodes_.size();

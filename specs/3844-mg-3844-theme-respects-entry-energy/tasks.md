@@ -45,3 +45,7 @@ MVP: T002, T003, T004, T005. Then listing, package fallback, goldens.
 - [X] T012 Run the check's new-songs-only block (request stored without `themeEntryEnergy` regenerates the old notes; a new request is stored with the key and regenerates the new notes; a package written before MG-3844 reproduces with no fallback) in tests/core_standalone/theme_entry_energy_check.cpp per FR-004, SC-003 (partial)
 - [X] T013 Re-run the golden areas and re-record only what the stored-request change leaves changed (stored requests and manifests now carry `themeEntryEnergy: true`; songs replayed from stored requests go back to the old notes), each with old and new hash in converge.md per FR-005, SC-004 (partial)
 - [X] T014 Replace the reproduce-fallback wording in converge.md with the new-songs-only design per FR-004 (contradicts)
+
+## Phase 8: Convergence
+
+- [ ] T015 List in converge.md, with old and new hash, every golden and pin changed by the MG-3844 commits after the gate-2 join (census files, library_v7, journeys and compose_route_check, rhythm guide and MusicXML song pins, the composite report pin now held by the earlier rule plus its own new-rule pin) and correct the composite-report line, per FR-005 and SC-004 (partial)

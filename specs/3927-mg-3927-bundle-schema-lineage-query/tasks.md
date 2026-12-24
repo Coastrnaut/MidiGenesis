@@ -19,3 +19,7 @@
 ## Dependencies
 
 T001-T003 are in the WIP commit; T004 needs them; T005 needs T004; T006 needs T005. Code tasks are ticked only after T005 passes.
+
+## Phase 3: Convergence
+
+- [ ] T007 Bring `evidence.bundle_schema_shapes` into the gate's product run (drop the `full` label or add an equivalent product-guard test) so FR-001..FR-005 and SC-001..SC-003 have a passed gate test, per FR-005 (partial)

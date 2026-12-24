@@ -87,3 +87,7 @@ the branch, one commit per step.
 - [ ] T022 Repair in tests/tools/cli_bridge/cli_tool_loop.cpp: no bridge service once the program has ended (parent-enforced limit); TurnLimit::claim matches a call to an unclaimed bridge tool use of the same name without a result
 - [ ] T023 The five test targets green after the repair; log mg4433-ss-green.log
 - [ ] T024 One planted fault per repair, kept as a patch outside the repository, each taking its repair out again (mg4433-plants/ss1-serve-after-the-program-ended.patch, ss2-any-tool-use-lets-a-call-through.patch); each makes its test red in the warm integ/gate-2 tree (this replaces T021's red run); logs mg4433-ss-plant-1.log and mg4433-ss-plant-2.log
+
+## Phase 9: Convergence
+
+- [ ] T025 Test in tests/qt/test_cli_tool_loop.cpp: with the runner keeping the limit (`ro.listsMaxTurns = false`) and `MG_FAKE_CLAUDE_CALL_FIRST` longer than a short wall-clock limit, a held call never runs (`toolCallsExecuted == 0`) and the record says `stop` `timeout` with `cli.timeout` (tests/tools/cli_bridge/cli_tool_loop.cpp:285, :420-422), per FR-004 (partial)

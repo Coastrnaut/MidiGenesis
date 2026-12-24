@@ -56,3 +56,9 @@ description: "Task list for MG-3026 Reroll preview over CLI and MCP"
 ## Implementation strategy
 
 MVP = Phases 1-3. Phase 4 is the fixture line. No split (about 3 h).
+
+## Phase 6: Convergence
+
+- [ ] T012 Implement checkRerollArgs and the read-only `generator.preview` tool (reply mg.reroll.preview/1: active parameters with origin, per-family counts, region-wide left-out counts, totals, pad_bass_repairs; apply's refusal codes) in src/mcp/tools/generator_tools.cpp per FR-001..FR-006 (missing)
+- [ ] T013 Register generator.preview as score.read / ReadOnly and classify it dry_run in src/mcp/write_class.cpp, and add its one line to tests/fixtures/mcp/interop/tools.catalog.txt per FR-007, FR-008 (missing)
+- [ ] T014 Write tests/core_standalone/reroll_preview_check.cpp and register backlog.cap_3026.ac01_preview_lists_parameters_and_families (tier_gate) per FR-009, SC-001..SC-004 (missing)

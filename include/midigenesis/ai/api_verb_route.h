@@ -112,6 +112,14 @@ public:
     // One attempt; blocking; may run off the GUI thread. Every refusal sends nothing (providerCalled false).
     // MG-4338: `content` is what the text holds of a song; a private mark refuses it (private.*) before consent, cost and record.
     SendOutcome send(const std::string& projectId, const std::string& text, const SongContent& content);
+    // MG-1364: the person's resend of an uncertain call. Every open line carries a `resend_key` (32 lower-case hex) written
+    // before its send. A resend is allowed only for a call of this song whose record is still open (uncertain), only with
+    // that key and only once per key: route.api.resend_not_uncertain (no such open call, or it closed),
+    // route.api.resend_no_key (no key given, a different key, or an old open line without one), route.api.resend_used (a
+    // resend of that call was already recorded). It passes the same checks, consent and reservation as send(), appends a
+    // durable `resend` line before its own open line (which names `resend_of`) and is a new call. Every refusal sends nothing.
+    SendOutcome resend(const std::string& projectId, const std::string& callId, const std::string& resendKey,
+                       const std::string& text, const SongContent& content);
     void cancel();
     // MG-4105: the studio may not use this route session any more (Offline, for example). A running send is cancelled and every
     // later send is refused route.api.retired with nothing sent; final for this object.
@@ -134,6 +142,11 @@ private:
     ApiVerbRoute(std::shared_ptr<ModelProvider> p, Options o) : provider_(std::move(p)), o_(std::move(o)) {}
     std::filesystem::path projectDir(const std::string& projectId) const;
     std::int64_t nextCallNumber() const;
+    struct Resend {
+        std::string callId;
+        std::string key;
+    };
+    SendOutcome sendImpl(const std::string& projectId, const std::string& text, const SongContent& content, const Resend* resend);
 
     std::shared_ptr<ModelProvider> provider_;
     Options o_;

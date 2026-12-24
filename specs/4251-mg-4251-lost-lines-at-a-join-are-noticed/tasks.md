@@ -48,7 +48,7 @@ A task is ticked only when a test result or a named record shows it.
 
 **Goal**: guide and texts promise nothing. **Independent test**: read the guide; search the texts for "complete".
 
-- [ ] T014 [US3] Describe the checks, the setting and what they can't see, with examples, in docs/cli/README.md (FR-013)
+- [X] T014 [US3] Describe the checks, the setting and what they can't see, with examples, in docs/cli/README.md (FR-013) (reader tick00, 2026-12-24: docs/cli/README.md:1115-1131)
 - [x] T015 [US3] Test that a song without signs is described with "no sign of a lost line was found" and that no text about a joined song says "complete", in
   tests/core_standalone/factory_run_check.cpp
 
@@ -59,7 +59,7 @@ A task is ticked only when a test result or a named record shows it.
 - [x] T024 [US2] Planted fault in src/ai/factory/factory_run.cpp: every sign holds although the plan names no check; core.factory_run must fail with the cases "setting none"
   (FR-009, FR-015)
 - [x] T017 Run core.factory_run, core.factory_seam_damage, core.factory_interleave, cli.factory_from_cell and cli.factory_cli_route on the final commit
-- [ ] T018 Run the product guards (`ctest --preset agent-ninja-product`), or name the gate run that did
+- [X] T018 Run the product guards (`ctest --preset agent-ninja-product`), or name the gate run that did (reader tick00, 2026-12-24: gate 2, MG-1807 run 20261224T082002Z, .autonomy/evidence/MG-1807/20261224T082002Z/test-product.log, 100% passed)
 - [ ] T019 Research repeats its test with the finished build (SC-006, AC-5). Outside the repository; stays open until research has reported. Until then no check
   holds by default (FR-015)
 

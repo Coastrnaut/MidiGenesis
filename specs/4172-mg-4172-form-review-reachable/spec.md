@@ -35,6 +35,12 @@ Autonomous run: documented reversible defaults, not owner approvals.
   the song's plain names (MG-3551) and MCP projects carry no intent constraints, while the command reviews the song
   version with its own constraints (plan step, research R2).
 
+### Session 2026-12-23
+
+- Q: What may a review of a song with no sections leave behind (independent reader aa4d)? → A: It reports
+  `orch.form.no_sections` as the review does and changes no existing file of the song folder (SC-003; the two SQLite
+  helper files SC-003 allows may appear).
+
 ## Ownership decision (AC-1)
 
 Read on 2026-12-22 (the ledger, `src/cli/studio`, `src/mcp/tools`, `specs/`):
@@ -75,7 +81,7 @@ and compare its output with the library's review of the same song version.
 2. **Given** the same song, **When** the output is compared with the library's review of the same song version,
    **Then** they are equal field by field (AC-3).
 3. **Given** a song with no sections, **When** the command runs, **Then** it reports `orch.form.no_sections` as the
-   review does and writes nothing.
+   review does and changes no existing file of the song folder (SC-003).
 
 ---
 

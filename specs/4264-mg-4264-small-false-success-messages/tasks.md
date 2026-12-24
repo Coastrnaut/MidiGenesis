@@ -75,3 +75,7 @@ Story 1 and story 2 are about lost music, so they come first. Each story can be 
 
 - [X] T021 A part of a score that is there but has no bar is named like one that is not there: `findPartsWithoutMusic` in src/export/musicxml_import.cpp; test: the score `hollow` in tests/cli/small_messages.cmake. Written, not yet built or run; per FR-006 (partial) **Result**: gate 1 on 336579c95f, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T204027Z/test-release.log: cli.small_messages #3212 (part 5, score "hollow") passed (reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv))
 - [ ] T022 The planted fault planted-4264-part-without-bar.patch makes `cli.small_messages` fail at `score-check, hollow`, per FR-006 (partial)
+
+## Phase 11: Convergence
+
+- [ ] T023 Add a registered docs place check that docs/cli/README.md names `chart.import.tracks_left_out`, `import.tracks_left_out`, `arrangement.role_missing`, `part_missing` and `unused_words`, and docs/mgl/README.md the plan-file sentence of `mgl fill`, per FR-009 (partial)

@@ -94,3 +94,7 @@ to T018.
 
 User Stories 1 and 2 belong together: without the refusal, the higher limit only moves the fault. They are the smallest part
 that may be delivered. User Stories 3 and 4 follow on the same branch.
+
+## Phase 8: Convergence
+
+- [ ] T035 Make the program help of `studio critique s5a` name the plan limit in bytes (48,000 bytes), as the refusal and docs/cli/README.md do, in src/cli/studio/studio_critique_s5a.cpp, with a check of the sentence, per FR-016 (partial)

@@ -1,4 +1,38 @@
-# Converge: MG-1564
+# Outside converge: MG-1564
+
+- Date: 2026-12-24
+- Commit: fc642405e1 (read in the code copy at main f6810460c9; no src/ or tests/ change since)
+- Batch: batch-01
+- Outcome: gaps (1)
+
+Entry (studio window): main window piano roll area (mainwindow.cpp:525 `pianoRollArea`) -> the roll's More menu
+(roll_resize_bar.cpp:139 "Keep the first drag direction", :142 "List voice-leading findings") -> LayeredRollWidget
+(pianoroll_raster.cpp:1265 `setKeepDragDirection`, :1855 `listVoiceFindings`, :237/:1139 finding row activated ->
+:1918 `selectFinding`; cursor keys -> select.cpp:100-106 `cursorOrder`/`stepCursor`; status :960) -> core gesture.cpp:236-246.
+All tests below are tier_gate and Passed in gate 2.
+
+| Item | (a) caller from entry point | (b) gate test | (c) promise texts; checked? | Gap |
+|---|---|---|---|---|
+| AC-1/AC-2 (merged into CAP-0192) | — | backlog.cap_0192.ac03_roll_uses_system_contrast_palette | — | no |
+| FR-001 initial-axis option, 6 px | roll_resize_bar.cpp:139 -> pianoroll_raster.cpp:1265 -> gesture.cpp:241-244 | backlog.cap_0197.ac03_drag_keeps_initial_axis (test_mg1564_axis_drag); core.pianoroll_mg1564 | "Keep the first drag direction"; the GUI test finds the action by its object name, not text | no |
+| FR-002 locked notes are read-only cursor stops | cursor keys -> select.cpp:100-106 -> pianoroll_raster.cpp:960 | backlog.cap_0197.ac04_keyboard_reaches_dense_notes (test_mg1564_dense_keyboard); core.pianoroll_mg1564 | "(locked, read only)" in status and accessible text; checked (test_mg1564_dense_keyboard.cpp:57-58) | no |
+| FR-003 open a finding: active track, bar shown, notes selected | finding row -> pianoroll_raster.cpp:1918 `selectFinding` | backlog.cap_0197.ac05_open_finding_in_roll (test_mg1564_open_finding) | — | no |
+| FR-004 each AC has a user-path test and a planted fault | the three GUI tests above | registered and Passed | — | **yes**: the planted-fault patches are outside the repository and no run of them is on record (T012 open) |
+| FR-005 guide names option, stops, finding | docs/guides/professional.md:69-70, 809, 813-815 | none (doc text; read) | the guide's wording; no docs test | no (by reading) |
+| FR-006 list voice-leading findings between tracks shown | roll_resize_bar.cpp:142 -> pianoroll_raster.cpp:1855 | backlog.cap_0197.ac05_open_finding_in_roll | "List voice-leading findings"; by object name | no |
+| SC-001 three tests pass, three plants caught | as above | three backlog.cap_0197.* Passed | — | gap counted under FR-004 |
+| SC-002 existing selection, drag, findings tests pass | — | core.pianoroll_selection, core.pianoroll_tools.*, test_layered_roll_interact, test_layered_roll_accessibility, all Passed | changed cursor order named in the author's table below | no |
+| SC-003 guide wording | professional.md as FR-005 | none (read) | — | no (by reading) |
+
+Gaps:
+1. FR-004/SC-001: planted faults (planted-1564-axis-from-whole-path, -locked-skipped, -open-without-scroll) were never
+   applied and run on record. Existing open task T012 covers it; no Convergence phase appended.
+
+Record note: every task box T001-T014 is still `[ ]` although the code and tests are in and passed in gate 2.
+
+## Earlier converge (author's, kept)
+
+### Converge: MG-1564
 
 From reading, 2026-12-23. The code and tests passed the compiler's syntax check only. Nothing is built or run, so every task and
 checklist box is open and no row below counts as passed.

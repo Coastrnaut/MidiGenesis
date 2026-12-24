@@ -210,7 +210,7 @@ private slots:
         // The replace question. Every existing file is first given other bytes ("kept: <name>"), so a replace shows: an
         // export would write the song's bytes over them. End of input, a plain Enter, "n" and "no" must keep every marked
         // file byte for byte (the default is no); "y" must replace them with the export's bytes. Planted fault
-        // `replace-default-yes` (MG_PLANT_1528 flips the default in src/cli/main.cpp, temporary patch only): Enter and end
+        // `replace-default-yes` (the MG-1528 plant flips the default in src/cli/main.cpp, a scratch patch): Enter and end
         // of input then overwrite the marked files, and this check fails.
         QMap<QString, QByteArray> marked;
         for (auto it = before.begin(); it != before.end(); ++it) {

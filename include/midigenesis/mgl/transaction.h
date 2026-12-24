@@ -94,6 +94,19 @@ struct ScoreDiff {
 
 ScoreDiff diffProjects(const Project& before, const Project& after);
 
+// MG-1643 (AC-4): a new note a region replacement did not place because it overlaps a kept note of the same pitch on
+// that track (MIDI cannot hold both). bar and beat are 1-based, as the person reads them (beat = the meter's
+// denominator note value at that bar). Contract: specs/1643-mg-1643-song-workspace-musician-present-part-2-of-2.
+inline constexpr std::string_view kDroppedOverlapReason = "overlaps a kept note of the same pitch";
+struct DroppedNote {
+    std::string track;
+    int bar = 0;
+    int beat = 0;
+    int pitch = 0;
+    std::string reason;
+    bool operator==(const DroppedNote&) const = default;
+};
+
 struct TxReceipt {
     bool ok = false;
     std::vector<Diagnostic> diagnostics;  // errors carry the failing operation path "/ops/<i>"
@@ -102,6 +115,9 @@ struct TxReceipt {
     std::optional<Project> undo;  // snapshot of the project before the transaction
     std::vector<gen::PadBassRepair> padBassRepairs;  // MG-1544: what the guard repaired in the regenerated bars
     std::vector<gen::EngineSwap> engineSwaps;        // MG-4274: regenerated bars that another engine wrote, or that are silent
+    // MG-1643: every new note a region replacement dropped for a same-pitch overlap, in operation order; empty in dry
+    // runs and when the transaction fails. Not stored with the song; the music is unchanged by it.
+    std::vector<DroppedNote> droppedOverlaps;
 };
 
 // All-or-nothing: on any error `p` is unchanged.

@@ -172,7 +172,7 @@ private slots:
         QVERIFY(s->showTopTab(shell::TopTab::Panels));
         settle();
         QTreeWidget* tree = s->panelsTab()->tree();
-        for (const QString id : {QStringLiteral("dock:dockBoundaryCadences"), QStringLiteral("dock:dockPunchJoins")}) {
+        for (const auto& id : {QStringLiteral("dock:dockBoundaryCadences"), QStringLiteral("dock:dockPunchJoins")}) {
             QTreeWidgetItem* row = treeItem(tree, id);
             QVERIFY2(row, qPrintable(id));
             tree->setFocus();

@@ -1,0 +1,7 @@
+request_id	lane	bound_version	e_micro_usd	input	cache_read	cache_write_5m	cache_write_1h	output	size_tier	service_tier	priority_tier	batch_tier	fees
+a1	lane-a	v1	50000	1000	0	0	0	200	standard	standard	none	none	none
+a2	lane-a	v1	50000	100	4000	1000	0	100	standard	standard	none	none	none
+b1	lane-b	v1	50000	2000	0	0	0	1000	standard	standard	none	batch	none
+b2	lane-b	v1	40000	-	-	-	-	-	-	-	-	-	-
+c1	lane-c	v1	50000	333	0	0	0	7	standard	standard	none	none	web_search:1
+c2	lane-c	v1	30000	-	-	-	-	-	-	-	-	-	-

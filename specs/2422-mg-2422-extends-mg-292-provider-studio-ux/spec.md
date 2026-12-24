@@ -37,6 +37,17 @@ confirm in the provider studio that the studio is offline and nothing is contact
 offline, listen, save and export a MIDI file. Today the information-architecture catalogue gives the provider studio's
 way in as "Click the connection status in the header", which is not a keyboard path.
 
+### Session 2026-12-23
+
+Repairs of the independent checklist reader (reader ae11, 2026-12-23; decision 446, A3), no questions asked.
+
+- Q: What does this feature's own test cover of User Story 1? → A: The journey table checked against the catalogue;
+  replaying the keys in the live window and scenario 4 belong to the window-walk split.
+- Q: Which scenario checks FR-009 (the start screen switched off)? → A: User Story 1 scenario 5: 7 steps, starting at the
+  provider studio, and the check passes.
+- Q: What does SC-002 count here? → A: At most 16 key actions and 0 of 8 steps naming an AI, provider-connect or consent
+  command; contacts and prompts are counted by the window-walk split.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A keyboard and screen-reader user completes the offline journey (Priority: P1)
@@ -48,9 +59,8 @@ because nothing leaves the computer.
 
 **Why this priority**: AC-1; the offline route is the default and must be usable by everyone.
 
-**Independent Test**: the journey table is checked against the studio's catalogue of commands and keys: every step has
-a key sequence, a spoken name and an announcement; replaying the table's key sequences in a planted session reaches
-"exported" with zero network activity.
+**Independent Test** (this feature): the journey table is checked against the catalogue; replaying the keys in the live
+window and US1 scenario 4 are tested by the window-walk split.
 
 **Acceptance Scenarios**:
 
@@ -62,6 +72,8 @@ a key sequence, a spoken name and an announcement; replaying the table's key seq
    keyboard, **Then** each step's control has a spoken name and each finished step is announced in words.
 4. **Given** the whole journey, **When** it ends, **Then** no transport attempt, host lookup or network object was made
    and no consent prompt was shown.
+5. **Given** "don't show again" is stored, **When** the journey is checked, **Then** it has 7 steps, starts at the provider
+   studio and passes.
 
 ---
 
@@ -132,9 +144,8 @@ access key equal to Alt+F) are each rejected with the step and the reason.
 ### Measurable Outcomes
 
 - **SC-001**: All 8 journey steps have a keyboard path, a spoken name and an announcement (8/8).
-- **SC-002**: The journey takes at most 16 key actions and makes 0 network contacts and 0 consent prompts. (Here the
-  table check shows that no step names an AI, provider or consent command; counting contacts and prompts in the live
-  window is the window walk of the GUI split, Assumptions.)
+- **SC-002**: The journey takes at most 16 key actions and 0 of its 8 steps name an AI, provider-connect or consent command;
+  contacts and prompts are counted by the window-walk split.
 - **SC-003**: Each of the 4 planted broken journeys fails with its own code and names its step (4/4).
 - **SC-004**: The check fails on the MG-292 passed-state catalogue (provider studio reachable by click only).
 

@@ -32,7 +32,7 @@
 ## Phase 5: Polish
 
 - [X] T008 Re-read FR-001..FR-005 against src/gui/revision_request_panel.cpp; confirm tests/gui/test_revision_request_panel.cpp needs no change (its sends follow a preview refresh with the same fields) (SC-004)
-- [ ] T009 Combined build of MG-3940..3946 (fresh configure for the new test, build token, `-j 5`, targets per quickstart.md) and offscreen run of `test_role_model_change_panel` and `test_revision_request_panel` through the test token with `--timeout 900`
+- [X] T009 Combined build of MG-3940..3946 (fresh configure for the new test, build token, `-j 5`, targets per quickstart.md) and offscreen run of `test_role_model_change_panel` and `test_revision_request_panel` through the test token with `--timeout 900` (2026-12-24, slot-2b at e184ec5595, fresh configure: both passed, C:/GIT/MidiGenesis-tmp/group-logs/g3/test-green-1.log; planted-3945-gate-open turns test_role_model_change_panel red (unseenChangeSendsNothing, resendOfAnotherModelIsGated), spec-handover/3945-plants-run-2026-12-24/test-plantA.log)
 
 ## Dependencies
 
@@ -45,3 +45,7 @@ T004 (test file) beside T003 (panel). T007 follows T004 in the same file.
 ## Implementation strategy
 
 MVP is US1 (T001-T004). Build and test are left for T009, the combined build (lead ruling).
+
+## Phase 6: Convergence
+
+- [ ] T010 Reach the send refusal from the studio window: the studio's Revision tab (src/gui/compare_dock.cpp) creates the panel without a sender, so a provider request is refused "no provider is set up" before the model-change check; FR-001/FR-002 (the line) are reached when the person picks the provider route and types a profile and model, FR-003/FR-004 and SC-002/SC-003 only in tests. Giving the panel the studio's provider sender is MG-505's route, now MG-4568 (the lead, 2026-12-23); not built here, per FR-003, SC-002 (missing)

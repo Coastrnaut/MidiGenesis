@@ -1,26 +1,33 @@
-# Converge: MG-3380
+# Outside converge: MG-3380 (non-chord tones classified in the adherence segments)
 
-From reading, 2026-12-23. The code and tests passed the compiler's syntax check only. Nothing is built or run, so every task and
-checklist box is open and no row below counts as passed.
+Date: 2026-12-24 · Commit: fc642405e1 · Batch: batch-04 (outside converge, decision 446 A3, 5b)
+Outcome: converged · Gaps: 0
 
-| Item | Code | Test |
-|---|---|---|
-| FR-001, US1/AC1, SC-001 | src/analysis/chord_fit_span.cpp:98 | tests/core_standalone/chord_fit_segments_check.cpp:126; tests/core_standalone/non_chord_class_check.cpp:89 |
-| FR-002 suspension | src/analysis/non_chord_class.cpp:70 | tests/core_standalone/non_chord_class_check.cpp:89, 100, 107 |
-| FR-002 passing, neighbour | src/analysis/non_chord_class.cpp:88, 89 | tests/core_standalone/non_chord_class_check.cpp:129 |
-| FR-002 appoggiatura | src/analysis/non_chord_class.cpp:91 | tests/core_standalone/non_chord_class_check.cpp:138, 142 |
-| FR-002 strong beat | src/analysis/metric_song.cpp:259 (the onset reading's rule, shared) | tests/core_standalone/non_chord_class_check.cpp:133 |
-| FR-003, US1/AC2, SC-002 | src/analysis/chord_fit_span.cpp:101 | tests/core_standalone/chord_fit_segments_check.cpp:138 |
-| FR-004 | src/analysis/chord_fit_span.cpp:168, 169, 210 | tests/core_standalone/chord_fit_segments_check.cpp:146, 156 |
-| US1/AC3, FR-005, SC-004 | src/cli/studio/studio_adherence.cpp:82 | tests/core_standalone/chord_fit_segments_check.cpp:199; the span and segment checks of MG-3375 |
-| US2/AC1, AC2, SC-003 | src/analysis/non_chord_class.cpp:80 | tests/core_standalone/non_chord_class_check.cpp:117; tests/core_standalone/chord_fit_segments_check.cpp:146 |
-| FR-006 | src/mcp/tools/evaluation_tools.cpp:759 | tests/core_standalone/chord_fit_segments_check.cpp:229 |
-| FR-007 | no metric row, no style rule in the change | read |
-| Edges: missing neighbours, several notes at once, early next note, written again | src/analysis/non_chord_class.cpp:83, 73, 124 | tests/core_standalone/non_chord_class_check.cpp:150, 166 |
-| Public page | docs/cli/README.md:4492 | reading |
+Entry points:
+- CLI `studio adherence --segments`: addAdherenceCommand src/cli/studio/studio_adherence.cpp:174 -> cmdAdherence :52 ->
+  :92-93 analysis::addChordFitSegments (src/analysis/chord_fit_span.cpp:156) -> classifyNonChordParts :167
+  (src/analysis/non_chord_class.cpp:110) -> segment keys chord_fit_span.cpp:98-101, track counts :168-169, text :210.
+- MCP `evaluate.adherence` with `segments`: registered src/mcp/tools/evaluation_tools.cpp:1016 (param :1015) ->
+  adherence :749 -> :756, :782 addChordFitSegments (same chain).
+N = src/analysis/non_chord_class.cpp.
 
-## Open
+Tests: S = evaluation.chord_fit_segments (tests/core_standalone/chord_fit_segments_check.cpp, through the real CLI
+command and MCP tool; tier_gate; Passed); C = evaluation.non_chord_class (tests/core_standalone/non_chord_class_check.cpp;
+tier_gate; Passed); MG-3375: evaluation.chord_fit_span (tier_gate; Passed).
 
-- The build, the tests, each planted fault once, the regenerated command and tool catalogs.
-- The strong-beat rule moved out of metric_song.cpp unchanged; core.r6_adherence_planted and the metric tests must show the same numbers.
-- In a track of whole chords the note before and after is another note of the chord, so the classes say little there; the page says so.
+| Item | Caller from entry point | Gate test | User-facing text | Gap |
+|---|---|---|---|---|
+| FR-001 class, reason, flag, resolves_to | CLI and MCP chains; chord_fit_span.cpp:98-101 | S (check.cpp:130-142); C | reason texts N:8-34; S checks the suspension reason verbatim (check.cpp:133) | none |
+| FR-002 order of classes, step, strong beat, rewritten chord | N:110 and the rules N:60-95 | C (suspension, unexplained, bassLines, approachedAndLeft, edges, rewritten, plants) | reasons incl. "accented, "; checked by C | none |
+| FR-003 advisory vs flagged | chord_fit_span.cpp:101 | S (check.cpp:132, :142) | "advisory" / "flagged"; checked by S | none |
+| FR-004 non_chord counts, flagged, text ", flagged F" | chord_fit_span.cpp:168-169, :210 | S (check.cpp:136, :143-144, :153-154) | ", flagged 1"; checked by S | none |
+| FR-005 MG-2039 rules; MG-3375 output unchanged | chord_fit_span.cpp; studio_adherence.cpp:82 (no-segments path) | evaluation.chord_fit_span; S (off run has no segments) | default output; checked | none |
+| FR-006 MCP same keys | evaluation_tools.cpp:782 | S (MCP chord_fit equals the CLI's, check.cpp:243-248) | same | none |
+| FR-007 common-practice classes only, no metric row | N | C | none | none |
+| SC-001 fixture A one suspension, 0 flagged | CLI chain | S (check.cpp:132-136) | as above | none |
+| SC-002 fixture B 1 flagged | CLI chain | S (check.cpp:142-144) | ", flagged 1" | none |
+| SC-003 walking bass 4 passing, 0 flagged; root-fifth 0 | CLI chain; N | S (check.cpp:153-154); C (bassLines) | none | none |
+| SC-004 without --segments unchanged | studio_adherence.cpp:82 | S; evaluation.chord_fit_span | none | none |
+
+No gaps. Docs: docs/cli/README.md and docs/mcp/README.md name the classes (T006).
+tasks.md unchanged. This file replaces the 2026-12-23 inside read.

@@ -25,7 +25,7 @@
 - [X] T007 [US1] Tests refusedEditKept, waitingEditKept, failedSaveKept in tests/gui/test_mg4370_unsaved_edit_survives.cpp (the signal's own path of the window, then a new window); failedSaveKept also with a song folder that takes no file (the second place, FR-004)
 - [X] T008 [US1] In the same tests: no question at the signal, nor when the window is closed after it (clarification 2)
 - [X] T009 [US1] `StudioDocument::shutdown` without a person asked: keep mode, `keepUnsaved` writes the file; `keepUnsavedEdit()` with the fallback folder, in src/gui/document.h and src/gui/document.cpp; the signal's handler and the close after it in src/gui/mainwindow.cpp
-- [ ] T010 [US1] Build and run the three slots: green
+- [X] T010 [US1] Build and run the three slots: green (reader tick02, 2026-12-24: gate 2 test-product.log, backlog.mg4370.ac01_refused_edit_kept, ac01_waiting_edit_kept, ac01_failed_save_kept Passed)
 
 ## Phase 4: User Story 2 - The program crashes (P1)
 
@@ -58,7 +58,7 @@
 - [X] T022 [P] docs/guides/privacy-security.md: where a kept edit lies
 - [X] T023 Write the 8 planted faults of quickstart.md as patch files outside the repository; each applies on the finished branch
 - [X] T024 Check every changed or new source file with the compiler's syntax check: 8 files, no finding (2026-12-23; nothing is built or run yet)
-- [ ] T025 Build `mg_core_tests`, `mg_studio_tests`, `midigenesis_studio`, `mg_repo_check`; run the regex of quickstart.md: green
+- [X] T025 Build `mg_core_tests`, `mg_studio_tests`, `midigenesis_studio`, `mg_repo_check`; run the regex of quickstart.md: green (reader tick02, 2026-12-24: gate 2 test-product.log, all 30 tests of the quickstart regex Passed, core.mg4370_kept_edits and the 8 backlog.mg4370.* among them)
 - [ ] T026 Each planted fault alone: exactly the tests named in quickstart.md fail
 - [ ] T027 The candidate's policy, docs, governance, ux and Linux build checks: green (new dialog text and buttons may need the generated inventory)
 

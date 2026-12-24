@@ -83,6 +83,16 @@ tests/resources/generated/engineering/rounds/round4/ux/ia-catalogue.md, .../pane
   the walk finds a path missing in the window, that split wires it.
 - `dock:dockProviders` keeps its header text; it is not on the journey (the tab is), so it is not changed here.
 
+## Results
+
+2026-12-24, slot-2b at e184ec5595 (feat/group-3-studio-window after its merge of main), Release:
+- Step 1: backlog.r8_149.ac01 and backlog.r8_149.ac01_planted pass (C:/GIT/MidiGenesis-tmp/group-logs/g3/test-green-1.log).
+- Step 2: core.composer_access, core.shell_settings, core.shell_levels and core.shell_review_hub pass (same log).
+- Step 3: governance.interface_index and governance.r6_test_honesty fail, for causes outside this feature
+  (group-logs/g3/test-gov-2.log): the interface index finds five studio command rows changed on main (studio private
+  add, list, remove, settle; studio storage cleanup), a generated list to renew; test honesty names 17 pass-pattern
+  tests of other areas without a reason and two stale reasons. None of them is offline_journey_check.
+
 ## Complexity Tracking
 
 None.

@@ -56,3 +56,7 @@
 ## Implementation strategy
 
 One story: T002-T005 give the core behaviour and the acceptance test; T006-T007 bring it to the harness.
+
+## Phase 5: Convergence
+
+- [ ] T011 Compare the off run's answers.jsonl and result.json byte for byte with a run of the same script without the option (or a pinned golden) in backlog.cap_0056.ac02_accept_on_check_cli; the test now checks only answer_source, from_check and accept_on_check absence per SC-002 (partial)

@@ -63,3 +63,7 @@ Story 1 and story 3 together are the first useful step: a list that can be trust
 
 - [X] T015 Case in tests/r6/agent_slot/slot_builds_test.cmake: a file that cannot be removed; the rest goes, the line names
   the number left, the command ends with an error, and the next run takes the rest, per Edge Cases (partial) — 107 checks passed 2026-12-23
+
+## Phase 8: Convergence
+
+- [ ] T016 Show governance.r6_agent_slot_builds and governance.build_token green on a recorded run of the commit (CI log, or the gate with GATE_STEPS including the full governance scope), or record why the full-scope CI run is the proof; today both are excluded from the product gate by tests/gate_scope.cmake:55-59, per FR-001..FR-014, SC-001..SC-004 (partial)

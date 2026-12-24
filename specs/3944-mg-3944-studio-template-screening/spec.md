@@ -22,6 +22,12 @@ Autonomous run (lead's standing rule: recommended option taken, recorded here, r
 - Q: Does the explanation area replace the status line? → A: No. The status line keeps the core's refusal message; the
   area adds the explanation beside it.
 
+### Session 2026-12-23
+
+Repair of the independent checklist reader (reader ae11, 2026-12-23; decision 446, A3), no questions asked.
+
+- Q: Which scenario checks FR-005 (tooltip) and FR-006 (description)? → A: User Story 1 scenario 4.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See each template's screening result (Priority: P1)
@@ -47,6 +53,8 @@ notice text; every built-in row reads "nothing found".
 3. **Given** the selected template, **When** a typed parameter value is refused for a hidden character, a phrase
    addressed to a model or an artist reference, **Then** the explanation area adds "In the value typed for <label>:"
    followed by the core's notice text for that value.
+4. **Given** any row, **Then** its tooltip equals the explanation area's text for that template, and the area's
+   description is 'Template screening'.
 
 ---
 

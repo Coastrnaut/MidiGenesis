@@ -64,3 +64,10 @@ Tests:
 ## Implementation strategy
 
 MVP = Phases 1-3. About 2.5 h; no split.
+
+## Phase 7: Convergence
+
+- [ ] T013 Add the Qt-free WizardDialSteps, wizardDialSteps, snapCreativity, snapComplexity and checkWizardDialState to include/midigenesis/ai/ai.h and src/ai/ai.cpp per FR-001, FR-003, FR-004, FR-007 (missing)
+- [ ] T014 Write tests/core_standalone/wizard_dial_steps_check.cpp (101 Creativity values, three energy sets, 50/50 byte identity, planted states PF-1..PF-3) and register it as backlog.cap_2989.ac01_dial_steps in tests/core/CMakeLists.txt per SC-001, SC-002, SC-003, SC-004, FR-008 (missing)
+- [ ] T015 In CompositionWizard (src/gui/panels.cpp:85-96, :188-209) snap both sliders on every value change, set steps, add the stop-name and range labels and accessible descriptions, recompute the range on every plan input and after applyPrompt, and state a moved value, per FR-002, FR-003, FR-005 (missing)
+- [ ] T016 Add slot slidersSnapAndShowRange to tests/gui/test_wizard_dials.cpp with PF-4 and register it as backlog.cap_2989.ac01_wizard_sliders in tests/qt/CMakeLists.txt per FR-002, FR-005, FR-008 (missing)

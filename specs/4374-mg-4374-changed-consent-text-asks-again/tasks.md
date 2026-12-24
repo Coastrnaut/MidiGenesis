@@ -62,3 +62,7 @@ T007 (tests/qt) and T003 with T006 (tests/gui) are in different files. T009 need
 ## Implementation Strategy
 
 User story 1 alone closes the gap for a person. Stories 2 and 3 keep it from asking too often and from being passed by.
+
+## Phase 7: Convergence
+
+- [ ] T014 Test that after a consent refusal in the send window the outcome line in `outcomes.jsonl` and the send's entry in a draft name `consent.required` and hold no text, through `CliRouteVerbTransport` (src/gui/cli_verb_transport.cpp:88-91, :151-169), per FR-004 (partial)

@@ -2,6 +2,7 @@
 #include "midigenesis/ai/model_parameters.h"
 
 #include <algorithm>
+#include <cstdio>
 
 namespace mg::ai {
 
@@ -74,7 +75,26 @@ ModelMetadata metadataFromListedModel(const ListedClaudeModel& m) {
     }
     // Every current Claude model supports client tool use (S1032); the model list has no separate flag for it.
     md.toolUse = true;
+    md.retiresOn = utcDateOf(m.retiresEpoch);  // MG-1362: empty when not stated or unreadable
+    if (m.lifecycle == "deprecated" || m.lifecycle == "retired") md.lifecycle = m.lifecycle;
     return md;
+}
+
+std::string utcDateOf(std::int64_t epochSeconds) {
+    if (epochSeconds <= 0) return std::string();
+    // Days to civil date (proleptic Gregorian, UTC).
+    std::int64_t z = epochSeconds / 86400 + 719468;
+    const std::int64_t era = z / 146097;
+    const std::int64_t doe = z - era * 146097;
+    const std::int64_t yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    const std::int64_t doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    const std::int64_t mp = (5 * doy + 2) / 153;
+    const std::int64_t d = doy - (153 * mp + 2) / 5 + 1;
+    const std::int64_t m = mp < 10 ? mp + 3 : mp - 9;
+    const std::int64_t y = yoe + era * 400 + (m <= 2 ? 1 : 0);
+    char buf[16];
+    std::snprintf(buf, sizeof buf, "%04lld-%02lld-%02lld", static_cast<long long>(y), static_cast<long long>(m), static_cast<long long>(d));
+    return buf;
 }
 
 ModelMetadata metadataFromLocalModel(std::string_view modelId, std::int64_t contextTokens, std::optional<bool> toolUse,
@@ -313,6 +333,9 @@ Json metadataToJson(const ModelMetadata& m) {
     Json levels = Json::array();
     for (const auto& l : m.effortLevels) levels.push(l);
     j["effort_levels"] = levels;
+    if (!m.retiresOn.empty()) j["retires_on"] = m.retiresOn;  // MG-1362: only when set
+    if (!m.lifecycle.empty()) j["lifecycle"] = m.lifecycle;
+    if (!m.previousRetiresOn.empty()) j["previous_retires_on"] = m.previousRetiresOn;
     return j;
 }
 
@@ -338,6 +361,19 @@ Result<ModelMetadata> metadataFromJson(const Json& j) {
     if (j["effort_levels"].isArray())
         for (const auto& l : j["effort_levels"].asArray())
             if (l.isString() && isEffortLevel(l.asString())) m.effortLevels.push_back(l.asString());
+    // MG-1362: a value of another type or shape is ignored, never an error.
+    const auto date = [&j](const char* key) {
+        const Json& v = j[key];
+        if (!v.isString()) return std::string();
+        const std::string s = v.asString();
+        const bool shape = s.size() == 10 && s[4] == '-' && s[7] == '-' &&
+                           std::all_of(s.begin(), s.end(), [](char c) { return c == '-' || (c >= '0' && c <= '9'); });
+        return shape ? s : std::string();
+    };
+    m.retiresOn = date("retires_on");
+    m.previousRetiresOn = date("previous_retires_on");
+    if (j["lifecycle"].isString() && (j["lifecycle"].asString() == "deprecated" || j["lifecycle"].asString() == "retired"))
+        m.lifecycle = j["lifecycle"].asString();
     return m;
 }
 
@@ -453,6 +489,30 @@ std::vector<LimitView> limitsView(const DerivedParameters& p) {
     };
     return {one("context_tokens", "Context window", p.contextTokens),
             one("model_max_output_tokens", "Model output maximum", p.modelMaxOutputTokens)};
+}
+
+RetirementView retirementView(const ModelMetadata& m, std::string_view todayUtc) {
+    RetirementView v;
+    v.date = m.retiresOn;
+    const std::string state = m.lifecycle.empty() ? std::string() : " (" + m.lifecycle + ")";
+    if (m.lifecycle == "retired") {
+        v.state = "retired";
+        v.text = "Retired: requests to this model fail";
+    } else if (m.retiresOn.empty()) {
+        v.state = "not_stated";
+        v.text = m.kind == ProviderKind::Claude ? "No retirement date stated by the provider" : "No retirement date stated by the local server";
+    } else if (!m.previousRetiresOn.empty() && m.previousRetiresOn != m.retiresOn) {
+        v.state = "changed";
+        v.previous = m.previousRetiresOn;
+        v.text = "Retires on " + m.retiresOn + ", changed from " + m.previousRetiresOn;
+    } else if (m.retiresOn < todayUtc) {
+        v.state = "overdue";
+        v.text = "Retirement scheduled for " + m.retiresOn + " is overdue" + state;
+    } else {
+        v.state = "scheduled";
+        v.text = "Retires on " + m.retiresOn + state;
+    }
+    return v;
 }
 
 }  // namespace mg::ai

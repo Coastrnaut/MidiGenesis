@@ -32,7 +32,7 @@
 ## Phase 5: Registration and evidence
 
 - [X] T008 Register the three tests and the planting program in `tests/evidence/CMakeLists.txt`, add the new source to `tools/evidence/CMakeLists.txt` and three rows to `tests/test-audit.tsv`.
-- [ ] T009 Run the tests `evidence.kit_records_*` (quickstart.md). Run deferred to the final test run.
+- [X] T009 (2026-12-24: evidence.kit_records_* 3 of 3 Passed in slot-5, testB) Run the tests `evidence.kit_records_*` (quickstart.md). Run deferred to the final test run.
 
 ## Dependencies
 
@@ -48,4 +48,4 @@ T001 first; then the stories in order, because they share integrity.cpp; T008 ->
 - [X] T012 [US3] Plant with made-up names and check in mode `sealed_names`: a `whole` line, a `part` line and an unreadable archive entry with a sealed name; a folder link that leaves the kit folder, one to a sealed place, and a bundle folder that is such a link (FR-007, FR-010). A link that cannot be made fails the test.
 - [X] T013 [US2] Check in mode `sha256sums`: a file listed twice and an empty list (FR-011).
 - [X] T014 Build FR-007, FR-010 and FR-011 in `tools/evidence/kit/records/bundle_parts.cpp`, `integrity.cpp`, `record.h`, `record.cpp` and `tools/evidence/zipstore.cpp`.
-- [ ] T015 Run the tests `evidence.kit_records_*` again with the new cases. Run deferred to the final test run.
+- [X] T015 (2026-12-24: evidence.kit_records_* 3 of 3 Passed with the new cases, testB) Run the tests `evidence.kit_records_*` again with the new cases. Run deferred to the final test run.

@@ -133,8 +133,14 @@ Status ProviderParameterStore::save(const ModelMetadata& m, const ParameterOverr
     return okStatus();
 }
 
-Result<ProviderParameterStore::Outcome> ProviderParameterStore::deriveAndApply(const ModelMetadata& m) {
+Result<ProviderParameterStore::Outcome> ProviderParameterStore::deriveAndApply(const ModelMetadata& given) {
     Outcome out;
+    // MG-1362: the date a refresh of the same model replaced is kept as the previous one; another model starts clean.
+    ModelMetadata m = given;
+    m.previousRetiresOn.clear();
+    if (const auto stored = metadata(given.kind); stored && stored->modelId == given.modelId && !stored->retiresOn.empty() &&
+                                                  stored->retiresOn != given.retiresOn)
+        m.previousRetiresOn = stored->retiresOn;
     const ParameterOverrides o = dropInvalid(m, overrides(m.kind), out.notices);
     auto r = mg::ai::deriveParameters(m, o);
     if (!r.ok()) return Error{r.error().code, r.error().message};

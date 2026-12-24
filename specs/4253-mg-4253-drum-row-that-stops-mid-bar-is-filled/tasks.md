@@ -80,3 +80,8 @@
 ## Implementation Strategy
 
 US4 and US1 together are the smallest version that may be merged. US2 is one phrase of the same warning. US3 makes the warning last.
+
+## Phase 10: Convergence
+
+- [ ] T029 Add gate tests that an AI section edit, an AI global change, the AI panel's new song and a studio change of a chart song still refuse a chart that brings a new filled drum row, per FR-019 (partial)
+- [ ] T030 Add `midigenesis_ws studio chart check` with a 36-step row to tests/cli/chart_filled_row.cmake part 5 (accepted, row named once; nothing for the dotted row), per FR-006 and SC-005 (partial)

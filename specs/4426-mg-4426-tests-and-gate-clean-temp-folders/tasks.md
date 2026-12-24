@@ -67,3 +67,7 @@ T001 and T002 before T003 to T007. T004 before T006. T008 before T009. T015 afte
 ## Implementation strategy
 
 Stories 1 and 2 together stop most of the folders. Story 3 covers what is no test program.
+
+## Phase 8: Convergence
+
+- [ ] T017 Put governance.r6_gate_temp in the product gate (drop its `full` label) or name CI as its proof in the spec, per FR-010, FR-011, FR-012, FR-013, FR-014, SC-004 (partial)

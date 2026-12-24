@@ -56,3 +56,7 @@ US1 and US2 share `take_history.cpp`, so they run in order; T004 and T009 are in
 
 MVP is US1 (T001-T005). Then US2, then the CLI verb. Split proposal: the studio take-history panel (MG-2470-gui, studio
 window slot).
+
+## Phase 7: Convergence
+
+- [ ] T013 Make the read-only checks compare the song's stored content (a hash of the database file in `tests/cli/ws_take_history_check.cpp`, and a dump of every store table in `tests/core_standalone/take_history_check.cpp`) before and after reading, not only the event count and branch heads, per SC-004 and FR-006 (partial)

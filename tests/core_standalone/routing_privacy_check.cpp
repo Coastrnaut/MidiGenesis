@@ -189,7 +189,7 @@ void ac02() {
 }
 
 void ac03() {
-    for (const std::string setting : {std::string(), std::string("medium")}) {
+    for (const auto& setting : {std::string(), std::string("medium")}) {
         PlanPromptOptions options;
         if (!setting.empty()) options.reasoning = setting;
         const std::string want = setting.empty() ? "low" : setting;

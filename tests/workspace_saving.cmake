@@ -292,3 +292,41 @@ endif()
 if(TARGET test_autosave_failure_notice)
     set_tests_properties(test_autosave_failure_notice PROPERTIES TIMEOUT 300)
 endif()
+
+# MG-1642 AC-2 (backlog.cap_0230.ac02_restored_copy_labelled): a restored copy is labelled "Restored copy of backup <id>,
+# made <time>" and the original "Original"; their histories compare by version id; unrelated songs are refused. Real
+# SQLite backup and restore; read only.
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    mg_add_qtest(mg_qt_tests test_restored_copy_label workspace_qt/test_restored_copy_label.cpp)
+    target_link_libraries(test_restored_copy_label PRIVATE mg_workspace_qt Qt6::Sql)
+    set_tests_properties(test_restored_copy_label PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    add_test(NAME backlog.cap_0230.ac02_restored_copy_labelled COMMAND mg_qt_tests test_restored_copy_label)
+    set_tests_properties(backlog.cap_0230.ac02_restored_copy_labelled PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# end MG-1642 AC-2
+
+# MG-1643 AC-1 (backlog.cap_0231.ac01_recovery_listing): recovery lists the original's last verified version, a restored
+# copy beside it (backup id, openable or its error) and the versions the copy lacks; other songs are not listed and
+# nothing is written. Real SQLite backup and restore.
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    mg_add_qtest(mg_qt_tests test_recovery_listing workspace_qt/test_recovery_listing.cpp)
+    target_link_libraries(test_recovery_listing PRIVATE mg_workspace_qt Qt6::Sql)
+    set_tests_properties(test_recovery_listing PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    add_test(NAME backlog.cap_0231.ac01_recovery_listing COMMAND mg_qt_tests test_recovery_listing)
+    set_tests_properties(backlog.cap_0231.ac01_recovery_listing PROPERTIES RUN_SERIAL TRUE TIMEOUT 600 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# end MG-1643 AC-1
+
+# MG-2454 (extends MG-343; backlog.r8_181.ac01..ac03): the recovery scan reports the draft's checkpoint time apart from the
+# saved score's time with the age (ac01), each draft item with the checkpoint it came from (ac02), and the person's resume
+# writes a checkpoint carrying the drafts forward (ac03). Each mode also rejects its planted MG-343-as-passed case.
+mg_test_program(mg_core_tests checkpoint_residual_check core_standalone/checkpoint_residual_check.cpp)
+target_link_libraries(checkpoint_residual_check PRIVATE mg_core)
+mg_apply_flags(checkpoint_residual_check)
+foreach(_mg2454 ac01 ac02 ac03)
+    add_test(NAME backlog.r8_181.${_mg2454} COMMAND mg_core_tests checkpoint_residual_check ${_mg2454})
+    set_tests_properties(backlog.r8_181.${_mg2454} PROPERTIES PASS_REGULAR_EXPRESSION "checkpoint_residual_check: OK" TIMEOUT 300)
+endforeach()
+# end MG-2454

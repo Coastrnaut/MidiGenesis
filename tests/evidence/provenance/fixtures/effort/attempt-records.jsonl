@@ -1,0 +1,3 @@
+{"attempt_id": "a1", "context": {"model_requested": "mock-model-a", "model_pinned": "mock-model-a-20261201", "model_served": ["mock-model-a-20261201"], "effort": "high"}}
+{"attempt_id": "a2", "context": {"model_requested": "mock-model-a", "model_pinned": "mock-model-a-20261201", "model_served": ["mock-model-a-20261201"], "effort": "low"}}
+{"attempt_id": "a3", "context": {"model_requested": "mock-model-a", "model_pinned": "mock-model-a-20261201", "model_served": ["mock-model-a-20261201"], "effort": "high"}}

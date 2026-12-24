@@ -37,7 +37,7 @@
 ## Phase 6: Polish
 
 - [X] T009 Re-read spec FR-001..FR-009 against src/gui/reasoning_verdict_text.cpp and src/gui/provider_studio.cpp; keep the wording of the data-model table and the code identical
-- [ ] T010 Combined build of MG-3940..3946 (fresh configure for the new sources, build token, `-j 5`, targets per quickstart.md) and offscreen run of `test_reasoning_verdict_line` and `test_payload_inspector_dialog` through the test token with `--timeout 900` (SC-004)
+- [X] T010 Combined build of MG-3940..3946 (fresh configure for the new sources, build token, `-j 5`, targets per quickstart.md) and offscreen run of `test_reasoning_verdict_line` and `test_payload_inspector_dialog` through the test token with `--timeout 900` (SC-004) (2026-12-24, slot-2b at e184ec5595, fresh configure: both passed, C:/GIT/MidiGenesis-tmp/group-logs/g3/test-green-1.log; planted-3943-no-verdict-2026-12-24 (the older plant did not compile) turns checkSetsTheLine red, spec-handover/3943-plants-run-2026-12-24/test-plantA.log)
 
 ## Dependencies
 
