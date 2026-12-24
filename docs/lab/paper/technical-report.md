@@ -3167,11 +3167,11 @@ The cost per accepted plan, the use of tools and the spend over all lanes are in
 
 *Repeat removed on 2026-12-24: the opening of Slot D, its table and the consequences fixed before the runs for E41, E49 and E64 stood here; Section 7.7 keeps it, with a table of all rows.*
 
-The table above keeps the three entries that went against their criterion. The other eleven rows, with what limits each one, and notes on E15, E39, E44 and the runner's outcome "self-check failed" are in technical report Section 7.7.
+The Slot D table in Section 7.7 shows the three entries that went against their criterion. The other eleven rows, with what limits each one, and notes on E15, E39, E44 and the runner's outcome "self-check failed" are in technical report Section 7.7.
 
 *Repeat removed on 2026-12-24: the opening of Slot E, its notes, its table, the guards, the notes on E04 and E50, the narrowing after E59 and the count of newly backed reasons stood here; Section 7.8 keeps it, with a table of all rows.*
 
-The table above keeps the four entries that ran and did not meet their criterion. The other thirteen rows, with the caveat column named above, the three lines on E32 and the note on secondary results are in technical report Section 7.8. Registered outcome categories and grades are in its Section 7.2 only.
+The Slot E table in Section 7.8 shows the four entries that ran and did not meet their criterion. The other thirteen rows, with the caveat column named there, the three lines on E32 and the note on secondary results are in technical report Section 7.8. Registered outcome categories and grades are in its Section 7.2 only.
 
 **Slot F. Re-analyses of recorded X8 units.** E56, E57 and E58 gave no result. Each needed 14 recorded source files
 that were lost on 2026-12-07 (items 23 and 42), and the frozen build had no route to the regenerated corpus, so each
