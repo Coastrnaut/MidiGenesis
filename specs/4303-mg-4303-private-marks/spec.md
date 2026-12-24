@@ -318,7 +318,8 @@ nothing.
 - **FR-008**: What an AI may still learn MUST be limited to this, and the guide says so: that something in the song is private;
   tempo, metre and key of the parts that aren't marked; the metre of marked bars when later bar numbers need it; and,
   for bars marked on all tracks, that these bar numbers are missing. The AI gets one fixed sentence: "Parts of this song
-  are private and are not shown. Do not ask for them, and do not take a gap as silence." It has no name, number or place.
+  are private and are not shown. Do not ask for them, and do not take a gap as silence." It has no name, number or place. If stage 2 gives an assistant the neutral version handles and
+  times of FR-032, they join this list then; stage 1 sends neither.
 - **FR-009**: A song-wide mark also covers the title, the file name, the brief and everything stored about the song.
 
 **Storage and life of a mark**
@@ -388,7 +389,8 @@ nothing.
   comparisons, error texts and refusals.
 - **FR-032**: For a song with a mark, whole score, stored chart text, plan text, exports and whole-song proposals MUST be
   refused with one fixed sentence without a name or place. A change to a marked place gets the same sentence each time; the
-  person can see the attempt and the place in the local record. History gives only neutral version handles and times.
+  person can see the attempt and the place in the local record. In stage 2, history gives only neutral version handles and times;
+  in stage 1 history is refused like every tool that can hold song content.
 - **FR-033**: A song private as a whole, or whose marks can't be read, MUST NOT be opened or listed by name. Stored notes on its
   title aren't given.
 - **FR-034**: The MCP guide, the server's introduction and the place where marks are set MUST say that an assistant with its own
@@ -439,7 +441,7 @@ nothing.
 - **SC-007**: A person can mark a track in at most 3 steps by mouse and by keyboard, and before each send the window
   names 100% of the tracks and bars that are left out.
 - **SC-008**: Two songs that differ only inside their marked parts give the same request text and the same tool answers on every
-  route (apart from times and neutral version handles).
+  route (apart from times and neutral version handles, which only stage 2 gives).
 - **SC-009**: The check before a send adds at most 50 ms for a song of 10,000 notes.
 
 ## Assumptions
