@@ -836,7 +836,7 @@ void registerEvaluationTools(ToolRegistry& r) {
     mschema["properties"]["from_bar"] = intSchema(1, 100000, "first bar of the measured region (1-based score bars as in score.notes)");
     mschema["properties"]["to_bar"] = intSchema(1, 100000, "last bar of the measured region (1-based, inclusive)");
     mschema["properties"]["compact"] = parse(R"J({"type":"boolean","description":"short items: id, value, confidence, unknown and the style fit only (default false)"})J");
-    mschema["properties"]["calibration_detail"] = parse(R"J({"type":"boolean","description":"MG-2417, with a style: each item's calibration distribution (synthetic set, see calibration_set)"})J");
+    mschema["properties"]["calibration_detail"] = parse(R"J({"type":"boolean","description":"MG-2417, with a style: adds each item's calibration_distribution (synthetic set, see calibration_set): sufficient, known and total, and when sufficient min, q10..q90, max, the band, band_degenerate and held_out_coverage"})J");
     addTool(r, "evaluate.metrics", "Measure the metric vector",
             std::string("Returns the symbolic registered metrics of an opened project or candidate in registry order (paged; filter by "
                         "family or ids): value (omitted when unknown, never zero), raw value, units, confidence, explanation, what a higher "
@@ -845,8 +845,7 @@ void registerEvaluationTools(ToolRegistry& r) {
                         "calibration_set names the synthetic set the calibrated bands come from (never human-referenced). "
                         "Optional scope: track (name, or id:<n> for a repeated name) and section or from_bar/to_bar measure only those notes (scope in the result). "
                         "compact keeps id, value, confidence, unknown and the fit (descriptors, prose and, with a style, the advisory range "
-                        "are omitted). calibration_detail (with a style) adds each item's calibration_distribution: sufficient, known and "
-                        "total, and when sufficient min, q10..q90, max, the band, band_degenerate and held_out_coverage.") + measuring,
+                        "are omitted).") + measuring,
             std::move(mschema),
             pageOutputSchema(parse(R"({"type":"object","required":["id","confidence","unknown"],"properties":{
               "band_degenerate":{"type":"boolean"},
