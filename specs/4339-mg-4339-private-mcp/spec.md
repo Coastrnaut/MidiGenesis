@@ -34,6 +34,7 @@ A person has connected an assistant to a song and marks a track. From then on th
 1. **Given** the song server with a marked song, **When** each tool and resource is called, **Then** no answer or error holds a name, note, chord, count or text of the song.
 2. **Given** a running connection, **When** the person sets a mark, **Then** the next call is refused without a new start of the server.
 3. **Given** a song without marks, **When** the same calls are made, **Then** the answers are unchanged.
+4. **Given** a refused call, **When** the person opens the local record, **Then** it shows the attempt and the real reason, without song content (FR-005).
 
 ### User Story 2 - A plan file from a marked song isn't offered (Priority: P2)
 

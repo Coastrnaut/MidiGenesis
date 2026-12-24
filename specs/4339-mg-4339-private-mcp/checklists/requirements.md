@@ -17,7 +17,7 @@
 - [ ] Requirements are testable and unambiguous
 - [ ] Success criteria are measurable
 - [ ] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined
+- [ ] All acceptance scenarios are defined -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-005 (the refused attempt with its real reason in the local record) had no scenario here or in MG-4303; US1 scenario 4 added; open for a second look
 - [ ] Edge cases are identified
 - [ ] Scope is clearly bounded
 - [ ] Dependencies and assumptions identified
@@ -26,7 +26,7 @@
 
 - [ ] All functional requirements have clear acceptance criteria
 - [ ] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): after gate 2; its tests are not in gate 1's log
 - [ ] No implementation details leak into specification
 
 ## Notes
