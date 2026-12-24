@@ -1,10 +1,14 @@
 # Where the numbers of the technical report come from
 
-Group R126, 2026-12-23. Paper: `docs/lab/paper/technical-report.md`. Table: `technical-report-number-lineage.tsv`, one row per number and place.
+Groups R126 and R133, 2026-12-23. Paper: `docs/lab/paper/technical-report.md`. Table: `technical-report-number-lineage.tsv`, one row per number and place.
 
-**Answer.** The table has 2,254 rows. 2,252 numbers agree with their source at the precision printed and 2 do not. The check ends
-with "failures 0". 1,904 rows are read or recomputed from result data. The other 350 are compared with a report or a ledger entry
-only: they show that the text was copied correctly, not that the source is right. No number was changed.
+**Answer.** The table has 2,510 rows. 2,506 numbers agree with their source at the precision printed and 4 do not (below). The check ends
+with "failures 0". 434 rows read a page, an audit file or a ledger entry: they show that the text was copied correctly, not that the
+source is right. The others read result data, code or a file made from them. The paper was not changed.
+
+**Second pass (group R133).** 256 rows are new: result numbers that had none, method settings, the acceptance table of MG-621 and the merged
+baseline. 63 old rows of the merged baseline have another source now. They had been compared with an older copy of the same text, which
+proves nothing; they now read the pinned code, catalogue, ledger or hand-off page. None of them was wrong.
 
 **What already checked these numbers.** `check_tables.py` looks at table shape, `build_sources.py` and `integrate.py` at citations.
 `tests/r6/paper` tests citations, claim rules, marked numbers and fixtures. None of them compares this report's numbers with the results.
@@ -12,34 +16,56 @@ only: they show that the text was copied correctly, not that the source is right
 Run: `python -I docs/lab/paper/tools/number_lineage.py --paper docs/lab/paper/technical-report.md --table docs/lab/research-review-audit/technical-report-number-lineage.tsv`
 
 **Planted changes.** Ten rows spread over the table: one number changed in a copy of the paper each time, and the tool reported all 10.
-The same was done in memory for every row when the table had 2,229 rows: none was missed.
+The same was done in memory for every row when the table had 2,229 rows: none was missed. Five more, all in rows of the second pass, were reported too.
 
-| Section | Done | Rows | Result numbers left without a row |
+| Section | Rows | Result numbers left without a row |
+|---|---|---|
+| Front matter; 3 Rationale | 0 | 0 (no result of our own) |
+| 1 Related work | 19 | 0 of our own; numbers from other papers are left out |
+| 2 System | 72 | 0 |
+| 4 Later changes | 41 | 2 (rerun losses 0 and 0, line 682) |
+| 5 Method | 60 | 0 |
+| 6.1 to 6.7 X1 to X7 | 302 | 0 |
+| 6.8 X8 | 653 | 4 of a repeat that left no file; the zero cells of lines 1160 to 1164 |
+| 6.9 to 6.11 | 126 | 1 (20 of items 1 to 23 fixed, line 1408) |
+| 7.1 RC1 entries | 389 | 3 (3 never started, 4 failed, 7 not run) |
+| 7.2 Grades; 8 Blocked arms | 106; 14 | 0 |
+| 9 Limits | 77 | 0 |
+| 10 Reviews | 66 | 0 |
+| 11 Reproducibility; 12 Notes | 16; 3 | 0 |
+| Merged MG-621 note | 401 | 0 |
+| Merged baseline | 165 | see the next section |
+| Merged regrade sheet | 0 | not done: a planning sheet; it says itself that it holds no result |
+
+Left out on purpose: dates, section, item and table numbers, versions, places in code files, and counts written as words.
+The lists of numbers left were made by reading, so a few may be missing. For a setting or a limit the source is the record or code that set it.
+
+## The merged baseline: what still has no source of its own
+
+The spend log of the early provider runs is lost. Many of its figures were also written down elsewhere at the pinned commit: in
+`docs/round4/handoff.md`, `.autonomy/ledger.json`, `docs/lab/pipeline-map.md`, `docs/lab/p1/PLAN.md` and the caps in
+`tests/tools/real_validation.cpp`. Those rows now read these files. No other record was found for the following, and nothing was guessed:
+
+- MG-375 per window: 137 and 3, 132, 2 and 6, 104 and 36, 70 of 70;
+- request counts 393, 627, 40 and about 1,425; tool calls 13 (Qwen) and 86; 83 of 101;
+- costs 1.337, 9.46, 0.041, 0.069, 0.034265 and 62.207 USD; the factor 2.3; 6.5 hours;
+- 1,059 and 468 passed tests, 7,524 of 8,208, 60 s, 78 `mgl` tests, the split into 2,268 and 324 runs, 76 and 8 reasons (line 2860).
+
+Where such a number has a row, the row still compares it with the older copy of the text (19 rows). The reruns of 2026-12-08 in
+`MidiGenesis-out/evidence` are other runs and are not a source for these figures.
+
+## Numbers that differ and are not corrected yet
+
+| Line | Paper | Source | Replacement |
 |---|---|---|---|
-| Front matter; 3 Rationale | yes | 0 | 0 (no result of our own) |
-| 1 Related work | yes | 19 | 0 of our own; numbers from other papers are left out |
-| 2 System | yes | 44 | 3 (18, 13 and 5 workspace tests) |
-| 4 Later changes | mostly | 31 | 11 (rerun losses 0 and 0, line-ending checks, 132 pinned hashes) |
-| 5 Method | mostly | 20 | 4 (1,096 commands; 27, 26.8 s; 25 ms) |
-| 6.1 to 6.7 X1 to X7 | yes | 272 | 3 (44 of 44 files, line 1035; 3 outputs per brief, line 853) |
-| 6.8 X8 | mostly | 634 | 23 (13 from git, 6 note counts, 4 of a repeat that left no file) |
-| 6.9 to 6.11 | mostly | 124 | 3 (20 items fixed; 2 of 4 songs) |
-| 7.1 RC1 entries | mostly | 389 | 3 (3 never started, 4 failed, 7 not run) |
-| 7.2 Grades; 8 Blocked arms | yes | 106; 14 | 0 |
-| 9 Limits | mostly | 67 | 5 (15 songs, 50 items, 25 ms, 2 of 4) |
-| 10 Reviews | mostly | 63 | 2 (551 statements, 8.13 expected by chance) |
-| 11 Reproducibility | mostly | 12 | 4 (0 of 20 and 20 of 20 fixtures) |
-| 12 Notes | yes | 3 | 0 |
-| Merged MG-621 note | mostly | 397 | 6 margins in the acceptance table |
-| Merged baseline | partly | 59 | about 100: costs and request counts (their log is lost), lab trials |
-| Merged regrade sheet | no | 0 | not done: a planning sheet; it says itself that it holds no result |
+| 788 | so about 25 ms per command | 26.82 s / 1,096 commands = 24.47 ms | "so about 24 ms per command" |
+| 1919 | (about 25 ms per logged command | the same | "(about 24 ms per logged command" |
+| 2791 | 12 tool defects listed | `docs/lab/mcp-trial.md` numbers 11 errors, then 12 proposals | "11 tool defects listed" |
+| 2856 | references about 589 distinct S-IDs | 612 at the pinned commit and at two others tried | "references about 612 distinct S-IDs" |
 
-Left out on purpose: dates, section, item and table numbers, versions, limits, settings and counts written as words.
-The lists of numbers left were made by reading, so a few may be missing.
+Line 2853, "Seed list has 5 entry points": the pinned `seed-literature.md` lists six works. This may be a different way of counting, so it has no row.
 
-**Corrected in the paper and in the table by the lead, 19:30 EST:** both places below.
-
-## Numbers that differ
+## Numbers that differed (corrected in the paper and the table on 2026-12-23)
 
 | Line | Paper | Source | Proposed sentence |
 |---|---|---|---|
@@ -56,17 +82,17 @@ Not errors of the paper, but worth knowing:
 
 - Section 7.1: intervals for E04 and E50 (`stats-check.md`) and counts taken from review pages for E05, E08, E10, E11, E31, E34, E42, E47, E59, E64 and E65.
 - X8 repair turns (48, 77, 58, 125): the audit file of 9b6750ccc. The raw Qwen record is lost.
-- Section 6.11 and P1: `p1/RESULTS.md` and an older copy of `baseline.md`. The spend log is lost.
-- Sections 2 and 9: strategy, tool and metric counts from the same baseline inventory. Metrics (39, 110, 118, 124, 153) come from the registry in git.
+- Section 6.11 and P1: `p1/RESULTS.md` and the hand-off page. The spend log is lost.
+- Sections 2 and 9: strategy, tool and metric counts from the pinned catalogue and coverage pages. Metrics (39, 110, 118, 124, 153) come from the registry in git.
 - Sections 4, 8 and 9: later checks, from their pages in this folder.
 
-By hand, without a row: the code distance in lines 1219 to 1226 was run again with git and agrees in all 13 numbers.
+The code distance in lines 1219 to 1226 was run again with git and agrees in all 13 numbers. Its rows read the output saved in `133-git.tsv`.
 
 ## What the tool would need for this paper (not changed)
 
-1. A row reads one source. Sums over several logs (1,096 = 336 + 144 + 616) and over the five audit files cannot have a row.
+1. A row reads one source. Sums over several logs (1,096 = 336 + 144 + 616) and over the five audit files need a work table in between.
 2. It knows only five number words, so "Eleven check entries" or "E15 four" cannot have a row.
 3. `number()` does not read a sign; the sign has to stand in the text before it.
 4. It cannot ask git for a difference between two commits. A `.jsonl` file is available as text only.
 
-Scripts: `C:/GIT/MidiGenesis-tmp/research-r/R126/`. No sealed or closed path is a source of any row.
+Scripts and work tables: `C:/GIT/MidiGenesis-tmp/research-r/R133/` and, for the first pass, `C:/GIT/MidiGenesis-tmp/research-r/R126/`. No sealed or closed path is a source of any row.
