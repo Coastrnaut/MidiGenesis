@@ -3126,6 +3126,265 @@ wire log with a different file name, so earlier records show a lower total. Abou
 units that had never started are not run for that reason: T2 blocks 7-24 (72 songs; a second reason is on record, Section 8.3, item 26) and the 400 USD study (called H1 in the records; not the hypothesis H1 of Section 10.3). Neither
 is RC1 (item 66; rulings §174-§175).
 
+### 7.11 The main paper's Section 6 as written before 24 December 2026
+
+Copied word for word from the main paper on 2026-12-24, before the main paper's section was shortened. Unprefixed section, slot, table, item and limitation numbers in it are those of the main paper at commit c2afc8fc9a.
+
+#### Main paper 6.1: Scope and labels
+
+RC1 is registered exploratory: its entries were fixed before the runs, and by the owner's decision of 2026-12-09 the
+whole of RC1 was a dry run of the machinery and the MIDI production system. A registered primary therefore yields an
+exploratory estimate, never a confirmation. The runs ended on 2026-12-12 (Section 4.2). Slots A-K below are filled
+from verified result files and closeout records, each with its denominator. Slot I (what RC1 adds to the discussion) is in Section 7.
+Slot L has no counts, because no listening session was held. The Holm values of Slot E come from the frozen claim table. Every RC1 result is exploratory. A
+result is labelled as observed, product test, exploratory association or not run / not estimable, never as confirmation of a claim. Run
+attempts, compositions, seeds, variants, tracks and files are counted apart. Registered grades and registered outcome
+categories are kept as a record outside the main text (technical report Section 7.2). Each row in Slots D-H carries, whatever the result, the measurement caveats fixed for its entry before the runs and those found later.
+An offline result is used only after a per-run check that every recorded call names its registered configuration
+and program. This check stands in for a missing mutation test; it is not one. A p value or interval end that falls at a decision threshold is reported as such, with a higher-precision value
+beside it.
+
+For the paid lines whose route asks several roles, the text states how many role answers were cut at the token limit (rulings §186; here and below, "rulings §N" is section N of the research rulings file `docs/lab/research-review-audit/rulings-2026-12-10.md`, at a7760af76 on branch `research/paper`, which holds §1-§261; §1-§99 are as at 5c8c3bcf6, plus one dated correction note. "T6" is the T6 closeout, research's final review step at which these slots are filled, not the technical report's Table T6. MDE is the minimum detectable effect. OD-R8-1 is a recorded owner decision). An earlier suffix said that such songs may contain parts written by the offline generator because of the cuts. The count showed that this is wrong, so the suffix is withdrawn (Section 8.2, item 19).
+
+#### Main paper 6.2: Slots C-H
+
+Result files are in the private results repository, at commit 2dcf0545b, under `rc1/offline/<entry>-r2/E-<nn>/result.json`, unless a row
+names another folder. The tables give the first 8 digits of each file's sha256; `paper/experiments.md` Section 5.3
+and technical report Section 7.1 hold more detail. "Criterion" is the pass rule registered for the entry before the
+runs. Meeting it is an exploratory result, not a confirmation.
+
+**Slot C. Run and coverage inventory.** The inventory of the 42 offline entries is in technical report Section 7.10.
+
+*Paid evidence lines.* All used model id `claude-opus-5-5` on the 30 tuning briefs (R-6 on the first 15). A cell is one answer for one
+brief, arm and sample. The two RP-031 stages are counted together, because the stage-2 tables carry the six stage-1
+briefs forward without resending them.
+
+| Line and arm | Cells planned | Accepted plan or song | Failed |
+|---|---|---|---|
+| RP-031, arm A (direct plan) | 30 | 13 | 17 |
+| RP-031, arm B (tools, at most 2 tool turns) | 30 | 0 | 30 (all at the tool-turn bound) |
+| RP-031, arm C (model-written plan with model comments, edited by offline rules) | 30 | 28 | 2 (plan refused) |
+| RP-031, arm D (10 plans per brief) | 300 | 59 | 241 |
+| RP-031, arm C2 (second arm C sample) | 30 | 26 | 4 |
+| RP-031, var-A (further arm A samples) | 90 | 44 | 46 |
+| R-1, arm B, three more samples | 90 | 0 | 89 (all at the tool-turn bound); 1 more cell is excluded as operational missingness (provider usage-limit refusal, rulings §182) |
+| R-2, arm A at low and high effort | 60 | 23 (low 6 of 30, high 17 of 30) | 37 |
+| R-3, third arm C sample | 30 | 29 | 1 |
+| R-4, arm C at low and high effort | 60 | 49 (low 19 of 30, high 30 of 30) | 11 |
+| R-5, second arm D draw | 300 | 43 (at least one valid plan in 20 of 30 briefs) | 257 |
+| R-6, fourth arm C sample, P001-P015 | 15 | 14 | 1 |
+| **Total** | **1,065** | **328** | **736**, and 1 excluded |
+
+These are process counts. Comparisons between arms belong to Slot G and are not made here. The song indexes list 501
+rows for these lines: 328 unique MIDI files, one per accepted cell, and 173 rows that repeat a file carried forward.
+Failures stay in the denominators. *Why cells failed.* Of the 736, 119 stopped at our own limit of two tool turns, 19 belong to arm C and its repeats, and 598 are single plans (arms A and D, var-A, R-2, R-5). By the first error message, 459 of these 598 (77%) are of three kinds: a bare name inside a track, which fits section names listed without commas (230), `FOLLOW HARMONY` or a harmony name that the plan does not define (194), and `DEVELOPMENT` where it is not allowed (35). The language reference that we sent shows `SECTIONS` only with a single name and does not mention commas, gives the form of `FOLLOW HARMONY` in one line and in no example, and does not say where `DEVELOPMENT` may stand. So a large part of this count may measure our reference, not the model or the language. The saved replies were not read for this. The lines sent 4,600 requests: RP-031 1,878 and the supplement 2,722. RP-031 cost
+71.075888 USD, all billed. The supplement cost 88.974656 USD, of which 0.209640 USD was booked but not billed (2
+requests with no usage report). In the lines with several roles (C, C2, R-3,
+R-4 and R-6), 462 role answers were cut at the token limit and discarded: C 90, C2 85, R-3 88, R-4 2 at low and 149 at
+high effort, R-6 48. These are comments. All note edits after the plan came from offline rules (Section 8.2, item 19). RP-031's arm R is an offline reference for context only. It is no
+part of any analysis and is counted nowhere (item 68; rulings §177). Sources: `rp031/stage1` and `rp031/stage2` cell
+files, `rc1-supp/songs/index.csv`, `paper/experiments.md` Sections 6.3 and 6.5.
+
+The cost per accepted plan, the use of tools and the spend over all lanes are in technical report Section 7.10.
+
+*Early end.* The owner ended the experiments on 2026-12-12 at about 13:20 EST. No RC1 cell was cut off by it. Only
+units that had never started are not run for that reason: T2 blocks 7-24 (72 songs; a second reason is on record, Section 8.3, item 26) and the 400 USD study (called H1 in the records; not the hypothesis H1 of Section 10.3). Neither
+is RC1 (item 66; rulings §174-§175).
+
+**Slot D. Product tests and censuses.** These 22 entries cannot raise a claim and have no registered p value. Three of them (E41, E49, E64) went against their registered criterion, and each narrows the wording of a reason. Eleven completed as registered: eight met their criterion, and three have no pass
+rule (E11, E39, E60). The other eight gave no result: E13, E14, E35, E46 and E51 were not
+estimable, and E15, E26 and E44 were not run (Slot H). The three re-analysis entries of this class are in Slot F.
+
+| Entry | Label | Result with its denominator | Criterion | What limits it | sha256 |
+|---|---|---|---|---|---|
+| E41 | Observed | Of 898 declared metric relations, 817 held, **8 were violated and 73 were not checked** (817 of the 825 checked, 0.990; 0.910 of all declared). 7 engine components also fail the transposition relation; this was read from the stored tables of the program's own tests (a test keeps them equal to computed ones), not measured in the run | **not met** | 113 of the 817 compared a song with itself, because respelling does not change a score; without them 704 of 712 held (0.989). The planned part on 24 songs x 3 seeds was not run, because the command takes no song. Velocity scaling is not in the registered list of relations; 114 of the 898 relations and 6 of the 8 violations come from it. Without it 713 of 715 checked relations held and 2 were violated, so the criterion is still not met. The 73 are all 44 relations on section order (no generated case could be reordered) and 29 relations of four metrics that never had a value. 1,000 generated cases per relation for the metrics, in 3/4 and 4/4 only, fewer where a relation did not apply (detectable rate up to 0.27); the seven engine failures rest on 2 cases each; the accent-alignment cell was known to be wrong before the run | bc006166 |
+| E49 | Observed | 0 crashes and 0 timeouts (only cases over 10 s count; the registered limit was 2 s) in 40,010 cases (rule-of-three upper bound 0.000075), but **4 sentences the grammar allows were rejected by the parser** | **not met** | Of 80,000 cases registered over four arms, 40,010 are counted. Wrong texts were tested much less than planned: 2,110 of 20,000, because the tool fixes its own mix. The four rejected sentences come from the third arm (20,010 texts), which ran but is not in the 40,010. The tool does not shrink failing inputs and did not save the four texts. Written again on 2026-12-23, all four set one parameter twice, which the language description forbids: the parser is right, and our machine-readable grammar lacks the rule. The narrowing of C01-R2 stays as registered; some seeds were used in development (item 26) | 2c84a74a |
+| E64 | Observed | **39 registry metrics moved under a control that should not move them**, on at least one of 24 songs (240 cells: each song under the control and nine other conditions; these are not the 39 metrics that `analyze` reported on the pinned build, Section 3.7); 29 metrics, 3 of them among the 39, also changed through format loss | **not met** | All 206 moves came from the first export of a plan to MIDI, in 10 of the 24 songs; saving a MIDI file again gave the same bytes in 24 of 24 songs, so nothing could move there; saving a project again moved nothing. In 9 of the 10 the imported file was scored on a different set of melody tracks, because the file did not keep track roles. A later check (`e64-cause-check.md`, 2026-12-22, newer build) kept the roles in the file: none of the 39 moved in the 22 songs without overlapping notes of one pitch, although its own pass rule failed on two other metrics. On four of the songs, a later build gave the file's values exactly once roles, theme tags and overlapping notes were changed in the plan as the export changes them (`lifting-the-e64-marks.md`) | 3d1f30a5 |
+
+*Consequences fixed before the runs.* E41: the eight violating pairs are six metrics under velocity scaling
+(`rhythm.accent_alignment`, `rhythm.metric_accent_alignment`, `expression.dynamic_arc_fit`,
+`groove.accent_agreement`, `expressive.velocity_contour_correlation`, `expressive.accent_consistency`) and two under
+a whole-bar shift (`melody.phrase_development`, `seam.density_step`). The seven components are
+`bi_contrary_to_lead`, `ii_guitar_voicing`, `ii_string_divisi`, `riser_build`, `sa_beat_accents`,
+`vl_register_aware` and `xenakis_sieve`. Reasons C13-R1 (what each metric measures) and C20-R2
+(swapping one component at a time) are narrowed to the metrics and engines whose relations hold. E49: reason C01-R2 is narrowed until the parser is fixed and measured
+again under a new entry. E64: the 39 metrics are marked invalid until fixed; technical report Section
+7.1 names them.
+
+The table above keeps the three entries that went against their criterion. The other eleven rows, with what limits each one, and notes on E15, E39, E44 and the runner's outcome "self-check failed" are in technical report Section 7.7.
+
+**Slot E. Registered contrasts.** The 17 entries registered as primaries, each with one raw p. Results against or
+without support for the registered direction stand beside the others: E59 went against its criterion; E10 and E17
+could not show a difference, because only 3 and 0 of 24 songs differed; E03 missed its dead-zone part; E29 and E31 were not estimable; E32, E43, E52
+and E63 were not run. Seven met their criterion: E02, E04, E05, E06, E08, E47 and E50. Most of these are narrow: the caveat
+column says what each one reaches (validity review made after the results were known,
+`research-review-audit/support-validity-review.md`).
+**E50 is narrow:** it meets its criterion and its registered falsifier at the same time, and 80 of its 83 codes could not change (below).
+
+All values are exploratory. "Raw p" is unadjusted and one-sided. The Holm column gives two values: the adjusted p
+within the entry's registered claim family, then the adjusted p across all 17 entries, which is used only for the
+count below. Both come from the frozen claim table (`family-table.json`, sha256 7b0847ad..., the frozen tool's
+unedited output; stored in the results repository under `rc1/round-level/xc12/run-20261212T143352`). Research's own recompute
+(`research-review-audit/xc15-holm-recompute.md`) gives the same values. Every family has one member (m = 1) except
+C13-R1 (E43 and E59, m = 2). An entry that was not run or not estimable enters Holm with p = 1. Intervals are 95%.
+MDE is the minimum detectable effect (80% power). For E05, E06 and E08 it is the true rate that would still be told apart from the limit; for E02 it assumes that every brief differs, and only 14 of 24 did. Labels: exploratory association, except E08's loss count
+(observed) and the entries with no estimate (not run / not estimable).
+
+| Entry (family) | Question and main caveat | Estimate [interval] | Effective n; MDE | Raw p | Holm-adjusted p: own family / all 17 | Criterion | sha256 |
+|---|---|---|---|---|---|---|---|
+| E03 (C16-R1) | Does the measured value follow the set value (rank correlation per song)? The product measures itself. Swing was measured on a test track added to each song (it gave the same values in all 22 songs that are not in 6/8, so these are one measurement, not 22), and velocity on an added drum track in the 7 songs without drums, not on the songs' own tracks | smallest median 0.993 (TENSION) [0.990, 0.997]; density 0.997, energy 0.996, velocity 0.996, swing 1.0. Registered secondary result: TENSION and ENERGY do not act apart on mean note velocity (interaction 1.62 [1.41, 1.93] in coded units, about 6.5 velocity steps between the extremes) | 24 songs per parameter, swing undefined on 2 (the two undefined songs count as 0); d 0.73 | 0.00057 (largest of 5) | 0.00057 / 0.0063 | **not met**: swing had 60 dead zones (share 0.083), where a changed setting changed nothing, all in the two songs in 6/8 | 4f333cf1 |
+| E10 (C13-R3) | Songs where a search raised the composite while adherence fell, minus the same for random search. The composite partly reads the plan and default values | 0.0 [0.0, 0.0] | 24 songs, only 3 with a difference, so the smallest possible p is 0.125; no MDE: 3 differing songs cannot reach 0.05 | 0.125 | 0.125 / 1 | **not met**: the test could not reach 0.05; a result without information, not evidence of no effect; adherence rests on five checks, and 65 of 72 cases met all of them before the search; only one of the five, the key, ever differed between the arms (4 cases). The registered guards made no difference: with and without them all 72 cases gave the same song | 33671abc |
+| E17 (C17-R3) | Cadences at section ends, boundary-aware minus current melody engine. One key per song; project cadence checker; transition engine inactive. In 12 of 24 songs no section end had a cadence that could be judged; these count as 0 in both arms | 0.0 [0.0, 0.0] | 24 songs, 0 with a difference; no useful MDE (registered d 0.55 assumes 24 differing songs) | 1.0 | 1 / 1 | **not met**: the arms gave the same value on all 24 songs; 110 of the 120 pairs of files were identical, because 17 of the 24 plans have a written lead theme, so the choice under test hardly had an effect; a benefit at the section ends stays unmeasured, as the registration says for this outcome | 54fdf562 |
+| E59 (C13-R1) | Does the weight-profile composite rank the songs above trivial patterns, after MIDI re-import? 4 metrics not estimable after import, so items can be scored on different weights. Motif recurrence and stepwise ratio, two metrics of the composite, are among the 39 marked by E64: in an imported file the program infers which part is the melody. The 72 controls are 24 lengths at 3 seeds (for the chord and the arpeggio pattern only 46 different files each) but were resampled as if independent, so the random-notes interval may be off | ranking score (AUC): chord pattern 0.0 [0, 0]; arpeggio 0.0 [0, 0]; random notes 0.869 [0.740, 0.975], uneven over the genres: 1.00 in six, 0.48 in rock and 0.56 in jazz (three songs each, exploratory) | 24 songs, 72 controls per generator; 0.9 as written | 1.0 (largest of 3) | 1 / 1 | **not met**: chord and arpeggio patterns scored above all 24 songs. Computed later on the 7 metrics that every item has (2026-12-23, exploratory): 0.167, 0.366 and 0.982, so both patterns still win more often than they lose | 31b0218d |
+
+*Guards.* E10 and E59 carry interpretation guards fixed before the runs. For both: guard check computed: no; agrees:
+not applicable; no direction reading beyond the registered criterion. E17's check with the second cadence option off
+was not computed either.
+
+*E04 (reason C15-R2): high recall, poor selectivity* (rulings §184). Recall and false positives belong together. The
+motif finder found every planted copy that could be made, and it also flagged most songs that hold none. At the
+shipped threshold, a hit does not tell a planted recurrence from chance repetition; the score itself separates them
+in part (ROC AUC 0.81 [0.74, 0.87]). The source of model-written songs was missing, so no false-positive rate is
+given for them. Two other detectors ran beside it. The development detector found 0 of 96 copies planted in an inner
+voice. The originality screen also scored 670 of 670, but by construction: it compares each planted song with its
+whole source, so it has no measured miss rate.
+
+*E50 (reason C05-R3): both registered rules are met* (rulings §181). The criterion holds: the Holm input is below
+0.05 and the difference is above 0. The falsifier holds as well: the interval includes 0, and giving a ready-made
+fix is not distinguished from giving a hint (difference 0.013 [0.0, 0.038], raw p 0.15, exact sign test 0.25, 2 of
+83 codes; the run's own interval is [0.0, 0.063]). The registration did not say which rule governs. Hints raised
+repair for 3 of 83 error codes, each from 0 to 1.0 (`mgl.arr.unknown_instrument`, `mgl.sem.unknown_engine`,
+`mgl.sem.unknown_reference`); the other 80 did not change, and could not: the repairer uses a hint only when it reads "did you mean X?", and none of their items had such a hint (counted in the recorded calls on 2026-12-23). The hint arm also gets the message text, which this repair needs and the location arm does not get. The measure is also narrower than registered: it records
+that no error remains, not that the rest of the plan stayed unchanged. A count in the recorded calls (2026-12-23) shows that this does not affect the comparison: the hint changed the reply in 61 items, each time to exactly the text with the proposed fix, and in the other 1,247 items both arms returned the same text. So this paper says only this: for a
+mechanical repairer, a hint that names the nearest valid name repaired three kinds of unknown-name error that the
+location alone did not. It is not evidence that hints or fixes help repair in general, nor about a language model.
+The registered t test gives p 0.0416. An exact sign test on the three codes that changed gives 0.125, so the p value
+depends on the test; the registered value is the one that counts. The two intervals for E50 were recomputed for the
+mean over codes, and the recorded ones were for the mean over items (rulings §190). E50 is not one of the reasons
+counted below.
+
+*Narrowing after E59 (reason C13-R1), as fixed before the runs.* C13-R1 says that each metric measures a selected
+construct and none stands for overall quality. In E59 the weight-profile composite placed two trivial generators
+above real songs, so, as the registration requires, the composite is removed from quality wording in this paper: no
+sentence uses it as evidence that a piece is good, better or musical, and the paper does not say that it separates
+songs from trivial patterns. This narrowing applies the registered rule. It is not a direction reading, because the
+guard's check (the same scores on one common set of weights) was not computed. Together with E41, C13-R1 is also
+limited to the metrics whose declared relations hold. E43, the other member of the family, was not run.
+
+*Count of newly backed reasons.* The preregistration sets a threshold of six reasons newly backed, counted with Holm
+across all 17 primaries (`paper/v2/decision-rules.md` rule RL-1). The registered count is six: C02-R1, C04-R3,
+C05-R2, C07-R3, C09-R1 and C15-R2. That meets the threshold exactly, by its main tests alone: E02 (C02-R1) and E47 (C04-R3) also gave results that their registrations list as contrary (Section 8.2, item 20). The results are exploratory, the count has no
+margin, and most of the six are narrow (rulings §184). The frozen claim table gives the same count. Seven reasons
+hold in their own family. Six of them also hold across all 17 tests, which is the preregistered count. The seventh,
+C05-R3 (E50), does not (0.0416 against 0.416), and its registered falsifier was met as well; it is not counted. For
+C05-R3 only the narrow statement under E50 above is made. E03 (C16-R1) has the registered outcome `null`, because of its dead zones, and is not newly
+backed (rulings §178). The count is used here only, never in a single entry's row.
+
+The table above keeps the four entries that ran and did not meet their criterion. The other thirteen rows, with the caveat column named above, the three lines on E32 and the note on secondary results are in technical report Section 7.8. Registered outcome categories and grades are in its Section 7.2 only.
+
+**Slot F. Re-analyses of recorded X8 units.** E56, E57 and E58 gave no result. Each needed 14 recorded source files
+that were lost on 2026-12-07 (items 23 and 42), and the frozen build had no route to the regenerated corpus, so each
+entry is not estimable as a whole. No cell was made up in their place and no figure is reported. The share of
+claude-tools cells that called a tool, planned as a description beside E56, is not reported either. Result files:
+E56 `33b6fbf4`, E57 `40bf0487`, E58 `10d66f77`.
+
+**Slot G. Paid supplement and RP-031.** Arms A+B, D and C as run under items 32-35;
+cost per arm; failures. Exploratory; RP-031 has no significance test by its protocol. The three tests below are those registered in the paid supplement. The RR replication supplement
+(items 45 and 47) and the MIDI-lane studies are not part of this slot; they are in Section 6.4. RR lines: Slot K
+only (Section 6.4). Cost is billed USD from the wire logs, with booked but not billed USD beside it. The unexplained part of the ledger gap
+(Section 8.3, item 23) is stated beside every cost total, never as zero.
+
+The method of Slot G, the attributes scored and the table of medians per arm are in technical report Section 7.5. In all three comparisons below a failed cell counts 0.
+
+**C against A (one plan, at most one repair call).** *Exploratory association.* Counting every brief, adherence was higher for arm C's plans than for arm A's
+(Hodges-Lehmann shift 0.500, 95% bootstrap interval 0.100 to 0.500; one-sided exact Wilcoxon W+ = 157, raw p = 0.0003, Holm-adjusted p = 0.0006, m = 3; 30 briefs, of which 12 had no difference; the test drops them, the shift keeps them). Arm A had no accepted plan in 17 of 30 briefs and arm C in 2. After the five engine seeds, 17 cells of arm A
+and 2 of arm C count as failed. In the 11 briefs where both arms have a value, the shift was 0.000 (95% interval 0.000
+to 0.000; raw p = 1.0000, a sensitivity row outside the Holm family). Where both arms have a value, arm C's shift was not above 0. The difference
+over all briefs therefore comes from failed cells. Closer following could hardly have shown: 84 of the 90 values from accepted plans in arms A, C, C2 and D are 0 or 1. **The arms also got different instructions.** All arms got the same language reference (7,376 characters), but the rules before it were 786 characters long in arms A, B and D and 2,267 in arm C. Arm C's rules told the model not to use `FOLLOW` and `DEVELOPMENT`; by their error messages, 14 of arm A's 17 failed cells ended on `FOLLOW HARMONY` or on a harmony name that the plan does not define. So the higher share of accepted plans may come from our wording and not from the route.
+Post hoc and descriptive: arm C scored higher in 16 briefs, lower in 2 and the same in 12, and in all 16 arm A had no accepted plan.
+
+**C against D (the highest ranked of ten plans, designed to match arm C's median cost).** *Exploratory association.* Counting every brief, the test did not show higher adherence for arm C's plans than for the plan ranked first of
+ten in arm D (Hodges-Lehmann shift 0.000, 95% bootstrap interval 0.000 to 0.500; one-sided exact Wilcoxon W+ = 40.5, raw p = 0.1172, Holm-adjusted p = 0.1172, m = 3; 30 briefs, of which 20 had no difference; the test drops them, the shift keeps them). This does not show that the arms are equal. For 30 briefs the detectable standardised shift was about 0.48 (80% power, one-sided alpha 0.05 before the Holm step).
+That figure depends only on the number of briefs. Only 10 briefs had a difference, so the test was less sensitive than it suggests: with 10 differing briefs the detectable shift is about 0.90, and at 0.48 the power is 0.36.
+The measured median cost per brief was 0.579 USD for arm C and 0.682 USD for arm D, so the match is approximate. Arm C's
+cost includes role comments that are not part of its plan. The six cells of arms C and C2 that stopped at the plan step cost 0.131 to 0.192 USD,
+so for the plan alone arm D probably spent several times more than arm C. This is an inference from six failed cells, not a measurement. Arm D's plans had no repair call; arms A and C could use one. Arm D had arm A's instructions, not arm C's.
+The ranking chose among accepted plans only: 9 briefs had one such plan and 14 had two or more. Arm D had no accepted plan among ten in 7 of 30 briefs and arm C none in 2.
+After the five engine seeds, 7 cells of arm D and 2 of arm C count as failed. In the 22 briefs where both arms
+have a value, the shift was 0.000 (95% interval 0.000 to 0.000; raw p = 0.9375, a sensitivity row outside the Holm family).
+Post hoc and descriptive: arm C scored higher in 7 briefs, lower in 3 and the same in 20. In 6 of the 7, arm D had no accepted plan. In the 3, some or all of
+arm C's songs were read as the major key three semitones above the named tonic, which can be an error of the key estimate or of the plan.
+The p rests on few cells: if one more arm D value were 0, the raw p would lie between 0.049 and 0.090, depending on the brief.
+
+**C against B (tool loop, at most two tool turns).** *Exploratory association.* Counting every brief, adherence was higher for arm C's plans than for arm B (Hodges-Lehmann shift 1.000, 95% bootstrap interval 0.600 to 1.000; one-sided exact Wilcoxon W+ = 351, raw p < 0.0001, Holm-adjusted p < 0.0001, m = 3; 30 briefs, of which 4 had no difference; the test drops them, the shift keeps them). Arm B gave no accepted plan in any of
+its 30 cells, because each one stopped at the registered limit of two tool turns. Every arm B value is therefore 0, and the
+result shows only that arm B failed at that limit. It is no evidence against tools in general. There is no per-protocol row, because arm B has no value (rulings §20.7).
+
+Adding the tempo hint and scoring the key as one attribute does not change the order of the
+medians of arms A to D (arm R falls from 1.000 to 0.500). No test was run on that row. No scored song had an undefined key, so counting such keys as not met
+changes nothing.
+
+In a second sample of arm C, run after all other arms, the median change per brief was 0.000 (range -1.000 to 1.000), and 4 of 30 briefs had a
+valid plan in only one of the two samples. A median change of 0 does not mean that the samples agree; the range and the 4 briefs show how much they differ.
+
+Over four samples of arm A, the adherence of one brief varied by a median range of 1.000 (SD 0.500). In 23 of 30 briefs some samples gave a
+valid plan and others did not, and a failed sample counts 0. So the spread includes whether a plan was accepted
+at all. One sample per brief is a noisy measure of an arm.
+
+*Supplement blocks R-1 to R-6 (descriptive only; no test, and never joined with the arms above).* Adherence as above; in R-5 the plan is the one
+ranked first in that line's own stored ranking.
+
+| Block | Cells | With a value | Median, all cells (a failed cell is 0) | Median, cells with a value | Range, cells with a value | Cells at 1 |
+|---|---|---|---|---|---|---|
+| R-1, arm B, samples 2 to 4 | 89 (1 more excluded) | 0 | 0.000 | none | none | 0 |
+| R-2, arm A, low effort | 30 | 6 | 0.000 | 1.000 | 0.600 to 1.000 | 5 |
+| R-2, arm A, high effort | 30 | 17 | 0.500 | 1.000 | 0.000 to 1.000 | 15 |
+| R-3, arm C, sample 3 | 30 | 29 | 1.000 | 1.000 | 0.000 to 1.000 | 24 |
+| R-4, arm C, low effort | 30 | 19 | 1.000 | 1.000 | 1.000 to 1.000 | 19 |
+| R-4, arm C, high effort | 30 | 30 | 1.000 | 1.000 | 0.000 to 1.000 | 24 |
+| R-5, arm D, second draw | 30 | 20 | 1.000 | 1.000 | 1.000 to 1.000 | 20 |
+| R-6, arm C, sample 4, P001 to P015 | 15 | 14 | 1.000 | 1.000 | 0.400 to 1.000 | 13 |
+
+The cells with a value hold different briefs in each row, so the rows are not compared. Over three samples of arm C the adherence of one brief had a
+median range of 0.000, but in 9 of 30 briefs the samples differed, by up to 1.000. Over arm D's two draws they differed in 11 of 30 briefs. In R-2
+and R-4 the low and high effort cells ran after the medium cells, so a change at the provider over those hours cannot be told apart from an
+effect of effort (next paragraph). Sources: `research-review-audit/rp-paid-items.md` Section 2.
+
+**Limits of all three comparisons.** These results are exploratory, and the Holm correction does not make them confirmatory. In RP-031 arm C ran after arms A, B and D
+in every block, and the repeat samples C2 and var-A ran last. In R-2 and R-4 the low and high effort cells ran after the medium
+cells. A change at the provider over those hours cannot be told apart from a difference between arms. Arm C's value comes from the
+plan its route kept, so the comparison measures arm C's planning step, not the route with several roles. Each brief has few
+scored attributes: one in 7 briefs, two in 21 and three in 2. In every scored song, tonic and mode got the same verdict, because both come from one key estimate. On other songs this estimate often named another key than the asked one; whether the estimate or the song was at fault was not decided (Section 7.2).
+So in 28 of the 30 briefs the score is in effect one check, whether the song is in the named key. The estimate is only ever major or minor.
+For the one mixolydian brief (P021, D mixolydian) the rule counts G major as right, because it has the same notes, and D major as wrong; every scored RP-031 song of that brief was read as D major and got 1/3. A failed cell counts 0, so a difference can come from how many
+plans were accepted as well as from how well the songs follow the brief. Adherence checks the key, mode and metre that the brief names against the song.
+It does not measure musical quality, and nobody listened to the songs for it.
+
+**Slot H. Not run or not estimable.** 17 of the 42 entries have no result: 7 not run and 10 not estimable. None of
+them is counted as zero, as a pass or as "no effect".
+
+Not run: E15, E26, E32, E44 and E52, and E43 and E63 (`holdout_sealed`). Not estimable: E13, E14, E29, E31, E35, E46, E51, E56, E57 and E58. The reason for each, and the parts of other entries that have no result, are in technical report Section 7.9.
+
+#### Main paper 6.3: Disclosures
+
+Table 11, the list of deviation items 22-75 with the results they touch, is in technical report Section 5.2a. The full text of every item is in `deviations.md`.
+
+#### Main paper 6.4: Separate prospective exploratory studies (not RC1)
+
+Studies started after the freeze are not RC1. Each was fixed in its own protocol, deviation entry or research ruling
+before its first send, runs on development briefs, has its own table and labels, and is never pooled with RC1 or used as an RC1 estimate.
+None is confirmatory. Their data are never a test set for the 400 USD study, which uses fresh briefs and seeds and
+cites them as design input only (Section 10.3). Paired intervals printed by the RC1 code are Newcombe's method 8
+(plain phi), whatever label the output carries, and are reported as method 8. Where a method-10 interval (corrected
+phi numerator; Newcombe 1998) is given, it is recomputed from the same counts outside the RC1 code, labelled as that
+recomputation and placed beside the method-8 row; it does not replace it. Bootstrap intervals of shifts, medians, AUC and ICC use the same code as those of means, but their coverage was not checked. With few briefs, percentile intervals can cover less often than they state; this was seen in simulations of regression with as few as ten groups (Sherman and le Cessie 1997, as reported by Cameron et al. 2008). Cost is billed USD from the wire logs, with booked but not
+billed USD beside it.
+
+The plan of each study (T1, T1b, T2, RR, protocol O, plan16k, P1, P2, P3 and P5) and the plan of the owner's listening session are in technical report Section 7.4. The estimates, Slot K, are in its Section 7.3.
+
+**Slot L.** No session has been held, so there are no counts. On 2026-12-12 the owner decided to hold none before the 400 USD study;
+a later one is a private check and is not cited.
+
 ---
 
 ## 8. Blocked and deferred arms (Table T11)

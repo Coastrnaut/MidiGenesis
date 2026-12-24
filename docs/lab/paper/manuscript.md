@@ -462,83 +462,78 @@ the full results and Section 6.12 the design limits with a planned rerun for eac
 Repetition on one machine is not replication, robustness or correctness. Hosted LLMs vary across runs even at
 temperature 0 (Atıl et al. 2025; Ouyang et al. 2025), so LLM results are recorded but not shown to be reproducible.
 
-### 5.6 X6: Metric behaviour under predeclared perturbations
+### 5.4 Audit of the metrics
 
-X6 repeated the tests of an earlier metric study (repository record MG-287) on the 24 prose-arm pieces: tempo ×1.3, velocity ×0.82,
-transposition +5 and a within-track pitch shuffle. A metric passes invariance if at least 90% of pieces change by at
-most 0.05, and known groups if at least 70% fall after the shuffle with Holm-corrected p ≤ 0.05.
+Several of the system's own metrics fail basic checks. The checks below ran on the pinned build (X6, X7), in earlier
+studies of our repository, and in RC1 on the later build (E41, E49, E59, E64). Technical report Sections 6.6, 6.7, 6.9,
+7.7 and 7.8 give the full tables.
 
-**Table 6.** X6 results (full table: technical report Section 6.6, Table T6).
+*Perturbations (X6).* X6 repeated the tests of an earlier metric study (repository record MG-287) on the 24 prose-arm
+pieces: tempo ×1.3, velocity ×0.82, transposition +5 and a within-track pitch shuffle. A metric passes invariance if
+at least 90% of pieces change by at most 0.05, and known groups if at least 70% fall after the shuffle. Five of five
+testable pitch metrics passed. Leap recovery and phrase development had failed the same test in the earlier study; an
+exploratory rerun of both sets on one later build puts the difference in the pieces, not in the build, the shuffle or
+the rule. Our plan misassigned two metrics: interval entropy rises under shuffle, as an entropy should, and accent
+alignment is a rhythm metric. Accent alignment also failed velocity invariance: its formula, the on-beat minus off-beat
+mean velocity divided by 64, scales with velocity. RC1 later marked four of the five pitch metrics that passed, and
+interval entropy and gap fill, as invalid until fixed (E64, below); X6 compared MIDI files with each other, where a
+later control found no such move. Each row of X6 is a sensitivity screen, not an equivalence test.
 
-| Metric | Invariant (tempo / velocity / transpose) | Shuffle: lower / n | Known-groups |
-|---|---|---|---|
-| melody.phrase_development | yes / yes / yes | 19/24 (5 unchanged) | pass |
-| melody.leap_recovery | yes / yes / yes | 22/24 | pass |
-| harmony.chord_tone_ratio | yes / yes / yes | 24/24 | pass |
-| melody.stepwise_ratio | yes / yes / yes | 24/24 | pass |
-| melody.motif_recurrence | yes / yes / yes | 24/24 | pass |
-| melody.interval_entropy | yes / yes / yes | 3/24 (rises) | misassigned |
-| rhythm.accent_alignment | yes / **no (11/24 within)** / yes | 0/24 | misassigned (rhythm metric) |
-| interval.gap_fill | not reported by the CLI | 0/24 (rises; later build) | fails |
+*One score against a ranking by dominance (X7).* For each brief, 10 generations were scored on five objectives. A mean
+0.68 of non-dominated candidates lay outside the composite score's top 3. *Post hoc*, a ranking that is random with
+respect to dominance gives 0.70 in expectation, so the endpoint cannot tell the composite from a random ranking. The
+objectives were nearly unrelated, and a median 8 of 10 candidates were non-dominated, which is what chance predicts.
+X7 shows nothing about better music.
 
-Five of five testable pitch metrics passed. RC1 later marked four of these five (all but the chord-tone ratio), and interval entropy and gap fill, as invalid until fixed, because they moved when a plan was first exported to MIDI (E64, Section 6.2); X6 compared MIDI files with each other, where the later control below found no such move. Leap recovery and phrase development failed the same test in the earlier study. An exploratory rerun of both sets on one later build (c1605ffea8) puts the difference in the pieces, not in the build, the shuffle or the rule: 27 of the 36 earlier pieces start at or below the leap recovery that their own notes give in random order, against 2 of 24 here, and 11 of the 36 start at zero phrase development, so the 70% rule could not be met. On the earlier pieces stepwise ratio and motif recurrence fail as well. Our plan misassigned two metrics: interval entropy rises under shuffle, as an entropy should, and
-accent alignment is a rhythm metric. Accent alignment also failed velocity invariance, where it had passed in the earlier study. Its formula, the on-beat
-minus off-beat mean velocity divided by 64, scales with velocity, so a ×0.82 change exceeds the 0.05 tolerance
-whenever that gap exceeds about 18 velocity steps; 14 of the 24 pieces have such a gap (above 17.78 steps). 13 of them moved by more than 0.05, and the other by 0.0499.
-The run had no identity control. One added later, on the later build, moved no metric in any of the 24 pieces, so writing the file again does not explain a row. One limit weakens every row: the material is narrow and comes from the system itself (Section 8.1). Each row is a sensitivity screen (one full shuffle, a fixed 0.05 tolerance), not an equivalence test.
-These are construct checks, not quality measures.
+*Earlier negative results.* In the offline arms of the earlier plan benchmark, MGL with algorithmic critique scored lower
+than the earlier procedural generator on its primary objective, an energy-arc fit (mean difference -0.152 over 87 pairs
+from 29 prompts), **against its preregistered hypothesis**. The earlier metric study recorded **11 failures** over 36
+synthetic pieces, among them an energy-arc objective unknown on every piece and two metrics gameable under weak
+mutation. Under strong optimisation a proxy can rise while the target falls (Gao, Schulman and Hilton 2023a), and the
+product's evolutionary search iterates selection on such metrics.
 
-### 5.7 X7: Pareto vs a single score
+*RC1: declared relations, the parser and a control that should change nothing (E41, E49, E64).* These three product
+tests went against their registered criterion, and each narrows the wording of a reason.
 
-For each brief, 10 generations (seeds 1-10) were scored on five objectives (chord-tone ratio, motif
-recurrence, groove consistency, role separation and the negative of register collisions; each a ratio from 0 to 1; E64 later marked motif recurrence, but all candidates here were scored in one form, as projects). A mean 0.68 of non-dominated candidates lay
-outside the composite score's top 3 (bootstrap 95% 0.64-0.71). *Post hoc*, a ranking that is random with respect to
-dominance gives 0.70 in expectation (permutation 95% 0.66-0.74), with a floor of 0.59, so the endpoint cannot tell the
-composite from a random ranking. The composite agreed only moderately with 200 random weightings of the five objectives
-(median Kendall τ 0.42), less than two random weightings agree (0.56). The objectives were nearly unrelated (median
-|ρ| ≤ 0.22) and a median 8 of 10 candidates were non-dominated, which is what chance predicts: with 10 candidates and
-five independent continuous objectives, 8.13 are non-dominated in expectation. Non-dominated selection returns a set of trade-off
-alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026; Freitas and Guimarães 2011),
-which matters only when objectives conflict and the pool populates the front; X7 met neither condition. X7 shows
-nothing about better music.
+| Entry | Label | Result with its denominator | Criterion | What limits it | sha256 |
+|---|---|---|---|---|---|
+| E41 | Observed | Of 898 declared metric relations, 817 held, **8 were violated and 73 were not checked** (817 of the 825 checked, 0.990; 0.910 of all declared). 7 engine components also fail the transposition relation; this was read from the stored tables of the program's own tests (a test keeps them equal to computed ones), not measured in the run | **not met** | 113 of the 817 compared a song with itself, because respelling does not change a score; without them 704 of 712 held (0.989). The planned part on 24 songs x 3 seeds was not run, because the command takes no song. Velocity scaling is not in the registered list of relations; 114 of the 898 relations and 6 of the 8 violations come from it. Without it 713 of 715 checked relations held and 2 were violated, so the criterion is still not met. The 73 are all 44 relations on section order (no generated case could be reordered) and 29 relations of four metrics that never had a value. 1,000 generated cases per relation for the metrics, in 3/4 and 4/4 only, fewer where a relation did not apply (detectable rate up to 0.27); the seven engine failures rest on 2 cases each; the accent-alignment cell was known to be wrong before the run | bc006166 |
+| E49 | Observed | 0 crashes and 0 timeouts (only cases over 10 s count; the registered limit was 2 s) in 40,010 cases (rule-of-three upper bound 0.000075), but **4 sentences the grammar allows were rejected by the parser** | **not met** | Of 80,000 cases registered over four arms, 40,010 are counted. Wrong texts were tested much less than planned: 2,110 of 20,000, because the tool fixes its own mix. The four rejected sentences come from the third arm (20,010 texts), which ran but is not in the 40,010. The tool does not shrink failing inputs and did not save the four texts. Written again on 2026-12-23, all four set one parameter twice, which the language description forbids: the parser is right, and our machine-readable grammar lacks the rule. The narrowing of C01-R2 stays as registered; some seeds were used in development (item 26) | 2c84a74a |
+| E64 | Observed | **39 registry metrics moved under a control that should not move them**, on at least one of 24 songs (240 cells: each song under the control and nine other conditions; these are not the 39 metrics that `analyze` reported on the pinned build, Section 3.7); 29 metrics, 3 of them among the 39, also changed through format loss | **not met** | All 206 moves came from the first export of a plan to MIDI, in 10 of the 24 songs; saving a MIDI file again gave the same bytes in 24 of 24 songs, so nothing could move there; saving a project again moved nothing. In 9 of the 10 the imported file was scored on a different set of melody tracks, because the file did not keep track roles. A later check (`e64-cause-check.md`, 2026-12-22, newer build) kept the roles in the file: none of the 39 moved in the 22 songs without overlapping notes of one pitch, although its own pass rule failed on two other metrics. On four of the songs, a later build gave the file's values exactly once roles, theme tags and overlapping notes were changed in the plan as the export changes them (`lifting-the-e64-marks.md`) | 3d1f30a5 |
 
+*Consequences fixed before the runs.* E41: the eight violating pairs are six metrics under velocity scaling
+(`rhythm.accent_alignment`, `rhythm.metric_accent_alignment`, `expression.dynamic_arc_fit`,
+`groove.accent_agreement`, `expressive.velocity_contour_correlation`, `expressive.accent_consistency`) and two under
+a whole-bar shift (`melody.phrase_development`, `seam.density_step`). The seven components are
+`bi_contrary_to_lead`, `ii_guitar_voicing`, `ii_string_divisi`, `riser_build`, `sa_beat_accents`,
+`vl_register_aware` and `xenakis_sieve`. Reasons C13-R1 (what each metric measures) and C20-R2
+(swapping one component at a time) are narrowed to the metrics and engines whose relations hold. E49: reason C01-R2 is narrowed until the parser is fixed and measured
+again under a new entry. E64: the 39 metrics are marked invalid until fixed; technical report Section
+7.1 names them.
 
+The cause found for E64 matters for every metric that reads the melody: the first export of a plan to MIDI loses the
+track roles, so an imported file can be scored on another melody track (Section 3.5). It is not that 39 metrics compute
+wrongly.
 
-### 5.10 Earlier negative results
+*RC1: the composite against trivial patterns (E59).* E59 is one of the 17 contrasts registered as primaries (Section
+5.5). "Raw p" is unadjusted and one-sided; the Holm values come from the frozen claim table.
 
-Two earlier studies in our repository, run under their own protocols, gave negative results. A negative result speaks only about the configurations that were tested (Dacrema et al. 2019; Melis et al. 2018).
-In the offline arms of the earlier plan benchmark, MGL with algorithmic critique scored lower than the earlier
-procedural generator on its primary objective, an energy-arc fit (mean difference -0.152, r = -0.920 over 87 pairs from 29 prompts, in the record of 2026-11-30; by prompt r is -0.89; Holm-significant
-in that study's own analysis; read here as exploratory),
-**against its preregistered hypothesis**, and its critique fitness includes two metrics later found gameable. The
-earlier metric study recorded **11 failures** over 36 synthetic pieces, among them an energy-arc objective unknown on
-every piece and two metrics gameable under weak mutation; under strong optimisation a proxy can rise while the target
-falls (Gao, Schulman and Hilton 2023a; Jaques et al. 2017), and the product's evolutionary search iterates selection on such metrics
-(technical report Section 6.9).
+| Entry (family) | Question and main caveat | Estimate [interval] | Effective n; MDE | Raw p | Holm-adjusted p: own family / all 17 | Criterion | sha256 |
+|---|---|---|---|---|---|---|---|
+| E59 (C13-R1) | Does the weight-profile composite rank the songs above trivial patterns, after MIDI re-import? 4 metrics not estimable after import, so items can be scored on different weights. Motif recurrence and stepwise ratio, two metrics of the composite, are among the 39 marked by E64: in an imported file the program infers which part is the melody. The 72 controls are 24 lengths at 3 seeds (for the chord and the arpeggio pattern only 46 different files each) but were resampled as if independent, so the random-notes interval may be off | ranking score (AUC): chord pattern 0.0 [0, 0]; arpeggio 0.0 [0, 0]; random notes 0.869 [0.740, 0.975], uneven over the genres: 1.00 in six, 0.48 in rock and 0.56 in jazz (three songs each, exploratory) | 24 songs, 72 controls per generator; 0.9 as written | 1.0 (largest of 3) | 1 / 1 | **not met**: chord and arpeggio patterns scored above all 24 songs. Computed later on the 7 metrics that every item has (2026-12-23, exploratory): 0.167, 0.366 and 0.982, so both patterns still win more often than they lose | 31b0218d |
 
-### 5.11 Exploratory provider observations: a catalogue of failure modes
+*Narrowing after E59 (reason C13-R1), as fixed before the runs.* C13-R1 says that each metric measures a selected
+construct and none stands for overall quality. In E59 the weight-profile composite placed two trivial generators
+above real songs, so, as the registration requires, the composite is removed from quality wording in this paper: no
+sentence uses it as evidence that a piece is good, better or musical, and the paper does not say that it separates
+songs from trivial patterns. This narrowing applies the registered rule. It is not a direction reading, because the
+guard's check (the same scores on one common set of weights) was not computed. Together with E41, C13-R1 is also
+limited to the metrics whose declared relations hold. E43, the other member of the family, was not run.
 
-Exploratory provider runs outside our analysis plans, mostly one run per cell and on other builds, show five failure
-modes (counts in technical report Section 6.11, Table T10; no comparison of models, plans or tools): plans refused after one repair turn; brief
-attributes lost between brief and plan (a default `Tempo: 120 BPM` line overrode the prose tempo, fixed after the
-pin); output cut off by reasoning in the local model; tool use that varied with settings from 0 to 520 calls; and a
-diagnosis tool that misled on 2 of 4 songs. Tool observations can ground a model in computed facts (Yao et al. 2023;
-Gou et al. 2024), but this was shown for search, a calculator (one fine-tuned model) and, by small or mixed margins, interpreters, not note inspection. Tool access
-by itself is not enough: in one preprint on long delegated document edits (52 domains, music notation among them),
-four GPT-family models given a basic harness with file and Python tools degraded documents more than without tools (on
-average 6% more after 20 interactions; Laban et al. 2026, Section 4.2), and
-in one music-analysis preprint, five audio-language models followed a tool's stated conclusion even when it was wrong,
-and most failed more often as the reasoning left to them grew (Rajesh et al. 2026, Section 3). None of this tests
-whether tools help.
-
-### 5.12 Claims-versus-code audit
-
-After the first draft, every statement in the manuscript, the argument nodes or the analysis plan that rested on
-design text was re-read against the code. The audit found 23 items (20 distinct issues): 10 statements the code
-contradicted, 7 whose scope had to be stated, 4 from review rounds and 2 from code checks. Every item but one (item 17, a rule on how work
-not yet gated is cited, on which no sentence depends) is now stated for the pinned build; the project has since fixed 20 of items 1-23 on its main branch (items 8 and 13 in part) and both
-items added later (24, 25); items 16 and 17 need no code change and item 1 is stated, not fixed (technical report Section 4). None changed an X1-X7 number. The audit is a finding about method: a description first written from
-design documents needed 23 corrections (20 distinct issues) once the code was read (technical report Section 6.10).
+*Two further audits.* Exploratory provider runs outside our analysis plans, mostly one run per cell and on other
+builds, show five failure modes (technical report Section 6.11, Table T10); they do not test whether tools help. And a
+description of the system first written from design documents needed 23 corrections (20 distinct issues) once the code
+was read (technical report Section 6.10); none changed an X1-X7 number.
 
 ---
 
@@ -609,22 +604,6 @@ is RC1 (item 66; rulings §174-§175).
 rule (E11, E39, E60). The other eight gave no result: E13, E14, E35, E46 and E51 were not
 estimable, and E15, E26 and E44 were not run (Slot H). The three re-analysis entries of this class are in Slot F.
 
-| Entry | Label | Result with its denominator | Criterion | What limits it | sha256 |
-|---|---|---|---|---|---|
-| E41 | Observed | Of 898 declared metric relations, 817 held, **8 were violated and 73 were not checked** (817 of the 825 checked, 0.990; 0.910 of all declared). 7 engine components also fail the transposition relation; this was read from the stored tables of the program's own tests (a test keeps them equal to computed ones), not measured in the run | **not met** | 113 of the 817 compared a song with itself, because respelling does not change a score; without them 704 of 712 held (0.989). The planned part on 24 songs x 3 seeds was not run, because the command takes no song. Velocity scaling is not in the registered list of relations; 114 of the 898 relations and 6 of the 8 violations come from it. Without it 713 of 715 checked relations held and 2 were violated, so the criterion is still not met. The 73 are all 44 relations on section order (no generated case could be reordered) and 29 relations of four metrics that never had a value. 1,000 generated cases per relation for the metrics, in 3/4 and 4/4 only, fewer where a relation did not apply (detectable rate up to 0.27); the seven engine failures rest on 2 cases each; the accent-alignment cell was known to be wrong before the run | bc006166 |
-| E49 | Observed | 0 crashes and 0 timeouts (only cases over 10 s count; the registered limit was 2 s) in 40,010 cases (rule-of-three upper bound 0.000075), but **4 sentences the grammar allows were rejected by the parser** | **not met** | Of 80,000 cases registered over four arms, 40,010 are counted. Wrong texts were tested much less than planned: 2,110 of 20,000, because the tool fixes its own mix. The four rejected sentences come from the third arm (20,010 texts), which ran but is not in the 40,010. The tool does not shrink failing inputs and did not save the four texts. Written again on 2026-12-23, all four set one parameter twice, which the language description forbids: the parser is right, and our machine-readable grammar lacks the rule. The narrowing of C01-R2 stays as registered; some seeds were used in development (item 26) | 2c84a74a |
-| E64 | Observed | **39 registry metrics moved under a control that should not move them**, on at least one of 24 songs (240 cells: each song under the control and nine other conditions; these are not the 39 metrics that `analyze` reported on the pinned build, Section 3.7); 29 metrics, 3 of them among the 39, also changed through format loss | **not met** | All 206 moves came from the first export of a plan to MIDI, in 10 of the 24 songs; saving a MIDI file again gave the same bytes in 24 of 24 songs, so nothing could move there; saving a project again moved nothing. In 9 of the 10 the imported file was scored on a different set of melody tracks, because the file did not keep track roles. A later check (`e64-cause-check.md`, 2026-12-22, newer build) kept the roles in the file: none of the 39 moved in the 22 songs without overlapping notes of one pitch, although its own pass rule failed on two other metrics. On four of the songs, a later build gave the file's values exactly once roles, theme tags and overlapping notes were changed in the plan as the export changes them (`lifting-the-e64-marks.md`) | 3d1f30a5 |
-
-*Consequences fixed before the runs.* E41: the eight violating pairs are six metrics under velocity scaling
-(`rhythm.accent_alignment`, `rhythm.metric_accent_alignment`, `expression.dynamic_arc_fit`,
-`groove.accent_agreement`, `expressive.velocity_contour_correlation`, `expressive.accent_consistency`) and two under
-a whole-bar shift (`melody.phrase_development`, `seam.density_step`). The seven components are
-`bi_contrary_to_lead`, `ii_guitar_voicing`, `ii_string_divisi`, `riser_build`, `sa_beat_accents`,
-`vl_register_aware` and `xenakis_sieve`. Reasons C13-R1 (what each metric measures) and C20-R2
-(swapping one component at a time) are narrowed to the metrics and engines whose relations hold. E49: reason C01-R2 is narrowed until the parser is fixed and measured
-again under a new entry. E64: the 39 metrics are marked invalid until fixed; technical report Section
-7.1 names them.
-
 The table above keeps the three entries that went against their criterion. The other eleven rows, with what limits each one, and notes on E15, E39, E44 and the runner's outcome "self-check failed" are in technical report Section 7.7.
 
 **Slot E. Registered contrasts.** The 17 entries registered as primaries, each with one raw p. Results against or
@@ -649,7 +628,6 @@ MDE is the minimum detectable effect (80% power). For E05, E06 and E08 it is the
 | E03 (C16-R1) | Does the measured value follow the set value (rank correlation per song)? The product measures itself. Swing was measured on a test track added to each song (it gave the same values in all 22 songs that are not in 6/8, so these are one measurement, not 22), and velocity on an added drum track in the 7 songs without drums, not on the songs' own tracks | smallest median 0.993 (TENSION) [0.990, 0.997]; density 0.997, energy 0.996, velocity 0.996, swing 1.0. Registered secondary result: TENSION and ENERGY do not act apart on mean note velocity (interaction 1.62 [1.41, 1.93] in coded units, about 6.5 velocity steps between the extremes) | 24 songs per parameter, swing undefined on 2 (the two undefined songs count as 0); d 0.73 | 0.00057 (largest of 5) | 0.00057 / 0.0063 | **not met**: swing had 60 dead zones (share 0.083), where a changed setting changed nothing, all in the two songs in 6/8 | 4f333cf1 |
 | E10 (C13-R3) | Songs where a search raised the composite while adherence fell, minus the same for random search. The composite partly reads the plan and default values | 0.0 [0.0, 0.0] | 24 songs, only 3 with a difference, so the smallest possible p is 0.125; no MDE: 3 differing songs cannot reach 0.05 | 0.125 | 0.125 / 1 | **not met**: the test could not reach 0.05; a result without information, not evidence of no effect; adherence rests on five checks, and 65 of 72 cases met all of them before the search; only one of the five, the key, ever differed between the arms (4 cases). The registered guards made no difference: with and without them all 72 cases gave the same song | 33671abc |
 | E17 (C17-R3) | Cadences at section ends, boundary-aware minus current melody engine. One key per song; project cadence checker; transition engine inactive. In 12 of 24 songs no section end had a cadence that could be judged; these count as 0 in both arms | 0.0 [0.0, 0.0] | 24 songs, 0 with a difference; no useful MDE (registered d 0.55 assumes 24 differing songs) | 1.0 | 1 / 1 | **not met**: the arms gave the same value on all 24 songs; 110 of the 120 pairs of files were identical, because 17 of the 24 plans have a written lead theme, so the choice under test hardly had an effect; a benefit at the section ends stays unmeasured, as the registration says for this outcome | 54fdf562 |
-| E59 (C13-R1) | Does the weight-profile composite rank the songs above trivial patterns, after MIDI re-import? 4 metrics not estimable after import, so items can be scored on different weights. Motif recurrence and stepwise ratio, two metrics of the composite, are among the 39 marked by E64: in an imported file the program infers which part is the melody. The 72 controls are 24 lengths at 3 seeds (for the chord and the arpeggio pattern only 46 different files each) but were resampled as if independent, so the random-notes interval may be off | ranking score (AUC): chord pattern 0.0 [0, 0]; arpeggio 0.0 [0, 0]; random notes 0.869 [0.740, 0.975], uneven over the genres: 1.00 in six, 0.48 in rock and 0.56 in jazz (three songs each, exploratory) | 24 songs, 72 controls per generator; 0.9 as written | 1.0 (largest of 3) | 1 / 1 | **not met**: chord and arpeggio patterns scored above all 24 songs. Computed later on the 7 metrics that every item has (2026-12-23, exploratory): 0.167, 0.366 and 0.982, so both patterns still win more often than they lose | 31b0218d |
 
 *Guards.* E10 and E59 carry interpretation guards fixed before the runs. For both: guard check computed: no; agrees:
 not applicable; no direction reading beyond the registered criterion. E17's check with the second cadence option off
@@ -676,14 +654,6 @@ The registered t test gives p 0.0416. An exact sign test on the three codes that
 depends on the test; the registered value is the one that counts. The two intervals for E50 were recomputed for the
 mean over codes, and the recorded ones were for the mean over items (rulings §190). E50 is not one of the reasons
 counted below.
-
-*Narrowing after E59 (reason C13-R1), as fixed before the runs.* C13-R1 says that each metric measures a selected
-construct and none stands for overall quality. In E59 the weight-profile composite placed two trivial generators
-above real songs, so, as the registration requires, the composite is removed from quality wording in this paper: no
-sentence uses it as evidence that a piece is good, better or musical, and the paper does not say that it separates
-songs from trivial patterns. This narrowing applies the registered rule. It is not a direction reading, because the
-guard's check (the same scores on one common set of weights) was not computed. Together with E41, C13-R1 is also
-limited to the metrics whose declared relations hold. E43, the other member of the family, was not run.
 
 *Count of newly backed reasons.* The preregistration sets a threshold of six reasons newly backed, counted with Holm
 across all 17 primaries (`paper/v2/decision-rules.md` rule RL-1). The registered count is six: C02-R1, C04-R3,
