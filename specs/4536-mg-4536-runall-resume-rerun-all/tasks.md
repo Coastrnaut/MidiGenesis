@@ -30,7 +30,7 @@
 - [X] T011 (2026-12-24: slot-5 configure rc 0, build2 rc 0, no warnings) Build `mg_evidence mg_core_tests midigenesis midigenesis_studio_core` through the build token (-j 5), after re-configuring (CMake files changed)
 - [X] T012 (2026-12-24: 23/23 Passed in testC incl. evidence.run_all_* and governance.r6_pipeline_*; plan Results filled) Run the test regex above through the test pool; fill plan.md Results from the log
 - [X] T013 (2026-12-24: applied in slot-5 per the lead, failed RRA-002/003/005 only, reverted, rebuilt) Apply the T009 patch on a scratch copy, rebuild mg_evidence there, run `evidence.run_all_resume_rerun_all`: it fails on RRA-002/003/005 (SC-003)
-- [ ] T014 Converge through the Skill tool (entry chain mg_evidence main -> cli.cpp runCli -> commands.cpp builtinCommands -> runall.cpp command `run-all` -> runAll), converge.md record
+- [X] T014 (2026-12-24: speckit-converge run, converged, converge.md written) Converge through the Skill tool (entry chain mg_evidence main -> cli.cpp runCli -> commands.cpp builtinCommands -> runall.cpp command `run-all` -> runAll), converge.md record
 
 ## Dependencies
 
