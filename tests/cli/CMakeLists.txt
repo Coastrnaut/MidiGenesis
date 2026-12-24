@@ -2887,6 +2887,17 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     add_test(NAME cli.factory_auto_usage COMMAND mg_qt_tests factory_auto_usage)
     set_tests_properties(cli.factory_auto_usage PROPERTIES PASS_REGULAR_EXPRESSION "factory_auto_usage: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4562 cli.factory_unsaved_two_jobs: `factory run --auto-usage --jobs 2` with cell 1's stream.jsonl blocked and a 5 s
+    # after-send reading (the fake's FAKE_CLAUDE_USAGE_DELAY_MS=MS@N): the stop comes first, no send after it. Synthetic only.
+    mg_test_program(mg_qt_tests factory_unsaved_two_jobs cli/factory/test_factory_unsaved_two_jobs.cpp)
+    target_link_libraries(factory_unsaved_two_jobs PRIVATE Qt6::Core)
+    target_compile_definitions(factory_unsaved_two_jobs PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_unsaved_two_jobs)
+    add_dependencies(factory_unsaved_two_jobs midigenesis_ws)
+    add_test(NAME cli.factory_unsaved_two_jobs COMMAND mg_qt_tests factory_unsaved_two_jobs)
+    set_tests_properties(cli.factory_unsaved_two_jobs PROPERTIES PASS_REGULAR_EXPRESSION "factory_unsaved_two_jobs: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3910 cli.factory_reset_wait: `factory run|interleave --auto-usage --wait-for-reset` over the fake Claude program; the
     # planted usage report changes while the run waits. Synthetic only; never the real claude or the network.
     mg_test_program(mg_qt_tests factory_reset_wait cli/factory/test_factory_reset_wait.cpp)
