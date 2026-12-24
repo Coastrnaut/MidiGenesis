@@ -16,7 +16,7 @@
 - [ ] T003a [US1] Red test in tests/core_standalone/factory_run_check.cpp (FR-005): cell 1 unsaved and refused with the weekly limit ends with `factory.weekly_limit` (exit 5), no send after it; the same with a session limit ends with `factory.reply_unsaved`; a weekly stop set by cell 2 before cell 1's failure is kept
 - [ ] T004 [US1] Red test tests/cli/factory/test_factory_unsaved_two_jobs.cpp over `midigenesis_ws factory run --auto-usage --jobs 2` with the fake program and the 5 s delay (T001); NOT case without the blocking folder: 4 sends; kill during the delay and run again: cell 1 held, not resent
 - [ ] T005 [US1] In src/ai/factory/factory_run.cpp right after the store (:1168) take the lock and apply MG-3930's rule (halt empty, paused or model_limit -> stopped, `factory.reply_unsaved`) for every unsaved file of the reply; keep the block at :1548-1551 as a guard
-- [ ] T005b [US1] In the spend block (factory_run.cpp:1498) accept the halt set by this cell's own early unsaved stop, so a weekly, credit, login, claude-check or unknown spend refusal of the same cell replaces `factory.reply_unsaved` (plan Design 2a); T003a turns green
+- [ ] T005b [US1] In the spend block (factory_run.cpp:1498) accept the halt set by this cell's own early unsaved stop, so only a weekly, credit or login refusal of the same cell replaces `factory.reply_unsaved` (a claude-check or unknown spend refusal leaves it) (plan Design 2a); T003a turns green
 - [ ] T006 [US1] Same test (T003): a weekly stop reached at the same time keeps its code (FR-005); the going cell 2 is stored with state replied (FR-003)
 
 ## Phase 3: User Story 2 - The stop is said at once (P2)

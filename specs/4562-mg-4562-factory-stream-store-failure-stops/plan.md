@@ -30,9 +30,9 @@ tests/cli/CMakeLists.txt:2878-2890).
 2. The block at :1548-1551 stays as a no-op guard (the halt is already set).
 2a. Spend codes keep their rank (spec FR-005): the spend block (:1498) today runs only while `halt` is empty or paused, so after the early stop a weekly, credit
    or login refusal of the same cell would lose its code. The block's condition therefore also accepts `haltCode == "factory.reply_unsaved"` set by this same cell
-   (a local flag `ownUnsavedStop`); then the codes `factory.weekly_limit`, `factory.credit_limit`, `factory.login`, `factory.claude_check` and
-   `factory.spend_refusal` replace it, while the pause branches (session limit, network, overload, rate limit, MG-3910 waits) and `factory.model_limit` leave
-   `factory.reply_unsaved` in place (README.md:1162). A stop set before by another worker is never replaced. Test: T003a.
+   (a local flag `ownUnsavedStop`); then only the codes `factory.weekly_limit`, `factory.credit_limit` and `factory.login` replace it, as spec FR-005 and README.md:1162-1163 say ("a
+   weekly, credit or login stop keeps its own code"). Every other branch leaves `factory.reply_unsaved` in place: the pause branches (session limit,
+   network, overload, rate limit, MG-3910 waits), `factory.model_limit`, `factory.claude_check` and `factory.spend_refusal`. A stop set before by another worker is never replaced. Test: T003a.
 3. The after-send read (:1464-1476) runs as today for the held cell.
 4. Fake program: the planted usage report fixture gains a delay field (test seam in tests/ only).
 
