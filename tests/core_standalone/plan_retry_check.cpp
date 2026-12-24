@@ -1,0 +1,159 @@
+// MG-1316 backlog.cap_0030.ac01_retry_rate_limited_stage_only_reques (Qt-free): after a rate-limited plan request the
+// person's retry sends the same request once, under a new attempt that names the failed one, with the same brief hash; it
+// writes nothing else (the failed attempt's events, other events and the request bytes stay as they were). A retry of a
+// non-rate-limited failure, of an older attempt, or with another provider label is refused before anything is recorded.
+// Planted faults (spec-handover/planted-1316-*.patch): the retry rebuilt from a changed base, the retry allowed for any
+// provider failure, and the retry not recorded before it is returned.
+#include "mg_test_main.h"
+#include <cstdint>
+#include <cstdio>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "midigenesis/mgl/examples.h"
+#include "midigenesis/orchestration/llm_song_plan.h"
+#include "midigenesis/orchestration/plan_editing.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+using namespace mg;
+using namespace mg::orch;
+
+namespace {
+struct StepClock {
+    std::int64_t ms = 1700000000000;
+    ws::UtcTime operator()() { ms += 1000; return ws::UtcTime{ms}; }
+};
+std::string validMgl() {
+    for (const auto& e : mgl::modelExamples())
+        if (e.id == "minimal_form") return e.text;
+    return {};
+}
+ai::StructuredResponse reply(std::string text) {
+    ai::StructuredResponse r;
+    r.ok = true;
+    r.text = std::move(text);
+    r.stopReason = ai::StopReason::EndTurn;
+    r.usage.inputTokens = 900;
+    r.usage.outputTokens = 120;
+    r.usage.reported = true;
+    r.model = "scripted-model";
+    return r;
+}
+ai::StructuredResponse failure(ai::FailureKind k, std::string code, int status) {
+    ai::StructuredResponse r;
+    r.failure = ai::makeFailure(k, std::move(code), "scripted failure", status, status == 429 ? 30000 : -1);
+    return r;
+}
+std::vector<std::string> payloads(ws::WorkspaceStore& store) {
+    auto rd = std::move(store.read()).take();
+    std::vector<std::string> out;
+    for (const auto& e : rd->events(100000).value()) out.push_back(e.kind + "|" + e.payload);
+    return out;
+}
+PlanDraft baseDraft() {
+    PlanDraft d = defaultPlanDraft();
+    d.name = "Retry song";
+    d.brief.prompt = "A bright pop song with a clean guitar.";
+    d.brief.mood = "bright";
+    return d;
+}
+// Sends ask once through the provider and records the reply (the person's single press).
+Result<PlanStep> sendOnce(SongSessionPlanner& planner, ai::ModelProvider& p, PlanAsk& ask) { return planner.receive(ask, p.send(ask.request)); }
+}  // namespace
+
+MG_TEST_MAIN(plan_retry_check) {
+    const std::string mglText = validMgl();
+    CHECK(!mglText.empty());
+    const PlanDraft base = baseDraft();
+
+    ws::MemoryWorkspaceStore store;
+    ws::IdGenerator ids;
+    auto song = ws::WorkspaceService::create(store, "plan-retry", ids).take();
+    SongSessionPlanner planner(song, ids, StepClock{});
+
+    // 1. The first request ends rate limited: one call, provider_failed/rate_limited.
+    ai::ScriptedModelProvider p("scripted-planner", ai::claudeCapabilities(),
+                                {failure(ai::FailureKind::RateLimited, "provider.rate_limited", 429), reply(mglText)});
+    const PlanProviderLabel who = labelOf(p, "scripted-model");
+    auto ask = planner.begin(base, "brief-hash-r", who);
+    CHECK(ask.ok());
+    auto first = sendOnce(planner, p, ask.value());
+    CHECK(first.ok() && first.value().outcome && first.value().outcome->status == LlmPlanStatus::ProviderFailed);
+    CHECK(first.value().outcome->failureKind == "rate_limited");
+    CHECK(p.calls() == 1);
+    const std::string failedId = ask.value().attempt;
+    const std::string firstDigest = ask.value().digest;
+
+    // 2. Nothing is sent by waiting or reading: history twice, still one call.
+    CHECK(planner.history().ok() && planner.history().ok());
+    CHECK(p.calls() == 1);
+    const auto before = payloads(store);
+
+    // 3. Another provider label is refused, naming both; nothing recorded.
+    PlanProviderLabel other = who;
+    other.provider = "another-provider";
+    auto wrong = planner.retryRateLimited(failedId, base, other);
+    CHECK(!wrong.ok() && wrong.error().code == "orch.llmplan.retry_provider");
+    CHECK(wrong.error().message.find("another-provider") != std::string::npos && wrong.error().message.find("scripted-planner") != std::string::npos);
+    // A changed base gives another request: refused as changed.
+    PlanDraft changed = base;
+    changed.brief.prompt = "A dark song with a heavy bass.";
+    auto diff = planner.retryRateLimited(failedId, changed, who);
+    CHECK(!diff.ok() && diff.error().code == "orch.llmplan.retry_changed");
+    CHECK(payloads(store) == before);
+
+    // 4. The retry: recorded before return (one new request event, nothing else changed), same digest, same brief hash.
+    auto retry = planner.retryRateLimited(failedId, base, who);
+    CHECK(retry.ok());
+    CHECK(p.calls() == 1);  // recorded, not sent
+    const auto afterRecord = payloads(store);
+    CHECK(afterRecord.size() == before.size() + 1);
+    for (std::size_t i = 0; i < before.size(); ++i) CHECK(afterRecord[i] == before[i]);
+    CHECK(afterRecord.back().rfind(std::string(kLlmPlanRequestEvent) + "|", 0) == 0);
+    CHECK(afterRecord.back().find("\"retry\"") != std::string::npos);
+    CHECK(afterRecord.back().find("retryOf") != std::string::npos && afterRecord.back().find(failedId) != std::string::npos);
+    CHECK(retry.value().digest == firstDigest);
+    CHECK(retry.value().briefHash == "brief-hash-r");
+    CHECK(retry.value().attempt != failedId);
+
+    // 5. The single press sends once; the new attempt is proposed and names the failed one; the failed one is unchanged.
+    auto second = sendOnce(planner, p, retry.value());
+    CHECK(second.ok() && second.value().outcome && second.value().outcome->status == LlmPlanStatus::Proposed);
+    CHECK(p.calls() == 2);
+    auto h = planner.history();
+    CHECK(h.ok() && h.value().size() == 2);
+    CHECK(h.value()[0].attempt == failedId && h.value()[0].status == LlmPlanStatus::ProviderFailed && h.value()[0].retryOf.empty());
+    CHECK(h.value()[1].retryOf == failedId && h.value()[1].requests == 1);
+    CHECK(h.value()[1].provenance.requestDigests.size() == 1 && h.value()[1].provenance.requestDigests[0] == firstDigest);
+    // The finished retry cannot be retried again (newest attempt is not rate limited).
+    auto again = planner.retryRateLimited(retry.value().attempt, base, who);
+    CHECK(!again.ok() && again.error().code == "orch.llmplan.not_rate_limited");
+    // The older failed attempt is no longer the newest: refused.
+    auto older = planner.retryRateLimited(failedId, base, who);
+    CHECK(!older.ok() && older.error().code == "orch.llmplan.not_rate_limited");
+
+    // 6. A failure that is not a rate limit (server error) is refused.
+    ai::ScriptedModelProvider q("scripted-planner", ai::claudeCapabilities(), {failure(ai::FailureKind::ServerError, "provider.server", 500)});
+    auto ask2 = planner.begin(base, "brief-hash-r", who);
+    CHECK(ask2.ok());
+    auto out2 = sendOnce(planner, q, ask2.value());
+    CHECK(out2.ok() && out2.value().outcome && out2.value().outcome->status == LlmPlanStatus::ProviderFailed);
+    const auto beforeServer = payloads(store);
+    auto noRetry = planner.retryRateLimited(ask2.value().attempt, base, who);
+    CHECK(!noRetry.ok() && noRetry.error().code == "orch.llmplan.not_rate_limited");
+    CHECK(payloads(store) == beforeServer && q.calls() == 1);
+
+    // 7. A read-only song records nothing and sends nothing.
+    store.failNextCommitForTest();
+    ai::ScriptedModelProvider r("scripted-planner", ai::claudeCapabilities(), {failure(ai::FailureKind::RateLimited, "provider.rate_limited", 429)});
+    auto ask3 = planner.begin(base, "brief-hash-r", who);
+    CHECK(!ask3.ok() && r.calls() == 0);
+
+    std::printf("plan_retry_check: OK (rate limited -> one retry, same digest %s..., 2 calls in all; 4 refusals record nothing)\n",
+                firstDigest.substr(0, 12).c_str());
+    return 0;
+}

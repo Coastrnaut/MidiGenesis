@@ -404,6 +404,7 @@ struct PlanAttemptView {
     std::vector<std::string> adoptedDivergences;  // item 11b: fields whose plan value the person adopted
     std::vector<PlanValueDecision> planValueDecisions;  // MG-674: decisions recorded at adoption (empty when none)
     std::vector<PlanRejectedTurn> rejectedTurns;  // MG-1980: in turn order
+    std::string retryOf;  // MG-1316: the rate-limited attempt this attempt retries (the person's retry); empty otherwise
 };
 
 struct PlanAdoption {
@@ -432,6 +433,15 @@ public:
 
     // Errors: ws.service.read_only, ws.store.*. Nothing is sent here.
     Result<PlanAsk> begin(const PlanDraft& base, std::string briefHash, const PlanProviderLabel& who, int maxTokens = kDefaultLlmPlanMaxTokens);
+    // MG-1316 (contract specs/1316-mg-1316-privacy-provider-studio-window-musician-persist/contracts/plan-retry.md): the
+    // person's retry of the newest plan attempt when it ended rate limited. Records one new attempt (turn 1, retryOf, kind
+    // "retry") with the failed attempt's brief hash before returning its request; the caller sends it once. Nothing is sent
+    // here, and the failed attempt's stored result is not changed. Errors: orch.llmplan.not_rate_limited (not the newest
+    // attempt, or not provider_failed/rate_limited), orch.llmplan.retry_provider (another provider label or model; the
+    // message names both), orch.llmplan.retry_changed (the rebuilt request's digest differs from the failed attempt's first
+    // request), ws.service.read_only, ws.store.*.
+    Result<PlanAsk> retryRateLimited(std::string_view failedAttempt, const PlanDraft& base, const PlanProviderLabel& who,
+                                     int maxTokens = kDefaultLlmPlanMaxTokens);
     // Errors: orch.llmplan.state (finished ask), ws.store.*. NeedsRepair updates `ask` (turn 2, new request recorded).
     Result<PlanStep> receive(PlanAsk& ask, const ai::StructuredResponse& reply);
     // begin, send, receive (at most two sends). Errors as begin/receive.
