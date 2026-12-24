@@ -1990,7 +1990,7 @@
       "attempts": 1,
       "source_revision": "9c07757ecb230089945113357eff9728e8023b4d",
       "started_utc": null,
-      "updated_utc": "2026-11-30T02:30:07+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -2049,7 +2049,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "backfill: tests+code committed together in e690778 (no separate red phase); suites: test_project"
+        "backfill: tests+code committed together in e690778 (no separate red phase); suites: test_project",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4496"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -4296,7 +4297,7 @@
       "attempts": 1,
       "source_revision": "21e9c8b14a4c1ef24ac9d620aec8d02a82328b85",
       "started_utc": null,
-      "updated_utc": "2026-11-30T02:50:16+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -4355,7 +4356,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "test-first: red .autonomy/evidence/MG-031/red-phase-build.log; green test_generators 21/21 Debug+Release"
+        "test-first: red .autonomy/evidence/MG-031/red-phase-build.log; green test_generators 21/21 Debug+Release",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4503"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -6122,7 +6124,7 @@
       "attempts": 1,
       "source_revision": "ae3b3d32257eb7db84eccb765373908462c03e7f",
       "started_utc": null,
-      "updated_utc": "2026-11-30T03:22:18+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -6200,7 +6202,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4483"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -6421,7 +6425,7 @@
       "attempts": 1,
       "source_revision": "ae3b3d32257eb7db84eccb765373908462c03e7f",
       "started_utc": null,
-      "updated_utc": "2026-11-30T03:22:24+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -6499,7 +6503,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4504"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -10455,7 +10461,7 @@
       "attempts": 1,
       "source_revision": "37185361d3a356ddd5201fc1f1c519bbcf90f96e",
       "started_utc": null,
-      "updated_utc": "2026-11-30T04:26:15+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -10544,7 +10550,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Test-first divergence: GUI QtTest for this feature was written after the widget code (committed together in cc897c9); tests now pass in Debug and Release."
+        "Test-first divergence: GUI QtTest for this feature was written after the widget code (committed together in cc897c9); tests now pass in Debug and Release.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4505"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -11006,7 +11013,7 @@
       "attempts": 1,
       "source_revision": "37185361d3a356ddd5201fc1f1c519bbcf90f96e",
       "started_utc": null,
-      "updated_utc": "2026-11-30T04:26:31+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -11094,7 +11101,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4506"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -12328,7 +12337,7 @@
       "attempts": 2,
       "source_revision": "8da8d69c87ca416c03e5a256dd80459e761eed0d",
       "started_utc": null,
-      "updated_utc": "2026-11-30T05:14:51+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "preflight",
@@ -12489,7 +12498,8 @@
       "notes": [
         "Test-first divergence: GUI QtTest for this feature was written after the widget code (committed together in cc897c9); tests now pass in Debug and Release.",
         "Docs review (MG-126) found the shipped studio does not yet wire this feature end-to-end (tests drove the API directly); fix in progress, re-gate pending.",
-        "Studio wiring gap found by the MG-126 docs review was fixed (merge of the studio-wiring branch, red log .autonomy/evidence/MG-122/red-phase-wiring.log); test_studio now drives the real menu actions; re-gated in the MG-134 clean regression run."
+        "Studio wiring gap found by the MG-126 docs review was fixed (merge of the studio-wiring branch, red log .autonomy/evidence/MG-122/red-phase-wiring.log); test_studio now drives the real menu actions; re-gated in the MG-134 clean regression run.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4496"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -17854,7 +17864,7 @@
       "attempts": 2,
       "source_revision": "e4522170928d5e0a32b6384a4b9531e953d2eb0b",
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:19:41+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -17933,7 +17943,8 @@
       "blocker": null,
       "divergence": "Developed in parallel with MGL MG-162..166 and strategy MG-234..237 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-171) records MG-167..171 together. Real Claude/Qwen validation remains owner-blocked under MG-181; MG-168 supports workspace-scoped keys only (anthropic-workspace-id deferred to MG-172).",
       "notes": [
-        "Lead note 2026-12-23: not kept on main (read, not reproduced, round3-older-risk-1.md). The pass record stays on its gated tests. The repair is MG-4353: after Revoke and a new yes every request stays refused until a restart."
+        "Lead note 2026-12-23: not kept on main (read, not reproduced, round3-older-risk-1.md). The pass record stays on its gated tests. The repair is MG-4353: after Revoke and a new yes every request stays refused until a restart.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4353"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -28926,7 +28937,7 @@
       "attempts": 1,
       "source_revision": "ba7bdab9caa859af080b8cc539670b12cd959005",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -29005,7 +29016,8 @@
       "blocker": null,
       "divergence": "Developed in a parallel agent worktree; recorded from one clean batch gate on main.",
       "notes": [
-        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4510"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -29027,7 +29039,7 @@
       "attempts": 1,
       "source_revision": "ba7bdab9caa859af080b8cc539670b12cd959005",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -29106,7 +29118,8 @@
       "blocker": null,
       "divergence": "Developed in a parallel agent worktree; recorded from one clean batch gate on main.",
       "notes": [
-        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4511"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -34626,7 +34639,7 @@
       "attempts": 1,
       "source_revision": "951e68c88e2a91745d0cdb521b33bc32f132093a",
       "started_utc": null,
-      "updated_utc": "2026-12-01T05:11:06+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -34704,7 +34717,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4512"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -34927,7 +34942,7 @@
       "attempts": 1,
       "source_revision": "951e68c88e2a91745d0cdb521b33bc32f132093a",
       "started_utc": null,
-      "updated_utc": "2026-12-01T05:11:22+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -35005,7 +35020,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4509"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -35426,7 +35443,7 @@
       "attempts": 1,
       "source_revision": "256165d5837a9e222a9c56bb7f29ec918b84dc9e",
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:37+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -35506,7 +35523,8 @@
       "divergence": null,
       "notes": [
         "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
-        "Lead note 2026-12-23: amendments/001.md (MG-3934): with ShutdownInputs::stopWhenTakenBack the close sequence ends after step 2 when the workspace refuses the waiting edits, so the studio window stays open once to name them; no task state or close checkpoint is written then; every other caller closes as before."
+        "Lead note 2026-12-23: amendments/001.md (MG-3934): with ShutdownInputs::stopWhenTakenBack the close sequence ends after step 2 when the workspace refuses the waiting edits, so the studio window stays open once to name them; no task state or close checkpoint is written then; every other caller closes as before.",
+        "amendment specs/345-mg-345-graceful-shutdown/amendments/002.md (lead 2026-12-23): a paid answer held only by a window keeps its question at the end of the Windows session; built by MG-4441; MG-4260/MG-4399 edge cases; MG-4451 later"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -35729,7 +35747,7 @@
       "attempts": 1,
       "source_revision": "601707d4860e1a90bda6fbf2f390906f8562be11",
       "started_utc": null,
-      "updated_utc": "2026-12-01T12:53:30+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -35807,7 +35825,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4508"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -37034,7 +37054,7 @@
       "attempts": 1,
       "source_revision": "951e68c88e2a91745d0cdb521b33bc32f132093a",
       "started_utc": null,
-      "updated_utc": "2026-12-01T05:11:58+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -37112,7 +37132,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4513"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -37834,7 +37856,7 @@
       "attempts": 1,
       "source_revision": "6f541b2f773cbab5de8b9f3804f8849b3701abcb",
       "started_utc": null,
-      "updated_utc": "2026-12-01T08:32:42+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -37912,7 +37934,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4492"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -37933,7 +37957,7 @@
       "attempts": 1,
       "source_revision": "6f541b2f773cbab5de8b9f3804f8849b3701abcb",
       "started_utc": null,
-      "updated_utc": "2026-12-01T08:32:47+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -38011,7 +38035,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4486"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -40624,7 +40650,7 @@
       "attempts": 1,
       "source_revision": "601707d4860e1a90bda6fbf2f390906f8562be11",
       "started_utc": null,
-      "updated_utc": "2026-12-01T12:54:08+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -40702,7 +40728,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4497"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -44311,7 +44339,7 @@
       "attempts": 1,
       "source_revision": "48f6299519aaee27e2d59a36093c3580e60921d6",
       "started_utc": null,
-      "updated_utc": "2026-12-01T01:50:00+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -44389,7 +44417,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4519"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -45610,7 +45640,7 @@
       "attempts": 1,
       "source_revision": "0a1cac7c4b9839f00cc71ee90b1d384507491514",
       "started_utc": null,
-      "updated_utc": "2026-12-01T17:44:19+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -45688,7 +45718,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4498"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -45907,7 +45939,7 @@
       "attempts": 1,
       "source_revision": "0a1cac7c4b9839f00cc71ee90b1d384507491514",
       "started_utc": null,
-      "updated_utc": "2026-12-01T17:44:40+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -45985,7 +46017,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4521"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -46006,7 +46040,7 @@
       "attempts": 1,
       "source_revision": "0a1cac7c4b9839f00cc71ee90b1d384507491514",
       "started_utc": null,
-      "updated_utc": "2026-12-01T17:44:47+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -46084,7 +46118,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4490"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -46508,7 +46544,7 @@
       "attempts": 1,
       "source_revision": "0a1cac7c4b9839f00cc71ee90b1d384507491514",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -46587,7 +46623,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4518"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -46609,7 +46646,7 @@
       "attempts": 1,
       "source_revision": "0a1cac7c4b9839f00cc71ee90b1d384507491514",
       "started_utc": null,
-      "updated_utc": "2026-12-01T17:45:35+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -46687,7 +46724,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4518"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -50107,106 +50146,7 @@
       "attempts": 1,
       "source_revision": "d7a29482e0878fa80daf707b1217f5f4ba4bdec0",
       "started_utc": null,
-      "updated_utc": "2026-12-01T04:02:24+00:00",
-      "checks": [
-        {
-          "name": "configure",
-          "command": "cmake --preset windows-msvc",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
-          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
-          "kind": "native-windows",
-          "run_id": "20261201T034416Z",
-          "tests": ".*"
-        },
-        {
-          "name": "build-debug",
-          "command": "cmake --build --preset windows-msvc-debug -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
-          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
-          "kind": "native-windows",
-          "run_id": "20261201T034416Z",
-          "tests": ".*"
-        },
-        {
-          "name": "build-release",
-          "command": "cmake --build --preset windows-msvc-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
-          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
-          "kind": "native-windows",
-          "run_id": "20261201T034416Z",
-          "tests": ".*"
-        },
-        {
-          "name": "test-release",
-          "command": "ctest --preset windows-msvc-release",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
-          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
-          "kind": "native-windows",
-          "run_id": "20261201T034416Z",
-          "tests": ".*"
-        },
-        {
-          "name": "core-configure",
-          "command": "cmake --preset windows-msvc-core",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
-          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
-          "kind": "native-windows",
-          "run_id": "20261201T034416Z",
-          "tests": ".*"
-        },
-        {
-          "name": "core-build",
-          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
-          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
-          "kind": "native-windows",
-          "run_id": "20261201T034416Z",
-          "tests": ".*"
-        },
-        {
-          "name": "core-test",
-          "command": "ctest --preset windows-msvc-core-debug",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
-          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
-          "kind": "native-windows",
-          "run_id": "20261201T034416Z",
-          "tests": ".*"
-        }
-      ],
-      "evidence": [
-        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
-      ],
-      "blocker": null,
-      "divergence": null,
-      "notes": [],
-      "real_validation": {
-        "state": "not_applicable"
-      },
-      "next_action": "bind feature and execute actual SpecKit workflow"
-    },
-    {
-      "id": "MG-493",
-      "name": "Provider failover policy",
-      "phase": "Claude and Qwen provider routing",
-      "predecessors": [
-        "MG-492"
-      ],
-      "slug": "mg-493-provider-failover-policy",
-      "spec_path": "specs/493-mg-493-provider-failover-policy",
-      "scope": "Honor existing authentication handling; no switching accounts to evade limits, no automatic remote fallback",
-      "acceptance": "Rate-limit/spend errors pause with manual authorized choice and accounting",
-      "state": "pass",
-      "attempts": 1,
-      "source_revision": "d7a29482e0878fa80daf707b1217f5f4ba4bdec0",
-      "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -50285,7 +50225,109 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4522"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-493",
+      "name": "Provider failover policy",
+      "phase": "Claude and Qwen provider routing",
+      "predecessors": [
+        "MG-492"
+      ],
+      "slug": "mg-493-provider-failover-policy",
+      "spec_path": "specs/493-mg-493-provider-failover-policy",
+      "scope": "Honor existing authentication handling; no switching accounts to evade limits, no automatic remote fallback",
+      "acceptance": "Rate-limit/spend errors pause with manual authorized choice and accounting",
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "d7a29482e0878fa80daf707b1217f5f4ba4bdec0",
+      "started_utc": null,
+      "updated_utc": "2026-12-24T08:54:35+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/configure.log",
+          "log_sha256": "f6df5b352ce25118b1f25257128e2415fb220a276995025040dba1f312a0d372",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-debug",
+          "command": "cmake --build --preset windows-msvc-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-debug.log",
+          "log_sha256": "c4bd71eb9874e4d26ae5f583308b583d3e1d442d29c1dc84526e1528761da59d",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/build-release.log",
+          "log_sha256": "3e9f9c5765cf272a37d115e9eb5b1078ace5f97c21fe2dfea1e836c0a64fead9",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/test-release.log",
+          "log_sha256": "2409d0155e24c71792888f3ecb5a42c698b28f32eece672b9693881dcbef9e6c",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-configure.log",
+          "log_sha256": "3757af9051a4bd749764501cd2efb84b5f60aaeb9d23595cb7cae18ae129e9c5",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build",
+          "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-build.log",
+          "log_sha256": "4319b305123b6942d53ae45e7a71f158dd52ddf2bdab6cba1dd2c091ad678e4f",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test",
+          "command": "ctest --preset windows-msvc-core-debug",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-441/20261201T034416Z/core-test.log",
+          "log_sha256": "35f6699e35c00a80127e1b7e6b22cdbeb5f8e3590f9a46365143f6c30211b9c3",
+          "kind": "native-windows",
+          "run_id": "20261201T034416Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-441/20261201T034416Z/manifest.json"
+      ],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4581"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -52914,7 +52956,7 @@
       "attempts": 1,
       "source_revision": "d7a29482e0878fa80daf707b1217f5f4ba4bdec0",
       "started_utc": null,
-      "updated_utc": "2026-12-01T04:02:36+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -52992,7 +53034,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4489"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -53123,7 +53167,7 @@
       "attempts": 1,
       "source_revision": "5f44478fb62b340091e163748b2309238d89b71d",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -53202,7 +53246,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4499"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -54145,7 +54190,7 @@
       "attempts": 1,
       "source_revision": "6f541b2f773cbab5de8b9f3804f8849b3701abcb",
       "started_utc": null,
-      "updated_utc": "2026-12-01T08:33:07+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -54223,7 +54268,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4487"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -55156,7 +55203,7 @@
       "attempts": 1,
       "source_revision": "e8a2bda4f4b614601628e6cee95852de3557e8ee",
       "started_utc": null,
-      "updated_utc": "2026-12-01T13:25:01+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -55234,7 +55281,9 @@
       ],
       "blocker": null,
       "divergence": "independent of MG-539..541 (accessibility features in an agent branch, disjoint files): MG-542 measures performance only and uses none of their code",
-      "notes": [],
+      "notes": [
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4516"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -56245,7 +56294,7 @@
       "attempts": 1,
       "source_revision": "5d3eb56f0ec7a5ea7b1998fffd5a046a9552d7cb",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -56324,7 +56373,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4500"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -57961,7 +58011,7 @@
       "attempts": 1,
       "source_revision": "0c98becac1c75908a1aa863e62a004542b587b8d",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -58040,7 +58090,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4564"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -60156,7 +60207,7 @@
       "attempts": 1,
       "source_revision": "d8cf54491f3e120d01c2fdded8466f78b28d3628",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -60235,7 +60286,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4514"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -60455,7 +60507,7 @@
       "attempts": 1,
       "source_revision": "d8cf54491f3e120d01c2fdded8466f78b28d3628",
       "started_utc": null,
-      "updated_utc": "2026-12-02T16:06:04+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -60533,7 +60585,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4515"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -62992,7 +63046,7 @@
       "attempts": 2,
       "source_revision": "b337d5f646e9beaca346b85e0c80911bcd004e26",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -63071,7 +63125,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4544"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -64188,7 +64243,7 @@
       "attempts": 2,
       "source_revision": "b337d5f646e9beaca346b85e0c80911bcd004e26",
       "started_utc": null,
-      "updated_utc": "2026-12-03T18:36:04+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -64266,7 +64321,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4481"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -66953,7 +67010,7 @@
       "attempts": 1,
       "source_revision": "e6e3e50ae38f44310650eee68c74217f4c65369a",
       "started_utc": "2026-12-04T15:09:12+00:00",
-      "updated_utc": "2026-12-04T18:20:07+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -67030,7 +67087,8 @@
         "R6 proposal evidence_expected: [\"core test logs\"]",
         "R6 proposal files: [\"src/ai/privacy.cpp\",\"src/ai/connection_status.cpp\",\"src/ai/consent_policy.cpp\"]",
         "R6 proposal kind: build",
-        "R6 proposal cost: offline"
+        "R6 proposal cost: offline",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4542"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -67154,7 +67212,7 @@
       "attempts": 1,
       "source_revision": "e6e3e50ae38f44310650eee68c74217f4c65369a",
       "started_utc": "2026-12-04T15:07:27+00:00",
-      "updated_utc": "2026-12-04T18:20:12+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -67231,7 +67289,8 @@
         "R6 proposal evidence_expected: [\"docs/cli/studio-cli.md\",\"cli.r6_studio_deterministic transcript\",\".autonomy/evidence/<MG>/studio-core-link-check.txt\"]",
         "R6 proposal files: [\"src/cli/studio_core.cpp\",\"src/cli/studio_core.h\",\"src/cli/studio_sources.cmake\",\"src/cli_ws/studio_host.cpp\",\"src/cli_ws/CMakeLists.txt\",\"src/cli/studio_core_host_main.cpp\",\"src/CMakeLists.txt\",\"docs/cli/studio-cli.md\",\"docs/cli/schema/studio-envelope.schema.json\",\"tests/cli/studio/core/\"]",
         "R6 proposal kind: build",
-        "R6 proposal cost: offline"
+        "R6 proposal cost: offline",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4531"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -72949,7 +73008,7 @@
       "attempts": 1,
       "source_revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
       "started_utc": "2026-12-06T02:59:30+00:00",
-      "updated_utc": "2026-12-06T06:25:12+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -73026,7 +73085,8 @@
         "R6 proposal evidence_expected: [\"tests/r6/bench/smoke-report.json\",\"docs/lab/engineering/rounds/round6/bench/schema.md\"]",
         "R6 proposal files: [\"src/cli/studio_bench.cpp\",\"scripts/r6/bench/\",\"tests/r6/bench/\"]",
         "R6 proposal kind: build",
-        "R6 proposal cost: offline"
+        "R6 proposal cost: offline",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4494"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -77520,7 +77580,7 @@
       "attempts": 1,
       "source_revision": "52ae97baeac4b49ba039c3669dcfb5a37bb2f6c4",
       "started_utc": "2026-12-06T10:33:37+00:00",
-      "updated_utc": "2026-12-07T00:00:30+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -77597,7 +77657,8 @@
         "R6 proposal evidence_expected: [\"tests/r6/autonomy/faults/ ctest logs\",\"docs/lab/engineering/rounds/round6/contracts/autonomy-failure-taxonomy.md\"]",
         "R6 proposal files: [\"src/orchestration/autonomy_faults.cpp\",\"include/midigenesis/orchestration/autonomy_faults.h\",\"docs/lab/engineering/rounds/round6/contracts/autonomy-failure-taxonomy.md\",\"tests/r6/autonomy/faults/\"]",
         "R6 proposal kind: build",
-        "R6 proposal cost: offline"
+        "R6 proposal cost: offline",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4534"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -77932,7 +77993,7 @@
       "attempts": 1,
       "source_revision": "52ae97baeac4b49ba039c3669dcfb5a37bb2f6c4",
       "started_utc": "2026-12-06T10:36:46+00:00",
-      "updated_utc": "2026-12-07T00:00:32+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -78009,7 +78070,8 @@
         "R6 proposal evidence_expected: [\"tests/r6/autonomy/cli/ transcripts\",\"docs/lab/engineering/rounds/round6/contracts/auto-cli.md\"]",
         "R6 proposal files: [\"src/cli/studio_auto.cpp\",\"docs/lab/engineering/rounds/round6/contracts/auto-cli.md\",\"tests/r6/autonomy/cli/\"]",
         "R6 proposal kind: build",
-        "R6 proposal cost: offline"
+        "R6 proposal cost: offline",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4533"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -78041,7 +78103,7 @@
       "attempts": 1,
       "source_revision": "52ae97baeac4b49ba039c3669dcfb5a37bb2f6c4",
       "started_utc": "2026-12-06T10:39:33+00:00",
-      "updated_utc": "2026-12-07T00:00:35+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -78118,7 +78180,8 @@
         "R6 proposal evidence_expected: [\"tests/r6/autonomy/album/ ctest logs\",\"album decision log samples\"]",
         "R6 proposal files: [\"src/composer/autonomous_album.cpp\",\"include/midigenesis/composer/autonomous_album.h\",\"src/cli/studio_auto_album.cpp\",\"tests/r6/autonomy/album/\"]",
         "R6 proposal kind: build",
-        "R6 proposal cost: offline"
+        "R6 proposal cost: offline",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4532"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -86346,7 +86409,7 @@
       "attempts": 1,
       "source_revision": "3d3a0eb75f042812dc43c632bf6fdf0900ff487b",
       "started_utc": "2026-12-06T05:06:36+00:00",
-      "updated_utc": "2026-12-14T15:28:05+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -86416,7 +86479,8 @@
       "divergence": null,
       "notes": [
         "R6 amendment followups1205: lead amendment window 2026-12-05 (throughput rule 4): owner-approved multi-key Claude credentials and announced rollover (MG-871, MG-872), the ledger Python part B (MG-873), the theory red-team follow-ups of MG-725, MG-728 and MG-736 (MG-874..MG-876) and the MG-753 dependency of schedule rule 3; engineering-only, no research id",
-        "amendment note: specs/871-mg-871-multi-key-claude-credential-store-and-announced-key/amendments/001.md (what a failed request costs the key, a decision per failure kind, a ledger that could not be written); named under the owner approval of 2026-12-14 10:13 EST, decision 89: \"yes approve all three as recommended\""
+        "amendment note: specs/871-mg-871-multi-key-claude-credential-store-and-announced-key/amendments/001.md (what a failed request costs the key, a decision per failure kind, a ledger that could not be written); named under the owner approval of 2026-12-14 10:13 EST, decision 89: \"yes approve all three as recommended\"",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4535"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -86441,7 +86505,7 @@
       "attempts": 1,
       "source_revision": "3d3a0eb75f042812dc43c632bf6fdf0900ff487b",
       "started_utc": "2026-12-06T05:06:37+00:00",
-      "updated_utc": "2026-12-06T10:32:32+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -86510,7 +86574,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "R6 amendment followups1205: lead amendment window 2026-12-05 (throughput rule 4): owner-approved multi-key Claude credentials and announced rollover (MG-871, MG-872), the ledger Python part B (MG-873), the theory red-team follow-ups of MG-725, MG-728 and MG-736 (MG-874..MG-876) and the MG-753 dependency of schedule rule 3; engineering-only, no research id"
+        "R6 amendment followups1205: lead amendment window 2026-12-05 (throughput rule 4): owner-approved multi-key Claude credentials and announced rollover (MG-871, MG-872), the ledger Python part B (MG-873), the theory red-team follow-ups of MG-725, MG-728 and MG-736 (MG-874..MG-876) and the MG-753 dependency of schedule rule 3; engineering-only, no research id",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4535"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -89679,7 +89744,7 @@
       "attempts": 1,
       "source_revision": "9036fa1f7a0a38f94b44c5b19810cd80ff2dd0ea",
       "started_utc": "2026-12-07T03:00:28+00:00",
-      "updated_utc": "2026-12-07T15:38:42+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -89748,7 +89813,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "R6 amendment round7pre1206: owner direction 2026-12-06 late evening EST via the PM (\"change of plans, i want to execute all of round 7 before running the freeze and experiments\") and owner to the lead (\"Yes, amend both\", CLAUDE.md e912ef9cf): the Round 7 engineering items before MG-769 (stats.py port with parity oracle, mg_evidence, experiment CLI, migration of the 42 experiment scripts with a Track C equivalence proof on dev inputs, removal of the duplicated Python, Linux x64 support; MG-898..MG-993, plan docs/lab/engineering/rounds/round7/round7-plan.md); engineering-only, no research id"
+        "R6 amendment round7pre1206: owner direction 2026-12-06 late evening EST via the PM (\"change of plans, i want to execute all of round 7 before running the freeze and experiments\") and owner to the lead (\"Yes, amend both\", CLAUDE.md e912ef9cf): the Round 7 engineering items before MG-769 (stats.py port with parity oracle, mg_evidence, experiment CLI, migration of the 42 experiment scripts with a Track C equivalence proof on dev inputs, removal of the duplicated Python, Linux x64 support; MG-898..MG-993, plan docs/lab/engineering/rounds/round7/round7-plan.md); engineering-only, no research id",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4537"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -93709,7 +93775,7 @@
       "attempts": 1,
       "source_revision": "2793e8b6e593571580dd91ca9c2f97a1e2436b88",
       "started_utc": "2026-12-07T14:57:21+00:00",
-      "updated_utc": "2026-12-08T04:50:51+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -93778,7 +93844,8 @@
       "blocker": null,
       "divergence": "predecessor MG-932 (E17 migration) is pending only on its task T015 (seam-table cross-check test); its E17 entry, harness and equivalence tests are in the gated revision and passed gate CF2 (2793e8b6e). This feature uses none of T015, so it is recorded on the same gate; MG-932 is recorded once T015 lands (lead 2026-12-08)",
       "notes": [
-        "R6 amendment round7pre1206: owner direction 2026-12-06 late evening EST via the PM (\"change of plans, i want to execute all of round 7 before running the freeze and experiments\") and owner to the lead (\"Yes, amend both\", CLAUDE.md e912ef9cf): the Round 7 engineering items before MG-769 (stats.py port with parity oracle, mg_evidence, experiment CLI, migration of the 42 experiment scripts with a Track C equivalence proof on dev inputs, removal of the duplicated Python, Linux x64 support; MG-898..MG-993, plan docs/lab/engineering/rounds/round7/round7-plan.md); engineering-only, no research id"
+        "R6 amendment round7pre1206: owner direction 2026-12-06 late evening EST via the PM (\"change of plans, i want to execute all of round 7 before running the freeze and experiments\") and owner to the lead (\"Yes, amend both\", CLAUDE.md e912ef9cf): the Round 7 engineering items before MG-769 (stats.py port with parity oracle, mg_evidence, experiment CLI, migration of the 42 experiment scripts with a Track C equivalence proof on dev inputs, removal of the duplicated Python, Linux x64 support; MG-898..MG-993, plan docs/lab/engineering/rounds/round7/round7-plan.md); engineering-only, no research id",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4536"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -93807,7 +93874,7 @@
       "attempts": 1,
       "source_revision": "2793e8b6e593571580dd91ca9c2f97a1e2436b88",
       "started_utc": "2026-12-07T15:04:35+00:00",
-      "updated_utc": "2026-12-08T04:50:53+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -93876,7 +93943,8 @@
       "blocker": null,
       "divergence": "predecessor MG-932 (E17 migration) is pending only on its task T015 (seam-table cross-check test); its E17 entry, harness and equivalence tests are in the gated revision and passed gate CF2 (2793e8b6e). This feature uses none of T015, so it is recorded on the same gate; MG-932 is recorded once T015 lands (lead 2026-12-08)",
       "notes": [
-        "R6 amendment round7pre1206: owner direction 2026-12-06 late evening EST via the PM (\"change of plans, i want to execute all of round 7 before running the freeze and experiments\") and owner to the lead (\"Yes, amend both\", CLAUDE.md e912ef9cf): the Round 7 engineering items before MG-769 (stats.py port with parity oracle, mg_evidence, experiment CLI, migration of the 42 experiment scripts with a Track C equivalence proof on dev inputs, removal of the duplicated Python, Linux x64 support; MG-898..MG-993, plan docs/lab/engineering/rounds/round7/round7-plan.md); engineering-only, no research id"
+        "R6 amendment round7pre1206: owner direction 2026-12-06 late evening EST via the PM (\"change of plans, i want to execute all of round 7 before running the freeze and experiments\") and owner to the lead (\"Yes, amend both\", CLAUDE.md e912ef9cf): the Round 7 engineering items before MG-769 (stats.py port with parity oracle, mg_evidence, experiment CLI, migration of the 42 experiment scripts with a Track C equivalence proof on dev inputs, removal of the duplicated Python, Linux x64 support; MG-898..MG-993, plan docs/lab/engineering/rounds/round7/round7-plan.md); engineering-only, no research id",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4539"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -96056,7 +96124,7 @@
       "attempts": 1,
       "source_revision": "7e989294a4ad82540b040527b1bfcca9dc1f2af5",
       "started_utc": "2026-12-08T05:16:10+00:00",
-      "updated_utc": "2026-12-08T11:33:53+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -96125,7 +96193,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "R6 amendment round7pre1206: owner direction 2026-12-06 late evening EST via the PM (\"change of plans, i want to execute all of round 7 before running the freeze and experiments\") and owner to the lead (\"Yes, amend both\", CLAUDE.md e912ef9cf): the Round 7 engineering items before MG-769 (stats.py port with parity oracle, mg_evidence, experiment CLI, migration of the 42 experiment scripts with a Track C equivalence proof on dev inputs, removal of the duplicated Python, Linux x64 support; MG-898..MG-993, plan docs/lab/engineering/rounds/round7/round7-plan.md); engineering-only, no research id"
+        "R6 amendment round7pre1206: owner direction 2026-12-06 late evening EST via the PM (\"change of plans, i want to execute all of round 7 before running the freeze and experiments\") and owner to the lead (\"Yes, amend both\", CLAUDE.md e912ef9cf): the Round 7 engineering items before MG-769 (stats.py port with parity oracle, mg_evidence, experiment CLI, migration of the 42 experiment scripts with a Track C equivalence proof on dev inputs, removal of the duplicated Python, Linux x64 support; MG-898..MG-993, plan docs/lab/engineering/rounds/round7/round7-plan.md); engineering-only, no research id",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4495"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -103302,7 +103371,7 @@
       "attempts": 5,
       "source_revision": "3175dfeb6602aa15a2ce042f56e658159ab64aaa",
       "started_utc": "2026-12-10T08:24:36+00:00",
-      "updated_utc": "2026-12-21T02:51:09+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -103346,7 +103415,8 @@
         "full review a RR04-0012 (full-review-a:92): narrow or add acceptance for the residual",
         "full review pending_amend CX017-0017 (full-review-b-verify:321; full-review-b:216): add acceptance",
         "full review 2026-12-12: full review b_id E-IDEA-0015 (full-review-b:2): amend_ac; added AC: Dry run of a stage-2 brief reports a worst case within a stated factor of the charged range and never below the charged cost. pcps: conservative worst case (never below charged) matches the spend rule; caps are not balances || full review b_id E-IDEA-0031 (full-review-b:5): amend_ac; added AC: On the lane O preset the dry run reports a worst case within a stated multiple of the largest observed charge, and a 5.00 USD cap admits a tools-on song. pcps: as row 0; cap admission must use the worst case, not the observed mean || full review a RR04-0012 (full-review-a:92): partial; residual to cover: MG pending (not gated or recorded pass); preflight listing every stage not confirmed || full review b_id CX012-0098 (full-review-b-verify:277; full-review-b:122): fits; covered by MG-1078 tests/qt/test_real_validation_authz.cpp:48-67 (transport spy all counters 0 on fullsong/bench/aisong dry runs; planted send switch fails SC-002) ; registered tests/qt/CMakeLists.txt:225-226 || full review pending_amend CX017-0017 (full-review-b-verify:321; full-review-b:216): moved here from MG-1133; pcps (preview = serialised payload): MG-1133 FR-001..FR-009 (spec.md:152-178) define brief inputs only. MG-1078 scope is the real dry-run and consent (ledger), the right home for a pre-send payload report. || full review research_a R-IDEA-42414 (research-a-review-05:68): delivered; covered by MG-1078 tests/qt/test_real_validation_authz.cpp:76-117 (dryrunFullsongSendsNothing, plantedSendIsCaught) || full review research_a R-IDEA-32281 (research-a-review-09:115): partial; residual to cover: MG-1078 pending: not recorded pass from a gate",
-        "NOT DONE here: clauses E-IDEA-0015, E-IDEA-0031, CX017-0017, RR04-0012 moved to MG-3469 (2026-12-12); they are not covered by this feature. MG-3469 must pass before any new paid run, including the 400 USD study."
+        "NOT DONE here: clauses E-IDEA-0015, E-IDEA-0031, CX017-0017, RR04-0012 moved to MG-3469 (2026-12-12); they are not covered by this feature. MG-3469 must pass before any new paid run, including the 400 USD study.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4538"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -109477,14 +109547,15 @@
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-11T03:02:53+00:00",
+      "started_utc": "2026-12-11T03:03:06+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Allocated from C:/GIT/MidiGenesis-tmp/gate-time-plan.md step 2 and mg1200-slowest10.md review item 6 (lead decision). Priority P1"
+        "Allocated from C:/GIT/MidiGenesis-tmp/gate-time-plan.md step 2 and mg1200-slowest10.md review item 6 (lead decision). Priority P1",
+        "amendment specs/1199-mg-1199-temp-leak-first-run-per-test-check/amendments/001.md (lead 2026-12-23, by MG-4426): temp_leak_extended has 5 subjects (FR-008/SC-004); runner leftovers removed, not reported (FR-005)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -110942,7 +111013,7 @@
       "attempts": 1,
       "source_revision": "280442f82205e9a03d2c0e1e5ad5ff2babd1d645",
       "started_utc": "2026-12-12T00:08:51+00:00",
-      "updated_utc": "2026-12-12T03:42:19+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -111011,7 +111082,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group C."
+        "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group C.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4540"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -116556,7 +116628,7 @@
       "attempts": 1,
       "source_revision": "95923968d2e9f4c509f415aa8332c53727a61cd3",
       "started_utc": "2026-12-19T20:21:49+00:00",
-      "updated_utc": "2026-12-22T20:25:27+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -116598,7 +116670,8 @@
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0014 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-062; MG-1076; MG-872; MG-598; MG-871. Full review: fix_ac (codex-pcps-full-review:15)",
         "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
         "RE-CHECKED 2026-12-22 against the spec, by reading: known fault: another provider's key can replace a stored Claude key on three routes (MG-4060). The pass record stays on its gated tests; this feature is not fully met.",
-        "re-check, more: unmet promises MG-4065 and MG-4066; the key address without https:// that passes as a key belongs to MG-4060."
+        "re-check, more: unmet promises MG-4065 and MG-4066; the key address without https:// that passes as a key belongs to MG-4060.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4582"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -116618,7 +116691,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -116626,7 +116699,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0015 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-590; MG-488; MG-485. Full review: split (codex-pcps-full-review:16). Corrected AC text pending",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G017 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-1 (5a67d3aee9), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-1 (5a67d3aee9), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4583"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -116979,13 +117053,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0027 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-463; MG-1128; MG-1134; MG-468; MG-509. Full review: keep (codex-pcps-full-review:28)"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0027 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-463; MG-1128; MG-1134; MG-468; MG-509. Full review: keep (codex-pcps-full-review:28)",
+        "lead note 2026-12-24 after gate 2 (decision 446, dialogue B): story 3 (the run answer total shown, FR-004/FR-005 and part of FR-006) moves to MG-4589 by amendment; MG-1313 keeps stories 1-2"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -117519,7 +117594,7 @@
       "attempts": 1,
       "source_revision": "22c719203b6987bc470d8a63037840b6bae1dc30",
       "started_utc": "2026-12-21T00:08:59+00:00",
-      "updated_utc": "2026-12-23T21:19:41+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -117559,7 +117634,8 @@
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0044 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-255. Full review: split (codex-pcps-full-review:45). Corrected AC text pending",
-        "Lead note 2026-12-23: not kept on main (read, not reproduced, round3-older-risk-1.md). The pass record stays on its gated tests. The repair is MG-4354: the cache switch does not reach the running connection."
+        "Lead note 2026-12-23: not kept on main (read, not reproduced, round3-older-risk-1.md). The pass record stays on its gated tests. The repair is MG-4354: the cache switch does not reach the running connection.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4354"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -122191,7 +122267,7 @@
       "attempts": 1,
       "source_revision": "0aaef06a6510c47abf2ffad8e642f3e893ce48ee",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -122231,7 +122307,8 @@
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0130 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-211; MG-559; MG-027; MG-084; MG-716. Split part 2 of CAP-0130 by the full review",
-        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4543"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -122589,7 +122666,7 @@
       "attempts": 1,
       "source_revision": "0aaef06a6510c47abf2ffad8e642f3e893ce48ee",
       "started_utc": null,
-      "updated_utc": "2026-12-20T21:57:32+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -122628,7 +122705,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0135 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-440; MG-500; MG-114; MG-1073; MG-093. Full review: fix_ac (full-review-cap1:136)"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0135 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-440; MG-500; MG-114; MG-1073; MG-093. Full review: fix_ac (full-review-cap1:136)",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4546"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -128660,7 +128738,7 @@
       "attempts": 1,
       "source_revision": "509066242b091a447247d4fba5139d1aeec6df79",
       "started_utc": "2026-12-19T04:04:08+00:00",
-      "updated_utc": "2026-12-19T08:31:38+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -128699,7 +128777,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0215 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-477; MG-388; MG-654; MG-441; MG-480. Full review: split (full-review-cap1:216)"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0215 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-477; MG-388; MG-654; MG-441; MG-480. Full review: split (full-review-cap1:216)",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4547"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -130628,7 +130707,7 @@
       "attempts": 2,
       "source_revision": "b07ee67c20a3615c76fa699a82c3fabef75cf3a7",
       "started_utc": "2026-12-19T22:24:14+00:00",
-      "updated_utc": "2026-12-23T21:19:41+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -130668,7 +130747,8 @@
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0229 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-199; MG-340; MG-1145; MG-097; MG-280. Split part 2 of CAP-0229 by the full review",
-        "Lead note 2026-12-23: not kept on main (read, not reproduced, round3-older-risk-1.md). The pass record stays on its gated tests. The repair is MG-4351: every compile of a plan drops the licence declarations."
+        "Lead note 2026-12-23: not kept on main (read, not reproduced, round3-older-risk-1.md). The pass record stays on its gated tests. The repair is MG-4351: every compile of a plan drops the licence declarations.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4351"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -141277,7 +141357,7 @@
       "attempts": 1,
       "source_revision": "c80b3955bc03d5081286bd1f14d638d3d61b8577",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -141318,7 +141398,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0405 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Full review: split (full-review-cap2:90)",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G134 (roles and MCP) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4554"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -142222,7 +142303,7 @@
       "attempts": 1,
       "source_revision": "ad5cf5e6f731ecfd1e7ae23a7fa12b9c8c1d4aa5",
       "started_utc": null,
-      "updated_utc": "2026-12-20T15:10:20+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -142261,7 +142342,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0412 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Split part 2 of CAP-0412 by the full review"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0412 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Split part 2 of CAP-0412 by the full review",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4484"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -144434,7 +144516,7 @@
       "attempts": 2,
       "source_revision": "b07ee67c20a3615c76fa699a82c3fabef75cf3a7",
       "started_utc": "2026-12-19T22:24:37+00:00",
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -144475,7 +144557,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0453 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-623; MG-621. Full review: keep (full-review-cap2:138)",
         "Recorded at gate MG-3742 (b07ee67c20): its DROP3 three-note voicing changes MGL output; this is recorded in docs/mgl/grammar/versioning.md.",
-        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4552"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -147658,7 +147741,7 @@
       "attempts": 1,
       "source_revision": "72a288fd494b13f335bc6305b179a87a18833832",
       "started_utc": null,
-      "updated_utc": "2026-12-21T09:58:52+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -147697,7 +147780,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0509 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-079; MG-620; MG-783; MG-621. Split part 3 of CAP-0509 by the full review"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0509 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-079; MG-620; MG-783; MG-621. Split part 3 of CAP-0509 by the full review",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4480"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -149678,7 +149762,7 @@
       "attempts": 1,
       "source_revision": "ad5cf5e6f731ecfd1e7ae23a7fa12b9c8c1d4aa5",
       "started_utc": null,
-      "updated_utc": "2026-12-20T15:08:56+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -149717,7 +149801,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0543 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-775; MG-816; MG-381; MG-340; MG-697. Full review: fix_ac (full-review-cap2:228; research-check-R6:170). Dropped ACs: AC-6 merge_with:CAP-0545: AC7 and AC8 overlap CAP-0545 AC2/AC3"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0543 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-775; MG-816; MG-381; MG-340; MG-697. Full review: fix_ac (full-review-cap2:228; research-check-R6:170). Dropped ACs: AC-6 merge_with:CAP-0545: AC7 and AC8 overlap CAP-0545 AC2/AC3",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4555"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -158756,7 +158841,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -158765,7 +158850,8 @@
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-159 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-311 (pass). Full review: not_covered (r8-full-review-1:160)",
         "[on MG-311] full review 2026-12-12: full review covered codex-wave-009:174 (full-review-a2:93): delivered; covered by MG-311 tools/repo_check/checks/ux_wireframes.cpp:809 c.expect(exit==1 && contains(needle)) for plants at :820 and :822",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G118 (studio window and piano roll) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch spec/mg-2432-wireframes (1e83502faa), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch spec/mg-2432-wireframes (1e83502faa), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "lead note 2026-12-24 after gate 2 (decision 446, dialogue B): reverted out of gate 2 (Solo column outside the view at 1280x720; held drag with it); its code is not in fc642405e1; moved to gate 3"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -159118,7 +159204,7 @@
       "attempts": 1,
       "source_revision": "c80b3955bc03d5081286bd1f14d638d3d61b8577",
       "started_utc": null,
-      "updated_utc": "2026-12-22T16:27:45+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -159159,7 +159245,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-170 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-331 (pass). Full review: not_covered (r8-full-review-1:171). Full review adds AC-2 from covered codex-wave-009:281. Full review adds AC-3 from r8_covered R-IDEA-6343",
         "[on MG-331] full review 2026-12-12: full review covered codex-wave-009:281 (codex-handoff-2-review:383): partial; residual allocated as a new id: Candidate staged at intended project/revision awaiting explicit approval; active owner edit preserved.; landing an external draft queued during a local edit as a candidate (rather than stale refusal) is not done || full review covered CX013-0130 (a-review-l2:39): delivered; covered by MG-331 tests/core_standalone/mcp_song_workspace_check.cpp || full review r8_covered R-IDEA-6343 (r8-full-review-2:321): partial; residual allocated as a new id: midigenesis_ws_mcp program, song.compose_draft, song.merge/promote into --grant-merge branch; no assertion that approve/lock tools are absent",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G006 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G006 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4556"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -159335,7 +159422,7 @@
       "attempts": 1,
       "source_revision": "c80b3955bc03d5081286bd1f14d638d3d61b8577",
       "started_utc": null,
-      "updated_utc": "2026-12-22T16:27:59+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -159376,7 +159463,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-174 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-338 (pass). Full review: not_covered (r8-full-review-1:175). Full review adds AC-2 from covered codex-wave-009:294. Full review adds AC-3 from covered codex-wave-009:367",
         "[on MG-338] full review 2026-12-12: full review covered codex-wave-009:166 (full-review-a2:91): delivered; covered by MG-338 tests/workspace_qt/test_workspace_atomic.cpp:175 QCOMPARE(decisions,0); :176 status Pending; :177 head token unchanged || full review covered codex-wave-009:294 (codex-handoff-2-review:388): partial; residual allocated as a new id: All linked components agree with one accepted head or all roll back; required relational invariants beyond score hash. || full review covered codex-wave-009:367 (codex-handoff-2-review:401): partial; residual allocated as a new id: Reopened component hashes all equal precommit state with no partial revision",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G027 (song workspace) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G027 (song workspace) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4557"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -164446,7 +164534,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -164454,7 +164542,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-303 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-587 (pass). Full review: partial (r8-full-review-2:40); acceptance narrowed to the residual; drafted: AC-1: show installed budget limit after connect @ connect-claude-screen [extension]. Test backlog.r8_303.ac01 [fail: planted: MG-587 behaviour reverted to its passed state, so this ask fails] | AC-2: announce retired model offer newest @ studio-screen [extension]. Test backlog.r8_303.ac02 [fail: planted: MG-587 behaviour reverted to its passed state, so this ask fails] Full review adds AC-2 from r8_covered R-IDEA-6275",
         "[on MG-587] full review 2026-12-12: full review covered codex-wave-010:181 (codex-handoff-2-review:460): delivered; covered by MG-587 \"tests/qt/test_claude_connect.cpp:371 [QCOMPARE(QString::fromStdString(v.selection.model.id), QString(\"\"claude-opus-new\"\"));]; tests/qt/test_claude_connect.cpp:374 [QVERIFY(server.requests[1].startsWith(\"\"GET /v1/models?limit=1000&after_id=claude-opus-old \"\"));]\" || full review r8_covered R-IDEA-6275 (r8-full-review-2:300): partial; residual allocated as a new id: LM Studio loopback detection in this flow (MG-589), File > Connect AI, settings AI section; consent statement before connecting (MG-585/592), LM Studio detection (MG-589), File > Connect AI and settings AI section not under MG-587 || full review research_a R-IDEA-6253 (research-a-review-10:35): delivered; covered by MG-587 tests/qt/test_claude_connect.cpp:162-170 (connectsNewestOpusAcrossPages, typedFailuresStoreNothing, refusalsSendNothing, storeFailureRollsBack, keyNeverLeaksAnywhere); tests/core_standalone/claude_connect_check.cpp",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G008 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G008 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4587"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -164787,7 +164876,7 @@
       "attempts": 1,
       "source_revision": "d19b3d7f37230a4cc129266c5ba2de7923a42c1c",
       "started_utc": null,
-      "updated_utc": "2026-12-22T07:43:49+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -164828,7 +164917,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-310 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-595 (pass). Full review: partial (r8-full-review-2:47); acceptance narrowed to the residual; drafted: AC-1: cancel running song without later billing @ run.state [extension]. Test backlog.r8_310.ac01 [fail: planted: MG-595 behaviour reverted to its passed state, so this ask fails] Full review adds AC-2 from covered codex-wave-010:192. Full review adds AC-3 from covered codex-wave-010:193",
         "[on MG-595] full review 2026-12-12: full review covered R-B-0008 (full-review-a:5): delivered; covered by MG-595 core.ai_activity via tests/ai_actions.cmake:21 || full review covered codex-wave-010:192 (codex-handoff-2-review:465): partial; residual allocated as a new id: Button remains visible or accessible by keyboard, has useful name and triggers expected panel.; keyboard reach during a long status message || full review covered codex-wave-010:193 (a-review-l2:2): partial; residual allocated as a new id: no text assertion that unknown is named (not zero) after a restart with partial records; restart with partial records: counts shown as unknown || full review covered codex-wave-010:194 (a-review-l2:3): delivered; covered by MG-595 tests/core_standalone/ai_activity_check.cpp:117-119",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G001 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G001 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4493"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -169808,7 +169898,7 @@
       "attempts": 1,
       "source_revision": "9385f66f360c046217efac25debcca4be3a0193e",
       "started_utc": null,
-      "updated_utc": "2026-12-22T02:47:23+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -169848,7 +169938,8 @@
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-435 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-750 (pass). Full review: partial (r8-full-review-2:172); acceptance narrowed to the residual; drafted: AC-1: preview mgl fix rendered before after @ fix-preview [extension]. Test backlog.r8_435.ac01 [fail: planted: MG-750 behaviour reverted to its passed state, so this ask fails] | AC-2: Typed, localized, preservation-aware counterexamples in MGL and plan repair turns, with each constraint labelled hard or. Test backlog.r8_435.ac02 [fail: planted: MG-750 behaviour reverted to its passed state, so this ask fails] Full review adds AC-2 from covered codex-wave-027:37",
-        "[on MG-750] full review 2026-12-12: full review covered RR10-0034 (codex-handoff-2-review:189): delivered; covered by MG-750 tests/r6/mgl/fixits/validate_fix_json.cmake:110,113,100,178; tests/r6/mgl/fixits/fixits_no_new_errors_check.cpp:82,40,75,67; tests/r6/mgl/fixits/validate_fix_json.cmake:111,110; tests/r6/mgl/fixits/fixits_check.cpp:63,65,123; [historical gate] Historical local gate MG-882 at 10188214cef24edb0ee2d848c053614661b3be80, SHA-256 checked against manifest: core.r6_mgl_fixits_no_new_errors .autonomy/evidence/MG-882/20261206T160619Z/test-release.log:2889, core.r6_mgl_fixits .autonomy/evidence/MG-882/20261206T160619Z/test-release.log:2891, cli.r6_mgl_validate_fix_json .autonomy/evidence/MG-882/20261206T160619Z/test-release.log:2935 || full review covered eng-e1-remainder-receipts:158 (codex-handoff-2-review:320): delivered; covered by MG-750 tests/r6/mgl/fixits/fixits_no_new_errors_check.cpp:83,40,75,67; tests/r6/mgl/fixits/validate_fix_json.cmake:178,110,148,113; tests/r6/mgl/fixits/fixits_no_new_errors_check.cpp:39,42,34; tests/r6/mgl/fixits/validate_fix_json.cmake:108; [historical gate] Historical local gate MG-882 at 10188214cef24edb0ee2d848c053614661b3be80, SHA-256 checked against manifest: core.r6_mgl_fixits_no_new_errors .autonomy/evidence/MG-882/20261206T160619Z/test-release.log:2889, core.r6_mgl_fixits .autonomy/evidence/MG-882/20261206T160619Z/test-release.log:2891, cli.r6_mgl_validate_fix_json .autonomy/evidence/MG-882/20261206T160619Z/test-release.log:2935 || full review covered codex-wave-027:37 (codex-handoff-2-review:517): partial; residual allocated as a new id: Fix safety, backwards-compatible errors, corpus migration and formatter shrink require separate checks. || full review research_a R-IDEA-2023 (research-a-review-03:5): delivered; covered by MG-750 tests/r6/mgl/fixits/fixits_check.cpp:59 core.r6_mgl_fixits; tests/r6/mgl/fixits/fixits_no_new_errors_check.cpp:1 core.r6_mgl_fixits_no_new_errors; tests/r6/mgl/fixits/validate_fix_json.cmake:88 cli.r6_mgl_validate_fix_json || full review research_a R-IDEA-3133 (research-a-review-02:91): delivered; covered by MG-750 tests/r6/mgl/fixits/fixits_no_new_errors_check.cpp:40 core.r6_mgl_fixits_no_new_errors; core.r6_mgl_fixits; cli.r6_mgl_validate_fix_json || full review research_a R-IDEA-5106 (research-a-review-06:82): delivered; covered by MG-750 tests/r6/mgl/fixits/fixits_check.cpp (core.r6_mgl_fixits: fixes for misspelt engine, unclosed block, duplicate section; no guess when no candidate); fixits_no_new_errors_check.cpp (each fix removes its diagnostic, adds no error, >=95% coverage); validate_fix_json.cmake"
+        "[on MG-750] full review 2026-12-12: full review covered RR10-0034 (codex-handoff-2-review:189): delivered; covered by MG-750 tests/r6/mgl/fixits/validate_fix_json.cmake:110,113,100,178; tests/r6/mgl/fixits/fixits_no_new_errors_check.cpp:82,40,75,67; tests/r6/mgl/fixits/validate_fix_json.cmake:111,110; tests/r6/mgl/fixits/fixits_check.cpp:63,65,123; [historical gate] Historical local gate MG-882 at 10188214cef24edb0ee2d848c053614661b3be80, SHA-256 checked against manifest: core.r6_mgl_fixits_no_new_errors .autonomy/evidence/MG-882/20261206T160619Z/test-release.log:2889, core.r6_mgl_fixits .autonomy/evidence/MG-882/20261206T160619Z/test-release.log:2891, cli.r6_mgl_validate_fix_json .autonomy/evidence/MG-882/20261206T160619Z/test-release.log:2935 || full review covered eng-e1-remainder-receipts:158 (codex-handoff-2-review:320): delivered; covered by MG-750 tests/r6/mgl/fixits/fixits_no_new_errors_check.cpp:83,40,75,67; tests/r6/mgl/fixits/validate_fix_json.cmake:178,110,148,113; tests/r6/mgl/fixits/fixits_no_new_errors_check.cpp:39,42,34; tests/r6/mgl/fixits/validate_fix_json.cmake:108; [historical gate] Historical local gate MG-882 at 10188214cef24edb0ee2d848c053614661b3be80, SHA-256 checked against manifest: core.r6_mgl_fixits_no_new_errors .autonomy/evidence/MG-882/20261206T160619Z/test-release.log:2889, core.r6_mgl_fixits .autonomy/evidence/MG-882/20261206T160619Z/test-release.log:2891, cli.r6_mgl_validate_fix_json .autonomy/evidence/MG-882/20261206T160619Z/test-release.log:2935 || full review covered codex-wave-027:37 (codex-handoff-2-review:517): partial; residual allocated as a new id: Fix safety, backwards-compatible errors, corpus migration and formatter shrink require separate checks. || full review research_a R-IDEA-2023 (research-a-review-03:5): delivered; covered by MG-750 tests/r6/mgl/fixits/fixits_check.cpp:59 core.r6_mgl_fixits; tests/r6/mgl/fixits/fixits_no_new_errors_check.cpp:1 core.r6_mgl_fixits_no_new_errors; tests/r6/mgl/fixits/validate_fix_json.cmake:88 cli.r6_mgl_validate_fix_json || full review research_a R-IDEA-3133 (research-a-review-02:91): delivered; covered by MG-750 tests/r6/mgl/fixits/fixits_no_new_errors_check.cpp:40 core.r6_mgl_fixits_no_new_errors; core.r6_mgl_fixits; cli.r6_mgl_validate_fix_json || full review research_a R-IDEA-5106 (research-a-review-06:82): delivered; covered by MG-750 tests/r6/mgl/fixits/fixits_check.cpp (core.r6_mgl_fixits: fixes for misspelt engine, unclosed block, duplicate section; no guess when no candidate); fixits_no_new_errors_check.cpp (each fix removes its diagnostic, adds no error, >=95% coverage); validate_fix_json.cmake",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4549"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -169933,7 +170024,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -169945,7 +170036,8 @@
         "Codex 11.7.185 closing-record correction: NA-0937 verdict partial (misaligned row)",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G062 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead note 2026-12-23: its work is on the branch feat/r7-g061-evaluation (e6a469fede), not on main yet.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-5 (561f1c2665), merged with integ/specs-only. The feature stays open: its code is not on main yet (see the note on its code branch)."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-5 (561f1c2665), merged with integ/specs-only. The feature stays open: its code is not on main yet (see the note on its code branch).",
+        "lead note 2026-12-24 after gate 2 (decision 446, dialogue B): reverted out of gate 2 (79 off-grid notes after pre/1, the spec asks 0); its code is not in fc642405e1; moved to gate 3"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -173465,7 +173557,7 @@
       "attempts": 1,
       "source_revision": "d19b3d7f37230a4cc129266c5ba2de7923a42c1c",
       "started_utc": null,
-      "updated_utc": "2026-12-22T07:43:21+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -173506,7 +173598,8 @@
       "notes": [
         "full review bundle: covered RR03-0006",
         "[on MG-335] full review 2026-12-12: full review covered RR03-0006 (full-review-a:49): partial; residual allocated as a new id: studio display of free space/last saved and the under-threshold warning are not implemented or tested || full review covered codex-wave-009:324 (codex-handoff-2-review:394): partial; residual allocated as a new id: No loss, clear recoverable status and independent last-good head check. || full review covered CX013-0134 (a-review-l2:40): delivered; covered by MG-335 tests/core_standalone/workspace_health_check.cpp:73-90 || full review research_a R-IDEA-6336 (research-a-review-10:66): delivered; covered by MG-335 tests/core_standalone/workspace_health_check.cpp:1-5 (integrity, free space, read-only cause, simulated disk-full sticky failure until recheck)",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G026 (song workspace) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G026 (song workspace) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4551"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -179456,7 +179549,7 @@
       "attempts": 1,
       "source_revision": "60854a54ef0e50b42c484e6f6d215d459d6ca52f",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:38:47+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -179496,7 +179589,8 @@
       "divergence": null,
       "notes": [
         "full review bundle: pending_amend CX007-0259; pending_amend codex-wave-009:6",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G008 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G008 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4491"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -180602,7 +180696,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:12+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -180610,7 +180704,8 @@
       "notes": [
         "full review bundle: pending_amend CX002-0030",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G116 (studio window and piano roll) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its work is on the branch feat/r7-g115-listen (e92da88fb7), not on main yet."
+        "Lead note 2026-12-23: its work is on the branch feat/r7-g115-listen (e92da88fb7), not on main yet.",
+        "lead note 2026-12-24 after gate 2 (decision 446, dialogue B): reverted out of gate 2 (test_composer_session cutOffRole red, repair 2 lost); its code is not in fc642405e1; redo with repair 2 in gate 3; keep the parts of 3517 and 1592"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -182179,7 +182274,7 @@
       "attempts": 1,
       "source_revision": "60854a54ef0e50b42c484e6f6d215d459d6ca52f",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:41:19+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -182219,7 +182314,8 @@
       "divergence": null,
       "notes": [
         "full review bundle: pending_amend CX011-0003",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G135 (roles and MCP) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G135 (roles and MCP) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "lead note 2026-12-24 after gate 2 (decision 446, dialogue B): its check is used only by its test; the product use is MG-4475 (RP-507)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -196207,7 +196303,7 @@
       "attempts": 1,
       "source_revision": "c80b3955bc03d5081286bd1f14d638d3d61b8577",
       "started_utc": null,
-      "updated_utc": "2026-12-22T16:40:15+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -196247,7 +196343,8 @@
       "divergence": null,
       "notes": [
         "Source: row S; CX012-0237 (from MG-1102). Allocated from the lead's list of 2026-12-12 (ledger-owed.md).",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G091 (export) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G091 (export) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4485"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -200821,7 +200918,7 @@
       "attempts": 1,
       "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T11:09:39+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -200862,7 +200959,8 @@
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
         "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
-        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): core.lanes\r Passed in test-product.log"
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): core.lanes\r Passed in test-product.log",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4488"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -200943,7 +201041,7 @@
       "attempts": 1,
       "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:19:41+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -200985,7 +201083,8 @@
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
         "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
         "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): core.lanes\r Passed in test-product.log",
-        "Lead note 2026-12-23: called by nobody: the code is on main and tested, but no window, command or other product code uses it (read by the reader of older features, round3-older-risk-1.md). The pass record stays. Locks by track id hold through edits and saving. Wire it or remove it: MG-4418 decides."
+        "Lead note 2026-12-23: called by nobody: the code is on main and tested, but no window, command or other product code uses it (read by the reader of older features, round3-older-risk-1.md). The pass record stays. Locks by track id hold through edits and saving. Wire it or remove it: MG-4418 decides.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4479"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -203975,7 +204074,7 @@
       "attempts": 2,
       "source_revision": "b236fb7b93316240e07c27a5792399ee9f756c7f",
       "started_utc": "2026-12-16T22:59:47+00:00",
-      "updated_utc": "2026-12-18T19:16:57+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -204015,7 +204114,8 @@
       "divergence": null,
       "notes": [
         "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F20. Spec covers the controller for F20 and F21",
-        "Batch gate 20261217T051341Z (source 4e3baefae) recorded; PARTIAL: F20: runExperiment/chart.experiment routing done in F25 (MG-3634); the velocity-cell refusal (T003) needs the MG-3627 guard record; the Python thin steps (T007) go to F11."
+        "Batch gate 20261217T051341Z (source 4e3baefae) recorded; PARTIAL: F20: runExperiment/chart.experiment routing done in F25 (MG-3634); the velocity-cell refusal (T003) needs the MG-3627 guard record; the Python thin steps (T007) go to F11.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4482"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -206007,7 +206107,7 @@
       "attempts": 3,
       "source_revision": "08098016ebacb1e1dce82878a06225d1c5a518a3",
       "started_utc": "2026-12-17T22:16:25+00:00",
-      "updated_utc": "2026-12-18T14:41:55+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -206046,7 +206146,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner decision 195; eng-song-factory-proposal G-15."
+        "Owner decision 195; eng-song-factory-proposal G-15.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4563"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -206256,7 +206357,7 @@
       "attempts": 3,
       "source_revision": "08098016ebacb1e1dce82878a06225d1c5a518a3",
       "started_utc": null,
-      "updated_utc": "2026-12-18T14:42:06+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -206295,7 +206396,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner decision 200 (\"it was pretty sweet to ask for 400 songs and claude actually wrote them\") and 201; factory-parity-checklist.md."
+        "Owner decision 200 (\"it was pretty sweet to ask for 400 songs and claude actually wrote them\") and 201; factory-parity-checklist.md.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4566"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -214429,7 +214531,7 @@
       "attempts": 1,
       "source_revision": "31fc527080e8fda6461f5ed9333d1cd9f3df0c73",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -214469,7 +214571,8 @@
       "divergence": null,
       "notes": [
         "Lead split 2026-12-21 (cycle-time rule 7, decision 322): MG-1537 task T010, outside that spec's scope.",
-        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4560"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -219336,7 +219439,7 @@
       "attempts": 2,
       "source_revision": "5a4c65af3e954d99858f479e159820eb8b6abd36",
       "started_utc": null,
-      "updated_utc": "2026-12-23T08:59:04+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -219375,7 +219478,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "independent lock and save audit of 39b9708eaf (code reading, nothing run), 2026-12-22; lead brief 2026-12-22; finding 7; the drills of MG-3675 plant only a failed record.json, never a failed reply; same lines as MG-3912, so build after it; extends MG-3656, MG-3681"
+        "independent lock and save audit of 39b9708eaf (code reading, nothing run), 2026-12-22; lead brief 2026-12-22; finding 7; the drills of MG-3675 plant only a failed record.json, never a failed reply; same lines as MG-3912, so build after it; extends MG-3656, MG-3681",
+        "lead note 2026-12-24 (sample-2052 and audit-852, decision 441; read, not reproduced): open repair of this passed feature: MG-4562"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -219590,7 +219694,7 @@
       "attempts": 1,
       "source_revision": "336579c95f13daec7e60b05c9a1e3e7b2995ce6c",
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:25:57+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -219629,7 +219733,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "independent lock and save audit of 39b9708eaf (code reading, nothing run), 2026-12-22; lead brief 2026-12-22; finding 3, plus the noop loss found on the second pass; test gap: GUI tests of refusals run with delay 0, only test_roll_commit_rebind uses 500 ms and it has no lock; closes MG-342 FR-006 in the real studio; extends MG-342, MG-547, MG-1562"
+        "independent lock and save audit of 39b9708eaf (code reading, nothing run), 2026-12-22; lead brief 2026-12-22; finding 3, plus the noop loss found on the second pass; test gap: GUI tests of refusals run with delay 0, only test_roll_commit_rebind uses 500 ms and it has no lock; closes MG-342 FR-006 in the real studio; extends MG-342, MG-547, MG-1562",
+        "amendments/003.md: since MG-4259 no refused edit is taken back by the save pause, a read of the version, or closing; it stays in the window as unsaved and is named; only Undo takes edits back, and a song open for reading only."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -223169,7 +223274,7 @@
       "attempts": 1,
       "source_revision": "336579c95f13daec7e60b05c9a1e3e7b2995ce6c",
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:27:35+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -223208,7 +223313,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "re-check of MG-560, 2026-12-22; src/gui/ai_connection.cpp:410-434, src/orchestration/contextual_actions.cpp:727-730"
+        "re-check of MG-560, 2026-12-22; src/gui/ai_connection.cpp:410-434, src/orchestration/contextual_actions.cpp:727-730",
+        "amendment specs/4048-mg-4048-vary-keeps-paid-answers/amendments/001.md (lead 2026-12-23, reader RR): MG-4400 FR-001/FR-002 replace FR-004's exception for a failed storing; the stored answers are listed at once"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -226713,7 +226819,7 @@
       "attempts": 1,
       "source_revision": "336579c95f13daec7e60b05c9a1e3e7b2995ce6c",
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:29:37+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [
         {
           "name": "configure",
@@ -226753,7 +226859,8 @@
       "divergence": null,
       "notes": [
         "re-check of passed features, rows 65-71, 2026-12-22",
-        "Lead note 2026-12-23: its work is on the branch fix/mg-4146-4147-locks-merge (808bf1f105), not on main yet."
+        "Lead note 2026-12-23: its work is on the branch fix/mg-4146-4147-locks-merge (808bf1f105), not on main yet.",
+        "lead note 2026-12-24 after gate 2 (decision 446, dialogue B): correction: the earlier note \"not on main yet\" is wrong; its code and gated tests are on main in dbccf0228a (research R151, result-77.tsv)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -231872,13 +231979,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:19:07+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research, 2026-12-23 (docs/lab/research-review-audit on research/paper), what-each-ai-route-sends.md proposals 4 and 5, rules 5 to 7; hidden-orders-protocol.md (ruling of 2026-12-23)"
+        "research, 2026-12-23 (docs/lab/research-review-audit on research/paper), what-each-ai-route-sends.md proposals 4 and 5, rules 5 to 7; hidden-orders-protocol.md (ruling of 2026-12-23)",
+        "Regenerate, Vary and Revise (2d9e7d7162): the switch \"Share track names\" does not reach this route. The provider chain that StudioAiConnection::build() makes never gets the person's privacy settings, so track names stay withheld here even with the switch on.",
+        "The privacy layer leaves a track name of 1 or 2 letters in running text (replaceTrackNames), and the payload of these three actions is text. Such a name is still sent, for the roles too."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -233167,13 +233276,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:19:07+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reader of older features, 2026-12-23 (round3-older-risk-1.md), several entries; readers of MG-4043, MG-4077 and MG-4170"
+        "reader of older features, 2026-12-23 (round3-older-risk-1.md), several entries; readers of MG-4043, MG-4077 and MG-4170",
+        "lead note 2026-12-24 after gate 2 (decision 446, dialogue B): US1 (role output allowance) and US4 (batch export) are closed by this note: no caller in this version (AC-1 and AC-4 allow the ledger to say so); US5 and the rest stay open"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -235784,13 +235894,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T08:51:51+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)"
+        "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
+        "lead note 2026-12-24 after gate 2 (decision 446, dialogue B): touches the same recovery code as MG-4355; 4459 joins in part S first, 4355 (needs MG-4350) merges onto it later"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -235979,13 +236090,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T08:51:51+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)"
+        "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
+        "lead note 2026-12-24 after gate 2 (decision 446, dialogue B): edits plain pages only, outside Sphinx/MyST; touches nothing of MG-1171..1183 (B10.5)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -236033,13 +236145,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T08:51:51+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)"
+        "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
+        "lead note 2026-12-24 after gate 2 (decision 446, dialogue B): edits plain pages only, outside Sphinx/MyST; touches nothing of MG-1171..1183 (B10.5)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -237325,13 +237438,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T08:51:51+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)"
+        "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
+        "lead note 2026-12-24 after gate 2 (decision 446, dialogue B): edits plain pages only, outside Sphinx/MyST; touches nothing of MG-1171..1183 (B10.5)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -239211,13 +239325,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T08:51:51+00:00",
+      "updated_utc": "2026-12-24T08:54:35+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)"
+        "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
+        "lead note 2026-12-24 after gate 2 (decision 446, dialogue B): takes story 3 of MG-1313 (FR-004/FR-005, part of FR-006); needs the owner's yes (b-r09-owner row 5)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -239355,7 +239470,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-24T08:52:16+00:00",
+  "updated_utc": "2026-12-24T08:54:46+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
