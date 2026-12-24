@@ -209,6 +209,10 @@ target_link_libraries(failover_policy_core_check PRIVATE mg_core)
 mg_apply_flags(failover_policy_core_check)
 add_test(NAME core.failover_policy_standalone COMMAND mg_core_tests failover_policy_core_check)
 set_tests_properties(core.failover_policy_standalone PROPERTIES PASS_REGULAR_EXPRESSION "failover_policy_check: OK")
+# MG-1364 (CAP-0078 AC-5): the same decision table under the ledger's name: 429, 402, 529 and 500 never use another
+# account (accountSwitchAllowed only for the 401/403 key failover).
+add_test(NAME backlog.cap_0078.ac05_refuse_alternate_account_provider_fa COMMAND mg_core_tests failover_policy_core_check)
+set_tests_properties(backlog.cap_0078.ac05_refuse_alternate_account_provider_fa PROPERTIES PASS_REGULAR_EXPRESSION "failover_policy_check: OK")
 
 # MG-326: Qt-free read model check (immutable published views, stale render discard, publish after commit).
 mg_test_program(mg_core_tests workspace_read_model_core_check core_standalone/workspace_read_model_check.cpp)

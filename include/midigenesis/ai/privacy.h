@@ -44,6 +44,9 @@ struct RedactionReport {
     std::size_t longestText = 0;  // bytes after replacement
     std::string longestPlace;     // "the instructions", "a message" or "a tool answer"
     bool withheld = false;        // a text was too long to be checked for private data
+    // MG-1364: replacements of a listed personal term that is also a tempo or mood word (intent_words.h); the term is
+    // still removed (privacy wins) and this counts it for the request preview. Excluded from total().
+    int intentConflicts = 0;
     bool tooLong() const { return withheld || (textLimit > 0 && longestText > textLimit); }
     int total() const { return paths + emails + secrets + personal + trackNames; }
     RedactionReport& operator+=(const RedactionReport& o);

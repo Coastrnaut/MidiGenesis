@@ -1883,6 +1883,15 @@ foreach(_r6 IN ITEMS tool_result_redaction loopback_bind)
 endforeach()
 add_test(NAME core.r6_tool_result_redaction COMMAND mg_core_tests r6_tool_result_redaction_check)
 set_tests_properties(core.r6_tool_result_redaction PROPERTIES PASS_REGULAR_EXPRESSION "r6_tool_result_redaction_check: OK")
+# MG-1364 (CAP-0078): AC-3 is MG-660's check under the ledger's name; AC-4 the tempo and mood words kept by brief redaction.
+add_test(NAME backlog.cap_0078.ac03_redact_cap_tool_result_sent_provider COMMAND mg_core_tests r6_tool_result_redaction_check)
+set_tests_properties(backlog.cap_0078.ac03_redact_cap_tool_result_sent_provider PROPERTIES PASS_REGULAR_EXPRESSION "r6_tool_result_redaction_check: OK")
+mg_test_program(mg_core_tests payload_guard_check ai/privacy/payload_guard_check.cpp)
+target_link_libraries(payload_guard_check PRIVATE mg_core)
+mg_apply_flags(payload_guard_check)
+add_test(NAME backlog.cap_0078.ac04_redact_personal_term_brief_keeping_i COMMAND mg_core_tests payload_guard_check brief)
+set_tests_properties(backlog.cap_0078.ac04_redact_personal_term_brief_keeping_i PROPERTIES
+                     PASS_REGULAR_EXPRESSION "payload_guard_check: OK \\(brief\\)" TIMEOUT 300)
 add_test(NAME core.r6_loopback_bind_check COMMAND mg_core_tests r6_loopback_bind_check)
 set_tests_properties(core.r6_loopback_bind_check PROPERTIES PASS_REGULAR_EXPRESSION "r6_loopback_bind_check: OK")
 
