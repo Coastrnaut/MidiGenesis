@@ -51,7 +51,7 @@ writer leaves every box open.
 ## Dependencies and Assumptions
 
 - [x] CHK023 Is the assumption that no metric reads the not-applicable detail stated and tied to a check in the plan? [Assumption, Spec §Assumptions, Plan §Readers] (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
-- [x] CHK024 Is the removed seam code-hash check (governance.r6_seam_contract_frozen) recorded with what that means for the file's hash? [Dependency, Plan §Readers] (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
+- [ ] CHK024 Is the removed seam code-hash check (governance.r6_seam_contract_frozen) recorded with what that means for the file's hash? [Dependency, Plan §Readers] (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f) -> (reader acac, 2026-12-23: undecidable: a plan and test fact, not spec text; left open)
 - [x] CHK025 Is adding the four to the cadence vocabulary recorded as out of scope with the reason (a value change, a later version)? [Scope, Spec §Out of scope, Research R2] (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
 
 ## Notes

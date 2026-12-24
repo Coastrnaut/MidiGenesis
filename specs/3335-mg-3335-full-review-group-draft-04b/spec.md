@@ -50,6 +50,10 @@ Answered with documented, reversible defaults (autonomous spec-ahead run).
 - Q: Is a velocity-only change a note change? → A: yes, it is heard and listed in the notes layer as `changed`, with both
   velocities.
 
+### Session 2026-12-23
+
+- Q: Which layer outcome wins when metadata and notation both change and nothing is heard? → A: (reader acac, requirements.md #6) structure_only when any notation change exists, metadata_only when only metadata changed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A metadata or structure change shows no sound change (Priority: P1)
@@ -123,7 +127,8 @@ whole-file scope for names and order).
   - programs: program change, bank select;
   - controllers: other controllers, pitch bend, pressure, SysEx.
 - **FR-002**: The layer outcome (`layer_outcome`) MUST be `identical`, `metadata_only`, `structure_only` or `sounding`. Any heard
-  change makes it `sounding`. The existing `outcome` field keeps its two values: `identical` exactly when the layer outcome is
+  change makes it `sounding`. Otherwise it is `structure_only` when any notation change exists, and `metadata_only` when only
+  metadata changed. The existing `outcome` field keeps its two values: `identical` exactly when the layer outcome is
   `identical`, otherwise `different`.
 - **FR-003**: Each layer MUST give its count and all its changes in a stable order (tick, track, channel, kind), each with its bar and beat in A's metre. Names and track order use
   the scope `file`.

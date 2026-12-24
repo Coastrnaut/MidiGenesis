@@ -274,6 +274,7 @@
     "midigenesis mgl revision": "legacy:legacy_mgl",
     "midigenesis mgl validate": "studio:plan lint",
     "midigenesis midi-export": "studio:export",
+    "midigenesis part-clip": "legacy:legacy_file",
     "midigenesis pipeline": "studio:run",
     "midigenesis presets": "legacy:legacy_info",
     "midigenesis preview": "legacy:legacy_file",

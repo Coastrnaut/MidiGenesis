@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (met: no marker in spec.md)
-- [x] Requirements are testable and unambiguous (met: FR-002..FR-004 define values tried, changed and the verdict exactly)
+- [ ] Requirements are testable and unambiguous (reader acac, 2026-12-23: wrong, US1 AS1's flat rule disagreed with FR-004; AS1 repaired, awaits a new reading) (earlier note: FR-002..FR-004 define values tried, changed and the verdict exactly)
 - [x] Success criteria are measurable (met: SC-001..SC-003 give named outcomes, a count of planted faults and a 10 s bound)
 - [x] Success criteria are technology-agnostic (no implementation details) (met: SC-001..SC-003 talk about verdicts and time, not code)
 - [x] All acceptance scenarios are defined (met: both stories have Given/Then scenarios)

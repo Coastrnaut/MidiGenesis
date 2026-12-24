@@ -31,11 +31,17 @@ struct PlayingTrack {
     int shortGates = 0;              // notes that sound for less than half their place
     int overlaps = 0;                // notes that still sound when a later one starts
     int samePitchOverlaps = 0;       // of these: the same pitch is struck again
+    // MG-3378: the time at least one note sounds by its written length, and the pedal-sustained time (the pedal_held
+    // time above), in beats and seconds, reported apart, never summed. All >= 0.
+    double noteBeats = 0, noteSeconds = 0, pedalSustainedBeats = 0, pedalSustainedSeconds = 0;
 };
 
 struct PlayingReport {
     std::vector<PlayingTrack> tracks;  // pitched tracks in score order
     std::vector<std::string> leftOut;  // drum tracks: the length of a hit means nothing
+    // MG-3378: the arrangement length of the scope (to the song end: the later of the last note end and the last
+    // section end), in beats and seconds. >= 0.
+    double arrangementBeats = 0, arrangementSeconds = 0;
     bool empty() const { return tracks.empty() && leftOut.empty(); }
 };
 
@@ -48,5 +54,11 @@ PlayingReport playingReport(const Composition& song, const PlayingScope& scope =
 Json playingReportToJson(const PlayingReport& report);  // with the bounds that the rule uses
 // One sentence for each track, then what was left out and the rule.
 std::string playingReportText(const PlayingReport& report);
+
+// MG-3378: beats between two ticks, each bar counted in its own beat (the metre's denominator note).
+double beatsBetween(const Composition& song, Tick from, Tick to);
+// MG-3378: how long the track's sustain pedal (controller 64 from value 64) still holds from `at`, in beats, at most to
+// the song end; 0 when the pedal is up at `at`.
+double pedalSustainedBeatsFrom(const Composition& song, const Track& track, Tick at);
 
 }  // namespace mg::analysis

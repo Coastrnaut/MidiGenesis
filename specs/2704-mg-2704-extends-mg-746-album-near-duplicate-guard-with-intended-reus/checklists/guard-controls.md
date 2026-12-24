@@ -47,7 +47,7 @@ built. `/speckit-implement` reads these markers and never changes them.
 
 ## Dependencies and Assumptions
 
-- [x] CHK021 - Is the reliance on the unchanged MG-746 guard, mask and MG-703 motif map stated? [Dependency, Spec §FR-009, FR-010]
+- [ ] CHK021 - Is the reliance on the unchanged MG-746 guard, mask and MG-703 motif map stated? [Dependency, Spec §FR-009, FR-010] (reader acac, 2026-12-23: wrong; repaired in FR-009, open for the next reader)
 - [x] CHK022 - Are the out-of-scope residual asks (reference screening, banded motif plans, recalibration) listed as a proposed split? [Assumption, Spec §Assumptions]
 - [x] CHK023 - Is the initial-key-only limitation of the mode-change probe stated? [Assumption, Spec §Assumptions]
 

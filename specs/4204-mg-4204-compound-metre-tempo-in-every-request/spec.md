@@ -38,6 +38,12 @@ Answered by the author with documented defaults, under the project rule for reve
   seed and an imported one is imported again, each into a new file. The songs asked for are the same; only the tempo line
   and the hashes differ.
 
+### Session 2026-12-23
+
+Answers are the independent reader's repair sentences (reader ae11, 2026-12-23).
+
+- Q: Which scenario proves FR-008 (the note of `factory plan`)? → A: Given an old pool with two compound briefs, when a run is planned, then one line says that 2 briefs give only the felt tempo and how to get the new text, and the plan and the exit code are those without the line (US2).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The request says which tempo number to write (Priority: P1)
@@ -80,6 +86,8 @@ compare the requests of 4/4 and 3/4 briefs with recorded hashes.
    that approval and sends the old bytes.
 4. **Given** the same pool made again after this change, **When** a run is planned over it, **Then** the plan has
    another hash, and a run is refused until this new plan is approved.
+5. **Given** an old pool with two compound briefs, **When** a run is planned, **Then** one line says that 2 briefs give
+   only the felt tempo and how to get the new text, and the plan and the exit code are those without the line.
 
 ### User Story 3 - A song that still has the felt number gets a remark (Priority: P2)
 

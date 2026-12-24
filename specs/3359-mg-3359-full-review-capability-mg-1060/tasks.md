@@ -30,3 +30,7 @@
 ## Dependencies
 
 T001 → T002, T003 → T004 → T005 → T006 → T007 → T008 → T009. T002 and T003 are in different files and can be done in parallel.
+
+## Phase 5: Convergence
+
+- [ ] T010 Reach orch::previewCombined and orch::acceptCombined from a product entry point (the window part chooser of MG-3359-gui, or a studio command) with a registered tier_gate test through that entry point, per FR-001..FR-005, FR-007, SC-001..SC-003 (missing)

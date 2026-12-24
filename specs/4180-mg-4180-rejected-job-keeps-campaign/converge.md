@@ -1,6 +1,6 @@
-# Converge: MG-4180 (speckit-converge, 2026-12-22, by reading at bcf110e5e7)
+# Converge draft (writer): MG-4180 (speckit-converge, 2026-12-22, by reading at bcf110e5e7)
 
-Outcome: one task appended (T012, Phase 7). Checked 5 FR, 4 SC, the 6 acceptance scenarios (US1 AC1-2, US2 AC1-2,
+Outcome (writer's draft; the outside converge after the build decides): one task appended (T012, Phase 7). Checked 5 FR, 4 SC, the 6 acceptance scenarios (US1 AC1-2, US2 AC1-2,
 US3 AC1-2), the edge cases, the plan's touch-points and constitution I-VII. Judged by reading; no script. Not built or run:
 no own build (lead); the tests run from the combined drop.
 C = src/evolution/campaign.cpp, H = include/midigenesis/evolution/campaign.h, M = src/cli/main.cpp,
@@ -34,3 +34,15 @@ T:90 sees the job run again.
 - New test cli.mg4180.nocandidate: a job with no candidate (0-bar section) still stops with campaign.job_failed, exit 6,
   not recorded as rejected [planted: treated as a rejection].
 - Not built or run here (second shared round); planted faults run then.
+
+## Addendum 2026-12-23 (group-6 build agent, first look; brief rules 3b, 4, 5b)
+
+Entry point: `midigenesis campaign FILE.json --dir OUT [--resume] [--max-jobs N]` (src/cli/main.cpp campaign ->
+campaign.cpp:175-200). Input: a three-job campaign whose second job the guard rejects. Visible result: a progress line for
+the rejected job with its codes, the third job runs, summary `rejected=1`, exit 6. Stored: OUT/jobs/ID/result.json with
+status rejected and codes, checkpoint.json listing it, campaign_report.json jobsRejected. Kill-and-restart: cli.mg4180.resume
+(`--max-jobs 2`, then resume runs only the third job; nothing runs twice).
+Registered tests: cli.mg4180.run|fault|rejectfault|nocandidate|resume (cli/CMakeLists.txt:2370-2373, no history/full
+label). Code plants of T011 as patches (outside the repository): planted-4180-rejection-stops.patch (fault 1),
+planted-4180-not-recorded.patch (fault 3); fault 2 (write error read as rejection) stays the in-test case of
+cli.mg4180.rejectfault. Open: T011, T012 (build and run). No new gap.

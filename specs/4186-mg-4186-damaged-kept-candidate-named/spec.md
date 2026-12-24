@@ -22,6 +22,12 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
 - Q: Does `midigenesis_ws candidates` exit with a failure code when it finds a damaged record? → A: No: it exits 0 when the list was read and reports the damage in its output; a song that cannot be opened exits as the other read commands do (FR-007).
 - Q: Do `validate` and `health` also report damaged kept candidates in this feature? → A: No: their checks and codes stay as they are; history damage there is MG-4050 and the version words are MG-4114.
 
+### Session 2026-12-23
+
+Answers are the independent reader's repair sentences (reader ae11, 2026-12-23).
+
+- Q: Which scenario proves FR-009 (no bytes of the damaged record in the words)? → A: Given a damaged record that holds a planted text, when the tab and the command name it, then the planted text appears in neither (US2).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The good candidates stay usable beside a damaged one (Priority: P1)
@@ -62,6 +68,8 @@ number, reason code and plain words.
 2. **Given** `--json`, **Then** the document has `candidates` (2 entries) and `damaged` (1 entry with `number`, `id`,
    `code`, `reason`).
 3. **Given** a song without damage, **Then** `damaged` is an empty array and no damage line is printed.
+4. **Given** a damaged record that holds a planted text, **When** the tab and the command name it, **Then** the planted
+   text appears in neither.
 
 ### Edge Cases
 

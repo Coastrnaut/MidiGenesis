@@ -13,7 +13,7 @@
 The ledger names only "exact recurrence and transformed recall labelled apart". The reading used here: in the song's
 recurrence report (`studio melody recurrence`, which lists every place a recorded theme, the hook or a repeated figure is
 played), each place says whether it is an **exact recurrence** (the same pitches, the same rhythm, the same speed as the
-first place) or a **transformed recall** (it comes back changed), and for a transformed recall it names each change.
+reference place (the marked place for a marked hook, otherwise the earliest)) or a **transformed recall** (it comes back changed), and for a transformed recall it names each change.
 
 ## What is already on main
 
@@ -31,6 +31,10 @@ Autonomous run: each answer is a documented, reversible default chosen by the ag
 
 - Q: How does the person ask for the labels? → A: With the parameter `recall` set to true on `studio melody recurrence` (`--params {"recall": true}`); any other value type is refused as today's unknown or bad parameters are (`studio.usage.params`, exit 2).
 - Q: Which place is the reference each label is compared with? → A: The one the report already measures shifts from: the marked place for a marked hook, otherwise the earliest place (for a theme, the hook and a figure alike). (Corrected at the plan step after reading the place finder: themes are compared with their first played place, not with the recorded notes.)
+
+### Session 2026-12-23
+
+- Q: Is the reference of the reading section and of the place label the first place? → A: No: it is the reference place (the marked place for a marked hook, otherwise the earliest), as the 2026-12-22 answer says; the reading section and Key Entities now say so (reader acac, 2026-12-23, requirements.md #6).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -52,7 +56,7 @@ double speed), transformed (timing shifted), and counts exact 2, transformed 4.
 
 1. **Given** the fixture song and labels requested, **When** the report is made, **Then** each place carries the label and the changes above, and the counts match.
 2. **Given** a recall that is both transposed and at double speed, **Then** both changes are listed.
-3. **Given** a place whose onsets differ from the first place within the tolerance, **Then** it is a transformed recall with "timing shifted", never exact.
+3. **Given** a place whose onsets differ from the reference place within the tolerance, **Then** it is a transformed recall with "timing shifted", never exact.
 4. **Given** a planted report (an exact place labelled transformed, a transposed place labelled exact, a change missing, a wrong count), **Then** the check rejects it.
 5. **Given** no label request, **Then** the report is byte-identical to today's.
 
@@ -75,7 +79,7 @@ double speed), transformed (timing shifted), and counts exact 2, transformed 4.
 
 ### Key Entities
 
-- **Place label**: recall (exact or transformed), changes (list), reference (true for the first place).
+- **Place label**: recall (exact or transformed), changes (list), reference (true for the reference place: the marked place for a marked hook, otherwise the earliest).
 - **Recall counts**: exact, transformed, per theme, hook and figure.
 
 ## Success Criteria *(mandatory)*

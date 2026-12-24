@@ -1,51 +1,34 @@
-# Converge: MG-1334 (feat/group-8-evidence-tools)
+# Converge: MG-1334 (outside reader)
 
-Result on 24 December 2026: converged. No task was appended to tasks.md. T020 is still open: the
-`ctest --preset agent-ninja-product` run was not done in the slot.
+Date: 2026-12-24. Commit: 8d6b3e0d23. Batch: groups-1378-g8. Outcome: **gaps** (3; money: spend-stream checks, medium).
 
-The stream code path is: tools/evidence/main.cpp:21 `main` -> tools/evidence/cli.cpp:116 `runCli` ->
-tools/evidence/commands.cpp:21 `builtinCommands` -> tools/evidence/spend_stream.cpp:523 `spendStreamCommand` (`stream create`,
-`show`, `lock-check`, `hold`).
+Entry points (mg_evidence, the experiment runner):
+- `mg_evidence stream create | show | lock-check | hold`: tools/evidence/cli.cpp:117 -> tools/evidence/commands.cpp:76
+  `spendStreamCommand()` -> tools/evidence/spend_stream.cpp:525.
+- `mg_evidence run`: tools/evidence/run.cpp:336-343 takes the stream lock (`takeStreamLock`) before anything is written;
+  `--stream-held yes` :339-340.
+- `mg_evidence run-all`: tools/evidence/runall.cpp:328-330 takes the lock for the whole run, :447 passes `--stream-held yes`.
+- Preflight step `stream`: tools/evidence/run_preflight.cpp:262-295 (stream_shared_ledger, stream_key_mismatch, key_fenced,
+  over_stream_cap, stream_unreadable); old route note :359.
+Tests: backlog.cap_0048.ac01_run_concurrent_spend_stream_own_ledg (evidence;tier_gate; **Passed**;
+tests/evidence/spend_stream/spend_stream.cmake, S: create_two, fence, again, secret, show, lock_check, shared_ledger, busy,
+not_held). evidence.run_preflight_selftest (tests/evidence/run_preflight/run_preflight.cmake, P) is labelled
+evidence;registered_run;tier_gate and did **not** run in join-r1-product.log. backlog.cap_0272.ac03_run_from_freeze_record Passed.
 
-Two more code paths take the stream lock or check it:
-- The `run` command: tools/evidence/run.cpp:337-343 `takeStreamLock`.
-- The `run-all` command: tools/evidence/runall.cpp:328, which holds the lock for the whole run-all. Its entries run with
-  `--stream-held yes`.
+| Item | Caller | Registered gate test | Gap |
+|------|--------|----------------------|-----|
+| FR-001, FR-003, SC-001 | spend_stream.cpp:525 `stream create` | cap_0048.ac01 create_two (Passed) | none |
+| FR-002 | create refusals | cap_0048.ac01 fence, again, secret (S:183-195) | none |
+| FR-004, FR-005, SC-004 | `stream show`, `lock-check` | cap_0048.ac01 show, lock_check (S:217-230) | none |
+| FR-006 shared ledger, key fenced | run_preflight.cpp:262-278 | cap_0048.ac01 shared_ledger, fence (S:230-268) | none |
+| FR-006 stream_key_mismatch, over_stream_cap | run_preflight.cpp:295 | only P (run_preflight_selftest, not run) | **gap (money, medium): not in this gate run** |
+| FR-007 single run | run.cpp:336-343 | cap_0048.ac01 busy (S:276-300) | none |
+| FR-007 run-all holds the lock for the whole run | runall.cpp:328-330, :447 | no case runs `run-all` on a stream | **gap (money, medium): not tested** |
+| FR-008, SC-005 old route `stream_unregistered` | run_preflight.cpp:359 | only P:383-388 (not run) | **gap (medium): not in this gate run** |
+| FR-009, FR-010 | no send, no key read; planted folders, stand-in CLI | cap_0048.ac01 | none |
+| FR-011 | run.cpp:339 | cap_0048.ac01 not_held | none |
+| SC-002, SC-003 | | cap_0048.ac01 | none |
 
-The run preflight check (`checkProfile`, paid branch) is at tools/evidence/run_preflight.cpp:274-286.
-
-Tests:
-- `backlog.cap_0048.ac01_run_concurrent_spend_stream_own_ledg`, with LABELS evidence. It is cmake -P spend_stream.cmake,
-  and it runs the real binary.
-- `evidence.run_preflight_selftest`, with LABELS evidence and TIMEOUT 900.
-
-Abbreviations in the table:
-- S = tools/evidence/spend_stream.cpp
-- F = tools/evidence/run_preflight.cpp
-- A = cap_0048
-- B = run_preflight_selftest
-
-| Item | Where | Test | Gap |
-|------|-------|------|-----|
-| FR-001 | S:168 create (stream.json, cap.json, ledger via BudgetJournal::create) | A create | none |
-| FR-002 | S:168-243 refusals, S:203-205 key_fenced | A refusals; plant key-fence-skipped red | none |
-| FR-003 | S own ledger, cap, lock and key per stream | A | none |
-| FR-004 | S:248 show | A show | none |
-| FR-005 | S:293 lock-check (second holder through std::async) | A lock_check | none |
-| FR-006 | F:274-286 stream step before any step | B stream cases; A shared_ledger; plant shared-ledger-accepted red 2 of 2 | none |
-| FR-007 | run.cpp:337-343, runall.cpp:328 | A busy; evidence.run_all_* 7/7; plant run-lock-not-taken red | none |
-| FR-008 | F old route plus note | B existing cases unchanged | none |
-| FR-009 | no send, key read or spend; stand-in programs | A, B | none |
-| FR-010 | planted folders only | A, B | none |
-| FR-011 | S:513 stream_lock_not_held | A not_held | none |
-| SC-001..005 | as above | A and B Passed (testA2) | none |
-
-End-to-end check (brief rule 3b): A runs `stream hold --lane p1 -- mg_evidence run ...`. The inner run on the held stream is
-refused `stream_busy` with nothing written, while a run on stream `o` proceeds. The lock ends with its holder process, so
-when the holder is killed the next run can take it. Nothing is sent: stand-in only.
-
-Slip fixed on this branch (a2336a43d3): tools/ledger/process.h shadows the CRT <process.h> in mg_evidence_lib, so
-std::thread did not build. lock-check now uses std::async.
-
-Constitution: no provider, key or network use; core change is limited to the budget_journal split (MG-1336). Every change
-has a test.
+All 20 task boxes are unticked although the code is on main. Money: the parts not proven in this run are the cap ceiling
+against the stream's cap file, the key-label match and run-all holding one lock for all its entries (a second run could
+otherwise start on the same stream between entries). Privacy: a key-like label is refused and never echoed (secret case, Passed).

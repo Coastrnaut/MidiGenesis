@@ -26,7 +26,7 @@ Note: `[x]` means the reviewer judged the requirement-quality item met.
 
 ## Acceptance Criteria Quality
 
-- [x] CHK010 Does each built warning have a positive and a planted negative fixture? [Measurability, Spec §SC-001]
+- [ ] CHK010 Does each built warning have a positive and a planted negative fixture? [Measurability, Spec §SC-001] (reader acac, 2026-12-23: wrong, duplicate_note had no planted negative and SC-001's two positive key fixtures were not named; SC-001 repaired, awaits a new reading)
 - [x] CHK011 Does each residual proof name its test case and the feature it relies on? [Traceability, Spec §FR-004]
 
 ## Scenario and Edge Case Coverage

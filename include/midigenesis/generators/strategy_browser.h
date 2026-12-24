@@ -55,6 +55,39 @@ Result<StrategyPreview> previewStrategy(const PreviewRequest& r, const Context& 
 // The base composition's tempo, meter, key, harmony and sections with one track holding the preview (export, metrics).
 Composition previewComposition(const StrategyPreview& p, const Composition& base);
 
+// MG-3024 (CX011-0029): a strategy's response. The default run (seed 1, every setting at its default) is compared with
+// one run per tried value: each declared setting at its minimum and maximum (whole numbers rounded; an opt-in setting
+// off and at its maximum; a setting whose minimum and maximum equal its default is "single_value", not run), the other
+// settings at their defaults; and the defaults at seeds 2, 3 and 4 ("by_design" when the seed policy is independent).
+// Changed = the written notes' fingerprint differs from the default run's. A run that fails gives "failed" with its
+// error code. Verdict: "responsive" when a counted line changed; else "unknown" when one failed; else "flat". Offline,
+// writes nothing; the preview itself is unchanged.
+inline constexpr const char* kStrategyResponseSchema = "mg.strategy_response/1";
+struct ResponseLine {
+    std::string name;            // a setting name, or "seed"
+    std::vector<double> tried;   // the values (or seeds) tried besides the default
+    std::string outcome;         // changed | unchanged | single_value | failed | by_design
+    std::string code;            // the error code when failed
+    bool operator==(const ResponseLine&) const = default;
+};
+struct StrategyResponse {
+    std::string strategy;
+    int version = 1;
+    TrackRole role = TrackRole::Lead;
+    int bars = 8;
+    std::string verdict;         // flat | responsive | unknown
+    std::vector<ResponseLine> lines;
+    bool operator==(const StrategyResponse&) const = default;
+};
+// Errors: those of previewStrategy for the default run (unknown or disabled strategy, bad bars).
+Result<StrategyResponse> strategyResponse(const std::string& id, const Context& ctx, int bars = 8,
+                                          const GeneratorRegistry& reg = GeneratorRegistry::builtin());
+std::string strategyResponseVerdict(const std::vector<ResponseLine>& lines);
+Json strategyResponseJson(const StrategyResponse& r);
+// Recomputes the report with `reg` and the catalogue fixture context and compares the verdict and every line (a
+// missing, extra or changed line is a difference): response.mismatch; the recomputation's own errors otherwise.
+Status validateStrategyResponse(const StrategyResponse& r, const GeneratorRegistry& reg = GeneratorRegistry::builtin());
+
 inline constexpr const char* kPinsSchema = "midigenesis.pins";
 // Errors: pins.bad_json, pins.bad_schema, pins.bad_version, pins.unknown_key, pins.unknown_strategy, pins.bad_seed.
 Result<std::map<std::string, std::uint64_t>> parsePins(const Json& doc, const GeneratorRegistry& reg = GeneratorRegistry::builtin());

@@ -56,3 +56,11 @@ T013, T014 last.
 ## Strategy
 
 MVP is US1 + US2 (AC-1, AC-2). US3 adds AC-3, US4 adds AC-4. No GUI, CLI or split.
+
+## Phase 8: Convergence
+
+- [ ] T015 Call the bounded plan precheck from the product before a planned batch is sent (factory/fullsong plan path) so `budget.plan_over_steps` and `budget.plan_wait_over_bound` refuse before any send, per FR-001/FR-002/FR-003/SC-001 (missing)
+- [ ] T016 Report the late-cancel count and used totals from the product ledger to the person (or a product report), per FR-004/SC-002 (partial)
+- [ ] T017 Call checkRequestedForm with the section-order finding and scope statement from a product report path (CLI, MCP or studio), per FR-005/FR-007/SC-003/SC-004 (missing)
+- [ ] T018 Expose BudgetLedger::countersJson (truncation and stop-unknown counts with scope) from a product report, per FR-008/SC-005 (missing)
+- [ ] T019 Fill the plan Results from a build and the test regex, per T014 (partial)

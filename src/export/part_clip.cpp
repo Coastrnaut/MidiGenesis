@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <fstream>
 
 #include "midigenesis/core/fs.h"
@@ -108,8 +109,12 @@ Result<PartClip> makePartClip(const Composition& song, const PartClipRequest& re
 Result<PartClipFiles> writePartClip(const PartClip& clip, const std::string& folder) {
     const std::string base = pathToUtf8(pathFromUtf8(folder) / pathFromUtf8(safeFileName(clip.name)));
     PartClipFiles files{base + ".mid", base + ".wav"};
-    if (!writeAll(files.midi, midi::writeSmf(midi::compositionToSmf(clip.clip))) || !writeAll(files.wav, audio::encodeWav16(clip.audio)))
+    const bool midiWritten = writeAll(files.midi, midi::writeSmf(midi::compositionToSmf(clip.clip)));
+    if (!midiWritten || !writeAll(files.wav, audio::encodeWav16(clip.audio))) {
+        std::error_code ec;  // a failed audition leaves no clip behind (FR-004: nothing written on a failure)
+        if (midiWritten) std::filesystem::remove(pathFromUtf8(files.midi), ec);
         return Result<PartClipFiles>::fail("export.part_clip.write", "could not write the clip files into " + folder);
+    }
     return files;
 }
 

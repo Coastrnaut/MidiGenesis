@@ -54,5 +54,5 @@ at the end (T008).
 
 ## Phase 5: Convergence
 
-- [ ] T009 Refuse a tune that ends before any music with the line of the empty line after `K:` (today "the tune has no notes" is given at the place where reading stops, src/mgl/abc_reader.cpp:760, the last line of the file), and check the line in checkTextAfterTune() case (e) per FR-001 (partial)
-- [ ] T010 Add the remaining edge cases to checkTextAfterTune(): a line of only spaces and tabs after the tune ends it; a tune followed only by empty lines gives no text note; a `%` comment line after the end is not counted as text per spec Edge Cases and FR-002 (partial)
+- [X] T009 Refuse a tune that ends before any music with the line of the empty line after `K:` (today "the tune has no notes" is given at the place where reading stops, src/mgl/abc_reader.cpp:760, the last line of the file), and check the line in checkTextAfterTune() case (e) per FR-001 (partial)
+- [X] T010 Add the remaining edge cases to checkTextAfterTune(): a line of only spaces and tabs after the tune ends it; a tune followed only by empty lines gives no text note; a `%` comment line after the end is not counted as text per spec Edge Cases and FR-002 (partial). T009 and T010 run 2026-12-24 in slot-6 at c93af93fd8: backlog.cap_0220.ac01_abc_json_import_via_mgl (cases e, e2, e3, e4), cli.mgl_import, cli.mgl_import_abc_text_after_tune and cli.group5_midi_export_e2e Passed (C:/GIT/MidiGenesis-tmp/group-logs/g5/t2.log)

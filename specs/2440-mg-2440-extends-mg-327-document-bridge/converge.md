@@ -1,8 +1,8 @@
 # Outside converge: MG-2440
 
 date 2026-12-24
-commit fc642405e1
-batch batch-00
+commit 8d6b3e0d23
+batch groups-1378-g7 (outside converge, decision 446 A3, 5b). Re-read on 8d6b3e0d23: no caller of interveningChange, reapplyPreview or reapplyGesture outside src/workspace/stale_reapply.cpp and tests (grep over src/); results from join-r1-product.log. The open finding is task T011 (Phase 8), not appended again.
 outcome gaps (5)
 
 | Item | (a) caller from entry point (file:line chain) | (b) gate test (name; labels; result) | (c) promise texts; checked? | Gap |

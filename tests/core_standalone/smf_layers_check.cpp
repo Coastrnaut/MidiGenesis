@@ -1,0 +1,260 @@
+// MG-3335 backlog.mg3335.<case>: two MIDI files compared in layers (metadata and notation are seen; notes, timing,
+// programs and controllers are heard), so a change only a score reader sees never reads as a sound change and a sound
+// change is never hidden. One case per source ask (specs/3335-mg-3335-full-review-group-draft-04b/spec.md, AC table);
+// AC-6 (file times) is checked at the command line in cli.r7_smf. The files are built here as bytes, in memory, and read
+// with the product reader (doc::read). Usage: smf_layers_check <case>; prints "smf_layers_check: OK <case>".
+#include "mg_test_main.h"
+#include <algorithm>
+#include <cstdint>
+#include <cstdio>
+#include <string>
+#include <vector>
+
+#include "midigenesis/midi/smf_doc.h"
+#include "midigenesis/midi/smf_layers.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+namespace {
+using namespace mg::midi;
+using Bytes = std::vector<std::uint8_t>;
+constexpr std::int64_t kBar = 1920;  // PPQ 480, 4/4
+
+struct Ev {
+    std::int64_t tick;
+    Bytes data;  // status and data bytes, or FF type len payload
+};
+struct Trk {
+    std::vector<Ev> events;
+};
+
+Bytes meta(int type, const std::string& text) {
+    Bytes b{0xFF, static_cast<std::uint8_t>(type), static_cast<std::uint8_t>(text.size())};
+    b.insert(b.end(), text.begin(), text.end());
+    return b;
+}
+Bytes metaRaw(int type, Bytes payload) {
+    Bytes b{0xFF, static_cast<std::uint8_t>(type), static_cast<std::uint8_t>(payload.size())};
+    b.insert(b.end(), payload.begin(), payload.end());
+    return b;
+}
+void putVar(Bytes& out, std::int64_t v) {
+    Bytes tmp{static_cast<std::uint8_t>(v & 0x7F)};
+    while (v >>= 7) tmp.push_back(static_cast<std::uint8_t>((v & 0x7F) | 0x80));
+    out.insert(out.end(), tmp.rbegin(), tmp.rend());
+}
+void put32(Bytes& out, std::uint32_t v) { for (int s = 24; s >= 0; s -= 8) out.push_back(static_cast<std::uint8_t>(v >> s)); }
+
+// A Standard MIDI File of `tracks` (each sorted stably by tick); `running` drops a repeated channel status byte.
+Bytes smf(int format, const std::vector<Trk>& tracks, bool running = false, int ppq = 480) {
+    Bytes out{'M', 'T', 'h', 'd', 0, 0, 0, 6, 0, static_cast<std::uint8_t>(format), 0, static_cast<std::uint8_t>(tracks.size()),
+              static_cast<std::uint8_t>(ppq >> 8), static_cast<std::uint8_t>(ppq & 0xFF)};
+    for (Trk t : tracks) {
+        std::stable_sort(t.events.begin(), t.events.end(), [](const Ev& x, const Ev& y) { return x.tick < y.tick; });
+        Bytes body;
+        std::int64_t at = 0;
+        int status = -1;
+        for (const Ev& e : t.events) {
+            putVar(body, e.tick - at);
+            at = e.tick;
+            const bool channel = e.data[0] < 0xF0;
+            if (channel && running && e.data[0] == status) body.insert(body.end(), e.data.begin() + 1, e.data.end());
+            else body.insert(body.end(), e.data.begin(), e.data.end());
+            status = channel ? e.data[0] : -1;
+        }
+        body.insert(body.end(), {0x00, 0xFF, 0x2F, 0x00});
+        out.insert(out.end(), {'M', 'T', 'r', 'k'});
+        put32(out, static_cast<std::uint32_t>(body.size()));
+        out.insert(out.end(), body.begin(), body.end());
+    }
+    return out;
+}
+
+void note(Trk& t, int ch, int pitch, std::int64_t at, std::int64_t len, int vel = 90) {
+    t.events.push_back({at, {static_cast<std::uint8_t>(0x90 | ch), static_cast<std::uint8_t>(pitch), static_cast<std::uint8_t>(vel)}});
+    t.events.push_back({at + len, {static_cast<std::uint8_t>(0x80 | ch), static_cast<std::uint8_t>(pitch), 0}});
+}
+
+// The song every case starts from: a conductor (tempo, 4/4, C major, markers), "Piano" on channel 0 with a program, a
+// sustain pedal at bar 5 and one note per bar for 8 bars, and "Bass" on channel 1 with a program and one note per bar.
+struct Song {
+    int format = 1;
+    bool running = false;
+    std::string pianoName = "Piano";
+    bool bassFirst = false;
+    bool markers = true;
+    int keySharps = 0, metreNum = 4;
+    int pitchShift = 0;  // added to the piano's bar-3 note only
+    int transpose = 0;   // added to every piano note
+    std::int64_t pedalAt = 4 * kBar;
+    int bassProgram = 33;
+    int tempo = 500000;
+    std::string extraText;  // a plain text meta on the conductor (metadata)
+};
+
+Bytes build(const Song& s) {
+    Trk conductor, piano, bass;
+    conductor.events.push_back({0, metaRaw(0x51, {static_cast<std::uint8_t>(s.tempo >> 16), static_cast<std::uint8_t>(s.tempo >> 8), static_cast<std::uint8_t>(s.tempo)})});
+    conductor.events.push_back({0, metaRaw(0x58, {static_cast<std::uint8_t>(s.metreNum), 2, 24, 8})});
+    conductor.events.push_back({0, metaRaw(0x59, {static_cast<std::uint8_t>(s.keySharps), 0})});
+    if (s.markers) {
+        conductor.events.push_back({0, meta(0x06, "Verse")});
+        conductor.events.push_back({4 * kBar, meta(0x06, "Chorus")});
+    }
+    if (!s.extraText.empty()) conductor.events.push_back({0, meta(0x01, s.extraText)});
+    piano.events.push_back({0, meta(0x03, s.pianoName)});
+    piano.events.push_back({0, {0xC0, 0}});
+    piano.events.push_back({s.pedalAt, {0xB0, 64, 127}});
+    piano.events.push_back({s.pedalAt + 960, {0xB0, 64, 0}});
+    for (int b = 0; b < 8; ++b) note(piano, 0, 60 + b + s.transpose + (b == 2 ? s.pitchShift : 0), b * kBar, 960);
+    bass.events.push_back({0, meta(0x03, "Bass")});
+    bass.events.push_back({0, {0xC1, static_cast<std::uint8_t>(s.bassProgram)}});
+    for (int b = 0; b < 8; ++b) note(bass, 1, 36, b * kBar, 1440, 100);
+    if (s.format == 0) {
+        Trk all;
+        for (const Trk* t : {&conductor, s.bassFirst ? &bass : &piano, s.bassFirst ? &piano : &bass})
+            all.events.insert(all.events.end(), t->events.begin(), t->events.end());
+        // One track: the events of one tick now stand in another order than across the three tracks of format 1.
+        std::stable_sort(all.events.begin(), all.events.end(), [](const Ev& x, const Ev& y) { return x.tick < y.tick; });
+        return smf(0, {all}, s.running);
+    }
+    if (s.bassFirst) return smf(1, {conductor, bass, piano}, s.running);
+    return smf(1, {conductor, piano, bass}, s.running);
+}
+
+doc::LayerReport compare(const Bytes& a, const Bytes& b) {
+    auto da = doc::read(a);
+    auto db = doc::read(b);
+    if (!da || !db) {
+        std::fprintf(stderr, "a fixture could not be read\n");
+        return {};
+    }
+    return doc::layers(da.value(), db.value(), a == b);
+}
+std::size_t count(const doc::LayerReport& r, const char* layer) { return r.layer(layer).changes.size(); }
+std::size_t heard(const doc::LayerReport& r) { return count(r, "notes") + count(r, "timing") + count(r, "programs") + count(r, "controllers"); }
+void show(const doc::LayerReport& r) { std::printf("%s\n", doc::layersJson(r).dump().c_str()); }
+
+int run(const std::string& c) {
+    const Song base;
+    const Bytes a = build(base);
+    if (c == "ac01_rename") {  // CX007-0023: a rename and another track order, equal notes
+        Song s;
+        s.pianoName = "Keys";
+        s.bassFirst = true;
+        const auto r = compare(a, build(s));
+        show(r);
+        CHECK(r.layerOutcome == "metadata_only" && heard(r) == 0 && count(r, "notation") == 0);
+        CHECK(count(r, "metadata") == 2);  // the rename Piano -> Keys and the order of the tracks
+        for (const auto& ch : r.layer("metadata").changes) CHECK(ch.bar == 0 && ch.beat == 0);  // scope file
+        CHECK(!r.bytesIdentical);
+    } else if (c == "ac02_key_metre") {  // CX007-0221: key and metre changed in metadata, the same notes
+        Song s;
+        s.keySharps = 2;
+        s.metreNum = 3;  // 3/4 from tick 0: the same note ticks
+        const auto r = compare(a, build(s));
+        show(r);
+        CHECK(r.layerOutcome == "structure_only" && heard(r) == 0 && count(r, "notation") == 2);
+        for (const auto& ch : r.layer("notation").changes) CHECK(ch.kind == "changed" && ch.bar == 1 && ch.beat == 1);
+    } else if (c == "ac02_pitch") {  // the same comparison of one pitch change
+        Song s;
+        s.pitchShift = 1;
+        const auto r = compare(a, build(s));
+        CHECK(r.layerOutcome == "sounding" && count(r, "metadata") == 0 && count(r, "notation") == 0);
+        CHECK(count(r, "notes") == 2);  // FR-004: a pitch change is one lost and one added note
+        for (const auto& ch : r.layer("notes").changes) CHECK(ch.bar == 3 && ch.beat == 1);
+    } else if (c == "ac03_markers_lost") {  // CX008-0107: a round trip that loses only the section markers
+        Song s;
+        s.markers = false;
+        const auto r = compare(a, build(s));
+        show(r);
+        CHECK(r.layerOutcome == "structure_only" && heard(r) == 0 && count(r, "notation") == 2);
+        for (const auto& ch : r.layer("notation").changes) CHECK(ch.kind == "lost");
+        CHECK(r.layer("notation").changes[1].bar == 5);
+    } else if (c == "ac03_program") {  // a program rewrite is a sound change that names the channel and both programs
+        Song s;
+        s.bassProgram = 34;
+        const auto r = compare(a, build(s));
+        show(r);
+        CHECK(r.layerOutcome == "sounding" && count(r, "programs") == 1 && count(r, "notes") == 0);
+        const auto& ch = r.layer("programs").changes[0];
+        CHECK(ch.kind == "changed" && ch.channel == 1 && ch.a.dump() == "[0,\"ctl\",193,\"21\"]" && ch.b.dump() == "[0,\"ctl\",193,\"22\"]");
+    } else if (c == "ac04_heard_seen") {  // CX011-0006: every layer named heard or seen, with bar and beat
+        Song s;
+        s.pianoName = "Keys";
+        s.keySharps = 1;
+        s.pitchShift = 2;
+        s.tempo = 400000;
+        s.bassProgram = 40;
+        s.pedalAt = 5 * kBar;
+        const auto r = compare(a, build(s));
+        show(r);
+        for (const char* seen : {"metadata", "notation"}) CHECK(!r.layer(seen).heard && count(r, seen) > 0);
+        for (const char* h : {"notes", "timing", "programs", "controllers"}) CHECK(r.layer(h).heard && count(r, h) > 0);
+        for (const char* l : {"notation", "notes", "timing", "programs", "controllers"})
+            for (const auto& ch : r.layer(l).changes) CHECK(ch.bar >= 1 && ch.beat >= 1);
+        const auto j = doc::layersJson(r);
+        CHECK(j["schema"].asString() == doc::kSmfLayersSchema && j["layers"]["metadata"]["heard"].asBool(true) == false &&
+              j["layers"]["controllers"]["heard"].asBool(false) && j["layers"]["notes"]["count"].asInt() == 2);
+    } else if (c == "ac05_reencoded") {  // CX015-0046: changed bytes, no changed notes (format 0 with running status)
+        Song s;
+        s.format = 0;
+        s.running = true;
+        const Bytes b = build(s);
+        const auto r = compare(a, b);
+        show(r);
+        CHECK(a != b && !r.bytesIdentical && r.layerOutcome == "identical");
+        for (const char* l : {"metadata", "notation", "notes", "timing", "programs", "controllers"}) CHECK(count(r, l) == 0);
+    } else if (c == "ac07_metadata_hash") {  // CX015-0155: a hash mismatch caused by a text meta is not a note change
+        Song s;
+        s.extraText = "exported again";
+        const Bytes b = build(s);
+        const auto r = compare(a, b);
+        CHECK(a != b && r.layerOutcome == "metadata_only" && count(r, "notes") == 0 && count(r, "metadata") == 1);
+    } else if (c == "ac08_pedal") {  // CX015-0417: only the sustain pedal moved from bar 5 to bar 6
+        Song s;
+        s.pedalAt = 5 * kBar;
+        const auto r = compare(a, build(s));
+        show(r);
+        CHECK(r.layerOutcome == "sounding" && count(r, "notes") == 0 && count(r, "controllers") == 4);  // the move: pedal down and up lost at bar 5, added at bar 6
+        std::vector<int> bars;
+        for (const auto& ch : r.layer("controllers").changes) bars.push_back(ch.bar);
+        CHECK(std::find(bars.begin(), bars.end(), 5) != bars.end() && std::find(bars.begin(), bars.end(), 6) != bars.end());
+    } else if (c == "ac08_transpose") {  // the whole piano up 2 semitones
+        Song s;
+        s.transpose = 2;
+        const auto r = compare(a, build(s));
+        CHECK(r.layerOutcome == "sounding" && count(r, "controllers") == 0 && count(r, "notes") == 16);  // 8 lost, 8 added
+    } else if (c == "ac09_reencoded_program") {  // CX016-0039: re-encoded equal files compare equal; a silent program change is shown
+        Song s;
+        s.format = 0;
+        s.running = true;
+        CHECK(compare(a, build(s)).layerOutcome == "identical");
+        s.bassProgram = 0;
+        const auto r = compare(a, build(s));
+        CHECK(r.layerOutcome == "sounding" && count(r, "programs") == 1 && count(r, "notes") == 0);
+    } else if (c == "ac10_separate") {  // CX016-0082: note, timing and program meaning counted apart
+        Song s;
+        s.pitchShift = 1;
+        s.tempo = 600000;
+        s.bassProgram = 35;
+        const auto r = compare(a, build(s));
+        show(r);
+        CHECK(count(r, "notes") == 2 && count(r, "timing") == 1 && count(r, "programs") == 1 && count(r, "controllers") == 0);
+    } else {
+        std::fprintf(stderr, "unknown case %s\n", c.c_str());
+        return 2;
+    }
+    // The same files compared with themselves are identical.
+    const auto self = compare(a, a);
+    CHECK(self.layerOutcome == "identical" && self.bytesIdentical);
+    return 0;
+}
+}  // namespace
+
+MG_TEST_MAIN_ARGS(smf_layers_check, int argc, char** argv) {
+    const std::string c = argc > 1 ? argv[1] : "";
+    if (int rc = run(c)) return rc;
+    std::printf("smf_layers_check: OK %s\n", c.c_str());
+    return 0;
+}

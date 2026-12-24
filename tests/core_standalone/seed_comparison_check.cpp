@@ -97,6 +97,11 @@ int core() {
     SC_CHECK(j.dump() == seedComparisonToJson(x2.value()).dump());
     SC_CHECK(j["schema"].asString() == kSeedComparisonSchema && j["metric_count"].asInt() == static_cast<std::int64_t>(metricCount()));
     SC_CHECK(j["sample"]["seed_spread"].asBool() && j["sample"]["per_side"].asArray().size() == 2);
+    // One seed per side: the sample claims no seed spread and no interval.
+    auto lone = seedComparison(fixtureRealise(0), fixtureRealise(1), 1);
+    SC_CHECK(lone.ok());
+    const Json lj = seedComparisonToJson(lone.value())["sample"];
+    SC_CHECK(!lj["seed_spread"].asBool() && !lj["interval"].asBool() && lj["per_side"].dump() == "[1,1]");
     for (const auto& m : j["metrics"].asArray()) {
         if (m["spec"]["known"].asInt() == 0) SC_CHECK(m["spec"]["mean"].isNull() && m["difference"].isNull() && m["unknown_any"].asBool());
     }

@@ -321,6 +321,22 @@ target_link_libraries(song_provider_notice_check PRIVATE mg_core)
 mg_apply_flags(song_provider_notice_check)
 add_test(NAME backlog.mg_4128.ac05_no_key_like_text COMMAND mg_core_tests song_provider_notice_check)
 set_tests_properties(backlog.mg_4128.ac05_no_key_like_text PROPERTIES PASS_REGULAR_EXPRESSION "song_provider_notice_check: OK" TIMEOUT 300)
+# MG-1349 (CAP-0063): every critic and critique schema a send path hands to a provider is inside the provider's schema
+# limits; planted defects name the schema and path; the step-skipped run gives no finding
+# (specs/1349-mg-1349-privacy-provider-critique-report-system-persist). Builds requests and tools only, sends nothing.
+mg_test_program(mg_core_tests critic_schema_limit_check core_standalone/critic_schema_limit_check.cpp)
+target_link_libraries(critic_schema_limit_check PRIVATE mg_core)
+mg_apply_flags(critic_schema_limit_check)
+add_test(NAME backlog.cap_0063.ac01_keep_critic_schema_within_provider_l COMMAND mg_core_tests critic_schema_limit_check)
+set_tests_properties(backlog.cap_0063.ac01_keep_critic_schema_within_provider_l PROPERTIES PASS_REGULAR_EXPRESSION "critic_schema_limit_check: OK" TIMEOUT 300)
+# MG-1299 (CAP-0013): a length stop with no answer is stored failed with its reason and stop facts; Retry sends it again
+# only on the person's click (zero sends between, one after); the planted delayed automatic retry is detected
+# (specs/1299-mg-1299-privacy-provider-proposal-review-musician-present). Counting scripted mock, scripted clock, 0 USD.
+mg_test_program(mg_core_tests length_stop_retry_check core_standalone/length_stop_retry_check.cpp)
+target_link_libraries(length_stop_retry_check PRIVATE mg_core)
+mg_apply_flags(length_stop_retry_check)
+add_test(NAME backlog.cap_0013.ac01_length_stop_retry_on_click COMMAND mg_core_tests length_stop_retry_check)
+set_tests_properties(backlog.cap_0013.ac01_length_stop_retry_on_click PROPERTIES PASS_REGULAR_EXPRESSION "length_stop_retry_check: OK" TIMEOUT 300)
 
 # MG-1355 (CAP-0069 AC-1): `studio lab propose-fuzz`, one propose-change safety rate over the MCP song.propose route and
 # the in-app song_propose_change route; mode all = the shipped run (both routes 1.0, 0 bypasses, deterministic), then the

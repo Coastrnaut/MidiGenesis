@@ -21,6 +21,9 @@ Autonomous run: each answer is the recommended option, recorded as a reversible 
 - Q: Do repeated sevenths (the seventh rule of voice.unresolved_tendency) get the same treatment here? -> A: No; out of scope, as the ledger names leading tones only (Assumptions).
 - Q: Do the branch merge's voice findings and the voice details' leading-tone use change with the findings? -> A: Yes, through FR-006 without their own change; the plan lists them and what changes for each (FR-008).
 - Q: What does the check's text output say about counted places? -> A: The text output of studio commands prints the result document after the `ok` line, so the counted places appear there as in the JSON output (FR-010); no separate line is added, so the text of songs without counted places stays the same.
+### Session 2026-12-23
+
+- Q: Which counts do SC-001 and SC-005 give? → A: SC-001 gives today's count for every planted case ("today 1 each" for the two held-note cases); SC-005: each planted build turns at least one of SC-001/SC-002 back to today's count (reader acac, 2026-12-23, findings.md CHK015).
 
 ## Background
 
@@ -173,13 +176,13 @@ counted places together still give each version-1 value.
 ### Measurable Outcomes
 
 - **SC-001**: The planted crossing (C4 to A4 against G4 to D4) gives 0 parallel-fifths findings (today 1); so do a held G4
-  against D5 to C4 and, for parallel octaves, a held C5 against C4 to C6 (1 each when a held note counts as moving).
+  against D5 to C4 and, for parallel octaves, a held C5 against C4 to C6 (today 1 each).
 - **SC-002**: B4, B4, C5 gives 0 unresolved-leading-tone findings (today 1); B4, B4, A4 gives 1 (today 2).
 - **SC-003**: 0 voice metric values change on the committed voice test songs; findings plus counted places over
   observations equal each raw value on 100% of them.
 - **SC-004**: True parallels and true unresolved leading tones: the same findings as today on 100% of the cases.
 - **SC-005**: The three planted builds (crossing not told apart; a held note taken for a parallel; repeat judged by the next
-  note) are caught.
+  note) are caught: each planted build turns at least one of SC-001/SC-002 back to today's count.
 
 ## Assumptions
 

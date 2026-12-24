@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [x] Requirements are testable and unambiguous
+- [ ] Requirements are testable and unambiguous (reader acac, 2026-12-23: wrong, FR-003 against Clarifications Q3; repaired 2026-12-23, open for the next reader)
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [x] Feature meets measurable outcomes defined in Success Criteria
+- [ ] Feature meets measurable outcomes defined in Success Criteria (reader acac, 2026-12-23: wrong, US3 promised all operators, SC-003 measures ten; US3 AS1 narrowed 2026-12-23, open for the next reader)
 - [x] No implementation details leak into specification
 
 ## Notes

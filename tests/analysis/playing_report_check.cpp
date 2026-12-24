@@ -1,4 +1,7 @@
 // MG-3056: rests and shortened notes are reported apart. MG-2999: pedal, gate and overlap are counted. One case for each CTest entry; the parts are made up for this test.
+// MG-3378 (cases durations, planted): note time, pedal-sustained time and the arrangement length are reported apart, in
+// beats and seconds; a checker rejects three planted wrong reports (D1 pedal inside note time, D2 arrangement from the last
+// note end, D3 one summed field).
 #include "mg_test_main.h"
 
 #include <cmath>
@@ -158,6 +161,102 @@ int pedalGateAndOverlap() {
     return 0;
 }
 
+// MG-3378: one piano note of four beats, the pedal down from the start to beat 6, eight bars of 4/4 at 120 bpm.
+Composition pedalledPiano() {
+    Composition c = songOf({noteAt(0, 4 * kBeat)});
+    c.timeMap.setTempo(0, 120.0);
+    c.tracks[0].name = "PIANO";
+    c.tracks[0].role = TrackRole::Piano;
+    c.tracks[0].controls = {{0, ControlType::ControlChange, 64, 127}, {6 * kBeat, ControlType::ControlChange, 64, 0}};
+    return c;
+}
+
+// The checker of the planted cases: the separate fields agree with the hand-counted values, the four times add up to
+// the arrangement, and no field holds a sum of note and pedal time.
+int durationDefects(const Json& report, double noteBeats, double pedalBeats, double arrangementBeats) {
+    int defects = 0;
+    const Json& t = report["tracks"].asArray().at(0);
+    if (!near(t["note_beats"].asDouble(), noteBeats)) ++defects;
+    if (!near(t["pedal_sustained_beats"].asDouble(), pedalBeats)) ++defects;
+    if (!near(report["arrangement_beats"].asDouble(), arrangementBeats)) ++defects;
+    if (t["note_beats"].asDouble() + t["pedal_sustained_beats"].asDouble() > report["arrangement_beats"].asDouble() + 1e-9) ++defects;
+    for (const auto& [key, value] : t.asObject())
+        if (value.isNumber() && key != "note_beats" && key != "pedal_sustained_beats" && noteBeats > 0 && pedalBeats > 0 &&
+            near(value.asDouble(), noteBeats + pedalBeats))
+            ++defects;  // a summed duration
+    return defects;
+}
+
+int separateDurations() {
+    const Composition c = pedalledPiano();
+    const auto report = analysis::playingReport(c);
+    const auto& t = report.tracks.at(0);
+    PR_CHECK(near(t.noteBeats, 4) && near(t.pedalSustainedBeats, 2) && near(report.arrangementBeats, 32));
+    PR_CHECK(near(t.noteSeconds, 2) && near(t.pedalSustainedSeconds, 1) && near(report.arrangementSeconds, 16));
+    PR_CHECK(t.noteBeats + t.pedalSustainedBeats <= report.arrangementBeats);  // SC-001
+    PR_CHECK(near(t.sounding, 4.0 / 32) && near(t.pedalHeld, 2.0 / 32) && wholeTime(t));  // the shares are unchanged
+
+    // The section ends after the last note: the arrangement runs to the section end, not to the last note end.
+    PR_CHECK(near(analysis::playingReport(songOf({noteAt(0, kBeat)})).arrangementBeats, 32));
+
+    // A tempo change: 120 bpm for four beats, then 60 bpm.
+    Composition slower = pedalledPiano();
+    slower.timeMap.setTempo(4 * kBeat, 60.0);
+    const auto s = analysis::playingReport(slower);
+    PR_CHECK(near(s.tracks.at(0).noteSeconds, 2) && near(s.tracks.at(0).pedalSustainedSeconds, 2) && near(s.arrangementSeconds, 2 + 28));
+
+    // The pedal down before the first note counts as pedal-sustained time (the MG-3056 pedal_held time).
+    Composition before = songOf({noteAt(2 * kBeat, 2 * kBeat)});
+    before.tracks[0].controls = {{0, ControlType::ControlChange, 64, 127}, {kBeat, ControlType::ControlChange, 64, 0}};
+    const auto b = analysis::playingReport(before).tracks.at(0);
+    PR_CHECK(near(b.pedalSustainedBeats, 1) && near(b.noteBeats, 2));
+
+    // A scope: bars 2-3 only.
+    analysis::PlayingScope bars;
+    bars.from = 4 * kBeat;
+    bars.to = 12 * kBeat;
+    const auto scoped = analysis::playingReport(c, bars);
+    PR_CHECK(near(scoped.arrangementBeats, 8) && near(scoped.tracks.at(0).noteBeats, 0) && near(scoped.tracks.at(0).pedalSustainedBeats, 2));
+
+    const Json j = analysis::playingReportToJson(report);
+    const Json& jt = j["tracks"].asArray().at(0);
+    PR_CHECK(near(jt["note_beats"].asDouble(), 4) && near(jt["note_seconds"].asDouble(), 2));
+    PR_CHECK(near(jt["pedal_sustained_beats"].asDouble(), 2) && near(jt["pedal_sustained_seconds"].asDouble(), 1));
+    PR_CHECK(near(j["arrangement_beats"].asDouble(), 32) && near(j["arrangement_seconds"].asDouble(), 16));
+    PR_CHECK(j["about"].asString().find("apart") != std::string::npos);
+    PR_CHECK(durationDefects(j, 4, 2, 32) == 0);
+    const std::string text = analysis::playingReportText(report);
+    PR_CHECK(text.find("PIANO: sounds ") == 0);  // the existing sentence keeps its start
+    PR_CHECK(text.find("notes sound 4 beats, the pedal holds 2 more; the arrangement is 32 beats.") != std::string::npos);
+    return 0;
+}
+
+int plantedDurations() {
+    const Json good = analysis::playingReportToJson(analysis::playingReport(pedalledPiano()));
+    PR_CHECK(durationDefects(good, 4, 2, 32) == 0);
+    int rejected = 0;
+    Json d1 = good;  // D1: pedal time counted inside note time
+    {
+        JsonArray tracks = d1["tracks"].asArray();
+        tracks[0]["note_beats"] = Json(6.0);
+        d1["tracks"] = Json(tracks);
+    }
+    if (durationDefects(d1, 4, 2, 32) > 0) ++rejected;
+    Json d2 = good;  // D2: the arrangement taken from the last note end
+    d2["arrangement_beats"] = Json(4.0);
+    if (durationDefects(d2, 4, 2, 32) > 0) ++rejected;
+    Json d3 = good;  // D3: one summed field
+    {
+        JsonArray tracks = d3["tracks"].asArray();
+        tracks[0]["held_beats"] = Json(6.0);
+        d3["tracks"] = Json(tracks);
+    }
+    if (durationDefects(d3, 4, 2, 32) > 0) ++rejected;
+    PR_CHECK(rejected == 3);
+    std::printf("playing_report_check planted: 3 of 3 rejected\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(playing_report_check, int argc, char** argv) {
@@ -165,6 +264,8 @@ MG_TEST_MAIN_ARGS(playing_report_check, int argc, char** argv) {
     int failed = 2;
     if (wanted == "playing_report") failed = restsAndShortenedNotes();
     if (wanted == "playing_articulation") failed = pedalGateAndOverlap();
+    if (wanted == "durations") failed = separateDurations();  // MG-3378
+    if (wanted == "planted") failed = plantedDurations();
     if (failed == 0) std::printf("playing_report_check %s: OK\n", wanted.c_str());
     return failed;
 }

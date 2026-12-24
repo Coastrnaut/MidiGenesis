@@ -28,3 +28,5 @@ mg_screen_mode_test(backlog.r8_360.ac02 baseline)
 mg_screen_mode_test(backlog.r8_360.ac04_locator_and_short_span spans)
 mg_screen_mode_test(backlog.r8_360.ac07_both_spans_and_within_song_reuse both_spans)
 mg_screen_mode_test(backlog.r8_360.ac09_all_voices_combined_fingerprint combined)
+# MG-2634 AC-4 is met on main by MG-1242: the ledger's name over the existing weighting check (no source change).
+mg_screen_mode_test(backlog.r8_361.ac04 weighted)

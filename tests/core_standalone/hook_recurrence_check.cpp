@@ -5,6 +5,10 @@
 //   ac05  only the declared hook is counted, not a figure that repeats more often
 //   ac06  an untagged MIDI import with a returning figure is "repeated", the control is "not_repeated"
 // Planted failures (specs/3831-mg-3831-theme-recurrence-from-notes/quickstart.md) put each old behaviour back.
+// MG-3047 (recall labels, opt-in):
+//   recall          six places of a theme: exact (reference), exact, transposed +7, half speed, transposed +7 and double
+//                   speed, timing shifted; counts exact 2, transformed 4; moved along the scale; default output unchanged
+//   recall_planted  the label check rejects four planted reports
 // Qt-free, offline. Prints "hook_recurrence_check <case>: OK".
 #include "mg_test_main.h"
 
@@ -272,6 +276,122 @@ int untaggedImport() {
     return 0;
 }
 
+// ---- MG-3047 recall labels ----
+
+std::string gSuffix;  // printed after "OK"
+
+// Twelve sections of four bars; the theme as written in bar 1, unchanged in bar 9, a fifth higher in bar 17, at half
+// speed in bar 25, a fifth higher at double speed in bar 33, and as written with its last onset 20 ticks late in bar 41.
+Composition recallSong() {
+    Composition c = emptySong(std::vector<std::string>(12, "custom"));
+    recordTheme(c, "THEME", {0, 2, 1, 4, 3});
+    play(c, 0, 0, kTheme);
+    play(c, 0, 8, kTheme);
+    play(c, 0, 16, moved(kTheme, 7));
+    play(c, 0, 24, kTheme, {}, kQuarter);
+    play(c, 0, 32, moved(kTheme, 7), {}, kEighth / 2);
+    play(c, 0, 40, kTheme);
+    c.tracks[0].notes.back().start += 20;
+    return c;
+}
+
+std::vector<std::string> changesOf(const Json& place) {
+    std::vector<std::string> out;
+    for (const auto& ch : place["changes"].asArray()) out.push_back(ch.asString());
+    return out;
+}
+
+// The report with the MG-3047 fields taken out again.
+Json withoutRecall(Json j) {
+    auto strip = [](Json& group) {
+        group.mutObject().erase("recall_counts");
+        for (auto& p : group["places"].mutArray()) {
+            p.mutObject().erase("recall");
+            p.mutObject().erase("changes");
+            p.mutObject().erase("reference");
+        }
+    };
+    for (auto& t : j["themes"].mutArray()) strip(t);
+    strip(j["declared_hook"]);
+    for (auto& f : j["figures"].mutArray()) strip(f);
+    return j;
+}
+
+int recallLabels() {
+    const Composition c = recallSong();
+    const auto report = hookRecurrence(c);
+    const Json j = hookRecurrenceJson(c, report, true);
+    const Json& places = j["themes"].asArray().at(0)["places"];
+    CHECK(places.size() == 6);
+    using V = std::vector<std::string>;
+    const std::vector<std::pair<std::string, V>> want = {{"exact", {}}, {"exact", {}}, {"transformed", {"transposed"}}, {"transformed", {"half_speed"}},
+                                                        {"transformed", {"transposed", "double_speed"}}, {"transformed", {"timing_shifted"}}};
+    const int bars[] = {1, 9, 17, 25, 33, 41};
+    for (std::size_t i = 0; i < 6; ++i) {
+        const Json& p = places.asArray()[i];
+        CHECK(p["bar"].asInt() == bars[i]);
+        CHECK(p["recall"].asString() == want[i].first && changesOf(p) == want[i].second);
+        CHECK(p["reference"].asBool() == (i == 0));
+    }
+    CHECK(places.asArray()[2]["semitones"].asInt() == 7 && places.asArray()[4]["semitones"].asInt() == 7);
+    const Json& counts = j["themes"].asArray().at(0)["recall_counts"];
+    CHECK(counts["exact"].asInt() == 2 && counts["transformed"].asInt() == 4);
+    const Json& hookCounts = j["declared_hook"]["recall_counts"];  // the first theme is the hook
+    CHECK(hookCounts["exact"].asInt() == 2 && hookCounts["transformed"].asInt() == 4);
+    for (const auto& f : j["figures"].asArray())
+        CHECK(f["recall_counts"]["exact"].asInt() + f["recall_counts"]["transformed"].asInt() == static_cast<std::int64_t>(f["places"].size()));
+    CHECK(validateRecallLabels(c, j).ok());
+
+    // Without the request the report is today's: no recall field, and taking the new fields out gives it back.
+    const std::string plain = hookRecurrenceJson(c, report).dump();
+    CHECK(plain == hookRecurrenceJson(c, report, false).dump());
+    CHECK(plain.find("recall") == std::string::npos && plain.find("\"reference\"") == std::string::npos);
+    CHECK(withoutRecall(j).dump() == plain);
+
+    // Moved along the scale (from E): the change has no number.
+    Composition scale = emptySong();
+    recordTheme(scale, "THEME", {0, 2, 1, 4, 3});
+    play(scale, 0, 0, kTheme);
+    play(scale, 0, 4, {64, 67, 65, 71, 69});
+    const Json s = hookRecurrenceJson(scale, hookRecurrence(scale), true);
+    const Json& sp = s["themes"].asArray().at(0)["places"];
+    CHECK(sp.size() == 2 && sp.asArray()[1]["recall"].asString() == "transformed" && changesOf(sp.asArray()[1]) == V{"moved_in_scale"});
+    CHECK(sp.asArray()[1]["semitones"].isNull());
+
+    // A theme of one note is not checkable: no places, no counts. No hook declared: counts 0 and 0.
+    Composition none = emptySong();
+    recordTheme(none, "ONE", {0});
+    play(none, 0, 0, kOther);
+    const Json n = hookRecurrenceJson(none, hookRecurrence(none), true);
+    CHECK(!n["themes"].asArray().at(0).contains("recall_counts"));
+    CHECK(n["declared_hook"]["recall_counts"]["exact"].asInt() == 0 && n["declared_hook"]["recall_counts"]["transformed"].asInt() == 0);
+    return 0;
+}
+
+int recallPlanted() {
+    const Composition c = recallSong();
+    const Json good = hookRecurrenceJson(c, hookRecurrence(c), true);
+    CHECK(validateRecallLabels(c, good).ok());
+    int rejected = 0;
+    auto place = [](Json& j, std::size_t i) -> Json& { return j["themes"].mutArray()[0]["places"].mutArray()[i]; };
+    Json f1 = good;  // an exact place labelled transformed
+    place(f1, 1)["recall"] = Json("transformed");
+    if (!validateRecallLabels(c, f1).ok()) ++rejected;
+    Json f2 = good;  // a transposed place labelled exact
+    place(f2, 2)["recall"] = Json("exact");
+    place(f2, 2)["changes"] = Json::array();
+    if (!validateRecallLabels(c, f2).ok()) ++rejected;
+    Json f3 = good;  // half_speed dropped
+    place(f3, 3)["changes"] = Json::array();
+    if (!validateRecallLabels(c, f3).ok()) ++rejected;
+    Json f4 = good;  // a wrong count
+    f4["themes"].mutArray()[0]["recall_counts"]["exact"] = Json(3);
+    if (!validateRecallLabels(c, f4).ok()) ++rejected;
+    CHECK(rejected == 4);
+    gSuffix = " (4 rejected)";
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(hook_recurrence_check, int argc, char** argv) {
@@ -282,7 +402,9 @@ MG_TEST_MAIN_ARGS(hook_recurrence_check, int argc, char** argv) {
     else if (which == "ac04") rc = realisedIntervals();
     else if (which == "ac05") rc = declaredHookOnly();
     else if (which == "ac06") rc = untaggedImport();
-    else std::fprintf(stderr, "usage: hook_recurrence_check ac02|ac03|ac04|ac05|ac06\n");
-    if (rc == 0) std::printf("hook_recurrence_check %s: OK\n", which.c_str());
+    else if (which == "recall") rc = recallLabels();  // MG-3047
+    else if (which == "recall_planted") rc = recallPlanted();
+    else std::fprintf(stderr, "usage: hook_recurrence_check ac02|ac03|ac04|ac05|ac06|recall|recall_planted\n");
+    if (rc == 0) std::printf("hook_recurrence_check %s: OK%s\n", which.c_str(), gSuffix.c_str());
     return rc;
 }

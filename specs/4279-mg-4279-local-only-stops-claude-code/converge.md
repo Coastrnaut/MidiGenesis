@@ -1,3 +1,41 @@
+# Outside converge: MG-4279
+
+- Date: 2026-12-24
+- Commit: 8d6b3e0d23
+- Batch: groups-1378-g3 (decision 446, dialogue A, A3; group-brief 5b)
+- Reader: outside converge sub-reader (built none of this group)
+- Outcome: **converged**
+
+Tests: names and labels from ctest-8d6b-names.tsv; results from join-r1-product.log (product guards, slot-5 at 8d6b3e0d23).
+
+Entry points: Models panel network mode "Local only" (src/gui/panels.cpp; tooltip :564-566); the Claude Code check
+installed by src/gui/ai_connection_wiring.cpp:170-172 reads the stored mode per call (networkHoldFrom,
+src/qt/cli_studio_route.cpp:466-475, LocalOnly -> hold); refusal code and words :445-463; running stop offlineStopped
+:477-482 and OfflineWatch; factory batch rules src/ai/factory/factory_run.cpp:262, :288; the "Open the network mode
+setting" button (src/gui/network_mode_link.cpp) used in src/gui/cli_send_preview.cpp, factory_ask_view.cpp,
+factory_run_page.cpp, ai_verb_panel.cpp, ai_song_flow.cpp, cli_route_settings_panel.cpp; local-offer question
+(ai_connection_wiring.cpp:104 sets LocalOnly only after an answer).
+
+| Item | (a) Product caller | (b) Gate test, labels, result | (c) Promise text checked |
+|---|---|---|---|
+| FR-001 refuse every Claude Code use before start | cli_studio_route.cpp:488, :633; factory_cli_route.cpp:26, :52-54 | test_local_only_stops_claude_code (tier_gate) Passed (refusesEveryRoute, sendOfEarlierPreviewRefused, runPageRefused, askStepPaused) | - |
+| FR-002 code net.local_only, names Local only | cli_studio_route.cpp:445, :459-463 | same, Passed | "the network mode is Local only and Claude Code sends to Anthropic ..." checked |
+| FR-003 running program stopped (this or another window) | offlineStopped :477-482, OfflineWatch | same, Passed (runningSendStopped, runningSongStopped, runningUsageReadingStopped, runningCompleteAnswerKept) | "may be charged ... nothing is resent" checked |
+| FR-004 no mode / Approved remote work as before; unreadable = hold | networkHoldFrom :466-475 | same, Passed (othersWorkAsBefore); test_unchosen_network_mode (tier_gate) Passed | - |
+| FR-005 CLI batches and local models unchanged | CLI factory route unchanged | cli.factory_cli_route, cli.factory_auto_usage (tier_gate) Passed | - |
+| FR-006 user guide sentence | docs/guides/ai-composer.md:20-28 | - (doc) | read: says Local only refuses and stops Claude Code |
+| FR-007 stand-in only, planted fault | test-only | Passed; red runs recorded (T012, T018, T021) | - |
+| FR-008 local-model question names the mode it sets | ai_connection_wiring.cpp:104 local offer | test_local_offer_asks_first (tier_gate) Passed | wording checked |
+| FR-009 refusal button in six places | network_mode_link.cpp used by the six files above | test_local_only_stops_claude_code Passed (refusalLeadsToSetting, six places incl. the song flow) | "Open the network mode setting" checked; mode unchanged |
+| SC-001..SC-007 | as above | the programs above Passed | - |
+
+Money/egress: Local only now stops Claude Code (which sends to Anthropic) before start and while running; a request
+already given is labelled possibly charged and never resent. No gap.
+
+---
+
+## Earlier converge in this folder (kept as written; not relied on)
+
 # Converge: MG-4279 (23 December 2026, branch fix/mg-4279-local-only-claude-code)
 
 The code was read against the spec. Update, 23 December 2026 (joint branch trial/offline-cost): built and run. The 183 joint tests,

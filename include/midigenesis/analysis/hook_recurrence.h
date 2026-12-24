@@ -39,6 +39,12 @@ struct HookPlace {
     std::vector<StableId> noteIds;
     std::optional<int> semitones;  // constant shift from the reference; empty when moved along the scale
     bool tagged = false;           // every note carries the theme's tag (for a mark or a figure: any tag)
+    // MG-3047: "exact" or "transformed" against the reference place (the marked place for a marked hook, otherwise the
+    // earliest); the changes in a fixed order (transposed, moved_in_scale, half_speed, double_speed, timing_shifted,
+    // durations_changed), empty when exact. Shown only on request.
+    std::string recall;
+    std::vector<std::string> changes;
+    bool reference = false;
 };
 
 struct ThemeRecurrence {
@@ -101,6 +107,12 @@ struct ReturnEntry {
 };
 std::vector<ReturnEntry> planReturns(const Composition& c, const HookRecurrenceReport& report);
 Json hookRecurrenceJson(const Composition& c, const HookRecurrenceReport& report);
+// MG-3047: with `recall`, every place adds recall, changes and reference, and each checkable theme, the declared hook and
+// each figure adds recall_counts {exact, transformed}. Without it, the two-argument form's output.
+Json hookRecurrenceJson(const Composition& c, const HookRecurrenceReport& report, bool recall);
+// MG-3047: recomputes every label and count of a report made with recall from its places' note_ids; refuses any
+// difference with recurrence.recall_mismatch.
+Status validateRecallLabels(const Composition& c, const Json& report);
 
 // The stored mark; empty when there is none or its text cannot be read.
 std::optional<HookMark> hookMarkOf(const Composition& c);

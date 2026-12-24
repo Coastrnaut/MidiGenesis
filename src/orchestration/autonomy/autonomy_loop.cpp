@@ -442,6 +442,8 @@ Json AnytimeRecord::toJson() const {
     o["best_revision"] = Json(bestRevision);
     o["objective"] = objective.toJson();
     o["regressions_refused"] = Json(regressionsRefused);  // MG-1257
+    if (!phase.empty()) o["phase"] = Json(phase);         // MG-2715: only when the run turned a new option on
+    if (seed) o["seed"] = Json(static_cast<std::int64_t>(*seed));
     return Json(std::move(o));
 }
 
@@ -512,6 +514,7 @@ Json LoopRun::toJson() const {
     JsonObject o;
     o["schema"] = Json(kAutoLoopSchema);
     o["outcome"] = Json(outcome);
+    if (!freshOutcome.empty()) o["fresh_outcome"] = Json(freshOutcome);  // MG-2715
     o["iterations"] = Json(iterations);
     o["evaluations"] = Json(evaluations);
     o["provider_requests"] = Json(providerRequests);
@@ -606,6 +609,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         a.objective = loopObjective(best->evaluation);
         for (const auto& st : run.steps)  // MG-1257: the iteration's re-check refusals
             if (st.iteration == iteration && st.kind == "recheck" && st.code == kRecheckBrokenCode) ++a.regressionsRefused;
+        if (stopPolicy.marksPhases()) a.phase = "repair";  // MG-2715
         run.anytime.push_back(std::move(a));
         return okStatus();
     };
@@ -792,6 +796,8 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
     }
     if (auto st = stage(0, current); !st.ok()) return st.error();
     best = &current;
+    std::set<std::string> evaluatedRevisions{current.evaluation.revision};  // MG-2715: every song evaluated in the run
+    bool lastRepeated = false;  // MG-2715: the previous iteration's repair gave an already evaluated song
 
     // ---- iterations ----
     std::string lastFaultKey, pendingFaultKey;  // MG-1958: the fault of the previous iteration and of the run of failures
@@ -824,7 +830,102 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         }
         LoopProgress p{i, run.evaluations, run.providerRequests, &current.evaluation, o.providerRepairs, lastUsage, limits};
         p.repeatFailures = repeatFailures;
-        if (auto rule = stopPolicy.stop(p)) return finish(i - 1, *rule);
+        p.repeatedRevision = lastRepeated;
+        lastRepeated = false;
+        if (auto rule = stopPolicy.stop(p)) {
+            const auto freshBudget = stopPolicy.freshSampleBudget();
+            const bool freshAfter = *rule == kFixedPointRule || *rule == kRevisionCapRule || *rule == "patience";
+            if (!freshBudget || !freshAfter || run.evaluations >= *freshBudget) return finish(i - 1, *rule);
+            // ---- MG-2715 fresh samples: offline songs from the plan at seed + k until the budget is spent or a song
+            // satisfies every hard check; the best song of the run (MG-761 objective, ties earliest) is kept. Never
+            // the provider. ----
+            const int last = i - 1;
+            LoopCandidate bestSong = current;
+            bool freshBest = false;
+            std::string end;
+            int k = 0;
+            for (;;) {
+                if (bestSong.evaluation.satisfiedHard == bestSong.evaluation.hardTotal) {
+                    end = "satisfied";
+                    break;
+                }
+                if (run.evaluations >= *freshBudget) {
+                    end = "budget_evaluations";
+                    break;
+                }
+                {  // the seconds budget and the person's cancel still hold: checked before each sample
+                    auto u = autonomy_->usage(session);
+                    if (!u.ok()) return u.error();
+                    LoopProgress fp{last + k + 1, run.evaluations, run.providerRequests, &bestSong.evaluation, false, u.value(), limits};
+                    if (auto e = stopPolicy.freshEnd(fp)) {
+                        end = *e;
+                        break;
+                    }
+                    auto sv = sessions_->load(session);  // the person's stop of the session
+                    if (!sv.ok()) return sv.error();
+                    if (sv.value().record.status != ws::SessionStatus::Active) {
+                        end = "cancelled";
+                        break;
+                    }
+                }
+                ++k;
+                const std::uint64_t freshSeed = o.seed + static_cast<std::uint64_t>(k);
+                Realised fr = realise(planText, freshSeed, {o.guardPadBass, {}});
+                LoopStep& s = addStep(last + k, "fresh");
+                s.action = "offline_sample";
+                s.seed = freshSeed;
+                ++run.evaluations;  // FR-011: every sample counts, a repeated one too
+                std::optional<LoopEvaluation> sample;
+                if (!fr.project) {
+                    s.code = "plan_malformed:" + fr.error.code;
+                } else {
+                    auto ev = evaluateLoopSong(*fr.project, brief, o.located, o.recurrenceCeiling);
+                    if (!ev.ok()) return ev.error();
+                    sample = ev.value();
+                    s.revisionOut = sample->revision;
+                    s.evaluation = sample->toJson();
+                    const bool repeated = !evaluatedRevisions.insert(sample->revision).second;
+                    const bool better = improves(loopObjective(*sample), loopObjective(bestSong.evaluation), 0.0);
+                    s.reason = better ? "best so far" : repeated ? "already evaluated" : "not better";
+                    if (better) {
+                        bestSong = LoopCandidate{*fr.project, *sample, "offline", freshSeed, fr.warnings, fr.engineSwaps};
+                        freshBest = true;
+                    }
+                }
+                auto u = autonomy_->usage(session);
+                if (!u.ok()) return u.error();
+                AnytimeRecord a;
+                a.iteration = last + k;
+                a.evaluations = run.evaluations;
+                a.providerCalls = run.providerRequests;
+                a.inputTokens = inputTokens;
+                a.outputTokens = outputTokens;
+                a.costLabel = source;
+                a.elapsedSeconds = u.value().elapsedSeconds;
+                a.bestSatisfied = bestSong.evaluation.satisfiedHard;
+                a.hardTotal = bestSong.evaluation.hardTotal;
+                for (const auto& ch : bestSong.evaluation.checks) {
+                    auto& f = a.families[ch.family];
+                    f.first += ch.satisfied ? 1 : 0;
+                    ++f.second;
+                }
+                a.bestRevision = bestSong.evaluation.revision;
+                a.objective = sample ? loopObjective(*sample) : LoopObjective{};
+                a.phase = "fresh";
+                a.seed = freshSeed;
+                run.anytime.push_back(std::move(a));
+            }
+            if (freshBest) {  // the best song is a fresh sample: staged once more as the final revision
+                LoopStep& s = addStep(last + k, "select");
+                s.revisionIn = current.evaluation.revision;
+                s.revisionOut = bestSong.evaluation.revision;
+                s.reason = "best objective of the run (fresh sample seed " + std::to_string(bestSong.seed) + ")";
+                current = std::move(bestSong);
+                if (auto st = stage(last + k, current); !st.ok()) return st.error();
+            }
+            run.freshOutcome = end;
+            return finish(last + k, *rule + "+" + end);
+        }
         if (current.evaluation.satisfiedHard == current.evaluation.hardTotal) return finish(i - 1, "satisfied");  // any policy
         auto fault = locator.locateIn(current.evaluation, current.project, &run.criteria);
         if (!fault) return finish(i - 1, "plan_faults_only");
@@ -924,6 +1025,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         auto ec = evaluateLoopSong(*cand, brief, o.located, o.recurrenceCeiling);
         if (!ec.ok()) return ec.error();
         ++run.evaluations;
+        lastRepeated = !evaluatedRevisions.insert(ec.value().revision).second;  // MG-2715
         LoopCandidate candidate{std::move(*cand), ec.value(), source, seed, std::move(candWarnings), std::move(candSwaps)};
         {
             LoopStep& s = addStep(i, "check");

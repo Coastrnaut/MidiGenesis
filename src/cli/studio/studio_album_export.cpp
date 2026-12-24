@@ -16,6 +16,7 @@
 #include <map>
 #include <optional>
 #include <set>
+#include <tuple>
 #include <string>
 #include <vector>
 
@@ -39,6 +40,7 @@
 #include "midigenesis/export/lane_export.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/occurrences.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/plan_marks.h"
 #include "midigenesis/midi/song_marks.h"
@@ -633,6 +635,44 @@ Json compositeJson(const Composition& score, const analysis::CompositeChoice& ch
     return c;
 }
 
+// MG-2996: the written event of every note of the analysed song, from an mg.export.occurrences/1 sidecar of the same
+// MIDI file (--input). Notes are joined by lane (track name), onset and pitch to the sidecar's midi_id. Every refusal is
+// studio.usage.trace and nothing is analysed.
+Result<std::map<StableId, std::string>> traceRoots(Invocation& inv, const Composition& score) {
+    using R = Result<std::map<StableId, std::string>>;
+    const auto refuse = [](const std::string& m) { return R::fail("studio.usage.trace", m); };
+    if (!inv.params["all"].asBool()) return refuse("--trace needs --all");
+    const std::string input = inv.inputPath;  // the --input file the song was read from (empty with --project)
+    if (input.empty()) return refuse("--trace reads the MIDI file given with --input");
+    auto midi = readText(input, 64u * 1024u * 1024u);
+    auto side = readText(inv.params["trace"].asString(), 64u * 1024u * 1024u);
+    if (!midi.ok() || !side.ok()) return refuse("cannot read the MIDI file or the trace");
+    auto sidecar = Json::parse(side.value());
+    if (!sidecar.ok()) return refuse("the trace is not JSON");
+    auto roots = chart::rootEventsByMidiId(sidecar.value());
+    if (!roots.ok()) return refuse(roots.error().message);
+    if (sidecar.value()["midi_sha256"].asString() != sha256Hex(midi.value()))
+        return refuse("the trace belongs to another MIDI file (midi_sha256 differs)");
+    const std::vector<std::uint8_t> bytes(midi.value().begin(), midi.value().end());
+    auto pos = chart::positionNotes(bytes);
+    if (!pos.ok()) return refuse(pos.error().message);
+    const auto& [notes, smfPpq] = pos.value();
+    std::map<std::tuple<std::string, Tick, int>, std::vector<std::string>> idAt;  // (lane, onset, pitch) -> midi ids
+    for (const auto& n : notes)
+        idAt[{n.lane, static_cast<Tick>(n.onset * score.timeMap.ppq() / std::max(1, smfPpq)), n.pitch}].push_back(n.midiId);
+    std::map<StableId, std::string> out;
+    for (const auto& t : score.tracks)
+        for (const auto& n : t.notes) {
+            auto it = idAt.find({t.name, n.start, n.pitch});
+            if (it == idAt.end() || it->second.empty())
+                return refuse("note " + std::to_string(n.id) + " of track '" + t.name + "' has no row in the trace");
+            const auto root = roots.value().find(it->second.back());
+            out[n.id] = root == roots.value().end() ? std::string() : root->second;
+            it->second.pop_back();
+        }
+    return out;
+}
+
 Result<Json> cmdAnalyze(Invocation& inv) {
     // MG-895: --weights only with --composite, and only a known profile; refused before anything is read or scored.
     const bool composite = inv.params["composite"].asBool();
@@ -642,10 +682,18 @@ Result<Json> cmdAnalyze(Invocation& inv) {
         return Result<Json>::fail("studio.usage.weights", "--weights names the composite's profile; give it with --composite");
     if (weights && !analysis::weightProfileFor(*weights))
         return Result<Json>::fail("studio.usage.weights", "unknown weight profile '" + *weights + "'; nothing was scored");
+    if (inv.params["trace"].isString() && !inv.params["all"].asBool())  // MG-2996: refused before anything is read
+        return Result<Json>::fail("studio.usage.trace", "--trace needs --all");
     auto a = analysed(inv);
     if (!a.ok()) return Result<Json>(a.error());
     const Composition& score = a->snap.envelope.score;
     const bool all = inv.params["all"].asBool();
+    std::optional<std::map<StableId, std::string>> traced;  // MG-2996
+    if (inv.params["trace"].isString()) {
+        auto roots = traceRoots(inv, score);
+        if (!roots.ok()) return Result<Json>(roots.error());
+        traced = std::move(roots).take();
+    }
     analysis::RegistryReport report = analysis::registryReport(score);  // the one registry-wide engine (MG-667)
     if (!all) {
         // Baseline scope: the metric ids of the legacy default analyze set, same entries and order as the registry.
@@ -673,7 +721,8 @@ Result<Json> cmdAnalyze(Invocation& inv) {
     if (a->seeds) j["engine_swaps_by_seed"] = a->engineSwaps;
     if (all) j["seams"] = analyzeSeamsBlock(score);  // MG-891: the legacy seam report of the analysed song
     if (all) {
-        j["lead_repetition"] = analysis::leadRepetitionJson(analysis::leadRepetition(score));  // MG-1264
+        j["lead_repetition"] = analysis::leadRepetitionJson(traced ? analysis::leadRepetition(score, *traced)  // MG-2996
+                                                                   : analysis::leadRepetition(score));    // MG-1264
         j["theme_check"] = analysis::themeCheckJson(analysis::themeCheck(score));              // MG-1270
         j["groove_baseline"] = analysis::grooveBaselineJson(analysis::grooveBaseline(score));  // MG-1233
     }
@@ -1438,6 +1487,7 @@ const char* kAnalyzeParams = R"js({"type": "object", "additionalProperties": fal
                   "description": "re-realise the attached plan with these seeds (1..100 unique, comma-separated)"},
         "mgl": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "an MGL plan outside any workspace (opens like --input)"},
         "composite": {"type": "boolean", "description": "add the MG-086 composite, as legacy midigenesis analyze (explained estimate, not a judgement of quality)"},
+        "trace": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "MG-2996, with --all and --input FILE.mid: the mg.export.occurrences/1 sidecar of that file; bar copies that are later passes of one written pattern are marked copies and break the looping run; each lead gains traced, marked_bar_copies, distinct_bars and loop_filled when flagged"},
         "weights": {"type": "string", "minLength": 1, "maxLength": 64, "description": "the composite's weight profile (only with --composite; default: the song's preset profile, else the announced default)"}@REALISE@}})js";
 
 // MG-891: realisation options of analyze and snapshot (MGL plan inputs only; the mode reaches the realisation only).
@@ -1556,8 +1606,12 @@ void addAlbumExportCommands(Registry& r) {
         verify.songOptional = true;
         r.add(std::move(verify));
     }
-    r.add(row("analyze", "registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite); diagnostic, not quality",
-              nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdAnalyze, analyzeCatalog()));
+    {
+        CommandRow analyze = row("analyze", "registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite; --trace FILE with --all: marked repeats from an occurrence sidecar); diagnostic, not quality",
+                                 nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdAnalyze, analyzeCatalog());
+        analyze.valueOptions = {"trace"};  // MG-2996: here --trace takes the sidecar file (elsewhere it is a flag)
+        r.add(std::move(analyze));
+    }
     r.add(row("metrics", "metric id -> value (null when unknown) of one revision (--seeds LIST: means); diagnostic, not quality", nullptr,
               false, {0, 1, 2, 3, 4, 5, 7}, cmdMetrics, metricsCatalog()));
 
