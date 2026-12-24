@@ -711,7 +711,8 @@ model and tells you to configure it or choose another provider. That work stays 
 
 When you open or import a song that was made with a provider that is not set up on this computer, the studio names it
 (kind, address, model) and says what to do. The song opens as usual, nothing is contacted and your settings stay as they
-are. A recorded choice that cannot be read is named by its code.
+are. A draft that holds no choice of its own names the choice recorded on the song's main line. A recorded choice that
+cannot be read is named by its code.
 
 Each of the 20 composer roles can be routed to offline (native algorithms) or to a profile, with a default for the
 other roles and per-task overrides. Roles that never consult a model (revision, reviewer, coordinator) always run

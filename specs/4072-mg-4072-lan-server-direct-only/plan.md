@@ -75,7 +75,15 @@ Applied from a scratchpad patch, rebuilt, run and reverted; never committed:
 
 ## Results
 
-(filled after the build and the test run)
+2026-12-24, slot-2b at e184ec5595 (feat/group-3-studio-window after its merge of main), Release, offscreen:
+- Green: test_endpoint_policy, test_local_compatible and test_netpolicy pass
+  (C:/GIT/MidiGenesis-tmp/group-logs/g3/test-green-1.log).
+- planted-4072-loopback-only: test_local_compatible lanServerNeverUsesAProxy fails ("a chat request to an approved LAN
+  server would go through this computer's proxy"); the other two pass (spec-handover/4072-plants-run-2026-12-24/test-plantA.log).
+- planted-4072-range-left-out: test_endpoint_policy reservedRangesAreRefused fails at 0.1.2.3, and surprisesAreRefused
+  (benchmark-literal-remote) fails too (test-plantB.log).
+- planted-4072-embedded-ignored: test_endpoint_policy reservedRangesAreRefused fails at 64:ff9b::a00:1 (test-plantC.log).
+- Each plant was applied in the slot only and reverted (`git status` empty after).
 
 ## Complexity Tracking
 

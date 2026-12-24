@@ -42,7 +42,7 @@
 ## Phase 7: Polish
 
 - [x] T016 [P] Keyboard and default button check in tests/gui/test_resume_choice.cpp (Not now is the default, both buttons focusable) per FR-009, and a 50-task open under 200 ms (QElapsedTimer) per SC-005
-- [ ] T017 Build mg_studio_tests (-j 5, build token) and run `^(test_resume_choice|test_session_controls_bar|test_context_ai_actions)$` offscreen through the test token; record the result in the commit
+- [X] T017 Build mg_studio_tests (-j 5, build token) and run `^(test_resume_choice|test_session_controls_bar|test_context_ai_actions)$` offscreen through the test token; record the result in the commit (2026-12-24, slot-2b at e184ec5595: all three passed, C:/GIT/MidiGenesis-tmp/group-logs/g3/test-green-1.log)
 
 ## Dependencies
 
@@ -55,4 +55,4 @@ MVP is US1 (the choice with thumbnails). US2 and US3 complete the ledger's AC-1/
 
 ## Phase 8: Convergence
 
-- [ ] T018 Prove the window's own Resume source on the person's way: slot `studioWindowResumeShowsTheChoice` in tests/gui/test_resume_choice.cpp (studio window offscreen, Run controls tab, Start, Pause, the Resume button: one thumbnail per resumable task of the saved session, Not now changes nothing); planted C:/GIT/MidiGenesis-tmp/spec-handover/planted-3940-window-no-source.patch must turn it red, per FR-001, FR-003, FR-008 (partial: the studio_shell.cpp source was asserted only by hasResumeItemsSource) (written, syntax-checked with cl /Zs; not run)
+- [X] T018 Prove the window's own Resume source on the person's way: slot `studioWindowResumeShowsTheChoice` in tests/gui/test_resume_choice.cpp (studio window offscreen, Run controls tab, Start, Pause, the Resume button: one thumbnail per resumable task of the saved session, Not now changes nothing); planted C:/GIT/MidiGenesis-tmp/spec-handover/planted-3940-window-no-source.patch must turn it red, per FR-001, FR-003, FR-008 (partial: the studio_shell.cpp source was asserted only by hasResumeItemsSource) (run 2026-12-24, slot-2b at e184ec5595: passes, C:/GIT/MidiGenesis-tmp/group-logs/g3/test-green-1.log; with planted-3940-window-no-source studioWindowResumeShowsTheChoice fails, and so does test_group3_studio_journey, spec-handover/3940-plants-run-2026-12-24/test-plantA.log)

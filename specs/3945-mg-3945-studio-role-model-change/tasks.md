@@ -32,7 +32,7 @@
 ## Phase 5: Polish
 
 - [X] T008 Re-read FR-001..FR-005 against src/gui/revision_request_panel.cpp; confirm tests/gui/test_revision_request_panel.cpp needs no change (its sends follow a preview refresh with the same fields) (SC-004)
-- [ ] T009 Combined build of MG-3940..3946 (fresh configure for the new test, build token, `-j 5`, targets per quickstart.md) and offscreen run of `test_role_model_change_panel` and `test_revision_request_panel` through the test token with `--timeout 900`
+- [X] T009 Combined build of MG-3940..3946 (fresh configure for the new test, build token, `-j 5`, targets per quickstart.md) and offscreen run of `test_role_model_change_panel` and `test_revision_request_panel` through the test token with `--timeout 900` (2026-12-24, slot-2b at e184ec5595, fresh configure: both passed, C:/GIT/MidiGenesis-tmp/group-logs/g3/test-green-1.log; planted-3945-gate-open turns test_role_model_change_panel red (unseenChangeSendsNothing, resendOfAnotherModelIsGated), spec-handover/3945-plants-run-2026-12-24/test-plantA.log)
 
 ## Dependencies
 

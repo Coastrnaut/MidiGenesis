@@ -36,7 +36,7 @@
 ## Phase 6: Polish
 
 - [x] T011 [P] Test slots `withoutSourceUnchanged` (no section shown, Send as before) and `fortyRows` (40 private regions: 40 rows, section ready in under 100 ms) in tests/gui/test_payload_inspector_excluded.cpp; no server or socket is created in the file, the payload body is byte-identical with and without the source, and no row or text holds the song's track name "Lead Synth" (track names not shared) (SC-004, SC-005, SC-006, FR-009, FR-010)
-- [ ] T012 Combined build of MG-3940..3946 (targets test_payload_inspector_excluded, test_payload_inspector_dialog) and offscreen run through the test token: `ctest -R "^(test_payload_inspector_excluded|test_payload_inspector_dialog)$"`; both pass (quickstart.md)
+- [X] T012 Combined build of MG-3940..3946 (targets test_payload_inspector_excluded, test_payload_inspector_dialog) and offscreen run through the test token: `ctest -R "^(test_payload_inspector_excluded|test_payload_inspector_dialog)$"`; both pass (quickstart.md) (2026-12-24, slot-2b at e184ec5595: both passed, C:/GIT/MidiGenesis-tmp/group-logs/g3/test-green-1.log; planted-3941-no-check turns mismatchAndFailureDisableSend red, spec-handover/3941-plants-run-2026-12-24/test-plantA.log)
 
 ## Dependencies
 
