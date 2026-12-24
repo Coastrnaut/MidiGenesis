@@ -1658,7 +1658,7 @@ item 10); the LLM step is recorded, not shown to be repeatable.
 ### 7.3 Alternative explanations and falsifying conditions
 
 For each step, the opening sentences give an alternative reading of the evidence in Section 7.2, and the closing one
-gives the result that would falsify the step's claim. No completed run in this report has tested any of them in full; the registered RC1 entries that bear on them are reported, as exploratory, in Section 6.2.
+gives the result that would falsify the step's claim. No completed run in this report has tested any of them in full; the registered RC1 entries that bear on them are reported, as exploratory, in Section 6.2. The six claims were chosen on 2026-12-06, before any registered run (`v2/narrative-plan.md`).
 
 **Plan (C01).** The X8 key and tempo counts are consistent with copying an instruction into plan metadata, and so say
 nothing about a benefit of the plan layer (Section 5.8). Direct writing with checks can also gain: in one preprint, a general 4B LLM with

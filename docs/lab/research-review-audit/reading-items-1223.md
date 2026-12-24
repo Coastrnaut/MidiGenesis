@@ -3,6 +3,9 @@
 Branch research-runs127 from origin/research/paper at 5752e5fe50; engineering's ledger and code at main dbccf0228a. Work tables and
 scripts: `C:/GIT/MidiGenesis-tmp/research-r/R127/`. Nothing is closed here; ledger and papers are not edited. One reader. Times in EST.
 
+**After this page (lead, 19:05 EST):** 10 items closed and RP-558 marked as superseded. RP-423 stays open: three items must still be copied to the second log.
+The sentence for RP-292 is in the paper. Five of the seven wrong statements of RP-314 were confirmed with another MIDI reader. The missing backup was reported to the PM.
+
 ## In short
 
 - **248 items are pending.** (a) can be done today by reading or counting: **9**. (b) already answered: **6**. (c) wait: **233**.
