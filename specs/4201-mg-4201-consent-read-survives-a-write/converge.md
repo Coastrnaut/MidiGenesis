@@ -25,8 +25,8 @@ read :298, replace with retry :316-322).
 Plants (spec-handover/MG-4201-plants-run-2026-12-24/):
 - planted-4201-single-attempt.patch (load opens once): ac02 and ac03 red; ac01 and ac04 green. So ac01 does not show the
   original fault (12 rounds of 8 passed with a single attempt); the fault shows in ac02, which holds the file open on purpose.
-- planted-4201-g2-no-lock.patch (writers take no lock): result in the same folder; this is the fault ac01's "every consent in
-  the store" (SC-004) is for.
+- planted-4201-g2-no-lock.patch (writers take no lock): ac01 and ac04 red, ac02 and ac03 green; this is the fault ac01's
+  "every consent in the store" (SC-004) catches.
 
 Acceptance (research template):
 
