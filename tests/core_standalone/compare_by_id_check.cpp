@@ -126,7 +126,9 @@ int run() {
     CHECK(byName->fromHash == h3 && byName->toHash == h5);
     CHECK(byName->notes == byId->notes);
     // Unknown id: refused naming it, no fallback.
-    const std::string unknown = "rev_" + std::string(36, '0');
+    // A well-formed id the song never held: version 3's id with its last hex digit changed.
+    std::string unknown = v[3].str();
+    unknown.back() = unknown.back() == '0' ? '1' : '0';
     auto missing = diffVersions(s, v[3].str(), unknown);
     CHECK(CODE(missing, "ws.diff.unknown"));
     CHECK(missing.error().message.find(unknown) != std::string::npos);

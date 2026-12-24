@@ -31,7 +31,10 @@ void addNote(mg::Composition& c, int bar, int pitch) {
         c.tracks.push_back(t);
     }
     mg::Note n;
-    n.id = c.allocateId();
+    // One id per bar on every branch: notes added on two branches never share an id, so a merge that brings one in
+    // never clashes with the other.
+    n.id = static_cast<mg::StableId>(1000 + bar);
+    if (c.nextId <= n.id) c.nextId = n.id + 1;
     n.start = bar * kBar;
     n.duration = 240;
     n.pitch = pitch;
