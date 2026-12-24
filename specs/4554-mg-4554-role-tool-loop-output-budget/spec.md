@@ -70,7 +70,7 @@ PATH      binary: mg_core_tests role_tool_use_check (core.role_tool_use), new ro
 INPUT     loop budget 40 tokens, turn allowance 1024; then a budget that runs out after the first tool round
 SEES      the role's answer from a request without tools; record notes "tools withheld"; truncated count 0
 STORED    the role's provenance: calls 1 (or 2), toolCalls as executed, usage summed
-KILL      not applicable (in-memory role call; the durable loop's resume is covered by the plan's durable row)
+KILL      not applicable (in-memory role call); the durable loop's resume has no test yet (Edge Cases)
 NOT       a loop budget of 4 turns: tools offered on every turn (today's rows)
 TEST      core.role_tool_use, gate tier (core)
 ```
