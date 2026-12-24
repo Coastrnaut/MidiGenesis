@@ -84,7 +84,7 @@ int ac02() {
     ND_CHECK(groups[4].name == "048" && !groups[4].fingerprintKnown);
     // A velocity change is not identical.
     auto p = pool();
-    p[1].song.tracks[0].notes[0].velocity += 1;
+    p[1].second.tracks[0].notes[0].velocity += 1;
     ND_CHECK(groupIdenticalCandidates(rankedIds(kIds), p).size() == 5);
     return 0;
 }

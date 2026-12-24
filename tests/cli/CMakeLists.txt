@@ -3042,6 +3042,13 @@ if(TARGET midigenesis_studio_core)
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_melody_motifs_shared.cmake")
     set_tests_properties(cli.studio_melody_motifs_shared PROPERTIES TIMEOUT 300)  # judged by its exit code (FATAL_ERROR on any failure)
 endif()
+# MG-2416: where a change between two compiled versions lands, through metric_tool localize-change.
+if(TARGET midigenesis AND TARGET mg_core_tests)
+    add_test(NAME cli.localize_change_mg2416
+        COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DTOOL=$<TARGET_FILE:mg_core_tests>;metric_tool"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/localize_change_mg2416" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/localize_change_mg2416.cmake")
+    set_tests_properties(cli.localize_change_mg2416 PROPERTIES PASS_REGULAR_EXPRESSION "cli.localize_change_mg2416: OK" TIMEOUT 300)
+endif()
 # MG-3004: the motif report's bar ranges, sections, relatives, static flags, a chosen start and its refusals.
 if(TARGET midigenesis_studio_core)
     add_test(NAME cli.studio_melody_motifs_details

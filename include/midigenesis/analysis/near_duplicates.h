@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/ranking.h"
 #include "midigenesis/analysis/similarity_representations.h"
 #include "midigenesis/core/json.h"
@@ -21,11 +22,8 @@ namespace mg::analysis {
 
 inline constexpr const char* kNearDuplicatesVersion = "mg-2701/1";
 
-// A ranked candidate's music, by candidate id; a candidate without one is grouped alone (fingerprint unknown).
-struct NamedComposition {
-    std::string id;
-    Composition song;
-};
+// A ranked candidate's music is a NamedComposition (metric_registry.h: candidate id, song); a candidate without one is
+// grouped alone (fingerprint unknown).
 
 struct FingerprintGroup {
     std::string name;                  // the best-ranked member

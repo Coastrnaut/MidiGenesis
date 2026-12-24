@@ -14,7 +14,7 @@ namespace {
 
 const Composition* musicOf(const std::vector<NamedComposition>& music, const std::string& id) {
     for (const auto& m : music)
-        if (m.id == id) return &m.song;
+        if (m.first == id) return &m.second;
     return nullptr;
 }
 

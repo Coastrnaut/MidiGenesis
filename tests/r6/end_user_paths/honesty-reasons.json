@@ -1526,6 +1526,13 @@
       "reason": "MG-3043, MG-3045, MG-3042, MG-3000, MG-3027, MG-3003 and MG-3041 analyze reports. A failed command, a report value that differs from the planted one, a report shown with --all, byRole without --by-role or a changed project file ends the script with message(FATAL_ERROR) at once; the OK line is its last command."
     },
     {
+      "id": "g15-localize-change-mg2416",
+      "programs": [
+        "localize_change_mg2416.cmake"
+      ],
+      "reason": "MG-2416 change localization through metric_tool localize-change. A failed compile or command, a changed-bar list, ranking, region or added-note count other than the planted one, an unknown metric that is not refused, or a changed project ends the script with message(FATAL_ERROR) at once; the OK line is its last command."
+    },
+    {
       "id": "g15-motif-details-mg3004",
       "programs": [
         "studio_melody_motifs_details.cmake"
