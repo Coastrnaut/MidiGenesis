@@ -22,11 +22,11 @@ so every transcript counts as protected." Repairs the archive-open report of MG-
 - The restore command builds the report without a cipher (src/cli_ws/ws_cli.cpp:973). Without one, every kept transcript is counted as
   "protected, cannot be opened here" (include/midigenesis/workspace/archive_open_report.h:45-48; src/workspace/archive_open_report.cpp:42-51,
   :92).
-- The studio's copy notice builds the same report with the platform cipher (src/gui/copy_notice.cpp:31,
-  `makePlatformTranscriptCipher`, include/midigenesis/qt/transcript_cipher.h:42).
+- The restore command is the only caller of the report (a search of src at the copy's commit finds no other). The studio uses this
+  platform's cipher for its own transcript notice (src/gui/copy_notice.cpp:31, `makePlatformTranscriptCipher`,
+  include/midigenesis/qt/transcript_cipher.h:42), so the cipher the restore needs exists and is used elsewhere.
 - The restore command's library already links the Qt support library that holds that cipher (src/cli_ws/CMakeLists.txt:13).
-- So the command line and the studio give different counts for the same copy, and the command line tells the person their own
-  transcripts cannot be opened on their own computer.
+- So the command line tells the person their own transcripts cannot be opened on their own computer.
 
 ## Clarifications
 
@@ -35,38 +35,38 @@ so every transcript counts as protected." Repairs the archive-open report of MG-
 Lead decisions, reversible.
 
 - Q: Does the report open or print any transcript text? → A: No. It only tries the cipher to count; nothing is printed or written
-  (as in the studio).
+  (the report counts only).
 - Q: What does a platform without a cipher (Linux, macOS today) report? → A: "protected, cannot be opened here", as today; the
   unavailable cipher never counts a transcript as openable.
 - Q: Which ways in does this cover? → A: Both forms of the restore command (restore into a workspace and import as a new workspace,
-  src/cli_ws/ws_cli.cpp:955-960 share the report) and every other caller of the report outside the studio found at implement time.
+  src/cli_ws/ws_cli.cpp:955-960 share the report).
 - Q: Does a failure of the cipher change the restore's exit code? → A: No. The report is read-only and never undoes the restore or
   changes the exit code (ws_cli.cpp:963-964 rule stays).
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - The command line counts transcripts as the studio does (Priority: P1)
+### User Story 1 - The command line counts only truly protected transcripts (Priority: P1)
 
 A person restores a backup on the computer and account that kept its transcripts. Today the command line says every transcript is
-protected and cannot be opened here. With this feature it counts them as openable, as the studio does.
+protected and cannot be opened here. With this feature it counts only the ones this account cannot open.
 
 **Why this priority**: a privacy and data statement is wrong: the person is told their transcripts are locked away when they are
 readable on this computer (T1).
 
-**Independent Test**: restore a test archive with known transcripts through the command, and compare text and JSON with the studio's
-copy notice for the same archive.
+**Independent Test**: restore a test archive with known transcripts through the command, and compare text and JSON with what the
+archive holds.
 
 **Acceptance Scenarios**:
 
 1. **Given** an archive with one transcript kept by this account and one kept under another cipher scheme, **When** the person runs
    `midigenesis_ws restore` on it, **Then** the text and the JSON report 1 protected and do not count the openable one as unavailable.
-2. **Given** the same archive, **When** the studio opens the restored copy, **Then** its copy notice gives the same counts.
+2. **Given** the same archive restored with the import form (as a new workspace), **When** the command ends, **Then** the counts are the same.
 3. **Given** an archive made without transcripts, **When** it is restored, **Then** the report says "excluded by the archive" as today.
 4. **Given** a platform without a cipher, **When** the archive is restored, **Then** both transcripts count as protected.
 
 ### Edge Cases
 
-- A transcript whose stored hash does not match its ciphertext: protected (not openable), as the studio counts it.
+- A transcript whose stored hash does not match its ciphertext: protected (not openable), as the report already counts it (archive_open_report.cpp:46).
 - A damaged store: the report is left out and the restore result and exit code are unchanged.
 - Many transcripts: counting decrypts each once in memory and keeps no plain text.
 
@@ -75,7 +75,7 @@ copy notice for the same archive.
 ### Functional Requirements
 
 - **FR-001**: The restore command MUST build the archive-open report with this platform's transcript cipher.
-- **FR-002**: The counts in the text lines and the JSON field MUST equal the studio copy notice's counts for the same restored copy.
+- **FR-002**: The counts in the text lines and the JSON field MUST match what the copy holds: openable ones are not counted as unavailable.
 - **FR-003**: Without a usable cipher, transcripts MUST count as protected (never as openable).
 - **FR-004**: The report MUST NOT print, log or write any transcript text; decrypted text lives only in memory for the count.
 - **FR-005**: The report MUST NOT change the restore's result or exit code.
@@ -88,7 +88,7 @@ copy notice for the same archive.
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: For the two-transcript archive, the command line reports exactly 1 protected transcript (today 2).
-- **SC-002**: Command line and studio counts agree on 100% of the test archives (with transcripts, without, foreign scheme).
+- **SC-002**: The counts are right on 100% of the test archives (with transcripts, without, foreign scheme), for both restore forms.
 - **SC-003**: A planted fault (cipher left out again) turns exactly the FR-006 test red.
 
 ## Assumptions
