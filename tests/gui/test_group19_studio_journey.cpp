@@ -21,6 +21,7 @@
 #include "document.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/shell/view_session.h"
+#include "midigenesis/workspace_qt/project_lock.h"
 #include "studio_shell.h"
 
 using namespace mg;

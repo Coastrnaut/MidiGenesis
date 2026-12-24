@@ -18,6 +18,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/shell/view_session.h"
 #include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "studio_shell.h"
 

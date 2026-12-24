@@ -26,6 +26,7 @@
 #include "document.h"
 #include "midigenesis/composer/prompt_history.h"
 #include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "prompt_history_panel.h"
 
