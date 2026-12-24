@@ -1,0 +1,57 @@
+#pragma once
+// MG-3335 (full-review group DRAFT-04b): two Standard MIDI Files compared in layers, so a change that only a score reader
+// sees is kept apart from a change a performer hears (studio smf diff --what layers).
+//   metadata (seen): track names and their order, plain text, copyright, instrument names, sequencer-specific and every
+//                    other meta type (sequence number, channel prefix, port, SMPTE offset)
+//   notation (seen): markers, cue points, lyrics, key and time signatures, MidiGenesis song marks (text starting
+//                    "mg:chord ", "mg:role " or "mg:key ")
+//   notes (heard):   (channel, pitch, start, length, velocity) on any track; the same channel, pitch and start with another
+//                    length or velocity is "changed", every other difference one "lost" and/or one "added"
+//   timing (heard):  tempo
+//   programs (heard): program change, bank select (controllers 0 and 32)
+//   controllers (heard): every other controller, pitch bend, key and channel pressure, SysEx
+// Events are compared as multisets whatever track holds them, so a track reorder or a format 0/1 re-encoding alone changes
+// nothing heard; track names are compared as the list of named tracks. B's ticks are scaled to A's PPQ (exact false when a
+// tick does not scale exactly). Qt-free, no files, no network, no file times. Contract:
+// specs/3335-mg-3335-full-review-group-draft-04b/contracts/smf-layers.md.
+#include <array>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/midi/smf_doc.h"
+
+namespace mg::midi::doc {
+
+inline constexpr const char* kSmfLayersSchema = "mg.smf.layers/1";
+inline constexpr std::array<const char*, 6> kSmfLayerNames = {"metadata", "notation", "notes", "timing", "programs", "controllers"};
+
+struct LayerChange {
+    std::string layer;  // one of kSmfLayerNames
+    std::string kind;   // added | lost | changed
+    std::string track;  // the track name (UTF-8); "" for a file-scope change
+    int channel = -1;   // 0-15, or -1 for meta events, SysEx and file-scope changes
+    std::int64_t tick = 0;
+    int bar = 0, beat = 0;  // from 1 in A's metre; 0 and 0 for the scope `file` (track names and order)
+    std::int64_t offset = 0;
+    bool exact = true;
+    Json a, b;  // the event values in A and B, null when absent
+};
+struct LayerSummary {
+    bool heard = false;
+    std::vector<LayerChange> changes;  // ordered by tick, track, channel, kind
+};
+struct LayerReport {
+    std::string layerOutcome;  // identical | metadata_only | structure_only | sounding
+    bool bytesIdentical = false;
+    std::array<LayerSummary, 6> layers;  // in the order of kSmfLayerNames
+    const LayerSummary& layer(const std::string& name) const;
+};
+
+// The layer report of A against B. `bytesIdentical` is the caller's comparison of the two files' bytes.
+LayerReport layers(const Doc& a, const Doc& b, bool bytesIdentical);
+// {schema, layer_outcome, bytes_identical, layers: {<name>: {heard, count, changes: [...]}}}.
+Json layersJson(const LayerReport& r);
+
+}  // namespace mg::midi::doc
