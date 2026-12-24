@@ -52,3 +52,7 @@ same two files, so they run in order; their test slots can be written in paralle
 ## Implementation strategy
 
 MVP is US1 (the choice with thumbnails). US2 and US3 complete the ledger's AC-1/AC-2; US4 is the AC-3 safety proof.
+
+## Phase 8: Convergence
+
+- [ ] T018 Prove the window's own Resume source on the person's way: slot `studioWindowResumeShowsTheChoice` in tests/gui/test_resume_choice.cpp (studio window offscreen, Run controls tab, Start, Pause, the Resume button: one thumbnail per resumable task of the saved session, Not now changes nothing); planted C:/GIT/MidiGenesis-tmp/spec-handover/planted-3940-window-no-source.patch must turn it red, per FR-001, FR-003, FR-008 (partial: the studio_shell.cpp source was asserted only by hasResumeItemsSource) (written, syntax-checked with cl /Zs; not run)
