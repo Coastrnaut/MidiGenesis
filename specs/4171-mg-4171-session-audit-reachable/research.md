@@ -1,5 +1,19 @@
 # Research: MG-4171 part A
 
+## R0 AC-1 reading (main at 9562ff2ffb; moved from spec.md 2026-12-23)
+
+No later feature makes the session audit reachable for the person:
+- MG-490 (workspace provider audit rows) is added to a provider chain only when the chain's options carry a persistent
+  audit port (src/qt/provider_factory.cpp:422-432); no product code sets one.
+- The opt-in audit transcript (MG-180 FR-003) is switched on only by the `auditTranscript` option
+  (src/qt/provider_factory.cpp:440-441); no product code sets it.
+- MG-491 (encrypted workspace transcripts) has no writer in the product (no call of TranscriptVault::save,
+  src/workspace/transcripts.cpp:54, in src/), so MG-492's Tools > Transcripts lists an empty
+  vault.
+- MG-180's audit file store (save, purge, delete) and the accepted score hash (AuditStore, src/qt/auditstore.cpp:105, 127,
+  137 and 142; markAccepted, src/ai/consent/audit.cpp:116,
+  line 137 since this feature) have no caller in src/.
+
 ## R1 Which redaction
 - Decision: `redactSurfaceText` (include/midigenesis/ai/redaction_surfaces.h), the one free-text redaction already used
   for the answer text and request text of this transcript (audit.cpp:55-56, 388).
