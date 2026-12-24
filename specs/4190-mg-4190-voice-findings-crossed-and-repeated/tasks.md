@@ -65,3 +65,7 @@ T006 and T009 (one test file, written after T005/T008) can be drafted beside T01
 ## Implementation Strategy
 
 US1 first (the reported fault with the planted song), then US2, then US3's invariant and the readers' run; one build.
+
+## Phase 8: Convergence
+
+- [ ] T019 Replace T001's "before any change" baseline, which can no longer be taken (the change is on main since 336579c95f), by running the T001 tests on the commit before the MG-4190 merge in a gate worktree, so that T013 can list every changed golden, per plan: reader table (partial)
