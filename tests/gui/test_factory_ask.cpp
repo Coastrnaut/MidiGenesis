@@ -64,6 +64,17 @@ int attemptCount(const QString& run) {
     return n;
 }
 
+// MG-4462: the songs that were started (a saved stream); a song refused at the stored-hold look gets an attempt with state
+// refused and no stream, so it is never counted here.
+int startedCount(const QString& run) {
+    int n = 0;
+    QDir cells(run + "/cells");
+    for (const QString& c : cells.entryList(QDir::Dirs | QDir::NoDotAndDotDot))
+        for (const QString& a : QDir(cells.filePath(c)).entryList({QStringLiteral("attempt-*")}, QDir::Dirs))
+            n += QFile::exists(cells.filePath(c) + "/" + a + "/stream.jsonl") ? 1 : 0;
+    return n;
+}
+
 // The fake Claude Code route; `weekly` is the planted weekly usage percent of every reading.
 // `stream`: a file with the fake program's answer in several replies, for an arm that allows them (MG-3912).
 // `offline`: the studio's Offline check (MG-4227); empty: no check.
@@ -473,7 +484,7 @@ void TestFactoryAsk::extraUsageInReplyStopsTheBatch() {
     QVERIFY(v.plan(ask("make 12 funk songs")));
     QVERIFY(v.approve());
     QVERIFY(v.waitIdle(120000));
-    const int pilotSends = v.sendsTotal();
+    const int pilotSends = startedCount(v.runDir());  // MG-4462: a song refused at the hold look is not started
     if (startDelayMs > 0) QVERIFY2(pilotSends < 4, qPrintable(v.statusText()));  // this row must show the early stop
     if (replyHoldMs > 0) {  // this row must show the whole pilot and the hold for Release
         QCOMPARE(pilotSends, 4);
@@ -491,7 +502,7 @@ void TestFactoryAsk::extraUsageInReplyStopsTheBatch() {
     }
     QVERIFY2(v.runState() != "done" && v.runState() != "waiting_for_release", qPrintable(v.statusText()));
     QCOMPARE(v.runCode(), QStringLiteral("cli.usage.extra_usage"));
-    QCOMPARE(v.sendsTotal(), pilotSends);
+    QCOMPARE(startedCount(v.runDir()), pilotSends);  // Release starts nothing (a song refused at the hold look is not started)
 }
 
 // MG-3907: a planted weekly reading of 99% no longer stops the batch; every song is sent; the plan names the 100% stop.
