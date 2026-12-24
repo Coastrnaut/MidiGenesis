@@ -545,6 +545,47 @@ int caseCutOff() {
     return 0;
 }
 
+// MG-4619 FR-008 (cutRepairBlockRefused): a repair block shorter than the block sent, with no stop reason reported, may be cut
+// off: refused as chart.repair.reply_cut_off and never applied; with a stop reported it is handled as before. Planted fault P8:
+// the length check skipped.
+int caseCutRepair() {
+    for (const bool reported : {false, true}) {
+        Project p;
+        CHECK(open(p));
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        const br::Brief b = br::readBriefReply(fixture("brief_industrial.json"), kMetal).value();
+        cp::Dispatch cut{cp::DispatchStatus::Ok, "PAT hook LEAD\nM A4 4 C5 4\n"};
+        cut.stopReported = reported;
+        Captured cap;
+        cap.replies = {ok(fixture("write_industrial_error.txt")), cut};
+        auto pw = se::prepareWrite(*p.svc, r, b);
+        CHECK(pw.ok());
+        auto flow = orch::CandidateFlow::open(*p.svc, r.branch).take();
+        std::string head1;
+        auto rec = se::sendWrite(*p.svc, flow, r, pw.value(), b, kBackend, cap.transport(), cap.transport(), [&](const std::string&) {
+            head1 = p.svc->snapshot(r.branch).value().token.str();
+            return true;
+        });
+        if (!rec.ok()) std::printf("write: %s %s\n", rec.error().code.c_str(), rec.error().message.c_str());
+        CHECK(rec.ok() && cap.requests.size() == 2);
+        std::string code, message;
+        for (const auto& a : rec.value()["repair"]["attempts"].asArray())
+            for (const auto& x : a["refusals"].asArray())
+                if (code.empty()) {
+                    code = x["code"].asString();
+                    message = x["message"].asString();
+                }
+        if (!reported) {
+            CHECK(code == "chart.repair.reply_cut_off");
+            CHECK(message == "the repair block is shorter than the block sent and Claude Code did not report how the reply ended; it was not applied");
+            CHECK(r.candidate.empty() && p.svc->snapshot(r.branch).value().token.str() == head1);
+        } else {
+            CHECK(code != "chart.repair.reply_cut_off");
+        }
+    }
+    return 0;
+}
+
 int caseTiming() {
     std::string chart = chartOf(fixture("write_funk_clean.txt"));
     chart = chart.substr(0, chart.find("SECTION \"Intro\""));
@@ -576,6 +617,7 @@ MG_TEST_MAIN_ARGS(proof_e_flow_check, int argc, char** argv) {
     if (int rc = caseOffline()) return rc;
     if (int rc = caseTiming()) return rc;
     if (int rc = caseCutOff()) return rc;  // MG-4619
+    if (int rc = caseCutRepair()) return rc;  // MG-4619
     std::printf("proof_e_flow_check: OK\n");
     return 0;
 }
