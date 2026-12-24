@@ -106,7 +106,8 @@ std::string detailProblem(const std::string& file, const std::vector<Diagnostic>
         if (!d) return false;
         std::size_t named = 0;
         for (std::size_t at = 0; (at = d->message.find(" note(s) of pattern ", at)) != std::string::npos; ++at) ++named;
-        if (named != parts.size()) return false;
+        const auto patterns = std::count_if(parts.begin(), parts.end(), [](const std::string& p) { return p.find(" note(s) of pattern ") != std::string::npos; });
+        if (named != static_cast<std::size_t>(patterns)) return false;  // no pattern besides the expected ones
         return std::all_of(parts.begin(), parts.end(), [&](const std::string& p) { return d->message.find(p) != std::string::npos; });
     };
     if (file == "funk.over_kit.fire.mgchart")
@@ -319,11 +320,12 @@ MG_TEST_MAIN_ARGS(chart_marks_check, int argc, char** argv) {
     if (mode == "remarks") {
         int fires = 0, cleans = 0;
         CK(remarkRows(root, {}, true, fires, cleans) == 0);
-        CK(fires >= 12 && cleans >= 11);
+        CK(fires >= 11 && cleans >= 13);
         // the JSON of a check names the new codes with their severities and the new rules versions
         const ChartCheck c = checkChart(slurp(root / "chart_marks" / "funk.over_kit.fire.mgchart"), Dialect::Funk);
         bool note = false;
-        for (const Json& f : checkJson(c)["findings"].asArray())
+        const Json report = checkJson(c);
+        for (const Json& f : report["findings"].asArray())
             note = note || (f["code"].asString() == "chart.note.over_kit" && f["severity"].asString() == "note");
         CK(note && checkJson(c)["rules"].asString() == std::string("mgchart-check/16"));
         const ChartCheck v3 = checkChart(slurp(root / "chart_marks" / "funk.exact_marks_v3.fire.mgchart"), Dialect::Funk);

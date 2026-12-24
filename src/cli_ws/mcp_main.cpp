@@ -302,6 +302,9 @@ int main(int argc, char** cargv) {
                              mg::ai::sendrights::kUnconfirmedCode, damageText(h).c_str());
                 return 2;
             }
+            // MG-4114 with MG-4303: private marks that cannot be read count as private, so the client is told nothing about a
+            // damaged version. The person reads it here, in the program's own log.
+            if (!h.damage.empty()) std::fprintf(stderr, "midigenesis_ws_mcp: a branch of the song cannot be read%s\n", damageText(h).c_str());
             std::vector<mg::ai::sendrights::Material> lines = h.imported;
             if (h.unreadable) lines.push_back(mg::ai::sendrights::Material{"unreadable", {}, "song:" + service.value().info().id.str()});
             const auto at = static_cast<std::int64_t>(std::time(nullptr));
@@ -317,10 +320,13 @@ int main(int argc, char** cargv) {
     }
     // Before each request: an imported head that the start's confirmation does not cover, or a head that cannot be read
     // when no unreadable head was confirmed at start, refuses the request (nothing of the song is served).
-    auto refusalNow = [&]() -> std::optional<std::string> {
+    // `log` gets the damaged version (MG-4114) for the person's log; the client isn't told it (MG-4303, as at start).
+    auto refusalNow = [&](std::string& log) -> std::optional<std::string> {
         const HeadCheck h = checkHeads();
-        if (h.unreadable && !(rightsConfirmed && unreadableAtStart))
-            return "a branch of the song can no longer be read, so its material cannot be checked" + damageText(h);
+        if (h.unreadable && !(rightsConfirmed && unreadableAtStart)) {
+            log = damageText(h);
+            return "a branch of the song can no longer be read, so its material cannot be checked";
+        }
         for (const auto& m : h.imported)
             if (!mg::ai::sendrights::rightsBook().covers(m))
                 return std::string("a version of the song that this host did not write (an import, or a change by another program) holds "
@@ -378,9 +384,10 @@ int main(int argc, char** cargv) {
 
     // MG-4036: a request is served only while every imported head is covered (see refusalNow).
     auto handle = [&](const std::string& text) -> std::optional<std::string> {
-        const auto why = refusalNow();
+        std::string damage;
+        const auto why = refusalNow(damage);
         if (!why) return server.handleLine(text);
-        std::fprintf(stderr, "midigenesis_ws_mcp: %s: %s; nothing was served\n", mg::ai::sendrights::kUnconfirmedCode, why->c_str());
+        std::fprintf(stderr, "midigenesis_ws_mcp: %s: %s; nothing was served%s\n", mg::ai::sendrights::kUnconfirmedCode, why->c_str(), damage.c_str());
         const auto msg = mg::Json::parse(text);
         if (!msg.ok() || !msg.value().isObject() || !msg.value().contains("id") || msg.value()["id"].isNull()) return std::nullopt;
         return mcp::errorResponse(msg.value()["id"],

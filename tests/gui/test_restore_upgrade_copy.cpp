@@ -227,7 +227,7 @@ void TestRestoreUpgradeCopy::refusalsCreateNothing() {
         if (!f.open(QIODevice::ReadOnly)) return false;
         QByteArray t = f.readAll();
         f.close();
-        t.replace("\"fromVersion\": 10", "\"fromVersion\": 998").replace("\"toVersion\": 11", "\"toVersion\": 999");
+        t.replace("\"fromVersion\": 10", "\"fromVersion\": 998").replace("\"toVersion\": 12", "\"toVersion\": 999");
         return t.contains("998") && writeText(c + "/manifest.json", t);
     });
     refuse("version", "ws.migration.manifest", [](const QString& c) {

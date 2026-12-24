@@ -8,7 +8,6 @@
 #include <QVBoxLayout>
 
 #include "accessible_naming.h"
-#include "midigenesis/orchestration/coordinator.h"  // MG-3013: roleCellText
 
 namespace mg::gui {
 
@@ -88,7 +87,7 @@ bool ProposalDetailPanel::showCandidate(const QString& recordHash) {
     }
     const auto& v = d.value();
     header_->setText(tr("Role %1%2. Source: %3. Profile %4, model label %5.%6")
-                         .arg(q(orch::roleCellText(v.role, false)), v.roleTitle.empty() ? QString() : QStringLiteral(" (%1)").arg(q(v.roleTitle)), q(v.source), q(v.providerProfile),
+                         .arg(q(v.role), v.roleTitle.empty() ? QString() : QStringLiteral(" (%1)").arg(q(v.roleTitle)), q(v.source), q(v.providerProfile),
                               v.model.empty() ? tr("none recorded") : q(v.model), v.stale ? tr(" Stale: the song changed since.") : QString()));
     if (v.rationale && !v.rationale->summary.empty()) {
         QString t = q(v.rationale->summary) + "\n";

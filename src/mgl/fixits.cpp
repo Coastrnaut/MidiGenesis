@@ -370,7 +370,7 @@ std::optional<Fix> fixDuplicateStatement(const Diagnostic& d, std::string_view t
     // the line holds this one statement only (no ';' or '{' after it)
     const std::string_view line = text.substr(s, e - s);
     if (line.find(';') != std::string_view::npos || line.find('{') != std::string_view::npos) return std::nullopt;
-    return textFix("remove the repeated " + kw + " statement on line " + std::to_string(d.location.line), s, e < text.size() ? e + 1 : e, "");
+    return textFix("remove the repeated " + kw + " statement on line " + std::to_string(d.location.line), s, e < text.size() ? afterBreak(text, e) : e, "");
 }
 
 std::optional<Fix> fixChannelConflict(const Diagnostic& d, std::string_view text) {

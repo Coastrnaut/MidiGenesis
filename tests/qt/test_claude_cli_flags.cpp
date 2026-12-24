@@ -409,6 +409,7 @@ private slots:
               {"tests/tools/cli_bridge/cli_tool_loop.cpp", 1},  // tool loops of mg_real_run: the flags of its --cli-help file
               {"src/qt/self_detach.cpp", 1}, {"src/qt/worker.cpp", 1},  // our own programs, never Claude Code
               {"tests/tools/cli_bridge/bridge_fake_cli.cpp", 1}, {"tests/tools/studio_baseline.cpp", 1},
+              {"tests/tools/workspace_fault_fixture.cpp", 1},  // starts itself for a run with nothing read before (MG-4303)
               {"tests/tools/workspace_scale_bench.cpp", 1}}},
             {"callers of runClaudeCli", R"(\brunClaudeCli\()", all,
              {{"src/qt/claude_cli.cpp", 1}, {"include/midigenesis/qt/claude_cli.h", 1}, {"src/qt/claude_cli_provider.cpp", 1}}},

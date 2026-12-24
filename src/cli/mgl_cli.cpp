@@ -973,6 +973,7 @@ int cmdPhraseEnds(const Args& a) {
         printDiagnostics(a.positional[0], r.diagnostics);
         return code(mgl::cliExitCode(r.diagnostics));
     }
+    std::cerr << gen::engineSwapLines(mgl::engineSwaps(r));  // the ends are read from these notes
     const auto ends = mgl::phraseEnds(*doc, *r.composition);
     if (a.has("json")) std::cout << mgl::phraseEndsJson(ends).dump(2) << "\n";
     else std::cout << mgl::phraseEndsText(ends);
