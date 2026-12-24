@@ -642,7 +642,7 @@ Result<std::map<StableId, std::string>> traceRoots(Invocation& inv, const Compos
     using R = Result<std::map<StableId, std::string>>;
     const auto refuse = [](const std::string& m) { return R::fail("studio.usage.trace", m); };
     if (!inv.params["all"].asBool()) return refuse("--trace needs --all");
-    const std::string input = str(inv.params, "input");
+    const std::string input = inv.inputPath;  // the --input file the song was read from (empty with --project)
     if (input.empty()) return refuse("--trace reads the MIDI file given with --input");
     auto midi = readText(input, 64u * 1024u * 1024u);
     auto side = readText(inv.params["trace"].asString(), 64u * 1024u * 1024u);
