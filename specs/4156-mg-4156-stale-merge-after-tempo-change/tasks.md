@@ -49,8 +49,8 @@ the first bar and inside the proposal's bars; the test prints "PF-1 today's rule
 
 ## Phase 7: Polish
 
-- [ ] T016 Build (after the gate) only `mg_core_tests` and `midigenesis_ws` through the build token, run the regex above with -DPOOL=test
-- [ ] T017 Check the generated command catalog/schema references (tests/resources/generated/reference/cli/command-catalog.md) for the stale_check enum; regenerate only if a check requires it
+- [X] T016 Build (after the gate) only `mg_core_tests` and `midigenesis_ws` through the build token, run the regex above with -DPOOL=test (reader tick02, 2026-12-24: gate 2 test-product.log, ws.mg4156_stale_tempo, backlog.cap_0534.ac02_stale_candidate_check, backlog.cap_0534.ac02_stale_proposal_merged_when_asked Passed)
+- [X] T017 Check the generated command catalog/schema references (tests/resources/generated/reference/cli/command-catalog.md) for the stale_check enum; regenerate only if a check requires it (reader tick02, 2026-12-24: tests/resources/generated/reference/cli/command-catalog.md:4550-4555 lists "skipped")
 
 ## Dependencies
 
@@ -82,4 +82,4 @@ US1 first (the fault), then US2 and US3 in the same new test, then US4. One buil
   the first difference) and names a way to the proposal's tempo that works; a proposal that only declares its tempo is no clash.
   mg4156_stale_tempo_check (checkLaterTempos) and roles_check merge_stale follow both ways to the end per FR-003, US2 AC4, AC5, SC-002.
   Planted fault: C:/GIT/MidiGenesis-tmp/spec-handover/planted-4156-later-tempos.patch
-- [ ] T022 docs/cli/README.md, "What no longer fits": the tempo clash with its two ways, and `skipped`
+- [X] T022 docs/cli/README.md, "What no longer fits": the tempo clash with its two ways, and `skipped` (reader tick02, 2026-12-24: docs/cli/README.md:88-91)
