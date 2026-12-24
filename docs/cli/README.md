@@ -4442,6 +4442,7 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.provider.unavailable | 7 |
 | studio.provider.offline | 7 |
 | studio.provider.unavailable_in_cli | 7 |
+| studio.rights.not_imported | 7 |
 | studio.song.plan | 5 |
 | studio.song.uncertain | 7 |
 | studio.song.exists | 7 |
