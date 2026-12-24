@@ -21,7 +21,7 @@ isolated credential prefix).
 
 ## Design
 
-1. `mg::ai::keyRingGovernanceText(const KeyRingLedger&, const std::string& stopText, std::chrono::system_clock::time_point now)` in
+1. `mg::ai::keyRingGovernanceFacts(const KeyRingLedger&, const std::string& stopText, std::chrono::system_clock::time_point now)` in
    include/midigenesis/ai/key_ring.h: returns the facts (combined cap line "for the lanes that use the key ring", "stopped since" or "stops at", empty ring)
    as a small struct; the panel renders it with `tr()` and adds "The studio's own sends use the Claude account key and the budget in Provider studio > Cost
    and budget."

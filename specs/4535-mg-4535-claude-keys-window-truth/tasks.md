@@ -9,7 +9,7 @@
 
 ## Phase 2: User Story 1 - The window tells the truth about what stops a send (P1)
 
-- [ ] T002 [US1] Red test keysPanelSaysWhatGoverns in tests/gui/claude_key_routes_check.cpp: three ledger states (empty; two keys with a past stop; a future stop through the facts function): the summary contains the contract's sentences (contracts/keys-window-and-import.md), names "Provider studio > Cost and budget", says "stopped since" for a past date, and never "Paid dispatch stops at" for a past date
+- [ ] T002 [US1] Red test keysPanelSaysWhatGoverns in tests/gui/claude_key_routes_check.cpp: three ledger states (empty; two keys with a past stop; a future stop through the facts function): the summary contains the contract's sentences (contracts/keys-window-and-import.md), names "Provider studio > Cost and budget", says "stopped since" for a past date, and never "Paid dispatch stops at" for a past date; closing and reopening the window gives the same text and leaves the ledger and credential store byte for byte unchanged (user path KILL/STORED)
 - [ ] T003 [P] [US1] Add `keyRingGovernanceFacts(ledger, stopText, now)` to include/midigenesis/ai/key_ring.h and src/ai/provider/key_ring.cpp (Qt-free), with a core test row in the existing key ring core test for past, future and empty
 - [ ] T004 [US1] Render the facts in `KeysPanel::refresh` (src/gui/keys_panel.cpp:130-135) as translatable strings plus the studio-budget sentence; the ledger-unreadable text unchanged
 
