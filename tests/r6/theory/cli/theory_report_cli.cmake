@@ -5,7 +5,7 @@
 #    one located note (voice, tick, bar, beat); every selected rule has exactly one rule line with the check's outcome;
 #  - the note list: one vl.parallel_fifths entry at bar 4, convention section 3, scope sourced, version 1, the v1 hash,
 #    located notes of voices U and L with roles from and to; vl.unresolved_seventh not applicable "no_chord_map" and
-#    vl.spacing_upper not applicable "no_upper_pair";
+#    vl.spacing_upper not applicable "no_upper_pair"; cad.type (the cadence family reads a song) "notes_input";
 #  - `--rules vl.parallel_fifths` lists one rule;
 #  - the result without --report equals the result with it minus `report`;
 #  - the report adds under 50 ms (median of the timing of three calls each way, whole process).
@@ -211,7 +211,7 @@ if(MODE STREQUAL "report")
     if(NOT _pf EQUAL 1)
         fail("the note list gives ${_pf} parallel fifth entries, expected 1")
     endif()
-    foreach(_case "vl.unresolved_seventh;no_chord_map" "vl.spacing_upper;no_upper_pair")
+    foreach(_case "vl.unresolved_seventh;no_chord_map" "vl.spacing_upper;no_upper_pair" "cad.type;notes_input")
         list(GET _case 0 _id)
         list(GET _case 1 _reason)
         rule_line(_line "${_nl}" ${_id})
