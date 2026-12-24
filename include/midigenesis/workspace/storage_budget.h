@@ -122,6 +122,10 @@ struct CleanupCandidate {
 Result<std::vector<CleanupCandidate>> cleanupCandidates(StoreReader& reader);
 // MG-509: candidates whose newest reject-and-retain record is a rejection, newest rejection first. Errors: ws.store.*.
 Result<std::vector<RevisionId>> currentlyRejectedCandidates(StoreReader& reader);
+// MG-2011: refuses the promotion of a candidate whose current disposition (the newest of its candidate.rejected /
+// candidate.reinstated records, as currentlyRejectedCandidates folds them) is rejected: ws.promote.rejected "version <id>
+// was rejected; reinstate it before promoting it". Reads only. Errors: also ws.store.*.
+Status refuseRejectedCandidate(StoreReader& reader, const RevisionId& candidate);
 
 // MG-4263: what would be lost, for people: "it still holds changes that are not in main: track 3 (Bass) bars 4-6, 2 changes;
 // ...", or that it cannot be told. Pure.

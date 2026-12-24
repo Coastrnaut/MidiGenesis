@@ -4,6 +4,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/workspace/plan_bridge.h"
 
 // Startup recovery (MG-346). Contract: specs/346-mg-346-startup-recovery/contracts/startup-recovery.md.
 namespace mg::ws {
@@ -24,6 +25,15 @@ std::string_view recoveryActionName(RecoveryAction a) {
         case RecoveryAction::Export: return "export";
     }
     return "recover";
+}
+
+std::string_view draftAgeClassName(DraftAgeClass c) {
+    switch (c) {
+        case DraftAgeClass::Newer: return "newer";
+        case DraftAgeClass::Older: return "older";
+        case DraftAgeClass::Same: return "same";
+    }
+    return "same";
 }
 
 namespace {
@@ -65,6 +75,19 @@ Result<RecoveryScan> scanRecovery(WorkspaceService& service, std::string_view br
     auto cp = service.latestCheckpoint(branch);
     if (!cp.ok()) return cp.error();
     s.checkpoint = cp.value();
+    // MG-2454: the saved score's time apart from the draft's, and the draft items with the checkpoint they come from.
+    s.headTime = s.head.revision.createdAt;
+    if (s.checkpoint) {
+        const UtcTime at = s.checkpoint->record.createdAt;
+        const std::int64_t seconds = (at.ms - s.headTime.ms) / 1000;  // truncated toward zero
+        s.draftAge = DraftAge{seconds > 0 ? DraftAgeClass::Newer : seconds < 0 ? DraftAgeClass::Older : DraftAgeClass::Same, seconds, at};
+        if (s.checkpoint->draft)
+            if (auto bundle = DraftBundle::parse(*s.checkpoint->draft); bundle.ok())
+                for (const auto& [key, text] : bundle.value().all()) {
+                    if (s.restoredItems.size() == kRecoveryListLimit) break;
+                    s.restoredItems.push_back(RestoredItem{key, s.checkpoint->record.id, at});
+                }
+    }
 
     // Sessions and tasks (read-only loads through the MG-359 service).
     orch::SessionService sessions(service.store());

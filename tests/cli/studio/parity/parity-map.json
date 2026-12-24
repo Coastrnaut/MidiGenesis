@@ -1357,7 +1357,9 @@
         {
           "file": "src/cli/studio/studio_branch.cpp",
           "calls": [
-            "diffVersions("
+            "diffVersions(",
+            "resolveVersionRef(",
+            "barMatches("
           ]
         }
       ]
@@ -1844,6 +1846,17 @@
           "file": "src/cli/studio/studio_reproduce.cpp",
           "calls": [
             "ws::revisionProvenance("
+          ]
+        }
+      ]
+    },
+    "lab propose-fuzz": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/mcp/studio/studio_lab_propose_fuzz.cpp",
+          "calls": [
+            "session->run("
           ]
         }
       ]

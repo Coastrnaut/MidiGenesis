@@ -34,7 +34,7 @@ GUI split MG-1642-gui (studio window slot): showing the link, the label, the com
 **Project Type**: library (core) + studio command line + GUI split
 **Performance Goals**: `mergedVia` costs one ancestor walk per merge (merges are few); mergeBases linear in history
 **Constraints**: mg_core Qt-free; no writes; no network
-**Scale/Scope**: about 4-5 h in total, hence the split in the spec Assumptions (MG-1642 = AC-3, AC-5; MG-1642b = AC-1, AC-2)
+**Scale/Scope**: about 4-5 h in total, hence the split once proposed (withdrawn 2026-12-23: one id builds all) in the spec Assumptions (MG-1642 = AC-3, AC-5; MG-1642b = AC-1, AC-2)
 
 ## Constitution Check
 

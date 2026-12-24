@@ -10,22 +10,22 @@ Reruns: `^core\.workspace_history_search_standalone$|^core\.workspace_version_di
 build is missing (ac01); (d) the label ignores the restored event → both "Original" (ac02); (e) `mergeBases` returns
 only `nearestCommonAncestor` → 1 base on the criss-cross (ac03); (f) the incoming side's diff dropped → ac03; (g) the
 `to` side resolved to the branch head instead of the given id → ac05.
-**Split** (proposed in the spec): MG-1642 = T001, T005-T009 (AC-3, AC-5); MG-1642b = T002-T004 (AC-1, AC-2);
+**Split** (withdrawn 2026-12-23, reader aa4d: one id builds all; MG-1642b below means MG-1642, MG-1643b means MG-1643; was): MG-1642 = T001, T005-T009 (AC-3, AC-5); MG-1642b = T002-T004 (AC-1, AC-2);
 MG-1642-gui (studio window slot) for the display. **Song kinds**: workspace songs only.
 
 ## Phase 1: Setup
 
-- [ ] T001 Re-read `include/midigenesis/workspace/history_search.h` (`HistoryEntry`, `HistoryIndex::build/extend`),
+- [X] T001 (the code written from it builds, g7-build7.log) Re-read `include/midigenesis/workspace/history_search.h` (`HistoryEntry`, `HistoryIndex::build/extend`),
   `revision_graph.h` (`isAncestor`, `nearestCommonAncestor` :56), `version_diff.h` (`resolveVersionRef` :104,
   `diffVersions` :107), `src/workspace/restore.cpp` :222-238 (restored event payload) and
   `tests/cli/studio/branch/studio_branch_core_check.cpp` (in-process studio calls); no changes.
 
 ## Phase 2: User Story 1 - search names where a change came from (P1)
 
-- [ ] T002 [US1] In `include/midigenesis/workspace/history_search.h` add `struct MergeLink` and
+- [X] T002 [US1] (built, g7-build7.log; backlog.cap_0230.ac01 passed, g7-final-2.log) In `include/midigenesis/workspace/history_search.h` add `struct MergeLink` and
   `HistoryEntry::mergedVia` ("ascending sequence, empty for versions never merged"); in `src/workspace/history_search.cpp`
   fill it in `build` and recompute it for every indexed entry in `extend`, by the carry rule of research R1.
-- [ ] T003 [US1] Write `tests/core_standalone/change_source_check.cpp` (MemoryWorkspaceStore): main v1-v3; draft "B"
+- [X] T003 [US1] (backlog.cap_0230.ac01_search_names_change_source passed, g7-final-2.log) Write `tests/core_standalone/change_source_check.cpp` (MemoryWorkspaceStore): main v1-v3; draft "B"
   from v2 with bass change b1; merge B into main (M); search by instrument "Bass" → b1's entry has branch B and
   `mergedVia == {M on main}`; a direct main change has no link; merge main into an alternative then into main again →
   two links in order; archive B → B still named, marked archived;
@@ -37,7 +37,7 @@ MG-1642-gui (studio window slot) for the display. **Song kinds**: workspace song
 
 ## Phase 3: User Story 2 - restored copy labelled and comparable (P2)
 
-- [ ] T004 [US2] Create `include/midigenesis/workspace/song_origin.h` / `src/workspace/song_origin.cpp` with `SongLabel`,
+- [X] T004 [US2] (backlog.cap_0230.ac02_restored_copy_labelled passed offscreen, g7-final-2.log) Create `include/midigenesis/workspace/song_origin.h` / `src/workspace/song_origin.cpp` with `SongLabel`,
   `songLabel(StoreReader&)` and `compareHistories(...)` exactly as data-model.md (error `ws.compare.unrelated`); write
   `tests/workspace_qt/test_restored_copy_label.cpp` (real SQLite: create, back up, restore as new, 2 more edits on the
   original): labels "Original" vs "Restored copy of backup <id>, made <time>"; comparison lists every shared version once
@@ -50,12 +50,12 @@ MG-1642-gui (studio window slot) for the display. **Song kinds**: workspace song
 
 ## Phase 4: User Story 3 - merge reports every base (P1)
 
-- [ ] T005 [US3] Add `RevisionGraph::mergeBases(a, b)` to `include/midigenesis/workspace/revision_graph.h` and
+- [X] T005 [US3] (built, g7-build7.log; two bases found in backlog.cap_0230.ac03, g7-final-2.log) Add `RevisionGraph::mergeBases(a, b)` to `include/midigenesis/workspace/revision_graph.h` and
   `src/workspace/revision_graph.cpp` (research R2; "ascending sequence; empty when unrelated or a node is absent").
-- [ ] T006 [US3] Create `include/midigenesis/workspace/merge_bases.h` / `src/workspace/merge_bases.cpp` with `BaseChanges`,
+- [X] T006 [US3] (backlog.cap_0230.ac03_merge_reports_both_bases passed, g7-final-2.log) Create `include/midigenesis/workspace/merge_bases.h` / `src/workspace/merge_bases.cpp` with `BaseChanges`,
   `MergeBaseReport`, `mergeBaseReport(service, currentRef, incomingRef)` (per base `diffVersions(base, current)` and
   `diffVersions(base, incoming)`; no base → `ws.merge.unrelated`).
-- [ ] T007 [US3] Write `tests/core_standalone/merge_bases_check.cpp`: simple fork → 1 base equal to
+- [X] T007 [US3] (backlog.cap_0230.ac03_merge_reports_both_bases passed after the test gave each bar's note its own id, d2506a86e3; g7-final-2.log) Write `tests/core_standalone/merge_bases_check.cpp`: simple fork → 1 base equal to
   `nearestCommonAncestor`, both diffs non-empty; criss-cross (X and Y fork from v1, each merges the other's first change)
   → 2 bases ascending, each with both sides' non-empty diffs; two unrelated roots → `ws.merge.unrelated`; nothing
   written (history size unchanged). Register in `tests/workspace_alternatives.cmake` as
@@ -63,7 +63,7 @@ MG-1642-gui (studio window slot) for the display. **Song kinds**: workspace song
 
 ## Phase 5: User Story 4 - compare two chosen versions (P1)
 
-- [ ] T008 [US4] Write `tests/core_standalone/compare_by_id_check.cpp` (links `mg_studio_cli mg_core`, same in-process
+- [X] T008 [US4] (backlog.cap_0230.ac05_compare_two_versions_by_id passed with a well-formed unknown id, d2506a86e3; g7-final-2.log) Write `tests/core_standalone/compare_by_id_check.cpp` (links `mg_studio_cli mg_core`, same in-process
   pattern as `studio_branch_core_check.cpp`): 7 versions; `nameVersion(v5, "first chorus")`; `branches()` lists main;
   `diffVersions(v3id, v5id)` → `fromHash`/`toHash` equal v3's and v5's content hashes and differ from v7's; by name
   "first chorus" equals by id; `studio branch diff --from <v3> --to <v5> --json` reports the same hashes; an unknown id is
@@ -72,7 +72,7 @@ MG-1642-gui (studio window slot) for the display. **Song kinds**: workspace song
 
 ## Phase 6: Polish
 
-- [ ] T009 Re-configure, build `mg_core_tests` and `mg_qt_tests`, run the feature regex and the reruns; apply planted
+- [X] T009 (built, g7-build7.log; four feature tests passed, g7-final-2.log; core.workspace_history_search_standalone, core.workspace_version_diff_standalone, core.r6_studio_branch and test_workspace_restore passed, g7-regress.log; plants (a)-(g) each turned a test red, g7-plants.tsv; honesty list covers the programs; governance.interface_index passed, g7-gov.log) Re-configure, build `mg_core_tests` and `mg_qt_tests`, run the feature regex and the reruns; apply planted
   faults (a)-(g) one at a time and confirm each fails; add the honesty-reasons entries
   (`tests/r6/end_user_paths/honesty-reasons.json`) and run `^governance\.(interface_index|r6_test_honesty)$`.
 

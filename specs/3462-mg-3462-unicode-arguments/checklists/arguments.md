@@ -15,7 +15,7 @@
 ## Requirement Clarity
 
 - [x] CHK004 Is the planted folder name given exactly, with letters both inside and outside the Western code page? [Clarity, Spec §Key Entities, §Edge Cases]
-- [x] CHK005 Is "byte-identical for ASCII paths" tied to a stated comparison (the same export in an ASCII folder)? [Clarity, Spec §FR-004, §SC-003]
+- [ ] CHK005 Is "byte-identical for ASCII paths" tied to a stated comparison (the same export in an ASCII folder)? [Clarity, Spec §FR-004, §SC-003]
 
 ## Requirement Consistency
 

@@ -13,7 +13,7 @@ test fails.
 
 ## Phase 2: Polish
 
-- [ ] T004 Build after the gate; run the regexes; plant the fault once and record it caught
+- [X] T004 (built, g7-build7.log; mg4152.moved_note and backlog.r8_006.ac01 passed, g7-final-1.log; the pitch-only plant turned mg4152.moved_note red, g7-plants.tsv) Build after the gate; run the regexes; plant the fault once and record it caught
 
 ## Dependencies
 

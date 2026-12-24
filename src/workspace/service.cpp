@@ -576,7 +576,9 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
         return R::fail("ws.service.merge", "additional parents are only allowed for kind merge");
     }
     if (req.provider) {
-        if (req.kind != ChangeKind::AgentPatch && req.kind != ChangeKind::Approval)
+        // MG-2547: a merge that promotes a candidate keeps the candidate's label; every other merge still refuses one.
+        const bool promotion = req.kind == ChangeKind::Merge && req.decision && req.decision->kind == DecisionKind::Promote;
+        if (req.kind != ChangeKind::AgentPatch && req.kind != ChangeKind::Approval && !promotion)
             return R::fail("ws.service.provider", "provider details are recorded only for agent proposals and approvals");
         if (auto s = validateProviderRef(*req.provider); !s.ok()) return s.error();
     }
@@ -676,6 +678,10 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
         auto r = rd.revision(p);
         if (!r.ok()) return r.error();
         if (!r.value()) return R::fail("ws.service.merge", "merge parent " + p.str() + " does not exist");
+        // MG-2011: a promotion is refused when its candidate was rejected; read in this same save, so a rejection stored
+        // first always wins over a promotion staged before it.
+        if (req.decision && req.decision->kind == DecisionKind::Promote)
+            if (auto st = refuseRejectedCandidate(rd, p); !st.ok()) return st.error();
         parents.push_back(*r.value());
     }
     if (req.restoreTarget) {
@@ -1493,6 +1499,8 @@ Result<Snapshot> WorkspaceService::snapshotNamed(std::string_view name) {
 
 namespace mg::ws {
 // MG-388: candidate promotion to a named alternative (one transaction).
+// MG-2011: not guarded against rejected candidates on purpose: keeping one as a named alternative never changes main and
+// the passed MG-509 contract allows it (the rejection stays); only promotion into a branch is refused.
 Result<PromotionResult> WorkspaceService::promoteCandidate(const PromotionRequest& req, const Actor& caller) {
     using R = Result<PromotionResult>;
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");

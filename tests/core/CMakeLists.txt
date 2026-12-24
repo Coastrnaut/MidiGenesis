@@ -3216,3 +3216,27 @@ add_test(NAME backlog.cap_0417.ac01_guard_album_bible_one_repair_turn COMMAND mg
          "${CMAKE_CURRENT_BINARY_DIR}/backlog_cap_0417_ac01")
 set_tests_properties(backlog.cap_0417.ac01_guard_album_bible_one_repair_turn PROPERTIES
                      PASS_REGULAR_EXPRESSION "album_g147_check: OK bibleguard" TIMEOUT 600)
+# MG-1643 AC-4 (helper block mg1643-ac04): a region replacement reports each new note it drops for a same-pitch overlap
+# with a kept note (MG-159 fixture, Qt-free, every preset).
+mg_test_program(mg_core_tests replace_region_dropped_check "${PROJECT_SOURCE_DIR}/tests/core_standalone/replace_region_dropped_check.cpp")
+target_link_libraries(replace_region_dropped_check PRIVATE mg_core)
+mg_apply_flags(replace_region_dropped_check)
+add_test(NAME backlog.cap_0231.ac04_replace_region_reports_dropped COMMAND mg_core_tests replace_region_dropped_check "${MG_FIXTURE_DIR}")
+set_tests_properties(backlog.cap_0231.ac04_replace_region_reports_dropped PROPERTIES
+                     PASS_REGULAR_EXPRESSION "replace_region_dropped_check: OK" TIMEOUT 300)
+
+# MG-1789: studio branch diff --notes lists exactly the changed notes between two revisions and a note F1 per bar
+# (Qt-free; in-memory workspaces; specs/1789-*).
+mg_test_program(mg_core_tests revision_note_diff_check cli/studio/branch/revision_note_diff_check.cpp)
+target_link_libraries(revision_note_diff_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(revision_note_diff_check)
+add_test(NAME backlog.cap_0301.ac02_revision_note_diff_exact COMMAND mg_core_tests revision_note_diff_check)
+set_tests_properties(backlog.cap_0301.ac02_revision_note_diff_exact PROPERTIES PASS_REGULAR_EXPRESSION "revision_note_diff_check: OK" TIMEOUT 300)
+# MG-1642 AC-5 (helper block mg1642-ac05): name a version, list branches and compare two versions chosen by id or name;
+# the comparison reports exactly those two fingerprints (core and `studio branch diff`), unknown ids refused, no fallback.
+mg_test_program(mg_core_tests compare_by_id_check "${PROJECT_SOURCE_DIR}/tests/core_standalone/compare_by_id_check.cpp")
+target_link_libraries(compare_by_id_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(compare_by_id_check)
+add_test(NAME backlog.cap_0230.ac05_compare_two_versions_by_id COMMAND mg_core_tests compare_by_id_check)
+set_tests_properties(backlog.cap_0230.ac05_compare_two_versions_by_id PROPERTIES
+                     PASS_REGULAR_EXPRESSION "compare_by_id_check: OK" TIMEOUT 300)

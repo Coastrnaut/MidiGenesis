@@ -129,7 +129,7 @@ struct ChangeRequest {
     std::string scope;       // <= 2000 bytes
     std::vector<RevisionId> mergeParents;  // Merge only: additional parents, distinct, existing, <= 7
     std::optional<DecisionInput> decision;  // MG-338
-    std::optional<ProviderRef> provider;      // MG-378: agent_patch and approval only (ws.service.provider)
+    std::optional<ProviderRef> provider;      // MG-378: agent_patch and approval only (ws.service.provider); MG-2547: also a merge with a promote decision
     std::optional<RevisionId> restoreTarget;  // MG-378: restore kinds only; content must equal it (ws.service.restore)
     TransactionHook alsoInTransaction;        // MG-561: optional same-transaction writes (empty: unchanged behaviour)
     // MG-655 (R6-029): the notes the change says it touches (scope_check.h). Set: refused with ws.service.scope when
