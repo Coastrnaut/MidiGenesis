@@ -1232,8 +1232,9 @@ Every provider request also passes a
 raw-media check in the shared privacy layer. Embedded `data:` or `file:` URIs, long base64 runs, WAV/MIDI/MP3/Ogg/FLAC
 signatures and binary bytes are refused (`privacy.raw_media`) before anything is sent.
 
-**Response isolation (MG-489).** Everything a model returns is untrusted data. The outermost layer of every provider
-chain checks each response before any musical code sees it, and denies it with a typed, non-retryable failure:
+**Response isolation (MG-489).** Everything a model returns is untrusted data. A layer of every provider chain, just inside
+the two record layers (MG-4612), checks each response before any musical code sees it, and denies it with a typed,
+non-retryable failure. The records keep the denial (its code, usage, model and request id) but none of its words:
 
 | Code | When |
 |---|---|
