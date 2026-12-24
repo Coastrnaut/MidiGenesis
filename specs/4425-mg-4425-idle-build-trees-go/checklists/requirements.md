@@ -6,29 +6,29 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs)
-- [ ] Focused on user value and business needs
-- [ ] Written for non-technical stakeholders
+- [x] No implementation details (languages, frameworks, APIs) -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): The feature is a command for the lead; the names in :11 and :40 are the request's words and a file the person meets in the list. No function or script file in the requirements.
+- [x] Focused on user value and business needs -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): :12-13: a manual clean-up of the whole disk was needed; about 25 folders of 16 to 20 GB.
+- [x] Written for non-technical stakeholders -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): The reader is the lead; work folder, build tree and protected name are explained in :15-21, each story opens with a plain sentence.
 - [ ] All mandatory sections completed
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): the protected names inside a tree were ambiguous ("gate" would stay by the spec, the script removes it); repaired as CHK002; open for a second look
-- [ ] Success criteria are measurable
-- [ ] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined
-- [ ] Edge cases are identified
-- [ ] Scope is clearly bounded
-- [ ] Dependencies and assumptions identified
+- [x] No [NEEDS CLARIFICATION] markers remain -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): None; five questions answered.
+- [x] Requirements are testable and unambiguous -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): the protected names inside a tree were ambiguous ("gate" would stay by the spec, the script removes it); repaired as CHK002; open for a second look -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): FR-004 gives both ways with times and what "used" means, FR-005 the folder without a branch, FR-008 a token without a record, FR-010 the one name that counts inside a tree; US3-6 "an entry with a protected name" is settled by :20-21.
+- [x] Success criteria are measurable -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): :157-162: 100% of the planted cases, one planted case for each rule, list and removal agree.
+- [x] Success criteria are technology-agnostic (no implementation details) -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): Trees, files, one command.
+- [x] All acceptance scenarios are defined -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): FR-001/002: US1; FR-003: US2-1; FR-004/005: US1 1-4; FR-006 to FR-012: US3 1-8; FR-013: US2-3; FR-014: edge case :109.
+- [x] Edge cases are identified -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): :107-113, seven cases, with half-removed trees in US2-2.
+- [x] Scope is clearly bounded -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): FR-012 (no source, branch or work folder), :170-171.
+- [x] Dependencies and assumptions identified -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): :166-173, MG-4426, the build token (FR-008).
 - [x] Which public page names this behaviour, and does it change with this feature? -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): docs/guides/build.md:417-428 says it
 
 ## Feature Readiness
 
 - [ ] All functional requirements have clear acceptance criteria
-- [ ] User scenarios cover primary flows
+- [x] User scenarios cover primary flows -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): Read the list, delete, what always stays.
 - [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): after gate 2; governance.r6_agent_slot_builds not in gate 1's log
-- [ ] No implementation details leak into specification
+- [x] No implementation details leak into specification -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): As the first box; FR-001 to FR-015 speak of folders, trees, tokens.
 
 ## Notes
 

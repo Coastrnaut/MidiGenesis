@@ -17,13 +17,13 @@ Each item was judged on its own; the note names the section that meets it.
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (met: Met: no marker.)
-- [ ] Requirements are testable and unambiguous (open again: the text changed on 2026-12-23 after reader II; before: each FR names place, action and outcome.)
+- [x] Requirements are testable and unambiguous (open again: the text changed on 2026-12-23 after reader II; before: each FR names place, action and outcome.) -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): FR-003 gives the three cases of a file written from the song (adds and replaces, only adds, only removes) and counts controllers like notes; FR-002 says what stays of the parent; codes in the contract.
 - [x] Success criteria are measurable (met: Met: SC-001..003 are counts.)
 - [x] Success criteria are technology-agnostic (no implementation details) (met: Met: SC speak of places, records and bytes.)
 - [x] All acceptance scenarios are defined (met: Met: US1 and US2 have 3 Given/When/Then scenarios each.)
-- [ ] Edge cases are identified (open again: the text changed on 2026-12-23 after reader II; before: twelve edge cases (unchanged, grandchild, close, copy, one window, after a keep, a file from the song, another track, lock and guard, keyboard only).)
+- [x] Edge cases are identified (open again: the text changed on 2026-12-23 after reader II; before: twelve edge cases (unchanged, grandchild, close, copy, one window, after a keep, a file from the song, another track, lock and guard, keyboard only).) -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): spec.md:73-90, twelve cases, with controllers and chart text (:84), not JSON (:85) and a track outside the scope (:86).
 - [x] Scope is clearly bounded (met: Met: AC-3 out (MG-4186); slot 6's files called only.)
-- [ ] Dependencies and assumptions identified (open again: the text changed on 2026-12-23 after reader II; before: predecessor MG-3578, MG-4186, slot 6 ownership named.)
+- [x] Dependencies and assumptions identified (open again: the text changed on 2026-12-23 after reader II; before: predecessor MG-3578, MG-4186, slot 6 ownership named.) -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): MG-3578, MG-4186, MG-4050, MG-4133 are named; :133-138 say what changes in the store and the flow. Note beyond the open boxes: US1 and US2 have no "Why this priority", and US2 no Independent Test (:44-69), the point repaired in MG-4140 and MG-1053.
 
 ## Feature Readiness
 

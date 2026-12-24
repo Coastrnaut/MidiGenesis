@@ -9,7 +9,7 @@
 - [x] No implementation details (languages, frameworks, APIs)
 - [x] Focused on user value and business needs
 - [x] Written for non-technical stakeholders
-- [ ] All mandatory sections completed -> wrong, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): stories 2 to 6 had no "Why this priority"; one line added to each; open for a second look
+- [x] All mandatory sections completed -> wrong, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): stories 2 to 6 had no "Why this priority"; one line added to each; open for a second look -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): Six of six stories have "Why this priority" (spec.md:38, 59, 80, 101, 121, 140), each a reason of its own, beside test and scenarios; edge cases, requirements, criteria and assumptions are filled.
 
 ## Requirement Completeness
 

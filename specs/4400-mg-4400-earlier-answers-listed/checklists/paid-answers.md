@@ -21,7 +21,7 @@
 
 ## Requirement Consistency
 
-- [ ] CHK008 Do the rules agree with MG-4048 (store before the next request), MG-4131 (refused answers kept) and MG-1456 (recovered answers)? [Consistency, Spec §Assumptions] -> wrong, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): MG-4048 FR-004 and its edge case still said the opposite (listed only after reopening); the lead rules 4400 right: amendment 001 in specs/4048-*, named in the Assumptions here; open for a second look
+- [x] CHK008 Do the rules agree with MG-4048 (store before the next request), MG-4131 (refused answers kept) and MG-1456 (recovered answers)? [Consistency, Spec §Assumptions] -> wrong, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): MG-4048 FR-004 and its edge case still said the opposite (listed only after reopening); the lead rules 4400 right: amendment 001 in specs/4048-*, named in the Assumptions here; open for a second look -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): specs/4048-*/amendments/001.md names FR-004 and the edge case (4048 spec.md:95) that MG-4400 replaces and what stays; the assumption at spec.md:128 points there. No contradiction with MG-4131 (:76-77) or MG-1456 (:81, :83).
 - [x] CHK009 Does the rule that answers are listed only when the action ends agree with "at once"? [Consistency, Spec §Clarifications, FR-001] -> right, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): spec.md:23-25 and FR-001 "when the action ends"
 
 ## Acceptance Criteria Quality
