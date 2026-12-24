@@ -858,7 +858,10 @@ build.sccache_optin	same test, same sources, runs in test-release	yes
 build.shared_cache	same test, same sources, runs in test-release	yes
 build.song_index	same test, same sources, runs in test-release	yes
 build.tier_gate	same test, same sources, runs in test-release	yes
-build.tiers	same test, same sources, runs in test-release	yes
+build.tiers_labels	same test, same sources, runs in test-release	yes
+build.tiers_real	same test, same sources, runs in test-release	yes
+build.tiers_t1_t6	same test, same sources, runs in test-release	yes
+build.tiers_t7_t13	same test, same sources, runs in test-release	yes
 catalog.cli_reachability	same test, same sources, runs in test-release	yes
 catalog.discovery_lab	same test, same sources, runs in test-release	yes
 catalog.discovery_lab_negative	same test, same sources, runs in test-release	yes

@@ -1,7 +1,10 @@
 # MG-1014 (Round 8 F27-D / F26): test tier labels, refusals and the membership reconciliation
 # (specs/1014-mg-1014-test-tiers/contracts/tiers.md, build.tiers).
 #   cmake -DSOURCE=<repo> -DWORK=<dir> [-DMAKE_PROGRAM=<ninja>] [-DBUILD_DIR=<build under test> -DCONFIG=<cfg>]
-#         -P tiers_test.cmake
+#         [-DPART=labels|t1-t6|t7-t13|real] -P tiers_test.cmake
+# PART runs one part, so the parts run side by side as tests of their own (build.tiers_labels, build.tiers_t1_t6,
+# build.tiers_t7_t13, build.tiers_real), each with its own WORK: labels = clean + family, t1-t6 = T1..T6, t7-t13 =
+# T7..T13, real = the reconciliation of the real build (BUILD_DIR). Without PART every part runs, one after the other.
 # Planted projects (LANGUAGES NONE, so no compiler is needed) include ${SOURCE}/tests/tiers.cmake:
 #   clean  unlisted test -> tier_gate; governance./docs./build. names -> tier_gate + tier_fast; an existing label is
 #          kept; a CONDITIONAL entry for an absent test is skipped; the reconciliation passes (gate == all). The
@@ -25,6 +28,24 @@ foreach(v SOURCE WORK)
         message(FATAL_ERROR "tiers_test: ${v} is required")
     endif()
 endforeach()
+if(NOT PART)
+    set(PART all)
+endif()
+if(NOT PART MATCHES "^(all|labels|t1-t6|t7-t13|real)$")
+    message(FATAL_ERROR "tiers_test: PART must be labels, t1-t6, t7-t13 or real (got ${PART})")
+endif()
+# _tt_part(<part> <out var>): TRUE when this run holds <part>
+function(_tt_part part out_var)
+    if(PART STREQUAL "all" OR PART STREQUAL part)
+        set(${out_var} TRUE PARENT_SCOPE)
+    else()
+        set(${out_var} FALSE PARENT_SCOPE)
+    endif()
+endfunction()
+_tt_part(labels run_labels)
+_tt_part(t1-t6 run_t1_t6)
+_tt_part(t7-t13 run_t7_t13)
+_tt_part(real run_real)
 file(TO_CMAKE_PATH "${SOURCE}" SOURCE)
 file(TO_CMAKE_PATH "${WORK}" WORK)
 # MAKE_PROGRAM selects Ninja only when it is a ninja program: under a Visual Studio build CMAKE_MAKE_PROGRAM is
@@ -111,6 +132,7 @@ function(_tt_labels bdir out_var)
     set(${out_var} "${res}" PARENT_SCOPE)
 endfunction()
 
+if(run_labels)
 # clean planted project
 _tt_project(clean "add_test(NAME core.plain COMMAND \${CMAKE_COMMAND} -E true)
 add_test(NAME governance.qt_free_core COMMAND \${CMAKE_COMMAND} -E true)
@@ -171,6 +193,7 @@ else()
         message("tiers_test: family labels ok (prefix family to extended, entry wins, others in tier_gate)")
     endif()
 endif()
+endif()  # run_labels
 
 # configure refusals: label @@ body @@ text that must appear
 set(cases
@@ -194,6 +217,14 @@ foreach(c IN LISTS cases)
     math(EXPR s2 "${p2} + 2")
     string(SUBSTRING "${rest}" ${s2} -1 want)
     string(REPLACE "\\n" "\n" body "${body}")
+    if(label MATCHES "^T[1-6]$")
+        set(_in ${run_t1_t6})
+    else()
+        set(_in ${run_t7_t13})
+    endif()
+    if(NOT _in)
+        continue()
+    endif()
     _tt_project(${label} "${body}")
     if(tt_rc EQUAL 0)
         _tt_fail("${label}: configure accepted the planted entry")
@@ -204,6 +235,7 @@ foreach(c IN LISTS cases)
     endif()
 endforeach()
 
+if(run_t7_t13)
 # T7 paid command refused by the reconciliation
 _tt_project(T7 "add_test(NAME cli.spend COMMAND \${CMAKE_COMMAND} -E echo real_validation)")
 if(NOT tt_rc EQUAL 0)
@@ -241,9 +273,12 @@ foreach(_t8 "T8;mg_real_run.exe" "T9;mg_real_run")
         endif()
     endif()
 endforeach()
+endif()  # run_t7_t13
 
 # the real build
-if(BUILD_DIR AND NOT EXISTS "${BUILD_DIR}/CTestTestfile.cmake")
+if(NOT run_real)
+    # another part runs it
+elseif(BUILD_DIR AND NOT EXISTS "${BUILD_DIR}/CTestTestfile.cmake")
     _tt_fail("BUILD_DIR ${BUILD_DIR} has no CTestTestfile.cmake")
 elseif(BUILD_DIR)
     set(cfg_arg "")
