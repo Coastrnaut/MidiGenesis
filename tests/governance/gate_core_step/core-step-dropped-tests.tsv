@@ -140,6 +140,7 @@ backlog.cap_0010.ac01_whole_song_zoom_hits	same test, same sources, runs in test
 backlog.cap_0010.ac02_stress_scene_p95	same test, same sources, runs in test-release	yes
 backlog.cap_0010.ac03_forced_raster_click_identity	same test, same sources, runs in test-release	yes
 backlog.cap_0011.ac01_revise_failed_proposal_no_dispatch	same test, same sources, runs in test-release	yes
+backlog.cap_0013.ac01_length_stop_retry_on_click	same test, same sources, runs in test-release	yes
 backlog.cap_0014.ac02_wrong_value_zero_calls	same test, same sources, runs in test-release	yes
 backlog.cap_0014.ac03_statuses_apart	same test, same sources, runs in test-release	yes
 backlog.cap_0033.ac01_price_dry_run_role_call_real_limit	same test, same sources, runs in test-release	yes

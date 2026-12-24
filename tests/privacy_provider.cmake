@@ -312,3 +312,11 @@ target_link_libraries(critic_schema_limit_check PRIVATE mg_core)
 mg_apply_flags(critic_schema_limit_check)
 add_test(NAME backlog.cap_0063.ac01_keep_critic_schema_within_provider_l COMMAND mg_core_tests critic_schema_limit_check)
 set_tests_properties(backlog.cap_0063.ac01_keep_critic_schema_within_provider_l PROPERTIES PASS_REGULAR_EXPRESSION "critic_schema_limit_check: OK" TIMEOUT 300)
+# MG-1299 (CAP-0013): a length stop with no answer is stored failed with its reason and stop facts; Retry sends it again
+# only on the person's click (zero sends between, one after); the planted delayed automatic retry is detected
+# (specs/1299-mg-1299-privacy-provider-proposal-review-musician-present). Counting scripted mock, scripted clock, 0 USD.
+mg_test_program(mg_core_tests length_stop_retry_check core_standalone/length_stop_retry_check.cpp)
+target_link_libraries(length_stop_retry_check PRIVATE mg_core)
+mg_apply_flags(length_stop_retry_check)
+add_test(NAME backlog.cap_0013.ac01_length_stop_retry_on_click COMMAND mg_core_tests length_stop_retry_check)
+set_tests_properties(backlog.cap_0013.ac01_length_stop_retry_on_click PROPERTIES PASS_REGULAR_EXPRESSION "length_stop_retry_check: OK" TIMEOUT 300)
