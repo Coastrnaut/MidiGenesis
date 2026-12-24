@@ -85,6 +85,10 @@ reference: global value under 0.35, summary "local_under_global" with maximum ru
 
 ### User Story 2 - Disjoint and contiguous matches read differently (Priority: P1)
 
+A musician reads at once whether a song shares many short passages with a reference or one long one.
+
+**Why this priority**: the two mean different things and look alike in the total.
+
 **Independent Test**: references R1 and R2 have 320 quarter notes each. R1 holds eight 8-note passages, pairwise
 different in pitch, each followed by 4 unrelated notes; the song holds the same eight passages in the same order,
 each followed by 4 other unrelated notes, so each passage matches only its own place. R2 holds one 64-note passage
@@ -143,8 +147,8 @@ gives R1 and R2 the same (maximum run, places); the test asserts they differ, so
 
 ### Key Entities
 
-- **Local summary**: source, global value, threshold, threshold status, status, maximum run, places, total, dropped,
-  statement.
+- **Local summary**: source, global value, threshold, threshold status, status, maximum run, places, total, places listed,
+  dropped, statement.
 
 ## Success Criteria *(mandatory)*
 
@@ -155,6 +159,7 @@ gives R1 and R2 the same (maximum run, places); the test asserts they differ, so
 - **SC-006**: `studio screen --mode combined` on files gives the summary on the person's way, and a passage with one
   changed note says so in its line.
 - **SC-004**: Existing screen goldens of the modes `top` and `all_voice` are byte-identical.
+- **SC-007**: The description of the command's output and docs/cli/README.md (studio screen) name --mode combined and the summary (FR-008).
 
 ## Assumptions
 
