@@ -3,7 +3,8 @@
 // (tests/r6/mgl_parity/corpus), every `mgl` block of docs/mgl/grammar.md and tests/resources/generated/reference/mgl/model-reference.md that starts with
 // `MGL 1`, examples/morning_canon.mgl and one generated oversize source. For every source the transport can carry,
 // MCP ok equals (CLI exit == 0) and the sorted formatDiagnostic strings built from the MCP diagnostics (severity, code,
-// message, path, line, column, hint) equal the sorted CLI diagnostic lines. Empty and oversize sources are refused by
+// message, path, line, column, hint) equal the sorted CLI diagnostic lines, which also quote the source text (MG-2238; the
+// tools' answers have no quote, so the check puts it in from the same source). Empty and oversize sources are refused by
 // MCP, invalid-UTF-8 sources are refused or answered ok:false (never ok:true); the CLI exits non-zero on empty and invalid-UTF-8 files. Offline: no network, no provider.
 //
 // Usage: mg_core_tests r6_mcp_validate_parity CLI CORPUS_DIR REPO_ROOT WORK_DIR MCP_EXE [WS_MCP_EXE WS_EXE]
@@ -145,7 +146,7 @@ mg::mgl::Severity severityOf(const std::string& s) {
     return mg::mgl::Severity::Error;
 }
 
-std::vector<std::string> mcpDiags(const Json& structured) {
+std::vector<std::string> mcpDiags(const Json& structured, const std::string& source) {
     std::vector<std::string> out;
     for (const auto& d : structured["diagnostics"].isArray() ? structured["diagnostics"].asArray() : mg::JsonArray{}) {
         mg::mgl::Diagnostic x;
@@ -156,7 +157,11 @@ std::vector<std::string> mcpDiags(const Json& structured) {
         x.location.line = static_cast<int>(d["line"].asInt());
         x.location.column = static_cast<int>(d["column"].asInt());
         x.hint = d["hint"].asString();
-        out.push_back(mg::mgl::formatDiagnostic(x));
+        std::string line = mg::mgl::formatDiagnostic(x);
+        const std::string at = x.location.known() ? std::to_string(x.location.line) + ":" + std::to_string(x.location.column) : mg::mgl::sanitizeText(x.path);
+        if (const std::string q = mg::mgl::diagnosticQuote(x, source); !q.empty() && !at.empty() && line.rfind(at + ": ", 0) == 0)
+            line.insert(at.size(), " \"" + q + "\"");
+        out.push_back(std::move(line));
     }
     return out;
 }
@@ -316,7 +321,7 @@ MG_TEST_MAIN_ARGS(r6_mcp_validate_parity, int argc, char** argv) {
             const Json& sc = result["structuredContent"];
             const bool ok = sc["ok"].asBool(false);
             if (ok != (c.exit == 0)) fail(where + ": MCP ok=" + (ok ? "true" : "false") + " but CLI exit " + std::to_string(c.exit));
-            auto m = mcpDiags(sc);
+            auto m = mcpDiags(sc, s.bytes);
             auto k = c.diags;
             std::sort(m.begin(), m.end());
             std::sort(k.begin(), k.end());
