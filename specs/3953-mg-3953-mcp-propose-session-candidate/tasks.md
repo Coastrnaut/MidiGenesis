@@ -43,7 +43,7 @@
 ## Phase 7: Finish
 
 - [x] T013 Describe the chain in docs/mcp/README.md and docs/cli/README.md
-- [ ] T014 Build the touched targets, write the row of tests/test-audit.tsv and the generated references from the build, run the tests of quickstart.md, and walk the chain once with the built song server on a temporary workspace (written as the case refinedSongById of tests/mcp/ws_stdio_flow_test.cpp)
+- [X] T014 Build the touched targets, write the row of tests/test-audit.tsv and the generated references from the build, run the tests of quickstart.md, and walk the chain once with the built song server on a temporary workspace (written as the case refinedSongById of tests/mcp/ws_stdio_flow_test.cpp) **Result**: gate 1 on 336579c95f, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T204027Z/test-release.log: mcp.propose_candidate #4277, core.mcp_song_workspace_standalone #4276, mcp.ws_stdio_flow #726 (case refinedSongById), test_mcp_role_tools #1123, test_mcp_workspace #1125, cli.r6_toolsafety_audit #3289, governance.interface_index #724 passed (reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv))
 
 ## Dependencies
 
