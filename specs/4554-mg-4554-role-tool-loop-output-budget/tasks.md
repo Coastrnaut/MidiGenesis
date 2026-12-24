@@ -22,7 +22,7 @@
 ## Phase 4: Polish
 
 - [X] T006a [P] docs/guides/ai-composer.md "Budgets" (:964-968): the sentence of spec FR-008; new CI docs test `docs.mg_4554_budget_text`
-- [ ] T007 Run `core.role_tool_use`, `backlog.mg_4554.ac01`, the toolloop tests (tests/ai/toolloop_truncated_code_check.cpp) and the orchestration and composer suites of the touched folders
+- [X] T007 Run `core.role_tool_use`, `backlog.mg_4554.ac01`, the toolloop tests (tests/ai/toolloop_truncated_code_check.cpp) and the orchestration and composer suites of the touched folders
 
 ## Dependencies
 

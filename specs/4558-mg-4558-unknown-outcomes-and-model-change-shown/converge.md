@@ -1,6 +1,6 @@
 # MG-4558 converge record (first look by the builder, 2026-12-24)
 
-Commit: feat/t1-parts-m (see the last line for the exact commit). Build: slot-6, windows-msvc-ninja Release, target
+Commit: feat/t1-parts-m, code at 041dc6fa9d (tests: test-5.log; product run at 0bf579c036: product-1.log, 4658 of 4659 passed, the failure governance.interface_index is "studio keys import", not in this change). Build: slot-6, windows-msvc-ninja Release, target
 mg_studio_tests. Outcome: PART (US1 and the composer half of US2 built and tested; the workbench line and three test cases are
 open, below). The converge that counts is the outside one the lead names, on the commit after the final merge of main.
 

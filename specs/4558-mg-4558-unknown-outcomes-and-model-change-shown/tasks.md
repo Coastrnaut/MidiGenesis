@@ -22,7 +22,7 @@
 ## Phase 4: Polish
 
 - [X] T008 [P] docs/guides/ai-composer.md opening paragraph (:10-14): the sentence of spec FR-008; new CI docs test `docs.mg_4558_ai_guide_text` (promise text, A8)
-- [ ] T009 Run `backlog.mg_4558.*`, the existing indicator, composer session, revision panel and core connection-status and role-model-change tests (unchanged texts with 0 and no change, FR-006)
+- [X] T009 Run `backlog.mg_4558.*`, the existing indicator, composer session, revision panel and core connection-status and role-model-change tests (unchanged texts with 0 and no change, FR-006)
 
 ## Dependencies
 
