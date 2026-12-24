@@ -106,8 +106,11 @@ if(MODE STREQUAL "marked")
     if(NOT _rc EQUAL 0 OR NOT _loops EQUAL 1 OR NOT _marked STREQUAL "0")
         fail("written out with trace: exit ${_rc}, ${_loops} looping findings, marked '${_marked}'")
     endif()
-    # Refusals.
-    foreach(_case "marked;--trace;${WORK}/marked.json" "marked;--all;--trace;${WORK}/written.json" "marked;--all;--trace;${WORK}/marked.mgchart")
+    # Refusals. The trace of another file: the same line a step higher (the written-out file has the same bytes as the
+    # marked one now that the lane keeps the written grid).
+    lead_pat(_p leadO 1)
+    export(other "${_head}${_p}SECTION \"A\" bars=8\n1-8 leadO\n1-8 bassW\nEND OF SONG\n")
+    foreach(_case "marked;--trace;${WORK}/marked.json" "marked;--all;--trace;${WORK}/other.json" "marked;--all;--trace;${WORK}/marked.mgchart")
         list(POP_FRONT _case _name)
         analyze(_r _rc ${_name} ${_case})
         string(JSON _code ERROR_VARIABLE _e GET "${_r}" error code)
