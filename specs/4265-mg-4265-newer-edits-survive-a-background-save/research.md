@@ -114,3 +114,9 @@ regex `mg4265|workspace_autosave|fault_autosave|studio_autosave`; logs in spec-h
 | P26 | arrivedRestStaysKept | yes |
 
 The clean code passes the same regex (C:/GIT/MidiGenesis-tmp/group-logs/g2/test-3.log); the slot was clean after each run.
+
+T014 run (2026-12-24, group 2, slot-2b at 9f94360627, main d253c9639f merged): `ctest --preset agent-ninja-product`
+4648 of 4659 passed (C:/GIT/MidiGenesis-tmp/group-logs/g2/test-product.log); the 348 tests matching the touched-folder
+regex all passed. The 11 others are outside this feature: programs this slot didn't build (7, and governance.r6_test_honesty
+for the same reason), governance.interface_index (stale on main), governance.r7_skills_executables and
+backlog.cap_0272.ac03 (python and mg_evidence_poll not started in this slot).

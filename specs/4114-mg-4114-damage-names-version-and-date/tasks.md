@@ -57,7 +57,7 @@ MVP is US1 on the command line (T001-T005, T008); then the studio command, the w
 
 ## Phase 9: After the merge with MG-4036 (2026-12-23)
 
-- [ ] T019 src/cli_ws/mcp_main.cpp: both refusals of the server because of a version that cannot be read (at the start and before a request) end with the damaged version in the words of FR-001; backlog.mg_4114.ac01_mcp checks the refusal at the start without --send-rights-confirmed (exit 2, nothing on the output), ac01_mcp_confirmed song.read with it, ws_mcp_send_rights_live case E the later refusal (written, one-file checks only; open until the build has run them)
+- [X] T019 (2026-12-24, group 2: mcp_main.cpp:288-307; backlog.mg_4114.ac01_mcp, ac01_mcp_confirmed and cli.ws_mcp_send_rights_live passed, group-logs/g2/test-final.log; plant g2-server-hash-only red in ac01_mcp only, converge.md) src/cli_ws/mcp_main.cpp: both refusals of the server because of a version that cannot be read (at the start and before a request) end with the damaged version in the words of FR-001; backlog.mg_4114.ac01_mcp checks the refusal at the start without --send-rights-confirmed (exit 2, nothing on the output), ac01_mcp_confirmed song.read with it, ws_mcp_send_rights_live case E the later refusal (written, one-file checks only; open until the build has run them)
 
 Note (2026-12-23, group 2): T018 read against the spec: FR-001, SC-001 and Assumptions already say "opening a song only" and
 name MG-4386; "its whole version record" and the MCP place (`midigenesis_ws_mcp --workspace DIR`) are in spec, plan,

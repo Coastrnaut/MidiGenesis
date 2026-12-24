@@ -35,7 +35,7 @@
 
 ## Phase 3: Polish
 
-- [ ] T004 Re-run the configure preset (CMake file changed); run the CTest regex and the area regex through the test token
+- [X] T004 (2026-12-24, group 2, slot-2b at 9f94360627: the regex and the area regex passed, group-logs/g2/test-final.log; agent-ninja-product 4648 of 4659 passed, test-product.log: the 11 others are 7 tests whose programs this slot didn't build, governance.interface_index (stale on main, renewed in the last commit), governance.r6_test_honesty (the same unbuilt programs), governance.r7_skills_executables and backlog.cap_0272.ac03 (python and mg_evidence_poll not found in this slot); none touches this feature's files; plants red, converge.md) Re-run the configure preset (CMake file changed); run the CTest regex and the area regex through the test token
   and `ctest --preset agent-ninja-product` (tests/ changed); apply each planted fault, confirm failure, revert
 - [X] T005 Report: already implemented on main via MG-878 (src/cli_ws/ws_cli.cpp:636-648, test cli.r6_compose_empty_folder) (2026-12-24: reported to the lead; the lines are now ws_cli.cpp:831-839, see converge.md)
 
