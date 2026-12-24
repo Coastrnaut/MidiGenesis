@@ -2,9 +2,9 @@
 
 Groups R126 and R133, 2026-12-23. Paper: `docs/lab/paper/technical-report.md`. Table: `technical-report-number-lineage.tsv`, one row per number and place.
 
-**Answer.** The table has 2,510 rows. 2,506 numbers agree with their source at the precision printed and 4 do not (below). The check ends
+**Answer.** The table has 2,510 rows. All agree with their source at the precision printed, after four were corrected (below). The check ends
 with "failures 0". 434 rows read a page, an audit file or a ledger entry: they show that the text was copied correctly, not that the
-source is right. The others read result data, code or a file made from them. The paper was not changed.
+source is right. The others read result data, code or a file made from them.
 
 **Second pass (group R133).** 256 rows are new: result numbers that had none, method settings, the acceptance table of MG-621 and the merged
 baseline. 63 old rows of the merged baseline have another source now. They had been compared with an older copy of the same text, which

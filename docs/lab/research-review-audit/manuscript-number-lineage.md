@@ -4,8 +4,8 @@
 (Sections 7.1 and 7.2) of `docs/lab/paper/manuscript.md` has a row that reads it again from a source. No number of the paper differs
 from its source today. Four places differed at first; they were corrected on 2026-12-23 (below).
 
-The table is `manuscript-number-lineage.tsv`: one row for each number and place, 1,877 rows, in the form of `rp289-number-lineage.tsv`.
-1,593 match and 284 were only compared with a report. Checked on the paper of commit `91d5fca1da`.
+The table is `manuscript-number-lineage.tsv`: one row for each number and place, 1,873 rows, in the form of `rp289-number-lineage.tsv`.
+1,589 match and 284 were only compared with a report. Checked on the paper of commit `91d5fca1da`.
 
     python -I docs/lab/paper/tools/number_lineage.py --paper docs/lab/paper/manuscript.md --table docs/lab/research-review-audit/manuscript-number-lineage.tsv
 
