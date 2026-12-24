@@ -23,21 +23,21 @@
 ## Requirement Consistency
 
 - [x] CHK009 Do the rule for the normal close and the story of the failed save say the same? [Consistency, Spec §US1, FR-005] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:59-60 and 173-174 both say: not normal after a failed save, although the edit is kept.
-- [ ] CHK010 Do the borders to MG-4259, MG-4355 and MG-4356 leave no overlap and no gap? [Consistency, Spec §Assumptions]
+- [ ] CHK010 Do the borders to MG-4259, MG-4355 and MG-4356 leave no overlap and no gap? [Consistency, Spec §Assumptions] -> undecidable, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): the borders are stated (spec.md:223-228), but MG-4259, MG-4355 and MG-4356 have no spec folder here, so the other side cannot be checked
 - [x] CHK011 Is the read-only case the same in the story, the edge cases and the requirements? [Consistency, Spec §US4, FR-011] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:123-124, 153-154 and 186 agree (no offer, no change, no deletion).
 
 ## Scenario and Edge Case Coverage
 
 - [x] CHK012 Is it stated what happens to a newer version of the song when edits are put back? [Coverage, Spec §FR-009] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:181-183: a new branch from the old version; no stored version is changed.
 - [x] CHK013 Are a damaged kept edit, a kept edit of another song and several kept edits covered? [Edge Case, Spec §Edge Cases] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:148-150.
-- [ ] CHK014 Is the end between "stored" and "kept edit removed" covered? [Edge Case, Spec §Edge Cases]
+- [ ] CHK014 Is the end between "stored" and "kept edit removed" covered? [Edge Case, Spec §Edge Cases] -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): after "Put them back" on a new branch the edge case did not hold (document.cpp:1939-1945 compares the edit's own branch only); the case is now named: offered once more, nothing lost (lead 2026-12-23); open for a second look
 - [x] CHK015 Is it stated for every way of opening a song whether the offer comes? [Coverage, Spec §FR-006, US4] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:175-177 (every opening that can write), 186 (read-only: none), 154 (damaged: none), 155 (classic project: none).
 - [x] CHK016 Is it stated what a window that asks no questions does? [Coverage, Spec §FR-006] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:176-177: names them in the status bar and leaves them.
 
 ## Acceptance Criteria Quality
 
 - [x] CHK017 Can each success criterion be counted, and does each ledger acceptance have at least one? [Measurability, Spec §SC-001 to SC-007] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): SC-001 to SC-007 are counts; AC-1 has SC-001 and SC-003, AC-2 SC-002, SC-004 and SC-006, AC-3 SC-005 (spec.md:210-217).
-- [ ] CHK018 Is each planted fault tied to one requirement? [Measurability, Spec §SC-007]
+- [ ] CHK018 Is each planted fault tied to one requirement? [Measurability, Spec §SC-007] -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): the planted faults were tied to tests only; quickstart.md's table now has a column "Rule"; open for a second look
 
 ## Non-Functional Requirements
 

@@ -14,19 +14,19 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): No such marker in spec.md.
-- [ ] Requirements are testable and unambiguous
+- [ ] Requirements are testable and unambiguous -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-010 did not say whose kept edit Undo and "Close anyway" delete; now only this session's (lead 2026-12-23); open for a second look
 - [x] Success criteria are measurable -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:210-219 are counts and one time.
 - [x] Success criteria are technology-agnostic (no implementation details) -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:210-219 speaks of edits, versions, offers and files only.
-- [ ] All acceptance scenarios are defined
-- [ ] Edge cases are identified
+- [ ] All acceptance scenarios are defined -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): US3 scenario 6 had no When, and FR-007 and FR-006's quiet window had none; scenario 6 given a When, US1 scenario 4 names "Recover song", US4 scenario 3 added; open for a second look
+- [ ] Edge cases are identified -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): the end after "Put them back" on a new branch was missing; added as CHK014; open for a second look
 - [x] Scope is clearly bounded -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:221-235 (borders to three features, archive, command line) and 155 (classic projects).
 - [x] Dependencies and assumptions identified -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:221-235.
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
+- [ ] All functional requirements have clear acceptance criteria -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-007 had no scenario or criterion; US1 scenario 4 now names it; open for a second look
 - [x] User scenarios cover primary flows -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): End of session, crash, decision, every door and the normal close (spec.md:41-139).
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): after gate 2; no mg4370 test in gate 1's log (converge.md:33-39)
 - [x] No implementation details leak into specification -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): Only file, page and button names (spec.md:161-190).
 
 ## Notes
