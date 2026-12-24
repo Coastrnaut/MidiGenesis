@@ -114,7 +114,11 @@ int planted() {
     StrategyResponse c = flatR.value();  // (3) one setting line dropped
     c.lines.erase(c.lines.begin());
     if (!validateStrategyResponse(c, reg).ok()) ++rejected;
-    CHECK(rejected == 3);
+    StrategyResponse d = flatR.value();  // (4) one invented setting line added after the measured ones
+    d.lines.push_back(d.lines.back());
+    d.lines.back().name = "invented";
+    if (!validateStrategyResponse(d, reg).ok()) ++rejected;
+    CHECK(rejected == 4);
     std::printf("strategy_response_check: OK planted (%d rejected)\n", rejected);
     return 0;
 }
