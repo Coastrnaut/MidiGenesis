@@ -151,3 +151,10 @@ target_link_libraries(album_cues_check PRIVATE mg_core)
 mg_apply_flags(album_cues_check)
 add_test(NAME core.album_cues COMMAND mg_core_tests album_cues_check)
 set_tests_properties(core.album_cues PROPERTIES PASS_REGULAR_EXPRESSION "album_cues_check: OK" TIMEOUT 300)
+# MG-1615 (CAP-0224 AC-1): six long Unicode titles give valid song folders, created and found in a scratch folder, and
+# every song keeps its full title. Runs on Windows, Linux and macOS CI.
+mg_test_program(mg_core_tests unicode_title_folder_check core_standalone/unicode_title_folder_check.cpp)
+target_link_libraries(unicode_title_folder_check PRIVATE mg_core)
+mg_apply_flags(unicode_title_folder_check)
+add_test(NAME backlog.cap_0224.ac01_unicode_title_valid_folder COMMAND mg_core_tests unicode_title_folder_check)
+set_tests_properties(backlog.cap_0224.ac01_unicode_title_valid_folder PROPERTIES PASS_REGULAR_EXPRESSION "unicode_title_folder_check: OK" TIMEOUT 300)
