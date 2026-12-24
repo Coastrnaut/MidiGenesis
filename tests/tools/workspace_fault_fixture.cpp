@@ -7,11 +7,14 @@
 //   baseline/  setup only (the "before" state)
 //   clean/     setup + approval with an observing hook (the "after" state; records the statement list)
 //   k<N>-before/, k<N>-after/  setup + approval with statement N failing before / after it executed (test hook)
+// With MG_FAULT_COLD=1 every run has a process of its own, so each approval reads the private marks from the stored songs
+// (MG-4303); without it one uncounted approval comes first and every run knows them already.
 // Prints one JSON line: statements, sql[], baseline, clean, runs[{k, phase, path, ok, error}]. Offline; test-time only.
 #include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QProcess>
 
 #include <cstdio>
 #include <optional>
@@ -136,6 +139,39 @@ std::string freshDir(const QString& root, const QString& name) {
     return path.toUtf8().toStdString();
 }
 
+// One approval with statement k failing before or after it ran.
+mg::Result<mg::Json> faultRun(const QString& root, int k, StatementPhase phase) {
+    const bool before = phase == StatementPhase::Before;
+    Deterministic det;
+    const std::string path = freshDir(root, QStringLiteral("k%1-%2").arg(k).arg(before ? QStringLiteral("before") : QStringLiteral("after")));
+    auto p = prepare(path, det);
+    if (!p.ok()) return p.error();
+    p->store->setStatementHookForTest([k, phase](const StatementInfo& s) -> std::optional<mg::Error> {
+        if (s.index == k && s.phase == phase) return mg::Error{"ws.store.io", "simulated I/O fault (MG-338 fault matrix)"};
+        return std::nullopt;
+    });
+    auto r = approve(p.value());
+    p->store->setStatementHookForTest({});
+    mg::Json run = mg::Json::object();
+    run["k"] = k;
+    run["phase"] = before ? "before" : "after";
+    run["path"] = path;
+    run["ok"] = r.ok();
+    run["error"] = r.ok() ? std::string() : r.error().code;
+    return run;
+}
+
+// The same run in a process of its own.
+mg::Result<mg::Json> coldRun(const QString& root, int k, StatementPhase phase) {
+    QProcess child;
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.insert(QStringLiteral("MG_FAULT_ONE"), QString::number(phase == StatementPhase::Before ? k : -k));
+    child.setProcessEnvironment(env);
+    child.start(QCoreApplication::applicationFilePath(), {QStringLiteral("workspace_fault_fixture"), root});
+    if (!child.waitForFinished(60000) || child.exitCode() != 0) return mg::Error{"fixture.child", child.readAllStandardError().toStdString()};
+    return mg::Json::parse(child.readAllStandardOutput().toStdString());
+}
+
 int fail(const mg::Error& e) {
     std::fprintf(stderr, "workspace_fault_fixture: %s: %s\n", e.code.c_str(), e.message.c_str());
     return 1;
@@ -151,6 +187,13 @@ MG_TEST_MAIN_ARGS(workspace_fault_fixture, int argc, char** argv) {
     }
     const QString root = QString::fromLocal8Bit(argv[1]);
     QDir().mkpath(root);
+    if (const int one = qEnvironmentVariableIntValue("MG_FAULT_ONE"); one != 0) {
+        auto run = faultRun(root, one < 0 ? -one : one, one < 0 ? StatementPhase::After : StatementPhase::Before);
+        if (!run.ok()) return fail(run.error());
+        std::printf("%s\n", run->dump().c_str());
+        return 0;
+    }
+    const bool cold = qEnvironmentVariableIntValue("MG_FAULT_COLD") == 1;
     mg::Json out = mg::Json::object();
 
     {  // baseline: the state before the approval
@@ -160,8 +203,8 @@ MG_TEST_MAIN_ARGS(workspace_fault_fixture, int argc, char** argv) {
         if (!p.ok()) return fail(p.error());
         out["baseline"] = path;
     }
-    {  // a first approval, not counted: the process then knows the private marks of these scores and reads them only once (MG-4303),
-       // so every following run has the same statements
+    if (!cold) {  // a first approval, not counted: the process then knows the private marks of these scores and reads them only
+                  // once (MG-4303), so every following run has the same statements
         Deterministic det;
         auto p = prepare(freshDir(root, QStringLiteral("first")), det);
         if (!p.ok()) return fail(p.error());
@@ -189,25 +232,9 @@ MG_TEST_MAIN_ARGS(workspace_fault_fixture, int argc, char** argv) {
     mg::Json runs = mg::Json::array();
     for (int k = 1; k <= static_cast<int>(sql.size()); ++k) {
         for (StatementPhase phase : {StatementPhase::Before, StatementPhase::After}) {
-            const bool before = phase == StatementPhase::Before;
-            Deterministic det;
-            const QString name = QStringLiteral("k%1-%2").arg(k).arg(before ? QStringLiteral("before") : QStringLiteral("after"));
-            const std::string path = freshDir(root, name);
-            auto p = prepare(path, det);
-            if (!p.ok()) return fail(p.error());
-            p->store->setStatementHookForTest([k, phase](const StatementInfo& s) -> std::optional<mg::Error> {
-                if (s.index == k && s.phase == phase) return mg::Error{"ws.store.io", "simulated I/O fault (MG-338 fault matrix)"};
-                return std::nullopt;
-            });
-            auto r = approve(p.value());
-            p->store->setStatementHookForTest({});
-            mg::Json run = mg::Json::object();
-            run["k"] = k;
-            run["phase"] = before ? "before" : "after";
-            run["path"] = path;
-            run["ok"] = r.ok();
-            run["error"] = r.ok() ? std::string() : r.error().code;
-            runs.push(std::move(run));
+            auto run = cold ? coldRun(root, k, phase) : faultRun(root, k, phase);
+            if (!run.ok()) return fail(run.error());
+            runs.push(std::move(run).take());
         }
     }
     out["runs"] = std::move(runs);
