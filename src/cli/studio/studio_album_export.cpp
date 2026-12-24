@@ -1606,8 +1606,12 @@ void addAlbumExportCommands(Registry& r) {
         verify.songOptional = true;
         r.add(std::move(verify));
     }
-    r.add(row("analyze", "registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite; --trace FILE with --all: marked repeats from an occurrence sidecar); diagnostic, not quality",
-              nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdAnalyze, analyzeCatalog()));
+    {
+        CommandRow analyze = row("analyze", "registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite; --trace FILE with --all: marked repeats from an occurrence sidecar); diagnostic, not quality",
+                                 nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdAnalyze, analyzeCatalog());
+        analyze.valueOptions = {"trace"};  // MG-2996: here --trace takes the sidecar file (elsewhere it is a flag)
+        r.add(std::move(analyze));
+    }
     r.add(row("metrics", "metric id -> value (null when unknown) of one revision (--seeds LIST: means); diagnostic, not quality", nullptr,
               false, {0, 1, 2, 3, 4, 5, 7}, cmdMetrics, metricsCatalog()));
 

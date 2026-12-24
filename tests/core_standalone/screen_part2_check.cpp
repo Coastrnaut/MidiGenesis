@@ -3,7 +3,7 @@
 //   scope        AC-2: a 32-bar song with lead and bass tracks; the reference phrase sits in lead bars 9-12 only. Scope
 //                "lead, bars 9-12" is a hit, "bass" and "bars 1-8" are clear, each report names its scope; malformed bars
 //                and a first bar after the last are usage errors (exit 2, studio.usage.bars), bars outside the song and an
-//                unknown track are validation errors (exit 3) and screen nothing; without --bars no `scope` key. Planted:
+//                unknown track are validation errors (exit 5, as every studio.validation.* error) and screen nothing; without --bars no `scope` key. Planted:
 //                a report that keeps a hit found outside its scope is rejected by the scope checker.
 //   uncertainty  AC-5: with --uncertainty every published rate has a 95% Wilson interval; the combined mode's false hits
 //                9/100 give 0.0481..0.1623 to 1e-3; every interval equals the formula to 1e-9; 0/n and n/n stay in [0, 1];
@@ -147,10 +147,10 @@ int scopeMode(const fs::path& dir) {
         CHECK(r.code == 2 && errorCode(r) == "studio.usage.bars");
     }
     const Reply outside = screen(dir, {"--bars", "40-50"});
-    CHECK(outside.code == 3 && errorCode(outside) == "studio.validation.source");
+    CHECK(outside.code == 5 && errorCode(outside) == "studio.validation.source");
     CHECK(outside.json["error"]["message"].asString().find("[screen.scope]") != std::string::npos);
     const Reply nope = screen(dir, {"--tracks", "nope", "--bars", "1-4"});
-    CHECK(nope.code == 3 && errorCode(nope) == "studio.validation.source");
+    CHECK(nope.code == 5 && errorCode(nope) == "studio.validation.source");
     return 0;
 }
 
@@ -187,6 +187,7 @@ int uncertaintyMode(const fs::path& dir) {
     CHECK(std::fabs(combined["low"].asDouble() - 0.0481) < 1e-3 && std::fabs(combined["high"].asDouble() - 0.1623) < 1e-3);
     for (int k : {0, 100}) {
         const Json edge = analysis::wilsonIntervalJson(k, 100);
+        if (!intervalOk(edge)) std::fprintf(stderr, "edge %d/100: %s\n", k, edge.dump().c_str());
         CHECK(intervalOk(edge));
     }
     Json planted = combined;
