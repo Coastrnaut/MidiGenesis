@@ -256,7 +256,7 @@ Code. Its own tools are switched off for these calls, and it is told not to save
 and that the song can contain parts of them (**What is kept** below). Your consent holds for this song, this version of Claude
 Code and this model, also after a restart. A song made in the window **New song with AI** gets a new id when you apply it, so you
 are asked once more at its first send. When an update of the studio changes the text of the question, you are asked
-again. **Withdraw consent** in AI settings withdraws it for all songs.
+again. **Withdraw consent** in AI settings withdraws it for all songs, and **Revoke all** in the Provider studio does so too.
 
 **Limits.** You set them in AI settings.
 
@@ -330,6 +330,17 @@ your consents (`consent-store.json` in your application data folder). It is a sm
 in the studio or on the command line, and when. It names no key, no account, no song and no folder. No program changes or removes
 these files.
 
+- **Revoke all** in the Provider studio takes everything back: AI providers, AI verbs, Claude Code and approved song batches. It also
+  works while you are Offline. **Revoke consent** takes back the consent for the provider and model shown, and what builds on it: the AI
+  verbs with that model. **Withdraw consent** in AI settings takes back Claude Code, for songs and song batches.
+- A line below the buttons says what happened. When the withdrawal can't be stored, it says why, and in that window nothing is sent
+  without a new yes. After a restart, or in another MidiGenesis program, the old consent may still count: press the button again when
+  the cause is gone.
+- A request that is running in this window is stopped, also one of Claude Code. It may be charged, and it is not sent again. An answer
+  of Claude Code that had arrived whole is kept. A song batch ends before its next song.
+- A new yes works at once, without a restart. What was refused or stopped doesn't start by itself, and your limits go on counting.
+- A paid batch that is still with the provider stays in the list. **Get the batch results** and **Stop the batch** ask for your
+  consent first.
 - Before each request every open window and program looks there. A consent counts only if no later withdrawal covers it.
 - If a withdrawal is damaged or missing, the studio can't know what it took back. Then your earlier consents don't count, and you are
   asked again. If the folder can't be read at all, nothing is sent.

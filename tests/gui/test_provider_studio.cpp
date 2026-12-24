@@ -979,7 +979,7 @@ void TestProviderStudio::controlsHaveAccessibleNames() {
     for (const char* name : {"studioMode", "studioCheck", "studioRevoke", "studioRevokeAll", "studioAccounts", "studioSwitchAccount",
                              "studioKeyFilePath", "studioLoadKeyFile", "studioInputPrice", "studioOutputPrice", "studioCurrency",
                              "studioMaxRequests", "studioMaxTokens", "studioMaxCost", "studioRetention", "studioShareTitle",
-                             "studioShareTracks", "studioDeleteTranscripts", "studioStatus", "studioConsent", "studioCredentials", "studioCost",
+                             "studioShareTracks", "studioDeleteTranscripts", "studioStatus", "studioConsent", "studioRevoked", "studioCredentials", "studioCost",
                              "studioLastCheck"})
         QVERIFY2(ps->findChild<QWidget*>(name), name);
 }

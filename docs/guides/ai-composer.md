@@ -149,7 +149,9 @@ session, or per role in the Roles panel. Changes that touch a locked track, chor
 - **When you are asked:** before the first request to Claude or any server on another computer, and to a local server
   if you ticked **Ask before contacting model servers on this computer**.
 - **What you allow:** one destination and one model, for this session or persistently. The dialog defaults to deny.
-- **Revoking** cancels the request in flight and queued ones. Granting again does not restart refused work.
+- **Revoking** cancels the request in flight and queued ones. Granting again does not restart refused work, but your next request
+  works at once. **Revoke all** covers every kind of consent
+  (see [Withdrawing a consent](privacy-security.md#withdrawing-a-consent)).
 - **Never on your behalf:** reopening a project, resuming a task, switching provider or choosing "retry" never grants
   consent.
 - **Seeing the text:** the tab **AI verbs** shows it before you press **Send**. With the Claude API, the text can still change
@@ -731,8 +733,10 @@ Status checks and model lists are not exempt, because they contact the server to
 Composing asks you with the consent dialog. A check or model list that has no consent is refused, and the reason is
 shown.
 
-When you revoke consent, the request in flight is cancelled and queued requests never start. Granting consent again
-does not reopen work that was already refused. That work starts again only when you start it. A "this session"
+When you revoke consent, the request in flight is cancelled and queued requests never start; a running Claude Code request is
+stopped too. A line below the buttons says what was taken back, and why if it could not be stored. Granting consent again
+does not reopen work that was already refused. That work starts again only when you start it, and it works at once,
+without a restart. A "this session"
 answer is forgotten when MidiGenesis closes. Reopening a project or resuming a task never grants consent on your
 behalf. Only your answer in the consent dialog does, which the architecture check enforces (rule
 `consent-grant-user-sites-only`).

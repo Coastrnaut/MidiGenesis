@@ -1072,6 +1072,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `studioRetentionNote` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
 | `studioRevoke` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
 | `studioRevokeAll` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `studioRevoked` | control | Provider studio dock: what the last withdrawal of a consent did | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Text only |
 | `studioShareTitle` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
 | `studioShareTracks` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
 | `studioStatus` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Primary location for this setting |
