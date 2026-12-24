@@ -955,7 +955,7 @@ was run on the pinned build. RC1 ran related designs on the later build: E01 (X1
 
 Two earlier studies in our repository, run under their own protocols, gave negative results. A negative result speaks only about the configurations that were tested (Dacrema et al. 2019; Melis et al. 2018).
 In the offline arms of the earlier plan benchmark, MGL with algorithmic critique scored lower than the earlier
-procedural generator on its primary objective, an energy-arc fit (mean difference -0.152, r = -0.920 over 87 pairs from 29 prompts, in the record of 2026-11-30; by prompt r is -0.90; Holm-significant
+procedural generator on its primary objective, an energy-arc fit (mean difference -0.152, r = -0.920 over 87 pairs from 29 prompts, in the record of 2026-11-30; by prompt r is -0.89; Holm-significant
 in that study's own analysis; read here as exploratory),
 **against its preregistered hypothesis**, and its critique fitness includes two metrics later found gameable. The
 earlier metric study recorded **11 failures** over 36 synthetic pieces, among them an energy-arc objective unknown on
@@ -1778,11 +1778,11 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    rounds added links, so the 392 come from 313 distinct works; capped at three per reason they would be 239. The
    link count is therefore not a measure of support. Every proposed link now has a review for the reason it sits
    under (2026-12-22); 109 links stay uncounted, five of them only because no archived copy was recorded. The literature audit read every counted link at its cited source and
-   checked all 535 contrary entries (58 of them had no copy in the archive then; 9 of today's 533 have none); it did not read the other archive PDFs in
+   checked all 535 contrary entries (58 of them had no copy in the archive then; 7 of the 534 of 2026-12-23 have none); it did not read the other archive PDFs in
    full, so unread works may hold contrary evidence. A second screening looked at a 10% sample (1,815 titles, 2026-12-22), by the same kind of model. The two agreed on 94.2% of rows, but only weakly beyond chance (kappa 0.34). The second one kept 12 works that the first had marked irrelevant. Six of these could bear on a claim. When read, two narrowed the wording of C05 and C06, two had no effect, one was already counted, and one was available only as an abstract. The first screening therefore probably missed works in the other 90% too. A title search then picked 33 more works. Eight were read in their main text, and seven of those asked for or backed narrower wording in C05 and C06. It is not independent human screening. `search-design.md` lists, per claim, the main relevant works that
    were found but not read, and whether reading them could narrow the claim. One entry, a thesis of which only the abstract could be read, was left out
    afterwards (owner, 2026-12-12), and one entry that was our own experiment, not literature, was moved to a separate list
-   (2026-12-22), so the register now holds 533.
+   (2026-12-22), so the register then held 533; it holds 534 since that evening.
 16. **Metric validity** (REV-12 audit, `research-review-audit/rev12-metric-validity.md:437` at 3a90162ba: construct
    sensitivity untested for about 116 of 124 metrics). Only 8 of the 124 metrics in the registry at that commit (153 on main at 39b9708ea, 2026-12-22; 110 in the unpinned
    inventory above) have any construct evidence (a known-groups or invariance check), from the earlier metric study

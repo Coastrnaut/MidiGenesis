@@ -35,6 +35,8 @@ allowed, values of other people's work, and repeats of a number that has a row c
 | 9, 10 Claims not made, plans | partly; the rest are plans | 13 | 92 |
 | Reproducibility | done | 24 | 15 |
 
+**Corrected in the paper and in the table by the lead, 19:30 EST:** all places below.
+
 ## Numbers that differ
 
 | Line | Paper | Source | Proposed sentence |

@@ -1569,7 +1569,7 @@ raw p 0.9963; n 24 songs; MDE 0.264; upper end of the false-flag rate 0.064; 144
 threshold was "flag nothing", fold B's was 1.818. The registered criterion is not met. The row of record stays "not
 run".
 
-*Run lines.* The operator log has 50 run lines: E15 four; E03, E04, E08, E17, E31, E32, E39 and E52 two each; the
+*Run lines.* The operator log has 49 run lines and notes one more run, E39's run of record, by its start and end only: E15 four; E03, E04, E08, E17, E31, E32, E39 and E52 two each; the
 other 30 attempted entries one each. The first start of E03, E04, E08, E15, E17, E31, E32 and E52 refused itself
 (`wrong_build`) and E15's second refused a `dirty_tree`; none of these executed anything. Eleven check entries (E01,
 E07, E11, E34, E36, E41, E48, E49, E60, E64, E65) carry the runner outcome "self-check failed", because it asked for
@@ -2828,7 +2828,7 @@ input 4 / output 20 USD per MTok (official page, read 2026-12-01). Models: `clau
 |---|---|---|---|
 | MG-496 smoke, MG-494 resume | 2 + 3 (1 outcome unknown, charged at worst case 0.034265) | 0.041 + 0.069 | smoke and durable tool-loop kill/resume |
 | MG-375 reduced (7 provider windows of 140) | 40 | 1.337 | plan_only vs tool_use, effort low: Claude 0 tool calls; Qwen 13 |
-| MG-286 real benchmark arms | 334 | 13.016 | Claude direct MGL 54 ok / 2 failed, Claude + 2 MGL tools 55/0 (86 tool calls); Qwen direct 46/13, Qwen + tools 28/30 (398 requests, 6.5 h). Matched subset of tuning prompts, one sample per cell |
+| MG-286 real benchmark arms | 334 | 13.016 | Claude direct MGL 54 ok / 2 failed, Claude + 2 MGL tools 55/0 (86 tool calls); Qwen direct 46/13, Qwen + tools 28/30 (31 failed in the recorded cells, see Table T10; 398 requests, 6.5 h). Matched subset of tuning prompts, one sample per cell |
 | MG-375 full 140 windows, effort low | 393 | 14.769 | Claude plan_only 137 merged / 3 quarantined; tool_use 132/2/6 failed, **0 tool calls**. Qwen (66k ctx, 0 USD) plan_only 104 merged / 36 failed, tool_use 70/70 (391 tool calls; failures mostly output cut off by reasoning) |
 | MG-375 full, effort medium, 10 curated tools + draft-check | 627 | 32.480 | plan_only 140/140 merged (9.46 USD); tool_use 140/140 merged, 520 tool calls (21.72 USD, 2.3x); 83 of 101 metrics differ; one run per variant |
 | MG-607 connect + AI song | 1 models request + 23 | 0.530 | Claude: 22 role calls, 35 tool calls, 1 proposal applied, **20 bars** for a 60 s brief, 7 tracks. Qwen: 10 requests, 0 tool calls, 2 proposals applied, 30 bars, 5 tracks; 7,524 of 8,208 output tokens reasoning |

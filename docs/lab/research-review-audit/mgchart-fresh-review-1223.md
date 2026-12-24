@@ -12,6 +12,10 @@ abstract promises more than the results show, and the paper is still a project l
 
 Nothing here needs a new number from a model. I did not edit the paper. Research has listened to nothing; no line here says how a song sounds.
 
+**After this page (lead, 19:30 EST):** findings 1 to 3 and 7 to 25 are in the paper. I recomputed the sizes of finding 3 and read both guides and both example charts for finding 2.
+Small changes to the proposed texts: "plan fixed before the run" instead of "preregistered" in the abstract, 6 minutes instead of 5, 83.0 instead of 83.1, "checks on the same held-out part" for finding 12.
+**Still open:** 4 (waits for the scorer check, which needs the owner's word), 5 (length and internal ids), 6 (owner, before submission). The check against the MIDI files runs as group R131.
+
 ## Findings
 
 Lines are those of the paper at 298836ca16. `⏎` stands for a line break. OLD occurs exactly once; NEW has as many lines.

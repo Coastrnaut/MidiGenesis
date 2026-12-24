@@ -37,6 +37,8 @@ The same was done in memory for every row when the table had 2,229 rows: none wa
 Left out on purpose: dates, section, item and table numbers, versions, limits, settings and counts written as words.
 The lists of numbers left were made by reading, so a few may be missing.
 
+**Corrected in the paper and in the table by the lead, 19:30 EST:** both places below.
+
 ## Numbers that differ
 
 | Line | Paper | Source | Proposed sentence |
