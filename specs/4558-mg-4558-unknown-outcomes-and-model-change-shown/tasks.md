@@ -1,0 +1,33 @@
+# Tasks: Unknown outcomes and model changes shown before a send (MG-4558)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/shown-before-send.md, quickstart.md
+**Tests**: required; each red test is seen failing on today's code first.
+
+## Phase 1: Setup
+
+- [ ] T001 Register `backlog.mg_4558.ac01` (test_connection_status_indicator uncertainCountShown) and `backlog.mg_4558.ac02` (test_composer_session modelChangeShownBeforeSend) in tests/qt/CMakeLists.txt, offscreen environment, RESOURCE_LOCK qt-offscreen
+
+## Phase 2: User Story 1 - The status bar says how many requests have no known outcome (P1)
+
+- [ ] T002 [US1] Red test uncertainCountShown in tests/gui/test_connection_status_indicator.cpp: a song folder fixture whose journal holds 2 dispatched attempts without results; open it: the indicator's text(), tooltip and accessible description end with `uncertainRequestsNote(2)`; the compact status bar text is the state only; settle one: the ending names 1; close and reopen: 2 again if unsettled; the provider's request count and the attempt count do not grow; no folder: today's text
+- [ ] T003 [US1] Add `setUncertainCount(std::size_t)` to src/gui/connection_status_indicator.h/.cpp and use `mg::ai::connectionStatusText(machine_.status(), uncertain_)` in `apply` (:40)
+- [ ] T004 [US1] In src/gui/ai_connection_wiring.cpp feed the count from the open song folder's `ProviderUsage::uncertainAttempts` at folder open, after each settle action and at each connection status change; 0 with no folder
+
+## Phase 3: User Story 2 - A role's model change is shown before its send (P1)
+
+- [ ] T005 [US2] Red test modelChangeShownBeforeSend in tests/gui/test_composer_session.cpp (MockRemote :57): a song whose latest harmony proposal was made by model X, the role configured to model Y: pressing Start shows the `RoleModelChange::text` line (compared with `orch::roleModelChange(...)->text`) before MockRemote receives any request; the session record's `modelChanges` holds it; same model: no line; a role without a proposal: no line; offline route: no line; two changed roles: two lines in role order
+- [ ] T006 [US2] In src/gui/composer_session.cpp (start path near :640) call `orch::announceRoleModelChanges(roles, proposals, configured)` before the coordinator's first send; add the lines to the start status and write "`modelChanges` (list of strings, each a `RoleModelChange::text`), absent when empty" into the session record
+- [ ] T007 [US2] The same lines in the workbench run's start summary (its start file in src/gui, found by the caller of the run coordinator), with a row in that run's existing test
+
+## Phase 4: Polish
+
+- [ ] T008 [P] The user guide's AI page says that requests with no known outcome are counted in the status bar and never resent, and that a role's model change is named before its send (promise text, A8, backlog.mg_4558.ac01|ac02)
+- [ ] T009 Run `backlog.mg_4558.*`, the existing indicator, composer session, revision panel and core connection-status and role-model-change tests (unchanged texts with 0 and no change, FR-006)
+
+## Dependencies
+
+T001 first; T002 red before T003-T004; T005 red before T006-T007. US1 and US2 are independent.
+
+## Implementation strategy
+
+MVP: US1 (money: uncertain requests visible). Lands with part M on one gate.
