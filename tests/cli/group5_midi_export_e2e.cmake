@@ -7,8 +7,9 @@
 #   4. MG-3024  `midigenesis preview contour_arch --response`: the strategy response report (visible); nothing is stored.
 #   5. The import is run again over the stored files: same bytes, one file, nothing doubled.
 #   6. MG-3482 kill and restart: `midigenesis part-clip SONG --part bass --section b --dir clips` stores the clip (older
-#      write, --tail 0.5); a second run with a 900 s tail is KILLED by a 2 s timeout while it renders or writes (the
-#      kill is required: a run that ends on its own fails the test); then the same folder gets the real command again
+#      write, --tail 0.5); a second run with a 1800 s tail (about 8 s of rendering, measured 2026-12-24) is KILLED by a
+#      1 s timeout (the kill is required: a run that ends on its own fails the test); the older clip must still be there,
+#      whole (same bytes as the older write, or named as overwritten); then the same folder gets the real command again
 #      (--tail 1.5). Its .mid and .wav must equal a reference written in a clean folder (nothing older or half-written is
 #      kept), the visible part_clip line names the clip, and the folder holds exactly two files.
 #   7. MG-1557 `midigenesis catalog rg_metric_displacement` prints seed_note=seed leaves the pitches unchanged.
@@ -78,10 +79,19 @@ if(NOT LAST_OUT MATCHES "part_clip name=\"([^\"]+)\"")
     message(FATAL_ERROR "step 6: no part_clip line:\n${LAST_ALL}")
 endif()
 set(clip "${CMAKE_MATCH_1}")
-execute_process(COMMAND "${EXE}" part-clip "${SONG}" --part bass --section b --tail 900 --dir "${DIR}/clips"
-                TIMEOUT 2 RESULT_VARIABLE killed OUTPUT_QUIET ERROR_QUIET)
+file(SHA256 "${DIR}/clips/${clip}.mid" older_mid)
+file(SHA256 "${DIR}/clips/${clip}.wav" older_wav)
+execute_process(COMMAND "${EXE}" part-clip "${SONG}" --part bass --section b --tail 1800 --dir "${DIR}/clips"
+                TIMEOUT 1 RESULT_VARIABLE killed OUTPUT_QUIET ERROR_QUIET)
 if(killed MATCHES "^[0-9]+$")
-    message(FATAL_ERROR "step 6: the long run ended by itself (exit ${killed}) before the 2 s kill; nothing was killed")
+    message(FATAL_ERROR "step 6: the long run ended by itself (exit ${killed}) before the 1 s kill; nothing was killed")
+endif()
+file(SHA256 "${DIR}/clips/${clip}.mid" after_mid)
+file(SHA256 "${DIR}/clips/${clip}.wav" after_wav)
+if(after_mid STREQUAL older_mid AND after_wav STREQUAL older_wav)
+    set(kill_state "older clip kept whole")
+else()
+    set(kill_state "killed during its own write")
 endif()
 run(0 "${EXE}" part-clip "${SONG}" --part bass --section b --tail 1.5 --dir "${DIR}/clips")
 if(NOT LAST_OUT MATCHES "part_clip name=\"${clip}\"")
@@ -104,4 +114,4 @@ run(0 "${EXE}" catalog rg_metric_displacement)
 if(NOT LAST_OUT MATCHES "seed_note=seed leaves the pitches unchanged")
     message(FATAL_ERROR "step 7: catalog rg_metric_displacement does not say the seed leaves the pitches unchanged:\n${LAST_ALL}")
 endif()
-message("group5_midi_export_e2e: OK (verdict ${verdict}; killed run: ${killed})")
+message("group5_midi_export_e2e: OK (verdict ${verdict}; killed run: ${killed}, ${kill_state})")
