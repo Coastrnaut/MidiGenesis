@@ -35,6 +35,12 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
 - Q: Where do tool command descriptions come from? → A: From one description field in each tool's command table, used
   both by the help output and by the check, so source and help can never differ.
 
+### Session 2026-12-23
+
+- Q: Does an uncommented public data member or enum value fail when its type is commented? → A: No. The independent
+  reader's repair (reader aa4d, requirements.md R06): the type's comment covers enum values and public data members;
+  public member functions, nested types and aliases need their own comment (FR-001).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a contributor with basic programming skills browsing the public headers or a tool's command list, who
@@ -112,7 +118,9 @@ whose bytes a record pins.
   namespace or public class scope) in include/ MUST have a one-line plain-English comment directly above it. Public
   class scope means members after `public:`, or members before any access label in a `struct` (a `class` starts
   private). Namespaces named `detail` or `internal`, or ending in `_detail`, are not public. A macro use that declares
-  something needs the comment on the macro use line.
+  something needs the comment on the macro use line. Enum values and public data members of a commented class,
+  struct or enum are covered by the type's comment; public member functions, nested types and aliases need their own
+  comment.
 - **FR-002**: A comment that consists only of feature ids, dates, spec paths or history notes MUST NOT count.
 - **FR-003**: Musical functions' comments SHOULD state musical intent (reviewed by hand; the check does not grade it);
   history notes (feature ids, dates, "added by" wording) in any comment the pass touches MUST be removed, also when
