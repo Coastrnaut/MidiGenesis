@@ -889,6 +889,16 @@ environment the sends get, input closed, stopped after 90 s) and reads its two l
 figure) and "Current week (all models)"; after the send it reads again to settle that cell's budget. The guard is
 unchanged except the stop moved to 100% (MG-3907): weekly at 100% stops the run (`cli.usage.weekly_stop`), five-hour at or above the arm's pause limit
 pauses it (`cli.usage.five_hour_pause`), and consent, the outbound byte checks and no resend or switch all still hold.
+A song starts only when the usage left can finish it (MG-4573): before each send the runner adds one song's estimated use, for
+this song and for each song still going, to the figure, and when that reaches the limit (five-hour: the arm's pause limit;
+weekly: 100%) it starts nothing. The estimate is the largest use of one song so far in this run folder and arm (a song's
+reading after it minus its reading before it; songs without a settled reading after them are left out), or, before any such
+song, the arm's optional `usage_points_per_song` (0.1..100, part of the plan the person approves); with neither, only the
+figure is checked as above. The refusal is `factory.usage_headroom_five_hour` (paused, exit code 4) or
+`factory.usage_headroom_weekly` (stopped, exit code 5); with `--wait-for-reset` the run waits for the reset as for a limit.
+The line, `factory status` and one `usage_headroom` event in `events.log` say, for example, "five-hour usage 93% + about 4
+points for one song (the largest use of one song so far) would pass the limit 95%; cell 3 was not started; nothing was sent".
+No option starts a refused song; a higher limit needs a new plan and a new consent.
 A reply's own rate-limit event (MG-3929; statuses as in the Agent SDK reference, SDKRateLimitEvent): `allowed` and
 `allowed_warning` go by the percentage; `rejected` for the weekly window stops the run (`cli.usage.weekly_stop`), for the
 five-hour window pauses it until the reset (`cli.usage.five_hour_pause`); an unknown or missing status gives no reading
