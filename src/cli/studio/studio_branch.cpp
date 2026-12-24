@@ -660,8 +660,13 @@ void addBranchCommands(Registry& r) {
              R"({"type": "object", "required": ["from", "to", "from_hash", "to_hash", "empty", "counts", "summary"], "properties": {
                 "from": {"type": "string"}, "to": {"type": "string"}, "from_hash": {"type": "string"}, "to_hash": {"type": "string"},
                 "empty": {"type": "boolean"}, "counts": {"type": "object"}, "summary": {"type": "string"},
-                "notes": {"type": "array", "items": {"type": "object", "required": ["id", "kind", "track", "bar", "beat", "fields", "before", "after"]}},
-                "bars": {"type": "array", "items": {"type": "object", "required": ["bar", "from_notes", "to_notes", "matched", "f1"]}},
+                "notes": {"type": "array", "items": {"type": "object", "required": ["id", "kind", "track", "bar", "beat", "fields"],
+                    "description": "also before and after: the note's track, start, pitch, duration and velocity, or null for an added (before) or removed (after) note",
+                    "properties": {"id": {"type": "integer"}, "kind": {"type": "string"}, "track": {"type": "integer"}, "bar": {"type": "integer"},
+                        "beat": {"type": "integer"}, "fields": {"type": "array", "items": {"type": "string"}}}}},
+                "bars": {"type": "array", "items": {"type": "object", "required": ["bar", "from_notes", "to_notes", "matched", "f1"], "properties": {
+                    "bar": {"type": "integer"}, "from_notes": {"type": "integer"}, "to_notes": {"type": "integer"}, "matched": {"type": "integer"},
+                    "f1": {"type": "number"}}}},
                 "f1_rule": {"type": "string"}}})",
              "read", {{{"studio", "branch", "diff", "--from", "main", "--to", "main", "--input", "{song}", "--json"}, 0, "identical versions give an empty diff"},
                       {{"studio", "branch", "diff", "--from", "main", "--to", "main", "--notes", "--input", "{song}", "--json"}, 0,
