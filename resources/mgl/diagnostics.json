@@ -1435,6 +1435,24 @@
       "template": "theme 'T' cannot have the upbeat {x}: no note or rest ends there"
     },
     {
+      "code": "mgl.name.invisible_code_point",
+      "hint": "always",
+      "rule": "value checks",
+      "severity": "warning",
+      "stage": "value",
+      "template": "title has {x} {x} at column {x}",
+      "unreachable": "the census plans have no invisible title character and no reserved entry name (MG-1970); mgl.name_validation covers it"
+    },
+    {
+      "code": "mgl.name.reserved",
+      "hint": "always",
+      "rule": "value checks",
+      "severity": "warning",
+      "stage": "value",
+      "template": "{x} name {x} is a reserved MGL word",
+      "unreachable": "the census plans have no invisible title character and no reserved entry name (MG-1970); mgl.name_validation covers it"
+    },
+    {
       "code": "mgl.parse.bad_beat",
       "example": "MGL 1\\x0aTHEME T { MOTIF C4; TRANSFORM AUGMENT 1/4. }",
       "example_kind": "plan",
@@ -1989,6 +2007,15 @@
       "unreachable": "mgl.tuning_table.refused covers it (MG-1424); the recorded quality census keeps its sample"
     },
     {
+      "code": "mgl.sem.brief_duration_mismatch",
+      "hint": "always",
+      "rule": "semantic checks",
+      "severity": "warning",
+      "stage": "semantic",
+      "template": "plan lasts {x}; the brief asks for {x} (allowed {x} to {x})",
+      "unreachable": "plan length differs from the brief (MG-1978): raised by `mgl validate --brief` with a duration_seconds brief, not by plan input alone; cli.mgl_validate_brief_duration covers it"
+    },
+    {
       "code": "mgl.sem.brief_genre_mismatch",
       "hint": "always",
       "rule": "semantic checks",
@@ -1996,6 +2023,24 @@
       "stage": "semantic",
       "template": "GENRE {x} contradicts the brief genre '{x}'",
       "unreachable": "raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it"
+    },
+    {
+      "code": "mgl.sem.brief_key_mismatch",
+      "hint": "always",
+      "rule": "semantic checks",
+      "severity": "error",
+      "stage": "semantic",
+      "template": "KEY {x} contradicts the brief key {x}",
+      "unreachable": "raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it"
+    },
+    {
+      "code": "mgl.sem.brief_metre_mismatch",
+      "hint": "always",
+      "rule": "semantic checks",
+      "severity": "error",
+      "stage": "semantic",
+      "template": "METER {x} contradicts the brief metre {x}",
+      "unreachable": "raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it"
     },
     {
       "code": "mgl.sem.brief_no_genre",
@@ -2007,6 +2052,33 @@
       "unreachable": "raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it"
     },
     {
+      "code": "mgl.sem.brief_no_key",
+      "hint": "never",
+      "rule": "semantic checks",
+      "severity": "note",
+      "stage": "semantic",
+      "template": "the brief states no key, so KEY {x} is the plan's choice",
+      "unreachable": "raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it"
+    },
+    {
+      "code": "mgl.sem.brief_no_metre",
+      "hint": "never",
+      "rule": "semantic checks",
+      "severity": "note",
+      "stage": "semantic",
+      "template": "the brief states no metre, so METER {x} is the plan's choice",
+      "unreachable": "raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it"
+    },
+    {
+      "code": "mgl.sem.brief_no_tempo",
+      "hint": "never",
+      "rule": "semantic checks",
+      "severity": "note",
+      "stage": "semantic",
+      "template": "the brief states no tempo, so TEMPO {x} is the plan's choice",
+      "unreachable": "raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it"
+    },
+    {
       "code": "mgl.sem.brief_style_mismatch",
       "hint": "always",
       "rule": "semantic checks",
@@ -2014,6 +2086,15 @@
       "stage": "semantic",
       "template": "STYLE {x} contradicts the brief genre '{x}'",
       "unreachable": "raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it"
+    },
+    {
+      "code": "mgl.sem.brief_tempo_mismatch",
+      "hint": "always",
+      "rule": "semantic checks",
+      "severity": "error",
+      "stage": "semantic",
+      "template": "TEMPO {x} contradicts the brief tempo {x} BPM (allowed 0.5 BPM)",
+      "unreachable": "raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it"
     },
     {
       "code": "mgl.sem.brief_unstated",
@@ -2128,10 +2209,19 @@
       "example": "MGL 1\\x0aTEMPO 10",
       "example_kind": "plan",
       "hint": "always",
-      "rule": "cue",
+      "rule": "section",
       "severity": "error",
       "stage": "semantic",
       "template": "tempo {x} BPM is out of range"
+    },
+    {
+      "code": "mgl.sem.register_engine_fit",
+      "hint": "always",
+      "rule": "semantic checks",
+      "severity": "warning",
+      "stage": "semantic",
+      "template": "engine {x} cannot play track {x} in REGISTER {x} ({x} semitones); {x}",
+      "unreachable": "register cannot host engine (MG-1972): the census plans give every engine a register it plays; mgl.register_warning covers it"
     },
     {
       "code": "mgl.sem.role_mismatch",
@@ -2608,6 +2698,6 @@
       "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
     }
   ],
-  "count": 271,
+  "count": 282,
   "schema": "midigenesis.mgl.diagnostics.v1"
 }

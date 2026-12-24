@@ -8,13 +8,13 @@ Each seeded instance scores the first diagnostic of its seeded code: Q1 register
 offending text, Q4 non-empty hint. Rates are `rate [Wilson 95% low, high] (hits/scored)`; `-` = not scored. Errors only in the
 primary tables; warnings and notes are listed apart.
 
-Instances: 3950 hand-written seed variants, 30 MG-726 invalid-mode cases.
+Instances: 3975 hand-written seed variants, 30 MG-726 invalid-mode cases.
 
 ## All errors
 
 | Q1 code | Q2 locator | Q3 names offending text | Q4 hint |
 |---|---|---|---|
-| 1.000 [0.999, 1.000] (3075/3075) | 0.992 [0.988, 0.994] (2975/3000) | 1.000 [0.998, 1.000] (2070/2070) | 0.772 [0.757, 0.787] (2375/3075) |
+| 1.000 [0.999, 1.000] (3100/3100) | 0.992 [0.988, 0.994] (3000/3025) | 0.992 [0.987, 0.995] (2078/2095) | 0.774 [0.759, 0.789] (2400/3100) |
 
 ## Errors per stage
 
@@ -35,6 +35,7 @@ Instances: 3950 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | semantic | 360 | 360 | 1.000 [0.989, 1.000] (360/360) | 1.000 [0.989, 1.000] (360/360) | 1.000 [0.986, 1.000] (275/275) | 1.000 [0.989, 1.000] (360/360) |
 | time | 200 | 200 | 1.000 [0.981, 1.000] (200/200) | 1.000 [0.981, 1.000] (200/200) | 1.000 [0.981, 1.000] (200/200) | 1.000 [0.981, 1.000] (200/200) |
 | transaction | 200 | 200 | 1.000 [0.981, 1.000] (200/200) | 1.000 [0.981, 1.000] (200/200) | 1.000 [0.929, 1.000] (50/50) | 0.000 [0.000, 0.019] (0/200) |
+| value | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 0.320 [0.172, 0.516] (8/25) | 1.000 [0.867, 1.000] (25/25) |
 
 ## Errors per code
 
@@ -48,6 +49,7 @@ Instances: 3950 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.arr.energy_to_without_energy` | arrangement | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.arr.inactive_section` | arrangement | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.arr.unknown_instrument` | arrangement | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
+| `mgl.cue.unreachable` | value | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 0.320 [0.172, 0.516] (8/25) | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.decompile.midi` | decompile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | - | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.harm.bar_range` | harmony | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.harm.cadence_mismatch` | harmony | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
@@ -274,6 +276,8 @@ Instances: 3950 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.migrate.no_path` | migrate | needs a migration registry with a gap; the built-in registry has none |
 | `mgl.migrate.step_failed` | migrate | needs a failing migration step; the built-in steps do not fail on objects |
 | `mgl.motif.too_long` | motif | resource limit far above the census inputs; the MG-166 robustness tests exercise it |
+| `mgl.name.invisible_code_point` | value | the census plans have no invisible title character and no reserved entry name (MG-1970); mgl.name_validation covers it |
+| `mgl.name.reserved` | value | the census plans have no invisible title character and no reserved entry name (MG-1970); mgl.name_validation covers it |
 | `mgl.patch.locked_chord` | patch | needs a base composition (locks or another time map); the census compiles without a base |
 | `mgl.patch.locked_note` | patch | needs a base composition (locks or another time map); the census compiles without a base |
 | `mgl.patch.locked_section` | patch | needs a base composition (locks or another time map); the census compiles without a base |
@@ -290,11 +294,19 @@ Instances: 3950 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.schema.too_many_elements` | schema | resource limit far above the census inputs; the MG-166 robustness tests exercise it |
 | `mgl.sem.bad_style` | semantic | mgl.genre_style_field covers it (MG-1959, a word over 32 characters); the parser refuses other bad words first |
 | `mgl.sem.bad_tuning_name` | semantic | mgl.tuning_table.refused covers it (MG-1424); the recorded quality census keeps its sample |
+| `mgl.sem.brief_duration_mismatch` | semantic | plan length differs from the brief (MG-1978): raised by `mgl validate --brief` with a duration_seconds brief, not by plan input alone; cli.mgl_validate_brief_duration covers it |
 | `mgl.sem.brief_genre_mismatch` | semantic | raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it |
+| `mgl.sem.brief_key_mismatch` | semantic | raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it |
+| `mgl.sem.brief_metre_mismatch` | semantic | raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it |
 | `mgl.sem.brief_no_genre` | semantic | raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it |
+| `mgl.sem.brief_no_key` | semantic | raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it |
+| `mgl.sem.brief_no_metre` | semantic | raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it |
+| `mgl.sem.brief_no_tempo` | semantic | raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it |
 | `mgl.sem.brief_style_mismatch` | semantic | raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it |
+| `mgl.sem.brief_tempo_mismatch` | semantic | raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it |
 | `mgl.sem.brief_unstated` | semantic | raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it |
 | `mgl.sem.engine_disabled` | semantic | needs a generator registry with a disabled engine; plan input alone cannot disable one |
+| `mgl.sem.register_engine_fit` | semantic | register cannot host engine (MG-1972): the census plans give every engine a register it plays; mgl.register_warning covers it |
 | `mgl.sem.tuning_length` | semantic | mgl.tuning_table.refused covers it (MG-1424); the recorded quality census keeps its sample |
 | `mgl.sem.tuning_value` | semantic | mgl.tuning_table.refused covers it (MG-1424); the recorded quality census keeps its sample |
 | `mgl.sem.unknown_genre` | semantic | mgl.genre.kept_and_checked covers it; the recorded quality census keeps its sample |

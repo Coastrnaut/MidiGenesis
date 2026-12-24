@@ -561,7 +561,7 @@
         "migrations": [],
         "notes": {},
         "outcome": "accepted",
-        "smf_sha256": null
+        "smf_sha256": "f336736ecebd27c24c90a7996495b5049f54e1bc24a64cb5f6768264010e2142"
       },
       "file": "../versions/docs/r11-example-cue.mgl",
       "file_sha256": "fadccf76ab963979541a04cd3c8055978c6e25ece8bb364064c115b79f878d69",
@@ -582,7 +582,7 @@
         "migrations": [],
         "notes": {},
         "outcome": "accepted",
-        "smf_sha256": null
+        "smf_sha256": "e62dff37688afb983350e4d5db79dffc997ab76e5c849d3b53abf8457137a771"
       },
       "file": "../versions/docs/r11-example-follow-relative.mgl",
       "file_sha256": "1bf8b8e4bb06d969e249197ae563c7614a66ba5de6a506bf2624abd724e99aca",
@@ -603,7 +603,7 @@
         "migrations": [],
         "notes": {},
         "outcome": "accepted",
-        "smf_sha256": null
+        "smf_sha256": "5443da90fdeba6c68a73c4cf5fc54072e8a73bdfb96a64726f30aee5f4cdb1b0"
       },
       "file": "../versions/docs/r11-example-theme-transforms.mgl",
       "file_sha256": "4895210ed17f1aa66efa946d8f66175a3cf0924d65fdfca3492d9e267839fcea",
