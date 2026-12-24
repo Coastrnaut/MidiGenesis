@@ -39,6 +39,12 @@ QJsonObject batchObject(const QByteArray& body) {
     return o["type"].toString() == "message_batch" && usableBatchName(o["id"].toString()) ? o : QJsonObject();
 }
 
+// MG-4316: the description names the time at which a stop was begun, also after the batch has ended.
+bool stopBegun(const QJsonObject& batch) { return batch["processing_status"].toString() == "canceling" || !batch["cancel_initiated_at"].toString().isEmpty(); }
+
+// Only a request error is a definite no. After any other end the provider may have done what was asked.
+bool definiteNo(int status) { return status >= 400 && status < 500 && status != 408; }
+
 // The documented status of an error type, so that a failed request reads and books like a failed normal request.
 int statusOfErrorType(const QString& type) {
     static const std::pair<const char*, int> known[] = {{"invalid_request_error", 400}, {"authentication_error", 401}, {"billing_error", 402},
@@ -143,8 +149,7 @@ BatchSubmitReply ClaudeBatchRoute::submit(const std::vector<mg::ai::BatchItem>& 
         if (const auto e = validateEffort(cfg_.effort); !e) return {Outcome::Refused, "", "claude.effort_invalid: " + e.error().message};
     const Answer a = call("POST", batchSubmitUrl(cfg_.baseUrl), buildBatchBody(items, cfg_), kMaxBatchStatusBytes, true);
     if (!a.problem.empty()) {
-        // Only a request error is a definite no. After any other end the provider may have taken the batch.
-        const bool refused = !a.left || (a.status >= 400 && a.status < 500 && a.status != 408);
+        const bool refused = !a.left || definiteNo(a.status);
         return {refused ? Outcome::Refused : Outcome::Unknown, "", a.problem};
     }
     const QJsonObject batch = batchObject(a.body);
@@ -164,9 +169,11 @@ mg::ai::BatchResultsReply ClaudeBatchRoute::results(const std::string& batchId) 
     if (!usableBatchName(id)) return stop("batch.name: the batch has no usable name");
     const QString address = batchSubmitUrl(cfg_.baseUrl) + "/" + id;
     const Answer status = call("GET", address, {}, kMaxBatchStatusBytes, false);
+    out.notFound = status.status == 404;
     if (!status.problem.empty()) return stop(status.problem);
     const QJsonObject batch = batchObject(status.body);
     if (batch["id"].toString() != id) return stop("batch.answer: the provider's answer does not describe this batch");
+    out.stopBegun = stopBegun(batch);
     if (batch["processing_status"].toString() != "ended") {
         out.ok = true;
         out.message = "the provider is still working on the batch";
@@ -193,9 +200,17 @@ mg::ai::BatchResultsReply ClaudeBatchRoute::results(const std::string& batchId) 
     return out;
 }
 
-void ClaudeBatchRoute::cancel(const std::string& batchId) {
+mg::ai::BatchStopReply ClaudeBatchRoute::cancel(const std::string& batchId) {
+    using Outcome = mg::ai::BatchStopReply::Outcome;
     const QString id = QString::fromStdString(batchId);
-    if (usableBatchName(id)) (void)call("POST", batchSubmitUrl(cfg_.baseUrl) + "/" + id + "/cancel", "{}", kMaxBatchStatusBytes, false);
+    if (!usableBatchName(id)) return {Outcome::NotSent, "batch.name: the batch has no usable name"};
+    const Answer a = call("POST", batchSubmitUrl(cfg_.baseUrl) + "/" + id + "/cancel", "{}", kMaxBatchStatusBytes, false);
+    if (!a.problem.empty()) return {!a.left ? Outcome::NotSent : definiteNo(a.status) ? Outcome::Refused : Outcome::Unknown, a.problem};
+    const QJsonObject batch = batchObject(a.body);
+    if (batch["id"].toString() != id) return {Outcome::Unknown, "batch.answer: the provider's answer does not describe this batch"};
+    if (stopBegun(batch)) return {Outcome::Accepted, ""};
+    if (batch["processing_status"].toString() == "ended") return {Outcome::Refused, "the batch had already ended"};
+    return {Outcome::Unknown, "batch.answer: the provider's answer does not say that a stop was begun"};
 }
 
 }  // namespace mg::qt

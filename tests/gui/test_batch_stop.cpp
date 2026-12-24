@@ -3,13 +3,20 @@
 //   stopCancelsQueued: one cancel, no submission after Stop, record cancelled with outcome cancelled; then nothing sends;
 //   stopKeepsAnswered: an answer that arrived before the cancel is kept and marked answered; a finished batch has no mark;
 //   plantedResendIsCaught: the resend check reports one extra submission after the Stop, and 0 for the real traffic;
+//   MG-4316 (specs/4316-mg-4316-stop-batch-tells-the-truth): "was stopped" is said, and the batch closed, only when the provider
+//   has ended it: refused, unreachable, timed out, accepted but still working (also after a restart), ended before the stop, and
+//   a stop that is found later; every answer is shown and nothing is ever sent again;
 //   keyboardAndName: Alt+W stops the batch, does nothing with no batch, the name is unique and W is no menu access key; no other control in the studio uses Alt+W.
 #include "mg_test_main.h"
 #include <QCheckBox>
+#include <QDir>
+#include <QFile>
 #include <QLabel>
 #include <QMenuBar>
 #include <QPushButton>
+#include <QSettings>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QtTest>
 #include <map>
 
@@ -54,22 +61,32 @@ int resends(const QList<QByteArray>& requests, qsizetype from) {
 struct Bench {
     QTemporaryDir dir;
     MockHttpServer server;
+    std::shared_ptr<MemoryStore> keys = std::make_shared<MemoryStore>();
     std::unique_ptr<MainWindow> window;
     ProviderStudio* studio = nullptr;
     std::vector<ai::BatchRecord> saved;
 
-    Bench() {
+    // With a song the records are kept in its folder; else in `saved`. A time limit of 0 keeps the usual one.
+    explicit Bench(bool withSong = false, int timeoutSeconds = 0) : song(withSong ? dir.filePath("song.mgworkspace") : QString()) {
+        if (timeoutSeconds > 0) QSettings(dir.filePath("settings.ini"), QSettings::IniFormat).setValue("providers/limits/timeoutSeconds", timeoutSeconds);
+        start();
+    }
+    QString song;
+    void start() {  // the program starts, or starts again
+        window.reset();
         MainWindow::Options o;
+        o.workspaceDir = song;
         o.settingsFile = dir.filePath("settings.ini");
         o.journalPath = dir.filePath("recovery.mgj");
         o.libraryPath = dir.filePath("library.sqlite");
         o.autosaveMs = 0;
         o.audioDevice = false;
-        o.credentialStore = std::make_shared<MemoryStore>();
+        o.credentialStore = keys;
         o.credentialTarget = "MidiGenesis/test-mg3847-memory";
         window = std::make_unique<MainWindow>(o);
         studio = window->providerStudio();
         studio->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+        if (!song.isEmpty()) return;
         studio->setBatchSave([this](const ai::BatchRecord& r) {
             saved.push_back(r);
             return okStatus();
@@ -86,8 +103,8 @@ struct Bench {
         button(name)->click();
         return note();
     }
-    // Claude at the stand-in, priced, opted in, with consent, and one batch sent and open.
-    bool openBatch() {
+    // Claude at the stand-in, priced, opted in, with consent.
+    bool ready() {
         auto* m = window->models();
         m->setProvider(qt::ProviderChoice::Claude);
         if (!m->setProviderModel("test-model")) return false;
@@ -102,6 +119,11 @@ struct Bench {
         if (!studio->setBudget(5, 0, 1.0)) return false;
         server.requests.clear();
         server.body = kAccepted;
+        return true;
+    }
+    // ... and one batch sent and open.
+    bool openBatch() {
+        if (!ready()) return false;
         press("studioBatchOffer");
         return press("studioBatchSend").contains("Sent once") && button("studioBatchStop")->isEnabled();
     }
@@ -110,7 +132,36 @@ struct Bench {
         server.script = {{200, "OK", kCanceling, {}}, {200, "OK", ended(), {}}, {200, "OK", resultLine + "\n", {}}};
     }
     const ai::BatchRecord& last() const { return saved.back(); }
+    // The next request gets no answer (its time limit passes); the ones after it do.
+    void leaveNextUnanswered() {
+        server.silent = true;
+        auto* t = new QTimer(&server);
+        QObject::connect(t, &QTimer::timeout, &server, [this, t, n = server.requests.size()] {
+            if (server.requests.size() == n) return;
+            server.silent = false;
+            t->deleteLater();
+        });
+        t->start(10);
+    }
+    // The only record in the song's folder.
+    QByteArray recordFile() const {
+        const QDir folder(song + "/batches");
+        const QStringList files = folder.entryList({"*.json"}, QDir::Files);
+        QFile f(folder.filePath(files.value(0)));
+        return files.size() == 1 && f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+    }
+    // The batch is still open: it counts, it can be asked for and stopped, and its record is as it was sent.
+    bool stillOpen() {
+        return button("studioBatchStop")->isEnabled() && button("studioBatchCollect")->isEnabled() && studio->costText().contains("An open batch") &&
+               (!song.isEmpty() || (last().state == ai::BatchState::Submitted && !last().requests[0].outcome));
+    }
 };
+
+const QByteArray kRefused = R"({"type":"error","error":{"type":"invalid_request_error","message":"this batch cannot be canceled"}})";
+MockHttpServer::Reply refused() { return {400, "Bad Request", kRefused, {}}; }
+MockHttpServer::Reply answer(const QByteArray& body) { return {200, "OK", body, {}}; }
+// The provider names the time at which a stop was begun, also in the description of an ended batch.
+QByteArray stopBegun(QByteArray description) { return description.replace("\"type\":\"message_batch\"", "\"type\":\"message_batch\",\"cancel_initiated_at\":\"2026-12-23T14:05:00Z\""); }
 
 const QByteArray kCanceledLine = R"({"custom_id":"status-check","result":{"type":"canceled"}})";
 QByteArray answeredLine() { return R"({"custom_id":"status-check","result":{"type":"succeeded","message":)" + kReply + "}}"; }
@@ -175,6 +226,124 @@ private slots:
         JsonObject top = j.asObject();
         top["requests"] = Json(JsonArray{Json(req)});
         QVERIFY(!ai::BatchRecord::fromJson(Json(top)).ok());
+    }
+
+    // MG-4316, FR-001 to FR-004.
+    void refusedStopIsNotStopped() {
+        Bench b;
+        QVERIFY(b.openBatch());
+        b.server.script = {refused(), answer(kAccepted)};
+        const QString said = b.press("studioBatchStop");
+        QVERIFY2(said.contains("was not stopped: the provider refused it") && said.contains("this batch cannot be canceled") &&
+                     said.contains("may go on and be charged") && said.contains("stays open") && !said.contains("was stopped"), qPrintable(said));
+        QVERIFY(b.stillOpen());
+    }
+
+    void unreachableStopIsNotStopped() {
+        Bench b;
+        QVERIFY(b.openBatch());
+        b.window->models()->setNetworkMode(qt::NetworkMode::Offline);  // the person's own switch: nothing may leave
+        const int connections = b.server.connections;
+        QString said = b.press("studioBatchStop");
+        QVERIFY2(said.contains("was not stopped: nothing was sent") && said.contains("stays open") && !said.contains("was stopped"), qPrintable(said));
+        QCOMPARE(b.server.connections, connections);
+        QVERIFY(b.stillOpen());
+        b.window->models()->setNetworkMode(qt::NetworkMode::LocalOnly);
+        b.server.server.close();  // nobody listens at the address any more
+        said = b.press("studioBatchStop");
+        QVERIFY2(said.contains("was not stopped: nothing was sent") && said.contains("stays open") && !said.contains("was stopped"), qPrintable(said));
+        QVERIFY(b.stillOpen());
+    }
+
+    void timedOutStopSaysNotKnown() {
+        Bench b(false, 2);
+        QVERIFY(b.openBatch());
+        b.leaveNextUnanswered();
+        const QString said = b.press("studioBatchStop");
+        QVERIFY2(said.contains("it is not known whether the stop arrived") && said.contains("you can press Stop again") && !said.contains("was stopped") &&
+                     !said.contains("was not stopped"), qPrintable(said));
+        QVERIFY(b.stillOpen());
+    }
+
+    // FR-005: accepted, but the provider still works on it. The page, the record and a later start say so.
+    void acceptedStopStaysOpen() {
+        Bench b(true);
+        QVERIFY(b.openBatch());
+        QVERIFY(!b.recordFile().contains("stop_accepted"));
+        b.server.script = {answer(kCanceling), answer(kCanceling)};
+        QString said = b.press("studioBatchStop");
+        const auto saysAccepted = [](const QString& t) {
+            return t.contains("the provider accepted the stop and is finishing the requests it had already begun") && t.contains("may be charged") &&
+                   t.contains("Get the batch results") && !t.contains("was stopped") && !t.contains("was not stopped");
+        };
+        QVERIFY2(saysAccepted(said), qPrintable(said));
+        QVERIFY(b.stillOpen());
+        QVERIFY2(b.recordFile().contains("stop_accepted") && b.recordFile().contains("\"state\":\"submitted\""), b.recordFile().constData());
+        // Pressed again and refused, because it is stopping already: the accepted stop still holds.
+        b.server.script = {refused(), answer(kCanceling)};
+        said = b.press("studioBatchStop");
+        QVERIFY2(saysAccepted(said), qPrintable(said));
+        b.start();
+        QVERIFY2(b.note().contains("A stop was accepted on 20") && b.stillOpen(), qPrintable(b.note()));
+        QVERIFY(b.ready());
+        b.server.script = {answer(b.ended()), answer(kCanceledLine + "\n")};
+        said = b.press("studioBatchCollect");
+        QVERIFY2(said.contains("was stopped") && said.contains("Cancelled: status-check"), qPrintable(said));
+        QVERIFY2(b.recordFile().contains("\"state\":\"cancelled\"") && !b.recordFile().contains("stop_accepted"), b.recordFile().constData());
+    }
+
+    // FR-006: a request that was finished while the provider stopped is answered, shown and charged as answered.
+    void answersAfterTheStopAreKept() {
+        Bench b;
+        QVERIFY(b.openBatch());
+        b.server.script = {answer(kCanceling), answer(kCanceling)};
+        b.press("studioBatchStop");
+        b.server.script = {answer(stopBegun(b.ended())), answer(answeredLine() + "\n")};
+        const QString said = b.press("studioBatchCollect");
+        QVERIFY2(said.contains("Answered: status-check") && said.contains("Claude answered status-check: \"OK\""), qPrintable(said));
+        QVERIFY(b.last().state == ai::BatchState::Cancelled && b.last().requests[0].outcome == std::optional<std::string>("answered"));
+        QVERIFY2(b.studio->costText().contains("known cost 0.009000 USD"), qPrintable(b.studio->costText()));
+    }
+
+    // FR-007: the batch had ended before the stop, so it is a finished batch.
+    void endedBeforeTheStopIsFinished() {
+        Bench b;
+        QVERIFY(b.openBatch());
+        b.server.script = {refused(), answer(b.ended()), answer(answeredLine() + "\n")};
+        const QString said = b.press("studioBatchStop");
+        QVERIFY2(said.contains("had ended before the stop") && said.contains("is finished. Claude answered \"OK\"") && !said.contains("was stopped"), qPrintable(said));
+        QVERIFY(b.last().state == ai::BatchState::Finished && !b.last().requests[0].outcome);
+        QVERIFY(!b.button("studioBatchStop")->isEnabled());
+    }
+
+    // FR-007: the stop arrived although no answer came back. The provider's description of the batch says so later.
+    void lateStopIsFoundInTheResults() {
+        Bench b(false, 2);
+        QVERIFY(b.openBatch());
+        b.leaveNextUnanswered();
+        QVERIFY(b.press("studioBatchStop").contains("it is not known whether"));
+        b.server.script = {answer(stopBegun(b.ended())), answer(kCanceledLine + "\n")};
+        const QString said = b.press("studioBatchCollect");
+        QVERIFY2(said.contains("was stopped") && said.contains("Cancelled: status-check"), qPrintable(said));
+        QVERIFY(b.last().state == ai::BatchState::Cancelled && b.last().requests[0].outcome == std::optional<std::string>("cancelled"));
+    }
+
+    // FR-012: whatever becomes of the stop, the batch is submitted once, and one press asks for one stop.
+    void noBatchIsSentAgain() {
+        const QByteArray unreadable = "not json";
+        for (const QList<MockHttpServer::Reply>& script : {QList<MockHttpServer::Reply>{refused(), answer(kAccepted)}, {answer(kCanceling), answer(kCanceling)},
+                                                          {answer(unreadable), answer(unreadable)}, {{500, "Error", "", {}}, {500, "Error", "", {}}}}) {
+            Bench b;
+            QVERIFY(b.openBatch());
+            const qsizetype before = b.server.requests.size();
+            b.server.script = script;
+            b.press("studioBatchStop");
+            QCOMPARE(resends(b.server.requests, before), 0);
+            int cancels = 0;
+            for (const auto& r : b.server.requests) cancels += isCancel(r);
+            QCOMPARE(cancels, 1);
+            QCOMPARE(b.server.requests.size(), before + 2);  // the stop and one question for the state
+        }
     }
 
     void plantedResendIsCaught() {

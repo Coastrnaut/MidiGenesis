@@ -129,7 +129,8 @@ public:
     QString offerBatch();
     QString sendBatch();
     QString collectBatches();
-    // MG-3847: asks the provider once to cancel each open batch and closes it; never sends again. Returns the note.
+    // MG-3847, MG-4316: asks the provider once to stop each open batch, with the account that sent it. Only a batch that the
+    // provider has ended is closed; the note says for each what became of the stop. Never sends a batch again.
     QString stopBatches();
     // MG-3802: the folder of the open song ("" = none). Its batch records are read without contacting anything: a batch that
     // was sent is open again, one whose answer never came is uncertain. New records are kept there; without a writable
@@ -257,8 +258,19 @@ private:
     void readSongBatches();
     bool canKeepBatch() const;
     Status keepBatch(const mg::ai::BatchRecord& record);
+    Status keepBatchRecord(const mg::ai::BatchRecord& record);
     std::optional<qt::ClaudeConfig> batchConfig() const;  // MG-3801: empty while a condition of the window is not met
-    QString noBatchReason() const;                        // MG-4286: which one
+    // MG-4316: for Stop and Get results: the key of the account that sent this batch, never another one.
+    struct OpenBatchRoute {
+        std::optional<qt::ClaudeConfig> config;  // empty: nothing may be contacted
+        QString account;                         // as shown; the one that is used, or the one that cannot be used
+        bool accountKnown = false;               // it is known that this account sent the batch
+        QString why;                             // without a configuration: the reason
+    };
+    OpenBatchRoute openBatchRoute(const std::string& batchId) const;
+    QString batchEndText(const std::string& batchId, const mg::ai::BatchCollected& c) const;   // of a batch that is closed now
+    QString batchStopText(const std::string& batchId, const mg::ai::BatchCollected& c) const;
+    QString batchAccountText(const OpenBatchRoute& used, const mg::ai::BatchCollected& c) const;  // " ..." when the account is not known
     void withdrawBatchOffer();
     QString batchStateText() const;
     void bookBatches();                 // after each use of the sender: adds what it booked and reads what is open

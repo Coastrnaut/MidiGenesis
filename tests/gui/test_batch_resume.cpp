@@ -260,7 +260,7 @@ private slots:
                 r.results[1].response.toolCalls = {call};
                 return r;
             }
-            void cancel(const std::string&) override {}
+            ai::BatchStopReply cancel(const std::string&) override { return {}; }
         } calls;
         calls.where = kept.destination;
         ai::BudgetLedger ledger;

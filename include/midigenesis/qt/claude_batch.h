@@ -35,7 +35,7 @@ public:
     mg::ai::RetentionDisclosure retention() const override { return mg::ai::claudeBatchRetention(); }
     mg::ai::BatchSubmitReply submit(const std::vector<mg::ai::BatchItem>& items) override;
     mg::ai::BatchResultsReply results(const std::string& batchId) override;
-    void cancel(const std::string& batchId) override;
+    mg::ai::BatchStopReply cancel(const std::string& batchId) override;
 
 private:
     struct Answer {

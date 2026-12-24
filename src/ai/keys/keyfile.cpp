@@ -331,6 +331,12 @@ std::optional<std::string> AccountPool::activeKey() const {
     if (active_ < 0) return std::nullopt;
     return accounts_[static_cast<std::size_t>(active_)].key;
 }
+std::optional<std::string> AccountPool::keyFor(std::string_view email) const {
+    std::lock_guard lock(m_);
+    for (const auto& a : accounts_)
+        if (sameEmail(a.email, trim(email))) return a.key;
+    return std::nullopt;
+}
 bool AccountPool::isUnusable(int index) const {
     std::lock_guard lock(m_);
     return index >= 0 && index < static_cast<int>(unusable_.size()) && unusable_[static_cast<std::size_t>(index)];

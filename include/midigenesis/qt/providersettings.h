@@ -121,6 +121,14 @@ ClaudeConfig claudeConfigFrom(const ProviderSettings& p, const NetworkSettings& 
 // MG-178: context length, timeout (local override up to 15 min) and capability flags from `p.local`; the optional
 // bearer token source (e.g. makeCompatibleTokenSource) is read on demand by the adapter, never stored.
 LlmEndpointConfig localConfigFrom(const ProviderSettings& p, const NetworkSettings& net, ConsentCheck consent, SecretSource apiToken = {});
+// MG-4316: which Claude account sent an open batch: its name as in `selectedAccount`, never a key, kept on this computer only
+// and never in the song. One entry per batch record, at most kMaxBatchAccounts; the oldest leaves first.
+inline constexpr int kMaxBatchAccounts = 200;
+// False when the entry could not be written, or when record key, time (UTC, as in the record) or account is not usable.
+bool rememberBatchAccount(QSettings& s, const QString& recordKey, const QString& created, const QString& account);
+QString batchAccount(QSettings& s, const QString& recordKey);  // "" when not known
+void forgetBatchAccount(QSettings& s, const QString& recordKey);
+
 // Consent request for the selected remote provider (destination, model and the configured limits).
 ConsentRequest consentRequestFor(const ProviderSettings& p);
 

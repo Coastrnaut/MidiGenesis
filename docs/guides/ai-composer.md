@@ -480,7 +480,9 @@ which the harmony, percussion, counterpoint and expression specialists are not i
 - **Settle after the answer.** The recorded spend uses the usage the provider reports, priced with your prices; it
   replaces the reservation. Without reported usage, an attempt that was sent stays charged at its reservation.
 - **Cost and token view.** It also lists **Check status**, the connection test and *Generate > Compose...*. The test batch
-  of the provider studio is not in it; the provider studio counts that. The requests of Claude Code
+  of the provider studio is not in it; the provider studio counts that. **Stop the batch** asks the provider to stop it: requests
+  that it has already begun may still finish and be charged, so the batch stays open, and says so, until the provider has ended it.
+  **Stop** and **Get the batch results** use the account that sent the batch, also when you have chosen another one since. The requests of Claude Code
   are not in it either. It lists every attempt of a budget period with where each number comes from (reported by the
   provider, or the reservation as an estimate) and the remaining caps per session, role and provider. Totals that
   include an unknown cost are lower bounds. Restarting the app or switching provider does not reset it; only an
@@ -920,7 +922,9 @@ wrapped around any provider:
   estimate; CTest `core.budget_estimate_vs_recorded` checks the documented tolerance of +/-25 % and
   reports such deviations). If any limit could be crossed, the attempt is **not sent** unless an
   approver explicitly allows that one attempt; without an approver it is refused with
-  `limit_exceeded` (`budget.requests`, `budget.cost`, ...).
+  `limit_exceeded` (`budget.requests`, `budget.cost`, ...). With a cost limit, a request without a price is refused with
+  `budget.cost_unknown`, and every request after one whose cost is not known with `budget.cost_unknown_earlier`: remove the cost
+  limit, or close the studio and open it again to start a new count.
 - **Recorded spend comes from the provider.** After the exchange the ledger charges the tokens the
   provider reported (input, cache creation, cache read and output), priced with your prices. Only
   when the provider reports no usage is the preflight estimate charged, labeled "usage not reported".

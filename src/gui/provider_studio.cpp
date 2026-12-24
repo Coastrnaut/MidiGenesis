@@ -530,6 +530,8 @@ struct ProviderStudio::Batch {
     std::size_t bookedAttempts = 0;        // of `ledger`, already part of the session totals
     // What the window shows, read after each use of the sender: a request may be running on another thread meanwhile.
     std::vector<std::string> open;
+    std::vector<std::string> stopAccepted;  // MG-4316: of the open batches: the time, or "" when no stop was accepted
+    QString account;                        // MG-4316: of the batch that is being sent
     mg::ai::BudgetTotals openWorst;
     bool busy = false;
     // MG-3802: the songs of this session. A record stays with the song it came from.
@@ -573,15 +575,46 @@ std::optional<qt::ClaudeConfig> ProviderStudio::batchConfig() const {
     return c;
 }
 
-// MG-4286: why there is no configuration for an open batch.
-QString ProviderStudio::noBatchReason() const {
-    return mode() == Mode::Claude ? models_->providerGateReason() : tr("choose Claude again first");
+namespace {
+QString shownAccount(const QString& account) {
+    return account == QLatin1String(mg::ai::kCredentialManagerAccount) ? ProviderStudio::tr("the key in the credential store") : account;
+}
+}  // namespace
+
+ProviderStudio::OpenBatchRoute ProviderStudio::openBatchRoute(const std::string& batchId) const {
+    OpenBatchRoute r;
+    QString account = qt::batchAccount(*openSettings(settingsFile_), QString::fromStdString(batch_->sender.recordKey(batchId)));
+    r.accountKnown = !account.isEmpty();
+    r.why = r.accountKnown ? models_->claudeGateReason() : models_->providerGateReason();
+    if (!r.accountKnown) account = models_->chosenAccountName();
+    r.account = shownAccount(account);
+    if (!r.why.isEmpty()) return r;
+    if (const QString problem = models_->accountProblem(account); !problem.isEmpty()) {
+        r.why = tr("it was sent with %1, and that account cannot be used now (%2). Nothing was contacted").arg(r.account, problem);
+        return r;
+    }
+    r.config = models_->claudeConfigFor(account, qt::consentCheckFor(*consent_, *currentConsentRequest()));
+    if (r.config) r.config->liveNetwork = qt::perUserNetworkSettingsSource(settingsFile_);  // MG-4227
+    return r;
+}
+
+QString ProviderStudio::batchAccountText(const OpenBatchRoute& used, const mg::ai::BatchCollected& c) const {
+    if (used.accountKnown) return QString();
+    return tr(" It is not known which account sent this batch; %1 was used.").arg(used.account) +
+           (c.notFound ? tr(" It may belong to another account.") : QString());
 }
 
 QString ProviderStudio::batchStateText() const {
     QStringList said;
     if (batch_) {
-        if (!batch_->open.empty()) said << tr("A batch is with the provider. Ask for its results; it is not sent again.");
+        bool plain = false;
+        for (const std::string& at : batch_->stopAccepted) {
+            if (at.empty()) plain = true;
+            else
+                said << tr("A batch is with the provider. A stop was accepted on %1; ask for its results.")
+                            .arg(QDateTime::fromString(QString::fromStdString(at), Qt::ISODate).toLocalTime().toString(QStringLiteral("yyyy-MM-dd HH:mm")));
+        }
+        if (plain) said.prepend(tr("A batch is with the provider. Ask for its results; it is not sent again."));
         const auto unclear = std::count_if(batch_->uncertain.begin(), batch_->uncertain.end(), [this](const std::string& key) {
             const auto at = batch_->places.find(key);
             return at == batch_->places.end() || at->second == batch_->song;
@@ -599,6 +632,18 @@ mg::ai::BudgetTotals ProviderStudio::openBatchWorst() const { return batch_ ? ba
 bool ProviderStudio::canKeepBatch() const { return batchSave_ || (batch_ && batch_->song && batch_->song->writable()); }
 
 Status ProviderStudio::keepBatch(const mg::ai::BatchRecord& record) {
+    // MG-4316: the account of a batch is kept on this computer before the batch leaves, and forgotten when the batch is closed.
+    using State = mg::ai::BatchState;
+    const QString key = QString::fromStdString(record.key);
+    if (record.state == State::Saved &&
+        !qt::rememberBatchAccount(*openSettings(settingsFile_), key, QString::fromStdString(record.created), batch_->account))
+        return Status::fail("batch.account_not_kept", "the account of this batch could not be kept in the settings");
+    const Status kept = keepBatchRecord(record);
+    if (record.state == State::Saved ? !kept.ok() : record.state != State::Submitted && kept.ok()) qt::forgetBatchAccount(*openSettings(settingsFile_), key);
+    return kept;
+}
+
+Status ProviderStudio::keepBatchRecord(const mg::ai::BatchRecord& record) {
     if (batchSave_) return batchSave_(record);
     if (const auto at = batch_->places.find(record.key); at != batch_->places.end()) return at->second->update(record);
     if (!batch_->song) return Status::fail("batch.no_place", "no place to keep the batch record");
@@ -657,6 +702,8 @@ void ProviderStudio::bookBatches() {
     uncached_.amount += uncached.amount;
     uncached_.notCounted += uncached.notCounted;
     batch_->open = batch_->sender.openBatches();
+    batch_->stopAccepted.clear();
+    for (const std::string& id : batch_->open) batch_->stopAccepted.push_back(batch_->sender.stopAccepted(id));
     batch_->openWorst = batch_->sender.openWorst();
 }
 
@@ -709,6 +756,11 @@ QString ProviderStudio::sendBatch() {
             return say(tr("Nothing was sent: %1.").arg(QString::fromStdString(a.error().message)));
         cfg->payloadGate = qt::payloadGateFor(approval);
     }
+    // MG-4316: the account is fixed for this batch, so that the kept name and the key are of the same one.
+    b.account = models_->chosenAccountName();
+    const auto own = models_->claudeConfigFor(b.account, cfg->consent);
+    if (!own) return say(tr("Nothing was sent: the provider settings changed. Show a new offer."));
+    cfg->credential = own->credential;
     b.route.setConfig(*cfg);
     b.sender.accept(offer);
     b.busy = true;
@@ -725,29 +777,28 @@ QString ProviderStudio::sendBatch() {
 
 QString ProviderStudio::collectBatches() {
     if (!batch_ || batch_->busy || batch_->open.empty()) return tr("There is no open batch.");
+    if (mode() != Mode::Claude) return tr("The results were not read: %1. The batch stays open.").arg(tr("choose Claude again first"));
     Batch& b = batch();
-    const auto cfg = batchConfig();
-    if (!cfg) return tr("The results were not read: %1. The batch stays open.").arg(noBatchReason());
-    b.route.setConfig(*cfg);
     QStringList said;
     const auto open = b.open;
     b.busy = true;
     for (const std::string& id : open) {
+        const OpenBatchRoute with = openBatchRoute(id);  // MG-4316: the account that sent it
+        if (!with.config) {
+            said << tr("The results of batch %1 were not read: %2. The batch stays open.").arg(QString::fromStdString(id), with.why);
+            continue;
+        }
+        b.route.setConfig(*with.config);
         const mg::ai::BatchCollected c = runOffUiThread<mg::ai::BatchCollected>([&b, &id] { return b.sender.collect(id); });
         const QString name = QString::fromStdString(id), message = QString::fromStdString(c.message);
         if (!c.ok || c.pending) {
-            said << tr("Batch %1 is still open: %2.").arg(name, message);
+            said << tr("Batch %1 is still open: %2.").arg(name, message) + batchAccountText(with, c);
             if (!c.ok)  // MG-3802 FR-012: a way out when the provider no longer has it
                 said << tr("Its record is batches/%1.json in the song's folder. Without that file it no longer counts after a restart.")
                             .arg(QString::fromStdString(b.sender.recordKey(id)));
             continue;
         }
-        for (const auto& i : c.items) {
-            if (i.missing) said << tr("Batch %1 is finished, without a result.").arg(name);
-            else if (!i.response.ok) said << tr("Batch %1 is finished. The request failed: %2.").arg(name, QString::fromStdString(i.response.failure.message));
-            else said << tr("Batch %1 is finished. Claude answered \"%2\".").arg(name, QString::fromStdString(i.response.text).left(40));
-            if (i.servedModel) said << QString::fromStdString(mg::ai::otherModelText(*i.servedModel, c.model));  // MG-1329
-        }
+        said << batchEndText(id, c) + batchAccountText(with, c);
     }
     b.busy = false;
     bookBatches();
@@ -756,35 +807,81 @@ QString ProviderStudio::collectBatches() {
     return said.join(QLatin1Char(' '));
 }
 
-// MG-3847 (specs/3847-mg-3847-provider-batch-stop-button): one cancel per open batch, then one read of what the provider
-// still returns; the batch is closed and its record says which requests were answered and which were cancelled. Never
-// submits anything.
-QString ProviderStudio::stopBatches() {
-    if (!batch_ || batch_->busy || batch_->open.empty()) return tr("There is no open batch.");
-    Batch& b = batch();
-    const auto cfg = batchConfig();
-    if (!cfg) return tr("The batch was not stopped: %1. The batch stays open.").arg(noBatchReason());
-    b.route.setConfig(*cfg);
+QString ProviderStudio::batchEndText(const std::string& batchId, const mg::ai::BatchCollected& c) const {
+    const QString name = QString::fromStdString(batchId);
     QStringList said;
-    const auto open = b.open;
-    b.busy = true;
-    for (const std::string& id : open) {
-        const mg::ai::BatchCollected c = runOffUiThread<mg::ai::BatchCollected>([&b, &id] { return b.sender.cancel(id); });
-        const QString name = QString::fromStdString(id);
-        if (c.pending || c.code == mg::ai::kBatchUnknownCode) {
-            said << tr("Batch %1 was not stopped: %2.").arg(name, QString::fromStdString(c.message));
-            continue;
-        }
-        QStringList answered, cancelled;
+    if (c.closed == mg::ai::BatchState::Cancelled) {
+        QStringList answered, cancelled, answers;
         for (const auto& i : c.items) {
+            const QString item = QString::fromStdString(i.name);
             const bool wasCancelled = i.missing || (!i.response.ok && i.response.failure.kind == mg::ai::FailureKind::Cancelled);
-            (wasCancelled ? cancelled : answered) << QString::fromStdString(i.name);
+            (wasCancelled ? cancelled : answered) << item;
+            if (wasCancelled) continue;  // MG-4316: every answer is shown, as after Get results
+            answers << (i.response.ok ? tr("Claude answered %1: \"%2\".").arg(item, QString::fromStdString(i.response.text).left(40))
+                                      : tr("The request %1 failed: %2.").arg(item, QString::fromStdString(i.response.failure.message)));
         }
         const QString none = tr("none");
         said << tr("Batch %1 was stopped. Answered: %2. Cancelled: %3. Nothing was sent again.")
                     .arg(name, answered.isEmpty() ? none : answered.join(QStringLiteral(", ")), cancelled.isEmpty() ? none : cancelled.join(QStringLiteral(", ")));
+        said << answers;
         for (const auto& i : c.items)
             if (i.servedModel) said << QString::fromStdString(i.name) + QStringLiteral(": ") + QString::fromStdString(mg::ai::otherModelText(*i.servedModel, c.model));  // MG-1329
+    } else {
+        for (const auto& i : c.items) {
+            if (i.missing) said << tr("Batch %1 is finished, without a result.").arg(name);
+            else if (!i.response.ok) said << tr("Batch %1 is finished. The request failed: %2.").arg(name, QString::fromStdString(i.response.failure.message));
+            else said << tr("Batch %1 is finished. Claude answered \"%2\".").arg(name, QString::fromStdString(i.response.text).left(40));
+            if (i.servedModel) said << QString::fromStdString(mg::ai::otherModelText(*i.servedModel, c.model));  // MG-1329
+        }
+    }
+    if (c.recordUnsaved) said << tr("Its record in the song's folder could not be saved, so the batch may be shown as open after a restart.");
+    return said.join(QLatin1Char(' '));
+}
+
+// MG-4316 (specs/4316-mg-4316-stop-batch-tells-the-truth/contracts/stop-answers.md)
+QString ProviderStudio::batchStopText(const std::string& batchId, const mg::ai::BatchCollected& c) const {
+    using Outcome = mg::ai::BatchStopReply::Outcome;
+    const QString name = QString::fromStdString(batchId), message = QString::fromStdString(c.message);
+    if (c.closed == mg::ai::BatchState::Cancelled) return batchEndText(batchId, c);
+    if (c.closed) return tr("Batch %1 had ended before the stop.").arg(name) + QLatin1Char(' ') + batchEndText(batchId, c);
+    if (!c.stop) return tr("Batch %1 was not stopped: %2.").arg(name, message);
+    QString said;
+    const QString why = QString::fromStdString(c.stop->reason);
+    if (!c.stopAccepted.empty())  // now, or at an earlier press
+        said = tr("Batch %1: the provider accepted the stop and is finishing the requests it had already begun. They may be charged. "
+                  "Press \"Get the batch results\" later.")
+                   .arg(name);
+    else if (c.stop->outcome == Outcome::Refused)
+        said = tr("Batch %1 was not stopped: the provider refused it (%2). It may go on and be charged. It stays open.").arg(name, why);
+    else if (c.stop->outcome == Outcome::NotSent)
+        said = tr("Batch %1 was not stopped: nothing was sent (%2). It may go on and be charged. It stays open.").arg(name, why);
+    else
+        said = tr("Batch %1: it is not known whether the stop arrived (%2). It may go on and be charged. It stays open; you can press Stop again.").arg(name, why);
+    if (c.code == mg::ai::kBatchResultsMismatchCode) said += tr(" Its results were not used: %1.").arg(message);
+    if (c.recordUnsaved) said += tr(" Its record in the song's folder could not be saved, so this is not shown after a restart.");
+    return said;
+}
+
+// MG-3847 (specs/3847-mg-3847-provider-batch-stop-button), MG-4316: one stop per open batch, then one question for its state.
+// A batch is closed, and called stopped, only when the provider has ended it. Never submits anything.
+QString ProviderStudio::stopBatches() {
+    if (!batch_ || batch_->busy || batch_->open.empty()) return tr("There is no open batch.");
+    if (mode() != Mode::Claude) return tr("The batch was not stopped: %1. The batch stays open.").arg(tr("choose Claude again first"));
+    Batch& b = batch();
+    QStringList said;
+    const auto open = b.open;
+    b.busy = true;
+    for (const std::string& id : open) {
+        const OpenBatchRoute with = openBatchRoute(id);  // MG-4316: the account that sent it
+        if (!with.config) {
+            said << (with.accountKnown && models_->claudeGateReason().isEmpty()
+                         ? tr("Batch %1 was not stopped: %2. It stays open.").arg(QString::fromStdString(id), with.why)
+                         : tr("Batch %1 was not stopped: nothing was sent (%2). It may go on and be charged. It stays open.").arg(QString::fromStdString(id), with.why));
+            continue;
+        }
+        b.route.setConfig(*with.config);
+        const mg::ai::BatchCollected c = runOffUiThread<mg::ai::BatchCollected>([&b, &id] { return b.sender.cancel(id); });
+        said << batchStopText(id, c) + batchAccountText(with, c);
     }
     b.busy = false;
     bookBatches();

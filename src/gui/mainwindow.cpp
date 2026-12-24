@@ -2195,6 +2195,7 @@ void noteBudgetStop(ai::FallbackReport& rep, const ai::BudgetLedger& used, std::
     std::string why;
     if (code.rfind("budget.persistent", 0) == 0) why = "it could not be entered in the song's cost record";
     else if (code == ai::kPriceMissingCode) why = "the model has no price in the Provider studio (Cost and budget)";
+    else if (const std::string unknown = ai::costUnknownText(code); !unknown.empty()) why = unknown;  // MG-4316
     else {
         const std::string limit = code == "budget.requests" ? "request" : code == "budget.cost" ? "cost" : code.find("token") != std::string::npos ? "token" : "session";
         why = "it could go past your " + limit + " limit in the Provider studio (Cost and budget)";

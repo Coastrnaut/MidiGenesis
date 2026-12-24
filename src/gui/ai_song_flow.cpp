@@ -282,7 +282,8 @@ void AiSongFlow::onReply() {
     // MG-4379: and so is a lost limit, with the way to confirm it.
     const bool told = !reply.ok && (code == "net.uncertain_delivery" || code == ai::kPrivacyTextTooLong || code == ai::kLimitsUnconfirmedCode ||
                                     ai::factory::networkHolds(code));
-    showOutcome(*step.value().outcome, told ? qs(reply.failure.message) : QString());
+    const std::string unknown = reply.ok ? std::string() : ai::costUnknownText(code);  // MG-4316: a cost limit that cannot be checked
+    showOutcome(*step.value().outcome, told ? qs(reply.failure.message) : unknown.empty() ? QString() : tr("This request was not sent: %1.").arg(qs(unknown)));
 }
 
 void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out, const QString& detail) {

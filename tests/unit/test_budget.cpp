@@ -80,6 +80,7 @@ private slots:
     void approvalCoversOneAttempt();
     void declinedApprovalSendsNothing();
     void costLimitWithUnknownPriceNeedsApproval();
+    void earlierUnknownCostHasItsOwnCode();
     void costLimitUsesWorstCase();
     void unreportedUsageIsChargedAtWorstCase();
     void durationLimit();
@@ -117,7 +118,7 @@ void TestBudget::defaultModelPricesAdapterRequests() {
     BudgetLimits l;
     l.maxCost = 1.0;
     BudgetedProvider noDefault(inner, l, testPrices());
-    QCOMPARE(QString::fromStdString(noDefault.send(r).failure.code), QString("budget.cost"));  // cannot be priced
+    QCOMPARE(QString::fromStdString(noDefault.send(r).failure.code), QString("budget.cost_unknown"));  // cannot be priced (MG-4316)
     BudgetedProvider b(inner, l, testPrices());
     b.setDefaultModel("test-model");
     QVERIFY(b.send(r).ok);
@@ -285,9 +286,28 @@ void TestBudget::costLimitWithUnknownPriceNeedsApproval() {
     std::string reason;
     BudgetedProvider b(inner, l, PriceTable{}, [&](const OverCapRequest& o) { reason = o.reason; return false; });
     const auto r = b.send(req());
-    QCOMPARE(QString::fromStdString(r.failure.code), QString("budget.cost"));
+    QCOMPARE(QString::fromStdString(r.failure.code), QString("budget.cost_unknown"));
     QVERIFY2(QString::fromStdString(reason).contains("cost unknown"), reason.c_str());
     QCOMPARE(inner.calls(), 0);
+}
+
+// MG-4316: the first request had no price; with a price for the next one the limit still cannot be checked, and the code says why.
+void TestBudget::earlierUnknownCostHasItsOwnCode() {
+    ScriptedModelProvider inner("scripted", localCaps(), {okWith(10, 10), okWith(10, 10)});
+    BudgetLimits l;
+    l.maxCost = 100;
+    bool approve = true;
+    BudgetedProvider b(inner, l, testPrices(), [&](const OverCapRequest&) { return approve; });
+    StructuredRequest unpriced = req(10);
+    unpriced.model = "another-model";
+    QVERIFY(b.send(unpriced).ok);  // approved once, its cost stays unknown
+    approve = false;
+    const auto r = b.send(req(10));
+    QCOMPARE(QString::fromStdString(r.failure.code), QString("budget.cost_unknown_earlier"));
+    QCOMPARE(inner.calls(), 1);
+    QVERIFY(costUnknownText("budget.cost").empty());
+    QVERIFY(costUnknownText(r.failure.code).find("earlier request") != std::string::npos);
+    QVERIFY(costUnknownText("budget.cost_unknown").find("earlier") == std::string::npos);
 }
 
 void TestBudget::costLimitUsesWorstCase() {

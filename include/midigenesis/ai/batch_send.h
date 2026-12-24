@@ -77,6 +77,14 @@ struct BatchResultsReply {
     bool finished = false;  // false: the provider is still working
     std::vector<BatchResult> results;
     std::string message;
+    bool stopBegun = false;  // MG-4316: the provider says that a stop of this batch was begun
+    bool notFound = false;   // MG-4316: the provider does not know this batch
+};
+// MG-4316: what became of a request to stop. Only Accepted means that the provider stops the batch; it may still finish
+// and charge what it had begun.
+struct BatchStopReply {
+    enum class Outcome { Accepted, Refused, NotSent, Unknown } outcome = Outcome::Unknown;
+    std::string reason;  // empty when accepted
 };
 class BatchRoute {
 public:
@@ -87,7 +95,7 @@ public:
     virtual RetentionDisclosure retention() const { return {}; }
     virtual BatchSubmitReply submit(const std::vector<BatchItem>& items) = 0;
     virtual BatchResultsReply results(const std::string& batchId) = 0;
-    virtual void cancel(const std::string& batchId) = 0;
+    virtual BatchStopReply cancel(const std::string& batchId) = 0;
 };
 
 enum class BatchState { Saved, Submitted, Refused, Uncertain, Finished, Cancelled };
@@ -115,6 +123,9 @@ struct BatchRecord {
     std::string destination;  // MG-3801: a batch is collected only where it was sent
     std::string model;
     std::vector<BatchRequestRecord> requests;
+    // MG-4316: when the provider accepted a stop (form as `created`), only while the batch is still submitted. "" and absent
+    // everywhere else, so other records keep their bytes.
+    std::string stopAccepted;
     Json toJson() const;
     static Result<BatchRecord> fromJson(const Json& j);  // batch.record_invalid when a rule of the data model is broken
 };
@@ -136,6 +147,12 @@ struct BatchCollected {
     bool pending = false;
     std::string code, message;
     std::string model;                    // the model the batch asked for ("" when no open batch has the name)
+    // MG-4316
+    std::optional<BatchState> closed;     // Finished, or Cancelled when a stop was begun; empty: the batch is still open
+    std::optional<BatchStopReply> stop;   // of cancel(), when the route was asked to stop
+    std::string stopAccepted;             // while it is open: when the provider accepted a stop, now or earlier
+    bool notFound = false;                // the provider does not know this batch
+    bool recordUnsaved = false;           // what is said here is not in the stored record
     std::vector<BatchItemOutcome> items;  // in the order of the batch; empty unless ok and not pending
 };
 
@@ -155,7 +172,8 @@ public:
     bool accept(int offerId);  // false for an unknown, refused or already sent offer
     BatchSendResult send(int offerId, const std::vector<BatchItem>& items);
     BatchCollected collect(const std::string& batchId);
-    // Asks the route to stop and closes the batch: finished results are kept, the rest is booked at the worst case.
+    // Asks the route once to stop, then once for the state (MG-4316). Only a batch that the provider has ended is closed: every
+    // answer is kept, the rest is booked at the worst case. Else it stays open and keeps counting, whatever the stop did.
     BatchCollected cancel(const std::string& batchId);
     // MG-3801: the batches that are submitted and not booked, and what they count at their worst case.
     std::vector<std::string> openBatches() const;
@@ -165,6 +183,7 @@ public:
     // that are already known: nothing. Contacts nothing and never sends.
     BatchState resume(const BatchRecord& record);
     std::string recordKey(const std::string& batchId) const;  // of an open batch; "" when unknown
+    std::string stopAccepted(const std::string& batchId) const;  // MG-4316: of an open batch; "" when no stop was accepted
     // MG-3801: later offers, checks and bookings use these. What an open batch counts was fixed when it was sent.
     void setRules(PriceTable prices, PrivacyPolicy policy);
 
@@ -178,7 +197,7 @@ private:
         std::vector<BatchItem> items;  // empty after resume: the text is not kept
     };
     BatchRouteInput inputFor(const std::vector<BatchItem>& items) const;
-    BatchCollected close(const std::string& batchId, bool cancelled);
+    BatchCollected close(const std::string& batchId);  // when the provider has ended it
     std::vector<BatchRequestRecord> requestsFor(const std::vector<BatchItem>& items) const;
     void book(const std::string& model, const BatchRequestRecord& request, const StructuredResponse* response);
 

@@ -5,6 +5,7 @@
 #include <QHostAddress>
 #include <QRegularExpression>
 #include <QUrl>
+#include <algorithm>
 
 #include "midigenesis/ai/grammar_decoding.h"
 #include "midigenesis/ai/key_ring.h"
@@ -348,6 +349,41 @@ LlmEndpointConfig localConfigFrom(const ProviderSettings& p, const NetworkSettin
     c.apiToken = std::move(apiToken);
     c.consentPolicy.loopback = p.loopbackConsent;  // MG-486
     return c;
+}
+
+namespace {
+const QString kBatchAccounts = QStringLiteral("batches/accounts");  // <record key> = "<time> <account>"
+bool isBatchRecordKey(const QString& key) {
+    static const QRegularExpression form(QStringLiteral("^[0-9a-f]{32}$"));
+    return form.match(key).hasMatch();
+}
+}  // namespace
+
+bool rememberBatchAccount(QSettings& s, const QString& recordKey, const QString& created, const QString& account) {
+    static const QRegularExpression time(QStringLiteral("^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"));
+    const QString who = sanitizeAccountSelection(account);
+    if (who.isEmpty() || !isBatchRecordKey(recordKey) || !time.match(created).hasMatch()) return false;
+    s.beginGroup(kBatchAccounts);
+    s.setValue(recordKey, created + QLatin1Char(' ') + who);
+    QStringList others;  // time first, so that the oldest comes first
+    for (const QString& key : s.childKeys())
+        if (key != recordKey) others << s.value(key).toString() + QLatin1Char(' ') + key;
+    std::sort(others.begin(), others.end());
+    while (others.size() >= kMaxBatchAccounts) s.remove(others.takeFirst().section(QLatin1Char(' '), -1));
+    s.endGroup();
+    s.sync();
+    return s.status() == QSettings::NoError;
+}
+
+QString batchAccount(QSettings& s, const QString& recordKey) {
+    if (!isBatchRecordKey(recordKey)) return QString();
+    return sanitizeAccountSelection(s.value(kBatchAccounts + QLatin1Char('/') + recordKey).toString().section(QLatin1Char(' '), 1));
+}
+
+void forgetBatchAccount(QSettings& s, const QString& recordKey) {
+    if (!isBatchRecordKey(recordKey)) return;
+    s.remove(kBatchAccounts + QLatin1Char('/') + recordKey);
+    s.sync();
 }
 
 ConsentRequest consentRequestFor(const ProviderSettings& p) {

@@ -134,7 +134,7 @@ MG_TEST_MAIN(price_missing_admission_check) {
         l.maxCost = 1.0;
         ai::BudgetedProvider b(inner, l, {});
         b.setUnpricedAdmission({true, true});
-        PM_CHECK(b.send(request()).failure.code == "budget.cost");
+        PM_CHECK(b.send(request()).failure.code == "budget.cost_unknown");  // MG-4316
         PM_CHECK(inner.sends == 0);
     }
     // Billable with a complete price: admitted, cost estimated from the prices, no approval mark.

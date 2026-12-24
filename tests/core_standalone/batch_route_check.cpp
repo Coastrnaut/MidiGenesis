@@ -5,6 +5,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <optional>
 #include <string>
 
 #include "midigenesis/ai/audit.h"
@@ -222,11 +223,15 @@ void collects() {
         const auto c = b.sender.collect("batch-1");
         check(!c.ok && c.code == kBatchResultsMismatchCode && c.items.empty() && b.ledger.attempts().empty(), std::string("US2-11 ") + extra);
     }
-    {  // Cancelled: nothing resent, what is missing is booked at the worst case.
+    {  // Cancelled: nothing resent, what is missing is booked at the worst case. MG-4316: only when the provider has ended it.
         Bench b;
         check(b.sender.send(b.accepted(), b.items).ok, "sent");
-        const auto c = b.sender.cancel("batch-1");
-        check(b.route.cancels == 1 && b.route.submissions == 1 && c.items.size() == 3 && b.ledger.totals().outputTokens == 300, "cancelled batch");
+        auto c = b.sender.cancel("batch-1");
+        check(b.route.cancels == 1 && b.route.submissions == 1 && c.pending && !c.closed && c.items.empty() && b.ledger.attempts().empty(),
+              "a stop that was only accepted closes and books nothing");
+        b.route.answer = {true, true, {}, ""};
+        c = b.sender.collect("batch-1");
+        check(b.route.submissions == 1 && c.items.size() == 3 && b.ledger.totals().outputTokens == 300, "cancelled batch");
         check(b.saved.back().state == BatchState::Cancelled, "cancelled state");
     }
     {  // Replay: recorded answers come back to their own requests; an untrusted reply is denied.
@@ -244,6 +249,88 @@ void collects() {
         check(c.ok && c.items.size() == 3 && c.items[0].response.text == "first" && c.items[2].missing, "replayed answers");
         check(c.items.size() == 3 && !c.items[1].response.ok && c.items[1].response.text.empty(), "FR-014 oversized reply denied");
         check(ledger.attempts().size() == 3 && ledger.attempts()[1].usageReported, "a denied reply is still booked");
+    }
+}
+
+// MG-4316: what a stop does to the record (data-model.md): what the provider answered to the stop, and what it says of the batch.
+void stops() {
+    using mg::Json;
+    using mg::JsonObject;
+    using Outcome = BatchStopReply::Outcome;
+    enum class At { Working, WorkingStopBegun, Ended, EndedStopBegun, Mismatch, NoAnswer };
+    struct Row {
+        const char* what;
+        Outcome stop;
+        At at;
+        std::optional<BatchState> closed;  // empty: stays open
+        bool marked;                       // the open record says that a stop was accepted
+    };
+    const Row rows[] = {
+        {"accepted, ended", Outcome::Accepted, At::Ended, BatchState::Cancelled, false},
+        {"accepted, working", Outcome::Accepted, At::Working, std::nullopt, true},
+        {"accepted, state not known", Outcome::Accepted, At::NoAnswer, std::nullopt, true},
+        {"accepted, results do not match", Outcome::Accepted, At::Mismatch, std::nullopt, true},
+        {"refused, ended", Outcome::Refused, At::Ended, BatchState::Finished, false},
+        {"refused, working", Outcome::Refused, At::Working, std::nullopt, false},
+        {"refused, stop begun elsewhere", Outcome::Refused, At::EndedStopBegun, BatchState::Cancelled, false},
+        {"not sent, state not known", Outcome::NotSent, At::NoAnswer, std::nullopt, false},
+        {"not sent, ended", Outcome::NotSent, At::Ended, BatchState::Finished, false},
+        {"unknown, working", Outcome::Unknown, At::Working, std::nullopt, false},
+        {"unknown, stopping", Outcome::Unknown, At::WorkingStopBegun, std::nullopt, false},
+        {"unknown, ended after a begun stop", Outcome::Unknown, At::EndedStopBegun, BatchState::Cancelled, false},
+        {"unknown, results do not match", Outcome::Unknown, At::Mismatch, std::nullopt, false},
+    };
+    for (const Row& row : rows) {
+        const std::string what = std::string("MG-4316 ") + row.what;
+        Bench b;
+        check(b.sender.send(b.accepted(), b.items).ok, "sent");
+        const std::string before = b.saved.back().toJson().dump();
+        const auto savedBefore = b.saved.size();
+        b.route.stopReply = {row.stop, row.stop == Outcome::Accepted ? "" : "because"};
+        BatchResultsReply& a = b.route.answer;
+        a.ok = row.at != At::NoAnswer;
+        a.finished = row.at == At::Ended || row.at == At::EndedStopBegun || row.at == At::Mismatch;
+        a.stopBegun = row.at == At::WorkingStopBegun || row.at == At::EndedStopBegun;
+        if (a.finished) a.results = {{row.at == At::Mismatch ? "zzz" : "a", batch::answer("kept")}};
+        const auto c = b.sender.cancel("batch-1");
+        check(b.route.cancels == 1 && b.route.submissions == 1, what + ": one stop, nothing sent again");
+        check(c.stop && c.stop->outcome == row.stop, what + ": the answer is handed on");
+        check(c.closed == row.closed, what + ": closed as the provider says");
+        const BatchRecord& last = b.saved.back();
+        if (row.closed) {
+            check(b.sender.openBatches().empty() && last.state == *row.closed && last.stopAccepted.empty(), what + ": closed record");
+            check(c.items.size() == 3 && c.items[0].response.text == "kept" && c.items[1].missing, what + ": every answer is kept");
+            check(b.ledger.attempts().size() == 3 && b.ledger.totals().outputTokens == 220, what + ": booked, the missing ones at the worst case");
+            const bool outcomes = last.requests[0].outcome == std::optional<std::string>("answered") && last.requests[1].outcome == std::optional<std::string>("cancelled");
+            check(outcomes == (*row.closed == BatchState::Cancelled), what + ": outcomes only of a stopped batch");
+        } else {
+            check(b.sender.openBatches().size() == 1 && c.items.empty() && b.ledger.attempts().empty() && b.sender.openWorst().requestsSent == 3,
+                  what + ": open, counted, nothing booked");
+            check(b.sender.stopAccepted("batch-1").empty() != row.marked && c.stopAccepted == b.sender.stopAccepted("batch-1"), what + ": the mark");
+            check(row.marked ? b.saved.size() == savedBefore + 1 && !last.stopAccepted.empty() : last.toJson().dump() == before, what + ": the record");
+        }
+    }
+    {  // A second press keeps the first time; a record that cannot be saved is said.
+        Bench b;
+        check(b.sender.send(b.accepted(), b.items).ok, "sent");
+        (void)b.sender.cancel("batch-1");
+        const std::string first = b.sender.stopAccepted("batch-1");
+        const auto saves = b.saved.size();
+        b.route.stopReply = {Outcome::Refused, "no"};
+        const auto c = b.sender.cancel("batch-1");
+        check(!first.empty() && c.stopAccepted == first && b.saved.size() == saves, "MG-4316 the first accepted stop stays");
+        // The record: read back as written; another form or another state is not read.
+        const Json good = b.saved.back().toJson();
+        const auto back = BatchRecord::fromJson(good);
+        check(back.ok() && back.value().stopAccepted == first && back.value().toJson().dump() == good.dump(), "MG-4316 the mark is read back");
+        for (const char* wrong : {"", "yesterday", "2026-12-23 14:05:00", "2026-12-23T14:05:00", "2026-12-23T14:05:0xZ"}) {
+            JsonObject o = good.asObject();
+            o["stop_accepted"] = Json(std::string(wrong));
+            check(!BatchRecord::fromJson(Json(o)).ok(), std::string("MG-4316 not a time: ") + wrong);
+        }
+        JsonObject o = good.asObject();
+        o["state"] = Json(std::string("finished"));
+        check(!BatchRecord::fromJson(Json(o)).ok(), "MG-4316 the mark belongs to a submitted batch");
     }
 }
 }  // namespace
@@ -298,6 +385,7 @@ MG_TEST_MAIN(batch_route_check) {
     offers();
     sends();
     collects();
+    stops();
     // The cache-prefix option is hashed only when set.
     StructuredRequest r;
     r.model = "m";

@@ -4,6 +4,7 @@
 // account's key file is missing (or does not hold the account) while another account's key is stored. Invented keys, a MOCK
 // adapter, a scripted model list and a stand-in server on 127.0.0.1; nothing reaches a provider.
 #include "mg_test_main.h"
+#include <QDirIterator>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
@@ -133,6 +134,12 @@ private slots:
     void batchRefused_data() { unusableChoices(); }
     void batchRefused();
     void batchResultsRefused();
+    void stopUsesTheStartingAccount();
+    void resultsUseTheStartingAccount();
+    void startingAccountSurvivesARestart();
+    void goneAccountContactsNobody();
+    void unknownAccountIsNamed();
+    void songFolderHoldsNoAccount();
     void retryRefused_data() { unusableChoices(); }
     void retryRefused();
     void retryUsesChosenAccount();
@@ -227,6 +234,145 @@ void TestMg4286EveryPageAccount::batchResultsRefused() {
     QVERIFY(s.w->models()->reloadKeyFile());
     press(s, "studioBatchCollect", "studioBatchNote");
     QVERIFY2(onlyOwner(ownersAt(s.server), kBob) && s.server.requests.size() == 2, qPrintable(ownersAt(s.server).join(", ")));
+}
+
+// MG-4316: Stop and Get results use the account that sent the batch, whatever is chosen meanwhile.
+namespace {
+QByteArray batchText(const char* name, const char* status) {
+    return QByteArray(R"({"id":")") + name + R"(","type":"message_batch","processing_status":")" + status + R"(","results_url":null})";
+}
+QString sendBatch(StudioWindow& s, const char* name) {
+    s.server.body = batchText(name, "in_progress");
+    press(s, "studioBatchOffer", "studioBatchNote");
+    return press(s, "studioBatchSend", "studioBatchNote");
+}
+// Whose key each request about this batch carried.
+QStringList ownersOf(const MockHttpServer& server, const char* name) {
+    QStringList out;
+    for (const QByteArray& r : server.requests)
+        if (r.left(r.indexOf('\n')).contains(name)) out << ownerIn(QString::fromLatin1(r));
+    return out;
+}
+// Bob's batch is with the provider, and Ana is chosen now.
+void bobsBatch(StudioWindow& s) {
+    s.open(twoAccounts(kBob));
+    if (QTest::currentTestFailed()) return;
+    const QString sent = sendBatch(s, "msgbatch_T1");
+    QVERIFY2(sent.contains("Sent once"), qPrintable(sent));
+    QVERIFY(s.w->models()->switchAccount(kAna));
+    s.server.requests.clear();
+}
+}  // namespace
+
+void TestMg4286EveryPageAccount::stopUsesTheStartingAccount() {
+    StudioWindow s;
+    bobsBatch(s);
+    if (QTest::currentTestFailed()) return;
+    s.server.script = {{200, "OK", batchText("msgbatch_T1", "canceling"), {}}, {200, "OK", batchText("msgbatch_T1", "canceling"), {}}};
+    QString said = press(s, "studioBatchStop", "studioBatchNote");
+    QVERIFY2(said.contains("accepted the stop") && !said.contains("not known which account"), qPrintable(said));
+    QCOMPARE(ownersAt(s.server), (QStringList{kBob, kBob}));
+    QCOMPARE(s.w->models()->activeAccountEmail(), kAna);  // the person's choice stays
+    // A second batch, sent with the account chosen now: one press asks for each with its own account.
+    QVERIFY2(sendBatch(s, "msgbatch_T2").contains("Sent once"), "the second batch");
+    s.server.requests.clear();
+    s.server.script = {{200, "OK", batchText("msgbatch_T1", "canceling"), {}}, {200, "OK", batchText("msgbatch_T1", "canceling"), {}},
+                       {200, "OK", batchText("msgbatch_T2", "canceling"), {}}, {200, "OK", batchText("msgbatch_T2", "canceling"), {}}};
+    said = press(s, "studioBatchStop", "studioBatchNote");
+    QCOMPARE(ownersOf(s.server, "msgbatch_T1"), (QStringList{kBob, kBob}));
+    QCOMPARE(ownersOf(s.server, "msgbatch_T2"), (QStringList{kAna, kAna}));
+    QVERIFY(!said.contains(keyOf(kAna)) && !said.contains(keyOf(kBob)));
+}
+
+void TestMg4286EveryPageAccount::resultsUseTheStartingAccount() {
+    StudioWindow s;
+    bobsBatch(s);
+    if (QTest::currentTestFailed()) return;
+    press(s, "studioBatchCollect", "studioBatchNote");
+    QCOMPARE(ownersAt(s.server), QStringList{kBob});
+    QCOMPARE(s.w->models()->activeAccountEmail(), kAna);
+}
+
+void TestMg4286EveryPageAccount::startingAccountSurvivesARestart() {
+    StudioWindow s;
+    bobsBatch(s);
+    if (QTest::currentTestFailed()) return;
+    s.w.reset();
+    s.open(twoAccounts(kAna));
+    if (QTest::currentTestFailed()) return;
+    const QString said = press(s, "studioBatchCollect", "studioBatchNote");
+    QVERIFY2(ownersAt(s.server) == QStringList{kBob} && !said.contains("not known which account"), qPrintable(ownersAt(s.server).join(", ") + ": " + said));
+}
+
+// The account is no longer in the key file. Another account is chosen and a third key is stored: neither is used.
+void TestMg4286EveryPageAccount::goneAccountContactsNobody() {
+    StudioWindow s;
+    bobsBatch(s);
+    if (QTest::currentTestFailed()) return;
+    QFile file(s.keyFile());
+    QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    file.write((kAna + "\n" + keyOf(kAna) + "\n").toLatin1());
+    file.close();
+    QVERIFY(s.w->models()->reloadKeyFile());
+    for (const char* button : {"studioBatchStop", "studioBatchCollect"}) {
+        const QString said = press(s, button, "studioBatchNote");
+        QVERIFY2(s.server.requests.isEmpty(), qPrintable("asked with the keys of: " + ownersAt(s.server).join(", ")));
+        QVERIFY2(said.contains("it was sent with " + kBob) && said.contains("Nothing was contacted") && said.contains("stays open"), qPrintable(said));
+        s.saysRefusal(said, kBob, "not in the key file");
+        if (QTest::currentTestFailed()) return;
+        QVERIFY(s.w->providerStudio()->findChild<QPushButton*>(button)->isEnabled());
+    }
+}
+
+// A batch from before this version, or from another computer: the page names the account it used.
+void TestMg4286EveryPageAccount::unknownAccountIsNamed() {
+    StudioWindow s;
+    bobsBatch(s);
+    if (QTest::currentTestFailed()) return;
+    s.w.reset();
+    {
+        QSettings kept(s.ini(), QSettings::IniFormat);
+        kept.beginGroup("batches/accounts");
+        QCOMPARE(kept.childKeys().size(), 1);
+        kept.remove("");
+        kept.endGroup();
+        kept.sync();
+    }
+    s.open(twoAccounts(kAna));
+    if (QTest::currentTestFailed()) return;
+    const QByteArray unknown = R"({"type":"error","error":{"type":"not_found_error","message":"no such batch"}})";
+    s.server.script = {{404, "Not Found", unknown, {}}, {404, "Not Found", unknown, {}}};
+    const QString said = press(s, "studioBatchStop", "studioBatchNote");
+    QCOMPARE(ownersAt(s.server), (QStringList{kAna, kAna}));
+    QVERIFY2(said.contains("not known which account sent this batch; " + kAna + " was used") && said.contains("may belong to another account") &&
+                 said.contains("stays open"), qPrintable(said));
+}
+
+// The account's name stays on this computer: neither it nor a key is in the song's folder, and no key is in the settings.
+void TestMg4286EveryPageAccount::songFolderHoldsNoAccount() {
+    StudioWindow s;
+    bobsBatch(s);
+    if (QTest::currentTestFailed()) return;
+    s.server.script = {{200, "OK", batchText("msgbatch_T1", "canceling"), {}}, {200, "OK", batchText("msgbatch_T1", "canceling"), {}}};
+    press(s, "studioBatchStop", "studioBatchNote");
+    s.w.reset();
+    int records = 0;
+    QDirIterator files(s.d.filePath("song.mgworkspace"), QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+    while (files.hasNext()) {
+        QFile f(files.next());
+        QVERIFY2(f.open(QIODevice::ReadOnly), qPrintable(f.fileName()));
+        const QByteArray bytes = f.readAll();
+        records += bytes.contains("msgbatch_T1") && f.fileName().endsWith(".json");
+        for (const QString& who : {kAna, kBob, kStored}) {
+            QVERIFY2(who == kStored || !bytes.contains(who.toUtf8()), qPrintable(f.fileName()));
+            QVERIFY2(!bytes.contains(keyOf(who).toUtf8()), qPrintable(f.fileName()));
+        }
+    }
+    QCOMPARE(records, 1);
+    QFile settings(s.ini());
+    QVERIFY(settings.open(QIODevice::ReadOnly));
+    const QByteArray bytes = settings.readAll();
+    for (const QString& who : {kAna, kBob, kStored}) QVERIFY(!bytes.contains(keyOf(who).toUtf8()));
 }
 
 // Retry in the status bar checks the chosen account, or says why it cannot.

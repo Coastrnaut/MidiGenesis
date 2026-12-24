@@ -253,6 +253,13 @@ public:
     bool credentialManagerChosen() const { return *claudeKeyChoice_ == ClaudeKeyChoice::CredentialManager; }
     QString chosenAccountProblem() const;
     qt::CredentialSource chosenAccountKey(qt::CredentialSource credentialManager) const;
+    // MG-4316: a named account, for what an account began (an open batch), without touching the choice. The name is a key-file
+    // e-mail or mg::ai::kCredentialManagerAccount. The problem is "" when its key can be used; the source gives that account's
+    // key or none, never another one.
+    QString chosenAccountName() const;               // "" when the choice cannot be used
+    QString accountProblem(const QString& account) const;
+    std::optional<qt::ClaudeConfig> claudeConfigFor(const QString& account, qt::ConsentCheck consent) const;
+    QString claudeGateReason() const;                // as providerGateReason for Claude, without its question about the account
     // Shows a failover or usage-limit notice (GUI thread); also kept in accountNotices().
     void showAccountNotice(const mg::ai::AccountNotice& n);
     const QStringList& accountNotices() const { return notices_; }

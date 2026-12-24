@@ -233,6 +233,37 @@ private slots:
         }
     }
 
+    // MG-4316: a cost limit that cannot be checked because an earlier request has no known price is no crossed limit, and it is
+    // not this model's missing price either.
+    void earlierUnknownPriceIsNamed() {
+        for (const Way way : {Way::Claude, Way::Local}) {
+            QTemporaryDir d;
+            const auto o = opts(d);
+            enterLimits(o.settingsFile, {0, 0, 0, false});
+            Mock mock;
+            MainWindow w(o);
+            mock.install(w);
+            ready(w, way);
+            if (QTest::currentTestFailed()) return;
+            QVERIFY(finished(w, pressCompose(w)));
+            QCOMPARE(mock.sends.load(), 1);  // sent without a price: its cost stays unknown
+            enterLimits(o.settingsFile, {0, 0, 5.0, true});  // now with a price and a cost limit
+            QVERIFY(finished(w, pressCompose(w)));
+            QCOMPARE(mock.sends.load(), 1);
+            const auto notes = planNotices(w);
+            QCOMPARE(notes.size(), std::size_t(1));
+            QVERIFY2(has(notes[0], "budget.cost_unknown_earlier") && has(notes[0], "an earlier request since you opened the studio has no known price") &&
+                         has(notes[0], "Remove the cost limit") && has(notes[0], "nothing was sent") && !has(notes[0], "could go past"),
+                     notes[0].c_str());
+        }
+    }
+    void missingPriceIsNamed() {
+        for (const Way way : {Way::Claude, Way::Local}) {
+            stoppedByLimit(way, {0, 0, 5.0, false}, "this model has no price in the Provider studio");
+            if (QTest::currentTestFailed()) return;
+        }
+    }
+
     void tokenLimitWithoutWorkspace() {
         for (const Way way : {Way::Claude, Way::Local}) {
             stoppedByLimit(way, {0, 100, 0, true}, "your token limit", false);

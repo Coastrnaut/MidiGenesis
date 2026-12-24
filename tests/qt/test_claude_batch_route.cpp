@@ -4,6 +4,8 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSettings>
+#include <QTemporaryDir>
 #include <QtTest>
 #include <functional>
 #include <memory>
@@ -12,6 +14,7 @@
 #include "../support/mock_http_server.h"
 #include "midigenesis/qt/claude_batch.h"
 #include "midigenesis/qt/payload.h"
+#include "midigenesis/qt/providersettings.h"
 
 using namespace mg;
 using mgtest::MockHttpServer;
@@ -293,10 +296,10 @@ private slots:
         QCOMPARE(b.sender.openWorst().requestsSent, 0);
         QCOMPARE(posts(server), 1);  // everything after the submission was a read
         // The route's stop request goes to the same address, and only for a usable name.
-        b.route.cancel(kBatch);
+        (void)b.route.cancel(kBatch);
         QVERIFY(server.lastRequest.startsWith("POST /v1/messages/batches/msgbatch_01A/cancel HTTP/1.1"));
         const auto before = server.requests.size();
-        b.route.cancel("../../keys");
+        QVERIFY(b.route.cancel("../../keys").outcome == ai::BatchStopReply::Outcome::NotSent);  // MG-4316
         QCOMPARE(server.requests.size(), before);
     }
 
@@ -368,6 +371,88 @@ private slots:
             QVERIFY(b.collect().pending);
         }
         QCOMPARE(planted.connections, 0);
+    }
+
+    // MG-4316: only an answer that names a begun stop counts as accepted; a request error is a refusal; every other end is not known.
+    void stopAnswers() {
+        using Outcome = ai::BatchStopReply::Outcome;
+        const QByteArray begun = R"("cancel_initiated_at":"2026-12-23T14:05:00Z")";
+        const auto batch = [](const QByteArray& status, const QByteArray& more = {}) {
+            return R"({"id":"msgbatch_01A","type":"message_batch","processing_status":")" + status + "\"" + (more.isEmpty() ? QByteArray() : "," + more) + "}";
+        };
+        struct Case {
+            const char* what;
+            int status;
+            QByteArray body;
+            Outcome outcome;
+            const char* reason;
+        };
+        const std::vector<Case> cases = {
+            {"stopping", 200, batch("canceling"), Outcome::Accepted, ""},
+            {"ended after the stop", 200, batch("ended", begun), Outcome::Accepted, ""},
+            {"had ended", 200, batch("ended", R"("cancel_initiated_at":null)"), Outcome::Refused, "already ended"},
+            {"no word of a stop", 200, batch("in_progress"), Outcome::Unknown, "does not say"},
+            {"another batch", 200, R"({"id":"msgbatch_01B","processing_status":"canceling"})", Outcome::Unknown, "this batch"},
+            {"unreadable", 200, "not json", Outcome::Unknown, "batch.answer"},
+            {"request error", 400, R"({"type":"error","error":{"type":"invalid_request_error","message":"cannot be canceled"}})", Outcome::Refused, "cannot be canceled"},
+            {"not found", 404, R"({"type":"error","error":{"type":"not_found_error","message":"no such batch"}})", Outcome::Refused, "no such batch"},
+            {"time-out answer", 408, "", Outcome::Unknown, ""},
+            {"server error", 500, "", Outcome::Unknown, ""},
+            {"overloaded", 529, "", Outcome::Unknown, ""},
+        };
+        for (const Case& c : cases) {
+            MockHttpServer server;
+            Bench b(baseOf(server));
+            server.script = {{c.status, "Test", c.body, {}}};
+            const auto r = b.route.cancel(kBatch);
+            QVERIFY2(r.outcome == c.outcome && has(r.reason, c.reason), (std::string(c.what) + ": " + r.reason).c_str());
+            QVERIFY2(r.reason.empty() == (r.outcome == Outcome::Accepted), c.what);
+            QCOMPARE(server.requests.size(), 1);  // asked once, whatever the answer
+            QVERIFY(server.lastRequest.startsWith("POST /v1/messages/batches/msgbatch_01A/cancel HTTP/1.1"));
+        }
+        {
+            MockHttpServer server;
+            server.silent = true;
+            Bench b(baseOf(server));
+            b.cfg.timeoutMs = 400;
+            b.route.setConfig(b.cfg);
+            QVERIFY(b.route.cancel(kBatch).outcome == Outcome::Unknown);
+        }
+        MockHttpServer server;
+        Bench b(baseOf(server));
+        b.cfg.network.mode = qt::NetworkMode::Offline;
+        b.route.setConfig(b.cfg);
+        const auto r = b.route.cancel(kBatch);
+        QVERIFY2(r.outcome == Outcome::NotSent && has(r.reason, "net.offline"), r.reason.c_str());
+        QCOMPARE(server.connections, 0);
+        // The description of the batch says the same, and whether the provider knows it at all.
+        b.cfg.network.mode = qt::NetworkMode::LocalOnly;
+        b.route.setConfig(b.cfg);
+        server.script = {ok(batch("canceling")), ok(batch("in_progress")), {404, "Not Found", "{}", {}}};
+        QVERIFY(b.route.results(kBatch).stopBegun);
+        const auto working = b.route.results(kBatch);
+        QVERIFY(working.ok && !working.stopBegun && !working.notFound);
+        QVERIFY(b.route.results(kBatch).notFound);
+    }
+
+    // MG-4316: the accounts of open batches in the person's settings: names only, at most 200, the oldest leaves first.
+    void accountsOfBatches() {
+        QTemporaryDir d;
+        QSettings s(d.filePath("settings.ini"), QSettings::IniFormat);
+        const auto key = [](int i) { return QString("%1").arg(i, 32, 16, QLatin1Char('0')); };
+        const auto time = [](int i) { return QString("2026-12-23T%1:%2:00Z").arg(i / 60, 2, 10, QLatin1Char('0')).arg(i % 60, 2, 10, QLatin1Char('0')); };
+        for (int i = 0; i < qt::kMaxBatchAccounts; ++i) QVERIFY(qt::rememberBatchAccount(s, key(i), time(i), "ann@example.org"));
+        QCOMPARE(qt::batchAccount(s, key(0)), QString("ann@example.org"));
+        QVERIFY(qt::rememberBatchAccount(s, key(900), time(900), "bob@example.org"));
+        QVERIFY(qt::batchAccount(s, key(0)).isEmpty());
+        QCOMPARE(qt::batchAccount(s, key(1)), QString("ann@example.org"));
+        QCOMPARE(qt::batchAccount(s, key(900)), QString("bob@example.org"));
+        qt::forgetBatchAccount(s, key(900));
+        QVERIFY(qt::batchAccount(s, key(900)).isEmpty());
+        QVERIFY(!qt::rememberBatchAccount(s, "../providers", time(1), "ann@example.org"));
+        QVERIFY(!qt::rememberBatchAccount(s, key(901), "today", "ann@example.org"));
+        QVERIFY(!qt::rememberBatchAccount(s, key(901), time(1), QString()));
+        QVERIFY(qt::batchAccount(s, "../providers").isEmpty());
     }
 
     // US3 scenario 7: the window's address changed after sending; neither address is contacted.

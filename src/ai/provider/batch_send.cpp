@@ -5,6 +5,7 @@
 #include <chrono>
 #include <cstdio>
 #include <set>
+#include <string_view>
 #include <utility>
 
 #include "midigenesis/ai/audit.h"
@@ -85,6 +86,15 @@ std::string utcNow(std::chrono::system_clock::time_point now) {
     return buf;
 }
 
+// YYYY-MM-DDTHH:MM:SSZ
+bool isUtcTime(const std::string& s) {
+    constexpr std::string_view form = "0000-00-00T00:00:00Z";
+    if (s.size() != form.size()) return false;
+    for (std::size_t i = 0; i < form.size(); ++i)
+        if (form[i] == '0' ? s[i] < '0' || s[i] > '9' : s[i] != form[i]) return false;
+    return true;
+}
+
 Json amountJson(const CostEstimate& c) { return c.known ? Json(c.amount) : Json(); }
 
 // The innermost provider of the privacy filter: keeps the filtered request and answers with a reply given beforehand.
@@ -144,14 +154,16 @@ Json BatchRecord::toJson() const {
         if (r.servedModel) o["served_model"] = Json(*r.servedModel);  // MG-1329: another model, or none, answered
         list.push_back(Json(std::move(o)));
     }
-    return Json(JsonObject{{"batch_id", Json(batchId)},
-                           {"created", Json(created)},
-                           {"destination", Json(destination)},
-                           {"key", Json(key)},
-                           {"model", Json(model)},
-                           {"requests", Json(std::move(list))},
-                           {"schema", Json(kBatchRecordSchema)},
-                           {"state", Json(batchStateName(state))}});
+    JsonObject record{{"batch_id", Json(batchId)},
+                      {"created", Json(created)},
+                      {"destination", Json(destination)},
+                      {"key", Json(key)},
+                      {"model", Json(model)},
+                      {"requests", Json(std::move(list))},
+                      {"schema", Json(kBatchRecordSchema)},
+                      {"state", Json(batchStateName(state))}};
+    if (!stopAccepted.empty()) record["stop_accepted"] = Json(stopAccepted);  // MG-4316: only while a stop is under way
+    return Json(std::move(record));
 }
 
 Result<BatchRecord> BatchRecord::fromJson(const Json& j) {
@@ -174,6 +186,10 @@ Result<BatchRecord> BatchRecord::fromJson(const Json& j) {
         }
     if (!known) return bad("state");
     if (out.batchId.empty() && (out.state == BatchState::Submitted || out.state == BatchState::Finished || out.state == BatchState::Cancelled)) return bad("batch_id");
+    if (j.contains("stop_accepted")) {  // MG-4316
+        out.stopAccepted = j["stop_accepted"].isString() ? j["stop_accepted"].asString() : std::string();
+        if (!isUtcTime(out.stopAccepted) || out.state != BatchState::Submitted) return bad("stop_accepted");
+    }
     if (!j["requests"].isArray() || j["requests"].asArray().empty() || j["requests"].asArray().size() > kMaxBatchRequests) return bad("requests");
     std::set<std::string> names;
     for (const Json& r : j["requests"].asArray()) {
@@ -294,6 +310,11 @@ std::vector<std::string> BatchSender::openBatches() const {
 std::string BatchSender::recordKey(const std::string& batchId) const {
     const auto it = open_.find(batchId);
     return it == open_.end() ? std::string() : it->second.record.key;
+}
+
+std::string BatchSender::stopAccepted(const std::string& batchId) const {
+    const auto it = open_.find(batchId);
+    return it == open_.end() ? std::string() : it->second.record.stopAccepted;
 }
 
 BatchState BatchSender::resume(const BatchRecord& record) {
@@ -445,14 +466,26 @@ void BatchSender::book(const std::string& model, const BatchRequestRecord& worst
     ledger_.record(std::move(a));
 }
 
-BatchCollected BatchSender::collect(const std::string& batchId) { return close(batchId, false); }
+BatchCollected BatchSender::collect(const std::string& batchId) { return close(batchId); }
 
 BatchCollected BatchSender::cancel(const std::string& batchId) {
-    if (const auto it = open_.find(batchId); it != open_.end() && it->second.record.destination == route_.destination()) route_.cancel(batchId);
-    return close(batchId, true);
+    const auto it = open_.find(batchId);
+    if (it == open_.end() || it->second.record.destination != route_.destination()) return close(batchId);  // says why
+    const BatchStopReply stop = route_.cancel(batchId);
+    bool unsaved = false;
+    BatchRecord& record = it->second.record;
+    if (stop.outcome == BatchStopReply::Outcome::Accepted && record.stopAccepted.empty()) {
+        record.stopAccepted = utcNow(std::chrono::system_clock::now());
+        unsaved = !save_(record).ok();
+    }
+    // MG-4316: a stop is refused, for example, because the batch has ended: its answers are shown at once.
+    BatchCollected out = close(batchId);
+    out.stop = stop;
+    if (!out.closed) out.recordUnsaved = unsaved;
+    return out;
 }
 
-BatchCollected BatchSender::close(const std::string& batchId, bool cancelled) {
+BatchCollected BatchSender::close(const std::string& batchId) {
     BatchCollected out;
     const auto it = open_.find(batchId);
     if (it == open_.end()) {
@@ -469,7 +502,9 @@ BatchCollected BatchSender::close(const std::string& batchId, bool cancelled) {
         return out;
     }
     const BatchResultsReply reply = route_.results(batchId);
-    if (!cancelled && (!reply.ok || !reply.finished)) {
+    out.notFound = reply.notFound;
+    out.stopAccepted = open.record.stopAccepted;
+    if (!reply.ok || !reply.finished) {
         out.ok = reply.ok;
         out.pending = true;
         out.message = reply.message;
@@ -486,9 +521,9 @@ BatchCollected BatchSender::close(const std::string& batchId, bool cancelled) {
     if (!matches) {
         out.code = kBatchResultsMismatchCode;
         out.message = "the results name a request that was not sent, or one twice; none of them is used";
-        if (!cancelled) return out;  // still open: its worst case keeps counting
-        for (auto& [name, response] : byName) response = nullptr;
+        return out;  // still open: its worst case keeps counting
     }
+    const bool cancelled = !open.record.stopAccepted.empty() || reply.stopBegun;  // MG-4316: what the provider said, not the button
     for (std::size_t n = 0; n < open.record.requests.size(); ++n) {
         BatchRequestRecord& r = open.record.requests[n];
         BatchItemOutcome o;
@@ -527,9 +562,13 @@ BatchCollected BatchSender::close(const std::string& batchId, bool cancelled) {
         }
         out.items.push_back(std::move(o));
     }
-    out.ok = matches;
+    out.ok = true;
     open.record.state = cancelled ? BatchState::Cancelled : BatchState::Finished;
-    if (!save_(open.record).ok()) out.message += out.message.empty() ? "the batch record could not be updated" : "; the batch record could not be updated";
+    open.record.stopAccepted.clear();
+    out.stopAccepted.clear();
+    out.closed = open.record.state;
+    out.recordUnsaved = !save_(open.record).ok();
+    if (out.recordUnsaved) out.message += out.message.empty() ? "the batch record could not be updated" : "; the batch record could not be updated";
     open_.erase(it);
     return out;
 }

@@ -502,6 +502,15 @@ void BudgetedProvider::resetCancel() {
     inner_.resetCancel();
 }
 
+std::string costUnknownText(const std::string& code) {
+    if (code == kCostUnknownEarlierCode)
+        return "an earlier request since you opened the studio has no known price, so your cost limit cannot be checked. Remove the cost limit, or "
+               "close the studio and open it again to start a new count";
+    if (code == kCostUnknownCode)
+        return "this model has no price in the Provider studio (Cost and budget), so your cost limit cannot be checked";
+    return {};
+}
+
 std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredRequest& req, const std::string& model, int retryIndex, bool* approved,
                                                            bool* approvedUnpriced) {
     const auto& t = ledger_.totals();
@@ -543,12 +552,17 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
     if (limits_.maxTotalTokens > 0 && t.inputTokens + t.outputTokens + in + out > limits_.maxTotalTokens)
         cross(BudgetDimension::TotalTokens, static_cast<double>(limits_.maxTotalTokens), static_cast<double>(t.inputTokens + t.outputTokens),
               static_cast<double>(in + out), "this request could exceed the total-token limit");
+    std::string costCode = "budget.cost";
     if (limits_.maxCost > 0) {
         const auto& c = est.cost;
+        if (!c.known) costCode = kCostUnknownCode;  // MG-4316
+        else if (t.unknownCostAttempts > 0) costCode = kCostUnknownEarlierCode;
         if (!c.known)
             cross(BudgetDimension::Cost, limits_.maxCost, t.knownCost, 0, "cost unknown: " + c.reason + "; the cost limit cannot be enforced");
         else if (t.unknownCostAttempts > 0)
-            cross(BudgetDimension::Cost, limits_.maxCost, t.knownCost, c.amount, "cost unknown: earlier attempts in this session have no price");
+            cross(BudgetDimension::Cost, limits_.maxCost, t.knownCost, c.amount,
+                  "cost unknown: an earlier request of this session has no known price, so the cost limit cannot be checked; remove the cost limit "
+                  "or start a new session");
         else if (t.knownCost + c.amount > limits_.maxCost)
             cross(BudgetDimension::Cost, limits_.maxCost, t.knownCost, c.amount, "the worst-case cost of this request could exceed the cost limit");
     }
@@ -565,7 +579,7 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
         if (!approver_ || !approver_(o)) {
             for (std::size_t j = i; j < crossed.size(); ++j) ledger_.recordCapHit(callClass, crossed[j].dimension, false);
             const std::string dim = budgetDimensionName(o.dimension);
-            return makeFailure(FailureKind::LimitExceeded, "budget." + dim,
+            return makeFailure(FailureKind::LimitExceeded, o.dimension == BudgetDimension::Cost ? costCode : "budget." + dim,
                                dim + " limit " + fmt(o.limit, "%g") + " (used " + fmt(o.used, "%g") + ", this attempt up to " + fmt(o.worstCase, "%g") +
                                    "): " + o.reason + "; not approved, nothing was sent");
         }

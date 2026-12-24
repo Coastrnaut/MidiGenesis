@@ -1286,13 +1286,7 @@ QString ModelManager::providerGateReason() const {
             return llmGateReason();
         case qt::ProviderChoice::Claude: break;
     }
-    if (!qt::validateModelId(prov_.claudeModel).ok()) return tr("no Claude model id entered");
-    if (net_.mode == qt::NetworkMode::Offline && net_.modeLost) return qt::networkModeLostText();  // MG-4379
-    if (!modeStored_) return tr("no network mode was chosen yet; choose a network mode first");  // MG-4436
-    if (net_.mode == qt::NetworkMode::Offline) return tr("networking is off (offline network mode); choose a network mode first");
-    const QString base = prov_.claudeEndpoint.trimmed().isEmpty() ? QString(qt::kAnthropicApiBase) : prov_.claudeEndpoint.trimmed();
-    const auto d = qt::evaluateEndpoint(base + "/v1/messages", net_);
-    if (!d.allowed) return tr("the endpoint is refused by the network policy: %1").arg(d.reason);
+    if (const QString why = claudeGateReason(); !why.isEmpty()) return why;
     if (pool_->exhausted())
         return tr("every key-file account was rejected (401/403); fix the keys, reload the key file or use Switch account");
     if (const QString why = chosenAccountProblem(); !why.isEmpty()) return why;  // MG-4286: never another account's key
@@ -1303,6 +1297,15 @@ QString ModelManager::providerGateReason() const {
                   "was used. Store the key again or choose an account of the key file there");
     if (!hasUsableKey()) return tr("no API key stored; paste your key and choose Save key, or load a key file");
     return QString();
+}
+QString ModelManager::claudeGateReason() const {
+    if (!qt::validateModelId(prov_.claudeModel).ok()) return tr("no Claude model id entered");
+    if (net_.mode == qt::NetworkMode::Offline && net_.modeLost) return qt::networkModeLostText();  // MG-4379
+    if (!modeStored_) return tr("no network mode was chosen yet; choose a network mode first");  // MG-4436
+    if (net_.mode == qt::NetworkMode::Offline) return tr("networking is off (offline network mode); choose a network mode first");
+    const QString base = prov_.claudeEndpoint.trimmed().isEmpty() ? QString(qt::kAnthropicApiBase) : prov_.claudeEndpoint.trimmed();
+    const auto d = qt::evaluateEndpoint(base + "/v1/messages", net_);
+    return d.allowed ? QString() : tr("the endpoint is refused by the network policy: %1").arg(d.reason);
 }
 std::optional<qt::ClaudeConfig> ModelManager::claudeConfig(qt::ConsentCheck consent) const {
     if (prov_.provider != qt::ProviderChoice::Claude || !providerGateReason().isEmpty()) return std::nullopt;
@@ -1357,6 +1360,35 @@ qt::CredentialSource ModelManager::chosenAccountKey(qt::CredentialSource credent
             if (auto k = pool->activeKey()) return QString::fromStdString(*k);
         return std::nullopt;  // never another key
     };
+}
+
+QString ModelManager::chosenAccountName() const {
+    if (!hasUsableKey()) return QString();
+    return credentialManagerChosen() ? QString::fromLatin1(mg::ai::kCredentialManagerAccount) : activeAccountEmail();
+}
+
+QString ModelManager::accountProblem(const QString& account) const {
+    if (account == QLatin1String(mg::ai::kCredentialManagerAccount))
+        return hasApiKey() ? QString() : tr("no usable API key is stored there; nothing was sent and no other key was used. Store the key again");
+    if (pool_->keyFor(account.toStdString())) return QString();
+    QString why;
+    if (prov_.keyFilePath.isEmpty()) why = tr("no key file is loaded");
+    else if (pool_->size() > 0) why = tr("the account is not in the key file");
+    else why = keyFileIssues_.isEmpty() ? tr("the key file holds no account") : QString(keyFileIssues_).replace(QLatin1Char('\n'), QStringLiteral("; "));
+    const QString file = prov_.keyFilePath.isEmpty() ? tr("none") : QFileInfo(prov_.keyFilePath).fileName();  // never the full path
+    return tr("key file %1: %2; nothing was sent and no other key was used. Load the key file with this account again").arg(file, why);
+}
+
+std::optional<qt::ClaudeConfig> ModelManager::claudeConfigFor(const QString& account, qt::ConsentCheck consent) const {
+    if (prov_.provider != qt::ProviderChoice::Claude || !claudeGateReason().isEmpty() || !accountProblem(account).isEmpty()) return std::nullopt;
+    qt::CredentialSource key = [pool = pool_, email = account.toStdString()]() -> std::optional<QString> {
+        if (auto k = pool->keyFor(email)) return QString::fromStdString(*k);
+        return std::nullopt;  // never another key
+    };
+    if (account == QLatin1String(mg::ai::kCredentialManagerAccount)) key = qt::makeCredentialSource(store_, {credentialTarget_, false});
+    auto cfg = qt::claudeConfigFrom(prov_, net_, std::move(key), std::move(consent));
+    cfg.streamIdleTimeoutMs = streamIdleMs_;
+    return cfg;
 }
 
 bool ModelManager::reloadKeyFile() {
