@@ -65,4 +65,4 @@ MVP: US1 (family recorded + gate-evidence acceptance) lets the lead record a Nin
 
 ## Phase 8: Convergence
 
-- [ ] T020 Add the two negatives of SC-003 that had none of their own to tests/governance/gate_family_parity_test.cmake: N13 a golden test not passed in both, N14 a property-check test that ran in one gate only; run governance.gate_family_parity (10 of 10 classes), per SC-003 and US2/AC4 (partial) (written, not run)
+- [X] T020 Add the two negatives of SC-003 that had none of their own to tests/governance/gate_family_parity_test.cmake: N13 a golden test not passed in both, N14 a property-check test that ran in one gate only; run governance.gate_family_parity (10 of 10 classes), per SC-003 and US2/AC4 (partial) (run 2026-12-24 in slot-2b at e184ec5595: governance.gate_family_parity passed, "PASS N13 ...", "PASS N14 ...", "gate_family_parity: OK (21 checks)", C:/GIT/MidiGenesis-tmp/group-logs/g3/test-1202-parity-verbose.log; the five MG-1202 governance tests passed, test-1202.log)
