@@ -94,6 +94,10 @@ are sent.
 - Two tracks with the same role: numbered in track order (`bass 1`, `bass 2`).
 - A track name that equals a role name: still replaced, so a name never leaks by chance.
 - The MGL cannot express the song and the plain event lines are sent instead: the same renaming applies.
+- The reply uses a person's real track name instead of the role name: it is mapped to that track as today (the name came from the
+  person, not from the request), and no name is added to a later request.
+- A listed secret or personal term that is also a track name: track names are replaced first, then the redaction runs (the order of
+  MG-611, src/ai/consent/privacy.cpp:386), so the placeholder is never renamed.
 - A song with a private part: refused as a whole as today (MG-4342); nothing changes.
 
 ## Requirements *(mandatory)*
