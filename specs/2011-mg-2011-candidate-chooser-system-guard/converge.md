@@ -22,7 +22,7 @@ core.candidate_branch_promotion_standalone, core.workspace_candidate_promotion_s
 
 | Item | (a) caller from entry point | (b) gate test (name; labels; result) | (c) promise texts; checked? | Gap |
 |---|---|---|---|---|
-| FR-001 stage and accept refuse a rejected candidate | all chains above | backlog.cap_0436.ac01_...; tier_gate; Passed | "version <id> was rejected; reinstate it before promoting it" | yes (code and message checked by the feature test) |
+| FR-001 stage and accept refuse a rejected candidate | all chains above | backlog.cap_0436.ac01_...; tier_gate; Passed | "version <id> was rejected; reinstate it before promoting it" | code checked (rejected_promotion_check.cpp:75); the message text is not asserted |
 | FR-002 accept reads the disposition in the same save | service.cpp:684 in prepare | backlog.cap_0436.ac01_... (rejection saved after staging is still refused); Passed; the guard plants turned it red (tasks T008) | n/a | no |
 | FR-003 a refusal stores nothing | same | backlog.cap_0436.ac01_... (main token, records unchanged); Passed | n/a | no |
 | FR-004 independent of the caller | the guard is in core, below every caller | backlog.cap_0436.ac01_... (core route); Passed | n/a | no |
