@@ -54,7 +54,7 @@ The spend log of the early provider runs is lost. Many of its figures were also 
 Where such a number has a row, the row still compares it with the older copy of the text (19 rows). The reruns of 2026-12-08 in
 `MidiGenesis-out/evidence` are other runs and are not a source for these figures.
 
-## Numbers that differ and are not corrected yet
+## Four more numbers that differed (corrected in the report and the table on 2026-12-23, after this count)
 
 | Line | Paper | Source | Replacement |
 |---|---|---|---|

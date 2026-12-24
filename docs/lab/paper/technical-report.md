@@ -785,7 +785,7 @@ summary:
 
 The X1, X2, X3 and X5-X7 runs issued 1,096 logged commands (336 for X1/X2, 144 for X3 and 616 for X5-X7). All exited
 with code 0. Each logged command records its arguments and wall time. Total logged wall time was about 27 seconds
-(26.8 s, so about 25 ms per command). In addition, X5-X7 ran each of its 360 `analyze` commands a second time,
+(26.8 s, so about 24 ms per command). In addition, X5-X7 ran each of its 360 `analyze` commands a second time,
 unlogged, to capture full output (deviation 9). X4 was scripted through the shipped `midigenesis_ws command`
 interface. Its 2,387 logged requests (including setup, export and validation) took 132 seconds in total. The post hoc
 analyses (manuscript Sections 5.2, 5.3, 5.5 and 5.7) read the saved outputs. Two of them also re-ran the pinned binary
@@ -1916,7 +1916,7 @@ First-revision text (X1-X7), except Section 9.2a, which was added after the RC1 
 11. **The direct-notes path and the musical work of 11 of the 20 roles are untested** in any experiment here. RC1 entry E36 only checked, with mocks, what the 17 roles that have tools may change.
 12. **Incomplete X5 procedure.** The preregistered MIDI export and re-import roundtrip and the tempo and metre map
     comparisons were not run.
-13. **No systems measurements** beyond command wall time (about 25 ms per logged command for X1-X3 and X5-X7; 132 s
+13. **No systems measurements** beyond command wall time (about 24 ms per logged command for X1-X3 and X5-X7; 132 s
     for 2,387 X4 requests). Project sizes, memory and build time were not measured.
 
 ### 9.2a Limitations found in RC1: cut role answers, who wrote the notes, and the order of the arms
@@ -2788,7 +2788,7 @@ was produced under a paper preregistration.
 | P1a (`docs/lab/p1/RESULTS.md`) | Product `real_validation aisong` with local Qwen on the 4 P0 briefs, 0 USD | 2 of 4 plans refused after one repair (`mgl.sem.duplicate_name` x7; `mgl.arr.too_many_tracks`); both accepted songs at 120 BPM instead of 92/84 (brief tempo overridden); no bass; 94% of output tokens were reasoning; 0 role tool calls. Claude arm (C1, C2) ran 2026-12-03 after the EP-25 fix (08892d1e): 1.211896 USD of the approved 1.50 (main commits b5474266 and 4fd52255) |
 | Parameter sweep (`docs/lab/params/REPORT.md`) | 2,592 + 96 offline runs in 4 songs: 7 lead engines (2,268 + 96 runs) and one reference engine (324 runs) | Only `search_cadence_target` (phrase_bars 4, density 0.55-0.6) meets the target; 5 engines are chord-blind (strong-beat chord tones 0.50-0.60); fractional integer params silently truncated; `phrase_bars=3` in 3/4 fails deterministically |
 | Song trial 1 (`docs/lab/songs/TRIAL.md`) | 4 songs x (AI-written THEME vs engine lead), seeds 1-3 | AI-written themes: strong-beat chord tones 0.99-1.00 vs engine 0.44-0.77; melody metrics read only the first lead track (the highest pitched track if there is no lead); `theme_recurrence` is unknown for MGL songs (its value field shows 0). **Contains a mention of owner ratings: excluded (4.4)** |
-| MCP trial (`docs/lab/mcp-trial.md`) | One agent session improving 4 corpus songs via MCP only | 7-9 calls suffice when primed (16-30 cold); a gamed candidate scored "in band" on every objective (A4/G4 oscillation); `evolve_refine` results cannot be kept; 12 tool defects listed |
+| MCP trial (`docs/lab/mcp-trial.md`) | One agent session improving 4 corpus songs via MCP only | 7-9 calls suffice when primed (16-30 cold); a gamed candidate scored "in band" on every objective (A4/G4 oscillation); `evolve_refine` results cannot be kept; 11 tool defects listed |
 | Pipeline map (`docs/lab/pipeline-map.md`) | Source reading at a52136ad | 9 of 20 roles run in the AI song flow; no album layer; unrealized constructs |
 
 ##### 4.2 MG-287 metric validity study (negative results; `docs/metrics/validity-study.md`, data `validity-study.json`, CTest `metrics.validity_report`)
@@ -2853,7 +2853,7 @@ use rates), not as confirmatory comparisons.
 
 `docs/lab/paper/evidence-register.json`: status empty-awaiting-verification, 0 works, 0 links. Seed list has 5
 entry points (ComposerX, MuseCoco, ChatMusician, ByteComposer, an evaluation survey), not verified. The engineering
-source register (`docs/research/source-register.md`) references about 589 distinct S-IDs; reuse only after
+source register (`docs/research/source-register.md`) references about 612 distinct S-IDs; reuse only after
 independent verification. `access-probes.jsonl` (8 lines) and `evidence/literature/` are untracked RP-002 work in progress.
 
 > Update 2026-12-03 (later): superseded. The regenerated register counts 366 of 460 proposed links (292 distinct
