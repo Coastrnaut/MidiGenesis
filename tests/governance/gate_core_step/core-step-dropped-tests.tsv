@@ -160,6 +160,7 @@ backlog.cap_0044.ac08_batch_offer_states_retention	same test, same sources, runs
 backlog.cap_0045.ac01_pin_certified_only_by_matching_reply	same test, same sources, runs in test-release	yes
 backlog.cap_0054.ac01_check_paid_arm_d_registration	same test, same sources, runs in test-release	yes
 backlog.cap_0056.ac02_accept_on_check_harness_takes_the_ch	same test, same sources, runs in test-release	yes
+backlog.cap_0063.ac01_keep_critic_schema_within_provider_l	same test, same sources, runs in test-release	yes
 backlog.cap_0066.ac01_classify_content_refusal_api_stop_re	same test, same sources, runs in test-release	yes
 backlog.cap_0068.ac01_mark_compatible_endpoint_model_unver	same test, same sources, runs in test-release	yes
 backlog.cap_0068.ac02_mark_replayed_cell_bench_record	same test, same sources, runs in test-release	yes
