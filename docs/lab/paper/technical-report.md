@@ -1207,6 +1207,155 @@ in the private results repository (commit 2dcf0545b); `closing-records-2026-12-1
 The pass record of the freeze feature was reopened and re-recorded on the evening of 2026-12-09, as a correction of the ledger
 only. No frozen input, binary or registration changed.
 
+### 5.6 The main paper's Section 4 as written before 24 December 2026
+
+Copied word for word from the main paper on 2026-12-24, before the main paper's section was shortened. Unprefixed section, slot, table, item and limitation numbers in it are those of the main paper at commit c2afc8fc9a; the summary of items 26-75 includes the limit sentence on equivalence added on 2026-12-24.
+
+#### Main paper 4.1: Analysis plans committed before the runs
+
+The X1-X7 analysis plan (`preregistration.json`) is internal and written by the same team; "preregistered" below
+means only "fixed in that plan". It was committed at 8e671c2c (2026-12-03 04:36 UTC), 11 minutes before the first
+logged run, and lodged with no registry. It fixes experiments, units, endpoints, tests, multiplicity policy, intervals
+and missing-data rules, and it forbids changing any brief, seed, level or threshold after the first run. It does not
+name the X4 fault types; the X4 harness that fixes them was committed after the X4 run. X8 has its own plan, committed
+before its run (Section 5.8). Its scoring script was first committed about 3 minutes after the last command (deviations.md item 22). The only time stamps are git commit dates, which the project sets itself. Departures are recorded in an append-only deviations file (Section 4.5), and analyses
+added after an adversarial review are labelled post hoc.
+
+#### Main paper 4.2: Build and environment
+
+The source was pinned at `f30c9b8df05c47f5569f60d12fd0d29c05294b0a`; a diff of all source, test and build paths
+against the pin was empty. We built the Release configuration (MSVC, Qt 6.11.1) on Windows 11 x64. The manifest
+records the compiler only as "MSVC" (deviation 18); recovered post hoc from the build tree, it was MSVC 19.51.36260.0
+(Visual Studio 2026). The executables were `midigenesis.exe` (sha256 `d5590d71...f67b7`) and `midigenesis_ws.exe`
+(sha256 `69333a75...e83371`); every experiment used these binaries (X8 ran only the first). The manifest hashes the briefs, plan, scripts, fixtures and
+outputs. No X1-X8 experiment called a language model, and none was designed to use the network (declared in the manifest; traffic was not captured).
+
+The RC1 runs use a different build from `f30c9b8d`: the frozen release-candidate build. By the operator contract, a run
+whose environment check against the freeze record fails before it starts is recorded as not run (environment mismatch). The
+candidate is commit `3190b5597e03c27e7654af6060f7b9c455e4675c`. Its freeze environment record
+(`docs/lab/engineering/rounds/round6/freeze-env.json`, committed at 3b30d4a9b) gives MSVC 19.51.36260.0 with MSBuild,
+the dynamic C runtime, ucrtbase 10.0.26100.10248 and isolated Python 3.12.10; the bin-root manifest
+(`docs/lab/engineering/rounds/round6/bin-root-release-manifest.txt`, commit cddd8b152) lists the sha256 and size of
+all 46 frozen release files. The 45 stored offline evidence bundles all name this C runtime; only E46's also names the Windows version (10.0 build 26300) and the processor (Intel Core i9-14900K).
+
+**Run window and operator environment (Slot B).** When the runs took place, what else ran on the machine and how each run was checked is in technical report Section 5.5.
+
+#### Main paper 4.3: Briefs and fixtures
+
+We wrote 24 briefs with a seeded generator before any run. Each samples a genre preset, a key, a tempo, the preset's
+metre and a duration, rendered in template prose, for example "Jig instrumental in F# major at 111 BPM, 6/8 time, about 180
+seconds long." In X1 and X2, `generate --prompt` reads this prose with the product's offline rule parser; no model is
+involved. The X4-X7 material is the prose arm's output, and because the parser mapped most genre names to its default
+preset (Section 5.2), 19 of those 24 pieces are `progressive_trance`. The 20 MGL fixtures were written for earlier lab studies by the
+research session, an LLM coding agent (Claude Code) working under the authors' direction: 4 EP pilot plans and 16
+song-trial plans. X1 and X5 thus compile LLM-written plans, though not from the product's provider path. The X8 inputs are described in Section 5.8.
+
+#### Main paper 4.4: Units and statistics
+
+The brief is the unit; seeds 1-3 are nested within it. Paired tests are exact Wilcoxon signed-rank with rank-biserial
+r, single constraints use the exact McNemar test, which is known to be conservative (Fagerland et al. 2013), and Holm-Bonferroni applies within each experiment family (α = 0.05).
+Wilson intervals are given only where units are sampled (briefs, seeds, strategies). Outcomes of deterministic checks
+over enumerated cases (X1 repetition, X4 faults and all X8 measures 1-4) are reported as counts with the cases they
+cover. Technical report Section 5.1 gives the full rules. Rule for text written from 2026-12-12 on (earlier tables were not re-rounded): a reported value is rounded once, from the stored value, with exact halves going to the even digit. A value that would look equal to a threshold is shown with enough digits to tell them apart (`paper/rules/RP-723-rules.md#rp-492`, rules 8 to 10).
+
+**Figure 2.** Units at each boundary of the pipeline at the pinned build. Each arrow names the unit that crosses it
+and what happens on failure. The bracket gives the counting unit our statistics use.
+
+```text
+ Brief: prose, plus optional genre, mood, key, target seconds,           [brief; seeds nested]
+   instruments, constraints; tempo (integer BPM, default 120) and
+   metre (default 4/4) are always sent
+   |  one request: system text and one user turn, with the provider's
+   |  output token limit (4,096 if none is set)
+   v
+ Provider (Claude API or local Qwen)
+   |  reply text, stop reason, token usage (or "not reported")
+   |  fail: provider failure, refusal or truncation -> stopped; never repaired or resent
+   v
+ MGL plan text, cut from the reply (at most 64 KiB)                      [X8 cell: arm x prompt x seed]
+   |  fail: empty, too large or no MGL -> reasons
+   v
+ Validator: syntax, names, parameter ranges
+   |  fail: reasons (code and line:col) -> one repair turn -> refused
+   |  the plan's TEMPO and METER replace the brief's
+   v
+ Engines compile plan + 64-bit seed
+   |  composition: notes with start and duration in ticks (480 per quarter),
+   |  pitch 0-127, velocity 1-127
+   |  fail: engine failure, invalid score, more than 1,000,000 notes
+   v
+ Score (song workspace)                                                  [X4 edit case]
+   |  commit: whole replacement score + base revision
+   |  fail: stale base, locked item, not permitted -> refused (exit code 7)
+   v
+ MIDI export: Standard MIDI File, format 1, 480 ticks per quarter        [file; X5 note event]
+   |  no failure class for musical loss: plan fields not written,
+   |  same-pitch overlaps rewritten or dropped on decompile (counted warning)
+   v
+ Metrics: value 0-1, confidence, "unknown" flag (not in the composite)   [metric x perturbation]
+   v
+ Evidence record: rows per cell or case, sha256 of binaries, scripts, inputs, plans and MIDI files
+```
+
+*Caption.* The offline path replaces the provider and the validator with a rule parser that falls back to a default
+genre without notice (Section 5.2). Command-line runs in X1-X3 and X5-X8 write the composition to a file and do
+not commit it; only X4 exercises the commit step. Units, limits and failure classes are those of the code at the
+pinned commit; Section 3 gives the status of each stage. Seeds, repair turns, notes and tracks are not independent
+samples (Section 4.4).
+
+#### Main paper 4.5: Deviations
+
+Entries 1-22 of the deviations file belong to the pinned-build work (X1-X8): 1-7 written during the runs, 8-16 added after the adversarial review, 17-21
+added later the same day (19 and 20 updated on 2026-12-04, UTC), and 22, for X8, after its run. Entries 19-21 record the
+literature process and a wording correction; the other 19 concern experiments. None changes a preregistered result.
+The consequential ones are the X2 ceiling (6) and genre fallback (12), the X3 integer truncation (13), the X4 harness
+committed after its run (8), unlogged second `analyze` runs behind X6 and X7 (9), the incomplete X5 procedure (14),
+the unrecorded compiler version (18) and the X8 analysis script written after its run (22). Technical report Section 5.2 lists all
+22.
+
+Later items, not part of X1-X8: items 23-25 record the regenerated recorded corpus (X38), a new sample, not a
+restore. Items 26-31 (2026-12-08) and 32-35 (2026-12-09, on the main branch) concern the RC1 runs. Section 6
+names each one beside the slot it touches. Table 11 also lists items 22, 23 and 25 beside the RC1 entries that cite them.
+
+**Summary of items 26-75.** Item 26: the move of the analyses from Python to C++ was compared old against new on
+development, synthetic, planted and intermediate inputs only; its open comparisons are deviations for 13 entries. A later reading (`research-review-audit/equivalence-empty-check.md`, 2026-12-23) found that the comparison tool also answers "identical" when both sides lack the files it reads, so for E06, E09, E10, E11, E26, E31 and E32 the old and new code may have agreed only because both failed alike, and for E56 and E58 it cannot be told. E31 stays a possible shared failure that is not checked again; the other eight are to be rerun after the tool is fixed. No result here changes. Items
+27, 28, 30 and 31 record contact with registered material before the runs. The album near-duplicate guard was run once
+by hand on one registered song, with no statistic computed (E32). A product test planted one registered positive, one of
+672, and its pass or fail was checked on every test run, with no statistic kept (E04). The album loop ran 30 times on
+one registered brief during development, and only exit codes were seen (E31, E32). A core test scored 2 of 288
+registered pairs, and its logs were left unread (E47). Item 29: E32 part 2 was declared not run before the freeze. Items
+32-35 fix rules for the paid supplement and RP-031 before any paid call: a 600 s timeout with no resend, a stage-2 n
+that the margin rule can only lower, arm C admitted on measured cost, and the model pinned by id. We found no record that the mock rehearsal registered for this run was completed; only no-send checks and tests of the same tool source are recorded before the first paid call. Deviation items 36
+(the RC1 exploratory supplement, reported apart and never pooled) and 37 (the MIDI-lane reallocation, not evidence) were
+appended on main on 2026-12-09. Items 38-40 fix the planned reproduction route and its first order (item 70 later put the Linux step first): step W, a same-host
+recomputation on Windows, then Linux Track A on the same host, then the macOS A-ind leg on a second host of the same
+team (reproducibility statement). The Linux step was reviewed on 2026-12-15, and none of these items changes an RC1 result. Item 41 allowed engineering merges into the main branch, from 2026-12-10 beside the paid runs (Table 11). Build and gate load beside offline
+entries is a limitation (Section 8.3, item 4). Evidence and reproduction use only the frozen commit, its binaries and
+the stored outputs. Item 42 runs the recorded-corpus entries as frozen, with no route to the regenerated corpus; their
+recorded-corpus parts are reported with a coverage table. Items 43-45, 47, 48, 50, 51 and 53
+concern only the later studies and production lanes of Section 6.4. None of these is an RC1 entry or pooled with RC1, and Table 11
+gives each item. Items 46, 49, 52 and 54 touch RC1 entries. Items 46 and 49 each re-run one entry's analysis step alone on
+its recorded results, with no studio call and no spend: E32's on a corrected analysis build (Section 6.2, Slot E), and
+E44's unchanged with the same 900 s bound (Slot D; one run only, rulings §79). Each is reported beside the frozen
+record, never in its place. Items 52 and 54 say how E39 was run and why E26 was not (Slots D and H).
+Item 73: some spend checks of the first Linux leg are incomplete. Item 74: E05 and E10 ran there in a labelled second attempt.
+Item 75 corrects the spend total of item 66 and withdraws the word "quiet" for the machine of E15's third attempt. None changes a result.
+
+Items 55-64 (2026-12-10 and 2026-12-11) change only later lines, not RC1 (Table 11). Item 64 also records the host's
+unplanned restart on 2026-12-11 at 00:30:50 EST; no RC1 line was running then. Items
+65 to 69 touch RC1 itself. Item 65: E15's fourth attempt is not run, because its evidence bundle could not be
+written. Item 66: the owner ended the experiments early, on 2026-12-12 at about 13:20 EST; no run was in flight, and
+no registered entry or analysis changed. Item 67: E52 is not run, because it had 10 clusters and its method needs at
+least 12. Item 68: RP-031's arm R is a context-only reference and part of no analysis. Item 69 corrects the reason
+the operator log gave for E15. Item 70: the owner put the Linux reproduction step first. Item 71 corrects item 49: E44 recorded 481 calls, not 491. Item 72: secondary results follow the frozen registry (Benjamini-Hochberg), although the registration text names Holm.
+
+#### Main paper 4.6: Execution
+
+X1-X3 and X5-X7 issued 1,096 logged commands, all with exit code 0, in about 27 seconds of logged wall time. X6 and X7 values also rest on 360 unlogged `analyze` runs
+(deviation 9). X4 sent
+2,387 logged requests through the shipped workspace command interface in 132 seconds. X8 issued 1,036 commands, none
+with a non-zero exit (Section 5.8).
+
 ---
 
 ## 6. Results detail: offline audit and X8
