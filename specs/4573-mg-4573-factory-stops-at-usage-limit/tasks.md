@@ -19,6 +19,7 @@
 
 - [ ] T005 [US1] Red test tests/cli/factory/test_factory_usage_headroom.cpp over `midigenesis_ws factory run --auto-usage --jobs 1` with the fake program: two settled 4-point cells, then the planted 93% reading; expects exit 3, no attempt folder for cell 3, one `usage_headroom` event; NOT case 85% sends cell 3; seen failing on today's figure-only check
 - [ ] T006 [US1] Same test: weekly 97% with a 4-point weekly estimate stops with `factory.usage_headroom_weekly`; `--jobs 2` with one going song counts two estimates
+- [ ] T006a [US1] Same test (FR-008): no option of `factory run|rerun` starts cell 3 at 93%; the usage lists no override flag
 - [ ] T007 [US1] Same test: `--wait-for-reset` with the fake reset poll waits and then sends cell 3 once; kill after the pause and run again gives 0 sends for cell 3
 - [ ] T008 [US1] Implement `usageEstimate(run, arm)` in src/ai/factory/factory_run.cpp beside `spendSoFar` (:522) per data-model.md
 - [ ] T009 [US1] In `gate()` after `checkUsage` (src/ai/factory/factory_run.cpp:1071) refuse when figure + estimate x (1 + going sends) >= limit; codes `factory.usage_headroom_five_hour` (paused) and `factory.usage_headroom_weekly` (stopped); with `canWait` go through `reachLimit`
