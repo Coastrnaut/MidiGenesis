@@ -57,7 +57,7 @@ with the text that was shown.
 2. **Given** a text whose size is exactly the limit and whose last letter takes more than one byte, **When** it is sent,
    **Then** it goes out unchanged, with its last letter.
 3. **Given** the same action with a text of 20,000 bytes or less, **When** it is sent, **Then** the bytes that go out are the
-   same as before this feature.
+   same as before this feature, except for the remark of FR-018 in a role's song summary.
 
 ---
 
