@@ -89,6 +89,7 @@ MG_TEST_MAIN_ARGS(factory_usage_headroom, int argc, char** argv) {
     const QString ws = QStringLiteral(MG_WS_EXE), fake = QStringLiteral(MG_FAKE_CLAUDE);
     const QString d = tmp.path();
     gHome = d + "/home";
+    QDir().mkpath(gHome);  // the usage lock folder (MG_TEST_USAGE_LOCK_DIR) must exist
     write(d + "/arm.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","effort":"high",)"
                            R"J("max_tokens":8192,"pause_limit":95,"cli_version":"0.0.0-fake (Claude Code)"})J");
     write(d + "/pool.json", R"({"schema":"mg.factory.cells/1","cells":[)"
