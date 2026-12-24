@@ -1,41 +1,27 @@
-# Converge: MG-4384 (by reading, 2026-12-23, tip b285666e9d)
+# Outside converge: MG-4384 (MCP server refuses a damaged song)
+Date: 2026-12-24. Commit: fc642405e1 (gate 2, MG-1807 run 20261224T082002Z). Batch: batch-02 (outside reader, decision 446, dialogue A, A3; group-brief 5b).
+Outcome: gaps (1)
+The real `midigenesis_ws_mcp` runs the same check as `midigenesis_ws` at start and before every write-class tool, refuses with the same text, keeps reading open and leaves the database unchanged; six registered tests passed in the gate. Missing: SC-005's planted faults were never run (T008, T012, T014, T020 are still open), so no log and no gate test shows that the tests fail when a fault is put back.
 
-Gate 1 (336579c95f, 4,764 of 4,764 passed) ran the six tests named below, backlog.mg_4384.* #738-743, all green. So "not run"
-in the Gap column now stands only for the red and planted runs of T018 and SC-005, which are not logged yet. Lines are at b285666e9d.
+Entry point: the program `midigenesis_ws_mcp --workspace DIR [--grant-propose | --grant-merge BRANCH]` (src/cli_ws/CMakeLists.txt:29, `main` src/cli_ws/mcp_main.cpp:96; grants parsed :137-151). Check: mcp_main.cpp:213-233 (`runCheck` -> `ws::recheckBeforeWrite` src/workspace_qt/write_check.cpp:39, the same function `midigenesis_ws` uses, src/cli_ws/ws_cli.cpp:1100), run once at :234 and set as `options.songWriteCheck` :361. Every tools/call: src/mcp/protocol/server.cpp:412-423. Tests: tests/mcp/mcp_damaged_song_test.cpp (T below), registered tests/mcp/CMakeLists.txt:398-407; all labelled tier_gate; each also needs its "OK <word>" line (PASS_REGULAR_EXPRESSION :406).
 
-| Item | Code | Test | Gap |
-|---|---|---|---|
-| FR-001 same check at start | src/workspace_qt/write_check.cpp:51 (integrity + MG-4050 history, lines named as MG-4114); src/cli_ws/mcp_main.cpp:204-217; ws_cli.cpp:999-1000 uses the same function | ac01_propose_refused, ac01_merge_refused | not run |
-| FR-002 refuse every write-class tool, same words + "Nothing was run." | src/mcp/protocol/server.cpp:360-375 | ac01_propose_refused (song.propose, song.compose_draft), ac01_merge_refused (song.merge, song.promote) | not run; mgl.compile_candidate / chart.patch covered by the class rule, no own test |
-| FR-003 recheck before each write | mcp_main.cpp:238 (songWriteCheck = runCheck) | fr003_recheck_before_write | not run |
-| FR-004 reading works | server.cpp:360 (read class not checked) | ac02_reading_names_damage (info, read, history, export) | not run |
-| FR-005 song.info and start-up line name it | song_workspace_tools.cpp:95, 348; mcp_main.cpp:255 | ac02 (with and without a grant); ac01 tests check the line for both grants | not run |
-| FR-006 database bytes unchanged | guard refuses store writes (mcp_main.cpp:217) | ac01 tests and ac02: SHA-256 of workspace.sqlite | not run |
-| FR-007 intact song unchanged | server.cpp:362 only on a failed check | fr007_undamaged_unchanged | not run |
-| FR-008 midigenesis_ws's words, no raw bytes or note content | write_check.cpp:42-49 | equality with midigenesis_ws (ac01, fr001_history) | not run; FR-008 reworded (T022) |
-| SC-001 no stored change through MCP | as FR-002, FR-006 | ac01 tests | not run |
-| SC-002 same code and words, 2 of 2 grants | as FR-002 | ac01_propose_refused, ac01_merge_refused vs `midigenesis_ws merge --apply` | not run; wording "midigenesis_ws command" means a writing command (F5) |
-| SC-003 reading tools answer, info names damage | as FR-004, FR-005 | ac02_reading_names_damage | not run |
-| SC-004 database byte-identical | as FR-006 | ac01, ac02 | not run |
-| SC-005 a planted fault per scenario | spec-handover/planted-4384-{no-start-check,reading-refused,no-recheck}.patch | T008, T012, T014 | not run |
-| US1/AC1 propose refused | server.cpp:360-375 | ac01_propose_refused (tests/mcp/mcp_damaged_song_test.cpp:224) | not run |
-| US1/AC2 merge/promote refused | same | ac01_merge_refused (tests/mcp/mcp_damaged_song_test.cpp:247) | not run |
-| US1/AC3 start-up line | mcp_main.cpp:255 | tests/mcp/mcp_damaged_song_test.cpp:241, tests/mcp/mcp_damaged_song_test.cpp:274 | not run |
-| US1/AC4 planted fault fails the test | planted-4384-no-start-check | T008 | not run |
-| US2/AC1 song.info names it | song_workspace_tools.cpp:95 | ac02 (tests/mcp/mcp_damaged_song_test.cpp:280) | not run |
-| US2/AC2 read, history, export answer | server.cpp:360 | ac02 (tests/mcp/mcp_damaged_song_test.cpp:302-307) | not run; export is checked through its own refusal (no approved candidate in the fixture) |
-| US2/AC3 intact song as before | server.cpp:362 | fr007 (tests/mcp/mcp_damaged_song_test.cpp:336) | not run |
-| Edge: history damage through MCP (after T019) | write_check.cpp:34 | fr001_history_damage_refused (T021; plant spec-handover/planted-4050-guard-joint.patch) | not run |
-| Edge: unknown integrity, low space | HealthGuardedStore::recheck | none through MCP | C1, left to the reader (F4) |
+| Item | (a) Caller from a product entry point | (b) Gate test (labels, result) | (c) Promise texts, checked by | Gap |
+|---|---|---|---|---|
+| FR-001 | mcp_main.cpp:234 `runCheck()` before the server starts; write_check.cpp:11-24 (integrity, history MG-4050, named lines MG-4114) | backlog.mg_4384.ac01_propose_refused, backlog.mg_4384.fr001_history_damage_refused (tier_gate, Passed); T:259, T:348-353 | none of its own | none |
+| FR-002 | server.cpp:412 (side effect CandidateWrite or ProjectMutation) -> :414 `songWriteCheck` -> error reply :423 | ac01_propose_refused (song.propose, song.compose_draft T:258-261), ac01_merge_refused (song.merge, song.promote T:286-294) Passed | "CODE: words. Nothing was run." server.cpp:423; checked T:259, T:261, T:287, T:293 | none |
+| FR-003 | `songWriteCheck` = `runCheck` reruns `recheckBeforeWrite` at every write call (mcp_main.cpp:361, server.cpp:414) | backlog.mg_4384.fr003_recheck_before_write (Passed); T:369-373 | as FR-002, T:373 | none |
+| FR-004 | read-class tools skip the check (server.cpp:412 only for write classes); read-only path mcp_main.cpp:227-230 | backlog.mg_4384.ac02_reading_names_damage (Passed); song.info T:315, song.read T:320-321, song.history T:323, song.export not refused by the check T:330, with and without a grant T:311-313 | none | none |
+| FR-005 | song.info adds `saving_stopped` src/mcp/tools/song_workspace_tools.cpp:93-97 from `ctx.songSavingStopped` (server.cpp:437); start-up line mcp_main.cpp:379-380 | ac02_reading_names_damage (T:317-318), ac01_propose_refused and ac01_merge_refused (start-up line T:263, T:296), fr007_undamaged_unchanged (nothing new T:387, T:391) Passed | "ready (stdio; song workspace read-only (saving stopped: CODE: words))" mcp_main.cpp:380; checked T:263, T:296; docs/cli/README.md:5166 and docs/mcp/README.md:297-300 not checked by a test | none (guide text untested, not a requirement) |
+| FR-006 | the writer's service runs over `HealthGuardedStore` (mcp_main.cpp:215-221, :235), which refuses store writes while the check fails | ac01_propose_refused, ac01_merge_refused, ac02_reading_names_damage, fr001_history_damage_refused (Passed): database SHA-256 unchanged T:264, T:297, T:334, T:355 | none | none |
+| FR-007 | same path with a passing check: start-up line mcp_main.cpp:382-383 unchanged | backlog.mg_4384.fr007_undamaged_unchanged (Passed); T:387-391 (propose works, both grants) | "writer, proposals granted" checked T:391 | none |
+| FR-008 | shared words in write_check.cpp:26-35, used by both programs (ws_cli.cpp:1099-1100) | ac01_propose_refused, ac01_merge_refused, fr001_history_damage_refused (Passed): MCP text equals `midigenesis_ws merge --apply` output (`wsRefusal` T:145-148; T:259, T:287, T:353) | words as above; equality checked; "no note content, no raw bytes" relies on the shared MG-4050/MG-4114 words, not checked here | none |
+| SC-001 | as FR-002/FR-006 | ac01_propose_refused, ac01_merge_refused (Passed); head unchanged T:294, bytes T:264, T:297 | as FR-002 | none |
+| SC-002 | as FR-008 | ac01_propose_refused, ac01_merge_refused (Passed); T:259, T:287 | as FR-002 | none |
+| SC-003 | as FR-004/FR-005 | ac02_reading_names_damage (Passed); T:315-330 | `saving_stopped` T:317-318 | none |
+| SC-004 | as FR-006 | four tests above (Passed); T:264, T:297, T:334, T:355 | none | none |
+| SC-005 | planted-fault patches planted-4384-no-start-check, -reading-refused, -no-recheck (spec-handover) | none: the plants were never run (tasks T008, T012, T014, T020 open); the gate runs only the code without faults | n/a | not in the gate and no log |
 
-Findings: F1 not run (all rows, HIGH); F6 no MCP test with history damage (MEDIUM); F2 FR-008 wording against the
-MG-4114 words (MEDIUM); F3 the full history check now runs before every write-class call (LOW, cost to measure);
-F4 unknown/low space untested through MCP (LOW); F5 SC-002 wording (LOW).
-F7 (after the merge of integ dce9a6d01d, by reading): the write-class rule (server.cpp:360) also refuses, on a damaged song
-started with a grant, the in-memory candidate tools and MG-3953's session tools (workspace.open_session and the others of
-class candidate_write, workspace_tools.cpp:339-424), which store nothing in the song; song.read, song.history and song.export
-still answer. Conservative and as worded in FR-002, but a reader decides whether those tools should stay open (LOW).
-Decided (lead, 2026-12-23): right, the stricter rule stays; docs/mcp/README.md says it in one sentence.
-F8 (by reading): MG-4036 refuses every request when a branch head cannot be read (mcp_main.cpp:308-311); the tests damage
-only the older version's score object, so the head stays readable and the MG-4384 refusal is the one seen (LOW, to confirm
-in the run).
+## Gaps
+- SC-005: the three planted faults have not been run; no evidence that the tests fail with a fault put back (already open as T008, T012, T014, T020, so no new task was appended).
+
+Note (no gap): docs/mcp/README.md:299-300 says tools that change only a copy in memory (candidate and session tools) are refused too on a damaged song; the spec only asks for song-writing tools to be refused and read-class tools to work, so this is wider than asked but does not break an FR.
