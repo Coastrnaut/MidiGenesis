@@ -24,3 +24,8 @@ Tests: names and labels from ctest-8d6b-names.tsv; results from join-r1-product.
 Notes (low, no task appended): the read-only-folder fault is only simulated on POSIX; on the Windows gate it is
 recorded not_run, as FR-006 allows. No money, consent or egress path is touched (brief and export refusals never
 contact a provider).
+
+Earlier convergence tasks re-checked: T013 (only listed wizard codes and internal ones go through the catalogue;
+field issues keep their words) holds at src/gui/quick_start_wizard.cpp:219-240. T014
+`refusedRedirectNamesTheActionAndKeepsTheSong` (tests/qt/test_cloud_regression.cpp:344) runs inside test_cloud_regression
+(tier_gate), Passed in join-r1-product.log.
