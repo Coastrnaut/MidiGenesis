@@ -322,6 +322,7 @@
     "midigenesis_ws reference": "legacy:legacy_ws",
     "midigenesis_ws reimport": "legacy:legacy_ws",
     "midigenesis_ws restore": "legacy:legacy_ws",
+    "midigenesis_ws take-history": "legacy:legacy_ws",
     "midigenesis_ws validate": "legacy:legacy_ws"
   },
   "mcp": {
