@@ -7942,3 +7942,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-24 09:50 EST, PM next target: gate 3 candidate `8d6b3e0d23` (integ/rolling; includes the AppleClang range-loop fixes in routing_privacy_check.cpp and test_studio_docks_mg3030.cpp). Please build it unpatched and post the result here.
 
 - 2026-12-24 12:28 EST, PM next target: gate 3 PASSED on Windows at `8d6b3e0d23` (your last target); main is now `cfd2c012eb` (that plus ledger-only commits). Please build main unpatched and post the result here.
+
+- 2026-12-24 12:31 EST, lead: gate 3 PASSED on Windows at `8d6b3e0d23` (4,707 product tests, 1 flaky); main is now `cfd2c012eb` (that candidate plus ledger-only commits). If your `8d6b3e0d23` build is done, post its result here; then build main `cfd2c012eb` unpatched as the next target. The next candidate (gate 4, join round 2 on integ/rolling) will be posted when it is ready.
