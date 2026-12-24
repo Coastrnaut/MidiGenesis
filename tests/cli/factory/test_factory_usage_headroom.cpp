@@ -133,8 +133,8 @@ MG_TEST_MAIN_ARGS(factory_usage_headroom, int argc, char** argv) {
           "93%: paused (exit 4), the output names the figure, the limit, the estimate and the cell: exit " + std::to_string(c.code) + "\n" +
               c.out.toStdString());
     check(!sent(3) && headroomEvents() == 1, "93%: no attempt folder for cell 3, one usage_headroom event");
-    check(read(r + "/status.tsv").contains("\npending") || read(r + "/status.tsv").contains("pending"), "status.tsv keeps cell 3 pending");
     Out st = run(ws, {"factory", "status", "--run", r});
+    check(st.out.contains("3 pending attempt 0"), "factory status keeps cell 3 pending");
     check(st.out.contains(line), "SC-003: factory status says the same line: " + st.out.toStdString());
     // ---- KILL / FR-005: the same command again sends nothing for cell 3 ----
     Out again = run(ws, args, stepEnv(report(93, 28), report(93, 28)));

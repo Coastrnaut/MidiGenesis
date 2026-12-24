@@ -478,7 +478,11 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                 out << "\n";
                 if (!c["repeats_note"].asString().empty()) out << "  " << c["repeats_note"].asString() << "\n";  // MG-4369
             }
-            out << "run " << status["state"].asString("planned") << " " << status["code"].asString() << "\n";
+            out << "run " << status["state"].asString("planned") << " " << status["code"].asString();
+            // MG-4573 SC-003: a headroom refusal says the same line as the run did (the figure, the estimate, the limit, the cell)
+            if (status["code"].asString().rfind("factory.usage_headroom", 0) == 0 && !status["message"].asString().empty())
+                out << ": " << status["message"].asString();
+            out << "\n";
             if (status.contains("ignored_marks")) {  // MG-4188
                 for (const auto& m : status["ignored_marks"]["songs"].asArray())
                     out << "marks with no effect: " << m["song"].asString() << "  " << m["title"].asString() << "  " << m["remark"].asString() << "\n";
