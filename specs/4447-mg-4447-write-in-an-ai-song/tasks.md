@@ -96,7 +96,7 @@ through the test token. Logs go to `C:/GIT/MidiGenesis-tmp/mg-4447/`, never into
 - [X] T016 Run the neighbours through the test token: `core.chart_project`, `test_verb_reply_kept`, `test_proof_e_gui`,
   `test_verb_api_route_follows_limits`, and the workspace core suite (`-R "^core\.(workspace|chart)"`). Logs in
   `C:/GIT/MidiGenesis-tmp/mg-4447/`.
-- [ ] T017 [P] Write the planted faults as patches in `C:/GIT/MidiGenesis-tmp/plants-4447/`:
+- [X] T017 [P] Write the planted faults as patches in `C:/GIT/MidiGenesis-tmp/plants-4447/`:
   - `p1-main-free.patch`: the rule off on main (the service treats the main line as an own-run line, and the rule gives
     way for any kind when the flag is set), caught by T002 (g);
   - `p2-foreign-draft.patch`: the mark's run id not compared (any draft counts as the run's own), caught by T002 (c)/(d);
@@ -104,8 +104,8 @@ through the test token. Logs go to `C:/GIT/MidiGenesis-tmp/mg-4447/`, never into
 
   Apply each alone, build, run the named tests, record that each fails, then revert. Results in
   `C:/GIT/MidiGenesis-tmp/plants-4447/results.md`.
-- [ ] T018 Merge main once (`git merge main`) and rerun T016's list.
-- [ ] T019 Write `specs/4447-mg-4447-write-in-an-ai-song/converge.md` (the `/speckit-converge` step): what ran, the result
+- [X] T018 Merge main once (`git merge main`) and rerun T016's list.
+- [X] T019 Write `specs/4447-mg-4447-write-in-an-ai-song/converge.md` (the `/speckit-converge` step): what ran, the result
   as one line per task, the plant results by name. Restore `.specify/feature.json` to main's content.
 
 ## Dependencies
@@ -122,3 +122,15 @@ through the test token. Logs go to `C:/GIT/MidiGenesis-tmp/mg-4447/`, never into
 
 MVP is US3 + US1: Write works in a song made from an AI chart, and the rule holds elsewhere. US2 then closes the paid
 refusals before the send.
+
+## Note after T018: repeat count on the Claude Code route
+
+`writeInAnAiSong` and `writeAndRepairInAnAiSong` failed on the Claude Code route in about 1 run in 3. The cause: the
+second send of a test was refused with `cli.usage.unknown` ("a reading is ... not after a send",
+`src/ai/cli_send_guard.cpp`, `readingFresh`), because the instant fake CLI let the new reading fall into the same second
+as the last start. The guard is unchanged (lead's ruling). Only the test helper `Cli` changed: its route clock runs one
+second behind the wall clock, so a reading entered after a start is always newer than it. There is no wait, no retry
+and no longer timeout. The failure message now names Send's code and the dialog's status.
+After the fix, both cases on the Claude Code route passed 24 of 24 times in a row (one more planned run never started:
+it timed out waiting for a test token).
+
