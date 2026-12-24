@@ -89,3 +89,8 @@ test_claude_cli_other_model.
 ## Implementation strategy
 
 MVP: US1 (the pin and the key source). Then US2 (test only). US3 as MG-1329a.
+
+## Phase 7: Convergence
+
+- [ ] T022 Give `connectCredentialSource` (src/qt/key_ring_vault.cpp:63) a product caller: the studio window's start-up and Connect use it when `ProviderSettings::keyRingLabel` is set (src/gui/panels.cpp start-up still loads the key file), with a gate test driven from that window action, per FR-001 / FR-002 / SC-001 (partial; the MG-1329-gui split)
+- [ ] T023 Write the key-ring label into the connect record on the product route once T022 lands, and test the record text from that route, per FR-005 (partial)
