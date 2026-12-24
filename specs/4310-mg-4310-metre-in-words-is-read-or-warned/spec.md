@@ -91,7 +91,8 @@ A person writes "a slow funk waltz" or "in six eight" and gets 3/4 or 6/8, in th
 - **FR-005**: When no metre was read and the text holds "time signature", "metre", "meter", "compound time", "triple time", "odd time" or "in"
   with a number word at the end of a clause, the person MUST get one line that quotes the words and shows the form that is read.
 - **FR-006**: In the brief editor this line MUST be an unresolved row of the metre; the form of the stored brief MUST NOT change.
-- **FR-007**: The new words MUST belong to a new reading number (4). Readings 1 to 3 MUST read every text as today.
+- **FR-007**: The new words MUST belong to a new reading number (4). Readings 1 to 3 MUST read every text as today. A new
+  request MUST store 4 only when 4 reads its text differently from 3, so that all other new requests are stored as today.
 - **FR-008**: The fixed texts sent to an AI MUST NOT change; only the value of the metre in them follows the brief, as today.
 
 ## Success Criteria *(mandatory)*
