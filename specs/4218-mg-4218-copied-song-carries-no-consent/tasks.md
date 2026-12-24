@@ -42,3 +42,7 @@ T001 → T002 → T003 → T004 → T005/T006 → T007..T009; T010 any time.
 ## Phase 6: Reader round 3 (2026-12-23)
 
 - [ ] T018 FR-008, FR-013: `songPlaceOf` gives `ws.consent.place` for every file system error other than "not there" (src/workspace/consent_store.cpp, test hook `ws::setSongFileStatusForTest` in include/midigenesis/workspace/consent_store.h). Test first: `cli.r6_consent_single_store` mode `place` (no type, unknown type: show, send and record refused, the store unchanged; a missing file is no error) and mode `cross` (a folder without a database gives no grant). Planted: planted-4218-place-error.patch (every error is "no place", as before) and planted-4218-folder-without-database.patch, both in MidiGenesis-tmp/spec-handover; logs in MidiGenesis-tmp/spec6-logs.
+
+## Phase 7: Convergence
+
+- [ ] T019 Call `ConsentStore::songGrant(song, scope, songFolder)` (src/qt/consent.cpp:160) from the studio window wherever it checks a song consent, or record that the window checks no song consent and the facade is for tests and later callers only, per FR-008 (partial)
