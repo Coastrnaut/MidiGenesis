@@ -181,6 +181,43 @@ std::optional<int> shiftFrom(const Line& reference, const Line& line, std::size_
     return shift;
 }
 
+// MG-3047: what changed from the reference notes to a place's notes (same count). The speed is the one of the
+// rhythmFits speeds (same, half, double) whose scaled reference gaps are closest to the place's gaps.
+std::vector<std::string> recallChanges(const Line& reference, const Line& place, std::optional<int> semitones) {
+    std::vector<std::string> changes;
+    if (semitones && *semitones != 0) changes.push_back("transposed");
+    if (!semitones) changes.push_back("moved_in_scale");
+    constexpr std::array<std::pair<Tick, Tick>, 3> speeds{{{1, 1}, {2, 1}, {1, 2}}};  // same, half speed, double speed
+    std::pair<Tick, Tick> speed = speeds[0];
+    Tick best = -1;
+    for (const auto& s : speeds) {
+        Tick off = 0;
+        for (std::size_t i = 1; i < reference.size() && i < place.size(); ++i)
+            off += std::llabs(place[i].start - place[i - 1].start - (reference[i].start - reference[i - 1].start) * s.first / s.second);
+        if (best < 0 || off < best) {
+            best = off;
+            speed = s;
+        }
+    }
+    if (speed.first == 2) changes.push_back("half_speed");
+    if (speed.second == 2) changes.push_back("double_speed");
+    bool timing = false, durations = false;
+    for (std::size_t i = 0; i < reference.size() && i < place.size(); ++i) {
+        if (i > 0 && place[i].start - place[i - 1].start != (reference[i].start - reference[i - 1].start) * speed.first / speed.second) timing = true;
+        if (place[i].duration != reference[i].duration * speed.first / speed.second) durations = true;
+    }
+    if (timing) changes.push_back("timing_shifted");
+    if (durations) changes.push_back("durations_changed");
+    return changes;
+}
+
+void labelPlace(HookPlace& p, const Line& reference, const Line& line, std::size_t at, bool isReference) {
+    const Line notes(line.begin() + static_cast<std::ptrdiff_t>(at), line.begin() + static_cast<std::ptrdiff_t>(at + reference.size()));
+    p.reference = isReference;
+    p.changes = isReference ? std::vector<std::string>{} : recallChanges(reference, notes, p.semitones);
+    p.recall = p.changes.empty() ? "exact" : "transformed";
+}
+
 struct Found {
     std::vector<HookPlace> places;
     Line reference;                            // the marked notes, else the first place
@@ -221,6 +258,7 @@ Found findPlaces(const Composition& c, const std::vector<Line>& lines, const Sha
         const Line& line = lines[static_cast<std::size_t>(track)];
         out.places.push_back(placeAt(c, track, line, i, n, tag));
         out.places.back().semitones = shiftFrom(out.reference, line, i);
+        labelPlace(out.places.back(), out.reference, line, i, std::pair(track, i) == first);  // MG-3047
     }
     return out;
 }
@@ -396,6 +434,7 @@ void findFigures(const Composition& c, const std::vector<Line>& lines, HookRecur
                     for (std::size_t k = i; k < i + n; ++k) counted[k] = true;
                     figure.places.push_back(placeAt(c, figure.track, line, i, n, {}));
                     figure.places.back().semitones = shiftFrom(reference, line, i);
+                    labelPlace(figure.places.back(), reference, line, i, i == at.front());  // MG-3047
                 }
                 if (report.figures.size() < kFiguresShown) report.figures.push_back(std::move(figure));
             }
@@ -412,7 +451,7 @@ std::vector<Line> linesOf(const Composition& c) {
     return lines;
 }
 
-Json placesJson(const Composition& c, const std::vector<HookPlace>& places) {
+Json placesJson(const Composition& c, const std::vector<HookPlace>& places, bool recall = false) {
     Json out = Json::array();
     for (const auto& p : places) {
         Json j = Json::object();
@@ -429,6 +468,13 @@ Json placesJson(const Composition& c, const std::vector<HookPlace>& places) {
         Json ids = Json::array();
         for (StableId id : p.noteIds) ids.push(Json(id));
         j["note_ids"] = ids;
+        if (recall) {  // MG-3047
+            j["recall"] = p.recall;
+            Json changes = Json::array();
+            for (const auto& ch : p.changes) changes.push(Json(ch));
+            j["changes"] = changes;
+            j["reference"] = Json(p.reference);
+        }
         out.push(j);
     }
     return out;
@@ -555,7 +601,21 @@ std::vector<ReturnEntry> planReturns(const Composition& c, const HookRecurrenceR
     return out;
 }
 
-Json hookRecurrenceJson(const Composition& c, const HookRecurrenceReport& report) {
+Json hookRecurrenceJson(const Composition& c, const HookRecurrenceReport& report) { return hookRecurrenceJson(c, report, false); }
+
+namespace {
+// MG-3047
+Json recallCounts(const std::vector<HookPlace>& places) {
+    std::int64_t exact = 0;
+    for (const auto& p : places) exact += p.recall == "exact" ? 1 : 0;
+    Json o = Json::object();
+    o["exact"] = Json(exact);
+    o["transformed"] = Json(static_cast<std::int64_t>(places.size()) - exact);
+    return o;
+}
+}  // namespace
+
+Json hookRecurrenceJson(const Composition& c, const HookRecurrenceReport& report, bool recall) {
     auto number = [](const std::optional<double>& v) { return v ? Json(*v) : Json(); };
     Json j = Json::object();
     j["schema"] = kHookRecurrenceSchema;
@@ -567,7 +627,8 @@ Json hookRecurrenceJson(const Composition& c, const HookRecurrenceReport& report
         o["theme_notes"] = Json(t.themeNotes);
         o["checkable"] = Json(t.checkable);
         if (!t.reason.empty()) o["reason"] = t.reason;
-        o["places"] = placesJson(c, t.places);
+        o["places"] = placesJson(c, t.places, recall);
+        if (recall && t.checkable) o["recall_counts"] = recallCounts(t.places);
         o["sections_with_theme"] = Json(t.sectionsWithTheme);
         o["realised_interval_recurrence"] = number(t.realisedIntervalRecurrence);
         themes.push(o);
@@ -588,7 +649,8 @@ Json hookRecurrenceJson(const Composition& c, const HookRecurrenceReport& report
         m["last_bar"] = Json(mark->endBar);
         hook["mark"] = m;
     }
-    hook["places"] = placesJson(c, report.hook.places);
+    hook["places"] = placesJson(c, report.hook.places, recall);
+    if (recall) hook["recall_counts"] = recallCounts(report.hook.places);
     hook["sections_with_hook"] = Json(report.hook.sectionsWithHook);
     hook["recurrence"] = number(report.hook.recurrence);
     hook["return_match"] = number(report.hook.returnMatch);
@@ -618,13 +680,70 @@ Json hookRecurrenceJson(const Composition& c, const HookRecurrenceReport& report
         o["track"] = Json(f.track);
         o["track_name"] = c.tracks[static_cast<std::size_t>(f.track)].name;
         o["notes"] = Json(f.notes);
-        o["places"] = placesJson(c, f.places);
+        o["places"] = placesJson(c, f.places, recall);
+        if (recall) o["recall_counts"] = recallCounts(f.places);
         figures.push(o);
     }
     j["figures"] = figures;
     j["figures_total"] = Json(report.figuresTotal);
     j["note"] = "read from the played notes, tags are only named; not a quality judgement";
     return j;
+}
+
+// MG-3047
+Status validateRecallLabels(const Composition& c, const Json& report) {
+    const std::vector<Line> lines = linesOf(c);
+    auto mismatch = [](const std::string& what) { return Status::fail("recurrence.recall_mismatch", what); };
+    auto notesOf = [&](const Json& place, Line& out) {
+        const std::int64_t track = place["track"].asInt(-1);
+        if (track < 0 || static_cast<std::size_t>(track) >= lines.size()) return false;
+        for (const auto& id : place["note_ids"].asArray()) {
+            const Line& line = lines[static_cast<std::size_t>(track)];
+            const auto it = std::find_if(line.begin(), line.end(), [&](const Note& n) { return static_cast<std::int64_t>(n.id) == id.asInt(); });
+            if (it == line.end()) return false;
+            out.push_back(*it);
+        }
+        return !out.empty();
+    };
+    auto group = [&](const Json& g, const std::string& name, bool counted) -> Status {
+        const auto& places = g["places"].asArray();
+        if (places.empty() && !g.contains("recall_counts")) return okStatus();
+        const Json* ref = nullptr;
+        for (const auto& p : places)
+            if (p["reference"].asBool()) {
+                if (ref) return mismatch(name + ": two reference places");
+                ref = &p;
+            }
+        Line reference;
+        if (!places.empty() && (!ref || !notesOf(*ref, reference))) return mismatch(name + ": no reference place");
+        std::int64_t exact = 0;
+        for (const auto& p : places) {
+            Line notes;
+            if (!notesOf(p, notes) || notes.size() != reference.size()) return mismatch(name + ": a place's notes are not found");
+            std::optional<int> shift = notes.front().pitch - reference.front().pitch;
+            for (std::size_t i = 0; i < notes.size(); ++i)
+                if (notes[i].pitch - reference[i].pitch != *shift) shift.reset();
+            const auto want = &p == ref ? std::vector<std::string>{} : recallChanges(reference, notes, shift);
+            std::vector<std::string> got;
+            for (const auto& ch : p["changes"].asArray()) got.push_back(ch.asString());
+            const std::string label = want.empty() ? "exact" : "transformed";
+            if (got != want || p["recall"].asString() != label)
+                return mismatch(name + ": the place at bar " + std::to_string(p["bar"].asInt()) + " is " + label);
+            exact += want.empty() ? 1 : 0;
+        }
+        if (counted || g.contains("recall_counts")) {
+            const Json& counts = g["recall_counts"];
+            if (counts["exact"].asInt(-1) != exact || counts["transformed"].asInt(-1) != static_cast<std::int64_t>(places.size()) - exact)
+                return mismatch(name + ": recall_counts are not the labels");
+        }
+        return okStatus();
+    };
+    for (const auto& t : report["themes"].asArray())
+        if (auto s = group(t, "theme " + t["theme"].asString(), t["checkable"].asBool()); !s.ok()) return s;
+    if (auto s = group(report["declared_hook"], "declared hook", true); !s.ok()) return s;
+    for (const auto& f : report["figures"].asArray())
+        if (auto s = group(f, "figure", true); !s.ok()) return s;
+    return okStatus();
 }
 
 std::optional<HookMark> hookMarkOf(const Composition& c) {
