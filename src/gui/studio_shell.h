@@ -337,6 +337,10 @@ private:
     bool viewRestoring_ = false;
     bool viewReady_ = false;  // the project's view was restored (or there was none): from now on changes are saved
     QString viewMessage_;
+    // MG-1620: the last view that was refused for its size; the message is shown once for the same view, not on every
+    // periodic save. Kept in this window only.
+    std::optional<mg::shell::ViewSession> refusedView_;
+    void showViewNotSaved(const mg::shell::ViewSession& v, const std::string& code);
     void scheduleViewSave();
     // MG-2211: views the person rested on (0.6 s), for View > Go (Alt+Left, Alt+Right). Kept in this window only.
     mg::shell::ViewHistory viewHistory_;

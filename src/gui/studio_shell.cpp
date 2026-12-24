@@ -2549,6 +2549,7 @@ void StudioShell::showPlace(int track, Tick tick, int pitch) {
 bool StudioShell::restoreViewSession() {
     viewReady_ = false;
     viewMessage_.clear();
+    refusedView_.reset();  // MG-1620: a newly opened song shows its own refusal
     StudioDocument* doc = w_->document();
     std::optional<std::string> text;
     if (doc->attached()) {
@@ -2578,11 +2579,23 @@ bool StudioShell::restoreViewSession() {
     return applied;
 }
 
+void StudioShell::showViewNotSaved(const shell::ViewSession& v, const std::string& code) {
+    if (refusedView_ && *refusedView_ == v) return;  // MG-1620: once for the same oversized view
+    refusedView_ = v;
+    // The same words as shell::viewNotSavedMessage (MG-1620), translatable here.
+    viewMessage_ = tr("The view of this song was not saved (%1); the song itself is not affected.").arg(QString::fromStdString(code));
+    w_->statusBar()->showMessage(viewMessage_);
+}
+
 bool StudioShell::saveViewSession() {
     if (!viewReady_) return false;
     StudioDocument* doc = w_->document();
-    const auto text = shell::encodeViewSession(captureViewSession());
-    if (!text.ok()) return false;
+    const shell::ViewSession captured = captureViewSession();
+    const auto text = shell::encodeViewSession(captured);
+    if (!text.ok()) {  // MG-1620: more than 256 hidden tracks is refused with the view message, never dropped silently
+        if (text.error().code == "shell.view.too_large") showViewNotSaved(captured, text.error().code);
+        return false;
+    }
     if (doc->attached()) {
         if (doc->workspaceReadOnly()) return false;  // another window owns the song: never written
         ws::WorkspaceService* svc = doc->workspaceService();
@@ -2590,10 +2603,10 @@ bool StudioShell::saveViewSession() {
         if (!svc || !bridge) return false;
         const Status st = svc->setViewPreference(shell::viewScopeForBranch(bridge->head().branch.id.str()), std::string(shell::kViewSessionKey), text.value());
         if (!st.ok()) {
-            viewMessage_ = tr("The view of this song was not saved (%1); the song itself is not affected.").arg(QString::fromStdString(st.error().code));
-            w_->statusBar()->showMessage(viewMessage_);
+            showViewNotSaved(captured, st.error().code);
             return false;
         }
+        refusedView_.reset();
         return true;
     }
     const QString key = legacyViewKey();

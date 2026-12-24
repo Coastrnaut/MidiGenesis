@@ -115,4 +115,8 @@ std::size_t reconcileViewSession(ViewSession& v, const std::vector<StableId>& tr
     return dropped;
 }
 
+std::string viewNotSavedMessage(std::string_view code) {
+    return "The view of this song was not saved (" + std::string(code) + "); the song itself is not affected.";
+}
+
 }  // namespace mg::shell
