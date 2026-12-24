@@ -156,6 +156,7 @@ Result<Json> cmdScreen(Invocation& inv) {
         options.lastBar = std::stoi(last);
     }
     options.uncertainty = inv.params["uncertainty"].asBool(false);  // MG-2634
+    options.compareDetectors = inv.params["compare_detectors"].asBool(false);  // MG-2634
     if (inv.params["features"].isString())
         for (const auto& name : commaList(inv.params["features"].asString())) {
             const auto f = analysis::simReprFromName(name);
@@ -203,7 +204,8 @@ CatalogInfo screenCatalog() {
         "features": {"type": "string", "maxLength": 64, "description": "MG-2304, all_voice only: the representations to compare, comma-separated: interval, contour, onset (unique)"},
         "record_reference_set": {"type": "boolean", "description": "MG-2417: add reference_set: the sources sorted by label with provenance and version, one sha256 digest over them, the threshold and its status"},
         "bars": {"type": "string", "minLength": 1, "maxLength": 16, "description": "MG-2634: screen only the notes that start in bars FIRST-LAST (1-based, inclusive), with --tracks if given; the report names the scope"},
-        "uncertainty": {"type": "boolean", "description": "MG-2634: add the 95% Wilson interval (rate, low, high, level, rule) to every published error rate"}}})js");
+        "uncertainty": {"type": "boolean", "description": "MG-2634: add the 95% Wilson interval (rate, low, high, level, rule) to every published error rate"},
+        "compare_detectors": {"type": "boolean", "description": "MG-2634: add detector_comparison: per reference, every subsystem's own verdict (match, no_match, unknown, not_applicable) and whether they conflict"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "kind", "statement", "disclaimer", "detector", "threshold",
         "outcome", "max_overlap", "song_lines", "sources", "matches", "inputs", "mode", "weighting", "run_rule"], "properties": {
         "alerts": {"type": "object", "description": "with --alerts (MG-3348): schema mg.screen.alerts/1, stage, reference_set {count, sources [{label, provenance}]}, threshold {value, status}, statement, count, alerts [{source, song_passage, reference_passage, passage_reason, features, reference_set, threshold, stage, text}]"},
@@ -231,6 +233,7 @@ CatalogInfo screenCatalog() {
         "matches": {"type": "array", "items": {"type": "object", "description": "source, provenance, reference_track, track, overlap, hit, weighted_overlap (with a background), classification (with a background, MG-3383): {label common_pattern, near_copy or no_hit, common_share, sources [{label, sequences}], sources_dropped, rule}; it changes no hit"}},
         "inputs": {"type": "object", "description": "references: {file, sha256}"},
         "restricted_to": {"type": "object", "description": "MG-2304, only with --tracks or --features: tracks [names as given], features [names as given]"},
+        "detector_comparison": {"type": "object", "description": "MG-2634, only with --compare-detectors: statement, entries [{source, verdicts [{subsystem, detector, version, score, verdict, rule, reason}], conflict, match_side, no_match_side}]"},
         "scope": {"type": "object", "description": "MG-2634, only with --bars: tracks [names as given, empty = all], bars [first, last], reason when no screened note starts in them (outcome not_screened)"},
         "reference_set": {"type": "object", "description": "MG-2417, only with --record-reference-set: count, sources [{label, provenance, version}] sorted by label, digest sha256:<hex>, threshold, threshold_status"}}})js");
     c.outcomes = {"hit", "clear"};
@@ -250,7 +253,7 @@ Result<std::vector<analysis::ScreenSource>> loadScreenReferences(const std::stri
 }
 
 void addScreenCommand(Registry& r) {
-    CommandRow row{"screen", "near-literal originality screen against labelled reference sources (--references FILE [--threshold X] [--mode top|all_voice|combined] [--tracks NAMES] [--bars FIRST-LAST] [--uncertainty] --score FILE)",
+    CommandRow row{"screen", "near-literal originality screen against labelled reference sources, not a judgement of overlap risk or merit (--references FILE [--threshold X] [--mode top|all_voice|combined] [--tracks NAMES] [--bars FIRST-LAST] [--uncertainty] [--compare-detectors] --score FILE)",
                    nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdScreen};
     row.catalog = screenCatalog();
     r.add(std::move(row));

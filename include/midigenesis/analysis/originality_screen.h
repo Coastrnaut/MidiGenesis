@@ -98,6 +98,9 @@ struct ScreenOptions {
     int lastBar = 0;
     // MG-2634: the error_rates block adds the 95% Wilson interval of every published rate (originality_error_rates.h).
     bool uncertainty = false;
+    // MG-2634: add `detector_comparison` (detector_comparison.h): every subsystem's own verdict per reference and the
+    // conflicts. Off: the report is unchanged.
+    bool compareDetectors = false;
 };
 inline constexpr std::size_t kMaxScreenTracks = 32;  // MG-2304
 

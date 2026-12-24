@@ -2,6 +2,7 @@
 // screenOriginality and ReferenceCorpus are used unchanged; this file keeps the source table (label, provenance,
 // identity, lines) beside the corpus so no label is discarded, and maps every engine match back to it.
 #include "midigenesis/analysis/originality_screen.h"
+#include "midigenesis/analysis/detector_comparison.h"
 
 #include <algorithm>
 #include <array>
@@ -750,6 +751,11 @@ static Result<Json> screenReport(const Composition& candidate, const std::vector
         r["reference_set"] = std::move(set);
     }
     r["outcome"] = sources.empty() ? "not_screened" : (hit ? "hit" : "clear");
+    if (options.compareDetectors) {  // MG-2634: each subsystem's own verdict per reference, and the conflicts
+        auto d = detectorComparisonJson(candidate, sources, threshold);
+        if (!d.ok()) return d;
+        r["detector_comparison"] = std::move(d).take();
+    }
     return r;
 }
 
