@@ -133,7 +133,7 @@ cut-off; the file hashes are in Appendix D.
 
 ### 2.1 MGChart
 
-Unless a build is named, this section describes main at 86b04d6225 (2026-12-22). MGChart is a plain-text chart language for multi-track songs. A chart has a header, named pattern definitions, sections
+Unless another build is named, this section describes the program's main branch as of 2026-12-22. MGChart is a plain-text chart language for multi-track songs. A chart has a header, named pattern definitions, sections
 that place patterns in bars, and control lines. The header declares tempo, metre, key, swing and the sound set (TEMPO,
 METRE, KEY, SWING, SOUND; an older industrial form uses PART). Lanes are named instrument chairs (27 in the funk
 dialect). A pattern (`PAT`) holds the notes of one lane, or of the whole drum kit, for a span of bars; it can be copied (`PAT b = a`), given its own
@@ -152,38 +152,46 @@ failures measured in section 5. It has not been tested on model-written first re
 
 ### 2.2 The translation layer
 
-The layer turns a chart into MIDI and back, and it is meant to say where the two disagree. Its parts, each an
-engineering feature with its own id:
+The layer turns a chart into MIDI and back, and it is meant to say where the two disagree. Its parts:
 
-- **Reader and checker.** The reader parses a chart into checked statements with line and byte spans (MG-3570). The
+- **Reader and checker.** The reader parses a chart into checked statements with line and byte spans. The
   checker (`studio chart check`; its rule sets are named mgchart-check/n) reports diagnostics with their place, where they have one; its first rule set, mgchart-check/1, is the one used to count the
   historical cohort.
-- **Expansion and export.** The expander turns statements into note and controller events (MG-3571, a C++ port of the
+- **Expansion and export.** The expander turns statements into note and controller events (a C++ port of the
   harness builder that made the historical MIDI), and `midi-export` writes standard MIDI files.
 - **Independent readback.** A separate decoder that shares no code with the writer reads exported MIDI and produces a
-  canonical hash (MG-3572).
+  canonical hash.
 - **Editing.** `chart-extract` and `chart-write` take one lane of one section out as note records and put it back; a
-  writer turns integer note records into chart text (MG-3605), and an exact event delta records what an edit changed
-  (MG-3595).
+  writer turns integer note records into chart text, and an exact event delta records what an edit changed.
 - **Diagnostics for loss.** The program warns about control lines outside their pattern or bar, loudness values
-  that are not carried or stand on a line of rests, ramps past the end (CHART 1 and 2) and ignored short marks (MG-3620).
+  that are not carried or stand on a line of rests, ramps past the end (CHART 1 and 2) and ignored short marks.
 
 <!-- CT-A1; src: research-r8-assessment.md Part B R8-3 ("MG-3570, 3571, 3572, 3574, 3595, 3599 and 3605 are pass on
 main"; MG-3620 in_progress, PARTIAL); reframe-mgchart-study2.md §49 (MG-3571/3572 port wording) -->
 
 The design rule is that a directive either takes effect in the export or is reported. We state this as a design
-property, not a guarantee, and today it does not hold everywhere. Known cases without a message: a note moved out of the MIDI range is left out, of two hits on one pitch at almost the same moment one is left out, a bend of more than two half steps is cut to two, a layer is skipped where its lane already plays, a control in a pattern bar that no placement plays is dropped, `over` leaves the old bends in place, a derived lane copies notes but not bends, and swing moves notes but not bends (each shown with a made-up chart, the last three in `research-review-audit/format-texts-against-reader.md`; of the first five, in 700 later songs only the skipped layer occurred, in 5 songs and 8 sections, `research-review-audit/silent-cases-count.md`; the two hits on one pitch were not counted). Two pieces needed to show the rule per directive are not ready. One is a trace
-for every directive when a chart is rendered: the program can write, for each exported note, the line that placed it (MG-3677), but nothing for control lines or for lines that produced no note. The other is an independent oracle that decides
+property, not a guarantee, and today it does not hold everywhere. Cases without a message are known, each shown with a made-up chart:
+
+- a note moved out of the MIDI range is left out;
+- of two hits on one pitch at almost the same moment one is left out;
+- a bend of more than two half steps is cut to two;
+- a layer is skipped where its lane already plays;
+- a control in a pattern bar that no placement plays is dropped;
+- `over` leaves the old bends in place;
+- a derived lane copies notes but not bends;
+- swing moves notes but not bends.
+
+Of the first five, in 700 later songs only the skipped layer occurred, in 5 songs and 8 sections; the two hits on one pitch were not counted. Two pieces needed to show the rule per directive are not ready. One is a trace
+for every directive when a chart is rendered: the program can write, for each exported note, the line that placed it, but nothing for control lines or for lines that produced no note. The other is an independent oracle that decides
 "applied", "reported" or "silently lost" from the exported bytes; it is built but not frozen (section 5.4).
 <!-- CT-A1 ("designed to report what it cannot play"); CT-C1 (placed-versus-emitted needs the oracle); src:
 research-r7-d-v2.md §1.1 A5; research-r8-assessment.md Part B R8-2 -->
 
 Two facts about the layer's history bound what this paper can say. First, the historical 400 were not made by this
 layer. The harness's own Python builder made their MIDI at generation time, and no MidiGenesis binary ran. The product
-port (MG-3571) was checked against the delivered songs later (MG-3572). Second, the layer has been checked against the
-delivered 400 as a whole, on a prototype build. The parity run over the 400 (MG-3666 amendment 002, prototype d94d66ce6; the report itself names the earlier commit 79f420d9c,
-report parity400b/parity-400.json, sha256 7853e87f…) was rerun after a counting fix; its log names both
-commits. On 2026-12-23 it was repeated on the gated build 5a4c65af3e with the same song versions: all 400 rows are equal, and all 400 generated MIDI files have the same bytes (`research-review-audit/parity-400-gated.md`):
+port was checked against the delivered songs later. Second, the layer has been checked against the
+delivered 400 as a whole, on a prototype build. This parity run was done again after a counting fix, and
+on 2026-12-23 it was repeated on a gated build with the same song versions: all 400 rows are equal, and all 400 generated MIDI files have the same bytes:
 - Funk: 199 agree and 1 differs (073, which today's judge holds); all 400 songs were delivered ones, so "agree" means only that today's judge does not hold them. MIDI is equal on 200 of 200, apart from the credit text.
 - Industrial: 193 agree and 7 are held by today's judge. MIDI is equal on 17, and 182 have equal notes with a different
   conductor track. Industrial 067 was not built: today's chart check refuses its chart, so the port made no MIDI. It is
@@ -202,10 +210,9 @@ d94d66ce6, binary ab39eba3…, file 7853e87f…, body 0b5a3d58…); research-han
 On the funk titles, a loop of agents and offline tools revised charts. An agent proposed an explicit edit to a lane or
 section. Tools carried it out through `chart-extract`/`chart-write`, exported MIDI and scored the result with the
 product's `suggest` command. They then registered the step, with its parent, hashes and term values, in an append-only
-step ledger. The loop is CPU-heavy by design: scoring a variant needs no model call. Each registered step records its
-parent, hashes and term values, which is meant to allow replay; a replay of the whole ledger on a gated build is planned
-and has not been run (section 7). A registration script (stepreg) applies the guards in force at the time and
-flags candidates; an acceptance script (accept.py) gives the strict verdict against the rule stamp, using audibility
+step ledger. The loop is CPU-heavy by design: scoring a variant needs no model call. The record of each step is meant to allow replay; a replay of the whole ledger on a gated build is planned
+and has not been run (section 7). A registration script applies the guards in force at the time and
+flags candidates; an acceptance script gives the strict verdict against the rule set in force (its "stamp"), using audibility
 receipts where a guard needs them.
 <!-- CT-A1 (design); CT-A7 (writer field); src: research-r/r7/report.md §1 (suggest call, guards);
 reframe-mgchart-study2.md §12, §49 (stepreg, accept.py, receipts); research-r8-assessment.md Part C §2 (ledger files) -->
@@ -223,8 +230,8 @@ in the ablations of section 4 are timing (metre, syncopation, microtiming), velo
 of lanes by register) and line (stepwise motion and recurrence); other terms include motif and scale terms. In the
 funk weights the known terms of a chart without a `CHORDS` block carry 13 weight units, and five chord and form terms
 are unknown on such charts. A step is a strict pass when its CHART v1 is above 90 and it passes
-every guard in the stamp. CHART v1 is the attainment basis; CHART v2 is a diagnostic with no threshold (owner decision
-205). CHART v2 (frozen definition 8b625170) measures role and velocity against O: role is the mean over O's lane pairs
+every guard in the stamp. CHART v1 is the attainment basis; CHART v2 is a diagnostic with no threshold.
+CHART v2, whose definition is frozen, measures role and velocity against O: role is the mean over O's lane pairs
 of the smaller of the candidate's and O's distance, and velocity is intersected with O's bands. On those two terms v2
 cannot exceed O.
 <!-- CT-A5 (v2 bound derivation and decision 205); src: reframe-mgchart-study2.md §45 (families T, V, R, L; weights 13),
@@ -1311,6 +1318,21 @@ column; CT-C1..C9 the "Needs new experiments" column; CT-N is the "Never claimed
 | 1 | The primary claim has two halves | decision 185 | decision log |
 | 1, 4.4, 4.5 | The eight are kept by an explicit list | decision 184 | decision log |
 | 1, 4.5, 4.7 | The two prospective crossings reported with the eight | 017-s011, 124-s004 | Table 5a |
+| 2.1 | The program's main branch that is described | 86b04d6225 (2026-12-22) | the program's repository |
+| 2.2 | Reader and checker | MG-3570 | work ledger |
+| 2.2 | Expander, the C++ port of the harness builder | MG-3571 | work ledger |
+| 2.2, 3.3 | Independent readback; check of the port against the delivered songs | MG-3572 | work ledger |
+| 2.2 | Writer from note records to chart text | MG-3605 | work ledger |
+| 2.2 | Exact event delta of an edit | MG-3595 | work ledger |
+| 2.2 | Warnings about lines without effect | MG-3620 | work ledger |
+| 2.2 | Cases without a message: the last three (`over`, derived lanes, swing) | - | `research-review-audit/format-texts-against-reader.md` |
+| 2.2 | Count of the first five cases in 700 later songs | - | `research-review-audit/silent-cases-count.md` |
+| 2.2 | Line that placed each exported note | MG-3677 | work ledger |
+| 2.2, 3.4 | Parity run over the 400: feature and prototype build; its log names both this build and the earlier commit that the report itself names | MG-3666 amendment 002; prototype d94d66ce6; earlier commit 79f420d9c | parity400b/parity-400.json, sha256 7853e87f… |
+| 2.2, 3.4 | The same run on the gated build | 5a4c65af3e (2026-12-23) | `research-review-audit/parity-400-gated.md` |
+| 2.3 | Registration script and acceptance script | stepreg; accept.py | reframe-mgchart-study2.md §12, §49 |
+| 2.4, 4.3 | CHART v2 has no threshold | decision 205 | decision log |
+| 2.4 | Frozen definition of CHART v2 | 8b625170 | reframe-mgchart-study2.md §46 |
 
 ## Data and code
 
