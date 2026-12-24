@@ -107,3 +107,9 @@ One commit per phase; no build now.
 ## Phase 11: The second reading (2026-12-23)
 
 - [ ] T040 [US5] ST `approvalLinksTheAcceptedScore`: before the provider's own change is approved, one more row is written; it stays unlinked (planted fault: a provider's change links the newest row) (FR-010, SC-006). Written on 2026-12-23, not run yet.
+
+Note (2026-12-23, group 2): read against the code copy at 50da34ec22: T034-T040 are written (tests in
+tests/core_standalone/mg4207_session_record_check.cpp, tests/gui/test_mg4207_session_record.cpp and
+tests/workspace_qt/test_workspace_portable_transcripts.cpp; kExchangeRecordsExclusion, eraseProviderAudit, exchangeRecords and
+removeRecords in the named files; docs/guides/privacy-security.md:367, :384, :611). Their boxes, T024 and T025 stay open until
+the joint build and its run; the converge table then goes into converge.md (5b), and .specify/feature.json keeps main's value.
