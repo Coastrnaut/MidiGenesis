@@ -15,7 +15,7 @@
 
 ## Count and duration
 
-- [ ] CHK005 Are the count share and the duration share defined with their denominators and null cases? [Clarity, Spec §FR-002, Clarifications Q2]
+- [ ] CHK005 Are the count share and the duration share defined with their denominators and null cases? [Clarity, Spec §FR-002, Clarifications Q2] -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): the duration share had no denominator or null case; FR-002 now defines span_chord_tone_time (MG-2039) = ticks on chord tones / covered ticks, null when nothing is covered; open for a second look
 - [x] CHK006 Is it stated that the segments add up to the existing totals? [Consistency, Spec §FR-003] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-003 (spec.md:118), SC-004 (spec.md:138)
 
 ## Unchanged outputs
