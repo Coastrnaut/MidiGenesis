@@ -31,7 +31,7 @@ not fit is refused before anything is sent.
 - Q: Where is the note shown? → A: in the status line of the Models panel, instead of "Ready". When requests are not possible for another reason,
   that reason stays there: it comes first.
 - Q: Is the output limit lowered by itself when it does not fit? → A: no, except where it is today: when the person changes the context length
-  in the provider parameters, or uses a detected model.
+  in the provider parameters, uses a detected model, or presses Reset to automatic in the provider parameters.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -114,13 +114,13 @@ provider parameters.
 - **FR-003**: A single stored or given value outside its own range MUST be replaced by its first value (0) without changing the others.
 - **FR-004**: The connection used for a request MUST carry the stored values, so that a request whose estimated input and output limit are larger
   than the context length is refused before anything is sent, with the numbers in the message.
-- **FR-005**: While the local server is chosen and the limit does not fit a known context length, the status line of the Models panel MUST name
+- **FR-005**: While the local server is chosen, nothing else stops requests and the limit does not fit a known context length, the status line of the Models panel MUST name
   both numbers and say what to change. In every other case the line MUST stay as it is today.
 - **FR-006**: In AI settings a context length MUST be checked against the limit only when the person changed it. A save of another field MUST
   work while the numbers do not fit.
 - **FR-007**: Apply in the provider parameters MUST lower a limit that does not fit only when this Apply changed the context length.
 - **FR-008**: Nothing else of the settings MUST change: the ranges, the names under which they are stored, and what each control changes
-  (contract of MG-4318).
+  (contract of MG-4318). That contract's paragraph on the reset (MG-4430) no longer holds; every row of its table does.
 - **FR-009**: The public page that names this behaviour, `docs/guides/ai-composer.md` (setting up a local model, step 4), MUST say what
   happens when the limit does not fit.
 
@@ -138,7 +138,8 @@ provider parameters.
 - **SC-003**: With numbers that do not fit, the Models panel names both in 1 of 1 cases; with numbers that fit, an unknown context length or
   Claude chosen it does so in 0 of 3.
 - **SC-004**: The tests of MG-4318 stay green without a change of their expected values.
-- **SC-005**: Each planted fault (reset at the save, reset at the read, reset for the request, no note, address refused, limit lowered) makes
+- **SC-005**: Each planted fault (reset at the save (FR-001), reset at the read (FR-002), reset for the request (FR-004), no note (FR-005), address
+  refused (FR-006), limit lowered (FR-007)) makes
   its named test fail.
 
 ## Assumptions
