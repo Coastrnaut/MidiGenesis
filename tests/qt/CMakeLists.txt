@@ -579,6 +579,13 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-1342 (specs/1342-mg-1342-privacy-provider-provider-keys-and-connection-researcher-cre)
     add_test(NAME backlog.cap_0056.ac02_accept_on_check_cli COMMAND mg_qt_tests fsd_same_call acceptOnCheck)
+    # The one slot of this program that takes the Claude Code route. The shell of the gate or of a developer may have one of the
+    # variables which that route refuses (cli.api_key_env); test_claude_cli_preflight proves the refusal for each name.
+    foreach(_key IN ITEMS ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_BASE_URL ANTHROPIC_BEDROCK_BASE_URL ANTHROPIC_VERTEX_BASE_URL
+                          ANTHROPIC_FOUNDRY_BASE_URL CLAUDE_CODE_OAUTH_TOKEN CLAUDE_CODE_USE_BEDROCK CLAUDE_CODE_USE_VERTEX
+                          CLAUDE_CODE_USE_FOUNDRY AWS_BEARER_TOKEN_BEDROCK)
+        set_property(TEST backlog.cap_0056.ac02_accept_on_check_cli APPEND PROPERTY ENVIRONMENT_MODIFICATION "${_key}=unset:")
+    endforeach()
     set_tests_properties(backlog.cap_0056.ac02_accept_on_check_cli PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1134 FS-C: fullsong records and resume (scripted mock adapters, planted stops in a child process). The local-model
