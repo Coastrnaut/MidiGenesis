@@ -48,3 +48,8 @@ T005 (core) beside T003 (window); T008 beside any task.
 ## Strategy
 
 US1 and US2 go in together: closing without US2 leaves the false record when the window stays open.
+
+## Phase 6: Convergence
+
+- [ ] T013 In src/gui/studio_shell.cpp and src/gui/session_controls_bar.cpp, when the window's close only waits for a stopped AI request (MainWindow::mayStopSessionRequest), make Run controls say that the studio closes when the request has ended instead of "stayed open", and add a case to tests/gui/test_save_and_close_closes.cpp with a mock request under way per FR-005 (contradicts)
+- [ ] T014 Add a registered tier_gate docs test that fails when docs/guides/ai-composer.md no longer says that Save & close closes the studio and what happens when it can't per FR-008, SC-005 (missing)

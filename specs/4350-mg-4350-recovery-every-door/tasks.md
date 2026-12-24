@@ -81,3 +81,8 @@ marked "as before" is the code as it was before the repair.
 - [X] T031 [US2] newSongWay goes both New Song ways with their own buttons (File > New song... to Create song; Create, Send and Apply of an AI song with a mock reply), in tests/gui/test_mg4350_recovery_every_door.cpp; per SC-003, FR-008; planted fault no-after-steps (C:/GIT/MidiGenesis-tmp/spec6-logs/kept-answers/own-3.log, plants-table-2.txt: newSongWay fails in both ways)
 - [X] T032 [US1] unsavedSongFirst: with an unsaved song in the window the recovery question comes only after MG-4349's question, and Cancel leaves the stopped song untouched, in tests/gui/test_mg4350_recovery_every_door.cpp (backlog.mg4350.ac14); per FR-007; planted fault recovery-first (C:/GIT/MidiGenesis-tmp/spec6-logs/kept-answers/own-3.log, plants-table.txt)
 - [ ] T030 The recovery, branch, backup, start screen and workspace tests and the list, guide and rule tests pass on the last commit
+
+## Phase 9: Convergence
+
+- [ ] T033 Add a registered tier_gate docs test that reads docs/guides/professional.md and docs/guides/troubleshooting.md and fails when the sentences on the branch a song opens on, the way back to main and Export that can't write are missing per FR-010 (missing)
+- [ ] T034 Add a case to tests/gui/test_mg4350_recovery_every_door.cpp that opens a song from the start screen with a saved composer session and with a storage warning due, and checks both after the open per FR-004 (partial)

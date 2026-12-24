@@ -161,3 +161,9 @@ Results (logs and patches are kept outside the repository, in MidiGenesis-tmp/mg
 - Planted faults of T028 on ca46a299a6, one build, each switched on alone (3 of 3 tests pass with none, planted-MG_PLANT_FACTORY3-none.log): lines written again don't count:
   core.factory_run and core.factory_seam_damage fail (planted-MG_PLANT_FACTORY3-pat_again.log, lines 13-19 and 134); case not regarded: core.factory_run fails
   (planted-MG_PLANT_FACTORY3-name_case.log, line 13).
+
+## Phase 8: Convergence
+
+- [ ] T030 Make `factory reprove` name the BAR rule version that the record holds also for a song a person accepted (read `joined.bar_rule_version`, not only the warning words) in src/orchestration/factory_reprove.cpp, with a case in tests/core_standalone/factory_reprove_check.cpp per FR-016 (partial)
+- [ ] T031 Add a registered docs place check that docs/cli/README.md says how bars are counted and that the rule does not show that nothing is missing per FR-011 (partial)
+- [ ] T032 Add a test that a continued song judged by the bar rule leaves the request text and its sha256 unchanged and causes no new send per FR-010 (partial)

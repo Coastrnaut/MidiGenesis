@@ -53,3 +53,7 @@ T001-T003 first; US1 (T004-T008) before US2 (T009-T010) since both use `register
 ## Implementation strategy
 
 US1 is the MVP (the acceptance criterion); US2 aligns the opt-in lint.
+
+## Phase 6: Convergence
+
+- [ ] T015 Add a case to tests/mgl/register_warning_check.cpp that the named engine is the first fitting one in gen::fallbackChain(role) then catalogue order, and that two runs name the same engine, per FR-003 (partial)

@@ -37,3 +37,8 @@ Phases in order; tasks in a phase in order. No task is marked [P]: most share on
 ## Implementation strategy
 
 MVP = User Story 1. The other stories use its data.
+
+## Phase 5: Convergence
+
+- [ ] T012 Print the paused sentence and the "paused:" and "section:" lines in the `midigenesis_ws compose` text after a time stop (src/cli_ws/ws_cli.cpp:2510-2512), and add a gate test of the CLI and MCP song.compose_draft paused text per FR-004 (partial)
+- [ ] T013 Add a case to tests/orchestration/song_outcome/paused_or_failed_check.cpp where a refusal ends the song and the parts never asked for count as failed in the section counts per FR-003 (partial)
