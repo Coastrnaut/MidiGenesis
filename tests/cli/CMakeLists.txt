@@ -2981,7 +2981,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     # MG-4574 cli.factory_plan_argv, cli.factory_argv_mismatch: the plan shows each cell's command-line hash and cell 1's command
     # line; a send whose command line differs from the approved plan starts nothing (the fake route's test-only extra argument).
     mg_test_program(mg_qt_tests factory_plan_argv cli/factory/test_factory_plan_argv.cpp)
-    target_link_libraries(factory_plan_argv PRIVATE Qt6::Core)
+    target_link_libraries(factory_plan_argv PRIVATE Qt6::Core mg_core)  # MG-4574: the plan hash rule, read with mg::Json
     target_compile_definitions(factory_plan_argv PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
         MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
     mg_apply_flags(factory_plan_argv)
