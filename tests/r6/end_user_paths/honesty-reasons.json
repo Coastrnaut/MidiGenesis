@@ -17,6 +17,20 @@
       "reason": "Group 7 end-to-end run of the real midigenesis binary (import, branch, commit, note diff, merge dry run and merge, history search, backup, restore and the restore refusal). Each step checks its exit code, its visible answer and what a new process reads back; any difference, or a dry run that changed the song folder, ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after the last step."
     },
     {
+      "id": "group4-auto-fresh-e2e",
+      "programs": [
+        "auto_fresh_end_to_end.cmake"
+      ],
+      "reason": "Group 4 end-to-end run of the real midigenesis_ws binary on an offline autonomous run (studio auto run with fixed_point, revision_cap and fresh_samples, auto log, auto status, a restart, six kills of a run in progress of which at least one must come after the run was stored, then a full run that must give the reference answer while every stored log stays unchanged, and a refused setting that stores nothing). Each step checks its exit code and what a new process reads back; any difference counts a failure and ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after the last step."
+    },
+    {
+      "id": "group4-plan-and-critique-texts-docs",
+      "programs": [
+        "plan_and_critique_texts.cmake"
+      ],
+      "reason": "Reads docs/guides/ai-composer.md and docs/cli/README.md and checks that each promised sentence (the key texts, the eight rows of the section table, the place rules of a critique sentence) appears exactly once; a missing or doubled sentence ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every sentence was found."
+    },
+    {
       "id": "lab-propose-fuzz-cli-mg1355",
       "match": "cli\\.lab_propose_fuzz",
       "reason": "MG-1355 studio lab propose-fuzz through midigenesis_ws. The command prints outcome \"safe\" only when both routes judged every hostile case safe and every valid control passed; any bypass gives outcome \"unsafe\" (exit 5), a usage or generator fault exits before any outcome line, so the pattern, which needs the quote before safe, cannot match a failing run."
