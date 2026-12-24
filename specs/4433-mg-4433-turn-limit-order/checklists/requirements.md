@@ -14,19 +14,19 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): No such marker in spec.md.
-- [ ] Requirements are testable and unambiguous
+- [ ] Requirements are testable and unambiguous -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-003 "never run, in any order" against FR-001's plain count when a tool use never reaches the bridge; FR-001 now: the count is what the bridge saw (lead 2026-12-23). The code that takes such a tool use out of the count is not there yet (cli_tool_loop.cpp:275, :372-378; a2eed422132547667 repairs it): open until then.
 - [x] Success criteria are measurable -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:145-148: equal counts in 100% of runs, planted fault red, existing tests unchanged.
 - [x] Success criteria are technology-agnostic (no implementation details) -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:145-148 speaks of counts and records; `calls_held` is a record name.
-- [ ] All acceptance scenarios are defined
-- [ ] Edge cases are identified
+- [ ] All acceptance scenarios are defined -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): the wall-clock end of a held call (FR-004) had no scenario; US1 scenario 4 added, with "the loop is not started again by itself" (lead); open for a second look
+- [ ] Edge cases are identified -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): a tool use Claude Code answers itself was missing; edge case added. The code that takes such a tool use out of the count is not there yet (cli_tool_loop.cpp:275, :372-378; a2eed422132547667 repairs it): open until then.
 - [x] Scope is clearly bounded -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:157 (only mg_real_run's lanes), 41-42 (not with --max-turns), 107-108 (not the final turn).
 - [x] Dependencies and assumptions identified -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:150-161.
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
+- [ ] All functional requirements have clear acceptance criteria -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-004's wall-clock half had no scenario or criterion; scenario 4 added; tasks.md:31 plans no test for it yet; open for a second look
 - [x] User scenarios cover primary flows -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:57-95: the bad order and the unchanged order.
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): after gate 2; test_cli_tool_loop passed in 5.02 s in gate 1 (log line 1434) but the new row alone needs about 30 s (plan.md:33-34), so it ran without it. The code that takes such a tool use out of the count is not there yet (cli_tool_loop.cpp:275, :372-378; a2eed422132547667 repairs it): open until then.
 - [x] No implementation details leak into specification -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): Only record names, codes and test names (spec.md:115-133).
 - [x] Which public page names this behaviour, and does it change with this feature? (spec Assumptions: none of the guides -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:158-161; no page in docs/cli, docs/guides or docs/mcp names it.
   names how the runner keeps the turn limit; specs/4116 stays as it is)

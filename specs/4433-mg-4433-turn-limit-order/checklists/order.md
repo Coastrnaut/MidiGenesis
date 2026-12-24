@@ -13,13 +13,13 @@ implementation work is complete.
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is the condition under which a bridge call may be served stated as a count that can be read off the stream?
+- [ ] CHK001 - Is the condition under which a bridge call may be served stated as a count that can be read off the stream? -> right by reader SS on the text, but left open: it rests on the count that FR-001 now defines as what the bridge saw (lead 2026-12-23). The code that takes such a tool use out of the count is not there yet (cli_tool_loop.cpp:275, :372-378; a2eed422132547667 repairs it): open until then.
   [Completeness, Spec §FR-001]
 - [x] CHK002 - Is it stated what a held call is (not answered, not run, not dropped) and what the runner does meanwhile? -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:36-38 and 117-118 (not answered, not run, not dropped; the runner goes on reading the stream).
   [Completeness, Spec §FR-002]
 - [x] CHK003 - Is the fate of a held call defined for each way the program can end (end of budget, wall clock, normal end)? -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): End of budget spec.md:37-38 and 119-120, wall clock spec.md:121-122, program's own end spec.md:109; the state picture in data-model.md:18-23 leaves the third way out but does not contradict it.
   [Completeness, Spec §FR-003, §FR-004, Edge Cases]
-- [ ] CHK004 - Are refused (unlisted) tools placed in the same count as tool calls, so that a refusal cannot let a later call
+- [ ] CHK004 - Are refused (unlisted) tools placed in the same count as tool calls, so that a refusal cannot let a later call -> right by reader SS on the text, but left open: it rests on the count that FR-001 now defines as what the bridge saw (lead 2026-12-23). The code that takes such a tool use out of the count is not there yet (cli_tool_loop.cpp:275, :372-378; a2eed422132547667 repairs it): open until then.
   through early? [Completeness, Spec Edge Cases, §FR-001]
 - [x] CHK005 - Is the tool list asked at the bridge's start excluded from the count? [Completeness, Spec Edge Cases] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:106; contracts/order-rule.md:6 (op `list` is answered at once).
 - [x] CHK006 - Is the new record field `calls_held` defined with its type, its range and its value in the usual order and on -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:130-133 and data-model.md:27-29: integer >= 0, mostly 0 in the usual order, always 0 on the max-turns path.
@@ -27,7 +27,7 @@ implementation work is complete.
 
 ## Requirement Clarity
 
-- [ ] CHK007 - Is "shown tool use" defined precisely enough that a tool use repeated on two lines counts once?
+- [ ] CHK007 - Is "shown tool use" defined precisely enough that a tool use repeated on two lines counts once? -> right by reader SS on the text, but left open: it rests on the count that FR-001 now defines as what the bridge saw (lead 2026-12-23). The code that takes such a tool use out of the count is not there yet (cli_tool_loop.cpp:275, :372-378; a2eed422132547667 repairs it): open until then.
   [Clarity, Spec Key Entities]
 - [x] CHK008 - Is "within the budget" tied to the turn limit already defined by MG-4116, so that a tool use on the line that -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:16-19 names MG-4116's limit; FR-003 spec.md:119-120 and data-model.md:6-7 exclude the line that starts a turn beyond the last one.
   starts a turn after the last one is not counted? [Clarity, Spec §FR-003]
@@ -38,7 +38,7 @@ implementation work is complete.
 
 ## Requirement Consistency
 
-- [ ] CHK011 - Do the spec, the contract and the data model give the same rule for when the n-th call is served?
+- [ ] CHK011 - Do the spec, the contract and the data model give the same rule for when the n-th call is served? -> right by reader SS on the text, but left open: it rests on the count that FR-001 now defines as what the bridge saw (lead 2026-12-23). The code that takes such a tool use out of the count is not there yet (cli_tool_loop.cpp:275, :372-378; a2eed422132547667 repairs it): open until then.
   [Consistency, Spec §FR-001, contracts/order-rule.md rule 1, data-model.md]
 - [x] CHK012 - Is the wall-clock outcome (`stop` `timeout`, `cli.timeout`) the same in the Clarifications, the Edge Cases and -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:40, 101-102, 121-122 agree; `timeout` stands in specs/1212 contracts/cli-loop-record.md (stop) and cli_tool_loop.cpp:400-402 (`cli.timeout`).
   FR-004, and does it match the loop record's existing names? [Consistency, Spec §FR-004]
@@ -51,7 +51,7 @@ implementation work is complete.
   named budget? [Measurability, Spec §SC-001]
 - [x] CHK015 - Is the planted fault named concretely enough (the hold always lets the call through) that its expected red -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): quickstart.md:13-14: the hold always lets the call through, 2 calls instead of 1 with a budget of 1.
   result can be stated in advance? [Measurability, Spec §FR-007, §SC-002, quickstart.md step 3]
-- [ ] CHK016 - Do the requirements exclude marking the test to run alone, or any wait in the runner, as the cure?
+- [ ] CHK016 - Do the requirements exclude marking the test to run alone, or any wait in the runner, as the cure? -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): a longer wait in the runner was rejected only in research.md:12; the clarification now says it is no cure; open for a second look
   [Acceptance Criteria, Spec Clarifications]
 
 ## Scenario Coverage
@@ -65,7 +65,7 @@ implementation work is complete.
 
 - [x] CHK020 - Is the assumption that Claude Code writes a tool use before it runs the tool named, with its safe failure if -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:152-154 and research.md:47-50: held until the wall-clock limit, nothing runs past the limit.
   a version does not? [Assumption, Spec Assumptions, research.md R5]
-- [ ] CHK021 - Is the assumption that only the bridge's tools run in a tool loop (so every tool use has a bridge call) named?
+- [ ] CHK021 - Is the assumption that only the bridge's tools run in a tool loop (so every tool use has a bridge call) named? -> right by reader SS on the text, but left open: it rests on the count that FR-001 now defines as what the bridge saw (lead 2026-12-23). The code that takes such a tool use out of the count is not there yet (cli_tool_loop.cpp:275, :372-378; a2eed422132547667 repairs it): open until then.
   [Assumption, Spec Assumptions]
 - [x] CHK022 - Is MG-4116 (the limit kept by the runner) named as the predecessor, and is it stated that its spec stays -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:160-161.
   unchanged? [Dependency, Spec Assumptions]

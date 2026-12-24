@@ -42,7 +42,8 @@ Autonomous run (lead's standing rule): each answer is the recommended default, r
   ends the turns itself, and the bridge is served as today.
 - Q: How is the bad order tested? → A: The stand-in for Claude Code gets a setting that sends each tool call on the bridge
   first and writes the stream lines before it only afterwards. That order is always the same, not a matter of load or luck.
-  The test is not marked to run alone as a cure.
+  The test is not marked to run alone as a cure. Nor is a longer wait in the runner a cure: it reads the stream longer but
+  orders nothing.
 - Q: Should the loop record say that a call waited for its stream line? → A: Yes: the loop record gets `calls_held`, the
   number of tool calls that arrived before the stream had shown them (mostly 0 in the usual order; above 0 under load). The forced-order test checks
   that it is above 0, so the test proves the bad order really happened and did not pass by luck.
@@ -76,6 +77,8 @@ and of 3, the CLI loop runs as many tool calls as the API loop, ends as `limit_r
    none after the third turn.
 3. **Given** the same stand-in and a session that ends within its budget, **When** the loop runs, **Then** every tool call
    runs once, in order, and the loop ends normally (nothing is held forever, nothing is cut short).
+4. **Given** a call that the stream never shows, **When** the wall-clock limit ends the program, **Then** the call never ran,
+   the loop is not started again by itself, and the record says `stop` `timeout` with `cli.timeout`.
 
 ---
 
@@ -107,19 +110,23 @@ before: the same tool calls, the same records.
 - The final turn without tools (`--resume`, MG-4116) is a second program run that offers no tools, so nothing is held there;
   `calls_held` counts the tool loop's run only.
 - The program ends while a call is held: the held call is dropped unanswered; nothing is run after the end.
+- A tool use that Claude Code answers itself (a tool name it does not know) never reaches the bridge: once its result is in the
+  stream it no longer counts, so a later call cannot pass early.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: When the runner keeps the turn limit itself (`enforced_by_parent`), the runner MUST serve the n-th tool call
-  (or refused tool) of the bridge only after the stream has shown at least n tool uses within the budget.
+  (or refused tool) of the bridge only after the stream has shown at least n tool uses within the budget. The count is what the bridge saw: a tool use whose
+  result the stream shows without a call having come over the bridge is taken out of the count, so it never opens room for one
+  more call.
 - **FR-002**: A tool call that the stream has not shown yet MUST be held: not answered and not run, while the runner goes on
   reading the stream.
 - **FR-003**: A tool use that the stream shows only after the budget's last turn MUST NOT count; its tool call MUST never
   run, in any order of arrival.
 - **FR-004**: A held call MUST never be served after the runner has ended the program; a call held until the run's wall-clock
-  limit is never run and the loop record says `stop` `timeout` (`cli.timeout`).
+  limit is never run, the loop is not started again by itself, and the loop record says `stop` `timeout` (`cli.timeout`).
 - **FR-005**: When Claude Code keeps the limit itself (`--max-turns` confirmed), the bridge MUST be served as before.
 - **FR-006**: The stand-in for Claude Code MUST offer a setting that sends each tool call on the bridge before it writes the
   stream lines before that call, so the bad order happens every time: it sends the call, waits for the answer for the
