@@ -74,11 +74,11 @@
 
 ## Phase 8: Repairs after the second reading (reader KK, 2026-12-23)
 
-- [ ] T020 [US2] The file for Save is chosen first and the song compared before anything is written (FR-008), in src/gui/mainwindow.cpp; the
+- [X] T020 [US2] The file for Save is chosen first and the song compared before anything is written (FR-008), in src/gui/mainwindow.cpp; the
   slot songChangedWhileTheFileIsChosen checks that no file was written, the star and the journal stay, Undo gives the first song and the next
-  way asks again; planted fault planted-4349-changed-song-saved.patch makes this slot fail
-- [ ] T021 [P] [US4] Slot keptAiSongCanBeOpened also with a failed Save (FR-010); planted fault planted-4349-failed-save-forgets-ai-song.patch;
-  slot cancelKeepsTheSong also checks that the window says that nothing was opened (FR-003)
+  way asks again; planted fault planted-4349-changed-song-saved.patch makes this slot fail (reader PL, 2026-12-24: plant log spec-handover/MG-4349-plants-run-2026-12-24/planted-4349-changed-song-saved-2026-12-24.log: test_other_song_asks and backlog.mg_4349.ac02 fail; baseline-94c10bf8.log 6 of 6 passed)
+- [X] T021 [P] [US4] Slot keptAiSongCanBeOpened also with a failed Save (FR-010); planted fault planted-4349-failed-save-forgets-ai-song.patch;
+  slot cancelKeepsTheSong also checks that the window says that nothing was opened (FR-003) (reader PL, 2026-12-24: plant log spec-handover/MG-4349-plants-run-2026-12-24/planted-4349-failed-save-forgets-ai-song.log: only keptAiSongCanBeOpened's two "Save fails" rows fail; baseline-94c10bf8.log 6 of 6 passed)
 
 ## Dependencies
 
