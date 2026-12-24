@@ -22,13 +22,13 @@ The boxes are open for an independent reader.
 - [x] All acceptance scenarios are defined -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 - [x] Edge cases are identified -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 - [x] Scope is clearly bounded -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
-- [ ] Dependencies and assumptions identified -> wrong (small) on reader NN (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md): AI settings marks "What is sent and to whom" out of date by a 2 s timer (ai_settings_page.cpp:176-181); the Assumption in NN's words; open for a second look
+- [ ] Dependencies and assumptions identified -> wrong (small) on reader NN (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md): AI settings marks "What is sent and to whom" out of date by a 2 s timer (ai_settings_page.cpp:176-181); the Assumption in NN's words; open for a second look -> wrong, reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv): the Assumption that MG-4430 still carries the reset was out of date (providersettings.cpp:144, MG-4430 FR-001); rewritten as "Before MG-4430 ... since MG-4430 these values stay"; open for a second look
 
 ## Feature Readiness
 
 - [x] All functional requirements have clear acceptance criteria -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 - [x] User scenarios cover primary flows -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
-- [ ] Feature meets measurable outcomes defined in Success Criteria -> reader NN: stays open; SC-004 only by running the neighbours of quickstart.md; Detect with an address typed again and the MG-4173 question with a number typed again are not tested (tasks Phase 11)
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> reader NN: stays open; SC-004 only by running the neighbours of quickstart.md; Detect with an address typed again and the MG-4173 question with a number typed again are not tested (tasks Phase 11) -> undecidable, reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv): SC-001..003 asserted by backlog.mg_4318.* #2221-#2245; SC-004 neighbours green (MG-4104/MG-4110 tests now named), but "unchanged" needs the check that no neighbour test file changed
 - [x] No implementation details leak into specification -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 
 ## Notes

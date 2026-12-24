@@ -172,13 +172,15 @@ the title". The lower cost limit stays.
 - **FR-002**: In AI settings this MUST hold for the pinned model, Save local connection, Remove local connection and Use detected
   model. Of the local connection only the fields that the person changed on the page MUST be stored. Use detected model MUST keep an
   output limit that was changed elsewhere since the page was opened, if it fits the model's context. Replace key changes only the key
-  and the choice of it, as since MG-4286.
+  and the choice of it, as since MG-4286. The two boxes "This server accepts a GBNF grammar" and "Constrain plans to the MGL grammar"
+  store at once, each only itself.
 - **FR-003**: In the Models panel it MUST hold for every control that stores something: provider, model, address, each of the 3
   limits on its own, workspace id, streaming, prompt cache, batch offer, consent for this computer, key file, account, network mode,
   approved hosts and approved servers.
 - **FR-004**: In the provider parameters, Apply MUST store only the parameters the person changed in the panel. It MUST change a limit
   of the Models panel only when that parameter was changed, or when the parameter follows from a changed one and the limit was not set
-  elsewhere. A limit of the Models panel MUST NOT become a parameter. Reset to automatic MUST set all parameters and limits. Both reach the limits of
+  elsewhere. One exception (MG-4430): when Apply changes the context length of the local model and the stored output limit does not
+  fit it, the output limit is set to the one derived for the model (a known limit, see Assumptions). A limit of the Models panel MUST NOT become a parameter. Reset to automatic MUST set all parameters and limits. Both reach the limits of
   the Models panel only while the provider these parameters belong to is the chosen one; otherwise only the parameters are stored and the
   limits stay.
 - **FR-005**: In the Provider studio it MUST hold for every control. The price row (model, prices, currency) is one setting. Only a
@@ -186,7 +188,8 @@ the title". The lower cost limit stays.
 - **FR-006**: When two places change the same setting, the last press MUST win, for that setting only.
 - **FR-007**: After a save the page MUST show its settings as they are stored now (the provider parameters show the parameters, not the
   Models panel's limits). Text the person has not saved yet in AI settings MUST stay, except that Remove local connection and Use detected model show the stored
-  address, model and context length. In the Models panel a text is stored when the
+  address, model and context length, a refused model id is replaced by the stored one, the key field is always emptied (known limits,
+  see Assumptions), and after a refused Apply the provider parameters show the values in effect. In the Models panel a text is stored when the
   field is left; the address and model for "Test connection" and local planning are not stored there and follow FR-012. Prices that are typed and not applied MUST stay as typed, MUST NOT be used, and the page MUST say that they are not
   applied.
 - **FR-008**: After Apply or Reset in Settings > provider parameters, the Models panel MUST show and use the new limits.
@@ -226,9 +229,10 @@ the title". The lower cost limit stays.
 
 - Within one program, AI settings, the Models panel, the provider parameters and Connect AI store the same settings. A second program
   of the same person stores them too.
-- Storing an output limit that doesn't fit the local model's context resets that connection's other settings (context,
-  timeout and switches), also when another window or program stored it. This fault is older than MG-4318 and is carried
-  by MG-4430.
+- Before MG-4430, storing an output limit that doesn't fit the local model's context also reset that connection's other settings
+  (context, timeout and switches); since MG-4430 these values stay.
+- Known limits, carried by MG-4354 and MG-4452: a change of the local context length can lower an output limit that was set
+  elsewhere (FR-004's exception); a refused model id is replaced by the stored one, and a pasted key is emptied (FR-007's exception).
 - When the studio starts with the local server as the stored provider, the Models panel's own local address is empty until the first
   change, as today: nothing is contacted from it before.
 - Two saves of two programs in the same instant are not covered; the person presses one button at a time.
