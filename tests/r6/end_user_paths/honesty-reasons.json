@@ -3,6 +3,13 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "cleanup-requires-song-backup-mg1836",
+      "programs": [
+        "song_backup.cmake"
+      ],
+      "reason": "MG-1836 guarded worktree cleanup on a temporary git repository. A wrong exit code, a missing MISSING or REFUSED line, a worktree removed or changed when it must stay, a worktree kept when it must go, or a backup that changed is collected and ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every case passed."
+    },
+    {
       "id": "mgl-import-abc-end-mg4063",
       "programs": [
         "mgl_import_abc_end.cmake"

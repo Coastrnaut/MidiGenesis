@@ -20,6 +20,7 @@
 # MG-3774: no-live-calls added (every CTest test runs with MG_NO_LIVE_CALLS=1).
 # MG-3784: build-guide-commands added.
 # Batch K (lead request, 2026-12-21): rng-draw-order added.
+# MG-1836: song-backup-guard added.
 accessibility-claims
 accessibility-review
 active-scope
@@ -131,6 +132,7 @@ screenshot-inventory
 search
 send-rights-routes
 song-album-guide
+song-backup-guard
 songwriter-guide-ab
 source-bytes
 source-register
