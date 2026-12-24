@@ -3,6 +3,18 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "group7-song-commands-e2e",
+      "programs": [
+        "group7_song_commands_e2e.cmake"
+      ],
+      "reason": "Group 7 end-to-end run of the real midigenesis binary (import, branch, commit, note diff, merge dry run and merge, history search, backup, restore and the restore refusal). Each step checks its exit code, its visible answer and what a new process reads back; any difference, or a dry run that changed the song folder, ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after the last step."
+    },
+    {
+      "id": "lab-propose-fuzz-cli-mg1355",
+      "match": "cli\\.lab_propose_fuzz",
+      "reason": "MG-1355 studio lab propose-fuzz through midigenesis_ws. The command prints outcome \"safe\" only when both routes judged every hostile case safe and every valid control passed; any bypass gives outcome \"unsafe\" (exit 5), a usage or generator fault exits before any outcome line, so the pattern, which needs the quote before safe, cannot match a failing run."
+    },
+    {
       "id": "cleanup-requires-song-backup-mg1836",
       "programs": [
         "song_backup.cmake"
