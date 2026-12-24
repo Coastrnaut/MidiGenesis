@@ -1,0 +1,78 @@
+# Implementation Plan: The recovery file of an unsaved song stays readable
+
+**Branch**: `feat/mg-4496-4498-audit` | **Date**: 2026-12-23 | **Spec**: [spec.md](spec.md)
+
+**Input**: Feature specification from `specs/4496-mg-4496-recovery-file-stays-readable/spec.md`
+
+## Summary
+
+The reader takes the last 256 MiB of a larger file. The writer skips an unchanged song and cuts a file above 64 MiB down to two songs in one step. The studio names a file that gives no song and leaves it alone.
+
+## Technical Context
+
+**Language/Version**: C++20; Qt 6 for the window part only
+
+**Primary Dependencies**: none new; the existing one-step file replacement is used
+
+**Storage**: the classic recovery file `recovery.mgj`; the form of its records is unchanged
+
+**Testing**: CTest; unit tests on real files, window tests offscreen
+
+**Target Platform**: Windows x64; Linux x64 and macOS arm64 build the same code
+
+**Project Type**: desktop studio and Qt-free core
+
+**Performance Goals**: an ordinary autosave reads at most as many bytes as it would write; a cut reads the file once
+
+**Constraints**: at most 256 MiB of the file in memory, as before
+
+**Scale/Scope**: 4 source files, 2 test files, 1 page
+
+## Constitution Check
+
+- I, II: core stays Qt-free; nothing new to install. Pass.
+- III: nothing is sent. Pass.
+- IV: songs are unchanged; only older copies of the same work are dropped. Pass.
+- V: each requirement has a test with a planted fault. Pass.
+- VI, VII: this file is no record of runs or decisions. Pass.
+
+After the design: no change, no violation.
+
+## Design
+
+- Reading: a file above the limit is read from its end; the existing search for the last whole record starts inside the first cut record and finds the next header by itself (FR-001, FR-008). The song's text gets the limits of a project
+  file instead of the smaller general ones, so a song that a project file may hold comes back too.
+- Writing: (1) a record above the reading limit is refused (FR-007); (2) if the last bytes of the file are this record, done (FR-005); (3) if the file would pass 64 MiB and holds a whole song, a new file with that song and the new
+  one replaces it (FR-002, FR-003); (4) otherwise, or if the replacement fails, the record is added (FR-004).
+- Start: when no song can be offered but the file has content, the window uses the existing "keep for later" rule, so it saves beside the file and never owns it (FR-006).
+- Import of a recovery file: above the reading limit its check sum is made piece by piece.
+
+## Project Structure
+
+### Documentation (this feature)
+
+```text
+specs/4496-mg-4496-recovery-file-stays-readable/
+├── spec.md, plan.md, research.md, data-model.md, quickstart.md, tasks.md
+└── checklists/requirements.md, checklists/recovery.md
+```
+
+### Source Code (repository root)
+
+```text
+include/midigenesis/core/project.h, src/core/project.cpp
+src/gui/document.h, src/gui/document.cpp, src/gui/mainwindow.cpp
+src/workspace/legacy_import.cpp
+tests/unit/test_project.cpp, tests/gui/test_recovery_journal_kept.cpp
+docs/guides/troubleshooting.md
+```
+
+**Structure Decision**: existing files only.
+
+## Public pages
+
+`docs/guides/troubleshooting.md` names the recovery file in two places. Both change with this feature: the unchanged song, the 64 MiB, and the file that gives no song.
+
+## Complexity Tracking
+
+No violation.

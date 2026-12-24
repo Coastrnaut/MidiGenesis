@@ -1,0 +1,7 @@
+# Research
+
+- **Measured before this feature** (research session, two songs): just over 256 MiB refused, just under restored; reached after about 29 hours (4,211 notes) or 99 hours (1,223 notes) of unsaved work.
+- **Decision**: replace the file in one step instead of shortening it in place. **Rationale**: shortening in place has a moment without a whole song. **Alternative**: several numbered files; more to clean up, and other windows look for
+  one name.
+- **Decision**: compare with the end of the file, not with a remembered song. **Rationale**: another window may have written in between, and the end may be torn. **Alternative**: a memory in the window; wrong in both cases.
+- **Decision**: a line in the status bar for a file that gives no song. **Rationale**: there is nothing to choose. **Alternative**: a question; it would stand in the way at each start.
