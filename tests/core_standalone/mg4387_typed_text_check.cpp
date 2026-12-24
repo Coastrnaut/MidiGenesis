@@ -184,7 +184,7 @@ int page(const std::string& guide) {
 
 }  // namespace
 
-MG_TEST_MAIN(mg4387_typed_text_check) {
+MG_TEST_MAIN_ARGS(mg4387_typed_text_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     int rc = 2;
     if (mode == "one_step") rc = oneStep();

@@ -2816,7 +2816,13 @@ if(MIDIGENESIS_BUILD_QT)
     # (tests/gui/test_save_and_close_closes.cpp, offscreen; no model, no network).
     target_link_libraries(test_save_and_close_closes PRIVATE Qt6::Sql)  # the test is the other program that holds the song
     foreach(_sc "backlog.mg4405.ac01_closes_the_studio;closesTheStudio" "backlog.mg4405.ac02_stays_open;staysOpen"
-                "backlog.mg4405.ac03_not_saved;notSaved")
+                "backlog.mg4405.ac03_not_saved;notSaved"
+                # MG-4387: what was typed survives a stop after Pause or Save & close.
+                "backlog.mg_4387.ac01_pause_then_killed;pausedThenStopped"
+                "backlog.mg_4387.ac01_pause_other_branch_and_back;pausedOtherBranchAndBack"
+                "backlog.mg_4387.ac01_late_pause;pausedLate" "backlog.mg_4387.ac02_paused_then_save_close;pausedThenSaveClose"
+                "backlog.mg_4387.ac01_typed_just_before;typedJustBefore" "backlog.mg_4387.ac01_text_not_stored;typedNotStored"
+                "backlog.mg_4387.ac03_normal_close;pausedThenClosed" "backlog.mg_4387.ac01_nothing_sent;nothingSent")
         list(GET _sc 0 _sc_name)
         list(GET _sc 1 _sc_slot)
         add_test(NAME ${_sc_name} COMMAND mg_studio_tests test_save_and_close_closes ${_sc_slot})
