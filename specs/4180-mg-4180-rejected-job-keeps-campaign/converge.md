@@ -1,6 +1,6 @@
-# Converge: MG-4180 (speckit-converge, 2026-12-22, by reading at bcf110e5e7)
+# Converge draft (writer): MG-4180 (speckit-converge, 2026-12-22, by reading at bcf110e5e7)
 
-Outcome: one task appended (T012, Phase 7). Checked 5 FR, 4 SC, the 6 acceptance scenarios (US1 AC1-2, US2 AC1-2,
+Outcome (writer's draft; the outside converge after the build decides): one task appended (T012, Phase 7). Checked 5 FR, 4 SC, the 6 acceptance scenarios (US1 AC1-2, US2 AC1-2,
 US3 AC1-2), the edge cases, the plan's touch-points and constitution I-VII. Judged by reading; no script. Not built or run:
 no own build (lead); the tests run from the combined drop.
 C = src/evolution/campaign.cpp, H = include/midigenesis/evolution/campaign.h, M = src/cli/main.cpp,

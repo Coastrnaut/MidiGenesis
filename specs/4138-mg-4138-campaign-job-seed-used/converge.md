@@ -1,7 +1,7 @@
-# Converge record: MG-4138 (first look by the group-6 build agent)
+# Converge draft (writer): MG-4138 (first look by the group-6 build agent)
 
 Date: 2026-12-23. Commit: the group-6 branch commit that adds this file (feat/group-6-evaluation, from integ/gate-2 50da34ec22).
-Outcome: tasks_appended (T018: code plants; no product gap found by reading). Open from before: T014 (build and run).
+Outcome (writer's draft; the outside converge after the build decides): tasks_appended (T018: code plants; no product gap found by reading). Open from before: T014 (build and run).
 
 Entry point for every row: `midigenesis campaign FILE.json --dir OUT [--resume]` (src/cli/main.cpp campaign command ->
 src/evolution/campaign.cpp parse :332-345, report :251; standard error note src/cli/main.cpp:1571).

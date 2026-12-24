@@ -1,7 +1,7 @@
-# Converge record: MG-2994 (group-6 build agent)
+# Converge draft (writer): MG-2994 (group-6 build agent)
 
 Date: 2026-12-23. Commit: the group-6 branch commit that adds this file (feat/group-6-evaluation, from integ/gate-2 50da34ec22).
-Outcome: converged by reading (no task appended; the open tasks are runs). Nothing built or run yet (no builds before the end of gate 2): every row below is met by reading only; task boxes stay open until the agent's own build and test logs exist. All tests named here carry no `history` or `full` label (gate tier).
+Outcome (writer's draft; the outside converge after the build decides): converged by reading (no task appended; the open tasks are runs). Nothing built or run yet (no builds before the end of gate 2): every row below is met by reading only; task boxes stay open until the agent's own build and test logs exist. All tests named here carry no `history` or `full` label (gate tier).
 Plants (patches outside the repository, C:/GIT/MidiGenesis-tmp/spec-handover/): planted-2994-{no-version,no-notes,reasons-dropped,family-na}.patch.
 
 Caller chain: `midigenesis_ws studio theory check --input SONG --report --json` -> catalog row src/cli/studio/studio_theory.cpp:888 ->

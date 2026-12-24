@@ -1,7 +1,7 @@
-# Converge record: MG-4190 (first look by the group-6 build agent)
+# Converge draft (writer): MG-4190 (first look by the group-6 build agent)
 
 Date: 2026-12-23. Commit: the group-6 branch commit that adds this file (feat/group-6-evaluation, from integ/gate-2 50da34ec22).
-Outcome: tasks_appended (T019: the T001 baseline on the pre-merge commit). By reading, the code of T002-T005, T008, T016
+Outcome (writer's draft; the outside converge after the build decides): tasks_appended (T019: the T001 baseline on the pre-merge commit). By reading, the code of T002-T005, T008, T016
 (checkers.h:141-149 CountedPlace; checkers_voice.cpp:1044 `counted` only when non-empty; metric_voice_findings.cpp:31,
 :49, :111-124 crossed parts, :194-230 repeated leading tone), T011 (voice_consistency_check.cpp:7, :81) and T014
 (studio_theory.cpp:305-307 rule selection; docs/cli/README.md:4035) is in the tree; boxes stay open until a build and

@@ -1,7 +1,7 @@
-# Converge record: MG-2996 (group-6 build agent)
+# Converge draft (writer): MG-2996 (group-6 build agent)
 
 Date: 2026-12-23. Commit: the group-6 branch commit that adds this file (feat/group-6-evaluation, from integ/gate-2 50da34ec22).
-Outcome: converged by reading (no task appended; T011 lists and T012 runs open). Nothing built or run yet (no builds before
+Outcome (writer's draft; the outside converge after the build decides): converged by reading (no task appended; T011 lists and T012 runs open). Nothing built or run yet (no builds before
 the end of gate 2); task boxes stay open until the agent's own logs exist. Tests carry no `history`/`full` label.
 Deviations: the core overload takes note id -> written event (std::map<StableId, std::string>) instead of (track, note
 index); the CLI join is by lane (track name), onset scaled to the song's ticks and pitch. T012's evidence/results.md is not

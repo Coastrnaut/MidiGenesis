@@ -1,7 +1,7 @@
-# Converge record: MG-2998 (group-6 build agent)
+# Converge draft (writer): MG-2998 (group-6 build agent)
 
 Date: 2026-12-23. Commit: the group-6 branch commit that adds this file (feat/group-6-evaluation, from integ/gate-2 50da34ec22).
-Outcome: converged by reading (no task appended; T004-T009 runs and lists still open). Nothing built or run yet (no builds before the end of gate 2): every row below is met by reading only; task boxes stay open until the agent's own build and test logs exist. All tests named here carry no `history` or `full` label (gate tier).
+Outcome (writer's draft; the outside converge after the build decides): converged by reading (no task appended; T004-T009 runs and lists still open). Nothing built or run yet (no builds before the end of gate 2): every row below is met by reading only; task boxes stay open until the agent's own build and test logs exist. All tests named here carry no `history` or `full` label (gate tier).
 Deviation: validateCoverage returns Status (the project's Result<Unit>), not Result<void> as plan.md wrote; behaviour as specified.
 Plants: planted-2998-{no-sum,failed-as-missing,no-condition}.patch.
 

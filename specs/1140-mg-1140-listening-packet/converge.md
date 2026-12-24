@@ -1,9 +1,10 @@
-# Converge record: MG-1140 (first look by the group-6 build agent)
+# Converge draft (writer): MG-1140 (first look by the group-6 build agent)
 
 Date: 2026-12-23. Commit: the group-6 branch commit that adds this file (feat/group-6-evaluation, from integ/gate-2 50da34ec22).
-Outcome: tasks_appended (T040 dry-run fault found by the audit of MG-662; T041 code plants; T042 evidence logs in the
+Outcome (writer's draft; the outside converge after the build decides): tasks_appended (T040 dry-run fault found by the audit of MG-662; T041 code plants; T042 evidence logs in the
 spec folder). Open from before: T001 (lead binding), T010 (research register: the register tool knows ids only up to
 MG-993; a tool change for the lead). Nothing built or run on this commit; read at the level of entry points and tests.
+The T040 dry-run fault is reserved as MG-4594 (lead, 2026-12-23); it is left unrepaired in this group.
 
 | Story / items | Entry point and input | Visible result | Stored | Code | Tests (label listen, in the gate) |
 |---|---|---|---|---|---|

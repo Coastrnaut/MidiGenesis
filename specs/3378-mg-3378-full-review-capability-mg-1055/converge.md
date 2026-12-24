@@ -1,7 +1,7 @@
-# Converge record: MG-3378 (group-6 build agent)
+# Converge draft (writer): MG-3378 (group-6 build agent)
 
 Date: 2026-12-23. Commit: the group-6 branch commit that adds this file (feat/group-6-evaluation, from integ/gate-2 50da34ec22).
-Outcome: converged by reading, with one known follow-up after the build. Nothing built or run yet (no builds before the end of gate 2): every row below is met by reading only; task boxes stay open until the agent's own build and test logs exist. All tests named here carry no `history` or `full` label (gate tier).
+Outcome (writer's draft; the outside converge after the build decides): converged by reading, with one known follow-up after the build. Nothing built or run yet (no builds before the end of gate 2): every row below is met by reading only; task boxes stay open until the agent's own build and test logs exist. All tests named here carry no `history` or `full` label (gate tier).
 Follow-up (shared file): tests/cli/studio/album_export/r6_studio_analyze_composite.cmake pins the sha256 of legacy
 `midigenesis analyze` output (version 3), which holds the playing report; the new fields change it. After the build a
 version-4 pin is added, checked by removing the MG-3378 keys to get the version-3 bytes again. Plants:

@@ -1,7 +1,7 @@
-# Converge record: MG-4191 (first look by the group-6 build agent)
+# Converge draft (writer): MG-4191 (first look by the group-6 build agent)
 
 Date: 2026-12-23. Commit: the group-6 branch commit that adds this file (feat/group-6-evaluation, from integ/gate-2 50da34ec22).
-Outcome: tasks_appended (T013: the before-run of T001 can only be taken on the commit before the merge). By reading,
+Outcome (writer's draft; the outside converge after the build decides): tasks_appended (T013: the before-run of T001 can only be taken on the commit before the merge). By reading,
 the code of T002-T004, the tests of T006 and T009 and the page of T010 are in the tree; their boxes stay open until a
 build and test log shows them (T011). Plants (outside the repository, each `git apply --check` clean on this commit):
 planted-4191-table.patch, planted-4191-tie.patch, planted-4191-vocab.patch.

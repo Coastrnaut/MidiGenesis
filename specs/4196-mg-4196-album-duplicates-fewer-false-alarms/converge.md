@@ -1,7 +1,7 @@
-# Converge record: MG-4196 (first look by the group-6 build agent)
+# Converge draft (writer): MG-4196 (first look by the group-6 build agent)
 
 Date: 2026-12-23. Commit: the group-6 branch commit that adds this file (feat/group-6-evaluation, from integ/gate-2 50da34ec22).
-Outcome: tasks_appended (T015 code plants). T012 is met in the code by reading (row summary studio_album_duplicates.cpp:100
+Outcome (writer's draft; the outside converge after the build decides): tasks_appended (T015 code plants). T012 is met in the code by reading (row summary studio_album_duplicates.cpp:100
 and output description :85 name the level; docs/cli/README.md row names it); only the generated catalogue waits (joiner).
 T014 (build and run) open. SC-006 is research's measurement, not a test of this branch.
 

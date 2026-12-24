@@ -1,7 +1,7 @@
-# Converge record: MG-1507 (first look by the group-6 build agent)
+# Converge draft (writer): MG-1507 (first look by the group-6 build agent)
 
 Date: 2026-12-23. Commit: the group-6 branch commit that adds this file (feat/group-6-evaluation, from integ/gate-2 50da34ec22).
-Outcome: tasks_appended (T018 code plants). No product gap found by reading. Open from before: T009, T017 (runs) and
+Outcome (writer's draft; the outside converge after the build decides): tasks_appended (T018 code plants). No product gap found by reading. Open from before: T009, T017 (runs) and
 T015: the ten hashes are in tests/unit/test_mutation_recorded_songs.cpp:35-44, recorded by commit 0e40aca48d
 (2026-12-14) "at c1d3f0447" per its message; the box stays open because no log of that run was seen here.
 

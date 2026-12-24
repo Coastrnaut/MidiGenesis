@@ -1,7 +1,7 @@
-# Converge record: MG-2420 (group-6 build agent): PART
+# Converge draft (writer): MG-2420 (group-6 build agent): PART
 
 Date: 2026-12-23. Commit: the group-6 branch commit that adds this file (feat/group-6-evaluation, from integ/gate-2 50da34ec22).
-Outcome: PART. Nothing built or run yet (no builds before the end of gate 2): every row below is met by reading only; task boxes stay open until the agent's own build and test logs exist. All tests named here carry no `history` or `full` label (gate tier).
+Outcome (writer's draft; the outside converge after the build decides): PART. Nothing built or run yet (no builds before the end of gate 2): every row below is met by reading only; task boxes stay open until the agent's own build and test logs exist. All tests named here carry no `history` or `full` label (gate tier).
 No product PATH: the extension block is produced by the test tool `validity_tool extended REPO [--out FILE]`
 (tests/tools/validity_tool.cpp:101) -> analysis::validityExtension (src/analysis/metric_validity.cpp:787) -> extensionToJson (:803).
 FR-006 already splits the studio display to a later id; by the acceptance template's rule 4 the points are not counted as met

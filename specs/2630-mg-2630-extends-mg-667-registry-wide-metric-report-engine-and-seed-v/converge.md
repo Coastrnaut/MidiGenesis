@@ -1,7 +1,7 @@
-# Converge record: MG-2630 (first look by the group-6 build agent)
+# Converge draft (writer): MG-2630 (first look by the group-6 build agent)
 
 Date: 2026-12-23. Commit: the group-6 branch commit that adds this file (feat/group-6-evaluation, from integ/gate-2 50da34ec22).
-Outcome: tasks_appended (T023 gap: MG-502 sample statement not reached; T024 plants). Open from before: T014, T022 (build
+Outcome (writer's draft; the outside converge after the build decides): tasks_appended (T023 gap: MG-502 sample statement not reached; T024 plants). Open from before: T014, T022 (build
 and targeted run); T021's generated lists belong to the joiner. Nothing built or run yet on this commit.
 
 | Item | Entry point, input -> visible result (stored: nothing; every row read-only, offline) | Code | Test |

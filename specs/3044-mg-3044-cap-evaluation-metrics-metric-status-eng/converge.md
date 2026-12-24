@@ -1,7 +1,7 @@
-# Converge record: MG-3044 (group-6 build agent)
+# Converge draft (writer): MG-3044 (group-6 build agent)
 
 Date: 2026-12-23. Commit: the group-6 branch commit that adds this file (feat/group-6-evaluation, from integ/gate-2 50da34ec22).
-Outcome: converged by reading (no task appended; runs and lists open). Nothing built or run yet (no builds before the end of gate 2): every row below is met by reading only; task boxes stay open until the agent's own build and test logs exist. All tests named here carry no `history` or `full` label (gate tier).
+Outcome (writer's draft; the outside converge after the build decides): converged by reading (no task appended; runs and lists open). Nothing built or run yet (no builds before the end of gate 2): every row below is met by reading only; task boxes stay open until the agent's own build and test logs exist. All tests named here carry no `history` or `full` label (gate tier).
 Note: tasks.md T007 names one registration; two are registered (core.metrics_batch_lead_states and _planted) so the planted
 check of FR-005 has its own name. Plants: planted-3044-{no-match-as-invalid,missing-as-mapped}.patch.
 

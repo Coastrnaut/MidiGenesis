@@ -1,4 +1,4 @@
-# Convergence: MG-4139 (by reading; not built or run yet, T018 waits for the combined build)
+# Converge draft (writer): MG-4139 (by reading; not built or run yet, T018 waits for the combined build)
 
 Written by hand: each requirement with the code line that meets it and the assertion that reads it.
 

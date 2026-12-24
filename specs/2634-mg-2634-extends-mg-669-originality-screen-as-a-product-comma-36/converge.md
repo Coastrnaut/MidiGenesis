@@ -1,7 +1,7 @@
-# Converge record: MG-2634 (group-6 build agent): PART
+# Converge draft (writer): MG-2634 (group-6 build agent): PART
 
 Date: 2026-12-23. Commit: the group-6 branch commit that adds this file (feat/group-6-evaluation, from integ/gate-2 50da34ec22).
-Outcome: PART. Nothing built or run yet (no builds before the end of gate 2); task boxes stay open until the agent's own logs
+Outcome (writer's draft; the outside converge after the build decides): PART. Nothing built or run yet (no builds before the end of gate 2); task boxes stay open until the agent's own logs
 exist. Tests carry no `history`/`full` label. Plants (patches outside the repository, C:/GIT/MidiGenesis-tmp/spec-handover/):
 planted-2634-{scope-ignored,low-above-rate}.patch; each check also rejects its own planted report in process.
 Built: AC-2 (bars scope), AC-4 (ledger name), AC-5 (intervals). Not built, open for a later pass: AC-1 detector comparison

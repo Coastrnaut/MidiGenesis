@@ -1,7 +1,7 @@
-# Converge record: MG-2415 (group-6 build agent): PART (no released path)
+# Converge draft (writer): MG-2415 (group-6 build agent): PART (no released path)
 
 Date: 2026-12-23. Commit: the group-6 branch commit that adds this file (feat/group-6-evaluation, from integ/gate-2 50da34ec22).
-Outcome: converged by reading for the specified scope; PART by the acceptance template. Nothing built or run yet (no builds
+Outcome (writer's draft; the outside converge after the build decides): converged by reading for the specified scope; PART by the acceptance template. Nothing built or run yet (no builds
 before the end of gate 2); task boxes stay open until the agent's own logs exist. Tests carry no `history`/`full` label.
 No product PATH: research.md R2 keeps the figures in the core report; the only product caller
 (src/evolution/diversity_search.cpp:310) passes no references, so a person cannot reach the reference figures yet. A batch

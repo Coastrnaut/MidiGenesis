@@ -1,7 +1,7 @@
-# Converge record: MG-1605 (first look by the group-6 build agent)
+# Converge draft (writer): MG-1605 (first look by the group-6 build agent)
 
 Date: 2026-12-23. Commit: the group-6 branch commit that adds this file (feat/group-6-evaluation, from integ/gate-2 50da34ec22).
-Outcome: converged by reading (no task appended; tasks.md unchanged). Its tasks are runs (T001-T007): nothing built or run
+Outcome (writer's draft; the outside converge after the build decides): converged by reading (no task appended; tasks.md unchanged). Its tasks are runs (T001-T007): nothing built or run
 yet. The feature changes no product code (FR-003); the plant is a patch outside the repository:
 C:/GIT/MidiGenesis-tmp/spec-handover/planted-1605-one-section.patch (one section over all bars; expected red at
 song_open_check.cpp:470 `sections.size() == 3`).

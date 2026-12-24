@@ -1,7 +1,7 @@
-# Converge record: MG-2704 (first look by the group-6 build agent)
+# Converge draft (writer): MG-2704 (first look by the group-6 build agent)
 
 Date: 2026-12-23. Commit: the group-6 branch commit that adds this file (feat/group-6-evaluation, from integ/gate-2 50da34ec22).
-Outcome: tasks_appended (T014, T015: plants as patches; no product gap found by reading). Not yet built or run on this
+Outcome (writer's draft; the outside converge after the build decides): tasks_appended (T014, T015: plants as patches; no product gap found by reading). Not yet built or run on this
 commit: the test column names what the registered tests check; the binding converge is the one the lead names.
 
 Entry point for every row: `studio album duplicates --project P [--album TOKEN] --controls --json`
