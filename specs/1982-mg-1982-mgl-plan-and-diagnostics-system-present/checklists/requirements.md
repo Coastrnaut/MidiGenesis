@@ -14,13 +14,13 @@
 - [x] No [NEEDS CLARIFICATION] markers remain (reader ae11, 2026-12-23)
 - [x] Requirements are testable and unambiguous (reader ae11, 2026-12-23)
 - [x] Success criteria are measurable and technology-agnostic (reader ae11, 2026-12-23)
-- [ ] All acceptance scenarios and edge cases are defined
+- [x] All acceptance scenarios and edge cases are defined (reader ae11, 2026-12-23)
 - [x] Scope is bounded; assumptions identified (reader ae11, 2026-12-23)
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
-- [ ] No implementation details leak into specification
+- [x] All functional requirements have clear acceptance criteria (reader ae11, 2026-12-23)
+- [x] No implementation details leak into specification (reader ae11, 2026-12-23)
 
 ## Notes
 
