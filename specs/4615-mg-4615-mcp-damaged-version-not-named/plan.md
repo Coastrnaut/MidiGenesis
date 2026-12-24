@@ -49,7 +49,7 @@ the MCP server's in-process tests for the non-damage cases
 include/midigenesis/mcp/tool_registry.h      # withheld field
 src/mcp/tools/song_workspace_tools.cpp       # withheldIfDamaged at every error site
 src/mcp/protocol/server.cpp                  # log and private answer
-tests/qt/<mg4114 damage test file>           # non-head damage slots (merge base, older revision)
+tests/cli/ws_provider/test_mg4114_damage_cli.cpp   # non-head damage slots (merge base, older revision)
 tests/cli/CMakeLists.txt                     # register the new slots beside backlog.mg_4114.*
 ```
 
