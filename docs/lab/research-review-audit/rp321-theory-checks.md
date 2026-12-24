@@ -197,3 +197,20 @@ predominant. We hold no source on funk itself, so for funk this is a reasoned wa
 - Not checked: 12 cases without a command; whole songs, so there is no error rate; the three textbooks themselves; a
   published range table; any other build. DP02 and MV04 need a decision, not a run.
 - RP-321 is answered for the cases a command can reach. It stays open for the six checks without one.
+
+## 12. Second build, 24 December 2026, about 17:56 to 18:05 EST
+
+All the cases a command reaches were run again, unchanged, on the drop `build-proto-c3c9a59fe9` (`midigenesis_ws.exe`
+3fd507cacc8e0568, `midigenesis_mcp.exe` 1896a94e4ee3e413), twice, in new folders: the two runs gave 72 identical files.
+Against the 22 December run every verdict is the same. Only one output changed in its bytes: the cadence messages of
+`mgl.validate` now name the goal as written (`(CADENCE HALF)`). The not-planned cases of section 9 gave files identical to
+the second extra run of 22 December. The 240 extra counterpoint lines again give soft counts equal to my own,
+7 of them with a `parallel-imperfect-run`. The 12 cases without a command still have none: the `studio` help names no
+section cadence, articulation or polyphony check, and bII never appears in 288 `harmony.cadence` and 192
+`harmony.modulation` calls (both print a function), so FN03 stays unreached. Error counts per check, planted cases only:
+31 true alarms, 3 misses (leap: CP07, CP08; perfect-end: CP11) and 7 false alarms (LT01 version 2, MV02, MV09 to MV11, MV13,
+IN01). Names: 4 wrong, the vi7 label and the two notes-only closes, which are faults of my cases. Per check:
+`C:/GIT/MidiGenesis-tmp/research-r/R183/counts.tsv` (sha256 first 16: c3680b0b21b45175). Not planned, not scored: the new
+command `studio theory harmony-notes` names the CL05 chord Am7, so a second labeller in the product already knows the chord
+that the theory check calls "unknown". The six faults of section 8 stand on this build. RP-321 stays open for the six checks
+without a command; no error rate for songs follows from these cases.
