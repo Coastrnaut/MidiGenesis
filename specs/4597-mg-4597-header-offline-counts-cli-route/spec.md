@@ -118,8 +118,10 @@ A person ticks "Use Claude Code (subscription) for the studio's AI actions" and 
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: In each of the four story 1 scenarios the header text and tooltip are as stated (4 of 4).
-- **SC-002**: A planted fault (the header ignores the chosen route) turns exactly the FR-006 test red and no other test; the CTest log
-  is kept outside the repository (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4597-ctest.log).
+- **SC-002**: A planted fault (the header ignores the chosen route) turns red the FR-006 test's rows that choose the route (tasks T003,
+  T007) and no other test. The plants of tasks T014 (mode refresh left out, ModeLost shown as chosen, the entry merged with Claude, a
+  path in the tooltip) each turn their named row red and no other test. Each CTest log is kept outside the repository
+  (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4597-<plant>.log).
 - **SC-003**: With the route not chosen, the header text is byte-identical to today's for the existing header tests.
 
 ## Assumptions
