@@ -7,19 +7,19 @@ Boxes ticked by hand from the implementer's own logs.
 
 - [ ] T001 Read what reopen does with a task left in progress by a kill (session recovery under src/orchestration and the studio open
   path, src/gui/document.cpp:1617-1634); write the answer here; if it stays in progress for ever, add the recovery step of plan
-  Design (interrupted offline task back to queued) as T010b, or split it to a new id if it passes 3 h
+  Design (interrupted offline task back to queued) as an added task, and whether the panel still offers the task (FR-004), or split it to a new id if it passes 3 h
 
 ## Phase 2: Foundational
 
-- [ ] T002 Test fixture in tests/studio/test_offline_choice_runs.cpp: the studio shell offscreen with a workspace song, a session task
+- [ ] T002 Test fixture in tests/gui/test_offline_choice_runs.cpp: the studio shell offscreen with a workspace song, a session task
   refused by a scripted provider (so the panel offers it), and a provider call counter
 
 ## Phase 3: User Story 1 - Choosing offline runs the task (P1)
 
 - [ ] T003 [US1] Test: choosing offline on the offered task stores one candidate for it and lists it for review; the provider counter
   stays 0; see it red (FR-001, FR-002, SC-001, SC-002)
-- [ ] T004 [US1] Test (child process): kill after the choice and before the store; reopen shows the task assigned to offline and offered
-  again; nothing ran on open (FR-003, FR-004)
+- [ ] T004 [US1] Test (child process): kill after the choice and before the store; reopen shows the task assigned to offline and not
+  done; nothing ran on open (FR-003, FR-004)
 - [ ] T005 [US1] Test (child process): kill after the store; reopen shows the task done with one candidate; a second choice is refused
   as done (FR-003)
 - [ ] T006 [US1] Test: an offline engine failure fails the task with its code and the panel shows it (FR-005); a pause-only offer runs
@@ -36,7 +36,7 @@ Boxes ticked by hand from the implementer's own logs.
 ## Phase 4: Polish
 
 - [ ] T011 Plant C:/GIT/MidiGenesis-tmp/spec-handover/planted-4603-unconnected.patch (the T009 connect removed): T003 turns red (SC-003)
-- [ ] T012 Register tests/studio/test_offline_choice_runs.cpp beside the other studio tests; run
+- [ ] T012 Register tests/gui/test_offline_choice_runs.cpp beside the other tests/gui tests; run
   `ctest --preset agent-ninja-release -R "offline_choice_runs|offline_fallback|task_launch" -j 8` and the studio suite through the test
   token; tick from that log only
 - [ ] T013 Confirm nothing of MG-1171..1183 and nothing of MG-2518's handoff dialog is touched; converge table

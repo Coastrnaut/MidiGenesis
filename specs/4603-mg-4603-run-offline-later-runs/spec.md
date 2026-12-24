@@ -38,7 +38,7 @@ Lead decisions, reversible.
   "The %1 task ran offline; its candidate is ready to review." Until the owner answers, the implementer keeps today's sentences and
   only drops the clause "It runs offline the next time you run or resume the session." if the owner says so; the run itself does not wait.
 - Q: What if the process is killed during the offline run? → A: On reopen the task is not lost: it stays assigned to offline and the
-  panel offers "run offline" again. It is never started again by itself. A task whose candidate was stored before the kill is done and
+  person can run it again (entry point per FR-004). It is never started again by itself. A task whose candidate was stored before the kill is done and
   is never run again (the launch step refuses done tasks).
 - Q: What if the offline run fails? → A: The task is failed with the engine's code, as `launchAssignedTask` does; the panel shows the
   code; nothing is sent anywhere.
@@ -63,7 +63,7 @@ offline fallback panel.
    candidate is stored and listed for review.
 2. **Given** the run, **When** the provider log is read, **Then** nothing was sent to any provider.
 3. **Given** the process is killed after the choice and before the candidate is stored, **When** the song is reopened, **Then** the task
-   is still there, assigned to offline, and offered again; nothing runs by itself.
+   is still there, assigned to offline and not done; nothing runs by itself.
 4. **Given** the process is killed after the candidate is stored, **When** the song is reopened, **Then** the task is done with one
    candidate, and choosing again is refused as done.
 5. **Given** the offline engine fails, **When** the run ends, **Then** the task is failed with its code and the panel shows it.
@@ -82,7 +82,8 @@ offline fallback panel.
   engine and store its candidate.
 - **FR-002**: The run MUST send nothing to any provider.
 - **FR-003**: A task MUST never run twice: a done task is refused, a task in progress is refused, and nothing runs by itself on reopen.
-- **FR-004**: A task interrupted by a kill MUST stay visible and offered again on reopen.
+- **FR-004**: A task interrupted by a kill MUST stay visible and not done on reopen. How the person runs it again is checked in tasks
+  T001: if the panel no longer offers it, any new button or text for it waits for the owner's yes (as FR-006).
 - **FR-005**: A failed run MUST fail the task with the engine's code and show it.
 - **FR-006**: Panel text changes MUST wait for the owner's yes (Clarifications); the proposed sentences are recorded there.
 - **FR-007**: An offscreen studio test MUST cover FR-001..FR-005, with a kill-and-restart case.

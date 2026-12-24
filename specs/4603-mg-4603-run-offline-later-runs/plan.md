@@ -53,7 +53,7 @@ src/gui/offline_fallback_panel.h/.cpp        # signal with session and task
 src/gui/studio_shell.cpp                     # connect to the runner
 src/gui/offline_task_runner.h/.cpp (new)     # builds the launch request and work
 src/orchestration/<session recovery>         # only if T001 shows interrupted tasks stay in progress
-tests/studio/test_offline_choice_runs.cpp    # FR-007
+tests/gui/test_offline_choice_runs.cpp    # FR-007
 ```
 
 ## Complexity Tracking
