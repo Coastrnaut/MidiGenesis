@@ -38,3 +38,8 @@ gets no hold of its own here (not named by the spec).
 After the product run: `cli.factory_auto_usage` (MG-3929 FR-014) checked that the song after an extra-usage reply has no attempt folder;
 with MG-4462 that song is held at the gate and keeps a refused attempt with no stream. The check now accepts a refused, unsent attempt
 (99d2b4d34a), as `test_factory_panel` does.
+
+Ask view (lead decision under decision 449): it sends through Claude Code (FactoryAskView::cliEnv builds the checked factory CLI
+route), so it gets the same stored-hold look before each start (src/gui/factory_ask_view.cpp, facts.usageHold). Test:
+`test_factory_ask` storedHoldRefusesBeforeTheStart (a note written right after the reading refuses song 1; no stream; stop code
+cli.usage.extra_usage). Plant: planted-4462-ask-no-hold.patch.

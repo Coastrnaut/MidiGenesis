@@ -30,3 +30,14 @@ Note: the first build pinned `argv_sha256: "-"` in mock rows, which changed ever
 nothing, so mock plans and their hashes are as before (FR-006); the plan output still prints `argv_sha256 -`. A cli arm whose command
 line cannot be made (an unknown model) is planned with `argv_sha256 ""` and `argv_error`, and the route refuses its send as before
 (7ebb54254c). The test seam is the fake program's `--fake-extra-arg`, refused for real runs.
+
+Amendment-style note (lead decision under decision 449, after the product run; the spec folder is not gated, FR text unchanged):
+the plan hash is versioned so pools recorded before keep their plan hash and their approval (decision 201; MG-4204 AC-4,
+`cli.factory_compound_tempo`, recorded hashes unchanged). A pool naming `plan_version` 2 (`factory import` writes it, cell lists may
+name it) gives a plan with `plan_version` 2, whose hash covers every row's argv_sha256 (FR-002 "the plan hash MUST cover it" holds for
+these plans). A pool without a version gives a plan that still pins argv_sha256 per cell but hashes as before MG-4574; its command
+line is checked at each send (FR-004, `factory.argv_mismatch`). A planned folder keeps its version. Not versioned yet: `factory
+interleave`, the Run page and the Ask view plan new folders at version 1 (pinned and checked at the send, not hashed). Code:
+factory_run.cpp planSha256 and planRun, factory_cells.cpp poolPlanVersion, factory_spec.cpp parsePool, factory_brief.cpp poolToJson,
+factory_batch_cli.cpp. Test: `core.factory_run` (old hash exactly as before, version-2 hash covers argv, a folder keeps its version,
+another version refused). Plant: planted-4574-version-dropped.patch (every plan hashes its command lines).
