@@ -2372,7 +2372,7 @@ count. We therefore report them only as exploratory observations (manuscript Sec
 
 ## 9. Threats, limitations and claims in full
 
-First-revision text (X1-X7), except Section 9.2a, which was added after the RC1 runs. Manuscript Sections 8-9 summarise it and add X8.
+First-revision text (X1-X7), except Section 9.2a, which was added after the RC1 runs. Manuscript Sections 8-9 summarise it and add X8. Sections 9.6 to 9.9 were moved here from the manuscript on 2026-12-23.
 
 ### 9.1 Threats to validity
 
@@ -2525,7 +2525,7 @@ First-revision text (X1-X7), except Section 9.2a, which was added after the RC1 
 15. **Order of the arms in the paid runs.** In RP-031 arm C ran after arms A, B and D in every block, and the repeat
     samples C2 and var-A ran last. In R-2 and R-4 the low and high effort cells ran after the medium cells. A change
     at the provider over those hours cannot be told apart from a difference between arms. This was found from the
-    request times in the stored logs before any adherence value was seen (rulings §190; manuscript Section 8.3, item
+    request times in the stored logs before any adherence value was seen (rulings §190; Section 9.9, item
     4). The results are in Slot G (Sections 7.5 and 7.6) and in `v2/rp031-report-v2.md`. The supplement blocks R-1 to
     R-6 are described, without a test, in the same slot and in `../research-review-audit/rp-paid-items.md` Section 2.
 
@@ -2941,6 +2941,179 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    varied, whether variants are preferred to revision, whether album order or a returning hook is noticed, or whether
    production texture and arrangement contrast are heard. Step counts are predictions from a model (MG-303). Opening any
    of these questions needs the owner's decision.
+
+### 9.9 The main paper's list of RC1 limitations (its Section 8.3)
+
+Moved word for word from the manuscript on 2026-12-23. Unprefixed section, slot, table, item and limitation numbers in it are the manuscript's.
+
+RC1 is exploratory. Most limitations below were written before the results were read and hold whatever they are, and Section 8.1 still applies to every
+symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17, 19 and 21-23) are not repeated.
+
+**Design**
+
+1. **One frozen build.** Every RC1 run (offline entries, RP-031 and the paid supplement) used the frozen build
+   3190b5597. Not every registered entry ran (Slot H). Later lines ran on other builds: T2 on the reserve build
+   8555d5e46, O and O-min on 65bcd68d7, and the E32 re-analysis on a writer fix (c268946b9). Each is labelled by build
+   and never pooled with RC1. The P lanes ran on the builds their rulings name, each labelled by build.
+2. **Development material, not a withheld set.** The tuning prompts and the MIDI-lane briefs were written by the
+   project's research session, an AI agent of the same model family as the model under test, which knew the
+   hypotheses. Wording that favours one arm cannot be ruled out, and its direction is unknown. Arm C's instructions came from the prompt kit, which had been tuned on these same 30 prompts; arms A, B and D used another text. P1 and P2 briefs came from a
+   separate isolated brief-writer session that saw no run output (rulings §85-§86).
+3. **Entries are not independent.** They share one build, one host and the same fixtures. E13 and E56-E58 were to share one regenerated corpus, but the frozen build could not read it, and none of them
+   gave a result (item 42). E11's pools are engine seeds of one plan. E31's
+   album briefs are built from 24 songs, and neighbouring briefs share 5 of 6 songs. Two pairs of the 24 songs are related too: main-02 and main-03 share the intervals and rhythm of one theme, main-13 and main-15 the intervals of another. E04 does not count these pairs as unrelated songs; the tests over 24 songs count all 24 (E09 and E17 gave the same result without the related songs).
+4. **Order and load confounds.** In RP-031 arm C ran after arms A, B and D in every block, and the repeat samples C2
+   and var-A ran last. In R-2 and R-4 the low and high effort cells ran after the medium cells. A change at the
+   provider over those hours cannot be told apart from a difference between arms. This was found from the request
+   times before any adherence value was seen, and it applies to every arm comparison in Slot G (rulings §190). A later look at three lines that sent the same single-plan requests over about a day gives no clear answer about a change over time (59, 43 and 60 of 300 plans accepted; middle minus last line -5.7 points, 95% interval -11.7 to +0.4, plans treated as independent). It was done after the results were known and does not test the hours inside one block. R-3
+   ran in three segments, and two MIDI-lane songs ran inside its pause. Offline entries ran beside paid lines and
+   development agents working on other branches, and from 2026-12-10 beside main-branch builds and gates, by rule outside the
+   quiet windows, although some overlapped E15 (item 65; CLAUDE.md owner amendment, ~13:20 EST; item 41); timing entries were moved to a quiet window after
+   E15's third attempt ended under load with a logged timeout; the real cause was the bundle failure that also ended the fourth
+   attempt (item 69; rulings §172). The stopped E39-r2 attempt sub-ran E06 and E29, both quiet-window
+   entries, beside the paid lanes; those sub-runs are not records of either entry (rulings §94-§96).
+5. **Arms that do not differ as registered.** In E31, arms B and C realise the same songs and both carry a bible, so B
+   equals C by construction; the registered shared-bible contrast cannot be produced. In the later O line, O changes
+   several settings at once and cannot isolate one cause, and the song context in role turns can differ between O and
+   O-min.
+6. **One model id, one route per line.** Paid lines used one pinned model id (`claude-opus-5-5`, as listed on
+   2026-12-09) and one route and template per line; arm C's template differs from that of arms A, B and D (Section 6, Slot G). Results may not hold for other models, versions, routes or
+   effort settings, or for another wording of the same instruction: in a study of 20 models, most of them small open ones, rewording changed both scores and rankings (Mizrahi et al. 2024).
+7. **The next study is not registered.** An earlier draft of the 400 USD study used the share of eight-bar
+   windows accepted on the first attempt. That rate is computed by the product's own validator, which the tool arm
+   can also call when the draft check is offered (item 11), so it partly measures compliance with the grader. The latest draft scores the exported MIDI with a check
+   independent of the product, under one equal resource ceiling for all arms. It is a draft, not registered and not
+   sealed (Section 10.3). RC1
+   and the earlier pilots used the older, grader-based framing and cannot answer a complete-song question.
+
+**Measurement**
+
+8. **One General MIDI render.** Listening excerpts are rendered with FluidSynth and one SoundFont (FluidR3_GM). The
+   renderer matters for what is measured: on a second General MIDI set the loudest pitched track changed in 6 of 16 made-up songs (exploratory, `research-review-audit/two-sound-sets-1223.md`). Its effect on listeners is untested. Levels are matched by RMS; integrated loudness is logged as a
+   check only.
+9. **The listening packet uses a newer development build.** The packet tool (render, blinding, loudness) does not exist on the
+   frozen build; that build has only a library for blinded packages (MG-284), with no program that runs it and no integrated loudness. It is a new backlog feature, and the packet is to be made from a hash-pinned copy of
+   that build, labelled "exploratory listening; round8 build, not main". The songs come from the frozen and later
+   lines; only the packaging and render path are newer. The session cannot start until that tool passes its own
+   tests (rulings §66, §67). The session was not held (Slot L).
+10. **Fields not recorded.** Turns per role loop, the role on each send and a budget-token counter are not in the run
+    records (only the total of calls per role is recorded). T2's reduced caps are therefore inferred from wire-log dispatch values and treated as an upper bound,
+    with a sensitivity row without them.
+11. **What "tools" means depends on a flag.** In the frozen code the harness song readers and the draft check are
+    offered only with `--rich-tools yes`. With `--rich-tools no`, the tool arm gets only the three `evaluate_*`
+    critique tools, which return metric values and overlap with the guards. Any statement about tool access, in RC1
+    or the earlier MG-375 runs, names the flag and the offered list; the exact list for the 2026-12-02 medium run is
+    unverified. No MCP claim is made for these in-process tools.
+12. **Arm B's tool route, as registered.** Arm B's tool route ran under the registered tool-iteration bound
+    (`--tool-iterations 2`): when the bound is reached without a plan, the loop ends with an error (`tool.loop_limit`). Any statement about arm B describes that route as registered,
+    not tool access in general; a route that stops at its bound shows a route limit, not evidence against tools. The
+    per-protocol C vs B row is not estimable by ruling (rulings §20.7). In the runs, 119 of the 120 arm B cells ended at the bound (30 of 30 in RP-031 and 89 of 90 in R-1); the other
+    was a provider usage-limit refusal. None gave an accepted plan. The refusal counts as operational missingness (rulings §182).
+13. **The same model id may not mean the same model later.** The run asks for the pinned id and records the served id; that
+    the two are equal was checked afterwards from the logs, as strings only. Whether the model behind an id stays unchanged cannot be checked from the records, and
+    hosted outputs often differ even at temperature 0. X8 replays answers recorded on 2026-12-01/02 under the same Claude id string (and
+    one Qwen build); whether the model behind that id changed since cannot be checked, and
+    the regenerated corpus may come from a later snapshot, so RC1, X8 and the next study cannot be assumed comparable
+    on the model step.
+
+**Analysis**
+
+14. **Newcombe interval mislabel.** The stats library and its C++ port compute Newcombe's method 8 (plain phi) under
+    the label "method 10", and their test and the engineering backlog's stats oracle repeated the same formula until it was corrected on main on 2026-12-11 (MG-1129, recorded pass 2026-12-12), so neither could catch it.
+    No RC1 registered entry calls the function; the paired-binary entries use exact McNemar. The one affected
+    interval, the post-RC1 T1 study, is re-labelled method 8, with a method-10 recomputation beside it (Section 6.4).
+    Every later line that uses the RC1 code reports method 8 under that name; a method-10 value for a study appears only
+    as a labelled recomputation beside it. The three pooled rows in Section 6.4 give method 10 only, because they were
+    computed later with the corrected code.
+15. **A validity guard can stop an entry.** E52's registered guard refused the cluster bootstrap: 10 clusters
+    against a minimum of 12 (item 67, Slot H). No general check compared each method's minimum with the planned n
+    before sealing.
+16. **Definitions fixed during the runs.** Some analysis rules were fixed after runs began but before the values they
+    govern were read: the arm C cell rule for route failures, the attempt and refusal rules, the T2 field map and the
+    corrected reduced-cap rule. Four exposures are disclosed. One agent's screen showed one stage-2 cell's metric
+    fields, unrecorded; T2's per-attempt commit counts were read while T2 ran; one doc-only agent displayed the
+    outcome field of six registered entries, whose analysis was frozen before they ran; and another tallied cell
+    status values in six paid folders and saw a role-result token. The values were not recorded or used. No
+    registered rule changed after any of them; we cannot prove that no later wording choice was touched by them.
+17. **Route failures are classified by a rule.** A provider error after a plan was proposed (for example HTTP 503)
+    is a route failure, not a plan refusal. It is not resent and is not counted as a failed plan in the refusal
+    tally; in arm C it follows the arm C cell rule (rulings §20.6). A different rule would move cells between the
+    failed and route-failure counts.
+18. **Null and negative results get equal weight.** Null and negative RC1 results, and entries that did not run, are
+    reported in Section 6 with the same prominence as positive ones; a final unresolved disposition is reported with
+    its reason. *Null results:* E03 (dead zones in swing), E10 and E17 (no difference distinguished); the E32 re-analysis on a
+    corrected build also missed its criterion. *Against the criterion:* E41, E49, E59 and E64. *No result:* the 7
+    entries not run and 10 not estimable in Slot H. *Paid lines:* arm B gave no accepted plan in 119 counted cells, and 736
+    of 1,064 counted paid cells failed (1 of the 1,065 planned is excluded; for the reasons see Section 6.2, Slot C). *Fixed by design:* E11, E34, E36 and E60, E65's count of silent fallbacks, and the zero of 80 of the 83 codes in E50's main comparison.
+
+**Process**
+
+19. **Deviations.** The deviation log grew during and after the runs (items 36-75, Table 11; items 32-35 were fixed before any paid call). Owner-approved changes include the
+    pinned model id instead of a live selection, arm C admitted on measured cost, extra exploratory paid cells, MIDI
+    lines on an unfrozen build, the release of held corpus entries and the E32 re-analysis. Items 43-75 were written during or after the runs. Those that touch RC1 entries are 46, 49, 52, 54, 65, 67, 69
+    and 71 (E15, E26, E32, E39, E44, E52), 66 (the early end), 68 (arm R), 70 (reproduction order) and 72 (secondary results). 73 and 74 concern the Linux step, and 75 the spend total and the account of E15. The others concern the later studies.
+20. **Drivers changed after protocols froze.** T2's pinned driver was replaced twice (a spend read, then a rerun
+    option) and T1b's once, and the key-switch matcher was widened mid-lane. Research diffed each change; none
+    altered what was sent, the caps or the order.
+21. **Stale operator-log fields.** From 2026-12-09 21:37 the operator log's concurrency field repeats one start-time
+    value, and early entries name the paid line at their start only. Which paid
+    lanes were sending while an entry ran was therefore taken from the request times in the wire logs:
+    `paper/experiments.md` Section 5.7 lists them for all 50 run lines, and 38 of them overlap a paid lane.
+    *Inputs seen before:* `paper/experiments.md` Section 5.6 lists, for each of the 42 entries, which inputs an earlier
+    study or development had already seen; for 16 entries no earlier use is recorded, which does not show that there was
+    none.
+22. **Key switches and attempt-2 reruns.** The evidence lane rolled from key 1 to key 2 once. On T2, key 2 refused
+    22 rows for credit before any token; by the owner's rule they were rerun as the same cells on the next key as
+    attempt 2, which replaces the protocol's "not rerun" rule. A cell's outcome is its last attempt that reached the
+    model, and attempt 1 stays in the log. Later lines follow the per-lane key map (rulings §86, §87): the frozen ring
+    on key 3 switches only to key 5, and only after O, P5 and P2 have ended; P1 (key 4) and P2 (key 5) never switch,
+    and a refusal on a lane's last key ends that lane, its unsent songs reported "not run (funds)". Refused cells are
+    rerun only as the same cells on the next allowed key. *As run:* three lines switched keys after a refusal. R-1 moved from key 1 to key 2 after a usage-limit refusal; the refused
+    cell is excluded as operational missingness (item 12; rulings §182). T2 moved from key 2 to key 3, with 22 rows rerun. The P3 seed-34 line moved from key 3
+    to key 5 after a credit refusal, with 1 cell rerun. After the host restart of 2026-12-11, 2 cells in flight were
+    rerun (one P1 row and one P3 cell; item 64). No paid RC1 cell was
+    rerun after it had reached the provider; one RP-031 start (arm C, P001) was refused before sending and started again.
+23. **Booked cost differs from billed cost, and a gap is unreconciled.** The spend ledger books worst cases, and the
+    key ring and the share book failed results differently. We report billed cost from the wire logs, with
+    booked-not-billed amounts beside it. The research, engineering and reserve shares exceed the key-ring total by
+    about 12.57 USD: about 4.20 is T2's 22 zero-token credit refusals, booked but never billed; the other
+    about 8.37 USD is unexplained (two parts, about 6.40 and about 1.97 USD). It is reported as "unreconciled, under review", never as zero (rulings §62). The gaps per key in
+    Section 8.2, item 20(j), compare the wire total with each key's ledger. They measure something else and do not contradict this figure (rulings §183).
+24. **Lost or overwritten attempts and false stops.** Earlier R-5 rank attempts wrote the same folders as the final
+    run and were overwritten. R-3 had one 39 s false stop, and T2 one false stop with nothing sent; both came from
+    driver process checks.
+25. **Readiness gaps known before the freeze.** E31's `auto log` fault was on record in a fixture and an equivalence
+    note before the freeze but was not carried into the entry text or the readiness matrix. No readiness step ran
+    every arm end to end or checked that registered arms differ on the build.
+26. **T2 closed at 6 of 24 blocks.** The launch command set blocks 1-6, so 24 of the 96 planned rows ran; no cap, time
+    stop or alarm cut it short. The range was set before any T2 result existed, but research learned that the range
+    was short only after a "complete" report and after reading the result. Blocks 7-24 had not started when the
+    owner ended the experiments, and are recorded as not run for that reason (item 66; rulings §175). A ruling of
+    2026-12-10 gives another reason: research closed T2 at 6 blocks, because adding blocks would follow the result (rulings §56).
+    Both reasons stand on record. T2 is reported as "24 of 96
+    planned rows; the block range was set at launch", and its power is well below the protocol's plan.
+27. **E44 is not run of record.** Its recorded calls and gate finished, but the analysis step hit the runner's 900 s
+    bound. The not-run status stands (status fixed by ruling before T6; rulings §69, §72). The
+    owner-approved analysis-only rerun (item 49) is reported beside it, never in its place; E44 is a census entry, so
+    no Holm term changes. The rerun's record: analysis-only rerun at the
+    same 900 s bound timed out (rc=124) with no build load; no output (rulings §79).
+
+**External validity**
+
+28. **One host; same-host recomputation is not reproduction.** Every RC1 run used one Windows PC. Step W recomputes
+    the reported numbers on that PC with the same frozen binaries; it checks repeatability, not independence. The
+    build is not byte-reproducible, so the frozen binary bytes are the only exact identity of what ran.
+    **Only the Linux step has been completed and reviewed (2026-12-15), on the same PC;
+    step W on Windows and the macOS leg have not started.**
+29. **Narrow material.** Thirty tuning prompts, twenty MIDI-lane briefs and the P-lane brief pools, written by agent sessions, in Western popular,
+    jazz and art idioms. Nothing is known about other briefs, styles or traditions.
+30. **No people and no production use.** No
+    listener, musician or producer took part, and no use inside a DAW was tested. The render is inspection audio, not
+    a production sound.
+31. **Later lines are outcome-informed.** T1, T1b, T2, RR, O, O-min, plan16k and the production and cost lanes P1, P2,
+    P3 and P5, and any E32 rerun, were designed or changed
+    after earlier results were known. They are exploratory pilots for design input, not evidence for the paper's
+    claims (see also item 26 and Section 8.2, item 23).
 
 ---
 
