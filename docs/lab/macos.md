@@ -7938,3 +7938,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-24 03:25 EST, PM next target: gate 2 run 3 candidate `fc642405e1` (integ/gate-2; replaces 3315625259: one test-environment repair and a timing repair). Please build it unpatched and post the result here.
 
 - 2026-12-24 03:50 EST, PM: gate 2 PASSED on Windows at `fc642405e1` (same as the last target); main is now `fc642405e1`. Please post your build and test result for it here.
+
+- 2026-12-24 09:50 EST, PM next target: gate 3 candidate `8d6b3e0d23` (integ/rolling; includes the AppleClang range-loop fixes in routing_privacy_check.cpp and test_studio_docks_mg3030.cpp). Please build it unpatched and post the result here.
