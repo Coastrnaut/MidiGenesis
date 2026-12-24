@@ -12,7 +12,16 @@ Claude Code route never reads the network mode, so choosing Offline does not sto
 
 - Q: Should a window that has never stored a network mode (the default reads as Offline) stop Claude Code? → A: No; only a stored Offline stops it, so existing Claude Code users keep the old route (binding rule: a missing stored field takes the old route); whether choosing Claude Code should store a mode is left to the owner (FR-006).
 - Q: Does Local only stop Claude Code? → A: Not in this feature; only Offline (the lead's scope). Named for the owner (Edge Cases).
-- Q: Where is the mode read, once at start or at every send? → A: At every send start (prepare, Send, the factory arm and resolvers), from the settings file, so a restart or another window is covered (FR-001..003, FR-007).
+- Q: Where is the mode read, once at start or at every send? → A: At every send start (each time a send begins), from the settings file, so a restart or another window is covered (FR-001..003, FR-007).
+
+### Session 2026-12-23
+
+Repairs of the independent checklist reader (reader ae11, 2026-12-23; decision 446, A3), no questions asked.
+
+- Q: How are FR-003 and FR-007 said without internal parts? → A: FR-003 names the factory batch sent through Claude Code
+  (Ask view or Run page); FR-007: "The stored mode is looked at each time a send begins; reading the usage report is not
+  changed by this feature." The order of commits and the branch history moved to plan.md.
+- Q: How does SC-001 count? → A: By the ways a person sends: compose, an AI verb, Send of an earlier preview, a factory batch.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -86,12 +95,13 @@ chose.
 - **FR-001**: While the window's stored network mode is Offline, preparing a Claude Code send (compose and the verbs) MUST be
   refused with `net.offline` before any preview, and no program starts.
 - **FR-002**: Sending a preview made earlier MUST be refused with `net.offline` while Offline is stored; no program starts.
-- **FR-003**: The factory view's Claude Code arm and its route resolvers MUST refuse with `net.offline` while Offline is stored.
+- **FR-003**: A factory batch sent through Claude Code (from the Ask view or the Run page) MUST be refused with `net.offline` while
+  Offline is stored.
 - **FR-004**: Choosing Offline in the Models panel MUST end a running Claude Code send; it is recorded as cancelled, what arrived is
   kept, nothing is resent.
 - **FR-005**: The refusal text MUST say how to go online again (Models > Network mode: Local only or Approved remote).
 - **FR-006**: A window with no stored network mode MUST keep the old route.
-- **FR-007**: The mode MUST be read at every send start (prepare, Send, the factory arm and resolvers).
+- **FR-007**: The stored mode is looked at each time a send begins; reading the usage report is not changed by this feature.
 - **FR-009**: Picking a network mode entry in the Models panel MUST store it even when that entry is already shown (with
   nothing stored the panel shows Offline; picking Offline there stores Offline and Claude Code then refuses `net.offline`).
 - **FR-008**: Tests use the stand-in program only (never the real one), no key and no network; a planted fault (the mode not read)
@@ -103,7 +113,7 @@ chose.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: With Offline stored, 4 of 4 entry points (prepare, verb transport, Send of an earlier preview, factory arm) refuse
+- **SC-001**: With Offline stored, 4 of 4 ways to send (compose, an AI verb, Send of an earlier preview, a factory batch) refuse
   `net.offline` and the stand-in is started 0 times.
 - **SC-002**: A running send ends within 10 seconds of choosing Offline, recorded cancelled, 1 program start in total.
 - **SC-003**: With no stored mode, prepare succeeds (1 of 1).
@@ -116,5 +126,3 @@ chose.
 - Open point, MG-4110 network-mode-shown-as-it-works (lead, 2026-12-22): with nothing stored and Claude Code chosen the panel
   shows Offline although Claude Code still sends; what the panel shows then is MG-4110's. The send preview does not yet say
   that no network mode is chosen (it is not a one- or two-line change in the preview).
-- Order deviation: the code and test were committed (d0405f8a6c) before this spec, to use a running build window.
-- MG-4104 sits on top of MG-4071 on the same branch history; MG-4071's tip does not contain it.

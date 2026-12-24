@@ -45,6 +45,17 @@ that Offline stopped the run, with the results that arrived kept.
 - Q: Does the command line's critique with a model on this computer follow the studio's stored Offline? → A: Yes, as the studio
   does; any other stored mode, or none, leaves it as it is (FR-011, MG-589).
 
+### Session 2026-12-23 (reader ae11, decision 446 A3)
+
+- Q: How are the lead's layer-2 decisions said in the spec without files, functions, branches or commits? → A: Every request
+  that leaves this computer reads the live settings, the Claude batch and the Claude key check included; the key check is
+  stopped only by a stored Offline or settings that cannot be read; looking for a model on this computer may stay local only
+  (no song content, loopback only, no redirect) and opening the AI settings counts as the person's request to look (MG-589);
+  settings that cannot be read while a call runs stop it, and a stopped request whose body had already left is reported as
+  possibly charged and never resent. The Offline choice and the guide say that nothing leaves this computer and that a model on
+  this computer can still be found when you look for it. FR-009 is the reader's sentence. The file and commit details are in
+  plan.md.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Offline ends the song flow's running generation (Priority: P1)
@@ -218,33 +229,12 @@ unreadable; program starts and connections are counted.
 - **SC-012**: The two critique commands with Offline stored: exit 7 and 0 connections; with "Local only" or no stored mode they send as
   before (FR-011, 1 of 1 each).
 
-### Lead decisions of 23 December (layer 2)
-
-- Every request that leaves this computer carries the live settings source; the Claude batch route and the Claude key check
-  included. Each request site is listed with its source or a written reason, and governance.connection_sites fails for a
-  missing one (FR-009).
-- The key check keeps MG-587's request-scoped setting (only the official origin); only an explicitly stored Offline, or
-  settings that cannot be read, stop it.
-- Looking for a model on this computer (loopback detection, the Models panel's local check) may stay local-only: it sends no
-  song content, is refused for any address that is not loopback, and never follows a redirect. MG-589 makes opening the AI
-  settings the person's request to look (src/gui/ai_settings_page.cpp, `detectLocalModel()` on open), so that stays.
-- Settings that cannot be read while a call runs stop it (unknown is never allowed). A stopped request whose body had already
-  left is reported net.uncertain_delivery (possibly charged, never resent), naming the live refusal.
-- The Offline choice and the guide say: nothing leaves this computer; a model on this computer can still be found when you
-  look for it.
-- From MG-2335 (feat/r7-g010-privacy) this branch carries only 617a242b51, f61e12defd and 175093e9b0 (cherry-picked with -x as
-  022747a3a9, 147ee276f5, 9693115209). A later merge of feat/r7-g010-privacy brings the same changes again; expect no conflict
-  in netpolicy, llm, claude, claude_batch, localserver and provider_factory beyond identical lines.
-
-- **FR-009**: Every place that builds a provider request, and every place that builds a studio provider chain, MUST either set the live
-  settings source to a real value or carry a written reason in tests/governance/connection-sites.txt. A missing place, an empty
-  source and a listed place that no longer exists each fail governance.connection_sites. The model listing (src/qt/localserver.cpp)
-  passes its caller's source on; its one caller without a source, the check of a model on this computer, is named there with its
-  reason.
+- **FR-009**: Every place that makes a provider request or a studio provider MUST read the live settings or have a written
+  reason; a check fails for a missing place, an empty source and a listed place that no longer exists.
 
 ## Assumptions
 
 - The Models panel's change signal is the one MG-4071 and MG-4105 use.
 - The composer session in the window is the one the AI song flow generates through.
-- MG-2335's live source is in the branch as three cherry-picked commits (named above), so User Story 2 can be built on it.
+- MG-2335's live settings source is present, so User Story 2 can be built on it (the commits are named in plan.md).
 - A stopped Claude Code call cannot be proven free of charge, so it is always reported as possibly charged.

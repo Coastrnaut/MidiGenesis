@@ -2,14 +2,18 @@
 // for the available screen, a legend of exactly the marks drawn; no items: no choice; Not now changes nothing; Resume
 // runs the existing path only (an uncertain task stays uncertain, nothing starts again). Automated offscreen checks only.
 #include "mg_test_main.h"
+#include <QDockWidget>
 #include <QElapsedTimer>
 #include <QPushButton>
+#include <QTabWidget>
 #include <QTemporaryDir>
 #include <QtTest>
 
 #include <map>
 
 #include "../core_standalone/session_mode_fixture.h"
+#include "document.h"
+#include "mainwindow.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/session_controls.h"
 #include "midigenesis/workspace/service.h"
@@ -225,6 +229,66 @@ private slots:
         QVERIFY(d.notNowButton()->isDefault() && !d.resumeButton()->isDefault());
         QVERIFY(d.notNowButton()->focusPolicy() & Qt::TabFocus);
         QVERIFY(d.resumeButton()->focusPolicy() & Qt::TabFocus);
+    }
+    // The person's way (studio window, offscreen): the Create page's Run controls tab of the window, a started and paused
+    // session, the Resume button. The choice opens from the window's own source (studio_shell.cpp) with one thumbnail per
+    // resumable task of the saved session; Not now leaves every task as it was.
+    void studioWindowResumeShowsTheChoice() {
+        QTemporaryDir d;
+        MainWindow::Options o;
+        o.settingsFile = d.filePath("settings.ini");
+        o.journalPath = d.filePath("recovery.mgj");
+        o.libraryPath = d.filePath("library.sqlite");
+        o.extensionDir = d.filePath("extensions");
+        o.autosaveMs = 0;
+        o.audioDevice = false;
+        o.shell = QStringLiteral("studio2");
+        o.workspaceDir = d.filePath("resume.mgworkspace");
+        MainWindow w(o);
+        w.show();
+        w.document()->setComposition(mgtest::modeSong(), QStringLiteral("seed"));
+        QString why;
+        QVERIFY2(w.document()->flushAutosave(&why), qPrintable(why));
+        WorkspaceService& svc = *w.document()->workspaceService();
+        orch::SessionService sessions(svc.store());
+        const auto sid = mgtest::createModeSession(sessions, SessionMode::Guided, "main");
+        QVERIFY(sid.ok());
+        orch::GuidedMode g(svc, sessions);
+        QVERIFY(g.decidePlan(sid.value(), orch::DecisionChoice::Approve, orch::TaskActor::user(), "ok").ok());
+
+        auto* dock = w.findChild<QDockWidget*>("dockComposer");
+        QVERIFY(dock);
+        dock->show();
+        auto* tabs = dock->findChild<QTabWidget*>("composerTabs");
+        QVERIFY(tabs);
+        for (int i = 0; i < tabs->count(); ++i)
+            if (tabs->widget(i)->property("mgTab").toString() == QStringLiteral("run_controls")) tabs->setCurrentIndex(i);
+        QCoreApplication::processEvents();
+        auto* bar = w.findChild<SessionControlsBar*>("sessionControlsBar");
+        QVERIFY(bar && bar->lastState());
+        QCOMPARE(bar->lastState()->session.str(), sid.value().str());
+        const auto button = [&](const char* name) { return bar->findChild<QPushButton*>(QString::fromLatin1(name)); };
+        QVERIFY(button("sessionStart")->isEnabled());
+        button("sessionStart")->click();
+        QVERIFY2(button("sessionPause")->isEnabled(), qPrintable(bar->statusText()));
+        button("sessionPause")->click();
+        QVERIFY2(button("sessionResume")->isEnabled(), qPrintable(bar->statusText()));
+
+        int expected = 0;
+        for (const auto& t : sessions.load(sid.value()).value().tasks)
+            expected += (t.state == TaskState::Queued || t.state == TaskState::Ready || t.state == TaskState::WaitingApproval ||
+                         t.state == TaskState::Interrupted || t.state == TaskState::Uncertain) ? 1 : 0;
+        QVERIFY(expected > 0);
+        const auto before = snapshot(sessions, sid.value());
+        int shown = -1;
+        bar->setResumeChooser([&](ResumeChoiceDialog& c) {
+            shown = c.thumbnailCount();
+            return false;  // Not now
+        });
+        button("sessionResume")->click();
+        QCOMPARE(shown, expected);
+        QCOMPARE(bar->statusText(), QString("Nothing was resumed."));
+        QVERIFY(snapshot(sessions, sid.value()) == before);
     }
 };
 

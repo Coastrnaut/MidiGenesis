@@ -58,3 +58,10 @@ Batch P, integration tree `integ/w1-batch-p` (gated as fb5dd0b012); full logs in
   noStoredModeOldRoute and plantedModeNotRead; `MG_PLANT_4104_SHOWN_OFFLINE_NOT_STORED` (no `activated` connection) fails
   noStoredModeOldRoute. Control with no variable: Passed. The plants were taken back and `git diff` was empty before the
   final tip.
+
+## Notes moved from spec.md (reader ae11, 2026-12-23)
+
+- Order deviation: the code and test were committed (d0405f8a6c) before the spec, to use a running build window.
+- MG-4104 sits on top of MG-4071 on the same branch history; MG-4071's tip does not contain it.
+- The one check (`offlineRefusal`, src/qt/cli_studio_route.cpp) is asked at prepare, Send, the factory arm and both route
+  resolvers (FR-003, FR-007).
