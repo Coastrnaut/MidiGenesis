@@ -1,131 +1,123 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: The song factory stops at its usage limit before the next paid song, and says so
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `spec/t1-parts` (part F, MG-4573)
 
-**Created**: [DATE]
+**Created**: 2026-12-24
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-4573 (Music, T1 money; decision 446, dialogue B): "Song factory stops at its usage limit before the next paid song and says so." Music's round 3
+wording: "start no song the remaining usage can't finish". Ledger AC-1: at the limit no further paid song starts and the reason is said [planted].
+
+**The gap in this version** (read in the code at e38055a034, not reproduced):
+
+- Before each send, the factory checks the usage figures (`src/ai/factory/factory_run.cpp:1052-1072`, `checkUsage` :135-165). It stops only when the weekly figure is
+  already at 100% (:159, `kCliWeeklyStopPercent`, `include/midigenesis/ai/cli_send_guard.h:25`) or the five-hour figure is already at the arm's pause limit (:161,
+  `Arm::pauseLimit`, default 95).
+- A song started at 94% five-hour or 99% weekly is sent, although one song of the arm has used several points before. That song can pass the limit and be cut by
+  Claude Code's own limit: it is paid for and left unfinished.
+- The settled records hold what each song used: `budget.usage_before` (:1074-1077) and `budget.usage_after` (:1464-1484). No check reads them before the next song.
+- When the stop does come, the message says the figure ("five-hour usage is at or above the pause limit", :938, :162), not which song would have been next.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - No song starts that the usage left cannot finish (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+**Why this priority**: a song cut by the limit is paid for and lost; this is T1 money.
 
-### User Story 1 - [Brief Title] (Priority: P1)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: a fake Claude Code route (the factory's mock program) with a scripted usage reader: after two songs that each used 4 points, the reader says 93%
+five-hour; the limit is 95. The third song is not started; the run pauses and names the reason.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** settled songs in this run folder and a reading where the usage left under the limit is smaller than one song's use, **When** the next send would start,
+   **Then** nothing is sent, the run pauses (five-hour) or stops (weekly), and the message names the figure, the limit, the estimate per song and the next cell.
+2. **Given** usage left for at least one song, **Then** the song is sent as today.
+3. **Given** `--wait-for-reset`, **Then** the run waits for the reset as today (MG-3910) and starts the next song after it, without a resend of anything.
 
----
+### User Story 2 - The person reads why (Priority: P1)
 
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the same run: `factory run` prints the line, `factory status` and the Run page show it, and `events.jsonl` has one `usage_headroom` event.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the stop of story 1, **Then** the command output, the status and the studio Run page say: "five-hour usage 93% + about 4 points for one song would pass
+   the limit 95%; cell 3 was not started; nothing was sent".
+2. **Given** a run with no settled song yet, **Then** the first song uses the arm's planned per-song estimate when the plan names one, else no estimate (the check is
+   the figure as today) and the message says "no estimate yet".
 
----
+### User paths (B13.6)
 
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+```
+PATH      command: midigenesis_ws factory run --arm ARM.json --pool POOL.json --run DIR --auto-usage --jobs 1 (mock Claude Code program)
+INPUT     2 settled cells of 4 points each in DIR; scripted reading 93% five-hour, pause limit 95
+SEES      exit 3 (paused); stdout line "five-hour usage 93% + about 4 points ... cell 3 was not started; nothing was sent"
+STORED    events.jsonl one usage_headroom event; status.tsv cell 3 pending; no attempt-1 folder for cell 3
+KILL      kill after the pause line, run the same PATH again: still 0 sends for cell 3, the same line
+NOT       reading 85% with the same records: cell 3 is sent (1 send), as today
+TEST      cli.factory_usage_headroom (new), gate tier (product guards), runs the midigenesis_ws binary
+```
+```
+PATH      window: studio Factory panel > Run page > Run (offscreen), same folder and reader
+INPUT     as above
+SEES      Run page status text names the figure, the limit, the estimate and cell 3
+STORED    as above
+KILL      close the window after the pause, reopen the folder: the same text, nothing sent
+NOT       reading 85%: the page shows cell 3 running
+TEST      gui.factory_run_page_usage_headroom (new), gate tier, drives the Run page action offscreen (MG-4572 runner when it lands)
+```
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A settled song with no usage_after (unsettled receipt): it gives no estimate; it is not counted as 0.
+- A song that used 0 points or less (a reset between before and after): left out of the estimate.
+- Several jobs: the estimate counts every send already started and not settled at its estimate, so two going songs reserve two estimates.
+- Weekly figure not reported: only the five-hour figure is checked, as MG-3910/3770.
+- The typed-in reading (`factory usage`): the same check.
+- A rerun of one cell (`factory rerun --cell N`): the same check.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: Before each paid send of a run on a subscription route, the factory MUST refuse to start a song when the current figure plus the per-song estimate times
+  (1 + the number of started, unsettled sends) reaches the limit (five-hour: the arm's pause limit; weekly: 100%).
+- **FR-002**: The per-song estimate MUST be the largest settled use (usage_after minus usage_before, per window) among this run folder's songs of this arm, or, before any
+  is settled, the arm's planned estimate if the plan names one; with neither, FR-001 is the figure check of today.
+- **FR-003**: The refusal MUST pause the run for the five-hour window and stop it for the weekly window, with the codes `factory.usage_headroom_five_hour` and
+  `factory.usage_headroom_weekly`; with `--wait-for-reset` it waits for the reset as MG-3910.
+- **FR-004**: The message MUST name the figure, the limit, the estimate, the next cell and "nothing was sent", in the command output, `factory status`, the studio Run
+  page and one `usage_headroom` event.
+- **FR-005**: Nothing that was refused is sent later by itself except after the wait of FR-003; no uncertain send is resent; no route or key switch.
+- **FR-006**: A run with readings below the limits by more than the estimate MUST behave byte for byte as today (records, events, sends).
+- **FR-007**: The factory guide MUST say that a song starts only when the usage left can finish it, and how the estimate is made.
 
-*Example of marking unclear requirements:*
+### Tests and planted faults
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
+| Req | Test (where it runs) | Planted fault |
+|-----|------|------|
+| FR-001, FR-002 | `cli.factory_usage_headroom` (new), gate, binary with the mock program | the figure-only check of today (cell 3 sent at 93%) |
+| FR-002 | `core.factory_usage_estimate` (new), gate: unsettled and 0-point songs left out | an unsettled song counted as 0 |
+| FR-003 | `cli.factory_usage_headroom` with `--wait-for-reset` and a fake reset poll | the run sends at once after the pause |
+| FR-004 | `gui.factory_run_page_usage_headroom` (new), gate, offscreen | the page shows only "paused" |
+| FR-005 | kill and rerun in `cli.factory_usage_headroom`: 0 sends for the refused cell | an automatic resend |
+| FR-006 | `cli.factory_usage_headroom` NOT case; the existing factory suite unchanged | records changed below the limit |
+| FR-007 | `docs.factory_usage_headroom_text` (new), CI docs | page unchanged |
 
-### Key Entities *(include if feature involves data)*
+### Key Entities
 
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Per-song estimate**: points of one window that one song of this arm used, from the run's settled receipts.
+- **Headroom refusal**: the event, code and message of FR-003/FR-004.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: In the planted run, 0 sends for cell 3 at 93% with a 4-point estimate and a 95% limit (test `cli.factory_usage_headroom`).
+- **SC-002**: With 85%, exactly 1 send for cell 3 (same test, NOT case).
+- **SC-003**: The person reads the figure, the limit, the estimate and the cell in 3 of 3 places (output, status, Run page).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The limits stay as the owner set them: weekly 100% (decision 341), five-hour the arm's pause limit (1..95).
+- MG-4047 (stop at every limit a reply names, pending) is beside this feature in part F; this feature does not change its codes.
+- Same place, other ids: MG-4562 and MG-4574 (part F, same file), MG-4462 (usage hold), MG-3910 (wait for reset), MG-3929 (shared readings), MG-4563 (Run page).
+- Promise texts for converge (A8): the guide sentence of FR-007, named with `docs.factory_usage_headroom_text`.
