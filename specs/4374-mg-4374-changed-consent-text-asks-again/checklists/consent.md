@@ -27,7 +27,7 @@ the specification judges them.
 ## Acceptance Criteria Quality
 
 - [x] CHK009 Can each criterion be counted with a stand-in program? [Measurability, Spec §SC-001..003, §FR-011] (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
-- [ ] CHK010 Does each requirement have a scenario, a criterion or a named document? [Measurability, Spec §FR-001..012] -> wrong, reader QQ at 0d91772b89 (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-qq-verdicts.md): FR-008 and FR-011 had no scenario, criterion or named document; SC-004 added in QQ's words; open for a second look
+- [x] CHK010 Does each requirement have a scenario, a criterion or a named document? [Measurability, Spec §FR-001..012] -> wrong, reader QQ at 0d91772b89 (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-qq-verdicts.md): FR-008 and FR-011 had no scenario, criterion or named document; SC-004 added in QQ's words; open for a second look -> second look right, reader VV (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-vv-verdicts.tsv): SC-004 covers FR-008 and FR-011; FR-009/FR-012 the guide, FR-010 research.md, FR-007 the edge cases and the contract table
 
 ## Scenario and Edge Case Coverage
 
