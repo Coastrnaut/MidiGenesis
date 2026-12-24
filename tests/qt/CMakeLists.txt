@@ -159,6 +159,10 @@ if(MIDIGENESIS_BUILD_QT)
     # writer for the independent Python sqlite3 oracle (governance.workspace_sqlite_oracle).
     mg_add_qtest(mg_qt_tests test_workspace_sqlite workspace_qt/test_workspace_sqlite.cpp)
     target_link_libraries(test_workspace_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-2436 (R8-163 AC-1, residual after MG-323): Unicode titles byte-identical through a schema-4 downgrade, the upgrade on
+    # open and a second reopen; a planted lossy copy is rejected by the same comparison.
+    mg_add_backlog_qtest(backlog.r8_163.ac01_unicode_title_after_migration sqlite_unicode_migration_check qt/sqlite_unicode_migration_check.cpp)
+    target_link_libraries(sqlite_unicode_migration_check PRIVATE mg_workspace_qt Qt6::Sql)
     # MG-359: orchestration sessions on a real SQLite file across close/reopen and crash recovery (no provider calls).
     mg_add_qtest(mg_qt_tests test_session_sqlite workspace_qt/test_session_sqlite.cpp)
     target_link_libraries(test_session_sqlite PRIVATE mg_workspace_qt)
