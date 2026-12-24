@@ -38,8 +38,8 @@ Build target: `mg_evidence` only. Spec ahead: a later build agent implements; no
 
 ## Phase 5: Polish
 
-- [ ] T013 Build `--target mg_evidence` through the build token, run the targeted regex above through the test token; run the interface-index check in check mode (expect 0 defects: no mg_evidence commands or `mg.evidence.*` schemas are indexed) and `mg_repo_check test-honesty` (expect OK); run `mg_repo_check cmake-script-policy` (expect OK)
-- [ ] T014 Run `/speckit-converge`, tick finished tasks, update RESUME.md, commit
+- [X] T013 (2026-12-24: built mg_evidence, cap_0064 Passed; interface_index flags only mg.spend_tariff/1 (MG-1336), none for cap_prefix; cmake_script_policy Passed; honesty defects are unbuilt programs only, none for this test) Build `--target mg_evidence` through the build token, run the targeted regex above through the test token; run the interface-index check in check mode (expect 0 defects: no mg_evidence commands or `mg.evidence.*` schemas are indexed) and `mg_repo_check test-honesty` (expect OK); run `mg_repo_check cmake-script-policy` (expect OK)
+- [X] T014 (2026-12-24: speckit-converge run, converged, converge.md; no RESUME.md exists) Run `/speckit-converge`, tick finished tasks, update RESUME.md, commit
 
 ## Dependencies
 
