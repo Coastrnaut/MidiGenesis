@@ -159,7 +159,11 @@ int ac03() {
     const auto rep = searchMotifAllVoices(c, motifOf(c)).value();
     std::vector<const MotifSearchHit*> restated;
     for (const auto& h : rep.hits)
-        if (h.trackIndex == 1 && h.occurrence.type == "exact") restated.push_back(&h);
+        if (h.trackIndex == 1 && (h.occurrence.type == "exact" || h.occurrence.type == "reharmonised")) restated.push_back(&h);  // bar 9 has IV
+    if (restated.size() != 2)
+        for (const auto& h : rep.hits)
+            std::printf("hit: track %d voice %s type %s bar %d..%d ticks %lld..%lld\n", h.trackIndex, h.voice.c_str(), h.occurrence.type.c_str(),
+                        h.occurrence.bar, h.occurrence.barLast, static_cast<long long>(h.occurrence.startTick), static_cast<long long>(h.occurrence.endTick));
     CL_CHECK(restated.size() == 2);
     // Bars [3,4) and [9,10) (0-based, half-open; the occurrence counts bars from 1), the inner voice, the tick ranges.
     CL_CHECK(restated[0]->occurrence.bar - 1 == 3 && restated[0]->occurrence.barLast == 4);

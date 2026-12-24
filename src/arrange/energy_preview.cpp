@@ -47,10 +47,15 @@ std::string listOf(const std::vector<std::string>& v) {
 
 Result<std::vector<SectionPreviewRow>> sectionEnergyPreview(const Composition& song) {
     using R = Result<std::vector<SectionPreviewRow>>;
-    std::vector<SectionPreviewRow> rows;
-    if (song.sections.empty()) return R(std::move(rows));
+    if (song.sections.empty()) return R(std::vector<SectionPreviewRow>{});
     auto curve = buildEnergyCurve(song);
     if (!curve) return R(curve.error());
+    return R(sectionEnergyPreview(song, curve.value()));
+}
+
+std::vector<SectionPreviewRow> sectionEnergyPreview(const Composition& song, const EnergyCurve& curve) {
+    std::vector<SectionPreviewRow> rows;
+    if (song.sections.empty()) return rows;
     const auto parts = analysis::partTrajectories(song);
     for (std::size_t si = 0; si < song.sections.size(); ++si) {
         const auto& s = song.sections[si];
@@ -60,7 +65,7 @@ Result<std::vector<SectionPreviewRow>> sectionEnergyPreview(const Composition& s
         row.startBar = s.startBar;
         row.bars = s.bars;
         row.target = s.energy;
-        for (const auto& e : curve->sections)
+        for (const auto& e : curve.sections)
             if (e.index == si) {
                 row.target = e.target;
                 row.measured = e.measuredMean;
@@ -114,7 +119,7 @@ Result<std::vector<SectionPreviewRow>> sectionEnergyPreview(const Composition& s
         }
         rows.push_back(std::move(row));
     }
-    return R(std::move(rows));
+    return rows;
 }
 
 std::string sectionEnergyPreviewText(const std::vector<SectionPreviewRow>& rows) {

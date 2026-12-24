@@ -118,11 +118,17 @@ int layers() {
         for (int b = 0; b < 200; ++b) tr.controls.push_back({b * kBar, ControlType::ControlChange, 11, (b * 7) % 128});
         big.tracks.push_back(tr);
     }
+    // SC-003: the preview's own work beside the curve the panel already holds (the MG-441 curve is timed apart).
+    const auto t1 = std::chrono::steady_clock::now();
+    const auto bigCurve = buildEnergyCurve(big);
+    const auto curveMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t1).count();
+    EP_CHECK(bigCurve.ok());
     const auto t0 = std::chrono::steady_clock::now();
-    const auto bigRows = sectionEnergyPreview(big);
+    const auto bigRows = sectionEnergyPreview(big, bigCurve.value());
     const auto ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-    EP_CHECK(bigRows.ok() && bigRows->size() == 25);
-    std::printf("energy_preview_check: 200 bars x 16 tracks in %.1f ms\n", ms);
+    EP_CHECK(bigRows.size() == 25);
+    EP_CHECK(sectionEnergyPreviewText(bigRows) == sectionEnergyPreviewText(sectionEnergyPreview(big).value()));
+    std::printf("energy_preview_check: 200 bars x 16 tracks: preview %.1f ms beside the energy curve's %.1f ms\n", ms, curveMs);
     EP_CHECK(ms < 100.0);
     return 0;
 }

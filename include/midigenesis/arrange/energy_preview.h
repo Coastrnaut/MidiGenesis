@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/arrange/energy_curve.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
 
@@ -36,6 +37,9 @@ struct SectionPreviewRow {
 
 // Errors pass through from buildEnergyCurve. No declared sections: an empty list.
 Result<std::vector<SectionPreviewRow>> sectionEnergyPreview(const Composition& song);
+// The same from the curve the energy panel already holds (buildEnergyCurve of this song), so the preview adds only its
+// own work to the curve's.
+std::vector<SectionPreviewRow> sectionEnergyPreview(const Composition& song, const EnergyCurve& curve);
 // One line per section, then indented lists; "no change" for an empty list; "no declared sections" without rows.
 std::string sectionEnergyPreviewText(const std::vector<SectionPreviewRow>& rows);
 
