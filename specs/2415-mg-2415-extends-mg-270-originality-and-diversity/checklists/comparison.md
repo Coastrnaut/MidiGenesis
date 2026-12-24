@@ -26,7 +26,7 @@
 
 ## Acceptance Criteria Quality
 
-- [x] CHK008 Are the expected values and the tolerance stated for the fixture? [Measurability, Spec §US1, §SC-001] (met: US1 test and scenario 1: values to 1e-12)
+- [ ] CHK008 Are the expected values and the tolerance stated for the fixture? [Measurability, Spec §US1, §SC-001] (met: US1 test and scenario 1: values to 1e-12) (reader acac, 2026-12-23: wrong, the values are not stated; SC-001 now names their hand computation in research.md, which is still to be written; open for the next reader)
 - [x] CHK009 Is the planted reversal defined so the test fails on MG-270 at its passed state? [Measurability, Spec §SC-002] (met: SC-002 and scenario 3: the reverted report lacks the figures, so the test fails)
 
 ## Scenario and Edge Case Coverage

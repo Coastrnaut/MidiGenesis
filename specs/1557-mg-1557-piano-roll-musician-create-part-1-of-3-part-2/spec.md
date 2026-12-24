@@ -19,6 +19,7 @@
 - Q: What is "the same pitch sequence"? → A: The pitches of all notes in start order (ties broken by pitch), per track, equal for both seeds. Timing, length and velocity are ignored.
 - Q: Should the note say "rhythm only"? → A: No: "seed leaves the pitches unchanged", which stays true when a seed changes velocities or lengths instead of starts.
 - Q: How does it combine with a declared policy? → A: As the existing notes do: a declared seed-independent engine keeps its declared note; a declared seed-limited engine gets the measured text followed by "; declared seed-limited: <reason>"; an engine that refuses the fixture keeps "seed effect unknown".
+- Q: How is US1 AS4 decided when no built-in engine changes only rhythm? → A: (reader acac, seed-note.md CHK010, requirements.md #13) the check prints which built-in engines are rhythm-only; if none is, the command-line check shows the existing note unchanged and the new text is proved at the function; the spec then claims no command-line output of the new text.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -33,7 +34,7 @@ A musician who asks an engine for another seed to get a new melody is told, in t
 1. **Given** a planted lead engine whose seed shifts note starts and keeps every pitch, **When** its seed note is made, **Then** it reads "seed leaves the pitches unchanged (measured: ...)".
 2. **Given** a built-in pitched engine whose seeds change pitches, **Then** its seed note stays empty as today.
 3. **Given** a built-in engine that today gets "seed-independent (measured ...)", **Then** its note is unchanged.
-4. **Given** the command-line description of an engine that changes only rhythm, **Then** it prints `seed_note=seed leaves the pitches unchanged (...)`.
+4. **Given** the command-line description of an engine that changes only rhythm, **Then** it prints `seed_note=seed leaves the pitches unchanged (...)`. If no built-in engine is rhythm-only, the command-line check shows the existing note unchanged and the new text is proved at the function; the spec claims no command-line output of the new text.
 5. **Given** a planted copy of the measurement that compares whole notes (today's), **Then** scenario 1 fails.
 
 ### Edge Cases

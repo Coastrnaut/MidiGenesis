@@ -12,6 +12,12 @@
   {
    "actual": "note-on without note-off",
    "code": "note.hanging",
+   "durations": {
+    "arrangement_beats": 8.0,
+    "imported_beats": 6.0,
+    "pedal_sustained_beats": 0.0,
+    "repaired_beats": 1.0
+   },
    "evidence": "notes",
    "location": {
     "end_tick": 3840,

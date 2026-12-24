@@ -6,6 +6,7 @@
 #include <utility>
 #include <set>
 
+#include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/arrange/region_locks.h"
 #include "midigenesis/arrange/track_ops.h"
 #include "midigenesis/core/region_locks.h"
@@ -360,6 +361,7 @@ void hangingNotes(const Composition& c, const midi::ImportReport* report, std::v
         f.requested = "every note-on closed by a note-off";
         f.evidence = "metadata";
         f.extra["reason"] = Json("no_import_report");
+        f.extra["durations"] = Json(JsonObject{{"arrangement_beats", Json(analysis::beatsBetween(c, 0, c.endTick()))}});  // MG-3378
         out.push_back(std::move(f));
         return;
     }
@@ -406,6 +408,7 @@ void hangingNotes(const Composition& c, const midi::ImportReport* report, std::v
             f.evidence = "metadata";
             f.extra["smf_track"] = Json(w.track);
             nameSource(f);
+            f.extra["durations"] = Json(JsonObject{{"arrangement_beats", Json(analysis::beatsBetween(c, 0, c.endTick()))}});  // MG-3378
             found.push_back(std::move(f));
             continue;
         }
@@ -433,6 +436,11 @@ void hangingNotes(const Composition& c, const midi::ImportReport* report, std::v
                                             {"end_tick", Json(static_cast<std::int64_t>(proposed))},
                                             {"rule", Json(rule)},
                                             {"text", Json(text)}});
+        // MG-3378: the imported, the repaired, the pedal-sustained (from the proposed end) and the arrangement length apart.
+        f.extra["durations"] = Json(JsonObject{{"imported_beats", Json(analysis::beatsBetween(c, hit->start, hit->end()))},
+                                               {"repaired_beats", Json(analysis::beatsBetween(c, hit->start, proposed))},
+                                               {"pedal_sustained_beats", Json(analysis::pedalSustainedBeatsFrom(c, t, proposed))},
+                                               {"arrangement_beats", Json(analysis::beatsBetween(c, 0, c.endTick()))}});
         found.push_back(std::move(f));
     }
     std::stable_sort(found.begin(), found.end(), [](const Finding& a, const Finding& b) {

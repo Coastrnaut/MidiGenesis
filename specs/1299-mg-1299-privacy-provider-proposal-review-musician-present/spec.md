@@ -11,9 +11,8 @@ under owner decisions 311 and 323. Acceptance: "Script length stop with 8128 rea
 check reason and Retry, then zero sends until click and one after. Plant delayed automatic retry." Test name from the
 ledger source CAP-0013: `backlog.cap_0013.ac01_length_stop_retry_on_click`.
 
-**Shared with**: MG-1297 (same "proposal review" area; it adds `reviseFailedRevision` to the MG-505 revision request
-module this feature also extends: different function, same file) and MG-1298 (same area; prompt history only, no shared
-file). It builds on MG-1293's length-stop message (reasoning share stated only when the provider reported it).
+**Shared with**: MG-1297 (a failed request can be revised) and MG-1298 (prompt history); which files they share stands in
+plan.md. It builds on MG-1293's length-stop message (reasoning share stated only when the provider reported it).
 
 ## Clarifications
 
@@ -42,6 +41,10 @@ message says, when the provider reported it, how many of the output tokens were 
 then shows only "The request failed (response.truncated)", the failure message is not kept, and there is no way to send
 the request again: the musician has to type a new one. Sending again must stay the musician's explicit choice: the
 answer was charged, so a quiet automatic resend would spend money twice.
+
+### Session 2026-12-23
+
+- Q: How does the spec name the features it shares an area with? → A: Shared with: MG-1297 (a failed request can be revised) and MG-1298 (prompt history); which files they share stands in plan.md (reader ae11, 2026-12-23).
 
 ## User Scenarios & Testing *(mandatory)*
 

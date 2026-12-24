@@ -5,6 +5,7 @@
 // (hit | clear) goes in result.outcome with exit 0. Offline, read-only, writes nothing; files are named by last path
 // component and sha256 only. Contract: specs/669-mg-669-originality-screen-as-a-product-command/contracts/screen.md.
 // Qt-free.
+#include <algorithm>
 #include <charconv>
 #include <filesystem>
 #include <set>
@@ -144,6 +145,18 @@ Result<Json> cmdScreen(Invocation& inv) {
     }
     options.recordReferenceSet = inv.params["record_reference_set"].asBool(false);  // MG-2417
     if (inv.params["tracks"].isString()) options.tracks = commaList(inv.params["tracks"].asString());  // MG-2304
+    if (inv.params["bars"].isString()) {  // MG-2634: FIRST-LAST, 1-based and inclusive
+        const std::string b = inv.params["bars"].asString();
+        const auto dash = b.find('-');
+        const auto digits = [](const std::string& s) { return !s.empty() && s.size() <= 6 && std::all_of(s.begin(), s.end(), [](char ch) { return ch >= '0' && ch <= '9'; }); };
+        const std::string first = dash == std::string::npos ? "" : b.substr(0, dash), last = dash == std::string::npos ? "" : b.substr(dash + 1);
+        if (!digits(first) || !digits(last) || std::stoi(first) < 1 || std::stoi(last) < std::stoi(first))
+            return Result<Json>::fail("studio.usage.bars", "--bars must be FIRST-LAST, 1-based, with the first bar not after the last (for example 9-12)");
+        options.firstBar = std::stoi(first);
+        options.lastBar = std::stoi(last);
+    }
+    options.uncertainty = inv.params["uncertainty"].asBool(false);  // MG-2634
+    options.compareDetectors = inv.params["compare_detectors"].asBool(false);  // MG-2634
     if (inv.params["features"].isString())
         for (const auto& name : commaList(inv.params["features"].asString())) {
             const auto f = analysis::simReprFromName(name);
@@ -189,7 +202,10 @@ CatalogInfo screenCatalog() {
                  "description": "top (default: the top-line screen), all_voice (also interval and contour over every voice line) or combined (all tracks read together; a hit needs a passage of the stated minimum span)"},
         "tracks": {"type": "string", "maxLength": 4224, "description": "MG-2304: screen only these song tracks, comma-separated (exact names, 1..32, unique); the references stay whole"},
         "features": {"type": "string", "maxLength": 64, "description": "MG-2304, all_voice only: the representations to compare, comma-separated: interval, contour, onset (unique)"},
-        "record_reference_set": {"type": "boolean", "description": "MG-2417: add reference_set: the sources sorted by label with provenance and version, one sha256 digest over them, the threshold and its status"}}})js");
+        "record_reference_set": {"type": "boolean", "description": "MG-2417: add reference_set: the sources sorted by label with provenance and version, one sha256 digest over them, the threshold and its status"},
+        "bars": {"type": "string", "minLength": 1, "maxLength": 16, "description": "MG-2634: screen only the notes that start in bars FIRST-LAST (1-based, inclusive), with --tracks if given; the report names the scope"},
+        "uncertainty": {"type": "boolean", "description": "MG-2634: add the 95% Wilson interval (rate, low, high, level, rule) to every published error rate"},
+        "compare_detectors": {"type": "boolean", "description": "MG-2634: add detector_comparison: per reference, every subsystem's own verdict (match, no_match, unknown, not_applicable) and whether they conflict"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "kind", "statement", "disclaimer", "detector", "threshold",
         "outcome", "max_overlap", "song_lines", "sources", "matches", "inputs", "mode", "weighting", "run_rule"], "properties": {
         "alerts": {"type": "object", "description": "with --alerts (MG-3348): schema mg.screen.alerts/1, stage, reference_set {count, sources [{label, provenance}]}, threshold {value, status}, statement, count, alerts [{source, song_passage, reference_passage, passage_reason, features, reference_set, threshold, stage, text}]"},
@@ -217,6 +233,8 @@ CatalogInfo screenCatalog() {
         "matches": {"type": "array", "items": {"type": "object", "description": "source, provenance, reference_track, track, overlap, hit, weighted_overlap (with a background), classification (with a background, MG-3383): {label common_pattern, near_copy or no_hit, common_share, sources [{label, sequences}], sources_dropped, rule}; it changes no hit"}},
         "inputs": {"type": "object", "description": "references: {file, sha256}"},
         "restricted_to": {"type": "object", "description": "MG-2304, only with --tracks or --features: tracks [names as given], features [names as given]"},
+        "detector_comparison": {"type": "object", "description": "MG-2634, only with --compare-detectors: statement, entries [{source, verdicts [{subsystem, detector, version, score, verdict, rule, reason}], conflict, match_side, no_match_side}]"},
+        "scope": {"type": "object", "description": "MG-2634, only with --bars: tracks [names as given, empty = all], bars [first, last], reason when no screened note starts in them (outcome not_screened)"},
         "reference_set": {"type": "object", "description": "MG-2417, only with --record-reference-set: count, sources [{label, provenance, version}] sorted by label, digest sha256:<hex>, threshold, threshold_status"}}})js");
     c.outcomes = {"hit", "clear"};
     c.sideEffect = "read";  // reads the song and the reference files; writes nothing
@@ -235,7 +253,7 @@ Result<std::vector<analysis::ScreenSource>> loadScreenReferences(const std::stri
 }
 
 void addScreenCommand(Registry& r) {
-    CommandRow row{"screen", "near-literal originality screen against labelled reference sources (--references FILE [--threshold X] [--mode top|all_voice|combined] --score FILE)",
+    CommandRow row{"screen", "near-literal originality screen against labelled reference sources, not a judgement of overlap risk or merit (--references FILE [--threshold X] [--mode top|all_voice|combined] [--tracks NAMES] [--bars FIRST-LAST] [--uncertainty] [--compare-detectors] --score FILE)",
                    nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdScreen};
     row.catalog = screenCatalog();
     r.add(std::move(row));

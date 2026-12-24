@@ -49,3 +49,9 @@ T001 first; then the stories in order, because they share integrity.cpp; T008 ->
 - [X] T013 [US2] Check in mode `sha256sums`: a file listed twice and an empty list (FR-011).
 - [X] T014 Build FR-007, FR-010 and FR-011 in `tools/evidence/kit/records/bundle_parts.cpp`, `integrity.cpp`, `record.h`, `record.cpp` and `tools/evidence/zipstore.cpp`.
 - [X] T015 (2026-12-24: evidence.kit_records_* 3 of 3 Passed with the new cases, testB) Run the tests `evidence.kit_records_*` again with the new cases. Run deferred to the final test run.
+
+## Phase 8: Convergence
+
+- [ ] T016 Bring evidence.kit_records_sealed_names into the gate (drop `full` or add a gate-scoped case) per FR-007, FR-010 and SC-003 (partial)
+- [ ] T017 Bring evidence.kit_records_bundle_parts into the gate per FR-001, FR-004..FR-006 and SC-002 (partial)
+- [ ] T018 Bring evidence.kit_records_sha256sums into the gate per FR-002, FR-003, FR-011 and SC-001 (partial)

@@ -62,3 +62,7 @@ T001 → T002 → T003 → T004 → T005 → T006 → T007 (one test file; no [P
 ## Implementation strategy
 
 MVP is both stories (the overlap refusal bounds the acceptance). GUI split follows.
+
+## Phase 6: Convergence
+
+- [ ] T008 Reach revertVersion (include/midigenesis/pianoroll/version_revert.h:36) from a product entry point (the studio history view "Revert this version" of MG-1640-gui, or a studio CLI command) with a registered tier_gate test through that entry point, or record the feature as core-only until MG-1640-gui and keep it unrecorded, per FR-001..FR-006 and SC-001..SC-004 (missing)

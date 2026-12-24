@@ -23,6 +23,10 @@ Autonomous run: each answer is a documented, reversible default chosen by the ag
 - Q: What about a strategy whose seed policy says the seed has no or limited effect by design? → A: The seed line records the policy; for an `independent` strategy the seed line is "by design" and is left out of the verdict, so such a strategy is flat only when its settings change nothing; `limited` and `open` seeds count as usual.
 - Q: Which values are "low" and "high" for a setting? → A: The declared minimum and maximum (whole numbers for whole-number settings); an opt-in setting is tried off (its default) and on at its maximum.
 
+### Session 2026-12-23
+
+- Q: When is the strategy verdict flat, given single-value and by-design lines and failures? → A: (reader acac, requirements.md #6) as FR-004 says: single-value and by-design lines are not counted, and a failed line with no change gives unknown; US1 AS1 now refers to FR-004.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One strategy's response (Priority: P1)
@@ -40,7 +44,7 @@ and names that setting "changed".
 
 **Acceptance Scenarios**:
 
-1. **Given** a strategy and the response request, **Then** every declared setting has one line (low, default, high, changed or unchanged), the seed line says changed or unchanged, and the strategy verdict is flat exactly when every line is unchanged.
+1. **Given** a strategy and the response request, **Then** every declared setting has one line (low, default, high, changed or unchanged), the seed line says changed or unchanged, and the strategy verdict follows FR-004 (single-value and by-design lines are not counted; a failed line with no change gives unknown).
 2. **Given** a planted report that calls a responsive strategy flat, or a flat one responsive, or drops a setting line, **Then** the test rejects it.
 3. **Given** a preview without the request, **Then** its output is byte-identical to today's.
 
@@ -65,6 +69,7 @@ line per strategy with its verdict and the settings that changed the notes.
 - A strategy with no settings: only the seed line decides the verdict.
 - A setting whose low and high equal its default: reported "single value", not counted as unchanged evidence; a strategy whose only evidence is single values and an unchanged seed is still flat.
 - A strategy that fails to run at some value: that line says "failed" with the error code; the verdict is `unknown` when any line failed and no line changed.
+- A strategy whose default run fails on the fixture (for example an `expect.infeasible` phrase plan): the report holds one line "default", failed with the error code, and the verdict `unknown`; the role list keeps the strategy (FR-005, one line each) instead of refusing the whole list. An unknown or disabled id is still refused.
 - Settings typed with the request are refused (the sweep always starts from the defaults), as are the options that write files (MIDI, manifest).
 
 ## Requirements *(mandatory)*

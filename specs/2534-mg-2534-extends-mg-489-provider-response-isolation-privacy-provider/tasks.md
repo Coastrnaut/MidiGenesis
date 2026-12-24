@@ -71,3 +71,9 @@ sequential edits of one file.
 MVP is US1 + US2 (AC-2, AC-3, AC-4). US3 adds AC-1, US4 AC-5, US5 AC-6. Splits: the studio window display of the
 correction offer (src/gui) needs a new id in the studio window slot; if the estimate exceeds 3 h, US3 (T011..T014)
 moves to its own id.
+
+## Phase 9: Convergence
+
+- [ ] T021 Wire correctionOfferFor into the studio's quarantined-result display and route the person's "ask again" through askAgainRequest into the ordinary role request path (consent, budget, outbound content shown, recorded before send), per FR-008/FR-009/SC-004 (missing)
+- [ ] T022 Register the per-adapter redirect test (Messages, batch, models/connect, local server, local detect each fail with `net.redirect`, one request seen) in the gate, or bind the split id named in plan.md, per FR-003/SC-003 (missing)
+- [ ] T023 Record the T006 outcome ("no change needed" or the fix) and the T020 run results in plan.md, per FR-005 (partial)

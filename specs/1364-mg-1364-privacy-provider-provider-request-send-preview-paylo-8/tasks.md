@@ -62,3 +62,10 @@ T003, T007 and T010 are in different files.
 ## Strategy
 
 MVP: US1 (MG-1364a). 15 tasks: US1 4, US2 3, US3 4, shared 4.
+
+## Phase 7: Convergence
+
+- [ ] T016 Create the per-role payload declaration and `auditPayload`, and refuse `privacy.payload_undeclared` in PrivacyFilteredProvider::send (src/ai/consent/privacy.cpp:440) before the inner send, per FR-002/SC-002 (missing)
+- [ ] T017 Register backlog.cap_0078.ac02_check_provider_payload_against_paylo with a planted undeclared field that must be caught, per FR-002/SC-002 (missing)
+- [ ] T018 Add the `loopback` mode to tests/ai/privacy/payload_guard_check.cpp (scan src/ for listen( on a non-loopback address, planted fixture flagged) and register it, per FR-003 (partial)
+- [ ] T019 Give the person a way to resend an uncertain call through ApiVerbRoute::resend from the studio (or CLI), with a gate test from that entry point, per FR-001/SC-001 (missing)

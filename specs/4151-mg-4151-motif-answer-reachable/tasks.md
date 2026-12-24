@@ -26,7 +26,7 @@ Planted faults: (a) "no caller": the command not registered -> core.mg4151.motif
 
 ## Phase 4: Polish
 
-- [ ] T009 Build after the gate; run the regexes and touched-area tests; plant (a), (b), (c) once each and record them caught
+- [X] T009 Build after the gate; run the regexes and touched-area tests; plant (a), (b), (c) once each and record them caught (2026-12-24, slot-6: core.mg4151.motif_answer and test_mg4151_motif_answer_window passed, group-logs/g5/t2.log; planted-MG-4151-a-no-caller, -b-button-not-connected and -c-lock-check-left-out each turned a test red, spec-handover/MG-4151-plants-run-2026-12-24/)
 
 ## Dependencies
 

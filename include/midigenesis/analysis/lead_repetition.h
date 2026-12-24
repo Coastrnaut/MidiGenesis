@@ -6,6 +6,7 @@
 // a loop of two or more different bars gives no finding. A description of repetition, not a quality judgement.
 // Read-only, deterministic, offline, Qt-free. Contract:
 // specs/1264-mg-1264-bar-copy-and-looping-findings-for-leads/contracts/lead-repetition.md.
+#include <map>
 #include <string>
 #include <vector>
 
@@ -30,6 +31,16 @@ struct LeadRepetition {
     int longestExactRepeatBars = 0;   // longest block of bars that comes back later without overlap
     int maxConsecutiveBarCopies = 0;
     int runFirstBar = -1;             // 0-based bar that the first longest run copies; -1 without a copy
+    // MG-2996, only with a trace (the overload below): a bar copy whose notes are all later passes of the same written
+    // events as the bar it copies is a marked copy (a repeat the song writes as one pattern played again). Marked copies
+    // break the looping run. distinctBars = bars minus unmarked copies (bars equal to an earlier bar that no marked copy
+    // explains); loopFilled when bars >= 16 and distinctBars * 2 < bars. Advisory descriptions, not metrics.
+    bool traced = false;
+    int markedBarCopies = 0;
+    int distinctBars = 0;
+    bool loopFilled = false;
+    int unmarkedRun = 0;              // longest run of unmarked copies (decides melody.looping when traced)
+    int unmarkedRunFirstBar = -1;
 };
 
 struct LeadRepetitionReport {
@@ -39,6 +50,9 @@ struct LeadRepetitionReport {
 };
 
 LeadRepetitionReport leadRepetition(const Composition& c);
+// MG-2996: the same report with the written event of every note (note id -> the occurrence key's text before '@', from
+// an mg.export.occurrences/1 sidecar; "" or absent = untraced). Every lead is traced; findings gain melody.loop_filled.
+LeadRepetitionReport leadRepetition(const Composition& c, const std::map<StableId, std::string>& rootEventByNote);
 Json leadRepetitionJson(const LeadRepetitionReport& report);
 
 }  // namespace mg::analysis

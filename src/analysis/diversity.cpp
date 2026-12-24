@@ -187,6 +187,53 @@ Result<BatchDiversityReport> analyzeBatchDiversity(const std::vector<NamedCompos
         }
         rep.coverage = double(covered) / double(refs.size());
     }
+
+    // MG-2415: the same figures over the references, the pairwise means and the differences batch minus reference.
+    ReferenceComparison& cmp = rep.referenceComparison;
+    const std::size_t m = refs.size();
+    if (m >= 2) {
+        std::size_t refDuplicates = 0;
+        double sum = 0.0, low = std::numeric_limits<double>::infinity();
+        for (std::size_t r = 0; r < m; ++r) {
+            for (std::size_t q = 0; q < r; ++q)
+                if (jaccard(refs[r].second, refs[q].second, nullptr) >= o.duplicateThreshold) { ++refDuplicates; break; }
+            double nearest = std::numeric_limits<double>::infinity();
+            for (std::size_t q = 0; q < m; ++q)
+                if (q != r) nearest = std::min(nearest, 1.0 - jaccard(refs[r].second, refs[q].second, nullptr));
+            sum += nearest;
+            low = std::min(low, nearest);
+        }
+        cmp.duplicateRateKnown = true;
+        cmp.duplicateRate = double(refDuplicates) / double(m);
+        cmp.nearestKnown = true;
+        cmp.meanNearestDistance = sum / double(m);
+        cmp.minNearestDistance = low;
+        double pairSum = 0.0;
+        for (std::size_t r = 0; r < m; ++r)
+            for (std::size_t q = r + 1; q < m; ++q) pairSum += 1.0 - jaccard(refs[r].second, refs[q].second, nullptr);
+        cmp.referenceMeanPairKnown = true;
+        cmp.referenceMeanPairDistance = pairSum / double(m * (m - 1) / 2);
+    }
+    {
+        std::size_t pairs = 0;
+        double pairSum = 0.0;
+        for (std::size_t i = 0; i < n; ++i)
+            for (std::size_t j = i + 1; j < n; ++j)
+                if (!fp[i].empty() && !fp[j].empty()) { ++pairs; pairSum += 1.0 - jaccard(fp[i], fp[j], nullptr); }
+        if (pairs > 0) { cmp.batchMeanPairKnown = true; cmp.batchMeanPairDistance = pairSum / double(pairs); }
+    }
+    if (withFp >= 1 && m >= 1) {
+        double between = 0.0;
+        for (std::size_t i = 0; i < n; ++i) {
+            if (fp[i].empty()) continue;
+            for (const auto& [name, f] : refs) between += 1.0 - jaccard(fp[i], f, nullptr);
+        }
+        cmp.betweenMeanKnown = true;
+        cmp.betweenMeanDistance = between / double(withFp * m);
+    }
+    if (rep.duplicateRateKnown && cmp.duplicateRateKnown) { cmp.duplicateRateDeltaKnown = true; cmp.duplicateRateDelta = rep.duplicateRate - cmp.duplicateRate; }
+    if (rep.nearestKnown && cmp.nearestKnown) { cmp.meanNearestDeltaKnown = true; cmp.meanNearestDelta = rep.meanNearestDistance - cmp.meanNearestDistance; }
+    if (cmp.batchMeanPairKnown && cmp.referenceMeanPairKnown) { cmp.meanPairDeltaKnown = true; cmp.meanPairDelta = cmp.batchMeanPairDistance - cmp.referenceMeanPairDistance; }
     return rep;
 }
 

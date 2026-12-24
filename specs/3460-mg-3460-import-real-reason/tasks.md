@@ -28,3 +28,7 @@ T001 -> T002; T003/T004 after T001; T005 after T003; T006 last. MVP: US1.
 - [X] T007 The MG-1604 slot refusesWithoutNotes expected import.not_midi for an MThd file refused in lenient mode, the case FR-001 changes; its code expectation now reads import.refused (no question, no notes, song unchanged still checked). The second MG-3460 case uses notes.mid, since a .txt file goes to the song-text import.
 
 Converge 2026-12-18: all tasks done; targeted tests passed in the slot (build/t3.log: 461 of 461, including this feature's tests).
+
+## Phase 4: Convergence
+
+- [ ] T008 Assert in tests/gui/test_import_damaged.cpp refusalGivesTheReadersReason that the revision token and the unsaved (modified) state are unchanged after each refusal, not only the canonical hash, per FR-004 (partial)

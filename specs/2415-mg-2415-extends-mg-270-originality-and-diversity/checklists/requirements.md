@@ -15,7 +15,7 @@
 
 - [x] No [NEEDS CLARIFICATION] markers remain (met: no marker; the reading section states the smallest testable reading)
 - [x] Requirements are testable and unambiguous (met: FR-001..FR-004 name each figure and the unknown rule)
-- [x] Success criteria are measurable (met: SC-001..SC-003 give values, a planted reversal and identity of old values)
+- [ ] Success criteria are measurable (met: SC-001..SC-003 give values, a planted reversal and identity of old values) (reader acac, 2026-12-23: wrong, SC-001's expected values were not given; repaired 2026-12-23, open for the next reader)
 - [x] Success criteria are technology-agnostic (no implementation details) (met: SC-001..SC-003 describe outcomes, not code)
 - [x] All acceptance scenarios are defined (met: User Story 1 has four Given/Then scenarios)
 - [x] Edge cases are identified (met: Edge Cases cover references without fingerprints, a small batch and pair counting)

@@ -1,20 +1,23 @@
-# Converge: MG-4152 (speckit-converge, 2026-12-22, by reading at 337b148677)
+# Outside converge: MG-4152
 
-Outcome: one task appended (T005, Phase 3). Checked 3 FR, 2 SC, the 3 acceptance scenarios of US1 (AC-1, AC-2 and the
-transpose case), the plan's touch-point and constitution I-VII. Judged by reading; no script. Not yet built or run: the
-build moved to a77's integration tree (integ/w1-batch-q-try).
-E = src/cli/studio/studio_edit.cpp, Q = tests/cli/studio/edit/test_mg4152_moved_note.cpp.
+- date 2026-12-24
+- commit 8d6b3e0d23
+- batch groups-1378-g7 (outside converge, decision 446 A3, 5b); replaces the author's converge by reading at 337b148677 (in Git history)
+- outcome converged (0 gaps)
 
-| Item | Met by (code) | Assertion read | Gap |
-|------|---------------|----------------|-----|
-| FR-001 | E:257-265 (`move` and `transpose` ops; a note counts when its place or pitch changed, `was->second != place`); src/generators/motif_develop.cpp:168 (only a note in the key before and out of it after) | Q:95-100 F4 moved one bar (pitch unchanged) gives one warning naming F4, bar 2 and G major | not run (T005) |
-| FR-002 | E:267-268 ("transposing moves" becomes "moving puts" for a `move` op only) | Q:100 and Q:106 start "op 1: moving puts"; tests/cli/studio/edit/test_mg2279_left_key.cpp:127 transpose still "transposing moves" | not run |
-| FR-003 | E:260 (the op is applied first; the warning only adds text), E:270 returns ok | Q:96 exit 0; Q:101 one modified note | not run |
-| SC-001 | as FR-001 | Q:98 exactly 1 warning; Q:113-116 E4 and F4 moved inside C major give 0; Q:110-111 F#4 in G major gives 0; Q:103-106 place and pitch together counted once | not run |
-| SC-002 | MG-2279's transpose path unchanged (same `leftKeyWarning`, same text for transpose) | test_mg2279_left_key.cpp unchanged | not run (`^backlog\.r8_006\.ac01$` and the MG-2279 test) |
-| US1 AC-1, AC-2 | as SC-001 | as SC-001 | not run |
-| US1 AC-3 (transpose) | as FR-002 | test_mg2279_left_key.cpp:127 | not run |
-| Constitution I-VII | studio CLI only; no core, provider, schema or MGL change | by reading | none |
+Chain: `midigenesis_ws studio edit apply --ops F --input S` -> addEditCommands registered (src/cli/studio/studio_commands.cpp:252)
+-> addEditCommands (src/cli/studio/studio_edit.cpp:680) -> cmdEditApply (:329) -> applyOpWithReport per op (:352) ->
+applyOpWithReport (:257-271): place or pitch change counts (:264), gen::motif::leftKeyWarning (:266), "moving puts" for a
+move op (:267-268), warning appended, the op already applied (:260), ok returned (:270).
+Tests: mg4152.moved_note (tests/cli/studio/edit/test_mg4152_moved_note.cpp through wscli::run, the real command line in
+process, :62) and backlog.r8_006.ac01 (MG-2279, test_mg2279_left_key.cpp): both tier_gate, Passed in join-r1-product.log.
 
-Planted fault (T004/T005): the pitch-only condition `was->second.second != place.second` at E:264; Q:98 would then see 0
-warnings.
+| Item | (a) caller from entry point | (b) gate test (name; labels; result) | (c) promise texts; checked? | Gap |
+|---|---|---|---|---|
+| FR-001 move/transpose checked when place changes | chain above, :264 | mg4152.moved_note (:95-101 F4 moved one bar, one warning); tier_gate; Passed | "op 1: moving puts 1 note out of the key: F4, first at bar 2, outside G major" | yes, checked exactly (:100) |
+| FR-002 "moving puts" vs "transposing moves" | :267-268 | mg4152.moved_note (:100, :106); backlog.r8_006.ac01 (:127 transpose text); tier_gate; Passed | both texts | yes (:100, :127) |
+| FR-003 notes written, never refused | :260, :270 | mg4152.moved_note (:101 one modified note, exit 0); tier_gate; Passed | n/a | no |
+| SC-001 1 warning planted, 0 inside C major | as FR-001 | mg4152.moved_note (:98, :110-116); tier_gate; Passed; the pitch-only plant turned it red (tasks.md T004, g7-plants.tsv) | as FR-001 | no |
+| SC-002 MG-2279 test unchanged | as FR-002 | backlog.r8_006.ac01; tier_gate; Passed | as FR-002 | no |
+
+T005 (Phase 3, open: "run from the q-try drop") is met by the gate run above; no box ticked here.

@@ -24,3 +24,8 @@
 ## Dependencies
 
 T001 -> T002 -> T003 -> T005 -> T004. T006 waits for the rules files. MVP: T001 to T005.
+
+## Phase 4: Convergence
+
+- [ ] T007 Register the real-folder run of `research-records --part rules` again (or record an amendment that only the self-test is kept) per A-001 and SC-001 (missing)
+- [ ] T008 Remove or refresh the stale governance.research_rules_sources row in tests/test-audit.tsv:2531 per plan: test registration (partial)

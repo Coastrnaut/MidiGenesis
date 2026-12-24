@@ -27,6 +27,11 @@ version 2 refuses `seed` beside `evolutionSeed`. Today a campaign file of any ve
 - Q: Do the checkpoint and the report change their version for a version 2 file? → A: No; both keep version 1, and the copy
   campaign.json carries the file's version.
 
+### Session 2026-12-23
+
+- Q: Which planted faults does SC-004 count? → A: The two of the test contract C-3 (v1_note, v2_refuse), plus the US1 AS4-AS5 faults caught by the parts both and v1_resume (reader acac, 2026-12-23, seed-versions.md CHK017, requirements.md #7 and #15).
+- Q: What is User Story 4's acceptance scenario? → A: Given docs/guides/build.md, When read, Then it says evolutionSeed sets a job's songs, seed has no effect in version 1 (named in the run) and version 2 refuses it (reader acac, 2026-12-23, requirements.md #9).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A version 1 file says that `seed` has no effect (Priority: P1)
@@ -85,6 +90,11 @@ pins of campaign_small (a version 1 file) are unchanged.
 **Independent Test**: docs/guides/build.md says that `evolutionSeed` sets a job's songs, that `seed` has no effect in a
 campaign (version 1 says so in the run; version 2 refuses it), and describes version 2.
 
+**Acceptance Scenarios**:
+
+1. **Given** docs/guides/build.md, **When** read, **Then** it says evolutionSeed sets a job's songs, seed has no effect in
+   version 1 (named in the run) and version 2 refuses it.
+
 ### Edge Cases
 
 - Resume of a version 1 campaign reads the copy campaign.json, which (as today) holds each job's request with its seed; the
@@ -139,8 +149,8 @@ campaign (version 1 says so in the run; version 2 refuses it), and describes ver
   a seed beside a `request` object; 0 notes for a job without `seed`. A resumed run gives the note again.
 - **SC-002**: 3 of 3 version 2 spellings of a seed (shorthand, `request.seed`, own seed beside `request`) are refused with a message naming evolutionSeed; 0 files written.
 - **SC-003**: The 10 MG-986 pins stay unchanged; version 1 and version 2 best.mid of a job without seed are equal.
-- **SC-004**: 6 of 6 planted faults of cli.campaign_seed are rejected (v1_note, v2_refuse, same_bytes, both, v1_resume,
-  rejected).
+- **SC-004**: 2 of 2 planted faults of cli.campaign_seed (v1_note, v2_refuse) are rejected, and the US1 AS4-AS5 faults by
+  the parts both and v1_resume.
 
 ## Assumptions
 

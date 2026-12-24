@@ -47,6 +47,11 @@ Autonomous run: recommended, reversible defaults.
   `Reference hard gate failed (range check 2): ` followed by every reason with its track and note. `suggest` can now
   refuse a reference it accepted before; that is right because the refusal says which track and note to change.
 
+### Session 2026-12-23
+
+- Q: What word names the range source when no catalogue entry fits? → A: The source `role_default`, as FR-003 writes it, also in User Story 2 scenario 1 and SC-002 (reader acac, 2026-12-23, range-check.md CHK004).
+- Q: In which order are User Story 4's scenarios numbered? → A: 1-5 in reading order, so test names can cite them (reader acac, 2026-12-23, requirements.md #9).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A cello in the bass role is judged as a cello (Priority: P1)
@@ -83,7 +88,7 @@ result names the role default.
 
 1. **Given** a passing song whose lead has program 120 (not in the catalogue), **When** analysed with `--gate-ranges`,
    **Then** the result
-   lists that track with the lead role's default range (synth lead C2..C7) and the source "role default".
+   lists that track with the lead role's default range (synth lead C2..C7) and the source `role_default`.
 2. **Given** a passing song whose tracks all have catalogued programs, **When** analysed with `--gate-ranges`, **Then**
    each track is listed with source "program".
 3. **Given** a passing song, **When** analysed without `--gate-ranges`, **Then** the output is the same as before this
@@ -116,12 +121,12 @@ before.
 
 1. **Given** any analysis that lists the ranges, and any failing compile gate line, **When** read, **Then** it carries
    version 2.
-3. **Given** an export package, the MCP `evaluate.gate` answer, and the `evolve.search`, `evolve.rank` and
+2. **Given** an export package, the MCP `evaluate.gate` answer, and the `evolve.search`, `evolve.rank` and
    `evolve.refine` answers, **When** read, **Then** each gate verdict has the version 2 beside it; a package written
    before has no version field and its verdict is from version 1.
-4. **Given** a reference MIDI that fails the hard gate, **When** `midigenesis suggest` reads it, **Then** it exits 5 and
+3. **Given** a reference MIDI that fails the hard gate, **When** `midigenesis suggest` reads it, **Then** it exits 5 and
    its refusal names `range check 2` and, for each reason, the track and the note.
-2. **Given** each committed plan, **When** compiled, **Then** its MIDI equals the MIDI from before this change.
+4. **Given** each committed plan, **When** compiled, **Then** its MIDI equals the MIDI from before this change.
 5. **Given** a reference MIDI that passes the hard gate, **When** `midigenesis suggest` reads it, **Then** its answer
    gives `hard_gate_range_check_version` 2 beside `hard_gate` true.
 
@@ -175,7 +180,7 @@ before.
 
 - **SC-001**: 1 of 1 cello-in-bass-role song at E1 is objected to; 1 of 1 synth-bass song at E1 passes.
 - **SC-002**: 2 of 2 passing songs analysed with `--gate-ranges` list every pitched track with its range source (the
-  uncatalogued one says role default); 1 of 1 failing song lists them unasked; 1 of 1 passing song without the flag has no
+  uncatalogued one says the source `role_default`); 1 of 1 failing song lists them unasked; 1 of 1 passing song without the flag has no
   list.
 - **SC-003**: 2 of 2 special songs (tuned, opened) keep today's range and verdict.
 - **SC-004**: every listing of the ranges, every failing compile gate line, 2 of 2 export packages (one failing, one

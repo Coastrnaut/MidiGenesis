@@ -33,6 +33,10 @@ Autonomous run: recommended, reversible defaults.
 "each phrase engine" means the eight engines that have a rule for declared phrase ends; `call_response`,
 `antecedent_consequent` and `question_answer` close by their own form, and the compiler closes the finished song.
 
+### Session 2026-12-23
+
+- Q: Which criterion numbers and which lengthening scenario hold, given the recorded result? → A: (reader acac, requirements.md #6) the second SC-004 (no product files change) is SC-006; US3 AS3 asks the lengthening only of the 2/4 plan, where phrase_elision ends on one beat of a two-beat bar. SC-001 (8 of 8 against six open-ended engines, #15) waits for the MG-4442 ruling and is not changed here.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each phrase engine closes at the declared ends by itself (Priority: P1)
@@ -83,9 +87,8 @@ to the end.
    run directly for 5 seeds, **Then** it closes at 4 of 4 ends.
 2. **Given** a planted engine that always ends each phrase on the tonic (held to the end), **When** the direct check
    reads it on that plan, **Then** it reports 4 of 4 ends not closed, for each of 5 seeds.
-3. **Given** the plan with `I | IV | I | V I; CADENCE AUTHENTIC` (the cadence chord fills only the second half of the
-   phrase's last bar), **When** each engine is run directly for 5 seeds, **Then** it closes at 4 of 4 ends, and at least
-   one end is closed only because the rule holds the note to the end.
+3. **Given** a plan in 2/4 where `phrase_elision` ends its phrase on one beat of a two-beat bar, **When** it is run
+   directly, **Then** at least one end is closed only because the rule holds the note to the end.
 4. **Given** that lengthening deleted (planted: the closed note read with the duration the engine gave it),
    **When** read, **Then** at least one end is not closed.
 
@@ -149,7 +152,7 @@ to the end.
   are reported also shows FR-003 on real engines, beside the planted one. Open question MG-4442: should an engine close on the
   chord, or is a target note held from the start of the bar a proper ending; and if it is, should an engine say that a declared
   end was not used? A new answer is a new measure with its own name on all eight engines, and these counts stay.
-- **SC-004**: 0 product files change.
+- **SC-006**: 0 product files change.
 
 ## Assumptions
 

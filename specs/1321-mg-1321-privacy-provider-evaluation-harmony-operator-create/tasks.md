@@ -58,3 +58,7 @@ US2 and US3 test modes reuse the US1 runner; T010/T011 (CLI) depend only on T004
 ## Implementation strategy
 
 MVP is US1 (T001-T008); then US2 and US3 add their planted modes; the CLI rows and the interface index close the feature.
+
+## Phase 7: Convergence
+
+- [ ] T016 Implement and register every task T001-T015 (nothing exists at 8d6b3e0d23: no cell_retry.h/.cpp, no ledger fields, no keys retry CLI rows, no cap_0035 tests), per FR-001..FR-011 and SC-001..SC-005 (missing)

@@ -35,6 +35,10 @@ Autonomous run: each answer is a documented, reversible default chosen by the ag
 - Q: How does a person ask for the comparison, the scope and the uncertainty? → A: On `studio screen`: `--compare-detectors`, `--tracks NAME[,NAME]`, `--bars FIRST-LAST` (1-based, inclusive) and `--uncertainty`; each is opt-in and independent. The MCP tool `score.screen` takes the same as optional fields. The bundle export is unchanged.
 - Q: Which surfaces does the terminology check read? → A: The `studio screen` catalog entry and a report it writes, the `score.screen` tool description and a report it returns, the bundle's `originality_screen.json`, and the studio page's visible text constants in `src/gui/originality_panel.cpp`; the check reads them as text and runs no GUI.
 
+### Session 2026-12-23
+
+- Q: Where is the factory likeness's place in the comparison stated, and do the exact-copy and unrelated scenarios include it? → A: FR-001 now states it is listed as not applicable (it compares with the factory's own catalogue through a judge profile, not with a given reference); User Story 1 scenarios 1 and 3 speak of every compared subsystem, the factory likeness staying not applicable (reader acac, 2026-12-23, screen-part2.md CHK002, requirements.md #6).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See where the detectors disagree (Priority: P1)
@@ -50,9 +54,9 @@ interval representation but not for the near-literal screen; the report marks a 
 
 **Acceptance Scenarios**:
 
-1. **Given** an exact copy, **Then** every subsystem says match and there is no conflict.
+1. **Given** an exact copy, **Then** every compared subsystem says match (the factory likeness stays not applicable) and there is no conflict.
 2. **Given** the re-rhythmed copy, **Then** a conflict is marked with the subsystems on each side.
-3. **Given** unrelated music, **Then** every subsystem says no match.
+3. **Given** unrelated music, **Then** every compared subsystem says no match (the factory likeness stays not applicable).
 
 ---
 
@@ -117,7 +121,7 @@ about 0.048 to 0.162.
 
 ### Functional Requirements
 
-- **FR-001**: An opt-in detector comparison MUST report, per subsystem, detector, version, score, its own verdict (match, no match, unknown, not applicable) and a conflict flag with the subsystems on each side. A pair is a conflict when at least one subsystem says match and at least one says no match; unknown and not applicable take neither side.
+- **FR-001**: An opt-in detector comparison MUST report, per subsystem, detector, version, score, its own verdict (match, no match, unknown, not applicable) and a conflict flag with the subsystems on each side. A pair is a conflict when at least one subsystem says match and at least one says no match; unknown and not applicable take neither side. The factory catalogue likeness is listed as not applicable with the reason that it compares with the factory's own catalogue through a judge profile, not with a given reference.
 - **FR-002**: An opt-in scope (tracks by name, bar range 1-based and inclusive) MUST limit the screened notes and be named in the report; a note is inside the bar range when its onset lies in it. Refusals, each screening nothing: malformed bar text or a first bar after the last (usage error), a track name not in the song or bars outside the song (validation error naming the scope).
 - **FR-003**: A check MUST read every public surface that reports reference overlap for the detector name, the statement and the absence of the claiming words. The fixed list: plagiarism-free, plagiarism free, safe to release, legally, cleared, guaranteed original, copyright-free, no infringement.
 - **FR-004**: The ledger test name `backlog.r8_361.ac04` MUST run the existing commonness-weighting check; no screen behaviour changes for AC-4.

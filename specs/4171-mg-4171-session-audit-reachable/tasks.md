@@ -52,3 +52,9 @@ T008 result (by reading): test_audit cases keep their values (no request there c
 is unchanged; t0 is still flagged by its answer text); test_audit_replay:114 stays false (request redaction does not set
 the flag, analysis A1); r6_studio_provider_check:227 checks only that the flag is a boolean; test_mg3474_redaction_parity
 records no tool calls and still finds `redactSurfaceText(` and no `std::regex` in audit.cpp, so it is added to the run.
+
+## Phase 8: Convergence
+
+- [ ] T014 Give the person a product control (studio setting or CLI flag) that sets ProviderOptions::auditTranscript, with consent, so the redacted transcript path is reachable, per FR-001/FR-002/FR-003 (missing)
+- [ ] T015 Add a registered gate test that turns the transcript on through that product entry point and finds no planted value in the saved audit, per SC-001/SC-002 (missing)
+- [ ] T016 Run the planted patch of T013 and keep its log, per T013 (partial)
