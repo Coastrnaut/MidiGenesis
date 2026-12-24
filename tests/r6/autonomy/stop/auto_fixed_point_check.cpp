@@ -201,6 +201,29 @@ MG_TEST_MAIN_ARGS(auto_fixed_point_check, int argc, char** argv) {
             CHECK(count(r, "fresh") == 0 && r.evaluations == 3);
             CHECK(r.stateCheck && r.stateCheck->status == "ok");
         }
+        {  // MG-2715 T014: the seconds budget ends the fresh phase; the limit is the elapsed time of the first fresh record
+            // of an unbounded run, so the repair phase still ends with revision_cap and fewer than all fresh samples run
+            StopRules rules = loose;
+            rules.revisionCap = 2;
+            rules.freshSamples = true;
+            rules.evaluationBudget = 7;
+            World w0;
+            CHECK(w0.ok);
+            LoopRun r0;
+            CHECK(runWith(w0, unmet(), rules, r0) == 0);
+            CHECK(r0.outcome == "revision_cap+budget_evaluations" && r0.anytime.size() >= 5);
+            const std::int64_t limit = r0.anytime[3].elapsedSeconds;  // records 0-2: repair; 3: the first fresh sample
+            CHECK(r0.anytime[2].elapsedSeconds < limit);
+            World w(AutonomyLimits{10, limit, 0});
+            CHECK(w.ok);
+            LoopRun r;
+            CHECK(runWith(w, unmet(), rules, r) == 0);
+            std::printf("seconds: limit %lld, outcome %s, fresh samples %d, evaluations %d\n", static_cast<long long>(limit), r.outcome.c_str(),
+                        count(r, "fresh"), r.evaluations);
+            CHECK(r.outcome == "revision_cap+budget_seconds" && r.freshOutcome == "budget_seconds");
+            CHECK(count(r, "fresh") < 4 && r.evaluations < 7);
+            CHECK(r.stateCheck && r.stateCheck->status == "ok");
+        }
         {  // the best song of the run is kept, not the last sample (search the run seed where the two differ)
             bool found = false;
             for (std::uint64_t seed = 1; seed <= 8 && !found; ++seed) {
