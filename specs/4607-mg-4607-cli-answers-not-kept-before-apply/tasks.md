@@ -25,7 +25,7 @@
 
 ## Phase 4: User Story 2 - Transcripts on keeps answers encrypted (P2)
 
-- [ ] T011 [P] [US2] Write the transcripts-on tests (only ciphertext in the workspace transcript table; cipher missing leaves nothing and tells the person) in tests/gui/test_verb_reply_kept.cpp; see them red
+- [ ] T011 [P] [US2] Write the transcripts-on tests (only ciphertext in the workspace transcript table; cipher missing leaves nothing and tells the person; an answer over 1 MiB is not kept and the window says so, nothing cut) in tests/gui/test_verb_reply_kept.cpp; see them red
 - [ ] T012 [US2] Store the redacted answer with keepExchangeTranscript (include/midigenesis/workspace/transcripts.h:133) and the DPAPI cipher for the call's audit row when transcriptRetentionDays > 0; on failure store nothing and say so (FR-003)
 
 ## Phase 5: User Story 3 - The texts say what is kept (P1)
