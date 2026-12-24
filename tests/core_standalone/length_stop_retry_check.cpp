@@ -246,7 +246,9 @@ static int run() {
     // What would be sent changed since the request was saved (the parent's annotation was edited): the retry is refused,
     // sending nothing (FR-005).
     {
-        auto r6 = saveRevisionRequest(song, ids, prov, TaskActor::user(), clock.now()).take();
+        RevisionRequestSpec withNote = prov;  // the parent's annotation is part of what is sent
+        withNote.includeAnnotation = true;
+        auto r6 = saveRevisionRequest(song, ids, withNote, TaskActor::user(), clock.now()).take();
         auto d6 = beginRevisionDispatch(song, ids, r6.id, true, false, TaskActor::user(), clock.now()).take();
         CHECK(finishRevisionDispatchFailed(song, ids, d6, mock.send(d6), clock.now()).ok());
         CHECK(saveCandidateAnnotation(song, ids, parent.recordHash, {"PRIVATE-NOTE: changed after the failure", true, {}}, TaskActor::user(),

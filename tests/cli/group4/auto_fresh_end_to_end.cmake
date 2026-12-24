@@ -97,11 +97,22 @@ string(JSON _restart_run ERROR_VARIABLE _e GET "${o2}" result run)
 # run 1's stored log is unchanged; the next full run gives the reference answer with the same provider requests
 # (nothing sent twice, nothing lost, nothing older written back).
 set(_kills 0)
+set(_ok_starts 0)
 foreach(_t 0.1 0.2 0.4 0.8 1.6 3.2)
     execute_process(COMMAND "${WS}" studio auto run ${_common} --stop "{\"revision_cap\":1,\"fresh_samples\":true}" --budget "{\"evaluations\":4}"
         OUTPUT_VARIABLE _ko ERROR_VARIABLE _ke RESULT_VARIABLE _krc WORKING_DIRECTORY "${WORK}" TIMEOUT ${_t})
-    if(NOT _krc EQUAL 0)
+    if(_krc STREQUAL "0")
+        math(EXPR _ok_starts "${_ok_starts} + 1")
+    elseif(_krc MATCHES "terminated|timeout")
         math(EXPR _kills "${_kills} + 1")
+    elseif(NOT _krc EQUAL 0)
+        # A start that ended by itself with an error must name it (a refusal after an earlier kill is allowed, a silent
+        # failure is not).
+        string(JSON _kcode ERROR_VARIABLE _kerr GET "${_ko}" error code)
+        if(_kerr OR _kcode STREQUAL "")
+            fail("kill: the start limited to ${_t} s ended with ${_krc} and no named error: ${_ko} ${_ke}")
+        endif()
+        message(STATUS "kill after ${_t} s: the start was refused with ${_kcode}")
     endif()
     message(STATUS "kill after ${_t} s: result '${_krc}'")
 endforeach()
@@ -134,11 +145,10 @@ endwhile()
 message(STATUS "kill: ${_kills} of 6 starts killed, ${_found} runs stored, ${_unfinished} of them unfinished and named")
 # The step only counts when a start was really killed, and killed after it had written its run (a stored run more than
 # the starts that finished): otherwise nothing was tested.
-math(EXPR _finished_starts "6 - ${_kills}")
 if(_kills LESS 1)
     fail("kill: no start was killed (every run ended before its time limit), so the kill step tested nothing")
-elseif(NOT _found GREATER _finished_starts)
-    fail("kill: no killed start had stored its run (${_found} runs for ${_finished_starts} finished starts), so no kill came after a write")
+elseif(NOT _found GREATER _ok_starts)
+    fail("kill: no killed start had stored its run (${_found} runs for ${_ok_starts} finished starts), so no kill came after a write")
 endif()
 run(o3 rc3 studio auto run ${_common} --stop "{\"revision_cap\":1,\"fresh_samples\":true}" --budget "{\"evaluations\":4}")
 foreach(_k outcome evaluations provider_requests iterations)
