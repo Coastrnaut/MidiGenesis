@@ -711,6 +711,7 @@ AiSongFlow::Connection StudioAiConnection::songConnection() {
     // fixed 4096, so a local reasoning model is not cut off by its reasoning.
     if (r.provider) c.maxTokens = std::max(1, providerSettings().limits.maxOutputTokens);
     c.constrainToGrammar = providerSettings().local.constrainPlans;  // MG-1254
+    c.profile = r.profileId;                                         // MG-1313
     return c;
 }
 

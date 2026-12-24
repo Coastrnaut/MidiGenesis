@@ -60,6 +60,7 @@ public:
         QString model;  // "" = provider default
         int maxTokens = 0;  // output limit of the plan request; 0 = the planner's default (4096)
         bool constrainToGrammar = false;  // MG-1254: the saved option; refused when the provider takes no grammar
+        QString profile;  // MG-1313: the provider profile id ("" = unknown)
     };
     // MG-4871: asked before a generation with a model when the song doesn't say whether this plan's generation has already run. Without a
     // prompter such a generation isn't started.

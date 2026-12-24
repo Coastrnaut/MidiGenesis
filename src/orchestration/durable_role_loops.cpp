@@ -495,6 +495,7 @@ std::function<std::optional<StoredRequest>(const std::string&, int, int)> stored
         for (const auto& l : had.value()) {
             if (l.countedSends == 0) continue;
             if (!found) found.emplace();
+            found->sends += l.countedSends;
             found->withTools = found->withTools || l.withTools;
             const int tokens = l.maxTokens > 0 ? l.maxTokens : maxTokens;  // an earlier version did not record it
             if (tokens <= maxTokens) found->maxTokens = std::max(found->maxTokens, tokens);

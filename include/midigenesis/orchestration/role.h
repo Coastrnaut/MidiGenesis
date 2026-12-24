@@ -24,6 +24,7 @@ namespace mg::orch {
 struct StoredRequest {  // MG-4765, see storedRequests
     bool withTools = false;
     int maxTokens = 0;
+    int sends = 0;  // MG-1313: requests of this review that left, whatever they were sent with
 };
 
 struct RoleProfile {

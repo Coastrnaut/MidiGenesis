@@ -506,14 +506,21 @@ RoleContext Coordinator::contextFor(const std::string& role, bool allowProvider)
     if (config_.roleClockMs) ctx.budget.nowMs = config_.roleClockMs;  // MG-4649: a test clock; empty in the product
     const auto* profile = findRoleProfile(role);
     if (!config_.provider || !allowProvider || !profile || !profile->mayUseProvider) return ctx;
+    const RoleRunLimit* own = roleLimit(role);
+    if (own && own->offline) {  // MG-1313
+        log_.add(role, sessionStageName(*coordinatorStage(role)), "budget", "runs offline by the person's settings: " + own->reason);
+        return ctx;
+    }
     const auto& b = config_.budget;
-    const int calls = std::min({b.providerCallsPerRole, b.providerCallsPerSession - usage_.providerCalls, std::max(1, fairCallShare())});
+    int calls = std::min({b.providerCallsPerRole, b.providerCallsPerSession - usage_.providerCalls, std::max(1, fairCallShare())});
     const std::int64_t tokens = b.outputTokensPerSession - usage_.outputTokens;
     const bool earlier = config_.resumed || config_.looksOnly;  // MG-4765: answers of an earlier part may be stored
     if ((calls <= 0 || tokens <= 0) && !(earlier && (config_.recorder || (config_.tools && config_.tools->runner)))) {
         logProviderSpent(role, *coordinatorStage(role));
         return ctx;
     }
+    if (own && own->maxRequests >= 0) calls = std::min(calls, own->maxRequests);
+    if (own && own->maxOutputTokens > 0) ctx.budget.maxOutputTokens = own->maxOutputTokens;
     ctx.provider = config_.provider;
     ctx.budget.maxCalls = std::max(1, calls);
     if (config_.resumed) ctx.budget.runCallLimit = tokens > 0 ? b.providerCallsPerSession : 0;
@@ -524,6 +531,12 @@ RoleContext Coordinator::contextFor(const std::string& role, bool allowProvider)
             ctx.budget.maxOutputTokens = was->maxTokens;
             if (config_.resumed) ctx.budget.runCallLimit = 0;
         }
+    if (own && own->maxRequests >= 0 && earlier && config_.storedRequest) {  // MG-1313: what the role sent before the stop counts
+        int sent = 0;
+        for (const int review : {1, 2})
+            if (const auto was = config_.storedRequest(role, most, review)) sent += was->sends;
+        ctx.budget.newCallLimit = std::max(0, own->maxRequests - sent);
+    }
     ctx.budget.maxLoopOutputTokens = std::max<std::int64_t>(0, tokens);  // MG-2975: what a second review of the same role may still use
     const ToolLoopRunner& recorder = config_.recorder || !config_.tools ? config_.recorder : config_.tools->runner;
     if (recorder)  // MG-4749: a run that can be resumed never pays twice for a single request
@@ -531,6 +544,11 @@ RoleContext Coordinator::contextFor(const std::string& role, bool allowProvider)
             return sendRecorded(run, role, p, req, mayGoOn, allowed.runCallLimit, allowed.newCallLimit);
         };
     return ctx;
+}
+
+const RoleRunLimit* Coordinator::roleLimit(std::string_view role) const {
+    const auto it = config_.roleLimits.find(role);
+    return it == config_.roleLimits.end() ? nullptr : &it->second;
 }
 
 void Coordinator::logProviderSpent(const std::string& role, SessionStage stage) {
@@ -551,7 +569,8 @@ int Coordinator::fairCallShare() const {
         const auto stage = coordinatorStage(r);
         if (stage == SessionStage::Analysis && config_.parallelWorkers > 1) continue;  // the parallel analysis batch runs offline
         const auto* profile = findRoleProfile(r);
-        if (profile && profile->mayUseProvider) ++roles;
+        const auto* own = roleLimit(r);
+        if (profile && profile->mayUseProvider && !(own && own->offline)) ++roles;
     }
     if (roles <= 0) return left;
     return (left + roles - 1) / roles;
@@ -568,12 +587,16 @@ void Coordinator::attachTools(const std::string& role, SessionStage stage, const
     // A tool loop gets at least kMinRoleToolTurns when they are left, otherwise the role's fair share of what remains.
     int calls = std::min({std::max(b.providerCallsPerRole, policy->turns()), b.providerCallsPerSession - usage_.providerCalls,
                           std::max(kMinRoleToolTurns, fairCallShare())});
+    const auto* own = roleLimit(role);  // MG-1313
+    const bool ownDecides = own && own->maxRequests >= 0 && own->maxRequests < calls;
+    if (ownDecides) calls = own->maxRequests;
     if (calls < kMinRoleToolTurns && (config_.resumed || config_.looksOnly) && policy->runner) {  // MG-4765: asked with tools before, or not at all
         const auto was = config_.storedRequest ? config_.storedRequest(role, ctx.budget.maxOutputTokens, 1) : std::nullopt;
         if (was ? was->withTools : calls <= 0) calls = kMinRoleToolTurns;  // the run's limit still holds
     }
     if (calls < kMinRoleToolTurns) {
-        log_.add(role, sessionStageName(stage), "tools", "single request: fewer than 2 provider calls left in the session budget");
+        log_.add(role, sessionStageName(stage), "tools", ownDecides ? "single request: the role's saved settings allow fewer than 2 requests"
+                                                                    : "single request: fewer than 2 provider calls left in the session budget");
         return;
     }
     ctx.budget.maxCalls = calls;
@@ -743,7 +766,8 @@ RoleContext Coordinator::secondReview(const std::string& role, const RoleContext
     const auto was = config_.storedRequest ? config_.storedRequest(role, most, 2) : std::nullopt;
     if (!was) return c;
     c.provider = ctx.provider;
-    c.budget.newCallLimit = c.budget.maxCalls;
+    const auto* own = roleLimit(role);  // MG-1313: what this review has sent before counts against the role's number too
+    c.budget.newCallLimit = own && own->maxRequests >= 0 ? std::max(0, c.budget.maxCalls - was->sends) : c.budget.maxCalls;
     c.budget.maxCalls = std::max(c.budget.maxCalls, was->withTools ? kMinRoleToolTurns : 1);
     if (!was->withTools)  // it went without tools because the first review, which had them, left one call
         if (const auto before = config_.storedRequest(role, most, 1); before && before->withTools) c.tools.reset();

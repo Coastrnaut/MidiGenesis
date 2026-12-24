@@ -200,6 +200,86 @@ ProviderBudget roleProviderBudget(const RoleConfiguration& c) {
     return b;
 }
 
+RoleRunLimits runLimitsFor(const std::vector<StoredRoleConfiguration>& stored, std::string_view connection, std::string_view model) {
+    RoleRunLimits out;
+    for (const auto& s : stored) {
+        const RoleConfiguration& c = s.config;
+        RoleRunLimit l;
+        const ProviderBudget b = roleProviderBudget(c);
+        l.maxRequests = b.maxCalls;
+        l.maxOutputTokens = c.budget.maxOutputTokens > 0 ? b.maxOutputTokens : 0;
+        if (c.providerProfile == kOfflineProfile) l.reason = kRoleOfflineSet;
+        else if (l.maxRequests <= 0) l.reason = kRoleOfflineNoRequests;
+        else if (c.providerProfile != connection) {
+            l.reason = kRoleOfflineOtherAi;
+            if (!c.model.empty() && !model.empty() && c.model != model) {  // FR-009
+                l.reason = kRoleOfflineOtherModel;
+                l.savedModel = c.model;
+                l.runModel = model;
+            }
+        }
+        l.offline = !l.reason.empty();
+        out[c.role] = std::move(l);
+    }
+    return out;
+}
+
+Status addHandedOffline(ws::WorkspaceStore& store, const ws::SessionId& session, RoleRunLimits& limits) {
+    auto approvals = handoffApprovals(store, session);
+    if (!approvals.ok()) return approvals.error();
+    if (approvals.value().empty()) return okStatus();
+    auto view = SessionService(store).load(session);
+    if (!view.ok()) return view.error();
+    std::map<std::string, bool> moved;  // task -> its last handoff was to offline
+    for (const auto& a : approvals.value())
+        for (const auto& t : a.moved) moved[t.task.str()] = a.targetProfile == kOfflineProfile;
+    for (const auto& t : view.value().tasks) {
+        const auto it = moved.find(t.record.id.str());
+        if (it == moved.end() || !it->second || t.state == TaskState::Succeeded || t.assignment.providerProfile != kOfflineProfile) continue;
+        RoleRunLimit& l = limits[t.record.role];
+        if (!l.offline) l.reason = kRoleOfflineHandedOver;
+        l.offline = true;
+    }
+    return okStatus();
+}
+
+RoleRunLimits stricterLimits(RoleRunLimits a, const RoleRunLimits& b) {
+    for (const auto& [role, y] : b) {
+        const auto [it, added] = a.try_emplace(role, y);
+        if (added) continue;
+        RoleRunLimit& x = it->second;
+        if (!x.offline && y.offline) {
+            x.reason = y.reason;
+            x.savedModel = y.savedModel;
+            x.runModel = y.runModel;
+        }
+        x.offline = x.offline || y.offline;
+        if (y.maxRequests >= 0) x.maxRequests = x.maxRequests >= 0 ? std::min(x.maxRequests, y.maxRequests) : y.maxRequests;
+        if (y.maxOutputTokens > 0) x.maxOutputTokens = x.maxOutputTokens > 0 ? std::min(x.maxOutputTokens, y.maxOutputTokens) : y.maxOutputTokens;
+    }
+    return a;
+}
+
+std::string roleOfflineText(const RoleRunLimit& limit) {
+    const std::string& why = limit.reason;
+    if (why == kRoleOfflineOtherModel)  // research, 2026-12-25
+        return "saved for " + limit.savedModel + "; this run uses " + limit.runModel + ". Choose the AI again in Role settings to use it";
+    return why == kRoleOfflineNoRequests   ? "0 requests saved"
+           : why == kRoleOfflineOtherAi    ? "saved with another AI"
+           : why == kRoleOfflineHandedOver ? "its tasks were handed to offline"
+                                           : "set to offline";
+}
+
+std::string offlineRolesText(const RoleRunLimits& limits, const std::vector<std::string>& roles) {
+    std::string out;
+    for (const auto& r : roles) {
+        const auto it = limits.find(r);
+        if (it == limits.end() || !it->second.offline) continue;
+        out += (out.empty() ? "" : ", ") + titleOf(r) + " (" + roleOfflineText(it->second) + ")";
+    }
+    return out;
+}
+
 RoleConfigService::RoleConfigService(ws::WorkspaceStore& store, ws::IdGenerator& ids, Clock clock) : store_(&store), ids_(&ids), clock_(std::move(clock)) {}
 
 Result<std::vector<StoredRoleConfiguration>> RoleConfigService::history(std::string_view role) {

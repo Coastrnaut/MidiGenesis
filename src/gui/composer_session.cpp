@@ -630,7 +630,8 @@ bool ComposerSessionService::startFromPlan(const StartParams& p) {
     return startFromPlanText(text, p);
 }
 
-bool ComposerSessionService::startFromPlanText(const QString& text, const StartParams& p, std::shared_ptr<ai::ModelProvider> provider, const QString& model) {
+bool ComposerSessionService::startFromPlanText(const QString& text, const StartParams& p, std::shared_ptr<ai::ModelProvider> provider, const QString& model,
+                                               const QString& profile) {
     if (isRunning()) {
         setRefusal(tr("A session is running; cancel it first."));
         emit updated();
@@ -657,6 +658,7 @@ bool ComposerSessionService::startFromPlanText(const QString& text, const StartP
     planGuard_ = gen::padBassGuardOf(project->score).on;
     overrideProvider_ = p.useProvider ? std::move(provider) : nullptr;
     overrideModel_ = model;
+    overrideProfile_ = profile;
     const bool started = before.started = start(std::move(*project), p.leadBrief, compiled.swaps);  // MG-1589: a brief only when lead_composer is listed
     overrideProvider_.reset();
     return started;
@@ -678,6 +680,7 @@ ComposerSessionService::ProviderGrant ComposerSessionService::grantProvider() {
     g.profile = q(ai::providerKindName(inner->capabilities().kind));
     g.model = (access.model.isEmpty() ? access.request.model : access.model).trimmed();
     if (g.model.isEmpty()) g.model = QStringLiteral("unreported");
+    g.profileId = access.profile;  // MG-1313
     if (inner->capabilities().requiresConsent) {
         if (!consentStore_) {
             g.notice = tr("Offline: provider use needs consent and no consent store is available.");
@@ -707,7 +710,8 @@ ComposerSessionService::ProviderGrant ComposerSessionService::grantProvider() {
     return g;
 }
 
-void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
+// No AI for the run that starts now, and why ("" = none was asked for).
+void ComposerSessionService::offlineRun(const QString& why) {
     releaseRunProvider();
     runNetworkKey_.clear();  // MG-4105
     provider_.reset();
@@ -715,12 +719,19 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
     innerProvider_.reset();
     providerMode_ = "offline";
     providerNotice_.clear();  // MG-537
+    runProfile_.clear();      // MG-1313
 
     providerProfile_ = QStringLiteral("offline");
     providerModel_ = QStringLiteral("native-coordinator");
+    if (!why.isEmpty()) setStatus(providerNotice_ = why);
+}
+
+void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
+    offlineRun({});
     if (!params_.useProvider) return;
     if (overrideProvider_) {  // MG-592: the AI song flow's connection (consented by the flow's provider source)
         innerProvider_ = overrideProvider_;
+        runProfile_ = overrideProfile_;
         providerProfile_ = q(ai::providerKindName(innerProvider_->capabilities().kind));
         providerModel_ = overrideModel_.trimmed().isEmpty() ? QStringLiteral("unreported") : overrideModel_.trimmed();
         // MG-4227: a handed-in provider was built with the stored network settings of now; a change ends the run too.
@@ -733,6 +744,7 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
             return;
         }
         innerProvider_ = g.provider;
+        runProfile_ = g.profileId;
         providerProfile_ = g.profile;
         providerModel_ = g.model;
         runNetworkKey_ = netKey;
@@ -813,6 +825,15 @@ std::vector<std::string> rolesThatAsk(std::vector<std::string> roles) {
         return !profile || !profile->mayUseProvider;
     });
     return roles;
+}
+
+// MG-1313: false when what the person saved leaves nobody who would send something. Roles that never ask have no say in it.
+bool anyRoleAsks(const std::vector<std::string>& roles, const orch::RoleRunLimits& limits) {
+    const auto asking = rolesThatAsk(roles);
+    return asking.empty() || std::any_of(asking.begin(), asking.end(), [&limits](const std::string& r) {
+        const auto it = limits.find(r);
+        return it == limits.end() || !it->second.offline;
+    });
 }
 }  // namespace
 
@@ -1015,6 +1036,24 @@ Status ComposerSessionService::storeDecisions() {
     return okStatus();
 }
 
+Result<ComposerSessionService::RoleSettings> ComposerSessionService::readRoleSettings() const {
+    RoleSettings s;
+    ws::WorkspaceService* svc = doc_ ? doc_->workspaceService() : nullptr;
+    if (!svc) return s;  // no song folder: nothing can be saved for a role
+    auto saved = orch::RoleConfigService(svc->store()).all();
+    if (!saved.ok()) return saved.error();
+    s.saved = std::move(saved).take();
+    if (resuming_ && resume_) s.fixed = resume_->roleLimits;
+    if (durableSession_)
+        if (auto st = orch::addHandedOffline(svc->store(), *durableSession_, s.fixed); !st.ok()) return st.error();
+    return s;
+}
+
+orch::RoleRunLimits ComposerSessionService::limitsFor(const RoleSettings& s, const QString& profile, const QString& model) {
+    const std::string name = model.trimmed() == QLatin1String("unreported") ? std::string() : model.trimmed().toStdString();
+    return orch::stricterLimits(s.fixed, orch::runLimitsFor(s.saved, profile.toStdString(), name));
+}
+
 bool ComposerSessionService::mayReplaceSession() {
     tryRejectionsSoon();
     // MG-4399: a paid answer that a song folder could keep but does not yet. Without a folder nothing of a session is ever kept.
@@ -1091,29 +1130,67 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         emit updated();
         return false;
     }
+    // MG-1313: what the person saved for the roles, read once and before any question.
+    RoleSettings roleSettings;
+    orch::RoleRunLimits allOffline;
+    bool someoneAsks = true;
+    if (params_.useProvider) {
+        auto read = readRoleSettings();
+        if (!read.ok()) {
+            setRefusal(tr("Not started: the saved settings of the roles can't be read (%1), so the program can't tell which roles are set to "
+                          "offline. Nothing was sent. The run can start without the AI.")
+                           .arg(q(read.error().code)));
+            emit updated();
+            return false;
+        }
+        roleSettings = std::move(read).take();
+        // A role that stays offline whatever the AI of the run is. Another AI than the saved one is known only below.
+        allOffline = limitsFor(roleSettings, {}, {});
+        for (auto it = allOffline.begin(); it != allOffline.end();) it = it->second.offline && it->second.reason == orch::kRoleOfflineOtherAi ? allOffline.erase(it) : std::next(it);
+        someoneAsks = anyRoleAsks(orch::sessionRoleOrder(cfg), allOffline);
+    }
     // MG-5292: after the refusals that ask nothing, before anything is recorded; resumeRun() has asked already.
-    if (params_.useProvider && !resuming_ && !mayDropAnswer()) return false;
-    if (params_.useProvider)
+    if (params_.useProvider && someoneAsks && !resuming_ && !mayDropAnswer()) return false;
+    if (params_.useProvider && someoneAsks) {
         if (const QString no = placeForAnswers(orch::sessionRoleOrder(cfg)); !no.isEmpty()) {  // MG-4749: before the consent question
             nextAccess_.reset();
             setStatus(no);
             emit updated();
             return false;
         }
+        if (overrideProvider_ || (nextAccess_ && nextAccess_->provider)) {  // MG-1313: the connection is known, and nobody was asked yet
+            const QString model = overrideProvider_ ? overrideModel_ : nextAccess_->model.isEmpty() ? nextAccess_->request.model : nextAccess_->model;
+            allOffline = limitsFor(roleSettings, overrideProvider_ ? overrideProfile_ : nextAccess_->profile, model);
+            someoneAsks = anyRoleAsks(orch::sessionRoleOrder(cfg), allOffline);
+            if (!someoneAsks) nextAccess_.reset();
+        }
+    }
     setStatus(tr("Starting offline."));
     openSendGate();
     cfg.mayGoOn = [gate = sendGate_] { return gate->admit().ok(); };
     cfg.mayStartRole = [gate = sendGate_] { return gate->admitRole().ok(); };
-    chooseProvider(cfg);
-    // MG-4765: consent refused after all: the run is not finished offline in place of its model.
-    if (resuming_ && params_.useProvider && !cfg.provider) {
+    setOffline_.clear();
+    roleNotice_.clear();
+    if (someoneAsks) chooseProvider(cfg);
+    else offlineRun(tr("Offline: every role of this run is offline by its saved settings; nothing is sent."));
+    if (cfg.provider || !someoneAsks) {  // MG-1313
+        const std::vector<std::string> order = orch::sessionRoleOrder(cfg);
+        const auto limits = someoneAsks ? limitsFor(roleSettings, runProfile_, providerModel_) : std::move(allOffline);
+        if (const std::string offline = orch::offlineRolesText(limits, order); !offline.empty()) roleNotice_ = tr("Offline by the saved settings: %1.").arg(q(offline));
+        for (const auto& r : order)  // in MG-4735's list of the session record; there is no second one
+            if (const auto it = limits.find(r); it != limits.end() && it->second.offline) setOffline_.push_back({r, orch::roleOfflineText(it->second)});
+        if (cfg.provider) cfg.roleLimits = limits;
+    }
+    // MG-4765: consent refused after all: the run is not finished offline in place of its model. MG-1313: unless the person has set
+    // every role of it to offline since.
+    if (resuming_ && params_.useProvider && !cfg.provider && someoneAsks) {
         setStatus(noAiText(resumeModel_, providerNotice_));
         emit updated();
         return false;
     }
     // MG-4765: the connection was built again since the comparison; its model is the one the person agreed to, or nothing starts.
     if (const ResumeRecord::Model built{providerModel_.toStdString(), providerProfile_.toStdString()};
-        resuming_ && params_.useProvider && built != resumeModel_) {
+        resuming_ && cfg.provider && built != resumeModel_) {
         setRefusal(tr("Not resumed: the chosen model changed from %1 to %2 while Resume was starting. Nothing was sent by this Resume; resume again "
                      "to go on with %2.").arg(modelText(resumeModel_), modelText(built)));
         releaseRunProvider();
@@ -1198,6 +1275,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         r.baseMusic = musicHash(doc_->comp());
         r.baseLocks = ws::lockNames(doc_->comp());
         r.params = params_;
+        r.roleLimits = cfg.roleLimits;  // MG-1313
         r.padBassGuard = planGuard_;
         resume_ = r;
         const auto notStarted = [&](const QString& why) {
@@ -1284,6 +1362,7 @@ void ComposerSessionService::runAsync() {
     showRunning();
     if (coordinator_->usage().providerCalls == 0)  // MG-4558: shown at Start, before the run's first request
         for (const auto& line : modelChanges_) setStatus(status_ + QLatin1Char('\n') + q(line));
+    if (!roleNotice_.isEmpty()) setStatus(status_ + QLatin1Char(' ') + roleNotice_);  // MG-1313
     orch::Coordinator* c = coordinator_.get();
     // While the run is in flight its thread owns the coordinator (log, findings, proposals grow there): the views show
     // the rows taken here, while idle, and nothing in them is approvable until the run ends.
@@ -1852,6 +1931,7 @@ void addOfflineRole(std::vector<ws::SessionOfflineRole>& to, const std::string& 
 std::vector<ws::SessionOfflineRole> ComposerSessionService::offlineRoles() const {
     if (isRunning()) return runOffline_;  // its thread owns the outcomes; keepAnswerNow() hands them over
     std::vector<ws::SessionOfflineRole> out;
+    if (coordinator_) out = setOffline_;  // MG-1313
     if (coordinator_)
         for (const auto& o : coordinator_->roleOutcomes()) addOfflineRole(out, o.role, o.limitText);
     return out;
@@ -2683,6 +2763,22 @@ std::string ComposerSessionService::resumeRecordText(const ResumeRecord& record)
         for (const auto& r : p.roles) rs.push(r);
         pj["roles"] = rs;
     }
+    if (!record.roleLimits.empty()) {  // MG-1313
+        Json ls = Json::object();
+        for (const auto& [role, l] : record.roleLimits) {
+            Json o = Json::object();
+            o["offline"] = l.offline;
+            o["reason"] = l.reason;
+            o["requests"] = l.maxRequests;
+            o["output_tokens"] = l.maxOutputTokens;
+            if (!l.savedModel.empty()) {
+                o["saved_model"] = l.savedModel;
+                o["run_model"] = l.runModel;
+            }
+            ls[role] = o;
+        }
+        pj["role_limits"] = ls;
+    }
     j["params"] = pj;
     return j.dump();
 }
@@ -2735,6 +2831,14 @@ void ComposerSessionService::loadResumeRecord() {
     if (p["roles"].isArray())
         for (const auto& x : p["roles"].asArray())
             if (x.isString()) r.params.roles.push_back(x.asString());
+    if (p.isObject() && p.contains("role_limits")) {  // MG-1313: a record that can't be read isn't offered
+        if (!p["role_limits"].isObject()) return;
+        for (const auto& [role, l] : p["role_limits"].asObject()) {
+            if (!l.isObject() || !l["offline"].isBool() || !l["reason"].isString() || !l["requests"].isInt() || !l["output_tokens"].isInt()) return;
+            r.roleLimits[role] = {l["offline"].asBool(), l["reason"].asString(), static_cast<int>(l["requests"].asInt()),
+                                  static_cast<int>(l["output_tokens"].asInt()), l["saved_model"].asString(), l["run_model"].asString()};
+        }
+    }
     // Without a saved session only a run of a model that does not charge, started in the Session tab.
     if (!orch::validRoleLoopRunId(r.run) || !(ws::SessionId::parse(r.session).ok() || (r.session.empty() && r.requests == "free"))) return;
     recordUnreadable_ = false;
@@ -2975,7 +3079,7 @@ QString ComposerSessionService::modelRefusal() {
                        .arg(modelText(now));
 }
 
-bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provider, const QString& model) {
+bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provider, const QString& model, const QString& profile) {
     auto refuse = [this](const QString& why) {
         setRefusal(why);
         emit updated();
@@ -3059,13 +3163,14 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
     durableSession_ = ws::SessionId::parse(rec.session).value();
     runId_ = rec.run;
     overrideProvider_ = params_.useProvider ? std::move(provider) : nullptr;
+    overrideProfile_ = profile;
     resuming_ = true;
     const bool started = before.started = start(std::move(*project), std::nullopt, compiled.swaps);
     resuming_ = false;
     decided_.clear();
     overrideProvider_.reset();
     if (started) {
-        setStatus(tr("Resuming run %1 from its saved records (%2)...").arg(q(rec.run), providerModeText()));
+        setStatus(tr("Resuming run %1 from its saved records (%2)...").arg(q(rec.run), providerModeText()) + (roleNotice_.isEmpty() ? QString() : QLatin1Char(' ') + roleNotice_));
         emit updated();
     }
     return started;
@@ -3383,7 +3488,8 @@ void ComposerSessionPanel::refreshViews() {
     }
     QStringList roles;
     for (const auto& r : c->roleOrder()) roles << q(r);
-    plan_->setText(tr("Plan: %1 | status %2 | provider: %3").arg(roles.join(QStringLiteral(" > ")), q(orch::sessionStatusName(c->status())), svc_->providerModeText()));
+    plan_->setText(tr("Plan: %1 | status %2 | provider: %3").arg(roles.join(QStringLiteral(" > ")), q(orch::sessionStatusName(c->status())), svc_->providerModeText()) +
+                   (svc_->roleNotice().isEmpty() ? QString() : QStringLiteral(" | ") + svc_->roleNotice()));
     findings_->setRowCount(static_cast<int>(c->findings().size()));
     for (int i = 0; i < static_cast<int>(c->findings().size()); ++i) {
         const auto& f = c->findings()[static_cast<std::size_t>(i)];
