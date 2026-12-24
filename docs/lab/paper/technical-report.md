@@ -2652,6 +2652,142 @@ derivation trails make it possible for reviewers to inspect how results were pro
 do (Pineau et al. 2021; Raji et al. 2020). LLM results remain recorded but not shown to be reproducible. Local Qwen
 repeatability is untested.
 
+### 9.6 What the evidence reaches, per pipeline step
+
+Moved word for word from the manuscript on 2026-12-23. Unprefixed section, slot, table, item and limitation numbers in it are the manuscript's.
+
+Each paragraph below takes one pipeline step and its focus claim, and splits what we can say by evidence label. Claim
+C04 (roles) stays an open question here; its one registered contrast, arm C against arm D designed to match arm C's median cost, did not show higher adherence (Section 6, Slot G). It compares only
+the plan step, so it does not test roles. *Literature:* at the same workload, two coding agents that split the work succeeded less often than one agent doing all of it (Khatua et al. 2026, preprint). An audit of nine multi-agent studies found a mean difference of -0.042 against sampled or budget-matched baselines (Sajjadi Mohammadabadi 2026, preprint). One study found the opposite: seven agents scored higher than one with the same tools, at unrecorded cost (Bansal, Jindal and Wang 2026). None is about music (technical report Section 1.2).
+
+**Plan (C01).** *Literature:* Bhandari et al. (2026) report that an LLM-only baseline (ComposerX) matched the
+requested key and time signature on every valid output, and the key significantly more often than their plan executed
+by a trained decoder, but wrote valid ABC for only half the prompts. Ding (2026; a counted link under C02, C05 and C06, cited here as context, not as C01 support) reports that 81.03% of
+LLM-written music programs compiled and 15.98% met
+every hard constraint. Neither tests an LLM plan compiled by seeded engines. *Product test:* the validator rejects by
+construction plans with syntax, name or range errors and some contradictions inside the plan; it does not check musical quality or the brief (Section 3.2). *Observed:* 183 of 229
+recorded cells produced an accepted plan, after up to two repair turns where the product allows one; of the 46
+failures, 37 (all Qwen) ended with no compiler diagnostic, on the output budget or the tool protocol by their lost
+error strings, and 9 on a compiler diagnostic at a repair turn (4 syntax, 3 unknown names, 2 other checks). In 79 of 183 plans the compiler validated constructs it does not generate (Section 5.8). In per-protocol
+pairs at seed 2026, the LLM arm alone met the stated key in 10, 10, 7 and 4 prompts and the parser alone in none
+(Section 5.8); this is a count, not a sampled effect. *Post-hoc explanation:* the parser's key phrasing coverage may
+explain that contrast, since every parser miss lies in two
+phrasings. *Untested hypothesis:* that a plan meets more constraints than direct note writing at matched budget is
+untested (Section 10.1).
+
+**Structure (C02).** *Literature:* work on trained generators reports mixed results for explicit structure. Theme
+Transformer repeated its theme without developing it, by its authors' account (Shih et al. 2023), and Dai, Yu and
+Dannenberg (2022) found interactions between structure and melody, rhythm and harmony that pasting phrases into a
+repetition template misses. Both concern trained generators, so they bear on MGL only by analogy. *Observed:* the models
+wrote structure into their plans: the median plan had 5 sections and 5 tracks, and named themes appeared in 17-54
+plans per arm (Section 5.8, measure 6). Energy-ramp ends and cadence goals were validated but not generated (Sections
+3.2, 5.8). *Untested hypothesis:* that the plan's upper layer gives structure a listener would perceive is untested
+(Section 9, item 9).
+
+**Tools (C05).** *Literature:* tool observations can ground a model in computed facts in search and arithmetic
+settings (Yao et al. 2023; Gou et al. 2024), yet in one preprint four GPT-family models with generic file and Python
+tools degraded delegated document edits more than without them (Laban et al. 2026). *Product test:* role tools only read, analyse or propose, and tool changes are staged
+as proposals (Section 3.5). *Observed:* in exploratory runs, tool use varied with settings from 0 to 520 calls, and a
+diagnosis tool misled on 2 of 4 songs (Section 5.11). In X8, all 28 Qwen-tools plans and 6 of the 14 Claude-tools
+plans accepted without repair had made tool calls (the Claude count re-checked, the Qwen count from the lost record; Section 5.8). *Untested
+hypothesis:* that tools help a model diagnose or repair a score is untested; the tool-grounded diagnosis arm did not
+run (Section 10.1). *Separate later studies (Section 6.4; exploratory, development briefs):* with the plan checker and the engine list as tools and at most 6 model calls, more plans were accepted than by direct writing with one repair call: +0.317 in T1, +0.300 in RR-1 and +0.333 in P3. The checker is also the rule for acceptance, most failed direct attempts in RR-1 and P3 ended on one construct that our reference shows in no example (Section 6.4), and a tool attempt cost about three times a direct attempt. *Post hoc, P3 only:* up to three direct attempts, stopped at the first accepted plan, would have reached 0.875 at about 0.20 USD per brief, against 0.833 at about 0.36 USD for one tool attempt (tools minus direct -0.042, 90% bootstrap interval -0.142 to 0.075). So these studies do not show that tools beat more direct attempts at equal cost. The O-min pilot offers the roles no tools; its outcome, completed songs, says little about tools.
+
+**Revision (C06).** *Literature:* Stechly et al. (2025) found that, with a sound verifier, the content of the feedback
+mattered little in three of four tasks, and re-asking the model matched or beat it. Olausson et al. (2024) found that
+test-validated self-repair of code gained little at matched budget. *Product test:* the product allows one repair turn
+with codes and locations and then refuses; a commit on a stale base revision or a locked item is refused (Sections 3.1,
+3.6). *Observed:* in X4, 240 of 240 injected stale, locked and invalid edits were refused with state unchanged, and 80
+of 80 controls were accepted (Section 5.4). The X8 harness accepted 48 plans with no repair turn, 77 after one and 58
+after two, with full diagnostics and hints rather than the product's codes and locations (Section 5.8; Claude counts re-checked, Qwen counts from the
+lost raw record). *Post hoc, RP-031 (Claude, medium effort, accepted plans only):* one repair call with the full compiler diagnostics succeeded for 38 of 101 refused plans (arm A and var-A); a fresh plan with no repair was accepted in 59 of 300 cells (arm D). The mean difference per brief was +0.198 (90% bootstrap interval 0.112 to 0.284; higher in 20 briefs, the same in 3, lower in 7), at a similar cost per call (about 0.06 and 0.07 USD). The arms ran at different times. The repair call also showed the refused plan, so this does not isolate the diagnostics. Of the 63 plans refused again, 45 named a harmony that the plan does not define, so the result also depends on what our reference explains (Section 6.2, Slot C). *Untested hypothesis:* that a located repair fixes more faults in the music than an equal-budget resample is untested in
+this report (the registered RC1 entry E29 was not estimable; Section 6.2, Slot H), and X4 did not measure false
+refusals of valid proposals (Section 5.4; Section 8.2, item 5). RC1 entry E06 measured one narrow case on the later
+build: 0 of 300 allowed one-note edits beside a region lock were refused.
+
+**Metrics (C13).** *Literature:* symbolic metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al.
+2025), and under strong optimisation a proxy can rise while its target falls (Gao, Schulman and Hilton 2023a).
+*Observed:* in X6, five of five testable pitch metrics moved as predicted (E64 later marked four of them as invalid until fixed), our plan misassigned two, and accent
+alignment failed velocity invariance (Section 5.6); the earlier metric study recorded 11 failures over 36 synthetic
+pieces (Section 5.10). *Exploratory association:* in X7, a mean 0.68 of non-dominated candidates lay outside the
+composite's top 3 (bootstrap 95% 0.64-0.71), which lay inside the range of a random ranking (0.70 in expectation,
+permutation 95% 0.66-0.74; Section 5.7). *Post-hoc explanation:* nearly unrelated objectives (median |ρ| ≤ 0.22) are
+consistent with most candidates being non-dominated, as chance predicts. *Untested hypothesis:* that any metric tracks
+what listeners hear is untested; no listening study was run, and the owner's one blind session would only describe
+agreement with one listener, never validate a metric (Section 6.4; Section 8.2, item 16). *RC1 narrowing:* after E59
+the weight-profile composite is removed from quality wording, C13-R1 is limited to metrics whose declared relations hold (E41), and the 39
+metrics named by E64 are marked invalid until fixed, although a later check found the cause in the MIDI file, which loses the track roles (Section 6.2, Slots D and E; exploratory).
+
+**Re-execution (C20).** *Observed:* repeated runs gave byte-identical MIDI in 72 of 72 `generate` pairs and 60 of 60
+`mgl compile` pairs (Section 5.1), and all 183 X8 realisations were byte-identical on rerun and identical to the hash
+recorded on the earlier build, 2 via version-1 re-encoding (Section 5.8). *Literature:* missing dependencies and
+environment drift are measured leading causes of failed re-execution elsewhere (Trisovic et al. 2022; Pimentel et al.
+2021). *Post-hoc explanation:* the small code distance between the two builds (10 changed core files) may explain the
+cross-build identity (Section 5.8). *Untested hypothesis:* byte identity of the pinned build on another machine is untested. A later build with portable mathematics matched the same table of 132 X1 outputs on the study PC and, at commit `e16ba99584`, on a Mac (arm64, AppleClang; test `regression.x1_census`, 2026-12-23). With another runtime library the frozen RC1 build was tested only on the same PC (Linux build, 1,670 songs identical, whose 328 plans name 7 of the 292 engines; reproducibility statement); the engines call math-library functions whose results can differ between versions (Section 8.2,
+item 10); the LLM step is recorded, not shown to be repeatable.
+
+**Slot I. What RC1 adds, by pipeline step.**
+
+- *Plan.* Exploratory: the plans of arm C's route scored higher than arm A's on the named key, mode and metre when failed plans count 0. Where both arms have a value, arm C's shift was not above 0, so the difference comes from failed cells, and these may come from the different instructions of the arms (Slot G).
+  Exploratory: no closer following could be shown for arm C's plans than for arm D's, which does not show that they are equal. The limits stand in Slot G.
+- *Tools.* All 30 tool cells of RP-031 and all 89 counted cells of R-1 stopped at the registered limit of two tool turns, so RC1 says nothing about tools beyond that limit. Later studies with limits of 6 and 12 are in Section 6.4.
+- *Structure.* RP-031 scored no structure, only key, mode and metre.
+- *Revision.* RP-031 gives no test of model revision: every note edit after the plan came from offline rules.
+- *Metrics.* Adherence uses the product's own key estimate from the notes, so an error there enters every arm.
+  In an exploratory check of 26 other songs of ours, on a later build that is not gated, it named another key than the plan in 4 (0.154, 95% interval 0.044 to
+  0.349), each time the relative key or a fifth away (`research-review-audit/rp501-reader-errors.md`).
+  In a second exploratory check, of 419 later funk songs written by models, it named another key than the asked one in 204 (0.487, 95% interval 0.438 to 0.536):
+  in 64 of 200 major and minor songs and in 140 of 219 dorian and mixolydian ones, where the nearest of major and minor counted as right
+  (`research-review-audit/rp452-key-accuracy.md`). Whether the estimate or the song is at fault was not decided.
+  The offline engine with no model (arm R, context only) also had a median of 1.000, so a median of 1.000 on this score says little.
+- *Re-execution.* Planned reproduction steps completed and reviewed: one of three, the Linux step (2026-12-15). E26 was not run (Slot H), and nothing is concluded from it.
+
+### 9.7 Alternative explanations and falsifying conditions
+
+Moved word for word from the manuscript on 2026-12-23. Unprefixed section, slot, table, item and limitation numbers in it are the manuscript's.
+
+For each step, the opening sentences give an alternative reading of the evidence in Section 7.2, and the closing one
+gives the result that would falsify the step's claim. No completed run in this report has tested any of them in full; the registered RC1 entries that bear on them are reported, as exploratory, in Section 6.2. The six claims were chosen on 2026-12-06, before any registered run (`v2/narrative-plan.md`).
+
+**Plan (C01).** The X8 key and tempo counts are consistent with copying an instruction into plan metadata, and so say
+nothing about a benefit of the plan layer (Section 5.8). Direct writing with checks can also gain: in one preprint, a general 4B LLM with
+no plan layer scored 0.160 on mixed constraints, and best-of-8 verifier reranking of its ABC output raised this to 0.393
+(Liu and Tang 2026, Table 3). The claim would be falsified by a matched comparison on the same briefs, models and call budget in which
+direct writing with the same checks (rerank or repair) reaches the plan route's constraint satisfaction, or in which
+the plan route scores lower.
+
+**Structure (C02).** Structure in the output may come from the engines and genre profiles rather than from the plan;
+no ablation separates the plan from the engines (Section 9, item 8; RC1 entry E02 only removes the section blocks from
+the plan). The claim would be falsified by a matched comparison in which the
+same generator receives the same form information either as an explicit upper layer or flat, and shows no gain on a
+perceptually validated structure measure or in a powered listening test.
+
+**Tools (C05).** Models can adopt a tool's wrong output: in one music-analysis preprint, five audio-language models followed a tool's
+stated conclusion even when it was wrong (Rajesh et al. 2026, Section 3). The range of 0 to 520 tool calls is consistent with
+settings rather than task need driving tool use (Section 5.11). The claim would be falsified if blindly labelled
+analyzer-grounded critiques held as many or more wrong statements about the score (key, chord or bar facts) as the
+same model's critiques without tools.
+
+**Revision (C06).** The gain from a repair loop may come from verification plus resampling rather than from located feedback (Stechly et al. 2025), although for two small models with six text constraints at once, repair with located tool feedback and past examples did better than resampling (Zhang et al. 2025b). In X4, each stale edit also reverted every intervening commit, so any whole-score check
+would refuse it (Section 5.4). The claim would be falsified if, on fixtures with seed-sensitive failures, located MGL
+diagnostics gave no higher repair rate than an equal-budget generic instruction or equal-budget resampling against the
+same check, for both Claude and Qwen, or if an accepted revision failed a validation or lock check it had passed
+before.
+
+**Metrics (C13).** The X6 passes may reflect properties the engines place by design: chord-tone ratio falls when
+on-beat notes lose the chord membership the engines place (Section 8.1). A later identity control moved no metric, so the velocity failure is not a serialisation effect; the metric's formula predicts it
+(Section 5.6). The diagnostic-only reading
+would be falsified by a per-piece study in which a hand-crafted symbolic metric, scored on pieces from several systems
+and genres, predicts independent listener ratings out of sample. The exploitation risk would be falsified for this
+system by an equal-budget search that raises our metrics without lowering endpoints hidden from it.
+
+**Re-execution (C20).** Cross-build identity is consistent with the small code distance between the builds, and so
+says nothing about robustness of the design (Section 5.8). The claim would be falsified if the X1 and X8 censuses, run from the pinned
+build on a second machine with the same binary and runtime library, gave a hash mismatch, or if an outside party
+following the pinned build instructions could not build or run it. Of the planned steps in the reproducibility
+statement only the Linux step has been completed and reviewed, and none is this same-binary test: step W and Linux Track A use the same host, and the macOS
+A-ind leg uses its own unpatched build with cross-architecture tolerances.
+
 ---
 
 ## 10. Simulated review waves and fact audit
