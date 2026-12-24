@@ -59,3 +59,7 @@ MVP = US1 (version 1 note). US2 adds version 2 in the same parser.
 - [X] T015 One helper (storedRequest) writes the request of campaign.json and of both result paths, so a rejected version 2 job (MG-4180) holds no seed; a job's own `seed` counts also beside a `request` object (refused in version 2, named in version 1), in src/evolution/campaign.cpp; written, not yet compiled
 - [X] T016 cli.campaign_seed gains the cases both, v1_resume, rejected and the report-keys check, each with a planted fault, and passes on its exit code (no output pattern), in tests/cli/campaign_seed.cmake and tests/cli/CMakeLists.txt; written, not yet run
 - [X] T017 spec.md scenarios 3-5, edge cases and SC-001/SC-002/SC-004 after the reading; docs/guides/build.md wording (seed anywhere, the resume note, exit 0/6 with a rejected job, the report and result rows)
+
+## Phase 6: Convergence
+
+- [ ] T018 Turn cli.campaign_seed red with the code plants planted-4138-v2-accepts.patch and planted-4138-v1-silent.patch (outside the repository), beside its in-test answer plants, per SC-004, FR-007 and group brief rule 4 (missing)
