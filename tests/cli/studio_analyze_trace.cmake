@@ -18,7 +18,7 @@ macro(fail msg)
     message(STATUS "FAIL: ${msg}")
     math(EXPR _failures "${_failures} + 1")
 endmacro()
-set(_head "SONG \"Trace\"\nTEMPO 100\nMETRE 4/4\nKEY C D E F G A B\nPAT bassW BASS len=0.9\nG x... .... .... .... : C1\n")
+set(_head "SONG \"Trace\"\nTEMPO 100\nMETRE 4/4\nKEY C C# D D# E F F# G G# A A# B\nPAT bassW BASS len=0.9\nG x... .... .... .... : C1\n")
 # A one-bar lead pattern NAME at semitone offset SHIFT from C3 (offsets up to 63 stay below 128).
 function(lead_pat out name shift)
     set(_p "")
