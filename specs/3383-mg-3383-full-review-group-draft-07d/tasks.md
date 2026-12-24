@@ -38,7 +38,7 @@ assertion (`near_copy`) fails on it.
 ## Phase 6: Polish
 
 - [ ] T008 Byte identity (FR-005, SC-004): the case asserts no `classification` key without a background; `cli.r6_studio_screen` keeps tests/fixtures/r6_screen/golden_screen.json byte-identical (never run with UPDATE); a rerun of the case's reports is byte-identical (FR-007).
-- [ ] T009 Run `ctest -N -R` with the regex above (not empty), then the regex through the test token; apply the planted-fault patch once and record that the case fails.
+- [X] T009 Run `ctest -N -R` with the regex above (not empty), then the regex through the test token; apply the planted-fault patch once and record that the case fails. (reader PL, 2026-12-24: plant log spec-handover/MG-3383-plants-run-2026-12-24/planted-3383-any-common-sequence.log: core.screen_common_label and cli.screen_common_label fail; baseline-3874cf45.log 21 of 21 passed)
 
 ## Dependencies
 
