@@ -37,7 +37,8 @@ FR-003 (text sent to an AI) and FR-005 (shown text) wait for the owner's yes bef
 - Text builder: `src/ai/verbs.cpp` builds the request text (`mglOrNotes` :511-518, song block :621-631, whole text :705-716) from
   `VerbInput` (include/midigenesis/ai/verbs.h:61-63). The builder gets the person's privacy policy (shareTitle, shareTrackNames) in
   `VerbInput` and, when they are off, writes `(title withheld)` for the title and role names for the tracks in the song text, the locks
-  text (:501) and the maps.
+  text (:501), the maps (:483), the scope and the critique. In the chart form (:618-624) the chart text's title line and lane `name=`
+  values are renamed too (include/midigenesis/mgl/chart.h:258, :229); its comments are left as typed (spec Clarifications).
 - Role names: reuse `songTrackAliases` / `effectiveTrackAliases` (include/midigenesis/ai/privacy.h:77-80), the same aliases the
   contextual actions use (MG-611, src/orchestration/contextual_actions.cpp:787), so the names match the rest of the product.
 - Reply: `checkVerbReply` (verbs.h:185) maps role names back to the base song's tracks before it compares and applies; a name it does

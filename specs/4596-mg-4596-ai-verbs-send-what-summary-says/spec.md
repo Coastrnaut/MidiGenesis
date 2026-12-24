@@ -18,7 +18,11 @@ summary. The s5a critique plan to a local model is left out of the summary." Rep
 - **Share title / Share track names**: the person's privacy settings. Both are off by default.
 - **Outbound text**: the exact bytes of one request as the provider would receive them.
 - **Withheld title**: the text `(title withheld)` in place of the song's title.
-- **Role name**: a track named by its role and number (for example `bass 1`), in place of the person's track name.
+- **Role name**: a track named by its role and number (for example `bass 1`), in place of the person's track name. The form is
+  `<role> <n>`: n counts from 1 per role in track order, so a lone bass track is `bass 1` and the second bass track is `bass 2`
+  (exactly as `songTrackAliases` of MG-611 names them, include/midigenesis/ai/privacy.h:77-80).
+- **Comments in a chart text**: lines the person wrote as comments inside a chart text. They are the person's own words and are sent
+  as typed; they are not searched for names (Clarifications).
 
 ## Facts at the copy's commit (integ/rolling, read 2026-12-24)
 
@@ -48,8 +52,13 @@ Lead decisions, recorded as reversible; FR-003 and FR-005 wait for the owner's y
   the person's own words and are sent as typed (the summary says so). Every verb that sends a song is covered.
 - Q: What do the request record and an opted-in transcript keep? → A: The outbound text as sent (with `(title withheld)` and role names);
   the name map is never stored or sent (FR-009).
-- Q: What if a track name is also used inside a chart text or a comment? → A: The chart text is sent as it is today; the summary
-  says comments inside a chart text are sent (as ai-composer.md:1197 already says). Only the title and track name fields are renamed.
+- Q: What if a track name is also used inside a chart text or a comment? → A: The chart text's own name fields are renamed like the
+  MGL ones: its title line (include/midigenesis/mgl/chart.h:258) becomes `(title withheld)` and each lane's `name=` value (chart.h:229)
+  becomes the role name. The rest of the chart text, its comments included, is sent as it is today; the summary says comments inside a
+  chart text are sent (FR-005, as ai-composer.md:1196 already says). (Reader T1R, 2026-12-24: the earlier wording "the chart text is
+  sent as it is today" let the chart title and lane names through and contradicted FR-001/FR-002.)
+- Q: Is a track whose name is already a role name (for example "Bass") renamed? → A: No. As in MG-611 (`effectiveTrackAliases`,
+  privacy.h:78-79), a role name says nothing private and is left as it is; every other name is replaced.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -73,6 +82,9 @@ each track name.
    sent (after redaction) and the summary says "Sent" for both.
 4. **Given** the settings off, **When** the AI's reply changes the track named `bass 1`, **Then** the change lands on "Anna's bass" and
    the song keeps its own names.
+5. **Given** Share title on and Share track names off (and, in a second row, the reverse), **When** the person runs the verb, **Then**
+   only the shared one is sent (after redaction), the other is withheld as in scenario 1, and the summary says "Sent" for the shared one
+   and "Not sent" for the other.
 
 ### User Story 2 - The summary says the whole song is sent (Priority: P1)
 
@@ -92,7 +104,8 @@ are sent.
 
 - A song with no title: nothing to withhold; the request holds no title line.
 - Two tracks with the same role: numbered in track order (`bass 1`, `bass 2`).
-- A track name that equals a role name: still replaced, so a name never leaks by chance.
+- A track name that equals a role name (any case, for example "Bass"): left as it is, as in MG-611; a role name is not private
+  (Clarifications). Its number still counts, so the next bass track is `bass 2`.
 - The MGL cannot express the song and the plain event lines are sent instead: the same renaming applies.
 - The reply uses a person's real track name instead of the role name: it is mapped to that track as today (the name came from the
   person, not from the request), and no name is added to a later request.
@@ -104,25 +117,36 @@ are sent.
 
 ### Functional Requirements
 
-- **FR-001**: With Share title off, the outbound text of every AI verb on both routes MUST hold `(title withheld)` in place of the title,
-  and the title MUST NOT appear anywhere in it.
-- **FR-002**: With Share track names off, the outbound text of every AI verb on both routes MUST name each track by role and number,
-  in the song text, the locks text and the maps, and no track name MUST appear in it.
+- **FR-001**: With Share title off, the outbound text of every AI verb on both routes (Claude API and Claude Code) MUST hold
+  `(title withheld)` in place of the title in the MGL song text and in a chart text's title line, and the title MUST NOT appear anywhere
+  else in it (plain event lines, scope, locks, maps, critique), outside comments in a chart text.
+- **FR-002**: With Share track names off, the outbound text of every AI verb on both routes (Claude API and Claude Code) MUST name each
+  track by its role name in the song text (MGL, plain event lines, a chart text's lane `name=` values), the scope, the locks text, the
+  maps and the critique, and no track name other than a role name MUST appear in it, outside comments in a chart text.
 - **FR-003** (text sent to an AI; WAITING FOR OWNER): FR-001 and FR-002 change the text sent to an AI. Implement only after the owner's
-  yes, recorded in this spec's notes with its time. Until then the fallback is FR-005's text that says the title and names are sent.
+  yes, recorded in an "Owner decisions" section at the end of this spec.md (date, time in EST, the owner's words verbatim and the
+  session that relayed them) and named in the ledger notes. Until the yes, nothing of FR-001/FR-002 is implemented and the request
+  stays as today. If the owner declines, FR-001/FR-002 are dropped and FR-005's fallback sentence (which also waits for the owner)
+  says that the title and track names are sent.
 - **FR-004**: The whole song stays in the request (owner rule: the AI must see the notes).
 - **FR-005** (shown text; WAITING FOR OWNER): The privacy summary MUST say what an AI verb sends. Proposed sentence for the
-  `score_context` statement: "Sent: the song's notes (every track and section, as MGL or chart text), its locks and the task's
-  instructions. AI verbs need the notes to change them." The title and track name statements keep their text and become true by
+  `score_context` statement: "Sent: the song's notes (every track and section, as MGL or chart text, with any comments written in the
+  chart text), its locks and the task's instructions. AI verbs need the notes to change them." (Reader T1R, 2026-12-24: the comments
+  clause is added so that the summary covers the Clarification on chart comments; the whole sentence still waits for the owner.) The title and track name statements keep their text and become true by
   FR-001 and FR-002. If the owner declines FR-003, proposed instead: "Sent: the song title and track names, which AI verbs need to
   edit the song."
 - **FR-006**: A reply that refers to a role name MUST be applied to the track it stands for; the song keeps its own names.
 - **FR-007**: The pages (ai-composer.md around :1195-1197 and :1438-1443, privacy-security.md around :842) MUST say the same as the
   summary, in the same commit.
-- **FR-009**: The name map MUST stay on this computer for the time of one request; the request record and an opted-in transcript keep the
-  outbound text as sent.
+- **FR-009**: The name map MUST stay on this computer for the time of one request and MUST NOT be stored or sent; the request record and
+  an opted-in transcript keep the outbound text as sent (with `(title withheld)` and role names). The AI's raw reply text is stored only
+  when the person has turned transcripts on, as today; mapping role names back (FR-006) stores nothing new.
+- **FR-010**: This feature changes no send rule: a verb is sent once, on the route the person chose, after the preview and consent of
+  today; it is never resent by itself and never switched to another route or provider, and the offline path is unchanged.
 - **FR-008**: A test MUST compare, for each route, the captured outbound text with the summary shown before the send, and fail when the
-  summary says "Not sent" for the title or a track name that the text holds.
+  summary says "Not sent" for the title or a track name that the text holds. This one test per route (in
+  tests/gui/test_api_verb_route.cpp and tests/gui/test_ai_verbs_gui.cpp) is also the measurement of SC-001 and SC-002; no other test
+  searches the outbound text for the title or the names.
 
 ### Key Entities
 
@@ -135,7 +159,9 @@ are sent.
 - **SC-001**: In 100% of AI verb runs with both settings off (each verb, both routes), the title and every track name are absent from the
   outbound text.
 - **SC-002**: For each route, every "Not sent" statement of the summary is true of the captured outbound text.
-- **SC-003**: A planted fault (the title left in the song text while the summary says withheld) turns exactly the FR-008 test red.
+- **SC-003**: A planted fault (the title left in the song text while the summary says withheld) turns exactly the FR-008 test red (its
+  row on each route) and no other test; the run's CTest log is kept as the evidence
+  (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4596-ctest.log, outside the repository).
 - **SC-004**: Replies that use role names are applied to the right tracks in 100% of the test cases.
 
 ## Assumptions
@@ -144,3 +170,5 @@ are sent.
 - `(title withheld)` and role names are the forms the summary already promises.
 - The library's short musical summary (ai-composer.md:1197) is not changed by this feature.
 - Owner texts waiting: FR-003 and FR-005 (listed in the report to the lead).
+- Dependencies: the privacy summary of MG-2356 (MG-179), whose statements this feature makes true, and the role names of MG-611
+  (`songTrackAliases`, `effectiveTrackAliases`), which this feature reuses unchanged. Both are on main at the copy's commit.
