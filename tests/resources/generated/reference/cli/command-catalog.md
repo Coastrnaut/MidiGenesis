@@ -10910,6 +10910,23 @@ Output schema (`result`):
   "properties": {
     "bars": {
       "items": {
+        "properties": {
+          "bar": {
+            "type": "integer"
+          },
+          "f1": {
+            "type": "number"
+          },
+          "from_notes": {
+            "type": "integer"
+          },
+          "matched": {
+            "type": "integer"
+          },
+          "to_notes": {
+            "type": "integer"
+          }
+        },
         "required": [
           "bar",
           "from_notes",
@@ -10938,15 +10955,37 @@ Output schema (`result`):
     },
     "notes": {
       "items": {
+        "description": "also before and after: the note's track, start, pitch, duration and velocity, or null for an added (before) or removed (after) note",
+        "properties": {
+          "bar": {
+            "type": "integer"
+          },
+          "beat": {
+            "type": "integer"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "track": {
+            "type": "integer"
+          }
+        },
         "required": [
           "id",
           "kind",
           "track",
           "bar",
           "beat",
-          "fields",
-          "before",
-          "after"
+          "fields"
         ],
         "type": "object"
       },
