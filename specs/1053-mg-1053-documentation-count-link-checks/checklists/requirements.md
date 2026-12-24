@@ -9,7 +9,7 @@
 - [x] No implementation details (languages, frameworks, APIs)
 - [x] Focused on user value and business needs
 - [x] Written for non-technical stakeholders
-- [x] All mandatory sections completed
+- [ ] All mandatory sections completed -> wrong, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): stories 2 to 6 had no "Why this priority"; one line added to each; open for a second look
 
 ## Requirement Completeness
 
@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [x] Feature meets measurable outcomes defined in Success Criteria
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> wrong, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): SC-006 named two tests that are no longer registered and not in gate 1's log; it now names governance.r6_repo_check_helpers #2500, repo_check_helpers_shard2 #2501 and _shard3 #2502 (passed in gate 1). Not built: SC-004's unreachable commit (docs_spec_absence.cmake) runs nowhere; it belongs to MG-1099: open
 - [x] No implementation details leak into specification
 
 ## Notes

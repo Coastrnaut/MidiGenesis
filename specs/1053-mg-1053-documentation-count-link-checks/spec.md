@@ -56,6 +56,8 @@ folders.
 A guide renamed or moved into a data folder still counts, or is reported as unknown and fails; there is no hidden
 exemption by folder.
 
+**Why this priority**: a move into another folder must not take a guide out of the owner's limit.
+
 **Independent Test**: planted tree with an ordinary guide moved into a test data folder and a prose file given a
 non-document extension.
 
@@ -74,6 +76,8 @@ non-document extension.
 
 Spec Kit and Claude tool configuration (for example `.specify/` templates and `.claude/` skill files) are exempt
 only when listed in the approved rules; a guide disguised as tool configuration is caught.
+
+**Why this priority**: tool configuration is the one exemption, so it must not become a hiding place.
 
 **Independent Test**: planted tree with real-looking `.specify`/`.claude` configuration listed in the rules and a
 guide placed under `.claude/` that is not listed.
@@ -94,6 +98,8 @@ guide placed under `.claude/` that is not listed.
 Every counted document's local links are checked: target file present and anchor present; source-commit links name
 a full commit id. No network fetch happens; external links are listed as not checked.
 
+**Why this priority**: a broken link misleads a reader, but it does not break the limit itself.
+
 **Independent Test**: planted documents with a broken local anchor, a missing local file, a short or malformed
 commit id in a source link, a valid one and an external link.
 
@@ -112,6 +118,8 @@ commit id in a source link, a valid one and an external link.
 On a merge candidate after retirement, no active `specs/` folder remains, and every cited spec path names the commit
 where it can still be read.
 
+**Why this priority**: retired specs must stay readable through their commit, without a copy in the tree.
+
 **Independent Test**: planted tree with and without a `specs/` folder, and a citations file with full and malformed
 commit ids; a disposable git repository proves the cited commit is reachable.
 
@@ -128,6 +136,8 @@ commit ids; a disposable git repository proves the cited commit is reachable.
 
 The documents are never product inputs: a read trace of native product programs shows no read of a counted
 document.
+
+**Why this priority**: documentation is never a product input; a read would make a document part of the product.
 
 **Independent Test**: planted read traces (the MG-1006 `reads.tsv` format) with and without a product read of a
 counted document.
@@ -204,9 +214,9 @@ counted document.
   passes (5 of 5).
 - **SC-005**: A planted product read of a document fails, a clean trace passes (2 of 2), and no file outside the
   output folder changes.
-- **SC-006 (evidence)**: SC-001..SC-005 are shown by `governance.r8_docs_count_selftest` (log line
-  `docs-count self-test: OK`) and `governance.r8_docs_spec_absence_fixture` (disposable repository) in the targeted run
-  log.
+- **SC-006 (evidence)**: SC-001..SC-005 are shown by the planted cases inside `governance.r6_repo_check_helpers`,
+  `governance.repo_check_helpers_shard2` and `governance.repo_check_helpers_shard3`. The disposable repository with an unreachable
+  commit (SC-004) runs nowhere today; it belongs to MG-1099.
 
 ## Assumptions
 
