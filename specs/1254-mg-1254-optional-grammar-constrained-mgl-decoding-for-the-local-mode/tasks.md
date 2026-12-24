@@ -39,3 +39,9 @@
 ## Dependencies
 
 T001-T004 before stories; US1, US2, US3 share grammar_decoding.cpp and the test file, so run in order. MVP: US1 + US2.
+
+## Phase 7: Convergence
+
+- [ ] T017 Restrict the stated grammar capability to a loopback server: capabilitiesFor (src/qt/providersettings.cpp:296) and OpenAiCompatibleProvider::capabilities (src/qt/llm.cpp:642) advertise grammarConstrained for any LocalCompatible endpoint, with a test for a non-loopback endpoint per FR-007 (partial)
+- [ ] T018 Give applyGrammarOption's `off`/`unsupported` record and kGrammarUnsupportedAnnouncement a product caller, or narrow FR-005/SC-003 by amendment to the studio's on-or-refuse route (the only non-test caller writes the record only when a grammar is attached, src/orchestration/llm_song_plan.cpp:895) per FR-005, SC-003 (partial)
+- [ ] T019 Test the settings-to-flow link: StudioAiConnection::songConnection copies providerSettings().local.constrainPlans into constrainToGrammar (src/gui/ai_connection.cpp:561), which test_ai_song_flow bypasses with setProviderSource per FR-010 (partial)
