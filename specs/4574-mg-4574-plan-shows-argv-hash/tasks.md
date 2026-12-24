@@ -19,7 +19,7 @@
 
 ## Phase 4: User Story 2 - A send with another command line is refused (P1)
 
-- [ ] T006 [US2] Red test tests/cli/factory/test_factory_argv_mismatch.cpp: plan, consent, then the fake program's help no longer lists `--effort`: exit 4, `factory.argv_mismatch`, 0 starts of the fake; kill and run again: the same; unchanged help: 1 start and the record's `argv_sha256` equals the plan's; an old run.json without argv hashes: `factory.plan_without_argv`, 0 starts; `factory rerun --cell 1` with the changed help: the same refusal (spec Edge Cases)
+- [ ] T006 [US2] Red test tests/cli/factory/test_factory_argv_mismatch.cpp: plan, consent, then the test sets the fake program's route's test-only argument change (one extra argument, only with `--fake-claude`; help and flags unchanged): exit 4, `factory.argv_mismatch`, 0 starts of the fake; kill and run again: the same; no argument change: 1 start and the record's `argv_sha256` equals the plan's; an old run.json without argv hashes: `factory.plan_without_argv`, 0 starts; `factory rerun --cell 1` with the argument change: the same refusal (spec Edge Cases)
 - [ ] T007 [US2] Pass the planned hash with the request to the route and compare it in `beforeStart` in src/qt/factory_cli_route.cpp:50-54 (`cliArgvSha256(args)`); return `factory.argv_mismatch` with the contract's message
 - [ ] T008 [US2] Map `factory.argv_mismatch` to a pause in src/ai/factory/factory_run.cpp and refuse a cli run.json without `argv_sha256` with `factory.plan_without_argv` before `resolve` (:839)
 - [ ] T009 [US2] Extend tests/core_standalone/factory_run_check.cpp: a planted route whose argv hash differs gives 0 sends and the pause
