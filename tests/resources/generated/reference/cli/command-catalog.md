@@ -4003,13 +4003,38 @@ Output schema (`result`):
         },
         "output_tokens": {
           "type": "integer"
+        },
+        "worst_case": {
+          "description": "the whole run at its limits: max turns + 1 calls (the final turn without tools), each with the first call's reservation; covered and dimension are null without a session (advice only, the admission is unchanged)",
+          "properties": {
+            "calls": {
+              "type": "integer"
+            },
+            "input_tokens": {
+              "type": "integer"
+            },
+            "output_tokens": {
+              "type": "integer"
+            },
+            "upper_bound": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "calls",
+            "input_tokens",
+            "output_tokens",
+            "upper_bound"
+          ],
+          "type": "object"
         }
       },
       "required": [
         "input_tokens",
         "output_tokens",
         "estimate_label",
-        "admission"
+        "admission",
+        "worst_case"
       ],
       "type": "object"
     },

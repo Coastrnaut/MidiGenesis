@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 109,
     "mcp-route": 3,
-    "schema": 434,
+    "schema": 436,
     "sidecar": 1,
     "studio": 216,
     "trace": 2
@@ -5596,6 +5596,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.factory.reply_receipt/1",
+      "owner": "MG-3656",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3656-mg-3656-factory-batch",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.factory.reprove.plan/1",
       "owner": "MG-3680",
       "owner_source": "source-header",
@@ -7006,6 +7015,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/3678-mg-3678-core-must-sound",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.spend_tariff/1",
+      "owner": "MG-1336",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1336-mg-1336-privacy-provider-spend-ledger-operator-interact",
       "support": "supported"
     },
     {
@@ -9183,7 +9201,7 @@
       "owner": "MG-4341",
       "owner_source": "source-header",
       "registry": "parity-map",
-      "spec_path": "specs/4341-mg-4341-marks-in-window-and-command-line",
+      "spec_path": "specs/4341-mg-4341-private-window-cli",
       "support": "supported"
     },
     {
@@ -9192,7 +9210,7 @@
       "owner": "MG-4341",
       "owner_source": "source-header",
       "registry": "parity-map",
-      "spec_path": "specs/4341-mg-4341-marks-in-window-and-command-line",
+      "spec_path": "specs/4341-mg-4341-private-window-cli",
       "support": "supported"
     },
     {
@@ -9201,7 +9219,7 @@
       "owner": "MG-4341",
       "owner_source": "source-header",
       "registry": "parity-map",
-      "spec_path": "specs/4341-mg-4341-marks-in-window-and-command-line",
+      "spec_path": "specs/4341-mg-4341-private-window-cli",
       "support": "supported"
     },
     {
@@ -9210,7 +9228,7 @@
       "owner": "MG-4341",
       "owner_source": "source-header",
       "registry": "parity-map",
-      "spec_path": "specs/4341-mg-4341-marks-in-window-and-command-line",
+      "spec_path": "specs/4341-mg-4341-private-window-cli",
       "support": "supported"
     },
     {
@@ -9624,7 +9642,7 @@
       "owner": "MG-4263",
       "owner_source": "source-header",
       "registry": "parity-map",
-      "spec_path": "specs/4263-mg-4263-limited-merge-keeps-the-rest-of-the-draft",
+      "spec_path": "specs/4263-mg-4263-limited-merge-keeps-the-rest",
       "support": "supported"
     },
     {
