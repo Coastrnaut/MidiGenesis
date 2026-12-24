@@ -2786,7 +2786,7 @@ different: they refuse an existing target.
 
 A song can also be a MusicXML score (`.musicxml` or `.xml`): `validate`, `analyze`, `render`, `export`, `midi-export`,
 `lanes export`, `lanes album`, `adherence` and the other `midigenesis` commands that take a MIDI file read it. What a song cannot hold is printed as `score_not_read:` lines on stderr,
-and so is a part that the score lists and has no music for.
+and so is a part that the score lists and has no music for (`score-check --json` lists it under `not_read` as `part_missing`).
 
 ### Locks
 
