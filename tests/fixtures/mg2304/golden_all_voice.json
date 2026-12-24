@@ -1,0 +1,216 @@
+{
+ "command": "screen",
+ "content_hash": "15bf75836e20d03e1ba5bbb5628a9d84e30900e457e85052933ba8f81d431612",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "detector": {
+   "all_voice_note": "every voice line (MG-687 pitch-rank lines, top1..top8 and bottom1..bottom8) of every pitched track of the song and the reference; where voices cross a rank line follows the pitch rank, not the musical line",
+   "n": 6,
+   "name": "near_literal_ngram",
+   "symbols": "pitch interval clamped to +/-12 semitones and duration-ratio class of consecutive notes",
+   "transposition": "invariant",
+   "transposition_rule": "Pitch intervals and duration ratios are compared, never absolute pitches, so a copy transposed by any interval gives the same overlap and is reported as a hit when the original is.",
+   "unit": "the top line (highest note per onset) of each pitched track; drum and percussion tracks are not screened",
+   "version": "mg-085/1"
+  },
+  "disclaimer": "Similarity screening against the approved reference corpus only; not a legal determination of originality or noninfringement.",
+  "error_rates": {
+   "adjudication": "known by construction: a pair has a copy when the song was built from a passage of the reference of at least 8 notes and 8 beats, at any transposition, in any voice or track, with any rhythm, with at most a quarter of the notes changed or added; every other pair has none",
+   "basis": "measured on planted synthetic pairs made for this test, songs of at most 100 notes; these are not error rates for real music, and a longer song has more hits by chance",
+   "detector": {
+    "name": "near_literal_ngram",
+    "outcome_rules": [
+     "mg-085/1",
+     "mg-1243/1",
+     "mg-743/1"
+    ],
+    "version": "mg-085/1"
+   },
+   "false_hits": {
+    "count": 82,
+    "meaning": "pairs without a copy that the screen called a hit, of all pairs without a copy",
+    "of": 100
+   },
+   "misses": {
+    "count": 20,
+    "meaning": "pairs with a copy that the screen called clear, of all pairs with a copy",
+    "of": 160
+   },
+   "mode": "all_voice",
+   "threshold": 0.35,
+   "threshold_matches": true
+  },
+  "inputs": {
+   "references": {
+    "file": "refs.json",
+    "sha256": "a6d818b97be1b54e8827208bc5a398359f9fe30569ccec60927468a5ec14fce6"
+   }
+  },
+  "kind": "near_literal_screen",
+  "matches": [
+   {
+    "hit": true,
+    "overlap": 1.0,
+    "passage": {
+     "located": true,
+     "reference": {
+      "bars": [
+       1,
+       2
+      ],
+      "end_tick": 3840,
+      "start_tick": 0,
+      "track": "Line"
+     },
+     "song": {
+      "bars": [
+       1,
+       2
+      ],
+      "end_tick": 3840,
+      "start_tick": 0,
+      "track": "Bass"
+     }
+    },
+    "provenance": "original",
+    "reference_track": "Line",
+    "run_hit": true,
+    "shared_run": {
+     "beats": 8.0,
+     "notes": 12
+    },
+    "source": "line",
+    "track": "Bass"
+   }
+  ],
+  "max_overlap": 1.0,
+  "mode": "all_voice",
+  "outcome": "hit",
+  "representation_hits": [
+   "contour",
+   "interval"
+  ],
+  "representations": [
+   {
+    "containment": 1.0,
+    "hit": true,
+    "known": true,
+    "located": true,
+    "n": 6,
+    "reference_size": 5,
+    "representation": "interval",
+    "rhythm": "sensitive",
+    "shared": 5,
+    "source": "line",
+    "transposition": "invariant",
+    "version": "mg-743/1",
+    "voices": "all"
+   },
+   {
+    "containment": 1.0,
+    "hit": true,
+    "known": true,
+    "located": true,
+    "n": 6,
+    "reference_size": 6,
+    "representation": "contour",
+    "rhythm": "invariant",
+    "shared": 6,
+    "source": "line",
+    "transposition": "invariant",
+    "version": "mg-743/1",
+    "voices": "all"
+   }
+  ],
+  "run_rule": {
+   "exact": "a step is the pitch interval, the onset distance and the two note lengths between neighbouring notes, on a 480-per-quarter grid; a shared run of k notes is k-1 equal consecutive steps, at any pitch level and start time",
+   "min_beats": 8,
+   "min_notes": 6,
+   "rule": "run_hit when a shared run has at least min_notes notes and lasts at least min_beats quarter notes",
+   "version": "mg-1243/1"
+  },
+  "schema": "midigenesis.originality_screen/1",
+  "song_lines": [
+   {
+    "ngrams": 7,
+    "notes": 13,
+    "track": "Lead"
+   },
+   {
+    "ngrams": 6,
+    "notes": 12,
+    "track": "Bass"
+   }
+  ],
+  "sources": [
+   {
+    "approval": "own_work",
+    "approved_by": "not needed: own work",
+    "file": "ref-line.mgl",
+    "label": "line",
+    "lines": [
+     {
+      "ngrams": 6,
+      "notes": 12,
+      "track": "Line"
+     }
+    ],
+    "provenance": "original",
+    "sha256": "85f6df6466f9075a43f3f63aab8603e37bbc4d4069802d95031799585d85788b",
+    "version": "sha256:72c12ef30c0c5de316310e11fa044233c8e1faa490d21de2986161be3e96ca10",
+    "version_source": "content"
+   }
+  ],
+  "statement": "Near-literal screen: it finds melodic n-grams that the song shares with the given reference sources only. It is not a judgement of overlap risk or merit.",
+  "threshold": {
+   "note": "the default 0.35 stays uncalibrated until experiment E04 reports",
+   "rule": "hit when an overlap is at least the threshold; overlap = shared n-grams / n-grams of the reference line",
+   "status": "uncalibrated",
+   "value": 0.35
+  },
+  "voice_locations": {
+   "dropped": 0,
+   "entries": [
+    {
+     "notes": 12,
+     "reference": {
+      "bars": [
+       1,
+       2
+      ],
+      "end_tick": 3840,
+      "start_tick": 0,
+      "track": "Line",
+      "voice": "top1"
+     },
+     "song": {
+      "bars": [
+       1,
+       2
+      ],
+      "end_tick": 3840,
+      "start_tick": 0,
+      "track": "Bass",
+      "voice": "top1"
+     },
+     "source": "line"
+    }
+   ],
+   "tolerance": {
+    "min_notes": 6,
+    "mismatches": 0,
+    "pitch": "exact consecutive intervals, transposition invariant",
+    "rhythm": "ignored",
+    "voices": "MG-687 pitch-rank voice lines (top1..top8, bottom1..bottom8) of every pitched track"
+   }
+  },
+  "weighting": {
+   "reason": "no background corpus declared",
+   "status": "absent"
+  }
+ },
+ "revision": "rev_019b76da-a800-7cb5-bca7-ded65328e4e9",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}
