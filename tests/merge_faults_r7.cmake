@@ -104,4 +104,5 @@ mg_test_program(mg_core_tests mg4378_proposal_in_ai_song_check core_standalone/m
 target_link_libraries(mg4378_proposal_in_ai_song_check PRIVATE mg_core)
 mg_apply_flags(mg4378_proposal_in_ai_song_check)
 add_test(NAME ws.mg4378_proposal_in_ai_song COMMAND mg_core_tests mg4378_proposal_in_ai_song_check)
-set_tests_properties(ws.mg4378_proposal_in_ai_song PROPERTIES PASS_REGULAR_EXPRESSION "mg4378_proposal_in_ai_song_check: OK" TIMEOUT 300)
+add_test(NAME backlog.mg_4378.ac02 COMMAND mg_core_tests mg4378_proposal_in_ai_song_check)
+set_tests_properties(ws.mg4378_proposal_in_ai_song backlog.mg_4378.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg4378_proposal_in_ai_song_check: OK" TIMEOUT 300)

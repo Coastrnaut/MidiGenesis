@@ -2812,6 +2812,14 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_lk_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4378: the answers of the person's AI steps in a song that an AI wrote wait for the person
+    # (tests/gui/test_ai_answer_in_ai_song.cpp, offscreen; stand-ins in the program and on 127.0.0.1).
+    target_link_libraries(test_ai_answer_in_ai_song PRIVATE Qt6::Sql)  # tests/support/studio_accounts.h
+    add_test(NAME backlog.mg_4378.ac01 COMMAND mg_studio_tests test_ai_answer_in_ai_song rolesOfAPlan session)
+    add_test(NAME backlog.mg_4378.ac03 COMMAND mg_studio_tests test_ai_answer_in_ai_song actions varyPanel)
+    set_tests_properties(test_ai_answer_in_ai_song PROPERTIES TIMEOUT 900)
+    set_tests_properties(backlog.mg_4378.ac01 backlog.mg_4378.ac03 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-4405: Save & close in Run controls closes the studio, and only a real close is recorded as one
     # (tests/gui/test_save_and_close_closes.cpp, offscreen; no model, no network).
     target_link_libraries(test_save_and_close_closes PRIVATE Qt6::Sql)  # the test is the other program that holds the song

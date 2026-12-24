@@ -3924,6 +3924,12 @@ booked once and never resent by itself. When the plan, or the refusal of a plan,
 rerun is refused as uncertain (`studio.song.uncertain`, 7) and names `--abandon-uncertain`, which asks again and is paid again; taking the
 stored plan up instead is not possible yet. An exception after a send ends with exit 1 (`studio.internal`), and its
 message says that the reply is returned (or kept on the named draft) and was not resent.
+In a song whose notes an AI wrote (an MG Chart with a named writer), the command refuses before it asks, books or saves
+anything (`ws.service.ai_notes_protected`, 7; `result.calls` is 0) when it would ask a provider for a plan or generate the
+song, also with `--dry-run` (MG-4378). Use a new song folder, name a line without AI notes with `--branch`, or use **Compose
+with AI** in the studio, where each change waits for your approval. Without a provider, `--until plan` and `--until review`
+work there as in any song. A plan that you already have can be used elsewhere: `--until review --plan-out FILE --resume`
+writes it to a file and sends nothing.
 `result.genre {requested, used, fallback_announced, default, available}` names the genre profile the plan used.
 When the built-in planner made the plan, `result.unused_words` and a warning ("no effect on this song: tuba, violin") name
 the words of the brief that had no effect.
