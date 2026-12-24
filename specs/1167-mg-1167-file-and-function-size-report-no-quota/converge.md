@@ -21,7 +21,7 @@ identical bytes, in 11.8 s each (FR-004 asks for under 30 s). The last report is
 | FR-003 change since the last report | readPrevious (tab-separated copy), changeLines | size_report_fixtures (change-report, write-refreshes-last, reread-no-change, bad-last-first-report) | no |
 | FR-004 exit 0 / 2, never 1, plain string steps | `run` returns kExitOk or kExitError only | size_report_fixtures (bad-option-2, unwritable-2, ten-thousand-passes) | no |
 | FR-005 no quota words | fixed report text | size_report_fixtures (no-quota-words) | no |
-| FR-006 excluded paths with their rule | exclusionRule, "Excluded paths" section; holdout names counted only | size_report_fixtures (known-totals-report) | no |
+| FR-006 excluded paths with their rule | exclusionRule, "Excluded paths" section; paths that name the holdout are left out, only their number is given | size_report_fixtures (known-totals-report) | no |
 | FR-007 pinned marks | --pinned list or mgledger::registrationPaths(top, "HEAD") | size_report_fixtures (known-totals-report: `src/pinned.cpp` marked) | the real-tree pinned set is not planted (by reading only) |
 | FR-008 planted trees, byte compare | selfTest (amendment 001: the expected text is in the self-test) | size_report_fixtures | no |
 | FR-009 deterministic, --commit | no clock; sorted by lines, path, name | size_report_fixtures (same-bytes-twice) | no |

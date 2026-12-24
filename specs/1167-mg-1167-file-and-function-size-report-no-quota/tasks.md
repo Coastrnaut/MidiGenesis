@@ -55,4 +55,4 @@ MVP is US1 with the fixture comparisons; US2 adds the change section; US3 is a s
 
 ## Phase 7: Convergence
 
-- [X] T012 Record in an amendment that the exclusion rules are the report's own named list (fixtures/, planted/, generated/, third-party, holdout names counted only) and not MG-1006's table, or read MG-1006's rules, per FR-006 and the spec's MG-1006 assumption (partial) (2026-12-24: amendments/002.md)
+- [X] T012 Record in an amendment that the exclusion rules are the report's own named list (fixtures/, planted/, generated/, third-party, holdout names left out and only counted) and not MG-1006's table, or read MG-1006's rules, per FR-006 and the spec's MG-1006 assumption (partial) (2026-12-24: amendments/002.md)
