@@ -10,7 +10,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `docs.command_line_batches`, tests/song_album_guide.cmake
+- [X] T001 Register `docs.command_line_batches`, tests/song_album_guide.cmake (reader tick01, 2026-12-24: tests/song_album_guide.cmake:30-32; docs.command_line_batches Passed)
 
 ## Phase 2: Foundational
 
@@ -23,7 +23,7 @@ None.
 **Independent Test**: read the three places.
 
 - [ ] T002 [US1] Check: the sentence stands once in each of the three guides, after the heading words of its place; "nothing leaves this computer" and "everything stays offline" are said of no mode; the guides still say that both modes stop Claude Code in the studio; seen to fail before T003, tests/docs/command_line_batches/command_line_batches.cmake
-- [ ] T003 [US1] The three guides, docs/guides/ai-composer.md, docs/guides/privacy-security.md, docs/cli/README.md
+- [X] T003 [US1] The three guides, docs/guides/ai-composer.md, docs/guides/privacy-security.md, docs/cli/README.md (reader tick01, 2026-12-24: docs.command_line_batches Passed)
 
 ## Phase 4: User Story 2 - The sentence is true and the batches go on (P1)
 
@@ -31,7 +31,7 @@ None.
 
 **Independent Test**: a batch from the command line while a mode is stored.
 
-- [ ] T004 [US2] Test with the stand-in: with **Offline**, with **Local only** and without a stored mode the same batch sends 1 song; after `factory stop` a further start sends 0, tests/cli/factory/test_factory_auto_usage.cpp
+- [X] T004 [US2] Test with the stand-in: with **Offline**, with **Local only** and without a stored mode the same batch sends 1 song; after `factory stop` a further start sends 0, tests/cli/factory/test_factory_auto_usage.cpp (reader tick01, 2026-12-24: test_factory_auto_usage.cpp:206-224; cli.factory_auto_usage Passed)
 
 ## Phase 5: Polish
 
