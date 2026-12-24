@@ -81,7 +81,7 @@ sections of four bars (passes the check; swaps in section B with seed 3, not wit
 
 **Independent Test**: read the descriptions of the tools and the public page
 
-- [ ] T026 [US5] Say "asked engine" wherever the two stored fields are described: `include/midigenesis/core/engine_record.h`, `include/midigenesis/mgl/engine_coverage.h`, `src/mgl/engine_coverage.cpp`, `src/mcp/tools/inspection_tools.cpp`, `src/mcp/tools/arrangement_tools.cpp`, `src/export/package.cpp` (comment only)
+- [X] T026 [US5] Say "asked engine" wherever the two stored fields are described: `include/midigenesis/core/engine_record.h`, `include/midigenesis/mgl/engine_coverage.h`, `src/mgl/engine_coverage.cpp`, `src/mcp/tools/inspection_tools.cpp`, `src/mcp/tools/arrangement_tools.cpp`, `src/export/package.cpp` (comment only) **Result**: gate 1 on 336579c95f, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T204027Z/test-release.log: mcp.tool_catalog_current #701 passed (descriptions in the renewed list); the comments by reading. core/score.h:58, not in this task's list, belongs to MG-4453 (reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv))
 
 ## Phase 8: Polish
 
@@ -89,7 +89,7 @@ sections of four bars (passes the check; swaps in section B with seed 3, not wit
 - [ ] T028 [P] Write planted faults as patches in `C:/GIT/MidiGenesis-tmp/spec-handover/` (`planted-4278-*.patch`), one for each group of places, and check that each applies
 - [X] T029 Build, run `engine_callers|engine_swaps` and the suites of the changed areas; name the log **Result**: gate 1 on 336579c95f, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T204027Z/test-release.log: engine_callers, engine_swaps, test_composer_resume_run #1523 and the whole suite green (reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv))
 - [ ] T030 Run each planted fault and name the log in which its test is red
-- [ ] T031 Renew the list of tools `tests/fixtures/mcp/interop/tools.catalog.txt` after the last merge that changes a tool
+- [X] T031 Renew the list of tools `tests/fixtures/mcp/interop/tools.catalog.txt` after the last merge that changes a tool **Result**: gate 1 on 336579c95f, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T204027Z/test-release.log: mcp.tool_catalog_current #701 passed (descriptions in the renewed list); the comments by reading. core/score.h:58, not in this task's list, belongs to MG-4453 (reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv))
 - [ ] T032 Compare the answers and the saved songs of the program of before and of now for the plans without a swap (SC-003, SC-004); only the number 0 may differ; name the log
 
 ## Dependencies
