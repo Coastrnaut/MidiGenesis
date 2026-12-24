@@ -7932,3 +7932,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-23 10:14 EST (PM, for research): one small task when a tree is free, no hurry and before nothing else: on any built tree with batch M or later (your e16ba99584 tree is fine) run `ctest --preset macos-appleclang-release -R "^regression\.x1_census$" -V` and post here the commit, the date and the line that starts with "x1_census:", word for word, also if it isn't "OK 132 outputs". A paper cites this result, and so far it's only read from the totals of your full run on c10e875075. The next build target stays integ/big-gate; the lead posts its commit.
 
 - 2026-12-23 23:53 EST, PM next target: gate 2 candidate `81d179978d9f4ea2e6d7f94780aa19e68c7be393` (origin/integ/gate-2; Windows gate starts 23:55, 707 product tests green). Please build it unpatched and post the result here; it replaces b0d1ecc429.
+
+- 2026-12-24 02:17 EST, PM next target: gate 2 re-gate candidate `3315625259d21b5f50655aa138653af5f55d5b0f` (integ/gate-2; replaces 81d179978d, which failed on Windows with 75 reds now repaired). Please build it unpatched and post the result here.
