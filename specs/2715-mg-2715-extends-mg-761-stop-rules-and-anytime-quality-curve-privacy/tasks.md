@@ -46,3 +46,7 @@ T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007 -> T008 -> T009 -> T011 -> 
 ## Implementation Strategy
 
 MVP = US1 (T001-T006 + ac01). Split if long: MG-2715a (T001-T007, ac01, cap part of ac02), MG-2715b (T008-T009, fresh parts of ac02, ac03).
+
+## Phase 5: Convergence
+
+- [ ] T014 Add a case to tests/r6/autonomy/stop/auto_fixed_point_check.cpp (ac02) in which the seconds budget ends the fresh phase: outcome `<repair>+budget_seconds`, freshOutcome `budget_seconds`, the best song kept, per FR-003 (partial)
