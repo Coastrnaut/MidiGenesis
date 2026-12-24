@@ -104,3 +104,5 @@ A person ticks "Use Claude Code (subscription) for the studio's AI actions" and 
 - The window can read the route's chosen state and network-mode check without starting Claude Code (no `claude` process in tests).
 - MG-4598 changes the tooltip line "Nothing is sent without your consent." in the same file; the two changes are joined in one
   commit or ordered (shared file src/shell/project_header.cpp).
+- Only the studio window has the project header; the start screen and the new-song window have no providers element, so they are
+  out of scope here (the new-song window's own sentence is MG-4607's).
