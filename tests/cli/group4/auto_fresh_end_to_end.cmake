@@ -5,7 +5,7 @@
 # records with an intact hash chain and fresh steps; a later run (restart) leaves run 1's stored log byte for byte, and
 # the same arguments give the same answer (nothing lost, nothing sent twice). Refusal: fresh samples on the album loop
 # without a budget are not the subject here; fresh_samples with revision_cap 0 is refused with exit 2 and nothing stored.
-# KILL: the same run is killed at five points (execute_process TIMEOUT); every stored run keeps an intact chain and is
+# KILL: the same run is killed at six points (execute_process TIMEOUT), at least once after it stored its run; every stored run keeps an intact chain and is
 # finished or named unfinished, run 1's log is unchanged and the next full run gives the reference answer.
 # Planted: a result whose outcome names only the fresh end fails the outcome check.
 # Inputs: -DWS= -DSCRIPTS= (the MG-758 mock scripts) -DFIXTURES= -DWORK=
@@ -92,12 +92,12 @@ endif()
 string(JSON _restart_run ERROR_VARIABLE _e GET "${o2}" result run)
 
 # KILL (brief 3b, template field KILL): the process is killed in the middle of a run (execute_process TIMEOUT ends it),
-# at several points; then the same command is started again. Whatever the kill point: every run the workspace holds has
+# at six points, and at least one kill must come after the run was stored (else the test fails); then the same command is started again. Whatever the kill point: every run the workspace holds has
 # an intact stored chain and is either finished or named unfinished (orch.auto.run_unknown "has no finished loop run");
 # run 1's stored log is unchanged; the next full run gives the reference answer with the same provider requests
 # (nothing sent twice, nothing lost, nothing older written back).
 set(_kills 0)
-foreach(_t 0.3 0.6 1.0 1.5 2.5)
+foreach(_t 0.1 0.2 0.4 0.8 1.6 3.2)
     execute_process(COMMAND "${WS}" studio auto run ${_common} --stop "{\"revision_cap\":1,\"fresh_samples\":true}" --budget "{\"evaluations\":4}"
         OUTPUT_VARIABLE _ko ERROR_VARIABLE _ke RESULT_VARIABLE _krc WORKING_DIRECTORY "${WORK}" TIMEOUT ${_t})
     if(NOT _krc EQUAL 0)
@@ -107,11 +107,16 @@ foreach(_t 0.3 0.6 1.0 1.5 2.5)
 endforeach()
 math(EXPR _k "${_restart_run} + 1")
 set(_unfinished 0)
+set(_found 0)
+set(_kept_runs "")
 while(_k LESS 40)
     run(lk lkrc studio auto log --project "${_p}" --run ${_k} --json)
     if(NOT lkrc EQUAL 0)
         break()
     endif()
+    math(EXPR _found "${_found} + 1")
+    list(APPEND _kept_runs ${_k})
+    set(_kept_log_${_k} "${lk}")
     string(JSON _ki ERROR_VARIABLE _e GET "${lk}" result chain intact)
     if(NOT _ki)
         fail("kill: the stored chain of run ${_k} is broken: ${lk}")
@@ -126,7 +131,15 @@ while(_k LESS 40)
     endif()
     math(EXPR _k "${_k} + 1")
 endwhile()
-message(STATUS "kill: ${_kills} of 5 starts killed, ${_unfinished} runs stored unfinished and named")
+message(STATUS "kill: ${_kills} of 6 starts killed, ${_found} runs stored, ${_unfinished} of them unfinished and named")
+# The step only counts when a start was really killed, and killed after it had written its run (a stored run more than
+# the starts that finished): otherwise nothing was tested.
+math(EXPR _finished_starts "6 - ${_kills}")
+if(_kills LESS 1)
+    fail("kill: no start was killed (every run ended before its time limit), so the kill step tested nothing")
+elseif(NOT _found GREATER _finished_starts)
+    fail("kill: no killed start had stored its run (${_found} runs for ${_finished_starts} finished starts), so no kill came after a write")
+endif()
 run(o3 rc3 studio auto run ${_common} --stop "{\"revision_cap\":1,\"fresh_samples\":true}" --budget "{\"evaluations\":4}")
 foreach(_k outcome evaluations provider_requests iterations)
     string(JSON _a ERROR_VARIABLE _ea GET "${o}" result ${_k})
@@ -139,6 +152,13 @@ run(l1c lrc3 studio auto log --project "${_p}" --run ${_run} --json)
 if(NOT l1c STREQUAL l1)
     fail("after the kills: the stored log of run ${_run} changed")
 endif()
+# Nothing older is written back: every run stored before the restart reads the same after it.
+foreach(_k IN LISTS _kept_runs)
+    run(lk2 lkrc2 studio auto log --project "${_p}" --run ${_k} --json)
+    if(NOT lk2 STREQUAL "${_kept_log_${_k}}")
+        fail("after the restart: the stored log of killed or earlier run ${_k} changed")
+    endif()
+endforeach()
 string(JSON _run3 ERROR_VARIABLE _e GET "${o3}" result run)
 
 # A refused setting stores nothing: exit 2 or the options error, and no new run.

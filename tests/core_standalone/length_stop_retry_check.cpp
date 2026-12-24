@@ -11,6 +11,7 @@
 #include <string>
 
 #include "midigenesis/ai/resilience.h"
+#include "midigenesis/orchestration/candidate_annotations.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/parallel_roles.h"
 #include "midigenesis/orchestration/revision_request.h"
@@ -242,6 +243,20 @@ static int run() {
         CHECK(counted(store, mock).dispatchRecords == cp.dispatchRecords);
         CHECK(sessions.resume(sid, TaskActor::user()).ok());
     }
+    // What would be sent changed since the request was saved (the parent's annotation was edited): the retry is refused,
+    // sending nothing (FR-005).
+    {
+        auto r6 = saveRevisionRequest(song, ids, prov, TaskActor::user(), clock.now()).take();
+        auto d6 = beginRevisionDispatch(song, ids, r6.id, true, false, TaskActor::user(), clock.now()).take();
+        CHECK(finishRevisionDispatchFailed(song, ids, d6, mock.send(d6), clock.now()).ok());
+        CHECK(saveCandidateAnnotation(song, ids, parent.recordHash, {"PRIVATE-NOTE: changed after the failure", true, {}}, TaskActor::user(),
+                                      clock.now())
+                  .ok());
+        const Counter cm = counted(store, mock);
+        CHECK(beginRevisionRetry(song, ids, r6.id, true, TaskActor::user(), clock.now()).error().code == "orch.revision.payload");
+        const Counter cm2 = counted(store, mock);
+        CHECK(cm2.dispatchRecords == cm.dispatchRecords && cm2.mockCalls == cm.mockCalls);
+    }
 
     // ---- SC-005: a failure stored the old way reads as before ------------------------------------------------------
     {
@@ -269,6 +284,19 @@ static int run() {
                     p1.mockCalls - p0.mockCalls);
         CHECK(p1.mockCalls == p0.mockCalls + 1 && p1.dispatchRecords == p0.dispatchRecords + 1);
         std::printf("plant detected\n");
+    }
+
+    // A cancelled session refuses the retry, sending nothing (FR-005; a completed session takes the same refusal). Last,
+    // because the session stays cancelled.
+    {
+        auto r7 = saveRevisionRequest(song, ids, prov, TaskActor::user(), clock.now()).take();
+        auto d7 = beginRevisionDispatch(song, ids, r7.id, true, false, TaskActor::user(), clock.now()).take();
+        CHECK(finishRevisionDispatchFailed(song, ids, d7, mock.send(d7), clock.now()).ok());
+        CHECK(sessions.cancel(sid, TaskActor::user(), "cancelled by the person").ok());
+        const Counter cc = counted(store, mock);
+        CHECK(beginRevisionRetry(song, ids, r7.id, true, TaskActor::user(), clock.now()).error().code == "orch.revision.session");
+        const Counter cc2 = counted(store, mock);
+        CHECK(cc2.dispatchRecords == cc.dispatchRecords && cc2.mockCalls == cc.mockCalls);
     }
 
     std::printf("length_stop_retry_check: OK\n");
