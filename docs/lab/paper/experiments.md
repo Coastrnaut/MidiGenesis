@@ -273,7 +273,7 @@ the lost figures agree with each other.
 | Exp. | Issue | Item |
 |---|---|---|
 | All | Internal registration, same team, no registry; compiler version not recorded | 8, 18 |
-| X1 | One machine, one build, no perturbation | design (manuscript 5.9) |
+| X1 | One machine, one build, no perturbation | design (old manuscript 5.9, kept in technical report Section 6.12) |
 | X2 | A ceiling by design; genre was not scored and fell back to the default for 18 briefs | 6, 12 |
 | X2 | Newcombe intervals were promised in the plan but computed only post hoc | 11 |
 | X3 | Levels were cut to whole numbers; level 4 was not sampled; rho does not show the size of a change | 13 |
@@ -1415,7 +1415,7 @@ Result: **pass**. Item 26 describes what the log and the report show.
 | Equivalence report against the log | Pass. 59 of 59 named tests passed; report unchanged since the freeze |
 | Deviation item 26 | Pass. 13 open items match the report and the plan |
 
-**Overall C1 verdict: pass.** No hash differs, so there is no custody finding for the PM. Two gaps remain:
+**Overall C1 verdict: pass.** A later reading (`research-review-audit/equivalence-empty-check.md`, 2026-12-23) found that the comparison tool also answers "identical" when both sides lack the files it reads, so for E06, E09, E10, E11, E26, E31 and E32 the old and new code may have agreed only because both failed alike, and for E56 and E58 it cannot be told. E31 stays a possible shared failure that is not checked again; the other eight are to be rerun after the tool is fixed. This changes no verdict above.  No hash differs, so there is no custody finding for the PM. Two gaps remain:
 
 1. The MG-963 ledger entry records run 20261209T185826Z on d477a5040, not the gate on the freeze commit. The
    200610Z run and its hashes are cited only in research docs. Both runs were hashed and both are consistent.
@@ -1461,7 +1461,7 @@ This list was added on 2026-12-22 and extended on 2026-12-23. It explains words 
 | stratum, strata | a part of the data that is reported on its own |
 | dv and a number | an item of `deviations.md`, like DEV |
 | "rulings" and a § number | a decision of the research lead in `../research-review-audit/rulings-2026-12-10.md` |
-| Slot and a letter | a block of results in the manuscript |
+| Slot and a letter | a block of results fixed before the runs; Slots C-L are kept in technical report Sections 7.3-7.11 |
 | one-shot, plan-first | the model writes the whole song plan in one request; the program's own route, in which a plan is made and approved before the song |
 | k | the number of plans made for one brief, from which one is chosen |
 | effort | the setting that tells the model how much work to put into an answer |
