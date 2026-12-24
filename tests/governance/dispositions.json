@@ -5120,6 +5120,18 @@
       "reason": "not run since 2026-12-15: retired on purpose by commit cf1b87619f (historical checks), nothing replaced it; its planted cases run in the gate again (MG-1163, 2026-12-24)"
     },
     {
+      "test": "governance.test_audit_planted",
+      "invariant": "MG-1163 (OD-R8-15): test-audit --write and --check give the expected exit, output and table on 16 planted censuses and tables (missing and duplicate pair, duplicate id, empty column, unsigned, bad disposition and sign-off, missing dispositions row, unknown tier id, slowest order)",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "16 planted cases in tests/governance/repo_structure/test_audit/",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; the planted part of the retired governance.test_audit_complete, registered again on 2026-12-24 (MG-1163, group 9)"
+    },
+    {
       "test": "governance.test_audit_selftest",
       "invariant": "MG-1163: the test-audit id, sign-off and cell-escape helpers",
       "consumers": [
