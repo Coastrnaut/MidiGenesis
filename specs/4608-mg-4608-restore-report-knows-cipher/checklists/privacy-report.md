@@ -8,7 +8,7 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are both restore forms (into a workspace, import as a new workspace) named in the requirements? [Coverage, Spec §Clarifications]
+- [ ] CHK001 - Are both restore sources (backup folder, .mgarchive file) named in the requirements? [Coverage, Spec §Clarifications]
 - [ ] CHK002 - Are all three transcript reasons (excluded, protected, never recorded) covered by an acceptance scenario? [Coverage, Spec §User Story 1]
 - [ ] CHK003 - Is the behaviour on a platform without a cipher stated? [Completeness, Spec §FR-003]
 
