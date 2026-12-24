@@ -185,3 +185,50 @@ NEW: `work_key, title, year, stage (title|abstract|full_text), decision (include
 - **Pairs 3 to 5 are applied.** Both papers that were read are in the archive (`c20-rs-9096283.pdf`, `c20-2511.07585v1.pdf`), and the source register is rebuilt.
 - **MG-3666:** the marks "[pending the gated run]" stay. The gate of 2026-12-18 ran `cli.factory_parity` on planted catalogues; the figures of the 400 come from a prototype run. `mgchart-manuscript.md` now says so.
 - **Read, not repeated:** the new checks in `integrate.py`. Their self-test passes here, and a second run changes no file.
+
+## RP-390: version-control and co-design texts against C04 to C06 (2026-12-24)
+
+Written 2026-12-24 about 18:10 EST. Doc-only; no web request, no download, the worktree was not edited.
+Text extracts made with pdftotext into this folder (`krol.txt`, `sterman.txt`); they are work files, not for the repository.
+
+## What was read
+
+| Work | Copy | Read |
+|---|---|---|
+| Krol, Llano Rodriguez, Loor Paredes 2025, *Exploring the Needs of Practising Musicians in Co-Creative AI Through Co-Design*, CHI '25, doi:10.1145/3706598.3713894 | `docs/lab/pdf/arxiv-2502.09055.pdf`, sha256 9d4ac5fb10c5c4792a633412b1033a9021042606318990b1dcae519944d5414f | read again today: sections 1, 3.1-3.4, 4.1-4.2 and the conclusion (searched for every other section) |
+| Sterman, Nicholas, Paulos 2022, *Towards Creative Version Control*, PACM HCI 6 CSCW2, Article 336, doi:10.1145/3555756 | `docs/lab/pdf/redteam-c09-sterman2022-creative-version-control.pdf`, sha256 a4a69194319b140a950a9feaf688a181be72d6c17d4c533a8491fb360a295b1d (same hash as C09.json records) | read today: sections 1-3, 4.2, 4.3, 5 (design implications), limitations |
+| Kery, Horvath, Myers 2017, Variolite, CHI | not in docs/lab/pdf; university copy read by R122 on 2026-12-23 | **not re-read**; bearing below is inferred from `dismissed-works-read-1223.md` |
+| Kery and others 2019, Verdant, CHI | as Variolite | **not re-read**; inferred from the same page |
+
+## Proposed rows
+
+| Work | Claim | Bearing | Place and reason | Could reading more move the verdict? |
+|---|---|---|---|---|
+| Krol et al. 2025 (co-design) | C04 | **Not about** | 13 musicians in two workshops (7 + 6) and a two-week use by 6 (35 h in total; sec. 3.2, 3.4). They resisted AI presented as a "collaborator" and wanted a tool (sec. 4.1). No team of agents, plan, role split or budget is tested. Bears on how the product presents AI roles, not on C04 | no |
+| Krol et al. 2025 | C05 | **Not about**; one point for wording | Some musicians found the model's attribute names ("position") not musical and asked for "note division within a beat" (sec. 3.4.2, 4.3). This concerns the names shown to people, not whether tool facts reduce unsupported diagnoses | no |
+| Krol et al. 2025 | C06 | **Not about** C06 as worded; indirect, design only, for C06-R2 | The tool varied only the bars and attributes chosen; unmasked notes stayed unchanged (sec. 3.3.2, Fig. 4). Musicians kept "the moments instead of the whole" by filtering and refining (sec. 3.4.1). No measurement of content kept or lost, no check, no stopping rule; the person was the critic. Cannot count as a C06-R2 link | no |
+| Sterman et al. 2022 | C04, C05 | **Not about** | 18 interviews (grounded theory), no AI system, no agents, no tools that inspect content | no |
+| Sterman et al. 2022 | C06 | **Not against** C06 (constraints only, aesthetics excluded); **a limit on the scope** of C06-R2 and C06-R3 | Several practitioners did not treat versions as progress toward "a single measurably better result" but kept them as a palette (sec. 4.2, p. 336:11). Saved versions gave confidence to explore (sec. 4.3). A loop that keeps only the latest version passing the checks would drop alternatives such people value. C06 claims constraint satisfaction, not that the last version is best, so the claim stands; the limit could go into the C06 note. No musician was among the 18 (no music practice named in the text), so for music this is indirect | no; it is interviews, not a measurement |
+| Variolite (Kery et al. 2017) | C04 to C06 | **Not about** (inferred) | Recorded as mixed for C09-R3: people keep alternatives of small code pieces inside one file (p. 1269). No revision loop, check or agent | no |
+| Verdant (Kery et al. 2019) | C06 | **Not about** C06 (inferred); for C09-R2 | Finding a kept version is a separate task (76%, 66% for related results; pp. 10-11). Kept is not the same as found; no loop or check | no |
+
+## Still unread, and why
+
+| Work | Why not read | Could it move a verdict on C04 to C06? |
+|---|---|---|
+| Yang and Weinberg 2026, *Music You Can Point At: Addressable Representations for Iterative Human-AI Music Co-Creation*, doi:10.1145/3806096.3844880 | the ACM site refuses automated reading (R122, 2026-12-23); no cached copy | Judged from its title and register note only: a 5-page position paper arguing for addressable, editable units. It could support the framing of C05-R2 and C06-R2 (edits at named places) but, as a position paper without a measurement, could not add a counted link. Unread evidence |
+| Krol, Llano, McCormack 2025, *Supporting Creative Ownership through Deep Learning-Based Music Variation*, arXiv 2509.25834 (register S457) | no copy in docs/lab/pdf; this brief allowed no download | From the title: the same group and variation tool; likely the same ownership point. Unread evidence; lawful open copy exists at arXiv and can be sought |
+
+No contradiction with the brief or the ledger row was found, with one note: the row calls the co-design text "Krol et al. co-design"; that is
+arXiv 2502.09055 (read). The register's other Krol work (S457) is a different paper and is unread.
+
+## Dated paragraph for the ledger outcome
+
+2026-12-24: The co-design and version-control texts were read for C04 to C06: Krol et al. 2025 (CHI, co-design, sections 1, 3 and 4) and
+Sterman et al. 2022 (sections 1-5). Neither is about C04 or C05. For C06, Sterman et al. adds a scope limit, not a counter: practitioners keep
+versions as a palette rather than progress toward one best result, so a loop that keeps only the latest passing version can drop valued
+alternatives; C06 claims constraint satisfaction only and stands. Krol et al.'s bar masking is a design, not a measurement, and cannot count for
+C06-R2. Variolite and Verdant (read 12-23) are not about C04 to C06. Unread: Music You Can Point At (ACM refuses automated reading) and Krol,
+Llano and McCormack 2025 (arXiv 2509.25834, open, not fetched); neither could move a verdict as judged from titles. Proposed: optional one-line
+limit in the C06 note (Sterman et al. 2022, sec. 4.2). RP-390 can close once a person opens Music You Can Point At or the lead accepts it as
+stated unread evidence. Work files: C:/GIT/MidiGenesis-tmp/research-r/R189/.
