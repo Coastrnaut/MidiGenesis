@@ -300,6 +300,28 @@ mg::Json summarizeStatus(const std::string& id, const EntryRun& r, std::vector<s
 
 }  // namespace
 
+// MG-4536: the full-rerun choice of the run being resumed, read from its plan.json; refused (exit 7) when plan.json is
+// missing, not a JSON object, or holds a `rerun_all` that is not true or false. A plan.json without the field was
+// written before the field existed: false.
+namespace {
+bool resumedRerunAll(const fs::path& runDir) {
+    std::error_code ec;
+    const fs::path f = runDir / "plan.json";
+    const auto doc = fs::is_regular_file(f, ec) ? readJson(f) : std::nullopt;
+    if (!doc || !doc->isObject())
+        throw EvidenceError(kExitRefused, "evidence.refused.plan_unreadable",
+                            "refused: the run folder's plan.json is missing or cannot be read, so the resume cannot know "
+                            "whether the run was a full rerun; nothing was removed");
+    const auto& m = doc->asObject();
+    const auto it = m.find("rerun_all");
+    if (it == m.end()) return false;
+    if (!it->second.isBool())
+        throw EvidenceError(kExitRefused, "evidence.refused.plan_unreadable",
+                            "refused: rerun_all in the run folder's plan.json is neither true nor false; nothing was removed");
+    return it->second.asBool();
+}
+}  // namespace
+
 // evidence.py run_all(); `missing` collects the condition 10 keys (exit 5 after the summary).
 mg::Json runAll(const RunAllOptions& a, const mg::Json& reg, std::vector<std::string>& missing) {
     std::error_code ec;
@@ -323,7 +345,12 @@ mg::Json runAll(const RunAllOptions& a, const mg::Json& reg, std::vector<std::st
         std::fflush(stderr);
         if (r) throw EvidenceError(kExitRefused, "evidence.refused." + r->code, "refused: " + r->reason);
     }
-    const mg::Json p = plan(a.root, reg, a.only, a.rerunAll, a.skips);
+    // MG-4536: a resume plans with the stopped run's own full-rerun choice (plan.json `rerun_all`, absent = false), so a
+    // stopped --rerun-all run keeps its plan and its finished entries; a choice that cannot be read is refused here,
+    // before the journal is opened and before anything in the run folder is removed or written.
+    bool rerunAll = a.rerunAll;
+    if (a.resume) rerunAll = resumedRerunAll(fs::absolute(*a.resume).lexically_normal());
+    const mg::Json p = plan(a.root, reg, a.only, rerunAll, a.skips);
     fs::path out;
     if (a.resume) {
         out = fs::absolute(*a.resume).lexically_normal();
@@ -598,7 +625,7 @@ mg::Json runAll(const RunAllOptions& a, const mg::Json& reg, std::vector<std::st
         summary["outcome"] = mg::Json(outcome);
         summary["mode"] = mg::Json(a.binRoot ? "registered" : "dev");
         summary["only"] = a.only ? mg::Json(*a.only) : mg::Json();
-        summary["rerun_all"] = mg::Json(a.rerunAll);
+        summary["rerun_all"] = mg::Json(rerunAll);  // MG-4536: the value the plan used
         summary["registry_sha256"] = mg::Json(registrySha);
         summary["plan_sha256"] = mg::Json(sha256(planBytes));
         summary["selfcheck"] = doc["outcome"];

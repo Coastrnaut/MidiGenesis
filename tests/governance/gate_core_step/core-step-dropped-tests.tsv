@@ -1600,6 +1600,7 @@ evidence.role_passk_refusals	same test, same sources, runs in test-release	yes
 evidence.run_all_dependent_of_skipped_not_run	same test, same sources, runs in test-release	yes
 evidence.run_all_named_sealed_refused	same test, same sources, runs in test-release	yes
 evidence.run_all_reproduce_nothing_compared	same test, same sources, runs in test-release	yes
+evidence.run_all_resume_rerun_all	same test, same sources, runs in test-release	yes
 evidence.run_all_skipped_counts_reported	same test, same sources, runs in test-release	yes
 evidence.run_all_skips_paid	same test, same sources, runs in test-release	yes
 evidence.run_all_skips_sealed	same test, same sources, runs in test-release	yes
