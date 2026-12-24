@@ -41,10 +41,10 @@ A person reads the privacy page before marking a track and knows what is protect
 
 ### Functional Requirements
 
-- **FR-001**: Each page of the table MUST state the behaviour after stage 1 and the limits of MG-4303 FR-004 and FR-034, and MUST NOT announce stage 2. The command line page links to the limits of MG-4303 FR-008.
+- **FR-001**: The privacy guide MUST state the behaviour after stage 1 and the limits of MG-4303 FR-004 and FR-034. The other pages of the table MUST say what holds for their part and link to it; the threat register MUST name the check before the send as the defence. No page announces stage 2.
 - **FR-002**: Program texts on private parts (settings, consent question, introduction of the servers) MUST say the same. "Private part" is used only for marks; e-mail addresses, file paths and keys are called "personal details" or by their kind. The consent texts of the Claude API and of model servers MUST hold the sentence "A song with a part marked private is never sent." The consent text of Claude Code is the owner's and is not changed by this feature; its words on private marks are open.
 - **FR-002a**: No text of the AI settings MUST say that nothing leaves the computer while a route that the text doesn't cover can send.
-- **FR-003**: No page, program text or entry of the threat register MUST name the unused library parts for private bars (`context_scope`, `excluded_bars`, `bar_diff_request`) as the protection of private parts. Their headers MUST say that private marks are held by another part of the program. They stay for the open item MG-3941.
+- **FR-003**: No page, program text or entry of the threat register MUST name the unused library parts for private bars (listed in the plan) as the protection of private parts. The parts themselves MUST say that private marks are held elsewhere. They stay for the open item MG-3941.
 - **FR-004**: A test MUST fail when a page returns to a promise that isn't kept.
 
 ## Success Criteria *(mandatory)*

@@ -84,6 +84,8 @@ A person chooses a track, some bars, a section or the whole song and marks it pr
 - **SC-001**: Marking a track takes at most 3 steps by mouse and by keyboard.
 - **SC-002**: 100% of the AI places in the contract show the line, in tests of the person's way.
 - **SC-003**: Each planted fault of the contract's table for window and command line makes its test fail.
+- **SC-004**: The lists of actions, commands and shortcuts name Private parts and the four commands; the tests that compare these lists with
+  the program pass (FR-008).
 
 ## Assumptions
 

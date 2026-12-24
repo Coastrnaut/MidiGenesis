@@ -32,7 +32,7 @@ Each request states the fingerprint under which its **first** text was made. A n
 | none | No part of this song is marked private. |
 | some, left out (stage 2) | Left out because it is private: {tracks}; bars {a}-{b} of {tracks}; {n} chord symbols. |
 | some, refused | Not sent: parts of this song are marked private, and AI features can't use such a song yet. Remove the marks in "Private parts" if an AI may see them. |
-| whole | Not sent: this song is private as a whole. |
+| whole | Not sent: this song is private as a whole. Remove the mark in "Private parts" if an AI may see it. |
 | unreadable | Not sent: the private marks of this song can't be read, so the whole song counts as private. Open "Private parts" to settle it. |
 | changed (stage 2) | Not sent: private marks changed since this request was written. Write it again. |
 
