@@ -16,8 +16,9 @@ Words used here:
 
 - **work folder**: a folder that Git lists as a worktree of this repository.
 - **build tree**: a folder `build/<name>` in a work folder that was configured for exactly that work folder.
-- **protected name**: a file or folder name that contains "holdout" (upper or lower case), and the work folder names
-  `gate`, `reserve-build`, `k4-p1`, `integ-q-merge`, `freeze-mg769` and `rc1-exec`.
+- **protected name**: a file or folder name that contains "holdout", and the work folder names `gate`, `reserve-build`,
+  `k4-p1`, `integ-q-merge`, `freeze-mg769` and `rc1-exec`, upper or lower case for all of them. The work folder names protect
+  only work folders at the top level; inside a build tree only names that contain "holdout" count, as the script does.
 
 ## Clarifications
 
@@ -132,7 +133,7 @@ Whatever else is true, the command leaves alone what somebody still needs and sa
 - **FR-009**: The build trees of the main checkout (other scripts start programs from there), of the folder the command
   runs in, of folders locked in Git and of folders with a protected name or below one MUST be kept. More names can be
   added for one run.
-- **FR-010**: An entry with a protected name inside a tree MUST NOT be opened, listed below or removed. The rest of the
+- **FR-010**: An entry whose name contains "holdout" inside a tree MUST NOT be opened, listed below or removed. The rest of the
   tree goes; the line MUST give the number of such entries and say that the folder still exists because of them.
 - **FR-011**: Links and junctions MUST NOT be followed, neither for the size nor for the removal.
 - **FR-012**: Only folders directly under `build/` that are configured for this very work folder count as build trees;

@@ -10,7 +10,7 @@ who did not write the spec.
 ## Requirement Completeness
 
 - [x] CHK001 Is each kind of work that must keep a tree (changed files, unknown files, unfinished merge) named? [Completeness, Spec §FR-006] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-006 (spec.md:127) names all three
-- [ ] CHK002 Are all protected names listed in one place, with upper and lower case settled? [Completeness, Spec "Words used here"]
+- [ ] CHK002 Are all protected names listed in one place, with upper and lower case settled? [Completeness, Spec "Words used here"] -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): case was settled only for "holdout" (the script ignores case for all, idle_builds.cmake:55-72), and an entry called "gate" inside a tree was undecided; the definition now says upper or lower case for all, the work folder names only at the top level, inside a tree only "holdout" names (lead 2026-12-23), and FR-010 says the same; open for a second look
 - [x] CHK003 Is it said what happens to a tree while nobody knows who holds a build token? [Completeness, Spec §FR-008] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-008 (spec.md:130): every tree is kept while a held token has no record
 - [x] CHK004 Is it said what stays when a folder cannot be judged at all? [Completeness, Spec §FR-014] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-014 (spec.md:142)
 - [x] CHK005 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-015] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-015 (spec.md:144); docs/guides/build.md:417-428 says it
