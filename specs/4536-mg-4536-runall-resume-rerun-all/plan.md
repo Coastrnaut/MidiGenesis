@@ -19,7 +19,7 @@ checks the refusal and MG-971's registry-change behaviour.
 **Primary Dependencies**: mg_evidence_lib (tools/evidence), test support hb_test_support (tests/r6/hb), mg_test_harness
 **Storage**: run folder files (plan.json, journal.jsonl, resume.json, E-NN folders)
 **Testing**: one `mg_core_tests` program `run_all_resume`, ctest `evidence.run_all_resume_rerun_all` (LABELS evidence,
-TIMEOUT 900, PASS_REGULAR_EXPRESSION `run_all_resume: OK`)
+TIMEOUT 900, PASS_REGULAR_EXPRESSION `run_all_resume_rerun_all: OK`)
 **Target Platform**: Windows x64 (record platform); Linux/macOS build the same code
 **Project Type**: CLI tool (mg_evidence)
 **Performance Goals**: none beyond today's run-all; the test plants two entries and finishes in well under 900 s
