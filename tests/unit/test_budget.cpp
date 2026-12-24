@@ -7,6 +7,8 @@
 
 #include <chrono>
 #include <cmath>
+#include <functional>
+#include <future>
 #include <limits>
 #include <thread>
 
@@ -20,9 +22,11 @@ struct FakeClock : BudgetClock {
     std::int64_t now = 0;
     std::vector<std::int64_t> sleeps;
     std::int64_t nowMs() override { return now; }
+    std::function<void()> onSleep;
     bool sleepMs(std::int64_t ms, const std::atomic<bool>& cancel) override {
         if (cancel.load()) return false;
         sleeps.push_back(ms);
+        if (onSleep) onSleep();
         now += ms;
         return true;
     }
@@ -95,6 +99,11 @@ private slots:
     void ledgerHoldsNoPromptText();
     void defaultModelPricesAdapterRequests();
     void inputEstimateCountsToolTurns();
+    void limitsAreAskedBeforeEverySend();         // MG-4354
+    void limitLoweredDuringAWaitHolds();          // MG-4354
+    void aSettingAddsNoRepeat();                  // MG-4354
+    void twoProvidersOnOneCountSendOnce();        // MG-4354
+    void aRefusedRequestGivesItsReservationBack();  // MG-4354
 };
 
 void TestBudget::inputEstimateCountsToolTurns() {
@@ -484,6 +493,124 @@ void TestBudget::ledgerHoldsNoPromptText() {
     QVERIFY(b.send(req()).ok);
     QVERIFY(!QString::fromStdString(b.ledger().summary()).contains(kPromptText));
     QVERIFY(b.isMock());  // a scripted inner provider stays a mock
+}
+
+// MG-4354 FR-001: without a new provider the limits of now hold, for the session and for one request.
+void TestBudget::limitsAreAskedBeforeEverySend() {
+    LiveLimits now;
+    ScriptedModelProvider inner("scripted", localCaps(), {okWith(10, 5)});
+    BudgetedProvider b(inner, {}, testPrices());
+    b.setLiveLimits([&now] { return now; });
+    QVERIFY(b.send(req()).ok);
+    now.session.maxRequests = 1;
+    const auto refused = b.send(req());
+    QCOMPARE(QString::fromStdString(refused.failure.code), QString("budget.requests"));
+    QVERIFY2(refused.failure.message.find("limit 1 (used 1") != std::string::npos, refused.failure.message.c_str());
+    now.session.maxRequests = 0;
+    now.outputTokensPerRequest = 1000;
+    QVERIFY(b.send(req(1000)).ok);
+    const auto larger = b.send(req(2000));  // refused, never shortened
+    QCOMPARE(QString::fromStdString(larger.failure.code), QString(kOutputLimitLoweredCode));
+    QCOMPARE(QString::fromStdString(larger.failure.message),
+             QString("The output limit is now 1,000 tokens; this song was planned with 2,000. Nothing more was sent. What is finished is kept."));
+    QCOMPARE(inner.calls(), 2);
+}
+
+// MG-4354, edge case: the limit is lowered while a request waits, for its repeat or for the pace: it is not sent.
+void TestBudget::limitLoweredDuringAWaitHolds() {
+    {
+        FakeClock clock;
+        LiveLimits now;
+        clock.onSleep = [&now] { now.session.maxRequests = 1; };
+        ScriptedModelProvider inner("scripted", localCaps(), {failWith(FailureKind::RateLimited, 429, 2000), okWith(5, 5)});
+        BudgetedProvider b(inner, {}, testPrices(), {}, &clock);
+        b.setLiveLimits([&now] { return now; });
+        const auto r = b.send(req());
+        QCOMPARE(QString::fromStdString(r.failure.code), QString("budget.requests"));
+        QCOMPARE(clock.sleeps.size(), std::size_t(1));
+        QCOMPARE(inner.calls(), 1);
+    }
+    FakeClock clock;
+    LiveLimits now;
+    now.session.requestsPerMinute = 1;
+    clock.onSleep = [&now] { now.session.maxRequests = 1; };
+    ScriptedModelProvider inner("scripted", localCaps(), {okWith(5, 5)});
+    BudgetedProvider b(inner, now.session, testPrices(), {}, &clock);
+    b.setLiveLimits([&now] { return now; });
+    b.shareCount(std::make_shared<SpendCount>());
+    QVERIFY(b.send(req()).ok);
+    const auto r = b.send(req());
+    QCOMPARE(QString::fromStdString(r.failure.code), QString("budget.requests"));
+    QCOMPARE(clock.sleeps.size(), std::size_t(1));
+    QCOMPARE(inner.calls(), 1);
+}
+
+// MG-4354: the number of automatic repeats stays what the work began with (0 in the studio).
+void TestBudget::aSettingAddsNoRepeat() {
+    FakeClock clock;
+    BudgetLimits start;
+    start.maxRateLimitRetries = 0;
+    ScriptedModelProvider inner("scripted", localCaps(), {failWith(FailureKind::RateLimited, 429, 0)});
+    BudgetedProvider b(inner, start, testPrices(), {}, &clock);
+    b.setLiveLimits([] { return LiveLimits{}; });  // its own number of repeats is 2
+    QCOMPARE(b.send(req()).failure.kind, FailureKind::RateLimited);
+    QCOMPARE(inner.calls(), 1);
+}
+
+// MG-4354 FR-006: two providers with one count and a limit of 1. The second asks while the first one's request is on its way.
+void TestBudget::twoProvidersOnOneCountSendOnce() {
+    struct Slow : ScriptedModelProvider {
+        using ScriptedModelProvider::ScriptedModelProvider;
+        std::promise<void> begun;
+        std::shared_future<void> go;
+        StructuredResponse send(const StructuredRequest& r) override {
+            begun.set_value();
+            go.wait_for(std::chrono::seconds(60));
+            return ScriptedModelProvider::send(r);
+        }
+    };
+    BudgetLimits one;
+    one.maxRequests = 1;
+    std::promise<void> release;
+    Slow slow("slow", localCaps(), {okWith(10, 5)});
+    slow.go = release.get_future().share();
+    ScriptedModelProvider second("second", localCaps(), {okWith(10, 5)});
+    auto count = std::make_shared<SpendCount>();
+    BudgetedProvider a(slow, one, testPrices()), b(second, one, testPrices());
+    a.shareCount(count);
+    b.shareCount(count);
+    auto begun = slow.begun.get_future();
+    auto first = std::async(std::launch::async, [&a] { return a.send(req()); });
+    const bool sending = begun.wait_for(std::chrono::seconds(60)) == std::future_status::ready;
+    const auto refused = b.send(req());
+    release.set_value();
+    const auto answer = first.get();
+    QVERIFY(sending);
+    QVERIFY(answer.ok);
+    QCOMPARE(QString::fromStdString(refused.failure.code), QString("budget.requests"));
+    QCOMPARE(second.calls(), 0);
+    QCOMPARE(count->totals().requestsSent, 1);
+    QCOMPARE(count->totals().inputTokens, std::int64_t(10));  // what was used, no longer the worst case
+    QCOMPARE(count->totals().outputTokens, std::int64_t(5));
+}
+
+// MG-4354: a request that did not leave takes nothing from the rest.
+void TestBudget::aRefusedRequestGivesItsReservationBack() {
+    BudgetLimits two;
+    two.maxRequests = 2;
+    StructuredResponse notSent;
+    notSent.failure = makeFailure(FailureKind::Cancelled, "test.cancelled", "cancelled before request; nothing was sent");
+    ScriptedModelProvider inner("scripted", localCaps(), {notSent, okWith(10, 5)});
+    auto count = std::make_shared<SpendCount>();
+    BudgetedProvider b(inner, two, testPrices());
+    b.shareCount(count);
+    QVERIFY(!b.send(req()).ok);
+    QCOMPARE(count->totals().requestsSent, 0);
+    QCOMPARE(count->totals().inputTokens, std::int64_t(0));
+    QCOMPARE(count->totals().knownCost, 0.0);
+    QVERIFY(b.send(req()).ok);
+    QVERIFY(b.send(req()).ok);
+    QCOMPARE(QString::fromStdString(b.send(req()).failure.code), QString("budget.requests"));
 }
 
 MG_QTEST_GUILESS_MAIN(test_budget, TestBudget)

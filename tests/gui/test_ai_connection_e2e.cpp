@@ -53,6 +53,7 @@
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/qt/providersettings.h"
+#include "midigenesis/qt/studioprefs.h"
 #include "start_screen.h"
 #include "studio_shell.h"
 
@@ -252,6 +253,8 @@ private slots:
     void localJourney();
     void anotherRecipientIsShownFirst();
     void localFailureOffersClaudeOnce();
+    void earlierUnknownPriceIsNamed();        // MG-4316 FR-013
+    void changedLimitKeepsTheCountOnCreate();  // MG-4316 FR-014, with the count of MG-4354
 };
 
 void TestAiConnectionE2e::installedInStudioShell() {
@@ -662,6 +665,15 @@ struct TwoRecipients {
         return resp;
     }
     std::shared_ptr<ai::ModelProvider> last;
+
+    // What the person enters in the Provider studio (Cost and budget).
+    void enter(const std::function<void(qt::StudioProviderPrefs&)>& change) {
+        QSettings s(d.filePath("settings.ini"), QSettings::IniFormat);
+        auto p = qt::loadStudioProviderPrefs(s);
+        change(p);
+        qt::saveStudioProviderPrefs(s, p);
+        s.sync();
+    }
 };
 }  // namespace
 
@@ -747,6 +759,65 @@ void TestAiConnectionE2e::localFailureOffersClaudeOnce() {
     (void)t.ask(&why);
     QCOMPARE(t.claude->calls(), 1);
     QCOMPARE(t.local->calls(), 2);
+}
+
+// MG-4316 FR-013 on the Create page: the first plan was made without a price; then a price and a cost limit are entered.
+void TestAiConnectionE2e::earlierUnknownPriceIsNamed() {
+    TwoRecipients t;
+    t.claude = std::make_shared<RecordingMock>(exampleMgl());
+    t.open(qt::ProviderChoice::Claude);
+    QVERIFY(t.conn);
+    t.enter([](qt::StudioProviderPrefs& p) { p.allowUnpricedBillable = true; });
+    composer::SongBrief brief;
+    brief.prompt = "A calm piece for piano and bass.";
+    qobject_cast<BriefPanel*>(tab(*t.w, "brief"))->setBrief(brief);
+    AiSongFlow* flow = t.w->studioShell()->aiSongFlow();
+    QVERIFY2(flow->askForPlan(), qPrintable(flow->statusText()));
+    flow->waitForIdle();
+    settle();
+    QCOMPARE(t.claude->calls(), 1);
+    t.enter([](qt::StudioProviderPrefs& p) {
+        p.priceModel = "claude-opus-mock-8";
+        p.inputPerMTok = 3.0;
+        p.outputPerMTok = 15.0;
+        p.budgetMaxCost = 5.0;
+    });
+    (void)flow->askForPlan();
+    flow->waitForIdle();
+    settle();
+    QCOMPARE(t.claude->calls(), 1);
+    const QString said = flow->statusText() + " | " + flow->fallbackReason();
+    QVERIFY2(said.contains("an earlier request since you opened the studio has no known price") && said.contains("Remove the cost limit") &&
+                 !said.contains("this model has no price"),
+             qPrintable(said));
+}
+
+// MG-4316 FR-014: two requests are allowed; between them the other limits, the price and the connection change.
+void TestAiConnectionE2e::changedLimitKeepsTheCountOnCreate() {
+    TwoRecipients t;
+    t.open(qt::ProviderChoice::Claude);
+    QVERIFY(t.conn);
+    t.enter([](qt::StudioProviderPrefs& p) {
+        p.priceModel = "claude-opus-mock-8";
+        p.inputPerMTok = 3.0;
+        p.outputPerMTok = 15.0;
+        p.budgetMaxRequests = 2;
+    });
+    QString why;
+    QVERIFY2(t.ask(&why).ok, qPrintable(why));
+    t.enter([](qt::StudioProviderPrefs& p) {
+        p.budgetMaxCost = 5.0;
+        p.outputPerMTok = 16.0;
+    });
+    auto ps = t.settings(qt::ProviderChoice::Claude);
+    ps.limits.maxOutputTokens = 2048;
+    t.use(ps);
+    (void)t.ask(&why);  // the MOCK answers its second request with a refusal; it left the computer and counts
+    QCOMPARE(t.claude->calls(), 2);
+    t.enter([](qt::StudioProviderPrefs& p) { p.budgetMaxTotalTokens = 900000; });
+    const auto refused = t.ask(&why);
+    QVERIFY2(!refused.ok && refused.failure.code == "budget.requests", (refused.failure.code + ": " + refused.failure.message).c_str());
+    QCOMPARE(t.claude->calls(), 2);
 }
 
 MG_QTEST_MAIN(test_ai_connection_e2e, TestAiConnectionE2e)

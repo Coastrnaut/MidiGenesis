@@ -340,6 +340,8 @@ void TestVerbApiRouteFollowsLimits::eachLimitMakesTheSessionOld() {
         {"price model", [](auto& p, auto&) { p.priceModel = "claude-other"; }},
         {"output limit", [](auto&, auto& s) { s.limits.maxOutputTokens = 2000; }},
         {"model", [](auto&, auto& s) { s.claudeModel = "claude-other"; }},
+        {"timeout", [](auto&, auto& s) { s.limits.timeoutSeconds += 60; }},  // MG-4354 FR-007
+        {"effort", [](auto&, auto& s) { s.claudeEffort = s.claudeEffort == "low" ? "high" : "low"; }},
     };
     for (const auto& c : changes) {
         auto p = prefs();
@@ -349,12 +351,12 @@ void TestVerbApiRouteFollowsLimits::eachLimitMakesTheSessionOld() {
     }
 }
 
-// US1 scenario 2, SC-002: streaming, the request timeout and the request budget are not what the session is built from.
+// US1 scenario 2, SC-002: streaming and the request budget are not what the session is built from. (Until MG-4354 the request
+// timeout was named here too; the session's connection does hold it.)
 void TestVerbApiRouteFollowsLimits::unrelatedChangeKeepsIt() {
     const QString built = verbApiLimitsKey(prefs(), settings());
     auto s = settings();
     s.streaming = !s.streaming;
-    s.limits.timeoutSeconds = 120;
     auto p = prefs();
     p.budgetMaxRequests = 7;
     QVERIFY(verbApiSessionCurrent("n", built, "n", verbApiLimitsKey(p, s)));

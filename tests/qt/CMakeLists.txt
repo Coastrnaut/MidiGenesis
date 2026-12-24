@@ -1845,6 +1845,23 @@ if(MIDIGENESIS_BUILD_QT)
     if(TEST test_mg4280_compose_limits)  # the glob's whole-program test opens every window of the file in one run
         set_tests_properties(test_mg4280_compose_limits PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
     endif()
+    # MG-4354: a changed limit holds from the next request on and what was used stays counted, on every page of the studio window
+    # (tests/gui/test_mg4354_limits_at_once.cpp, offscreen, MOCK adapter behind the real chain; no network).
+    foreach(_ln IN ITEMS
+                loweredRequestLimitHoldsAtOnce loweredTokenLimitHoldsAtOnce limitLoweredWhileASongIsMade raisedLimitSendsAgain
+                aiVerbFollowsTheLoweredLimit composeFollowsTheLoweredLimit composerSessionFollowsTheLoweredLimit
+                raisedOutputLimitWaitsForTheNextSong loweredOutputLimitStopsTheSong changedLimitAsksNoConsent
+                stricterOfTwoRequestLimitsHolds changedPriceKeepsTheCount changedCacheKeepsTheCount unknownCostSurvivesTheChange
+                claudeCountSurvivesTheLocalModel tableShowsTheLimitAndWhatIsLeft unknownCostReadsAtMost
+                openTableFollowsAChangedLimit recordHoldsNoLimit cacheOffHoldsForTheNextRequest
+                timeoutAndEffortHoldForTheNextSong connectingNamesTheChangedLimits)
+        add_test(NAME backlog.mg_4354.${_ln} COMMAND mg_studio_tests test_mg4354_limits_at_once ${_ln})
+        set_tests_properties(backlog.mg_4354.${_ln} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    if(TEST test_mg4354_limits_at_once)  # the glob's whole-program test opens every window of the file in one run
+        set_tests_properties(test_mg4354_limits_at_once PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 1200)
+    endif()
     # MG-4379: a lost or damaged protective setting is never read as permission. The stores are a text file and, on Windows, a
     # registry key of the test's own (tests/support/mg4379_stores.h); no network, no provider, MOCK models only.
     foreach(_ls "mg_qt_tests;test_mg4379_lost_network_mode;lost_mode_counts_as_stored;lostModeCountsAsStored"

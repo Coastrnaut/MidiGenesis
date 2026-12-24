@@ -52,6 +52,8 @@ class TestCostTokenPanel : public QObject {
 private slots:
     void showsLedgerAcrossReopen();
     void emptyAndNoWorkspace();
+    void olderPeriodSaysNotRecorded();  // MG-4354
+    void lostLimitCannotBeRead();       // MG-4354
 };
 
 void TestCostTokenPanel::showsLedgerAcrossReopen() {
@@ -147,6 +149,59 @@ void TestCostTokenPanel::emptyAndNoWorkspace() {
     CostTokenPanel empty([ms] { return ms; });
     QVERIFY2(empty.totalsText().contains("No AI budget"), qPrintable(empty.totalsText()));
     QVERIFY(!empty.tableText().contains("0.00"));  // no budget is never shown as zero spending
+}
+
+namespace {
+QString cell(CostTokenPanel& p, const char* dimension, int column) {
+    for (int r = 0; r < p.capTable()->rowCount(); ++r)
+        if (p.capTable()->item(r, 1)->text() == QLatin1String(dimension)) return p.capTable()->item(r, column)->text();
+    return "no row";
+}
+// A song with the present window's period and that of an earlier window; both were recorded without limits.
+void twoWindows(MemoryWorkspaceStore& store) {
+    QVERIFY(WorkspaceService::create(store, "windows").ok());
+    ProviderBudgetLedger ledger(store);
+    for (const char* period : {"studio earlier", "studio now"}) {
+        QVERIFY(ledger.openSession(period, BudgetLimitValues{}).ok());
+        auto r = req(kA, 500);
+        r.sessionLabel = period;
+        auto a = ledger.reserve(r);
+        QVERIFY(a.ok() && ledger.markDispatched(a->id).ok());
+        QVERIFY(ledger.settle(a->id, Settlement{SettleOutcome::Completed, true, 70, 80, 300, ""}).ok());
+    }
+}
+}  // namespace
+
+// MG-4354 FR-009, FR-011: the limits of now belong to the period of now.
+void TestCostTokenPanel::olderPeriodSaysNotRecorded() {
+    MemoryWorkspaceStore mem;
+    twoWindows(mem);
+    if (QTest::currentTestFailed()) return;
+    CostTokenPanel panel([&mem]() -> WorkspaceStore* { return &mem; });
+    panel.setLimitsSource([] { return CostTokenPanel::LimitsNow{"studio now", {4, 0, 0}, {}}; });
+    QVERIFY(panel.selectPeriod("studio now"));
+    QCOMPARE(cell(panel, "requests", 4), QString("4"));
+    QCOMPARE(cell(panel, "requests", 5), QString("3"));
+    QCOMPARE(cell(panel, "total_tokens", 5), QString("no limit"));
+    QVERIFY(!panel.windowNote().isEmpty());
+    QVERIFY(panel.selectPeriod("studio earlier"));
+    for (const char* d : {"requests", "cost"}) {
+        QCOMPARE(cell(panel, d, 4), QString("not recorded"));
+        QCOMPARE(cell(panel, d, 5), QString("not recorded"));
+    }
+    QVERIFY(panel.windowNote().isEmpty());
+}
+
+// MG-4354 with MG-4379: a limit that cannot be read is not shown as "no limit".
+void TestCostTokenPanel::lostLimitCannotBeRead() {
+    MemoryWorkspaceStore mem;
+    twoWindows(mem);
+    if (QTest::currentTestFailed()) return;
+    CostTokenPanel panel([&mem]() -> WorkspaceStore* { return &mem; });
+    panel.setLimitsSource([] { return CostTokenPanel::LimitsNow{"studio now", {}, "the cost limit"}; });
+    QVERIFY(panel.selectPeriod("studio now"));
+    QCOMPARE(cell(panel, "cost", 4), QString("cannot be read"));
+    QCOMPARE(cell(panel, "requests", 4), QString("no limit"));
 }
 
 MG_QTEST_MAIN(test_cost_token_panel, TestCostTokenPanel)

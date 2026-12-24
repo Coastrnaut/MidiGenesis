@@ -3,8 +3,10 @@
 #include "mg_test_main.h"
 #include <QCheckBox>
 #include <QComboBox>
+#include <QFile>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMap>
 #include <QPushButton>
 #include <QSettings>
 #include <QSpinBox>
@@ -79,6 +81,10 @@ private slots:
     void noModelYet();
     void dialogShowsAdvancedAfterConnect();
     void warnsWhenLocalContextTooSmall();  // MG-2577 AC-1
+    void contextRefusedForAChosenLimit();  // MG-4354
+    void automaticLimitIsNamed();          // MG-4354
+    void applyLeavesTheOtherLimits();      // MG-4354
+    void appliedOnlyWhenStored();          // MG-4354
 };
 
 void TestProviderParametersPanel::everyValueVisibleWithSource() {
@@ -218,6 +224,119 @@ void TestProviderParametersPanel::warnsWhenLocalContextTooSmall() {
             QVERIFY(!panel.message().contains("too small"));
         }
     }
+}
+
+namespace {
+// A local model with 65,536 tokens of context; its automatic output limit is 16,384.
+std::shared_ptr<qt::ProviderParameterStore> localStore(const QString& file) {
+    {
+        QSettings s(file, QSettings::IniFormat);
+        auto p = qt::loadProviderSettings(s);
+        p.provider = qt::ProviderChoice::LocalCompatible;
+        p.localModel = "local-test-model";
+        qt::saveProviderSettings(s, p);
+    }
+    auto store = std::make_shared<qt::ProviderParameterStore>(file);
+    (void)store->deriveAndApply(metadataFromLocalModel("local-test-model", 65536));
+    return store;
+}
+qt::ProviderSettings storedIn(const QString& file) {
+    QSettings s(file, QSettings::IniFormat);
+    return qt::loadProviderSettings(s);
+}
+void storeOutputLimit(const QString& file, int limit) {  // as the Models panel does
+    QSettings s(file, QSettings::IniFormat);
+    auto p = qt::loadProviderSettings(s);
+    p.limits.maxOutputTokens = limit;
+    qt::saveProviderSettings(s, p);
+}
+QMap<QString, QString> contentOf(const QString& file) {
+    QSettings s(file, QSettings::IniFormat);
+    QMap<QString, QString> all;
+    for (const QString& k : s.allKeys()) all[k] = s.value(k).toString();
+    return all;
+}
+}  // namespace
+
+// MG-4354 FR-013, story 5.1: the limit was set in the Models panel, or on this page.
+void TestProviderParametersPanel::contextRefusedForAChosenLimit() {
+    for (const bool onThisPage : {false, true}) {
+        QTemporaryDir dir;
+        const QString file = dir.filePath("s.ini");
+        auto store = localStore(file);
+        if (!onThisPage) storeOutputLimit(file, 16000);
+        ProviderParametersPanel panel(store, ProviderKind::LocalCompatible);
+        if (onThisPage) {
+            panel.findChild<QSpinBox*>("paramsEdit_request_output_tokens")->setValue(16000);
+            QVERIFY(panel.apply());
+        }
+        const auto before = contentOf(file);
+        panel.findChild<QSpinBox*>("paramsEdit_context_tokens")->setValue(8192);
+        QVERIFY(!panel.apply());
+        QCOMPARE(panel.message(), QString("Not applied: the output limit you set (16,000 tokens) does not fit a context of 8,192 tokens. "
+                                          "Lower the output limit or keep a larger context."));
+        QCOMPARE(contentOf(file), before);
+    }
+}
+
+// MG-4354 FR-014, story 5.2.
+void TestProviderParametersPanel::automaticLimitIsNamed() {
+    QTemporaryDir dir;
+    const QString file = dir.filePath("s.ini");
+    ProviderParametersPanel panel(localStore(file), ProviderKind::LocalCompatible);
+    QCOMPARE(storedIn(file).limits.maxOutputTokens, 16384);
+    panel.findChild<QSpinBox*>("paramsEdit_context_tokens")->setValue(8192);
+    QVERIFY2(panel.apply(), qPrintable(panel.message()));
+    QCOMPARE(storedIn(file).local.contextTokens, 8192);
+    QCOMPARE(storedIn(file).limits.maxOutputTokens, 6144);  // a quarter of the context stays for the input
+    QVERIFY2(panel.message().startsWith("Applied. The output limit changed from 16,384 to 6,144 tokens, because the context is smaller now."),
+             qPrintable(panel.message()));
+    QCOMPARE(panel.valueText("request_output_tokens"), QString("6,144 tokens"));
+    // Every later reader derives the same limit.
+    QCOMPARE(qt::ProviderParameterStore(file).current(ProviderKind::LocalCompatible)->requestOutputTokens.value, 6144);
+}
+
+// MG-4354 FR-016: a new context and a new timeout change no limit that the person set.
+void TestProviderParametersPanel::applyLeavesTheOtherLimits() {
+    QTemporaryDir dir;
+    const QString file = dir.filePath("s.ini");
+    auto store = localStore(file);
+    {
+        QSettings s(file, QSettings::IniFormat);
+        auto p = qt::loadProviderSettings(s);
+        p.limits.maxOutputTokens = 5000;
+        p.limits.maxRequestsPerSession = 7;
+        qt::saveProviderSettings(s, p);
+    }
+    ProviderParametersPanel panel(store, ProviderKind::LocalCompatible);
+    for (const auto& [editor, value] : {std::pair{"paramsEdit_context_tokens", 32768}, std::pair{"paramsEdit_timeout_seconds", 400},
+                                        std::pair{"paramsEdit_context_tokens", 6000}}) {
+        panel.findChild<QSpinBox*>(editor)->setValue(value);
+        QVERIFY2(panel.apply(), qPrintable(panel.message()));
+        QCOMPARE(storedIn(file).limits.maxOutputTokens, 5000);
+        QCOMPARE(storedIn(file).limits.maxRequestsPerSession, 7);
+    }
+    // One that does not fit is refused, and the limit stays.
+    panel.findChild<QSpinBox*>("paramsEdit_context_tokens")->setValue(4096);
+    QVERIFY(!panel.apply());
+    QCOMPARE(storedIn(file).limits.maxOutputTokens, 5000);
+    QCOMPARE(storedIn(file).local.contextTokens, 6000);
+}
+
+// MG-4354 FR-008: the settings file cannot be written: no "Applied.", and the window is not told of a change.
+void TestProviderParametersPanel::appliedOnlyWhenStored() {
+    QTemporaryDir dir;
+    const QString file = dir.filePath("s.ini");
+    ProviderParametersPanel panel(connectedStore(file), ProviderKind::Claude);
+    QSignalSpy spy(&panel, &ProviderParametersPanel::applied);
+    QVERIFY(QFile::setPermissions(file, QFile::ReadOwner | QFile::ReadUser));
+    panel.findChild<QSpinBox*>("paramsEdit_max_requests_per_session")->setValue(1);
+    const bool applied = panel.apply();
+    const QString said = panel.message();
+    QVERIFY(QFile::setPermissions(file, QFile::ReadOwner | QFile::WriteOwner | QFile::ReadUser | QFile::WriteUser));
+    QVERIFY(!applied);
+    QVERIFY2(said.startsWith("Not applied") && !said.contains("Applied."), qPrintable(said));
+    QCOMPARE(spy.count(), 0);
 }
 
 MG_QTEST_MAIN(test_provider_parameters_panel, TestProviderParametersPanel)

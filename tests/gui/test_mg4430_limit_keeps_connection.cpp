@@ -159,7 +159,8 @@ void TestMg4430LimitKeepsConnection::otherFieldsSaved() {
     nothingSent(s);
 }
 
-// What Apply of the provider parameters stores (the page calls the same function).
+// What Apply of the provider parameters stores (the page calls the same function). MG-4354 FR-013: a limit that the person set
+// does not give way to a smaller context; an automatic one follows it, as before.
 void TestMg4430LimitKeepsConnection::applyKeepsLimit() {
     StudioWindow s;
     openLocal(s);
@@ -179,6 +180,11 @@ void TestMg4430LimitKeepsConnection::applyKeepsLimit() {
     QCOMPARE(s.stored().limits.maxOutputTokens, 40000);
     ai::ParameterOverrides context;
     context.contextTokens = 16384;
+    const auto refused = parameters.applyChanges(ai::ProviderKind::LocalCompatible, context);
+    QVERIFY(!refused.ok());
+    QCOMPARE(s.stored().local.contextTokens, 32768);
+    QCOMPARE(s.stored().limits.maxOutputTokens, 40000);
+    storeLimit(s, derived);
     const auto second = parameters.applyChanges(ai::ProviderKind::LocalCompatible, context);
     QVERIFY2(second.ok(), second.ok() ? "" : second.error().message.c_str());
     QCOMPARE(s.stored().local.contextTokens, 16384);
