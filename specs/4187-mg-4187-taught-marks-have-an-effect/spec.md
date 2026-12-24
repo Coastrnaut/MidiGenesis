@@ -43,7 +43,7 @@ Nobody was asked (autonomous run); each answer is the recommended default and ca
   chart version gives that version's filled id and no new field, so such an answer keeps exactly today's bytes apart from the
   version ids (lead's answer 1: Music's scripts and research's saved reports compare such answers); only rows of several chart
   versions give `mixed` and a new list `rules_used` naming each id that occurs, in the table's order (oldest first). No script
-  in the repository reads the field (scripts/experiments/studio.py only passes the result on); the command reference's output
+  in the repository reads the field; the command reference's output
   schema gains `rules_used`.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -105,6 +105,9 @@ unchanged.
 6. **Given** each case's chart without the mark or option, **When** it is checked, **Then** there is no such note.
 7. **Given** every chart of the test data, **When** it is checked with and without MG-4187's notes, **Then** the acceptance, the
    counts of errors and warnings, the unplayed authored controls and the `--strict-warnings` exit code are the same.
+8. **Given** a song record that names an unknown rules version, **When** it is proved again, **Then** it is refused with that id.
+9. **Given** a corpus with CHART 1 and CHART 3 rows, **When** check-corpus runs, **Then** each row names its own version and `rules`
+   is `mixed`.
 
 ---
 
@@ -203,21 +206,24 @@ the test fails.
   then read `/16`, `/18` and `/19`, and the table has eighteen rows.
 - **FR-013**: The rules versions MUST be one table of twelve, each with its id, chart version, whether a drum row is filled and
   whether MG-4187's notes are made (`/3`, `/4`, `/6`, `/7`, `/8`, `/9` before it; `/10` to `/15` with it); whether a version
-  fills drum rows MUST be read from that table (true for `/7` to `/9` and `/13` to `/15` only). `factory reprove` MUST re-prove
+  fills drum rows MUST be read from that table (true for `/7` to `/9` and `/13` to `/15`, and with MG-4221 for `/19` to `/21`). `factory reprove` MUST re-prove
   a record by its own version (its reading and its notes), and MUST refuse a record whose version this build does not know,
   naming that id, never reading it as the newest; a joined reply held for a cut row re-proves as held and is not rebuilt as a
   song from one reply.
 - **FR-014**: `studio chart check-corpus` MUST name the rules each row was checked under in that row, and in its JSON `rules` the
   one id every row used, or for a mix the filled id of the one chart version all rows share, or `mixed` for rows of several chart
   versions; only for rows of several chart versions MUST `rules_used` list each id that occurs, in the table's order. A corpus
-  whose rows are all of one chart version MUST keep the bytes of its table and of its whole JSON answer apart from the new
-  version ids. On a CHART 1 chart the seven notes of MG-4187 do not count in `raw_notes` and `source_notes` (lead, 23 December),
+  whose rows are all CHART 1 MUST keep the bytes of its table, and its JSON answer too, apart from the version ids and
+  `marks_notes`. The table of a CHART 2 or CHART 3 corpus changes when a chart has one of MG-4187's notes: those notes count in
+  its `raw_notes` and `source_notes`. Stored tables are not rewritten, and `raw_notes` and `source_notes` are never compared
+  between tables made under different rules versions (each row names its version). On a CHART 1 chart the seven notes of MG-4187 do not count in `raw_notes` and `source_notes` (lead, 23 December),
   so a version-1 corpus keeps its table's bytes and SHA-256 (MG-4221's note is treated the same, its FR-007); they stay in the check's own findings and text, and the JSON answer
   names their sum in a field of its own, `marks_notes` (`raw`, `source`), only when there are any. When the raw reply and the
   source of a row are of different chart versions, the row names one id: the source's when only it fills a drum row, else the
   raw reply's (as checked).
-- **FR-010**: A test MUST compare each mark and option the song sheet teaches with and without it, in funk charts, and fail when
-  neither the MIDI nor the check's findings differ (ledger AC-1).
+- **FR-010**: A test MUST compare each mark and option that SC-003 lists with and without it, in funk charts, and fail when
+  neither the MIDI nor the check's findings differ (ledger AC-1). Left out, and named in SC-003 with the reason: `\`, `~`, `/`, `unit=`,
+  BEND, SWELL, CC, `up=`, `fade=` and `once`; R30 found that each does what the sheet says, and MG-4187 gives none of them a remark.
 - **FR-011**: Approved plans, filed songs and their records MUST stay as they are (ledger AC-3): the remarks appear in checks run
   from now on, and nothing already stored is rewritten.
 
@@ -249,7 +255,8 @@ the test fails.
 - **SC-005**: Each remark's test has a planted fault it must catch: the KIT-over count that also counts KIT notes, a LAYER note
   for a played LAYER, each note made also without its mark, the late-`@` line not listed, one note turned back into a warning (a count changes), the
   table with `/7` to `/9` read as MG-4187's or `/10` to `/12` as filling a row, and records of `/10` to `/12` named `/7` to `/9`
-  or `/13` to `/15`; every planted fault fails its test. SC-002 needs none: a changed byte changes the hash.
+  or `/13` to `/15`; every planted fault fails its test. SC-002 needs none: a changed byte changes the hash. SC-004 needs none: no changed code path
+  writes a stored record; the diff shows it.
 - **SC-006**: Every chart of the test data, read as funk and as industrial, has the same acceptance, counts of errors and
   warnings, unplayed authored controls and `--strict-warnings` result with and without MG-4187's notes (0 differences).
 - **SC-007**: A song record of each of the twelve rules versions, and a joined reply held for a cut row, re-proves without a

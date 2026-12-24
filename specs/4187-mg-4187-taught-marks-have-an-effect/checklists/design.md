@@ -37,7 +37,7 @@
 - [x] CHK016 - Can "no note may change" be measured objectively (byte comparison against a named base revision)? [Measurability, Spec §SC-002] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): SC-002 spec.md:238-240: byte comparison with a named revision through a named read-only build.
 - [x] CHK017 - Is the pass rule of the taught-mark comparison stated as a decidable condition? [Measurability, Spec §FR-010, data-model.md] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): data-model.md:23: the MIDI differs, or the check with the mark holds the code and the one without it does not.
 - [x] CHK018 - Is each ledger AC (AC-1, AC-2, AC-3) traced to a requirement or an explicit open item? [Traceability, Spec §FR-010, FR-011, Assumptions] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): AC-1 FR-010 (spec.md:220), AC-3 FR-011 (221), AC-2 open for research (269).
-- [ ] CHK019 - Does each acceptance criterion name a planted fault that its test must catch, or say why it needs none? [Completeness, Spec §User Story 4, Gap]
+- [ ] CHK019 - Does each acceptance criterion name a planted fault that its test must catch, or say why it needs none? [Completeness, Spec §User Story 4, Gap] -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): SC-004 with FR-011 had neither a fault nor a reason; SC-005 now gives the reason; open for a second look
 
 ## Scenario and Edge Case Coverage
 
@@ -48,7 +48,7 @@
 
 ## Non-Functional, Dependencies and Assumptions
 
-- [ ] CHK024 - Is it stated and tested that the notes leave the counts of errors and warnings, every exit code and the `--strict-warnings` result of existing charts unchanged? [Assumption, research.md R5]
+- [ ] CHK024 - Is it stated and tested that the notes leave the counts of errors and warnings, every exit code and the `--strict-warnings` result of existing charts unchanged? [Assumption, research.md R5] -> undecidable, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): stated (FR-008, SC-006) and a test planned (core.chart_marks_counts), not in gate 1's log: after gate 2
 - [x] CHK025 - Is it stated that stored records keep their old rules version (AC-3)? [Consistency, Spec §FR-011, research.md R6] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-011 spec.md:221-222, FR-013 (re-proved by its own version) and research.md R6 say the same.
 - [x] CHK026 - Is the base revision for the byte guard named, and is its source read only? [Dependency, research.md R7] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): SC-002 spec.md:239 names 4d1ab6e34c and its read-only build; research.md R7 the same.
 - [x] CHK027 - Is the split border (LAYER and late `@` first) stated in case the feature grows too large? [Assumption, Spec §Assumptions] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:279-280.
