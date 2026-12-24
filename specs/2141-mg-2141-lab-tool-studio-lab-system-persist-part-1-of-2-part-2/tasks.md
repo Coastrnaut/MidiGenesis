@@ -38,3 +38,7 @@ T001 before T002; T002 before T003 and T004; T005 last.
 ## Implementation Strategy
 
 One small change; both stories ship together.
+
+## Phase 4: Convergence
+
+- [ ] T006 Run the four tests of quickstart.md ("Debug") on one Debug build of the branch (the lead's step: agents build Release only) and record the result in quickstart.md per SC-001 and the ledger AC-2 "on Debug and Release builds" (missing)
