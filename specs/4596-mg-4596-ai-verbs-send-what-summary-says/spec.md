@@ -17,7 +17,7 @@ summary. The s5a critique plan to a local model is left out of the summary." Rep
 - **Privacy summary**: the list of "Sent" and "Not sent" statements the person sees before AI work (privacy page and consent).
 - **Share title / Share track names**: the person's privacy settings. Both are off by default.
 - **Outbound text**: the exact bytes of one request as the provider would receive them.
-- **Withheld title**: the text `title withheld` in place of the song's title.
+- **Withheld title**: the text `(title withheld)` in place of the song's title.
 - **Role name**: a track named by its role and number (for example `bass 1`), in place of the person's track name.
 
 ## Facts at the copy's commit (integ/rolling, read 2026-12-24)
@@ -46,7 +46,7 @@ Lead decisions, recorded as reversible; FR-003 and FR-005 wait for the owner's y
   checked and applied; a reply that names an unknown track is refused as today (FR-006).
 - Q: Does the Create verb (new song) count? → A: It sends no song, so FR-001/FR-002 have nothing to rename; the brief and sentence are
   the person's own words and are sent as typed (the summary says so). Every verb that sends a song is covered.
-- Q: What do the request record and an opted-in transcript keep? → A: The outbound text as sent (with `title withheld` and role names);
+- Q: What do the request record and an opted-in transcript keep? → A: The outbound text as sent (with `(title withheld)` and role names);
   the name map is never stored or sent (FR-009).
 - Q: What if a track name is also used inside a chart text or a comment? → A: The chart text is sent as it is today; the summary
   says comments inside a chart text are sent (as ai-composer.md:1197 already says). Only the title and track name fields are renamed.
@@ -67,7 +67,7 @@ each track name.
 **Acceptance Scenarios**:
 
 1. **Given** Share title off and a song titled "Winter Letters" with tracks "Anna's bass" and "Lead", **When** the person runs an AI
-   verb on the Claude API route, **Then** the outbound text holds `title withheld` and role names, and none of the three names.
+   verb on the Claude API route, **Then** the outbound text holds `(title withheld)` and role names, and none of the three names.
 2. **Given** the same song and settings, **When** the person runs the same verb on the Claude Code route, **Then** the same holds.
 3. **Given** Share title on and Share track names on, **When** the person runs the verb, **Then** the title and the track names are
    sent (after redaction) and the summary says "Sent" for both.
@@ -100,7 +100,7 @@ are sent.
 
 ### Functional Requirements
 
-- **FR-001**: With Share title off, the outbound text of every AI verb on both routes MUST hold `title withheld` in place of the title,
+- **FR-001**: With Share title off, the outbound text of every AI verb on both routes MUST hold `(title withheld)` in place of the title,
   and the title MUST NOT appear anywhere in it.
 - **FR-002**: With Share track names off, the outbound text of every AI verb on both routes MUST name each track by role and number,
   in the song text, the locks text and the maps, and no track name MUST appear in it.
@@ -137,6 +137,6 @@ are sent.
 ## Assumptions
 
 - The stand-in provider of the test suite captures the outbound text of both routes without any network or `claude` call.
-- `title withheld` and role names are the forms the summary already promises.
+- `(title withheld)` and role names are the forms the summary already promises.
 - The library's short musical summary (ai-composer.md:1197) is not changed by this feature.
 - Owner texts waiting: FR-003 and FR-005 (listed in the report to the lead).
