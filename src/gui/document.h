@@ -135,6 +135,8 @@ public:
     QString journalPath() const { return journalPath_; }
     Status autosave();
     bool hasRecovery() const;
+    // MG-4496: why a recovery journal that exists and isn't empty gives no song; nothing when it gives one or there is none.
+    std::optional<Error> unreadableRecovery() const;
     Status recover();
     // MG-345: the journal path is shared by studio windows of the same user, so a window clears it only when it wrote
     // (or recovered) it itself during this run, unless `force` (the person explicitly declined the recovery offer).

@@ -88,6 +88,10 @@ private:
 
 // Append-only journal of full snapshots. Each record is length-prefixed and hashed; a torn tail
 // record (simulated crash) is ignored on recovery and the last complete snapshot is returned.
+// MG-4496: append() writes nothing when the song equals the last record. Above kRecoveryTrimBytes it replaces the file, in one
+// step, by the newest whole record and the new one. A file above kMaxProjectFileBytes is read from its end. Error
+// journal.too_large: the song alone could not be read back.
+inline constexpr std::uint64_t kRecoveryTrimBytes = 64u * 1024u * 1024u;
 class RecoveryJournal {
 public:
     explicit RecoveryJournal(std::string path) : path_(std::move(path)) {}

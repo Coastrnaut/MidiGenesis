@@ -1005,6 +1005,13 @@ Status StudioDocument::autosave() {
 
 bool StudioDocument::hasRecovery() const { return !ws_ && !journalPath_.isEmpty() && QFileInfo::exists(journalPath_) && RecoveryJournal(journalPath_.toStdString()).recoverLatest().ok(); }
 
+std::optional<Error> StudioDocument::unreadableRecovery() const {
+    const QFileInfo file(journalPath_);
+    if (ws_ || journalPath_.isEmpty() || !file.isFile() || file.size() == 0) return std::nullopt;
+    const auto song = RecoveryJournal(journalPath_.toStdString()).recoverLatest();
+    return song.ok() ? std::nullopt : std::optional<Error>(song.error());
+}
+
 Status StudioDocument::recover() {
     auto c = RecoveryJournal(journalPath_.toStdString()).recoverLatest();
     if (!c) return c.error();

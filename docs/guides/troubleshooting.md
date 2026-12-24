@@ -65,8 +65,11 @@ In the studio, see [Recovery](professional.md#recovery) in the professional guid
 **Classic projects** (`.mgproj` without a song folder) use the recovery journal:
 
 - Location: `%LOCALAPPDATA%\MidiGenesis\MidiGenesis Studio\recovery.mgj`.
-- While the document has unsaved changes, the studio appends a snapshot every 60 s. Each record carries a
-  SHA-256 hash, and a torn or corrupt tail is ignored. On a normal close, the journal is cleared.
+- While the document has unsaved changes, the studio saves a snapshot every 60 s, unless the song is the same as in the last
+  one. Each record carries a SHA-256 hash, and a torn or corrupt tail is ignored. On a normal close, the journal is cleared.
+- Above 64 MiB the journal is cut down to the last two snapshots.
+- If the studio finds a journal that gives no song, the status bar names the file and the reason. The file is kept, and the
+  studio saves beside it.
 - When the studio starts and finds a journal, it asks *A recovery journal was found. Restore the last autosaved
   state?* **Yes** (the default) restores the newest valid snapshot and the status bar says so. **No** (also
   Escape or closing the prompt) keeps the journal exactly as it is and offers it again at the next
@@ -266,8 +269,11 @@ The details are in [After a crash](../architecture/README.md#after-a-crash) of t
 **Classic projects** (`.mgproj` without a song folder) use the recovery journal:
 
 - Location: `%LOCALAPPDATA%\MidiGenesis\MidiGenesis Studio\recovery.mgj`.
-- While the document has unsaved changes, the studio appends a snapshot every 60 s. Each record carries a
-  SHA-256 hash, and a torn or corrupt tail is ignored. On a normal close, the journal is cleared.
+- While the document has unsaved changes, the studio saves a snapshot every 60 s, unless the song is the same as in the last
+  one. Each record carries a SHA-256 hash, and a torn or corrupt tail is ignored. On a normal close, the journal is cleared.
+- Above 64 MiB the journal is cut down to the last two snapshots.
+- If the studio finds a journal that gives no song, the status bar names the file and the reason. The file is kept, and the
+  studio saves beside it.
 - When the studio starts and finds a journal, it asks *A recovery journal was found. Restore the last autosaved
   state?* **Yes** (the default) restores the newest valid snapshot and the status bar says so. **No** (also
   Escape or closing the prompt) keeps the journal exactly as it is and offers it again at the next

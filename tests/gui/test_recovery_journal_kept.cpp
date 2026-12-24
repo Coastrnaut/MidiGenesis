@@ -151,6 +151,26 @@ private slots:
         QCOMPARE(w.document()->comp().tracks[0].notes[0].pitch, 65);
     }
 
+    // MG-4496: a recovery file that gives no song is named, kept byte for byte, and never written or deleted by this window.
+    void unreadableJournalIsSaidAndKept() {
+        QTemporaryDir d;
+        const QString journal = d.filePath("recovery.mgj");
+        QFile f(journal);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        const QByteArray damaged = "MGJ1 99999 deadbeef\n{\"tracks\":[";
+        QCOMPARE(f.write(damaged), qint64(damaged.size()));
+        f.close();
+        MainWindow w(opts(d));
+        QVERIFY(!w.checkRecovery());
+        QVERIFY2(w.statusText().contains("can't be read") && w.statusText().contains("recovery.mgj"), qPrintable(w.statusText()));
+        w.document()->setComposition(song(5), "new work");
+        QVERIFY(w.document()->autosave().ok());
+        w.setCloseDecider([] { return 1; });
+        QVERIFY(w.close());
+        QCOMPARE(bytes(journal), damaged);
+        QVERIFY(!QFile::exists(d.filePath("recovery-2.mgj")));
+    }
+
     void codeDeciderKeepsItsMeaning() {  // FR-009: false from code discards without a second question
         QTemporaryDir d;
         crash(d);

@@ -1785,7 +1785,17 @@ void MainWindow::applyFollowPlayhead(bool on) {
 }
 
 bool MainWindow::checkRecovery() {
-    if (!doc_->hasRecovery()) return false;
+    if (!doc_->hasRecovery()) {
+        // MG-4496: a file that can't be read is said plainly and kept: this window writes beside it and never deletes it.
+        if (const auto why = doc_->unreadableRecovery()) {
+            const QString path = QDir::toNativeSeparators(doc_->journalPath());
+            QString said = tr("The recovery file %1 can't be read (%2). It is kept; delete it if you don't need it.")
+                               .arg(path, QString::fromStdString(why->message));
+            if (!doc_->keepJournalForLater()) said += " " + tr("Autosave is off in this window because no free journal name was found.");
+            statusBar()->showMessage(said);
+        }
+        return false;
+    }
     // MG-1632: Restore, Keep for later (Escape, close) or a confirmed Discard; the outcome goes to the status line.
     const JournalOffer answer = recoveryOffer_ ? recoveryOffer_() : JournalOffer::Keep;
     if (answer == JournalOffer::Restore) {

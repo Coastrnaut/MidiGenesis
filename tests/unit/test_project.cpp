@@ -235,6 +235,65 @@ private slots:
         auto r = j.recoverLatest();
         QVERIFY2(r.ok(), r.ok() ? "" : r.error().code.c_str());
         QCOMPARE(r.value().tracks[0].notes.size(), std::size_t(3));
+        QVERIFY(j.append(sample(4)).ok());  // the next save cuts the file down
+        QVERIFY(std::filesystem::file_size(j.path()) < 1024 * 1024);
+        QCOMPARE(j.recoverLatest().value().tracks[0].notes.size(), std::size_t(4));
+    }
+    // MG-4496: the same song again adds nothing.
+    void unchangedSongIsNotWrittenAgain() {
+        QTemporaryDir dir;
+        RecoveryJournal j(dir.filePath("journal.mgj").toStdString());
+        QVERIFY(j.append(sample(2)).ok());
+        const auto once = std::filesystem::file_size(j.path());
+        QVERIFY(j.append(sample(2)).ok());
+        QCOMPARE(std::filesystem::file_size(j.path()), once);
+        QVERIFY(j.append(sample(3)).ok());
+        QVERIFY(j.append(sample(2)).ok());  // back to the first song: it is the newest again
+        QVERIFY(std::filesystem::file_size(j.path()) > 2 * once);
+        QCOMPARE(j.recoverLatest().value().tracks[0].notes.size(), std::size_t(2));
+        { std::ofstream o(j.path(), std::ios::binary | std::ios::app); o << "MGJ1 99999 deadbeef\n{\"partial"; }
+        const auto torn = std::filesystem::file_size(j.path());
+        QVERIFY(j.append(sample(2)).ok());  // a torn end is not "the same song"
+        QVERIFY(std::filesystem::file_size(j.path()) > torn);
+    }
+    // MG-4496: the trimmed file holds the newest older song and the new one, so a torn end still leaves a whole song.
+    void trimmedJournalKeepsTwoSongs() {
+        const auto large = [](const std::string& path, int notes) {
+            RecoveryJournal j(path);
+            if (!j.append(sample(9)).ok()) return false;
+            std::filesystem::resize_file(path, kRecoveryTrimBytes);
+            const std::string body = toJson(sample(notes)).dump();
+            std::ofstream o(path, std::ios::binary | std::ios::app);
+            o << "MGJ1 " << body.size() << " " << sha256Hex(body) << "\n" << body << "\n";
+            return bool(o.flush());
+        };
+        QTemporaryDir dir;
+        const std::string path = dir.filePath("journal.mgj").toStdString();
+        QVERIFY(large(path, 5));
+        QVERIFY(RecoveryJournal(path).append(sample(7)).ok());
+        QVERIFY(std::filesystem::file_size(path) < 1024 * 1024);
+        QCOMPARE(QDir(dir.path()).entryList(QDir::Files).size(), 1);  // no copy or temporary file stays behind
+        QCOMPARE(RecoveryJournal(path).recoverLatest().value().tracks[0].notes.size(), std::size_t(7));
+        std::filesystem::resize_file(path, std::filesystem::file_size(path) - 10);
+        QCOMPARE(RecoveryJournal(path).recoverLatest().value().tracks[0].notes.size(), std::size_t(5));
+
+        // Another program holds the file open, so on Windows it can't be replaced: the new song is saved all the same.
+        const std::string held = dir.filePath("held.mgj").toStdString();
+        QVERIFY(large(held, 5));
+        {
+            std::ifstream reader(held, std::ios::binary);
+            QVERIFY(reader.good());
+            QVERIFY(RecoveryJournal(held).append(sample(7)).ok());
+        }
+        QCOMPARE(RecoveryJournal(held).recoverLatest().value().tracks[0].notes.size(), std::size_t(7));
+
+        // No whole song in a large file: nothing of it is thrown away.
+        const std::string damaged = dir.filePath("damaged.mgj").toStdString();
+        { std::ofstream o(damaged, std::ios::binary); o << "MGJ1 5 00\nabcde\n"; }
+        std::filesystem::resize_file(damaged, kRecoveryTrimBytes);
+        QVERIFY(RecoveryJournal(damaged).append(sample(7)).ok());
+        QVERIFY(std::filesystem::file_size(damaged) > kRecoveryTrimBytes);
+        QCOMPARE(RecoveryJournal(damaged).recoverLatest().value().tracks[0].notes.size(), std::size_t(7));
     }
 };
 
