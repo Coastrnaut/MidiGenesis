@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 109,
     "mcp-route": 3,
-    "schema": 437,
+    "schema": 439,
     "sidecar": 1,
     "studio": 217,
     "trace": 2
@@ -6110,6 +6110,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.metrics_batch.coverage/1",
+      "owner": "MG-3703",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3703-mg-3703-studio-metrics-batch",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.mgl.ablate/1",
       "owner": "MG-917",
       "owner_source": "source-header",
@@ -7627,6 +7636,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/753-mg-753-located-harmony-and-cadence-checkers",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.theory.check_report/1",
+      "owner": "MG-2994",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2994-mg-2994-cap-evaluation-metrics-theory-check-report-eng",
       "support": "supported"
     },
     {
