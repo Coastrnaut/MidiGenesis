@@ -231,8 +231,10 @@ the title". The lower cost limit stays.
   of the same person stores them too.
 - Before MG-4430, storing an output limit that doesn't fit the local model's context also reset that connection's other settings
   (context, timeout and switches); since MG-4430 these values stay.
-- Known limits, carried by MG-4354 and MG-4452: a change of the local context length can lower an output limit that was set
-  elsewhere (FR-004's exception); a refused model id is replaced by the stored one, and a pasted key is emptied (FR-007's exception).
+- Known limits: a refused model id is replaced by the stored one, and a pasted key is emptied (FR-007's exception); keeping such
+  edits belongs to MG-4452. A change of the local context length can lower an output limit that was set elsewhere (FR-004's
+  exception, MG-4430's rule); neither MG-4354 (a lowered limit reaches the running connection) nor MG-4452 covers it, and no id
+  owns it yet.
 - When the studio starts with the local server as the stored provider, the Models panel's own local address is empty until the first
   change, as today: nothing is contacted from it before.
 - Two saves of two programs in the same instant are not covered; the person presses one button at a time.
