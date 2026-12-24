@@ -51,8 +51,9 @@ with the text that was shown.
 
 **Acceptance Scenarios**:
 
-1. **Given** a text of 20,001 bytes that holds no private data, **When** the person sends it over any route of the list,
-   **Then** the provider gets exactly one request that holds the same 20,001 bytes.
+1. **Given** a text of 20,001 bytes that holds no private data, **When** the person sends it over any route of the list
+   whose own limit is not smaller (a Composer role's first request: 8,192 bytes, FR-002), **Then** the provider gets exactly one
+   request that holds the same 20,001 bytes.
 2. **Given** a text whose size is exactly the limit and whose last letter takes more than one byte, **When** it is sent,
    **Then** it goes out unchanged, with its last letter.
 3. **Given** the same action with a text of 20,000 bytes or less, **When** it is sent, **Then** the bytes that go out are the
@@ -73,8 +74,8 @@ was booked.
 **Acceptance Scenarios**:
 
 1. **Given** a text one byte over the limit, **When** the person sends it over any route of the list, **Then** the provider
-   gets no request, no reservation, cost, counted call or open call record exists, and the result carries the route's code
-   (FR-002).
+   gets no request, no reservation, cost, counted call or open call record exists, and the result carries the route's code,
+   or for a Composer role the role's own words (FR-002).
 2. **Given** the same refusal with the code `privacy.text_too_long` or `batch.privacy_refused`, **When** the person reads the
    message, **Then** it names the size, the limit, that nothing was sent, and one thing to do. (Claude Code and
    `studio critique s5a` have their own message, FR-002.)
@@ -197,7 +198,8 @@ The provider window, the payload view, the privacy summary and the public pages 
 
 ### Measurable Outcomes
 
-- **SC-001**: On every route of the list in research.md, a text of 20,001 bytes with letters of more than one byte arrives at
+- **SC-001**: On every route of the list in research.md whose own limit is not smaller (a Composer role's first request: 8,192
+  bytes, FR-002), a text of 20,001 bytes with letters of more than one byte arrives at
   the provider with no byte missing: 0 routes with a loss.
 - **SC-002**: On every route of the list, a text one byte over the limit leads to 0 requests and 0 bookings.
 - **SC-003**: With the old limit of 20,000 bytes put back, at least one test for each route class fails.
