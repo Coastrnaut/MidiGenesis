@@ -10,24 +10,24 @@ ticked by hand from the implementer's own logs.
 
 ## Phase 2: User Story 1 - The record is kept before the send (P1)
 
-- [ ] T002 [US1] Extend case 9 of tests/cli/studio/critique/critique_local_ws_check.cpp: with `--send-rights-confirmed`, the folder of
+- [x] T002 [US1] Extend case 9 of tests/cli/studio/critique/critique_local_ws_check.cpp: with `--send-rights-confirmed`, the folder of (ticked by hand from C:/GIT/MidiGenesis-tmp/t1-build-logs/repairs-final.log and C:/GIT/MidiGenesis-tmp/spec-handover/4616-plants-run-2026-12-24/)
   the scratch `MIDIGENESIS_CONSENT_STORE` holds send-rights.jsonl with one new line naming this song (`song_key`) and route
   `local:qwen`. "Before" is measured when the request arrives: a slot on the stand-in's `QTcpServer::newConnection`
   (tests/support/mock_http_server.h:48), run in the test's event loop while the command runs, reads send-rights.jsonl at that moment
   and keeps the line count it saw; the test needs that count to be 1, not only a line after the run. See it red (FR-001, SC-001)
-- [ ] T003 [US1] Add a case: a directory named send-rights.jsonl in the scratch folder, so the append fails on every platform
+- [x] T003 [US1] Add a case: a directory named send-rights.jsonl in the scratch folder, so the append fails on every platform (ticked by hand from C:/GIT/MidiGenesis-tmp/t1-build-logs/repairs-final.log and C:/GIT/MidiGenesis-tmp/spec-handover/4616-plants-run-2026-12-24/)
   (`create_directories` of the folder still succeeds, send_rights.cpp:149-151; an unwritable folder is not used, since Windows
   permissions and an elevated run make it unreliable), gives `send.rights_record_failed`, zero stand-in requests and connections, and
   no `send_rights` in any result (FR-002, SC-002)
-- [ ] T004 [US1] Add cases: a dry run writes no line; an own (not imported) song writes no line; two confirmed runs give two lines
+- [x] T004 [US1] Add cases: a dry run writes no line; an own (not imported) song writes no line; two confirmed runs give two lines (ticked by hand from C:/GIT/MidiGenesis-tmp/t1-build-logs/repairs-final.log and C:/GIT/MidiGenesis-tmp/spec-handover/4616-plants-run-2026-12-24/)
   (FR-003, spec Edge Cases)
-- [ ] T005 [US1] In src/cli/studio/studio_critique.cpp (:221-229), call `ai::sendrights::appendSongRecord(
+- [x] T005 [US1] In src/cli/studio/studio_critique.cpp (:221-229), call `ai::sendrights::appendSongRecord( (ticked by hand from C:/GIT/MidiGenesis-tmp/t1-build-logs/repairs-final.log and C:/GIT/MidiGenesis-tmp/spec-handover/4616-plants-run-2026-12-24/)
   ws::resolveConsentStorePath().parent_path(), material, kLocalProvider, at)` before `songRecordLine`/standard error, the grant and the
   critic's material; return its error on failure (FR-001, FR-002, FR-004)
 
 ## Phase 3: Polish
 
-- [ ] T006 Plant C:/GIT/MidiGenesis-tmp/spec-handover/planted-4616-no-record.patch (the T005 call removed): T002 turns red and no other
+- [x] T006 Plant C:/GIT/MidiGenesis-tmp/spec-handover/planted-4616-no-record.patch (the T005 call removed): T002 turns red and no other (ticked by hand from C:/GIT/MidiGenesis-tmp/t1-build-logs/repairs-final.log and C:/GIT/MidiGenesis-tmp/spec-handover/4616-plants-run-2026-12-24/)
   test (SC-003). Also, each with its CTest log beside it: planted-4616-write-after-send.patch (the T005 call moved after the critic's
   send: the line exists after the run, but the T002 count at the request is 0, so T002 red), planted-4616-error-ignored.patch (the
   T005 call's failure ignored; T003 red); never in the repository
