@@ -1,5 +1,7 @@
 # MG-2996 `studio analyze --all --trace FILE` through the real binaries (cmake -P, offline). Charts written here are
 # exported by `midigenesis midi-export --occurrences`, then analysed by `midigenesis_ws studio analyze`.
+# The lead is the industrial ARP lane, which the chart builder plays on the written grid (no timing looseness), so equal
+# written bars give equal bars in the MIDI file; the looser lanes nudge every onset by a tick or two.
 #   MODE=marked  a one-bar lead pattern played 8 times as one written pattern: with its trace 7 marked copies and no
 #                melody.looping finding; without the trace 1 finding and no traced field; the same bar written out 8 times
 #                (8 patterns) keeps 1 finding with its trace. Refusals (studio.usage.trace, exit 2): --trace without --all,
@@ -33,12 +35,12 @@ function(lead_pat out name shift)
         list(GET _letters ${_s} _l)
         string(APPEND _names " ${_l}${_o}")
     endforeach()
-    set(${out} "PAT ${name} LEAD len=0.9\nG x.x. x.xx x... x.x. :${_names}\n" PARENT_SCOPE)
+    set(${out} "PAT ${name} ARP len=0.9\nG x.x. x.xx x... x.x. :${_names}\n" PARENT_SCOPE)
 endfunction()
 set(_letters C "C#" D "D#" E F "F#" G "G#" A "A#" B)
 function(export name text)
     file(WRITE "${WORK}/${name}.mgchart" "${text}")
-    execute_process(COMMAND "${MG}" midi-export "${WORK}/${name}.mgchart" --dialect funk --out "${WORK}/${name}.mid" --occurrences "${WORK}/${name}.json"
+    execute_process(COMMAND "${MG}" midi-export "${WORK}/${name}.mgchart" --dialect industrial --out "${WORK}/${name}.mid" --occurrences "${WORK}/${name}.json"
                     RESULT_VARIABLE _rc OUTPUT_VARIABLE _o ERROR_VARIABLE _e)
     if(NOT _rc EQUAL 0)
         message(FATAL_ERROR "midi-export ${name}: exit ${_rc}: ${_o}${_e}")
