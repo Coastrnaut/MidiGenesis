@@ -37,7 +37,7 @@
 
 - [ ] T004 Re-run the configure preset (CMake file changed); run the CTest regex and the area regex through the test token
   and `ctest --preset agent-ninja-product` (tests/ changed); apply each planted fault, confirm failure, revert
-- [ ] T005 Report: already implemented on main via MG-878 (src/cli_ws/ws_cli.cpp:636-648, test cli.r6_compose_empty_folder)
+- [X] T005 Report: already implemented on main via MG-878 (src/cli_ws/ws_cli.cpp:636-648, test cli.r6_compose_empty_folder) (2026-12-24: reported to the lead; the lines are now ws_cli.cpp:831-839, see converge.md)
 
 ## Dependencies
 

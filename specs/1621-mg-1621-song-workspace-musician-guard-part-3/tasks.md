@@ -47,7 +47,7 @@
   plants in C:/GIT/MidiGenesis-tmp/spec-handover/MG-1621-plants-run-2026-12-24/: unlisted and missing-key turn
   backlog.cap_0225.ac03 and core.r6_semantic_merge_scripted_approval red, half-key and wrong-more only backlog.cap_0225.ac03;
   the slot was clean after each)
-- [ ] T006 Report
+- [X] T006 Report (2026-12-24: in the group-2 builder's report to the lead; converge.md first look)
 
 ## Dependencies
 
