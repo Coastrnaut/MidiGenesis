@@ -16,7 +16,7 @@ Offline engines and mock providers only; 0 USD.
 
 ## Phase 1: Foundational
 
-- [ ] T001 Add to `StopRules` in include/midigenesis/orchestration/autonomy_stop.h: `bool fixedPoint = false;`, `std::optional<int> revisionCap;` (1..64, <= maxIterations), `bool freshSamples = false;` (requires evaluationBudget); add `fixed_point` and `revision_cap` to `kStopRuleNames` in the order of contracts/stop-rules-additions.md
+- [X] T001 (2026-12-24, build-4.log at 5ae0ef074e, test-all-1.log) Add to `StopRules` in include/midigenesis/orchestration/autonomy_stop.h: `bool fixedPoint = false;`, `std::optional<int> revisionCap;` (1..64, <= maxIterations), `bool freshSamples = false;` (requires evaluationBudget); add `fixed_point` and `revision_cap` to `kStopRuleNames` in the order of contracts/stop-rules-additions.md
 - [X] T002 (2026-12-24, backlog.r8_442.ac01 Passed, group-logs/g4/test-partA-2.log) Extend `validateStopRules` in src/orchestration/autonomy/autonomy_stop.cpp: cap outside 1..64 or above maxIterations, and fresh samples without an evaluation budget, are refused (orch.auto.loop.options at the loop)
 - [X] T003 (2026-12-24, ac01..ac03 Passed, test-partA-2.log) Add `bool repeatedRevision = false;` to `LoopProgress` and `phase`/`seed` to `AnytimeRecord` (JSON written only when an option is on), `freshOutcome` to `LoopRun` in include/midigenesis/orchestration/autonomy_loop.h
 
@@ -49,4 +49,4 @@ MVP = US1 (T001-T006 + ac01). Split if long: MG-2715a (T001-T007, ac01, cap part
 
 ## Phase 5: Convergence
 
-- [ ] T014 Add a case to tests/r6/autonomy/stop/auto_fixed_point_check.cpp (ac02) in which the seconds budget ends the fresh phase: outcome `<repair>+budget_seconds`, freshOutcome `budget_seconds`, the best song kept, per FR-003 (partial)
+- [X] T014 (2026-12-24, test-all-1.log: backlog.r8_442.ac02 passed; plant planted-2715-fresh-seconds-ignored.patch) Add a case to tests/r6/autonomy/stop/auto_fixed_point_check.cpp (ac02) in which the seconds budget ends the fresh phase: outcome `<repair>+budget_seconds`, freshOutcome `budget_seconds`, the best song kept, per FR-003 (partial)
