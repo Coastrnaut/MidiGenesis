@@ -43,3 +43,6 @@ NOT       the Brief tab edited to "zebra trombone" after the failure: the retrie
           error (500) shows no retry button and retryPlanStep() sends nothing
 TEST      test_ai_song_flow_retry_rate_limited (gate tier) calls the window's button; backlog.cap_0030.ac01 the core rules
 ```
+
+Task boxes: T005 stays open (the core check does not cover the read-only workspace, the reopen with a resaved brief, or
+the three planted flows as written; the window test covers the reopen). T001 and T013 wait for the final merge.

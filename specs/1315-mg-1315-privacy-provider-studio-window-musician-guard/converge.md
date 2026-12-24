@@ -33,3 +33,8 @@ KILL      not applicable: nothing is stored or sent (a new process warns again, 
 NOT       A opened a second time in the session: no second notice; C: no notice
 TEST      test_mg1315_synced_open_notice (gate tier) opens the real window; backlog.cap_0029.ac01 the rule
 ```
+
+Task boxes: T007 and T009 stay open as written. The wiring lives in the studio shell (src/gui/studio_shell.cpp), not in
+mainwindow.h (the group rule allows no new declarations there), and the window test is test_mg1315_synced_open_notice;
+the classic .mgproj case is covered by the core check (isWorkspace false), not by the window test. T001 and T011 wait for
+the final merge of integ/rolling.

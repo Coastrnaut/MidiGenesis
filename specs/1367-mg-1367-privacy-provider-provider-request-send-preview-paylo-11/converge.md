@@ -33,3 +33,6 @@ KILL      not applicable
 NOT       planted-1367-plan-remaining: the plan request carries "remaining" and the check fails
 TEST      backlog.cap_0081.ac02_keep_timing_allowance_out_request (gate tier)
 ```
+
+Task boxes: T003, T007, T018 ticked. T006 stays open: the check does not scan sendBrief's request separately (the send
+uses prepareBrief's request) and has no whole-word negative case ("remainingMicros").

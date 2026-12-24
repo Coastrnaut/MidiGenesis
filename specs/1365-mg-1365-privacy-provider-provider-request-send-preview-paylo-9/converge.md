@@ -41,3 +41,8 @@ KILL      not applicable to FR-004 (nothing booked by the option); FR-003's shar
 NOT       without --output-budget no tools are withheld (as before); planted-1365-budget-not-passed fails the check
 TEST      backlog.cap_0079.ac03_set_role_call_token_limit_budget (gate tier); ac01 and ac02 as in the table
 ```
+
+Task boxes: T008, T009, T012 ticked from the logs. T002-T007, T010, T011, T013 describe the design before the 2026-12-24
+rewording (a remote no-proxy option, cases in test_proof_e_flow and content_scope_check); the built tests are
+local_share_check and roles_check `output_budget`, so those boxes stay open for the reader. T014/T015 wait for the final
+merge of integ/rolling.
