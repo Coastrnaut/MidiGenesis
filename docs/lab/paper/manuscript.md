@@ -21,46 +21,46 @@ Section 9 lists the claims this report does not make.
 
 ## Abstract
 
-Language models can write music as every note, as attributes for a trained generator, as code, as score edits or as
-a song plan that other engines expand (Section 2). Among the sixteen systems we compared, none reports a replay test
-of the LLM's output path, and most report some objective or task check apart from listening, but with different
-measures (Table 1). The registered primary question asks whether combining general-purpose LLMs, the MGL plan
-language and deterministic engines brings advantages or disadvantages under matched tasks and resources. This report
-does not answer it: no arm compared plans with direct note writing, or models with each other, at a matched budget.
-One registered contrast, the paid supplement's role route (arm C: a model-written plan, edited by offline rules)
-against one-shot plans designed to match its median cost (arm D), is exploratory like every RC1 result.
-This exploratory comparison did not show higher adherence for arm C (shift 0.000, 95% interval 0.000 to 0.500, Holm-adjusted
-p = 0.117, 30 briefs), which does not show that the arms are equal. Arm C always ran after arms A, B and D, only its planning step is
-compared, failed cells count 0, and the score is mostly one check, whether the song is in the named key (Section 6, Slot G). The later 400 USD study asks a narrower question, on
-typed musical tools against a plan-only workflow; it is a draft, not registered and not started (Section 10.3). The question this report
-does answer is descriptive: what one system's deterministic substrate did with plans it was given.
+Language models can write music as every note, as code, as score edits or as a song
+plan that other engines expand (Section 2). In the open-source system MidiGenesis, a
+language model (Claude or a local Qwen) writes a song plan in a language whose
+syntax, names and ranges are checked (MGL). Seeded engines turn the plan into MIDI,
+and a versioned workspace with locks guards edits. None of the sixteen systems we
+compared reports a replay test of what its language model wrote (Table 1). We ask
+two descriptive questions, offline and on one machine: does the deterministic part
+of the system repeat its output for plans it was given, and do the system's own
+metrics pass basic checks? We do not answer the registered primary question, whether
+this combination brings advantages or disadvantages under matched tasks and
+resources: no arm compared plans with direct note writing, or models with each
+other, at a matched budget. We compare no models and claim nothing about musical
+quality.
 
-In the open-source system MidiGenesis, a language model (Claude or a local Qwen) writes a song plan in a schema- and range-validated
-language (MGL), seeded C++ engines compile it to multitrack MIDI, and a revisioned, lock-checked workspace guards
-edits. We audit two things offline, on one machine and one pinned build: how faithfully plans become notes, and whether the system's own metrics pass basic checks. Seven experiments on the engines,
-workspace and metrics, planned before the runs, partly hit ceilings by design; their informative findings are post
-hoc: a parser genre fallback, silent integer truncation, engines emitting same-pitch overlapping notes, and two
-metrics assigned to the wrong test. A descriptive replay took the 183 plans an earlier build had accepted from Claude
-and Qwen (of 229 recorded cells). Of the 183, 58 had needed a second repair, one more than the product allows (Section 5.8). All
-remained valid, every realisation was byte-identical on rerun and matched the earlier build's output (two after a
-MIDI-export format change), and a roundtrip from the notes to an engine-free plan and back (it does not recover the model's plan) lost 8
-overlapping notes. The 176 scored plans stated the asked key and the hinted tempo in their metadata. On the 30 tuning prompts, failed cells counted, the two Qwen pipelines met the key in 23 and 13 prompts and the product's rule parser in 20. The parser missed two phrasings, so this measures the parser, not the models. No result here comes from the sealed holdout. We compare no
-models and claim nothing about musical quality: a deterministic compiler makes the realisation of recorded LLM plans
-repeatable on one machine and build, and inspectable. The main negative result, on the same pinned build, stands beside it: validated is not
-realised. 79 of 183 replayed plans held constructs the compiler validates but does not generate, and only 2 of 24
-generated projects roundtripped exactly, because the engines emit same-pitch overlapping notes (Sections 5.5 and 5.8). The audit of the metrics is negative too: on the later RC1 build the composite score ranked trivial patterns above all 24 test songs (E59; less clearly on the seven metrics that every item has), and 39 metrics changed under a control that should leave them unchanged (E64; Section 6.2).
+**Replay.** On one pinned build we replayed the 183 plans that an earlier build had accepted from Claude and Qwen (of 229 recorded
+cells). Of the 183, 58 had needed a second repair, one more than the product allows. All remained valid, and every realisation was
+byte-identical on rerun and matched the earlier build's output (two after a MIDI-export format change). This was expected, because the
+plan language and the engines had not changed between the two builds. A roundtrip from the notes to an engine-free plan and back (it
+does not recover the model's plan) lost 8 overlapping notes. The 176 scored plans stated the asked key and the hinted tempo in their
+metadata, which says nothing about the notes. **Main negative result.** Validated is not realised: 79 of the 183 plans held constructs
+that the compiler accepts but does not generate. The examples we sent to the models showed both kinds, so this share describes our
+instructions as well as the language. Only 2 of 24 generated projects roundtripped exactly, because the engines emit same-pitch
+overlapping notes (Sections 5.5 and 5.8). **Other checks.** Seven experiments, planned before the runs, partly hit ceilings by design.
+What they found is post hoc: a parser that falls back to a default genre, silent integer truncation, the overlapping notes, and two
+metrics that our plan gave to the wrong test. On the later RC1 build the composite score ranked trivial patterns above all 24 test songs
+(E59; less clearly on the seven metrics that every item has), and 39 metrics changed under a control that should leave them unchanged
+(E64). A later check traced those changes to what the first MIDI file loses, mostly the track roles. No result here comes from the
+sealed holdout.
 
-The RC1 runs (42 registered entries, the paid supplement and the registered paid research run RP-031, all on the
-frozen release-candidate build) have ended. The owner ended all experiments on 2026-12-12 at about 13:20 EST, before
-the planned window closed. They are registered exploratory: a dry run of the machinery, to plan later research.
-Later exploratory studies and production lanes on the same machine are reported apart (Section 6.4) and are never pooled with RC1. **RC1 counts (Slot A).** Of the 42
-entries, 39 were attempted; 35 attempts completed with a valid outcome and 4 failed, so 7 entries are not run (E15,
-E26, E32, E44 and E52; E43 and E63, holdout sealed). Of the 35, 25 gave a result and 10 were not estimable. Of the
-25, 18 are recorded as support; 15 of them met a registered criterion and three had none (E11, E39, E60). Another 3
-did not meet their criterion (outcome `null`: E03 has dead zones in swing; in E10 and E17 almost no song differed, so they say little either way) and 4 went against their criterion (E41, E49, E59, E64). Most of the 15 carry
-less than their names suggest (Section 6.2); one, E50, also meets the rule registered to count against it, and only 3 of its 83 error codes could show a difference in its main comparison. The paid
-lines mostly failed: of 1,064 counted model cells, 736 gave no accepted plan or song (Slot C; the arms differ, so
-this is a count, not a product failure rate). None of these results confirms a claim (Section 6).
+The RC1 runs (42 registered entries, the paid supplement and the registered paid research run RP-031, all on the frozen release-candidate build) are exploratory: a dry run, to plan later research. The owner ended
+them on 2026-12-12, before the planned window closed. Later studies are reported apart (Section 6.4). **RC1 counts (Slot A).** Of the 42 entries, 39 were attempted; 35 attempts completed with a valid outcome and 4
+failed, so 7 entries are not run (E15, E26, E32, E44 and E52; E43 and E63, holdout sealed). Of the 35, 25 gave a result and 10 were not estimable. Of the 25, 18 are recorded as support; 15 of them met a registered
+criterion and three had none (E11, E39, E60). Another 3 did not meet their criterion (outcome `null`: E03 has dead zones in swing; in E10 and E17 almost no song differed, so they say little either way) and 4 went
+against their criterion (E41, E49, E59, E64). Most of the 15 carry less than their names suggest (Section 6.2); one, E50, also meets the rule registered to count against it, and only 3 of its 83 error codes could
+show a difference in its main comparison. **Paid lines.** Of 1,064 counted model cells, 736 gave no accepted plan or song (Slot C). Of these, 119 stopped at our own limit of two tool turns, and most of the others
+broke rules that our language reference leaves out or shows in no example. So this is no failure rate of the product, the models or the language. One registered contrast compared plans of the product's role route
+(arm C) with the best ranked of ten single plans (arm D), designed to match arm C's median cost. It did not show higher adherence for arm C (shift 0.000, 95% interval 0.000 to 0.500, Holm-adjusted p = 0.117, 30
+briefs, of which 10 differed), which does not show that the arms are equal. Arm C always ran after the other arms, had other instructions and one repair call, and failed cells count 0. The score is mostly one check,
+whether the song is in the named key (Slot G). None of these results confirms a claim (Section 6). The later 400 USD study, on typed musical tools against a plan-only workflow, is a draft and has not started (Section
+10.3).
 
 ---
 
@@ -96,8 +96,8 @@ design; they are not evidence that it works.
   matched-budget contrast (paid supplement arm C against arm D) is part of RC1; it is reported in Section 6, Slot G. It does not
   turn the open question into an answered one. This exploratory comparison did not show higher adherence for arm C (shift 0.000, 95% interval 0.000 to 0.500, Holm-adjusted
   p = 0.117, 30 briefs), which does not show that the arms are equal. Arm C always ran after arms A, B and D, only its planning step is
-  compared, and failed cells count 0 (Section 6, Slot G).
-  Median cost per brief was 0.579 USD for arm C and 0.682 USD for arm D. This does not answer
+  compared, its instructions were not those of the other arms, only 10 of the 30 briefs differed, and failed cells count 0 (Section 6, Slot G).
+  Median cost per brief was 0.579 USD for arm C and 0.682 USD for arm D, but for the plan alone arm D probably spent several times more (Slot G). This does not answer
   the open question.
 
 Literature motivates each design choice, often by analogy from other fields; it is not evidence about this system.
@@ -152,14 +152,14 @@ metre declared it; the compiler does not check these against the brief. Musical 
 over other designs, lie outside what we test.
 
 **Main negative result.** It stands beside the thesis and rests on the same build (Section 7.1). "Validated" is not
-"realised": 79 of 183 replayed plans held constructs that the compiler validates but does not generate (Section 5.8).
+"realised": 79 of 183 replayed plans held constructs that the compiler validates but does not generate (Section 5.8); our own examples showed the model both kinds.
 The engines emit same-pitch overlapping notes, so only 2 of 24 generated projects roundtripped exactly (Section 5.5).
 The rule parser fell back to its default genre for 18 of 23 non-default names without notice (Section 5.2).
 RC1 added four exploratory results against their registered criterion (Section 6.2). On files re-read from MIDI, the
 weight-profile composite ranked trivial chord and arpeggio patterns above all 24 test songs (E59; scored later on the 7 metrics that every item has, the patterns still win more often than they lose, but not always). 39 metrics
-changed under a control that should leave them unchanged (E64). Of 898 declared metric relations, 8 were violated and
+changed under a control that should leave them unchanged (E64); a later check traced this to what the first MIDI file loses, mostly the track roles, not to the way they are computed. Of 898 declared metric relations, 8 were violated and
 73 were not checked (E41). Six of the 8 concern velocity scaling, which the program adds to the registered list. The planned part on 24 songs was not run, so only generated cases were used. The parser rejected 4 generated sentences that the machine-readable grammar allows but the language description forbids (E49); an exploratory rerun on a build of 22 December 2026 again found 4, in 84,368 cases. The paid tool
-arm, with its registered bound of 2 tool turns, gave no accepted plan in 119 counted cells (Slot C).
+arm gave no accepted plan in 119 counted cells (Slot C). Every one stopped at our registered bound of 2 tool turns, so this shows the bound, not the worth of tools.
 
 The scope is narrow by choice: no listening study with participants and no user study (the owner's own blind session was not held, Section 6.4), no claim about musical quality, and no test of whether
 plans beat direct note writing, whether roles help, whether tools improve the songs, or how models compare (Sections 9 and 10). Later studies tested one narrow question about tools: how many plans the validator accepts (Section 6.4).
@@ -778,7 +778,7 @@ two read-only MGL tools; its offline arms are those of Section 5.10. Its harness
 fallback off) sent the compiler's diagnostics back after a rejected plan and allowed up to two such repair turns,
 where the product allows one (Section 3.1). The repair content also differed: the harness returned the full
 diagnostics with hints, while the product's repair turn sends only diagnostic codes and locations, without the rejected
-plan (`src/orchestration/llm_song_plan.cpp:161-165` at f30c9b8d). It recorded each accepted plan's hash and MIDI hash (export version 1).
+plan (`src/orchestration/llm_song_plan.cpp:161-165` at f30c9b8d). It recorded each accepted plan's hash and MIDI hash (export version 1). Every request carried the same fixed instructions of 6,466 characters (rebuilt from the source at d1a4b24a): a short task text, a language reference and eight example plans. They did not list the engines, only their number.
 Accepted plans exist for 183 of 229 recorded cells (54 Claude direct, 55 Claude with tools, 46 Qwen direct, 28 Qwen
 with tools); the 2 Claude and 44 Qwen cells that failed have no plan. Of these 46, 37, all Qwen, failed with no compiler diagnostic (by their error strings, on the output budget or the tool
 protocol; those strings were in the lost raw record). The other 9 ended on a compiler diagnostic at a repair turn,
@@ -872,7 +872,7 @@ One of the 183 (Qwen direct, prompt P019, seed 2026) realised to a song with no 
 realised here, but its byte identity and roundtrip say nothing about notes.
 
 *Compile ok means accepted, not realised as written, and not that the song holds notes.* In 79 of 183 plans (38 of 54, 23 of 55, 5 of 46 and 13 of 28 by
-arm) the compiler noted constructs it validates but does not generate, namely energy-ramp ends and cadence goals.
+arm) the compiler noted constructs it validates but does not generate, namely energy-ramp ends and cadence goals. Our own instructions may have suggested them: the language reference sent with every request called energy ramps "not yet realized", but one of its eight examples uses an energy ramp and another a cadence goal. So the count of 79 describes these instructions and models, not only the language.
 
 **Stated attributes (measure 5).** The benchmark kept no per-attribute adherence for its other arms, and MGL has no
 genre field, so each LLM plan is compared with two pinned-build proxies on the same prompt and seed: P-text (`generate
@@ -1044,7 +1044,7 @@ briefs forward without resending them.
 
 These are process counts. Comparisons between arms belong to Slot G and are not made here. The song indexes list 501
 rows for these lines: 328 unique MIDI files, one per accepted cell, and 173 rows that repeat a file carried forward.
-Failures stay in the denominators. The lines sent 4,600 requests: RP-031 1,878 and the supplement 2,722. RP-031 cost
+Failures stay in the denominators. *Why cells failed.* Of the 736, 119 stopped at our own limit of two tool turns, 19 belong to arm C and its repeats, and 598 are single plans (arms A and D, var-A, R-2, R-5). By the first error message, 459 of these 598 (77%) are of three kinds: a bare name inside a track, which fits section names listed without commas (230), `FOLLOW HARMONY` or a harmony name that the plan does not define (194), and `DEVELOPMENT` where it is not allowed (35). The language reference that we sent shows `SECTIONS` only with a single name and does not mention commas, gives the form of `FOLLOW HARMONY` in one line and in no example, and does not say where `DEVELOPMENT` may stand. So a large part of this count may measure our reference, not the model or the language. The saved replies were not read for this. The lines sent 4,600 requests: RP-031 1,878 and the supplement 2,722. RP-031 cost
 71.075888 USD, all billed. The supplement cost 88.974656 USD, of which 0.209640 USD was booked but not billed (2
 requests with no usage report). In the lines with several roles (C, C2, R-3,
 R-4 and R-6), 462 role answers were cut at the token limit and discarded: C 90, C2 85, R-3 88, R-4 2 at low and 149 at
@@ -1191,7 +1191,7 @@ limited to the metrics whose declared relations hold. E43, the other member of t
 
 *Count of newly backed reasons.* The preregistration sets a threshold of six reasons newly backed, counted with Holm
 across all 17 primaries (`paper/v2/decision-rules.md` rule RL-1). The registered count is six: C02-R1, C04-R3,
-C05-R2, C07-R3, C09-R1 and C15-R2. That meets the threshold exactly. The results are exploratory, the count has no
+C05-R2, C07-R3, C09-R1 and C15-R2. That meets the threshold exactly, by its main tests alone: E02 (C02-R1) and E47 (C04-R3) also gave results that their registrations list as contrary (Section 8.2, item 20). The results are exploratory, the count has no
 margin, and most of the six are narrow (rulings §184). The frozen claim table gives the same count. Seven reasons
 hold in their own family. Six of them also hold across all 17 tests, which is the preregistered count. The seventh,
 C05-R3 (E50), does not (0.0416 against 0.416), and its registered falsifier was met as well; it is not counted. For
@@ -1262,7 +1262,7 @@ The final songs of arm C's route had the same median as its plans (1.000). This 
 (Hodges-Lehmann shift 0.500, 95% bootstrap interval 0.100 to 0.500; one-sided exact Wilcoxon W+ = 157, raw p = 0.0003, Holm-adjusted p = 0.0006, m = 3; 30 briefs, of which 12 had no difference; the test drops them, the shift keeps them). Arm A had no accepted plan in 17 of 30 briefs and arm C in 2. After the five engine seeds, 17 cells of arm A
 and 2 of arm C count as failed. In the 11 briefs where both arms have a value, the shift was 0.000 (95% interval 0.000
 to 0.000; raw p = 1.0000, a sensitivity row outside the Holm family). Where both arms have a value, arm C's shift was not above 0. The difference
-over all briefs therefore comes from failed cells, not from closer following of the brief.
+over all briefs therefore comes from failed cells. Closer following could hardly have shown: 84 of the 90 values from accepted plans in arms A, C, C2 and D are 0 or 1. **The arms also got different instructions.** All arms got the same language reference (7,376 characters), but the rules before it were 786 characters long in arms A, B and D and 2,267 in arm C. Arm C's rules told the model not to use `FOLLOW` and `DEVELOPMENT`; by their error messages, 14 of arm A's 17 failed cells ended on `FOLLOW HARMONY` or on a harmony name that the plan does not define. So the higher share of accepted plans may come from our wording and not from the route.
 Post hoc and descriptive: arm C scored higher in 16 briefs, lower in 2 and the same in 12, and in all 16 arm A had no accepted plan.
 
 **C against D (the highest ranked of ten plans, designed to match arm C's median cost).** *Exploratory association.* Counting every brief, the test did not show higher adherence for arm C's plans than for the plan ranked first of
@@ -1270,7 +1270,7 @@ ten in arm D (Hodges-Lehmann shift 0.000, 95% bootstrap interval 0.000 to 0.500;
 That figure depends only on the number of briefs. Only 10 briefs had a difference, so the test was less sensitive than it suggests: with 10 differing briefs the detectable shift is about 0.90, and at 0.48 the power is 0.36.
 The measured median cost per brief was 0.579 USD for arm C and 0.682 USD for arm D, so the match is approximate. Arm C's
 cost includes role comments that are not part of its plan. The six cells of arms C and C2 that stopped at the plan step cost 0.131 to 0.192 USD,
-so for the plan alone arm D probably spent several times more than arm C. This is an inference from six failed cells, not a measurement. Arm D's plans had no repair call; arms A and C could use one.
+so for the plan alone arm D probably spent several times more than arm C. This is an inference from six failed cells, not a measurement. Arm D's plans had no repair call; arms A and C could use one. Arm D had arm A's instructions, not arm C's.
 The ranking chose among accepted plans only: 9 briefs had one such plan and 14 had two or more. Arm D had no accepted plan among ten in 7 of 30 briefs and arm C none in 2.
 After the five engine seeds, 7 cells of arm D and 2 of arm C count as failed. In the 22 briefs where both arms
 have a value, the shift was 0.000 (95% interval 0.000 to 0.000; raw p = 0.9375, a sensitivity row outside the Holm family).
@@ -1492,7 +1492,7 @@ How to read the table:
   pairs, 90% interval 0.218 to 0.392 by method 10. RR-1 and P3 pooled, a labelled sensitivity row: +0.322 over 180 pairs, 90% interval 0.244 to 0.395 by method 10. All
   these studies use the same 30 development prompts and one model, so the pairs of one prompt are not independent and the
   intervals may be too narrow. An exploratory recomputation that resamples whole prompts gives 90% intervals of 0.208 to
-  0.408 and 0.228 to 0.417; both still exclude zero. The result says which plans the validator accepts, not how the music sounds. The tool arm could call that same validator while it wrote, with up to 6 model calls (some cells made up to 9 tool calls) and one repair; the direct arm had one call and one repair. So part of the gain is built into the comparison.
+  0.408 and 0.228 to 0.417; both still exclude zero. The result says which plans the validator accepts, not how the music sounds. The tool arm could call that same validator while it wrote, with up to 6 model calls (some cells made up to 9 tool calls) and one repair; the direct arm had one call and one repair. So part of the gain is built into the comparison. The direct arm also failed mostly on one construct: in RR-1 and P3, the messages of 66 of its 89 failed cells point to `FOLLOW HARMONY` without a harmony name, which our language reference shows in no example and the checker reports. With a better reference the gain may be smaller.
 - **Protocol O and P2 were computed on 2026-12-13** (rulings §247, §248) from the run logs, the result files and the song lists. Every interval includes
   zero, so these studies do not show a difference in completed songs, and they do not show that the arms are equal. O with
   P2, a labelled sensitivity row: -0.035 over 115 pairs, 90% interval -0.106 to 0.036 by method 10. Build, model, effort and output limits were the same in all 230 rows; the briefs and the driver script differ. A song fails here when its plan fails, and the plan is made before the
@@ -1550,13 +1550,13 @@ with 8 lost notes. Separately, the 176 scored plans declared the stated key and 
 the rule parser missed keys in two phrasing classes; on the 30 tuning prompts, counting failed cells, the Qwen
 pipelines met the stated key in 23 and 13 prompts against the parser's 20, which measures the parser's phrasing
 coverage, not the models. Seven planned experiments add that the engines repeated exactly on one machine and build, and
-that the workspace refused every injected stale, locked and invalid whole-score edit.
+that the workspace refused every injected stale, locked and invalid whole-score edit. A simpler whole-score check would have refused the stale ones too, and no agent took part (Section 5.4).
 
 **Principal negative finding (observed, pinned build).** The audit found defects in the engines, the metrics, the parser and the compiler. The engines emit same-pitch
-overlaps that a MIDI file cannot pair unambiguously, and several metrics fail or were misassigned. The rule parser fell back to its default
+overlaps that a MIDI file cannot pair unambiguously, and several metrics fail. Two more were given to the wrong test by our own plan. The rule parser fell back to its default
 genre for 18 of 23 non-default names without notice (Section 5.2), and 79 of 183 replayed plans held constructs the
-compiler validates but does not generate (Section 5.8). On the later RC1 build, 736 of 1,064 counted paid cells gave no
-accepted plan or song (Slot C); the arms differ, so this is not a product rate. The experiments also show the limits of our own plan: a
+compiler validates but does not generate, both shown in the examples we sent (Section 5.8). On the later RC1 build, 736 of 1,064 counted paid cells gave no
+accepted plan or song (Slot C); 119 of them stopped at our own tool limit, and most of the others broke rules that our language reference leaves out or shows in no example, so this is no rate of the product, the model or the language. The experiments also show the limits of our own plan: a
 ceiling, a truncated parameter test and a ranking endpoint that a random ranking matches.
 
 **Scope.** None of this says the music is good, that plans beat notes, or that roles or models differ. About tools, the later exploratory studies say only how many plans were accepted: one attempt with the plan checker as a tool gave an accepted plan more often than one direct attempt did, at about three times the cost per attempt. At equal cost no gain was seen (post hoc, P3 only; Section 7.2). If those
@@ -1565,7 +1565,7 @@ binary and runtime library, so engine output can be held fixed or sampled delibe
 possible without ensuring it (Pineau et al. 2021; Raji et al. 2020), and LLM results remain recorded but not shown to be
 reproducible (hosted outputs often differ at temperature 0; local Qwen repeatability is untested). The registered
 primary question stays unanswered here. The later 400 USD study, which comes next, does not test it, whichever question it ends up asking (Section 10.3); that study cites this
-report only as design rationale.
+report only as design rationale. **Conclusion.** Recorded plans can be replayed exactly on one machine, which was expected. A plan that passes the checks can still hold parts that are never played, and most refused plans broke rules that our language reference leaves out or shows in no example. Several of our own metrics fail simple checks. Whether plans, tools or roles help a model write songs stays open.
 
 ### 7.2 Per pipeline step
 
@@ -1604,7 +1604,7 @@ as proposals (Section 3.5). *Observed:* in exploratory runs, tool use varied wit
 diagnosis tool misled on 2 of 4 songs (Section 5.11). In X8, all 28 Qwen-tools plans and 6 of the 14 Claude-tools
 plans accepted without repair had made tool calls (the Claude count re-checked, the Qwen count from the lost record; Section 5.8). *Untested
 hypothesis:* that tools help a model diagnose or repair a score is untested; the tool-grounded diagnosis arm did not
-run (Section 10.1). *Separate later studies (Section 6.4; exploratory, development briefs):* with the plan checker and the engine list as tools and at most 6 model calls, more plans were accepted than by direct writing with one repair call: +0.317 in T1, +0.300 in RR-1 and +0.333 in P3. The checker is also the rule for acceptance, and a tool attempt cost about three times a direct attempt. *Post hoc, P3 only:* up to three direct attempts, stopped at the first accepted plan, would have reached 0.875 at about 0.20 USD per brief, against 0.833 at about 0.36 USD for one tool attempt (tools minus direct -0.042, 90% bootstrap interval -0.142 to 0.075). So these studies do not show that tools beat more direct attempts at equal cost. The O-min pilot offers the roles no tools; its outcome, completed songs, says little about tools.
+run (Section 10.1). *Separate later studies (Section 6.4; exploratory, development briefs):* with the plan checker and the engine list as tools and at most 6 model calls, more plans were accepted than by direct writing with one repair call: +0.317 in T1, +0.300 in RR-1 and +0.333 in P3. The checker is also the rule for acceptance, most failed direct attempts in RR-1 and P3 ended on one construct that our reference shows in no example (Section 6.4), and a tool attempt cost about three times a direct attempt. *Post hoc, P3 only:* up to three direct attempts, stopped at the first accepted plan, would have reached 0.875 at about 0.20 USD per brief, against 0.833 at about 0.36 USD for one tool attempt (tools minus direct -0.042, 90% bootstrap interval -0.142 to 0.075). So these studies do not show that tools beat more direct attempts at equal cost. The O-min pilot offers the roles no tools; its outcome, completed songs, says little about tools.
 
 **Revision (C06).** *Literature:* Stechly et al. (2025) found that, with a sound verifier, the content of the feedback
 mattered little in three of four tasks, and re-asking the model matched or beat it. Olausson et al. (2024) found that
@@ -1613,7 +1613,7 @@ with codes and locations and then refuses; a commit on a stale base revision or 
 3.6). *Observed:* in X4, 240 of 240 injected stale, locked and invalid edits were refused with state unchanged, and 80
 of 80 controls were accepted (Section 5.4). The X8 harness accepted 48 plans with no repair turn, 77 after one and 58
 after two, with full diagnostics and hints rather than the product's codes and locations (Section 5.8; Claude counts re-checked, Qwen counts from the
-lost raw record). *Post hoc, RP-031 (Claude, medium effort, accepted plans only):* one repair call with the full compiler diagnostics succeeded for 38 of 101 refused plans (arm A and var-A); a fresh plan with no repair was accepted in 59 of 300 cells (arm D). The mean difference per brief was +0.198 (90% bootstrap interval 0.112 to 0.284; higher in 20 briefs, the same in 3, lower in 7), at a similar cost per call (about 0.06 and 0.07 USD). The arms ran at different times. The repair call also showed the refused plan, so this does not isolate the diagnostics. *Untested hypothesis:* that a located repair fixes more faults in the music than an equal-budget resample is untested in
+lost raw record). *Post hoc, RP-031 (Claude, medium effort, accepted plans only):* one repair call with the full compiler diagnostics succeeded for 38 of 101 refused plans (arm A and var-A); a fresh plan with no repair was accepted in 59 of 300 cells (arm D). The mean difference per brief was +0.198 (90% bootstrap interval 0.112 to 0.284; higher in 20 briefs, the same in 3, lower in 7), at a similar cost per call (about 0.06 and 0.07 USD). The arms ran at different times. The repair call also showed the refused plan, so this does not isolate the diagnostics. Of the 63 plans refused again, 45 named a harmony that the plan does not define, so the result also depends on what our reference explains (Section 6.2, Slot C). *Untested hypothesis:* that a located repair fixes more faults in the music than an equal-budget resample is untested in
 this report (the registered RC1 entry E29 was not estimable; Section 6.2, Slot H), and X4 did not measure false
 refusals of valid proposals (Section 5.4; Section 8.2, item 5). RC1 entry E06 measured one narrow case on the later
 build: 0 of 300 allowed one-note edits beside a region lock were refused.
@@ -1629,7 +1629,7 @@ consistent with most candidates being non-dominated, as chance predicts. *Untest
 what listeners hear is untested; no listening study was run, and the owner's one blind session would only describe
 agreement with one listener, never validate a metric (Section 6.4; Section 8.2, item 16). *RC1 narrowing:* after E59
 the weight-profile composite is removed from quality wording, C13-R1 is limited to metrics whose declared relations hold (E41), and the 39
-metrics named by E64 are marked invalid until fixed (Section 6.2, Slots D and E; exploratory).
+metrics named by E64 are marked invalid until fixed, although a later check found the cause in the MIDI file, which loses the track roles (Section 6.2, Slots D and E; exploratory).
 
 **Re-execution (C20).** *Observed:* repeated runs gave byte-identical MIDI in 72 of 72 `generate` pairs and 60 of 60
 `mgl compile` pairs (Section 5.1), and all 183 X8 realisations were byte-identical on rerun and identical to the hash
@@ -1641,7 +1641,7 @@ item 10); the LLM step is recorded, not shown to be repeatable.
 
 **Slot I. What RC1 adds, by pipeline step.**
 
-- *Plan.* Exploratory: the plans of arm C's route scored higher than arm A's on the named key, mode and metre when failed plans count 0. Where both arms have a value, arm C's shift was not above 0, so the difference comes from failed cells.
+- *Plan.* Exploratory: the plans of arm C's route scored higher than arm A's on the named key, mode and metre when failed plans count 0. Where both arms have a value, arm C's shift was not above 0, so the difference comes from failed cells, and these may come from the different instructions of the arms (Slot G).
   Exploratory: no closer following could be shown for arm C's plans than for arm D's, which does not show that they are equal. The limits stand in Slot G.
 - *Tools.* All 30 tool cells of RP-031 and all 89 counted cells of R-1 stopped at the registered limit of two tool turns, so RC1 says nothing about tools beyond that limit. Later studies with limits of 6 and 12 are in Section 6.4.
 - *Structure.* RP-031 scored no structure, only key, mode and metre.
@@ -1746,12 +1746,12 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    called only in the RC1 paid lines and the later exploratory studies (Section 6).
 3. **The prose parser** caused the X2 ceiling, mapped 18 of 23 non-default genres to one preset and, in X8, missed keys
    in two phrasing classes; on the pinned build an unrecognised genre name fell back to the default preset without notice (later builds announce it, Section 3.1).
-4. **Metrics:** two misassigned, one failed velocity invariance, two were gameable in the earlier metric study, and 71
+4. **Metrics:** our plan gave two to the wrong test, one failed velocity invariance, two were gameable in the earlier metric study, and 71
    of 110 (gap fill among them) could not be reached from the command line on the pinned build (a later build reports all, technical report Table T2).
 5. **X4** has one principal, sequential command-line edits and no false-refusal measure, which SeraEdit's R1 manuscript
    reports (RC1 entry E06 measured one narrow case on the later build: 0 of 300 allowed edits refused, Section 6.2); unchanged state after a refusal follows from the design (technical report Section 9.2).
 6. **X5 and X8 roundtrips** use compile, decompile and compile only; MIDI export and re-import was not run.
-7. **Unrealised constructs:** 79 of 183 recorded plans carry constructs the compiler validates but does not generate.
+7. **Unrealised constructs:** 79 of 183 recorded plans carry constructs the compiler validates but does not generate. Our examples used both kinds, so another reference could give another count.
 8. **Untested:** the direct-notes path, the musical work of 11 of 20 roles (E36 only checked, with mocks, what the 17 roles that have tools may change) and every human-facing property; some inventory counts come from
    an unpinned binary (technical report Section 2.1), and much of the design rationale is literature by analogy (technical report Section 3).
 9. **Musical scope:** the 52 genre profiles are Western popular, art and jazz idioms; scales are twelve-tone
@@ -1902,7 +1902,7 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
    and never pooled with RC1. The P lanes ran on the builds their rulings name, each labelled by build.
 2. **Development material, not a withheld set.** The tuning prompts and the MIDI-lane briefs were written by the
    project's research session, an AI agent of the same model family as the model under test, which knew the
-   hypotheses. Wording that favours one arm cannot be ruled out, and its direction is unknown. P1 and P2 briefs came from a
+   hypotheses. Wording that favours one arm cannot be ruled out, and its direction is unknown. Arm C's instructions came from the prompt kit, which had been tuned on these same 30 prompts; arms A, B and D used another text. P1 and P2 briefs came from a
    separate isolated brief-writer session that saw no run output (rulings §85-§86).
 3. **Entries are not independent.** They share one build, one host and the same fixtures. E13 and E56-E58 were to share one regenerated corpus, but the frozen build could not read it, and none of them
    gave a result (item 42). E11's pools are engine seeds of one plan. E31's
@@ -1922,7 +1922,7 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
    several settings at once and cannot isolate one cause, and the song context in role turns can differ between O and
    O-min.
 6. **One model id, one route per line.** Paid lines used one pinned model id (`claude-opus-5-5`, as listed on
-   2026-12-09) and one route and template per line. Results may not hold for other models, versions, routes or
+   2026-12-09) and one route and template per line; arm C's template differs from that of arms A, B and D (Section 6, Slot G). Results may not hold for other models, versions, routes or
    effort settings, or for another wording of the same instruction: in a study of 20 models, most of them small open ones, rewording changed both scores and rankings (Mizrahi et al. 2024).
 7. **The next study is not registered.** An earlier draft of the 400 USD study used the share of eight-bar
    windows accepted on the first attempt. That rate is computed by the product's own validator, which the tool arm
@@ -1989,7 +1989,7 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
     its reason. *Null results:* E03 (dead zones in swing), E10 and E17 (no difference distinguished); the E32 re-analysis on a
     corrected build also missed its criterion. *Against the criterion:* E41, E49, E59 and E64. *No result:* the 7
     entries not run and 10 not estimable in Slot H. *Paid lines:* arm B gave no accepted plan in 119 counted cells, and 736
-    of 1,064 counted paid cells failed (1 of the 1,065 planned is excluded). *Fixed by design:* E11, E34, E36 and E60, E65's count of silent fallbacks, and the zero of 80 of the 83 codes in E50's main comparison.
+    of 1,064 counted paid cells failed (1 of the 1,065 planned is excluded; for the reasons see Section 6.2, Slot C). *Fixed by design:* E11, E34, E36 and E60, E65's count of silent fallbacks, and the zero of 80 of the 83 codes in E50's main comparison.
 
 **Process**
 
@@ -2074,7 +2074,7 @@ This internal report does not claim:
 4. That models write valid MGL unaided, or any success rate for the product. X8 is conditioned on earlier acceptance,
    with up to two repair turns where the product allows one.
 5. That roles, tools, critics or several agents help. Apart from the paid supplement's arm C against arm D, designed
-   to match arm C's median cost (measured medians per brief 0.579 USD for C and 0.682 USD for D; Section 6, Slot G), those comparisons did not run at matched budget. The tool lines of T1, T1b, RR and
+   to match arm C's median cost (measured medians per brief 0.579 USD for C and 0.682 USD for D, but probably several times more for D on the plan alone; Section 6, Slot G), those comparisons did not run at matched budget. The tool lines of T1, T1b, RR and
    the O-min pilot are exploratory studies on development briefs (Section 6.4), not such a test. Arm C against arm D did not show
 higher adherence, and it compares only the plan step, so it is not a test of roles either.
 6. That Claude and Qwen, or any two models, differ in ability.
