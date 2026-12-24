@@ -8,7 +8,7 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are all six denial codes and the tool-call shape failure named as "denied answer"? [Completeness, Spec §Words]
+- [ ] CHK001 - Are all seven denial codes (six response codes and the tool-call shape failure) named as "denied answer"? [Completeness, Spec §Words]
 - [ ] CHK002 - Are both kept copies (chain audit transcript and song transcript) covered by a requirement? [Coverage, Spec §FR-002]
 - [ ] CHK003 - Is what the record still keeps for a denial listed field by field? [Completeness, Spec §FR-003]
 - [ ] CHK004 - Is the guide paragraph change stated with the sentence that must stay? [Completeness, Spec §FR-006]

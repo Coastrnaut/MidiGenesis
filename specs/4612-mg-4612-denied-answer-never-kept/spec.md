@@ -102,7 +102,7 @@ transcript.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: With transcripts on, 0 of the six denial codes leave answer text in any kept transcript (today all six do).
+- **SC-001**: With transcripts on, 0 of the seven denial codes (six `response.*` and `provider.malformed`) leave answer text in any kept transcript (today all seven do).
 - **SC-002**: Clean-answer transcripts are byte-identical before and after on the existing fixtures.
 - **SC-003**: Each planted fault (old layer order; part text kept for a denial) turns the FR-007 test red.
 
