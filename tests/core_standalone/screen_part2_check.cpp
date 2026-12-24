@@ -15,7 +15,8 @@
 //                has no match; an exact copy of an 8-note reference leaves the guard's run unknown, on neither side.
 //   terms        AC-3: the studio command's summary and report, the score.screen description and the bundle's
 //                originality_screen.json carry the statement and detector (reports) or say near-literal and not a
-//                judgement (descriptions), and none uses a claiming word.
+//                judgement (descriptions), and none uses a claiming word; the studio page (originality_panel.cpp, read
+//                as source text from the third argument) shows the report's statement and uses no claiming word.
 //   planted      planted faults 1, 2, 4 and 5 (conflict dropped, unknown counted as no_match, statement removed, a
 //                claiming word added), each rejected by its checker; 3 and 6 are in the scope and uncertainty modes.
 // Usage: screen_part2_check scope|uncertainty|conflict|terms|planted WORKDIR ; prints "screen_part2_check <mode>: OK".
@@ -426,10 +427,17 @@ int collectSurfaces(const fs::path& dir, std::vector<Surface>& out) {
     return 0;
 }
 
+fs::path gSource;  // the source tree (third argument), for the studio page's text
+
 int termsMode(const fs::path& dir) {
     std::vector<Surface> surfaces;
     if (collectSurfaces(dir, surfaces) != 0) return 1;
     CHECK(surfaces.size() == 4);
+    // The studio page (src/gui/originality_panel.cpp, read as text: no Qt linked) shows the report's statement and uses
+    // no claiming word.
+    const std::string panel = readAll(gSource / "src/gui/originality_panel.cpp");
+    CHECK(!panel.empty() && panel.find("[\"statement\"]") != std::string::npos);
+    for (const char* w : kClaimingWords) CHECK(lowerOf(panel).find(w) == std::string::npos);
     for (const auto& s : surfaces) {
         const std::string why = surfaceDefects(s.name, s.text, s.report);
         if (!why.empty()) std::fprintf(stderr, "%s\n", why.c_str());
@@ -483,6 +491,7 @@ MG_TEST_MAIN_ARGS(screen_part2_check, int argc, char** argv) {
     }
     const std::string mode = argv[1];
     const fs::path dir = fs::path(argv[2]);
+    if (argc > 3) gSource = fs::path(argv[3]);
     std::error_code ec;
     fs::remove_all(dir, ec);
     fs::create_directories(dir);

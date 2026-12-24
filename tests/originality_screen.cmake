@@ -23,6 +23,7 @@ foreach(_mg2634 "ac01_conflict_observable;conflict" "ac02_selected_scope;scope" 
                  "ac01_planted;planted")
     list(GET _mg2634 0 _mg2634_name)
     list(GET _mg2634 1 _mg2634_mode)
-    add_test(NAME backlog.r8_361.${_mg2634_name} COMMAND mg_core_tests screen_part2_check ${_mg2634_mode} "${CMAKE_CURRENT_BINARY_DIR}/screen_part2_${_mg2634_mode}")
+    add_test(NAME backlog.r8_361.${_mg2634_name} COMMAND mg_core_tests screen_part2_check ${_mg2634_mode} "${CMAKE_CURRENT_BINARY_DIR}/screen_part2_${_mg2634_mode}"
+             "${PROJECT_SOURCE_DIR}")
     set_tests_properties(backlog.r8_361.${_mg2634_name} PROPERTIES PASS_REGULAR_EXPRESSION "screen_part2_check ${_mg2634_mode}: OK" TIMEOUT 300)
 endforeach()
