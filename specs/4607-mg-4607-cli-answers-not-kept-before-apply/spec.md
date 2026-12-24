@@ -14,7 +14,7 @@ is never stored unless transcripts are on." Repairs the Claude Code studio route
 
 - **Answer**: the raw text Claude Code sends back for one studio request (AI verbs tab or "New song with AI").
 - **Raw stream**: the line-by-line output Claude Code wrote while it answered.
-- **Transcripts on**: the person's opt-in setting for keeping provider conversations (MG-491); off by default.
+- **Transcripts on**: the person's opt-in transcript retention (1 to 365 days) in the studio's provider settings (`transcriptRetentionDays`, include/midigenesis/qt/studioprefs.h:36); 0 days, the default, is off.
 - **Encrypted transcript store**: the store of MG-491: only already-redacted text, only as ciphertext for the person's Windows
   account, with an expiry, deletable without touching music; it has no plain-text path.
 - **Musical result**: the song, chart or candidate that the studio checked and made from an answer.
