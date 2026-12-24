@@ -19,7 +19,7 @@
 ## Phase 2: Polish
 
 - [X] T005 After the shared build: run the test; on the command line run the engine description for one engine T002 lists (if any) and check its `seed_note=` line (FR-004); if none is listed, record that the user's way shows the unchanged notes and the new text is proven at the function (2026-12-24, slot-6 at c93af93fd8: backlog.cap_0181.ac01 passed, C:/GIT/MidiGenesis-tmp/group-logs/g5/t2.log; it lists 5 rhythm-only engines; `midigenesis catalog rg_metric_displacement` prints `seed_note=seed leaves the pitches unchanged (measured: ...)`, group-logs/g5/mg1557-t005.log)
-- [ ] T006 Converge: table of FR-001..FR-004, SC-001, SC-002 and the AC to code line and assertion, by hand
+- [X] T006 Converge: table of FR-001..FR-004, SC-001, SC-002 and the AC to code line and assertion, by hand (2026-12-24: converge.md in this folder, first look at 92af56082b; it lists three gaps for the counting converge)
 
 ## Dependencies
 
