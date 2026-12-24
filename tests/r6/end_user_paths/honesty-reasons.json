@@ -1479,13 +1479,6 @@
       "reason": "MG-2288 analyze --markov-compare. A failed command, a missing block, a stepwise motif that is not closer to the baseline or a block without the option ends the script with message(FATAL_ERROR) at once; the OK line is its last command."
     },
     {
-      "id": "gate2-cadence-options-mg2710",
-      "programs": [
-        "theory_mg2710_cli.cmake"
-      ],
-      "reason": "MG-2710 cadence options of studio theory check. The script compares exit codes, refusal codes and result fields, counts each difference and ends with message(FATAL_ERROR) when there is one; the OK line is its last command."
-    },
-    {
       "id": "gate2-plan-diff-screen-mg2304",
       "programs": [
         "mg2304_plan_diff.cmake",

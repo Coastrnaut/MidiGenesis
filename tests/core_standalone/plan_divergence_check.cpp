@@ -80,7 +80,7 @@ MG_TEST_MAIN(plan_divergence_check) {
     PD_CHECK(adoptedMeter.brief.meterNumerator == 4 && adoptedMeter.brief.meterDenominator == 4 && adoptedMeter.brief.tempoBpm == 84);
     PD_CHECK(adoptPlanValue(diff.draft, PlanDivergence{kDivergenceTempo, "84", "fast"}) == diff.draft);
     PD_CHECK(adoptPlanValue(diff.draft, PlanDivergence{kDivergenceMeter, "3/4", "x/4"}) == diff.draft);
-    PD_CHECK(adoptPlanValue(diff.draft, PlanDivergence{"key", "A", "B"}) == diff.draft);
+    PD_CHECK(adoptPlanValue(diff.draft, PlanDivergence{"title", "A", "B"}) == diff.draft);
 
     // ---- durable planner: stored before return, read back, announced ----
     ws::MemoryWorkspaceStore store;

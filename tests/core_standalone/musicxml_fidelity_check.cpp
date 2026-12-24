@@ -102,7 +102,15 @@ int checkPreservedGoldens() {
     // Version change (MG-2319, 2026-12-21): performed onsets off the 1/32 grid are kept as note attack offsets, so the
     // generated song's pin moved (only attack attributes were added). Previous version:
     // song=50938f51964b9dc67783ac89df17b59d29dc573bdf862fb57a962feb34491ad8
-    CHECK(sha256Hex(b->xml) == "77f53ff827e417b80851bd22251466244e6631643c399a332493f6005f056bfd");
+    // Version change (MG-3844 FR-001, 2026-12-24): a new song has no theme note in a section below its track's entry energy.
+    // By the earlier rule, asked for by name, the song still gives its previous pin.
+    CHECK(sha256Hex(b->xml) == "391e17fbfa31bb0bbf9dd709bf941447a8298fb9fe5830c818c0974e1794ac0c");
+    r.themeBelowEntryEnergy = true;
+    auto earlier = gen::composeSong(r);
+    CHECK(earlier.ok());
+    auto e = exporter::toMusicXml(earlier.value());
+    CHECK(e.ok());
+    CHECK(sha256Hex(e->xml) == "77f53ff827e417b80851bd22251466244e6631643c399a332493f6005f056bfd");
     return 0;
 }
 

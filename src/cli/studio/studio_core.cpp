@@ -1380,7 +1380,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             return emit(o, json, out, err);
         }
         o.result = std::move(result).take();
-        if (row->printsText && (*o.result)["text"].isString()) o.text = (*o.result)["text"].asString();  // MG-1196
+        if (row->printsText && o.result->contains("text") && (*o.result)["text"].isString()) o.text = (*o.result)["text"].asString();  // MG-1196
         return emit(o, json, out, err);
     } catch (const std::exception& e) {  // MG-4363: after a send, the reply is returned and the message is true
         arrived.resultLost();

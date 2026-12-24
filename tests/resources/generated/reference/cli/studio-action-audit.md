@@ -8,8 +8,8 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 160 | none 110, studio 50 |
-| legacy | 131 | legacy 105, planned 5, studio 21 |
+| ia | 162 | none 108, studio 54 |
+| legacy | 132 | legacy 106, planned 5, studio 21 |
 | mcp | 103 | mcp 80, planned 3, studio 20 |
 | experiments | 18 | planned 1, studio 17 |
 
@@ -68,6 +68,7 @@ None.
 | action:actionPlayExternal | action | Play on external MIDI device | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionPreviousBar | action | Previous bar | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionPreviousPanel | action | Previous panel | none | visual, layout, theme or navigation action of the window; no musical state to script |
+| action:actionPrivateParts | action | Private parts | studio | private add |
 | action:actionPromoteCandidate | action | Promote candidate | studio | branch promote |
 | action:actionQuit | action | Quit | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionRecord | action | Record | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
@@ -91,7 +92,7 @@ None.
 | action:actionSongTuning | action | Tuning | studio | edit tuning |
 | action:actionStartScreen | action | Start screen | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionStop | action | Stop | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
-| action:actionStorageCleanup | action | Storage and clean-up | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
+| action:actionStorageCleanup | action | Storage and clean-up | studio | storage cleanup |
 | action:actionSwitchBranch | action | Switch branch | studio | branch switch |
 | action:actionThemeDark | action | Dark theme | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionThemeHighContrast | action | High contrast | none | visual, layout, theme or navigation action of the window; no musical state to script |
@@ -119,6 +120,7 @@ None.
 | dialog:MergeDialog | dialog | Merge from branch | studio | branch merge |
 | dialog:MidiDevicesDialog | dialog | MIDI devices | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | dialog:PayloadInspectorDialog | dialog | Payload inspector | studio | provider send |
+| dialog:PrivateMarksDialog | dialog | Private parts | studio | private add |
 | dialog:ProviderHandoffDialog | dialog | Provider hand-off | studio | provider select |
 | dialog:QDialog | dialog | Export MIDI file (choices) | studio | export |
 | dialog:QFileDialog:Add reference file | dialog | Add reference file | none | studio commands open a song with --project DIR or --input FILE |
@@ -180,7 +182,7 @@ None.
 | dialog:RegisterPlannerDialog | dialog | Register planner | none | proposes a whole-mix register layout for the plan; headless through the MCP tool mgl.registers or midigenesis mgl registers, then plan apply |
 | dialog:ResumeChoiceDialog | dialog | Resume this run? | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
 | dialog:SettingsWindow | dialog | Settings window | none | studio setting; headless commands take their options per call |
-| dialog:StorageDialog | dialog | Storage and clean-up | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
+| dialog:StorageDialog | dialog | Storage and clean-up | studio | storage cleanup |
 | dialog:TakeReviewDialog | dialog | Take review | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | dialog:TranscriptControlsDialog | dialog | Transcripts | none | transcript privacy controls of the studio; headless runs keep transcripts off unless a command opts in |
 
@@ -318,6 +320,7 @@ None.
 | midigenesis_ws | reference | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | reimport | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | restore | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
+| midigenesis_ws | take-history | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | validate | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 
 ## MCP tools

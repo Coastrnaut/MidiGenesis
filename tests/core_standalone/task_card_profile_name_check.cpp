@@ -64,7 +64,7 @@ MG_TEST_MAIN(task_card_profile_name_check) {
           "an unknown profile is not guessed");
 
     // A key can not get into a configured label; a label from elsewhere is still screened.
-    const std::string key = "sk-ant-api03-PLANTEDPLANTEDPLANTED0000";
+    const std::string key = "sk-ant-api03-FAKEPLANTEDPLANTEDPLANTED0000";
     ai::ProviderProfile leaky = labelled;
     leaky.label = "mine " + key;
     check(!ai::ProviderProfileRegistry(reg).add(leaky).ok(), "a label with a key is refused when it is configured");

@@ -81,7 +81,7 @@ mg::Composition song(int bar1, int bar2, int bar5, bool lockChorus, bool lockTra
     return c;
 }
 
-enum class Fixture { Clean, Conflict, Locked, LockedSection, Candidate, CandidateTwoBars };
+enum class Fixture { Clean, Conflict, Locked, LockedSection, Candidate, CandidateTwoBars, CandidateWorkedOn };
 
 struct Fx {
     std::shared_ptr<MemoryWorkspaceStore> store;
@@ -145,6 +145,7 @@ Fx build(Fixture f) {
                 return {};
             break;
         case Fixture::Candidate:
+        case Fixture::CandidateWorkedOn:   // the person worked on afterwards: the newest version of a song always stays
         case Fixture::CandidateTwoBars: {  // MG-4263: bars 2 and 6 changed
             if (!commitScore(svc.value(), "idea", song(0, 2, 0, false))) return {};
             auto head = svc->snapshot("main");
@@ -158,6 +159,7 @@ Fx build(Fixture f) {
             auto idea = svc->snapshot("idea");
             if (!idea.ok()) return {};
             fx.person = idea->revision.id.str();
+            if (f == Fixture::CandidateWorkedOn && !commitScore(svc.value(), "idea", song(0, 3, 0, false))) return {};
             break;
         }
     }
@@ -711,7 +713,7 @@ void storageCleanup() {
         return svc.ok() && svc->snapshotAt(revision).ok();
     };
     // A draft nothing was taken from: preview, a dry run, the removal.
-    const Fx whole = project("s-whole", Fixture::Candidate);
+    const Fx whole = project("s-whole", Fixture::CandidateWorkedOn);
     const std::string before = stateOf("s-whole");
     auto listed = studio({"storage", "cleanup"}, "s-whole");
     EXPECT(listed.code == 0 && listed.env["result"]["drafts"].size() == 1 && listed.env["result"]["drafts"].asArray()[0]["removable"].asBool() &&

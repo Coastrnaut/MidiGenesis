@@ -72,7 +72,7 @@ if(NOT _sha_shared-bible_3 STREQUAL _sha_independent_3)
     fail("song 3 lies inside the bible but differs")
 endif()
 
-expect_refused(2 studio.usage.arm --arm both)
+expect_refused(2 studio.usage.params --arm both)  # the parameter schema lists the three arms
 expect_refused(2 studio.usage.arm --arm independent --passes 2)
 expect_refused(7 orch.auto.provider_refused --arm shared-bible --provider claude)
 run(_o _rc studio snapshot --project "${_p}" --json)

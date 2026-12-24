@@ -89,6 +89,7 @@ online-offer-docs
 owner-scripts
 owner-walkthrough
 panel-reference
+panels-docked
 perf-baseline
 performance-gate
 portable-math-calls

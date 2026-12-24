@@ -111,6 +111,7 @@ QString completeText() {
 }
 ai::StructuredRequest songRequest() {
     ai::StructuredRequest req;
+    req.content = ai::SongContent::noSong();  // MG-4303: a request that says nothing about the song is refused
     req.model = kModel;
     req.system = "factory system text";
     req.turns = {{"user", "make the chorus brighter", {}, {}}};

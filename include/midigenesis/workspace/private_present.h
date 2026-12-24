@@ -3,6 +3,7 @@
 // protect the same music on each of them. So the marks of the newest versions of all branches count together, whatever version a
 // request was made from. Contract: specs/4303-mg-4303-private-marks/contracts/private-marks.md.
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -19,6 +20,7 @@ struct PresentPrivateMarks {
     PrivateMarks marks;                 // all branches together; what can't be read counts as Unreadable
     std::vector<std::string> removed;   // numbers that a person has removed and that no version of a person still holds
     int highestNumber = 0;              // the highest number ever used in this song
+    std::optional<Error> fault;         // the database failed while reading: the change ends with this error, not with a word on marks
 };
 
 // From one snapshot of the store. Never fails: a store that can't be read gives Unreadable.

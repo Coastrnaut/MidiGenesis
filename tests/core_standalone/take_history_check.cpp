@@ -272,12 +272,12 @@ int details() {
             Json p = Json::object();
             p["class"] = rs::kSecret;
             p["action"] = rs::kSecret;
-            p["actor"] = "C:/Users/someone/" + rs::kSecret;
+            p["actor"] = "D:/homes/someone/" + rs::kSecret;
             check(tx->appendEvent(EventRecord{processIdGenerator().next<IdKind::Event>().value(), kind, a.str(), p.dump(), utcNow()}).ok(), "event");
         }
         check(tx->commit().ok(), "events");
         const std::string text = takeHistoryToJson(readTakeHistory(store, planted.task.task).take()).dump();
-        check(text.find(rs::kSecret) == std::string::npos && text.find("Users") == std::string::npos, "planted F4 (text in an event) stays out: " + text);
+        check(text.find(rs::kSecret) == std::string::npos && text.find("someone") == std::string::npos, "planted F4 (text in an event) stays out: " + text);
     }
     // ---- F3: reading writes nothing (the same probe sees a reader that writes)
     {

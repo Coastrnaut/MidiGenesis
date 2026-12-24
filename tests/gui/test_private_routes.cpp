@@ -378,7 +378,11 @@ void TestPrivateRoutes::overTheApi(ai::verbs::Verb verb, const QString& sentence
     QVERIFY(QTest::qWaitFor([&] { return !panel->busy(); }, 10000));
     QCOMPARE(s.receiver->calls(), calls);
     QCOMPARE(s.questions, questions);
-    QVERIFY2(panel->statusText().contains("private"), qPrintable(panel->statusText()));
+    // A new mark is a new version of the song, so the preview is out of date; the next one names the reason.
+    QVERIFY2(panel->statusText().startsWith("Nothing was sent"), qPrintable(panel->statusText()));
+    QVERIFY(!ready());
+    QVERIFY2((panel->statusText() + panel->questionText()).contains("private"), qPrintable(panel->statusText()));
+    QCOMPARE(s.receiver->calls(), calls);
 }
 
 // Ask over Claude Code: the stand-in program counts its starts.

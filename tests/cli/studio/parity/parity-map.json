@@ -427,9 +427,9 @@
       ],
       "gui": [
         {
-          "file": "src/gui/ai_connection.cpp",
+          "file": "src/qt/claude_connect_service.cpp",
           "calls": [
-            "consentStore().grant("
+            "consent_->grant("
           ]
         },
         {
@@ -471,6 +471,61 @@
           "file": "src/cli/studio/studio_provider.cpp",
           "calls": [
             "ws::ProviderBudgetLedger"
+          ]
+        }
+      ]
+    },
+    "budget breaker-reset": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_provider.cpp",
+          "calls": [
+            "ledger.resetBreaker("
+          ]
+        }
+      ]
+    },
+    "budget uncertainty": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_provider.cpp",
+          "calls": [
+            "ledger.uncertaintyView("
+          ]
+        }
+      ]
+    },
+    "budget verify": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_provider.cpp",
+          "calls": [
+            "ledger.verifyUncertain("
+          ]
+        }
+      ]
+    },
+    "handoff show": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_provider.cpp",
+          "calls": [
+            "orch::handoffApprovals("
+          ]
+        }
+      ]
+    },
+    "harmony": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_harmony.cpp",
+          "calls": [
+            "analysis::harmonyReport("
           ]
         }
       ]
