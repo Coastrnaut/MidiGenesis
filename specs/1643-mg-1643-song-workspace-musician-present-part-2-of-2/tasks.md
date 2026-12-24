@@ -14,13 +14,13 @@ MG-1643-gui (studio window slot), which also calls `recordLastBranch` when the p
 
 ## Phase 1: Setup
 
-- [ ] T001 Re-read `include/midigenesis/workspace/startup_recovery.h`, `branch_switch.h` (`resolveSwitchTarget`),
+- [X] T001 (the code written from it builds, g7-build7.log) Re-read `include/midigenesis/workspace/startup_recovery.h`, `branch_switch.h` (`resolveSwitchTarget`),
   `service.h:359-360` (view preferences), `history_search.h:86` (`historyFacts`), `arrange/section_edit.h` (MG-437
   move), `src/mgl/transaction.cpp:105-136` (`replaceRegion`) and MG-1642b `song_origin.h`; no changes.
 
 ## Phase 2: User Story 1 - recovery listing (P1)
 
-- [ ] T002 [US1] Create `include/midigenesis/workspace/recovery_listing.h` / `src/workspace/recovery_listing.cpp` with
+- [X] T002 [US1] (backlog.cap_0231.ac01_recovery_listing passed offscreen, g7-final-2.log) Create `include/midigenesis/workspace/recovery_listing.h` / `src/workspace/recovery_listing.cpp` with
   `CopyEntry`, `RecoveryListing`, `recoveryListing(...)` exactly as data-model.md ("folder name only, never a full
   path"; "Checks at most `kRecoveryListLimit` (200) siblings"; error `ws.recovery.open`); last verified per research R1.
   Write `tests/workspace_qt/test_recovery_listing.cpp` (real SQLite): song, backup, 3 more versions, restore beside →
@@ -33,7 +33,7 @@ MG-1643-gui (studio window slot), which also calls `recordLastBranch` when the p
 
 ## Phase 3: User Story 2 - last branch explicit (P1)
 
-- [ ] T003 [US2] Create `include/midigenesis/workspace/last_branch.h` / `src/workspace/last_branch.cpp`
+- [X] T003 [US2] (backlog.cap_0231.ac02_last_branch_explicit passed, g7-final-2.log) Create `include/midigenesis/workspace/last_branch.h` / `src/workspace/last_branch.cpp`
   (`kLastBranchScope`, `kLastBranchKey`, `recordLastBranch`, `ReopenView`, `reopenBranch`; messages of spec FR-003).
   Write `tests/core_standalone/last_branch_check.cpp` (MemoryWorkspaceStore): draft D with a pending proposal;
   `recordLastBranch(D)`; reopen → D, `lastViewed` true, "Opened on D (last viewed)."; main and D heads unchanged; the
@@ -43,11 +43,11 @@ MG-1643-gui (studio window slot), which also calls `recordLastBranch` when the p
 
 ## Phase 4: User Story 3 - section move is one change (P2)
 
-- [ ] T004 [US3] Create `include/midigenesis/workspace/section_move_detect.h` / `src/workspace/section_move_detect.cpp`
+- [X] T004 [US3] (built, g7-build7.log; backlog.cap_0231.ac03 passed, g7-final-2.log) Create `include/midigenesis/workspace/section_move_detect.h` / `src/workspace/section_move_detect.cpp`
   (`SectionMove`, `detectSectionMoves`, research R3); in `history_search.h` add `HistoryEntry::sectionMoves` and in
   `src/workspace/history_search.cpp` `historyFacts` fill it and word the summary "Moved section '<label>' from bar <a>
   to bar <b> (<n> notes)" plus the remaining changes; `VersionDiff` untouched.
-- [ ] T005 [US3] Write `tests/core_standalone/section_move_history_check.cpp`: 4-section song; move Chorus after Bridge
+- [X] T005 [US3] (backlog.cap_0231.ac03_section_move_one_change passed, g7-final-2.log) Write `tests/core_standalone/section_move_history_check.cpp`: 4-section song; move Chorus after Bridge
   with the MG-437 section edit and commit → the entry has 1 move and its summary names no note change; same move plus one
   pitch change → 1 move and 1 note change; a plain shift of notes (no reorder) → `sectionMoves` empty, summary as before;
   two moves → 2; `diffVersions` output equals the output before this feature (same note list). Register in
@@ -56,10 +56,10 @@ MG-1643-gui (studio window slot), which also calls `recordLastBranch` when the p
 
 ## Phase 5: User Story 4 - dropped notes reported (P2)
 
-- [ ] T006 [US4] In `include/midigenesis/mgl/transaction.h` add `struct DroppedNote` and `TxReceipt::droppedOverlaps`
+- [X] T006 [US4] (built, g7-build7.log; backlog.cap_0231.ac04 passed, g7-final-3.log) In `include/midigenesis/mgl/transaction.h` add `struct DroppedNote` and `TxReceipt::droppedOverlaps`
   ("operation order; empty in dry runs"); in `src/mgl/transaction.cpp` `replaceRegion` record each skipped clash with
   track, bar, beat (time map), pitch and reason "overlaps a kept note of the same pitch".
-- [ ] T007 [US4] Write `tests/core_standalone/replace_region_dropped_check.cpp` on the fixture
+- [X] T007 [US4] (backlog.cap_0231.ac04_replace_region_reports_dropped passed, g7-final-3.log) Write `tests/core_standalone/replace_region_dropped_check.cpp` on the fixture
   `tests/fixtures/mgl/transaction/project.mgl`: run one `regenerate_phrase` transaction (fixed seed) on a copy and take
   a note N it wrote (track, start s, pitch p); add a locked note of pitch p starting at s on that track to a fresh copy
   and run the same transaction → `droppedOverlaps` lists exactly N's position (track, bar, beat, pitch p, reason); the
