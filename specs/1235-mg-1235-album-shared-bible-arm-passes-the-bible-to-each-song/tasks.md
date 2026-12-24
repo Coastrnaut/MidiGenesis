@@ -26,7 +26,7 @@
 
 - [x] T010 Connect the arm to the experiment command `studio auto album --arm shared-bible|independent` in src/cli/studio/studio_auto.cpp (FR-009, FR-010); not in the studio window, because it is an experiment arm
 - [x] T011 Test cli.auto_album_bible_arm (tests/r6/autonomy/album/auto_album_bible_arm.cmake): hashes differ between the arms, rerun equal, project unchanged, refusals (written, not run)
-- [ ] T009 Build Release through the build token and run `ai.album_bible_arm` plus `^(governance|docs)\.` (run deferred to the final test run)
+- [X] T009 Build Release through the build token and run `ai.album_bible_arm` plus `^(governance|docs)\.` (run deferred to the final test run) (reader tick00, 2026-12-24: ai.album_bible_arm Passed in .autonomy/evidence/MG-1807/20261224T082002Z/test-product.log, 216 governance/docs tests run there, 100% passed)
 
 ## Dependencies
 
