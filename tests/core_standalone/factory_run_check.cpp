@@ -1208,7 +1208,7 @@ MG_TEST_MAIN(factory_run_check) {
                   ar.value().message.rfind("cell 1: the command line differs from the approved plan", 0) == 0,
               "MG-4574: factory.argv_mismatch pauses the run (exit 4) and no further song is sent (" + (ar.ok() ? ar.value().code : std::string("error")) + ")");
         const Json pin = readJson(a.run / "run.json");
-        check(pin["cells"].asArray().front()["argv_sha256"].asString() == "-", "MG-4574: a mock arm pins argv_sha256 -");
+        check(!pin["cells"].asArray().front().contains("argv_sha256"), "MG-4574 FR-006: a mock arm pins no command line (its plan hash as before)");
     }
     {  // MG-4562 FR-005, FR-006: codes after the early stop (one job: the records of MG-3930, one more events.log line)
         auto refusedUnsaved = [](FailureKind k, const std::string& code) {

@@ -430,9 +430,7 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
                 for (const auto& x : a.value()) argv.push_back(Json(x));
                 row["argv"] = Json(std::move(argv));
             }
-        } else {
-            row["argv_sha256"] = Json("-");
-        }
+        }  // a mock arm pins no command line: its plan and its plan hash stay as before (FR-006)
         rows.push_back(std::move(row));
     }
     Json pin(JsonObject{{"schema", Json(kRunSchema)}, {"label", Json(arm.label)}, {"arm", arm.json},
