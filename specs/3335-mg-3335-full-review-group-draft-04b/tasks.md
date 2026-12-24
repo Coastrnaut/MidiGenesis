@@ -26,7 +26,7 @@ AC-6 is checked in cli.r7_smf (T008), and the other nine ACs in `backlog.mg3335.
 
 ## Phase 2: Foundational
 
-- [ ] T002 Create include/midigenesis/midi/smf_layers.h, defining the types from data-model.md exactly:
+- [X] T002 Create include/midigenesis/midi/smf_layers.h, defining the types from data-model.md exactly:
   - LayerChange `{layer, kind: added|lost|changed, track, channel (-1 for meta/SysEx), tick, bar, beat, offset, exact, a, b}`;
   - LayerSummary `{heard, count, changes ordered by tick, track, channel, kind}`;
   - LayerReport `{schema "mg.smf.layers/1", layer_outcome: identical|metadata_only|structure_only|sounding, bytes_identical, six layers}`;
@@ -34,7 +34,7 @@ AC-6 is checked in cli.r7_smf (T008), and the other nine ACs in `backlog.mg3335.
 
 ## Phase 3: User Stories 1 and 2 - metadata and structure apart from sound (P1)
 
-- [ ] T003 [US1] In src/midi/smf_layers.cpp, sort events into layers as plan Design 2 describes. Meta events:
+- [X] T003 [US1] In src/midi/smf_layers.cpp, sort events into layers as plan Design 2 describes. Meta events:
   - metadata: 0x02, 0x03, 0x04, 0x7F, any other meta type, plain 0x01 text, and track order;
   - notation: 0x05, 0x06, 0x07, 0x58, 0x59, and 0x01 text with the prefix "mg:chord ", "mg:role " or "mg:key ".
 
@@ -43,12 +43,12 @@ AC-6 is checked in cli.r7_smf (T008), and the other nine ACs in `backlog.mg3335.
   - controllers: every other 0xB0-0xBF controller, 0xA0, 0xD0, 0xE0, F0 and F7.
 
   Scale B to A's PPQ the way `grouped` does, and place each change with placeTick.
-- [ ] T004 [US2] In src/midi/smf_layers.cpp, compare notes as multisets keyed by (channel, pitch, onset), across all tracks:
+- [X] T004 [US2] In src/midi/smf_layers.cpp, compare notes as multisets keyed by (channel, pitch, onset), across all tracks:
   - the same key with another length or velocity is `changed`;
   - any other difference is one `lost` plus one `added`.
 
   Compare tempo by (tick, usec). Set the layer outcome in the precedence sounding > structure_only > metadata_only > identical.
-- [ ] T005 [US1] [US2] Write tests/core_standalone/smf_layers_check.cpp, building the 10 fixture pairs in memory from the spec's
+- [X] T005 [US1] [US2] Write tests/core_standalone/smf_layers_check.cpp, building the 10 fixture pairs in memory from the spec's
   AC table. Each case's name is its AC, and it checks the outcome and per-layer counts:
   - ac01_rename: metadata_only, 0 heard;
   - ac02_key_metre: structure_only; ac02_pitch: sounding, notes 1;
@@ -61,26 +61,30 @@ AC-6 is checked in cli.r7_smf (T008), and the other nine ACs in `backlog.mg3335.
   - ac10_separate: notes, timing and programs counted separately.
 
   Add the four planted-fault modes. Print "smf_layers_check: OK".
-- [ ] T006 [US1] Register the program in tests/core/CMakeLists.txt as core.musicxml_voices is registered (`mg_test_program(mg_core_tests
+- [X] T006 [US1] Register the program in tests/core/CMakeLists.txt as core.musicxml_voices is registered (`mg_test_program(mg_core_tests
   smf_layers_check core_standalone/smf_layers_check.cpp)`, linking mg_core). Add one CTest test per case (the case name as an
   argument), named `backlog.mg3335.<case>`
   (for example `backlog.mg3335.ac01_rename`), with PASS_REGULAR_EXPRESSION "smf_layers_check: OK" and TIMEOUT 120.
 
 ## Phase 4: User Stories 3 and 4 - the CLI surface (P2)
 
-- [ ] T007 [US3] In cmdSmfDiff (src/cli/studio/studio_music_inputs.cpp:123), accept `what` = `layers`:
+- [X] T007 [US3] In cmdSmfDiff (src/cli/studio/studio_music_inputs.cpp:123), accept `what` = `layers`:
   - add `layers` (layersJson) to the reply;
   - set `bytes_identical` from the input bytes (ba, bb);
   - set `identical` and `outcome` from layer_outcome (FR-002);
   - change the studio.usage.what message to "--what must be events, notes, maps or layers";
   - leave --events and --drop-report refused with their existing codes.
-- [ ] T008 [US4] Extend tests/cli/studio/smf/smf_cli.cmake (the D cases) with:
+- [X] T008 [US4] Extend tests/cli/studio/smf/smf_cli.cmake (the D cases) with:
   - `--what layers` on reference.mid against itself: identical, layer_outcome identical;
   - `--what bogus`: exit 2 with the new message;
   - `--what layers --events`: exit 2, studio.usage.events;
   - byte identity of the existing events, notes and maps replies against their pre-change capture (FR-006);
   - AC-6 (CX015-0134): a copy of reference.mid with another file time gives layer_outcome identical, and the reply has no time
     field. This is the `ac06_file_time` case, checked here because file times exist only at the CLI.
+  (T002-T008 run 2026-12-24 in slot-6 at c93af93fd8: the 14 backlog.mg3335.* cases and cli.r7_smf Passed,
+  C:/GIT/MidiGenesis-tmp/group-logs/g5/t2.log. `--what bogus` is refused by the parameter check before cmdSmfDiff runs, exit 2,
+  pointing to `--help`, whose what choices list layers; the test checks that, the message of cmdSmfDiff is kept for callers
+  that skip the parameter check.)
 - [ ] T009 Update the catalogue row choice text (studio_music_inputs.cpp, about line 552) to include "layers". Then regenerate
   tests/resources/generated/reference/cli/command-catalog.md and interface-index.json with their generator, and name both in the
   commit.
