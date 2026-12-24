@@ -1118,6 +1118,15 @@ if(TARGET midigenesis_ws AND TARGET mg_core_tests)
     set_tests_properties(cli.g16_midi_import_e2e PROPERTIES PASS_REGULAR_EXPRESSION "midi_import_part_e2e: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
+# Group 16 part B (generate and export: MG-2116, ...): generate through midigenesis, the visible answer, the written files
+# against the bytes of before, and a generate killed while it writes over an earlier file.
+if(TARGET midigenesis)
+    add_test(NAME cli.g16_generate_export_e2e
+        COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/g16_generate_export_e2e"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/generate_export_part_e2e.cmake")
+    set_tests_properties(cli.g16_generate_export_e2e PROPERTIES PASS_REGULAR_EXPRESSION "generate_export_part_e2e: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-3948: request words on the person's way (generate --read-back, compose --brief with a stored and a marked brief); the
 # planted runs must fail.
 if(TARGET midigenesis_ws AND TARGET midigenesis)
@@ -1691,6 +1700,17 @@ add_test(NAME backlog.cap_0172.ac01_studio_export_production_midi
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/export_studio_production.cmake")
 set_tests_properties(backlog.cap_0172.ac01_studio_export_production_midi PROPERTIES PASS_REGULAR_EXPRESSION "export_studio_production: OK"
     TIMEOUT 300)
+
+# MG-1786: the headless production export of an older revision equals the studio window's (the shared default), file for
+# file; a test-only planted fault that drops the tempo map track must be caught.
+if(TARGET midigenesis_ws)
+    add_test(NAME backlog.cap_0299.ac02_cli_production_midi_equals_studio
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DTOOL=$<TARGET_FILE:mg_core_tests>" "-DORACLE=$<TARGET_FILE:mg_oracle_smf>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/export_cli_production_revision"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/export_cli_production_revision.cmake")
+    set_tests_properties(backlog.cap_0299.ac02_cli_production_midi_equals_studio PROPERTIES PASS_REGULAR_EXPRESSION "export_cli_production_revision: OK"
+        TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 
 # MG-2112: the production export keeps locked tracks unchanged or refuses naming the track (ac01), and ends a pitch bend
 # lane at centre in the song file and stem, read back by the independent reader and the product import (ac03).
