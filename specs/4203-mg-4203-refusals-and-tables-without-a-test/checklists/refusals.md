@@ -21,8 +21,8 @@
 
 ## Requirement Consistency
 
-- [ ] CHK008 Do scenarios, requirements and contract name the same code for the same state? [Consistency, Spec §FR-001 to FR-004]
-- [ ] CHK009 Does the decision not to register the check again agree with the ledger's second criterion? [Consistency, Spec §Clarifications]
+- [ ] CHK008 Do scenarios, requirements and contract name the same code for the same state? [Consistency, Spec §FR-001 to FR-004] -> wrong, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): FR-002 left out that the walk is up to date, so an older walk would get review.walk.revalidate where FR-004, US1/3 and the contract ask for ws.service.stale; FR-002 now starts "For a walk that is up to date with the song"; open for a second look
+- [ ] CHK009 Does the decision not to register the check again agree with the ledger's second criterion? [Consistency, Spec §Clarifications] -> wrong, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): the ledger's AC-2 second half asks for the entry that replaced the check and that the table no longer names it; nothing replaced it and dispositions.json:3653, 3665 still name it. NOT repaired: the lead does not accept a smaller AC-2/AC-3 unseen; both texts went to the lead side by side; open (decision)
 
 ## Acceptance Criteria Quality
 

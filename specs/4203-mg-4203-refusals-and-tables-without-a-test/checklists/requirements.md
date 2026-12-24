@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [ ] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
+- [ ] Requirements are testable and unambiguous -> wrong, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): a read-only song with a broken lock of an accepted part got two codes (FR-002 and FR-003); FR-003 now says the lock is reported first, as change_walk.cpp:194-199 does; open for a second look
 - [ ] Success criteria are measurable
 - [ ] Success criteria are technology-agnostic (no implementation details)
 - [ ] All acceptance scenarios are defined
@@ -26,7 +26,7 @@
 
 - [ ] All functional requirements have clear acceptance criteria
 - [ ] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> wrong, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): SC-004's list is not in the evidence: the table's note (dispositions.json:3) points to evidence/dispositions-comparison.md, which main does not have; SC-001 proven (backlog.r8_225.ac01), SC-002's plants in no log. The missing list is not written by the records builder (spec folders hold no evidence files by rule): open (evidence missing)
 - [ ] No implementation details leak into specification
 
 ## Notes
