@@ -55,7 +55,7 @@ They are written (b1f0d337f2, 26785c58cc) and not yet built; a test task is tick
 - [ ] T015 Output schemas of provider send and song create in the catalog gain `usable` and `received_earlier`; the message of `cutReplyNote` stays true (src/cli/studio/studio_provider.cpp, src/cli/studio/studio_song.cpp)
 - [ ] T016 Read the mock scripts and goldens of the registered experiments that call these commands (scripts/experiments e14, e15, e36, e42, e65; tools/evidence/entries); if any registered output moves, stop that part and tell the lead
 - [ ] T017 Build through the build token (mg_core_tests, midigenesis_ws, midigenesis) and run the quickstart regex; save the log to C:/GIT/MidiGenesis-tmp/agent-alias-scratch/test4363.log (waits for the lead's wake-up)
-- [ ] T018 Write each [planted: ...] of paid_answer_check.cpp as a patch C:/GIT/MidiGenesis-tmp/agent-alias-scratch/planted-4363-*.patch, apply each one, and save the red log; then revert
+- [X] T018 Write each [planted: ...] of paid_answer_check.cpp as a patch C:/GIT/MidiGenesis-tmp/agent-alias-scratch/planted-4363-*.patch, apply each one, and save the red log; then revert (reader R167, 2026-12-24: right; spec-handover/MG-4363-plants-run-2026-12-24/results.tsv:2-23, 22 patches, each red on a core.mg4363 mode)
 - [ ] T019 Converge: specs/4363-mg-4363-paid-answer-survives/converge.md, a table of each FR, SC and AC to file:line and test, or the gap
 
 ## Dependencies
