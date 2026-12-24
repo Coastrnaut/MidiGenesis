@@ -70,7 +70,8 @@ MarkovMotifComparison markovMotifComparison(const Composition& c, const Track* m
     const auto& corpus = gen::markovBaselineCorpus();
     out.baselineSequences = corpus.size();
     for (const auto& s : corpus) out.baselineIntervals += s.pitches.size() > 1 ? s.pitches.size() - 1 : 0;
-    const auto baseline = gen::trainMarkov(corpus, 1).value();
+    const auto baselineModel = gen::trainMarkov(corpus, 1);  // named: GCC 15 -Wfree-nonheap-object on the temporary
+    const auto& baseline = baselineModel.value();
     const std::vector<Note> melody = melodyTrack ? line(melodyTrack->notes) : melodyNotes(c);
 
     if (c.motifs.empty()) {
@@ -112,7 +113,8 @@ MarkovMotifComparison markovMotifComparison(const Composition& c, const Track* m
             run.provenance = "original";
             projectIntervals += run.pitches.size() > 1 ? run.pitches.size() - 1 : 0;
         }
-        const auto project = gen::trainMarkov(runs, 1).value();
+        const auto projectModel = gen::trainMarkov(runs, 1);  // named, as baseline above
+        const auto& project = projectModel.value();
         if (projectIntervals < 2) r.projectReason = "project_too_short";
         if (r.intervals.empty()) {
             r.reason = "no_intervals";
