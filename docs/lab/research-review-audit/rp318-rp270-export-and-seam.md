@@ -197,3 +197,67 @@ chords and roles), articulation maps, controller lanes; the window; how a DAW re
 Nothing is contradicted (the papers describe older builds). `docs/lab/paper/manuscript.md:1099` (`technical-report.md:1507` in like
 words): "The first export was not compared with the composition itself." Proposed addition: "On a later build, an independent reader
 compared 28 other songs (36,295 notes) with their MIDI files: no note was lost and all 32 shortened notes were named (exploratory)."
+
+# Proposed addition to rp318-rp490-musicxml-and-schemas.md (or a new results section of RP-318)
+
+### Every export format, each difference by two methods (2026-12-24, 18:30 EST, build c3c9a59fe9)
+
+Protocol written at 17:57 EST before any song was exported on this build (`C:/GIT/MidiGenesis-tmp/research-r/R184/protocol.md`).
+Exploratory. Nothing was listened to. Same 82 songs as above: 50 E07 plans (seed 20261203), 4 album plans (seed 1), 28 made-up
+songs. Read-only drop `build-proto-c3c9a59fe9`, `midigenesis.exe` 89ef76ab…, checked against its sums. Per song: a plain
+`export --no-audio` and one with `--format-0 --chord-symbols --song-marks --text-notation`. That gives 11 outputs: whole MIDI,
+format-0 MIDI, MIDI per part, MIDI with song marks, MusicXML, ABC, LilyPond, composition.json, chord_progression.json and
+musical_structure.json. **Two methods for notes.** Method 1 is my own reader with the notes paired to the song's. Method 2 is a
+second reader counting starts and ends by tick and key, with no pairing. The second reader is the program's `events` for MIDI,
+the program's own MusicXML reader (`export score.musicxml --out`, then `events`) for scores, and the LilyPond file for the ABC
+file (both are written from the same notes). **Two methods for other fields.** Method 1 is the parsed reader; method 2 is a
+plain text or byte search. Everything ran twice with equal results. Scripts and the table, `drops.tsv` (1,568 rows, sha256
+6527e518…), are in `C:/GIT/MidiGenesis-tmp/research-r/R184/` (`r_judge.py` ff750b14…, `textnote.py` 5621d196…, `r_plant.py`
+ace25de7…).
+
+**Agreement.** 1,541 of 1,568 rows agree. 1 row is open: `events` refuses a per-part file whose name has characters outside the
+Windows code page, and the export itself wrote that name. The other 26 rows come from MusicXML notes in 10 songs with offset
+starts. The program's reader moves the end of the note with `attack`. The standard (my reader) moves only the start. Both find
+a changed length in the same notes, but by different amounts (equal counts of changed notes in 6 of the 10 songs), so those 10
+songs are open for lengths. **Planted failures:** found in 81 of 81 for ABC octave, ABC length and MusicXML key signature (found
+by both methods), 76 of 76 for LilyPond octave (5 not made) and 80 of 80 for a format-0 key.
+
+**Differences, all confirmed by both methods.**
+
+| Format | Difference | Songs (count) | Named? |
+|---|---|---|---|
+| MIDI (whole, per part, song marks, format 0; the same notes in all four) | no note lost or added. 35 notes in 4 plans end earlier where the same key starts again; the made-up overlaps song has 5 starts, 3 forces and 9 ends changed. No sound event for drum sound 0 (62 songs). The undeclared song has no tempo, and the empty part name is not written | 66 | not rechecked on this build (named on 37b6567bed); drum sound no |
+| MIDI format 0 | part names lost (81 songs, 316) | 81 | no |
+| MIDI format 0 | refused when two drum parts share a key on one channel (trap) or the metre has no whole 1/16 (metre) | 2 | yes, reason printed |
+| MIDI per part | the title is the part's name (324 files) | 82 | no |
+| MIDI song marks | chords and roles are written (3,234 marks); motif marks (41 songs), engine (50) and section type, energy and tension (82) are not | 82 | no |
+| MusicXML | as above: section names (82 songs, 314), chord symbols without `--chord-symbols` (48 songs, 2,879; all written with it), church modes and pentatonic scales with the major key signature (7 songs, 19 parts), drawn values (11 songs, 744), marks (x-marks, 19), muted part written | | no |
+| ABC and LilyPond | drum parts left out (61 songs, 62 parts); a pitched part on channel 10 is left out as a drum part (many-parts) | 62 | yes, as a count (`drums_left_out`) |
+| ABC and LilyPond | lengths moved to a 1/16 grid (38,541 notes in 54 songs, 45 by more than a 1/32), starts moved (296 notes in 10 songs) | 54 | as a count (`moved_to_grid` 39,203 against my 38,837; equal per song in 77 of 81) |
+| ABC and LilyPond | key changes not written (4 songs, 54 changes) | 4 | no: `key_changed=0` is printed |
+| ABC and LilyPond | section names (81 songs, 312) and chord symbols, even with `--chord-symbols` (48 songs, 2,879), not written | 81 | no |
+| ABC and LilyPond | tempos off the bar are moved and rounded (made-up song tempo, 7 of 8) | 1 | no |
+| ABC and LilyPond | text notation refused for a metre of 15/32 | 1 | yes |
+| musical_structure.json | section tension and lock left out | 82 | no |
+| composition.json, chord_progression.json | equal to the song | 82 of 82 | - |
+
+The ABC and LilyPond files get church modes right (`K:D dorian`, `\key d \dorian`), but the MusicXML score does not. No export
+report item names a difference in ABC, LilyPond, format 0 or the JSON files: the report's `fidelity` lists only the whole MIDI
+file, the per-part files and the score.
+
+*Not planned (changes after the first look):* when the export with all options was refused, the export was repeated once
+without `--format-0`, then without `--text-notation`, and the refusal was kept. A score that the program's reader refused for
+needing two ports was read with `--ports 4`. Five errors in my own scripts were corrected, and none of the fixes changed a rule:
+key-signature parsing of ABC and LilyPond modes, chord symbols looked for in the first part only, a word search for section
+names, pairing of notes moved a few ticks, and escaped quotes in a LilyPond title.
+
+**Not checked:** how notation programs or `abc2midi`/LilyPond render these files; the standard schema files; `--plan-marks`,
+`--ai-disclosure`, the audio and `av` packages; the studio window; other seeds. **RP-318 acceptance:** every export
+difference is now listed for these 82 songs. Each is confirmed by two methods, except the note lengths of 10 MusicXML scores,
+where the two readers read the `attack` attribute differently (open), and one per-part file that `events` cannot open (open).
+
+**Product findings (new):** `events` cannot open a file whose name has characters outside the code page, though `export`
+writes such names (`made/names`, `tracks/01_Leadstimme ü 主旋律 🎸.mid`, exit 2). The program's MusicXML reader moves a note's
+end with `attack`, unlike the standard. Text notation leaves out a pitched part on channel 10 as a drum part, drops key changes
+without a word, and leaves out chord symbols even with `--chord-symbols`. Format 0 loses part names without a word.
+musical_structure.json has no section tension or lock. No id search was done for these.
