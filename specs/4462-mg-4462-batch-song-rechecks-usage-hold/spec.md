@@ -134,5 +134,5 @@ TEST      gui.factory_run_page_hold (new), gate tier, offscreen (MG-4572 runner 
 ## Assumptions
 
 - MG-4321 (pending) brings AC-3 for the studio's own sends; this feature is its batch reader and uses the same stored hold.
-- Same place, other ids: MG-4573, MG-4562, MG-4574 (part F), MG-4227 (Offline in beforeStart), MG-4198, MG-3929 amendment 001, MG-4108.
+- Same place, other ids: MG-4573, MG-4562, MG-4574 (part F), MG-4227 (the Offline look right before the start), MG-4198, MG-3929 amendment 001, MG-4108.
 - Promise texts for converge (A8): the sentence of FR-008 in docs/cli/README.md (:1016) names `cli.factory_hold_before_start` and `docs.factory_hold_before_start_text`.

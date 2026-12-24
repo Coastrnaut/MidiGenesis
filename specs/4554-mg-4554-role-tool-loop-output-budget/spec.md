@@ -31,7 +31,7 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
 - Q: How many tokens must be left for a tool round? → A: The role's turn allowance (its per-request output tokens after the provider's cap): a tool round may not be cut shorter than one normal turn. No new setting.
 - Q: Which code does the person see when the budget is used up? → A: `budget.tokens`, as today: the role maps the loop's `tool.budget_exhausted` to it, so words, records and the existing row stay the same.
 - Q: Does a request sent without tools still ask for the role's answer schema? → A: Yes; it is the same request with the tools removed, so the answer is parsed as any role answer.
-- Q: Is the minimum also applied to the final turn without tools (MG-1101)? → A: That turn has no tools; only its `maxTokens` is capped to what is left, as MG-1954 does.
+- Q: Is the minimum also applied to the final turn without tools (MG-1101)? → A: That turn has no tools; only its output allowance is cut to what is left, as MG-1954 does.
 - Q: Does this change the paid factory or the CLI route? → A: The factory and the Claude Code route are not changed. The studio's role sends with tools are, by
   design, and through the Claude API they are paid: that is the point of the feature (a cut-off tool round is paid for).
 - Q: What about providers whose replies report no usage (for example a local server without usage fields)? → A: Their loops keep their tools as today. MG-1954's
@@ -49,7 +49,7 @@ answer comes from it; one request sent.
 **Acceptance Scenarios**:
 
 1. **Given** a loop budget left below the turn allowance, **When** the role's next request would be sent, **Then** it is sent without tools (one "tools
-   withheld" note in the role's record) and its `maxTokens` is the budget left.
+   withheld" note in the role's record) and its output allowance is the budget left.
 2. **Given** nothing left, **Then** nothing is sent and the role fails with `budget.tokens` as today.
 3. **Given** a reply that reported no usage, **Then** later requests of that loop keep their tools and are shortened to what is left as today (FR-005).
 
@@ -86,10 +86,11 @@ TEST      backlog.mg_4554.ac01 (test_composer_session roleWithLittleBudgetAnswer
 
 ### Edge Cases
 
-- The durable tool loop (`include/midigenesis/workspace/durable_tool_loop.h:60`) on resume: the budget counts replayed turns (as role.cpp does today).
+- The durable tool loop (a role loop kept on disk) on resume: the budget counts replayed turns, as today. No test covers this case yet; it is named in the
+  plan.
 - A provider without tool use: no change (no tool path).
 - The final turn without tools (MG-1101) is also capped to what is left.
-- The study arms in `src/mcp/studio/studio_roles.cpp` and the tool-safety probes keep their own options (out of scope).
+- The study arms of the MCP studio roles and the tool-safety probes keep their own loop settings (out of scope).
 
 ## Requirements *(mandatory)*
 
