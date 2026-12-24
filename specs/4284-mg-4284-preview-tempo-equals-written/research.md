@@ -12,6 +12,7 @@
 | `src/cli/main.cpp:845`, the notice about unsupported words | none needed: it reads only which words are tempo words | right: they are taken off the list of ignored words |
 | `src/ai/brief_readback.cpp:125`, the preview's list of unresolved words | none needed: the same | right |
 | `tests/core_standalone/brief_tempo_words_mg1405_check.cpp` | both, named | right: it checks both routes |
+| `tests/core_standalone/brief_readback_check.cpp:132` | ranges, named | right: it compares the preview with the reading of a new song |
 
 ## R2: where is it repaired?
 

@@ -10,7 +10,7 @@ the specification judges them.
 ## Requirement Completeness
 
 - [x] CHK001 Are all four kinds of tempo words covered by a scenario? [Completeness, Spec §Story 1] -> right on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md)
-- [ ] CHK002 Is every caller of the tempo-word reading listed with a verdict? [Completeness, Spec §FR-006, research.md §R1] -> wrong on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md); the text is repaired by its builder (a7d59 on fix/small-waiting or a612), then a second look
+- [ ] CHK002 Is every caller of the tempo-word reading listed with a verdict? [Completeness, Spec §FR-006, research.md §R1] -> wrong on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md); the text is repaired by its builder (a7d59 on fix/small-waiting or a612), then a second look -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): brief_readback_check.cpp:132 calls applyTempoWords and had no row in research.md R1; row added; open for a second look
 - [x] CHK003 Which public page names this behaviour, and does it change with this feature? [Gap] -> right on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md)
 
 ## Requirement Clarity
