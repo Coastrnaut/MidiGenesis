@@ -157,6 +157,55 @@ private slots:
         QCOMPARE(toJson(w.document()->comp()).dump(), music);
     }
 
+    // MG-3122 (RR05-0014): zoom into bar 12, then go to bar 40, press View Back: the roll returns to bar 12's zoom, row
+    // height, horizontal and vertical scroll, and the song, its revision, its undo state and the active track stay.
+    void barTwelveThenForty() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        w.resize(1600, 1000);
+        w.show();
+        QVERIFY(QTest::qWaitForWindowActive(&w));
+        StudioShell* s = w.studioShell();
+        QVERIFY(s->setLevel(shell::Level::Professional));
+        QVERIFY(s->switchTo(shell::Workspace::Edit));
+        w.document()->setComposition(song(), "seed");
+        auto* roll = w.findChild<LayeredRollWidget*>();
+        QVERIFY(roll);
+        roll->setFocus();
+        auto set = [&](int den, int rowHeight, int bar, std::int64_t scrollY) {
+            roll::Viewport vp = roll->unfoldedViewport();
+            vp.zoom = roll::Zoom{1, den};
+            vp.rowHeight = rowHeight;
+            vp.scrollX = vp.absX(Tick(bar - 1) * 1920);
+            vp.scrollY = scrollY;
+            roll->restoreUnfoldedViewport(vp);
+            return s->captureViewSession();
+        };
+        const auto twelve = set(4, 12, 12, 120);
+        QCOMPARE(twelve.rowHeight, 12);  // the values were taken as given, so the comparison below means something
+        QCOMPARE(twelve.scrollY, std::int64_t(120));
+        QTest::qWait(900);  // longer than the rest time: bar 12 is a view of its own
+        const std::string music = toJson(w.document()->comp()).dump();
+        const QString rev = w.document()->revisionToken();
+        const bool undo = w.document()->canUndo();
+        const StableId active = twelve.activeTrack;
+        const auto forty = set(16, 6, 40, 0);  // no rest: the step itself records it
+        QVERIFY(forty.zoomDen != twelve.zoomDen && forty.rowHeight != twelve.rowHeight && forty.scrollX != twelve.scrollX &&
+                forty.scrollY != twelve.scrollY);
+        QTest::keyClick(roll, Qt::Key_Left, Qt::AltModifier);
+        const auto back = s->captureViewSession();
+        QCOMPARE(back.zoomNum, twelve.zoomNum);
+        QCOMPARE(back.zoomDen, twelve.zoomDen);
+        QCOMPARE(back.rowHeight, twelve.rowHeight);
+        QCOMPARE(back.scrollX, twelve.scrollX);
+        QCOMPARE(back.scrollY, twelve.scrollY);
+        QCOMPARE(w.statusBar()->currentMessage(), QString("Previous view."));
+        QCOMPARE(toJson(w.document()->comp()).dump(), music);
+        QCOMPARE(w.document()->revisionToken(), rev);
+        QCOMPARE(w.document()->canUndo(), undo);
+        QCOMPARE(back.activeTrack, active);
+    }
+
     void deletedTrackAndNewSong() {
         QTemporaryDir d;
         MainWindow w(opts(d));

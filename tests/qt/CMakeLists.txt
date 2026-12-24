@@ -1274,6 +1274,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0570.ac01_back_forward_view_history COMMAND mg_studio_tests test_view_history)
     set_tests_properties(backlog.cap_0570.ac01_back_forward_view_history PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3122 (RR05-0014): bar 12, then bar 40, then View Back: bar 12's zoom, row height and both scrolls come back.
+    add_test(NAME backlog.rr05_0014.ac01_view_back_bar12 COMMAND mg_studio_tests test_view_history barTwelveThenForty)
+    set_tests_properties(backlog.rr05_0014.ac01_view_back_bar12 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2542 (R8-269): the candidate browser filters by tag.
     add_test(NAME backlog.r8_269.ac01 COMMAND mg_studio_tests test_candidate_browser_panel filterByTag)
     set_tests_properties(backlog.r8_269.ac01 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
