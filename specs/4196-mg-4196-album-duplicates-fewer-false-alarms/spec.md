@@ -10,7 +10,7 @@
 (`studio album duplicates`, the MG-746 guard) flags 45; 37 of them share no passage, and 36 of those are flagged only by the
 up-and-down pattern of the notes (the contour representation). A declared reprise of a bible motif is still flagged in 6
 of 15 cases: FOLLOW HARMONY moves some theme notes onto chord tones, the motif detector then finds only pieces of the theme
-("fragmented"), and the guard masks every declared use except fragmented ones (src/analysis/album/album_duplicates.cpp:146).
+("fragmented"), and the guard masks every declared use except fragmented ones.
 
 ## Clarifications
 
@@ -93,8 +93,7 @@ same pair is not `clear`.
 
 **Acceptance Scenarios**:
 
-1. **Given** the recorded report of the guard's own test album (tests/fixtures/album_duplicates/album-dup-report.txt and
-   its Windows checksum in r6_album_duplicates.cmake), **Then** the new program writes the same bytes (that album has no
+1. **Given** the recorded report of the guard's own test album and its recorded checksum, **Then** the new program writes the same bytes (that album has no
    worth-a-look pair; should a bent use be found there, it is reported, not re-recorded silently).
 2. **Given** the recorded results of earlier runs (tests/evidence/entries/e31 and e32), **Then** they are not changed and
    still read.
