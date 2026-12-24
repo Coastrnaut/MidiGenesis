@@ -1111,7 +1111,7 @@ if(TARGET midigenesis_ws)
 endif()
 # Group 16 part A (MIDI import: MG-1606, MG-4264): the import of made-up MIDI files through midigenesis_ws, the visible
 # warnings, and a compose of the imported song killed and the song checked after the restart.
-if(TARGET midigenesis_ws AND TARGET mg_core_tests)
+if(TARGET midigenesis_ws)  # mg_core_tests is made later in tests/CMakeLists.txt; its file is read at generate time
     add_test(NAME cli.g16_midi_import_e2e
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWRITER=$<TARGET_FILE:mg_core_tests>"
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/g16_midi_import_e2e" -P "${PROJECT_SOURCE_DIR}/tests/cli/ws_paths/midi_import_part_e2e.cmake")

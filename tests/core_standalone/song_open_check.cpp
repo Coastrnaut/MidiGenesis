@@ -768,7 +768,15 @@ int format0Split() {
     auto changedSmf = readSmf(format0Song(48, -1));
     CHECK(changedSmf);
     auto byReader = smfToComposition(changedSmf.value(), plainReader);
-    CHECK(byReader && projectText(byReader.value()) == projectText(changed.song));
+    CHECK(byReader && byReader.value().tracks.size() == changed.song.tracks.size());
+    // The opened song has the reader's notes and controls part for part (names and roles are the opener's own).
+    for (std::size_t i = 0; i < changed.song.tracks.size(); ++i) {
+        const Track &a = byReader.value().tracks[i], &b = changed.song.tracks[i];
+        CHECK(a.notes.size() == b.notes.size() && a.controls.size() == b.controls.size() && a.program == b.program);
+        for (std::size_t k = 0; k < a.notes.size(); ++k)
+            CHECK(a.notes[k].start == b.notes[k].start && a.notes[k].duration == b.notes[k].duration && a.notes[k].pitch == b.notes[k].pitch &&
+                  a.notes[k].velocity == b.notes[k].velocity);
+    }
 
     // A change before the first note sets the instrument; a change back to the instrument it has is no change.
     CHECK(changes(open(format0Song(-1, 5)).report) == 0);

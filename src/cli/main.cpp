@@ -749,7 +749,7 @@ int cmdGenerate(const Args& a) {
     auto fit = fitSetup(a, false);  // MG-3646 (nothing changes without the new options)
     if (!fit) return fail(chartRefusalCode(fit.error().code), "[" + fit.error().code + "] " + fit.error().message);
     auto req = requestFrom(a, brief);
-    if (!req) return fail(5, req.error().message);
+    if (!req) return fail(req.error().code == "cli.bad_velocity_arc" ? 2 : 5, req.error().message);  // MG-2116: a usage error
     if (fit.value().on && a.has("fit-parent")) req.value().key = fit.value().key;
     gen::ComposeReport report;
     auto c = gen::composeSong(req.value(), &report);
@@ -775,6 +775,9 @@ int cmdGenerate(const Args& a) {
     if (!req.value().lyrics.empty())  // MG-1613: how many syllables were set and whether stress marks were given
         for (const auto& n : report.notes)
             if (n.rfind("lyric", 0) == 0) std::cout << "note: " << n << "\n";
+    if (req.value().velocityArc == "section")  // MG-2116: the section arc is said once
+        for (const auto& n : report.notes)
+            if (n == "velocity arc: per section") std::cout << "note: " << n << "\n";
     for (const auto& r : report.padBassRepairs) std::cout << gen::padBassRepairText(r) << "\n";
     std::vector<gen::FitTrack> fitTracks;
     std::vector<gen::FitMove> fitMoves;

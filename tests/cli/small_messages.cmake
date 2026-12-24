@@ -248,7 +248,7 @@ expect_not_in("${err}" "score_not_read" "good: validate")
 
 # ---- 6. the command pages name the five messages (FR-009) ----
 file(READ "${ROOT}/docs/cli/README.md" _page)
-foreach(_name "`chart.import.tracks_left_out`" "`import.tracks_left_out`" "`arrangement.role_missing`" "`unused_words`"
+foreach(_name "`chart.import.tracks_left_out`" "`import.tracks_left_out`" "`note: arrangement.role_missing: " "`unused_words`"
               "`part_missing`" "a part that the score lists and has no music for")
     expect_in("${_page}" "${_name}" "docs/cli/README.md")
 endforeach()

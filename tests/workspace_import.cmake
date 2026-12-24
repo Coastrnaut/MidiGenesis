@@ -36,7 +36,7 @@ set_tests_properties(backlog.cap_0593.ac01_infer_bass_role_from_register backlog
                      backlog.mg_1604.release_velocity_is_named backlog.mg_4264.left_out_tracks_are_named
                      backlog.cap_0221.ac01_separate_format_0_midi_import_track
                      backlog.cap_0222.ac06_limit_messages_give_values
-                     PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "song_open_check: [a-z_]+ OK")
+                     PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "song_open_check: [a-z0-9_]+ OK")
 
 # MG-3550: a MIDI file near the event limit becomes a song without hanging; changes set at once equal changes one by one.
 mg_test_program(mg_core_tests import_scale_check core_standalone/import_scale_check.cpp)

@@ -25,18 +25,17 @@ ps_check("the second song's files" _rc EQUAL 0)
 run("reimport" "${WS}" reimport "${WORK}/ws" "${WORK}/two/two.mid" --json)
 run("history" "${WS}" history "${WORK}/ws" --json)
 string(JSON _n LENGTH "${_out}" revisions)
-ps_check("main has ${_n} revisions, want 2: ${_out}" _n EQUAL 2)
-# The older revision: the one that is not the head.
-string(JSON _head GET "${_out}" head)
-set(_r1 "")
-foreach(_i 0 1)
-    string(JSON _id GET "${_out}" revisions ${_i} id)
-    if(NOT _id STREQUAL _head)
-        set(_r1 "${_id}")
-    endif()
-endforeach()
+# Newest first: the reimport (the head), the first song, and the empty start of the folder.
+ps_check("main has ${_n} revisions, want 3: ${_out}" _n EQUAL 3)
+string(JSON _head_reason GET "${_out}" revisions 0 reason)
+ps_check("the newest revision is not the reimport: ${_out}" _head_reason STREQUAL "import midi two.mid")
+# The older revision: the first song, the one before the head.
+string(JSON _r1 GET "${_out}" revisions 1 id)
+string(JSON _author GET "${_out}" revisions 1 author)
+ps_check("the revision before the head is the first song: ${_out}" _author STREQUAL "user")
 ps_check("no older revision in: ${_out}" _r1)
 
+file(MAKE_DIRECTORY "${WORK}/A")  # the export makes A/song and refuses a missing parent
 run("headless production export of R1" "${WS}" studio export --project "${WORK}/ws" --revision "${_r1}" --format production --out "${WORK}/A" --json)
 run("R1 as a project" "${WS}" export "${WORK}/ws" --revision "${_r1}" --format mgproj --out "${WORK}/r1.mgproj")
 file(MAKE_DIRECTORY "${WORK}/B" "${WORK}/P")
