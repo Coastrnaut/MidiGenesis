@@ -27,3 +27,21 @@ Constitution: CLI change only (no mg_core change); offline; no MGL or workspace 
 | Honesty entry | tests/r6/end_user_paths/honesty-reasons.json ws-export-extension-guard-mg1787 | met |
 
 Outcome: converged; two LOW notes. tasks.md unchanged.
+
+## First look, group 2 (2026-12-23, code copy at d65a015936; speckit-converge through the Skill)
+
+Outcome: converged by reading; tasks.md unchanged. The converge that counts runs after the final merge of main (brief 5b).
+Path from the entry point: `midigenesis_ws export DIR --format F --out FILE` -> src/cli_ws/main.cpp:52 `wscli::run` ->
+src/cli_ws/ws_cli.cpp:2733 `run` -> :2790 `cmdExport` -> :741-752 the refusal (before any disk access at :754).
+
+| Item | Entry point, input | Visible result | Stored | Code | Registered test (labels from `ctest -N` after the build) |
+|---|---|---|---|---|---|
+| FR-001, SC-001, US1/AC1, edges | `midigenesis_ws export ws --format mid --out take.mgproj` (17 cases) | exit 2, `ws.cli.usage` | nothing written | ws_cli.cpp:741-752 | backlog.cap_0300.ac01_refuse_export_format_not_matching_fi (tests/cli/CMakeLists.txt:1376); also cli.group2_song_folder_e2e step 2 |
+| FR-002, US1/AC5 | same, `--json` | message names the format, its extensions and "nothing was written"; archive keeps its text | nothing | ws_cli.cpp:747-750, :739 | same |
+| FR-003, US1/AC2 | `--overwrite` on an existing file | exit 2 | target byte-identical | ws_cli.cpp:741 before :756 | same |
+| FR-004 | any mismatch | exit 2 | no disk access | ws_cli.cpp:741 before :754 | same (by reading the order) |
+| FR-005, SC-002, SC-004, US1/AC3-4 | matching names, no `--format` | exit 0 | the file, same bytes as before | ws_cli.cpp:730 guess unchanged | same (same-build comparison; LOW: no old-binary bytes) |
+| FR-006, SC-003 | planted `cli-ws-export-output` in the test | verdict fails | - | tests/cli/ws_export_extension_guard.cmake | same |
+| Help and page | `midigenesis_ws --help` | line 215 | - | ws_cli.cpp:215 | docs/cli/README.md:4832 |
+
+Open: the test names and labels from `ctest -N` in the build of the final commit; the run log.
