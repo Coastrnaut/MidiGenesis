@@ -608,6 +608,7 @@ Status StudioDocument::loadSong(const Composition& c, const QString& label, std:
     if (ws_) {
         if (auto st = storeSong(c, label); !st.ok()) return st;
     } else {
+        path_.clear();  // MG-4457: the project file belongs to the song it replaces, so Save asks for a place
         takeClassic(c, label);  // another song: the locks of the one it replaces do not hold for it
     }
     startSong();
@@ -799,6 +800,7 @@ void StudioDocument::stepClassic(const Composition& stored) {
     const bool sameSong = it == songOf_.end() || it->second == song_;
     comp_ = sameSong ? keepingMarks(stored) : stored;
     if (sameSong) rememberMarks();
+    else path_.clear();  // MG-4457: as in loadSong
     dirty_ = true;
     ++legacySeq_;
     emit changed();

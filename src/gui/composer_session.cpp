@@ -31,6 +31,7 @@
 #include <mutex>
 #include <filesystem>
 #include <set>
+#include <utility>
 
 #include "midigenesis/ai/send_rights.h"  // MG-4036
 #include "midigenesis/generators/edit.h"
@@ -650,6 +651,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     docBaseScore_ = doc_->comp();
     docBranch_ = doc_->activeBranchId();  // MG-382: and only on this branch
     followsSong_ = true;                  // MG-4044: until another song is shown
+    bringsOwnSong_ = origin_ == QStringLiteral("brief");
     saved_.clear();
     if (resuming_ && restored_) {  // MG-611 follow-up: candidates stored before the interruption are reused, not saved twice
         for (const auto& p : restored_->proposals)
@@ -821,6 +823,7 @@ bool ComposerSessionService::approveRow(int row) {
         afterDecision();
         return false;
     }
+    if (std::exchange(bringsOwnSong_, false)) doc_->detachPath();  // MG-4457: the project file belongs to the song before it
     QString aiText;
     if (aiChange) {
         const orch::ProposalAuthor& who = p.author;

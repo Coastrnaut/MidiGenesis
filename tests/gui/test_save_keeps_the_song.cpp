@@ -2,6 +2,7 @@
 // A Compose job that ends while the question or the file window is open puts another song in the window: then nothing is
 // written, closed or replaced, the window says so, and Undo gives the first song. Offscreen, through the window's own close,
 // menu, button, question and file window; the Compose job is offline.
+// MG-4457: and the file of a song is not written with another song that came after it.
 #include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
@@ -73,6 +74,7 @@ public:
     QString file;  // empty: the file window is closed without a file
     int asked = 0;
     int fileWindows = 0;
+    QString suggested;  // the name that the last file window came with
     std::function<void(int)> whileAsked;
     std::function<void()> whileChoosing;
 
@@ -83,6 +85,7 @@ private:
         if (auto* dialog = qobject_cast<QFileDialog*>(top)) {
             last_ = dialog;
             ++fileWindows;
+            if (const auto* name = dialog->findChild<QLineEdit*>()) suggested = name->text();
             if (whileChoosing) whileChoosing();
             if (file.isEmpty()) {
                 dialog->reject();
@@ -167,6 +170,12 @@ struct Stage {
     bool composeEnds(const std::string& title) const {
         mayEnd->store(true);
         return QTest::qWaitFor([&] { return doc()->comp().title == title; }, 20000);
+    }
+    // The song shown is saved as `file`; then Compose puts another one in its place.
+    bool composeOverSavedSong(const std::string& title) {
+        if (!w->saveProjectAs(file).ok() || doc()->path() != file) return false;
+        startCompose(title);
+        return composeEnds(title) && unsaved();
     }
     bool go(int way) const {  // true when the way went to its end
         if (way == Close) return w->close();
@@ -386,6 +395,100 @@ private slots:
         QCOMPARE(person.fileWindows, 0);
         QCOMPARE(person.asked, way == Save ? 0 : 1);
         QCOMPARE(fileSong(s.file), changed);
+    }
+
+    // MG-4457 US1: Compose replaced a song that has a file: the composed song gets a file of its own.
+    void composedSongAsksForAPlace_data() {
+        QTest::addColumn<int>("way");
+        QTest::newRow("closing") << int(Close);
+        QTest::newRow("File > New") << int(New);
+        QTest::newRow("File > Save") << int(Save);
+    }
+    void composedSongAsksForAPlace() {
+        QFETCH(int, way);
+        Stage s;
+        QVERIFY(s.ready);
+        QVERIFY(s.composeOverSavedSong("Composed later"));
+        const QByteArray old = bytes(s.file);
+        const std::string composed = s.shown();
+        const QString another = s.d.filePath("another.mgproj");
+        Person person(QMessageBox::Save, another);
+        QVERIFY(s.go(way));
+        QCOMPARE(bytes(s.file), old);
+        QCOMPARE(person.fileWindows, 1);
+        QCOMPARE(person.asked, way == Save ? 0 : 1);
+        QCOMPARE(person.suggested, QString());
+        QCOMPARE(fileSong(another), composed);
+        QCOMPARE(fileSong(s.file), s.mine);
+    }
+    void composedSongWithoutAPlace() {
+        Stage s;
+        QVERIFY(s.ready);
+        QVERIFY(s.composeOverSavedSong("Composed later"));
+        const QByteArray old = bytes(s.file);
+        Person person(QMessageBox::Save, QString());
+        QVERIFY(!s.go(Save));
+        QCOMPARE(person.fileWindows, 1);
+        QCOMPARE(bytes(s.file), old);
+        QVERIFY(s.unsaved());
+    }
+    // MG-4457 US2: Undo and Redo go to another song, so neither file is written with the other song.
+    void undoneComposeAsksForAPlace() {
+        Stage s;
+        QVERIFY(s.ready);
+        QVERIFY(s.composeOverSavedSong("Composed later"));
+        const QByteArray old = bytes(s.file);
+        const QString another = s.d.filePath("another.mgproj");
+        QVERIFY(s.w->saveProjectAs(another).ok());
+        const QByteArray composed = bytes(another);
+
+        Person person(QMessageBox::Save, QString());
+        s.doc()->undo();
+        QCOMPARE(s.shown(), s.mine);
+        QVERIFY(!s.go(Save));
+        QCOMPARE(person.fileWindows, 1);
+        QCOMPARE(bytes(another), composed);
+
+        QVERIFY(s.w->saveProjectAs(s.d.filePath("third.mgproj")).ok());
+        s.doc()->redo();
+        QCOMPARE(s.doc()->comp().title, std::string("Composed later"));
+        QVERIFY(!s.go(Save));
+        QCOMPARE(person.fileWindows, 2);
+        QCOMPARE(fileSong(s.d.filePath("third.mgproj")), s.mine);
+        QCOMPARE(bytes(another), composed);
+        QCOMPARE(bytes(s.file), old);
+    }
+    // MG-4457 US3: an edit, its Undo and its Redo keep the file, in the first song and in the composed one.
+    void editsKeepTheFile() {
+        Stage s;
+        QVERIFY(s.ready);
+        s.doc()->undo();
+        QVERIFY(s.w->saveProjectAs(s.file).ok());
+        Person person(QMessageBox::Save, s.d.filePath("never.mgproj"));
+        for (const auto step : {&StudioDocument::redo, &StudioDocument::undo, &StudioDocument::redo}) {
+            (s.doc()->*step)();
+            QVERIFY(s.go(Save));
+            QCOMPARE(fileSong(s.file), s.shown());
+        }
+        QVERIFY(s.composeOverSavedSong("Composed later"));
+        const QString another = s.d.filePath("another.mgproj");
+        QVERIFY(s.w->saveProjectAs(another).ok());
+        QVERIFY(s.edit());
+        QVERIFY(s.go(Save));
+        QCOMPARE(fileSong(another), s.shown());
+        QCOMPARE(fileSong(s.file), s.mine);
+        QCOMPARE(person.fileWindows, 0);
+    }
+    void failedComposeKeepsTheFile() {
+        Stage s;
+        QVERIFY(s.ready);
+        QVERIFY(s.w->saveProjectAs(s.file).ok());
+        bool ended = false;
+        connect(s.w->jobs(), &JobManager::jobFinished, this, [&] { ended = true; });
+        s.w->startComposeJob("Compose", [](JobContext) { return Result<Composition>::fail("test.failed", "no song"); });
+        QTRY_VERIFY(ended);
+        QCOMPARE(s.shown(), s.mine);
+        QCOMPARE(s.doc()->path(), s.file);
     }
 
     // FR-010: an export writes a copy; the song that came meanwhile stays unsaved and the first one is one Undo away.

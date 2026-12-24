@@ -160,6 +160,7 @@ private slots:
     void accessibleNames();
     void offlineJourneyFromPlan();
     void briefJourney();
+    void sessionFromABriefHasNoFile();
     void refusedPlanStaysWaiting();
     void refusedChangeStaysWaiting();
     void failedSaveCanBeTriedAgain();
@@ -457,6 +458,40 @@ void TestComposerSession::briefJourney() {
     QVERIFY(!doc.comp().sections.empty());
     QCOMPARE(mg::toJson(doc.comp()).dump(), mg::toJson(p.state()->current()->project.score).dump());
     QVERIFY(p.logView()->toPlainText().contains("rhythmic_analyst"));
+}
+
+// MG-4457: a session from a brief makes a song of its own, so its first approved change leaves the file of the song before it.
+// A change that is refused leaves the file, and a session from the plan changes the song shown.
+void TestComposerSession::sessionFromABriefHasNoFile() {
+    QTemporaryDir dir;
+    const QString file = dir.filePath("mine.mgproj");
+    for (const bool brief : {true, false}) {
+        StudioDocument doc;
+        QVERIFY(doc.loadSong(planSong(), "load").ok());
+        QVERIFY(doc.save(file).ok());
+        const QByteArray old = [&] { QFile f(file); return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray(); }();
+        ComposerSessionPanel p(&doc);
+        p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+        p.durationBox()->setValue(30);
+        QVERIFY(brief ? p.startFromBrief() : p.startFromPlan());
+        WAIT_IDLE(p);
+        const int row = firstRow(p, orch::ProposalStatus::Staged);
+        QVERIFY(row >= 0);
+        if (brief) {
+            QVERIFY(doc.apply("lock", [](Composition& c) { c.tracks[0].locked = true; return okStatus(); }));
+            QVERIFY(!p.approveRow(row));
+            WAIT_IDLE(p);
+            QCOMPARE(doc.path(), file);
+            QVERIFY(doc.apply("unlock", [](Composition& c) { c.tracks[0].locked = false; return okStatus(); }));
+        }
+        QVERIFY2(p.approveRow(row), qPrintable(p.statusText()));
+        WAIT_IDLE(p);
+        QCOMPARE(doc.path(), brief ? QString() : file);
+        QVERIFY(doc.dirty());
+        QFile f(file);
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QCOMPARE(f.readAll(), old);
+    }
 }
 
 // MG-3931 AC-2 and MG-3932: a session that starts from a brief knows nothing of the open song. Its plan may not replace a

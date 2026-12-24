@@ -1015,6 +1015,19 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_4434.${_mg4434_ac} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4457: a composed song is not saved over the file of the song before it (offscreen, offline).
+    foreach(_mg4457 IN ITEMS "ac01|test_save_keeps_the_song|composedSongAsksForAPlace composedSongWithoutAPlace undoneComposeAsksForAPlace"
+                             "ac02|test_save_keeps_the_song|editsKeepTheFile failedComposeKeepsTheFile"
+                             "ac03|test_composer_session|sessionFromABriefHasNoFile")
+        string(REPLACE "|" ";" _mg4457 "${_mg4457}")
+        list(GET _mg4457 0 _mg4457_ac)
+        list(GET _mg4457 1 _mg4457_test)
+        list(GET _mg4457 2 _mg4457_slots)
+        separate_arguments(_mg4457_slots)
+        add_test(NAME backlog.mg_4457.${_mg4457_ac} COMMAND mg_studio_tests ${_mg4457_test} ${_mg4457_slots})
+        set_tests_properties(backlog.mg_4457.${_mg4457_ac} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-3795 (CAP-0247 AC-5): the summary before Apply lists changes outside the part the sentence names (mock provider).
     add_test(NAME backlog.cap_0247.ac05_changes_outside_part_listed COMMAND mg_studio_tests test_ai_verbs_gui changesOutsidePartListed)
     set_tests_properties(backlog.cap_0247.ac05_changes_outside_part_listed PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT

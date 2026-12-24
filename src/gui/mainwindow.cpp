@@ -2712,7 +2712,6 @@ Status MainWindow::importSongText(const QString& path) {
     for (const auto& t : text.song.tracks) notes += static_cast<int>(t.notes.size());
     for (const auto& n : text.notes) leftOut += n.leftOut ? 1 : 0;
     if (const Status st = replaceSong(text.song, tr("Open song text")); !st.ok()) return st;
-    doc_->detachPath();  // Save asks for a place: the project file that was open belongs to another song
     const auto remarks = static_cast<int>(text.notes.size()) - leftOut;
     statusBar()->showMessage(tr("Opened %1: %2 tracks, %3 notes, %4 remarks, %5 lines not read completely.")
                                  .arg(name).arg(text.song.tracks.size()).arg(notes).arg(remarks).arg(leftOut));
@@ -2861,7 +2860,6 @@ Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options
     for (const std::string& remark : theory::completeOpenedSong(song, report.tracksWithoutProgram)) remarks += QString::fromStdString(remark);
     if (const Status st = replaceSong(song, tr("Import MIDI"), std::make_shared<const midi::ImportReport>(report)); !st.ok())  // MG-3794
         return st;
-    doc_->detachPath();  // as for a song text
     // MG-4163: only warnings are counted; real losses come first (damage, then what was read past or not kept); the tempo
     // notes are one line with their number and the first place. The full list stays in the report.
     QString message = tr("Imported %1: %2 tracks, %3 notes, %4 import warnings.").arg(name).arg(tracks).arg(notes).arg(midi::importWarningCount(report));
@@ -2955,7 +2953,6 @@ Status MainWindow::openLibraryEntry(const QString& path) {
             else {
                 if (const Status kept = askBeforeOtherSong(tr("Open from library"), true); !kept.ok()) return kept;  // MG-4349
                 if (const Status loaded = replaceSong(c.value(), tr("Open from library")); !loaded.ok()) return loaded;
-                doc_->detachPath();  // bundle material: Save asks for a project location
             }
         }
     }
@@ -3522,7 +3519,6 @@ Status MainWindow::newSongCommand() {
     if (const Status st = replaceSong(Composition{}, tr("New")); !st.ok()) return st;
     // MG-4349: after Discard the question stays, because only Undo still has the discarded song and opening another ends Undo.
     untouchedNewSong_ = saved ? doc_->revisionToken() : QString();
-    doc_->detachPath();
     return okStatus();
 }
 
