@@ -8,35 +8,35 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are all three budget states (nothing left, less than a turn, enough) given their behaviour? [Completeness, Spec §US1, contracts]
-- [ ] CHK002 - Is the tool-round minimum defined with its source value? [Completeness, Spec §FR-007, Clarifications]
-- [ ] CHK003 - Is the unreported-usage case stated? [Completeness, Spec §US1-3]
-- [ ] CHK004 - Is the record note for withheld tools defined as a field? [Completeness, Spec §FR-004, data-model]
+- [x] CHK001 - Are all three budget states (nothing left, less than a turn, enough) given their behaviour? [Completeness, Spec §US1, contracts] (reader a718, 2026-12-24: right)
+- [x] CHK002 - Is the tool-round minimum defined with its source value? [Completeness, Spec §FR-007, Clarifications] (reader a718, 2026-12-24: right)
+- [x] CHK003 - Is the unreported-usage case stated? [Completeness, Spec §US1-3] (reader a718, 2026-12-24: right)
+- [x] CHK004 - Is the record note for withheld tools defined as a field? [Completeness, Spec §FR-004, data-model] (reader a718, 2026-12-24: right)
 
 ## Requirement Clarity
 
-- [ ] CHK005 - Is "budget left" defined from reported output tokens and the loop budget's source (session remaining or turns x allowance)? [Clarity, Spec §Words]
-- [ ] CHK006 - Is "cut off" tied to a measurable signal (stop reason max tokens, truncated count)? [Clarity, Spec §SC-001]
+- [x] CHK005 - Is "budget left" defined from reported output tokens and the loop budget's source (session remaining or turns x allowance)? [Clarity, Spec §Words] (reader a718, 2026-12-24: right)
+- [x] CHK006 - Is "cut off" tied to a measurable signal (stop reason max tokens, truncated count)? [Clarity, Spec §SC-001] (reader a718, 2026-12-24: right)
 
 ## Requirement Consistency
 
-- [ ] CHK007 - Do FR-003 and the clarification on `budget.tokens` agree with the existing test row? [Consistency, Spec §Tests and planted faults]
+- [x] CHK007 - Do FR-003 and the clarification on `budget.tokens` agree with the existing test row? [Consistency, Spec §Tests and planted faults] (reader a718, 2026-12-24: right)
 - [ ] CHK008 - Is FR-005 (byte-identical when ample) consistent with setting the options on every role loop? [Consistency, Spec §FR-001, FR-005]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK009 - Are the durable loop's resume, providers without tool use and the final turn covered? [Coverage, Spec §Edge Cases]
-- [ ] CHK010 - Is the scope boundary to study arms and tool-safety probes stated? [Scope, Spec §Edge Cases]
+- [x] CHK009 - Are the durable loop's resume, providers without tool use and the final turn covered? [Coverage, Spec §Edge Cases] (reader a718, 2026-12-24: right)
+- [x] CHK010 - Is the scope boundary to study arms and tool-safety probes stated? [Scope, Spec §Edge Cases] (reader a718, 2026-12-24: right)
 
 ## Non-functional
 
-- [ ] CHK011 - Is it stated that no resend, provider switch or cap change follows? [Money, Spec §FR-006]
+- [x] CHK011 - Is it stated that no resend, provider switch or cap change follows? [Money, Spec §FR-006] (reader a718, 2026-12-24: right)
 - [ ] CHK012 - Is it stated that no paid route starts using these options? [Money, Spec §Clarifications]
 
 ## User paths (B13.6)
 
-- [ ] CHK013 - Does the user path name a binary and a window path with a NOT control? [Traceability, Spec §User paths]
-- [ ] CHK014 - Is the KILL step's absence for the in-memory call justified and covered by the window path? [Coverage, Spec §User paths]
+- [x] CHK013 - Does the user path name a binary and a window path with a NOT control? [Traceability, Spec §User paths] (reader a718, 2026-12-24: right)
+- [x] CHK014 - Is the KILL step's absence for the in-memory call justified and covered by the window path? [Coverage, Spec §User paths] (reader a718, 2026-12-24: right)
 - [ ] CHK015 - Does each FR and SC name its test and planted fault? [Traceability, Spec §Tests and planted faults]
 
 ## Dependencies and promise texts
