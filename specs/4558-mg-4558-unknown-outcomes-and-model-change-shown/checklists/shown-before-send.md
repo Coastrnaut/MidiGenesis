@@ -15,9 +15,9 @@
 
 ## Requirement Clarity
 
-- [ ] CHK005 - Is "model change" defined by profile, model and mock flag? [Clarity, Spec §Words]
+- [x] CHK005 - Is "model change" defined by profile, model and mock flag? [Clarity, Spec §Words] (reader a718, 2026-12-24: right)
 - [x] CHK006 - Are the moments the count is read listed? [Clarity, Spec §FR-007] (reader a718, 2026-12-24: right)
-- [ ] CHK007 - Is "before a send" exact (before the coordinator's first request)? [Clarity, Spec §FR-004]
+- [x] CHK007 - Is "before a send" exact (before the coordinator's first request)? [Clarity, Spec §FR-004] (reader a718, 2026-12-24: right)
 
 ## Requirement Consistency
 
@@ -26,8 +26,8 @@
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK010 - Are classic projects, offline routes, several roles and mock changes covered? [Coverage, Spec §Edge Cases]
-- [x] CHK011 - Is closing before Start covered with nothing sent or recorded? [Recovery, Spec §User paths] (reader a718, 2026-12-24: right)
+- [x] CHK010 - Are classic projects, offline routes, several roles and mock changes covered? [Coverage, Spec §Edge Cases] (reader a718, 2026-12-24: right)
+- [ ] CHK011 - Is closing before Start covered with nothing sent or recorded? [Recovery, Spec §User paths]
 
 ## Non-functional
 
@@ -37,12 +37,12 @@
 ## User paths (B13.6)
 
 - [x] CHK014 - Do both paths run the window offscreen with a NOT control and a KILL step? [Traceability, Spec §User paths] (reader a718, 2026-12-24: right)
-- [ ] CHK015 - Does each FR and SC name its test and planted fault? [Traceability, Spec §Tests and planted faults]
+- [x] CHK015 - Does each FR and SC name its test and planted fault? [Traceability, Spec §Tests and planted faults] (reader a718, 2026-12-24: right)
 
 ## Dependencies and promise texts
 
-- [ ] CHK016 - Are the promise texts for converge listed with their test? [Traceability, Spec §Assumptions]
-- [ ] CHK017 - Which public page names this behaviour, and does it change with this feature? [Gap]
+- [x] CHK016 - Are the promise texts for converge listed with their test? [Traceability, Spec §Assumptions] (reader a718, 2026-12-24: right)
+- [x] CHK017 - Which public page names this behaviour, and does it change with this feature? [Gap] (reader a718, 2026-12-24: right)
 
 ## Notes
 

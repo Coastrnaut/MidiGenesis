@@ -6,15 +6,15 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs) outside the named fault
+- [x] No implementation details (languages, frameworks, APIs) outside the named fault (reader a718, 2026-12-24: right)
 - [x] Focused on user value and business needs (reader a718, 2026-12-24: right)
-- [ ] Written for non-technical stakeholders
+- [x] Written for non-technical stakeholders (reader a718, 2026-12-24: right)
 - [x] All mandatory sections completed (reader a718, 2026-12-24: right)
 
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (reader a718, 2026-12-24: right)
-- [ ] Requirements are testable and unambiguous
+- [x] Requirements are testable and unambiguous (reader a718, 2026-12-24: right)
 - [x] Success criteria are measurable (reader a718, 2026-12-24: right)
 - [x] Success criteria are technology-agnostic (no implementation details) (reader a718, 2026-12-24: right)
 - [x] All acceptance scenarios are defined (reader a718, 2026-12-24: right)
@@ -24,8 +24,8 @@
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
+- [x] All functional requirements have clear acceptance criteria (reader a718, 2026-12-24: right)
 - [x] User scenarios cover primary flows (reader a718, 2026-12-24: right)
 - [x] Feature meets measurable outcomes defined in Success Criteria (reader a718, 2026-12-24: right)
-- [ ] No implementation details leak into specification
-- [ ] Which public page names this behaviour, and does it change with this feature?
+- [x] No implementation details leak into specification (reader a718, 2026-12-24: right)
+- [x] Which public page names this behaviour, and does it change with this feature? (reader a718, 2026-12-24: right)
