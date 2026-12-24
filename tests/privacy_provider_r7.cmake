@@ -211,3 +211,12 @@ foreach(_never_cut IN ITEMS whole refused verbs budgets later records)
     add_test(NAME core.never_cut.${_never_cut} COMMAND mg_core_tests never_cut_check ${_never_cut})
     set_tests_properties(core.never_cut.${_never_cut} PROPERTIES PASS_REGULAR_EXPRESSION "never_cut_check ${_never_cut}: OK" TIMEOUT 300)
 endforeach()
+
+# MG-1367 AC-2 (CAP-0081): no timing or allowance words in the requests of the plan, long plan and sentence brief paths
+# (whole words elapsed, remaining, allowance); a planted builder is caught at its place.
+mg_test_program(mg_core_tests mg1367_timing_terms_check "${CMAKE_CURRENT_SOURCE_DIR}/ai/privacy/mg1367_timing_terms_check.cpp")
+target_link_libraries(mg1367_timing_terms_check PRIVATE mg_core)
+mg_apply_flags(mg1367_timing_terms_check)
+add_test(NAME backlog.cap_0081.ac02_keep_timing_allowance_out_request COMMAND mg_core_tests mg1367_timing_terms_check)
+set_tests_properties(backlog.cap_0081.ac02_keep_timing_allowance_out_request PROPERTIES PASS_REGULAR_EXPRESSION "mg1367_timing_terms_check: OK"
+    TIMEOUT 300)
