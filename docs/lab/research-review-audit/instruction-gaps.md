@@ -9,6 +9,10 @@
 - **Charts are in better order.** 1,189 of 1,219 songs had no check error. The largest unwritten rule is not in the reader but in the judge: **a silence of more than 2 seconds holds the song** (19 of 35 held songs), while the industrial prompt asks for "at least one moment where everything stops".
 - **Four chart behaviours change the music without any message:** a bend jumps back after its last step; a bend beyond 2 half steps is cut; a later KEY, TEMPO or (funk) SWING line changes the whole song; a use such as `2:9 riff` plays the riff's second half instead of moving it.
 
+**Added by the lead, same day.** Two silent chart effects are now counted in 1,599 finished MIDI files and 1,605 charts:
+- **C7 does not happen:** no chart asks for a bend of more than 2 half steps; the guides give the limit.
+- **C6 does happen:** in 252 places in 114 songs the pitch drops back by a quarter tone or more at once while the note still rings. In 159 places in 74 charts the writer clearly meant the bend to hold: `BEND 10 0 > 1 2` and then `BEND 14 1 > 0 1`. The program is back at 0 in between. (Some lines of the first 400 songs were never played at all, `emitted-loss-check.md`.) Whether it can be heard as a fault, nobody has checked.
+
 ## How it was tested
 
 - Sources: `src/mgl/`, `src/orchestration/prompt_kit.cpp`, `llm_song_plan.cpp`, `src/ai/ai.cpp`, `src/analysis/factory_judge.cpp` and all 16 files of `resources/factory/guides` at main `420db9ac30`. Program: the read-only build `studio-336579c95f` (`src` and `resources` are the same as at `420db9ac30`). Plans: `mgl validate` and `mgl compile --seed 1`. Charts: `studio chart check --dialect`; for silent cases also `midi-export`, whose notes were read back.
@@ -28,7 +32,7 @@
 | M5 | Each engine has its own PARAM names; many have none | missing | `ENGINE drums_rock; PARAM swing = 0.6` | `unknown_param`, with the list; for `comp_block` "takes no parameters" | 8 / 5 |
 | M6 | ENGINE ids come from a fixed list | missing: 7 ids in examples, 5 forbidden ones in rule 8 | `ENGINE drums_house` | `unknown_engine`, "list ... with `midigenesis catalog`", which a model cannot run | 7 / 4 |
 | M7 | REGISTER must span an octave or more | half (rule 5 asks for 24 or 15 half steps) | `REGISTER C4..A4` | `engine_failed`, "must span an octave" | 3 / 0 |
-| M8 | VARIATION, DEVELOPMENT, VOICING, `ENERGY a TO b` | **contradicted**: rule 8 of `plan.system` 2 and 3, `songwriter.guide` 1 and `plan.from_spec` 1 against the reference. The corrected prompts (6, 7; MG-3829, MG-3950) are not the default | each of the four | `mgl validate` accepts them. The kit check of the app follows the prompt, not the reference: `plan.kit.unrealised`, "recorded but not realised", for FOLLOW, VARIATION and `ENERGY a TO b` (source, not run; advice by default, a refusal with `enforceKit`) | 0 / 0 |
+| M8 | VARIATION, DEVELOPMENT, VOICING, `ENERGY a TO b` | **contradicted**: rule 8 of `plan.system` 2 and 3, `songwriter.guide` 1 and `plan.from_spec` 1 against the reference. The corrected texts (`plan.system` 6 and 7, used by plan prompt versions 8 to 10; MG-3950) are not the default | each of the four | `mgl validate` accepts them. The kit check of the app follows the prompt, not the reference: `plan.kit.unrealised`, "recorded but not realised", for FOLLOW, VARIATION and `ENERGY a TO b` (source, not run; advice by default, a refusal with `enforceKit`) | 0 / 0 |
 | M9 | `6/9` is no chord | **contradicted** by the optional `plan.lessons` 1, which recommends it | `C6/9`, `C69` | `unexpected_char`, `unknown_chord` | 0 / 0 |
 | M10 | Other chord names not read: add4, add11, m7b9, 7b13, 7#5, 7sus, 9sus4, alt, 2, C-7, CMaj7, N.C. | missing | `Badd4`, `E7sus`, `Dm7b9` | `unknown_chord` | 1 / 1 |
 | M11 | Numerals take no figures: I64, V65, viidim, ii7b5, Iadd9, `°`, `ø` | missing | `I64`, `vii°` | `unknown_roman`; `non_ascii` | 1 / 0 |
@@ -55,8 +59,8 @@ F = funk guides, I = industrial guides. The 1216 texts already repair much that 
 | C3 | More than two of snare, hats, cymbals, toms at once, in over 4 places | F, I | missing | from source and reports | remark `three_hands` | 259 remarks |
 | C4 | A drum row fills whole bars too | F, I | half: said of G, M, S and A lines | `kick` with 20 steps | today a warning, filled with rests; it was an error | 14 of the 30 with errors |
 | C5 | The guides' own lines are not whole bars: `M E2 6 D2 2 r 4` (12 steps), `S E1 . E2 E1` (4), FX `M C4 8` | F, I | **contradicted** by the example | each as printed | `bar_fill`: "12 steps long, bars here have 16" | bar_fill 6 |
-| C6 | A bend jumps back to 0 about a quarter step after its end, also under a ringing note | F, I | missing (SWELL is said to stay) | `BEND 5 0 > -2 4`, `M E4 16` | nothing; in the MIDI -2 at step 9, 0 at step 9.25 | open |
-| C7 | A bend past 2 half steps is cut to 2 | F, I | half ("range 2") | `BEND 1 0 > 5 4` | nothing | open |
+| C6 | A bend jumps back to 0 about a quarter step after its end, also under a ringing note | F, I | missing (SWELL is said to stay) | `BEND 5 0 > -2 4`, `M E4 16` | nothing; in the MIDI -2 at step 9, 0 at step 9.25 | 252 places in 114 |
+| C7 | A bend past 2 half steps is cut to 2 | F, I | half ("range 2") | `BEND 1 0 > 5 4` | nothing | 0 |
 | C8 | KEY, TEMPO and SWING outside a section hold for the whole song, and so does KEY inside one; the last line wins | F, I | missing | `KEY` in section B; `TEMPO 140` in a PAT | nothing; section A's `steps=` follows B's key | open |
 | C9 | `2:9-16 riff` plays steps 9 to 16 of the riff; it does not start the riff at step 9 | F, I | missing (`mute` alone is explained) | `2:9-16 e` | nothing; the first half is missing | open |
 | C10 | `mute` takes lane names or ALL, with spaces, no commas, no drum or pattern names | F, I | half | `2 mute BASS, KIT`; `mute kick` | `unknown lane BASS,` | 0 |
@@ -79,7 +83,7 @@ For the MGL reference (or the plan prompt). Lists should be printed from the pro
 - **M2** "CADENCE looks at the last two chords up to its bar (without AT BAR: the last bar). AUTHENTIC needs V then I, PLAGAL IV then I, HALF another chord then V, DECEPTIVE V then vi. A loop that ends I I or V V7 has no cadence: leave CADENCE out."
 - **M3** "ROLE is one of: DRUMS, BASS, PIANO, LEAD, PAD, STRINGS, ARPEGGIO, GUITAR, WINDS, BRASS, CHORDS, PERCUSSION, OTHER. A rhythm guitar is GUITAR."
 - **M4-M6** "Use only these engines; PARAM only with the names listed for the engine, as a plain number (0.125, not 1/8): ... (id, roles, parameters)." The JSON prompt already sends such an engine list by role. **M7** "REGISTER spans at least 12 half steps, low note first."
-- **M8** Make version 6 the default. It needs no new text, and the kit check follows the version. Changing rule 8 of version 2 alone is not enough: the kit check would still object.
+- **M8** Make plan prompt version 8 the default (it uses `plan.system` text 6; versions 5 to 7 correct only VOICING). It needs no new text, and the kit check follows the version. Changing rule 8 of version 2 alone is not enough: the kit check would still object.
 - **M9-M11** "Chord names end in: (printed list). Write C6 or Cadd9, not C6/9; Bm7b5, not Bø. Numerals take only 7, maj7, 9, 6, o, o7, +, sus2, sus4 and /V." In `plan.lessons`, take out `6/9`.
 - **M12, M19** "Write all bars first, with `|` only between bars, then `;` and CADENCE or MODULATE, whose bars count inside this HARMONY. Repeat with `[ Am | F ] x2`." **M13, M14** "MOTIF and RHYTHM have the same number of entries, separated by spaces. A whole bar is 1/1; three eighths are 1/4. or 3/8."
 - **M15-M18** "IN takes one section name and only ENGINE, THEME, DENSITY, PARAM, VARIATION, CC, MUTE; one IN per section. MUTE stands only there. Every name is used once. ENERGY, TENSION, DENSITY and VARIATION go from 0 to 1." **M20, M21** "NOTE C5 AT BAR 9 BEAT 5/2 LENGTH 1/8 VELOCITY 90; NOTE ... : this order, `;` after each note, bars counted in the song. Comments start with //, never #."
@@ -94,5 +98,5 @@ For the chart guides:
 
 ## Open
 
-- The kinds of the 615 songs' warnings: the song reports keep only their number. C6 to C9 are not counted, because that needs the reply texts, which this task did not read.
+- The kinds of the 615 songs' warnings: the song reports keep only their number. C8 and C9 are not counted.
 - C1 and C3 were read in the source and counted in the reports; the judge was not run. M22 and the kit check of M8 were not run. Whether these sentences lower the refusals is unknown. It needs a paid comparison of old and new text.
