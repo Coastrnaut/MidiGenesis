@@ -11,19 +11,17 @@ Ledger AC-1: Undo to the earlier song then Save never writes into the new song's
 
 ## Words
 
-- **Composer session's song**: the song a composer session started from a brief puts in the window at its first approval (`bringsOwnSong_`,
-  `src/gui/composer_session.cpp:654`). For Undo and private marks it stays the same song as the one before it (MG-4457 Assumptions), because a running
+- **Composer session's song**: the song a composer session started from a brief puts in the window at its first approval. For Undo and private marks it stays the same song as the one before it (MG-4457 Assumptions), because a running
   session reads that song's private marks.
 - **File of the song shown**: the project file that Save writes without asking (MG-4457 Key Entities).
 
-**The gap in this version** (read in the code at e38055a034, not reproduced):
+**The gap in this version** (read in the code at e38055a034, not reproduced; code places in plan.md, "Code places"):
 
-- The first approval drops the file once (`composer_session.cpp:826`, `doc_->detachPath()`).
-- Save As then gives the session's song its own file (`document.cpp:831`, `path_ = path`).
-- Undo back past that approval goes through `stepClassic` (`document.cpp:797-810`). The session's song counts as the same song, so `path_` is kept:
-  File > Save writes the earlier song into the session song's file. The session song's work in that file is lost.
-- In a song folder (the workspace), `path_` is never set by Save (`document.cpp:825-827` returns first); this gap is the classic project file only. The test
-  still runs both modes (FR-005).
+- The session's first approval drops the file of the song shown, once.
+- Save As then gives the session's song its own file.
+- Undo back past that approval keeps that file, because for Undo the session's song counts as the same song as the one before it: File > Save writes the
+  earlier song into the session song's file. The session song's work in that file is lost.
+- In a song folder (the workspace), Save never takes a file name this way; this gap is the classic project file only. The test still runs both modes (FR-005).
 
 ## Clarifications
 
@@ -100,6 +98,9 @@ TEST      backlog.mg_4465.ac01 (test_composer_session sessionSongUndoAsksForAPla
 - **FR-005**: The song folder (workspace) mode MUST behave as today; the test runs it too.
 - **FR-007**: The file MUST NOT come back by itself after a crossing (also not on Redo); the boundary lives for the open window only and adds no note or question.
 - **FR-006**: No AI request, resend or provider switch comes from this feature; the session is not stopped.
+- **FR-008**: The user guide's paragraph "Compose and the file of your song" (docs/guides/quickstart.md:164 and :517, both parts of the page) MUST gain one
+  sentence: a song the composer makes from a brief is treated the same way; after Undo back past its first approval Save asks for a place, also when that song was
+  saved under a new name before.
 
 ### Tests and planted faults
 
@@ -108,8 +109,12 @@ TEST      backlog.mg_4465.ac01 (test_composer_session sessionSongUndoAsksForAPla
 | FR-001, FR-002 | `backlog.mg_4465.ac01` sessionSongUndoAsksForAPlace (new, tests/gui/test_composer_session.cpp), gate, offscreen | path kept on Undo (today) |
 | FR-002 | same test: Redo back and Save, and cancel | path given back on Redo |
 | FR-003 | `backlog.mg_4465.ac02` sessionSongEditsKeepTheFile (new) | file dropped on every Undo |
-| FR-005 | ac01 rows for both modes | |
-| FR-004, FR-006 | `backlog.mg_4457.ac01..03` unchanged | |
+| FR-005 | `backlog.mg_4465.ac01` rows for both modes (classic file and song folder) | the song folder's Save changed (a file name taken there) |
+| FR-004, FR-006 | `backlog.mg_4465.ac01`: no file written, renamed or deleted except the one chosen; the offline engine's request count unchanged by Undo; the session still running; `backlog.mg_4457.ac01..03` unchanged | a Save that writes old.mgproj, or a request sent on Undo |
+| FR-007 | `backlog.mg_4465.ac01`: Redo past the point, then Save asks again; reopen the window: no boundary | the file given back on Redo |
+| FR-008 | `docs.mg_4465_quickstart_text` (new, CI docs): the sentence in both parts of docs/guides/quickstart.md | page unchanged |
+| SC-001 | `backlog.mg_4465.ac01` (three endings) | as FR-001 |
+| SC-002 | `backlog.mg_4465.ac02` (edit, Undo, Redo) | as FR-003 |
 
 ### Key Entities
 
@@ -117,11 +122,13 @@ TEST      backlog.mg_4465.ac01 (test_composer_session sessionSongUndoAsksForAPla
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: In the user path, both files are byte for byte unchanged in 3 of 3 endings (Save asks and is cancelled, Save to a third file, close).
-- **SC-002**: Edits after the approval keep the file in 3 of 3 steps (edit, Undo, Redo).
+- **SC-001**: In the user path, both files are byte for byte unchanged in 3 of 3 endings (Save asks and is cancelled, Save to a third file, close); test
+  `backlog.mg_4465.ac01`.
+- **SC-002**: Edits after the approval keep the file in 3 of 3 steps (edit, Undo, Redo); test `backlog.mg_4465.ac02`.
 
 ## Assumptions
 
 - MG-4457 (on main, cac1767b43) stays; its Assumptions name this gap. Its spec is not edited by this feature.
 - Same place, other ids: MG-4457, MG-4349, MG-4434, MG-4303 (marks across another song), MG-4459 (recovery journal).
-- Promise texts for converge (A8): the quickstart's "Where your song is" names the composer session too; test backlog.mg_4465.ac01.
+- Promise texts for converge (A8): the sentence of FR-008 in the paragraph "Compose and the file of your song" (docs/guides/quickstart.md:164, :517); test
+  `docs.mg_4465_quickstart_text`.

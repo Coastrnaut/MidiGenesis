@@ -8,6 +8,12 @@
 an Undo or Redo step crosses that position (in either direction), and the file never comes back by itself. The composer session is unchanged except that it
 calls the new detach (it already calls `detachPath`, `src/gui/composer_session.cpp:826`).
 
+## Code places (from the spec's gap)
+
+The composer session's song is marked by `bringsOwnSong_` (src/gui/composer_session.cpp:654); its first approval calls `doc_->detachPath()` (:826). Save As sets
+`path_ = path` (src/gui/document.cpp:831). Undo and Redo go through `stepClassic` (:797-810), which keeps `path_` for the same song. In song-folder mode Save
+returns before `path_` is set (:825-827).
+
 ## Technical Context
 
 **Language/Version**: C++20, Qt Widgets (src/gui/document.cpp, its header).
@@ -41,7 +47,7 @@ MG-4457 (stepClassic other-song branch, loadSong), MG-4349, MG-4434, MG-4303, MG
 src/gui/document.cpp, src/gui/document.h (or its include/ header)   boundary and crossing check
 src/gui/undo_history.* (wherever UndoHistory lives)                 position and dropped-step counter
 tests/gui/test_composer_session.cpp, tests/qt/CMakeLists.txt        the two slots and backlog.mg_4465.*
-docs/guides/quickstart.md                                           "Where your song is" names the composer session
+docs/guides/quickstart.md                                           "Compose and the file of your song" (:164, :517) gains the sentence of FR-008
 ```
 
 ## Complexity Tracking

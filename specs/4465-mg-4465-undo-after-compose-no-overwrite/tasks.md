@@ -19,7 +19,7 @@
 
 ## Phase 4: Polish
 
-- [ ] T006 [P] docs/guides/quickstart.md "Where your song is" (both parts): a composer session's song keeps its own file only while it is shown; after Undo past it Save asks (promise text, A8, test backlog.mg_4465.ac01)
+- [ ] T006 [P] docs/guides/quickstart.md, paragraph "Compose and the file of your song" (:164 and :517): the sentence of spec FR-008; new CI docs test `docs.mg_4465_quickstart_text` reads both parts (promise text, A8)
 - [ ] T007 Run `backlog.mg_4465.*`, `backlog.mg_4457.*`, `backlog.mg_4434.*` and the gui suite of the touched folder; record that MG-4457's slots are unchanged
 
 ## Dependencies
