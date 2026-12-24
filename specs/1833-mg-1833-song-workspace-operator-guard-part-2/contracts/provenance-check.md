@@ -6,7 +6,7 @@
 |-----------|------|--------|
 | all match | 0 | verdict pass |
 | any mismatch | 5 | verdict not_run, reason provenance_mismatch, every mismatch listed |
-| no wire log | 5 | not_run provenance_mismatch; model rules in `not_checked` |
+| no wire log | 5 | not_run provenance_mismatch; `wire_log` in `not_checked` (and the model rules, when no attempt records are given) |
 | no model source (no attempt records, no legacy wire log) | 5 | not_run; `model_requested`, `model_served`, `effort` in `not_checked` |
 | legacy paid-lane wire log only | 5 at best | `effort` in `not_checked` (the legacy log has no effort) |
 | attempt record without a wire line | 5 | mismatch `wire_missing` |

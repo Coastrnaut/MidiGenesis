@@ -3,11 +3,15 @@ cmake_minimum_required(VERSION 3.25)
 # fixtures; mock models, no real run, no paid or sealed record). `cmake -P` with -DEXE=<mg_evidence> -DSRC=<this folder>
 # -DWORK=<scratch dir>. Prints "provenance_check: OK" only when every check holds.
 #   fixtures/match/   a run that followed its plan and registration (attempts.jsonl, plan.json, registration.json,
-#                     wire.jsonl). Every other fixture folder holds only the files that differ from match/.
+#                     attempt-records.jsonl with the models and effort in each record's context, wire.jsonl with ids
+#                     only, as kit and studio wire logs are). Every other fixture folder holds only the files that differ
+#                     from match/. legacy*/ hold a legacy paid-lane wire log (dispatch `model`, result `response_model`).
 #   US1 / SC-001      match passes (exit 0) and every input file is byte-identical afterwards, no file added beside them.
 #   US2 / SC-002      each of the 9 drifts (argv, order, extra, missing, exit, model_requested, model_served, effort,
 #                     timeout in three variants) gives exit 5, not_run provenance_mismatch, naming only its own kind.
-#   SC-003            no wire log: exit 5, not_run, the three model rules in not_checked.
+#   SC-003            no wire log: exit 5, not_run, wire_log in not_checked; no model source: the three model rules in
+#                     not_checked; a legacy wire log: models compared, effort not checked; an attempt record without a
+#                     wire line: wire_missing.
 #   FR-005            a secret-like argument never appears in the report or the output (the key is put together here,
 #                     so no key shape is committed).
 #   FR-006            malformed inputs: exit 7 evidence.provenance.input and no report.
@@ -50,6 +54,9 @@ function(check name wire)
     set(args --attempts "${dir}/attempts.jsonl" --plan "${dir}/plan.json" --registration "${dir}/registration.json")
     if(wire)
         list(APPEND args --wire-log "${dir}/wire.jsonl")
+    endif()
+    if(EXISTS "${dir}/attempt-records.jsonl")
+        list(APPEND args --attempt-records "${dir}/attempt-records.jsonl")
     endif()
     set(report "${WORK}/${name}/report.json")
     execute_process(COMMAND "${EXE}" provenance-check ${args} --out "${report}" --json
@@ -111,14 +118,15 @@ if(match_HAS_REPORT)
     string(JSON wc GET "${match_REPORT}" counts wire_calls)
     string(JSON nm LENGTH "${match_REPORT}" mismatches)
     string(JSON nc LENGTH "${match_REPORT}" not_checked)
-    check_eq("${schema}|${verdict}|${rec}|${pl}|${wc}|${nm}|${nc}" "mg.evidence.provenance/1|pass|3|3|3|0|0"
+    string(JSON mc GET "${match_REPORT}" counts model_calls)
+    check_eq("${schema}|${verdict}|${rec}|${pl}|${wc}|${mc}|${nm}|${nc}" "mg.evidence.provenance/1|pass|3|3|3|3|0|0"
              "US1: verdict pass with the counts compared")
 else()
     check_true(FALSE "US1: the pass report is written to --out")
 endif()
 check_eq("${after}" "${before}" "SC-001: every input byte-identical afterwards and no file added beside them")
 list(LENGTH before nin)
-check_eq("${nin}" "4" "SC-001: the four inputs were hashed")
+check_eq("${nin}" "5" "SC-001: the five inputs were hashed")
 
 # ---- US2 / SC-002: each drift is named, and only it ----
 # name;kind;number of mismatches
@@ -220,14 +228,58 @@ err_code(nowire r)
 check_eq("${r}" "5|evidence.provenance.provenance_mismatch" "SC-003: no wire log gives exit 5")
 if(nowire_HAS_REPORT)
     string(JSON verdict GET "${nowire_REPORT}" verdict)
+    string(JSON ncn LENGTH "${nowire_REPORT}" not_checked)
     string(JSON nc0 GET "${nowire_REPORT}" not_checked 0)
-    string(JSON nc1 GET "${nowire_REPORT}" not_checked 1)
-    string(JSON nc2 GET "${nowire_REPORT}" not_checked 2)
     string(JSON nm LENGTH "${nowire_REPORT}" mismatches)
-    check_eq("${verdict}|${nc0};${nc1};${nc2}|${nm}" "not_run|model_requested;model_served;effort|0"
-             "SC-003: the model rules are marked not checked")
+    check_eq("${verdict}|${ncn}|${nc0}|${nm}" "not_run|1|wire_log|0" "SC-003: no wire log is marked not checked")
 else()
     check_true(FALSE "SC-003: the report is written")
+endif()
+# no model source at all: the kit wire log has no model or effort field, and no attempt records are given
+stage(nomodel "")
+file(REMOVE "${WORK}/nomodel/in/attempt-records.jsonl")
+check(nomodel ON)
+err_code(nomodel r)
+check_eq("${r}" "5|evidence.provenance.provenance_mismatch" "SC-003: no model source gives exit 5")
+if(nomodel_HAS_REPORT)
+    string(JSON nc0 GET "${nomodel_REPORT}" not_checked 0)
+    string(JSON nc1 GET "${nomodel_REPORT}" not_checked 1)
+    string(JSON nc2 GET "${nomodel_REPORT}" not_checked 2)
+    string(JSON nm LENGTH "${nomodel_REPORT}" mismatches)
+    check_eq("${nc0};${nc1};${nc2}|${nm}" "model_requested;model_served;effort|0" "SC-003: the model rules are marked not checked")
+endif()
+# a legacy paid-lane wire log: requested = dispatch model, served = result response_model, effort never checked
+foreach(case IN ITEMS "legacy;0" "legacy_served;1")
+    list(GET case 0 name)
+    list(GET case 1 nwant)
+    stage(${name} ${name})
+    file(REMOVE "${WORK}/${name}/in/attempt-records.jsonl")
+    check(${name} ON)
+    err_code(${name} r)
+    check_eq("${r}" "5|evidence.provenance.provenance_mismatch" "${name}: a legacy wire log is never a pass (no effort)")
+    if(${name}_HAS_REPORT)
+        string(JSON ncn LENGTH "${${name}_REPORT}" not_checked)
+        string(JSON nc0 GET "${${name}_REPORT}" not_checked 0)
+        string(JSON mc GET "${${name}_REPORT}" counts model_calls)
+        string(JSON nm LENGTH "${${name}_REPORT}" mismatches)
+        check_eq("${ncn}|${nc0}|${mc}|${nm}" "1|effort|2|${nwant}" "${name}: models compared, only effort not checked")
+    endif()
+endforeach()
+if(legacy_served_HAS_REPORT)
+    mismatch(legacy_served 0 m)
+    kinds_of(legacy_served k)
+    check_eq("${k}|${m}" "model_served|-|c2|mock-model-a-20261201|mock-model-b-20261201"
+             "US2-4: a legacy result line's response_model is the served model")
+endif()
+# an attempt record whose attempt has no wire line (a3 is joined by request_id, a2 by nothing)
+stage(wire_missing wire_missing)
+check(wire_missing ON)
+err_code(wire_missing r)
+check_eq("${r}" "5|evidence.provenance.provenance_mismatch" "wire_missing: exit 5")
+if(wire_missing_HAS_REPORT)
+    kinds_of(wire_missing k)
+    mismatch(wire_missing 0 m)
+    check_eq("${k}|${m}" "wire_missing|-|a2|a wire line of this attempt|none" "wire_missing: the attempt without a wire line is named")
 endif()
 
 # ---- FR-005: a secret-like argument is never printed ----
@@ -255,7 +307,8 @@ foreach(bad IN ITEMS
         "no_steps|plan.json|{\"note\": \"no steps\"}\n"
         "bad_exit_list|plan.json|{\"steps\": [{\"argv\": [\"midigenesis_cli\"], \"expected_exit\": []}]}\n"
         "text_timeout|registration.json|{\"model_requested\": \"m\", \"model_pinned\": \"m\", \"effort\": \"high\", \"timeout_s\": \"60\"}\n"
-        "wire_no_served|wire.jsonl|{\"attempt_id\": \"a1\", \"model_requested\": \"mock-model-a\", \"effort\": \"high\"}\n"
+        "records_no_served|attempt-records.jsonl|{\"attempt_id\": \"a1\", \"context\": {\"model_requested\": \"mock-model-a\", \"effort\": \"high\"}}\n"
+        "wire_no_id|wire.jsonl|{\"logged_at\": \"2026-12-22T10:00:00Z\"}\n"
         "no_plan|plan.json|")
     string(REPLACE "|" ";" parts "${bad}")
     list(GET parts 0 name)

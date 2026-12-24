@@ -1,14 +1,18 @@
 // MG-1833 (CAP-0328 part 2, specs/1833-mg-1833-song-workspace-operator-guard-part-2/contracts/provenance-check.md):
 // `mg_evidence provenance-check --attempts ATTEMPTS.jsonl --plan PLAN.json --registration REG.json
-// [--wire-log WIRE.jsonl] --out REPORT.json`. After a run, it compares
+// [--attempt-records RECORDS.jsonl] [--wire-log WIRE.jsonl] --out REPORT.json`. After a run, it compares
 //   1. the run's recorded calls (attempts.jsonl lines with "kind": "call") with the frozen plan's steps: the count, the
 //      order, every command line (built as the operator builds it: program, "studio", args; op_verbs.cpp planSteps) and
 //      each recorded exit against the step's expected exits;
 //   2. the timeout on each recorded command line (`--timeout N` or `--timeout=N`) with the registration's timeout_s;
 //      a line without a timeout, or with two different values, is a mismatch;
-//   3. each wire-log call's requested model, served model and effort with the registration (lines with `announce` are
-//      skipped, as the kit fidelity reader does).
-// Any mismatch, or no wire log, gives `not_run` / `provenance_mismatch` (report written, exit 5); otherwise `pass`
+//   3. each call's requested model, served models and effort with the registration. They come from the per-attempt
+//      records (`attempt_id` and `context` with model_requested, model_served as a list, effort: the names kit fidelity
+//      reads), each joined to a wire line of the same attempt_id or request_id (kit or studio wire log; `announce` lines
+//      skipped). A legacy paid-lane wire log (lines with `event`) gives the requested model as the dispatch line's `model`
+//      and the served model as the result line's `response_model`, joined by `id`; it has no effort. No wire log carries
+//      model or effort fields (research, 2026-12-23).
+// Any mismatch, no wire log, or a rule without a source (listed as not checked) gives `not_run` / `provenance_mismatch` (report written, exit 5); otherwise `pass`
 // (exit 0). A malformed or unreadable input is refused (exit 7, evidence.provenance.input) and no report is written.
 // Read-only: it reads its inputs, writes only --out, starts no program, opens no connection, reads no environment
 // variable or credential, and never prints a secret-like value (shown as "<secret-like value>").
@@ -24,6 +28,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <optional>
+#include <map>
 #include <set>
 #include <string>
 #include <utility>
@@ -54,8 +59,15 @@ struct Registration {
     std::string modelRequested, modelPinned, effort;
     std::int64_t timeoutS = 0;
 };
-struct WireCall {
-    std::string attemptId, modelRequested, modelServed, effort;
+struct ModelCall {  // one call's models and effort, from an attempt record or a legacy wire log
+    std::string id, modelRequested;
+    std::vector<std::string> modelServed;
+    std::optional<std::string> effort;  // absent in a legacy wire log
+};
+struct Wire {
+    std::set<std::string> ids;      // attempt_id / request_id of every kit or studio call line
+    std::vector<ModelCall> legacy;  // dispatch/result pairs of a legacy paid-lane wire log
+    std::size_t lines = 0;          // call lines (announce lines not counted)
 };
 
 // ---- reading (every defect is a typed refusal, before any comparison) ----
@@ -165,17 +177,70 @@ Registration readRegistration(const std::string& bytes) {
     return reg;
 }
 
-std::vector<WireCall> readWire(const std::string& bytes) {
-    std::vector<WireCall> calls;
+// Per-attempt records: every line names its attempt and holds the models and effort in its context.
+std::vector<ModelCall> readAttemptRecords(const std::string& bytes) {
+    std::vector<ModelCall> calls;
+    std::size_t i = 0;
+    for (const auto& r : jsonLines(bytes, "attempt records")) {
+        ++i;
+        const std::string where = "attempt record " + std::to_string(i);
+        ModelCall m;
+        m.id = text(r, "attempt_id", where);
+        const mg::Json& ctx = r["context"];
+        if (!ctx.isObject()) badInput(where + ": `context` must be an object");
+        m.modelRequested = text(ctx, "model_requested", where + " context");
+        if (!ctx["model_served"].isArray() || ctx["model_served"].asArray().empty())
+            badInput(where + ": context `model_served` must be a non-empty list");
+        for (const auto& s : ctx["model_served"].asArray()) {
+            if (!s.isString()) badInput(where + ": context `model_served` must hold text");
+            m.modelServed.push_back(s.asString());
+        }
+        m.effort = text(ctx, "effort", where + " context");
+        calls.push_back(std::move(m));
+    }
+    return calls;
+}
+
+std::string idText(const mg::Json& v, const std::string& where) {
+    if (v.isString()) return v.asString();
+    if (v.isInt()) return std::to_string(v.asInt());
+    badInput(where + ": `id` must be text or an integer");
+}
+
+// A kit or studio wire log (ids only; no model or effort field) or a legacy paid-lane wire log (event lines).
+Wire readWire(const std::string& bytes) {
+    Wire wire;
+    std::vector<std::string> order;
+    std::map<std::string, ModelCall> legacy;
     std::size_t i = 0;
     for (const auto& w : jsonLines(bytes, "wire log")) {
         ++i;
         if (w.contains("announce")) continue;  // key announcements, not calls (kit fidelity reader)
-        const std::string where = "wire log call " + std::to_string(i);
-        calls.push_back({text(w, "attempt_id", where), text(w, "model_requested", where), text(w, "model_served", where),
-                         text(w, "effort", where)});
+        const std::string where = "wire log line " + std::to_string(i);
+        if (w.contains("event")) {  // legacy paid-lane wire log (src/analysis/corpus.cpp)
+            const std::string ev = text(w, "event", where);
+            if (ev != "dispatch" && ev != "result") continue;  // other events carry no model
+            const std::string id = idText(w["id"], where);
+            if (!legacy.count(id)) order.push_back(id);
+            ModelCall& m = legacy[id];
+            m.id = id;
+            if (ev == "dispatch") m.modelRequested = text(w, "model", where);
+            else m.modelServed = {text(w, "response_model", where)};
+            ++wire.lines;
+            continue;
+        }
+        if (w["attempt_id"].isString()) wire.ids.insert(w["attempt_id"].asString());
+        else if (w["request_id"].isString()) wire.ids.insert(w["request_id"].asString());
+        else badInput(where + ": a call line needs `attempt_id` or `request_id`");
+        ++wire.lines;
     }
-    return calls;
+    for (const auto& id : order) {
+        const ModelCall& m = legacy[id];
+        if (m.modelRequested.empty() || m.modelServed.empty())
+            badInput("wire log call " + id + " needs a dispatch line with `model` and a result line with `response_model`");
+        wire.legacy.push_back(m);
+    }
+    return wire;
 }
 
 // ---- secret-like values are never shown ----
@@ -212,22 +277,24 @@ std::vector<std::string> timeoutsOf(const std::vector<std::string>& argv) {
 
 Outcome runCheck(const Args& a) {
     const auto attemptsPath = a.value("attempts"), planPath = a.value("plan"), regPath = a.value("registration"),
-               outPath = a.value("out"), wirePath = a.value("wire-log");
+               outPath = a.value("out"), wirePath = a.value("wire-log"), recordsPath = a.value("attempt-records");
     if (!attemptsPath || !planPath || !regPath || !outPath)
         throw EvidenceError(kExitUsage, "evidence.usage.argument",
                             "--attempts FILE, --plan FILE, --registration FILE and --out FILE are required");
     const fs::path outAbs = fs::absolute(pathFromUtf8(*outPath)).lexically_normal();
     if (auto r = refusedPath(outAbs, fs::absolute(pathFromUtf8(".")).lexically_normal(), "--out"))
         throw EvidenceError(kExitRefused, r->code, r->message);
-    for (const auto& in : {attemptsPath, planPath, regPath, wirePath})
+    for (const auto& in : {attemptsPath, planPath, regPath, wirePath, recordsPath})
         if (in && fs::absolute(pathFromUtf8(*in)).lexically_normal() == outAbs)
             badInput("--out names one of the inputs; the check never writes over a record");
 
     const std::vector<Call> calls = readCalls(readInput(*attemptsPath, "attempts"));
     const std::vector<Step> steps = readPlan(readInput(*planPath, "plan"));
     const Registration reg = readRegistration(readInput(*regPath, "registration"));
-    std::optional<std::vector<WireCall>> wire;
+    std::optional<Wire> wire;
     if (wirePath) wire = readWire(readInput(*wirePath, "wire-log"));
+    std::optional<std::vector<ModelCall>> records;
+    if (recordsPath) records = readAttemptRecords(readInput(*recordsPath, "attempt-records"));
 
     mg::JsonArray mismatches;
     auto add = [&](const std::string& kind, const char* key, mg::Json at, const std::string& expected,
@@ -295,18 +362,32 @@ Outcome runCheck(const Args& a) {
         } else if (*distinct.begin() != wantTimeout) add("timeout", "step", step, wantTimeout, shown(*distinct.begin()));
     }
 
-    // 3. every wire-log call's models and effort against the registration; no wire log (or no call in it) is never a pass
+    // 3. every call's models and effort against the registration. Sources: the attempt records (joined to the wire
+    // log), else a legacy wire log's dispatch/result lines (no effort). A rule without a source is never a pass.
     mg::JsonArray notChecked;
-    if (!wire || wire->empty()) {
+    const bool fromRecords = records && !records->empty();
+    const std::vector<ModelCall>* modelCalls = nullptr;
+    if (fromRecords) modelCalls = &*records;
+    else if (wire && !wire->legacy.empty()) modelCalls = &wire->legacy;
+    if (!wire || wire->lines == 0) notChecked.emplace_back("wire_log");
+    if (!modelCalls) {
         for (const char* rule : {"model_requested", "model_served", "effort"}) notChecked.emplace_back(rule);
     } else {
-        for (const auto& w : *wire) {
-            const mg::Json call(shown(w.attemptId));
-            if (w.modelRequested != reg.modelRequested)
-                add("model_requested", "call", call, shown(reg.modelRequested), shown(w.modelRequested));
-            if (w.modelServed != reg.modelPinned) add("model_served", "call", call, shown(reg.modelPinned), shown(w.modelServed));
-            if (w.effort != reg.effort) add("effort", "call", call, shown(reg.effort), shown(w.effort));
+        bool effortSeen = false;
+        for (const auto& m : *modelCalls) {
+            const mg::Json call(shown(m.id));
+            if (m.modelRequested != reg.modelRequested)
+                add("model_requested", "call", call, shown(reg.modelRequested), shown(m.modelRequested));
+            for (const auto& served : m.modelServed)
+                if (served != reg.modelPinned) add("model_served", "call", call, shown(reg.modelPinned), shown(served));
+            if (m.effort) {
+                effortSeen = true;
+                if (*m.effort != reg.effort) add("effort", "call", call, shown(reg.effort), shown(*m.effort));
+            }
+            if (fromRecords && wire && wire->lines > 0 && !wire->ids.count(m.id))
+                add("wire_missing", "call", call, "a wire line of this attempt", "none");
         }
+        if (!effortSeen) notChecked.emplace_back("effort");
     }
 
     const bool pass = mismatches.empty() && notChecked.empty();
@@ -314,7 +395,8 @@ Outcome runCheck(const Args& a) {
     mg::Json counts = mg::Json::object();
     counts["recorded"] = static_cast<std::int64_t>(calls.size());
     counts["planned"] = static_cast<std::int64_t>(steps.size());
-    counts["wire_calls"] = wire ? mg::Json(static_cast<std::int64_t>(wire->size())) : mg::Json();
+    counts["wire_calls"] = wire ? mg::Json(static_cast<std::int64_t>(wire->lines)) : mg::Json();
+    counts["model_calls"] = static_cast<std::int64_t>(modelCalls ? modelCalls->size() : 0);
     mg::Json report = mg::Json::object();
     report["schema"] = kReportSchema;
     report["verdict"] = pass ? "pass" : "not_run";
@@ -334,7 +416,7 @@ Outcome runCheck(const Args& a) {
     result["report_sha256"] = sha256(doc);
     Outcome o = Outcome::ok(result);
     o.text = "provenance-check: pass recorded=" + std::to_string(calls.size()) + " planned=" + std::to_string(steps.size()) +
-             " wire_calls=" + std::to_string(wire->size()) + "\n";
+             " wire_calls=" + std::to_string(wire->lines) + "\n";
     return o;
 }
 
@@ -346,8 +428,9 @@ Command provenanceCheckCommand() {
     c.summary = "MG-1833: after a run, compare its calls with the frozen plan and its models, effort and timeout with the "
                 "registration; any mismatch marks it not_run provenance_mismatch (read-only)";
     c.schema = kReportSchema;
-    c.usage = "--attempts ATTEMPTS.jsonl --plan PLAN.json --registration REG.json [--wire-log WIRE.jsonl] --out REPORT.json [--json]";
-    c.valueOptions = {"attempts", "plan", "registration", "wire-log", "out"};
+    c.usage = "--attempts ATTEMPTS.jsonl --plan PLAN.json --registration REG.json [--attempt-records RECORDS.jsonl] "
+              "[--wire-log WIRE.jsonl] --out REPORT.json [--json]";
+    c.valueOptions = {"attempts", "plan", "registration", "attempt-records", "wire-log", "out"};
     c.run = runCheck;
     return c;
 }
