@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [ ] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-003 against the clarification, and the AI definition left out an approved server on another computer of the network (providersettings.cpp:376-381); both repaired (lead 2026-12-23); open for a second look
+- [ ] Requirements are testable and unambiguous -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-003 against the clarification, and the AI definition left out an approved server on another computer of the network (providersettings.cpp:376-381); both repaired (lead 2026-12-23); open for a second look -> spec.md:34 now gives both cases of New song with AI (lead 2026-12-23); the new-song case beside a marked song has no test yet (tests/gui/test_private_routes.cpp has r3_create only for the inside case): open, given to a263 by the lead
 - [ ] Success criteria are measurable
 - [ ] Success criteria are technology-agnostic (no implementation details)
 - [ ] All acceptance scenarios are defined

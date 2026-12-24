@@ -32,7 +32,9 @@ it.
 
 ### Session 2026-12-23
 
-- Q: Does "New song with AI", "Compose with AI" or *Generate > Compose* work while the open song has a mark? → A: Not in stage 1. The brief is stored in the open song, so the request belongs to it.
+- Q: Does "New song with AI", "Compose with AI" or *Generate > Compose* work while the open song has a mark? → A: Two cases. Started from inside the marked song, whose brief would be stored there: refused in stage 1 (tests
+  `private.route.r3_create`, `r4_compose`, `r5_generate`). The window for a NEW song, with a marked song merely open: not refused, and it sends
+  only what is typed there (no test yet).
 - Q: Does a mark stop a request that already runs? → A: No. The next request, the next retry and the next repair are refused. Claude Code can continue by itself inside a request that has started.
 - Q: May a person take over a candidate that changes a marked part? → A: Not when it comes from an AI, a role or an assistant; it is refused like the answer itself.
 
