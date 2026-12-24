@@ -31,7 +31,7 @@ No own build: the tests run from the combined drop (lead).
 ## Phase 6: Polish
 
 - [X] T010 Name the records to regenerate for the lead (CLI reference and catalog for `studio lyric fit`, test audit, census) in the report; no generated file is edited by hand (done: the records were named to the lead and regenerated on integ/round3-small with the tools, none by hand: 97fb867985 (tool catalog, action audit, command catalog, interface index), bb0fd60deb (panel reference), 0a8663d970 (keyboard list), ea12ed004e (CLI parity script))
-- [ ] T011 Run the regex of converge.md and the studio and midi suites from the combined drop and plant the four faults of quickstart.md once each
+- [X] T011 Run the regex of converge.md and the studio and midi suites from the combined drop and plant the four faults of quickstart.md once each (2026-12-24, slot-6 build instead of a drop: core.mg4123.fit, core.mg4123.cli, test_mg4123_lyric_fit_dialog, core.mgl_compile_guard, core.r6_studio_plan_apply passed, group-logs/g5/t2.log; the four step-2 faults, planted-4123-step2-*.patch, each turned a test red, spec-handover/MG-4123-plants-run-2026-12-24/)
 
 ## Dependencies
 
