@@ -49,3 +49,7 @@ T005 (core check file) and T006 (command-line test file) can be written at the s
 ## Implementation strategy
 
 MVP: US1 (T002 to T006). US2 guards the recorded values; both are P1 and land together.
+
+## Phase 6: Convergence
+
+- [ ] T013 Replace T001's "before any change" baseline, which can no longer be taken (the change is on main since 336579c95f), by running the T001 regex on the commit before the MG-4191 merge (parent of 7eab5254b2's merge) in a gate worktree, so that T012 can compare, per plan: reader table (partial)
