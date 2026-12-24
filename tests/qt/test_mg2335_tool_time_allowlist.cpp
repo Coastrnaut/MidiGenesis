@@ -198,7 +198,7 @@ private slots:
         const auto d = judged("http://127.0.0.1:9/v1/chat/completions", localOnly(), sourceOf(live));
         QCOMPARE(d.decision.code, QString("net.offline"));
         QVERIFY(d.decision.toolTime);
-        QVERIFY(d.decision.reason.endsWith(kSuffix));
+        QVERIFY(d.decision.reason.endsWith(QStringLiteral(" (%1)").arg(networkModeLostText())));  // MG-4379
         QCOMPARE(live->calls, 1);
     }
 
