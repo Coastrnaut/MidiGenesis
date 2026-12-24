@@ -113,3 +113,18 @@ target_link_libraries(tempo_key_lock_warning_check PRIVATE mg_core)
 mg_apply_flags(tempo_key_lock_warning_check)
 add_test(NAME core.tempo_key_lock_warning COMMAND mg_core_tests tempo_key_lock_warning_check)
 set_tests_properties(core.tempo_key_lock_warning PROPERTIES PASS_REGULAR_EXPRESSION "tempo_key_lock_warning_check: OK")
+
+# MG-3022: report of a scoped edit (intended and actual changed notes; prior score kept on refusal; planted false reports
+# rejected by the oracle). Qt-free, in-memory; the report is returned and never stored.
+mg_test_program(mg_core_tests scoped_edit_report_check core_standalone/scoped_edit_report_check.cpp)
+target_link_libraries(scoped_edit_report_check PRIVATE mg_core)
+mg_apply_flags(scoped_edit_report_check)
+add_test(NAME backlog.mg_3022.ac01_intended_and_actual COMMAND mg_core_tests scoped_edit_report_check committed)
+set_tests_properties(backlog.mg_3022.ac01_intended_and_actual PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "scoped_edit_report_check: OK committed")
+add_test(NAME backlog.mg_3022.ac01_prior_score_kept_on_refusal COMMAND mg_core_tests scoped_edit_report_check refused)
+set_tests_properties(backlog.mg_3022.ac01_prior_score_kept_on_refusal PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "scoped_edit_report_check: OK refused")
+add_test(NAME backlog.mg_3022.ac01_planted_report_rejected COMMAND mg_core_tests scoped_edit_report_check planted)
+set_tests_properties(backlog.mg_3022.ac01_planted_report_rejected PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "scoped_edit_report_check: OK planted")
