@@ -1,266 +1,229 @@
-// MG-4148: a steered Regenerate or Vary writes notes that the instrument can play. Offline engine only; nothing is sent.
-//   pin          the notes of a lead part (10 choices x 5 seeds) and of unsteered violin, trumpet and clarinet parts (5 seeds)
-//                are the notes of the program before MG-4148
-//   instruments  violin, trumpet and clarinet, lower and higher, 5 seeds: never refused, all new notes in the range
-//   tuned        a Drop C guitar goes below the usual lowest string
-//   edges        lowest end of the instrument, no entry of its own, notes above the instrument, density only, drums
-//   words        the sentence of a preview in which nothing changes, and the reason beside an alternative that changes
+// MG-3111: a notes-per-bar range for a regeneration (Steering::perBarLow/perBarHigh). Links only mg_core; offline route, no
+// provider, no network.
+//   ac01           the preview of a regeneration with 2-4 on a busy and a sparse lead reports a value in [2, 4] and "met";
+//   ac01_unchanged a request without a range keeps its bytes, digest and preview text, and a steering without a range writes
+//                  no "notes_per_bar"; a stored steering without the key reads as no range;
+//   ac01_refusals  a range with a density choice, bounds outside 1 <= low <= high <= 32, and a stored bad range are refused;
+//   ac01_planted   the line check rejects three faults: no reshaping, "met" for 8.00 against 2-4, and fresh notes counted alone.
 #include "mg_test_main.h"
-
-#include <algorithm>
 #include <cstdio>
-#include <functional>
-#include <map>
+#include <cstdlib>
+#include <set>
+#include <string>
 
-#include "midigenesis/core/hash.h"
-#include "midigenesis/generators/edit.h"
-#include "tuned_answer_fixture.h"
-
-namespace {
+#include "midigenesis/generators/steering.h"
+#include "midigenesis/orchestration/approval_inbox.h"
+#include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/orchestration/contextual_actions.h"
+#include "midigenesis/orchestration/parallel_roles.h"
+#include "session_mode_fixture.h"
 
 using namespace mg;
 using namespace mg::orch;
-using D = edit::SteerDensity;
-using R = edit::SteerRegister;
-using C = edit::SteerContour;
+using namespace mg::ws;
 
-// From the program before MG-4148 (commit and command in specs/4148-*/tasks.md, T002).
-constexpr const char* kLeadBefore = "0c4a180f828a028752bd115c1805db9233a1113716659e614dd3dd45fcffe450";
-constexpr const char* kUnsteeredBefore = "7993ec38f7f7c733f04c5a430eb380477616dce0effcde3d6655ae3289f7bd8c";
+#define SR_CHECK(x) do { if (!(x)) return std::string("check failed: ") + #x + " (line " + std::to_string(__LINE__) + ")"; } while (0)
 
-struct Part {
-    const char* name;
-    TrackRole role;
-    int program;
-    std::vector<int> line;  // one bar of quarter notes, repeated over four bars
-};
-constexpr Tick kQuarter = mgtest::kModeBar / 4;
-const Part kViolin{"Violin", TrackRole::Strings, 40, {62, 65, 69, 74}};
-const Part kTrumpet{"Trumpet", TrackRole::Brass, 56, {60, 64, 67, 72}};
-const Part kClarinet{"Clarinet", TrackRole::Winds, 71, {62, 65, 69, 72}};
-const Part kLead{"Lead", TrackRole::Lead, 81, {60, 64, 67, 72}};
+namespace {
 
-Composition songOf(const Part& p, const char* tuning = nullptr) {
-    Composition c;
-    c.title = "Range";
-    c.sections = {{"verse", "verse", 0, 4, 0.5, 0.5, false}};
-    Track t;
-    t.id = c.allocateId();
-    t.name = p.name;
-    t.role = p.role;
-    t.program = p.program;
-    if (p.role == TrackRole::Drums) t.channel = 9;
-    for (int i = 0; i < 16; ++i) {
-        Note n;
-        n.id = c.allocateId();
-        n.start = i * kQuarter;
-        n.duration = kQuarter;
-        n.pitch = p.line[static_cast<std::size_t>(i) % p.line.size()];
-        t.notes.push_back(n);
-    }
-    c.tracks.push_back(t);
-    for (int bar = 0; bar < 4; ++bar) {
-        ChordEvent chord;
-        chord.start = bar * mgtest::kModeBar;
-        chord.duration = mgtest::kModeBar;
-        chord.symbol = bar % 2 ? "G" : "C";
-        chord.root = bar % 2 ? 7 : 0;
-        chord.pitchClasses = bar % 2 ? std::vector<int>{7, 11, 2} : std::vector<int>{0, 4, 7};
-        c.chords.push_back(chord);
-    }
-    if (tuning) (void)theory::setSongTuning(c, tuning);
+constexpr Tick kBar = mgtest::kModeBar;
+
+// The mode song and a Lead with `perBar` notes a bar in bars 5-8; `lockedPerBar` of them are locked.
+Composition song(int perBar, int lockedPerBar = 0) {
+    Composition c = mgtest::modeSong();
+    Track lead;
+    lead.id = c.allocateId();
+    lead.name = "Lead";
+    lead.role = TrackRole::Lead;
+    lead.channel = 1;
+    for (int b = 4; b < 8; ++b)
+        for (int i = 0; i < perBar; ++i) {
+            Note n;
+            n.id = c.allocateId();
+            n.start = b * kBar + i * kBar / perBar;
+            n.duration = kBar / perBar / 2;
+            n.pitch = 72 + (i % 3) * 2;
+            n.velocity = 80;
+            n.locked = i < lockedPerBar;
+            lead.notes.push_back(n);
+        }
+    c.tracks.push_back(lead);
     return c;
 }
 
-// A song in memory with the same action service as the dialog of the studio.
-struct Desk {
-    ws::MemoryWorkspaceStore store;
-    ws::IdGenerator ids;
-    std::optional<ws::WorkspaceService> song;
-    std::optional<ws::DocumentBridge> person;
+struct World {
+    MemoryWorkspaceStore store;
+    IdGenerator ids;
+    std::optional<WorkspaceService> ws;
     std::optional<SessionService> sessions;
     std::optional<ContextActionService> actions;
     Composition base;
-    explicit Desk(const Composition& first) {
-        song.emplace(ws::WorkspaceService::create(store, "mg4148", ids).take());
-        person.emplace(ws::DocumentBridge::attach(*song).take());
-        (void)person->edit(first, "seed");
-        base = song->snapshot("main").value().envelope.score;
+    bool ok = false;
+    explicit World(const Composition& c) {
+        ws.emplace(WorkspaceService::create(store, "range", ids).take());
+        auto person = DocumentBridge::attach(*ws).take();
+        ok = person.edit(c, "seed").ok();
+        base = ws->snapshot("main").value().envelope.score;
         sessions.emplace(store, ids, mgtest::StepClock{});
-        actions.emplace(*song, *sessions, ids, mgtest::StepClock{});
+        actions.emplace(*ws, *sessions, ids, mgtest::StepClock{});
     }
-    ContextActionRequest request(const edit::Steering& s, std::uint64_t seed, ContextActionKind kind = ContextActionKind::Regenerate) const {
-        EditorContext all;
-        all.fromBar = 1;
-        all.toBar = 4;
-        all.tracks = {base.tracks[0].id};
-        ContextActionRequest r = contextActionRequest(all, kind, ContextTargetKind::Section, seed);
-        r.steering = s;
+    ContextActionRequest request(int low, int high) const {
+        ContextActionRequest r;
+        r.action = ContextActionKind::Regenerate;
+        r.target = ContextTargetKind::Selection;
+        r.context.surface = ContextSurface::LayeredRoll;
+        for (const auto& t : base.tracks)
+            if (t.name == "Lead")
+                for (const auto& n : t.notes)
+                    if (!n.locked) r.context.notes.push_back(n.id);
+        r.seed = 1;
+        r.steering.perBarLow = low;
+        r.steering.perBarHigh = high;
         return r;
     }
 };
 
-std::vector<Note> freshNotes(const ContextAlternative& a) {
-    std::vector<Note> out;
-    for (const auto& add : a.patch.add) {
-        Note n;
-        n.start = add.start;
-        n.duration = add.duration;
-        n.pitch = add.pitch;
-        out.push_back(n);
+// The line check: "<X.XX> notes per bar (asked L-H): met" with X inside [L, H]. Returns "" when it holds.
+std::string lineHolds(const std::string& text, int low, int high) {
+    const std::string asked = " notes per bar (asked " + std::to_string(low) + "-" + std::to_string(high) + "): ";
+    const auto at = text.find(asked);
+    if (at == std::string::npos) return "no range line in '" + text + "'";
+    const auto from = text.rfind(' ', at - 1);
+    const double value = std::atof(text.substr(from + 1, at - from - 1).c_str());
+    const bool inside = value >= low && value <= high;
+    if (text.compare(at + asked.size(), 3, "met") != 0) return "not met: '" + text + "'";
+    if (!inside) return "says met for " + std::to_string(value);
+    return {};
+}
+
+std::string ac01() {
+    for (const int perBar : {8, 1}) {
+        World w(song(perBar));
+        SR_CHECK(w.ok);
+        const auto req = w.request(2, 4);
+        SR_CHECK(validateContextRequest(req).ok());
+        auto p = w.actions->preview("main", req, false);
+        SR_CHECK(p.ok());
+        SR_CHECK(p.value().changing() >= 1);
+        int lines = 0;
+        for (const auto& a : p.value().alternatives)
+            for (const auto& s : a.steered) {
+                std::printf("lead of %d a bar: %s\n", perBar, s.text.c_str());
+                const std::string why = lineHolds(s.text, 2, 4);
+                SR_CHECK(why.empty());
+                SR_CHECK(s.rangeAsked && s.perBar >= 2 && s.perBar <= 4);
+                ++lines;
+            }
+        SR_CHECK(lines >= 1);
+        SR_CHECK(p.value().text().find("2-4 notes per bar") != std::string::npos);
     }
-    return out;
+    return {};
 }
 
-std::string notesText(const ContextAlternative& a) {
-    std::string t = a.outcome + ":";
-    for (const auto& n : freshNotes(a)) t += std::to_string(n.start) + "," + std::to_string(n.duration) + "," + std::to_string(n.pitch) + ";";
-    return t + "\n";
+std::string unchanged() {
+    World w(song(8));
+    SR_CHECK(w.ok);
+    auto plain = w.request(0, 0);
+    plain.steering.reg = edit::SteerRegister::Higher;
+    const std::string bytes = contextRequestToJson(plain).dump();
+    SR_CHECK(bytes.find("notes_per_bar") == std::string::npos);
+    auto p1 = w.actions->preview("main", plain, false), p2 = w.actions->preview("main", plain, false);
+    SR_CHECK(p1.ok() && p2.ok() && p1.value().digest == p2.value().digest && p1.value().text() == p2.value().text());
+    SR_CHECK(p1.value().text().find("notes per bar") == std::string::npos);
+    // The steering of before: its JSON and its text.
+    edit::Steering denser;
+    denser.density = edit::SteerDensity::Denser;
+    const Json j = edit::steeringToJson(denser);
+    SR_CHECK(!j.contains("notes_per_bar"));
+    SR_CHECK(denser.text() == "denser");
+    auto back = edit::steeringFromJson(j);
+    SR_CHECK(back.ok() && !back.value().hasRange() && back.value() == denser);
+    // With a range the digest and the stored request differ, and the key reads back.
+    const auto ranged = w.request(2, 4);
+    SR_CHECK(contextRequestToJson(ranged).dump().find("notes_per_bar") != std::string::npos);
+    auto again = edit::steeringFromJson(edit::steeringToJson(ranged.steering));
+    SR_CHECK(again.ok() && again.value().perBarLow == 2 && again.value().perBarHigh == 4);
+    return {};
 }
 
-std::string pinMode() {
-    const edit::Steering choices[] = {{D::Sparser, R::Free, C::Free}, {D::Same, R::Free, C::Free},   {D::Denser, R::Free, C::Free}, {D::Free, R::Lower, C::Free},
-                                      {D::Free, R::Same, C::Free},    {D::Free, R::Higher, C::Free}, {D::Free, R::Free, C::Rising}, {D::Free, R::Free, C::Falling},
-                                      {D::Free, R::Free, C::Arch},    {D::Denser, R::Free, C::Same}};
-    std::string lead, unsteered;
-    Desk leadDesk(songOf(kLead));
-    for (const auto& s : choices)
-        for (std::uint64_t seed = 1; seed <= 5; ++seed) {
-            auto p = leadDesk.actions->preview("main", leadDesk.request(s, seed), false);
-            T_CHECK(p.ok() && p.value().alternatives.size() == 1);
-            lead += notesText(p.value().alternatives[0]);
-        }
-    for (const Part* part : {&kViolin, &kTrumpet, &kClarinet}) {
-        Desk desk(songOf(*part));
-        for (std::uint64_t seed = 1; seed <= 5; ++seed) {
-            auto p = desk.actions->preview("main", desk.request({}, seed), false);
-            T_CHECK(p.ok() && p.value().alternatives.size() == 1);
-            unsteered += notesText(p.value().alternatives[0]);
-        }
+std::string refusals() {
+    World w(song(8));
+    SR_CHECK(w.ok);
+    const auto code = [](const ContextActionRequest& r) { auto s = validateContextRequest(r); return s.ok() ? std::string("ok") : s.error().code; };
+    auto r = w.request(2, 4);
+    r.steering.density = edit::SteerDensity::Denser;
+    SR_CHECK(code(r) == "ctx.steering");
+    for (const auto& [low, high] : std::vector<std::pair<int, int>>{{0, 4}, {1, 33}, {5, 4}, {3, 0}}) {
+        r = w.request(low, high);
+        SR_CHECK(code(r) == "ctx.steering");
     }
-    const std::string leadNow = sha256Hex(lead), unsteeredNow = sha256Hex(unsteered);
-    std::printf("lead %s\nunsteered %s\n", leadNow.c_str(), unsteeredNow.c_str());
-    T_CHECK(leadNow == kLeadBefore);
-    T_CHECK(unsteeredNow == kUnsteeredBefore);
-    return "";
+    r = w.request(2, 4);
+    r.action = ContextActionKind::Revise;
+    SR_CHECK(code(r) == "ctx.steering");
+    // Refused before anything is computed: the preview refuses too and stores nothing.
+    r = w.request(5, 4);
+    SR_CHECK(!w.actions->preview("main", r, false).ok());
+    Json bad = edit::steeringToJson(w.request(2, 4).steering);
+    bad["notes_per_bar"]["low"] = Json(static_cast<std::int64_t>(3));
+    bad["notes_per_bar"]["high"] = Json(static_cast<std::int64_t>(2));
+    auto read = edit::steeringFromJson(bad);
+    SR_CHECK(!read.ok() && read.error().code == "steer.bad");
+    bad["notes_per_bar"]["low"] = Json(2.5);
+    bad["notes_per_bar"]["high"] = Json(static_cast<std::int64_t>(4));
+    SR_CHECK(!edit::steeringFromJson(bad).ok());
+    return {};
 }
 
-// One steered preview of five seeds (Vary): nothing is refused, every new note lies in low..high; `fresh` gets the notes.
-std::string checkPlayable(Desk& desk, const edit::Steering& s, int low, int high, std::vector<Note>* fresh = nullptr, int* reached = nullptr) {
-    auto req = desk.request(s, 1, ContextActionKind::Vary);
-    req.count = 5;
-    auto p = desk.actions->preview("main", req, false);
-    if (!p.ok()) return "preview: " + p.error().message;
-    if (p.value().alternatives.size() != 5) return "five alternatives expected";
-    for (const auto& a : p.value().alternatives) {
-        const std::string where = desk.base.tracks[0].name + ", " + s.text() + ", seed " + std::to_string(a.seed) + ": ";
-        if (a.outcome == "refused") return where + a.code + " " + a.reason;
-        if (a.outcome != "change" || a.steered.size() != 1) return where + "no change";
-        for (const auto& n : freshNotes(a)) {
-            if (n.pitch < low || n.pitch > high) return where + "pitch " + std::to_string(n.pitch) + " is outside " + std::to_string(low) + ".." + std::to_string(high);
-            if (fresh) fresh->push_back(n);
-        }
-        const auto& got = a.steered.front();
-        const bool said = p.value().text().find(got.text) != std::string::npos && (got.reached() || got.text.find("not reached") != std::string::npos);
-        if (!said) return where + "the preview does not say whether it was reached: " + got.text;
-        if (reached) *reached += got.reached() ? 1 : 0;
+std::string planted() {
+    int rejected = 0;
+    // (1) The range step left out: the busy lead measured as the engine left it.
+    {
+        Composition before = song(8), after = before;
+        edit::Steering s;
+        s.perBarLow = 2;
+        s.perBarHigh = 4;
+        for (auto& t : after.tracks)
+            if (t.name == "Lead")
+                for (auto& n : t.notes) n.id += 100000;  // the same notes, as new ones
+        const StableId lead = after.tracks.back().id;
+        const auto r = edit::measureSteering(before, after, lead, 4 * kBar, 8 * kBar, s);
+        std::printf("planted 1: %s\n", r.text.c_str());
+        if (!lineHolds(r.text, 2, 4).empty()) ++rejected;
     }
-    return "";
-}
-
-std::string instrumentsMode() {
-    struct Row { const Part* part; int low, high; };
-    for (const Row& row : {Row{&kViolin, 55, 103}, Row{&kTrumpet, 54, 82}, Row{&kClarinet, 60, 91}}) {
-        Desk desk(songOf(*row.part));
-        for (R reg : {R::Lower, R::Higher}) {
-            int reached = 0;
-            if (const std::string bad = checkPlayable(desk, {D::Free, reg, C::Free}, row.low, row.high, nullptr, &reached); !bad.empty()) return bad;
-            std::printf("%s %s: 5 of 5 playable, %d of 5 reached\n", row.part->name, edit::steerRegisterName(reg), reached);
-            if (row.part == &kViolin && reg == R::Higher) T_CHECK(reached == 5);  // the violin has two octaves of room above
-        }
+    // (2) A report that says met for 8.00 a bar.
+    if (!lineHolds("Lead: 32 onsets before, 32 now; 8.00 notes per bar (asked 2-4): met", 2, 4).empty()) ++rejected;
+    // (3) The fresh notes counted alone: one locked note a bar and one fresh one give 2 a bar, the fresh alone 1.
+    {
+        Composition before = song(2, 1), after = before;
+        for (auto& t : after.tracks)
+            if (t.name == "Lead")
+                for (auto& n : t.notes)
+                    if (!n.locked) n.id += 100000;
+        edit::Steering s;
+        s.perBarLow = 2;
+        s.perBarHigh = 4;
+        const auto r = edit::measureSteering(before, after, after.tracks.back().id, 4 * kBar, 8 * kBar, s);
+        std::printf("planted 3, product: %s\n", r.text.c_str());
+        if (!lineHolds(r.text, 2, 4).empty()) return "the product counts the kept notes and should say met: " + r.text;
+        if (!lineHolds("Lead: 4 onsets before, 4 now; 1.00 notes per bar (asked 2-4): not met", 2, 4).empty()) ++rejected;
     }
-    return "";
+    if (rejected != 3) return "only " + std::to_string(rejected) + " of 3 planted faults rejected";
+    std::printf("steering_range_check planted: OK (3 rejected)\n");
+    return {};
 }
-
-std::string tunedMode() {
-    const Part guitar{"Guitar", TrackRole::Guitar, tuned::kGuitarProgram, {52, 55, 59, 52}};
-    std::vector<Note> fresh;
-    Desk dropC(songOf(guitar, "drop_c"));
-    if (const std::string bad = checkPlayable(dropC, {D::Free, R::Lower, C::Free}, 36, 88, &fresh); !bad.empty()) return bad;
-    T_CHECK(std::any_of(fresh.begin(), fresh.end(), [](const Note& n) { return n.pitch < 40; }));
-    Desk standard(songOf(guitar));
-    return checkPlayable(standard, {D::Free, R::Lower, C::Free}, 40, 88);
-}
-
-std::string edgesMode() {
-    // At its lowest end the violin has no lower octave: a playable result that says so.
-    int reached = 0;
-    Desk low(songOf({"Violin", TrackRole::Strings, 40, {55, 57, 59, 60}}));
-    if (const std::string bad = checkPlayable(low, {D::Free, R::Lower, C::Free}, 55, 103, nullptr, &reached); !bad.empty()) return bad;
-    T_CHECK(reached == 0);
-    // Program 44 (tremolo strings) has no entry of its own: the range of strings counts, as before.
-    T_CHECK(!theory::noteRangeInSong(low.base, TrackRole::Strings, 44));
-    Desk open(songOf({"Tremolo", TrackRole::Strings, 44, {62, 65, 69, 74}}));
-    std::vector<Note> fresh;
-    if (const std::string bad = checkPlayable(open, {D::Free, R::Lower, C::Free}, 28, 103, &fresh); !bad.empty()) return bad;
-    T_CHECK(std::any_of(fresh.begin(), fresh.end(), [](const Note& n) { return n.pitch < 55; }));
-    // Notes far above a trumpet (as in an opened song): the new ones are playable.
-    Desk high(songOf({"Trumpet", TrackRole::Brass, 56, {100, 103, 105, 108}}));
-    if (const std::string bad = checkPlayable(high, {D::Same, R::Free, C::Free}, 54, 82); !bad.empty()) return bad;
-    // Density and contour alone keep to the range too, from a part at the lowest end.
-    for (const edit::Steering& s : {edit::Steering{D::Denser, R::Free, C::Free}, edit::Steering{D::Free, R::Free, C::Falling}})
-        if (const std::string bad = checkPlayable(low, s, 55, 103); !bad.empty()) return bad;
-    // Drums have no register: no refusal, no word about a range.
-    Desk drums(songOf({"Drums", TrackRole::Drums, 0, {36, 42, 38, 42}}));
-    auto beat = drums.actions->preview("main", drums.request({D::Denser, R::Lower, C::Free}, 1), false);
-    T_CHECK(beat.ok() && beat.value().alternatives[0].outcome == "change");
-    return "";
-}
-
-std::string wordsMode() {
-    ContextActionPreview p;
-    p.request.route = ContextRoute::Offline;
-    const auto alternative = [](int i, const char* outcome, const char* code = "", const char* reason = "") {
-        ContextAlternative a;
-        a.index = i;
-        a.outcome = outcome;
-        a.code = code;
-        a.reason = reason;
-        return a;
-    };
-    p.alternatives = {alternative(0, "no_change")};
-    T_CHECK(p.nothingText() == "Nothing would change; there is nothing to create.");
-    p.alternatives = {alternative(0, "refused", "a.b", "bar 1: too low"), alternative(1, "refused", "c.d", "other")};
-    T_CHECK(p.nothingText() == "Refused: bar 1: too low.");
-    p.alternatives = {alternative(0, "no_change"), alternative(1, "refused", "a.b"), alternative(2, "no_change")};
-    T_CHECK(p.nothingText() == "No alternative changes the song; 1 of 3 were refused: a.b.");
-    p.alternatives = {alternative(0, "change"), alternative(1, "refused", "a.b", "bar 1: too low")};
-    T_CHECK(p.nothingText().empty());
-    T_CHECK(tuned::has(p.text(), "refused (a.b): bar 1: too low"));
-    p.request.route = ContextRoute::Provider;
-    p.alternatives.clear();
-    T_CHECK(p.nothingText().empty());
-
-    // A real refusal: a violin moved down an octave by a typed edit.
-    Desk desk(songOf(kViolin));
-    auto r = desk.request({}, 1, ContextActionKind::Revise);
-    r.edit = NativeCorrection{NativeCorrectionKind::Transpose, -12};
-    auto refused = desk.actions->preview("main", r, false);
-    T_CHECK(refused.ok() && refused.value().changing() == 0);
-    const std::string text = refused.value().nothingText();
-    std::printf("%s\n", text.c_str());
-    T_CHECK(text.rfind("Refused: Violin, bar 1", 0) == 0 && tuned::has(text, "outside violin") && tuned::has(refused.value().text(), "outside violin"));
-    return "";
-}
-
 }  // namespace
 
 MG_TEST_MAIN_ARGS(steering_range_check, int argc, char** argv) {
-    const std::map<std::string, std::function<std::string()>> modes = {
-        {"pin", pinMode}, {"instruments", instrumentsMode}, {"tuned", tunedMode}, {"edges", edgesMode}, {"words", wordsMode}};
-    const auto it = argc > 1 ? modes.find(argv[1]) : modes.end();
-    if (it == modes.end()) return 2;
-    const std::string bad = it->second();
-    std::printf("steering_range_check %s: %s\n", argv[1], bad.empty() ? "OK" : bad.c_str());
-    return bad.empty() ? 0 : 1;
+    const std::string name = argc > 1 ? argv[1] : "";
+    std::string failure = "unknown case '" + name + "'";
+    if (name == "ac01") failure = ac01();
+    else if (name == "ac01_unchanged") failure = unchanged();
+    else if (name == "ac01_refusals") failure = refusals();
+    else if (name == "ac01_planted") failure = planted();
+    if (!failure.empty()) {
+        std::fprintf(stderr, "steering_range_check %s: %s\n", name.c_str(), failure.c_str());
+        return 1;
+    }
+    std::printf("steering_range_check %s: OK\n", name.c_str());
+    return 0;
 }

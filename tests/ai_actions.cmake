@@ -11,6 +11,15 @@ target_link_libraries(contextual_actions_check PRIVATE mg_core)
 mg_apply_flags(contextual_actions_check)
 add_test(NAME core.contextual_actions COMMAND mg_core_tests contextual_actions_check)
 set_tests_properties(core.contextual_actions PROPERTIES PASS_REGULAR_EXPRESSION "contextual_actions_check: OK" TIMEOUT 300)
+# MG-3111: a notes-per-bar range for a regeneration: the preview reports the realised value and "met"; requests without it
+# keep their bytes; bad ranges are refused; the line check rejects three planted faults.
+mg_test_program(mg_core_tests steering_range_check core_standalone/steering_range_check.cpp)
+target_link_libraries(steering_range_check PRIVATE mg_core)
+mg_apply_flags(steering_range_check)
+foreach(_case ac01 ac01_unchanged ac01_refusals ac01_planted)
+    add_test(NAME backlog.mg_3111.${_case} COMMAND mg_core_tests steering_range_check ${_case})
+    set_tests_properties(backlog.mg_3111.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "steering_range_check ${_case}: OK" TIMEOUT 300)
+endforeach()
 
 # MG-595: AI activity view - durable records only: idle song, counted session progress (no percent or estimate), working
 # tasks from the task cards, approvals equal to the inbox, recorded cost as a labelled estimate with unknowns named,
