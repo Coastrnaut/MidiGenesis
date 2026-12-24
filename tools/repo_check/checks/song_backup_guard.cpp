@@ -276,7 +276,7 @@ void selfTest(Cases& c, const Context&) {
     }
     {
         // A folder named like the holdout is never entered: its unreadable index is not reported.
-        TempTree t("song_backup_holdout");
+        TempTree t("song_backup_closed_folder");  // the temporary root itself must not hold the word
         setup(t, true);
         t.write("wt/out/r6-HOLDOUT/E9/songs/index.csv", "not an index\n");
         const auto o = runOn(t);
