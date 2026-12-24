@@ -240520,9 +240520,39 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4620",
+      "name": "Studio transcripts are encrypted when kept, and the privacy summary says what is really kept",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-179",
+        "MG-180",
+        "MG-491"
+      ],
+      "slug": "mg-4620-studio-transcripts-encrypted",
+      "spec_path": "specs/4620-mg-4620-studio-transcripts-encrypted",
+      "scope": "T1 privacy repair (found by the T1 spec helper, confirmed by outside reader T1R, 2026-12-24). The MG-179 studio TranscriptStore writes plain JSON (src/qt/transcripts.cpp:61-67, append :76-98 when retention days > 0; caller src/gui/provider_studio.cpp:1415-1430); its header leaves encryption to MG-180 (include/midigenesis/qt/transcripts.h:1-5). The privacy summary then shows 'Not kept: raw request transcripts are not stored (opt-in only).' (src/ai/consent/privacy_summary.cpp:90) because transcriptsStored is never set (privacy_summary.h:32; ai_settings_page.cpp:445, :468). CLAUDE.md: raw transcripts are opt-in, redacted and encrypted (DPAPI on Windows; the credential-store seam elsewhere). The MG-491 workspace store already encrypts",
+      "acceptance": "Kept studio transcripts are written only encrypted through the same store seam as MG-491 (no plaintext file on any platform, no plaintext fallback), old plaintext files are migrated or named to the person without being read into a send, the privacy summary reports transcripts kept whenever retention is above 0 and the summary text matches the stored state, the portable archive still excludes them; proved by plants that write plaintext, skip the cipher, or leave transcriptsStored false, each turning a named test red. Any changed summary sentence waits for the owner's yes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-24T16:53:54+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead 2026-12-24: allocated on reader T1R's confirmation (file:line in scope)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-24T16:36:55+00:00",
+  "updated_utc": "2026-12-24T16:54:38+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -240798,7 +240828,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 3333,
+    "count": 3334,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
