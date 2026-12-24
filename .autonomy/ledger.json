@@ -241102,9 +241102,38 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4621",
+      "name": "Audit files that hold request or reply text are never written in clear",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-180",
+        "MG-4620"
+      ],
+      "slug": "mg-4621-audit-files-never-in-clear",
+      "spec_path": "specs/4621-mg-4621-audit-files-never-in-clear",
+      "scope": "Privacy repair (reader R4620 verdict c, 2026-12-24; not T1: no product caller today). AuditStore writes the audit JSON in clear through encodeAuditFile(a,false) (src/qt/auditstore.cpp:70, save :105-116); with auditTranscript that JSON holds the redacted request and reply (src/ai/consent/audit.cpp:454; src/qt/provider_factory.cpp:486, :500). Off Windows the refusal (auditstore.cpp:76-78) tells the person to save the audit without encryption. Only caller: tests/tools/provider_smoke_lib.cpp:194",
+      "acceptance": "An audit that holds request or reply text is written only encrypted through the MG-4620 store seam, with no plaintext option and no plaintext fallback; the refusal names no plaintext route (any changed sentence waits for the owner's yes); audits without transcript text keep today's format; proved by plants that write a transcript-holding audit in clear or restore the plaintext advice, each turning a named test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-24T17:27:12+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead 2026-12-24: allocated from reader R4620's finding."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-24T17:24:54+00:00",
+  "updated_utc": "2026-12-24T17:30:02+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -241380,7 +241409,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 3334,
+    "count": 3335,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
