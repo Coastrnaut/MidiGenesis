@@ -17,6 +17,8 @@ unless the owner decides otherwise [planted: page says nothing is deleted].
 - `WorkspaceService::cleanupCandidates` (service.cpp:1614-1660) removes, in one transaction and only for the person, exactly the
   previewed plan: each chosen candidate's version (`deleteRevision`), its draft branch (`deleteBranch`) and the stored content only it
   used (`deleteBlob`), then writes one history.cleanup record.
+- Only versions written by an assistant (author `agent:...`) on their own draft branch are candidates at all (storage_budget.cpp:193);
+  the person's own versions never are.
 - `previewCleanup` (src/workspace/storage_budget.cpp:200-223) refuses a candidate that is still used: another version on its branch
   (`not_alone`), the base of other work, a merge parent, a branch head or fork point elsewhere, a decision, a named version, a
   checkpoint, the newest version, and (unless the person confirms losing them) changes only this draft holds.
